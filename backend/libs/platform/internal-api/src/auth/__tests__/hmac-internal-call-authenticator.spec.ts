@@ -42,7 +42,7 @@ describe('HmacInternalCallAuthenticator', () => {
 
     await expect(
       authenticator.authenticate(await signed(clock)),
-    ).resolves.toBeUndefined();
+    ).resolves.toEqual({});
   });
 
   describe('during a rotation', () => {
@@ -60,7 +60,7 @@ describe('HmacInternalCallAuthenticator', () => {
 
       await expect(
         authenticator.authenticate(await signed(clock, { secret })),
-      ).resolves.toBeUndefined();
+      ).resolves.toEqual({});
     });
 
     it('rejects a request signed with any other secret', async () => {
@@ -196,7 +196,7 @@ describe('HmacInternalCallAuthenticator', () => {
     const request = await signed(clock);
     clock.advance(shiftMs);
 
-    await expect(authenticator.authenticate(request)).resolves.toBeUndefined();
+    await expect(authenticator.authenticate(request)).resolves.toEqual({});
   });
 
   it('gives the same message for two different reasons to reject', async () => {

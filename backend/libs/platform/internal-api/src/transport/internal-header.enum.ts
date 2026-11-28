@@ -12,6 +12,8 @@ export enum InternalHeader {
   Timestamp = 'x-internal-timestamp',
   /** HMAC-SHA256 signature in hexadecimal. */
   Signature = 'x-internal-signature',
+  /** Caller identity VPC Lattice adds after verifying the SigV4 signature: `Principal=<role ARN>; ...`. */
+  LatticeIdentity = 'x-amzn-lattice-identity',
   ContentType = 'content-type',
   RetryAfter = 'retry-after',
 }

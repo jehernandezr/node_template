@@ -28,6 +28,7 @@ export interface ServerHarnessOptions {
   readonly minLeaseMs?: number;
   readonly maxPayloadBytes?: number;
   readonly store?: ProcessedOperationStore;
+  readonly tracing?: Tracing;
   readonly keeper?: ClaimKeeperOptions;
 }
 
@@ -47,12 +48,14 @@ export class ServerHarness {
   readonly checker: HandlerOutcomeChecker;
   readonly runner: UnitOfWorkRunner;
   readonly resolver = new OperationResolver();
-  readonly tracing = new Tracing(new Redactor());
-  readonly restorer = new TraceContextRestorer(this.tracing);
+  readonly tracing: Tracing;
+  readonly restorer: TraceContextRestorer;
   readonly dispatcher: OperationDispatcher;
   readonly router: InternalRouter;
 
   constructor(options: ServerHarnessOptions = {}) {
+    this.tracing = options.tracing ?? new Tracing(new Redactor());
+    this.restorer = new TraceContextRestorer(this.tracing);
     this.clock =
       options.clock ?? new FixedClock(new Date('2026-01-01T00:00:00.000Z'));
     this.store =

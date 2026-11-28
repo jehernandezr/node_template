@@ -4,6 +4,7 @@ import { InternalApiError } from '../errors/internal-api-error.js';
 import { InternalApiErrorCode } from '../errors/internal-api-error-code.enum.js';
 import { InternalHeader } from '../transport/internal-header.enum.js';
 import { HmacSignatureCalculator } from './hmac-signature-calculator.js';
+import type { InternalCaller } from './internal-caller.js';
 import { InternalCallAuthenticator } from './internal-call-authenticator.js';
 import type { SignableRequest } from './signable-request.js';
 
@@ -39,7 +40,7 @@ export class HmacInternalCallAuthenticator extends InternalCallAuthenticator {
     );
   }
 
-  override authenticate(request: SignableRequest): Promise<void> {
+  override authenticate(request: SignableRequest): Promise<InternalCaller> {
     const timestampMs = Number(request.headers[InternalHeader.Timestamp]);
     const signature = request.headers[InternalHeader.Signature];
     if (
@@ -59,7 +60,7 @@ export class HmacInternalCallAuthenticator extends InternalCallAuthenticator {
       );
     });
     return matches.includes(true)
-      ? Promise.resolve()
+      ? Promise.resolve({})
       : Promise.reject(HmacInternalCallAuthenticator.rejection());
   }
 

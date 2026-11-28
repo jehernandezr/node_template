@@ -14,6 +14,7 @@ import {
   CallOutcomeKind,
   type CallOutcome as Outcome,
 } from '@platform/primitives';
+import type { InternalCaller } from '../auth/internal-caller.js';
 import type { SignableRequest } from '../auth/signable-request.js';
 import { InternalCallAuthenticator } from '../auth/internal-call-authenticator.js';
 import { InternalApiError } from '../errors/internal-api-error.js';
@@ -48,7 +49,8 @@ export class InternalApiController {
    *    goes out as `UnauthorizedException` (401), with no further detail.
    * 3. The body must be an object (`InternalRequest`); the input is `body.input`. Otherwise,
    *    `BadRequestException` (400). The same if `metaReader.read` throws `InvalidRequest`.
-   * 4. Delivers `router.handle(operationId, input, meta)` and returns `{ outcome }` without the
+   * 4. Delivers `router.handle(operationId, input, meta)`, with the caller service the authenticator established in
+   *    `meta`, and returns `{ outcome }` without the
    *    `cause` field of a `transient-failure` or an `uncertain`: it is an internal server error
    *    and does not leave the process.
    * @param operationId Operation id of the path.
@@ -64,7 +66,7 @@ export class InternalApiController {
     @Headers() headers: Record<string, string | string[] | undefined>,
   ): Promise<InternalResponse> {
     const normalized = this.metaReader.normalize(headers);
-    await this.authenticate({
+    const caller = await this.authenticate({
       method: InternalApiController.METHOD,
       path: InternalApiRoute.pathOf(operationId),
       body,
@@ -73,15 +75,22 @@ export class InternalApiController {
     if (typeof body !== 'object' || body === null || Array.isArray(body)) {
       throw new BadRequestException();
     }
-    const meta = this.readMeta(normalized);
+    const meta = {
+      ...this.readMeta(normalized),
+      ...(caller.service === undefined
+        ? {}
+        : { callerService: caller.service }),
+    };
     const input = (body as InternalRequest).input;
     const outcome = await this.router.handle(operationId, input, meta);
     return { outcome: InternalApiController.withoutCause(outcome) };
   }
 
-  private async authenticate(request: SignableRequest): Promise<void> {
+  private async authenticate(
+    request: SignableRequest,
+  ): Promise<InternalCaller> {
     try {
-      await this.authenticator.authenticate(request);
+      return await this.authenticator.authenticate(request);
     } catch (error) {
       if (
         error instanceof InternalApiError &&

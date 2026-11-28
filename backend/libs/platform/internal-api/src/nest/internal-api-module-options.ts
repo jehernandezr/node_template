@@ -3,6 +3,7 @@ import type { OperationDefinition } from '@contracts/platform';
 import type { PurgeableStore } from '@platform/kernel';
 import type { FinalOutcome } from '@platform/primitives';
 import { IdempotencyStore } from '@platform/kernel';
+import type { InternalCallAuthenticator } from '../auth/internal-call-authenticator.js';
 import type { InternalRequestSigner } from '../signing/internal-request-signer.js';
 import type { HandlerUnitOfWork } from './handler-unit-of-work.enum.js';
 import type { InternalTransportKind } from './internal-transport-kind.enum.js';
@@ -11,8 +12,11 @@ import type { InternalTransportKind } from './internal-transport-kind.enum.js';
 export interface InternalApiHttpOptions {
   /** Base URL per service name: the first segment of its operations' id. */
   readonly baseUrls: Readonly<Record<string, string>>;
-  /** HMAC secret shared between services. It comes from the validated configuration, never written in the code. */
-  readonly secret: string;
+  /**
+   * HMAC secret shared between services. It comes from the validated configuration, never written in the code.
+   * Required unless both `signer` and `authenticator` are given.
+   */
+  readonly secret?: string;
   /** Secret of the previous rotation: incoming calls signed with it are still accepted; nothing is signed with it. */
   readonly previousSecret?: string;
   /**
@@ -20,6 +24,11 @@ export interface InternalApiHttpOptions {
    * `INTERNAL_API_SIGNER=sigv4` passes the `SigV4Signer` from `@platform/adapters-aws` here.
    */
   readonly signer?: InternalRequestSigner;
+  /**
+   * Verifier of incoming calls. Without a value, `HmacInternalCallAuthenticator` with `secret` and `previousSecret`.
+   * A service that chooses `INTERNAL_API_AUTH=iam` passes a `LatticeIdentityAuthenticator` here.
+   */
+  readonly authenticator?: InternalCallAuthenticator;
   /** Validity window of a signature. Defaults to 60 000 ms. */
   readonly signatureWindowMs?: number;
 }

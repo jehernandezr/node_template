@@ -91,7 +91,7 @@ export class InternalRouter {
   /**
    * Handles a call. Unknown operation: `protocol-violation` `unknown-operation`.
    * Otherwise, `dispatcher.dispatch` runs it inside a server span with the
-   * attributes of `InternalApiSpanAttribute`, with the registered operations this one compensates.
+   * attributes of `InternalApiSpanAttribute` (the caller service among them when `meta` has it), with the registered operations this one compensates.
    * @param operationId Operation id.
    * @param rawInput Raw input.
    * @param meta Call metadata.
@@ -127,6 +127,11 @@ export class InternalRouter {
           attributes: {
             [InternalApiSpanAttribute.RpcSystem]: InternalApiRpcSystem.Value,
             [InternalApiSpanAttribute.RpcMethod]: operationId,
+            ...(meta.callerService === undefined
+              ? {}
+              : {
+                  [InternalApiSpanAttribute.CallerService]: meta.callerService,
+                }),
           },
         },
       ),

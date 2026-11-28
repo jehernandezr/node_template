@@ -27,7 +27,10 @@ import { UnitOfWorkRunner } from '../server/unit-of-work-runner.js';
 import { CallMetaReader } from '../transport/call-meta-reader.js';
 import { HandlerUnitOfWork } from './handler-unit-of-work.enum.js';
 import { InternalHandlerExplorer } from './internal-handler.explorer.js';
+import { InternalApiError } from '../errors/internal-api-error.js';
+import { InternalApiErrorCode } from '../errors/internal-api-error-code.enum.js';
 import type {
+  InternalApiHttpOptions,
   InternalApiModuleOptions,
   ResolvedInternalApiExtras,
 } from './internal-api-module-options.js';
@@ -151,28 +154,44 @@ export class InternalApiServerProviders {
     ];
   }
 
-  /** What the controller uses: without `http` options there is no secret, so it rejects every call. */
+  /** What the controller uses: without `http` options there is no credential to check, so it rejects every call. */
   private static edge(): Provider[] {
     return [
       { provide: CallMetaReader, useFactory: () => new CallMetaReader() },
       {
         provide: InternalCallAuthenticator,
         useFactory: (options: InternalApiModuleOptions, clock: Clock) =>
-          options.http === undefined
-            ? new DenyAllInternalCallAuthenticator()
-            : new HmacInternalCallAuthenticator(
-                [
-                  options.http.secret,
-                  ...(options.http.previousSecret === undefined
-                    ? []
-                    : [options.http.previousSecret]),
-                ],
-                clock,
-                options.http.signatureWindowMs,
-              ),
+          InternalApiServerProviders.authenticator(options.http, clock),
         inject: [INTERNAL_API_OPTIONS, Clock],
       },
     ];
+  }
+
+  /** @throws InternalApiError `InvalidConfiguration` if the `http` options have neither an authenticator nor a secret. */
+  private static authenticator(
+    http: InternalApiHttpOptions | undefined,
+    clock: Clock,
+  ): InternalCallAuthenticator {
+    if (http === undefined) {
+      return new DenyAllInternalCallAuthenticator();
+    }
+    if (http.authenticator !== undefined) {
+      return http.authenticator;
+    }
+    if (http.secret === undefined) {
+      throw new InternalApiError(
+        InternalApiErrorCode.InvalidConfiguration,
+        'The http options need an authenticator or the HMAC secret',
+      );
+    }
+    return new HmacInternalCallAuthenticator(
+      [
+        http.secret,
+        ...(http.previousSecret === undefined ? [] : [http.previousSecret]),
+      ],
+      clock,
+      http.signatureWindowMs,
+    );
   }
 
   private static retention(

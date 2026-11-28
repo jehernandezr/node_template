@@ -130,9 +130,8 @@ export class InternalApiClientProviders {
       {
         provide: InternalRequestSigner,
         useFactory: (options: InternalApiModuleOptions, clock: Clock) =>
-          InternalApiClientProviders.httpOptions(options).signer ??
-          new HmacSigner(
-            InternalApiClientProviders.httpOptions(options).secret,
+          InternalApiClientProviders.signer(
+            InternalApiClientProviders.httpOptions(options),
             clock,
           ),
         inject: [INTERNAL_API_OPTIONS, Clock],
@@ -170,6 +169,23 @@ export class InternalApiClientProviders {
         inject: [INTERNAL_API_OPTIONS, InProcessTransport, HttpTransport],
       },
     ];
+  }
+
+  /** @throws InternalApiError `InvalidConfiguration` if the options have neither a signer nor the HMAC secret. */
+  private static signer(
+    http: InternalApiHttpOptions,
+    clock: Clock,
+  ): InternalRequestSigner {
+    if (http.signer !== undefined) {
+      return http.signer;
+    }
+    if (http.secret === undefined) {
+      throw new InternalApiError(
+        InternalApiErrorCode.InvalidConfiguration,
+        'The http options need a signer or the HMAC secret',
+      );
+    }
+    return new HmacSigner(http.secret, clock);
   }
 
   /** @throws InternalApiError `InvalidConfiguration` if the `http` options are missing. */
