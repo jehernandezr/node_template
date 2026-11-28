@@ -953,6 +953,16 @@ run "a_web_origin_with_its_default_port_is_rejected" {
   expect_failures = [var.web_origins]
 }
 
+run "a_web_origin_with_a_port_above_65535_is_rejected" {
+  command = plan
+
+  variables {
+    web_origins = ["https://app.example.test:99999"]
+  }
+
+  expect_failures = [var.web_origins]
+}
+
 run "a_web_origin_with_another_port_is_accepted" {
   command = plan
 
