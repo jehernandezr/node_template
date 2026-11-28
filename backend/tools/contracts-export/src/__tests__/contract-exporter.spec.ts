@@ -13,6 +13,7 @@ import { WriteMode } from '../write-mode.js';
 import { ContractFixtures } from './utils/contract-fixtures.js';
 import { IndentedJsonRenderer } from './utils/indented-json-renderer.js';
 import { InMemoryFileSystem } from './utils/in-memory-file-system.js';
+import { StaticCalleesSource } from './utils/static-callees-source.js';
 import { StaticContractRegistry } from './utils/static-contract-registry.js';
 
 const paths = new ExportPaths('/backend');
@@ -31,6 +32,7 @@ describe('ContractExporter', () => {
         new OpenApiBuilder(),
         paths,
         new DatabaseConfigExportBuilder(),
+        new StaticCalleesSource({ billing: ['identity'] }),
       );
 
       const report = await exporter.run(
@@ -52,6 +54,9 @@ describe('ContractExporter', () => {
       expect(
         JSON.parse(fileSystem.contentOf(paths.databaseConfig) ?? '{}'),
       ).toEqual(new DatabaseConfigExportBuilder().build());
+      expect(
+        JSON.parse(fileSystem.contentOf(paths.topology) ?? '{}').callees,
+      ).toEqual({ billing: ['identity'] });
       expect(report).toEqual({
         ok: true,
         lines: [
@@ -80,6 +85,7 @@ describe('ContractExporter', () => {
         new OpenApiBuilder(),
         paths,
         new DatabaseConfigExportBuilder(),
+        new StaticCalleesSource({ billing: ['identity'] }),
       );
 
       const report = await exporter.run(
@@ -110,6 +116,7 @@ describe('ContractExporter', () => {
         new OpenApiBuilder(),
         paths,
         new DatabaseConfigExportBuilder(),
+        new StaticCalleesSource({ billing: ['identity'] }),
       );
 
       const report = await exporter.run(

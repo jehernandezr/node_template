@@ -1,6 +1,9 @@
 import { join, resolve } from 'node:path';
 import {
+  APP_CONSTANTS_DIR,
+  APPS_DIR,
   ASYNCAPI_PATH,
+  CALLEES_FILE_SUFFIX,
   CONTRACT_EXPORT_FILE,
   CONTRACTS_DIR,
   DATABASE_CONFIG_PATH,
@@ -16,6 +19,25 @@ export class ExportPaths {
   /** Folder of the exported contracts. */
   get contractsDir(): string {
     return resolve(this.backendRoot, CONTRACTS_DIR);
+  }
+
+  /** Folder of the applications, one per service. */
+  get appsDir(): string {
+    return resolve(this.backendRoot, APPS_DIR);
+  }
+
+  /**
+   * Where the exporter loads the services a service calls from: the callees constants of its application.
+   * @param service Service name.
+   * @returns The path.
+   */
+  calleesOf(service: string): string {
+    return join(
+      this.appsDir,
+      service,
+      APP_CONSTANTS_DIR,
+      `${service}${CALLEES_FILE_SUFFIX}`,
+    );
   }
 
   /** Path of the messaging topology. */

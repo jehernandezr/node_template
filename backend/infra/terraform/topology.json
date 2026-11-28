@@ -516,5 +516,12 @@
       "targetKind": "topic",
       "owner": "tasks"
     }
-  ]
+  ],
+  "callees": {
+    "billing": ["identity"],
+    "identity": ["billing", "notifications", "reports", "tasks"],
+    "notifications": ["identity"],
+    "reports": ["billing", "identity", "tasks"],
+    "tasks": ["billing", "identity"]
+  }
 }

@@ -30,6 +30,7 @@
       },
       "inputs": [
         "{workspaceRoot}/backend/libs/contracts/**/*",
+        "{workspaceRoot}/backend/apps/*/src/shared/constants/*-callees.constants.ts",
         "{workspaceRoot}/backend/infra/terraform/topology.json",
         "{workspaceRoot}/backend/infra/terraform/database-config.json",
         "{workspaceRoot}/backend/libs/platform/persistence/src/config/**/*",
@@ -58,6 +59,7 @@
       },
       "inputs": [
         "{workspaceRoot}/backend/libs/contracts/**/*",
+        "{workspaceRoot}/backend/apps/*/src/shared/constants/*-callees.constants.ts",
         "{workspaceRoot}/backend/infra/terraform/topology.json",
         "{workspaceRoot}/.prettierrc",
         "{projectRoot}/src/**/*",

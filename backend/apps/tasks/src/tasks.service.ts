@@ -8,6 +8,7 @@ import {
   type ServiceDefinition,
 } from '@platform/service';
 import { AppModule } from './app.module.js';
+import { TASKS_CALLEES } from './shared/constants/tasks-callees.constants.js';
 import { tasksConfigSchema, type TasksConfig } from './config/tasks.config.js';
 import { tasksShardMigrations } from './database/shard-migrations.js';
 import { TASKS_ERROR_CATALOGS } from './shared/constants/tasks-error-catalogs.constants.js';
@@ -27,10 +28,7 @@ export const tasksService: ServiceDefinition<TasksConfig> = {
   internalApi: {
     transport: ServiceInternalTransport.Http,
     http: (config, context) =>
-      new SignedInternalHttp([
-        identityContract.service,
-        billingContract.service,
-      ]).settings(config, context),
+      new SignedInternalHttp(TASKS_CALLEES).settings(config, context),
   },
   errorCatalogs: TASKS_ERROR_CATALOGS,
 };

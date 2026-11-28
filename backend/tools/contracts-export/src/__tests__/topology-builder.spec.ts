@@ -114,6 +114,33 @@ describe('TopologyBuilder', () => {
       ).toThrow(/subscribes to tasks-events/);
     });
 
+    it('lists the sorted callees of each service with an application', () => {
+      const topology = builder.build(
+        ContractFixtures.registered(),
+        new Map([
+          ['identity', ['billing']],
+          ['billing', ['identity']],
+        ]),
+      );
+
+      expect(topology['callees']).toEqual({
+        billing: ['identity'],
+        identity: ['billing'],
+      });
+    });
+
+    it.each([
+      ['a service without a contract', ['tasks']],
+      ['itself', ['billing']],
+    ])('fails when a service calls %s', (_label, called) => {
+      expect(() =>
+        builder.build(
+          ContractFixtures.registered(),
+          new Map([['billing', called]]),
+        ),
+      ).toThrow(/is not another service with a contract/);
+    });
+
     it('handles contracts with no messaging at all', () => {
       expect(builder.build([platformContract])).toMatchObject({
         topics: [],
