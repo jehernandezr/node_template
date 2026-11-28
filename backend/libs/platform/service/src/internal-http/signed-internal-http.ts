@@ -1,6 +1,12 @@
 import { InternalRequestSignerSelector } from '@platform/adapters-aws';
 import type { AppConfig } from '@platform/config';
-import { InternalApiSignerKind } from '@platform/internal-api';
+import {
+  InternalApiAuthKind,
+  InternalApiSignerKind,
+  LatticeIdentityAuthenticator,
+  type InternalCallAuthenticator,
+  type InternalRequestSigner,
+} from '@platform/internal-api';
 import type {
   ServiceInternalHttpContext,
   ServiceInternalHttpSettings,
@@ -8,9 +14,9 @@ import type {
 import type { InternalHttpConfig } from './internal-http.config.js';
 
 /**
- * HTTP transport of a service's internal API. The HMAC secret always authenticates incoming
- * calls; outgoing ones are signed with the `INTERNAL_API_SIGNER` signer: HMAC locally and SigV4 with the
- * service role when the destination validates with IAM.
+ * HTTP transport of a service's internal API. Incoming calls are authenticated as `INTERNAL_API_AUTH` says: with the
+ * shared HMAC secret locally, or by the caller role VPC Lattice verified in AWS. Outgoing ones are signed with the
+ * `INTERNAL_API_SIGNER` signer: HMAC locally and SigV4 with the service role when the destination validates with IAM.
  */
 export class SignedInternalHttp {
   private readonly selector = new InternalRequestSignerSelector();
@@ -19,25 +25,21 @@ export class SignedInternalHttp {
   constructor(private readonly callees: readonly string[] = []) {}
 
   /**
-   * Builds the signed internal HTTP settings of the service: its URLs, signer, callees and the secrets incoming calls
-   * may be signed with.
+   * Builds the signed internal HTTP settings of the service: its URLs, signer, authenticator and, with HMAC, the
+   * secrets incoming calls may be signed with.
    * @param config Service configuration.
-   * @param context Service name and callees.
+   * @param context Service clock and, with the AWS adapter, its credentials and region.
    * @returns The settings.
    * @throws Error if the URL of a service in `callees` is missing, so the service does not start without being able to
-   *   call it, or with SigV4 without the AWS adapter: there are no credentials to sign with.
+   *   call it; if `INTERNAL_API_SHARED_SECRET` is missing while the authentication or the signer is HMAC; if
+   *   `INTERNAL_API_ROLE_PREFIX` is missing with IAM authentication; or with SigV4 without the AWS adapter, which has
+   *   the credentials to sign with.
    */
   settings(
     config: AppConfig,
     context: ServiceInternalHttpContext,
   ): ServiceInternalHttpSettings {
     const values = config.root<InternalHttpConfig>();
-    const hmacSecret = values.INTERNAL_API_SHARED_SECRET.reveal();
-    const previous = values.INTERNAL_API_SHARED_SECRET_PREVIOUS;
-    const accepted = {
-      secret: hmacSecret,
-      ...(previous === undefined ? {} : { previousSecret: previous.reveal() }),
-    };
     const baseUrls = values.INTERNAL_API_BASE_URLS;
     const missing = this.callees.filter((callee) => !(callee in baseUrls));
     if (missing.length > 0) {
@@ -45,8 +47,53 @@ export class SignedInternalHttp {
         `INTERNAL_API_BASE_URLS does not have the URL of ${missing.join(', ')}`,
       );
     }
+    const usesHmac =
+      values.INTERNAL_API_AUTH === InternalApiAuthKind.Hmac ||
+      values.INTERNAL_API_SIGNER === InternalApiSignerKind.Hmac;
+    const hmacSecret = values.INTERNAL_API_SHARED_SECRET?.reveal();
+    if (usesHmac && hmacSecret === undefined) {
+      throw new Error(
+        'INTERNAL_API_SHARED_SECRET is required while INTERNAL_API_AUTH or INTERNAL_API_SIGNER is hmac',
+      );
+    }
+    const previous = values.INTERNAL_API_SHARED_SECRET_PREVIOUS;
+    return {
+      baseUrls,
+      ...(hmacSecret === undefined ? {} : { secret: hmacSecret }),
+      ...(hmacSecret === undefined || previous === undefined
+        ? {}
+        : { previousSecret: previous.reveal() }),
+      ...this.authenticatorOf(values),
+      ...this.signerOf(values, context, hmacSecret ?? ''),
+    };
+  }
+
+  private authenticatorOf(values: InternalHttpConfig): {
+    authenticator?: InternalCallAuthenticator;
+  } {
+    if (values.INTERNAL_API_AUTH === InternalApiAuthKind.Hmac) {
+      return {};
+    }
+    if (values.INTERNAL_API_ROLE_PREFIX === undefined) {
+      throw new Error(
+        'INTERNAL_API_AUTH=iam needs INTERNAL_API_ROLE_PREFIX to map caller roles to services',
+      );
+    }
+    return {
+      authenticator: new LatticeIdentityAuthenticator({
+        rolePrefix: values.INTERNAL_API_ROLE_PREFIX,
+        callers: values.INTERNAL_API_CALLERS,
+      }),
+    };
+  }
+
+  private signerOf(
+    values: InternalHttpConfig,
+    context: ServiceInternalHttpContext,
+    hmacSecret: string,
+  ): { signer?: InternalRequestSigner } {
     if (values.INTERNAL_API_SIGNER === InternalApiSignerKind.Hmac) {
-      return { baseUrls, ...accepted };
+      return {};
     }
     if (context.aws === undefined) {
       throw new Error(
@@ -54,8 +101,6 @@ export class SignedInternalHttp {
       );
     }
     return {
-      baseUrls,
-      ...accepted,
       signer: this.selector.select(values.INTERNAL_API_SIGNER, {
         hmacSecret,
         clock: context.clock,
