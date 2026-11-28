@@ -155,6 +155,20 @@ describe('SigV4Signer', () => {
     );
   });
 
+  it('signs for vpc-lattice-svcs with the payload hash among the signed headers', async () => {
+    const headers = await signerWith(undefined, SigV4Service.VpcLattice).sign(
+      request(),
+    );
+
+    expect(headers['authorization']).toContain(
+      '/us-east-1/vpc-lattice-svcs/aws4_request',
+    );
+    expect(headers['authorization']).toMatch(
+      /SignedHeaders=[^,]*\bx-amz-content-sha256\b/,
+    );
+    expect(headers['x-amz-content-sha256']).toMatch(/^[0-9a-f]{64}$/);
+  });
+
   it('produces the captured signature for fixed inputs', async () => {
     const headers = await signerWith().sign(request());
 

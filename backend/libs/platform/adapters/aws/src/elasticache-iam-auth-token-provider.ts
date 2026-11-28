@@ -1,7 +1,8 @@
-import { createHash, createHmac } from 'node:crypto';
 import type { Clock } from '@platform/kernel';
+import { SignatureV4 } from '@smithy/signature-v4';
 import type { AwsCredentials } from './aws-credentials.js';
 import type { AwsCredentialsProvider } from './aws-credentials-provider.js';
+import { NodeSha256 } from './sigv4/node-sha256.js';
 
 /**
  * Identity that signs the token. `ValkeyModule` builds it from its own
@@ -23,7 +24,7 @@ export interface ElastiCacheIamAuthRequest {
 /**
  * Provider of the IAM token an ElastiCache user authenticates with
  * (`AUTH <user> <token>`). The token is a `connect` request presigned with
- * SigV4 and is valid for 15 minutes: the Valkey client requests a new one on each
+ * SigV4 by `@smithy/signature-v4` and is valid for 15 minutes: the Valkey client requests a new one on each
  * connection and reconnection, so it never presents an expired one. It satisfies the
  * `ValkeyAuthTokenProvider` port by shape, without `aws` depending on `valkey`.
  */
@@ -31,11 +32,13 @@ export class ElastiCacheIamAuthTokenProvider {
   /** Lifetime of the ElastiCache IAM token: 15 minutes. */
   static readonly TOKEN_TTL_SECONDS = 900;
 
-  private static readonly ALGORITHM = 'AWS4-HMAC-SHA256';
   private static readonly SERVICE = 'elasticache';
-  /** SHA-256 of the empty body: the signed request is a GET without a body. */
-  private static readonly EMPTY_PAYLOAD_SHA256 =
-    'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855';
+  private static readonly METHOD = 'GET';
+  private static readonly PROTOCOL = 'http:';
+  private static readonly PATH = '/';
+  private static readonly HOST_HEADER = 'host';
+  private static readonly SIGNATURE_PARAMETER = 'X-Amz-Signature';
+  private static readonly SERVERLESS_RESOURCE_TYPE = 'ServerlessCache';
 
   /** @param region Region of the cache, the one in `AWS_REGION`. */
   constructor(
@@ -59,88 +62,76 @@ export class ElastiCacheIamAuthTokenProvider {
 
   /**
    * Signs the token for a given instant. It is the SigV4 presignature of
-   * `GET http://<cacheName>/?Action=connect&User=<userId>` without the scheme.
+   * `GET http://<cacheName>/?Action=connect&User=<userId>` without the scheme, with the query in canonical order and
+   * the signature last.
    * @param request User, cache and region.
    * @param credentials AWS credentials.
    * @param now Instant of the signature.
    * @returns The token.
    */
-  sign(
+  async sign(
     request: ElastiCacheIamAuthRequest,
     credentials: AwsCredentials,
     now: Date,
-  ): string {
-    const { region } = this;
-    const { cacheName, userId, serverless } = request;
-    const amzDate = now.toISOString().replace(/[:-]|\.\d{3}/g, '');
-    const date = amzDate.slice(0, 8);
-    const scope = `${date}/${region}/${ElastiCacheIamAuthTokenProvider.SERVICE}/aws4_request`;
-
-    const query: [string, string][] = [
-      ['Action', 'connect'],
-      ['User', userId],
-      ['X-Amz-Algorithm', ElastiCacheIamAuthTokenProvider.ALGORITHM],
-      ['X-Amz-Credential', `${credentials.accessKeyId}/${scope}`],
-      ['X-Amz-Date', amzDate],
-      [
-        'X-Amz-Expires',
-        String(ElastiCacheIamAuthTokenProvider.TOKEN_TTL_SECONDS),
-      ],
-      ['X-Amz-SignedHeaders', 'host'],
-    ];
-    if (serverless) {
-      query.push(['ResourceType', 'ServerlessCache']);
-    }
-    if (credentials.sessionToken !== undefined) {
-      query.push(['X-Amz-Security-Token', credentials.sessionToken]);
-    }
-    const canonicalQuery = query
-      .map(([key, value]) => [this.encode(key), this.encode(value)])
-      .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
-      .map(([key, value]) => `${key}=${value}`)
-      .join('&');
-
-    const canonicalRequest = [
-      'GET',
-      '/',
-      canonicalQuery,
-      `host:${cacheName}\n`,
-      'host',
-      ElastiCacheIamAuthTokenProvider.EMPTY_PAYLOAD_SHA256,
-    ].join('\n');
-    const stringToSign = [
-      ElastiCacheIamAuthTokenProvider.ALGORITHM,
-      amzDate,
-      scope,
-      this.sha256Hex(canonicalRequest),
-    ].join('\n');
-
-    let key = this.hmac(`AWS4${credentials.secretAccessKey}`, date);
-    for (const part of [
-      region,
-      ElastiCacheIamAuthTokenProvider.SERVICE,
-      'aws4_request',
-    ]) {
-      key = this.hmac(key, part);
-    }
-    const signature = this.hmac(key, stringToSign).toString('hex');
-
-    return `${cacheName}/?${canonicalQuery}&X-Amz-Signature=${signature}`;
+  ): Promise<string> {
+    const signer = new SignatureV4({
+      service: ElastiCacheIamAuthTokenProvider.SERVICE,
+      region: this.region,
+      sha256: NodeSha256,
+      credentials,
+    });
+    const presigned = await signer.presign(
+      {
+        method: ElastiCacheIamAuthTokenProvider.METHOD,
+        protocol: ElastiCacheIamAuthTokenProvider.PROTOCOL,
+        hostname: request.cacheName,
+        path: ElastiCacheIamAuthTokenProvider.PATH,
+        query: {
+          Action: 'connect',
+          User: request.userId,
+          ...(request.serverless
+            ? {
+                ResourceType:
+                  ElastiCacheIamAuthTokenProvider.SERVERLESS_RESOURCE_TYPE,
+              }
+            : {}),
+        },
+        headers: {
+          [ElastiCacheIamAuthTokenProvider.HOST_HEADER]: request.cacheName,
+        },
+      },
+      {
+        signingDate: now,
+        expiresIn: ElastiCacheIamAuthTokenProvider.TOKEN_TTL_SECONDS,
+      },
+    );
+    return `${request.cacheName}/?${this.queryOf(presigned.query ?? {})}`;
   }
 
-  /** SigV4 encoding: everything except `A-Z a-z 0-9 - _ . ~`, in uppercase. */
+  private queryOf(
+    query: Readonly<Record<string, string | string[] | null>>,
+  ): string {
+    const signature =
+      query[ElastiCacheIamAuthTokenProvider.SIGNATURE_PARAMETER];
+    const signed = Object.entries(query)
+      .filter(
+        (entry): entry is [string, string] =>
+          entry[0] !== ElastiCacheIamAuthTokenProvider.SIGNATURE_PARAMETER &&
+          typeof entry[1] === 'string',
+      )
+      .map(([key, value]) => [this.encode(key), this.encode(value)])
+      .sort(([a = ''], [b = '']) => (a < b ? -1 : a > b ? 1 : 0))
+      .map(([key, value]) => `${key}=${value}`);
+    return [
+      ...signed,
+      `${ElastiCacheIamAuthTokenProvider.SIGNATURE_PARAMETER}=${String(signature)}`,
+    ].join('&');
+  }
+
   private encode(value: string): string {
     return encodeURIComponent(value).replace(
       /[!'()*]/g,
       (char) => `%${char.charCodeAt(0).toString(16).toUpperCase()}`,
     );
-  }
-
-  private sha256Hex(text: string): string {
-    return createHash('sha256').update(text, 'utf8').digest('hex');
-  }
-
-  private hmac(key: string | Buffer, text: string): Buffer {
-    return createHmac('sha256', key).update(text, 'utf8').digest();
   }
 }
