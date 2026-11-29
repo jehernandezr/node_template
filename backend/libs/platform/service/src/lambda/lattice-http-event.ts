@@ -4,7 +4,7 @@
  */
 export interface LatticeHttpEvent {
   readonly version: string;
-  /** Path as it arrived, without the query. */
+  /** Path as it arrived, with the query string when the request carried one. */
   readonly path: string;
   readonly method: string;
   /** Headers with lowercase names, each with every value it arrived with. */

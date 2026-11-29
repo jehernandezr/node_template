@@ -38,6 +38,22 @@ describe('LatticeIdentityAuthenticator', () => {
     ).resolves.toEqual({ service });
   });
 
+  it.each([
+    ['sts', 'sts'],
+    ['iam, as the Lattice event documentation shows it', 'iam'],
+  ])(
+    'reads the role of an assumed-role session under %s',
+    async (_label, namespace) => {
+      await expect(
+        authenticator.authenticate(
+          from(
+            `Principal=arn:aws:${namespace}::${ACCOUNT}:assumed-role/nt-dev-tasks-api-task/7f1c2a; Type=AWS_IAM`,
+          ),
+        ),
+      ).resolves.toEqual({ service: 'tasks' });
+    },
+  );
+
   it('reads the role of an IAM role ARN with a path', async () => {
     await expect(
       authenticator.authenticate(

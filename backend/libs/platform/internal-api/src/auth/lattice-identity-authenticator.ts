@@ -17,7 +17,7 @@ export class LatticeIdentityAuthenticator extends InternalCallAuthenticator {
   private static readonly PRINCIPAL_FIELD = 'Principal';
   private static readonly FIELD_SEPARATOR = ';';
   private static readonly ROLE_ARN =
-    /^arn:aws[a-z-]*:(?:sts::\d{12}:assumed-role\/([^/]+)\/[^/]+|iam::\d{12}:role\/(?:[^/]+\/)*([^/]+))$/;
+    /^arn:aws[a-z-]*:(?:(?:sts|iam)::\d{12}:assumed-role\/([^/]+)\/[^/]+|iam::\d{12}:role\/(?:[^/]+\/)*([^/]+))$/;
 
   private readonly rolePrefixes: ReadonlyArray<readonly [string, string]>;
 

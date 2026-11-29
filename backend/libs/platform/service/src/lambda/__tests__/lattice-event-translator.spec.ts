@@ -65,6 +65,17 @@ describe('LatticeEventTranslator', () => {
     });
   });
 
+  it('drops the query the path carries and builds it from the query parameters', () => {
+    const event = translator.toApiGatewayEvent(
+      LatticeEventBuilder.aRequest('POST', '/internal/operations/x?a=1')
+        .withQuery({ a: ['1'] })
+        .build(),
+    );
+
+    expect(event.rawPath).toBe('/internal/operations/x');
+    expect(event.rawQueryString).toBe('a=1');
+  });
+
   it('builds the query string from every value of each parameter', () => {
     const event = translator.toApiGatewayEvent(
       LatticeEventBuilder.aRequest('GET', '/internal/operations/x')
@@ -79,6 +90,18 @@ describe('LatticeEventTranslator', () => {
     const event = translator.toApiGatewayEvent(
       LatticeEventBuilder.anInternalCall(OPERATION)
         .fromRole('nt-dev-tasks-api-task')
+        .build(),
+    );
+
+    expect(event.headers?.[InternalHeader.LatticeIdentity]).toBe(
+      'Principal=arn:aws:iam::123456789012:assumed-role/nt-dev-tasks-api-task/session-1; SessionName=session-1; Type=AWS_IAM',
+    );
+  });
+
+  it('passes an sts caller principal as it arrived', () => {
+    const event = translator.toApiGatewayEvent(
+      LatticeEventBuilder.anInternalCall(OPERATION)
+        .fromStsSession('nt-dev-tasks-api-task')
         .build(),
     );
 

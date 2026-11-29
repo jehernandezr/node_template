@@ -69,20 +69,38 @@ export class LatticeEventBuilder {
   }
 
   /**
-   * Sets the caller Lattice authenticated with IAM: an assumed session of that role.
+   * Sets the caller Lattice authenticated with IAM: an assumed session of that role, with the `iam` principal form
+   * the Lattice event documentation shows.
    * @param roleName Name of the caller role.
    * @returns The builder.
    */
   fromRole(roleName: string): this {
-    this.event.requestContext.identity = {
-      type: 'AWS_IAM',
-      principal: `arn:aws:sts::123456789012:assumed-role/${roleName}/session-1`,
-      sessionName: 'session-1',
-    };
-    return this;
+    return this.fromPrincipal(
+      `arn:aws:iam::123456789012:assumed-role/${roleName}/session-1`,
+    );
+  }
+
+  /**
+   * Sets the caller Lattice authenticated with IAM: an assumed session of that role, with the `sts` principal form.
+   * @param roleName Name of the caller role.
+   * @returns The builder.
+   */
+  fromStsSession(roleName: string): this {
+    return this.fromPrincipal(
+      `arn:aws:sts::123456789012:assumed-role/${roleName}/session-1`,
+    );
   }
 
   build(): LatticeHttpEvent {
     return { ...this.event };
+  }
+
+  private fromPrincipal(principal: string): this {
+    this.event.requestContext.identity = {
+      type: 'AWS_IAM',
+      principal,
+      sessionName: 'session-1',
+    };
+    return this;
   }
 }
