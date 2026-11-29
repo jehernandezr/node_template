@@ -11,6 +11,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { after, describe, it } from 'node:test';
 import { EnvironmentMocks } from '../environment-mocks.mjs';
+import { PlatformPiece } from '../known-gaps.mjs';
 import { ScriptRunner } from './utils/script-runner.mjs';
 
 const TERRAFORM = resolve(ScriptRunner.scriptsDir, '../terraform');
@@ -83,6 +84,19 @@ describe('EnvironmentMocks', () => {
     assert.notEqual(mocks.platform().realtime_alb, null);
     assert.notEqual(mocks.platform().ses, null);
     assert.notEqual(mocks.platform().files_bucket, null);
+    assert.ok('ses-events' in mocks.messaging().queue_arns);
+  });
+
+  it('mocks the realtime ALB and SES the constructor names present, whatever the platform tfvars say', () => {
+    terraform.write('platform', '# ses_domain = "dev.example.com"\n');
+    const mocks = new EnvironmentMocks(terraform.root, 'dev', undefined, [
+      PlatformPiece.ses,
+      PlatformPiece.realtimeAlb,
+    ]);
+
+    assert.notEqual(mocks.platform().realtime_alb, null);
+    assert.notEqual(mocks.platform().ses, null);
+    assert.equal(mocks.platform().files_bucket, null);
     assert.ok('ses-events' in mocks.messaging().queue_arns);
   });
 

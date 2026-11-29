@@ -12,9 +12,10 @@ import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { EnvironmentMocks } from './environment-mocks.mjs';
 import { GeneratedServiceWorkspace } from './generated-service-workspace.mjs';
+import { KnownGaps } from './known-gaps.mjs';
 
 /**
- * Validates the Terraform without touching AWS or the backends: init -backend=false, validate and terraform test (mocked providers) in each stack, each module with tests and each example; then it plans every stack of every environment with its real values (common.tfvars and the stack's terraform.tfvars; each service has its service-base values in services/<service>/base and its service values in services/<service>) through the stack's tests/environment, also with mocked providers; a stack without tests/environment fails, so a new stack cannot skip it. For the stacks in ENVIRONMENT_MOCKS, the remote states they read are mocked with EnvironmentMocks from the same environment's tfvars and topology.json. It also plans both service stacks of a two-word service as the service generator renders it (GENERATED_SERVICE, kept equal to the templates by the generator tests), in a GeneratedServiceWorkspace. A run in KNOWN_GAPS must fail with exactly its listed errors until the cycle named there closes the gap, and fails the validation once it passes. It also checks that variables_common.tf is identical in all stacks and that each environment points to stacks that exist. Usage, from the repository root: node backend/infra/scripts/tf-validate.mjs.
+ * Validates the Terraform without touching AWS or the backends: init -backend=false, validate and terraform test (mocked providers) in each stack, each module with tests and each example; then it plans every stack of every environment with its real values (common.tfvars and the stack's terraform.tfvars; each service has its service-base values in services/<service>/base and its service values in services/<service>) through the stack's tests/environment, also with mocked providers; a stack without tests/environment fails, so a new stack cannot skip it. For the stacks in ENVIRONMENT_MOCKS, the remote states they read are mocked with EnvironmentMocks from the same environment's tfvars and topology.json. It also plans both service stacks of a two-word service as the service generator renders it (GENERATED_SERVICE, kept equal to the templates by the generator tests), in a GeneratedServiceWorkspace. A run in KnownGaps must fail with exactly its listed errors until the cycle named there closes the gap, and fails the validation once it passes. It also checks that variables_common.tf is identical in all stacks and that each environment points to stacks that exist. Usage, from the repository root: node backend/infra/scripts/tf-validate.mjs.
  */
 const terraformRoot = join(
   dirname(fileURLToPath(import.meta.url)),
@@ -74,28 +75,6 @@ const ENVIRONMENT_MOCKS = Object.freeze({
   ],
   service: ['network', 'platform', 'messaging', 'service_base'],
 });
-
-const REALTIME_WITHOUT_CERTIFICATE =
-  'realtime needs realtime_alb_certificate_arn in the platform stack.';
-const SES_WITHOUT_DOMAIN = 'ses_send needs ses_domain in the platform stack.';
-
-/**
- * Environment runs that fail today on a contradiction a later cycle removes, with the errors they must show.
- */
-const KNOWN_GAPS = Object.freeze(
-  Object.fromEntries(
-    ['dev', 'staging', 'prod'].flatMap((env) => [
-      [
-        `environments/${env}/services/notifications/base`,
-        { cycle: 'F12-15', errors: [SES_WITHOUT_DOMAIN] },
-      ],
-      [
-        `environments/${env}/services/notifications`,
-        { cycle: 'F12-15', errors: [REALTIME_WITHOUT_CERTIFICATE] },
-      ],
-    ]),
-  ),
-);
 
 function check(dir, withTests) {
   const label = relative(terraformRoot, dir);
@@ -197,7 +176,7 @@ function environmentTestDirectory(root, dir, stack, environment, service) {
 function checkKnownGap(label, gap, { ok, output }) {
   if (ok) {
     failures.push(
-      `${label} passes: remove it from KNOWN_GAPS (${gap.cycle} closed it)`,
+      `${label} passes: remove it from KnownGaps (${gap.cycle} closed it)`,
     );
     return;
   }
@@ -240,7 +219,7 @@ for (const {
       `-test-directory=${testDirectory}`,
       ...varFiles.map((file) => `-var-file=${file}`),
     ]);
-    const gap = KNOWN_GAPS[label];
+    const gap = KnownGaps.of(label);
     if (gap !== undefined) checkKnownGap(label, gap, result);
     else if (!result.ok) failures.push(`${label} with its real values`);
   } finally {
