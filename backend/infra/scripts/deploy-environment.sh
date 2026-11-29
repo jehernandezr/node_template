@@ -16,9 +16,12 @@
 # of the service that has a seed_task, and runs the deploy-smoke suite against the api_base_url of edge. Each
 # service's one-off tasks and settings come from its service-base outputs after its apply. A rollback skips global to
 # edge, service-base, migrate and seed, and runs the suite with the smoke account the secret already holds.
-# A preview plan may fail only on a first deploy, when a stack it reads has no state yet: that stack is recorded as
-# not planned and listed at the top of the job summary, and any other failed plan stops the preview. A deploy or a
-# rollback stops before a stack the preview did not plan once that stack has a state.
+# A preview plan may fail only when a stack it reads is not applied yet: on a first deploy, when that stack has no
+# state, or when an earlier shared stack, or the service's own service-base, has changes in this same preview. The
+# preview records such a stack as not planned, with 'waits for <stack>' in the second case, and lists it at the top
+# of the job summary; any other failed plan stops the preview. A deploy plans a stack that waited for another one
+# after that one is applied and applies it only when its plan destroys or replaces nothing. It stops before any
+# other stack the preview did not plan once that stack has a state.
 # Variables: MANIFEST (the artifact manifest), ECR_PREFIX, ARTIFACTS_BUCKET, AWS_REGION (required), PREVIEW_DIR
 # (required: where preview writes and what deploy and rollback check against), PLAN_DIR, ARTIFACTS_DIR, SMOKE=0
 # skips the suite, TF_ROOT (in a rollback, the Terraform tree of the rollback commit), DRY_RUN=1 prints every write
@@ -87,21 +90,34 @@ state_exists() {
   exit 1
 }
 
-# $1: 1 when a stack this one reads has no state yet, $2: label, then the deploy-aws.sh plan arguments. A plan that
-# fails while a stack it reads has no state yet, as on a first deploy, is recorded as not planned; any other failed
+# $1: 1 when a stack this one reads has no state yet, $2: the first stack it reads that has changes in this preview,
+# or empty, $3: label, then the deploy-aws.sh plan arguments. A plan that fails while a stack it reads has no state
+# yet, as on a first deploy, or has changes this deploy applies first, is recorded as not planned; any other failed
 # plan stops the preview.
 preview_plan() {
-  local upstream_missing=$1 label=$2
-  shift 2
+  local upstream_missing=$1 pending=$2 label=$3
+  shift 3
   if "$deploy_aws" plan "$@"; then
     return 0
   fi
-  if ((!upstream_missing)); then
-    log "The plan of $* failed although every stack it reads has a state: the preview stops"
-    exit 1
+  if ((upstream_missing)); then
+    printf '{"changes":[],"unplanned":true}\n' > "$PLAN_DIR/$label.changes.json"
+    unplanned+=("$*")
+    return 0
   fi
-  printf '{"changes":[],"unplanned":true}\n' > "$PLAN_DIR/$label.changes.json"
-  unplanned+=("$*")
+  if [[ -n "$pending" ]]; then
+    printf '{"changes":[],"unplanned":true,"waitsFor":"%s"}\n' "$pending" > "$PLAN_DIR/$label.changes.json"
+    unplanned+=("$*: waits for $pending")
+    return 0
+  fi
+  log "The plan of $* failed although every stack it reads has a state and no change in this preview: the preview stops"
+  exit 1
+}
+
+# $1: label. Succeeds when the preview planned that stack and its plan changes something.
+previewed_changes() {
+  local changes="$PLAN_DIR/$1.changes.json"
+  [[ -f "$changes" && "$(node "$SCRIPTS_DIR/plan-changes-cli.mjs" count "$changes")" != "0" ]]
 }
 
 # Puts the stacks the preview could not plan at the top of the job summary, before the plans.
@@ -110,7 +126,7 @@ summarize_unplanned() {
   local note="$work/unplanned.md" stack
   {
     printf '## Not planned in %s\n\n' "$ENVIRONMENT"
-    printf 'A stack these plans read has no state yet. The deploy creates them without a reviewed plan, and stops if one of them has a state by then.\n\n'
+    printf 'A stack these plans read has no state yet, or has changes the deploy applies first. The deploy plans each of them after the stacks before it: one that waits for a stack is applied only if its plan destroys or replaces nothing, and any other is created without a reviewed plan, stopping if it has a state by then.\n\n'
     for stack in "${unplanned[@]}"; do
       printf -- '- %s\n' "$stack"
     done
@@ -125,10 +141,16 @@ summarize_unplanned() {
 }
 
 # $1: label, $2: values folder. Stops before planning a stack that the preview did not plan when its state exists:
-# its changes would be applied without a review.
+# its changes would be applied without a review. A stack that waited for another one goes on, and its apply stops on
+# any destroy or replace, which its empty preview does not list.
 require_reviewed() {
-  local preview="$PREVIEW_DIR/$1.changes.json"
+  local preview="$PREVIEW_DIR/$1.changes.json" waits_for
   if [[ ! -f "$preview" || "$(json_get "$(cat "$preview")" "o.unplanned === true")" != "true" ]]; then
+    return 0
+  fi
+  waits_for="$(json_get "$(cat "$preview")" "o.waitsFor")"
+  if [[ -n "$waits_for" ]]; then
+    log "The preview could not plan $1 before $waits_for is applied: it is applied only if its plan destroys or replaces nothing"
     return 0
   fi
   if state_exists "$2"; then
@@ -216,11 +238,15 @@ ALLOW_MISSING="$PLAN_ONLY" "$SCRIPTS_DIR/verify-artifacts.sh" "$MANIFEST"
 
 unplanned=()
 shared_missing=0
+shared_pending=""
 if ((!SERVICES_ONLY)); then
   for stack in $("$deploy_aws" stacks); do
     if ((PLAN_ONLY)); then
-      preview_plan "$shared_missing" "$stack" "$stack"
+      preview_plan "$shared_missing" "$shared_pending" "$stack" "$stack"
       state_exists "$stack" || shared_missing=1
+      if [[ -z "$shared_pending" ]] && previewed_changes "$stack"; then
+        shared_pending="$stack"
+      fi
       continue
     fi
     require_reviewed "$stack" "$stack"
@@ -243,12 +269,16 @@ for dir in "$TF_ROOT/environments/$ENVIRONMENT/services"/*/; do
   load_artifacts "$service"
 
   if ((PLAN_ONLY)); then
+    base_pending="$shared_pending"
     if ((!SERVICES_ONLY)); then
-      preview_plan "$shared_missing" "services-$service-base" service-base "$service"
+      preview_plan "$shared_missing" "$shared_pending" "services-$service-base" service-base "$service"
+      if [[ -z "$base_pending" ]] && previewed_changes "services-$service-base"; then
+        base_pending="services-$service-base"
+      fi
     fi
     base_missing="$shared_missing"
     state_exists "services/$service/base" || base_missing=1
-    preview_plan "$base_missing" "services-$service" service "$service"
+    preview_plan "$base_missing" "$base_pending" "services-$service" service "$service"
     continue
   fi
 

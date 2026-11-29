@@ -131,6 +131,7 @@ class FixtureDeploy {
     return [
       'global',
       'network',
+      'data',
       'edge',
       ...SERVICES.flatMap((service) => [
         `services-${service}-base`,
@@ -449,6 +450,143 @@ describe('deploy-environment.sh dry run', () => {
     assert.equal(preview.status, 0, preview.stderr);
     const text = readFileSync(summary, 'utf8');
     assert.match(text, /^## Not planned in dev\n\n.*\n\n- edge\n/);
+  });
+
+  it('a preview records a service-base that waits for data when its plan fails while data has changes', () => {
+    deploy.stubs
+      .on(
+        'terraform',
+        'show -json \\S+/data\\.tfplan',
+        JSON.stringify(changes({ 'postgresql_role.app': ['create'] })),
+      )
+      .on(
+        'terraform',
+        'stacks/service-base plan .*@\\S+fixture-mixed/base/',
+        '',
+        1,
+      );
+    deploy.withDefaults();
+    const summary = deploy.stubs.write('summary.md', '');
+
+    const preview = deploy.run('preview', { GITHUB_STEP_SUMMARY: summary });
+
+    assert.equal(preview.status, 0, preview.stderr);
+    assert.deepEqual(
+      JSON.parse(
+        readFileSync(
+          join(deploy.preview, 'services-fixture-mixed-base.changes.json'),
+          'utf8',
+        ),
+      ),
+      { changes: [], unplanned: true, waitsFor: 'data' },
+    );
+    assert.match(
+      readFileSync(summary, 'utf8'),
+      /^## Not planned in dev\n\n.*\n\n- service-base fixture-mixed: waits for data\n/,
+    );
+  });
+
+  it('a preview records a service that waits for its own service-base when that service-base has changes', () => {
+    deploy.stubs
+      .on(
+        'terraform',
+        'show -json \\S+/services-fixture-lambda-base\\.tfplan',
+        JSON.stringify(changes({ 'aws_iam_role.task': ['create'] })),
+      )
+      .on(
+        'terraform',
+        'stacks/service plan .*@\\S+fixture-lambda/backend',
+        '',
+        1,
+      );
+    deploy.withDefaults();
+
+    const preview = deploy.run('preview');
+
+    assert.equal(preview.status, 0, preview.stderr);
+    assert.deepEqual(
+      JSON.parse(
+        readFileSync(
+          join(deploy.preview, 'services-fixture-lambda.changes.json'),
+          'utf8',
+        ),
+      ),
+      {
+        changes: [],
+        unplanned: true,
+        waitsFor: 'services-fixture-lambda-base',
+      },
+    );
+  });
+
+  it('a service-base plan that fails while no stack before it has changes fails the preview', () => {
+    deploy.stubs.on(
+      'terraform',
+      'stacks/service-base plan .*@\\S+fixture-mixed/base/',
+      '',
+      1,
+    );
+    deploy.withDefaults();
+
+    const preview = deploy.run('preview');
+
+    assert.equal(preview.status, 1);
+    assert.match(
+      preview.stderr,
+      /The plan of service-base fixture-mixed failed although every stack it reads has a state and no change/,
+    );
+    assert.equal(
+      existsSync(
+        join(deploy.preview, 'services-fixture-mixed-base.changes.json'),
+      ),
+      false,
+    );
+  });
+
+  it('a deploy plans a stack that waited for data after the data apply and applies it without a destroy', () => {
+    deploy.withDefaults().writePreview(deploy.allLabels());
+    deploy.stubs.write('preview/services-fixture-mixed-base.changes.json', {
+      changes: [],
+      unplanned: true,
+      waitsFor: 'data',
+    });
+
+    const { status, stderr, log } = deploy.run('deploy');
+
+    assert.equal(status, 0, stderr);
+    assertInOrder(log, [
+      /^\+ terraform \S+stacks\/data apply /,
+      /^> terraform \S+stacks\/service-base plan .*services-fixture-mixed-base\.tfplan/,
+      /^\+ terraform \S+stacks\/service-base apply .*services-fixture-mixed-base\.tfplan/,
+    ]);
+  });
+
+  it('a deploy stops on a destroy or replace in the plan of a stack that waited for data', () => {
+    deploy.stubs.on(
+      'terraform',
+      'show -json \\S+services-fixture-mixed-base\\.tfplan',
+      JSON.stringify(changes({ 'aws_iam_role.task': ['delete', 'create'] })),
+    );
+    deploy.withDefaults().writePreview(deploy.allLabels());
+    deploy.stubs.write('preview/services-fixture-mixed-base.changes.json', {
+      changes: [],
+      unplanned: true,
+      waitsFor: 'data',
+    });
+
+    const { status, stderr, log } = deploy.run('deploy');
+
+    assert.equal(status, 1);
+    assert.match(stderr, /did not list:\n {2}aws_iam_role\.task/);
+    indexOf(log, /^\+ terraform \S+stacks\/data apply /);
+    assert.equal(
+      log.filter((line) =>
+        /^\+ terraform \S+stacks\/service-base apply .*fixture-mixed/.test(
+          line,
+        ),
+      ).length,
+      0,
+    );
   });
 
   it('a deploy stops before a stack the preview did not plan once that stack has a state', () => {
