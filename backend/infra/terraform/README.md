@@ -25,7 +25,7 @@ backend/infra/
 │   ├── .terraform-version   Terraform version used in CI
 │   ├── .tflint-version      tflint version used in CI
 │   └── .tflint.hcl          tflint rules (includes the AWS ruleset)
-├── scripts/                 bootstrap-account.sh, deploy-aws.sh, local.sh, tf-validate.mjs, check_vendor.py and fetch-rds-ca-bundle.sh
+├── scripts/                 bootstrap-account.sh, deploy-aws.sh, local.sh, tf-validate.mjs, config-coverage-cli.mjs, check_vendor.py and fetch-rds-ca-bundle.sh
 └── local/                   PostgreSQL init.sql, LocalStack and the OpenTelemetry Collector
 ```
 
@@ -99,7 +99,7 @@ Target groups are named with a prefix of up to 6 characters and a suffix that AW
 
 Permissions per part (least privilege, set in `service-base`): the API, the workers and the consumers publish and send according to `producers` in the topology; realtime only if `realtime.publish = true`; the `migrate` and one-off tasks reach the database and Valkey and publish nothing. Each worker consumes only its queue and each consumer only its own (granted with its event source mapping by the `service-lambda` module); the API and realtime do not consume. `files_access` and `ses_send` are requested per part (`api.files_access`, `workers.<x>.ses_send`...). `database_access` applies to the whole service, as does `task_policies`. Valkey is not optional: every service gets its Valkey user, and `service-base` refuses a service that is missing from `valkey_services` of the data stack, because a deployed service does not start without Valkey ([ADR 0044](../../../docs/adr/0044-valkey-failure-policy.md)).
 
-Environment variables: `service-base` builds them; they are the contract with the `@platform/*` configuration schemas, and `backend/.env.example` uses the same names. `stacks/service-base/tests/service-base.tftest.hcl` pins the exact list, so a change on one side breaks the test. Its `DB_*` keys must equal the IAM keys of `databaseConfigSchema`, which `nx run contracts-export:export` writes to `database-config.json`.
+Environment variables: `service-base` builds them; they are the contract with the `@platform/*` configuration schemas, and `backend/.env.example` uses the same names. `stacks/service-base/tests/service-base.tftest.hcl` pins the exact list, so a change on one side breaks the test. Its `DB_*` keys must equal the IAM keys of `databaseConfigSchema`, which `nx run contracts-export:export` writes to `database-config.json`. `config-coverage-cli.mjs` plans both service stacks of every service and environment and fails when a component starts without a variable its configuration schema requires; the required ones come from `config-requirements.json`, which `nx run contracts-export:export` writes from each service's schema and the sections every deployed service validates. It also keeps [`docs/runbooks/configuration.md`](../../../docs/runbooks/configuration.md) in step: each variable, its source and the environments where it is set. After changing a tfvars file or a schema, run `node backend/infra/scripts/config-coverage-cli.mjs --write`.
 
 | Variable                                                                        | When                     | Content                                                                                                                                                                                                                                                   |
 | ------------------------------------------------------------------------------- | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -186,6 +186,7 @@ Validation without AWS, same as CI:
 ```bash
 terraform -chdir=backend/infra/terraform fmt -check -recursive
 node backend/infra/scripts/tf-validate.mjs
+node backend/infra/scripts/config-coverage-cli.mjs
 tflint --init --config "$PWD/backend/infra/terraform/.tflint.hcl"
 tflint --chdir backend/infra/terraform --recursive --config "$PWD/backend/infra/terraform/.tflint.hcl"
 python3 -B -I -m unittest discover -s backend/infra/terraform/modules/rds-postgres/lambda/db_bootstrap

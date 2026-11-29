@@ -60,6 +60,7 @@ jobs:
               - '.github/workflows/ci.yml'
             terraform:
               - 'backend/infra/**'
+              - 'docs/runbooks/configuration.md'
               - '.github/workflows/**'
               - '.nvmrc'
               - '.claude/guards/node-test-run.mjs'
@@ -450,7 +451,7 @@ jobs:
     needs: changes
     if: needs.changes.outputs.terraform == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     defaults:
       run:
         working-directory: backend/infra/terraform
@@ -486,6 +487,9 @@ jobs:
 
       - name: init, validate and terraform test (stacks and examples)
         run: node ../scripts/tf-validate.mjs
+
+      - name: Configuration coverage and docs/runbooks/configuration.md
+        run: node ../scripts/config-coverage-cli.mjs
 
       - name: Python Lambda and script tests
         run: |
