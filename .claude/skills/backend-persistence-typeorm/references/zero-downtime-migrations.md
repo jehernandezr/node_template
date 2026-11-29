@@ -38,7 +38,7 @@ A rename from `users.name` to `users.full_name`, in three deploys:
 
 1. Expand. Migration 1 adds a nullable `full_name`. App N+1 writes to both columns and reads from `name`.
 2. Migrate. Migration 2 runs the batched backfill. The app reads from `full_name` and keeps writing to both. Equality is verified.
-3. Contract. The app stops using `name`. Migration 3, in a later deploy, drops `name`.
+3. Contract. The app stops using `name`. Migration 3, in a later deploy, drops `name` and declares `readonly phase = MigrationPhase.Contract` (from `@platform/persistence`); without it, `migration-safety:check` rejects the drop.
 
 Each phase is a separate deploy and migration. The entity reflects the schema of the phase, not the final one.
 

@@ -31,3 +31,14 @@ export enum PartitionInterval {
   Day = 'day',
   Month = 'month',
 }
+
+/**
+ * Release phase of a migration in expand and contract. An expansion only adds, so the code already deployed keeps
+ * working; a contraction drops, renames or tightens what no deployed code uses any more, and declares it with
+ * `readonly phase = MigrationPhase.Contract`. The `migration-safety` check rejects a destructive statement in any other
+ * migration.
+ */
+export enum MigrationPhase {
+  Expand = 'expand',
+  Contract = 'contract',
+}
