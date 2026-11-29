@@ -127,11 +127,11 @@ describe('publish-web.sh dry run', () => {
     assert.equal(status, 0, stderr);
     const uploads = log.filter((line) => line.startsWith('+ aws s3 cp '));
     assert.equal(uploads.length, 3);
-    assert.match(
-      uploads[0],
-      new RegExp(
-        `--include ${HASHED.replace(/\./g, '\\.')} --cache-control public,max-age=31536000,immutable$`,
+    assert.ok(
+      uploads[0].endsWith(
+        `--include ${HASHED} --cache-control public,max-age=31536000,immutable`,
       ),
+      uploads[0],
     );
     assert.match(uploads[1], /--include main\.dart\.js /);
     assert.match(uploads[1], /--include main\.dart\.js_1\.part\.js /);
