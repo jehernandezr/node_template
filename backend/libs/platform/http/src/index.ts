@@ -3,6 +3,7 @@ export * from './rate-limit-tier.enum.js';
 export * from './session-cookie-mode.enum.js';
 export * from './client-channel.enum.js';
 export * from './client-info.js';
+export * from './client-address.js';
 export * from './http-header.enum.js';
 export * from './http-limits.js';
 export * from './http-request-view.js';

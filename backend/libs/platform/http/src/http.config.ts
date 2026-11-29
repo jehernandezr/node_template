@@ -1,9 +1,4 @@
-import {
-  ConfigSection,
-  envDuration,
-  envList,
-  envNumber,
-} from '@platform/config';
+import { ConfigSection, envDuration, envList } from '@platform/config';
 import { z } from 'zod';
 
 const WEB_ORIGIN_PROTOCOLS: readonly string[] = ['http:', 'https:'];
@@ -32,8 +27,6 @@ export const httpConfigSchema = z.object({
       ),
     )
     .default([]),
-  /** Trusted proxy hops used to compute the client IP. */
-  TRUST_PROXY_HOPS: envNumber({ min: 0, max: 10 }).default(0),
   /** Session cookie lifetime. */
   SESSION_IDLE_TTL: envDuration().default(86_400_000),
   /** Base of the Problem Details `type` URL. */

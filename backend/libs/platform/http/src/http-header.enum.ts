@@ -19,4 +19,5 @@ export enum HttpHeader {
   ContentTypeOptions = 'x-content-type-options',
   ReferrerPolicy = 'referrer-policy',
   ContentSecurityPolicy = 'content-security-policy',
+  CloudFrontViewerAddress = 'cloudfront-viewer-address',
 }

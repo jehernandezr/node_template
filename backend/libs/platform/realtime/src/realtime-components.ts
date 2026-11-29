@@ -1,6 +1,5 @@
 import { AccessTokenVerifier } from '@platform/auth';
 import { BearerStreamAuthenticator } from './auth/bearer-stream-authenticator.js';
-import { CookieStreamAuthenticator } from './auth/cookie-stream-authenticator.js';
 import type { StreamAuthenticator } from './auth/stream-authenticator.js';
 import { RealtimeAuthKind } from './realtime-auth-kind.enum.js';
 import type { RealtimeSettings } from './realtime.config.js';
@@ -30,11 +29,6 @@ export class RealtimeComponents {
     switch (this.settings.REALTIME_AUTH) {
       case RealtimeAuthKind.Bearer:
         return new BearerStreamAuthenticator(verifier);
-      case RealtimeAuthKind.Cookie:
-        return new CookieStreamAuthenticator(
-          verifier,
-          this.settings.REALTIME_AUTH_COOKIE,
-        );
     }
   }
 

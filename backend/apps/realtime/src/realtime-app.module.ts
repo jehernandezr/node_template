@@ -12,6 +12,7 @@ import {
 import { AuthModule } from '@platform/auth/nest';
 import type { ConfigEnv } from '@platform/config';
 import { ConfigModule } from '@platform/config/nest';
+import { HttpConfig } from '@platform/http';
 import { ObservabilityModule } from '@platform/observability/nest';
 import { RealtimeModule } from '@platform/realtime/nest';
 import { KernelModule } from '@platform/kernel/nest';
@@ -40,6 +41,7 @@ export class RealtimeAppModule {
       imports: [
         KernelModule,
         ConfigModule.forRoot({ schema: realtimeAppConfigSchema, env }),
+        ConfigModule.forFeature(HttpConfig),
         ObservabilityModule.forRoot({}),
         ValkeyModule.forRoot({ connectionName: 'realtime' }),
         ValkeyRealtimeModule,

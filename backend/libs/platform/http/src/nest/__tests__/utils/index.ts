@@ -15,3 +15,4 @@ export { ErrorsController } from './errors.controller.js';
 export { HealthLikeController } from './health-like.controller.js';
 export { UnavailableController } from './unavailable.controller.js';
 export * from './demo-contract.js';
+export { ClientAddressController } from './client-address.controller.js';

@@ -12,7 +12,9 @@ import {
 import { Endpoint } from '../endpoint.decorator.js';
 import { Resource } from '../resource.decorator.js';
 import { HttpTestApp } from './utils/http-test-app.js';
+import { ViewerAddress } from '../../__tests__/utils/index.js';
 import {
+  ClientAddressController,
   demoContract,
   DemoErrorCode,
   DemoResource,
@@ -35,6 +37,7 @@ const CONTROLLERS = [
   ErrorsController,
   HealthLikeController,
   UnavailableController,
+  ClientAddressController,
 ];
 const ONE_HOUR_AGO = (): number => Math.floor(Date.now() / 1000) - 3600;
 
@@ -359,6 +362,26 @@ describe('HTTP pipeline', () => {
       expect(response.status).toBe(410);
       expect(response.body).toMatchObject({
         code: 'PLATFORM.API.VERSION_SUNSET',
+      });
+    });
+  });
+
+  describe('client address', () => {
+    it('takes the client IP from CloudFront-Viewer-Address', async () => {
+      const response = await app.client.get('/client-address', {
+        headers: ViewerAddress.headers('203.0.113.9'),
+      });
+
+      expect(response.body).toEqual({ ip: '203.0.113.9' });
+    });
+
+    it('ignores a spoofed X-Forwarded-For and keeps the socket address', async () => {
+      const response = await app.client.get('/client-address', {
+        headers: { 'X-Forwarded-For': '198.51.100.1' },
+      });
+
+      expect(response.body).toEqual({
+        ip: expect.stringMatching(/127\.0\.0\.1$/),
       });
     });
   });

@@ -1,7 +1,6 @@
 export * from './auth/access-token-stream-authenticator.js';
 export * from './auth/auth-state-stream-revocations.js';
 export * from './auth/bearer-stream-authenticator.js';
-export * from './auth/cookie-stream-authenticator.js';
 export * from './auth/stream-authenticator.js';
 export * from './auth/stream-credentials.js';
 export * from './auth/stream-principal.js';

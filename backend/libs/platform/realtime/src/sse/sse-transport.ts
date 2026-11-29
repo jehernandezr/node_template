@@ -41,7 +41,6 @@ export class SseTransport extends RealtimeTransport {
     const principal = await this.authenticator
       .authenticate({
         authorization: request.headers.authorization,
-        cookie: request.headers.cookie,
       })
       .catch((error: unknown) => SseTransport.rejected(response, error));
     if (principal === undefined) {
