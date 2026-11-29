@@ -48,6 +48,15 @@ run "plans_with_the_environment_values" {
   }
 
   assert {
+    condition = (
+      length(aws_vpclattice_listener_rule.internal_api) == (var.api == null ? 0 : 1) &&
+      length(aws_vpclattice_auth_policy.internal_api) == (var.api == null || length(local.callers) == 0 ? 0 : 1) &&
+      alltrue([for policy in aws_vpclattice_auth_policy.internal_api : jsondecode(policy.policy).Statement[0].Condition.ArnLike["aws:PrincipalArn"] == local.caller_role_patterns])
+    )
+    error_message = "The API joins its VPC Lattice service and its auth policy admits exactly the roles of its callers in topology.json (ADR 0040)."
+  }
+
+  assert {
     condition     = length(module.worker) > 0 && alltrue([for worker in module.worker : worker.min_capacity >= 1])
     error_message = "Every service has a worker with at least one task for the outbox relay, the jobs and saga recovery (ADR 0039)."
   }

@@ -73,7 +73,7 @@ locals {
     },
     local.command == null ? {} : { command = local.command },
     var.container_port == null ? {} : {
-      portMappings = [{ containerPort = var.container_port, protocol = "tcp" }]
+      portMappings = [{ name = local.port_name, containerPort = var.container_port, protocol = "tcp" }]
     },
     var.container_health_check_command == null ? {} : {
       healthCheck = {
@@ -106,6 +106,7 @@ locals {
   }
 
   alb_count = var.enable_load_balancer ? 1 : 0
+  port_name = "http"
 
   target_group_name_prefix = "${substr(replace(var.service_name, "/[^a-z0-9]/", ""), 0, 5)}-"
 }
@@ -122,6 +123,11 @@ resource "terraform_data" "input_check" {
     precondition {
       condition     = !var.enable_load_balancer || length(var.path_patterns) + length(var.host_headers) > 0
       error_message = "enable_load_balancer requires path_patterns or host_headers for the listener rule."
+    }
+
+    precondition {
+      condition     = var.lattice == null || var.container_port != null
+      error_message = "lattice requires container_port: Lattice reaches the container on its named port."
     }
 
     precondition {
@@ -283,6 +289,16 @@ resource "aws_ecs_service" "this" {
     subnets          = var.subnet_ids
     security_groups  = concat([var.security_group_id], var.additional_security_group_ids)
     assign_public_ip = false
+  }
+
+  dynamic "vpc_lattice_configurations" {
+    for_each = var.lattice == null ? [] : [var.lattice]
+
+    content {
+      role_arn         = vpc_lattice_configurations.value.infrastructure_role_arn
+      target_group_arn = vpc_lattice_configurations.value.target_group_arn
+      port_name        = local.port_name
+    }
   }
 
   dynamic "load_balancer" {

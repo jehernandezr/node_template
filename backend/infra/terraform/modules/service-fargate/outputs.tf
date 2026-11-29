@@ -47,3 +47,8 @@ output "autoscaling_resource_id" {
   description = "Application Auto Scaling resource ID."
   value       = aws_appautoscaling_target.this.resource_id
 }
+
+output "lattice_configurations" {
+  description = "VPC Lattice target groups the service registers its tasks in, with the role and port name."
+  value       = aws_ecs_service.this.vpc_lattice_configurations
+}

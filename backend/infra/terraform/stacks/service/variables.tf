@@ -143,3 +143,9 @@ variable "lambda_otel_layer_arn" {
   type        = string
   default     = null
 }
+
+variable "topology_file" {
+  description = "Exported topology (backend/infra/terraform/topology.json), absolute path or relative to this stack: the services whose callees name this one may call its internal API."
+  type        = string
+  default     = "../../topology.json"
+}

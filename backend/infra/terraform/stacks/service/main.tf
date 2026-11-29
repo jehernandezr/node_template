@@ -81,6 +81,14 @@ resource "terraform_data" "service_check" {
       error_message = "A Fargate API needs the internal ALB of the platform stack, which exists with compute_enabled."
     }
     precondition {
+      condition     = var.api == null || local.lattice != null
+      error_message = "The API needs its VPC Lattice service for internal calls: add the service to services of the platform stack."
+    }
+    precondition {
+      condition     = !local.api_fargate || local.platform.lattice != null
+      error_message = "A Fargate API needs the ECS infrastructure role for Lattice of the platform stack, which exists with compute_enabled."
+    }
+    precondition {
       condition     = var.realtime == null || local.platform.realtime_alb != null
       error_message = "realtime needs realtime_alb_certificate_arn in the platform stack."
     }
@@ -175,6 +183,11 @@ module "api_fargate" {
   cpu_target_percent     = var.api.cpu_target_percent
 
   enable_execute_command = local.base.enable_execute_command
+
+  lattice = {
+    target_group_arn        = aws_vpclattice_target_group.internal_api[0].arn
+    infrastructure_role_arn = try(local.platform.lattice.ecs_infrastructure_role, "")
+  }
 
   depends_on = [terraform_data.service_check]
 }
