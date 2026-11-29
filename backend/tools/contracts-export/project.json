@@ -17,7 +17,7 @@
     "export": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "tsx --tsconfig tools/contracts-export/tsconfig.lib.json tools/contracts-export/src/main.ts export",
+        "command": "tsx --tsconfig tsconfig.base.json tools/contracts-export/src/main.ts export",
         "cwd": "{workspaceRoot}/backend"
       },
       "cache": false
@@ -25,7 +25,7 @@
     "check": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "tsx --tsconfig tools/contracts-export/tsconfig.lib.json tools/contracts-export/src/main.ts check",
+        "command": "tsx --tsconfig tsconfig.base.json tools/contracts-export/src/main.ts check",
         "cwd": "{workspaceRoot}/backend"
       },
       "inputs": [
@@ -33,6 +33,11 @@
         "{workspaceRoot}/backend/apps/*/src/shared/constants/*-callees.constants.ts",
         "{workspaceRoot}/backend/infra/terraform/topology.json",
         "{workspaceRoot}/backend/infra/terraform/database-config.json",
+        "{workspaceRoot}/backend/infra/terraform/config-requirements.json",
+        "{workspaceRoot}/backend/apps/*/src/*.service.ts",
+        "{workspaceRoot}/backend/apps/*/src/config/**/*",
+        "{workspaceRoot}/backend/libs/platform/**/*.config.ts",
+        "{workspaceRoot}/backend/libs/platform/config/src/**/*",
         "{workspaceRoot}/backend/libs/platform/persistence/src/config/**/*",
         "{workspaceRoot}/backend/libs/platform/persistence/src/model/database-auth.enum.ts",
         "{workspaceRoot}/.prettierrc",
@@ -46,7 +51,7 @@
     "topology-export": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "tsx --tsconfig tools/contracts-export/tsconfig.lib.json tools/contracts-export/src/main.ts topology-export",
+        "command": "tsx --tsconfig tsconfig.base.json tools/contracts-export/src/main.ts topology-export",
         "cwd": "{workspaceRoot}/backend"
       },
       "cache": false
@@ -54,7 +59,7 @@
     "topology-check": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "tsx --tsconfig tools/contracts-export/tsconfig.lib.json tools/contracts-export/src/main.ts topology-check",
+        "command": "tsx --tsconfig tsconfig.base.json tools/contracts-export/src/main.ts topology-check",
         "cwd": "{workspaceRoot}/backend"
       },
       "inputs": [
@@ -72,7 +77,7 @@
     "openapi": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "tsx --tsconfig tools/contracts-export/tsconfig.lib.json tools/contracts-export/src/main.ts openapi",
+        "command": "tsx --tsconfig tsconfig.base.json tools/contracts-export/src/main.ts openapi",
         "cwd": "{workspaceRoot}/backend"
       },
       "cache": false

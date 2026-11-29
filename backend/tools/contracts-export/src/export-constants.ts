@@ -20,6 +20,22 @@ export const DATABASE_CONFIG_FORMAT_VERSION = 1;
 /** Path of `database-config.json`, relative to `backend/`. */
 export const DATABASE_CONFIG_PATH = 'infra/terraform/database-config.json';
 
+/** Format version of `config-requirements.json`. `config-coverage.mjs` reads it. */
+export const CONFIG_REQUIREMENTS_FORMAT_VERSION = 1;
+
+/** Path of `config-requirements.json`, relative to `backend/`. */
+export const CONFIG_REQUIREMENTS_PATH =
+  'infra/terraform/config-requirements.json';
+
+/** Suffix of the file where an application declares its `ServiceDefinition`, next to its `src` root. */
+export const SERVICE_DEFINITION_FILE_SUFFIX = '.service.ts';
+
+/** Whether a configuration variable must have a value for the process to start. */
+export enum ConfigRequirement {
+  Required = 'required',
+  Optional = 'optional',
+}
+
 /** Path of `topology.json`, relative to `backend/`. */
 export const TOPOLOGY_PATH = 'infra/terraform/topology.json';
 

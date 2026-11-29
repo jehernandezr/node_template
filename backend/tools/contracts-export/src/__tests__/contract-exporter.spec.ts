@@ -1,9 +1,12 @@
+import { z } from 'zod';
 import { ArtifactWriter } from '../artifact-writer.js';
 import { AsyncApiBuilder } from '../async-api-builder.js';
+import { ConfigRequirementsExport } from '../config-requirements-export.js';
+import { ConfigRequirementsExportBuilder } from '../config-requirements-export-builder.js';
 import { ContractExporter } from '../contract-exporter.js';
 import { DatabaseConfigExportBuilder } from '../database-config-export-builder.js';
 import { OpenApiBuilder } from '../open-api-builder.js';
-import { ExportScope } from '../export-constants.js';
+import { ConfigRequirement, ExportScope } from '../export-constants.js';
 import { ExportPaths } from '../export-paths.js';
 import { GlobalUniquenessChecker } from '../global-uniqueness-checker.js';
 import { SchemaExportBuilder } from '../schema-export-builder.js';
@@ -14,9 +17,16 @@ import { ContractFixtures } from './utils/contract-fixtures.js';
 import { IndentedJsonRenderer } from './utils/indented-json-renderer.js';
 import { InMemoryFileSystem } from './utils/in-memory-file-system.js';
 import { StaticCalleesSource } from './utils/static-callees-source.js';
+import { StaticConfigSource } from './utils/static-config-source.js';
 import { StaticContractRegistry } from './utils/static-contract-registry.js';
 
 const paths = new ExportPaths('/backend');
+const configRequirements = new ConfigRequirementsExport(
+  new StaticConfigSource({
+    billing: z.object({ BILLING_TRIAL_DAYS: z.string() }),
+  }),
+  new ConfigRequirementsExportBuilder([]),
+);
 
 describe('ContractExporter', () => {
   describe('run', () => {
@@ -33,6 +43,7 @@ describe('ContractExporter', () => {
         paths,
         new DatabaseConfigExportBuilder(),
         new StaticCalleesSource({ billing: ['identity'] }),
+        configRequirements,
       );
 
       const report = await exporter.run(
@@ -55,6 +66,12 @@ describe('ContractExporter', () => {
         JSON.parse(fileSystem.contentOf(paths.databaseConfig) ?? '{}'),
       ).toEqual(new DatabaseConfigExportBuilder().build());
       expect(
+        JSON.parse(fileSystem.contentOf(paths.configRequirements) ?? '{}')
+          .services,
+      ).toEqual({
+        billing: { BILLING_TRIAL_DAYS: ConfigRequirement.Required },
+      });
+      expect(
         JSON.parse(fileSystem.contentOf(paths.topology) ?? '{}').callees,
       ).toEqual({ billing: ['identity'] });
       expect(report).toEqual({
@@ -69,6 +86,7 @@ describe('ContractExporter', () => {
           `Wrote ${paths.topology}`,
           `Wrote ${paths.asyncApi}`,
           `Wrote ${paths.databaseConfig}`,
+          `Wrote ${paths.configRequirements}`,
         ],
       });
     });
@@ -86,6 +104,7 @@ describe('ContractExporter', () => {
         paths,
         new DatabaseConfigExportBuilder(),
         new StaticCalleesSource({ billing: ['identity'] }),
+        configRequirements,
       );
 
       const report = await exporter.run(
@@ -117,6 +136,7 @@ describe('ContractExporter', () => {
         paths,
         new DatabaseConfigExportBuilder(),
         new StaticCalleesSource({ billing: ['identity'] }),
+        configRequirements,
       );
 
       const report = await exporter.run(

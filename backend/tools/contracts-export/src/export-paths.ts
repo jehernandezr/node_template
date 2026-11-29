@@ -4,11 +4,13 @@ import {
   APPS_DIR,
   ASYNCAPI_PATH,
   CALLEES_FILE_SUFFIX,
+  CONFIG_REQUIREMENTS_PATH,
   CONTRACT_EXPORT_FILE,
   CONTRACTS_DIR,
   DATABASE_CONFIG_PATH,
   EXPORT_DIR,
   OPENAPI_EXPORT_FILE,
+  SERVICE_DEFINITION_FILE_SUFFIX,
   TOPOLOGY_PATH,
 } from './export-constants.js';
 
@@ -38,6 +40,25 @@ export class ExportPaths {
       APP_CONSTANTS_DIR,
       `${service}${CALLEES_FILE_SUFFIX}`,
     );
+  }
+
+  /**
+   * Where the exporter loads a service's `ServiceDefinition` from, with its configuration schema.
+   * @param service Service name.
+   * @returns The path.
+   */
+  serviceDefinitionOf(service: string): string {
+    return join(
+      this.appsDir,
+      service,
+      'src',
+      `${service}${SERVICE_DEFINITION_FILE_SUFFIX}`,
+    );
+  }
+
+  /** Path of the configuration variables each deployed service requires, which `config-coverage.mjs` checks. */
+  get configRequirements(): string {
+    return resolve(this.backendRoot, CONFIG_REQUIREMENTS_PATH);
   }
 
   /** Path of the messaging topology. */

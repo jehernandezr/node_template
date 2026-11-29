@@ -1,6 +1,7 @@
 import type { ArtifactWriter } from './artifact-writer.js';
 import type { Artifact, ExportReport } from './artifact.type.js';
 import type { AsyncApiBuilder } from './async-api-builder.js';
+import type { ConfigRequirementsExport } from './config-requirements-export.js';
 import type { OpenApiBuilder } from './open-api-builder.js';
 import type { ContractRegistry } from './contract-registry.js';
 import type { DatabaseConfigExportBuilder } from './database-config-export-builder.js';
@@ -12,7 +13,8 @@ import type { TopologyBuilder } from './topology-builder.js';
 
 /**
  * Orchestrates the export: loads the contracts and the callees of each application, builds the artifacts for the requested scope and hands them to the
- * writer. The full scope also writes the database configuration keys Terraform checks against.
+ * writer. The full scope also writes the database configuration keys Terraform checks against and the configuration
+ * variables each service requires.
  */
 export class ContractExporter {
   constructor(
@@ -24,6 +26,7 @@ export class ContractExporter {
     private readonly paths: ExportPaths,
     private readonly databaseConfig: DatabaseConfigExportBuilder,
     private readonly callees: ServiceCalleesSource,
+    private readonly configRequirements: ConfigRequirementsExport,
   ) {}
 
   /**
@@ -62,6 +65,12 @@ export class ContractExporter {
       topology,
       { path: this.paths.asyncApi, value: this.asyncApi.build(contracts) },
       { path: this.paths.databaseConfig, value: this.databaseConfig.build() },
+      {
+        path: this.paths.configRequirements,
+        value: await this.configRequirements.build(
+          contracts.map((contract) => contract.service),
+        ),
+      },
     ]);
   }
 }

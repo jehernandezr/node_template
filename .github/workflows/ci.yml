@@ -35,13 +35,19 @@ jobs:
         id: filter
         with:
           filters: |
-            # Everything that changes the exported JSON, the topology, AsyncAPI or the generated Dart.
+            # Everything that changes the exported JSON, the topology, AsyncAPI, the configuration requirements or the
+            # generated Dart.
             contracts:
               - 'backend/libs/contracts/**'
               - 'backend/libs/platform/messaging/**'
               - 'backend/tools/contracts-export/**'
               - 'backend/tsconfig.base.json'
               - 'backend/infra/terraform/topology.json'
+              - 'backend/infra/terraform/config-requirements.json'
+              - 'backend/apps/*/src/*.service.ts'
+              - 'backend/apps/*/src/config/**'
+              - 'backend/libs/platform/config/**'
+              - 'backend/libs/platform/**/*.config.ts'
               - 'pnpm-lock.yaml'
               - '.prettierrc'
               - 'front/packages/contracts/**'
