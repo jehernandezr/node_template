@@ -74,6 +74,14 @@
       ],
       "cache": true
     },
+    "compat": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "tsx --tsconfig tsconfig.base.json tools/contracts-export/src/main.ts compat",
+        "cwd": "{workspaceRoot}/backend"
+      },
+      "cache": false
+    },
     "openapi": {
       "executor": "nx:run-commands",
       "options": {

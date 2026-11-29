@@ -87,6 +87,23 @@ describe('GuardGate', () => {
     assert.ok(lint.args.includes('--base=origin/main'));
   });
 
+  it('checks the migrations and the contract versions removed since the base', () => {
+    const steps = new GuardGate('/repo', 'origin/main').steps();
+    const args = (name) => steps.find((step) => step.name === name)?.args;
+    assert.deepEqual(args('migration safety'), [
+      'nx',
+      'run',
+      'migration-safety:check',
+      '--skip-nx-cache',
+    ]);
+    assert.deepEqual(args('contract compatibility'), [
+      'nx',
+      'run',
+      'contracts-export:compat',
+      '--base=origin/main',
+    ]);
+  });
+
   it('runs every tool test under .claude', () => {
     const missing = new ToolTestFiles(ROOT)
       .under('.claude')

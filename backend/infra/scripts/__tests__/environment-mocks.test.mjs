@@ -45,6 +45,16 @@ class MockedTerraform {
   }
 }
 
+/** A TfvarsValues double that records each read and answers null for every name. */
+class RecordingTfvarsValues {
+  reads = [];
+
+  read(file, names) {
+    this.reads.push({ file, names });
+    return Object.fromEntries(names.map((name) => [name, null]));
+  }
+}
+
 const topology = JSON.parse(
   readFileSync(join(TERRAFORM, 'topology.json'), 'utf8'),
 );
@@ -356,5 +366,32 @@ describe('EnvironmentMocks', () => {
     assert.match(hcl, /target = data\.terraform_remote_state\.network/);
     assert.match(hcl, /target = data\.terraform_remote_state\.data/);
     assert.equal(hcl.match(/override_data \{/g).length, 2);
+  });
+
+  it('reads the platform, data, service-base and service tfvars only through the TfvarsValues it receives', () => {
+    terraform.write('services/billing/base', 'service_name = "billing"');
+    terraform.write('services/billing', 'service_name = "billing"');
+    const tfvars = new RecordingTfvarsValues();
+    const mocks = new EnvironmentMocks(
+      terraform.root,
+      'dev',
+      'billing',
+      [],
+      tfvars,
+    );
+
+    mocks.platform();
+    mocks.data();
+    mocks.serviceBase();
+    mocks.service();
+
+    const stacks = join(terraform.root, 'environments', 'dev');
+    assert.deepEqual(tfvars.reads.map(({ file }) => file).sort(), [
+      join(stacks, 'data', 'terraform.tfvars'),
+      join(stacks, 'platform', 'terraform.tfvars'),
+      join(stacks, 'services', 'billing', 'base', 'terraform.tfvars'),
+      join(stacks, 'services', 'billing', 'terraform.tfvars'),
+    ]);
+    assert.ok(tfvars.reads.every(({ names }) => names.length > 0));
   });
 });

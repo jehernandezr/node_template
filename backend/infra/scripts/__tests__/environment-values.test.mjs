@@ -3,7 +3,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { describe, it } from 'node:test';
 import { ServiceName } from '../service-name.mjs';
-import { TfvarsBlockReader } from '../tfvars-block-reader.mjs';
+import { TfvarsValues } from '../tfvars-values.mjs';
 import { ScriptRunner } from './utils/script-runner.mjs';
 
 const ENVIRONMENTS = join(
@@ -97,15 +97,18 @@ class StackVariables {
 
 /** The tfvars of one environment: its common.tfvars and every stack's terraform.tfvars. */
 class EnvironmentValues {
+  static #TFVARS = new TfvarsValues();
+
   constructor(environment) {
     this.dir = join(ENVIRONMENTS, environment);
-    this.common = new TfvarsBlockReader(
-      readFileSync(join(this.dir, 'common.tfvars'), 'utf8'),
+    this.common = this.read(
+      ['common.tfvars'],
+      ['environment', 'name_prefix', 'domain'],
     );
   }
 
-  reader(...path) {
-    return new TfvarsBlockReader(readFileSync(join(this.dir, ...path), 'utf8'));
+  read(path, names) {
+    return EnvironmentValues.#TFVARS.read(join(this.dir, ...path), names);
   }
 
   services() {
@@ -134,20 +137,21 @@ describe('environment values', () => {
     const values = new EnvironmentValues(environment);
 
     it(`${environment}/common.tfvars sets the environment, its name prefix and the domain`, () => {
-      assert.equal(values.common.topLevelString('environment'), environment);
+      assert.equal(values.common.environment, environment);
       assert.match(
-        values.common.topLevelString('name_prefix') ?? '',
+        values.common.name_prefix ?? '',
         new RegExp(`-${environment}$`),
       );
-      assert.ok(values.common.topLevelString('domain'));
+      assert.ok(values.common.domain);
     });
 
     for (const folder of values.services()) {
       it(`${environment} ${folder} keeps both service states where service-base reads them`, () => {
-        const region = values
-          .reader('network', 'terraform.tfvars')
-          .topLevelString('region');
-        const bucket = `${values.common.topLevelString('name_prefix')}-tfstate`;
+        const { region } = values.read(
+          ['network', 'terraform.tfvars'],
+          ['region'],
+        );
+        const bucket = `${values.common.name_prefix}-tfstate`;
         const serviceName = new ServiceName(folder).terraform;
         const variables = { region, service_name: serviceName };
         const serviceBaseReads = new RemoteStateKeys(SERVICE_BASE);
@@ -167,33 +171,23 @@ describe('environment values', () => {
         ];
         for (const stack of stacks) {
           const where = join('services', folder, ...stack.path);
-          const backend = values.reader(where, 'backend.tfvars');
-          const tfvars = values.reader(where, 'terraform.tfvars');
+          const backend = values.read(
+            [where, 'backend.tfvars'],
+            ['key', 'bucket', 'region'],
+          );
+          const tfvars = values.read(
+            [where, 'terraform.tfvars'],
+            ['region', 'state_bucket', 'service_name'],
+          );
           for (const key of stack.keys) {
-            assert.equal(backend.topLevelString('key'), key, `${where} key`);
+            assert.equal(backend.key, key, `${where} key`);
           }
+          assert.equal(backend.bucket, bucket, `${where} bucket`);
+          assert.equal(backend.region, region, `${where} region`);
+          assert.equal(tfvars.region, region, `${where} region`);
+          assert.equal(tfvars.state_bucket, bucket, `${where} state_bucket`);
           assert.equal(
-            backend.topLevelString('bucket'),
-            bucket,
-            `${where} bucket`,
-          );
-          assert.equal(
-            backend.topLevelString('region'),
-            region,
-            `${where} region`,
-          );
-          assert.equal(
-            tfvars.topLevelString('region'),
-            region,
-            `${where} region`,
-          );
-          assert.equal(
-            tfvars.topLevelString('state_bucket'),
-            bucket,
-            `${where} state_bucket`,
-          );
-          assert.equal(
-            tfvars.topLevelString('service_name'),
+            tfvars.service_name,
             serviceName,
             `${where} service_name`,
           );

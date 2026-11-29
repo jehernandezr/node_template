@@ -1,8 +1,16 @@
 import assert from 'node:assert/strict';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { describe, it } from 'node:test';
-import { TfvarsBlockReader } from '../tfvars-block-reader.mjs';
+import { TfvarsValues } from '../tfvars-values.mjs';
 import { ScriptRunner } from './utils/script-runner.mjs';
 
 const ROOT = resolve(ScriptRunner.scriptsDir, '../../..');
@@ -12,15 +20,15 @@ const ENVIRONMENTS = ['dev', 'staging', 'prod'];
 /** The queues a service polls in one environment: the `queue` of every entry in `workers` and `consumers` of its service-base values. */
 class DeployedQueues {
   static BLOCKS = ['workers', 'consumers'];
+  static #VALUES = new TfvarsValues();
 
-  constructor(text) {
-    const reader = new TfvarsBlockReader(text);
+  constructor(file) {
+    const values = DeployedQueues.#VALUES.read(file, DeployedQueues.BLOCKS);
     this.queues = DeployedQueues.BLOCKS.flatMap((name) =>
-      (reader.block(name) ?? '')
-        .split('\n')
-        .filter((line) => !line.trim().startsWith('#'))
-        .flatMap((line) => [...line.matchAll(/\bqueue\s*=\s*"([^"]+)"/g)]),
-    ).map(([, queue]) => queue);
+      Object.values(values[name] ?? {}),
+    )
+      .map((entry) => entry?.queue)
+      .filter((queue) => typeof queue === 'string');
   }
 }
 
@@ -35,7 +43,10 @@ const consumers = [...new Set(topology.queues.map((queue) => queue.consumer))];
 
 describe('service queues', () => {
   it('reads the queues of workers and consumers, ignoring commented entries', () => {
-    const deployed = new DeployedQueues(
+    const dir = mkdtempSync(join(tmpdir(), 'service-queues-'));
+    const file = join(dir, 'terraform.tfvars');
+    writeFileSync(
+      file,
       [
         'workers = {',
         '  a = { queue = "svc-a", max_capacity = 2 }',
@@ -46,8 +57,11 @@ describe('service queues', () => {
         '}',
       ].join('\n'),
     );
-
-    assert.deepEqual(deployed.queues, ['svc-a', 'svc-c']);
+    try {
+      assert.deepEqual(new DeployedQueues(file).queues, ['svc-a', 'svc-c']);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 
   for (const environment of ENVIRONMENTS) {
@@ -63,7 +77,7 @@ describe('service queues', () => {
           'terraform.tfvars',
         );
         assert.ok(existsSync(tfvars), `${tfvars} is missing`);
-        const deployed = new DeployedQueues(readFileSync(tfvars, 'utf8'));
+        const deployed = new DeployedQueues(tfvars);
 
         const missing = contractQueuesOf(service).filter(
           (queue) => !deployed.queues.includes(queue),
@@ -77,10 +91,7 @@ describe('service queues', () => {
       const services = join(TERRAFORM, 'environments', environment, 'services');
       for (const service of readdirSync(services)) {
         const deployed = new DeployedQueues(
-          readFileSync(
-            join(services, service, 'base', 'terraform.tfvars'),
-            'utf8',
-          ),
+          join(services, service, 'base', 'terraform.tfvars'),
         );
         const unknown = deployed.queues.filter(
           (queue) => !contractQueuesOf(service).includes(queue),

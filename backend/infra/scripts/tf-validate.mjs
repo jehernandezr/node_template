@@ -13,6 +13,7 @@ import { fileURLToPath } from 'node:url';
 import { EnvironmentMocks } from './environment-mocks.mjs';
 import { GeneratedServiceWorkspace } from './generated-service-workspace.mjs';
 import { KnownGaps } from './known-gaps.mjs';
+import { TfvarsValues } from './tfvars-values.mjs';
 
 /**
  * Validates the Terraform without touching AWS or the backends: init -backend=false, validate and terraform test (mocked providers) in each stack, each module with tests and each example; then it plans every stack of every environment with its real values (common.tfvars and the stack's terraform.tfvars; each service has its service-base values in services/<service>/base and its service values in services/<service>) through the stack's tests/environment, also with mocked providers; a stack without tests/environment fails, so a new stack cannot skip it. For the stacks in ENVIRONMENT_MOCKS, the remote states they read are mocked with EnvironmentMocks from the same environment's tfvars and topology.json. It also plans both service stacks of a two-word service as the service generator renders it (GENERATED_SERVICE, kept equal to the templates by the generator tests), in a GeneratedServiceWorkspace. A run in KnownGaps must fail with exactly its listed errors until the cycle named there closes the gap, and fails the validation once it passes. It also checks that variables_common.tf is identical in all stacks and that each environment points to stacks that exist. Usage, from the repository root: node backend/infra/scripts/tf-validate.mjs.
@@ -158,9 +159,13 @@ for (const example of subdirs(join(terraformRoot, 'examples'))) {
 function environmentTestDirectory(root, dir, stack, environment, service) {
   const mocked = ENVIRONMENT_MOCKS[stack];
   if (mocked === undefined) return ENVIRONMENT_TESTS;
-  const overrides = new EnvironmentMocks(root, environment, service).overrides(
-    mocked,
-  );
+  const overrides = new EnvironmentMocks(
+    root,
+    environment,
+    service,
+    [],
+    new TfvarsValues(terraform),
+  ).overrides(mocked);
   rmSync(join(dir, GENERATED_TESTS), { recursive: true, force: true });
   mkdirSync(join(dir, GENERATED_TESTS), { recursive: true });
   for (const file of readdirSync(join(dir, ENVIRONMENT_TESTS))) {

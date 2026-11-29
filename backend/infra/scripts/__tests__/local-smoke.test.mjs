@@ -11,7 +11,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { after, describe, it } from 'node:test';
 import { LocalSmoke, LocalSmokeSettings } from '../local-smoke.mjs';
-import { TfvarsBlockReader } from '../tfvars-block-reader.mjs';
+import { TfvarsValues } from '../tfvars-values.mjs';
 import { ScriptRunner } from './utils/script-runner.mjs';
 
 const ROOT = resolve(ScriptRunner.scriptsDir, '../../..');
@@ -248,16 +248,11 @@ describe('smoke gateway', () => {
   );
   const servicesOf = (environment) =>
     join(ROOT, 'backend/infra/terraform/environments', environment, 'services');
-  const prefixesOf = (environment, service) => {
-    const api = new TfvarsBlockReader(
-      readFileSync(
-        join(servicesOf(environment), service, 'terraform.tfvars'),
-        'utf8',
-      ),
-    ).block('api');
-    const list = /route_prefixes\s*=\s*\[([^\]]*)\]/.exec(api ?? '')?.[1];
-    return [...(list ?? '').matchAll(/"([^"]+)"/g)].map(([, prefix]) => prefix);
-  };
+  const tfvars = new TfvarsValues();
+  const prefixesOf = (environment, service) =>
+    tfvars.read(join(servicesOf(environment), service, 'terraform.tfvars'), [
+      'api',
+    ]).api?.route_prefixes ?? [];
 
   for (const environment of environments) {
     for (const service of readdirSync(servicesOf(environment))) {

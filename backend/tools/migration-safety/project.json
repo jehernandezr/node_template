@@ -1,0 +1,27 @@
+{
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "name": "migration-safety",
+  "sourceRoot": "backend/tools/migration-safety/src",
+  "projectType": "application",
+  "tags": ["type:tool", "scope:shared"],
+  "targets": {
+    "typecheck": {},
+    "check": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "tsx --tsconfig tsconfig.base.json tools/migration-safety/src/main.ts apps libs",
+        "cwd": "{workspaceRoot}/backend"
+      },
+      "inputs": [
+        "{workspaceRoot}/backend/apps/**/migrations/**/*.ts",
+        "{workspaceRoot}/backend/libs/**/migrations/**/*.ts",
+        "{workspaceRoot}/backend/libs/platform/persistence/src/enums.ts",
+        "{projectRoot}/src/**/*",
+        {
+          "externalDependencies": ["typescript"]
+        }
+      ],
+      "cache": true
+    }
+  }
+}

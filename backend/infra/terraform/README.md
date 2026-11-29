@@ -224,7 +224,7 @@ pnpm nx run deploy-smoke:local
 
 Mobile app. The pipeline only builds the `.aab` and uploads it to the artifacts bucket under the commit. Store upload and release signing require the account holder's credentials and are not automated.
 
-Testing the scripts without touching AWS. With `DRY_RUN=1` the scripts print every write (`terraform apply`, `aws ecs run-task`, `put-secret-value`, `crane copy`, uploads, the suite) with the `+ ` prefix instead of running it, while the reads still run. The tests in `scripts/__tests__` run them that way against stubbed `terraform`, `aws`, `crane`, `docker` and `pnpm` (`__tests__/utils/command-stubs.mjs`), which answer the reads from fixed rules:
+Testing the scripts without touching AWS. With `DRY_RUN=1` the scripts print every write (`terraform apply`, `aws ecs run-task`, `put-secret-value`, `crane copy`, uploads, the suite) with the `+ ` prefix instead of running it, while the reads still run. The tests in `scripts/__tests__` run them that way against stubbed `terraform`, `aws`, `crane`, `docker` and `pnpm` (`__tests__/utils/command-stubs.mjs`), which answer the reads from fixed rules. The tests and `EnvironmentMocks` that check tfvars values read them through Terraform (`TfvarsValues` in `scripts/tfvars-values.mjs` runs `terraform console` with the file as its `-var-file`), so they need the `terraform` of `.terraform-version` on the `PATH` or in `TERRAFORM_BIN`:
 
 ```bash
 node --test backend/infra/scripts/__tests__/*.test.mjs

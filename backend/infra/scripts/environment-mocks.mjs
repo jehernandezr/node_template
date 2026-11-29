@@ -2,7 +2,7 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { PlatformPiece } from './known-gaps.mjs';
 import { ServiceName } from './service-name.mjs';
-import { TfvarsBlockReader } from './tfvars-block-reader.mjs';
+import { TfvarsValues } from './tfvars-values.mjs';
 
 const ACCOUNT = '123456789012';
 const REGION = 'us-east-1';
@@ -29,22 +29,44 @@ const RUNTIME = Object.freeze({
  * Outputs of the network, platform, data, messaging, service-base and service stacks as the real values of one environment would produce them, for the environment tests of the stacks that read them through remote state. What exists follows the environment's tfvars and topology.json; identifiers are fixed fakes. Mirrors the null and presence rules of each stack's outputs.tf.
  */
 export class EnvironmentMocks {
+  static #VARIABLES = Object.freeze({
+    [STACK.platform]: [
+      'compute_enabled',
+      'services',
+      'observability_root_user_email',
+      'files_cors_allowed_origins',
+      'ses_domain',
+    ],
+    [STACK.data]: ['db_services', 'valkey_services'],
+    [STACK.service]: ['api', 'realtime', 'workers', 'consumers'],
+  });
+
   #terraformRoot;
   #environment;
   #service;
   #present;
+  #tfvars;
+  #read = new Map();
 
   /**
    * @param {string} terraformRoot Root of the Terraform tree (backend/infra/terraform).
    * @param {string} environment Environment whose tfvars the outputs follow.
    * @param {string} [service] Folder of the service whose service-base and service outputs serviceBase() and service() build.
    * @param {string[]} [present] PlatformPiece values that exist whatever the platform tfvars say.
+   * @param {TfvarsValues} [tfvars] Reads the tfvars values through Terraform.
    */
-  constructor(terraformRoot, environment, service = undefined, present = []) {
+  constructor(
+    terraformRoot,
+    environment,
+    service = undefined,
+    present = [],
+    tfvars = new TfvarsValues(),
+  ) {
     this.#terraformRoot = terraformRoot;
     this.#environment = environment;
     this.#service = service;
     this.#present = new Set(present);
+    this.#tfvars = tfvars;
   }
 
   /**
@@ -66,11 +88,11 @@ export class EnvironmentMocks {
    * @returns {object} The outputs, with null for what the tfvars do not create.
    */
   platform() {
-    const values = this.#reader(STACK.platform);
-    const compute = values.topLevelExpression('compute_enabled') !== 'false';
+    const values = this.#values(STACK.platform);
+    const compute = values.compute_enabled !== false;
     const arn = (service, resource) =>
       `arn:aws:${service}:${REGION}:${ACCOUNT}:${resource}`;
-    const services = compute ? values.topLevelStrings('services') : [];
+    const services = compute ? (values.services ?? []) : [];
     const perService = (value) =>
       Object.fromEntries(services.map((service) => [service, value(service)]));
     return {
@@ -84,7 +106,7 @@ export class EnvironmentMocks {
         : null,
       compute_logs_kms_key_arn: compute ? arn('kms', 'key/compute-logs') : null,
       observability:
-        compute && values.assigns('observability_root_user_email')
+        compute && values.observability_root_user_email !== null
           ? {
               otlp_endpoint: `http://openobserve.${PREFIX}.internal:5080/api/default`,
               otlp_authorization_value_from: arn(
@@ -133,7 +155,7 @@ export class EnvironmentMocks {
           }
         : null,
       files_bucket:
-        values.topLevelStrings('files_cors_allowed_origins').length > 0
+        (values.files_cors_allowed_origins ?? []).length > 0
           ? {
               name: `${PREFIX}-files-${ACCOUNT}`,
               arn: `arn:aws:s3:::${PREFIX}-files-${ACCOUNT}`,
@@ -172,9 +194,9 @@ export class EnvironmentMocks {
    * @returns {object} The database endpoints, each service's databases, roles and rds-db:connect resources, and Valkey.
    */
   data() {
-    const values = this.#reader(STACK.data);
-    const databases = values.entryNames('db_services');
-    const valkey = values.topLevelStrings('valkey_services');
+    const values = this.#values(STACK.data);
+    const databases = Object.keys(values.db_services ?? {});
+    const valkey = values.valkey_services ?? [];
     const perService = (services, value) =>
       Object.fromEntries(services.map((service) => [service, value(service)]));
     return {
@@ -297,7 +319,7 @@ export class EnvironmentMocks {
   serviceBase() {
     const name = this.#service;
     const service = new ServiceName(name).terraform;
-    const values = this.#reader(`services/${name}/base`);
+    const values = this.#values(`services/${name}/base`);
     const queueUrls = this.messaging().queue_urls;
     const component = (key, componentName, runtime, queue = null) => {
       const fargate = runtime === RUNTIME.fargate;
@@ -324,8 +346,11 @@ export class EnvironmentMocks {
         },
       ];
     };
-    const queueOf = (entry) =>
-      /\bqueue\s*=\s*"([^"]+)"/.exec(entry.value)?.[1] ?? null;
+    const entries = (name) =>
+      Object.entries(values[name] ?? {}).map(([key, value]) => ({
+        name: key,
+        queue: value?.queue ?? null,
+      }));
     const keyed = (entry) => entry.name.replaceAll('_', '-');
     const shared = {
       SERVICE_NAME: service,
@@ -338,32 +363,28 @@ export class EnvironmentMocks {
       service_name: service,
       service_applied: true,
       components: Object.fromEntries([
-        ...(values.hasBlock('api')
-          ? [component('api', `${name}-api`, values.stringIn('api', 'runtime'))]
+        ...(values.api !== null
+          ? [component('api', `${name}-api`, values.api.runtime)]
           : []),
-        ...(values.hasBlock('realtime')
+        ...(values.realtime !== null
           ? [component('realtime', `${name}-rt`, RUNTIME.fargate)]
           : []),
-        ...values
-          .entries('workers')
-          .map((entry) =>
-            component(
-              `worker-${entry.name}`,
-              `${name}-${keyed(entry)}`,
-              RUNTIME.fargate,
-              queueOf(entry),
-            ),
+        ...entries('workers').map((entry) =>
+          component(
+            `worker-${entry.name}`,
+            `${name}-${keyed(entry)}`,
+            RUNTIME.fargate,
+            entry.queue,
           ),
-        ...values
-          .entries('consumers')
-          .map((entry) =>
-            component(
-              `consumer-${entry.name}`,
-              `${name}-${keyed(entry)}`,
-              RUNTIME.lambda,
-              queueOf(entry),
-            ),
+        ),
+        ...entries('consumers').map((entry) =>
+          component(
+            `consumer-${entry.name}`,
+            `${name}-${keyed(entry)}`,
+            RUNTIME.lambda,
+            entry.queue,
           ),
+        ),
         component('one-off', `${name}-one-off`, RUNTIME.fargate),
         component('migrate', `${name}-migrate`, RUNTIME.fargate),
       ]),
@@ -385,13 +406,13 @@ export class EnvironmentMocks {
    * @returns {object} service_name and components, sorted.
    */
   service() {
-    const values = this.#reader(`services/${this.#service}`);
+    const values = this.#values(`services/${this.#service}`);
     return {
       service_name: new ServiceName(this.#service).terraform,
       components: [
-        ...['api', 'realtime'].filter((key) => values.hasBlock(key)),
-        ...values.entryNames('workers').map((key) => `worker-${key}`),
-        ...values.entryNames('consumers').map((key) => `consumer-${key}`),
+        ...['api', 'realtime'].filter((key) => values[key] !== null),
+        ...Object.keys(values.workers ?? {}).map((key) => `worker-${key}`),
+        ...Object.keys(values.consumers ?? {}).map((key) => `consumer-${key}`),
       ].sort(),
     };
   }
@@ -426,23 +447,31 @@ export class EnvironmentMocks {
   #sesEnabled() {
     return (
       this.#present.has(PlatformPiece.ses) ||
-      this.#reader(STACK.platform).assigns('ses_domain')
+      this.#values(STACK.platform).ses_domain !== null
     );
   }
 
-  #reader(stack) {
-    const file = join(
-      this.#terraformRoot,
-      'environments',
-      this.#environment,
-      stack,
-      'terraform.tfvars',
-    );
-    return new TfvarsBlockReader(
-      existsSync(file) && statSync(file).isFile()
-        ? readFileSync(file, 'utf8')
-        : '',
-    );
+  #values(stack) {
+    if (!this.#read.has(stack)) {
+      const file = join(
+        this.#terraformRoot,
+        'environments',
+        this.#environment,
+        stack,
+        'terraform.tfvars',
+      );
+      const names =
+        EnvironmentMocks.#VARIABLES[
+          stack.startsWith('services/') ? STACK.service : stack
+        ];
+      this.#read.set(
+        stack,
+        existsSync(file) && statSync(file).isFile()
+          ? this.#tfvars.read(file, names)
+          : Object.fromEntries(names.map((name) => [name, null])),
+      );
+    }
+    return this.#read.get(stack);
   }
 
   static #emptyPolicy() {

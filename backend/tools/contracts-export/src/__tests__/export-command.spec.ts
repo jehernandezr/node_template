@@ -23,7 +23,7 @@ import { StaticContractRegistry } from './utils/static-contract-registry.js';
 
 const paths = new ExportPaths('/backend');
 const USAGE =
-  'Usage: contracts-export <export|check|topology-export|topology-check|openapi>';
+  'Usage: contracts-export <export|check|topology-export|topology-check|openapi|compat --base=<revision>>';
 const UP_TO_DATE = 'Generated files up to date.';
 
 /** Command with the real exporter of the registered contracts, over the given disk. */
