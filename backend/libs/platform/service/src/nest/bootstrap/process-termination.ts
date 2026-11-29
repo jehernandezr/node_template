@@ -1,3 +1,4 @@
+import { inspect } from 'node:util';
 import { TerminationSignal } from './termination-signal.enum.js';
 import type { TerminationTarget } from './termination-target.js';
 
@@ -5,8 +6,8 @@ import type { TerminationTarget } from './termination-target.js';
  * Stops a service when its process receives SIGTERM or SIGINT. The shutdown is the bounded one of
  * `RunningService.stop`, and the listeners stay until it finishes, so no other listener of the signal ends the process
  * first; then the signal is raised again with them removed, so the process ends as the signal ends it. A shutdown that
- * fails or runs out of grace prints its error and ends the process with code 1. Repeated signals join the shutdown
- * already running.
+ * fails or runs out of grace writes its error to stderr, which Node writes synchronously to files, pipes and
+ * terminals on Linux, and then ends the process with code 1. Repeated signals join the shutdown already running.
  */
 export class ProcessTermination {
   private static readonly FAILURE_EXIT_CODE = 1;
@@ -50,9 +51,7 @@ export class ProcessTermination {
       await stop();
     } catch (error) {
       this.release();
-      this.target.emitWarning(
-        error instanceof Error ? error : new Error(String(error)),
-      );
+      this.target.stderr.write(`${inspect(error)}\n`);
       this.target.exit(ProcessTermination.FAILURE_EXIT_CODE);
       return;
     }
