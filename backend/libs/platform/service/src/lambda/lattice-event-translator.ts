@@ -6,13 +6,15 @@ import type { LatticeHttpResponse } from './lattice-http-response.js';
 
 /**
  * Translates between VPC Lattice events and the API Gateway shape the loopback forwarder already serves. Lattice only
- * reaches a function for internal calls, so only paths under `/internal/operations/` are forwarded. The caller identity
- * Lattice authenticated travels in `x-amzn-lattice-identity`, as Lattice sends it to an IP target; a header of that
- * name in the request itself is dropped.
+ * reaches a function for internal calls, so only paths under `/internal/operations/` are forwarded, read with their dot
+ * segments resolved so `..` cannot climb out of them. The caller identity Lattice authenticated travels in
+ * `x-amzn-lattice-identity`, as Lattice sends it to an IP target; a header of that name in the request itself is
+ * dropped.
  */
 export class LatticeEventTranslator {
   private static readonly NOT_FOUND = 404;
   private static readonly INTERNAL_PREFIX = `/${InternalApiRoute.BASE}/`;
+  private static readonly PATH_BASE = 'http://lattice.invalid';
 
   /**
    * Whether an event comes from VPC Lattice rather than API Gateway.
@@ -32,14 +34,17 @@ export class LatticeEventTranslator {
   /**
    * Whether the event is an internal call this function may serve.
    * @param event Lattice event.
-   * @returns `true` for a path under `/internal/operations/`.
+   * @returns `true` for a path under `/internal/operations/` once its dot segments are resolved.
    */
   isInternalCall(event: LatticeHttpEvent): boolean {
-    return event.path.startsWith(LatticeEventTranslator.INTERNAL_PREFIX);
+    return this.pathOf(event).startsWith(
+      LatticeEventTranslator.INTERNAL_PREFIX,
+    );
   }
 
   /**
-   * The same request in the API Gateway shape, with the caller identity header built from the request context.
+   * The same request in the API Gateway shape, on its path with the dot segments resolved and with the caller identity
+   * header built from the request context.
    * @param event Lattice event.
    * @returns The API Gateway event.
    */
@@ -47,7 +52,7 @@ export class LatticeEventTranslator {
     const identity = this.identityOf(event);
     return {
       version: event.version,
-      rawPath: event.path,
+      rawPath: this.pathOf(event),
       rawQueryString: this.queryOf(event),
       headers: {
         ...this.headersOf(event),
@@ -88,6 +93,10 @@ export class LatticeEventTranslator {
       body: '',
       isBase64Encoded: false,
     };
+  }
+
+  private pathOf(event: LatticeHttpEvent): string {
+    return new URL(event.path, LatticeEventTranslator.PATH_BASE).pathname;
   }
 
   private headersOf(event: LatticeHttpEvent): Record<string, string> {

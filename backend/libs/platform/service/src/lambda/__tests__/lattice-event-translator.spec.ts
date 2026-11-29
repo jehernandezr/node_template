@@ -22,12 +22,26 @@ describe('LatticeEventTranslator', () => {
     ['/v1/tasks', false],
     ['/internal/operations', false],
     ['/internal/operationsx/a', false],
+    ['/internal/operations/../../v1/tasks', false],
+    ['/internal/operations/%2e%2e/%2E%2e/v1/tasks', false],
+    ['/internal/operations/./x', true],
   ])('treats %s as an internal call: %s', (path, internal) => {
     expect(
       translator.isInternalCall(
         LatticeEventBuilder.aRequest('POST', path).build(),
       ),
     ).toBe(internal);
+  });
+
+  it('forwards the path with its dot segments resolved', () => {
+    expect(
+      translator.toApiGatewayEvent(
+        LatticeEventBuilder.aRequest(
+          'POST',
+          `/internal/operations/x/%2e%2e/${OPERATION}`,
+        ).build(),
+      ).rawPath,
+    ).toBe(`/internal/operations/${OPERATION}`);
   });
 
   it('keeps the method, path, body and joins repeated header values', () => {
