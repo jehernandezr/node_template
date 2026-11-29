@@ -1,7 +1,8 @@
 # GitHub Actions access to AWS without long-lived keys: the job presents its OIDC token and assumes
 # a role. Each role trusts one GitHub repository, one GitHub environment (or pull requests) and one workflow file,
 # through the subject claim that the repository's OIDC customization builds from repo, context and job_workflow_ref.
-# Every role carries a permission boundary that denies changing the trust or the boundary of the pipeline roles. The
+# Every role carries a permission boundary that denies changing the trust or the boundary of the pipeline roles, and
+# the policies of the plan roles. The
 # ECR repositories and the artifacts bucket belong to the caller, which passes their ARNs.
 data "aws_caller_identity" "current" {}
 data "aws_partition" "current" {}
@@ -61,7 +62,7 @@ resource "aws_iam_openid_connect_provider" "github" {
 
 resource "aws_iam_policy" "boundary" {
   name        = local.boundary_name
-  description = "Boundary of the GitHub pipeline roles: they cannot change their own trust or this boundary."
+  description = "Boundary of the GitHub pipeline roles: they cannot change their own trust, this boundary or the plan role policies."
   policy = jsonencode({
     Version = "2012-10-17"
     Statement = [
@@ -81,6 +82,12 @@ resource "aws_iam_policy" "boundary" {
           "iam:DeleteRole",
         ]
         Resource = "arn:${local.partition}:iam::${local.account_id}:role/${local.role_name_pattern}"
+      },
+      {
+        Sid      = "DenyPlanRolePolicyChange"
+        Effect   = "Deny"
+        Action   = ["iam:PutRolePolicy", "iam:DeleteRolePolicy", "iam:AttachRolePolicy", "iam:DetachRolePolicy"]
+        Resource = [for role in ["plan", "pr-plan"] : "arn:${local.partition}:iam::${local.account_id}:role/${var.name_prefix}-github-${role}"]
       },
       {
         Sid    = "DenyBoundaryChange"
@@ -204,7 +211,9 @@ resource "aws_iam_role_policy_attachment" "deploy" {
 
 # --- Plan roles: read-only plans for the preview and for pull requests --------------------
 
-# The plans run with -lock=false, so these roles read the states and never write the lock file.
+# The plans run with -lock=false, so these roles read the states and never write the lock file. The edge stack and the
+# service stack of a service with real time read the X-Origin-Verify secret while they plan, which ReadOnlyAccess does
+# not allow: the preview plan role may read that secret, and the pull request plan role, which never plans them, may not.
 locals {
   read_only_policy_arn = "arn:${local.partition}:iam::aws:policy/ReadOnlyAccess"
 
@@ -230,6 +239,27 @@ locals {
     },
   ]
 
+  origin_verify_secret_arn = "arn:${local.partition}:secretsmanager:${local.region}:${local.account_id}:secret:${var.name_prefix}-*/origin-verify-*"
+
+  origin_verify_statements = [
+    {
+      Sid      = "OriginVerifySecretRead"
+      Effect   = "Allow"
+      Action   = ["secretsmanager:GetSecretValue"]
+      Resource = local.origin_verify_secret_arn
+    },
+    {
+      Sid      = "OriginVerifySecretKey"
+      Effect   = "Allow"
+      Action   = ["kms:Decrypt"]
+      Resource = "arn:${local.partition}:kms:${local.region}:${local.account_id}:key/*"
+      Condition = {
+        StringEquals = { "kms:ViaService" = "secretsmanager.${local.region}.amazonaws.com" }
+        StringLike   = { "kms:EncryptionContext:SecretARN" = local.origin_verify_secret_arn }
+      }
+    },
+  ]
+
   pr_plan_denied_states = length(var.pr_plan_denied_state_keys) == 0 ? [] : [{
     Sid      = "DenyStatesWithOriginSecrets"
     Effect   = "Deny"
@@ -238,7 +268,7 @@ locals {
   }]
 
   plan_roles = merge(
-    { plan = { description = "Read-only preview plans from GitHub Actions (${var.github_environment}-plan)", statements = local.plan_statements } },
+    { plan = { description = "Read-only preview plans from GitHub Actions (${var.github_environment}-plan)", statements = concat(local.plan_statements, local.origin_verify_statements) } },
     var.create_pr_plan_role ? { pr_plan = { description = "Read-only pull request plans from GitHub Actions", statements = concat(local.plan_statements, local.pr_plan_denied_states) } } : {},
   )
 }

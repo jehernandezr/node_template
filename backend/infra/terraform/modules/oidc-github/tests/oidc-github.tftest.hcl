@@ -172,11 +172,11 @@ run "the_plan_roles_have_no_write_action" {
       for policy in values(aws_iam_role_policy.plan) : [
         for statement in jsondecode(policy.policy).Statement : [
           for action in flatten([statement.Action]) :
-          statement.Effect == "Deny" || can(regex("^(s3:(Get|List)[A-Za-z]*|kms:Decrypt)$", action))
+          statement.Effect == "Deny" || can(regex("^(s3:(Get|List)[A-Za-z]*|kms:Decrypt|secretsmanager:GetSecretValue)$", action))
         ]
       ]
     ]))
-    error_message = "The plan roles allow only reads of the states and their key."
+    error_message = "The plan roles allow only reads of the states, their key and the origin secret."
   }
 
   assert {
@@ -197,6 +197,64 @@ run "the_plan_roles_have_no_write_action" {
   assert {
     condition     = !contains([for statement in jsondecode(aws_iam_role_policy.plan["plan"].policy).Statement : statement.Sid], "DenyStatesWithOriginSecrets")
     error_message = "The preview plan role reads every state."
+  }
+}
+
+run "only_the_preview_plan_role_reads_the_origin_secret" {
+  command = plan
+
+  variables {
+    create_pr_plan_role = true
+  }
+
+  assert {
+    condition = contains(jsondecode(aws_iam_role_policy.plan["plan"].policy).Statement, {
+      Sid      = "OriginVerifySecretRead"
+      Effect   = "Allow"
+      Action   = ["secretsmanager:GetSecretValue"]
+      Resource = "arn:aws:secretsmanager:us-east-1:111111111111:secret:nt-dev-*/origin-verify-*"
+    })
+    error_message = "The preview plan role reads the X-Origin-Verify secret that the edge and real-time service plans read."
+  }
+
+  assert {
+    condition = contains(jsondecode(aws_iam_role_policy.plan["plan"].policy).Statement, {
+      Sid      = "OriginVerifySecretKey"
+      Effect   = "Allow"
+      Action   = ["kms:Decrypt"]
+      Resource = "arn:aws:kms:us-east-1:111111111111:key/*"
+      Condition = {
+        StringEquals = { "kms:ViaService" = "secretsmanager.us-east-1.amazonaws.com" }
+        StringLike   = { "kms:EncryptionContext:SecretARN" = "arn:aws:secretsmanager:us-east-1:111111111111:secret:nt-dev-*/origin-verify-*" }
+      }
+    })
+    error_message = "The preview plan role decrypts only through Secrets Manager and only for the origin secret."
+  }
+
+  assert {
+    condition = alltrue([
+      for statement in jsondecode(aws_iam_role_policy.plan["pr_plan"].policy).Statement :
+      !contains(flatten([statement.Action]), "secretsmanager:GetSecretValue")
+    ])
+    error_message = "The pull request plan role never reads the origin secret."
+  }
+}
+
+run "the_boundary_keeps_the_plan_roles_read_only" {
+  command = plan
+
+  variables {
+    create_pr_plan_role = true
+  }
+
+  assert {
+    condition = contains(jsondecode(aws_iam_policy.boundary.policy).Statement, {
+      Sid      = "DenyPlanRolePolicyChange"
+      Effect   = "Deny"
+      Action   = ["iam:PutRolePolicy", "iam:DeleteRolePolicy", "iam:AttachRolePolicy", "iam:DetachRolePolicy"]
+      Resource = ["arn:aws:iam::111111111111:role/nt-dev-github-plan", "arn:aws:iam::111111111111:role/nt-dev-github-pr-plan"]
+    })
+    error_message = "No pipeline role can give the plan roles a write permission."
   }
 }
 
