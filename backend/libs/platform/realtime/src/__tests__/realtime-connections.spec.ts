@@ -7,6 +7,7 @@ import { io } from 'socket.io-client';
 import { AuthStateStreamRevocations } from '../auth/auth-state-stream-revocations.js';
 import { BearerStreamAuthenticator } from '../auth/bearer-stream-authenticator.js';
 import { InMemoryPresenceTracker } from '../presence/in-memory-presence-tracker.js';
+import { realtimeConfigSchema } from '../realtime.config.js';
 import { RealtimeConnections } from '../session/realtime-connections.js';
 import { SocketIoTransport } from '../socket-io/socket-io-transport.js';
 import { SseTransport } from '../sse/sse-transport.js';
@@ -85,6 +86,33 @@ describe('RealtimeConnections', () => {
     expect(connections.size).toBe(0);
     expect(sink.closed).toBe(true);
     await expect(presence.isOnline(USER)).resolves.toBe(false);
+  });
+
+  describe('heartbeat', () => {
+    afterEach(() => {
+      jest.useRealTimers();
+    });
+
+    it('sends a keep-alive frame every 20 s with the default configuration', async () => {
+      jest.useFakeTimers();
+      const connections = connectionsOver(
+        new InMemoryRealtimeStream(),
+        new InMemoryPresenceTracker(new SystemClock()),
+        new InMemoryAuthState(),
+        realtimeConfigSchema.parse({}).REALTIME_HEARTBEAT,
+      );
+      const sink = new RecordingSink();
+      await connections.connect(principal, sink, undefined);
+
+      await jest.advanceTimersByTimeAsync(19_999);
+      expect(sink.keepAlives).toBe(0);
+      await jest.advanceTimersByTimeAsync(1);
+      expect(sink.keepAlives).toBe(1);
+      await jest.advanceTimersByTimeAsync(20_000);
+      expect(sink.keepAlives).toBe(2);
+
+      await connections.closeAll();
+    });
   });
 
   describe('when identity revokes the tokens of a tenant', () => {

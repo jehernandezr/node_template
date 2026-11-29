@@ -18,7 +18,6 @@ environment_variables = {
   REPORTS_MAX_RESULT_BYTES = "1000000"
   REPORTS_RESULT_STORE     = "row"
   REPORTS_RESULT_TTL_DAYS  = "30"
-  TRUST_PROXY_HOPS         = "2"
 }
 
 # Secrets created outside this stack (variable name to ARN, with an optional JSON key).

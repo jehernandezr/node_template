@@ -15,4 +15,4 @@ API Gateway HTTP shared by all services. CloudFront with WAF sits in front (edge
 ## Notes
 
 - To rotate the origin secret, bump `origin_verify_secret_version`, apply platform, wait at least 5 minutes (the authorizer reload) and apply edge. In the meantime CloudFront keeps sending the previous value, which the authorizer accepts as `AWSPREVIOUS`. Do not rotate twice without applying edge in between.
-- The maximum time of an API Gateway HTTP integration is 30 seconds. Long connections (Socket.IO and SSE) go through the realtime ALB.
+- The maximum time of an API Gateway HTTP integration is 30 seconds. Long connections (Socket.IO and SSE) go through CloudFront to the real-time ALB.

@@ -46,6 +46,12 @@ variable "certificate_arn" {
   default     = null
 }
 
+variable "https" {
+  description = "Whether the ALB listens on HTTPS with certificate_arn. Set it when certificate_arn is only known after apply, such as a certificate created in the same plan. Null derives it from certificate_arn."
+  type        = bool
+  default     = null
+}
+
 variable "additional_certificate_arns" {
   description = "Additional ACM certificates for the HTTPS listener (SNI)."
   type        = list(string)

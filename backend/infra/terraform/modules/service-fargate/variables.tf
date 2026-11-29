@@ -234,6 +234,13 @@ variable "host_headers" {
   default     = []
 }
 
+variable "listener_rule_http_headers" {
+  description = "Headers the listener rule also requires, by name, each with the values it accepts: the real-time ALB requires X-Origin-Verify, so only CloudFront reaches the service."
+  type        = map(list(string))
+  default     = {}
+  sensitive   = true
+}
+
 variable "lattice" {
   description = "VPC Lattice target group the service registers its tasks in (ADR 0040), and the ECS infrastructure role that registers them. Null registers none."
   type = object({

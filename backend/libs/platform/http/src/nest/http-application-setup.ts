@@ -1,15 +1,24 @@
+import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { INestApplication } from '@nestjs/common';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { AppConfig } from '@platform/config';
+import { ClientAddress } from '../client-address.js';
 import { HttpConfig } from '../http.config.js';
+import { SecurityHeaders } from '../security-headers.js';
+
+/** The part of the Express application whose `request` prototype every request inherits from. */
+interface ExpressInstance {
+  readonly request: object;
+}
 
 /**
- * Adjusts the Express application before it listens: `trust proxy` from `TRUST_PROXY_HOPS`, no
- * `x-powered-by`, CORS with `WEB_ORIGINS` and credentials, and turns off the body parsers Nest
- * registers by default. The body is read by `JsonBodyPolicyMiddleware` inside the pipeline, after
- * opening the request context: an Express parser runs before the Nest middlewares and
- * its errors would come out without `x-trace-id` or security headers. Reads the configuration from the
- * application container (`AppConfig` with `HttpConfig`), so `main.ts` creates it without arguments.
+ * Adjusts the Express application before it listens: `request.ip` from `ClientAddress` (`CloudFront-Viewer-Address`
+ * or the socket, never `X-Forwarded-For`), no `x-powered-by`, the security headers on every response, including the
+ * routes a library mounts on the adapter outside the Nest pipeline, CORS with `WEB_ORIGINS` and credentials, and
+ * turns off the body parsers Nest registers by default. The body is read by `JsonBodyPolicyMiddleware` inside the
+ * pipeline, after opening the request context: an Express parser runs before the Nest middlewares and its errors
+ * would come out without `x-trace-id` or security headers. Reads the configuration from the application container
+ * (`AppConfig` with `HttpConfig`), so `main.ts` creates it without arguments.
  *
  * It is structurally compatible with `HttpApplicationConfigurer` from `@platform/service/nest`;
  * it does not extend it so that `@platform/http` does not depend on `@platform/service`.
@@ -19,7 +28,7 @@ export class HttpApplicationSetup {
   private static readonly NO_MEDIA_TYPE = (): boolean => false;
 
   /**
-   * Applies CORS, security headers, body limits and the error filter to the application.
+   * Applies the client address, CORS, security headers and body parsers to the application.
    * @param app Nest application.
    */
   configure(app: INestApplication): void {
@@ -27,16 +36,38 @@ export class HttpApplicationSetup {
       throw new Error('HttpApplicationSetup only supports the Express adapter');
     }
     const settings = app.get(AppConfig).get(HttpConfig);
-    app.set(
-      'trust proxy',
-      settings.TRUST_PROXY_HOPS === 0 ? false : settings.TRUST_PROXY_HOPS,
-    );
+    app.set('trust proxy', false);
+    const express: ExpressInstance = app.getHttpAdapter().getInstance();
+    HttpApplicationSetup.resolveClientAddress(express);
     app.disable('x-powered-by');
+    app.use(HttpApplicationSetup.securityHeaders);
     app.enableCors({ origin: [...settings.WEB_ORIGINS], credentials: true });
     app.useBodyParser('json', { type: HttpApplicationSetup.NO_MEDIA_TYPE });
     app.useBodyParser('urlencoded', {
       type: HttpApplicationSetup.NO_MEDIA_TYPE,
     });
+  }
+
+  private static resolveClientAddress(express: ExpressInstance): void {
+    Object.defineProperty(express.request, 'ip', {
+      configurable: true,
+      enumerable: true,
+      get(this: IncomingMessage): string {
+        return ClientAddress.of(this);
+      },
+    });
+  }
+
+  private static securityHeaders(
+    request: IncomingMessage,
+    response: ServerResponse,
+    next: () => void,
+  ): void {
+    const path = new URL(request.url ?? '/', 'http://localhost').pathname;
+    for (const [name, value] of Object.entries(SecurityHeaders.forPath(path))) {
+      response.setHeader(name, value);
+    }
+    next();
   }
 
   private static isExpress(

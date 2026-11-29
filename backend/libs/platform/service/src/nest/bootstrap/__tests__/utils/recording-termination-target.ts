@@ -11,7 +11,13 @@ export class RecordingTerminationTarget implements TerminationTarget {
   readonly pid = 4242;
   readonly kills: TerminationSignal[] = [];
   readonly exits: number[] = [];
-  readonly warnings: Error[] = [];
+  readonly errors: string[] = [];
+  readonly stderr = {
+    write: (text: string): boolean => {
+      this.errors.push(text);
+      return true;
+    },
+  };
   private readonly emitter = new EventEmitter();
 
   on(signal: TerminationSignal, listener: () => void): this {
@@ -27,10 +33,6 @@ export class RecordingTerminationTarget implements TerminationTarget {
   kill(_pid: number, signal: TerminationSignal): boolean {
     this.kills.push(signal);
     return true;
-  }
-
-  emitWarning(warning: Error): void {
-    this.warnings.push(warning);
   }
 
   exit(code: number): void {

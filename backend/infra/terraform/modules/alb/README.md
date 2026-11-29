@@ -16,6 +16,7 @@ Application load balancer. Internet-facing for realtime (Socket.IO and SSE) or i
 | ------------------------------------------------ | -------------------------------------------------------------------------- |
 | `name_prefix`, `vpc_id`, `subnet_ids`            | Name, VPC and public subnets (at least two).                               |
 | `certificate_arn`                                | ACM certificate of the HTTPS listener.                                     |
+| `https`                                          | HTTPS on, for a certificate created in the same plan.                      |
 | `idle_timeout_seconds`                           | 3600 by default, for long connections. Maximum 4000.                       |
 | `ingress_cidr_blocks`, `ingress_prefix_list_ids` | Who reaches the ALB. With CloudFront in front, use its origin prefix list. |
 | `deletion_protection`                            | On by default.                                                             |

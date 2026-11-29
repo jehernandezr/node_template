@@ -72,6 +72,29 @@ variable "api_origin_verify_header_value" {
   sensitive   = true
 }
 
+variable "realtime_origin_domain_name" {
+  description = "Host of the real-time ALB, covered by its certificate, such as realtime-us.dev.example.com. The API distribution sends realtime_path_patterns there, with X-Origin-Verify. Null sends every path to the API origin."
+  type        = string
+  default     = null
+}
+
+variable "realtime_path_patterns" {
+  description = "Paths of the API distribution that go to the real-time origin: the SSE stream and Socket.IO."
+  type        = list(string)
+  default     = ["/v1/notifications/stream", "/socket.io/*"]
+}
+
+variable "realtime_origin_read_timeout" {
+  description = "Seconds CloudFront waits for a byte from the real-time origin. The SSE heartbeat stays below it."
+  type        = number
+  default     = 60
+
+  validation {
+    condition     = var.realtime_origin_read_timeout >= 1 && var.realtime_origin_read_timeout <= 180
+    error_message = "realtime_origin_read_timeout must be between 1 and 180."
+  }
+}
+
 variable "price_class" {
   description = "CloudFront price class."
   type        = string

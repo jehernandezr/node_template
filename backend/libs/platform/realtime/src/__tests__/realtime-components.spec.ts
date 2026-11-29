@@ -1,5 +1,4 @@
 import { BearerStreamAuthenticator } from '../auth/bearer-stream-authenticator.js';
-import { CookieStreamAuthenticator } from '../auth/cookie-stream-authenticator.js';
 import { RealtimeAuthKind } from '../realtime-auth-kind.enum.js';
 import { RealtimeComponents } from '../realtime-components.js';
 import { realtimeConfigSchema } from '../realtime.config.js';
@@ -50,16 +49,25 @@ describe('RealtimeComponents', () => {
     expect(transports).toEqual([expect.any(SocketIoTransport)]);
   });
 
-  it.each([
-    [RealtimeAuthKind.Bearer, BearerStreamAuthenticator],
-    [RealtimeAuthKind.Cookie, CookieStreamAuthenticator],
-  ])('builds the %s authenticator', async (kind, type) => {
+  it('builds the bearer authenticator', async () => {
     const auth = await RealtimeTestAuth.create();
     const components = new RealtimeComponents(
-      realtimeConfigSchema.parse({ REALTIME_AUTH: kind }),
+      realtimeConfigSchema.parse({ REALTIME_AUTH: RealtimeAuthKind.Bearer }),
     );
 
-    expect(components.authenticator(auth.verifier)).toBeInstanceOf(type);
+    expect(components.authenticator(auth.verifier)).toBeInstanceOf(
+      BearerStreamAuthenticator,
+    );
+  });
+
+  it('refuses REALTIME_AUTH=cookie: the front sends the access token, and no service issues a stream cookie', () => {
+    expect(
+      realtimeConfigSchema.safeParse({ REALTIME_AUTH: 'cookie' }).success,
+    ).toBe(false);
+  });
+
+  it('beats every 20 s by default, below the 60 s CloudFront origin read timeout', () => {
+    expect(realtimeConfigSchema.parse({}).REALTIME_HEARTBEAT).toBe(20_000);
   });
 
   it('refuses an unknown transport in the configuration', () => {

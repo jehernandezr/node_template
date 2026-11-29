@@ -20,12 +20,11 @@ workers = {
 environment_variables = {
   NOTIFICATIONS_EMAIL_SENDER         = "ses"
   NOTIFICATIONS_PUSH_SENDER          = "memory"
-  NOTIFICATIONS_FROM_ADDRESS         = "no-reply@dev.node-template.dev"
+  NOTIFICATIONS_FROM_ADDRESS         = "no-reply@dev.example.com"
   NOTIFICATIONS_INBOX_RETENTION_DAYS = "90"
   REALTIME_HOST                      = "service"
   REALTIME_TRANSPORTS                = "sse,socketio"
   REALTIME_AUTH                      = "bearer"
-  TRUST_PROXY_HOPS                   = "2"
 }
 
 # Secrets this stack generates once, without their values reaching the state (ADR 0041).

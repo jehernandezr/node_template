@@ -31,10 +31,22 @@ override_data {
         origin_verify_kms_arn    = "arn:aws:kms:us-east-1:123456789012:key/api"
         vpc_link_id              = "vl-0123"
       }
+      realtime_alb = {
+        listener_arn      = "arn:aws:elasticloadbalancing:us-east-1:123456789012:listener/app/rt/1/3"
+        security_group_id = "sg-0rt"
+        dns_name          = "rt-1.us-east-1.elb.amazonaws.com"
+        zone_id           = "Z35SXDOTRQ7X7K"
+        origin_host       = "realtime-us.env.example.test"
+      }
     }
   }
 }
 
 run "plans_with_the_environment_values" {
   command = plan
+
+  assert {
+    condition     = length(aws_s3_bucket.logs) == length(module.cloudfront_waf) && (length(module.cloudfront_waf) == 0 || output.api_realtime_paths == tolist(["/v1/notifications/stream", "/socket.io/*"]))
+    error_message = "With CloudFront, both distributions log to the edge log bucket and real time goes through the API distribution (ADR 0045)."
+  }
 }

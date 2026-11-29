@@ -21,7 +21,6 @@ environment_variables = {
   BILLING_TRIAL_PLAN           = "inicio"
   BILLING_PAYMENT_PROVIDER     = "fake"
   BILLING_FAKE_PAYMENT_OUTCOME = "approved"
-  TRUST_PROXY_HOPS             = "2"
 }
 
 # Secrets created outside this stack (variable name to ARN, with an optional JSON key).

@@ -8,13 +8,14 @@ services = ["billing", "identity", "notifications", "reports", "tasks"]
 # deploy passes it as TF_VAR_alarm_email.
 # monthly_budget = 150
 
-# Realtime (Socket.IO and SSE): regional certificate for the public ALB.
-# realtime_alb_certificate_arn = "arn:aws:acm:us-east-1:111111111111:certificate/REPLACE"
+# Real time (ADR 0045): the ALB behind CloudFront, its regional certificate and its origin record
+# realtime-us.dev.example.com are created in the environment zone of the global stack, with no value here.
 
-# Files, email and observability. Not created without a value.
+# Email of notifications: SES sends from the environment zone and publishes its DKIM, SPF and DMARC records there.
+ses_domain = "dev.example.com"
+
+# Files and observability. Not created without a value.
 # files_cors_allowed_origins    = ["https://app.dev.example.com"]
-# ses_domain                    = "dev.example.com"
-# route53_zone_id               = "ZREPLACE"
 # observability_root_user_email = "observability-dev@your-domain"
 
 # Dev is disposable: allows deleting buckets, ALB and secrets immediately.

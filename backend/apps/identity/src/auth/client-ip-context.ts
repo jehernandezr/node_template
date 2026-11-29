@@ -2,7 +2,7 @@ import { AsyncLocalStorage } from 'node:async_hooks';
 import { Injectable } from '@nestjs/common';
 
 /**
- * Client IP of the current request, already resolved with `trust proxy`. The platform's API key authenticator
+ * Client IP of the current request, already resolved by `ClientAddress`. The platform's API key authenticator
  * does not receive the request, and without the IP a CIDR-restricted key could not be checked.
  */
 @Injectable()

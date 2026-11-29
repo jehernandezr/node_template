@@ -771,6 +771,16 @@ run "tenant_move_targets_cannot_be_set" {
   expect_failures = [var.environment_variables]
 }
 
+run "trusted_proxy_hops_are_rejected" {
+  command = plan
+
+  variables {
+    environment_variables = { TRUST_PROXY_HOPS = "2" }
+  }
+
+  expect_failures = [var.environment_variables]
+}
+
 run "identity_hosts_cannot_be_repeated_in_the_service_values" {
   command = plan
 
@@ -940,18 +950,44 @@ run "web_origins_reach_every_component" {
   command = plan
 
   variables {
-    web_origins = ["https://app.example.test", "https://admin.example.test"]
+    web_origins = ["https://app.example.test", "https://admin.app.example.test"]
     api         = { runtime = "lambda" }
   }
 
   assert {
-    condition     = local.lambda_environment["WEB_ORIGINS"] == "https://app.example.test,https://admin.example.test" && local.fargate_environment["WEB_ORIGINS"] == local.lambda_environment["WEB_ORIGINS"]
+    condition     = local.lambda_environment["WEB_ORIGINS"] == "https://app.example.test,https://admin.app.example.test" && local.fargate_environment["WEB_ORIGINS"] == local.lambda_environment["WEB_ORIGINS"]
     error_message = "Every component receives the web origins of common.tfvars as WEB_ORIGINS."
   }
 
   assert {
-    condition     = local.lambda_environment["WEBAUTHN_ORIGINS"] == "https://app.example.test,https://admin.example.test" && local.lambda_environment["WEBAUTHN_RP_ID"] == "app.example.test"
+    condition     = local.lambda_environment["WEBAUTHN_ORIGINS"] == "https://app.example.test,https://admin.app.example.test" && local.lambda_environment["WEBAUTHN_RP_ID"] == "app.example.test"
     error_message = "Identity accepts passkeys from the web origins of common.tfvars, with the host of the first one as relying party."
+  }
+}
+
+run "a_web_origin_outside_the_relying_party_is_rejected" {
+  command = plan
+
+  variables {
+    web_origins = ["https://app.example.test", "https://admin.example.test"]
+  }
+
+  expect_failures = [terraform_data.service_check]
+}
+
+run "a_web_origin_outside_the_relying_party_is_allowed_for_other_services" {
+  command = plan
+
+  variables {
+    service_name    = "tasks"
+    database_access = false
+    api             = { runtime = "lambda" }
+    web_origins     = ["https://app.example.test", "https://admin.example.test"]
+  }
+
+  assert {
+    condition     = local.lambda_environment["WEB_ORIGINS"] == "https://app.example.test,https://admin.example.test"
+    error_message = "Only identity uses the relying party, so other services take any web origins."
   }
 }
 

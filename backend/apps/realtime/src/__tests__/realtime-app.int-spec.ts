@@ -18,6 +18,7 @@ import { RealtimeApp } from '../realtime-app.js';
 const USER = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9b01';
 const TENANT = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a01';
 const STREAM = '/v1/notifications/stream';
+const WEB_ORIGIN = 'https://app.realtime.test';
 
 new ContainerRuntime(process.env).describeIfAvailable('apps/realtime', () => {
   jest.setTimeout(120_000);
@@ -38,6 +39,7 @@ new ContainerRuntime(process.env).describeIfAvailable('apps/realtime', () => {
         VALKEY_KEY_PREFIX: 'notifications',
         OTEL_SDK_DISABLED: 'true',
         PORT: '0',
+        WEB_ORIGINS: WEB_ORIGIN,
       },
       '127.0.0.1',
     );
@@ -85,6 +87,43 @@ new ContainerRuntime(process.env).describeIfAvailable('apps/realtime', () => {
       }),
     ]);
     client.close();
+  });
+
+  it('answers the stream preflight of an allowed web origin with the CORS of HttpApplicationSetup', async () => {
+    const response = await fetch(`${baseUrl()}${STREAM}`, {
+      method: 'OPTIONS',
+      headers: {
+        Origin: WEB_ORIGIN,
+        'Access-Control-Request-Method': 'GET',
+        'Access-Control-Request-Headers': 'authorization',
+      },
+    });
+
+    expect(response.headers.get('access-control-allow-origin')).toBe(
+      WEB_ORIGIN,
+    );
+    expect(response.headers.get('access-control-allow-credentials')).toBe(
+      'true',
+    );
+  });
+
+  it('sends the security headers of HttpApplicationSetup on the stream, even when it refuses the request', async () => {
+    const response = await fetch(`${baseUrl()}${STREAM}`, {
+      headers: { Origin: WEB_ORIGIN },
+    });
+
+    expect(response.status).toBe(401);
+    expect(response.headers.get('access-control-allow-origin')).toBe(
+      WEB_ORIGIN,
+    );
+    expect(response.headers.get('strict-transport-security')).toContain(
+      'max-age=',
+    );
+    expect(response.headers.get('x-content-type-options')).toBe('nosniff');
+    expect(response.headers.get('content-security-policy')).toBe(
+      "default-src 'none'",
+    );
+    expect(response.headers.get('x-powered-by')).toBeNull();
   });
 
   it('answers the liveness probe', async () => {

@@ -56,7 +56,6 @@ Sources: `service-base` is the shared environment of the service or the environm
 | `TENANT_MOVE_MAX_WAIT_MS` | optional | schema default | - | - |
 | `TENANT_MOVE_STRATEGY` | - | service-base | all | dev, staging, prod |
 | `TENANT_WRITE_GATE` | optional | schema default | - | - |
-| `TRUST_PROXY_HOPS` | optional | service-base | all | dev, staging, prod |
 | `VALKEY_AUTH` | optional | service-base | all | dev, staging, prod |
 | `VALKEY_CACHE_NAME` | optional | service-base | all | dev, staging, prod |
 | `VALKEY_HOST` | optional | service-base | all | dev, staging, prod |
@@ -130,7 +129,6 @@ Sources: `service-base` is the shared environment of the service or the environm
 | `TENANT_MOVE_MAX_WAIT_MS` | optional | schema default | - | - |
 | `TENANT_MOVE_STRATEGY` | - | service-base | all | dev, staging, prod |
 | `TENANT_WRITE_GATE` | optional | schema default | - | - |
-| `TRUST_PROXY_HOPS` | optional | service-base | all | dev, staging, prod |
 | `VALKEY_AUTH` | optional | service-base | all | dev, staging, prod |
 | `VALKEY_CACHE_NAME` | optional | service-base | all | dev, staging, prod |
 | `VALKEY_HOST` | optional | service-base | all | dev, staging, prod |
@@ -199,7 +197,6 @@ Sources: `service-base` is the shared environment of the service or the environm
 | `TENANT_MOVE_MAX_WAIT_MS` | optional | schema default | - | - |
 | `TENANT_MOVE_STRATEGY` | - | service-base | all | dev, staging, prod |
 | `TENANT_WRITE_GATE` | optional | schema default | - | - |
-| `TRUST_PROXY_HOPS` | optional | service-base | all | dev, staging, prod |
 | `VALKEY_AUTH` | optional | service-base | all | dev, staging, prod |
 | `VALKEY_CACHE_NAME` | optional | service-base | all | dev, staging, prod |
 | `VALKEY_HOST` | optional | service-base | all | dev, staging, prod |
@@ -259,7 +256,6 @@ Sources: `service-base` is the shared environment of the service or the environm
 | `TENANT_MOVE_MAX_WAIT_MS` | optional | schema default | - | - |
 | `TENANT_MOVE_STRATEGY` | - | service-base | all | dev, staging, prod |
 | `TENANT_WRITE_GATE` | optional | schema default | - | - |
-| `TRUST_PROXY_HOPS` | optional | service-base | all | dev, staging, prod |
 | `VALKEY_AUTH` | optional | service-base | all | dev, staging, prod |
 | `VALKEY_CACHE_NAME` | optional | service-base | all | dev, staging, prod |
 | `VALKEY_HOST` | optional | service-base | all | dev, staging, prod |
@@ -319,7 +315,6 @@ Sources: `service-base` is the shared environment of the service or the environm
 | `TENANT_MOVE_MAX_WAIT_MS` | optional | schema default | - | - |
 | `TENANT_MOVE_STRATEGY` | - | service-base | all | dev, staging, prod |
 | `TENANT_WRITE_GATE` | optional | schema default | - | - |
-| `TRUST_PROXY_HOPS` | optional | service-base | all | dev, staging, prod |
 | `VALKEY_AUTH` | optional | service-base | all | dev, staging, prod |
 | `VALKEY_CACHE_NAME` | optional | service-base | all | dev, staging, prod |
 | `VALKEY_HOST` | optional | service-base | all | dev, staging, prod |

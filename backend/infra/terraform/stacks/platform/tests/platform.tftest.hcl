@@ -356,3 +356,94 @@ run "a_service_that_starts_with_a_reserved_name_without_a_hyphen_is_accepted" {
     error_message = "Only a reserved name or a reserved name followed by a hyphen collides with a platform role."
   }
 }
+
+run "the_realtime_alb_sits_behind_cloudfront_with_its_regional_certificate" {
+  command = plan
+
+  variables {
+    environment = "dev"
+  }
+
+  override_data {
+    target = data.aws_route53_zone.environment[0]
+    values = { zone_id = "ZDEV0000000000", name = "dev.example.test" }
+  }
+
+  override_data {
+    target = data.aws_ec2_managed_prefix_list.cloudfront[0]
+    values = { id = "pl-3b927c52" }
+  }
+
+  assert {
+    condition     = length(module.realtime_alb) == 1 && output.realtime_alb.origin_host == "realtime-us.dev.example.test"
+    error_message = "Every environment with compute has the real-time ALB, reached at realtime-<code>.<env>.<domain>."
+  }
+
+  assert {
+    condition     = aws_acm_certificate.realtime[0].domain_name == "realtime-us.dev.example.test" && aws_acm_certificate.realtime[0].validation_method == "DNS" && aws_route53_record.realtime_validation[0].zone_id == "ZDEV0000000000"
+    error_message = "The real-time origin has its own regional certificate, validated by DNS in the environment zone."
+  }
+
+  assert {
+    condition     = aws_route53_record.realtime[0].name == "realtime-us.dev.example.test" && aws_route53_record.realtime[0].zone_id == "ZDEV0000000000" && aws_route53_record.realtime[0].type == "A"
+    error_message = "The origin record of the real-time ALB lives in the environment zone."
+  }
+
+  assert {
+    condition     = aws_vpc_security_group_ingress_rule.realtime_from_cloudfront[0].prefix_list_id == "pl-3b927c52" && aws_vpc_security_group_ingress_rule.realtime_from_cloudfront[0].from_port == 443 && aws_vpc_security_group_ingress_rule.realtime_from_cloudfront[0].cidr_ipv4 == null
+    error_message = "The real-time ALB admits HTTPS only from the CloudFront origin-facing prefix list."
+  }
+
+  assert {
+    condition     = data.aws_ec2_managed_prefix_list.cloudfront[0].name == "com.amazonaws.global.cloudfront.origin-facing"
+    error_message = "The prefix list is the CloudFront origin-facing managed one."
+  }
+}
+
+run "prod_drops_the_environment_from_the_realtime_origin" {
+  command = plan
+
+  variables {
+    environment = "prod"
+    alarm_email = "alarms@deploy.test"
+  }
+
+  assert {
+    condition     = output.realtime_alb.origin_host == "realtime-us.example.test" && data.aws_route53_zone.environment[0].name == "example.test"
+    error_message = "prod serves real time at realtime-<code>.<domain>, in the apex zone."
+  }
+}
+
+run "ses_publishes_its_records_in_the_environment_zone" {
+  command = plan
+
+  variables {
+    environment = "dev"
+    ses_domain  = "dev.example.test"
+  }
+
+  override_data {
+    target = data.aws_route53_zone.environment[0]
+    values = { zone_id = "ZDEV0000000000", name = "dev.example.test" }
+  }
+
+  assert {
+    condition     = length(module.ses) == 1 && local.ses_zone_id == "ZDEV0000000000"
+    error_message = "With ses_domain the platform creates SES and publishes its records in the environment zone."
+  }
+}
+
+run "no_realtime_alb_without_compute" {
+  command = plan
+
+  variables {
+    environment      = "local"
+    aws_endpoint_url = "http://localhost:4566"
+    compute_enabled  = false
+  }
+
+  assert {
+    condition     = length(module.realtime_alb) == 0 && length(aws_acm_certificate.realtime) == 0 && length(data.aws_route53_zone.environment) == 0 && output.realtime_alb == null
+    error_message = "Without compute there is no real-time ALB, certificate or zone lookup."
+  }
+}

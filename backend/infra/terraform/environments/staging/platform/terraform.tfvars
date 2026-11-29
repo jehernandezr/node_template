@@ -9,10 +9,14 @@ services = ["billing", "identity", "notifications", "reports", "tasks"]
 # An existing SNS topic can replace it with alarm_topic_arn.
 monthly_budget = 400
 
-# realtime_alb_certificate_arn  = "arn:aws:acm:us-east-1:111111111111:certificate/REPLACE"
+# Real time (ADR 0045): the ALB behind CloudFront, its regional certificate and its origin record
+# realtime-us.staging.example.com are created in the environment zone of the global stack, with no value here.
+
+# Email of notifications: SES sends from the environment zone and publishes its DKIM, SPF and DMARC records there.
+ses_domain = "staging.example.com"
+
+# Files and observability. Not created without a value.
 # files_cors_allowed_origins    = ["https://app.staging.example.com"]
-# ses_domain                    = "staging.example.com"
-# route53_zone_id               = "ZREPLACE"
 # observability_root_user_email = "observability-staging@your-domain"
 
 secret_recovery_window_days = 7

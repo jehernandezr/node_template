@@ -5,7 +5,7 @@ data "aws_partition" "current" {}
 locals {
   base_name        = "${var.name_prefix}-${var.name}"
   logs_bucket_name = "${local.base_name}-logs-${data.aws_caller_identity.current.account_id}"
-  tls              = var.certificate_arn != null
+  tls              = var.https == null ? var.certificate_arn != null : var.https
   # Listener port: 443 with a certificate; 80 only on an internal ALB without a certificate.
   listener_port = local.tls ? 443 : 80
 }
@@ -17,6 +17,10 @@ resource "terraform_data" "input_check" {
     precondition {
       condition     = var.internal || local.tls
       error_message = "An internet-facing ALB requires certificate_arn: only an internal ALB can listen on HTTP."
+    }
+    precondition {
+      condition     = !local.tls || var.certificate_arn != null
+      error_message = "https needs certificate_arn."
     }
   }
 }

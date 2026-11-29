@@ -74,6 +74,9 @@ locals {
 
   # Identity's own hosts follow common.tfvars, so changing the domain there moves them too: it serves its JWKS under
   # the issuer of its region and accepts passkeys from the web origins, with the host of the first as relying party.
+  # A browser rejects a passkey from an origin whose host is neither the relying party nor below it.
+  web_origin_hosts = [for origin in var.web_origins : regex("^https?://([^:/]+)", origin)[0]]
+  webauthn_rp_id   = length(local.web_origin_hosts) == 0 ? null : local.web_origin_hosts[0]
   identity_environment = merge(
     {
       IDENTITY_REGION = local.region_code
@@ -82,7 +85,7 @@ locals {
     },
     length(var.web_origins) == 0 ? {} : {
       WEBAUTHN_ORIGINS = join(",", var.web_origins)
-      WEBAUTHN_RP_ID   = regex("^https?://([^:/]+)", var.web_origins[0])[0]
+      WEBAUTHN_RP_ID   = local.webauthn_rp_id
     },
   )
 
@@ -324,6 +327,10 @@ resource "terraform_data" "service_check" {
     precondition {
       condition     = length(local.running_dropped) == 0
       error_message = "The service stack still runs a component this plan removes, and its role and security group cannot go while it runs. Remove it from services/<service>/terraform.tfvars and apply the service stack first, then apply service-base."
+    }
+    precondition {
+      condition     = local.svc != "identity" || alltrue([for host in local.web_origin_hosts : host == local.webauthn_rp_id || endswith(host, ".${local.webauthn_rp_id}")])
+      error_message = "Identity takes the host of the first web origin as WEBAUTHN_RP_ID, and passkeys work only from origins on that host or below it: list first the host every other web origin is under."
     }
     precondition {
       condition     = length(setintersection(keys(var.secrets), keys(local.stack_secrets))) == 0

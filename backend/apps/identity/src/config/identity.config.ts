@@ -25,7 +25,7 @@ const MAILER = new EnvironmentAllowance<IdentityMailerKind>('IDENTITY_MAILER', {
 });
 
 /**
- * Identity configuration. `WEB_ORIGINS` and `TRUST_PROXY_HOPS` are not here: `@platform/http` reads them.
+ * Identity configuration. `WEB_ORIGINS` is not here: `@platform/http` reads it.
  */
 export const identityConfigSchema = serviceConfigSchema
   .extend({

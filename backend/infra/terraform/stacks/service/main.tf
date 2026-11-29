@@ -1,5 +1,5 @@
 # The runtime of a microservice, with its own state: its API (Lambda or Fargate), and optionally realtime
-# (Fargate behind the public ALB), Fargate workers and Lambda consumers. Their roles, log groups, security
+# (Fargate behind the real-time ALB, reached through CloudFront), Fargate workers and Lambda consumers. Their roles, log groups, security
 # groups and shared environment come from its service-base stack (ADR 0043), which is applied first. It reads
 # network, platform and messaging from their stacks; it does not modify them, except for the routes it adds
 # to the shared API and the rules of its listeners.
@@ -90,7 +90,11 @@ resource "terraform_data" "service_check" {
     }
     precondition {
       condition     = var.realtime == null || local.platform.realtime_alb != null
-      error_message = "realtime needs realtime_alb_certificate_arn in the platform stack."
+      error_message = "realtime needs the real-time ALB of the platform stack, which exists with compute_enabled."
+    }
+    precondition {
+      condition     = var.realtime == null || local.origin_verify_secret_arn != null
+      error_message = "realtime needs the X-Origin-Verify secret of the HTTP API in the platform stack: its listener rule admits only CloudFront."
     }
     precondition {
       condition     = length(setintersection(compact(values(local.worker_queues)), values(local.consumer_queues))) == 0
@@ -221,6 +225,40 @@ module "api_routes" {
 }
 
 # --- Realtime ---------------------------------------------------------------------
+# The real-time listener rule requires the X-Origin-Verify value CloudFront sends, so a request that reaches the ALB
+# from another distribution matches no rule. It accepts the previous value too, so rotating the secret in platform does
+# not cut real time off before the edge stack sends the new one.
+
+locals {
+  origin_verify_secret_arn = var.realtime == null ? null : try(local.platform.http_api.origin_verify_secret_arn, null)
+  origin_verify_count      = local.origin_verify_secret_arn == null ? 0 : 1
+  origin_verify_previous   = local.origin_verify_count == 1 && contains(flatten([for version in try(data.aws_secretsmanager_secret_versions.origin_verify[0].versions, []) : version.version_stages]), "AWSPREVIOUS")
+  realtime_rule_headers = local.origin_verify_count == 0 ? {} : {
+    "X-Origin-Verify" = concat(
+      [data.aws_secretsmanager_secret_version.origin_verify[0].secret_string],
+      local.origin_verify_previous ? [data.aws_secretsmanager_secret_version.origin_verify_previous[0].secret_string] : [],
+    )
+  }
+}
+
+data "aws_secretsmanager_secret_versions" "origin_verify" {
+  count = local.origin_verify_count
+
+  secret_id = local.origin_verify_secret_arn
+}
+
+data "aws_secretsmanager_secret_version" "origin_verify" {
+  count = local.origin_verify_count
+
+  secret_id = local.origin_verify_secret_arn
+}
+
+data "aws_secretsmanager_secret_version" "origin_verify_previous" {
+  count = local.origin_verify_previous ? 1 : 0
+
+  secret_id     = local.origin_verify_secret_arn
+  version_stage = "AWSPREVIOUS"
+}
 
 module "realtime" {
   count  = var.realtime == null ? 0 : 1
@@ -262,7 +300,9 @@ module "realtime" {
   path_patterns          = var.realtime.path_patterns
   host_headers           = var.realtime.host_headers
   health_check_path      = var.realtime.health_check_path
-  cpu_target_percent     = var.realtime.cpu_target_percent
+
+  listener_rule_http_headers = local.realtime_rule_headers
+  cpu_target_percent         = var.realtime.cpu_target_percent
 
   enable_execute_command = local.base.enable_execute_command
 

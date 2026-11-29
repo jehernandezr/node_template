@@ -1,26 +1,19 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { KnownGaps, PlatformPiece } from '../known-gaps.mjs';
+import { KnownGaps } from '../known-gaps.mjs';
 
 describe('KnownGaps', () => {
-  it('names the errors and the missing platform piece of each notifications run', () => {
+  it('has no gap left: every environment run plans with its real values', () => {
     for (const env of ['dev', 'staging', 'prod']) {
-      const base = KnownGaps.of(
-        `environments/${env}/services/notifications/base`,
-      );
-      const service = KnownGaps.of(
-        `environments/${env}/services/notifications`,
-      );
-
-      assert.deepEqual(base.missing, [PlatformPiece.ses]);
-      assert.deepEqual(service.missing, [PlatformPiece.realtimeAlb]);
-      assert.equal(base.errors.length, 1);
-      assert.equal(service.errors.length, 1);
+      for (const run of [
+        'services/notifications/base',
+        'services/notifications',
+        'services/billing',
+        'platform',
+        'edge',
+      ]) {
+        assert.equal(KnownGaps.of(`environments/${env}/${run}`), undefined);
+      }
     }
-  });
-
-  it('has no gap for any other run', () => {
-    assert.equal(KnownGaps.of('environments/dev/services/billing'), undefined);
-    assert.equal(KnownGaps.of('environments/dev/platform'), undefined);
   });
 });

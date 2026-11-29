@@ -57,14 +57,8 @@ variable "api_throttling_rate_limit" {
   default     = 1000
 }
 
-variable "realtime_alb_certificate_arn" {
-  description = "Regional ACM certificate of the public realtime ALB (Socket.IO and SSE). Null does not create the ALB."
-  type        = string
-  default     = null
-}
-
 variable "alb_idle_timeout_seconds" {
-  description = "Idle timeout of the realtime ALB. Greater than the Socket.IO and SSE ping interval."
+  description = "Idle timeout of the real-time ALB. Greater than the Socket.IO and SSE ping interval."
   type        = number
   default     = 3600
 }
@@ -116,7 +110,7 @@ variable "ses_dmarc_report_email" {
 }
 
 variable "route53_zone_id" {
-  description = "Route 53 zone for the SES records. Null leaves them uncreated: publish them yourself (ses_dns_records output)."
+  description = "Route 53 zone for the SES records. Null uses the environment zone of the global stack, or, without compute (local), leaves them uncreated: publish them yourself (ses_dns_records output)."
   type        = string
   default     = null
 }

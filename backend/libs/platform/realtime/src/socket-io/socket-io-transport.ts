@@ -25,7 +25,7 @@ interface HandshakeAuth {
  * all instances share, regardless of which one it connects to.
  *
  * The WebSocket upgrade has no preflight and the `cors` option only sets headers, so the origin is
- * checked in the handshake: without that, another page could open the socket with the user's cookie. A client
+ * checked in the handshake: without that, a page of another origin could open the socket. A client
  * that is not a browser does not send `Origin` and passes.
  */
 export class SocketIoTransport extends RealtimeTransport {
@@ -94,7 +94,6 @@ export class SocketIoTransport extends RealtimeTransport {
         typeof auth.token === 'string'
           ? `Bearer ${auth.token}`
           : socket.handshake.headers.authorization,
-      cookie: socket.handshake.headers.cookie,
     });
   }
 

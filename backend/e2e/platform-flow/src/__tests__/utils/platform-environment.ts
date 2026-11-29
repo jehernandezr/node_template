@@ -38,7 +38,6 @@ export class PlatformEnvironment {
           ...this.identityBase,
           ...shared,
           SERVICE_NAME: PlatformService.Identity,
-          TRUST_PROXY_HOPS: '1',
           FEATURE_FLAGS: JSON.stringify([
             {
               flag: FeatureFlag.NewReports,

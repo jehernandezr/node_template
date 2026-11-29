@@ -1,6 +1,6 @@
 import { HttpApplicationSetup } from '@platform/http/nest';
 import type { ConfigEnv } from '@platform/config';
-import type { HttpTestClient } from '@platform/http/test-utils';
+import { ViewerAddress, type HttpTestClient } from '@platform/http/test-utils';
 import { ShardRouter } from '@platform/sharding';
 import {
   InternalOperationsClient,
@@ -18,8 +18,8 @@ import { ShardProbe } from './shard-probe.js';
 /**
  * Full identity on real PostgreSQL and Valkey: migrates the catalog and both shards, seeds the region's tenants and
  * serves HTTP on a free port. The services it calls are `peers`. It is shared by the integration and e2e tests.
- * A proxy sits in front: each test client declares its IP in `X-Forwarded-For`, so the per-IP limit of the public
- * routes is not shared among all tests.
+ * CloudFront sits in front: each test client declares its IP in `CloudFront-Viewer-Address`, so the per-IP limit of
+ * the public routes is not shared among all tests.
  */
 export class IdentityTestApp implements IdentityEntry {
   /** Web origin allowed by the test environment. */
@@ -34,7 +34,6 @@ export class IdentityTestApp implements IdentityEntry {
     configurer: new HttpApplicationSetup(),
     peers: [this.peers],
     peerUrls: () => this.peers.baseUrls(),
-    environment: () => ({ TRUST_PROXY_HOPS: '1' }),
   });
 
   /** Starts the databases, the peer stubs and identity, and seeds the region's tenants. */
@@ -63,9 +62,9 @@ export class IdentityTestApp implements IdentityEntry {
     return this.app.baseUrl();
   }
 
-  /** Client without channel headers: the request counts as web. `ip` is the one the proxy declares. */
+  /** Client without channel headers: the request counts as web. `ip` is the one CloudFront declares. */
   client(ip = IdentityTestApp.DEFAULT_IP): HttpTestClient {
-    return this.app.client({ 'X-Forwarded-For': ip });
+    return this.app.client(ViewerAddress.headers(ip));
   }
 
   /** Native app client: the session token travels in the body. */

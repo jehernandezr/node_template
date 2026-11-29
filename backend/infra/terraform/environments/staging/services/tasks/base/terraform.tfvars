@@ -17,7 +17,6 @@ environment_variables = {
   SEARCH_MODE                  = "text"
   SEARCH_LANGUAGE              = "spanish"
   TASKS_DELETED_RETENTION_DAYS = "30"
-  TRUST_PROXY_HOPS             = "2"
 }
 
 # Secrets created outside this stack (variable name to ARN, with an optional JSON key).

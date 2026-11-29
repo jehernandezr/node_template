@@ -1,6 +1,7 @@
 import { ProcessTermination } from '../process-termination.js';
 import { TerminationSignal } from '../termination-signal.enum.js';
 import { RecordingTerminationTarget } from './utils/recording-termination-target.js';
+import { TerminationChildProcess } from './utils/termination-child-process.js';
 
 describe('ProcessTermination', () => {
   let target: RecordingTerminationTarget;
@@ -75,10 +76,17 @@ describe('ProcessTermination', () => {
     target.send();
     await new Promise((resolve) => setImmediate(resolve));
 
-    expect(target.warnings).toEqual([failure]);
+    expect(target.errors.join('')).toContain(failure.message);
     expect(target.exits).toEqual([1]);
     expect(target.kills).toEqual([]);
   });
+
+  it('writes the failed shutdown to stderr before a real process exits with code 1', async () => {
+    const end = await new TerminationChildProcess().terminate();
+
+    expect(end.stderr).toContain(TerminationChildProcess.FAILURE);
+    expect(end.code).toBe(1);
+  }, 30_000);
 
   it('stops listening once released', () => {
     termination.watch(() => Promise.resolve());

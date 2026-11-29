@@ -5,7 +5,6 @@ state_bucket = "node-template-dev-tfstate"
 # cloudfront_certificate_arn = "arn:aws:acm:us-east-1:111111111111:certificate/REPLACE" # Must be in us-east-1.
 # web_aliases                = ["app.dev.example.com"]
 # api_aliases                = ["api.dev.example.com"]
-# realtime_hostname          = "rt.dev.example.com"
 # route53_zone_id            = "ZREPLACE"
 # waf_block_mode             = false # Count only while you tune the rules.
 
