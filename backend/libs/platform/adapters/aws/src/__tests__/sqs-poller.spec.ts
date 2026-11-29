@@ -16,6 +16,7 @@ import { AwsMessagingNames } from '../aws-messaging-names.js';
 import { SqsConsumerConfig } from '../sqs-consumer-config.js';
 import { SqsDeadLetterRedriver } from '../sqs-dead-letter-redriver.js';
 import { SqsDeliveryProcessor } from '../sqs-delivery-processor.js';
+import { SqsVisibilityExtender } from '../sqs-visibility-extender.js';
 import { SqsPoller } from '../sqs-poller.js';
 import type { LoggerPort } from '@platform/observability';
 import { AWS_TEST_SETTINGS } from './utils/aws-test-settings.js';
@@ -53,6 +54,14 @@ function setup(
     dispatcher,
     queue,
     new SqsDeadLetterRedriver(sqs, names, queue, logger, errors),
+    new SqsVisibilityExtender(
+      sqs,
+      names,
+      queue,
+      new SystemClock(),
+      logger,
+      errors,
+    ),
     logger,
     errors,
   );

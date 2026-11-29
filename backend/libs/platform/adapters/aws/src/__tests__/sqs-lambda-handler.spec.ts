@@ -16,6 +16,7 @@ import { AwsMessagingNames } from '../aws-messaging-names.js';
 import { DeadLetterAttribute } from '../dead-letter-attribute.enum.js';
 import { SqsDeadLetterRedriver } from '../sqs-dead-letter-redriver.js';
 import { SqsDeliveryProcessor } from '../sqs-delivery-processor.js';
+import { SqsVisibilityExtender } from '../sqs-visibility-extender.js';
 import { SqsLambdaHandler } from '../sqs-lambda-handler.js';
 import type { SqsLambdaRecord } from '../sqs-lambda-event.js';
 import { AWS_TEST_SETTINGS } from './utils/aws-test-settings.js';
@@ -57,6 +58,14 @@ function setup(queueName: string) {
     dispatcher,
     queue,
     new SqsDeadLetterRedriver(sqs, names, queue, logger, errors),
+    new SqsVisibilityExtender(
+      sqs,
+      names,
+      queue,
+      new SystemClock(),
+      logger,
+      errors,
+    ),
     logger,
     errors,
   );

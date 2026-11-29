@@ -24,6 +24,8 @@ export * from './sqs-delivery-processor.js';
 export * from './sqs-lambda-event.js';
 export * from './sqs-lambda-handler.js';
 export * from './sqs-poller.js';
+export * from './sqs-visibility-extender.js';
+export * from './sqs-visibility-lease.js';
 export * from './sigv4/internal-request-signer-selector.js';
 export * from './sigv4/node-sha256.js';
 export * from './sigv4/sigv4.config.js';

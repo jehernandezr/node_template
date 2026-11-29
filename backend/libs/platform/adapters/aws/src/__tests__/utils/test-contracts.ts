@@ -39,18 +39,23 @@ export const GenerateReport = defineCommand({
   payload: z.object({ reportId: z.string() }),
   description: 'Generates a report.',
 });
+export const RenderReport = defineCommand({
+  type: 'reports.report.render.v1',
+  payload: z.object({ reportId: z.string() }),
+  description: 'Renders a report slowly.',
+});
 
 export const tasksContract = defineServiceContract({
   service: 'tasks',
-  description: 'Tareas.',
+  description: 'Tasks.',
   events: { taskClosed: TaskClosed, taskReopened: TaskReopened },
   topics: { tasksEvents: TasksEvents },
 });
 
 export const reportsContract = defineServiceContract({
   service: 'reports',
-  description: 'Reportes.',
-  commands: { generateReport: GenerateReport },
+  description: 'Reports.',
+  commands: { generateReport: GenerateReport, renderReport: RenderReport },
   queues: {
     reportsWork: defineQueue({
       name: 'reports-work',
@@ -59,6 +64,13 @@ export const reportsContract = defineServiceContract({
       commands: [GenerateReport],
       subscriptions: [{ topic: TasksEvents, events: [TaskClosed] }],
       description: 'Report jobs.',
+    }),
+    reportsSlow: defineQueue({
+      name: 'reports-slow',
+      visibilityTimeoutSeconds: 2,
+      commands: [RenderReport],
+      description:
+        'Report renders slower than the visibility timeout of a batch.',
     }),
   },
 });

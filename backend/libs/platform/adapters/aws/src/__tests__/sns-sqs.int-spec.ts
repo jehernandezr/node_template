@@ -32,6 +32,7 @@ import { SnsSqsMessageBus } from '../sns-sqs-message-bus.js';
 import { SqsConsumerConfig } from '../sqs-consumer-config.js';
 import { SqsDeadLetterRedriver } from '../sqs-dead-letter-redriver.js';
 import { SqsDeliveryProcessor } from '../sqs-delivery-processor.js';
+import { SqsVisibilityExtender } from '../sqs-visibility-extender.js';
 import { SqsPoller } from '../sqs-poller.js';
 import { LocalStackProvisioner } from './utils/localstack-provisioner.js';
 import { PollUntil } from './utils/poll-until.js';
@@ -39,6 +40,7 @@ import { RecordingLogger } from './utils/recording-logger.js';
 import {
   GenerateReport,
   LedgerPosted,
+  RenderReport,
   TaskClosed,
   TaskReopened,
 } from './utils/test-contracts.js';
@@ -50,6 +52,8 @@ const IMAGE = process.env['LOCALSTACK_IMAGE'] ?? 'localstack/localstack:4';
 const REGION = 'us-east-1';
 const ACCOUNT = '000000000000';
 const PREFIX = 'it';
+const SLOW_HANDLER_MS = 1_500;
+const SLOW_BATCH_RECEIVE_SECONDS = 4;
 const TRACEPARENT = '00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01';
 
 const runtime = new ContainerRuntime(process.env);
@@ -126,6 +130,14 @@ runtime.describeIfAvailable('SNS and SQS over LocalStack', () => {
       dispatcher,
       queueDef,
       new SqsDeadLetterRedriver(sqs, names, queueDef, logger, errors),
+      new SqsVisibilityExtender(
+        sqs,
+        names,
+        queueDef,
+        new SystemClock(),
+        logger,
+        errors,
+      ),
       logger,
       errors,
     );
@@ -181,6 +193,43 @@ runtime.describeIfAvailable('SNS and SQS over LocalStack', () => {
     await bus.send(GenerateReport, { reportId: 'r-1' });
     await PollUntil.run(poller, () => attempts >= 2);
     expect(attempts).toBe(2);
+  });
+
+  it('keeps a slow batch invisible, so no message of it is received again before its turn', async () => {
+    const { bus, dispatcher, poller } = wire('reports-slow');
+    const rendered: string[] = [];
+    let batchStarted: () => void = () => undefined;
+    const started = new Promise<void>((resolve) => {
+      batchStarted = resolve;
+    });
+    dispatcher.register(RenderReport, async (data) => {
+      batchStarted();
+      await new Promise((resolve) => setTimeout(resolve, SLOW_HANDLER_MS));
+      rendered.push(data.reportId);
+    });
+    const ids = ['s-1', 's-2', 's-3'];
+    for (const reportId of ids) {
+      await bus.send(RenderReport, { reportId });
+    }
+
+    const batch = poller.pollOnce();
+    await started;
+    const meanwhile = await sqs.send(
+      new ReceiveMessageCommand({
+        QueueUrl: await names.queueUrl(names.queueName('reports-slow', false)),
+        MaxNumberOfMessages: 10,
+        WaitTimeSeconds: SLOW_BATCH_RECEIVE_SECONDS,
+      }),
+    );
+
+    expect(meanwhile.Messages ?? []).toEqual([]);
+    expect(await batch).toEqual({
+      received: ids.length,
+      acknowledged: ids.length,
+      redelivered: 0,
+    });
+    expect(rendered).toEqual(ids);
+    expect(await receiveRaw('reports-slow', false)).toEqual([]);
   });
 
   it('copies a permanent failure to the DLQ with its reason and removes it from the queue', async () => {
