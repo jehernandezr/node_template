@@ -17,13 +17,15 @@ data "aws_cloudfront_origin_request_policy" "all_viewer_except_host" {
 }
 
 locals {
-  account_id   = data.aws_caller_identity.current.account_id
-  partition    = data.aws_partition.current.partition
-  create_api   = var.api_origin_domain_name != null
-  web_bucket   = "${var.name_prefix}-web-${local.account_id}"
-  web_origin   = "web-s3"
-  api_origin   = "api"
-  waf_log_name = "aws-waf-logs-${var.name_prefix}"
+  account_id      = data.aws_caller_identity.current.account_id
+  partition       = data.aws_partition.current.partition
+  create_api      = var.api_origin_domain_name != null
+  create_realtime = local.create_api && var.realtime_origin_domain_name != null
+  realtime_origin = "realtime"
+  web_bucket      = "${var.name_prefix}-web-${local.account_id}"
+  web_origin      = "web-s3"
+  api_origin      = "api"
+  waf_log_name    = "aws-waf-logs-${var.name_prefix}"
 
   # Managed rule scope: block uses the rule's own action,
   # count overrides it to observe without blocking.
@@ -336,6 +338,51 @@ resource "aws_cloudfront_distribution" "api" {
         name  = "X-Origin-Verify"
         value = var.api_origin_verify_header_value
       }
+    }
+  }
+
+  # Socket.IO and the SSE stream reach the real-time ALB with the same WAF and origin secret as the API. The ALB
+  # takes the origin host, which its certificate covers, and the CloudFront-Viewer-* headers the policy adds.
+  dynamic "origin" {
+    for_each = local.create_realtime ? [1] : []
+
+    content {
+      domain_name = var.realtime_origin_domain_name
+      origin_id   = local.realtime_origin
+
+      custom_origin_config {
+        http_port                = 80
+        https_port               = 443
+        origin_protocol_policy   = "https-only"
+        origin_ssl_protocols     = ["TLSv1.2"]
+        origin_read_timeout      = var.realtime_origin_read_timeout
+        origin_keepalive_timeout = 60
+      }
+
+      dynamic "custom_header" {
+        for_each = var.api_origin_verify_header_value == null ? [] : [1]
+
+        content {
+          name  = "X-Origin-Verify"
+          value = var.api_origin_verify_header_value
+        }
+      }
+    }
+  }
+
+  dynamic "ordered_cache_behavior" {
+    for_each = local.create_realtime ? var.realtime_path_patterns : []
+
+    content {
+      path_pattern               = ordered_cache_behavior.value
+      target_origin_id           = local.realtime_origin
+      viewer_protocol_policy     = "https-only"
+      allowed_methods            = ["GET", "HEAD", "OPTIONS"]
+      cached_methods             = ["GET", "HEAD"]
+      compress                   = false
+      cache_policy_id            = data.aws_cloudfront_cache_policy.disabled.id
+      origin_request_policy_id   = data.aws_cloudfront_origin_request_policy.all_viewer_except_host.id
+      response_headers_policy_id = aws_cloudfront_response_headers_policy.security.id
     }
   }
 

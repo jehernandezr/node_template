@@ -62,7 +62,7 @@ export class EnvironmentMocks {
   }
 
   /**
-   * Outputs of the platform stack: compute, the realtime ALB, the files bucket, SES and OpenObserve exist only when the environment's platform tfvars enable them, or the realtime ALB and SES when the constructor names them present; with compute, each service of its services list has a VPC Lattice service.
+   * Outputs of the platform stack: compute with the real-time ALB, the files bucket, SES and OpenObserve exist only when the environment's platform tfvars enable them, or SES when the constructor names it present; with compute, each service of its services list has a VPC Lattice service.
    * @returns {object} The outputs, with null for what the tfvars do not create.
    */
   platform() {
@@ -120,20 +120,18 @@ export class EnvironmentMocks {
             security_group_id: 'sg-0api',
           }
         : null,
-      realtime_alb:
-        compute &&
-        (values.assigns('realtime_alb_certificate_arn') ||
-          this.#present.has(PlatformPiece.realtimeAlb))
-          ? {
-              listener_arn: arn(
-                'elasticloadbalancing',
-                `listener/app/${PREFIX}-rt/1/3`,
-              ),
-              security_group_id: 'sg-0rt',
-              dns_name: 'rt.example.test',
-              zone_id: 'Z1',
-            }
-          : null,
+      realtime_alb: compute
+        ? {
+            listener_arn: arn(
+              'elasticloadbalancing',
+              `listener/app/${PREFIX}-rt/1/3`,
+            ),
+            security_group_id: 'sg-0rt',
+            dns_name: 'rt.example.test',
+            zone_id: 'Z1',
+            origin_host: 'realtime-us.example.test',
+          }
+        : null,
       files_bucket:
         values.topLevelStrings('files_cors_allowed_origins').length > 0
           ? {

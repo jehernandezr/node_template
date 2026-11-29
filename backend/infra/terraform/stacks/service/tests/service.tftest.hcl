@@ -59,7 +59,7 @@ override_data {
         vpc_link_id              = "vl-0123"
       }
       api_alb      = { listener_arn = "arn:aws:elasticloadbalancing:us-east-1:123456789012:listener/app/nt-dev-api/1/2", security_group_id = "sg-0api" }
-      realtime_alb = { listener_arn = "arn:aws:elasticloadbalancing:us-east-1:123456789012:listener/app/nt-dev-rt/1/3", security_group_id = "sg-0rt", dns_name = "rt.example.com", zone_id = "Z1" }
+      realtime_alb = { listener_arn = "arn:aws:elasticloadbalancing:us-east-1:123456789012:listener/app/nt-dev-rt/1/3", security_group_id = "sg-0rt", dns_name = "rt.example.com", zone_id = "Z1", origin_host = "realtime-us.dev.example.test" }
       files_bucket = null
       ses          = null
 
@@ -932,4 +932,95 @@ run "a_new_vpc_gives_the_replacement_target_group_a_name_of_its_own" {
     condition     = startswith(aws_vpclattice_target_group.internal_api[0].name, "nt-dev-identity-api-ip-") && aws_vpclattice_target_group.internal_api[0].name != "nt-dev-identity-api-ip-8cecfe0a"
     error_message = "A VPC change replaces the group, so its name differs from the group in the old VPC."
   }
+}
+
+run "the_realtime_rule_admits_only_the_origin_secret_cloudfront_sends" {
+  command = plan
+
+  variables {
+    api      = { route_prefixes = ["/identity"] }
+    realtime = { path_patterns = ["/v1/notifications/stream", "/socket.io/*"] }
+    workers = {
+      commands = {}
+      reports  = {}
+    }
+  }
+
+  override_data {
+    target = data.aws_secretsmanager_secret_versions.origin_verify[0]
+    values = { versions = [{ version_id = "v1", version_stages = ["AWSCURRENT"], created_time = "2026-11-01T00:00:00Z", last_accessed_date = "2026-11-01T00:00:00Z" }] }
+  }
+
+  assert {
+    condition     = module.realtime[0].listener_rule_http_header_names == tolist(["X-Origin-Verify"]) && length(local.realtime_rule_headers["X-Origin-Verify"]) == 1 && length(data.aws_secretsmanager_secret_version.origin_verify_previous) == 0
+    error_message = "The real-time rule requires X-Origin-Verify with the current value while the secret has no previous one."
+  }
+
+  assert {
+    condition     = length(module.api_fargate[0].listener_rule_http_header_names) == 0
+    error_message = "The internal API ALB, which only the VPC link reaches, requires no origin header."
+  }
+}
+
+run "the_realtime_rule_keeps_the_previous_origin_secret_during_a_rotation" {
+  command = plan
+
+  variables {
+    api      = { route_prefixes = ["/identity"] }
+    realtime = { path_patterns = ["/v1/notifications/stream", "/socket.io/*"] }
+    workers = {
+      commands = {}
+      reports  = {}
+    }
+  }
+
+  override_data {
+    target = data.aws_secretsmanager_secret_versions.origin_verify[0]
+    values = {
+      versions = [
+        { version_id = "v2", version_stages = ["AWSCURRENT"], created_time = "2026-11-02T00:00:00Z", last_accessed_date = "2026-11-02T00:00:00Z" },
+        { version_id = "v1", version_stages = ["AWSPREVIOUS"], created_time = "2026-11-01T00:00:00Z", last_accessed_date = "2026-11-01T00:00:00Z" },
+      ]
+    }
+  }
+
+  assert {
+    condition     = length(data.aws_secretsmanager_secret_version.origin_verify_previous) == 1 && length(local.realtime_rule_headers["X-Origin-Verify"]) == 2
+    error_message = "While the secret has a previous value, the real-time rule accepts both, until the edge stack sends the new one."
+  }
+}
+
+run "realtime_without_the_origin_secret_is_rejected" {
+  command = plan
+
+  variables {
+    api      = { route_prefixes = ["/identity"] }
+    realtime = { path_patterns = ["/v1/notifications/stream"] }
+    workers = {
+      commands = {}
+      reports  = {}
+    }
+  }
+
+  override_data {
+    target = data.terraform_remote_state.platform
+    values = {
+      outputs = {
+        ecs_cluster  = { arn = "arn:aws:ecs:us-east-1:123456789012:cluster/nt-dev", name = "nt-dev", kms_key_arn = "arn:aws:kms:us-east-1:123456789012:key/ecs" }
+        http_api     = { id = "abc123", execution_arn = "arn:aws:execute-api:us-east-1:123456789012:abc123", endpoint_host = "abc123.execute-api.us-east-1.amazonaws.com", authorizer_id = null, origin_verify_secret_arn = null, origin_verify_kms_arn = null, vpc_link_id = "vl-0123" }
+        api_alb      = { listener_arn = "arn:aws:elasticloadbalancing:us-east-1:123456789012:listener/app/nt-dev-api/1/2", security_group_id = "sg-0api" }
+        realtime_alb = { listener_arn = "arn:aws:elasticloadbalancing:us-east-1:123456789012:listener/app/nt-dev-rt/1/3", security_group_id = "sg-0rt", dns_name = "rt.example.com", zone_id = "Z1", origin_host = "realtime-us.dev.example.test" }
+        lattice      = { service_network_id = "sn-0123", ecs_infrastructure_role = "arn:aws:iam::123456789012:role/nt-dev-ecs-lattice" }
+        internal_services = {
+          for service in ["identity", "tasks", "audit"] : service => {
+            id          = "svc-0${service}"
+            arn         = "arn:aws:vpc-lattice:us-east-1:123456789012:service/svc-0${service}"
+            listener_id = "listener-0${service}"
+          }
+        }
+      }
+    }
+  }
+
+  expect_failures = [terraform_data.service_check]
 }

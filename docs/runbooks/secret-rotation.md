@@ -33,7 +33,7 @@ The `platform` stack writes the root password and the OTLP `Authorization` heade
 
 ## X-Origin-Verify
 
-The `platform` stack owns it and CloudFront sends it from the `edge` stack. Bump `origin_verify_secret_version`, apply `platform`, wait at least 5 minutes and apply `edge`: the previous value moves to `AWSPREVIOUS` and the authorizer accepts both, reloading the secret every 5 minutes. Do not rotate again before applying `edge`.
+The `platform` stack owns it, CloudFront sends it from the `edge` stack, and the real-time listener rule of each `service` stack with `realtime` requires it. Bump `origin_verify_secret_version`, apply `platform`, apply the `service` stacks with `realtime`, wait at least 5 minutes and apply `edge`: the previous value moves to `AWSPREVIOUS`, the authorizer and the real-time listener rules accept both, and the authorizer reloads the secret every 5 minutes. Do not rotate again before applying `edge`.
 
 ## Smoke account
 

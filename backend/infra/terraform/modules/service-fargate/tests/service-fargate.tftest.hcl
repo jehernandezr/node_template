@@ -162,3 +162,43 @@ run "lists_the_names_of_the_environment_the_container_starts_with" {
     error_message = "secret_names lists exactly the secrets of the application container."
   }
 }
+
+run "the_listener_rule_requires_the_headers_it_is_given" {
+  command = plan
+
+  variables {
+    container_port             = 3000
+    enable_load_balancer       = true
+    alb_listener_arn           = "arn:aws:elasticloadbalancing:us-east-1:123456789012:listener/app/nt-rt/1/3"
+    alb_security_group_id      = "sg-0rt"
+    path_patterns              = ["/v1/notifications/stream", "/socket.io/*"]
+    listener_rule_http_headers = { "X-Origin-Verify" = ["current-origin-value", "previous-origin-value"] }
+  }
+
+  assert {
+    condition     = nonsensitive(one([for c in aws_lb_listener_rule.this[0].condition : c.http_header if length(c.http_header) > 0])[0].http_header_name == "X-Origin-Verify" && length(one([for c in aws_lb_listener_rule.this[0].condition : c.http_header if length(c.http_header) > 0])[0].values) == 2)
+    error_message = "The listener rule requires X-Origin-Verify with the current and previous values."
+  }
+
+  assert {
+    condition     = nonsensitive(length([for c in aws_lb_listener_rule.this[0].condition : c if length(c.path_pattern) > 0])) == 1 && output.listener_rule_http_header_names == tolist(["X-Origin-Verify"])
+    error_message = "The header condition comes on top of the path condition."
+  }
+}
+
+run "the_listener_rule_requires_no_header_by_default" {
+  command = plan
+
+  variables {
+    container_port        = 3000
+    enable_load_balancer  = true
+    alb_listener_arn      = "arn:aws:elasticloadbalancing:us-east-1:123456789012:listener/app/nt-api/1/2"
+    alb_security_group_id = "sg-0api"
+    path_patterns         = ["/v1/tasks"]
+  }
+
+  assert {
+    condition     = length([for c in aws_lb_listener_rule.this[0].condition : c if length(c.http_header) > 0]) == 0 && length(output.listener_rule_http_header_names) == 0
+    error_message = "Without listener_rule_http_headers the rule matches its paths alone."
+  }
+}

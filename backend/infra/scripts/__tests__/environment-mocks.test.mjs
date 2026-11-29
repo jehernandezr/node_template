@@ -53,48 +53,49 @@ describe('EnvironmentMocks', () => {
   const terraform = new MockedTerraform();
   after(() => terraform.remove());
 
-  it('mocks no realtime ALB, SES or files bucket while the platform tfvars leave them commented out', () => {
+  it('mocks no SES or files bucket while the platform tfvars leave them commented out', () => {
     const platform = terraform
       .write(
         'platform',
         [
-          '# realtime_alb_certificate_arn = "arn:aws:acm:us-east-1:111111111111:certificate/x"',
           '# ses_domain = "dev.example.com"',
           '# files_cors_allowed_origins = ["https://app.dev.example.com"]',
         ].join('\n'),
       )
       .platform();
 
-    assert.equal(platform.realtime_alb, null);
     assert.equal(platform.ses, null);
     assert.equal(platform.files_bucket, null);
     assert.notEqual(platform.api_alb, null);
   });
 
-  it('mocks the realtime ALB, SES and the files bucket once the platform tfvars set them', () => {
+  it('mocks the real-time ALB with its origin host whenever the environment has compute', () => {
+    const platform = terraform.write('platform', '').platform();
+
+    assert.notEqual(platform.realtime_alb, null);
+    assert.ok(platform.realtime_alb.origin_host.startsWith('realtime-'));
+  });
+
+  it('mocks SES and the files bucket once the platform tfvars set them', () => {
     const mocks = terraform.write(
       'platform',
       [
-        'realtime_alb_certificate_arn = "arn:aws:acm:us-east-1:111111111111:certificate/x"',
         'ses_domain = "dev.example.com"',
         'files_cors_allowed_origins = ["https://app.dev.example.com"]',
       ].join('\n'),
     );
 
-    assert.notEqual(mocks.platform().realtime_alb, null);
     assert.notEqual(mocks.platform().ses, null);
     assert.notEqual(mocks.platform().files_bucket, null);
     assert.ok('ses-events' in mocks.messaging().queue_arns);
   });
 
-  it('mocks the realtime ALB and SES the constructor names present, whatever the platform tfvars say', () => {
+  it('mocks SES when the constructor names it present, whatever the platform tfvars say', () => {
     terraform.write('platform', '# ses_domain = "dev.example.com"\n');
     const mocks = new EnvironmentMocks(terraform.root, 'dev', undefined, [
       PlatformPiece.ses,
-      PlatformPiece.realtimeAlb,
     ]);
 
-    assert.notEqual(mocks.platform().realtime_alb, null);
     assert.notEqual(mocks.platform().ses, null);
     assert.equal(mocks.platform().files_bucket, null);
     assert.ok('ses-events' in mocks.messaging().queue_arns);
@@ -133,10 +134,7 @@ describe('EnvironmentMocks', () => {
 
   it('mocks no compute when the platform tfvars turn it off', () => {
     const platform = terraform
-      .write(
-        'platform',
-        'compute_enabled = false\nrealtime_alb_certificate_arn = "arn:aws:acm:us-east-1:111111111111:certificate/x"\n',
-      )
+      .write('platform', 'compute_enabled = false\n')
       .platform();
 
     assert.equal(platform.ecs_cluster, null);

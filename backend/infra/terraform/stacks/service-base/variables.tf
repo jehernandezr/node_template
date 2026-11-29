@@ -111,6 +111,11 @@ variable "environment_variables" {
     condition     = length(setintersection(keys(var.environment_variables), ["AUTH_JWKS_URL", "WEBAUTHN_ORIGINS", "WEBAUTHN_RP_ID"])) == 0
     error_message = "AUTH_JWKS_URL, WEBAUTHN_ORIGINS and WEBAUTHN_RP_ID come from the issuer and web_origins of common.tfvars; do not set them here."
   }
+
+  validation {
+    condition     = !contains(keys(var.environment_variables), "TRUST_PROXY_HOPS")
+    error_message = "TRUST_PROXY_HOPS is gone: the services take the client IP from CloudFront-Viewer-Address and never trust X-Forwarded-For (ADR 0045)."
+  }
 }
 
 variable "generated_secrets" {

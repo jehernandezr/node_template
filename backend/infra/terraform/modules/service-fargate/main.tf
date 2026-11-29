@@ -229,6 +229,17 @@ resource "aws_lb_listener_rule" "this" {
     }
   }
 
+  dynamic "condition" {
+    for_each = nonsensitive(keys(var.listener_rule_http_headers))
+
+    content {
+      http_header {
+        http_header_name = condition.value
+        values           = var.listener_rule_http_headers[condition.value]
+      }
+    }
+  }
+
   tags = var.tags
 }
 

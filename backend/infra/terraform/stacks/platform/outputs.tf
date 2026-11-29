@@ -51,12 +51,13 @@ output "api_alb" {
 }
 
 output "realtime_alb" {
-  description = "Public realtime ALB: listener_arn, security_group_id, dns_name and zone_id. Null without a certificate."
+  description = "Real-time ALB behind CloudFront: listener_arn, security_group_id, dns_name, zone_id and origin_host, the host the edge stack sends Socket.IO and SSE to. Null without compute."
   value = local.realtime_alb_enabled ? {
     listener_arn      = module.realtime_alb[0].listener_arn
     security_group_id = module.realtime_alb[0].security_group_id
     dns_name          = module.realtime_alb[0].dns_name
     zone_id           = module.realtime_alb[0].zone_id
+    origin_host       = local.realtime_host
   } : null
 }
 

@@ -1,6 +1,7 @@
 # 0045. Edge, domains and real time
 
 - Status: Accepted
+- Updated: 2026-11-29 (the listener rule takes the current and previous X-Origin-Verify values)
 - Date: 2026-11-26
 - Related: [ADR 0011](0011-real-time-socketio-sse.md), [ADR 0028](0028-real-time-one-stream-per-user.md), [ADR 0034](0034-live-front-repositories-sse-region.md)
 
@@ -28,6 +29,7 @@ The real-time ALB is public, outside CloudFront and WAF, with `TRUST_PROXY_HOPS=
 
 - CloudFront caps origin reads, so real time depends on the heartbeat staying below the timeout.
 - Two certificates per environment, one of them in `us-east-1`.
+- The real-time listener rule needs the X-Origin-Verify value, so the `service` state of a service with real time holds it, as the `edge` state does ([ADR 0041](0041-secrets-and-database-credentials.md)). The rule accepts the current and the previous value, so a rotation does not cut real time off before `edge` sends the new one.
 
 ## Alternatives considered
 

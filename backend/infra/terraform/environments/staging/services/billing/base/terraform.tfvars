@@ -20,7 +20,6 @@ environment_variables = {
   BILLING_INVOICE_SERIES   = "FAC"
   BILLING_TRIAL_PLAN       = "inicio"
   BILLING_PAYMENT_PROVIDER = "none"
-  TRUST_PROXY_HOPS         = "2"
 }
 
 # Secrets created outside this stack (variable name to ARN, with an optional JSON key).

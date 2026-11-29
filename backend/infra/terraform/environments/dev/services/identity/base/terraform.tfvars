@@ -21,7 +21,6 @@ environment_variables = {
   IDENTITY_DEFAULT_TENANT_ID  = "018f0000-0000-7000-8000-0000000000a1"
   IDENTITY_MAILER             = "notifications"
   IDENTITY_PLATFORM_TENANT_ID = "018f0000-0000-7000-8000-0000000000a2"
-  TRUST_PROXY_HOPS            = "2"
   WEBAUTHN_RP_NAME            = "Node template dev"
 }
 

@@ -43,6 +43,50 @@ output "api_domain_name" {
   value       = local.create_api ? aws_cloudfront_distribution.api[0].domain_name : null
 }
 
+output "api_realtime_paths" {
+  description = "Paths of the API distribution that go to the real-time origin. Empty without one."
+  value       = local.create_realtime ? var.realtime_path_patterns : []
+}
+
+output "api_routes" {
+  description = "Each path pattern of the API distribution, * for the default behavior, with the origin it goes to, whether it is cached and whether CloudFront forwards the Host. Empty without the API distribution."
+  value = local.create_api ? merge(
+    {
+      for behavior in aws_cloudfront_distribution.api[0].ordered_cache_behavior : behavior.path_pattern => {
+        origin       = behavior.target_origin_id
+        cached       = behavior.cache_policy_id != data.aws_cloudfront_cache_policy.disabled.id
+        forward_host = behavior.origin_request_policy_id != data.aws_cloudfront_origin_request_policy.all_viewer_except_host.id
+      }
+    },
+    {
+      "*" = {
+        origin       = aws_cloudfront_distribution.api[0].default_cache_behavior[0].target_origin_id
+        cached       = aws_cloudfront_distribution.api[0].default_cache_behavior[0].cache_policy_id != data.aws_cloudfront_cache_policy.disabled.id
+        forward_host = var.api_origin_forward_host_header
+      }
+    },
+  ) : {}
+}
+
+output "api_origins" {
+  description = "Each origin of the API distribution by id: its domain, read timeout and the names of the headers CloudFront adds. Empty without the API distribution."
+  value = local.create_api ? {
+    for origin in aws_cloudfront_distribution.api[0].origin : origin.origin_id => {
+      domain_name  = origin.domain_name
+      read_timeout = one(origin.custom_origin_config).origin_read_timeout
+      headers      = sort([for header in origin.custom_header : header.name])
+    }
+  } : {}
+}
+
+output "access_log_prefixes" {
+  description = "Prefix of the standard access logs of each distribution in the log bucket. Empty without logging_bucket_domain_name."
+  value = var.logging_bucket_domain_name == null ? {} : merge(
+    { web = one(aws_cloudfront_distribution.web.logging_config).prefix },
+    local.create_api ? { api = one(aws_cloudfront_distribution.api[0].logging_config).prefix } : {},
+  )
+}
+
 output "cloudfront_hosted_zone_id" {
   description = "CloudFront Route 53 zone ID, for the alias records."
   value       = aws_cloudfront_distribution.web.hosted_zone_id

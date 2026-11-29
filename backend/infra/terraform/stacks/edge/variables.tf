@@ -16,14 +16,8 @@ variable "api_aliases" {
   default     = []
 }
 
-variable "realtime_hostname" {
-  description = "DNS name of the realtime ALB. It must be covered by its certificate. With route53_zone_id the record is created."
-  type        = string
-  default     = null
-}
-
 variable "route53_zone_id" {
-  description = "Route 53 zone for the CloudFront and realtime ALB records. Null leaves them uncreated."
+  description = "Route 53 zone for the CloudFront records. Null leaves them uncreated."
   type        = string
   default     = null
 }
@@ -40,8 +34,19 @@ variable "content_security_policy" {
   default     = null
 }
 
+variable "access_logs_retention_days" {
+  description = "Days the CloudFront access logs are kept."
+  type        = number
+  default     = 90
+
+  validation {
+    condition     = var.access_logs_retention_days >= 1
+    error_message = "access_logs_retention_days must be at least 1."
+  }
+}
+
 variable "force_destroy_buckets" {
-  description = "Allows deleting the web bucket with content. Only for disposable environments."
+  description = "Allows deleting the web and access log buckets with content. Only for disposable environments."
   type        = bool
   default     = false
 }

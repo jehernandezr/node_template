@@ -1,8 +1,8 @@
 # Plans one service stack with the real values of an environment and mocked providers. tf-validate.mjs runs it
 # once per service of each environment with -var-file common.tfvars and -var-file the service's terraform.tfvars,
 # and puts before it the override_data blocks that EnvironmentMocks (backend/infra/scripts/environment-mocks.mjs)
-# builds for that environment: the platform outputs follow its platform tfvars (no realtime ALB without a
-# certificate, no SES without ses_domain), the messaging outputs topology.json and the service-base outputs the
+# builds for that environment: the platform outputs follow its platform tfvars (the real-time ALB with compute, no
+# SES without ses_domain), the messaging outputs topology.json and the service-base outputs the
 # service's base/terraform.tfvars. A failure here is a contradiction between the service values and the other
 # stacks of the same environment. The image and the Lambda package arrive as the pipeline passes them.
 
@@ -76,6 +76,11 @@ run "plans_with_the_environment_values" {
   assert {
     condition     = alltrue([for group in aws_vpclattice_target_group.internal_api : can(regex("^${var.name_prefix}-[a-z0-9-]+-api-(ip|lambda)-[0-9a-f]{8}$", group.name)) && length(group.name) <= 128])
     error_message = "The Lattice target group of the API ends in its target type and the hash of the settings that force its replacement, within the 128 characters Lattice allows."
+  }
+
+  assert {
+    condition     = alltrue([for component in module.realtime : component.listener_rule_http_header_names == tolist(["X-Origin-Verify"])])
+    error_message = "Every real-time listener rule requires X-Origin-Verify, so only CloudFront reaches it (ADR 0045)."
   }
 
   assert {

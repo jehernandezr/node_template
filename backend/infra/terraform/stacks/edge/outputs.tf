@@ -23,6 +23,16 @@ output "cloudfront_api_domain_name" {
   value       = try(module.cloudfront_waf[0].api_domain_name, null)
 }
 
+output "access_logs_bucket" {
+  description = "Bucket of the CloudFront standard access logs, under web/ and api/. Null without CloudFront."
+  value       = try(aws_s3_bucket.logs[0].bucket, null)
+}
+
+output "api_realtime_paths" {
+  description = "Paths of the API distribution that go to the real-time ALB. Empty without it."
+  value       = try(module.cloudfront_waf[0].api_realtime_paths, [])
+}
+
 output "web_acl_arn" {
   description = "ARN of the CloudFront WAF."
   value       = try(module.cloudfront_waf[0].web_acl_arn, null)

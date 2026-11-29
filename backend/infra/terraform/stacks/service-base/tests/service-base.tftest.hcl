@@ -771,6 +771,16 @@ run "tenant_move_targets_cannot_be_set" {
   expect_failures = [var.environment_variables]
 }
 
+run "trusted_proxy_hops_are_rejected" {
+  command = plan
+
+  variables {
+    environment_variables = { TRUST_PROXY_HOPS = "2" }
+  }
+
+  expect_failures = [var.environment_variables]
+}
+
 run "identity_hosts_cannot_be_repeated_in_the_service_values" {
   command = plan
 

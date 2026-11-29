@@ -33,6 +33,11 @@ output "listener_rule_priority" {
   value       = var.enable_load_balancer ? aws_lb_listener_rule.this[0].priority : null
 }
 
+output "listener_rule_http_header_names" {
+  description = "Headers the listener rule requires besides its paths and hosts. Empty without a load balancer."
+  value       = var.enable_load_balancer ? sort(nonsensitive(keys(var.listener_rule_http_headers))) : []
+}
+
 output "min_capacity" {
   description = "Autoscaling minimum task count."
   value       = aws_appautoscaling_target.this.min_capacity
