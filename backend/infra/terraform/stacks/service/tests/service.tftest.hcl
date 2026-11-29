@@ -643,6 +643,11 @@ run "a_fargate_api_joins_its_lattice_service_for_internal_calls" {
   }
 
   assert {
+    condition     = aws_vpclattice_target_group.internal_api[0].name == "nt-dev-identity-api-ip-8cecfe0a"
+    error_message = "The target group name ends in its target type and a hash of the settings that force its replacement."
+  }
+
+  assert {
     condition = (
       aws_vpclattice_listener_rule.internal_api[0].service_identifier == "svc-0identity" &&
       aws_vpclattice_listener_rule.internal_api[0].listener_identifier == "listener-0identity" &&
@@ -723,8 +728,18 @@ run "a_lambda_api_joins_its_lattice_service_with_a_lambda_target" {
   }
 
   assert {
+    condition     = aws_vpclattice_target_group.internal_api[0].name == "nt-dev-identity-api-lambda-c8d95afe"
+    error_message = "A runtime switch gives the replacement group a name of its own."
+  }
+
+  assert {
     condition     = aws_lambda_permission.internal_api[0].principal == "vpc-lattice.amazonaws.com" && length(aws_vpclattice_target_group_attachment.internal_api) == 1
     error_message = "Lattice may invoke the function, which is the target of the group."
+  }
+
+  assert {
+    condition     = contains(output.component_environment_names["api"], "SERVICE_NAME") && contains(output.component_environment_names["api"], "LOG_LEVEL")
+    error_message = "A Lambda API lists the environment of its function."
   }
 
   assert {
@@ -771,4 +786,40 @@ run "an_api_without_its_lattice_service_is_rejected" {
   }
 
   expect_failures = [terraform_data.service_check]
+}
+
+run "a_new_container_port_gives_the_replacement_target_group_a_name_of_its_own" {
+  command = plan
+
+  variables {
+    api = { route_prefixes = ["/identity"], container_port = 3001 }
+  }
+
+  assert {
+    condition     = aws_vpclattice_target_group.internal_api[0].config[0].port == 3001 && aws_vpclattice_target_group.internal_api[0].name == "nt-dev-identity-api-ip-b19c91c1"
+    error_message = "A port change replaces the group, so its name differs from the group on port 3000 that the listener rule still forwards to."
+  }
+}
+
+run "a_new_vpc_gives_the_replacement_target_group_a_name_of_its_own" {
+  command = plan
+
+  variables {
+    api = { route_prefixes = ["/identity"] }
+  }
+
+  override_data {
+    target = data.terraform_remote_state.network
+    values = {
+      outputs = {
+        vpc_id             = "vpc-0fedcba9876543210"
+        private_subnet_ids = ["subnet-0123456789abcdef0", "subnet-0123456789abcdef1"]
+      }
+    }
+  }
+
+  assert {
+    condition     = startswith(aws_vpclattice_target_group.internal_api[0].name, "nt-dev-identity-api-ip-") && aws_vpclattice_target_group.internal_api[0].name != "nt-dev-identity-api-ip-8cecfe0a"
+    error_message = "A VPC change replaces the group, so its name differs from the group in the old VPC."
+  }
 }

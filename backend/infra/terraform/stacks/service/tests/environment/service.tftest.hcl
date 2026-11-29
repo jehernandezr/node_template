@@ -43,6 +43,11 @@ run "plans_with_the_environment_values" {
   }
 
   assert {
+    condition     = sort(keys(output.component_environment_names)) == sort(local.declared) && alltrue([for names in values(output.component_environment_names) : contains(names, "SERVICE_NAME") && contains(names, "NODE_ENV")])
+    error_message = "Every component this stack runs lists the environment it starts with, which config-coverage.mjs checks against the configuration schema."
+  }
+
+  assert {
     condition     = output.api_runtime == local.service_base.components["api"].runtime
     error_message = "The API runs on the runtime its service-base gave it a role for."
   }
@@ -54,6 +59,11 @@ run "plans_with_the_environment_values" {
       alltrue([for policy in aws_vpclattice_auth_policy.internal_api : jsondecode(policy.policy).Statement[0].Condition.ArnLike["aws:PrincipalArn"] == local.caller_role_patterns])
     )
     error_message = "The API joins its VPC Lattice service and its auth policy admits exactly the roles of its callers in topology.json (ADR 0040)."
+  }
+
+  assert {
+    condition     = alltrue([for group in aws_vpclattice_target_group.internal_api : can(regex("^${var.name_prefix}-[a-z0-9-]+-api-(ip|lambda)-[0-9a-f]{8}$", group.name)) && length(group.name) <= 128])
+    error_message = "The Lattice target group of the API ends in its target type and the hash of the settings that force its replacement, within the 128 characters Lattice allows."
   }
 
   assert {

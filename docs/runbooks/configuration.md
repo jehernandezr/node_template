@@ -1,0 +1,331 @@
+# Configuration
+
+Each variable a deployed service reads, with the source that sets it and the environments where it does. `config-coverage-cli.mjs` writes this file from the planned `service-base` and `service` stacks of every environment and from `backend/infra/terraform/config-requirements.json`, which `contracts-export` builds from the configuration schema of each service and the sections every deployed service validates. Do not edit it by hand: change the tfvars or the schema, then run `node backend/infra/scripts/config-coverage-cli.mjs --write` from the repository root. CI fails when a required variable has no source or when this file is out of date.
+
+Sources: `service-base` is the shared environment of the service or the environment of one component; `service-base secret` is a Secrets Manager secret, delivered through `valueFrom` on Fargate and `SECRETS_MAP` on Lambda; `service` is what the runtime modules of the `service` stack add; `Lambda runtime` is set by Lambda itself; `schema default` is never set, so the schema default or its absence applies. Components are `all` when every component of the service gets the variable from that source.
+
+## billing
+
+| Variable | Requirement | Source | Components | Environments |
+| --- | --- | --- | --- | --- |
+| `AUTH_ISSUER` | required | service-base | all | dev, staging, prod |
+| `AUTH_JWKS_URL` | optional | schema default | - | - |
+| `AWS_ACCOUNT_ID` | required | service-base | all | dev, staging, prod |
+| `AWS_ENDPOINT_URL` | optional | schema default | - | - |
+| `AWS_REGION` | required | service-base | all | dev, staging, prod |
+| `BILLING_FAKE_PAYMENT_OUTCOME` | optional | service-base | all | dev |
+| `BILLING_GRACE_DAYS` | required | service-base | all | dev, staging, prod |
+| `BILLING_INVOICE_SERIES` | optional | service-base | all | dev, staging, prod |
+| `BILLING_PAYMENT_PROVIDER` | optional | service-base | all | dev, staging, prod |
+| `BILLING_TRIAL_DAYS` | required | service-base | all | dev, staging, prod |
+| `BILLING_TRIAL_PLAN` | optional | service-base | all | dev, staging, prod |
+| `DB_AUTH` | optional | service-base | all | dev, staging, prod |
+| `DB_CATALOG_INSTANCE` | optional | service-base | all | dev, staging, prod |
+| `DB_CATALOG_NAME` | required | service-base | all | dev, staging, prod |
+| `DB_CONNECT_TIMEOUT_MS` | optional | service-base | all | dev, staging, prod |
+| `DB_INSTANCES` | optional | service-base | all | dev, staging, prod |
+| `DB_PASSWORD` | optional | schema default | - | - |
+| `DB_POOL_MAX` | optional | service-base | all | dev, staging, prod |
+| `DB_READER_USER` | optional | service-base | api, one-off, worker-identity, worker-usage | dev, staging, prod |
+| `DB_SSL` | optional | service-base | all | dev, staging, prod |
+| `DB_STATEMENT_TIMEOUT_MS` | optional | service-base | all | dev, staging, prod |
+| `DB_USER` | required | service-base | all | dev, staging, prod |
+| `DEPLOY_ENVIRONMENT` | optional | service-base | all | dev, staging, prod |
+| `INTERNAL_API_AUTH` | optional | service-base | all | dev, staging, prod |
+| `INTERNAL_API_BASE_URLS` | optional | service-base | all | dev, staging, prod |
+| `INTERNAL_API_CALLERS` | optional | service-base | all | dev, staging, prod |
+| `INTERNAL_API_ROLE_PREFIX` | optional | service-base | all | dev, staging, prod |
+| `INTERNAL_API_SHARED_SECRET` | optional | schema default | - | - |
+| `INTERNAL_API_SHARED_SECRET_PREVIOUS` | optional | schema default | - | - |
+| `INTERNAL_API_SIGNER` | optional | service-base | all | dev, staging, prod |
+| `INTERNAL_API_SIGV4_SERVICE` | optional | service-base | all | dev, staging, prod |
+| `LOG_DEBUG_CONTEXTS` | optional | schema default | - | - |
+| `LOG_LEVEL` | optional | schema default | - | - |
+| `LOG_SAMPLE_RATE` | optional | schema default | - | - |
+| `MESSAGING_NAME_PREFIX` | required | service-base | all | dev, staging, prod |
+| `NODE_ENV` | optional | service | api, worker-identity, worker-usage | dev, staging, prod |
+| `OTEL_METRIC_EXPORT_INTERVAL` | optional | schema default | - | - |
+| `OTEL_SDK_DISABLED` | optional | schema default | - | - |
+| `PROBLEM_TYPE_BASE_URL` | optional | schema default | - | - |
+| `QUEUE_URL` | - | service-base | worker-identity, worker-usage | dev, staging, prod |
+| `REGIONS` | optional | service-base | all | dev, staging, prod |
+| `SERVICE_NAME` | required | service-base | all | dev, staging, prod |
+| `SERVICE_REGION` | optional | service-base | all | dev, staging, prod |
+| `SERVICE_VERSION` | optional | schema default | - | - |
+| `SESSION_IDLE_TTL` | optional | schema default | - | - |
+| `TENANT_MOVE_MAX_WAIT_MS` | optional | schema default | - | - |
+| `TENANT_MOVE_STRATEGY` | - | service-base | all | dev, staging, prod |
+| `TENANT_WRITE_GATE` | optional | schema default | - | - |
+| `TRUST_PROXY_HOPS` | optional | service-base | all | dev, staging, prod |
+| `VALKEY_AUTH` | optional | service-base | all | dev, staging, prod |
+| `VALKEY_CACHE_NAME` | optional | service-base | all | dev, staging, prod |
+| `VALKEY_HOST` | optional | service-base | all | dev, staging, prod |
+| `VALKEY_KEY_PREFIX` | optional | service-base | all | dev, staging, prod |
+| `VALKEY_PORT` | optional | service-base | all | dev, staging, prod |
+| `VALKEY_TLS` | optional | service-base | all | dev, staging, prod |
+| `VALKEY_URL` | optional | schema default | - | - |
+| `VALKEY_USER` | optional | service-base | all | dev, staging, prod |
+| `WEB_ORIGINS` | optional | service-base | all | dev, staging, prod |
+
+## identity
+
+| Variable | Requirement | Source | Components | Environments |
+| --- | --- | --- | --- | --- |
+| `ACCESS_TOKEN_TTL` | optional | schema default | - | - |
+| `API_KEY_ROTATION_GRACE_HOURS` | optional | schema default | - | - |
+| `AUTH_ISSUER` | required | service-base | all | dev, staging, prod |
+| `AUTH_JWKS_URL` | required | service-base | all | dev, staging, prod |
+| `AWS_ACCOUNT_ID` | required | service-base | all | dev, staging, prod |
+| `AWS_ENDPOINT_URL` | optional | schema default | - | - |
+| `AWS_REGION` | required | service-base | all | dev, staging, prod |
+| `DB_AUTH` | optional | service-base | all | dev, staging, prod |
+| `DB_CATALOG_INSTANCE` | optional | service-base | all | dev, staging, prod |
+| `DB_CATALOG_NAME` | required | service-base | all | dev, staging, prod |
+| `DB_CONNECT_TIMEOUT_MS` | optional | service-base | all | dev, staging, prod |
+| `DB_INSTANCES` | optional | service-base | all | dev, staging, prod |
+| `DB_PASSWORD` | optional | schema default | - | - |
+| `DB_POOL_MAX` | optional | service-base | all | dev, staging, prod |
+| `DB_READER_USER` | optional | service-base | api, one-off, worker-access-projection, worker-auth-state, worker-billing, worker-password-resets | dev, staging, prod |
+| `DB_SSL` | optional | service-base | all | dev, staging, prod |
+| `DB_STATEMENT_TIMEOUT_MS` | optional | service-base | all | dev, staging, prod |
+| `DB_USER` | required | service-base | all | dev, staging, prod |
+| `DEPLOY_ENVIRONMENT` | optional | service-base | all | dev, staging, prod |
+| `IDENTITY_API_KEY_PEPPER` | required | service-base secret | all | dev, staging, prod |
+| `IDENTITY_AUDIENCES` | optional | service-base | all | dev, staging, prod |
+| `IDENTITY_DATA_KEY` | required | service-base secret | all | dev, staging, prod |
+| `IDENTITY_DEFAULT_TENANT_ID` | required | service-base | all | dev, staging, prod |
+| `IDENTITY_DEVICE_ID_KEY` | required | service-base secret | all | dev, staging, prod |
+| `IDENTITY_EMAIL_PEPPER` | required | service-base secret | all | dev, staging, prod |
+| `IDENTITY_ISSUER` | required | service-base | all | dev, staging, prod |
+| `IDENTITY_MAILER` | optional | service-base | all | dev, staging, prod |
+| `IDENTITY_PLATFORM_TENANT_ID` | required | service-base | all | dev, staging, prod |
+| `IDENTITY_REGION` | required | service-base | all | dev, staging, prod |
+| `IDENTITY_SIGNING_KEYS` | required | service-base secret | all | dev, staging, prod |
+| `IDENTITY_SMOKE_ACCOUNT` | optional | service-base secret | one-off | dev, staging |
+| `IDENTITY_TOKEN_PEPPER` | required | service-base secret | all | dev, staging, prod |
+| `INTERNAL_API_AUTH` | optional | service-base | all | dev, staging, prod |
+| `INTERNAL_API_BASE_URLS` | optional | service-base | all | dev, staging, prod |
+| `INTERNAL_API_CALLERS` | optional | service-base | all | dev, staging, prod |
+| `INTERNAL_API_ROLE_PREFIX` | optional | service-base | all | dev, staging, prod |
+| `INTERNAL_API_SHARED_SECRET` | optional | schema default | - | - |
+| `INTERNAL_API_SHARED_SECRET_PREVIOUS` | optional | schema default | - | - |
+| `INTERNAL_API_SIGNER` | optional | service-base | all | dev, staging, prod |
+| `INTERNAL_API_SIGV4_SERVICE` | optional | service-base | all | dev, staging, prod |
+| `LOG_DEBUG_CONTEXTS` | optional | schema default | - | - |
+| `LOG_LEVEL` | optional | schema default | - | - |
+| `LOG_SAMPLE_RATE` | optional | schema default | - | - |
+| `MESSAGING_NAME_PREFIX` | required | service-base | all | dev, staging, prod |
+| `MFA_RECOVERY_BASE_HOURS` | optional | schema default | - | - |
+| `NODE_ENV` | optional | service | api, worker-access-projection, worker-auth-state, worker-billing, worker-password-resets | dev, staging, prod |
+| `OTEL_METRIC_EXPORT_INTERVAL` | optional | schema default | - | - |
+| `OTEL_SDK_DISABLED` | optional | schema default | - | - |
+| `PROBLEM_TYPE_BASE_URL` | optional | schema default | - | - |
+| `QUEUE_URL` | - | service-base | worker-access-projection, worker-auth-state, worker-billing, worker-password-resets | dev, staging, prod |
+| `REGIONS` | optional | service-base | all | dev, staging, prod |
+| `SERVICE_NAME` | required | service-base | all | dev, staging, prod |
+| `SERVICE_REGION` | optional | service-base | all | dev, staging, prod |
+| `SERVICE_VERSION` | optional | schema default | - | - |
+| `SESSION_ABSOLUTE_TTL` | optional | schema default | - | - |
+| `SESSION_IDLE_TTL` | optional | schema default | - | - |
+| `TENANT_MOVE_MAX_WAIT_MS` | optional | schema default | - | - |
+| `TENANT_MOVE_STRATEGY` | - | service-base | all | dev, staging, prod |
+| `TENANT_WRITE_GATE` | optional | schema default | - | - |
+| `TRUST_PROXY_HOPS` | optional | service-base | all | dev, staging, prod |
+| `VALKEY_AUTH` | optional | service-base | all | dev, staging, prod |
+| `VALKEY_CACHE_NAME` | optional | service-base | all | dev, staging, prod |
+| `VALKEY_HOST` | optional | service-base | all | dev, staging, prod |
+| `VALKEY_KEY_PREFIX` | optional | service-base | all | dev, staging, prod |
+| `VALKEY_PORT` | optional | service-base | all | dev, staging, prod |
+| `VALKEY_TLS` | optional | service-base | all | dev, staging, prod |
+| `VALKEY_URL` | optional | schema default | - | - |
+| `VALKEY_USER` | optional | service-base | all | dev, staging, prod |
+| `WEB_ORIGINS` | optional | service-base | all | dev, staging, prod |
+| `WEBAUTHN_ORIGINS` | required | service-base | all | dev, staging, prod |
+| `WEBAUTHN_RP_ID` | required | service-base | all | dev, staging, prod |
+| `WEBAUTHN_RP_NAME` | required | service-base | all | dev, staging, prod |
+
+## notifications
+
+| Variable | Requirement | Source | Components | Environments |
+| --- | --- | --- | --- | --- |
+| `AUTH_ISSUER` | required | service-base | all | dev, staging, prod |
+| `AUTH_JWKS_URL` | optional | schema default | - | - |
+| `AWS_ACCOUNT_ID` | required | service-base | all | dev, staging, prod |
+| `AWS_ENDPOINT_URL` | optional | schema default | - | - |
+| `AWS_REGION` | required | service-base | all | dev, staging, prod |
+| `DB_AUTH` | optional | service-base | all | dev, staging, prod |
+| `DB_CATALOG_INSTANCE` | optional | service-base | all | dev, staging, prod |
+| `DB_CATALOG_NAME` | required | service-base | all | dev, staging, prod |
+| `DB_CONNECT_TIMEOUT_MS` | optional | service-base | all | dev, staging, prod |
+| `DB_INSTANCES` | optional | service-base | all | dev, staging, prod |
+| `DB_PASSWORD` | optional | schema default | - | - |
+| `DB_POOL_MAX` | optional | service-base | all | dev, staging, prod |
+| `DB_READER_USER` | optional | service-base | api, one-off, realtime, worker-realtime-control, worker-triggers | dev, staging, prod |
+| `DB_SSL` | optional | service-base | all | dev, staging, prod |
+| `DB_STATEMENT_TIMEOUT_MS` | optional | service-base | all | dev, staging, prod |
+| `DB_USER` | required | service-base | all | dev, staging, prod |
+| `DEPLOY_ENVIRONMENT` | optional | service-base | all | dev, staging, prod |
+| `INTERNAL_API_AUTH` | optional | service-base | all | dev, staging, prod |
+| `INTERNAL_API_BASE_URLS` | optional | service-base | all | dev, staging, prod |
+| `INTERNAL_API_CALLERS` | optional | service-base | all | dev, staging, prod |
+| `INTERNAL_API_ROLE_PREFIX` | optional | service-base | all | dev, staging, prod |
+| `INTERNAL_API_SHARED_SECRET` | optional | schema default | - | - |
+| `INTERNAL_API_SHARED_SECRET_PREVIOUS` | optional | schema default | - | - |
+| `INTERNAL_API_SIGNER` | optional | service-base | all | dev, staging, prod |
+| `INTERNAL_API_SIGV4_SERVICE` | optional | service-base | all | dev, staging, prod |
+| `LOG_DEBUG_CONTEXTS` | optional | schema default | - | - |
+| `LOG_LEVEL` | optional | schema default | - | - |
+| `LOG_SAMPLE_RATE` | optional | schema default | - | - |
+| `MESSAGING_NAME_PREFIX` | required | service-base | all | dev, staging, prod |
+| `NODE_ENV` | optional | service | api, realtime, worker-realtime-control, worker-triggers | dev, staging, prod |
+| `NOTIFICATIONS_EMAIL_PEPPER` | required | service-base secret | all | dev, staging, prod |
+| `NOTIFICATIONS_EMAIL_SENDER` | optional | service-base | all | dev, staging, prod |
+| `NOTIFICATIONS_FROM_ADDRESS` | required | service-base | all | dev, staging, prod |
+| `NOTIFICATIONS_INBOX_RETENTION_DAYS` | optional | service-base | all | dev, staging, prod |
+| `NOTIFICATIONS_PUSH_SENDER` | optional | service-base | all | dev, staging, prod |
+| `OTEL_METRIC_EXPORT_INTERVAL` | optional | schema default | - | - |
+| `OTEL_SDK_DISABLED` | optional | schema default | - | - |
+| `PROBLEM_TYPE_BASE_URL` | optional | schema default | - | - |
+| `QUEUE_URL` | - | service-base | worker-realtime-control, worker-triggers | dev, staging, prod |
+| `REALTIME_AUTH` | - | service-base | all | dev, staging, prod |
+| `REALTIME_HOST` | optional | service-base | all | dev, staging, prod |
+| `REALTIME_TRANSPORTS` | - | service-base | all | dev, staging, prod |
+| `REGIONS` | optional | service-base | all | dev, staging, prod |
+| `SERVICE_NAME` | required | service-base | all | dev, staging, prod |
+| `SERVICE_REGION` | optional | service-base | all | dev, staging, prod |
+| `SERVICE_VERSION` | optional | schema default | - | - |
+| `SESSION_IDLE_TTL` | optional | schema default | - | - |
+| `SMTP_URL` | optional | schema default | - | - |
+| `TENANT_MOVE_MAX_WAIT_MS` | optional | schema default | - | - |
+| `TENANT_MOVE_STRATEGY` | - | service-base | all | dev, staging, prod |
+| `TENANT_WRITE_GATE` | optional | schema default | - | - |
+| `TRUST_PROXY_HOPS` | optional | service-base | all | dev, staging, prod |
+| `VALKEY_AUTH` | optional | service-base | all | dev, staging, prod |
+| `VALKEY_CACHE_NAME` | optional | service-base | all | dev, staging, prod |
+| `VALKEY_HOST` | optional | service-base | all | dev, staging, prod |
+| `VALKEY_KEY_PREFIX` | optional | service-base | all | dev, staging, prod |
+| `VALKEY_PORT` | optional | service-base | all | dev, staging, prod |
+| `VALKEY_TLS` | optional | service-base | all | dev, staging, prod |
+| `VALKEY_URL` | optional | schema default | - | - |
+| `VALKEY_USER` | optional | service-base | all | dev, staging, prod |
+| `WEB_ORIGINS` | optional | service-base | all | dev, staging, prod |
+
+## reports
+
+| Variable | Requirement | Source | Components | Environments |
+| --- | --- | --- | --- | --- |
+| `AUTH_ISSUER` | required | service-base | all | dev, staging, prod |
+| `AUTH_JWKS_URL` | optional | schema default | - | - |
+| `AWS_ACCOUNT_ID` | required | service-base | all | dev, staging, prod |
+| `AWS_ENDPOINT_URL` | optional | schema default | - | - |
+| `AWS_REGION` | required | service-base | all | dev, staging, prod |
+| `DB_AUTH` | optional | service-base | all | dev, staging, prod |
+| `DB_CATALOG_INSTANCE` | optional | service-base | all | dev, staging, prod |
+| `DB_CATALOG_NAME` | required | service-base | all | dev, staging, prod |
+| `DB_CONNECT_TIMEOUT_MS` | optional | service-base | all | dev, staging, prod |
+| `DB_INSTANCES` | optional | service-base | all | dev, staging, prod |
+| `DB_PASSWORD` | optional | schema default | - | - |
+| `DB_POOL_MAX` | optional | service-base | all | dev, staging, prod |
+| `DB_READER_USER` | optional | service-base | api, one-off, worker-finance-projections, worker-projections, worker-runs | dev, staging, prod |
+| `DB_SSL` | optional | service-base | all | dev, staging, prod |
+| `DB_STATEMENT_TIMEOUT_MS` | optional | service-base | all | dev, staging, prod |
+| `DB_USER` | required | service-base | all | dev, staging, prod |
+| `DEPLOY_ENVIRONMENT` | optional | service-base | all | dev, staging, prod |
+| `INTERNAL_API_AUTH` | optional | service-base | all | dev, staging, prod |
+| `INTERNAL_API_BASE_URLS` | optional | service-base | all | dev, staging, prod |
+| `INTERNAL_API_CALLERS` | optional | service-base | all | dev, staging, prod |
+| `INTERNAL_API_ROLE_PREFIX` | optional | service-base | all | dev, staging, prod |
+| `INTERNAL_API_SHARED_SECRET` | optional | schema default | - | - |
+| `INTERNAL_API_SHARED_SECRET_PREVIOUS` | optional | schema default | - | - |
+| `INTERNAL_API_SIGNER` | optional | service-base | all | dev, staging, prod |
+| `INTERNAL_API_SIGV4_SERVICE` | optional | service-base | all | dev, staging, prod |
+| `LOG_DEBUG_CONTEXTS` | optional | schema default | - | - |
+| `LOG_LEVEL` | optional | schema default | - | - |
+| `LOG_SAMPLE_RATE` | optional | schema default | - | - |
+| `MESSAGING_NAME_PREFIX` | required | service-base | all | dev, staging, prod |
+| `NODE_ENV` | optional | service | api, worker-finance-projections, worker-projections, worker-runs | dev, staging, prod |
+| `OTEL_METRIC_EXPORT_INTERVAL` | optional | schema default | - | - |
+| `OTEL_SDK_DISABLED` | optional | schema default | - | - |
+| `PROBLEM_TYPE_BASE_URL` | optional | schema default | - | - |
+| `QUEUE_URL` | - | service-base | worker-finance-projections, worker-projections, worker-runs | dev, staging, prod |
+| `REGIONS` | optional | service-base | all | dev, staging, prod |
+| `REPORTS_MAX_RESULT_BYTES` | optional | service-base | all | dev, staging, prod |
+| `REPORTS_RESULT_STORE` | optional | service-base | all | dev, staging, prod |
+| `REPORTS_RESULT_TTL_DAYS` | optional | service-base | all | dev, staging, prod |
+| `SERVICE_NAME` | required | service-base | all | dev, staging, prod |
+| `SERVICE_REGION` | optional | service-base | all | dev, staging, prod |
+| `SERVICE_VERSION` | optional | schema default | - | - |
+| `SESSION_IDLE_TTL` | optional | schema default | - | - |
+| `TENANT_MOVE_MAX_WAIT_MS` | optional | schema default | - | - |
+| `TENANT_MOVE_STRATEGY` | - | service-base | all | dev, staging, prod |
+| `TENANT_WRITE_GATE` | optional | schema default | - | - |
+| `TRUST_PROXY_HOPS` | optional | service-base | all | dev, staging, prod |
+| `VALKEY_AUTH` | optional | service-base | all | dev, staging, prod |
+| `VALKEY_CACHE_NAME` | optional | service-base | all | dev, staging, prod |
+| `VALKEY_HOST` | optional | service-base | all | dev, staging, prod |
+| `VALKEY_KEY_PREFIX` | optional | service-base | all | dev, staging, prod |
+| `VALKEY_PORT` | optional | service-base | all | dev, staging, prod |
+| `VALKEY_TLS` | optional | service-base | all | dev, staging, prod |
+| `VALKEY_URL` | optional | schema default | - | - |
+| `VALKEY_USER` | optional | service-base | all | dev, staging, prod |
+| `WEB_ORIGINS` | optional | service-base | all | dev, staging, prod |
+
+## tasks
+
+| Variable | Requirement | Source | Components | Environments |
+| --- | --- | --- | --- | --- |
+| `AUTH_ISSUER` | required | service-base | all | dev, staging, prod |
+| `AUTH_JWKS_URL` | optional | schema default | - | - |
+| `AWS_ACCOUNT_ID` | required | service-base | all | dev, staging, prod |
+| `AWS_ENDPOINT_URL` | optional | schema default | - | - |
+| `AWS_REGION` | required | Lambda runtime | api | dev |
+| `AWS_REGION` | required | service-base | all | dev, staging, prod |
+| `DB_AUTH` | optional | service-base | all | dev, staging, prod |
+| `DB_CATALOG_INSTANCE` | optional | service-base | all | dev, staging, prod |
+| `DB_CATALOG_NAME` | required | service-base | all | dev, staging, prod |
+| `DB_CONNECT_TIMEOUT_MS` | optional | service-base | all | dev, staging, prod |
+| `DB_INSTANCES` | optional | service-base | all | dev, staging, prod |
+| `DB_PASSWORD` | optional | schema default | - | - |
+| `DB_POOL_MAX` | optional | service-base | all | dev, staging, prod |
+| `DB_READER_USER` | optional | service-base | api, one-off, worker-jobs | dev, staging, prod |
+| `DB_SSL` | optional | service-base | all | dev, staging, prod |
+| `DB_STATEMENT_TIMEOUT_MS` | optional | service-base | all | dev, staging, prod |
+| `DB_USER` | required | service-base | all | dev, staging, prod |
+| `DEPLOY_ENVIRONMENT` | optional | service-base | all | dev, staging, prod |
+| `INTERNAL_API_AUTH` | optional | service-base | all | dev, staging, prod |
+| `INTERNAL_API_BASE_URLS` | optional | service-base | all | dev, staging, prod |
+| `INTERNAL_API_CALLERS` | optional | service-base | all | dev, staging, prod |
+| `INTERNAL_API_ROLE_PREFIX` | optional | service-base | all | dev, staging, prod |
+| `INTERNAL_API_SHARED_SECRET` | optional | schema default | - | - |
+| `INTERNAL_API_SHARED_SECRET_PREVIOUS` | optional | schema default | - | - |
+| `INTERNAL_API_SIGNER` | optional | service-base | all | dev, staging, prod |
+| `INTERNAL_API_SIGV4_SERVICE` | optional | service-base | all | dev, staging, prod |
+| `LOG_DEBUG_CONTEXTS` | optional | schema default | - | - |
+| `LOG_LEVEL` | optional | service | api | dev |
+| `LOG_SAMPLE_RATE` | optional | schema default | - | - |
+| `MESSAGING_NAME_PREFIX` | required | service-base | all | dev, staging, prod |
+| `NODE_ENV` | optional | service | api, worker-jobs | dev, staging, prod |
+| `OTEL_METRIC_EXPORT_INTERVAL` | optional | schema default | - | - |
+| `OTEL_SDK_DISABLED` | optional | schema default | - | - |
+| `PROBLEM_TYPE_BASE_URL` | optional | schema default | - | - |
+| `REGIONS` | optional | service-base | all | dev, staging, prod |
+| `SEARCH_LANGUAGE` | - | service-base | all | dev, staging, prod |
+| `SEARCH_MODE` | - | service-base | all | dev, staging, prod |
+| `SERVICE_NAME` | required | service-base | all | dev, staging, prod |
+| `SERVICE_REGION` | optional | service-base | all | dev, staging, prod |
+| `SERVICE_VERSION` | optional | schema default | - | - |
+| `SESSION_IDLE_TTL` | optional | schema default | - | - |
+| `TASKS_DELETED_RETENTION_DAYS` | optional | service-base | all | dev, staging, prod |
+| `TENANT_MOVE_MAX_WAIT_MS` | optional | schema default | - | - |
+| `TENANT_MOVE_STRATEGY` | - | service-base | all | dev, staging, prod |
+| `TENANT_WRITE_GATE` | optional | schema default | - | - |
+| `TRUST_PROXY_HOPS` | optional | service-base | all | dev, staging, prod |
+| `VALKEY_AUTH` | optional | service-base | all | dev, staging, prod |
+| `VALKEY_CACHE_NAME` | optional | service-base | all | dev, staging, prod |
+| `VALKEY_HOST` | optional | service-base | all | dev, staging, prod |
+| `VALKEY_KEY_PREFIX` | optional | service-base | all | dev, staging, prod |
+| `VALKEY_PORT` | optional | service-base | all | dev, staging, prod |
+| `VALKEY_TLS` | optional | service-base | all | dev, staging, prod |
+| `VALKEY_URL` | optional | schema default | - | - |
+| `VALKEY_USER` | optional | service-base | all | dev, staging, prod |
+| `WEB_ORIGINS` | optional | service-base | all | dev, staging, prod |

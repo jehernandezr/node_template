@@ -21,6 +21,13 @@ locals {
   internal_api   = var.api != null
   lattice        = try(local.platform.internal_services[local.name], null)
   lattice_target = local.api_fargate ? "IP" : "LAMBDA"
+  lattice_target_config = {
+    port                           = local.api_fargate ? var.api.container_port : null
+    protocol                       = local.api_fargate ? "HTTP" : null
+    vpc_identifier                 = local.api_fargate ? local.network.vpc_id : null
+    lambda_event_structure_version = local.api_lambda ? "V2" : null
+  }
+  lattice_target_suffix = substr(sha1(jsonencode([local.lattice_target, local.lattice_target_config])), 0, 8)
 
   internal_operations_prefix = "/internal/operations/"
   caller_role_patterns = [
@@ -31,14 +38,14 @@ locals {
 resource "aws_vpclattice_target_group" "internal_api" {
   count = local.internal_api ? 1 : 0
 
-  name = "${var.name_prefix}-${local.name}-api-${lower(local.lattice_target)}"
+  name = "${var.name_prefix}-${local.name}-api-${lower(local.lattice_target)}-${local.lattice_target_suffix}"
   type = local.lattice_target
 
   config {
-    port                           = local.api_fargate ? var.api.container_port : null
-    protocol                       = local.api_fargate ? "HTTP" : null
-    vpc_identifier                 = local.api_fargate ? local.network.vpc_id : null
-    lambda_event_structure_version = local.api_lambda ? "V2" : null
+    port                           = local.lattice_target_config.port
+    protocol                       = local.lattice_target_config.protocol
+    vpc_identifier                 = local.lattice_target_config.vpc_identifier
+    lambda_event_structure_version = local.lattice_target_config.lambda_event_structure_version
 
     dynamic "health_check" {
       for_each = local.api_fargate ? [var.api.health_check_path] : []
@@ -53,8 +60,9 @@ resource "aws_vpclattice_target_group" "internal_api" {
     }
   }
 
-  # A runtime switch replaces the group, and Lattice refuses to delete one a listener rule still forwards to: the
-  # name ends in the target type, so the new group exists and takes the rule before the old one goes.
+  # A runtime switch, a new container port or a new VPC replaces the group, and Lattice refuses to delete one a listener
+  # rule still forwards to: the name ends in the target type and a hash of the settings that force the replacement, so
+  # the new group exists beside the old one and takes the rule before the old one goes.
   lifecycle {
     create_before_destroy = true
   }

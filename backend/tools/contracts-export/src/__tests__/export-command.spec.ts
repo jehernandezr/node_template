@@ -1,4 +1,6 @@
 import { AsyncApiBuilder } from '../async-api-builder.js';
+import { ConfigRequirementsExport } from '../config-requirements-export.js';
+import { ConfigRequirementsExportBuilder } from '../config-requirements-export-builder.js';
 import { ContractExporter } from '../contract-exporter.js';
 import { DatabaseConfigExportBuilder } from '../database-config-export-builder.js';
 import { OpenApiBuilder } from '../open-api-builder.js';
@@ -16,6 +18,7 @@ import { IndentedJsonRenderer } from './utils/indented-json-renderer.js';
 import { InMemoryFileSystem } from './utils/in-memory-file-system.js';
 import { RecordingOutput } from './utils/recording-output.js';
 import { StaticCalleesSource } from './utils/static-callees-source.js';
+import { StaticConfigSource } from './utils/static-config-source.js';
 import { StaticContractRegistry } from './utils/static-contract-registry.js';
 
 const paths = new ExportPaths('/backend');
@@ -36,6 +39,10 @@ function commandOver(fileSystem: FileSystem, output: Output): ExportCommand {
     paths,
     new DatabaseConfigExportBuilder(),
     new StaticCalleesSource(),
+    new ConfigRequirementsExport(
+      new StaticConfigSource(),
+      new ConfigRequirementsExportBuilder([]),
+    ),
   );
   return new ExportCommand(
     exporter,
@@ -81,7 +88,8 @@ describe('ExportCommand', () => {
       expect(fileSystem.contentOf(paths.asyncApi)).toBeDefined();
       expect(fileSystem.contentOf(paths.openApiOf('identity'))).toBeDefined();
       expect(fileSystem.contentOf(paths.databaseConfig)).toBeDefined();
-      expect(output.infoLines).toHaveLength(9);
+      expect(fileSystem.contentOf(paths.configRequirements)).toBeDefined();
+      expect(output.infoLines).toHaveLength(10);
     });
 
     it('check passes when the files match the contracts', async () => {

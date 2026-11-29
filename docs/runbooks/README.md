@@ -9,3 +9,4 @@ Procedures for operating the platform. Each one says when to use it, what to che
 | [Moving a tenant](tenant-move.md)                      | Move a tenant to another shard group or another region                  |
 | [Rotating the identity keys](identity-key-rotation.md) | Rotate the signing keys for access tokens                               |
 | [Rotating service secrets](secret-rotation.md)         | Rotate the internal API secret, the peppers or the database credentials |
+| [Configuration](configuration.md)                      | Find where a variable of a deployed service is set, in each environment |

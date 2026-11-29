@@ -320,3 +320,39 @@ run "a_service_named_vpc_like_an_environment_role_is_rejected" {
 
   expect_failures = [var.services]
 }
+
+run "a_service_whose_caller_pattern_matches_the_vpc_flow_logs_role_is_rejected" {
+  command = plan
+
+  variables {
+    environment = "dev"
+    services    = ["billing", "vpc-flow"]
+  }
+
+  expect_failures = [var.services]
+}
+
+run "a_service_whose_caller_pattern_matches_the_origin_verify_role_is_rejected" {
+  command = plan
+
+  variables {
+    environment = "dev"
+    services    = ["billing", "api-origin"]
+  }
+
+  expect_failures = [var.services]
+}
+
+run "a_service_that_starts_with_a_reserved_name_without_a_hyphen_is_accepted" {
+  command = plan
+
+  variables {
+    environment = "dev"
+    services    = ["billing", "apiary", "rdsync"]
+  }
+
+  assert {
+    condition     = length(aws_vpclattice_service.internal) == 3
+    error_message = "Only a reserved name or a reserved name followed by a hyphen collides with a platform role."
+  }
+}

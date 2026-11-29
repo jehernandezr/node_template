@@ -1,5 +1,6 @@
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import { PlatformPiece } from './known-gaps.mjs';
 import { ServiceName } from './service-name.mjs';
 import { TfvarsBlockReader } from './tfvars-block-reader.mjs';
 
@@ -30,16 +31,19 @@ export class EnvironmentMocks {
   #terraformRoot;
   #environment;
   #service;
+  #present;
 
   /**
    * @param {string} terraformRoot Root of the Terraform tree (backend/infra/terraform).
    * @param {string} environment Environment whose tfvars the outputs follow.
    * @param {string} [service] Folder of the service whose service-base and service outputs serviceBase() and service() build.
+   * @param {string[]} [present] PlatformPiece values that exist whatever the platform tfvars say.
    */
-  constructor(terraformRoot, environment, service = undefined) {
+  constructor(terraformRoot, environment, service = undefined, present = []) {
     this.#terraformRoot = terraformRoot;
     this.#environment = environment;
     this.#service = service;
+    this.#present = new Set(present);
   }
 
   /**
@@ -57,7 +61,7 @@ export class EnvironmentMocks {
   }
 
   /**
-   * Outputs of the platform stack: compute, the realtime ALB, the files bucket, SES and OpenObserve exist only when the environment's platform tfvars enable them; with compute, each service of its services list has a VPC Lattice service.
+   * Outputs of the platform stack: compute, the realtime ALB, the files bucket, SES and OpenObserve exist only when the environment's platform tfvars enable them, or the realtime ALB and SES when the constructor names them present; with compute, each service of its services list has a VPC Lattice service.
    * @returns {object} The outputs, with null for what the tfvars do not create.
    */
   platform() {
@@ -116,7 +120,9 @@ export class EnvironmentMocks {
           }
         : null,
       realtime_alb:
-        compute && values.assigns('realtime_alb_certificate_arn')
+        compute &&
+        (values.assigns('realtime_alb_certificate_arn') ||
+          this.#present.has(PlatformPiece.realtimeAlb))
           ? {
               listener_arn: arn(
                 'elasticloadbalancing',
@@ -413,7 +419,10 @@ export class EnvironmentMocks {
   }
 
   #sesEnabled() {
-    return this.#reader(STACK.platform).assigns('ses_domain');
+    return (
+      this.#present.has(PlatformPiece.ses) ||
+      this.#reader(STACK.platform).assigns('ses_domain')
+    );
   }
 
   #reader(stack) {

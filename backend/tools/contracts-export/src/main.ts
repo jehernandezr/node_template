@@ -1,9 +1,13 @@
 import { AppCalleesDiscovery } from './app-callees-discovery.js';
+import { AppConfigSchemaDiscovery } from './app-config-schema-discovery.js';
 import { AsyncApiBuilder } from './async-api-builder.js';
 import { ConsoleOutput } from './console-output.js';
+import { ConfigRequirementsExport } from './config-requirements-export.js';
+import { ConfigRequirementsExportBuilder } from './config-requirements-export-builder.js';
 import { ContractExporter } from './contract-exporter.js';
 import { ContractsDiscovery } from './contracts-discovery.js';
 import { DatabaseConfigExportBuilder } from './database-config-export-builder.js';
+import { DEPLOYED_CONFIG_SECTIONS } from './deployed-config-sections.js';
 import { ExportCommand } from './export-command.js';
 import { ExitCode } from './export-constants.js';
 import { ExportPaths } from './export-paths.js';
@@ -33,6 +37,10 @@ async function main(args: readonly string[]): Promise<ExitCode> {
     paths,
     new DatabaseConfigExportBuilder(),
     new AppCalleesDiscovery(paths, fileSystem, moduleLoader),
+    new ConfigRequirementsExport(
+      new AppConfigSchemaDiscovery(paths, fileSystem, moduleLoader),
+      new ConfigRequirementsExportBuilder(DEPLOYED_CONFIG_SECTIONS),
+    ),
   );
   const command = new ExportCommand(
     exporter,

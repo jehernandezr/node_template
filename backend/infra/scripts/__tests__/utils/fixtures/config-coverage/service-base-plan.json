@@ -1,0 +1,60 @@
+{
+  "fargate_environment": {
+    "after": {
+      "AWS_REGION": "us-east-1",
+      "BILLING_TRIAL_DAYS": "14",
+      "DEPLOY_ENVIRONMENT": "dev",
+      "SERVICE_NAME": "billing"
+    },
+    "after_unknown": { "VALKEY_HOST": true }
+  },
+  "lambda_environment": {
+    "after": {
+      "BILLING_TRIAL_DAYS": "14",
+      "DEPLOY_ENVIRONMENT": "dev",
+      "SERVICE_NAME": "billing"
+    },
+    "after_unknown": { "SECRETS_MAP": true, "VALKEY_HOST": true }
+  },
+  "fargate_secrets": {
+    "after": {},
+    "after_unknown": { "BILLING_WEBHOOK_KEY": true }
+  },
+  "components": {
+    "after": {
+      "api": { "runtime": "lambda", "environment": {} },
+      "worker-identity": {
+        "runtime": "fargate",
+        "environment": {
+          "QUEUE_URL": "https://sqs.us-east-1.amazonaws.com/123456789012/q"
+        }
+      }
+    },
+    "after_unknown": {
+      "api": { "environment": {} },
+      "worker-identity": { "environment": {} }
+    }
+  },
+  "one_off_task": {
+    "after": {
+      "environment": {
+        "AWS_REGION": "us-east-1",
+        "BILLING_TRIAL_DAYS": "14",
+        "SERVICE_NAME": "billing"
+      },
+      "secrets": {}
+    },
+    "after_unknown": { "secrets": { "BILLING_WEBHOOK_KEY": true } }
+  },
+  "migrate_task": {
+    "after": {
+      "environment": {
+        "AWS_REGION": "us-east-1",
+        "BILLING_TRIAL_DAYS": "14",
+        "SERVICE_NAME": "billing"
+      },
+      "secrets": {}
+    },
+    "after_unknown": { "secrets": { "BILLING_WEBHOOK_KEY": true } }
+  }
+}
