@@ -40,6 +40,24 @@ class Fixture {
   }
 
   /**
+   * The billing service plan with one output entry of one component replaced.
+   * @param {string} output component_environment_names or component_secret_names.
+   * @param {string} component Component key.
+   * @param {unknown} names What the plan knows of that entry; undefined leaves it unknown.
+   * @returns {object} Its output changes.
+   */
+  static serviceWith(output, component, names) {
+    const service = Fixture.read('service-plan.json');
+    if (names === undefined) {
+      delete service[output].after[component];
+      service[output].after_unknown[component] = true;
+    } else {
+      service[output].after[component] = names;
+    }
+    return service;
+  }
+
+  /**
    * The billing service-base plan with no source for BILLING_WEBHOOK_KEY.
    * @returns {object} Its output changes.
    */
@@ -58,7 +76,12 @@ const MOCKED_BASE = {
     DEPLOY_ENVIRONMENT: 'dev',
     AWS_REGION: 'us-east-1',
   },
-  lambda_environment: { SERVICE_NAME: 'billing', DEPLOY_ENVIRONMENT: 'dev' },
+  lambda_environment: {
+    SERVICE_NAME: 'billing',
+    DEPLOY_ENVIRONMENT: 'dev',
+    SECRETS_MAP: '{"SERVICE_BASE_SECRET":"arn"}',
+  },
+  fargate_secrets: { SERVICE_BASE_SECRET: 'arn' },
   components: {
     api: { environment: {} },
     'worker-identity': { environment: { QUEUE_URL: 'https://queue' } },
@@ -200,6 +223,55 @@ describe('PlannedConfiguration', () => {
     assert.equal(
       worker.get('BILLING_WEBHOOK_KEY'),
       ConfigSource.serviceBaseSecret,
+    );
+  });
+
+  it('fails when the service stack drops a service-base variable from a component', () => {
+    const planned = new PlannedConfiguration(
+      new PlanOutputs(Fixture.read('service-base-plan.json')),
+      new PlanOutputs(
+        Fixture.serviceWith('component_environment_names', 'worker-identity', [
+          'AWS_REGION',
+          'NODE_ENV',
+          'SERVICE_NAME',
+        ]),
+      ),
+      MOCKED_BASE,
+    );
+
+    assert.throws(
+      () => planned.components(),
+      /worker-identity does not receive the service-base variables DEPLOY_ENVIRONMENT, QUEUE_URL/,
+    );
+  });
+
+  it('fails when the service stack drops the service-base secrets from a component', () => {
+    const planned = new PlannedConfiguration(
+      new PlanOutputs(Fixture.read('service-base-plan.json')),
+      new PlanOutputs(
+        Fixture.serviceWith('component_secret_names', 'worker-identity', []),
+      ),
+      MOCKED_BASE,
+    );
+
+    assert.throws(
+      () => planned.components(),
+      /worker-identity does not receive the service-base secrets SERVICE_BASE_SECRET/,
+    );
+  });
+
+  it('fails when the plan does not know the variables a component starts with', () => {
+    const planned = new PlannedConfiguration(
+      new PlanOutputs(Fixture.read('service-base-plan.json')),
+      new PlanOutputs(
+        Fixture.serviceWith('component_environment_names', 'api', undefined),
+      ),
+      MOCKED_BASE,
+    );
+
+    assert.throws(
+      () => planned.components(),
+      /the plan does not know component_environment_names of api/,
     );
   });
 

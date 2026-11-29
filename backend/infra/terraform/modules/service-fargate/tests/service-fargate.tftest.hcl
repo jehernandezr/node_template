@@ -156,4 +156,9 @@ run "lists_the_names_of_the_environment_the_container_starts_with" {
     condition     = contains(output.environment_names, "QUEUE_URL") && contains(output.environment_names, "NODE_ENV") && !contains(output.environment_names, "IDENTITY_DATA_KEY")
     error_message = "environment_names carries the given variables and the module's own, and no secret."
   }
+
+  assert {
+    condition     = output.secret_names == sort([for secret in jsondecode(aws_ecs_task_definition.this.container_definitions)[0].secrets : secret.name]) && output.secret_names == tolist(["IDENTITY_DATA_KEY"])
+    error_message = "secret_names lists exactly the secrets of the application container."
+  }
 }

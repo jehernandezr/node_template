@@ -68,7 +68,12 @@ run "lists_the_names_of_the_environment_the_function_starts_with" {
   command = plan
 
   variables {
-    environment_variables = { SECRETS_MAP = "{}" }
+    environment_variables = { SECRETS_MAP = "{\"IDENTITY_DATA_KEY\":\"arn:aws:secretsmanager:us-east-1:123456789012:secret:k\"}" }
+  }
+
+  assert {
+    condition     = output.secret_names == tolist(["IDENTITY_DATA_KEY"])
+    error_message = "secret_names lists the variables SECRETS_MAP names."
   }
 
   assert {

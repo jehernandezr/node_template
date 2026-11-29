@@ -8,6 +8,7 @@ const ACCOUNT = '123456789012';
 const REGION = 'us-east-1';
 const PREFIX = 'nt-env';
 const SES_QUEUE = 'ses-events';
+const MOCKED_SECRET = 'SERVICE_BASE_SECRET';
 const DB_CONNECT_BASE = `arn:aws:rds-db:${REGION}:${ACCOUNT}:dbuser`;
 
 const STACK = Object.freeze({
@@ -332,6 +333,9 @@ export class EnvironmentMocks {
       SERVICE_NAME: service,
       DEPLOY_ENVIRONMENT: this.#environment,
     };
+    const secrets = {
+      [MOCKED_SECRET]: `arn:aws:secretsmanager:${REGION}:${ACCOUNT}:secret:${PREFIX}-${name}-mocked`,
+    };
     return {
       service_name: service,
       service_applied: true,
@@ -366,9 +370,12 @@ export class EnvironmentMocks {
         component('migrate', `${name}-migrate`, RUNTIME.fargate),
       ]),
       fargate_environment: { ...shared, AWS_REGION: REGION },
-      lambda_environment: { ...shared },
-      fargate_secrets: {},
-      lambda_secret_arns: [],
+      lambda_environment: {
+        ...shared,
+        SECRETS_MAP: JSON.stringify(secrets),
+      },
+      fargate_secrets: secrets,
+      lambda_secret_arns: Object.values(secrets),
       kms_key_arn: `arn:aws:kms:${REGION}:${ACCOUNT}:key/compute-logs`,
       data_security_group_ids: ['sg-0clients'],
       enable_execute_command: false,

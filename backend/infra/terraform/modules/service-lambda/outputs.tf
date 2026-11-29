@@ -27,3 +27,8 @@ output "environment_names" {
   description = "Names of the environment variables the function starts with, sorted."
   value       = sort(keys(local.function_environment))
 }
+
+output "secret_names" {
+  description = "Names of the variables the function reads from secrets at startup, the keys of its SECRETS_MAP, sorted."
+  value       = sort(keys(jsondecode(lookup(local.function_environment, "SECRETS_MAP", "{}"))))
+}

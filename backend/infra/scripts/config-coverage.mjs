@@ -50,6 +50,10 @@ const MOCKED_STATES = Object.freeze({
 const ENVIRONMENT_TESTS = join('tests', 'environment');
 const GENERATED_TESTS = join('tests', '.config-coverage-generated');
 const TEST_PLAN = 'test_plan';
+const SERVICE_OUTPUT = Object.freeze({
+  environmentNames: 'component_environment_names',
+  secretNames: 'component_secret_names',
+});
 
 /**
  * The planned outputs of one Terraform plan, read from `output_changes`: a value the plan already knows is in
@@ -221,7 +225,8 @@ export class TerraformTestPlanner {
 /**
  * The environment each component of one service starts with in one environment, from the planned service-base and
  * service stacks: every variable with the source that sets it. The service stack reads service-base through a mocked
- * remote state, so only what it adds on top of those mocks counts as its own.
+ * remote state, so only what it adds on top of those mocks counts as its own, and the service-base variables and
+ * secrets count for a component only when it receives every mocked one.
  */
 export class PlannedConfiguration {
   #base;
@@ -242,11 +247,13 @@ export class PlannedConfiguration {
   /**
    * The variables of each component: the runtime ones of the service stack and the one-off and migrate tasks.
    * @returns {Map<string, Map<string, string>>} Component key to variable name to ConfigSource, both sorted.
+   * @throws {Error} When the plan does not know the variables or secrets of a component, or a component does not
+   * receive a mocked service-base variable or secret.
    */
   components() {
     const secrets = this.#base.keysOf('fargate_secrets');
     const components = new Map();
-    for (const key of this.#service.keysOf('component_environment_names')) {
+    for (const key of this.#service.keysOf(SERVICE_OUTPUT.environmentNames)) {
       components.set(key, this.#runtimeComponent(key, secrets));
     }
     for (const [key, output] of Object.entries(ONE_OFF_TASKS)) {
@@ -270,29 +277,52 @@ export class PlannedConfiguration {
   #runtimeComponent(key, secrets) {
     const runtime = this.#base.valueOf('components', [key, 'runtime']);
     const lambda = runtime === RUNTIME.lambda;
+    const environment = lambda ? 'lambda_environment' : 'fargate_environment';
     const mocked = new Set([
-      ...Object.keys(
-        this.#mockedBase[lambda ? 'lambda_environment' : 'fargate_environment'],
-      ),
+      ...Object.keys(this.#mockedBase[environment]),
       ...Object.keys(this.#mockedBase.components[key]?.environment ?? {}),
     ]);
-    const names = this.#service.valueOf('component_environment_names', [key]);
+    const names = this.#knownNames(SERVICE_OUTPUT.environmentNames, key);
+    PlannedConfiguration.#requireForwarded(key, 'variables', mocked, names);
+    PlannedConfiguration.#requireForwarded(
+      key,
+      'secrets',
+      new Set(Object.keys(this.#mockedBase.fargate_secrets)),
+      this.#knownNames(SERVICE_OUTPUT.secretNames, key),
+    );
     return PlannedConfiguration.#sorted([
       ...(lambda ? LAMBDA_RUNTIME_VARIABLES : []).map((name) => [
         name,
         ConfigSource.lambdaRuntime,
       ]),
-      ...(Array.isArray(names) ? names : [])
+      ...names
         .filter((name) => !mocked.has(name))
         .map((name) => [name, ConfigSource.service]),
       ...this.#base
-        .keysOf(lambda ? 'lambda_environment' : 'fargate_environment')
+        .keysOf(environment)
         .map((name) => [name, ConfigSource.serviceBase]),
       ...this.#base
         .keysOf('components', [key, 'environment'])
         .map((name) => [name, ConfigSource.serviceBase]),
       ...secrets.map((name) => [name, ConfigSource.serviceBaseSecret]),
     ]);
+  }
+
+  #knownNames(output, key) {
+    const names = this.#service.valueOf(output, [key]);
+    if (!Array.isArray(names)) {
+      throw new Error(`the plan does not know ${output} of ${key}`);
+    }
+    return names;
+  }
+
+  static #requireForwarded(key, kind, mocked, names) {
+    const missing = [...mocked].filter((name) => !names.includes(name)).sort();
+    if (missing.length > 0) {
+      throw new Error(
+        `${key} does not receive the service-base ${kind} ${missing.join(', ')}: the service stack must pass every one to its components`,
+      );
+    }
   }
 
   static #sorted(entries) {

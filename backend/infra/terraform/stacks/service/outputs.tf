@@ -45,3 +45,14 @@ output "component_environment_names" {
     { for k, m in module.consumer : "consumer-${k}" => m.environment_names },
   )
 }
+
+output "component_secret_names" {
+  description = "Names of the variables each component receives from secrets (api, realtime, worker-<key>, consumer-<key>): valueFrom on Fargate, SECRETS_MAP on Lambda. config-coverage.mjs reads them from the plan."
+  value = merge(
+    { for m in module.api_fargate : "api" => m.secret_names },
+    { for m in module.api_lambda : "api" => m.secret_names },
+    { for m in module.realtime : "realtime" => m.secret_names },
+    { for k, m in module.worker : "worker-${k}" => m.secret_names },
+    { for k, m in module.consumer : "consumer-${k}" => m.secret_names },
+  )
+}
