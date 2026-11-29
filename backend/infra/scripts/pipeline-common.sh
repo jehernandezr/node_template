@@ -86,6 +86,11 @@ json_get() {
   "
 }
 
+# Reads key = "value" from a backend.tfvars: backend_value <file> <key>. Prints nothing when the key is missing.
+backend_value() {
+  sed -n "s/^$2[[:space:]]*=[[:space:]]*\"\\([^\"]*\\)\".*/\\1/p" "$1" | head -n 1
+}
+
 # Validates a service or environment name before using it in paths and expressions.
 require_identifier() {
   local label=$1 value=$2

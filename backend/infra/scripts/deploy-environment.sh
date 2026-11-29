@@ -7,14 +7,18 @@
 #   deploy-environment.sh <environment> rollback  # the same for the service stacks only, with the rollback commit
 #   deploy-environment.sh <environment> rollback-preview  # the preview of that rollback
 # Every mode checks the artifacts of MANIFEST first (verify-artifacts.sh) and stops on a mismatch before any plan or
-# apply; a preview also accepts artifacts a promotion has not copied yet. A deploy applies global (only when its plan changes something), network, platform, data, messaging and
-# edge, then each service in the order of the folder names under environments/<environment>/services: service-base,
-# for a service whose service-base has a signing_keys_task the signing-keys task while the key container is empty,
+# apply; a preview also accepts artifacts a promotion has not copied yet. A deploy applies global (only when its plan
+# changes something), network, platform, data, messaging and edge, then each service in the order of the folder
+# names under environments/<environment>/services: service-base, for a service whose service-base has a
+# signing_keys_task the signing-keys task while the key container is empty,
 # the migrate task, the service stack, and the ECS stability and target health checks. After the last service it
 # writes fresh values to the smoke account secret (outside prod, where service-base creates it), runs the seed task
 # of the service that has a seed_task, and runs the deploy-smoke suite against the api_base_url of edge. Each
 # service's one-off tasks and settings come from its service-base outputs after its apply. A rollback skips global to
 # edge, service-base, migrate and seed, and runs the suite with the smoke account the secret already holds.
+# A preview plan may fail only on a first deploy, when a stack it reads has no state yet: that stack is recorded as
+# not planned and listed at the top of the job summary, and any other failed plan stops the preview. A deploy or a
+# rollback stops before a stack the preview did not plan once that stack has a state.
 # Variables: MANIFEST (the artifact manifest), ECR_PREFIX, ARTIFACTS_BUCKET, AWS_REGION (required), PREVIEW_DIR
 # (required: where preview writes and what deploy and rollback check against), PLAN_DIR, ARTIFACTS_DIR, SMOKE=0
 # skips the suite, TF_ROOT (in a rollback, the Terraform tree of the rollback commit), DRY_RUN=1 prints every write
@@ -67,29 +71,76 @@ output_value() {
   json_get "$(cat "$1")" "o['$2'] && o['$2'].value"
 }
 
-# Plans one stack and, outside the preview, applies the saved plan. A preview plan that fails, as on a first deploy
-# whose upstream stacks have no state yet, is recorded as not planned with no listed change, so the deploy stops on
-# any destroy of that stack.
-plan_and_apply() {
-  if ((PLAN_ONLY)); then
-    if ! "$deploy_aws" plan "$@"; then
-      local label=$1
-      case "$1" in
-        service-base) label="services-$2-base" ;;
-        service) label="services-$2" ;;
-      esac
-      printf '{"changes":[],"unplanned":true}\n' > "$PLAN_DIR/$label.changes.json"
-      local note
-      note="$(printf '### %s %s\n\nNot planned: the plan failed, see the job log. The deploy stops on any destroy of this stack.\n' \
-        "$ENVIRONMENT" "$*")"
-      if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
-        printf '%s\n' "$note" >> "$GITHUB_STEP_SUMMARY"
-      else
-        log "$note"
-      fi
-    fi
+# $1: values folder. Succeeds when the state object of that stack exists; stops on any answer but not found.
+state_exists() {
+  local backend="$TF_ROOT/environments/$ENVIRONMENT/$1/backend.tfvars" bucket key region answer
+  bucket="$(backend_value "$backend" bucket)"
+  key="$(backend_value "$backend" key)"
+  region="$(backend_value "$backend" region)"
+  if answer="$(aws s3api head-object --bucket "$bucket" --key "$key" --region "$region" 2>&1)"; then
     return 0
   fi
+  if [[ "$answer" == *"Not Found"* || "$answer" == *"(404)"* ]]; then
+    return 1
+  fi
+  log "Cannot read the state $bucket/$key: $answer"
+  exit 1
+}
+
+# $1: 1 when a stack this one reads has no state yet, $2: label, then the deploy-aws.sh plan arguments. A plan that
+# fails while a stack it reads has no state yet, as on a first deploy, is recorded as not planned; any other failed
+# plan stops the preview.
+preview_plan() {
+  local upstream_missing=$1 label=$2
+  shift 2
+  if "$deploy_aws" plan "$@"; then
+    return 0
+  fi
+  if ((!upstream_missing)); then
+    log "The plan of $* failed although every stack it reads has a state: the preview stops"
+    exit 1
+  fi
+  printf '{"changes":[],"unplanned":true}\n' > "$PLAN_DIR/$label.changes.json"
+  unplanned+=("$*")
+}
+
+# Puts the stacks the preview could not plan at the top of the job summary, before the plans.
+summarize_unplanned() {
+  ((${#unplanned[@]})) || return 0
+  local note="$work/unplanned.md" stack
+  {
+    printf '## Not planned in %s\n\n' "$ENVIRONMENT"
+    printf 'A stack these plans read has no state yet. The deploy creates them without a reviewed plan, and stops if one of them has a state by then.\n\n'
+    for stack in "${unplanned[@]}"; do
+      printf -- '- %s\n' "$stack"
+    done
+    printf '\n'
+  } > "$note"
+  if [[ -z "${GITHUB_STEP_SUMMARY:-}" ]]; then
+    log "$(cat "$note")"
+    return 0
+  fi
+  cat "$GITHUB_STEP_SUMMARY" >> "$note"
+  cat "$note" > "$GITHUB_STEP_SUMMARY"
+}
+
+# $1: label, $2: values folder. Stops before planning a stack that the preview did not plan when its state exists:
+# its changes would be applied without a review.
+require_reviewed() {
+  local preview="$PREVIEW_DIR/$1.changes.json"
+  if [[ ! -f "$preview" || "$(json_get "$(cat "$preview")" "o.unplanned === true")" != "true" ]]; then
+    return 0
+  fi
+  if state_exists "$2"; then
+    log "The preview did not plan $1, whose state exists now: run the preview again"
+    exit 1
+  fi
+}
+
+# $1: label, $2: values folder, then the deploy-aws.sh arguments. Plans the stack and applies its saved plan.
+plan_and_apply() {
+  require_reviewed "$1" "$2"
+  shift 2
   "$deploy_aws" plan "$@"
   "$deploy_aws" apply "$@"
 }
@@ -163,12 +214,16 @@ run_smoke() {
 
 ALLOW_MISSING="$PLAN_ONLY" "$SCRIPTS_DIR/verify-artifacts.sh" "$MANIFEST"
 
+unplanned=()
+shared_missing=0
 if ((!SERVICES_ONLY)); then
   for stack in $("$deploy_aws" stacks); do
     if ((PLAN_ONLY)); then
-      plan_and_apply "$stack"
+      preview_plan "$shared_missing" "$stack" "$stack"
+      state_exists "$stack" || shared_missing=1
       continue
     fi
+    require_reviewed "$stack" "$stack"
     "$deploy_aws" plan "$stack"
     if [[ "$stack" == global && "$(node "$SCRIPTS_DIR/plan-changes-cli.mjs" count "$PLAN_DIR/global.changes.json")" == "0" ]]; then
       log "global has no changes: not applied"
@@ -187,29 +242,31 @@ for dir in "$TF_ROOT/environments/$ENVIRONMENT/services"/*/; do
   require_identifier "service" "$service"
   load_artifacts "$service"
 
-  if ((SERVICES_ONLY)); then
-    plan_and_apply service "$service"
-    if ((!PLAN_ONLY)); then
-      stack_outputs service-base "services/$service/base" > "$work/$service.base.json"
-      wait_until_stable "$service" "$work/$service.base.json"
-      smoke_secret="${smoke_secret:-$(output_value "$work/$service.base.json" smoke_account_secret_arn)}"
-    fi
-    continue
-  fi
-
   if ((PLAN_ONLY)); then
-    plan_and_apply service-base "$service"
-    plan_and_apply service "$service"
+    if ((!SERVICES_ONLY)); then
+      preview_plan "$shared_missing" "services-$service-base" service-base "$service"
+    fi
+    base_missing="$shared_missing"
+    state_exists "services/$service/base" || base_missing=1
+    preview_plan "$base_missing" "services-$service" service "$service"
     continue
   fi
 
-  plan_and_apply service-base "$service"
+  if ((SERVICES_ONLY)); then
+    plan_and_apply "services-$service" "services/$service" service "$service"
+    stack_outputs service-base "services/$service/base" > "$work/$service.base.json"
+    wait_until_stable "$service" "$work/$service.base.json"
+    smoke_secret="${smoke_secret:-$(output_value "$work/$service.base.json" smoke_account_secret_arn)}"
+    continue
+  fi
+
+  plan_and_apply "services-$service-base" "services/$service/base" service-base "$service"
   stack_outputs service-base "services/$service/base" > "$work/$service.base.json"
   if [[ -n "$(output_value "$work/$service.base.json" signing_keys_task)" ]] && signing_keys_missing "$work/$service.base.json"; then
     run_task "$work/$service.base.json" signing_keys_task signing-keys "$service"
   fi
   run_task "$work/$service.base.json" migrate_task migrate "$service"
-  plan_and_apply service "$service"
+  plan_and_apply "services-$service" "services/$service" service "$service"
   wait_until_stable "$service" "$work/$service.base.json"
 
   smoke_secret="${smoke_secret:-$(output_value "$work/$service.base.json" smoke_account_secret_arn)}"
@@ -220,6 +277,7 @@ for dir in "$TF_ROOT/environments/$ENVIRONMENT/services"/*/; do
 done
 
 if ((PLAN_ONLY)); then
+  summarize_unplanned
   rm -f "$PLAN_DIR"/*.tfplan
   log "$ENVIRONMENT: $MODE written to $PLAN_DIR"
   exit 0

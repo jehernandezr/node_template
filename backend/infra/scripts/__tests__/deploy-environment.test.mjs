@@ -61,6 +61,7 @@ class FixtureDeploy {
 
   withDefaults() {
     this.stubs
+      .on('aws', '^s3api head-object --bucket \\S+tfstate ', '{}\n')
       .on('aws', '^sts get-caller-identity', '123456789012\n')
       .on('aws', '^ecr describe-images', `${DIGEST}\n`)
       .on('aws', '^s3api head-object .*Metadata.sha256', `${SHA256}\n`)
@@ -149,6 +150,18 @@ class FixtureDeploy {
       ...env,
     });
   }
+}
+
+const NOT_FOUND =
+  'An error occurred (404) when calling the HeadObject operation: Not Found\n';
+
+function stateMissing(stubs, key) {
+  stubs.on(
+    'aws',
+    `^s3api head-object --bucket \\S+ --key (\\S+/)?${key}/terraform\\.tfstate `,
+    NOT_FOUND,
+    254,
+  );
 }
 
 function indexOf(log, pattern) {
@@ -370,36 +383,119 @@ describe('deploy-environment.sh dry run', () => {
     indexOf(log, /^\+ pnpm nx run deploy-smoke:run/);
   });
 
-  it('a preview records a stack it cannot plan yet, and the deploy then stops on any destroy of it', () => {
+  it('a preview records a stack it cannot plan while a stack before it has no state yet', () => {
+    stateMissing(deploy.stubs, 'global');
     deploy.stubs.on('terraform', 'stacks/network plan', '', 1);
     deploy.withDefaults();
 
     const preview = deploy.run('preview');
 
     assert.equal(preview.status, 0, preview.stderr);
-    assert.match(preview.stderr, /### dev network\n\nNot planned/);
     assert.deepEqual(
       JSON.parse(
         readFileSync(join(deploy.preview, 'network.changes.json'), 'utf8'),
       ),
       { changes: [], unplanned: true },
     );
-    deploy.writePreview(
-      deploy.allLabels().filter((label) => label !== 'network'),
+  });
+
+  it('a preview plan that fails while every stack it reads has a state fails the preview', () => {
+    deploy.stubs.on('terraform', 'stacks/network plan', '', 1);
+    deploy.withDefaults();
+
+    const preview = deploy.run('preview');
+
+    assert.equal(preview.status, 1);
+    assert.match(
+      preview.stderr,
+      /The plan of network failed although every stack it reads has a state/,
     );
+    assert.equal(
+      existsSync(join(deploy.preview, 'network.changes.json')),
+      false,
+    );
+  });
+
+  it('a service plan may fail only while its service-base has no state', () => {
+    stateMissing(deploy.stubs, 'services/fixture-lambda/base');
+    deploy.stubs
+      .on('terraform', 'stacks/service plan .*@\\S+fixture-lambda/', '', 1)
+      .on('terraform', 'stacks/service plan .*@\\S+fixture-mixed/', '', 1);
+    deploy.withDefaults();
+
+    const preview = deploy.run('preview');
+
+    assert.equal(preview.status, 1);
+    assert.match(preview.stderr, /The plan of service fixture-mixed failed/);
+    assert.deepEqual(
+      JSON.parse(
+        readFileSync(
+          join(deploy.preview, 'services-fixture-lambda.changes.json'),
+          'utf8',
+        ),
+      ),
+      { changes: [], unplanned: true },
+    );
+  });
+
+  it('lists the stacks it could not plan at the top of the job summary', () => {
+    stateMissing(deploy.stubs, 'network');
+    deploy.stubs.on('terraform', 'stacks/edge plan', '', 1);
+    deploy.withDefaults();
+    const summary = deploy.stubs.write('summary.md', '');
+
+    const preview = deploy.run('preview', { GITHUB_STEP_SUMMARY: summary });
+
+    assert.equal(preview.status, 0, preview.stderr);
+    const text = readFileSync(summary, 'utf8');
+    assert.match(text, /^## Not planned in dev\n\n.*\n\n- edge\n/);
+  });
+
+  it('a deploy stops before a stack the preview did not plan once that stack has a state', () => {
+    deploy.withDefaults().writePreview(deploy.allLabels());
+    deploy.stubs.write('preview/network.changes.json', {
+      changes: [],
+      unplanned: true,
+    });
+
+    const { status, stderr, log } = deploy.run('deploy');
+
+    assert.equal(status, 1);
+    assert.match(
+      stderr,
+      /The preview did not plan network, whose state exists now/,
+    );
+    assert.equal(
+      log.filter((line) => /stacks\/network (plan|apply) /.test(line)).length,
+      0,
+    );
+  });
+
+  it('a deploy creates a stack the preview did not plan while that stack has no state, and stops on any destroy of it', () => {
+    stateMissing(deploy.stubs, 'network');
+    deploy.withDefaults().writePreview(deploy.allLabels());
+    deploy.stubs.write('preview/network.changes.json', {
+      changes: [],
+      unplanned: true,
+    });
+
+    const created = deploy.run('deploy');
+
+    assert.equal(created.status, 0, created.stderr);
+    indexOf(created.log, /^\+ terraform \S+stacks\/network apply /);
+
     const stubs = new CommandStubs().on(
       'terraform',
       'show -json \\S+network\\.tfplan',
       JSON.stringify(changes({ 'aws_subnet.a': ['delete'] })),
     );
+    stateMissing(stubs, 'network');
     const surprise = new FixtureDeploy(stubs).withDefaults();
-    surprise.writePreview(
-      deploy.allLabels().filter((label) => label !== 'network'),
-    );
-    surprise.stubs.write(
-      'preview/network.changes.json',
-      readFileSync(join(deploy.preview, 'network.changes.json'), 'utf8'),
-    );
+    surprise.writePreview(surprise.allLabels());
+    surprise.stubs.write('preview/network.changes.json', {
+      changes: [],
+      unplanned: true,
+    });
 
     const run = surprise.run('deploy');
 

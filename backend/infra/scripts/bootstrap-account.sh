@@ -21,13 +21,8 @@ if [[ ! -f "$BACKEND" ]]; then
   exit 1
 fi
 
-# Reads key = "value" from the backend file.
-backend_value() {
-  sed -n "s/^$1[[:space:]]*=[[:space:]]*\"\\([^\"]*\\)\".*/\\1/p" "$BACKEND" | head -n 1
-}
-
-BUCKET="$(backend_value bucket)"
-REGION="$(backend_value region)"
+BUCKET="$(backend_value "$BACKEND" bucket)"
+REGION="$(backend_value "$BACKEND" region)"
 if [[ -z "$BUCKET" || -z "$REGION" ]]; then
   log "$BACKEND must set bucket and region"
   exit 1
