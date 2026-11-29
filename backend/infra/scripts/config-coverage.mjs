@@ -9,6 +9,7 @@ import {
 } from 'node:fs';
 import { join } from 'node:path';
 import { EnvironmentMocks } from './environment-mocks.mjs';
+import { TfvarsValues } from './tfvars-values.mjs';
 import { KnownGaps } from './known-gaps.mjs';
 
 /** Where a variable of a component's planned environment comes from. */
@@ -209,6 +210,7 @@ export class TerraformTestPlanner {
       environment,
       service,
       KnownGaps.of(label)?.missing ?? [],
+      new TfvarsValues(this.#terraform),
     ).overrides(MOCKED_STATES[stack]);
     rmSync(join(dir, GENERATED_TESTS), { recursive: true, force: true });
     mkdirSync(join(dir, GENERATED_TESTS), { recursive: true });

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { describe, it } from 'node:test';
-import { TfvarsBlockReader } from '../tfvars-block-reader.mjs';
+import { TfvarsValues } from '../tfvars-values.mjs';
 import { ScriptRunner } from './utils/script-runner.mjs';
 
 const INFRA = resolve(ScriptRunner.scriptsDir, '..');
@@ -50,15 +50,16 @@ class DataStackValues {
    * @param {string} path Path of the data stack terraform.tfvars.
    */
   constructor(path) {
-    this.#values = new TfvarsBlockReader(readFileSync(path, 'utf8'));
+    this.#values =
+      new TfvarsValues().read(path, ['db_services']).db_services ?? {};
   }
 
   /**
    * The services in db_services.
-   * @returns {string[]} The service names, in order.
+   * @returns {string[]} The service names, sorted as Terraform sorts object keys.
    */
   services() {
-    return this.#values.entryNames('db_services');
+    return Object.keys(this.#values);
   }
 
   /**
@@ -67,10 +68,7 @@ class DataStackValues {
    * @returns {number} The shards of the service.
    */
   shardCountOf(service) {
-    const entry = this.#values
-      .entries('db_services')
-      .find((candidate) => candidate.name === service);
-    return Number(/shards\s*=\s*(\d+)/.exec(entry?.value ?? '')?.[1] ?? 1);
+    return this.#values[service]?.shards ?? 1;
   }
 }
 

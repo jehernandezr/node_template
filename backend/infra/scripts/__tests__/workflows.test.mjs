@@ -332,7 +332,7 @@ describe('pipeline scripts', () => {
     const closure = PipelineClosure.of([deploy, planPr]);
     assert.ok(closure.includes('deploy-environment.sh'));
     assert.ok(closure.includes('plan-changes.mjs'));
-    assert.ok(!closure.includes('tfvars-block-reader.mjs'), closure.join(', '));
+    assert.ok(!closure.includes('tfvars-values.mjs'), closure.join(', '));
     assert.ok(!closure.includes('environment-mocks.mjs'), closure.join(', '));
   });
 });
