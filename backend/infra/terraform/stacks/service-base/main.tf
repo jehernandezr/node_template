@@ -72,6 +72,20 @@ locals {
   })
   db_primary_instances = jsonencode({ (local.db_instance) = { primary = local.db_primary, replicas = [] } })
 
+  # Identity's own hosts follow common.tfvars, so changing the domain there moves them too: it serves its JWKS under
+  # the issuer of its region and accepts passkeys from the web origins, with the host of the first as relying party.
+  identity_environment = merge(
+    {
+      IDENTITY_REGION = local.region_code
+      IDENTITY_ISSUER = local.issuer
+      AUTH_JWKS_URL   = local.issuer == null ? null : "${local.issuer}/v1/auth/jwks"
+    },
+    length(var.web_origins) == 0 ? {} : {
+      WEBAUTHN_ORIGINS = join(",", var.web_origins)
+      WEBAUTHN_RP_ID   = regex("^https?://([^:/]+)", var.web_origins[0])[0]
+    },
+  )
+
   # Contract with the @platform adapters: the names of these variables are the ones their
   # configuration schemas validate. The service's own variables go first,
   # so they cannot override the contract.
@@ -90,7 +104,7 @@ locals {
     length(var.web_origins) == 0 ? {} : { WEB_ORIGINS = join(",", var.web_origins) },
     # Callers sign with SigV4 and the component role; Lattice verifies them and passes the caller role on.
     local.internal_api_environment,
-    local.svc == "identity" ? { IDENTITY_REGION = local.region_code, IDENTITY_ISSUER = local.issuer } : {},
+    local.svc == "identity" ? local.identity_environment : {},
     # The pool signs an IAM token per connection (ADR 0041): the app role writes through RDS Proxy and the reader
     # role reads the replicas. The names are the keys of databaseConfigSchema (database-config.json).
     var.database_access ? {
