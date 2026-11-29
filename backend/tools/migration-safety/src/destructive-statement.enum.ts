@@ -5,6 +5,8 @@ export enum DestructiveStatement {
   DropSchema = 'DROP SCHEMA',
   DropType = 'DROP TYPE',
   DropView = 'DROP VIEW',
+  DropFunction = 'DROP FUNCTION',
+  DropSequence = 'DROP SEQUENCE',
   Truncate = 'TRUNCATE',
   Rename = 'RENAME',
   ChangeColumnType = 'ALTER COLUMN TYPE',

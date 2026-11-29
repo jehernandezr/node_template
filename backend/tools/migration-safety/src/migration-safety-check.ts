@@ -25,9 +25,12 @@ export class MigrationSafetyCheck {
         .filter((migration) => migration.phase !== MigrationPhase.Contract)
         .flatMap((migration) => {
           const statements = [
-            ...new Set(
-              migration.upSql.flatMap((sql) => this.detector.find(sql)),
-            ),
+            ...new Set([
+              ...migration.upSql.flatMap((sql) => this.detector.find(sql)),
+              ...migration.upCalls.flatMap((method) =>
+                this.detector.findCall(method),
+              ),
+            ]),
           ];
           return statements.length === 0
             ? []

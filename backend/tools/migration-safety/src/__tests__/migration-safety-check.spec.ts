@@ -51,4 +51,29 @@ describe('MigrationSafetyCheck', () => {
       'm.ts: Wide runs DROP TABLE, SET NOT NULL in up() without readonly phase = MigrationPhase.Contract',
     ]);
   });
+
+  it('rejects a destructive QueryRunner call and SQL that up reaches through the file', () => {
+    const violations = check.check([
+      {
+        path: 'm.ts',
+        text: [
+          "const DROP = 'DROP FUNCTION old_fn()';",
+          'export class Indirect {',
+          '  async up(q) {',
+          "    await q.dropColumn('tasks', 'notes');",
+          '    await q.query(DROP);',
+          '    await this.rename(q);',
+          '  }',
+          '  private async rename(q) {',
+          "    await q.renameTable('tasks', 'todos');",
+          '  }',
+          '}',
+        ].join('\n'),
+      },
+    ]);
+
+    expect(violations).toEqual([
+      'm.ts: Indirect runs DROP FUNCTION, DROP COLUMN, RENAME in up() without readonly phase = MigrationPhase.Contract',
+    ]);
+  });
 });

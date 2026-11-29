@@ -6,6 +6,12 @@ export interface ScannedMigration {
   readonly className: string;
   /** Its `phase` property, or `MigrationPhase.Expand` when it declares none. */
   readonly phase: MigrationPhase;
-  /** Text of every string and template literal inside its `up` method; a template substitution reads as `?`. */
+  /**
+   * Text of every string and template literal its `up` method reaches in the same file: inside `up`, in the
+   * constants and functions of the file it names and in the members of its class it uses through `this` or the
+   * class name. A template substitution reads as `?`.
+   */
   readonly upSql: readonly string[];
+  /** Names of the methods called on an object other than `this` along the same code, such as `dropColumn`. */
+  readonly upCalls: readonly string[];
 }
