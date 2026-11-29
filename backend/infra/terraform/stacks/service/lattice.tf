@@ -53,6 +53,12 @@ resource "aws_vpclattice_target_group" "internal_api" {
     }
   }
 
+  # A runtime switch replaces the group, and Lattice refuses to delete one a listener rule still forwards to: the
+  # name ends in the target type, so the new group exists and takes the rule before the old one goes.
+  lifecycle {
+    create_before_destroy = true
+  }
+
   depends_on = [terraform_data.service_check]
 }
 
