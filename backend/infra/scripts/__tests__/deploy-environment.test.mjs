@@ -45,9 +45,8 @@ function changes(entries) {
 
 /** A deploy of the fixture environment where fixture-mixed plays identity: signing keys, seed and smoke account. */
 class FixtureDeploy {
-  stubs = new CommandStubs();
-
-  constructor() {
+  constructor(stubs = new CommandStubs()) {
+    this.stubs = stubs;
     this.manifest = this.stubs.write('manifest.json', {
       commit: 'abc1234',
       services: Object.fromEntries(
@@ -369,6 +368,44 @@ describe('deploy-environment.sh dry run', () => {
       ),
     );
     indexOf(log, /^\+ pnpm nx run deploy-smoke:run/);
+  });
+
+  it('a preview records a stack it cannot plan yet, and the deploy then stops on any destroy of it', () => {
+    deploy.stubs.on('terraform', 'stacks/network plan', '', 1);
+    deploy.withDefaults();
+
+    const preview = deploy.run('preview');
+
+    assert.equal(preview.status, 0, preview.stderr);
+    assert.match(preview.stderr, /### dev network\n\nNot planned/);
+    assert.deepEqual(
+      JSON.parse(
+        readFileSync(join(deploy.preview, 'network.changes.json'), 'utf8'),
+      ),
+      { changes: [], unplanned: true },
+    );
+    deploy.writePreview(
+      deploy.allLabels().filter((label) => label !== 'network'),
+    );
+    const stubs = new CommandStubs().on(
+      'terraform',
+      'show -json \\S+network\\.tfplan',
+      JSON.stringify(changes({ 'aws_subnet.a': ['delete'] })),
+    );
+    const surprise = new FixtureDeploy(stubs).withDefaults();
+    surprise.writePreview(
+      deploy.allLabels().filter((label) => label !== 'network'),
+    );
+    surprise.stubs.write(
+      'preview/network.changes.json',
+      readFileSync(join(deploy.preview, 'network.changes.json'), 'utf8'),
+    );
+
+    const run = surprise.run('deploy');
+
+    assert.equal(run.status, 1);
+    assert.match(run.stderr, /did not list:\n {2}aws_subnet\.a/);
+    surprise.stubs.remove();
   });
 
   it('a rollback preview plans only the service stacks', () => {

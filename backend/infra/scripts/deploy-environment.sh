@@ -67,12 +67,31 @@ output_value() {
   json_get "$(cat "$1")" "o['$2'] && o['$2'].value"
 }
 
-# Plans one stack and, outside the preview, applies the saved plan.
+# Plans one stack and, outside the preview, applies the saved plan. A preview plan that fails, as on a first deploy
+# whose upstream stacks have no state yet, is recorded as not planned with no listed change, so the deploy stops on
+# any destroy of that stack.
 plan_and_apply() {
-  "$deploy_aws" plan "$@"
-  if ((!PLAN_ONLY)); then
-    "$deploy_aws" apply "$@"
+  if ((PLAN_ONLY)); then
+    if ! "$deploy_aws" plan "$@"; then
+      local label=$1
+      case "$1" in
+        service-base) label="services-$2-base" ;;
+        service) label="services-$2" ;;
+      esac
+      printf '{"changes":[],"unplanned":true}\n' > "$PLAN_DIR/$label.changes.json"
+      local note
+      note="$(printf '### %s %s\n\nNot planned: the plan failed, see the job log. The deploy stops on any destroy of this stack.\n' \
+        "$ENVIRONMENT" "$*")"
+      if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
+        printf '%s\n' "$note" >> "$GITHUB_STEP_SUMMARY"
+      else
+        log "$note"
+      fi
+    fi
+    return 0
   fi
+  "$deploy_aws" plan "$@"
+  "$deploy_aws" apply "$@"
 }
 
 load_artifacts() {
@@ -146,10 +165,11 @@ ALLOW_MISSING="$PLAN_ONLY" "$SCRIPTS_DIR/verify-artifacts.sh" "$MANIFEST"
 
 if ((!SERVICES_ONLY)); then
   for stack in $("$deploy_aws" stacks); do
-    "$deploy_aws" plan "$stack"
     if ((PLAN_ONLY)); then
+      plan_and_apply "$stack"
       continue
     fi
+    "$deploy_aws" plan "$stack"
     if [[ "$stack" == global && "$(node "$SCRIPTS_DIR/plan-changes-cli.mjs" count "$PLAN_DIR/global.changes.json")" == "0" ]]; then
       log "global has no changes: not applied"
       rm -f "$PLAN_DIR/global.tfplan"
@@ -178,8 +198,8 @@ for dir in "$TF_ROOT/environments/$ENVIRONMENT/services"/*/; do
   fi
 
   if ((PLAN_ONLY)); then
-    "$deploy_aws" plan service-base "$service"
-    "$deploy_aws" plan service "$service"
+    plan_and_apply service-base "$service"
+    plan_and_apply service "$service"
     continue
   fi
 
