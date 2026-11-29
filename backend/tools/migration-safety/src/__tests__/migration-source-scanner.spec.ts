@@ -137,7 +137,7 @@ describe('MigrationSourceScanner', () => {
     expect(migration?.upSql).toEqual([
       'ALTER TABLE tasks DROP COLUMN notes',
       'DROP TABLE a',
-      'DROP TABLE ?',
+      'DROP TABLE b',
       'b',
       'ALTER TABLE c RENAME TO d',
       'TRUNCATE e',
@@ -172,5 +172,86 @@ describe('MigrationSourceScanner', () => {
       'DROP SCHEMA s',
       'DROP TYPE t',
     ]);
+  });
+
+  it('binds a name by its scope, so a local of down does not reach up', () => {
+    const [migration] = scanner.scan(
+      'm.ts',
+      [
+        'export class AddNotes1 {',
+        '  async up(q) {',
+        "    const sql = 'ALTER TABLE tasks ADD COLUMN notes text';",
+        '    await q.query(sql);',
+        '  }',
+        '  async down(q) {',
+        "    const sql = 'ALTER TABLE tasks DROP COLUMN notes';",
+        '    await q.query(sql);',
+        '  }',
+        '}',
+      ].join('\n'),
+    );
+
+    expect(migration?.upSql).toEqual([
+      'ALTER TABLE tasks ADD COLUMN notes text',
+    ]);
+  });
+
+  it('does not follow an object key named like a constant, and follows a shorthand value', () => {
+    const [migration] = scanner.scan(
+      'm.ts',
+      [
+        "const drop = 'DROP TABLE a';",
+        "const rename = 'ALTER TABLE b RENAME TO c';",
+        'export class Keys {',
+        '  async up(q) {',
+        "    await q.run({ drop: 'SELECT 1' });",
+        '    await q.run({ rename });',
+        '  }',
+        '}',
+      ].join('\n'),
+    );
+
+    expect(migration?.upSql).toEqual(['SELECT 1', 'ALTER TABLE b RENAME TO c']);
+  });
+
+  it('joins concatenated literals and templates built from constants before matching', () => {
+    const [migration] = scanner.scan(
+      'm.ts',
+      [
+        "const TABLE = 'ALTER TABLE tasks';",
+        "const DROP = 'DROP COLUMN notes';",
+        'export class Joined {',
+        '  async up(q) {',
+        "    await q.query('ALTER TABLE tasks ' + 'DROP COLUMN a');",
+        '    await q.query(`${TABLE} ${DROP}`);',
+        "    await q.query(TABLE + ' ' + (column + ' x'));",
+        '  }',
+        '}',
+      ].join('\n'),
+    );
+
+    expect(migration?.upSql).toEqual(
+      expect.arrayContaining([
+        'ALTER TABLE tasks DROP COLUMN a',
+        'ALTER TABLE tasks DROP COLUMN notes',
+        'ALTER TABLE tasks ? x',
+      ]),
+    );
+  });
+
+  it('names a method called through element access with a literal key', () => {
+    const [migration] = scanner.scan(
+      'm.ts',
+      [
+        'export class Element {',
+        '  async up(q) {',
+        "    await q['dropColumn']('tasks', 'notes');",
+        '    await q[name]();',
+        '  }',
+        '}',
+      ].join('\n'),
+    );
+
+    expect(migration?.upCalls).toEqual(['dropColumn']);
   });
 });

@@ -76,4 +76,51 @@ describe('MigrationSafetyCheck', () => {
       'm.ts: Indirect runs DROP FUNCTION, DROP COLUMN, RENAME in up() without readonly phase = MigrationPhase.Contract',
     ]);
   });
+
+  it('accepts an expansion whose down drops through a local named like one of up', () => {
+    expect(
+      check.check([
+        {
+          path: 'm.ts',
+          text: [
+            'export class AddNotes1 {',
+            '  async up(q) {',
+            "    const sql = 'ALTER TABLE tasks ADD COLUMN notes text';",
+            '    await q.query(sql);',
+            '  }',
+            '  async down(q) {',
+            "    const sql = 'ALTER TABLE tasks DROP COLUMN notes';",
+            '    await q.query(sql);',
+            '  }',
+            '}',
+          ].join('\n'),
+        },
+      ]),
+    ).toEqual([]);
+  });
+
+  it.each([
+    [
+      "await q.query('ALTER TABLE tasks ' + 'DROP COLUMN notes');",
+      'DROP COLUMN',
+    ],
+    ["await q['dropColumn']('tasks', 'notes');", 'DROP COLUMN'],
+  ])('rejects %s in an expansion', (statement, kind) => {
+    expect(
+      check.check([
+        {
+          path: 'm.ts',
+          text: [
+            'export class Hidden {',
+            '  async up(q) {',
+            `    ${statement}`,
+            '  }',
+            '}',
+          ].join('\n'),
+        },
+      ]),
+    ).toEqual([
+      `m.ts: Hidden runs ${kind} in up() without readonly phase = MigrationPhase.Contract`,
+    ]);
+  });
 });

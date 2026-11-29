@@ -3,10 +3,11 @@ import ts from 'typescript';
 import type { ScannedMigration } from './scanned-migration.type.js';
 
 /**
- * Reads migration classes from TypeScript source with the compiler parser: each class with an `up` method, its
- * `phase`, and the SQL literals and method calls its `up` reaches in the same file, following the constants and
- * functions of the file and the members of its class that it uses. SQL that helpers in other files build is not
- * seen.
+ * Reads migration classes from TypeScript source with the compiler: each class with an `up` method, its `phase`, and
+ * the SQL text and method calls its `up` reaches in the same file. It follows the constants and functions of the file
+ * that `up` names, resolved by scope with the type checker, and the members of its class that it uses. Concatenated
+ * literals and templates whose parts are constants are joined before they are read. SQL that helpers in other files
+ * build is not seen.
  */
 export class MigrationSourceScanner {
   private static readonly UP = 'up';
@@ -27,7 +28,7 @@ export class MigrationSourceScanner {
       ts.ScriptTarget.Latest,
       true,
     );
-    const bindings = this.bindingsOf(file);
+    const checker = this.checkerOf(file);
     const migrations: ScannedMigration[] = [];
     const visit = (node: ts.Node): void => {
       if (ts.isClassLike(node)) {
@@ -40,7 +41,7 @@ export class MigrationSourceScanner {
           migrations.push({
             className: node.name?.text ?? '',
             phase: this.phaseOf(node),
-            ...this.reachedFrom(up, node, bindings),
+            ...this.reachedFrom(up, node, checker),
           });
         }
       }
@@ -70,51 +71,113 @@ export class MigrationSourceScanner {
     );
   }
 
-  private bindingsOf(file: ts.SourceFile): Map<string, ts.Node[]> {
-    const bindings = new Map<string, ts.Node[]>();
-    const bind = (name: string, node: ts.Node): void => {
-      bindings.set(name, [...(bindings.get(name) ?? []), node]);
+  private checkerOf(file: ts.SourceFile): ts.TypeChecker {
+    const options: ts.CompilerOptions = { noLib: true, noResolve: true };
+    const host: ts.CompilerHost = {
+      ...ts.createCompilerHost(options),
+      getSourceFile: (name) => (name === file.fileName ? file : undefined),
+      fileExists: (name) => name === file.fileName,
+      readFile: () => undefined,
     };
-    const visit = (node: ts.Node): void => {
+    return ts
+      .createProgram({ rootNames: [file.fileName], options, host })
+      .getTypeChecker();
+  }
+
+  /** What a name refers to, by scope: the initializer of a constant or the body of a function, nothing otherwise. */
+  private targetsOf(node: ts.Identifier, checker: ts.TypeChecker): ts.Node[] {
+    const symbol =
+      ts.isShorthandPropertyAssignment(node.parent) && node.parent.name === node
+        ? checker.getShorthandAssignmentValueSymbol(node.parent)
+        : checker.getSymbolAtLocation(node);
+    return (symbol?.declarations ?? []).flatMap((declaration): ts.Node[] => {
       if (
-        ts.isVariableDeclaration(node) &&
-        ts.isIdentifier(node.name) &&
-        node.initializer !== undefined &&
-        ts.isVariableDeclarationList(node.parent) &&
-        (node.parent.flags & ts.NodeFlags.Const) !== 0
+        ts.isVariableDeclaration(declaration) &&
+        declaration.initializer !== undefined &&
+        ts.isVariableDeclarationList(declaration.parent) &&
+        (declaration.parent.flags & ts.NodeFlags.Const) !== 0
       ) {
-        bind(node.name.text, node.initializer);
+        return [declaration.initializer];
       }
+      return ts.isFunctionDeclaration(declaration) &&
+        declaration.body !== undefined
+        ? [declaration.body]
+        : [];
+    });
+  }
+
+  /** Whether an identifier only names what its parent declares, such as a variable or an object key. */
+  private isDeclaredName(node: ts.Identifier): boolean {
+    return (
+      !ts.isShorthandPropertyAssignment(node.parent) &&
+      (node.parent as ts.NamedDeclaration).name === node
+    );
+  }
+
+  /** The text of a string expression with its constant parts joined; a part that is not constant reads as `?`. */
+  private textOf(
+    node: ts.Node,
+    checker: ts.TypeChecker,
+    resolving: ReadonlySet<ts.Node> = new Set(),
+  ): string {
+    if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) {
+      return node.text;
+    }
+    if (ts.isParenthesizedExpression(node)) {
+      return this.textOf(node.expression, checker, resolving);
+    }
+    if (ts.isTemplateExpression(node)) {
+      return [
+        node.head.text,
+        ...node.templateSpans.map(
+          (span) =>
+            this.textOf(span.expression, checker, resolving) +
+            span.literal.text,
+        ),
+      ].join('');
+    }
+    if (this.isConcatenation(node)) {
+      return (
+        this.textOf(node.left, checker, resolving) +
+        this.textOf(node.right, checker, resolving)
+      );
+    }
+    if (ts.isIdentifier(node)) {
+      const [target] = this.targetsOf(node, checker);
       if (
-        ts.isFunctionDeclaration(node) &&
-        node.name !== undefined &&
-        node.body !== undefined
+        target !== undefined &&
+        ts.isExpression(target) &&
+        !resolving.has(target)
       ) {
-        bind(node.name.text, node.body);
+        return this.textOf(target, checker, new Set([...resolving, target]));
       }
-      ts.forEachChild(node, visit);
-    };
-    visit(file);
-    return bindings;
+    }
+    return MigrationSourceScanner.SUBSTITUTION;
+  }
+
+  private isConcatenation(node: ts.Node): node is ts.BinaryExpression {
+    return (
+      ts.isBinaryExpression(node) &&
+      node.operatorToken.kind === ts.SyntaxKind.PlusToken
+    );
   }
 
   private reachedFrom(
     up: ts.MethodDeclaration,
     owner: ts.ClassLikeDeclaration,
-    bindings: ReadonlyMap<string, readonly ts.Node[]>,
+    checker: ts.TypeChecker,
   ): Pick<ScannedMigration, 'upSql' | 'upCalls'> {
     const upSql: string[] = [];
     const upCalls: string[] = [];
     const seen = new Set<ts.Node>();
     const follow = (nodes: readonly (ts.Node | undefined)[]): void => {
       for (const node of nodes) {
-        if (node !== undefined && !seen.has(node)) {
-          seen.add(node);
-          visit(node);
-        }
+        if (node !== undefined) visit(node);
       }
     };
     const visit = (node: ts.Node): void => {
+      if (seen.has(node)) return;
+      seen.add(node);
       if (
         ts.isStringLiteral(node) ||
         ts.isNoSubstitutionTemplateLiteral(node)
@@ -122,17 +185,23 @@ export class MigrationSourceScanner {
         upSql.push(node.text);
         return;
       }
-      if (ts.isTemplateExpression(node)) {
-        upSql.push(
-          [
-            node.head.text,
-            ...node.templateSpans.map((span) => span.literal.text),
-          ].join(MigrationSourceScanner.SUBSTITUTION),
-        );
+      if (
+        ts.isTemplateExpression(node) ||
+        (this.isConcatenation(node) && !this.isConcatenation(node.parent))
+      ) {
+        upSql.push(this.textOf(node, checker));
       }
       if (ts.isIdentifier(node)) {
-        follow(bindings.get(node.text) ?? []);
+        if (!this.isDeclaredName(node)) follow(this.targetsOf(node, checker));
         return;
+      }
+      if (
+        ts.isElementAccessExpression(node) &&
+        ts.isCallExpression(node.parent) &&
+        node.parent.expression === node &&
+        ts.isStringLiteralLike(node.argumentExpression)
+      ) {
+        upCalls.push(node.argumentExpression.text);
       }
       if (ts.isPropertyAccessExpression(node)) {
         if (this.isOwner(node.expression, owner)) {
