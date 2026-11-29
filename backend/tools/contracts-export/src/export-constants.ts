@@ -70,6 +70,7 @@ export enum ExportCommandName {
   TopologyExport = 'topology-export',
   TopologyCheck = 'topology-check',
   OpenApi = 'openapi',
+  Compat = 'compat',
 }
 
 /** Which artifacts a subcommand generates. */

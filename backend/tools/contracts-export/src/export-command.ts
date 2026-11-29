@@ -13,7 +13,7 @@ import type { Output } from './output.js';
 import { WriteMode } from './write-mode.js';
 
 const USAGE =
-  'Usage: contracts-export <export|check|topology-export|topology-check|openapi>';
+  'Usage: contracts-export <export|check|topology-export|topology-check|openapi|compat --base=<revision>>';
 
 /** Parses the subcommand, chooses mode and scope and returns the exit code. */
 export class ExportCommand {
