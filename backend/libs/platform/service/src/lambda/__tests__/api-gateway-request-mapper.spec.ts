@@ -101,25 +101,16 @@ describe('ApiGatewayRequestMapper', () => {
     });
   });
 
-  it('adds x-forwarded-for from the source IP when the event has none', () => {
-    const { init } = mapper.toRequest(
-      ApiGatewayEventBuilder.aRequest().withSourceIp('203.0.113.7').build(),
-      BASE_URL,
-    );
-
-    expect(init.headers).toMatchObject({ 'x-forwarded-for': '203.0.113.7' });
-  });
-
-  it('keeps an existing x-forwarded-for instead of the source IP', () => {
+  it('adds no client address header from the source IP', () => {
     const { init } = mapper.toRequest(
       ApiGatewayEventBuilder.aRequest()
-        .withHeaders({ 'x-forwarded-for': '198.51.100.1' })
+        .withHeaders({ 'content-type': 'application/json' })
         .withSourceIp('203.0.113.7')
         .build(),
       BASE_URL,
     );
 
-    expect(init.headers).toMatchObject({ 'x-forwarded-for': '198.51.100.1' });
+    expect(init.headers).toEqual({ 'content-type': 'application/json' });
   });
 
   it('asks fetch not to follow redirects', () => {

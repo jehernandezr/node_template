@@ -56,10 +56,6 @@ export class ApiGatewayRequestMapper {
     if (event.cookies !== undefined && event.cookies.length > 0) {
       headers[ApiGatewayHeader.Cookie] = event.cookies.join('; ');
     }
-    const sourceIp = event.requestContext.http.sourceIp;
-    if (sourceIp !== undefined && !(ApiGatewayHeader.ForwardedFor in headers)) {
-      headers[ApiGatewayHeader.ForwardedFor] = sourceIp;
-    }
     return headers;
   }
 
