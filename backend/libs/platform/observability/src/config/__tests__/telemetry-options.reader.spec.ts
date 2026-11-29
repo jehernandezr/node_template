@@ -67,6 +67,7 @@ describe('TelemetryOptionsReader', () => {
         OTEL_SDK_DISABLED: true,
         OTEL_METRIC_EXPORT_INTERVAL: 5_000,
         OTEL_TRACES_SAMPLER_ARG: 0.2,
+        ALARM_METRICS_ENABLED: false,
       },
     );
 

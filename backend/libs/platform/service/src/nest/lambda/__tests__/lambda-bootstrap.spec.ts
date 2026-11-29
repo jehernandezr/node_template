@@ -6,7 +6,11 @@ import { reportsContract } from '@platform/adapters-aws/test-utils';
 import { SqsConsumerModule } from '@platform/adapters-aws/nest';
 import { ConfigValidationError } from '@platform/config';
 import { InMemorySecretSource } from '@platform/config/test-utils';
-import { FakeTelemetryHandle } from '@platform/observability/test-utils';
+import { AlarmMetric } from '@platform/observability';
+import {
+  FakeTelemetryHandle,
+  RecordingAlarmMetrics,
+} from '@platform/observability/test-utils';
 import { SchedulingMode } from '@platform/scheduling';
 import { ApiGatewayEventBuilder } from '../../../__tests__/utils/api-gateway-event.builder.js';
 import { LatticeEventBuilder } from '../../../__tests__/utils/lattice-event.builder.js';
@@ -38,8 +42,9 @@ describe('LambdaBootstrap', () => {
         ...(request.url === undefined ? {} : { url: request.url }),
         ...(typeof identity === 'string' ? { identity } : {}),
       });
-      response.writeHead(200, { 'content-type': 'text/plain' });
-      response.end('pong');
+      const failing = request.url === '/broken';
+      response.writeHead(failing ? 503 : 200, { 'content-type': 'text/plain' });
+      response.end(failing ? 'down' : 'pong');
     });
     await new Promise<void>((resolve) => {
       server.listen(0, '127.0.0.1', resolve);
@@ -142,6 +147,23 @@ describe('LambdaBootstrap', () => {
     await handler(ApiGatewayEventBuilder.aRequest().build());
 
     expect(telemetry.forceFlushCalls).toBe(2);
+  });
+
+  it('counts each 5xx answer in the HttpServerErrors alarm counter and nothing else', async () => {
+    const alarmMetrics = new RecordingAlarmMetrics();
+    const handler = LambdaBootstrap.http(definition, {
+      env,
+      applications,
+      alarmMetrics,
+    });
+
+    await handler(ApiGatewayEventBuilder.aRequest().build());
+    const broken = await handler(
+      ApiGatewayEventBuilder.aRequest('GET', '/broken').build(),
+    );
+
+    expect(broken).toMatchObject({ statusCode: 503 });
+    expect(alarmMetrics.counts).toEqual([AlarmMetric.HttpServerErrors]);
   });
 
   describe('with a VPC Lattice event', () => {

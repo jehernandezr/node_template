@@ -10,6 +10,8 @@ import {
   EnvironmentSecretResolver,
   SecretsMap,
 } from '@platform/config';
+import { SystemClock } from '@platform/kernel';
+import { AlarmMetric, AlarmMetricsReader } from '@platform/observability';
 import { SchedulingMode } from '@platform/scheduling';
 import { ApiGatewayRequestMapper } from '../../lambda/api-gateway-request-mapper.js';
 import { ApiGatewayResponseMapper } from '../../lambda/api-gateway-response-mapper.js';
@@ -34,9 +36,12 @@ import type { LambdaBootstrapOptions } from './lambda-bootstrap-options.js';
  * service without HTTP and hands each SQS batch to its `SqsLambdaHandler`. Before the configuration is validated, the
  * variables that `SECRETS_MAP` names receive the current values of their secrets, once per execution environment, and
  * the telemetry takes its OTLP export headers from them. Every invocation flushes the telemetry before it returns,
- * because Lambda may freeze the environment right after.
+ * because Lambda may freeze the environment right after, and each 5xx answer adds to the `HttpServerErrors` alarm
+ * counter of the service.
  */
 export class LambdaBootstrap {
+  private static readonly FIRST_SERVER_ERROR = 500;
+
   /**
    * Returns the function `handler`, for API Gateway events and for VPC Lattice events under `/internal/operations/`
    * (any other Lattice path answers 404 without starting the service). The startup, secrets included, happens on the first
@@ -133,11 +138,12 @@ export class LambdaBootstrap {
   private static async start(
     definition: ServiceDefinition,
     options: LambdaBootstrapOptions,
-  ): Promise<LoopbackForwarder> {
-    const { secrets, ...bootstrap } = options;
+  ): Promise<Pick<LoopbackForwarder, 'forward'>> {
+    const { secrets, alarmMetrics, ...bootstrap } = options;
+    const env = await LambdaBootstrap.withSecrets(options, secrets);
     const running = await ServiceBootstrap.http(definition, {
       ...bootstrap,
-      env: await LambdaBootstrap.withSecrets(options, secrets),
+      env,
       schedulingMode: options.schedulingMode ?? SchedulingMode.External,
       http: { ...options.http, port: 0, host: '127.0.0.1' },
       termination: null,
@@ -149,12 +155,23 @@ export class LambdaBootstrap {
         `${definition.name} did not report the loopback address; the function cannot forward requests`,
       );
     }
-    return new LoopbackForwarder(
+    const forwarder = new LoopbackForwarder(
       `http://${address.host}:${address.port}`,
       new ApiGatewayRequestMapper(),
       new ApiGatewayResponseMapper(),
       globalThis.fetch,
     );
+    const alarms =
+      alarmMetrics ?? new AlarmMetricsReader(new SystemClock()).read(env);
+    return {
+      forward: async (event) => {
+        const response = await forwarder.forward(event);
+        if (response.statusCode >= LambdaBootstrap.FIRST_SERVER_ERROR) {
+          alarms.count(AlarmMetric.HttpServerErrors);
+        }
+        return response;
+      },
+    };
   }
 
   private static async withSecrets(

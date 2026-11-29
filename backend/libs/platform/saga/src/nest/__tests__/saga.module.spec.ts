@@ -5,16 +5,20 @@ import { Test, type TestingModule } from '@nestjs/testing';
 import { RandomSource, SystemRandomSource } from '@platform/kernel';
 import { FixedRandomSource } from '@platform/kernel/test-utils';
 import {
+  AlarmMetric,
+  AlarmMetricsPort,
   LoggerPort,
   Redactor,
   TraceContextRestorer,
   Tracing,
 } from '@platform/observability';
+import { RecordingAlarmMetrics } from '@platform/observability/test-utils';
 import { FailureClassifier } from '@platform/primitives';
 import { z } from 'zod';
 import { SagaDefinition } from '../../definition/saga-definition.js';
 import type { SagaFlow } from '../../definition/saga-flow.js';
 import { SagaEngine } from '../../engine/saga-engine.js';
+import { SagaEventPublisher } from '../../engine/saga-event-publisher.js';
 import { SagaSettings } from '../../engine/saga-settings.js';
 import { Sagas } from '../../engine/sagas.js';
 import { SagaError } from '../../errors/saga-error.js';
@@ -27,7 +31,9 @@ import {
 } from '../../__tests__/utils/index.js';
 import { SagaRecoveryJob } from '../../jobs/saga-recovery-job.js';
 import { SagaRetentionJob } from '../../jobs/saga-retention-job.js';
+import { SagaEventKind } from '../../model/saga-event-kind.enum.js';
 import { SagaStatus } from '../../model/saga-status.enum.js';
+import { SagaInstanceBuilder } from '../../__tests__/utils/saga-instance-builder.js';
 import { SagaModule } from '../saga.module.js';
 
 /** Randomness with a fixed value that the test can recognize. */
@@ -56,6 +62,10 @@ class FixedRandom extends FixedRandomSource {
     },
     { provide: FailureClassifier, useFactory: () => new FailureClassifier() },
     { provide: LoggerPort, useFactory: () => new RecordingLogger() },
+    {
+      provide: AlarmMetricsPort,
+      useFactory: () => new RecordingAlarmMetrics(),
+    },
   ],
   exports: [
     InMemorySagaStore,
@@ -65,6 +75,7 @@ class FixedRandom extends FixedRandomSource {
     TraceContextRestorer,
     FailureClassifier,
     LoggerPort,
+    AlarmMetricsPort,
   ],
 })
 class SagaTestEnvironment {}
@@ -151,6 +162,21 @@ describe('SagaModule', () => {
 
     expect(first.status).toBe(SagaStatus.Completed);
     expect(again.id).toBe(first.id);
+  });
+
+  it('counts a saga that requires intervention in the alarm counters of the service', async () => {
+    moduleRef = await compile([SagaModule.forRoot(rootOptions())]);
+
+    moduleRef
+      .get(SagaEventPublisher)
+      .publish(
+        SagaEventKind.RequiresIntervention,
+        SagaInstanceBuilder.aSaga().build(),
+      );
+
+    expect(
+      (moduleRef.get(AlarmMetricsPort) as RecordingAlarmMetrics).counts,
+    ).toEqual([AlarmMetric.SagasAwaitingIntervention]);
   });
 
   it('forRoot without a store throws SagaError InvalidConfiguration', () => {

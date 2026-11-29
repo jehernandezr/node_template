@@ -10,6 +10,7 @@ describe('TelemetryConfig', () => {
       OTEL_SDK_DISABLED: false,
       OTEL_METRIC_EXPORT_INTERVAL: 60_000,
       OTEL_TRACES_SAMPLER_ARG: 1,
+      ALARM_METRICS_ENABLED: false,
     });
   });
 
@@ -19,11 +20,13 @@ describe('TelemetryConfig', () => {
         OTEL_SDK_DISABLED: '1',
         OTEL_METRIC_EXPORT_INTERVAL: '15000',
         OTEL_TRACES_SAMPLER_ARG: '0.05',
+        ALARM_METRICS_ENABLED: 'true',
       }),
     ).toEqual({
       OTEL_SDK_DISABLED: true,
       OTEL_METRIC_EXPORT_INTERVAL: 15_000,
       OTEL_TRACES_SAMPLER_ARG: 0.05,
+      ALARM_METRICS_ENABLED: true,
     });
   });
 
@@ -45,6 +48,7 @@ describe('TelemetryConfig', () => {
       'OTEL_SDK_DISABLED',
       'OTEL_METRIC_EXPORT_INTERVAL',
       'OTEL_TRACES_SAMPLER_ARG',
+      'ALARM_METRICS_ENABLED',
     ]);
     expect(JSON.stringify(loaded)).not.toContain('Basic abc');
   });
