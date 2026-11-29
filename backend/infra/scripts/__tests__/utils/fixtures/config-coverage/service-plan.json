@@ -1,7 +1,13 @@
 {
   "component_environment_names": {
     "after": {
-      "api": ["DEPLOY_ENVIRONMENT", "LOG_LEVEL", "NODE_ENV", "SERVICE_NAME"],
+      "api": [
+        "DEPLOY_ENVIRONMENT",
+        "LOG_LEVEL",
+        "NODE_ENV",
+        "SECRETS_MAP",
+        "SERVICE_NAME"
+      ],
       "worker-identity": [
         "AWS_REGION",
         "DEPLOY_ENVIRONMENT",
@@ -9,6 +15,13 @@
         "QUEUE_URL",
         "SERVICE_NAME"
       ]
+    },
+    "after_unknown": {}
+  },
+  "component_secret_names": {
+    "after": {
+      "api": ["SERVICE_BASE_SECRET"],
+      "worker-identity": ["SERVICE_BASE_SECRET"]
     },
     "after_unknown": {}
   }

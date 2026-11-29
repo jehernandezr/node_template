@@ -57,3 +57,8 @@ output "environment_names" {
   description = "Names of the environment variables the application container starts with, sorted. The secrets are not among them."
   value       = sort(keys(local.app_environment))
 }
+
+output "secret_names" {
+  description = "Names of the variables the application container receives from secrets through valueFrom, sorted."
+  value       = sort(keys(var.secrets))
+}

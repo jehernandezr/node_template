@@ -10,3 +10,9 @@ export const handler = LambdaBootstrap.http(notificationsService, {
   telemetry,
   http: { configurer: new HttpApplicationSetup() },
 });
+
+/** Notifications queue consumer on Lambda: a `consumers` entry of the service tfvars uses this handler for the queue of its QUEUE_URL. */
+export const consumer = LambdaBootstrap.consumer(notificationsService, {
+  env: process.env,
+  telemetry,
+});

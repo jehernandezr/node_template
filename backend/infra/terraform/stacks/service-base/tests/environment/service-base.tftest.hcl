@@ -69,6 +69,16 @@ run "plans_with_the_environment_values" {
   }
 
   assert {
+    condition = var.service_name != "identity" || (
+      output.fargate_environment["AUTH_JWKS_URL"] == "${output.fargate_environment["IDENTITY_ISSUER"]}/v1/auth/jwks" &&
+      output.fargate_environment["WEBAUTHN_ORIGINS"] == join(",", var.web_origins) &&
+      output.fargate_environment["WEBAUTHN_RP_ID"] == regex("^https://([^:/]+)", var.web_origins[0])[0] &&
+      length(setintersection(keys(var.environment_variables), ["AUTH_JWKS_URL", "WEBAUTHN_ORIGINS", "WEBAUTHN_RP_ID"])) == 0
+    )
+    error_message = "Identity's JWKS URL and WebAuthn hosts follow the issuer and web origins of common.tfvars, and its tfvars never repeat them."
+  }
+
+  assert {
     condition = (
       sort(keys(jsondecode(output.fargate_environment["INTERNAL_API_BASE_URLS"]))) == sort(local.callees) &&
       output.fargate_environment["INTERNAL_API_AUTH"] == "iam" &&

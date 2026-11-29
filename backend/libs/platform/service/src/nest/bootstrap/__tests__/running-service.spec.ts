@@ -1,7 +1,9 @@
 import { NestFactory } from '@nestjs/core';
 import type { INestApplicationContext } from '@nestjs/common';
 import { ServiceErrorCode } from '../../../errors/service-error-code.enum.js';
+import { ProcessTermination } from '../process-termination.js';
 import { RunningService } from '../running-service.js';
+import { RecordingTerminationTarget } from './utils/recording-termination-target.js';
 import {
   ShutdownProbe,
   ShutdownProbeModule,
@@ -51,5 +53,38 @@ describe('RunningService', () => {
     await service.stop();
 
     expect(jest.getTimerCount()).toBe(0);
+  });
+
+  it('stops on a termination signal with the same shutdown as stop', async () => {
+    const target = new RecordingTerminationTarget();
+    const service = new RunningService(
+      'identity',
+      app,
+      1_000,
+      undefined,
+      new ProcessTermination(target),
+    );
+
+    target.send();
+    await service.stop();
+    await Promise.resolve();
+
+    expect(probe.destroyed).toBe(1);
+    expect(target.kills).toHaveLength(1);
+  });
+
+  it('stops listening for termination signals once stopped', async () => {
+    const target = new RecordingTerminationTarget();
+    const service = new RunningService(
+      'identity',
+      app,
+      1_000,
+      undefined,
+      new ProcessTermination(target),
+    );
+
+    await service.stop();
+
+    expect(target.listeners()).toBe(0);
   });
 });

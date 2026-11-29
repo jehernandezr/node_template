@@ -14,6 +14,7 @@ import { SqsDeadLetterRedriver } from '../sqs-dead-letter-redriver.js';
 import { SqsDeliveryProcessor } from '../sqs-delivery-processor.js';
 import { SqsLambdaHandler } from '../sqs-lambda-handler.js';
 import { SqsPoller } from '../sqs-poller.js';
+import { SqsVisibilityExtender } from '../sqs-visibility-extender.js';
 import { SqsConsumerLifecycle } from './sqs-consumer-lifecycle.js';
 import { SqsConsumerModuleOptions } from './sqs-consumer-module-options.js';
 import { SQS_CLIENT } from './aws.tokens.js';
@@ -55,12 +56,38 @@ export class SqsConsumerProviders {
         inject: [SQS_CLIENT, AwsMessagingNames, LoggerPort, AwsErrorTranslator],
       },
       {
+        provide: SqsVisibilityExtender,
+        useFactory: (
+          sqs: SQSClient,
+          names: AwsMessagingNames,
+          clock: Clock,
+          logger: LoggerPort,
+          errors: AwsErrorTranslator,
+        ) =>
+          new SqsVisibilityExtender(
+            sqs,
+            names,
+            queue,
+            clock,
+            logger.child({ queue: queue.name }),
+            errors,
+          ),
+        inject: [
+          SQS_CLIENT,
+          AwsMessagingNames,
+          Clock,
+          LoggerPort,
+          AwsErrorTranslator,
+        ],
+      },
+      {
         provide: SqsDeliveryProcessor,
         useFactory: (
           sqs: SQSClient,
           names: AwsMessagingNames,
           dispatcher: MessageDispatcher,
           redriver: SqsDeadLetterRedriver,
+          visibility: SqsVisibilityExtender,
           logger: LoggerPort,
           errors: AwsErrorTranslator,
         ) =>
@@ -70,6 +97,7 @@ export class SqsConsumerProviders {
             dispatcher,
             queue,
             redriver,
+            visibility,
             logger.child({ queue: queue.name }),
             errors,
           ),
@@ -78,6 +106,7 @@ export class SqsConsumerProviders {
           AwsMessagingNames,
           MessageDispatcher,
           SqsDeadLetterRedriver,
+          SqsVisibilityExtender,
           LoggerPort,
           AwsErrorTranslator,
         ],

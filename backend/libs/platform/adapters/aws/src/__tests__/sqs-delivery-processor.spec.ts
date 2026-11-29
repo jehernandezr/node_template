@@ -18,6 +18,7 @@ import { AwsMessagingNames } from '../aws-messaging-names.js';
 import { DeliveryAction } from '../delivery-action.enum.js';
 import { SqsDeadLetterRedriver } from '../sqs-dead-letter-redriver.js';
 import { SqsDeliveryProcessor } from '../sqs-delivery-processor.js';
+import { SqsVisibilityExtender } from '../sqs-visibility-extender.js';
 import type { SqsDelivery } from '../sqs-delivery.js';
 import { AWS_TEST_SETTINGS } from './utils/aws-test-settings.js';
 import { EnvelopeBody } from './utils/envelope-body.js';
@@ -68,6 +69,14 @@ function setup(queueName = 'reports-work') {
     dispatcher,
     TestTopology.queue(queueName),
     redriver,
+    new SqsVisibilityExtender(
+      sqs,
+      names,
+      TestTopology.queue(queueName),
+      new SystemClock(),
+      logger,
+      errors,
+    ),
     logger,
     errors,
   );
@@ -274,6 +283,14 @@ describe('SqsDeliveryProcessor', () => {
       ),
       queue,
       new SqsDeadLetterRedriver(sqs, names, queue, logger, errors),
+      new SqsVisibilityExtender(
+        sqs,
+        names,
+        queue,
+        new SystemClock(),
+        logger,
+        errors,
+      ),
       logger,
       errors,
     );

@@ -72,6 +72,20 @@ locals {
   })
   db_primary_instances = jsonencode({ (local.db_instance) = { primary = local.db_primary, replicas = [] } })
 
+  # Identity's own hosts follow common.tfvars, so changing the domain there moves them too: it serves its JWKS under
+  # the issuer of its region and accepts passkeys from the web origins, with the host of the first as relying party.
+  identity_environment = merge(
+    {
+      IDENTITY_REGION = local.region_code
+      IDENTITY_ISSUER = local.issuer
+      AUTH_JWKS_URL   = local.issuer == null ? null : "${local.issuer}/v1/auth/jwks"
+    },
+    length(var.web_origins) == 0 ? {} : {
+      WEBAUTHN_ORIGINS = join(",", var.web_origins)
+      WEBAUTHN_RP_ID   = regex("^https?://([^:/]+)", var.web_origins[0])[0]
+    },
+  )
+
   # Contract with the @platform adapters: the names of these variables are the ones their
   # configuration schemas validate. The service's own variables go first,
   # so they cannot override the contract.
@@ -90,7 +104,7 @@ locals {
     length(var.web_origins) == 0 ? {} : { WEB_ORIGINS = join(",", var.web_origins) },
     # Callers sign with SigV4 and the component role; Lattice verifies them and passes the caller role on.
     local.internal_api_environment,
-    local.svc == "identity" ? { IDENTITY_REGION = local.region_code, IDENTITY_ISSUER = local.issuer } : {},
+    local.svc == "identity" ? local.identity_environment : {},
     # The pool signs an IAM token per connection (ADR 0041): the app role writes through RDS Proxy and the reader
     # role reads the replicas. The names are the keys of databaseConfigSchema (database-config.json).
     var.database_access ? {
@@ -138,8 +152,8 @@ locals {
   # Each component gets only what it uses: the API and realtime do not consume queues, each
   # worker consumes only its own, and files and SES are requested per component. The migrate task reaches the
   # database as the owner role only; the one-off task (seed) reaches it as the app role. Both reach
-  # Valkey and publish nothing. Consumer Lambdas get their queue permission in the service stack, with their event
-  # source mapping.
+  # Valkey and publish nothing. A consumer Lambda gets the QUEUE_URL of its queue here, so lambda.consumer knows
+  # which queue it handles, and its permission on that queue in the service stack, with its event source mapping.
   components = merge(
     var.api == null ? {} : {
       api = { name = "${local.name}-api", runtime = var.api.runtime, publish = true, queue = null, files = var.api.files_access, ses = var.api.ses_send }
@@ -148,7 +162,7 @@ locals {
       realtime = { name = "${local.name}-rt", runtime = "fargate", publish = var.realtime.publish, queue = null, files = var.realtime.files_access, ses = var.realtime.ses_send }
     },
     { for k, w in var.workers : "worker-${k}" => { name = "${local.name}-${replace(k, "_", "-")}", runtime = "fargate", publish = true, queue = w.queue, files = w.files_access, ses = w.ses_send } },
-    { for k, c in var.consumers : "consumer-${k}" => { name = "${local.name}-${replace(k, "_", "-")}", runtime = "lambda", publish = true, queue = null, files = c.files_access, ses = c.ses_send } },
+    { for k, c in var.consumers : "consumer-${k}" => { name = "${local.name}-${replace(k, "_", "-")}", runtime = "lambda", publish = true, queue = c.queue, files = c.files_access, ses = c.ses_send } },
     { "one-off" = { name = "${local.name}-one-off", runtime = "fargate", publish = false, queue = null, files = false, ses = false } },
     { migrate = { name = "${local.name}-migrate", runtime = "fargate", publish = false, queue = null, files = false, ses = false } },
   )
@@ -177,7 +191,7 @@ locals {
   messaging_statements = {
     for key, c in local.components : key => concat(
       c.publish ? local.publish_statements : [],
-      c.queue == null ? [] : [{
+      c.queue == null || c.runtime == "lambda" ? [] : [{
         Sid      = "ConsumeQueue"
         Effect   = "Allow"
         Action   = ["sqs:ReceiveMessage", "sqs:DeleteMessage", "sqs:ChangeMessageVisibility", "sqs:GetQueueAttributes", "sqs:GetQueueUrl"]
@@ -227,7 +241,7 @@ locals {
     )
   }
 
-  # Variables of one component only: the files bucket where it asked for it and the queue of a worker.
+  # Variables of one component only: the files bucket where it asked for it and the queue of a worker or consumer.
   component_environment = {
     for key, c in local.components : key => merge(
       c.files ? { FILES_BUCKET = try(local.platform.files_bucket.name, "") } : {},
@@ -334,6 +348,10 @@ resource "terraform_data" "service_check" {
     precondition {
       condition     = local.valkey_user != null
       error_message = "Every deployed service needs Valkey: add the service to valkey_services of the data stack."
+    }
+    precondition {
+      condition     = length(distinct(local.component_queues)) == length(local.component_queues)
+      error_message = "A queue has one consumer: a queue in consumers runs on Lambda and leaves the workers, and no two workers or consumers share one (ADR 0039)."
     }
     precondition {
       condition     = alltrue([for q in local.component_queues : contains(keys(local.messaging.queue_arns), q)])

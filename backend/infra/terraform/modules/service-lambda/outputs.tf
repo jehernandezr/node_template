@@ -23,7 +23,22 @@ output "event_source_mapping_uuid" {
   value       = try(aws_lambda_event_source_mapping.sqs[0].uuid, null)
 }
 
+output "event_source_queue_arn" {
+  description = "ARN of the queue the event source mapping delivers from. Null without a queue."
+  value       = try(aws_lambda_event_source_mapping.sqs[0].event_source_arn, null)
+}
+
+output "handler" {
+  description = "Handler the function runs, such as lambda.handler or lambda.consumer."
+  value       = aws_lambda_function.this.handler
+}
+
 output "environment_names" {
   description = "Names of the environment variables the function starts with, sorted."
   value       = sort(keys(local.function_environment))
+}
+
+output "secret_names" {
+  description = "Names of the variables the function reads from secrets at startup, the keys of its SECRETS_MAP, sorted."
+  value       = sort(keys(jsondecode(lookup(local.function_environment, "SECRETS_MAP", "{}"))))
 }

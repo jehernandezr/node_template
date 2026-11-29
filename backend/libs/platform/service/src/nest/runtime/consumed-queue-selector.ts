@@ -53,6 +53,32 @@ export class ConsumedQueueSelector {
     return [queue];
   }
 
+  /**
+   * The queue whose batches Lambda delivers to a consumer function: the one `QUEUE_URL` names, which it must set.
+   * @param serviceName Service name, for the error.
+   * @param queues Queues of the service contract.
+   * @param env Environment variables.
+   * @returns The queue of `QUEUE_URL`.
+   * @throws InvalidServiceDefinitionError if `QUEUE_URL` is not set or is not a URL of a contract queue.
+   */
+  delivered(
+    serviceName: string,
+    queues: Readonly<Record<string, QueueDefinition>>,
+    env: ConfigEnv,
+  ): QueueDefinition {
+    const [queue] =
+      (env[ConsumedQueueVariable.QueueUrl]?.trim() ?? '') === ''
+        ? []
+        : this.select(serviceName, queues, env);
+    if (queue === undefined) {
+      throw new InvalidServiceDefinitionError(
+        serviceName,
+        `a consumer function needs ${ConsumedQueueVariable.QueueUrl}, the URL of the queue it handles`,
+      );
+    }
+    return queue;
+  }
+
   private static lastSegment(queueUrl: string): string | undefined {
     if (!URL.canParse(queueUrl)) {
       return undefined;

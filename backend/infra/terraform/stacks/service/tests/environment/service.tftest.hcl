@@ -48,6 +48,18 @@ run "plans_with_the_environment_values" {
   }
 
   assert {
+    condition = alltrue([
+      for key, names in output.component_environment_names : length(setsubtract(keys(merge(local.component[key].runtime == "lambda" ? local.base.lambda_environment : local.base.fargate_environment, local.component[key].environment)), names)) == 0
+    ])
+    error_message = "Every component starts with the whole service-base environment and its own variables."
+  }
+
+  assert {
+    condition     = sort(keys(output.component_secret_names)) == sort(local.declared) && alltrue([for names in values(output.component_secret_names) : length(setsubtract(keys(local.base.fargate_secrets), names)) == 0])
+    error_message = "Every component receives every secret of service-base, through valueFrom on Fargate and SECRETS_MAP on Lambda."
+  }
+
+  assert {
     condition     = output.api_runtime == local.service_base.components["api"].runtime
     error_message = "The API runs on the runtime its service-base gave it a role for."
   }

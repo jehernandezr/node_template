@@ -99,6 +99,7 @@ import type {
   RuntimeAdapters,
 } from './platform-runtime-options.js';
 import { ConsumedQueueSelector } from './consumed-queue-selector.js';
+import { QueueConsumption } from './queue-consumption.enum.js';
 import { DatabaseIamAuth } from './database-iam-auth.js';
 import { RoutingCacheCircuitBridge } from './routing-cache-circuit-bridge.js';
 import { RuntimeAdapterSelector } from './runtime-adapter-selector.js';
@@ -230,7 +231,9 @@ export class PlatformRuntimeModule {
           definition,
           topology,
           options.env,
-          adapters.aws && options.consumeQueues === true,
+          adapters.aws
+            ? (options.queueConsumption ?? QueueConsumption.None)
+            : QueueConsumption.None,
         ),
         HealthModule,
       ],
@@ -320,23 +323,40 @@ export class PlatformRuntimeModule {
 
   /**
    * One SQS poller per queue the worker consumes: the queue of `QUEUE_URL`, or every queue of the contract without it.
-   * They are imported after the modules that generate work and before health, so on shutdown they stop before the AWS
-   * clients and the databases close.
+   * A consumer function gets the handler of the queue of `QUEUE_URL` instead, without a poller. They are imported after
+   * the modules that generate work and before health, so on shutdown they stop before the AWS clients and the
+   * databases close.
+   * @throws InvalidServiceDefinitionError if a consumer function has no `QUEUE_URL` of a contract queue.
    */
   private static queueConsumers(
     definition: ServiceDefinition,
     topology: Topology,
     env: ConfigEnv,
-    consume: boolean,
+    consumption: QueueConsumption,
   ): DynamicModule[] {
-    if (!consume) {
-      return [];
+    const selector = new ConsumedQueueSelector();
+    switch (consumption) {
+      case QueueConsumption.None:
+        return [];
+      case QueueConsumption.Poll:
+        return selector
+          .select(definition.name, definition.contract.queues, env)
+          .map((queue) =>
+            SqsConsumerModule.forRoot({ topology, queue: queue.name }),
+          );
+      case QueueConsumption.Deliveries:
+        return [
+          SqsConsumerModule.forRoot({
+            topology,
+            queue: selector.delivered(
+              definition.name,
+              definition.contract.queues,
+              env,
+            ).name,
+            poll: false,
+          }),
+        ];
     }
-    return new ConsumedQueueSelector()
-      .select(definition.name, definition.contract.queues, env)
-      .map((queue) =>
-        SqsConsumerModule.forRoot({ topology, queue: queue.name }),
-      );
   }
 
   private static regionsProvider(): Provider {

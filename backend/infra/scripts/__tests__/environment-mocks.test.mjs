@@ -321,6 +321,27 @@ describe('EnvironmentMocks', () => {
     assert.equal(mocks.service().service_name, 'order_history');
   });
 
+  it('mocks one service-base secret, delivered by valueFrom and by SECRETS_MAP, so the service stack shows it passes secrets on', () => {
+    terraform.write('services/billing/base', 'api = { runtime = "lambda" }');
+    const base = new EnvironmentMocks(
+      terraform.root,
+      'dev',
+      'billing',
+    ).serviceBase();
+
+    assert.deepEqual(Object.keys(base.fargate_secrets), [
+      'SERVICE_BASE_SECRET',
+    ]);
+    assert.deepEqual(
+      JSON.parse(base.lambda_environment.SECRETS_MAP),
+      base.fargate_secrets,
+    );
+    assert.deepEqual(
+      base.lambda_secret_arns,
+      Object.values(base.fargate_secrets),
+    );
+  });
+
   it('records the service stack as applied in the service-base outputs', () => {
     terraform.write('services/billing/base', 'api = { runtime = "lambda" }');
 

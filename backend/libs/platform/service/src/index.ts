@@ -9,6 +9,7 @@ export * from './lambda/api-gateway-http-response.js';
 export * from './lambda/api-gateway-request-mapper.js';
 export * from './lambda/api-gateway-response-mapper.js';
 export * from './lambda/lambda-http-handler.js';
+export * from './lambda/lambda-sqs-handler.js';
 export * from './lambda/lattice-event-translator.js';
 export * from './lambda/lattice-http-event.js';
 export * from './lambda/lattice-http-response.js';

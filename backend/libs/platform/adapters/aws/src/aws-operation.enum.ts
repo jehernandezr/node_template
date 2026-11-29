@@ -6,5 +6,6 @@ export enum AwsOperation {
   ReceiveMessage = 'sqs:ReceiveMessage',
   DeleteMessageBatch = 'sqs:DeleteMessageBatch',
   ChangeMessageVisibility = 'sqs:ChangeMessageVisibility',
+  ChangeMessageVisibilityBatch = 'sqs:ChangeMessageVisibilityBatch',
   SendEmail = 'ses:SendEmail',
 }

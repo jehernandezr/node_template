@@ -101,8 +101,8 @@ A module talks to another through its facade (`UsersFacade`) or through events. 
 
 ## Lifecycle and shutdown
 
-- `main.ts` first imports `./instrumentation.js`, which calls `TelemetryBootstrap.start(process.env)` from `@platform/observability/setup`, and then creates the app with NestJS and calls `app.enableShutdownHooks()`. <!-- id: backend-nestjs-composition.36 -->
-- Nest 12 shuts down in this order: all `onModuleDestroy`, then `beforeApplicationShutdown` and finally `onApplicationShutdown`. That is why whatever generates work (`JobRunner`, `SqsPoller`, subscriptions) stops in `onModuleDestroy`, and the modules that close resources (SNS and SQS clients, Valkey with `quit`, `DataSource`) are global and imported earlier in `AppModule`, so their `onModuleDestroy` runs later: Nest destroys modules in reverse import order. `SqsPoller` lives in `SqsConsumerModule`, which is not global, so it closes before `AwsModule`, which only implements `OnModuleDestroy`. `onApplicationShutdown` flushes telemetry. <!-- id: backend-nestjs-composition.37 -->
+- `main.ts` first imports `./instrumentation.js`, which calls `TelemetryBootstrap.start(process.env)` from `@platform/observability/setup`, and then starts the app with `ServiceBootstrap`, which stops it on SIGTERM and SIGINT. <!-- id: backend-nestjs-composition.36 -->
+- Nest 12 shuts down in this order: all `onModuleDestroy`, the root module's first, where `HttpServerDrain` closes the HTTP server and waits for the requests in flight, then `beforeApplicationShutdown` and finally `onApplicationShutdown`. That is why whatever generates work (`JobRunner`, `SqsPoller`, subscriptions) stops in `onModuleDestroy`, and the modules that close resources (SNS and SQS clients, Valkey with `quit`, `DataSource`) are global and imported earlier in `AppModule`, so their `onModuleDestroy` runs later: Nest destroys modules in reverse import order. `SqsPoller` lives in `SqsConsumerModule`, which is not global, so it closes before `AwsModule`, which only implements `OnModuleDestroy`. `onApplicationShutdown` flushes telemetry. <!-- id: backend-nestjs-composition.37 -->
 - `onApplicationBootstrap` runs once all modules have initialized: cross validations go there (`InternalApiModule` calls `assertComplete`, `MessagingExplorer` registers the consumers). <!-- id: backend-nestjs-composition.38 -->
 - Health is gathered by `HealthRegistry` from observability: each network adapter implements `HealthCheckable` from the kernel and registers itself in its `onModuleInit`. <!-- id: backend-nestjs-composition.39 -->
 - Startup hooks are async and fail loudly: if the config or the database is missing, the process does not start. <!-- id: backend-nestjs-composition.40 -->
@@ -116,7 +116,7 @@ A module talks to another through its facade (`UsersFacade`) or through events. 
 - [ ] Adapters are passed as a type in the options of each library module
 - [ ] No business provider is global or request scoped
 - [ ] exports only with the facade and public tokens
-- [ ] enableShutdownHooks enabled
+- [ ] The process starts through `ServiceBootstrap`, which handles SIGTERM and SIGINT
 - [ ] The app starts with NEST_DEBUG=true with no unresolved dependencies
 ```
 

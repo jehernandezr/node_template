@@ -18,6 +18,8 @@ import type { DeliveryReport } from './delivery-report.js';
 import { SqsConsumerConfig } from './sqs-consumer-config.js';
 import type { SqsDeadLetterRedriver } from './sqs-dead-letter-redriver.js';
 import type { SqsDelivery } from './sqs-delivery.js';
+import type { SqsVisibilityExtender } from './sqs-visibility-extender.js';
+import type { SqsVisibilityLease } from './sqs-visibility-lease.js';
 
 /**
  * Dispatches a batch of deliveries from an SQS queue with the `MessageDispatcher` and
@@ -34,6 +36,10 @@ import type { SqsDelivery } from './sqs-delivery.js';
  *
  * In FIFO queues, after the first delivery that is not acknowledged, the rest of the
  * batch goes back to the queue without being dispatched: so the group order is not broken.
+ *
+ * The batch is dispatched in order, and `SqsVisibilityExtender` keeps its deliveries invisible meanwhile, those
+ * already acknowledged included until the caller deletes them, so a slow message does not make the rest reappear;
+ * only a delivery whose visibility the processor sets itself leaves the extension first.
  */
 export class SqsDeliveryProcessor {
   constructor(
@@ -42,6 +48,7 @@ export class SqsDeliveryProcessor {
     private readonly dispatcher: MessageDispatcher,
     private readonly queue: QueueDef,
     private readonly redriver: SqsDeadLetterRedriver,
+    private readonly visibility: SqsVisibilityExtender,
     private readonly logger: LoggerPort,
     private readonly errors: AwsErrorTranslator,
   ) {}
@@ -53,30 +60,36 @@ export class SqsDeliveryProcessor {
    * @returns The reports.
    */
   async process(deliveries: readonly SqsDelivery[]): Promise<DeliveryReport[]> {
-    const reports: DeliveryReport[] = [];
-    let halted = false;
-    for (const delivery of deliveries) {
-      if (halted) {
-        reports.push({
-          messageId: delivery.messageId,
-          action: DeliveryAction.Redeliver,
-        });
-        await this.changeVisibility(delivery, 0);
-        continue;
+    return this.visibility.extendWhile(deliveries, async (lease) => {
+      const reports: DeliveryReport[] = [];
+      let halted = false;
+      for (const delivery of deliveries) {
+        if (halted) {
+          await lease.settle(delivery);
+          reports.push({
+            messageId: delivery.messageId,
+            action: DeliveryAction.Redeliver,
+          });
+          await this.changeVisibility(delivery, 0);
+          continue;
+        }
+        const report = await this.handle(delivery, lease);
+        reports.push(report);
+        if (this.queue.isFifo && report.action === DeliveryAction.Redeliver) {
+          halted = true;
+        }
       }
-      const report = await this.handle(delivery);
-      reports.push(report);
-      if (this.queue.isFifo && report.action === DeliveryAction.Redeliver) {
-        halted = true;
-      }
-    }
-    return reports;
+      return reports;
+    });
   }
 
   /**
    * The dispatcher reports failures as results: if it throws, it is a bug or an outage.
    */
-  private async handle(delivery: SqsDelivery): Promise<DeliveryReport> {
+  private async handle(
+    delivery: SqsDelivery,
+    lease: SqsVisibilityLease,
+  ): Promise<DeliveryReport> {
     let result: DispatchResult;
     try {
       result = await this.dispatcher.dispatch(delivery.body, {
@@ -85,6 +98,7 @@ export class SqsDeliveryProcessor {
         visibilityTimeoutMs: this.queue.visibilityTimeoutSeconds * 1000,
       });
     } catch (err) {
+      await lease.settle(delivery);
       this.logger.error('dispatcher threw', {
         message_id: delivery.messageId,
         error_code: ErrorDescriptor.codeOf(err),
@@ -107,6 +121,7 @@ export class SqsDeliveryProcessor {
         };
       case DispatchOutcome.RetryLater:
       case DispatchOutcome.InProgress:
+        await lease.settle(delivery);
         await this.changeVisibility(delivery, result.delayMs);
         return {
           messageId: delivery.messageId,

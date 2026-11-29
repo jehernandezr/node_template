@@ -213,13 +213,18 @@ run "lambda_api_with_consumer" {
   # Contract with the adapters' configuration schemas: changing a name here
   # requires changing it in backend/libs and backend/.env.example too.
   assert {
-    condition     = sort(keys(merge(local.lambda_environment, local.component_environment["api"]))) == sort(concat(["AUTH_ISSUER", "AWS_ACCOUNT_ID", "DB_AUTH", "DB_CATALOG_INSTANCE", "DB_CATALOG_NAME", "DB_CONNECT_TIMEOUT_MS", "DB_INSTANCES", "DB_POOL_MAX", "DB_READER_USER", "DB_SSL", "DB_STATEMENT_TIMEOUT_MS", "DB_USER", "DEPLOY_ENVIRONMENT", "IDENTITY_ISSUER", "IDENTITY_REGION", "INTERNAL_API_AUTH", "INTERNAL_API_BASE_URLS", "INTERNAL_API_CALLERS", "INTERNAL_API_ROLE_PREFIX", "INTERNAL_API_SIGNER", "INTERNAL_API_SIGV4_SERVICE", "MESSAGING_NAME_PREFIX", "REGIONS", "SECRETS_MAP", "SERVICE_NAME", "SERVICE_REGION", "TENANT_MOVE_STRATEGY", "VALKEY_AUTH", "VALKEY_CACHE_NAME", "VALKEY_HOST", "VALKEY_KEY_PREFIX", "VALKEY_PORT", "VALKEY_TLS", "VALKEY_USER", "WEB_ORIGINS"], []))
+    condition     = sort(keys(merge(local.lambda_environment, local.component_environment["api"]))) == sort(concat(["AUTH_ISSUER", "AUTH_JWKS_URL", "AWS_ACCOUNT_ID", "DB_AUTH", "DB_CATALOG_INSTANCE", "DB_CATALOG_NAME", "DB_CONNECT_TIMEOUT_MS", "DB_INSTANCES", "DB_POOL_MAX", "DB_READER_USER", "DB_SSL", "DB_STATEMENT_TIMEOUT_MS", "DB_USER", "DEPLOY_ENVIRONMENT", "IDENTITY_ISSUER", "IDENTITY_REGION", "INTERNAL_API_AUTH", "INTERNAL_API_BASE_URLS", "INTERNAL_API_CALLERS", "INTERNAL_API_ROLE_PREFIX", "INTERNAL_API_SIGNER", "INTERNAL_API_SIGV4_SERVICE", "MESSAGING_NAME_PREFIX", "REGIONS", "SECRETS_MAP", "SERVICE_NAME", "SERVICE_REGION", "TENANT_MOVE_STRATEGY", "VALKEY_AUTH", "VALKEY_CACHE_NAME", "VALKEY_HOST", "VALKEY_KEY_PREFIX", "VALKEY_PORT", "VALKEY_TLS", "VALKEY_USER", "WEBAUTHN_ORIGINS", "WEBAUTHN_RP_ID", "WEB_ORIGINS"], []))
     error_message = "The Lambda API receives exactly the variables of the adapter contract."
   }
 
   assert {
-    condition     = sort(keys(merge(local.lambda_environment, local.component_environment["consumer-commands"]))) == sort(concat(["AUTH_ISSUER", "AWS_ACCOUNT_ID", "DB_AUTH", "DB_CATALOG_INSTANCE", "DB_CATALOG_NAME", "DB_CONNECT_TIMEOUT_MS", "DB_INSTANCES", "DB_POOL_MAX", "DB_READER_USER", "DB_SSL", "DB_STATEMENT_TIMEOUT_MS", "DB_USER", "DEPLOY_ENVIRONMENT", "IDENTITY_ISSUER", "IDENTITY_REGION", "INTERNAL_API_AUTH", "INTERNAL_API_BASE_URLS", "INTERNAL_API_CALLERS", "INTERNAL_API_ROLE_PREFIX", "INTERNAL_API_SIGNER", "INTERNAL_API_SIGV4_SERVICE", "MESSAGING_NAME_PREFIX", "REGIONS", "SECRETS_MAP", "SERVICE_NAME", "SERVICE_REGION", "TENANT_MOVE_STRATEGY", "VALKEY_AUTH", "VALKEY_CACHE_NAME", "VALKEY_HOST", "VALKEY_KEY_PREFIX", "VALKEY_PORT", "VALKEY_TLS", "VALKEY_USER", "WEB_ORIGINS"], []))
-    error_message = "A Lambda consumer receives the same variables as the Lambda API."
+    condition     = sort(keys(merge(local.lambda_environment, local.component_environment["consumer-commands"]))) == sort(concat(["AUTH_ISSUER", "AUTH_JWKS_URL", "AWS_ACCOUNT_ID", "DB_AUTH", "DB_CATALOG_INSTANCE", "DB_CATALOG_NAME", "DB_CONNECT_TIMEOUT_MS", "DB_INSTANCES", "DB_POOL_MAX", "DB_READER_USER", "DB_SSL", "DB_STATEMENT_TIMEOUT_MS", "DB_USER", "DEPLOY_ENVIRONMENT", "IDENTITY_ISSUER", "IDENTITY_REGION", "INTERNAL_API_AUTH", "INTERNAL_API_BASE_URLS", "INTERNAL_API_CALLERS", "INTERNAL_API_ROLE_PREFIX", "INTERNAL_API_SIGNER", "INTERNAL_API_SIGV4_SERVICE", "MESSAGING_NAME_PREFIX", "REGIONS", "SECRETS_MAP", "SERVICE_NAME", "SERVICE_REGION", "TENANT_MOVE_STRATEGY", "VALKEY_AUTH", "VALKEY_CACHE_NAME", "VALKEY_HOST", "VALKEY_KEY_PREFIX", "VALKEY_PORT", "VALKEY_TLS", "VALKEY_USER", "WEBAUTHN_ORIGINS", "WEBAUTHN_RP_ID", "WEB_ORIGINS"], ["QUEUE_URL"]))
+    error_message = "A Lambda consumer receives the same variables as the Lambda API, and the URL of its queue."
+  }
+
+  assert {
+    condition     = local.component_environment["consumer-commands"]["QUEUE_URL"] == "https://sqs.us-east-1.amazonaws.com/123456789012/nt-dev-identity-commands" && output.components["consumer-commands"].queue == "identity-commands"
+    error_message = "A Lambda consumer gets the QUEUE_URL of its queue, which lambda.consumer handles, and the service stack reads its queue for its event source mapping."
   }
 
   assert {
@@ -268,12 +273,12 @@ run "fargate_api_with_realtime_and_workers" {
   }
 
   assert {
-    condition     = sort(keys(merge(local.fargate_environment, local.component_environment["api"]))) == sort(concat(["AUTH_ISSUER", "AWS_ACCOUNT_ID", "DB_AUTH", "DB_CATALOG_INSTANCE", "DB_CATALOG_NAME", "DB_CONNECT_TIMEOUT_MS", "DB_INSTANCES", "DB_POOL_MAX", "DB_READER_USER", "DB_SSL", "DB_STATEMENT_TIMEOUT_MS", "DB_USER", "DEPLOY_ENVIRONMENT", "IDENTITY_ISSUER", "IDENTITY_REGION", "INTERNAL_API_AUTH", "INTERNAL_API_BASE_URLS", "INTERNAL_API_CALLERS", "INTERNAL_API_ROLE_PREFIX", "INTERNAL_API_SIGNER", "INTERNAL_API_SIGV4_SERVICE", "MESSAGING_NAME_PREFIX", "REGIONS", "SERVICE_NAME", "SERVICE_REGION", "TENANT_MOVE_STRATEGY", "VALKEY_AUTH", "VALKEY_CACHE_NAME", "VALKEY_HOST", "VALKEY_KEY_PREFIX", "VALKEY_PORT", "VALKEY_TLS", "VALKEY_USER", "WEB_ORIGINS"], ["AWS_REGION"]))
+    condition     = sort(keys(merge(local.fargate_environment, local.component_environment["api"]))) == sort(concat(["AUTH_ISSUER", "AUTH_JWKS_URL", "AWS_ACCOUNT_ID", "DB_AUTH", "DB_CATALOG_INSTANCE", "DB_CATALOG_NAME", "DB_CONNECT_TIMEOUT_MS", "DB_INSTANCES", "DB_POOL_MAX", "DB_READER_USER", "DB_SSL", "DB_STATEMENT_TIMEOUT_MS", "DB_USER", "DEPLOY_ENVIRONMENT", "IDENTITY_ISSUER", "IDENTITY_REGION", "INTERNAL_API_AUTH", "INTERNAL_API_BASE_URLS", "INTERNAL_API_CALLERS", "INTERNAL_API_ROLE_PREFIX", "INTERNAL_API_SIGNER", "INTERNAL_API_SIGV4_SERVICE", "MESSAGING_NAME_PREFIX", "REGIONS", "SERVICE_NAME", "SERVICE_REGION", "TENANT_MOVE_STRATEGY", "VALKEY_AUTH", "VALKEY_CACHE_NAME", "VALKEY_HOST", "VALKEY_KEY_PREFIX", "VALKEY_PORT", "VALKEY_TLS", "VALKEY_USER", "WEBAUTHN_ORIGINS", "WEBAUTHN_RP_ID", "WEB_ORIGINS"], ["AWS_REGION"]))
     error_message = "The Fargate API receives exactly the variables of the adapter contract."
   }
 
   assert {
-    condition     = sort(keys(merge(local.fargate_environment, local.component_environment["worker-commands"]))) == sort(concat(["AUTH_ISSUER", "AWS_ACCOUNT_ID", "DB_AUTH", "DB_CATALOG_INSTANCE", "DB_CATALOG_NAME", "DB_CONNECT_TIMEOUT_MS", "DB_INSTANCES", "DB_POOL_MAX", "DB_READER_USER", "DB_SSL", "DB_STATEMENT_TIMEOUT_MS", "DB_USER", "DEPLOY_ENVIRONMENT", "IDENTITY_ISSUER", "IDENTITY_REGION", "INTERNAL_API_AUTH", "INTERNAL_API_BASE_URLS", "INTERNAL_API_CALLERS", "INTERNAL_API_ROLE_PREFIX", "INTERNAL_API_SIGNER", "INTERNAL_API_SIGV4_SERVICE", "MESSAGING_NAME_PREFIX", "REGIONS", "SERVICE_NAME", "SERVICE_REGION", "TENANT_MOVE_STRATEGY", "VALKEY_AUTH", "VALKEY_CACHE_NAME", "VALKEY_HOST", "VALKEY_KEY_PREFIX", "VALKEY_PORT", "VALKEY_TLS", "VALKEY_USER", "WEB_ORIGINS"], ["AWS_REGION", "QUEUE_URL"]))
+    condition     = sort(keys(merge(local.fargate_environment, local.component_environment["worker-commands"]))) == sort(concat(["AUTH_ISSUER", "AUTH_JWKS_URL", "AWS_ACCOUNT_ID", "DB_AUTH", "DB_CATALOG_INSTANCE", "DB_CATALOG_NAME", "DB_CONNECT_TIMEOUT_MS", "DB_INSTANCES", "DB_POOL_MAX", "DB_READER_USER", "DB_SSL", "DB_STATEMENT_TIMEOUT_MS", "DB_USER", "DEPLOY_ENVIRONMENT", "IDENTITY_ISSUER", "IDENTITY_REGION", "INTERNAL_API_AUTH", "INTERNAL_API_BASE_URLS", "INTERNAL_API_CALLERS", "INTERNAL_API_ROLE_PREFIX", "INTERNAL_API_SIGNER", "INTERNAL_API_SIGV4_SERVICE", "MESSAGING_NAME_PREFIX", "REGIONS", "SERVICE_NAME", "SERVICE_REGION", "TENANT_MOVE_STRATEGY", "VALKEY_AUTH", "VALKEY_CACHE_NAME", "VALKEY_HOST", "VALKEY_KEY_PREFIX", "VALKEY_PORT", "VALKEY_TLS", "VALKEY_USER", "WEBAUTHN_ORIGINS", "WEBAUTHN_RP_ID", "WEB_ORIGINS"], ["AWS_REGION", "QUEUE_URL"]))
     error_message = "A worker receives the Fargate variables and the URL of its queue."
   }
 
@@ -421,6 +426,17 @@ run "a_worker_without_queue_is_rejected_where_the_service_consumes_queues" {
 
   variables {
     workers = { jobs = {} }
+  }
+
+  expect_failures = [terraform_data.service_check]
+}
+
+run "a_queue_in_consumers_cannot_be_polled_by_a_worker_too" {
+  command = plan
+
+  variables {
+    workers   = { commands = { queue = "identity-commands" } }
+    consumers = { lambda_commands = { queue = "identity-commands" } }
   }
 
   expect_failures = [terraform_data.service_check]
@@ -694,6 +710,11 @@ run "one_off_task_carries_the_region_of_the_stack_and_no_move_targets" {
   }
 
   assert {
+    condition     = output.one_off_task.environment["AUTH_JWKS_URL"] == "https://eu.api.example.test/v1/auth/jwks"
+    error_message = "Identity fetches its JWKS under the issuer of the stack region, so a new domain in common.tfvars moves it too."
+  }
+
+  assert {
     condition     = output.one_off_task.environment["TENANT_MOVE_STRATEGY"] == "batch"
     error_message = "Tenant moves copy in batches."
   }
@@ -714,8 +735,8 @@ run "only_identity_receives_identity_region" {
   }
 
   assert {
-    condition     = !contains(keys(local.lambda_environment), "IDENTITY_REGION") && !contains(keys(local.lambda_environment), "IDENTITY_ISSUER") && local.lambda_environment["SERVICE_REGION"] == "us" && local.lambda_environment["AUTH_ISSUER"] == "https://api.example.test"
-    error_message = "Every service gets SERVICE_REGION and AUTH_ISSUER; only identity gets IDENTITY_REGION and IDENTITY_ISSUER."
+    condition     = length(setintersection(keys(local.lambda_environment), ["IDENTITY_REGION", "IDENTITY_ISSUER", "AUTH_JWKS_URL", "WEBAUTHN_ORIGINS", "WEBAUTHN_RP_ID"])) == 0 && local.lambda_environment["SERVICE_REGION"] == "us" && local.lambda_environment["AUTH_ISSUER"] == "https://api.example.test"
+    error_message = "Every service gets SERVICE_REGION and AUTH_ISSUER; only identity gets IDENTITY_REGION, IDENTITY_ISSUER, AUTH_JWKS_URL and the WebAuthn hosts."
   }
 
   assert {
@@ -745,6 +766,16 @@ run "tenant_move_targets_cannot_be_set" {
 
   variables {
     environment_variables = { TENANT_MOVE_TARGETS = "{}" }
+  }
+
+  expect_failures = [var.environment_variables]
+}
+
+run "identity_hosts_cannot_be_repeated_in_the_service_values" {
+  command = plan
+
+  variables {
+    environment_variables = { WEBAUTHN_RP_ID = "app.example.test" }
   }
 
   expect_failures = [var.environment_variables]
@@ -916,6 +947,11 @@ run "web_origins_reach_every_component" {
   assert {
     condition     = local.lambda_environment["WEB_ORIGINS"] == "https://app.example.test,https://admin.example.test" && local.fargate_environment["WEB_ORIGINS"] == local.lambda_environment["WEB_ORIGINS"]
     error_message = "Every component receives the web origins of common.tfvars as WEB_ORIGINS."
+  }
+
+  assert {
+    condition     = local.lambda_environment["WEBAUTHN_ORIGINS"] == "https://app.example.test,https://admin.example.test" && local.lambda_environment["WEBAUTHN_RP_ID"] == "app.example.test"
+    error_message = "Identity accepts passkeys from the web origins of common.tfvars, with the host of the first one as relying party."
   }
 }
 

@@ -48,7 +48,7 @@ variable "workers" {
 }
 
 variable "consumers" {
-  description = "Lambda consumers of a queue. The service stack attaches the queue to the function role with its event source mapping."
+  description = "Lambda consumers of a queue (lambda.consumer), one queue each, which no worker polls. Each receives the QUEUE_URL of its queue; the service stack attaches the queue to the function role with its event source mapping."
   type = map(object({
     queue        = string
     files_access = optional(bool, false)
@@ -105,6 +105,11 @@ variable "environment_variables" {
   validation {
     condition     = !contains(keys(var.environment_variables), "TENANT_MOVE_TARGETS")
     error_message = "TENANT_MOVE_TARGETS stays unset in a deployed environment: each shard's group follows the naming convention (ADR 0042)."
+  }
+
+  validation {
+    condition     = length(setintersection(keys(var.environment_variables), ["AUTH_JWKS_URL", "WEBAUTHN_ORIGINS", "WEBAUTHN_RP_ID"])) == 0
+    error_message = "AUTH_JWKS_URL, WEBAUTHN_ORIGINS and WEBAUTHN_RP_ID come from the issuer and web_origins of common.tfvars; do not set them here."
   }
 }
 

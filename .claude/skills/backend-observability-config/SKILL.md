@@ -51,7 +51,7 @@ export const databaseConfigSchema = z.strictObject({
 
 - `GET /health/live`: the process responds. It does not touch dependencies. <!-- id: backend-observability-config.19 -->
 - `GET /health/ready`: the essential database, cache and config respond, with a short time limit. If it fails, the load balancer stops sending traffic, but the process is not restarted. <!-- id: backend-observability-config.20 -->
-- Graceful shutdown with `enableShutdownHooks()`: stop accepting traffic, finish in-flight work, close consumers, then pools. The deadline is shorter than the orchestrator's. <!-- id: backend-observability-config.21 -->
+- Graceful shutdown through `ServiceBootstrap`, which stops the service on SIGTERM and SIGINT: drain the HTTP server and finish in-flight work, close consumers, then pools. The deadline is shorter than the orchestrator's. <!-- id: backend-observability-config.21 -->
 - No PM2 or self-restart: the platform restarts. <!-- id: backend-observability-config.22 -->
 
 ## Timeouts and resilience
