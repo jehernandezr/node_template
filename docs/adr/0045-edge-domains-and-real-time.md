@@ -15,7 +15,7 @@ The real-time ALB is public, outside CloudFront and WAF, with `TRUST_PROXY_HOPS=
 - **Real time behind CloudFront.** The API distribution routes `/v1/notifications/stream` and `/socket.io/*` to the real-time ALB, everything else to the HTTP API. The ALB admits only the CloudFront origin-facing managed prefix list and requires `X-Origin-Verify` in its listener rule. The origin read timeout is 60 s and the SSE heartbeat is 20 s. CloudFront standard access logs go to the environment log bucket. The services take the client IP from `CloudFront-Viewer-Address`, and `TRUST_PROXY_HOPS` is removed.
 - **Who serves real time.** In deployed environments, the `realtime` component of `notifications` (`REALTIME_HOST=service`). `apps/realtime` is the alternative ([ADR 0039](0039-runtime-matrix-per-service.md)).
 - **Authentication.** Bearer token in both transports (`REALTIME_AUTH=bearer`): the front reads SSE with `package:http` and sends `Authorization`. The cookie authenticator is removed. The real-time app uses `HttpApplicationSetup`, so it has CORS and the security headers.
-- **Web hosting.** S3 behind the web distribution. `index.html`, `flutter_bootstrap.js`, `main.dart.js` and the deferred `.part.js` files are `no-cache`; only paths that carry a version or a hash are `immutable`. Source maps are not published. Old files are not deleted on publish; a lifecycle rule removes objects not referenced for 30 days. The API base URL is set per environment with `--dart-define=API_BASE_URL`.
+- **Web hosting.** S3 behind the web distribution. `index.html`, `flutter_bootstrap.js`, `main.dart.js` and the deferred `.part.js` files are `no-cache`; only paths that carry a version or a hash are `immutable`. Source maps are not published. Old files are not deleted on publish: `publish-web.sh` tags each object the new release no longer has `web-release=stale`, and a lifecycle rule removes it 30 days later. The API base URL is set per environment with `--dart-define=API_BASE_URL`, from the `api_base_url` of the main region in the environment's `common.tfvars`.
 - **Mobile in F12** is build and sign only. Signing secrets live in a `mobile-release` GitHub environment limited to `main` and release tags; without them the workflow fails instead of signing with the debug key. Store publishing waits for the store accounts.
 
 ## Consequences
@@ -23,9 +23,11 @@ The real-time ALB is public, outside CloudFront and WAF, with `TRUST_PROXY_HOPS=
 ### Positive
 
 - One WAF and one origin secret cover the API and real time, and the client IP comes from CloudFront.
-- A web release never mixes old and new chunks in a browser.
+- A browser always loads the current entry points and code; a file a running release still needs stays in the bucket for 30 days after a publish drops it.
 
 ### Costs
+
+- Flutter names its deferred `.part.js` files without a hash, so they are `no-cache` under stable names: a browser still running the previous release that loads a deferred library after a publish gets the new part, which does not match the code it runs, until the page reloads. Serving each release under its own versioned path would remove this; it is in the F12 backlog.
 
 - CloudFront caps origin reads, so real time depends on the heartbeat staying below the timeout.
 - Two certificates per environment, one of them in `us-east-1`.

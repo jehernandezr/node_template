@@ -126,6 +126,13 @@ run "each_role_trusts_one_repository_environment_and_workflow" {
     condition     = jsondecode(aws_iam_role.publish.assume_role_policy).Statement[0].Condition.StringLike["token.actions.githubusercontent.com:sub"] == "repo:acme/node-template:environment:dev:job_workflow_ref:acme/node-template/.github/workflows/mobile-release.yml@*"
     error_message = "The publish role trusts only mobile-release.yml in its environment."
   }
+
+  assert {
+    condition = toset(one([
+      for statement in jsondecode(aws_iam_role_policy.web.policy).Statement : statement.Action if statement.Sid == "WebObjects"
+    ])) == toset(["s3:PutObject", "s3:DeleteObject", "s3:GetObject", "s3:GetObjectTagging", "s3:PutObjectTagging"])
+    error_message = "The web role uploads, removes source maps and tags the files a release drops as stale."
+  }
 }
 
 run "every_role_carries_the_boundary_that_protects_trust_and_boundary" {

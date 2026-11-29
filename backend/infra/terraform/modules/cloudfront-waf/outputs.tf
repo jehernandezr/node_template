@@ -101,3 +101,8 @@ output "waf_log_group_name" {
   description = "WAF log group in us-east-1. Null if logging is disabled."
   value       = var.waf_logging_enabled ? aws_cloudwatch_log_group.waf[0].name : null
 }
+
+output "web_bucket_lifecycle_rules" {
+  description = "Lifecycle rules of the web bucket: noncurrent versions and the release files publish-web.sh tags web-release=stale."
+  value       = aws_s3_bucket_lifecycle_configuration.web.rule
+}

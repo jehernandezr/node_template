@@ -14,6 +14,10 @@ Session, login, additional step, `/forbidden`, router, badges and demo or live m
 
 Without `API_BASE_URL`, `/login` does not validate credentials and offers three profiles: customer, tenant administrator and super administrator. With a real API only the microfrontends that declare `ShellMode.live` appear.
 
+## Release builds
+
+`backend/infra/scripts/build-web.sh <environment>` builds the release of an environment with `--dart-define=API_BASE_URL` set to the `api_base_url` of its main region in `backend/infra/terraform/environments/<environment>/common.tfvars`, and without source maps. `publish-web.sh` uploads it ([ADR 0045](../../../docs/adr/0045-edge-domains-and-real-time.md)): files whose name carries a content hash are immutable, every other file is `no-cache`, and nothing is deleted on publish. The `publish-web.yml` workflow runs both.
+
 ## Tests
 
 ```sh

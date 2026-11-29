@@ -94,6 +94,9 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "web" {
   }
 }
 
+# publish-web.sh never deletes on publish: a running browser may still load the files of the previous release. It tags
+# each object the new release no longer has with web-release=stale (a copy in place, so the 30 days count from then),
+# and this lifecycle removes it; the noncurrent versions and the delete markers left behind follow.
 resource "aws_s3_bucket_lifecycle_configuration" "web" {
   bucket = aws_s3_bucket.web.id
 
@@ -107,8 +110,28 @@ resource "aws_s3_bucket_lifecycle_configuration" "web" {
       noncurrent_days = 30
     }
 
+    expiration {
+      expired_object_delete_marker = true
+    }
+
     abort_incomplete_multipart_upload {
       days_after_initiation = 7
+    }
+  }
+
+  rule {
+    id     = "expire-stale-release-files"
+    status = "Enabled"
+
+    filter {
+      tag {
+        key   = "web-release"
+        value = "stale"
+      }
+    }
+
+    expiration {
+      days = 30
     }
   }
 

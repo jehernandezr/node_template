@@ -379,7 +379,7 @@ locals {
       {
         Sid      = "WebObjects"
         Effect   = "Allow"
-        Action   = ["s3:PutObject", "s3:DeleteObject", "s3:GetObject"]
+        Action   = ["s3:PutObject", "s3:DeleteObject", "s3:GetObject", "s3:GetObjectTagging", "s3:PutObjectTagging"]
         Resource = "${local.web_bucket_arn}/*"
       },
       {

@@ -72,6 +72,7 @@ class Workflow {
 const deploy = new Workflow('deploy.yml');
 const planPr = new Workflow('plan-pr.yml');
 const mobileRelease = new Workflow('mobile-release.yml');
+const publishWeb = new Workflow('publish-web.yml');
 
 describe('workflows', () => {
   it('every workflow pins every action to a full commit SHA', () => {
@@ -294,6 +295,24 @@ describe('plan-pr.yml', () => {
     const cleanup = job.steps.at(-1);
     assert.equal(cleanup.if, 'always()');
     assert.match(cleanup.run, /terraform-plans/);
+  });
+});
+
+describe('publish-web.yml', () => {
+  const job = publishWeb.job('build-and-publish');
+
+  it('builds through build-web.sh, without source maps, before publishing with the web role', () => {
+    const runs = job.steps.map((step) => step.run ?? '').join('\n');
+    assert.doesNotMatch(runs, /flutter build|--source-maps/);
+    assert.ok(
+      publishWeb.stepIndex(job, /build-web\.sh "\$ENVIRONMENT"/) <
+        publishWeb.stepIndex(job, /publish-web\.sh "\$ENVIRONMENT"/),
+    );
+    assert.deepEqual(publishWeb.roles(job), ['${{ vars.AWS_WEB_ROLE_ARN }}']);
+    assert.equal(
+      job.environment,
+      "${{ github.event_name == 'push' && 'dev' || inputs.environment }}",
+    );
   });
 });
 

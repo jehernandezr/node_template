@@ -135,6 +135,26 @@ run "cloudfront_writes_its_access_logs_to_the_edge_log_bucket" {
   }
 }
 
+run "the_web_bucket_keeps_old_release_files_until_the_lifecycle_removes_them" {
+  command = plan
+
+  assert {
+    condition = one([
+      for rule in module.cloudfront_waf[0].web_bucket_lifecycle_rules : rule if rule.id == "expire-stale-release-files"
+      ]).expiration[0].days == 30 && one([
+      for rule in module.cloudfront_waf[0].web_bucket_lifecycle_rules : rule if rule.id == "expire-stale-release-files"
+    ]).filter[0].tag[0] == { key = "web-release", value = "stale" }
+    error_message = "The objects publish-web.sh tags web-release=stale expire 30 days later (ADR 0045)."
+  }
+
+  assert {
+    condition = alltrue([
+      for rule in module.cloudfront_waf[0].web_bucket_lifecycle_rules : rule.status == "Enabled"
+    ]) && length(module.cloudfront_waf[0].web_bucket_lifecycle_rules) == 2
+    error_message = "The web bucket expires stale release files and the versions they leave behind."
+  }
+}
+
 run "without_a_certificate_there_is_no_distribution_or_log_bucket" {
   command = plan
 

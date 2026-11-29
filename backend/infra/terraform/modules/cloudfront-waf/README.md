@@ -4,7 +4,7 @@ CloudFront in front of the Flutter web (S3 with OAC) and the API (ALB or API Gat
 
 ## What it creates
 
-- Private S3 bucket for the Flutter web build (KMS, versioning, mandatory TLS), reachable only by the distribution through Origin Access Control.
+- Private S3 bucket for the Flutter web build (KMS, versioning, mandatory TLS), reachable only by the distribution through Origin Access Control. Its lifecycle removes, 30 days later, the objects that `publish-web.sh` tags `web-release=stale` because the new release no longer has them, and the noncurrent versions after 30 days.
 - Web distribution with SPA fallback: 403 and 404 return `index.html` with 200. Optimized cache and compression.
 - API distribution (optional, with `api_origin_domain_name`): no cache, all methods, forwards headers, cookies and query strings, and the `CloudFront-Viewer-*` headers: the client IP in `CloudFront-Viewer-Address` and the geolocation used by the MFA context.
 - Real-time origin (optional, with `realtime_origin_domain_name`): `realtime_path_patterns` (the SSE stream and Socket.IO) go to the real-time ALB with the same WAF and `X-Origin-Verify`, no cache, and a 60 s origin read timeout that the SSE heartbeat stays below.
@@ -49,4 +49,4 @@ The ACM certificate for the domains must also be in us-east-1.
 - The module does not create DNS records. The root points the aliases to `web_domain_name` and `api_domain_name` with `cloudfront_hosted_zone_id`.
 - Socket.IO and SSE go through the API distribution to the real-time ALB. CloudFront closes an origin connection that sends nothing for 60 s, so the SSE heartbeat (20 s) keeps the stream open.
 - With `api_origin_verify_header_value`, the HTTP API authorizer and the real-time ALB listener rules require that header.
-- The pipeline that publishes the web needs `s3:PutObject` on the bucket, `kms:GenerateDataKey` on `web_kms_key_arn` and `cloudfront:CreateInvalidation`.
+- The pipeline that publishes the web needs `s3:PutObject`, `s3:GetObject`, `s3:GetObjectTagging`, `s3:PutObjectTagging` and `s3:DeleteObject` (source maps) on the bucket, `kms:GenerateDataKey` on `web_kms_key_arn` and `cloudfront:CreateInvalidation`.
