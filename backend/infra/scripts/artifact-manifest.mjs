@@ -67,7 +67,7 @@ export class ArtifactManifest {
   }
 
   /**
-   * The commit of the artifacts.
+   * Commit whose build produced these artifacts, which names their image tag and package key.
    * @returns {string} The commit SHA.
    */
   get commit() {
@@ -75,7 +75,7 @@ export class ArtifactManifest {
   }
 
   /**
-   * The services with artifacts.
+   * Services the deploy checks and plans with these artifacts.
    * @returns {string[]} Sorted service names.
    */
   services() {
@@ -99,7 +99,7 @@ export class ArtifactManifest {
   /**
    * The Terraform variables of the service stack in one account.
    * @param {string} service Service folder name.
-   * @param {{ registry: string, ecrPrefix: string, bucket: string, objectVersion: string }} target Registry host, repository prefix, artifacts bucket and version of the package object in that account, empty while a promotion has not copied it yet.
+   * @param {object} target The account: registry host (registry), repository prefix (ecrPrefix), artifacts bucket (bucket) and version of the package object (objectVersion), empty while a promotion has not copied it yet.
    * @returns {{ TF_VAR_image: string, TF_VAR_lambda_package: string }} The image pinned by digest and the package pinned by object version when there is one.
    */
   variables(service, target) {
