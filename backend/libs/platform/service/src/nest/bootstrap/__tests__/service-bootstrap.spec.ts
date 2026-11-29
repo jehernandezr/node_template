@@ -16,6 +16,7 @@ import { FakeNestApplication } from './utils/fake-nest-application.js';
 import { ModuleTree } from './utils/module-tree.js';
 import { RecordingApplicationFactory } from './utils/recording-application-factory.js';
 import { RecordingHttpConfigurer } from './utils/recording-http-configurer.js';
+import { RecordingTerminationTarget } from './utils/recording-termination-target.js';
 
 const ProbeRecorded = defineEvent({
   type: 'identity.probe.recorded.v1',
@@ -31,28 +32,28 @@ describe('ServiceBootstrap', () => {
   const definition = ServiceDefinitionBuilder.aDefinition('identity').build();
   const env = { SERVICE_NAME: 'identity' };
   let steps: BootstrapStep[];
+  let termination: RecordingTerminationTarget;
 
   beforeEach(() => {
     steps = [];
+    termination = new RecordingTerminationTarget();
   });
 
   describe('http', () => {
-    it('configures, enables shutdown hooks and listens, in that order', async () => {
+    it('configures and listens, in that order, and stops on a termination signal', async () => {
       const applications = new RecordingApplicationFactory(
         new FakeNestApplication(steps, LISTENING_SERVER),
       );
 
       await ServiceBootstrap.http(definition, {
         env,
+        termination,
         applications,
         http: { configurer: new RecordingHttpConfigurer(steps) },
       });
 
-      expect(steps).toEqual([
-        BootstrapStep.Configure,
-        BootstrapStep.EnableShutdownHooks,
-        BootstrapStep.Listen,
-      ]);
+      expect(steps).toEqual([BootstrapStep.Configure, BootstrapStep.Listen]);
+      expect(termination.listeners()).toBeGreaterThan(0);
     });
 
     it('listens on port 3000 and host 0.0.0.0 by default', async () => {
@@ -60,6 +61,7 @@ describe('ServiceBootstrap', () => {
 
       await ServiceBootstrap.http(definition, {
         env,
+        termination,
         applications: new RecordingApplicationFactory(app),
       });
 
@@ -74,6 +76,7 @@ describe('ServiceBootstrap', () => {
 
       await ServiceBootstrap.http(definition, {
         env,
+        termination,
         applications,
         http: { adapter },
       });
@@ -86,6 +89,7 @@ describe('ServiceBootstrap', () => {
     it('returns the definition name and the listening address', async () => {
       const running = await ServiceBootstrap.http(definition, {
         env,
+        termination,
         applications: new RecordingApplicationFactory(
           new FakeNestApplication(steps, LISTENING_SERVER),
         ),
@@ -98,6 +102,7 @@ describe('ServiceBootstrap', () => {
     it('leaves the address undefined when the server reports a string', async () => {
       const running = await ServiceBootstrap.http(definition, {
         env,
+        termination,
         applications: new RecordingApplicationFactory(
           new FakeNestApplication(steps, { address: () => '/tmp/socket' }),
         ),
@@ -115,7 +120,7 @@ describe('ServiceBootstrap', () => {
         .build();
 
       await expect(
-        ServiceBootstrap.http(invalid, { env, applications }),
+        ServiceBootstrap.http(invalid, { env, applications, termination }),
       ).rejects.toThrow(InvalidServiceDefinitionError);
       expect(applications.requests).toEqual([]);
     });
@@ -125,7 +130,11 @@ describe('ServiceBootstrap', () => {
         new FakeNestApplication(steps, LISTENING_SERVER),
       );
 
-      await ServiceBootstrap.http(definition, { env, applications });
+      await ServiceBootstrap.http(definition, {
+        env,
+        applications,
+        termination,
+      });
 
       const [request] = applications.requests;
       expect(request?.module.module).toBe(ServiceHostModule);
@@ -135,15 +144,17 @@ describe('ServiceBootstrap', () => {
   });
 
   describe('worker', () => {
-    it('enables shutdown hooks without listening', async () => {
+    it('stops on a termination signal without listening on a port', async () => {
       await ServiceBootstrap.worker(definition, {
         env,
+        termination,
         applications: new RecordingApplicationFactory(
           new FakeNestApplication(steps, undefined),
         ),
       });
 
-      expect(steps).toEqual([BootstrapStep.EnableShutdownHooks]);
+      expect(steps).toEqual([]);
+      expect(termination.listeners()).toBeGreaterThan(0);
     });
 
     it.each([
@@ -182,6 +193,7 @@ describe('ServiceBootstrap', () => {
 
       await start(withQueue, {
         env: { ...env, AWS_REGION: 'us-east-1' },
+        termination,
         applications,
       });
 
@@ -195,6 +207,7 @@ describe('ServiceBootstrap', () => {
     it('returns a running service without an address', async () => {
       const running = await ServiceBootstrap.worker(definition, {
         env,
+        termination,
         applications: new RecordingApplicationFactory(
           new FakeNestApplication(steps, undefined),
         ),

@@ -1,5 +1,6 @@
 import type { INestApplicationContext } from '@nestjs/common';
 import { ServiceShutdownTimeoutError } from '../../errors/service-shutdown-timeout.error.js';
+import type { ProcessTermination } from './process-termination.js';
 
 /** Address an HTTP process listens on. */
 export interface ServiceAddress {
@@ -7,7 +8,10 @@ export interface ServiceAddress {
   readonly port: number;
 }
 
-/** A started service. Its shutdown is orderly and bounded by the grace period. */
+/**
+ * A started service. Its shutdown is orderly and bounded by the grace period; with a `termination`, a SIGTERM or
+ * SIGINT starts the same shutdown.
+ */
 export class RunningService {
   private stopping: Promise<void> | undefined;
 
@@ -16,11 +20,15 @@ export class RunningService {
     readonly app: INestApplicationContext,
     private readonly graceMs: number,
     readonly address?: ServiceAddress,
-  ) {}
+    private readonly termination?: ProcessTermination,
+  ) {
+    termination?.watch(() => this.stop());
+  }
 
   /**
-   * Closes the application: stops accepting, waits for what is in progress, stops jobs and consumers
-   * and closes persistence, Valkey and telemetry. Calling it several times returns the same shutdown.
+   * Closes the application: stops accepting and drains the HTTP server, stops jobs and consumers, and closes
+   * persistence, Valkey and telemetry, then stops listening for termination signals. Calling it several times returns
+   * the same shutdown.
    * @throws ServiceShutdownTimeoutError if it does not finish within `graceMs`.
    */
   stop(): Promise<void> {
@@ -44,6 +52,7 @@ export class RunningService {
       await Promise.race([this.app.close(), timeout]);
     } finally {
       clearTimeout(timer);
+      this.termination?.release();
     }
   }
 }

@@ -3,6 +3,7 @@ import type { ServiceDefinition } from '../../service-definition.js';
 import { ServiceDefinitionValidator } from '../../service-definition-validator.js';
 import { ServiceHostModule } from '../runtime/service-host.module.js';
 import { NestServiceApplicationFactory } from './nest-service-application-factory.js';
+import { ProcessTermination } from './process-termination.js';
 import { RunningService, type ServiceAddress } from './running-service.js';
 import type { ServiceApplicationFactory } from './service-application-factory.js';
 import type { ServiceBootstrapOptions } from './service-bootstrap-options.js';
@@ -18,7 +19,8 @@ export class ServiceBootstrap {
   };
 
   /**
-   * Process with an HTTP server: creates the application with `ServiceHostModule`, enables the shutdown hooks and listens.
+   * Process with an HTTP server: creates the application with `ServiceHostModule`, listens and stops on SIGTERM or
+   * SIGINT, draining the requests in flight before anything they use closes.
    * @param definition Service definition.
    * @param options HTTP and shutdown options.
    * @returns The running service.
@@ -34,7 +36,6 @@ export class ServiceBootstrap {
       ServiceBootstrap.NEST_OPTIONS,
     );
     await options.http?.configurer?.configure(app);
-    app.enableShutdownHooks();
     await app.listen(
       options.http?.port ?? ServiceBootstrap.DEFAULT_PORT,
       options.http?.host ?? ServiceBootstrap.DEFAULT_HOST,
@@ -44,11 +45,13 @@ export class ServiceBootstrap {
       app,
       options.shutdownGraceMs ?? ServiceBootstrap.DEFAULT_GRACE_MS,
       ServiceBootstrap.addressOf(app.getHttpServer()),
+      ServiceBootstrap.termination(options),
     );
   }
 
   /**
-   * Long-running process without an HTTP server: jobs and the consumers of the queues of the service.
+   * Long-running process without an HTTP server: jobs and the consumers of the queues of the service. It stops on
+   * SIGTERM or SIGINT.
    * @param definition Service definition.
    * @param options Shutdown options.
    * @returns The running service.
@@ -82,12 +85,21 @@ export class ServiceBootstrap {
       ServiceBootstrap.host(definition, options, consumeQueues),
       ServiceBootstrap.NEST_OPTIONS,
     );
-    app.enableShutdownHooks();
     return new RunningService(
       definition.name,
       app,
       options.shutdownGraceMs ?? ServiceBootstrap.DEFAULT_GRACE_MS,
+      undefined,
+      ServiceBootstrap.termination(options),
     );
+  }
+
+  private static termination(
+    options: ServiceBootstrapOptions,
+  ): ProcessTermination | undefined {
+    return options.termination === null
+      ? undefined
+      : new ProcessTermination(options.termination ?? process);
   }
 
   private static applications(

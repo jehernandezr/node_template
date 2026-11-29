@@ -58,6 +58,9 @@ export class ServiceTestApp {
         host: ServiceTestApp.HOST,
         configurer: this.options.configurer,
       },
+      ...(this.options.termination === undefined
+        ? {}
+        : { termination: this.options.termination }),
     });
   }
 

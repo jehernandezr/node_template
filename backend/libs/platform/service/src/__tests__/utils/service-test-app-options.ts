@@ -1,5 +1,6 @@
 import type { ConfigEnv } from '@platform/config';
 import type { HttpApplicationConfigurer } from '../../nest/bootstrap/http-application-configurer.js';
+import type { TerminationTarget } from '../../nest/bootstrap/termination-target.js';
 import type { ServiceDefinition } from '../../service-definition.js';
 import type { IdentityStub } from './identity-stub.js';
 import type { ServiceTestServers } from './service-test-servers.js';
@@ -21,4 +22,6 @@ export interface ServiceTestAppOptions {
   readonly peerUrls?: () => Readonly<Record<string, string>>;
   /** Variables of the service itself; read once the peers are started, so they can point at them. */
   readonly environment?: () => ConfigEnv;
+  /** Process whose SIGTERM and SIGINT stop the service; `process` by default. */
+  readonly termination?: TerminationTarget;
 }

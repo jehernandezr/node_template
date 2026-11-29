@@ -84,6 +84,7 @@ export class LambdaBootstrap {
       ),
       schedulingMode: options.schedulingMode ?? SchedulingMode.External,
       http: { ...options.http, port: 0, host: '127.0.0.1' },
+      termination: null,
     });
     const address = running.address;
     if (address === undefined) {

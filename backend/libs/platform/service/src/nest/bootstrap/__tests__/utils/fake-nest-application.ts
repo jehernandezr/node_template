@@ -20,11 +20,6 @@ export class FakeNestApplication {
     private readonly server: unknown,
   ) {}
 
-  enableShutdownHooks(): this {
-    this.steps.push(BootstrapStep.EnableShutdownHooks);
-    return this;
-  }
-
   listen(port: number | string, host?: string): Promise<void> {
     this.steps.push(BootstrapStep.Listen);
     this.listened.push({ port, host });
