@@ -155,7 +155,7 @@ describe('SigV4Signer', () => {
     );
   });
 
-  it('signs for vpc-lattice-svcs with the payload hash among the signed headers', async () => {
+  it('signs for vpc-lattice-svcs with UNSIGNED-PAYLOAD among the signed headers', async () => {
     const headers = await signerWith(undefined, SigV4Service.VpcLattice).sign(
       request(),
     );
@@ -166,8 +166,27 @@ describe('SigV4Signer', () => {
     expect(headers['authorization']).toMatch(
       /SignedHeaders=[^,]*\bx-amz-content-sha256\b/,
     );
-    expect(headers['x-amz-content-sha256']).toMatch(/^[0-9a-f]{64}$/);
+    expect(headers['x-amz-content-sha256']).toBe('UNSIGNED-PAYLOAD');
   });
+
+  it('leaves the body out of the vpc-lattice-svcs signature', async () => {
+    const signer = signerWith(undefined, SigV4Service.VpcLattice);
+    const original = await signer.sign(request());
+    const altered = await signer.sign(
+      request({ body: { input: { amount: 2 } } }),
+    );
+
+    expect(altered).toEqual(original);
+  });
+
+  it.each([SigV4Service.ExecuteApi, SigV4Service.Lambda])(
+    'signs the body hash for %s',
+    async (service) => {
+      const headers = await signerWith(undefined, service).sign(request());
+
+      expect(headers['x-amz-content-sha256']).toMatch(/^[0-9a-f]{64}$/);
+    },
+  );
 
   it('produces the captured signature for fixed inputs', async () => {
     const headers = await signerWith().sign(request());

@@ -8,18 +8,25 @@ import type { Clock } from '@platform/kernel';
 import { SignatureV4 } from '@smithy/signature-v4';
 import type { AwsCredentialsProvider } from '../aws-credentials-provider.js';
 import { NodeSha256 } from './node-sha256.js';
+import { SigV4Service } from './sigv4-service.enum.js';
 import type { SigV4SignerSettings } from './sigv4-signer-settings.js';
 
 /**
  * Signs internal calls with AWS Signature V4 and the credentials of the service
  * role. The destination verifies them with IAM, without a shared secret. Signs
- * the body as `HttpTransport` sends it (`JSON.stringify`) and the host of
- * `baseUrl`, so the signature is only valid for that destination.
+ * the host of `baseUrl`, so the signature is only valid for that destination,
+ * and the body as `HttpTransport` sends it (`JSON.stringify`), except for VPC
+ * Lattice, which only accepts `UNSIGNED-PAYLOAD`.
  */
 export class SigV4Signer extends InternalRequestSigner {
   private static readonly HOST_HEADER = 'host';
+  private static readonly CONTENT_SHA256_HEADER = 'x-amz-content-sha256';
+  private static readonly UNSIGNED_PAYLOAD = 'UNSIGNED-PAYLOAD';
+  private static readonly UNSIGNED_PAYLOAD_SERVICES: ReadonlySet<SigV4Service> =
+    new Set([SigV4Service.VpcLattice]);
 
   private readonly signer: SignatureV4;
+  private readonly payloadHeaders: Record<string, string>;
 
   constructor(
     settings: SigV4SignerSettings,
@@ -33,11 +40,17 @@ export class SigV4Signer extends InternalRequestSigner {
       sha256: NodeSha256,
       credentials: () => credentials.resolve(),
     });
+    this.payloadHeaders = SigV4Signer.UNSIGNED_PAYLOAD_SERVICES.has(
+      settings.service,
+    )
+      ? { [SigV4Signer.CONTENT_SHA256_HEADER]: SigV4Signer.UNSIGNED_PAYLOAD }
+      : {};
   }
 
   /**
-   * Returns `authorization`, `x-amz-date`, `x-amz-content-sha256` and, with
-   * temporary credentials, `x-amz-security-token`.
+   * Returns `authorization`, `x-amz-date`, `x-amz-content-sha256` (the body
+   * hash, or `UNSIGNED-PAYLOAD` for VPC Lattice) and, with temporary
+   * credentials, `x-amz-security-token`.
    * @throws InternalApiError `InvalidConfiguration` if the request has no `baseUrl`.
    */
   override async sign(
@@ -59,7 +72,11 @@ export class SigV4Signer extends InternalRequestSigner {
         ...(url.port === '' ? {} : { port: Number(url.port) }),
         path: url.pathname,
         query: {},
-        headers: { ...sent, [SigV4Signer.HOST_HEADER]: url.host },
+        headers: {
+          ...sent,
+          ...this.payloadHeaders,
+          [SigV4Signer.HOST_HEADER]: url.host,
+        },
         body: JSON.stringify(request.body),
       },
       { signingDate: this.clock.now() },
