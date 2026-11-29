@@ -13,6 +13,17 @@ variable "services" {
   }
 }
 
+variable "realtime_services" {
+  description = "Services of services whose service stack runs real time: their service state holds X-Origin-Verify, so the pull request plan role may not read it (ADR 0043)."
+  type        = list(string)
+  default     = []
+
+  validation {
+    condition     = length(setsubtract(var.realtime_services, var.services)) == 0
+    error_message = "realtime_services lists only services of services."
+  }
+}
+
 variable "github_repository" {
   description = "GitHub repository whose workflows assume the roles, in the form owner/name."
   type        = string

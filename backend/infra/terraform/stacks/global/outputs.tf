@@ -1,10 +1,13 @@
 output "github_oidc" {
-  description = "GitHub Actions access through OIDC: provider_arn, deploy_role_arn, publish_role_arn and web_role_arn."
+  description = "GitHub Actions access through OIDC: provider_arn, deploy_role_arn, plan_role_arn, pr_plan_role_arn (dev only), publish_role_arn, web_role_arn and boundary_arn."
   value = {
     provider_arn     = module.oidc_github.provider_arn
     deploy_role_arn  = module.oidc_github.deploy_role_arn
+    plan_role_arn    = module.oidc_github.plan_role_arn
+    pr_plan_role_arn = module.oidc_github.pr_plan_role_arn
     publish_role_arn = module.oidc_github.publish_role_arn
     web_role_arn     = module.oidc_github.web_role_arn
+    boundary_arn     = module.oidc_github.boundary_arn
   }
 }
 

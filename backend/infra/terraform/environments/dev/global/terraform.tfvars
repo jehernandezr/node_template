@@ -6,6 +6,9 @@ github_repository = "jehernandezr/node_template"
 # One ECR repository per directory under environments/dev/services.
 services = ["billing", "identity", "notifications", "reports", "tasks"]
 
+# Services whose service stack runs real time: the pull request plan role may not read their service state.
+realtime_services = ["notifications"]
+
 # Accounts that promote from dev. Add each one after its global stack exists (first-deploy.md).
 # promotion_account_ids = { staging = "222222222222", prod = "333333333333" }
 promotion_account_ids = {}

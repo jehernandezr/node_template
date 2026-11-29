@@ -1,8 +1,7 @@
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { describe, it } from 'node:test';
-import { TfvarsBlockReader } from '../tfvars-block-reader.mjs';
 import { ScriptRunner } from './utils/script-runner.mjs';
 
 const ENVIRONMENTS = join(
@@ -10,25 +9,54 @@ const ENVIRONMENTS = join(
   'environments',
 );
 
+/** A top-level string or string list of one tfvars file, read with a pattern: enough for these flat files. */
+class FlatTfvars {
+  constructor(file) {
+    this.text = readFileSync(file, 'utf8');
+  }
+
+  string(key) {
+    return new RegExp(`^${key}\\s*=\\s*"([^"]*)"`, 'm').exec(this.text)?.[1];
+  }
+
+  strings(key) {
+    const list =
+      new RegExp(`^${key}\\s*=\\s*\\[([^\\]]*)\\]`, 'm').exec(this.text)?.[1] ??
+      '';
+    return [...list.matchAll(/"([^"]+)"/g)].map(([, value]) => value);
+  }
+}
+
 /** The values of one environment's global stack. */
 class GlobalStackValues {
   constructor(environment) {
     const dir = join(ENVIRONMENTS, environment, 'global');
-    this.backend = new TfvarsBlockReader(
-      readFileSync(join(dir, 'backend.tfvars'), 'utf8'),
-    );
-    this.values = new TfvarsBlockReader(
-      readFileSync(join(dir, 'terraform.tfvars'), 'utf8'),
-    );
-    this.text = readFileSync(join(dir, 'terraform.tfvars'), 'utf8');
-    this.common = new TfvarsBlockReader(
-      readFileSync(join(ENVIRONMENTS, environment, 'common.tfvars'), 'utf8'),
+    this.backend = new FlatTfvars(join(dir, 'backend.tfvars'));
+    this.values = new FlatTfvars(join(dir, 'terraform.tfvars'));
+    this.common = new FlatTfvars(
+      join(ENVIRONMENTS, environment, 'common.tfvars'),
     );
   }
 
   services() {
-    const list = /^services\s*=\s*\[([^\]]*)\]/m.exec(this.text)?.[1] ?? '';
-    return [...list.matchAll(/"([^"]+)"/g)].map(([, service]) => service);
+    return this.values.strings('services');
+  }
+}
+
+/** The services of one environment whose service stack runs real time. */
+class RealtimeServices {
+  constructor(environment) {
+    this.dir = join(ENVIRONMENTS, environment, 'services');
+  }
+
+  services() {
+    return readdirSync(this.dir).filter((service) => {
+      const file = join(this.dir, service, 'terraform.tfvars');
+      return (
+        existsSync(file) &&
+        /^realtime\s*=\s*\{/m.test(readFileSync(file, 'utf8'))
+      );
+    });
   }
 }
 
@@ -70,16 +98,20 @@ describe('global stack values', () => {
       assert.deepEqual(global.services().sort(), services.sort());
     });
 
+    it(`hides from pull request plans the state of every ${environment} service with real time`, () => {
+      assert.deepEqual(
+        global.values.strings('realtime_services').sort(),
+        new RealtimeServices(environment).services().sort(),
+      );
+    });
+
     it(`keeps the ${environment} global state under global/ in the bucket of the account`, () => {
+      assert.equal(global.backend.string('key'), 'global/terraform.tfstate');
       assert.equal(
-        global.backend.topLevelString('key'),
-        'global/terraform.tfstate',
+        global.backend.string('bucket'),
+        global.values.string('state_bucket'),
       );
-      assert.equal(
-        global.backend.topLevelString('bucket'),
-        global.values.topLevelString('state_bucket'),
-      );
-      assert.equal(global.common.topLevelString('environment'), environment);
+      assert.equal(global.common.string('environment'), environment);
     });
   }
 });

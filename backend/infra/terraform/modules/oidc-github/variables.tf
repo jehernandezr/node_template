@@ -1,5 +1,5 @@
 variable "name_prefix" {
-  description = "Prefix for the role names, for example node-template-dev."
+  description = "Prefix for the role and boundary names, for example node-template-dev."
   type        = string
 }
 
@@ -14,7 +14,7 @@ variable "github_repository" {
 }
 
 variable "github_environment" {
-  description = "GitHub environment whose jobs can assume the roles. It is the only identity the trust policy accepts."
+  description = "GitHub environment whose jobs assume the deploy, publish and web roles; the plan role trusts <github_environment>-plan."
   type        = string
 
   validation {
@@ -52,7 +52,7 @@ variable "deploy_policy_arns" {
 }
 
 variable "artifacts_bucket_arn" {
-  description = "ARN of the artifacts bucket (Lambda bundles and mobile builds): the publish role writes it and the deploy role reads it."
+  description = "ARN of the artifacts bucket (Lambda packages and mobile builds): the deploy and publish roles write it."
   type        = string
 }
 
@@ -62,7 +62,7 @@ variable "artifacts_kms_key_arn" {
 }
 
 variable "ecr_repository_arns" {
-  description = "ARNs of the ECR repositories the publish role pushes to. The role cannot create repositories."
+  description = "ARNs of the ECR repositories the deploy role pushes to. The role cannot create repositories."
   type        = list(string)
 }
 
@@ -70,4 +70,43 @@ variable "tags" {
   description = "Tags for the module resources."
   type        = map(string)
   default     = {}
+}
+
+variable "workflows" {
+  description = "Workflow file of each role under .github/workflows: deploy (deploy and plan roles), pr_plan, publish and web. The trust names it through the job_workflow_ref of the subject claim."
+  type = object({
+    deploy  = string
+    pr_plan = string
+    publish = string
+    web     = string
+  })
+  default = {
+    deploy  = "deploy.yml"
+    pr_plan = "plan-pr.yml"
+    publish = "publish-mobile.yml"
+    web     = "publish-web.yml"
+  }
+
+  validation {
+    condition     = alltrue([for file in values(var.workflows) : can(regex("^[A-Za-z0-9_.-]+[.]ya?ml$", file))])
+    error_message = "Each workflow is a file name under .github/workflows, without wildcards."
+  }
+}
+
+variable "main_branch" {
+  description = "Branch whose deploy.yml the deploy and plan roles trust."
+  type        = string
+  default     = "main"
+}
+
+variable "create_pr_plan_role" {
+  description = "Creates the read-only role that pull requests plan with. Only dev sets it."
+  type        = bool
+  default     = false
+}
+
+variable "pr_plan_denied_state_keys" {
+  description = "State object keys the pull request plan role may not read, because they hold the X-Origin-Verify value: the edge state and the service state of each service with real time."
+  type        = list(string)
+  default     = []
 }
