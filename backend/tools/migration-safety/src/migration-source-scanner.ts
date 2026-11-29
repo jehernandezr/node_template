@@ -5,15 +5,21 @@ import type { ScannedMigration } from './scanned-migration.type.js';
 /**
  * Reads migration classes from TypeScript source with the compiler: each class with an `up` method, its `phase`, and
  * the SQL text and method calls its `up` reaches in the same file. It follows the constants and functions of the file
- * that `up` names, resolved by scope with the type checker, and the members of its class that it uses. Concatenated
- * literals and templates whose parts are constants are joined before they are read. SQL that helpers in other files
- * build is not seen.
+ * that `up` names, resolved by scope with the type checker, and the members of its class that it uses. Text built
+ * from constant parts is read whole: concatenation with `+` and `concat`, templates, `join` over an array literal, a
+ * `let` or `var` followed through its `=` and `+=` assignments in source order, and a method name in element access.
+ * Its limits: SQL that a helper in another file builds, text known only at run time, other string or array methods
+ * (such as `replace`, `map` or `String.raw`), and branches or loops, whose assignments are read as if each ran once in
+ * source order.
  */
 export class MigrationSourceScanner {
   private static readonly UP = 'up';
   private static readonly PHASE = 'phase';
   private static readonly PHASE_ENUM = 'MigrationPhase';
   private static readonly SUBSTITUTION = '?';
+  private static readonly CONCAT = 'concat';
+  private static readonly JOIN = 'join';
+  private static readonly JOIN_SEPARATOR = ',';
 
   /**
    * The migration classes of one source file.
@@ -142,7 +148,33 @@ export class MigrationSourceScanner {
         this.textOf(node.right, checker, resolving)
       );
     }
+    if (this.isStringMethodCall(node, MigrationSourceScanner.CONCAT)) {
+      return [node.expression.expression, ...node.arguments]
+        .map((part) => this.textOf(part, checker, resolving))
+        .join('');
+    }
+    if (this.isStringMethodCall(node, MigrationSourceScanner.JOIN)) {
+      const elements = this.elementsOf(
+        node.expression.expression,
+        checker,
+        resolving,
+      );
+      if (elements !== undefined) {
+        const [separator] = node.arguments;
+        return elements.join(
+          separator === undefined
+            ? MigrationSourceScanner.JOIN_SEPARATOR
+            : this.textOf(separator, checker, resolving),
+        );
+      }
+    }
     if (ts.isIdentifier(node)) {
+      const mutable = this.mutableDeclarationOf(node, checker);
+      if (mutable !== undefined) {
+        return resolving.has(mutable)
+          ? MigrationSourceScanner.SUBSTITUTION
+          : this.valueOf(mutable, checker, new Set([...resolving, mutable]));
+      }
       const [target] = this.targetsOf(node, checker);
       if (
         target !== undefined &&
@@ -153,6 +185,92 @@ export class MigrationSourceScanner {
       }
     }
     return MigrationSourceScanner.SUBSTITUTION;
+  }
+
+  /** The texts of the elements of an array literal, directly or through a constant; nothing for any other array. */
+  private elementsOf(
+    node: ts.Node,
+    checker: ts.TypeChecker,
+    resolving: ReadonlySet<ts.Node>,
+  ): string[] | undefined {
+    if (ts.isParenthesizedExpression(node)) {
+      return this.elementsOf(node.expression, checker, resolving);
+    }
+    if (ts.isArrayLiteralExpression(node)) {
+      return node.elements.map((element) =>
+        this.textOf(element, checker, resolving),
+      );
+    }
+    if (ts.isIdentifier(node)) {
+      const [target] = this.targetsOf(node, checker);
+      if (target !== undefined && !resolving.has(target)) {
+        return this.elementsOf(
+          target,
+          checker,
+          new Set([...resolving, target]),
+        );
+      }
+    }
+    return undefined;
+  }
+
+  private isStringMethodCall(
+    node: ts.Node,
+    method: string,
+  ): node is ts.CallExpression & { expression: ts.PropertyAccessExpression } {
+    return (
+      ts.isCallExpression(node) &&
+      ts.isPropertyAccessExpression(node.expression) &&
+      node.expression.name.text === method
+    );
+  }
+
+  /** The `let` or `var` declaration a name refers to, by scope. */
+  private mutableDeclarationOf(
+    node: ts.Identifier,
+    checker: ts.TypeChecker,
+  ): ts.VariableDeclaration | undefined {
+    return checker
+      .getSymbolAtLocation(node)
+      ?.declarations?.find(
+        (declaration): declaration is ts.VariableDeclaration =>
+          ts.isVariableDeclaration(declaration) &&
+          ts.isVariableDeclarationList(declaration.parent) &&
+          (declaration.parent.flags & ts.NodeFlags.Const) === 0,
+      );
+  }
+
+  /**
+   * The text a `let` or `var` ends with when its assignments run in source order: `=` replaces it and `+=` appends to
+   * it, starting from its initializer.
+   */
+  private valueOf(
+    declaration: ts.VariableDeclaration,
+    checker: ts.TypeChecker,
+    resolving: ReadonlySet<ts.Node>,
+  ): string {
+    const symbol = checker.getSymbolAtLocation(declaration.name);
+    let value =
+      declaration.initializer === undefined
+        ? ''
+        : this.textOf(declaration.initializer, checker, resolving);
+    const visit = (node: ts.Node): void => {
+      if (
+        ts.isBinaryExpression(node) &&
+        ts.isIdentifier(node.left) &&
+        checker.getSymbolAtLocation(node.left) === symbol
+      ) {
+        const right = this.textOf(node.right, checker, resolving);
+        if (node.operatorToken.kind === ts.SyntaxKind.EqualsToken) {
+          value = right;
+        } else if (node.operatorToken.kind === ts.SyntaxKind.PlusEqualsToken) {
+          value += right;
+        }
+      }
+      ts.forEachChild(node, visit);
+    };
+    visit(declaration.getSourceFile());
+    return value;
   }
 
   private isConcatenation(node: ts.Node): node is ts.BinaryExpression {
@@ -191,17 +309,29 @@ export class MigrationSourceScanner {
       ) {
         upSql.push(this.textOf(node, checker));
       }
+      if (
+        this.isStringMethodCall(node, MigrationSourceScanner.CONCAT) ||
+        this.isStringMethodCall(node, MigrationSourceScanner.JOIN)
+      ) {
+        upSql.push(this.textOf(node, checker));
+      }
       if (ts.isIdentifier(node)) {
-        if (!this.isDeclaredName(node)) follow(this.targetsOf(node, checker));
+        if (this.isDeclaredName(node)) return;
+        if (this.mutableDeclarationOf(node, checker) !== undefined) {
+          upSql.push(this.textOf(node, checker));
+        }
+        follow(this.targetsOf(node, checker));
         return;
       }
       if (
         ts.isElementAccessExpression(node) &&
         ts.isCallExpression(node.parent) &&
-        node.parent.expression === node &&
-        ts.isStringLiteralLike(node.argumentExpression)
+        node.parent.expression === node
       ) {
-        upCalls.push(node.argumentExpression.text);
+        const method = this.textOf(node.argumentExpression, checker);
+        if (!method.includes(MigrationSourceScanner.SUBSTITUTION)) {
+          upCalls.push(method);
+        }
       }
       if (ts.isPropertyAccessExpression(node)) {
         if (this.isOwner(node.expression, owner)) {

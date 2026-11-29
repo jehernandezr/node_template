@@ -99,12 +99,61 @@ describe('MigrationSafetyCheck', () => {
     ).toEqual([]);
   });
 
+  it('accepts an expansion whose let ends as safe SQL and whose down builds a drop in its own let', () => {
+    expect(
+      check.check([
+        {
+          path: 'm.ts',
+          text: [
+            'export class AddNotes2 {',
+            '  async up(q) {',
+            "    let sql = 'ALTER TABLE tasks ';",
+            "    sql += 'ADD COLUMN notes text';",
+            '    await q.query(sql);',
+            '  }',
+            '  async down(q) {',
+            "    let sql = 'ALTER TABLE tasks ';",
+            "    sql += 'DROP COLUMN notes';",
+            '    await q.query(sql);',
+            '  }',
+            '}',
+          ].join('\n'),
+        },
+      ]),
+    ).toEqual([]);
+  });
+
   it.each([
     [
       "await q.query('ALTER TABLE tasks ' + 'DROP COLUMN notes');",
       'DROP COLUMN',
     ],
     ["await q['dropColumn']('tasks', 'notes');", 'DROP COLUMN'],
+    [
+      "let sql = 'ALTER TABLE tasks '; sql += 'DROP COLUMN notes'; await q.query(sql);",
+      'DROP COLUMN',
+    ],
+    [
+      "let sql; sql = 'ALTER TABLE tasks DROP COLUMN notes'; await q.query(sql);",
+      'DROP COLUMN',
+    ],
+    [
+      "await q.query(['ALTER TABLE tasks', 'DROP COLUMN notes'].join(' '));",
+      'DROP COLUMN',
+    ],
+    [
+      "const parts = ['ALTER TABLE tasks', 'DROP COLUMN notes']; await q.query(parts.join(' '));",
+      'DROP COLUMN',
+    ],
+    [
+      "await q.query('ALTER TABLE tasks '.concat('DROP COLUMN notes'));",
+      'DROP COLUMN',
+    ],
+    ["const M = 'dropColumn'; await q[M]('tasks', 'notes');", 'DROP COLUMN'],
+    [
+      "const M = 'drop' + 'Column'; await q[M]('tasks', 'notes');",
+      'DROP COLUMN',
+    ],
   ])('rejects %s in an expansion', (statement, kind) => {
     expect(
       check.check([
