@@ -1,0 +1,398 @@
+import assert from 'node:assert/strict';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { afterEach, beforeEach, describe, it } from 'node:test';
+import { CommandStubs } from './utils/command-stubs.mjs';
+
+const DIGEST = `sha256:${'a'.repeat(64)}`;
+const SHA256 = 'b'.repeat(64);
+const SERVICES = ['fixture-fargate', 'fixture-lambda', 'fixture-mixed'];
+const CLUSTER = 'arn:aws:ecs:us-east-1:123456789012:cluster/fixture-dev';
+const SMOKE_SECRET =
+  'arn:aws:secretsmanager:us-east-1:123456789012:secret:fixture-dev/smoke';
+
+function task(role) {
+  return {
+    cluster_arn: CLUSTER,
+    subnet_ids: ['subnet-a'],
+    security_group_ids: ['sg-a'],
+    task_role_arn: `arn:aws:iam::123456789012:role/${role}`,
+    execution_role_arn: `arn:aws:iam::123456789012:role/${role}-execution`,
+    log_group_name: `/ecs/fixture-dev/${role}`,
+    cpu: 256,
+    memory: 512,
+    environment: { AWS_REGION: 'us-east-1' },
+    secrets: {},
+  };
+}
+
+function outputs(values) {
+  return JSON.stringify(
+    Object.fromEntries(
+      Object.entries(values).map(([key, value]) => [key, { value }]),
+    ),
+  );
+}
+
+function changes(entries) {
+  return {
+    resource_changes: Object.entries(entries).map(([address, actions]) => ({
+      address,
+      change: { actions },
+    })),
+  };
+}
+
+/** A deploy of the fixture environment where fixture-mixed plays identity: signing keys, seed and smoke account. */
+class FixtureDeploy {
+  stubs = new CommandStubs();
+
+  constructor() {
+    this.manifest = this.stubs.write('manifest.json', {
+      commit: 'abc1234',
+      services: Object.fromEntries(
+        SERVICES.map((service) => [
+          service,
+          { digest: DIGEST, sha256: SHA256 },
+        ]),
+      ),
+    });
+    this.preview = join(this.stubs.dir, 'preview');
+  }
+
+  withDefaults() {
+    this.stubs
+      .on('aws', '^sts get-caller-identity', '123456789012\n')
+      .on('aws', '^ecr describe-images', `${DIGEST}\n`)
+      .on('aws', '^s3api head-object .*Metadata.sha256', `${SHA256}\n`)
+      .on('aws', '^s3api head-object .*VersionId', 'v1\n')
+      .on('aws', '^secretsmanager list-secret-version-ids', '0\n')
+      .on('aws', '^elbv2 describe-target-health', '0\n')
+      .on(
+        'terraform',
+        'output -json @.*services/fixture-mixed/base/',
+        outputs({
+          migrate_task: task('fixture-mixed-migrate'),
+          one_off_task: task('fixture-mixed-one-off'),
+          seed_task: task('fixture-mixed-one-off'),
+          signing_keys_task: {
+            ...task('fixture-mixed-one-off'),
+            environment: {
+              IDENTITY_SIGNING_KEYS_SECRET_ARN: 'arn:aws:secretsmanager:keys',
+            },
+          },
+          smoke_account_secret_arn: SMOKE_SECRET,
+        }),
+      )
+      .on(
+        'terraform',
+        'output -json @.*/base/',
+        outputs({
+          migrate_task: task('migrate'),
+          one_off_task: task('one-off'),
+          seed_task: null,
+          signing_keys_task: null,
+          smoke_account_secret_arn: null,
+        }),
+      )
+      .on(
+        'terraform',
+        'stacks/service output -json',
+        outputs({
+          ecs_services: {
+            api: {
+              name: 'fixture-api',
+              target_group_arn: 'arn:aws:elasticloadbalancing:tg/api',
+            },
+          },
+        }),
+      )
+      .on(
+        'terraform',
+        'stacks/edge output -json',
+        outputs({ api_base_url: 'https://api.dev.example.test' }),
+      )
+      .on('terraform', '^-chdir=\\S+ show -json', JSON.stringify(changes({})));
+    return this;
+  }
+
+  writePreview(labels, entries = {}) {
+    for (const label of labels) {
+      this.stubs.write(`preview/${label}.changes.json`, {
+        changes: Object.entries(entries).map(([address, actions]) => ({
+          address,
+          actions,
+        })),
+      });
+    }
+  }
+
+  allLabels() {
+    return [
+      'global',
+      'network',
+      'edge',
+      ...SERVICES.flatMap((service) => [
+        `services-${service}-base`,
+        `services-${service}`,
+      ]),
+    ];
+  }
+
+  run(mode, env = {}) {
+    return this.stubs.run('deploy-environment.sh', ['dev', mode], {
+      MANIFEST: this.manifest,
+      ECR_PREFIX: 'fixture-dev',
+      ARTIFACTS_BUCKET: 'fixture-artifacts',
+      PREVIEW_DIR: this.preview,
+      PLAN_DIR: join(this.stubs.dir, 'plans'),
+      ARTIFACTS_DIR: join(this.stubs.dir, 'artifacts'),
+      ...env,
+    });
+  }
+}
+
+function indexOf(log, pattern) {
+  const index = log.findIndex((line) => pattern.test(line));
+  assert.notEqual(index, -1, `no line matches ${pattern}`);
+  return index;
+}
+
+function assertInOrder(log, patterns) {
+  let from = 0;
+  for (const pattern of patterns) {
+    const index = log.findIndex((line, at) => at >= from && pattern.test(line));
+    assert.notEqual(index, -1, `no line matches ${pattern} after line ${from}`);
+    from = index + 1;
+  }
+}
+
+const APPLY = /^\+ terraform \S+ apply /;
+
+describe('deploy-environment.sh dry run', () => {
+  let deploy;
+  beforeEach(() => {
+    deploy = new FixtureDeploy();
+  });
+  afterEach(() => deploy.stubs.remove());
+
+  it('with empty state orders service-base, signing-keys, migrate and service, then the smoke account, the seed and the suite', () => {
+    deploy.withDefaults().writePreview(deploy.allLabels());
+
+    const { status, stderr, log } = deploy.run('deploy');
+
+    assert.equal(status, 0, stderr);
+    assertInOrder(log, [
+      /^> aws ecr describe-images/,
+      /^> terraform \S+stacks\/network plan /,
+      /^\+ terraform \S+stacks\/network apply /,
+      /^\+ terraform \S+stacks\/edge apply /,
+      /^\+ terraform \S+stacks\/service-base apply .*services-fixture-mixed-base\.tfplan/,
+      /^> aws secretsmanager list-secret-version-ids/,
+      /^\+ aws ecs register-task-definition --cli-input-json file:\/\/fixture-dev-fixture-mixed-signing-keys\.json/,
+      /^\+ aws ecs register-task-definition --cli-input-json file:\/\/fixture-dev-fixture-mixed-migrate\.json/,
+      /^\+ terraform \S+stacks\/service apply .*services-fixture-mixed\.tfplan/,
+      /^> aws ecs wait services-stable --cluster \S+ --services fixture-api/,
+      /^\+ aws secretsmanager put-secret-value --secret-id \S+smoke --secret-string file:\/\//,
+      /^\+ aws ecs register-task-definition --cli-input-json file:\/\/fixture-dev-fixture-mixed-seed\.json/,
+      /^\+ pnpm nx run deploy-smoke:run with SMOKE_BASE_URL=https:\/\/api\.dev\.example\.test/,
+    ]);
+    assert.equal(
+      log.filter((line) => /register-task-definition.*-signing-keys/.test(line))
+        .length,
+      1,
+      'only the service with a signing_keys_task runs signing-keys',
+    );
+    assert.equal(
+      log.filter((line) =>
+        /register-task-definition.*-migrate\.json/.test(line),
+      ).length,
+      SERVICES.length,
+    );
+  });
+
+  it('migrates every service before its service stack and after its service-base', () => {
+    deploy.withDefaults().writePreview(deploy.allLabels());
+
+    const { log } = deploy.run('deploy');
+
+    for (const service of SERVICES) {
+      assertInOrder(log, [
+        new RegExp(
+          `^\\+ terraform \\S+ apply .*services-${service}-base\\.tfplan`,
+        ),
+        new RegExp(`register-task-definition .*fixture-dev-${service}-migrate`),
+        new RegExp(`^\\+ terraform \\S+ apply .*services-${service}\\.tfplan`),
+      ]);
+    }
+  });
+
+  it('writes the smoke account before the seed, through a file and never on the command line', () => {
+    deploy.withDefaults().writePreview(deploy.allLabels());
+
+    const { stdout, log } = deploy.run('deploy');
+
+    assertInOrder(log, [/put-secret-value/, /fixture-mixed-seed/]);
+    assert.doesNotMatch(stdout, /totpSecret|"password"/);
+  });
+
+  it('skips signing-keys when the key container already has a version', () => {
+    deploy.stubs.on('aws', '^secretsmanager list-secret-version-ids', '1\n');
+    deploy.withDefaults().writePreview(deploy.allLabels());
+
+    const { status, log } = deploy.run('deploy');
+
+    assert.equal(status, 0);
+    assert.equal(log.filter((line) => /signing-keys/.test(line)).length, 0);
+  });
+
+  it('stops before an apply whose plan destroys an address the preview did not list', () => {
+    deploy.stubs.on(
+      'terraform',
+      'show -json \\S+network\\.tfplan',
+      JSON.stringify(changes({ 'aws_vpc.main': ['delete', 'create'] })),
+    );
+    deploy.withDefaults().writePreview(deploy.allLabels());
+
+    const { status, stderr, log } = deploy.run('deploy');
+
+    assert.equal(status, 1);
+    assert.match(stderr, /did not list:\n {2}aws_vpc\.main/);
+    assert.equal(
+      log.filter((line) => APPLY.test(line)).length,
+      0,
+      'nothing is applied after the unlisted replacement, and global had no change',
+    );
+  });
+
+  it('applies a destroy the preview listed', () => {
+    deploy.stubs.on(
+      'terraform',
+      'show -json \\S+network\\.tfplan',
+      JSON.stringify(changes({ 'aws_vpc.main': ['delete'] })),
+    );
+    deploy.withDefaults().writePreview(deploy.allLabels());
+    deploy.writePreview(['network'], { 'aws_vpc.main': ['delete'] });
+
+    const { status, log } = deploy.run('deploy');
+
+    assert.equal(status, 0);
+    indexOf(log, /^\+ terraform \S+stacks\/network apply /);
+  });
+
+  it('stops on a digest mismatch before any plan or apply', () => {
+    deploy.stubs.on(
+      'aws',
+      '^ecr describe-images --repository-name fixture-dev/fixture-lambda',
+      `sha256:${'c'.repeat(64)}\n`,
+    );
+    deploy.withDefaults().writePreview(deploy.allLabels());
+
+    const { status, stderr, log } = deploy.run('deploy');
+
+    assert.equal(status, 1);
+    assert.match(stderr, /Digest mismatch for fixture-lambda/);
+    assert.equal(log.filter((line) => /^[>+] terraform/.test(line)).length, 0);
+  });
+
+  it('applies global only when its plan changes something', () => {
+    deploy.withDefaults().writePreview(deploy.allLabels());
+
+    const { log } = deploy.run('deploy');
+
+    indexOf(log, /^> terraform \S+stacks\/global plan /);
+    assert.equal(
+      log.filter((line) => /^\+ terraform \S+stacks\/global apply/.test(line))
+        .length,
+      0,
+    );
+  });
+
+  it('previews every stack read-only, keeps the changes and leaves no plan file', () => {
+    const { status, stderr, log } = deploy.withDefaults().run('preview');
+
+    assert.equal(status, 0, stderr);
+    assert.equal(log.filter((line) => APPLY.test(line)).length, 0);
+    assert.ok(
+      log
+        .filter((line) => / plan /.test(line) && line.startsWith('> terraform'))
+        .every((line) => line.includes('-lock=false')),
+    );
+    const files = readdirSync(deploy.preview).sort();
+    assert.deepEqual(
+      files,
+      deploy
+        .allLabels()
+        .map((label) => `${label}.changes.json`)
+        .sort(),
+    );
+    assert.equal(
+      log.filter((line) =>
+        /register-task-definition|put-secret-value/.test(line),
+      ).length,
+      0,
+    );
+  });
+
+  it('a rollback plans only the service stacks with the commit digests and skips migrate and seed', () => {
+    deploy
+      .withDefaults()
+      .writePreview(SERVICES.map((service) => `services-${service}`));
+
+    const { status, stderr, log } = deploy.run('rollback');
+
+    assert.equal(status, 0, stderr);
+    const planned = log
+      .filter((line) => /^> terraform \S+ plan /.test(line))
+      .map((line) => /stacks\/(\S+) plan/.exec(line)[1]);
+    assert.deepEqual(
+      planned,
+      SERVICES.map(() => 'service'),
+    );
+    assert.equal(
+      log.filter((line) =>
+        /register-task-definition|put-secret-value|stacks\/service-base apply/.test(
+          line,
+        ),
+      ).length,
+      0,
+    );
+    const variables = readFileSync(
+      join(deploy.stubs.dir, 'artifacts', 'fixture-fargate.env'),
+      'utf8',
+    );
+    assert.match(
+      variables,
+      new RegExp(
+        `^TF_VAR_image=123456789012\\.dkr\\.ecr\\.us-east-1\\.amazonaws\\.com/fixture-dev/fixture-fargate@${DIGEST}$`,
+        'm',
+      ),
+    );
+    indexOf(log, /^\+ pnpm nx run deploy-smoke:run/);
+  });
+
+  it('a rollback preview plans only the service stacks', () => {
+    const { status, log } = deploy.withDefaults().run('rollback-preview');
+
+    assert.equal(status, 0);
+    assert.deepEqual(
+      readdirSync(deploy.preview).sort(),
+      SERVICES.map((service) => `services-${service}.changes.json`).sort(),
+    );
+    assert.equal(log.filter((line) => APPLY.test(line)).length, 0);
+  });
+
+  it('leaves no saved plan behind after the applies', () => {
+    deploy.withDefaults().writePreview(deploy.allLabels());
+
+    deploy.run('deploy');
+
+    const plans = join(deploy.stubs.dir, 'plans');
+    assert.deepEqual(
+      existsSync(plans)
+        ? readdirSync(plans).filter((file) => file.endsWith('.tfplan'))
+        : [],
+      [],
+    );
+  });
+});

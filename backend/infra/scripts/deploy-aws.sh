@@ -1,118 +1,129 @@
 #!/usr/bin/env bash
-# Terraform per stack against AWS. The pipeline and people use it, with the same rules.
-#   ENV=dev deploy-aws.sh plan    [all|<stack>]       # plan one stack or all of them, in order
-#   ENV=dev deploy-aws.sh apply   [all|<stack>]       # applies the saved plan: network, platform, data, messaging, edge
-#   ENV=dev deploy-aws.sh destroy [all|<stack>]       # destroy in reverse order
-#   ENV=dev deploy-aws.sh plan    service-base <service>  # what one service needs before it runs: roles,
-#   ENV=dev deploy-aws.sh apply   service-base <service>  # log groups, security groups and one_off_task
+# Terraform per stack against AWS. The pipeline and people use it, with the same rules (ADR 0043).
+#   ENV=dev deploy-aws.sh stacks                          # the shared stacks of the environment, in order
+#   ENV=dev deploy-aws.sh plan    <stack>                 # global, network, platform, data, messaging or edge
+#   ENV=dev deploy-aws.sh apply   <stack>                 # applies the saved plan of that stack and nothing else
+#   ENV=dev deploy-aws.sh destroy <stack>
+#   ENV=dev deploy-aws.sh plan    service-base <service>  # roles, log groups, security groups and one-off tasks
 #   ENV=dev deploy-aws.sh plan    service <service>       # runtime of one service, which reads its service-base
-#   ENV=dev deploy-aws.sh apply   service <service>
-# A service applies service-base first (values in services/<service>/base), then runs its one-off tasks, then
-# plans and applies service (values in services/<service>): planning service reads the applied service-base.
-# plan saves the plan in PLAN_DIR (by default backend/infra/terraform/.plans/<ENV>) and apply
-# applies that file and nothing else: what was reviewed is what is applied. If the state changed
-# since the plan, Terraform rejects the old plan and it has to be planned again. A stack that reads
-# outputs of another one is planned after that other one is applied.
-# Each stack gets environments/<env>/common.tfvars (environment, name_prefix, domain, main_region, regions,
-# web_origins) before its own terraform.tfvars, which never repeats those keys.
-# Variables: ENV (dev), AUTO_APPROVE=1 skips the destroy confirmation, LOCK_TIMEOUT (5m).
-# The artifacts of a service arrive as TF_VAR_image and TF_VAR_lambda_package when planning.
-# Credentials: OIDC in CI, a profile locally.
+# plan saves <label>.tfplan and <label>.changes.json (the changed addresses and actions) in PLAN_DIR, and adds the
+# changes to the job summary. apply applies that saved plan and deletes it; with PREVIEW_DIR it first stops when the
+# plan destroys or replaces an address that $PREVIEW_DIR/<label>.changes.json, the preview of the same stack, did not
+# list. A stack that reads outputs of another one is planned after that other one is applied, so no plan goes stale.
+# Each stack gets environments/<env>/common.tfvars before its own terraform.tfvars, which never repeats those keys.
+# Variables: ENV (dev), PLAN_DIR (the runner's temporary folder by default), PREVIEW_DIR, READ_ONLY=1 plans without
+# the state lock (the read-only plan roles cannot write it), LOCK_TIMEOUT (5m), AUTO_APPROVE=1 skips the destroy
+# confirmation, DRY_RUN=1 prints apply and destroy instead of running them. The artifacts of a service arrive as
+# TF_VAR_image and TF_VAR_lambda_package. Credentials: OIDC in CI, a profile locally.
 set -euo pipefail
 
-TF_DIR="$(cd "$(dirname "$0")/../terraform" && pwd)"
+# shellcheck source=pipeline-common.sh
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/pipeline-common.sh"
+
 ENV="${ENV:-dev}"
-ORDER=(network platform data messaging edge)
-PLAN_DIR="${PLAN_DIR:-$TF_DIR/.plans/$ENV}"
-# Waits for the state lock instead of reading a state half written by another apply.
+ORDER=(global network platform data messaging edge)
+PLAN_DIR="${PLAN_DIR:-${RUNNER_TEMP:-${TMPDIR:-/tmp}}/terraform-plans/$ENV}"
 LOCK_TIMEOUT="${LOCK_TIMEOUT:-5m}"
 
 if [[ "$ENV" == "local" ]]; then
-  echo "There is no Terraform locally: use backend/infra/scripts/local.sh" >&2
+  log "There is no Terraform locally: use backend/infra/scripts/local.sh"
   exit 1
 fi
+require_identifier "environment" "$ENV"
 
-# Stacks of the environment in dependency order.
-stacks_of_env() {
+usage() {
+  log "Usage: ENV=<dev|staging|prod> $0 stacks | <plan|apply|destroy> <stack> | <plan|apply|destroy> <service-base|service> <service>"
+  exit 2
+}
+
+shared_stacks() {
   local stack
   for stack in "${ORDER[@]}"; do
-    [[ -d "$TF_DIR/environments/$ENV/$stack" ]] && echo "$stack"
+    if [[ -d "$TF_ROOT/environments/$ENV/$stack" ]]; then
+      echo "$stack"
+    fi
   done
 }
 
-selected() {
-  case "${1:-all}" in
-    all) stacks_of_env ;;
-    *) echo "$1" ;;
-  esac
+write_summary() {
+  if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
+    cat >> "$GITHUB_STEP_SUMMARY"
+  else
+    cat >&2
+  fi
 }
 
 # $1: stack folder (stacks/<x>), $2: values folder (environments/<env>/<y>), $3: action.
 tf_run() {
-  local code="$TF_DIR/stacks/$1" values="$TF_DIR/environments/$ENV/$2" action=$3
-  local common="$TF_DIR/environments/$ENV/common.tfvars"
-  local plan_file="$PLAN_DIR/${2//\//-}.tfplan"
+  local code="$TF_ROOT/stacks/$1" values="$TF_ROOT/environments/$ENV/$2" action=$3
+  local common="$TF_ROOT/environments/$ENV/common.tfvars"
+  local label="${2//\//-}"
+  local plan_file="$PLAN_DIR/$label.tfplan" changes="$PLAN_DIR/$label.changes.json"
   local file
-  for file in "$common" "$values/terraform.tfvars"; do
+  for file in "$common" "$values/terraform.tfvars" "$values/backend.tfvars"; do
     if [[ ! -f "$file" ]]; then
-      echo "$file does not exist" >&2
+      log "$file does not exist"
       exit 1
     fi
   done
   terraform -chdir="$code" init -input=false -reconfigure -backend-config="$values/backend.tfvars" >/dev/null
   case "$action" in
     plan)
+      local lock=(-lock-timeout="$LOCK_TIMEOUT")
+      [[ "${READ_ONLY:-0}" == "1" ]] && lock=(-lock=false)
       mkdir -p "$PLAN_DIR"
-      terraform -chdir="$code" plan -input=false -lock-timeout="$LOCK_TIMEOUT" \
-        -var-file="$common" -var-file="$values/terraform.tfvars" -out="$plan_file"
+      terraform -chdir="$code" plan -input=false "${lock[@]}" \
+        -var-file="$common" -var-file="$values/terraform.tfvars" -out="$plan_file" >&2
+      terraform -chdir="$code" show -json "$plan_file" > "$PLAN_DIR/$label.show.json"
+      node "$SCRIPTS_DIR/plan-changes-cli.mjs" summary "$PLAN_DIR/$label.show.json" "$changes" "$ENV $2" | write_summary
+      rm -f "$PLAN_DIR/$label.show.json"
       ;;
     apply)
       if [[ ! -f "$plan_file" ]]; then
-        echo "No saved plan in $plan_file. Run first: ENV=$ENV $0 plan" >&2
+        log "No saved plan in $plan_file. Run first: ENV=$ENV $0 plan"
         exit 1
       fi
-      terraform -chdir="$code" apply -input=false -lock-timeout="$LOCK_TIMEOUT" "$plan_file"
+      if [[ -n "${PREVIEW_DIR:-}" ]]; then
+        if [[ ! -f "$PREVIEW_DIR/$label.changes.json" ]]; then
+          log "The preview has no plan of $2: run the preview again"
+          exit 1
+        fi
+        node "$SCRIPTS_DIR/plan-changes-cli.mjs" check "$PREVIEW_DIR/$label.changes.json" "$changes"
+      fi
+      run terraform -chdir="$code" apply -input=false -lock-timeout="$LOCK_TIMEOUT" "$plan_file"
       rm -f "$plan_file"
       ;;
     destroy)
-      terraform -chdir="$code" destroy -input=false -lock-timeout="$LOCK_TIMEOUT" \
+      run terraform -chdir="$code" destroy -input=false -lock-timeout="$LOCK_TIMEOUT" \
         -var-file="$common" -var-file="$values/terraform.tfvars" ${AUTO_APPROVE:+-auto-approve}
       ;;
   esac
 }
 
-run_stacks() {
-  local action=$1 target=${2:-all} stack list
-  list="$(selected "$target")"
-  if [[ "$action" == destroy ]]; then
-    list="$(echo "$list" | awk '{ l[NR] = $0 } END { for (i = NR; i > 0; i--) print l[i] }')"
-  fi
-  for stack in $list; do
-    echo "==> terraform $action $stack ($ENV)"
-    tf_run "$stack" "$stack" "$action"
-  done
-}
-
-# $1: service or service-base, $2: action, $3: service name.
-run_service() {
-  local stack=$1 action=$2 service=${3:?Missing the service name}
-  local values="services/$service"
-  [[ "$stack" == service-base ]] && values="services/$service/base"
-  echo "==> terraform $action $stack $service ($ENV)"
-  tf_run "$stack" "$values" "$action"
-}
-
-action="${1:-plan}"
+action="${1:-}"
 case "$action" in
-  plan | apply | destroy) ;;
-  *)
-    echo "Usage: ENV=<dev|staging|prod> $0 <plan|apply|destroy> [all|<stack>|service-base <service>|service <service>]" >&2
-    exit 1
+  stacks)
+    shared_stacks
+    exit 0
     ;;
+  plan | apply | destroy) ;;
+  *) usage ;;
 esac
 
-if [[ "${2:-}" == service || "${2:-}" == service-base ]]; then
-  run_service "$2" "$action" "${3:-}"
-else
-  run_stacks "$action" "${2:-all}"
-fi
+case "${2:-}" in
+  service-base)
+    require_identifier "service" "${3:-}"
+    echo "==> terraform $action service-base ${3} ($ENV)" >&2
+    tf_run service-base "services/$3/base" "$action"
+    ;;
+  service)
+    require_identifier "service" "${3:-}"
+    echo "==> terraform $action service ${3} ($ENV)" >&2
+    tf_run service "services/$3" "$action"
+    ;;
+  global | network | platform | data | messaging | edge)
+    echo "==> terraform $action $2 ($ENV)" >&2
+    tf_run "$2" "$2" "$action"
+    ;;
+  *) usage ;;
+esac

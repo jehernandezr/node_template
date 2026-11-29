@@ -75,6 +75,11 @@ output "signing_keys_task" {
   value       = local.signing_keys_task
 }
 
+output "seed_task" {
+  description = "Identity only, null otherwise: the task the pipeline runs as seed after the last service, which is one_off_task (ADR 0043)."
+  value       = local.identity ? local.one_off_tasks["one-off"] : null
+}
+
 output "smoke_account_secret_arn" {
   description = "Identity outside prod, null otherwise: the SMOKE_ACCOUNT container the deploy job writes before the seed (ADR 0043)."
   value       = local.smoke_account_enabled ? aws_secretsmanager_secret.smoke_account[0].arn : null

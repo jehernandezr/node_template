@@ -41,6 +41,15 @@ run "worker_runs_worker_entry_point_by_default" {
   }
 }
 
+run "the_apply_waits_for_a_stable_service_with_the_circuit_breaker" {
+  command = plan
+
+  assert {
+    condition     = aws_ecs_service.this.wait_for_steady_state && aws_ecs_service.this.deployment_circuit_breaker[0].enable && aws_ecs_service.this.deployment_circuit_breaker[0].rollback
+    error_message = "A deploy waits for the service to be stable, and ECS rolls back a deployment that does not stabilize."
+  }
+}
+
 run "api_keeps_the_image_command" {
   command = plan
 

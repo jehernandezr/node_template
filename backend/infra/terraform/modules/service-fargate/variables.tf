@@ -336,3 +336,9 @@ variable "tags" {
   type        = map(string)
   default     = {}
 }
+
+variable "wait_for_steady_state" {
+  description = "Whether the apply waits until the ECS service is stable, so a deploy fails while its tasks do not start or turn healthy (ADR 0043)."
+  type        = bool
+  default     = true
+}

@@ -1,7 +1,8 @@
 # shellcheck shell=bash
 # Shared functions of the pipeline scripts. They are loaded with source from scripts
-# that already enable set -euo pipefail. With DRY_RUN=1 each command is printed with the "+ " prefix
-# on stdout instead of running; capture returns "<dry-run>" and shows the command on stderr.
+# that already enable set -euo pipefail. With DRY_RUN=1 each command passed to run is printed with the "+ " prefix
+# on stdout instead of running; capture returns "<dry-run>" and shows the command on stderr. The deploy scripts call
+# their reads directly, so a dry run reads the real state and only skips the writes.
 
 REPO_ROOT="${REPO_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)}"
 SCRIPTS_DIR="$REPO_ROOT/backend/infra/scripts"
@@ -25,18 +26,24 @@ quote_word() {
   fi
 }
 
-# Prints a "+ command ..." line on stdout without running it.
+# Prints a "+ command ..." line on stdout without running it, and appends it to PIPELINE_LOG when that is set.
 dry_print() {
   local line="+" word
   for word in "$@"; do
     line+=" $(quote_word "$word")"
   done
   printf '%s\n' "$line"
+  if [[ -n "${PIPELINE_LOG:-}" ]]; then
+    printf '%s\n' "$line" >> "$PIPELINE_LOG"
+  fi
 }
 
-# Prints free text (pipelines, subshells) with the "+ " prefix.
+# Prints free text (pipelines, subshells) with the "+ " prefix, also to PIPELINE_LOG when that is set.
 dry_text() {
   printf '+ %s\n' "$1"
+  if [[ -n "${PIPELINE_LOG:-}" ]]; then
+    printf '+ %s\n' "$1" >> "$PIPELINE_LOG"
+  fi
 }
 
 # Runs the command or, in DRY_RUN, prints it.

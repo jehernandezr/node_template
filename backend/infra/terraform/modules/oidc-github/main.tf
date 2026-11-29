@@ -238,15 +238,15 @@ locals {
   }]
 
   plan_roles = merge(
-    { plan = { name = "${var.name_prefix}-github-plan", description = "Read-only preview plans from GitHub Actions (${var.github_environment}-plan)", statements = local.plan_statements } },
-    var.create_pr_plan_role ? { pr_plan = { name = "${var.name_prefix}-github-pr-plan", description = "Read-only pull request plans from GitHub Actions", statements = concat(local.plan_statements, local.pr_plan_denied_states) } } : {},
+    { plan = { description = "Read-only preview plans from GitHub Actions (${var.github_environment}-plan)", statements = local.plan_statements } },
+    var.create_pr_plan_role ? { pr_plan = { description = "Read-only pull request plans from GitHub Actions", statements = concat(local.plan_statements, local.pr_plan_denied_states) } } : {},
   )
 }
 
 resource "aws_iam_role" "plan" {
   for_each = local.plan_roles
 
-  name                 = each.value.name
+  name                 = "${var.name_prefix}-github-${replace(each.key, "_", "-")}"
   description          = each.value.description
   assume_role_policy   = local.trust_policies[each.key]
   permissions_boundary = local.boundary_arn

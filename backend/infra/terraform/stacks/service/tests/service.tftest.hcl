@@ -204,6 +204,11 @@ run "reads_the_service_base_outputs_from_remote_state" {
   }
 
   assert {
+    condition     = output.ecs_services["commands"].target_group_arn == null
+    error_message = "A worker has no target group for the pipeline to check."
+  }
+
+  assert {
     condition     = module.worker["commands"].service_name == "identity-commands" && module.realtime[0].service_name == "identity-rt"
     error_message = "Each component keeps the name service-base gave its role and log group."
   }
