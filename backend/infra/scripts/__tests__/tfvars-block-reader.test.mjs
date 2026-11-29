@@ -1,6 +1,19 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { TfvarsBlockReader } from '../tfvars-block-reader.mjs';
+import { ScriptRunner } from './utils/script-runner.mjs';
+
+const PLAN = join(
+  ScriptRunner.scriptsDir,
+  '..',
+  '..',
+  '..',
+  'docs',
+  'plan',
+  'f12-infra-and-deployment.md',
+);
 
 const SAMPLE = `service_name = "fixture-mixed"
 
@@ -141,5 +154,16 @@ describe('TfvarsBlockReader', () => {
   it('fails if a block is not closed', () => {
     const reader = new TfvarsBlockReader('api = {\n  runtime = "fargate"\n');
     assert.throws(() => reader.block('api'), /Unclosed block/);
+  });
+});
+
+describe('TfvarsBlockReader removal', () => {
+  it('stays only while the F12 plan carries its removal to a later cycle', () => {
+    const rows = readFileSync(PLAN, 'utf8')
+      .split('\n')
+      .filter((line) => line.startsWith('|'));
+    const row = rows.find((line) => line.includes('`tfvars-block-reader.mjs`'));
+    assert.ok(row, 'no carried-items row names tfvars-block-reader.mjs');
+    assert.match(row.split('|').at(-2), /F12-\d+/);
   });
 });
