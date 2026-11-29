@@ -15,23 +15,15 @@ workers = {
 }
 
 # Non-secret values. The domains belong to the environment and are adjusted at deploy time.
-# INTERNAL_API_BASE_URLS is required and comes from the deployment: a JSON with the internal address of billing
-# (tenant signup and user quota), notifications (email and welcome), tasks and reports (account
-# deletion) in this environment, for example "{\"billing\":\"http://billing.dev.internal\",
-# \"notifications\":\"http://notifications.dev.internal\",\"tasks\":\"http://tasks.dev.internal\",
-# \"reports\":\"http://reports.dev.internal\"}" on a single line. If any of those URLs is missing, the service
-# does not start.
+# The INTERNAL_API_* variables come from service-base: calls signed with SigV4 through VPC Lattice (ADR 0040).
 environment_variables = {
-  IDENTITY_AUDIENCES  = "api"
-  IDENTITY_MAILER     = "notifications"
-  INTERNAL_API_SIGNER = "hmac"
-  TRUST_PROXY_HOPS    = "2"
+  IDENTITY_AUDIENCES = "api"
+  IDENTITY_MAILER    = "notifications"
+  TRUST_PROXY_HOPS   = "2"
 }
 
 # Secrets this stack generates once, without their values reaching the state (ADR 0041). It also creates the
 # IDENTITY_SIGNING_KEYS container, which the signing-keys task fills, and, outside prod, the SMOKE_ACCOUNT one.
-# INTERNAL_API_SHARED_SECRET has no source in AWS yet: the config requires it while INTERNAL_API_SIGNER is hmac,
-# so a deployed service does not start until internal calls are signed with SigV4 (ADR 0040).
 generated_secrets = [
   "IDENTITY_EMAIL_PEPPER",
   "IDENTITY_TOKEN_PEPPER",

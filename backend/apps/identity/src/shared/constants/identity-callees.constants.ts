@@ -1,0 +1,15 @@
+import { billingContract } from '@contracts/billing';
+import { notificationsContract } from '@contracts/notifications';
+import { reportsContract } from '@contracts/reports';
+import { tasksContract } from '@contracts/tasks';
+
+/**
+ * Services identity calls over the internal API: `SignedInternalHttp` requires the URL of each in
+ * `INTERNAL_API_BASE_URLS`, and the contract export writes them as the `callees` of identity in `topology.json`.
+ */
+export const IDENTITY_CALLEES: readonly string[] = [
+  billingContract.service,
+  notificationsContract.service,
+  tasksContract.service,
+  reportsContract.service,
+];

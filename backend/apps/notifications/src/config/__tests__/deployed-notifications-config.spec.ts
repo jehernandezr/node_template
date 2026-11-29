@@ -7,7 +7,6 @@ import { notificationsConfigSchema } from '../notifications.config.js';
 
 const samples: ConfigEnv = {
   NOTIFICATIONS_EMAIL_PEPPER: randomBytes(32).toString('base64url'),
-  INTERNAL_API_SHARED_SECRET: randomBytes(32).toString('base64url'),
 };
 
 const deployed = (environment: DeployEnvironment): ConfigEnv => ({

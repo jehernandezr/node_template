@@ -7,6 +7,7 @@ import {
   type ServiceDefinition,
 } from '@platform/service';
 import { AppModule } from './app.module.js';
+import { BILLING_CALLEES } from './shared/constants/billing-callees.constants.js';
 import {
   billingConfigSchema,
   type BillingConfig,
@@ -30,10 +31,7 @@ export const billingService: ServiceDefinition<BillingConfig> = {
   internalApi: {
     transport: ServiceInternalTransport.Http,
     http: (config, context) =>
-      new SignedInternalHttp([identityContract.service]).settings(
-        config,
-        context,
-      ),
+      new SignedInternalHttp(BILLING_CALLEES).settings(config, context),
   },
   errorCatalogs: BILLING_ERROR_CATALOGS,
 };

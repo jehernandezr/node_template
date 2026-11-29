@@ -46,7 +46,7 @@ describe('identityService', () => {
     );
 
     expect(Secret.is(config.INTERNAL_API_SHARED_SECRET)).toBe(true);
-    expect(settings?.secret).toBe(config.INTERNAL_API_SHARED_SECRET.reveal());
+    expect(settings?.secret).toBe(config.INTERNAL_API_SHARED_SECRET?.reveal());
     expect(settings?.baseUrls).toEqual(IdentityTestEnvironment.PEERS);
     expect(settings?.signer).toBeUndefined();
   });

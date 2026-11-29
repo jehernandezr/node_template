@@ -5,6 +5,7 @@ import { ConfigValidationError } from '@platform/config';
 import { InMemorySecretSource } from '@platform/config/test-utils';
 import { SchedulingMode } from '@platform/scheduling';
 import { ApiGatewayEventBuilder } from '../../../__tests__/utils/api-gateway-event.builder.js';
+import { LatticeEventBuilder } from '../../../__tests__/utils/lattice-event.builder.js';
 import { ServiceDefinitionBuilder } from '../../../__tests__/utils/service-definition.builder.js';
 import { BootstrapStep } from '../../bootstrap/__tests__/utils/bootstrap-step.enum.js';
 import { FakeNestApplication } from '../../bootstrap/__tests__/utils/fake-nest-application.js';
@@ -18,12 +19,19 @@ describe('LambdaBootstrap', () => {
   const env = { SERVICE_NAME: 'billing' };
   let server: Server;
   let port: number;
+  const received: { method?: string; url?: string; identity?: string }[] = [];
   let steps: BootstrapStep[];
   let app: FakeNestApplication;
   let applications: RecordingApplicationFactory;
 
   beforeAll(async () => {
-    server = createServer((_request, response) => {
+    server = createServer((request, response) => {
+      const identity = request.headers['x-amzn-lattice-identity'];
+      received.push({
+        ...(request.method === undefined ? {} : { method: request.method }),
+        ...(request.url === undefined ? {} : { url: request.url }),
+        ...(typeof identity === 'string' ? { identity } : {}),
+      });
       response.writeHead(200, { 'content-type': 'text/plain' });
       response.end('pong');
     });
@@ -40,6 +48,7 @@ describe('LambdaBootstrap', () => {
   });
 
   beforeEach(() => {
+    received.length = 0;
     steps = [];
     app = new FakeNestApplication(steps, {
       address: () => ({ address: '127.0.0.1', port }),
@@ -110,6 +119,47 @@ describe('LambdaBootstrap', () => {
 
     expect(applications.requests).toHaveLength(2);
     expect(response).toMatchObject({ statusCode: 200 });
+  });
+
+  describe('with a VPC Lattice event', () => {
+    it('forwards an internal call with the caller identity and answers in the Lattice shape', async () => {
+      const handler = LambdaBootstrap.http(definition, { env, applications });
+
+      const response = await handler(
+        LatticeEventBuilder.anInternalCall('billing.invoices.create.v1')
+          .fromRole('nt-dev-tasks-api-task')
+          .withBody('{"input":{}}')
+          .build(),
+      );
+
+      expect(response).toEqual({
+        statusCode: 200,
+        headers: expect.any(Object) as unknown,
+        body: 'pong',
+        isBase64Encoded: false,
+      });
+      expect(received).toEqual([
+        {
+          method: 'POST',
+          url: '/internal/operations/billing.invoices.create.v1',
+          identity: expect.stringContaining(
+            'assumed-role/nt-dev-tasks-api-task/',
+          ) as unknown,
+        },
+      ]);
+    });
+
+    it('answers 404 to a path outside the internal API without starting the service', async () => {
+      const handler = LambdaBootstrap.http(definition, { env, applications });
+
+      const response = await handler(
+        LatticeEventBuilder.aRequest('GET', '/v1/billing/invoices').build(),
+      );
+
+      expect(response.statusCode).toBe(404);
+      expect(applications.requests).toHaveLength(0);
+      expect(received).toHaveLength(0);
+    });
   });
 
   describe('with SECRETS_MAP', () => {

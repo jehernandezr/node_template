@@ -102,7 +102,7 @@ describe('HttpTransport', () => {
         body: sent?.body,
         headers: sent?.headers ?? {},
       }),
-    ).resolves.toBeUndefined();
+    ).resolves.toEqual({});
   });
 
   it('passes the call signal to the fetcher', async () => {

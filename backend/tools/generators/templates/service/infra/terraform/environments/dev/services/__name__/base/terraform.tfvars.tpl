@@ -12,13 +12,13 @@ workers = {
   jobs = {}
 }
 
-# Non-secret values. The deployment provides INTERNAL_API_BASE_URLS, with the internal address of identity.
+# Non-secret values.
+# The INTERNAL_API_* variables come from service-base: calls signed with SigV4 through VPC Lattice (ADR 0040).
 environment_variables = {
-  INTERNAL_API_SIGNER = "hmac"
-  TRUST_PROXY_HOPS    = "2"
+  TRUST_PROXY_HOPS = "2"
 }
 
-# Secrets in Secrets Manager (variable name to ARN). The service config requires INTERNAL_API_SHARED_SECRET.
+# Secrets in Secrets Manager (variable name to ARN).
 secrets = {}
 
 database_access = true

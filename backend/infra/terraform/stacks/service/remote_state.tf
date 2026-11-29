@@ -19,6 +19,9 @@ locals {
     realtime_alb    = null
     files_bucket    = null
     ses             = null
+    lattice         = null
+
+    internal_services = {}
 
     compute_logs_kms_key_arn = null
   }

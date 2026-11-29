@@ -9,7 +9,7 @@ Each secret has one owner stack, listed in [ADR 0041](../adr/0041-secrets-and-da
 
 ## Internal API secret
 
-`INTERNAL_API_SHARED_SECRET` signs internal calls with HMAC when `INTERNAL_API_SIGNER=hmac` (local and tests). It is never created in AWS, where calls are meant to be signed with SigV4 and each service's role ([ADR 0040](../adr/0040-internal-routing-and-authentication.md)), so there is no secret to rotate there. Until that signing is in place, a deployed service still runs with `INTERNAL_API_SIGNER=hmac` and has no source for the secret, so it does not start.
+`INTERNAL_API_SHARED_SECRET` signs and verifies internal calls with HMAC when `INTERNAL_API_SIGNER=hmac` or `INTERNAL_API_AUTH=hmac` (local and tests). It is never created in AWS: there `service-base` sets `INTERNAL_API_SIGNER=sigv4` and `INTERNAL_API_AUTH=iam`, each service signs with its own role and VPC Lattice verifies the caller ([ADR 0040](../adr/0040-internal-routing-and-authentication.md)), so there is no secret to rotate.
 
 With HMAC there is one secret for all services. `INTERNAL_API_SHARED_SECRET_PREVIOUS` holds a second value that incoming calls may still be signed with; nothing is signed with it. A rotation overlaps both values, so the services can be deployed one at a time with no failed call:
 

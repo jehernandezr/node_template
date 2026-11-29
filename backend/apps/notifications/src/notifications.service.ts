@@ -10,6 +10,7 @@ import {
   type ServiceDefinition,
 } from '@platform/service';
 import { AppModule } from './app.module.js';
+import { NOTIFICATIONS_CALLEES } from './shared/constants/notifications-callees.constants.js';
 import {
   notificationsConfigSchema,
   type NotificationsConfig,
@@ -38,10 +39,7 @@ export const notificationsService: ServiceDefinition<NotificationsConfig> = {
   internalApi: {
     transport: ServiceInternalTransport.Http,
     http: (config, context) =>
-      new SignedInternalHttp([identityContract.service]).settings(
-        config,
-        context,
-      ),
+      new SignedInternalHttp(NOTIFICATIONS_CALLEES).settings(config, context),
   },
   errorCatalogs: NOTIFICATIONS_ERROR_CATALOGS,
 };

@@ -23,6 +23,15 @@ export const DATABASE_CONFIG_PATH = 'infra/terraform/database-config.json';
 /** Path of `topology.json`, relative to `backend/`. */
 export const TOPOLOGY_PATH = 'infra/terraform/topology.json';
 
+/** Folder with one application per service, relative to `backend/`. */
+export const APPS_DIR = 'apps';
+
+/** Folder of an application's constants, relative to the application. */
+export const APP_CONSTANTS_DIR = 'src/shared/constants';
+
+/** Suffix of the file where an application declares the services it calls. */
+export const CALLEES_FILE_SUFFIX = '-callees.constants.ts';
+
 /** Folder with one subdirectory per service, relative to `backend/`. */
 export const CONTRACTS_DIR = 'libs/contracts';
 

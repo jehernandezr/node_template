@@ -234,6 +234,15 @@ variable "host_headers" {
   default     = []
 }
 
+variable "lattice" {
+  description = "VPC Lattice target group the service registers its tasks in (ADR 0040), and the ECS infrastructure role that registers them. Null registers none."
+  type = object({
+    target_group_arn        = string
+    infrastructure_role_arn = string
+  })
+  default = null
+}
+
 variable "health_check_path" {
   description = "Target group health check path."
   type        = string

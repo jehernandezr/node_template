@@ -12,7 +12,12 @@ import {
 import { SchedulingMode } from '@platform/scheduling';
 import { ApiGatewayRequestMapper } from '../../lambda/api-gateway-request-mapper.js';
 import { ApiGatewayResponseMapper } from '../../lambda/api-gateway-response-mapper.js';
+import type { ApiGatewayHttpEvent } from '../../lambda/api-gateway-http-event.js';
+import type { ApiGatewayHttpResponse } from '../../lambda/api-gateway-http-response.js';
 import type { LambdaHttpHandler } from '../../lambda/lambda-http-handler.js';
+import { LatticeEventTranslator } from '../../lambda/lattice-event-translator.js';
+import type { LatticeHttpEvent } from '../../lambda/lattice-http-event.js';
+import type { LatticeHttpResponse } from '../../lambda/lattice-http-response.js';
 import { LoopbackForwarder } from '../../lambda/loopback-forwarder.js';
 import type { ServiceDefinition } from '../../service-definition.js';
 import { ServiceBootstrap } from '../bootstrap/service-bootstrap.js';
@@ -22,12 +27,14 @@ import type { LambdaBootstrapOptions } from './lambda-bootstrap-options.js';
  * Startup of a service as a Lambda function. The service is the same HTTP process
  * as always, started only once on loopback per warm container;
  * each event is forwarded to it. No timers of its own, because Lambda
- * freezes the container between invocations. Before the configuration is validated, the variables that
+ * freezes the container between invocations. VPC Lattice events reach it too, for the internal API only: they are
+ * translated to the same request, with the caller identity Lattice authenticated. Before the configuration is validated, the variables that
  * `SECRETS_MAP` names receive the current values of their secrets, once per execution environment.
  */
 export class LambdaBootstrap {
   /**
-   * Returns the function `handler`. The startup, secrets included, happens on the first
+   * Returns the function `handler`, for API Gateway events and for VPC Lattice events under `/internal/operations/`
+   * (any other Lattice path answers 404 without starting the service). The startup, secrets included, happens on the first
    * invocation and is retried if it fails.
    * @param definition Service definition.
    * @param options Bootstrap options and the source of the secrets of `SECRETS_MAP`.
@@ -47,7 +54,21 @@ export class LambdaBootstrap {
       );
       return starting;
     };
-    return async (event) => (await ensureStarted()).forward(event);
+    const lattice = new LatticeEventTranslator();
+    const handle = async (
+      event: ApiGatewayHttpEvent | LatticeHttpEvent,
+    ): Promise<ApiGatewayHttpResponse | LatticeHttpResponse> => {
+      if (!lattice.accepts(event)) {
+        return (await ensureStarted()).forward(event);
+      }
+      if (!lattice.isInternalCall(event)) {
+        return lattice.notFound();
+      }
+      return lattice.toLatticeResponse(
+        await (await ensureStarted()).forward(lattice.toApiGatewayEvent(event)),
+      );
+    };
+    return handle as LambdaHttpHandler;
   }
 
   private static async start(

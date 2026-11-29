@@ -2,6 +2,7 @@ import { BadRequestException, UnauthorizedException } from '@nestjs/common';
 import { FixedClock } from '@platform/kernel/test-utils';
 import { CallOutcome } from '@platform/primitives';
 import { HmacInternalCallAuthenticator } from '../../auth/hmac-internal-call-authenticator.js';
+import { LatticeIdentityAuthenticator } from '../../auth/lattice-identity-authenticator.js';
 import { HmacSigner } from '../../signing/hmac-signer.js';
 import { CallMetaReader } from '../../transport/call-meta-reader.js';
 import { InternalApiRoute } from '../../transport/internal-api-route.js';
@@ -84,6 +85,55 @@ describe('InternalApiController', () => {
 
     await expect(
       controller.handle(OPERATION_ID, body, headers),
+    ).rejects.toBeInstanceOf(UnauthorizedException);
+    expect(router.calls).toHaveLength(0);
+  });
+
+  it('passes the caller service an identity authenticator names to the router', async () => {
+    const router = new StubInternalRouter();
+    const controller = new InternalApiController(
+      router,
+      new LatticeIdentityAuthenticator({
+        rolePrefix: 'nt-dev',
+        callers: ['tasks'],
+      }),
+      new CallMetaReader(),
+    );
+
+    await controller.handle(
+      OPERATION_ID,
+      { input: {} },
+      {
+        ...baseHeaders(),
+        [InternalHeader.LatticeIdentity]:
+          'Principal=arn:aws:sts::123456789012:assumed-role/nt-dev-tasks-api-task/s1; Type=AWS_IAM',
+      },
+    );
+
+    expect(router.calls[0]?.meta.callerService).toBe('tasks');
+  });
+
+  it('rejects a call from a role that is not a caller without calling the router', async () => {
+    const router = new StubInternalRouter();
+    const controller = new InternalApiController(
+      router,
+      new LatticeIdentityAuthenticator({
+        rolePrefix: 'nt-dev',
+        callers: ['tasks'],
+      }),
+      new CallMetaReader(),
+    );
+
+    await expect(
+      controller.handle(
+        OPERATION_ID,
+        { input: {} },
+        {
+          ...baseHeaders(),
+          [InternalHeader.LatticeIdentity]:
+            'Principal=arn:aws:sts::123456789012:assumed-role/nt-dev-billing-api-task/s1; Type=AWS_IAM',
+        },
+      ),
     ).rejects.toBeInstanceOf(UnauthorizedException);
     expect(router.calls).toHaveLength(0);
   });

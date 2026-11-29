@@ -7,10 +7,11 @@ import type { DatabaseConfigExportBuilder } from './database-config-export-build
 import { ExportScope } from './export-constants.js';
 import type { ExportPaths } from './export-paths.js';
 import type { SchemaExportBuilder } from './schema-export-builder.js';
+import type { ServiceCalleesSource } from './service-callees-source.js';
 import type { TopologyBuilder } from './topology-builder.js';
 
 /**
- * Orchestrates the export: loads the contracts, builds the artifacts for the requested scope and hands them to the
+ * Orchestrates the export: loads the contracts and the callees of each application, builds the artifacts for the requested scope and hands them to the
  * writer. The full scope also writes the database configuration keys Terraform checks against.
  */
 export class ContractExporter {
@@ -22,6 +23,7 @@ export class ContractExporter {
     private readonly openApi: OpenApiBuilder,
     private readonly paths: ExportPaths,
     private readonly databaseConfig: DatabaseConfigExportBuilder,
+    private readonly callees: ServiceCalleesSource,
   ) {}
 
   /**
@@ -34,7 +36,10 @@ export class ContractExporter {
     const contracts = await this.registry.load();
     const topology: Artifact = {
       path: this.paths.topology,
-      value: this.topology.build(contracts),
+      value: this.topology.build(
+        contracts,
+        await this.callees.load(contracts.map((contract) => contract.service)),
+      ),
     };
     if (scope === ExportScope.TopologyOnly) {
       return writer.write([topology]);

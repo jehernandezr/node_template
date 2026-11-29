@@ -84,3 +84,27 @@ output "ses_dns_records" {
   description = "SES DNS records you must publish if you do not use route53_zone_id."
   value       = try(module.ses[0].dns_records, null)
 }
+
+output "internal_service_urls" {
+  description = "Base URL of the internal API of each service, https on its VPC Lattice name (ADR 0040). service-base builds INTERNAL_API_BASE_URLS from the entries of its callees. Empty without compute."
+  value       = { for service, lattice in aws_vpclattice_service.internal : service => "https://${lattice.dns_entry[0].domain_name}" }
+}
+
+output "internal_services" {
+  description = "VPC Lattice service of each service: id, arn and the listener its stack adds the /internal/operations/* rule to. Empty without compute."
+  value = {
+    for service, lattice in aws_vpclattice_service.internal : service => {
+      id          = lattice.id
+      arn         = lattice.arn
+      listener_id = aws_vpclattice_listener.internal[service].listener_id
+    }
+  }
+}
+
+output "lattice" {
+  description = "VPC Lattice service network: its id and the role ECS registers Fargate API tasks in Lattice target groups with. Null without compute."
+  value = var.compute_enabled ? {
+    service_network_id      = aws_vpclattice_service_network.internal[0].id
+    ecs_infrastructure_role = aws_iam_role.ecs_lattice[0].arn
+  } : null
+}

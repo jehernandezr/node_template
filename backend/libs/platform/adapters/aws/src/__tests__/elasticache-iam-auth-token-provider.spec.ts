@@ -58,14 +58,18 @@ describe('ElastiCacheIamAuthTokenProvider.sign', () => {
     ],
   ])(
     'matches the SDK presigner (serverless %s)',
-    (serverless, creds, expected) => {
-      const token = provider.sign({ ...identity, serverless }, creds, now);
+    async (serverless, creds, expected) => {
+      const token = await provider.sign(
+        { ...identity, serverless },
+        creds,
+        now,
+      );
       expect(signatureOf(token)).toBe(expected);
     },
   );
 
-  it('is the presigned URL without the scheme, valid for 15 minutes', () => {
-    const token = provider.sign(
+  it('is the presigned URL without the scheme, valid for 15 minutes', async () => {
+    const token = await provider.sign(
       { ...identity, serverless: true },
       temporary,
       now,

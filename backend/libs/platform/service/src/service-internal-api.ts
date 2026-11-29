@@ -1,7 +1,10 @@
 import type { Clock } from '@platform/kernel';
 import type { AwsCredentialsProvider } from '@platform/adapters-aws';
 import type { AppConfig } from '@platform/config';
-import type { InternalRequestSigner } from '@platform/internal-api';
+import type {
+  InternalCallAuthenticator,
+  InternalRequestSigner,
+} from '@platform/internal-api';
 
 /** How an internal call reaches the owner of the operation. */
 export enum ServiceInternalTransport {
@@ -15,12 +18,14 @@ export enum ServiceInternalTransport {
 export interface ServiceInternalHttpSettings {
   /** Base URL per service name. */
   readonly baseUrls: Readonly<Record<string, string>>;
-  /** HMAC secret shared between services. */
-  readonly secret: string;
+  /** HMAC secret shared between services; absent when neither the authentication nor the signer is HMAC. */
+  readonly secret?: string;
   /** HMAC secret of the previous rotation, still accepted on incoming calls. */
   readonly previousSecret?: string;
   /** Outgoing signer; without a value, HMAC with `secret`. The service builds it according to `INTERNAL_API_SIGNER`. */
   readonly signer?: InternalRequestSigner;
+  /** Verifier of incoming calls; without a value, HMAC with `secret`. The service builds it according to `INTERNAL_API_AUTH`. */
+  readonly authenticator?: InternalCallAuthenticator;
   readonly signatureWindowMs?: number;
 }
 

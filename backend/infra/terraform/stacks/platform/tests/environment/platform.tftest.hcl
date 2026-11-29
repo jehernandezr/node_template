@@ -40,4 +40,14 @@ run "plans_with_the_environment_values" {
     condition     = length(module.api_alb) == (var.compute_enabled ? 1 : 0)
     error_message = "Every environment with compute has the internal ALB of the Fargate APIs."
   }
+
+  assert {
+    condition     = length(aws_vpclattice_service.internal) == (var.compute_enabled ? length(var.services) : 0) && alltrue([for service in var.services : !var.compute_enabled || contains(keys(aws_vpclattice_service.internal), service)]) && length(aws_vpclattice_service_network.internal) == (var.compute_enabled ? 1 : 0)
+    error_message = "Every environment with compute has one VPC Lattice service network and one Lattice service per service of its catalog (ADR 0040)."
+  }
+
+  assert {
+    condition     = !var.compute_enabled || length(var.services) > 0
+    error_message = "An environment with compute lists its services, so each one gets a VPC Lattice service for its internal API."
+  }
 }

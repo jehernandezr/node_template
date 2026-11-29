@@ -1,3 +1,4 @@
+import { AppCalleesDiscovery } from './app-callees-discovery.js';
 import { AsyncApiBuilder } from './async-api-builder.js';
 import { ConsoleOutput } from './console-output.js';
 import { ContractExporter } from './contract-exporter.js';
@@ -22,14 +23,16 @@ async function main(args: readonly string[]): Promise<ExitCode> {
   const ownership = new SchemaOwnership();
   const uniqueness = new GlobalUniquenessChecker();
   const topology = new TopologyBuilder(uniqueness);
+  const moduleLoader = new NodeModuleLoader();
   const exporter = new ContractExporter(
-    new ContractsDiscovery(paths, fileSystem, new NodeModuleLoader()),
+    new ContractsDiscovery(paths, fileSystem, moduleLoader),
     new SchemaExportBuilder(ownership, uniqueness),
     topology,
     new AsyncApiBuilder(ownership, topology),
     new OpenApiBuilder(),
     paths,
     new DatabaseConfigExportBuilder(),
+    new AppCalleesDiscovery(paths, fileSystem, moduleLoader),
   );
   const command = new ExportCommand(
     exporter,

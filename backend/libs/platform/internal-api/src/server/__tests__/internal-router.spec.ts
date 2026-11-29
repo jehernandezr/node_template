@@ -3,12 +3,18 @@ import { JsonSafetyChecker } from '../../contract/json-safety-checker.js';
 import { defineOperation, type OperationDefinition } from '@contracts/platform';
 import { context as otelContext } from '@opentelemetry/api';
 import { AsyncLocalStorageContextManager } from '@opentelemetry/context-async-hooks';
+import {
+  InMemorySpanExporter,
+  SimpleSpanProcessor,
+  TracerProvider,
+} from '@opentelemetry/sdk-trace';
 import { CallOutcome } from '@platform/primitives';
-import { TraceContextCodec } from '@platform/observability';
+import { Redactor, TraceContextCodec, Tracing } from '@platform/observability';
 import { z } from 'zod';
 import { ContractRegistry } from '../../contract/contract-registry.js';
 import { InternalApiReason } from '../../contract/internal-api-reason.enum.js';
 import { InternalApiErrorCode } from '../../errors/internal-api-error-code.enum.js';
+import { InternalApiSpanAttribute } from '../internal-api-span-attribute.enum.js';
 import { TraceCapturingHandler } from './utils/trace-capturing-handler.js';
 import { ScriptedHandler } from './utils/scripted-handler.js';
 import { ServerHarness } from './utils/server-harness.js';
@@ -152,6 +158,60 @@ describe('InternalRouter', () => {
       await expect(
         harness.router.handle('stock.reserve.v1', input, harness.meta('k')),
       ).resolves.toEqual(CallOutcome.businessError(ServerHarness.OUT_OF_STOCK));
+    });
+  });
+
+  describe('server span', () => {
+    const exporter = new InMemorySpanExporter();
+    const provider = new TracerProvider({
+      spanProcessors: [new SimpleSpanProcessor({ exporter })],
+    });
+
+    afterAll(async () => {
+      await provider.shutdown();
+    });
+
+    beforeEach(() => {
+      exporter.reset();
+    });
+
+    function harnessWithSpans(): ServerHarness {
+      const harness = new ServerHarness({
+        tracing: new Tracing(new Redactor(), provider.getTracer('test')),
+      });
+      harness.router.register(
+        Reserve,
+        new ScriptedHandler<typeof Reserve>().thenReturn({
+          outcome: success(),
+        }),
+      );
+      return harness;
+    }
+
+    it('handle, authenticated caller service, records it on the span', async () => {
+      const harness = harnessWithSpans();
+
+      await harness.router.handle(
+        'stock.reserve.v1',
+        input,
+        harness.meta('k', { callerService: 'tasks' }),
+      );
+
+      expect(
+        exporter.getFinishedSpans()[0]?.attributes[
+          InternalApiSpanAttribute.CallerService
+        ],
+      ).toBe('tasks');
+    });
+
+    it('handle, caller without a service, leaves the attribute out', async () => {
+      const harness = harnessWithSpans();
+
+      await harness.router.handle('stock.reserve.v1', input, harness.meta('k'));
+
+      expect(exporter.getFinishedSpans()[0]?.attributes).not.toHaveProperty(
+        InternalApiSpanAttribute.CallerService,
+      );
     });
   });
 

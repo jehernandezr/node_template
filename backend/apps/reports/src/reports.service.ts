@@ -10,6 +10,7 @@ import {
   type ServiceDefinition,
 } from '@platform/service';
 import { AppModule } from './app.module.js';
+import { REPORTS_CALLEES } from './shared/constants/reports-callees.constants.js';
 import {
   reportsConfigSchema,
   type ReportsConfig,
@@ -37,11 +38,7 @@ export const reportsService: ServiceDefinition<ReportsConfig> = {
   internalApi: {
     transport: ServiceInternalTransport.Http,
     http: (config, context) =>
-      new SignedInternalHttp([
-        identityContract.service,
-        tasksContract.service,
-        billingContract.service,
-      ]).settings(config, context),
+      new SignedInternalHttp(REPORTS_CALLEES).settings(config, context),
   },
   errorCatalogs: REPORTS_ERROR_CATALOGS,
 };

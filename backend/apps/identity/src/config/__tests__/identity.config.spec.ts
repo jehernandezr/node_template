@@ -29,7 +29,7 @@ describe('identityConfigSchema', () => {
     expect(config.IDENTITY_AUDIENCES).toEqual(['api']);
     expect(config.IDENTITY_MAILER).toBe(IdentityMailerKind.Memory);
     expect(Secret.is(config.INTERNAL_API_SHARED_SECRET)).toBe(true);
-    expect(config.INTERNAL_API_SHARED_SECRET.reveal()).toBe(
+    expect(config.INTERNAL_API_SHARED_SECRET?.reveal()).toBe(
       env['INTERNAL_API_SHARED_SECRET'],
     );
   });

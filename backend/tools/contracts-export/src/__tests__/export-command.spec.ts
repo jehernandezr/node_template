@@ -15,6 +15,7 @@ import { ContractFixtures } from './utils/contract-fixtures.js';
 import { IndentedJsonRenderer } from './utils/indented-json-renderer.js';
 import { InMemoryFileSystem } from './utils/in-memory-file-system.js';
 import { RecordingOutput } from './utils/recording-output.js';
+import { StaticCalleesSource } from './utils/static-callees-source.js';
 import { StaticContractRegistry } from './utils/static-contract-registry.js';
 
 const paths = new ExportPaths('/backend');
@@ -34,6 +35,7 @@ function commandOver(fileSystem: FileSystem, output: Output): ExportCommand {
     new OpenApiBuilder(),
     paths,
     new DatabaseConfigExportBuilder(),
+    new StaticCalleesSource(),
   );
   return new ExportCommand(
     exporter,

@@ -10,6 +10,7 @@ import {
   type ServiceDefinition,
 } from '@platform/service';
 import { AppModule } from './app.module.js';
+import { IDENTITY_CALLEES } from './shared/constants/identity-callees.constants.js';
 import {
   identityConfigSchema,
   type IdentityConfig,
@@ -38,12 +39,7 @@ export const identityService: ServiceDefinition<IdentityConfig> = {
   internalApi: {
     transport: ServiceInternalTransport.Http,
     http: (config, context) =>
-      new SignedInternalHttp([
-        billingContract.service,
-        notificationsContract.service,
-        tasksContract.service,
-        reportsContract.service,
-      ]).settings(config, context),
+      new SignedInternalHttp(IDENTITY_CALLEES).settings(config, context),
   },
   errorCatalogs: IDENTITY_ERROR_CATALOGS,
 };

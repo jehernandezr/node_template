@@ -12,6 +12,8 @@ export interface CallMeta {
    * `Deadline`. The server derives the idempotency lease from it.
    */
   readonly deadline: number;
+  /** Service that made the call, when the server authenticated it by its identity; for audit and traces. */
+  readonly callerService?: string;
   /** Aborted when the attempt expires or the caller cancels. */
   readonly signal?: AbortSignal;
 }

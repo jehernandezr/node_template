@@ -46,11 +46,17 @@ export class TopologyBuilder {
 
   /**
    * The format extends that of `Topology.toJSON()` from `@platform/messaging` with
-   * `owner`, `producers`, `consumer` and `retry`, to derive IAM permissions.
+   * `owner`, `producers`, `consumer` and `retry`, to derive IAM permissions, and with `callees`: the services each
+   * service calls over the internal API, from which the deployment builds its routing and who may call whom.
    * @param contracts Contracts of every service.
+   * @param callees Services each service with an application calls.
    * @returns The topology document.
+   * @throws ExportError if a callee is not a service with a contract, or a service calls itself.
    */
-  build(contracts: readonly ServiceContract[]): JsonObject {
+  build(
+    contracts: readonly ServiceContract[],
+    callees: ReadonlyMap<string, readonly string[]> = new Map(),
+  ): JsonObject {
     this.uniqueness.check(contracts);
     const index = this.indexContracts(contracts);
     const senders = this.sendersOf(contracts, index);
@@ -67,7 +73,31 @@ export class TopologyBuilder {
       topics,
       queues,
       routes: this.routesOf(index),
+      callees: this.calleesOf(contracts, callees),
     };
+  }
+
+  /** Callees of each service by name, sorted; each one must be another service with a contract. */
+  private calleesOf(
+    contracts: readonly ServiceContract[],
+    callees: ReadonlyMap<string, readonly string[]>,
+  ): JsonObject {
+    const known = new Set(contracts.map((contract) => contract.service));
+    const entries = [...callees.entries()].sort(([a], [b]) =>
+      this.compare(a, b),
+    );
+    for (const [service, called] of entries) {
+      for (const callee of called) {
+        if (!known.has(callee) || callee === service) {
+          throw ExportError.forTopology(
+            `${service} calls ${callee}, which is not another service with a contract`,
+          );
+        }
+      }
+    }
+    return Object.fromEntries(
+      entries.map(([service, called]) => [service, this.sorted(called)]),
+    );
   }
 
   /** Route of each event to its topic and of each command to its queue, by type. */

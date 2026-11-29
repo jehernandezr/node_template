@@ -64,6 +64,14 @@ override_data {
       ses          = null
 
       compute_logs_kms_key_arn = "arn:aws:kms:us-east-1:123456789012:key/compute-logs"
+      lattice                  = { service_network_id = "sn-0123", ecs_infrastructure_role = "arn:aws:iam::123456789012:role/nt-dev-ecs-lattice" }
+      internal_services = {
+        for service in ["identity", "tasks", "audit"] : service => {
+          id          = "svc-0${service}"
+          arn         = "arn:aws:vpc-lattice:us-east-1:123456789012:service/svc-0${service}"
+          listener_id = "listener-0${service}"
+        }
+      }
     }
   }
 }
@@ -620,4 +628,147 @@ run "realtime_paths_outside_the_internal_api_are_accepted" {
     condition     = length(module.realtime) == 1
     error_message = "Patterns with a fixed prefix outside /internal reach the realtime rule."
   }
+}
+
+run "a_fargate_api_joins_its_lattice_service_for_internal_calls" {
+  command = plan
+
+  variables {
+    api = { route_prefixes = ["/identity"] }
+  }
+
+  assert {
+    condition     = aws_vpclattice_target_group.internal_api[0].type == "IP" && aws_vpclattice_target_group.internal_api[0].config[0].port == 3000 && aws_vpclattice_target_group.internal_api[0].config[0].vpc_identifier == "vpc-0123456789abcdef0"
+    error_message = "A Fargate API gets an IP target group on its container port in the VPC."
+  }
+
+  assert {
+    condition = (
+      aws_vpclattice_listener_rule.internal_api[0].service_identifier == "svc-0identity" &&
+      aws_vpclattice_listener_rule.internal_api[0].listener_identifier == "listener-0identity" &&
+      aws_vpclattice_listener_rule.internal_api[0].match[0].http_match[0].path_match[0].match[0].prefix == "/internal/operations/"
+    )
+    error_message = "The rule on the listener of its own Lattice service forwards /internal/operations/* only."
+  }
+
+  assert {
+    condition     = aws_vpc_security_group_ingress_rule.api_from_lattice[0].security_group_id == "sg-0identityapi" && aws_vpc_security_group_ingress_rule.api_from_lattice[0].from_port == 3000 && aws_vpc_security_group_ingress_rule.api_from_lattice[0].prefix_list_id == data.aws_ec2_managed_prefix_list.lattice[0].id
+    error_message = "The API security group admits its container port from the Lattice managed prefix list."
+  }
+
+  assert {
+    condition     = data.aws_ec2_managed_prefix_list.lattice[0].name == "com.amazonaws.us-east-1.vpc-lattice"
+    error_message = "The prefix list is the managed one of the region."
+  }
+
+  assert {
+    condition     = one(module.api_fargate[0].lattice_configurations).role_arn == "arn:aws:iam::123456789012:role/nt-dev-ecs-lattice"
+    error_message = "ECS registers the API tasks in the target group with the infrastructure role of the platform stack."
+  }
+
+  assert {
+    condition = (
+      jsondecode(aws_vpclattice_auth_policy.internal_api[0].policy).Statement[0].Condition.ArnLike["aws:PrincipalArn"] == [
+        for caller, called in jsondecode(file("../../topology.json")).callees : "arn:aws:iam::123456789012:role/nt-dev-${caller}-*" if contains(called, "identity")
+      ]
+    )
+    error_message = "The auth policy admits exactly the role name patterns of the services whose callees in topology.json name identity."
+  }
+
+  assert {
+    condition     = length(local.callers) > 0 && jsondecode(aws_vpclattice_auth_policy.internal_api[0].policy).Statement[0].Action == "vpc-lattice-svcs:Invoke" && aws_vpclattice_auth_policy.internal_api[0].resource_identifier == "arn:aws:vpc-lattice:us-east-1:123456789012:service/svc-0identity"
+    error_message = "The policy, on the Lattice service of identity, only grants Invoke."
+  }
+}
+
+run "a_lambda_api_joins_its_lattice_service_with_a_lambda_target" {
+  command = plan
+
+  variables {
+    api = { route_prefixes = ["/identity"] }
+  }
+
+  override_data {
+    target = data.terraform_remote_state.service_base
+    values = {
+      outputs = {
+        service_name = "identity"
+        components = {
+          "api" = {
+            name               = "identity-api"
+            runtime            = "lambda"
+            queue              = null
+            role_arn           = "arn:aws:iam::123456789012:role/nt-dev-identity-api"
+            role_name          = "nt-dev-identity-api"
+            execution_role_arn = null
+            log_group_name     = "/aws/lambda/nt-dev-identity-api"
+            security_group_id  = "sg-0identityapi"
+            environment        = {}
+          }
+        }
+        fargate_environment     = { SERVICE_NAME = "identity", AWS_REGION = "us-east-1" }
+        lambda_environment      = { SERVICE_NAME = "identity" }
+        fargate_secrets         = {}
+        lambda_secret_arns      = []
+        kms_key_arn             = "arn:aws:kms:us-east-1:123456789012:key/compute-logs"
+        data_security_group_ids = ["sg-0clients"]
+        enable_execute_command  = false
+      }
+    }
+  }
+
+  assert {
+    condition     = aws_vpclattice_target_group.internal_api[0].type == "LAMBDA" && aws_vpclattice_target_group.internal_api[0].config[0].lambda_event_structure_version == "V2"
+    error_message = "A Lambda API gets a LAMBDA target group with event structure version 2.0, the one LambdaBootstrap reads."
+  }
+
+  assert {
+    condition     = aws_lambda_permission.internal_api[0].principal == "vpc-lattice.amazonaws.com" && length(aws_vpclattice_target_group_attachment.internal_api) == 1
+    error_message = "Lattice may invoke the function, which is the target of the group."
+  }
+
+  assert {
+    condition     = length(aws_vpc_security_group_ingress_rule.api_from_lattice) == 0
+    error_message = "A function needs no ingress rule: Lattice invokes it through the Lambda API."
+  }
+}
+
+run "an_api_without_its_lattice_service_is_rejected" {
+  command = plan
+
+  variables {
+    service_name = "billing"
+    api          = { route_prefixes = ["/billing"] }
+  }
+
+  override_data {
+    target = data.terraform_remote_state.service_base
+    values = {
+      outputs = {
+        service_name = "billing"
+        components = {
+          "api" = {
+            name               = "billing-api"
+            runtime            = "lambda"
+            queue              = null
+            role_arn           = "arn:aws:iam::123456789012:role/nt-dev-billing-api"
+            role_name          = "nt-dev-billing-api"
+            execution_role_arn = null
+            log_group_name     = "/aws/lambda/nt-dev-billing-api"
+            security_group_id  = "sg-0billingapi"
+            environment        = {}
+          }
+        }
+        fargate_environment     = {}
+        lambda_environment      = {}
+        fargate_secrets         = {}
+        lambda_secret_arns      = []
+        kms_key_arn             = "arn:aws:kms:us-east-1:123456789012:key/compute-logs"
+        data_security_group_ids = []
+        enable_execute_command  = false
+      }
+    }
+  }
+
+  expect_failures = [terraform_data.service_check]
 }

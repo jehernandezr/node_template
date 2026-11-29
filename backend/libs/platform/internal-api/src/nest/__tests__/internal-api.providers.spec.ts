@@ -6,7 +6,12 @@ import { LocalFirstTransport } from '../../transport/local-first-transport.js';
 import { InternalClient } from '../../client/internal-client.js';
 import { ContractRegistry } from '../../contract/contract-registry.js';
 import { InternalApiErrorCode } from '../../errors/internal-api-error-code.enum.js';
-import { InMemoryProcessedOperationStore } from '../../__tests__/utils/index.js';
+import {
+  InMemoryProcessedOperationStore,
+  RecordingRequestSigner,
+} from '../../__tests__/utils/index.js';
+import { InternalCallAuthenticator } from '../../auth/internal-call-authenticator.js';
+import { LatticeIdentityAuthenticator } from '../../auth/lattice-identity-authenticator.js';
 import { InternalRouter } from '../../server/internal-router.js';
 import { InternalApiModule } from '../internal-api.module.js';
 import { InternalTransportKind } from '../internal-transport-kind.enum.js';
@@ -75,6 +80,53 @@ describe('InternalApiModule wiring', () => {
             transport: InternalTransportKind.Http,
             processedStore: InMemoryProcessedOperationStore,
             operations: [],
+          }),
+        ],
+      }).compile(),
+    ).rejects.toMatchObject({
+      code: InternalApiErrorCode.InvalidConfiguration,
+    });
+  });
+
+  it('verifies incoming calls with the given authenticator and needs no secret with a signer', async () => {
+    const authenticator = new LatticeIdentityAuthenticator({
+      rolePrefix: 'nt-dev',
+      callers: ['tasks'],
+    });
+    const ref = await Test.createTestingModule({
+      imports: [
+        InternalApiPlatformTestingModule,
+        InternalApiModule.forRoot({
+          transport: InternalTransportKind.Http,
+          processedStore: InMemoryProcessedOperationStore,
+          operations: [],
+          http: {
+            baseUrls: HTTP_OPTIONS.baseUrls,
+            authenticator,
+            signer: new RecordingRequestSigner(),
+          },
+        }),
+      ],
+    }).compile();
+
+    expect(ref.get(InternalCallAuthenticator, { strict: false })).toBe(
+      authenticator,
+    );
+  });
+
+  it('fails to start without the secret when an authenticator is missing', async () => {
+    await expect(
+      Test.createTestingModule({
+        imports: [
+          InternalApiPlatformTestingModule,
+          InternalApiModule.forRoot({
+            transport: InternalTransportKind.Http,
+            processedStore: InMemoryProcessedOperationStore,
+            operations: [],
+            http: {
+              baseUrls: HTTP_OPTIONS.baseUrls,
+              signer: new RecordingRequestSigner(),
+            },
           }),
         ],
       }).compile(),

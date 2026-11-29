@@ -7,6 +7,7 @@ import {
   type ServiceDefinition,
 } from '@platform/service';
 import { AppModule } from './app.module.js';
+import { __NAME___CALLEES } from './shared/constants/__name__-callees.constants.js';
 import {
   __nameCamel__ConfigSchema,
   type __Name__Config,
@@ -29,10 +30,7 @@ export const __nameCamel__Service: ServiceDefinition<__Name__Config> = {
   internalApi: {
     transport: ServiceInternalTransport.Http,
     http: (config, context) =>
-      new SignedInternalHttp([identityContract.service]).settings(
-        config,
-        context,
-      ),
+      new SignedInternalHttp(__NAME___CALLEES).settings(config, context),
   },
   errorCatalogs: __NAME___ERROR_CATALOGS,
 };
