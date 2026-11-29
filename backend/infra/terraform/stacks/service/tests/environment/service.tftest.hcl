@@ -89,6 +89,11 @@ run "plans_with_the_environment_values" {
   }
 
   assert {
+    condition     = alltrue([for key, service in output.ecs_services : service.target_group_arn == null if !contains(["api", "realtime"], key)])
+    error_message = "Workers have no target group for the pipeline to check (ADR 0043)."
+  }
+
+  assert {
     condition     = var.service_name != "tasks" || (var.environment == "dev") == (length(module.api_lambda) == 1)
     error_message = "tasks runs its API on Lambda in dev and on Fargate elsewhere, so both runtimes stay in acceptance (ADR 0039)."
   }

@@ -49,6 +49,11 @@ run "plans_with_the_environment_values" {
   }
 
   assert {
+    condition     = (output.seed_task != null) == (var.service_name == "identity") && (output.signing_keys_task != null) == (var.service_name == "identity")
+    error_message = "Only identity gives the pipeline a seed task and a signing-keys task (ADR 0043)."
+  }
+
+  assert {
     condition     = alltrue([for version in values(aws_secretsmanager_secret_version.generated) : version.secret_string == null && version.secret_string_wo_version == 1])
     error_message = "No generated secret value reaches the plan or the state: each one is written once through a write-only attribute (ADR 0041)."
   }
