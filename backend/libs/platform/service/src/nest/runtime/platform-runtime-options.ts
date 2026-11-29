@@ -3,6 +3,7 @@ import type { ConfigEnv } from '@platform/config';
 import type { EnvelopePublisher } from '@platform/messaging';
 import type { TelemetryHandle } from '@platform/observability';
 import type { SchedulingMode } from '@platform/scheduling';
+import type { QueueConsumption } from './queue-consumption.enum.js';
 
 /** Which infrastructure adapters are registered. */
 export interface RuntimeAdapters {
@@ -28,8 +29,8 @@ export interface PlatformRuntimeOptions {
   /** `SchedulingMode.InProcess` by default. */
   readonly schedulingMode?: SchedulingMode;
   /**
-   * Polls the SQS queues of the service's contract, as the worker does. It needs `adapters.aws`; `false` by default, so
-   * an API process or a one-off task consumes nothing.
+   * How the process consumes the SQS queues of the service's contract. It needs `adapters.aws`;
+   * `QueueConsumption.None` by default, so an API process or a one-off task consumes nothing.
    */
-  readonly consumeQueues?: boolean;
+  readonly queueConsumption?: QueueConsumption;
 }

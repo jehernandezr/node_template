@@ -1,6 +1,7 @@
 import type { DynamicModule, NestApplicationOptions } from '@nestjs/common';
 import type { ServiceDefinition } from '../../service-definition.js';
 import { ServiceDefinitionValidator } from '../../service-definition-validator.js';
+import { QueueConsumption } from '../runtime/queue-consumption.enum.js';
 import { ServiceHostModule } from '../runtime/service-host.module.js';
 import { NestServiceApplicationFactory } from './nest-service-application-factory.js';
 import { ProcessTermination } from './process-termination.js';
@@ -8,7 +9,10 @@ import { RunningService, type ServiceAddress } from './running-service.js';
 import type { ServiceApplicationFactory } from './service-application-factory.js';
 import type { ServiceBootstrapOptions } from './service-bootstrap-options.js';
 
-/** Startup of a service process. `main.ts` calls `http`, `worker.ts` calls `worker` and a one-off entry calls `task`. */
+/**
+ * Startup of a service process. `main.ts` calls `http`, `worker.ts` calls `worker`, a one-off entry calls `task` and
+ * `LambdaBootstrap.consumer` calls `consumer`.
+ */
 export class ServiceBootstrap {
   private static readonly DEFAULT_PORT = 3000;
   private static readonly DEFAULT_HOST = '0.0.0.0';
@@ -60,7 +64,11 @@ export class ServiceBootstrap {
     definition: ServiceDefinition,
     options: ServiceBootstrapOptions = {},
   ): Promise<RunningService> {
-    return ServiceBootstrap.withoutHttp(definition, options, true);
+    return ServiceBootstrap.withoutHttp(
+      definition,
+      options,
+      QueueConsumption.Poll,
+    );
   }
 
   /**
@@ -73,16 +81,39 @@ export class ServiceBootstrap {
     definition: ServiceDefinition,
     options: ServiceBootstrapOptions = {},
   ): Promise<RunningService> {
-    return ServiceBootstrap.withoutHttp(definition, options, false);
+    return ServiceBootstrap.withoutHttp(
+      definition,
+      options,
+      QueueConsumption.None,
+    );
+  }
+
+  /**
+   * Process without an HTTP server that handles the batches Lambda delivers from the queue of `QUEUE_URL`: it polls
+   * nothing, and its `SqsLambdaHandler` takes each batch.
+   * @param definition Service definition.
+   * @param options Shutdown options.
+   * @returns The running service.
+   * @throws InvalidServiceDefinitionError if `QUEUE_URL` does not name a queue of the contract.
+   */
+  static consumer(
+    definition: ServiceDefinition,
+    options: ServiceBootstrapOptions = {},
+  ): Promise<RunningService> {
+    return ServiceBootstrap.withoutHttp(
+      definition,
+      options,
+      QueueConsumption.Deliveries,
+    );
   }
 
   private static async withoutHttp(
     definition: ServiceDefinition,
     options: ServiceBootstrapOptions,
-    consumeQueues: boolean,
+    queueConsumption: QueueConsumption,
   ): Promise<RunningService> {
     const app = await ServiceBootstrap.applications(options).worker(
-      ServiceBootstrap.host(definition, options, consumeQueues),
+      ServiceBootstrap.host(definition, options, queueConsumption),
       ServiceBootstrap.NEST_OPTIONS,
     );
     return new RunningService(
@@ -111,7 +142,7 @@ export class ServiceBootstrap {
   private static host(
     definition: ServiceDefinition,
     options: ServiceBootstrapOptions,
-    consumeQueues = false,
+    queueConsumption = QueueConsumption.None,
   ): DynamicModule {
     new ServiceDefinitionValidator().validate(definition);
     return ServiceHostModule.forService(definition, {
@@ -126,7 +157,7 @@ export class ServiceBootstrap {
       ...(options.schedulingMode === undefined
         ? {}
         : { schedulingMode: options.schedulingMode }),
-      consumeQueues,
+      queueConsumption,
       ...(options.overrides === undefined
         ? {}
         : { overrides: options.overrides }),

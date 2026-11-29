@@ -20,7 +20,11 @@ import {
   DatabaseTokenProvider,
   ShardScope,
 } from '@platform/persistence';
-import { RdsIamDatabaseTokenProvider } from '@platform/adapters-aws';
+import {
+  RdsIamDatabaseTokenProvider,
+  SqsDeliveryProcessor,
+  SqsLambdaHandler,
+} from '@platform/adapters-aws';
 import { PlacedTenantVerifier } from '../../../messaging/placed-tenant-verifier.js';
 import { TenantShardDeliveryContext } from '../../../messaging/tenant-shard-delivery-context.js';
 import { AppConfig } from '@platform/config';
@@ -58,6 +62,7 @@ import {
 import type { Provider } from '@nestjs/common';
 import { ServiceDefinitionBuilder } from '../../../__tests__/utils/index.js';
 import { HealthModule } from '../../health/health.module.js';
+import { QueueConsumption } from '../queue-consumption.enum.js';
 import { KernelModule } from '@platform/kernel/nest';
 import { PlatformRuntimeModule } from '../platform-runtime.module.js';
 import { ImportedModules, RuntimeProbeRecorded } from './utils/index.js';
@@ -194,19 +199,19 @@ describe('PlatformRuntimeModule', () => {
         .build();
       const consumersOf = (
         aws: boolean,
-        consumeQueues?: boolean,
+        queueConsumption?: QueueConsumption,
         env: Record<string, string> = {},
       ) =>
         ImportedModules.of(
           PlatformRuntimeModule.forService(definition, {
             env,
             adapters: { valkey: false, aws },
-            ...(consumeQueues === undefined ? {} : { consumeQueues }),
+            ...(queueConsumption === undefined ? {} : { queueConsumption }),
           }),
         );
 
       it('polls each queue with AWS, after the scheduler and before health, so the pollers stop first', () => {
-        const modules = consumersOf(true, true);
+        const modules = consumersOf(true, QueueConsumption.Poll);
         const consumers = modules.flatMap((module, index) =>
           module === SqsConsumerModule ? [index] : [],
         );
@@ -221,7 +226,7 @@ describe('PlatformRuntimeModule', () => {
       });
 
       it('polls only the queue of QUEUE_URL, as a deployed worker per queue does', () => {
-        const modules = consumersOf(true, true, {
+        const modules = consumersOf(true, QueueConsumption.Poll, {
           QUEUE_URL:
             'https://sqs.us-east-1.amazonaws.com/123456789012/dev-runtime-probe-second',
           MESSAGING_NAME_PREFIX: 'dev',
@@ -234,10 +239,37 @@ describe('PlatformRuntimeModule', () => {
 
       it.each([
         ['an API process', true, undefined],
-        ['a process without AWS', false, true],
-      ])('polls nothing in %s', (_, aws, consumeQueues) => {
-        expect(consumersOf(aws, consumeQueues)).not.toContain(
+        ['a process without AWS', false, QueueConsumption.Poll],
+      ])('polls nothing in %s', (_, aws, queueConsumption) => {
+        expect(consumersOf(aws, queueConsumption)).not.toContain(
           SqsConsumerModule,
+        );
+      });
+
+      it('gives a consumer function the handler of the queue of QUEUE_URL alone, without a poller', () => {
+        const runtime = PlatformRuntimeModule.forService(definition, {
+          env: {
+            QUEUE_URL:
+              'https://sqs.us-east-1.amazonaws.com/123456789012/dev-runtime-probe-second',
+            MESSAGING_NAME_PREFIX: 'dev',
+          },
+          adapters: { valkey: false, aws: true },
+          queueConsumption: QueueConsumption.Deliveries,
+        });
+
+        expect(
+          ImportedModules.of(runtime).filter(
+            (module) => module === SqsConsumerModule,
+          ),
+        ).toHaveLength(1);
+        expect(
+          ImportedModules.find(runtime, SqsConsumerModule)?.exports,
+        ).toEqual([SqsDeliveryProcessor, SqsLambdaHandler]);
+      });
+
+      it('rejects a consumer function without QUEUE_URL', () => {
+        expect(() => consumersOf(true, QueueConsumption.Deliveries)).toThrow(
+          InvalidServiceDefinitionError,
         );
       });
     });

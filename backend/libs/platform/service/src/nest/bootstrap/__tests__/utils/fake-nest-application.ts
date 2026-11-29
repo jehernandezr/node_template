@@ -18,7 +18,21 @@ export class FakeNestApplication {
   constructor(
     private readonly steps: BootstrapStep[],
     private readonly server: unknown,
+    private readonly providers: ReadonlyMap<unknown, unknown> = new Map(),
   ) {}
+
+  /**
+   * A provider the test gave the double.
+   * @param token Its token.
+   * @returns The provider.
+   * @throws Error if the test gave none for the token.
+   */
+  get(token: unknown): unknown {
+    if (!this.providers.has(token)) {
+      throw new Error('the fake application has no such provider');
+    }
+    return this.providers.get(token);
+  }
 
   listen(port: number | string, host?: string): Promise<void> {
     this.steps.push(BootstrapStep.Listen);

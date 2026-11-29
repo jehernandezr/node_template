@@ -7,7 +7,7 @@ import type { ServiceHttpOptions } from './service-http-options.js';
 /** Options of `ServiceBootstrap.http`, `ServiceBootstrap.worker` and `ServiceBootstrap.task`; the entry point decides whether queues are polled. */
 export interface ServiceBootstrapOptions extends Omit<
   ServiceHostOptions,
-  'env' | 'consumeQueues'
+  'env' | 'queueConsumption'
 > {
   /** `process.env` by default. */
   readonly env?: ConfigEnv;

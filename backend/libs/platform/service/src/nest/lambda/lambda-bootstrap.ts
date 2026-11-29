@@ -2,6 +2,7 @@ import {
   AwsClientFactory,
   awsConfigSchema,
   SecretsManagerSecretSource,
+  SqsLambdaHandler,
 } from '@platform/adapters-aws';
 import {
   type ConfigEnv,
@@ -15,6 +16,7 @@ import { ApiGatewayResponseMapper } from '../../lambda/api-gateway-response-mapp
 import type { ApiGatewayHttpEvent } from '../../lambda/api-gateway-http-event.js';
 import type { ApiGatewayHttpResponse } from '../../lambda/api-gateway-http-response.js';
 import type { LambdaHttpHandler } from '../../lambda/lambda-http-handler.js';
+import type { LambdaSqsHandler } from '../../lambda/lambda-sqs-handler.js';
 import { LatticeEventTranslator } from '../../lambda/lattice-event-translator.js';
 import type { LatticeHttpEvent } from '../../lambda/lattice-http-event.js';
 import type { LatticeHttpResponse } from '../../lambda/lattice-http-response.js';
@@ -28,8 +30,9 @@ import type { LambdaBootstrapOptions } from './lambda-bootstrap-options.js';
  * as always, started only once on loopback per warm container;
  * each event is forwarded to it. No timers of its own, because Lambda
  * freezes the container between invocations. VPC Lattice events reach it too, for the internal API only: they are
- * translated to the same request, with the caller identity Lattice authenticated. Before the configuration is validated, the variables that
- * `SECRETS_MAP` names receive the current values of their secrets, once per execution environment.
+ * translated to the same request, with the caller identity Lattice authenticated. A consumer function starts the
+ * service without HTTP and hands each SQS batch to its `SqsLambdaHandler`. Before the configuration is validated, the
+ * variables that `SECRETS_MAP` names receive the current values of their secrets, once per execution environment.
  */
 export class LambdaBootstrap {
   /**
@@ -44,16 +47,9 @@ export class LambdaBootstrap {
     definition: ServiceDefinition,
     options: LambdaBootstrapOptions = {},
   ): LambdaHttpHandler {
-    let starting: Promise<LoopbackForwarder> | undefined;
-    const ensureStarted = (): Promise<LoopbackForwarder> => {
-      starting ??= LambdaBootstrap.start(definition, options).catch(
-        (error: unknown) => {
-          starting = undefined;
-          throw error;
-        },
-      );
-      return starting;
-    };
+    const ensureStarted = LambdaBootstrap.startedOnce(() =>
+      LambdaBootstrap.start(definition, options),
+    );
     const lattice = new LatticeEventTranslator();
     const handle = async (
       event: ApiGatewayHttpEvent | LatticeHttpEvent,
@@ -69,6 +65,52 @@ export class LambdaBootstrap {
       );
     };
     return handle as LambdaHttpHandler;
+  }
+
+  /**
+   * Returns the function `consumer`, for the SQS event source of the queue of `QUEUE_URL`: it answers each batch with
+   * the ids of the messages that must come back as `batchItemFailures`. The startup, secrets included, happens on the
+   * first invocation and is retried if it fails.
+   * @param definition Service definition.
+   * @param options Bootstrap options and the source of the secrets of `SECRETS_MAP`.
+   * @returns The Lambda handler.
+   */
+  static consumer(
+    definition: ServiceDefinition,
+    options: LambdaBootstrapOptions = {},
+  ): LambdaSqsHandler {
+    const ensureStarted = LambdaBootstrap.startedOnce(() =>
+      LambdaBootstrap.startConsumer(definition, options),
+    );
+    return async (event) => (await ensureStarted()).handle(event);
+  }
+
+  private static startedOnce<T>(start: () => Promise<T>): () => Promise<T> {
+    let starting: Promise<T> | undefined;
+    return () => {
+      starting ??= start().catch((error: unknown) => {
+        starting = undefined;
+        throw error;
+      });
+      return starting;
+    };
+  }
+
+  private static async startConsumer(
+    definition: ServiceDefinition,
+    options: LambdaBootstrapOptions,
+  ): Promise<SqsLambdaHandler> {
+    const { secrets, ...bootstrap } = options;
+    const running = await ServiceBootstrap.consumer(definition, {
+      ...bootstrap,
+      env: await LambdaBootstrap.withSecrets(
+        options.env ?? process.env,
+        secrets,
+      ),
+      schedulingMode: options.schedulingMode ?? SchedulingMode.External,
+      termination: null,
+    });
+    return running.app.get(SqsLambdaHandler, { strict: false });
   }
 
   private static async start(

@@ -10,3 +10,9 @@ export const handler = LambdaBootstrap.http(reportsService, {
   telemetry,
   http: { configurer: new HttpApplicationSetup() },
 });
+
+/** Reports queue consumer on Lambda: a `consumers` entry of the service tfvars uses this handler for the queue of its QUEUE_URL. */
+export const consumer = LambdaBootstrap.consumer(reportsService, {
+  env: process.env,
+  telemetry,
+});

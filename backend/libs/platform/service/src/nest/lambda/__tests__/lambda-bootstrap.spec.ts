@@ -1,6 +1,9 @@
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import type { AbstractHttpAdapter } from '@nestjs/core';
+import { SqsLambdaHandler, SqsPoller } from '@platform/adapters-aws';
+import { reportsContract } from '@platform/adapters-aws/test-utils';
+import { SqsConsumerModule } from '@platform/adapters-aws/nest';
 import { ConfigValidationError } from '@platform/config';
 import { InMemorySecretSource } from '@platform/config/test-utils';
 import { SchedulingMode } from '@platform/scheduling';
@@ -12,7 +15,9 @@ import { FakeNestApplication } from '../../bootstrap/__tests__/utils/fake-nest-a
 import { ModuleTree } from '../../bootstrap/__tests__/utils/module-tree.js';
 import { RecordingApplicationFactory } from '../../bootstrap/__tests__/utils/recording-application-factory.js';
 import { RecordingHttpConfigurer } from '../../bootstrap/__tests__/utils/recording-http-configurer.js';
+import { InvalidServiceDefinitionError } from '../../../errors/invalid-service-definition.error.js';
 import { LambdaBootstrap } from '../lambda-bootstrap.js';
+import { ReportQueueHandler } from './utils/report-queue-handler.js';
 
 describe('LambdaBootstrap', () => {
   const definition = ServiceDefinitionBuilder.aDefinition('billing').build();
@@ -223,6 +228,85 @@ describe('LambdaBootstrap', () => {
         handler(ApiGatewayEventBuilder.aRequest().build()),
       ).rejects.toBeInstanceOf(ConfigValidationError);
       expect(applications.requests).toEqual([]);
+    });
+  });
+
+  describe('consumer', () => {
+    const reports = ServiceDefinitionBuilder.aDefinition('reports')
+      .with({ contract: reportsContract })
+      .build();
+    const consumerEnv = {
+      SERVICE_NAME: 'reports',
+      AWS_REGION: 'us-east-1',
+      MESSAGING_NAME_PREFIX: 'dev',
+      QUEUE_URL:
+        'https://sqs.us-east-1.amazonaws.com/123456789012/dev-reports-work',
+    };
+    let queue: ReportQueueHandler;
+
+    beforeEach(() => {
+      queue = new ReportQueueHandler();
+      app = new FakeNestApplication(
+        steps,
+        undefined,
+        new Map([[SqsLambdaHandler, queue.handler]]),
+      );
+      applications = new RecordingApplicationFactory(app);
+    });
+
+    it('hands an SQS batch to the handler of its queue and reports the failed message ids as partial failures', async () => {
+      const consumer = LambdaBootstrap.consumer(reports, {
+        env: consumerEnv,
+        applications,
+      });
+
+      const response = await consumer({
+        Records: [
+          queue.record('m-1', 'r-1'),
+          queue.record('m-2', 'fail-2'),
+          queue.record('m-3', 'r-3'),
+          queue.record('m-4', 'fail-4'),
+        ],
+      });
+
+      expect(response).toEqual({
+        batchItemFailures: [
+          { itemIdentifier: 'm-2' },
+          { itemIdentifier: 'm-4' },
+        ],
+      });
+    });
+
+    it('starts the service once, without HTTP, a poller or its own jobs', async () => {
+      const consumer = LambdaBootstrap.consumer(reports, {
+        env: consumerEnv,
+        applications,
+      });
+
+      await consumer({ Records: [queue.record('m-1', 'r-1')] });
+      await consumer({ Records: [queue.record('m-2', 'r-2')] });
+
+      const tree = new ModuleTree(applications.requests[0]?.module);
+      expect(applications.requests).toHaveLength(1);
+      expect(applications.requests[0]?.adapter).toBeUndefined();
+      expect(app.listened).toEqual([]);
+      expect(tree.reaches(SqsConsumerModule)).toBe(true);
+      expect(tree.reaches(SqsPoller)).toBe(false);
+      expect(tree.valuesOf('mode')).toContain(SchedulingMode.External);
+    });
+
+    it('fails to start without the QUEUE_URL of the queue it handles', async () => {
+      const withoutQueue = Object.fromEntries(
+        Object.entries(consumerEnv).filter(([name]) => name !== 'QUEUE_URL'),
+      );
+      const consumer = LambdaBootstrap.consumer(reports, {
+        env: withoutQueue,
+        applications,
+      });
+
+      await expect(
+        consumer({ Records: [queue.record('m-1', 'r-1')] }),
+      ).rejects.toBeInstanceOf(InvalidServiceDefinitionError);
     });
   });
 });
