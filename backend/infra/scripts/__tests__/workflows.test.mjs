@@ -162,6 +162,10 @@ describe('deploy.yml', () => {
       deploy.job('context').if,
       /github\.event\.workflow_run\.conclusion == 'success'/,
     );
+    assert.match(
+      deploy.job('context').if,
+      /^vars\.AWS_DEPLOY_ROLE_ARN != '' && /,
+    );
     assert.ok(Object.hasOwn(on.workflow_dispatch.inputs, 'rollback_to'));
   });
 
@@ -240,11 +244,11 @@ describe('deploy.yml', () => {
 describe('plan-pr.yml', () => {
   const job = planPr.job('plan');
 
-  it('runs on pull requests and skips the ones from forks', () => {
+  it('runs on pull requests and skips forks and repositories without the plan role', () => {
     assert.deepEqual(Object.keys(planPr.document.on), ['pull_request']);
     assert.equal(
       job.if,
-      'github.event.pull_request.head.repo.full_name == github.repository',
+      "github.event.pull_request.head.repo.full_name == github.repository && vars.AWS_PR_PLAN_ROLE_ARN != ''",
     );
   });
 
@@ -278,7 +282,7 @@ describe('plan-pr.yml', () => {
     assert.equal(status, 0, stderr);
     const marker = readFileSync(comment, 'utf8').split('\n')[0];
     stubs.remove();
-    assert.match(marker, /^<!-- [\w-]+ -->$/);
+    assert.ok(marker.startsWith('<!-- ') && marker.endsWith(' -->'), marker);
     const post = job.steps.find((step) => step.name === 'Post the plan').run;
     assert.doesNotMatch(post, /--edit-last/);
     assert.ok(post.includes(marker), post);

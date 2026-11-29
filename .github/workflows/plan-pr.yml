@@ -1,6 +1,7 @@
 # Plans against dev the stacks a pull request changes and posts their changes as a comment (ADR 0043). It assumes
 # only the read-only pull request plan role, whose trust accepts pull requests through this workflow, and skips
-# pull requests from forks, which get no OIDC token. edge and the state of a service with real time hold
+# pull requests from forks, which get no OIDC token, and repositories without AWS_PR_PLAN_ROLE_ARN, which have no
+# AWS account to plan against yet. edge and the state of a service with real time hold
 # X-Origin-Verify, which that role may not read: they are not planned here, and the preview after the merge plans
 # every stack.
 name: Plan PR
@@ -22,7 +23,7 @@ concurrency:
 jobs:
   plan:
     name: Plan against dev
-    if: github.event.pull_request.head.repo.full_name == github.repository
+    if: github.event.pull_request.head.repo.full_name == github.repository && vars.AWS_PR_PLAN_ROLE_ARN != ''
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
