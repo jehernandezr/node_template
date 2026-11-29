@@ -25,7 +25,7 @@ ADR 0007 (typed messaging, CloudEvents), ADR 0008 (sagas), ADR 0023 (idempotency
 ## Events as contract
 
 - CloudEvents 1.0 with a versioned type: `identity.user.registered.v1`. <!-- id: backend-messaging-idempotency.7 -->
-- New optional field: same version. Incompatible change: `v2` in parallel until consumers migrate, then `v1` is retired in a later change; `contracts-export:compat` rejects removing a version that a queue of the base or new topology still consumes or sends. <!-- id: backend-messaging-idempotency.8 -->
+- New optional field: same version. Incompatible change: `v2` in parallel until consumers migrate, then `v1` is retired in a later change; `contracts-export:compat` rejects removing an event version that a queue of the base or new topology still consumes, by name or through a filterless subscription to its topic, and a command version that a service still sends. <!-- id: backend-messaging-idempotency.8 -->
 - The consumer ignores unknown fields. The producer never removes a published field or changes its meaning. <!-- id: backend-messaging-idempotency.9 -->
 - No unnecessary personal data; only the id if looking it up is cheap and safe. <!-- id: backend-messaging-idempotency.10 -->
 - A change in `backend/libs/contracts` regenerates the front Dart in the same change. <!-- id: backend-messaging-idempotency.11 -->

@@ -46,7 +46,7 @@ export class TopologyBuilder {
 
   /**
    * The format extends that of `Topology.toJSON()` from `@platform/messaging` with
-   * `owner`, `producers`, `consumer` and `retry`, to derive IAM permissions, and with `callees`: the services each
+   * `owner`, `producers` (per queue and per command route), `consumer` and `retry`, to derive IAM permissions, and with `callees`: the services each
    * service calls over the internal API, from which the deployment builds its routing and who may call whom.
    * @param contracts Contracts of every service.
    * @param callees Services each service with an application calls.
@@ -72,7 +72,7 @@ export class TopologyBuilder {
       formatVersion: TOPOLOGY_FORMAT_VERSION,
       topics,
       queues,
-      routes: this.routesOf(index),
+      routes: this.routesOf(index, senders),
       callees: this.calleesOf(contracts, callees),
     };
   }
@@ -100,8 +100,11 @@ export class TopologyBuilder {
     );
   }
 
-  /** Route of each event to its topic and of each command to its queue, by type. */
-  private routesOf(index: ContractIndex): JsonObject[] {
+  /** Route of each event to its topic and of each command to its queue with the services that send it, by type. */
+  private routesOf(
+    index: ContractIndex,
+    senders: ReadonlyMap<string, ReadonlySet<string>>,
+  ): JsonObject[] {
     const toTopics = [...index.topics.values()].flatMap(
       ({ service, value: topic }) =>
         topic.events.map((event) => ({
@@ -119,6 +122,7 @@ export class TopologyBuilder {
         target: queue.name,
         targetKind: TargetKind.Queue,
         owner: service,
+        producers: this.sorted(senders.get(command.type) ?? []),
       })),
     );
     return [...toTopics, ...toQueues].sort((a, b) =>

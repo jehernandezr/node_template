@@ -6,7 +6,7 @@ import { InMemoryFileSystem } from './utils/in-memory-file-system.js';
 describe('ContractSnapshotLoader', () => {
   const loader = new ContractSnapshotLoader();
 
-  it('reads the versions of every contract and the queues and command routes of the topology', async () => {
+  it('reads the versions of every contract and the queues, command routes and event topics of the topology', async () => {
     const snapshot = await loader.load(
       ContractTrees.of(
         [
@@ -37,6 +37,11 @@ describe('ContractSnapshotLoader', () => {
                 { topic: 'tasks-events' },
               ],
             },
+            {
+              name: 'audit-billing',
+              consumer: 'audit',
+              subscriptions: [{ topic: 'billing-events', filterTypes: [] }],
+            },
           ],
           routes: [
             {
@@ -46,6 +51,12 @@ describe('ContractSnapshotLoader', () => {
             },
             {
               type: 'billing.usage.record.v1',
+              target: 'billing-usage',
+              targetKind: 'queue',
+              producers: ['tasks'],
+            },
+            {
+              type: 'billing.usage.record.v0',
               target: 'billing-usage',
               targetKind: 'queue',
             },
@@ -68,17 +79,33 @@ describe('ContractSnapshotLoader', () => {
         name: 'billing-usage',
         consumer: 'billing',
         producers: ['tasks'],
-        filterTypes: [],
+        subscriptions: [],
       },
       {
         name: 'reports-finance',
         consumer: 'reports',
         producers: [],
-        filterTypes: ['billing.invoice.paid.v1'],
+        subscriptions: [
+          { topic: 'billing-events', filterTypes: ['billing.invoice.paid.v1'] },
+          { topic: 'tasks-events', filterTypes: [] },
+        ],
+      },
+      {
+        name: 'audit-billing',
+        consumer: 'audit',
+        producers: [],
+        subscriptions: [{ topic: 'billing-events', filterTypes: [] }],
       },
     ]);
-    expect([...snapshot.commandQueues]).toEqual([
-      ['billing.usage.record.v1', 'billing-usage'],
+    expect([...snapshot.commandRoutes]).toEqual([
+      [
+        'billing.usage.record.v1',
+        { queue: 'billing-usage', producers: ['tasks'] },
+      ],
+      ['billing.usage.record.v0', { queue: 'billing-usage', producers: null }],
+    ]);
+    expect([...snapshot.eventTopics]).toEqual([
+      ['billing.invoice.paid.v1', 'billing-events'],
     ]);
   });
 
@@ -95,7 +122,8 @@ describe('ContractSnapshotLoader', () => {
     expect(snapshot).toEqual({
       contracts: [],
       queues: [],
-      commandQueues: new Map(),
+      commandRoutes: new Map(),
+      eventTopics: new Map(),
     });
   });
 });

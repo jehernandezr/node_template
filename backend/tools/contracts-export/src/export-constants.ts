@@ -9,7 +9,7 @@ export const EXPORT_FORMAT_VERSION = 2;
 export const ASYNCAPI_VERSION = '3.0.0';
 
 /** Format version of `topology.json`. Terraform and LocalStack read it. */
-export const TOPOLOGY_FORMAT_VERSION = 1;
+export const TOPOLOGY_FORMAT_VERSION = 2;
 
 /** Path of `asyncapi.json`, relative to `backend/`. Its `$ref` entries point to each `contract.json`. */
 export const ASYNCAPI_PATH = 'libs/contracts/asyncapi.json';

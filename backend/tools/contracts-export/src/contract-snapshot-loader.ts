@@ -1,4 +1,5 @@
 import type {
+  CommandRoute,
   ContractSnapshot,
   ContractVersions,
   TopologyQueue,
@@ -24,6 +25,7 @@ interface ExportedTopology {
     readonly consumer: string;
     readonly producers?: readonly string[];
     readonly subscriptions?: readonly {
+      readonly topic: string;
       readonly filterTypes?: readonly string[];
     }[];
   }[];
@@ -31,12 +33,14 @@ interface ExportedTopology {
     readonly type: string;
     readonly target: string;
     readonly targetKind: string;
+    readonly producers?: readonly string[];
   }[];
 }
 
-/** Target kind of a command route in `topology.json`. */
+/** Target kind of a route in `topology.json`. */
 enum RouteTargetKind {
   Queue = 'queue',
+  Topic = 'topic',
 }
 
 /** Reads the exported contracts and the topology of one version of the `backend/` tree. */
@@ -44,7 +48,8 @@ export class ContractSnapshotLoader {
   /**
    * Loads every `contract.json` under the contracts folder and `topology.json`.
    * @param tree Version of the tree to read.
-   * @returns The snapshot; a service without an exported contract and a missing topology count as empty.
+   * @returns The snapshot; a service without an exported contract and a missing topology count as empty, and a
+   *   command route without `producers` has null producers.
    */
   async load(tree: SourceTree): Promise<ContractSnapshot> {
     const services = await tree.listDirectories(CONTRACTS_DIR);
@@ -62,19 +67,29 @@ export class ContractSnapshotLoader {
     const topology = JSON.parse(
       (await tree.read(TOPOLOGY_PATH)) ?? '{}',
     ) as ExportedTopology;
+    const routes = topology.routes ?? [];
     return {
       contracts,
       queues: (topology.queues ?? []).map((queue): TopologyQueue => ({
         name: queue.name,
         consumer: queue.consumer,
         producers: queue.producers ?? [],
-        filterTypes: (queue.subscriptions ?? []).flatMap(
-          (subscription) => subscription.filterTypes ?? [],
-        ),
+        subscriptions: (queue.subscriptions ?? []).map((subscription) => ({
+          topic: subscription.topic,
+          filterTypes: subscription.filterTypes ?? [],
+        })),
       })),
-      commandQueues: new Map(
-        (topology.routes ?? [])
+      commandRoutes: new Map(
+        routes
           .filter((route) => route.targetKind === RouteTargetKind.Queue)
+          .map((route): [string, CommandRoute] => [
+            route.type,
+            { queue: route.target, producers: route.producers ?? null },
+          ]),
+      ),
+      eventTopics: new Map(
+        routes
+          .filter((route) => route.targetKind === RouteTargetKind.Topic)
           .map((route) => [route.type, route.target]),
       ),
     };
