@@ -1,5 +1,7 @@
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { TerminationSignal } from '../../termination-signal.enum.js';
 
@@ -11,7 +13,8 @@ export interface ChildProcessEnd {
 
 /**
  * Runs `failing-shutdown-process.ts` in a real Node process through `tsx`, so the test sees what the process prints
- * before it exits, which a process double cannot show.
+ * before it exits, which a process double cannot show. The child gets a temporary folder of its own for the `tsx`
+ * cache, removed once it ends.
  */
 export class TerminationChildProcess {
   static readonly FAILURE = 'shutdown timed out in the child process';
@@ -29,6 +32,18 @@ export class TerminationChildProcess {
   async terminate(
     signal: TerminationSignal = TerminationSignal.Terminate,
   ): Promise<ChildProcessEnd> {
+    const temporary = mkdtempSync(join(tmpdir(), 'termination-child-'));
+    try {
+      return await this.run(signal, temporary);
+    } finally {
+      rmSync(temporary, { recursive: true, force: true });
+    }
+  }
+
+  private async run(
+    signal: TerminationSignal,
+    temporary: string,
+  ): Promise<ChildProcessEnd> {
     const child = spawn(
       process.execPath,
       [
@@ -37,7 +52,11 @@ export class TerminationChildProcess {
         TerminationChildProcess.SCRIPT,
         TerminationChildProcess.FAILURE,
       ],
-      { cwd: __dirname, stdio: ['ignore', 'pipe', 'pipe'] },
+      {
+        cwd: __dirname,
+        env: { ...process.env, TMPDIR: temporary },
+        stdio: ['ignore', 'pipe', 'pipe'],
+      },
     );
     let stderr = '';
     child.stderr.setEncoding('utf8');
