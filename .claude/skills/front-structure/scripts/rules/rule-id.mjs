@@ -18,4 +18,6 @@ export class RuleId {
   static PUBSPEC_CARET_VERSION = 'pubspec-caret-version';
   static INLINE_COMMENT = 'inline-comment';
   static MOCK_LIBRARY = 'mock-library';
+  static ANDROID_MANIFEST = 'android-manifest';
+  static ANDROID_RELEASE_SIGNING = 'android-release-signing';
 }

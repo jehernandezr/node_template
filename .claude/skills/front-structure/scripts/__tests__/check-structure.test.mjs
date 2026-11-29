@@ -105,4 +105,24 @@ describe('check-structure', () => {
     assert.equal(result.status, 2);
     assert.match(result.stderr, /Unknown mode/);
   });
+
+  it('--all fails with an Android main manifest without the INTERNET permission', () => {
+    repo.current.write(
+      'front/apps/mobile/android/app/src/main/AndroidManifest.xml',
+      '<manifest><application android:allowBackup="false"/></manifest>\n',
+    );
+    const result = repo.current.runCheck('--all');
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /android-manifest/);
+  });
+
+  it('--all fails with an Android app build that signs with the debug key', () => {
+    repo.current.write(
+      'front/apps/mobile/android/app/build.gradle.kts',
+      'signingConfig = signingConfigs.getByName("debug")\n',
+    );
+    const result = repo.current.runCheck('--all');
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /android-release-signing/);
+  });
 });

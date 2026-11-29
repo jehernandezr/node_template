@@ -8,10 +8,14 @@ export interface ScannedMigration {
   readonly phase: MigrationPhase;
   /**
    * Text of every string and template literal its `up` method reaches in the same file: inside `up`, in the
-   * constants and functions of the file it names and in the members of its class it uses through `this` or the
-   * class name. A template substitution reads as `?`.
+   * constants and functions it names, resolved by scope, and in the members of its class it uses through `this` or
+   * the class name. A concatenation or template also reads as one text with its constant parts joined; a part that
+   * is not constant reads as `?`.
    */
   readonly upSql: readonly string[];
-  /** Names of the methods called on an object other than `this` along the same code, such as `dropColumn`. */
+  /**
+   * Names of the methods called on an object other than `this` along the same code, such as `dropColumn`, also
+   * through element access with a literal key.
+   */
   readonly upCalls: readonly string[];
 }

@@ -24,7 +24,7 @@ Everything that reaches a client can be recovered by whoever holds it. The UI hi
 - **Cryptography:** never homemade. Hashing with `package:crypto` only when it is really needed on the client; passwords are not hashed on the client. <!-- id: front-security.9 -->
 - **Dependencies:** every new package with an exact version, maintained and with a compatible license. Before a release, `pubspec.lock` is checked with `osv-scanner`, and no warning is silenced without a written justification. <!-- id: front-security.10 -->
 - **Biometrics or second factor:** only with the official plugin (`local_auth`) behind a port, not with a custom `MethodChannel`. <!-- id: front-security.11 -->
-- **Platform:** `android:allowBackup="false"` in the mobile app manifest, and no permissions the feature does not use. <!-- id: front-security.12 -->
+- **Platform:** `android:allowBackup="false"` and the `INTERNET` permission in the main manifest of the mobile app, and no permissions the feature does not use. A release build is signed only with the upload keystore, never with the debug key. <!-- id: front-security.12 -->
 
 ## Example
 

@@ -20,7 +20,7 @@ describe('TopologyBuilder', () => {
       const topology = builder.build(ContractFixtures.tasksMessaging());
 
       expect(topology).toMatchObject({
-        formatVersion: 1,
+        formatVersion: 2,
         topics: [
           {
             name: 'tasks-events',
@@ -60,6 +60,7 @@ describe('TopologyBuilder', () => {
             target: 'reports-commands',
             targetKind: 'queue',
             owner: 'reports',
+            producers: ['tasks'],
           },
           {
             type: 'tasks.task.deleted.v1',
@@ -179,6 +180,23 @@ describe('TopologyBuilder', () => {
       expect(
         queues.find((q) => q['name'] === 'payments-commands'),
       ).toMatchObject({ producers: ['audit', 'orders'] });
+    });
+
+    it('records the senders of each command on its route, and none on an event route', () => {
+      const routes = topology['routes'] as Obj[];
+
+      expect(
+        routes
+          .filter((r) => r['kind'] === 'command')
+          .map((r) => [r['type'], r['producers']]),
+      ).toEqual([
+        ['payments.payment.charge.v1', ['audit', 'orders']],
+        ['payments.payment.purge.v1', []],
+        ['payments.payment.refund.v1', ['audit']],
+      ]);
+      expect(
+        routes.filter((r) => r['kind'] === 'event' && 'producers' in r),
+      ).toEqual([]);
     });
 
     it('sorts routes by type and keeps the default retry and dead letter', () => {

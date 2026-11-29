@@ -2,6 +2,9 @@ name: Mobile release
 
 # Android release builds need gen_snapshot, which Flutter only publishes for
 # x86_64 hosts (flutter/flutter#168980). That is why they are built here and not on Linux ARM64 machines.
+# The upload keystore lives in the mobile-release environment, which only main and mobile-v* tags reach;
+# without it the build fails instead of signing with the debug key. The signed .aab goes to the artifacts
+# bucket of dev; publishing to the stores is not automated.
 on:
   workflow_dispatch:
   push:
@@ -18,8 +21,10 @@ concurrency:
 jobs:
   android:
     name: Android (APK and AAB)
+    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/mobile-v')
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    environment: mobile-release
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -40,8 +45,6 @@ jobs:
           flutter-version: ${{ steps.flutter-version.outputs.version }}
           cache: true
 
-      # Without these secrets the release is signed with the debug key: good for testing,
-      # not for publishing to the Play Store.
       - name: Prepare signing
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -50,10 +53,11 @@ jobs:
           KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         working-directory: front/apps/mobile/android
         run: |
-          if [ -z "$KEYSTORE_BASE64" ]; then
-            echo "::warning::No ANDROID_KEYSTORE_BASE64: signing with the debug key."
-            exit 0
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ] || [ -z "$KEY_ALIAS" ] || [ -z "$KEY_PASSWORD" ]; then
+            echo "::error::The mobile-release environment lacks the upload keystore secrets: the release is not built."
+            exit 1
           fi
+          umask 077
           echo "$KEYSTORE_BASE64" | base64 -d > app/release.jks
           {
             echo "storeFile=release.jks"
@@ -71,6 +75,11 @@ jobs:
       - run: flutter build appbundle --release
         working-directory: front/apps/mobile
 
+      - name: Remove the keystore
+        if: always()
+        working-directory: front/apps/mobile/android
+        run: rm -f app/release.jks key.properties
+
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: android-release
@@ -78,6 +87,38 @@ jobs:
             front/apps/mobile/build/app/outputs/flutter-apk/app-release.apk
             front/apps/mobile/build/app/outputs/bundle/release/app-release.aab
           if-no-files-found: error
+
+  upload:
+    name: Upload the signed .aab
+    needs: android
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: dev
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: android-release
+          path: front/apps/mobile/build/app/outputs
+
+      - name: Publish role credentials
+        uses: aws-actions/configure-aws-credentials@cbe3b392738ccf3f987d68400dafcf4b0624a56c # v6.2.4
+        with:
+          role-to-assume: ${{ vars.AWS_PUBLISH_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Upload the .aab to the artifacts bucket
+        env:
+          ARTIFACTS_BUCKET: ${{ vars.ARTIFACTS_BUCKET }}
+          GIT_SHA: ${{ github.sha }}
+          AWS_REGION: ${{ vars.AWS_REGION }}
+        run: backend/infra/scripts/publish-mobile.sh dev
 
   ios:
     name: iOS (unsigned)

@@ -54,4 +54,9 @@ run "plans_with_the_environment_values" {
     condition     = output.api_base_url == (length(module.cloudfront_waf) == 0 ? null : "https://${var.api_aliases[0]}")
     error_message = "The deploy-smoke suite runs against the first API alias of the environment."
   }
+
+  assert {
+    condition     = length(module.cloudfront_waf) == 0 || contains([for rule in module.cloudfront_waf[0].web_bucket_lifecycle_rules : rule.id], "expire-stale-release-files")
+    error_message = "With CloudFront, the web bucket expires the files publish-web.sh tags stale (ADR 0045)."
+  }
 }

@@ -1,11 +1,14 @@
 import type {
+  CommandRoute,
   ContractSnapshot,
   TopologyQueue,
 } from './contract-snapshot.type.js';
 
 /**
  * Services deploy in any order, so a version leaves a contract only once nothing uses it: an event type that a queue
- * still subscribes to, or a command type whose queue still has producers, in the base topology or in the new one, stays.
+ * still subscribes to, by name or through a subscription without a filter to its topic, or a command type that a
+ * service still sends, in the base topology or in the new one, stays. A topology without per-command producers falls
+ * back to the producers of the command's queue.
  * Operation versions are not checked: the topology names the services each service calls, not the operations.
  */
 export class ContractCompatibility {
@@ -23,14 +26,12 @@ export class ContractCompatibility {
         ...contract.operations,
       ]),
     );
-    const queues = [...base.queues, ...head.queues];
+    const queues = this.unique([...base.queues, ...head.queues]);
     return base.contracts.flatMap((contract) => [
       ...contract.events
         .filter((type) => !kept.has(type))
         .flatMap((type) =>
-          this.unique(
-            queues.filter((queue) => queue.filterTypes.includes(type)),
-          ).map(
+          this.consumersOf(type, queues, base, head).map(
             (queue) =>
               `${contract.service} removes event ${type}, which queue ${queue.name} of ${queue.consumer} still subscribes to`,
           ),
@@ -38,18 +39,49 @@ export class ContractCompatibility {
       ...contract.commands
         .filter((type) => !kept.has(type))
         .flatMap((type) => {
-          const target =
-            base.commandQueues.get(type) ?? head.commandQueues.get(type);
-          return this.unique(
-            queues.filter(
-              (queue) => queue.name === target && queue.producers.length > 0,
+          const routes = [
+            base.commandRoutes.get(type),
+            head.commandRoutes.get(type),
+          ].filter((route): route is CommandRoute => route !== undefined);
+          const target = routes[0]?.queue;
+          const senders = [
+            ...new Set(
+              routes.flatMap(
+                (route) =>
+                  route.producers ??
+                  queues.find((queue) => queue.name === route.queue)
+                    ?.producers ??
+                  [],
+              ),
             ),
-          ).map(
-            (queue) =>
-              `${contract.service} removes command ${type}, which ${[...new Set(queue.producers)].join(', ')} still send to queue ${queue.name}`,
-          );
+          ];
+          return target === undefined || senders.length === 0
+            ? []
+            : [
+                `${contract.service} removes command ${type}, which ${senders.join(', ')} still send to queue ${target}`,
+              ];
         }),
     ]);
+  }
+
+  private consumersOf(
+    type: string,
+    queues: readonly TopologyQueue[],
+    base: ContractSnapshot,
+    head: ContractSnapshot,
+  ): TopologyQueue[] {
+    const topics = new Set(
+      [base.eventTopics.get(type), head.eventTopics.get(type)].filter(
+        (topic): topic is string => topic !== undefined,
+      ),
+    );
+    return queues.filter((queue) =>
+      queue.subscriptions.some((subscription) =>
+        subscription.filterTypes.length === 0
+          ? topics.has(subscription.topic)
+          : subscription.filterTypes.includes(type),
+      ),
+    );
   }
 
   private unique(queues: readonly TopologyQueue[]): TopologyQueue[] {
@@ -59,6 +91,10 @@ export class ContractCompatibility {
       byName.set(queue.name, {
         ...queue,
         producers: [...(known?.producers ?? []), ...queue.producers],
+        subscriptions: [
+          ...(known?.subscriptions ?? []),
+          ...queue.subscriptions,
+        ],
       });
     }
     return [...byName.values()];
