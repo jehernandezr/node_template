@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * Runs every guard of the repository: structure checks, language check, guard and rule tests, tooling lint, the lint
- * of the projects affected since the base and the format check.
+ * Runs every guard of the repository: structure checks, language check, guard and rule tests, tooling lint, migration
+ * safety, contract compatibility with the base, the lint of the projects affected since the base and the format check.
  * Usage: node .claude/guards/run-gate.mjs [--base <ref>] [root]
  * Exits with 1 and the output of each failed guard, or with 0 when all pass.
  */

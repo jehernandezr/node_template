@@ -108,6 +108,28 @@ describe('CI workflow', () => {
     assert.ok(ci.needs('ci-ok').includes('local-smoke'));
   });
 
+  it('rejects a destructive migration outside MigrationPhase.Contract in the guards job, which ci-ok waits for', () => {
+    assert.match(
+      ci.job('guards'),
+      /run: pnpm nx run migration-safety:check --skip-nx-cache/,
+    );
+    assert.ok(ci.needs('ci-ok').includes('guards'));
+  });
+
+  it('compares the contracts with the base of the change in the contracts job, which ci-ok waits for', () => {
+    const contracts = ci.job('contracts');
+    assert.match(contracts, /fetch-depth: 0/);
+    assert.match(
+      contracts,
+      /BASE: \$\{\{ github\.event\.pull_request\.base\.sha \|\| github\.event\.before \}\}/,
+    );
+    assert.match(
+      contracts,
+      /run: pnpm nx run contracts-export:compat --base="\$BASE"/,
+    );
+    assert.ok(ci.needs('ci-ok').includes('contracts'));
+  });
+
   it('never hands a shard the servers of another run', () => {
     const shared = readdirSync(WORKFLOWS)
       .filter((file) => /\.ya?ml$/.test(file))

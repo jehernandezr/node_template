@@ -69,6 +69,18 @@ export class GuardGate {
         'backend-tooling:lint',
         '--skip-nx-cache',
       ]),
+      new GateStep('migration safety', 'pnpm', [
+        'nx',
+        'run',
+        'migration-safety:check',
+        '--skip-nx-cache',
+      ]),
+      new GateStep('contract compatibility', 'pnpm', [
+        'nx',
+        'run',
+        'contracts-export:compat',
+        `--base=${this.base}`,
+      ]),
       new GateStep('lint of the affected projects', 'pnpm', [
         'nx',
         'affected',
