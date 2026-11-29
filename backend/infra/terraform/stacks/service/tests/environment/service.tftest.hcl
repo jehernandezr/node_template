@@ -57,6 +57,11 @@ run "plans_with_the_environment_values" {
   }
 
   assert {
+    condition     = alltrue([for group in aws_vpclattice_target_group.internal_api : can(regex("^${var.name_prefix}-[a-z0-9-]+-api-(ip|lambda)-[0-9a-f]{8}$", group.name)) && length(group.name) <= 128])
+    error_message = "The Lattice target group of the API ends in its target type and the hash of the settings that force its replacement, within the 128 characters Lattice allows."
+  }
+
+  assert {
     condition     = length(module.worker) > 0 && alltrue([for worker in module.worker : worker.min_capacity >= 1])
     error_message = "Every service has a worker with at least one task for the outbox relay, the jobs and saga recovery (ADR 0039)."
   }
