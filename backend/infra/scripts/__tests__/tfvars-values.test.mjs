@@ -1,9 +1,18 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { after, describe, it } from 'node:test';
 import { TfvarsValues } from '../tfvars-values.mjs';
+import { ScriptRunner } from './utils/script-runner.mjs';
 
 /** tfvars files written to a temporary folder. */
 class TfvarsFiles {
@@ -96,6 +105,30 @@ describe('TfvarsValues', () => {
     assert.throws(
       () => values.read(files.write(''), ['api', 'x = 1']),
       /Not variable names: x = 1/,
+    );
+  });
+});
+
+describe('tfvars readers', () => {
+  const modules = readdirSync(ScriptRunner.scriptsDir, {
+    recursive: true,
+    withFileTypes: true,
+  })
+    .filter((entry) => entry.isFile() && entry.name.endsWith('.mjs'))
+    .map((entry) => join(entry.parentPath, entry.name))
+    .filter((file) => file !== fileURLToPath(import.meta.url));
+
+  it('leave HCL to Terraform: no hand-written tfvars block reader comes back', () => {
+    assert.ok(
+      !existsSync(join(ScriptRunner.scriptsDir, 'tfvars-block-reader.mjs')),
+    );
+    assert.deepEqual(
+      modules.filter((file) =>
+        /TfvarsBlockReader|tfvars-block-reader/.test(
+          readFileSync(file, 'utf8'),
+        ),
+      ),
+      [],
     );
   });
 });
