@@ -157,4 +157,14 @@ variable "services" {
     condition     = !anytrue(flatten([for service in var.services : [for other in var.services : startswith(other, "${service}-")]]))
     error_message = "No service may be named after another service followed by a hyphen: internal callers are told apart by the role name prefix <name_prefix>-<service>-, so tasks-archive would pass as tasks."
   }
+
+  validation {
+    condition     = alltrue([for service in var.services : length("${var.name_prefix}-${service}") <= 40 && !strcontains("${var.name_prefix}-${service}", "--") && !endswith(service, "-")])
+    error_message = "Each VPC Lattice service is named <name_prefix>-<service>, which must be at most 40 characters long, with no double hyphen and no hyphen at the end."
+  }
+
+  validation {
+    condition     = length(setintersection(var.services, ["api", "db", "ecs", "github", "openobserve", "rds", "vpc"])) == 0
+    error_message = "api, db, ecs, github, openobserve, rds and vpc cannot be service names: the environment already has roles named <name_prefix>-<name>-*, which the internal API would admit as callers of that service."
+  }
 }
