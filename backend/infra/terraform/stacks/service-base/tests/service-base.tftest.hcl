@@ -218,8 +218,13 @@ run "lambda_api_with_consumer" {
   }
 
   assert {
-    condition     = sort(keys(merge(local.lambda_environment, local.component_environment["consumer-commands"]))) == sort(concat(["AUTH_ISSUER", "AUTH_JWKS_URL", "AWS_ACCOUNT_ID", "DB_AUTH", "DB_CATALOG_INSTANCE", "DB_CATALOG_NAME", "DB_CONNECT_TIMEOUT_MS", "DB_INSTANCES", "DB_POOL_MAX", "DB_READER_USER", "DB_SSL", "DB_STATEMENT_TIMEOUT_MS", "DB_USER", "DEPLOY_ENVIRONMENT", "IDENTITY_ISSUER", "IDENTITY_REGION", "INTERNAL_API_AUTH", "INTERNAL_API_BASE_URLS", "INTERNAL_API_CALLERS", "INTERNAL_API_ROLE_PREFIX", "INTERNAL_API_SIGNER", "INTERNAL_API_SIGV4_SERVICE", "MESSAGING_NAME_PREFIX", "REGIONS", "SECRETS_MAP", "SERVICE_NAME", "SERVICE_REGION", "TENANT_MOVE_STRATEGY", "VALKEY_AUTH", "VALKEY_CACHE_NAME", "VALKEY_HOST", "VALKEY_KEY_PREFIX", "VALKEY_PORT", "VALKEY_TLS", "VALKEY_USER", "WEBAUTHN_ORIGINS", "WEBAUTHN_RP_ID", "WEB_ORIGINS"], []))
-    error_message = "A Lambda consumer receives the same variables as the Lambda API."
+    condition     = sort(keys(merge(local.lambda_environment, local.component_environment["consumer-commands"]))) == sort(concat(["AUTH_ISSUER", "AUTH_JWKS_URL", "AWS_ACCOUNT_ID", "DB_AUTH", "DB_CATALOG_INSTANCE", "DB_CATALOG_NAME", "DB_CONNECT_TIMEOUT_MS", "DB_INSTANCES", "DB_POOL_MAX", "DB_READER_USER", "DB_SSL", "DB_STATEMENT_TIMEOUT_MS", "DB_USER", "DEPLOY_ENVIRONMENT", "IDENTITY_ISSUER", "IDENTITY_REGION", "INTERNAL_API_AUTH", "INTERNAL_API_BASE_URLS", "INTERNAL_API_CALLERS", "INTERNAL_API_ROLE_PREFIX", "INTERNAL_API_SIGNER", "INTERNAL_API_SIGV4_SERVICE", "MESSAGING_NAME_PREFIX", "REGIONS", "SECRETS_MAP", "SERVICE_NAME", "SERVICE_REGION", "TENANT_MOVE_STRATEGY", "VALKEY_AUTH", "VALKEY_CACHE_NAME", "VALKEY_HOST", "VALKEY_KEY_PREFIX", "VALKEY_PORT", "VALKEY_TLS", "VALKEY_USER", "WEBAUTHN_ORIGINS", "WEBAUTHN_RP_ID", "WEB_ORIGINS"], ["QUEUE_URL"]))
+    error_message = "A Lambda consumer receives the same variables as the Lambda API, and the URL of its queue."
+  }
+
+  assert {
+    condition     = local.component_environment["consumer-commands"]["QUEUE_URL"] == "https://sqs.us-east-1.amazonaws.com/123456789012/nt-dev-identity-commands" && output.components["consumer-commands"].queue == "identity-commands"
+    error_message = "A Lambda consumer gets the QUEUE_URL of its queue, which lambda.consumer handles, and the service stack reads its queue for its event source mapping."
   }
 
   assert {
@@ -421,6 +426,17 @@ run "a_worker_without_queue_is_rejected_where_the_service_consumes_queues" {
 
   variables {
     workers = { jobs = {} }
+  }
+
+  expect_failures = [terraform_data.service_check]
+}
+
+run "a_queue_in_consumers_cannot_be_polled_by_a_worker_too" {
+  command = plan
+
+  variables {
+    workers   = { commands = { queue = "identity-commands" } }
+    consumers = { lambda_commands = { queue = "identity-commands" } }
   }
 
   expect_failures = [terraform_data.service_check]

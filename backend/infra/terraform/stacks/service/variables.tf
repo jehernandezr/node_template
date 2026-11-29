@@ -121,7 +121,7 @@ variable "workers" {
 variable "consumers" {
   description = "Lambda consumers of a queue (SQS adapter with partial failures), with the same keys as in service-base, which sets their queue."
   type = map(object({
-    handler                         = string
+    handler                         = optional(string, "lambda.consumer")
     memory_size                     = optional(number, 512)
     timeout                         = optional(number, 30)
     batch_size                      = optional(number, 10)

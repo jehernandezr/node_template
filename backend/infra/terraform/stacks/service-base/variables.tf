@@ -48,7 +48,7 @@ variable "workers" {
 }
 
 variable "consumers" {
-  description = "Lambda consumers of a queue. The service stack attaches the queue to the function role with its event source mapping."
+  description = "Lambda consumers of a queue (lambda.consumer), one queue each, which no worker polls. Each receives the QUEUE_URL of its queue; the service stack attaches the queue to the function role with its event source mapping."
   type = map(object({
     queue        = string
     files_access = optional(bool, false)

@@ -93,6 +93,10 @@ resource "terraform_data" "service_check" {
       error_message = "realtime needs realtime_alb_certificate_arn in the platform stack."
     }
     precondition {
+      condition     = length(setintersection(compact(values(local.worker_queues)), values(local.consumer_queues))) == 0
+      error_message = "A queue in consumers runs on Lambda only: no worker polls it (ADR 0039)."
+    }
+    precondition {
       condition     = alltrue([for q in values(local.worker_queues) : q == null || contains(keys(local.messaging.queue_names), q)]) && alltrue([for q in values(local.consumer_queues) : q != null && contains(keys(local.messaging.queue_arns), q)])
       error_message = "A worker or consumer uses a queue that is neither in the topology nor ses-events."
     }

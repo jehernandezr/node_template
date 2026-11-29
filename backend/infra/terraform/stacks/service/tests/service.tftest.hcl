@@ -306,6 +306,116 @@ run "lambda_api_with_consumer" {
   }
 }
 
+run "a_queue_in_consumers_has_its_event_source_mapping_and_leaves_the_workers" {
+  command = plan
+
+  variables {
+    workers   = { reports = {} }
+    consumers = { commands = {} }
+  }
+
+  override_data {
+    target = data.terraform_remote_state.service_base
+    values = {
+      outputs = {
+        service_name = "identity"
+        components = {
+          "worker-reports" = {
+            name               = "identity-reports"
+            runtime            = "fargate"
+            queue              = "identity-reports"
+            role_arn           = "arn:aws:iam::123456789012:role/nt-dev-identity-reports-task"
+            role_name          = "nt-dev-identity-reports-task"
+            execution_role_arn = "arn:aws:iam::123456789012:role/nt-dev-identity-reports-execution"
+            log_group_name     = "/ecs/nt-dev/identity-reports"
+            security_group_id  = "sg-0identityreports"
+            environment        = { QUEUE_URL = "https://sqs.us-east-1.amazonaws.com/123456789012/nt-dev-identity-reports" }
+          }
+          "consumer-commands" = {
+            name               = "identity-commands"
+            runtime            = "lambda"
+            queue              = "identity-commands"
+            role_arn           = "arn:aws:iam::123456789012:role/nt-dev-identity-commands"
+            role_name          = "nt-dev-identity-commands"
+            execution_role_arn = null
+            log_group_name     = "/aws/lambda/nt-dev-identity-commands"
+            security_group_id  = "sg-0identitycommands"
+            environment        = { QUEUE_URL = "https://sqs.us-east-1.amazonaws.com/123456789012/nt-dev-identity-commands" }
+          }
+        }
+        fargate_environment     = { SERVICE_NAME = "identity", AWS_REGION = "us-east-1" }
+        lambda_environment      = { SERVICE_NAME = "identity" }
+        fargate_secrets         = {}
+        lambda_secret_arns      = []
+        kms_key_arn             = "arn:aws:kms:us-east-1:123456789012:key/compute-logs"
+        data_security_group_ids = ["sg-0clients"]
+        enable_execute_command  = false
+      }
+    }
+  }
+
+  assert {
+    condition     = module.consumer["commands"].event_source_queue_arn == "arn:aws:sqs:us-east-1:123456789012:nt-dev-identity-commands" && module.consumer["commands"].handler == "lambda.consumer"
+    error_message = "A queue in consumers reaches lambda.consumer through its event source mapping (ADR 0039)."
+  }
+
+  assert {
+    condition     = contains(output.component_environment_names["consumer-commands"], "QUEUE_URL") && !contains([for key in keys(module.worker) : local.fargate_environment["worker-${key}"]["QUEUE_URL"]], "https://sqs.us-east-1.amazonaws.com/123456789012/nt-dev-identity-commands")
+    error_message = "The consumer knows its queue by QUEUE_URL, and no worker polls that queue."
+  }
+}
+
+run "a_queue_in_consumers_cannot_be_polled_by_a_worker" {
+  command = plan
+
+  variables {
+    workers   = { commands = {} }
+    consumers = { commands = {} }
+  }
+
+  override_data {
+    target = data.terraform_remote_state.service_base
+    values = {
+      outputs = {
+        service_name = "identity"
+        components = {
+          "worker-commands" = {
+            name               = "identity-commands-worker"
+            runtime            = "fargate"
+            queue              = "identity-commands"
+            role_arn           = "arn:aws:iam::123456789012:role/nt-dev-identity-commands-worker-task"
+            role_name          = "nt-dev-identity-commands-worker-task"
+            execution_role_arn = "arn:aws:iam::123456789012:role/nt-dev-identity-commands-worker-execution"
+            log_group_name     = "/ecs/nt-dev/identity-commands-worker"
+            security_group_id  = "sg-0identitycommandsworker"
+            environment        = { QUEUE_URL = "https://sqs.us-east-1.amazonaws.com/123456789012/nt-dev-identity-commands" }
+          }
+          "consumer-commands" = {
+            name               = "identity-commands"
+            runtime            = "lambda"
+            queue              = "identity-commands"
+            role_arn           = "arn:aws:iam::123456789012:role/nt-dev-identity-commands"
+            role_name          = "nt-dev-identity-commands"
+            execution_role_arn = null
+            log_group_name     = "/aws/lambda/nt-dev-identity-commands"
+            security_group_id  = "sg-0identitycommands"
+            environment        = { QUEUE_URL = "https://sqs.us-east-1.amazonaws.com/123456789012/nt-dev-identity-commands" }
+          }
+        }
+        fargate_environment     = { SERVICE_NAME = "identity", AWS_REGION = "us-east-1" }
+        lambda_environment      = { SERVICE_NAME = "identity" }
+        fargate_secrets         = {}
+        lambda_secret_arns      = []
+        kms_key_arn             = "arn:aws:kms:us-east-1:123456789012:key/compute-logs"
+        data_security_group_ids = ["sg-0clients"]
+        enable_execute_command  = false
+      }
+    }
+  }
+
+  expect_failures = [terraform_data.service_check]
+}
+
 run "a_worker_without_queue_runs_exactly_one_task" {
   command = plan
 
