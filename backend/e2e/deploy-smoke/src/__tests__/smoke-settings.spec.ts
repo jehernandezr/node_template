@@ -1,3 +1,5 @@
+import { execFileSync } from 'node:child_process';
+import { join } from 'node:path';
 import { SmokeSettings } from '../smoke-settings.js';
 
 describe('SmokeSettings', () => {
@@ -17,6 +19,16 @@ describe('SmokeSettings', () => {
 
     expect(settings.baseUrl.href).toBe('https://api.dev.example.com/');
     expect(settings.account).toEqual(account);
+  });
+
+  it('reads the account the deploy pipeline generates', () => {
+    const generated = execFileSync(process.execPath, [
+      join(__dirname, '../../../../infra/scripts/smoke-account-cli.mjs'),
+    ]).toString();
+
+    const settings = SmokeSettings.from(env({ SMOKE_ACCOUNT: generated }));
+
+    expect(settings.account).toEqual(JSON.parse(generated));
   });
 
   it.each([undefined, 'ftp://api.example.com', 'not a url'])(
