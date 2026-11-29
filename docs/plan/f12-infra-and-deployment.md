@@ -228,7 +228,7 @@ One PR per cycle, in this order. Each runs after the previous one is merged. A c
 
 - **Scope.** Follow `first-deploy.md` for `dev`: bootstrap, the first `global` apply, NS delegation; then `deploy.yml` for `dev` from `main`. Each failure the real apply finds is fixed in its own PR, with a test or check that would have caught it, merged before the deploy is retried.
 - **Depends on.** F12-19 and the prerequisites.
-- **Acceptance.** Definition of done item 3, with `tasks` on Lambda.
+- **Acceptance.** Definition of done item 3, with `tasks` on Lambda. A request to `https://api.dev.<domain>` that carries a forged `CloudFront-Viewer-Address` reaches the service with the real viewer address, which proves that the `AllViewerExceptHostHeader` policy forwards the header and that CloudFront overwrites a viewer value (ADR 0045).
 - **Guard.** `deploy.yml` on every merge to `main`.
 
 ### F12-21 Staging, rollback, drill and prod preview (needs P1, P4 and P9 for `staging` and `prod`; P3 and P6 for `staging`)
@@ -260,6 +260,7 @@ One PR per cycle, in this order. Each runs after the previous one is merged. A c
 | Unredacted query in HTTP spans (2.8)                                                                                                                                              | F12-19                                          |
 | Group convention without `TENANT_MOVE_TARGETS` has only unit tests (wave 9)                                                                                                       | F12-20: the `dev` deploy runs on the convention |
 | Replicas use the RDS CA, which Node does not trust: the image needs the RDS bundle in `NODE_EXTRA_CA_CERTS` before `DB_SSL=true` reaches a replica (F12-9)                        | F12-20                                          |
+| `CloudFront-Viewer-Address` as the only client IP assumes that CloudFront forwards it and overwrites a value the viewer sends; no mocked test can check that (F12-15 review)      | F12-20                                          |
 | `migrate-service.sh` signs the owner token with the deploy runner's role, which needs `rds-db:connect` for `<svc>_owner` until `migrate` runs as its own task (F12-9)             | F12-16                                          |
 
 Closed before F12: `check-structure.mjs` runs in CI since cycle 2a (general review 2.11).

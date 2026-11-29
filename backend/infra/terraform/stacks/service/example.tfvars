@@ -17,7 +17,8 @@ api = {
   memory_size    = 1024
 }
 
-# Realtime always runs on Fargate behind the public ALB (realtime_alb_certificate_arn in platform).
+# Realtime always runs on Fargate behind the platform real-time ALB, reached only through CloudFront: its listener rule
+# requires X-Origin-Verify.
 # realtime = {
 #   path_patterns = ["/identity/socket.io/*", "/identity/events/*"]
 # }
