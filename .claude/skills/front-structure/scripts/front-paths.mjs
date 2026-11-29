@@ -73,4 +73,40 @@ export class FrontPaths {
   static isMemberPubspec(file) {
     return /^front\/.+\/pubspec\.yaml$/.test(file);
   }
+
+  /**
+   * Tells whether a file is the main manifest of an Android app, the one every build variant merges.
+   * @param {string} file Path from the repository root.
+   * @returns {boolean} Whether it is `front/apps/<app>/android/app/src/main/AndroidManifest.xml`.
+   */
+  static isMainAndroidManifest(file) {
+    return /^front\/apps\/[^/]+\/android\/app\/src\/main\/AndroidManifest\.xml$/.test(
+      file,
+    );
+  }
+
+  /**
+   * Tells whether a file is the Gradle build script of an Android app module.
+   * @param {string} file Path from the repository root.
+   * @returns {boolean} Whether it is `front/apps/<app>/android/app/build.gradle(.kts)`.
+   */
+  static isAndroidAppBuildScript(file) {
+    return /^front\/apps\/[^/]+\/android\/app\/build\.gradle(?:\.kts)?$/.test(
+      file,
+    );
+  }
+
+  /**
+   * Tells whether the rules read a file as text: Dart source, a pubspec, an Android manifest or app build script.
+   * @param {string} file Path from the repository root.
+   * @returns {boolean} Whether the engine passes its text to the rules.
+   */
+  static isReadAsText(file) {
+    return (
+      FrontPaths.isDart(file) ||
+      file.endsWith('/pubspec.yaml') ||
+      file.endsWith('/AndroidManifest.xml') ||
+      FrontPaths.isAndroidAppBuildScript(file)
+    );
+  }
 }

@@ -50,11 +50,12 @@ export class FrontStructureCheck {
   /**
    * Reads the files the rules inspect as text; other files reach the rules empty.
    * @param {string} file Path from the repository root.
-   * @returns {string} The Dart source or `pubspec.yaml`, or an empty string.
+   * @returns {string} The text of a file `FrontPaths.isReadAsText` accepts, or an empty string.
    */
   #readText(file) {
-    const isText = FrontPaths.isDart(file) || file.endsWith('/pubspec.yaml');
-    return isText ? readFileSync(join(this.root, file), 'utf8') : '';
+    return FrontPaths.isReadAsText(file)
+      ? readFileSync(join(this.root, file), 'utf8')
+      : '';
   }
 
   /**

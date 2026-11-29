@@ -1,3 +1,5 @@
+import { AndroidManifestRule } from './android-manifest-rule.mjs';
+import { AndroidReleaseSigningRule } from './android-release-signing-rule.mjs';
 import { CatchWithoutOnRule } from './catch-without-on-rule.mjs';
 import { DatetimeNowRule } from './datetime-now-rule.mjs';
 import { FlutterTestImportRule } from './flutter-test-import-rule.mjs';
@@ -39,6 +41,8 @@ export class RuleSet {
       new PubspecCaretVersionRule(),
       new InlineCommentRule(),
       new MockLibraryRule(),
+      new AndroidManifestRule(),
+      new AndroidReleaseSigningRule(),
     ];
   }
 }

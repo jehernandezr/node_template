@@ -3,7 +3,7 @@ import { Violation } from '../violation.mjs';
 /**
  * Structure rule. Subclasses implement appliesTo (by path only) and check.
  * The engine calls check only if appliesTo returned true, and passes the file text
- * only for .dart and pubspec.yaml (for everything else, text is '').
+ * only for .dart, pubspec.yaml, the Android manifests and the Android app build scripts (for everything else, text is '').
  */
 export class Rule {
   constructor(id, message) {
@@ -23,7 +23,8 @@ export class Rule {
   /**
    * Checks a file the rule applies to.
    * @param {string} _file Path from the repository root.
-   * @param {string} _text File text for `.dart` and `pubspec.yaml`; `''` for any other file.
+   * @param {string} _text File text for `.dart`, `pubspec.yaml`, an Android manifest or app build script; `''` for any
+   *   other file.
    * @returns {import('../violation.mjs').Violation[]} The violations; empty if the file complies.
    */
   check(_file, _text) {

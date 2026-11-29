@@ -15,6 +15,10 @@ Session, login, additional step, `/forbidden`, router, badges and demo or live m
 
 Until the Keychain/Keystore and Secure Enclave adapters exist, the session token lives in memory (`InMemoryTokenStore`) and login does not register the device: there is no device key with a real API.
 
+## Release builds
+
+A release build is signed only with the upload keystore that `android/key.properties` names: without that file, `flutter build apk --release` and `flutter build appbundle --release` fail instead of signing with the debug key. The `mobile-release.yml` workflow writes the file from the secrets of the `mobile-release` GitHub environment, and runs only from `main` and `mobile-v*` tags. The main manifest declares the `INTERNET` permission and turns backups and device transfers off. `front-structure` checks both.
+
 ## Verification
 
 ```sh

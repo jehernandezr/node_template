@@ -623,20 +623,20 @@ Where the checks run:
 
 ## front-security
 
-| Id                  | Rule                                                                                                                              | Check       |
-| ------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ----------- |
-| `front-security.1`  | **Secrets:** no private API key, service token or password in the code, in an …                                                   | review only |
-| `front-security.2`  | **Tokens:** the web session token is an `httpOnly` cookie (`CookieTokenStore`) that the client does …                             | review only |
-| `front-security.3`  | **Network:** HTTPS only. Never a `badCertificateCallback` that returns `true` or an HTTP client with …                            | review only |
-| `front-security.4`  | **Authorization:** `AccessRule`, `AccessGate` and `context.can` are UI conveniences. The server answers 401 or 403 …              | review only |
-| `front-security.5`  | **Input:** anything coming from a deep link, from `params` or from the clipboard is …                                             | review only |
-| `front-security.6`  | **Data across identities:** nothing from one user survives an identity change (`ScopedResource` repositories, `identityEpoch`). … | review only |
-| `front-security.7`  | **Logs:** no `print` or `debugPrint` of tokens, emails, or request or response bodies. Errors …                                   | review only |
-| `front-security.8`  | **Randomness:** `Random.secure()` for any identifier, nonce or challenge. `Random()` only for visual effects.                     | review only |
-| `front-security.9`  | **Cryptography:** never homemade. Hashing with `package:crypto` only when it is really needed on the …                            | review only |
-| `front-security.10` | **Dependencies:** every new package with an exact version, maintained and with a compatible license. …                            | review only |
-| `front-security.11` | **Biometrics or second factor:** only with the official plugin (`local_auth`) behind a port, not …                                | review only |
-| `front-security.12` | **Platform:** `android:allowBackup="false"` in the mobile app manifest, and no permissions the feature does not …                 | review only |
+| Id                  | Rule                                                                                                                              | Check                                               |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| `front-security.1`  | **Secrets:** no private API key, service token or password in the code, in an …                                                   | review only                                         |
+| `front-security.2`  | **Tokens:** the web session token is an `httpOnly` cookie (`CookieTokenStore`) that the client does …                             | review only                                         |
+| `front-security.3`  | **Network:** HTTPS only. Never a `badCertificateCallback` that returns `true` or an HTTP client with …                            | review only                                         |
+| `front-security.4`  | **Authorization:** `AccessRule`, `AccessGate` and `context.can` are UI conveniences. The server answers 401 or 403 …              | review only                                         |
+| `front-security.5`  | **Input:** anything coming from a deep link, from `params` or from the clipboard is …                                             | review only                                         |
+| `front-security.6`  | **Data across identities:** nothing from one user survives an identity change (`ScopedResource` repositories, `identityEpoch`). … | review only                                         |
+| `front-security.7`  | **Logs:** no `print` or `debugPrint` of tokens, emails, or request or response bodies. Errors …                                   | review only                                         |
+| `front-security.8`  | **Randomness:** `Random.secure()` for any identifier, nonce or challenge. `Random()` only for visual effects.                     | review only                                         |
+| `front-security.9`  | **Cryptography:** never homemade. Hashing with `package:crypto` only when it is really needed on the …                            | review only                                         |
+| `front-security.10` | **Dependencies:** every new package with an exact version, maintained and with a compatible license. …                            | review only                                         |
+| `front-security.11` | **Biometrics or second factor:** only with the official plugin (`local_auth`) behind a port, not …                                | review only                                         |
+| `front-security.12` | **Platform:** `android:allowBackup="false"` and the `INTERNET` permission in the main manifest of the mobile app, …               | front `android-manifest`, `android-release-signing` |
 
 ## front-structure
 

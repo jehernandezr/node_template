@@ -49,9 +49,17 @@ android {
 
     buildTypes {
         release {
-            // Without android/key.properties (locally, or in CI without secrets) the build is signed with the debug key.
-            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("release")
         }
+    }
+}
+
+gradle.taskGraph.whenReady {
+    val releaseTasks = listOf(":app:assembleRelease", ":app:bundleRelease")
+    if (keystoreProperties.isEmpty && releaseTasks.any { hasTask(it) }) {
+        throw GradleException(
+            "android/key.properties is missing: a release build is signed only with the upload keystore.",
+        )
     }
 }
 
