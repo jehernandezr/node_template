@@ -1,0 +1,15 @@
+{
+  "component_environment_names": {
+    "after": {
+      "api": ["DEPLOY_ENVIRONMENT", "LOG_LEVEL", "NODE_ENV", "SERVICE_NAME"],
+      "worker-identity": [
+        "AWS_REGION",
+        "DEPLOY_ENVIRONMENT",
+        "NODE_ENV",
+        "QUEUE_URL",
+        "SERVICE_NAME"
+      ]
+    },
+    "after_unknown": {}
+  }
+}

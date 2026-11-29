@@ -1,2 +1,3 @@
 __pycache__/
 terraform/stacks/*/tests/.environment-generated/
+terraform/stacks/*/tests/.config-coverage-generated/

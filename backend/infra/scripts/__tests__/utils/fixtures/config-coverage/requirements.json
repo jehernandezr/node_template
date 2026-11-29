@@ -1,0 +1,12 @@
+{
+  "formatVersion": 1,
+  "services": {
+    "billing": {
+      "AWS_REGION": "required",
+      "BILLING_GRACE_DAYS": "optional",
+      "BILLING_TRIAL_DAYS": "required",
+      "BILLING_WEBHOOK_KEY": "required",
+      "SERVICE_NAME": "required"
+    }
+  }
+}
