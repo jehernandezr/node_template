@@ -83,7 +83,7 @@ variable "workflows" {
   default = {
     deploy  = "deploy.yml"
     pr_plan = "plan-pr.yml"
-    publish = "publish-mobile.yml"
+    publish = "mobile-release.yml"
     web     = "publish-web.yml"
   }
 

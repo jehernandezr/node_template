@@ -71,11 +71,12 @@ class Workflow {
 
 const deploy = new Workflow('deploy.yml');
 const planPr = new Workflow('plan-pr.yml');
+const mobileRelease = new Workflow('mobile-release.yml');
 
 describe('workflows', () => {
   it('every workflow pins every action to a full commit SHA', () => {
     const workflows = Workflow.all();
-    assert.ok(workflows.length >= 7);
+    assert.ok(workflows.length >= 6);
     for (const workflow of workflows) {
       for (const step of workflow.steps().filter((item) => item.uses)) {
         assert.match(step.uses, PINNED, `${workflow.file}: ${step.uses}`);
@@ -293,6 +294,87 @@ describe('plan-pr.yml', () => {
     const cleanup = job.steps.at(-1);
     assert.equal(cleanup.if, 'always()');
     assert.match(cleanup.run, /terraform-plans/);
+  });
+});
+
+describe('mobile-release.yml', () => {
+  const android = mobileRelease.job('android');
+
+  it('starts by hand or from a mobile-v* tag, and signs only from main or such a tag', () => {
+    assert.deepEqual(Object.keys(mobileRelease.document.on).sort(), [
+      'push',
+      'workflow_dispatch',
+    ]);
+    assert.deepEqual(mobileRelease.document.on.push, {
+      tags: ['mobile-v*'],
+    });
+    assert.equal(
+      android.if,
+      "github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/mobile-v')",
+    );
+  });
+
+  it('reads the keystore only in the mobile-release environment', () => {
+    assert.equal(android.environment, 'mobile-release');
+    for (const [name, job] of Object.entries(mobileRelease.jobs)) {
+      if (job.environment === 'mobile-release') continue;
+      assert.doesNotMatch(
+        JSON.stringify(job),
+        /secrets\.ANDROID_/,
+        `${name} reads a signing secret`,
+      );
+    }
+    for (const workflow of Workflow.all().filter(
+      (item) => item.file !== 'mobile-release.yml',
+    )) {
+      assert.doesNotMatch(workflow.text, /ANDROID_KEY/, workflow.file);
+    }
+  });
+
+  it('fails without the keystore instead of signing with the debug key, and removes it afterwards', () => {
+    const steps = android.steps;
+    const prepare = steps[mobileRelease.stepIndex(android, /Prepare signing/)];
+    for (const secret of [
+      'KEYSTORE_BASE64',
+      'KEYSTORE_PASSWORD',
+      'KEY_ALIAS',
+      'KEY_PASSWORD',
+    ]) {
+      assert.ok(prepare.run.includes(`-z "$${secret}"`), secret);
+    }
+    assert.match(prepare.run, /exit 1/);
+    assert.doesNotMatch(prepare.run, /exit 0|debug/);
+    const builds = steps
+      .map((step, index) => [step.run ?? '', index])
+      .filter(([run]) => /flutter build (apk|appbundle) --release/.test(run));
+    assert.equal(builds.length, 2);
+    const cleanup =
+      steps[mobileRelease.stepIndex(android, /Remove the keystore/)];
+    assert.equal(cleanup.if, 'always()');
+    assert.match(cleanup.run, /app\/release\.jks key\.properties$/);
+    assert.ok(
+      builds.every(
+        ([, index]) =>
+          index > steps.indexOf(prepare) && index < steps.indexOf(cleanup),
+      ),
+    );
+  });
+
+  it('uploads the signed .aab to dev with the publish role, after the signed build', () => {
+    const upload = mobileRelease.job('upload');
+    assert.equal(upload.needs, 'android');
+    assert.equal(upload.environment, 'dev');
+    assert.deepEqual(mobileRelease.roles(upload), [
+      '${{ vars.AWS_PUBLISH_ROLE_ARN }}',
+    ]);
+    assert.match(
+      upload.steps.at(-1).run,
+      /^backend\/infra\/scripts\/publish-mobile\.sh dev$/,
+    );
+    assert.ok(
+      !existsSync(join(WORKFLOWS_DIR, 'publish-mobile.yml')),
+      'an unsigned .aab must not be published by another workflow',
+    );
   });
 });
 

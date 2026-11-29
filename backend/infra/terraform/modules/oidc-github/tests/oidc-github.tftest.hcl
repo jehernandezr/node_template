@@ -121,6 +121,11 @@ run "each_role_trusts_one_repository_environment_and_workflow" {
     condition     = jsondecode(aws_iam_role.web.assume_role_policy).Statement[0].Condition.StringLike["token.actions.githubusercontent.com:sub"] == "repo:acme/node-template:environment:dev:job_workflow_ref:acme/node-template/.github/workflows/publish-web.yml@*"
     error_message = "The web role trusts only publish-web.yml in its environment."
   }
+
+  assert {
+    condition     = jsondecode(aws_iam_role.publish.assume_role_policy).Statement[0].Condition.StringLike["token.actions.githubusercontent.com:sub"] == "repo:acme/node-template:environment:dev:job_workflow_ref:acme/node-template/.github/workflows/mobile-release.yml@*"
+    error_message = "The publish role trusts only mobile-release.yml in its environment."
+  }
 }
 
 run "every_role_carries_the_boundary_that_protects_trust_and_boundary" {
