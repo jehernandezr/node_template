@@ -63,3 +63,21 @@ run "the_vpc_needs_the_component_security_group" {
 
   expect_failures = [terraform_data.input_check]
 }
+
+run "lists_the_names_of_the_environment_the_function_starts_with" {
+  command = plan
+
+  variables {
+    environment_variables = { SECRETS_MAP = "{}" }
+  }
+
+  assert {
+    condition     = output.environment_names == sort(keys(aws_lambda_function.this.environment[0].variables))
+    error_message = "environment_names lists exactly the variables of the function."
+  }
+
+  assert {
+    condition     = contains(output.environment_names, "SECRETS_MAP") && contains(output.environment_names, "LOG_LEVEL")
+    error_message = "environment_names carries the given variables and the module's own."
+  }
+}

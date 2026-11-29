@@ -34,3 +34,14 @@ output "ecs_services" {
     { for k, m in module.worker : k => { name = m.service_name, task_role_arn = local.component["worker-${k}"].role_arn, log_group_name = local.component["worker-${k}"].log_group_name } },
   )
 }
+
+output "component_environment_names" {
+  description = "Names of the environment variables each component starts with (api, realtime, worker-<key>, consumer-<key>): the service-base environment plus what the runtime modules add. config-coverage.mjs reads them from the plan."
+  value = merge(
+    { for m in module.api_fargate : "api" => m.environment_names },
+    { for m in module.api_lambda : "api" => m.environment_names },
+    { for m in module.realtime : "realtime" => m.environment_names },
+    { for k, m in module.worker : "worker-${k}" => m.environment_names },
+    { for k, m in module.consumer : "consumer-${k}" => m.environment_names },
+  )
+}

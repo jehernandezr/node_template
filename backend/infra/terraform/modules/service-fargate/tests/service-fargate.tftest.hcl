@@ -138,3 +138,22 @@ run "registers_nothing_in_lattice_by_default" {
     error_message = "Without lattice the service joins no Lattice target group."
   }
 }
+
+run "lists_the_names_of_the_environment_the_container_starts_with" {
+  command = plan
+
+  variables {
+    environment_variables = { QUEUE_URL = "https://sqs.us-east-1.amazonaws.com/123456789012/q" }
+    secrets               = { IDENTITY_DATA_KEY = "arn:aws:secretsmanager:us-east-1:123456789012:secret:k" }
+  }
+
+  assert {
+    condition     = output.environment_names == sort([for variable in jsondecode(aws_ecs_task_definition.this.container_definitions)[0].environment : variable.name])
+    error_message = "environment_names lists exactly the variables of the application container."
+  }
+
+  assert {
+    condition     = contains(output.environment_names, "QUEUE_URL") && contains(output.environment_names, "NODE_ENV") && !contains(output.environment_names, "IDENTITY_DATA_KEY")
+    error_message = "environment_names carries the given variables and the module's own, and no secret."
+  }
+}

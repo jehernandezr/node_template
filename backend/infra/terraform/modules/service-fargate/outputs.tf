@@ -52,3 +52,8 @@ output "lattice_configurations" {
   description = "VPC Lattice target groups the service registers its tasks in, with the role and port name."
   value       = aws_ecs_service.this.vpc_lattice_configurations
 }
+
+output "environment_names" {
+  description = "Names of the environment variables the application container starts with, sorted. The secrets are not among them."
+  value       = sort(keys(local.app_environment))
+}

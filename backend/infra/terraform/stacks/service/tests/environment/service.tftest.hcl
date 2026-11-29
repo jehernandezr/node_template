@@ -43,6 +43,11 @@ run "plans_with_the_environment_values" {
   }
 
   assert {
+    condition     = sort(keys(output.component_environment_names)) == sort(local.declared) && alltrue([for names in values(output.component_environment_names) : contains(names, "SERVICE_NAME") && contains(names, "NODE_ENV")])
+    error_message = "Every component this stack runs lists the environment it starts with, which config-coverage.mjs checks against the configuration schema."
+  }
+
+  assert {
     condition     = output.api_runtime == local.service_base.components["api"].runtime
     error_message = "The API runs on the runtime its service-base gave it a role for."
   }

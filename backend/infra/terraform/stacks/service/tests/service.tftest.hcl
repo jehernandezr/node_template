@@ -738,6 +738,11 @@ run "a_lambda_api_joins_its_lattice_service_with_a_lambda_target" {
   }
 
   assert {
+    condition     = contains(output.component_environment_names["api"], "SERVICE_NAME") && contains(output.component_environment_names["api"], "LOG_LEVEL")
+    error_message = "A Lambda API lists the environment of its function."
+  }
+
+  assert {
     condition     = length(aws_vpc_security_group_ingress_rule.api_from_lattice) == 0
     error_message = "A function needs no ingress rule: Lattice invokes it through the Lambda API."
   }
