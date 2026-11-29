@@ -1,6 +1,9 @@
 region       = "us-east-1"
 state_bucket = "node-template-prod-tfstate"
 
+# One VPC Lattice service per directory under environments/prod/services, for its internal API (ADR 0040).
+services = ["billing", "identity", "notifications", "reports", "tasks"]
+
 # Alarms and costs: a destination is required in prod. The mailbox is not committed: the deploy passes it
 # as TF_VAR_alarm_email, and the plan fails without it. Example values (REEMPLAZAR, example.com) are rejected.
 # An existing SNS topic can replace it with alarm_topic_arn.

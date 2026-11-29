@@ -32,6 +32,34 @@ class GlobalStackValues {
   }
 }
 
+/** The services the platform stack of one environment gives a VPC Lattice service. */
+class PlatformStackServices {
+  constructor(environment) {
+    this.text = readFileSync(
+      join(ENVIRONMENTS, environment, 'platform', 'terraform.tfvars'),
+      'utf8',
+    );
+  }
+
+  services() {
+    const list = /^services\s*=\s*\[([^\]]*)\]/m.exec(this.text)?.[1] ?? '';
+    return [...list.matchAll(/"([^"]+)"/g)].map(([, service]) => service);
+  }
+}
+
+describe('platform stack values', () => {
+  for (const environment of ['dev', 'staging', 'prod']) {
+    it(`gives every service of ${environment} a VPC Lattice service`, () => {
+      const services = readdirSync(join(ENVIRONMENTS, environment, 'services'));
+
+      assert.deepEqual(
+        new PlatformStackServices(environment).services().sort(),
+        services.sort(),
+      );
+    });
+  }
+});
+
 describe('global stack values', () => {
   for (const environment of ['dev', 'staging', 'prod']) {
     const global = new GlobalStackValues(environment);

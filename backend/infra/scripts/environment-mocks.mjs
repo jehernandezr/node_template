@@ -57,7 +57,7 @@ export class EnvironmentMocks {
   }
 
   /**
-   * Outputs of the platform stack: compute, the realtime ALB, the files bucket, SES and OpenObserve exist only when the environment's platform tfvars enable them.
+   * Outputs of the platform stack: compute, the realtime ALB, the files bucket, SES and OpenObserve exist only when the environment's platform tfvars enable them; with compute, each service of its services list has a VPC Lattice service.
    * @returns {object} The outputs, with null for what the tfvars do not create.
    */
   platform() {
@@ -65,6 +65,9 @@ export class EnvironmentMocks {
     const compute = values.topLevelExpression('compute_enabled') !== 'false';
     const arn = (service, resource) =>
       `arn:aws:${service}:${REGION}:${ACCOUNT}:${resource}`;
+    const services = compute ? values.topLevelStrings('services') : [];
+    const perService = (value) =>
+      Object.fromEntries(services.map((service) => [service, value(service)]));
     return {
       alarm_topic_arn: arn('sns', `${PREFIX}-alarms`),
       ecs_cluster: compute
@@ -133,6 +136,21 @@ export class EnvironmentMocks {
               read_write_policy_json: EnvironmentMocks.#emptyPolicy(),
             }
           : null,
+      lattice: compute
+        ? {
+            service_network_id: 'sn-0123456789abcdef0',
+            ecs_infrastructure_role: `arn:aws:iam::${ACCOUNT}:role/${PREFIX}-ecs-lattice`,
+          }
+        : null,
+      internal_service_urls: perService(
+        (service) =>
+          `https://${PREFIX}-${service}-0a1b2c.7d67968.vpc-lattice-svcs.${REGION}.on.aws`,
+      ),
+      internal_services: perService((service) => ({
+        id: `svc-0${service.replaceAll('-', '')}`,
+        arn: arn('vpc-lattice', `service/svc-0${service.replaceAll('-', '')}`),
+        listener_id: `listener-0${service.replaceAll('-', '')}`,
+      })),
       ses: this.#sesEnabled()
         ? {
             events_topic_arn: arn('sns', `${PREFIX}-ses-events`),

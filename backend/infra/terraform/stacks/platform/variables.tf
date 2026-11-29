@@ -140,3 +140,21 @@ variable "force_destroy_buckets" {
   type        = bool
   default     = false
 }
+
+# --- Internal routing -------------------------------------------------------------
+
+variable "services" {
+  description = "Services of the environment by their contract name, one per directory under environments/<environment>/services: each gets a VPC Lattice service for its internal API (ADR 0040)."
+  type        = list(string)
+  default     = []
+
+  validation {
+    condition     = alltrue([for service in var.services : can(regex("^[a-z][a-z0-9-]{1,20}$", service))]) && length(distinct(var.services)) == length(var.services)
+    error_message = "services are distinct service names in lowercase letters, digits and hyphens, 2 to 21 characters long."
+  }
+
+  validation {
+    condition     = !anytrue(flatten([for service in var.services : [for other in var.services : startswith(other, "${service}-")]]))
+    error_message = "No service may be named after another service followed by a hyphen: internal callers are told apart by the role name prefix <name_prefix>-<service>-, so tasks-archive would pass as tasks."
+  }
+}

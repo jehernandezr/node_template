@@ -17,7 +17,7 @@ const REPOSITORY_FILES = Object.freeze(['.nvmrc']);
 const COPIES = 'tmp';
 
 /**
- * A throwaway copy of the Terraform tree where a service, with the values the service generator renders for it, sits next to the real values of the dev environment and is registered the way the generator's shared lines ask: a listener priority above every other one, and its databases and Valkey user in the data stack. tf-validate plans its two service stacks there, so a generated service that would not plan fails the validation. The copy lives in the repository's gitignored tmp/ folder, not in the system temporary folder, because terraform init fills it with providers.
+ * A throwaway copy of the Terraform tree where a service, with the values the service generator renders for it, sits next to the real values of the dev environment and is registered the way the generator's shared lines ask: a listener priority above every other one, its databases and Valkey user in the data stack, and its VPC Lattice service in the platform stack. tf-validate plans its two service stacks there, so a generated service that would not plan fails the validation. The copy lives in the repository's gitignored tmp/ folder, not in the system temporary folder, because terraform init fills it with providers.
  */
 export class GeneratedServiceWorkspace {
   #terraformRoot;
@@ -97,6 +97,7 @@ export class GeneratedServiceWorkspace {
     );
     this.#registerListenerPriority();
     this.#registerData(join(this.#root, environment, 'data'));
+    this.#registerPlatform(join(this.#root, environment, 'platform'));
     return this.#root;
   }
 
@@ -123,6 +124,24 @@ export class GeneratedServiceWorkspace {
     const highest = Math.max(0, ...Object.values(priorities));
     priorities[this.#service.terraform] = highest + PRIORITY_STEP;
     writeFileSync(join(this.#root, file), JSON.stringify(priorities));
+  }
+
+  #registerPlatform(platformDir) {
+    const file = join(platformDir, 'terraform.tfvars');
+    const values = readFileSync(file, 'utf8');
+    const services = /^services\s*=\s*\[([^\]]*)\]/m;
+    const listed = [
+      ...(services.exec(values)?.[1] ?? '').matchAll(/"([^"]+)"/g),
+    ]
+      .map(([, service]) => service)
+      .concat(this.#service.folder);
+    writeFileSync(
+      file,
+      values.replace(
+        services,
+        `services = [${listed.map((service) => `"${service}"`).join(', ')}]`,
+      ),
+    );
   }
 
   #registerData(dataDir) {

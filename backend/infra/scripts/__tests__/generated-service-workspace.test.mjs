@@ -35,11 +35,11 @@ describe('GeneratedServiceWorkspace', () => {
     );
     assert.equal(
       readFileSync(
-        join(root, 'environments/dev/platform/terraform.tfvars'),
+        join(root, 'environments/dev/messaging/terraform.tfvars'),
         'utf8',
       ),
       readFileSync(
-        join(TERRAFORM, 'environments/dev/platform/terraform.tfvars'),
+        join(TERRAFORM, 'environments/dev/messaging/terraform.tfvars'),
         'utf8',
       ),
     );
@@ -69,6 +69,16 @@ describe('GeneratedServiceWorkspace', () => {
 
     assert.deepEqual(Object.keys(data.service_databases), ['order_history']);
     assert.deepEqual(Object.keys(data.valkey.user_names), ['order_history']);
+  });
+
+  it('gives the service a VPC Lattice service in the platform stack, next to the real ones', () => {
+    const copied = new EnvironmentMocks(root, 'dev').platform();
+    const real = new EnvironmentMocks(TERRAFORM, 'dev').platform();
+
+    assert.deepEqual(
+      Object.keys(copied.internal_services).sort(),
+      [...Object.keys(real.internal_services), 'order-history'].sort(),
+    );
   });
 
   it('copies into the repository tmp folder and not into the system temporary folder', () => {

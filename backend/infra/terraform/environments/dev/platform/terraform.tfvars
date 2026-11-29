@@ -1,6 +1,9 @@
 region       = "us-east-1"
 state_bucket = "node-template-dev-tfstate"
 
+# One VPC Lattice service per directory under environments/dev/services, for its internal API (ADR 0040).
+services = ["billing", "identity", "notifications", "reports", "tasks"]
+
 # Alarms and costs. Optional in dev; the budget needs an alarm destination. The mailbox is not committed: the
 # deploy passes it as TF_VAR_alarm_email.
 # monthly_budget = 150

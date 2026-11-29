@@ -86,6 +86,37 @@ describe('EnvironmentMocks', () => {
     assert.ok('ses-events' in mocks.messaging().queue_arns);
   });
 
+  it('mocks one VPC Lattice service per service of the platform tfvars', () => {
+    const platform = terraform
+      .write('platform', 'services = ["billing", "order-history"]\n')
+      .platform();
+
+    assert.deepEqual(Object.keys(platform.internal_service_urls), [
+      'billing',
+      'order-history',
+    ]);
+    assert.deepEqual(
+      Object.keys(platform.internal_services),
+      Object.keys(platform.internal_service_urls),
+    );
+    assert.ok(
+      Object.values(platform.internal_service_urls).every((url) =>
+        url.startsWith('https://'),
+      ),
+    );
+    assert.notEqual(platform.lattice, null);
+  });
+
+  it('mocks no Lattice when the platform tfvars turn compute off', () => {
+    const platform = terraform
+      .write('platform', 'compute_enabled = false\nservices = ["billing"]\n')
+      .platform();
+
+    assert.equal(platform.lattice, null);
+    assert.deepEqual(platform.internal_service_urls, {});
+    assert.deepEqual(platform.internal_services, {});
+  });
+
   it('mocks no compute when the platform tfvars turn it off', () => {
     const platform = terraform
       .write(
