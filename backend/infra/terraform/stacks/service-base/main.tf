@@ -31,6 +31,19 @@ locals {
     INTERNAL_API_CALLERS       = join(",", local.callers)
     INTERNAL_API_BASE_URLS     = jsonencode({ for callee in local.callees : callee => try(local.platform.internal_service_urls[callee], null) })
   }
+  # Lattice authorizes a call only when both its auth policies and the caller role allow vpc-lattice-svcs:Invoke, so
+  # every role of the service allows it on the Lattice service of each callee.
+  lattice_invoke_policy = length(local.callees) == 0 ? {} : {
+    lattice-invoke = jsonencode({
+      Version = "2012-10-17"
+      Statement = [{
+        Sid      = "InvokeCallees"
+        Effect   = "Allow"
+        Action   = "vpc-lattice-svcs:Invoke"
+        Resource = [for callee in local.callees : "${try(local.platform.internal_services[callee].arn, "")}/*"]
+      }]
+    })
+  }
 
   databases     = try(local.data.service_databases[local.svc], null)
   db_roles      = var.database_access ? try(local.data.db_roles[local.svc], null) : null
@@ -209,6 +222,7 @@ locals {
       key == "one-off" && local.identity ? { signing-keys = local.signing_keys_policy } : {},
       c.files ? { files = try(local.platform.files_bucket.read_write_policy_json, "") } : {},
       c.ses ? { ses-send = try(local.platform.ses.send_policy_json, "") } : {},
+      local.lattice_invoke_policy,
       var.task_policies,
     )
   }
@@ -302,7 +316,7 @@ resource "terraform_data" "service_check" {
       error_message = "A variable of secrets is one this stack already creates (generated_secrets, IDENTITY_SIGNING_KEYS)."
     }
     precondition {
-      condition     = alltrue([for callee in local.callees : contains(keys(local.platform.internal_service_urls), callee)])
+      condition     = alltrue([for callee in local.callees : contains(keys(local.platform.internal_service_urls), callee) && contains(keys(local.platform.internal_services), callee)])
       error_message = "A service this one calls has no VPC Lattice service: add it to services of the platform stack."
     }
     precondition {

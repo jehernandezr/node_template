@@ -69,6 +69,13 @@ override_data {
         reports       = "https://nt-dev-reports-0a1b.7d67968.vpc-lattice-svcs.us-east-1.on.aws"
         tasks         = "https://nt-dev-tasks-0a1b.7d67968.vpc-lattice-svcs.us-east-1.on.aws"
       }
+      internal_services = {
+        for service in ["billing", "identity", "notifications", "reports", "tasks"] : service => {
+          id          = "svc-0${service}"
+          arn         = "arn:aws:vpc-lattice:us-east-1:123456789012:service/svc-0${service}"
+          listener_id = "listener-0${service}"
+        }
+      }
     }
   }
 }
@@ -330,6 +337,7 @@ run "files_only_where_asked" {
 
         compute_logs_kms_key_arn = "arn:aws:kms:us-east-1:123456789012:key/compute-logs"
         internal_service_urls    = { for callee in ["billing", "notifications", "reports", "tasks"] : callee => "https://nt-dev-${callee}.example.test" }
+        internal_services        = { for callee in ["billing", "notifications", "reports", "tasks"] : callee => { id = "svc-0${callee}", arn = "arn:aws:vpc-lattice:us-east-1:123456789012:service/svc-0${callee}", listener_id = "listener-0${callee}" } }
       }
     }
   }
@@ -1032,6 +1040,27 @@ run "internal_api_base_urls_hold_exactly_the_callees" {
       local.lambda_environment["INTERNAL_API_CALLERS"] == "billing,notifications,reports,tasks"
     )
     error_message = "Internal calls are signed with SigV4 for Lattice and authenticated by the caller role, among the services whose callees name this one."
+  }
+}
+
+run "every_role_may_invoke_exactly_the_lattice_services_of_its_callees" {
+  command = plan
+
+  variables {
+    api       = { runtime = "fargate" }
+    consumers = { commands = { queue = "identity-commands" } }
+  }
+
+  assert {
+    condition = alltrue([
+      for key in ["api", "consumer-commands", "one-off", "migrate"] : jsondecode(local.policies[key]["lattice-invoke"]).Statement == [{
+        Sid      = "InvokeCallees"
+        Effect   = "Allow"
+        Action   = "vpc-lattice-svcs:Invoke"
+        Resource = [for callee in ["billing", "notifications", "reports", "tasks"] : "arn:aws:vpc-lattice:us-east-1:123456789012:service/svc-0${callee}/*"]
+      }]
+    ])
+    error_message = "Lattice authorizes a call only when the caller role also allows vpc-lattice-svcs:Invoke: every task and function role, one-off and migrate included, allows it on the Lattice service of each callee of topology.json and of nothing else."
   }
 }
 

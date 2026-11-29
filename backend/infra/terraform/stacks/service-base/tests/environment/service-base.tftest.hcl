@@ -79,6 +79,13 @@ run "plans_with_the_environment_values" {
   }
 
   assert {
+    condition = alltrue([
+      for key in keys(local.components) : length(local.callees) == 0 ? !contains(keys(local.policies[key]), "lattice-invoke") : sort(jsondecode(local.policies[key]["lattice-invoke"]).Statement[0].Resource) == sort([for callee in local.callees : "arn:aws:vpc-lattice:us-east-1:123456789012:service/svc-0${replace(callee, "-", "")}/*"])
+    ])
+    error_message = "Every task and function role allows vpc-lattice-svcs:Invoke on the Lattice service of each callee of topology.json and of nothing else, because Lattice also needs that identity policy (ADR 0040)."
+  }
+
+  assert {
     condition     = length([for key in keys(local.components) : key if startswith(key, "worker-")]) > 0
     error_message = "Every service has a worker for the outbox relay, the jobs and saga recovery (ADR 0039)."
   }
