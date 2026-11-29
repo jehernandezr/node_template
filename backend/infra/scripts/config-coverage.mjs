@@ -362,7 +362,7 @@ export class ConfigurationDocument {
   ];
 
   /**
-   * Renders the document.
+   * Writes one table per service, its variables sorted, from what every environment planned.
    * @param {ConfigCoverage} coverage Requirements of each service.
    * @param {Map<string, Map<string, Map<string, Map<string, string>>>>} planned Service to environment to component to variable to source.
    * @returns {string} The Markdown text, ending in a newline.

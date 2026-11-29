@@ -401,28 +401,28 @@ describe('TerraformTestPlanner', () => {
   });
 });
 
+/** Planner that answers every service with the billing fixtures, and fails for the services it is told to. */
+class FixturePlanner {
+  calls = [];
+
+  constructor(failing = []) {
+    this.failing = failing;
+  }
+
+  plan(stack, environment, service) {
+    this.calls.push(`${environment}/${service}/${stack}`);
+    if (this.failing.includes(service)) throw new Error('did not plan');
+    return new PlanOutputs(
+      Fixture.read(
+        stack === 'service' ? 'service-plan.json' : 'service-base-plan.json',
+      ),
+    );
+  }
+}
+
 describe('ConfigCoverageRun', () => {
   const copy = new TerraformCopy();
   after(() => copy.remove());
-
-  /** Planner that answers every service with the billing fixtures, and fails for the services it is told to. */
-  class FixturePlanner {
-    calls = [];
-
-    constructor(failing = []) {
-      this.failing = failing;
-    }
-
-    plan(stack, environment, service) {
-      this.calls.push(`${environment}/${service}/${stack}`);
-      if (this.failing.includes(service)) throw new Error('did not plan');
-      return new PlanOutputs(
-        Fixture.read(
-          stack === 'service' ? 'service-plan.json' : 'service-base-plan.json',
-        ),
-      );
-    }
-  }
 
   const requirements = (services) => ({
     formatVersion: 1,
