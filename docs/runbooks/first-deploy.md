@@ -53,23 +53,25 @@ Do `dev` first, then `staging` and `prod`. `staging` and `prod` can only promote
 
    After the apply, `terraform -chdir=backend/infra/terraform/stacks/global output -json hosted_zone` prints the same name servers. `prod` uses the apex zone itself and has nothing to delegate.
 
-5. Set the GitHub variables of the environment named like the account (`dev`, `staging` or `prod`) from the stack outputs:
+5. Set the GitHub variables of the environment named like the account (`dev`, `staging` or `prod`) and of its plan environment (`<env>-plan`) from the stack outputs, as [deploy-and-rollback.md](deploy-and-rollback.md) lists them:
 
    ```bash
    terraform -chdir=backend/infra/terraform/stacks/global output -json github_oidc
    terraform -chdir=backend/infra/terraform/stacks/global output -raw artifacts_bucket
    ```
 
-   | Variable               | Value                            |
-   | ---------------------- | -------------------------------- |
-   | `AWS_DEPLOY_ROLE_ARN`  | `github_oidc.deploy_role_arn`    |
-   | `AWS_PUBLISH_ROLE_ARN` | `github_oidc.publish_role_arn`   |
-   | `AWS_WEB_ROLE_ARN`     | `github_oidc.web_role_arn`       |
-   | `AWS_REGION`           | `region` of the global tfvars    |
-   | `NAME_PREFIX`          | `name_prefix` of `common.tfvars` |
-   | `ARTIFACTS_BUCKET`     | `artifacts_bucket`               |
+   | Variable               | Environment           | Value                            |
+   | ---------------------- | --------------------- | -------------------------------- |
+   | `AWS_DEPLOY_ROLE_ARN`  | `<env>`               | `github_oidc.deploy_role_arn`    |
+   | `AWS_PLAN_ROLE_ARN`    | `<env>-plan`          | `github_oidc.plan_role_arn`      |
+   | `AWS_PUBLISH_ROLE_ARN` | `<env>`               | `github_oidc.publish_role_arn`   |
+   | `AWS_WEB_ROLE_ARN`     | `<env>`               | `github_oidc.web_role_arn`       |
+   | `AWS_REGION`           | `<env>`, `<env>-plan` | `region` of the global tfvars    |
+   | `NAME_PREFIX`          | `<env>`               | `name_prefix` of `common.tfvars` |
+   | `ARTIFACTS_BUCKET`     | `<env>`               | `artifacts_bucket`               |
+   | `ALARM_EMAIL`          | `<env>`, `<env>-plan` | The mailbox of the alarm topic   |
 
-   The roles trust only `repo:<github_repository>:environment:<env>`. Give `staging` and `prod` required reviewers.
+   In `dev`, also set `AWS_PR_PLAN_ROLE_ARN` (`github_oidc.pr_plan_role_arn`) and `AWS_REGION` as repository variables, because pull request plans run outside any GitHub environment. The roles trust the subject claim that the repository's OIDC customization builds from `repo`, `context` and `job_workflow_ref` ([deploy-and-rollback.md](deploy-and-rollback.md), "Before the first deploy"). Give `staging` and `prod` required reviewers, and none to the `-plan` environments. Until `AWS_DEPLOY_ROLE_ARN` is set, `deploy.yml` skips every job; until `AWS_PR_PLAN_ROLE_ARN` is set, `plan-pr.yml` skips its plan.
 
 6. After the `global` stack of `staging` or `prod` exists, let it promote from `dev`: add its account id to `promotion_account_ids` in `environments/dev/global/terraform.tfvars`, then plan and apply `dev`'s `global` stack from a `dev` admin session as in step 3. The `dev` repositories and the artifacts bucket then let that environment's deploy role pull images and read the Lambda packages under `lambda/`. An entry added before its role exists makes the apply fail, because AWS rejects a policy whose principal does not exist.
 

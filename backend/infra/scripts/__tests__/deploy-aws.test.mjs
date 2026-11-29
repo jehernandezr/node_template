@@ -1,62 +1,28 @@
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
-import {
-  chmodSync,
-  existsSync,
-  mkdtempSync,
-  readFileSync,
-  rmSync,
-  writeFileSync,
-} from 'node:fs';
-import { tmpdir } from 'node:os';
+import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { after, describe, it } from 'node:test';
+import { afterEach, beforeEach, describe, it } from 'node:test';
+import { CommandStubs } from './utils/command-stubs.mjs';
 import { ScriptRunner } from './utils/script-runner.mjs';
 
 const TERRAFORM_ROOT = resolve(ScriptRunner.scriptsDir, '../terraform');
-
-/** Runs deploy-aws.sh with a terraform on PATH that only records its arguments. */
-class RecordingDeploy {
-  #dir = mkdtempSync(join(tmpdir(), 'deploy-aws-'));
-
-  constructor() {
-    const terraform = join(this.#dir, 'terraform');
-    writeFileSync(
-      terraform,
-      `#!/usr/bin/env bash\necho "$*" >> "${join(this.#dir, 'calls.log')}"\n`,
-    );
-    chmodSync(terraform, 0o755);
-  }
-
-  run(environment, args) {
-    rmSync(join(this.#dir, 'calls.log'), { force: true });
-    const result = spawnSync(
-      'bash',
-      [join(ScriptRunner.scriptsDir, 'deploy-aws.sh'), ...args],
-      {
-        encoding: 'utf8',
-        env: {
-          PATH: `${this.#dir}:${process.env.PATH}`,
-          ENV: environment,
-          PLAN_DIR: join(this.#dir, 'plans'),
-        },
-      },
-    );
-    const log = join(this.#dir, 'calls.log');
-    const calls = existsSync(log)
-      ? readFileSync(log, 'utf8').trim().split('\n')
-      : [];
-    return { status: result.status, stderr: result.stderr, calls };
-  }
-
-  remove() {
-    rmSync(this.#dir, { recursive: true, force: true });
-  }
-}
+const NO_CHANGES = JSON.stringify({ resource_changes: [] });
 
 describe('deploy-aws.sh', () => {
-  const deploy = new RecordingDeploy();
-  after(() => deploy.remove());
+  let stubs;
+  beforeEach(() => {
+    stubs = new CommandStubs().on('terraform', ' show -json ', NO_CHANGES);
+  });
+  afterEach(() => stubs.remove());
+
+  function run(args, env = {}) {
+    return stubs.run('deploy-aws.sh', args, {
+      ENV: 'dev',
+      TF_ROOT: TERRAFORM_ROOT,
+      PLAN_DIR: join(stubs.dir, 'plans'),
+      ...env,
+    });
+  }
 
   for (const [target, values] of [
     [['network'], 'network'],
@@ -64,10 +30,10 @@ describe('deploy-aws.sh', () => {
     [['service', 'identity'], 'services/identity'],
   ]) {
     it(`plans ${target.join(' ')} with common.tfvars before the stack values`, () => {
-      const { status, calls } = deploy.run('dev', ['plan', ...target]);
+      const { status, log } = run(['plan', ...target]);
 
       assert.equal(status, 0);
-      const plan = calls.find((call) => call.includes(' plan '));
+      const plan = log.find((line) => line.includes(' plan '));
       const common = `-var-file=${TERRAFORM_ROOT}/environments/dev/common.tfvars`;
       const stack = `-var-file=${TERRAFORM_ROOT}/environments/dev/${values}/terraform.tfvars`;
       assert.ok(plan.includes(`${common} ${stack}`), plan);
@@ -75,30 +41,134 @@ describe('deploy-aws.sh', () => {
   }
 
   it('initializes service-base and service against their own states', () => {
-    const base = deploy.run('dev', ['plan', 'service-base', 'identity']).calls;
-    const service = deploy.run('dev', ['plan', 'service', 'identity']).calls;
+    const base = run(['plan', 'service-base', 'identity']).log;
+    const service = run(['plan', 'service', 'identity']).log;
 
-    assert.ok(
-      base[0].includes(`-chdir=${TERRAFORM_ROOT}/stacks/service-base init`) &&
-        base[0].includes(
-          `-backend-config=${TERRAFORM_ROOT}/environments/dev/services/identity/base/backend.tfvars`,
-        ),
+    assert.match(
       base[0],
+      new RegExp(
+        `-chdir=${TERRAFORM_ROOT}/stacks/service-base init .*-backend-config=${TERRAFORM_ROOT}/environments/dev/services/identity/base/backend\\.tfvars`,
+      ),
     );
-    assert.ok(
-      service[0].includes(`-chdir=${TERRAFORM_ROOT}/stacks/service init`) &&
-        service[0].includes(
-          `-backend-config=${TERRAFORM_ROOT}/environments/dev/services/identity/backend.tfvars`,
-        ),
+    assert.match(
       service[0],
+      new RegExp(
+        `-chdir=${TERRAFORM_ROOT}/stacks/service init .*-backend-config=${TERRAFORM_ROOT}/environments/dev/services/identity/backend\\.tfvars`,
+      ),
     );
   });
 
+  it('saves the plan and its changes in PLAN_DIR, outside the repository', () => {
+    stubs.remove();
+    stubs = new CommandStubs().on(
+      'terraform',
+      ' show -json ',
+      JSON.stringify({
+        resource_changes: [
+          { address: 'aws_vpc.main', change: { actions: ['update'] } },
+        ],
+      }),
+    );
+
+    const { status } = run(['plan', 'network']);
+
+    assert.equal(status, 0);
+    assert.ok(existsSync(join(stubs.dir, 'plans', 'network.tfplan')));
+    assert.deepEqual(
+      JSON.parse(
+        readFileSync(join(stubs.dir, 'plans', 'network.changes.json'), 'utf8'),
+      ),
+      { changes: [{ address: 'aws_vpc.main', actions: ['update'] }] },
+    );
+    assert.ok(!existsSync(join(stubs.dir, 'plans', 'network.show.json')));
+  });
+
+  it('writes the plan changes to the job summary', () => {
+    const summary = stubs.write('summary.md', '');
+
+    run(['plan', 'network'], { GITHUB_STEP_SUMMARY: summary });
+
+    assert.equal(
+      readFileSync(summary, 'utf8'),
+      '### dev network\n\nNo changes.\n',
+    );
+  });
+
+  it('defaults PLAN_DIR to the runner temporary folder', () => {
+    const { log } = run(['plan', 'network'], {
+      PLAN_DIR: '',
+      RUNNER_TEMP: join(stubs.dir, 'runner'),
+    });
+
+    assert.ok(
+      log.some((line) =>
+        line.includes(
+          `-out=${join(stubs.dir, 'runner')}/terraform-plans/dev/network.tfplan`,
+        ),
+      ),
+    );
+  });
+
+  it('plans without the state lock when READ_ONLY is set', () => {
+    const { log } = run(['plan', 'network'], { READ_ONLY: '1' });
+
+    const plan = log.find((line) => line.includes(' plan '));
+    assert.match(plan, / -lock=false /);
+    assert.doesNotMatch(plan, /-lock-timeout/);
+  });
+
+  it('applies only the saved plan and deletes it', () => {
+    run(['plan', 'network']);
+
+    const { status, log } = run(['apply', 'network']);
+
+    assert.equal(status, 0);
+    assert.match(
+      log.at(-1),
+      new RegExp(
+        `^\\+ terraform .* apply .*${join(stubs.dir, 'plans', 'network.tfplan')}$`,
+      ),
+    );
+    assert.ok(!existsSync(join(stubs.dir, 'plans', 'network.tfplan')));
+  });
+
+  it('refuses to apply without a saved plan', () => {
+    const { status, stderr } = run(['apply', 'network']);
+
+    assert.equal(status, 1);
+    assert.match(stderr, /No saved plan/);
+  });
+
+  it('refuses to apply with PREVIEW_DIR when the preview has no plan of the stack', () => {
+    run(['plan', 'network']);
+
+    const { status, stderr, log } = run(['apply', 'network'], {
+      PREVIEW_DIR: join(stubs.dir, 'preview'),
+    });
+
+    assert.equal(status, 1);
+    assert.match(stderr, /The preview has no plan of network/);
+    assert.ok(!log.some((line) => line.startsWith('+ ')));
+  });
+
+  it('lists the shared stacks of the environment in order', () => {
+    const { stdout } = run(['stacks']);
+
+    assert.deepEqual(stdout.trim().split('\n'), [
+      'global',
+      'network',
+      'platform',
+      'data',
+      'messaging',
+      'edge',
+    ]);
+  });
+
   it('stops before terraform when the environment has no common.tfvars', () => {
-    const { status, stderr, calls } = deploy.run('qa', ['plan', 'network']);
+    const { status, stderr, log } = run(['plan', 'network'], { ENV: 'qa' });
 
     assert.equal(status, 1);
     assert.match(stderr, /environments\/qa\/common\.tfvars does not exist/);
-    assert.deepEqual(calls, []);
+    assert.deepEqual(log, []);
   });
 });

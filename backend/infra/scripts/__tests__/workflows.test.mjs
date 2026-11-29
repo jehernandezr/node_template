@@ -1,7 +1,9 @@
-import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { describe, it } from 'node:test';
+import { parse } from 'yaml';
+import { CommandStubs } from './utils/command-stubs.mjs';
 import { ScriptRunner } from './utils/script-runner.mjs';
 
 const WORKFLOWS_DIR = join(
@@ -12,9 +14,8 @@ const WORKFLOWS_DIR = join(
   '.github',
   'workflows',
 );
-const WORKFLOW_FILES = ['deploy.yml', 'publish-web.yml', 'publish-mobile.yml'];
-const USES_PATTERN = /uses: [^@\s]+@[0-9a-f]{40} # v\d/;
-const FORBIDDEN_NAMES = [
+const PINNED = /^[^@\s]+@[0-9a-f]{40}$/;
+const SERVICE_NAMES = [
   'identity',
   'tasks',
   'notifications',
@@ -22,122 +23,316 @@ const FORBIDDEN_NAMES = [
   'billing',
 ];
 
-function read(file) {
-  return readFileSync(join(WORKFLOWS_DIR, file), 'utf8');
-}
-
-function runBlocks(text) {
-  const blocks = [];
-  const lines = text.split('\n');
-  for (let index = 0; index < lines.length; index++) {
-    const match = /^(\s*)(- )?run:\s*(.*)$/.exec(lines[index]);
-    if (match === null) continue;
-    if (match[3].startsWith('|') || match[3].startsWith('>')) {
-      const indent = match[1].length + (match[2] ? 2 : 0);
-      const body = [];
-      let next = index + 1;
-      while (
-        next < lines.length &&
-        (lines[next].trim() === '' || lines[next].search(/\S/) > indent)
-      ) {
-        body.push(lines[next]);
-        next++;
-      }
-      blocks.push(body.join('\n'));
-    } else {
-      blocks.push(match[3]);
-    }
+/** One workflow file, parsed. */
+class Workflow {
+  constructor(file) {
+    this.file = file;
+    this.text = readFileSync(join(WORKFLOWS_DIR, file), 'utf8');
+    this.document = parse(this.text);
   }
-  return blocks;
+
+  static all() {
+    return readdirSync(WORKFLOWS_DIR)
+      .filter((file) => /\.ya?ml$/.test(file))
+      .sort()
+      .map((file) => new Workflow(file));
+  }
+
+  get jobs() {
+    return this.document.jobs ?? {};
+  }
+
+  steps() {
+    return Object.values(this.jobs).flatMap((job) => job.steps ?? []);
+  }
+
+  job(name) {
+    const job = this.jobs[name];
+    assert.ok(job, `${this.file} has no job ${name}`);
+    return job;
+  }
+
+  roles(job) {
+    return (job.steps ?? [])
+      .filter((step) =>
+        step.uses?.startsWith('aws-actions/configure-aws-credentials@'),
+      )
+      .map((step) => step.with['role-to-assume']);
+  }
+
+  stepIndex(job, pattern) {
+    const index = (job.steps ?? []).findIndex((step) =>
+      pattern.test(`${step.name ?? ''} ${step.run ?? ''}`),
+    );
+    assert.notEqual(index, -1, `${this.file}: no step matches ${pattern}`);
+    return index;
+  }
 }
 
-describe('deployment workflows', () => {
-  it('every action uses a full SHA with a version comment', () => {
-    for (const file of WORKFLOW_FILES) {
-      for (const line of read(file)
-        .split('\n')
-        .filter((item) => item.includes('uses:'))) {
-        assert.match(line, USES_PATTERN, `${file}: ${line.trim()}`);
+const deploy = new Workflow('deploy.yml');
+const planPr = new Workflow('plan-pr.yml');
+
+describe('workflows', () => {
+  it('every workflow pins every action to a full commit SHA', () => {
+    const workflows = Workflow.all();
+    assert.ok(workflows.length >= 7);
+    for (const workflow of workflows) {
+      for (const step of workflow.steps().filter((item) => item.uses)) {
+        assert.match(step.uses, PINNED, `${workflow.file}: ${step.uses}`);
+      }
+      for (const job of Object.values(workflow.jobs).filter(
+        (item) => item.uses,
+      )) {
+        assert.ok(!job.uses.includes('@') || PINNED.test(job.uses));
       }
     }
   });
 
-  it('every file declares id-token: write and none uses long-lived keys', () => {
-    for (const file of WORKFLOW_FILES) {
-      const text = read(file);
-      assert.match(text, /id-token: write/, file);
+  it('every uses line names its version in a comment', () => {
+    for (const workflow of Workflow.all()) {
+      for (const line of workflow.text
+        .split('\n')
+        .filter((item) => /^\s*(- )?uses:/.test(item))) {
+        assert.match(line, /@[0-9a-f]{40} # v\d/, `${workflow.file}: ${line}`);
+      }
+    }
+  });
+
+  it('no workflow uses long-lived AWS keys', () => {
+    for (const workflow of Workflow.all()) {
       assert.doesNotMatch(
-        text,
+        workflow.text,
         /AWS_ACCESS_KEY_ID|AWS_SECRET_ACCESS_KEY|secrets\.AWS/,
-        file,
+        workflow.file,
       );
     }
-  });
-
-  it('deploy.yml discovers the services with the CLI and fromJSON, without a fixed list', () => {
-    const text = read('deploy.yml');
-    assert.match(text, /service-catalog-cli\.mjs/);
-    assert.match(text, /fromJSON/);
-    for (const name of FORBIDDEN_NAMES) {
-      assert.doesNotMatch(
-        text,
-        new RegExp(name),
-        `deploy.yml contains ${name}`,
-      );
-    }
-  });
-
-  it('deploy.yml publishes the services on a native ARM64 runner by default', () => {
-    const services = read('deploy.yml').split('\n  services:\n')[1] ?? '';
-    assert.match(
-      services,
-      /runs-on: \$\{\{ vars\.DEPLOY_RUNNER \|\| 'ubuntu-24\.04-arm' \}\}/,
-    );
-  });
-
-  it('deploy.yml references the deploy and publish roles', () => {
-    const text = read('deploy.yml');
-    assert.match(text, /vars\.AWS_DEPLOY_ROLE_ARN/);
-    assert.match(text, /vars\.AWS_PUBLISH_ROLE_ARN/);
-  });
-
-  it('publish-web.yml references the web role', () => {
-    assert.match(read('publish-web.yml'), /vars\.AWS_WEB_ROLE_ARN/);
   });
 
   it('no run block interpolates ${{ }}: values go through env', () => {
-    for (const file of WORKFLOW_FILES) {
-      for (const block of runBlocks(read(file))) {
-        assert.doesNotMatch(block, /\$\{\{/, `${file}: ${block}`);
+    for (const workflow of Workflow.all()) {
+      for (const step of workflow.steps().filter((item) => item.run)) {
+        assert.doesNotMatch(
+          step.run,
+          /\$\{\{/,
+          `${workflow.file}: ${step.run}`,
+        );
       }
     }
   });
 
-  it('deploy.yml runs the publish, migrate, plan and apply stages in that order', () => {
-    const text = read('deploy.yml');
-    const indexes = ['publish', 'migrate', 'plan', 'apply'].map((stage) =>
-      text.indexOf(`"$SERVICE" ${stage}`),
+  it('the ci.yml terraform filter covers the infrastructure, every workflow, .nvmrc and the yaml dependency of the workflow tests', () => {
+    const ci = new Workflow('ci.yml');
+    const filters = parse(
+      ci.job('changes').steps.find((step) => step.id === 'filter').with.filters,
     );
-    for (const index of indexes) assert.notEqual(index, -1);
-    assert.deepEqual(
-      indexes,
-      [...indexes].sort((a, b) => a - b),
-    );
-  });
-
-  it('the ci.yml terraform filter covers the infrastructure, every workflow and .nvmrc', () => {
-    const ci = read('ci.yml');
-    const filter =
-      ci.split('\n            terraform:\n')[1]?.split(/\n {12}\S/)[0] ?? '';
     for (const path of [
-      "'backend/infra/**'",
-      "'.github/workflows/**'",
-      "'.nvmrc'",
+      'backend/infra/**',
+      '.github/workflows/**',
+      '.nvmrc',
+      'backend/package.json',
+      'pnpm-lock.yaml',
     ]) {
       assert.ok(
-        filter.includes(`- ${path}`),
+        filters.terraform.includes(path),
         `terraform filter misses ${path}`,
       );
     }
+  });
+
+  it('ci.yml runs actionlint in a job that ci-ok requires', () => {
+    const ci = new Workflow('ci.yml');
+    const job = Object.entries(ci.jobs).find(([, item]) =>
+      (item.steps ?? []).some((step) => /actionlint/.test(step.run ?? '')),
+    );
+    assert.ok(job, 'no job runs actionlint');
+    assert.ok(ci.job('ci-ok').needs.includes(job[0]));
+  });
+});
+
+describe('deploy.yml', () => {
+  it('starts after a successful CI run on main or by hand, never on push', () => {
+    const on = deploy.document.on;
+    assert.deepEqual(Object.keys(on).sort(), [
+      'workflow_dispatch',
+      'workflow_run',
+    ]);
+    assert.deepEqual(on.workflow_run.workflows, ['CI']);
+    assert.deepEqual(on.workflow_run.branches, ['main']);
+    assert.match(
+      deploy.job('context').if,
+      /github\.event\.workflow_run\.conclusion == 'success'/,
+    );
+    assert.match(
+      deploy.job('context').if,
+      /^vars\.AWS_DEPLOY_ROLE_ARN != '' && /,
+    );
+    assert.ok(Object.hasOwn(on.workflow_dispatch.inputs, 'rollback_to'));
+  });
+
+  it('builds once, in dev, with the dev deploy role on a native ARM64 runner', () => {
+    const build = deploy.job('build');
+    assert.equal(build['runs-on'], 'ubuntu-24.04-arm');
+    assert.equal(build.environment, 'dev');
+    assert.deepEqual(deploy.roles(build), ['${{ vars.AWS_DEPLOY_ROLE_ARN }}']);
+    assert.match(build.if, /needs\.context\.outputs\.build == 'true'/);
+  });
+
+  it('previews in the unreviewed <environment>-plan environment with the read-only plan role', () => {
+    const preview = deploy.job('preview');
+    assert.equal(
+      preview.environment,
+      '${{ needs.context.outputs.environment }}-plan',
+    );
+    assert.deepEqual(deploy.roles(preview), ['${{ vars.AWS_PLAN_ROLE_ARN }}']);
+  });
+
+  it('deploys in one job per environment, after the preview, with the deploy role', () => {
+    const job = deploy.job('deploy');
+    assert.equal(job.environment, '${{ needs.context.outputs.environment }}');
+    assert.ok(job.needs.includes('preview'));
+    assert.deepEqual(deploy.roles(job), ['${{ vars.AWS_DEPLOY_ROLE_ARN }}']);
+    assert.ok(
+      deploy.stepIndex(job, /promote-service\.sh/) <
+        deploy.stepIndex(job, /deploy-environment\.sh/),
+    );
+  });
+
+  it('removes the plan files in an always() step of every job that plans', () => {
+    for (const name of ['preview', 'deploy']) {
+      const job = deploy.job(name);
+      const cleanup = job.steps.at(-1);
+      assert.equal(cleanup.if, 'always()', name);
+      assert.match(cleanup.run, /rm -rf .*terraform-plans/, name);
+    }
+  });
+
+  it('passes the alarm email from the GitHub environment, never from the tfvars', () => {
+    for (const name of ['preview', 'deploy']) {
+      assert.equal(
+        deploy.job(name).env.TF_VAR_alarm_email,
+        '${{ vars.ALARM_EMAIL }}',
+      );
+    }
+  });
+
+  it('records each deploy on the commit, which a promotion and a rollback require', () => {
+    const job = deploy.job('deploy');
+    assert.equal(job.permissions.statuses, 'write');
+    assert.match(
+      job.steps.at(-2).run,
+      /statuses\/\$COMMIT"? [\s\S]*deploy\/\$ENVIRONMENT/,
+    );
+    assert.match(deploy.job('context').steps[0].run, /deploy\/\$1/);
+  });
+
+  it('applies prod only when PROD_APPLY says so', () => {
+    assert.match(deploy.job('deploy').if, /vars\.PROD_APPLY == 'true'/);
+  });
+
+  it('names no service: the list comes from the environment folders', () => {
+    for (const name of SERVICE_NAMES) {
+      assert.doesNotMatch(
+        deploy.text,
+        new RegExp(`(?<![-\\w])${name}(?![-\\w])`),
+        name,
+      );
+    }
+    assert.match(deploy.text, /environments\/dev\/services\/\*\//);
+  });
+});
+
+describe('plan-pr.yml', () => {
+  const job = planPr.job('plan');
+
+  it('runs on pull requests and skips forks and repositories without the plan role', () => {
+    assert.deepEqual(Object.keys(planPr.document.on), ['pull_request']);
+    assert.equal(
+      job.if,
+      "github.event.pull_request.head.repo.full_name == github.repository && vars.AWS_PR_PLAN_ROLE_ARN != ''",
+    );
+  });
+
+  it('requests only the PR plan role, outside any GitHub environment', () => {
+    assert.deepEqual(planPr.roles(job), ['${{ vars.AWS_PR_PLAN_ROLE_ARN }}']);
+    assert.equal(job.environment, undefined);
+    assert.doesNotMatch(planPr.text, /AWS_DEPLOY_ROLE_ARN|AWS_PLAN_ROLE_ARN/);
+  });
+
+  it('plans only through plan-pr.sh, which never plans edge, and never applies', () => {
+    const runs = job.steps
+      .filter((step) => step.run)
+      .map((step) => step.run)
+      .join('\n');
+    assert.match(runs, /backend\/infra\/scripts\/plan-pr\.sh/);
+    assert.doesNotMatch(
+      runs,
+      /deploy-aws\.sh|deploy-environment\.sh|terraform /,
+    );
+    assert.doesNotMatch(runs, /\bapply\b/);
+  });
+
+  it('updates only its own comment, found by the marker plan-pr.sh writes first', () => {
+    const stubs = new CommandStubs();
+    const comment = join(stubs.dir, 'comment.md');
+    const { status, stderr } = stubs.run('plan-pr.sh', [
+      'HEAD',
+      'HEAD',
+      comment,
+    ]);
+    assert.equal(status, 0, stderr);
+    const marker = readFileSync(comment, 'utf8').split('\n')[0];
+    stubs.remove();
+    assert.ok(marker.startsWith('<!-- ') && marker.endsWith(' -->'), marker);
+    const post = job.steps.find((step) => step.name === 'Post the plan').run;
+    assert.doesNotMatch(post, /--edit-last/);
+    assert.ok(post.includes(marker), post);
+    assert.match(post, /github-actions\[bot\]/);
+  });
+
+  it('removes the plan files in an always() step', () => {
+    const cleanup = job.steps.at(-1);
+    assert.equal(cleanup.if, 'always()');
+    assert.match(cleanup.run, /terraform-plans/);
+  });
+});
+
+/** The pipeline scripts a set of workflows runs, followed through the scripts and modules they call. */
+class PipelineClosure {
+  static #REFERENCE =
+    /(?:backend\/infra\/scripts\/|\$SCRIPTS_DIR\/|from '\.\/)([\w.-]+\.(?:sh|mjs))/g;
+
+  static of(workflows) {
+    const seen = new Set();
+    const pending = workflows.flatMap((workflow) =>
+      PipelineClosure.#references(workflow.text),
+    );
+    while (pending.length > 0) {
+      const file = pending.pop();
+      if (seen.has(file) || !existsSync(join(ScriptRunner.scriptsDir, file)))
+        continue;
+      seen.add(file);
+      pending.push(
+        ...PipelineClosure.#references(
+          readFileSync(join(ScriptRunner.scriptsDir, file), 'utf8'),
+        ),
+      );
+    }
+    return [...seen].sort();
+  }
+
+  static #references(text) {
+    return [...text.matchAll(PipelineClosure.#REFERENCE)].map(
+      ([, file]) => file,
+    );
+  }
+}
+
+describe('pipeline scripts', () => {
+  it('read no tfvars themselves: Terraform reads them, and each service settings come from service-base outputs', () => {
+    const closure = PipelineClosure.of([deploy, planPr]);
+    assert.ok(closure.includes('deploy-environment.sh'));
+    assert.ok(closure.includes('plan-changes.mjs'));
+    assert.ok(!closure.includes('tfvars-block-reader.mjs'), closure.join(', '));
+    assert.ok(!closure.includes('environment-mocks.mjs'), closure.join(', '));
   });
 });

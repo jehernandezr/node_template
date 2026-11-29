@@ -28,4 +28,9 @@ run "plans_with_the_environment_values" {
     condition     = alltrue([for repository in aws_ecr_repository.service : startswith(repository.name, "${var.name_prefix}/")])
     error_message = "Every repository lives under the name_prefix of common.tfvars."
   }
+
+  assert {
+    condition     = alltrue([for service in var.realtime_services : contains(keys(aws_ecr_repository.service), service)])
+    error_message = "Every service of realtime_services is a service of the environment."
+  }
 }

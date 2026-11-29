@@ -5,7 +5,6 @@ import { tmpdir } from 'node:os';
 import { join, relative, resolve } from 'node:path';
 import { EnvironmentMocks } from '../environment-mocks.mjs';
 import { GeneratedServiceWorkspace } from '../generated-service-workspace.mjs';
-import { ServiceCatalog } from '../service-catalog.mjs';
 import { ScriptRunner } from './utils/script-runner.mjs';
 
 const TERRAFORM = resolve(ScriptRunner.scriptsDir, '../terraform');
@@ -27,12 +26,9 @@ describe('GeneratedServiceWorkspace', () => {
   it('places the generated service in dev next to the real values of the other stacks', () => {
     assert.equal(workspace.environment, 'dev');
     assert.equal(workspace.service, 'order-history');
-    assert.deepEqual(
-      new ServiceCatalog(root)
-        .discover('dev')
-        .map((entry) => [entry.name, entry.serviceName]),
-      [['order-history', 'order_history']],
-    );
+    assert.deepEqual(readdirSync(join(root, 'environments/dev/services')), [
+      'order-history',
+    ]);
     assert.equal(
       readFileSync(
         join(root, 'environments/dev/messaging/terraform.tfvars'),

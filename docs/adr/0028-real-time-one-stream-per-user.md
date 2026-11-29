@@ -19,7 +19,7 @@ Socket.IO connection state recovery keeps the packets an instance emitted, so it
 - Socket.IO is mounted on the process's HTTP server, WebSocket only, without `@nestjs/websockets` or the streams adapter: each instance reads its own users' stream and there is no broadcast between instances to coordinate.
 - A revocation is one more frame, with `closesSession` (one session, or all of them with `*`): it arrives through the same ordered path and closes the connection after being delivered.
 - A tenant revocation names no users, so it cannot arrive as a frame. Each connection keeps its token's tenant and, on every heartbeat, checks that tenant's epoch in identity's shared state (`StreamRevocations` on `AuthStateReader`). If the epoch is later than the second the connection was opened, or the tenant is suspended, the connection closes: the token already passed verification on opening, so its `iat` does not exceed that second. If the state does not respond, the connection continues and the next heartbeat checks again.
-- `BearerStreamAuthenticator` reads `Authorization` and `CookieStreamAuthenticator` reads the access token from a cookie (`REALTIME_AUTH_COOKIE`), because `EventSource` cannot send headers. Both verify locally with the JWKS and identity's shared state; no contract operation allows verifying identity's opaque session cookie.
+- `BearerStreamAuthenticator` reads the access token from `Authorization` and verifies it locally with the JWKS and identity's shared state. A cookie authenticator for `EventSource`, which cannot send headers, was part of this decision until [ADR 0045](0045-edge-domains-and-real-time.md) removed it: clients send the bearer token.
 - `RealtimeModule.forRoot` receives whether the process serves connections. `notifications` decides it with `REALTIME_HOST`; `apps/realtime` always serves and reads the stream with the Valkey prefix of `notifications`.
 
 ## Consequences
@@ -33,7 +33,7 @@ Positive:
 Costs:
 
 - Each process keeps one pub/sub subscription per connected user, over a single Valkey connection.
-- Every heartbeat of every connection reads its tenant's epoch (with the local cache of `CachedAuthStateReader`), and a tenant revocation takes up to one heartbeat (`REALTIME_HEARTBEAT`, 15 s) to close the connections.
+- Every heartbeat of every connection reads its tenant's epoch (with the local cache of `CachedAuthStateReader`), and a tenant revocation takes up to one heartbeat (`REALTIME_HEARTBEAT`, 20 s since ADR 0045) to close the connections.
 - What falls out of the stream's retention can no longer be recovered; the client requests the inbox again through the API.
 - `apps/realtime` needs the same Valkey prefix as `notifications`, so its Valkey user has the ACL for that prefix.
 

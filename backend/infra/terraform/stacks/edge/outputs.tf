@@ -23,6 +23,11 @@ output "cloudfront_api_domain_name" {
   value       = try(module.cloudfront_waf[0].api_domain_name, null)
 }
 
+output "api_base_url" {
+  description = "Public URL of the API, from the first api_aliases entry, that the deploy-smoke suite runs against. Null without CloudFront."
+  value       = local.api_enabled && length(var.api_aliases) > 0 ? "https://${var.api_aliases[0]}" : null
+}
+
 output "access_logs_bucket" {
   description = "Bucket of the CloudFront standard access logs, under web/ and api/. Null without CloudFront."
   value       = try(aws_s3_bucket.logs[0].bucket, null)

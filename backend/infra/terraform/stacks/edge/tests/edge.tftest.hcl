@@ -104,6 +104,11 @@ run "real_time_goes_through_the_api_distribution_to_the_platform_origin" {
     )
     error_message = "The real-time origin carries X-Origin-Verify, as the API origin does, and a 60 s read timeout the 20 s SSE heartbeat stays below."
   }
+
+  assert {
+    condition     = output.api_base_url == "https://api.dev.example.test"
+    error_message = "The deploy-smoke suite runs against the first API alias."
+  }
 }
 
 run "cloudfront_writes_its_access_logs_to_the_edge_log_bucket" {
@@ -138,7 +143,7 @@ run "without_a_certificate_there_is_no_distribution_or_log_bucket" {
   }
 
   assert {
-    condition     = length(module.cloudfront_waf) == 0 && length(aws_s3_bucket.logs) == 0 && output.access_logs_bucket == null && length(output.api_realtime_paths) == 0
-    error_message = "Without the CloudFront certificate the edge stack creates nothing."
+    condition     = length(module.cloudfront_waf) == 0 && length(aws_s3_bucket.logs) == 0 && output.access_logs_bucket == null && length(output.api_realtime_paths) == 0 && output.api_base_url == null
+    error_message = "Without the CloudFront certificate the edge stack creates nothing and the API has no public URL."
   }
 }

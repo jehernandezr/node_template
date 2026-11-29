@@ -607,6 +607,11 @@ run "one_off_task_has_what_the_pipeline_needs_to_run_it" {
   }
 
   assert {
+    condition     = output.seed_task == output.one_off_task
+    error_message = "Identity's seed runs as its one-off task."
+  }
+
+  assert {
     condition     = !strcontains(local.policies["one-off"]["database-connect"], "identity_owner") && strcontains(local.policies["one-off"]["database-connect"], "dbuser:prx-0123456789abcdef0/identity_app")
     error_message = "The one-off task never connects as the owner role."
   }
@@ -740,8 +745,8 @@ run "only_identity_receives_identity_region" {
   }
 
   assert {
-    condition     = length(aws_secretsmanager_secret.signing_keys) == 0 && length(aws_secretsmanager_secret.smoke_account) == 0 && output.signing_keys_task == null && output.smoke_account_secret_arn == null
-    error_message = "Only identity owns a signing-key container, a smoke account and a signing-keys task."
+    condition     = length(aws_secretsmanager_secret.signing_keys) == 0 && length(aws_secretsmanager_secret.smoke_account) == 0 && output.signing_keys_task == null && output.smoke_account_secret_arn == null && output.seed_task == null
+    error_message = "Only identity owns a signing-key container, a smoke account, a signing-keys task and a seed task."
   }
 
   assert {

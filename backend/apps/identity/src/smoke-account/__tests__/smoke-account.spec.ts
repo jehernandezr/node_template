@@ -1,3 +1,5 @@
+import { execFileSync } from 'node:child_process';
+import { join } from 'node:path';
 import { SmokeAccount } from '../smoke-account.js';
 
 describe('SmokeAccount', () => {
@@ -13,6 +15,17 @@ describe('SmokeAccount', () => {
     expect(account.email).toBe(valid.email);
     expect(account.password).toBe(valid.password);
     expect(Buffer.from(account.totpSecret).toString()).toBe('foobarfoobar');
+  });
+
+  it('reads the account the deploy pipeline generates', () => {
+    const generated = execFileSync(process.execPath, [
+      join(__dirname, '../../../../../infra/scripts/smoke-account-cli.mjs'),
+    ]).toString();
+
+    const account = SmokeAccount.parse(generated);
+
+    expect(account.email).toBe('success@simulator.amazonses.com');
+    expect(account.totpSecret.length).toBeGreaterThanOrEqual(10);
   });
 
   it('names the invalid fields without echoing their values', () => {

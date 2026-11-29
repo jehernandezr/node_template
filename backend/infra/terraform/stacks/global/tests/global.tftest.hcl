@@ -279,8 +279,8 @@ run "applies_the_roles_and_the_certificate_validation_records" {
   }
 
   assert {
-    condition     = output.ecr_repository_prefix == "nt-dev" && output.github_oidc.deploy_role_arn != null && output.github_oidc.publish_role_arn != null
-    error_message = "The global stack carries the pipeline roles and the ECR prefix."
+    condition     = output.ecr_repository_prefix == "nt-dev" && output.github_oidc.deploy_role_arn != null && output.github_oidc.plan_role_arn != null && output.github_oidc.pr_plan_role_arn != null && output.github_oidc.boundary_arn != null
+    error_message = "The global stack carries the pipeline roles, their boundary and the ECR prefix."
   }
 }
 
@@ -298,4 +298,44 @@ run "reuses_an_existing_github_provider" {
     condition     = output.github_oidc.provider_arn == var.oidc_existing_provider_arn
     error_message = "With oidc_existing_provider_arn the account's provider is reused."
   }
+}
+
+run "staging_has_no_pull_request_plan_role" {
+  command   = apply
+  state_key = "staging"
+
+  variables {
+    environment  = "staging"
+    name_prefix  = "nt-staging"
+    state_bucket = "nt-staging-tfstate"
+  }
+
+  override_resource {
+    target = aws_acm_certificate.cloudfront
+    values = {
+      arn = "arn:aws:acm:us-east-1:111111111111:certificate/cloudfront"
+      domain_validation_options = [
+        { domain_name = "api.staging.example.test", resource_record_name = "_api.staging.example.test.", resource_record_type = "CNAME", resource_record_value = "_api.acm-validations.aws." },
+        { domain_name = "app.staging.example.test", resource_record_name = "_app.staging.example.test.", resource_record_type = "CNAME", resource_record_value = "_app.acm-validations.aws." },
+      ]
+    }
+  }
+
+  assert {
+    condition     = output.github_oidc.pr_plan_role_arn == null && output.github_oidc.plan_role_arn != null && output.github_oidc.deploy_role_arn != null
+    error_message = "staging has the deploy and plan roles; only dev plans pull requests."
+  }
+}
+
+run "realtime_services_are_services" {
+  command = plan
+
+  variables {
+    environment       = "dev"
+    name_prefix       = "nt-dev"
+    state_bucket      = "nt-dev-tfstate"
+    realtime_services = ["chat"]
+  }
+
+  expect_failures = [var.realtime_services]
 }

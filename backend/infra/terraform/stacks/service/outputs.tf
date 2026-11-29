@@ -27,11 +27,11 @@ output "lambda_functions" {
 }
 
 output "ecs_services" {
-  description = "ECS services of the service (API, realtime and workers): name, task role and log group."
+  description = "ECS services of the service (API, realtime and workers): name, task role, log group and the target group the pipeline requires healthy (null for workers)."
   value = merge(
-    { for m in module.api_fargate : "api" => { name = m.service_name, task_role_arn = local.component["api"].role_arn, log_group_name = local.component["api"].log_group_name } },
-    { for m in module.realtime : "realtime" => { name = m.service_name, task_role_arn = local.component["realtime"].role_arn, log_group_name = local.component["realtime"].log_group_name } },
-    { for k, m in module.worker : k => { name = m.service_name, task_role_arn = local.component["worker-${k}"].role_arn, log_group_name = local.component["worker-${k}"].log_group_name } },
+    { for m in module.api_fargate : "api" => { name = m.service_name, task_role_arn = local.component["api"].role_arn, log_group_name = local.component["api"].log_group_name, target_group_arn = m.target_group_arn } },
+    { for m in module.realtime : "realtime" => { name = m.service_name, task_role_arn = local.component["realtime"].role_arn, log_group_name = local.component["realtime"].log_group_name, target_group_arn = m.target_group_arn } },
+    { for k, m in module.worker : k => { name = m.service_name, task_role_arn = local.component["worker-${k}"].role_arn, log_group_name = local.component["worker-${k}"].log_group_name, target_group_arn = m.target_group_arn } },
   )
 }
 

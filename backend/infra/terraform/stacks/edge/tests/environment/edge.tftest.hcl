@@ -49,4 +49,9 @@ run "plans_with_the_environment_values" {
     condition     = length(aws_s3_bucket.logs) == length(module.cloudfront_waf) && (length(module.cloudfront_waf) == 0 || output.api_realtime_paths == tolist(["/v1/notifications/stream", "/socket.io/*"]))
     error_message = "With CloudFront, both distributions log to the edge log bucket and real time goes through the API distribution (ADR 0045)."
   }
+
+  assert {
+    condition     = output.api_base_url == (length(module.cloudfront_waf) == 0 ? null : "https://${var.api_aliases[0]}")
+    error_message = "The deploy-smoke suite runs against the first API alias of the environment."
+  }
 }

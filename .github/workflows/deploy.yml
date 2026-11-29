@@ -1,31 +1,39 @@
-# Backend deployment per environment. Services are discovered by walking
-# backend/infra/terraform/environments/<environment>/services/*, with no fixed list.
-# The GitHub environment with the same name as the target environment is the one the OIDC
-# role trust policy accepts. In prod, give it required reviewers.
+# Deploys the platform (ADR 0043). A successful CI run on main builds the artifacts once and deploys dev; a manual
+# run promotes a commit already deployed to the previous environment (dev to staging, staging to prod) by digest, or
+# rolls an environment back to a commit deployed there before. Every run previews every stack with the read-only plan
+# role in the unreviewed <environment>-plan GitHub environment; the deploy job then runs in the <environment> GitHub
+# environment, whose reviewers approve after reading that preview, and plans and applies each stack from its own
+# saved plan. The service list and order come from the folders under environments/<environment>/services. In F12
+# prod runs the preview only, unless the repository variable PROD_APPLY is true. docs/runbooks/deploy-and-rollback.md
+# lists the GitHub environments and variables.
 name: Deploy
 
 on:
+  workflow_run:
+    workflows:
+      - CI
+    types:
+      - completed
+    branches:
+      - main
   workflow_dispatch:
     inputs:
       environment:
         description: Environment to deploy
         type: choice
         options:
-          - dev
           - staging
           - prod
-        default: dev
-      stacks:
-        description: Applies network, platform, data, messaging and edge before the services
-        type: boolean
-        default: true
-  push:
-    branches:
-      - main
-    paths:
-      - 'backend/**'
-      - 'pnpm-lock.yaml'
-      - '.github/workflows/deploy.yml'
+          - dev
+        default: staging
+      commit:
+        description: Full SHA of a commit on main already deployed to the previous environment (dev for staging, staging for prod)
+        type: string
+        default: ''
+      rollback_to:
+        description: Full SHA of a commit deployed to this environment before; only its service stacks are planned
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -34,98 +42,95 @@ concurrency:
   group: deploy-${{ inputs.environment || 'dev' }}
   cancel-in-progress: false
 
-env:
-  ENVIRONMENT: ${{ inputs.environment || 'dev' }}
-
 jobs:
-  discover:
-    name: Discover services
+  context:
+    name: Context
+    if: vars.AWS_DEPLOY_ROLE_ARN != '' && (github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'))
     runs-on: ubuntu-latest
-    timeout-minutes: 10
-    outputs:
-      matrix: ${{ steps.matrix.outputs.matrix }}
-      count: ${{ steps.matrix.outputs.count }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version-file: .nvmrc
-
-      - name: List the environment services
-        id: matrix
-        run: |
-          matrix=$(node backend/infra/scripts/service-catalog-cli.mjs matrix "$ENVIRONMENT")
-          count=$(node -e "process.stdout.write(String(JSON.parse(process.argv[1]).include.length))" "$matrix")
-          echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
-          echo "count=$count" >> "$GITHUB_OUTPUT"
-
-  stacks:
-    name: Environment stacks
-    needs: discover
-    if: github.event_name == 'push' || inputs.stacks
-    runs-on: ${{ vars.DEPLOY_RUNNER || 'ubuntu-latest' }}
-    environment: ${{ inputs.environment || 'dev' }}
-    timeout-minutes: 120
+    timeout-minutes: 5
     permissions:
       contents: read
-      id-token: write
+      actions: read
+      statuses: read
+    outputs:
+      environment: ${{ steps.context.outputs.environment }}
+      commit: ${{ steps.context.outputs.commit }}
+      mode: ${{ steps.context.outputs.mode }}
+      manifest_run_id: ${{ steps.context.outputs.manifest_run_id }}
+      build: ${{ steps.context.outputs.build }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Read the Terraform version
-        id: terraform-version
-        run: echo "version=$(tr -d '[:space:]' < backend/infra/terraform/.terraform-version)" >> "$GITHUB_OUTPUT"
-
-      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
-        with:
-          terraform_version: ${{ steps.terraform-version.outputs.version }}
-          terraform_wrapper: false
-
-      - name: Deploy role credentials
-        uses: aws-actions/configure-aws-credentials@cbe3b392738ccf3f987d68400dafcf4b0624a56c # v6.2.4
-        with:
-          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
-          aws-region: ${{ vars.AWS_REGION }}
-
-      - name: Plan and apply the stacks in order
+      - name: Resolve the environment, the commit and the mode
+        id: context
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          EVENT: ${{ github.event_name }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_SHA: ${{ github.event.workflow_run.head_sha }}
+          INPUT_ENVIRONMENT: ${{ inputs.environment }}
+          INPUT_COMMIT: ${{ inputs.commit }}
+          INPUT_ROLLBACK_TO: ${{ inputs.rollback_to }}
         run: |
-          for stack in network platform data messaging edge; do
-            if [ ! -d "backend/infra/terraform/environments/$ENVIRONMENT/$stack" ]; then
-              continue
+          deployed() {
+            local state
+            state=$(gh api "repos/$REPOSITORY/commits/$2/statuses" --jq "[.[] | select(.context == \"deploy/$1\")][0].state")
+            [ "$state" = "success" ]
+          }
+          if [ "$EVENT" = "workflow_run" ]; then
+            environment=dev commit="$RUN_SHA" mode=deploy build=true manifest_run_id="$RUN_ID"
+          else
+            environment="$INPUT_ENVIRONMENT" build=false
+            if [ -n "$INPUT_ROLLBACK_TO" ]; then
+              commit="$INPUT_ROLLBACK_TO" mode=rollback previous="$environment"
+            else
+              commit="$INPUT_COMMIT" mode=deploy
+              case "$environment" in
+                staging) previous=dev ;;
+                prod) previous=staging ;;
+                *) previous=dev ;;
+              esac
             fi
-            ENV="$ENVIRONMENT" backend/infra/scripts/deploy-aws.sh plan "$stack"
-            ENV="$ENVIRONMENT" backend/infra/scripts/deploy-aws.sh apply "$stack"
-          done
+            if ! printf '%s' "$commit" | grep -Eq '^[0-9a-f]{40}$'; then
+              echo "::error::Give the full SHA of the commit"
+              exit 1
+            fi
+            if ! deployed "$previous" "$commit"; then
+              echo "::error::$commit has no successful deploy/$previous status"
+              exit 1
+            fi
+            manifest_run_id=""
+            if [ "$mode" = deploy ]; then
+              manifest_run_id=$(gh api "repos/$REPOSITORY/actions/artifacts?name=artifact-manifest-$commit" --jq '.artifacts[0].workflow_run.id')
+              if [ -z "$manifest_run_id" ] || [ "$manifest_run_id" = "null" ]; then
+                echo "::error::The artifact manifest of $commit is no longer kept: build it again from main"
+                exit 1
+              fi
+            fi
+          fi
+          {
+            echo "environment=$environment"
+            echo "commit=$commit"
+            echo "mode=$mode"
+            echo "build=$build"
+            echo "manifest_run_id=$manifest_run_id"
+          } >> "$GITHUB_OUTPUT"
 
-  services:
-    name: Service ${{ matrix.name }}
-    needs:
-      - discover
-      - stacks
-    if: >-
-      always() &&
-      needs.discover.outputs.count != '0' &&
-      needs.stacks.result != 'failure' &&
-      needs.stacks.result != 'cancelled'
-    strategy:
-      fail-fast: false
-      matrix: ${{ fromJSON(needs.discover.outputs.matrix) }}
-    runs-on: ${{ vars.DEPLOY_RUNNER || 'ubuntu-24.04-arm' }}
-    environment: ${{ inputs.environment || 'dev' }}
+  build:
+    name: Build the artifacts
+    needs: context
+    if: needs.context.outputs.build == 'true'
+    runs-on: ubuntu-24.04-arm
+    environment: dev
     timeout-minutes: 120
     permissions:
       contents: read
       id-token: write
     env:
-      SERVICE: ${{ matrix.name }}
+      GIT_SHA: ${{ needs.context.outputs.commit }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ needs.context.outputs.commit }}
           persist-credentials: false
 
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
@@ -153,31 +158,205 @@ jobs:
           aws-region: ${{ vars.AWS_REGION }}
 
       - name: Read the global stack outputs
-        run: backend/infra/scripts/read-global-outputs.sh "$ENVIRONMENT"
+        run: backend/infra/scripts/read-global-outputs.sh dev
 
-      - name: Publish role credentials
+      - name: Build and publish every service once
+        run: |
+          for dir in backend/infra/terraform/environments/dev/services/*/; do
+            backend/infra/scripts/publish-service.sh "$(basename "$dir")"
+          done
+          node backend/infra/scripts/artifact-manifest-cli.mjs merge "$GIT_SHA" .artifacts/entries > "$RUNNER_TEMP/artifact-manifest.json"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: artifact-manifest-${{ needs.context.outputs.commit }}
+          path: ${{ runner.temp }}/artifact-manifest.json
+          retention-days: 90
+          if-no-files-found: error
+
+  preview:
+    name: Preview ${{ needs.context.outputs.environment }}
+    needs:
+      - context
+      - build
+    if: always() && needs.context.result == 'success' && needs.build.result != 'failure' && needs.build.result != 'cancelled'
+    runs-on: ubuntu-latest
+    environment: ${{ needs.context.outputs.environment }}-plan
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+    env:
+      ENVIRONMENT: ${{ needs.context.outputs.environment }}
+      COMMIT: ${{ needs.context.outputs.commit }}
+      MODE: ${{ needs.context.outputs.mode }}
+      TF_VAR_alarm_email: ${{ vars.ALARM_EMAIL }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.context.outputs.mode == 'rollback' && github.sha || needs.context.outputs.commit }}
+          persist-credentials: false
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: needs.context.outputs.mode == 'rollback'
+        with:
+          ref: ${{ needs.context.outputs.commit }}
+          path: rollback
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+
+      - name: Read the Terraform version
+        id: terraform-version
+        run: echo "version=$(tr -d '[:space:]' < backend/infra/terraform/.terraform-version)" >> "$GITHUB_OUTPUT"
+
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: ${{ steps.terraform-version.outputs.version }}
+          terraform_wrapper: false
+
+      - name: Plan role credentials
         uses: aws-actions/configure-aws-credentials@cbe3b392738ccf3f987d68400dafcf4b0624a56c # v6.2.4
         with:
-          role-to-assume: ${{ vars.AWS_PUBLISH_ROLE_ARN }}
+          role-to-assume: ${{ vars.AWS_PLAN_ROLE_ARN }}
           aws-region: ${{ vars.AWS_REGION }}
 
-      - name: Publish the artifact
-        run: backend/infra/scripts/deploy-service.sh "$ENVIRONMENT" "$SERVICE" publish
+      - name: Read the global stack outputs
+        run: backend/infra/scripts/read-global-outputs.sh "$ENVIRONMENT"
 
-      - name: Deploy role credentials for the service
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: needs.context.outputs.mode == 'deploy'
+        with:
+          name: artifact-manifest-${{ needs.context.outputs.commit }}
+          path: ${{ runner.temp }}
+          run-id: ${{ needs.context.outputs.manifest_run_id }}
+          github-token: ${{ github.token }}
+
+      - name: Read the artifact manifest of the rollback commit
+        if: needs.context.outputs.mode == 'rollback'
+        env:
+          TF_ROOT: ${{ github.workspace }}/rollback/backend/infra/terraform
+        run: backend/infra/scripts/artifact-manifest.sh "$ENVIRONMENT" "$COMMIT" > "$RUNNER_TEMP/artifact-manifest.json"
+
+      - name: Plan every stack
+        env:
+          TF_ROOT: ${{ needs.context.outputs.mode == 'rollback' && format('{0}/rollback/backend/infra/terraform', github.workspace) || format('{0}/backend/infra/terraform', github.workspace) }}
+        run: |
+          preview=preview
+          [ "$MODE" = rollback ] && preview=rollback-preview
+          MANIFEST="$RUNNER_TEMP/artifact-manifest.json" PREVIEW_DIR="$RUNNER_TEMP/preview" \
+            backend/infra/scripts/deploy-environment.sh "$ENVIRONMENT" "$preview"
+          cp "$RUNNER_TEMP/artifact-manifest.json" "$RUNNER_TEMP/preview/"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: preview-${{ needs.context.outputs.environment }}-${{ needs.context.outputs.commit }}
+          path: ${{ runner.temp }}/preview
+          if-no-files-found: error
+
+      - name: Remove the plans and the artifacts
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/preview" "$RUNNER_TEMP/terraform-plans" .artifacts
+
+  deploy:
+    name: Deploy ${{ needs.context.outputs.environment }}
+    needs:
+      - context
+      - preview
+    if: always() && needs.preview.result == 'success' && (needs.context.outputs.environment != 'prod' || vars.PROD_APPLY == 'true')
+    runs-on: ubuntu-24.04-arm
+    environment: ${{ needs.context.outputs.environment }}
+    timeout-minutes: 180
+    permissions:
+      contents: read
+      id-token: write
+      statuses: write
+    env:
+      ENVIRONMENT: ${{ needs.context.outputs.environment }}
+      COMMIT: ${{ needs.context.outputs.commit }}
+      MODE: ${{ needs.context.outputs.mode }}
+      TF_VAR_alarm_email: ${{ vars.ALARM_EMAIL }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.context.outputs.mode == 'rollback' && github.sha || needs.context.outputs.commit }}
+          persist-credentials: false
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: needs.context.outputs.mode == 'rollback'
+        with:
+          ref: ${{ needs.context.outputs.commit }}
+          path: rollback
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Read the Terraform version
+        id: terraform-version
+        run: echo "version=$(tr -d '[:space:]' < backend/infra/terraform/.terraform-version)" >> "$GITHUB_OUTPUT"
+
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: ${{ steps.terraform-version.outputs.version }}
+          terraform_wrapper: false
+
+      - uses: imjasonh/setup-crane@feee3b6bb0d4c68370f256a4502498c9227e5c6b # v0.7
+
+      - name: Deploy role credentials
         uses: aws-actions/configure-aws-credentials@cbe3b392738ccf3f987d68400dafcf4b0624a56c # v6.2.4
         with:
           role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
           aws-region: ${{ vars.AWS_REGION }}
 
-      - name: Plan and apply the service base
-        run: backend/infra/scripts/deploy-service.sh "$ENVIRONMENT" "$SERVICE" base
+      - name: Read the global stack outputs
+        run: backend/infra/scripts/read-global-outputs.sh "$ENVIRONMENT"
 
-      - name: Migrate the service database
-        run: backend/infra/scripts/deploy-service.sh "$ENVIRONMENT" "$SERVICE" migrate
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: preview-${{ needs.context.outputs.environment }}-${{ needs.context.outputs.commit }}
+          path: ${{ runner.temp }}/preview
 
-      - name: Plan the service
-        run: backend/infra/scripts/deploy-service.sh "$ENVIRONMENT" "$SERVICE" plan
+      - name: Promote the artifacts from dev
+        if: needs.context.outputs.mode == 'deploy' && needs.context.outputs.environment != 'dev'
+        env:
+          SOURCE_REGISTRY: ${{ vars.PROMOTION_SOURCE_REGISTRY }}
+          SOURCE_ECR_PREFIX: ${{ vars.PROMOTION_SOURCE_ECR_PREFIX }}
+          SOURCE_ARTIFACTS_BUCKET: ${{ vars.PROMOTION_SOURCE_ARTIFACTS_BUCKET }}
+        run: |
+          registry="$(aws sts get-caller-identity --query Account --output text).dkr.ecr.$AWS_REGION.amazonaws.com"
+          for host in "$SOURCE_REGISTRY" "$registry"; do
+            aws ecr get-login-password --region "$AWS_REGION" | crane auth login "$host" -u AWS --password-stdin
+          done
+          manifest="$RUNNER_TEMP/preview/artifact-manifest.json"
+          for service in $(node backend/infra/scripts/artifact-manifest-cli.mjs services "$manifest"); do
+            backend/infra/scripts/promote-service.sh "$manifest" "$service"
+          done
 
-      - name: Apply the service
-        run: backend/infra/scripts/deploy-service.sh "$ENVIRONMENT" "$SERVICE" apply
+      - name: Plan and apply each stack from its own saved plan
+        env:
+          TF_ROOT: ${{ needs.context.outputs.mode == 'rollback' && format('{0}/rollback/backend/infra/terraform', github.workspace) || format('{0}/backend/infra/terraform', github.workspace) }}
+        run: |
+          MANIFEST="$RUNNER_TEMP/preview/artifact-manifest.json" PREVIEW_DIR="$RUNNER_TEMP/preview" \
+            backend/infra/scripts/deploy-environment.sh "$ENVIRONMENT" "$MODE"
+
+      - name: Record the deploy on the commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          gh api "repos/$REPOSITORY/statuses/$COMMIT" -f state=success -f "context=deploy/$ENVIRONMENT" \
+            -f "description=Deployed and passed deploy-smoke"
+
+      - name: Remove the plans and the artifacts
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/preview" "$RUNNER_TEMP/terraform-plans" .artifacts
