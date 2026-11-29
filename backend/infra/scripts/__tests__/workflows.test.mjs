@@ -3,6 +3,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { parse } from 'yaml';
+import { CommandStubs } from './utils/command-stubs.mjs';
 import { ScriptRunner } from './utils/script-runner.mjs';
 
 const WORKFLOWS_DIR = join(
@@ -119,12 +120,18 @@ describe('workflows', () => {
     }
   });
 
-  it('the ci.yml terraform filter covers the infrastructure, every workflow and .nvmrc', () => {
+  it('the ci.yml terraform filter covers the infrastructure, every workflow, .nvmrc and the yaml dependency of the workflow tests', () => {
     const ci = new Workflow('ci.yml');
     const filters = parse(
       ci.job('changes').steps.find((step) => step.id === 'filter').with.filters,
     );
-    for (const path of ['backend/infra/**', '.github/workflows/**', '.nvmrc']) {
+    for (const path of [
+      'backend/infra/**',
+      '.github/workflows/**',
+      '.nvmrc',
+      'backend/package.json',
+      'pnpm-lock.yaml',
+    ]) {
       assert.ok(
         filters.terraform.includes(path),
         `terraform filter misses ${path}`,
@@ -258,6 +265,24 @@ describe('plan-pr.yml', () => {
       /deploy-aws\.sh|deploy-environment\.sh|terraform /,
     );
     assert.doesNotMatch(runs, /\bapply\b/);
+  });
+
+  it('updates only its own comment, found by the marker plan-pr.sh writes first', () => {
+    const stubs = new CommandStubs();
+    const comment = join(stubs.dir, 'comment.md');
+    const { status, stderr } = stubs.run('plan-pr.sh', [
+      'HEAD',
+      'HEAD',
+      comment,
+    ]);
+    assert.equal(status, 0, stderr);
+    const marker = readFileSync(comment, 'utf8').split('\n')[0];
+    stubs.remove();
+    assert.match(marker, /^<!-- [\w-]+ -->$/);
+    const post = job.steps.find((step) => step.name === 'Post the plan').run;
+    assert.doesNotMatch(post, /--edit-last/);
+    assert.ok(post.includes(marker), post);
+    assert.match(post, /github-actions\[bot\]/);
   });
 
   it('removes the plan files in an always() step', () => {

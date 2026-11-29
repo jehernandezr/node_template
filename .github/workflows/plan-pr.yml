@@ -64,9 +64,15 @@ jobs:
       - name: Post the plan
         env:
           GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
         run: |
-          gh pr comment "$PR" --edit-last --body-file "$RUNNER_TEMP/plan-comment.md" ||
+          comment=$(gh api --paginate "repos/$REPOSITORY/issues/$PR/comments" \
+            --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- terraform-plan -->"))) | .id' | head -n 1)
+          if [ -n "$comment" ]; then
+            gh api --method PATCH "repos/$REPOSITORY/issues/comments/$comment" -F "body=@$RUNNER_TEMP/plan-comment.md" > /dev/null
+          else
             gh pr comment "$PR" --body-file "$RUNNER_TEMP/plan-comment.md"
+          fi
 
       - name: Remove the plans
         if: always()

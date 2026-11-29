@@ -65,6 +65,8 @@ jobs:
               - '.nvmrc'
               - '.claude/guards/node-test-run.mjs'
               - '.claude/guards/run-node-tests.mjs'
+              - 'backend/package.json'
+              - 'pnpm-lock.yaml'
             # Everything that can change what a backend test-int target runs.
             backend:
               - 'backend/**'

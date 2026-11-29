@@ -3,6 +3,7 @@
 # and writes their changes as Markdown for the pull request comment (ADR 0043). edge is never planned. A plan that
 # fails, for example because the pull request plan role may not read the state of a service with real time, is
 # listed as not planned; the preview after the merge plans every stack.
+# The comment starts with the <!-- terraform-plan --> marker, by which plan-pr.yml finds and updates its own comment.
 # Usage: plan-pr.sh <base commit> <head commit> <comment file>
 # Variables: PLAN_DIR (the runner's temporary folder by default), TF_ROOT.
 set -euo pipefail
@@ -18,6 +19,7 @@ export PLAN_DIR="${PLAN_DIR:-${RUNNER_TEMP:-${TMPDIR:-/tmp}}/terraform-plans/pr}
 
 targets="$(git -C "$REPO_ROOT" diff --name-only "$BASE...$HEAD" | node "$SCRIPTS_DIR/pr-plan-scope-cli.mjs")"
 {
+  echo "<!-- terraform-plan -->"
   echo "## Terraform plan against dev"
   echo
   if [[ -z "$targets" ]]; then
