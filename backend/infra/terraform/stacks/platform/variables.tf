@@ -164,7 +164,7 @@ variable "services" {
   }
 
   validation {
-    condition     = length(setintersection(var.services, ["api", "db", "ecs", "github", "openobserve", "rds", "vpc"])) == 0
-    error_message = "api, db, ecs, github, openobserve, rds and vpc cannot be service names: the environment already has roles named <name_prefix>-<name>-*, which the internal API would admit as callers of that service."
+    condition     = alltrue([for service in var.services : !can(regex("^(api|db|ecs|github|openobserve|rds|vpc)(-|$)", service))])
+    error_message = "A service name cannot be api, db, ecs, github, openobserve, rds or vpc, nor start with one of them and a hyphen: the environment already has roles named <name_prefix>-<name>-*, and the caller pattern <name_prefix>-<service>-* of the internal API would admit them."
   }
 }
