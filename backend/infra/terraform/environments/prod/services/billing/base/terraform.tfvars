@@ -13,12 +13,8 @@ workers = {
 
 # Non-secret values. Trial and grace days are a business decision: the service does not start without
 # them, and these are the template defaults.
-# INTERNAL_API_BASE_URLS is required and comes from the deployment: a JSON with the internal address of identity
-# (access check) in this environment, for example "{\"identity\":\"http://identity.prod.internal\"}".
-# The internal API of every service answers on the same path, so the shared ALB cannot be used to
-# reach identity. The service does not start without that URL.
+# The INTERNAL_API_* variables come from service-base: calls signed with SigV4 through VPC Lattice (ADR 0040).
 environment_variables = {
-  INTERNAL_API_SIGNER      = "hmac"
   BILLING_TRIAL_DAYS       = "14"
   BILLING_GRACE_DAYS       = "7"
   BILLING_INVOICE_SERIES   = "FAC"
@@ -28,8 +24,6 @@ environment_variables = {
 }
 
 # Secrets created outside this stack (variable name to ARN, with an optional JSON key).
-# INTERNAL_API_SHARED_SECRET has no source in AWS yet: the config requires it while INTERNAL_API_SIGNER is hmac,
-# so a deployed service does not start until internal calls are signed with SigV4 (ADR 0040, ADR 0041).
 secrets = {}
 
 database_access = true

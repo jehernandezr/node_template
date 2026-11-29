@@ -6,7 +6,8 @@ import { DeployEnvironment } from '../../enums/deploy-environment.enum.js';
 /**
  * The environment Terraform gives a service in a deployed environment: the `environment_variables`, the
  * `generated_secrets` and the `secrets` of its `service-base` values, plus `DEPLOY_ENVIRONMENT`, `SERVICE_NAME`, the
- * region keys and `WEB_ORIGINS` as the stack sets them from `common.tfvars`. A secret takes the sample value the test gives for it. A service config test parses the
+ * region keys and `WEB_ORIGINS` as the stack sets them from `common.tfvars`, and the `INTERNAL_API_*` keys it builds
+ * from `topology.json`. A secret takes the sample value the test gives for it. A service config test parses the
  * result, so a provider or a variable its environment rejects fails the test before it fails a deploy.
  */
 export class DeployedServiceEnvironment {
@@ -31,6 +32,7 @@ export class DeployedServiceEnvironment {
   private static readonly IDENTITY = 'identity';
   private static readonly SERVICE_NAME = /^service_name\s*=\s*"([^"]+)"/m;
   private static readonly MAIN_REGION = /^main_region\s*=\s*"([^"]+)"/m;
+  private static readonly NAME_PREFIX = /^name_prefix\s*=\s*"([^"]+)"/m;
   private static readonly REGIONS = /^regions\s*=\s*\{\n([\s\S]*?)^\}/m;
   private static readonly REGION =
     /^\s*([a-z][a-z0-9-]*)\s*=\s*\{\s*aws_region\s*=\s*"[^"]*",\s*api_base_url\s*=\s*"([^"]*)",\s*issuer\s*=\s*"([^"]*)"\s*\}\s*$/;
@@ -50,7 +52,7 @@ export class DeployedServiceEnvironment {
    * @param folder Folder of the service under `environments/<environment>/services`.
    * @param environment Deployed environment.
    * @param samples Valid values for the variables the service receives as secrets.
-   * @returns The variables and secrets, with `DEPLOY_ENVIRONMENT`, `SERVICE_NAME` and the region keys.
+   * @returns The variables and secrets, with `DEPLOY_ENVIRONMENT`, `SERVICE_NAME`, the region keys and the internal API keys.
    * @throws Error if the values have no `service_name`, a variable is not a quoted string, a secret has no sample or
    * `common.tfvars` has no main region.
    */
@@ -64,11 +66,58 @@ export class DeployedServiceEnvironment {
       environment,
       samples,
     );
+    const common = DeployedServiceEnvironment.readCommon(environment);
     return {
       ...service,
       ...DeployedServiceEnvironment.regions(
-        DeployedServiceEnvironment.readCommon(environment),
+        common,
         service['SERVICE_NAME'] ?? '',
+      ),
+      ...DeployedServiceEnvironment.internalApi(
+        common,
+        DeployedServiceEnvironment.readTopology(),
+        folder,
+      ),
+    };
+  }
+
+  /**
+   * The internal API keys `service-base` builds: SigV4 through VPC Lattice, the caller roles named by the
+   * `name_prefix` of `common.tfvars`, the callers and the base URLs of the callees in `topology.json`.
+   * @param common Text of an environment's `common.tfvars`.
+   * @param topology Text of `topology.json`.
+   * @param service Service name as the topology gives it, the folder under `services`.
+   * @returns The `INTERNAL_API_*` keys, with a sample Lattice URL per callee.
+   * @throws Error if `name_prefix` is missing.
+   */
+  static internalApi(
+    common: string,
+    topology: string,
+    service: string,
+  ): ConfigEnv {
+    const prefix = DeployedServiceEnvironment.NAME_PREFIX.exec(common)?.[1];
+    if (prefix === undefined) {
+      throw new Error('common.tfvars has no name_prefix');
+    }
+    const callees =
+      (JSON.parse(topology) as { callees?: Record<string, string[]> })
+        .callees ?? {};
+    return {
+      INTERNAL_API_AUTH: 'iam',
+      INTERNAL_API_SIGNER: 'sigv4',
+      INTERNAL_API_SIGV4_SERVICE: 'vpc-lattice-svcs',
+      INTERNAL_API_ROLE_PREFIX: prefix,
+      INTERNAL_API_CALLERS: Object.keys(callees)
+        .filter((caller) => callees[caller]?.includes(service))
+        .sort()
+        .join(','),
+      INTERNAL_API_BASE_URLS: JSON.stringify(
+        Object.fromEntries(
+          (callees[service] ?? []).map((callee) => [
+            callee,
+            `https://${prefix}-${callee}.vpc-lattice-svcs.example.test`,
+          ]),
+        ),
       ),
     };
   }
@@ -152,6 +201,13 @@ export class DeployedServiceEnvironment {
         'base',
         'terraform.tfvars',
       ),
+      'utf8',
+    );
+  }
+
+  private static readTopology(): string {
+    return readFileSync(
+      join(DeployedServiceEnvironment.TERRAFORM_ROOT, 'topology.json'),
       'utf8',
     );
   }

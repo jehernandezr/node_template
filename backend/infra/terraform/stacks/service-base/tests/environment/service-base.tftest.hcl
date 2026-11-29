@@ -69,6 +69,16 @@ run "plans_with_the_environment_values" {
   }
 
   assert {
+    condition = (
+      sort(keys(jsondecode(output.fargate_environment["INTERNAL_API_BASE_URLS"]))) == sort(local.callees) &&
+      output.fargate_environment["INTERNAL_API_AUTH"] == "iam" &&
+      output.fargate_environment["INTERNAL_API_SIGNER"] == "sigv4" &&
+      !contains(keys(local.fargate_secrets), "INTERNAL_API_SHARED_SECRET")
+    )
+    error_message = "INTERNAL_API_BASE_URLS holds exactly the callees of topology.json, and internal calls use SigV4 and IAM with no shared secret (ADR 0040)."
+  }
+
+  assert {
     condition     = length([for key in keys(local.components) : key if startswith(key, "worker-")]) > 0
     error_message = "Every service has a worker for the outbox relay, the jobs and saga recovery (ADR 0039)."
   }

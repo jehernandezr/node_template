@@ -1,22 +1,15 @@
-import { randomBytes } from 'node:crypto';
 import { DeployEnvironment, type ConfigEnv } from '@platform/config';
 import { DeployedServiceEnvironment } from '@platform/config/test-utils';
 import { PaymentProviderKind } from '../../shared/enums/payment-provider-kind.enum.js';
 import { billingConfigSchema } from '../billing.config.js';
 
-const samples: ConfigEnv = {
-  INTERNAL_API_SHARED_SECRET: randomBytes(32).toString('base64url'),
-};
-
-const deployed = (environment: DeployEnvironment): ConfigEnv => ({
-  ...samples,
-  ...DeployedServiceEnvironment.of('billing', environment, samples),
-});
+const deployed = (environment: DeployEnvironment): ConfigEnv =>
+  DeployedServiceEnvironment.of('billing', environment, {});
 
 describe.each(DeployedServiceEnvironment.ENVIRONMENTS)(
   'billing with its %s values',
   (environment) => {
-    it('starts', () => {
+    it('starts without the shared internal API secret', () => {
       expect(
         billingConfigSchema.safeParse(deployed(environment)).error,
       ).toBeUndefined();

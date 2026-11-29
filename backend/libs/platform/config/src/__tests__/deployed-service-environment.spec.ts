@@ -46,6 +46,25 @@ describe('DeployedServiceEnvironment', () => {
     });
   });
 
+  it('adds the internal API keys service-base builds from topology.json', () => {
+    const environment = DeployedServiceEnvironment.of(
+      'tasks',
+      DeployEnvironment.Prod,
+      {},
+    );
+
+    expect(environment).toMatchObject({
+      INTERNAL_API_AUTH: 'iam',
+      INTERNAL_API_SIGNER: 'sigv4',
+      INTERNAL_API_SIGV4_SERVICE: 'vpc-lattice-svcs',
+      INTERNAL_API_ROLE_PREFIX: 'node-template-prod',
+      INTERNAL_API_CALLERS: 'identity,reports',
+    });
+    expect(
+      Object.keys(JSON.parse(environment['INTERNAL_API_BASE_URLS'] ?? '{}')),
+    ).toEqual(['billing', 'identity']);
+  });
+
   it('adds the web origins of common.tfvars', () => {
     expect(
       DeployedServiceEnvironment.of('billing', DeployEnvironment.Staging, {})[

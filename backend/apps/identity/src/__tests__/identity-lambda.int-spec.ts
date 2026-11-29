@@ -2,11 +2,18 @@ import { SecretsManagerSecretSource } from '@platform/adapters-aws';
 import { LocalStackSecretsServer } from '@platform/adapters-aws/test-utils';
 import type { ConfigEnv } from '@platform/config';
 import { HttpApplicationSetup } from '@platform/http/nest';
-import { ContainerRuntime } from '@platform/kernel/test-utils';
+import {
+  ContainerRuntime,
+  SequentialIdGenerator,
+} from '@platform/kernel/test-utils';
+import { CallOutcomeKind } from '@platform/primitives';
 import { LambdaBootstrap } from '@platform/service/nest';
+import { IdentityErrorCode, IdentityOperation } from '@contracts/identity';
+import { InternalHeader } from '@platform/internal-api';
 import {
   ApiGatewayEventBuilder,
   ClosingApplicationFactory,
+  LatticeEventBuilder,
 } from '@platform/service/test-utils';
 import { identityService } from '../identity.service.js';
 import { IdentityTestApp } from './utils/index.js';
@@ -41,7 +48,11 @@ runtime.describeIfAvailable('identity on Lambda', () => {
     await app.stop();
   });
 
-  const lambdaEnvironment = async (): Promise<ConfigEnv> => {
+  let environment: Promise<ConfigEnv> | undefined;
+  const lambdaEnvironment = (): Promise<ConfigEnv> =>
+    (environment ??= secretBackedEnvironment());
+
+  const secretBackedEnvironment = async (): Promise<ConfigEnv> => {
     const env: Record<string, string | undefined> = { ...app.env() };
     const map: Record<string, string> = {};
     for (const variable of SECRET_VARIABLES) {
@@ -75,5 +86,58 @@ runtime.describeIfAvailable('identity on Lambda', () => {
         (key) => key.kid,
       ),
     ).toEqual(signingKeys.map((key) => key.kid));
+  });
+
+  describe('with VPC Lattice events', () => {
+    const internalCall = (roleName: string) =>
+      LatticeEventBuilder.anInternalCall(IdentityOperation.GetUserProfile)
+        .fromRole(roleName)
+        .withHeaders({
+          'content-type': ['application/json'],
+          [InternalHeader.IdempotencyKey]: ['lattice-call-1'],
+          [InternalHeader.Deadline]: [String(Date.now() + 60_000)],
+          [InternalHeader.TimeoutMs]: ['5000'],
+        })
+        .withBody(
+          JSON.stringify({
+            input: { userId: new SequentialIdGenerator().next().toString() },
+          }),
+        )
+        .build();
+
+    const latticeHandler = async () =>
+      LambdaBootstrap.http(identityService, {
+        env: {
+          ...(await lambdaEnvironment()),
+          INTERNAL_API_AUTH: 'iam',
+          INTERNAL_API_ROLE_PREFIX: 'nt-test',
+          INTERNAL_API_CALLERS: 'tasks',
+        },
+        applications,
+        secrets: new SecretsManagerSecretSource(secrets.client()),
+        http: { configurer: new HttpApplicationSetup() },
+      });
+
+    it('routes an internal call of a caller role to the internal API controller', async () => {
+      const handler = await latticeHandler();
+
+      const response = await handler(internalCall('nt-test-tasks-api-task'));
+
+      expect(response.statusCode).toBe(200);
+      expect(JSON.parse(response.body)).toMatchObject({
+        outcome: {
+          kind: CallOutcomeKind.BusinessError,
+          code: IdentityErrorCode.UserNotFound,
+        },
+      });
+    });
+
+    it('rejects an internal call from a role that is not a caller', async () => {
+      const handler = await latticeHandler();
+
+      const response = await handler(internalCall('nt-test-billing-api-task'));
+
+      expect(response.statusCode).toBe(401);
+    });
   });
 });

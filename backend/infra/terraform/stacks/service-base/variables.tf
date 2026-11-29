@@ -154,3 +154,9 @@ variable "log_retention_days" {
   type        = number
   default     = 30
 }
+
+variable "topology_file" {
+  description = "Exported topology (backend/infra/terraform/topology.json), absolute path or relative to this stack: its callees give INTERNAL_API_BASE_URLS and INTERNAL_API_CALLERS."
+  type        = string
+  default     = "../../topology.json"
+}
