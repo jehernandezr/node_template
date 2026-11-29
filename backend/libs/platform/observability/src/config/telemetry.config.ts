@@ -11,6 +11,11 @@ export const telemetryConfigSchema = z.object({
   OTEL_SDK_DISABLED: envBoolean().default(false),
   /** Metrics export interval, in milliseconds. */
   OTEL_METRIC_EXPORT_INTERVAL: envNumber({ min: 1000 }).default(60_000),
+  /**
+   * Share of new traces that are kept, from 0 to 1, for the `parentbased_traceidratio` head sampler: a trace with a
+   * sampled parent follows its parent. Logs and metrics are not sampled.
+   */
+  OTEL_TRACES_SAMPLER_ARG: envNumber({ min: 0, max: 1 }).default(1),
 });
 
 export type TelemetrySettings = z.infer<typeof telemetryConfigSchema>;

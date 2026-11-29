@@ -6,6 +6,7 @@ import { reportsContract } from '@platform/adapters-aws/test-utils';
 import { SqsConsumerModule } from '@platform/adapters-aws/nest';
 import { ConfigValidationError } from '@platform/config';
 import { InMemorySecretSource } from '@platform/config/test-utils';
+import { FakeTelemetryHandle } from '@platform/observability/test-utils';
 import { SchedulingMode } from '@platform/scheduling';
 import { ApiGatewayEventBuilder } from '../../../__tests__/utils/api-gateway-event.builder.js';
 import { LatticeEventBuilder } from '../../../__tests__/utils/lattice-event.builder.js';
@@ -126,6 +127,23 @@ describe('LambdaBootstrap', () => {
     expect(response).toMatchObject({ statusCode: 200 });
   });
 
+  it('flushes the telemetry after every invocation, also one that fails', async () => {
+    const telemetry = new FakeTelemetryHandle(true);
+    applications.failNext(new Error('database unreachable'));
+    const handler = LambdaBootstrap.http(definition, {
+      env,
+      applications,
+      telemetry,
+    });
+
+    await expect(
+      handler(ApiGatewayEventBuilder.aRequest().build()),
+    ).rejects.toThrow('database unreachable');
+    await handler(ApiGatewayEventBuilder.aRequest().build());
+
+    expect(telemetry.forceFlushCalls).toBe(2);
+  });
+
   describe('with a VPC Lattice event', () => {
     it('forwards an internal call with the caller identity and answers in the Lattice shape', async () => {
       const handler = LambdaBootstrap.http(definition, { env, applications });
@@ -189,6 +207,34 @@ describe('LambdaBootstrap', () => {
           'BILLING_WEBHOOK_KEY',
         ),
       ).toContain('webhook-key-value');
+    });
+
+    it('gives the telemetry the OTLP export headers its secrets resolve', async () => {
+      const headers =
+        'arn:aws:secretsmanager:us-east-1:123456789012:secret:nt-dev-openobserve-root-AbCdEf';
+      const telemetry = new FakeTelemetryHandle(true);
+
+      await LambdaBootstrap.http(definition, {
+        env: {
+          ...env,
+          SECRETS_MAP: JSON.stringify({
+            OTEL_EXPORTER_OTLP_HEADERS: `${headers}:OTLP_HEADERS::`,
+          }),
+        },
+        applications,
+        telemetry,
+        secrets: new InMemorySecretSource({
+          [headers]: JSON.stringify({
+            OTLP_HEADERS: 'authorization=Basic%20a',
+          }),
+        }),
+      })(ApiGatewayEventBuilder.aRequest().build());
+
+      expect(
+        telemetry.exportHeaderEnvironments.map(
+          (environment) => environment['OTEL_EXPORTER_OTLP_HEADERS'],
+        ),
+      ).toEqual(['authorization=Basic%20a']);
     });
 
     it('reads the secrets once for several invocations', async () => {
@@ -275,6 +321,20 @@ describe('LambdaBootstrap', () => {
           { itemIdentifier: 'm-4' },
         ],
       });
+    });
+
+    it('flushes the telemetry after every batch', async () => {
+      const telemetry = new FakeTelemetryHandle(true);
+      const consumer = LambdaBootstrap.consumer(reports, {
+        env: consumerEnv,
+        applications,
+        telemetry,
+      });
+
+      await consumer({ Records: [queue.record('m-1', 'r-1')] });
+      await consumer({ Records: [queue.record('m-2', 'r-2')] });
+
+      expect(telemetry.forceFlushCalls).toBe(2);
     });
 
     it('starts the service once, without HTTP, a poller or its own jobs', async () => {

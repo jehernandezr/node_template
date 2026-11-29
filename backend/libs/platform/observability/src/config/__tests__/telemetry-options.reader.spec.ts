@@ -13,6 +13,7 @@ const FULL_ENV = {
   DEPLOY_ENVIRONMENT: 'staging',
   OTEL_EXPORTER_OTLP_ENDPOINT: 'http://collector:4318',
   OTEL_METRIC_EXPORT_INTERVAL: '10000',
+  OTEL_TRACES_SAMPLER_ARG: '0.05',
 };
 
 describe('TelemetryOptionsReader', () => {
@@ -23,6 +24,7 @@ describe('TelemetryOptionsReader', () => {
       environment: 'staging',
       disabled: false,
       metricExportIntervalMs: 10_000,
+      traceSampleRatio: 0.05,
     });
   });
 
@@ -61,7 +63,11 @@ describe('TelemetryOptionsReader', () => {
         DEPLOY_ENVIRONMENT: DeployEnvironment.Dev,
         SERVICE_VERSION: '0.1.0',
       },
-      { OTEL_SDK_DISABLED: true, OTEL_METRIC_EXPORT_INTERVAL: 5_000 },
+      {
+        OTEL_SDK_DISABLED: true,
+        OTEL_METRIC_EXPORT_INTERVAL: 5_000,
+        OTEL_TRACES_SAMPLER_ARG: 0.2,
+      },
     );
 
     expect(options).toEqual({
@@ -70,6 +76,7 @@ describe('TelemetryOptionsReader', () => {
       environment: 'dev',
       disabled: true,
       metricExportIntervalMs: 5_000,
+      traceSampleRatio: 0.2,
     });
   });
 });

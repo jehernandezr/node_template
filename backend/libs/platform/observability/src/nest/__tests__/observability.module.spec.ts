@@ -23,7 +23,7 @@ import { Tracing } from '../../tracing/tracing.js';
 import { MemoryLogSink } from '../../__tests__/utils/memory-log-sink.js';
 import { ObservabilityModule } from '../observability.module.js';
 import { TELEMETRY } from '../observability.tokens.js';
-import { FakeTelemetryHandle } from './utils/fake-telemetry-handle.js';
+import { FakeTelemetryHandle } from '../../__tests__/utils/fake-telemetry-handle.js';
 import type { TestingModule } from '@nestjs/testing';
 
 const SERVICE_ENV = { SERVICE_NAME: 'svc-test' };
@@ -86,6 +86,7 @@ describe('ObservabilityModule', () => {
     expect(Object.keys(appConfig.get(TelemetryConfig)).sort()).toEqual([
       'OTEL_METRIC_EXPORT_INTERVAL',
       'OTEL_SDK_DISABLED',
+      'OTEL_TRACES_SAMPLER_ARG',
     ]);
     expect(Object.keys(appConfig.get(ServiceConfig))).not.toContainEqual(
       expect.stringMatching(/^DB_/),
