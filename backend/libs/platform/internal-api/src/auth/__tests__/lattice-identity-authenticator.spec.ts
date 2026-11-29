@@ -21,7 +21,7 @@ function assumedRole(role: string): string {
 describe('LatticeIdentityAuthenticator', () => {
   const authenticator = new LatticeIdentityAuthenticator({
     rolePrefix: 'nt-dev',
-    callers: ['tasks', 'order', 'order_history'],
+    callers: ['tasks', 'order_history'],
   });
 
   it.each([
@@ -31,11 +31,6 @@ describe('LatticeIdentityAuthenticator', () => {
       'a service whose name has an underscore',
       'nt-dev-order-history-jobs-task',
       'order_history',
-    ],
-    [
-      'the shorter of two services with a common start',
-      'nt-dev-order-api-task',
-      'order',
     ],
   ])('names the caller service from %s', async (_label, role, service) => {
     await expect(

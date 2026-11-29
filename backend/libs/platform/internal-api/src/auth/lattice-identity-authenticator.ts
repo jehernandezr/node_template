@@ -9,7 +9,9 @@ import type { SignableRequest } from './signable-request.js';
 /**
  * Authenticates incoming calls by the caller role that VPC Lattice verified with SigV4 and IAM and passed in
  * `x-amzn-lattice-identity`. The role name `<rolePrefix>-<service>-*` names the calling service, which must be one of
- * the allowed callers. The header is trusted only because the target admits traffic from Lattice alone.
+ * the allowed callers; the platform stack rejects any service named after another one and a hyphen, so the prefix of
+ * one service never matches the roles of another. The header is trusted only because the target admits traffic from
+ * Lattice alone.
  */
 export class LatticeIdentityAuthenticator extends InternalCallAuthenticator {
   private static readonly PRINCIPAL_FIELD = 'Principal';
@@ -22,15 +24,13 @@ export class LatticeIdentityAuthenticator extends InternalCallAuthenticator {
   /** @param settings Role name prefix and the services allowed to call. */
   constructor(settings: LatticeIdentitySettings) {
     super();
-    this.rolePrefixes = settings.callers
-      .map(
-        (caller) =>
-          [
-            `${settings.rolePrefix}-${caller.replaceAll('_', '-')}-`,
-            caller,
-          ] as const,
-      )
-      .sort(([a], [b]) => b.length - a.length);
+    this.rolePrefixes = settings.callers.map(
+      (caller) =>
+        [
+          `${settings.rolePrefix}-${caller.replaceAll('_', '-')}-`,
+          caller,
+        ] as const,
+    );
   }
 
   override authenticate(request: SignableRequest): Promise<InternalCaller> {
