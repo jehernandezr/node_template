@@ -51,6 +51,20 @@ locals {
   valkey_user   = try(local.data.valkey.user_names[local.svc], null)
   observability = local.platform.observability
 
+  # Telemetry in AWS (ADR 0046): each process exports OTLP/HTTP straight to OpenObserve, with head sampling per
+  # environment; logs and metrics are not sampled. The alarm counters go to stdout as CloudWatch embedded metrics
+  # whether OpenObserve exists or not. Without OpenObserve the SDK stays off instead of exporting nowhere.
+  trace_sample_ratios = { local = "1", dev = "1", staging = "0.2", prod = "0.05" }
+  telemetry_environment = merge(
+    { ALARM_METRICS_ENABLED = "true" },
+    local.observability == null ? { OTEL_SDK_DISABLED = "true" } : {
+      OTEL_EXPORTER_OTLP_ENDPOINT                     = local.observability.otlp_endpoint
+      OTEL_TRACES_SAMPLER                             = "parentbased_traceidratio"
+      OTEL_TRACES_SAMPLER_ARG                         = local.trace_sample_ratios[var.environment]
+    },
+  )
+  telemetry_secrets = local.observability == null ? {} : { OTEL_EXPORTER_OTLP_HEADERS = local.observability.otlp_headers_value_from }
+
   # The region this stack serves, by its code in var.regions (ADR 0042).
   region_codes = [for code, r in var.regions : code if r.aws_region == var.region]
   region_code  = one(local.region_codes)
@@ -107,6 +121,7 @@ locals {
     length(var.web_origins) == 0 ? {} : { WEB_ORIGINS = join(",", var.web_origins) },
     # Callers sign with SigV4 and the component role; Lattice verifies them and passes the caller role on.
     local.internal_api_environment,
+    local.telemetry_environment,
     local.svc == "identity" ? local.identity_environment : {},
     # The pool signs an IAM token per connection (ADR 0041): the app role writes through RDS Proxy and the reader
     # role reads the replicas. The names are the keys of databaseConfigSchema (database-config.json).
@@ -259,11 +274,11 @@ locals {
   ))
 
   # Fargate gets each secret through valueFrom; Lambda gets SECRETS_MAP with the same names and ARNs and reads them
-  # at startup (ADR 0041). The Fargate execution roles also read the OpenObserve authorization for the collector
-  # sidecar, and the one-off execution role the smoke account its seed receives. No database secret: the pool signs
-  # IAM tokens with the component role.
-  fargate_secrets         = merge(var.secrets, local.stack_secrets)
-  fargate_execution_reads = concat(values(local.fargate_secrets), local.observability == null ? [] : [local.observability.otlp_authorization_value_from])
+  # at startup (ADR 0041), the OpenObserve headers of OTEL_EXPORTER_OTLP_HEADERS included. The one-off execution role
+  # also reads the smoke account its seed receives. No database secret: the pool signs IAM tokens with the component
+  # role.
+  fargate_secrets         = merge(var.secrets, local.stack_secrets, local.telemetry_secrets)
+  fargate_execution_reads = values(local.fargate_secrets)
   lambda_secrets          = distinct([for v in values(local.fargate_secrets) : regex("^arn:[^:]+:secretsmanager:[^:]+:[0-9]{12}:secret:[^:]+", v)])
   one_off_task_secrets    = merge(local.fargate_secrets, local.one_off_secrets)
   data_security_group_ids = [local.data.clients_security_group_id]

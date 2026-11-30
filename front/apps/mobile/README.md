@@ -17,7 +17,7 @@ Until the Keychain/Keystore and Secure Enclave adapters exist, the session token
 
 ## Release builds
 
-A release build is signed only with the upload keystore that `android/key.properties` names: without that file, `flutter build apk --release` and `flutter build appbundle --release` fail instead of signing with the debug key. The `mobile-release.yml` workflow writes the file from the secrets of the `mobile-release` GitHub environment, and runs only from `main` and `mobile-v*` tags. The main manifest declares the `INTERNET` permission and turns backups and device transfers off. `front-structure` checks both.
+A release build is signed only with the upload keystore that `android/key.properties` names: without that file, `flutter build apk --release` and `flutter build appbundle --release` fail instead of signing with the debug key. The `mobile-release.yml` workflow writes the file from the secrets of the `mobile-release` GitHub environment, and runs only from `main` and `mobile-v*` tags. The main manifest declares the `INTERNET` permission and turns backups and device transfers off. `front-structure` checks the manifest, that no build signs with the debug key and that a release task fails without `key.properties`.
 
 ## Verification
 

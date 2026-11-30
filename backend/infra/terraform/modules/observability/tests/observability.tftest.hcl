@@ -40,3 +40,35 @@ run "keeps_the_root_password_out_of_the_state" {
     error_message = "The root secret is written once, at creation."
   }
 }
+
+run "is_reached_only_from_the_vpc_and_through_ecs_exec" {
+  command = plan
+
+  override_resource {
+    target          = aws_secretsmanager_secret.root
+    override_during = plan
+    values = {
+      arn = "arn:aws:secretsmanager:us-east-1:123456789012:secret:nt-test-openobserve-root-AbCdEf"
+    }
+  }
+
+  assert {
+    condition     = aws_lb.internal[0].internal && length(aws_lb_listener_rule.shared) == 0
+    error_message = "OpenObserve sits behind its own internal ALB, with no rule on a public listener (ADR 0046)."
+  }
+
+  assert {
+    condition     = [for rule in aws_vpc_security_group_ingress_rule.alb_clients : rule.cidr_ipv4] == ["10.0.0.0/16"]
+    error_message = "The internal ALB admits only the VPC CIDR by default."
+  }
+
+  assert {
+    condition     = aws_ecs_service.this.enable_execute_command && aws_iam_role_policy.exec.name == "ecs-exec"
+    error_message = "Operators reach the console through ECS Exec on the task, with SSM port forwarding."
+  }
+
+  assert {
+    condition     = output.otlp_headers_value_from == "arn:aws:secretsmanager:us-east-1:123456789012:secret:nt-test-openobserve-root-AbCdEf:OTLP_HEADERS::"
+    error_message = "The services read OTEL_EXPORTER_OTLP_HEADERS from the OTLP_HEADERS key of the root secret."
+  }
+}

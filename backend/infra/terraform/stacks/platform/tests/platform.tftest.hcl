@@ -447,3 +447,40 @@ run "no_realtime_alb_without_compute" {
     error_message = "Without compute there is no real-time ALB, certificate or zone lookup."
   }
 }
+
+run "openobserve_admits_only_the_vpc_and_has_no_public_listener" {
+  command = plan
+
+  variables {
+    environment = "dev"
+  }
+
+  assert {
+    condition     = length(module.observability) == 1 && module.observability[0].alb_internal
+    error_message = "With compute, OpenObserve runs behind its own internal ALB (ADR 0046)."
+  }
+
+  assert {
+    condition     = toset(module.observability[0].alb_client_cidr_blocks) == toset(["10.10.0.0/16"])
+    error_message = "The OpenObserve ALB admits only the VPC CIDR."
+  }
+
+  assert {
+    condition     = module.observability[0].execute_command_enabled
+    error_message = "Operators reach the OpenObserve console through ECS Exec with SSM port forwarding, never through a public listener."
+  }
+}
+
+run "no_openobserve_when_it_is_turned_off" {
+  command = plan
+
+  variables {
+    environment           = "dev"
+    observability_enabled = false
+  }
+
+  assert {
+    condition     = length(module.observability) == 0 && output.observability == null
+    error_message = "observability_enabled = false leaves OpenObserve out."
+  }
+}

@@ -239,33 +239,35 @@ Where the checks run:
 
 ## backend-observability-config
 
-| Id                                | Rule                                                                                                                     | Check       |
-| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------ | ----------- |
-| `backend-observability-config.1`  | Every environment variable is declared in a zod schema in `@platform/config`, with a type, …                             | review only |
-| `backend-observability-config.2`  | The result is a typed, immutable object that gets injected (`AppConfig`). Nobody reads `process.env` …                   | review only |
-| `backend-observability-config.3`  | A library reads its section with `ConfigModule.forFeature(section)` and its token. A service reads its …                 | review only |
-| `backend-observability-config.4`  | Configuration is grouped by topic (`database`, `messaging`, `auth`), not a flat list. Numbers carry …                    | review only |
-| `backend-observability-config.5`  | Values that depend on the environment (URLs, pool sizes) come from the environment. Business …                           | review only |
-| `backend-observability-config.6`  | Changing a behavior option at runtime (log level) goes through a feature flag, not …                                     | review only |
-| `backend-observability-config.7`  | New variable: add it to the schema, to `.env.example` and to Terraform in the …                                          | review only |
-| `backend-observability-config.8`  | Always through an injected `LoggerPort`, never `console.log`. JSON to stdout (or OTLP), with `trace_id` …                | review only |
-| `backend-observability-config.9`  | A fixed message with the data as fields, not interpolated: `logger.info('user registered', { userId …                    | review only |
-| `backend-observability-config.10` | Levels: `error` for what needs action, `warn` for recoverable degradation, `info` for relevant business …                | review only |
-| `backend-observability-config.11` | An error is logged once, where it is handled (the filter, the consumer handler), …                                       | review only |
-| `backend-observability-config.12` | Never secrets, tokens, passwords, ID documents or full email addresses. Log ids.                                         | review only |
-| `backend-observability-config.13` | The context (`tenantId`, `actorId`, `traceId`) comes from the async context, it is not passed …                          | review only |
-| `backend-observability-config.14` | Every request, message and job creates or continues a `traceId` (UUIDv7) and returns or …                                | review only |
-| `backend-observability-config.15` | Auto-instrumentation covers HTTP, NestJS, database, Valkey, AWS and `fetch`. Add your own spans in …                     | review only |
-| `backend-observability-config.16` | Metrics with bounded labels: never user or tenant ids as a label.                                                        | review only |
-| `backend-observability-config.17` | Every critical use case measures latency and error rate. Every queue measures depth, age …                               | review only |
-| `backend-observability-config.18` | A central error handler per trigger type counts and logs errors, see `backend-errors`.                                   | review only |
-| `backend-observability-config.19` | `GET /health/live`: the process responds. It does not touch dependencies.                                                | review only |
-| `backend-observability-config.20` | `GET /health/ready`: the essential database, cache and config respond, with a short time limit. …                        | review only |
-| `backend-observability-config.21` | Graceful shutdown through `ServiceBootstrap`, which stops the service on SIGTERM and SIGINT: drain the HTTP server and … | review only |
-| `backend-observability-config.22` | No PM2 or self-restart: the platform restarts.                                                                           | review only |
-| `backend-observability-config.23` | Every network call has a timeout, and every retried call is idempotent. Use `@platform/resilience` …                     | review only |
-| `backend-observability-config.24` | The total budget of an operation (attempts plus waits) fits within its deadline.                                         | review only |
-| `backend-observability-config.25` | A dependency that is down degrades gracefully when an alternative exists (stale cache), and …                            | review only |
+| Id                                | Rule                                                                                                                     | Check                                                                                    |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------- |
+| `backend-observability-config.1`  | Every environment variable is declared in a zod schema in `@platform/config`, with a type, …                             | review only                                                                              |
+| `backend-observability-config.2`  | The result is a typed, immutable object that gets injected (`AppConfig`). Nobody reads `process.env` …                   | review only                                                                              |
+| `backend-observability-config.3`  | A library reads its section with `ConfigModule.forFeature(section)` and its token. A service reads its …                 | review only                                                                              |
+| `backend-observability-config.4`  | Configuration is grouped by topic (`database`, `messaging`, `auth`), not a flat list. Numbers carry …                    | review only                                                                              |
+| `backend-observability-config.5`  | Values that depend on the environment (URLs, pool sizes) come from the environment. Business …                           | review only                                                                              |
+| `backend-observability-config.6`  | Changing a behavior option at runtime (log level) goes through a feature flag, not …                                     | review only                                                                              |
+| `backend-observability-config.7`  | New variable: add it to the schema, to `.env.example` and to Terraform in the …                                          | review only                                                                              |
+| `backend-observability-config.8`  | Always through an injected `LoggerPort`, never `console.log`. JSON to stdout (or OTLP), with `trace_id` …                | review only                                                                              |
+| `backend-observability-config.9`  | A fixed message with the data as fields, not interpolated: `logger.info('user registered', { userId …                    | review only                                                                              |
+| `backend-observability-config.10` | Levels: `error` for what needs action, `warn` for recoverable degradation, `info` for relevant business …                | review only                                                                              |
+| `backend-observability-config.11` | An error is logged once, where it is handled (the filter, the consumer handler), …                                       | review only                                                                              |
+| `backend-observability-config.12` | Never secrets, tokens, passwords, ID documents or full email addresses. Log ids.                                         | review only                                                                              |
+| `backend-observability-config.13` | The context (`tenantId`, `actorId`, `traceId`) comes from the async context, it is not passed …                          | review only                                                                              |
+| `backend-observability-config.14` | Every request, message and job creates or continues a `traceId` (UUIDv7) and returns or …                                | review only                                                                              |
+| `backend-observability-config.15` | Auto-instrumentation covers HTTP, NestJS, database, Valkey, AWS and `fetch`. Add your own spans in …                     | review only                                                                              |
+| `backend-observability-config.16` | Metrics with bounded labels: never user or tenant ids as a label.                                                        | review only                                                                              |
+| `backend-observability-config.17` | Every critical use case measures latency and error rate. Every queue measures depth, age …                               | review only                                                                              |
+| `backend-observability-config.18` | A central error handler per trigger type counts and logs errors, see `backend-errors`.                                   | review only                                                                              |
+| `backend-observability-config.19` | `GET /health/live`: the process responds. It does not touch dependencies.                                                | review only                                                                              |
+| `backend-observability-config.20` | `GET /health/ready`: the essential database, cache and config respond, with a short time limit. …                        | review only                                                                              |
+| `backend-observability-config.21` | Graceful shutdown through `ServiceBootstrap`, which stops the service on SIGTERM and SIGINT: drain the HTTP server and … | review only                                                                              |
+| `backend-observability-config.22` | No PM2 or self-restart: the platform restarts.                                                                           | review only                                                                              |
+| `backend-observability-config.23` | Every network call has a timeout, and every retried call is idempotent. Use `@platform/resilience` …                     | review only                                                                              |
+| `backend-observability-config.24` | The total budget of an operation (attempts plus waits) fits within its deadline.                                         | review only                                                                              |
+| `backend-observability-config.25` | A dependency that is down degrades gracefully when an alternative exists (stale cache), and …                            | review only                                                                              |
+| `backend-observability-config.26` | Spans never carry request data: `InstrumentationFactory` builds HTTP and `fetch` spans without …                         | observability `http-instrumentation-query.spec.ts` and `instrumentation-factory.spec.ts` |
+| `backend-observability-config.27` | What a CloudWatch alarm must see and only a process knows is counted with `AlarmMetricsPort` …                           | service stack `alarm_names` tests and review                                             |
 
 ## backend-persistence-typeorm
 

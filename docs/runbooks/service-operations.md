@@ -25,6 +25,43 @@ The identity seed (`pnpm nx run identity:seed`) creates the region's fixed tenan
 
 If `ready` fails on every task, check RDS Proxy and IAM database authentication: the component role needs `rds-db:connect` for its `DB_USER`, and the proxy needs the role's secret. Valkey is not part of readiness ([ADR 0044](../adr/0044-valkey-failure-policy.md)): while it is down, `ready` stays up and reports `valkey: degraded`, and authenticated requests answer 503 with `PLATFORM.DEPENDENCY.UNAVAILABLE` until it is back.
 
+## Telemetry
+
+In AWS each process exports logs, metrics and traces over OTLP/HTTP straight to OpenObserve, from Fargate and from Lambda; there is no Collector, sidecar or layer ([ADR 0046](../adr/0046-providers-and-telemetry-per-environment.md)). `service-base` sets `OTEL_EXPORTER_OTLP_ENDPOINT` and the sampler, and delivers `OTEL_EXPORTER_OTLP_HEADERS` from the OpenObserve secret, through `valueFrom` on Fargate and `SECRETS_MAP` on Lambda. A Lambda function flushes its telemetry before each invocation returns.
+
+- Traces use head sampling: `OTEL_TRACES_SAMPLER_ARG` keeps every new trace in `dev`, 0.2 in `staging` and 0.05 in `prod`, and a trace with a sampled parent follows its parent. Logs and metrics are not sampled, so look a request up by its log first; its trace may be missing in `staging` and `prod`.
+- HTTP and `fetch` spans carry the path but no query string, so a token in a query never reaches OpenObserve.
+- No telemetry from a service: check that the platform stack has OpenObserve (`observability` output) and that the task has `OTEL_EXPORTER_OTLP_ENDPOINT`. Without OpenObserve, `service-base` starts the services with `OTEL_SDK_DISABLED=true` and the logs go to stdout and CloudWatch Logs. A 401 from OpenObserve in the task logs means the headers do not match the root password: see [rotating service secrets](secret-rotation.md).
+
+OpenObserve has no public entry: its internal ALB admits only the VPC CIDR. To open the console, forward a local port to the OpenObserve task with ECS Exec and SSM:
+
+```bash
+TASK=$(aws ecs list-tasks --cluster <name_prefix> --service-name openobserve --query 'taskArns[0]' --output text)
+RUNTIME=$(aws ecs describe-tasks --cluster <name_prefix> --tasks "$TASK" \
+  --query 'tasks[0].containers[?name==`openobserve`].runtimeId | [0]' --output text)
+aws ssm start-session --target "ecs:<name_prefix>_${TASK##*/}_${RUNTIME}" \
+  --document-name AWS-StartPortForwardingSession --parameters '{"portNumber":["5080"],"localPortNumber":["5080"]}'
+```
+
+Then open `http://localhost:5080` and sign in with `ZO_ROOT_USER_EMAIL` and `ZO_ROOT_USER_PASSWORD` from the OpenObserve secret (`<name_prefix>-openobserve-root`).
+
+## Alarms
+
+Every alarm notifies the alarm topic of the `platform` stack, which emails the address of `ALARM_EMAIL` ([ADR 0046](../adr/0046-providers-and-telemetry-per-environment.md)).
+
+| Alarm                                                                                    | Stack       | What to do                                                                                                           |
+| ---------------------------------------------------------------------------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------- |
+| `<name_prefix>-<service>-api-5xx-rate`                                                   | `service`   | Look up the 5xx answers of the service in OpenObserve by `status`; check its dependencies with `GET /health/ready`   |
+| `<name_prefix>-<service>-api-p99-latency`                                                | `service`   | Find the slow spans of the service; check RDS CPU, pinned proxy connections and Valkey                               |
+| `<name_prefix>-<service>-sagas-awaiting-intervention`                                    | `service`   | A saga stopped in `RequiresIntervention` or `CompensationFailed`: see [Sagas](#sagas)                                |
+| `<name_prefix>-<function>-errors`, `-async-dlq-not-empty`                                | `service`   | Errors of a Lambda function, or failed asynchronous invocations waiting in its DLQ                                   |
+| `<queue>-dlq-not-empty`, `<queue>-dlq-oldest-message-age`                                | `messaging` | Messages in a DLQ: see [Queues and DLQs](#queues-and-dlqs)                                                           |
+| `<queue>-oldest-message-age`                                                             | `messaging` | A consumer stopped or falls behind: check the worker or consumer of that queue                                       |
+| `<name_prefix>-rds-*` (CPU, free storage, memory, pinned proxy connections, replica lag) | `data`      | Scale the instance or its storage, or find the queries that pin proxy connections                                    |
+| `<name_prefix>-valkey-memory`                                                            | `data`      | The cache is near its storage limit and stops accepting writes when it reaches it: raise `valkey_cache_usage_limits` |
+
+The 5xx rate of a Fargate API comes from its target group on the internal ALB. A Lambda API and the sagas count through CloudWatch embedded metric lines on stdout (`ALARM_METRICS_ENABLED`, namespace `Platform`, dimension `Service`): `HttpServerErrors` for each 5xx answer, over the invocations of the function, and `SagasAwaitingIntervention` for each saga that stops for a person. The counters come from the process that made the transition, so one that dies right after it does not count it; the saga still waits in its shard.
+
 ## Jobs
 
 Jobs are `ScheduledJob` instances run by `@platform/scheduling` with a lock in Valkey, so each one runs on a single task at a time. While Valkey is down every run is skipped and the next occurrence tries again.
@@ -48,13 +85,13 @@ Every service also runs the outbox relay, the retention of the outbox and of `pr
 
 Every queue in `topology.json` has its DLQ. A message reaches the DLQ when its handler failed with a non-retryable error or ran out of attempts.
 
-1. Read the message from the DLQ and look up its `traceid` in OpenObserve: the consumer log gives the error code.
+1. Read the message from the DLQ and look up its `traceid` in the logs in OpenObserve: the consumer log gives the error code. Its trace may be missing outside `dev`, where traces are sampled.
 2. If the error was transient (a dependency was down), redrive the DLQ to its queue with the SQS console or `aws sqs start-message-move-task`. The consumer processes it only once: `processed_messages` recognizes an already completed message.
 3. If the error was in the content (`PLATFORM.MESSAGING.INVALID_ENVELOPE`, `IDEMPOTENCY_CONFLICT`), do not redrive it: fix the producer and discard the message.
 
 ## Sagas
 
-A saga in `Suspended` resumes on its own. One in `RequiresIntervention` needs a person: check the log (`saga.instances` and `saga.step_log` on the tenant's shard) for the failed step and its code, fix the cause, and resume or compensate it from the backoffice.
+A saga in `Suspended` resumes on its own. One in `RequiresIntervention` or `CompensationFailed` needs a person, and raises the `sagas-awaiting-intervention` alarm of its service: check the log (`saga.instances` and `saga.step_log` on the tenant's shard) for the failed step and its code, fix the cause, and resume or compensate it from the backoffice.
 
 ## Common errors
 

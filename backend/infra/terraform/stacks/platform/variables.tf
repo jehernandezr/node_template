@@ -71,8 +71,14 @@ variable "alb_deletion_protection" {
 
 # --- Observability --------------------------------------------------------------
 
+variable "observability_enabled" {
+  description = "Deploys OpenObserve with compute. false leaves it out, and the services start with OTEL_SDK_DISABLED."
+  type        = bool
+  default     = true
+}
+
 variable "observability_root_user_email" {
-  description = "Email of the OpenObserve root user. Null does not deploy observability and the services do not export telemetry."
+  description = "Login of the OpenObserve root user. Null uses observability@<domain>; it receives no mail."
   type        = string
   default     = null
 }

@@ -113,6 +113,29 @@ resource "aws_elasticache_serverless_cache" "this" {
   tags = merge(var.tags, { Name = "${var.name_prefix}-valkey" })
 }
 
+# Memory: the cache stops accepting writes when its data reaches data_storage_max_gb (ADR 0046).
+resource "aws_cloudwatch_metric_alarm" "memory" {
+  alarm_name          = "${var.name_prefix}-valkey-memory"
+  alarm_description   = "Valkey of ${var.name_prefix} uses more than ${var.alarm_memory_percent}% of its ${var.cache_usage_limits.data_storage_max_gb} GB"
+  namespace           = "AWS/ElastiCache"
+  metric_name         = "BytesUsedForCache"
+  statistic           = "Maximum"
+  period              = 300
+  evaluation_periods  = 3
+  threshold           = floor(var.cache_usage_limits.data_storage_max_gb * pow(1024, 3) * var.alarm_memory_percent / 100)
+  comparison_operator = "GreaterThanThreshold"
+  treat_missing_data  = "notBreaching"
+
+  dimensions = {
+    clusterId = aws_elasticache_serverless_cache.this.name
+  }
+
+  alarm_actions = var.alarm_topic_arn == null ? [] : [var.alarm_topic_arn]
+  ok_actions    = var.alarm_topic_arn == null ? [] : [var.alarm_topic_arn]
+
+  tags = var.tags
+}
+
 moved {
   from = aws_kms_key.this
   to   = module.kms.aws_kms_key.this

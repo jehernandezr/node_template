@@ -8,6 +8,7 @@ Sources: `service-base` is the shared environment of the service or the environm
 
 | Variable | Requirement | Source | Components | Environments |
 | --- | --- | --- | --- | --- |
+| `ALARM_METRICS_ENABLED` | optional | service-base | all | dev, staging, prod |
 | `AUTH_ISSUER` | required | service-base | all | dev, staging, prod |
 | `AUTH_JWKS_URL` | optional | schema default | - | - |
 | `AWS_ACCOUNT_ID` | required | service-base | all | dev, staging, prod |
@@ -44,8 +45,14 @@ Sources: `service-base` is the shared environment of the service or the environm
 | `LOG_SAMPLE_RATE` | optional | schema default | - | - |
 | `MESSAGING_NAME_PREFIX` | required | service-base | all | dev, staging, prod |
 | `NODE_ENV` | optional | service | api, worker-identity, worker-usage | dev, staging, prod |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | - | service-base | all | dev, staging, prod |
+| `OTEL_EXPORTER_OTLP_HEADERS` | - | service-base secret | all | dev, staging, prod |
 | `OTEL_METRIC_EXPORT_INTERVAL` | optional | schema default | - | - |
+| `OTEL_RESOURCE_ATTRIBUTES` | - | service | api, worker-identity, worker-usage | dev, staging, prod |
 | `OTEL_SDK_DISABLED` | optional | schema default | - | - |
+| `OTEL_SERVICE_NAME` | - | service | api, worker-identity, worker-usage | dev, staging, prod |
+| `OTEL_TRACES_SAMPLER` | - | service-base | all | dev, staging, prod |
+| `OTEL_TRACES_SAMPLER_ARG` | optional | service-base | all | dev, staging, prod |
 | `PROBLEM_TYPE_BASE_URL` | optional | schema default | - | - |
 | `QUEUE_URL` | - | service-base | worker-identity, worker-usage | dev, staging, prod |
 | `REGIONS` | optional | service-base | all | dev, staging, prod |
@@ -71,6 +78,7 @@ Sources: `service-base` is the shared environment of the service or the environm
 | Variable | Requirement | Source | Components | Environments |
 | --- | --- | --- | --- | --- |
 | `ACCESS_TOKEN_TTL` | optional | schema default | - | - |
+| `ALARM_METRICS_ENABLED` | optional | service-base | all | dev, staging, prod |
 | `API_KEY_ROTATION_GRACE_HOURS` | optional | schema default | - | - |
 | `AUTH_ISSUER` | required | service-base | all | dev, staging, prod |
 | `AUTH_JWKS_URL` | required | service-base | all | dev, staging, prod |
@@ -116,8 +124,14 @@ Sources: `service-base` is the shared environment of the service or the environm
 | `MESSAGING_NAME_PREFIX` | required | service-base | all | dev, staging, prod |
 | `MFA_RECOVERY_BASE_HOURS` | optional | schema default | - | - |
 | `NODE_ENV` | optional | service | api, worker-access-projection, worker-auth-state, worker-billing, worker-password-resets | dev, staging, prod |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | - | service-base | all | dev, staging, prod |
+| `OTEL_EXPORTER_OTLP_HEADERS` | - | service-base secret | all | dev, staging, prod |
 | `OTEL_METRIC_EXPORT_INTERVAL` | optional | schema default | - | - |
+| `OTEL_RESOURCE_ATTRIBUTES` | - | service | api, worker-access-projection, worker-auth-state, worker-billing, worker-password-resets | dev, staging, prod |
 | `OTEL_SDK_DISABLED` | optional | schema default | - | - |
+| `OTEL_SERVICE_NAME` | - | service | api, worker-access-projection, worker-auth-state, worker-billing, worker-password-resets | dev, staging, prod |
+| `OTEL_TRACES_SAMPLER` | - | service-base | all | dev, staging, prod |
+| `OTEL_TRACES_SAMPLER_ARG` | optional | service-base | all | dev, staging, prod |
 | `PROBLEM_TYPE_BASE_URL` | optional | schema default | - | - |
 | `QUEUE_URL` | - | service-base | worker-access-projection, worker-auth-state, worker-billing, worker-password-resets | dev, staging, prod |
 | `REGIONS` | optional | service-base | all | dev, staging, prod |
@@ -146,6 +160,7 @@ Sources: `service-base` is the shared environment of the service or the environm
 
 | Variable | Requirement | Source | Components | Environments |
 | --- | --- | --- | --- | --- |
+| `ALARM_METRICS_ENABLED` | optional | service-base | all | dev, staging, prod |
 | `AUTH_ISSUER` | required | service-base | all | dev, staging, prod |
 | `AUTH_JWKS_URL` | optional | schema default | - | - |
 | `AWS_ACCOUNT_ID` | required | service-base | all | dev, staging, prod |
@@ -181,8 +196,14 @@ Sources: `service-base` is the shared environment of the service or the environm
 | `NOTIFICATIONS_FROM_ADDRESS` | required | service-base | all | dev, staging, prod |
 | `NOTIFICATIONS_INBOX_RETENTION_DAYS` | optional | service-base | all | dev, staging, prod |
 | `NOTIFICATIONS_PUSH_SENDER` | optional | service-base | all | dev, staging, prod |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | - | service-base | all | dev, staging, prod |
+| `OTEL_EXPORTER_OTLP_HEADERS` | - | service-base secret | all | dev, staging, prod |
 | `OTEL_METRIC_EXPORT_INTERVAL` | optional | schema default | - | - |
+| `OTEL_RESOURCE_ATTRIBUTES` | - | service | api, realtime, worker-realtime-control, worker-triggers | dev, staging, prod |
 | `OTEL_SDK_DISABLED` | optional | schema default | - | - |
+| `OTEL_SERVICE_NAME` | - | service | api, realtime, worker-realtime-control, worker-triggers | dev, staging, prod |
+| `OTEL_TRACES_SAMPLER` | - | service-base | all | dev, staging, prod |
+| `OTEL_TRACES_SAMPLER_ARG` | optional | service-base | all | dev, staging, prod |
 | `PROBLEM_TYPE_BASE_URL` | optional | schema default | - | - |
 | `QUEUE_URL` | - | service-base | worker-realtime-control, worker-triggers | dev, staging, prod |
 | `REALTIME_AUTH` | - | service-base | all | dev, staging, prod |
@@ -211,6 +232,7 @@ Sources: `service-base` is the shared environment of the service or the environm
 
 | Variable | Requirement | Source | Components | Environments |
 | --- | --- | --- | --- | --- |
+| `ALARM_METRICS_ENABLED` | optional | service-base | all | dev, staging, prod |
 | `AUTH_ISSUER` | required | service-base | all | dev, staging, prod |
 | `AUTH_JWKS_URL` | optional | schema default | - | - |
 | `AWS_ACCOUNT_ID` | required | service-base | all | dev, staging, prod |
@@ -241,8 +263,14 @@ Sources: `service-base` is the shared environment of the service or the environm
 | `LOG_SAMPLE_RATE` | optional | schema default | - | - |
 | `MESSAGING_NAME_PREFIX` | required | service-base | all | dev, staging, prod |
 | `NODE_ENV` | optional | service | api, worker-finance-projections, worker-projections, worker-runs | dev, staging, prod |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | - | service-base | all | dev, staging, prod |
+| `OTEL_EXPORTER_OTLP_HEADERS` | - | service-base secret | all | dev, staging, prod |
 | `OTEL_METRIC_EXPORT_INTERVAL` | optional | schema default | - | - |
+| `OTEL_RESOURCE_ATTRIBUTES` | - | service | api, worker-finance-projections, worker-projections, worker-runs | dev, staging, prod |
 | `OTEL_SDK_DISABLED` | optional | schema default | - | - |
+| `OTEL_SERVICE_NAME` | - | service | api, worker-finance-projections, worker-projections, worker-runs | dev, staging, prod |
+| `OTEL_TRACES_SAMPLER` | - | service-base | all | dev, staging, prod |
+| `OTEL_TRACES_SAMPLER_ARG` | optional | service-base | all | dev, staging, prod |
 | `PROBLEM_TYPE_BASE_URL` | optional | schema default | - | - |
 | `QUEUE_URL` | - | service-base | worker-finance-projections, worker-projections, worker-runs | dev, staging, prod |
 | `REGIONS` | optional | service-base | all | dev, staging, prod |
@@ -270,6 +298,7 @@ Sources: `service-base` is the shared environment of the service or the environm
 
 | Variable | Requirement | Source | Components | Environments |
 | --- | --- | --- | --- | --- |
+| `ALARM_METRICS_ENABLED` | optional | service-base | all | dev, staging, prod |
 | `AUTH_ISSUER` | required | service-base | all | dev, staging, prod |
 | `AUTH_JWKS_URL` | optional | schema default | - | - |
 | `AWS_ACCOUNT_ID` | required | service-base | all | dev, staging, prod |
@@ -301,12 +330,19 @@ Sources: `service-base` is the shared environment of the service or the environm
 | `LOG_SAMPLE_RATE` | optional | schema default | - | - |
 | `MESSAGING_NAME_PREFIX` | required | service-base | all | dev, staging, prod |
 | `NODE_ENV` | optional | service | api, worker-jobs | dev, staging, prod |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | - | service-base | all | dev, staging, prod |
+| `OTEL_EXPORTER_OTLP_HEADERS` | - | service-base secret | all | dev, staging, prod |
 | `OTEL_METRIC_EXPORT_INTERVAL` | optional | schema default | - | - |
+| `OTEL_RESOURCE_ATTRIBUTES` | - | service | api, worker-jobs | dev, staging, prod |
 | `OTEL_SDK_DISABLED` | optional | schema default | - | - |
+| `OTEL_SERVICE_NAME` | - | service | api, worker-jobs | dev, staging, prod |
+| `OTEL_TRACES_SAMPLER` | - | service-base | all | dev, staging, prod |
+| `OTEL_TRACES_SAMPLER_ARG` | optional | service-base | all | dev, staging, prod |
 | `PROBLEM_TYPE_BASE_URL` | optional | schema default | - | - |
 | `REGIONS` | optional | service-base | all | dev, staging, prod |
 | `SEARCH_LANGUAGE` | - | service-base | all | dev, staging, prod |
 | `SEARCH_MODE` | - | service-base | all | dev, staging, prod |
+| `SECRETS_MAP` | - | service-base | api | dev |
 | `SERVICE_NAME` | required | service-base | all | dev, staging, prod |
 | `SERVICE_REGION` | optional | service-base | all | dev, staging, prod |
 | `SERVICE_VERSION` | optional | schema default | - | - |

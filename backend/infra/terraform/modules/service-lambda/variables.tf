@@ -136,18 +136,6 @@ variable "layers" {
   default     = []
 }
 
-variable "otel_layer_arn" {
-  description = "ARN of the ADOT OpenTelemetry layer for this region and the arm64 architecture. Null disables OpenTelemetry."
-  type        = string
-  default     = null
-}
-
-variable "otel_collector_config_uri" {
-  description = "Location of the layer collector config, for example /var/task/collector.yaml, which forwards to OpenObserve. Null uses the layer default."
-  type        = string
-  default     = null
-}
-
 variable "tracing_mode" {
   description = "X-Ray tracing: Active or PassThrough."
   type        = string

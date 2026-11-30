@@ -15,9 +15,11 @@ monthly_budget = 400
 # Email of notifications: SES sends from the environment zone and publishes its DKIM, SPF and DMARC records there.
 ses_domain = "staging.example.com"
 
-# Files and observability. Not created without a value.
+# Files. Not created without a value.
 # files_cors_allowed_origins    = ["https://app.staging.example.com"]
-# observability_root_user_email = "observability-staging@your-domain"
+
+# OpenObserve runs with compute (ADR 0046); its root login is observability@<domain> unless set here.
+# observability_root_user_email = "observability@example.com"
 
 secret_recovery_window_days = 7
 log_retention_days          = 30

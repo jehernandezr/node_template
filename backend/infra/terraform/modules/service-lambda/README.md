@@ -8,7 +8,7 @@ An arm64 Lambda: a consumer of an SQS queue with partial batch responses, or an 
 - SQS event source mapping with `ReportBatchItemFailures`: only the failed messages go back to the queue and, after the retries run out, go to their DLQ (defined in `messaging`). Supports `maximum_concurrency`, batching window and filters.
 - Optional reserved concurrency (`reserved_concurrent_executions`).
 - Dead-letter queue for asynchronous invocations (`dead_letter_config`), KMS-encrypted, with an alarm.
-- OpenTelemetry (ADOT) layer through `otel_layer_arn`: the module sets `AWS_LAMBDA_EXEC_WRAPPER`, `OTEL_SERVICE_NAME`, `OTEL_RESOURCE_ATTRIBUTES` and the configuration of the collector that forwards to OpenObserve.
+- OpenTelemetry resource: `OTEL_SERVICE_NAME` and `OTEL_RESOURCE_ATTRIBUTES`. The SDK in the bundle exports OTLP/HTTP straight to OpenObserve and flushes before each invocation returns, with no layer (ADR 0046): the endpoint comes in `environment_variables` and the headers in `SECRETS_MAP`, both from `service-base`.
 - A `runtime` policy on the given role with what only this runtime uses: sending to the async DLQ and, with `queue_arn`, consuming the queue and decrypting it. It is attached before the function and the event source mapping.
 - An errors alarm.
 - Optional: execution in the VPC with the `component-base` security group (`vpc_enabled`, `security_group_id`). Access to RDS Proxy, replicas, Valkey and OpenObserve comes with `additional_security_group_ids` (clients security group of the data stack).
@@ -24,16 +24,14 @@ An arm64 Lambda: a consumer of an SQS queue with partial batch responses, or an 
 | `queue_arn`, `queue_kms_key_arn`                                                          | Queue from `messaging` and its KMS key.                                                      |
 | `batch_size`, `maximum_batching_window_seconds`, `maximum_concurrency`, `filter_patterns` | Consumption.                                                                                 |
 | `reserved_concurrent_executions`                                                          | Protects the database from spikes.                                                           |
-| `otel_layer_arn`, `otel_collector_config_uri`                                             | OpenTelemetry. Null disables the layer.                                                      |
 | `vpc_enabled`, `security_group_id`, `subnet_ids`                                          | Execution in the VPC.                                                                        |
 
 ## Outputs
 
-`function_name`, `invoke_arn`, `function_arn`, `async_dlq_arn`, `event_source_mapping_uuid`.
+`function_name`, `invoke_arn`, `function_arn`, `async_dlq_arn`, `event_source_mapping_uuid`, `alarm_names`.
 
 ## Notes
 
 - The visibility timeout of the source queue must be at least six times `timeout`; the messaging topology declares it.
 - The handler (`lambda.ts`) must return `batchItemFailures` with the identifiers of the failed messages.
-- The ADOT layer depends on the region and the architecture: confirm the current ARN before using it.
 - `kms_key_arn` encrypts the environment variables and the async DLQ; its policy must allow SQS and the role must be allowed to use it (`component-base` grants it). The service stacks pass the environment's compute CMK (`compute_logs_kms_key_arn` from `platform`).

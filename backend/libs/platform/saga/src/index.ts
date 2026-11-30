@@ -16,6 +16,7 @@ export * from './engine/lease-keeper.js';
 export * from './engine/saga-engine.js';
 export * from './engine/saga-event-kinds.js';
 export * from './engine/saga-event-publisher.js';
+export * from './engine/saga-intervention-alarm.js';
 export * from './engine/saga-run.js';
 export * from './engine/saga-settings.js';
 export * from './engine/saga-settings-input.js';

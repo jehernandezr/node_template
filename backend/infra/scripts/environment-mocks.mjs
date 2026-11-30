@@ -33,7 +33,7 @@ export class EnvironmentMocks {
     [STACK.platform]: [
       'compute_enabled',
       'services',
-      'observability_root_user_email',
+      'observability_enabled',
       'files_cors_allowed_origins',
       'ses_domain',
     ],
@@ -84,7 +84,7 @@ export class EnvironmentMocks {
   }
 
   /**
-   * Outputs of the platform stack: compute with the real-time ALB, the files bucket, SES and OpenObserve exist only when the environment's platform tfvars enable them, or SES when the constructor names it present; with compute, each service of its services list has a VPC Lattice service.
+   * Outputs of the platform stack: compute with the real-time ALB and OpenObserve, the files bucket and SES exist only when the environment's platform tfvars enable them, or SES when the constructor names it present; with compute, each service of its services list has a VPC Lattice service.
    * @returns {object} The outputs, with null for what the tfvars do not create.
    */
   platform() {
@@ -106,17 +106,18 @@ export class EnvironmentMocks {
         : null,
       compute_logs_kms_key_arn: compute ? arn('kms', 'key/compute-logs') : null,
       observability:
-        compute && values.observability_root_user_email !== null
+        compute && values.observability_enabled !== false
           ? {
               otlp_endpoint: `http://openobserve.${PREFIX}.internal:5080/api/default`,
-              otlp_authorization_value_from: arn(
+              otlp_headers_value_from: arn(
                 'secretsmanager',
-                `secret:${PREFIX}/openobserve-AbCdEf:authorization::`,
+                `secret:${PREFIX}-openobserve-root-AbCdEf:OTLP_HEADERS::`,
               ),
               kms_key_arn: arn('kms', 'key/observability'),
               alb_security_group_id: 'sg-0observability',
               alb_port: 5080,
               console_url: `http://openobserve.${PREFIX}.internal:5080`,
+              service_name: 'openobserve',
             }
           : null,
       http_api: compute
@@ -140,6 +141,7 @@ export class EnvironmentMocks {
               `listener/app/${PREFIX}-api/1/2`,
             ),
             security_group_id: 'sg-0api',
+            arn_suffix: `app/${PREFIX}-api/1`,
           }
         : null,
       realtime_alb: compute

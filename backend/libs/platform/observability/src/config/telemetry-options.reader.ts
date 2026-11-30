@@ -44,6 +44,7 @@ export class TelemetryOptionsReader {
       environment: service.DEPLOY_ENVIRONMENT,
       disabled: telemetry.OTEL_SDK_DISABLED,
       metricExportIntervalMs: telemetry.OTEL_METRIC_EXPORT_INTERVAL,
+      traceSampleRatio: telemetry.OTEL_TRACES_SAMPLER_ARG,
     };
   }
 }

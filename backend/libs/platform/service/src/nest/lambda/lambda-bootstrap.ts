@@ -10,6 +10,8 @@ import {
   EnvironmentSecretResolver,
   SecretsMap,
 } from '@platform/config';
+import { SystemClock } from '@platform/kernel';
+import { AlarmMetric, AlarmMetricsReader } from '@platform/observability';
 import { SchedulingMode } from '@platform/scheduling';
 import { ApiGatewayRequestMapper } from '../../lambda/api-gateway-request-mapper.js';
 import { ApiGatewayResponseMapper } from '../../lambda/api-gateway-response-mapper.js';
@@ -32,9 +34,14 @@ import type { LambdaBootstrapOptions } from './lambda-bootstrap-options.js';
  * freezes the container between invocations. VPC Lattice events reach it too, for the internal API only: they are
  * translated to the same request, with the caller identity Lattice authenticated. A consumer function starts the
  * service without HTTP and hands each SQS batch to its `SqsLambdaHandler`. Before the configuration is validated, the
- * variables that `SECRETS_MAP` names receive the current values of their secrets, once per execution environment.
+ * variables that `SECRETS_MAP` names receive the current values of their secrets, once per execution environment, and
+ * the telemetry takes its OTLP export headers from them. Every invocation flushes the telemetry before it returns,
+ * because Lambda may freeze the environment right after, and each 5xx answer adds to the `HttpServerErrors` alarm
+ * counter of the service.
  */
 export class LambdaBootstrap {
+  private static readonly FIRST_SERVER_ERROR = 500;
+
   /**
    * Returns the function `handler`, for API Gateway events and for VPC Lattice events under `/internal/operations/`
    * (any other Lattice path answers 404 without starting the service). The startup, secrets included, happens on the first
@@ -51,7 +58,7 @@ export class LambdaBootstrap {
       LambdaBootstrap.start(definition, options),
     );
     const lattice = new LatticeEventTranslator();
-    const handle = async (
+    const route = async (
       event: ApiGatewayHttpEvent | LatticeHttpEvent,
     ): Promise<ApiGatewayHttpResponse | LatticeHttpResponse> => {
       if (!lattice.accepts(event)) {
@@ -64,6 +71,10 @@ export class LambdaBootstrap {
         await (await ensureStarted()).forward(lattice.toApiGatewayEvent(event)),
       );
     };
+    const handle = (
+      event: ApiGatewayHttpEvent | LatticeHttpEvent,
+    ): Promise<ApiGatewayHttpResponse | LatticeHttpResponse> =>
+      LambdaBootstrap.flushedAfter(options, () => route(event));
     return handle as LambdaHttpHandler;
   }
 
@@ -82,7 +93,21 @@ export class LambdaBootstrap {
     const ensureStarted = LambdaBootstrap.startedOnce(() =>
       LambdaBootstrap.startConsumer(definition, options),
     );
-    return async (event) => (await ensureStarted()).handle(event);
+    return (event) =>
+      LambdaBootstrap.flushedAfter(options, async () =>
+        (await ensureStarted()).handle(event),
+      );
+  }
+
+  private static async flushedAfter<T>(
+    options: LambdaBootstrapOptions,
+    invocation: () => Promise<T>,
+  ): Promise<T> {
+    try {
+      return await invocation();
+    } finally {
+      await options.telemetry?.forceFlush();
+    }
   }
 
   private static startedOnce<T>(start: () => Promise<T>): () => Promise<T> {
@@ -103,10 +128,7 @@ export class LambdaBootstrap {
     const { secrets, ...bootstrap } = options;
     const running = await ServiceBootstrap.consumer(definition, {
       ...bootstrap,
-      env: await LambdaBootstrap.withSecrets(
-        options.env ?? process.env,
-        secrets,
-      ),
+      env: await LambdaBootstrap.withSecrets(options, secrets),
       schedulingMode: options.schedulingMode ?? SchedulingMode.External,
       termination: null,
     });
@@ -116,14 +138,12 @@ export class LambdaBootstrap {
   private static async start(
     definition: ServiceDefinition,
     options: LambdaBootstrapOptions,
-  ): Promise<LoopbackForwarder> {
-    const { secrets, ...bootstrap } = options;
+  ): Promise<Pick<LoopbackForwarder, 'forward'>> {
+    const { secrets, alarmMetrics, ...bootstrap } = options;
+    const env = await LambdaBootstrap.withSecrets(options, secrets);
     const running = await ServiceBootstrap.http(definition, {
       ...bootstrap,
-      env: await LambdaBootstrap.withSecrets(
-        options.env ?? process.env,
-        secrets,
-      ),
+      env,
       schedulingMode: options.schedulingMode ?? SchedulingMode.External,
       http: { ...options.http, port: 0, host: '127.0.0.1' },
       termination: null,
@@ -135,15 +155,38 @@ export class LambdaBootstrap {
         `${definition.name} did not report the loopback address; the function cannot forward requests`,
       );
     }
-    return new LoopbackForwarder(
+    const forwarder = new LoopbackForwarder(
       `http://${address.host}:${address.port}`,
       new ApiGatewayRequestMapper(),
       new ApiGatewayResponseMapper(),
       globalThis.fetch,
     );
+    const alarms =
+      alarmMetrics ?? new AlarmMetricsReader(new SystemClock()).read(env);
+    return {
+      forward: async (event) => {
+        const response = await forwarder.forward(event);
+        if (response.statusCode >= LambdaBootstrap.FIRST_SERVER_ERROR) {
+          alarms.count(AlarmMetric.HttpServerErrors);
+        }
+        return response;
+      },
+    };
   }
 
   private static async withSecrets(
+    options: LambdaBootstrapOptions,
+    secrets: LambdaBootstrapOptions['secrets'],
+  ): Promise<ConfigEnv> {
+    const env = await LambdaBootstrap.resolveSecrets(
+      options.env ?? process.env,
+      secrets,
+    );
+    options.telemetry?.useExportHeaders(env);
+    return env;
+  }
+
+  private static async resolveSecrets(
     env: ConfigEnv,
     secrets: LambdaBootstrapOptions['secrets'],
   ): Promise<ConfigEnv> {

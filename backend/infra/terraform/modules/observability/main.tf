@@ -190,7 +190,9 @@ resource "aws_efs_access_point" "data" {
 # --- Secrets ----------------------------------------------------------------
 
 # The password is ephemeral and reaches Secrets Manager through a write-only attribute, so neither it nor the
-# authorization header built from it lands in the state (ADR 0041).
+# OTLP headers built from it land in the state (ADR 0041). OTLP_HEADERS is the value of OTEL_EXPORTER_OTLP_HEADERS
+# for the SDK of each service: its Authorization value is percent-encoded, as that variable requires, with %20 for
+# the space, because urlencode writes it as a plus sign.
 ephemeral "random_password" "root" {
   length           = 40
   special          = true
@@ -199,7 +201,7 @@ ephemeral "random_password" "root" {
 
 resource "aws_secretsmanager_secret" "root" {
   name                    = "${local.name}-root"
-  description             = "OpenObserve root user and OTLP authorization header"
+  description             = "OpenObserve root user and the OTLP headers of the services"
   kms_key_id              = module.kms.arn
   recovery_window_in_days = var.secret_recovery_window_days
 
@@ -212,7 +214,7 @@ resource "aws_secretsmanager_secret_version" "root" {
   secret_string_wo = jsonencode({
     ZO_ROOT_USER_EMAIL    = var.root_user_email
     ZO_ROOT_USER_PASSWORD = ephemeral.random_password.root.result
-    OTLP_AUTHORIZATION    = "Basic ${base64encode("${var.root_user_email}:${ephemeral.random_password.root.result}")}"
+    OTLP_HEADERS          = "Authorization=${replace(urlencode("Basic ${base64encode("${var.root_user_email}:${ephemeral.random_password.root.result}")}"), "+", "%20")}"
   })
   secret_string_wo_version = 1
 }
@@ -319,6 +321,40 @@ resource "aws_iam_role_policy" "task" {
   name   = "storage"
   role   = aws_iam_role.task.id
   policy = data.aws_iam_policy_document.task.json
+}
+
+# ECS Exec, the only way in for operators: an SSM port forwarding session to the task reaches the console without
+# a public listener (ADR 0046).
+data "aws_iam_policy_document" "exec" {
+  statement {
+    sid       = "SsmMessages"
+    actions   = ["ssmmessages:CreateControlChannel", "ssmmessages:CreateDataChannel", "ssmmessages:OpenControlChannel", "ssmmessages:OpenDataChannel"]
+    resources = ["*"]
+  }
+
+  statement {
+    sid       = "ExecLogs"
+    actions   = ["logs:DescribeLogGroups"]
+    resources = ["*"]
+  }
+
+  statement {
+    sid       = "ExecLogStreams"
+    actions   = ["logs:CreateLogStream", "logs:DescribeLogStreams", "logs:PutLogEvents"]
+    resources = ["arn:${local.partition}:logs:${local.region}:${local.account_id}:log-group:/ecs/*:*"]
+  }
+
+  statement {
+    sid       = "ExecKey"
+    actions   = ["kms:Decrypt"]
+    resources = var.exec_kms_key_arn == null ? ["arn:${local.partition}:kms:${local.region}:${local.account_id}:key/*"] : [var.exec_kms_key_arn]
+  }
+}
+
+resource "aws_iam_role_policy" "exec" {
+  name   = "ecs-exec"
+  role   = aws_iam_role.task.id
+  policy = data.aws_iam_policy_document.exec.json
 }
 
 # --- Network ----------------------------------------------------------------
@@ -430,6 +466,9 @@ resource "aws_lb_target_group" "this" {
   tags = merge(var.tags, { Name = local.name })
 }
 
+# Without internal_alb_certificate_arn the internal ALB serves HTTP inside the VPC only: it is not
+# internet facing and its security group admits only the VPC CIDR.
+# trivy:ignore:AVD-AWS-0054
 resource "aws_lb_listener" "internal" {
   count = local.internal_alb
 
@@ -504,6 +543,8 @@ resource "aws_ecs_task_definition" "this" {
 
     portMappings = [{ containerPort = 5080, protocol = "tcp" }]
 
+    linuxParameters = { initProcessEnabled = true }
+
     environment = [
       { name = "ZO_DATA_DIR", value = "/data" },
       { name = "ZO_LOCAL_MODE", value = "true" },
@@ -546,6 +587,8 @@ resource "aws_ecs_service" "this" {
   task_definition = aws_ecs_task_definition.this.arn
   desired_count   = 1
   propagate_tags  = "SERVICE"
+
+  enable_execute_command = true
 
   health_check_grace_period_seconds  = 120
   deployment_minimum_healthy_percent = 0

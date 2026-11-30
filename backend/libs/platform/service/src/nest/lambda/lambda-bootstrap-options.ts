@@ -1,4 +1,5 @@
 import type { SecretSource } from '@platform/config';
+import type { AlarmMetricsPort } from '@platform/observability';
 import type { ServiceBootstrapOptions } from '../bootstrap/service-bootstrap-options.js';
 
 /** Options of `LambdaBootstrap.http`. */
@@ -8,4 +9,9 @@ export interface LambdaBootstrapOptions extends ServiceBootstrapOptions {
    * client the bootstrap closes once they are read.
    */
   readonly secrets?: SecretSource;
+  /**
+   * Alarm counters for the 5xx answers of the API. Built from `ALARM_METRICS_ENABLED` and `SERVICE_NAME` of the
+   * environment by default.
+   */
+  readonly alarmMetrics?: AlarmMetricsPort;
 }

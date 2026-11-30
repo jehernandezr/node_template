@@ -42,3 +42,8 @@ output "secret_names" {
   description = "Names of the variables the function reads from secrets at startup, the keys of its SECRETS_MAP, sorted."
   value       = sort(keys(jsondecode(lookup(local.function_environment, "SECRETS_MAP", "{}"))))
 }
+
+output "alarm_names" {
+  description = "Names of the alarms of the function: its invocation errors and its async DLQ."
+  value       = [aws_cloudwatch_metric_alarm.errors.alarm_name, aws_cloudwatch_metric_alarm.async_dlq_not_empty.alarm_name]
+}

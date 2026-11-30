@@ -9,13 +9,13 @@ export interface ScannedMigration {
   /**
    * Text of every string and template literal its `up` method reaches in the same file: inside `up`, in the
    * constants and functions it names, resolved by scope, and in the members of its class it uses through `this` or
-   * the class name. A concatenation or template also reads as one text with its constant parts joined; a part that
-   * is not constant reads as `?`.
+   * the class name. Text built from parts (`+`, `concat`, a template, `join` over an array literal, or a `let` through
+   * its assignments) also reads as one text with its constant parts joined; a part that is not constant reads as `?`.
    */
   readonly upSql: readonly string[];
   /**
    * Names of the methods called on an object other than `this` along the same code, such as `dropColumn`, also
-   * through element access with a literal key.
+   * through element access with a key that is constant.
    */
   readonly upCalls: readonly string[];
 }

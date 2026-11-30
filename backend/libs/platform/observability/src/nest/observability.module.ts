@@ -12,6 +12,8 @@ import { OtlpLogSink } from '../logging/otlp-log-sink.js';
 import { LogSink } from '../logging/log-sink.js';
 import { StdoutLogSink } from '../logging/stdout-log-sink.js';
 import { StructuredLogger } from '../logging/structured-logger.js';
+import { AlarmMetricsPort } from '../metrics/alarm-metrics.port.js';
+import { AlarmMetricsReader } from '../metrics/alarm-metrics-reader.js';
 import { ErrorMetrics } from '../metrics/error-metrics.js';
 import { MetricsPort } from '../metrics/metrics.port.js';
 import { HealthRegistry } from '../health/health-registry.js';
@@ -32,7 +34,7 @@ import { RequestContextMiddleware } from './request-context.middleware.js';
 import { TelemetryShutdownHook } from './telemetry-shutdown.hook.js';
 
 /**
- * Observability wiring. Provides `LoggerPort`, `MetricsPort`, `ErrorMetrics`,
+ * Observability wiring. Provides `LoggerPort`, `MetricsPort`, `AlarmMetricsPort`, `ErrorMetrics`,
  * `RequestContextStore`, `Tracing`, `Redactor`, `HealthRegistry`,
  * `TraceContextCodec`, `TraceContextRestorer`, `DebugSampler`, `TELEMETRY`,
  * `RequestContextMiddleware` and `RequestContextInterceptor`, and imports the
@@ -130,6 +132,15 @@ import { TelemetryShutdownHook } from './telemetry-shutdown.hook.js';
       inject: [TELEMETRY],
     },
     {
+      provide: AlarmMetricsPort,
+      useFactory: (config: AppConfig, clock: Clock) =>
+        new AlarmMetricsReader(clock).fromSettings(
+          config.get(ServiceConfig).SERVICE_NAME,
+          config.get(TelemetryConfig).ALARM_METRICS_ENABLED,
+        ),
+      inject: [AppConfig, Clock],
+    },
+    {
       provide: ErrorMetrics,
       useFactory: (metrics: MetricsPort) => new ErrorMetrics(metrics),
       inject: [MetricsPort],
@@ -142,6 +153,7 @@ import { TelemetryShutdownHook } from './telemetry-shutdown.hook.js';
   exports: [
     LoggerPort,
     MetricsPort,
+    AlarmMetricsPort,
     ErrorMetrics,
     RequestContextStore,
     Tracing,

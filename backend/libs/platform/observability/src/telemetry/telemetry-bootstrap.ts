@@ -10,10 +10,10 @@ import {
 import { PeriodicExportingMetricReader } from '@opentelemetry/sdk-metrics';
 import { NodeSDK } from '@opentelemetry/sdk-node';
 import {
-  AlwaysOnSampler,
   BatchSpanProcessor,
   ParentBasedSampler,
   SimpleSpanProcessor,
+  TraceIdRatioBasedSampler,
   type SpanProcessor,
 } from '@opentelemetry/sdk-trace';
 import {
@@ -33,6 +33,7 @@ import { ExternalTraceparentPropagator } from '../propagation/external-tracepare
 import { TraceContextCodec } from '../propagation/trace-context-codec.js';
 import { ExternalTraceIdSpanProcessor } from './external-trace-id-span-processor.js';
 import { InstrumentationFactory } from './instrumentation-factory.js';
+import { OtlpHeadersReader } from './otlp-headers-reader.js';
 import { OtlpPath } from './otlp-path.enum.js';
 import { OtlpUrl } from './otlp-url.js';
 import { TelemetryHandle } from './telemetry-handle.js';
@@ -41,13 +42,13 @@ import type { TelemetryOptions } from './telemetry-options.js';
 import { UuidV7TraceIdGenerator } from './uuid-v7-trace-id-generator.js';
 
 /**
- * Starts OpenTelemetry (ADR 0004): traces, metrics and logs over OTLP HTTP
- * to the Collector, which forwards them to OpenObserve. It starts early, outside
- * Nest, before importing the instrumented modules; `ObservabilityModule`
- * only shuts it down when the application closes.
+ * Starts OpenTelemetry (ADR 0004, ADR 0046): traces, metrics and logs over OTLP HTTP, straight to OpenObserve in AWS
+ * and to the Collector locally. It starts early, outside Nest, before importing the instrumented modules;
+ * `ObservabilityModule` only shuts it down when the application closes.
  *
  * - UUIDv7 trace ids (`UuidV7TraceIdGenerator`).
- * - `ParentBased(AlwaysOn)` sampling: the Collector decides with tail sampling.
+ * - `ParentBased(TraceIdRatio)` head sampling with `traceSampleRatio` (`OTEL_TRACES_SAMPLER_ARG`): a trace with a
+ *   sampled parent follows its parent, and a new trace is kept with that probability.
  * - Incoming `traceparent`: `ExternalTraceparentPropagator`.
  * - Automatic instrumentation of HTTP, `fetch`, `pg`, Valkey, AWS SDK and NestJS.
  */
@@ -60,6 +61,7 @@ export class TelemetryBootstrap extends TelemetryHandle {
     readonly metrics: MetricsPort,
     private readonly flush: () => Promise<void>,
     private readonly stop: () => Promise<void>,
+    private readonly headers = new Map<string, string>(),
   ) {
     super();
   }
@@ -76,6 +78,7 @@ export class TelemetryBootstrap extends TelemetryHandle {
   ): TelemetryBootstrap {
     return TelemetryBootstrap.startWith({
       ...new TelemetryOptionsReader().read(env),
+      otlpHeaders: new OtlpHeadersReader().read(env),
       ...overrides,
     });
   }
@@ -95,8 +98,11 @@ export class TelemetryBootstrap extends TelemetryHandle {
       );
     }
     const endpoint = options.otlpEndpoint;
-    const exporterConfig = (path: OtlpPath) =>
-      endpoint === undefined ? {} : { url: OtlpUrl.of(endpoint, path) };
+    const headers = new Map(Object.entries(options.otlpHeaders ?? {}));
+    const exporterConfig = (path: OtlpPath) => ({
+      headers: () => Promise.resolve(Object.fromEntries(headers)),
+      ...(endpoint === undefined ? {} : { url: OtlpUrl.of(endpoint, path) }),
+    });
     const immediate = options.exportImmediately === true;
 
     const spanExporter =
@@ -137,7 +143,9 @@ export class TelemetryBootstrap extends TelemetryHandle {
         }),
       }),
       idGenerator: new UuidV7TraceIdGenerator(codec),
-      sampler: new ParentBasedSampler({ root: new AlwaysOnSampler() }),
+      sampler: new ParentBasedSampler({
+        root: new TraceIdRatioBasedSampler(options.traceSampleRatio ?? 1),
+      }),
       textMapPropagator: new ExternalTraceparentPropagator(
         options.incomingTraceparent,
       ),
@@ -161,6 +169,7 @@ export class TelemetryBootstrap extends TelemetryHandle {
         ]);
       },
       () => sdk.shutdown(),
+      headers,
     );
   }
 
@@ -175,5 +184,20 @@ export class TelemetryBootstrap extends TelemetryHandle {
   /** Exports what is pending and shuts down the SDK. */
   override shutdown(): Promise<void> {
     return this.stop();
+  }
+
+  /**
+   * Replaces the headers of every later OTLP export with those of `OTEL_EXPORTER_OTLP_HEADERS` in `env`.
+   * @param env Environment with the secrets resolved.
+   */
+  override useExportHeaders(
+    env: Readonly<Record<string, string | undefined>>,
+  ): void {
+    this.headers.clear();
+    for (const [name, value] of Object.entries(
+      new OtlpHeadersReader().read(env),
+    )) {
+      this.headers.set(name, value);
+    }
   }
 }

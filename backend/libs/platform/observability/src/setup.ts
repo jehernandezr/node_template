@@ -3,6 +3,7 @@
  */
 export * from './telemetry/external-trace-id-span-processor.js';
 export * from './telemetry/iovalkey-instrumentation.js';
+export * from './telemetry/otlp-headers-reader.js';
 export * from './telemetry/otlp-path.enum.js';
 export * from './telemetry/otlp-url.js';
 export * from './telemetry/telemetry-bootstrap.js';

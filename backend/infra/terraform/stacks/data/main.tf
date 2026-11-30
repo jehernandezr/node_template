@@ -178,4 +178,5 @@ module "valkey" {
   users                      = local.valkey_users
   snapshot_retention_limit   = var.valkey_snapshot_retention_limit
   cache_usage_limits         = var.valkey_cache_usage_limits
+  alarm_topic_arn            = local.platform.alarm_topic_arn
 }

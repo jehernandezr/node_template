@@ -4,51 +4,21 @@ locals {
   full_name = "${var.name_prefix}-${var.service_name}"
   region    = data.aws_region.current.region
 
-  otel_enabled    = var.otlp_endpoint != null
-  otel_sidecar    = local.otel_enabled && var.otel_collector_sidecar
-  has_otlp_secret = var.otlp_authorization_secret != null
-
   worker_command = ["node", "worker.mjs"]
   command        = var.command != null ? var.command : (var.container_port == null ? local.worker_command : null)
 
   app_environment = merge(
-    local.otel_app_env,
+    local.otel_resource_env,
     { SERVICE_NAME = var.service_name, NODE_ENV = "production" },
     var.environment_variables,
   )
 
-  # Application OTEL_* variables. With the sidecar it exports to localhost; without it, straight to OpenObserve.
-  otel_app_env = !local.otel_enabled ? {} : {
-    OTEL_SERVICE_NAME           = var.service_name
-    OTEL_RESOURCE_ATTRIBUTES    = "service.namespace=${var.name_prefix},deployment.environment=${var.environment}"
-    OTEL_EXPORTER_OTLP_PROTOCOL = "http/protobuf"
-    OTEL_EXPORTER_OTLP_ENDPOINT = local.otel_sidecar ? "http://localhost:4318" : var.otlp_endpoint
+  # The resource of the telemetry. The exporter endpoint, its headers and the sampler come from service-base:
+  # each process exports straight to OpenObserve, with no sidecar (ADR 0046).
+  otel_resource_env = {
+    OTEL_SERVICE_NAME        = var.service_name
+    OTEL_RESOURCE_ATTRIBUTES = "service.namespace=${var.name_prefix},deployment.environment=${var.environment}"
   }
-
-  collector_config = yamlencode({
-    receivers = {
-      otlp = {
-        protocols = {
-          grpc = { endpoint = "127.0.0.1:4317" }
-          http = { endpoint = "127.0.0.1:4318" }
-        }
-      }
-    }
-    processors = { batch = { timeout = "5s" } }
-    exporters = {
-      otlphttp = merge(
-        { endpoint = coalesce(var.otlp_endpoint, "http://localhost") },
-        local.has_otlp_secret ? { headers = { Authorization = "$${env:OTLP_AUTHORIZATION}" } } : {}
-      )
-    }
-    service = {
-      pipelines = {
-        traces  = { receivers = ["otlp"], processors = ["batch"], exporters = ["otlphttp"] }
-        metrics = { receivers = ["otlp"], processors = ["batch"], exporters = ["otlphttp"] }
-        logs    = { receivers = ["otlp"], processors = ["batch"], exporters = ["otlphttp"] }
-      }
-    }
-  })
 
   log_configuration = {
     logDriver = "awslogs"
@@ -85,25 +55,6 @@ locals {
       }
     },
   )
-
-  collector_container = {
-    name      = "otel-collector"
-    image     = var.otel_collector_image
-    essential = false
-    cpu       = 0
-    environment = [
-      { name = "AOT_CONFIG_CONTENT", value = local.collector_config },
-    ]
-    secrets = local.has_otlp_secret ? [{ name = "OTLP_AUTHORIZATION", valueFrom = var.otlp_authorization_secret }] : []
-    logConfiguration = {
-      logDriver = "awslogs"
-      options = {
-        "awslogs-group"         = var.log_group_name
-        "awslogs-region"        = local.region
-        "awslogs-stream-prefix" = "otel"
-      }
-    }
-  }
 
   alb_count = var.enable_load_balancer ? 1 : 0
   port_name = "http"
@@ -260,7 +211,7 @@ resource "aws_ecs_task_definition" "this" {
   }
 
   container_definitions = jsonencode(
-    concat([local.app_container], local.otel_sidecar ? [local.collector_container] : [])
+    [local.app_container]
   )
 
   tags = var.tags

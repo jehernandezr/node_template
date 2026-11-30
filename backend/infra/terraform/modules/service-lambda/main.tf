@@ -4,24 +4,19 @@ locals {
   # Node major version used to build and test the code (root .nvmrc).
   node_major = split(".", trimspace(file("${path.module}/../../../../../.nvmrc")))[0]
 
-  otel_env = var.otel_layer_arn == null ? {} : merge(
-    {
-      AWS_LAMBDA_EXEC_WRAPPER     = "/opt/otel-handler"
-      OTEL_SERVICE_NAME           = var.function_name
-      OTEL_RESOURCE_ATTRIBUTES    = "service.namespace=${var.name_prefix},deployment.environment=${var.environment}"
-      OTEL_EXPORTER_OTLP_PROTOCOL = "http/protobuf"
-      OTEL_EXPORTER_OTLP_ENDPOINT = "http://localhost:4318"
-    },
-    var.otel_collector_config_uri == null ? {} : { OPENTELEMETRY_COLLECTOR_CONFIG_URI = var.otel_collector_config_uri }
-  )
+  # The resource of the telemetry. The exporter endpoint, its headers (from SECRETS_MAP) and the sampler come from
+  # service-base: the SDK in the bundle exports straight to OpenObserve and flushes before each invocation returns,
+  # with no layer (ADR 0046).
+  otel_resource_env = {
+    OTEL_SERVICE_NAME        = var.function_name
+    OTEL_RESOURCE_ATTRIBUTES = "service.namespace=${var.name_prefix},deployment.environment=${var.environment}"
+  }
 
   function_environment = merge(
-    local.otel_env,
+    local.otel_resource_env,
     { LOG_LEVEL = lower(var.application_log_level), SERVICE_NAME = var.function_name, NODE_ENV = "production" },
     var.environment_variables,
   )
-
-  layers = compact(concat([var.otel_layer_arn], var.layers))
 }
 
 resource "terraform_data" "input_check" {
@@ -107,7 +102,7 @@ resource "aws_lambda_function" "this" {
   architectures = ["arm64"]
   memory_size   = var.memory_size
   timeout       = var.timeout
-  layers        = local.layers
+  layers        = var.layers
 
   filename          = var.filename
   s3_bucket         = var.s3_bucket

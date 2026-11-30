@@ -2,7 +2,10 @@ import { KernelModule } from '@platform/kernel/nest';
 import { Test } from '@nestjs/testing';
 import { AppConfig, ConfigErrorCode, ServiceConfig } from '@platform/config';
 import { ConfigModule } from '@platform/config/nest';
+import { AlarmMetricsPort } from '../../metrics/alarm-metrics.port.js';
+import { EmbeddedAlarmMetrics } from '../../metrics/embedded-alarm-metrics.js';
 import { ErrorMetrics } from '../../metrics/error-metrics.js';
+import { NoopAlarmMetrics } from '../../metrics/noop-alarm-metrics.js';
 import { MetricsPort } from '../../metrics/metrics.port.js';
 import { NoopMetrics } from '../../metrics/noop-metrics.js';
 import { HealthRegistry } from '../../health/health-registry.js';
@@ -23,7 +26,7 @@ import { Tracing } from '../../tracing/tracing.js';
 import { MemoryLogSink } from '../../__tests__/utils/memory-log-sink.js';
 import { ObservabilityModule } from '../observability.module.js';
 import { TELEMETRY } from '../observability.tokens.js';
-import { FakeTelemetryHandle } from './utils/fake-telemetry-handle.js';
+import { FakeTelemetryHandle } from '../../__tests__/utils/fake-telemetry-handle.js';
 import type { TestingModule } from '@nestjs/testing';
 
 const SERVICE_ENV = { SERVICE_NAME: 'svc-test' };
@@ -61,6 +64,25 @@ describe('ObservabilityModule', () => {
     );
     expect(moduleRef.get(DebugSampler)).toBeInstanceOf(DebugSampler);
     expect(moduleRef.get(TELEMETRY)).toBe(fake);
+    expect(moduleRef.get(AlarmMetricsPort)).toBeInstanceOf(NoopAlarmMetrics);
+  });
+
+  it('writes the alarm counters as embedded metric format with ALARM_METRICS_ENABLED', async () => {
+    moduleRef = await Test.createTestingModule({
+      imports: [
+        KernelModule,
+        ConfigModule.forRoot({
+          env: { ...SERVICE_ENV, ALARM_METRICS_ENABLED: 'true' },
+        }),
+        ObservabilityModule.forRoot({
+          telemetry: new FakeTelemetryHandle(true),
+        }),
+      ],
+    }).compile();
+
+    expect(moduleRef.get(AlarmMetricsPort)).toBeInstanceOf(
+      EmbeddedAlarmMetrics,
+    );
   });
 
   it('compiles for a service without database variables and exposes only its sections', async () => {
@@ -84,8 +106,10 @@ describe('ObservabilityModule', () => {
       'LOG_SAMPLE_RATE',
     ]);
     expect(Object.keys(appConfig.get(TelemetryConfig)).sort()).toEqual([
+      'ALARM_METRICS_ENABLED',
       'OTEL_METRIC_EXPORT_INTERVAL',
       'OTEL_SDK_DISABLED',
+      'OTEL_TRACES_SAMPLER_ARG',
     ]);
     expect(Object.keys(appConfig.get(ServiceConfig))).not.toContainEqual(
       expect.stringMatching(/^DB_/),

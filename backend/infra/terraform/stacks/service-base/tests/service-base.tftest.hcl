@@ -56,7 +56,7 @@ override_data {
         origin_verify_kms_arn    = "arn:aws:kms:us-east-1:123456789012:key/api"
         vpc_link_id              = "vl-0123"
       }
-      api_alb      = { listener_arn = "arn:aws:elasticloadbalancing:us-east-1:123456789012:listener/app/nt-dev-api/1/2", security_group_id = "sg-0api" }
+      api_alb      = { listener_arn = "arn:aws:elasticloadbalancing:us-east-1:123456789012:listener/app/nt-dev-api/1/2", security_group_id = "sg-0api", arn_suffix = "app/nt-dev-api/1" }
       realtime_alb = { listener_arn = "arn:aws:elasticloadbalancing:us-east-1:123456789012:listener/app/nt-dev-rt/1/3", security_group_id = "sg-0rt", dns_name = "rt.example.com", zone_id = "Z1" }
       files_bucket = null
       ses          = null
@@ -213,12 +213,12 @@ run "lambda_api_with_consumer" {
   # Contract with the adapters' configuration schemas: changing a name here
   # requires changing it in backend/libs and backend/.env.example too.
   assert {
-    condition     = sort(keys(merge(local.lambda_environment, local.component_environment["api"]))) == sort(concat(["AUTH_ISSUER", "AUTH_JWKS_URL", "AWS_ACCOUNT_ID", "DB_AUTH", "DB_CATALOG_INSTANCE", "DB_CATALOG_NAME", "DB_CONNECT_TIMEOUT_MS", "DB_INSTANCES", "DB_POOL_MAX", "DB_READER_USER", "DB_SSL", "DB_STATEMENT_TIMEOUT_MS", "DB_USER", "DEPLOY_ENVIRONMENT", "IDENTITY_ISSUER", "IDENTITY_REGION", "INTERNAL_API_AUTH", "INTERNAL_API_BASE_URLS", "INTERNAL_API_CALLERS", "INTERNAL_API_ROLE_PREFIX", "INTERNAL_API_SIGNER", "INTERNAL_API_SIGV4_SERVICE", "MESSAGING_NAME_PREFIX", "REGIONS", "SECRETS_MAP", "SERVICE_NAME", "SERVICE_REGION", "TENANT_MOVE_STRATEGY", "VALKEY_AUTH", "VALKEY_CACHE_NAME", "VALKEY_HOST", "VALKEY_KEY_PREFIX", "VALKEY_PORT", "VALKEY_TLS", "VALKEY_USER", "WEBAUTHN_ORIGINS", "WEBAUTHN_RP_ID", "WEB_ORIGINS"], []))
+    condition     = sort(keys(merge(local.lambda_environment, local.component_environment["api"]))) == sort(concat(["ALARM_METRICS_ENABLED", "AUTH_ISSUER", "AUTH_JWKS_URL", "AWS_ACCOUNT_ID", "DB_AUTH", "DB_CATALOG_INSTANCE", "DB_CATALOG_NAME", "DB_CONNECT_TIMEOUT_MS", "DB_INSTANCES", "DB_POOL_MAX", "DB_READER_USER", "DB_SSL", "DB_STATEMENT_TIMEOUT_MS", "DB_USER", "DEPLOY_ENVIRONMENT", "IDENTITY_ISSUER", "IDENTITY_REGION", "INTERNAL_API_AUTH", "INTERNAL_API_BASE_URLS", "INTERNAL_API_CALLERS", "INTERNAL_API_ROLE_PREFIX", "INTERNAL_API_SIGNER", "INTERNAL_API_SIGV4_SERVICE", "MESSAGING_NAME_PREFIX", "OTEL_SDK_DISABLED", "REGIONS", "SECRETS_MAP", "SERVICE_NAME", "SERVICE_REGION", "TENANT_MOVE_STRATEGY", "VALKEY_AUTH", "VALKEY_CACHE_NAME", "VALKEY_HOST", "VALKEY_KEY_PREFIX", "VALKEY_PORT", "VALKEY_TLS", "VALKEY_USER", "WEBAUTHN_ORIGINS", "WEBAUTHN_RP_ID", "WEB_ORIGINS"], []))
     error_message = "The Lambda API receives exactly the variables of the adapter contract."
   }
 
   assert {
-    condition     = sort(keys(merge(local.lambda_environment, local.component_environment["consumer-commands"]))) == sort(concat(["AUTH_ISSUER", "AUTH_JWKS_URL", "AWS_ACCOUNT_ID", "DB_AUTH", "DB_CATALOG_INSTANCE", "DB_CATALOG_NAME", "DB_CONNECT_TIMEOUT_MS", "DB_INSTANCES", "DB_POOL_MAX", "DB_READER_USER", "DB_SSL", "DB_STATEMENT_TIMEOUT_MS", "DB_USER", "DEPLOY_ENVIRONMENT", "IDENTITY_ISSUER", "IDENTITY_REGION", "INTERNAL_API_AUTH", "INTERNAL_API_BASE_URLS", "INTERNAL_API_CALLERS", "INTERNAL_API_ROLE_PREFIX", "INTERNAL_API_SIGNER", "INTERNAL_API_SIGV4_SERVICE", "MESSAGING_NAME_PREFIX", "REGIONS", "SECRETS_MAP", "SERVICE_NAME", "SERVICE_REGION", "TENANT_MOVE_STRATEGY", "VALKEY_AUTH", "VALKEY_CACHE_NAME", "VALKEY_HOST", "VALKEY_KEY_PREFIX", "VALKEY_PORT", "VALKEY_TLS", "VALKEY_USER", "WEBAUTHN_ORIGINS", "WEBAUTHN_RP_ID", "WEB_ORIGINS"], ["QUEUE_URL"]))
+    condition     = sort(keys(merge(local.lambda_environment, local.component_environment["consumer-commands"]))) == sort(concat(["ALARM_METRICS_ENABLED", "AUTH_ISSUER", "AUTH_JWKS_URL", "AWS_ACCOUNT_ID", "DB_AUTH", "DB_CATALOG_INSTANCE", "DB_CATALOG_NAME", "DB_CONNECT_TIMEOUT_MS", "DB_INSTANCES", "DB_POOL_MAX", "DB_READER_USER", "DB_SSL", "DB_STATEMENT_TIMEOUT_MS", "DB_USER", "DEPLOY_ENVIRONMENT", "IDENTITY_ISSUER", "IDENTITY_REGION", "INTERNAL_API_AUTH", "INTERNAL_API_BASE_URLS", "INTERNAL_API_CALLERS", "INTERNAL_API_ROLE_PREFIX", "INTERNAL_API_SIGNER", "INTERNAL_API_SIGV4_SERVICE", "MESSAGING_NAME_PREFIX", "OTEL_SDK_DISABLED", "REGIONS", "SECRETS_MAP", "SERVICE_NAME", "SERVICE_REGION", "TENANT_MOVE_STRATEGY", "VALKEY_AUTH", "VALKEY_CACHE_NAME", "VALKEY_HOST", "VALKEY_KEY_PREFIX", "VALKEY_PORT", "VALKEY_TLS", "VALKEY_USER", "WEBAUTHN_ORIGINS", "WEBAUTHN_RP_ID", "WEB_ORIGINS"], ["QUEUE_URL"]))
     error_message = "A Lambda consumer receives the same variables as the Lambda API, and the URL of its queue."
   }
 
@@ -273,12 +273,12 @@ run "fargate_api_with_realtime_and_workers" {
   }
 
   assert {
-    condition     = sort(keys(merge(local.fargate_environment, local.component_environment["api"]))) == sort(concat(["AUTH_ISSUER", "AUTH_JWKS_URL", "AWS_ACCOUNT_ID", "DB_AUTH", "DB_CATALOG_INSTANCE", "DB_CATALOG_NAME", "DB_CONNECT_TIMEOUT_MS", "DB_INSTANCES", "DB_POOL_MAX", "DB_READER_USER", "DB_SSL", "DB_STATEMENT_TIMEOUT_MS", "DB_USER", "DEPLOY_ENVIRONMENT", "IDENTITY_ISSUER", "IDENTITY_REGION", "INTERNAL_API_AUTH", "INTERNAL_API_BASE_URLS", "INTERNAL_API_CALLERS", "INTERNAL_API_ROLE_PREFIX", "INTERNAL_API_SIGNER", "INTERNAL_API_SIGV4_SERVICE", "MESSAGING_NAME_PREFIX", "REGIONS", "SERVICE_NAME", "SERVICE_REGION", "TENANT_MOVE_STRATEGY", "VALKEY_AUTH", "VALKEY_CACHE_NAME", "VALKEY_HOST", "VALKEY_KEY_PREFIX", "VALKEY_PORT", "VALKEY_TLS", "VALKEY_USER", "WEBAUTHN_ORIGINS", "WEBAUTHN_RP_ID", "WEB_ORIGINS"], ["AWS_REGION"]))
+    condition     = sort(keys(merge(local.fargate_environment, local.component_environment["api"]))) == sort(concat(["ALARM_METRICS_ENABLED", "AUTH_ISSUER", "AUTH_JWKS_URL", "AWS_ACCOUNT_ID", "DB_AUTH", "DB_CATALOG_INSTANCE", "DB_CATALOG_NAME", "DB_CONNECT_TIMEOUT_MS", "DB_INSTANCES", "DB_POOL_MAX", "DB_READER_USER", "DB_SSL", "DB_STATEMENT_TIMEOUT_MS", "DB_USER", "DEPLOY_ENVIRONMENT", "IDENTITY_ISSUER", "IDENTITY_REGION", "INTERNAL_API_AUTH", "INTERNAL_API_BASE_URLS", "INTERNAL_API_CALLERS", "INTERNAL_API_ROLE_PREFIX", "INTERNAL_API_SIGNER", "INTERNAL_API_SIGV4_SERVICE", "MESSAGING_NAME_PREFIX", "OTEL_SDK_DISABLED", "REGIONS", "SERVICE_NAME", "SERVICE_REGION", "TENANT_MOVE_STRATEGY", "VALKEY_AUTH", "VALKEY_CACHE_NAME", "VALKEY_HOST", "VALKEY_KEY_PREFIX", "VALKEY_PORT", "VALKEY_TLS", "VALKEY_USER", "WEBAUTHN_ORIGINS", "WEBAUTHN_RP_ID", "WEB_ORIGINS"], ["AWS_REGION"]))
     error_message = "The Fargate API receives exactly the variables of the adapter contract."
   }
 
   assert {
-    condition     = sort(keys(merge(local.fargate_environment, local.component_environment["worker-commands"]))) == sort(concat(["AUTH_ISSUER", "AUTH_JWKS_URL", "AWS_ACCOUNT_ID", "DB_AUTH", "DB_CATALOG_INSTANCE", "DB_CATALOG_NAME", "DB_CONNECT_TIMEOUT_MS", "DB_INSTANCES", "DB_POOL_MAX", "DB_READER_USER", "DB_SSL", "DB_STATEMENT_TIMEOUT_MS", "DB_USER", "DEPLOY_ENVIRONMENT", "IDENTITY_ISSUER", "IDENTITY_REGION", "INTERNAL_API_AUTH", "INTERNAL_API_BASE_URLS", "INTERNAL_API_CALLERS", "INTERNAL_API_ROLE_PREFIX", "INTERNAL_API_SIGNER", "INTERNAL_API_SIGV4_SERVICE", "MESSAGING_NAME_PREFIX", "REGIONS", "SERVICE_NAME", "SERVICE_REGION", "TENANT_MOVE_STRATEGY", "VALKEY_AUTH", "VALKEY_CACHE_NAME", "VALKEY_HOST", "VALKEY_KEY_PREFIX", "VALKEY_PORT", "VALKEY_TLS", "VALKEY_USER", "WEBAUTHN_ORIGINS", "WEBAUTHN_RP_ID", "WEB_ORIGINS"], ["AWS_REGION", "QUEUE_URL"]))
+    condition     = sort(keys(merge(local.fargate_environment, local.component_environment["worker-commands"]))) == sort(concat(["ALARM_METRICS_ENABLED", "AUTH_ISSUER", "AUTH_JWKS_URL", "AWS_ACCOUNT_ID", "DB_AUTH", "DB_CATALOG_INSTANCE", "DB_CATALOG_NAME", "DB_CONNECT_TIMEOUT_MS", "DB_INSTANCES", "DB_POOL_MAX", "DB_READER_USER", "DB_SSL", "DB_STATEMENT_TIMEOUT_MS", "DB_USER", "DEPLOY_ENVIRONMENT", "IDENTITY_ISSUER", "IDENTITY_REGION", "INTERNAL_API_AUTH", "INTERNAL_API_BASE_URLS", "INTERNAL_API_CALLERS", "INTERNAL_API_ROLE_PREFIX", "INTERNAL_API_SIGNER", "INTERNAL_API_SIGV4_SERVICE", "MESSAGING_NAME_PREFIX", "OTEL_SDK_DISABLED", "REGIONS", "SERVICE_NAME", "SERVICE_REGION", "TENANT_MOVE_STRATEGY", "VALKEY_AUTH", "VALKEY_CACHE_NAME", "VALKEY_HOST", "VALKEY_KEY_PREFIX", "VALKEY_PORT", "VALKEY_TLS", "VALKEY_USER", "WEBAUTHN_ORIGINS", "WEBAUTHN_RP_ID", "WEB_ORIGINS"], ["AWS_REGION", "QUEUE_URL"]))
     error_message = "A worker receives the Fargate variables and the URL of its queue."
   }
 
@@ -335,7 +335,7 @@ run "files_only_where_asked" {
           origin_verify_kms_arn    = "arn:aws:kms:us-east-1:123456789012:key/api"
           vpc_link_id              = "vl-0123"
         }
-        api_alb      = { listener_arn = "arn:aws:elasticloadbalancing:us-east-1:123456789012:listener/app/nt-dev-api/1/2", security_group_id = "sg-0api" }
+        api_alb      = { listener_arn = "arn:aws:elasticloadbalancing:us-east-1:123456789012:listener/app/nt-dev-api/1/2", security_group_id = "sg-0api", arn_suffix = "app/nt-dev-api/1" }
         realtime_alb = null
         files_bucket = { name = "nt-dev-files-123456789012", read_write_policy_json = "{\"Version\":\"2012-10-17\",\"Statement\":[]}" }
         ses          = null
@@ -1194,4 +1194,82 @@ run "a_callee_without_a_lattice_service_fails" {
   }
 
   expect_failures = [terraform_data.service_check]
+}
+
+run "telemetry_goes_straight_to_openobserve_with_head_sampling" {
+  command = plan
+
+  variables {
+    environment = "staging"
+    name_prefix = "nt-staging"
+    api         = { runtime = "lambda" }
+    workers     = { commands = { queue = "identity-commands" } }
+  }
+
+  override_data {
+    target = data.terraform_remote_state.platform
+    values = {
+      outputs = {
+        alarm_topic_arn = "arn:aws:sns:us-east-1:123456789012:nt-staging-alarms"
+        ecs_cluster     = { arn = "arn:aws:ecs:us-east-1:123456789012:cluster/nt-staging", name = "nt-staging", kms_key_arn = "arn:aws:kms:us-east-1:123456789012:key/ecs" }
+        observability = {
+          otlp_endpoint           = "http://internal-nt-staging-openobserve-alb.us-east-1.elb.amazonaws.com/api/default"
+          otlp_headers_value_from = "arn:aws:secretsmanager:us-east-1:123456789012:secret:nt-staging-openobserve-root-AbCdEf:OTLP_HEADERS::"
+          kms_key_arn             = "arn:aws:kms:us-east-1:123456789012:key/observability"
+          alb_security_group_id   = "sg-0observability"
+          alb_port                = 80
+          console_url             = "http://internal-nt-staging-openobserve-alb.us-east-1.elb.amazonaws.com"
+          service_name            = "openobserve"
+        }
+        http_api                 = null
+        api_alb                  = null
+        realtime_alb             = null
+        files_bucket             = null
+        ses                      = null
+        compute_logs_kms_key_arn = "arn:aws:kms:us-east-1:123456789012:key/compute-logs"
+        internal_service_urls    = { for callee in ["billing", "notifications", "reports", "tasks"] : callee => "https://nt-staging-${callee}.example.test" }
+        internal_services        = { for callee in ["billing", "identity", "notifications", "reports", "tasks"] : callee => { id = "svc-0${callee}", arn = "arn:aws:vpc-lattice:us-east-1:123456789012:service/svc-0${callee}", listener_id = "listener-0${callee}" } }
+      }
+    }
+  }
+
+  assert {
+    condition = (
+      local.common_environment["OTEL_EXPORTER_OTLP_ENDPOINT"] == "http://internal-nt-staging-openobserve-alb.us-east-1.elb.amazonaws.com/api/default" &&
+      local.common_environment["OTEL_TRACES_SAMPLER"] == "parentbased_traceidratio" &&
+      local.common_environment["OTEL_TRACES_SAMPLER_ARG"] == "0.2" &&
+      local.common_environment["ALARM_METRICS_ENABLED"] == "true" &&
+      !contains(keys(local.common_environment), "OTEL_SDK_DISABLED")
+    )
+    error_message = "Each process exports OTLP/HTTP straight to OpenObserve, sampling 0.2 of the new traces in staging, and writes its alarm counters (ADR 0046)."
+  }
+
+  assert {
+    condition     = local.fargate_secrets["OTEL_EXPORTER_OTLP_HEADERS"] == "arn:aws:secretsmanager:us-east-1:123456789012:secret:nt-staging-openobserve-root-AbCdEf:OTLP_HEADERS::" && jsondecode(local.lambda_environment["SECRETS_MAP"])["OTEL_EXPORTER_OTLP_HEADERS"] == local.fargate_secrets["OTEL_EXPORTER_OTLP_HEADERS"]
+    error_message = "Fargate receives the OpenObserve headers through valueFrom and Lambda through SECRETS_MAP."
+  }
+
+  assert {
+    condition     = contains(local.lambda_secrets, "arn:aws:secretsmanager:us-east-1:123456789012:secret:nt-staging-openobserve-root-AbCdEf") && contains(local.fargate_execution_reads, local.fargate_secrets["OTEL_EXPORTER_OTLP_HEADERS"]) && contains(local.secret_kms_keys, "arn:aws:kms:us-east-1:123456789012:key/observability")
+    error_message = "The Lambda role and the Fargate execution roles may read the OpenObserve headers and decrypt them."
+  }
+}
+
+run "head_sampling_keeps_every_trace_in_dev_and_one_in_twenty_in_prod" {
+  command = plan
+
+  variables {
+    environment = "prod"
+    name_prefix = "nt-prod"
+  }
+
+  assert {
+    condition     = local.trace_sample_ratios["dev"] == "1" && local.trace_sample_ratios["staging"] == "0.2" && local.trace_sample_ratios["prod"] == "0.05"
+    error_message = "OTEL_TRACES_SAMPLER_ARG is 1.0 in dev, 0.2 in staging and 0.05 in prod (ADR 0046)."
+  }
+
+  assert {
+    condition     = local.common_environment["OTEL_SDK_DISABLED"] == "true" && !contains(keys(local.common_environment), "OTEL_EXPORTER_OTLP_ENDPOINT") && !contains(keys(local.fargate_secrets), "OTEL_EXPORTER_OTLP_HEADERS")
+    error_message = "Without OpenObserve the SDK stays off instead of exporting nowhere."
+  }
 }

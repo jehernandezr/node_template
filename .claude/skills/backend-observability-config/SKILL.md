@@ -43,6 +43,8 @@ export const databaseConfigSchema = z.strictObject({
 ## Traces and metrics
 
 - Auto-instrumentation covers HTTP, NestJS, database, Valkey, AWS and `fetch`. Add your own spans in use cases, saga steps, consumers and jobs, with a stable name (`users.sign_in`) and low-cardinality attributes. <!-- id: backend-observability-config.15 -->
+- Spans never carry request data: `InstrumentationFactory` builds HTTP and `fetch` spans without the query string, SQL spans without parameter values and Valkey spans with the command name only, so a new instrumentation goes through it. <!-- id: backend-observability-config.26 -->
+- What a CloudWatch alarm must see and only a process knows is counted with `AlarmMetricsPort` and an `AlarmMetric` value, never as an OpenTelemetry metric alone: CloudWatch cannot read OpenObserve. <!-- id: backend-observability-config.27 -->
 - Metrics with bounded labels: never user or tenant ids as a label. <!-- id: backend-observability-config.16 -->
 - Every critical use case measures latency and error rate. Every queue measures depth, age of the oldest message and DLQ. <!-- id: backend-observability-config.17 -->
 - A central error handler per trigger type counts and logs errors, see `backend-errors`. <!-- id: backend-observability-config.18 -->

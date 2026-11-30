@@ -7,6 +7,7 @@ import {
   TransactionManager,
 } from '@platform/kernel';
 import {
+  AlarmMetricsPort,
   LoggerPort,
   RequestContextStore,
   TraceContextRestorer,
@@ -17,6 +18,7 @@ import { CompensationRunner } from '../engine/compensation-runner.js';
 import { LeaseKeeper } from '../engine/lease-keeper.js';
 import { SagaEngine } from '../engine/saga-engine.js';
 import { SagaEventPublisher } from '../engine/saga-event-publisher.js';
+import { SagaInterventionAlarm } from '../engine/saga-intervention-alarm.js';
 import { SagaSettings } from '../engine/saga-settings.js';
 import { Sagas } from '../engine/sagas.js';
 import { StepCaller } from '../engine/step-caller.js';
@@ -59,8 +61,17 @@ export class SagaProviders {
       SagaProviders.leases(),
       {
         provide: SagaEventPublisher,
-        useFactory: (logger?: LoggerPort) => new SagaEventPublisher(logger),
-        inject: [{ token: LoggerPort, optional: true }],
+        useFactory: (logger?: LoggerPort, alarms?: AlarmMetricsPort) => {
+          const events = new SagaEventPublisher(logger);
+          if (alarms !== undefined) {
+            new SagaInterventionAlarm(alarms).listenTo(events);
+          }
+          return events;
+        },
+        inject: [
+          { token: LoggerPort, optional: true },
+          { token: AlarmMetricsPort, optional: true },
+        ],
       },
       SagaProviders.caller(),
       SagaProviders.executor(),

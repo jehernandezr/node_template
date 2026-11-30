@@ -245,6 +245,11 @@ describe('TelemetryBootstrap', () => {
       expect(() => disabled.metrics.increment('m')).not.toThrow();
       await expect(disabled.forceFlush()).resolves.toBeUndefined();
       await expect(disabled.shutdown()).resolves.toBeUndefined();
+      expect(() =>
+        disabled.useExportHeaders({
+          OTEL_EXPORTER_OTLP_HEADERS: 'authorization=Basic%20a',
+        }),
+      ).not.toThrow();
     });
   });
 
