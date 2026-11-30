@@ -1,6 +1,6 @@
 # AWS emulator
 
-The `nt-emulator` stack runs LocalStack Community, Moto server, PostgreSQL, Valkey and, in its full profile, a streaming replica, a Valkey cluster, Lambda containers and OpenObserve, under one compose project, for tests, demos and the simulated deploy ([ADR 0049](../adr/0049-aws-emulator-stack-and-simulated-deploy.md)). It works the same with Docker and with Podman, and it never calls an AWS account.
+The `nt-emulator` stack runs LocalStack Community, Moto server, PostgreSQL, Valkey and, in its full profile, a streaming replica, a Valkey cluster, Lambda containers and OpenObserve, under one compose project, for tests, demos and the simulated deploy ([ADR 0049](../adr/0049-aws-emulator-stack-and-simulated-deploy.md)). It works the same with Docker and with Podman, and it never calls an AWS account. It proves the deploy logic and replaces nothing on the real path: [first-deploy.md](first-deploy.md) lists what only a real account checks, and the [F12 plan](../plan/f12-infra-and-deployment.md#correction-cycles-2026-11-29-verdict) has the cycles that bring the Valkey cluster, TLS, the shard registration and the staging rehearsal to it.
 
 ## Before
 

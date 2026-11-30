@@ -1,6 +1,6 @@
 # 0042. Region and catalog model for F12
 
-- Status: Accepted
+- Status: Accepted, amended by [ADR 0050](0050-real-deploy-readiness-after-the-simulated-deploy.md) (the migrate task writes the shard instance rows from the shard declaration)
 - Date: 2026-11-26
 - Related: [ADR 0010](0010-logical-sharding-region-residency.md), [ADR 0023](0023-identity-data-routing.md), [ADR 0032](0032-tenant-moves-and-regions.md)
 

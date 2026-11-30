@@ -2,6 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-11-25
+- Revision: 2026-11-30 (cursors are not signed; [2026-11-29 verdict](../audits/2026-11-29-architecture-verdict.md), I-12; its test comes with [correction cycle C9](../plan/f12-infra-and-deployment.md#correction-cycles-2026-11-29-verdict))
 - Related: [ADR 0024](0024-typeorm-persistence-sharding-persistent-sagas.md), [ADR 0025](0025-nestjs-layer-per-sub-entry-abstract-ports.md), [ADR 0033](0033-generators-and-openapi.md)
 - Amends: ADR 0024 on the repository base
 
@@ -23,6 +24,7 @@ The general review of 2026-11-24 found that the services had grown their own cop
 - `ShardScopes` in `@platform/persistence` opens a tenant's shard (`inTenantShard`, which also sets the tenant of the request context) or a user's shard (`inUserShard`). `PersistenceModule` provides it.
 - `ActingMember` (a person or a service account working on a tenant) and `ActingUser` (a route that needs a user session) in `@platform/auth` are the only way a controller reads who is acting.
 - `IdCursor` in `@platform/criteria` writes and reads id cursors over the injected `CursorCodec`. `CriteriaModule` (`@platform/criteria/nest`) provides both once per process; a service with other cursor shapes builds them on the injected codec.
+- Cursors are not signed in F12. A cursor carries only values the caller could send as a parameter (an id, a sort key), and every page query filters by the tenant of the scope. `CursorCodec` signs when a service passes a secret; no platform secret exists for it.
 - `ServiceTestApp` in `@platform/service/test-utils` starts a whole service over real PostgreSQL and Valkey: databases, identity stub, peer stubs, migrations, tenant placement and HTTP. Each service's test app composes one and adds only what is its own, so their public methods did not change.
 
 ### One repository base

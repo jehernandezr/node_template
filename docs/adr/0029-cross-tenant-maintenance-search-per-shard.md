@@ -2,6 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-11-22
+- Revision: 2026-11-30 (platform tables and RLS; [2026-11-29 verdict](../audits/2026-11-29-architecture-verdict.md), I-11; built by [correction cycle C7](../plan/f12-infra-and-deployment.md#correction-cycles-2026-11-29-verdict))
 - Related: [ADR 0023](0023-identity-data-routing.md), [ADR 0024](0024-typeorm-persistence-sharding-persistent-sagas.md)
 
 ## Context
@@ -13,6 +14,7 @@ Tenant tables have RLS forced by `app.tenant_id` and the service role does not h
 - `TenantIsolatedRepository` and `TenantIsolationSql` move to `@platform/persistence`. Reads outside a transaction go to the replica inside a read-only transaction with the tenant set; `readPrimary` is kept for what must see freshly committed data.
 - A table that needs it adds `TenantIsolationSql.allowMaintenance`: a policy that lets through the transaction marked with `app.maintenance = on`. Only `TenantMaintenanceSession` marks it, and it is only valid inside that transaction.
 - `@platform/search` stores the documents in `search_documents`, a table per shard with RLS per tenant, a `tsvector` column generated with the configured language and a pgvector vector. Both modes (`SEARCH_MODE`) use the same table, so switching modes requires no migration. The `vector` extension is created by whoever provisions the database, because the service role cannot create extensions.
+- **Platform tables and RLS.** `saga.instances` and `saga.step_log` have RLS with the tenant policy and the maintenance policy; recovery and retention run in a `TenantMaintenanceSession`. `outbox`, `idempotency_keys`, `processed_messages`, `tenant_write_fences`, `tenant_move_checkpoints` and the catalog tables are exempt, because they are read before a tenant is known or across tenants by design. A test fails on a table with a `tenant_id` column that has neither RLS nor an entry in this list.
 
 ## Consequences
 

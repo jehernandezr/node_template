@@ -2,6 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-11-26
+- Revision: 2026-11-30 (TLS to the data stores and response validation per environment; [2026-11-29 verdict](../audits/2026-11-29-architecture-verdict.md), I-20 and I-02; built by [correction cycles C1 and C4](../plan/f12-infra-and-deployment.md#correction-cycles-2026-11-29-verdict))
 - Related: [ADR 0004](0004-observability-opentelemetry-openobserve.md), [ADR 0031](0031-reports-billing-identity-sagas.md), [ADR 0044](0044-valkey-failure-policy.md)
 
 ## Context
@@ -21,6 +22,7 @@ The prod tfvars use `BILLING_PAYMENT_PROVIDER = "fake"` with an approved outcome
 | `IDENTITY_SMOKE_ACCOUNT`     | allowed | allowed            | allowed in `staging`, rejected in `prod` |
 
 - A value outside its column fails configuration validation at start-up.
+- **Transport and response validation.** Outside `local`, `DB_SSL` and `VALKEY_TLS` must be true and the config schema rejects false. Response validation against the contract is on outside `prod`; in `prod` a violation is logged and counted, not failed.
 - **`none` payment provider.** It never charges: closing a period issues the invoice and leaves it `Issued`, so no invoice becomes `Paid` or `Failed` and delinquency never starts. It is replaced when a real provider lands.
 - **`none` push sender.** It delivers nothing and records the push as skipped; notifications still reach the inbox and email. It is replaced when APNs, FCM and Web Push land.
 - **Telemetry in AWS.** The OpenTelemetry SDK in each bundle exports OTLP/HTTP straight to OpenObserve, in Fargate and in Lambda (which flushes before the handler returns, waiting at most 2 seconds so an unreachable OpenObserve cannot hold every invocation until its timeout). No Collector runs in AWS: no sidecar and no ADOT layer. `service-base` sets `OTEL_EXPORTER_OTLP_ENDPOINT` and delivers `OTEL_EXPORTER_OTLP_HEADERS` from the OpenObserve secret, through `valueFrom` on Fargate and `SECRETS_MAP` on Lambda; Lambda reads that map after the SDK started, so the exporters take their headers from a factory the bootstrap refreshes. Traces use head sampling, `parentbased_traceidratio` with `OTEL_TRACES_SAMPLER_ARG` 1.0 in `dev`, 0.2 in `staging` and 0.05 in `prod`; logs and metrics are not sampled. HTTP and `fetch` spans carry no query string. Without OpenObserve the services start with `OTEL_SDK_DISABLED`. The Collector with tail sampling stays in the local stack.

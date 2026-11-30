@@ -2,6 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-11-11
+- Revision: 2026-11-30 (the one identifier the database generates; [2026-11-29 verdict](../audits/2026-11-29-architecture-verdict.md))
 
 ## Context
 
@@ -15,6 +16,7 @@ Every identifier is a UUIDv7: users, tenants, sessions, devices, events, sagas, 
 - The `traceId` is a UUIDv7 generated on entry to the system. Its 128 bits without hyphens form a valid W3C trace-id inside `traceparent`.
 - Pagination uses the ID as the cursor (`?after=<id>`).
 - Secrets (refresh tokens, `mfaToken`, OTP, reset tokens and API keys) do not use UUIDv7. They use 256 random bits from `crypto.randomBytes`.
+- The one identifier the application does not generate is `audit_log.id`: a trigger writes it with `platform_uuid_v7()`, because the row is created inside the database.
 
 ## Consequences
 
