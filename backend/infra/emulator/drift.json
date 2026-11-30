@@ -62,6 +62,10 @@
     "aws_vpclattice_service_network_service_association": {
       "destroy": false,
       "reason": "Moto does not implement the delete of this VPC Lattice resource; the simulated deploy forgets it from the state before the destroy, and the emulator drops it with its project."
+    },
+    "aws_sqs_queue_redrive_allow_policy": {
+      "destroy": false,
+      "reason": "LocalStack reads a cleared redrive allow policy back as an empty attribute, which the provider waits forever to see gone; the queue itself is destroyed."
     }
   }
 }
