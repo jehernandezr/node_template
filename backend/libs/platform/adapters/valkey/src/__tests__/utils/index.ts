@@ -21,3 +21,5 @@ export { SilentValkeyRunner } from './silent-valkey-runner.js';
 export { ValkeyOutage } from './valkey-outage.js';
 export type { ValkeyOutageTarget } from './valkey-outage.js';
 export { ConnectionCutRunner } from './connection-cut-runner.js';
+export { FreePorts } from './free-ports.js';
+export { ValkeyClusterTestServer } from './valkey-cluster-test-server.js';

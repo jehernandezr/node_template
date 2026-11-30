@@ -12,14 +12,22 @@ import { RoutingCache } from '@platform/sharding';
 export class ServerClock {
   static readonly SCALE = 1_000;
 
+  /**
+   * @param admin Connection without the service ACL that reads and changes the TTLs.
+   * @param pattern `KEYS` glob of the keys to age.
+   * @param listKeys Lists the keys of the pattern; on a cluster, from every node.
+   */
   constructor(
-    private readonly admin: Valkey,
+    private readonly admin: Pick<Valkey, 'call'>,
     private readonly pattern: string,
+    private readonly listKeys: (pattern: string) => Promise<string[]> = async (
+      keys,
+    ) => (await admin.call('KEYS', keys)) as string[],
   ) {}
 
   /** Ages each key with a TTL by `virtualMs` virtual milliseconds; the one that reaches 0 expires. */
   async advance(virtualMs: number): Promise<void> {
-    const keys = (await this.admin.call('KEYS', this.pattern)) as string[];
+    const keys = await this.listKeys(this.pattern);
     for (const key of keys) {
       const remaining = Number(await this.admin.call('PTTL', key));
       if (remaining < 0) {

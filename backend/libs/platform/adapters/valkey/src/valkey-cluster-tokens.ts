@@ -3,10 +3,10 @@ import type { Valkey } from 'iovalkey';
 import type { ValkeyTokenAuth } from './valkey-token-auth.js';
 
 /**
- * The IAM tokens of a cluster client. Every node connection requests its own token before it connects. iovalkey also
- * opens connections it never reconnects, the slot refresher and the subscriber, by copying the options of a node;
- * those read the newest token, which is renewed once it is older than {@link ValkeyClusterTokens.RENEW_AFTER_MS}, well
- * inside the 15 minutes a token is accepted.
+ * The IAM tokens of a cluster client. A token is checked only on `AUTH` and accepted for 15 minutes. Every connection
+ * the client opens to a node, including the slot refresher and the subscriber that iovalkey copies from a node,
+ * authenticates with the newest token. That token is at most {@link ValkeyClusterTokens.RENEW_AFTER_MS} old, because
+ * reading an older one renews it, and each node connect also requests a new one for the next connection.
  */
 export class ValkeyClusterTokens {
   /** Age after which reading the current token also requests a new one. */
@@ -53,8 +53,9 @@ export class ValkeyClusterTokens {
   }
 
   /**
-   * Makes a node connection authenticate with a token requested for it on every connect, and makes every copy of its
-   * options carry the newest token.
+   * Makes every connection of a node, and every copy of its options, authenticate with the newest token, and makes
+   * each connect request a new one for the connections that follow. The connect itself cannot wait for a token:
+   * iovalkey queues the commands of a node only once its connect has started.
    * @param node A node connection the cluster client just created, before it connects.
    */
   attach(node: Valkey): void {
@@ -66,14 +67,8 @@ export class ValkeyClusterTokens {
     });
     const connect = node.connect.bind(node);
     node.connect = (callback) => {
-      const connected = this.next().then(() => connect());
-      if (callback !== undefined) {
-        connected.then(
-          () => callback(null),
-          (error: Error) => callback(error),
-        );
-      }
-      return connected;
+      this.next().catch(() => undefined);
+      return connect(callback);
     };
   }
 }

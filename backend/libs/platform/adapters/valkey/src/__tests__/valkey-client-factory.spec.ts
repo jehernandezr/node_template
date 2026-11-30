@@ -373,32 +373,34 @@ describe('ValkeyClusterTokens', () => {
     return connection;
   }
 
-  it('requests a token for every connect of a node and hands the newest one to every copy of its options', async () => {
+  it('authenticates every connect of a node and every copy of its options with the newest token, and renews it on each connect', async () => {
     const provider = new CountingTokenProvider();
     const tokens = new ValkeyClusterTokens(
       { provider, request },
       new FixedClock(new Date('2026-01-15T12:00:00.000Z')),
     );
+    await tokens.next();
     const first = node();
     const second = node();
     tokens.attach(first);
     tokens.attach(second);
     try {
+      expect(first.options.password).toBe('token-1');
       await expect(first.connect()).rejects.toThrow();
       await expect(second.connect()).rejects.toThrow();
 
-      expect(provider.requests).toHaveLength(2);
-      expect(first.options.password).toBe('token-2');
-      expect({ ...first.options }.password).toBe('token-2');
+      expect(provider.requests).toHaveLength(3);
+      expect(first.options.password).toBe('token-3');
+      expect({ ...second.options }.password).toBe('token-3');
       first.options.password = 'ignored';
-      expect(first.options.password).toBe('token-2');
+      expect(first.options.password).toBe('token-3');
     } finally {
       first.disconnect();
       second.disconnect();
     }
   });
 
-  it('reports a failed connect to the callback', async () => {
+  it('serves a connect that passes a callback', async () => {
     const tokens = new ValkeyClusterTokens(
       { provider: new CountingTokenProvider(), request },
       new FixedClock(new Date('2026-01-15T12:00:00.000Z')),

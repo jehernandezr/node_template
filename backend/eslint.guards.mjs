@@ -220,6 +220,7 @@ class NoGlobalModuleRule {
 class NoOwnTestServerRule {
   static DEDICATED = [
     /\/adapters\/valkey\/src\/__tests__\/utils\/dedicated-valkey-host\.ts$/,
+    /\/adapters\/valkey\/src\/__tests__\/utils\/valkey-cluster-test-server\.ts$/,
     /\/tenant-move\/src\/nest\/__tests__\/utils\/region-servers\.ts$/,
     /\/persistence\/src\/__tests__\/utils\/isolated-postgres-server\.ts$/,
   ];
@@ -230,7 +231,7 @@ class NoOwnTestServerRule {
     schema: [],
     messages: {
       server:
-        '`new {{name}}` starts a database server of its own: create databases on the shared server with `ShardedTestDatabase`, `TestDatabaseServer` or `ValkeyTestServer`, or pass a `DedicatedValkeyHost` when the test needs two servers.',
+        '`new {{name}}` starts a database server of its own: create databases on the shared server with `ShardedTestDatabase`, `TestDatabaseServer` or `ValkeyTestServer`, or pass a `DedicatedValkeyHost` when the test needs two servers and use `ValkeyClusterTestServer` for a cluster.',
     },
   };
 

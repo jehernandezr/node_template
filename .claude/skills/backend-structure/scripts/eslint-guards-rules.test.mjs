@@ -128,6 +128,7 @@ describe('guards/no-own-test-server', () => {
     );
     for (const file of [
       'backend/libs/platform/adapters/valkey/src/__tests__/utils/dedicated-valkey-host.ts',
+      'backend/libs/platform/adapters/valkey/src/__tests__/utils/valkey-cluster-test-server.ts',
       'backend/libs/platform/tenant-move/src/nest/__tests__/utils/region-servers.ts',
     ]) {
       assert.deepEqual(
