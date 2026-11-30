@@ -12,7 +12,7 @@ It comes with what every backend needs and is almost never done well from the st
 
 **Principles that guide every decision**
 
-- **Strict hexagonal.** The domain and the use cases know nothing about NestJS, TypeORM or AWS. Everything external comes in through ports.
+- **Strict hexagonal.** The domain knows only the kernel and the enums and types of the contracts. A use case knows nothing about TypeORM or AWS, and takes from NestJS only the `Injectable` marker ([ADR 0002](adr/0002-hexagonal-architecture-platform-agnostic.md)). Everything external comes in through ports.
 - **Platform agnostic.** Moving from AWS to another provider means rewriting adapters, never business logic.
 - **Types before strings.** Operations, events, queues, permissions, errors and jobs are named with enums. The compiler catches a rename.
 - **Explicit contracts.** Each service publishes what it exposes (operations, events, errors) with runtime validation on both sides.
@@ -241,7 +241,7 @@ Each external capability is a port in the platform library that uses it (for exa
 | Queues                     | `QueueSender`, `QueueConsumer`      | SQS                                                          | In memory, BullMQ on Valkey; RabbitMQ                                  |
 | Files                      | `FileStorage`                       | S3                                                           | Local file system, MinIO; GCS, Azure Blob                              |
 | Scheduled jobs             | `ScheduledJob`, `JobLock`           | `@platform/scheduling` in the Fargate worker, lock in Valkey | The same in any process; Kubernetes CronJob                            |
-| Cache and short-lived data | `Cache`, `KeyValueStore`            | ElastiCache for Valkey                                       | Valkey in Docker; any Redis-compatible server                          |
+| Cache and short-lived data | `Cache`, `KeyValueStore`            | ElastiCache Serverless for Valkey (cluster protocol)         | Valkey in Docker; any Redis-compatible server                          |
 | Email                      | `EmailSender`                       | SES                                                          | SMTP with Mailpit                                                      |
 | Push                       | `PushSender`                        | APNs, FCM and Web Push directly                              | Same on any cloud                                                      |
 | Secrets                    | `SecretSource`                      | Secrets Manager                                              | Environment variables; Vault                                           |
@@ -1026,7 +1026,19 @@ const outcome = await client.call(RevokeUserSessionsOperation, input, {
 - Before running a saga compensation, `CompensationTombstones` leaves a tombstone on the key of the step it undoes (`ADR 0008`): a late delivery of the step no longer applies its effect.
 - An error thrown by the handler is classified with the service's `FailureClassifier` (`PlatformFailureClassifier`, with the Postgres, AWS and Valkey rules): a database failover is `transient-failure` and the client retries.
 
-Two transports exist: `InProcessTransport` and the HTTP one, `POST /internal/operations/:operationId`, with `HttpTransport` and `InternalApiController`. Locally calls are signed with HMAC; on AWS they go through VPC Lattice with SigV4 and IAM auth policies, which F12 builds ([ADR 0040](adr/0040-internal-routing-and-authentication.md)). `/internal` is never on the public API.
+Two transports exist: `InProcessTransport` and the HTTP one, `POST /internal/operations/:operationId`, with `HttpTransport` and `InternalApiController`.
+
+**The internal edge** ([ADR 0040](adr/0040-internal-routing-and-authentication.md))
+
+| Where                  | Path                                                                                                                                             | Who the caller is                                                                                                                                                                                   |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| AWS                    | VPC Lattice, one Lattice service per service, with a listener rule for `/internal/operations/*` to an `IP` target (Fargate) or a `LAMBDA` target | SigV4 with `AWS_IAM` auth policies built from the topology `callees`. Lattice writes the caller role in `x-amzn-lattice-identity`, and `LatticeIdentityAuthenticator` maps it to the caller service |
+| Local and the emulator | HTTP between the processes                                                                                                                       | HMAC with a shared secret and its previous value, over a signed text that leaves `traceparent` out                                                                                                  |
+
+- `/internal` is never on the public API: the HTTP API gets only the `route_prefixes` of each service, and a `service` stack validation rejects any prefix or pattern that could reach it.
+- The identity header is trusted only when the request came from Lattice. The Lattice translator of `LambdaBootstrap` writes it from the event and drops any copy the request carried.
+- **Planned, not built ([C1](plan/f12-infra-and-deployment.md#correction-cycles-2026-11-29-verdict)).** The API Gateway and Function URL mapper and the HTTP middleware of a Fargate API delete the header too, and `InternalApiController` serves only a request that entered through the Lattice translator or the Lattice target port. Until then the route validation is the only defence on those paths. The HMAC signed text gets a format version; until then caller and callee must come from the same build.
+- Lattice enforces which service may call which service. Which operation a caller may call is not checked: that allowlist is a backlog item, built before a service that another team owns joins the network.
 
 **Contract rules**
 
@@ -1375,11 +1387,14 @@ The `egress` variable of the `network` stack decides the egress of the private s
 
 **Data**
 
-- One RDS instance per region with one database per logical shard of each service (`<service>_shard_<n>`) and one catalog per service (`<service>_catalog`, [ADR 0042](adr/0042-region-and-catalog-model.md); F12 replaces today's shared `catalog`), the same as `backend/infra/local/postgres/init.sql`. A bootstrap Lambda inside the VPC creates roles, databases with their owner, the grants of the app and reader roles and the `vector` extension; it never deletes.
+- One RDS instance per region with one database per logical shard of each service (`<service>_shard_<n>`) and one catalog per service (`<service>_catalog`, [ADR 0042](adr/0042-region-and-catalog-model.md)), the same as `backend/infra/local/postgres/init.sql`. A bootstrap Lambda inside the VPC creates roles, databases with their owner, the grants of the app and reader roles and the `vector` extension; it never deletes.
 - Apps never use the master user. Each service has three roles: `<svc>_owner` for migrations, `<svc>_app` for the runtime (no DDL, RLS always applies) and `<svc>_reader` for the replicas, with IAM authentication to RDS Proxy and the replicas ([ADR 0041](adr/0041-secrets-and-database-credentials.md)). Partition upkeep goes through `SECURITY DEFINER` platform functions that run as the owner.
 - Each service receives the `DB_*` variables of `databaseConfigSchema` with `DB_AUTH=iam`: `DB_INSTANCES` has RDS Proxy as the primary and the replicas, read directly (outside Aurora, RDS Proxy only supports the writer instance), and `DB_CATALOG_NAME` its catalog. The pool asks `DatabaseTokenProvider` for a fresh IAM token on each connection.
 - The parameter group turns on `rds.logical_replication`, which enables zero-downtime shard moves.
+- **Shard instance registration.** Each catalog maps every logical shard to the instance that holds it, in `shard_instances`. The `data` stack `db_services` declares the shards. Today nothing in the pipeline writes those rows: the local smoke stacks and the simulated deploy insert them between the catalog migration and the shard migrations. **Planned, not built ([C5](plan/f12-infra-and-deployment.md#correction-cycles-2026-11-29-verdict)):** the migrate task registers them from the declaration that `service-base` passes, insert only ([ADR 0050](adr/0050-real-deploy-readiness-after-the-simulated-deploy.md)). A real deploy waits for it.
 - Valkey authenticates through IAM with one user per service limited to `~<service>:*`; the cache prefixes its keys with the service name. With F4, the ACL adds the shared `auth:*` space: identity writes it and the other services read it (ADR 0022).
+- **Valkey cluster mode.** The cache is ElastiCache Serverless, which serves the cluster protocol on one endpoint. Keys that one command or script touches share a slot through a hash tag (`{name}` for a Bloom filter, `{usage}` for metering). The adapter opens a standalone `iovalkey` client today, which works on the local Valkey and not on the serverless cache. **Planned, not built ([C3](plan/f12-infra-and-deployment.md#correction-cycles-2026-11-29-verdict)):** `VALKEY_CLUSTER=true` opens a cluster client with TLS and an IAM token per node connection, and the adapter suites run against a three-node cluster ([ADR 0050](adr/0050-real-deploy-readiness-after-the-simulated-deploy.md)). A real deploy waits for it.
+- **TLS to the data stores.** RDS Proxy, the replicas and the cache are reached with TLS. **Planned, not built ([C4](plan/f12-infra-and-deployment.md#correction-cycles-2026-11-29-verdict)):** `rds.force_ssl`, a config schema that rejects `DB_SSL=false` and `VALKEY_TLS=false` outside `local`, and the RDS CA bundle in the image behind `NODE_EXTRA_CA_CERTS` ([ADR 0046](adr/0046-providers-and-telemetry-per-environment.md)).
 - The logs of PostgreSQL and of the administration Lambdas have retention and a CMK.
 
 **Costs and alarms**
@@ -1392,7 +1407,21 @@ The `terraform` job in `ci.yml` runs when `backend/infra/**` changes: `terraform
 
 **Deployment pipeline**
 
-`deploy.yml` runs on GitHub Actions with OIDC to AWS, on top of `deploy-aws.sh`. Today it plans and applies in one job; F12 rebuilds it as [ADR 0043](adr/0043-deploy-migrations-and-rollback.md) sets: one artifact per commit promoted by digest, a preview and one approval per environment, then each stack planned and applied in order, migrations as a one-off Fargate task, rollback by digest and smoke tests after each deploy. The cycles are in the [F12 plan](plan/f12-infra-and-deployment.md).
+`deploy.yml` runs on GitHub Actions with OIDC to AWS, on top of `deploy-environment.sh` and `deploy-aws.sh` ([ADR 0043](adr/0043-deploy-migrations-and-rollback.md)): it starts after a green CI on `main`, builds one artifact per commit and promotes it by digest, previews every stack, takes one approval per environment, then plans and applies each stack in order from its own saved plan. Migrations, the signing keys and the seed run as one-off Fargate tasks from `service-base`; a rollback applies the `service` stacks of an earlier commit by digest; `deploy-smoke` runs at the end. `plan-pr.yml` plans pull requests. The runbooks are [first-deploy.md](runbooks/first-deploy.md) and [deploy-and-rollback.md](runbooks/deploy-and-rollback.md). No AWS account is deployed yet: the pipeline is tested by dry runs and by the emulator below, and it stays runnable against a real account.
+
+**Deploy roles**
+
+The `global` stack creates five roles that GitHub assumes through OIDC, each trusted for one GitHub environment and one workflow, all under one permission boundary:
+
+| Role            | Trusted for                                     | May                                                                                     |
+| --------------- | ----------------------------------------------- | --------------------------------------------------------------------------------------- |
+| Deploy          | The `<env>` environment, `deploy.yml` on `main` | Build, promote, plan and apply the stacks, run the one-off tasks, write `SMOKE_ACCOUNT` |
+| Read-only plan  | `<env>-plan`, `deploy.yml` on `main`            | Read the states and plan the preview                                                    |
+| PR plan (`dev`) | Pull requests, `plan-pr.yml`                    | Read and plan, without the states that hold X-Origin-Verify                             |
+| `publish`       | Its GitHub environment, `mobile-release.yml`    | Upload the mobile builds to the artifacts bucket                                        |
+| `web`           | Its GitHub environment, `publish-web.yml`       | Write the web bucket and invalidate its distribution                                    |
+
+The boundary denies a role changing its own trust or boundary, so those change from an admin session, like the first `global` apply. **Planned, not built ([C2](plan/f12-infra-and-deployment.md#correction-cycles-2026-11-29-verdict)).** Today the deploy role reaches only the state, ECR and the artifacts unless `deploy_policy_arns` lists more, and a role it creates need not carry the boundary. `global` will create the deploy policy itself, limited to the environment `name_prefix` and sized from the AWS actions the simulated deploy records; the boundary will bind every role the deploy creates and limit `iam:PassRole` to the prefix; `publish` and `web` will be pinned to `main` and the `mobile-v*` tags. A real deploy waits for it.
 
 **Local development**
 
@@ -1400,12 +1429,28 @@ The `terraform` job in `ci.yml` runs when `backend/infra/**` changes: `terraform
 
 Two execution modes exist:
 
-| Mode         | Adapters                                                 | What for                                     |
-| ------------ | -------------------------------------------------------- | -------------------------------------------- |
-| `local`      | In memory, Postgres, Valkey and Mailpit                  | Fast everyday development, without AWS       |
-| `localstack` | AWS adapters against LocalStack, the local AWS simulator | Testing the AWS integration before deploying |
+| Mode         | Adapters                                                                                        | What for                                                                       |
+| ------------ | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| `local`      | In memory, Postgres, Valkey and Mailpit                                                         | Fast everyday development, without AWS                                         |
+| `localstack` | AWS adapters against LocalStack, the local AWS simulator                                        | Testing the AWS integration before deploying                                   |
+| emulator     | The built images against the `nt-emulator` stack, configured from the applied Terraform outputs | The simulated deploy, and demos that need replicas, a Valkey cluster or Lambda |
 
 The `local` Terraform environment applies `platform` (files, email and alarms, without compute) and `messaging` against LocalStack with the `node-template-local` prefix, to test the Terraform before AWS.
+
+**AWS emulator and simulated deploy**
+
+The emulator stack in `backend/infra/emulator` is the tool that stands between the mocked Terraform tests and a real account ([ADR 0049](adr/0049-aws-emulator-stack-and-simulated-deploy.md), [runbook](runbooks/emulator.md)). It is one compose project, `nt-emulator`, for Docker or Podman, driven by `pnpm nx run emulator:up|down|status|reset|env`.
+
+| Profile | Runs                                                                                                                                              | For                                                     |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| `light` | LocalStack, Moto, one PostgreSQL, a standalone Valkey                                                                                             | Tests and demos                                         |
+| `full`  | The light services, a PostgreSQL primary with logical WAL and a streaming replica, a three-node Valkey cluster, Lambda containers and OpenObserve | The simulated deploy, replicas, tenant moves and Lambda |
+
+- LocalStack serves what the services call at run time (SQS, SNS, S3, SES, Secrets Manager, KMS, Lambda and more); Moto serves the control plane at API level (EC2, RDS, ECS, ELBv2, ElastiCache, API Gateway v2, VPC Lattice). `endpoints.json` maps each AWS service to its emulator.
+- `coverage.json` classifies every Terraform resource type as emulated, API level or skipped, and a test fails on a type in no category. `drift.json` lists what an emulator does not read back or delete. `runtime.json` lists, with a reason each, the few values that differ from `dev`.
+- `pnpm nx run emulator:simulated-deploy` deploys the `dev` values with the pipeline's own `deploy-aws.sh`, unchanged Terraform and the real `db_bootstrap` handler: every stack in order, the one-off tasks, the five services from their `service-base` outputs (the `tasks` API as a Lambda), a second plan that must change nothing, `deploy-smoke`, a traces check, a rollback by digest, a restore drill and the destroy. It runs on the Raspberry Pi with rootless Podman and on a small EC2 with Docker.
+- The emulator proves the logic and replaces nothing on the real path ([ADR 0050](adr/0050-real-deploy-readiness-after-the-simulated-deploy.md)). It does not exercise IAM policies, VPC Lattice, CloudFront and its WAF, or the GitHub approvals; [first-deploy.md](runbooks/first-deploy.md) lists what only a real account can check.
+- **Planned, not built.** The services run on the Valkey cluster ([C3](plan/f12-infra-and-deployment.md#correction-cycles-2026-11-29-verdict)) with TLS to PostgreSQL and Valkey ([C4](plan/f12-infra-and-deployment.md#correction-cycles-2026-11-29-verdict)); a Lambda consumer handles a message ([C5](plan/f12-infra-and-deployment.md#correction-cycles-2026-11-29-verdict)); the run records the AWS actions that size the deploy policy ([C2](plan/f12-infra-and-deployment.md#correction-cycles-2026-11-29-verdict)); and [F12-21](plan/f12-infra-and-deployment.md#f12-21-staging-rehearsal-on-the-emulator-promotion-rollback-restore-drill-and-prod-preview-adr-0050) adds the staging rehearsal: promotion by digest to a second emulated account, rollback and roll forward, the restore drill and the `prod` preview.
 
 ## Quality and security
 
