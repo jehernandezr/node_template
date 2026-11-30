@@ -125,6 +125,31 @@
       }
     },
     {
+      "Sid": "KeyAliases",
+      "Effect": "Allow",
+      "Action": [
+        "kms:CreateAlias",
+        "kms:DeleteAlias",
+        "kms:UpdateAlias"
+      ],
+      "Resource": "arn:${partition}:kms:*:${account_id}:alias/${name_prefix}-*"
+    },
+    {
+      "Sid": "UnnamedCreates",
+      "Effect": "Allow",
+      "Action": [
+        "cloudfront:CreateDistribution",
+        "cloudfront:CreateOriginAccessControl",
+        "cloudfront:CreateOriginRequestPolicy",
+        "cloudfront:CreateResponseHeadersPolicy",
+        "ecs:DeregisterTaskDefinition",
+        "logs:CreateLogDelivery",
+        "logs:DeleteLogDelivery",
+        "logs:PutResourcePolicy"
+      ],
+      "Resource": "*"
+    },
+    {
       "Sid": "EventSourceMappings",
       "Effect": "Allow",
       "Action": [
@@ -162,13 +187,26 @@
       "Effect": "Allow",
       "Action": [
         "iam:CreateRole",
-        "iam:PutRolePolicy",
-        "iam:AttachRolePolicy"
+        "iam:PutRolePolicy"
       ],
       "Resource": "arn:${partition}:iam::${account_id}:role/${name_prefix}-*",
       "Condition": {
         "StringEquals": {
           "iam:PermissionsBoundary": "${boundary_arn}"
+        }
+      }
+    },
+    {
+      "Sid": "KnownPoliciesWithBoundary",
+      "Effect": "Allow",
+      "Action": "iam:AttachRolePolicy",
+      "Resource": "arn:${partition}:iam::${account_id}:role/${name_prefix}-*",
+      "Condition": {
+        "StringEquals": {
+          "iam:PermissionsBoundary": "${boundary_arn}"
+        },
+        "ArnLike": {
+          "iam:PolicyARN": ${jsonencode(attachable_policy_arns)}
         }
       }
     },

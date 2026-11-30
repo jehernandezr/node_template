@@ -98,7 +98,17 @@ locals {
     artifacts_kms_key_arn        = var.artifacts_kms_key_arn
     promotion_source_prefix      = coalesce(var.promotion_source_prefix, var.name_prefix)
     rotation_application_account = "297356786788"
+    attachable_policy_arns = concat(
+      ["arn:${local.partition}:iam::${local.account_id}:policy/${var.name_prefix}-*"],
+      [for name in local.attachable_aws_policies : "arn:${local.partition}:iam::aws:policy/${name}"],
+    )
   }
+
+  attachable_aws_policies = [
+    "AmazonECSInfrastructureRolePolicyForVpcLattice",
+    "service-role/AWSLambdaVPCAccessExecutionRole",
+    "service-role/AmazonECSTaskExecutionRolePolicy",
+  ]
 
   boundary_policy        = jsonencode(jsondecode(templatefile("${path.module}/policies/boundary.json.tftpl", local.policy_values)))
   deploy_pipeline_policy = jsonencode(jsondecode(templatefile("${path.module}/policies/deploy-pipeline.json.tftpl", local.policy_values)))

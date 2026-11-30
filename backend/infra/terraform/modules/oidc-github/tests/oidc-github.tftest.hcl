@@ -222,13 +222,34 @@ run "the_boundary_binds_every_role_the_pipeline_creates" {
 
   assert {
     condition = contains(jsondecode(aws_iam_policy.boundary.policy).Statement, {
-      Sid       = "DenyStackOutsideServerlessRepo"
+      Sid      = "DenyStackWithoutChangeSet"
+      Effect   = "Deny"
+      Action   = ["cloudformation:CreateStack", "cloudformation:UpdateStack", "cloudformation:CreateStackSet", "cloudformation:UpdateStackSet"]
+      Resource = "*"
+    })
+    error_message = "No pipeline role creates or updates a CloudFormation stack or stack set directly."
+  }
+
+  assert {
+    condition = contains(jsondecode(aws_iam_policy.boundary.policy).Statement, {
+      Sid       = "DenyChangeSetOutsideServerlessRepo"
       Effect    = "Deny"
-      Action    = ["cloudformation:CreateStack", "cloudformation:UpdateStack", "cloudformation:CreateChangeSet"]
+      Action    = "cloudformation:CreateChangeSet"
+      Resource  = "*"
+      Condition = { Bool = { "aws:ViaAWSService" = "false" } }
+    })
+    error_message = "A change set, which may create a role without the boundary, comes only from an AWS service: the Serverless Application Repository."
+  }
+
+  assert {
+    condition = contains(jsondecode(aws_iam_policy.boundary.policy).Statement, {
+      Sid       = "DenyTemplateOutsideServerlessRepo"
+      Effect    = "Deny"
+      Action    = "cloudformation:CreateChangeSet"
       Resource  = "*"
       Condition = { StringNotLike = { "cloudformation:TemplateUrl" = "https://awsserverlessrepo-changesets-*" } }
     })
-    error_message = "CloudFormation, which may create a role without the boundary, applies only templates of the Serverless Application Repository."
+    error_message = "A change set applies only a template of the Serverless Application Repository."
   }
 
   assert {
@@ -239,6 +260,80 @@ run "the_boundary_binds_every_role_the_pipeline_creates" {
       NotResource = "arn:aws:serverlessrepo:*:297356786788:applications/*"
     })
     error_message = "The Serverless Application Repository applies only the AWS rotation applications."
+  }
+}
+
+run "the_boundary_closes_the_iam_paths_around_it" {
+  command = plan
+
+  assert {
+    condition = alltrue([
+      for action in ["iam:CreateUser", "iam:AttachUserPolicy", "iam:PutUserPolicy", "iam:CreateGroup", "iam:AttachGroupPolicy", "iam:PutGroupPolicy", "iam:AddUserToGroup", "iam:CreateAccessKey", "iam:CreateLoginProfile", "iam:UpdateLoginProfile"] :
+      contains(one([for statement in jsondecode(aws_iam_policy.boundary.policy).Statement : statement.Action if statement.Sid == "DenyUsersGroupsAndKeys" && statement.Effect == "Deny" && statement.Resource == "*"]), action)
+    ])
+    error_message = "No role inside the boundary creates or empowers an IAM user, group, access key or login profile."
+  }
+
+  assert {
+    condition = contains(jsondecode(aws_iam_policy.boundary.policy).Statement, {
+      Sid         = "DenyPolicyVersionOutsidePrefix"
+      Effect      = "Deny"
+      Action      = ["iam:CreatePolicyVersion", "iam:SetDefaultPolicyVersion"]
+      NotResource = "arn:aws:iam::111111111111:policy/nt-dev-*"
+    })
+    error_message = "No role inside the boundary rewrites a policy outside its environment."
+  }
+
+  assert {
+    condition = contains(jsondecode(aws_iam_policy.boundary.policy).Statement, {
+      Sid         = "DenyRoleOutsidePrefix"
+      Effect      = "Deny"
+      Action      = ["iam:UpdateAssumeRolePolicy", "sts:AssumeRole"]
+      NotResource = "arn:aws:iam::111111111111:role/nt-dev-*"
+    })
+    error_message = "No role inside the boundary changes the trust of, or assumes, a role outside its environment."
+  }
+
+  assert {
+    condition = contains(jsondecode(aws_iam_policy.boundary.policy).Statement, {
+      Sid      = "DenyForeignManagedPolicy"
+      Effect   = "Deny"
+      Action   = "iam:AttachRolePolicy"
+      Resource = "*"
+      Condition = {
+        ArnNotLike = { "iam:PolicyARN" = [
+          "arn:aws:iam::111111111111:policy/nt-dev-*",
+          "arn:aws:iam::aws:policy/AmazonECSInfrastructureRolePolicyForVpcLattice",
+          "arn:aws:iam::aws:policy/service-role/AWSLambdaVPCAccessExecutionRole",
+          "arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy",
+        ] }
+        "ForAllValues:StringNotEquals" = { "aws:CalledVia" = "cloudformation.amazonaws.com" }
+      }
+    })
+    error_message = "A role inside the boundary attaches only the policies of its environment and the AWS managed ones the stacks name."
+  }
+
+  assert {
+    condition = one([for statement in jsondecode(aws_iam_policy.deploy.policy).Statement : statement.Condition if statement.Sid == "KnownPoliciesWithBoundary"]) == {
+      StringEquals = { "iam:PermissionsBoundary" = "arn:aws:iam::111111111111:policy/nt-dev-github-boundary" }
+      ArnLike = { "iam:PolicyARN" = [
+        "arn:aws:iam::111111111111:policy/nt-dev-*",
+        "arn:aws:iam::aws:policy/AmazonECSInfrastructureRolePolicyForVpcLattice",
+        "arn:aws:iam::aws:policy/service-role/AWSLambdaVPCAccessExecutionRole",
+        "arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy",
+      ] }
+    }
+    error_message = "The deploy role attaches a policy only to a role with the boundary and only a policy of the environment or a named AWS managed one."
+  }
+
+  assert {
+    condition = contains(jsondecode(aws_iam_policy.deploy.policy).Statement, {
+      Sid      = "KeyAliases"
+      Effect   = "Allow"
+      Action   = ["kms:CreateAlias", "kms:DeleteAlias", "kms:UpdateAlias"]
+      Resource = "arn:aws:kms:*:111111111111:alias/nt-dev-*"
+    })
+    error_message = "The deploy role manages the key aliases of its environment, which carry no tag."
   }
 }
 

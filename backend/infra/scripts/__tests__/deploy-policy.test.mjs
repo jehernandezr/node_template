@@ -5,7 +5,10 @@ import { describe, it } from 'node:test';
 import {
   AwsActionNames,
   DeployActions,
+  DeployRequests,
   IamPolicyEvaluator,
+  IamReference,
+  IamRequest,
   PolicyTemplate,
   ProviderLogCalls,
 } from '../aws-actions.mjs';
@@ -38,6 +41,12 @@ const VALUES = {
   artifacts_kms_key_arn: 'arn:aws:kms:us-east-1:111111111111:key/artifacts',
   promotion_source_prefix: 'node-template-dev',
   rotation_application_account: '297356786788',
+  attachable_policy_arns: [
+    'arn:aws:iam::111111111111:policy/node-template-dev-*',
+    'arn:aws:iam::aws:policy/AmazonECSInfrastructureRolePolicyForVpcLattice',
+    'arn:aws:iam::aws:policy/service-role/AWSLambdaVPCAccessExecutionRole',
+    'arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy',
+  ],
 };
 
 /** The deploy policies and the boundary of the oidc-github module, rendered with sample values. */
@@ -68,11 +77,32 @@ class RenderedPolicies {
     );
   }
 
+  /**
+   * Whether a principal may make a request: its identity policies permit it and the boundary does too.
+   * @param {IamPolicyEvaluator} identity The identity policies.
+   * @param {IamRequest} request The request.
+   * @returns {boolean} True when permitted.
+   */
+  permits(identity, request) {
+    return (
+      identity.permits(request) &&
+      new IamPolicyEvaluator([this.boundary]).permits(request)
+    );
+  }
+
   /** @returns {IamPolicyEvaluator} The identity policies of the deploy role. */
   identity() {
     return new IamPolicyEvaluator([this.pipeline, this.stacks]);
   }
 }
+
+const ADMINISTRATOR = new IamPolicyEvaluator([
+  { Statement: [{ Effect: 'Allow', Action: '*', Resource: '*' }] },
+]);
+const ADMINISTRATOR_ACCESS = 'arn:aws:iam::aws:policy/AdministratorAccess';
+const ACCOUNT_ROLE =
+  'arn:aws:iam::111111111111:role/OrganizationAccountAccessRole';
+const PREFIX_ROLE = 'arn:aws:iam::111111111111:role/node-template-dev-escalate';
 
 /** Every `.tf` file under a folder. */
 const terraformFiles = (folder) =>
@@ -82,6 +112,12 @@ const terraformFiles = (folder) =>
 
 const actions = DeployActions.read(ROOT);
 const policies = new RenderedPolicies();
+const reference = IamReference.read(ROOT);
+const requests = new DeployRequests(
+  reference,
+  actions.document.requests,
+  VALUES,
+);
 
 describe('ProviderLogCalls', () => {
   it('reads each rpc.method of a provider log once, quoted or not', () => {
@@ -152,6 +188,188 @@ describe('IamPolicyEvaluator', () => {
     assert.equal(evaluator.allows('iam:CreateUser'), false);
     assert.equal(evaluator.allows('iam:CreateRole'), true);
     assert.equal(evaluator.without('iam:*').allows('iam:CreateRole'), false);
+  });
+});
+
+describe('IamPolicyEvaluator.permits', () => {
+  const evaluator = new IamPolicyEvaluator([
+    {
+      Statement: [
+        {
+          Effect: 'Allow',
+          Action: 'kms:*',
+          Resource: '*',
+          Condition: { StringEquals: { 'aws:ResourceTag/NamePrefix': 'nt' } },
+        },
+        {
+          Effect: 'Allow',
+          Action: 's3:*',
+          Resource: 'arn:aws:s3:::nt-*',
+        },
+        {
+          Effect: 'Deny',
+          Action: 's3:DeleteBucket',
+          NotResource: 'arn:aws:s3:::nt-keep',
+          Condition: {
+            'ForAllValues:StringNotEquals': {
+              'aws:CalledVia': 'cloudformation.amazonaws.com',
+            },
+          },
+        },
+        {
+          Effect: 'Deny',
+          Action: 's3:PutObject',
+          Resource: '*',
+          Condition: { Bool: { 'aws:ViaAWSService': 'false' } },
+        },
+      ],
+    },
+  ]);
+
+  it('needs the tag a statement asks for on the resource', () => {
+    assert.equal(
+      evaluator.permits(
+        new IamRequest('kms:CreateAlias', 'arn:aws:kms:r:1:key/k', {
+          'aws:ResourceTag/NamePrefix': 'nt',
+        }),
+      ),
+      true,
+    );
+    assert.equal(
+      evaluator.permits(
+        new IamRequest('kms:CreateAlias', 'arn:aws:kms:r:1:alias/nt-a'),
+      ),
+      false,
+    );
+  });
+
+  it('matches resources with their case and honors NotResource and the set qualifiers', () => {
+    assert.equal(
+      evaluator.permits(new IamRequest('s3:ListBucket', 'arn:aws:s3:::nt-a')),
+      true,
+    );
+    assert.equal(
+      evaluator.permits(new IamRequest('s3:ListBucket', 'arn:aws:s3:::NT-a')),
+      false,
+    );
+    assert.equal(
+      evaluator.permits(new IamRequest('s3:DeleteBucket', 'arn:aws:s3:::nt-a')),
+      false,
+    );
+    assert.equal(
+      evaluator.permits(
+        new IamRequest('s3:DeleteBucket', 'arn:aws:s3:::nt-a', {
+          'aws:CalledVia': ['cloudformation.amazonaws.com'],
+        }),
+      ),
+      true,
+    );
+    assert.equal(
+      evaluator.permits(
+        new IamRequest('s3:DeleteBucket', 'arn:aws:s3:::nt-keep'),
+      ),
+      true,
+    );
+  });
+
+  it('holds a negated operator on a missing key and a Bool on the value of the request', () => {
+    assert.equal(
+      evaluator.permits(new IamRequest('s3:PutObject', 'arn:aws:s3:::nt-a/o')),
+      true,
+    );
+    assert.equal(
+      evaluator.permits(
+        new IamRequest('s3:PutObject', 'arn:aws:s3:::nt-a/o', {
+          'aws:ViaAWSService': 'false',
+        }),
+      ),
+      false,
+    );
+  });
+
+  it('fails on an operator it does not model', () => {
+    const unknown = new IamPolicyEvaluator([
+      {
+        Statement: [
+          {
+            Effect: 'Allow',
+            Action: '*',
+            Resource: '*',
+            Condition: { NumericLessThan: { 'aws:MultiFactorAuthAge': '1' } },
+          },
+        ],
+      },
+    ]);
+    assert.throws(
+      () => unknown.permits(new IamRequest('s3:GetObject', '*')),
+      /NumericLessThan is not modeled/,
+    );
+  });
+});
+
+describe('IamReference', () => {
+  const services = {
+    kms: {
+      Actions: [
+        {
+          Name: 'CreateAlias',
+          Resources: [{ Name: 'alias' }, { Name: 'key' }],
+        },
+        {
+          Name: 'CreateKey',
+          ActionConditionKeys: ['aws:RequestTag/${TagKey}'],
+        },
+      ],
+      Resources: [
+        {
+          Name: 'alias',
+          ARNFormats: [
+            'arn:${Partition}:kms:${Region}:${Account}:alias/${Alias}',
+          ],
+        },
+        {
+          Name: 'key',
+          ARNFormats: [
+            'arn:${Partition}:kms:${Region}:${Account}:key/${KeyId}',
+          ],
+          ConditionKeys: ['aws:ResourceTag/${TagKey}'],
+        },
+      ],
+    },
+  };
+
+  it('keeps the resource types, their tags and the request tags of each action', () => {
+    assert.deepEqual(
+      IamReference.extract(services, ['kms:CreateKey', 'kms:createalias'])
+        .document,
+      {
+        actions: {
+          'kms:CreateKey': { requestTags: true, resources: [] },
+          'kms:createalias': {
+            requestTags: false,
+            resources: [
+              {
+                type: 'alias',
+                arn: 'arn:${Partition}:kms:${Region}:${Account}:alias/${Alias}',
+                taggable: false,
+              },
+              {
+                type: 'key',
+                arn: 'arn:${Partition}:kms:${Region}:${Account}:key/${KeyId}',
+                taggable: true,
+              },
+            ],
+          },
+        },
+      },
+    );
+  });
+
+  it('names every action the reference does not list', () => {
+    assert.throws(
+      () => IamReference.extract(services, ['kms:Nope', 'sqs:SendMessage']),
+      /no action kms:Nope, sqs:SendMessage/,
+    );
   });
 });
 
@@ -307,5 +525,181 @@ describe('deploy policy', () => {
         .map(({ name }) => name),
       [],
     );
+  });
+
+  it('has the resource types of every action and a reason for every request it shapes', () => {
+    for (const action of actions.all().keys()) {
+      const entry = reference.entry(action);
+      const override = actions.document.requests[action] ?? {};
+      const types = entry.resources.map(({ type }) => type);
+      for (const type of [
+        ...Object.keys(override.arns ?? {}),
+        ...(override.skip ?? []),
+      ]) {
+        assert.ok(types.includes(type), `${action} has no resource ${type}`);
+      }
+    }
+    for (const [action, override] of Object.entries(
+      actions.document.requests,
+    )) {
+      assert.ok(actions.all().has(action), `${action} is not a deploy action`);
+      assert.ok(override.reason.length > 0, action);
+    }
+  });
+
+  it('lets the deploy role make every request of its stacks, on their resources and with their tags', () => {
+    const identity = policies.identity();
+    const denied = [...actions.all()].flatMap(([action, source]) =>
+      requests
+        .of(action)
+        .filter((request) => !policies.permits(identity, request))
+        .map((request) => `${action} on ${request.resource} (${source})`),
+    );
+
+    assert.deepEqual(denied, []);
+  });
+
+  it('lets the stacks attach every AWS managed policy they name and no other', () => {
+    const named = [
+      ...new Set(
+        terraformFiles(TERRAFORM)
+          .filter(
+            (file) =>
+              !file.includes('/modules/oidc-github/') &&
+              !file.includes('/tests/'),
+          )
+          .flatMap((file) =>
+            [
+              ...readFileSync(file, 'utf8').matchAll(
+                /"arn:\$\{[^}]+\}:iam::aws:policy\/([\w/-]+)"/g,
+              ),
+            ].map((match) => `arn:aws:iam::aws:policy/${match[1]}`),
+          ),
+      ),
+    ];
+    const attach = (policy) =>
+      new IamRequest('iam:AttachRolePolicy', PREFIX_ROLE, {
+        'iam:PermissionsBoundary': VALUES.boundary_arn,
+        'iam:PolicyARN': policy,
+      });
+
+    assert.ok(named.length >= 3);
+    for (const policy of named) {
+      assert.equal(
+        policies.permits(policies.identity(), attach(policy)),
+        true,
+        policy,
+      );
+    }
+    assert.equal(
+      policies.permits(policies.identity(), attach(ADMINISTRATOR_ACCESS)),
+      false,
+    );
+    assert.equal(
+      policies.permits(ADMINISTRATOR, attach(ADMINISTRATOR_ACCESS)),
+      false,
+    );
+  });
+
+  it('keeps a role with AdministratorAccess inside the boundary from IAM users, groups, keys and foreign roles', () => {
+    const user = 'arn:aws:iam::111111111111:user/escalate';
+    const group = 'arn:aws:iam::111111111111:group/escalate';
+    const escalations = [
+      ['iam:CreateUser', user],
+      ['iam:UpdateUser', user],
+      ['iam:AttachUserPolicy', user],
+      ['iam:PutUserPolicy', user],
+      ['iam:CreateAccessKey', user],
+      ['iam:UpdateAccessKey', user],
+      ['iam:CreateLoginProfile', user],
+      ['iam:UpdateLoginProfile', user],
+      ['iam:CreateGroup', group],
+      ['iam:AttachGroupPolicy', group],
+      ['iam:PutGroupPolicy', group],
+      ['iam:AddUserToGroup', group],
+      ['iam:CreatePolicyVersion', 'arn:aws:iam::111111111111:policy/foreign'],
+      [
+        'iam:SetDefaultPolicyVersion',
+        'arn:aws:iam::111111111111:policy/foreign',
+      ],
+      ['iam:UpdateAssumeRolePolicy', ACCOUNT_ROLE],
+      ['sts:AssumeRole', ACCOUNT_ROLE],
+    ];
+
+    assert.deepEqual(
+      escalations.filter(([action, resource]) =>
+        policies.permits(ADMINISTRATOR, new IamRequest(action, resource)),
+      ),
+      [],
+    );
+    for (const [action] of escalations.slice(0, 12)) {
+      assert.equal(policies.allows(ADMINISTRATOR, action), false, action);
+    }
+    assert.equal(
+      policies.permits(
+        ADMINISTRATOR,
+        new IamRequest(
+          'iam:CreatePolicyVersion',
+          'arn:aws:iam::111111111111:policy/node-template-dev-service',
+        ),
+      ),
+      true,
+    );
+  });
+
+  it('lets CloudFormation run only change sets the Serverless Application Repository creates from its templates', () => {
+    const stack =
+      'arn:aws:cloudformation:us-east-1:111111111111:stack/serverlessrepo-node-template-dev-db-rotation/1';
+    const repository = {
+      'aws:ViaAWSService': 'true',
+      'aws:CalledVia': ['serverlessrepo.amazonaws.com'],
+      'cloudformation:TemplateUrl':
+        'https://awsserverlessrepo-changesets-1a2b.s3.amazonaws.com/t.yaml',
+    };
+    const changeSet = (context) =>
+      policies.permits(
+        policies.identity(),
+        new IamRequest('cloudformation:CreateChangeSet', stack, context),
+      );
+
+    assert.equal(changeSet(repository), true);
+    assert.equal(
+      changeSet({
+        ...repository,
+        'aws:ViaAWSService': 'false',
+        'aws:CalledVia': [],
+      }),
+      false,
+    );
+    assert.equal(
+      changeSet({
+        ...repository,
+        'cloudformation:TemplateUrl':
+          'https://attacker.s3.amazonaws.com/t.yaml',
+      }),
+      false,
+    );
+    for (const action of [
+      'cloudformation:CreateStack',
+      'cloudformation:UpdateStack',
+    ]) {
+      assert.equal(policies.allows(ADMINISTRATOR, action), false, action);
+    }
+  });
+
+  it('lets CloudFormation create the rotation role without the boundary and nothing else do it', () => {
+    const role =
+      'arn:aws:iam::111111111111:role/serverlessrepo-node-template-dev-db-rotation-Role-1';
+    const create = (context) =>
+      policies.permits(
+        policies.identity(),
+        new IamRequest('iam:CreateRole', role, context),
+      );
+
+    assert.equal(
+      create({ 'aws:CalledVia': ['cloudformation.amazonaws.com'] }),
+      true,
+    );
+    assert.equal(create({}), false);
   });
 });

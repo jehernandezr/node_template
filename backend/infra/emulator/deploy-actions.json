@@ -821,7 +821,6 @@
         "acm:ListCertificates",
         "cloudfront:AssociateAlias",
         "cloudfront:CreateDistribution",
-        "cloudfront:CreateDistributionWithTags",
         "cloudfront:DeleteDistribution",
         "cloudfront:GetDistribution",
         "cloudfront:GetDistributionConfig",
@@ -907,6 +906,10 @@
       ],
       "reason": "Create, read, change the members, tag and delete of the user group."
     },
+    "aws_kms_alias": {
+      "actions": ["kms:UpdateAlias"],
+      "reason": "A replaced key keeps its alias, which the provider moves to the new key in place; no recorded run replaced a key."
+    },
     "aws_lambda_event_source_mapping": {
       "actions": [
         "lambda:CreateEventSourceMapping",
@@ -941,7 +944,6 @@
         "cloudformation:ExecuteChangeSet",
         "cloudformation:GetTemplate",
         "cloudformation:ListStackResources",
-        "cloudformation:UpdateStack",
         "ec2:DescribeSecurityGroups",
         "ec2:DescribeSubnets",
         "ec2:DescribeVpcs",
@@ -970,7 +972,7 @@
         "serverlessrepo:GetApplication",
         "serverlessrepo:GetCloudFormationTemplate"
       ],
-      "reason": "CloudFormation applies the rotation application with the caller's credentials: its function and the function role, which the boundary admits only through CloudFormation and only from the AWS rotation applications."
+      "reason": "Terraform asks the Serverless Application Repository for a change set of the AWS rotation application, which CloudFormation creates and executes with the caller's credentials: the function and its role, which the boundary admits only through CloudFormation and only from the AWS rotation applications. No call creates or updates a stack directly."
     },
     "aws_sesv2_configuration_set": {
       "actions": [
@@ -1121,6 +1123,83 @@
         "s3:PutObject"
       ],
       "reason": "The S3 backend reads and writes the state objects and their lock files with the state key, outside the provider log."
+    }
+  },
+  "requests": {
+    "apigateway:GET": {
+      "skip": ["Account", "Tags"],
+      "reason": "The stacks read their APIs, stages, routes, integrations, authorizers and VPC links, which carry the tag; no call reads the account settings or the tags path."
+    },
+    "cloudformation:CreateChangeSet": {
+      "arns": {
+        "stack": "arn:${Partition}:cloudformation:${Region}:${Account}:stack/serverlessrepo-${StackName}/${Id}"
+      },
+      "context": {
+        "aws:ViaAWSService": "true",
+        "aws:CalledVia": ["serverlessrepo.amazonaws.com"],
+        "cloudformation:TemplateUrl": "https://awsserverlessrepo-changesets-sample.s3.amazonaws.com/template.yaml"
+      },
+      "reason": "The Serverless Application Repository creates the change set of the rotation stack, serverlessrepo-<name>, with the caller's credentials and a template of its own bucket."
+    },
+    "iam:AttachRolePolicy": {
+      "context": {
+        "iam:PolicyARN": "arn:${Partition}:iam::aws:policy/service-role/AWSLambdaVPCAccessExecutionRole"
+      },
+      "reason": "The stacks attach their own policies and a few AWS managed ones; deploy-policy.test.mjs checks each managed one they name."
+    },
+    "iam:DetachRolePolicy": {
+      "context": {
+        "iam:PolicyARN": "arn:${Partition}:iam::aws:policy/service-role/AWSLambdaVPCAccessExecutionRole"
+      },
+      "reason": "The destroy detaches the policies the apply attached."
+    },
+    "iam:CreateOpenIDConnectProvider": {
+      "arns": {
+        "oidc-provider": "arn:${Partition}:iam::${Account}:oidc-provider/token.actions.githubusercontent.com"
+      },
+      "reason": "The global stack creates the GitHub provider, named after its host."
+    },
+    "iam:DeleteOpenIDConnectProvider": {
+      "arns": {
+        "oidc-provider": "arn:${Partition}:iam::${Account}:oidc-provider/token.actions.githubusercontent.com"
+      },
+      "reason": "The destroy of the global stack removes the GitHub provider."
+    },
+    "iam:CreateServiceLinkedRole": {
+      "arns": {
+        "role": "arn:${Partition}:iam::${Account}:role/aws-service-role/ecs.application-autoscaling.amazonaws.com/AWSServiceRoleForApplicationAutoScaling_ECSService"
+      },
+      "reason": "Service-linked roles live under aws-service-role with names AWS chooses."
+    },
+    "lambda:CreateEventSourceMapping": {
+      "context": {
+        "lambda:FunctionArn": "arn:${Partition}:lambda:${Region}:${Account}:function:${FunctionName}"
+      },
+      "reason": "A mapping names the function of the stack it feeds."
+    },
+    "serverlessrepo:CreateCloudFormationChangeSet": {
+      "arns": {
+        "applications": "arn:${Partition}:serverlessrepo:${Region}:297356786788:applications/SecretsManagerRDSPostgreSQLRotationSingleUser"
+      },
+      "reason": "The rotation application belongs to the AWS account of the Serverless Application Repository."
+    },
+    "serverlessrepo:CreateCloudFormationTemplate": {
+      "arns": {
+        "applications": "arn:${Partition}:serverlessrepo:${Region}:297356786788:applications/SecretsManagerRDSPostgreSQLRotationSingleUser"
+      },
+      "reason": "The rotation application belongs to the AWS account of the Serverless Application Repository."
+    },
+    "serverlessrepo:GetApplication": {
+      "arns": {
+        "applications": "arn:${Partition}:serverlessrepo:${Region}:297356786788:applications/SecretsManagerRDSPostgreSQLRotationSingleUser"
+      },
+      "reason": "The rotation application belongs to the AWS account of the Serverless Application Repository."
+    },
+    "serverlessrepo:GetCloudFormationTemplate": {
+      "arns": {
+        "applications": "arn:${Partition}:serverlessrepo:${Region}:297356786788:applications/SecretsManagerRDSPostgreSQLRotationSingleUser"
+      },
+      "reason": "The rotation application belongs to the AWS account of the Serverless Application Repository."
     }
   }
 }

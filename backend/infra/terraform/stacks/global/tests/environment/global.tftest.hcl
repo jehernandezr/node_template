@@ -56,11 +56,22 @@ run "the_pipeline_roles_have_their_trusts_deploy_policy_and_boundary" {
     condition = contains(jsondecode(module.oidc_github.deploy_policy).Statement, {
       Sid       = "RolesWithBoundary"
       Effect    = "Allow"
-      Action    = ["iam:CreateRole", "iam:PutRolePolicy", "iam:AttachRolePolicy"]
+      Action    = ["iam:CreateRole", "iam:PutRolePolicy"]
       Resource  = "arn:aws:iam::123456789012:role/${var.name_prefix}-*"
       Condition = { StringEquals = { "iam:PermissionsBoundary" = "arn:aws:iam::123456789012:policy/${var.name_prefix}-github-boundary" } }
     })
     error_message = "The deploy policy creates roles of the environment only with the boundary."
+  }
+
+  assert {
+    condition = [
+      one([for statement in jsondecode(module.oidc_github.deploy_policy).Statement : statement.Condition.ArnLike["iam:PolicyARN"] if statement.Sid == "KnownPoliciesWithBoundary"]),
+      one([for statement in jsondecode(module.oidc_github.boundary_policy).Statement : statement.Condition.ArnNotLike["iam:PolicyARN"] if statement.Sid == "DenyForeignManagedPolicy"]),
+      ] == [for _ in range(2) : concat(
+        ["arn:aws:iam::123456789012:policy/${var.name_prefix}-*"],
+        [for name in ["AmazonECSInfrastructureRolePolicyForVpcLattice", "service-role/AWSLambdaVPCAccessExecutionRole", "service-role/AmazonECSTaskExecutionRolePolicy"] : "arn:aws:iam::aws:policy/${name}"],
+    )]
+    error_message = "The deploy policy and the boundary let a role get only the policies of the environment and the AWS managed ones the stacks name."
   }
 
   assert {
@@ -75,10 +86,10 @@ run "the_pipeline_roles_have_their_trusts_deploy_policy_and_boundary" {
 
   assert {
     condition = alltrue([
-      for sid in ["DenyRoleWithoutBoundary", "DenyBoundaryRemoval", "DenyPassRoleOutsidePrefix"] :
+      for sid in ["DenyRoleWithoutBoundary", "DenyBoundaryRemoval", "DenyPassRoleOutsidePrefix", "DenyForeignManagedPolicy", "DenyUsersGroupsAndKeys", "DenyRoleOutsidePrefix", "DenyPolicyVersionOutsidePrefix"] :
       contains([for statement in jsondecode(module.oidc_github.boundary_policy).Statement : statement.Sid if statement.Effect == "Deny"], sid)
     ])
-    error_message = "The boundary binds every role the deploy creates, keeps its boundary and passes only the environment roles."
+    error_message = "The boundary binds every role the deploy creates, keeps its boundary, passes and trusts only the environment roles, and creates no IAM user, group or key."
   }
 
   assert {

@@ -1,0 +1,6139 @@
+{
+  "actions": {
+    "acm:DeleteCertificate": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "certificate",
+          "arn": "arn:${Partition}:acm:${Region}:${Account}:certificate/${CertificateId}",
+          "taggable": true
+        }
+      ]
+    },
+    "acm:DescribeCertificate": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "certificate",
+          "arn": "arn:${Partition}:acm:${Region}:${Account}:certificate/${CertificateId}",
+          "taggable": true
+        }
+      ]
+    },
+    "acm:ListCertificates": {
+      "requestTags": false,
+      "resources": []
+    },
+    "acm:ListTagsForCertificate": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "certificate",
+          "arn": "arn:${Partition}:acm:${Region}:${Account}:certificate/${CertificateId}",
+          "taggable": true
+        }
+      ]
+    },
+    "acm:RequestCertificate": {
+      "requestTags": true,
+      "resources": []
+    },
+    "apigateway:DELETE": {
+      "requestTags": true,
+      "resources": [
+        {
+          "type": "AccessLogSettings",
+          "arn": "arn:${Partition}:apigateway:${Region}::/apis/${ApiId}/stages/${StageName}/accesslogsettings",
+          "taggable": true
+        },
+        {
+          "type": "Api",
+          "arn": "arn:${Partition}:apigateway:${Region}::/apis/${ApiId}",
+          "taggable": true
+        },
+        {
+          "type": "ApiKey",
+          "arn": "arn:${Partition}:apigateway:${Region}::/apikeys/${ApiKeyId}",
+          "taggable": true
+        },
+        {
+          "type": "ApiMapping",
+          "arn": "arn:${Partition}:apigateway:${Region}::/domainnames/${DomainName}/apimappings/${ApiMappingId}",
+          "taggable": true
+        },
+        {
+          "type": "Authorizer",
+          "arn": "arn:${Partition}:apigateway:${Region}::/apis/${ApiId}/authorizers/${AuthorizerId}",
+          "taggable": true
+        },
+        {
+          "type": "AuthorizersCache",
+          "arn": "arn:${Partition}:apigateway:${Region}::/apis/${ApiId}/stages/${StageName}/cache/authorizers",
+          "taggable": true
+        },
+        {
+          "type": "BasePathMapping",
+          "arn": "arn:${Partition}:apigateway:${Region}::/domainnames/${DomainName}/basepathmappings/${BasePath}",
+          "taggable": true
+        },
+        {
+          "type": "ClientCertificate",
+          "arn": "arn:${Partition}:apigateway:${Region}::/clientcertificates/${ClientCertificateId}",
+          "taggable": true
+        },
+        {
+          "type": "Cors",
+          "arn": "arn:${Partition}:apigateway:${Region}::/apis/${ApiId}/cors",
+          "taggable": true
+        },
+        {
+          "type": "Deployment",
+          "arn": "arn:${Partition}:apigateway:${Region}::/apis/${ApiId}/deployments/${DeploymentId}",
+          "taggable": true
+        },
+        {
+          "type": "DocumentationPart",
+          "arn": "arn:${Partition}:apigateway:${Region}::/restapis/${RestApiId}/documentation/parts/${DocumentationPartId}",
+          "taggable": true
+        },
+        {
+          "type": "DocumentationVersion",
+          "arn": "arn:${Partition}:apigateway:${Region}::/restapis/${RestApiId}/documentation/versions/${DocumentationVersionId}",
+          "taggable": true
+        },
+        {
+          "type": "DomainName",
+          "arn": "arn:${Partition}:apigateway:${Region}::/domainnames/${DomainName}",
+          "taggable": true
+        },
+        {
+          "type": "DomainNameAccessAssociation",
+          "arn": "arn:${Partition}:apigateway:${Region}:${Account}:/domainnameaccessassociations/domainname/${DomainName}/${SourceType}/${SourceId}",
+          "taggable": false
+        },
+        {
+          "type": "GatewayResponse",
+          "arn": "arn:${Partition}:apigateway:${Region}::/restapis/${RestApiId}/gatewayresponses/${ResponseType}",
+          "taggable": true
+        },
+        {
+          "type": "Integration",
+          "arn": "arn:${Partition}:apigateway:${Region}::/apis/${ApiId}/integrations/${IntegrationId}",
+          "taggable": true
+        },
+        {
+          "type": "IntegrationResponse",
+          "arn": "arn:${Partition}:apigateway:${Region}::/apis/${ApiId}/integrations/${IntegrationId}/integrationresponses/${IntegrationResponseId}",
+          "taggable": true
+        },
+        {
+          "type": "Method",
+          "arn": "arn:${Partition}:apigateway:${Region}::/restapis/${RestApiId}/resources/${ResourceId}/methods/${HttpMethodType}",
+          "taggable": true
+        },
+        {
+          "type": "MethodResponse",
+          "arn": "arn:${Partition}:apigateway:${Region}::/restapis/${RestApiId}/resources/${ResourceId}/methods/${HttpMethodType}/responses/${StatusCode}",
+          "taggable": true
+        },
+        {
+          "type": "Model",
+          "arn": "arn:${Partition}:apigateway:${Region}::/apis/${ApiId}/models/${ModelId}",
+          "taggable": true
+        },
+        {
+          "type": "PrivateBasePathMapping",
+          "arn": "arn:${Partition}:apigateway:${Region}::/domainnames/${DomainName}+${DomainIdentifier}/basepathmappings/${BasePath}",
+          "taggable": true
+        },
+        {
+          "type": "PrivateDomainName",
+          "arn": "arn:${Partition}:apigateway:${Region}:${Account}:/domainnames/${DomainName}+${DomainIdentifier}",
+          "taggable": true
+        },
+        {
+          "type": "RequestValidator",
+          "arn": "arn:${Partition}:apigateway:${Region}::/restapis/${RestApiId}/requestvalidators/${RequestValidatorId}",
+          "taggable": true
+        },
+        {
+          "type": "Resource",
+          "arn": "arn:${Partition}:apigateway:${Region}::/restapis/${RestApiId}/resources/${ResourceId}",
+          "taggable": true
+        },
+        {
+          "type": "RestApi",
+          "arn": "arn:${Partition}:apigateway:${Region}::/restapis/${RestApiId}",
+          "taggable": true
+        },
+        {
+          "type": "Route",
+          "arn": "arn:${Partition}:apigateway:${Region}::/apis/${ApiId}/routes/${RouteId}",
+          "taggable": true
+        },
+        {
+          "type": "RouteRequestParameter",
+          "arn": "arn:${Partition}:apigateway:${Region}::/apis/${ApiId}/routes/${RouteId}/requestparameters/${RequestParameterKey}",
+          "taggable": true
+        },
+        {
+          "type": "RouteResponse",
+          "arn": "arn:${Partition}:apigateway:${Region}::/apis/${ApiId}/routes/${RouteId}/routeresponses/${RouteResponseId}",
+          "taggable": true
+        },
+        {
+          "type": "RouteSettings",
+          "arn": "arn:${Partition}:apigateway:${Region}::/apis/${ApiId}/stages/${StageName}/routesettings/${RouteKey}",
+          "taggable": true
+        },
+        {
+          "type": "Stage",
+          "arn": "arn:${Partition}:apigateway:${Region}::/apis/${ApiId}/stages/${StageName}",
+          "taggable": true
+        },
+        {
+          "type": "Tags",
+          "arn": "arn:${Partition}:apigateway:${Region}::/tags/${UrlEncodedResourceARN}",
+          "taggable": false
+        },
+        {
+          "type": "Template",
+          "arn": "arn:${Partition}:apigateway:${Region}::/restapis/models/${ModelName}/template",
+          "taggable": true
+        },
+        {
+          "type": "UsagePlan",
+          "arn": "arn:${Partition}:apigateway:${Region}::/usageplans/${UsagePlanId}",
+          "taggable": true
+        },
+        {
+          "type": "UsagePlanKey",
+          "arn": "arn:${Partition}:apigateway:${Region}::/usageplans/${UsagePlanId}/keys/${Id}",
+          "taggable": true
+        },
+        {
+          "type": "VpcLink",
+          "arn": "arn:${Partition}:apigateway:${Region}::/vpclinks/${VpcLinkId}",
+          "taggable": true
+        }
+      ]
+    },
+    "apigateway:GET": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "AccessLogSettings",
+          "arn": "arn:${Partition}:apigateway:${Region}::/apis/${ApiId}/stages/${StageName}/accesslogsettings",
+          "taggable": true
+        },
+        {
+          "type": "Account",
+          "arn": "arn:${Partition}:apigateway:${Region}::/account",
+          "taggable": false
+        },
+        {
+          "type": "Api",
+          "arn": "arn:${Partition}:apigateway:${Region}::/apis/${ApiId}",
+          "taggable": true
+        },
+        {
+          "type": "ApiKey",
+          "arn": "arn:${Partition}:apigateway:${Region}::/apikeys/${ApiKeyId}",
+          "taggable": true
+        },
+        {
+          "type": "ApiKeys",
+          "arn": "arn:${Partition}:apigateway:${Region}::/apikeys",
+          "taggable": true
+        },
+        {
+          "type": "ApiMapping",
+          "arn": "arn:${Partition}:apigateway:${Region}::/domainnames/${DomainName}/apimappings/${ApiMappingId}",
+          "taggable": true
+        },
+        {
+          "type": "ApiMappings",
+          "arn": "arn:${Partition}:apigateway:${Region}::/domainnames/${DomainName}/apimappings",
+          "taggable": true
+        },
+        {
+          "type": "Apis",
+          "arn": "arn:${Partition}:apigateway:${Region}::/apis",
+          "taggable": true
+        },
+        {
+          "type": "Authorizer",
+          "arn": "arn:${Partition}:apigateway:${Region}::/apis/${ApiId}/authorizers/${AuthorizerId}",
+          "taggable": true
+        },
+        {
+          "type": "Authorizers",
+          "arn": "arn:${Partition}:apigateway:${Region}::/apis/${ApiId}/authorizers",
+          "taggable": true
+        },
+        {
+          "type": "AuthorizersCache",
+          "arn": "arn:${Partition}:apigateway:${Region}::/apis/${ApiId}/stages/${StageName}/cache/authorizers",
+          "taggable": true
+        },
+        {
+          "type": "BasePathMapping",
+          "arn": "arn:${Partition}:apigateway:${Region}::/domainnames/${DomainName}/basepathmappings/${BasePath}",
+          "taggable": true
+        },
+        {
+          "type": "BasePathMappings",
+          "arn": "arn:${Partition}:apigateway:${Region}::/domainnames/${DomainName}/basepathmappings",
+          "taggable": true
+        },
+        {
+          "type": "ClientCertificate",
+          "arn": "arn:${Partition}:apigateway:${Region}::/clientcertificates/${ClientCertificateId}",
+          "taggable": true
+        },
+        {
+          "type": "ClientCertificates",
+          "arn": "arn:${Partition}:apigateway:${Region}::/clientcertificates",
+          "taggable": true
+        },
+        {
+          "type": "Cors",
+          "arn": "arn:${Partition}:apigateway:${Region}::/apis/${ApiId}/cors",
+          "taggable": true
+        },
+        {
+          "type": "Deployment",
+          "arn": "arn:${Partition}:apigateway:${Region}::/apis/${ApiId}/deployments/${DeploymentId}",
+          "taggable": true
+        },
+        {
+          "type": "Deployments",
+          "arn": "arn:${Partition}:apigateway:${Region}::/apis/${ApiId}/deployments",
+          "taggable": true
+        },
+        {
+          "type": "DocumentationPart",
+          "arn": "arn:${Partition}:apigateway:${Region}::/restapis/${RestApiId}/documentation/parts/${DocumentationPartId}",
+          "taggable": true
+        },
+        {
+          "type": "DocumentationParts",
+          "arn": "arn:${Partition}:apigateway:${Region}::/restapis/${RestApiId}/documentation/parts",
+          "taggable": true
+        },
+        {
+          "type": "DocumentationVersion",
+          "arn": "arn:${Partition}:apigateway:${Region}::/restapis/${RestApiId}/documentation/versions/${DocumentationVersionId}",
+          "taggable": true
+        },
+        {
+          "type": "DocumentationVersions",
+          "arn": "arn:${Partition}:apigateway:${Region}::/restapis/${RestApiId}/documentation/versions",
+          "taggable": true
+        },
+        {
+          "type": "DomainName",
+          "arn": "arn:${Partition}:apigateway:${Region}::/domainnames/${DomainName}",
+          "taggable": true
+        },
+        {
+          "type": "DomainNameAccessAssociations",
+          "arn": "arn:${Partition}:apigateway:${Region}:${Account}:/domainnameaccessassociations",
+          "taggable": true
+        },
+        {
+          "type": "DomainNames",
+          "arn": "arn:${Partition}:apigateway:${Region}::/domainnames",
+          "taggable": true
+        },
+        {
+          "type": "ExportedAPI",
+          "arn": "arn:${Partition}:apigateway:${Region}::/apis/${ApiId}/exports/${Specification}",
+          "taggable": true
+        },
+        {
+          "type": "GatewayResponse",
+          "arn": "arn:${Partition}:apigateway:${Region}::/restapis/${RestApiId}/gatewayresponses/${ResponseType}",
+          "taggable": true
+        },
+        {
+          "type": "GatewayResponses",
+          "arn": "arn:${Partition}:apigateway:${Region}::/restapis/${RestApiId}/gatewayresponses",
+          "taggable": true
+        },
+        {
+          "type": "Integration",
+          "arn": "arn:${Partition}:apigateway:${Region}::/apis/${ApiId}/integrations/${IntegrationId}",
+          "taggable": true
+        },
+        {
+          "type": "IntegrationResponse",
+          "arn": "arn:${Partition}:apigateway:${Region}::/apis/${ApiId}/integrations/${IntegrationId}/integrationresponses/${IntegrationResponseId}",
+          "taggable": true
+        },
+        {
+          "type": "IntegrationResponses",
+          "arn": "arn:${Partition}:apigateway:${Region}::/apis/${ApiId}/integrations/${IntegrationId}/integrationresponses",
+          "taggable": true
+        },
+        {
+          "type": "Integrations",
+          "arn": "arn:${Partition}:apigateway:${Region}::/apis/${ApiId}/integrations",
+          "taggable": true
+        },
+        {
+          "type": "Method",
+          "arn": "arn:${Partition}:apigateway:${Region}::/restapis/${RestApiId}/resources/${ResourceId}/methods/${HttpMethodType}",
+          "taggable": true
+        },
+        {
+          "type": "MethodResponse",
+          "arn": "arn:${Partition}:apigateway:${Region}::/restapis/${RestApiId}/resources/${ResourceId}/methods/${HttpMethodType}/responses/${StatusCode}",
+          "taggable": true
+        },
+        {
+          "type": "Model",
+          "arn": "arn:${Partition}:apigateway:${Region}::/apis/${ApiId}/models/${ModelId}",
+          "taggable": true
+        },
+        {
+          "type": "ModelTemplate",
+          "arn": "arn:${Partition}:apigateway:${Region}::/apis/${ApiId}/models/${ModelId}/template",
+          "taggable": true
+        },
+        {
+          "type": "Models",
+          "arn": "arn:${Partition}:apigateway:${Region}::/apis/${ApiId}/models",
+          "taggable": true
+        },
+        {
+          "type": "PrivateBasePathMapping",
+          "arn": "arn:${Partition}:apigateway:${Region}::/domainnames/${DomainName}+${DomainIdentifier}/basepathmappings/${BasePath}",
+          "taggable": true
+        },
+        {
+          "type": "PrivateBasePathMappings",
+          "arn": "arn:${Partition}:apigateway:${Region}::/domainnames/${DomainName}+${DomainIdentifier}/basepathmappings",
+          "taggable": true
+        },
+        {
+          "type": "PrivateDomainName",
+          "arn": "arn:${Partition}:apigateway:${Region}:${Account}:/domainnames/${DomainName}+${DomainIdentifier}",
+          "taggable": true
+        },
+        {
+          "type": "RequestValidator",
+          "arn": "arn:${Partition}:apigateway:${Region}::/restapis/${RestApiId}/requestvalidators/${RequestValidatorId}",
+          "taggable": true
+        },
+        {
+          "type": "RequestValidators",
+          "arn": "arn:${Partition}:apigateway:${Region}::/restapis/${RestApiId}/requestvalidators",
+          "taggable": true
+        },
+        {
+          "type": "Resource",
+          "arn": "arn:${Partition}:apigateway:${Region}::/restapis/${RestApiId}/resources/${ResourceId}",
+          "taggable": true
+        },
+        {
+          "type": "Resources",
+          "arn": "arn:${Partition}:apigateway:${Region}::/restapis/${RestApiId}/resources",
+          "taggable": true
+        },
+        {
+          "type": "RestApi",
+          "arn": "arn:${Partition}:apigateway:${Region}::/restapis/${RestApiId}",
+          "taggable": true
+        },
+        {
+          "type": "RestApis",
+          "arn": "arn:${Partition}:apigateway:${Region}::/restapis",
+          "taggable": true
+        },
+        {
+          "type": "Route",
+          "arn": "arn:${Partition}:apigateway:${Region}::/apis/${ApiId}/routes/${RouteId}",
+          "taggable": true
+        },
+        {
+          "type": "RouteRequestParameter",
+          "arn": "arn:${Partition}:apigateway:${Region}::/apis/${ApiId}/routes/${RouteId}/requestparameters/${RequestParameterKey}",
+          "taggable": true
+        },
+        {
+          "type": "RouteResponse",
+          "arn": "arn:${Partition}:apigateway:${Region}::/apis/${ApiId}/routes/${RouteId}/routeresponses/${RouteResponseId}",
+          "taggable": true
+        },
+        {
+          "type": "RouteResponses",
+          "arn": "arn:${Partition}:apigateway:${Region}::/apis/${ApiId}/routes/${RouteId}/routeresponses",
+          "taggable": true
+        },
+        {
+          "type": "RouteSettings",
+          "arn": "arn:${Partition}:apigateway:${Region}::/apis/${ApiId}/stages/${StageName}/routesettings/${RouteKey}",
+          "taggable": true
+        },
+        {
+          "type": "Routes",
+          "arn": "arn:${Partition}:apigateway:${Region}::/apis/${ApiId}/routes",
+          "taggable": true
+        },
+        {
+          "type": "Sdk",
+          "arn": "arn:${Partition}:apigateway:${Region}::/restapis/${RestApiId}/stages/${StageName}/sdks/${SdkType}",
+          "taggable": true
+        },
+        {
+          "type": "Stage",
+          "arn": "arn:${Partition}:apigateway:${Region}::/apis/${ApiId}/stages/${StageName}",
+          "taggable": true
+        },
+        {
+          "type": "Stages",
+          "arn": "arn:${Partition}:apigateway:${Region}::/apis/${ApiId}/stages",
+          "taggable": true
+        },
+        {
+          "type": "Tags",
+          "arn": "arn:${Partition}:apigateway:${Region}::/tags/${UrlEncodedResourceARN}",
+          "taggable": false
+        },
+        {
+          "type": "UsagePlan",
+          "arn": "arn:${Partition}:apigateway:${Region}::/usageplans/${UsagePlanId}",
+          "taggable": true
+        },
+        {
+          "type": "UsagePlanKey",
+          "arn": "arn:${Partition}:apigateway:${Region}::/usageplans/${UsagePlanId}/keys/${Id}",
+          "taggable": true
+        },
+        {
+          "type": "UsagePlanKeys",
+          "arn": "arn:${Partition}:apigateway:${Region}::/usageplans/${UsagePlanId}/keys",
+          "taggable": true
+        },
+        {
+          "type": "UsagePlans",
+          "arn": "arn:${Partition}:apigateway:${Region}::/usageplans",
+          "taggable": true
+        },
+        {
+          "type": "VpcLink",
+          "arn": "arn:${Partition}:apigateway:${Region}::/vpclinks/${VpcLinkId}",
+          "taggable": true
+        },
+        {
+          "type": "VpcLinks",
+          "arn": "arn:${Partition}:apigateway:${Region}::/vpclinks",
+          "taggable": true
+        }
+      ]
+    },
+    "apigateway:POST": {
+      "requestTags": true,
+      "resources": [
+        {
+          "type": "ApiKeys",
+          "arn": "arn:${Partition}:apigateway:${Region}::/apikeys",
+          "taggable": true
+        },
+        {
+          "type": "ApiMappings",
+          "arn": "arn:${Partition}:apigateway:${Region}::/domainnames/${DomainName}/apimappings",
+          "taggable": true
+        },
+        {
+          "type": "Apis",
+          "arn": "arn:${Partition}:apigateway:${Region}::/apis",
+          "taggable": true
+        },
+        {
+          "type": "Authorizers",
+          "arn": "arn:${Partition}:apigateway:${Region}::/apis/${ApiId}/authorizers",
+          "taggable": true
+        },
+        {
+          "type": "BasePathMappings",
+          "arn": "arn:${Partition}:apigateway:${Region}::/domainnames/${DomainName}/basepathmappings",
+          "taggable": true
+        },
+        {
+          "type": "ClientCertificates",
+          "arn": "arn:${Partition}:apigateway:${Region}::/clientcertificates",
+          "taggable": true
+        },
+        {
+          "type": "Deployments",
+          "arn": "arn:${Partition}:apigateway:${Region}::/apis/${ApiId}/deployments",
+          "taggable": true
+        },
+        {
+          "type": "DocumentationParts",
+          "arn": "arn:${Partition}:apigateway:${Region}::/restapis/${RestApiId}/documentation/parts",
+          "taggable": true
+        },
+        {
+          "type": "DocumentationVersions",
+          "arn": "arn:${Partition}:apigateway:${Region}::/restapis/${RestApiId}/documentation/versions",
+          "taggable": true
+        },
+        {
+          "type": "DomainNameAccessAssociations",
+          "arn": "arn:${Partition}:apigateway:${Region}:${Account}:/domainnameaccessassociations",
+          "taggable": true
+        },
+        {
+          "type": "DomainNames",
+          "arn": "arn:${Partition}:apigateway:${Region}::/domainnames",
+          "taggable": true
+        },
+        {
+          "type": "GatewayResponses",
+          "arn": "arn:${Partition}:apigateway:${Region}::/restapis/${RestApiId}/gatewayresponses",
+          "taggable": true
+        },
+        {
+          "type": "IntegrationResponse",
+          "arn": "arn:${Partition}:apigateway:${Region}::/apis/${ApiId}/integrations/${IntegrationId}/integrationresponses/${IntegrationResponseId}",
+          "taggable": true
+        },
+        {
+          "type": "IntegrationResponses",
+          "arn": "arn:${Partition}:apigateway:${Region}::/apis/${ApiId}/integrations/${IntegrationId}/integrationresponses",
+          "taggable": true
+        },
+        {
+          "type": "Integrations",
+          "arn": "arn:${Partition}:apigateway:${Region}::/apis/${ApiId}/integrations",
+          "taggable": true
+        },
+        {
+          "type": "MethodResponse",
+          "arn": "arn:${Partition}:apigateway:${Region}::/restapis/${RestApiId}/resources/${ResourceId}/methods/${HttpMethodType}/responses/${StatusCode}",
+          "taggable": true
+        },
+        {
+          "type": "Models",
+          "arn": "arn:${Partition}:apigateway:${Region}::/apis/${ApiId}/models",
+          "taggable": true
+        },
+        {
+          "type": "PrivateBasePathMappings",
+          "arn": "arn:${Partition}:apigateway:${Region}::/domainnames/${DomainName}+${DomainIdentifier}/basepathmappings",
+          "taggable": true
+        },
+        {
+          "type": "RequestValidators",
+          "arn": "arn:${Partition}:apigateway:${Region}::/restapis/${RestApiId}/requestvalidators",
+          "taggable": true
+        },
+        {
+          "type": "Resources",
+          "arn": "arn:${Partition}:apigateway:${Region}::/restapis/${RestApiId}/resources",
+          "taggable": true
+        },
+        {
+          "type": "RestApis",
+          "arn": "arn:${Partition}:apigateway:${Region}::/restapis",
+          "taggable": true
+        },
+        {
+          "type": "RouteResponses",
+          "arn": "arn:${Partition}:apigateway:${Region}::/apis/${ApiId}/routes/${RouteId}/routeresponses",
+          "taggable": true
+        },
+        {
+          "type": "Routes",
+          "arn": "arn:${Partition}:apigateway:${Region}::/apis/${ApiId}/routes",
+          "taggable": true
+        },
+        {
+          "type": "Stages",
+          "arn": "arn:${Partition}:apigateway:${Region}::/apis/${ApiId}/stages",
+          "taggable": true
+        },
+        {
+          "type": "UsagePlanKeys",
+          "arn": "arn:${Partition}:apigateway:${Region}::/usageplans/${UsagePlanId}/keys",
+          "taggable": true
+        },
+        {
+          "type": "UsagePlans",
+          "arn": "arn:${Partition}:apigateway:${Region}::/usageplans",
+          "taggable": true
+        },
+        {
+          "type": "VpcLinks",
+          "arn": "arn:${Partition}:apigateway:${Region}::/vpclinks",
+          "taggable": true
+        }
+      ]
+    },
+    "application-autoscaling:DeleteScalingPolicy": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "ScalableTarget",
+          "arn": "arn:${Partition}:application-autoscaling:${Region}:${Account}:scalable-target/${ResourceId}",
+          "taggable": true
+        }
+      ]
+    },
+    "application-autoscaling:DeregisterScalableTarget": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "ScalableTarget",
+          "arn": "arn:${Partition}:application-autoscaling:${Region}:${Account}:scalable-target/${ResourceId}",
+          "taggable": true
+        }
+      ]
+    },
+    "application-autoscaling:DescribeScalableTargets": {
+      "requestTags": false,
+      "resources": []
+    },
+    "application-autoscaling:DescribeScalingPolicies": {
+      "requestTags": false,
+      "resources": []
+    },
+    "application-autoscaling:ListTagsForResource": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "ScalableTarget",
+          "arn": "arn:${Partition}:application-autoscaling:${Region}:${Account}:scalable-target/${ResourceId}",
+          "taggable": true
+        }
+      ]
+    },
+    "application-autoscaling:PutScalingPolicy": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "ScalableTarget",
+          "arn": "arn:${Partition}:application-autoscaling:${Region}:${Account}:scalable-target/${ResourceId}",
+          "taggable": true
+        }
+      ]
+    },
+    "application-autoscaling:RegisterScalableTarget": {
+      "requestTags": true,
+      "resources": [
+        {
+          "type": "ScalableTarget",
+          "arn": "arn:${Partition}:application-autoscaling:${Region}:${Account}:scalable-target/${ResourceId}",
+          "taggable": true
+        }
+      ]
+    },
+    "application-autoscaling:TagResource": {
+      "requestTags": true,
+      "resources": [
+        {
+          "type": "ScalableTarget",
+          "arn": "arn:${Partition}:application-autoscaling:${Region}:${Account}:scalable-target/${ResourceId}",
+          "taggable": true
+        }
+      ]
+    },
+    "application-autoscaling:UntagResource": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "ScalableTarget",
+          "arn": "arn:${Partition}:application-autoscaling:${Region}:${Account}:scalable-target/${ResourceId}",
+          "taggable": true
+        }
+      ]
+    },
+    "cloudformation:CreateChangeSet": {
+      "requestTags": true,
+      "resources": [
+        {
+          "type": "stack",
+          "arn": "arn:${Partition}:cloudformation:${Region}:${Account}:stack/${StackName}/${Id}",
+          "taggable": true
+        }
+      ]
+    },
+    "cloudformation:DeleteChangeSet": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "stack",
+          "arn": "arn:${Partition}:cloudformation:${Region}:${Account}:stack/${StackName}/${Id}",
+          "taggable": true
+        }
+      ]
+    },
+    "cloudformation:DeleteStack": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "stack",
+          "arn": "arn:${Partition}:cloudformation:${Region}:${Account}:stack/${StackName}/${Id}",
+          "taggable": true
+        }
+      ]
+    },
+    "cloudformation:DescribeChangeSet": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "stack",
+          "arn": "arn:${Partition}:cloudformation:${Region}:${Account}:stack/${StackName}/${Id}",
+          "taggable": true
+        }
+      ]
+    },
+    "cloudformation:DescribeStackEvents": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "stack",
+          "arn": "arn:${Partition}:cloudformation:${Region}:${Account}:stack/${StackName}/${Id}",
+          "taggable": true
+        }
+      ]
+    },
+    "cloudformation:DescribeStacks": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "stack",
+          "arn": "arn:${Partition}:cloudformation:${Region}:${Account}:stack/${StackName}/${Id}",
+          "taggable": true
+        }
+      ]
+    },
+    "cloudformation:ExecuteChangeSet": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "stack",
+          "arn": "arn:${Partition}:cloudformation:${Region}:${Account}:stack/${StackName}/${Id}",
+          "taggable": true
+        }
+      ]
+    },
+    "cloudformation:GetTemplate": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "stack",
+          "arn": "arn:${Partition}:cloudformation:${Region}:${Account}:stack/${StackName}/${Id}",
+          "taggable": true
+        }
+      ]
+    },
+    "cloudformation:ListStackResources": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "stack",
+          "arn": "arn:${Partition}:cloudformation:${Region}:${Account}:stack/${StackName}/${Id}",
+          "taggable": true
+        }
+      ]
+    },
+    "cloudfront:AssociateAlias": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "distribution",
+          "arn": "arn:${Partition}:cloudfront::${Account}:distribution/${DistributionId}",
+          "taggable": true
+        }
+      ]
+    },
+    "cloudfront:CreateDistribution": {
+      "requestTags": true,
+      "resources": []
+    },
+    "cloudfront:CreateOriginAccessControl": {
+      "requestTags": false,
+      "resources": []
+    },
+    "cloudfront:CreateOriginRequestPolicy": {
+      "requestTags": false,
+      "resources": []
+    },
+    "cloudfront:CreateResponseHeadersPolicy": {
+      "requestTags": false,
+      "resources": []
+    },
+    "cloudfront:DeleteDistribution": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "distribution",
+          "arn": "arn:${Partition}:cloudfront::${Account}:distribution/${DistributionId}",
+          "taggable": true
+        }
+      ]
+    },
+    "cloudfront:DeleteOriginAccessControl": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "origin-access-control",
+          "arn": "arn:${Partition}:cloudfront::${Account}:origin-access-control/${Id}",
+          "taggable": false
+        }
+      ]
+    },
+    "cloudfront:DeleteOriginRequestPolicy": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "origin-request-policy",
+          "arn": "arn:${Partition}:cloudfront::${Account}:origin-request-policy/${Id}",
+          "taggable": false
+        }
+      ]
+    },
+    "cloudfront:DeleteResponseHeadersPolicy": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "response-headers-policy",
+          "arn": "arn:${Partition}:cloudfront::${Account}:response-headers-policy/${Id}",
+          "taggable": false
+        }
+      ]
+    },
+    "cloudfront:GetDistribution": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "distribution",
+          "arn": "arn:${Partition}:cloudfront::${Account}:distribution/${DistributionId}",
+          "taggable": true
+        }
+      ]
+    },
+    "cloudfront:GetDistributionConfig": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "distribution",
+          "arn": "arn:${Partition}:cloudfront::${Account}:distribution/${DistributionId}",
+          "taggable": true
+        }
+      ]
+    },
+    "cloudfront:GetOriginAccessControl": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "origin-access-control",
+          "arn": "arn:${Partition}:cloudfront::${Account}:origin-access-control/${Id}",
+          "taggable": false
+        }
+      ]
+    },
+    "cloudfront:GetOriginRequestPolicy": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "origin-request-policy",
+          "arn": "arn:${Partition}:cloudfront::${Account}:origin-request-policy/${Id}",
+          "taggable": false
+        }
+      ]
+    },
+    "cloudfront:GetResponseHeadersPolicy": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "response-headers-policy",
+          "arn": "arn:${Partition}:cloudfront::${Account}:response-headers-policy/${Id}",
+          "taggable": false
+        }
+      ]
+    },
+    "cloudfront:ListOriginRequestPolicies": {
+      "requestTags": false,
+      "resources": []
+    },
+    "cloudfront:ListResponseHeadersPolicies": {
+      "requestTags": false,
+      "resources": []
+    },
+    "cloudfront:ListTagsForResource": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "anycast-ip-list",
+          "arn": "arn:${Partition}:cloudfront::${Account}:anycast-ip-list/${Id}",
+          "taggable": true
+        },
+        {
+          "type": "connection-function",
+          "arn": "arn:${Partition}:cloudfront::${Account}:connection-function/${Id}",
+          "taggable": true
+        },
+        {
+          "type": "connection-group",
+          "arn": "arn:${Partition}:cloudfront::${Account}:connection-group/${Id}",
+          "taggable": true
+        },
+        {
+          "type": "distribution",
+          "arn": "arn:${Partition}:cloudfront::${Account}:distribution/${DistributionId}",
+          "taggable": true
+        },
+        {
+          "type": "distribution-tenant",
+          "arn": "arn:${Partition}:cloudfront::${Account}:distribution-tenant/${Id}",
+          "taggable": true
+        },
+        {
+          "type": "function",
+          "arn": "arn:${Partition}:cloudfront::${Account}:function/${Name}",
+          "taggable": true
+        },
+        {
+          "type": "key-value-store",
+          "arn": "arn:${Partition}:cloudfront::${Account}:key-value-store/${Name}",
+          "taggable": true
+        },
+        {
+          "type": "trust-store",
+          "arn": "arn:${Partition}:cloudfront::${Account}:trust-store/${Id}",
+          "taggable": true
+        },
+        {
+          "type": "vpcorigin",
+          "arn": "arn:${Partition}:cloudfront::${Account}:vpcorigin/${Id}",
+          "taggable": true
+        }
+      ]
+    },
+    "cloudfront:TagResource": {
+      "requestTags": true,
+      "resources": [
+        {
+          "type": "anycast-ip-list",
+          "arn": "arn:${Partition}:cloudfront::${Account}:anycast-ip-list/${Id}",
+          "taggable": true
+        },
+        {
+          "type": "connection-function",
+          "arn": "arn:${Partition}:cloudfront::${Account}:connection-function/${Id}",
+          "taggable": true
+        },
+        {
+          "type": "connection-group",
+          "arn": "arn:${Partition}:cloudfront::${Account}:connection-group/${Id}",
+          "taggable": true
+        },
+        {
+          "type": "distribution",
+          "arn": "arn:${Partition}:cloudfront::${Account}:distribution/${DistributionId}",
+          "taggable": true
+        },
+        {
+          "type": "distribution-tenant",
+          "arn": "arn:${Partition}:cloudfront::${Account}:distribution-tenant/${Id}",
+          "taggable": true
+        },
+        {
+          "type": "function",
+          "arn": "arn:${Partition}:cloudfront::${Account}:function/${Name}",
+          "taggable": true
+        },
+        {
+          "type": "key-value-store",
+          "arn": "arn:${Partition}:cloudfront::${Account}:key-value-store/${Name}",
+          "taggable": true
+        },
+        {
+          "type": "streaming-distribution",
+          "arn": "arn:${Partition}:cloudfront::${Account}:streaming-distribution/${DistributionId}",
+          "taggable": true
+        },
+        {
+          "type": "trust-store",
+          "arn": "arn:${Partition}:cloudfront::${Account}:trust-store/${Id}",
+          "taggable": true
+        },
+        {
+          "type": "vpcorigin",
+          "arn": "arn:${Partition}:cloudfront::${Account}:vpcorigin/${Id}",
+          "taggable": true
+        }
+      ]
+    },
+    "cloudfront:UntagResource": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "anycast-ip-list",
+          "arn": "arn:${Partition}:cloudfront::${Account}:anycast-ip-list/${Id}",
+          "taggable": true
+        },
+        {
+          "type": "connection-function",
+          "arn": "arn:${Partition}:cloudfront::${Account}:connection-function/${Id}",
+          "taggable": true
+        },
+        {
+          "type": "connection-group",
+          "arn": "arn:${Partition}:cloudfront::${Account}:connection-group/${Id}",
+          "taggable": true
+        },
+        {
+          "type": "distribution",
+          "arn": "arn:${Partition}:cloudfront::${Account}:distribution/${DistributionId}",
+          "taggable": true
+        },
+        {
+          "type": "distribution-tenant",
+          "arn": "arn:${Partition}:cloudfront::${Account}:distribution-tenant/${Id}",
+          "taggable": true
+        },
+        {
+          "type": "function",
+          "arn": "arn:${Partition}:cloudfront::${Account}:function/${Name}",
+          "taggable": true
+        },
+        {
+          "type": "key-value-store",
+          "arn": "arn:${Partition}:cloudfront::${Account}:key-value-store/${Name}",
+          "taggable": true
+        },
+        {
+          "type": "streaming-distribution",
+          "arn": "arn:${Partition}:cloudfront::${Account}:streaming-distribution/${DistributionId}",
+          "taggable": true
+        },
+        {
+          "type": "trust-store",
+          "arn": "arn:${Partition}:cloudfront::${Account}:trust-store/${Id}",
+          "taggable": true
+        },
+        {
+          "type": "vpcorigin",
+          "arn": "arn:${Partition}:cloudfront::${Account}:vpcorigin/${Id}",
+          "taggable": true
+        }
+      ]
+    },
+    "cloudfront:UpdateDistribution": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "distribution",
+          "arn": "arn:${Partition}:cloudfront::${Account}:distribution/${DistributionId}",
+          "taggable": true
+        }
+      ]
+    },
+    "cloudfront:UpdateOriginAccessControl": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "origin-access-control",
+          "arn": "arn:${Partition}:cloudfront::${Account}:origin-access-control/${Id}",
+          "taggable": false
+        }
+      ]
+    },
+    "cloudfront:UpdateOriginRequestPolicy": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "origin-request-policy",
+          "arn": "arn:${Partition}:cloudfront::${Account}:origin-request-policy/${Id}",
+          "taggable": false
+        }
+      ]
+    },
+    "cloudfront:UpdateResponseHeadersPolicy": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "response-headers-policy",
+          "arn": "arn:${Partition}:cloudfront::${Account}:response-headers-policy/${Id}",
+          "taggable": false
+        }
+      ]
+    },
+    "cloudwatch:DeleteAlarms": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "alarm",
+          "arn": "arn:${Partition}:cloudwatch:${Region}:${Account}:alarm:${AlarmName}",
+          "taggable": true
+        }
+      ]
+    },
+    "cloudwatch:DescribeAlarms": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "alarm",
+          "arn": "arn:${Partition}:cloudwatch:${Region}:${Account}:alarm:${AlarmName}",
+          "taggable": true
+        }
+      ]
+    },
+    "cloudwatch:ListTagsForResource": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "alarm",
+          "arn": "arn:${Partition}:cloudwatch:${Region}:${Account}:alarm:${AlarmName}",
+          "taggable": true
+        },
+        {
+          "type": "alarm-mute-rule",
+          "arn": "arn:${Partition}:cloudwatch:${Region}:${Account}:alarm-mute-rule:${AlarmMuteRuleName}",
+          "taggable": true
+        },
+        {
+          "type": "dashboard",
+          "arn": "arn:${Partition}:cloudwatch::${Account}:dashboard/${DashboardName}",
+          "taggable": true
+        },
+        {
+          "type": "dataset",
+          "arn": "arn:${Partition}:cloudwatch:${Region}:${Account}:dataset/${DatasetId}",
+          "taggable": true
+        },
+        {
+          "type": "experiment",
+          "arn": "arn:${Partition}:cloudwatch:${Region}:${Account}:experiment/${ExperimentId}",
+          "taggable": true
+        },
+        {
+          "type": "insight-rule",
+          "arn": "arn:${Partition}:cloudwatch:${Region}:${Account}:insight-rule/${InsightRuleName}",
+          "taggable": true
+        },
+        {
+          "type": "lookup",
+          "arn": "arn:${Partition}:cloudwatch:${Region}:${Account}:lookup/${LookupName}/${LookupId}",
+          "taggable": true
+        },
+        {
+          "type": "metric-query-definition",
+          "arn": "arn:${Partition}:cloudwatch:${Region}:${Account}:metric-query-definition/${MetricDataQueryDefinitionId}",
+          "taggable": true
+        },
+        {
+          "type": "metric-stream",
+          "arn": "arn:${Partition}:cloudwatch:${Region}:${Account}:metric-stream/${MetricStreamName}",
+          "taggable": true
+        },
+        {
+          "type": "omni-slo",
+          "arn": "arn:${Partition}:cloudwatch:${Region}:${Account}:omni-slo/${SloId}",
+          "taggable": true
+        },
+        {
+          "type": "service",
+          "arn": "arn:${Partition}:cloudwatch:${Region}:${Account}:service/${ServiceName}-${UniqueAttributesHex}",
+          "taggable": true
+        },
+        {
+          "type": "slo",
+          "arn": "arn:${Partition}:cloudwatch:${Region}:${Account}:slo/${SloName}",
+          "taggable": true
+        }
+      ]
+    },
+    "cloudwatch:PutMetricAlarm": {
+      "requestTags": true,
+      "resources": [
+        {
+          "type": "alarm",
+          "arn": "arn:${Partition}:cloudwatch:${Region}:${Account}:alarm:${AlarmName}",
+          "taggable": true
+        },
+        {
+          "type": "dataset",
+          "arn": "arn:${Partition}:cloudwatch:${Region}:${Account}:dataset/${DatasetId}",
+          "taggable": true
+        }
+      ]
+    },
+    "ec2:AllocateAddress": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "elastic-ip",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:elastic-ip/${AllocationId}",
+          "taggable": true
+        },
+        {
+          "type": "ipam-pool",
+          "arn": "arn:${Partition}:ec2::${Account}:ipam-pool/${IpamPoolId}",
+          "taggable": true
+        },
+        {
+          "type": "ipv4pool-ec2",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:ipv4pool-ec2/${Ipv4PoolEc2Id}",
+          "taggable": true
+        }
+      ]
+    },
+    "ec2:AssociateRouteTable": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "internet-gateway",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:internet-gateway/${InternetGatewayId}",
+          "taggable": true
+        },
+        {
+          "type": "ipv4pool-ec2",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:ipv4pool-ec2/${Ipv4PoolEc2Id}",
+          "taggable": true
+        },
+        {
+          "type": "route-table",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:route-table/${RouteTableId}",
+          "taggable": true
+        },
+        {
+          "type": "subnet",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:subnet/${SubnetId}",
+          "taggable": true
+        },
+        {
+          "type": "vpn-gateway",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:vpn-gateway/${VpnGatewayId}",
+          "taggable": true
+        }
+      ]
+    },
+    "ec2:AttachInternetGateway": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "internet-gateway",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:internet-gateway/${InternetGatewayId}",
+          "taggable": true
+        },
+        {
+          "type": "vpc",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:vpc/${VpcId}",
+          "taggable": true
+        }
+      ]
+    },
+    "ec2:AuthorizeSecurityGroupEgress": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "security-group",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:security-group/${SecurityGroupId}",
+          "taggable": true
+        },
+        {
+          "type": "security-group-rule",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:security-group-rule/${SecurityGroupRuleId}",
+          "taggable": true
+        }
+      ]
+    },
+    "ec2:AuthorizeSecurityGroupIngress": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "security-group",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:security-group/${SecurityGroupId}",
+          "taggable": true
+        },
+        {
+          "type": "security-group-rule",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:security-group-rule/${SecurityGroupRuleId}",
+          "taggable": true
+        }
+      ]
+    },
+    "ec2:CreateFlowLogs": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "natgateway",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:natgateway/${NatGatewayId}",
+          "taggable": true
+        },
+        {
+          "type": "network-interface",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:network-interface/${NetworkInterfaceId}",
+          "taggable": true
+        },
+        {
+          "type": "subnet",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:subnet/${SubnetId}",
+          "taggable": true
+        },
+        {
+          "type": "transit-gateway",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:transit-gateway/${TransitGatewayId}",
+          "taggable": true
+        },
+        {
+          "type": "transit-gateway-attachment",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:transit-gateway-attachment/${TransitGatewayAttachmentId}",
+          "taggable": true
+        },
+        {
+          "type": "vpc",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:vpc/${VpcId}",
+          "taggable": true
+        },
+        {
+          "type": "vpc-flow-log",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:vpc-flow-log/${VpcFlowLogId}",
+          "taggable": true
+        }
+      ]
+    },
+    "ec2:CreateInternetGateway": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "internet-gateway",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:internet-gateway/${InternetGatewayId}",
+          "taggable": true
+        }
+      ]
+    },
+    "ec2:CreateNatGateway": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "elastic-ip",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:elastic-ip/${AllocationId}",
+          "taggable": true
+        },
+        {
+          "type": "natgateway",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:natgateway/${NatGatewayId}",
+          "taggable": true
+        },
+        {
+          "type": "subnet",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:subnet/${SubnetId}",
+          "taggable": true
+        },
+        {
+          "type": "vpc",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:vpc/${VpcId}",
+          "taggable": true
+        }
+      ]
+    },
+    "ec2:CreateNetworkInterface": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "network-interface",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:network-interface/${NetworkInterfaceId}",
+          "taggable": true
+        },
+        {
+          "type": "security-group",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:security-group/${SecurityGroupId}",
+          "taggable": true
+        },
+        {
+          "type": "subnet",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:subnet/${SubnetId}",
+          "taggable": true
+        }
+      ]
+    },
+    "ec2:CreateRoute": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "route-table",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:route-table/${RouteTableId}",
+          "taggable": true
+        }
+      ]
+    },
+    "ec2:CreateRouteTable": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "route-table",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:route-table/${RouteTableId}",
+          "taggable": true
+        },
+        {
+          "type": "vpc",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:vpc/${VpcId}",
+          "taggable": true
+        }
+      ]
+    },
+    "ec2:CreateSecurityGroup": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "security-group",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:security-group/${SecurityGroupId}",
+          "taggable": true
+        },
+        {
+          "type": "vpc",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:vpc/${VpcId}",
+          "taggable": true
+        }
+      ]
+    },
+    "ec2:CreateSubnet": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "ipam-pool",
+          "arn": "arn:${Partition}:ec2::${Account}:ipam-pool/${IpamPoolId}",
+          "taggable": true
+        },
+        {
+          "type": "subnet",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:subnet/${SubnetId}",
+          "taggable": true
+        },
+        {
+          "type": "vpc",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:vpc/${VpcId}",
+          "taggable": true
+        }
+      ]
+    },
+    "ec2:CreateTags": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "application-status-check",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:application-status-check/${ApplicationStatusCheckId}",
+          "taggable": true
+        },
+        {
+          "type": "capacity-block",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:capacity-block/${CapacityBlockId}",
+          "taggable": true
+        },
+        {
+          "type": "capacity-manager-data-export",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:capacity-manager-data-export/${CapacityManagerDataExportId}",
+          "taggable": true
+        },
+        {
+          "type": "capacity-reservation",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:capacity-reservation/${CapacityReservationId}",
+          "taggable": true
+        },
+        {
+          "type": "capacity-reservation-cancellation-quote",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:capacity-reservation-cancellation-quote/${CapacityReservationCancellationQuoteId}",
+          "taggable": true
+        },
+        {
+          "type": "capacity-reservation-fleet",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:capacity-reservation-fleet/${CapacityReservationFleetId}",
+          "taggable": true
+        },
+        {
+          "type": "carrier-gateway",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:carrier-gateway/${CarrierGatewayId}",
+          "taggable": true
+        },
+        {
+          "type": "client-vpn-endpoint",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:client-vpn-endpoint/${ClientVpnEndpointId}",
+          "taggable": true
+        },
+        {
+          "type": "coip-pool",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:coip-pool/${Ipv4PoolCoipId}",
+          "taggable": true
+        },
+        {
+          "type": "customer-gateway",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:customer-gateway/${CustomerGatewayId}",
+          "taggable": true
+        },
+        {
+          "type": "declarative-policies-report",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:declarative-policies-report/${DeclarativePoliciesReportId}",
+          "taggable": true
+        },
+        {
+          "type": "dedicated-host",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:dedicated-host/${DedicatedHostId}",
+          "taggable": true
+        },
+        {
+          "type": "dhcp-options",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:dhcp-options/${DhcpOptionsId}",
+          "taggable": true
+        },
+        {
+          "type": "egress-only-internet-gateway",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:egress-only-internet-gateway/${EgressOnlyInternetGatewayId}",
+          "taggable": true
+        },
+        {
+          "type": "elastic-gpu",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:elastic-gpu/${ElasticGpuId}",
+          "taggable": true
+        },
+        {
+          "type": "elastic-ip",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:elastic-ip/${AllocationId}",
+          "taggable": true
+        },
+        {
+          "type": "export-image-task",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:export-image-task/${ExportImageTaskId}",
+          "taggable": true
+        },
+        {
+          "type": "export-instance-task",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:export-instance-task/${ExportTaskId}",
+          "taggable": true
+        },
+        {
+          "type": "fleet",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:fleet/${FleetId}",
+          "taggable": true
+        },
+        {
+          "type": "fpga-image",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:fpga-image/${FpgaImageId}",
+          "taggable": true
+        },
+        {
+          "type": "host-reservation",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:host-reservation/${HostReservationId}",
+          "taggable": true
+        },
+        {
+          "type": "image",
+          "arn": "arn:${Partition}:ec2:${Region}::image/${ImageId}",
+          "taggable": true
+        },
+        {
+          "type": "image-usage-report",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:image-usage-report/${ImageUsageReportId}",
+          "taggable": true
+        },
+        {
+          "type": "import-image-task",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:import-image-task/${ImportImageTaskId}",
+          "taggable": true
+        },
+        {
+          "type": "import-snapshot-task",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:import-snapshot-task/${ImportSnapshotTaskId}",
+          "taggable": true
+        },
+        {
+          "type": "instance",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:instance/${InstanceId}",
+          "taggable": true
+        },
+        {
+          "type": "instance-connect-endpoint",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:instance-connect-endpoint/${InstanceConnectEndpointId}",
+          "taggable": true
+        },
+        {
+          "type": "instance-event-window",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:instance-event-window/${InstanceEventWindowId}",
+          "taggable": true
+        },
+        {
+          "type": "internet-gateway",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:internet-gateway/${InternetGatewayId}",
+          "taggable": true
+        },
+        {
+          "type": "ipam",
+          "arn": "arn:${Partition}:ec2::${Account}:ipam/${IpamId}",
+          "taggable": true
+        },
+        {
+          "type": "ipam-external-resource-verification-token",
+          "arn": "arn:${Partition}:ec2::${Account}:ipam-external-resource-verification-token/${IpamExternalResourceVerificationTokenId}",
+          "taggable": true
+        },
+        {
+          "type": "ipam-internet-registry-association",
+          "arn": "arn:${Partition}:ec2::${Account}:ipam-internet-registry-association/${IpamInternetRegistryAssociationId}",
+          "taggable": true
+        },
+        {
+          "type": "ipam-policy",
+          "arn": "arn:${Partition}:ec2::${Account}:ipam-policy/${IpamPolicyId}",
+          "taggable": true
+        },
+        {
+          "type": "ipam-pool",
+          "arn": "arn:${Partition}:ec2::${Account}:ipam-pool/${IpamPoolId}",
+          "taggable": true
+        },
+        {
+          "type": "ipam-pool-allocation",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:ipam-pool-allocation/${IpamPoolAllocationId}",
+          "taggable": true
+        },
+        {
+          "type": "ipam-prefix-list-resolver",
+          "arn": "arn:${Partition}:ec2::${Account}:ipam-prefix-list-resolver/${IpamPrefixListResolverId}",
+          "taggable": true
+        },
+        {
+          "type": "ipam-prefix-list-resolver-target",
+          "arn": "arn:${Partition}:ec2::${Account}:ipam-prefix-list-resolver-target/${IpamPrefixListResolverTargetId}",
+          "taggable": true
+        },
+        {
+          "type": "ipam-resource-discovery",
+          "arn": "arn:${Partition}:ec2::${Account}:ipam-resource-discovery/${IpamResourceDiscoveryId}",
+          "taggable": true
+        },
+        {
+          "type": "ipam-resource-discovery-association",
+          "arn": "arn:${Partition}:ec2::${Account}:ipam-resource-discovery-association/${IpamResourceDiscoveryAssociationId}",
+          "taggable": true
+        },
+        {
+          "type": "ipam-scope",
+          "arn": "arn:${Partition}:ec2::${Account}:ipam-scope/${IpamScopeId}",
+          "taggable": true
+        },
+        {
+          "type": "ipv4pool-ec2",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:ipv4pool-ec2/${Ipv4PoolEc2Id}",
+          "taggable": true
+        },
+        {
+          "type": "ipv6pool-ec2",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:ipv6pool-ec2/${Ipv6PoolEc2Id}",
+          "taggable": true
+        },
+        {
+          "type": "key-pair",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:key-pair/${KeyPairName}",
+          "taggable": true
+        },
+        {
+          "type": "launch-template",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:launch-template/${LaunchTemplateId}",
+          "taggable": true
+        },
+        {
+          "type": "local-gateway",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:local-gateway/${LocalGatewayId}",
+          "taggable": true
+        },
+        {
+          "type": "local-gateway-route-table",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:local-gateway-route-table/${LocalGatewayRoutetableId}",
+          "taggable": true
+        },
+        {
+          "type": "local-gateway-route-table-virtual-interface-group-association",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:local-gateway-route-table-virtual-interface-group-association/${LocalGatewayRouteTableVirtualInterfaceGroupAssociationId}",
+          "taggable": true
+        },
+        {
+          "type": "local-gateway-route-table-vpc-association",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:local-gateway-route-table-vpc-association/${LocalGatewayRouteTableVpcAssociationId}",
+          "taggable": true
+        },
+        {
+          "type": "local-gateway-virtual-interface",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:local-gateway-virtual-interface/${LocalGatewayVirtualInterfaceId}",
+          "taggable": true
+        },
+        {
+          "type": "local-gateway-virtual-interface-group",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:local-gateway-virtual-interface-group/${LocalGatewayVirtualInterfaceGroupId}",
+          "taggable": true
+        },
+        {
+          "type": "natgateway",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:natgateway/${NatGatewayId}",
+          "taggable": true
+        },
+        {
+          "type": "network-acl",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:network-acl/${NaclId}",
+          "taggable": true
+        },
+        {
+          "type": "network-insights-access-scope",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:network-insights-access-scope/${NetworkInsightsAccessScopeId}",
+          "taggable": true
+        },
+        {
+          "type": "network-insights-access-scope-analysis",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:network-insights-access-scope-analysis/${NetworkInsightsAccessScopeAnalysisId}",
+          "taggable": true
+        },
+        {
+          "type": "network-insights-analysis",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:network-insights-analysis/${NetworkInsightsAnalysisId}",
+          "taggable": true
+        },
+        {
+          "type": "network-insights-path",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:network-insights-path/${NetworkInsightsPathId}",
+          "taggable": true
+        },
+        {
+          "type": "network-interface",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:network-interface/${NetworkInterfaceId}",
+          "taggable": true
+        },
+        {
+          "type": "placement-group",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:placement-group/${PlacementGroupName}",
+          "taggable": true
+        },
+        {
+          "type": "prefix-list",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:prefix-list/${PrefixListId}",
+          "taggable": true
+        },
+        {
+          "type": "replace-root-volume-task",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:replace-root-volume-task/${ReplaceRootVolumeTaskId}",
+          "taggable": true
+        },
+        {
+          "type": "reserved-instances",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:reserved-instances/${ReservationId}",
+          "taggable": true
+        },
+        {
+          "type": "route-server",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:route-server/${RouteServerId}",
+          "taggable": true
+        },
+        {
+          "type": "route-server-endpoint",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:route-server-endpoint/${RouteServerEndpointId}",
+          "taggable": true
+        },
+        {
+          "type": "route-server-peer",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:route-server-peer/${RouteServerPeerId}",
+          "taggable": true
+        },
+        {
+          "type": "route-table",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:route-table/${RouteTableId}",
+          "taggable": true
+        },
+        {
+          "type": "secondary-interface",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:secondary-interface/${SecondaryInterfaceId}",
+          "taggable": true
+        },
+        {
+          "type": "secondary-network",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:secondary-network/${SecondaryNetworkId}",
+          "taggable": true
+        },
+        {
+          "type": "secondary-subnet",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:secondary-subnet/${SecondarySubnetId}",
+          "taggable": true
+        },
+        {
+          "type": "security-group",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:security-group/${SecurityGroupId}",
+          "taggable": true
+        },
+        {
+          "type": "security-group-rule",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:security-group-rule/${SecurityGroupRuleId}",
+          "taggable": true
+        },
+        {
+          "type": "snapshot",
+          "arn": "arn:${Partition}:ec2:${Region}::snapshot/${SnapshotId}",
+          "taggable": true
+        },
+        {
+          "type": "spot-fleet-request",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:spot-fleet-request/${SpotFleetRequestId}",
+          "taggable": true
+        },
+        {
+          "type": "spot-instances-request",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:spot-instances-request/${SpotInstanceRequestId}",
+          "taggable": true
+        },
+        {
+          "type": "subnet",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:subnet/${SubnetId}",
+          "taggable": true
+        },
+        {
+          "type": "subnet-cidr-reservation",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:subnet-cidr-reservation/${SubnetCidrReservationId}",
+          "taggable": true
+        },
+        {
+          "type": "traffic-mirror-filter",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:traffic-mirror-filter/${TrafficMirrorFilterId}",
+          "taggable": true
+        },
+        {
+          "type": "traffic-mirror-filter-rule",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:traffic-mirror-filter-rule/${TrafficMirrorFilterRuleId}",
+          "taggable": true
+        },
+        {
+          "type": "traffic-mirror-session",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:traffic-mirror-session/${TrafficMirrorSessionId}",
+          "taggable": true
+        },
+        {
+          "type": "traffic-mirror-target",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:traffic-mirror-target/${TrafficMirrorTargetId}",
+          "taggable": true
+        },
+        {
+          "type": "transit-gateway",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:transit-gateway/${TransitGatewayId}",
+          "taggable": true
+        },
+        {
+          "type": "transit-gateway-attachment",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:transit-gateway-attachment/${TransitGatewayAttachmentId}",
+          "taggable": true
+        },
+        {
+          "type": "transit-gateway-connect-peer",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:transit-gateway-connect-peer/${TransitGatewayConnectPeerId}",
+          "taggable": true
+        },
+        {
+          "type": "transit-gateway-metering-policy",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:transit-gateway-metering-policy/${TransitGatewayMeteringPolicyId}",
+          "taggable": true
+        },
+        {
+          "type": "transit-gateway-multicast-domain",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:transit-gateway-multicast-domain/${TransitGatewayMulticastDomainId}",
+          "taggable": true
+        },
+        {
+          "type": "transit-gateway-policy-table",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:transit-gateway-policy-table/${TransitGatewayPolicyTableId}",
+          "taggable": true
+        },
+        {
+          "type": "transit-gateway-route-table",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:transit-gateway-route-table/${TransitGatewayRouteTableId}",
+          "taggable": true
+        },
+        {
+          "type": "transit-gateway-route-table-announcement",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:transit-gateway-route-table-announcement/${TransitGatewayRouteTableAnnouncementId}",
+          "taggable": true
+        },
+        {
+          "type": "verified-access-endpoint",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:verified-access-endpoint/${VerifiedAccessEndpointId}",
+          "taggable": true
+        },
+        {
+          "type": "verified-access-endpoint-target",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:verified-access-endpoint-target/${VerifiedAccessEndpointTargetId}",
+          "taggable": true
+        },
+        {
+          "type": "verified-access-group",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:verified-access-group/${VerifiedAccessGroupId}",
+          "taggable": true
+        },
+        {
+          "type": "verified-access-instance",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:verified-access-instance/${VerifiedAccessInstanceId}",
+          "taggable": true
+        },
+        {
+          "type": "verified-access-policy",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:verified-access-policy/${VerifiedAccessPolicyId}",
+          "taggable": true
+        },
+        {
+          "type": "verified-access-trust-provider",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:verified-access-trust-provider/${VerifiedAccessTrustProviderId}",
+          "taggable": true
+        },
+        {
+          "type": "volume",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:volume/${VolumeId}",
+          "taggable": true
+        },
+        {
+          "type": "vpc",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:vpc/${VpcId}",
+          "taggable": true
+        },
+        {
+          "type": "vpc-block-public-access-exclusion",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:vpc-block-public-access-exclusion/${VpcBlockPublicAccessExclusionId}",
+          "taggable": true
+        },
+        {
+          "type": "vpc-encryption-control",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:vpc-encryption-control/${VpcEncryptionControlId}",
+          "taggable": true
+        },
+        {
+          "type": "vpc-endpoint",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:vpc-endpoint/${VpcEndpointId}",
+          "taggable": true
+        },
+        {
+          "type": "vpc-endpoint-connection",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:vpc-endpoint-connection/${VpcEndpointConnectionId}",
+          "taggable": true
+        },
+        {
+          "type": "vpc-endpoint-service",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:vpc-endpoint-service/${VpcEndpointServiceId}",
+          "taggable": true
+        },
+        {
+          "type": "vpc-endpoint-service-permission",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:vpc-endpoint-service-permission/${VpcEndpointServicePermissionId}",
+          "taggable": true
+        },
+        {
+          "type": "vpc-flow-log",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:vpc-flow-log/${VpcFlowLogId}",
+          "taggable": true
+        },
+        {
+          "type": "vpc-peering-connection",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:vpc-peering-connection/${VpcPeeringConnectionId}",
+          "taggable": true
+        },
+        {
+          "type": "vpn-concentrator",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:vpn-concentrator/${VpnConcentratorId}",
+          "taggable": true
+        },
+        {
+          "type": "vpn-connection",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:vpn-connection/${VpnConnectionId}",
+          "taggable": true
+        },
+        {
+          "type": "vpn-gateway",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:vpn-gateway/${VpnGatewayId}",
+          "taggable": true
+        }
+      ]
+    },
+    "ec2:CreateVpc": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "ipam-pool",
+          "arn": "arn:${Partition}:ec2::${Account}:ipam-pool/${IpamPoolId}",
+          "taggable": true
+        },
+        {
+          "type": "ipv6pool-ec2",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:ipv6pool-ec2/${Ipv6PoolEc2Id}",
+          "taggable": true
+        },
+        {
+          "type": "vpc",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:vpc/${VpcId}",
+          "taggable": true
+        }
+      ]
+    },
+    "ec2:CreateVpcEndpoint": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "route-table",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:route-table/${RouteTableId}",
+          "taggable": true
+        },
+        {
+          "type": "security-group",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:security-group/${SecurityGroupId}",
+          "taggable": true
+        },
+        {
+          "type": "subnet",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:subnet/${SubnetId}",
+          "taggable": true
+        },
+        {
+          "type": "vpc",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:vpc/${VpcId}",
+          "taggable": true
+        },
+        {
+          "type": "vpc-endpoint",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:vpc-endpoint/${VpcEndpointId}",
+          "taggable": true
+        }
+      ]
+    },
+    "ec2:DeleteFlowLogs": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "vpc-flow-log",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:vpc-flow-log/${VpcFlowLogId}",
+          "taggable": true
+        }
+      ]
+    },
+    "ec2:DeleteInternetGateway": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "internet-gateway",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:internet-gateway/${InternetGatewayId}",
+          "taggable": true
+        }
+      ]
+    },
+    "ec2:DeleteNatGateway": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "natgateway",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:natgateway/${NatGatewayId}",
+          "taggable": true
+        }
+      ]
+    },
+    "ec2:DeleteNetworkInterface": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "network-interface",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:network-interface/${NetworkInterfaceId}",
+          "taggable": true
+        }
+      ]
+    },
+    "ec2:DeleteRoute": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "route-table",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:route-table/${RouteTableId}",
+          "taggable": true
+        }
+      ]
+    },
+    "ec2:DeleteRouteTable": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "route-table",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:route-table/${RouteTableId}",
+          "taggable": true
+        }
+      ]
+    },
+    "ec2:DeleteSecurityGroup": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "security-group",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:security-group/${SecurityGroupId}",
+          "taggable": true
+        }
+      ]
+    },
+    "ec2:DeleteSubnet": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "subnet",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:subnet/${SubnetId}",
+          "taggable": true
+        }
+      ]
+    },
+    "ec2:DeleteVpc": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "vpc",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:vpc/${VpcId}",
+          "taggable": true
+        }
+      ]
+    },
+    "ec2:DeleteVpcEndpoints": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "vpc-endpoint",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:vpc-endpoint/${VpcEndpointId}",
+          "taggable": true
+        }
+      ]
+    },
+    "ec2:DescribeAddresses": {
+      "requestTags": false,
+      "resources": []
+    },
+    "ec2:DescribeAddressesAttribute": {
+      "requestTags": false,
+      "resources": []
+    },
+    "ec2:DescribeAvailabilityZones": {
+      "requestTags": false,
+      "resources": []
+    },
+    "ec2:DescribeFlowLogs": {
+      "requestTags": false,
+      "resources": []
+    },
+    "ec2:DescribeInternetGateways": {
+      "requestTags": false,
+      "resources": []
+    },
+    "ec2:DescribeManagedPrefixLists": {
+      "requestTags": false,
+      "resources": []
+    },
+    "ec2:DescribeNatGateways": {
+      "requestTags": false,
+      "resources": []
+    },
+    "ec2:DescribeNetworkAcls": {
+      "requestTags": false,
+      "resources": []
+    },
+    "ec2:DescribeNetworkInterfaces": {
+      "requestTags": false,
+      "resources": []
+    },
+    "ec2:DescribePrefixLists": {
+      "requestTags": false,
+      "resources": []
+    },
+    "ec2:DescribeRouteTables": {
+      "requestTags": false,
+      "resources": []
+    },
+    "ec2:DescribeSecurityGroupRules": {
+      "requestTags": false,
+      "resources": []
+    },
+    "ec2:DescribeSecurityGroups": {
+      "requestTags": false,
+      "resources": []
+    },
+    "ec2:DescribeSubnets": {
+      "requestTags": false,
+      "resources": []
+    },
+    "ec2:DescribeVpcAttribute": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "vpc",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:vpc/${VpcId}",
+          "taggable": true
+        }
+      ]
+    },
+    "ec2:DescribeVpcEndpoints": {
+      "requestTags": false,
+      "resources": []
+    },
+    "ec2:DescribeVpcs": {
+      "requestTags": false,
+      "resources": []
+    },
+    "ec2:DetachInternetGateway": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "internet-gateway",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:internet-gateway/${InternetGatewayId}",
+          "taggable": true
+        },
+        {
+          "type": "vpc",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:vpc/${VpcId}",
+          "taggable": true
+        }
+      ]
+    },
+    "ec2:DisassociateAddress": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "elastic-ip",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:elastic-ip/${AllocationId}",
+          "taggable": true
+        },
+        {
+          "type": "network-interface",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:network-interface/${NetworkInterfaceId}",
+          "taggable": true
+        }
+      ]
+    },
+    "ec2:DisassociateRouteTable": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "internet-gateway",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:internet-gateway/${InternetGatewayId}",
+          "taggable": true
+        },
+        {
+          "type": "ipv4pool-ec2",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:ipv4pool-ec2/${Ipv4PoolEc2Id}",
+          "taggable": true
+        },
+        {
+          "type": "ipv6pool-ec2",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:ipv6pool-ec2/${Ipv6PoolEc2Id}",
+          "taggable": true
+        },
+        {
+          "type": "route-table",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:route-table/${RouteTableId}",
+          "taggable": true
+        },
+        {
+          "type": "subnet",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:subnet/${SubnetId}",
+          "taggable": true
+        },
+        {
+          "type": "vpn-gateway",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:vpn-gateway/${VpnGatewayId}",
+          "taggable": true
+        }
+      ]
+    },
+    "ec2:GetManagedPrefixListEntries": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "prefix-list",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:prefix-list/${PrefixListId}",
+          "taggable": true
+        }
+      ]
+    },
+    "ec2:ModifyVpcAttribute": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "vpc",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:vpc/${VpcId}",
+          "taggable": true
+        }
+      ]
+    },
+    "ec2:ReleaseAddress": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "elastic-ip",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:elastic-ip/${AllocationId}",
+          "taggable": true
+        }
+      ]
+    },
+    "ec2:RevokeSecurityGroupEgress": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "security-group",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:security-group/${SecurityGroupId}",
+          "taggable": true
+        }
+      ]
+    },
+    "ec2:RevokeSecurityGroupIngress": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "security-group",
+          "arn": "arn:${Partition}:ec2:${Region}:${Account}:security-group/${SecurityGroupId}",
+          "taggable": true
+        }
+      ]
+    },
+    "ecr:BatchCheckLayerAvailability": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "repository",
+          "arn": "arn:${Partition}:ecr:${Region}:${Account}:repository/${RepositoryName}",
+          "taggable": true
+        }
+      ]
+    },
+    "ecr:BatchGetImage": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "repository",
+          "arn": "arn:${Partition}:ecr:${Region}:${Account}:repository/${RepositoryName}",
+          "taggable": true
+        }
+      ]
+    },
+    "ecr:CompleteLayerUpload": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "repository",
+          "arn": "arn:${Partition}:ecr:${Region}:${Account}:repository/${RepositoryName}",
+          "taggable": true
+        }
+      ]
+    },
+    "ecr:CreateRepository": {
+      "requestTags": true,
+      "resources": [
+        {
+          "type": "repository",
+          "arn": "arn:${Partition}:ecr:${Region}:${Account}:repository/${RepositoryName}",
+          "taggable": true
+        }
+      ]
+    },
+    "ecr:DeleteLifecyclePolicy": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "repository",
+          "arn": "arn:${Partition}:ecr:${Region}:${Account}:repository/${RepositoryName}",
+          "taggable": true
+        }
+      ]
+    },
+    "ecr:DeleteRepository": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "repository",
+          "arn": "arn:${Partition}:ecr:${Region}:${Account}:repository/${RepositoryName}",
+          "taggable": true
+        }
+      ]
+    },
+    "ecr:DescribeImages": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "repository",
+          "arn": "arn:${Partition}:ecr:${Region}:${Account}:repository/${RepositoryName}",
+          "taggable": true
+        }
+      ]
+    },
+    "ecr:DescribeRepositories": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "repository",
+          "arn": "arn:${Partition}:ecr:${Region}:${Account}:repository/${RepositoryName}",
+          "taggable": true
+        }
+      ]
+    },
+    "ecr:GetAuthorizationToken": {
+      "requestTags": false,
+      "resources": []
+    },
+    "ecr:GetDownloadUrlForLayer": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "repository",
+          "arn": "arn:${Partition}:ecr:${Region}:${Account}:repository/${RepositoryName}",
+          "taggable": true
+        }
+      ]
+    },
+    "ecr:GetLifecyclePolicy": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "repository",
+          "arn": "arn:${Partition}:ecr:${Region}:${Account}:repository/${RepositoryName}",
+          "taggable": true
+        }
+      ]
+    },
+    "ecr:InitiateLayerUpload": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "repository",
+          "arn": "arn:${Partition}:ecr:${Region}:${Account}:repository/${RepositoryName}",
+          "taggable": true
+        }
+      ]
+    },
+    "ecr:ListTagsForResource": {
+      "requestTags": true,
+      "resources": [
+        {
+          "type": "repository",
+          "arn": "arn:${Partition}:ecr:${Region}:${Account}:repository/${RepositoryName}",
+          "taggable": true
+        }
+      ]
+    },
+    "ecr:PutImage": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "repository",
+          "arn": "arn:${Partition}:ecr:${Region}:${Account}:repository/${RepositoryName}",
+          "taggable": true
+        }
+      ]
+    },
+    "ecr:PutLifecyclePolicy": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "repository",
+          "arn": "arn:${Partition}:ecr:${Region}:${Account}:repository/${RepositoryName}",
+          "taggable": true
+        }
+      ]
+    },
+    "ecr:UploadLayerPart": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "repository",
+          "arn": "arn:${Partition}:ecr:${Region}:${Account}:repository/${RepositoryName}",
+          "taggable": true
+        }
+      ]
+    },
+    "ecs:CreateCluster": {
+      "requestTags": true,
+      "resources": [
+        {
+          "type": "cluster",
+          "arn": "arn:${Partition}:ecs:${Region}:${Account}:cluster/${ClusterName}",
+          "taggable": true
+        }
+      ]
+    },
+    "ecs:CreateService": {
+      "requestTags": true,
+      "resources": [
+        {
+          "type": "service",
+          "arn": "arn:${Partition}:ecs:${Region}:${Account}:service/${ClusterName}/${ServiceName}",
+          "taggable": true
+        }
+      ]
+    },
+    "ecs:DeleteCluster": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "cluster",
+          "arn": "arn:${Partition}:ecs:${Region}:${Account}:cluster/${ClusterName}",
+          "taggable": true
+        }
+      ]
+    },
+    "ecs:DeleteService": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "service",
+          "arn": "arn:${Partition}:ecs:${Region}:${Account}:service/${ClusterName}/${ServiceName}",
+          "taggable": true
+        }
+      ]
+    },
+    "ecs:DeregisterTaskDefinition": {
+      "requestTags": false,
+      "resources": []
+    },
+    "ecs:DescribeClusters": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "cluster",
+          "arn": "arn:${Partition}:ecs:${Region}:${Account}:cluster/${ClusterName}",
+          "taggable": true
+        }
+      ]
+    },
+    "ecs:DescribeServices": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "service",
+          "arn": "arn:${Partition}:ecs:${Region}:${Account}:service/${ClusterName}/${ServiceName}",
+          "taggable": true
+        }
+      ]
+    },
+    "ecs:DescribeTaskDefinition": {
+      "requestTags": false,
+      "resources": []
+    },
+    "ecs:DescribeTasks": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "task",
+          "arn": "arn:${Partition}:ecs:${Region}:${Account}:task/${ClusterName}/${TaskId}",
+          "taggable": true
+        }
+      ]
+    },
+    "ecs:PutClusterCapacityProviders": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "cluster",
+          "arn": "arn:${Partition}:ecs:${Region}:${Account}:cluster/${ClusterName}",
+          "taggable": true
+        }
+      ]
+    },
+    "ecs:RegisterTaskDefinition": {
+      "requestTags": true,
+      "resources": [
+        {
+          "type": "task-definition",
+          "arn": "arn:${Partition}:ecs:${Region}:${Account}:task-definition/${TaskDefinitionFamilyName}:${TaskDefinitionRevisionNumber}",
+          "taggable": true
+        }
+      ]
+    },
+    "ecs:RunTask": {
+      "requestTags": true,
+      "resources": [
+        {
+          "type": "task-definition",
+          "arn": "arn:${Partition}:ecs:${Region}:${Account}:task-definition/${TaskDefinitionFamilyName}:${TaskDefinitionRevisionNumber}",
+          "taggable": true
+        }
+      ]
+    },
+    "ecs:UpdateService": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "service",
+          "arn": "arn:${Partition}:ecs:${Region}:${Account}:service/${ClusterName}/${ServiceName}",
+          "taggable": true
+        }
+      ]
+    },
+    "elasticache:AddTagsToResource": {
+      "requestTags": true,
+      "resources": [
+        {
+          "type": "cluster",
+          "arn": "arn:${Partition}:elasticache:${Region}:${Account}:cluster:${CacheClusterId}",
+          "taggable": true
+        },
+        {
+          "type": "globalreplicationgroup",
+          "arn": "arn:${Partition}:elasticache::${Account}:globalreplicationgroup:${GlobalReplicationGroupId}",
+          "taggable": true
+        },
+        {
+          "type": "parametergroup",
+          "arn": "arn:${Partition}:elasticache:${Region}:${Account}:parametergroup:${CacheParameterGroupName}",
+          "taggable": true
+        },
+        {
+          "type": "replicationgroup",
+          "arn": "arn:${Partition}:elasticache:${Region}:${Account}:replicationgroup:${ReplicationGroupId}",
+          "taggable": true
+        },
+        {
+          "type": "reserved-instance",
+          "arn": "arn:${Partition}:elasticache:${Region}:${Account}:reserved-instance:${ReservedCacheNodeId}",
+          "taggable": true
+        },
+        {
+          "type": "securitygroup",
+          "arn": "arn:${Partition}:elasticache:${Region}:${Account}:securitygroup:${CacheSecurityGroupName}",
+          "taggable": true
+        },
+        {
+          "type": "serverlesscache",
+          "arn": "arn:${Partition}:elasticache:${Region}:${Account}:serverlesscache:${ServerlessCacheName}",
+          "taggable": true
+        },
+        {
+          "type": "serverlesscachesnapshot",
+          "arn": "arn:${Partition}:elasticache:${Region}:${Account}:serverlesscachesnapshot:${ServerlessCacheSnapshotName}",
+          "taggable": true
+        },
+        {
+          "type": "snapshot",
+          "arn": "arn:${Partition}:elasticache:${Region}:${Account}:snapshot:${SnapshotName}",
+          "taggable": true
+        },
+        {
+          "type": "subnetgroup",
+          "arn": "arn:${Partition}:elasticache:${Region}:${Account}:subnetgroup:${CacheSubnetGroupName}",
+          "taggable": true
+        },
+        {
+          "type": "user",
+          "arn": "arn:${Partition}:elasticache:${Region}:${Account}:user:${UserId}",
+          "taggable": true
+        },
+        {
+          "type": "usergroup",
+          "arn": "arn:${Partition}:elasticache:${Region}:${Account}:usergroup:${UserGroupId}",
+          "taggable": true
+        }
+      ]
+    },
+    "elasticache:CreateServerlessCache": {
+      "requestTags": true,
+      "resources": [
+        {
+          "type": "serverlesscache",
+          "arn": "arn:${Partition}:elasticache:${Region}:${Account}:serverlesscache:${ServerlessCacheName}",
+          "taggable": true
+        },
+        {
+          "type": "serverlesscachesnapshot",
+          "arn": "arn:${Partition}:elasticache:${Region}:${Account}:serverlesscachesnapshot:${ServerlessCacheSnapshotName}",
+          "taggable": true
+        },
+        {
+          "type": "snapshot",
+          "arn": "arn:${Partition}:elasticache:${Region}:${Account}:snapshot:${SnapshotName}",
+          "taggable": true
+        },
+        {
+          "type": "usergroup",
+          "arn": "arn:${Partition}:elasticache:${Region}:${Account}:usergroup:${UserGroupId}",
+          "taggable": true
+        }
+      ]
+    },
+    "elasticache:CreateUser": {
+      "requestTags": true,
+      "resources": [
+        {
+          "type": "user",
+          "arn": "arn:${Partition}:elasticache:${Region}:${Account}:user:${UserId}",
+          "taggable": true
+        }
+      ]
+    },
+    "elasticache:CreateUserGroup": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "user",
+          "arn": "arn:${Partition}:elasticache:${Region}:${Account}:user:${UserId}",
+          "taggable": true
+        },
+        {
+          "type": "usergroup",
+          "arn": "arn:${Partition}:elasticache:${Region}:${Account}:usergroup:${UserGroupId}",
+          "taggable": true
+        }
+      ]
+    },
+    "elasticache:DeleteServerlessCache": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "serverlesscache",
+          "arn": "arn:${Partition}:elasticache:${Region}:${Account}:serverlesscache:${ServerlessCacheName}",
+          "taggable": true
+        },
+        {
+          "type": "serverlesscachesnapshot",
+          "arn": "arn:${Partition}:elasticache:${Region}:${Account}:serverlesscachesnapshot:${ServerlessCacheSnapshotName}",
+          "taggable": true
+        }
+      ]
+    },
+    "elasticache:DeleteUser": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "user",
+          "arn": "arn:${Partition}:elasticache:${Region}:${Account}:user:${UserId}",
+          "taggable": true
+        }
+      ]
+    },
+    "elasticache:DeleteUserGroup": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "usergroup",
+          "arn": "arn:${Partition}:elasticache:${Region}:${Account}:usergroup:${UserGroupId}",
+          "taggable": true
+        }
+      ]
+    },
+    "elasticache:DescribeServerlessCaches": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "serverlesscache",
+          "arn": "arn:${Partition}:elasticache:${Region}:${Account}:serverlesscache:${ServerlessCacheName}",
+          "taggable": true
+        }
+      ]
+    },
+    "elasticache:DescribeUserGroups": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "usergroup",
+          "arn": "arn:${Partition}:elasticache:${Region}:${Account}:usergroup:${UserGroupId}",
+          "taggable": true
+        }
+      ]
+    },
+    "elasticache:DescribeUsers": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "user",
+          "arn": "arn:${Partition}:elasticache:${Region}:${Account}:user:${UserId}",
+          "taggable": true
+        }
+      ]
+    },
+    "elasticache:ListTagsForResource": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "cluster",
+          "arn": "arn:${Partition}:elasticache:${Region}:${Account}:cluster:${CacheClusterId}",
+          "taggable": true
+        },
+        {
+          "type": "parametergroup",
+          "arn": "arn:${Partition}:elasticache:${Region}:${Account}:parametergroup:${CacheParameterGroupName}",
+          "taggable": true
+        },
+        {
+          "type": "replicationgroup",
+          "arn": "arn:${Partition}:elasticache:${Region}:${Account}:replicationgroup:${ReplicationGroupId}",
+          "taggable": true
+        },
+        {
+          "type": "reserved-instance",
+          "arn": "arn:${Partition}:elasticache:${Region}:${Account}:reserved-instance:${ReservedCacheNodeId}",
+          "taggable": true
+        },
+        {
+          "type": "securitygroup",
+          "arn": "arn:${Partition}:elasticache:${Region}:${Account}:securitygroup:${CacheSecurityGroupName}",
+          "taggable": true
+        },
+        {
+          "type": "serverlesscache",
+          "arn": "arn:${Partition}:elasticache:${Region}:${Account}:serverlesscache:${ServerlessCacheName}",
+          "taggable": true
+        },
+        {
+          "type": "serverlesscachesnapshot",
+          "arn": "arn:${Partition}:elasticache:${Region}:${Account}:serverlesscachesnapshot:${ServerlessCacheSnapshotName}",
+          "taggable": true
+        },
+        {
+          "type": "snapshot",
+          "arn": "arn:${Partition}:elasticache:${Region}:${Account}:snapshot:${SnapshotName}",
+          "taggable": true
+        },
+        {
+          "type": "subnetgroup",
+          "arn": "arn:${Partition}:elasticache:${Region}:${Account}:subnetgroup:${CacheSubnetGroupName}",
+          "taggable": true
+        },
+        {
+          "type": "user",
+          "arn": "arn:${Partition}:elasticache:${Region}:${Account}:user:${UserId}",
+          "taggable": true
+        },
+        {
+          "type": "usergroup",
+          "arn": "arn:${Partition}:elasticache:${Region}:${Account}:usergroup:${UserGroupId}",
+          "taggable": true
+        }
+      ]
+    },
+    "elasticache:ModifyServerlessCache": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "serverlesscache",
+          "arn": "arn:${Partition}:elasticache:${Region}:${Account}:serverlesscache:${ServerlessCacheName}",
+          "taggable": true
+        },
+        {
+          "type": "usergroup",
+          "arn": "arn:${Partition}:elasticache:${Region}:${Account}:usergroup:${UserGroupId}",
+          "taggable": true
+        }
+      ]
+    },
+    "elasticache:ModifyUserGroup": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "user",
+          "arn": "arn:${Partition}:elasticache:${Region}:${Account}:user:${UserId}",
+          "taggable": true
+        },
+        {
+          "type": "usergroup",
+          "arn": "arn:${Partition}:elasticache:${Region}:${Account}:usergroup:${UserGroupId}",
+          "taggable": true
+        }
+      ]
+    },
+    "elasticache:RemoveTagsFromResource": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "cluster",
+          "arn": "arn:${Partition}:elasticache:${Region}:${Account}:cluster:${CacheClusterId}",
+          "taggable": true
+        },
+        {
+          "type": "globalreplicationgroup",
+          "arn": "arn:${Partition}:elasticache::${Account}:globalreplicationgroup:${GlobalReplicationGroupId}",
+          "taggable": true
+        },
+        {
+          "type": "parametergroup",
+          "arn": "arn:${Partition}:elasticache:${Region}:${Account}:parametergroup:${CacheParameterGroupName}",
+          "taggable": true
+        },
+        {
+          "type": "replicationgroup",
+          "arn": "arn:${Partition}:elasticache:${Region}:${Account}:replicationgroup:${ReplicationGroupId}",
+          "taggable": true
+        },
+        {
+          "type": "reserved-instance",
+          "arn": "arn:${Partition}:elasticache:${Region}:${Account}:reserved-instance:${ReservedCacheNodeId}",
+          "taggable": true
+        },
+        {
+          "type": "securitygroup",
+          "arn": "arn:${Partition}:elasticache:${Region}:${Account}:securitygroup:${CacheSecurityGroupName}",
+          "taggable": true
+        },
+        {
+          "type": "serverlesscache",
+          "arn": "arn:${Partition}:elasticache:${Region}:${Account}:serverlesscache:${ServerlessCacheName}",
+          "taggable": true
+        },
+        {
+          "type": "serverlesscachesnapshot",
+          "arn": "arn:${Partition}:elasticache:${Region}:${Account}:serverlesscachesnapshot:${ServerlessCacheSnapshotName}",
+          "taggable": true
+        },
+        {
+          "type": "snapshot",
+          "arn": "arn:${Partition}:elasticache:${Region}:${Account}:snapshot:${SnapshotName}",
+          "taggable": true
+        },
+        {
+          "type": "subnetgroup",
+          "arn": "arn:${Partition}:elasticache:${Region}:${Account}:subnetgroup:${CacheSubnetGroupName}",
+          "taggable": true
+        },
+        {
+          "type": "user",
+          "arn": "arn:${Partition}:elasticache:${Region}:${Account}:user:${UserId}",
+          "taggable": true
+        },
+        {
+          "type": "usergroup",
+          "arn": "arn:${Partition}:elasticache:${Region}:${Account}:usergroup:${UserGroupId}",
+          "taggable": true
+        }
+      ]
+    },
+    "elasticfilesystem:CreateAccessPoint": {
+      "requestTags": true,
+      "resources": [
+        {
+          "type": "file-system",
+          "arn": "arn:${Partition}:elasticfilesystem:${Region}:${Account}:file-system/${FileSystemId}",
+          "taggable": true
+        }
+      ]
+    },
+    "elasticfilesystem:CreateFileSystem": {
+      "requestTags": true,
+      "resources": []
+    },
+    "elasticfilesystem:CreateMountTarget": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "file-system",
+          "arn": "arn:${Partition}:elasticfilesystem:${Region}:${Account}:file-system/${FileSystemId}",
+          "taggable": true
+        }
+      ]
+    },
+    "elasticfilesystem:DeleteAccessPoint": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "access-point",
+          "arn": "arn:${Partition}:elasticfilesystem:${Region}:${Account}:access-point/${AccessPointId}",
+          "taggable": true
+        }
+      ]
+    },
+    "elasticfilesystem:DeleteFileSystem": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "file-system",
+          "arn": "arn:${Partition}:elasticfilesystem:${Region}:${Account}:file-system/${FileSystemId}",
+          "taggable": true
+        }
+      ]
+    },
+    "elasticfilesystem:DeleteMountTarget": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "file-system",
+          "arn": "arn:${Partition}:elasticfilesystem:${Region}:${Account}:file-system/${FileSystemId}",
+          "taggable": true
+        }
+      ]
+    },
+    "elasticfilesystem:DescribeAccessPoints": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "access-point",
+          "arn": "arn:${Partition}:elasticfilesystem:${Region}:${Account}:access-point/${AccessPointId}",
+          "taggable": true
+        },
+        {
+          "type": "file-system",
+          "arn": "arn:${Partition}:elasticfilesystem:${Region}:${Account}:file-system/${FileSystemId}",
+          "taggable": true
+        }
+      ]
+    },
+    "elasticfilesystem:DescribeBackupPolicy": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "file-system",
+          "arn": "arn:${Partition}:elasticfilesystem:${Region}:${Account}:file-system/${FileSystemId}",
+          "taggable": true
+        }
+      ]
+    },
+    "elasticfilesystem:DescribeFileSystems": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "file-system",
+          "arn": "arn:${Partition}:elasticfilesystem:${Region}:${Account}:file-system/${FileSystemId}",
+          "taggable": true
+        }
+      ]
+    },
+    "elasticfilesystem:DescribeLifecycleConfiguration": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "file-system",
+          "arn": "arn:${Partition}:elasticfilesystem:${Region}:${Account}:file-system/${FileSystemId}",
+          "taggable": true
+        }
+      ]
+    },
+    "elasticfilesystem:DescribeMountTargetSecurityGroups": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "file-system",
+          "arn": "arn:${Partition}:elasticfilesystem:${Region}:${Account}:file-system/${FileSystemId}",
+          "taggable": true
+        }
+      ]
+    },
+    "elasticfilesystem:DescribeMountTargets": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "access-point",
+          "arn": "arn:${Partition}:elasticfilesystem:${Region}:${Account}:access-point/${AccessPointId}",
+          "taggable": true
+        },
+        {
+          "type": "file-system",
+          "arn": "arn:${Partition}:elasticfilesystem:${Region}:${Account}:file-system/${FileSystemId}",
+          "taggable": true
+        }
+      ]
+    },
+    "elasticfilesystem:PutBackupPolicy": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "file-system",
+          "arn": "arn:${Partition}:elasticfilesystem:${Region}:${Account}:file-system/${FileSystemId}",
+          "taggable": true
+        }
+      ]
+    },
+    "elasticloadbalancing:CreateListener": {
+      "requestTags": true,
+      "resources": [
+        {
+          "type": "loadbalancer/app/",
+          "arn": "arn:${Partition}:elasticloadbalancing:${Region}:${Account}:loadbalancer/app/${LoadBalancerName}/${LoadBalancerId}",
+          "taggable": true
+        },
+        {
+          "type": "loadbalancer/gwy/",
+          "arn": "arn:${Partition}:elasticloadbalancing:${Region}:${Account}:loadbalancer/gwy/${LoadBalancerName}/${LoadBalancerId}",
+          "taggable": true
+        },
+        {
+          "type": "loadbalancer/net/",
+          "arn": "arn:${Partition}:elasticloadbalancing:${Region}:${Account}:loadbalancer/net/${LoadBalancerName}/${LoadBalancerId}",
+          "taggable": true
+        }
+      ]
+    },
+    "elasticloadbalancing:CreateLoadBalancer": {
+      "requestTags": true,
+      "resources": [
+        {
+          "type": "loadbalancer",
+          "arn": "arn:${Partition}:elasticloadbalancing:${Region}:${Account}:loadbalancer/${LoadBalancerName}",
+          "taggable": true
+        },
+        {
+          "type": "loadbalancer/app/",
+          "arn": "arn:${Partition}:elasticloadbalancing:${Region}:${Account}:loadbalancer/app/${LoadBalancerName}/${LoadBalancerId}",
+          "taggable": true
+        },
+        {
+          "type": "loadbalancer/gwy/",
+          "arn": "arn:${Partition}:elasticloadbalancing:${Region}:${Account}:loadbalancer/gwy/${LoadBalancerName}/${LoadBalancerId}",
+          "taggable": true
+        },
+        {
+          "type": "loadbalancer/net/",
+          "arn": "arn:${Partition}:elasticloadbalancing:${Region}:${Account}:loadbalancer/net/${LoadBalancerName}/${LoadBalancerId}",
+          "taggable": true
+        }
+      ]
+    },
+    "elasticloadbalancing:CreateRule": {
+      "requestTags": true,
+      "resources": [
+        {
+          "type": "listener/app",
+          "arn": "arn:${Partition}:elasticloadbalancing:${Region}:${Account}:listener/app/${LoadBalancerName}/${LoadBalancerId}/${ListenerId}",
+          "taggable": true
+        },
+        {
+          "type": "listener/net",
+          "arn": "arn:${Partition}:elasticloadbalancing:${Region}:${Account}:listener/net/${LoadBalancerName}/${LoadBalancerId}/${ListenerId}",
+          "taggable": true
+        }
+      ]
+    },
+    "elasticloadbalancing:CreateTargetGroup": {
+      "requestTags": true,
+      "resources": [
+        {
+          "type": "targetgroup",
+          "arn": "arn:${Partition}:elasticloadbalancing:${Region}:${Account}:targetgroup/${TargetGroupName}/${TargetGroupId}",
+          "taggable": true
+        }
+      ]
+    },
+    "elasticloadbalancing:DeleteListener": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "listener/app",
+          "arn": "arn:${Partition}:elasticloadbalancing:${Region}:${Account}:listener/app/${LoadBalancerName}/${LoadBalancerId}/${ListenerId}",
+          "taggable": true
+        },
+        {
+          "type": "listener/gwy",
+          "arn": "arn:${Partition}:elasticloadbalancing:${Region}:${Account}:listener/gwy/${LoadBalancerName}/${LoadBalancerId}/${ListenerId}",
+          "taggable": true
+        },
+        {
+          "type": "listener/net",
+          "arn": "arn:${Partition}:elasticloadbalancing:${Region}:${Account}:listener/net/${LoadBalancerName}/${LoadBalancerId}/${ListenerId}",
+          "taggable": true
+        }
+      ]
+    },
+    "elasticloadbalancing:DeleteLoadBalancer": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "loadbalancer",
+          "arn": "arn:${Partition}:elasticloadbalancing:${Region}:${Account}:loadbalancer/${LoadBalancerName}",
+          "taggable": true
+        },
+        {
+          "type": "loadbalancer/app/",
+          "arn": "arn:${Partition}:elasticloadbalancing:${Region}:${Account}:loadbalancer/app/${LoadBalancerName}/${LoadBalancerId}",
+          "taggable": true
+        },
+        {
+          "type": "loadbalancer/gwy/",
+          "arn": "arn:${Partition}:elasticloadbalancing:${Region}:${Account}:loadbalancer/gwy/${LoadBalancerName}/${LoadBalancerId}",
+          "taggable": true
+        },
+        {
+          "type": "loadbalancer/net/",
+          "arn": "arn:${Partition}:elasticloadbalancing:${Region}:${Account}:loadbalancer/net/${LoadBalancerName}/${LoadBalancerId}",
+          "taggable": true
+        }
+      ]
+    },
+    "elasticloadbalancing:DeleteRule": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "listener-rule/app",
+          "arn": "arn:${Partition}:elasticloadbalancing:${Region}:${Account}:listener-rule/app/${LoadBalancerName}/${LoadBalancerId}/${ListenerId}/${ListenerRuleId}",
+          "taggable": true
+        },
+        {
+          "type": "listener-rule/net",
+          "arn": "arn:${Partition}:elasticloadbalancing:${Region}:${Account}:listener-rule/net/${LoadBalancerName}/${LoadBalancerId}/${ListenerId}/${ListenerRuleId}",
+          "taggable": true
+        }
+      ]
+    },
+    "elasticloadbalancing:DeleteTargetGroup": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "targetgroup",
+          "arn": "arn:${Partition}:elasticloadbalancing:${Region}:${Account}:targetgroup/${TargetGroupName}/${TargetGroupId}",
+          "taggable": true
+        }
+      ]
+    },
+    "elasticloadbalancing:DescribeCapacityReservation": {
+      "requestTags": false,
+      "resources": []
+    },
+    "elasticloadbalancing:DescribeListenerAttributes": {
+      "requestTags": false,
+      "resources": []
+    },
+    "elasticloadbalancing:DescribeListeners": {
+      "requestTags": false,
+      "resources": []
+    },
+    "elasticloadbalancing:DescribeLoadBalancerAttributes": {
+      "requestTags": false,
+      "resources": []
+    },
+    "elasticloadbalancing:DescribeLoadBalancers": {
+      "requestTags": false,
+      "resources": []
+    },
+    "elasticloadbalancing:DescribeRules": {
+      "requestTags": false,
+      "resources": []
+    },
+    "elasticloadbalancing:DescribeTags": {
+      "requestTags": false,
+      "resources": []
+    },
+    "elasticloadbalancing:DescribeTargetGroupAttributes": {
+      "requestTags": false,
+      "resources": []
+    },
+    "elasticloadbalancing:DescribeTargetGroups": {
+      "requestTags": false,
+      "resources": []
+    },
+    "elasticloadbalancing:DescribeTargetHealth": {
+      "requestTags": false,
+      "resources": []
+    },
+    "elasticloadbalancing:ModifyLoadBalancerAttributes": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "loadbalancer",
+          "arn": "arn:${Partition}:elasticloadbalancing:${Region}:${Account}:loadbalancer/${LoadBalancerName}",
+          "taggable": true
+        },
+        {
+          "type": "loadbalancer/app/",
+          "arn": "arn:${Partition}:elasticloadbalancing:${Region}:${Account}:loadbalancer/app/${LoadBalancerName}/${LoadBalancerId}",
+          "taggable": true
+        },
+        {
+          "type": "loadbalancer/gwy/",
+          "arn": "arn:${Partition}:elasticloadbalancing:${Region}:${Account}:loadbalancer/gwy/${LoadBalancerName}/${LoadBalancerId}",
+          "taggable": true
+        },
+        {
+          "type": "loadbalancer/net/",
+          "arn": "arn:${Partition}:elasticloadbalancing:${Region}:${Account}:loadbalancer/net/${LoadBalancerName}/${LoadBalancerId}",
+          "taggable": true
+        }
+      ]
+    },
+    "elasticloadbalancing:ModifyTargetGroupAttributes": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "targetgroup",
+          "arn": "arn:${Partition}:elasticloadbalancing:${Region}:${Account}:targetgroup/${TargetGroupName}/${TargetGroupId}",
+          "taggable": true
+        }
+      ]
+    },
+    "iam:AttachRolePolicy": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "role",
+          "arn": "arn:${Partition}:iam::${Account}:role/${RoleNameWithPath}",
+          "taggable": true
+        }
+      ]
+    },
+    "iam:CreateOpenIDConnectProvider": {
+      "requestTags": true,
+      "resources": [
+        {
+          "type": "oidc-provider",
+          "arn": "arn:${Partition}:iam::${Account}:oidc-provider/${OidcProviderName}",
+          "taggable": true
+        }
+      ]
+    },
+    "iam:CreatePolicy": {
+      "requestTags": true,
+      "resources": [
+        {
+          "type": "policy",
+          "arn": "arn:${Partition}:iam::${Account}:policy/${PolicyNameWithPath}",
+          "taggable": true
+        }
+      ]
+    },
+    "iam:CreateRole": {
+      "requestTags": true,
+      "resources": [
+        {
+          "type": "role",
+          "arn": "arn:${Partition}:iam::${Account}:role/${RoleNameWithPath}",
+          "taggable": true
+        }
+      ]
+    },
+    "iam:CreateServiceLinkedRole": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "role",
+          "arn": "arn:${Partition}:iam::${Account}:role/${RoleNameWithPath}",
+          "taggable": true
+        }
+      ]
+    },
+    "iam:DeleteOpenIDConnectProvider": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "oidc-provider",
+          "arn": "arn:${Partition}:iam::${Account}:oidc-provider/${OidcProviderName}",
+          "taggable": true
+        }
+      ]
+    },
+    "iam:DeletePolicy": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "policy",
+          "arn": "arn:${Partition}:iam::${Account}:policy/${PolicyNameWithPath}",
+          "taggable": true
+        }
+      ]
+    },
+    "iam:DeleteRole": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "role",
+          "arn": "arn:${Partition}:iam::${Account}:role/${RoleNameWithPath}",
+          "taggable": true
+        }
+      ]
+    },
+    "iam:DeleteRolePolicy": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "role",
+          "arn": "arn:${Partition}:iam::${Account}:role/${RoleNameWithPath}",
+          "taggable": true
+        }
+      ]
+    },
+    "iam:DetachRolePolicy": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "role",
+          "arn": "arn:${Partition}:iam::${Account}:role/${RoleNameWithPath}",
+          "taggable": true
+        }
+      ]
+    },
+    "iam:GetOpenIDConnectProvider": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "oidc-provider",
+          "arn": "arn:${Partition}:iam::${Account}:oidc-provider/${OidcProviderName}",
+          "taggable": true
+        }
+      ]
+    },
+    "iam:GetPolicy": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "policy",
+          "arn": "arn:${Partition}:iam::${Account}:policy/${PolicyNameWithPath}",
+          "taggable": true
+        }
+      ]
+    },
+    "iam:GetPolicyVersion": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "policy",
+          "arn": "arn:${Partition}:iam::${Account}:policy/${PolicyNameWithPath}",
+          "taggable": true
+        }
+      ]
+    },
+    "iam:GetRole": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "role",
+          "arn": "arn:${Partition}:iam::${Account}:role/${RoleNameWithPath}",
+          "taggable": true
+        }
+      ]
+    },
+    "iam:GetRolePolicy": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "role",
+          "arn": "arn:${Partition}:iam::${Account}:role/${RoleNameWithPath}",
+          "taggable": true
+        }
+      ]
+    },
+    "iam:ListAttachedRolePolicies": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "role",
+          "arn": "arn:${Partition}:iam::${Account}:role/${RoleNameWithPath}",
+          "taggable": true
+        }
+      ]
+    },
+    "iam:ListInstanceProfilesForRole": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "role",
+          "arn": "arn:${Partition}:iam::${Account}:role/${RoleNameWithPath}",
+          "taggable": true
+        }
+      ]
+    },
+    "iam:ListPolicyVersions": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "policy",
+          "arn": "arn:${Partition}:iam::${Account}:policy/${PolicyNameWithPath}",
+          "taggable": true
+        }
+      ]
+    },
+    "iam:ListRolePolicies": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "role",
+          "arn": "arn:${Partition}:iam::${Account}:role/${RoleNameWithPath}",
+          "taggable": true
+        }
+      ]
+    },
+    "iam:ListServerCertificates": {
+      "requestTags": false,
+      "resources": []
+    },
+    "iam:PassRole": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "role",
+          "arn": "arn:${Partition}:iam::${Account}:role/${RoleNameWithPath}",
+          "taggable": true
+        }
+      ]
+    },
+    "iam:PutRolePolicy": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "role",
+          "arn": "arn:${Partition}:iam::${Account}:role/${RoleNameWithPath}",
+          "taggable": true
+        }
+      ]
+    },
+    "iam:TagRole": {
+      "requestTags": true,
+      "resources": [
+        {
+          "type": "role",
+          "arn": "arn:${Partition}:iam::${Account}:role/${RoleNameWithPath}",
+          "taggable": true
+        }
+      ]
+    },
+    "kms:CreateAlias": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "alias",
+          "arn": "arn:${Partition}:kms:${Region}:${Account}:alias/${Alias}",
+          "taggable": false
+        },
+        {
+          "type": "key",
+          "arn": "arn:${Partition}:kms:${Region}:${Account}:key/${KeyId}",
+          "taggable": true
+        }
+      ]
+    },
+    "kms:CreateGrant": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "key",
+          "arn": "arn:${Partition}:kms:${Region}:${Account}:key/${KeyId}",
+          "taggable": true
+        }
+      ]
+    },
+    "kms:CreateKey": {
+      "requestTags": true,
+      "resources": []
+    },
+    "kms:Decrypt": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "key",
+          "arn": "arn:${Partition}:kms:${Region}:${Account}:key/${KeyId}",
+          "taggable": true
+        }
+      ]
+    },
+    "kms:DeleteAlias": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "alias",
+          "arn": "arn:${Partition}:kms:${Region}:${Account}:alias/${Alias}",
+          "taggable": false
+        },
+        {
+          "type": "key",
+          "arn": "arn:${Partition}:kms:${Region}:${Account}:key/${KeyId}",
+          "taggable": true
+        }
+      ]
+    },
+    "kms:DescribeKey": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "key",
+          "arn": "arn:${Partition}:kms:${Region}:${Account}:key/${KeyId}",
+          "taggable": true
+        }
+      ]
+    },
+    "kms:EnableKeyRotation": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "key",
+          "arn": "arn:${Partition}:kms:${Region}:${Account}:key/${KeyId}",
+          "taggable": true
+        }
+      ]
+    },
+    "kms:GenerateDataKey": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "key",
+          "arn": "arn:${Partition}:kms:${Region}:${Account}:key/${KeyId}",
+          "taggable": true
+        }
+      ]
+    },
+    "kms:GetKeyPolicy": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "key",
+          "arn": "arn:${Partition}:kms:${Region}:${Account}:key/${KeyId}",
+          "taggable": true
+        }
+      ]
+    },
+    "kms:GetKeyRotationStatus": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "key",
+          "arn": "arn:${Partition}:kms:${Region}:${Account}:key/${KeyId}",
+          "taggable": true
+        }
+      ]
+    },
+    "kms:ListAliases": {
+      "requestTags": false,
+      "resources": []
+    },
+    "kms:ListResourceTags": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "key",
+          "arn": "arn:${Partition}:kms:${Region}:${Account}:key/${KeyId}",
+          "taggable": true
+        }
+      ]
+    },
+    "kms:ScheduleKeyDeletion": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "key",
+          "arn": "arn:${Partition}:kms:${Region}:${Account}:key/${KeyId}",
+          "taggable": true
+        }
+      ]
+    },
+    "kms:UpdateAlias": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "alias",
+          "arn": "arn:${Partition}:kms:${Region}:${Account}:alias/${Alias}",
+          "taggable": false
+        },
+        {
+          "type": "key",
+          "arn": "arn:${Partition}:kms:${Region}:${Account}:key/${KeyId}",
+          "taggable": true
+        }
+      ]
+    },
+    "lambda:AddPermission": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "function",
+          "arn": "arn:${Partition}:lambda:${Region}:${Account}:function:${FunctionName}",
+          "taggable": true
+        }
+      ]
+    },
+    "lambda:CreateEventSourceMapping": {
+      "requestTags": true,
+      "resources": []
+    },
+    "lambda:CreateFunction": {
+      "requestTags": true,
+      "resources": [
+        {
+          "type": "function",
+          "arn": "arn:${Partition}:lambda:${Region}:${Account}:function:${FunctionName}",
+          "taggable": true
+        }
+      ]
+    },
+    "lambda:DeleteEventSourceMapping": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "eventSourceMapping",
+          "arn": "arn:${Partition}:lambda:${Region}:${Account}:event-source-mapping:${UUID}",
+          "taggable": true
+        }
+      ]
+    },
+    "lambda:DeleteFunction": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "function",
+          "arn": "arn:${Partition}:lambda:${Region}:${Account}:function:${FunctionName}",
+          "taggable": true
+        }
+      ]
+    },
+    "lambda:GetEventSourceMapping": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "eventSourceMapping",
+          "arn": "arn:${Partition}:lambda:${Region}:${Account}:event-source-mapping:${UUID}",
+          "taggable": true
+        }
+      ]
+    },
+    "lambda:GetFunction": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "function",
+          "arn": "arn:${Partition}:lambda:${Region}:${Account}:function:${FunctionName}",
+          "taggable": true
+        }
+      ]
+    },
+    "lambda:GetFunctionCodeSigningConfig": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "function",
+          "arn": "arn:${Partition}:lambda:${Region}:${Account}:function:${FunctionName}",
+          "taggable": true
+        }
+      ]
+    },
+    "lambda:GetFunctionConfiguration": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "function",
+          "arn": "arn:${Partition}:lambda:${Region}:${Account}:function:${FunctionName}",
+          "taggable": true
+        }
+      ]
+    },
+    "lambda:GetPolicy": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "function",
+          "arn": "arn:${Partition}:lambda:${Region}:${Account}:function:${FunctionName}",
+          "taggable": true
+        }
+      ]
+    },
+    "lambda:InvokeFunction": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "function",
+          "arn": "arn:${Partition}:lambda:${Region}:${Account}:function:${FunctionName}",
+          "taggable": true
+        }
+      ]
+    },
+    "lambda:ListEventSourceMappings": {
+      "requestTags": false,
+      "resources": []
+    },
+    "lambda:ListVersionsByFunction": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "function",
+          "arn": "arn:${Partition}:lambda:${Region}:${Account}:function:${FunctionName}",
+          "taggable": true
+        }
+      ]
+    },
+    "lambda:RemovePermission": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "function",
+          "arn": "arn:${Partition}:lambda:${Region}:${Account}:function:${FunctionName}",
+          "taggable": true
+        }
+      ]
+    },
+    "lambda:TagResource": {
+      "requestTags": true,
+      "resources": [
+        {
+          "type": "capacityProvider",
+          "arn": "arn:${Partition}:lambda:${Region}:${Account}:capacity-provider:${CapacityProviderName}",
+          "taggable": true
+        },
+        {
+          "type": "code signing config",
+          "arn": "arn:${Partition}:lambda:${Region}:${Account}:code-signing-config:${CodeSigningConfigId}",
+          "taggable": true
+        },
+        {
+          "type": "eventSourceMapping",
+          "arn": "arn:${Partition}:lambda:${Region}:${Account}:event-source-mapping:${UUID}",
+          "taggable": true
+        },
+        {
+          "type": "function",
+          "arn": "arn:${Partition}:lambda:${Region}:${Account}:function:${FunctionName}",
+          "taggable": true
+        },
+        {
+          "type": "microvmImage",
+          "arn": "arn:${Partition}:lambda:${Region}:${Account}:microvm-image:${MicrovmImageName}",
+          "taggable": true
+        },
+        {
+          "type": "networkConnector",
+          "arn": "arn:${Partition}:lambda:${Region}:${Account}:network-connector:${NetworkConnectorId}",
+          "taggable": true
+        },
+        {
+          "type": "runtime",
+          "arn": "arn:${Partition}:lambda:${Region}:${Account}:runtime/${RuntimeName}",
+          "taggable": true
+        },
+        {
+          "type": "webFunction",
+          "arn": "arn:${Partition}:lambda:${Region}:${Account}:web-function/${FunctionName}",
+          "taggable": true
+        }
+      ]
+    },
+    "lambda:UpdateEventSourceMapping": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "eventSourceMapping",
+          "arn": "arn:${Partition}:lambda:${Region}:${Account}:event-source-mapping:${UUID}",
+          "taggable": true
+        }
+      ]
+    },
+    "lambda:UpdateFunctionCode": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "function",
+          "arn": "arn:${Partition}:lambda:${Region}:${Account}:function:${FunctionName}",
+          "taggable": true
+        }
+      ]
+    },
+    "lambda:UpdateFunctionConfiguration": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "function",
+          "arn": "arn:${Partition}:lambda:${Region}:${Account}:function:${FunctionName}",
+          "taggable": true
+        }
+      ]
+    },
+    "logs:CreateLogDelivery": {
+      "requestTags": false,
+      "resources": []
+    },
+    "logs:CreateLogGroup": {
+      "requestTags": true,
+      "resources": [
+        {
+          "type": "log-group",
+          "arn": "arn:${Partition}:logs:${Region}:${Account}:log-group:${LogGroupName}",
+          "taggable": true
+        }
+      ]
+    },
+    "logs:DeleteLogDelivery": {
+      "requestTags": false,
+      "resources": []
+    },
+    "logs:DeleteLogGroup": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "log-group",
+          "arn": "arn:${Partition}:logs:${Region}:${Account}:log-group:${LogGroupName}",
+          "taggable": true
+        }
+      ]
+    },
+    "logs:DescribeLogGroups": {
+      "requestTags": false,
+      "resources": []
+    },
+    "logs:DescribeResourcePolicies": {
+      "requestTags": false,
+      "resources": []
+    },
+    "logs:ListTagsForResource": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "anomaly-detector",
+          "arn": "arn:${Partition}:logs:${Region}:${Account}:anomaly-detector:${DetectorId}",
+          "taggable": true
+        },
+        {
+          "type": "delivery",
+          "arn": "arn:${Partition}:logs:${Region}:${Account}:delivery:${DeliveryName}",
+          "taggable": true
+        },
+        {
+          "type": "delivery-destination",
+          "arn": "arn:${Partition}:logs:${Region}:${Account}:delivery-destination:${DeliveryDestinationName}",
+          "taggable": true
+        },
+        {
+          "type": "delivery-source",
+          "arn": "arn:${Partition}:logs:${Region}:${Account}:delivery-source:${DeliverySourceName}",
+          "taggable": true
+        },
+        {
+          "type": "destination",
+          "arn": "arn:${Partition}:logs:${Region}:${Account}:destination:${DestinationName}",
+          "taggable": true
+        },
+        {
+          "type": "log-group",
+          "arn": "arn:${Partition}:logs:${Region}:${Account}:log-group:${LogGroupName}",
+          "taggable": true
+        },
+        {
+          "type": "lookup-table",
+          "arn": "arn:${Partition}:logs:${Region}:${Account}:lookup-table:${LookupTableName}",
+          "taggable": true
+        }
+      ]
+    },
+    "logs:PutResourcePolicy": {
+      "requestTags": false,
+      "resources": []
+    },
+    "logs:PutRetentionPolicy": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "log-group",
+          "arn": "arn:${Partition}:logs:${Region}:${Account}:log-group:${LogGroupName}",
+          "taggable": true
+        }
+      ]
+    },
+    "rds:CreateDBInstance": {
+      "requestTags": true,
+      "resources": [
+        {
+          "type": "cluster",
+          "arn": "arn:${Partition}:rds:${Region}:${Account}:cluster:${DbClusterInstanceName}",
+          "taggable": true
+        },
+        {
+          "type": "db",
+          "arn": "arn:${Partition}:rds:${Region}:${Account}:db:${DbInstanceName}",
+          "taggable": true
+        },
+        {
+          "type": "db-capacity-reservation",
+          "arn": "arn:${Partition}:rds:${Region}:${Account}:db-capacity-reservation:${DBCapacityReservationIdentifier}",
+          "taggable": true
+        },
+        {
+          "type": "og",
+          "arn": "arn:${Partition}:rds:${Region}:${Account}:og:${OptionGroupName}",
+          "taggable": true
+        },
+        {
+          "type": "pg",
+          "arn": "arn:${Partition}:rds:${Region}:${Account}:pg:${ParameterGroupName}",
+          "taggable": true
+        },
+        {
+          "type": "secgrp",
+          "arn": "arn:${Partition}:rds:${Region}:${Account}:secgrp:${SecurityGroupName}",
+          "taggable": true
+        },
+        {
+          "type": "subgrp",
+          "arn": "arn:${Partition}:rds:${Region}:${Account}:subgrp:${SubnetGroupName}",
+          "taggable": true
+        }
+      ]
+    },
+    "rds:CreateDBParameterGroup": {
+      "requestTags": true,
+      "resources": [
+        {
+          "type": "pg",
+          "arn": "arn:${Partition}:rds:${Region}:${Account}:pg:${ParameterGroupName}",
+          "taggable": true
+        }
+      ]
+    },
+    "rds:CreateDBProxy": {
+      "requestTags": true,
+      "resources": []
+    },
+    "rds:CreateDBSubnetGroup": {
+      "requestTags": true,
+      "resources": [
+        {
+          "type": "subgrp",
+          "arn": "arn:${Partition}:rds:${Region}:${Account}:subgrp:${SubnetGroupName}",
+          "taggable": true
+        }
+      ]
+    },
+    "rds:DeleteDBInstance": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "db",
+          "arn": "arn:${Partition}:rds:${Region}:${Account}:db:${DbInstanceName}",
+          "taggable": true
+        }
+      ]
+    },
+    "rds:DeleteDBParameterGroup": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "pg",
+          "arn": "arn:${Partition}:rds:${Region}:${Account}:pg:${ParameterGroupName}",
+          "taggable": true
+        }
+      ]
+    },
+    "rds:DeleteDBProxy": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "proxy",
+          "arn": "arn:${Partition}:rds:${Region}:${Account}:db-proxy:${DbProxyId}",
+          "taggable": true
+        }
+      ]
+    },
+    "rds:DeleteDBSubnetGroup": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "subgrp",
+          "arn": "arn:${Partition}:rds:${Region}:${Account}:subgrp:${SubnetGroupName}",
+          "taggable": true
+        }
+      ]
+    },
+    "rds:DeregisterDBProxyTargets": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "cluster",
+          "arn": "arn:${Partition}:rds:${Region}:${Account}:cluster:${DbClusterInstanceName}",
+          "taggable": true
+        },
+        {
+          "type": "db",
+          "arn": "arn:${Partition}:rds:${Region}:${Account}:db:${DbInstanceName}",
+          "taggable": true
+        },
+        {
+          "type": "proxy",
+          "arn": "arn:${Partition}:rds:${Region}:${Account}:db-proxy:${DbProxyId}",
+          "taggable": true
+        },
+        {
+          "type": "target-group",
+          "arn": "arn:${Partition}:rds:${Region}:${Account}:target-group:${TargetGroupId}",
+          "taggable": true
+        }
+      ]
+    },
+    "rds:DescribeDBInstances": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "db",
+          "arn": "arn:${Partition}:rds:${Region}:${Account}:db:${DbInstanceName}",
+          "taggable": true
+        }
+      ]
+    },
+    "rds:DescribeDBParameterGroups": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "pg",
+          "arn": "arn:${Partition}:rds:${Region}:${Account}:pg:${ParameterGroupName}",
+          "taggable": true
+        }
+      ]
+    },
+    "rds:DescribeDBParameters": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "pg",
+          "arn": "arn:${Partition}:rds:${Region}:${Account}:pg:${ParameterGroupName}",
+          "taggable": true
+        }
+      ]
+    },
+    "rds:DescribeDBProxies": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "proxy",
+          "arn": "arn:${Partition}:rds:${Region}:${Account}:db-proxy:${DbProxyId}",
+          "taggable": true
+        }
+      ]
+    },
+    "rds:DescribeDBProxyTargetGroups": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "proxy",
+          "arn": "arn:${Partition}:rds:${Region}:${Account}:db-proxy:${DbProxyId}",
+          "taggable": true
+        }
+      ]
+    },
+    "rds:DescribeDBProxyTargets": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "proxy",
+          "arn": "arn:${Partition}:rds:${Region}:${Account}:db-proxy:${DbProxyId}",
+          "taggable": true
+        },
+        {
+          "type": "target-group",
+          "arn": "arn:${Partition}:rds:${Region}:${Account}:target-group:${TargetGroupId}",
+          "taggable": true
+        }
+      ]
+    },
+    "rds:DescribeDBSubnetGroups": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "subgrp",
+          "arn": "arn:${Partition}:rds:${Region}:${Account}:subgrp:${SubnetGroupName}",
+          "taggable": true
+        }
+      ]
+    },
+    "rds:ListTagsForResource": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "auto-backup",
+          "arn": "arn:${Partition}:rds:${Region}:${Account}:auto-backup:${DbInstanceAutomatedBackupId}",
+          "taggable": true
+        },
+        {
+          "type": "cev",
+          "arn": "arn:${Partition}:rds:${Region}:${Account}:cev:${Engine}/${EngineVersion}/${CustomDbEngineVersionId}",
+          "taggable": true
+        },
+        {
+          "type": "cluster",
+          "arn": "arn:${Partition}:rds:${Region}:${Account}:cluster:${DbClusterInstanceName}",
+          "taggable": true
+        },
+        {
+          "type": "cluster-auto-backup",
+          "arn": "arn:${Partition}:rds:${Region}:${Account}:cluster-auto-backup:${DbClusterAutomatedBackupId}",
+          "taggable": true
+        },
+        {
+          "type": "cluster-endpoint",
+          "arn": "arn:${Partition}:rds:${Region}:${Account}:cluster-endpoint:${DbClusterEndpoint}",
+          "taggable": true
+        },
+        {
+          "type": "cluster-pg",
+          "arn": "arn:${Partition}:rds:${Region}:${Account}:cluster-pg:${ClusterParameterGroupName}",
+          "taggable": true
+        },
+        {
+          "type": "cluster-snapshot",
+          "arn": "arn:${Partition}:rds:${Region}:${Account}:cluster-snapshot:${ClusterSnapshotName}",
+          "taggable": true
+        },
+        {
+          "type": "db",
+          "arn": "arn:${Partition}:rds:${Region}:${Account}:db:${DbInstanceName}",
+          "taggable": true
+        },
+        {
+          "type": "db-capacity-reservation",
+          "arn": "arn:${Partition}:rds:${Region}:${Account}:db-capacity-reservation:${DBCapacityReservationIdentifier}",
+          "taggable": true
+        },
+        {
+          "type": "es",
+          "arn": "arn:${Partition}:rds:${Region}:${Account}:es:${SubscriptionName}",
+          "taggable": true
+        },
+        {
+          "type": "global-cluster",
+          "arn": "arn:${Partition}:rds::${Account}:global-cluster:${GlobalCluster}",
+          "taggable": true
+        },
+        {
+          "type": "integration",
+          "arn": "arn:${Partition}:rds:${Region}:${Account}:integration:${IntegrationIdentifier}",
+          "taggable": true
+        },
+        {
+          "type": "og",
+          "arn": "arn:${Partition}:rds:${Region}:${Account}:og:${OptionGroupName}",
+          "taggable": true
+        },
+        {
+          "type": "pg",
+          "arn": "arn:${Partition}:rds:${Region}:${Account}:pg:${ParameterGroupName}",
+          "taggable": true
+        },
+        {
+          "type": "proxy",
+          "arn": "arn:${Partition}:rds:${Region}:${Account}:db-proxy:${DbProxyId}",
+          "taggable": true
+        },
+        {
+          "type": "proxy-endpoint",
+          "arn": "arn:${Partition}:rds:${Region}:${Account}:db-proxy-endpoint:${DbProxyEndpointId}",
+          "taggable": true
+        },
+        {
+          "type": "ri",
+          "arn": "arn:${Partition}:rds:${Region}:${Account}:ri:${ReservedDbInstanceName}",
+          "taggable": true
+        },
+        {
+          "type": "secgrp",
+          "arn": "arn:${Partition}:rds:${Region}:${Account}:secgrp:${SecurityGroupName}",
+          "taggable": true
+        },
+        {
+          "type": "shardgrp",
+          "arn": "arn:${Partition}:rds:${Region}:${Account}:shard-group:${DbShardGroupResourceId}",
+          "taggable": true
+        },
+        {
+          "type": "snapshot",
+          "arn": "arn:${Partition}:rds:${Region}:${Account}:snapshot:${SnapshotName}",
+          "taggable": true
+        },
+        {
+          "type": "snapshot-tenant-database",
+          "arn": "arn:${Partition}:rds:${Region}:${Account}:snapshot-tenant-database:${SnapshotName}:${TenantResourceId}",
+          "taggable": true
+        },
+        {
+          "type": "subgrp",
+          "arn": "arn:${Partition}:rds:${Region}:${Account}:subgrp:${SubnetGroupName}",
+          "taggable": true
+        },
+        {
+          "type": "target-group",
+          "arn": "arn:${Partition}:rds:${Region}:${Account}:target-group:${TargetGroupId}",
+          "taggable": true
+        },
+        {
+          "type": "tenant-database",
+          "arn": "arn:${Partition}:rds:${Region}:${Account}:tenant-database:${TenantResourceId}",
+          "taggable": true
+        }
+      ]
+    },
+    "rds:ModifyDBParameterGroup": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "pg",
+          "arn": "arn:${Partition}:rds:${Region}:${Account}:pg:${ParameterGroupName}",
+          "taggable": true
+        }
+      ]
+    },
+    "rds:ModifyDBProxyTargetGroup": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "target-group",
+          "arn": "arn:${Partition}:rds:${Region}:${Account}:target-group:${TargetGroupId}",
+          "taggable": true
+        }
+      ]
+    },
+    "rds:RegisterDBProxyTargets": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "db",
+          "arn": "arn:${Partition}:rds:${Region}:${Account}:db:${DbInstanceName}",
+          "taggable": true
+        },
+        {
+          "type": "target-group",
+          "arn": "arn:${Partition}:rds:${Region}:${Account}:target-group:${TargetGroupId}",
+          "taggable": true
+        }
+      ]
+    },
+    "route53:ChangeResourceRecordSets": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "hostedzone",
+          "arn": "arn:${Partition}:route53:::hostedzone/${Id}",
+          "taggable": false
+        }
+      ]
+    },
+    "route53:CreateHostedZone": {
+      "requestTags": false,
+      "resources": []
+    },
+    "route53:DeleteHostedZone": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "hostedzone",
+          "arn": "arn:${Partition}:route53:::hostedzone/${Id}",
+          "taggable": false
+        }
+      ]
+    },
+    "route53:GetChange": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "change",
+          "arn": "arn:${Partition}:route53:::change/${Id}",
+          "taggable": false
+        }
+      ]
+    },
+    "route53:GetHostedZone": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "hostedzone",
+          "arn": "arn:${Partition}:route53:::hostedzone/${Id}",
+          "taggable": false
+        }
+      ]
+    },
+    "route53:ListHostedZones": {
+      "requestTags": false,
+      "resources": []
+    },
+    "route53:ListResourceRecordSets": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "hostedzone",
+          "arn": "arn:${Partition}:route53:::hostedzone/${Id}",
+          "taggable": false
+        }
+      ]
+    },
+    "route53:ListTagsForResource": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "healthcheck",
+          "arn": "arn:${Partition}:route53:::healthcheck/${Id}",
+          "taggable": false
+        },
+        {
+          "type": "healthchecksource",
+          "arn": "arn:${Partition}:route53:::healthchecksource/${Id}",
+          "taggable": true
+        },
+        {
+          "type": "hostedzone",
+          "arn": "arn:${Partition}:route53:::hostedzone/${Id}",
+          "taggable": false
+        }
+      ]
+    },
+    "s3:CreateBucket": {
+      "requestTags": true,
+      "resources": [
+        {
+          "type": "bucket",
+          "arn": "arn:${Partition}:s3:::${BucketName}",
+          "taggable": true
+        }
+      ]
+    },
+    "s3:DeleteBucket": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "bucket",
+          "arn": "arn:${Partition}:s3:::${BucketName}",
+          "taggable": true
+        }
+      ]
+    },
+    "s3:DeleteBucketPolicy": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "bucket",
+          "arn": "arn:${Partition}:s3:::${BucketName}",
+          "taggable": true
+        }
+      ]
+    },
+    "s3:DeleteObject": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "accesspointobject",
+          "arn": "arn:${Partition}:s3:${Region}:${Account}:accesspoint/${AccessPointName}/object/${ObjectName}",
+          "taggable": true
+        },
+        {
+          "type": "object",
+          "arn": "arn:${Partition}:s3:::${BucketName}/${ObjectName}",
+          "taggable": true
+        }
+      ]
+    },
+    "s3:GetAccelerateConfiguration": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "bucket",
+          "arn": "arn:${Partition}:s3:::${BucketName}",
+          "taggable": true
+        }
+      ]
+    },
+    "s3:GetBucketAcl": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "accesspoint",
+          "arn": "arn:${Partition}:s3:${Region}:${Account}:accesspoint/${AccessPointName}",
+          "taggable": true
+        },
+        {
+          "type": "bucket",
+          "arn": "arn:${Partition}:s3:::${BucketName}",
+          "taggable": true
+        }
+      ]
+    },
+    "s3:GetBucketCORS": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "accesspoint",
+          "arn": "arn:${Partition}:s3:${Region}:${Account}:accesspoint/${AccessPointName}",
+          "taggable": true
+        },
+        {
+          "type": "bucket",
+          "arn": "arn:${Partition}:s3:::${BucketName}",
+          "taggable": true
+        }
+      ]
+    },
+    "s3:GetBucketLogging": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "bucket",
+          "arn": "arn:${Partition}:s3:::${BucketName}",
+          "taggable": true
+        }
+      ]
+    },
+    "s3:GetBucketObjectLockConfiguration": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "bucket",
+          "arn": "arn:${Partition}:s3:::${BucketName}",
+          "taggable": true
+        }
+      ]
+    },
+    "s3:GetBucketOwnershipControls": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "bucket",
+          "arn": "arn:${Partition}:s3:::${BucketName}",
+          "taggable": true
+        }
+      ]
+    },
+    "s3:GetBucketPolicy": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "accesspoint",
+          "arn": "arn:${Partition}:s3:${Region}:${Account}:accesspoint/${AccessPointName}",
+          "taggable": true
+        },
+        {
+          "type": "bucket",
+          "arn": "arn:${Partition}:s3:::${BucketName}",
+          "taggable": true
+        }
+      ]
+    },
+    "s3:GetBucketPublicAccessBlock": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "bucket",
+          "arn": "arn:${Partition}:s3:::${BucketName}",
+          "taggable": true
+        }
+      ]
+    },
+    "s3:GetBucketRequestPayment": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "bucket",
+          "arn": "arn:${Partition}:s3:::${BucketName}",
+          "taggable": true
+        }
+      ]
+    },
+    "s3:GetBucketTagging": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "bucket",
+          "arn": "arn:${Partition}:s3:::${BucketName}",
+          "taggable": true
+        }
+      ]
+    },
+    "s3:GetBucketVersioning": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "bucket",
+          "arn": "arn:${Partition}:s3:::${BucketName}",
+          "taggable": true
+        }
+      ]
+    },
+    "s3:GetBucketWebsite": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "bucket",
+          "arn": "arn:${Partition}:s3:::${BucketName}",
+          "taggable": true
+        }
+      ]
+    },
+    "s3:GetEncryptionConfiguration": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "bucket",
+          "arn": "arn:${Partition}:s3:::${BucketName}",
+          "taggable": true
+        }
+      ]
+    },
+    "s3:GetLifecycleConfiguration": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "bucket",
+          "arn": "arn:${Partition}:s3:::${BucketName}",
+          "taggable": true
+        }
+      ]
+    },
+    "s3:GetObject": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "accesspointobject",
+          "arn": "arn:${Partition}:s3:${Region}:${Account}:accesspoint/${AccessPointName}/object/${ObjectName}",
+          "taggable": true
+        },
+        {
+          "type": "object",
+          "arn": "arn:${Partition}:s3:::${BucketName}/${ObjectName}",
+          "taggable": true
+        }
+      ]
+    },
+    "s3:GetObjectVersion": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "accesspointobject",
+          "arn": "arn:${Partition}:s3:${Region}:${Account}:accesspoint/${AccessPointName}/object/${ObjectName}",
+          "taggable": true
+        },
+        {
+          "type": "object",
+          "arn": "arn:${Partition}:s3:::${BucketName}/${ObjectName}",
+          "taggable": true
+        }
+      ]
+    },
+    "s3:GetReplicationConfiguration": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "bucket",
+          "arn": "arn:${Partition}:s3:::${BucketName}",
+          "taggable": true
+        }
+      ]
+    },
+    "s3:ListBucket": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "accesspoint",
+          "arn": "arn:${Partition}:s3:${Region}:${Account}:accesspoint/${AccessPointName}",
+          "taggable": true
+        },
+        {
+          "type": "bucket",
+          "arn": "arn:${Partition}:s3:::${BucketName}",
+          "taggable": true
+        }
+      ]
+    },
+    "s3:ListBucketVersions": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "accesspoint",
+          "arn": "arn:${Partition}:s3:${Region}:${Account}:accesspoint/${AccessPointName}",
+          "taggable": true
+        },
+        {
+          "type": "bucket",
+          "arn": "arn:${Partition}:s3:::${BucketName}",
+          "taggable": true
+        }
+      ]
+    },
+    "s3:PutBucketOwnershipControls": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "bucket",
+          "arn": "arn:${Partition}:s3:::${BucketName}",
+          "taggable": true
+        }
+      ]
+    },
+    "s3:PutBucketPolicy": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "bucket",
+          "arn": "arn:${Partition}:s3:::${BucketName}",
+          "taggable": true
+        }
+      ]
+    },
+    "s3:PutBucketPublicAccessBlock": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "bucket",
+          "arn": "arn:${Partition}:s3:::${BucketName}",
+          "taggable": true
+        }
+      ]
+    },
+    "s3:PutBucketVersioning": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "bucket",
+          "arn": "arn:${Partition}:s3:::${BucketName}",
+          "taggable": true
+        }
+      ]
+    },
+    "s3:PutEncryptionConfiguration": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "bucket",
+          "arn": "arn:${Partition}:s3:::${BucketName}",
+          "taggable": true
+        }
+      ]
+    },
+    "s3:PutLifecycleConfiguration": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "bucket",
+          "arn": "arn:${Partition}:s3:::${BucketName}",
+          "taggable": true
+        }
+      ]
+    },
+    "s3:PutObject": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "accesspointobject",
+          "arn": "arn:${Partition}:s3:${Region}:${Account}:accesspoint/${AccessPointName}/object/${ObjectName}",
+          "taggable": true
+        },
+        {
+          "type": "object",
+          "arn": "arn:${Partition}:s3:::${BucketName}/${ObjectName}",
+          "taggable": true
+        }
+      ]
+    },
+    "secretsmanager:CancelRotateSecret": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "Secret",
+          "arn": "arn:${Partition}:secretsmanager:${Region}:${Account}:secret:${SecretId}",
+          "taggable": true
+        }
+      ]
+    },
+    "secretsmanager:CreateSecret": {
+      "requestTags": true,
+      "resources": [
+        {
+          "type": "Secret",
+          "arn": "arn:${Partition}:secretsmanager:${Region}:${Account}:secret:${SecretId}",
+          "taggable": true
+        }
+      ]
+    },
+    "secretsmanager:DeleteResourcePolicy": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "Secret",
+          "arn": "arn:${Partition}:secretsmanager:${Region}:${Account}:secret:${SecretId}",
+          "taggable": true
+        }
+      ]
+    },
+    "secretsmanager:DeleteSecret": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "Secret",
+          "arn": "arn:${Partition}:secretsmanager:${Region}:${Account}:secret:${SecretId}",
+          "taggable": true
+        }
+      ]
+    },
+    "secretsmanager:DescribeSecret": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "Secret",
+          "arn": "arn:${Partition}:secretsmanager:${Region}:${Account}:secret:${SecretId}",
+          "taggable": true
+        }
+      ]
+    },
+    "secretsmanager:GetResourcePolicy": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "Secret",
+          "arn": "arn:${Partition}:secretsmanager:${Region}:${Account}:secret:${SecretId}",
+          "taggable": true
+        }
+      ]
+    },
+    "secretsmanager:GetSecretValue": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "Secret",
+          "arn": "arn:${Partition}:secretsmanager:${Region}:${Account}:secret:${SecretId}",
+          "taggable": true
+        }
+      ]
+    },
+    "secretsmanager:ListSecretVersionIds": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "Secret",
+          "arn": "arn:${Partition}:secretsmanager:${Region}:${Account}:secret:${SecretId}",
+          "taggable": true
+        }
+      ]
+    },
+    "secretsmanager:PutResourcePolicy": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "Secret",
+          "arn": "arn:${Partition}:secretsmanager:${Region}:${Account}:secret:${SecretId}",
+          "taggable": true
+        }
+      ]
+    },
+    "secretsmanager:PutSecretValue": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "Secret",
+          "arn": "arn:${Partition}:secretsmanager:${Region}:${Account}:secret:${SecretId}",
+          "taggable": true
+        }
+      ]
+    },
+    "secretsmanager:RotateSecret": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "Secret",
+          "arn": "arn:${Partition}:secretsmanager:${Region}:${Account}:secret:${SecretId}",
+          "taggable": true
+        }
+      ]
+    },
+    "serverlessrepo:CreateCloudFormationChangeSet": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "applications",
+          "arn": "arn:${Partition}:serverlessrepo:${Region}:${Account}:applications/${ResourceId}",
+          "taggable": false
+        }
+      ]
+    },
+    "serverlessrepo:CreateCloudFormationTemplate": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "applications",
+          "arn": "arn:${Partition}:serverlessrepo:${Region}:${Account}:applications/${ResourceId}",
+          "taggable": false
+        }
+      ]
+    },
+    "serverlessrepo:GetApplication": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "applications",
+          "arn": "arn:${Partition}:serverlessrepo:${Region}:${Account}:applications/${ResourceId}",
+          "taggable": false
+        }
+      ]
+    },
+    "serverlessrepo:GetCloudFormationTemplate": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "applications",
+          "arn": "arn:${Partition}:serverlessrepo:${Region}:${Account}:applications/${ResourceId}",
+          "taggable": false
+        }
+      ]
+    },
+    "ses:CreateConfigurationSet": {
+      "requestTags": true,
+      "resources": [
+        {
+          "type": "configuration-set",
+          "arn": "arn:${Partition}:ses:${Region}:${Account}:configuration-set/${ConfigurationSetName}",
+          "taggable": true
+        },
+        {
+          "type": "dedicated-ip-pool",
+          "arn": "arn:${Partition}:ses:${Region}:${Account}:dedicated-ip-pool/${DedicatedIPPool}",
+          "taggable": true
+        },
+        {
+          "type": "mailmanager-archive",
+          "arn": "arn:${Partition}:ses:${Region}:${Account}:mailmanager-archive/${ArchiveId}",
+          "taggable": true
+        }
+      ]
+    },
+    "ses:CreateConfigurationSetEventDestination": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "configuration-set",
+          "arn": "arn:${Partition}:ses:${Region}:${Account}:configuration-set/${ConfigurationSetName}",
+          "taggable": true
+        }
+      ]
+    },
+    "ses:CreateEmailIdentity": {
+      "requestTags": true,
+      "resources": [
+        {
+          "type": "identity",
+          "arn": "arn:${Partition}:ses:${Region}:${Account}:identity/${IdentityName}",
+          "taggable": true
+        }
+      ]
+    },
+    "ses:DeleteConfigurationSet": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "configuration-set",
+          "arn": "arn:${Partition}:ses:${Region}:${Account}:configuration-set/${ConfigurationSetName}",
+          "taggable": true
+        }
+      ]
+    },
+    "ses:DeleteConfigurationSetEventDestination": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "configuration-set",
+          "arn": "arn:${Partition}:ses:${Region}:${Account}:configuration-set/${ConfigurationSetName}",
+          "taggable": true
+        }
+      ]
+    },
+    "ses:DeleteEmailIdentity": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "identity",
+          "arn": "arn:${Partition}:ses:${Region}:${Account}:identity/${IdentityName}",
+          "taggable": true
+        }
+      ]
+    },
+    "ses:GetConfigurationSet": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "configuration-set",
+          "arn": "arn:${Partition}:ses:${Region}:${Account}:configuration-set/${ConfigurationSetName}",
+          "taggable": true
+        }
+      ]
+    },
+    "ses:GetConfigurationSetEventDestinations": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "configuration-set",
+          "arn": "arn:${Partition}:ses:${Region}:${Account}:configuration-set/${ConfigurationSetName}",
+          "taggable": true
+        }
+      ]
+    },
+    "ses:GetEmailIdentity": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "identity",
+          "arn": "arn:${Partition}:ses:${Region}:${Account}:identity/${IdentityName}",
+          "taggable": true
+        }
+      ]
+    },
+    "ses:ListTagsForResource": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "addon-instance",
+          "arn": "arn:${Partition}:ses:${Region}:${Account}:addon-instance/${AddonInstanceId}",
+          "taggable": true
+        },
+        {
+          "type": "addon-subscription",
+          "arn": "arn:${Partition}:ses:${Region}:${Account}:addon-subscription/${AddonSubscriptionId}",
+          "taggable": true
+        },
+        {
+          "type": "configuration-set",
+          "arn": "arn:${Partition}:ses:${Region}:${Account}:configuration-set/${ConfigurationSetName}",
+          "taggable": true
+        },
+        {
+          "type": "contact-list",
+          "arn": "arn:${Partition}:ses:${Region}:${Account}:contact-list/${ContactListName}",
+          "taggable": true
+        },
+        {
+          "type": "custom-verification-email-template",
+          "arn": "arn:${Partition}:ses:${Region}:${Account}:custom-verification-email-template/${TemplateName}",
+          "taggable": true
+        },
+        {
+          "type": "dedicated-ip-pool",
+          "arn": "arn:${Partition}:ses:${Region}:${Account}:dedicated-ip-pool/${DedicatedIPPool}",
+          "taggable": true
+        },
+        {
+          "type": "deliverability-test-report",
+          "arn": "arn:${Partition}:ses:${Region}:${Account}:deliverability-test-report/${ReportId}",
+          "taggable": true
+        },
+        {
+          "type": "identity",
+          "arn": "arn:${Partition}:ses:${Region}:${Account}:identity/${IdentityName}",
+          "taggable": true
+        },
+        {
+          "type": "mailmanager-archive",
+          "arn": "arn:${Partition}:ses:${Region}:${Account}:mailmanager-archive/${ArchiveId}",
+          "taggable": true
+        },
+        {
+          "type": "mailmanager-ingress-point",
+          "arn": "arn:${Partition}:ses:${Region}:${Account}:mailmanager-ingress-point/${IngressPointId}",
+          "taggable": true
+        },
+        {
+          "type": "mailmanager-rule-set",
+          "arn": "arn:${Partition}:ses:${Region}:${Account}:mailmanager-rule-set/${RuleSetId}",
+          "taggable": true
+        },
+        {
+          "type": "mailmanager-smtp-relay",
+          "arn": "arn:${Partition}:ses:${Region}:${Account}:mailmanager-smtp-relay/${RelayId}",
+          "taggable": true
+        },
+        {
+          "type": "mailmanager-traffic-policy",
+          "arn": "arn:${Partition}:ses:${Region}:${Account}:mailmanager-traffic-policy/${TrafficPolicyId}",
+          "taggable": true
+        },
+        {
+          "type": "template",
+          "arn": "arn:${Partition}:ses:${Region}:${Account}:template/${TemplateName}",
+          "taggable": true
+        },
+        {
+          "type": "tenant",
+          "arn": "arn:${Partition}:ses:${Region}:${Account}:tenant/${TenantName}/${TenantId}",
+          "taggable": true
+        }
+      ]
+    },
+    "ses:PutConfigurationSetDeliveryOptions": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "configuration-set",
+          "arn": "arn:${Partition}:ses:${Region}:${Account}:configuration-set/${ConfigurationSetName}",
+          "taggable": true
+        },
+        {
+          "type": "dedicated-ip-pool",
+          "arn": "arn:${Partition}:ses:${Region}:${Account}:dedicated-ip-pool/${DedicatedIPPool}",
+          "taggable": true
+        }
+      ]
+    },
+    "ses:PutConfigurationSetReputationOptions": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "configuration-set",
+          "arn": "arn:${Partition}:ses:${Region}:${Account}:configuration-set/${ConfigurationSetName}",
+          "taggable": true
+        }
+      ]
+    },
+    "ses:PutConfigurationSetSendingOptions": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "configuration-set",
+          "arn": "arn:${Partition}:ses:${Region}:${Account}:configuration-set/${ConfigurationSetName}",
+          "taggable": true
+        }
+      ]
+    },
+    "ses:PutConfigurationSetSuppressionOptions": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "configuration-set",
+          "arn": "arn:${Partition}:ses:${Region}:${Account}:configuration-set/${ConfigurationSetName}",
+          "taggable": true
+        }
+      ]
+    },
+    "ses:PutConfigurationSetTrackingOptions": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "configuration-set",
+          "arn": "arn:${Partition}:ses:${Region}:${Account}:configuration-set/${ConfigurationSetName}",
+          "taggable": true
+        }
+      ]
+    },
+    "ses:PutEmailIdentityConfigurationSetAttributes": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "configuration-set",
+          "arn": "arn:${Partition}:ses:${Region}:${Account}:configuration-set/${ConfigurationSetName}",
+          "taggable": true
+        },
+        {
+          "type": "identity",
+          "arn": "arn:${Partition}:ses:${Region}:${Account}:identity/${IdentityName}",
+          "taggable": true
+        }
+      ]
+    },
+    "ses:PutEmailIdentityDkimSigningAttributes": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "identity",
+          "arn": "arn:${Partition}:ses:${Region}:${Account}:identity/${IdentityName}",
+          "taggable": true
+        }
+      ]
+    },
+    "ses:PutEmailIdentityMailFromAttributes": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "identity",
+          "arn": "arn:${Partition}:ses:${Region}:${Account}:identity/${IdentityName}",
+          "taggable": true
+        }
+      ]
+    },
+    "ses:TagResource": {
+      "requestTags": true,
+      "resources": [
+        {
+          "type": "addon-instance",
+          "arn": "arn:${Partition}:ses:${Region}:${Account}:addon-instance/${AddonInstanceId}",
+          "taggable": true
+        },
+        {
+          "type": "addon-subscription",
+          "arn": "arn:${Partition}:ses:${Region}:${Account}:addon-subscription/${AddonSubscriptionId}",
+          "taggable": true
+        },
+        {
+          "type": "configuration-set",
+          "arn": "arn:${Partition}:ses:${Region}:${Account}:configuration-set/${ConfigurationSetName}",
+          "taggable": true
+        },
+        {
+          "type": "contact-list",
+          "arn": "arn:${Partition}:ses:${Region}:${Account}:contact-list/${ContactListName}",
+          "taggable": true
+        },
+        {
+          "type": "custom-verification-email-template",
+          "arn": "arn:${Partition}:ses:${Region}:${Account}:custom-verification-email-template/${TemplateName}",
+          "taggable": true
+        },
+        {
+          "type": "dedicated-ip-pool",
+          "arn": "arn:${Partition}:ses:${Region}:${Account}:dedicated-ip-pool/${DedicatedIPPool}",
+          "taggable": true
+        },
+        {
+          "type": "deliverability-test-report",
+          "arn": "arn:${Partition}:ses:${Region}:${Account}:deliverability-test-report/${ReportId}",
+          "taggable": true
+        },
+        {
+          "type": "identity",
+          "arn": "arn:${Partition}:ses:${Region}:${Account}:identity/${IdentityName}",
+          "taggable": true
+        },
+        {
+          "type": "mailmanager-address-list",
+          "arn": "arn:${Partition}:ses:${Region}:${Account}:mailmanager-address-list/${AddressListId}",
+          "taggable": true
+        },
+        {
+          "type": "mailmanager-archive",
+          "arn": "arn:${Partition}:ses:${Region}:${Account}:mailmanager-archive/${ArchiveId}",
+          "taggable": true
+        },
+        {
+          "type": "mailmanager-ingress-point",
+          "arn": "arn:${Partition}:ses:${Region}:${Account}:mailmanager-ingress-point/${IngressPointId}",
+          "taggable": true
+        },
+        {
+          "type": "mailmanager-rule-set",
+          "arn": "arn:${Partition}:ses:${Region}:${Account}:mailmanager-rule-set/${RuleSetId}",
+          "taggable": true
+        },
+        {
+          "type": "mailmanager-smtp-relay",
+          "arn": "arn:${Partition}:ses:${Region}:${Account}:mailmanager-smtp-relay/${RelayId}",
+          "taggable": true
+        },
+        {
+          "type": "mailmanager-traffic-policy",
+          "arn": "arn:${Partition}:ses:${Region}:${Account}:mailmanager-traffic-policy/${TrafficPolicyId}",
+          "taggable": true
+        },
+        {
+          "type": "template",
+          "arn": "arn:${Partition}:ses:${Region}:${Account}:template/${TemplateName}",
+          "taggable": true
+        },
+        {
+          "type": "tenant",
+          "arn": "arn:${Partition}:ses:${Region}:${Account}:tenant/${TenantName}/${TenantId}",
+          "taggable": true
+        }
+      ]
+    },
+    "ses:UntagResource": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "addon-instance",
+          "arn": "arn:${Partition}:ses:${Region}:${Account}:addon-instance/${AddonInstanceId}",
+          "taggable": true
+        },
+        {
+          "type": "addon-subscription",
+          "arn": "arn:${Partition}:ses:${Region}:${Account}:addon-subscription/${AddonSubscriptionId}",
+          "taggable": true
+        },
+        {
+          "type": "configuration-set",
+          "arn": "arn:${Partition}:ses:${Region}:${Account}:configuration-set/${ConfigurationSetName}",
+          "taggable": true
+        },
+        {
+          "type": "contact-list",
+          "arn": "arn:${Partition}:ses:${Region}:${Account}:contact-list/${ContactListName}",
+          "taggable": true
+        },
+        {
+          "type": "custom-verification-email-template",
+          "arn": "arn:${Partition}:ses:${Region}:${Account}:custom-verification-email-template/${TemplateName}",
+          "taggable": true
+        },
+        {
+          "type": "dedicated-ip-pool",
+          "arn": "arn:${Partition}:ses:${Region}:${Account}:dedicated-ip-pool/${DedicatedIPPool}",
+          "taggable": true
+        },
+        {
+          "type": "deliverability-test-report",
+          "arn": "arn:${Partition}:ses:${Region}:${Account}:deliverability-test-report/${ReportId}",
+          "taggable": true
+        },
+        {
+          "type": "identity",
+          "arn": "arn:${Partition}:ses:${Region}:${Account}:identity/${IdentityName}",
+          "taggable": true
+        },
+        {
+          "type": "mailmanager-address-list",
+          "arn": "arn:${Partition}:ses:${Region}:${Account}:mailmanager-address-list/${AddressListId}",
+          "taggable": true
+        },
+        {
+          "type": "mailmanager-archive",
+          "arn": "arn:${Partition}:ses:${Region}:${Account}:mailmanager-archive/${ArchiveId}",
+          "taggable": true
+        },
+        {
+          "type": "mailmanager-ingress-point",
+          "arn": "arn:${Partition}:ses:${Region}:${Account}:mailmanager-ingress-point/${IngressPointId}",
+          "taggable": true
+        },
+        {
+          "type": "mailmanager-rule-set",
+          "arn": "arn:${Partition}:ses:${Region}:${Account}:mailmanager-rule-set/${RuleSetId}",
+          "taggable": true
+        },
+        {
+          "type": "mailmanager-smtp-relay",
+          "arn": "arn:${Partition}:ses:${Region}:${Account}:mailmanager-smtp-relay/${RelayId}",
+          "taggable": true
+        },
+        {
+          "type": "mailmanager-traffic-policy",
+          "arn": "arn:${Partition}:ses:${Region}:${Account}:mailmanager-traffic-policy/${TrafficPolicyId}",
+          "taggable": true
+        },
+        {
+          "type": "template",
+          "arn": "arn:${Partition}:ses:${Region}:${Account}:template/${TemplateName}",
+          "taggable": true
+        },
+        {
+          "type": "tenant",
+          "arn": "arn:${Partition}:ses:${Region}:${Account}:tenant/${TenantName}/${TenantId}",
+          "taggable": true
+        }
+      ]
+    },
+    "ses:UpdateConfigurationSetEventDestination": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "configuration-set",
+          "arn": "arn:${Partition}:ses:${Region}:${Account}:configuration-set/${ConfigurationSetName}",
+          "taggable": true
+        }
+      ]
+    },
+    "sns:CreateTopic": {
+      "requestTags": true,
+      "resources": [
+        {
+          "type": "topic",
+          "arn": "arn:${Partition}:sns:${Region}:${Account}:${TopicName}",
+          "taggable": true
+        }
+      ]
+    },
+    "sns:DeleteTopic": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "topic",
+          "arn": "arn:${Partition}:sns:${Region}:${Account}:${TopicName}",
+          "taggable": true
+        }
+      ]
+    },
+    "sns:GetSubscriptionAttributes": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "topic",
+          "arn": "arn:${Partition}:sns:${Region}:${Account}:${TopicName}",
+          "taggable": true
+        }
+      ]
+    },
+    "sns:GetTopicAttributes": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "topic",
+          "arn": "arn:${Partition}:sns:${Region}:${Account}:${TopicName}",
+          "taggable": true
+        }
+      ]
+    },
+    "sns:ListSubscriptionsByTopic": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "topic",
+          "arn": "arn:${Partition}:sns:${Region}:${Account}:${TopicName}",
+          "taggable": true
+        }
+      ]
+    },
+    "sns:ListTagsForResource": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "topic",
+          "arn": "arn:${Partition}:sns:${Region}:${Account}:${TopicName}",
+          "taggable": true
+        }
+      ]
+    },
+    "sns:SetTopicAttributes": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "topic",
+          "arn": "arn:${Partition}:sns:${Region}:${Account}:${TopicName}",
+          "taggable": true
+        }
+      ]
+    },
+    "sns:Subscribe": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "topic",
+          "arn": "arn:${Partition}:sns:${Region}:${Account}:${TopicName}",
+          "taggable": true
+        }
+      ]
+    },
+    "sns:Unsubscribe": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "topic",
+          "arn": "arn:${Partition}:sns:${Region}:${Account}:${TopicName}",
+          "taggable": true
+        }
+      ]
+    },
+    "sqs:CreateQueue": {
+      "requestTags": true,
+      "resources": [
+        {
+          "type": "queue",
+          "arn": "arn:${Partition}:sqs:${Region}:${Account}:${QueueName}",
+          "taggable": true
+        }
+      ]
+    },
+    "sqs:DeleteQueue": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "queue",
+          "arn": "arn:${Partition}:sqs:${Region}:${Account}:${QueueName}",
+          "taggable": true
+        }
+      ]
+    },
+    "sqs:GetQueueAttributes": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "queue",
+          "arn": "arn:${Partition}:sqs:${Region}:${Account}:${QueueName}",
+          "taggable": true
+        }
+      ]
+    },
+    "sqs:ListQueueTags": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "queue",
+          "arn": "arn:${Partition}:sqs:${Region}:${Account}:${QueueName}",
+          "taggable": true
+        }
+      ]
+    },
+    "sqs:SetQueueAttributes": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "queue",
+          "arn": "arn:${Partition}:sqs:${Region}:${Account}:${QueueName}",
+          "taggable": true
+        }
+      ]
+    },
+    "vpc-lattice:CreateListener": {
+      "requestTags": true,
+      "resources": [
+        {
+          "type": "Listener",
+          "arn": "arn:${Partition}:vpc-lattice:${Region}:${Account}:service/${ServiceId}/listener/${ListenerId}",
+          "taggable": true
+        }
+      ]
+    },
+    "vpc-lattice:CreateRule": {
+      "requestTags": true,
+      "resources": [
+        {
+          "type": "Rule",
+          "arn": "arn:${Partition}:vpc-lattice:${Region}:${Account}:service/${ServiceId}/listener/${ListenerId}/rule/${RuleId}",
+          "taggable": true
+        }
+      ]
+    },
+    "vpc-lattice:CreateService": {
+      "requestTags": true,
+      "resources": [
+        {
+          "type": "Service",
+          "arn": "arn:${Partition}:vpc-lattice:${Region}:${Account}:service/${ServiceId}",
+          "taggable": true
+        }
+      ]
+    },
+    "vpc-lattice:CreateServiceNetwork": {
+      "requestTags": true,
+      "resources": [
+        {
+          "type": "ServiceNetwork",
+          "arn": "arn:${Partition}:vpc-lattice:${Region}:${Account}:servicenetwork/${ServiceNetworkId}",
+          "taggable": true
+        }
+      ]
+    },
+    "vpc-lattice:CreateServiceNetworkServiceAssociation": {
+      "requestTags": true,
+      "resources": [
+        {
+          "type": "Service",
+          "arn": "arn:${Partition}:vpc-lattice:${Region}:${Account}:service/${ServiceId}",
+          "taggable": true
+        },
+        {
+          "type": "ServiceNetwork",
+          "arn": "arn:${Partition}:vpc-lattice:${Region}:${Account}:servicenetwork/${ServiceNetworkId}",
+          "taggable": true
+        },
+        {
+          "type": "ServiceNetworkServiceAssociation",
+          "arn": "arn:${Partition}:vpc-lattice:${Region}:${Account}:servicenetworkserviceassociation/${ServiceNetworkServiceAssociationId}",
+          "taggable": true
+        }
+      ]
+    },
+    "vpc-lattice:CreateServiceNetworkVpcAssociation": {
+      "requestTags": true,
+      "resources": [
+        {
+          "type": "ServiceNetwork",
+          "arn": "arn:${Partition}:vpc-lattice:${Region}:${Account}:servicenetwork/${ServiceNetworkId}",
+          "taggable": true
+        },
+        {
+          "type": "ServiceNetworkVpcAssociation",
+          "arn": "arn:${Partition}:vpc-lattice:${Region}:${Account}:servicenetworkvpcassociation/${ServiceNetworkVpcAssociationId}",
+          "taggable": true
+        }
+      ]
+    },
+    "vpc-lattice:CreateTargetGroup": {
+      "requestTags": true,
+      "resources": [
+        {
+          "type": "TargetGroup",
+          "arn": "arn:${Partition}:vpc-lattice:${Region}:${Account}:targetgroup/${TargetGroupId}",
+          "taggable": true
+        }
+      ]
+    },
+    "vpc-lattice:DeleteAuthPolicy": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "Service",
+          "arn": "arn:${Partition}:vpc-lattice:${Region}:${Account}:service/${ServiceId}",
+          "taggable": true
+        },
+        {
+          "type": "ServiceNetwork",
+          "arn": "arn:${Partition}:vpc-lattice:${Region}:${Account}:servicenetwork/${ServiceNetworkId}",
+          "taggable": true
+        }
+      ]
+    },
+    "vpc-lattice:DeleteRule": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "Rule",
+          "arn": "arn:${Partition}:vpc-lattice:${Region}:${Account}:service/${ServiceId}/listener/${ListenerId}/rule/${RuleId}",
+          "taggable": true
+        }
+      ]
+    },
+    "vpc-lattice:DeleteServiceNetworkVpcAssociation": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "ServiceNetworkVpcAssociation",
+          "arn": "arn:${Partition}:vpc-lattice:${Region}:${Account}:servicenetworkvpcassociation/${ServiceNetworkVpcAssociationId}",
+          "taggable": true
+        }
+      ]
+    },
+    "vpc-lattice:DeregisterTargets": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "TargetGroup",
+          "arn": "arn:${Partition}:vpc-lattice:${Region}:${Account}:targetgroup/${TargetGroupId}",
+          "taggable": true
+        }
+      ]
+    },
+    "vpc-lattice:GetAuthPolicy": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "Service",
+          "arn": "arn:${Partition}:vpc-lattice:${Region}:${Account}:service/${ServiceId}",
+          "taggable": true
+        },
+        {
+          "type": "ServiceNetwork",
+          "arn": "arn:${Partition}:vpc-lattice:${Region}:${Account}:servicenetwork/${ServiceNetworkId}",
+          "taggable": true
+        }
+      ]
+    },
+    "vpc-lattice:GetListener": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "Listener",
+          "arn": "arn:${Partition}:vpc-lattice:${Region}:${Account}:service/${ServiceId}/listener/${ListenerId}",
+          "taggable": true
+        }
+      ]
+    },
+    "vpc-lattice:GetRule": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "Rule",
+          "arn": "arn:${Partition}:vpc-lattice:${Region}:${Account}:service/${ServiceId}/listener/${ListenerId}/rule/${RuleId}",
+          "taggable": true
+        }
+      ]
+    },
+    "vpc-lattice:GetService": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "Service",
+          "arn": "arn:${Partition}:vpc-lattice:${Region}:${Account}:service/${ServiceId}",
+          "taggable": true
+        }
+      ]
+    },
+    "vpc-lattice:GetServiceNetwork": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "ServiceNetwork",
+          "arn": "arn:${Partition}:vpc-lattice:${Region}:${Account}:servicenetwork/${ServiceNetworkId}",
+          "taggable": true
+        }
+      ]
+    },
+    "vpc-lattice:GetServiceNetworkServiceAssociation": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "ServiceNetworkServiceAssociation",
+          "arn": "arn:${Partition}:vpc-lattice:${Region}:${Account}:servicenetworkserviceassociation/${ServiceNetworkServiceAssociationId}",
+          "taggable": true
+        }
+      ]
+    },
+    "vpc-lattice:GetServiceNetworkVpcAssociation": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "ServiceNetworkVpcAssociation",
+          "arn": "arn:${Partition}:vpc-lattice:${Region}:${Account}:servicenetworkvpcassociation/${ServiceNetworkVpcAssociationId}",
+          "taggable": true
+        }
+      ]
+    },
+    "vpc-lattice:GetTargetGroup": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "TargetGroup",
+          "arn": "arn:${Partition}:vpc-lattice:${Region}:${Account}:targetgroup/${TargetGroupId}",
+          "taggable": true
+        }
+      ]
+    },
+    "vpc-lattice:ListTagsForResource": {
+      "requestTags": false,
+      "resources": []
+    },
+    "vpc-lattice:ListTargets": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "TargetGroup",
+          "arn": "arn:${Partition}:vpc-lattice:${Region}:${Account}:targetgroup/${TargetGroupId}",
+          "taggable": true
+        }
+      ]
+    },
+    "vpc-lattice:PutAuthPolicy": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "Service",
+          "arn": "arn:${Partition}:vpc-lattice:${Region}:${Account}:service/${ServiceId}",
+          "taggable": true
+        },
+        {
+          "type": "ServiceNetwork",
+          "arn": "arn:${Partition}:vpc-lattice:${Region}:${Account}:servicenetwork/${ServiceNetworkId}",
+          "taggable": true
+        }
+      ]
+    },
+    "vpc-lattice:RegisterTargets": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "TargetGroup",
+          "arn": "arn:${Partition}:vpc-lattice:${Region}:${Account}:targetgroup/${TargetGroupId}",
+          "taggable": true
+        }
+      ]
+    },
+    "vpc-lattice:TagResource": {
+      "requestTags": true,
+      "resources": [
+        {
+          "type": "AccessLogSubscription",
+          "arn": "arn:${Partition}:vpc-lattice:${Region}:${Account}:accesslogsubscription/${AccessLogSubscriptionId}",
+          "taggable": true
+        },
+        {
+          "type": "DomainVerification",
+          "arn": "arn:${Partition}:vpc-lattice:${Region}:${Account}:domainverification/${DomainVerificationId}",
+          "taggable": true
+        },
+        {
+          "type": "Listener",
+          "arn": "arn:${Partition}:vpc-lattice:${Region}:${Account}:service/${ServiceId}/listener/${ListenerId}",
+          "taggable": true
+        },
+        {
+          "type": "ResourceConfiguration",
+          "arn": "arn:${Partition}:vpc-lattice:${Region}:${Account}:resourceconfiguration/${ResourceConfigurationId}",
+          "taggable": true
+        },
+        {
+          "type": "ResourceEndpointAssociation",
+          "arn": "arn:${Partition}:vpc-lattice:${Region}:${Account}:resourceendpointassociation/${ResourceEndpointAssociationId}",
+          "taggable": true
+        },
+        {
+          "type": "ResourceGateway",
+          "arn": "arn:${Partition}:vpc-lattice:${Region}:${Account}:resourcegateway/${ResourceGatewayId}",
+          "taggable": true
+        },
+        {
+          "type": "Rule",
+          "arn": "arn:${Partition}:vpc-lattice:${Region}:${Account}:service/${ServiceId}/listener/${ListenerId}/rule/${RuleId}",
+          "taggable": true
+        },
+        {
+          "type": "Service",
+          "arn": "arn:${Partition}:vpc-lattice:${Region}:${Account}:service/${ServiceId}",
+          "taggable": true
+        },
+        {
+          "type": "ServiceNetwork",
+          "arn": "arn:${Partition}:vpc-lattice:${Region}:${Account}:servicenetwork/${ServiceNetworkId}",
+          "taggable": true
+        },
+        {
+          "type": "ServiceNetworkResourceAssociation",
+          "arn": "arn:${Partition}:vpc-lattice:${Region}:${Account}:servicenetworkresourceassociation/${ServiceNetworkResourceAssociationId}",
+          "taggable": true
+        },
+        {
+          "type": "ServiceNetworkServiceAssociation",
+          "arn": "arn:${Partition}:vpc-lattice:${Region}:${Account}:servicenetworkserviceassociation/${ServiceNetworkServiceAssociationId}",
+          "taggable": true
+        },
+        {
+          "type": "ServiceNetworkVpcAssociation",
+          "arn": "arn:${Partition}:vpc-lattice:${Region}:${Account}:servicenetworkvpcassociation/${ServiceNetworkVpcAssociationId}",
+          "taggable": true
+        },
+        {
+          "type": "TargetGroup",
+          "arn": "arn:${Partition}:vpc-lattice:${Region}:${Account}:targetgroup/${TargetGroupId}",
+          "taggable": true
+        }
+      ]
+    },
+    "vpc-lattice:UntagResource": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "AccessLogSubscription",
+          "arn": "arn:${Partition}:vpc-lattice:${Region}:${Account}:accesslogsubscription/${AccessLogSubscriptionId}",
+          "taggable": true
+        },
+        {
+          "type": "DomainVerification",
+          "arn": "arn:${Partition}:vpc-lattice:${Region}:${Account}:domainverification/${DomainVerificationId}",
+          "taggable": true
+        },
+        {
+          "type": "Listener",
+          "arn": "arn:${Partition}:vpc-lattice:${Region}:${Account}:service/${ServiceId}/listener/${ListenerId}",
+          "taggable": true
+        },
+        {
+          "type": "ResourceConfiguration",
+          "arn": "arn:${Partition}:vpc-lattice:${Region}:${Account}:resourceconfiguration/${ResourceConfigurationId}",
+          "taggable": true
+        },
+        {
+          "type": "ResourceEndpointAssociation",
+          "arn": "arn:${Partition}:vpc-lattice:${Region}:${Account}:resourceendpointassociation/${ResourceEndpointAssociationId}",
+          "taggable": true
+        },
+        {
+          "type": "ResourceGateway",
+          "arn": "arn:${Partition}:vpc-lattice:${Region}:${Account}:resourcegateway/${ResourceGatewayId}",
+          "taggable": true
+        },
+        {
+          "type": "Rule",
+          "arn": "arn:${Partition}:vpc-lattice:${Region}:${Account}:service/${ServiceId}/listener/${ListenerId}/rule/${RuleId}",
+          "taggable": true
+        },
+        {
+          "type": "Service",
+          "arn": "arn:${Partition}:vpc-lattice:${Region}:${Account}:service/${ServiceId}",
+          "taggable": true
+        },
+        {
+          "type": "ServiceNetwork",
+          "arn": "arn:${Partition}:vpc-lattice:${Region}:${Account}:servicenetwork/${ServiceNetworkId}",
+          "taggable": true
+        },
+        {
+          "type": "ServiceNetworkResourceAssociation",
+          "arn": "arn:${Partition}:vpc-lattice:${Region}:${Account}:servicenetworkresourceassociation/${ServiceNetworkResourceAssociationId}",
+          "taggable": true
+        },
+        {
+          "type": "ServiceNetworkServiceAssociation",
+          "arn": "arn:${Partition}:vpc-lattice:${Region}:${Account}:servicenetworkserviceassociation/${ServiceNetworkServiceAssociationId}",
+          "taggable": true
+        },
+        {
+          "type": "ServiceNetworkVpcAssociation",
+          "arn": "arn:${Partition}:vpc-lattice:${Region}:${Account}:servicenetworkvpcassociation/${ServiceNetworkVpcAssociationId}",
+          "taggable": true
+        },
+        {
+          "type": "TargetGroup",
+          "arn": "arn:${Partition}:vpc-lattice:${Region}:${Account}:targetgroup/${TargetGroupId}",
+          "taggable": true
+        }
+      ]
+    },
+    "vpc-lattice:UpdateRule": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "Rule",
+          "arn": "arn:${Partition}:vpc-lattice:${Region}:${Account}:service/${ServiceId}/listener/${ListenerId}/rule/${RuleId}",
+          "taggable": true
+        }
+      ]
+    },
+    "vpc-lattice:UpdateServiceNetworkVpcAssociation": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "ServiceNetworkVpcAssociation",
+          "arn": "arn:${Partition}:vpc-lattice:${Region}:${Account}:servicenetworkvpcassociation/${ServiceNetworkVpcAssociationId}",
+          "taggable": true
+        }
+      ]
+    },
+    "wafv2:CreateWebACL": {
+      "requestTags": true,
+      "resources": [
+        {
+          "type": "ipset",
+          "arn": "arn:${Partition}:wafv2:${Region}:${Account}:${Scope}/ipset/${Name}/${Id}",
+          "taggable": true
+        },
+        {
+          "type": "managedruleset",
+          "arn": "arn:${Partition}:wafv2:${Region}:${Account}:${Scope}/managedruleset/${Name}/${Id}",
+          "taggable": false
+        },
+        {
+          "type": "regexpatternset",
+          "arn": "arn:${Partition}:wafv2:${Region}:${Account}:${Scope}/regexpatternset/${Name}/${Id}",
+          "taggable": true
+        },
+        {
+          "type": "rulegroup",
+          "arn": "arn:${Partition}:wafv2:${Region}:${Account}:${Scope}/rulegroup/${Name}/${Id}",
+          "taggable": true
+        },
+        {
+          "type": "webacl",
+          "arn": "arn:${Partition}:wafv2:${Region}:${Account}:${Scope}/webacl/${Name}/${Id}",
+          "taggable": true
+        }
+      ]
+    },
+    "wafv2:DeleteLoggingConfiguration": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "webacl",
+          "arn": "arn:${Partition}:wafv2:${Region}:${Account}:${Scope}/webacl/${Name}/${Id}",
+          "taggable": true
+        }
+      ]
+    },
+    "wafv2:DeleteWebACL": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "webacl",
+          "arn": "arn:${Partition}:wafv2:${Region}:${Account}:${Scope}/webacl/${Name}/${Id}",
+          "taggable": true
+        }
+      ]
+    },
+    "wafv2:GetLoggingConfiguration": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "webacl",
+          "arn": "arn:${Partition}:wafv2:${Region}:${Account}:${Scope}/webacl/${Name}/${Id}",
+          "taggable": true
+        }
+      ]
+    },
+    "wafv2:GetWebACL": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "webacl",
+          "arn": "arn:${Partition}:wafv2:${Region}:${Account}:${Scope}/webacl/${Name}/${Id}",
+          "taggable": true
+        }
+      ]
+    },
+    "wafv2:ListTagsForResource": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "ipset",
+          "arn": "arn:${Partition}:wafv2:${Region}:${Account}:${Scope}/ipset/${Name}/${Id}",
+          "taggable": true
+        },
+        {
+          "type": "regexpatternset",
+          "arn": "arn:${Partition}:wafv2:${Region}:${Account}:${Scope}/regexpatternset/${Name}/${Id}",
+          "taggable": true
+        },
+        {
+          "type": "rulegroup",
+          "arn": "arn:${Partition}:wafv2:${Region}:${Account}:${Scope}/rulegroup/${Name}/${Id}",
+          "taggable": true
+        },
+        {
+          "type": "webacl",
+          "arn": "arn:${Partition}:wafv2:${Region}:${Account}:${Scope}/webacl/${Name}/${Id}",
+          "taggable": true
+        }
+      ]
+    },
+    "wafv2:ListWebACLs": {
+      "requestTags": false,
+      "resources": []
+    },
+    "wafv2:PutLoggingConfiguration": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "webacl",
+          "arn": "arn:${Partition}:wafv2:${Region}:${Account}:${Scope}/webacl/${Name}/${Id}",
+          "taggable": true
+        }
+      ]
+    },
+    "wafv2:TagResource": {
+      "requestTags": true,
+      "resources": [
+        {
+          "type": "ipset",
+          "arn": "arn:${Partition}:wafv2:${Region}:${Account}:${Scope}/ipset/${Name}/${Id}",
+          "taggable": true
+        },
+        {
+          "type": "regexpatternset",
+          "arn": "arn:${Partition}:wafv2:${Region}:${Account}:${Scope}/regexpatternset/${Name}/${Id}",
+          "taggable": true
+        },
+        {
+          "type": "rulegroup",
+          "arn": "arn:${Partition}:wafv2:${Region}:${Account}:${Scope}/rulegroup/${Name}/${Id}",
+          "taggable": true
+        },
+        {
+          "type": "webacl",
+          "arn": "arn:${Partition}:wafv2:${Region}:${Account}:${Scope}/webacl/${Name}/${Id}",
+          "taggable": true
+        }
+      ]
+    },
+    "wafv2:UntagResource": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "ipset",
+          "arn": "arn:${Partition}:wafv2:${Region}:${Account}:${Scope}/ipset/${Name}/${Id}",
+          "taggable": true
+        },
+        {
+          "type": "regexpatternset",
+          "arn": "arn:${Partition}:wafv2:${Region}:${Account}:${Scope}/regexpatternset/${Name}/${Id}",
+          "taggable": true
+        },
+        {
+          "type": "rulegroup",
+          "arn": "arn:${Partition}:wafv2:${Region}:${Account}:${Scope}/rulegroup/${Name}/${Id}",
+          "taggable": true
+        },
+        {
+          "type": "webacl",
+          "arn": "arn:${Partition}:wafv2:${Region}:${Account}:${Scope}/webacl/${Name}/${Id}",
+          "taggable": true
+        }
+      ]
+    },
+    "wafv2:UpdateWebACL": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "ipset",
+          "arn": "arn:${Partition}:wafv2:${Region}:${Account}:${Scope}/ipset/${Name}/${Id}",
+          "taggable": true
+        },
+        {
+          "type": "managedruleset",
+          "arn": "arn:${Partition}:wafv2:${Region}:${Account}:${Scope}/managedruleset/${Name}/${Id}",
+          "taggable": false
+        },
+        {
+          "type": "regexpatternset",
+          "arn": "arn:${Partition}:wafv2:${Region}:${Account}:${Scope}/regexpatternset/${Name}/${Id}",
+          "taggable": true
+        },
+        {
+          "type": "rulegroup",
+          "arn": "arn:${Partition}:wafv2:${Region}:${Account}:${Scope}/rulegroup/${Name}/${Id}",
+          "taggable": true
+        },
+        {
+          "type": "webacl",
+          "arn": "arn:${Partition}:wafv2:${Region}:${Account}:${Scope}/webacl/${Name}/${Id}",
+          "taggable": true
+        }
+      ]
+    }
+  }
+}

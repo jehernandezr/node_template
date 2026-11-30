@@ -40,6 +40,53 @@
       "Resource": "arn:${partition}:iam::${account_id}:policy/${name_prefix}-github-*"
     },
     {
+      "Sid": "DenyPolicyVersionOutsidePrefix",
+      "Effect": "Deny",
+      "Action": [
+        "iam:CreatePolicyVersion",
+        "iam:SetDefaultPolicyVersion"
+      ],
+      "NotResource": "arn:${partition}:iam::${account_id}:policy/${name_prefix}-*"
+    },
+    {
+      "Sid": "DenyUsersGroupsAndKeys",
+      "Effect": "Deny",
+      "Action": [
+        "iam:CreateUser",
+        "iam:UpdateUser",
+        "iam:AttachUserPolicy",
+        "iam:PutUserPolicy",
+        "iam:PutUserPermissionsBoundary",
+        "iam:DeleteUserPermissionsBoundary",
+        "iam:CreateGroup",
+        "iam:UpdateGroup",
+        "iam:AttachGroupPolicy",
+        "iam:PutGroupPolicy",
+        "iam:AddUserToGroup",
+        "iam:CreateAccessKey",
+        "iam:UpdateAccessKey",
+        "iam:CreateLoginProfile",
+        "iam:UpdateLoginProfile",
+        "iam:CreateServiceSpecificCredential",
+        "iam:ResetServiceSpecificCredential",
+        "iam:UpdateServiceSpecificCredential",
+        "iam:UploadSSHPublicKey",
+        "iam:UpdateSSHPublicKey",
+        "iam:UploadSigningCertificate",
+        "iam:UpdateSigningCertificate"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "DenyRoleOutsidePrefix",
+      "Effect": "Deny",
+      "Action": [
+        "iam:UpdateAssumeRolePolicy",
+        "sts:AssumeRole"
+      ],
+      "NotResource": "arn:${partition}:iam::${account_id}:role/${name_prefix}-*"
+    },
+    {
       "Sid": "DenyRoleWithoutBoundary",
       "Effect": "Deny",
       "Action": [
@@ -52,6 +99,20 @@
       "Condition": {
         "StringNotEquals": {
           "iam:PermissionsBoundary": "${boundary_arn}"
+        },
+        "ForAllValues:StringNotEquals": {
+          "aws:CalledVia": "cloudformation.amazonaws.com"
+        }
+      }
+    },
+    {
+      "Sid": "DenyForeignManagedPolicy",
+      "Effect": "Deny",
+      "Action": "iam:AttachRolePolicy",
+      "Resource": "*",
+      "Condition": {
+        "ArnNotLike": {
+          "iam:PolicyARN": ${jsonencode(attachable_policy_arns)}
         },
         "ForAllValues:StringNotEquals": {
           "aws:CalledVia": "cloudformation.amazonaws.com"
@@ -76,13 +137,31 @@
       }
     },
     {
-      "Sid": "DenyStackOutsideServerlessRepo",
+      "Sid": "DenyStackWithoutChangeSet",
       "Effect": "Deny",
       "Action": [
         "cloudformation:CreateStack",
         "cloudformation:UpdateStack",
-        "cloudformation:CreateChangeSet"
+        "cloudformation:CreateStackSet",
+        "cloudformation:UpdateStackSet"
       ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "DenyChangeSetOutsideServerlessRepo",
+      "Effect": "Deny",
+      "Action": "cloudformation:CreateChangeSet",
+      "Resource": "*",
+      "Condition": {
+        "Bool": {
+          "aws:ViaAWSService": "false"
+        }
+      }
+    },
+    {
+      "Sid": "DenyTemplateOutsideServerlessRepo",
+      "Effect": "Deny",
+      "Action": "cloudformation:CreateChangeSet",
       "Resource": "*",
       "Condition": {
         "StringNotLike": {

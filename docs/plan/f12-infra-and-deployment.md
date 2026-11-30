@@ -300,7 +300,7 @@ Verdict question 10 (lint green on `main`) is settled: `ci-ok` requires lint, an
   - Docs: `docs/local-development.md` (the signature version).
 - **Depends on.** F12-20.
 - **Acceptance.** One test per entry path (API Gateway event, Function URL event, Fargate HTTP) sends the header and gets 401 with no handler run; the Lattice 2.0 event still reaches `InternalApiController`. With `NODE_ENV=production`, a response that breaks its contract fails under `DEPLOY_ENVIRONMENT=dev` and is logged and counted under `prod`. A call signed with another format version gets 401. The simulated deploy sends the forged header through its gateway and the `tasks` function URL, gets 401 on both, and still passes; `local-smoke` passes.
-- **Guard.** Those tests; a lint rule that rejects a `NODE_ENV` read outside the config library; the `-options.ts` name in `check-structure`; the forged-header probe of the simulated deploy.
+- **Guard.** Those tests; a lint rule that rejects a `NODE_ENV` read outside the config library; the `-options.ts` name in `check-structure`; the forged-header probe of the simulated deploy, which covers the Fargate container path through the `tasks-lattice` probe (the Lambda entries run with HMAC on the emulator, so the specs above guard them).
 
 #### C2 Deploy identity and gates (ADR 0043)
 
@@ -321,7 +321,9 @@ Verdict question 10 (lint green on `main`) is settled: `ci-ok` requires lint, an
 - **Result (2026-11-30).**
   - Verify first. B-02: the `global` test with the real tfvars of each environment found only the inline state, ECR and artifact policy on the deploy role, so the fix was built. I-19: the preview test found `edge.tfplan` in the preview folder after a read-only plan, and the plan JSON in it after a failed summary step, so the fix was built.
   - The simulated deploy on the full profile on the Pi passed (apply, no-op plan, `deploy-smoke`, the forged identity probe with the `tasks-lattice` probe on both ports, traces, rollback, restore drill, destroy) and recorded the calls of every stack in `deploy-actions.json`. `local-smoke` was not run on the Pi, which runs only the `nt-emulator` compose project; the CI `local-smoke` job, which `ci-ok` requires, runs it on this change.
-  - The CloudFormation path of the RDS rotation application creates its function role without the boundary; the boundary exempts it only for templates of the Serverless Application Repository and the AWS rotation applications (ADR 0043).
+  - The CloudFormation path of the RDS rotation application creates its function role without the boundary; the boundary exempts it only for change sets an AWS service creates from a template of the Serverless Application Repository, from the AWS rotation applications, and denies creating or updating a stack directly (ADR 0043).
+  - Review round. With AdministratorAccess inside the boundary a role could still create an IAM user with keys; the boundary now denies the IAM user, group, key and login profile writes, policy versions outside the prefix, the trust of and `sts:AssumeRole` on roles outside the prefix, and any attached policy outside the prefix and the AWS managed policies the stacks name (`iam:PolicyARN`, also in the deploy policy).
+  - The action test now also builds one request per resource type of each action from `iam-reference.json`, an extract of the AWS service authorization reference, with the names and `NamePrefix` tag of the stacks. It found actions the tag statements could not reach: the KMS aliases, `ecs:DeregisterTaskDefinition`, the CloudFront creates and the WAF log delivery, which need `*` or a named ARN. The deploy policy now names them.
 
 #### C3 Valkey cluster mode (ADR 0050, ADR 0021)
 

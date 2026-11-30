@@ -285,6 +285,17 @@ run "applies_the_roles_and_the_certificate_validation_records" {
     condition     = output.ecr_repository_prefix == "nt-dev" && output.github_oidc.deploy_role_arn != null && output.github_oidc.plan_role_arn != null && output.github_oidc.pr_plan_role_arn != null && output.github_oidc.boundary_arn != null
     error_message = "The global stack carries the pipeline roles, their boundary and the ECR prefix."
   }
+
+  assert {
+    condition = alltrue([
+      for policy in [module.oidc_github.deploy_policy, module.oidc_github.boundary_policy] :
+      length([
+        for statement in jsondecode(policy).Statement : statement
+        if contains(flatten([statement.Action]), "iam:AttachRolePolicy") && can(statement.Condition[statement.Effect == "Allow" ? "ArnLike" : "ArnNotLike"]["iam:PolicyARN"]) && try(statement.Condition[statement.Effect == "Allow" ? "ArnLike" : "ArnNotLike"]["iam:PolicyARN"][0], "") == "arn:aws:iam::111111111111:policy/nt-dev-*"
+      ]) == 1
+    ])
+    error_message = "The deploy policy and the boundary each limit by iam:PolicyARN the policies a role of the stacks gets."
+  }
 }
 
 run "reuses_an_existing_github_provider" {
