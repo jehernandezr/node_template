@@ -34,12 +34,14 @@
       "reason": "Moto records the HTTP API; the emulator gateway routes the requests."
     },
     "aws_appautoscaling_policy": {
-      "coverage": "api",
-      "reason": "Moto records the scaling; nothing scales."
+      "coverage": "skipped",
+      "reason": "Moto does not implement ListTagsForResource for Application Auto Scaling, which the provider reads after every create.",
+      "override": "modules/service-fargate/emulator_override.tf"
     },
     "aws_appautoscaling_target": {
-      "coverage": "api",
-      "reason": "Moto records the scaling; nothing scales."
+      "coverage": "skipped",
+      "reason": "Moto does not implement ListTagsForResource for Application Auto Scaling, which the provider reads after every create.",
+      "override": "modules/service-fargate/emulator_override.tf"
     },
     "aws_budgets_budget": {
       "coverage": "api",
