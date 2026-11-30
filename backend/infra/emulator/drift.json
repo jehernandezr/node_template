@@ -10,8 +10,11 @@
       "reason": "Moto stores no description for a rule and reads the referenced group back with the account id in front."
     },
     "aws_ecs_service": {
+      "values": {
+        "wait_for_steady_state": "false"
+      },
       "ignore": ["capacity_provider_strategy"],
-      "reason": "Moto does not read back the capacity provider strategy, and the provider refuses to change it without a new deployment."
+      "reason": "Moto does not read back the capacity provider strategy, which the provider refuses to change without a new deployment, and does not implement ListServiceDeployments, which the wait for a steady state polls; the simulated deploy waits for the containers instead."
     },
     "aws_cloudwatch_metric_alarm": {
       "values": {
