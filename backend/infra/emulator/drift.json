@@ -16,9 +16,10 @@
       "ignore": [
         "capacity_provider_strategy",
         "enable_execute_command",
-        "health_check_grace_period_seconds"
+        "health_check_grace_period_seconds",
+        "vpc_lattice_configurations"
       ],
-      "reason": "Moto does not read back the capacity provider strategy (which the provider refuses to change without a new deployment), execute command or the health check grace period, and does not implement ListServiceDeployments, which the wait for a steady state polls; the simulated deploy waits for the containers instead."
+      "reason": "Moto does not read back the capacity provider strategy (which the provider refuses to change without a new deployment), execute command, the health check grace period or the VPC Lattice configurations, and does not implement ListServiceDeployments, which the wait for a steady state polls; the simulated deploy waits for the containers instead."
     },
     "aws_cloudwatch_metric_alarm": {
       "values": {
