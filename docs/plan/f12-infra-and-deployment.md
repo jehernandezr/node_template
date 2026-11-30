@@ -290,7 +290,7 @@ Verdict question 10 (lint green on `main`) is settled: `ci-ok` requires lint, an
 
 #### C1 Internal edge (ADR 0040, ADR 0046)
 
-- **Status.** Next.
+- **Status.** Merged in #58.
 - **Scope.**
   - B-01: `ApiGatewayRequestMapper` (API Gateway and Function URL events) and the HTTP middleware of `HttpApplicationSetup` delete `x-amzn-lattice-identity`. `InternalApiController` serves a request only when it entered through the Lattice translator or the Lattice target port.
   - I-02: `ContractOutputInterceptor` decides on `DEPLOY_ENVIRONMENT`: a violation fails outside `prod`, and in `prod` it is logged and counted.
@@ -304,7 +304,7 @@ Verdict question 10 (lint green on `main`) is settled: `ci-ok` requires lint, an
 
 #### C2 Deploy identity and gates (ADR 0043)
 
-- **Status.** Pending.
+- **Status.** Merged in #59.
 - **Scope.**
   - B-02: the `global` stack creates the deploy policy, limited to the environment `name_prefix` (by the environment tag where a service has no name in its ARNs). The boundary denies `iam:CreateRole`, `iam:PutRolePolicy` and `iam:AttachRolePolicy` without the boundary, denies `iam:DeleteRolePermissionsBoundary`, and limits `iam:PassRole` to roles under the prefix. `deploy_policy_arns` stays as an optional extra.
   - Sizing: the simulated deploy records the AWS actions each stack calls on apply and destroy, and writes them next to `coverage.json`. A reviewed list in the same file covers the types the emulator skips. A script test evaluates the rendered policy and boundary against both lists.
@@ -327,7 +327,7 @@ Verdict question 10 (lint green on `main`) is settled: `ci-ok` requires lint, an
 
 #### C3 Valkey cluster mode (ADR 0050, ADR 0021)
 
-- **Status.** Pending.
+- **Status.** Next.
 - **Scope.**
   - `VALKEY_CLUSTER` in the Valkey config: with `true`, an `iovalkey` `Cluster` client with TLS and a fresh IAM token on every node connection; dedicated cluster subscribers for the directory channel and the real-time fan-out.
   - An audit of every multi-key command and Lua script: one slot through a hash tag, every key passed in `KEYS`, no keyspace scan.
