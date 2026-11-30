@@ -1,0 +1,46 @@
+{
+  "$comment": "Which emulator answers each AWS service, by the endpoint name of the Terraform AWS provider. LocalStack Community answers what it emulates for free; Moto server answers the rest at API level. emulator.env lists the same LocalStack services by their LocalStack names.",
+  "emulators": {
+    "localstack": {
+      "service": "localstack",
+      "port": 4566
+    },
+    "moto": {
+      "service": "moto",
+      "port": 5000
+    }
+  },
+  "endpoints": {
+    "acm": "moto",
+    "apigatewayv2": "moto",
+    "appautoscaling": "moto",
+    "budgets": "moto",
+    "cloudfront": "moto",
+    "cloudwatch": "localstack",
+    "ec2": "moto",
+    "ecr": "moto",
+    "ecs": "moto",
+    "efs": "moto",
+    "elasticache": "moto",
+    "elbv2": "moto",
+    "events": "localstack",
+    "iam": "moto",
+    "kms": "localstack",
+    "lambda": "moto",
+    "logs": "localstack",
+    "rds": "moto",
+    "route53": "localstack",
+    "s3": "localstack",
+    "secretsmanager": "localstack",
+    "serverlessrepo": "moto",
+    "servicediscovery": "moto",
+    "ses": "localstack",
+    "sesv2": "moto",
+    "sns": "localstack",
+    "sqs": "localstack",
+    "ssm": "localstack",
+    "sts": "localstack",
+    "vpclattice": "moto",
+    "wafv2": "moto"
+  }
+}

@@ -1,0 +1,646 @@
+import { randomBytes } from 'node:crypto';
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
+import { homedir } from 'node:os';
+import { join, relative } from 'node:path';
+
+/**
+ * The container engine of the host, Docker or Podman, and what it can do. `CONTAINER_ENGINE` chooses it; otherwise
+ * Docker when its CLI answers and Podman when it does not.
+ */
+export class ContainerEngine {
+  static DOCKER = 'docker';
+  static PODMAN = 'podman';
+  static MEMORY_CONTROLLER = 'memory';
+
+  /**
+   * @param {{ runner: import('./artifact-smoke.mjs').CommandRunner, env: NodeJS.ProcessEnv }} options How to run
+   *   commands and the environment that may name the engine.
+   */
+  constructor(options) {
+    this.runner = options.runner;
+    this.env = options.env;
+    this.chosen = undefined;
+  }
+
+  /**
+   * The engine CLI.
+   * @returns {string} `docker` or `podman`.
+   * @throws Error when `CONTAINER_ENGINE` names another engine.
+   */
+  name() {
+    if (this.chosen !== undefined) return this.chosen;
+    const requested = this.env.CONTAINER_ENGINE;
+    if (requested !== undefined && requested !== '') {
+      if (
+        ![ContainerEngine.DOCKER, ContainerEngine.PODMAN].includes(requested)
+      ) {
+        throw new Error(
+          `CONTAINER_ENGINE must be docker or podman, not ${requested}`,
+        );
+      }
+      this.chosen = requested;
+      return this.chosen;
+    }
+    this.chosen = this.#answers(ContainerEngine.DOCKER, ['version'])
+      ? ContainerEngine.DOCKER
+      : ContainerEngine.PODMAN;
+    return this.chosen;
+  }
+
+  /**
+   * Whether the engine can enforce memory limits. Rootless Podman without the memory cgroup controller delegated to
+   * the user cannot, and refuses to start a container that has one.
+   * @returns {boolean} False only for a Podman host whose cgroups lack the memory controller.
+   */
+  limitsMemory() {
+    if (this.name() !== ContainerEngine.PODMAN) return true;
+    const result = this.runner.run(ContainerEngine.PODMAN, [
+      'info',
+      '--format',
+      '{{.Host.CgroupControllers}}',
+    ]);
+    return (
+      result.status === 0 &&
+      result.stdout.includes(ContainerEngine.MEMORY_CONTROLLER)
+    );
+  }
+
+  #answers(command, args) {
+    try {
+      return this.runner.run(command, args).status === 0;
+    } catch {
+      return false;
+    }
+  }
+}
+
+/**
+ * Which emulator answers each AWS service (`backend/infra/emulator/endpoints.json`), and the endpoint settings that
+ * follow from it: the provider override every Terraform stack gets against the emulator, and the AWS SDK variables
+ * for the services and for tools on the host.
+ */
+export class EmulatorEndpoints {
+  static FILE = 'backend/infra/emulator/endpoints.json';
+  static HOST = '127.0.0.1';
+  static CREDENTIAL = 'test';
+  static SDK_SERVICE_NAMES = {
+    cloudwatch: 'CLOUDWATCH',
+    events: 'EVENTBRIDGE',
+    kms: 'KMS',
+    logs: 'CLOUDWATCH_LOGS',
+    s3: 'S3',
+    secretsmanager: 'SECRETS_MANAGER',
+    ses: 'SES',
+    sesv2: 'SESV2',
+    sns: 'SNS',
+    sqs: 'SQS',
+    ssm: 'SSM',
+    sts: 'STS',
+    lambda: 'LAMBDA',
+    elasticache: 'ELASTICACHE',
+    rds: 'RDS',
+    ecs: 'ECS',
+  };
+
+  /**
+   * @param {string} root Repository root.
+   */
+  constructor(root) {
+    const file = JSON.parse(
+      readFileSync(join(root, EmulatorEndpoints.FILE), 'utf8'),
+    );
+    this.emulators = file.emulators;
+    this.endpoints = file.endpoints;
+  }
+
+  /**
+   * The emulator that answers a service.
+   * @param {string} service Endpoint name of the Terraform AWS provider, such as `sqs`.
+   * @returns {string} `localstack` or `moto`.
+   * @throws Error when the service has no emulator.
+   */
+  emulatorOf(service) {
+    const emulator = this.endpoints[service];
+    if (emulator === undefined) {
+      throw new Error(
+        `${EmulatorEndpoints.FILE} has no emulator for ${service}`,
+      );
+    }
+    return emulator;
+  }
+
+  /**
+   * The URL of an emulator from the host, through the port it publishes.
+   * @param {string} emulator `localstack` or `moto`.
+   * @param {Record<string, string>} ports Published port by emulator.
+   * @returns {string} The URL.
+   */
+  hostUrl(emulator, ports) {
+    return `http://${EmulatorEndpoints.HOST}:${ports[emulator]}`;
+  }
+
+  /**
+   * The URL of an emulator from a container on the emulator network.
+   * @param {string} emulator `localstack` or `moto`.
+   * @returns {string} The URL.
+   */
+  networkUrl(emulator) {
+    const { service, port } = this.emulators[emulator];
+    return `http://${service}:${port}`;
+  }
+
+  /**
+   * The Terraform override file of a stack: every `aws` provider of the stack, the default one and each alias, with
+   * test credentials, no AWS validation and every endpoint at its emulator; the S3 backend and the remote states it
+   * reads on LocalStack.
+   * @param {{ aliases: string[], ports: Record<string, string>, readsRemoteState: boolean }} stack The provider
+   *   aliases the stack declares, the published ports, and whether it defines `remote_state_config`.
+   * @returns {string} HCL text.
+   */
+  terraformOverride(stack) {
+    const state = this.hostUrl(this.emulatorOf('s3'), stack.ports);
+    const endpoints = Object.keys(this.endpoints)
+      .sort()
+      .map(
+        (service) =>
+          `    ${service} = "${this.hostUrl(this.endpoints[service], stack.ports)}"`,
+      )
+      .join('\n');
+    const skips = [
+      `access_key                  = "${EmulatorEndpoints.CREDENTIAL}"`,
+      `secret_key                  = "${EmulatorEndpoints.CREDENTIAL}"`,
+      'skip_credentials_validation = true',
+      'skip_metadata_api_check     = true',
+      'skip_requesting_account_id  = true',
+      'skip_region_validation      = true',
+    ];
+    const provider = (alias) =>
+      [
+        'provider "aws" {',
+        ...(alias === undefined ? [] : [`  alias = "${alias}"`]),
+        ...skips.map((line) => `  ${line}`),
+        '  s3_use_path_style           = true',
+        '  max_retries                 = 2',
+        '',
+        '  endpoints {',
+        endpoints,
+        '  }',
+        '}',
+      ].join('\n');
+    const backend = [
+      'terraform {',
+      '  backend "s3" {',
+      `    endpoints                   = { s3 = "${state}" }`,
+      ...skips.map((line) => `    ${line}`),
+      '    use_path_style              = true',
+      '    skip_s3_checksum            = true',
+      '  }',
+      '}',
+    ].join('\n');
+    const remoteState = [
+      'locals {',
+      '  remote_state_config = {',
+      '    bucket                      = var.state_bucket',
+      '    region                      = coalesce(var.state_region, var.region)',
+      `    endpoints                   = { s3 = "${state}" }`,
+      ...skips.map((line) => `    ${line}`),
+      '    use_path_style              = true',
+      '  }',
+      '}',
+    ].join('\n');
+    return `${[
+      '# Generated by backend/infra/scripts/emulator.mjs for the emulator only.',
+      backend,
+      provider(undefined),
+      ...stack.aliases.map((alias) => provider(alias)),
+      ...(stack.readsRemoteState ? [remoteState] : []),
+    ].join('\n\n')}\n`;
+  }
+
+  /**
+   * The AWS SDK variables that send every call to the emulator, with test credentials: a default endpoint and one
+   * `AWS_ENDPOINT_URL_<SERVICE>` per service the SDK of the services knows.
+   * @param {(emulator: string) => string} urlOf The URL of an emulator, from the host or from the network.
+   * @returns {Record<string, string>} Variables by name.
+   */
+  sdkEnvironment(urlOf) {
+    return {
+      AWS_ACCESS_KEY_ID: EmulatorEndpoints.CREDENTIAL,
+      AWS_SECRET_ACCESS_KEY: EmulatorEndpoints.CREDENTIAL,
+      AWS_ENDPOINT_URL: urlOf(this.emulatorOf('sqs')),
+      ...Object.fromEntries(
+        Object.entries(EmulatorEndpoints.SDK_SERVICE_NAMES).map(
+          ([service, name]) => [
+            `AWS_ENDPOINT_URL_${name}`,
+            urlOf(this.emulatorOf(service)),
+          ],
+        ),
+      ),
+    };
+  }
+}
+
+/**
+ * The emulator stack of `backend/infra/emulator/emulator.compose.yml`: LocalStack, Moto, PostgreSQL and Valkey under
+ * one compose project of its own. It starts, reports, stops and resets only that project, with Docker or Podman. The
+ * database password is generated once per state folder and kept there.
+ */
+export class EmulatorStack {
+  static COMPOSE = 'backend/infra/emulator/emulator.compose.yml';
+  static SETTINGS = 'backend/infra/emulator/emulator.env';
+  static PROJECT = 'nt-emulator';
+  static PASSWORD_FILE = 'db-password';
+  static DATABASE_USER = 'platform';
+  static MEMORY_VARIABLES = [
+    'EMULATOR_LOCALSTACK_MEMORY',
+    'EMULATOR_MOTO_MEMORY',
+    'EMULATOR_POSTGRES_MEMORY',
+    'EMULATOR_VALKEY_MEMORY',
+  ];
+  static UNLIMITED = '0';
+  static PROBES = {
+    localstack: ['curl', '-fs', 'http://localhost:4566/_localstack/health'],
+    moto: ['curl', '-fs', '-o', '/dev/null', 'http://localhost:5000/moto-api/'],
+    postgres: ['pg_isready', '-h', '127.0.0.1', '-U', 'platform'],
+    valkey: ['valkey-cli', 'ping'],
+  };
+  static PROBE_ATTEMPTS = 90;
+  static PROBE_DELAY_MS = 2_000;
+
+  /**
+   * The state folder of the emulator on this host: `EMULATOR_STATE_DIR`, or `nt-emulator` under the user cache
+   * folder. It is on disk, never under a memory-backed `/tmp`.
+   * @param {NodeJS.ProcessEnv} env Environment.
+   * @returns {string} Absolute path.
+   */
+  static stateDir(env) {
+    return (
+      env.EMULATOR_STATE_DIR ??
+      join(env.XDG_CACHE_HOME ?? join(homedir(), '.cache'), 'nt-emulator')
+    );
+  }
+
+  /**
+   * @param {{ root: string, engine: ContainerEngine, runner: import('./artifact-smoke.mjs').CommandRunner,
+   *   sleeper: import('./artifact-smoke.mjs').Sleeper, stateDir: string, log: (line: string) => void,
+   *   env: NodeJS.ProcessEnv }} options The repository, the engine, how to run and wait, and where the state is.
+   */
+  constructor(options) {
+    this.root = options.root;
+    this.engine = options.engine;
+    this.runner = options.runner;
+    this.sleeper = options.sleeper;
+    this.stateDir = options.stateDir;
+    this.log = options.log;
+    this.env = options.env;
+    this.settings = EmulatorStack.parse(
+      readFileSync(join(this.root, EmulatorStack.SETTINGS), 'utf8'),
+    );
+  }
+
+  /**
+   * Reads `NAME=value` lines, skipping blank lines and `#` comments.
+   * @param {string} text File text.
+   * @returns {Record<string, string>} The values by name.
+   */
+  static parse(text) {
+    return Object.fromEntries(
+      text
+        .split('\n')
+        .map((line) => line.trim())
+        .filter((line) => line !== '' && !line.startsWith('#'))
+        .map((line) => {
+          const equals = line.indexOf('=');
+          return [line.slice(0, equals), line.slice(equals + 1)];
+        }),
+    );
+  }
+
+  /**
+   * The ports the emulators publish on the host, by emulator.
+   * @returns {Record<string, string>} `localstack`, `moto`, `postgres` and `valkey`.
+   */
+  ports() {
+    return {
+      localstack: this.settings.EMULATOR_LOCALSTACK_PORT,
+      moto: this.settings.EMULATOR_MOTO_PORT,
+      postgres: this.settings.EMULATOR_POSTGRES_PORT,
+      valkey: this.settings.EMULATOR_VALKEY_PORT,
+    };
+  }
+
+  /**
+   * The password of the emulator PostgreSQL, generated on first use and kept in the state folder.
+   * @returns {string} The password.
+   */
+  databasePassword() {
+    const file = join(this.stateDir, EmulatorStack.PASSWORD_FILE);
+    if (!existsSync(file)) {
+      mkdirSync(this.stateDir, { recursive: true });
+      writeFileSync(file, randomBytes(24).toString('base64url'), {
+        mode: 0o600,
+      });
+    }
+    return readFileSync(file, 'utf8').trim();
+  }
+
+  /** Starts the stack and waits until every emulator answers. */
+  up() {
+    this.compose(['up', '-d']);
+    for (const [service, probe] of Object.entries(EmulatorStack.PROBES)) {
+      this.until(service, () => this.probe(['exec', '-T', service, ...probe]));
+    }
+    this.log(`${EmulatorStack.PROJECT} is up`);
+  }
+
+  /** Stops the stack and keeps its volumes. */
+  down() {
+    this.compose(['down']);
+  }
+
+  /** Stops the stack, removes its volumes and the state folder, and starts it again empty. */
+  reset() {
+    this.compose(['down', '-v']);
+    rmSync(this.stateDir, { recursive: true, force: true });
+    this.up();
+  }
+
+  /**
+   * Whether every emulator answers, one line per emulator.
+   * @returns {boolean} True when all answer.
+   */
+  status() {
+    let ready = true;
+    for (const [service, probe] of Object.entries(EmulatorStack.PROBES)) {
+      const answers = this.probe(['exec', '-T', service, ...probe]);
+      ready &&= answers;
+      this.log(`${service}: ${answers ? 'ready' : 'not answering'}`);
+    }
+    return ready;
+  }
+
+  /**
+   * The environment compose reads: the caller's without its AWS variables, the settings file, the password and, when
+   * the engine cannot limit memory, no limits.
+   * @returns {NodeJS.ProcessEnv} The environment.
+   */
+  composeEnvironment() {
+    const unlimited = this.engine.limitsMemory()
+      ? {}
+      : Object.fromEntries(
+          EmulatorStack.MEMORY_VARIABLES.map((name) => [
+            name,
+            EmulatorStack.UNLIMITED,
+          ]),
+        );
+    return {
+      ...Object.fromEntries(
+        Object.entries(this.env).filter(([name]) => !name.startsWith('AWS_')),
+      ),
+      ...this.settings,
+      ...unlimited,
+      EMULATOR_DB_PASSWORD: this.databasePassword(),
+    };
+  }
+
+  /**
+   * The compose arguments for this project and file, followed by a command.
+   * @param {string[]} args Compose command and its arguments.
+   * @returns {string[]} Arguments of the engine CLI.
+   */
+  composeArgs(args) {
+    return [
+      'compose',
+      '-p',
+      EmulatorStack.PROJECT,
+      '-f',
+      join(this.root, EmulatorStack.COMPOSE),
+      ...args,
+    ];
+  }
+
+  /**
+   * Runs a compose command of this project and throws when it fails.
+   * @param {string[]} args Compose command and its arguments.
+   * @returns {string} Its output.
+   */
+  compose(args) {
+    const result = this.runner.run(this.engine.name(), this.composeArgs(args), {
+      cwd: this.root,
+      env: this.composeEnvironment(),
+    });
+    if (result.status !== 0) {
+      throw new Error(
+        `${this.engine.name()} compose ${args.join(' ').slice(0, 160)} failed\n${result.stdout}${result.stderr}`,
+      );
+    }
+    return result.stdout;
+  }
+
+  /**
+   * Runs a compose command of this project and reports whether it exited 0.
+   * @param {string[]} args Compose command and its arguments.
+   * @returns {boolean} Whether it passed.
+   */
+  probe(args) {
+    return (
+      this.runner.run(this.engine.name(), this.composeArgs(args), {
+        cwd: this.root,
+        env: this.composeEnvironment(),
+      }).status === 0
+    );
+  }
+
+  /**
+   * Repeats a probe until it passes.
+   * @param {string} what What is awaited, for the error.
+   * @param {() => boolean} probe Returns true once ready.
+   * @throws Error when it never passes.
+   */
+  until(what, probe) {
+    for (
+      let attempt = 0;
+      attempt < EmulatorStack.PROBE_ATTEMPTS;
+      attempt += 1
+    ) {
+      if (probe()) return;
+      this.sleeper.sleep(EmulatorStack.PROBE_DELAY_MS);
+    }
+    throw new Error(
+      `${what} did not answer after ${EmulatorStack.PROBE_ATTEMPTS} attempts`,
+    );
+  }
+}
+
+/**
+ * A copy of `backend/infra/terraform` that applies against the emulator: each stack gets the provider override of
+ * `EmulatorEndpoints`, and the overrides under `backend/infra/emulator/terraform` replace, by the same relative path,
+ * what no emulator serves. The repository tree is never changed.
+ */
+export class EmulatorTerraform {
+  static SOURCE = 'backend/infra/terraform';
+  static OVERRIDES = 'backend/infra/emulator/terraform';
+  static PROVIDER_OVERRIDE = 'emulator_provider_override.tf';
+  static SKIPPED = ['.terraform', '.terraform.lock.hcl'];
+  static ALIAS = /provider\s+"aws"\s*\{\s*alias\s*=\s*"([^"]+)"/g;
+  static REMOTE_STATE = /^\s*remote_state_config\s*=/m;
+
+  /**
+   * @param {{ root: string, endpoints: EmulatorEndpoints, ports: Record<string, string> }} options The repository,
+   *   the endpoints and the published ports.
+   */
+  constructor(options) {
+    this.root = options.root;
+    this.endpoints = options.endpoints;
+    this.ports = options.ports;
+  }
+
+  /**
+   * Writes the tree into a folder, replacing what was there.
+   * @param {string} target Folder of the copy; it becomes the `TF_ROOT` of the pipeline scripts.
+   * @returns {string[]} The stacks that got a provider override.
+   */
+  prepare(target) {
+    rmSync(target, { recursive: true, force: true });
+    cpSync(join(this.root, EmulatorTerraform.SOURCE), target, {
+      recursive: true,
+      filter: (path) =>
+        !EmulatorTerraform.SKIPPED.some((name) => path.endsWith(`/${name}`)),
+    });
+    const overrides = join(this.root, EmulatorTerraform.OVERRIDES);
+    for (const file of EmulatorTerraform.files(overrides)) {
+      cpSync(file, join(target, relative(overrides, file)));
+    }
+    const stacks = readdirSync(join(target, 'stacks')).sort();
+    for (const stack of stacks) {
+      const folder = join(target, 'stacks', stack);
+      const source = readdirSync(folder)
+        .filter((name) => name.endsWith('.tf'))
+        .map((name) => readFileSync(join(folder, name), 'utf8'))
+        .join('\n');
+      writeFileSync(
+        join(folder, EmulatorTerraform.PROVIDER_OVERRIDE),
+        this.endpoints.terraformOverride({
+          aliases: [...source.matchAll(EmulatorTerraform.ALIAS)].map(
+            ([, alias]) => alias,
+          ),
+          ports: this.ports,
+          readsRemoteState: EmulatorTerraform.REMOTE_STATE.test(source),
+        }),
+      );
+    }
+    return stacks;
+  }
+
+  /**
+   * Every file under a folder.
+   * @param {string} folder Folder.
+   * @returns {string[]} Absolute paths, sorted.
+   */
+  static files(folder) {
+    return readdirSync(folder, { withFileTypes: true, recursive: true })
+      .filter((entry) => entry.isFile())
+      .map((entry) => join(entry.parentPath, entry.name))
+      .sort();
+  }
+}
+
+/**
+ * The coverage list of the simulated deploy (`backend/infra/emulator/coverage.json`): every resource type the
+ * Terraform stacks and modules declare, as `emulated` (applied in an emulator that also serves it at run time),
+ * `api` (applied and read back at API level only, with nothing running behind it) or `skipped` (not applied, with
+ * the reason and the override under `backend/infra/emulator/terraform` that removes it, as `override`).
+ */
+export class EmulatorCoverage {
+  static FILE = 'backend/infra/emulator/coverage.json';
+  static CATEGORIES = ['emulated', 'api', 'skipped'];
+  static SKIPPED = 'skipped';
+  static RESOURCE = /^\s*resource\s+"([a-z0-9_]+)"\s+"([a-z0-9_-]+)"/gm;
+  static FOLDERS = ['stacks', 'modules'];
+  static TESTS = 'tests';
+
+  /**
+   * @param {string} root Repository root.
+   */
+  constructor(root) {
+    this.root = root;
+    this.entries = JSON.parse(
+      readFileSync(join(root, EmulatorCoverage.FILE), 'utf8'),
+    ).resources;
+  }
+
+  /**
+   * The resource types the Terraform declares outside its tests.
+   * @returns {string[]} Sorted, without repeats.
+   */
+  declaredTypes() {
+    const source = join(this.root, EmulatorTerraform.SOURCE);
+    const types = new Set();
+    for (const folder of EmulatorCoverage.FOLDERS) {
+      for (const file of EmulatorTerraform.files(join(source, folder))) {
+        if (
+          !file.endsWith('.tf') ||
+          file.split('/').includes(EmulatorCoverage.TESTS)
+        ) {
+          continue;
+        }
+        for (const [, type] of readFileSync(file, 'utf8').matchAll(
+          EmulatorCoverage.RESOURCE,
+        )) {
+          types.add(type);
+        }
+      }
+    }
+    return [...types].sort();
+  }
+
+  /**
+   * What is wrong with the list: a declared type in no category, a listed type no stack declares, an unknown
+   * category, an entry without a reason, and a skipped type whose override file does not exist.
+   * @returns {string[]} One line per problem; empty when the list is complete.
+   */
+  problems() {
+    const declared = this.declaredTypes();
+    const overrides = join(this.root, EmulatorTerraform.OVERRIDES);
+    return [
+      ...declared
+        .filter((type) => this.entries[type] === undefined)
+        .map((type) => `${type} is in no category`),
+      ...Object.keys(this.entries)
+        .filter((type) => !declared.includes(type))
+        .map((type) => `${type} is listed but no stack or module declares it`),
+      ...Object.entries(this.entries).flatMap(([type, entry]) => [
+        ...(EmulatorCoverage.CATEGORIES.includes(entry.coverage)
+          ? []
+          : [`${type} has the unknown category ${entry.coverage}`]),
+        ...(typeof entry.reason === 'string' && entry.reason !== ''
+          ? []
+          : [`${type} has no reason`]),
+        ...(entry.coverage === EmulatorCoverage.SKIPPED &&
+        (typeof entry.override !== 'string' ||
+          !existsSync(join(overrides, entry.override)))
+          ? [`${type} is skipped without an emulator override that removes it`]
+          : []),
+      ]),
+    ];
+  }
+
+  /**
+   * The types of one category.
+   * @param {string} category One of `CATEGORIES`.
+   * @returns {string[]} Sorted types.
+   */
+  typesIn(category) {
+    return Object.keys(this.entries)
+      .filter((type) => this.entries[type].coverage === category)
+      .sort();
+  }
+}
