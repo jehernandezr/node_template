@@ -62,7 +62,7 @@ after(() => {
   for (const dir of folders) rmSync(dir, { recursive: true, force: true });
 });
 
-const stackWith = (commands, env = {}) =>
+const stackWith = (commands, env = {}, profile = undefined) =>
   new EmulatorStack({
     root: ROOT,
     engine: new ContainerEngine({ runner: commands, env }),
@@ -71,9 +71,50 @@ const stackWith = (commands, env = {}) =>
     stateDir: folder(),
     log: () => {},
     env,
+    profile,
   });
 
 describe('ContainerEngine', () => {
+  it('finds the engine socket from DOCKER_HOST, then Podman, then the Docker default, and refuses a remote one', () => {
+    const podman = new FakeCommands([
+      [
+        'podman info --format {{.Host.RemoteSocket.Path}}',
+        0,
+        '/run/user/7/podman/podman.sock\n',
+      ],
+    ]);
+
+    assert.equal(
+      new ContainerEngine({
+        runner: podman,
+        env: { DOCKER_HOST: 'unix:///srv/engine.sock' },
+      }).socket(),
+      '/srv/engine.sock',
+    );
+    assert.equal(
+      new ContainerEngine({
+        runner: podman,
+        env: { CONTAINER_ENGINE: 'podman' },
+      }).socket(),
+      '/run/user/7/podman/podman.sock',
+    );
+    assert.equal(
+      new ContainerEngine({
+        runner: new FakeCommands(),
+        env: { CONTAINER_ENGINE: 'docker' },
+      }).socket(),
+      '/var/run/docker.sock',
+    );
+    assert.throws(
+      () =>
+        new ContainerEngine({
+          runner: podman,
+          env: { DOCKER_HOST: 'ssh://host' },
+        }).socket(),
+      /not a local socket/,
+    );
+  });
+
   it('uses CONTAINER_ENGINE, then docker when it answers, then podman', () => {
     assert.equal(
       new ContainerEngine({
@@ -205,15 +246,110 @@ describe('EmulatorStack', () => {
     );
   });
 
-  it('publishes every port on the loopback address only and names its volumes and network', () => {
+  it('publishes every port on the loopback address only and names its volumes, network and containers', () => {
     const compose = readFileSync(join(ROOT, EmulatorStack.COMPOSE), 'utf8');
+    const full = readFileSync(join(ROOT, EmulatorStack.FULL_COMPOSE), 'utf8');
 
     assert.match(compose, /^name: nt-emulator$/m);
-    for (const port of compose.match(/- '[^']*:\d+'/g)) {
-      assert.match(port, /^- '127\.0\.0\.1:/);
+    for (const text of [compose, full]) {
+      for (const port of text.match(/- '[^']*:\d+'/g)) {
+        assert.match(port, /^- '127\.0\.0\.1:/);
+      }
+      for (const name of text.match(/^ {4}(?:container_)?name: .+$/gm)) {
+        assert.match(name, /name: nt-emulator(-|$)/);
+      }
     }
-    assert.equal((compose.match(/name: nt-emulator-/g) ?? []).length, 3);
     assert.doesNotMatch(compose, /docker\.sock|podman\.sock/);
+    assert.match(full, /EMULATOR_ENGINE_SOCKET.*:\/var\/run\/docker\.sock/);
+  });
+
+  it('starts the light profile from one file and the full profile from both, and stops every service', () => {
+    const commands = new FakeCommands([
+      [
+        'podman info --format {{.Host.RemoteSocket.Path}}',
+        0,
+        '/run/user/1000/podman/podman.sock\n',
+      ],
+    ]);
+    const light = stackWith(commands, { CONTAINER_ENGINE: 'podman' });
+    const full = stackWith(commands, { CONTAINER_ENGINE: 'podman' }, 'full');
+
+    light.up();
+    full.up();
+    light.down();
+
+    const ups = commands.lines().filter((line) => line.endsWith(' up -d'));
+    assert.equal(ups[0].split(' -f ').length, 2);
+    assert.match(ups[1], /emulator\.full\.compose\.yml up -d$/);
+    assert.match(
+      commands.lines().find((line) => line.endsWith(' down')),
+      /emulator\.full\.compose\.yml down$/,
+    );
+    for (const probe of [
+      'exec -T postgres-replica ',
+      'exec -T valkey-cluster-1 ',
+    ]) {
+      assert.ok(commands.lines().some((line) => line.includes(probe)));
+    }
+    const env = commands.calls.find((call) => call.line.endsWith(' up -d'))
+      .options.env;
+    assert.equal(
+      env.EMULATOR_ENGINE_SOCKET,
+      '/run/user/1000/podman/podman.sock',
+    );
+    assert.equal(
+      readFileSync(join(full.stateDir, EmulatorStack.PROFILE_FILE), 'utf8'),
+      'full',
+    );
+  });
+
+  it('uses the profile asked for, else the one last started, and rejects another', () => {
+    const dir = folder();
+
+    assert.equal(EmulatorStack.profileFor(undefined, dir), 'light');
+    assert.equal(EmulatorStack.profileFor('full', dir), 'full');
+    const started = stackWith(new FakeCommands(), {}, 'full');
+    started.up();
+    assert.equal(EmulatorStack.profileFor(undefined, started.stateDir), 'full');
+    assert.throws(() => EmulatorStack.profileFor('huge', dir), /light or full/);
+  });
+
+  it('removes the Lambda containers LocalStack left, only by their name prefix, before it stops', () => {
+    const commands = new FakeCommands([
+      ['ps -aq --filter name=nt-emulator-localstack-lambda', 0, 'abc\ndef\n'],
+    ]);
+
+    stackWith(commands).destroy();
+
+    const lines = commands.lines();
+    assert.ok(lines.includes('docker rm -f abc def'));
+    assert.match(lines.at(-1), / down -v$/);
+  });
+
+  it('replaces one service with an empty volume and new settings', () => {
+    const commands = new FakeCommands();
+    const stack = stackWith(commands, {}, 'full');
+
+    stack.recreate(
+      {
+        service: 'openobserve',
+        container: 'nt-emulator-openobserve',
+        volume: 'nt-emulator-openobserve',
+      },
+      { EMULATOR_OPENOBSERVE_PASSWORD: 'from-the-secret' },
+    );
+
+    const lines = commands.lines();
+    assert.ok(lines.includes('docker rm -f nt-emulator-openobserve'));
+    assert.ok(lines.includes('docker volume rm nt-emulator-openobserve'));
+    const up = commands.calls.find((call) =>
+      call.line.endsWith(' up -d openobserve'),
+    );
+    assert.equal(
+      up.options.env.EMULATOR_OPENOBSERVE_PASSWORD,
+      'from-the-secret',
+    );
+    assert.equal(stack.openObserveLogin().password, 'from-the-secret');
   });
 });
 

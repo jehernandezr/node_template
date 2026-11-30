@@ -6,13 +6,15 @@ import {
   EmulatorStack,
 } from './emulator.mjs';
 
-const USAGE = `Usage: emulator-cli.mjs <up|down|status|reset|env>
-  up      starts the ${EmulatorStack.PROJECT} compose project and waits until LocalStack, Moto, PostgreSQL and Valkey answer
-  down    stops it and keeps its volumes
+const USAGE = `Usage: emulator-cli.mjs <up|down|status|reset|env> [--profile light|full]
+  up      starts the ${EmulatorStack.PROJECT} compose project and waits until every emulator of the profile answers
+  down    stops it, in either profile, and keeps its volumes
   status  reports whether each emulator answers; exits 1 when one does not
   reset   removes its volumes and state and starts it again empty
-  env     prints the AWS SDK and database variables for a process on this host, as NAME=value lines
-CONTAINER_ENGINE=docker|podman chooses the engine; EMULATOR_STATE_DIR moves the state folder.`;
+  env     prints the AWS SDK, database, Valkey and telemetry variables for a process on this host, as NAME=value lines
+--profile light (the default for up) runs LocalStack, Moto, one PostgreSQL and a standalone Valkey; full adds a
+streaming replica, a Valkey cluster, Lambda containers and OpenObserve. Without it, a command uses the profile last
+started. CONTAINER_ENGINE=docker|podman chooses the engine; EMULATOR_STATE_DIR moves the state folder.`;
 
 /** Command line of the emulator stack: `pnpm nx run emulator:<up|down|status|reset|env>`. */
 export class EmulatorCli {
@@ -25,23 +27,25 @@ export class EmulatorCli {
    * @returns {number} The exit code.
    */
   static main(argv, env) {
-    const [command, ...rest] = argv;
-    if (rest.length > 0 || !EmulatorCli.COMMANDS.includes(command)) {
+    const parsed = EmulatorCli.parse(argv);
+    if (parsed === undefined) {
       console.error(USAGE);
       return 2;
     }
     const runner = new CommandRunner();
-    const stack = new EmulatorStack({
-      root: EmulatorCli.ROOT,
-      engine: new ContainerEngine({ runner, env }),
-      runner,
-      sleeper: new Sleeper(),
-      stateDir: EmulatorStack.stateDir(env),
-      log: (line) => console.log(line),
-      env,
-    });
+    const stateDir = EmulatorStack.stateDir(env);
     try {
-      return EmulatorCli.run(command, stack);
+      const stack = new EmulatorStack({
+        root: EmulatorCli.ROOT,
+        engine: new ContainerEngine({ runner, env }),
+        runner,
+        sleeper: new Sleeper(),
+        stateDir,
+        log: (line) => console.log(line),
+        env,
+        profile: EmulatorStack.profileFor(parsed.profile, stateDir),
+      });
+      return EmulatorCli.run(parsed.command, stack);
     } catch (error) {
       console.error(error.message);
       return 1;
@@ -49,6 +53,29 @@ export class EmulatorCli {
   }
 
   static COMMANDS = ['up', 'down', 'status', 'reset', 'env'];
+  static PROFILE = '--profile';
+
+  /**
+   * Reads the command and the optional profile.
+   * @param {string[]} argv Arguments after the script name.
+   * @returns {{ command: string, profile: string | undefined } | undefined} The command, or nothing when the
+   *   arguments are not valid.
+   */
+  static parse(argv) {
+    const [command, ...rest] = argv;
+    if (!EmulatorCli.COMMANDS.includes(command)) return undefined;
+    if (rest.length === 0) return { command, profile: undefined };
+    if (rest.length === 1 && rest[0].startsWith(`${EmulatorCli.PROFILE}=`)) {
+      return {
+        command,
+        profile: rest[0].slice(EmulatorCli.PROFILE.length + 1),
+      };
+    }
+    if (rest.length === 2 && rest[0] === EmulatorCli.PROFILE) {
+      return { command, profile: rest[1] };
+    }
+    return undefined;
+  }
 
   /**
    * Runs one command against the stack.
@@ -87,6 +114,21 @@ export class EmulatorCli {
   static hostEnvironment(stack) {
     const ports = stack.ports();
     const endpoints = new EmulatorEndpoints(EmulatorCli.ROOT);
+    const replicas = stack.isFull()
+      ? [
+          {
+            host: EmulatorEndpoints.HOST,
+            port: Number(ports['postgres-replica']),
+          },
+        ]
+      : [];
+    const login = stack.openObserveLogin();
+    const telemetry = stack.isFull()
+      ? {
+          OTEL_EXPORTER_OTLP_ENDPOINT: `http://${EmulatorEndpoints.HOST}:${ports.openobserve}/api/default`,
+          OTEL_EXPORTER_OTLP_HEADERS: `Authorization=Basic%20${Buffer.from(`${login.email}:${login.password}`).toString('base64')}`,
+        }
+      : {};
     return {
       AWS_REGION: 'us-east-1',
       ...endpoints.sdkEnvironment((emulator) =>
@@ -100,9 +142,11 @@ export class EmulatorCli {
             host: EmulatorEndpoints.HOST,
             port: Number(ports.postgres),
           },
+          replicas,
         },
       }),
       VALKEY_URL: `redis://${EmulatorEndpoints.HOST}:${ports.valkey}`,
+      ...telemetry,
     };
   }
 }

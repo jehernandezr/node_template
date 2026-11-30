@@ -19,6 +19,8 @@ export class ContainerEngine {
   static DOCKER = 'docker';
   static PODMAN = 'podman';
   static MEMORY_CONTROLLER = 'memory';
+  static UNIX = 'unix://';
+  static DOCKER_SOCKET = '/var/run/docker.sock';
 
   /**
    * @param {{ runner: import('./artifact-smoke.mjs').CommandRunner, env: NodeJS.ProcessEnv }} options How to run
@@ -71,6 +73,34 @@ export class ContainerEngine {
       result.status === 0 &&
       result.stdout.includes(ContainerEngine.MEMORY_CONTROLLER)
     );
+  }
+
+  /**
+   * The path of the engine API socket on this host, which LocalStack mounts to start Lambda containers: the one
+   * `DOCKER_HOST` names, else the socket Podman reports, else the Docker default.
+   * @returns {string} Absolute path of a Unix socket.
+   * @throws Error when `DOCKER_HOST` names a remote engine, which a container cannot mount.
+   */
+  socket() {
+    const host = this.env.DOCKER_HOST;
+    if (host !== undefined && host !== '') {
+      if (!host.startsWith(ContainerEngine.UNIX)) {
+        throw new Error(
+          `DOCKER_HOST=${host} is not a local socket; the full profile mounts the engine socket into LocalStack`,
+        );
+      }
+      return host.slice(ContainerEngine.UNIX.length);
+    }
+    if (this.name() === ContainerEngine.PODMAN) {
+      const result = this.runner.run(ContainerEngine.PODMAN, [
+        'info',
+        '--format',
+        '{{.Host.RemoteSocket.Path}}',
+      ]);
+      const path = result.stdout.trim();
+      if (result.status === 0 && path !== '') return path;
+    }
+    return ContainerEngine.DOCKER_SOCKET;
   }
 
   #answers(command, args) {
@@ -249,28 +279,66 @@ export class EmulatorEndpoints {
 }
 
 /**
- * The emulator stack of `backend/infra/emulator/emulator.compose.yml`: LocalStack, Moto, PostgreSQL and Valkey under
- * one compose project of its own. It starts, reports, stops and resets only that project, with Docker or Podman. The
- * database password is generated once per state folder and kept there.
+ * The emulator stack of `backend/infra/emulator`, under one compose project of its own, in one of two profiles. The
+ * light profile, for tests and demos, runs LocalStack, Moto, one PostgreSQL and a standalone Valkey. The full profile
+ * (`emulator.full.compose.yml` merged on top) mirrors the data plane of the Terraform: a PostgreSQL primary with a
+ * streaming replica, a Valkey cluster, LocalStack running Lambda functions in containers of the host engine, and
+ * OpenObserve. It starts, reports, stops and resets only that project, with Docker or Podman. The database and
+ * OpenObserve passwords are generated once per state folder and kept there, with the profile last started.
  */
 export class EmulatorStack {
   static COMPOSE = 'backend/infra/emulator/emulator.compose.yml';
+  static FULL_COMPOSE = 'backend/infra/emulator/emulator.full.compose.yml';
   static SETTINGS = 'backend/infra/emulator/emulator.env';
   static PROJECT = 'nt-emulator';
+  static LIGHT = 'light';
+  static FULL = 'full';
+  static PROFILES = [EmulatorStack.LIGHT, EmulatorStack.FULL];
+  static PROFILE_FILE = 'profile';
   static PASSWORD_FILE = 'db-password';
+  static OPENOBSERVE_PASSWORD_FILE = 'openobserve-password';
+  static OPENOBSERVE_EMAIL = 'root@emulator.local';
   static DATABASE_USER = 'platform';
+  static LAMBDA_CONTAINERS = 'nt-emulator-localstack-lambda';
   static MEMORY_VARIABLES = [
     'EMULATOR_LOCALSTACK_MEMORY',
     'EMULATOR_MOTO_MEMORY',
     'EMULATOR_POSTGRES_MEMORY',
+    'EMULATOR_POSTGRES_REPLICA_MEMORY',
     'EMULATOR_VALKEY_MEMORY',
+    'EMULATOR_VALKEY_CLUSTER_MEMORY',
+    'EMULATOR_OPENOBSERVE_MEMORY',
   ];
   static UNLIMITED = '0';
-  static PROBES = {
-    localstack: ['curl', '-fs', 'http://localhost:4566/_localstack/health'],
-    moto: ['curl', '-fs', '-o', '/dev/null', 'http://localhost:5000/moto-api/'],
-    postgres: ['pg_isready', '-h', '127.0.0.1', '-U', 'platform'],
-    valkey: ['valkey-cli', 'ping'],
+  static LIGHT_PROBES = {
+    localstack: [
+      'localstack',
+      ['curl', '-fs', 'http://localhost:4566/_localstack/health'],
+    ],
+    moto: [
+      'moto',
+      ['curl', '-fs', '-o', '/dev/null', 'http://localhost:5000/moto-api/'],
+    ],
+    postgres: ['postgres', ['pg_isready', '-h', '127.0.0.1', '-U', 'platform']],
+    valkey: ['valkey', ['valkey-cli', 'ping']],
+  };
+  static FULL_PROBES = {
+    'postgres-replica': [
+      'postgres-replica',
+      [
+        'sh',
+        '-c',
+        'psql -U platform -d postgres -tAc "SELECT pg_is_in_recovery()" | grep -qx t',
+      ],
+    ],
+    'valkey-cluster': [
+      'valkey-cluster-1',
+      ['sh', '-c', 'valkey-cli cluster info | grep -q "^cluster_state:ok"'],
+    ],
+    openobserve: [
+      'localstack',
+      ['curl', '-fs', '-o', '/dev/null', 'http://openobserve:5080/healthz'],
+    ],
   };
   static PROBE_ATTEMPTS = 90;
   static PROBE_DELAY_MS = 2_000;
@@ -289,9 +357,30 @@ export class EmulatorStack {
   }
 
   /**
+   * The profile a command runs with: the one asked for, else the one last started from this state folder, else light.
+   * @param {string | undefined} requested `light`, `full` or nothing.
+   * @param {string} stateDir State folder.
+   * @returns {string} `light` or `full`.
+   * @throws Error when the requested profile is unknown.
+   */
+  static profileFor(requested, stateDir) {
+    if (requested !== undefined) {
+      if (!EmulatorStack.PROFILES.includes(requested)) {
+        throw new Error(`the profile must be light or full, not ${requested}`);
+      }
+      return requested;
+    }
+    const file = join(stateDir, EmulatorStack.PROFILE_FILE);
+    return existsSync(file)
+      ? readFileSync(file, 'utf8').trim()
+      : EmulatorStack.LIGHT;
+  }
+
+  /**
    * @param {{ root: string, engine: ContainerEngine, runner: import('./artifact-smoke.mjs').CommandRunner,
    *   sleeper: import('./artifact-smoke.mjs').Sleeper, stateDir: string, log: (line: string) => void,
-   *   env: NodeJS.ProcessEnv }} options The repository, the engine, how to run and wait, and where the state is.
+   *   env: NodeJS.ProcessEnv, profile?: string }} options The repository, the engine, how to run and wait, where
+   *   the state is and the profile, light by default.
    */
   constructor(options) {
     this.root = options.root;
@@ -301,6 +390,8 @@ export class EmulatorStack {
     this.stateDir = options.stateDir;
     this.log = options.log;
     this.env = options.env;
+    this.profile = options.profile ?? EmulatorStack.LIGHT;
+    this.overrides = {};
     this.settings = EmulatorStack.parse(
       readFileSync(join(this.root, EmulatorStack.SETTINGS), 'utf8'),
     );
@@ -325,8 +416,17 @@ export class EmulatorStack {
   }
 
   /**
+   * Whether this stack runs the full profile.
+   * @returns {boolean} True for `full`.
+   */
+  isFull() {
+    return this.profile === EmulatorStack.FULL;
+  }
+
+  /**
    * The ports the emulators publish on the host, by emulator.
-   * @returns {Record<string, string>} `localstack`, `moto`, `postgres` and `valkey`.
+   * @returns {Record<string, string>} `localstack`, `moto`, `postgres`, `valkey`, and in the full profile
+   *   `postgres-replica` and `openobserve`.
    */
   ports() {
     return {
@@ -334,6 +434,12 @@ export class EmulatorStack {
       moto: this.settings.EMULATOR_MOTO_PORT,
       postgres: this.settings.EMULATOR_POSTGRES_PORT,
       valkey: this.settings.EMULATOR_VALKEY_PORT,
+      ...(this.isFull()
+        ? {
+            'postgres-replica': this.settings.EMULATOR_POSTGRES_REPLICA_PORT,
+            openobserve: this.settings.EMULATOR_OPENOBSERVE_PORT,
+          }
+        : {}),
     };
   }
 
@@ -342,54 +448,110 @@ export class EmulatorStack {
    * @returns {string} The password.
    */
   databasePassword() {
-    const file = join(this.stateDir, EmulatorStack.PASSWORD_FILE);
-    if (!existsSync(file)) {
-      mkdirSync(this.stateDir, { recursive: true });
-      writeFileSync(file, randomBytes(24).toString('base64url'), {
-        mode: 0o600,
-      });
-    }
-    return readFileSync(file, 'utf8').trim();
+    return this.#generated(EmulatorStack.PASSWORD_FILE);
   }
 
-  /** Starts the stack and waits until every emulator answers. */
+  /**
+   * The root login of the emulator OpenObserve: a fixed email and a password generated on first use, unless the
+   * simulated deploy replaced them with those of the deployed secret.
+   * @returns {{ email: string, password: string }} The login.
+   */
+  openObserveLogin() {
+    return {
+      email:
+        this.overrides.EMULATOR_OPENOBSERVE_EMAIL ??
+        EmulatorStack.OPENOBSERVE_EMAIL,
+      password:
+        this.overrides.EMULATOR_OPENOBSERVE_PASSWORD ??
+        this.#generated(EmulatorStack.OPENOBSERVE_PASSWORD_FILE),
+    };
+  }
+
+  /** Starts the stack in its profile, records the profile and waits until every emulator answers. */
   up() {
+    mkdirSync(this.stateDir, { recursive: true });
+    writeFileSync(
+      join(this.stateDir, EmulatorStack.PROFILE_FILE),
+      this.profile,
+    );
     this.compose(['up', '-d']);
-    for (const [service, probe] of Object.entries(EmulatorStack.PROBES)) {
-      this.until(service, () => this.probe(['exec', '-T', service, ...probe]));
+    for (const [name, [service, probe]] of Object.entries(this.probes())) {
+      this.until(name, () => this.probe(['exec', '-T', service, ...probe]));
     }
-    this.log(`${EmulatorStack.PROJECT} is up`);
+    this.log(`${EmulatorStack.PROJECT} is up with the ${this.profile} profile`);
   }
 
-  /** Stops the stack and keeps its volumes. */
+  /** Stops the stack, in either profile, and the Lambda containers LocalStack left, and keeps its volumes. */
   down() {
-    this.compose(['down']);
+    this.#removeLambdaContainers();
+    this.compose(['down'], true);
   }
 
-  /** Stops the stack, removes its volumes and the state folder, and starts it again empty. */
+  /** Stops the stack, in either profile, with the Lambda containers LocalStack left, and removes its volumes. */
+  destroy() {
+    this.#removeLambdaContainers();
+    this.compose(['down', '-v'], true);
+  }
+
+  /** Stops the stack, removes its volumes and the state folder, and starts it again empty in its profile. */
   reset() {
-    this.compose(['down', '-v']);
+    this.destroy();
     rmSync(this.stateDir, { recursive: true, force: true });
     this.up();
   }
 
   /**
-   * Whether every emulator answers, one line per emulator.
+   * Replaces one service of the stack with new settings and an empty volume, and waits until the stack answers.
+   * @param {{ service: string, container: string, volume: string }} target The compose service, its container name
+   *   and its named volume, removed before it starts again.
+   * @param {Record<string, string>} overrides Compose variables that change.
+   */
+  recreate(target, overrides) {
+    const { service, container, volume } = target;
+    this.overrides = { ...this.overrides, ...overrides };
+    this.compose(['stop', service]);
+    for (const args of [
+      ['rm', '-f', container],
+      ['volume', 'rm', volume],
+    ]) {
+      this.runner.run(this.engine.name(), args, {
+        cwd: this.root,
+        env: this.composeEnvironment(),
+      });
+    }
+    this.compose(['up', '-d', service]);
+    for (const [name, [probed, probe]] of Object.entries(this.probes())) {
+      this.until(name, () => this.probe(['exec', '-T', probed, ...probe]));
+    }
+  }
+
+  /**
+   * Whether every emulator of the profile answers, one line per emulator.
    * @returns {boolean} True when all answer.
    */
   status() {
     let ready = true;
-    for (const [service, probe] of Object.entries(EmulatorStack.PROBES)) {
+    for (const [name, [service, probe]] of Object.entries(this.probes())) {
       const answers = this.probe(['exec', '-T', service, ...probe]);
       ready &&= answers;
-      this.log(`${service}: ${answers ? 'ready' : 'not answering'}`);
+      this.log(`${name}: ${answers ? 'ready' : 'not answering'}`);
     }
     return ready;
   }
 
   /**
-   * The environment compose reads: the caller's without its AWS variables, the settings file, the password and, when
-   * the engine cannot limit memory, no limits.
+   * The readiness probes of the profile: the container each runs in and its command.
+   * @returns {Record<string, [string, string[]]>} Probes by emulator.
+   */
+  probes() {
+    return this.isFull()
+      ? { ...EmulatorStack.LIGHT_PROBES, ...EmulatorStack.FULL_PROBES }
+      : EmulatorStack.LIGHT_PROBES;
+  }
+
+  /**
+   * The environment compose reads: the caller's without its AWS variables, the settings file, the passwords, the
+   * engine socket and, when the engine cannot limit memory, no limits.
    * @returns {NodeJS.ProcessEnv} The environment.
    */
   composeEnvironment() {
@@ -401,6 +563,7 @@ export class EmulatorStack {
             EmulatorStack.UNLIMITED,
           ]),
         );
+    const openObserve = this.openObserveLogin();
     return {
       ...Object.fromEntries(
         Object.entries(this.env).filter(([name]) => !name.startsWith('AWS_')),
@@ -408,21 +571,28 @@ export class EmulatorStack {
       ...this.settings,
       ...unlimited,
       EMULATOR_DB_PASSWORD: this.databasePassword(),
+      EMULATOR_ENGINE_SOCKET: this.engine.socket(),
+      EMULATOR_OPENOBSERVE_EMAIL: openObserve.email,
+      EMULATOR_OPENOBSERVE_PASSWORD: openObserve.password,
     };
   }
 
   /**
-   * The compose arguments for this project and file, followed by a command.
+   * The compose arguments for this project and the files of its profile, followed by a command.
    * @param {string[]} args Compose command and its arguments.
+   * @param {boolean} [everyProfile] Whether to name the files of every profile, so a stop reaches every service.
    * @returns {string[]} Arguments of the engine CLI.
    */
-  composeArgs(args) {
+  composeArgs(args, everyProfile = false) {
+    const files =
+      this.isFull() || everyProfile
+        ? [EmulatorStack.COMPOSE, EmulatorStack.FULL_COMPOSE]
+        : [EmulatorStack.COMPOSE];
     return [
       'compose',
       '-p',
       EmulatorStack.PROJECT,
-      '-f',
-      join(this.root, EmulatorStack.COMPOSE),
+      ...files.flatMap((file) => ['-f', join(this.root, file)]),
       ...args,
     ];
   }
@@ -430,13 +600,15 @@ export class EmulatorStack {
   /**
    * Runs a compose command of this project and throws when it fails.
    * @param {string[]} args Compose command and its arguments.
+   * @param {boolean} [everyProfile] Whether to name the files of every profile.
    * @returns {string} Its output.
    */
-  compose(args) {
-    const result = this.runner.run(this.engine.name(), this.composeArgs(args), {
-      cwd: this.root,
-      env: this.composeEnvironment(),
-    });
+  compose(args, everyProfile = false) {
+    const result = this.runner.run(
+      this.engine.name(),
+      this.composeArgs(args, everyProfile),
+      { cwd: this.root, env: this.composeEnvironment() },
+    );
     if (result.status !== 0) {
       throw new Error(
         `${this.engine.name()} compose ${args.join(' ').slice(0, 160)} failed\n${result.stdout}${result.stderr}`,
@@ -477,6 +649,32 @@ export class EmulatorStack {
     throw new Error(
       `${what} did not answer after ${EmulatorStack.PROBE_ATTEMPTS} attempts`,
     );
+  }
+
+  #generated(name) {
+    const file = join(this.stateDir, name);
+    if (!existsSync(file)) {
+      mkdirSync(this.stateDir, { recursive: true });
+      writeFileSync(file, randomBytes(24).toString('base64url'), {
+        mode: 0o600,
+      });
+    }
+    return readFileSync(file, 'utf8').trim();
+  }
+
+  #removeLambdaContainers() {
+    const listed = this.runner.run(
+      this.engine.name(),
+      ['ps', '-aq', '--filter', `name=${EmulatorStack.LAMBDA_CONTAINERS}`],
+      { cwd: this.root, env: this.env },
+    );
+    const ids = listed.stdout.split('\n').filter((id) => id.trim() !== '');
+    if (listed.status === 0 && ids.length > 0) {
+      this.runner.run(this.engine.name(), ['rm', '-f', ...ids], {
+        cwd: this.root,
+        env: this.env,
+      });
+    }
   }
 }
 

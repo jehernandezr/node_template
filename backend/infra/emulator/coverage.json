@@ -66,8 +66,8 @@
       "override": "stacks/edge/emulator_override.tf"
     },
     "aws_cloudwatch_log_group": {
-      "coverage": "api",
-      "reason": "LocalStack keeps the log group; the containers log to the engine."
+      "coverage": "emulated",
+      "reason": "LocalStack keeps the log group and the Lambda functions write to it; the containers log to the engine."
     },
     "aws_cloudwatch_metric_alarm": {
       "coverage": "api",
@@ -75,27 +75,27 @@
     },
     "aws_db_instance": {
       "coverage": "api",
-      "reason": "Moto records the instance and the proxy; the emulator PostgreSQL serves the databases."
+      "reason": "Moto records the instance, its replica and the proxy; the emulator PostgreSQL primary and its streaming replica serve the databases."
     },
     "aws_db_parameter_group": {
       "coverage": "api",
-      "reason": "Moto records the instance and the proxy; the emulator PostgreSQL serves the databases."
+      "reason": "Moto records the instance, its replica and the proxy; the emulator PostgreSQL primary and its streaming replica serve the databases."
     },
     "aws_db_proxy": {
       "coverage": "api",
-      "reason": "Moto records the instance and the proxy; the emulator PostgreSQL serves the databases."
+      "reason": "Moto records the instance, its replica and the proxy; the emulator PostgreSQL primary and its streaming replica serve the databases."
     },
     "aws_db_proxy_default_target_group": {
       "coverage": "api",
-      "reason": "Moto records the instance and the proxy; the emulator PostgreSQL serves the databases."
+      "reason": "Moto records the instance, its replica and the proxy; the emulator PostgreSQL primary and its streaming replica serve the databases."
     },
     "aws_db_proxy_target": {
       "coverage": "api",
-      "reason": "Moto records the instance and the proxy; the emulator PostgreSQL serves the databases."
+      "reason": "Moto records the instance, its replica and the proxy; the emulator PostgreSQL primary and its streaming replica serve the databases."
     },
     "aws_db_subnet_group": {
       "coverage": "api",
-      "reason": "Moto records the instance and the proxy; the emulator PostgreSQL serves the databases."
+      "reason": "Moto records the instance, its replica and the proxy; the emulator PostgreSQL primary and its streaming replica serve the databases."
     },
     "aws_ecr_lifecycle_policy": {
       "coverage": "api",
@@ -166,23 +166,23 @@
     },
     "aws_iam_openid_connect_provider": {
       "coverage": "api",
-      "reason": "Moto records it; no emulator enforces IAM."
+      "reason": "LocalStack records it; no emulator enforces IAM."
     },
     "aws_iam_policy": {
       "coverage": "api",
-      "reason": "Moto records it; no emulator enforces IAM."
+      "reason": "LocalStack records it; no emulator enforces IAM."
     },
     "aws_iam_role": {
       "coverage": "api",
-      "reason": "Moto records it; no emulator enforces IAM."
+      "reason": "LocalStack records it; no emulator enforces IAM."
     },
     "aws_iam_role_policy": {
       "coverage": "api",
-      "reason": "Moto records it; no emulator enforces IAM."
+      "reason": "LocalStack records it; no emulator enforces IAM."
     },
     "aws_iam_role_policy_attachment": {
       "coverage": "api",
-      "reason": "Moto records it; no emulator enforces IAM."
+      "reason": "LocalStack records it; no emulator enforces IAM."
     },
     "aws_internet_gateway": {
       "coverage": "api",
@@ -197,21 +197,21 @@
       "reason": "LocalStack serves the keys that encrypt the queues, topics, buckets and secrets."
     },
     "aws_lambda_event_source_mapping": {
-      "coverage": "api",
-      "reason": "Moto records the function; it never runs."
+      "coverage": "emulated",
+      "reason": "LocalStack polls the queue and hands each batch to the consumer function; dev declares no Lambda consumer."
     },
     "aws_lambda_function": {
-      "coverage": "api",
-      "reason": "Moto records the function; it never runs."
+      "coverage": "emulated",
+      "reason": "LocalStack runs the function in a container of the engine in the full profile; the tasks API of dev serves the smoke suite through it."
     },
     "aws_lambda_invocation": {
       "coverage": "skipped",
-      "reason": "The database bootstrap function would have to run inside the VPC against RDS; the simulated deploy creates the databases in the emulator PostgreSQL instead.",
+      "reason": "The bootstrap function would run inside the VPC against RDS with the RDS CA; the simulated deploy runs the same handler code against the emulator primary, with the input of emulator_outputs.tf.",
       "override": "modules/rds-postgres/emulator_override.tf"
     },
     "aws_lambda_permission": {
       "coverage": "api",
-      "reason": "Moto records the function; it never runs."
+      "reason": "LocalStack records it; no API Gateway invokes the function."
     },
     "aws_lb": {
       "coverage": "api",
