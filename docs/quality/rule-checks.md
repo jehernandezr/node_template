@@ -268,6 +268,7 @@ Where the checks run:
 | `backend-observability-config.25` | A dependency that is down degrades gracefully when an alternative exists (stale cache), and …                            | review only                                                                              |
 | `backend-observability-config.26` | Spans never carry request data: `InstrumentationFactory` builds HTTP and `fetch` spans without …                         | observability `http-instrumentation-query.spec.ts` and `instrumentation-factory.spec.ts` |
 | `backend-observability-config.27` | What a CloudWatch alarm must see and only a process knows is counted with `AlarmMetricsPort` …                           | service stack `alarm_names` tests and review                                             |
+| `backend-observability-config.28` | Code outside `@platform/config` never reads `NODE_ENV`: it is `production` in every deployed …                           | lint `guards/no-node-env-read`                                                           |
 
 ## backend-persistence-typeorm
 

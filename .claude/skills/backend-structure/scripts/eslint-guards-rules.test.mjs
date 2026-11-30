@@ -33,6 +33,7 @@ class GuardRulesHarness {
               'guards/no-global-module': 'error',
               'guards/no-own-test-server': 'error',
               'guards/no-module-in-index': 'error',
+              'guards/no-node-env-read': 'error',
             },
           },
         ],
@@ -216,5 +217,37 @@ describe('eslint.baseline.json', () => {
   it('does not grow past the count recorded when the rules were added', () => {
     assert.ok(baseline['no-global-module'].length <= 7);
     assert.ok(baseline['no-new-collaborator'].length <= 1);
+  });
+});
+
+describe('guards/no-node-env-read', () => {
+  const HTTP =
+    'backend/libs/platform/http/src/nest/contract-output.interceptor.ts';
+
+  it('rejects a read of NODE_ENV by name or by key outside the config library', () => {
+    assert.deepEqual(
+      harness.reported(
+        HTTP,
+        "const a = process.env.NODE_ENV;\nconst b = process.env['NODE_ENV'];\nconst c = settings.NODE_ENV;\n",
+      ),
+      Array(3).fill('guards/no-node-env-read'),
+    );
+  });
+
+  it('accepts NODE_ENV as a key of an environment object', () => {
+    assert.deepEqual(
+      harness.reported(SPEC, "const env = { NODE_ENV: 'production' };\n"),
+      [],
+    );
+  });
+
+  it('accepts a read inside the config library', () => {
+    assert.deepEqual(
+      harness.reported(
+        'backend/libs/platform/config/src/sections/service.config.ts',
+        'const a = settings.NODE_ENV;\n',
+      ),
+      [],
+    );
   });
 });

@@ -6,55 +6,96 @@ import {
   type NestInterceptor,
 } from '@nestjs/common';
 import { validateContract } from '@contracts/platform';
-import { AppConfig, NodeEnv, ServiceConfig } from '@platform/config';
+import { AppConfig, DeployEnvironment, ServiceConfig } from '@platform/config';
+import { LoggerPort, MetricsPort } from '@platform/observability';
 import { map, type Observable } from 'rxjs';
+import { HttpMetric } from '../http-metric.enum.js';
+import { ContractOutputMode } from './contract-output-mode.enum.js';
 import type { HttpModuleOptions } from './http-module-options.js';
 import { HttpRequestKey } from './http-metadata-key.enum.js';
 import type { PipelineRequest } from './pipeline-request.js';
 import { HTTP_OPTIONS } from './http.tokens.js';
 
 /**
- * Validates the response against the route's schema. A deviation is a server error: it comes out as
- * `PLATFORM.INTERNAL.UNEXPECTED`. By default it runs outside production.
+ * Validates the response against the route's schema. The deployed environment (`DEPLOY_ENVIRONMENT`) decides what a
+ * deviation does: outside `prod` it is a server error that comes out as `PLATFORM.INTERNAL.UNEXPECTED`; in `prod`
+ * the response goes out as it is, and the deviation is logged and counted in `http.response.contract_violations`.
+ * `validateOutput` overrides that choice: `true` always fails, `false` never checks.
  */
 @Injectable()
 export class ContractOutputInterceptor implements NestInterceptor {
-  private readonly enabled: boolean;
+  private readonly mode: ContractOutputMode;
 
   constructor(
     @Inject(HTTP_OPTIONS) options: HttpModuleOptions,
     appConfig: AppConfig,
+    private readonly logger: LoggerPort,
+    private readonly metrics: MetricsPort,
   ) {
-    this.enabled =
-      options.validateOutput ??
-      appConfig.get(ServiceConfig).NODE_ENV !== NodeEnv.Production;
+    this.mode = ContractOutputInterceptor.modeOf(
+      options.validateOutput,
+      appConfig.get(ServiceConfig).DEPLOY_ENVIRONMENT,
+    );
   }
 
+  /**
+   * Checks the response of a contract route against its schema and enforces or reports a deviation, by mode.
+   * @param context Execution context of the request.
+   * @param next The handler of the route.
+   * @returns The response of the handler.
+   */
   intercept(context: ExecutionContext, next: CallHandler): Observable<unknown> {
     const call = context.switchToHttp().getRequest<PipelineRequest>()[
       HttpRequestKey.Call
     ];
-    if (!this.enabled || call === undefined || call.route.response === null) {
+    const schema = call?.route.response ?? null;
+    if (
+      this.mode === ContractOutputMode.Off ||
+      call === undefined ||
+      schema === null
+    ) {
       return next.handle();
     }
-    const route = call.route;
-    const schema = route.response;
-    if (schema === null) {
-      return next.handle();
-    }
+    const routeId = call.route.id;
     return next.handle().pipe(
       map((value: unknown) => {
         const result = validateContract(schema, value);
         if (!result.ok) {
-          const problems = result.errors
-            .map((error) => `${error.field ?? '(root)'}:${error.code}`)
-            .join(', ');
-          throw new Error(
-            `Response of ${route.id} does not match its contract: ${problems}`,
+          this.deviation(
+            routeId,
+            result.errors
+              .map((error) => `${error.field ?? '(root)'}:${error.code}`)
+              .join(', '),
           );
         }
         return value;
       }),
     );
+  }
+
+  private deviation(routeId: string, problems: string): void {
+    const message = `Response of ${routeId} does not match its contract: ${problems}`;
+    if (this.mode === ContractOutputMode.Enforce) {
+      throw new Error(message);
+    }
+    this.logger.error('response does not match its contract', {
+      route: routeId,
+      problems,
+    });
+    this.metrics.increment(HttpMetric.ContractViolations, { route: routeId });
+  }
+
+  private static modeOf(
+    validateOutput: boolean | undefined,
+    environment: DeployEnvironment,
+  ): ContractOutputMode {
+    if (validateOutput !== undefined) {
+      return validateOutput
+        ? ContractOutputMode.Enforce
+        : ContractOutputMode.Off;
+    }
+    return environment === DeployEnvironment.Prod
+      ? ContractOutputMode.Report
+      : ContractOutputMode.Enforce;
   }
 }

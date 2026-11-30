@@ -298,6 +298,50 @@ class NoModuleInIndexRule {
   }
 }
 
+/**
+ * Rejects a read of `NODE_ENV` outside the config library: `NODE_ENV` is `production` in every deployed environment,
+ * so a safeguard or a check that depends on the environment reads `DEPLOY_ENVIRONMENT` (ADR 0046). Setting it, as a
+ * key of an environment object, is not a read.
+ */
+class NoNodeEnvReadRule {
+  static CONFIG = /\/libs\/platform\/config\//;
+  static VARIABLE = 'NODE_ENV';
+
+  meta = {
+    type: 'problem',
+    schema: [],
+    messages: {
+      read: '`NODE_ENV` is `production` in dev, staging and prod: read `DEPLOY_ENVIRONMENT` from `ServiceConfig` instead.',
+    },
+  };
+
+  /**
+   * Reports each member access that reads `NODE_ENV` outside the config library, by name or by string key.
+   * @param {import('eslint').Rule.RuleContext} context Lint context.
+   * @returns {import('eslint').Rule.RuleListener} The visitors.
+   */
+  create(context) {
+    const file = context.filename.replaceAll('\\', '/');
+    if (NoNodeEnvReadRule.CONFIG.test(file)) return {};
+    return {
+      MemberExpression(node) {
+        const property = node.property;
+        const named =
+          !node.computed &&
+          property.type === 'Identifier' &&
+          property.name === NoNodeEnvReadRule.VARIABLE;
+        const keyed =
+          node.computed &&
+          property.type === 'Literal' &&
+          property.value === NoNodeEnvReadRule.VARIABLE;
+        if (named || keyed) {
+          context.report({ node, messageId: 'read' });
+        }
+      },
+    };
+  }
+}
+
 const baseline = GuardBaseline.load();
 
 /** ESLint plugin with the guards of the backend. */
@@ -308,6 +352,7 @@ const guardsPlugin = {
     'no-global-module': new NoGlobalModuleRule(baseline),
     'no-own-test-server': new NoOwnTestServerRule(),
     'no-module-in-index': new NoModuleInIndexRule(),
+    'no-node-env-read': new NoNodeEnvReadRule(),
   },
 };
 
