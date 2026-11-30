@@ -472,6 +472,11 @@ run "a_component_the_service_stack_still_runs_cannot_be_removed" {
   }
 
   override_data {
+    target = data.aws_s3_objects.service_states
+    values = { keys = ["us-east-1/services/identity/terraform.tfstate"] }
+  }
+
+  override_data {
     target = data.terraform_remote_state.service
     values = {
       outputs = { components = ["api", "consumer-commands", "worker-reports"], service_name = "identity" }
@@ -487,6 +492,11 @@ run "a_component_the_service_stack_runs_stays_while_it_is_declared" {
   variables {
     api       = { runtime = "fargate" }
     consumers = { commands = { queue = "identity-commands" } }
+  }
+
+  override_data {
+    target = data.aws_s3_objects.service_states
+    values = { keys = ["us-east-1/services/identity/terraform.tfstate"] }
   }
 
   override_data {
@@ -515,11 +525,29 @@ run "the_first_apply_does_not_need_the_service_state" {
   }
 }
 
+run "a_state_not_yet_in_the_bucket_is_not_read" {
+  command = plan
+
+  variables {
+    api = { runtime = "lambda" }
+  }
+
+  assert {
+    condition     = length(data.terraform_remote_state.service) == 0 && length(data.terraform_remote_state.service_base) == 0
+    error_message = "Before the first applies, neither state is read: terraform_remote_state fails on a state that does not exist."
+  }
+}
+
 run "a_found_service_state_is_recorded_as_applied" {
   command = plan
 
   variables {
     api = { runtime = "lambda" }
+  }
+
+  override_data {
+    target = data.aws_s3_objects.service_states
+    values = { keys = ["us-east-1/services/identity/terraform.tfstate"] }
   }
 
   override_data {
@@ -543,6 +571,11 @@ run "the_service_state_of_another_service_is_rejected" {
   }
 
   override_data {
+    target = data.aws_s3_objects.service_states
+    values = { keys = ["us-east-1/services/identity/terraform.tfstate"] }
+  }
+
+  override_data {
     target = data.terraform_remote_state.service
     values = {
       outputs = { components = ["api"], service_name = "tasks" }
@@ -557,6 +590,11 @@ run "a_service_state_that_is_no_longer_found_is_rejected" {
 
   variables {
     api = { runtime = "lambda" }
+  }
+
+  override_data {
+    target = data.aws_s3_objects.service_states
+    values = { keys = ["us-east-1/services/identity/base/terraform.tfstate"] }
   }
 
   override_data {

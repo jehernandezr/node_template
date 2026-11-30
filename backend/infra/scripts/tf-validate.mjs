@@ -73,6 +73,7 @@ const ENVIRONMENT_MOCKS = Object.freeze({
     'messaging',
     'service',
     'service_base',
+    'service_states',
   ],
   service: ['network', 'platform', 'messaging', 'service_base'],
 });

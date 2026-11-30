@@ -368,6 +368,20 @@ describe('EnvironmentMocks', () => {
     assert.equal(hcl.match(/override_data \{/g).length, 2);
   });
 
+  it('lists the service-base and service states of the service for the stack that reads them only once they exist', () => {
+    const hcl = new EnvironmentMocks(
+      terraform.root,
+      'dev',
+      'billing',
+    ).overrides(['service_states']);
+
+    assert.match(hcl, /target = data\.aws_s3_objects\.service_states/);
+    assert.match(
+      hcl,
+      /keys = \["us-east-1\/services\/billing\/base\/terraform\.tfstate","us-east-1\/services\/billing\/terraform\.tfstate"\]/,
+    );
+  });
+
   it('reads the platform, data, service-base and service tfvars only through the TfvarsValues it receives', () => {
     terraform.write('services/billing/base', 'service_name = "billing"');
     terraform.write('services/billing', 'service_name = "billing"');
