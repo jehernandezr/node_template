@@ -252,7 +252,7 @@ export class IamPolicyEvaluator {
 
   /**
    * Whether a statement names an action through `Action` or `NotAction`.
-   * @param {{ Action?: string | string[], NotAction?: string | string[] }} statement The statement.
+   * @param {object} statement The statement, with its `Action` or `NotAction` patterns.
    * @param {string} action The action.
    * @returns {boolean} True when the statement applies to the action.
    */
@@ -360,7 +360,7 @@ export class PolicyTemplate {
   }
 
   /**
-   * Renders the template.
+   * Replaces each placeholder with its value, as `templatefile` does, and parses the policy document.
    * @param {Record<string, string | string[]>} values A value for every placeholder.
    * @returns {{ Statement: object[] }} The policy document.
    * @throws Error when a placeholder has no value or the template uses another directive.
