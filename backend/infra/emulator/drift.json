@@ -1,5 +1,5 @@
 {
-  "$comment": "Attributes an emulator does not read back as it was written, by resource type. EmulatorTerraform adds them to the ignore_changes of every resource of the type in the work tree, next to the ignore_changes the resource already declares, so the second plan of the simulated deploy can change nothing. AWS reads them back; the emulator is the only reason each one is here.",
+  "$comment": "What an emulator does not read back as it was written, by resource type. EmulatorTerraform writes, for every resource of the type in the work tree, an override with the values the type takes on the emulator and the attributes it adds to the ignore_changes the resource already declares, so the apply succeeds and the second plan of the simulated deploy can change nothing. AWS reads every one of them back; the emulator is the only reason each one is here.",
   "resources": {
     "aws_vpc_security_group_ingress_rule": {
       "ignore": ["description", "referenced_security_group_id"],
@@ -12,6 +12,12 @@
     "aws_ecs_service": {
       "ignore": ["capacity_provider_strategy"],
       "reason": "Moto does not read back the capacity provider strategy, and the provider refuses to change it without a new deployment."
+    },
+    "aws_cloudwatch_metric_alarm": {
+      "values": {
+        "tags": "{}"
+      },
+      "reason": "LocalStack fails to answer DescribeAlarms in the CBOR protocol of the provider for an alarm with tags; the provider override also empties the default tags, so the alarms carry none."
     }
   }
 }

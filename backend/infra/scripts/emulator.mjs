@@ -189,8 +189,8 @@ export class EmulatorEndpoints {
 
   /**
    * The Terraform override file of a stack: every `aws` provider of the stack, the default one and each alias, with
-   * test credentials, no AWS validation and every endpoint at its emulator; the S3 backend and the remote states it
-   * reads on LocalStack.
+   * test credentials, no AWS validation, no default tags (see the alarms in `drift.json`) and every endpoint at its
+   * emulator; the S3 backend and the remote states it reads on LocalStack.
    * @param {object} stack `aliases`, the provider aliases the stack declares; `ports`, the published ports by
    *   emulator; `readsRemoteState`, whether it defines `remote_state_config`.
    * @returns {string} HCL text.
@@ -219,6 +219,10 @@ export class EmulatorEndpoints {
         ...skips.map((line) => `  ${line}`),
         '  s3_use_path_style           = true',
         '  max_retries                 = 5',
+        '',
+        '  default_tags {',
+        '    tags = {}',
+        '  }',
         '',
         '  endpoints {',
         endpoints,
@@ -749,8 +753,9 @@ export class EmulatorTerraform {
   }
 
   /**
-   * Writes, in each folder of the tree that declares a resource of a type in `drift.json`, an override that adds the
-   * attributes the emulator does not read back to the `ignore_changes` of that resource, after those it declares.
+   * Writes, in each folder of the tree that declares a resource of a type in `drift.json`, an override that sets the
+   * values the type takes on the emulator and adds the attributes the emulator does not read back to the
+   * `ignore_changes` of that resource, after those it declares.
    * @param {string} target Folder of the copy.
    * @returns {string[]} The override files written.
    */
@@ -773,15 +778,22 @@ export class EmulatorTerraform {
           .split(',')
           .map((item) => item.trim())
           .filter((item) => item !== '');
-        const ignored = [...new Set([...declared, ...drift.ignore])];
+        const ignored = [...new Set([...declared, ...(drift.ignore ?? [])])];
         const folder = dirname(file);
         blocks.set(folder, [
           ...(blocks.get(folder) ?? []),
           [
             `resource "${type}" "${name}" {`,
-            '  lifecycle {',
-            `    ignore_changes = [${ignored.join(', ')}]`,
-            '  }',
+            ...Object.entries(drift.values ?? {}).map(
+              ([attribute, value]) => `  ${attribute} = ${value}`,
+            ),
+            ...((drift.ignore ?? []).length === 0
+              ? []
+              : [
+                  '  lifecycle {',
+                  `    ignore_changes = [${ignored.join(', ')}]`,
+                  '  }',
+                ]),
             '}',
           ].join('\n'),
         ]);

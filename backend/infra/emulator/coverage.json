@@ -71,7 +71,7 @@
     },
     "aws_cloudwatch_metric_alarm": {
       "coverage": "api",
-      "reason": "LocalStack keeps the alarm; no metric reaches it."
+      "reason": "LocalStack keeps the alarm, without tags (drift.json); no metric reaches it."
     },
     "aws_db_instance": {
       "coverage": "api",
@@ -119,7 +119,7 @@
     },
     "aws_ecs_service": {
       "coverage": "api",
-      "reason": "Moto records it; the simulated deploy runs the containers on the engine instead."
+      "reason": "Moto records it without its capacity provider strategy (drift.json); the simulated deploy runs the containers on the engine instead."
     },
     "aws_ecs_task_definition": {
       "coverage": "api",

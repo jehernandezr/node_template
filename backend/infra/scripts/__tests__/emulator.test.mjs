@@ -401,6 +401,10 @@ describe('EmulatorEndpoints', () => {
 
     assert.equal((hcl.match(/^provider "aws" \{$/gm) ?? []).length, 2);
     assert.match(hcl, /alias = "us_east_1"/);
+    assert.equal(
+      (hcl.match(/default_tags \{\n {4}tags = \{\}\n {2}\}/g) ?? []).length,
+      2,
+    );
     assert.match(
       hcl,
       /backend "s3" \{\n {4}endpoints {19}= \{ s3 = "http:\/\/127\.0\.0\.1:4566" \}/,
@@ -453,8 +457,19 @@ describe('EmulatorTerraform', () => {
       fargate,
       /resource "aws_vpc_security_group_ingress_rule" "[a-z_]+" \{\n {2}lifecycle \{\n {4}ignore_changes = \[description, referenced_security_group_id\]/,
     );
+    assert.match(
+      readFileSync(
+        join(target, 'modules', 'valkey', EmulatorTerraform.DRIFT_OVERRIDE),
+        'utf8',
+      ),
+      /resource "aws_cloudwatch_metric_alarm" "memory" \{\n {2}tags = \{\}\n\}/,
+    );
     for (const [type, entry] of Object.entries(terraform.drift)) {
-      assert.ok(entry.ignore.length > 0 && entry.reason !== '', type);
+      assert.ok(
+        (entry.ignore ?? []).length + Object.keys(entry.values ?? {}).length >
+          0 && entry.reason !== '',
+        type,
+      );
     }
     assert.equal(
       existsSync(

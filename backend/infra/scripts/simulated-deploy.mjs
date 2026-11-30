@@ -231,7 +231,6 @@ export class SimulatedDeploy {
   static PROBE_DELAY_MS = 2_000;
   static LOG_LINES = '60';
   static NO_CHANGES = '0';
-  static SERIAL = '-parallelism=1';
   static OPENOBSERVE = {
     service: 'openobserve',
     container: 'nt-emulator-openobserve',
@@ -286,8 +285,7 @@ export class SimulatedDeploy {
 
   /**
    * The environment of every command: the caller's, without any AWS profile, session or credentials file, with test
-   * credentials and the SDK endpoints of the host, so nothing it runs can reach an AWS account. Applies and destroys
-   * change one resource at a time: LocalStack fails to describe CloudWatch alarms while others are being created.
+   * credentials and the SDK endpoints of the host, so nothing it runs can reach an AWS account.
    * @param {NodeJS.ProcessEnv} env The caller's environment.
    * @param {Record<string, string>} ports Published emulator ports.
    * @param {EmulatorEndpoints} endpoints The endpoints.
@@ -309,8 +307,6 @@ export class SimulatedDeploy {
       ENV: SimulatedDeploy.ENVIRONMENT,
       AUTO_APPROVE: '1',
       TF_IN_AUTOMATION: '1',
-      TF_CLI_ARGS_apply: SimulatedDeploy.SERIAL,
-      TF_CLI_ARGS_destroy: SimulatedDeploy.SERIAL,
     };
   }
 
