@@ -138,6 +138,14 @@ describe('MigrationSafetyCheck', () => {
       'DROP COLUMN',
     ],
     [
+      "let sql = 'ALTER TABLE tasks '; sql += 'DROP COLUMN notes'; await q.query(sql); sql = 'SELECT 1';",
+      'DROP COLUMN',
+    ],
+    [
+      "let sql = 'ALTER TABLE tasks '; sql = sql + 'DROP COLUMN notes'; await q.query(sql);",
+      'DROP COLUMN',
+    ],
+    [
       "await q.query(['ALTER TABLE tasks', 'DROP COLUMN notes'].join(' '));",
       'DROP COLUMN',
     ],
