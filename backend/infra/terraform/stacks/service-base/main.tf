@@ -142,10 +142,11 @@ locals {
     } : {},
     # Serverless Valkey requires TLS and IAM authentication: the client signs a token with its role
     # for VALKEY_CACHE_NAME and connects as VALKEY_USER. The ACL limits keys and channels to
-    # VALKEY_KEY_PREFIX.
+    # VALKEY_KEY_PREFIX. It serves the cluster protocol, so the client is a cluster client.
     local.valkey_user == null ? {} : {
       VALKEY_HOST       = local.data.valkey.endpoint
       VALKEY_PORT       = tostring(local.data.valkey.port)
+      VALKEY_CLUSTER    = "true"
       VALKEY_TLS        = "true"
       VALKEY_USER       = local.valkey_user
       VALKEY_AUTH       = "iam-serverless"

@@ -52,6 +52,9 @@ const environmentOf = (service) => ({
   DB_SSL: 'true',
   DB_INSTANCES,
   DB_CATALOG_INSTANCE: 'main',
+  VALKEY_HOST: 'valkey-cluster-1',
+  VALKEY_PORT: '6379',
+  VALKEY_CLUSTER: 'true',
   VALKEY_USER: `node-template-dev-${service}`,
   VALKEY_TLS: 'true',
   INTERNAL_API_AUTH: 'iam',
@@ -890,6 +893,31 @@ describe('EmulatorRuntimeEnvironment', () => {
     assert.equal(values.AWS_ENDPOINT_URL, undefined);
     assert.equal(values.VALKEY_TLS, 'false');
     assert.equal(values.VALKEY_USER, undefined);
+  });
+
+  it('runs the services on the Valkey cluster that stands for the serverless cache, as service-base sets it', () => {
+    const values = runtime.forService('tasks', environmentOf('tasks'), {});
+    const override = readFileSync(
+      join(
+        ROOT,
+        'backend/infra/emulator/terraform/modules/valkey/emulator_override.tf',
+      ),
+      'utf8',
+    );
+    const settings = JSON.parse(
+      readFileSync(join(ROOT, 'backend/infra/emulator/runtime.json'), 'utf8'),
+    );
+
+    assert.match(
+      override,
+      /output "endpoint" \{\n {2}value = "valkey-cluster-1"\n\}/,
+    );
+    assert.equal(values.VALKEY_HOST, 'valkey-cluster-1');
+    assert.equal(values.VALKEY_CLUSTER, 'true');
+    for (const name of ['VALKEY_HOST', 'VALKEY_PORT', 'VALKEY_CLUSTER']) {
+      assert.equal(settings.environment[name], undefined, name);
+      assert.ok(!settings.removed.includes(name), name);
+    }
   });
 
   it('fails on a database endpoint the data stack does not output', () => {

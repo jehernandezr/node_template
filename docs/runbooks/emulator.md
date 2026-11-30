@@ -1,6 +1,6 @@
 # AWS emulator
 
-The `nt-emulator` stack runs LocalStack Community, Moto server, PostgreSQL, Valkey and, in its full profile, a streaming replica, a Valkey cluster, Lambda containers and OpenObserve, under one compose project, for tests, demos and the simulated deploy ([ADR 0049](../adr/0049-aws-emulator-stack-and-simulated-deploy.md)). It works the same with Docker and with Podman, and it never calls an AWS account. It proves the deploy logic and replaces nothing on the real path: [first-deploy.md](first-deploy.md) lists what only a real account checks, and the [F12 plan](../plan/f12-infra-and-deployment.md#correction-cycles-2026-11-29-verdict) has the cycles that bring the Valkey cluster, TLS, the shard registration and the staging rehearsal to it.
+The `nt-emulator` stack runs LocalStack Community, Moto server, PostgreSQL, Valkey and, in its full profile, a streaming replica, a Valkey cluster, Lambda containers and OpenObserve, under one compose project, for tests, demos and the simulated deploy ([ADR 0049](../adr/0049-aws-emulator-stack-and-simulated-deploy.md)). It works the same with Docker and with Podman, and it never calls an AWS account. It proves the deploy logic and replaces nothing on the real path: [first-deploy.md](first-deploy.md) lists what only a real account checks, and the [F12 plan](../plan/f12-infra-and-deployment.md#correction-cycles-2026-11-29-verdict) has the cycles that bring TLS, the shard registration and the staging rehearsal to it.
 
 ## Before
 
@@ -30,7 +30,7 @@ A command without `--profile` uses the profile last started.
 
 Which AWS service answers where is in `backend/infra/emulator/endpoints.json`. The Testcontainers suites and `pnpm nx run deploy-smoke:local` do not use this stack: they start their own containers.
 
-To exercise sharding on the full profile: the primary has `wal_level=logical`, so a tenant move by logical replication runs as on RDS, and the replica serves the reads of the reader role. The platform Valkey adapter has no cluster mode yet, so the services use the standalone Valkey; the cluster is there for a cluster client.
+To exercise sharding on the full profile: the primary has `wal_level=logical`, so a tenant move by logical replication runs as on RDS, and the replica serves the reads of the reader role. The services of the simulated deploy run on the three-node Valkey cluster with `VALKEY_CLUSTER=true`, as they would on the serverless cache; the standalone Valkey serves tests and demos.
 
 ## Simulated deploy
 

@@ -1,5 +1,6 @@
 # Emulator only (coverage.json): Moto does not implement serverless caches or user groups, so the cache is the
-# emulator Valkey and the outputs point at it. The users, the security group and the memory alarm are still applied.
+# three-node Valkey cluster of the full profile and the outputs point at its first node, the one seed a cluster client
+# needs, as the cache endpoint is. The users, the security group and the memory alarm are still applied.
 
 resource "aws_elasticache_serverless_cache" "this" {
   count         = 0
@@ -21,7 +22,7 @@ resource "aws_cloudwatch_metric_alarm" "memory" {
 }
 
 output "endpoint" {
-  value = "valkey"
+  value = "valkey-cluster-1"
 }
 
 output "cache_name" {

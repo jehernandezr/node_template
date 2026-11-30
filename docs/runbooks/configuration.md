@@ -66,6 +66,7 @@ Sources: `service-base` is the shared environment of the service or the environm
 | `TENANT_WRITE_GATE` | optional | schema default | - | - |
 | `VALKEY_AUTH` | optional | service-base | all | dev, staging, prod |
 | `VALKEY_CACHE_NAME` | optional | service-base | all | dev, staging, prod |
+| `VALKEY_CLUSTER` | optional | service-base | all | dev, staging, prod |
 | `VALKEY_HOST` | optional | service-base | all | dev, staging, prod |
 | `VALKEY_KEY_PREFIX` | optional | service-base | all | dev, staging, prod |
 | `VALKEY_PORT` | optional | service-base | all | dev, staging, prod |
@@ -147,6 +148,7 @@ Sources: `service-base` is the shared environment of the service or the environm
 | `TENANT_WRITE_GATE` | optional | schema default | - | - |
 | `VALKEY_AUTH` | optional | service-base | all | dev, staging, prod |
 | `VALKEY_CACHE_NAME` | optional | service-base | all | dev, staging, prod |
+| `VALKEY_CLUSTER` | optional | service-base | all | dev, staging, prod |
 | `VALKEY_HOST` | optional | service-base | all | dev, staging, prod |
 | `VALKEY_KEY_PREFIX` | optional | service-base | all | dev, staging, prod |
 | `VALKEY_PORT` | optional | service-base | all | dev, staging, prod |
@@ -223,6 +225,7 @@ Sources: `service-base` is the shared environment of the service or the environm
 | `TENANT_WRITE_GATE` | optional | schema default | - | - |
 | `VALKEY_AUTH` | optional | service-base | all | dev, staging, prod |
 | `VALKEY_CACHE_NAME` | optional | service-base | all | dev, staging, prod |
+| `VALKEY_CLUSTER` | optional | service-base | all | dev, staging, prod |
 | `VALKEY_HOST` | optional | service-base | all | dev, staging, prod |
 | `VALKEY_KEY_PREFIX` | optional | service-base | all | dev, staging, prod |
 | `VALKEY_PORT` | optional | service-base | all | dev, staging, prod |
@@ -290,6 +293,7 @@ Sources: `service-base` is the shared environment of the service or the environm
 | `TENANT_WRITE_GATE` | optional | schema default | - | - |
 | `VALKEY_AUTH` | optional | service-base | all | dev, staging, prod |
 | `VALKEY_CACHE_NAME` | optional | service-base | all | dev, staging, prod |
+| `VALKEY_CLUSTER` | optional | service-base | all | dev, staging, prod |
 | `VALKEY_HOST` | optional | service-base | all | dev, staging, prod |
 | `VALKEY_KEY_PREFIX` | optional | service-base | all | dev, staging, prod |
 | `VALKEY_PORT` | optional | service-base | all | dev, staging, prod |
@@ -358,6 +362,7 @@ Sources: `service-base` is the shared environment of the service or the environm
 | `TENANT_WRITE_GATE` | optional | schema default | - | - |
 | `VALKEY_AUTH` | optional | service-base | all | dev, staging, prod |
 | `VALKEY_CACHE_NAME` | optional | service-base | all | dev, staging, prod |
+| `VALKEY_CLUSTER` | optional | service-base | all | dev, staging, prod |
 | `VALKEY_HOST` | optional | service-base | all | dev, staging, prod |
 | `VALKEY_KEY_PREFIX` | optional | service-base | all | dev, staging, prod |
 | `VALKEY_PORT` | optional | service-base | all | dev, staging, prod |

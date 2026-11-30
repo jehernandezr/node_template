@@ -30,6 +30,11 @@ run "plans_with_the_environment_values" {
   }
 
   assert {
+    condition     = output.fargate_environment["VALKEY_CLUSTER"] == "true" && output.lambda_environment["VALKEY_CLUSTER"] == "true" && output.fargate_environment["VALKEY_TLS"] == "true"
+    error_message = "Every service of the environment reaches the serverless cache through a cluster client with TLS (ADR 0050)."
+  }
+
+  assert {
     condition = (
       output.migrate_task.environment["DB_USER"] == "${var.service_name}_owner" &&
       !contains(keys(output.migrate_task.environment), "DB_READER_USER") &&
