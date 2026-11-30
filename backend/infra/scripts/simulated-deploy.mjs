@@ -716,13 +716,56 @@ export class SimulatedDeploy {
     this.log(`applied ${values}`);
   }
 
-  /** Destroys every applied stack in the reverse order. */
+  /** Destroys every applied stack in the reverse order, after it forgets what the emulator cannot delete. */
   destroyAll() {
     for (const args of [...this.applied].reverse()) {
+      this.forgetUndeletable(args);
       this.deployAws(['destroy', ...args], this.variablesOf(args));
     }
     this.applied = [];
     this.log('Every stack was destroyed.');
+  }
+
+  /**
+   * Removes from the state of one stack every resource of a type the emulator cannot delete (`drift.json`), so the
+   * destroy goes through; the emulator drops them with its project.
+   * @param {string[]} args Stack, and service for a service stack.
+   */
+  forgetUndeletable(args) {
+    const types = new Set(this.terraform.undeletableTypes());
+    const code = this.init(args[0], SimulatedDeploy.valuesOf(args));
+    const forgotten = this.capture('terraform', [
+      `-chdir=${code}`,
+      'state',
+      'list',
+    ])
+      .split('\n')
+      .filter((address) => types.has(SimulatedDeploy.typeOf(address)));
+    if (forgotten.length > 0) {
+      this.must('terraform', [`-chdir=${code}`, 'state', 'rm', ...forgotten]);
+    }
+  }
+
+  /**
+   * The resource type of a state address.
+   * @param {string} address Such as `module.api[0].aws_vpclattice_service.this`.
+   * @returns {string | undefined} Its type, or nothing for a data source.
+   */
+  static typeOf(address) {
+    const parts = address.replace(/\[[^\]]*\]/g, '').split('.');
+    if (parts.at(-3) === 'data') return undefined;
+    return parts.at(-2);
+  }
+
+  /**
+   * The values folder of a stack under environments/dev.
+   * @param {string[]} args Stack, and service for a service stack.
+   * @returns {string} The folder.
+   */
+  static valuesOf(args) {
+    if (args[0] === 'service-base') return `services/${args[1]}/base`;
+    if (args[0] === 'service') return `services/${args[1]}`;
+    return args[0];
   }
 
   /**
@@ -1332,6 +1375,22 @@ export class SimulatedDeploy {
    * @returns {object} The outputs, or nothing when there are none.
    */
   outputs(stack, values) {
+    const code = this.init(stack, values);
+    const text = this.capture('terraform', [
+      `-chdir=${code}`,
+      'output',
+      '-json',
+    ]);
+    return text.trim() === '' ? {} : JSON.parse(text);
+  }
+
+  /**
+   * Initializes one stack of the work tree on the state of a values folder.
+   * @param {string} stack Stack folder.
+   * @param {string} values Values folder under environments/dev.
+   * @returns {string} The folder of the stack.
+   */
+  init(stack, values) {
     const code = join(this.tfRoot, 'stacks', stack);
     this.must('terraform', [
       `-chdir=${code}`,
@@ -1340,12 +1399,7 @@ export class SimulatedDeploy {
       '-reconfigure',
       `-backend-config=${join(this.tfRoot, 'environments', SimulatedDeploy.ENVIRONMENT, values, 'backend.tfvars')}`,
     ]);
-    const text = this.capture('terraform', [
-      `-chdir=${code}`,
-      'output',
-      '-json',
-    ]);
-    return text.trim() === '' ? {} : JSON.parse(text);
+    return code;
   }
 
   /**

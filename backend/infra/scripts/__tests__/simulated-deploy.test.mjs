@@ -179,6 +179,11 @@ class FakeCommands {
     if (line.includes('emulator_db_bootstrap.py')) {
       return answer('{"created_roles":["tasks_app"]}\n');
     }
+    if (line.endsWith(' state list')) {
+      return answer(
+        'aws_lambda_function.this\nmodule.lattice[0].aws_vpclattice_service.this\ndata.aws_vpclattice_service.peer\n',
+      );
+    }
     if (line.includes('plan-changes-cli.mjs count'))
       return answer(`${this.changes}\n`);
     if (line.includes('image inspect')) return answer('sha256:0123abcd\n');
@@ -226,11 +231,15 @@ class InstantSleeper {
   sleep() {}
 }
 
-/** Records the work tree it was asked to prepare. */
+/** Records the work tree it was asked to prepare and names the types the emulator cannot delete. */
 class RecordingTerraform {
   prepare(target) {
     this.target = target;
     return [];
+  }
+
+  undeletableTypes() {
+    return ['aws_vpclattice_service'];
   }
 }
 
@@ -409,6 +418,31 @@ describe('SimulatedDeploy', () => {
       'global',
     ]);
     assert.equal(destroys[0], 'service tasks');
+  });
+
+  it('forgets from each state what the emulator cannot delete right before it destroys the stack', () => {
+    const commands = new FakeCommands();
+    const { deploy } = deployWith(commands);
+
+    assert.equal(deploy.run(), 0);
+
+    const destroy = commands.index('deploy-aws.sh destroy service tasks');
+    const forget = commands
+      .lines()
+      .findLastIndex((line, i) => i < destroy && line.includes(' state rm '));
+    assert.ok(forget > 0);
+    assert.match(
+      commands.lines()[forget],
+      /state rm module\.lattice\[0\]\.aws_vpclattice_service\.this$/,
+    );
+    assert.equal(
+      SimulatedDeploy.typeOf('data.aws_vpclattice_service.peer'),
+      undefined,
+    );
+    assert.equal(
+      SimulatedDeploy.typeOf('module.a["x"].aws_sqs_queue.this[0]'),
+      'aws_sqs_queue',
+    );
   });
 
   it('pins the service stacks to an image digest and the Lambda package of that image', () => {

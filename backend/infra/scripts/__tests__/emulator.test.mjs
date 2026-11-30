@@ -500,10 +500,26 @@ describe('EmulatorTerraform', () => {
     for (const [type, entry] of Object.entries(terraform.drift)) {
       assert.ok(
         (entry.ignore ?? []).length + Object.keys(entry.values ?? {}).length >
-          0 && entry.reason !== '',
+          0 || entry.destroy === false,
         type,
       );
+      assert.ok(entry.reason !== '', type);
     }
+    assert.ok(
+      terraform.undeletableTypes().includes('aws_vpclattice_target_group'),
+    );
+    assert.doesNotMatch(
+      readFileSync(
+        join(
+          target,
+          'modules',
+          'service-fargate',
+          EmulatorTerraform.DRIFT_OVERRIDE,
+        ),
+        'utf8',
+      ),
+      /aws_vpclattice/,
+    );
     assert.equal(
       existsSync(
         join(

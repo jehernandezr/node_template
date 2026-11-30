@@ -1,5 +1,5 @@
 {
-  "$comment": "What an emulator does not read back as it was written, by resource type. EmulatorTerraform writes, for every resource of the type in the work tree, an override with the values the type takes on the emulator and the attributes it adds to the ignore_changes the resource already declares, so the apply succeeds and the second plan of the simulated deploy can change nothing. AWS reads every one of them back; the emulator is the only reason each one is here.",
+  "$comment": "What an emulator does not read back as it was written, by resource type. EmulatorTerraform writes, for every resource of the type in the work tree, an override with the values the type takes on the emulator and the attributes it adds to the ignore_changes the resource already declares, so the apply succeeds and the second plan of the simulated deploy can change nothing. AWS reads every one of them back; the emulator is the only reason each one is here. A type with destroy false cannot be deleted on the emulator: the simulated deploy removes it from the state before it destroys the stack.",
   "resources": {
     "aws_vpc_security_group_ingress_rule": {
       "ignore": ["description", "referenced_security_group_id"],
@@ -42,6 +42,26 @@
     "aws_lambda_function": {
       "ignore": ["vpc_config", "kms_key_arn"],
       "reason": "LocalStack does not read back the VPC configuration or the environment key of a function; the function runs on the emulator network instead."
+    },
+    "aws_vpclattice_service": {
+      "destroy": false,
+      "reason": "Moto does not implement the delete of this VPC Lattice resource; the simulated deploy forgets it from the state before the destroy, and the emulator drops it with its project."
+    },
+    "aws_vpclattice_service_network": {
+      "destroy": false,
+      "reason": "Moto does not implement the delete of this VPC Lattice resource; the simulated deploy forgets it from the state before the destroy, and the emulator drops it with its project."
+    },
+    "aws_vpclattice_listener": {
+      "destroy": false,
+      "reason": "Moto does not implement the delete of this VPC Lattice resource; the simulated deploy forgets it from the state before the destroy, and the emulator drops it with its project."
+    },
+    "aws_vpclattice_target_group": {
+      "destroy": false,
+      "reason": "Moto does not implement the delete of this VPC Lattice resource; the simulated deploy forgets it from the state before the destroy, and the emulator drops it with its project."
+    },
+    "aws_vpclattice_service_network_service_association": {
+      "destroy": false,
+      "reason": "Moto does not implement the delete of this VPC Lattice resource; the simulated deploy forgets it from the state before the destroy, and the emulator drops it with its project."
     }
   }
 }

@@ -761,6 +761,16 @@ export class EmulatorTerraform {
   }
 
   /**
+   * The resource types the emulator cannot delete, which a destroy has to forget from the state instead.
+   * @returns {string[]} Sorted types.
+   */
+  undeletableTypes() {
+    return Object.keys(this.drift)
+      .filter((type) => this.drift[type].destroy === false)
+      .sort();
+  }
+
+  /**
    * Writes, in each folder of the tree that declares a resource of a type in `drift.json`, an override that sets the
    * values the type takes on the emulator and adds the attributes the emulator does not read back to the
    * `ignore_changes` of that resource, after those it declares.
@@ -781,7 +791,7 @@ export class EmulatorTerraform {
         EmulatorTerraform.BLOCK,
       )) {
         const drift = this.drift[type];
-        if (drift === undefined) continue;
+        if (drift === undefined || drift.destroy === false) continue;
         const declared = (EmulatorTerraform.IGNORED.exec(body)?.[1] ?? '')
           .split(',')
           .map((item) => item.trim())
