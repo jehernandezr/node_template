@@ -132,7 +132,8 @@ const serviceOutputs = (service) =>
 /**
  * Records every command and answers like the emulator: outputs of the stack the last init chose, an empty signing
  * key secret until the signing-keys task ran, image ids, a copied image folder, a function URL once created, a
- * traces stream, and the change count of a plan.
+ * traces stream, the change count of a plan, and 404 from the gateway and 401 from every other entry for a forged
+ * Lattice identity.
  */
 class FakeCommands {
   constructor(options = {}) {
@@ -142,6 +143,7 @@ class FakeCommands {
     this.backend = '';
     this.keysWritten = false;
     this.urls = new Set();
+    this.forgedAnswer = options.forgedAnswer;
   }
 
   run(command, args, options = {}) {
@@ -168,6 +170,10 @@ class FakeCommands {
     if (line.includes('create-function-url-config')) {
       this.urls.add(line);
       return answer('http://abc123.lambda-url.us-east-1.localstack:4566/\n');
+    }
+    if (line.includes('x-amzn-lattice-identity')) {
+      if (this.forgedAnswer !== undefined) return answer(this.forgedAnswer);
+      return answer(line.includes('nt-emulator-gateway') ? '404' : '401');
     }
     if (line.includes('streams?type=traces')) {
       return answer('{"list":[{"name":"default"}]}');
@@ -533,6 +539,62 @@ describe('SimulatedDeploy', () => {
       runs.some((line) =>
         line.includes(
           `-v ${join(workDir, 'gateway.conf')}:/etc/nginx/nginx.conf:ro`,
+        ),
+      ),
+    );
+  });
+
+  it('sends a forged Lattice identity through the gateway, the function URL and every container port after the suite', () => {
+    const commands = new FakeCommands();
+    const { deploy } = deployWith(commands);
+
+    assert.equal(deploy.run(), 0);
+
+    const probes = commands
+      .lines()
+      .filter((line) => line.includes('x-amzn-lattice-identity'));
+    assert.ok(
+      probes.some((line) =>
+        line.endsWith(
+          'http://nt-emulator-gateway:8080/internal/operations/tasks.tasks.list-changes.v1',
+        ),
+      ),
+    );
+    assert.ok(
+      probes.some(
+        (line) =>
+          line.includes('Host: abc123.lambda-url.us-east-1.localstack:4566') &&
+          line.endsWith(
+            'http://localstack:4566/internal/operations/tasks.tasks.list-changes.v1',
+          ),
+      ),
+    );
+    for (const service of SERVICES) {
+      assert.ok(
+        probes.some((line) =>
+          line.endsWith(
+            `http://${service}:3000/internal/operations/tasks.tasks.list-changes.v1`,
+          ),
+        ),
+        service,
+      );
+    }
+    assert.ok(
+      commands.index('jest --config') <
+        commands.index('x-amzn-lattice-identity'),
+    );
+  });
+
+  it('fails when a public entry answers a forged Lattice identity from a handler', () => {
+    const commands = new FakeCommands({ forgedAnswer: '200' });
+    const { deploy, lines } = deployWith(commands);
+
+    assert.equal(deploy.run(), 1);
+
+    assert.ok(
+      lines.some((line) =>
+        /a forged Lattice identity through the gateway answered 200, not 404/.test(
+          line,
         ),
       ),
     );
