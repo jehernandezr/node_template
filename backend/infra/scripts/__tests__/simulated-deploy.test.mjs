@@ -595,6 +595,23 @@ describe('SimulatedDeploy', () => {
     assert.ok(lines.every((line) => !/\bprune\b/.test(line)));
   });
 
+  it('keeps the last log lines of every service container when it fails, before it removes them', () => {
+    const commands = new FakeCommands({ failing: ['seed.mjs'] });
+    const { deploy, workDir } = deployWith(commands);
+
+    assert.equal(deploy.run(), 1);
+
+    const logs = commands.index('logs --tail 400 nt-emulator-tasks');
+    assert.ok(
+      logs > 0 && logs < commands.index('rm -f nt-emulator-billing', logs),
+    );
+    assert.ok(
+      readdirSync(join(workDir, 'logs')).includes(
+        'nt-emulator-tasks-worker.log',
+      ),
+    );
+  });
+
   it('builds no service image with --no-build and still derives the newer one from the loaded image', () => {
     const commands = new FakeCommands();
     const { deploy } = deployWith(commands, { build: false });

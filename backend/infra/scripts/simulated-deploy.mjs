@@ -234,6 +234,8 @@ export class SimulatedDeploy {
   static PROBE_ATTEMPTS = 90;
   static PROBE_DELAY_MS = 2_000;
   static LOG_LINES = '60';
+  static SAVED_LOG_LINES = '400';
+  static LOGS = 'logs';
   static NO_CHANGES = '0';
   static OPENOBSERVE = {
     service: 'openobserve',
@@ -343,6 +345,7 @@ export class SimulatedDeploy {
       return 0;
     } catch (error) {
       this.log(`Simulated deploy failed: ${error.message}`);
+      this.saveLogs();
       return 1;
     } finally {
       this.cleanUp();
@@ -1018,12 +1021,40 @@ export class SimulatedDeploy {
     ]);
   }
 
-  /** Stops and removes every API, worker and the gateway this deploy started. */
-  stopServices() {
-    const names = [
+  /**
+   * The containers that stand for the services: every API, worker and the gateway.
+   * @returns {string[]} Container names.
+   */
+  runtimeContainers() {
+    return [
       ...this.services.flatMap((service) => [service, `${service}-worker`]),
       'gateway',
     ].map((name) => `${SimulatedDeploy.PREFIX}-${name}`);
+  }
+
+  /** Writes the last log lines of every service container to the `logs` folder of the work folder, before they go. */
+  saveLogs() {
+    const folder = join(this.workDir, SimulatedDeploy.LOGS);
+    mkdirSync(folder, { recursive: true });
+    for (const name of this.runtimeContainers()) {
+      const logs = this.runner.run(
+        this.stack.engine.name(),
+        ['logs', '--tail', SimulatedDeploy.SAVED_LOG_LINES, name],
+        { cwd: this.root, env: this.env },
+      );
+      if (logs.status === 0) {
+        writeFileSync(
+          join(folder, `${name}.log`),
+          `${logs.stdout}${logs.stderr}`,
+        );
+      }
+    }
+    this.log(`The logs of the service containers are in ${folder}.`);
+  }
+
+  /** Stops and removes every API, worker and the gateway this deploy started. */
+  stopServices() {
+    const names = this.runtimeContainers();
     this.runner.run(this.stack.engine.name(), ['rm', '-f', ...names], {
       cwd: this.root,
       env: this.env,

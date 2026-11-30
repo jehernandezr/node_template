@@ -39,7 +39,7 @@ To exercise sharding on the full profile: the primary has `wal_level=logical`, s
 1. starts the full profile and copies `backend/infra/terraform` into `~/.cache/nt-emulator/deploy/terraform` with the emulator overrides;
 2. builds the image of each service and a newer image of each (a label on top);
 3. applies, with `deploy-aws.sh` and the `dev` values (plus one read replica), `global`, `network`, `platform` and `data`; runs the `db_bootstrap` handler against the primary and waits until the replica holds every database; then `messaging`, `edge` and, for each service, its `service-base`, its signing-keys and migrate tasks, its shard rows and migrate again, and its `service` stack pinned to the image digest and to the Lambda package taken from that image;
-4. starts OpenObserve with the root login of the deployed secret, each Fargate API and worker as a container, the `tasks` API as a LocalStack Lambda behind a function URL, and the gateway; writes the smoke account and runs the seed;
+4. starts OpenObserve with the root login of the deployed secret, each API and worker as a container, the public routes of the `tasks` API to a LocalStack Lambda behind a function URL (its internal calls stay on its container, since VPC Lattice is not emulated), and the gateway; writes the smoke account and runs the seed;
 5. plans every stack again and fails when a plan changes anything;
 6. runs `deploy-smoke` through the gateway, then requires a traces stream in OpenObserve;
 7. rehearses a rollback: applies the newer image, then the previous digest, restarts the services and runs the suite;
@@ -76,6 +76,7 @@ The EC2 (2 GB of memory and 4 GB of swap are enough for the full profile with it
 
 ## When it fails
 
+- When a run fails, the last log lines of every service container are in `~/.cache/nt-emulator/deploy/logs` before the containers go. With telemetry on, the services also send their spans to OpenObserve: with `--keep`, sign in at `http://127.0.0.1:15080` with the login of the `<name_prefix>-openobserve-root` secret and read the server spans, whose status codes show an internal call that failed.
 - `<service> /health/ready was not ready`: the error carries the last log lines of that container. Rerun with `--keep` and read `docker logs nt-emulator-<service>` or `podman logs nt-emulator-<service>`. For the Lambda API, read the log group of the function with `awslocal logs` inside the LocalStack container, or the logs of its `nt-emulator-localstack-lambda-*` container.
 - `the streaming replica was not ready`: read `podman logs` of the replica; a replica volume left from another primary needs `emulator:reset`.
 - `a traces stream in OpenObserve was not ready`: the services export no spans or OpenObserve refuses their headers; check `OTEL_*` in the env files under `~/.cache/nt-emulator/deploy/env` while the run is kept.

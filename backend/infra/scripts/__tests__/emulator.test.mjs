@@ -452,7 +452,7 @@ describe('EmulatorTerraform', () => {
     );
     assert.match(
       fargate,
-      /resource "aws_ecs_service" "this" \{\n {2}wait_for_steady_state = false\n {2}lifecycle \{\n {4}ignore_changes = \[desired_count, capacity_provider_strategy\]/,
+      /resource "aws_ecs_service" "this" \{\n {2}wait_for_steady_state = false\n {2}lifecycle \{\n {4}ignore_changes = \[desired_count, capacity_provider_strategy, enable_execute_command, health_check_grace_period_seconds\]/,
     );
     assert.match(
       fargate,

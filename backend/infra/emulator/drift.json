@@ -13,14 +13,34 @@
       "values": {
         "wait_for_steady_state": "false"
       },
-      "ignore": ["capacity_provider_strategy"],
-      "reason": "Moto does not read back the capacity provider strategy, which the provider refuses to change without a new deployment, and does not implement ListServiceDeployments, which the wait for a steady state polls; the simulated deploy waits for the containers instead."
+      "ignore": [
+        "capacity_provider_strategy",
+        "enable_execute_command",
+        "health_check_grace_period_seconds"
+      ],
+      "reason": "Moto does not read back the capacity provider strategy (which the provider refuses to change without a new deployment), execute command or the health check grace period, and does not implement ListServiceDeployments, which the wait for a steady state polls; the simulated deploy waits for the containers instead."
     },
     "aws_cloudwatch_metric_alarm": {
       "values": {
         "tags": "{}"
       },
       "reason": "LocalStack fails to answer DescribeAlarms in the CBOR protocol of the provider for an alarm with tags; the provider override also empties the default tags, so the alarms carry none."
+    },
+    "aws_db_instance": {
+      "ignore": [
+        "performance_insights_enabled",
+        "performance_insights_kms_key_id",
+        "performance_insights_retention_period"
+      ],
+      "reason": "Moto does not read back Performance Insights."
+    },
+    "aws_db_parameter_group": {
+      "ignore": ["parameter"],
+      "reason": "Moto does not read back the parameters of a group."
+    },
+    "aws_lambda_function": {
+      "ignore": ["vpc_config", "kms_key_arn"],
+      "reason": "LocalStack does not read back the VPC configuration or the environment key of a function; the function runs on the emulator network instead."
     }
   }
 }
