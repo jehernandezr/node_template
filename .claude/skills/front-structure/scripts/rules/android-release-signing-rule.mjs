@@ -53,6 +53,11 @@ export class AndroidReleaseSigningRule extends Rule {
     return violations;
   }
 
+  /**
+   * The bodies of the hooks of the task graph in a Gradle script, each up to its closing brace.
+   * @param {string} code Script without its comment lines.
+   * @returns {string[]} The bodies.
+   */
   #hookBodies(code) {
     return [...code.matchAll(AndroidReleaseSigningRule.RELEASE_HOOK)].map(
       (match) => {

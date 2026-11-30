@@ -506,8 +506,8 @@ export class EmulatorStack {
 
   /**
    * Replaces one service of the stack with new settings and an empty volume, and waits until the stack answers.
-   * @param {{ service: string, container: string, volume: string }} target The compose service, its container name
-   *   and its named volume, removed before it starts again.
+   * @param {object} target The compose service (`service`), its container name (`container`) and its named volume
+   *   (`volume`), removed before it starts again.
    * @param {Record<string, string>} overrides Compose variables that change.
    */
   recreate(target, overrides) {
