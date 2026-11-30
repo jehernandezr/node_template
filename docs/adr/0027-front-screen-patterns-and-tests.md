@@ -2,6 +2,7 @@
 
 - Status: Accepted, amended by [ADR 0038](0038-comment-and-documentation-rules-enforced-by-lint.md) (the `// catch-all:` marker is replaced by `on Object catch` explained in `///`)
 - Date: 2026-11-14
+- Revision: 2026-11-30 (what a screen is and when a widget below it may hold state; [2026-11-29 verdict](../audits/2026-11-29-architecture-verdict.md), O-17)
 - Related: [ADR 0012](0012-front-flutter-shells-microfrontends.md), [ADR 0015](0015-repository-structure-and-shared-code.md), [ADR 0018](0018-microfrontend-contract.md)
 
 ## Context
@@ -15,6 +16,7 @@ Every screen written without these patterns adds one more copy that would later 
 - `Clock` (typedef `DateTime Function()`) and `systemClock` in `utils`, the only place with `DateTime.now()`; `AccessRule` receives a mandatory `now` and stops reading the clock.
 - `AsyncValue` in `ui` with a `guard` that catches only `Exception`; `AsyncLoader` and `ActionRunner`; `ActionResult` with three outcomes (`ActionSucceeded`, `ActionFailed`, `ActionSkipped`) and `ActionConcurrency`; `ControllerBuilder` in `ui` creates and closes the controller.
 - One `XController extends ChangeNotifier` per screen with sealed states, like `SessionsController`, and `StatelessWidget` screens that receive it with `ControllerBuilder`.
+- A screen is a widget a `ScreenRoute` builds, or a page of `shell_host`. A widget below it may be a `StatefulWidget` only for input state the framework owns (`TextEditingController`, focus, scroll, animation); anything a test must reach goes in a controller or a flow object.
 - `StatusColors` as a `ThemeExtension` in `ui` and the `info` token in `tokens`.
 - `ErrorDetails` and `ErrorPresenter` live in `i18n`, which now depends on `contracts` to map each error code to text; `ui` only shows an `ErrorDetails` and stops depending on `contracts`.
 - `DeferredLibraryLoader` with a per-instance cache, which replaces the global map of loaded libraries.

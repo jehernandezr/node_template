@@ -2,6 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-11-26
+- Revision: 2026-11-30 (the `review only` ratchet and one source for the guard list; [2026-11-29 verdict](../audits/2026-11-29-architecture-verdict.md), I-14 and M-22; built by [correction cycle C9](../plan/f12-infra-and-deployment.md#correction-cycles-2026-11-29-verdict))
 
 ## Context
 
@@ -96,6 +97,7 @@ mapping what they affect elsewhere.
   tooling test fails when a pre-commit command does otherwise. The `commit-msg` hook
   checks the message, CI runs a required `guards` job, and `.claude/guards/run-gate.mjs` runs them all as the gate the
   `phase-cycle` workflow runs before each review; the builder fixes a red gate before the reviewer starts.
+- **Review only does not grow.** The number of `review only` rows in `rule-checks.md` is recorded and a test fails when it rises. The guard list of the gate, of the CI `guards` job and of the workflow comes from one module.
 - **A finding closes with its guard**: a lint rule, a structure check, the language check or a test that fails when
   the fix is reverted. The builder names it and the reviewer reverts the fix to see it fail.
 

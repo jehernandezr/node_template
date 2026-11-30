@@ -2,6 +2,7 @@
 
 - Status: Accepted, amended by [ADR 0039](0039-runtime-matrix-per-service.md) (in AWS every job runs in the Fargate worker; `SchedulingMode.External` with EventBridge is not used) and [ADR 0044](0044-valkey-failure-policy.md) (`JobLock` fails closed)
 - Date: 2026-11-14
+- Revision: 2026-11-30 (timers that are not jobs; [2026-11-29 verdict](../audits/2026-11-29-architecture-verdict.md), O-03; built by [correction cycle C6](../plan/f12-infra-and-deployment.md#correction-cycles-2026-11-29-verdict))
 
 ## Context
 
@@ -126,6 +127,10 @@ export class SingleRelayScope extends RelayScopes {} // default, a single databa
 `exclusive` guarantees mutual exclusion while the lease lasts, not one run per occurrence of the schedule. The lease is taken for `timeoutMs` and renewed every third of it while the run is still going, even after the run was aborted at its timeout and has not returned yet, so another replica cannot start an overlapping run. If a renewal finds the lease lost (for example after a pause longer than the lease), the run is aborted with `JobLeaseLostError`, since another replica may already hold the job. Two consecutive occurrences can run in different processes, and an occurrence lost during a restart is not recovered. That is why every job, exclusive or not, is idempotent on its input and honours `context.signal` between units of work: when aborted it stops taking new work, so the next replica does not overlap with what the first one has in flight. What cannot be repeated (a charge, an email) is reserved per unit in the database, not left to the lock.
 
 A daily job uses `JobScheduleKind.Cron` anchored in UTC and not a 24 h interval: the interval counts from startup and, with back-to-back deployments, never elapses. If a lost occurrence is not acceptable, the job runs every hour and decides from its data what is due, like the invoice closing.
+
+### What is not a job
+
+A timer that lives and dies with one connection or one call (a heartbeat, a session expiry, a deadline) is not a job. It uses `TimerScheduler` from `@platform/primitives`, never a bare `setInterval`.
 
 ### Shutdown
 

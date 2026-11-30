@@ -2,7 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-11-11
-- Revised: 2026-11-14 (each port lives in the platform library of its capability, for example `CachePort` in `@platform/cache`, and the adapters in `libs/platform/adapters/<provider>`)
+- Revised: 2026-11-14 (each port lives in the platform library of its capability, for example `CachePort` in `@platform/cache`, and the adapters in `libs/platform/adapters/<provider>`); 2026-11-30 (the import rule of the domain and the use cases, written as the code has it; [2026-11-29 verdict](../audits/2026-11-29-architecture-verdict.md), I-09; its `check-structure` guard comes with [correction cycle C9](../plan/f12-infra-and-deployment.md#correction-cycles-2026-11-29-verdict))
 
 ## Context
 
@@ -10,7 +10,7 @@ The platform deploys on AWS, but moving to another cloud should not force a rewr
 
 ## Decision
 
-Strict hexagonal architecture. The domain and the use cases do not import NestJS, TypeORM or AWS. Each external capability is a port in `libs/platform/capabilities` with one adapter per provider, and each module chooses its adapter through configuration.
+Strict hexagonal architecture. The domain imports only `@platform/kernel` and the enums and types of `@contracts/*`. A use case imports no TypeORM and no AWS, and from NestJS only the `Injectable` decorator of `@nestjs/common`, which marks it as a provider; `check-structure` rejects any other `@nestjs/*` import in `application/`. Each external capability is a port in `libs/platform/capabilities` with one adapter per provider, and each module chooses its adapter through configuration.
 
 - `@aws-sdk/*` appears only in `libs/platform/adapters/aws`.
 - Inputs (endpoints, events, jobs, internal operations and real time) are declared with platform decorators and call use cases.
