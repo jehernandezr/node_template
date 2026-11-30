@@ -8,6 +8,7 @@ import {
   ServiceTestServers,
   type StubMember,
 } from '@platform/service/test-utils';
+import { SchedulingMode } from '@platform/scheduling';
 import { billingService } from '../../billing.service.js';
 import { SeedPlans } from '../../modules/plans/index.js';
 import { FakePaymentOutcome } from '../../shared/enums/fake-payment-outcome.enum.js';
@@ -15,7 +16,7 @@ import { FakePaymentOutcome } from '../../shared/enums/fake-payment-outcome.enum
 /**
  * Full billing on real PostgreSQL and Valkey, with the plan catalog seeded and tenants placed on both shards. The fake
  * charge provider leaves charges pending: the tests resolve them with `mark-paid` and `mark-failed`, as the provider
- * webhook would.
+ * webhook would. No job runs on a timer: the tests run each job when the rows it reads are arranged.
  */
 export class BillingTestApp {
   static readonly TENANT_A = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a01';
@@ -36,6 +37,7 @@ export class BillingTestApp {
     servers: this.servers,
     configurer: new HttpApplicationSetup(),
     identity: this.identity,
+    schedulingMode: SchedulingMode.External,
     tenants: {
       [BillingTestApp.TENANT_A]: 0,
       [BillingTestApp.TENANT_B]: 1,

@@ -32,7 +32,7 @@ import {
   MessageBus,
   MessageDispatcher,
 } from '@platform/messaging';
-import { CronExpression } from '@platform/scheduling';
+import { CronExpression, JobRunner } from '@platform/scheduling';
 import { EnvelopeBuilder } from '@platform/messaging/test-utils';
 import { CallOutcomeKind } from '@platform/primitives';
 import { ProvisionedService } from '@platform/service/test-utils';
@@ -74,6 +74,10 @@ new ContainerRuntime(process.env).describeIfAvailable(
 
     afterAll(async () => {
       await app.stop();
+    });
+
+    it('runs no job on a timer, so a scheduled run never races the rows a test arranges', () => {
+      expect(app.get(JobRunner).isStarted()).toBe(false);
     });
 
     const open = (tenantId: string) =>

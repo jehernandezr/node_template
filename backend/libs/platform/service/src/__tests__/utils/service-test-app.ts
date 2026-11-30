@@ -61,6 +61,9 @@ export class ServiceTestApp {
       ...(this.options.termination === undefined
         ? {}
         : { termination: this.options.termination }),
+      ...(this.options.schedulingMode === undefined
+        ? {}
+        : { schedulingMode: this.options.schedulingMode }),
     });
   }
 
