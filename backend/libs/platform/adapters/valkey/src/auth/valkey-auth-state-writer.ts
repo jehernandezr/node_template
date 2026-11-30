@@ -45,6 +45,13 @@ redis.call('SET', KEYS[1], '{"revokedBefore":' .. ARGV[1] .. ',"suspended":' .. 
 return 1
 `);
 
+  /** Writes one API key entry and its lifetime together. KEYS[1] key; ARGV: secret hash, principal, lifetime in ms. */
+  private static readonly PUT_API_KEY = new LuaScript(`
+redis.call('HSET', KEYS[1], ARGV[1], ARGV[2])
+redis.call('PEXPIRE', KEYS[1], ARGV[3])
+return 1
+`);
+
   /** Life of a stored `AccessGrant`. */
   static readonly ACCESS_GRANT_TTL_MS = 15 * 60_000;
 
@@ -170,22 +177,24 @@ return 1
     ]);
   }
 
-  /** {@inheritDoc AuthStateWriter.putApiKey} */
+  /**
+   * Runs one script that writes the entry and its lifetime, so no failure between the two leaves an entry that never expires.
+   * {@inheritDoc AuthStateWriter.putApiKey}
+   */
   override async putApiKey(
     prefix: string,
     secretHash: string,
     principal: ApiKeyPrincipal,
   ): Promise<void> {
-    const key = AuthStateKey.apiKey(prefix);
-    await this.executor.run(ValkeyCommand.Hset, [
-      key,
-      secretHash,
-      ValkeyAuthJson.encode(principal),
-    ]);
-    await this.executor.run(ValkeyCommand.Pexpire, [
-      key,
-      ValkeyAuthStateWriter.API_KEY_TTL_MS,
-    ]);
+    await this.executor.script(
+      ValkeyAuthStateWriter.PUT_API_KEY,
+      [AuthStateKey.apiKey(prefix)],
+      [
+        secretHash,
+        ValkeyAuthJson.encode(principal),
+        ValkeyAuthStateWriter.API_KEY_TTL_MS,
+      ],
+    );
   }
 
   /** {@inheritDoc AuthStateWriter.dropApiKey} */

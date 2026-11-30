@@ -5,7 +5,6 @@ export enum ValkeyCommand {
   Del = 'DEL',
   Exists = 'EXISTS',
   Hget = 'HGET',
-  Hset = 'HSET',
   Hgetall = 'HGETALL',
   Zadd = 'ZADD',
   Zscan = 'ZSCAN',

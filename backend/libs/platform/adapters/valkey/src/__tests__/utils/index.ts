@@ -20,3 +20,4 @@ export { ThrowingCircuitListener } from './throwing-circuit-listener.js';
 export { SilentValkeyRunner } from './silent-valkey-runner.js';
 export { ValkeyOutage } from './valkey-outage.js';
 export type { ValkeyOutageTarget } from './valkey-outage.js';
+export { ConnectionCutRunner } from './connection-cut-runner.js';
