@@ -87,15 +87,15 @@ locals {
   state_bucket_arn = "arn:${local.partition}:s3:::${var.state_bucket}"
 
   policy_values = {
-    partition               = local.partition
-    region                  = local.region
-    account_id              = local.account_id
-    name_prefix             = var.name_prefix
-    boundary_arn            = local.boundary_arn
-    state_bucket_arn        = local.state_bucket_arn
-    ecr_repository_arns     = var.ecr_repository_arns
-    artifacts_bucket_arn    = var.artifacts_bucket_arn
-    artifacts_kms_key_arn   = var.artifacts_kms_key_arn
+    partition                    = local.partition
+    region                       = local.region
+    account_id                   = local.account_id
+    name_prefix                  = var.name_prefix
+    boundary_arn                 = local.boundary_arn
+    state_bucket_arn             = local.state_bucket_arn
+    ecr_repository_arns          = var.ecr_repository_arns
+    artifacts_bucket_arn         = var.artifacts_bucket_arn
+    artifacts_kms_key_arn        = var.artifacts_kms_key_arn
     promotion_source_prefix      = coalesce(var.promotion_source_prefix, var.name_prefix)
     rotation_application_account = "297356786788"
   }

@@ -34,6 +34,7 @@ export class AwsActionNames {
     CloudWatch: 'cloudwatch',
     'CloudWatch Logs': 'logs',
     EC2: 'ec2',
+    EFS: 'elasticfilesystem',
     ECR: 'ecr',
     ECS: 'ecs',
     ElastiCache: 'elasticache',
