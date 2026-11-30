@@ -40,16 +40,26 @@ Note the start time: the RTO counts from here.
 
    `aws rds describe-db-instances --db-instance-identifier <name_prefix>-postgres` gives the subnet group, the security groups and the parameter group. The restore keeps the KMS key of the source.
 
-2. Reach the restored instance from inside the VPC. Open a shell in a running task of the service with ECS Exec, or forward a local port through it:
+2. Give the restored instance a master secret of its own. The restore keeps the master password the source had at `T`, which the rotated secret of the source may no longer hold, so let RDS set a new password and manage it:
+
+   ```bash
+   aws rds modify-db-instance --db-instance-identifier <name_prefix>-postgres-restore \
+     --manage-master-user-password --apply-immediately
+   aws rds wait db-instance-available --db-instance-identifier <name_prefix>-postgres-restore
+   aws rds describe-db-instances --db-instance-identifier <name_prefix>-postgres-restore \
+     --query 'DBInstances[0].MasterUserSecret.SecretArn'
+   ```
+
+   Read that secret only for the next steps; it is deleted with the instance.
+
+3. Reach the restored instance from inside the VPC. Open a shell in a running task of the service with ECS Exec, or forward a local port through it:
 
    ```bash
    aws ecs execute-command --cluster <name_prefix> --task <task id of the service API> \
      --container <service>-api --interactive --command /bin/sh
    ```
 
-   The master user secret of the restored instance is the one of the source (`master_secret_arn` output of the `data` stack); read it only for this step.
-
-3. Check the shard: connect to the shard database on the restore endpoint as the master user, and confirm that the marker row exists, that no row written after `T` is there, and that the migrations table has the same last migration as the running shard:
+4. Check the shard: connect to the shard database on the restore endpoint as the master user, and confirm that the marker row exists, that no row written after `T` is there, and that the migrations table has the same last migration as the running shard:
 
    ```sql
    SELECT id, created_at FROM tasks WHERE id = '<marker id>';
@@ -59,9 +69,9 @@ Note the start time: the RTO counts from here.
 
    Use the table of the service you restore; the queries above are for `tasks`.
 
-4. Note the end time. The drill passes when the marker is there, nothing after `T` is, and the time from the start to this step is under 4 hours.
+5. Note the end time. The drill passes when the marker is there, nothing after `T` is, and the time from the start to this step is under 4 hours.
 
-5. Delete the restored instance:
+6. Delete the restored instance:
 
    ```bash
    aws rds modify-db-instance --db-instance-identifier <name_prefix>-postgres-restore \
@@ -72,12 +82,12 @@ Note the start time: the RTO counts from here.
 
 ## Recovering a shard for real
 
-When the restore is to repair a shard and not a drill, after step 3 copy the shard from the restored instance into the running one instead of deleting it right away:
+When the restore is to repair a shard and not a drill, after step 4 copy the shard from the restored instance into the running one instead of deleting it right away:
 
 1. Stop the writes to the shard: scale the API, the workers and the consumers of the service to zero (ECS desired count 0, Lambda reserved concurrency 0). The other services keep running, and their calls to this one fail and retry.
 2. `pg_dump --format=custom` the shard database from the restore endpoint, and `pg_restore --clean --if-exists` it into the same database on the running instance, through RDS Proxy as the owner role of the service.
 3. Run `node migrate.mjs shards` in the migrate task of the service, so the shard has every migration the running code expects.
-4. Scale the service back, check it with `GET /health/ready`, and delete the restored instance as in step 5.
+4. Scale the service back, check it with `GET /health/ready`, and delete the restored instance as in step 6.
 
 ## Done when
 
