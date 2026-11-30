@@ -1,6 +1,6 @@
 # Deploy and rollback
 
-Use this to deploy `dev`, promote a commit to `staging` or `prod`, roll an environment back, or read why a deploy stopped. `deploy.yml` runs the steps of [ADR 0043](../adr/0043-deploy-migrations-and-rollback.md); `backend/infra/scripts/deploy-environment.sh` is the one place that orders them.
+Use this to deploy `dev`, promote a commit to `staging` or `prod`, roll an environment back, or read why a deploy stopped. `deploy.yml` runs the steps of [ADR 0043](../adr/0043-deploy-migrations-and-rollback.md); `backend/infra/scripts/deploy-environment.sh` is the one place that orders them. Without an AWS account, the simulated deploy of [AWS emulator](emulator.md) runs the same order, a rollback by digest and a restore on the emulator stack.
 
 ## Before the first deploy
 

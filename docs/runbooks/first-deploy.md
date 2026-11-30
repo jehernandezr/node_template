@@ -2,6 +2,8 @@
 
 Use this once per AWS account (`dev`, `staging`, `prod`), before the pipeline can deploy to it. It creates the Terraform state bucket and applies the account's `global` stack: the GitHub OIDC provider and roles, one ECR repository per service, the artifacts bucket, the environment's hosted zone and the CloudFront certificate ([ADR 0042](../adr/0042-region-and-catalog-model.md), [ADR 0043](../adr/0043-deploy-migrations-and-rollback.md)). The steps create IAM roles, so a person with the account's admin session runs them.
 
+The template is not deployed to AWS in F12: this runbook is for the optional real deploy of the backlog. To rehearse the whole deploy without an account, use the simulated deploy of [AWS emulator](emulator.md).
+
 Do `dev` first, then `staging` and `prod`. `staging` and `prod` can only promote artifacts from `dev` after their own `global` stack exists and `dev` lists them (step 6).
 
 ## Before you start

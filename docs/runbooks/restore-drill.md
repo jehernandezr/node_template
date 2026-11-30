@@ -1,6 +1,6 @@
 # Restore drill
 
-Restores one shard database of an environment to a point in time, on a new RDS instance, and checks that it fits the recovery targets of [ADR 0043](../adr/0043-deploy-migrations-and-rollback.md): RPO 5 minutes, RTO 4 hours. It runs in `staging` once during F12 and then each quarter. The same steps recover a shard after a bad write or a lost table in any environment; only the last section differs.
+Restores one shard database of an environment to a point in time, on a new RDS instance, and checks that it fits the recovery targets of [ADR 0043](../adr/0043-deploy-migrations-and-rollback.md): RPO 5 minutes, RTO 4 hours. It runs in `staging` once an environment is deployed and then each quarter; until then the simulated deploy rehearses a dump and restore of every service database on the emulator ([AWS emulator](emulator.md)). The same steps recover a shard after a bad write or a lost table in any environment; only the last section differs.
 
 The drill never touches the running instance: it creates `<name_prefix>-postgres-restore`, reads it, and deletes it.
 
