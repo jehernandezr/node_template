@@ -316,7 +316,29 @@ class NoNodeEnvReadRule {
   };
 
   /**
-   * Reports each member access that reads `NODE_ENV` outside the config library, by name or by string key.
+   * Whether a property key names `NODE_ENV`: an identifier when not computed, or a string or a template literal
+   * without expressions when computed.
+   * @param {import('estree').Node} key The key node.
+   * @param {boolean} computed Whether the key is in brackets.
+   * @returns {boolean} True when the key is `NODE_ENV`.
+   */
+  static namesVariable(key, computed) {
+    if (!computed) {
+      return (
+        key.type === 'Identifier' && key.name === NoNodeEnvReadRule.VARIABLE
+      );
+    }
+    if (key.type === 'Literal') return key.value === NoNodeEnvReadRule.VARIABLE;
+    return (
+      key.type === 'TemplateLiteral' &&
+      key.expressions.length === 0 &&
+      key.quasis[0].value.cooked === NoNodeEnvReadRule.VARIABLE
+    );
+  }
+
+  /**
+   * Reports each read of `NODE_ENV` outside the config library: a member access by name, string or template key, and
+   * a destructuring property with that key.
    * @param {import('eslint').Rule.RuleContext} context Lint context.
    * @returns {import('eslint').Rule.RuleListener} The visitors.
    */
@@ -325,16 +347,12 @@ class NoNodeEnvReadRule {
     if (NoNodeEnvReadRule.CONFIG.test(file)) return {};
     return {
       MemberExpression(node) {
-        const property = node.property;
-        const named =
-          !node.computed &&
-          property.type === 'Identifier' &&
-          property.name === NoNodeEnvReadRule.VARIABLE;
-        const keyed =
-          node.computed &&
-          property.type === 'Literal' &&
-          property.value === NoNodeEnvReadRule.VARIABLE;
-        if (named || keyed) {
+        if (NoNodeEnvReadRule.namesVariable(node.property, node.computed)) {
+          context.report({ node, messageId: 'read' });
+        }
+      },
+      'ObjectPattern > Property'(node) {
+        if (NoNodeEnvReadRule.namesVariable(node.key, node.computed)) {
           context.report({ node, messageId: 'read' });
         }
       },
