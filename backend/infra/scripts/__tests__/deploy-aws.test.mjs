@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { afterEach, beforeEach, describe, it } from 'node:test';
 import { CommandStubs } from './utils/command-stubs.mjs';
@@ -81,6 +81,74 @@ describe('deploy-aws.sh', () => {
       { changes: [{ address: 'aws_vpc.main', actions: ['update'] }] },
     );
     assert.ok(!existsSync(join(stubs.dir, 'plans', 'network.show.json')));
+  });
+
+  describe('preview artifact', () => {
+    const SECRET = 'origin-verify-value-for-the-test';
+    const SENSITIVE_PLAN = JSON.stringify({
+      resource_changes: [
+        {
+          address: 'aws_cloudfront_distribution.this',
+          change: {
+            actions: ['update'],
+            after: { origin: [{ custom_header: [{ value: SECRET }] }] },
+          },
+        },
+      ],
+    });
+
+    function previewFiles() {
+      const folder = join(stubs.dir, 'plans');
+      return existsSync(folder)
+        ? readdirSync(folder).map((name) => ({
+            name,
+            text: readFileSync(join(folder, name), 'utf8'),
+          }))
+        : [];
+    }
+
+    it('keeps only the addresses and actions of a read-only plan, never a value or the plan file', () => {
+      stubs.remove();
+      stubs = new CommandStubs().on(
+        'terraform',
+        ' show -json ',
+        SENSITIVE_PLAN,
+      );
+
+      const { status } = run(['plan', 'edge'], { READ_ONLY: '1' });
+
+      assert.equal(status, 0);
+      const files = previewFiles();
+      assert.deepEqual(
+        files.map((file) => file.name),
+        ['edge.changes.json'],
+      );
+      assert.deepEqual(JSON.parse(files[0].text), {
+        changes: [
+          { address: 'aws_cloudfront_distribution.this', actions: ['update'] },
+        ],
+      });
+    });
+
+    it('leaves neither a value nor a plan file after a failed step', () => {
+      stubs.remove();
+      stubs = new CommandStubs().on(
+        'terraform',
+        ' show -json ',
+        `${SENSITIVE_PLAN.slice(0, -2)} not json`,
+      );
+
+      const { status } = run(['plan', 'edge'], { READ_ONLY: '1' });
+
+      assert.notEqual(status, 0);
+      const files = previewFiles();
+      assert.deepEqual(
+        files.filter(
+          (file) => file.name.endsWith('.tfplan') || file.text.includes(SECRET),
+        ),
+        [],
+      );
+    });
   });
 
   it('writes the plan changes to the job summary', () => {
