@@ -466,6 +466,9 @@ resource "aws_lb_target_group" "this" {
   tags = merge(var.tags, { Name = local.name })
 }
 
+# Without internal_alb_certificate_arn the internal ALB serves HTTP inside the VPC only: it is not
+# internet facing and its security group admits only the VPC CIDR.
+# trivy:ignore:AVD-AWS-0054
 resource "aws_lb_listener" "internal" {
   count = local.internal_alb
 
