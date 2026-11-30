@@ -26,6 +26,7 @@ locals {
     group_roles = var.group_roles
     databases   = var.databases
   }
+  bootstrap_extensions = ["pg_stat_statements"]
 
   role_names = concat([for u in var.service_users : u.name], [for g in var.group_roles : g.name])
 
@@ -520,7 +521,7 @@ resource "aws_lambda_invocation" "bootstrap" {
     master_secret_arn = local.master_secret_arn
     host              = aws_db_instance.this.address
     port              = aws_db_instance.this.port
-    extensions        = ["pg_stat_statements"]
+    extensions        = local.bootstrap_extensions
   }))
 
   triggers = {

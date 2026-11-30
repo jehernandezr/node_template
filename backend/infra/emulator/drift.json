@@ -1,0 +1,17 @@
+{
+  "$comment": "Attributes an emulator does not read back as it was written, by resource type. EmulatorTerraform adds them to the ignore_changes of every resource of the type in the work tree, next to the ignore_changes the resource already declares, so the second plan of the simulated deploy can change nothing. AWS reads them back; the emulator is the only reason each one is here.",
+  "resources": {
+    "aws_vpc_security_group_ingress_rule": {
+      "ignore": ["description", "referenced_security_group_id"],
+      "reason": "Moto stores no description for a rule and reads the referenced group back with the account id in front."
+    },
+    "aws_vpc_security_group_egress_rule": {
+      "ignore": ["description", "referenced_security_group_id"],
+      "reason": "Moto stores no description for a rule and reads the referenced group back with the account id in front."
+    },
+    "aws_ecs_service": {
+      "ignore": ["capacity_provider_strategy"],
+      "reason": "Moto does not read back the capacity provider strategy, and the provider refuses to change it without a new deployment."
+    }
+  }
+}

@@ -8,3 +8,10 @@ resource "aws_vpclattice_listener_rule" "internal_api" {
 resource "aws_vpclattice_target_group_attachment" "internal_api" {
   count = 0
 }
+
+# The Lambda functions run in LocalStack on the emulator network, so their environment gets the same emulator
+# settings as the containers of the service (backend/infra/emulator/runtime.json), from emulator_variables.tf.
+
+locals {
+  lambda_environment = { for key, c in local.component : key => merge(local.base.lambda_environment, c.environment, var.emulator_lambda_environment) }
+}

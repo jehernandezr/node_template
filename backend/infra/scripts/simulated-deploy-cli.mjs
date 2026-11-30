@@ -10,7 +10,7 @@ import {
 import { SimulatedDeploy } from './simulated-deploy.mjs';
 
 const USAGE = `Usage: simulated-deploy-cli.mjs [--no-build] [--keep] [--gateway-port=<port>]
-Applies every stack of dev on the ${EmulatorStack.PROJECT} emulator, runs the five services on it with deploy-smoke,
+Applies every stack of dev on the full profile of the ${EmulatorStack.PROJECT} emulator, runs the five services on it\nwith deploy-smoke,
 rehearses a rollback and a restore, and destroys everything.
   --no-build  uses the nt-emulator/<service>:release images already loaded instead of building them
   --keep      leaves the emulator project and its volumes when it ends
@@ -45,6 +45,7 @@ export class SimulatedDeployCli {
       stateDir,
       log: (line) => console.log(line),
       env,
+      profile: EmulatorStack.FULL,
     });
     const endpoints = new EmulatorEndpoints(root);
     return new SimulatedDeploy({

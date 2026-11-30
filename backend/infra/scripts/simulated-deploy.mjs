@@ -12,25 +12,32 @@ import { SmokeAccountGenerator } from './smoke-account.mjs';
 
 /**
  * How each service runs on the emulator: the service-base outputs of the `dev` environment, with the settings of
- * `backend/infra/emulator/runtime.json` that point the data plane, the AWS SDK and the internal calls at the emulator
- * network instead of the AWS endpoints the outputs name. A secret is read from the emulator that holds it, as ECS
- * reads `valueFrom`.
+ * `backend/infra/emulator/runtime.json`. The database endpoints the data stack outputs become the PostgreSQL primary
+ * and replica of the emulator, the OTLP endpoint becomes its OpenObserve, and the AWS SDK and the internal calls go to
+ * the emulator network; the roles, the IAM database authentication and the secrets stay as deployed. A secret is read
+ * from the emulator that holds it, as ECS reads `valueFrom`.
  */
 export class EmulatorRuntimeEnvironment {
   static FILE = 'backend/infra/emulator/runtime.json';
   static SECRET_ARN =
     /^(arn:[^:]+:secretsmanager:[^:]+:[^:]+:secret:[^:]+)(?::([^:]*):([^:]*):([^:]*))?$/;
+  static LAMBDA_RESERVED = [
+    'AWS_REGION',
+    'AWS_ACCESS_KEY_ID',
+    'AWS_SECRET_ACCESS_KEY',
+  ];
 
   /**
-   * @param {{ root: string, endpoints: EmulatorEndpoints, databasePassword: string, internalSecret: string,
-   *   services: string[] }} options The repository, the endpoints, the emulator database password, the HMAC secret
-   *   of the internal calls and the services of the deploy.
+   * @param {{ root: string, endpoints: EmulatorEndpoints, internalSecret: string, services: string[],
+   *   database: { proxy_endpoint: string, reader_endpoints: string[], instance_endpoint?: string } }} options The
+   *   repository, the endpoints, the HMAC secret of the internal calls, the services of the deploy and the `db`
+   *   output of the data stack.
    */
   constructor(options) {
     this.endpoints = options.endpoints;
-    this.databasePassword = options.databasePassword;
     this.internalSecret = options.internalSecret;
     this.services = options.services;
+    this.database = options.database;
     this.settings = JSON.parse(
       readFileSync(join(options.root, EmulatorRuntimeEnvironment.FILE), 'utf8'),
     );
@@ -77,7 +84,6 @@ export class EmulatorRuntimeEnvironment {
         this.endpoints.networkUrl(emulator),
       ),
       ...this.settings.environment,
-      DB_PASSWORD: this.databasePassword,
       INTERNAL_API_SHARED_SECRET: this.internalSecret,
       INTERNAL_API_BASE_URLS: JSON.stringify(
         Object.fromEntries(
@@ -89,9 +95,81 @@ export class EmulatorRuntimeEnvironment {
       ),
       VALKEY_KEY_PREFIX: environment.VALKEY_KEY_PREFIX ?? service,
     };
+    if (values.DB_INSTANCES !== undefined) {
+      values.DB_INSTANCES = this.instances(values.DB_INSTANCES);
+    }
+    if (values.OTEL_EXPORTER_OTLP_ENDPOINT !== undefined) {
+      values.OTEL_EXPORTER_OTLP_ENDPOINT = this.otlp(
+        values.OTEL_EXPORTER_OTLP_ENDPOINT,
+      );
+    }
     for (const name of this.settings.removed) delete values[name];
     delete values.AWS_ENDPOINT_URL;
     return values;
+  }
+
+  /**
+   * The variables of the Lambda functions of a service: those of its processes, without the names Lambda reserves.
+   * @param {string} service App name.
+   * @param {Record<string, string>} environment The `lambda_environment` output of its service-base.
+   * @returns {Record<string, string>} The variables the service stack merges into every function.
+   */
+  forLambda(service, environment) {
+    const values = this.forService(service, environment, {});
+    for (const name of EmulatorRuntimeEnvironment.LAMBDA_RESERVED) {
+      delete values[name];
+    }
+    return values;
+  }
+
+  /**
+   * `DB_INSTANCES` with each endpoint of the data stack replaced by the emulator container that stands for it.
+   * @param {string} json The `DB_INSTANCES` of the service-base outputs.
+   * @returns {string} The same instances on the emulator network.
+   * @throws Error when an endpoint is not one the data stack outputs.
+   */
+  instances(json) {
+    const { hosts } = this.settings;
+    const containers = new Map([
+      [this.database.proxy_endpoint, hosts.proxy_endpoint],
+      ...(this.database.instance_endpoint === undefined
+        ? []
+        : [[this.database.instance_endpoint, hosts.proxy_endpoint]]),
+      ...this.database.reader_endpoints.map((host) => [
+        host,
+        hosts.reader_endpoints,
+      ]),
+    ]);
+    const container = (endpoint) => {
+      const host = containers.get(endpoint.host);
+      if (host === undefined) {
+        throw new Error(
+          `DB_INSTANCES names ${endpoint.host}, which the data stack does not output`,
+        );
+      }
+      return { ...endpoint, host };
+    };
+    return JSON.stringify(
+      Object.fromEntries(
+        Object.entries(JSON.parse(json)).map(([name, instance]) => [
+          name,
+          {
+            ...instance,
+            primary: container(instance.primary),
+            replicas: (instance.replicas ?? []).map(container),
+          },
+        ]),
+      ),
+    );
+  }
+
+  /**
+   * The OTLP endpoint of OpenObserve on the emulator network, with the path, and so the organization, of the output.
+   * @param {string} url The `OTEL_EXPORTER_OTLP_ENDPOINT` of the service-base outputs.
+   * @returns {string} The endpoint.
+   */
+  otlp(url) {
+    return `${this.settings.hosts.otlp}${new URL(url).pathname}`;
   }
 
   /**
@@ -108,14 +186,17 @@ export class EmulatorRuntimeEnvironment {
 }
 
 /**
- * The simulated deploy of the `dev` environment on the emulator stack, in the order of ADR 0043: every Terraform
- * stack applied with the pipeline's own `deploy-aws.sh` against the emulator, a second plan that must change nothing,
- * then the five service images on the emulator data plane, configured from their service-base outputs, with the
- * signing-keys, migrate and seed one-off containers and the deploy-smoke suite. Then a rollback rehearsal (a newer
- * image, then the previous digest again) and a restore drill (dump and restore every service database), each
- * followed by the suite, and the destroy of every stack. It never reaches AWS: the AWS variables point at the
- * emulator, and no profile or shared credentials file is read. It removes its containers, the images it built and,
- * unless kept, the emulator project with its volumes, even on failure.
+ * The simulated deploy of the `dev` environment on the full profile of the emulator stack, in the order of ADR 0043:
+ * every Terraform stack applied with the pipeline's own `deploy-aws.sh` against the emulator, with the database
+ * bootstrap handler run right after the data stack, then the five services on the emulator data plane, configured
+ * from their service-base outputs, with the signing-keys, migrate and seed one-off containers. The containers stand
+ * for the Fargate tasks and LocalStack runs the Lambda functions from the package of the same image. After a second
+ * plan that must change nothing, the deploy-smoke suite runs through a gateway that routes like the edge, and spans
+ * must reach OpenObserve. Then a rollback rehearsal (a newer image, then the previous digest again) and a restore
+ * drill (dump, drop and restore every service database), each followed by the suite, and the destroy of every stack.
+ * It never reaches AWS: the AWS variables point at the emulator, and no profile or shared credentials file is read.
+ * It removes its containers, the images it built and, unless kept, the emulator project with its volumes, even on
+ * failure.
  */
 export class SimulatedDeploy {
   static ENVIRONMENT = 'dev';
@@ -123,11 +204,12 @@ export class SimulatedDeploy {
   static NEXT = 'next';
   static LABEL = 'nt-emulator.deploy';
   static PREFIX = 'nt-emulator';
-  static GATEWAY_IMAGE = 'nt-emulator/gateway:release';
-  static GATEWAY_DOCKERFILE = 'backend/infra/emulator/gateway.Dockerfile';
-  static GATEWAY_CONTEXT = 'backend/infra/local';
+  static GATEWAY_IMAGE =
+    'nginx:1.31.8-alpine@sha256:fed7e14be83cbd2661a75cdc5b872d936cf155d46c327084d30b8df19ae88d72';
+  static GATEWAY_CONFIG = 'backend/infra/local/smoke-gateway.conf';
   static DEPLOY_AWS = 'backend/infra/scripts/deploy-aws.sh';
   static PLAN_CHANGES = 'backend/infra/scripts/plan-changes-cli.mjs';
+  static DB_BOOTSTRAP = 'backend/infra/scripts/emulator_db_bootstrap.py';
   static SUITE_CONFIG = 'backend/e2e/deploy-smoke/jest.smoke.config.cjs';
   static JEST = 'node_modules/.bin/jest';
   static SHARED_STACKS = [
@@ -138,17 +220,32 @@ export class SimulatedDeploy {
     'messaging',
     'edge',
   ];
+  static DATA_STACK = 'data';
+  static LAMBDA = 'lambda';
+  static API = 'api';
+  static APP_DIR = '/app';
+  static FUNCTION_URL_HOST = /^https?:\/\/([^/]+)\//;
   static READY_URL = 'http://127.0.0.1:3000/health/ready';
+  static RUNTIME_MEMORY = '384m';
   static PROBE_ATTEMPTS = 90;
   static PROBE_DELAY_MS = 2_000;
   static LOG_LINES = '60';
   static NO_CHANGES = '0';
+  static SERIAL = '-parallelism=1';
+  static OPENOBSERVE = {
+    service: 'openobserve',
+    container: 'nt-emulator-openobserve',
+    volume: 'nt-emulator-openobserve',
+  };
+  static OTLP_HEADERS = 'OTEL_EXPORTER_OTLP_HEADERS';
+  static TRACES = 'traces';
 
   /**
    * @param {{ root: string, stack: EmulatorStack, terraform: import('./emulator.mjs').EmulatorTerraform,
    *   endpoints: EmulatorEndpoints, runner: import('./artifact-smoke.mjs').CommandRunner,
    *   sleeper: import('./artifact-smoke.mjs').Sleeper, log: (line: string) => void, env: NodeJS.ProcessEnv,
-   *   workDir: string, build: boolean, keep: boolean, gatewayPort: string }} options What to run, where and how.
+   *   workDir: string, build: boolean, keep: boolean, gatewayPort: string }} options What to run, where and how;
+   *   the stack runs the full profile.
    */
   constructor(options) {
     this.root = options.root;
@@ -175,7 +272,11 @@ export class SimulatedDeploy {
     ).sort();
     this.built = [];
     this.applied = [];
+    this.functionUrls = {};
     this.internalSecret = SmokeEnvironment.secret();
+    this.settings = JSON.parse(
+      readFileSync(join(this.root, EmulatorRuntimeEnvironment.FILE), 'utf8'),
+    );
     this.env = SimulatedDeploy.emulatorOnly(
       options.env,
       this.stack.ports(),
@@ -185,7 +286,8 @@ export class SimulatedDeploy {
 
   /**
    * The environment of every command: the caller's, without any AWS profile, session or credentials file, with test
-   * credentials and the SDK endpoints of the host, so nothing it runs can reach an AWS account.
+   * credentials and the SDK endpoints of the host, so nothing it runs can reach an AWS account. Applies and destroys
+   * change one resource at a time: LocalStack fails to describe CloudWatch alarms while others are being created.
    * @param {NodeJS.ProcessEnv} env The caller's environment.
    * @param {Record<string, string>} ports Published emulator ports.
    * @param {EmulatorEndpoints} endpoints The endpoints.
@@ -207,6 +309,8 @@ export class SimulatedDeploy {
       ENV: SimulatedDeploy.ENVIRONMENT,
       AUTO_APPROVE: '1',
       TF_IN_AUTOMATION: '1',
+      TF_CLI_ARGS_apply: SimulatedDeploy.SERIAL,
+      TF_CLI_ARGS_destroy: SimulatedDeploy.SERIAL,
     };
   }
 
@@ -216,22 +320,25 @@ export class SimulatedDeploy {
    */
   run() {
     try {
+      if (!this.stack.isFull()) {
+        throw new Error('the simulated deploy runs on the full profile');
+      }
       this.stack.up();
       this.terraform.prepare(this.tfRoot);
       this.env = { ...this.env, TF_ROOT: this.tfRoot, PLAN_DIR: this.planDir };
       this.createStateBucket();
       this.buildImages();
-      this.createDatabases();
       this.applyAll(SimulatedDeploy.RELEASE);
       this.startServices(SimulatedDeploy.RELEASE);
       this.seed(SimulatedDeploy.RELEASE);
       this.expectNoChanges();
       this.runSuite('first deploy');
+      this.expectTraces();
       this.rollBack();
       this.restoreDrill();
       this.destroyAll();
       this.log(
-        'The simulated deploy passed: apply, no-op plan, smoke, rollback, restore drill and destroy.',
+        'The simulated deploy passed: apply, no-op plan, smoke, traces, rollback, restore drill and destroy.',
       );
       return 0;
     } catch (error) {
@@ -242,13 +349,26 @@ export class SimulatedDeploy {
     }
   }
 
-  /** Creates the state bucket that the backend files of the environment name, on the emulator. */
+  /** Creates the state bucket that the backend files of the environment name, on the emulator, unless a kept run left it. */
   createStateBucket() {
     const bucket = this.backendValue('global/backend.tfvars', 'bucket');
-    this.exec('localstack', ['awslocal', 's3', 'mb', `s3://${bucket}`]);
+    if (
+      !this.stack.probe([
+        'exec',
+        '-T',
+        'localstack',
+        'awslocal',
+        's3api',
+        'head-bucket',
+        '--bucket',
+        bucket,
+      ])
+    ) {
+      this.exec('localstack', ['awslocal', 's3', 'mb', `s3://${bucket}`]);
+    }
   }
 
-  /** Builds each service image and the gateway image, unless they were loaded already, and a newer image of each. */
+  /** Builds each service image, unless they were loaded already, and a newer image of each. */
   buildImages() {
     if (this.build) {
       for (const service of this.services) {
@@ -265,15 +385,6 @@ export class SimulatedDeploy {
         this.built.push(this.image(service, SimulatedDeploy.RELEASE));
       }
     }
-    this.engine([
-      'build',
-      '-f',
-      SimulatedDeploy.GATEWAY_DOCKERFILE,
-      '-t',
-      SimulatedDeploy.GATEWAY_IMAGE,
-      SimulatedDeploy.GATEWAY_CONTEXT,
-    ]);
-    this.built.push(SimulatedDeploy.GATEWAY_IMAGE);
     for (const service of this.services) {
       const context = join(this.workDir, 'next', service);
       mkdirSync(context, { recursive: true });
@@ -292,13 +403,19 @@ export class SimulatedDeploy {
   }
 
   /**
-   * Plans and applies every stack in the pipeline order, each service with the image of a release, by digest: its
-   * service-base, then its signing-keys task while the key container is empty, its migrate task, and its service.
+   * Plans and applies every stack in the pipeline order, the database bootstrap right after the data stack, and each
+   * service with the image of a release, by digest: its service-base, then its signing-keys task while the key
+   * container is empty, its migrate task, and its service.
    * @param {string} release `release` or `next`.
    */
   applyAll(release) {
-    for (const stack of SimulatedDeploy.SHARED_STACKS)
-      this.planAndApply([stack], stack);
+    for (const stack of SimulatedDeploy.SHARED_STACKS) {
+      this.planAndApply([stack], stack, this.stackVariables(stack));
+      if (stack === SimulatedDeploy.DATA_STACK) {
+        this.bootstrapDatabases();
+        this.expectReplica();
+      }
+    }
     for (const service of this.services) {
       this.planAndApply(['service-base', service], `services/${service}/base`);
       this.runTasks(service, release);
@@ -307,8 +424,114 @@ export class SimulatedDeploy {
   }
 
   /**
+   * The variables of a shared stack that differ from the dev values, from the `terraform` settings of runtime.json.
+   * @param {string} stack Stack folder.
+   * @returns {Record<string, string>} `TF_VAR_<name>` variables.
+   */
+  stackVariables(stack) {
+    return Object.fromEntries(
+      Object.entries(this.settings.terraform[stack] ?? {}).map(
+        ([name, value]) => [`TF_VAR_${name}`, value],
+      ),
+    );
+  }
+
+  /**
+   * Runs the bootstrap handler of the data stack against the emulator primary, with the input the bootstrap
+   * invocation would send and the passwords of the service secrets the data stack wrote: roles, memberships,
+   * databases, extensions and grants.
+   */
+  bootstrapDatabases() {
+    const event = this.outputs(
+      SimulatedDeploy.DATA_STACK,
+      SimulatedDeploy.DATA_STACK,
+    ).emulator_db_bootstrap.value;
+    const passwords = Object.fromEntries(
+      event.users
+        .filter((user) => user.secret_arn !== undefined)
+        .map((user) => [
+          user.name,
+          EmulatorRuntimeEnvironment.secretValue(
+            this.secret(user.secret_arn),
+            'password',
+          ),
+        ]),
+    );
+    mkdirSync(this.envDir, { recursive: true, mode: 0o700 });
+    const request = join(this.envDir, 'db-bootstrap.json');
+    writeFileSync(
+      request,
+      JSON.stringify({
+        event,
+        host: EmulatorEndpoints.HOST,
+        port: this.stack.ports().postgres,
+        master: {
+          username: EmulatorStack.DATABASE_USER,
+          password: this.stack.databasePassword(),
+        },
+        passwords,
+      }),
+      { mode: 0o600 },
+    );
+    try {
+      this.log(
+        `== database bootstrap: ${this.must('python3', ['-I', join(this.root, SimulatedDeploy.DB_BOOTSTRAP), request]).trim()}`,
+      );
+    } finally {
+      rmSync(request, { force: true });
+    }
+  }
+
+  /** Waits until the replica streams from the primary and holds every database the bootstrap created. */
+  expectReplica() {
+    const databases = this.databases();
+    this.until('the streaming replica', 'postgres-replica', () =>
+      databases.every((database) =>
+        this.stack.probe([
+          'exec',
+          '-T',
+          'postgres-replica',
+          'psql',
+          '-U',
+          EmulatorStack.DATABASE_USER,
+          '-d',
+          database,
+          '-tAc',
+          'SELECT 1',
+        ]),
+      ),
+    );
+    this.log(`The replica streams ${databases.length} databases.`);
+  }
+
+  /**
+   * Every database of the services, as the data stack places them.
+   * @returns {string[]} Catalogs and shards.
+   */
+  databases() {
+    return this.services.flatMap((service) => {
+      const { catalog, shards } = this.placement(service);
+      return [catalog, ...shards];
+    });
+  }
+
+  /**
+   * The catalog and shards of a service, from the `service_databases` output of the data stack.
+   * @param {string} service App name.
+   * @returns {{ catalog: string, shards: string[] }} Its databases.
+   */
+  placement(service) {
+    this.servicesDatabases ??= this.outputs(
+      SimulatedDeploy.DATA_STACK,
+      SimulatedDeploy.DATA_STACK,
+    ).service_databases.value;
+    return this.servicesDatabases[service];
+  }
+
+  /**
    * Runs the one-off tasks of a service before its service stack: signing keys when its service-base defines the
-   * task and the key container holds none, then the migrations: once for the catalog, then again once its shards are in the catalog directory.
+   * task and the key container holds none, then the migrations: once for the catalog, then again once its shards are
+   * in the catalog directory.
    * @param {string} service App name.
    * @param {string} release `release` or `next`.
    */
@@ -328,7 +551,7 @@ export class SimulatedDeploy {
       'migrate.mjs',
       'all',
     ]);
-    this.registerShards(service);
+    this.registerShards(service, outputs.fargate_environment.value);
     this.oneOff(service, release, outputs.migrate_task?.value, [
       'node',
       'migrate.mjs',
@@ -346,17 +569,74 @@ export class SimulatedDeploy {
   }
 
   /**
-   * Plans and applies the service stack of one service with the image of a release.
+   * Plans and applies the service stack of one service with the image of a release, then gives its Lambda API a
+   * function URL for the gateway.
    * @param {string} service App name.
    * @param {string} release `release` or `next`.
    */
   applyService(service, release) {
-    this.planAndApply(['service', service], `services/${service}`, {
-      TF_VAR_image: this.imageReference(service, release),
-      TF_VAR_lambda_package: JSON.stringify({
-        filename: this.lambdaPackage(service),
-      }),
-    });
+    this.planAndApply(
+      ['service', service],
+      `services/${service}`,
+      this.serviceVariables(service, release),
+    );
+    const outputs = this.outputs('service', `services/${service}`);
+    if (outputs.api_runtime?.value === SimulatedDeploy.LAMBDA) {
+      this.functionUrls[service] = this.functionUrl(
+        outputs.lambda_functions.value[SimulatedDeploy.API].name,
+      );
+    }
+  }
+
+  /**
+   * The host of the function URL of a Lambda function, created once. It stands for the API Gateway HTTP API in front
+   * of the function, which LocalStack Community does not serve; both send the same payload.
+   * @param {string} name Function name.
+   * @returns {string} The host the gateway sends to LocalStack.
+   */
+  functionUrl(name) {
+    const existing = this.runner.run(
+      this.stack.engine.name(),
+      this.stack.composeArgs([
+        'exec',
+        '-T',
+        'localstack',
+        'awslocal',
+        'lambda',
+        'get-function-url-config',
+        '--function-name',
+        name,
+        '--query',
+        'FunctionUrl',
+        '--output',
+        'text',
+      ]),
+      { cwd: this.root, env: this.stack.composeEnvironment() },
+    );
+    const url =
+      existing.status === 0
+        ? existing.stdout.trim()
+        : this.stack
+            .compose([
+              'exec',
+              '-T',
+              'localstack',
+              'awslocal',
+              'lambda',
+              'create-function-url-config',
+              '--function-name',
+              name,
+              '--auth-type',
+              'NONE',
+              '--query',
+              'FunctionUrl',
+              '--output',
+              'text',
+            ])
+            .trim();
+    const match = SimulatedDeploy.FUNCTION_URL_HOST.exec(url);
+    if (match === null) throw new Error(`${name} has no function URL: ${url}`);
+    return match[1];
   }
 
   /** Plans every stack again and fails when a plan changes anything. */
@@ -369,13 +649,7 @@ export class SimulatedDeploy {
       ]),
     ];
     for (const [args, label] of labels) {
-      const service = args[0] === 'service' ? args[1] : undefined;
-      this.deployAws(
-        ['plan', ...args],
-        service === undefined
-          ? {}
-          : this.serviceVariables(service, SimulatedDeploy.RELEASE),
-      );
+      this.deployAws(['plan', ...args], this.variablesOf(args));
       const changes = this.capture('node', [
         SimulatedDeploy.PLAN_CHANGES,
         'count',
@@ -392,17 +666,34 @@ export class SimulatedDeploy {
   }
 
   /**
-   * The service stack variables of a release.
+   * The extra variables of one stack, as the first apply passed them, with the release image for a service stack.
+   * @param {string[]} args Stack, and service for a service stack.
+   * @returns {Record<string, string>} The variables.
+   */
+  variablesOf(args) {
+    if (args[0] === 'service') {
+      return this.serviceVariables(args[1], SimulatedDeploy.RELEASE);
+    }
+    return args.length === 1 ? this.stackVariables(args[0]) : {};
+  }
+
+  /**
+   * The service stack variables of a release: the image by digest, the Lambda package of that image and the emulator
+   * settings of its Lambda functions.
    * @param {string} service App name.
    * @param {string} release `release` or `next`.
    * @returns {Record<string, string>} The variables.
    */
   serviceVariables(service, release) {
+    const base = this.outputs('service-base', `services/${service}/base`);
     return {
       TF_VAR_image: this.imageReference(service, release),
-      TF_VAR_lambda_package: JSON.stringify({
-        filename: this.lambdaPackage(service),
-      }),
+      TF_VAR_lambda_package: JSON.stringify(
+        this.lambdaPackage(service, release),
+      ),
+      TF_VAR_emulator_lambda_environment: JSON.stringify(
+        this.runtime().forLambda(service, base.lambda_environment?.value ?? {}),
+      ),
     };
   }
 
@@ -424,37 +715,24 @@ export class SimulatedDeploy {
   /** Destroys every applied stack in the reverse order. */
   destroyAll() {
     for (const args of [...this.applied].reverse()) {
-      const service = args[0] === 'service' ? args[1] : undefined;
-      this.deployAws(
-        ['destroy', ...args],
-        service === undefined
-          ? {}
-          : this.serviceVariables(service, SimulatedDeploy.RELEASE),
-      );
+      this.deployAws(['destroy', ...args], this.variablesOf(args));
     }
     this.applied = [];
     this.log('Every stack was destroyed.');
   }
 
-  /** Creates the catalog and shard databases of every service on the emulator PostgreSQL, with their extensions. */
-  createDatabases() {
-    for (const service of this.services) {
-      const { catalog, shards } = SmokeEnvironment.databases(service);
-      for (const database of [catalog, ...shards]) {
-        this.psql('postgres', `CREATE DATABASE ${database}`, true);
-        this.psql(database, 'CREATE EXTENSION IF NOT EXISTS vector');
-      }
-    }
-  }
-
   /**
-   * Records the shards of a service in its catalog directory, as the data stack bootstrap does.
+   * Records the shards of a service in its catalog directory on the instance its service-base names, as the platform
+   * expects before the shard migrations run.
    * @param {string} service App name.
+   * @param {Record<string, string>} environment Its `fargate_environment` output.
    */
-  registerShards(service) {
-    const { catalog, shards } = SmokeEnvironment.databases(service);
+  registerShards(service, environment) {
+    const { catalog, shards } = this.placement(service);
+    const instance =
+      environment.DB_CATALOG_INSTANCE ?? SmokeEnvironment.INSTANCE;
     const rows = shards
-      .map((shard) => `('${shard}', '${SmokeEnvironment.INSTANCE}', now())`)
+      .map((shard) => `('${shard}', '${instance}', now())`)
       .join(', ');
     this.psql(
       catalog,
@@ -506,16 +784,19 @@ export class SimulatedDeploy {
   }
 
   /**
-   * The runtime settings of this deploy.
+   * The runtime settings of this deploy, once the data stack is applied.
    * @returns {EmulatorRuntimeEnvironment} The settings.
    */
   runtime() {
     this.runtimeEnvironment ??= new EmulatorRuntimeEnvironment({
       root: this.root,
       endpoints: this.endpoints,
-      databasePassword: this.stack.databasePassword(),
       internalSecret: this.internalSecret,
       services: this.services,
+      database: this.outputs(
+        SimulatedDeploy.DATA_STACK,
+        SimulatedDeploy.DATA_STACK,
+      ).db.value,
     });
     return this.runtimeEnvironment;
   }
@@ -579,6 +860,7 @@ export class SimulatedDeploy {
       EmulatorStack.PROJECT,
       '--label',
       `${SimulatedDeploy.LABEL}=one-off`,
+      ...this.memoryLimit(),
       '--env-file',
       file,
       this.image(service, release),
@@ -587,18 +869,65 @@ export class SimulatedDeploy {
   }
 
   /**
-   * Starts the API and the worker of every service and the gateway, and waits until each API is ready.
+   * The memory limit of a runtime container, on an engine that enforces one.
+   * @returns {string[]} The engine arguments, or none.
+   */
+  memoryLimit() {
+    return this.stack.engine.limitsMemory()
+      ? ['--memory', SimulatedDeploy.RUNTIME_MEMORY]
+      : [];
+  }
+
+  /**
+   * Starts OpenObserve with the root login of the deployed secret, as its ECS task reads it, so the OTLP headers the
+   * services send are accepted. It does nothing when the services export no telemetry.
+   */
+  alignOpenObserve() {
+    const outputs = this.outputs(
+      'service-base',
+      `services/${this.services[0]}/base`,
+    );
+    const valueFrom =
+      outputs.fargate_secrets?.value?.[SimulatedDeploy.OTLP_HEADERS];
+    if (valueFrom === undefined) return;
+    const { secretId } = EmulatorRuntimeEnvironment.secretReference(valueFrom);
+    const root = JSON.parse(this.secret(secretId));
+    this.openObserve = {
+      email: root.ZO_ROOT_USER_EMAIL,
+      password: root.ZO_ROOT_USER_PASSWORD,
+      organization: new URL(
+        outputs.fargate_environment.value.OTEL_EXPORTER_OTLP_ENDPOINT,
+      ).pathname
+        .split('/')
+        .filter((part) => part !== '')
+        .at(-1),
+    };
+    this.stack.recreate(SimulatedDeploy.OPENOBSERVE, {
+      EMULATOR_OPENOBSERVE_EMAIL: this.openObserve.email,
+      EMULATOR_OPENOBSERVE_PASSWORD: this.openObserve.password,
+    });
+  }
+
+  /**
+   * Starts the Fargate processes of every service (its API unless it runs on Lambda, and its worker) and the gateway,
+   * and waits until each API answers ready.
    * @param {string} release `release` or `next`.
    */
   startServices(release) {
+    if (this.openObserve === undefined) this.alignOpenObserve();
+    const containers = [];
     for (const service of this.services) {
       this.writeServiceEnvironment(service);
-      this.startContainer(service, service, release, []);
+      if (this.functionUrls[service] === undefined) {
+        this.startContainer(service, service, release, []);
+        containers.push(service);
+      }
       this.startContainer(`${service}-worker`, service, release, [
         'node',
         'worker.mjs',
       ]);
     }
+    const config = this.writeGatewayConfig();
     this.engine([
       'run',
       '-d',
@@ -610,9 +939,11 @@ export class SimulatedDeploy {
       `${SimulatedDeploy.LABEL}=runtime`,
       '-p',
       `${EmulatorEndpoints.HOST}:${this.gatewayPort}:8080`,
+      '-v',
+      `${config}:/etc/nginx/nginx.conf:ro`,
       SimulatedDeploy.GATEWAY_IMAGE,
     ]);
-    for (const service of this.services) {
+    for (const service of containers) {
       this.until(
         `${service} /health/ready`,
         `${SimulatedDeploy.PREFIX}-${service}`,
@@ -626,6 +957,40 @@ export class SimulatedDeploy {
           ]),
       );
     }
+  }
+
+  /**
+   * Writes the gateway configuration: the routes of the local smoke gateway, with each API that runs on Lambda sent
+   * to its function URL on LocalStack instead of a container.
+   * @returns {string} Path of the file.
+   */
+  writeGatewayConfig() {
+    let config = readFileSync(
+      join(this.root, SimulatedDeploy.GATEWAY_CONFIG),
+      'utf8',
+    );
+    const localstack = this.endpoints.emulators.localstack;
+    for (const [service, host] of Object.entries(this.functionUrls)) {
+      const upstream = `proxy_pass http://${service}:${ArtifactSmoke.PORT};`;
+      if (!config.includes(upstream)) {
+        throw new Error(
+          `${SimulatedDeploy.GATEWAY_CONFIG} has no route to ${service}`,
+        );
+      }
+      config = config.replaceAll(
+        upstream,
+        [
+          `proxy_pass http://${localstack.service}:${localstack.port};`,
+          `proxy_set_header Host ${host};`,
+          'proxy_set_header CloudFront-Viewer-Address $remote_addr:$remote_port;',
+          "proxy_set_header Connection '';",
+        ].join('\n      '),
+      );
+    }
+    mkdirSync(this.workDir, { recursive: true });
+    const file = join(this.workDir, 'gateway.conf');
+    writeFileSync(file, config);
+    return file;
   }
 
   /**
@@ -647,6 +1012,7 @@ export class SimulatedDeploy {
       name,
       '--label',
       `${SimulatedDeploy.LABEL}=runtime`,
+      ...this.memoryLimit(),
       '--env-file',
       join(this.envDir, `${service}.env`),
       this.image(service, release),
@@ -729,6 +1095,40 @@ export class SimulatedDeploy {
     }
   }
 
+  /** Waits until OpenObserve lists a traces stream, which proves the spans of the services reach it with their headers. */
+  expectTraces() {
+    if (this.openObserve === undefined) return;
+    const { email, password, organization } = this.openObserve;
+    const authorization = Buffer.from(`${email}:${password}`).toString(
+      'base64',
+    );
+    this.until(
+      'a traces stream in OpenObserve',
+      SimulatedDeploy.OPENOBSERVE.container,
+      () => {
+        const result = this.runner.run(
+          this.stack.engine.name(),
+          this.stack.composeArgs([
+            'exec',
+            '-T',
+            'localstack',
+            'curl',
+            '-fs',
+            '-H',
+            `Authorization: Basic ${authorization}`,
+            `http://${SimulatedDeploy.OPENOBSERVE.service}:5080/api/${organization}/streams?type=${SimulatedDeploy.TRACES}`,
+          ]),
+          { cwd: this.root, env: this.stack.composeEnvironment() },
+        );
+        return (
+          result.status === 0 &&
+          (JSON.parse(result.stdout).list ?? []).length > 0
+        );
+      },
+    );
+    this.log('The spans of the services reach OpenObserve.');
+  }
+
   /**
    * Deploys a newer image of every service, then rolls the service stacks and the running containers back to the
    * previous digest, and runs the suite on it.
@@ -743,14 +1143,11 @@ export class SimulatedDeploy {
   }
 
   /**
-   * Dumps every service database, drops it, restores it from the dump with the services stopped, and runs the suite
-   * on the restored data.
+   * Dumps every service database, then with the services stopped drops it, runs the bootstrap again so it comes back
+   * with its owner and grants, restores it from the dump, and runs the suite on the restored data.
    */
   restoreDrill() {
-    const databases = this.services.flatMap((service) => {
-      const { catalog, shards } = SmokeEnvironment.databases(service);
-      return [catalog, ...shards];
-    });
+    const databases = this.databases();
     for (const database of databases) {
       this.exec('postgres', [
         'pg_dump',
@@ -764,7 +1161,9 @@ export class SimulatedDeploy {
     this.stopServices();
     for (const database of databases) {
       this.psql('postgres', `DROP DATABASE ${database} WITH (FORCE)`);
-      this.psql('postgres', `CREATE DATABASE ${database}`);
+    }
+    this.bootstrapDatabases();
+    for (const database of databases) {
       this.exec('postgres', [
         'pg_restore',
         '-U',
@@ -775,6 +1174,7 @@ export class SimulatedDeploy {
       ]);
       this.exec('postgres', ['rm', `/tmp/${database}.dump`]);
     }
+    this.expectReplica();
     this.startServices(SimulatedDeploy.RELEASE);
     this.runSuite('restore drill');
   }
@@ -793,13 +1193,7 @@ export class SimulatedDeploy {
         env: this.env,
       });
     }
-    if (!this.keep) {
-      this.runner.run(
-        this.stack.engine.name(),
-        this.stack.composeArgs(['down', '-v']),
-        { cwd: this.root, env: this.stack.composeEnvironment() },
-      );
-    }
+    if (!this.keep) this.stack.destroy();
     rmSync(this.envDir, { recursive: true, force: true });
   }
 
@@ -832,26 +1226,74 @@ export class SimulatedDeploy {
   }
 
   /**
-   * A Lambda package of the service for the API-level function: its bundles, zipped once per deploy.
+   * The Lambda package of a release, published as the pipeline publishes it: the bundles and production
+   * `node_modules` of its image, the same files the lambda stage of service.Dockerfile writes, zipped and uploaded
+   * once per deploy to `lambda/<service>/<release>.zip` in the artifacts bucket of the global stack.
    * @param {string} service App name.
-   * @returns {string} Absolute path of the zip.
+   * @param {string} release `release` or `next`.
+   * @returns {{ s3_bucket: string, s3_key: string }} The `lambda_package` of the service stack.
    */
-  lambdaPackage(service) {
-    const zip = join(this.workDir, 'lambda', `${service}.zip`);
-    this.zipped ??= new Set();
-    if (!this.zipped.has(service)) {
+  lambdaPackage(service, release) {
+    const key = `lambda/${service}/${release}.zip`;
+    this.artifactsBucket ??= this.outputs(
+      'global',
+      'global',
+    ).artifacts_bucket.value;
+    this.published ??= new Set();
+    if (!this.published.has(key)) {
+      const name = `${service}-${release}`;
+      const zip = join(this.workDir, 'lambda', `${name}.zip`);
+      const files = join(this.workDir, 'lambda', name);
+      const container = `${SimulatedDeploy.PREFIX}-package-${name}`;
+      rmSync(files, { recursive: true, force: true });
       mkdirSync(join(this.workDir, 'lambda'), { recursive: true });
+      this.engine([
+        'create',
+        '--name',
+        container,
+        this.image(service, release),
+      ]);
+      try {
+        this.engine(['cp', `${container}:${SimulatedDeploy.APP_DIR}`, files]);
+      } finally {
+        this.runner.run(this.stack.engine.name(), ['rm', '-f', container], {
+          cwd: this.root,
+          env: this.env,
+        });
+      }
+      rmSync(zip, { force: true });
       this.must('python3', [
         '-I',
         '-m',
         'zipfile',
         '-c',
         zip,
-        join(this.root, 'backend/dist', service),
+        ...this.entries(files),
       ]);
-      this.zipped.add(service);
+      rmSync(files, { recursive: true, force: true });
+      this.must('curl', [
+        '-fsS',
+        '-X',
+        'PUT',
+        '--data-binary',
+        `@${zip}`,
+        `${this.endpoints.hostUrl(this.endpoints.emulatorOf('s3'), this.stack.ports())}/${this.artifactsBucket}/${key}`,
+      ]);
+      rmSync(zip, { force: true });
+      this.published.add(key);
     }
-    return zip;
+    return { s3_bucket: this.artifactsBucket, s3_key: key };
+  }
+
+  /**
+   * The top-level entries of a folder, so a zip of them has the files at its root.
+   * @param {string} folder Folder.
+   * @returns {string[]} Absolute paths.
+   */
+  entries(folder) {
+    return readdirSync(folder)
+      .sort()
+      .map((entry) => join(folder, entry));
   }
 
   /**

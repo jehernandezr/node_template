@@ -1,55 +1,45 @@
 {
-  "$comment": "What the simulated deploy changes in the service-base environment of each service so it runs on the emulator network: the data plane is the emulator PostgreSQL and Valkey (no RDS Proxy, IAM tokens or TLS), internal calls use HMAC (no VPC Lattice), telemetry is off (no OpenObserve), and the AWS SDK goes to the emulators. Every other variable comes from the service-base outputs unchanged.",
+  "$comment": "What the simulated deploy changes so each service runs on the emulator network. Every other variable comes from the service-base outputs unchanged: the IAM database authentication with the owner, app and reader roles, the shard placement, the Valkey key prefix and the OTLP headers secret. hosts maps the endpoints the data stack outputs to the containers that stand for them. terraform lists the stack variables the deploy changes from the dev values.",
   "environment": {
     "AUTH_JWKS_URL": "http://identity:3000/v1/auth/jwks",
     "AWS_REGION": "us-east-1",
-    "DB_AUTH": "password",
-    "DB_CATALOG_INSTANCE": "main",
-    "DB_INSTANCES": "{\"main\":{\"primary\":{\"host\":\"postgres\",\"port\":5432}}}",
     "DB_SSL": "false",
-    "DB_USER": "platform",
     "INTERNAL_API_AUTH": "hmac",
     "INTERNAL_API_SIGNER": "hmac",
-    "OTEL_SDK_DISABLED": "true",
     "VALKEY_AUTH": "none",
-    "VALKEY_HOST": "valkey",
-    "VALKEY_PORT": "6379",
     "VALKEY_TLS": "false"
   },
   "removed": [
-    "DB_READER_USER",
     "INTERNAL_API_ROLE_PREFIX",
     "INTERNAL_API_SIGV4_SERVICE",
-    "OTEL_EXPORTER_OTLP_ENDPOINT",
-    "OTEL_EXPORTER_OTLP_HEADERS",
-    "OTEL_TRACES_SAMPLER",
-    "OTEL_TRACES_SAMPLER_ARG",
     "VALKEY_CACHE_NAME",
     "VALKEY_USER"
   ],
+  "hosts": {
+    "proxy_endpoint": "postgres",
+    "reader_endpoints": "postgres-replica",
+    "otlp": "http://openobserve:5080"
+  },
+  "terraform": {
+    "data": {
+      "db_read_replica_count": "1"
+    }
+  },
   "reasons": {
     "AUTH_JWKS_URL": "Identity answers on the emulator network, not behind CloudFront.",
     "AWS_REGION": "The emulators answer in us-east-1.",
-    "DB_AUTH": "The emulator PostgreSQL has no IAM authentication.",
-    "DB_CATALOG_INSTANCE": "One emulator instance, named as in the shard directory rows the deploy writes.",
-    "DB_INSTANCES": "The emulator PostgreSQL replaces RDS Proxy and the replicas.",
-    "DB_SSL": "The emulator PostgreSQL has no TLS.",
-    "DB_USER": "The emulator PostgreSQL has one superuser; the data stack bootstrap that creates the service roles does not run.",
+    "DB_SSL": "The emulator PostgreSQL has no TLS; it accepts the IAM tokens of the service roles as RDS Proxy and the replicas do.",
     "INTERNAL_API_AUTH": "No VPC Lattice verifies the caller on the emulator network.",
     "INTERNAL_API_SIGNER": "No VPC Lattice verifies SigV4 on the emulator network.",
-    "OTEL_SDK_DISABLED": "No OpenObserve runs on the emulator.",
     "VALKEY_AUTH": "The emulator Valkey has no ElastiCache IAM authentication.",
-    "VALKEY_HOST": "The emulator Valkey replaces the serverless cache.",
-    "VALKEY_PORT": "The port of the emulator Valkey.",
     "VALKEY_TLS": "The emulator Valkey has no TLS.",
-    "DB_READER_USER": "There are no replicas and no reader role.",
     "INTERNAL_API_ROLE_PREFIX": "Only SigV4 callers carry a role.",
     "INTERNAL_API_SIGV4_SERVICE": "Only the SigV4 signer reads it.",
-    "OTEL_EXPORTER_OTLP_ENDPOINT": "No OpenObserve runs on the emulator.",
-    "OTEL_EXPORTER_OTLP_HEADERS": "No OpenObserve runs on the emulator.",
-    "OTEL_TRACES_SAMPLER": "Telemetry is off.",
-    "OTEL_TRACES_SAMPLER_ARG": "Telemetry is off.",
     "VALKEY_CACHE_NAME": "Only the IAM token of a serverless cache reads it.",
-    "VALKEY_USER": "The emulator Valkey uses its default user."
+    "VALKEY_USER": "The emulator Valkey uses its default user.",
+    "proxy_endpoint": "The PostgreSQL primary stands for the RDS instance behind its proxy.",
+    "reader_endpoints": "The streaming replica stands for every read replica.",
+    "otlp": "OpenObserve answers on the emulator network instead of behind the internal load balancer; the path keeps the organization.",
+    "db_read_replica_count": "dev declares no replica; one is applied so the reader role and the replica reads run."
   }
 }

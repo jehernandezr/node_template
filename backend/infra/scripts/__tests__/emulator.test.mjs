@@ -426,6 +426,50 @@ describe('EmulatorEndpoints', () => {
 });
 
 describe('EmulatorTerraform', () => {
+  it('ignores what the emulator does not read back, after the ignore_changes a resource declares', () => {
+    const target = join(folder(), 'terraform');
+    const terraform = new EmulatorTerraform({
+      root: ROOT,
+      endpoints: new EmulatorEndpoints(ROOT),
+      ports: PORTS,
+    });
+
+    terraform.prepare(target);
+
+    const fargate = readFileSync(
+      join(
+        target,
+        'modules',
+        'service-fargate',
+        EmulatorTerraform.DRIFT_OVERRIDE,
+      ),
+      'utf8',
+    );
+    assert.match(
+      fargate,
+      /resource "aws_ecs_service" "this" \{\n {2}lifecycle \{\n {4}ignore_changes = \[desired_count, capacity_provider_strategy\]/,
+    );
+    assert.match(
+      fargate,
+      /resource "aws_vpc_security_group_ingress_rule" "[a-z_]+" \{\n {2}lifecycle \{\n {4}ignore_changes = \[description, referenced_security_group_id\]/,
+    );
+    for (const [type, entry] of Object.entries(terraform.drift)) {
+      assert.ok(entry.ignore.length > 0 && entry.reason !== '', type);
+    }
+    assert.equal(
+      existsSync(
+        join(
+          ROOT,
+          EmulatorTerraform.SOURCE,
+          'modules',
+          'service-fargate',
+          EmulatorTerraform.DRIFT_OVERRIDE,
+        ),
+      ),
+      false,
+    );
+  });
+
   it('copies the tree with a provider override in each stack and the emulator overrides, leaving the source alone', () => {
     const target = join(folder(), 'terraform');
     const terraform = new EmulatorTerraform({
