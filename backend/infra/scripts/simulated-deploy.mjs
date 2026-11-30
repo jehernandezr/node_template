@@ -478,7 +478,7 @@ export class SimulatedDeploy {
     );
     try {
       this.log(
-        `== database bootstrap: ${this.must('python3', ['-I', join(this.root, SimulatedDeploy.DB_BOOTSTRAP), request]).trim()}`,
+        `== database bootstrap: ${this.must('python3', ['-B', '-I', join(this.root, SimulatedDeploy.DB_BOOTSTRAP), request]).trim()}`,
       );
     } finally {
       rmSync(request, { force: true });

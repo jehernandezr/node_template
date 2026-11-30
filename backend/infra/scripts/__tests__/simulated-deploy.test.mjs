@@ -354,6 +354,15 @@ describe('SimulatedDeploy', () => {
 
     deploy.run();
 
+    assert.ok(
+      commands
+        .lines()
+        .some(
+          (line) =>
+            line.startsWith('python3 -B -I ') &&
+            line.includes('emulator_db_bootstrap.py'),
+        ),
+    );
     assert.deepEqual(request.event.extensions, ['pg_stat_statements']);
     assert.deepEqual(request.passwords, { tasks_app: 'from-the-user-secret' });
     assert.equal(request.master.username, 'platform');
