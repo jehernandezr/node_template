@@ -2,12 +2,13 @@
 
 Use this once per AWS account (`dev`, `staging`, `prod`), before the pipeline can deploy to it. It creates the Terraform state bucket and applies the account's `global` stack: the GitHub OIDC provider and roles, one ECR repository per service, the artifacts bucket, the environment's hosted zone and the CloudFront certificate ([ADR 0042](../adr/0042-region-and-catalog-model.md), [ADR 0043](../adr/0043-deploy-migrations-and-rollback.md)). The steps create IAM roles, so a person with the account's admin session runs them.
 
-The template is not deployed to AWS in F12: this runbook is for the optional real deploy of the backlog. To rehearse the whole deploy without an account, use the simulated deploy of [AWS emulator](emulator.md).
+The template is not deployed to AWS in F12: this runbook is for the optional real deploy of the backlog, and every F12 cycle keeps it current. To rehearse the whole deploy without an account, use the simulated deploy of [AWS emulator](emulator.md). The emulator proves the logic and replaces none of these steps ([ADR 0050](../adr/0050-real-deploy-readiness-after-the-simulated-deploy.md)).
 
 Do `dev` first, then `staging` and `prod`. `staging` and `prod` can only promote artifacts from `dev` after their own `global` stack exists and `dev` lists them (step 6).
 
 ## Before you start
 
+- The correction cycles C1 to C5 of the [F12 plan](../plan/f12-infra-and-deployment.md#correction-cycles-2026-11-29-verdict) are merged (prerequisite P10). Until then a real deploy stops or is exposed: the public Lambda path forwards the Lattice identity header (C1), the deploy role cannot apply the stacks and its boundary does not bind the roles it creates (C2), the services cannot use the serverless cache (C3), TLS to the data stores is not forced (C4), and no step writes `shard_instances` (C5).
 - The account exists and you have an IAM Identity Center admin profile for it on this machine (`<env>-admin`). No access key is stored.
 - Terraform from `backend/infra/terraform/.terraform-version`, the AWS CLI v2 and Node from `.nvmrc`.
 - The apex domain is registered and its public hosted zone exists in the `prod` account.
@@ -15,7 +16,7 @@ Do `dev` first, then `staging` and `prod`. `staging` and `prod` can only promote
 - In `backend/infra/terraform/environments/<env>/global/terraform.tfvars`:
   - `github_repository` is the repository that deploys, `owner/name`.
   - `services` lists the directories under `environments/<env>/services` (a test checks this).
-  - `deploy_policy_arns` lists what Terraform may create in the account. Without it the deploy role only reaches the state and the artifacts.
+  - `deploy_policy_arns` lists what Terraform may create in the account. Without it the deploy role only reaches the state and the artifacts. C2 replaces this: `global` creates the deploy policy, limited to `name_prefix`, and the variable becomes an optional extra.
   - If the account already has a GitHub OIDC provider, `oidc_existing_provider_arn` holds its ARN; otherwise the stack creates it.
 - The state bucket name in `environments/<env>/global/backend.tfvars` is free in S3. Bucket names are global, so change `name_prefix` in `common.tfvars` and the bucket names of every stack of the environment if it is taken.
 
@@ -83,3 +84,22 @@ Do `dev` first, then `staging` and `prod`. `staging` and `prod` can only promote
 - In `dev` and `staging`, `dig NS <env>.<domain>` returns the zone's name servers.
 - `aws acm describe-certificate --region us-east-1 --certificate-arn "$(terraform -chdir=backend/infra/terraform/stacks/global output -raw cloudfront_certificate_arn)"` shows `ISSUED`.
 - The GitHub environment has the variables of step 5.
+
+## What only a real account checks
+
+The simulated deploy and the staging rehearsal of F12-21 run the order, the one-off tasks, the digests, the rollback and the restore on the emulator. They cannot check the items below. Check each on the first `dev` deploy, and record a failure as an issue before promoting to `staging`.
+
+| Check                                                                   | How                                                                                                                                                    |
+| ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| The deploy policy and its boundary allow every action of every stack    | The first `global` apply and the first `dev` deploy end without `AccessDenied`. A denied action is added to the reviewed action list and its test (C2) |
+| The OIDC trusts                                                         | `deploy.yml` assumes the deploy role only from `main` in the `<env>` environment; a run from another branch is refused                                 |
+| Approvals                                                               | A `staging` deploy waits for its reviewer after the preview                                                                                            |
+| VPC Lattice with SigV4                                                  | `deploy-smoke` passes, so identity reached notifications through Lattice; a call from a role outside the auth policy gets 403                          |
+| The Lattice identity header on the public path                          | A public request to `/internal/operations/<id>` with `x-amzn-lattice-identity` gets 404 or 401                                                         |
+| IAM authentication and the ACL of the serverless cache, in cluster mode | No service reports Valkey as `degraded` on `HealthRoute.Ready`; a key outside its prefix fails with `NOPERM`                                           |
+| The RDS CA chain                                                        | A service connects to RDS Proxy and to a replica with `DB_SSL=true`; `psql "sslmode=disable"` is refused                                               |
+| `CloudFront-Viewer-Address`                                             | A request that sends its own value sees it overwritten in the access log                                                                               |
+| WAF and X-Origin-Verify                                                 | A request straight to the HTTP API or to the real-time ALB, without the header, is refused                                                             |
+| Alarms and telemetry                                                    | Each alarm of the catalog has data, the Valkey memory alarm has its `clusterId` dimension, and a span reaches OpenObserve                              |
+| Point-in-time restore                                                   | The restore drill of [restore-drill.md](restore-drill.md) in `staging`                                                                                 |
+| SES                                                                     | Mail to the smoke account reaches the mailbox simulator; production access is granted in `staging`                                                     |
