@@ -41,7 +41,7 @@ Numbers are not reused. File names use kebab-case and are in English.
 | 0018   | [Microfrontend contract](0018-microfrontend-contract.md)                                                              | Accepted                                 |
 | 0019   | [CI and toolchain](0019-ci-and-toolchain.md)                                                                          | Amended by ADR 0043                      |
 | 0020   | [Terraform by stacks and API runtime chosen per service](0020-terraform-stacks-and-runtime-per-service.md)            | Amended by ADR 0039 to 0043 and 0045     |
-| 0021   | [Valkey as the adapter for cache, routing, Bloom and invalidation](0021-valkey-adapter.md)                            | Amended by ADR 0040 and 0044             |
+| 0021   | [Valkey as the adapter for cache, routing, Bloom and invalidation](0021-valkey-adapter.md)                            | Amended by ADR 0040, 0044 and 0050       |
 | 0022   | [Token verification and shared revocation state](0022-token-verification-shared-revocation-state.md)                  | Accepted                                 |
 | 0023   | [Routing identity data across shards](0023-identity-data-routing.md)                                                  | Amended by ADR 0029 and 0037             |
 | 0024   | [Persistence on TypeORM with sharding and persistent sagas](0024-typeorm-persistence-sharding-persistent-sagas.md)    | Amended by ADR 0031, 0037, 0041 and 0043 |
@@ -62,11 +62,12 @@ Numbers are not reused. File names use kebab-case and are in English.
 | 0039   | [Runtime matrix per service](0039-runtime-matrix-per-service.md)                                                      | Accepted                                 |
 | 0040   | [Internal routing and authentication per runtime](0040-internal-routing-and-authentication.md)                        | Accepted                                 |
 | 0041   | [Secrets inventory and database credentials](0041-secrets-and-database-credentials.md)                                | Accepted                                 |
-| 0042   | [Region and catalog model for F12](0042-region-and-catalog-model.md)                                                  | Accepted                                 |
-| 0043   | [Deploy, migrations and rollback](0043-deploy-migrations-and-rollback.md)                                             | Accepted                                 |
+| 0042   | [Region and catalog model for F12](0042-region-and-catalog-model.md)                                                  | Amended by ADR 0050                      |
+| 0043   | [Deploy, migrations and rollback](0043-deploy-migrations-and-rollback.md)                                             | Amended by ADR 0050                      |
 | 0044   | [Valkey failure policy](0044-valkey-failure-policy.md)                                                                | Accepted                                 |
 | 0045   | [Edge, domains and real time](0045-edge-domains-and-real-time.md)                                                     | Accepted                                 |
 | 0046   | [Providers per environment and telemetry in AWS](0046-providers-and-telemetry-per-environment.md)                     | Accepted                                 |
 | 0047   | [Shared test servers, rule guards and impact review](0047-shared-test-servers-rule-guards-and-impact-review.md)       | Accepted                                 |
 | 0048   | [Service name forms](0048-service-name-forms.md)                                                                      | Accepted                                 |
-| 0049   | [AWS emulator stack and simulated deploy](0049-aws-emulator-stack-and-simulated-deploy.md)                            | Accepted                                 |
+| 0049   | [AWS emulator stack and simulated deploy](0049-aws-emulator-stack-and-simulated-deploy.md)                            | Amended by ADR 0050                      |
+| 0050   | [Real-deploy readiness after the simulated deploy](0050-real-deploy-readiness-after-the-simulated-deploy.md)          | Accepted                                 |
