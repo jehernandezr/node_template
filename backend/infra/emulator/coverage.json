@@ -77,11 +77,11 @@
     },
     "aws_db_instance": {
       "coverage": "api",
-      "reason": "Moto records the instance, its replica and the proxy; the emulator PostgreSQL primary and its streaming replica serve the databases."
+      "reason": "Moto records the instance and its replica without Performance Insights (drift.json); the emulator PostgreSQL primary and its streaming replica serve the databases."
     },
     "aws_db_parameter_group": {
       "coverage": "api",
-      "reason": "Moto records the instance, its replica and the proxy; the emulator PostgreSQL primary and its streaming replica serve the databases."
+      "reason": "Moto records the group without its parameters (drift.json); the emulator PostgreSQL runs with its own settings."
     },
     "aws_db_proxy": {
       "coverage": "api",
@@ -204,7 +204,7 @@
     },
     "aws_lambda_function": {
       "coverage": "emulated",
-      "reason": "LocalStack runs the function in a container of the engine in the full profile; the tasks API of dev serves the smoke suite through it."
+      "reason": "LocalStack runs the function in a container of the engine in the full profile, without its VPC configuration (drift.json); the tasks API of dev serves the smoke suite through it."
     },
     "aws_lambda_invocation": {
       "coverage": "skipped",
@@ -359,7 +359,7 @@
     },
     "aws_sqs_queue_redrive_allow_policy": {
       "coverage": "emulated",
-      "reason": "LocalStack stores it with the dead letter queue."
+      "reason": "LocalStack stores it with the dead letter queue; the destroy forgets it, since LocalStack reads a cleared policy back as empty (drift.json)."
     },
     "aws_subnet": {
       "coverage": "api",
@@ -387,7 +387,7 @@
     },
     "aws_vpclattice_listener": {
       "coverage": "api",
-      "reason": "Moto records it; internal calls go straight over the emulator network with HMAC."
+      "reason": "Moto records it, without a delete, so the destroy forgets it (drift.json); internal calls go straight over the emulator network with HMAC."
     },
     "aws_vpclattice_listener_rule": {
       "coverage": "skipped",
@@ -396,15 +396,15 @@
     },
     "aws_vpclattice_service": {
       "coverage": "api",
-      "reason": "Moto records it; internal calls go straight over the emulator network with HMAC."
+      "reason": "Moto records it, without a delete, so the destroy forgets it (drift.json); internal calls go straight over the emulator network with HMAC."
     },
     "aws_vpclattice_service_network": {
       "coverage": "api",
-      "reason": "Moto records it; internal calls go straight over the emulator network with HMAC."
+      "reason": "Moto records it, without a delete, so the destroy forgets it (drift.json); internal calls go straight over the emulator network with HMAC."
     },
     "aws_vpclattice_service_network_service_association": {
       "coverage": "api",
-      "reason": "Moto records it; internal calls go straight over the emulator network with HMAC."
+      "reason": "Moto records it, without a delete, so the destroy forgets it (drift.json); internal calls go straight over the emulator network with HMAC."
     },
     "aws_vpclattice_service_network_vpc_association": {
       "coverage": "skipped",
@@ -413,7 +413,7 @@
     },
     "aws_vpclattice_target_group": {
       "coverage": "api",
-      "reason": "Moto records it; internal calls go straight over the emulator network with HMAC."
+      "reason": "Moto records it, without a delete, so the destroy forgets it (drift.json); internal calls go straight over the emulator network with HMAC."
     },
     "aws_vpclattice_target_group_attachment": {
       "coverage": "skipped",
