@@ -4,7 +4,7 @@ import type { CachePort } from './cache-port.js';
 import { CacheInvalidArgumentError } from './errors/cache-invalid-argument.error.js';
 import { CacheKeyTooLongError } from './errors/cache-key-too-long.error.js';
 import { CacheGuard } from './errors/cache-guard.js';
-import type { VersionedKeyspaceOptions } from './versioned-keyspace.options.js';
+import type { VersionedKeyspaceOptions } from './versioned-keyspace-options.js';
 
 /**
  * Builds cache keys that carry a version token per namespace.

@@ -20,6 +20,7 @@ import { ClaimKeeper } from '../server/claim-keeper.js';
 import { CompensationTombstones } from '../server/compensation-tombstones.js';
 import { IdempotencyGate } from '../server/idempotency-gate.js';
 import { InternalRouter } from '../server/internal-router.js';
+import { LatticeEntries } from '../server/lattice-entries.js';
 import { OperationDispatcher } from '../server/operation-dispatcher.js';
 import { ProcessedOperationRetentionJob } from '../server/processed-operation-retention-job.js';
 import { ProcessedOperationStore } from '../server/processed-operation-store.js';
@@ -158,11 +159,20 @@ export class InternalApiServerProviders {
   private static edge(): Provider[] {
     return [
       { provide: CallMetaReader, useFactory: () => new CallMetaReader() },
+      { provide: LatticeEntries, useFactory: () => new LatticeEntries() },
       {
         provide: InternalCallAuthenticator,
-        useFactory: (options: InternalApiModuleOptions, clock: Clock) =>
-          InternalApiServerProviders.authenticator(options.http, clock),
-        inject: [INTERNAL_API_OPTIONS, Clock],
+        useFactory: (
+          options: InternalApiModuleOptions,
+          clock: Clock,
+          logger: LoggerPort | undefined,
+        ) =>
+          InternalApiServerProviders.authenticator(options.http, clock, logger),
+        inject: [
+          INTERNAL_API_OPTIONS,
+          Clock,
+          InternalApiOptionalDependency.LOGGER,
+        ],
       },
     ];
   }
@@ -171,6 +181,7 @@ export class InternalApiServerProviders {
   private static authenticator(
     http: InternalApiHttpOptions | undefined,
     clock: Clock,
+    logger: LoggerPort | undefined,
   ): InternalCallAuthenticator {
     if (http === undefined) {
       return new DenyAllInternalCallAuthenticator();
@@ -191,6 +202,7 @@ export class InternalApiServerProviders {
       ],
       clock,
       http.signatureWindowMs,
+      logger,
     );
   }
 

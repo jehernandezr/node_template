@@ -17,6 +17,7 @@ export * from './pipeline-request.js';
 export * from './endpoint.guard.js';
 export * from './endpoint-context.interceptor.js';
 export * from './contract-output.interceptor.js';
+export * from './contract-output-mode.enum.js';
 export * from './problem-details.filter.js';
 export * from './security-headers.middleware.js';
 export * from './origin-policy.middleware.js';

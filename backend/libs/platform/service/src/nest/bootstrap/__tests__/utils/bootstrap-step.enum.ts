@@ -2,4 +2,5 @@
 export enum BootstrapStep {
   Configure = 'configure',
   Listen = 'listen',
+  Close = 'close',
 }

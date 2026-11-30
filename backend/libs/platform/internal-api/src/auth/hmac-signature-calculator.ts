@@ -7,13 +7,16 @@ import type { SignableRequest } from './signable-request.js';
  * Computes the HMAC-SHA256 signature of a call. The signer and the authenticator
  * share it so they cannot diverge.
  *
- * The signed text joins, separated by newlines: method, path, instant,
+ * The signed text joins, separated by newlines: the format version, method, path, instant,
  * body hash and the headers that change the meaning of the call
  * (tenant, actor, idempotency key and deadline). A missing header counts as
  * empty text. `traceparent` is not signed: the HTTP instrumentation of the
  * caller replaces it with its own span after the call is signed.
  */
 export class HmacSignatureCalculator {
+  /** Format version of the signed text. A change of the text needs a new version. */
+  static readonly FORMAT_VERSION = '2';
+
   private static readonly SIGNED_HEADERS: readonly InternalHeader[] = [
     InternalHeader.TenantId,
     InternalHeader.ActorId,
@@ -37,6 +40,7 @@ export class HmacSignatureCalculator {
 
   private signedText(request: SignableRequest, timestampMs: number): string {
     return [
+      HmacSignatureCalculator.FORMAT_VERSION,
       request.method,
       request.path,
       String(timestampMs),

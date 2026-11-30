@@ -1,6 +1,7 @@
 import type { DynamicModule, NestApplicationOptions } from '@nestjs/common';
 import type { ServiceDefinition } from '../../service-definition.js';
 import { ServiceDefinitionValidator } from '../../service-definition-validator.js';
+import { LatticeTargetServer } from '../runtime/lattice-target-server.js';
 import { QueueConsumption } from '../runtime/queue-consumption.enum.js';
 import { ServiceHostModule } from '../runtime/service-host.module.js';
 import { NestServiceApplicationFactory } from './nest-service-application-factory.js';
@@ -24,7 +25,9 @@ export class ServiceBootstrap {
 
   /**
    * Process with an HTTP server: creates the application with `ServiceHostModule`, listens and stops on SIGTERM or
-   * SIGINT, draining the requests in flight before anything they use closes.
+   * SIGINT, draining the requests in flight before anything they use closes. With `http.latticePort` it also listens on
+   * the Lattice target port, on the same host. When the configuration or a `listen` fails, the application is closed
+   * before the error propagates.
    * @param definition Service definition.
    * @param options HTTP and shutdown options.
    * @returns The running service.
@@ -39,17 +42,31 @@ export class ServiceBootstrap {
       options.http?.adapter,
       ServiceBootstrap.NEST_OPTIONS,
     );
-    await options.http?.configurer?.configure(app);
-    await app.listen(
-      options.http?.port ?? ServiceBootstrap.DEFAULT_PORT,
-      options.http?.host ?? ServiceBootstrap.DEFAULT_HOST,
-    );
+    const hostname = options.http?.host ?? ServiceBootstrap.DEFAULT_HOST;
+    const latticePort = options.http?.latticePort;
+    let latticeAddress: ServiceAddress | undefined;
+    try {
+      await options.http?.configurer?.configure(app);
+      await app.listen(
+        options.http?.port ?? ServiceBootstrap.DEFAULT_PORT,
+        hostname,
+      );
+      if (latticePort !== undefined) {
+        latticeAddress = await app
+          .get(LatticeTargetServer)
+          .listen(latticePort, hostname);
+      }
+    } catch (error) {
+      await app.close();
+      throw error;
+    }
     return new RunningService(
       definition.name,
       app,
       options.shutdownGraceMs ?? ServiceBootstrap.DEFAULT_GRACE_MS,
       ServiceBootstrap.addressOf(app.getHttpServer()),
       ServiceBootstrap.termination(options),
+      latticeAddress,
     );
   }
 

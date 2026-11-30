@@ -10,6 +10,7 @@ export class ApiGatewayEventBuilder {
     cookies?: string[];
     requestContext: {
       requestId: string;
+      domainName?: string;
       http: { method: string; sourceIp?: string };
     };
     body?: string;
@@ -33,6 +34,22 @@ export class ApiGatewayEventBuilder {
     rawPath = '/greeting',
   ): ApiGatewayEventBuilder {
     return new ApiGatewayEventBuilder(method, rawPath);
+  }
+
+  /**
+   * Starts a request as a Lambda function URL delivers it: payload format 2.0 on the `lambda-url` domain.
+   * @param method HTTP method.
+   * @param rawPath Request path.
+   * @returns The builder.
+   */
+  static aFunctionUrlRequest(
+    method = 'GET',
+    rawPath = '/greeting',
+  ): ApiGatewayEventBuilder {
+    const builder = new ApiGatewayEventBuilder(method, rawPath);
+    builder.event.requestContext.domainName =
+      'abcdefghijklmnopqrstuvwxyz012345.lambda-url.us-east-1.on.aws';
+    return builder;
   }
 
   withQuery(rawQueryString: string): this {

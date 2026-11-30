@@ -40,6 +40,7 @@ Sources: `service-base` is the shared environment of the service or the environm
 | `INTERNAL_API_SHARED_SECRET_PREVIOUS` | optional | schema default | - | - |
 | `INTERNAL_API_SIGNER` | optional | service-base | all | dev, staging, prod |
 | `INTERNAL_API_SIGV4_SERVICE` | optional | service-base | all | dev, staging, prod |
+| `LATTICE_PORT` | - | service | api | dev, staging, prod |
 | `LOG_DEBUG_CONTEXTS` | optional | schema default | - | - |
 | `LOG_LEVEL` | optional | schema default | - | - |
 | `LOG_SAMPLE_RATE` | optional | schema default | - | - |
@@ -118,6 +119,7 @@ Sources: `service-base` is the shared environment of the service or the environm
 | `INTERNAL_API_SHARED_SECRET_PREVIOUS` | optional | schema default | - | - |
 | `INTERNAL_API_SIGNER` | optional | service-base | all | dev, staging, prod |
 | `INTERNAL_API_SIGV4_SERVICE` | optional | service-base | all | dev, staging, prod |
+| `LATTICE_PORT` | - | service | api | dev, staging, prod |
 | `LOG_DEBUG_CONTEXTS` | optional | schema default | - | - |
 | `LOG_LEVEL` | optional | schema default | - | - |
 | `LOG_SAMPLE_RATE` | optional | schema default | - | - |
@@ -186,6 +188,7 @@ Sources: `service-base` is the shared environment of the service or the environm
 | `INTERNAL_API_SHARED_SECRET_PREVIOUS` | optional | schema default | - | - |
 | `INTERNAL_API_SIGNER` | optional | service-base | all | dev, staging, prod |
 | `INTERNAL_API_SIGV4_SERVICE` | optional | service-base | all | dev, staging, prod |
+| `LATTICE_PORT` | - | service | api | dev, staging, prod |
 | `LOG_DEBUG_CONTEXTS` | optional | schema default | - | - |
 | `LOG_LEVEL` | optional | schema default | - | - |
 | `LOG_SAMPLE_RATE` | optional | schema default | - | - |
@@ -258,6 +261,7 @@ Sources: `service-base` is the shared environment of the service or the environm
 | `INTERNAL_API_SHARED_SECRET_PREVIOUS` | optional | schema default | - | - |
 | `INTERNAL_API_SIGNER` | optional | service-base | all | dev, staging, prod |
 | `INTERNAL_API_SIGV4_SERVICE` | optional | service-base | all | dev, staging, prod |
+| `LATTICE_PORT` | - | service | api | dev, staging, prod |
 | `LOG_DEBUG_CONTEXTS` | optional | schema default | - | - |
 | `LOG_LEVEL` | optional | schema default | - | - |
 | `LOG_SAMPLE_RATE` | optional | schema default | - | - |
@@ -325,6 +329,7 @@ Sources: `service-base` is the shared environment of the service or the environm
 | `INTERNAL_API_SHARED_SECRET_PREVIOUS` | optional | schema default | - | - |
 | `INTERNAL_API_SIGNER` | optional | service-base | all | dev, staging, prod |
 | `INTERNAL_API_SIGV4_SERVICE` | optional | service-base | all | dev, staging, prod |
+| `LATTICE_PORT` | - | service | api | staging, prod |
 | `LOG_DEBUG_CONTEXTS` | optional | schema default | - | - |
 | `LOG_LEVEL` | optional | service | api | dev |
 | `LOG_SAMPLE_RATE` | optional | schema default | - | - |

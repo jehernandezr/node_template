@@ -132,7 +132,7 @@ describe('InternalRouter', () => {
         outcome: success(),
       });
       harness.router.register(Reserve, handler);
-      const meta = harness.meta('k', { tenantId: 't-1', timeoutMs: 100 });
+      const meta = harness.meta('k', { tenantId: 't-1' });
 
       await harness.router.handle(
         'stock.reserve.v1',

@@ -79,6 +79,14 @@ run "plans_with_the_environment_values" {
   }
 
   assert {
+    condition = alltrue([
+      for rule in aws_vpc_security_group_ingress_rule.api_from_lattice :
+      rule.from_port == var.api.lattice_port && rule.to_port == var.api.lattice_port && var.api.lattice_port != var.api.container_port
+    ]) && alltrue([for group in aws_vpclattice_target_group.internal_api : group.type != "IP" || group.config[0].port == var.api.lattice_port])
+    error_message = "A Fargate API admits Lattice only on its Lattice target port, apart from the container port the internal ALB reaches, so a public request never reaches the port that trusts the identity header (ADR 0040)."
+  }
+
+  assert {
     condition     = alltrue([for group in aws_vpclattice_target_group.internal_api : can(regex("^${var.name_prefix}-[a-z0-9-]+-api-(ip|lambda)-[0-9a-f]{8}$", group.name)) && length(group.name) <= 128])
     error_message = "The Lattice target group of the API ends in its target type and the hash of the settings that force its replacement, within the 128 characters Lattice allows."
   }

@@ -5,6 +5,7 @@ export * from './client-channel.enum.js';
 export * from './client-info.js';
 export * from './client-address.js';
 export * from './http-header.enum.js';
+export * from './http-metric.enum.js';
 export * from './http-limits.js';
 export * from './http-request-view.js';
 export * from './http-response-view.js';

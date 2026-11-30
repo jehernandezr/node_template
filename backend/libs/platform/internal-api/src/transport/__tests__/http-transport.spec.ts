@@ -24,7 +24,6 @@ describe('HttpTransport', () => {
   const clock = new FixedClock(new Date('2026-01-01T00:00:00.000Z'));
   const meta = {
     idempotencyKey: 'key-1',
-    timeoutMs: 5000,
     deadline: clock.now().getTime() + 5000,
     traceparent: '00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01',
     tenantId: 'tenant-1',
@@ -32,7 +31,6 @@ describe('HttpTransport', () => {
   };
   const minimalMeta = {
     idempotencyKey: 'key-2',
-    timeoutMs: 5000,
     deadline: clock.now().getTime() + 5000,
   };
 
@@ -68,7 +66,6 @@ describe('HttpTransport', () => {
       'content-type': 'application/json',
       [InternalHeader.IdempotencyKey]: 'key-1',
       [InternalHeader.Deadline]: String(meta.deadline),
-      [InternalHeader.TimeoutMs]: '5000',
       [InternalHeader.Traceparent]: meta.traceparent,
       [InternalHeader.TenantId]: 'tenant-1',
       [InternalHeader.ActorId]: 'actor-1',

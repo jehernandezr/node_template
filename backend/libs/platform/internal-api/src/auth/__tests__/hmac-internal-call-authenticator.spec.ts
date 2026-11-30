@@ -1,4 +1,6 @@
 import { FixedClock } from '@platform/kernel/test-utils';
+import { InternalApiError } from '../../errors/internal-api-error.js';
+import { RecordingLogger } from '../../__tests__/utils/recording-logger.js';
 import { InternalApiErrorCode } from '../../errors/internal-api-error-code.enum.js';
 import { InternalHeader } from '../../transport/internal-header.enum.js';
 import { HmacInternalCallAuthenticator } from '../hmac-internal-call-authenticator.js';
@@ -96,10 +98,52 @@ describe('HmacInternalCallAuthenticator', () => {
   });
 
   it('needs at least one secret', () => {
-    expect(
-      () => new HmacInternalCallAuthenticator([], new FixedClock(START)),
-    ).toThrow('at least one secret');
+    const build = () =>
+      new HmacInternalCallAuthenticator([], new FixedClock(START));
+
+    expect(build).toThrow(InternalApiError);
+    expect(build).toThrow(
+      expect.objectContaining({
+        code: InternalApiErrorCode.InvalidConfiguration,
+      }),
+    );
   });
+
+  it.each([
+    ['another format version', '1', '1'],
+    ['no format version', undefined, 'none'],
+  ])(
+    'rejects a request signed with %s and logs both versions',
+    async (_label, version, logged) => {
+      const clock = new FixedClock(START);
+      const logger = new RecordingLogger();
+      const authenticator = new HmacInternalCallAuthenticator(
+        [SECRET],
+        clock,
+        undefined,
+        logger,
+      );
+      const request = await signed(clock);
+
+      await expect(
+        authenticator.authenticate({
+          ...request,
+          headers: {
+            ...request.headers,
+            [InternalHeader.SignatureVersion]: version,
+          },
+        }),
+      ).rejects.toMatchObject({
+        code: InternalApiErrorCode.Unauthenticated,
+      });
+      expect(logger.warnings).toEqual([
+        {
+          message: 'internal call signed with another HMAC format version',
+          fields: { receivedVersion: logged, expectedVersion: '2' },
+        },
+      ]);
+    },
+  );
 
   it.each([
     [

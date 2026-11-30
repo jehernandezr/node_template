@@ -7,7 +7,7 @@ import {
   ConsecutiveCircuitBreaker,
 } from '@platform/resilience';
 import type { ValkeyCircuitListener } from './valkey-circuit-listener.js';
-import type { ValkeyCircuitOptions } from './valkey-circuit.options.js';
+import type { ValkeyCircuitOptions } from './valkey-circuit-options.js';
 import { ValkeyUnavailableError } from './valkey-unavailable.error.js';
 
 /**

@@ -113,7 +113,7 @@ run "the_task_runs_with_the_roles_and_log_group_it_is_given" {
   }
 }
 
-run "registers_the_tasks_in_the_lattice_target_group_on_the_named_port" {
+run "registers_the_tasks_in_the_lattice_target_group_on_the_lattice_port" {
   command = plan
 
   variables {
@@ -121,18 +121,45 @@ run "registers_the_tasks_in_the_lattice_target_group_on_the_named_port" {
     lattice = {
       target_group_arn        = "arn:aws:vpc-lattice:us-east-1:123456789012:targetgroup/tg-0123"
       infrastructure_role_arn = "arn:aws:iam::123456789012:role/nt-dev-ecs-lattice"
+      container_port          = 3001
     }
   }
 
   assert {
-    condition     = jsondecode(aws_ecs_task_definition.this.container_definitions)[0].portMappings[0].name == one(aws_ecs_service.this.vpc_lattice_configurations).port_name
-    error_message = "ECS registers the container port Lattice reaches by its name."
+    condition = one([
+      for mapping in jsondecode(aws_ecs_task_definition.this.container_definitions)[0].portMappings : mapping.containerPort
+      if mapping.name == one(aws_ecs_service.this.vpc_lattice_configurations).port_name
+    ]) == 3001
+    error_message = "ECS registers the Lattice target port, not the container port the ALB reaches, by its name."
+  }
+
+  assert {
+    condition = contains(
+      jsondecode(aws_ecs_task_definition.this.container_definitions)[0].environment,
+      { name = "LATTICE_PORT", value = "3001" },
+    )
+    error_message = "The app listens for Lattice on the port it reads from LATTICE_PORT."
   }
 
   assert {
     condition     = one(aws_ecs_service.this.vpc_lattice_configurations).target_group_arn == "arn:aws:vpc-lattice:us-east-1:123456789012:targetgroup/tg-0123" && one(aws_ecs_service.this.vpc_lattice_configurations).role_arn == "arn:aws:iam::123456789012:role/nt-dev-ecs-lattice"
     error_message = "The tasks join the given target group through the ECS infrastructure role."
   }
+}
+
+run "rejects_a_lattice_port_equal_to_the_container_port" {
+  command = plan
+
+  variables {
+    container_port = 3000
+    lattice = {
+      target_group_arn        = "arn:aws:vpc-lattice:us-east-1:123456789012:targetgroup/tg-0123"
+      infrastructure_role_arn = "arn:aws:iam::123456789012:role/nt-dev-ecs-lattice"
+      container_port          = 3000
+    }
+  }
+
+  expect_failures = [terraform_data.input_check]
 }
 
 run "registers_nothing_in_lattice_by_default" {
@@ -145,6 +172,11 @@ run "registers_nothing_in_lattice_by_default" {
   assert {
     condition     = length(aws_ecs_service.this.vpc_lattice_configurations) == 0
     error_message = "Without lattice the service joins no Lattice target group."
+  }
+
+  assert {
+    condition     = length(jsondecode(aws_ecs_task_definition.this.container_definitions)[0].portMappings) == 1 && !contains([for variable in jsondecode(aws_ecs_task_definition.this.container_definitions)[0].environment : variable.name], "LATTICE_PORT")
+    error_message = "Without lattice the container maps one port and has no LATTICE_PORT."
   }
 }
 

@@ -17,7 +17,6 @@ class NamedTransport extends Transport {
 const meta: CallMeta = {
   idempotencyKey: 'key-1',
   deadline: Date.now() + 1000,
-  timeoutMs: 1000,
 };
 
 describe('LocalFirstTransport', () => {

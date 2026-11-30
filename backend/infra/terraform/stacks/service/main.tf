@@ -190,6 +190,7 @@ module "api_fargate" {
   lattice = {
     target_group_arn        = aws_vpclattice_target_group.internal_api[0].arn
     infrastructure_role_arn = try(local.platform.lattice.ecs_infrastructure_role, "")
+    container_port          = var.api.lattice_port
   }
 
   depends_on = [terraform_data.service_check]

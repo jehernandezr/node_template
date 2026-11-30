@@ -1,6 +1,6 @@
 import { ClaimKeeper } from '../../claim-keeper.js';
 import { CompensationTombstones } from '../../compensation-tombstones.js';
-import type { ClaimKeeperOptions } from '../../claim-keeper.options.js';
+import type { ClaimKeeperOptions } from '../../claim-keeper-options.js';
 import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
 import {
   Redactor,
@@ -109,7 +109,6 @@ export class ServerHarness {
   meta(idempotencyKey: string, overrides: Partial<CallMeta> = {}): CallMeta {
     return {
       idempotencyKey,
-      timeoutMs: 1000,
       deadline: this.clock.now().getTime() + 1000,
       ...overrides,
     };

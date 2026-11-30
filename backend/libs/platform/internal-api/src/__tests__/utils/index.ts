@@ -9,3 +9,4 @@ export {
   type SignerContractSubject,
 } from './internal-request-signer-contract.js';
 export { RecordingRequestSigner } from './recording-request-signer.js';
+export { RecordingLogger, type RecordedLog } from './recording-logger.js';

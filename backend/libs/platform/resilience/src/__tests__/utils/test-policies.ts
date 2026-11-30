@@ -6,7 +6,7 @@ import { BackoffStrategy, RetryPolicy } from '@platform/primitives';
 import { PolicyName } from '../../policy/policy-name.js';
 import type { ResiliencePolicyConfig } from '../../policy/resilience-policy-config.js';
 import { ResilienceRegistry } from '../../resilience-registry.js';
-import type { ResilienceRegistryOptions } from '../../resilience-registry.options.js';
+import type { ResilienceRegistryOptions } from '../../resilience-registry-options.js';
 
 /** Policies and registries that the tests use. */
 export class TestPolicies {

@@ -5,7 +5,7 @@ import type {
   ResilientOperation,
 } from '@platform/resilience';
 import { Deadline } from '@platform/primitives';
-import type { CacheResilience } from '../../cache-aside.options.js';
+import type { CacheResilience } from '../../cache-aside-options.js';
 
 /**
  * Test resilience: runs the operation without retries or circuit and

@@ -130,6 +130,23 @@ describe('check-structure.mjs', () => {
     });
   });
 
+  describe('options files', () => {
+    it('rejects a *.options.ts file', () => {
+      repo.write('backend/libs/platform/cache/src/store.options.ts');
+
+      const { status, output } = repo.check();
+
+      assert.equal(status, 1);
+      assert.match(output, /store\.options\.ts: .*\*-options\.ts/);
+    });
+
+    it('accepts a *-options.ts file', () => {
+      repo.write('backend/libs/platform/cache/src/store-options.ts');
+
+      assert.equal(repo.check().status, 0);
+    });
+  });
+
   describe('NestJS outside src/nest', () => {
     it('rejects @nestjs/* in the core of a platform library', () => {
       repo.write(

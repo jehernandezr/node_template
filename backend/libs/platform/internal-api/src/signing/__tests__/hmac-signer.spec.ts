@@ -15,7 +15,7 @@ function request(body: unknown): SignableRequest {
 }
 
 describe('HmacSigner', () => {
-  it('returns the timestamp and a hex signature', async () => {
+  it('returns the timestamp, the format version and a hex signature', async () => {
     const clock = new FixedClock(new Date('2026-01-01T00:00:00.000Z'));
     const signer = new HmacSigner(SECRET, clock);
 
@@ -23,6 +23,7 @@ describe('HmacSigner', () => {
 
     expect(headers).toEqual({
       [InternalHeader.Timestamp]: String(clock.now().getTime()),
+      [InternalHeader.SignatureVersion]: '2',
       [InternalHeader.Signature]: expect.stringMatching(/^[0-9a-f]{64}$/),
     });
   });

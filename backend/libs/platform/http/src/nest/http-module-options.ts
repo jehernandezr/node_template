@@ -16,8 +16,8 @@ export interface HttpModuleOptions {
   /** Audience the `aud` claim of an access token must name. Defaults to `TokenAudience.Api`. */
   readonly audience?: TokenAudience;
   /**
-   * Validates each route's response against its schema (`ContractOutputInterceptor`). Defaults
-   * to `true` except in production.
+   * Overrides what `ContractOutputInterceptor` does with a response that breaks its schema: `true` fails it, `false`
+   * skips the check. Without a value, it fails outside `DEPLOY_ENVIRONMENT=prod` and is logged and counted in `prod`.
    */
   readonly validateOutput?: boolean;
 }

@@ -4,7 +4,7 @@ import { InternalApiErrorCode } from '../errors/internal-api-error-code.enum.js'
 import type {
   ContractRegistryCollaborators,
   ContractRegistryOptions,
-} from './contract-registry.options.js';
+} from './contract-registry-options.js';
 import type { JsonSafetyChecker } from './json-safety-checker.js';
 import type { OperationResolver } from './operation-resolver.js';
 import type { RegisteredContract } from './registered-contract.js';

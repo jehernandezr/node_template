@@ -71,6 +71,7 @@ export class NodeHttpTestServer {
         operationId,
         body,
         request.headers,
+        request,
       );
       response
         .writeHead(200, { 'content-type': 'application/json' })

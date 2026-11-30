@@ -7,7 +7,7 @@ import {
   SequentialIdGenerator,
 } from '@platform/kernel/test-utils';
 import { CallOutcomeKind } from '@platform/primitives';
-import { LambdaBootstrap } from '@platform/service/nest';
+import { LambdaBootstrap, ServiceBootstrap } from '@platform/service/nest';
 import { IdentityErrorCode, IdentityOperation } from '@contracts/identity';
 import { InternalHeader } from '@platform/internal-api';
 import {
@@ -96,7 +96,6 @@ runtime.describeIfAvailable('identity on Lambda', () => {
           'content-type': ['application/json'],
           [InternalHeader.IdempotencyKey]: ['lattice-call-1'],
           [InternalHeader.Deadline]: [String(Date.now() + 60_000)],
-          [InternalHeader.TimeoutMs]: ['5000'],
         })
         .withBody(
           JSON.stringify({
@@ -104,6 +103,19 @@ runtime.describeIfAvailable('identity on Lambda', () => {
           }),
         )
         .build();
+
+    const forgedHeaders = (): Record<string, string> => ({
+      'content-type': 'application/json',
+      [InternalHeader.IdempotencyKey]: 'forged-call-1',
+      [InternalHeader.Deadline]: String(Date.now() + 60_000),
+      [InternalHeader.LatticeIdentity]:
+        'Principal=arn:aws:iam::123456789012:assumed-role/nt-test-tasks-api-task/session-1; Type=AWS_IAM',
+    });
+
+    const forgedBody = (): string =>
+      JSON.stringify({
+        input: { userId: new SequentialIdGenerator().next().toString() },
+      });
 
     const latticeHandler = async () =>
       LambdaBootstrap.http(identityService, {
@@ -138,6 +150,80 @@ runtime.describeIfAvailable('identity on Lambda', () => {
       const response = await handler(internalCall('nt-test-billing-api-task'));
 
       expect(response.statusCode).toBe(401);
+    });
+
+    it.each([
+      ['an API Gateway event', ApiGatewayEventBuilder.aRequest],
+      ['a function URL event', ApiGatewayEventBuilder.aFunctionUrlRequest],
+    ])(
+      'answers 401 to %s that carries a caller identity',
+      async (_entry, aRequest) => {
+        const handler = await latticeHandler();
+
+        const response = await handler(
+          aRequest(
+            'POST',
+            `/internal/operations/${IdentityOperation.GetUserProfile}`,
+          )
+            .withHeaders(forgedHeaders())
+            .withBody(forgedBody())
+            .build(),
+        );
+
+        expect(response.statusCode).toBe(401);
+      },
+    );
+
+    describe('on Fargate', () => {
+      const started = async () => {
+        const running = await ServiceBootstrap.http(identityService, {
+          env: {
+            ...app.env(),
+            INTERNAL_API_AUTH: 'iam',
+            INTERNAL_API_ROLE_PREFIX: 'nt-test',
+            INTERNAL_API_CALLERS: 'tasks',
+          },
+          applications,
+          termination: null,
+          http: {
+            port: 0,
+            host: '127.0.0.1',
+            latticePort: 0,
+            configurer: new HttpApplicationSetup(),
+          },
+        });
+        return {
+          public: running.address,
+          lattice: running.latticeAddress,
+        };
+      };
+      const call = (address: { host: string; port: number } | undefined) =>
+        fetch(
+          `http://${address?.host}:${address?.port}/internal/operations/${IdentityOperation.GetUserProfile}`,
+          { method: 'POST', headers: forgedHeaders(), body: forgedBody() },
+        );
+
+      it('answers 401 to a request on the public port that carries a caller identity', async () => {
+        const addresses = await started();
+
+        const response = await call(addresses.public);
+
+        expect(response.status).toBe(401);
+      });
+
+      it('serves the caller identity of a request on the Lattice target port', async () => {
+        const addresses = await started();
+
+        const response = await call(addresses.lattice);
+
+        expect(response.status).toBe(200);
+        await expect(response.json()).resolves.toMatchObject({
+          outcome: {
+            kind: CallOutcomeKind.BusinessError,
+            code: IdentityErrorCode.UserNotFound,
+          },
+        });
+      });
     });
   });
 });

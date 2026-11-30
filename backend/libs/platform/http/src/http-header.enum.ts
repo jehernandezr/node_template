@@ -20,4 +20,6 @@ export enum HttpHeader {
   ReferrerPolicy = 'referrer-policy',
   ContentSecurityPolicy = 'content-security-policy',
   CloudFrontViewerAddress = 'cloudfront-viewer-address',
+  /** Caller identity VPC Lattice sends to its targets; a public request must never carry it. */
+  LatticeIdentity = 'x-amzn-lattice-identity',
 }

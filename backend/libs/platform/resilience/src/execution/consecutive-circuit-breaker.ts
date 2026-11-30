@@ -1,5 +1,5 @@
 import { CircuitState } from './circuit-state.enum.js';
-import type { CircuitBreakerOptions } from './circuit-breaker.options.js';
+import type { CircuitBreakerOptions } from './circuit-breaker-options.js';
 
 /**
  * Circuit breaker that opens after N consecutive counted failures. A success

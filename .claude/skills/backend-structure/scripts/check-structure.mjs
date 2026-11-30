@@ -25,6 +25,8 @@ class BackendStructureCheck {
   static OUTER_LAYER = /from\s+['"](\.\.\/)+(infrastructure|presentation)\//;
   /** Integration tests: the suffix is `.int-spec.ts`; `*.integration.spec.ts` would run as a unit test. */
   static MISNAMED_INTEGRATION_TEST = /\.integration\.spec\.ts$/;
+  /** Options files are named `*-options.ts`, like every other compound name. */
+  static DOTTED_OPTIONS_FILE = /\.options\.ts$/;
   /** The library core does not know NestJS: only `src/nest/` imports it. */
   static NEST_GUARDED_AREA =
     /^backend\/libs\/(platform|contracts|shared)\/.+\.ts$/;
@@ -170,6 +172,9 @@ class BackendStructureCheck {
         file,
         'integration tests are named *.int-spec.ts: *.integration.spec.ts would run as a unit test',
       );
+    }
+    if (BackendStructureCheck.DOTTED_OPTIONS_FILE.test(file)) {
+      this.add(file, 'options files are named *-options.ts, not *.options.ts');
     }
     if (file.endsWith('.ts')) this.checkNestBoundary(file);
     if (file.endsWith('.ts') && !BackendStructureCheck.TEST_FILE.test(file))

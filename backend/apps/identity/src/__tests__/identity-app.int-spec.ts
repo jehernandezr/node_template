@@ -123,12 +123,10 @@ runtime.describeIfAvailable('identity app', () => {
 function meta(key: string): {
   idempotencyKey: string;
   deadline: number;
-  timeoutMs: number;
 } {
   return {
     idempotencyKey: key,
     deadline: Date.now() + 20_000,
-    timeoutMs: 20_000,
   };
 }
 

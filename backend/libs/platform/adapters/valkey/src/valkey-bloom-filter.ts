@@ -8,7 +8,7 @@ import { BloomKeys } from './bloom-keys.js';
 import type { ValkeyArgument } from './valkey-argument.js';
 import { ValkeyCommand } from './valkey-command.enum.js';
 import type { ValkeyCommandExecutor } from './valkey-command-executor.js';
-import type { ValkeyBloomFilterOptions } from './valkey-bloom-filter.options.js';
+import type { ValkeyBloomFilterOptions } from './valkey-bloom-filter-options.js';
 
 /**
  * Bloom filter stored by the Valkey bloom module (`valkey-bloom`,

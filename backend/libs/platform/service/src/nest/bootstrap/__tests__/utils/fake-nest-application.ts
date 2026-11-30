@@ -14,6 +14,7 @@ export interface ListenRequest {
  */
 export class FakeNestApplication {
   readonly listened: ListenRequest[] = [];
+  private listenFailure: Error | undefined;
 
   constructor(
     private readonly steps: BootstrapStep[],
@@ -34,13 +35,26 @@ export class FakeNestApplication {
     return this.providers.get(token);
   }
 
+  /**
+   * Makes every later `listen` fail, as a port already in use does.
+   * @param error The error `listen` rejects with.
+   * @returns This double.
+   */
+  failListen(error: Error): this {
+    this.listenFailure = error;
+    return this;
+  }
+
   listen(port: number | string, host?: string): Promise<void> {
     this.steps.push(BootstrapStep.Listen);
     this.listened.push({ port, host });
-    return Promise.resolve();
+    return this.listenFailure === undefined
+      ? Promise.resolve()
+      : Promise.reject(this.listenFailure);
   }
 
   close(): Promise<void> {
+    this.steps.push(BootstrapStep.Close);
     return Promise.resolve();
   }
 

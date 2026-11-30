@@ -4,7 +4,7 @@ import type { ResiliencePolicyConfig } from '../policy/resilience-policy-config.
 import type {
   ResilienceCallOptions,
   ResilientOperation,
-} from './resilience-call.options.js';
+} from './resilience-call-options.js';
 
 /** A call already resolved against its policy, ready for the executor. */
 export interface PolicyCall<T> {

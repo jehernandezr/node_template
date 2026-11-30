@@ -2,7 +2,7 @@ import { PolicyName } from '@platform/resilience';
 import type { CachePort } from './cache-port.js';
 import { CallerWait } from './caller-wait.js';
 import { FlightOutcomeKind } from './flight-outcome-kind.enum.js';
-import type { CallerWaitOptions } from './caller-wait.options.js';
+import type { CallerWaitOptions } from './caller-wait-options.js';
 import type { CacheErrorReporter } from './cache-error-reporter.js';
 import { CacheCorruptEntryError } from './errors/cache-corrupt-entry.error.js';
 import { CacheValueTooLargeError } from './errors/cache-value-too-large.error.js';
@@ -15,7 +15,7 @@ import type {
   CacheResilience,
   CacheTransactions,
   GetOrLoadOptions,
-} from './cache-aside.options.js';
+} from './cache-aside-options.js';
 import type { VersionedKeyspace } from './versioned-keyspace.js';
 
 /** What the leader of a shared flight delivers: the raw text or the already loaded value. */

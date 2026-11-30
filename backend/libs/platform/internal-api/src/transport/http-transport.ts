@@ -30,8 +30,7 @@ export class HttpTransport extends Transport {
    * Sends `POST {baseUrl}/internal/operations/{operationId}` (`InternalApiRoute.pathOf`) with a
    * JSON body `{ "input": input }` (`InternalRequest`) and these `InternalHeader` headers:
    * `content-type: application/json`; `traceparent`, `x-tenant-id` and `x-actor-id` only if
-   * `meta` has them; `x-idempotency-key`; `x-call-deadline` (`meta.deadline`);
-   * `x-call-timeout-ms` (`meta.timeoutMs`); and those returned by `signer.sign` on the
+   * `meta` has them; `x-idempotency-key`; `x-call-deadline` (`meta.deadline`); and those returned by `signer.sign` on the
    * `SignableRequest` with method `POST`, that path, the body `{ input }` and those same
    * headers. It sends with `fetcher` and `signal: meta.signal`, and hands the response to
    * `outcomeReader.read`. `fetch` errors (network down, abort) propagate: the
@@ -49,7 +48,6 @@ export class HttpTransport extends Transport {
     const headers: Record<string, string> = {
       [InternalHeader.IdempotencyKey]: meta.idempotencyKey,
       [InternalHeader.Deadline]: String(meta.deadline),
-      [InternalHeader.TimeoutMs]: String(meta.timeoutMs),
       ...(meta.traceparent !== undefined && {
         [InternalHeader.Traceparent]: meta.traceparent,
       }),

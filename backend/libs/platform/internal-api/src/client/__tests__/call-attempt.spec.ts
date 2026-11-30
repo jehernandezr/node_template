@@ -72,7 +72,6 @@ describe('CallAttempt', () => {
       traceparent: TRACEPARENT,
       tenantId: 'tenant-1',
       actorId: 'actor-1',
-      timeoutMs: 1200,
       deadline: clock.now().getTime() + 1200,
       signal: controller.signal,
     });

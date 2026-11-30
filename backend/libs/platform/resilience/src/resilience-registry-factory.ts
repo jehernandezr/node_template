@@ -4,7 +4,7 @@ import { ResilienceEventBus } from './events/resilience-event-bus.js';
 import { PolicyRegistry } from './policy/policy-registry.js';
 import type { ResilienceOverrides } from './policy/resilience-overrides.js';
 import { ResilienceRegistry } from './resilience-registry.js';
-import type { ResilienceRegistryOptions } from './resilience-registry.options.js';
+import type { ResilienceRegistryOptions } from './resilience-registry-options.js';
 
 /** Builds a {@link ResilienceRegistry} whose policies and executor share one event bus. */
 export class ResilienceRegistryFactory {

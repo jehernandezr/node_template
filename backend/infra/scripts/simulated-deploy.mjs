@@ -244,6 +244,12 @@ export class SimulatedDeploy {
   };
   static OTLP_HEADERS = 'OTEL_EXPORTER_OTLP_HEADERS';
   static TRACES = 'traces';
+  static FORGED_IDENTITY =
+    'Principal=arn:aws:iam::000000000000:role/node-template-dev-identity-api; Type=AWS_IAM';
+  static FORGED_CALL_PATH = '/internal/operations/tasks.tasks.list-changes.v1';
+  static UNAUTHENTICATED = '401';
+  static NOT_ROUTED = '404';
+  static GATEWAY_PORT = 8080;
 
   /**
    * @param {{ root: string, stack: EmulatorStack, terraform: import('./emulator.mjs').EmulatorTerraform,
@@ -335,6 +341,7 @@ export class SimulatedDeploy {
       this.seed(SimulatedDeploy.RELEASE);
       this.expectNoChanges();
       this.runSuite('first deploy');
+      this.expectForgedIdentityRefused();
       this.expectTraces();
       this.rollBack();
       this.restoreDrill();
@@ -1164,6 +1171,65 @@ export class SimulatedDeploy {
       throw new Error(
         `the deploy-smoke suite exited ${result.status} after the ${round}`,
       );
+    }
+  }
+
+  /**
+   * Sends an internal call with a forged `x-amzn-lattice-identity` through every public entry and fails when one
+   * answers anything a handler could have sent (ADR 0040): the gateway must not route `/internal` (404), and the
+   * function URL of each Lambda API and the container port of each API must refuse the call (401).
+   */
+  expectForgedIdentityRefused() {
+    this.log('== forged Lattice identity on every public entry');
+    const entries = [
+      {
+        name: 'the gateway',
+        url: `http://${SimulatedDeploy.PREFIX}-gateway:${SimulatedDeploy.GATEWAY_PORT}`,
+        headers: [],
+        expected: SimulatedDeploy.NOT_ROUTED,
+      },
+      ...Object.entries(this.functionUrls).map(([service, host]) => ({
+        name: `the ${service} function URL`,
+        url: `http://${this.endpoints.emulators.localstack.service}:${this.endpoints.emulators.localstack.port}`,
+        headers: ['-H', `Host: ${host}`],
+        expected: SimulatedDeploy.UNAUTHENTICATED,
+      })),
+      ...this.services.map((service) => ({
+        name: `the ${service} container port`,
+        url: `http://${service}:${ArtifactSmoke.PORT}`,
+        headers: [],
+        expected: SimulatedDeploy.UNAUTHENTICATED,
+      })),
+    ];
+    for (const entry of entries) {
+      const status = this.stack
+        .compose([
+          'exec',
+          '-T',
+          'localstack',
+          'curl',
+          '-s',
+          '-o',
+          '/dev/null',
+          '-w',
+          '%{http_code}',
+          '-X',
+          'POST',
+          ...entry.headers,
+          '-H',
+          'content-type: application/json',
+          '-H',
+          `x-amzn-lattice-identity: ${SimulatedDeploy.FORGED_IDENTITY}`,
+          '--data',
+          '{"input":{}}',
+          `${entry.url}${SimulatedDeploy.FORGED_CALL_PATH}`,
+        ])
+        .trim();
+      if (status !== entry.expected) {
+        throw new Error(
+          `a forged Lattice identity through ${entry.name} answered ${status}, not ${entry.expected}`,
+        );
+      }
     }
   }
 
