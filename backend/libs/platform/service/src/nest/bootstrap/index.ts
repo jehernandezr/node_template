@@ -4,6 +4,7 @@ export * from './running-service.js';
 export * from './service-bootstrap-options.js';
 export * from './service-bootstrap.js';
 export * from './service-http-options.js';
+export * from './service-http-ports.js';
 export * from './service-migrator-options.js';
 export * from './service-migrator.js';
 export * from './termination-signal.enum.js';

@@ -9,8 +9,10 @@ import { SqsConsumerModule } from '@platform/adapters-aws/nest';
 import { z } from 'zod';
 import { InvalidServiceDefinitionError } from '../../../errors/invalid-service-definition.error.js';
 import { ServiceDefinitionBuilder } from '../../../__tests__/utils/service-definition.builder.js';
+import { LatticeTargetServer } from '../../runtime/lattice-target-server.js';
 import { ServiceHostModule } from '../../runtime/service-host.module.js';
 import { ServiceBootstrap } from '../service-bootstrap.js';
+import { AddressedLatticeTarget } from './utils/addressed-lattice-target.js';
 import { BootstrapStep } from './utils/bootstrap-step.enum.js';
 import { FakeNestApplication } from './utils/fake-nest-application.js';
 import { ModuleTree } from './utils/module-tree.js';
@@ -56,6 +58,22 @@ describe('ServiceBootstrap', () => {
       expect(termination.listeners()).toBeGreaterThan(0);
     });
 
+    it('closes the application and rethrows when listen fails', async () => {
+      const app = new FakeNestApplication(steps, LISTENING_SERVER).failListen(
+        new Error('address already in use'),
+      );
+
+      await expect(
+        ServiceBootstrap.http(definition, {
+          env,
+          termination,
+          applications: new RecordingApplicationFactory(app),
+        }),
+      ).rejects.toThrow('address already in use');
+      expect(steps).toEqual([BootstrapStep.Listen, BootstrapStep.Close]);
+      expect(termination.listeners()).toBe(0);
+    });
+
     it('listens on port 3000 and host 0.0.0.0 by default', async () => {
       const app = new FakeNestApplication(steps, LISTENING_SERVER);
 
@@ -97,6 +115,43 @@ describe('ServiceBootstrap', () => {
 
       expect(running.name).toBe('identity');
       expect(running.address).toEqual({ host: '127.0.0.1', port: 4321 });
+    });
+
+    it('listens on the Lattice target port of the options, on the same host', async () => {
+      const latticeTarget = new AddressedLatticeTarget({
+        host: '10.0.0.5',
+        port: 3001,
+      });
+
+      const running = await ServiceBootstrap.http(definition, {
+        env,
+        termination,
+        applications: new RecordingApplicationFactory(
+          new FakeNestApplication(
+            steps,
+            LISTENING_SERVER,
+            new Map([[LatticeTargetServer, latticeTarget]]),
+          ),
+        ),
+        http: { host: '10.0.0.5', latticePort: 3001 },
+      });
+
+      expect(latticeTarget.listened).toEqual([
+        { port: 3001, hostname: '10.0.0.5' },
+      ]);
+      expect(running.latticeAddress).toEqual({ host: '10.0.0.5', port: 3001 });
+    });
+
+    it('has no Lattice target listener without a Lattice port', async () => {
+      const running = await ServiceBootstrap.http(definition, {
+        env,
+        termination,
+        applications: new RecordingApplicationFactory(
+          new FakeNestApplication(steps, LISTENING_SERVER),
+        ),
+      });
+
+      expect(running.latticeAddress).toBeUndefined();
     });
 
     it('leaves the address undefined when the server reports a string', async () => {

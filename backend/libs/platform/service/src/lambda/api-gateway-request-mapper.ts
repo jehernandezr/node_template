@@ -1,17 +1,35 @@
+import { InternalHeader } from '@platform/internal-api';
 import { ApiGatewayHeader } from './api-gateway-header.enum.js';
 import type { ApiGatewayHttpEvent } from './api-gateway-http-event.js';
 import { ApiGatewayMethod } from './api-gateway-method.enum.js';
+import { LatticeIdentityForwarding } from './lattice-identity-forwarding.enum.js';
 
 /**
  * Translates an API Gateway event into a `fetch` request. The
  * `host` and `content-length` headers are removed because the outgoing HTTP
- * client sets them with the real destination.
+ * client sets them with the real destination. The `x-amzn-lattice-identity` header is removed too, unless the mapper
+ * serves the Lattice entry: on an API Gateway or function URL event it can only come from the client.
  */
 export class ApiGatewayRequestMapper {
   private static readonly BODYLESS_METHODS: readonly string[] = [
     ApiGatewayMethod.Get,
     ApiGatewayMethod.Head,
   ];
+
+  private readonly dropped: readonly string[];
+
+  /** @param identity Whether the Lattice identity header is dropped (public entries) or forwarded (Lattice entry). */
+  constructor(
+    identity: LatticeIdentityForwarding = LatticeIdentityForwarding.Drop,
+  ) {
+    this.dropped = [
+      ApiGatewayHeader.Host,
+      ApiGatewayHeader.ContentLength,
+      ...(identity === LatticeIdentityForwarding.Drop
+        ? [InternalHeader.LatticeIdentity]
+        : []),
+    ];
+  }
 
   /**
    * Destination URL, headers and `fetch` init. Redirects are manual so
@@ -45,11 +63,7 @@ export class ApiGatewayRequestMapper {
   private headersOf(event: ApiGatewayHttpEvent): Record<string, string> {
     const headers: Record<string, string> = {};
     for (const [name, value] of Object.entries(event.headers ?? {})) {
-      if (
-        value !== undefined &&
-        name !== ApiGatewayHeader.Host &&
-        name !== ApiGatewayHeader.ContentLength
-      ) {
+      if (value !== undefined && !this.dropped.includes(name.toLowerCase())) {
         headers[name] = value;
       }
     }

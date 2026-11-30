@@ -1,5 +1,6 @@
 import { ApiGatewayEventBuilder } from '../../__tests__/utils/api-gateway-event.builder.js';
 import { ApiGatewayRequestMapper } from '../api-gateway-request-mapper.js';
+import { LatticeIdentityForwarding } from '../lattice-identity-forwarding.enum.js';
 
 const BASE_URL = 'https://billing.internal.example.test/';
 
@@ -22,6 +23,42 @@ describe('ApiGatewayRequestMapper', () => {
     );
 
     expect(url).toBe('https://billing.internal.example.test/greeting?a=1&b=2');
+  });
+
+  it.each([
+    ['an API Gateway event', ApiGatewayEventBuilder.aRequest],
+    ['a function URL event', ApiGatewayEventBuilder.aFunctionUrlRequest],
+  ])(
+    'drops the Lattice identity header of %s, in any case',
+    (_entry, aRequest) => {
+      const { init } = mapper.toRequest(
+        aRequest('POST', '/internal/operations/tasks.tasks.get.v1')
+          .withHeaders({
+            'x-amzn-lattice-identity': 'Principal=forged',
+            'X-Amzn-Lattice-Identity': 'Principal=forged',
+            accept: 'application/json',
+          })
+          .build(),
+        BASE_URL,
+      );
+
+      expect(init.headers).toEqual({ accept: 'application/json' });
+    },
+  );
+
+  it('forwards the Lattice identity header when it serves the Lattice entry', () => {
+    const { init } = new ApiGatewayRequestMapper(
+      LatticeIdentityForwarding.Forward,
+    ).toRequest(
+      ApiGatewayEventBuilder.aRequest('POST')
+        .withHeaders({ 'x-amzn-lattice-identity': 'Principal=role' })
+        .build(),
+      BASE_URL,
+    );
+
+    expect(init.headers).toEqual({
+      'x-amzn-lattice-identity': 'Principal=role',
+    });
   });
 
   it('joins the cookies with a semicolon into one cookie header', () => {

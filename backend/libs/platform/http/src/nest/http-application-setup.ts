@@ -3,6 +3,7 @@ import type { INestApplication } from '@nestjs/common';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { AppConfig } from '@platform/config';
 import { ClientAddress } from '../client-address.js';
+import { HttpHeader } from '../http-header.enum.js';
 import { HttpConfig } from '../http.config.js';
 import { SecurityHeaders } from '../security-headers.js';
 
@@ -13,7 +14,9 @@ interface ExpressInstance {
 
 /**
  * Adjusts the Express application before it listens: `request.ip` from `ClientAddress` (`CloudFront-Viewer-Address`
- * or the socket, never `X-Forwarded-For`), no `x-powered-by`, the security headers on every response, including the
+ * or the socket, never `X-Forwarded-For`), no `x-powered-by`, no `x-amzn-lattice-identity` on any request (only the
+ * Lattice target listener of `@platform/service` reads it, before this middleware runs), the security headers on
+ * every response, including the
  * routes a library mounts on the adapter outside the Nest pipeline, CORS with `WEB_ORIGINS` and credentials, and
  * turns off the body parsers Nest registers by default. The body is read by `JsonBodyPolicyMiddleware` inside the
  * pipeline, after opening the request context: an Express parser runs before the Nest middlewares and its errors
@@ -28,7 +31,8 @@ export class HttpApplicationSetup {
   private static readonly NO_MEDIA_TYPE = (): boolean => false;
 
   /**
-   * Applies the client address, CORS, security headers and body parsers to the application.
+   * Applies the client address, the removal of the Lattice identity header, CORS, security headers and body parsers to
+   * the application.
    * @param app Nest application.
    */
   configure(app: INestApplication): void {
@@ -40,6 +44,7 @@ export class HttpApplicationSetup {
     const express: ExpressInstance = app.getHttpAdapter().getInstance();
     HttpApplicationSetup.resolveClientAddress(express);
     app.disable('x-powered-by');
+    app.use(HttpApplicationSetup.dropLatticeIdentity);
     app.use(HttpApplicationSetup.securityHeaders);
     app.enableCors({ origin: [...settings.WEB_ORIGINS], credentials: true });
     app.useBodyParser('json', { type: HttpApplicationSetup.NO_MEDIA_TYPE });
@@ -56,6 +61,15 @@ export class HttpApplicationSetup {
         return ClientAddress.of(this);
       },
     });
+  }
+
+  private static dropLatticeIdentity(
+    request: IncomingMessage,
+    _response: ServerResponse,
+    next: () => void,
+  ): void {
+    delete request.headers[HttpHeader.LatticeIdentity];
+    next();
   }
 
   private static securityHeaders(

@@ -7,6 +7,7 @@ import {
   HttpStatus,
   Param,
   Post,
+  Req,
   UnauthorizedException,
 } from '@nestjs/common';
 import {
@@ -20,15 +21,19 @@ import { InternalCallAuthenticator } from '../auth/internal-call-authenticator.j
 import { InternalApiError } from '../errors/internal-api-error.js';
 import { InternalApiErrorCode } from '../errors/internal-api-error-code.enum.js';
 import { InternalRouter } from '../server/internal-router.js';
+import { LatticeEntries } from '../server/lattice-entries.js';
 import type { CallMeta } from '../transport/call-meta.js';
 import { CallMetaReader } from '../transport/call-meta-reader.js';
+import { InternalHeader } from '../transport/internal-header.enum.js';
 import { InternalApiRoute } from '../transport/internal-api-route.js';
 import type { InternalRequest } from '../transport/internal-request.js';
 import type { InternalResponse } from '../transport/internal-response.js';
 
 /**
  * HTTP edge of service-to-service calls. It does not go through the user
- * authentication guards: the call is authenticated with the service signature.
+ * authentication guards: the call is authenticated with the service signature, or with the caller identity of a
+ * request that entered through VPC Lattice. That identity comes only from `LatticeEntries`, never from a header of the
+ * request, so a call that did not enter through Lattice carries none.
  */
 @Controller(InternalApiRoute.BASE)
 export class InternalApiController {
@@ -38,12 +43,14 @@ export class InternalApiController {
     private readonly router: InternalRouter,
     private readonly authenticator: InternalCallAuthenticator,
     private readonly metaReader: CallMetaReader,
+    private readonly latticeEntries: LatticeEntries,
   ) {}
 
   /**
    * Handles an internal call over HTTP after authenticating its signature.
    * Always responds 200 with `{ outcome }`: the protocol carries the result in the body.
-   * 1. Normalizes the headers with `metaReader.normalize`.
+   * 1. Normalizes the headers with `metaReader.normalize` and replaces `x-amzn-lattice-identity` with the identity
+   *    `latticeEntries` kept for the request, or removes it when the request did not enter through Lattice.
    * 2. Authenticates a `SignableRequest` with method `POST`, path `InternalApiRoute.pathOf(operationId)`,
    *    the received body and the normalized headers. An `InternalApiError` `Unauthenticated`
    *    goes out as `UnauthorizedException` (401), with no further detail.
@@ -56,6 +63,7 @@ export class InternalApiController {
    * @param operationId Operation id of the path.
    * @param body Operation input.
    * @param headers Call metadata and signature.
+   * @param request The incoming request, the key of its Lattice entry.
    * @returns The outcome.
    */
   @Post(':operationId')
@@ -64,8 +72,12 @@ export class InternalApiController {
     @Param('operationId') operationId: string,
     @Body() body: unknown,
     @Headers() headers: Record<string, string | string[] | undefined>,
+    @Req() request: object,
   ): Promise<InternalResponse> {
-    const normalized = this.metaReader.normalize(headers);
+    const normalized = {
+      ...this.metaReader.normalize(headers),
+      [InternalHeader.LatticeIdentity]: this.latticeEntries.identityOf(request),
+    };
     const caller = await this.authenticate({
       method: InternalApiController.METHOD,
       path: InternalApiRoute.pathOf(operationId),

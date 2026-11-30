@@ -15,7 +15,9 @@ import { SchedulingMode } from '@platform/scheduling';
 import { ApiGatewayEventBuilder } from '../../../__tests__/utils/api-gateway-event.builder.js';
 import { LatticeEventBuilder } from '../../../__tests__/utils/lattice-event.builder.js';
 import { ServiceDefinitionBuilder } from '../../../__tests__/utils/service-definition.builder.js';
+import { AddressedLatticeTarget } from '../../bootstrap/__tests__/utils/addressed-lattice-target.js';
 import { BootstrapStep } from '../../bootstrap/__tests__/utils/bootstrap-step.enum.js';
+import { LatticeTargetServer } from '../../runtime/lattice-target-server.js';
 import { FakeNestApplication } from '../../bootstrap/__tests__/utils/fake-nest-application.js';
 import { ModuleTree } from '../../bootstrap/__tests__/utils/module-tree.js';
 import { RecordingApplicationFactory } from '../../bootstrap/__tests__/utils/recording-application-factory.js';
@@ -34,6 +36,7 @@ describe('LambdaBootstrap', () => {
   let steps: BootstrapStep[];
   let app: FakeNestApplication;
   let applications: RecordingApplicationFactory;
+  let latticeTarget: AddressedLatticeTarget;
 
   beforeAll(async () => {
     server = createServer((request, response) => {
@@ -62,9 +65,12 @@ describe('LambdaBootstrap', () => {
   beforeEach(() => {
     received.length = 0;
     steps = [];
-    app = new FakeNestApplication(steps, {
-      address: () => ({ address: '127.0.0.1', port }),
-    });
+    latticeTarget = new AddressedLatticeTarget({ host: '127.0.0.1', port });
+    app = new FakeNestApplication(
+      steps,
+      { address: () => ({ address: '127.0.0.1', port }) },
+      new Map([[LatticeTargetServer, latticeTarget]]),
+    );
     applications = new RecordingApplicationFactory(app);
   });
 
@@ -103,6 +109,9 @@ describe('LambdaBootstrap', () => {
     })(ApiGatewayEventBuilder.aRequest().build());
 
     expect(app.listened).toEqual([{ port: 0, host: '127.0.0.1' }]);
+    expect(latticeTarget.listened).toEqual([
+      { port: 0, hostname: '127.0.0.1' },
+    ]);
     expect(applications.requests[0]?.adapter).toBe(adapter);
     expect(steps).toContain(BootstrapStep.Configure);
     expect(schedulingModes()).toContain(SchedulingMode.External);
@@ -209,6 +218,33 @@ describe('LambdaBootstrap', () => {
         },
       ]);
     });
+
+    it.each([
+      ['an API Gateway event', ApiGatewayEventBuilder.aRequest],
+      ['a function URL event', ApiGatewayEventBuilder.aFunctionUrlRequest],
+    ])(
+      'forwards %s without the caller identity header it carries',
+      async (_entry, aRequest) => {
+        const handler = LambdaBootstrap.http(definition, { env, applications });
+
+        await handler(
+          aRequest('POST', '/internal/operations/billing.invoices.create.v1')
+            .withHeaders({
+              'x-amzn-lattice-identity':
+                'Principal=arn:aws:iam::123456789012:assumed-role/nt-dev-tasks-api-task/s1',
+            })
+            .withBody('{"input":{}}')
+            .build(),
+        );
+
+        expect(received).toEqual([
+          {
+            method: 'POST',
+            url: '/internal/operations/billing.invoices.create.v1',
+          },
+        ]);
+      },
+    );
 
     it('answers 404 to a path outside the internal API without starting the service', async () => {
       const handler = LambdaBootstrap.http(definition, { env, applications });

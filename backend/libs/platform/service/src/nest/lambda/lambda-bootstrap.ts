@@ -20,10 +20,12 @@ import type { ApiGatewayHttpResponse } from '../../lambda/api-gateway-http-respo
 import type { LambdaHttpHandler } from '../../lambda/lambda-http-handler.js';
 import type { LambdaSqsHandler } from '../../lambda/lambda-sqs-handler.js';
 import { LatticeEventTranslator } from '../../lambda/lattice-event-translator.js';
+import { LatticeIdentityForwarding } from '../../lambda/lattice-identity-forwarding.enum.js';
 import type { LatticeHttpEvent } from '../../lambda/lattice-http-event.js';
 import type { LatticeHttpResponse } from '../../lambda/lattice-http-response.js';
 import { LoopbackForwarder } from '../../lambda/loopback-forwarder.js';
 import type { ServiceDefinition } from '../../service-definition.js';
+import type { ServiceAddress } from '../bootstrap/running-service.js';
 import { ServiceBootstrap } from '../bootstrap/service-bootstrap.js';
 import type { LambdaBootstrapOptions } from './lambda-bootstrap-options.js';
 
@@ -32,7 +34,9 @@ import type { LambdaBootstrapOptions } from './lambda-bootstrap-options.js';
  * as always, started only once on loopback per warm container;
  * each event is forwarded to it. No timers of its own, because Lambda
  * freezes the container between invocations. VPC Lattice events reach it too, for the internal API only: they are
- * translated to the same request, with the caller identity Lattice authenticated. A consumer function starts the
+ * translated to the same request, with the caller identity Lattice authenticated, and forwarded to the Lattice target
+ * listener of the service, also on loopback. API Gateway and function URL events go to the public listener without any
+ * `x-amzn-lattice-identity` header, so only a Lattice event carries a caller identity. A consumer function starts the
  * service without HTTP and hands each SQS batch to its `SqsLambdaHandler`. Before the configuration is validated, the
  * variables that `SECRETS_MAP` names receive the current values of their secrets, once per execution environment, and
  * the telemetry takes its OTLP export headers from them. Every invocation flushes the telemetry before it returns,
@@ -69,7 +73,9 @@ export class LambdaBootstrap {
         return lattice.notFound();
       }
       return lattice.toLatticeResponse(
-        await (await ensureStarted()).forward(lattice.toApiGatewayEvent(event)),
+        await (
+          await ensureStarted()
+        ).forwardLattice(lattice.toApiGatewayEvent(event)),
       );
     };
     const handle = (
@@ -161,40 +167,61 @@ export class LambdaBootstrap {
   private static async start(
     definition: ServiceDefinition,
     options: LambdaBootstrapOptions,
-  ): Promise<Pick<LoopbackForwarder, 'forward'>> {
+  ): Promise<{
+    forward: LoopbackForwarder['forward'];
+    forwardLattice: LoopbackForwarder['forward'];
+  }> {
     const { secrets, alarmMetrics, ...bootstrap } = options;
     const env = await LambdaBootstrap.withSecrets(options, secrets);
     const running = await ServiceBootstrap.http(definition, {
       ...bootstrap,
       env,
       schedulingMode: options.schedulingMode ?? SchedulingMode.External,
-      http: { ...options.http, port: 0, host: '127.0.0.1' },
+      http: { ...options.http, port: 0, host: '127.0.0.1', latticePort: 0 },
       termination: null,
     });
     const address = running.address;
-    if (address === undefined) {
+    const latticeAddress = running.latticeAddress;
+    if (address === undefined || latticeAddress === undefined) {
       await running.stop();
       throw new Error(
-        `${definition.name} did not report the loopback address; the function cannot forward requests`,
+        `${definition.name} did not report the loopback addresses; the function cannot forward requests`,
       );
     }
-    const forwarder = new LoopbackForwarder(
-      `http://${address.host}:${address.port}`,
-      new ApiGatewayRequestMapper(),
-      new ApiGatewayResponseMapper(),
-      globalThis.fetch,
-    );
     const alarms =
       alarmMetrics ?? new AlarmMetricsReader(new SystemClock()).read(env);
-    return {
-      forward: async (event) => {
+    const counted =
+      (forwarder: LoopbackForwarder): LoopbackForwarder['forward'] =>
+      async (event) => {
         const response = await forwarder.forward(event);
         if (response.statusCode >= LambdaBootstrap.FIRST_SERVER_ERROR) {
           alarms.count(AlarmMetric.HttpServerErrors);
         }
         return response;
-      },
+      };
+    return {
+      forward: counted(
+        LambdaBootstrap.forwarderTo(address, LatticeIdentityForwarding.Drop),
+      ),
+      forwardLattice: counted(
+        LambdaBootstrap.forwarderTo(
+          latticeAddress,
+          LatticeIdentityForwarding.Forward,
+        ),
+      ),
     };
+  }
+
+  private static forwarderTo(
+    address: ServiceAddress,
+    identity: LatticeIdentityForwarding,
+  ): LoopbackForwarder {
+    return new LoopbackForwarder(
+      `http://${address.host}:${address.port}`,
+      new ApiGatewayRequestMapper(identity),
+      new ApiGatewayResponseMapper(),
+      globalThis.fetch,
+    );
   }
 
   private static async withSecrets(

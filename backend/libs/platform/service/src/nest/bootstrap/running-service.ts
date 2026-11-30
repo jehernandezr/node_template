@@ -21,6 +21,7 @@ export class RunningService {
     private readonly graceMs: number,
     readonly address?: ServiceAddress,
     private readonly termination?: ProcessTermination,
+    readonly latticeAddress?: ServiceAddress,
   ) {
     termination?.watch(() => this.stop());
   }

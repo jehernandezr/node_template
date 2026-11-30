@@ -3,6 +3,7 @@ import { FixedClock } from '@platform/kernel/test-utils';
 import { CallOutcome } from '@platform/primitives';
 import { HmacInternalCallAuthenticator } from '../../auth/hmac-internal-call-authenticator.js';
 import { LatticeIdentityAuthenticator } from '../../auth/lattice-identity-authenticator.js';
+import { LatticeEntries } from '../../server/lattice-entries.js';
 import { HmacSigner } from '../../signing/hmac-signer.js';
 import { CallMetaReader } from '../../transport/call-meta-reader.js';
 import { InternalApiRoute } from '../../transport/internal-api-route.js';
@@ -32,6 +33,7 @@ describe('InternalApiController', () => {
       router,
       new HmacInternalCallAuthenticator([SECRET], clock),
       new CallMetaReader(),
+      new LatticeEntries(),
     );
     const signer = new HmacSigner(secret, clock);
     async function signedHeaders(body: unknown, headers = baseHeaders()) {
@@ -58,7 +60,7 @@ describe('InternalApiController', () => {
     });
 
     await expect(
-      controller.handle(OPERATION_ID, body, headers),
+      controller.handle(OPERATION_ID, body, headers, {}),
     ).resolves.toEqual({ outcome: CallOutcome.success({ id: 'i-1' }) });
     expect(router.calls).toEqual([
       {
@@ -82,58 +84,71 @@ describe('InternalApiController', () => {
     const headers = await signedHeaders(body);
 
     await expect(
-      controller.handle(OPERATION_ID, body, headers),
+      controller.handle(OPERATION_ID, body, headers, {}),
     ).rejects.toBeInstanceOf(UnauthorizedException);
     expect(router.calls).toHaveLength(0);
   });
 
-  it('passes the caller service an identity authenticator names to the router', async () => {
-    const router = new StubInternalRouter();
-    const controller = new InternalApiController(
-      router,
-      new LatticeIdentityAuthenticator({
-        rolePrefix: 'nt-dev',
-        callers: ['tasks'],
-      }),
-      new CallMetaReader(),
-    );
+  describe('with the Lattice identity', () => {
+    const identityOf = (roleName: string): string =>
+      `Principal=arn:aws:sts::123456789012:assumed-role/${roleName}/s1; Type=AWS_IAM`;
 
-    await controller.handle(
-      OPERATION_ID,
-      { input: {} },
-      {
-        ...baseHeaders(),
-        [InternalHeader.LatticeIdentity]:
-          'Principal=arn:aws:sts::123456789012:assumed-role/nt-dev-tasks-api-task/s1; Type=AWS_IAM',
-      },
-    );
-
-    expect(router.calls[0]?.meta.callerService).toBe('tasks');
-  });
-
-  it('rejects a call from a role that is not a caller without calling the router', async () => {
-    const router = new StubInternalRouter();
-    const controller = new InternalApiController(
-      router,
-      new LatticeIdentityAuthenticator({
-        rolePrefix: 'nt-dev',
-        callers: ['tasks'],
-      }),
-      new CallMetaReader(),
-    );
-
-    await expect(
-      controller.handle(
-        OPERATION_ID,
-        { input: {} },
-        {
+    function latticeSetup() {
+      const router = new StubInternalRouter();
+      const entries = new LatticeEntries();
+      const controller = new InternalApiController(
+        router,
+        new LatticeIdentityAuthenticator({
+          rolePrefix: 'nt-dev',
+          callers: ['tasks'],
+        }),
+        new CallMetaReader(),
+        entries,
+      );
+      const call = (roleName: string, admitted: boolean): Promise<unknown> => {
+        const headers = {
           ...baseHeaders(),
-          [InternalHeader.LatticeIdentity]:
-            'Principal=arn:aws:sts::123456789012:assumed-role/nt-dev-billing-api-task/s1; Type=AWS_IAM',
-        },
-      ),
-    ).rejects.toBeInstanceOf(UnauthorizedException);
-    expect(router.calls).toHaveLength(0);
+          [InternalHeader.LatticeIdentity]: identityOf(roleName),
+        };
+        const request = { headers: { ...headers } };
+        if (admitted) {
+          entries.admit(request);
+        }
+        return controller.handle(
+          OPERATION_ID,
+          { input: {} },
+          { ...request.headers },
+          request,
+        );
+      };
+      return { router, call };
+    }
+
+    it('passes the caller service of a request that entered through Lattice to the router', async () => {
+      const { router, call } = latticeSetup();
+
+      await call('nt-dev-tasks-api-task', true);
+
+      expect(router.calls[0]?.meta.callerService).toBe('tasks');
+    });
+
+    it('rejects a call from a role that is not a caller without calling the router', async () => {
+      const { router, call } = latticeSetup();
+
+      await expect(
+        call('nt-dev-billing-api-task', true),
+      ).rejects.toBeInstanceOf(UnauthorizedException);
+      expect(router.calls).toHaveLength(0);
+    });
+
+    it('rejects a request that carries the identity header without entering through Lattice', async () => {
+      const { router, call } = latticeSetup();
+
+      await expect(call('nt-dev-tasks-api-task', false)).rejects.toBeInstanceOf(
+        UnauthorizedException,
+      );
+      expect(router.calls).toHaveLength(0);
+    });
   });
 
   it('rejects a request without idempotency key with a bad request', async () => {
@@ -143,7 +158,12 @@ describe('InternalApiController', () => {
     delete headers[InternalHeader.IdempotencyKey];
 
     await expect(
-      controller.handle(OPERATION_ID, body, await signedHeaders(body, headers)),
+      controller.handle(
+        OPERATION_ID,
+        body,
+        await signedHeaders(body, headers),
+        {},
+      ),
     ).rejects.toBeInstanceOf(BadRequestException);
     expect(router.calls).toHaveLength(0);
   });
@@ -153,7 +173,7 @@ describe('InternalApiController', () => {
     const body = 'text';
 
     await expect(
-      controller.handle(OPERATION_ID, body, await signedHeaders(body)),
+      controller.handle(OPERATION_ID, body, await signedHeaders(body), {}),
     ).rejects.toBeInstanceOf(BadRequestException);
   });
 
@@ -162,7 +182,7 @@ describe('InternalApiController', () => {
     const body = [1];
 
     await expect(
-      controller.handle(OPERATION_ID, body, await signedHeaders(body)),
+      controller.handle(OPERATION_ID, body, await signedHeaders(body), {}),
     ).rejects.toBeInstanceOf(BadRequestException);
   });
 
@@ -177,7 +197,7 @@ describe('InternalApiController', () => {
     );
 
     await expect(
-      controller.handle(OPERATION_ID, body, await signedHeaders(body)),
+      controller.handle(OPERATION_ID, body, await signedHeaders(body), {}),
     ).resolves.toEqual({
       outcome: CallOutcome.transientFailure('busy', { retryAfterMs: 50 }),
     });
@@ -191,7 +211,7 @@ describe('InternalApiController', () => {
     );
 
     await expect(
-      controller.handle(OPERATION_ID, body, await signedHeaders(body)),
+      controller.handle(OPERATION_ID, body, await signedHeaders(body), {}),
     ).resolves.toEqual({ outcome: CallOutcome.uncertain('timeout') });
   });
 });

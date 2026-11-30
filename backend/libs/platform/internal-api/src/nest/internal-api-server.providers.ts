@@ -20,6 +20,7 @@ import { ClaimKeeper } from '../server/claim-keeper.js';
 import { CompensationTombstones } from '../server/compensation-tombstones.js';
 import { IdempotencyGate } from '../server/idempotency-gate.js';
 import { InternalRouter } from '../server/internal-router.js';
+import { LatticeEntries } from '../server/lattice-entries.js';
 import { OperationDispatcher } from '../server/operation-dispatcher.js';
 import { ProcessedOperationRetentionJob } from '../server/processed-operation-retention-job.js';
 import { ProcessedOperationStore } from '../server/processed-operation-store.js';
@@ -158,6 +159,7 @@ export class InternalApiServerProviders {
   private static edge(): Provider[] {
     return [
       { provide: CallMetaReader, useFactory: () => new CallMetaReader() },
+      { provide: LatticeEntries, useFactory: () => new LatticeEntries() },
       {
         provide: InternalCallAuthenticator,
         useFactory: (

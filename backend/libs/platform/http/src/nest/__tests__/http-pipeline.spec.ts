@@ -386,6 +386,21 @@ describe('HTTP pipeline', () => {
     });
   });
 
+  describe('Lattice identity header', () => {
+    it('drops the header a client sends before any controller reads it', async () => {
+      const response = await app.client.get('/client-address', {
+        headers: {
+          'X-Amzn-Lattice-Identity':
+            'Principal=arn:aws:iam::123456789012:assumed-role/nt-dev-tasks-api-task/s1',
+        },
+      });
+
+      expect(response.body).toEqual({
+        ip: expect.stringMatching(/127\.0\.0\.1$/),
+      });
+    });
+  });
+
   describe('headers and trace', () => {
     it('sends security headers on every response, including errors', async () => {
       const ok = await app.client.get('/v1/items?limit=1');
@@ -540,6 +555,27 @@ describe('HTTP pipeline output validation', () => {
       await app.stop();
     }
   });
+
+  it.each([
+    ['dev', 500],
+    ['prod', 200],
+  ])(
+    'with NODE_ENV=production and DEPLOY_ENVIRONMENT=%s answers a broken response with %s',
+    async (environment, status) => {
+      const app = await HttpTestApp.start({
+        controllers: CONTROLLERS,
+        contract: demoContract,
+        env: { NODE_ENV: 'production', DEPLOY_ENVIRONMENT: environment },
+      });
+      try {
+        const response = await app.client.get('/v1/bad-output');
+
+        expect(response.status).toBe(status);
+      } finally {
+        await app.stop();
+      }
+    },
+  );
 
   it('answers 200 with the same response when validation is off', async () => {
     const app = await HttpTestApp.start({

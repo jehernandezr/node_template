@@ -66,6 +66,7 @@ export * from './server/idempotency-gate-options.js';
 export * from './server/internal-api-job.enum.js';
 export * from './server/internal-api-span-attribute.enum.js';
 export * from './server/internal-router.js';
+export * from './server/lattice-entries.js';
 export * from './server/operation-dispatcher.js';
 export * from './server/operation-handler.js';
 export * from './server/operation-route.js';
