@@ -679,7 +679,7 @@ export class SimulatedDeploy {
 
   /**
    * The service stack variables of a release: the image by digest, the Lambda package of that image and the emulator
-   * settings of its Lambda functions.
+   * settings of its Lambda functions, set and removed.
    * @param {string} service App name.
    * @param {string} release `release` or `next`.
    * @returns {Record<string, string>} The variables.
@@ -694,6 +694,7 @@ export class SimulatedDeploy {
       TF_VAR_emulator_lambda_environment: JSON.stringify(
         this.runtime().forLambda(service, base.lambda_environment?.value ?? {}),
       ),
+      TF_VAR_emulator_lambda_removed: JSON.stringify(this.settings.removed),
     };
   }
 
@@ -909,19 +910,16 @@ export class SimulatedDeploy {
   }
 
   /**
-   * Starts the Fargate processes of every service (its API unless it runs on Lambda, and its worker) and the gateway,
-   * and waits until each API answers ready.
+   * Starts the processes of every service, its API and its worker, and the gateway, and waits until each API answers
+   * ready. The API of a service on Lambda also runs as a container, for the internal calls of the other services,
+   * which VPC Lattice would hand to the function; the gateway sends its public routes to the function.
    * @param {string} release `release` or `next`.
    */
   startServices(release) {
     if (this.openObserve === undefined) this.alignOpenObserve();
-    const containers = [];
     for (const service of this.services) {
       this.writeServiceEnvironment(service);
-      if (this.functionUrls[service] === undefined) {
-        this.startContainer(service, service, release, []);
-        containers.push(service);
-      }
+      this.startContainer(service, service, release, []);
       this.startContainer(`${service}-worker`, service, release, [
         'node',
         'worker.mjs',
@@ -943,7 +941,7 @@ export class SimulatedDeploy {
       `${config}:/etc/nginx/nginx.conf:ro`,
       SimulatedDeploy.GATEWAY_IMAGE,
     ]);
-    for (const service of containers) {
+    for (const service of this.services) {
       this.until(
         `${service} /health/ready`,
         `${SimulatedDeploy.PREFIX}-${service}`,

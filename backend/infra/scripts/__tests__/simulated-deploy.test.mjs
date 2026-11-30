@@ -443,6 +443,12 @@ describe('SimulatedDeploy', () => {
     const lambda = JSON.parse(
       apply.options.env.TF_VAR_emulator_lambda_environment,
     );
+    assert.deepEqual(
+      JSON.parse(apply.options.env.TF_VAR_emulator_lambda_removed),
+      JSON.parse(
+        readFileSync(join(ROOT, EmulatorRuntimeEnvironment.FILE), 'utf8'),
+      ).removed,
+    );
     assert.equal(lambda.AWS_REGION, undefined);
     assert.equal(lambda.AWS_ACCESS_KEY_ID, undefined);
     assert.equal(lambda.DB_AUTH, 'iam');
@@ -450,7 +456,7 @@ describe('SimulatedDeploy', () => {
     assert.equal(JSON.parse(lambda.DB_INSTANCES).main.primary.host, 'postgres');
   });
 
-  it('serves a Lambda API through its function URL and runs every other API and every worker as a container', () => {
+  it('serves the public routes of a Lambda API through its function URL and its internal calls from a container', () => {
     const commands = new FakeCommands();
     const { deploy, workDir } = deployWith(commands);
 
@@ -470,7 +476,7 @@ describe('SimulatedDeploy', () => {
     assert.ok(
       runs.some((line) => line.includes('--name nt-emulator-tasks-worker ')),
     );
-    assert.ok(!runs.some((line) => line.includes('--name nt-emulator-tasks ')));
+    assert.ok(runs.some((line) => line.includes('--name nt-emulator-tasks ')));
     assert.ok(
       runs.some((line) => line.includes('--name nt-emulator-billing ')),
     );

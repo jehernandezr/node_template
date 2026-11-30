@@ -1,53 +1,65 @@
 # AWS emulator
 
-The `nt-emulator` stack runs LocalStack Community, Moto server, PostgreSQL and Valkey under one compose project, for tests, demos and the simulated deploy ([ADR 0049](../adr/0049-aws-emulator-stack-and-simulated-deploy.md)). It works the same with Docker and with Podman, and it never calls an AWS account.
+The `nt-emulator` stack runs LocalStack Community, Moto server, PostgreSQL, Valkey and, in its full profile, a streaming replica, a Valkey cluster, Lambda containers and OpenObserve, under one compose project, for tests, demos and the simulated deploy ([ADR 0049](../adr/0049-aws-emulator-stack-and-simulated-deploy.md)). It works the same with Docker and with Podman, and it never calls an AWS account.
 
 ## Before
 
 - Docker with Compose v2, or Podman with `podman compose` (Podman 5 runs `podman-compose`). `CONTAINER_ENGINE=docker` or `podman` forces one; otherwise Docker is used when its CLI answers.
 - Node 24 and `pnpm install` at the root. The simulated deploy also needs Terraform (the version in `backend/infra/terraform/.terraform-version`) and `python3` on the machine that runs it.
-- Free ports on `127.0.0.1`: 4566 (LocalStack), 5050 (Moto), 15432 (PostgreSQL), 16379 (Valkey) and 18580 (the gateway of the simulated deploy). `backend/infra/emulator/emulator.env` changes the first four, `--gateway-port` the last.
+- Free ports on `127.0.0.1`: 4566 (LocalStack), 5050 (Moto), 15432 (PostgreSQL), 16379 (Valkey), and for the full profile 15433 (the replica) and 15080 (OpenObserve); the simulated deploy adds 18580 (its gateway). `backend/infra/emulator/emulator.env` changes the first six, `--gateway-port` the last.
 - The state folder is `~/.cache/nt-emulator` (`EMULATOR_STATE_DIR` moves it). Keep it on disk: on a host where `/tmp` is a memory-backed tmpfs, never point it there.
+- The full profile mounts the engine socket into LocalStack so it can start Lambda containers: the socket of `DOCKER_HOST` when it is a `unix://` path, else the one Podman reports, else `/var/run/docker.sock`. Use it only on a host where that is acceptable.
 
-The stack touches only its own project: the compose project, network and volumes are named `nt-emulator`, it mounts no engine socket, and its commands stop and remove only what it started. Other projects on the host keep running.
+The stack touches only its own project: the compose project, network, volumes and containers are named `nt-emulator`, and its commands stop and remove only what it started. Other projects on the host keep running.
+
+## Profiles
+
+| Profile           | Runs                                                                                                                                                                                    | For                                                                     |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| `light` (default) | LocalStack, Moto, one PostgreSQL with the databases of `backend/infra/local/postgres/init.sql`, a standalone Valkey                                                                     | Tests and demos                                                         |
+| `full`            | The light services, the primary with logical WAL and the RDS role stand-ins, a streaming replica, a three-node Valkey cluster, Lambda containers started by LocalStack, and OpenObserve | The simulated deploy, and anything that needs replicas, moves or Lambda |
+
+A command without `--profile` uses the profile last started.
 
 ## Tests and demos
 
-1. Start it: `pnpm nx run emulator:up`. It returns once every emulator answers.
-2. Point a process on the host at it: `pnpm nx run emulator:env` prints the AWS SDK variables (one `AWS_ENDPOINT_URL_<SERVICE>` per service and test credentials; no `AWS_ENDPOINT_URL`, because the AWS adapter would send every client to that one endpoint), `DB_*` for PostgreSQL and `VALKEY_URL`. For a shell: `set -a; eval "$(node backend/infra/scripts/emulator-cli.mjs env)"; set +a`.
-3. A container joins the `nt-emulator` network and uses `http://localstack:4566`, `http://moto:5000`, `postgres:5432` and `valkey:6379`.
+1. Start it: `pnpm nx run emulator:up` (light) or `pnpm nx run emulator:up --profile=full`. It returns once every emulator of the profile answers.
+2. Point a process on the host at it: `pnpm nx run emulator:env` prints the AWS SDK variables (one `AWS_ENDPOINT_URL_<SERVICE>` per service and test credentials; no `AWS_ENDPOINT_URL`, because the AWS adapter would send every client to that one endpoint), `DB_*` for PostgreSQL (with the replica in the full profile), `VALKEY_URL`, and in the full profile the OTLP endpoint and headers of OpenObserve. For a shell: `set -a; eval "$(node backend/infra/scripts/emulator-cli.mjs env)"; set +a`.
+3. A container joins the `nt-emulator` network and uses `http://localstack:4566`, `http://moto:5000`, `postgres:5432`, `postgres-replica:5432`, `valkey:6379`, `valkey-cluster-1:6379` (a cluster client discovers the other nodes) and `http://openobserve:5080`.
 4. `pnpm nx run emulator:status` reports each emulator; `emulator:down` stops the stack and keeps its data; `emulator:reset` removes its volumes and state and starts it empty.
 
 Which AWS service answers where is in `backend/infra/emulator/endpoints.json`. The Testcontainers suites and `pnpm nx run deploy-smoke:local` do not use this stack: they start their own containers.
+
+To exercise sharding on the full profile: the primary has `wal_level=logical`, so a tenant move by logical replication runs as on RDS, and the replica serves the reads of the reader role. The platform Valkey adapter has no cluster mode yet, so the services use the standalone Valkey; the cluster is there for a cluster client.
 
 ## Simulated deploy
 
 `pnpm nx run emulator:simulated-deploy` builds the five bundles, then runs `backend/infra/scripts/simulated-deploy-cli.mjs`, which:
 
-1. starts the emulator stack and copies `backend/infra/terraform` into `~/.cache/nt-emulator/deploy/terraform` with the emulator overrides;
-2. builds the image of each service, the gateway image and a newer image of each service (a label on top);
-3. creates the service databases in the emulator PostgreSQL and applies, with `deploy-aws.sh` and the `dev` values, `global`, `network`, `platform`, `data`, `messaging` and `edge`, then for each service its `service-base`, its signing-keys and migrate tasks, and its `service` stack pinned to the image digest;
-4. starts each API and worker and the gateway, writes the smoke account and runs the seed;
+1. starts the full profile and copies `backend/infra/terraform` into `~/.cache/nt-emulator/deploy/terraform` with the emulator overrides;
+2. builds the image of each service and a newer image of each (a label on top);
+3. applies, with `deploy-aws.sh` and the `dev` values (plus one read replica), `global`, `network`, `platform` and `data`; runs the `db_bootstrap` handler against the primary and waits until the replica holds every database; then `messaging`, `edge` and, for each service, its `service-base`, its signing-keys and migrate tasks, its shard rows and migrate again, and its `service` stack pinned to the image digest and to the Lambda package taken from that image;
+4. starts OpenObserve with the root login of the deployed secret, each Fargate API and worker as a container, the `tasks` API as a LocalStack Lambda behind a function URL, and the gateway; writes the smoke account and runs the seed;
 5. plans every stack again and fails when a plan changes anything;
-6. runs `deploy-smoke` through the gateway;
+6. runs `deploy-smoke` through the gateway, then requires a traces stream in OpenObserve;
 7. rehearses a rollback: applies the newer image, then the previous digest, restarts the services and runs the suite;
-8. runs a restore drill: dumps every service database, stops the services, drops and restores each database, restarts and runs the suite;
+8. runs a restore drill: dumps every service database, stops the services, drops each database, runs the bootstrap again, restores it, restarts and runs the suite;
 9. destroys every stack in reverse order, and removes its containers, the images it built and the emulator project with its volumes.
 
 It ends with `The simulated deploy passed` and exit code 0. `--keep` leaves the emulator project and its volumes for inspection (then `pnpm nx run emulator:reset` or `emulator:down`); `--no-build` uses the `nt-emulator/<service>:release` images already loaded.
 
 ### On the Raspberry Pi (rootless Podman)
 
-1. Use the Podman socket of the user for Testcontainers and tools that speak the Docker API: `export DOCKER_HOST=unix:///run/user/$(id -u)/podman/podman.sock`.
+1. Use the Podman socket of the user: `export DOCKER_HOST=unix:///run/user/$(id -u)/podman/podman.sock CONTAINER_ENGINE=podman`. LocalStack mounts the same socket for its Lambda containers.
 2. Rootless Podman usually lacks the memory cgroup controller (`podman info --format '{{.Host.CgroupControllers}}'` shows no `memory`); the CLI then runs the containers without memory limits, because Podman refuses to start them with one.
 3. Run `pnpm nx run emulator:simulated-deploy`. Other compose projects on the Pi keep running; never run `podman system prune` there, and remove images only by the tags the deploy built.
 
 ### On a small EC2 (Docker)
 
-The EC2 only runs containers. The images are built on the Pi, the driver and Terraform run on the Pi, and the engine of the EC2 is reached over SSH.
+The EC2 (2 GB of memory and 4 GB of swap are enough for the full profile with its limits) runs the whole deploy with the repository checked out. The images are built on the Pi and loaded there, so the EC2 builds nothing heavy.
 
-1. On the Pi, get the Docker CLI and the Compose plugin into a folder of your own, without replacing a `docker` command already on the `PATH`: the static `docker` binary of `download.docker.com/linux/static/stable/aarch64/` and `docker-compose-linux-aarch64` from the Compose releases, installed as `~/.docker/cli-plugins/docker-compose`.
-2. Build and copy the images, one at a time:
+1. On the EC2, once: install Docker with the Compose plugin, Node 24 with pnpm, Terraform from `backend/infra/terraform/.terraform-version`, `python3` and `git`; add the user to the `docker` group; add the swap file if the instance has none (`sudo fallocate -l 4G /swapfile && sudo chmod 600 /swapfile && sudo mkswap /swapfile && sudo swapon /swapfile`).
+2. On the Pi, build and copy the images, one at a time:
 
    ```bash
    pnpm nx run-many -t build --projects=identity,tasks,notifications,reports,billing
@@ -58,18 +70,14 @@ The EC2 only runs containers. The images are built on the Pi, the driver and Ter
    done
    ```
 
-3. Open the tunnel to the emulator ports and the gateway, and keep it open: `ssh -i ~/.ssh/<key> -N -L 4566:127.0.0.1:4566 -L 5050:127.0.0.1:5050 -L 15432:127.0.0.1:15432 -L 16379:127.0.0.1:16379 -L 18580:127.0.0.1:18580 ec2-user@<host>`.
-4. Run the deploy against the engine of the EC2: `CONTAINER_ENGINE=docker DOCKER_HOST=ssh://ec2-user@<host> PATH=<docker cli folder>:$PATH node backend/infra/scripts/simulated-deploy-cli.mjs --no-build`. The SSH key of the host goes in `~/.ssh/config`.
-5. The EC2 is dedicated to this project, so `docker system prune -af --volumes` there cleans whatever a failed run left.
+3. On the EC2, check out the same commit and install: `git clone <repository> node_template && cd node_template && git checkout <commit> && pnpm install --frozen-lockfile`.
+4. Run it there: `CONTAINER_ENGINE=docker node backend/infra/scripts/simulated-deploy-cli.mjs --no-build`. In one command from the Pi: `ssh -i ~/.ssh/<key> ec2-user@<host> 'cd node_template && CONTAINER_ENGINE=docker node backend/infra/scripts/simulated-deploy-cli.mjs --no-build'`.
+5. The EC2 is dedicated to this project, so `docker system prune -af --volumes` there cleans whatever a failed run left. Stop the instance afterwards.
 
 ## When it fails
 
-- `<service> /health/ready was not ready`: the error carries the last log lines of that container. Rerun with `--keep` and read `docker logs nt-emulator-<service>` or `podman logs nt-emulator-<service>`.
+- `<service> /health/ready was not ready`: the error carries the last log lines of that container. Rerun with `--keep` and read `docker logs nt-emulator-<service>` or `podman logs nt-emulator-<service>`. For the Lambda API, read the log group of the function with `awslocal logs` inside the LocalStack container, or the logs of its `nt-emulator-localstack-lambda-*` container.
+- `the streaming replica was not ready`: read `podman logs` of the replica; a replica volume left from another primary needs `emulator:reset`.
+- `a traces stream in OpenObserve was not ready`: the services export no spans or OpenObserve refuses their headers; check `OTEL_*` in the env files under `~/.cache/nt-emulator/deploy/env` while the run is kept.
+- A second plan changes an attribute the emulator does not read back as written: add it, with the reason, to `backend/infra/emulator/drift.json`, which turns into generated `ignore_changes` overrides. Never add an attribute that AWS would change too.
 - A Terraform error names an API that an emulator lacks: add an override under `backend/infra/emulator/terraform` at the path of the stack or module that declares the resource, mark the type `skipped` in `backend/infra/emulator/coverage.json` with the reason and the override, and rerun. `node --test backend/infra/scripts/__tests__/emulator.test.mjs` fails until every type of the stacks has a category.
-- `the second plan of <stack> changes N addresses`: an emulator answers a read differently from what was written, or the stack is not idempotent. Read the plan in the deploy output; if the emulator is the cause, cover it with an override as above.
-- A stale lock or a half-applied state after an interrupted run: `pnpm nx run emulator:reset` starts from nothing.
-
-## Done when
-
-- The run ends with `The simulated deploy passed` and exit code 0.
-- `docker ps -a --filter label=nt-emulator.deploy` (or `podman ps -a ...`) lists nothing, and without `--keep` neither does `--filter label=com.docker.compose.project=nt-emulator`.
