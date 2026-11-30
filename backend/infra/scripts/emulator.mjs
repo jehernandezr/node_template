@@ -226,8 +226,9 @@ export class EmulatorEndpoints {
   }
 
   /**
-   * The AWS SDK variables that send every call to the emulator, with test credentials: a default endpoint and one
-   * `AWS_ENDPOINT_URL_<SERVICE>` per service the SDK of the services knows.
+   * The AWS SDK variables that send every call to its emulator, with test credentials: one
+   * `AWS_ENDPOINT_URL_<SERVICE>` per service, which the SDK reads by itself. No `AWS_ENDPOINT_URL`: the AWS adapter
+   * would give that one endpoint to every client, and the services do not share one emulator.
    * @param {(emulator: string) => string} urlOf The URL of an emulator, from the host or from the network.
    * @returns {Record<string, string>} Variables by name.
    */
@@ -235,7 +236,6 @@ export class EmulatorEndpoints {
     return {
       AWS_ACCESS_KEY_ID: EmulatorEndpoints.CREDENTIAL,
       AWS_SECRET_ACCESS_KEY: EmulatorEndpoints.CREDENTIAL,
-      AWS_ENDPOINT_URL: urlOf(this.emulatorOf('sqs')),
       ...Object.fromEntries(
         Object.entries(EmulatorEndpoints.SDK_SERVICE_NAMES).map(
           ([service, name]) => [

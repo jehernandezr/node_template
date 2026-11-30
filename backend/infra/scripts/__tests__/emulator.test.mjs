@@ -281,7 +281,8 @@ describe('EmulatorEndpoints', () => {
       endpoints.networkUrl(emulator),
     );
 
-    assert.equal(env.AWS_ENDPOINT_URL, 'http://localstack:4566');
+    assert.equal(env.AWS_ENDPOINT_URL, undefined);
+    assert.equal(env.AWS_ENDPOINT_URL_SESV2, 'http://moto:5000');
     assert.equal(env.AWS_ENDPOINT_URL_SQS, 'http://localstack:4566');
     assert.equal(env.AWS_ENDPOINT_URL_RDS, 'http://moto:5000');
     assert.equal(env.AWS_ACCESS_KEY_ID, 'test');

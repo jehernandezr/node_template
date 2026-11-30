@@ -90,6 +90,7 @@ export class EmulatorRuntimeEnvironment {
       VALKEY_KEY_PREFIX: environment.VALKEY_KEY_PREFIX ?? service,
     };
     for (const name of this.settings.removed) delete values[name];
+    delete values.AWS_ENDPOINT_URL;
     return values;
   }
 
