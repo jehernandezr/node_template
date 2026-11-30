@@ -326,8 +326,9 @@
       "override": "modules/ses/emulator_override.tf"
     },
     "aws_sesv2_email_identity": {
-      "coverage": "api",
-      "reason": "Moto records the identity; the mailer of dev does not send through it."
+      "coverage": "skipped",
+      "reason": "Moto answers CreateEmailIdentity with a body the provider cannot read; the outputs carry the identity ARN.",
+      "override": "modules/ses/emulator_override.tf"
     },
     "aws_sesv2_email_identity_mail_from_attributes": {
       "coverage": "skipped",

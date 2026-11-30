@@ -161,8 +161,8 @@ export class EmulatorEndpoints {
    * The Terraform override file of a stack: every `aws` provider of the stack, the default one and each alias, with
    * test credentials, no AWS validation and every endpoint at its emulator; the S3 backend and the remote states it
    * reads on LocalStack.
-   * @param {{ aliases: string[], ports: Record<string, string>, readsRemoteState: boolean }} stack The provider
-   *   aliases the stack declares, the published ports, and whether it defines `remote_state_config`.
+   * @param {object} stack `aliases`, the provider aliases the stack declares; `ports`, the published ports by
+   *   emulator; `readsRemoteState`, whether it defines `remote_state_config`.
    * @returns {string} HCL text.
    */
   terraformOverride(stack) {
@@ -489,7 +489,7 @@ export class EmulatorTerraform {
   static SOURCE = 'backend/infra/terraform';
   static OVERRIDES = 'backend/infra/emulator/terraform';
   static PROVIDER_OVERRIDE = 'emulator_provider_override.tf';
-  static SKIPPED = ['.terraform', '.terraform.lock.hcl'];
+  static SKIPPED = ['.terraform'];
   static ALIAS = /provider\s+"aws"\s*\{\s*alias\s*=\s*"([^"]+)"/g;
   static REMOTE_STATE = /^\s*remote_state_config\s*=/m;
 

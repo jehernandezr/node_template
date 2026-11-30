@@ -2,7 +2,8 @@
 # emulator Valkey and the outputs point at it. The users, the security group and the memory alarm are still applied.
 
 resource "aws_elasticache_serverless_cache" "this" {
-  count = 0
+  count         = 0
+  user_group_id = null
 }
 
 resource "aws_elasticache_user_group" "this" {

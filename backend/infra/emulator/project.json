@@ -43,6 +43,26 @@
         "cwd": "{workspaceRoot}"
       },
       "cache": false
+    },
+    "simulated-deploy": {
+      "executor": "nx:run-commands",
+      "dependsOn": [
+        {
+          "projects": [
+            "identity",
+            "tasks",
+            "notifications",
+            "reports",
+            "billing"
+          ],
+          "target": "build"
+        }
+      ],
+      "options": {
+        "command": "node backend/infra/scripts/simulated-deploy-cli.mjs",
+        "cwd": "{workspaceRoot}"
+      },
+      "cache": false
     }
   }
 }
