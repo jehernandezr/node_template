@@ -39,7 +39,7 @@ variable "vpc_id" {
 }
 
 variable "execution_role_arn" {
-  description = "ECS execution role (component-base): pulls the image, writes the logs and reads the secrets of secrets and otlp_authorization_secret."
+  description = "ECS execution role (component-base): pulls the image, writes the logs and reads the secrets of secrets."
   type        = string
 }
 
@@ -172,30 +172,6 @@ variable "secrets" {
     condition     = alltrue([for v in values(var.secrets) : can(regex("^arn:[^:]+:secretsmanager:[^:]+:[0-9]{12}:secret:[^:]+", v))])
     error_message = "Each secrets value must be a Secrets Manager ARN."
   }
-}
-
-variable "otlp_endpoint" {
-  description = "Base OTLP HTTP endpoint of OpenObserve (otlp_http_endpoint output of the observability module). Null disables OpenTelemetry."
-  type        = string
-  default     = null
-}
-
-variable "otlp_authorization_secret" {
-  description = "Secret with the OTLP Authorization header, as a valueFrom (otlp_authorization_value_from output of observability)."
-  type        = string
-  default     = null
-}
-
-variable "otel_collector_sidecar" {
-  description = "Runs the ADOT collector as a sidecar. The application exports to localhost and the collector forwards to OpenObserve. If false, the application exports straight to the endpoint."
-  type        = bool
-  default     = true
-}
-
-variable "otel_collector_image" {
-  description = "ADOT collector image for the sidecar. Pin a reviewed version."
-  type        = string
-  default     = "public.ecr.aws/aws-observability/aws-otel-collector:v0.43.1"
 }
 
 variable "enable_load_balancer" {

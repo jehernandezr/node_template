@@ -60,6 +60,23 @@ variable "cache_usage_limits" {
   }
 }
 
+variable "alarm_topic_arn" {
+  description = "SNS topic of the memory alarm. Null leaves the alarm without notification."
+  type        = string
+  default     = null
+}
+
+variable "alarm_memory_percent" {
+  description = "Share of data_storage_max_gb above which the memory alarm fires."
+  type        = number
+  default     = 80
+
+  validation {
+    condition     = var.alarm_memory_percent > 0 && var.alarm_memory_percent < 100
+    error_message = "alarm_memory_percent must be between 0 and 100."
+  }
+}
+
 variable "tags" {
   description = "Additional tags for the module resources."
   type        = map(string)

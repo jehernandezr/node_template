@@ -46,3 +46,8 @@ output "valkey" {
     connect_resource_arns = module.valkey.connect_resource_arns
   }
 }
+
+output "alarm_names" {
+  description = "Alarms of the environment data, sent to the platform alarm topic (ADR 0046): RDS CPU, free storage, freeable memory, pinned proxy connections, replica lag and Valkey memory."
+  value       = sort(concat(module.rds.alarm_names, [module.valkey.memory_alarm.name]))
+}

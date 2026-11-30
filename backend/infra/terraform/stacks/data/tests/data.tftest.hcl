@@ -260,3 +260,24 @@ run "services_reach_the_database_with_iam" {
     error_message = "An alarm watches the proxy connections pinned to a session (ADR 0041)."
   }
 }
+
+run "the_environment_alarms_cover_the_database_and_valkey" {
+  command = plan
+
+  assert {
+    condition = output.alarm_names == sort([
+      "nt-dev-rds-cpu-high",
+      "nt-dev-rds-free-storage-low",
+      "nt-dev-rds-memory-low",
+      "nt-dev-rds-proxy-pinned-connections-high",
+      "nt-dev-rds-replica-1-lag-high",
+      "nt-dev-valkey-memory",
+    ])
+    error_message = "The data stack alarms on RDS CPU, free storage, memory, pinned proxy connections, replica lag and Valkey memory (ADR 0046)."
+  }
+
+  assert {
+    condition     = module.valkey.memory_alarm.threshold == floor(var.valkey_cache_usage_limits.data_storage_max_gb * pow(1024, 3) * 0.8)
+    error_message = "The Valkey memory alarm fires above 80% of the storage limit of the cache."
+  }
+}

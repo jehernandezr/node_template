@@ -91,3 +91,16 @@ output "pinned_connections_alarm" {
     dimensions  = aws_cloudwatch_metric_alarm.proxy_pinned_connections.dimensions
   }
 }
+
+output "alarm_names" {
+  description = "Names of the alarms of the instance, its proxy and its replicas: CPU, free storage, freeable memory, pinned proxy connections and the lag of each replica."
+  value = concat(
+    [
+      aws_cloudwatch_metric_alarm.cpu.alarm_name,
+      aws_cloudwatch_metric_alarm.free_storage.alarm_name,
+      aws_cloudwatch_metric_alarm.freeable_memory.alarm_name,
+      aws_cloudwatch_metric_alarm.proxy_pinned_connections.alarm_name,
+    ],
+    aws_cloudwatch_metric_alarm.replica_lag[*].alarm_name,
+  )
+}

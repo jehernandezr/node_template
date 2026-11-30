@@ -49,10 +49,6 @@ module "billing_worker" {
   reserved_concurrent_executions = 10
   maximum_concurrency            = 5
 
-  # ADOT layer for arm64 in the region; confirm the current ARN and version.
-  otel_layer_arn            = "arn:aws:lambda:us-east-1:901920570463:layer:aws-otel-collector-arm64-ver-0-102-1:1"
-  otel_collector_config_uri = "/var/task/collector.yaml"
-
   vpc_enabled       = true
   security_group_id = module.billing_worker_base.security_group_id
   subnet_ids        = ["subnet-0123456789abcdef0", "subnet-0123456789abcdef1"]

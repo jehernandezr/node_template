@@ -23,7 +23,7 @@ module "realtime_base" {
   vpc_id      = "vpc-0123456789abcdef0"
   secret_arns = [
     "arn:aws:secretsmanager:us-east-1:123456789012:secret:nt-dev-realtime-AbCdEf:DATABASE_URL::",
-    "arn:aws:secretsmanager:us-east-1:123456789012:secret:nt-dev-openobserve-AbCdEf:OTLP_AUTHORIZATION::",
+    "arn:aws:secretsmanager:us-east-1:123456789012:secret:nt-dev-openobserve-AbCdEf:OTLP_HEADERS::",
   ]
 
   tags = { Environment = "dev" }
@@ -72,13 +72,15 @@ module "realtime" {
   cpu            = 512
   memory         = 1024
 
-  environment_variables = { LOG_LEVEL = "info" }
-  secrets = {
-    DATABASE_URL = "arn:aws:secretsmanager:us-east-1:123456789012:secret:nt-dev-realtime-AbCdEf:DATABASE_URL::"
+  # Telemetry goes straight to OpenObserve: the endpoint as a variable and its headers as a secret.
+  environment_variables = {
+    LOG_LEVEL                   = "info"
+    OTEL_EXPORTER_OTLP_ENDPOINT = "http://openobserve.dev.internal/api/default"
   }
-
-  otlp_endpoint             = "https://observability.dev.example.com/api/default"
-  otlp_authorization_secret = "arn:aws:secretsmanager:us-east-1:123456789012:secret:nt-dev-openobserve-AbCdEf:OTLP_AUTHORIZATION::"
+  secrets = {
+    DATABASE_URL               = "arn:aws:secretsmanager:us-east-1:123456789012:secret:nt-dev-realtime-AbCdEf:DATABASE_URL::"
+    OTEL_EXPORTER_OTLP_HEADERS = "arn:aws:secretsmanager:us-east-1:123456789012:secret:nt-dev-openobserve-AbCdEf:OTLP_HEADERS::"
+  }
 
   enable_load_balancer   = true
   alb_listener_arn       = "arn:aws:elasticloadbalancing:us-east-1:123456789012:listener/app/nt-dev-alb/0123456789abcdef/0123456789abcdef"

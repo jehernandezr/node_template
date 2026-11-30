@@ -43,8 +43,6 @@ locals {
   fargate_environment = { for key, c in local.component : key => merge(local.base.fargate_environment, c.environment) }
   lambda_environment  = { for key, c in local.component : key => merge(local.base.lambda_environment, c.environment) }
 
-  observability = local.platform.observability
-
   api_path_patterns = local.api_fargate ? flatten([for p in var.api.route_prefixes : [p, "${p}/*"]]) : []
 
   worker_queues   = { for k in keys(var.workers) : k => local.component["worker-${k}"].queue }
@@ -135,7 +133,6 @@ module "api_lambda" {
   source_code_hash               = try(var.lambda_package.source_code_hash, null)
 
   environment_variables = local.lambda_environment["api"]
-  otel_layer_arn        = var.lambda_otel_layer_arn
 
   vpc_enabled                   = true
   security_group_id             = local.component["api"].security_group_id
@@ -179,8 +176,6 @@ module "api_fargate" {
   environment_variables = local.fargate_environment["api"]
   secrets               = local.base.fargate_secrets
 
-  otlp_endpoint             = try(local.observability.otlp_endpoint, null)
-  otlp_authorization_secret = try(local.observability.otlp_authorization_value_from, null)
 
   enable_load_balancer   = true
   alb_listener_arn       = local.platform.api_alb.listener_arn
@@ -290,8 +285,6 @@ module "realtime" {
   environment_variables = local.fargate_environment["realtime"]
   secrets               = local.base.fargate_secrets
 
-  otlp_endpoint             = try(local.observability.otlp_endpoint, null)
-  otlp_authorization_secret = try(local.observability.otlp_authorization_value_from, null)
 
   enable_load_balancer   = true
   alb_listener_arn       = local.platform.realtime_alb.listener_arn
@@ -342,8 +335,6 @@ module "worker" {
   environment_variables = local.fargate_environment["worker-${each.key}"]
   secrets               = local.base.fargate_secrets
 
-  otlp_endpoint             = try(local.observability.otlp_endpoint, null)
-  otlp_authorization_secret = try(local.observability.otlp_authorization_value_from, null)
 
   cpu_target_percent = null
   sqs_scaling = local.worker_queues[each.key] == null ? null : {
@@ -384,7 +375,6 @@ module "consumer" {
   source_code_hash  = try(var.lambda_package.source_code_hash, null)
 
   environment_variables = local.lambda_environment["consumer-${each.key}"]
-  otel_layer_arn        = var.lambda_otel_layer_arn
 
   vpc_enabled                   = true
   security_group_id             = local.component["consumer-${each.key}"].security_group_id

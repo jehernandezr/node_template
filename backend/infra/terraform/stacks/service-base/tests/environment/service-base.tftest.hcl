@@ -64,8 +64,13 @@ run "plans_with_the_environment_values" {
   }
 
   assert {
-    condition     = var.service_name != "identity" || sort(keys(local.fargate_secrets)) == sort(["IDENTITY_API_KEY_PEPPER", "IDENTITY_DATA_KEY", "IDENTITY_DEVICE_ID_KEY", "IDENTITY_EMAIL_PEPPER", "IDENTITY_SIGNING_KEYS", "IDENTITY_TOKEN_PEPPER"])
-    error_message = "Identity receives every secret of its configuration from this stack (ADR 0041)."
+    condition     = var.service_name != "identity" || sort(keys(local.fargate_secrets)) == sort(concat(["IDENTITY_API_KEY_PEPPER", "IDENTITY_DATA_KEY", "IDENTITY_DEVICE_ID_KEY", "IDENTITY_EMAIL_PEPPER", "IDENTITY_SIGNING_KEYS", "IDENTITY_TOKEN_PEPPER"], local.observability == null ? [] : ["OTEL_EXPORTER_OTLP_HEADERS"]))
+    error_message = "Identity receives every secret of its configuration from this stack (ADR 0041), and the OpenObserve headers when the platform has OpenObserve (ADR 0046)."
+  }
+
+  assert {
+    condition     = (local.observability == null) == !contains(keys(local.fargate_secrets), "OTEL_EXPORTER_OTLP_HEADERS") && local.common_environment["ALARM_METRICS_ENABLED"] == "true" && (local.observability == null || local.common_environment["OTEL_TRACES_SAMPLER_ARG"] == local.trace_sample_ratios[var.environment])
+    error_message = "Every service exports to OpenObserve with the OTLP headers and the trace ratio of its environment, and writes its alarm counters (ADR 0046)."
   }
 
   assert {

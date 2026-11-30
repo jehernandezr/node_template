@@ -33,6 +33,11 @@ run "plans_with_the_environment_values" {
   }
 
   assert {
+    condition     = contains(output.alarm_names, "${var.name_prefix}-${var.service_name}-sagas-awaiting-intervention") && (var.api == null || (contains(output.alarm_names, "${var.name_prefix}-${var.service_name}-api-5xx-rate") && contains(output.alarm_names, "${var.name_prefix}-${var.service_name}-api-p99-latency")))
+    error_message = "Every service has the alarm catalog of ADR 0046: its sagas awaiting intervention and, with an API, its 5xx rate and p99 latency."
+  }
+
+  assert {
     condition     = local.listener_priority != null && length(distinct(values(local.listener_priorities))) == length(local.listener_priorities)
     error_message = "The service has its entry in listener-priorities.json and no two services share a listener priority."
   }

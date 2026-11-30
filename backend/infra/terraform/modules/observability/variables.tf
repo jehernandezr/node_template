@@ -177,6 +177,12 @@ variable "storage_force_destroy" {
   default     = false
 }
 
+variable "exec_kms_key_arn" {
+  description = "KMS key of the ECS Exec sessions of the cluster (kms_key_arn output of ecs-cluster). Null allows any key of the account."
+  type        = string
+  default     = null
+}
+
 variable "tags" {
   description = "Additional tags for the module resources."
   type        = map(string)

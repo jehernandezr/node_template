@@ -18,14 +18,15 @@ output "compute_logs_kms_key_arn" {
 }
 
 output "observability" {
-  description = "OpenObserve: OTLP endpoint, authorization secret, CMK and security group of the internal ALB. Null without observability."
+  description = "OpenObserve: OTLP endpoint, valueFrom of the OTLP headers, CMK, security group of the internal ALB, console URL and ECS service name. Null without observability."
   value = length(module.observability) == 0 ? null : {
-    otlp_endpoint                 = module.observability[0].otlp_http_endpoint
-    otlp_authorization_value_from = module.observability[0].otlp_authorization_value_from
-    kms_key_arn                   = module.observability[0].kms_key_arn
-    alb_security_group_id         = module.observability[0].alb_security_group_id
-    alb_port                      = module.observability[0].alb_port
-    console_url                   = module.observability[0].console_url
+    otlp_endpoint           = module.observability[0].otlp_http_endpoint
+    otlp_headers_value_from = module.observability[0].otlp_headers_value_from
+    kms_key_arn             = module.observability[0].kms_key_arn
+    alb_security_group_id   = module.observability[0].alb_security_group_id
+    alb_port                = module.observability[0].alb_port
+    console_url             = module.observability[0].console_url
+    service_name            = module.observability[0].service_name
   }
 }
 
@@ -43,10 +44,11 @@ output "http_api" {
 }
 
 output "api_alb" {
-  description = "Internal ALB for the Fargate APIs: listener_arn and security_group_id. Null without compute."
+  description = "Internal ALB for the Fargate APIs: listener_arn, security_group_id and arn_suffix, the LoadBalancer dimension of its metrics. Null without compute."
   value = local.api_alb_enabled ? {
     listener_arn      = module.api_alb[0].listener_arn
     security_group_id = module.api_alb[0].security_group_id
+    arn_suffix        = module.api_alb[0].arn_suffix
   } : null
 }
 

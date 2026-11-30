@@ -58,7 +58,7 @@ override_data {
         origin_verify_kms_arn    = "arn:aws:kms:us-east-1:123456789012:key/api"
         vpc_link_id              = "vl-0123"
       }
-      api_alb      = { listener_arn = "arn:aws:elasticloadbalancing:us-east-1:123456789012:listener/app/nt-dev-api/1/2", security_group_id = "sg-0api" }
+      api_alb      = { listener_arn = "arn:aws:elasticloadbalancing:us-east-1:123456789012:listener/app/nt-dev-api/1/2", security_group_id = "sg-0api", arn_suffix = "app/nt-dev-api/1" }
       realtime_alb = { listener_arn = "arn:aws:elasticloadbalancing:us-east-1:123456789012:listener/app/nt-dev-rt/1/3", security_group_id = "sg-0rt", dns_name = "rt.example.com", zone_id = "Z1", origin_host = "realtime-us.dev.example.test" }
       files_bucket = null
       ses          = null
@@ -199,6 +199,16 @@ run "reads_the_service_base_outputs_from_remote_state" {
   }
 
   assert {
+    condition     = output.alarm_names == sort(["nt-dev-identity-api-5xx-rate", "nt-dev-identity-api-p99-latency", "nt-dev-identity-sagas-awaiting-intervention"])
+    error_message = "A service without functions lists only its alarm catalog (ADR 0046)."
+  }
+
+  assert {
+    condition     = local.api_alarm_metrics.errors.name == "HTTPCode_Target_5XX_Count" && local.api_alarm_metrics.requests.name == "RequestCount" && local.api_alarm_metrics.latency.name == "TargetResponseTime" && local.api_alarm_metrics.latency.threshold == 2 && local.api_target_dimensions.LoadBalancer == "app/nt-dev-api/1"
+    error_message = "A Fargate API alarms on the target group metrics of the internal ALB, its latency in seconds."
+  }
+
+  assert {
     condition     = output.ecs_services["api"].task_role_arn == "arn:aws:iam::123456789012:role/nt-dev-identity-api-task" && output.ecs_services["commands"].log_group_name == "/ecs/nt-dev/identity-commands"
     error_message = "Each ECS service runs with the task role and log group of its service-base component."
   }
@@ -308,6 +318,33 @@ run "lambda_api_with_consumer" {
   assert {
     condition     = local.lambda_environment["consumer-commands"]["DB_AUTH"] == "iam"
     error_message = "The functions get the shared Lambda environment of service-base."
+  }
+
+  assert {
+    condition = output.alarm_names == sort([
+      "nt-dev-identity-api-5xx-rate",
+      "nt-dev-identity-api-p99-latency",
+      "nt-dev-identity-sagas-awaiting-intervention",
+      "nt-dev-identity-api-errors",
+      "nt-dev-identity-api-async-dlq-not-empty",
+      "nt-dev-identity-commands-errors",
+      "nt-dev-identity-commands-async-dlq-not-empty",
+    ])
+    error_message = "The service lists its alarm catalog (ADR 0046) and the alarms of each function."
+  }
+
+  assert {
+    condition = (
+      local.api_alarm_metrics.errors.namespace == "Platform" && local.api_alarm_metrics.errors.name == "HttpServerErrors" && local.api_alarm_metrics.errors.dimensions["Service"] == "identity" &&
+      local.api_alarm_metrics.requests.name == "Invocations" && local.api_alarm_metrics.latency.name == "Duration" && local.api_alarm_metrics.latency.threshold == 2000 &&
+      aws_cloudwatch_metric_alarm.api_p99_latency[0].extended_statistic == "p99" && aws_cloudwatch_metric_alarm.api_5xx_rate[0].threshold == 5
+    )
+    error_message = "A Lambda API alarms on the HttpServerErrors counter over its invocations and on its p99 duration."
+  }
+
+  assert {
+    condition     = aws_cloudwatch_metric_alarm.sagas_awaiting_intervention.namespace == "Platform" && aws_cloudwatch_metric_alarm.sagas_awaiting_intervention.metric_name == "SagasAwaitingIntervention" && aws_cloudwatch_metric_alarm.sagas_awaiting_intervention.dimensions["Service"] == "identity" && contains(aws_cloudwatch_metric_alarm.sagas_awaiting_intervention.alarm_actions, "arn:aws:sns:us-east-1:123456789012:nt-dev-alarms")
+    error_message = "Every saga that stops for a person alarms through the platform topic."
   }
 }
 
@@ -1013,7 +1050,7 @@ run "realtime_without_the_origin_secret_is_rejected" {
       outputs = {
         ecs_cluster  = { arn = "arn:aws:ecs:us-east-1:123456789012:cluster/nt-dev", name = "nt-dev", kms_key_arn = "arn:aws:kms:us-east-1:123456789012:key/ecs" }
         http_api     = { id = "abc123", execution_arn = "arn:aws:execute-api:us-east-1:123456789012:abc123", endpoint_host = "abc123.execute-api.us-east-1.amazonaws.com", authorizer_id = null, origin_verify_secret_arn = null, origin_verify_kms_arn = null, vpc_link_id = "vl-0123" }
-        api_alb      = { listener_arn = "arn:aws:elasticloadbalancing:us-east-1:123456789012:listener/app/nt-dev-api/1/2", security_group_id = "sg-0api" }
+        api_alb      = { listener_arn = "arn:aws:elasticloadbalancing:us-east-1:123456789012:listener/app/nt-dev-api/1/2", security_group_id = "sg-0api", arn_suffix = "app/nt-dev-api/1" }
         realtime_alb = { listener_arn = "arn:aws:elasticloadbalancing:us-east-1:123456789012:listener/app/nt-dev-rt/1/3", security_group_id = "sg-0rt", dns_name = "rt.example.com", zone_id = "Z1", origin_host = "realtime-us.dev.example.test" }
         lattice      = { service_network_id = "sn-0123", ecs_infrastructure_role = "arn:aws:iam::123456789012:role/nt-dev-ecs-lattice" }
         internal_services = {

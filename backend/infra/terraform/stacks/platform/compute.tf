@@ -39,8 +39,10 @@ module "ecs_cluster" {
   name_prefix = var.name_prefix
 }
 
+# OpenObserve behind its internal ALB, which admits only the VPC CIDR; operators reach the console through ECS
+# Exec with SSM port forwarding (ADR 0046). Each service exports to it directly, with no Collector.
 module "observability" {
-  count  = var.compute_enabled && var.observability_root_user_email != null ? 1 : 0
+  count  = var.compute_enabled && var.observability_enabled ? 1 : 0
   source = "../../modules/observability"
 
   name_prefix                      = var.name_prefix
@@ -51,7 +53,8 @@ module "observability" {
   create_internal_alb              = true
   internal_alb_client_cidr_blocks  = [local.network.vpc_cidr]
   internal_alb_deletion_protection = var.alb_deletion_protection
-  root_user_email                  = var.observability_root_user_email
+  root_user_email                  = coalesce(var.observability_root_user_email, "observability@${var.domain}")
+  exec_kms_key_arn                 = module.ecs_cluster[0].kms_key_arn
   data_retention_days              = var.observability_data_retention_days
   secret_recovery_window_days      = var.secret_recovery_window_days
   storage_force_destroy            = var.force_destroy_buckets

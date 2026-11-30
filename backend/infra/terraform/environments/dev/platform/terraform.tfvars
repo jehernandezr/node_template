@@ -14,9 +14,11 @@ services = ["billing", "identity", "notifications", "reports", "tasks"]
 # Email of notifications: SES sends from the environment zone and publishes its DKIM, SPF and DMARC records there.
 ses_domain = "dev.example.com"
 
-# Files and observability. Not created without a value.
+# Files. Not created without a value.
 # files_cors_allowed_origins    = ["https://app.dev.example.com"]
-# observability_root_user_email = "observability-dev@your-domain"
+
+# OpenObserve runs with compute (ADR 0046); its root login is observability@<domain> unless set here.
+# observability_root_user_email = "observability@example.com"
 
 # Dev is disposable: allows deleting buckets, ALB and secrets immediately.
 force_destroy_buckets       = true

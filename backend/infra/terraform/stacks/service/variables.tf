@@ -138,14 +138,23 @@ variable "lambda_runtime" {
   default     = "nodejs24.x"
 }
 
-variable "lambda_otel_layer_arn" {
-  description = "ADOT layer of the Lambdas. Confirm the current ARN for the region and architecture. Null disables it."
-  type        = string
-  default     = null
-}
-
 variable "topology_file" {
   description = "Exported topology (backend/infra/terraform/topology.json), absolute path or relative to this stack: the services whose callees name this one may call its internal API."
   type        = string
   default     = "../../topology.json"
+}
+
+variable "alarms" {
+  description = "Thresholds of the alarm catalog of the service (ADR 0046): the share of API requests answered 5xx, in percent, the p99 latency of the API, in milliseconds, and how many five-minute periods in a row each must exceed before it alarms."
+  type = object({
+    error_rate_percent = optional(number, 5)
+    p99_latency_ms     = optional(number, 2000)
+    evaluation_periods = optional(number, 3)
+  })
+  default = {}
+
+  validation {
+    condition     = var.alarms.error_rate_percent > 0 && var.alarms.error_rate_percent <= 100 && var.alarms.p99_latency_ms > 0 && var.alarms.evaluation_periods >= 1
+    error_message = "alarms needs an error rate above 0 and up to 100, a positive p99 latency and at least one evaluation period."
+  }
 }

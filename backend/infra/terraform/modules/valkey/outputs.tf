@@ -42,3 +42,11 @@ output "connect_resource_arns" {
   description = "Per service, the ARNs its IAM role needs in elasticache:Connect: the cache and its user."
   value       = { for name, arn in local.user_arns : name => [local.cache_arn, arn] }
 }
+
+output "memory_alarm" {
+  description = "Name and threshold in bytes of the memory alarm."
+  value = {
+    name      = aws_cloudwatch_metric_alarm.memory.alarm_name
+    threshold = aws_cloudwatch_metric_alarm.memory.threshold
+  }
+}

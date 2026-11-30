@@ -47,6 +47,11 @@ run "plans_with_the_environment_values" {
   }
 
   assert {
+    condition     = length(module.observability) == (var.compute_enabled && var.observability_enabled ? 1 : 0) && (length(module.observability) == 0 || toset(module.observability[0].alb_client_cidr_blocks) == toset(["10.10.0.0/16"]))
+    error_message = "Every environment with compute runs OpenObserve behind its internal ALB, open only to the VPC CIDR (ADR 0046)."
+  }
+
+  assert {
     condition     = !var.compute_enabled || length(var.services) > 0
     error_message = "An environment with compute lists its services, so each one gets a VPC Lattice service for its internal API."
   }
