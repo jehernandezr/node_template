@@ -6,12 +6,13 @@ GitHub Actions access to the AWS account through OIDC, without long-lived keys. 
 
 - OIDC provider for `token.actions.githubusercontent.com`, or reuses an existing one with `existing_provider_arn`.
 - The roles. Each trusts one subject claim built from `repo`, `context` and `job_workflow_ref`, the claims the repository's OIDC customization puts in `sub` (see [deploy-and-rollback.md](../../../../../docs/runbooks/deploy-and-rollback.md)):
-  - `<name_prefix>-github-deploy`: `environment:<github_environment>` and `deploy.yml` on `main`. Terraform state in `state_bucket` (and its KMS key through S3), push to the repositories in `ecr_repository_arns` without creating any, read and write of the artifacts bucket, and the policies in `deploy_policy_arns`.
+  - `<name_prefix>-github-deploy`: `environment:<github_environment>` and `deploy.yml` on `main`. Terraform state in `state_bucket` (and its KMS key through S3), push to the repositories in `ecr_repository_arns` without creating any, read and write of the artifacts bucket, read of the images and packages of `promotion_source_prefix` that a promotion copies, the deploy policy `<name_prefix>-github-deploy` and the extra policies in `deploy_policy_arns`.
   - `<name_prefix>-github-plan`: `environment:<github_environment>-plan` and `deploy.yml` on `main`. Reads the states (plans run with `-lock=false`) and gets the AWS managed `ReadOnlyAccess`; no write action. It also reads the X-Origin-Verify secrets (`<name_prefix>-*/origin-verify`) and decrypts them through Secrets Manager, because the `edge` plan and the `service` plan of a service with real time read that secret and `ReadOnlyAccess` grants neither `secretsmanager:GetSecretValue` nor `kms:Decrypt`.
   - `<name_prefix>-github-pr-plan`, only with `create_pr_plan_role`: `pull_request` and `plan-pr.yml`. Like the plan role without the origin secret, and denied the state objects of `pr_plan_denied_state_keys`, which hold X-Origin-Verify.
-  - `<name_prefix>-github-publish`: `environment:<github_environment>` and `mobile-release.yml`. Writes the artifacts bucket with the signed mobile builds.
-  - `<name_prefix>-github-web`: `environment:<github_environment>` and `publish-web.yml`. Bucket `<name_prefix>-web-<account>` (upload, object tagging to mark stale release files, removal of source maps), KMS permission only through S3, listing of distributions and CloudFront invalidations.
-- `<name_prefix>-github-boundary`, the permission boundary of every role: it denies changing the trust or the boundary of any `<name_prefix>-github-*` role, adding, attaching, removing or detaching a policy of the two plan roles, and changing the boundary policy itself. A change to these roles is applied by an administrator session, not by the pipeline. The boundary does not stop a deploy role whose `deploy_policy_arns` grant IAM writes from creating another role with any trust and no boundary: grant IAM writes there only with a condition that requires `iam:PermissionsBoundary` on `iam:CreateRole`, or not at all.
+  - `<name_prefix>-github-publish`: `environment:<github_environment>` and `mobile-release.yml` on `main_branch` or a `mobile_release_tags` tag. Writes the artifacts bucket with the signed mobile builds.
+  - `<name_prefix>-github-web`: `environment:<github_environment>` and `publish-web.yml` on `main_branch`. Bucket `<name_prefix>-web-<account>` (upload, object tagging to mark stale release files, removal of source maps), KMS permission only through S3, listing of distributions and CloudFront invalidations.
+- `<name_prefix>-github-deploy`, the deploy policy, rendered from `policies/deploy-stacks.json.tftpl`: the actions the stacks call on apply and destroy, on resources named under `name_prefix`, or tagged with its `NamePrefix` where the ARN has no name. The actions come from `backend/infra/emulator/deploy-actions.json`, which the simulated deploy records and a reviewed list completes; `deploy-policy.test.mjs` fails when the policy misses one of them or carries a pattern none of them needs. The state, ECR and artifact statements are the inline policy of `policies/deploy-pipeline.json.tftpl`.
+- `<name_prefix>-github-boundary`, the permission boundary of every pipeline role and of every role they create, from `policies/boundary.json.tftpl`. It denies changing the trust, the boundary or the policies of any `<name_prefix>-github-*` role and changing the boundary or the deploy policy, so a change to them is applied by an administrator session. It denies creating a role, or giving a role a policy or a boundary, unless the role carries this boundary, removing any role's boundary, and passing a role outside `<name_prefix>-*`. CloudFormation is exempt from the last three because the RDS rotation application creates its function role without the boundary; the boundary admits CloudFormation templates only from the Serverless Application Repository and only the AWS rotation applications. The stacks hand the boundary to every role through `local.pipeline_boundary_arn` of `variables_common.tf`.
 
 ## Main inputs
 
@@ -21,13 +22,15 @@ GitHub Actions access to the AWS account through OIDC, without long-lived keys. 
 | `github_repository`         | Repository in the form `owner/name`.                                        |
 | `github_environment`        | GitHub environment of the deploy, publish and web roles.                    |
 | `workflows`                 | Workflow file each role trusts; the defaults match `.github/workflows`.     |
-| `main_branch`               | Branch whose `deploy.yml` the deploy and plan roles trust (`main`).         |
+| `main_branch`               | Branch whose workflows the roles trust (`main`).                            |
+| `mobile_release_tags`       | Tag pattern the publish role also trusts (`refs/tags/mobile-v*`).           |
+| `promotion_source_prefix`   | `name_prefix` of the environment a promotion copies from (`dev`).           |
 | `create_pr_plan_role`       | Creates the pull request plan role. Only `dev` sets it.                     |
 | `pr_plan_denied_state_keys` | State objects the pull request plan role cannot read.                       |
 | `create_provider`           | `true` creates the OIDC provider; `false` requires `existing_provider_arn`. |
 | `existing_provider_arn`     | ARN of the provider that already exists in the account.                     |
 | `state_bucket`              | Bucket of the environment's states.                                         |
-| `deploy_policy_arns`        | Managed policies added to the deploy role.                                  |
+| `deploy_policy_arns`        | Extra managed policies added to the deploy role, empty by default.          |
 | `artifacts_bucket_arn`      | Artifacts bucket: the deploy and publish roles write it.                    |
 | `artifacts_kms_key_arn`     | CMK of the artifacts bucket.                                                |
 | `ecr_repository_arns`       | Repositories the deploy role pushes to.                                     |
@@ -40,5 +43,5 @@ GitHub Actions access to the AWS account through OIDC, without long-lived keys. 
 
 - There is one OIDC provider per account. If the account already has one, pass its ARN with `create_provider = false`.
 - The trusts expect the customized subject claim. Without that customization GitHub sends `repo:<repo>:environment:<env>`, which no role accepts.
-- `deploy_policy_arns` is chosen by whoever deploys. The template assumes no scope: without those policies, the deploy role only reaches the state, the repositories and the artifacts. In `staging` and `prod` they must also allow reading the `dev` repositories and Lambda packages that a promotion copies.
+- `deploy_policy_arns` adds policies on top of the deploy policy; the template needs none. An `AccessDenied` on a real apply means an action is missing: add it to the reviewed list of `deploy-actions.json` and to `policies/deploy-stacks.json.tftpl`.
 - The module grants no application permissions to any service.

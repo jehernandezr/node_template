@@ -394,10 +394,11 @@ module "component" {
   for_each = local.components
   source   = "../../modules/component-base"
 
-  name_prefix = var.name_prefix
-  name        = each.value.name
-  runtime     = each.value.runtime
-  vpc_id      = local.network.vpc_id
+  name_prefix          = var.name_prefix
+  name                 = each.value.name
+  runtime              = each.value.runtime
+  permissions_boundary = local.pipeline_boundary_arn
+  vpc_id               = local.network.vpc_id
 
   secret_arns            = each.value.runtime == "lambda" ? local.lambda_secrets : concat(local.fargate_execution_reads, each.key == "one-off" ? values(local.one_off_secrets) : [])
   secrets_kms_key_arns   = local.secret_kms_keys

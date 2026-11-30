@@ -46,9 +46,15 @@ variable "state_bucket" {
 }
 
 variable "deploy_policy_arns" {
-  description = "Managed policies added to the deploy role: what Terraform needs to create in the account. The template does not choose a scope for you."
+  description = "Extra managed policies added to the deploy role, besides the deploy policy the module creates. Empty by default."
   type        = list(string)
   default     = []
+}
+
+variable "promotion_source_prefix" {
+  description = "name_prefix of the environment whose images and Lambda packages a promotion copies (dev for staging and prod). Null reads the environment's own."
+  type        = string
+  default     = null
 }
 
 variable "artifacts_bucket_arn" {
@@ -93,8 +99,19 @@ variable "workflows" {
   }
 }
 
+variable "mobile_release_tags" {
+  description = "Tag pattern whose mobile-release.yml the publish role trusts, besides main_branch."
+  type        = string
+  default     = "refs/tags/mobile-v*"
+
+  validation {
+    condition     = can(regex("^refs/tags/[A-Za-z0-9_.-]+[*]?$", var.mobile_release_tags))
+    error_message = "mobile_release_tags is one refs/tags/ prefix, with at most a trailing wildcard."
+  }
+}
+
 variable "main_branch" {
-  description = "Branch whose deploy.yml the deploy and plan roles trust."
+  description = "Branch whose workflows the deploy, plan, publish and web roles trust."
   type        = string
   default     = "main"
 }

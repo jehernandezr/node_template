@@ -58,6 +58,7 @@ module "observability" {
   data_retention_days              = var.observability_data_retention_days
   secret_recovery_window_days      = var.secret_recovery_window_days
   storage_force_destroy            = var.force_destroy_buckets
+  permissions_boundary             = local.pipeline_boundary_arn
 }
 
 # --- HTTP API ----------------------------------------------------------------
@@ -77,6 +78,7 @@ module "http_api" {
   throttling_rate_limit       = var.api_throttling_rate_limit
   log_retention_days          = var.log_retention_days
   secret_recovery_window_days = var.secret_recovery_window_days
+  permissions_boundary        = local.pipeline_boundary_arn
 }
 
 # Internal ALB for the APIs that run on Fargate. It always exists with compute (ADR 0039), so a service

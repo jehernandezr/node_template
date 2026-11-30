@@ -11,6 +11,9 @@ mock_provider "aws" {
   mock_data "aws_caller_identity" {
     defaults = { account_id = "123456789012" }
   }
+  mock_resource "aws_iam_policy" {
+    defaults = { arn = "arn:aws:iam::111111111111:policy/mocked" }
+  }
   mock_data "aws_route53_zone" {
     defaults = { zone_id = "ZAPEX0000000000", name_servers = ["ns-1.example.test"] }
   }

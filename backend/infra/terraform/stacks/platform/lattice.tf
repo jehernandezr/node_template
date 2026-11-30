@@ -125,8 +125,9 @@ data "aws_iam_policy_document" "ecs_lattice_assume" {
 resource "aws_iam_role" "ecs_lattice" {
   count = var.compute_enabled ? 1 : 0
 
-  name               = "${var.name_prefix}-ecs-lattice"
-  assume_role_policy = data.aws_iam_policy_document.ecs_lattice_assume[0].json
+  name                 = "${var.name_prefix}-ecs-lattice"
+  assume_role_policy   = data.aws_iam_policy_document.ecs_lattice_assume[0].json
+  permissions_boundary = local.pipeline_boundary_arn
 }
 
 resource "aws_iam_role_policy_attachment" "ecs_lattice" {

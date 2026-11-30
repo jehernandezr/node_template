@@ -53,3 +53,9 @@ variable "tags" {
   type        = map(string)
   default     = {}
 }
+
+variable "permissions_boundary" {
+  description = "ARN of the permission boundary of the roles this module creates: the boundary of the pipeline roles, which lets the deploy role create a role only with it (ADR 0043). Null attaches none."
+  type        = string
+  default     = null
+}

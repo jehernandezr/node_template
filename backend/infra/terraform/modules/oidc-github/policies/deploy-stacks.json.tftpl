@@ -1,0 +1,11 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "ReadOwnRoles",
+      "Effect": "Allow",
+      "Action": ["iam:GetRole"],
+      "Resource": "arn:${partition}:iam::${account_id}:role/${name_prefix}-*"
+    }
+  ]
+}

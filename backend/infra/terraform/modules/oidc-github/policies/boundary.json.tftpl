@@ -1,0 +1,103 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "WithinIdentityPolicies",
+      "Effect": "Allow",
+      "Action": "*",
+      "Resource": "*"
+    },
+    {
+      "Sid": "DenyOwnTrustAndBoundary",
+      "Effect": "Deny",
+      "Action": [
+        "iam:UpdateAssumeRolePolicy",
+        "iam:PutRolePermissionsBoundary",
+        "iam:DeleteRole"
+      ],
+      "Resource": "arn:${partition}:iam::${account_id}:role/${name_prefix}-github-*"
+    },
+    {
+      "Sid": "DenyPipelineRolePolicyChange",
+      "Effect": "Deny",
+      "Action": [
+        "iam:PutRolePolicy",
+        "iam:DeleteRolePolicy",
+        "iam:AttachRolePolicy",
+        "iam:DetachRolePolicy"
+      ],
+      "Resource": "arn:${partition}:iam::${account_id}:role/${name_prefix}-github-*"
+    },
+    {
+      "Sid": "DenyPipelinePolicyChange",
+      "Effect": "Deny",
+      "Action": [
+        "iam:CreatePolicyVersion",
+        "iam:DeletePolicy",
+        "iam:DeletePolicyVersion",
+        "iam:SetDefaultPolicyVersion"
+      ],
+      "Resource": "arn:${partition}:iam::${account_id}:policy/${name_prefix}-github-*"
+    },
+    {
+      "Sid": "DenyRoleWithoutBoundary",
+      "Effect": "Deny",
+      "Action": [
+        "iam:CreateRole",
+        "iam:PutRolePolicy",
+        "iam:AttachRolePolicy",
+        "iam:PutRolePermissionsBoundary"
+      ],
+      "Resource": "*",
+      "Condition": {
+        "StringNotEquals": {
+          "iam:PermissionsBoundary": "${boundary_arn}"
+        },
+        "ForAllValues:StringNotEquals": {
+          "aws:CalledVia": "cloudformation.amazonaws.com"
+        }
+      }
+    },
+    {
+      "Sid": "DenyBoundaryRemoval",
+      "Effect": "Deny",
+      "Action": "iam:DeleteRolePermissionsBoundary",
+      "Resource": "*"
+    },
+    {
+      "Sid": "DenyPassRoleOutsidePrefix",
+      "Effect": "Deny",
+      "Action": "iam:PassRole",
+      "NotResource": "arn:${partition}:iam::${account_id}:role/${name_prefix}-*",
+      "Condition": {
+        "ForAllValues:StringNotEquals": {
+          "aws:CalledVia": "cloudformation.amazonaws.com"
+        }
+      }
+    },
+    {
+      "Sid": "DenyStackOutsideServerlessRepo",
+      "Effect": "Deny",
+      "Action": [
+        "cloudformation:CreateStack",
+        "cloudformation:UpdateStack",
+        "cloudformation:CreateChangeSet"
+      ],
+      "Resource": "*",
+      "Condition": {
+        "StringNotLike": {
+          "cloudformation:TemplateUrl": "https://awsserverlessrepo-changesets-*"
+        }
+      }
+    },
+    {
+      "Sid": "DenyForeignApplication",
+      "Effect": "Deny",
+      "Action": [
+        "serverlessrepo:CreateCloudFormationChangeSet",
+        "serverlessrepo:CreateCloudFormationTemplate"
+      ],
+      "NotResource": "arn:${partition}:serverlessrepo:*:${rotation_application_account}:applications/*"
+    }
+  ]
+}

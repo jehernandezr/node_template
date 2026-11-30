@@ -448,7 +448,8 @@ resource "aws_iam_role" "bootstrap" {
   name = "${var.name_prefix}-db-bootstrap"
 
   assume_role_policy = jsonencode({
-    Version = "2012-10-17"
+    permissions_boundary = var.permissions_boundary
+    Version              = "2012-10-17"
     Statement = [{
       Effect    = "Allow"
       Principal = { Service = "lambda.amazonaws.com" }
@@ -593,7 +594,8 @@ resource "aws_iam_role" "proxy" {
   name = "${var.name_prefix}-rds-proxy"
 
   assume_role_policy = jsonencode({
-    Version = "2012-10-17"
+    permissions_boundary = var.permissions_boundary
+    Version              = "2012-10-17"
     Statement = [{
       Effect    = "Allow"
       Principal = { Service = "rds.amazonaws.com" }
