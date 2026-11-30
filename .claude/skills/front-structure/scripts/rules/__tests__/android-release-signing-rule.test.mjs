@@ -91,6 +91,33 @@ describe('AndroidReleaseSigningRule', () => {
     });
   }
 
+  it('flags an empty task graph hook with the release check outside it', () => {
+    const text = [
+      'gradle.taskGraph.whenReady {',
+      '}',
+      'val releaseTasks = listOf(":app:assembleRelease", ":app:bundleRelease")',
+      'if (keystoreProperties.isEmpty) {',
+      '    throw GradleException("android/key.properties is missing")',
+      '}',
+    ].join('\n');
+    assert.equal(rule.check(SCRIPT, text).length, 1);
+  });
+
+  it('reads the task graph hook to its closing brace, past nested blocks', () => {
+    const text = [
+      'gradle.taskGraph.whenReady {',
+      '    if (keystoreProperties.isEmpty) {',
+      '        println("checking")',
+      '    }',
+      '    val releaseTasks = listOf(":app:assembleRelease", ":app:bundleRelease")',
+      '    if (releaseTasks.any { hasTask(it) }) {',
+      '        throw GradleException("android/key.properties is missing")',
+      '    }',
+      '}',
+    ].join('\n');
+    assert.deepEqual(rule.check(SCRIPT, text), []);
+  });
+
   it('flags a release guard that is commented out', () => {
     const text = RELEASE_GUARD.map((line) => `// ${line}`).join('\n');
     assert.equal(rule.check(SCRIPT, text).length, 1);

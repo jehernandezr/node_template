@@ -69,3 +69,4 @@ Numbers are not reused. File names use kebab-case and are in English.
 | 0046   | [Providers per environment and telemetry in AWS](0046-providers-and-telemetry-per-environment.md)                     | Accepted                                 |
 | 0047   | [Shared test servers, rule guards and impact review](0047-shared-test-servers-rule-guards-and-impact-review.md)       | Accepted                                 |
 | 0048   | [Service name forms](0048-service-name-forms.md)                                                                      | Accepted                                 |
+| 0049   | [AWS emulator stack and simulated deploy](0049-aws-emulator-stack-and-simulated-deploy.md)                            | Accepted                                 |

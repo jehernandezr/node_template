@@ -1,0 +1,438 @@
+{
+  "$comment": "Every resource type of backend/infra/terraform, by how the simulated deploy applies it: emulated (applied in an emulator that also serves it at run time), api (applied and read back at API level only) or skipped (not applied; override names the file under backend/infra/emulator/terraform that removes it). EmulatorCoverage fails on a type in no category.",
+  "resources": {
+    "aws_acm_certificate": {
+      "coverage": "api",
+      "reason": "Moto issues the certificate; nothing serves TLS with it."
+    },
+    "aws_acm_certificate_validation": {
+      "coverage": "api",
+      "reason": "Moto issues the certificate; nothing serves TLS with it."
+    },
+    "aws_apigatewayv2_api": {
+      "coverage": "api",
+      "reason": "Moto records the HTTP API; the emulator gateway routes the requests."
+    },
+    "aws_apigatewayv2_authorizer": {
+      "coverage": "api",
+      "reason": "Moto records the HTTP API; the emulator gateway routes the requests."
+    },
+    "aws_apigatewayv2_integration": {
+      "coverage": "api",
+      "reason": "Moto records the HTTP API; the emulator gateway routes the requests."
+    },
+    "aws_apigatewayv2_route": {
+      "coverage": "api",
+      "reason": "Moto records the HTTP API; the emulator gateway routes the requests."
+    },
+    "aws_apigatewayv2_stage": {
+      "coverage": "api",
+      "reason": "Moto records the HTTP API; the emulator gateway routes the requests."
+    },
+    "aws_apigatewayv2_vpc_link": {
+      "coverage": "api",
+      "reason": "Moto records the HTTP API; the emulator gateway routes the requests."
+    },
+    "aws_appautoscaling_policy": {
+      "coverage": "skipped",
+      "reason": "Moto does not implement ListTagsForResource for Application Auto Scaling, which the provider reads after every create.",
+      "override": "modules/service-fargate/emulator_override.tf"
+    },
+    "aws_appautoscaling_target": {
+      "coverage": "skipped",
+      "reason": "Moto does not implement ListTagsForResource for Application Auto Scaling, which the provider reads after every create.",
+      "override": "modules/service-fargate/emulator_override.tf"
+    },
+    "aws_budgets_budget": {
+      "coverage": "api",
+      "reason": "Moto records the budget."
+    },
+    "aws_cloudfront_distribution": {
+      "coverage": "skipped",
+      "reason": "Moto does not implement the CloudFront cache, origin request and response headers policy APIs, so the edge stack applies without CloudFront and its WAF; the emulator gateway takes their place.",
+      "override": "stacks/edge/emulator_override.tf"
+    },
+    "aws_cloudfront_origin_access_control": {
+      "coverage": "skipped",
+      "reason": "Moto does not implement the CloudFront cache, origin request and response headers policy APIs, so the edge stack applies without CloudFront and its WAF; the emulator gateway takes their place.",
+      "override": "stacks/edge/emulator_override.tf"
+    },
+    "aws_cloudfront_origin_request_policy": {
+      "coverage": "skipped",
+      "reason": "Moto does not implement the CloudFront cache, origin request and response headers policy APIs, so the edge stack applies without CloudFront and its WAF; the emulator gateway takes their place.",
+      "override": "stacks/edge/emulator_override.tf"
+    },
+    "aws_cloudfront_response_headers_policy": {
+      "coverage": "skipped",
+      "reason": "Moto does not implement the CloudFront cache, origin request and response headers policy APIs, so the edge stack applies without CloudFront and its WAF; the emulator gateway takes their place.",
+      "override": "stacks/edge/emulator_override.tf"
+    },
+    "aws_cloudwatch_log_group": {
+      "coverage": "emulated",
+      "reason": "LocalStack keeps the log group and the Lambda functions write to it; the containers log to the engine."
+    },
+    "aws_cloudwatch_metric_alarm": {
+      "coverage": "api",
+      "reason": "LocalStack keeps the alarm, without tags (drift.json); no metric reaches it."
+    },
+    "aws_db_instance": {
+      "coverage": "api",
+      "reason": "Moto records the instance and its replica without Performance Insights (drift.json); the emulator PostgreSQL primary and its streaming replica serve the databases."
+    },
+    "aws_db_parameter_group": {
+      "coverage": "api",
+      "reason": "Moto records the group without its parameters (drift.json); the emulator PostgreSQL runs with its own settings."
+    },
+    "aws_db_proxy": {
+      "coverage": "api",
+      "reason": "Moto records the instance, its replica and the proxy; the emulator PostgreSQL primary and its streaming replica serve the databases."
+    },
+    "aws_db_proxy_default_target_group": {
+      "coverage": "api",
+      "reason": "Moto records the instance, its replica and the proxy; the emulator PostgreSQL primary and its streaming replica serve the databases."
+    },
+    "aws_db_proxy_target": {
+      "coverage": "api",
+      "reason": "Moto records the instance, its replica and the proxy; the emulator PostgreSQL primary and its streaming replica serve the databases."
+    },
+    "aws_db_subnet_group": {
+      "coverage": "api",
+      "reason": "Moto records the instance, its replica and the proxy; the emulator PostgreSQL primary and its streaming replica serve the databases."
+    },
+    "aws_ecr_lifecycle_policy": {
+      "coverage": "api",
+      "reason": "Moto records the repository; the images stay in the local engine."
+    },
+    "aws_ecr_repository": {
+      "coverage": "api",
+      "reason": "Moto records the repository; the images stay in the local engine."
+    },
+    "aws_ecr_repository_policy": {
+      "coverage": "api",
+      "reason": "Moto records the repository; the images stay in the local engine."
+    },
+    "aws_ecs_cluster": {
+      "coverage": "api",
+      "reason": "Moto records it; the simulated deploy runs the containers on the engine instead."
+    },
+    "aws_ecs_cluster_capacity_providers": {
+      "coverage": "api",
+      "reason": "Moto records it; the simulated deploy runs the containers on the engine instead."
+    },
+    "aws_ecs_service": {
+      "coverage": "api",
+      "reason": "Moto records it without its capacity provider strategy (drift.json); the simulated deploy runs the containers on the engine instead."
+    },
+    "aws_ecs_task_definition": {
+      "coverage": "api",
+      "reason": "Moto records it; the simulated deploy runs the containers on the engine instead."
+    },
+    "aws_efs_access_point": {
+      "coverage": "api",
+      "reason": "Moto records the file system; nothing mounts it."
+    },
+    "aws_efs_backup_policy": {
+      "coverage": "skipped",
+      "reason": "Moto does not implement PutBackupPolicy.",
+      "override": "modules/observability/emulator_override.tf"
+    },
+    "aws_efs_file_system": {
+      "coverage": "api",
+      "reason": "Moto records the file system; nothing mounts it."
+    },
+    "aws_efs_mount_target": {
+      "coverage": "api",
+      "reason": "Moto records the file system; nothing mounts it."
+    },
+    "aws_eip": {
+      "coverage": "api",
+      "reason": "Moto records the network; containers on the emulator network stand in for it."
+    },
+    "aws_elasticache_serverless_cache": {
+      "coverage": "skipped",
+      "reason": "Moto does not implement serverless caches; the emulator Valkey takes its place.",
+      "override": "modules/valkey/emulator_override.tf"
+    },
+    "aws_elasticache_user": {
+      "coverage": "api",
+      "reason": "Moto records the user; the emulator Valkey serves the cache."
+    },
+    "aws_elasticache_user_group": {
+      "coverage": "skipped",
+      "reason": "Moto does not implement user groups.",
+      "override": "modules/valkey/emulator_override.tf"
+    },
+    "aws_flow_log": {
+      "coverage": "api",
+      "reason": "Moto records the network; containers on the emulator network stand in for it."
+    },
+    "aws_iam_openid_connect_provider": {
+      "coverage": "api",
+      "reason": "LocalStack records it; no emulator enforces IAM."
+    },
+    "aws_iam_policy": {
+      "coverage": "api",
+      "reason": "LocalStack records it; no emulator enforces IAM."
+    },
+    "aws_iam_role": {
+      "coverage": "api",
+      "reason": "LocalStack records it; no emulator enforces IAM."
+    },
+    "aws_iam_role_policy": {
+      "coverage": "api",
+      "reason": "LocalStack records it; no emulator enforces IAM."
+    },
+    "aws_iam_role_policy_attachment": {
+      "coverage": "api",
+      "reason": "LocalStack records it; no emulator enforces IAM."
+    },
+    "aws_internet_gateway": {
+      "coverage": "api",
+      "reason": "Moto records the network; containers on the emulator network stand in for it."
+    },
+    "aws_kms_alias": {
+      "coverage": "emulated",
+      "reason": "LocalStack resolves the alias to its key."
+    },
+    "aws_kms_key": {
+      "coverage": "emulated",
+      "reason": "LocalStack serves the keys that encrypt the queues, topics, buckets and secrets."
+    },
+    "aws_lambda_event_source_mapping": {
+      "coverage": "emulated",
+      "reason": "LocalStack polls the queue and hands each batch to the consumer function; dev declares no Lambda consumer."
+    },
+    "aws_lambda_function": {
+      "coverage": "emulated",
+      "reason": "LocalStack runs the function in a container of the engine in the full profile, without its VPC configuration (drift.json); the tasks API of dev serves the smoke suite through it."
+    },
+    "aws_lambda_invocation": {
+      "coverage": "skipped",
+      "reason": "The bootstrap function would run inside the VPC against RDS with the RDS CA; the simulated deploy runs the same handler code against the emulator primary, with the input of emulator_outputs.tf.",
+      "override": "modules/rds-postgres/emulator_override.tf"
+    },
+    "aws_lambda_permission": {
+      "coverage": "api",
+      "reason": "LocalStack records it; no API Gateway invokes the function."
+    },
+    "aws_lb": {
+      "coverage": "api",
+      "reason": "Moto records it; the emulator gateway routes the requests."
+    },
+    "aws_lb_listener": {
+      "coverage": "api",
+      "reason": "Moto records it; the emulator gateway routes the requests."
+    },
+    "aws_lb_listener_certificate": {
+      "coverage": "api",
+      "reason": "Moto records it; the emulator gateway routes the requests."
+    },
+    "aws_lb_listener_rule": {
+      "coverage": "api",
+      "reason": "Moto records it; the emulator gateway routes the requests."
+    },
+    "aws_lb_target_group": {
+      "coverage": "api",
+      "reason": "Moto records it; the emulator gateway routes the requests."
+    },
+    "aws_nat_gateway": {
+      "coverage": "api",
+      "reason": "Moto records the network; containers on the emulator network stand in for it."
+    },
+    "aws_route": {
+      "coverage": "api",
+      "reason": "Moto records the network; containers on the emulator network stand in for it."
+    },
+    "aws_route53_record": {
+      "coverage": "api",
+      "reason": "LocalStack serves the zone; nothing resolves through it."
+    },
+    "aws_route53_zone": {
+      "coverage": "api",
+      "reason": "LocalStack serves the zone; nothing resolves through it."
+    },
+    "aws_route_table": {
+      "coverage": "api",
+      "reason": "Moto records the network; containers on the emulator network stand in for it."
+    },
+    "aws_route_table_association": {
+      "coverage": "api",
+      "reason": "Moto records the network; containers on the emulator network stand in for it."
+    },
+    "aws_s3_bucket": {
+      "coverage": "emulated",
+      "reason": "The services read and write the files bucket on LocalStack; the state bucket holds the Terraform states."
+    },
+    "aws_s3_bucket_cors_configuration": {
+      "coverage": "emulated",
+      "reason": "LocalStack applies it to the bucket."
+    },
+    "aws_s3_bucket_lifecycle_configuration": {
+      "coverage": "emulated",
+      "reason": "LocalStack stores it; no object expires during a run."
+    },
+    "aws_s3_bucket_ownership_controls": {
+      "coverage": "emulated",
+      "reason": "LocalStack applies it to the bucket."
+    },
+    "aws_s3_bucket_policy": {
+      "coverage": "emulated",
+      "reason": "LocalStack stores it; it does not enforce IAM."
+    },
+    "aws_s3_bucket_public_access_block": {
+      "coverage": "emulated",
+      "reason": "LocalStack stores it with the bucket."
+    },
+    "aws_s3_bucket_server_side_encryption_configuration": {
+      "coverage": "emulated",
+      "reason": "LocalStack encrypts with the key of the emulated KMS."
+    },
+    "aws_s3_bucket_versioning": {
+      "coverage": "emulated",
+      "reason": "LocalStack applies it to the bucket."
+    },
+    "aws_secretsmanager_secret": {
+      "coverage": "emulated",
+      "reason": "The simulated deploy reads the service secrets from LocalStack, as ECS reads valueFrom."
+    },
+    "aws_secretsmanager_secret_policy": {
+      "coverage": "emulated",
+      "reason": "LocalStack stores it with the secret."
+    },
+    "aws_secretsmanager_secret_rotation": {
+      "coverage": "skipped",
+      "reason": "Its rotation function comes from the Serverless Application Repository, which no emulator serves.",
+      "override": "modules/rds-postgres/emulator_override.tf"
+    },
+    "aws_secretsmanager_secret_version": {
+      "coverage": "emulated",
+      "reason": "The services receive these values from LocalStack."
+    },
+    "aws_security_group": {
+      "coverage": "api",
+      "reason": "Moto records the network; containers on the emulator network stand in for it."
+    },
+    "aws_serverlessapplicationrepository_cloudformation_stack": {
+      "coverage": "skipped",
+      "reason": "No emulator serves the Serverless Application Repository that provides the rotation function.",
+      "override": "modules/rds-postgres/emulator_override.tf"
+    },
+    "aws_sesv2_configuration_set": {
+      "coverage": "skipped",
+      "reason": "Moto answers GetConfigurationSet with a body the provider cannot read.",
+      "override": "modules/ses/emulator_override.tf"
+    },
+    "aws_sesv2_configuration_set_event_destination": {
+      "coverage": "skipped",
+      "reason": "Moto does not implement configuration set event destinations.",
+      "override": "modules/ses/emulator_override.tf"
+    },
+    "aws_sesv2_email_identity": {
+      "coverage": "skipped",
+      "reason": "Moto answers CreateEmailIdentity with a body the provider cannot read; the outputs carry the identity ARN.",
+      "override": "modules/ses/emulator_override.tf"
+    },
+    "aws_sesv2_email_identity_mail_from_attributes": {
+      "coverage": "skipped",
+      "reason": "Moto does not implement MAIL FROM attributes.",
+      "override": "modules/ses/emulator_override.tf"
+    },
+    "aws_sns_topic": {
+      "coverage": "emulated",
+      "reason": "The services publish to these topics on LocalStack."
+    },
+    "aws_sns_topic_policy": {
+      "coverage": "emulated",
+      "reason": "LocalStack stores it with the topic the services use."
+    },
+    "aws_sns_topic_subscription": {
+      "coverage": "emulated",
+      "reason": "LocalStack delivers each topic to its queues with the filter policy."
+    },
+    "aws_sqs_queue": {
+      "coverage": "emulated",
+      "reason": "The services send to and consume these queues on LocalStack."
+    },
+    "aws_sqs_queue_policy": {
+      "coverage": "emulated",
+      "reason": "LocalStack stores it with the queue the services use."
+    },
+    "aws_sqs_queue_redrive_allow_policy": {
+      "coverage": "emulated",
+      "reason": "LocalStack stores it with the dead letter queue; the destroy forgets it, since LocalStack reads a cleared policy back as empty (drift.json)."
+    },
+    "aws_subnet": {
+      "coverage": "api",
+      "reason": "Moto records the network; containers on the emulator network stand in for it."
+    },
+    "aws_vpc": {
+      "coverage": "api",
+      "reason": "Moto records the network; containers on the emulator network stand in for it."
+    },
+    "aws_vpc_endpoint": {
+      "coverage": "api",
+      "reason": "Moto records the network; containers on the emulator network stand in for it."
+    },
+    "aws_vpc_security_group_egress_rule": {
+      "coverage": "api",
+      "reason": "Moto records the network; containers on the emulator network stand in for it."
+    },
+    "aws_vpc_security_group_ingress_rule": {
+      "coverage": "api",
+      "reason": "Moto records the network; containers on the emulator network stand in for it."
+    },
+    "aws_vpclattice_auth_policy": {
+      "coverage": "api",
+      "reason": "Moto records it; internal calls go straight over the emulator network with HMAC."
+    },
+    "aws_vpclattice_listener": {
+      "coverage": "api",
+      "reason": "Moto records it, without a delete, so the destroy forgets it (drift.json); internal calls go straight over the emulator network with HMAC."
+    },
+    "aws_vpclattice_listener_rule": {
+      "coverage": "skipped",
+      "reason": "Moto does not implement GetRule for VPC Lattice.",
+      "override": "stacks/service/emulator_override.tf"
+    },
+    "aws_vpclattice_service": {
+      "coverage": "api",
+      "reason": "Moto records it, without a delete, so the destroy forgets it (drift.json); internal calls go straight over the emulator network with HMAC."
+    },
+    "aws_vpclattice_service_network": {
+      "coverage": "api",
+      "reason": "Moto records it, without a delete, so the destroy forgets it (drift.json); internal calls go straight over the emulator network with HMAC."
+    },
+    "aws_vpclattice_service_network_service_association": {
+      "coverage": "api",
+      "reason": "Moto records it, without a delete, so the destroy forgets it (drift.json); internal calls go straight over the emulator network with HMAC."
+    },
+    "aws_vpclattice_service_network_vpc_association": {
+      "coverage": "skipped",
+      "reason": "Moto does not implement GetServiceNetworkVpcAssociation.",
+      "override": "stacks/platform/emulator_override.tf"
+    },
+    "aws_vpclattice_target_group": {
+      "coverage": "api",
+      "reason": "Moto records it, without a delete, so the destroy forgets it (drift.json); internal calls go straight over the emulator network with HMAC."
+    },
+    "aws_vpclattice_target_group_attachment": {
+      "coverage": "skipped",
+      "reason": "Moto does not implement RegisterTargets for VPC Lattice.",
+      "override": "stacks/service/emulator_override.tf"
+    },
+    "aws_wafv2_web_acl": {
+      "coverage": "skipped",
+      "reason": "Moto does not implement the CloudFront cache, origin request and response headers policy APIs, so the edge stack applies without CloudFront and its WAF; the emulator gateway takes their place.",
+      "override": "stacks/edge/emulator_override.tf"
+    },
+    "aws_wafv2_web_acl_logging_configuration": {
+      "coverage": "skipped",
+      "reason": "Moto does not implement the CloudFront cache, origin request and response headers policy APIs, so the edge stack applies without CloudFront and its WAF; the emulator gateway takes their place.",
+      "override": "stacks/edge/emulator_override.tf"
+    },
+    "terraform_data": {
+      "coverage": "emulated",
+      "reason": "Terraform only: its preconditions run as in AWS."
+    }
+  }
+}

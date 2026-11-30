@@ -14,4 +14,9 @@ export interface LambdaBootstrapOptions extends ServiceBootstrapOptions {
    * environment by default.
    */
   readonly alarmMetrics?: AlarmMetricsPort;
+  /**
+   * How long an invocation waits for the telemetry flush before it returns anyway, so an unreachable OTLP endpoint
+   * delays each answer by at most this. 2000 ms by default.
+   */
+  readonly telemetryFlushTimeoutMs?: number;
 }

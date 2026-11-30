@@ -199,13 +199,25 @@ run "reads_the_service_base_outputs_from_remote_state" {
   }
 
   assert {
-    condition     = output.alarm_names == sort(["nt-dev-identity-api-5xx-rate", "nt-dev-identity-api-p99-latency", "nt-dev-identity-sagas-awaiting-intervention"])
+    condition     = output.alarm_names == sort(["nt-dev-identity-api-5xx-rate", "nt-dev-identity-api-no-healthy-targets", "nt-dev-identity-api-p99-latency", "nt-dev-identity-sagas-awaiting-intervention"])
     error_message = "A service without functions lists only its alarm catalog (ADR 0046)."
   }
 
   assert {
     condition     = local.api_alarm_metrics.errors.name == "HTTPCode_Target_5XX_Count" && local.api_alarm_metrics.requests.name == "RequestCount" && local.api_alarm_metrics.latency.name == "TargetResponseTime" && local.api_alarm_metrics.latency.threshold == 2 && local.api_target_dimensions.LoadBalancer == "app/nt-dev-api/1"
     error_message = "A Fargate API alarms on the target group metrics of the internal ALB, its latency in seconds."
+  }
+
+  assert {
+    condition = (
+      aws_cloudwatch_metric_alarm.api_no_healthy_targets[0].metric_name == "HealthyHostCount" &&
+      aws_cloudwatch_metric_alarm.api_no_healthy_targets[0].statistic == "Minimum" &&
+      aws_cloudwatch_metric_alarm.api_no_healthy_targets[0].comparison_operator == "LessThanThreshold" &&
+      aws_cloudwatch_metric_alarm.api_no_healthy_targets[0].threshold == 1 &&
+      aws_cloudwatch_metric_alarm.api_no_healthy_targets[0].treat_missing_data == "breaching" &&
+      aws_cloudwatch_metric_alarm.api_no_healthy_targets[0].dimensions["LoadBalancer"] == "app/nt-dev-api/1"
+    )
+    error_message = "A Fargate API with no healthy target alarms, because the ALB then answers 5xx itself and the target metrics stop."
   }
 
   assert {

@@ -18,6 +18,7 @@ const STACK = Object.freeze({
   messaging: 'messaging',
   serviceBase: 'service_base',
   service: 'service',
+  serviceStates: 'service_states',
 });
 
 const RUNTIME = Object.freeze({
@@ -420,8 +421,19 @@ export class EnvironmentMocks {
   }
 
   /**
-   * override_data blocks that give each named remote state these outputs.
-   * @param {string[]} stacks Names of the data.terraform_remote_state blocks to override: network, platform, data, messaging, service_base or service.
+   * Keys of the service-base and service states of the service in the state bucket, as both exist after their first applies.
+   * @returns {string[]} The state keys.
+   */
+  serviceStates() {
+    return [
+      `${REGION}/services/${this.#service}/base/terraform.tfstate`,
+      `${REGION}/services/${this.#service}/terraform.tfstate`,
+    ];
+  }
+
+  /**
+   * override_data blocks that give each named remote state these outputs, and for service_states the listing of the service states in the state bucket.
+   * @param {string[]} stacks Names of the data.terraform_remote_state blocks to override (network, platform, data, messaging, service_base or service) or service_states.
    * @returns {string} HCL for a .tftest.hcl file.
    */
   overrides(stacks) {
@@ -435,13 +447,22 @@ export class EnvironmentMocks {
     };
     return stacks
       .map((stack) =>
-        [
-          'override_data {',
-          `  target = data.terraform_remote_state.${stack}`,
-          `  values = { outputs = ${JSON.stringify(outputs[stack]())} }`,
-          '}',
-          '',
-        ].join('\n'),
+        (stack === STACK.serviceStates
+          ? [
+              'override_data {',
+              '  target = data.aws_s3_objects.service_states',
+              `  values = { keys = ${JSON.stringify(this.serviceStates())} }`,
+              '}',
+              '',
+            ]
+          : [
+              'override_data {',
+              `  target = data.terraform_remote_state.${stack}`,
+              `  values = { outputs = ${JSON.stringify(outputs[stack]())} }`,
+              '}',
+              '',
+            ]
+        ).join('\n'),
       )
       .join('\n');
   }

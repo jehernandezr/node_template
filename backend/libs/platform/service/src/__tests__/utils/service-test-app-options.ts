@@ -1,4 +1,5 @@
 import type { ConfigEnv } from '@platform/config';
+import type { SchedulingMode } from '@platform/scheduling';
 import type { HttpApplicationConfigurer } from '../../nest/bootstrap/http-application-configurer.js';
 import type { TerminationTarget } from '../../nest/bootstrap/termination-target.js';
 import type { ServiceDefinition } from '../../service-definition.js';
@@ -22,6 +23,11 @@ export interface ServiceTestAppOptions {
   readonly peerUrls?: () => Readonly<Record<string, string>>;
   /** Variables of the service itself; read once the peers are started, so they can point at them. */
   readonly environment?: () => ConfigEnv;
+  /**
+   * Whether the jobs run on timers of their own (`InProcess`, the default) or only when a test runs them
+   * (`External`), so no scheduled run races the rows a test arranges.
+   */
+  readonly schedulingMode?: SchedulingMode;
   /** Process whose SIGTERM and SIGINT stop the service; `process` by default. */
   readonly termination?: TerminationTarget;
 }

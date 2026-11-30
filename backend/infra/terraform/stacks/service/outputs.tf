@@ -58,10 +58,11 @@ output "component_secret_names" {
 }
 
 output "alarm_names" {
-  description = "Alarms this stack creates for the service: its catalog (API 5xx rate and p99 latency, sagas awaiting intervention) and the errors and async DLQ alarms of each Lambda function."
+  description = "Alarms this stack creates for the service: its catalog (API 5xx rate and p99 latency, no healthy targets of a Fargate API, sagas awaiting intervention) and the errors and async DLQ alarms of each Lambda function."
   value = sort(concat(
     aws_cloudwatch_metric_alarm.api_5xx_rate[*].alarm_name,
     aws_cloudwatch_metric_alarm.api_p99_latency[*].alarm_name,
+    aws_cloudwatch_metric_alarm.api_no_healthy_targets[*].alarm_name,
     [aws_cloudwatch_metric_alarm.sagas_awaiting_intervention.alarm_name],
     flatten([for function in concat(module.api_lambda, values(module.consumer)) : function.alarm_names]),
   ))

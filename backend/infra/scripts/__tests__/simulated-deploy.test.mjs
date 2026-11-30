@@ -1,0 +1,795 @@
+import assert from 'node:assert/strict';
+import {
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { after, describe, it } from 'node:test';
+import {
+  ContainerEngine,
+  EmulatorEndpoints,
+  EmulatorStack,
+} from '../emulator.mjs';
+import {
+  EmulatorRuntimeEnvironment,
+  SimulatedDeploy,
+} from '../simulated-deploy.mjs';
+import { ScriptRunner } from './utils/script-runner.mjs';
+
+const ROOT = resolve(ScriptRunner.scriptsDir, '../../..');
+const SECRET_ARN =
+  'arn:aws:secretsmanager:us-east-1:000000000000:secret:node-template-dev-identity-keys-Ab12';
+const ROOT_SECRET_ARN =
+  'arn:aws:secretsmanager:us-east-1:000000000000:secret:node-template-dev-openobserve-root-Ef56';
+const PROXY =
+  'node-template-dev-postgres.proxy-abc.us-east-1.rds.amazonaws.com';
+const READER =
+  'node-template-dev-postgres-replica-1.abc.us-east-1.rds.amazonaws.com';
+const DATABASE = {
+  proxy_endpoint: PROXY,
+  reader_endpoints: [READER],
+  port: 5432,
+};
+const DB_INSTANCES = JSON.stringify({
+  main: {
+    primary: { host: PROXY, port: 5432 },
+    replicas: [{ host: READER, port: 5432 }],
+  },
+});
+
+const environmentOf = (service) => ({
+  SERVICE_NAME: service,
+  AWS_REGION: 'us-east-1',
+  DB_AUTH: 'iam',
+  DB_USER: `${service}_app`,
+  DB_READER_USER: `${service}_reader`,
+  DB_SSL: 'true',
+  DB_INSTANCES,
+  DB_CATALOG_INSTANCE: 'main',
+  VALKEY_USER: `node-template-dev-${service}`,
+  VALKEY_TLS: 'true',
+  INTERNAL_API_SIGNER: 'sigv4',
+  MESSAGING_NAME_PREFIX: 'node-template-dev',
+  OTEL_EXPORTER_OTLP_ENDPOINT:
+    'https://internal-otel-123.us-east-1.elb.amazonaws.com/api/default',
+});
+
+const baseOutputs = (service) => ({
+  fargate_environment: { value: environmentOf(service) },
+  lambda_environment: {
+    value: { ...environmentOf(service), SECRETS_MAP: '{}' },
+  },
+  fargate_secrets: {
+    value: {
+      IDENTITY_SIGNING_KEYS: `${SECRET_ARN}:keys::`,
+      OTEL_EXPORTER_OTLP_HEADERS: `${ROOT_SECRET_ARN}:OTLP_HEADERS::`,
+    },
+  },
+  migrate_task: { value: { cluster_arn: 'arn:cluster' } },
+  ...(service === 'identity'
+    ? {
+        signing_keys_task: {
+          value: {
+            environment: { IDENTITY_SIGNING_KEYS_SECRET_ARN: SECRET_ARN },
+          },
+        },
+        seed_task: { value: { cluster_arn: 'arn:cluster' } },
+        smoke_account_secret_arn: {
+          value:
+            'arn:aws:secretsmanager:us-east-1:000000000000:secret:smoke-Cd34',
+        },
+      }
+    : {}),
+});
+
+const SERVICES = ['billing', 'identity', 'notifications', 'reports', 'tasks'];
+
+const dataOutputs = () => ({
+  db: { value: DATABASE },
+  service_databases: {
+    value: Object.fromEntries(
+      SERVICES.map((service) => [
+        service,
+        {
+          catalog: `${service}_catalog`,
+          shards: [`${service}_shard_0`, `${service}_shard_1`],
+        },
+      ]),
+    ),
+  },
+  emulator_db_bootstrap: {
+    value: {
+      users: [
+        {
+          name: 'tasks_app',
+          rds_iam: false,
+          secret_arn:
+            'arn:aws:secretsmanager:us-east-1:000000000000:secret:tasks-app-Gh78',
+        },
+        { name: 'tasks_reader', rds_iam: true },
+      ],
+      databases: [{ name: 'tasks_catalog', owner: 'tasks_owner' }],
+      extensions: ['pg_stat_statements'],
+    },
+  },
+});
+
+const serviceOutputs = (service) =>
+  service === 'tasks'
+    ? {
+        api_runtime: { value: 'lambda' },
+        lambda_functions: {
+          value: { api: { name: 'node-template-dev-tasks-api' } },
+        },
+      }
+    : { api_runtime: { value: 'fargate' }, lambda_functions: { value: {} } };
+
+/**
+ * Records every command and answers like the emulator: outputs of the stack the last init chose, an empty signing
+ * key secret until the signing-keys task ran, image ids, a copied image folder, a function URL once created, a
+ * traces stream, and the change count of a plan.
+ */
+class FakeCommands {
+  constructor(options = {}) {
+    this.calls = [];
+    this.changes = options.changes ?? '0';
+    this.failing = options.failing ?? [];
+    this.backend = '';
+    this.keysWritten = false;
+    this.urls = new Set();
+  }
+
+  run(command, args, options = {}) {
+    const line = [command, ...args].join(' ');
+    this.calls.push({ line, options });
+    const answer = (stdout = '', status = 0) => ({
+      status,
+      stdout,
+      stderr: '',
+    });
+    if (this.failing.some((pattern) => line.includes(pattern)))
+      return answer('', 1);
+    const init = args.find((arg) => arg.startsWith('-backend-config='));
+    if (init !== undefined) this.backend = init;
+    if (line.includes(' output -json'))
+      return answer(JSON.stringify(this.outputs()));
+    if (line.includes('signing-keys.mjs')) this.keysWritten = true;
+    if (line.includes('get-secret-value')) return this.secret(line, answer);
+    if (line.includes('get-function-url-config')) {
+      return this.urls.size === 0
+        ? answer('', 254)
+        : answer('http://abc123.lambda-url.us-east-1.localstack:4566/\n');
+    }
+    if (line.includes('create-function-url-config')) {
+      this.urls.add(line);
+      return answer('http://abc123.lambda-url.us-east-1.localstack:4566/\n');
+    }
+    if (line.includes('streams?type=traces')) {
+      return answer('{"list":[{"name":"default"}]}');
+    }
+    if (args[0] === 'cp') {
+      mkdirSync(args[2], { recursive: true });
+      writeFileSync(join(args[2], 'lambda.mjs'), '');
+    }
+    if (line.includes('emulator_db_bootstrap.py')) {
+      return answer('{"created_roles":["tasks_app"]}\n');
+    }
+    if (line.endsWith(' state list')) {
+      return answer(
+        'aws_lambda_function.this\nmodule.lattice[0].aws_vpclattice_service.this\ndata.aws_vpclattice_service.peer\n',
+      );
+    }
+    if (line.includes('plan-changes-cli.mjs count'))
+      return answer(`${this.changes}\n`);
+    if (line.includes('image inspect')) return answer('sha256:0123abcd\n');
+    return answer();
+  }
+
+  outputs() {
+    const service = /services\/([a-z]+)\//.exec(this.backend)?.[1];
+    if (this.backend.includes('/base/')) return baseOutputs(service);
+    if (service !== undefined) return serviceOutputs(service);
+    if (this.backend.includes('/data/')) return dataOutputs();
+    if (this.backend.includes('/global/')) {
+      return { artifacts_bucket: { value: 'node-template-dev-artifacts' } };
+    }
+    return {};
+  }
+
+  secret(line, answer) {
+    if (line.includes('keys') && !this.keysWritten) return answer('', 255);
+    if (line.includes('openobserve-root')) {
+      return answer(
+        JSON.stringify({
+          ZO_ROOT_USER_EMAIL: 'observability@example.com',
+          ZO_ROOT_USER_PASSWORD: 'from-the-root-secret',
+          OTLP_HEADERS: 'Authorization=Basic%20abc',
+        }),
+      );
+    }
+    return answer('{"keys":[{"kid":"k1"}],"password":"from-the-user-secret"}');
+  }
+
+  lines() {
+    return this.calls.map((call) => call.line);
+  }
+
+  index(fragment, from = 0) {
+    return this.lines().findIndex(
+      (line, i) => i >= from && line.includes(fragment),
+    );
+  }
+}
+
+/** Never waits. */
+class InstantSleeper {
+  sleep() {}
+}
+
+/** Records the work tree it was asked to prepare and names the types the emulator cannot delete. */
+class RecordingTerraform {
+  prepare(target) {
+    this.target = target;
+    return [];
+  }
+
+  undeletableTypes() {
+    return ['aws_vpclattice_service'];
+  }
+}
+
+const folders = [];
+after(() => {
+  for (const dir of folders) rmSync(dir, { recursive: true, force: true });
+});
+
+const deployWith = (commands, options = {}) => {
+  const workDir = mkdtempSync(join(tmpdir(), 'simulated-deploy-'));
+  folders.push(workDir);
+  const env = {
+    PATH: process.env.PATH,
+    AWS_PROFILE: 'dev-admin',
+    AWS_SESSION_TOKEN: 'from-a-real-session',
+    CONTAINER_ENGINE: 'docker',
+  };
+  const stack = new EmulatorStack({
+    root: ROOT,
+    engine: new ContainerEngine({ runner: commands, env }),
+    runner: commands,
+    sleeper: new InstantSleeper(),
+    stateDir: workDir,
+    log: () => {},
+    env,
+    profile: options.profile ?? EmulatorStack.FULL,
+  });
+  const lines = [];
+  const deploy = new SimulatedDeploy({
+    root: ROOT,
+    stack,
+    terraform: new RecordingTerraform(),
+    endpoints: new EmulatorEndpoints(ROOT),
+    runner: commands,
+    sleeper: new InstantSleeper(),
+    log: (line) => lines.push(line),
+    env,
+    workDir,
+    build: options.build ?? true,
+    keep: false,
+    gatewayPort: '18580',
+  });
+  return { deploy, lines, workDir };
+};
+
+describe('SimulatedDeploy', () => {
+  it('applies every stack in the pipeline order, the bootstrap after data and each service tasks in between', () => {
+    const commands = new FakeCommands();
+    const { deploy } = deployWith(commands);
+
+    assert.equal(deploy.run(), 0);
+
+    const applies = commands
+      .lines()
+      .filter((line) => line.includes('deploy-aws.sh apply'))
+      .map((line) => line.split('deploy-aws.sh apply ')[1]);
+    assert.deepEqual(applies.slice(0, 6), [
+      'global',
+      'network',
+      'platform',
+      'data',
+      'messaging',
+      'edge',
+    ]);
+    assert.deepEqual(applies.slice(6, 8), [
+      'service-base billing',
+      'service billing',
+    ]);
+    const data = commands.index('deploy-aws.sh apply data');
+    const bootstrap = commands.index('emulator_db_bootstrap.py', data);
+    const replica = commands.index('exec -T postgres-replica', bootstrap);
+    assert.ok(data < bootstrap && bootstrap < replica);
+    assert.ok(replica < commands.index('deploy-aws.sh apply messaging'));
+    const base = commands.index('deploy-aws.sh apply service-base identity');
+    const keys = commands.index('signing-keys.mjs', base);
+    const migrate = commands.index('migrate.mjs all', base);
+    const shards = commands.index('INSERT INTO shard_instances', migrate);
+    const service = commands.index('deploy-aws.sh apply service identity');
+    assert.ok(
+      base < keys && keys < migrate && migrate < shards && shards < service,
+    );
+    assert.ok(commands.index('migrate.mjs all', shards) < service);
+  });
+
+  it('applies the data stack with one replica and every other value of dev', () => {
+    const commands = new FakeCommands();
+    const { deploy } = deployWith(commands);
+
+    deploy.run();
+
+    const data = commands.calls.find((call) =>
+      call.line.endsWith('deploy-aws.sh apply data'),
+    );
+    const messaging = commands.calls.find((call) =>
+      call.line.endsWith('deploy-aws.sh apply messaging'),
+    );
+    assert.equal(data.options.env.TF_VAR_db_read_replica_count, '1');
+    assert.equal(messaging.options.env.TF_VAR_db_read_replica_count, undefined);
+  });
+
+  it('hands the bootstrap handler the invocation input and the passwords of the user secrets, then removes them', () => {
+    const commands = new FakeCommands();
+    const { deploy, workDir } = deployWith(commands);
+    let request;
+    const run = commands.run.bind(commands);
+    commands.run = (command, args, options) => {
+      if (args.some((arg) => arg.endsWith('emulator_db_bootstrap.py'))) {
+        request = JSON.parse(readFileSync(args.at(-1), 'utf8'));
+      }
+      return run(command, args, options);
+    };
+
+    deploy.run();
+
+    assert.ok(
+      commands
+        .lines()
+        .some(
+          (line) =>
+            line.startsWith('python3 -B -I ') &&
+            line.includes('emulator_db_bootstrap.py'),
+        ),
+    );
+    assert.deepEqual(request.event.extensions, ['pg_stat_statements']);
+    assert.deepEqual(request.passwords, { tasks_app: 'from-the-user-secret' });
+    assert.equal(request.master.username, 'platform');
+    assert.equal(
+      readdirSync(workDir, { recursive: true }).some((name) =>
+        String(name).endsWith('db-bootstrap.json'),
+      ),
+      false,
+    );
+  });
+
+  it('plans every stack a second time and fails when a plan changes anything', () => {
+    const commands = new FakeCommands({ changes: '3' });
+    const { deploy, lines } = deployWith(commands);
+
+    assert.equal(deploy.run(), 1);
+
+    assert.ok(
+      lines.some((line) =>
+        /second plan of global changes 3 addresses/.test(line),
+      ),
+    );
+    assert.equal(commands.index('jest'), -1);
+  });
+
+  it('runs the suite after the first deploy, the rollback to the previous digest and the restore drill', () => {
+    const commands = new FakeCommands();
+    const { deploy } = deployWith(commands);
+
+    assert.equal(deploy.run(), 0);
+
+    const lines = commands.lines();
+    const suites = lines
+      .map((line, i) => (line.includes('jest --config') ? i : -1))
+      .filter((i) => i >= 0);
+    assert.equal(suites.length, 3);
+    const next = commands.index('nt-emulator/billing:next', suites[0]);
+    const back = commands.index('nt-emulator/billing:release', next);
+    assert.ok(suites[0] < next && next < back && back < suites[1]);
+    const dump = commands.index('pg_dump', suites[1]);
+    const drop = commands.index(
+      'DROP DATABASE tasks_shard_0 WITH (FORCE)',
+      dump,
+    );
+    const bootstrap = commands.index('emulator_db_bootstrap.py', drop);
+    const restore = commands.index('pg_restore', bootstrap);
+    assert.ok(
+      dump < drop &&
+        drop < bootstrap &&
+        bootstrap < restore &&
+        restore < suites[2],
+    );
+    const destroys = lines
+      .filter((line) => line.includes('deploy-aws.sh destroy'))
+      .map((line) => line.split('deploy-aws.sh destroy ')[1]);
+    assert.deepEqual(destroys.slice(-6), [
+      'edge',
+      'messaging',
+      'data',
+      'platform',
+      'network',
+      'global',
+    ]);
+    assert.equal(destroys[0], 'service tasks');
+  });
+
+  it('forgets from each state what the emulator cannot delete right before it destroys the stack', () => {
+    const commands = new FakeCommands();
+    const { deploy } = deployWith(commands);
+
+    assert.equal(deploy.run(), 0);
+
+    const destroy = commands.index('deploy-aws.sh destroy service tasks');
+    const forget = commands
+      .lines()
+      .findLastIndex((line, i) => i < destroy && line.includes(' state rm '));
+    assert.ok(forget > 0);
+    assert.match(
+      commands.lines()[forget],
+      /state rm module\.lattice\[0\]\.aws_vpclattice_service\.this$/,
+    );
+    assert.equal(
+      SimulatedDeploy.typeOf('data.aws_vpclattice_service.peer'),
+      undefined,
+    );
+    assert.equal(
+      SimulatedDeploy.typeOf('module.a["x"].aws_sqs_queue.this[0]'),
+      'aws_sqs_queue',
+    );
+  });
+
+  it('pins the service stacks to an image digest and the Lambda package of that image', () => {
+    const commands = new FakeCommands();
+    const { deploy, workDir } = deployWith(commands);
+
+    deploy.run();
+
+    const apply = commands.calls.find((call) =>
+      call.line.includes('deploy-aws.sh apply service tasks'),
+    );
+    assert.equal(
+      apply.options.env.TF_VAR_image,
+      '000000000000.dkr.ecr.us-east-1.amazonaws.com/nt-emulator-tasks@sha256:0123abcd',
+    );
+    assert.deepEqual(JSON.parse(apply.options.env.TF_VAR_lambda_package), {
+      s3_bucket: 'node-template-dev-artifacts',
+      s3_key: 'lambda/tasks/release.zip',
+    });
+    const create = commands.index(
+      'create --name nt-emulator-package-tasks-release nt-emulator/tasks:release',
+    );
+    const copy = commands.index(
+      'cp nt-emulator-package-tasks-release:/app',
+      create,
+    );
+    const upload = commands.index(
+      `--data-binary @${join(workDir, 'lambda', 'tasks-release.zip')} http://127.0.0.1:4566/node-template-dev-artifacts/lambda/tasks/release.zip`,
+      copy,
+    );
+    assert.ok(create < copy && copy < upload);
+    const lambda = JSON.parse(
+      apply.options.env.TF_VAR_emulator_lambda_environment,
+    );
+    assert.deepEqual(
+      JSON.parse(apply.options.env.TF_VAR_emulator_lambda_removed),
+      JSON.parse(
+        readFileSync(join(ROOT, EmulatorRuntimeEnvironment.FILE), 'utf8'),
+      ).removed,
+    );
+    assert.equal(lambda.AWS_REGION, undefined);
+    assert.equal(lambda.AWS_ACCESS_KEY_ID, undefined);
+    assert.equal(lambda.DB_AUTH, 'iam');
+    assert.equal(lambda.AWS_ENDPOINT_URL_SQS, 'http://localstack:4566');
+    assert.equal(JSON.parse(lambda.DB_INSTANCES).main.primary.host, 'postgres');
+  });
+
+  it('serves the public routes of a Lambda API through its function URL and its internal calls from a container', () => {
+    const commands = new FakeCommands();
+    const { deploy, workDir } = deployWith(commands);
+
+    deploy.run();
+
+    const lines = commands.lines();
+    assert.ok(
+      lines.some((line) =>
+        line.includes(
+          'create-function-url-config --function-name node-template-dev-tasks-api --auth-type NONE',
+        ),
+      ),
+    );
+    const runs = lines.filter((line) =>
+      line.startsWith('docker run -d --name'),
+    );
+    assert.ok(
+      runs.some((line) => line.includes('--name nt-emulator-tasks-worker ')),
+    );
+    assert.ok(runs.some((line) => line.includes('--name nt-emulator-tasks ')));
+    assert.ok(
+      runs.some((line) => line.includes('--name nt-emulator-billing ')),
+    );
+    const config = readFileSync(join(workDir, 'gateway.conf'), 'utf8');
+    assert.match(
+      config,
+      /location ~ \^\/v1\/tasks\(\/\|\$\) \{\n {6}proxy_pass http:\/\/localstack:4566;\n {6}proxy_set_header Host abc123\.lambda-url\.us-east-1\.localstack:4566;/,
+    );
+    assert.match(config, /proxy_pass http:\/\/billing:3000;/);
+    assert.ok(
+      runs.some((line) =>
+        line.includes(
+          `-v ${join(workDir, 'gateway.conf')}:/etc/nginx/nginx.conf:ro`,
+        ),
+      ),
+    );
+  });
+
+  it('starts OpenObserve with the root login of the deployed secret and requires a traces stream after the suite', () => {
+    const commands = new FakeCommands();
+    const { deploy } = deployWith(commands);
+
+    assert.equal(deploy.run(), 0);
+
+    const up = commands.calls.find((call) =>
+      call.line.endsWith(' up -d openobserve'),
+    );
+    assert.equal(
+      up.options.env.EMULATOR_OPENOBSERVE_EMAIL,
+      'observability@example.com',
+    );
+    assert.equal(
+      up.options.env.EMULATOR_OPENOBSERVE_PASSWORD,
+      'from-the-root-secret',
+    );
+    const traces = commands.index('/api/default/streams?type=traces');
+    assert.ok(commands.index('jest --config') < traces);
+    assert.ok(
+      commands.index(' up -d openobserve') <
+        commands.index('docker run -d --name nt-emulator-billing'),
+    );
+  });
+
+  it('fails without traces in OpenObserve', () => {
+    const commands = new FakeCommands({ failing: ['streams?type=traces'] });
+    const { deploy, lines } = deployWith(commands);
+
+    assert.equal(deploy.run(), 1);
+
+    assert.ok(
+      lines.some((line) =>
+        /a traces stream in OpenObserve was not ready/.test(line),
+      ),
+    );
+  });
+
+  it('passes the smoke account the seed received to the suite', () => {
+    const commands = new FakeCommands();
+    const { deploy } = deployWith(commands);
+
+    deploy.run();
+
+    const put = commands.calls.find((call) =>
+      call.line.includes('put-secret-value'),
+    );
+    const suite = commands.calls.find((call) =>
+      call.line.includes('jest --config'),
+    );
+    assert.ok(put.line.endsWith(suite.options.env.SMOKE_ACCOUNT));
+    assert.equal(suite.options.env.SMOKE_BASE_URL, 'http://127.0.0.1:18580');
+  });
+
+  it('never gives a command an AWS profile, session or credentials file, nor calls the aws CLI', () => {
+    const commands = new FakeCommands();
+    const { deploy } = deployWith(commands);
+
+    deploy.run();
+
+    for (const call of commands.calls) {
+      assert.ok(!call.line.startsWith('aws '), call.line);
+      const env = call.options.env ?? {};
+      assert.equal(env.AWS_PROFILE, undefined, call.line);
+      assert.equal(env.AWS_SESSION_TOKEN, undefined, call.line);
+      if (call.line.includes('deploy-aws.sh')) {
+        assert.equal(env.AWS_CONFIG_FILE, '/dev/null');
+        assert.equal(env.AWS_SHARED_CREDENTIALS_FILE, '/dev/null');
+        assert.equal(env.AWS_ACCESS_KEY_ID, 'test');
+        assert.match(env.AWS_ENDPOINT_URL_SQS, /^http:\/\/127\.0\.0\.1:/);
+      }
+    }
+  });
+
+  it('removes its containers and only the images it built, by tag, and the emulator project, also on failure', () => {
+    const commands = new FakeCommands({ failing: ['migrate.mjs all'] });
+    const { deploy } = deployWith(commands);
+
+    assert.equal(deploy.run(), 1);
+
+    const lines = commands.lines();
+    assert.ok(
+      lines.some(
+        (line) =>
+          line.startsWith('docker rm -f ') &&
+          line.includes(' nt-emulator-identity-worker '),
+      ),
+    );
+    assert.ok(lines.includes('docker rmi nt-emulator/identity:release'));
+    assert.ok(!lines.some((line) => line.startsWith('docker rmi nginx')));
+    assert.ok(
+      lines.some((line) =>
+        line.endsWith(
+          `compose -p nt-emulator -f ${join(ROOT, EmulatorStack.COMPOSE)} -f ${join(ROOT, EmulatorStack.FULL_COMPOSE)} down -v`,
+        ),
+      ),
+    );
+    assert.ok(lines.every((line) => !/\bprune\b/.test(line)));
+  });
+
+  it('keeps the last log lines of every service container when it fails, before it removes them', () => {
+    const commands = new FakeCommands({ failing: ['seed.mjs'] });
+    const { deploy, workDir } = deployWith(commands);
+
+    assert.equal(deploy.run(), 1);
+
+    const logs = commands.index('logs --tail 400 nt-emulator-tasks');
+    assert.ok(
+      logs > 0 && logs < commands.index('rm -f nt-emulator-billing', logs),
+    );
+    assert.ok(
+      readdirSync(join(workDir, 'logs')).includes(
+        'nt-emulator-tasks-worker.log',
+      ),
+    );
+  });
+
+  it('builds no service image with --no-build and still derives the newer one from the loaded image', () => {
+    const commands = new FakeCommands();
+    const { deploy } = deployWith(commands, { build: false });
+
+    deploy.run();
+
+    const lines = commands.lines();
+    assert.equal(
+      lines.filter((line) => line.includes('service.Dockerfile')).length,
+      0,
+    );
+    assert.ok(lines.includes('docker rmi nt-emulator/tasks:next'));
+    assert.ok(!lines.includes('docker rmi nt-emulator/tasks:release'));
+  });
+
+  it('refuses to run on the light profile', () => {
+    const commands = new FakeCommands();
+    const { deploy, lines } = deployWith(commands, {
+      profile: EmulatorStack.LIGHT,
+    });
+
+    assert.equal(deploy.run(), 1);
+
+    assert.ok(lines.some((line) => /runs on the full profile/.test(line)));
+    assert.equal(commands.index('deploy-aws.sh'), -1);
+  });
+});
+
+describe('EmulatorRuntimeEnvironment', () => {
+  const runtime = new EmulatorRuntimeEnvironment({
+    root: ROOT,
+    endpoints: new EmulatorEndpoints(ROOT),
+    internalSecret: 'emulator-hmac',
+    services: ['identity', 'tasks'],
+    database: DATABASE,
+  });
+
+  it('keeps the roles and the IAM database authentication and points the endpoints at the emulator network', () => {
+    const values = runtime.forService('tasks', environmentOf('tasks'), {
+      TASKS_SECRET: 'from-secrets-manager',
+    });
+
+    assert.equal(values.MESSAGING_NAME_PREFIX, 'node-template-dev');
+    assert.equal(values.TASKS_SECRET, 'from-secrets-manager');
+    assert.equal(values.DB_AUTH, 'iam');
+    assert.equal(values.DB_USER, 'tasks_app');
+    assert.equal(values.DB_READER_USER, 'tasks_reader');
+    assert.equal(values.DB_SSL, 'false');
+    assert.equal(values.DB_PASSWORD, undefined);
+    assert.deepEqual(JSON.parse(values.DB_INSTANCES), {
+      main: {
+        primary: { host: 'postgres', port: 5432 },
+        replicas: [{ host: 'postgres-replica', port: 5432 }],
+      },
+    });
+    assert.equal(
+      values.OTEL_EXPORTER_OTLP_ENDPOINT,
+      'http://openobserve:5080/api/default',
+    );
+    assert.equal(values.INTERNAL_API_SIGNER, 'hmac');
+    assert.deepEqual(JSON.parse(values.INTERNAL_API_BASE_URLS), {
+      identity: 'http://identity:3000',
+      tasks: 'http://tasks:3000',
+    });
+    assert.equal(values.AWS_ENDPOINT_URL_SQS, 'http://localstack:4566');
+    assert.equal(values.AWS_ENDPOINT_URL, undefined);
+    assert.equal(values.VALKEY_TLS, 'false');
+    assert.equal(values.VALKEY_USER, undefined);
+  });
+
+  it('fails on a database endpoint the data stack does not output', () => {
+    assert.throws(
+      () =>
+        runtime.forService('tasks', {
+          DB_INSTANCES: JSON.stringify({
+            main: { primary: { host: 'elsewhere.example', port: 5432 } },
+          }),
+        }),
+      /elsewhere\.example, which the data stack does not output/,
+    );
+  });
+
+  it('gives the Lambda functions the same settings without the names Lambda reserves', () => {
+    const values = runtime.forLambda('tasks', {
+      ...environmentOf('tasks'),
+      SECRETS_MAP: '{}',
+    });
+
+    for (const name of EmulatorRuntimeEnvironment.LAMBDA_RESERVED) {
+      assert.equal(values[name], undefined);
+    }
+    assert.equal(values.SECRETS_MAP, '{}');
+    assert.equal(values.DB_SSL, 'false');
+  });
+
+  it('gives every changed or removed variable, host and stack value its reason', () => {
+    const keys = [
+      ...Object.keys(runtime.settings.environment),
+      ...runtime.settings.removed,
+      ...Object.keys(runtime.settings.hosts),
+      ...Object.values(runtime.settings.terraform).flatMap((values) =>
+        Object.keys(values),
+      ),
+    ];
+
+    assert.deepEqual(
+      keys.filter((name) => !runtime.settings.reasons[name]),
+      [],
+    );
+    assert.deepEqual(
+      Object.keys(runtime.settings.reasons).sort(),
+      [...keys].sort(),
+    );
+  });
+
+  it('reads an ECS valueFrom as a secret id and an optional JSON key', () => {
+    assert.deepEqual(
+      EmulatorRuntimeEnvironment.secretReference(`${SECRET_ARN}:keys::`),
+      {
+        secretId: SECRET_ARN,
+        key: 'keys',
+      },
+    );
+    assert.deepEqual(EmulatorRuntimeEnvironment.secretReference(SECRET_ARN), {
+      secretId: SECRET_ARN,
+      key: undefined,
+    });
+    assert.equal(
+      EmulatorRuntimeEnvironment.secretValue('{"keys":[1]}', 'keys'),
+      '[1]',
+    );
+    assert.equal(EmulatorRuntimeEnvironment.secretValue('{"a":"b"}', 'a'), 'b');
+    assert.throws(
+      () => EmulatorRuntimeEnvironment.secretReference('arn:aws:ssm:x'),
+      /not a Secrets Manager/,
+    );
+  });
+});

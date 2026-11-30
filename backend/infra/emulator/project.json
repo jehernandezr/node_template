@@ -1,0 +1,68 @@
+{
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "name": "emulator",
+  "projectType": "application",
+  "tags": ["type:tool", "scope:shared"],
+  "targets": {
+    "up": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "node backend/infra/scripts/emulator-cli.mjs up",
+        "cwd": "{workspaceRoot}"
+      },
+      "cache": false
+    },
+    "down": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "node backend/infra/scripts/emulator-cli.mjs down",
+        "cwd": "{workspaceRoot}"
+      },
+      "cache": false
+    },
+    "status": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "node backend/infra/scripts/emulator-cli.mjs status",
+        "cwd": "{workspaceRoot}"
+      },
+      "cache": false
+    },
+    "reset": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "node backend/infra/scripts/emulator-cli.mjs reset",
+        "cwd": "{workspaceRoot}"
+      },
+      "cache": false
+    },
+    "env": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "node backend/infra/scripts/emulator-cli.mjs env",
+        "cwd": "{workspaceRoot}"
+      },
+      "cache": false
+    },
+    "simulated-deploy": {
+      "executor": "nx:run-commands",
+      "dependsOn": [
+        {
+          "projects": [
+            "identity",
+            "tasks",
+            "notifications",
+            "reports",
+            "billing"
+          ],
+          "target": "build"
+        }
+      ],
+      "options": {
+        "command": "node backend/infra/scripts/simulated-deploy-cli.mjs",
+        "cwd": "{workspaceRoot}"
+      },
+      "cache": false
+    }
+  }
+}

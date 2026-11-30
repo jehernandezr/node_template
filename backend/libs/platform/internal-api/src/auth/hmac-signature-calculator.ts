@@ -9,8 +9,9 @@ import type { SignableRequest } from './signable-request.js';
  *
  * The signed text joins, separated by newlines: method, path, instant,
  * body hash and the headers that change the meaning of the call
- * (tenant, actor, idempotency key, deadline and trace). A missing header
- * counts as empty text.
+ * (tenant, actor, idempotency key and deadline). A missing header counts as
+ * empty text. `traceparent` is not signed: the HTTP instrumentation of the
+ * caller replaces it with its own span after the call is signed.
  */
 export class HmacSignatureCalculator {
   private static readonly SIGNED_HEADERS: readonly InternalHeader[] = [
@@ -18,7 +19,6 @@ export class HmacSignatureCalculator {
     InternalHeader.ActorId,
     InternalHeader.IdempotencyKey,
     InternalHeader.Deadline,
-    InternalHeader.Traceparent,
   ];
 
   constructor(private readonly secret: string) {}

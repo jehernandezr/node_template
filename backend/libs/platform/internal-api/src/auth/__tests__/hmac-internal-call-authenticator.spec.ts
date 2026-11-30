@@ -45,6 +45,23 @@ describe('HmacInternalCallAuthenticator', () => {
     ).resolves.toEqual({});
   });
 
+  it('accepts a request whose traceparent the HTTP instrumentation replaced after signing', async () => {
+    const clock = new FixedClock(START);
+    const authenticator = new HmacInternalCallAuthenticator([SECRET], clock);
+    const request = await signed(clock);
+
+    await expect(
+      authenticator.authenticate({
+        ...request,
+        headers: {
+          ...request.headers,
+          [InternalHeader.Traceparent]:
+            '00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01',
+        },
+      }),
+    ).resolves.toEqual({});
+  });
+
   describe('during a rotation', () => {
     const PREVIOUS = 'previous-secret-of-the-authenticator';
 

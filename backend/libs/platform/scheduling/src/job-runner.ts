@@ -62,6 +62,14 @@ export class JobRunner {
     }
   }
 
+  /**
+   * Whether the runner arms timers of its own; when it does not, jobs run only through `runNow`.
+   * @returns True between `start` and `stop`.
+   */
+  isStarted(): boolean {
+    return this.started;
+  }
+
   /** Sets up the timers of all jobs. Does nothing if it is already started. */
   start(): void {
     if (this.started) {

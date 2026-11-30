@@ -1,7 +1,8 @@
 # The alarm catalog of the service (ADR 0046), sent to the alarm topic of the platform stack: the 5xx rate and p99
 # latency of its API, and its sagas that stop for a person. The DLQ and oldest message age alarms of its queues come
 # from the messaging stack, which owns the queues; each Lambda function adds its own errors and async DLQ alarms.
-# A Fargate API reads the target group metrics of the internal ALB; a Lambda API reads its invocations and duration,
+# A Fargate API reads the target group metrics of the internal ALB, plus its healthy target count: with no healthy
+# task the ALB answers 5xx itself, which no target metric counts; a Lambda API reads its invocations and duration,
 # and the HttpServerErrors counter LambdaBootstrap writes as an embedded metric for each 5xx answer. The saga counter
 # comes the same way from the SagaInterventionAlarm of every process.
 
@@ -80,6 +81,25 @@ resource "aws_cloudwatch_metric_alarm" "api_p99_latency" {
   evaluation_periods  = var.alarms.evaluation_periods
   threshold           = local.api_alarm_metrics.latency.threshold
   treat_missing_data  = "notBreaching"
+
+  alarm_actions = local.alarm_actions
+  ok_actions    = local.alarm_actions
+}
+
+resource "aws_cloudwatch_metric_alarm" "api_no_healthy_targets" {
+  count = local.api_fargate ? 1 : 0
+
+  alarm_name          = "${local.alarm_prefix}-api-no-healthy-targets"
+  alarm_description   = "The API of ${local.svc} has no healthy task behind the internal ALB, which then answers 5xx itself"
+  namespace           = "AWS/ApplicationELB"
+  metric_name         = "HealthyHostCount"
+  dimensions          = local.api_target_dimensions
+  statistic           = "Minimum"
+  period              = 60
+  comparison_operator = "LessThanThreshold"
+  evaluation_periods  = var.alarms.evaluation_periods
+  threshold           = 1
+  treat_missing_data  = "breaching"
 
   alarm_actions = local.alarm_actions
   ok_actions    = local.alarm_actions

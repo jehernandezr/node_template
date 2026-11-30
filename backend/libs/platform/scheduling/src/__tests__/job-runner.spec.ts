@@ -53,6 +53,17 @@ describe('JobRunner', () => {
     return { runner, metrics, logger };
   };
 
+  it('reports whether it arms timers of its own between start and stop', async () => {
+    const { runner } = createRunner();
+
+    const before = runner.isStarted();
+    runner.start();
+    const started = runner.isStarted();
+    await runner.stop(0);
+
+    expect([before, started, runner.isStarted()]).toEqual([false, true, false]);
+  });
+
   describe('when registering jobs', () => {
     it('rejects a second job with the same name as duplicate', () => {
       const { runner } = createRunner();

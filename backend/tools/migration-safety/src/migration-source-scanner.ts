@@ -7,7 +7,8 @@ import type { ScannedMigration } from './scanned-migration.type.js';
  * the SQL text and method calls its `up` reaches in the same file. It follows the constants and functions of the file
  * that `up` names, resolved by scope with the type checker, and the members of its class that it uses. Text built
  * from constant parts is read whole: concatenation with `+` and `concat`, templates, `join` over an array literal, a
- * `let` or `var` followed through its `=` and `+=` assignments in source order, and a method name in element access.
+ * `let` or `var` read where it is used through the `=` and `+=` assignments before that use, and a method name in
+ * element access.
  * Its limits: SQL that a helper in another file builds, text known only at run time, other string or array methods
  * (such as `replace`, `map` or `String.raw`), and branches or loops, whose assignments are read as if each ran once in
  * source order.
@@ -171,9 +172,9 @@ export class MigrationSourceScanner {
     if (ts.isIdentifier(node)) {
       const mutable = this.mutableDeclarationOf(node, checker);
       if (mutable !== undefined) {
-        return resolving.has(mutable)
+        return resolving.has(node)
           ? MigrationSourceScanner.SUBSTITUTION
-          : this.valueOf(mutable, checker, new Set([...resolving, mutable]));
+          : this.valueAt(mutable, node, checker, new Set([...resolving, node]));
       }
       const [target] = this.targetsOf(node, checker);
       if (
@@ -241,11 +242,12 @@ export class MigrationSourceScanner {
   }
 
   /**
-   * The text a `let` or `var` ends with when its assignments run in source order: `=` replaces it and `+=` appends to
-   * it, starting from its initializer.
+   * The text a `let` or `var` holds where a reference reads it: its initializer, then the `=` and `+=` assignments
+   * that end before the reference, in source order. `=` replaces the text and `+=` appends to it.
    */
-  private valueOf(
+  private valueAt(
     declaration: ts.VariableDeclaration,
+    reference: ts.Node,
     checker: ts.TypeChecker,
     resolving: ReadonlySet<ts.Node>,
   ): string {
@@ -255,8 +257,10 @@ export class MigrationSourceScanner {
         ? ''
         : this.textOf(declaration.initializer, checker, resolving);
     const visit = (node: ts.Node): void => {
+      if (node.pos >= reference.pos) return;
       if (
         ts.isBinaryExpression(node) &&
+        node.end <= reference.pos &&
         ts.isIdentifier(node.left) &&
         checker.getSymbolAtLocation(node.left) === symbol
       ) {
