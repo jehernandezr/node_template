@@ -564,6 +564,31 @@ describe('deploy policy', () => {
     assert.deepEqual(denied, []);
   });
 
+  it('attaches only an environment policy or an AWS managed policy named by its literal ARN', () => {
+    const literal = /^"arn:\$\{[^}]+\}:iam::aws:policy\/[\w/-]+"$/;
+    const environment = /^aws_iam_policy\.\w+(\[[^\]]+\])?\.arn$/;
+    const unchecked = terraformFiles(TERRAFORM)
+      .filter(
+        (file) =>
+          !file.includes('/modules/oidc-github/') && !file.includes('/tests/'),
+      )
+      .flatMap((file) =>
+        [
+          ...readFileSync(file, 'utf8').matchAll(
+            /^\s*(policy_arn|managed_policy_arns)\s*=\s*(.+?)\s*$/gm,
+          ),
+        ]
+          .filter(
+            ([, attribute, value]) =>
+              attribute === 'managed_policy_arns' ||
+              !(literal.test(value) || environment.test(value)),
+          )
+          .map(([line]) => `${relative(TERRAFORM, file)}: ${line.trim()}`),
+      );
+
+    assert.deepEqual(unchecked, []);
+  });
+
   it('lets the stacks attach every AWS managed policy they name and no other', () => {
     const named = [
       ...new Set(
