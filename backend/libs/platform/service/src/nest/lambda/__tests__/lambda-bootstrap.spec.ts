@@ -23,6 +23,7 @@ import { RecordingHttpConfigurer } from '../../bootstrap/__tests__/utils/recordi
 import { InvalidServiceDefinitionError } from '../../../errors/invalid-service-definition.error.js';
 import { LambdaBootstrap } from '../lambda-bootstrap.js';
 import { ReportQueueHandler } from './utils/report-queue-handler.js';
+import { StalledTelemetryHandle } from './utils/stalled-telemetry-handle.js';
 
 describe('LambdaBootstrap', () => {
   const definition = ServiceDefinitionBuilder.aDefinition('billing').build();
@@ -147,6 +148,21 @@ describe('LambdaBootstrap', () => {
     await handler(ApiGatewayEventBuilder.aRequest().build());
 
     expect(telemetry.forceFlushCalls).toBe(2);
+  });
+
+  it('answers within the flush deadline when the telemetry flush never settles', async () => {
+    const telemetry = new StalledTelemetryHandle();
+    const handler = LambdaBootstrap.http(definition, {
+      env,
+      applications,
+      telemetry,
+      telemetryFlushTimeoutMs: 20,
+    });
+
+    const response = await handler(ApiGatewayEventBuilder.aRequest().build());
+
+    expect(response).toMatchObject({ statusCode: 200 });
+    expect(telemetry.forceFlushCalls).toBe(1);
   });
 
   it('counts each 5xx answer in the HttpServerErrors alarm counter and nothing else', async () => {

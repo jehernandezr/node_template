@@ -36,11 +36,12 @@ import type { LambdaBootstrapOptions } from './lambda-bootstrap-options.js';
  * service without HTTP and hands each SQS batch to its `SqsLambdaHandler`. Before the configuration is validated, the
  * variables that `SECRETS_MAP` names receive the current values of their secrets, once per execution environment, and
  * the telemetry takes its OTLP export headers from them. Every invocation flushes the telemetry before it returns,
- * because Lambda may freeze the environment right after, and each 5xx answer adds to the `HttpServerErrors` alarm
+ * because Lambda may freeze the environment right after, waiting at most `telemetryFlushTimeoutMs` for it, and each 5xx answer adds to the `HttpServerErrors` alarm
  * counter of the service.
  */
 export class LambdaBootstrap {
   private static readonly FIRST_SERVER_ERROR = 500;
+  private static readonly TELEMETRY_FLUSH_TIMEOUT_MS = 2000;
 
   /**
    * Returns the function `handler`, for API Gateway events and for VPC Lattice events under `/internal/operations/`
@@ -106,7 +107,29 @@ export class LambdaBootstrap {
     try {
       return await invocation();
     } finally {
-      await options.telemetry?.forceFlush();
+      await LambdaBootstrap.flushWithin(options);
+    }
+  }
+
+  private static async flushWithin(
+    options: LambdaBootstrapOptions,
+  ): Promise<void> {
+    if (options.telemetry === undefined) return;
+    let timer: NodeJS.Timeout | undefined;
+    const deadline = new Promise<void>((resolve) => {
+      timer = setTimeout(
+        resolve,
+        options.telemetryFlushTimeoutMs ??
+          LambdaBootstrap.TELEMETRY_FLUSH_TIMEOUT_MS,
+      );
+    });
+    try {
+      await Promise.race([
+        options.telemetry.forceFlush().catch(() => undefined),
+        deadline,
+      ]);
+    } finally {
+      clearTimeout(timer);
     }
   }
 

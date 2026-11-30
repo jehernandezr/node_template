@@ -27,7 +27,7 @@ If `ready` fails on every task, check RDS Proxy and IAM database authentication:
 
 ## Telemetry
 
-In AWS each process exports logs, metrics and traces over OTLP/HTTP straight to OpenObserve, from Fargate and from Lambda; there is no Collector, sidecar or layer ([ADR 0046](../adr/0046-providers-and-telemetry-per-environment.md)). `service-base` sets `OTEL_EXPORTER_OTLP_ENDPOINT` and the sampler, and delivers `OTEL_EXPORTER_OTLP_HEADERS` from the OpenObserve secret, through `valueFrom` on Fargate and `SECRETS_MAP` on Lambda. A Lambda function flushes its telemetry before each invocation returns.
+In AWS each process exports logs, metrics and traces over OTLP/HTTP straight to OpenObserve, from Fargate and from Lambda; there is no Collector, sidecar or layer ([ADR 0046](../adr/0046-providers-and-telemetry-per-environment.md)). `service-base` sets `OTEL_EXPORTER_OTLP_ENDPOINT` and the sampler, and delivers `OTEL_EXPORTER_OTLP_HEADERS` from the OpenObserve secret, through `valueFrom` on Fargate and `SECRETS_MAP` on Lambda. A Lambda function flushes its telemetry before each invocation returns, and gives up on the flush after 2 seconds.
 
 - Traces use head sampling: `OTEL_TRACES_SAMPLER_ARG` keeps every new trace in `dev`, 0.2 in `staging` and 0.05 in `prod`, and a trace with a sampled parent follows its parent. Logs and metrics are not sampled, so look a request up by its log first; its trace may be missing in `staging` and `prod`.
 - HTTP and `fetch` spans carry the path but no query string, so a token in a query never reaches OpenObserve.
