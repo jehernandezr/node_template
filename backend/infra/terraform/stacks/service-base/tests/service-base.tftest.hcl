@@ -547,13 +547,20 @@ run "a_found_service_state_is_recorded_as_applied" {
 
   override_data {
     target = data.aws_s3_objects.service_states
-    values = { keys = ["us-east-1/services/identity/terraform.tfstate"] }
+    values = { keys = ["us-east-1/services/identity/terraform.tfstate", "us-east-1/services/identity/base/terraform.tfstate"] }
   }
 
   override_data {
     target = data.terraform_remote_state.service
     values = {
       outputs = { components = ["api"], service_name = "identity" }
+    }
+  }
+
+  override_data {
+    target = data.terraform_remote_state.service_base
+    values = {
+      outputs = { service_applied = true, service_name = "identity", fargate_environment = { SERVICE_NAME = "identity" } }
     }
   }
 
@@ -600,7 +607,7 @@ run "a_service_state_that_is_no_longer_found_is_rejected" {
   override_data {
     target = data.terraform_remote_state.service_base
     values = {
-      outputs = { service_applied = true }
+      outputs = { service_applied = true, service_name = "identity", components = ["api"] }
     }
   }
 

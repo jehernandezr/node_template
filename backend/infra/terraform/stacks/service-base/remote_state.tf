@@ -34,8 +34,8 @@ locals {
   platform  = merge(local.platform_defaults, data.terraform_remote_state.platform.outputs)
   data      = data.terraform_remote_state.data.outputs
   messaging = data.terraform_remote_state.messaging.outputs
-  service   = local.service_state_exists ? data.terraform_remote_state.service[0].outputs : local.service_defaults
-  previous  = local.service_base_state_exists ? data.terraform_remote_state.service_base[0].outputs : local.service_base_defaults
+  service   = try(data.terraform_remote_state.service[0].outputs, local.service_defaults)
+  previous  = try(data.terraform_remote_state.service_base[0].outputs, local.service_base_defaults)
 
   service_state_key      = "${var.region}/services/${var.service_name}/terraform.tfstate"
   service_base_state_key = "${var.region}/services/${var.service_name}/base/terraform.tfstate"
