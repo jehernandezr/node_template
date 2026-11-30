@@ -25,8 +25,8 @@ export class CallMetaReader {
   }
 
   /**
-   * Reads `idempotencyKey` from `x-idempotency-key` (required), `deadline` from `x-call-deadline` and
-   * `timeoutMs` from `x-call-timeout-ms` (finite numbers, required), and `traceparent`,
+   * Reads `idempotencyKey` from `x-idempotency-key` (required), `deadline` from `x-call-deadline` (a finite number,
+   * required), and `traceparent`,
    * `tenantId` and `actorId` if present. It does not set `signal`.
    * @param headers Normalized headers.
    * @returns The call metadata.
@@ -42,7 +42,6 @@ export class CallMetaReader {
         InternalHeader.IdempotencyKey,
       ),
       deadline: CallMetaReader.finite(headers, InternalHeader.Deadline),
-      timeoutMs: CallMetaReader.finite(headers, InternalHeader.TimeoutMs),
       ...(traceparent !== undefined && { traceparent }),
       ...(tenantId !== undefined && { tenantId }),
       ...(actorId !== undefined && { actorId }),

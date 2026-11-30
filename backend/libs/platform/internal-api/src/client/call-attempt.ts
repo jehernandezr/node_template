@@ -33,8 +33,7 @@ export class CallAttempt {
   /**
    * Marks `started` and sends the attempt. `CallMeta`: the key, `tenantId` and
    * `actorId` from `options`, `traceparent` from `options` or `restorer.current()`,
-   * `deadline` and `timeoutMs` from the attempt deadline (`attempt.deadline.atMs` and
-   * `attempt.deadline.remainingMs()`) and `signal`. The result goes through
+   * `deadline` from the attempt deadline (`attempt.deadline.atMs`) and `signal`. The result goes through
    * `checker.settle`. If it is `transient-failure` or `uncertain`, it throws
    * `RetryableOutcomeError` so it is retried; otherwise, it returns it. A transport
    * error propagates: the resilience registry classifies it.
@@ -51,7 +50,6 @@ export class CallAttempt {
     const traceparent = this.options.traceparent ?? this.restorer.current();
     const meta: CallMeta = {
       idempotencyKey: this.options.idempotencyKey,
-      timeoutMs: attempt.deadline.remainingMs(),
       deadline: attempt.deadline.atMs,
       signal,
       ...(traceparent !== undefined && { traceparent }),

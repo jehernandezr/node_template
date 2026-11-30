@@ -4,8 +4,6 @@ export interface CallMeta {
   readonly traceparent?: string;
   readonly tenantId?: string;
   readonly actorId?: string;
-  /** Milliseconds left for this attempt when it was sent. */
-  readonly timeoutMs: number;
   /**
    * Epoch milliseconds after which the server must not start the
    * work. It is the attempt limit, never later than the caller's

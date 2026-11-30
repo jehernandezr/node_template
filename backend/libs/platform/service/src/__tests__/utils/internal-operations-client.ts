@@ -32,7 +32,6 @@ export class InternalOperationsClient {
     return this.transport.invoke(operation.id, input, {
       idempotencyKey: randomUUID(),
       deadline: Date.now() + InternalOperationsClient.BUDGET_MS,
-      timeoutMs: InternalOperationsClient.BUDGET_MS,
       ...(tenantId === undefined ? {} : { tenantId }),
     });
   }

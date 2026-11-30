@@ -149,7 +149,6 @@ describe('Internal API end to end over HTTP', () => {
       {
         idempotencyKey: 'greet-previous-secret-1',
         deadline: Date.now() + 5_000,
-        timeoutMs: 5_000,
       },
     );
 
@@ -171,7 +170,6 @@ describe('Internal API end to end over HTTP', () => {
       {
         idempotencyKey: 'greet-forged-1',
         deadline: Date.now() + 5_000,
-        timeoutMs: 5_000,
       },
     );
 
@@ -198,7 +196,6 @@ describe('Internal API end to end over HTTP', () => {
         {
           idempotencyKey: `skew-${skewMs}`,
           deadline: Date.now() + 5_000,
-          timeoutMs: 5_000,
         },
       );
 

@@ -34,7 +34,6 @@ async function greetDuringFailover(
       { name: 'Ana' },
       {
         idempotencyKey: 'failover-1',
-        timeoutMs: 5_000,
         deadline: Date.now() + 5_000,
       },
     );

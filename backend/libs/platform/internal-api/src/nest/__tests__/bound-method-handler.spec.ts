@@ -13,7 +13,6 @@ describe('BoundMethodHandler', () => {
       { sku: 'A' },
       {
         idempotencyKey: 'k',
-        timeoutMs: 1000,
         deadline: new FixedClock().now().getTime() + 1000,
       },
     );
@@ -29,7 +28,6 @@ describe('BoundMethodHandler', () => {
         { sku: 'A' },
         {
           idempotencyKey: 'k',
-          timeoutMs: 1000,
           deadline: new FixedClock().now().getTime() + 1000,
         },
       ),

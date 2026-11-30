@@ -160,9 +160,17 @@ export class InternalApiServerProviders {
       { provide: CallMetaReader, useFactory: () => new CallMetaReader() },
       {
         provide: InternalCallAuthenticator,
-        useFactory: (options: InternalApiModuleOptions, clock: Clock) =>
-          InternalApiServerProviders.authenticator(options.http, clock),
-        inject: [INTERNAL_API_OPTIONS, Clock],
+        useFactory: (
+          options: InternalApiModuleOptions,
+          clock: Clock,
+          logger: LoggerPort | undefined,
+        ) =>
+          InternalApiServerProviders.authenticator(options.http, clock, logger),
+        inject: [
+          INTERNAL_API_OPTIONS,
+          Clock,
+          InternalApiOptionalDependency.LOGGER,
+        ],
       },
     ];
   }
@@ -171,6 +179,7 @@ export class InternalApiServerProviders {
   private static authenticator(
     http: InternalApiHttpOptions | undefined,
     clock: Clock,
+    logger: LoggerPort | undefined,
   ): InternalCallAuthenticator {
     if (http === undefined) {
       return new DenyAllInternalCallAuthenticator();
@@ -191,6 +200,7 @@ export class InternalApiServerProviders {
       ],
       clock,
       http.signatureWindowMs,
+      logger,
     );
   }
 

@@ -109,7 +109,6 @@ export class ServerHarness {
   meta(idempotencyKey: string, overrides: Partial<CallMeta> = {}): CallMeta {
     return {
       idempotencyKey,
-      timeoutMs: 1000,
       deadline: this.clock.now().getTime() + 1000,
       ...overrides,
     };

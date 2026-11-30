@@ -32,7 +32,6 @@ describe('InternalHandlerExplorer', () => {
       { sku: 'A' },
       {
         idempotencyKey: 'k',
-        timeoutMs: 1000,
         deadline: ref.get(Clock).now().getTime() + 1000,
       },
     );

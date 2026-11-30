@@ -19,7 +19,6 @@ function baseHeaders(): Record<string, string> {
   return {
     [InternalHeader.IdempotencyKey]: 'key-1',
     [InternalHeader.Deadline]: DEADLINE,
-    [InternalHeader.TimeoutMs]: '5000',
     [InternalHeader.TenantId]: 'tenant-1',
   };
 }
@@ -68,7 +67,6 @@ describe('InternalApiController', () => {
         meta: {
           idempotencyKey: 'key-1',
           deadline: Number(DEADLINE),
-          timeoutMs: 5000,
           traceparent:
             '00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01',
           tenantId: 'tenant-1',

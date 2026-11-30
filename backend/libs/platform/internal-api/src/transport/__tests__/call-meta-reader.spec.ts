@@ -33,7 +33,6 @@ describe('CallMetaReader', () => {
     const REQUIRED = {
       [InternalHeader.IdempotencyKey]: 'key-1',
       [InternalHeader.Deadline]: '1767225600000',
-      [InternalHeader.TimeoutMs]: '5000',
     };
 
     it('reads the required headers and leaves out the optional ones', () => {
@@ -42,7 +41,6 @@ describe('CallMetaReader', () => {
       expect(meta).toEqual({
         idempotencyKey: 'key-1',
         deadline: 1767225600000,
-        timeoutMs: 5000,
       });
     });
 
@@ -58,7 +56,6 @@ describe('CallMetaReader', () => {
       expect(meta).toEqual({
         idempotencyKey: 'key-1',
         deadline: 1767225600000,
-        timeoutMs: 5000,
         traceparent: '00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01',
         tenantId: 'tenant-1',
         actorId: 'actor-1',
@@ -75,7 +72,7 @@ describe('CallMetaReader', () => {
         { [InternalHeader.IdempotencyKey]: '   ' },
       ],
       ['the deadline is missing', { [InternalHeader.Deadline]: undefined }],
-      ['the timeout is not a number', { [InternalHeader.TimeoutMs]: 'abc' }],
+      ['the deadline is not a number', { [InternalHeader.Deadline]: 'abc' }],
     ])('rejects a call when %s', (_label, override) => {
       expect(() =>
         new CallMetaReader().read({ ...REQUIRED, ...override }),
