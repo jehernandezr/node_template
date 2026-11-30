@@ -78,6 +78,7 @@ Example in `references/examples.md`, section "Code folders".
 - One file, one public class. Full role table in `backend-code/references/naming.md`. <!-- id: backend-structure.32 -->
 - No generic `utils.ts` or `helpers.ts` files. If there is logic, it has a business name and is a class. <!-- id: backend-structure.33 -->
 - `index.ts` files only re-export the public API. No logic and no internal barrels that mix layers. <!-- id: backend-structure.34 -->
+- An options file is named `*-options.ts`, such as `claim-keeper-options.ts`. `check-structure.mjs` rejects `*.options.ts`. <!-- id: backend-structure.35 -->
 
 ## How to create a new library
 

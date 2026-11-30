@@ -5,7 +5,7 @@ import { TtlLruCache } from '../state/ttl-lru-cache.js';
 import type { AccessGrant } from './access-grant.js';
 import type { AccessGrantSource } from './access-grant-source.js';
 import { AccessResolver } from './access-resolver.js';
-import type { CachedAccessOptions } from './cached-access.options.js';
+import type { CachedAccessOptions } from './cached-access-options.js';
 
 /**
  * Reads the grant from the shared copy `auth:access:{tid}:{uid}` and, if it is missing or

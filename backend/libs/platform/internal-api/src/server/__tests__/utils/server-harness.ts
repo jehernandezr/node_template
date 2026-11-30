@@ -1,6 +1,6 @@
 import { ClaimKeeper } from '../../claim-keeper.js';
 import { CompensationTombstones } from '../../compensation-tombstones.js';
-import type { ClaimKeeperOptions } from '../../claim-keeper.options.js';
+import type { ClaimKeeperOptions } from '../../claim-keeper-options.js';
 import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
 import {
   Redactor,

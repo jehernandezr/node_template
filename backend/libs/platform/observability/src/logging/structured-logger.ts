@@ -1,7 +1,7 @@
 import { LogField } from './log-field.enum.js';
 import { LogLevel } from './log-level.enum.js';
 import { LoggerPort } from './logger.port.js';
-import type { StructuredLoggerOptions } from './structured-logger.options.js';
+import type { StructuredLoggerOptions } from './structured-logger-options.js';
 
 /**
  * Builds each log with automatic redaction and trace and request context, and

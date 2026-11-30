@@ -1,6 +1,6 @@
 import { type Clock } from '@platform/kernel';
 import { RateLimitArgumentGuard } from './errors/rate-limit-argument-guard.js';
-import type { InMemoryRateLimiterOptions } from './in-memory-rate-limiter.options.js';
+import type { InMemoryRateLimiterOptions } from './in-memory-rate-limiter-options.js';
 import type { RateLimitResult } from './rate-limit-result.js';
 import type { RateLimitRule } from './rate-limit-rule.js';
 import { RateLimitCallValidator } from './rate-limit-call-validator.js';

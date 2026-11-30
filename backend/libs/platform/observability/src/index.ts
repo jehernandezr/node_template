@@ -23,7 +23,7 @@ export * from './logging/logger.port.js';
 export * from './logging/otlp-log-sink.js';
 export * from './logging/stdout-log-sink.js';
 export * from './logging/structured-logger.js';
-export * from './logging/structured-logger.options.js';
+export * from './logging/structured-logger-options.js';
 export * from './metrics/alarm-metric.enum.js';
 export * from './metrics/alarm-metrics.port.js';
 export * from './metrics/alarm-metrics-reader.js';

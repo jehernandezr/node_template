@@ -4,7 +4,7 @@ import { BloomSizing } from './bloom-sizing.js';
 import type {
   BloomFilterOptions,
   CreateBloomFilterOptions,
-} from './bloom-filter.options.js';
+} from './bloom-filter-options.js';
 import {
   BLOOM_FORMAT_VERSION,
   type SerializedBloomFilter,

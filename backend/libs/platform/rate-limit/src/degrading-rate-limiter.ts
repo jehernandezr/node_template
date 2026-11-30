@@ -1,5 +1,5 @@
 import { PrimitivesGuard } from '@platform/primitives';
-import type { DegradingRateLimiterOptions } from './degrading-rate-limiter.options.js';
+import type { DegradingRateLimiterOptions } from './degrading-rate-limiter-options.js';
 import type { RateLimitDegradationReporter } from './rate-limit-degradation-reporter.js';
 import type { RateLimitDegradedListener } from './rate-limit-degraded-listener.js';
 import { RateLimitOperation } from './rate-limit-operation.enum.js';

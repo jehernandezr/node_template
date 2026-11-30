@@ -2,7 +2,7 @@ import type { Clock } from '@platform/kernel';
 import type { LoggerPort } from '@platform/observability';
 import { TimerScheduler } from '@platform/primitives';
 import type { ClaimedOperation } from './claimed-operation.js';
-import type { ClaimKeeperOptions } from './claim-keeper.options.js';
+import type { ClaimKeeperOptions } from './claim-keeper-options.js';
 import type { ProcessedOperationStore } from './processed-operation-store.js';
 
 /**

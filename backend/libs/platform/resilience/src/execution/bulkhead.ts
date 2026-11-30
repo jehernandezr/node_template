@@ -1,5 +1,5 @@
 import { TimerScheduler } from '@platform/primitives';
-import type { BulkheadOptions } from './bulkhead.options.js';
+import type { BulkheadOptions } from './bulkhead-options.js';
 
 /**
  * Limits concurrent calls to a dependency. Those beyond `limit`

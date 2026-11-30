@@ -1,7 +1,7 @@
 import type { Provider } from '@nestjs/common';
 import { CallOutcomeFactory, FailureClassifier } from '@platform/primitives';
 import { ContractRegistry } from '../contract/contract-registry.js';
-import type { ContractRegistryOptions } from '../contract/contract-registry.options.js';
+import type { ContractRegistryOptions } from '../contract/contract-registry-options.js';
 import { JsonSafetyChecker } from '../contract/json-safety-checker.js';
 import { OperationResolver } from '../contract/operation-resolver.js';
 import { PayloadLimit } from '../contract/payload-limit.js';

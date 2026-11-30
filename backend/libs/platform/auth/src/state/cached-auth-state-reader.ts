@@ -3,7 +3,7 @@ import type { AccessGrant } from '../access/access-grant.js';
 import type { ApiKeyPrincipal } from '../api-keys/api-key-principal.js';
 import { AuthenticationError } from '../errors/authentication.error.js';
 import { AuthStateReader } from './auth-state-reader.js';
-import type { CachedAuthStateOptions } from './cached-auth-state.options.js';
+import type { CachedAuthStateOptions } from './cached-auth-state-options.js';
 import type { Epoch } from './epoch.js';
 import type { PermissionVersion } from './permission-version.js';
 import type { RevokedSessionRegistry } from './revoked-session-registry.js';

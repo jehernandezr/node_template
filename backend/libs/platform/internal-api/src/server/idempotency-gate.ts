@@ -10,7 +10,7 @@ import { InternalApiReason } from '../contract/internal-api-reason.enum.js';
 import { InternalApiErrorCode } from '../errors/internal-api-error-code.enum.js';
 import type { ClaimedOperation } from './claimed-operation.js';
 import { GateDecisionKind, type GateDecision } from './gate-decision.js';
-import type { IdempotencyGateOptions } from './idempotency-gate.options.js';
+import type { IdempotencyGateOptions } from './idempotency-gate-options.js';
 import type { ProcessedOperationStore } from './processed-operation-store.js';
 
 /** Claim, complete and release of the idempotency key of a call on top of the `ProcessedOperationStore`. */

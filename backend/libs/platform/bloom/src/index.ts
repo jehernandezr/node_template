@@ -10,7 +10,7 @@ export * from './bloom-parameters.js';
 export * from './bloom-hash-scheme.enum.js';
 export * from './serialized-bloom-filter.js';
 export * from './bloom-filter.js';
-export * from './bloom-filter.options.js';
+export * from './bloom-filter-options.js';
 export * from './async-bloom-filter.js';
 export * from './rebuildable-bloom-filter.js';
 export * from './bloom-rebuild-source.js';

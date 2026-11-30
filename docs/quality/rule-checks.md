@@ -382,6 +382,7 @@ Where the checks run:
 | `backend-structure.32` | One file, one public class. Full role table in `backend-code/references/naming.md`.                                                                               | review only                                                      |
 | `backend-structure.33` | No generic `utils.ts` or `helpers.ts` files. If there is logic, it has a business …                                                                               | review only                                                      |
 | `backend-structure.34` | `index.ts` files only re-export the public API. No logic and no internal barrels that …                                                                           | review only                                                      |
+| `backend-structure.35` | An options file is named `*-options.ts`, such as `claim-keeper-options.ts`. `check-structure.mjs` rejects …                                                       | `check-structure.mjs` (options file name)                        |
 
 ## backend-testing
 

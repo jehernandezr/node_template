@@ -19,7 +19,7 @@ import type {
 } from '../policy/resilience-policy-config.js';
 import { AbortableWait } from './abortable-wait.js';
 import type { PolicyCall } from './policy-call.js';
-import type { ResilienceCallOptions } from './resilience-call.options.js';
+import type { ResilienceCallOptions } from './resilience-call-options.js';
 import { RetryAfterHint } from './retry-after-hint.js';
 
 /** State of a call while it runs. */
