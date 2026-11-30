@@ -318,6 +318,10 @@ Verdict question 10 (lint green on `main`) is settled: `ci-ok` requires lint, an
 - **Acceptance.** `global` stack tests assert the deploy policy statements, the three boundary conditions and the five trusts with their refs, per environment. The action test passes for every stack and fails when an action is taken out of the policy. The preview test finds no sensitive value and no plan file after a failed step. A tooling test compares the `contracts` filter with the declared inputs of `contracts-export:check`. The `bootstrap-account.sh` dry run for `prod` fails on `example.com`.
 - **Guard.** Those tests in the CI `terraform` and tooling jobs.
 - **Real AWS.** IAM is not enforced by the emulator. The first `global` apply and the first `dev` deploy confirm the action list; an `AccessDenied` there adds the action to the reviewed list and its test. `first-deploy.md` carries the step.
+- **Result (2026-11-30).**
+  - Verify first. B-02: the `global` test with the real tfvars of each environment found only the inline state, ECR and artifact policy on the deploy role, so the fix was built. I-19: the preview test found `edge.tfplan` in the preview folder after a read-only plan, and the plan JSON in it after a failed summary step, so the fix was built.
+  - The simulated deploy on the full profile on the Pi passed (apply, no-op plan, `deploy-smoke`, the forged identity probe with the `tasks-lattice` probe on both ports, traces, rollback, restore drill, destroy) and recorded the calls of every stack in `deploy-actions.json`. `local-smoke` was not run on the Pi, which runs only the `nt-emulator` compose project; the CI `local-smoke` job, which `ci-ok` requires, runs it on this change.
+  - The CloudFormation path of the RDS rotation application creates its function role without the boundary; the boundary exempts it only for templates of the Serverless Application Repository and the AWS rotation applications (ADR 0043).
 
 #### C3 Valkey cluster mode (ADR 0050, ADR 0021)
 

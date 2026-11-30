@@ -46,6 +46,8 @@ To exercise sharding on the full profile: the primary has `wal_level=logical`, s
 8. runs a restore drill: dumps every service database, stops the services, drops each database, runs the bootstrap again, restores it, restarts and runs the suite;
 9. destroys every stack in reverse order, and removes its containers, the images it built and the emulator project with its volumes.
 
+Every `deploy-aws.sh` run of the deploy writes the Terraform provider log at debug level, and the deploy keeps the AWS call (`rpc.method`) of each request per stack and phase. A run that applied and destroyed every stack rewrites `recorded` in `backend/infra/emulator/deploy-actions.json`; a failed run leaves them in `~/.cache/nt-emulator/deploy/actions/recorded.json`. Commit the rewritten file: `deploy-policy.test.mjs` then fails until the deploy policy of `modules/oidc-github/policies` allows every new action, and a new AWS service until `AwsActionNames` in `aws-actions.mjs` maps it.
+
 It ends with `The simulated deploy passed` and exit code 0. `--keep` leaves the emulator project and its volumes for inspection (then `pnpm nx run emulator:reset` or `emulator:down`); `--no-build` uses the `nt-emulator/<service>:release` images already loaded.
 
 ### On the Raspberry Pi (rootless Podman)
