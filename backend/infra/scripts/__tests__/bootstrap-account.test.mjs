@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import {
   chmodSync,
+  copyFileSync,
+  mkdirSync,
   mkdtempSync,
   readFileSync,
   rmSync,
@@ -43,6 +45,36 @@ class FakeAwsCli {
   }
 }
 
+/** A copy of the global backend files and common.tfvars of the real environments, with a product domain set. */
+class ConfiguredTerraformRoot {
+  constructor() {
+    this.dir = mkdtempSync(join(tmpdir(), 'bootstrap-root-'));
+    for (const environment of ['dev', 'staging', 'prod']) {
+      const source = join(TERRAFORM_ROOT, 'environments', environment);
+      const target = join(this.dir, 'environments', environment);
+      mkdirSync(join(target, 'global'), { recursive: true });
+      copyFileSync(
+        join(source, 'global', 'backend.tfvars'),
+        join(target, 'global', 'backend.tfvars'),
+      );
+      writeFileSync(
+        join(target, 'common.tfvars'),
+        readFileSync(join(source, 'common.tfvars'), 'utf8').replace(
+          /^domain\s*=.*$/m,
+          'domain = "node-template.app"',
+        ),
+      );
+    }
+  }
+
+  remove() {
+    rmSync(this.dir, { recursive: true, force: true });
+  }
+}
+
+const configured = new ConfiguredTerraformRoot();
+after(() => configured.remove());
+
 const indexOf = (lines, fragment) => {
   const index = lines.findIndex((line) => line.includes(fragment));
   assert.notEqual(index, -1, `missing a line with "${fragment}"`);
@@ -52,7 +84,7 @@ const indexOf = (lines, fragment) => {
 describe('bootstrap-account.sh dry run', () => {
   it('creates the dev state bucket of the backend file in us-east-1, then makes it private, versioned, KMS-encrypted and TLS-only', () => {
     const { status, lines } = runner.run(BOOTSTRAP, ['dev'], {
-      TF_ROOT: TERRAFORM_ROOT,
+      TF_ROOT: configured.dir,
     });
 
     assert.equal(status, 0);
@@ -83,7 +115,7 @@ describe('bootstrap-account.sh dry run', () => {
   for (const environment of ['dev', 'staging', 'prod']) {
     it(`reads the bucket of ${environment} from its global backend file`, () => {
       const { status, lines } = runner.run(BOOTSTRAP, [environment], {
-        TF_ROOT: TERRAFORM_ROOT,
+        TF_ROOT: configured.dir,
       });
 
       assert.equal(status, 0);
@@ -117,6 +149,18 @@ describe('bootstrap-account.sh dry run', () => {
     assert.deepEqual(lines, []);
   });
 
+  for (const environment of ['dev', 'staging', 'prod']) {
+    it(`stops before any call while ${environment} keeps the example.com domain`, () => {
+      const { status, stderr, lines } = runner.run(BOOTSTRAP, [environment], {
+        TF_ROOT: TERRAFORM_ROOT,
+      });
+
+      assert.notEqual(status, 0);
+      assert.match(stderr, /'example\.com' is a placeholder/);
+      assert.deepEqual(lines, []);
+    });
+  }
+
   it('rejects an environment that is not an identifier', () => {
     const { status, lines } = runner.run(BOOTSTRAP, ['../dev']);
 
@@ -132,7 +176,7 @@ describe('bootstrap-account.sh against an account that already has its bucket', 
   it('keeps the bucket and applies its settings again', () => {
     const { status } = runner.run(BOOTSTRAP, ['dev'], {
       DRY_RUN: '0',
-      TF_ROOT: TERRAFORM_ROOT,
+      TF_ROOT: configured.dir,
       PATH: `${aws.dir}:${process.env.PATH}`,
     });
 
