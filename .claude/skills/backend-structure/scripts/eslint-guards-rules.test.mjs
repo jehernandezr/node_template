@@ -234,6 +234,26 @@ describe('guards/no-node-env-read', () => {
     );
   });
 
+  it('rejects a read of NODE_ENV by destructuring or by a template key', () => {
+    assert.deepEqual(
+      harness.reported(
+        HTTP,
+        'const { NODE_ENV } = process.env;\nconst { NODE_ENV: mode } = process.env;\nconst { ["NODE_ENV"]: other } = process.env;\nconst d = process.env[`NODE_ENV`];\n',
+      ),
+      Array(4).fill('guards/no-node-env-read'),
+    );
+  });
+
+  it('accepts a template key with expressions and another destructured name', () => {
+    assert.deepEqual(
+      harness.reported(
+        HTTP,
+        'const { DEPLOY_ENVIRONMENT } = process.env;\nconst e = process.env[`${name}`];\n',
+      ),
+      [],
+    );
+  });
+
   it('accepts NODE_ENV as a key of an environment object', () => {
     assert.deepEqual(
       harness.reported(SPEC, "const env = { NODE_ENV: 'production' };\n"),

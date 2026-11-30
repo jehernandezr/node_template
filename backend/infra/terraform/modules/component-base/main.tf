@@ -63,8 +63,9 @@ data "aws_iam_policy_document" "ecs_tasks_assume" {
 resource "aws_iam_role" "execution" {
   count = local.fargate ? 1 : 0
 
-  name               = "${local.full_name}-execution"
-  assume_role_policy = data.aws_iam_policy_document.ecs_tasks_assume.json
+  name                 = "${local.full_name}-execution"
+  assume_role_policy   = data.aws_iam_policy_document.ecs_tasks_assume.json
+  permissions_boundary = var.permissions_boundary
 
   tags = var.tags
 }
@@ -101,8 +102,9 @@ resource "aws_iam_role_policy" "execution_secrets" {
 resource "aws_iam_role" "task" {
   count = local.fargate ? 1 : 0
 
-  name               = "${local.full_name}-task"
-  assume_role_policy = data.aws_iam_policy_document.ecs_tasks_assume.json
+  name                 = "${local.full_name}-task"
+  assume_role_policy   = data.aws_iam_policy_document.ecs_tasks_assume.json
+  permissions_boundary = var.permissions_boundary
 
   tags = var.tags
 }
@@ -163,8 +165,9 @@ data "aws_iam_policy_document" "lambda_assume" {
 resource "aws_iam_role" "function" {
   count = local.lambda ? 1 : 0
 
-  name               = local.full_name
-  assume_role_policy = data.aws_iam_policy_document.lambda_assume.json
+  name                 = local.full_name
+  assume_role_policy   = data.aws_iam_policy_document.lambda_assume.json
+  permissions_boundary = var.permissions_boundary
 
   tags = var.tags
 }

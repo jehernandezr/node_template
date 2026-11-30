@@ -1,0 +1,93 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "StateBucketList",
+      "Effect": "Allow",
+      "Action": ["s3:ListBucket", "s3:GetBucketLocation"],
+      "Resource": "${state_bucket_arn}"
+    },
+    {
+      "Sid": "StateObjects",
+      "Effect": "Allow",
+      "Action": ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"],
+      "Resource": "${state_bucket_arn}/*"
+    },
+    {
+      "Sid": "StateKey",
+      "Effect": "Allow",
+      "Action": ["kms:Decrypt", "kms:GenerateDataKey"],
+      "Resource": "arn:${partition}:kms:${region}:${account_id}:key/*",
+      "Condition": {
+        "StringEquals": { "kms:ViaService": "s3.${region}.amazonaws.com" },
+        "StringLike": {
+          "kms:EncryptionContext:aws:s3:arn": ["${state_bucket_arn}", "${state_bucket_arn}/*"]
+        }
+      }
+    },
+    {
+      "Sid": "EcrLogin",
+      "Effect": "Allow",
+      "Action": ["ecr:GetAuthorizationToken"],
+      "Resource": "*"
+    },
+    {
+      "Sid": "EcrPush",
+      "Effect": "Allow",
+      "Action": [
+        "ecr:DescribeRepositories",
+        "ecr:DescribeImages",
+        "ecr:BatchCheckLayerAvailability",
+        "ecr:InitiateLayerUpload",
+        "ecr:UploadLayerPart",
+        "ecr:CompleteLayerUpload",
+        "ecr:PutImage",
+        "ecr:BatchGetImage",
+        "ecr:GetDownloadUrlForLayer"
+      ],
+      "Resource": ${jsonencode(ecr_repository_arns)}
+    },
+    {
+      "Sid": "ArtifactsList",
+      "Effect": "Allow",
+      "Action": ["s3:ListBucket", "s3:GetBucketLocation"],
+      "Resource": "${artifacts_bucket_arn}"
+    },
+    {
+      "Sid": "ArtifactsWrite",
+      "Effect": "Allow",
+      "Action": ["s3:PutObject", "s3:GetObject", "s3:GetObjectVersion"],
+      "Resource": "${artifacts_bucket_arn}/*"
+    },
+    {
+      "Sid": "ArtifactsKey",
+      "Effect": "Allow",
+      "Action": ["kms:Decrypt", "kms:GenerateDataKey"],
+      "Resource": "${artifacts_kms_key_arn}"
+    },
+    {
+      "Sid": "PromotionImages",
+      "Effect": "Allow",
+      "Action": ["ecr:BatchGetImage", "ecr:GetDownloadUrlForLayer", "ecr:BatchCheckLayerAvailability"],
+      "Resource": "arn:${partition}:ecr:${region}:*:repository/${promotion_source_prefix}/*"
+    },
+    {
+      "Sid": "PromotionPackages",
+      "Effect": "Allow",
+      "Action": ["s3:GetObject", "s3:GetObjectVersion"],
+      "Resource": "arn:${partition}:s3:::${promotion_source_prefix}-artifacts/*"
+    },
+    {
+      "Sid": "PromotionPackagesKey",
+      "Effect": "Allow",
+      "Action": ["kms:Decrypt"],
+      "Resource": "arn:${partition}:kms:${region}:*:key/*",
+      "Condition": {
+        "StringEquals": { "kms:ViaService": "s3.${region}.amazonaws.com" },
+        "StringLike": {
+          "kms:EncryptionContext:aws:s3:arn": "arn:${partition}:s3:::${promotion_source_prefix}-artifacts/*"
+        }
+      }
+    }
+  ]
+}

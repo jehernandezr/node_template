@@ -1,0 +1,283 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "Read",
+      "Effect": "Allow",
+      "Action": [
+        "acm:Describe*",
+        "acm:List*",
+        "application-autoscaling:Describe*",
+        "cloudformation:Describe*",
+        "cloudformation:GetTemplate",
+        "cloudformation:ListStackResources",
+        "cloudfront:Get*",
+        "cloudfront:List*",
+        "cloudwatch:Describe*",
+        "cloudwatch:ListTagsForResource",
+        "ec2:Describe*",
+        "ec2:GetManagedPrefixListEntries",
+        "ecs:Describe*",
+        "elasticache:Describe*",
+        "elasticache:ListTagsForResource",
+        "elasticfilesystem:Describe*",
+        "elasticloadbalancing:Describe*",
+        "iam:Get*",
+        "iam:List*",
+        "kms:Describe*",
+        "kms:List*",
+        "kms:GetKeyPolicy",
+        "kms:GetKeyRotationStatus",
+        "lambda:Get*",
+        "lambda:List*",
+        "logs:Describe*",
+        "logs:ListTagsForResource",
+        "rds:Describe*",
+        "rds:ListTagsForResource",
+        "route53:Get*",
+        "route53:List*",
+        "secretsmanager:DescribeSecret",
+        "secretsmanager:GetResourcePolicy",
+        "secretsmanager:ListSecretVersionIds",
+        "ses:Get*",
+        "ses:List*",
+        "sns:Get*",
+        "sns:List*",
+        "sqs:GetQueueAttributes",
+        "sqs:ListQueueTags",
+        "vpc-lattice:Get*",
+        "vpc-lattice:List*",
+        "wafv2:Get*",
+        "wafv2:List*"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "NamedResources",
+      "Effect": "Allow",
+      "Action": [
+        "cloudformation:*",
+        "cloudwatch:*",
+        "ecr:*",
+        "ecs:*",
+        "elasticache:*",
+        "elasticloadbalancing:*",
+        "lambda:*",
+        "logs:*",
+        "rds:*",
+        "s3:*",
+        "secretsmanager:*",
+        "ses:*",
+        "sns:*",
+        "sqs:*",
+        "wafv2:*"
+      ],
+      "Resource": [
+        "arn:${partition}:*:*:${account_id}:*${name_prefix}-*",
+        "arn:${partition}:*:*:${account_id}:*${name_prefix}/*",
+        "arn:${partition}:s3:::${name_prefix}-*"
+      ]
+    },
+    {
+      "Sid": "TaggedCreate",
+      "Effect": "Allow",
+      "Action": [
+        "acm:*",
+        "apigateway:*",
+        "application-autoscaling:*",
+        "ec2:*",
+        "elasticache:*",
+        "elasticfilesystem:*",
+        "elasticloadbalancing:*",
+        "kms:*",
+        "rds:*",
+        "ses:*",
+        "vpc-lattice:*"
+      ],
+      "Resource": "*",
+      "Condition": {
+        "StringEquals": {
+          "aws:RequestTag/NamePrefix": "${name_prefix}"
+        }
+      }
+    },
+    {
+      "Sid": "TaggedResources",
+      "Effect": "Allow",
+      "Action": [
+        "acm:*",
+        "apigateway:*",
+        "application-autoscaling:*",
+        "ec2:*",
+        "elasticache:*",
+        "elasticfilesystem:*",
+        "elasticloadbalancing:*",
+        "kms:*",
+        "rds:*",
+        "ses:*",
+        "vpc-lattice:*"
+      ],
+      "Resource": "*",
+      "Condition": {
+        "StringEquals": {
+          "aws:ResourceTag/NamePrefix": "${name_prefix}"
+        }
+      }
+    },
+    {
+      "Sid": "KeyAliases",
+      "Effect": "Allow",
+      "Action": [
+        "kms:CreateAlias",
+        "kms:DeleteAlias",
+        "kms:UpdateAlias"
+      ],
+      "Resource": "arn:${partition}:kms:*:${account_id}:alias/${name_prefix}-*"
+    },
+    {
+      "Sid": "UnnamedCreates",
+      "Effect": "Allow",
+      "Action": [
+        "cloudfront:CreateDistribution",
+        "cloudfront:CreateOriginAccessControl",
+        "cloudfront:CreateOriginRequestPolicy",
+        "cloudfront:CreateResponseHeadersPolicy",
+        "ecs:DeregisterTaskDefinition",
+        "logs:CreateLogDelivery",
+        "logs:DeleteLogDelivery",
+        "logs:PutResourcePolicy"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "EventSourceMappings",
+      "Effect": "Allow",
+      "Action": [
+        "lambda:CreateEventSourceMapping",
+        "lambda:UpdateEventSourceMapping",
+        "lambda:DeleteEventSourceMapping"
+      ],
+      "Resource": "*",
+      "Condition": {
+        "ArnLike": {
+          "lambda:FunctionArn": "arn:${partition}:lambda:*:${account_id}:function:${name_prefix}-*"
+        }
+      }
+    },
+    {
+      "Sid": "Records",
+      "Effect": "Allow",
+      "Action": [
+        "route53:ChangeResourceRecordSets",
+        "route53:CreateHostedZone",
+        "route53:DeleteHostedZone"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "CloudFront",
+      "Effect": "Allow",
+      "Action": [
+        "cloudfront:*"
+      ],
+      "Resource": "arn:${partition}:cloudfront::${account_id}:*"
+    },
+    {
+      "Sid": "RolesWithBoundary",
+      "Effect": "Allow",
+      "Action": [
+        "iam:CreateRole",
+        "iam:PutRolePolicy"
+      ],
+      "Resource": "arn:${partition}:iam::${account_id}:role/${name_prefix}-*",
+      "Condition": {
+        "StringEquals": {
+          "iam:PermissionsBoundary": "${boundary_arn}"
+        }
+      }
+    },
+    {
+      "Sid": "KnownPoliciesWithBoundary",
+      "Effect": "Allow",
+      "Action": "iam:AttachRolePolicy",
+      "Resource": "arn:${partition}:iam::${account_id}:role/${name_prefix}-*",
+      "Condition": {
+        "StringEquals": {
+          "iam:PermissionsBoundary": "${boundary_arn}"
+        },
+        "ArnLike": {
+          "iam:PolicyARN": ${jsonencode(attachable_policy_arns)}
+        }
+      }
+    },
+    {
+      "Sid": "Roles",
+      "Effect": "Allow",
+      "Action": [
+        "iam:DeleteRole",
+        "iam:DeleteRolePolicy",
+        "iam:DetachRolePolicy",
+        "iam:TagRole",
+        "iam:PassRole"
+      ],
+      "Resource": "arn:${partition}:iam::${account_id}:role/${name_prefix}-*"
+    },
+    {
+      "Sid": "RotationRole",
+      "Effect": "Allow",
+      "Action": [
+        "iam:CreateRole",
+        "iam:PutRolePolicy",
+        "iam:AttachRolePolicy",
+        "iam:DeleteRole",
+        "iam:DeleteRolePolicy",
+        "iam:DetachRolePolicy",
+        "iam:TagRole",
+        "iam:PassRole"
+      ],
+      "Resource": "arn:${partition}:iam::${account_id}:role/serverlessrepo-${name_prefix}-*",
+      "Condition": {
+        "ForAnyValue:StringEquals": {
+          "aws:CalledVia": "cloudformation.amazonaws.com"
+        }
+      }
+    },
+    {
+      "Sid": "Policies",
+      "Effect": "Allow",
+      "Action": [
+        "iam:CreatePolicy",
+        "iam:DeletePolicy"
+      ],
+      "Resource": "arn:${partition}:iam::${account_id}:policy/${name_prefix}-*"
+    },
+    {
+      "Sid": "ServiceLinkedRoles",
+      "Effect": "Allow",
+      "Action": [
+        "iam:CreateServiceLinkedRole"
+      ],
+      "Resource": "arn:${partition}:iam::${account_id}:role/aws-service-role/*"
+    },
+    {
+      "Sid": "GitHubProvider",
+      "Effect": "Allow",
+      "Action": [
+        "iam:CreateOpenIDConnectProvider",
+        "iam:DeleteOpenIDConnectProvider"
+      ],
+      "Resource": "arn:${partition}:iam::${account_id}:oidc-provider/token.actions.githubusercontent.com"
+    },
+    {
+      "Sid": "RotationApplication",
+      "Effect": "Allow",
+      "Action": [
+        "serverlessrepo:CreateCloudFormationChangeSet",
+        "serverlessrepo:CreateCloudFormationTemplate",
+        "serverlessrepo:GetApplication",
+        "serverlessrepo:GetCloudFormationTemplate"
+      ],
+      "Resource": "arn:${partition}:serverlessrepo:*:${rotation_application_account}:applications/*"
+    }
+  ]
+}

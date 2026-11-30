@@ -32,3 +32,18 @@ output "boundary_arn" {
   description = "Permission boundary of every pipeline role."
   value       = local.boundary_arn
 }
+
+output "deploy_policy" {
+  description = "JSON of the deploy policy <name_prefix>-github-deploy that the deploy role carries."
+  value       = local.deploy_stacks_policy
+}
+
+output "boundary_policy" {
+  description = "JSON of the permission boundary of the pipeline roles and of every role they create."
+  value       = local.boundary_policy
+}
+
+output "trust_subjects" {
+  description = "Subject claims each role trusts, by role: deploy, plan, pr_plan, publish and web."
+  value       = local.subjects
+}

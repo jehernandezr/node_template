@@ -36,7 +36,7 @@ variable "oidc_existing_provider_arn" {
 }
 
 variable "deploy_policy_arns" {
-  description = "Managed policies added to the deploy role: what Terraform needs to create in the account."
+  description = "Extra managed policies added to the deploy role, besides the deploy policy of the global stack. Empty by default."
   type        = list(string)
   default     = []
 }

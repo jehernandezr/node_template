@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {
+  existsSync,
   mkdirSync,
   mkdtempSync,
   readdirSync,
@@ -53,7 +54,10 @@ const environmentOf = (service) => ({
   DB_CATALOG_INSTANCE: 'main',
   VALKEY_USER: `node-template-dev-${service}`,
   VALKEY_TLS: 'true',
+  INTERNAL_API_AUTH: 'iam',
   INTERNAL_API_SIGNER: 'sigv4',
+  INTERNAL_API_ROLE_PREFIX: 'node-template-dev',
+  INTERNAL_API_CALLERS: 'identity,reports',
   MESSAGING_NAME_PREFIX: 'node-template-dev',
   OTEL_EXPORTER_OTLP_ENDPOINT:
     'https://internal-otel-123.us-east-1.elb.amazonaws.com/api/default',
@@ -132,8 +136,8 @@ const serviceOutputs = (service) =>
 /**
  * Records every command and answers like the emulator: outputs of the stack the last init chose, an empty signing
  * key secret until the signing-keys task ran, image ids, a copied image folder, a function URL once created, a
- * traces stream, the change count of a plan, and 404 from the gateway and 401 from every other entry for a forged
- * Lattice identity.
+ * traces stream, the change count of a plan, and for a forged Lattice identity 404 from the gateway, 200 from the
+ * Lattice target port of the probe (or `latticeAnswer`) and 401 from every other entry.
  */
 class FakeCommands {
   constructor(options = {}) {
@@ -144,6 +148,7 @@ class FakeCommands {
     this.keysWritten = false;
     this.urls = new Set();
     this.forgedAnswer = options.forgedAnswer;
+    this.latticeAnswer = options.latticeAnswer ?? '200';
   }
 
   run(command, args, options = {}) {
@@ -156,6 +161,14 @@ class FakeCommands {
     });
     if (this.failing.some((pattern) => line.includes(pattern)))
       return answer('', 1);
+    if (line.includes('deploy-aws.sh') && options.env?.TF_LOG_PATH) {
+      writeFileSync(
+        options.env.TF_LOG_PATH,
+        args[1] === 'destroy'
+          ? '[DEBUG] HTTP Request Sent: rpc.method=S3/DeleteBucket\n'
+          : '[DEBUG] HTTP Request Sent: rpc.method="CloudWatch Logs/CreateLogGroup"\n[DEBUG] rpc.method=S3/CreateBucket\n',
+      );
+    }
     const init = args.find((arg) => arg.startsWith('-backend-config='));
     if (init !== undefined) this.backend = init;
     if (line.includes(' output -json'))
@@ -173,6 +186,7 @@ class FakeCommands {
     }
     if (line.includes('x-amzn-lattice-identity')) {
       if (this.forgedAnswer !== undefined) return answer(this.forgedAnswer);
+      if (line.includes(':3001/')) return answer(this.latticeAnswer);
       return answer(line.includes('nt-emulator-gateway') ? '404' : '401');
     }
     if (line.includes('streams?type=traces')) {
@@ -284,6 +298,7 @@ const deployWith = (commands, options = {}) => {
     log: (line) => lines.push(line),
     env,
     workDir,
+    actionsFile: join(workDir, 'deploy-actions.json'),
     build: options.build ?? true,
     keep: false,
     gatewayPort: '18580',
@@ -585,6 +600,96 @@ describe('SimulatedDeploy', () => {
     );
   });
 
+  it('records the AWS calls of every stack apply and destroy in the actions file, with the provider log at debug', () => {
+    const commands = new FakeCommands();
+    const { deploy, workDir } = deployWith(commands);
+
+    assert.equal(deploy.run(), 0);
+
+    const recorded = JSON.parse(
+      readFileSync(join(workDir, 'deploy-actions.json'), 'utf8'),
+    ).recorded;
+    assert.deepEqual(recorded.global, {
+      apply: ['CloudWatch Logs/CreateLogGroup', 'S3/CreateBucket'],
+      destroy: ['S3/DeleteBucket'],
+    });
+    assert.deepEqual(Object.keys(recorded), [
+      'data',
+      'edge',
+      'global',
+      'messaging',
+      'network',
+      'platform',
+      'service',
+      'service-base',
+    ]);
+    const call = commands.calls.find((item) =>
+      item.line.includes('deploy-aws.sh apply global'),
+    );
+    assert.equal(call.options.env.TF_LOG_PROVIDER, 'DEBUG');
+    assert.equal(existsSync(call.options.env.TF_LOG_PATH), false);
+  });
+
+  it('keeps the calls of a failed run in the work folder, never in the actions file', () => {
+    const commands = new FakeCommands({ failing: ['jest --config'] });
+    const { deploy, workDir } = deployWith(commands);
+
+    assert.equal(deploy.run(), 1);
+
+    assert.equal(existsSync(join(workDir, 'deploy-actions.json')), false);
+    assert.ok(
+      JSON.parse(
+        readFileSync(join(workDir, 'actions', 'recorded.json'), 'utf8'),
+      ).recorded.global.apply.includes('S3/CreateBucket'),
+    );
+  });
+
+  it('runs a Lattice probe of tasks with its own env file and sends it the forged identity on both ports', () => {
+    const commands = new FakeCommands();
+    const { deploy, workDir } = deployWith(commands);
+
+    assert.equal(deploy.run(), 0);
+
+    assert.ok(
+      commands
+        .lines()
+        .some(
+          (line) =>
+            line.includes('--name nt-emulator-tasks-lattice') &&
+            line.includes('--network-alias tasks-lattice') &&
+            line.includes(
+              `--env-file ${join(workDir, 'env', 'tasks-lattice.env')}`,
+            ),
+        ),
+    );
+    const probes = commands
+      .lines()
+      .filter((line) => line.includes('x-amzn-lattice-identity'));
+    for (const port of [3000, 3001]) {
+      assert.ok(
+        probes.some((line) =>
+          line.endsWith(
+            `http://tasks-lattice:${port}/internal/operations/tasks.tasks.list-changes.v1`,
+          ),
+        ),
+        String(port),
+      );
+    }
+  });
+
+  it('fails when the Lattice target port of the probe refuses the caller identity', () => {
+    const commands = new FakeCommands({ latticeAnswer: '401' });
+    const { deploy, lines } = deployWith(commands);
+
+    assert.equal(deploy.run(), 1);
+
+    assert.ok(
+      lines.some((line) =>
+        /the Lattice target port of tasks-lattice answered 401/.test(line),
+      ),
+    );
+  });
+
   it('fails when a public entry answers a forged Lattice identity from a handler', () => {
     const commands = new FakeCommands({ forgedAnswer: '200' });
     const { deploy, lines } = deployWith(commands);
@@ -810,6 +915,35 @@ describe('EmulatorRuntimeEnvironment', () => {
     }
     assert.equal(values.SECRETS_MAP, '{}');
     assert.equal(values.DB_SSL, 'false');
+  });
+
+  it('gives the Lattice probe the deployed internal call settings and a Lattice target port', () => {
+    const values = runtime.forLatticeProbe(environmentOf('tasks'), {});
+
+    assert.equal(values.INTERNAL_API_AUTH, 'iam');
+    assert.equal(values.INTERNAL_API_ROLE_PREFIX, 'node-template-dev');
+    assert.equal(values.LATTICE_PORT, '3001');
+    assert.equal(values.INTERNAL_API_SIGNER, 'hmac');
+    assert.equal(values.DB_SSL, 'false');
+  });
+
+  it('fails when the service-base outputs no setting the Lattice probe keeps', () => {
+    const { INTERNAL_API_ROLE_PREFIX: _dropped, ...environment } =
+      environmentOf('tasks');
+
+    assert.throws(
+      () => runtime.forLatticeProbe(environment, {}),
+      /outputs no INTERNAL_API_ROLE_PREFIX for the Lattice probe/,
+    );
+  });
+
+  it('gives every kept or set variable of the Lattice probe its reason', () => {
+    const probe = runtime.settings.latticeProbe;
+
+    assert.deepEqual(
+      Object.keys(probe.reasons).sort(),
+      [...probe.kept, ...Object.keys(probe.environment)].sort(),
+    );
   });
 
   it('gives every changed or removed variable, host and stack value its reason', () => {

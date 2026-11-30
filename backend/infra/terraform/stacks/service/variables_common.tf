@@ -116,3 +116,12 @@ locals {
     ManagedBy   = "terraform"
   })
 }
+
+# The boundary of the pipeline roles, which the global stack creates. Every role a stack creates carries it, because
+# the boundary lets the deploy role create a role only with it (ADR 0043). LocalStack has no global stack.
+data "aws_caller_identity" "common" {}
+data "aws_partition" "common" {}
+
+locals {
+  pipeline_boundary_arn = local.localstack ? null : "arn:${data.aws_partition.common.partition}:iam::${data.aws_caller_identity.common.account_id}:policy/${var.name_prefix}-github-boundary"
+}

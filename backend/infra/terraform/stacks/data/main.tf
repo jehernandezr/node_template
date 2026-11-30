@@ -144,8 +144,9 @@ module "rds" {
   endpoint_security_group_id = local.network.endpoint_security_group_id
   allowed_security_group_ids = [aws_security_group.clients.id]
 
-  service_users = local.db_users
-  databases     = local.databases
+  service_users        = local.db_users
+  databases            = local.databases
+  permissions_boundary = local.pipeline_boundary_arn
 
   enable_secret_rotation              = var.db_enable_secret_rotation
   secret_rotation_days                = var.db_secret_rotation_days

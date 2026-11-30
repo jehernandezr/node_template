@@ -1,5 +1,5 @@
 {
-  "$comment": "What the simulated deploy changes so each service runs on the emulator network. Every other variable comes from the service-base outputs unchanged: the IAM database authentication with the owner, app and reader roles, the shard placement, the Valkey key prefix and the OTLP headers secret. hosts maps the endpoints the data stack outputs to the containers that stand for them. terraform lists the stack variables the deploy changes from the dev values.",
+  "$comment": "What the simulated deploy changes so each service runs on the emulator network. Every other variable comes from the service-base outputs unchanged: the IAM database authentication with the owner, app and reader roles, the shard placement, the Valkey key prefix and the OTLP headers secret. hosts maps the endpoints the data stack outputs to the containers that stand for them. terraform lists the stack variables the deploy changes from the dev values. latticeProbe is one more API container of a service that keeps the deployed internal call settings, so a forged caller identity on its container port must be refused and the same call on its Lattice target port must reach a handler (ADR 0040).",
   "environment": {
     "AUTH_JWKS_URL": "http://identity:3000/v1/auth/jwks",
     "AWS_REGION": "us-east-1",
@@ -41,5 +41,17 @@
     "reader_endpoints": "The streaming replica stands for every read replica.",
     "otlp": "OpenObserve answers on the emulator network instead of behind the internal load balancer; the path keeps the organization.",
     "db_read_replica_count": "dev declares no replica; one is applied so the reader role and the replica reads run."
+  },
+  "latticeProbe": {
+    "service": "tasks",
+    "kept": ["INTERNAL_API_AUTH", "INTERNAL_API_ROLE_PREFIX"],
+    "environment": {
+      "LATTICE_PORT": "3001"
+    },
+    "reasons": {
+      "INTERNAL_API_AUTH": "The probe authenticates internal calls by the Lattice caller identity, as every deployed service does.",
+      "INTERNAL_API_ROLE_PREFIX": "The Lattice identity authenticator maps caller roles to services through it.",
+      "LATTICE_PORT": "The service stack sets it on the Fargate task definition, which the emulator does not run."
+    }
   }
 }

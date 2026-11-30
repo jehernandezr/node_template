@@ -1,9 +1,9 @@
 # GitHub Actions access to AWS without long-lived keys: the job presents its OIDC token and assumes
 # a role. Each role trusts one GitHub repository, one GitHub environment (or pull requests) and one workflow file,
 # through the subject claim that the repository's OIDC customization builds from repo, context and job_workflow_ref.
-# Every role carries a permission boundary that denies changing the trust or the boundary of the pipeline roles, and
-# the policies of the plan roles. The
-# ECR repositories and the artifacts bucket belong to the caller, which passes their ARNs.
+# Every role carries a permission boundary that denies changing the trust, the boundary or the policies of the pipeline
+# roles, and creating a role without that same boundary. The deploy policy and the boundary are the JSON templates in
+# policies/. The ECR repositories and the artifacts bucket belong to the caller, which passes their ARNs.
 data "aws_caller_identity" "current" {}
 data "aws_partition" "current" {}
 data "aws_region" "current" {}
@@ -19,24 +19,25 @@ locals {
   workflow_ref = { for key, file in var.workflows : key => "${var.github_repository}/.github/workflows/${file}" }
   main_ref     = "refs/heads/${var.main_branch}"
 
+  environment_subject = "repo:${var.github_repository}:environment:${var.github_environment}"
   subjects = {
-    deploy  = "repo:${var.github_repository}:environment:${var.github_environment}:job_workflow_ref:${local.workflow_ref.deploy}@${local.main_ref}"
-    plan    = "repo:${var.github_repository}:environment:${var.github_environment}-plan:job_workflow_ref:${local.workflow_ref.deploy}@${local.main_ref}"
-    pr_plan = "repo:${var.github_repository}:pull_request:job_workflow_ref:${local.workflow_ref.pr_plan}@*"
-    publish = "repo:${var.github_repository}:environment:${var.github_environment}:job_workflow_ref:${local.workflow_ref.publish}@*"
-    web     = "repo:${var.github_repository}:environment:${var.github_environment}:job_workflow_ref:${local.workflow_ref.web}@*"
+    deploy  = ["${local.environment_subject}:job_workflow_ref:${local.workflow_ref.deploy}@${local.main_ref}"]
+    plan    = ["repo:${var.github_repository}:environment:${var.github_environment}-plan:job_workflow_ref:${local.workflow_ref.deploy}@${local.main_ref}"]
+    pr_plan = ["repo:${var.github_repository}:pull_request:job_workflow_ref:${local.workflow_ref.pr_plan}@*"]
+    publish = [for ref in [local.main_ref, var.mobile_release_tags] : "${local.environment_subject}:job_workflow_ref:${local.workflow_ref.publish}@${ref}"]
+    web     = ["${local.environment_subject}:job_workflow_ref:${local.workflow_ref.web}@${local.main_ref}"]
   }
 
   trust_policies = {
-    for key, subject in local.subjects : key => jsonencode({
+    for key, subjects in local.subjects : key => jsonencode({
       Version = "2012-10-17"
       Statement = [{
         Effect    = "Allow"
         Action    = "sts:AssumeRoleWithWebIdentity"
         Principal = { Federated = local.provider_arn }
         Condition = merge(
-          { StringEquals = merge({ "${local.provider_host}:aud" = "sts.amazonaws.com" }, strcontains(subject, "*") ? {} : { "${local.provider_host}:sub" = subject }) },
-          strcontains(subject, "*") ? { StringLike = { "${local.provider_host}:sub" = subject } } : {},
+          { StringEquals = merge({ "${local.provider_host}:aud" = "sts.amazonaws.com" }, anytrue([for subject in subjects : strcontains(subject, "*")]) ? {} : { "${local.provider_host}:sub" = one(subjects) }) },
+          anytrue([for subject in subjects : strcontains(subject, "*")]) ? { StringLike = { "${local.provider_host}:sub" = subjects } } : {},
         )
       }]
     })
@@ -62,46 +63,8 @@ resource "aws_iam_openid_connect_provider" "github" {
 
 resource "aws_iam_policy" "boundary" {
   name        = local.boundary_name
-  description = "Boundary of the GitHub pipeline roles: they cannot change their own trust, this boundary or the plan role policies."
-  policy = jsonencode({
-    Version = "2012-10-17"
-    Statement = [
-      {
-        Sid      = "WithinIdentityPolicies"
-        Effect   = "Allow"
-        Action   = "*"
-        Resource = "*"
-      },
-      {
-        Sid    = "DenyOwnTrustAndBoundary"
-        Effect = "Deny"
-        Action = [
-          "iam:UpdateAssumeRolePolicy",
-          "iam:PutRolePermissionsBoundary",
-          "iam:DeleteRolePermissionsBoundary",
-          "iam:DeleteRole",
-        ]
-        Resource = "arn:${local.partition}:iam::${local.account_id}:role/${local.role_name_pattern}"
-      },
-      {
-        Sid      = "DenyPlanRolePolicyChange"
-        Effect   = "Deny"
-        Action   = ["iam:PutRolePolicy", "iam:DeleteRolePolicy", "iam:AttachRolePolicy", "iam:DetachRolePolicy"]
-        Resource = [for role in ["plan", "pr-plan"] : "arn:${local.partition}:iam::${local.account_id}:role/${var.name_prefix}-github-${role}"]
-      },
-      {
-        Sid    = "DenyBoundaryChange"
-        Effect = "Deny"
-        Action = [
-          "iam:CreatePolicyVersion",
-          "iam:DeletePolicy",
-          "iam:DeletePolicyVersion",
-          "iam:SetDefaultPolicyVersion",
-        ]
-        Resource = local.boundary_arn
-      },
-    ]
-  })
+  description = "Boundary of the GitHub pipeline roles and of every role they create (ADR 0043)."
+  policy      = local.boundary_policy
 
   tags = var.tags
 }
@@ -123,83 +86,54 @@ resource "aws_iam_role" "deploy" {
 locals {
   state_bucket_arn = "arn:${local.partition}:s3:::${var.state_bucket}"
 
-  ecr_push_actions = [
-    "ecr:DescribeRepositories",
-    "ecr:DescribeImages",
-    "ecr:BatchCheckLayerAvailability",
-    "ecr:InitiateLayerUpload",
-    "ecr:UploadLayerPart",
-    "ecr:CompleteLayerUpload",
-    "ecr:PutImage",
-    "ecr:BatchGetImage",
-    "ecr:GetDownloadUrlForLayer",
-  ]
-
-  state_key_statement = {
-    Sid      = "StateKey"
-    Effect   = "Allow"
-    Action   = ["kms:Decrypt", "kms:GenerateDataKey"]
-    Resource = "arn:${local.partition}:kms:${local.region}:${local.account_id}:key/*"
-    Condition = {
-      StringEquals = { "kms:ViaService" = "s3.${local.region}.amazonaws.com" }
-      StringLike   = { "kms:EncryptionContext:aws:s3:arn" = [local.state_bucket_arn, "${local.state_bucket_arn}/*"] }
-    }
+  policy_values = {
+    partition                    = local.partition
+    region                       = local.region
+    account_id                   = local.account_id
+    name_prefix                  = var.name_prefix
+    boundary_arn                 = local.boundary_arn
+    state_bucket_arn             = local.state_bucket_arn
+    ecr_repository_arns          = var.ecr_repository_arns
+    artifacts_bucket_arn         = var.artifacts_bucket_arn
+    artifacts_kms_key_arn        = var.artifacts_kms_key_arn
+    promotion_source_prefix      = coalesce(var.promotion_source_prefix, var.name_prefix)
+    rotation_application_account = "297356786788"
+    attachable_policy_arns = concat(
+      ["arn:${local.partition}:iam::${local.account_id}:policy/${var.name_prefix}-*"],
+      [for name in local.attachable_aws_policies : "arn:${local.partition}:iam::aws:policy/${name}"],
+    )
   }
 
-  deploy_policy = jsonencode({
-    Version = "2012-10-17"
-    Statement = [
-      {
-        Sid      = "StateBucketList"
-        Effect   = "Allow"
-        Action   = ["s3:ListBucket", "s3:GetBucketLocation"]
-        Resource = local.state_bucket_arn
-      },
-      {
-        Sid      = "StateObjects"
-        Effect   = "Allow"
-        Action   = ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"]
-        Resource = "${local.state_bucket_arn}/*"
-      },
-      local.state_key_statement,
-      {
-        Sid      = "EcrLogin"
-        Effect   = "Allow"
-        Action   = ["ecr:GetAuthorizationToken"]
-        Resource = "*"
-      },
-      {
-        Sid      = "EcrPush"
-        Effect   = "Allow"
-        Action   = local.ecr_push_actions
-        Resource = var.ecr_repository_arns
-      },
-      {
-        Sid      = "ArtifactsList"
-        Effect   = "Allow"
-        Action   = ["s3:ListBucket", "s3:GetBucketLocation"]
-        Resource = var.artifacts_bucket_arn
-      },
-      {
-        Sid      = "ArtifactsWrite"
-        Effect   = "Allow"
-        Action   = ["s3:PutObject", "s3:GetObject", "s3:GetObjectVersion"]
-        Resource = "${var.artifacts_bucket_arn}/*"
-      },
-      {
-        Sid      = "ArtifactsKey"
-        Effect   = "Allow"
-        Action   = ["kms:Decrypt", "kms:GenerateDataKey"]
-        Resource = var.artifacts_kms_key_arn
-      },
-    ]
-  })
+  attachable_aws_policies = [
+    "AmazonECSInfrastructureRolePolicyForVpcLattice",
+    "service-role/AWSLambdaVPCAccessExecutionRole",
+    "service-role/AmazonECSTaskExecutionRolePolicy",
+  ]
+
+  boundary_policy        = jsonencode(jsondecode(templatefile("${path.module}/policies/boundary.json.tftpl", local.policy_values)))
+  deploy_pipeline_policy = jsonencode(jsondecode(templatefile("${path.module}/policies/deploy-pipeline.json.tftpl", local.policy_values)))
+  deploy_stacks_policy   = jsonencode(jsondecode(templatefile("${path.module}/policies/deploy-stacks.json.tftpl", local.policy_values)))
+
+  state_key_statement = one([for statement in jsondecode(local.deploy_pipeline_policy).Statement : statement if statement.Sid == "StateKey"])
 }
 
 resource "aws_iam_role_policy" "deploy" {
   name   = "state-and-artifacts"
   role   = aws_iam_role.deploy.id
-  policy = local.deploy_policy
+  policy = local.deploy_pipeline_policy
+}
+
+resource "aws_iam_policy" "deploy" {
+  name        = "${var.name_prefix}-github-deploy"
+  description = "What the deploy role needs to apply and destroy the stacks of ${var.name_prefix} (ADR 0043)."
+  policy      = local.deploy_stacks_policy
+
+  tags = var.tags
+}
+
+resource "aws_iam_role_policy_attachment" "deploy_stacks" {
+  role       = aws_iam_role.deploy.name
+  policy_arn = aws_iam_policy.deploy.arn
 }
 
 resource "aws_iam_role_policy_attachment" "deploy" {

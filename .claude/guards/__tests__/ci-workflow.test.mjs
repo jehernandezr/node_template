@@ -52,6 +52,57 @@ class WorkflowJobs {
   }
 }
 
+/** A paths-filter glob as GitHub reads it: `**` crosses folders, `*` stays inside one. */
+class PathGlob {
+  /**
+   * @param {string} glob The pattern.
+   */
+  constructor(glob) {
+    this.glob = glob;
+    this.pattern = new RegExp(
+      `^${glob
+        .split('**')
+        .map((part) =>
+          part
+            .split('*')
+            .map((text) => text.replace(/[.+?^${}()|[\]\\]/g, '\\$&'))
+            .join('[^/]*'),
+        )
+        .join('.*')}$`,
+    );
+  }
+
+  /**
+   * A path the pattern matches, with every wildcard replaced by a sample name.
+   * @returns {string} The path.
+   */
+  sample() {
+    return this.glob.replaceAll('**/*', 'a/b.ts').replaceAll('*', 'sample');
+  }
+
+  /**
+   * Whether the pattern matches a path.
+   * @param {string} path Path from the repository root.
+   * @returns {boolean} True on a match.
+   */
+  matches(path) {
+    return this.pattern.test(path);
+  }
+}
+
+/**
+ * The globs of one filter of the `changes` job.
+ * @param {string} changes Text of the job.
+ * @param {string} name Filter name.
+ * @returns {PathGlob[]} Its globs.
+ */
+const filterGlobs = (changes, name) =>
+  [
+    ...(
+      new RegExp(`\n {12}${name}:\n((?: {14}- .+\n)+)`).exec(changes)?.[1] ?? ''
+    ).matchAll(/- '([^']+)'/g),
+  ].map((match) => new PathGlob(match[1]));
+
 describe('CI workflow', () => {
   const ci = new WorkflowJobs(readFileSync(join(WORKFLOWS, 'ci.yml'), 'utf8'));
 
@@ -139,5 +190,58 @@ describe('CI workflow', () => {
         ),
       );
     assert.deepEqual(shared, []);
+  });
+
+  it('runs the contracts job for every declared input of contracts-export:check', () => {
+    const project = JSON.parse(
+      readFileSync(
+        join(ROOT, 'backend/tools/contracts-export/project.json'),
+        'utf8',
+      ),
+    );
+    const filter = filterGlobs(ci.job('changes'), 'contracts');
+    const inputs = project.targets.check.inputs.map((input) =>
+      typeof input === 'string'
+        ? input
+            .replace('{workspaceRoot}/', '')
+            .replace('{projectRoot}', 'backend/tools/contracts-export')
+        : 'pnpm-lock.yaml',
+    );
+    assert.ok(inputs.length > 5);
+    for (const input of inputs) {
+      const path = new PathGlob(input).sample();
+      assert.ok(
+        filter.some((glob) => glob.matches(path)),
+        `the contracts filter misses ${input}`,
+      );
+    }
+  });
+
+  it('makes main require every job of the Security workflow, each of which runs on pull requests', () => {
+    const text = readFileSync(join(WORKFLOWS, 'security.yml'), 'utf8');
+    const security = new WorkflowJobs(text);
+    const jobs = [...security.jobs.keys()];
+    const named = (file) => {
+      const line = readFileSync(join(ROOT, file), 'utf8')
+        .split('\n')
+        .find((item) => /`Security` workflow jobs/.test(item));
+      assert.ok(line, `${file} names no Security jobs`);
+      return [...line.matchAll(/`([\w-]+)`/g)].map((match) => match[1]);
+    };
+    assert.match(text, /^on:\n {2}pull_request:\n/m);
+    assert.ok(jobs.length >= 5);
+    for (const job of jobs) {
+      assert.doesNotMatch(
+        security.job(job),
+        /^ {4}if: (?!.*pull_request)/m,
+        `${job} must run on pull requests`,
+      );
+      for (const file of [
+        'docs/plan/f12-infra-and-deployment.md',
+        'docs/runbooks/deploy-and-rollback.md',
+      ]) {
+        assert.ok(named(file).includes(job), `${file} must require ${job}`);
+      }
+    }
   });
 });

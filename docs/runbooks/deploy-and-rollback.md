@@ -13,9 +13,11 @@ Use this to deploy `dev`, promote a commit to `staging` or `prod`, roll an envir
     -f 'include_claim_keys[]=job_workflow_ref'
   ```
 
+- The trusts ([ADR 0043](../adr/0043-deploy-migrations-and-rollback.md)): the deploy and plan roles accept `deploy.yml` on `main`, the PR plan role `plan-pr.yml` on any pull request ref, the publish role `mobile-release.yml` on `main` or a `mobile-v*` tag, and the web role `publish-web.yml` on `main`.
+- The boundary keeps the deploy role from changing the pipeline roles, the deploy policy and the boundary. A `global` plan that changes them fails in the deploy job with `AccessDenied`: apply that `global` plan from an admin session, as in [first-deploy.md](first-deploy.md), step 3, and run the deploy again.
 - GitHub environments: `dev`, `staging` and `prod`, with required reviewers on `staging` and `prod`; and `dev-plan`, `staging-plan` and `prod-plan`, without reviewers. The variables of each are in [first-deploy.md](first-deploy.md), step 5.
 - Repository variables: `AWS_PR_PLAN_ROLE_ARN` and `AWS_REGION` for `plan-pr.yml`; `PROMOTION_SOURCE_REGISTRY` (`<dev account>.dkr.ecr.<region>.amazonaws.com`), `PROMOTION_SOURCE_ECR_PREFIX` (the `dev` `name_prefix`) and `PROMOTION_SOURCE_ARTIFACTS_BUCKET` (the `dev` artifacts bucket) for promotions; `PROD_APPLY=true` only once applying `prod` is decided. Until then a `prod` run produces the preview and stops.
-- `main` requires `ci-ok` and the `Security` workflow jobs `gitleaks`, `iac-scan`, `osv-scanner` and `dependency-review` (prerequisite P5 of the F12 plan).
+- `main` requires `ci-ok` and the `Security` workflow jobs `gitleaks`, `dependency-review`, `osv-scanner`, `iac-scan` and `codeql` (prerequisite P5 of the F12 plan); `ci-workflow.test.mjs` fails when a job of `security.yml` is missing from this list.
 
 ## What a run does
 

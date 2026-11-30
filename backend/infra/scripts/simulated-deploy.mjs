@@ -1,12 +1,14 @@
 import {
+  existsSync,
   mkdirSync,
   readdirSync,
   readFileSync,
   rmSync,
   writeFileSync,
 } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { ArtifactSmoke, SmokeEnvironment } from './artifact-smoke.mjs';
+import { DeployActions, ProviderLogCalls } from './aws-actions.mjs';
 import {
   EmulatorEndpoints,
   EmulatorStack,
@@ -42,8 +44,17 @@ export class EmulatorRuntimeEnvironment {
     this.internalSecret = options.internalSecret;
     this.services = options.services;
     this.database = options.database;
-    this.settings = JSON.parse(
-      readFileSync(join(options.root, EmulatorRuntimeEnvironment.FILE), 'utf8'),
+    this.settings = EmulatorRuntimeEnvironment.read(options.root);
+  }
+
+  /**
+   * Reads the runtime settings of the simulated deploy.
+   * @param {string} root Repository root.
+   * @returns {Record<string, any>} The content of runtime.json.
+   */
+  static read(root) {
+    return JSON.parse(
+      readFileSync(join(root, EmulatorRuntimeEnvironment.FILE), 'utf8'),
     );
   }
 
@@ -110,6 +121,32 @@ export class EmulatorRuntimeEnvironment {
     for (const name of this.settings.removed) delete values[name];
     delete values.AWS_ENDPOINT_URL;
     return values;
+  }
+
+  /**
+   * The variables of the Lattice probe: those of a process of its service, with the deployed internal call settings
+   * that runtime.json names in `latticeProbe.kept` and its own `latticeProbe.environment`.
+   * @param {Record<string, string>} environment Plain variables from the service-base outputs.
+   * @param {Record<string, string>} secrets Resolved secret variables from the service-base outputs.
+   * @returns {Record<string, string>} Every variable.
+   */
+  forLatticeProbe(environment, secrets) {
+    const probe = this.settings.latticeProbe;
+    const kept = Object.fromEntries(
+      probe.kept.map((name) => {
+        if (environment[name] === undefined) {
+          throw new Error(
+            `the service-base of ${probe.service} outputs no ${name} for the Lattice probe`,
+          );
+        }
+        return [name, environment[name]];
+      }),
+    );
+    return {
+      ...this.forService(probe.service, environment, secrets),
+      ...kept,
+      ...probe.environment,
+    };
   }
 
   /**
@@ -249,14 +286,18 @@ export class SimulatedDeploy {
   static FORGED_CALL_PATH = '/internal/operations/tasks.tasks.list-changes.v1';
   static UNAUTHENTICATED = '401';
   static NOT_ROUTED = '404';
+  static LATTICE_PROBE_SUFFIX = '-lattice';
+  static LATTICE_PORT = 3001;
+  static HANDLED = /^(2\d\d|400|409|422)$/;
   static GATEWAY_PORT = 8080;
 
   /**
    * @param {{ root: string, stack: EmulatorStack, terraform: import('./emulator.mjs').EmulatorTerraform,
    *   endpoints: EmulatorEndpoints, runner: import('./artifact-smoke.mjs').CommandRunner,
    *   sleeper: import('./artifact-smoke.mjs').Sleeper, log: (line: string) => void, env: NodeJS.ProcessEnv,
-   *   workDir: string, build: boolean, keep: boolean, gatewayPort: string }} options What to run, where and how;
-   *   the stack runs the full profile.
+   *   workDir: string, build: boolean, keep: boolean, gatewayPort: string, actionsFile?: string }} options What to
+   *   run, where and how; the stack runs the full profile. `actionsFile` receives the recorded AWS calls,
+   *   deploy-actions.json of the repository by default.
    */
   constructor(options) {
     this.root = options.root;
@@ -285,9 +326,11 @@ export class SimulatedDeploy {
     this.applied = [];
     this.functionUrls = {};
     this.internalSecret = SmokeEnvironment.secret();
-    this.settings = JSON.parse(
-      readFileSync(join(this.root, EmulatorRuntimeEnvironment.FILE), 'utf8'),
-    );
+    this.settings = EmulatorRuntimeEnvironment.read(this.root);
+    this.recorded = {};
+    this.actionLog = join(this.workDir, 'actions', 'terraform.log');
+    this.actionsFile =
+      options.actionsFile ?? join(this.root, DeployActions.FILE);
     this.env = SimulatedDeploy.emulatorOnly(
       options.env,
       this.stack.ports(),
@@ -346,6 +389,7 @@ export class SimulatedDeploy {
       this.rollBack();
       this.restoreDrill();
       this.destroyAll();
+      this.writeRecordedActions(true);
       this.log(
         'The simulated deploy passed: apply, no-op plan, smoke, traces, rollback, restore drill and destroy.',
       );
@@ -353,6 +397,7 @@ export class SimulatedDeploy {
     } catch (error) {
       this.log(`Simulated deploy failed: ${error.message}`);
       this.saveLogs();
+      this.writeRecordedActions(false);
       return 1;
     } finally {
       this.cleanUp();
@@ -804,21 +849,42 @@ export class SimulatedDeploy {
    * @returns {string} Path of the file.
    */
   writeEnvironment(name, service, environment, secretRefs) {
-    const secrets = Object.fromEntries(
+    return this.writeEnvFile(
+      name,
+      this.runtime().forService(
+        service,
+        environment ?? {},
+        this.resolveSecrets(secretRefs),
+      ),
+    );
+  }
+
+  /**
+   * The values of the secrets a process references, read on the emulator; a secret without a value yet is left out.
+   * @param {Record<string, string> | undefined} secretRefs Variable name to `valueFrom`.
+   * @returns {Record<string, string>} Variable name to value.
+   */
+  resolveSecrets(secretRefs) {
+    return Object.fromEntries(
       Object.entries(secretRefs ?? {}).flatMap(([variable, valueFrom]) => {
         const value = this.secret(valueFrom);
         return value === undefined ? [] : [[variable, value]];
       }),
     );
+  }
+
+  /**
+   * Writes variables to an env file that only the owner reads.
+   * @param {string} name File name without its extension.
+   * @param {Record<string, string>} values Variables by name.
+   * @returns {string} Path of the file.
+   */
+  writeEnvFile(name, values) {
     mkdirSync(this.envDir, { recursive: true, mode: 0o700 });
     const file = join(this.envDir, `${name}.env`);
-    writeFileSync(
-      file,
-      EmulatorRuntimeEnvironment.envFile(
-        this.runtime().forService(service, environment ?? {}, secrets),
-      ),
-      { mode: 0o600 },
-    );
+    writeFileSync(file, EmulatorRuntimeEnvironment.envFile(values), {
+      mode: 0o600,
+    });
     return file;
   }
 
@@ -835,6 +901,38 @@ export class SimulatedDeploy {
       outputs.fargate_environment?.value,
       outputs.fargate_secrets?.value,
     );
+  }
+
+  /**
+   * Writes the env file of the Lattice probe from the service-base outputs of its service.
+   * @returns {string} Path of the file.
+   */
+  writeLatticeProbeEnvironment() {
+    const service = this.latticeProbeService();
+    const outputs = this.outputs('service-base', `services/${service}/base`);
+    return this.writeEnvFile(
+      this.latticeProbeName(),
+      this.runtime().forLatticeProbe(
+        outputs.fargate_environment?.value ?? {},
+        this.resolveSecrets(outputs.fargate_secrets?.value),
+      ),
+    );
+  }
+
+  /**
+   * The service the Lattice probe runs, from runtime.json.
+   * @returns {string} App name.
+   */
+  latticeProbeService() {
+    return this.settings.latticeProbe.service;
+  }
+
+  /**
+   * The container name and network alias of the Lattice probe, without the prefix.
+   * @returns {string} The name.
+   */
+  latticeProbeName() {
+    return `${this.latticeProbeService()}${SimulatedDeploy.LATTICE_PROBE_SUFFIX}`;
   }
 
   /**
@@ -963,8 +1061,8 @@ export class SimulatedDeploy {
   }
 
   /**
-   * Starts the processes of every service, its API and its worker, and the gateway, and waits until each API answers
-   * ready. The API of a service on Lambda also runs as a container, for the internal calls of the other services,
+   * Starts the processes of every service, its API and its worker, the Lattice probe and the gateway, and waits until
+   * each API and the probe answer ready. The API of a service on Lambda also runs as a container, for the internal calls of the other services,
    * which VPC Lattice would hand to the function; the gateway sends its public routes to the function.
    * @param {string} release `release` or `next`.
    */
@@ -978,6 +1076,14 @@ export class SimulatedDeploy {
         'worker.mjs',
       ]);
     }
+    this.writeLatticeProbeEnvironment();
+    this.startContainer(
+      this.latticeProbeName(),
+      this.latticeProbeService(),
+      release,
+      [],
+      this.latticeProbeName(),
+    );
     const config = this.writeGatewayConfig();
     this.engine([
       'run',
@@ -994,7 +1100,7 @@ export class SimulatedDeploy {
       `${config}:/etc/nginx/nginx.conf:ro`,
       SimulatedDeploy.GATEWAY_IMAGE,
     ]);
-    for (const service of this.services) {
+    for (const service of [...this.services, this.latticeProbeName()]) {
       this.until(
         `${service} /health/ready`,
         `${SimulatedDeploy.PREFIX}-${service}`,
@@ -1050,8 +1156,9 @@ export class SimulatedDeploy {
    * @param {string} service App name.
    * @param {string} release `release` or `next`.
    * @param {string[]} command Command, or none for the image default.
+   * @param {string} [envFile] Env file name without its extension; the service's by default.
    */
-  startContainer(name, service, release, command) {
+  startContainer(name, service, release, command, envFile = service) {
     this.engine([
       'run',
       '-d',
@@ -1065,7 +1172,7 @@ export class SimulatedDeploy {
       `${SimulatedDeploy.LABEL}=runtime`,
       ...this.memoryLimit(),
       '--env-file',
-      join(this.envDir, `${service}.env`),
+      join(this.envDir, `${envFile}.env`),
       this.image(service, release),
       ...command,
     ]);
@@ -1078,6 +1185,7 @@ export class SimulatedDeploy {
   runtimeContainers() {
     return [
       ...this.services.flatMap((service) => [service, `${service}-worker`]),
+      this.latticeProbeName(),
       'gateway',
     ].map((name) => `${SimulatedDeploy.PREFIX}-${name}`);
   }
@@ -1177,10 +1285,14 @@ export class SimulatedDeploy {
   /**
    * Sends an internal call with a forged `x-amzn-lattice-identity` through every public entry and fails when one
    * answers anything a handler could have sent (ADR 0040): the gateway must not route `/internal` (404), and the
-   * function URL of each Lambda API and the container port of each API must refuse the call (401).
+   * function URL of each Lambda API, the container port of each API and the container port of the Lattice probe must
+   * refuse the call (401). The Lattice probe keeps the deployed `INTERNAL_API_AUTH=iam`, so its container port refuses
+   * the call only while the header is ignored there; the same call on its Lattice target port must reach a handler,
+   * which shows the identity is otherwise accepted.
    */
   expectForgedIdentityRefused() {
     this.log('== forged Lattice identity on every public entry');
+    const probe = this.latticeProbeName();
     const entries = [
       {
         name: 'the gateway',
@@ -1194,7 +1306,7 @@ export class SimulatedDeploy {
         headers: ['-H', `Host: ${host}`],
         expected: SimulatedDeploy.UNAUTHENTICATED,
       })),
-      ...this.services.map((service) => ({
+      ...[...this.services, probe].map((service) => ({
         name: `the ${service} container port`,
         url: `http://${service}:${ArtifactSmoke.PORT}`,
         headers: [],
@@ -1202,35 +1314,54 @@ export class SimulatedDeploy {
       })),
     ];
     for (const entry of entries) {
-      const status = this.stack
-        .compose([
-          'exec',
-          '-T',
-          'localstack',
-          'curl',
-          '-s',
-          '-o',
-          '/dev/null',
-          '-w',
-          '%{http_code}',
-          '-X',
-          'POST',
-          ...entry.headers,
-          '-H',
-          'content-type: application/json',
-          '-H',
-          `x-amzn-lattice-identity: ${SimulatedDeploy.FORGED_IDENTITY}`,
-          '--data',
-          '{"input":{}}',
-          `${entry.url}${SimulatedDeploy.FORGED_CALL_PATH}`,
-        ])
-        .trim();
+      const status = this.forgedCall(entry.url, entry.headers);
       if (status !== entry.expected) {
         throw new Error(
           `a forged Lattice identity through ${entry.name} answered ${status}, not ${entry.expected}`,
         );
       }
     }
+    const status = this.forgedCall(
+      `http://${probe}:${SimulatedDeploy.LATTICE_PORT}`,
+      [],
+    );
+    if (!SimulatedDeploy.HANDLED.test(status)) {
+      throw new Error(
+        `the Lattice target port of ${probe} answered ${status} to a caller identity, so the probe proves nothing`,
+      );
+    }
+  }
+
+  /**
+   * Sends the internal call with the forged identity from inside the emulator network.
+   * @param {string} url Origin of the entry.
+   * @param {string[]} headers Extra curl header arguments.
+   * @returns {string} The HTTP status, `000` when nothing answered.
+   */
+  forgedCall(url, headers) {
+    return this.stack
+      .compose([
+        'exec',
+        '-T',
+        'localstack',
+        'curl',
+        '-s',
+        '-o',
+        '/dev/null',
+        '-w',
+        '%{http_code}',
+        '-X',
+        'POST',
+        ...headers,
+        '-H',
+        'content-type: application/json',
+        '-H',
+        `x-amzn-lattice-identity: ${SimulatedDeploy.FORGED_IDENTITY}`,
+        '--data',
+        '{"input":{}}',
+        `${url}${SimulatedDeploy.FORGED_CALL_PATH}`,
+      ])
+      .trim();
   }
 
   /** Waits until OpenObserve lists a traces stream, which proves the spans of the services reach it with their headers. */
@@ -1495,20 +1626,68 @@ export class SimulatedDeploy {
    * @param {Record<string, string>} variables Extra variables.
    */
   deployAws(args, variables) {
+    mkdirSync(dirname(this.actionLog), { recursive: true });
+    rmSync(this.actionLog, { force: true });
     const result = this.runner.run(
       'bash',
       [join(this.root, SimulatedDeploy.DEPLOY_AWS), ...args],
       {
         cwd: this.root,
-        env: { ...this.env, ...variables },
+        env: {
+          ...this.env,
+          ...variables,
+          TF_LOG_PROVIDER: 'DEBUG',
+          TF_LOG_PATH: this.actionLog,
+        },
         inherit: true,
       },
     );
+    this.recordCalls(args);
     if (result.status !== 0) {
       throw new Error(
         `deploy-aws.sh ${args.join(' ')} exited ${result.status}`,
       );
     }
+  }
+
+  /**
+   * Adds the AWS calls of the provider log of one deploy-aws.sh run to its stack: a destroy to `destroy`, a plan or
+   * an apply to `apply`. The log is removed afterwards, since it holds request bodies.
+   * @param {string[]} args The deploy-aws.sh arguments: action, stack and service.
+   */
+  recordCalls(args) {
+    if (!existsSync(this.actionLog)) return;
+    const [action, stack] = args;
+    const phase = action === 'destroy' ? 'destroy' : 'apply';
+    const calls = ProviderLogCalls.parse(readFileSync(this.actionLog, 'utf8'));
+    rmSync(this.actionLog, { force: true });
+    this.recorded[stack] ??= { apply: [], destroy: [] };
+    this.recorded[stack][phase] = [
+      ...new Set([...this.recorded[stack][phase], ...calls]),
+    ].sort();
+  }
+
+  /**
+   * Writes the calls of this run to `recorded` of deploy-actions.json, keeping its reviewed list, after a run that
+   * applied and destroyed every stack; any other run writes them to `actions/recorded.json` of the work folder.
+   * @param {boolean} complete Whether every stack was applied and destroyed.
+   */
+  writeRecordedActions(complete) {
+    const file = complete
+      ? this.actionsFile
+      : join(dirname(this.actionLog), 'recorded.json');
+    const document =
+      complete && existsSync(file)
+        ? JSON.parse(readFileSync(file, 'utf8'))
+        : { reviewed: {} };
+    document.recorded = Object.fromEntries(
+      Object.keys(this.recorded)
+        .sort()
+        .map((stack) => [stack, this.recorded[stack]]),
+    );
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, `${JSON.stringify(document, null, 2)}\n`);
+    this.log(`The AWS calls of every stack are in ${file}.`);
   }
 
   /**

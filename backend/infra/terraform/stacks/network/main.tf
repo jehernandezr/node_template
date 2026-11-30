@@ -9,4 +9,5 @@ module "network" {
   egress                   = var.egress
   flow_logs_retention_days = var.flow_logs_retention_days
   flow_logs_traffic_type   = var.flow_logs_traffic_type
+  permissions_boundary     = local.pipeline_boundary_arn
 }

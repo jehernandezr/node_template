@@ -7,7 +7,9 @@
 #   ENV=dev deploy-aws.sh plan    service-base <service>  # roles, log groups, security groups and one-off tasks
 #   ENV=dev deploy-aws.sh plan    service <service>       # runtime of one service, which reads its service-base
 # plan saves <label>.tfplan and <label>.changes.json (the changed addresses and actions) in PLAN_DIR, and adds the
-# changes to the job summary. apply applies that saved plan and deletes it; with PREVIEW_DIR it first stops when the
+# changes to the job summary. With READ_ONLY=1 (the preview) only <label>.changes.json reaches PLAN_DIR: the plan file
+# and the terraform show output, which print sensitive values in clear, stay in a private folder removed on exit, and a
+# failed step removes the plan file. apply applies that saved plan and deletes it; with PREVIEW_DIR it first stops when the
 # plan destroys or replaces an address that $PREVIEW_DIR/<label>.changes.json, the preview of the same stack, did not
 # list. A stack that reads outputs of another one is planned after that other one is applied, so no plan goes stale.
 # Each stack gets environments/<env>/common.tfvars before its own terraform.tfvars, which never repeats those keys.
@@ -24,6 +26,8 @@ ENV="${ENV:-dev}"
 ORDER=(global network platform data messaging edge)
 PLAN_DIR="${PLAN_DIR:-${RUNNER_TEMP:-${TMPDIR:-/tmp}}/terraform-plans/$ENV}"
 LOCK_TIMEOUT="${LOCK_TIMEOUT:-5m}"
+PRIVATE_DIR="$(mktemp -d)"
+trap 'rm -rf "$PRIVATE_DIR"' EXIT
 
 if [[ "$ENV" == "local" ]]; then
   log "There is no Terraform locally: use backend/infra/scripts/local.sh"
@@ -69,14 +73,25 @@ tf_run() {
   terraform -chdir="$code" init -input=false -reconfigure -backend-config="$values/backend.tfvars" >/dev/null
   case "$action" in
     plan)
-      local lock=(-lock-timeout="$LOCK_TIMEOUT")
-      [[ "${READ_ONLY:-0}" == "1" ]] && lock=(-lock=false)
+      local lock=(-lock-timeout="$LOCK_TIMEOUT") show="$PRIVATE_DIR/$label.show.json"
+      if [[ "${READ_ONLY:-0}" == "1" ]]; then
+        lock=(-lock=false)
+        plan_file="$PRIVATE_DIR/$label.tfplan"
+      fi
       mkdir -p "$PLAN_DIR"
       terraform -chdir="$code" plan -input=false "${lock[@]}" \
-        -var-file="$common" -var-file="$values/terraform.tfvars" -out="$plan_file" >&2
-      terraform -chdir="$code" show -json "$plan_file" > "$PLAN_DIR/$label.show.json"
-      node "$SCRIPTS_DIR/plan-changes-cli.mjs" summary "$PLAN_DIR/$label.show.json" "$changes" "$ENV $2" | write_summary
-      rm -f "$PLAN_DIR/$label.show.json"
+        -var-file="$common" -var-file="$values/terraform.tfvars" -out="$plan_file" >&2 || {
+        rm -f "$plan_file"
+        exit 1
+      }
+      terraform -chdir="$code" show -json "$plan_file" > "$show" || {
+        rm -f "$plan_file"
+        exit 1
+      }
+      node "$SCRIPTS_DIR/plan-changes-cli.mjs" summary "$show" "$changes" "$ENV $2" | write_summary || {
+        rm -f "$plan_file" "$changes"
+        exit 1
+      }
       ;;
     apply)
       if [[ ! -f "$plan_file" ]]; then
