@@ -288,9 +288,10 @@ Changing runtime means changing the entry adapter. Controllers, handlers and use
 OpenTelemetry (OTel) is the open instrumentation standard: it produces logs, traces and metrics linked by the same `traceId` and sends them to any backend. The backend is the tool where they are queried, in the style of Datadog.
 
 - Automatic instrumentation of HTTP, NestJS, `pg`, the Valkey client, the AWS SDK and `fetch`. Custom spans in use cases, saga steps, message handlers and jobs.
-- Logs: the `LoggerPort` writes JSON with `trace_id` and `span_id` and exports it as OTel logs, so each log opens its full trace. Fields such as `password`, `token` and `authorization` are hidden automatically.
+- Logs: the `LoggerPort` writes JSON with `trace_id` and `span_id` and exports it as OTel logs, so each log opens its full trace. Fields such as `password`, `token` and `authorization` are hidden automatically, and HTTP and `fetch` spans carry no query string.
 - Metrics: latency per endpoint, errors per code, queue depth and age, retries, stalled sagas, cache hits and usage per tenant.
-- In AWS each process exports OTLP/HTTP straight to OpenObserve, in Fargate and Lambda, with no Collector. Locally an OpenTelemetry Collector inside `docker-compose` receives everything and forwards it ([ADR 0046](adr/0046-providers-and-telemetry-per-environment.md)).
+- In AWS each process exports OTLP/HTTP straight to OpenObserve, in Fargate and Lambda, with no Collector; a Lambda function flushes before each invocation returns. OpenObserve admits only the VPC, and operators reach its console through ECS Exec with SSM port forwarding. Locally an OpenTelemetry Collector inside `docker-compose` receives everything and forwards it ([ADR 0046](adr/0046-providers-and-telemetry-per-environment.md)).
+- Alarms: CloudWatch alarms per service (API 5xx rate and p99 latency, sagas awaiting intervention) and per environment (DLQs, queue age, RDS and Valkey) notify the alarm topic. What CloudWatch cannot read from OpenObserve, the processes count as embedded metric lines on stdout ([runbook](runbooks/service-operations.md#alarms)).
 
 A single tool gathers logs, metrics, traces, dashboards and alerts in every environment: **OpenObserve**.
 

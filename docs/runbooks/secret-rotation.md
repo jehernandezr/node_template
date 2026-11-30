@@ -29,7 +29,7 @@ The `<service>_owner` and `<service>_app` passwords are secrets of the `data` st
 
 ## OpenObserve root user
 
-The `platform` stack writes the root password and the OTLP `Authorization` header built from it once, from an ephemeral value, so neither is in its state. To change them, put a new version of the secret with both keys (`ZO_ROOT_USER_PASSWORD` and `OTLP_AUTHORIZATION`), change the root password in OpenObserve to the same value, then force a new deployment of every service, whose collector sidecar reads the header at start.
+The `platform` stack writes the root password and the OTLP headers built from it once, from an ephemeral value, so neither is in its state. To change them, put a new version of the secret with both keys (`ZO_ROOT_USER_PASSWORD`, and `OTLP_HEADERS` as `Authorization=Basic%20<base64 of email:password>`), change the root password in OpenObserve to the same value, then force a new deployment of every Fargate service and apply the `service` stacks of the Lambda functions, so they start new execution environments: each process reads `OTEL_EXPORTER_OTLP_HEADERS` at start, through `valueFrom` on Fargate and `SECRETS_MAP` on Lambda.
 
 ## X-Origin-Verify
 
