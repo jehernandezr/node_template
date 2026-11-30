@@ -7,7 +7,11 @@ import {
 } from 'node:fs';
 import { join } from 'node:path';
 import { ArtifactSmoke, SmokeEnvironment } from './artifact-smoke.mjs';
-import { EmulatorEndpoints, EmulatorStack } from './emulator.mjs';
+import {
+  EmulatorEndpoints,
+  EmulatorStack,
+  EmulatorTerraform,
+} from './emulator.mjs';
 import { SmokeAccountGenerator } from './smoke-account.mjs';
 
 /**
@@ -258,7 +262,7 @@ export class SimulatedDeploy {
     this.build = options.build;
     this.keep = options.keep;
     this.gatewayPort = options.gatewayPort;
-    this.tfRoot = join(this.workDir, 'terraform');
+    this.tfRoot = join(this.workDir, EmulatorTerraform.SOURCE);
     this.planDir = join(this.workDir, 'plans');
     this.envDir = join(this.workDir, 'env');
     this.services = readdirSync(
@@ -320,7 +324,7 @@ export class SimulatedDeploy {
         throw new Error('the simulated deploy runs on the full profile');
       }
       this.stack.up();
-      this.terraform.prepare(this.tfRoot);
+      this.terraform.prepare(this.workDir);
       this.env = { ...this.env, TF_ROOT: this.tfRoot, PLAN_DIR: this.planDir };
       this.createStateBucket();
       this.buildImages();

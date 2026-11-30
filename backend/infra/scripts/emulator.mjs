@@ -694,6 +694,7 @@ export class EmulatorTerraform {
   static PROVIDER_OVERRIDE = 'emulator_provider_override.tf';
   static DRIFT_OVERRIDE = 'emulator_drift_override.tf';
   static SKIPPED = ['.terraform'];
+  static OUTSIDE = ['.nvmrc'];
   static TESTS = 'tests';
   static BLOCK =
     /^resource\s+"([a-z0-9_]+)"\s+"([a-z0-9_-]+)"\s*\{\n([\s\S]*?)^\}/gm;
@@ -715,12 +716,19 @@ export class EmulatorTerraform {
   }
 
   /**
-   * Writes the tree into a folder, replacing what was there.
-   * @param {string} target Folder of the copy; it becomes the `TF_ROOT` of the pipeline scripts.
+   * Writes the tree into a work folder, replacing what was there, at the same path it has in the repository, with
+   * the repository files it reads from outside itself.
+   * @param {string} workRoot Folder that stands for the repository root; `<workRoot>/backend/infra/terraform` becomes
+   *   the `TF_ROOT` of the pipeline scripts.
    * @returns {string[]} The stacks that got a provider override.
    */
-  prepare(target) {
+  prepare(workRoot) {
+    const target = join(workRoot, EmulatorTerraform.SOURCE);
     rmSync(target, { recursive: true, force: true });
+    mkdirSync(workRoot, { recursive: true });
+    for (const file of EmulatorTerraform.OUTSIDE) {
+      cpSync(join(this.root, file), join(workRoot, file));
+    }
     cpSync(join(this.root, EmulatorTerraform.SOURCE), target, {
       recursive: true,
       filter: (path) =>

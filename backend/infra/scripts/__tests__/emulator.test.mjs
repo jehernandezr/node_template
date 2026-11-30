@@ -431,14 +431,15 @@ describe('EmulatorEndpoints', () => {
 
 describe('EmulatorTerraform', () => {
   it('ignores what the emulator does not read back, after the ignore_changes a resource declares', () => {
-    const target = join(folder(), 'terraform');
+    const work = folder();
+    const target = join(work, EmulatorTerraform.SOURCE);
     const terraform = new EmulatorTerraform({
       root: ROOT,
       endpoints: new EmulatorEndpoints(ROOT),
       ports: PORTS,
     });
 
-    terraform.prepare(target);
+    terraform.prepare(work);
 
     const fargate = readFileSync(
       join(
@@ -486,14 +487,20 @@ describe('EmulatorTerraform', () => {
   });
 
   it('copies the tree with a provider override in each stack and the emulator overrides, leaving the source alone', () => {
-    const target = join(folder(), 'terraform');
+    const work = folder();
+    const target = join(work, EmulatorTerraform.SOURCE);
     const terraform = new EmulatorTerraform({
       root: ROOT,
       endpoints: new EmulatorEndpoints(ROOT),
       ports: PORTS,
     });
 
-    const stacks = terraform.prepare(target);
+    const stacks = terraform.prepare(work);
+
+    assert.equal(
+      readFileSync(join(work, '.nvmrc'), 'utf8'),
+      readFileSync(join(ROOT, '.nvmrc'), 'utf8'),
+    );
 
     assert.deepEqual(stacks, [
       'data',
