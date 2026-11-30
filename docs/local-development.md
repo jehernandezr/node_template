@@ -115,6 +115,10 @@ pnpm nx run identity:worker    # outbox relay, consumers and jobs
 
 `IDENTITY_MAILER=console` writes emails with codes and links to the log; with `memory` they stay only in the process, as in the tests. Both need `DEPLOY_ENVIRONMENT=local`: `dev`, `staging` and `prod` accept only the providers of [ADR 0046](adr/0046-providers-and-telemetry-per-environment.md). The identity end-to-end tests (`backend/apps/identity/e2e`) start their own PostgreSQL and Valkey with Testcontainers and do not use this infrastructure.
 
+### Calls between local services
+
+Locally, services call each other with `INTERNAL_API_AUTH=hmac` and the shared `INTERNAL_API_SHARED_SECRET`. The signer sends the format version of the signed text in `x-internal-signature-version`. A service built with another version answers 401 and logs `internal call signed with another HMAC format version` with both versions: rebuild and restart every service that calls or is called, so all of them sign the same way. The Lattice identity header (`x-amzn-lattice-identity`) is dropped on the public port; a local service only trusts it on the port of `LATTICE_PORT`, which only AWS sets ([ADR 0040](adr/0040-internal-routing-and-authentication.md)).
+
 ## Smoke tests of the service images
 
 `pnpm nx run deploy-smoke:local` builds the bundles and the image of each service, starts them on `backend/infra/local/smoke.compose.yml` (its own compose project, apart from the stack above, with the gateway on `127.0.0.1:18480`), and twice seeds identity with the fixed smoke account of `backend/infra/local/smoke.env` and runs the deploy smoke tests of `backend/e2e/deploy-smoke`. It removes its containers, volumes and images when it ends. The details are in the artifacts section of `backend/infra/terraform/README.md`.

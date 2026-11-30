@@ -22,7 +22,7 @@ locals {
   lattice        = try(local.platform.internal_services[local.name], null)
   lattice_target = local.api_fargate ? "IP" : "LAMBDA"
   lattice_target_config = {
-    port                           = local.api_fargate ? var.api.container_port : null
+    port                           = local.api_fargate ? var.api.lattice_port : null
     protocol                       = local.api_fargate ? "HTTP" : null
     vpc_identifier                 = local.api_fargate ? local.network.vpc_id : null
     lambda_event_structure_version = local.api_lambda ? "V2" : null
@@ -90,15 +90,15 @@ resource "aws_lambda_permission" "internal_api" {
   source_arn    = aws_vpclattice_target_group.internal_api[0].arn
 }
 
-# Only Lattice reaches the container port of a Fargate API from outside the internal ALB, which is why the API may
-# trust the caller identity header Lattice adds.
+# Only Lattice reaches the Lattice target port of a Fargate API, a port of its own beside the container port the
+# internal ALB uses, which is why the API trusts the caller identity header Lattice adds on that port alone.
 resource "aws_vpc_security_group_ingress_rule" "api_from_lattice" {
   count = local.api_fargate ? 1 : 0
 
   security_group_id = local.component["api"].security_group_id
   prefix_list_id    = data.aws_ec2_managed_prefix_list.lattice[0].id
-  from_port         = var.api.container_port
-  to_port           = var.api.container_port
+  from_port         = var.api.lattice_port
+  to_port           = var.api.lattice_port
   ip_protocol       = "tcp"
   description       = "Internal calls through VPC Lattice"
 }

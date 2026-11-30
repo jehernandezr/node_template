@@ -10,6 +10,7 @@ locals {
   app_environment = merge(
     local.otel_resource_env,
     { SERVICE_NAME = var.service_name, NODE_ENV = "production" },
+    var.lattice == null ? {} : { LATTICE_PORT = tostring(var.lattice.container_port) },
     var.environment_variables,
   )
 
@@ -43,7 +44,10 @@ locals {
     },
     local.command == null ? {} : { command = local.command },
     var.container_port == null ? {} : {
-      portMappings = [{ name = local.port_name, containerPort = var.container_port, protocol = "tcp" }]
+      portMappings = concat(
+        [{ name = local.port_name, containerPort = var.container_port, protocol = "tcp" }],
+        var.lattice == null ? [] : [{ name = local.lattice_port_name, containerPort = var.lattice.container_port, protocol = "tcp" }],
+      )
     },
     var.container_health_check_command == null ? {} : {
       healthCheck = {
@@ -56,8 +60,9 @@ locals {
     },
   )
 
-  alb_count = var.enable_load_balancer ? 1 : 0
-  port_name = "http"
+  alb_count         = var.enable_load_balancer ? 1 : 0
+  port_name         = "http"
+  lattice_port_name = "lattice"
 
   target_group_name_prefix = "${substr(replace(var.service_name, "/[^a-z0-9]/", ""), 0, 5)}-"
 }
@@ -79,6 +84,11 @@ resource "terraform_data" "input_check" {
     precondition {
       condition     = var.lattice == null || var.container_port != null
       error_message = "lattice requires container_port: Lattice reaches the container on its named port."
+    }
+
+    precondition {
+      condition     = var.lattice == null || try(var.lattice.container_port != var.container_port, true)
+      error_message = "lattice.container_port must differ from container_port: only the Lattice target port trusts the caller identity header (ADR 0040)."
     }
 
     precondition {
@@ -260,7 +270,7 @@ resource "aws_ecs_service" "this" {
     content {
       role_arn         = vpc_lattice_configurations.value.infrastructure_role_arn
       target_group_arn = vpc_lattice_configurations.value.target_group_arn
-      port_name        = local.port_name
+      port_name        = local.lattice_port_name
     }
   }
 

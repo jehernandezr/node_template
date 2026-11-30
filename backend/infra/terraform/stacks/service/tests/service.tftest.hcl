@@ -802,12 +802,12 @@ run "a_fargate_api_joins_its_lattice_service_for_internal_calls" {
   }
 
   assert {
-    condition     = aws_vpclattice_target_group.internal_api[0].type == "IP" && aws_vpclattice_target_group.internal_api[0].config[0].port == 3000 && aws_vpclattice_target_group.internal_api[0].config[0].vpc_identifier == "vpc-0123456789abcdef0"
-    error_message = "A Fargate API gets an IP target group on its container port in the VPC."
+    condition     = aws_vpclattice_target_group.internal_api[0].type == "IP" && aws_vpclattice_target_group.internal_api[0].config[0].port == 3001 && aws_vpclattice_target_group.internal_api[0].config[0].vpc_identifier == "vpc-0123456789abcdef0"
+    error_message = "A Fargate API gets an IP target group on its Lattice target port, not its container port, in the VPC."
   }
 
   assert {
-    condition     = aws_vpclattice_target_group.internal_api[0].name == "nt-dev-identity-api-ip-8cecfe0a"
+    condition     = aws_vpclattice_target_group.internal_api[0].name == "nt-dev-identity-api-ip-b19c91c1"
     error_message = "The target group name ends in its target type and a hash of the settings that force its replacement."
   }
 
@@ -821,8 +821,13 @@ run "a_fargate_api_joins_its_lattice_service_for_internal_calls" {
   }
 
   assert {
-    condition     = aws_vpc_security_group_ingress_rule.api_from_lattice[0].security_group_id == "sg-0identityapi" && aws_vpc_security_group_ingress_rule.api_from_lattice[0].from_port == 3000 && aws_vpc_security_group_ingress_rule.api_from_lattice[0].prefix_list_id == data.aws_ec2_managed_prefix_list.lattice[0].id
-    error_message = "The API security group admits its container port from the Lattice managed prefix list."
+    condition     = aws_vpc_security_group_ingress_rule.api_from_lattice[0].security_group_id == "sg-0identityapi" && aws_vpc_security_group_ingress_rule.api_from_lattice[0].from_port == 3001 && aws_vpc_security_group_ingress_rule.api_from_lattice[0].to_port == 3001 && aws_vpc_security_group_ingress_rule.api_from_lattice[0].prefix_list_id == data.aws_ec2_managed_prefix_list.lattice[0].id
+    error_message = "The API security group admits only its Lattice target port from the Lattice managed prefix list."
+  }
+
+  assert {
+    condition     = contains(output.component_environment_names["api"], "LATTICE_PORT")
+    error_message = "The API container reads its Lattice target port from LATTICE_PORT."
   }
 
   assert {
@@ -952,17 +957,27 @@ run "an_api_without_its_lattice_service_is_rejected" {
   expect_failures = [terraform_data.service_check]
 }
 
-run "a_new_container_port_gives_the_replacement_target_group_a_name_of_its_own" {
+run "a_new_lattice_port_gives_the_replacement_target_group_a_name_of_its_own" {
   command = plan
 
   variables {
-    api = { route_prefixes = ["/identity"], container_port = 3001 }
+    api = { route_prefixes = ["/identity"], lattice_port = 3002 }
   }
 
   assert {
-    condition     = aws_vpclattice_target_group.internal_api[0].config[0].port == 3001 && aws_vpclattice_target_group.internal_api[0].name == "nt-dev-identity-api-ip-b19c91c1"
-    error_message = "A port change replaces the group, so its name differs from the group on port 3000 that the listener rule still forwards to."
+    condition     = aws_vpclattice_target_group.internal_api[0].config[0].port == 3002 && aws_vpclattice_target_group.internal_api[0].name == "nt-dev-identity-api-ip-b0c6fdd8"
+    error_message = "A port change replaces the group, so its name differs from the group on port 3001 that the listener rule still forwards to."
   }
+}
+
+run "a_lattice_port_equal_to_the_container_port_is_rejected" {
+  command = plan
+
+  variables {
+    api = { route_prefixes = ["/identity"], container_port = 3001, lattice_port = 3001 }
+  }
+
+  expect_failures = [var.api]
 }
 
 run "a_new_vpc_gives_the_replacement_target_group_a_name_of_its_own" {
@@ -983,7 +998,7 @@ run "a_new_vpc_gives_the_replacement_target_group_a_name_of_its_own" {
   }
 
   assert {
-    condition     = startswith(aws_vpclattice_target_group.internal_api[0].name, "nt-dev-identity-api-ip-") && aws_vpclattice_target_group.internal_api[0].name != "nt-dev-identity-api-ip-8cecfe0a"
+    condition     = startswith(aws_vpclattice_target_group.internal_api[0].name, "nt-dev-identity-api-ip-") && aws_vpclattice_target_group.internal_api[0].name != "nt-dev-identity-api-ip-b19c91c1"
     error_message = "A VPC change replaces the group, so its name differs from the group in the old VPC."
   }
 }

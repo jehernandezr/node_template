@@ -218,10 +218,11 @@ variable "listener_rule_http_headers" {
 }
 
 variable "lattice" {
-  description = "VPC Lattice target group the service registers its tasks in (ADR 0040), and the ECS infrastructure role that registers them. Null registers none."
+  description = "VPC Lattice target group the service registers its tasks in (ADR 0040), the ECS infrastructure role that registers them and the container port Lattice reaches, which the app reads as LATTICE_PORT and which must differ from container_port. Null registers none."
   type = object({
     target_group_arn        = string
     infrastructure_role_arn = string
+    container_port          = number
   })
   default = null
 }

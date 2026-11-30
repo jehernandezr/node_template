@@ -51,6 +51,7 @@ variable "api" {
     # Fargate
     command            = optional(list(string))
     container_port     = optional(number, 3000)
+    lattice_port       = optional(number, 3001)
     cpu                = optional(number, 512)
     memory             = optional(number, 1024)
     desired_count      = optional(number, 1)
@@ -61,6 +62,11 @@ variable "api" {
     spot               = optional(bool, false)
   })
   default = null
+
+  validation {
+    condition     = var.api == null || try(var.api.lattice_port != var.api.container_port, true)
+    error_message = "api.lattice_port must differ from api.container_port: only the Lattice target port trusts the caller identity header (ADR 0040)."
+  }
 
   validation {
     condition     = var.api == null || alltrue([for path in try(var.api.route_prefixes, []) : !(path == "/" || startswith(lower(regex("^[^*?]*", path)), "/internal") || (length(regex("^[^*?]*", path)) < length(path) && startswith("/internal", lower(regex("^[^*?]*", path)))))])
