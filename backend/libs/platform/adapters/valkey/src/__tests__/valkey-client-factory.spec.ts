@@ -20,11 +20,16 @@ import {
   SystemRandomSource,
   UuidV7IdGenerator,
 } from '@platform/kernel';
+import { FixedClock } from '@platform/kernel/test-utils';
+import { Cluster, Valkey } from 'iovalkey';
 import { ValkeyAuthMode } from '../valkey-auth-mode.enum.js';
 import type { ValkeyAuthRequest } from '../valkey-auth-request.js';
 import { ValkeyAuthTokenProvider } from '../valkey-auth-token-provider.js';
 import { ValkeyCache } from '../valkey-cache.js';
 import { ValkeyClientFactory } from '../valkey-client-factory.js';
+import { ValkeyClusterCommandRunner } from '../valkey-cluster-command-runner.js';
+import { ValkeyClusterTokens } from '../valkey-cluster-tokens.js';
+import { PollUntil } from './utils/index.js';
 import { ValkeyCommandExecutor } from '../valkey-command-executor.js';
 import { ValkeyConnectionResolver } from '../valkey-connection-resolver.js';
 import { ValkeyErrorTranslator } from '../valkey-error-translator.js';
@@ -60,6 +65,23 @@ function factoryFor(
   );
 }
 
+async function standalone(factory: ValkeyClientFactory): Promise<Valkey> {
+  const client = await factory.create();
+  if (!(client instanceof Valkey)) {
+    throw new Error('expected a standalone client');
+  }
+  return client;
+}
+
+async function cluster(factory: ValkeyClientFactory): Promise<Cluster> {
+  const client = await factory.create();
+  if (!(client instanceof Cluster)) {
+    throw new Error('expected a cluster client');
+  }
+  client.on('error', () => undefined);
+  return client;
+}
+
 describe('ValkeyClientFactory', () => {
   it('rejects an inconsistent configuration listing every variable', async () => {
     await expect(factoryFor({}).create()).rejects.toBeInstanceOf(
@@ -68,7 +90,7 @@ describe('ValkeyClientFactory', () => {
   });
 
   it('creates a client that connects on the first command, as the configured user', async () => {
-    const client = await factoryFor(DOWN).create();
+    const client = await standalone(factoryFor(DOWN));
     try {
       expect(client.status).toBe('wait');
       expect(client.options.username).toBe('svc');
@@ -80,9 +102,11 @@ describe('ValkeyClientFactory', () => {
   });
 
   it('creates a client from a URL', async () => {
-    const client = await factoryFor({
-      VALKEY_URL: 'redis://127.0.0.1:1',
-    }).create();
+    const client = await standalone(
+      factoryFor({
+        VALKEY_URL: 'redis://127.0.0.1:1',
+      }),
+    );
     try {
       expect(client.options.port).toBe(1);
     } finally {
@@ -91,7 +115,9 @@ describe('ValkeyClientFactory', () => {
   });
 
   it('uses TLS when the configuration asks for it', async () => {
-    const client = await factoryFor({ ...DOWN, VALKEY_TLS: 'true' }).create();
+    const client = await standalone(
+      factoryFor({ ...DOWN, VALKEY_TLS: 'true' }),
+    );
     try {
       expect(client.options.tls).toEqual({});
     } finally {
@@ -100,7 +126,7 @@ describe('ValkeyClientFactory', () => {
   });
 
   it('fails with a transient error and the cache breaker opens when Valkey is down', async () => {
-    const client = await factoryFor(DOWN).create();
+    const client = await standalone(factoryFor(DOWN));
     try {
       const cache = new ValkeyCache(
         new ValkeyCommandExecutor(
@@ -172,7 +198,7 @@ describe('ValkeyClientFactory', () => {
 
     it('asks for a fresh token before each connection and sends it as the password', async () => {
       const provider = new CountingTokenProvider();
-      const client = await factoryFor(iam, provider).create();
+      const client = await standalone(factoryFor(iam, provider));
       client.on('error', () => undefined);
       try {
         expect(provider.requests[0]).toEqual({
@@ -195,10 +221,9 @@ describe('ValkeyClientFactory', () => {
     });
 
     it('serves a reconnection that passes a callback', async () => {
-      const client = await factoryFor(
-        iam,
-        new CountingTokenProvider(),
-      ).create();
+      const client = await standalone(
+        factoryFor(iam, new CountingTokenProvider()),
+      );
       client.on('error', () => undefined);
       try {
         client.disconnect();
@@ -231,5 +256,205 @@ describe('ValkeyClientFactory', () => {
         ConfigValidationError,
       );
     });
+  });
+
+  describe('with VALKEY_CLUSTER', () => {
+    const clustered = { ...DOWN, VALKEY_CLUSTER: 'true' };
+
+    it('opens a cluster client that starts connecting, whose nodes take the connection options', async () => {
+      const client = await cluster(
+        factoryFor({ ...clustered, VALKEY_TLS: 'true' }),
+      );
+      try {
+        expect(client.status).not.toBe('wait');
+        expect(client.options.redisOptions).toMatchObject({
+          username: 'svc',
+          connectionName: 'orders',
+          connectTimeout: 200,
+          maxRetriesPerRequest: 1,
+          tls: {},
+        });
+      } finally {
+        client.disconnect();
+      }
+    });
+
+    it('keeps the host names the cluster announces instead of resolving them', async () => {
+      const client = await cluster(factoryFor(clustered));
+      try {
+        const resolved = await new Promise<string>((resolve) =>
+          client.options.dnsLookup?.('cache.example.test', (_, address) =>
+            resolve(address),
+          ),
+        );
+        expect(resolved).toBe('cache.example.test');
+      } finally {
+        client.disconnect();
+      }
+    });
+
+    it('sends the commands of a cluster client through a runner that routes module commands by key', async () => {
+      const factory = factoryFor(clustered);
+      const client = await cluster(factory);
+      const single = await standalone(factoryFor(DOWN));
+      try {
+        expect(factory.commandRunner(client)).toBeInstanceOf(
+          ValkeyClusterCommandRunner,
+        );
+        expect(factory.commandRunner(single)).toBe(single);
+      } finally {
+        client.disconnect();
+        single.disconnect();
+      }
+    });
+
+    it('fails a command at once while the client reconnects, instead of queueing it until the cluster returns', async () => {
+      const factory = factoryFor(clustered);
+      const client = await cluster(factory);
+      try {
+        await PollUntil.run(() => client.status === 'reconnecting', 5_000);
+        await expect(
+          factory.commandRunner(client).call('GET', ['svc:a']),
+        ).rejects.toThrow('the Valkey cluster client is reconnecting');
+      } finally {
+        client.disconnect();
+      }
+    });
+
+    it('refuses a cluster seeded by URL', async () => {
+      await expect(
+        factoryFor({
+          VALKEY_URL: 'redis://127.0.0.1:1',
+          VALKEY_CLUSTER: 'true',
+        }).create(),
+      ).rejects.toMatchObject({
+        issues: [expect.objectContaining({ path: 'VALKEY_CLUSTER' })],
+      });
+    });
+
+    it('requests a token for its identity before it starts connecting', async () => {
+      const provider = new CountingTokenProvider();
+      const client = await cluster(
+        factoryFor(
+          {
+            ...clustered,
+            VALKEY_TLS: 'true',
+            VALKEY_AUTH: ValkeyAuthMode.IamServerless,
+            VALKEY_CACHE_NAME: 'node-template-dev-valkey',
+          },
+          provider,
+        ),
+      );
+      try {
+        expect(provider.requests).toHaveLength(1);
+        expect(provider.requests[0]).toEqual({
+          userId: 'svc',
+          cacheName: 'node-template-dev-valkey',
+          serverless: true,
+        });
+      } finally {
+        client.disconnect();
+      }
+    });
+  });
+});
+
+describe('ValkeyClusterTokens', () => {
+  const request = { userId: 'svc', cacheName: 'cache', serverless: true };
+
+  function node(): Valkey {
+    const connection = new Valkey({
+      host: '127.0.0.1',
+      port: 1,
+      lazyConnect: true,
+      retryStrategy: () => null,
+    });
+    connection.on('error', () => undefined);
+    return connection;
+  }
+
+  it('requests a token for every connect of a node and hands the newest one to every copy of its options', async () => {
+    const provider = new CountingTokenProvider();
+    const tokens = new ValkeyClusterTokens(
+      { provider, request },
+      new FixedClock(new Date('2026-01-15T12:00:00.000Z')),
+    );
+    const first = node();
+    const second = node();
+    tokens.attach(first);
+    tokens.attach(second);
+    try {
+      await expect(first.connect()).rejects.toThrow();
+      await expect(second.connect()).rejects.toThrow();
+
+      expect(provider.requests).toHaveLength(2);
+      expect(first.options.password).toBe('token-2');
+      expect({ ...first.options }.password).toBe('token-2');
+      first.options.password = 'ignored';
+      expect(first.options.password).toBe('token-2');
+    } finally {
+      first.disconnect();
+      second.disconnect();
+    }
+  });
+
+  it('reports a failed connect to the callback', async () => {
+    const tokens = new ValkeyClusterTokens(
+      { provider: new CountingTokenProvider(), request },
+      new FixedClock(new Date('2026-01-15T12:00:00.000Z')),
+    );
+    const connection = node();
+    tokens.attach(connection);
+    try {
+      const outcome = await new Promise<Error | null | undefined>((resolve) => {
+        void connection
+          .connect((error) => resolve(error))
+          .catch(() => undefined);
+      });
+      expect(outcome).toBeInstanceOf(Error);
+    } finally {
+      connection.disconnect();
+    }
+  });
+
+  it('renews the newest token in the background once it gets old, and only once at a time', async () => {
+    const provider = new CountingTokenProvider();
+    const clock = new FixedClock(new Date('2026-01-15T12:00:00.000Z'));
+    const tokens = new ValkeyClusterTokens({ provider, request }, clock);
+    await tokens.next();
+
+    clock.advance(ValkeyClusterTokens.RENEW_AFTER_MS - 1);
+    expect(tokens.current()).toBe('token-1');
+    expect(provider.requests).toHaveLength(1);
+
+    clock.advance(1);
+    expect(tokens.current()).toBe('token-1');
+    expect(tokens.current()).toBe('token-1');
+    await new Promise((resolve) => setImmediate(resolve));
+
+    expect(provider.requests).toHaveLength(2);
+    expect(tokens.current()).toBe('token-2');
+  });
+
+  it('keeps the newest token when a background renewal fails', async () => {
+    const clock = new FixedClock(new Date('2026-01-15T12:00:00.000Z'));
+    let calls = 0;
+    const flaky = new (class extends ValkeyAuthTokenProvider {
+      async token(): Promise<string> {
+        calls += 1;
+        if (calls > 1) {
+          throw new Error('no credentials');
+        }
+        return 'token-1';
+      }
+    })();
+    const tokens = new ValkeyClusterTokens({ provider: flaky, request }, clock);
+    await tokens.next();
+    clock.advance(ValkeyClusterTokens.RENEW_AFTER_MS);
+
+    expect(tokens.current()).toBe('token-1');
+    await new Promise((resolve) => setImmediate(resolve));
+    expect(tokens.current()).toBe('token-1');
+    expect(calls).toBe(3);
   });
 });

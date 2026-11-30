@@ -19,6 +19,11 @@ export const valkeyConfigSchema = z.object({
   VALKEY_HOST: z.string().trim().min(1).optional(),
   VALKEY_PORT: envNumber({ min: 1, max: 65_535 }).default(6379),
   VALKEY_TLS: envBoolean().default(false),
+  /**
+   * Whether the server speaks the cluster protocol, as the serverless cache does. With `true` the
+   * adapter opens a cluster client seeded with `VALKEY_HOST`.
+   */
+  VALKEY_CLUSTER: envBoolean().default(false),
   /** ACL user; with IAM it is also the user id the token names. */
   VALKEY_USER: z.string().trim().min(1).optional(),
   VALKEY_AUTH: z.enum(ValkeyAuthMode).default(ValkeyAuthMode.None),
