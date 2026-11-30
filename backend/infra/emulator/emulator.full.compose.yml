@@ -3,6 +3,8 @@
 # the RDS instance and its proxy, with logical WAL for tenant moves, and a streaming replica stands for the read
 # replica; a three-node Valkey cluster serves the cluster protocol of the serverless cache; LocalStack runs Lambda
 # functions in containers of the host engine; OpenObserve receives the OTLP export. The simulated deploy runs on it.
+# Its memory limits, with the ten service containers of the simulated deploy at 320 MB each, add up to less than the
+# 2 GB of memory and 4 GB of swap of the smallest host it runs on.
 
 services:
   localstack:
@@ -14,6 +16,13 @@ services:
       DOCKER_HOST: unix:///var/run/docker.sock
     volumes:
       - ${EMULATOR_ENGINE_SOCKET:?set by emulator-cli.mjs}:/var/run/docker.sock
+    mem_limit: ${EMULATOR_LOCALSTACK_MEMORY:-768m}
+
+  moto:
+    mem_limit: ${EMULATOR_MOTO_MEMORY:-384m}
+
+  valkey:
+    mem_limit: ${EMULATOR_VALKEY_MEMORY:-128m}
 
   postgres:
     command:
@@ -83,6 +92,7 @@ services:
 
   valkey-cluster-2:
     <<: *cluster-node
+    mem_limit: ${EMULATOR_VALKEY_CLUSTER_MEMORY:-64m}
     command:
       [
         'valkey-server',
@@ -102,6 +112,7 @@ services:
 
   valkey-cluster-3:
     <<: *cluster-node
+    mem_limit: ${EMULATOR_VALKEY_CLUSTER_MEMORY:-64m}
     command:
       [
         'valkey-server',

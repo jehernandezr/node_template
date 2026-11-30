@@ -230,7 +230,7 @@ export class SimulatedDeploy {
   static APP_DIR = '/app';
   static FUNCTION_URL_HOST = /^https?:\/\/([^/]+)\//;
   static READY_URL = 'http://127.0.0.1:3000/health/ready';
-  static RUNTIME_MEMORY = '384m';
+  static RUNTIME_MEMORY = '320m';
   static PROBE_ATTEMPTS = 90;
   static PROBE_DELAY_MS = 2_000;
   static LOG_LINES = '60';

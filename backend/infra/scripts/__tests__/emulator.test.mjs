@@ -16,6 +16,7 @@ import {
   EmulatorStack,
   EmulatorTerraform,
 } from '../emulator.mjs';
+import { SimulatedDeploy } from '../simulated-deploy.mjs';
 import { ScriptRunner } from './utils/script-runner.mjs';
 
 const ROOT = resolve(ScriptRunner.scriptsDir, '../../..');
@@ -300,6 +301,37 @@ describe('EmulatorStack', () => {
     assert.equal(
       readFileSync(join(full.stateDir, EmulatorStack.PROFILE_FILE), 'utf8'),
       'full',
+    );
+  });
+
+  it('keeps the full profile and the service containers of the simulated deploy within 2 GB of memory and 4 GB of swap', () => {
+    const limits = (file) => {
+      const found = {};
+      let service;
+      for (const line of readFileSync(join(ROOT, file), 'utf8').split('\n')) {
+        service = /^ {2}([a-z0-9-]+):/.exec(line)?.[1] ?? service;
+        const limit = /^ {4}mem_limit: \$\{[A-Z_]+:-(\d+)([mg])\}/.exec(line);
+        if (limit !== null) {
+          found[service] = Number(limit[1]) * (limit[2] === 'g' ? 1024 : 1);
+        }
+      }
+      return found;
+    };
+    const effective = {
+      ...limits(EmulatorStack.COMPOSE),
+      ...limits(EmulatorStack.FULL_COMPOSE),
+    };
+    const services = 10 * Number.parseInt(SimulatedDeploy.RUNTIME_MEMORY, 10);
+
+    assert.equal(
+      Object.keys(effective).length,
+      9,
+      Object.keys(effective).join(),
+    );
+    assert.ok(
+      Object.values(effective).reduce((sum, size) => sum + size, 0) +
+        services <=
+        6 * 1024,
     );
   });
 
