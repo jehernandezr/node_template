@@ -1,12 +1,14 @@
 import {
+  existsSync,
   mkdirSync,
   readdirSync,
   readFileSync,
   rmSync,
   writeFileSync,
 } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { ArtifactSmoke, SmokeEnvironment } from './artifact-smoke.mjs';
+import { DeployActions, ProviderLogCalls } from './aws-actions.mjs';
 import {
   EmulatorEndpoints,
   EmulatorStack,
@@ -293,8 +295,9 @@ export class SimulatedDeploy {
    * @param {{ root: string, stack: EmulatorStack, terraform: import('./emulator.mjs').EmulatorTerraform,
    *   endpoints: EmulatorEndpoints, runner: import('./artifact-smoke.mjs').CommandRunner,
    *   sleeper: import('./artifact-smoke.mjs').Sleeper, log: (line: string) => void, env: NodeJS.ProcessEnv,
-   *   workDir: string, build: boolean, keep: boolean, gatewayPort: string }} options What to run, where and how;
-   *   the stack runs the full profile.
+   *   workDir: string, build: boolean, keep: boolean, gatewayPort: string, actionsFile?: string }} options What to
+   *   run, where and how; the stack runs the full profile. `actionsFile` receives the recorded AWS calls,
+   *   deploy-actions.json of the repository by default.
    */
   constructor(options) {
     this.root = options.root;
@@ -323,9 +326,11 @@ export class SimulatedDeploy {
     this.applied = [];
     this.functionUrls = {};
     this.internalSecret = SmokeEnvironment.secret();
-    this.settings = JSON.parse(
-      readFileSync(join(this.root, EmulatorRuntimeEnvironment.FILE), 'utf8'),
-    );
+    this.settings = EmulatorRuntimeEnvironment.read(this.root);
+    this.recorded = {};
+    this.actionLog = join(this.workDir, 'actions', 'terraform.log');
+    this.actionsFile =
+      options.actionsFile ?? join(this.root, DeployActions.FILE);
     this.env = SimulatedDeploy.emulatorOnly(
       options.env,
       this.stack.ports(),
@@ -384,6 +389,7 @@ export class SimulatedDeploy {
       this.rollBack();
       this.restoreDrill();
       this.destroyAll();
+      this.writeRecordedActions(true);
       this.log(
         'The simulated deploy passed: apply, no-op plan, smoke, traces, rollback, restore drill and destroy.',
       );
@@ -391,6 +397,7 @@ export class SimulatedDeploy {
     } catch (error) {
       this.log(`Simulated deploy failed: ${error.message}`);
       this.saveLogs();
+      this.writeRecordedActions(false);
       return 1;
     } finally {
       this.cleanUp();
@@ -917,10 +924,7 @@ export class SimulatedDeploy {
    * @returns {string} App name.
    */
   latticeProbeService() {
-    this.latticeProbe ??= EmulatorRuntimeEnvironment.read(
-      this.root,
-    ).latticeProbe;
-    return this.latticeProbe.service;
+    return this.settings.latticeProbe.service;
   }
 
   /**
@@ -1622,20 +1626,68 @@ export class SimulatedDeploy {
    * @param {Record<string, string>} variables Extra variables.
    */
   deployAws(args, variables) {
+    mkdirSync(dirname(this.actionLog), { recursive: true });
+    rmSync(this.actionLog, { force: true });
     const result = this.runner.run(
       'bash',
       [join(this.root, SimulatedDeploy.DEPLOY_AWS), ...args],
       {
         cwd: this.root,
-        env: { ...this.env, ...variables },
+        env: {
+          ...this.env,
+          ...variables,
+          TF_LOG_PROVIDER: 'DEBUG',
+          TF_LOG_PATH: this.actionLog,
+        },
         inherit: true,
       },
     );
+    this.recordCalls(args);
     if (result.status !== 0) {
       throw new Error(
         `deploy-aws.sh ${args.join(' ')} exited ${result.status}`,
       );
     }
+  }
+
+  /**
+   * Adds the AWS calls of the provider log of one deploy-aws.sh run to its stack: a destroy to `destroy`, a plan or
+   * an apply to `apply`. The log is removed afterwards, since it holds request bodies.
+   * @param {string[]} args The deploy-aws.sh arguments: action, stack and service.
+   */
+  recordCalls(args) {
+    if (!existsSync(this.actionLog)) return;
+    const [action, stack] = args;
+    const phase = action === 'destroy' ? 'destroy' : 'apply';
+    const calls = ProviderLogCalls.parse(readFileSync(this.actionLog, 'utf8'));
+    rmSync(this.actionLog, { force: true });
+    this.recorded[stack] ??= { apply: [], destroy: [] };
+    this.recorded[stack][phase] = [
+      ...new Set([...this.recorded[stack][phase], ...calls]),
+    ].sort();
+  }
+
+  /**
+   * Writes the calls of this run to `recorded` of deploy-actions.json, keeping its reviewed list, after a run that
+   * applied and destroyed every stack; any other run writes them to `actions/recorded.json` of the work folder.
+   * @param {boolean} complete Whether every stack was applied and destroyed.
+   */
+  writeRecordedActions(complete) {
+    const file = complete
+      ? this.actionsFile
+      : join(dirname(this.actionLog), 'recorded.json');
+    const document =
+      complete && existsSync(file)
+        ? JSON.parse(readFileSync(file, 'utf8'))
+        : { reviewed: {} };
+    document.recorded = Object.fromEntries(
+      Object.keys(this.recorded)
+        .sort()
+        .map((stack) => [stack, this.recorded[stack]]),
+    );
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, `${JSON.stringify(document, null, 2)}\n`);
+    this.log(`The AWS calls of every stack are in ${file}.`);
   }
 
   /**
