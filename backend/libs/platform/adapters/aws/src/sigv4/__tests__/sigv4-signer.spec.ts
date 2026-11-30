@@ -55,6 +55,25 @@ describe('SigV4Signer', () => {
     );
   });
 
+  it('leaves traceparent out of the signature, since the HTTP instrumentation replaces it after signing', async () => {
+    const headers = await signerWith().sign(
+      request({
+        headers: {
+          'x-tenant-id': 'tenant-1',
+          traceparent:
+            '00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01',
+        },
+      }),
+    );
+
+    expect(headers['authorization']).toMatch(
+      /SignedHeaders=[^,]*\bx-tenant-id\b/,
+    );
+    expect(headers['authorization']).not.toMatch(
+      /SignedHeaders=[^,]*\btraceparent\b/,
+    );
+  });
+
   it('signs the host, x-amz-date and the request headers', async () => {
     const headers = await signerWith().sign(request());
 

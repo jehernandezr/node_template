@@ -1,6 +1,7 @@
 import {
   InternalApiError,
   InternalApiErrorCode,
+  InternalHeader,
   InternalRequestSigner,
   type SignableRequest,
 } from '@platform/internal-api';
@@ -16,10 +17,14 @@ import type { SigV4SignerSettings } from './sigv4-signer-settings.js';
  * role. The destination verifies them with IAM, without a shared secret. Signs
  * the host of `baseUrl`, so the signature is only valid for that destination,
  * and the body as `HttpTransport` sends it (`JSON.stringify`), except for VPC
- * Lattice, which only accepts `UNSIGNED-PAYLOAD`.
+ * Lattice, which only accepts `UNSIGNED-PAYLOAD`. `traceparent` is sent unsigned:
+ * the HTTP instrumentation replaces it with its own span after the call is signed.
  */
 export class SigV4Signer extends InternalRequestSigner {
   private static readonly HOST_HEADER = 'host';
+  private static readonly UNSIGNED_HEADERS: Set<string> = new Set([
+    InternalHeader.Traceparent,
+  ]);
   private static readonly CONTENT_SHA256_HEADER = 'x-amz-content-sha256';
   private static readonly UNSIGNED_PAYLOAD = 'UNSIGNED-PAYLOAD';
   private static readonly UNSIGNED_PAYLOAD_SERVICES: ReadonlySet<SigV4Service> =
@@ -79,7 +84,10 @@ export class SigV4Signer extends InternalRequestSigner {
         },
         body: JSON.stringify(request.body),
       },
-      { signingDate: this.clock.now() },
+      {
+        signingDate: this.clock.now(),
+        unsignableHeaders: SigV4Signer.UNSIGNED_HEADERS,
+      },
     );
     return Object.fromEntries(
       Object.entries(signed.headers).filter(
