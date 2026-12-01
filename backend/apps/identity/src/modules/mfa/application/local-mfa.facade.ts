@@ -77,16 +77,11 @@ export class LocalMfaFacade extends MfaFacade {
   }
 
   /** {@inheritDoc MfaFacade.checkUnderFailureCap} */
-  override async checkUnderFailureCap(
+  override checkUnderFailureCap(
     user: UserRef,
     check: () => Promise<boolean>,
   ): Promise<boolean> {
-    await this.failures.assertOpen(user.userId);
-    const matched = await check();
-    if (!matched) {
-      await this.failures.countFailure(user.userId);
-    }
-    return matched;
+    return this.failures.check(user.userId, check);
   }
 
   /** {@inheritDoc MfaFacade.forget} */

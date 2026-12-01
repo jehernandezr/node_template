@@ -75,16 +75,11 @@ export class InMemoryMfaFacade extends MfaFacade {
     new StrictRateLimiter(new InMemoryRateLimiter({ clock: new FixedClock() })),
   );
 
-  override async checkUnderFailureCap(
+  override checkUnderFailureCap(
     user: UserRef,
     check: () => Promise<boolean>,
   ): Promise<boolean> {
-    await this.failures.assertOpen(user.userId);
-    const matched = await check();
-    if (!matched) {
-      await this.failures.countFailure(user.userId);
-    }
-    return matched;
+    return this.failures.check(user.userId, check);
   }
 
   readonly forgotten: UserRef[] = [];

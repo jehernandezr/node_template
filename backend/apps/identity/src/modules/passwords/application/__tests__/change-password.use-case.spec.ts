@@ -149,4 +149,44 @@ describe('ChangePassword', () => {
       `${ReversiblePasswordHasher.PREFIX}${CURRENT}`,
     );
   });
+
+  it('compares at most ten of many concurrent wrong current passwords and refuses the rest', async () => {
+    const harness = new ChangeHarness();
+    const concurrent = 3 * ALLOWED_FAILURES;
+
+    const outcomes = await Promise.allSettled(
+      Array.from({ length: concurrent }, () => harness.attempt(WRONG)),
+    );
+
+    const codes = outcomes.map((outcome) =>
+      outcome.status === 'rejected'
+        ? (outcome.reason as { code: string }).code
+        : undefined,
+    );
+    expect(harness.hasher.verifications).toBeLessThanOrEqual(ALLOWED_FAILURES);
+    expect(
+      codes.filter((code) => code === IdentityErrorCode.PasswordCurrentInvalid),
+    ).toHaveLength(harness.hasher.verifications);
+    expect(
+      codes.filter((code) => code === IdentityErrorCode.MfaTooManyAttempts),
+    ).toHaveLength(concurrent - harness.hasher.verifications);
+  });
+
+  it('gives the unit back after a right current password, so only wrong ones count', async () => {
+    const harness = new ChangeHarness();
+    for (let attempt = 1; attempt < ALLOWED_FAILURES; attempt += 1) {
+      await expect(harness.attempt(WRONG)).rejects.toMatchObject({
+        code: IdentityErrorCode.PasswordCurrentInvalid,
+      });
+    }
+
+    await harness.attempt(CURRENT);
+
+    await expect(harness.attempt(WRONG)).rejects.toMatchObject({
+      code: IdentityErrorCode.PasswordCurrentInvalid,
+    });
+    await expect(harness.attempt(WRONG)).rejects.toMatchObject({
+      code: IdentityErrorCode.MfaTooManyAttempts,
+    });
+  });
 });

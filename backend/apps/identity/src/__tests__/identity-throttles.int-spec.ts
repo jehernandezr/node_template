@@ -52,6 +52,34 @@ runtime.describeIfAvailable('identity throttles on secrets and emails', () => {
     IdentityJourney.expectStatus(await journey.signIn(), 200);
   });
 
+  it('compares at most ten of many concurrent wrong current passwords through the shared limiter', async () => {
+    const journey = new IdentityJourney(app, 'vera.burst@example.com');
+    await journey.register();
+    const session = await journey.signInWithEmailCode();
+    const concurrent = 2 * ALLOWED_FAILURES;
+
+    const answers = await Promise.all(
+      Array.from({ length: concurrent }, () =>
+        journey.bearer(session.accessToken).post('/v1/me/password', {
+          body: {
+            currentPassword: WRONG_PASSWORD,
+            newPassword: NEW_PASSWORD,
+          },
+        }),
+      ),
+    );
+
+    const codes = answers.map(
+      (answer) => (answer.body as { code: string }).code,
+    );
+    expect(
+      codes.filter((code) => code === IdentityErrorCode.PasswordCurrentInvalid),
+    ).toHaveLength(ALLOWED_FAILURES);
+    expect(
+      codes.filter((code) => code === IdentityErrorCode.MfaTooManyAttempts),
+    ).toHaveLength(concurrent - ALLOWED_FAILURES);
+  });
+
   it('sends one recovery email when a recovery is started twice and answers both with the same wait', async () => {
     const journey = new IdentityJourney(app, 'ugo.recovery@example.com');
     await journey.register();

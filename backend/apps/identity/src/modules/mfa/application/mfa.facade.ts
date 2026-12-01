@@ -63,7 +63,8 @@ export abstract class MfaFacade {
 
   /**
    * Checks a secret the user typed under the per-user cap on wrong secrets that second-factor codes also count
-   * against. A wrong secret counts once; a right one leaves the count as it is.
+   * against. The attempt spends one unit before the comparison, so concurrent attempts stay within the cap; a right
+   * secret gives the unit back, so only wrong ones count.
    * @param user User who typed the secret.
    * @param check Compares the secret and resolves `true` when it matches.
    * @returns Whether the secret matched.
