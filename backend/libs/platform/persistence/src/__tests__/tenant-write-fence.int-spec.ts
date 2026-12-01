@@ -55,6 +55,7 @@ const runtime = new ContainerRuntime(process.env);
 
 runtime.describeIfAvailable('TenantWriteFence over PostgreSQL', () => {
   const fence = new TenantWriteFence();
+  const maintenance = new TenantMaintenanceSession(fence);
   let db: ShardedTestDatabase;
   let repo: ProbeRepository;
   let sequence = 0;
@@ -206,15 +207,12 @@ runtime.describeIfAvailable('TenantWriteFence over PostgreSQL', () => {
 
   describe('maintenance', () => {
     const maintain = async (): Promise<number> =>
-      TenantMaintenanceSession.run(
-        (await shardA()).manager,
-        async (manager) => {
-          const rows: unknown[] = await manager.query(
-            `SELECT 1 FROM probes WHERE ${TenantWriteFence.unfenced('probes.tenant_id')}`,
-          );
-          return rows.length;
-        },
-      );
+      maintenance.run((await shardA()).manager, async (manager) => {
+        const rows: unknown[] = await manager.query(
+          `SELECT 1 FROM probes WHERE ${TenantWriteFence.unfenced('probes.tenant_id')}`,
+        );
+        return rows.length;
+      });
 
     it('refuses to run in a shard where a move has not switched yet', async () => {
       await fence.raise(await shardA(), TENANT_A, MOVE_ID);
@@ -249,13 +247,10 @@ runtime.describeIfAvailable('TenantWriteFence over PostgreSQL', () => {
     it('makes a move wait for the maintenance that already entered', async () => {
       const held = new Gate();
       const entered = new Gate();
-      const running = TenantMaintenanceSession.run(
-        (await shardA()).manager,
-        async () => {
-          entered.open();
-          await held.opened;
-        },
-      );
+      const running = maintenance.run((await shardA()).manager, async () => {
+        entered.open();
+        await held.opened;
+      });
       await entered.opened;
       let raised = false;
       const raising = fence

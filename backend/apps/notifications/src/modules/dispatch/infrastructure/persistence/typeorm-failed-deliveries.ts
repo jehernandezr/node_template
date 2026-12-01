@@ -15,13 +15,16 @@ import { DeliveryEntity } from './entities/delivery.entity.js';
  */
 @Injectable()
 export class TypeOrmFailedDeliveries extends FailedDeliveries {
-  constructor(private readonly shards: AcrossShards) {
+  constructor(
+    private readonly shards: AcrossShards,
+    private readonly maintenance: TenantMaintenanceSession,
+  ) {
     super();
   }
 
   override async due(now: Date, limit: number): Promise<readonly Delivery[]> {
     const outcome = await this.shards.run((connection) =>
-      TenantMaintenanceSession.run(connection.dataSource.manager, (manager) =>
+      this.maintenance.run(connection.dataSource.manager, (manager) =>
         manager
           .createQueryBuilder(DeliveryEntity, 'delivery')
           .where('delivery.status IN (:...statuses)', {

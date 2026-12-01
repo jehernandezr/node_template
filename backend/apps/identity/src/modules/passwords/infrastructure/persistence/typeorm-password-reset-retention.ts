@@ -13,29 +13,29 @@ import { PasswordResetEntity } from './entities/password-reset.entity.js';
  */
 @Injectable()
 export class TypeOrmPasswordResetRetention extends PasswordResetRetention {
-  constructor(private readonly shards: AcrossShards) {
+  constructor(
+    private readonly shards: AcrossShards,
+    private readonly maintenance: TenantMaintenanceSession,
+  ) {
     super();
   }
 
   override async purgeExpiredBefore(cutoff: Date): Promise<number> {
     const outcome = await this.shards.run((connection) =>
-      TenantMaintenanceSession.run(
-        connection.dataSource.manager,
-        async (manager) => {
-          const result = await manager
-            .createQueryBuilder()
-            .delete()
-            .from(PasswordResetEntity)
-            .where('"expires_at" < :cutoff', { cutoff })
-            .andWhere(
-              TenantWriteFence.unfenced(
-                'SELECT u.home_tenant_id FROM users u WHERE u.id = "password_resets"."user_id"',
-              ),
-            )
-            .execute();
-          return result.affected ?? 0;
-        },
-      ),
+      this.maintenance.run(connection.dataSource.manager, async (manager) => {
+        const result = await manager
+          .createQueryBuilder()
+          .delete()
+          .from(PasswordResetEntity)
+          .where('"expires_at" < :cutoff', { cutoff })
+          .andWhere(
+            TenantWriteFence.unfenced(
+              'SELECT u.home_tenant_id FROM users u WHERE u.id = "password_resets"."user_id"',
+            ),
+          )
+          .execute();
+        return result.affected ?? 0;
+      }),
     );
     return outcome.results.reduce((total, result) => total + result.value, 0);
   }

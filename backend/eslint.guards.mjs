@@ -112,13 +112,13 @@ class NoJestDoublesRule {
 
 /**
  * Rejects `new` of an injectable collaborator (a use case, repository, facade, service, job, consumer, controller,
- * store, publisher, gateway, handler, client, relay, dispatcher or scheduler) outside the files that compose the
+ * store, publisher, gateway, handler, client, relay, dispatcher, scheduler, fence or gate) outside the files that compose the
  * graph. The class is recognized by its name, which the naming rules of the backend fix.
  */
 class NoNewCollaboratorRule {
   static PLATFORM_GLOBALS = new Set(['AbortController']);
   static ROLE =
-    /^[A-Z][A-Za-z0-9]*(UseCase|Repository|Facade|Service|Job|Consumer|Controller|Store|Publisher|Gateway|Handler|Client|Relay|Dispatcher|Scheduler)$/;
+    /^[A-Z][A-Za-z0-9]*(UseCase|Repository|Facade|Service|Job|Consumer|Controller|Store|Publisher|Gateway|Handler|Client|Relay|Dispatcher|Scheduler|Fence|Gate)$/;
 
   /**
    * @param {GuardBaseline} baseline Files still allowed to break the rule.

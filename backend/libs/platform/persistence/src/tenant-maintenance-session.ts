@@ -2,7 +2,7 @@ import { ShardingError, ShardingErrorCode } from '@platform/sharding';
 import type { EntityManager } from 'typeorm';
 import { SessionSetting } from './enums.js';
 import type { AcrossShardsResult } from './model/across-shards-result.js';
-import { TenantWriteFence } from './tenant-write-fence.js';
+import type { TenantWriteFence } from './tenant-write-fence.js';
 
 /**
  * Maintenance transaction over a whole shard: marks the session so that the maintenance policy
@@ -14,7 +14,7 @@ import { TenantWriteFence } from './tenant-write-fence.js';
  * maintenance queries leave out the rows of tenants that already left with `TenantWriteFence.unfenced`.
  */
 export class TenantMaintenanceSession {
-  private static readonly fence = new TenantWriteFence();
+  constructor(private readonly fence: TenantWriteFence) {}
 
   /**
    * Runs maintenance work across tenants with the row security bypass of the maintenance session.
@@ -22,7 +22,7 @@ export class TenantMaintenanceSession {
    * @param fn Work to run.
    * @returns What `fn` returns.
    */
-  static async run<T>(
+  async run<T>(
     manager: EntityManager,
     fn: (manager: EntityManager) => Promise<T>,
   ): Promise<T> {
@@ -31,7 +31,7 @@ export class TenantMaintenanceSession {
         SessionSetting.Maintenance,
         'on',
       ]);
-      await TenantMaintenanceSession.fence.enterMaintenance(transaction);
+      await this.fence.enterMaintenance(transaction);
       return fn(transaction);
     });
   }

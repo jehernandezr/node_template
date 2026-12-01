@@ -78,6 +78,16 @@ describe('guards/no-new-collaborator', () => {
     );
   });
 
+  it('rejects building a fence or a gate by hand in library code', () => {
+    assert.deepEqual(
+      harness.reported(
+        'backend/libs/platform/persistence/src/tenant-maintenance-session.ts',
+        'const a = new TenantWriteFence();\nconst b = new DirectoryWriteGate(a);\n',
+      ),
+      ['guards/no-new-collaborator', 'guards/no-new-collaborator'],
+    );
+  });
+
   it('accepts value objects, errors and web platform classes', () => {
     assert.deepEqual(
       harness.reported(
@@ -204,7 +214,7 @@ describe('eslint.baseline.json', () => {
   const patterns = {
     'no-global-module': /@Global\(\)/,
     'no-new-collaborator':
-      /new [A-Z][A-Za-z0-9]*(UseCase|Repository|Facade|Service|Job|Consumer|Controller|Store|Publisher|Gateway|Handler|Client|Relay|Dispatcher|Scheduler)\(/,
+      /new [A-Z][A-Za-z0-9]*(UseCase|Repository|Facade|Service|Job|Consumer|Controller|Store|Publisher|Gateway|Handler|Client|Relay|Dispatcher|Scheduler|Fence|Gate)\(/,
   };
 
   it('lists only files that still break their rule, so the list can only shrink', () => {
@@ -218,7 +228,7 @@ describe('eslint.baseline.json', () => {
 
   it('does not grow past the count recorded when the rules were added', () => {
     assert.ok(baseline['no-global-module'].length <= 7);
-    assert.ok(baseline['no-new-collaborator'].length <= 1);
+    assert.ok(baseline['no-new-collaborator'].length <= 2);
   });
 });
 

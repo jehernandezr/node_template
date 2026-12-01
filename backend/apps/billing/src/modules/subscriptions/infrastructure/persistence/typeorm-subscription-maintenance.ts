@@ -21,7 +21,10 @@ export class TypeOrmSubscriptionMaintenance extends SubscriptionMaintenance {
     SubscriptionStatus.PastDue,
   ];
 
-  constructor(private readonly shards: AcrossShards) {
+  constructor(
+    private readonly shards: AcrossShards,
+    private readonly maintenance: TenantMaintenanceSession,
+  ) {
     super();
   }
 
@@ -57,7 +60,7 @@ export class TypeOrmSubscriptionMaintenance extends SubscriptionMaintenance {
     query: (manager: EntityManager) => Promise<SubscriptionEntity[]>,
   ): Promise<readonly string[]> {
     const outcome = await this.shards.run((connection) =>
-      TenantMaintenanceSession.run(connection.dataSource.manager, query),
+      this.maintenance.run(connection.dataSource.manager, query),
     );
     return outcome.results.flatMap((result) =>
       result.value.map((row) => row.tenantId),
