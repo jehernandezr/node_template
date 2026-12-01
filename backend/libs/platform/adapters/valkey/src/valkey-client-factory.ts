@@ -4,11 +4,17 @@ import { Cluster, Valkey } from 'iovalkey';
 import type { ValkeyAuthTokenProvider } from './valkey-auth-token-provider.js';
 import type { ValkeyClient } from './valkey-client.js';
 import { ValkeyClusterCommandRunner } from './valkey-cluster-command-runner.js';
+import { ValkeyClusterReadiness } from './valkey-cluster-readiness.js';
+import { ValkeyClusterSubscriber } from './valkey-cluster-subscriber.js';
 import { ValkeyClusterTokens } from './valkey-cluster-tokens.js';
 import type { ValkeyCommandRunner } from './valkey-command-runner.js';
 import type { ValkeyConnectionOptions } from './valkey-connection-options.js';
 import type { ValkeyConnectionResolver } from './valkey-connection-resolver.js';
 import type { ValkeyRuntimeOptions } from './valkey-runtime-options.js';
+import type {
+  ValkeyConnectionOpener,
+  ValkeySubscriberClient,
+} from './valkey-subscriber-connection.js';
 import type { ValkeyTokenAuth } from './valkey-token-auth.js';
 import type { ValkeySettings } from './valkey.config.js';
 
@@ -28,7 +34,7 @@ interface ValkeyNodeOptions {
  * standalone or, with `VALKEY_CLUSTER=true`, as a cluster client.
  * Whoever creates a client closes it with `quit()`.
  */
-export class ValkeyClientFactory {
+export class ValkeyClientFactory implements ValkeyConnectionOpener {
   private static readonly DEFAULT_CONNECT_TIMEOUT_MS = 2_000;
   private static readonly DEFAULT_COMMAND_TIMEOUT_MS = 1_000;
   /** How often a cluster client reads the slot map again, so it follows a topology change no command has hit yet. */
@@ -72,14 +78,35 @@ export class ValkeyClientFactory {
   }
 
   /**
+   * Opens a new connection for the pub/sub subscriber.
+   * @returns What subscribes on it.
+   * @throws ConfigValidationError listing each inconsistent variable.
+   */
+  async openSubscriber(): Promise<ValkeySubscriberClient> {
+    return this.subscriber(await this.create());
+  }
+
+  /**
    * Returns what the command executor sends commands through: the client itself, or a runner that routes the module
-   * commands of a cluster client by their key.
+   * commands of a cluster client by their key and holds them while the client reconnects.
    * @param client A client this factory created.
    * @returns The command runner.
    */
   commandRunner(client: ValkeyClient): ValkeyCommandRunner {
     return client instanceof Cluster
-      ? new ValkeyClusterCommandRunner(client)
+      ? new ValkeyClusterCommandRunner(client, this.readiness(client))
+      : client;
+  }
+
+  /**
+   * Returns what subscribes on a connection: the client itself, or, for a cluster client, a subscriber that holds a
+   * subscription while the client reconnects.
+   * @param client A client this factory created.
+   * @returns The subscriber connection.
+   */
+  subscriber(client: ValkeyClient): ValkeySubscriberClient {
+    return client instanceof Cluster
+      ? new ValkeyClusterSubscriber(client, this.readiness(client))
       : client;
   }
 
@@ -102,9 +129,9 @@ export class ValkeyClientFactory {
   /**
    * Opens a cluster client seeded with the cache endpoint and waits for its first connect, so its first commands find
    * the slot map. Its node connections take the options of a standalone one; the host names the server announces are
-   * kept for TLS instead of being resolved to addresses. The client queues no command while it has no slot map: a
-   * command or a subscription sent before it is ready, or while it reconnects after losing the cluster, fails at once
-   * instead of waiting to run whenever the cluster returns, long after its caller gave up.
+   * kept for TLS instead of being resolved to addresses. The client queues nothing itself: the runner and the
+   * subscriber hold a command for at most one connect timeout while it reconnects, so a lost cluster never runs a
+   * command long after its caller gave up.
    */
   private async openCluster(
     options: Extract<ValkeyConnectionOptions, { readonly host: string }>,
@@ -144,6 +171,14 @@ export class ValkeyClientFactory {
     });
     await Promise.race([cluster.connect().catch(() => undefined), bound]);
     cancel();
+  }
+
+  private readiness(cluster: Cluster): ValkeyClusterReadiness {
+    return new ValkeyClusterReadiness(
+      cluster,
+      cluster.options.redisOptions?.connectTimeout ??
+        ValkeyClientFactory.DEFAULT_CONNECT_TIMEOUT_MS,
+    );
   }
 
   private nodeOptions(options: ValkeyConnectionOptions): ValkeyNodeOptions {

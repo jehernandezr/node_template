@@ -342,7 +342,7 @@ runtime.describeIfAvailable('Valkey adapters against a real server', () => {
       store.setPlacement(placement({ shardGroup: ['shard-1'], version: 1 }));
       const channel = () => {
         const opener = {
-          create: async () => {
+          openSubscriber: async () => {
             const client = server.connect();
             await client.connect();
             return client;

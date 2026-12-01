@@ -18,7 +18,7 @@ export interface ValkeySubscriberClient extends ValkeySubscriberConnection {
   disconnect(): void;
 }
 
-/** Opens new connections. `ValkeyClientFactory` implements it. */
+/** Opens new subscriber connections. `ValkeyClientFactory` implements it. */
 export interface ValkeyConnectionOpener {
-  create(): Promise<ValkeySubscriberClient>;
+  openSubscriber(): Promise<ValkeySubscriberClient>;
 }

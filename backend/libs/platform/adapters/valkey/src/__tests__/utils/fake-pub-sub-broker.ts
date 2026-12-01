@@ -39,7 +39,7 @@ export class FakePubSubBroker {
 
   /** Opener of the subscriber connections. */
   readonly opener: ValkeyConnectionOpener = {
-    create: async () => {
+    openSubscriber: async () => {
       this.opened += 1;
       return this.client();
     },

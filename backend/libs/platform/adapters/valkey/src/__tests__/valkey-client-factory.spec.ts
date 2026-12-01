@@ -29,7 +29,8 @@ import { ValkeyCache } from '../valkey-cache.js';
 import { ValkeyClientFactory } from '../valkey-client-factory.js';
 import { ValkeyAuthRevocationFeed } from '../auth/valkey-auth-revocation-feed.js';
 import { ValkeyClusterCommandRunner } from '../valkey-cluster-command-runner.js';
-import { ValkeyClusterStatus } from '../valkey-cluster-status.enum.js';
+import { ValkeyClientStatus } from '../valkey-client-status.enum.js';
+import { ValkeyClusterSubscriber } from '../valkey-cluster-subscriber.js';
 import { ValkeyClusterTokens } from '../valkey-cluster-tokens.js';
 import { PollUntil } from './utils/index.js';
 import { ValkeyCommandExecutor } from '../valkey-command-executor.js';
@@ -271,7 +272,7 @@ describe('ValkeyClientFactory', () => {
         factoryFor({ ...clustered, VALKEY_TLS: 'true' }),
       );
       try {
-        expect(client.status).not.toBe(ValkeyClusterStatus.Wait);
+        expect(client.status).not.toBe(ValkeyClientStatus.Wait);
         expect(client.options.enableOfflineQueue).toBe(false);
         expect(client.options.redisOptions).toMatchObject({
           username: 'svc',
@@ -299,7 +300,7 @@ describe('ValkeyClientFactory', () => {
       }
     });
 
-    it('sends the commands of a cluster client through a runner that routes module commands by key', async () => {
+    it('sends the commands and subscriptions of a cluster client through a runner and a subscriber that wait for it', async () => {
       const factory = factoryFor(clustered);
       const client = await cluster(factory);
       const single = await standalone(factoryFor(DOWN));
@@ -308,13 +309,20 @@ describe('ValkeyClientFactory', () => {
           ValkeyClusterCommandRunner,
         );
         expect(factory.commandRunner(single)).toBe(single);
+        expect(factory.subscriber(client)).toBeInstanceOf(
+          ValkeyClusterSubscriber,
+        );
+        expect(factory.subscriber(single)).toBe(single);
+        const opened = await factory.openSubscriber();
+        expect(opened).toBeInstanceOf(ValkeyClusterSubscriber);
+        opened.disconnect();
       } finally {
         client.disconnect();
         single.disconnect();
       }
     });
 
-    it('returns once its first connect fails, and then fails commands and subscriptions at once instead of queueing them', async () => {
+    it('returns once its first connect fails, and then refuses commands and subscriptions within one connect timeout instead of queueing them', async () => {
       const factory = factoryFor(clustered);
       const client = await cluster(factory);
       const subscribers = new ValkeySubscriberSource(factory);
@@ -324,12 +332,16 @@ describe('ValkeyClientFactory', () => {
         new ValkeyCircuit(new SystemClock()),
       );
       try {
-        expect(client.status).not.toBe(ValkeyClusterStatus.Connecting);
-        expect(client.status).not.toBe(ValkeyClusterStatus.Ready);
+        expect(client.status).not.toBe(ValkeyClientStatus.Connecting);
+        expect(client.status).not.toBe(ValkeyClientStatus.Ready);
         await expect(
           factory.commandRunner(client).call('GET', ['svc:a']),
         ).rejects.toThrow();
-        await expect(client.subscribe('svc:changes')).rejects.toThrow();
+        await expect(
+          factory.subscriber(client).subscribe('svc:changes'),
+        ).rejects.toMatchObject({
+          code: PlatformErrorCode.DependencyUnavailable,
+        });
         await expect(
           new ValkeyAuthRevocationFeed(subscribers).subscribe(() => undefined),
         ).rejects.toThrow();
@@ -342,10 +354,12 @@ describe('ValkeyClientFactory', () => {
         ).rejects.toThrow();
 
         await PollUntil.run(
-          () => client.status === ValkeyClusterStatus.Reconnecting,
+          () => client.status === ValkeyClientStatus.Reconnecting,
           5_000,
         );
-        await expect(client.subscribe('svc:changes')).rejects.toThrow();
+        await expect(
+          factory.subscriber(client).subscribe('svc:changes'),
+        ).rejects.toThrow();
       } finally {
         await subscribers.close();
         client.disconnect();

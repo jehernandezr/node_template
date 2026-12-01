@@ -58,6 +58,7 @@ import type { ValkeySubscriberSource } from '../valkey-subscriber-source.js';
 import {
   PlainTextConnectionResolver,
   PollUntil,
+  RecordingCircuitListener,
   ServerClock,
   ValkeyClusterTestServer,
   ValkeyClusterUser,
@@ -358,6 +359,40 @@ runtime.describeIfAvailable('Valkey adapters on a three-node cluster', () => {
         return (await other.resolve(READ)).logicalShard === 'shard-3';
       }, 30_000);
       await stop();
+    });
+  });
+
+  describe('when every node drops the connections of the client', () => {
+    it('serves a burst of commands once the client reconnects, and keeps the breaker closed', async () => {
+      const client = await server.connect();
+      const circuit = new ValkeyCircuit(new SystemClock());
+      const listener = new RecordingCircuitListener();
+      circuit.subscribe(listener);
+      const cache = new ValkeyCache(
+        new ValkeyCommandExecutor(
+          server.factory().commandRunner(client),
+          new ValkeyErrorTranslator(),
+          circuit,
+        ),
+        keyspace,
+      );
+      const burst = Array.from({ length: 30 }, (_, index) => `burst-${index}`);
+      await Promise.all(burst.map((key) => cache.set(key, 'before')));
+
+      const killed = await server.callOnEveryNode([
+        'CLIENT',
+        'KILL',
+        'USER',
+        PREFIX,
+      ]);
+      await Promise.all(burst.map((key) => cache.set(key, 'after')));
+
+      expect(killed.every((count) => Number(count) > 0)).toBe(true);
+      expect(listener.events).toEqual([]);
+      expect(circuit.open).toBe(false);
+      await expect(
+        Promise.all(burst.map((key) => cache.get(key))),
+      ).resolves.toEqual(burst.map(() => 'after'));
     });
   });
 

@@ -15,6 +15,8 @@ export enum ValkeyCommand {
   Eval = 'EVAL',
   EvalSha = 'EVALSHA',
   Publish = 'PUBLISH',
+  Subscribe = 'SUBSCRIBE',
+  Unsubscribe = 'UNSUBSCRIBE',
   Xrange = 'XRANGE',
   Xrevrange = 'XREVRANGE',
   Zrem = 'ZREM',
