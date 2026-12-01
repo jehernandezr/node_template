@@ -5,6 +5,7 @@ import { regionsConfigSchema } from '@platform/service';
 import { IdentityTestEnvironment } from '../../__tests__/utils/index.js';
 import { IdentityMailerKind } from '../identity-mailer-kind.enum.js';
 import { identityConfigSchema } from '../identity.config.js';
+import { identityService } from '../../identity.service.js';
 
 const deployed = (environment: DeployEnvironment): ConfigEnv =>
   IdentityTestEnvironment.build(
@@ -71,17 +72,16 @@ describe.each(DeployedServiceEnvironment.ENVIRONMENTS)(
   'identity data stores with its %s values',
   (environment) => {
     it('refuses PostgreSQL and Valkey without TLS', () => {
-      expect(PlainDataStores.refused(deployed(environment))).toEqual([
-        'DB_SSL',
-        'VALKEY_TLS',
-      ]);
+      expect(
+        PlainDataStores.refused(identityService, deployed(environment)),
+      ).toEqual(['DB_SSL', 'VALKEY_TLS']);
     });
   },
 );
 
 it('lets a local identity reach PostgreSQL and Valkey without TLS', () => {
   expect(
-    PlainDataStores.refused({
+    PlainDataStores.refused(identityService, {
       ...deployed(DeployEnvironment.Dev),
       DEPLOY_ENVIRONMENT: DeployEnvironment.Local,
     }),

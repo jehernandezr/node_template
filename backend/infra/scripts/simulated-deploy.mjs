@@ -254,6 +254,14 @@ export class SimulatedDeploy {
   static DEPLOY_AWS = 'backend/infra/scripts/deploy-aws.sh';
   static PLAN_CHANGES = 'backend/infra/scripts/plan-changes-cli.mjs';
   static DB_BOOTSTRAP = 'backend/infra/scripts/emulator_db_bootstrap.py';
+  static INFRA_DIR = 'backend/infra';
+  static BOOTSTRAP_MOUNT = '/infra';
+  static BOOTSTRAP_REQUEST = '/run/db-bootstrap.json';
+  static PYTHON_IMAGE =
+    'public.ecr.aws/lambda/python:3.13@sha256:5e8b82c63368950da6e471a9e2bda8c88b4a949059190cfafdd0036160f4b978';
+  static LOADED_PREFIX = 'localhost/';
+  static DATABASE_HOST = 'postgres';
+  static DATABASE_PORT = '5432';
   static SUITE_CONFIG = 'backend/e2e/deploy-smoke/jest.smoke.config.cjs';
   static JEST = 'node_modules/.bin/jest';
   static SHARED_STACKS = [
@@ -429,6 +437,9 @@ export class SimulatedDeploy {
 
   /** Builds each service image, unless they were loaded already, and a newer image of each. */
   buildImages() {
+    if (!this.build) {
+      this.findLoadedImages();
+    }
     if (this.build) {
       for (const service of this.services) {
         this.engine([
@@ -458,6 +469,32 @@ export class SimulatedDeploy {
         context,
       ]);
       this.built.push(this.image(service, SimulatedDeploy.NEXT));
+    }
+  }
+
+  /**
+   * Finds the release image of each service that was loaded instead of built. `docker load` of an image saved by
+   * Podman names it `localhost/nt-emulator/<service>:release`; that image gets the name the deploy uses, and the tag
+   * goes with the cleanup.
+   * @throws Error naming each service whose release image is under neither name.
+   */
+  findLoadedImages() {
+    const missing = [];
+    for (const service of this.services) {
+      const image = this.image(service, SimulatedDeploy.RELEASE);
+      if (this.probe(['image', 'inspect', image])) continue;
+      const loaded = `${SimulatedDeploy.LOADED_PREFIX}${image}`;
+      if (this.probe(['image', 'inspect', loaded])) {
+        this.engine(['tag', loaded, image]);
+        this.built.push(image);
+      } else {
+        missing.push(image);
+      }
+    }
+    if (missing.length > 0) {
+      throw new Error(
+        `--no-build needs the release images, loaded as <name> or localhost/<name>: ${missing.join(', ')}`,
+      );
     }
   }
 
@@ -498,7 +535,8 @@ export class SimulatedDeploy {
   /**
    * Runs the bootstrap handler of the data stack against the emulator primary, with the input the bootstrap
    * invocation would send and the passwords of the service secrets the data stack wrote: roles, memberships,
-   * databases, extensions and grants.
+   * databases, extensions and grants. It runs in the Lambda Python image of the handler's runtime on the emulator
+   * network, so the host needs no Python of its own.
    */
   bootstrapDatabases() {
     const event = this.outputs(
@@ -522,9 +560,9 @@ export class SimulatedDeploy {
       request,
       JSON.stringify({
         event,
-        host: EmulatorEndpoints.HOST,
-        port: this.stack.ports().postgres,
-        ca_file: this.stack.certificates.file(EmulatorCertificates.CA),
+        host: SimulatedDeploy.DATABASE_HOST,
+        port: SimulatedDeploy.DATABASE_PORT,
+        ca_file: EmulatorCertificates.containerCa(),
         master: {
           username: EmulatorStack.DATABASE_USER,
           password: this.stack.databasePassword(),
@@ -534,9 +572,28 @@ export class SimulatedDeploy {
       { mode: 0o600 },
     );
     try {
-      this.log(
-        `== database bootstrap: ${this.must('python3', ['-B', '-I', join(this.root, SimulatedDeploy.DB_BOOTSTRAP), request]).trim()}`,
-      );
+      const summary = this.engine([
+        'run',
+        '--rm',
+        '--network',
+        EmulatorStack.PROJECT,
+        '--label',
+        `${SimulatedDeploy.LABEL}=db-bootstrap`,
+        ...this.memoryLimit(),
+        ...this.caMount(),
+        '-v',
+        `${join(this.root, SimulatedDeploy.INFRA_DIR)}:${SimulatedDeploy.BOOTSTRAP_MOUNT}:ro`,
+        '-v',
+        `${request}:${SimulatedDeploy.BOOTSTRAP_REQUEST}:ro`,
+        '--entrypoint',
+        'python3',
+        SimulatedDeploy.PYTHON_IMAGE,
+        '-B',
+        '-I',
+        `${SimulatedDeploy.BOOTSTRAP_MOUNT}/${SimulatedDeploy.DB_BOOTSTRAP.slice(SimulatedDeploy.INFRA_DIR.length + 1)}`,
+        SimulatedDeploy.BOOTSTRAP_REQUEST,
+      ]);
+      this.log(`== database bootstrap: ${summary.trim()}`);
     } finally {
       rmSync(request, { force: true });
     }

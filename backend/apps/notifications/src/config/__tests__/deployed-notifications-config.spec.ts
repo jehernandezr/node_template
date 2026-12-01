@@ -5,6 +5,7 @@ import { PlainDataStores } from '@platform/service/test-utils';
 import { EmailSenderKind } from '../../shared/enums/email-sender-kind.enum.js';
 import { PushSenderKind } from '../../shared/enums/push-sender-kind.enum.js';
 import { notificationsConfigSchema } from '../notifications.config.js';
+import { notificationsService } from '../../notifications.service.js';
 
 const samples: ConfigEnv = {
   NOTIFICATIONS_EMAIL_PEPPER: randomBytes(32).toString('base64url'),
@@ -65,17 +66,16 @@ describe.each(DeployedServiceEnvironment.ENVIRONMENTS)(
   'notifications data stores with its %s values',
   (environment) => {
     it('refuses PostgreSQL and Valkey without TLS', () => {
-      expect(PlainDataStores.refused(deployed(environment))).toEqual([
-        'DB_SSL',
-        'VALKEY_TLS',
-      ]);
+      expect(
+        PlainDataStores.refused(notificationsService, deployed(environment)),
+      ).toEqual(['DB_SSL', 'VALKEY_TLS']);
     });
   },
 );
 
 it('lets a local notifications reach PostgreSQL and Valkey without TLS', () => {
   expect(
-    PlainDataStores.refused({
+    PlainDataStores.refused(notificationsService, {
       ...deployed(DeployEnvironment.Dev),
       DEPLOY_ENVIRONMENT: DeployEnvironment.Local,
     }),

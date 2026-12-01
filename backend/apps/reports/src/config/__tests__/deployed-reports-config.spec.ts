@@ -2,6 +2,7 @@ import { DeployEnvironment, type ConfigEnv } from '@platform/config';
 import { DeployedServiceEnvironment } from '@platform/config/test-utils';
 import { PlainDataStores } from '@platform/service/test-utils';
 import { reportsConfigSchema } from '../reports.config.js';
+import { reportsService } from '../../reports.service.js';
 
 const deployed = (environment: DeployEnvironment): ConfigEnv =>
   DeployedServiceEnvironment.of('reports', environment, {});
@@ -21,17 +22,16 @@ describe.each(DeployedServiceEnvironment.ENVIRONMENTS)(
   'reports data stores with its %s values',
   (environment) => {
     it('refuses PostgreSQL and Valkey without TLS', () => {
-      expect(PlainDataStores.refused(deployed(environment))).toEqual([
-        'DB_SSL',
-        'VALKEY_TLS',
-      ]);
+      expect(
+        PlainDataStores.refused(reportsService, deployed(environment)),
+      ).toEqual(['DB_SSL', 'VALKEY_TLS']);
     });
   },
 );
 
 it('lets a local reports reach PostgreSQL and Valkey without TLS', () => {
   expect(
-    PlainDataStores.refused({
+    PlainDataStores.refused(reportsService, {
       ...deployed(DeployEnvironment.Dev),
       DEPLOY_ENVIRONMENT: DeployEnvironment.Local,
     }),
