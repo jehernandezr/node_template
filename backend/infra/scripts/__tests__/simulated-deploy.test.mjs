@@ -882,6 +882,17 @@ describe('SimulatedDeploy', () => {
       config,
       /location ~ \^\/v1\/tasks\(\/\|\$\) \{\n {6}proxy_pass http:\/\/localstack:4566;\n {6}proxy_set_header Host abc123\.lambda-url\.us-east-1\.localstack:4566;/,
     );
+    const runtimeTimeout = Number(
+      /LAMBDA_RUNTIME_ENVIRONMENT_TIMEOUT: '(\d+)'/.exec(
+        readFileSync(join(ROOT, EmulatorStack.FULL_COMPOSE), 'utf8'),
+      )[1],
+    );
+    const readTimeout = Number(
+      /proxy_set_header Connection '';\n {6}proxy_read_timeout (\d+)s;/.exec(
+        config,
+      )?.[1],
+    );
+    assert.ok(readTimeout > runtimeTimeout);
     assert.match(config, /proxy_pass http:\/\/billing:3000;/);
     assert.ok(
       runs.some((line) =>

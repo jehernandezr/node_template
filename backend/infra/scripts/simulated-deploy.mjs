@@ -382,6 +382,9 @@ export class SimulatedDeploy {
   static LATTICE_PORT = 3001;
   static HANDLED = /^(2\d\d|400|409|422)$/;
   static GATEWAY_PORT = 8080;
+  static LAMBDA_ENVIRONMENT_TIMEOUT =
+    /^\s*LAMBDA_RUNTIME_ENVIRONMENT_TIMEOUT:\s*'(\d+)'/m;
+  static LAMBDA_API_TIMEOUT_SECONDS = 30;
 
   /**
    * @param {{ root: string, stack: EmulatorStack, terraform: import('./emulator.mjs').EmulatorTerraform,
@@ -1491,6 +1494,7 @@ export class SimulatedDeploy {
           `proxy_set_header Host ${host};`,
           'proxy_set_header CloudFront-Viewer-Address $remote_addr:$remote_port;',
           "proxy_set_header Connection '';",
+          `proxy_read_timeout ${this.lambdaReadTimeout()}s;`,
         ].join('\n      '),
       );
     }
@@ -1498,6 +1502,24 @@ export class SimulatedDeploy {
     const file = join(this.workDir, 'gateway.conf');
     writeFileSync(file, config);
     return file;
+  }
+
+  /**
+   * How long the gateway waits for a Lambda API: the time LocalStack gives a function container to start, from the
+   * full profile, plus the timeout of the API function, so a cold start on a slow host is not cut by the gateway.
+   * @returns {number} Seconds.
+   * @throws Error when the full profile sets no `LAMBDA_RUNTIME_ENVIRONMENT_TIMEOUT`.
+   */
+  lambdaReadTimeout() {
+    const match = SimulatedDeploy.LAMBDA_ENVIRONMENT_TIMEOUT.exec(
+      readFileSync(join(this.root, EmulatorStack.FULL_COMPOSE), 'utf8'),
+    );
+    if (match === null) {
+      throw new Error(
+        `${EmulatorStack.FULL_COMPOSE} sets no LAMBDA_RUNTIME_ENVIRONMENT_TIMEOUT`,
+      );
+    }
+    return Number(match[1]) + SimulatedDeploy.LAMBDA_API_TIMEOUT_SECONDS;
   }
 
   /**
