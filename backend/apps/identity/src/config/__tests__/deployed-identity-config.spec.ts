@@ -1,5 +1,6 @@
 import { DeployEnvironment, type ConfigEnv } from '@platform/config';
 import { DeployedServiceEnvironment } from '@platform/config/test-utils';
+import { PlainDataStores } from '@platform/service/test-utils';
 import { regionsConfigSchema } from '@platform/service';
 import { IdentityTestEnvironment } from '../../__tests__/utils/index.js';
 import { IdentityMailerKind } from '../identity-mailer-kind.enum.js';
@@ -64,4 +65,25 @@ describe('identity with its prod values', () => {
       }).success,
     ).toBe(false);
   });
+});
+
+describe.each(DeployedServiceEnvironment.ENVIRONMENTS)(
+  'identity data stores with its %s values',
+  (environment) => {
+    it('refuses PostgreSQL and Valkey without TLS', () => {
+      expect(PlainDataStores.refused(deployed(environment))).toEqual([
+        'DB_SSL',
+        'VALKEY_TLS',
+      ]);
+    });
+  },
+);
+
+it('lets a local identity reach PostgreSQL and Valkey without TLS', () => {
+  expect(
+    PlainDataStores.refused({
+      ...deployed(DeployEnvironment.Dev),
+      DEPLOY_ENVIRONMENT: DeployEnvironment.Local,
+    }),
+  ).toEqual([]);
 });

@@ -78,13 +78,26 @@ const ENVIRONMENT_MOCKS = Object.freeze({
   service: ['network', 'platform', 'messaging', 'service_base'],
 });
 
+/**
+ * Whether a module needs provider aliases from its caller. `terraform validate` cannot configure them on the module
+ * alone; its `terraform test`, with a mock provider per alias, validates it instead.
+ */
+function needsAliasedProviders(dir) {
+  return readdirSync(dir)
+    .filter((name) => name.endsWith('.tf'))
+    .some((name) =>
+      readFileSync(join(dir, name), 'utf8').includes('configuration_aliases'),
+    );
+}
+
 function check(dir, withTests) {
   const label = relative(terraformRoot, dir);
   console.log(`::group::terraform validate ${label}`);
+  const tested = withTests && existsSync(join(dir, 'tests'));
   const ok =
     run(dir, ['init', '-backend=false', '-input=false']) &&
-    run(dir, ['validate']) &&
-    (!withTests || !existsSync(join(dir, 'tests')) || run(dir, ['test']));
+    ((tested && needsAliasedProviders(dir)) || run(dir, ['validate'])) &&
+    (!tested || run(dir, ['test']));
   console.log('::endgroup::');
   if (!ok) failures.push(label);
 }

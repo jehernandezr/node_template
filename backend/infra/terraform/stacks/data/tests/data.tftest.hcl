@@ -166,6 +166,62 @@ run "every_service_has_the_same_number_of_shards" {
   expect_failures = [var.db_services]
 }
 
+run "the_data_stores_refuse_a_connection_without_tls" {
+  command = plan
+
+  assert {
+    condition     = module.rds.transport_security.force_ssl == "1"
+    error_message = "The parameter group of the instance and its replicas sets rds.force_ssl=1, so a client without TLS is refused."
+  }
+
+  assert {
+    condition     = module.rds.transport_security.proxy_require_tls
+    error_message = "RDS Proxy refuses a client without TLS."
+  }
+
+  assert {
+    condition     = output.valkey.tls
+    error_message = "The serverless cache encrypts every connection in transit."
+  }
+}
+
+run "staging_keeps_the_database_deletion_protection" {
+  command = plan
+
+  variables {
+    environment                = "staging"
+    db_backup_retention_period = 14
+    db_deletion_protection     = false
+  }
+
+  expect_failures = [var.db_deletion_protection]
+}
+
+run "prod_keeps_the_database_deletion_protection" {
+  command = plan
+
+  variables {
+    environment                = "prod"
+    db_backup_retention_period = 35
+    db_deletion_protection     = false
+  }
+
+  expect_failures = [var.db_deletion_protection]
+}
+
+run "dev_may_drop_the_database_deletion_protection" {
+  command = plan
+
+  variables {
+    db_deletion_protection = false
+  }
+
+  assert {
+    condition     = !module.rds.deletion_protection
+    error_message = "A disposable environment may delete its instance."
+  }
+}
+
 # Tokens and API calls of a deployed environment travel over TLS; only local runs on plain http.
 run "the_backup_retention_reaches_the_instance" {
   command = plan

@@ -35,6 +35,11 @@ run "plans_with_the_environment_values" {
   }
 
   assert {
+    condition     = output.fargate_environment["DB_SSL"] == "true" && output.fargate_environment["NODE_EXTRA_CA_CERTS"] == "/app/rds-ca-bundle.pem" && output.lambda_environment["NODE_EXTRA_CA_CERTS"] == "/var/task/rds-ca-bundle.pem"
+    error_message = "Every service reaches the database over TLS and trusts the RDS CA its image or Lambda package carries."
+  }
+
+  assert {
     condition = (
       output.migrate_task.environment["DB_USER"] == "${var.service_name}_owner" &&
       !contains(keys(output.migrate_task.environment), "DB_READER_USER") &&

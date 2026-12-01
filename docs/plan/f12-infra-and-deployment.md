@@ -327,7 +327,7 @@ Verdict question 10 (lint green on `main`) is settled: `ci-ok` requires lint, an
 
 #### C3 Valkey cluster mode (ADR 0050, ADR 0021)
 
-- **Status.** Next.
+- **Status.** Merged in #60.
 - **Scope.**
   - `VALKEY_CLUSTER` in the Valkey config: with `true`, an `iovalkey` `Cluster` client with TLS and a fresh IAM token on every node connection; dedicated cluster subscribers for the directory channel and the real-time fan-out.
   - An audit of every multi-key command and Lua script: one slot through a hash tag, every key passed in `KEYS`, no keyspace scan.
@@ -350,7 +350,7 @@ Verdict question 10 (lint green on `main`) is settled: `ci-ok` requires lint, an
 
 #### C4 TLS to the data stores (ADR 0046, ADR 0050)
 
-- **Status.** Pending.
+- **Status.** Next.
 - **Scope.**
   - I-20: `rds.force_ssl=1` in the parameter group; the cache module asserts transit encryption; the config schemas reject `DB_SSL=false` and `VALKEY_TLS=false` outside `local`.
   - Carried from F12-9: the image and the Lambda package carry the RDS CA bundle, and `service-base` sets `NODE_EXTRA_CA_CERTS`.
@@ -360,6 +360,12 @@ Verdict question 10 (lint green on `main`) is settled: `ci-ok` requires lint, an
 - **Acceptance.** `data` stack tests assert `rds.force_ssl=1` and transit encryption per environment, and deletion protection in `staging` and `prod`. A config test per service rejects both variables as `false` outside `local`. The simulated deploy passes with TLS on, and its probe without TLS is refused by the primary, the replica and Valkey. `artifact-smoke` finds the bundle in the image and in the Lambda package; a `service-base` test asserts `NODE_EXTRA_CA_CERTS`.
 - **Guard.** Those tests; the TLS probe of the simulated deploy.
 - **Real AWS.** The real RDS chain on the proxy and on a replica is checked only in a real account.
+- **Result (2026-12-01).**
+  - Verify first. The `rds-postgres` parameter group already set `rds.force_ssl=1` and RDS Proxy already required TLS, so that part of I-20 was a reading gap: the module now reports both, and the `data` tests assert them, with the transit encryption of the cache, in every environment. The code defaults were real: `DB_SSL` and `VALKEY_TLS` defaulted to `false` and nothing refused them outside `local`. `DeployedFlag` in `@platform/config` now makes the database and Valkey sections refuse them (and a plain `redis://` URL) whenever `DEPLOY_ENVIRONMENT` is not `local`, and `PlainDataStores` gives each service a config test over its `dev`, `staging` and `prod` values.
+  - TLS on the emulator found a real defect: in replication mode TypeORM reads TLS from each node, not from the data source, so `DB_SSL=true` never reached a connection and the emulator primary refused the migrate task. Every node of `PostgresDataSourceFactory` now carries `DB_SSL`, with a unit test.
+  - The RDS CA bundle that `README.md` described as committed was not in git: `fetch-rds-ca-bundle.sh` wrote it, it is committed next to the bootstrap handler, the image and the Lambda package copy it, and `service-base` sets `NODE_EXTRA_CA_CERTS` to `/app/rds-ca-bundle.pem` on Fargate and `/var/task/rds-ca-bundle.pem` on Lambda. `artifact-smoke` requires the bundle in the package and checks that Node loads it from both paths.
+  - Emulator. The full profile creates a CA and a server certificate in its state folder; the primary and the replica reject every TCP connection without TLS in `pg_hba.conf`, the replica clones over verified TLS, and the cluster nodes listen on their TLS port only, the cluster bus included (it needs a client certificate between nodes). `runtime.json` lost `DB_SSL` and `VALKEY_TLS` and points `NODE_EXTRA_CA_CERTS` at the emulator CA, which every service container and Lambda container mounts. The simulated deploy on the full profile on the Pi passed with TLS on: apply, `deploy-smoke`, the forged identity probe, the TLS probe (`sslmode=disable` refused by the primary and the replica, a plain `PING` refused by each cluster node, and both accepted with TLS and the CA), the rollback, the restore drill and the destroy.
+  - M-20. The OpenObserve bucket is versioned and expires noncurrent versions after `storage_noncurrent_days`; `staging` and `prod` reject `db_deletion_protection = false`, `force_destroy_buckets` and `force_destroy_artifacts`. The HTTP listener of each internal ALB is a resource of its own, so each `AVD-AWS-0054` ignore covers one plain HTTP listener with its reason; `trivy-ignores.test.mjs` fails on an ignore without a reason above it or on an HTTP ignore over a listener that can serve HTTPS or redirect. `rds-postgres`, `cloudfront-waf` and `http-api` have module tests; `tf-validate.mjs` validates a module that needs provider aliases through its tests.
 
 #### C5 Shard registration and emulator fidelity (ADR 0050, ADR 0049)
 

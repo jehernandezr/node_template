@@ -104,3 +104,16 @@ output "alarm_names" {
     aws_cloudwatch_metric_alarm.replica_lag[*].alarm_name,
   )
 }
+
+output "transport_security" {
+  description = "TLS on every connection: force_ssl is the rds.force_ssl value of the parameter group the instance and its replicas use, and proxy_require_tls whether RDS Proxy refuses a client without TLS."
+  value = {
+    force_ssl         = one([for p in aws_db_parameter_group.this.parameter : p.value if p.name == "rds.force_ssl"])
+    proxy_require_tls = aws_db_proxy.this.require_tls
+  }
+}
+
+output "deletion_protection" {
+  description = "Whether the instance and every replica refuse deletion."
+  value       = aws_db_instance.this.deletion_protection && alltrue(aws_db_instance.replica[*].deletion_protection)
+}

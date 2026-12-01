@@ -19,11 +19,15 @@ import { ScriptRunner } from './utils/script-runner.mjs';
 
 const ROOT = resolve(ScriptRunner.scriptsDir, '../../..');
 
-/** Records docker calls and answers them from a script of exit codes; `--output` writes the package entries. */
+/**
+ * Records docker calls and answers them from a script of exit codes and standard errors; `--output` writes the
+ * package entries and, unless told otherwise, the RDS CA bundle.
+ */
 class FakeDocker {
-  constructor(entries, failures = {}) {
-    this.entries = entries;
+  constructor(entries, failures = {}, errors = {}, bundle = true) {
+    this.entries = bundle ? [...entries, ArtifactSmoke.CA_BUNDLE] : entries;
     this.failures = failures;
+    this.errors = errors;
     this.calls = [];
   }
 
@@ -35,13 +39,14 @@ class FakeDocker {
       for (const entry of this.entries) writeFileSync(join(dir, entry), '');
       mkdirSync(join(dir, 'node_modules'));
     }
-    const failing = Object.entries(this.failures).find(([pattern]) =>
-      args.join(' ').includes(pattern),
-    );
+    const matching = (script) =>
+      Object.entries(script).find(([pattern]) =>
+        args.join(' ').includes(pattern),
+      )?.[1];
     return {
-      status: failing === undefined ? 0 : failing[1],
+      status: matching(this.failures) ?? 0,
       stdout: '',
-      stderr: '',
+      stderr: matching(this.errors) ?? '',
     };
   }
 }
@@ -139,6 +144,57 @@ describe('ArtifactSmoke', () => {
     assert.ok(
       !docker.calls.some((call) => call.includes("import('./lambda.mjs')")),
     );
+  });
+
+  it('fails when the Lambda package lacks the RDS CA bundle', () => {
+    const docker = new FakeDocker(
+      new FixedArtifacts().entries(),
+      {},
+      {},
+      false,
+    );
+
+    assert.equal(smokeWith(docker, workDir()).run(), 1);
+    assert.ok(
+      !docker.calls.some((call) => call.includes("import('./lambda.mjs')")),
+    );
+  });
+
+  it('loads the RDS CA bundle in the image and in the Lambda package from the paths service-base names', () => {
+    const docker = new FakeDocker(new FixedArtifacts().entries());
+
+    assert.equal(smokeWith(docker, workDir()).run(), 0);
+
+    const image = docker.calls.find((call) =>
+      call.includes(`NODE_EXTRA_CA_CERTS=${ArtifactSmoke.IMAGE_CA_BUNDLE}`),
+    );
+    assert.ok(image.includes('--entrypoint node unit/tasks:smoke'));
+    const lambda = docker.calls.find((call) =>
+      call.includes("import('./lambda.mjs')"),
+    );
+    assert.ok(
+      lambda.includes(`NODE_EXTRA_CA_CERTS=${ArtifactSmoke.LAMBDA_CA_BUNDLE}`),
+    );
+    const serviceBase = readFileSync(
+      join(ROOT, 'backend/infra/terraform/stacks/service-base/main.tf'),
+      'utf8',
+    );
+    assert.ok(serviceBase.includes(`"${ArtifactSmoke.IMAGE_CA_BUNDLE}"`));
+    assert.ok(serviceBase.includes(`"${ArtifactSmoke.LAMBDA_CA_BUNDLE}"`));
+  });
+
+  it('fails when Node ignores the RDS CA bundle of the image', () => {
+    const docker = new FakeDocker(
+      new FixedArtifacts().entries(),
+      {},
+      {
+        [`NODE_EXTRA_CA_CERTS=${ArtifactSmoke.IMAGE_CA_BUNDLE}`]:
+          'Warning: Ignoring extra certs from `/app/rds-ca-bundle.pem`, load failed',
+      },
+    );
+
+    assert.equal(smokeWith(docker, workDir()).run(), 1);
+    assert.ok(!docker.calls.some((call) => call.includes('--target lambda')));
   });
 
   it('loads the Lambda handler in the Lambda Node.js runtime image, not in the service image', () => {
@@ -300,6 +356,24 @@ describe('service.Dockerfile', () => {
     );
     assert.match(lambda, /COPY backend\/dist\/\$\{SERVICE\}\/ \//);
   });
+
+  it('copies the RDS CA bundle the bootstrap Lambda uses into the image and the Lambda package', () => {
+    const bundle =
+      'backend/infra/terraform/modules/rds-postgres/lambda/db_bootstrap/rds-ca-bundle.pem';
+    const lambda =
+      /^FROM scratch AS lambda$([\s\S]*?)^FROM /m.exec(dockerfile)?.[1] ?? '';
+    const runtime = dockerfile.slice(dockerfile.lastIndexOf('\nFROM '));
+    assert.ok(
+      lambda.includes(`COPY --chmod=0444 ${bundle} /rds-ca-bundle.pem`),
+    );
+    assert.ok(
+      runtime.includes(`COPY --chmod=0444 ${bundle} ./rds-ca-bundle.pem`),
+    );
+    assert.match(
+      readFileSync(join(ROOT, bundle), 'utf8'),
+      /^-----BEGIN CERTIFICATE-----$/m,
+    );
+  });
 });
 
 describe('terraform entry points', () => {
@@ -327,6 +401,7 @@ describe('.dockerignore', () => {
     assert.equal(lines[0], '*');
     assert.deepEqual(lines.filter((line) => line.startsWith('!')).sort(), [
       '!backend/dist/',
+      '!backend/infra/terraform/modules/rds-postgres/lambda/db_bootstrap/rds-ca-bundle.pem',
       '!backend/package.json',
       '!package.json',
       '!pnpm-lock.yaml',

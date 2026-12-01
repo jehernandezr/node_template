@@ -1,3 +1,4 @@
+import { DeployEnvironment } from '@platform/config';
 import { DatabaseAuth } from '../../model/database-auth.enum.js';
 import { databaseConfigSchema } from '../database.config.js';
 
@@ -119,6 +120,50 @@ describe('databaseConfigSchema', () => {
 
       expect(result.success).toBe(false);
       expect(JSON.stringify(result)).not.toContain('database-secret');
+    });
+  });
+
+  describe('when the database is reached without TLS', () => {
+    const base = {
+      DB_USER: 'app',
+      DB_PASSWORD: 'database-secret',
+      DB_CATALOG_NAME: 'svc_catalog',
+    };
+
+    it.each([
+      DeployEnvironment.Dev,
+      DeployEnvironment.Staging,
+      DeployEnvironment.Prod,
+    ])('refuses DB_SSL=false in %s', (environment) => {
+      const result = databaseConfigSchema.safeParse({
+        ...base,
+        DEPLOY_ENVIRONMENT: environment,
+        DB_SSL: 'false',
+      });
+
+      expect(result.error?.issues.map((issue) => issue.path)).toEqual([
+        ['DB_SSL'],
+      ]);
+    });
+
+    it('accepts it locally, where the database has no TLS', () => {
+      expect(
+        databaseConfigSchema.parse({
+          ...base,
+          DEPLOY_ENVIRONMENT: DeployEnvironment.Local,
+          DB_SSL: 'false',
+        }).DB_SSL,
+      ).toBe(false);
+    });
+
+    it('accepts TLS in a deployed environment', () => {
+      expect(
+        databaseConfigSchema.parse({
+          ...base,
+          DEPLOY_ENVIRONMENT: DeployEnvironment.Prod,
+          DB_SSL: 'true',
+        }).DB_SSL,
+      ).toBe(true);
     });
   });
 

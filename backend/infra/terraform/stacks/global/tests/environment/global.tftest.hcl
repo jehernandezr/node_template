@@ -36,6 +36,11 @@ run "plans_with_the_environment_values" {
     condition     = alltrue([for service in var.realtime_services : contains(keys(aws_ecr_repository.service), service)])
     error_message = "Every service of realtime_services is a service of the environment."
   }
+
+  assert {
+    condition     = !contains(["staging", "prod"], var.environment) || (!aws_s3_bucket.artifacts.force_destroy && alltrue([for repository in aws_ecr_repository.service : !repository.force_delete]))
+    error_message = "Staging and prod never delete the artifacts bucket or a repository with its content."
+  }
 }
 
 run "the_pipeline_roles_have_their_trusts_deploy_policy_and_boundary" {

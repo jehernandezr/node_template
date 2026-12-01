@@ -89,6 +89,16 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "storage" {
   }
 }
 
+# A deleted or overwritten object stays as a noncurrent version for storage_noncurrent_days, so a bad compaction or
+# a mistaken delete can be undone; the lifecycle removes it afterwards.
+resource "aws_s3_bucket_versioning" "storage" {
+  bucket = aws_s3_bucket.storage.id
+
+  versioning_configuration {
+    status = "Enabled"
+  }
+}
+
 resource "aws_s3_bucket_lifecycle_configuration" "storage" {
   bucket = aws_s3_bucket.storage.id
 
@@ -102,6 +112,23 @@ resource "aws_s3_bucket_lifecycle_configuration" "storage" {
       days_after_initiation = 7
     }
   }
+
+  rule {
+    id     = "expire-noncurrent-versions"
+    status = "Enabled"
+
+    filter {}
+
+    noncurrent_version_expiration {
+      noncurrent_days = var.storage_noncurrent_days
+    }
+
+    expiration {
+      expired_object_delete_marker = true
+    }
+  }
+
+  depends_on = [aws_s3_bucket_versioning.storage]
 }
 
 resource "aws_s3_bucket_policy" "storage" {
@@ -468,17 +495,32 @@ resource "aws_lb_target_group" "this" {
   tags = merge(var.tags, { Name = local.name })
 }
 
+resource "aws_lb_listener" "internal_https" {
+  count = local.tls_internal ? local.internal_alb : 0
+
+  load_balancer_arn = aws_lb.internal[0].arn
+  port              = 443
+  protocol          = "HTTPS"
+  ssl_policy        = "ELBSecurityPolicy-TLS13-1-2-Res-2021-06"
+  certificate_arn   = var.internal_alb_certificate_arn
+
+  default_action {
+    type             = "forward"
+    target_group_arn = aws_lb_target_group.this.arn
+  }
+
+  tags = var.tags
+}
+
 # Without internal_alb_certificate_arn the internal ALB serves HTTP inside the VPC only: it is not
 # internet facing and its security group admits only the VPC CIDR.
 # trivy:ignore:AVD-AWS-0054
 resource "aws_lb_listener" "internal" {
-  count = local.internal_alb
+  count = local.tls_internal ? 0 : local.internal_alb
 
   load_balancer_arn = aws_lb.internal[0].arn
-  port              = local.tls_internal ? 443 : 80
-  protocol          = local.tls_internal ? "HTTPS" : "HTTP"
-  ssl_policy        = local.tls_internal ? "ELBSecurityPolicy-TLS13-1-2-Res-2021-06" : null
-  certificate_arn   = var.internal_alb_certificate_arn
+  port              = 80
+  protocol          = "HTTP"
 
   default_action {
     type             = "forward"
@@ -620,7 +662,7 @@ resource "aws_ecs_service" "this" {
 
   tags = merge(var.tags, { Name = local.name })
 
-  depends_on = [aws_efs_mount_target.this, aws_lb_listener.internal, aws_lb_listener_rule.shared]
+  depends_on = [aws_efs_mount_target.this, aws_lb_listener.internal, aws_lb_listener.internal_https, aws_lb_listener_rule.shared]
 }
 
 moved {

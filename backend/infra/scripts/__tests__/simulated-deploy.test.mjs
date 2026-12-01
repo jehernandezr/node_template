@@ -13,6 +13,7 @@ import { join, resolve } from 'node:path';
 import { after, describe, it } from 'node:test';
 import {
   ContainerEngine,
+  EmulatorCertificates,
   EmulatorEndpoints,
   EmulatorStack,
 } from '../emulator.mjs';
@@ -139,8 +140,9 @@ const serviceOutputs = (service) =>
 /**
  * Records every command and answers like the emulator: outputs of the stack the last init chose, an empty signing
  * key secret until the signing-keys task ran, image ids, a copied image folder, a function URL once created, a
- * traces stream, the change count of a plan, and for a forged Lattice identity 404 from the gateway, 200 from the
- * Lattice target port of the probe (or `latticeAnswer`) and 401 from every other entry.
+ * traces stream, the change count of a plan, for a forged Lattice identity 404 from the gateway, 200 from the
+ * Lattice target port of the probe (or `latticeAnswer`) and 401 from every other entry, and a refusal for every
+ * connection to a data store without TLS (unless `plainAccepted`).
  */
 class FakeCommands {
   constructor(options = {}) {
@@ -152,6 +154,16 @@ class FakeCommands {
     this.urls = new Set();
     this.forgedAnswer = options.forgedAnswer;
     this.latticeAnswer = options.latticeAnswer ?? '200';
+    this.plainAccepted = options.plainAccepted ?? false;
+  }
+
+  static plain(line) {
+    return (
+      line.includes('sslmode=disable') ||
+      (line.includes('valkey-cli') &&
+        line.includes('ping | grep') &&
+        !line.includes('--tls'))
+    );
   }
 
   run(command, args, options = {}) {
@@ -164,6 +176,7 @@ class FakeCommands {
     });
     if (this.failing.some((pattern) => line.includes(pattern)))
       return answer('', 1);
+    if (FakeCommands.plain(line)) return answer('', this.plainAccepted ? 0 : 1);
     if (line.includes('deploy-aws.sh') && options.env?.TF_LOG_PATH) {
       writeFileSync(
         options.env.TF_LOG_PATH,
@@ -391,6 +404,10 @@ describe('SimulatedDeploy', () => {
     assert.deepEqual(request.passwords, { tasks_app: 'from-the-user-secret' });
     assert.equal(request.master.username, 'platform');
     assert.equal(
+      request.ca_file,
+      join(workDir, EmulatorCertificates.FOLDER, EmulatorCertificates.CA),
+    );
+    assert.equal(
       readdirSync(workDir, { recursive: true }).some((name) =>
         String(name).endsWith('db-bootstrap.json'),
       ),
@@ -601,6 +618,84 @@ describe('SimulatedDeploy', () => {
       commands.index('jest --config') <
         commands.index('x-amzn-lattice-identity'),
     );
+  });
+
+  it('probes TLS on the primary, the replica and every cluster node after the forged identity', () => {
+    const commands = new FakeCommands();
+    const { deploy, lines } = deployWith(commands);
+
+    assert.equal(deploy.run(), 0);
+
+    for (const host of ['postgres', 'postgres-replica']) {
+      for (const mode of ['disable', 'verify-full']) {
+        assert.ok(
+          commands
+            .lines()
+            .some(
+              (line) =>
+                line.includes(`host=${host} `) &&
+                line.includes(`sslmode=${mode}`),
+            ),
+          `${host} ${mode}`,
+        );
+      }
+    }
+    for (const node of [
+      'valkey-cluster-1',
+      'valkey-cluster-2',
+      'valkey-cluster-3',
+    ]) {
+      assert.equal(
+        commands
+          .lines()
+          .filter((line) => line.includes(`-h ${node} -p 6379 ping`)).length,
+        2,
+        node,
+      );
+    }
+    assert.ok(
+      commands.index('x-amzn-lattice-identity') <
+        commands.index('sslmode=disable'),
+    );
+    assert.ok(
+      lines.some((line) => line.includes('refuse a connection without TLS')),
+    );
+  });
+
+  it('fails when a data store accepts a connection without TLS', () => {
+    const commands = new FakeCommands({ plainAccepted: true });
+    const { deploy, lines } = deployWith(commands);
+
+    assert.equal(deploy.run(), 1);
+    assert.ok(
+      lines.some((line) =>
+        line.includes('postgres-replica accepted a connection without TLS'),
+      ),
+    );
+    assert.ok(
+      lines.some((line) =>
+        line.includes('valkey-cluster-3 answered a PING without TLS'),
+      ),
+    );
+  });
+
+  it('mounts the emulator CA where NODE_EXTRA_CA_CERTS points in every service and one-off container', () => {
+    const commands = new FakeCommands();
+    const { deploy, workDir } = deployWith(commands);
+
+    assert.equal(deploy.run(), 0);
+
+    const mount = `-v ${join(workDir, 'tls', 'ca.pem')}:/emulator/tls/ca.pem:ro`;
+    const containers = commands
+      .lines()
+      .filter(
+        (line) =>
+          / run (-d|--rm) /.test(line) &&
+          line.includes('--env-file') &&
+          !line.includes('nt-emulator-gateway'),
+      );
+    assert.ok(containers.length > SERVICES.length);
+    for (const line of containers) assert.ok(line.includes(mount), line);
   });
 
   it('records the AWS calls of every stack apply and destroy in the actions file, with the provider log at debug', () => {
@@ -872,7 +967,8 @@ describe('EmulatorRuntimeEnvironment', () => {
     assert.equal(values.DB_AUTH, 'iam');
     assert.equal(values.DB_USER, 'tasks_app');
     assert.equal(values.DB_READER_USER, 'tasks_reader');
-    assert.equal(values.DB_SSL, 'false');
+    assert.equal(values.DB_SSL, 'true');
+    assert.equal(values.NODE_EXTRA_CA_CERTS, '/emulator/tls/ca.pem');
     assert.equal(values.DB_PASSWORD, undefined);
     assert.deepEqual(JSON.parse(values.DB_INSTANCES), {
       main: {
@@ -891,7 +987,7 @@ describe('EmulatorRuntimeEnvironment', () => {
     });
     assert.equal(values.AWS_ENDPOINT_URL_SQS, 'http://localstack:4566');
     assert.equal(values.AWS_ENDPOINT_URL, undefined);
-    assert.equal(values.VALKEY_TLS, 'false');
+    assert.equal(values.VALKEY_TLS, 'true');
     assert.equal(values.VALKEY_USER, undefined);
   });
 
@@ -917,6 +1013,29 @@ describe('EmulatorRuntimeEnvironment', () => {
     }
   });
 
+  it('keeps TLS to PostgreSQL and Valkey as service-base sets it and only trusts the emulator CA instead', () => {
+    const settings = JSON.parse(
+      readFileSync(join(ROOT, 'backend/infra/emulator/runtime.json'), 'utf8'),
+    );
+    const override = readFileSync(
+      join(
+        ROOT,
+        'backend/infra/emulator/terraform/modules/valkey/emulator_override.tf',
+      ),
+      'utf8',
+    );
+
+    for (const name of ['DB_SSL', 'VALKEY_TLS']) {
+      assert.equal(settings.environment[name], undefined, name);
+      assert.ok(!settings.removed.includes(name), name);
+    }
+    assert.equal(
+      settings.environment.NODE_EXTRA_CA_CERTS,
+      EmulatorCertificates.containerCa(),
+    );
+    assert.match(override, /output "tls" \{\n {2}value = true\n\}/);
+  });
+
   it('fails on a database endpoint the data stack does not output', () => {
     assert.throws(
       () =>
@@ -939,7 +1058,8 @@ describe('EmulatorRuntimeEnvironment', () => {
       assert.equal(values[name], undefined);
     }
     assert.equal(values.SECRETS_MAP, '{}');
-    assert.equal(values.DB_SSL, 'false');
+    assert.equal(values.DB_SSL, 'true');
+    assert.equal(values.NODE_EXTRA_CA_CERTS, '/emulator/tls/ca.pem');
   });
 
   it('gives the Lattice probe the deployed internal call settings and a Lattice target port', () => {
@@ -949,7 +1069,7 @@ describe('EmulatorRuntimeEnvironment', () => {
     assert.equal(values.INTERNAL_API_ROLE_PREFIX, 'node-template-dev');
     assert.equal(values.LATTICE_PORT, '3001');
     assert.equal(values.INTERNAL_API_SIGNER, 'hmac');
-    assert.equal(values.DB_SSL, 'false');
+    assert.equal(values.DB_SSL, 'true');
   });
 
   it('fails when the service-base outputs no setting the Lattice probe keeps', () => {

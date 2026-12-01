@@ -80,9 +80,14 @@ variable "db_read_replica_count" {
 }
 
 variable "db_deletion_protection" {
-  description = "Deletion protection for the RDS instance."
+  description = "Deletion protection for the RDS instance and its replicas. Staging and prod always keep it on."
   type        = bool
   default     = true
+
+  validation {
+    condition     = var.db_deletion_protection || !contains(["staging", "prod"], var.environment)
+    error_message = "db_deletion_protection must be true in staging and prod."
+  }
 }
 
 variable "db_backup_retention_period" {

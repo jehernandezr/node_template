@@ -16,8 +16,10 @@ type DriverClientClass = new (config: object) => object;
  * Creates the PostgreSQL `DataSource` of a logical database with read replicas. `synchronize`
  * is always off and migrations never run on their own: `ShardedMigrationRunner` applies them. The password is a
  * function the pool calls on every new connection, so each one gets a fresh token from `DatabaseTokenProvider`. The
- * primary connects as `DB_USER`; the replicas as `DB_READER_USER` when it is set. A connection that does not reach
- * its node within `DB_CONNECT_TIMEOUT_MS` fails, so an unreachable shard never holds its caller. That deadline bounds
+ * primary connects as `DB_USER`; the replicas as `DB_READER_USER` when it is set. With `DB_SSL` every node connects
+ * over TLS: in replication mode TypeORM reads TLS from the settings of each node, never from the data source. A
+ * connection that does not reach its node within `DB_CONNECT_TIMEOUT_MS` fails, so an unreachable shard never holds
+ * its caller. That deadline bounds
  * only opening a connection: a query that waits for a free client of a full pool keeps waiting, bounded by the
  * statements ahead of it.
  */
@@ -48,6 +50,7 @@ export class PostgresDataSourceFactory extends DataSourceFactory {
       password: () =>
         this.tokens.token({ host: endpoint.host, port: endpoint.port, user }),
       database: target.database,
+      ssl: this.settings.DB_SSL,
     });
     const writer = this.settings.DB_USER;
     const reader = this.settings.DB_READER_USER ?? writer;
@@ -63,7 +66,6 @@ export class PostgresDataSourceFactory extends DataSourceFactory {
             ? endpoints.replicas.map((replica) => credentials(replica, reader))
             : [credentials(endpoints.primary, writer)],
       },
-      ssl: this.settings.DB_SSL,
       poolSize: this.settings.DB_POOL_MAX,
       extra,
       entities: [

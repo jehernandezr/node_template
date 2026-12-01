@@ -1,4 +1,11 @@
-import { ConfigSection, envBoolean, envNumber, secret } from '@platform/config';
+import {
+  ConfigSection,
+  DeployEnvironment,
+  DeployedFlag,
+  envBoolean,
+  envNumber,
+  secret,
+} from '@platform/config';
 import { z } from 'zod';
 import { DatabaseAuth } from '../model/database-auth.enum.js';
 
@@ -29,8 +36,15 @@ const instancesSchema = z
     }
   });
 
+/** RDS Proxy and the replicas refuse a connection without TLS, so only `local` may turn it off. */
+const SSL = new DeployedFlag('DB_SSL');
+
 export const databaseConfigSchema = z
   .object({
+    /** Deployed environment, read so a deployed service cannot reach the database without TLS. */
+    DEPLOY_ENVIRONMENT: z
+      .enum(DeployEnvironment)
+      .default(DeployEnvironment.Local),
     /** `password` presents `DB_PASSWORD`; `iam` signs a fresh token per connection (ADR 0041). */
     DB_AUTH: z.enum(DatabaseAuth).default(DatabaseAuth.Password),
     /** User of the primary: the service's app role, or its owner role in the migrate task. */
@@ -51,6 +65,7 @@ export const databaseConfigSchema = z
     DB_INSTANCES: instancesSchema,
   })
   .superRefine((settings, ctx) => {
+    SSL.check(settings.DEPLOY_ENVIRONMENT, settings.DB_SSL, ctx);
     if (
       settings.DB_AUTH === DatabaseAuth.Password &&
       settings.DB_PASSWORD === undefined

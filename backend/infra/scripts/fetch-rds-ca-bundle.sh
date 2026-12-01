@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Downloads the public RDS CA bundle next to the handler of the bootstrap Lambda, which
-# uses it to verify the certificate of the instance. It runs once and the file is
-# committed to git; run it again when AWS publishes new CAs.
+# uses it to verify the certificate of the instance. The service image and the Lambda package
+# copy the same file, and the services trust it through NODE_EXTRA_CA_CERTS. It runs once and
+# the file is committed to git; run it again when AWS publishes new CAs.
 #   backend/infra/scripts/fetch-rds-ca-bundle.sh
 set -euo pipefail
 
@@ -22,6 +23,7 @@ if command -v openssl >/dev/null; then
   openssl crl2pkcs7 -nocrl -certfile "$TMP" >/dev/null
 fi
 
+chmod 0644 "$TMP"
 mv "$TMP" "$TARGET"
 trap - EXIT
 echo "RDS bundle with $count certificates in $TARGET"

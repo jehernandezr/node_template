@@ -177,6 +177,17 @@ variable "storage_force_destroy" {
   default     = false
 }
 
+variable "storage_noncurrent_days" {
+  description = "Days the storage bucket keeps a deleted or overwritten object as a noncurrent version before the lifecycle removes it."
+  type        = number
+  default     = 30
+
+  validation {
+    condition     = var.storage_noncurrent_days >= 1
+    error_message = "storage_noncurrent_days must be at least 1."
+  }
+}
+
 variable "exec_kms_key_arn" {
   description = "KMS key of the ECS Exec sessions of the cluster (kms_key_arn output of ecs-cluster). Null allows any key of the account."
   type        = string

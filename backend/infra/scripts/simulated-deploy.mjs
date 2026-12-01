@@ -10,9 +10,11 @@ import { dirname, join } from 'node:path';
 import { ArtifactSmoke, SmokeEnvironment } from './artifact-smoke.mjs';
 import { DeployActions, ProviderLogCalls } from './aws-actions.mjs';
 import {
+  EmulatorCertificates,
   EmulatorEndpoints,
   EmulatorStack,
   EmulatorTerraform,
+  EmulatorTlsProbe,
 } from './emulator.mjs';
 import { SmokeAccountGenerator } from './smoke-account.mjs';
 
@@ -232,8 +234,9 @@ export class EmulatorRuntimeEnvironment {
  * bootstrap handler run right after the data stack, then the five services on the emulator data plane, configured
  * from their service-base outputs, with the signing-keys, migrate and seed one-off containers. The containers stand
  * for the Fargate tasks and LocalStack runs the Lambda functions from the package of the same image. After a second
- * plan that must change nothing, the deploy-smoke suite runs through a gateway that routes like the edge, and spans
- * must reach OpenObserve. Then a rollback rehearsal (a newer image, then the previous digest again) and a restore
+ * plan that must change nothing, the deploy-smoke suite runs through a gateway that routes like the edge, the
+ * PostgreSQL primary, its replica and the Valkey cluster must refuse a connection without TLS, and spans must reach
+ * OpenObserve. The services reach the data stores over TLS and trust the emulator CA, which every container mounts. Then a rollback rehearsal (a newer image, then the previous digest again) and a restore
  * drill (dump, drop and restore every service database), each followed by the suite, and the destroy of every stack.
  * It never reaches AWS: the AWS variables point at the emulator, and no profile or shared credentials file is read.
  * It removes its containers, the images it built and, unless kept, the emulator project with its volumes, even on
@@ -385,13 +388,14 @@ export class SimulatedDeploy {
       this.expectNoChanges();
       this.runSuite('first deploy');
       this.expectForgedIdentityRefused();
+      this.expectPlainConnectionsRefused();
       this.expectTraces();
       this.rollBack();
       this.restoreDrill();
       this.destroyAll();
       this.writeRecordedActions(true);
       this.log(
-        'The simulated deploy passed: apply, no-op plan, smoke, traces, rollback, restore drill and destroy.',
+        'The simulated deploy passed: apply, no-op plan, smoke, TLS probe, traces, rollback, restore drill and destroy.',
       );
       return 0;
     } catch (error) {
@@ -520,6 +524,7 @@ export class SimulatedDeploy {
         event,
         host: EmulatorEndpoints.HOST,
         port: this.stack.ports().postgres,
+        ca_file: this.stack.certificates.file(EmulatorCertificates.CA),
         master: {
           username: EmulatorStack.DATABASE_USER,
           password: this.stack.databasePassword(),
@@ -1013,11 +1018,39 @@ export class SimulatedDeploy {
       '--label',
       `${SimulatedDeploy.LABEL}=one-off`,
       ...this.memoryLimit(),
+      ...this.caMount(),
       '--env-file',
       file,
       this.image(service, release),
       ...command,
     ]);
+  }
+
+  /**
+   * The mount of the emulator CA at the path `NODE_EXTRA_CA_CERTS` names, so a service trusts the TLS of the data
+   * stores as it trusts the RDS bundle in AWS.
+   * @returns {string[]} The engine arguments.
+   */
+  caMount() {
+    return [
+      '-v',
+      `${this.stack.certificates.file(EmulatorCertificates.CA)}:${EmulatorCertificates.containerCa()}:ro`,
+    ];
+  }
+
+  /**
+   * Requires that the PostgreSQL primary, its replica and every Valkey cluster node refuse a connection without TLS
+   * and accept one with it (ADR 0050).
+   * @throws Error naming each data store that accepted plain text or refused TLS.
+   */
+  expectPlainConnectionsRefused() {
+    const problems = new EmulatorTlsProbe(this.stack).problems();
+    if (problems.length > 0) {
+      throw new Error(`the TLS probe failed: ${problems.join('; ')}`);
+    }
+    this.log(
+      'The PostgreSQL primary, its replica and the Valkey cluster refuse a connection without TLS.',
+    );
   }
 
   /**
@@ -1171,6 +1204,7 @@ export class SimulatedDeploy {
       '--label',
       `${SimulatedDeploy.LABEL}=runtime`,
       ...this.memoryLimit(),
+      ...this.caMount(),
       '--env-file',
       join(this.envDir, `${envFile}.env`),
       this.image(service, release),

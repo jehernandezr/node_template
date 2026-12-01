@@ -1,20 +1,24 @@
 import assert from 'node:assert/strict';
 import {
   existsSync,
+  mkdirSync,
   mkdtempSync,
   readFileSync,
   rmSync,
   statSync,
+  writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { after, describe, it } from 'node:test';
 import {
   ContainerEngine,
+  EmulatorCertificates,
   EmulatorCoverage,
   EmulatorEndpoints,
   EmulatorStack,
   EmulatorTerraform,
+  EmulatorTlsProbe,
 } from '../emulator.mjs';
 import { SimulatedDeploy } from '../simulated-deploy.mjs';
 import { ScriptRunner } from './utils/script-runner.mjs';
@@ -628,5 +632,263 @@ describe('EmulatorCoverage', () => {
     ]) {
       assert.ok(emulated.includes(type), type);
     }
+  });
+});
+
+describe('EmulatorCertificates', () => {
+  it('creates a CA and a server certificate for every data store host, with keys only the containers read', () => {
+    const commands = new FakeCommands();
+    const stateDir = folder();
+    const certificates = new EmulatorCertificates({
+      stateDir,
+      runner: commands,
+    });
+
+    certificates.ensure();
+
+    const dir = join(stateDir, EmulatorCertificates.FOLDER);
+    assert.equal(statSync(dir).mode & 0o077, 0);
+    assert.equal(
+      statSync(join(dir, EmulatorCertificates.CA_KEY)).mode & 0o077,
+      0,
+    );
+    assert.equal(
+      statSync(join(dir, EmulatorCertificates.SERVER_KEY)).mode & 0o777,
+      0o644,
+    );
+    const calls = commands.lines();
+    assert.equal(calls.length, 3);
+    assert.match(
+      calls[0],
+      /^openssl req -x509 -new -key \S+ca\.key -out \S+ca\.pem /,
+    );
+    assert.match(calls[0], /basicConstraints=critical,CA:TRUE/);
+    assert.match(
+      calls[2],
+      /^openssl x509 -req .* -CA \S+ca\.pem -CAkey \S+ca\.key /,
+    );
+    const extensions = readFileSync(
+      join(dir, EmulatorCertificates.EXTENSIONS),
+      'utf8',
+    );
+    for (const host of [
+      'postgres',
+      'postgres-replica',
+      'valkey-cluster-1',
+      'valkey-cluster-2',
+      'valkey-cluster-3',
+    ]) {
+      assert.ok(extensions.includes(`DNS:${host}`), host);
+    }
+    assert.match(extensions, /IP:127\.0\.0\.1/);
+    assert.match(extensions, /^extendedKeyUsage=serverAuth,clientAuth$/m);
+    assert.match(extensions, /^authorityKeyIdentifier=keyid,issuer$/m);
+  });
+
+  it('keeps the material a state folder already holds', () => {
+    const commands = new FakeCommands();
+    const stateDir = folder();
+    const dir = join(stateDir, EmulatorCertificates.FOLDER);
+    mkdirSync(dir);
+    writeFileSync(join(dir, EmulatorCertificates.CA), 'ca');
+    writeFileSync(join(dir, EmulatorCertificates.SERVER), 'server');
+
+    new EmulatorCertificates({ stateDir, runner: commands }).ensure();
+
+    assert.deepEqual(commands.lines(), []);
+    assert.equal(
+      readFileSync(join(dir, EmulatorCertificates.CA), 'utf8'),
+      'ca',
+    );
+  });
+
+  it('fails when openssl fails', () => {
+    const commands = new FakeCommands([['openssl x509', 1]]);
+
+    assert.throws(
+      () =>
+        new EmulatorCertificates({
+          stateDir: folder(),
+          runner: commands,
+        }).ensure(),
+      /openssl x509 failed/,
+    );
+  });
+
+  it('is created when the full profile starts, and never for the light one', () => {
+    const commands = new FakeCommands();
+
+    stackWith(commands).up();
+    assert.ok(!commands.lines().some((line) => line.startsWith('openssl ')));
+
+    const full = stackWith(commands, {}, EmulatorStack.FULL);
+    full.up();
+    const lines = commands.lines();
+    assert.ok(
+      lines.findIndex((line) => line.startsWith('openssl ')) <
+        lines.findIndex((line) => line.includes('full.compose.yml up -d')),
+    );
+    const env = commands.calls.find((call) =>
+      call.line.includes('full.compose.yml up -d'),
+    ).options.env;
+    assert.equal(
+      env.EMULATOR_TLS_DIR,
+      join(full.stateDir, EmulatorCertificates.FOLDER),
+    );
+  });
+});
+
+/** Answers like the full profile: every plain connection refused, every TLS one accepted, unless told otherwise. */
+class TlsCommands extends FakeCommands {
+  static plain(line) {
+    return (
+      line.includes('sslmode=disable') ||
+      (line.includes('valkey-cli') && !line.includes('--tls'))
+    );
+  }
+
+  constructor(accepts = () => false, refuses = () => false) {
+    super();
+    this.accepts = accepts;
+    this.refuses = refuses;
+  }
+
+  run(command, args, options = {}) {
+    const line = [command, ...args].join(' ');
+    this.calls.push({ line, options });
+    if (TlsCommands.plain(line))
+      return { status: this.accepts(line) ? 0 : 1, stdout: '', stderr: '' };
+    return { status: this.refuses(line) ? 1 : 0, stdout: '', stderr: '' };
+  }
+}
+
+describe('EmulatorTlsProbe', () => {
+  it('passes when every data store refuses plain text and accepts TLS with the emulator CA', () => {
+    const commands = new TlsCommands();
+    const probe = new EmulatorTlsProbe(
+      stackWith(commands, {}, EmulatorStack.FULL),
+    );
+
+    assert.deepEqual(probe.problems(), []);
+    const lines = commands.lines();
+    for (const host of ['postgres', 'postgres-replica']) {
+      assert.ok(
+        lines.some(
+          (line) =>
+            line.includes(`host=${host} `) &&
+            line.includes('sslmode=verify-full') &&
+            line.includes(`sslrootcert=${EmulatorCertificates.containerCa()}`),
+        ),
+        host,
+      );
+    }
+    assert.ok(
+      lines.some((line) =>
+        line.includes(
+          `valkey-cli --tls --cacert ${EmulatorCertificates.containerCa()} -h valkey-cluster-2`,
+        ),
+      ),
+    );
+    assert.ok(
+      lines
+        .filter((line) => line.includes('psql'))
+        .every((line) => line.includes('PGPASSWORD="$POSTGRES_PASSWORD" psql')),
+    );
+  });
+
+  it('names a data store that accepts plain text or refuses TLS', () => {
+    const commands = new TlsCommands(
+      (line) => line.includes('host=postgres-replica '),
+      (line) => line.includes('--tls') && line.includes('valkey-cluster-3'),
+    );
+    const probe = new EmulatorTlsProbe(
+      stackWith(commands, {}, EmulatorStack.FULL),
+    );
+
+    assert.deepEqual(probe.problems(), [
+      'postgres-replica accepted a connection without TLS',
+      'valkey-cluster-3 did not answer a PING over TLS',
+    ]);
+  });
+});
+
+describe('the TLS of the full profile', () => {
+  const full = readFileSync(join(ROOT, EmulatorStack.FULL_COMPOSE), 'utf8');
+  const service = (name) =>
+    new RegExp(`^ {2}${name}:[^\\n]*\\n((?: {4}.*\\n|\\n)*)`, 'm').exec(
+      full,
+    )?.[1] ?? '';
+
+  it('serves TLS on the primary and the replica, and refuses every TCP connection without it', () => {
+    assert.match(service('postgres'), /'ssl=on'/);
+    assert.match(service('postgres'), /primary-entrypoint\.sh/);
+    for (const name of ['postgres', 'postgres-replica']) {
+      for (const file of ['ca.pem', 'server.pem', 'server.key']) {
+        assert.ok(
+          service(name).includes(
+            `\${EMULATOR_TLS_DIR:?set by emulator-cli.mjs}/${file}:/emulator/tls/${file}:ro`,
+          ),
+          `${name} ${file}`,
+        );
+      }
+    }
+    const init = readFileSync(
+      join(ROOT, 'backend/infra/emulator/postgres/primary-init.sh'),
+      'utf8',
+    );
+    const rules = [...init.matchAll(/echo "(host\S* [^"]+)"/g)].map(
+      (match) => match[1],
+    );
+    assert.deepEqual(rules.slice(0, 2), [
+      'hostnossl all all all reject',
+      'hostnossl replication all all reject',
+    ]);
+    assert.ok(rules.slice(2).every((rule) => rule.startsWith('hostssl ')));
+    const replica = readFileSync(
+      join(ROOT, 'backend/infra/emulator/postgres/replica-entrypoint.sh'),
+      'utf8',
+    );
+    assert.match(
+      replica,
+      /sslmode=verify-full sslrootcert=\/emulator\/tls\/ca\.pem/,
+    );
+    assert.match(replica, /-c ssl=on/);
+  });
+
+  it('serves the Valkey cluster on its TLS port only, inside the cluster too', () => {
+    const node = service('valkey-cluster-1');
+    for (const flag of [
+      "'--port',\n        '0'",
+      "'--tls-port',\n        '6379'",
+      "'--tls-cluster',\n        'yes'",
+    ]) {
+      assert.ok(node.includes(flag), flag);
+    }
+    for (const name of ['valkey-cluster-2', 'valkey-cluster-3']) {
+      assert.ok(service(name).includes("'--port',\n        '0'"), name);
+    }
+    assert.match(
+      readFileSync(
+        join(ROOT, 'backend/infra/emulator/valkey/cluster-init.sh'),
+        'utf8',
+      ),
+      /valkey-cli --tls --cacert \/emulator\/tls\/ca\.pem/,
+    );
+  });
+
+  it('mounts the CA into the Lambda containers at the path the services trust', () => {
+    const runtime = JSON.parse(
+      readFileSync(join(ROOT, 'backend/infra/emulator/runtime.json'), 'utf8'),
+    );
+
+    assert.ok(
+      full.includes(
+        `LAMBDA_DOCKER_FLAGS: -v \${EMULATOR_TLS_DIR:?set by emulator-cli.mjs}/ca.pem:${EmulatorCertificates.containerCa()}:ro`,
+      ),
+    );
+    assert.equal(
+      runtime.environment.NODE_EXTRA_CA_CERTS,
+      EmulatorCertificates.containerCa(),
+    );
   });
 });

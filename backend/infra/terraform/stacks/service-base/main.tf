@@ -155,10 +155,21 @@ locals {
     },
   )
 
+  # Node trusts the RDS CA only through NODE_EXTRA_CA_CERTS: the image carries the bundle in its working folder and
+  # the Lambda package at its root, which Lambda unpacks into /var/task (artifact-smoke checks both paths).
+  rds_ca_bundle = {
+    fargate = "/app/rds-ca-bundle.pem"
+    lambda  = "/var/task/rds-ca-bundle.pem"
+  }
+
   # Lambda sets AWS_REGION on its own (it is a reserved variable); Fargate does not
   # guarantee it on every platform version.
-  fargate_environment = merge(local.common_environment, { AWS_REGION = var.region })
-  lambda_environment  = merge(local.common_environment, length(local.fargate_secrets) == 0 ? {} : { SECRETS_MAP = jsonencode(local.fargate_secrets) })
+  fargate_environment = merge(local.common_environment, { AWS_REGION = var.region, NODE_EXTRA_CA_CERTS = local.rds_ca_bundle.fargate })
+  lambda_environment = merge(
+    local.common_environment,
+    { NODE_EXTRA_CA_CERTS = local.rds_ca_bundle.lambda },
+    length(local.fargate_secrets) == 0 ? {} : { SECRETS_MAP = jsonencode(local.fargate_secrets) },
+  )
   # Only the migrate task connects as the owner role (ADR 0041); the other one-off tasks and the components run as
   # the app role. The owner may connect only through RDS Proxy, so the migrate task gets no replica and no reader
   # role: its pools and its shard list stay on the primary.

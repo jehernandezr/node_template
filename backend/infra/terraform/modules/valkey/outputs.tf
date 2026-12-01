@@ -19,7 +19,7 @@ output "security_group_id" {
 }
 
 output "tls" {
-  description = "The serverless cache requires TLS on all connections. Clients use rediss://."
+  description = "Transit encryption of the cache: a serverless cache encrypts every connection and refuses one without TLS, so it is always true. Clients connect with TLS."
   value       = true
 }
 

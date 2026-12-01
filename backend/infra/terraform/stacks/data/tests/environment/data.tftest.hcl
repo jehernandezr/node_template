@@ -54,4 +54,14 @@ run "plans_with_the_environment_values" {
     condition     = module.rds.backup_retention_period == { dev = 7, staging = 14, prod = 35 }[var.environment]
     error_message = "The instance keeps automated backups 7 days in dev, 14 in staging and 35 in prod (ADR 0043)."
   }
+
+  assert {
+    condition     = module.rds.transport_security.force_ssl == "1" && module.rds.transport_security.proxy_require_tls && output.valkey.tls
+    error_message = "The instance, its replicas, RDS Proxy and the cache refuse a connection without TLS."
+  }
+
+  assert {
+    condition     = module.rds.deletion_protection || !contains(["staging", "prod"], var.environment)
+    error_message = "The instance and its replicas keep deletion protection in staging and prod."
+  }
 }

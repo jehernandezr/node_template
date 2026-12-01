@@ -63,6 +63,35 @@ function replication(options: unknown): {
 }
 
 describe('PostgresDataSourceFactory', () => {
+  describe('with DB_SSL', () => {
+    it('opens every connection of the primary and of the replicas over TLS', () => {
+      const options = buildFactory(
+        undefined,
+        undefined,
+        settings({ DB_SSL: 'true' }),
+      ).create(SHARD_TARGET, { primary: PRIMARY, replicas: [REPLICA] }).options;
+
+      const { master, slaves } = replication(options) as unknown as {
+        master: { ssl?: boolean };
+        slaves: { ssl?: boolean }[];
+      };
+      expect(master.ssl).toBe(true);
+      expect(slaves.map((slave) => slave.ssl)).toEqual([true]);
+    });
+
+    it('leaves TLS off without it', () => {
+      const options = buildFactory().create(SHARD_TARGET, {
+        primary: PRIMARY,
+        replicas: [],
+      }).options;
+
+      const { master } = replication(options) as unknown as {
+        master: { ssl?: boolean };
+      };
+      expect(master.ssl).toBe(false);
+    });
+  });
+
   describe('when the shard has replicas', () => {
     it('sends writes to the primary and reads to the replicas', () => {
       const dataSource = buildFactory().create(SHARD_TARGET, {

@@ -2,7 +2,10 @@
 # mirrors the data plane of the Terraform instead of one database and one cache: the PostgreSQL primary stands for
 # the RDS instance and its proxy, with logical WAL for tenant moves, and a streaming replica stands for the read
 # replica; a three-node Valkey cluster serves the cluster protocol of the serverless cache; LocalStack runs Lambda
-# functions in containers of the host engine; OpenObserve receives the OTLP export. The simulated deploy runs on it.
+# functions in containers of the host engine; OpenObserve receives the OTLP export. The primary, the replica and the
+# cluster serve TLS only, with the certificate emulator-cli.mjs creates in EMULATOR_TLS_DIR, as RDS Proxy, the
+# replicas and the serverless cache do; the Lambda containers mount its CA where NODE_EXTRA_CA_CERTS points. The
+# simulated deploy runs on it.
 # Its memory limits, with the ten service containers of the simulated deploy at 320 MB each, add up to less than the
 # 2 GB of memory and 4 GB of swap of the smallest host it runs on.
 
@@ -14,6 +17,7 @@ services:
       LAMBDA_RUNTIME_ENVIRONMENT_TIMEOUT: '120'
       LAMBDA_REMOVE_CONTAINERS: '1'
       DOCKER_HOST: unix:///var/run/docker.sock
+      LAMBDA_DOCKER_FLAGS: -v ${EMULATOR_TLS_DIR:?set by emulator-cli.mjs}/ca.pem:/emulator/tls/ca.pem:ro
     volumes:
       - ${EMULATOR_ENGINE_SOCKET:?set by emulator-cli.mjs}:/var/run/docker.sock
     mem_limit: ${EMULATOR_LOCALSTACK_MEMORY:-768m}
@@ -25,6 +29,7 @@ services:
     mem_limit: ${EMULATOR_VALKEY_MEMORY:-128m}
 
   postgres:
+    entrypoint: ['/emulator/primary-entrypoint.sh']
     command:
       [
         'postgres',
@@ -36,9 +41,20 @@ services:
         'max_replication_slots=10',
         '-c',
         'shared_buffers=64MB',
+        '-c',
+        'ssl=on',
+        '-c',
+        'ssl_cert_file=/var/lib/postgresql/tls/server.pem',
+        '-c',
+        'ssl_key_file=/var/lib/postgresql/tls/server.key',
       ]
     volumes:
       - ./postgres/primary-init.sh:/docker-entrypoint-initdb.d/20-primary-init.sh:ro
+      - ./postgres/primary-entrypoint.sh:/emulator/primary-entrypoint.sh:ro
+      - ./postgres/install-tls.sh:/emulator/install-tls.sh:ro
+      - ${EMULATOR_TLS_DIR:?set by emulator-cli.mjs}/ca.pem:/emulator/tls/ca.pem:ro
+      - ${EMULATOR_TLS_DIR:?set by emulator-cli.mjs}/server.pem:/emulator/tls/server.pem:ro
+      - ${EMULATOR_TLS_DIR:?set by emulator-cli.mjs}/server.key:/emulator/tls/server.key:ro
     mem_limit: ${EMULATOR_POSTGRES_MEMORY:-384m}
 
   postgres-replica:
@@ -56,6 +72,10 @@ services:
     volumes:
       - postgres-replica:/var/lib/postgresql/data
       - ./postgres/replica-entrypoint.sh:/emulator/replica-entrypoint.sh:ro
+      - ./postgres/install-tls.sh:/emulator/install-tls.sh:ro
+      - ${EMULATOR_TLS_DIR:?set by emulator-cli.mjs}/ca.pem:/emulator/tls/ca.pem:ro
+      - ${EMULATOR_TLS_DIR:?set by emulator-cli.mjs}/server.pem:/emulator/tls/server.pem:ro
+      - ${EMULATOR_TLS_DIR:?set by emulator-cli.mjs}/server.key:/emulator/tls/server.key:ro
     mem_limit: ${EMULATOR_POSTGRES_REPLICA_MEMORY:-256m}
     healthcheck:
       test: ['CMD', 'pg_isready', '-h', '127.0.0.1', '-U', 'platform']
@@ -75,6 +95,20 @@ services:
         'nodes.conf',
         '--cluster-announce-hostname',
         'valkey-cluster-1',
+        '--port',
+        '0',
+        '--tls-port',
+        '6379',
+        '--tls-cert-file',
+        '/emulator/tls/server.pem',
+        '--tls-key-file',
+        '/emulator/tls/server.key',
+        '--tls-ca-cert-file',
+        '/emulator/tls/ca.pem',
+        '--tls-auth-clients',
+        'no',
+        '--tls-cluster',
+        'yes',
         '--cluster-preferred-endpoint-type',
         'hostname',
         '--save',
@@ -83,8 +117,20 @@ services:
         'no',
       ]
     mem_limit: ${EMULATOR_VALKEY_CLUSTER_MEMORY:-64m}
+    volumes:
+      - ${EMULATOR_TLS_DIR:?set by emulator-cli.mjs}/ca.pem:/emulator/tls/ca.pem:ro
+      - ${EMULATOR_TLS_DIR:?set by emulator-cli.mjs}/server.pem:/emulator/tls/server.pem:ro
+      - ${EMULATOR_TLS_DIR:?set by emulator-cli.mjs}/server.key:/emulator/tls/server.key:ro
     healthcheck:
-      test: ['CMD', 'valkey-cli', 'ping']
+      test:
+        [
+          'CMD',
+          'valkey-cli',
+          '--tls',
+          '--cacert',
+          '/emulator/tls/ca.pem',
+          'ping',
+        ]
       interval: 5s
       timeout: 5s
       retries: 30
@@ -102,6 +148,20 @@ services:
         'nodes.conf',
         '--cluster-announce-hostname',
         'valkey-cluster-2',
+        '--port',
+        '0',
+        '--tls-port',
+        '6379',
+        '--tls-cert-file',
+        '/emulator/tls/server.pem',
+        '--tls-key-file',
+        '/emulator/tls/server.key',
+        '--tls-ca-cert-file',
+        '/emulator/tls/ca.pem',
+        '--tls-auth-clients',
+        'no',
+        '--tls-cluster',
+        'yes',
         '--cluster-preferred-endpoint-type',
         'hostname',
         '--save',
@@ -122,6 +182,20 @@ services:
         'nodes.conf',
         '--cluster-announce-hostname',
         'valkey-cluster-3',
+        '--port',
+        '0',
+        '--tls-port',
+        '6379',
+        '--tls-cert-file',
+        '/emulator/tls/server.pem',
+        '--tls-key-file',
+        '/emulator/tls/server.key',
+        '--tls-ca-cert-file',
+        '/emulator/tls/ca.pem',
+        '--tls-auth-clients',
+        'no',
+        '--tls-cluster',
+        'yes',
         '--cluster-preferred-endpoint-type',
         'hostname',
         '--save',
@@ -135,6 +209,7 @@ services:
     entrypoint: ['/emulator/cluster-init.sh']
     volumes:
       - ./valkey/cluster-init.sh:/emulator/cluster-init.sh:ro
+      - ${EMULATOR_TLS_DIR:?set by emulator-cli.mjs}/ca.pem:/emulator/tls/ca.pem:ro
     restart: 'no'
     networks: [emulator]
 

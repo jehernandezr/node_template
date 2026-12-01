@@ -36,9 +36,10 @@ output "service_databases" {
 }
 
 output "valkey" {
-  description = "Valkey: endpoint, port, cache_name (IAM token host), kms_key_arn, user_names and connect_resource_arns (per service)."
+  description = "Valkey: endpoint, port, tls (transit encryption), cache_name (IAM token host), kms_key_arn, user_names and connect_resource_arns (per service)."
   value = {
     endpoint              = module.valkey.endpoint
+    tls                   = module.valkey.tls
     cache_name            = module.valkey.cache_name
     port                  = module.valkey.port
     kms_key_arn           = module.valkey.kms_key_arn

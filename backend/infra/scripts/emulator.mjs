@@ -1,4 +1,4 @@
-import { randomBytes } from 'node:crypto';
+import { generateKeyPairSync, randomBytes } from 'node:crypto';
 import {
   cpSync,
   existsSync,
@@ -283,6 +283,276 @@ export class EmulatorEndpoints {
 }
 
 /**
+ * The TLS material of the full profile, kept in the state folder: a certificate authority the emulator creates once
+ * and one server certificate it signs for every data store host, so the PostgreSQL primary, its replica and the
+ * Valkey cluster serve TLS as RDS Proxy, the replicas and the serverless cache do. Node writes the keys and `openssl`
+ * signs the certificates. The containers read the files at `CONTAINER_DIR`, and the services trust the CA through
+ * `NODE_EXTRA_CA_CERTS`, the variable that carries the RDS bundle in AWS.
+ */
+export class EmulatorCertificates {
+  static FOLDER = 'tls';
+  static CONTAINER_DIR = '/emulator/tls';
+  static CA = 'ca.pem';
+  static CA_KEY = 'ca.key';
+  static SERVER = 'server.pem';
+  static SERVER_KEY = 'server.key';
+  static REQUEST = 'server.csr';
+  static EXTENSIONS = 'server.ext';
+  static DAYS = '825';
+  static KEY_BITS = 2048;
+  static HOSTS = [
+    'postgres',
+    'postgres-replica',
+    'valkey-cluster-1',
+    'valkey-cluster-2',
+    'valkey-cluster-3',
+    'localhost',
+  ];
+  static ADDRESSES = ['127.0.0.1'];
+
+  /**
+   * @param {{ stateDir: string, runner: import('./artifact-smoke.mjs').CommandRunner }} options The state folder of
+   *   the emulator and how to run `openssl`.
+   */
+  constructor(options) {
+    this.dir = join(options.stateDir, EmulatorCertificates.FOLDER);
+    this.runner = options.runner;
+  }
+
+  /**
+   * The path of a file of the material on this host.
+   * @param {string} name One of `CA`, `SERVER` or `SERVER_KEY`.
+   * @returns {string} Absolute path.
+   */
+  file(name) {
+    return join(this.dir, name);
+  }
+
+  /**
+   * The path of the CA certificate inside a container that mounts the material.
+   * @returns {string} Absolute path.
+   */
+  static containerCa() {
+    return `${EmulatorCertificates.CONTAINER_DIR}/${EmulatorCertificates.CA}`;
+  }
+
+  /**
+   * Creates the CA and the server certificate unless the state folder already holds both. The CA key stays readable
+   * by its owner only; the server key is readable by the container users, inside a folder only its owner opens.
+   * @throws Error when `openssl` fails.
+   */
+  ensure() {
+    if (
+      existsSync(this.file(EmulatorCertificates.CA)) &&
+      existsSync(this.file(EmulatorCertificates.SERVER))
+    ) {
+      return;
+    }
+    rmSync(this.dir, { recursive: true, force: true });
+    mkdirSync(this.dir, { recursive: true, mode: 0o700 });
+    this.writeKey(EmulatorCertificates.CA_KEY, 0o600);
+    this.writeKey(EmulatorCertificates.SERVER_KEY, 0o644);
+    writeFileSync(
+      this.file(EmulatorCertificates.EXTENSIONS),
+      EmulatorCertificates.extensions(),
+    );
+    this.openssl([
+      'req',
+      '-x509',
+      '-new',
+      '-key',
+      this.file(EmulatorCertificates.CA_KEY),
+      '-out',
+      this.file(EmulatorCertificates.CA),
+      '-days',
+      EmulatorCertificates.DAYS,
+      '-subj',
+      '/CN=nt-emulator CA',
+      '-addext',
+      'basicConstraints=critical,CA:TRUE',
+      '-addext',
+      'keyUsage=critical,keyCertSign,cRLSign',
+    ]);
+    this.openssl([
+      'req',
+      '-new',
+      '-key',
+      this.file(EmulatorCertificates.SERVER_KEY),
+      '-out',
+      this.file(EmulatorCertificates.REQUEST),
+      '-subj',
+      '/CN=nt-emulator',
+    ]);
+    this.openssl([
+      'x509',
+      '-req',
+      '-in',
+      this.file(EmulatorCertificates.REQUEST),
+      '-CA',
+      this.file(EmulatorCertificates.CA),
+      '-CAkey',
+      this.file(EmulatorCertificates.CA_KEY),
+      '-set_serial',
+      `0x${randomBytes(16).toString('hex')}`,
+      '-days',
+      EmulatorCertificates.DAYS,
+      '-extfile',
+      this.file(EmulatorCertificates.EXTENSIONS),
+      '-out',
+      this.file(EmulatorCertificates.SERVER),
+    ]);
+    rmSync(this.file(EmulatorCertificates.REQUEST), { force: true });
+  }
+
+  /**
+   * The X.509 extensions of the server certificate: a TLS leaf for every data store host of the emulator network and
+   * for the loopback address the host tools use. It also authenticates a node as a client, because the Valkey cluster
+   * bus requires a client certificate between nodes.
+   * @returns {string} The text of an `openssl -extfile`.
+   */
+  static extensions() {
+    const names = [
+      ...EmulatorCertificates.HOSTS.map((host) => `DNS:${host}`),
+      ...EmulatorCertificates.ADDRESSES.map((address) => `IP:${address}`),
+    ];
+    return [
+      'basicConstraints=critical,CA:FALSE',
+      'keyUsage=critical,digitalSignature,keyEncipherment',
+      'extendedKeyUsage=serverAuth,clientAuth',
+      'subjectKeyIdentifier=hash',
+      'authorityKeyIdentifier=keyid,issuer',
+      `subjectAltName=${names.join(',')}`,
+      '',
+    ].join('\n');
+  }
+
+  /**
+   * Writes a new RSA private key.
+   * @param {string} name File name in the folder.
+   * @param {number} mode File mode.
+   */
+  writeKey(name, mode) {
+    const { privateKey } = generateKeyPairSync('rsa', {
+      modulusLength: EmulatorCertificates.KEY_BITS,
+      privateKeyEncoding: { type: 'pkcs8', format: 'pem' },
+      publicKeyEncoding: { type: 'spki', format: 'pem' },
+    });
+    writeFileSync(this.file(name), privateKey, { mode });
+  }
+
+  /**
+   * Runs `openssl` and throws when it fails.
+   * @param {string[]} args Its arguments.
+   */
+  openssl(args) {
+    const result = this.runner.run('openssl', args);
+    if (result.status !== 0) {
+      throw new Error(
+        `openssl ${args[0]} failed\n${result.stdout}${result.stderr}`,
+      );
+    }
+  }
+}
+
+/**
+ * Proves that the data stores of the full profile refuse a connection without TLS: from inside the emulator network,
+ * the PostgreSQL primary and its replica must refuse `sslmode=disable` and accept `sslmode=verify-full` with the
+ * emulator CA, and every Valkey cluster node must refuse a plain `PING` and answer one over TLS. The connection with
+ * TLS is the control: the same login that fails in plain text works with TLS.
+ */
+export class EmulatorTlsProbe {
+  static DATABASES = ['postgres', 'postgres-replica'];
+  static CLUSTER = ['valkey-cluster-1', 'valkey-cluster-2', 'valkey-cluster-3'];
+  static CLIENT = { postgres: 'postgres', valkey: 'valkey-cluster-1' };
+  static PLAIN = 'disable';
+  static VERIFIED = 'verify-full';
+
+  /**
+   * @param {EmulatorStack} stack The emulator stack, in the full profile.
+   */
+  constructor(stack) {
+    this.stack = stack;
+  }
+
+  /**
+   * Runs every probe.
+   * @returns {string[]} One line per data store that accepted a plain connection or refused one with TLS; empty
+   *   when every data store requires TLS.
+   */
+  problems() {
+    const problems = [];
+    for (const host of EmulatorTlsProbe.DATABASES) {
+      if (this.database(host, EmulatorTlsProbe.PLAIN)) {
+        problems.push(`${host} accepted a connection without TLS`);
+      }
+      if (!this.database(host, EmulatorTlsProbe.VERIFIED)) {
+        problems.push(
+          `${host} refused a connection with TLS and the emulator CA`,
+        );
+      }
+    }
+    for (const host of EmulatorTlsProbe.CLUSTER) {
+      if (this.cache(host, [])) {
+        problems.push(`${host} answered a PING without TLS`);
+      }
+      if (
+        !this.cache(host, [
+          '--tls',
+          '--cacert',
+          EmulatorCertificates.containerCa(),
+        ])
+      ) {
+        problems.push(`${host} did not answer a PING over TLS`);
+      }
+    }
+    return problems;
+  }
+
+  /**
+   * Whether a PostgreSQL server accepts the master login from the primary container with an SSL mode.
+   * @param {string} host Compose service of the server.
+   * @param {string} mode `disable` or `verify-full`.
+   * @returns {boolean} True when `SELECT 1` ran.
+   */
+  database(host, mode) {
+    const target = [
+      `host=${host}`,
+      'port=5432',
+      `user=${EmulatorStack.DATABASE_USER}`,
+      'dbname=postgres',
+      `sslmode=${mode}`,
+      `sslrootcert=${EmulatorCertificates.containerCa()}`,
+      'connect_timeout=5',
+    ].join(' ');
+    return this.stack.probe([
+      'exec',
+      '-T',
+      EmulatorTlsProbe.CLIENT.postgres,
+      'sh',
+      '-c',
+      `PGPASSWORD="$POSTGRES_PASSWORD" psql "${target}" -tAc "SELECT 1"`,
+    ]);
+  }
+
+  /**
+   * Whether a Valkey node answers `PONG` from the first cluster node with the given client options.
+   * @param {string} host Compose service of the node.
+   * @param {string[]} options Extra `valkey-cli` options, such as TLS.
+   * @returns {boolean} True when it answered `PONG`.
+   */
+  cache(host, options) {
+    return this.stack.probe([
+      'exec',
+      '-T',
+      EmulatorTlsProbe.CLIENT.valkey,
+      'sh',
+      '-c',
+      `valkey-cli ${options.join(' ')} -h ${host} -p 6379 ping | grep -qx PONG`,
+    ]);
+  }
+}
+
+/**
  * The emulator stack of `backend/infra/emulator`, under one compose project of its own, in one of two profiles. The
  * light profile, for tests and demos, runs LocalStack, Moto, one PostgreSQL and a standalone Valkey. The full profile
  * (`emulator.full.compose.yml` merged on top) mirrors the data plane of the Terraform: a PostgreSQL primary with a
@@ -337,7 +607,11 @@ export class EmulatorStack {
     ],
     'valkey-cluster': [
       'valkey-cluster-1',
-      ['sh', '-c', 'valkey-cli cluster info | grep -q "^cluster_state:ok"'],
+      [
+        'sh',
+        '-c',
+        `valkey-cli --tls --cacert ${EmulatorCertificates.containerCa()} cluster info | grep -q "^cluster_state:ok"`,
+      ],
     ],
     openobserve: [
       'localstack',
@@ -383,8 +657,9 @@ export class EmulatorStack {
   /**
    * @param {{ root: string, engine: ContainerEngine, runner: import('./artifact-smoke.mjs').CommandRunner,
    *   sleeper: import('./artifact-smoke.mjs').Sleeper, stateDir: string, log: (line: string) => void,
-   *   env: NodeJS.ProcessEnv, profile?: string }} options The repository, the engine, how to run and wait, where
-   *   the state is and the profile, light by default.
+   *   env: NodeJS.ProcessEnv, profile?: string, certificates?: EmulatorCertificates }} options The repository, the
+   *   engine, how to run and wait, where the state is, the profile, light by default, and the TLS material of the
+   *   full profile, kept in the state folder by default.
    */
   constructor(options) {
     this.root = options.root;
@@ -395,6 +670,12 @@ export class EmulatorStack {
     this.log = options.log;
     this.env = options.env;
     this.profile = options.profile ?? EmulatorStack.LIGHT;
+    this.certificates =
+      options.certificates ??
+      new EmulatorCertificates({
+        stateDir: this.stateDir,
+        runner: this.runner,
+      });
     this.overrides = {};
     this.settings = EmulatorStack.parse(
       readFileSync(join(this.root, EmulatorStack.SETTINGS), 'utf8'),
@@ -471,9 +752,13 @@ export class EmulatorStack {
     };
   }
 
-  /** Starts the stack in its profile, records the profile and waits until every emulator answers. */
+  /**
+   * Starts the stack in its profile, records the profile and waits until every emulator answers. The full profile
+   * first creates its TLS material, once per state folder.
+   */
   up() {
     mkdirSync(this.stateDir, { recursive: true });
+    if (this.isFull()) this.certificates.ensure();
     writeFileSync(
       join(this.stateDir, EmulatorStack.PROFILE_FILE),
       this.profile,
@@ -555,7 +840,7 @@ export class EmulatorStack {
 
   /**
    * The environment compose reads: the caller's without its AWS variables, the settings file, the passwords, the
-   * engine socket and, when the engine cannot limit memory, no limits.
+   * engine socket, the folder of the TLS material and, when the engine cannot limit memory, no limits.
    * @returns {NodeJS.ProcessEnv} The environment.
    */
   composeEnvironment() {
@@ -576,6 +861,7 @@ export class EmulatorStack {
       ...unlimited,
       EMULATOR_DB_PASSWORD: this.databasePassword(),
       EMULATOR_ENGINE_SOCKET: this.engine.socket(),
+      EMULATOR_TLS_DIR: this.certificates.dir,
       EMULATOR_OPENOBSERVE_EMAIL: openObserve.email,
       EMULATOR_OPENOBSERVE_PASSWORD: openObserve.password,
     };
