@@ -4,12 +4,14 @@ import type { DataSource } from 'typeorm';
 import type { PostgresDriver } from 'typeorm/driver/postgres/PostgresDriver.js';
 import { ContainerRuntime } from '@platform/kernel/test-utils';
 import { AcrossShards } from '../across-shards.js';
+import { PersistenceErrorCode } from '../errors/persistence-error-code.enum.js';
 import { databaseConfigSchema } from '../config/database.config.js';
 import { EntityRegistry } from '../entity-registry.js';
 import type { DatabaseEndpoint } from '../model/database-endpoint.js';
 import { PasswordDatabaseTokenProvider } from '../password-database-token-provider.js';
 import { PostgresDataSourceFactory } from '../postgres-data-source-factory.js';
 import { ShardDataSources } from '../shard-data-sources.js';
+import { RecordingLogger } from './utils/recording-logger.js';
 import { FakeTransactionManager } from './utils/fake-transaction-manager.js';
 import { FixedInstanceEndpointResolver } from './utils/fixed-instance-endpoint-resolver.js';
 import { SilentTcpServer } from './utils/silent-tcp-server.js';
@@ -83,6 +85,7 @@ runtime.describeIfAvailable(
           sources,
           new FakeTransactionManager(false),
           new SystemClock(),
+          new RecordingLogger(),
         ),
       };
     };
@@ -134,7 +137,11 @@ runtime.describeIfAvailable(
 
       expect(result.results).toEqual([{ shard: reachable, value: reachable }]);
       expect(result.failures).toEqual([
-        { shard: unreachable, timedOut: false, code: undefined },
+        {
+          shard: unreachable,
+          timedOut: false,
+          code: PersistenceErrorCode.QueryFailed,
+        },
       ]);
       expect(sources.activeShards()).toEqual([reachable]);
     });

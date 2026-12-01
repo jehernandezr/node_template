@@ -366,6 +366,7 @@ export class ShardedTestDatabase {
       this.sources,
       this.transactions,
       new SystemClock(),
+      new RecordingLogger(),
     );
     this.runner = new ShardedMigrationRunner(
       this.lister,

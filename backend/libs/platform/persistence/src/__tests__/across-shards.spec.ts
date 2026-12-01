@@ -8,6 +8,7 @@ import { ShardDataSources } from '../shard-data-sources.js';
 import { FakeDataSourceFactory } from './utils/fake-data-source-factory.js';
 import { FakeInstanceEndpointResolver } from './utils/fake-instance-endpoint-resolver.js';
 import { FakeTransactionManager } from './utils/fake-transaction-manager.js';
+import { RecordingLogger } from './utils/recording-logger.js';
 import { StaticShardLister } from './utils/static-shard-lister.js';
 
 const SHARDS: readonly ShardLocation[] = [
@@ -25,6 +26,7 @@ function buildAcross(
   shards: readonly ShardLocation[] = SHARDS,
   transactions: TransactionManager = new FakeTransactionManager(false),
   factory = new FakeDataSourceFactory(),
+  logger = new RecordingLogger(),
 ): AcrossShards {
   const sources = new ShardDataSources(
     factory,
@@ -37,6 +39,7 @@ function buildAcross(
     sources,
     transactions,
     new SystemClock(),
+    logger,
   );
 }
 
@@ -104,15 +107,36 @@ describe('AcrossShards', () => {
   });
 
   describe('when one shard throws an error that is not a platform error', () => {
-    it('reports it without a code', async () => {
-      const result = await buildAcross().run(({ location }) =>
+    it('reports it with the code of its classified kind and logs its cause', async () => {
+      const logger = new RecordingLogger();
+      const result = await buildAcross(
+        SHARDS,
+        new FakeTransactionManager(false),
+        new FakeDataSourceFactory(),
+        logger,
+      ).run(({ location }) =>
         location.logicalShard === 'svc_shard_1'
           ? Promise.reject(new Error('plain failure'))
           : Promise.resolve(location.logicalShard),
       );
 
       expect(result.failures).toEqual([
-        { shard: 'svc_shard_1', timedOut: false, code: undefined },
+        {
+          shard: 'svc_shard_1',
+          timedOut: false,
+          code: PersistenceErrorCode.QueryFailed,
+        },
+      ]);
+      expect(logger.warnings).toEqual([
+        {
+          message: 'Shard walk failed on one shard',
+          fields: {
+            shard: 'svc_shard_1',
+            code: PersistenceErrorCode.QueryFailed,
+            timedOut: false,
+            error: 'plain failure',
+          },
+        },
       ]);
     });
   });

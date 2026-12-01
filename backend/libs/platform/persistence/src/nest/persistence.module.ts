@@ -356,8 +356,15 @@ export class PersistenceModule extends PersistenceModuleClass {
           sources: ShardDataSources,
           transactions: TransactionManager,
           clock: Clock,
-        ) => new AcrossShards(lister, sources, transactions, clock),
-        inject: [ShardLister, ShardDataSources, TransactionManager, Clock],
+          logger: LoggerPort,
+        ) => new AcrossShards(lister, sources, transactions, clock, logger),
+        inject: [
+          ShardLister,
+          ShardDataSources,
+          TransactionManager,
+          Clock,
+          LoggerPort,
+        ],
       },
       {
         provide: ShardedMigrationRunner,
