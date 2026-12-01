@@ -1,7 +1,7 @@
 import { ConsistentHashStrategy } from '@platform/sharding';
 import type { SharedPostgres } from '@platform/kernel/test-utils';
 import { PersistenceErrorCode } from '../../errors/persistence-error-code.enum.js';
-import { Secret } from '@platform/config';
+import { DeployEnvironment, Secret } from '@platform/config';
 import { SystemClock } from '@platform/kernel';
 import {
   ActorType,
@@ -277,6 +277,7 @@ export class ShardedTestDatabase {
 
     const password = new Secret(server.password);
     const settings: DatabaseSettings = {
+      DEPLOY_ENVIRONMENT: DeployEnvironment.Local,
       DB_AUTH: DatabaseAuth.Password,
       DB_USER: server.username,
       DB_PASSWORD: password,

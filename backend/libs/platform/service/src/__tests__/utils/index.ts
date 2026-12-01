@@ -22,3 +22,4 @@ export type { TestServer } from './test-server.js';
 export { ApiGatewayEventBuilder } from './api-gateway-event.builder.js';
 export { LatticeEventBuilder } from './lattice-event.builder.js';
 export { ClosingApplicationFactory } from '../../nest/bootstrap/__tests__/utils/closing-application-factory.js';
+export { PlainDataStores } from './plain-data-stores.js';

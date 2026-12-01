@@ -3,9 +3,17 @@ import { DatabaseConfigKeys } from '../database-config-keys.js';
 import { databaseConfigSchema } from '../database.config.js';
 
 describe('DatabaseConfigKeys', () => {
-  it('lists every key of the schema for password authentication', () => {
+  it('lists every DB_ key of the schema for password authentication', () => {
     expect(DatabaseConfigKeys.of(DatabaseAuth.Password)).toEqual(
-      Object.keys(databaseConfigSchema.shape).sort(),
+      Object.keys(databaseConfigSchema.shape)
+        .filter((key) => key.startsWith('DB_'))
+        .sort(),
+    );
+  });
+
+  it('leaves out the deployed environment, which every service reads', () => {
+    expect(DatabaseConfigKeys.of(DatabaseAuth.Password)).not.toContain(
+      'DEPLOY_ENVIRONMENT',
     );
   });
 

@@ -1,4 +1,4 @@
-import { ConfigValidationError } from '@platform/config';
+import { ConfigValidationError, DeployEnvironment } from '@platform/config';
 import { ValkeyAuthMode } from '../valkey-auth-mode.enum.js';
 import { ValkeyConnectionResolver } from '../valkey-connection-resolver.js';
 import { valkeyConfigSchema } from '../valkey.config.js';
@@ -28,6 +28,56 @@ describe('valkeyConfigSchema', () => {
 
   it('rejects a URL that is not redis:// or rediss://', () => {
     expect(() => parse({ VALKEY_URL: 'http://localhost' })).toThrow();
+  });
+
+  it.each([
+    DeployEnvironment.Dev,
+    DeployEnvironment.Staging,
+    DeployEnvironment.Prod,
+  ])('refuses VALKEY_TLS=false in %s', (environment) => {
+    const result = valkeyConfigSchema.safeParse({
+      DEPLOY_ENVIRONMENT: environment,
+      VALKEY_HOST: 'cache.example.test',
+      VALKEY_TLS: 'false',
+    });
+
+    expect(result.error?.issues.map((issue) => issue.path)).toEqual([
+      ['VALKEY_TLS'],
+    ]);
+  });
+
+  it('refuses a plain redis:// URL outside local', () => {
+    const result = valkeyConfigSchema.safeParse({
+      DEPLOY_ENVIRONMENT: DeployEnvironment.Dev,
+      VALKEY_URL: 'redis://cache.example.test:6379',
+    });
+
+    expect(result.error?.issues.map((issue) => issue.path)).toEqual([
+      ['VALKEY_URL'],
+    ]);
+  });
+
+  it('accepts TLS outside local and plain connections locally', () => {
+    expect(
+      valkeyConfigSchema.safeParse({
+        DEPLOY_ENVIRONMENT: DeployEnvironment.Prod,
+        VALKEY_HOST: 'cache.example.test',
+        VALKEY_TLS: 'true',
+      }).success,
+    ).toBe(true);
+    expect(
+      valkeyConfigSchema.safeParse({
+        DEPLOY_ENVIRONMENT: DeployEnvironment.Dev,
+        VALKEY_URL: 'rediss://cache.example.test:6379',
+      }).success,
+    ).toBe(true);
+    expect(
+      valkeyConfigSchema.safeParse({
+        DEPLOY_ENVIRONMENT: DeployEnvironment.Local,
+        VALKEY_HOST: 'localhost',
+        VALKEY_TLS: 'false',
+      }).success,
+    ).toBe(true);
   });
 });
 

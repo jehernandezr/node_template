@@ -1,5 +1,6 @@
 import { DeployEnvironment, type ConfigEnv } from '@platform/config';
 import { DeployedServiceEnvironment } from '@platform/config/test-utils';
+import { PlainDataStores } from '@platform/service/test-utils';
 import { PaymentProviderKind } from '../../shared/enums/payment-provider-kind.enum.js';
 import { billingConfigSchema } from '../billing.config.js';
 
@@ -37,3 +38,24 @@ describe.each([DeployEnvironment.Staging, DeployEnvironment.Prod])(
     });
   },
 );
+
+describe.each(DeployedServiceEnvironment.ENVIRONMENTS)(
+  'billing data stores with its %s values',
+  (environment) => {
+    it('refuses PostgreSQL and Valkey without TLS', () => {
+      expect(PlainDataStores.refused(deployed(environment))).toEqual([
+        'DB_SSL',
+        'VALKEY_TLS',
+      ]);
+    });
+  },
+);
+
+it('lets a local billing reach PostgreSQL and Valkey without TLS', () => {
+  expect(
+    PlainDataStores.refused({
+      ...deployed(DeployEnvironment.Dev),
+      DEPLOY_ENVIRONMENT: DeployEnvironment.Local,
+    }),
+  ).toEqual([]);
+});
