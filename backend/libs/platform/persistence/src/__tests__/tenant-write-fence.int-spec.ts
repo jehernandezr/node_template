@@ -126,6 +126,22 @@ runtime.describeIfAvailable('TenantWriteFence over PostgreSQL', () => {
     );
   });
 
+  it('keys the fence of a move that names the tenant in upper case like the writes of the tenant', async () => {
+    await save(TENANT_A);
+    await fence.raise(await shardA(), TENANT_A.toUpperCase(), MOVE_ID);
+
+    await expect(save(TENANT_A)).rejects.toMatchObject({
+      code: ShardingErrorCode.TenantMigrating,
+    });
+    await expect(fence.raisedBy(await shardA(), TENANT_A)).resolves.toBe(
+      MOVE_ID,
+    );
+    await fence.lower(await shardA(), TENANT_A.toUpperCase(), MOVE_ID);
+    await expect(
+      fence.raisedBy(await shardA(), TENANT_A),
+    ).resolves.toBeUndefined();
+  });
+
   it('waits for the writes that already entered before it stands', async () => {
     const held = new Gate();
     const entered = new Gate();

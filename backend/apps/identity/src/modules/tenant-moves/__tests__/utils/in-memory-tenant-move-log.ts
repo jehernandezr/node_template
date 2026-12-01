@@ -7,7 +7,7 @@ export class InMemoryTenantMoveLog extends TenantMoveLog {
   private readonly moves = new Map<string, TenantMove>();
 
   override async start(move: TenantMove): Promise<boolean> {
-    if ((await this.runningFor(move.tenantId)) !== undefined) {
+    if (this.running(move.tenantId) !== undefined) {
       return false;
     }
     this.moves.set(move.moveId, move);
@@ -15,6 +15,10 @@ export class InMemoryTenantMoveLog extends TenantMoveLog {
   }
 
   override async runningFor(tenantId: string): Promise<TenantMove | undefined> {
+    return this.running(tenantId);
+  }
+
+  private running(tenantId: string): TenantMove | undefined {
     return [...this.moves.values()].find(
       (move) =>
         move.tenantId === tenantId && move.status === TenantMoveStatus.Running,

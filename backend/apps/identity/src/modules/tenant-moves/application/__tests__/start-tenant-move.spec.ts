@@ -114,6 +114,44 @@ describe('StartTenantMove', () => {
     });
   });
 
+  it('carries the lowercase tenant id to the log and to every step of the saga when the request names it in upper case', async () => {
+    const { log, participants, start } = setup();
+
+    const launch = await start.execute({
+      tenantId: ACME.toUpperCase(),
+      targetGroup: 'sa-group-1',
+    });
+
+    expect(log.find(launch.moveId)?.tenantId).toBe(ACME);
+    expect(
+      participants.inputOf(IdentityOperation.TenantMoveSync),
+    ).toMatchObject({ tenantId: ACME });
+  });
+
+  it('refuses a second concurrent move of the tenant, whatever case it names the tenant in', async () => {
+    const participants = new RecordingParticipants();
+    participants.answer(
+      IdentityOperation.TenantMoveSync,
+      CallOutcome.transientFailure('round pending'),
+    );
+    const { start } = setup(participants);
+
+    const outcomes = await Promise.allSettled([
+      start.execute({ tenantId: ACME, targetGroup: 'sa-group-1' }),
+      start.execute({
+        tenantId: ACME.toUpperCase(),
+        targetGroup: 'sa-group-1',
+      }),
+    ]);
+
+    expect(
+      outcomes.filter(({ status }) => status === 'fulfilled'),
+    ).toHaveLength(1);
+    expect(outcomes.find(({ status }) => status === 'rejected')).toMatchObject({
+      reason: { code: IdentityErrorCode.TenantMoveInProgress },
+    });
+  });
+
   it('refuses to move the shared customers tenant', async () => {
     const { start } = setup();
 
@@ -147,6 +185,24 @@ describe('StartTenantMove', () => {
     await expect(
       start.execute({ tenantId: ACME, targetGroup: 'sa-group-1' }),
     ).rejects.toMatchObject({ code: IdentityErrorCode.TenantMoveInProgress });
+  });
+
+  it('refuses a start while another start of the tenant has recorded its move and not yet started its saga', async () => {
+    const { log, start } = setup();
+    await log.start({
+      moveId: 'starting-move',
+      tenantId: ACME,
+      targetGroup: 'sa-group-1',
+      targetRegion: 'sa-east-1',
+      sagaId: 'saga-about-to-start',
+      status: TenantMoveStatus.Running,
+      startedAt: new FixedClock().now(),
+    });
+
+    await expect(
+      start.execute({ tenantId: ACME, targetGroup: 'sa-group-1' }),
+    ).rejects.toMatchObject({ code: IdentityErrorCode.TenantMoveInProgress });
+    expect(log.find('starting-move')?.status).toBe(TenantMoveStatus.Running);
   });
 
   it('closes as aborted a move whose saga never ran and starts the new one', async () => {

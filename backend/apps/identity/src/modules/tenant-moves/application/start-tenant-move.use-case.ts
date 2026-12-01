@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { IdentityErrorCode, IdentitySaga } from '@contracts/identity';
-import { Clock, IdGenerator } from '@platform/kernel';
+import { Clock, IdGenerator, TenantId } from '@platform/kernel';
 import { ServiceRegions } from '@platform/service';
 import {
   TenantMoveConfig,
@@ -35,6 +35,9 @@ export interface TenantMoveLaunch {
  */
 @Injectable()
 export class StartTenantMove {
+  /** How long a recorded move whose saga is not settled counts as starting, so a concurrent start does not close it. */
+  private static readonly START_WINDOW_MS = 60_000;
+
   constructor(
     private readonly tenants: TenantsFacade,
     private readonly targets: TenantMoveTargets,
@@ -59,10 +62,11 @@ export class StartTenantMove {
    * @throws IdentityError `IDENTITY.TENANT_MOVE.IN_PROGRESS` if the tenant already has an unfinished move.
    */
   async execute(request: TenantMoveRequest): Promise<TenantMoveLaunch> {
-    const tenant = await this.tenants.get(request.tenantId);
+    const tenantId = TenantId.from(request.tenantId).value;
+    const tenant = await this.tenants.get(tenantId);
     TenantMovePolicy.assertMovable(tenant);
     const targetRegion = this.regionOf(request.targetGroup);
-    await this.assertNoMoveInProgress(request.tenantId);
+    await this.assertNoMoveInProgress(tenantId);
 
     const launch = {
       moveId: this.ids.next().toString(),
@@ -70,7 +74,7 @@ export class StartTenantMove {
     };
     const started = await this.log.start({
       ...launch,
-      tenantId: request.tenantId,
+      tenantId,
       targetGroup: request.targetGroup,
       targetRegion,
       status: TenantMoveStatus.Running,
@@ -89,7 +93,7 @@ export class StartTenantMove {
       deadlineMs: this.moveSettings.TENANT_MOVE_DEADLINE_MS,
       state: {
         moveId: launch.moveId,
-        tenantId: request.tenantId,
+        tenantId,
         targetGroup: request.targetGroup,
         targetRegion,
       },
@@ -112,14 +116,18 @@ export class StartTenantMove {
 
   /**
    * A recorded move whose saga finished without touching identity, for example compensated in its first step, was left in progress
-   * in the log: it is closed as cancelled and does not block a new one.
+   * in the log: it is closed as cancelled and does not block a new one. A move recorded less than `START_WINDOW_MS` ago is
+   * still starting, since its saga is started after the record, and blocks a concurrent start.
    */
   private async assertNoMoveInProgress(tenantId: string): Promise<void> {
     const running = await this.log.runningFor(tenantId);
     if (running === undefined) {
       return;
     }
-    if (await this.sagas.isUnsettled(running.sagaId)) {
+    const starting =
+      this.clock.now().getTime() - running.startedAt.getTime() <
+      StartTenantMove.START_WINDOW_MS;
+    if (starting || (await this.sagas.isUnsettled(running.sagaId))) {
       throw new IdentityError(IdentityErrorCode.TenantMoveInProgress);
     }
     await this.log.markAborted(running.moveId);

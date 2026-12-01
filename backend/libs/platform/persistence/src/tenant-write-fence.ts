@@ -1,3 +1,4 @@
+import { TenantId } from '@platform/kernel';
 import { ShardingError, ShardingErrorCode } from '@platform/sharding';
 import type { DataSource, EntityManager, QueryRunner } from 'typeorm';
 
@@ -13,6 +14,9 @@ import type { DataSource, EntityManager, QueryRunner } from 'typeorm';
  * Maintenance tasks that walk all tenants of a shard take another shared lock, a single one per shard,
  * which the relocation also waits for: a maintenance task does not run on a shard with an unpivoted relocation, and it leaves out the
  * rows of the tenants that already left.
+ *
+ * Every method keys the barrier row and the lock on the lowercase `TenantId`, as the write path does, so a move that
+ * names the tenant in upper case fences the same writes.
  */
 export class TenantWriteFence {
   /** Space of the per-tenant advisory locks, to avoid colliding with other two-integer locks. */
@@ -40,7 +44,7 @@ export class TenantWriteFence {
   async admit(runner: QueryRunner, tenantId: string): Promise<void> {
     await runner.query(
       `SELECT pg_advisory_lock_shared(${TenantWriteFence.LOCK_KEY})`,
-      [tenantId],
+      [TenantWriteFence.key(tenantId)],
     );
     let fenced: boolean;
     try {
@@ -63,7 +67,7 @@ export class TenantWriteFence {
   async leave(runner: QueryRunner, tenantId: string): Promise<void> {
     await runner.query(
       `SELECT pg_advisory_unlock_shared(${TenantWriteFence.LOCK_KEY})`,
-      [tenantId],
+      [TenantWriteFence.key(tenantId)],
     );
   }
 
@@ -106,10 +110,10 @@ export class TenantWriteFence {
         `INSERT INTO tenant_write_fences (tenant_id, move_id, created_at, switched_at) VALUES ($1, $2, now(), NULL)
            ON CONFLICT (tenant_id) DO UPDATE SET move_id = EXCLUDED.move_id, created_at = EXCLUDED.created_at, switched_at = NULL
            WHERE tenant_write_fences.move_id <> EXCLUDED.move_id`,
-        [tenantId, moveId],
+        [TenantWriteFence.key(tenantId), moveId],
       );
       await TenantWriteFence.waitFor(runner, TenantWriteFence.LOCK_KEY, [
-        tenantId,
+        TenantWriteFence.key(tenantId),
       ]);
       await TenantWriteFence.waitFor(
         runner,
@@ -134,7 +138,7 @@ export class TenantWriteFence {
   ): Promise<void> {
     await dataSource.query(
       'UPDATE tenant_write_fences SET switched_at = now() WHERE tenant_id = $1 AND move_id = $2 AND switched_at IS NULL',
-      [tenantId, moveId],
+      [TenantWriteFence.key(tenantId), moveId],
     );
   }
 
@@ -150,7 +154,7 @@ export class TenantWriteFence {
   ): Promise<string | undefined> {
     const rows: { move_id: string }[] = await dataSource.query(
       'SELECT move_id FROM tenant_write_fences WHERE tenant_id = $1',
-      [tenantId],
+      [TenantWriteFence.key(tenantId)],
     );
     return rows[0]?.move_id;
   }
@@ -167,7 +171,7 @@ export class TenantWriteFence {
   ): Promise<string | undefined> {
     const rows: { move_id: string }[] = await dataSource.query(
       'SELECT move_id FROM tenant_write_fences WHERE tenant_id = $1 AND switched_at IS NULL',
-      [tenantId],
+      [TenantWriteFence.key(tenantId)],
     );
     return rows[0]?.move_id;
   }
@@ -185,7 +189,7 @@ export class TenantWriteFence {
   ): Promise<void> {
     await dataSource.query(
       'DELETE FROM tenant_write_fences WHERE tenant_id = $1 AND move_id = $2',
-      [tenantId, moveId],
+      [TenantWriteFence.key(tenantId), moveId],
     );
   }
 
@@ -197,7 +201,7 @@ export class TenantWriteFence {
   async lowerAny(dataSource: DataSource, tenantId: string): Promise<void> {
     await dataSource.query(
       'DELETE FROM tenant_write_fences WHERE tenant_id = $1',
-      [tenantId],
+      [TenantWriteFence.key(tenantId)],
     );
   }
 
@@ -207,9 +211,14 @@ export class TenantWriteFence {
   ): Promise<boolean> {
     const rows: { fenced: boolean }[] = await runner.query(
       'SELECT EXISTS (SELECT 1 FROM tenant_write_fences WHERE tenant_id = $1) AS fenced',
-      [tenantId],
+      [TenantWriteFence.key(tenantId)],
     );
     return rows[0]?.fenced === true;
+  }
+
+  /** The lowercase tenant id that keys the barrier row and the advisory lock, as the write path keys them. */
+  private static key(tenantId: string): string {
+    return TenantId.from(tenantId).value;
   }
 
   /** Takes the exclusive lock and releases it: returns when nobody holds the shared one anymore. */
