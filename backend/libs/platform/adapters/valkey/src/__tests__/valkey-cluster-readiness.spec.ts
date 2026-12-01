@@ -1,4 +1,6 @@
 import { PlatformErrorCode } from '@contracts/platform';
+import { SystemClock } from '@platform/kernel';
+import { TimerScheduler } from '@platform/primitives';
 import { Cluster, type Command } from 'iovalkey';
 import { ValkeyClientStatus } from '../valkey-client-status.enum.js';
 import { ValkeyClusterCommandRunner } from '../valkey-cluster-command-runner.js';
@@ -53,6 +55,7 @@ class ScriptedCluster extends Cluster {
 }
 
 const BOUND_MS = 50;
+const CLOCK = new SystemClock();
 const unavailable = { code: PlatformErrorCode.DependencyUnavailable };
 
 describe('ValkeyClusterReadiness', () => {
@@ -61,7 +64,7 @@ describe('ValkeyClusterReadiness', () => {
     cluster.become(ValkeyClientStatus.Ready);
     const runner = new ValkeyClusterCommandRunner(
       cluster,
-      new ValkeyClusterReadiness(cluster, BOUND_MS),
+      new ValkeyClusterReadiness(cluster, BOUND_MS, CLOCK),
     );
 
     await expect(runner.call(ValkeyCommand.Get, ['svc:a'])).resolves.toBe('OK');
@@ -73,7 +76,7 @@ describe('ValkeyClusterReadiness', () => {
     cluster.become(ValkeyClientStatus.Reconnecting);
     const runner = new ValkeyClusterCommandRunner(
       cluster,
-      new ValkeyClusterReadiness(cluster, 60_000),
+      new ValkeyClusterReadiness(cluster, 60_000, CLOCK),
     );
 
     const burst = Array.from({ length: 20 }, (_, index) =>
@@ -92,7 +95,7 @@ describe('ValkeyClusterReadiness', () => {
     cluster.become(ValkeyClientStatus.Reconnecting);
     const runner = new ValkeyClusterCommandRunner(
       cluster,
-      new ValkeyClusterReadiness(cluster, BOUND_MS),
+      new ValkeyClusterReadiness(cluster, BOUND_MS, CLOCK),
     );
 
     await expect(
@@ -108,7 +111,7 @@ describe('ValkeyClusterReadiness', () => {
     cluster.become(ValkeyClientStatus.End);
     const runner = new ValkeyClusterCommandRunner(
       cluster,
-      new ValkeyClusterReadiness(cluster, 60_000),
+      new ValkeyClusterReadiness(cluster, 60_000, CLOCK),
     );
 
     await expect(
@@ -123,7 +126,7 @@ describe('ValkeyClusterReadiness', () => {
     cluster.dropNext();
     const runner = new ValkeyClusterCommandRunner(
       cluster,
-      new ValkeyClusterReadiness(cluster, 60_000),
+      new ValkeyClusterReadiness(cluster, 60_000, CLOCK),
     );
 
     const sending = runner.call(ValkeyCommand.Set, ['svc:a', '1']);
@@ -140,7 +143,7 @@ describe('ValkeyClusterReadiness', () => {
     const cluster = new ScriptedCluster();
     cluster.become(ValkeyClientStatus.Ready);
     const failure = new Error('Connection is closed.');
-    const readiness = new ValkeyClusterReadiness(cluster, 60_000);
+    const readiness = new ValkeyClusterReadiness(cluster, 60_000, CLOCK);
     let attempts = 0;
 
     await expect(
@@ -158,7 +161,7 @@ describe('ValkeyClusterReadiness', () => {
     cluster.dropNext();
     const runner = new ValkeyClusterCommandRunner(
       cluster,
-      new ValkeyClusterReadiness(cluster, BOUND_MS),
+      new ValkeyClusterReadiness(cluster, BOUND_MS, CLOCK),
     );
 
     await expect(
@@ -168,12 +171,36 @@ describe('ValkeyClusterReadiness', () => {
     expect(cluster.sent).toEqual([]);
   });
 
+  it('refuses unsent a command dropped on its way once one bound from the call has passed, even when the client is ready again later', async () => {
+    const cluster = new ScriptedCluster();
+    cluster.become(ValkeyClientStatus.Reconnecting);
+    const runner = new ValkeyClusterCommandRunner(
+      cluster,
+      new ValkeyClusterReadiness(cluster, 200, CLOCK),
+    );
+    const after = (ms: number): Promise<void> =>
+      new Promise((resolve) => {
+        TimerScheduler.armDetached(ms, resolve);
+      });
+
+    const calling = runner.call(ValkeyCommand.Set, ['svc:a', '1']);
+    const refused = expect(calling).rejects.toMatchObject(unavailable);
+    await after(120);
+    cluster.dropNext();
+    cluster.become(ValkeyClientStatus.Ready);
+    await after(140);
+    cluster.become(ValkeyClientStatus.Ready);
+
+    await refused;
+    expect(cluster.sent).toEqual([]);
+  });
+
   it('holds a subscription while the client reconnects, and refuses it unsent when the client stays down', async () => {
     const cluster = new ScriptedCluster();
     cluster.become(ValkeyClientStatus.Reconnecting);
     const subscriber = new ValkeyClusterSubscriber(
       cluster,
-      new ValkeyClusterReadiness(cluster, BOUND_MS),
+      new ValkeyClusterReadiness(cluster, BOUND_MS, CLOCK),
     );
 
     await expect(subscriber.subscribe('svc:changes')).rejects.toMatchObject(
@@ -194,7 +221,7 @@ describe('ValkeyClusterReadiness', () => {
     const cluster = new ScriptedCluster();
     const subscriber = new ValkeyClusterSubscriber(
       cluster,
-      new ValkeyClusterReadiness(cluster, BOUND_MS),
+      new ValkeyClusterReadiness(cluster, BOUND_MS, CLOCK),
     );
     const heard: string[] = [];
     const listener = (channel: string, message: string): void => {

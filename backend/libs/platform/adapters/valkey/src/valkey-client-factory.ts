@@ -166,6 +166,7 @@ export class ValkeyClientFactory {
       cluster,
       cluster.options.redisOptions?.connectTimeout ??
         ValkeyClientFactory.DEFAULT_CONNECT_TIMEOUT_MS,
+      this.clock,
     );
   }
 

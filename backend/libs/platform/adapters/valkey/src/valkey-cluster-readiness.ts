@@ -1,4 +1,4 @@
-import { FailureKind } from '@platform/kernel';
+import { type Clock, FailureKind } from '@platform/kernel';
 import { TimerScheduler } from '@platform/primitives';
 import type { Cluster } from 'iovalkey';
 import { ValkeyClientStatus } from './valkey-client-status.enum.js';
@@ -6,9 +6,9 @@ import { ValkeyUnavailableError } from './valkey-unavailable.error.js';
 
 /**
  * Holds a command or a subscription of a cluster client that is not ready until the client is ready again, for at
- * most one connect timeout. The client itself queues nothing, so what waits here is either sent once the client is
- * ready or refused without being sent again: a routine reconnect does not fail it, and a lost cluster never runs it
- * late.
+ * most one connect timeout from the call, resend included. The client itself queues nothing, so what waits here is
+ * either sent once the client is ready or refused without being sent: a routine reconnect does not fail it, and a
+ * lost cluster never runs it later than one connect timeout after the call.
  */
 export class ValkeyClusterReadiness {
   /** How iovalkey refuses a command it did not send because the client is not ready and queues nothing. */
@@ -19,11 +19,13 @@ export class ValkeyClusterReadiness {
 
   /**
    * @param cluster The cluster client, which emits `ready` each time it connects.
-   * @param boundMs How long a command waits for the client: one connect timeout.
+   * @param boundMs How long a command may wait for the client, counted from the call: one connect timeout.
+   * @param clock Reads the instants the deadline of each command is counted from.
    */
   constructor(
     private readonly cluster: Cluster,
     private readonly boundMs: number,
+    private readonly clock: Clock,
   ) {
     cluster.on('ready', () => this.release());
   }
@@ -31,27 +33,32 @@ export class ValkeyClusterReadiness {
   /**
    * Sends a command once the client is ready. A command the client refuses unsent because it lost the cluster while
    * the command was on its way, as when the server drops the connections, waits for the client once more and is
-   * sent again.
+   * sent again, within the same deadline of one connect timeout from the call.
    * @param command The command, for the error.
    * @param send Sends it through the client.
    * @returns What `send` returns.
    * @throws ValkeyUnavailableError without sending it when the client is closed for good or is not ready within one
-   * connect timeout.
+   * connect timeout from the call.
    */
   async run<T>(command: string, send: () => Promise<T>): Promise<T> {
-    await this.ready(command);
+    const deadline = this.clock.now().getTime() + this.boundMs;
+    await this.ready(command, deadline);
     try {
       return await send();
     } catch (error) {
       if (!this.refusedUnsent(error)) {
         throw error;
       }
-      await this.ready(command);
+      await this.ready(command, deadline);
       return send();
     }
   }
 
-  private async ready(command: string): Promise<void> {
+  private async ready(command: string, deadline: number): Promise<void> {
+    const leftMs = deadline - this.clock.now().getTime();
+    if (leftMs <= 0) {
+      throw new ValkeyUnavailableError(command, FailureKind.Timeout);
+    }
     if (this.cluster.status === ValkeyClientStatus.Ready) {
       return;
     }
@@ -63,7 +70,7 @@ export class ValkeyClusterReadiness {
         cancel();
         resolve();
       };
-      const cancel = TimerScheduler.armDetached(this.boundMs, () => {
+      const cancel = TimerScheduler.armDetached(leftMs, () => {
         this.waiters.delete(release);
         reject(new ValkeyUnavailableError(command, FailureKind.Timeout));
       });
