@@ -28,7 +28,7 @@ An arm64 Lambda: a consumer of an SQS queue with partial batch responses, or an 
 
 ## Outputs
 
-`function_name`, `invoke_arn`, `function_arn`, `async_dlq_arn`, `event_source_mapping_uuid`, `alarm_names`.
+`function_name`, `invoke_arn`, `function_arn`, `async_dlq_arn`, `event_source_mapping_uuid`, `event_source_queue_arn`, `event_source_batch_size`, `handler`, `environment_names`, `secret_names`, `alarm_names`.
 
 ## Notes
 

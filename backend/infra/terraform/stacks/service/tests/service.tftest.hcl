@@ -545,7 +545,7 @@ run "a_consumer_of_a_fifo_queue_takes_one_message_per_batch" {
   }
 
   assert {
-    condition     = module.consumer["commands"].event_source_queue_arn == "arn:aws:sqs:us-east-1:123456789012:nt-dev-identity-commands.fifo"
+    condition     = module.consumer["commands"].event_source_queue_arn == "arn:aws:sqs:us-east-1:123456789012:nt-dev-identity-commands.fifo" && module.consumer["commands"].event_source_batch_size == 1
     error_message = "A FIFO queue reaches its consumer one message per batch."
   }
 }
