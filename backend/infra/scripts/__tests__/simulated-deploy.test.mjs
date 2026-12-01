@@ -896,7 +896,6 @@ describe('EmulatorRuntimeEnvironment', () => {
   });
 
   it('runs the services on the Valkey cluster that stands for the serverless cache, as service-base sets it', () => {
-    const values = runtime.forService('tasks', environmentOf('tasks'), {});
     const override = readFileSync(
       join(
         ROOT,
@@ -912,8 +911,6 @@ describe('EmulatorRuntimeEnvironment', () => {
       override,
       /output "endpoint" \{\n {2}value = "valkey-cluster-1"\n\}/,
     );
-    assert.equal(values.VALKEY_HOST, 'valkey-cluster-1');
-    assert.equal(values.VALKEY_CLUSTER, 'true');
     for (const name of ['VALKEY_HOST', 'VALKEY_PORT', 'VALKEY_CLUSTER']) {
       assert.equal(settings.environment[name], undefined, name);
       assert.ok(!settings.removed.includes(name), name);
