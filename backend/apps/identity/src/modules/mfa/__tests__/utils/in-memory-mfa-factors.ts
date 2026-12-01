@@ -41,8 +41,27 @@ export class InMemoryMfaFactors extends MfaFactorRepository {
     return this.codes.get(userId)?.delete(hash) ?? false;
   }
 
-  override async insertRecovery(recovery: MfaRecovery): Promise<void> {
+  /** Checks and stores in one step, as the unique index of pending recoveries does. */
+  override async insertRecovery(recovery: MfaRecovery): Promise<boolean> {
+    if (this.pendingOf(recovery.userId) !== undefined) {
+      return false;
+    }
     this.recoveries.set(recovery.id, recovery);
+    return true;
+  }
+
+  override async findPendingRecovery(
+    userId: string,
+  ): Promise<MfaRecovery | undefined> {
+    return this.pendingOf(userId);
+  }
+
+  private pendingOf(userId: string): MfaRecovery | undefined {
+    return [...this.recoveries.values()].find(
+      (recovery) =>
+        recovery.userId === userId &&
+        recovery.status === MfaRecoveryStatus.Pending,
+    );
   }
 
   override async findRecoveryByToken(

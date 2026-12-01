@@ -10,6 +10,7 @@ import { StrictRateLimiter } from '@platform/rate-limit';
 import { SecurityAlerts } from '../modules/alerts/index.js';
 import { AttemptCounters } from '../modules/authentication/domain/attempt-counters.js';
 import { ChallengeVerifier } from '../modules/mfa/application/challenge-verifier.js';
+import { UserFailureCap } from '../modules/mfa/application/user-failure-cap.js';
 import { MfaMethodCatalog } from '../modules/mfa/application/mfa-method-catalog.js';
 import { MfaFactorRepository } from '../modules/mfa/domain/mfa-factor-repository.js';
 import { SecretBox } from '../modules/mfa/domain/secret-box.js';
@@ -106,7 +107,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
         app.get(SecretBox),
         app.get(SecretHasher),
         app.get(SecurityAlerts),
-        app.get(StrictRateLimiter),
+        new UserFailureCap(app.get(StrictRateLimiter)),
         app.get(ShardScopes),
         app.get(TransactionManager),
         clock,

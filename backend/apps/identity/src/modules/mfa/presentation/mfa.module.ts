@@ -10,6 +10,7 @@ import { MfaRecoveryUseCase } from '../application/mfa-recovery.use-case.js';
 import { RequestMfaChallenge } from '../application/request-mfa-challenge.use-case.js';
 import { StartPendingMfa } from '../application/start-pending-mfa.use-case.js';
 import { StepUp } from '../application/step-up.use-case.js';
+import { UserFailureCap } from '../application/user-failure-cap.js';
 import { VerifyMfa } from '../application/verify-mfa.use-case.js';
 import { ChallengeStore } from '../domain/challenge-store.js';
 import { MfaFactorRepository } from '../domain/mfa-factor-repository.js';
@@ -55,6 +56,7 @@ import { UsersCoreModule } from '../../users/module.js';
     MfaMethodCatalog,
     StartPendingMfa,
     RequestMfaChallenge,
+    UserFailureCap,
     ChallengeVerifier,
     VerifyMfa,
     StepUp,

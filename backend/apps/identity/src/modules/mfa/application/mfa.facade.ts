@@ -62,6 +62,19 @@ export abstract class MfaFacade {
   ): Promise<StepUpResult>;
 
   /**
+   * Checks a secret the user typed under the per-user cap on wrong secrets that second-factor codes also count
+   * against. A wrong secret counts once; a right one leaves the count as it is.
+   * @param user User who typed the secret.
+   * @param check Compares the secret and resolves `true` when it matches.
+   * @returns Whether the secret matched.
+   * @throws IdentityError `IDENTITY.MFA.TOO_MANY_ATTEMPTS`, with `Retry-After`, before the check when the cap is spent.
+   */
+  abstract checkUnderFailureCap(
+    user: UserRef,
+    check: () => Promise<boolean>,
+  ): Promise<boolean>;
+
+  /**
    * Deletes the TOTP factor, recovery codes and recoveries of a user whose account is being erased.
    * @param ref User.
    */

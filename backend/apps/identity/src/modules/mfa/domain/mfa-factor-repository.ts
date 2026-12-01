@@ -53,10 +53,20 @@ export abstract class MfaFactorRepository {
   ): Promise<boolean>;
 
   /**
-   * Stores a new recovery without a device.
+   * Stores a new pending recovery without a device, unless the user already has a pending one.
    * @param recovery Recovery to store.
+   * @returns `false` when the user already had a pending recovery and nothing was stored.
    */
-  abstract insertRecovery(recovery: MfaRecovery): Promise<void>;
+  abstract insertRecovery(recovery: MfaRecovery): Promise<boolean>;
+
+  /**
+   * Reads the pending recovery of a user.
+   * @param userId User.
+   * @returns The pending recovery, or `undefined` if there is none.
+   */
+  abstract findPendingRecovery(
+    userId: string,
+  ): Promise<MfaRecovery | undefined>;
 
   /**
    * Finds a recovery by the digest of its emailed token.

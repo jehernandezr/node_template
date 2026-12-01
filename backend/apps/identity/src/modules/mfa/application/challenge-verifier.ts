@@ -8,32 +8,25 @@ import {
   type AuthMethodReference,
 } from '@contracts/identity';
 import { Clock, TransactionManager } from '@platform/kernel';
-import { RateLimitRule, StrictRateLimiter } from '@platform/rate-limit';
 import { SecretHasher } from '../../../security/secret-hasher.js';
-import { LockoutRules } from '../../../shared/constants/lockout.constants.js';
 import { IdentityError } from '../../../shared/errors/identity.error.js';
 import type { PendingAuthentication } from '../../../shared/types/pending-authentication.type.js';
 import { SecurityAlerts } from '../../alerts/index.js';
 import { ChallengeStore } from '../domain/challenge-store.js';
-import { MfaAttemptRule } from '../domain/mfa-attempt-rule.enum.js';
 import { MfaFactorRepository } from '../domain/mfa-factor-repository.js';
 import { SecretBox } from '../domain/secret-box.js';
 import { TotpAlgorithm } from '../domain/totp-algorithm.js';
 import { MfaMethodCatalog } from './mfa-method-catalog.js';
+import { UserFailureCap } from './user-failure-cap.js';
 
 /**
  * Verifies the code of a challenge: five attempts at most per challenge, a single use, and a per-user cap on
  * wrong codes across every challenge, so a stolen session cannot guess a TOTP code by opening challenge
- * after challenge. Returns the method satisfied, to add it to the session `amr`. The per-user cap never degrades to
- * a per-process count: with Valkey down the verification fails with 503.
+ * after challenge. Returns the method satisfied, to add it to the session `amr`. The per-user cap is
+ * `UserFailureCap`, which wrong current passwords also count against.
  */
 @Injectable()
 export class ChallengeVerifier {
-  private static readonly USER_FAILURES = RateLimitRule.define({
-    name: MfaAttemptRule.User,
-    limit: LockoutRules.mfa.maxFailures,
-    windowMs: LockoutRules.mfa.windowMs,
-  });
   private readonly totp = new TotpAlgorithm();
 
   constructor(
@@ -43,7 +36,7 @@ export class ChallengeVerifier {
     private readonly box: SecretBox,
     private readonly hasher: SecretHasher,
     private readonly alerts: SecurityAlerts,
-    private readonly limiter: StrictRateLimiter,
+    private readonly failures: UserFailureCap,
     private readonly scopes: ShardScopes,
     private readonly transactions: TransactionManager,
     private readonly clock: Clock,
@@ -72,16 +65,7 @@ export class ChallengeVerifier {
       throw new IdentityError(IdentityErrorCode.MfaCodeExpired);
     }
     const user = pending.user.userId;
-    const budget = await this.limiter.peek(
-      user,
-      ChallengeVerifier.USER_FAILURES,
-    );
-    if (!budget.allowed) {
-      throw IdentityError.retryAfter(
-        IdentityErrorCode.MfaTooManyAttempts,
-        budget.retryAfterMs,
-      );
-    }
+    await this.failures.assertOpen(user);
     if (
       (await this.challenges.attempt(challengeId)) >
       MfaRules.maxAttemptsPerChallenge
@@ -93,10 +77,10 @@ export class ChallengeVerifier {
         ? this.hasher.matches(code, challenge.codeHash)
         : await this.verifyFactor(pending, challenge.method, code);
     if (!valid) {
-      await this.limiter.consume(user, ChallengeVerifier.USER_FAILURES);
+      await this.failures.countFailure(user);
       throw new IdentityError(IdentityErrorCode.MfaCodeInvalid);
     }
-    await this.limiter.reset(user, ChallengeVerifier.USER_FAILURES);
+    await this.failures.clear(user);
     if (!(await this.challenges.consume(challengeId))) {
       throw new IdentityError(IdentityErrorCode.MfaCodeExpired);
     }

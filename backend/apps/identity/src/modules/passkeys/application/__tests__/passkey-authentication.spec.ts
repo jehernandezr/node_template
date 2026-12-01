@@ -84,6 +84,23 @@ describe('PasskeyAuthentication', () => {
       ]);
     });
 
+    it('refuses an assertion whose sign count went back, as a cloned credential sends, and keeps the stored count', async () => {
+      const harness = new PasskeyHarness();
+      const authenticator = new SoftwareAuthenticator(ORIGIN);
+      await harness.register(authenticator);
+      const clone = authenticator.clone();
+      await harness.signIn(authenticator);
+      await harness.signIn(authenticator);
+      const [stored] = await harness.passkeys.list(ANA.userId);
+
+      await expect(harness.signIn(clone)).rejects.toMatchObject({
+        code: IdentityErrorCode.PasskeyVerificationFailed,
+      });
+      const [after] = await harness.passkeys.list(ANA.userId);
+      expect(after?.signCount).toBe(stored?.signCount);
+      expect(harness.sessions.created).toHaveLength(2);
+    });
+
     it('refuses a passkey nobody registered', async () => {
       const harness = new PasskeyHarness();
 

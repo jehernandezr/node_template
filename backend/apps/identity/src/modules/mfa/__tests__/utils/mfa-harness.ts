@@ -29,7 +29,9 @@ import { InMemoryPasskeysFacade } from '../../../passkeys/__tests__/utils/index.
 import { InMemorySessionsFacade } from '../../../sessions/__tests__/utils/index.js';
 import { InMemoryUsersFacade } from '../../../users/__tests__/utils/index.js';
 import { ChallengeVerifier } from '../../application/challenge-verifier.js';
+import { UserFailureCap } from '../../application/user-failure-cap.js';
 import { MfaMethodCatalog } from '../../application/mfa-method-catalog.js';
+import { MfaRecoveryUseCase } from '../../application/mfa-recovery.use-case.js';
 import { RequestMfaChallenge } from '../../application/request-mfa-challenge.use-case.js';
 import { StartPendingMfa } from '../../application/start-pending-mfa.use-case.js';
 import { StepUp } from '../../application/step-up.use-case.js';
@@ -93,7 +95,9 @@ export class MfaHarness {
     new PlainSecretBox(),
     this.hasher,
     this.alerts,
-    new StrictRateLimiter(new InMemoryRateLimiter({ clock: this.clock })),
+    new UserFailureCap(
+      new StrictRateLimiter(new InMemoryRateLimiter({ clock: this.clock })),
+    ),
     this.scopes,
     new InMemoryTransactionManager(),
     this.clock,
@@ -117,10 +121,14 @@ export class MfaHarness {
   );
   readonly verifyMfa: VerifyMfa;
   readonly stepUp: StepUp;
+  readonly recovery: MfaRecoveryUseCase;
 
   constructor() {
     const settings = new IdentitySettings(
-      new StaticAppConfig({ IDENTITY_REGION: 'us-east-1' }),
+      new StaticAppConfig({
+        IDENTITY_REGION: 'us-east-1',
+        MFA_RECOVERY_BASE_HOURS: 24,
+      }),
     );
     this.verifyMfa = new VerifyMfa(
       this.pendings,
@@ -151,6 +159,22 @@ export class MfaHarness {
       this.pendings,
       this.verifier,
       this.sessions,
+      this.clock,
+    );
+    this.recovery = new MfaRecoveryUseCase(
+      this.pendings,
+      this.factors,
+      this.users,
+      this.devices,
+      this.verifyMfa,
+      this.mailer,
+      this.alerts,
+      this.generator,
+      this.hasher,
+      this.scopes,
+      new InMemoryTransactionManager(),
+      this.ids,
+      settings,
       this.clock,
     );
   }
