@@ -125,7 +125,7 @@ variable "workers" {
 }
 
 variable "consumers" {
-  description = "Lambda consumers of a queue (SQS adapter with partial failures), with the same keys as in service-base, which sets their queue."
+  description = "Lambda consumers of a queue (SQS adapter with partial failures), with the same keys as in service-base, which sets their queue. A consumer of a FIFO queue sets batch_size = 1."
   type = map(object({
     handler                         = optional(string, "lambda.consumer")
     memory_size                     = optional(number, 512)

@@ -102,6 +102,10 @@ resource "terraform_data" "service_check" {
       condition     = alltrue([for q in values(local.worker_queues) : q == null || contains(keys(local.messaging.queue_names), q)]) && alltrue([for q in values(local.consumer_queues) : q != null && contains(keys(local.messaging.queue_arns), q)])
       error_message = "A worker or consumer uses a queue that is neither in the topology nor ses-events."
     }
+    precondition {
+      condition     = alltrue([for k, c in var.consumers : c.batch_size == 1 || !endswith(try(local.messaging.queue_names[local.consumer_queues[k]], ""), ".fifo")])
+      error_message = "A consumer of a FIFO queue takes one message per batch: every message of a batch counts a receive, so the messages behind a retried one would reach the DLQ without being handled."
+    }
   }
 }
 
