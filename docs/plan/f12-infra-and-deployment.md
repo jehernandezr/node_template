@@ -369,7 +369,7 @@ Verdict question 10 (lint green on `main`) is settled: `ci-ok` requires lint, an
 
 #### C5 Shard registration and emulator fidelity (ADR 0050, ADR 0049)
 
-- **Status.** Next.
+- **Status.** Merged in #63.
 - **Scope.**
   - The migrate entry registers the shard instances between the catalog migration and the shard migrations: insert only, never an update or a delete, a row that names another instance is logged. `service-base` passes the shard declaration of `db_services` to the migrate task.
   - `smoke.compose.yml`, the other local smoke stacks and the simulated deploy stop inserting `shard_instances` rows.
@@ -389,7 +389,7 @@ Verdict question 10 (lint green on `main`) is settled: `ci-ok` requires lint, an
 
 #### C6 Identity and real-time throttles (ADR 0036, ADR 0044, ADR 0026)
 
-- **Status.** Pending.
+- **Status.** In review.
 - **Scope.**
   - I-03: an open real-time connection closes with a retryable close after two consecutive failed revocation checks.
   - O-03 and ADR 0026: the connection heartbeat runs on `TimerScheduler`.
@@ -398,6 +398,11 @@ Verdict question 10 (lint green on `main`) is settled: `ci-ok` requires lint, an
 - **Depends on.** C5.
 - **Acceptance.** E2E: the eleventh wrong current password in 15 minutes is refused; a second recovery start sends no email. A Valkey-stopped test sees an open stream close after two failed checks and the reconnect answer 503.
 - **Guard.** Those tests; a lint rule that rejects `setInterval` in the libraries outside `TimerScheduler`, which replaces the `review only` mark of `claude.code.9`.
+- **Result (2026-12-01).**
+  - Verify first. I-04: on `main`, `MfaRecoveryUseCase.start` inserted a recovery and emailed its link on every call, with no lookup of a pending one. M-15: `@simplewebauthn/server` 14.0.3 refuses an assertion whose counter is not above the stored one when either is non-zero, and `SimpleWebAuthnVerifier` passes the stored count; a ceremony test with a cloned software authenticator sees the clone refused and the stored count kept, and it fails when the verifier stops passing the stored count. The guard stays and the application-level comparison is dropped.
+  - I-03 and O-03. `RealtimeConnection` arms its heartbeat and its expiry with `TimerScheduler`, rearms the heartbeat after each beat, and closes after two consecutive failed revocation checks; a check that succeeds resets the count. The expiry no longer stops at the longest `setTimeout`. `guards/no-bare-interval` rejects `setInterval` in the libraries outside `TimerScheduler`, and `claude.code.9` names it in `rule-checks.md`. A Valkey test cuts only the revocation state of an open SSE stream and sees it close, which the old heartbeat never did; the notifications outage test opens a stream before Valkey stops and sees it close and its reconnect get 503.
+  - I-04. `ChangePassword` runs on the sensitive tier and checks the current password through `MfaFacade.checkUnderFailureCap`, which `UserFailureCap` backs with the per-user rule of `ChallengeVerifier`; the eleventh attempt in 15 minutes gets `IDENTITY.MFA.TOO_MANY_ATTEMPTS` before the hash is compared, and the route declares that code. A partial unique index keeps one pending recovery per user (`OnePendingMfaRecovery`, which expires the older duplicates first); a second start answers with the pending one and sends no email or alert, and a pending recovery past its confirmation window expires so a new one can start.
+  - Carried from C5. Step 4 of `emulator.md` keeps the emulator CA and `NODE_EXTRA_CA_CERTS` in one clause. ADR 0049 and the runbook record why every service but billing runs one worker container (six more containers of the 320 MB runtime limit would not fit the 2 GB host) and what that does not prove; `emulator-runbook.test.mjs` guards both.
 
 #### C7 Data safety (ADR 0029, ADR 0003)
 
