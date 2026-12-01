@@ -12,6 +12,12 @@ const adr = readFileSync(
   join(ROOT, 'docs/adr/0049-aws-emulator-stack-and-simulated-deploy.md'),
   'utf8',
 );
+const fullProfile = readFileSync(
+  join(ROOT, 'backend/infra/emulator/emulator.full.compose.yml'),
+  'utf8',
+);
+const MIB = { m: 1, g: 1024 };
+const mebibytes = (limit) => Number(limit.slice(0, -1)) * MIB[limit.slice(-1)];
 const step = (number) =>
   runbook.slice(
     runbook.indexOf(`\n${number}. `, runbook.indexOf('## Simulated deploy')),
@@ -71,5 +77,24 @@ describe('emulator runbook', () => {
       /Every other service runs one worker container without `QUEUE_URL`/,
     );
     assert.match(adr, /So the deploy does not prove, for those services/);
+  });
+
+  it('sizes the one worker container of most services on the memory limits of the full profile and the EC2', () => {
+    const dataPlane = [
+      ...fullProfile.matchAll(/mem_limit: \$\{[A-Z_]+:-(\d+[mg])\}/g),
+    ].reduce((total, [, limit]) => total + mebibytes(limit), 0);
+    const runtime = mebibytes(SimulatedDeploy.RUNTIME_MEMORY);
+    const host = (2 + 4) * MIB.g;
+    const serviceContainers = 10;
+    const split = serviceContainers + 6;
+
+    assert.match(ec2, /2 GB of memory and 4 GB of swap/);
+    assert.ok(dataPlane + serviceContainers * runtime <= host);
+    assert.ok(dataPlane + split * runtime > host);
+    assert.ok(
+      adr.includes(
+        `Its data plane containers add up to ${dataPlane} MiB and the ten service containers to ${serviceContainers * runtime} MiB, ${dataPlane + serviceContainers * runtime} MiB in all; six more bring it to ${dataPlane + split * runtime} MiB, ${dataPlane + split * runtime - host} MiB past memory and swap together.`,
+      ),
+    );
   });
 });
