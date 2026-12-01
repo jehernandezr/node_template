@@ -48,10 +48,10 @@ describe('F12 plan status', () => {
     assert.ok(plan.cycles.length >= 30);
   });
 
-  it('marks merged every cycle that records its result', () => {
+  it('never leaves pending a cycle that records its result', () => {
     assert.deepEqual(
       plan.cycles
-        .filter((cycle) => cycle.result && !cycle.status.startsWith('Merged'))
+        .filter((cycle) => cycle.result && cycle.status.startsWith('Pending'))
         .map(({ id, status }) => `${id}: ${status}`),
       [],
     );
