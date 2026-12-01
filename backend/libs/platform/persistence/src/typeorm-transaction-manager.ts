@@ -42,23 +42,27 @@ export class TypeOrmTransactionManager extends TransactionManager<TypeOrmUnitOfW
   }
 
   /**
-   * Joins the open transaction: the outer one's options take precedence.
+   * Joins the open transaction: the outer one's options take precedence. A nested write of the tenant the open
+   * transaction was admitted for does not wait for its write gate: it already holds the tenant fence lock, and a move
+   * that closed the gate waits for that lock.
    */
   override async runInTransaction<T>(
     fn: (uow: TypeOrmUnitOfWork) => Promise<T>,
     options?: ShardedTransactionOptions,
   ): Promise<T> {
-    const handle = await this.resolver.resolve({
-      feature: options?.feature ?? this.defaultFeature,
-      source: options?.source,
-      access: options?.readOnly === true ? ShardAccess.Read : ShardAccess.Write,
-    });
-    const shard = handle.resolved.logicalShard;
+    const access =
+      options?.readOnly === true ? ShardAccess.Read : ShardAccess.Write;
     const existing = this.current();
     if (existing !== undefined) {
+      const shard = await this.joinedShard(existing, access, options);
       TransactionShardGuard.current()?.touch(shard);
       return fn(existing);
     }
+    const handle = await this.resolver.resolve({
+      feature: options?.feature ?? this.defaultFeature,
+      source: options?.source,
+      access,
+    });
     return TransactionShardGuard.run(() => this.runNew(handle, fn, options));
   }
 
@@ -89,6 +93,31 @@ export class TypeOrmTransactionManager extends TransactionManager<TypeOrmUnitOfW
     } catch (error) {
       this.logHookFailure(TypeOrmTransactionManager.COMMIT_HOOK_FAILED, error);
     }
+  }
+
+  /** The shard a nested call resolves to, read first so the admitted tenant skips the wait for its gate. */
+  private async joinedShard(
+    existing: TypeOrmUnitOfWork,
+    access: ShardAccess,
+    options?: ShardedTransactionOptions,
+  ): Promise<string> {
+    const request = {
+      feature: options?.feature ?? this.defaultFeature,
+      source: options?.source,
+    };
+    const read = await this.resolver.resolve({
+      ...request,
+      access: ShardAccess.Read,
+    });
+    if (
+      access === ShardAccess.Read ||
+      (existing.admittedTenant !== undefined &&
+        read.resolved.tenantId === existing.admittedTenant)
+    ) {
+      return read.resolved.logicalShard;
+    }
+    const write = await this.resolver.resolve({ ...request, access });
+    return write.resolved.logicalShard;
   }
 
   /**
@@ -124,7 +153,7 @@ export class TypeOrmTransactionManager extends TransactionManager<TypeOrmUnitOfW
       } catch (error) {
         throw PersistenceErrorTranslator.toPersistenceError(error);
       }
-      uow = new TypeOrmUnitOfWork(shard, qr.manager, qr);
+      uow = new TypeOrmUnitOfWork(shard, qr.manager, qr, fencedTenant);
       const opened = uow;
       result = await this.storage.run(opened, () => fn(opened));
       try {

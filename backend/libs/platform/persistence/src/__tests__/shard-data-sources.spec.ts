@@ -106,6 +106,27 @@ describe('ShardDataSources', () => {
 
       expect(sources.activeShards()).toEqual([SHARD_B.logicalShard]);
     });
+
+    it('keeps it open while a connection of it is still borrowed, and closes it once released', async () => {
+      const clock = new FixedClock();
+      const factory = new FakeDataSourceFactory();
+      const sources = buildSources(clock, factory);
+      const runner = (await sources.get(SHARD_A)).createQueryRunner();
+      await runner.connect();
+
+      clock.advance(IDLE_TTL_MS + 1);
+      await sources.get(SHARD_B);
+      const whileBorrowed = sources.activeShards();
+      await runner.release();
+      const closed = await sources.closeIdle();
+
+      expect(whileBorrowed).toEqual([
+        SHARD_A.logicalShard,
+        SHARD_B.logicalShard,
+      ]);
+      expect(closed).toBe(1);
+      expect(factory.created[0]?.destroyCalls).toBe(1);
+    });
   });
 
   describe('when the first initialization fails', () => {

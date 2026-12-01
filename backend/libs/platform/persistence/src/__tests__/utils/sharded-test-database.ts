@@ -9,7 +9,12 @@ import {
   RequestContextStore,
   Tracing,
 } from '@platform/observability';
-import { ShardKey, ShardRouter } from '@platform/sharding';
+import {
+  ShardKey,
+  ShardRouter,
+  TenantWriteWaiter,
+  type TenantWriteGate,
+} from '@platform/sharding';
 import {
   InMemoryDirectoryStore,
   PlacementBuilder,
@@ -61,6 +66,8 @@ export interface ShardedTestDatabaseOptions {
    * to it as it does to the service role. The migrations run as the superuser and grant it what it needs.
    */
   readonly appRole?: string;
+  /** Write gate the writes wait on, briefly, before they answer `TENANT_MIGRATING`. Without it writes never wait. */
+  readonly writeGate?: TenantWriteGate;
 }
 
 /** Resolves the single harness instance to the shared server that hosts it. */
@@ -101,6 +108,8 @@ export class ShardedTestDatabase {
   static readonly SHARD_B = 'test_shard_1';
   static readonly CATALOG = 'test_catalog';
   static readonly INSTANCE = 'test-instance';
+  private static readonly WRITE_WAIT_MS = 200;
+  private static readonly WRITE_POLL_MS = 20;
 
   directory!: InMemoryDirectoryStore;
   router!: ShardRouter;
@@ -326,6 +335,12 @@ export class ShardedTestDatabase {
       this.scope,
       this.contextProvider,
       { requireScope: this.options.requireScope ?? false },
+      this.options.writeGate === undefined
+        ? undefined
+        : new TenantWriteWaiter(this.options.writeGate, new SystemClock(), {
+            maxWaitMs: ShardedTestDatabase.WRITE_WAIT_MS,
+            pollMs: ShardedTestDatabase.WRITE_POLL_MS,
+          }),
     );
     this.transactions = new TypeOrmTransactionManager(
       this.resolver,

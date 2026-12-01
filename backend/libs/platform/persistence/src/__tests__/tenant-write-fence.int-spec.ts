@@ -5,6 +5,7 @@ import type { DataSource } from 'typeorm';
 import { PersistenceFeature } from '../persistence-feature.js';
 import { TenantMaintenanceSession } from '../tenant-maintenance-session.js';
 import { TenantWriteFence } from '../tenant-write-fence.js';
+import { ClosableWriteGate } from './utils/closable-write-gate.js';
 import { CreateTenantWriteFences1794700000002 } from './utils/create-tenant-write-fences.migration.js';
 import { ProbeDatabaseSets } from './utils/probe-database-sets.js';
 import { Probe } from './utils/probe.js';
@@ -56,6 +57,7 @@ const runtime = new ContainerRuntime(process.env);
 runtime.describeIfAvailable('TenantWriteFence over PostgreSQL', () => {
   const fence = new TenantWriteFence();
   const maintenance = new TenantMaintenanceSession(fence);
+  const gate = new ClosableWriteGate();
   let db: ShardedTestDatabase;
   let repo: ProbeRepository;
   let sequence = 0;
@@ -96,6 +98,7 @@ runtime.describeIfAvailable('TenantWriteFence over PostgreSQL', () => {
       },
       catalog: ProbeDatabaseSets.catalog,
       fence,
+      writeGate: gate,
     });
     await db.start();
     await db.migrate();
@@ -106,6 +109,7 @@ runtime.describeIfAvailable('TenantWriteFence over PostgreSQL', () => {
   });
 
   afterEach(async () => {
+    await gate.open(TENANT_A);
     await fence.lowerAny(await shardA(), TENANT_A);
   });
 
@@ -141,6 +145,27 @@ runtime.describeIfAvailable('TenantWriteFence over PostgreSQL', () => {
     await expect(
       fence.raisedBy(await shardA(), TENANT_A),
     ).resolves.toBeUndefined();
+  });
+
+  it('lets a nested write of the tenant its transaction was admitted for through a gate closed meanwhile, so a move waits only for the outer transaction', async () => {
+    const nested = db.runAs(TENANT_A, () =>
+      db.transactions.runInTransaction(async (uow) => {
+        await uow.manager.query('SELECT 1');
+        await gate.close(TENANT_A);
+        return db.transactions.runInTransaction((inner) =>
+          inner.manager.query('SELECT 1 AS done'),
+        );
+      }),
+    );
+
+    await expect(nested).resolves.toEqual([{ done: 1 }]);
+    await expect(
+      db.runAs(TENANT_A, () =>
+        db.transactions.runInTransaction((uow) =>
+          uow.manager.query('SELECT 1'),
+        ),
+      ),
+    ).rejects.toMatchObject({ code: ShardingErrorCode.TenantMigrating });
   });
 
   it('waits for the writes that already entered before it stands', async () => {
