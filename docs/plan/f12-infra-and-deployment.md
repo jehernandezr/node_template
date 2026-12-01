@@ -350,7 +350,7 @@ Verdict question 10 (lint green on `main`) is settled: `ci-ok` requires lint, an
 
 #### C4 TLS to the data stores (ADR 0046, ADR 0050)
 
-- **Status.** Next.
+- **Status.** Merged (#62).
 - **Scope.**
   - I-20: `rds.force_ssl=1` in the parameter group; the cache module asserts transit encryption; the config schemas reject `DB_SSL=false` and `VALKEY_TLS=false` outside `local`.
   - Carried from F12-9: the image and the Lambda package carry the RDS CA bundle, and `service-base` sets `NODE_EXTRA_CA_CERTS`.
@@ -369,7 +369,7 @@ Verdict question 10 (lint green on `main`) is settled: `ci-ok` requires lint, an
 
 #### C5 Shard registration and emulator fidelity (ADR 0050, ADR 0049)
 
-- **Status.** Pending.
+- **Status.** Next.
 - **Scope.**
   - The migrate entry registers the shard instances between the catalog migration and the shard migrations: insert only, never an update or a delete, a row that names another instance is logged. `service-base` passes the shard declaration of `db_services` to the migrate task.
   - `smoke.compose.yml`, the other local smoke stacks and the simulated deploy stop inserting `shard_instances` rows.

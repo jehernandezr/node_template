@@ -8,7 +8,7 @@ Do `dev` first, then `staging` and `prod`. `staging` and `prod` can only promote
 
 ## Before you start
 
-- The correction cycles C1 to C5 of the [F12 plan](../plan/f12-infra-and-deployment.md#correction-cycles-2026-11-29-verdict) are merged (prerequisite P10). Until then a real deploy stops or is exposed: no step writes `shard_instances` (C5).
+- The correction cycles C1 to C5 of the [F12 plan](../plan/f12-infra-and-deployment.md#correction-cycles-2026-11-29-verdict) are merged (prerequisite P10). The migrate task of each service registers its shards in `shard_instances` from `MIGRATE_SHARD_INSTANCES`, which `service-base` builds from `db_services` of the `data` stack: no row is written by hand.
 - The account exists and you have an IAM Identity Center admin profile for it on this machine (`<env>-admin`). No access key is stored.
 - Terraform from `backend/infra/terraform/.terraform-version`, the AWS CLI v2 and Node from `.nvmrc`.
 - The apex domain is registered and its public hosted zone exists in the `prod` account.

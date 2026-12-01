@@ -14,7 +14,7 @@ Each service has three entry points, built in `backend/dist/<service>`:
 
 Each service has its own catalog database, `<service>_catalog`, with its shard directory, shard map and catalog tables; identity's also holds the global indexes ([ADR 0042](../adr/0042-region-and-catalog-model.md)). A service never reads another service's catalog: to know where a tenant lives it reads its own directory, which identity fills with `<service>.tenant-directory.place.v1`.
 
-In AWS, migrations run as a task before deploying the new version; a failing migration stops the deployment.
+In AWS, migrations run as a task before deploying the new version; a failing migration stops the deployment. Between the catalog and the shards, the task registers each shard of `MIGRATE_SHARD_INSTANCES` in the catalog directory (`shard_instances`); it only inserts, so a shard that names another instance keeps it and the task logs a warning. Without the variable, as in `backend/.env`, it registers nothing and migrates the shards the directory already lists.
 
 The identity seed (`pnpm nx run identity:seed`) creates the region's fixed tenants and registers them in the directory of tasks, notifications, reports and billing, so it runs after those are deployed. It is idempotent: if it fails because a service does not respond, run it again once it responds. A tenant that existed before the services placed tenants is registered by calling `<service>.tenant-directory.place.v1` with its region and its shard groups.
 
