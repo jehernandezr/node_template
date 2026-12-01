@@ -3820,6 +3820,51 @@
       "requestTags": false,
       "resources": []
     },
+    "lambda:ListTags": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "capacityProvider",
+          "arn": "arn:${Partition}:lambda:${Region}:${Account}:capacity-provider:${CapacityProviderName}",
+          "taggable": true
+        },
+        {
+          "type": "code signing config",
+          "arn": "arn:${Partition}:lambda:${Region}:${Account}:code-signing-config:${CodeSigningConfigId}",
+          "taggable": true
+        },
+        {
+          "type": "eventSourceMapping",
+          "arn": "arn:${Partition}:lambda:${Region}:${Account}:event-source-mapping:${UUID}",
+          "taggable": true
+        },
+        {
+          "type": "function",
+          "arn": "arn:${Partition}:lambda:${Region}:${Account}:function:${FunctionName}",
+          "taggable": true
+        },
+        {
+          "type": "microvmImage",
+          "arn": "arn:${Partition}:lambda:${Region}:${Account}:microvm-image:${MicrovmImageName}",
+          "taggable": true
+        },
+        {
+          "type": "networkConnector",
+          "arn": "arn:${Partition}:lambda:${Region}:${Account}:network-connector:${NetworkConnectorId}",
+          "taggable": true
+        },
+        {
+          "type": "runtime",
+          "arn": "arn:${Partition}:lambda:${Region}:${Account}:runtime/${RuntimeName}",
+          "taggable": true
+        },
+        {
+          "type": "webFunction",
+          "arn": "arn:${Partition}:lambda:${Region}:${Account}:web-function/${FunctionName}",
+          "taggable": true
+        }
+      ]
+    },
     "lambda:ListVersionsByFunction": {
       "requestTags": false,
       "resources": [
@@ -4710,6 +4755,16 @@
           "arn": "arn:${Partition}:s3:${Region}:${Account}:accesspoint/${AccessPointName}",
           "taggable": true
         },
+        {
+          "type": "bucket",
+          "arn": "arn:${Partition}:s3:::${BucketName}",
+          "taggable": true
+        }
+      ]
+    },
+    "s3:PutBucketCORS": {
+      "requestTags": false,
+      "resources": [
         {
           "type": "bucket",
           "arn": "arn:${Partition}:s3:::${BucketName}",
