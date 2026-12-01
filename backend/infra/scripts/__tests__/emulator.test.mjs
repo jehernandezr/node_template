@@ -620,6 +620,31 @@ describe('EmulatorCoverage', () => {
     assert.deepEqual(coverage.problems(), []);
   });
 
+  it('names the emulated types no applied state holds', () => {
+    const emulated = coverage.typesIn(EmulatorCoverage.EMULATED);
+    const applied = new Set(
+      emulated.filter((type) => type !== 'aws_lambda_event_source_mapping'),
+    );
+
+    assert.deepEqual(coverage.emulatedMissingFrom(applied), [
+      'aws_lambda_event_source_mapping',
+    ]);
+    assert.deepEqual(coverage.emulatedMissingFrom(new Set(emulated)), []);
+  });
+
+  it('gives the WAF types their own reason: the edge stack applies without its certificate', () => {
+    for (const type of [
+      'aws_wafv2_web_acl',
+      'aws_wafv2_web_acl_logging_configuration',
+    ]) {
+      assert.match(coverage.entries[type].reason, /without its certificate/);
+      assert.doesNotMatch(
+        coverage.entries[type].reason,
+        /cache, origin request/,
+      );
+    }
+  });
+
   it('applies the data plane the services use in an emulator that serves it', () => {
     const emulated = coverage.typesIn('emulated');
 

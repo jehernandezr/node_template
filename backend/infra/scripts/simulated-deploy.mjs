@@ -11,12 +11,88 @@ import { ArtifactSmoke, SmokeEnvironment } from './artifact-smoke.mjs';
 import { DeployActions, ProviderLogCalls } from './aws-actions.mjs';
 import {
   EmulatorCertificates,
+  EmulatorCoverage,
   EmulatorEndpoints,
   EmulatorStack,
   EmulatorTerraform,
   EmulatorTlsProbe,
 } from './emulator.mjs';
 import { SmokeAccountGenerator } from './smoke-account.mjs';
+
+/**
+ * Sets top-level attributes of a `.tfvars` file: an attribute already there is replaced whole, its object or list
+ * value included, and one that is not is appended. The simulated deploy uses it on its copy of the environment values,
+ * never on the repository.
+ */
+export class TfvarsOverride {
+  static ASSIGNMENT = /^([A-Za-z_][A-Za-z0-9_]*)\s*=\s*/gm;
+  static OPENERS = { '{': '}', '[': ']' };
+
+  /**
+   * The text with each attribute set to its value.
+   * @param {string} text Content of the `.tfvars` file.
+   * @param {Record<string, string>} values Attribute name to its HCL value.
+   * @returns {string} The new content.
+   */
+  static apply(text, values) {
+    return Object.entries(values).reduce(
+      (current, [name, value]) => TfvarsOverride.set(current, name, value),
+      text,
+    );
+  }
+
+  /**
+   * The text with one attribute set.
+   * @param {string} text Content of the `.tfvars` file.
+   * @param {string} name Attribute name.
+   * @param {string} value Its HCL value.
+   * @returns {string} The new content.
+   */
+  static set(text, name, value) {
+    const assignment = [...text.matchAll(TfvarsOverride.ASSIGNMENT)].find(
+      (match) => match[1] === name,
+    );
+    if (assignment === undefined) {
+      return `${text.replace(/\n*$/, '\n')}\n${name} = ${value}\n`;
+    }
+    const start = assignment.index;
+    const valueStart = start + assignment[0].length;
+    const end = TfvarsOverride.valueEnd(text, valueStart);
+    return `${text.slice(0, start)}${name} = ${value}${text.slice(end)}`;
+  }
+
+  /**
+   * Where the value that starts at an offset ends: after its closing bracket for an object or a list, at the end of
+   * the line otherwise. Brackets inside strings do not count.
+   * @param {string} text Content of the `.tfvars` file.
+   * @param {number} from Offset of the first character of the value.
+   * @returns {number} Offset just after the value.
+   * @throws Error when a bracket is never closed.
+   */
+  static valueEnd(text, from) {
+    if (TfvarsOverride.OPENERS[text[from]] === undefined) {
+      const newline = text.indexOf('\n', from);
+      return newline === -1 ? text.length : newline;
+    }
+    let depth = 0;
+    let quoted = false;
+    for (let index = from; index < text.length; index += 1) {
+      const char = text[index];
+      if (quoted) {
+        if (char === '\\') index += 1;
+        else if (char === '"') quoted = false;
+      } else if (char === '"') {
+        quoted = true;
+      } else if (TfvarsOverride.OPENERS[char] !== undefined) {
+        depth += 1;
+      } else if (char === '}' || char === ']') {
+        depth -= 1;
+        if (depth === 0) return index + 1;
+      }
+    }
+    throw new Error('an attribute of the tfvars file never closes its value');
+  }
+}
 
 /**
  * How each service runs on the emulator: the service-base outputs of the `dev` environment, with the settings of
@@ -387,14 +463,17 @@ export class SimulatedDeploy {
       }
       this.stack.up();
       this.terraform.prepare(this.workDir);
+      this.overrideValues();
       this.env = { ...this.env, TF_ROOT: this.tfRoot, PLAN_DIR: this.planDir };
       this.createStateBucket();
       this.buildImages();
       this.applyAll(SimulatedDeploy.RELEASE);
+      this.expectEmulatedTypesApplied();
       this.startServices(SimulatedDeploy.RELEASE);
       this.seed(SimulatedDeploy.RELEASE);
       this.expectNoChanges();
       this.runSuite('first deploy');
+      this.expectLambdaConsumerHandled();
       this.expectForgedIdentityRefused();
       this.expectPlainConnectionsRefused();
       this.expectTraces();
@@ -403,7 +482,7 @@ export class SimulatedDeploy {
       this.destroyAll();
       this.writeRecordedActions(true);
       this.log(
-        'The simulated deploy passed: apply, no-op plan, smoke, TLS probe, traces, rollback, restore drill and destroy.',
+        'The simulated deploy passed: apply, no-op plan, smoke, Lambda consumer, TLS probe, traces, rollback, restore drill and destroy.',
       );
       return 0;
     } catch (error) {
@@ -414,6 +493,140 @@ export class SimulatedDeploy {
     } finally {
       this.cleanUp();
     }
+  }
+
+  /**
+   * Sets the values runtime.json changes for the Lambda consumer in the copy of the environment values: dev declares
+   * none, so one queue of one service moves from its worker to a consumer.
+   * @throws Error when a values file of the override does not exist.
+   */
+  overrideValues() {
+    const tfvars = this.settings.lambdaConsumer?.tfvars ?? {};
+    for (const [values, attributes] of Object.entries(tfvars)) {
+      const file = join(
+        this.tfRoot,
+        'environments',
+        SimulatedDeploy.ENVIRONMENT,
+        values,
+        'terraform.tfvars',
+      );
+      if (!existsSync(file)) {
+        throw new Error(
+          `runtime.json overrides ${values}, which has no terraform.tfvars`,
+        );
+      }
+      writeFileSync(
+        file,
+        TfvarsOverride.apply(readFileSync(file, 'utf8'), attributes),
+      );
+    }
+  }
+
+  /**
+   * Requires every resource type coverage.json marks `emulated` in the state of at least one applied stack, so a type
+   * is not marked as served at run time while no stack applies it.
+   * @throws Error naming the emulated types no applied stack holds.
+   */
+  expectEmulatedTypesApplied() {
+    const applied = new Set(
+      this.applied.flatMap((args) => {
+        const code = this.init(args[0], SimulatedDeploy.valuesOf(args));
+        return this.capture('terraform', [`-chdir=${code}`, 'state', 'list'])
+          .split('\n')
+          .map((address) => SimulatedDeploy.typeOf(address.trim()))
+          .filter((type) => type !== undefined);
+      }),
+    );
+    const missing = new EmulatorCoverage(this.root).emulatedMissingFrom(
+      applied,
+    );
+    if (missing.length > 0) {
+      throw new Error(
+        `coverage.json marks ${missing.join(', ')} emulated, but no applied stack holds one`,
+      );
+    }
+    this.log(
+      `Every emulated type is in an applied state (${applied.size} types).`,
+    );
+  }
+
+  /**
+   * Requires that the Lambda consumer of runtime.json handled what its queue received: the handler wrote its rows in
+   * the shards of its service, nothing is left in the queue and its dead-letter queue is empty. No worker polls that
+   * queue, so only the function, through its event source mapping, could have handled the messages.
+   * @throws Error when the handler wrote nothing, a message stays or one was dead-lettered.
+   */
+  expectLambdaConsumerHandled() {
+    const consumer = this.settings.lambdaConsumer;
+    if (consumer === undefined) return;
+    const messaging = this.outputs('messaging', 'messaging');
+    const queue = messaging.queue_names.value[consumer.queue];
+    const deadLetter = messaging.dlq_arns.value[consumer.queue]
+      .split(':')
+      .at(-1);
+    const { shards } = this.placement(consumer.service);
+    this.until(
+      `the Lambda consumer of ${consumer.queue}`,
+      'localstack',
+      () =>
+        this.messagesIn(queue) === 0 &&
+        shards.some(
+          (shard) => Number(this.psqlValue(shard, consumer.handled)) > 0,
+        ),
+    );
+    const dead = this.messagesIn(deadLetter);
+    if (dead !== 0) {
+      throw new Error(
+        `the Lambda consumer of ${consumer.queue} dead-lettered ${dead} messages`,
+      );
+    }
+    this.log(`The Lambda consumer of ${consumer.queue} handled its messages.`);
+  }
+
+  /**
+   * The messages a queue still holds, visible or in flight.
+   * @param {string} name Queue name.
+   * @returns {number} Their count.
+   */
+  messagesIn(name) {
+    const sqs =
+      this.endpoints.emulators[this.endpoints.emulatorOf('sqs')].service;
+    const url = this.stack
+      .compose([
+        'exec',
+        '-T',
+        sqs,
+        'awslocal',
+        'sqs',
+        'get-queue-url',
+        '--queue-name',
+        name,
+        '--query',
+        'QueueUrl',
+        '--output',
+        'text',
+      ])
+      .trim();
+    const counts = JSON.parse(
+      this.stack.compose([
+        'exec',
+        '-T',
+        sqs,
+        'awslocal',
+        'sqs',
+        'get-queue-attributes',
+        '--queue-url',
+        url,
+        '--attribute-names',
+        'ApproximateNumberOfMessages',
+        'ApproximateNumberOfMessagesNotVisible',
+        '--query',
+        'Attributes',
+        '--output',
+        'json',
+      ]),
+    );
+    return Object.values(counts).reduce((sum, value) => sum + Number(value), 0);
   }
 
   /** Creates the state bucket that the backend files of the environment name, on the emulator, unless a kept run left it. */
@@ -1754,6 +1967,31 @@ export class SimulatedDeploy {
     mkdirSync(dirname(file), { recursive: true });
     writeFileSync(file, `${JSON.stringify(document, null, 2)}\n`);
     this.log(`The AWS calls of every stack are in ${file}.`);
+  }
+
+  /**
+   * The single value one query returns on a database of the emulator primary, read as its master user.
+   * @param {string} database Database name.
+   * @param {string} sql Query of one row and one column.
+   * @returns {string} The value.
+   */
+  psqlValue(database, sql) {
+    return this.stack
+      .compose([
+        'exec',
+        '-T',
+        'postgres',
+        'psql',
+        '-v',
+        'ON_ERROR_STOP=1',
+        '-U',
+        EmulatorStack.DATABASE_USER,
+        '-d',
+        database,
+        '-tAc',
+        sql,
+      ])
+      .trim();
   }
 
   /**

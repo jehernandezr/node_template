@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {
+  cpSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
@@ -14,12 +15,14 @@ import { after, describe, it } from 'node:test';
 import {
   ContainerEngine,
   EmulatorCertificates,
+  EmulatorCoverage,
   EmulatorEndpoints,
   EmulatorStack,
 } from '../emulator.mjs';
 import {
   EmulatorRuntimeEnvironment,
   SimulatedDeploy,
+  TfvarsOverride,
 } from '../simulated-deploy.mjs';
 import { ScriptRunner } from './utils/script-runner.mjs';
 
@@ -127,6 +130,18 @@ const dataOutputs = () => ({
   },
 });
 
+const messagingOutputs = () => ({
+  queue_names: {
+    value: { 'billing-identity': 'node-template-dev-billing-identity' },
+  },
+  dlq_arns: {
+    value: {
+      'billing-identity':
+        'arn:aws:sqs:us-east-1:000000000000:node-template-dev-billing-identity-dlq',
+    },
+  },
+});
+
 const serviceOutputs = (service) =>
   service === 'tasks'
     ? {
@@ -155,6 +170,12 @@ class FakeCommands {
     this.forgedAnswer = options.forgedAnswer;
     this.latticeAnswer = options.latticeAnswer ?? '200';
     this.plainAccepted = options.plainAccepted ?? false;
+    this.appliedTypes = (
+      options.appliedTypes ??
+      new EmulatorCoverage(ROOT).typesIn(EmulatorCoverage.EMULATED)
+    ).filter((type) => type !== options.missingType);
+    this.deadLettered = options.deadLettered ?? '0';
+    this.handled = options.handled ?? '2';
   }
 
   static plain(line) {
@@ -217,8 +238,28 @@ class FakeCommands {
     }
     if (line.endsWith(' state list')) {
       return answer(
-        'aws_lambda_function.this\nmodule.lattice[0].aws_vpclattice_service.this\ndata.aws_vpclattice_service.peer\n',
+        [
+          'module.lattice[0].aws_vpclattice_service.this',
+          'data.aws_vpclattice_service.peer',
+          ...this.appliedTypes.map((type) => `module.any["a.b"].${type}.this`),
+        ].join('\n'),
       );
+    }
+    if (line.includes('sqs get-queue-url')) {
+      const name = line.split('--queue-name ')[1].split(' ')[0];
+      return answer(`http://localstack:4566/000000000000/${name}\n`);
+    }
+    if (line.includes('sqs get-queue-attributes')) {
+      const dead = line.includes('-dlq ');
+      return answer(
+        JSON.stringify({
+          ApproximateNumberOfMessages: dead ? this.deadLettered : '0',
+          ApproximateNumberOfMessagesNotVisible: '0',
+        }),
+      );
+    }
+    if (line.includes(' -tAc SELECT count(*) FROM billing_members')) {
+      return answer(`${this.handled}\n`);
     }
     if (line.includes('plan-changes-cli.mjs count'))
       return answer(`${this.changes}\n`);
@@ -231,6 +272,7 @@ class FakeCommands {
     if (this.backend.includes('/base/')) return baseOutputs(service);
     if (service !== undefined) return serviceOutputs(service);
     if (this.backend.includes('/data/')) return dataOutputs();
+    if (this.backend.includes('/messaging/')) return messagingOutputs();
     if (this.backend.includes('/global/')) {
       return { artifacts_bucket: { value: 'node-template-dev-artifacts' } };
     }
@@ -271,6 +313,11 @@ class InstantSleeper {
 class RecordingTerraform {
   prepare(target) {
     this.target = target;
+    cpSync(
+      join(ROOT, 'backend/infra/terraform/environments'),
+      join(target, 'backend/infra/terraform/environments'),
+      { recursive: true },
+    );
     return [];
   }
 
@@ -497,6 +544,95 @@ describe('SimulatedDeploy', () => {
       ),
     );
     assert.equal(commands.index('deploy-aws.sh apply'), -1);
+  });
+
+  it('moves the queue of runtime.json to a Lambda consumer in the copy of the dev values, never in the repository', () => {
+    const commands = new FakeCommands();
+    const { deploy, workDir } = deployWith(commands);
+
+    assert.equal(deploy.run(), 0);
+
+    const values = (root) =>
+      readFileSync(
+        join(
+          root,
+          'backend/infra/terraform/environments/dev/services/billing/base/terraform.tfvars',
+        ),
+        'utf8',
+      );
+    const copied = values(workDir);
+    assert.match(
+      copied,
+      /^consumers = \{\n  identity = \{ queue = "billing-identity" \}\n\}$/m,
+    );
+    assert.doesNotMatch(
+      copied,
+      /identity = \{ queue = "billing-identity" \}\n  \}/,
+    );
+    assert.match(
+      copied,
+      /^workers = \{\n  usage = \{ queue = "billing-usage" \}\n\}$/m,
+    );
+    assert.doesNotMatch(values(ROOT), /^consumers/m);
+  });
+
+  it('requires that the Lambda consumer handled its messages after the suite, with its dead-letter queue empty', () => {
+    const commands = new FakeCommands();
+    const { deploy, lines } = deployWith(commands);
+
+    assert.equal(deploy.run(), 0);
+
+    const suite = commands.index('jest --config');
+    const handled = commands.index('SELECT count(*) FROM billing_members');
+    assert.ok(suite < handled);
+    assert.ok(
+      commands.index(
+        'get-queue-url --queue-name node-template-dev-billing-identity-dlq',
+      ) > suite,
+    );
+    assert.ok(
+      lines.some((line) =>
+        /Lambda consumer of billing-identity handled/.test(line),
+      ),
+    );
+  });
+
+  it('fails when the Lambda consumer dead-lettered a message', () => {
+    const commands = new FakeCommands({ deadLettered: '1' });
+    const { deploy, lines } = deployWith(commands);
+
+    assert.equal(deploy.run(), 1);
+
+    assert.ok(lines.some((line) => /dead-lettered 1 messages/.test(line)));
+  });
+
+  it('fails when the Lambda consumer never wrote what its handler writes', () => {
+    const commands = new FakeCommands({ handled: '0' });
+    const { deploy, lines } = deployWith(commands);
+
+    assert.equal(deploy.run(), 1);
+
+    assert.ok(
+      lines.some((line) => /Lambda consumer of billing-identity/.test(line)),
+    );
+  });
+
+  it('fails when a type coverage.json marks emulated is in no applied state', () => {
+    const commands = new FakeCommands({
+      missingType: 'aws_lambda_event_source_mapping',
+    });
+    const { deploy, lines } = deployWith(commands);
+
+    assert.equal(deploy.run(), 1);
+
+    assert.ok(
+      lines.some((line) =>
+        /marks aws_lambda_event_source_mapping emulated, but no applied stack holds one/.test(
+          line,
+        ),
+      ),
+    );
+    assert.equal(commands.index('jest --config'), -1);
   });
 
   it('plans every stack a second time and fails when a plan changes anything', () => {
@@ -1215,6 +1351,59 @@ describe('EmulatorRuntimeEnvironment', () => {
     assert.throws(
       () => EmulatorRuntimeEnvironment.secretReference('arn:aws:ssm:x'),
       /not a Secrets Manager/,
+    );
+  });
+});
+
+describe('TfvarsOverride', () => {
+  const VALUES = `service_name = "billing"
+
+# Workers.
+workers = {
+  usage    = { queue = "billing-usage" }
+  identity = { queue = "billing-identity", note = "a } inside" }
+}
+
+secrets = {}
+`;
+
+  it('replaces an attribute whole, its object value included', () => {
+    const text = TfvarsOverride.apply(VALUES, {
+      workers: '{\n  usage = { queue = "billing-usage" }\n}',
+    });
+
+    assert.equal(
+      text,
+      `service_name = "billing"
+
+# Workers.
+workers = {
+  usage = { queue = "billing-usage" }
+}
+
+secrets = {}
+`,
+    );
+  });
+
+  it('appends an attribute the file does not set', () => {
+    assert.match(
+      TfvarsOverride.apply(VALUES, { consumers: '{}' }),
+      /secrets = \{\}\n\nconsumers = \{\}\n$/,
+    );
+  });
+
+  it('replaces a one-line value up to the end of its line', () => {
+    assert.match(
+      TfvarsOverride.apply(VALUES, { service_name: '"other"' }),
+      /^service_name = "other"\n\n# Workers\./,
+    );
+  });
+
+  it('fails on a value that never closes', () => {
+    assert.throws(
+      () => TfvarsOverride.apply('workers = {\n  a = 1\n', { workers: '{}' }),
+      /never closes/,
     );
   });
 });

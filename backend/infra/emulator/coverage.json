@@ -200,7 +200,7 @@
     },
     "aws_lambda_event_source_mapping": {
       "coverage": "emulated",
-      "reason": "LocalStack polls the queue and hands each batch to the consumer function; dev declares no Lambda consumer."
+      "reason": "LocalStack polls the queue and hands each batch to the consumer function; dev declares no Lambda consumer, so the simulated deploy moves one queue of billing to a consumer (lambdaConsumer in runtime.json) and requires that it handled its messages."
     },
     "aws_lambda_function": {
       "coverage": "emulated",
@@ -422,12 +422,12 @@
     },
     "aws_wafv2_web_acl": {
       "coverage": "skipped",
-      "reason": "Moto does not implement the CloudFront cache, origin request and response headers policy APIs, so the edge stack applies without CloudFront and its WAF; the emulator gateway takes their place.",
+      "reason": "The WAF fronts the CloudFront distributions, and the edge stack applies as without its certificate (the CloudFront override), so it creates no web ACL; the emulator gateway takes the place of the edge. Its rules are checked only in a real account (first-deploy.md).",
       "override": "stacks/edge/emulator_override.tf"
     },
     "aws_wafv2_web_acl_logging_configuration": {
       "coverage": "skipped",
-      "reason": "Moto does not implement the CloudFront cache, origin request and response headers policy APIs, so the edge stack applies without CloudFront and its WAF; the emulator gateway takes their place.",
+      "reason": "It exists only with the web ACL, which the edge stack does not create without its certificate (the CloudFront override).",
       "override": "stacks/edge/emulator_override.tf"
     },
     "terraform_data": {

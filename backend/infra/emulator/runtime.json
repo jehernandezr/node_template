@@ -1,5 +1,5 @@
 {
-  "$comment": "What the simulated deploy changes so each service runs on the emulator network. Every other variable comes from the service-base outputs unchanged: the IAM database authentication with the owner, app and reader roles, TLS to PostgreSQL and Valkey, the shard placement, the Valkey key prefix and the OTLP headers secret. hosts maps the endpoints the data stack outputs to the containers that stand for them. terraform lists the stack variables the deploy changes from the dev values. latticeProbe is one more API container of a service that keeps the deployed internal call settings, so a forged caller identity on its container port must be refused and the same call on its Lattice target port must reach a handler (ADR 0040).",
+  "$comment": "What the simulated deploy changes so each service runs on the emulator network. Every other variable comes from the service-base outputs unchanged: the IAM database authentication with the owner, app and reader roles, TLS to PostgreSQL and Valkey, the shard placement, the Valkey key prefix and the OTLP headers secret. hosts maps the endpoints the data stack outputs to the containers that stand for them. terraform lists the stack variables the deploy changes from the dev values. latticeProbe is one more API container of a service that keeps the deployed internal call settings, so a forged caller identity on its container port must be refused and the same call on its Lattice target port must reach a handler (ADR 0040). lambdaConsumer moves one queue of one service from its worker to a Lambda consumer in the copy of the dev values, since dev declares none, and names the table its handler writes, so the deploy can require that the function handled its messages.",
   "environment": {
     "AUTH_JWKS_URL": "http://identity:3000/v1/auth/jwks",
     "AWS_REGION": "us-east-1",
@@ -50,6 +50,26 @@
       "INTERNAL_API_AUTH": "The probe authenticates internal calls by the Lattice caller identity, as every deployed service does.",
       "INTERNAL_API_ROLE_PREFIX": "The Lattice identity authenticator maps caller roles to services through it.",
       "LATTICE_PORT": "The service stack sets it on the Fargate task definition, which the emulator does not run."
+    }
+  },
+  "lambdaConsumer": {
+    "service": "billing",
+    "queue": "billing-identity",
+    "handled": "SELECT count(*) FROM billing_members",
+    "tfvars": {
+      "services/billing/base": {
+        "workers": "{\n  usage = { queue = \"billing-usage\" }\n}",
+        "consumers": "{\n  identity = { queue = \"billing-identity\" }\n}"
+      },
+      "services/billing": {
+        "workers": "{\n  usage = { max_capacity = 2 }\n}",
+        "consumers": "{\n  identity = {}\n}"
+      }
+    },
+    "reasons": {
+      "services/billing/base": "dev runs every queue on a Fargate worker, so no event source mapping or lambda.consumer would run; billing-identity moves to a consumer, which no worker polls (ADR 0039).",
+      "services/billing": "The service stack runs the consumer function with its event source mapping under the key service-base gives it, and drops the worker of that queue.",
+      "handled": "Only the membership changes of billing-identity write billing_members, so a row there after the suite proves the handler ran."
     }
   }
 }

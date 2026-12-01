@@ -1208,6 +1208,7 @@ export class EmulatorCoverage {
   static FILE = 'backend/infra/emulator/coverage.json';
   static CATEGORIES = ['emulated', 'api', 'skipped'];
   static SKIPPED = 'skipped';
+  static EMULATED = 'emulated';
   static RESOURCE = /^\s*resource\s+"([a-z0-9_]+)"\s+"([a-z0-9_-]+)"/gm;
   static FOLDERS = ['stacks', 'modules'];
   static TESTS = 'tests';
@@ -1287,5 +1288,17 @@ export class EmulatorCoverage {
     return Object.keys(this.entries)
       .filter((type) => this.entries[type].coverage === category)
       .sort();
+  }
+
+  /**
+   * The types marked `emulated` that no applied state holds: the list claims the emulator serves them at run time,
+   * which nothing proves until a stack applies one.
+   * @param {Set<string>} applied Resource types in the states of the applied stacks.
+   * @returns {string[]} The missing types, sorted.
+   */
+  emulatedMissingFrom(applied) {
+    return this.typesIn(EmulatorCoverage.EMULATED).filter(
+      (type) => !applied.has(type),
+    );
   }
 }
