@@ -33,6 +33,10 @@ runtime.describeIfAvailable('identity app', () => {
     await app.stop();
   });
 
+  it('gives every table with tenant rows on its shards row security or an exemption', async () => {
+    await expect(app.shards().isolationGaps()).resolves.toEqual([]);
+  });
+
   it('serves the app with healthy probes', async () => {
     const client = app.client();
 

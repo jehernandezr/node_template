@@ -35,7 +35,10 @@ import {
 import { CronExpression, JobRunner } from '@platform/scheduling';
 import { EnvelopeBuilder } from '@platform/messaging/test-utils';
 import { CallOutcomeKind } from '@platform/primitives';
-import { ProvisionedService } from '@platform/service/test-utils';
+import {
+  ProvisionedService,
+  TenantIsolationCoverage,
+} from '@platform/service/test-utils';
 import { TenantStatus } from '@platform/sharding';
 import { TenantDirectoryRehearsal } from '@platform/tenant-move/test-utils';
 import { TenantMoveErrorCode } from '@platform/tenant-move';
@@ -74,6 +77,14 @@ new ContainerRuntime(process.env).describeIfAvailable(
 
     afterAll(async () => {
       await app.stop();
+    });
+
+    it('gives every table with tenant rows on its shards row security or an exemption', async () => {
+      const coverage = new TenantIsolationCoverage();
+
+      for (const shard of app.servers.shards()) {
+        await expect(coverage.gaps(shard)).resolves.toEqual([]);
+      }
     });
 
     it('runs no job on a timer, so a scheduled run never races the rows a test arranges', () => {

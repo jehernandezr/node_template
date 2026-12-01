@@ -433,7 +433,7 @@ export class TenantMoveRehearsal {
       new ShardTenantMoveFence(this.fence, this.connections()),
       parts.transition,
       this.db.lister,
-      new OpenSagaActivity(this.connections()),
+      new OpenSagaActivity(this.connections(), new TenantSession()),
     );
   }
 

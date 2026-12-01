@@ -17,6 +17,7 @@ import { TenantMoveActivity } from '../application/tenant-move-activity.js';
 import { TenantMoveFence } from '../application/tenant-move-fence.js';
 import { TenantMoveListener } from '../application/tenant-move-listener.js';
 import { ShardTenantMoveFence } from '../fence/shard-tenant-move-fence.js';
+import { TenantSession } from '../transfer/batch/tenant-session.js';
 import { PooledShardConnections } from '../transfer/typeorm/pooled-shard-connections.js';
 import { ShardConnections } from '../transfer/typeorm/shard-connections.js';
 import { TenantMoveShards } from '../application/tenant-move-shards.js';
@@ -64,7 +65,7 @@ export class TenantMoveModule {
         {
           provide: TenantMoveActivity,
           useFactory: (connections: ShardConnections) =>
-            new OpenSagaActivity(connections),
+            new OpenSagaActivity(connections, new TenantSession()),
           inject: [ShardConnections],
         },
         {

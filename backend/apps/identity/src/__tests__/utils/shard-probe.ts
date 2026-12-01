@@ -1,3 +1,4 @@
+import { TenantIsolationCoverage } from '@platform/service/test-utils';
 import { ShardAccess, ShardKey, type ShardRouter } from '@platform/sharding';
 import type { UserRef } from '../../shared/types/user-ref.type.js';
 import type { IdentityTestServers } from './identity-test-servers.js';
@@ -7,6 +8,11 @@ import type { IdentityTestServers } from './identity-test-servers.js';
  * shard a row actually ended up. The logical shard names are those of their databases.
  */
 export class ShardProbe {
+  /** The tenants of each user, read by user across their tenants to list them and to scope a session. */
+  private static readonly ISOLATION_EXEMPT: readonly string[] = [
+    'public.user_tenants',
+  ];
+
   constructor(
     private readonly servers: IdentityTestServers,
     private readonly router: ShardRouter,
@@ -29,6 +35,16 @@ export class ShardProbe {
       access: ShardAccess.Read,
     });
     return resolved.logicalShard;
+  }
+
+  /** The tables of each shard with tenant rows and neither row security nor an exemption. */
+  async isolationGaps(): Promise<readonly string[]> {
+    const coverage = new TenantIsolationCoverage();
+    const gaps: string[] = [];
+    for (const shard of this.servers.shards()) {
+      gaps.push(...(await coverage.gaps(shard, ShardProbe.ISOLATION_EXEMPT)));
+    }
+    return gaps;
   }
 
   /** The shards where `sql` returns any row. */

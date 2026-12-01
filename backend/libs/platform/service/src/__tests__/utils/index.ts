@@ -25,3 +25,4 @@ export { ClosingApplicationFactory } from '../../nest/bootstrap/__tests__/utils/
 export { PlainDataStores } from '../../nest/runtime/__tests__/utils/plain-data-stores.js';
 export { RecordingLogger, type RecordedLog } from './recording-logger.js';
 export { InMemoryShardRegistry } from './in-memory-shard-registry.js';
+export { TenantIsolationCoverage } from './tenant-isolation-coverage.js';

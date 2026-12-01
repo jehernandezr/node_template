@@ -56,6 +56,11 @@ export interface ShardedTestDatabaseOptions {
   readonly shardExtensions?: readonly string[];
   /** Relocation barrier checked by writes; migrations must create `tenant_write_fences`. */
   readonly fence?: TenantWriteFence;
+  /**
+   * Login role, without superuser or `BYPASSRLS`, that the layer connects as once migrated, so row security applies
+   * to it as it does to the service role. The migrations run as the superuser and grant it what it needs.
+   */
+  readonly appRole?: string;
 }
 
 /** Resolves the single harness instance to the shared server that hosts it. */
@@ -132,6 +137,12 @@ export class ShardedTestDatabase {
   /** Creates the three databases empty, replacing any a previous suite left, and builds the layer. Does not migrate: call `migrate()`. */
   async start(): Promise<void> {
     this.server = this.databases.connection();
+    if (this.options.appRole !== undefined) {
+      await this.databases.ensureRole(
+        this.options.appRole,
+        'NOSUPERUSER NOBYPASSRLS',
+      );
+    }
     await this.databases.recreate(this.names());
     await this.databases.createExtensions(
       [this.shardA, this.shardB],
@@ -244,7 +255,7 @@ export class ShardedTestDatabase {
       [this.shardA, this.shardB],
       this.options.shardExtensions ?? [],
     );
-    this.wire(server);
+    this.wire(server, false);
     try {
       await this.runner.migrateAll();
     } finally {
@@ -252,8 +263,8 @@ export class ShardedTestDatabase {
     }
   }
 
-  /** Builds the layer by hand, with the same wiring as `PersistenceModule`. */
-  private wire(server: SharedPostgres): void {
+  /** Builds the layer by hand, with the same wiring as `PersistenceModule`, as `appRole` unless `asAppRole` is `false`. */
+  private wire(server: SharedPostgres, asAppRole = true): void {
     this.directory = new InMemoryDirectoryStore();
     this.directory.setPlacement(
       PlacementBuilder.aPlacement()
@@ -275,11 +286,14 @@ export class ShardedTestDatabase {
       clock: new SystemClock(),
     });
 
-    const password = new Secret(server.password);
+    const role = asAppRole ? this.options.appRole : undefined;
+    const password = new Secret(
+      role === undefined ? server.password : this.databases.rolePassword(),
+    );
     const settings: DatabaseSettings = {
       DEPLOY_ENVIRONMENT: DeployEnvironment.Local,
       DB_AUTH: DatabaseAuth.Password,
-      DB_USER: server.username,
+      DB_USER: role ?? server.username,
       DB_PASSWORD: password,
       DB_SSL: false,
       DB_POOL_MAX: 5,

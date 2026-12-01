@@ -16,7 +16,10 @@ import { ContainerRuntime } from '@platform/kernel/test-utils';
 import { DispatchOutcome, MessageDispatcher } from '@platform/messaging';
 import { EnvelopeBuilder, Eventually } from '@platform/messaging/test-utils';
 import { CallOutcomeKind } from '@platform/primitives';
-import { ProvisionedService } from '@platform/service/test-utils';
+import {
+  ProvisionedService,
+  TenantIsolationCoverage,
+} from '@platform/service/test-utils';
 import { TenantStatus } from '@platform/sharding';
 import { TenantDirectoryRehearsal } from '@platform/tenant-move/test-utils';
 import { TenantMoveErrorCode } from '@platform/tenant-move';
@@ -77,6 +80,14 @@ new ContainerRuntime(process.env).describeIfAvailable(
 
     const rowsIn = (shard: 0 | 1, sql: string) =>
       app.servers.shards()[shard].rows(sql);
+
+    it('gives every table with tenant rows on its shards row security or an exemption', async () => {
+      const coverage = new TenantIsolationCoverage();
+
+      for (const shard of app.servers.shards()) {
+        await expect(coverage.gaps(shard)).resolves.toEqual([]);
+      }
+    });
 
     it('keeps preferences in the home shard of each user and rejects quiet hours without a valid zone', async () => {
       const ana = await app.clientOf(ANA);
