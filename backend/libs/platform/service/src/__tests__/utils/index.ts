@@ -23,3 +23,5 @@ export { ApiGatewayEventBuilder } from './api-gateway-event.builder.js';
 export { LatticeEventBuilder } from './lattice-event.builder.js';
 export { ClosingApplicationFactory } from '../../nest/bootstrap/__tests__/utils/closing-application-factory.js';
 export { PlainDataStores } from './plain-data-stores.js';
+export { RecordingLogger, type RecordedLog } from './recording-logger.js';
+export { InMemoryShardRegistry } from './in-memory-shard-registry.js';

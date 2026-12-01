@@ -37,13 +37,6 @@ export class FakeMigrationRunner {
     );
   }
 
-  migrateAll(): Promise<readonly MigrationReport[]> {
-    return this.answer({ method: MigrationRunnerCall.All }, () => [
-      this.catalogReport,
-      ...this.shardReports,
-    ]);
-  }
-
   private answer<T>(call: RecordedMigrationCall, result: () => T): Promise<T> {
     this.calls.push(call);
     return this.failure === undefined

@@ -54,6 +54,23 @@ export class ServiceDatabases {
     };
   }
 
+  /**
+   * The shard declaration the migrate task receives: both shards on the instance of `environment`.
+   * @returns `MIGRATE_SHARD_INSTANCES`.
+   */
+  declaration(): ConfigEnv {
+    return {
+      MIGRATE_SHARD_INSTANCES: JSON.stringify(
+        Object.fromEntries(
+          this.shards.map((shard) => [
+            shard.database,
+            ServiceDatabases.INSTANCE,
+          ]),
+        ),
+      ),
+    };
+  }
+
   /** Records the two shards in the catalog directory, which must already be migrated. */
   async registerShards(): Promise<void> {
     const [first, second] = this.shards;
