@@ -28,8 +28,9 @@ import { VerifyMfa } from './verify-mfa.use-case.js';
 /**
  * Recovery of the second factor without a device. It starts from a sign-in that asked for MFA, emails a
  * link and raises an alert; it can only be confirmed after a wait that doubles, up to a cap, with each
- * recovery of the last 90 days, and only within a window after that. A user has one pending recovery at a time,
- * and a second factor proved meanwhile cancels it. On confirmation the verifiers are retired and the current device is registered.
+ * recovery of the last 90 days, and only within a window after that. A user has one pending recovery at a time:
+ * the starts of one user take the user's recovery lock, so they run one after the other. A second factor proved
+ * meanwhile cancels the pending recovery. On confirmation the verifiers are retired and the current device is registered.
  */
 @Injectable()
 export class MfaRecoveryUseCase {
@@ -71,6 +72,7 @@ export class MfaRecoveryUseCase {
       .toString('base64url');
     const started = await this.scopes.inUserShard(pending.user, () =>
       this.transactions.runInTransaction(async () => {
+        await this.factors.lockRecoveries(pending.user.userId);
         const open = await this.openRecovery(pending.user.userId, now);
         if (open !== undefined) {
           return { availableAt: open.availableAt, created: false };
@@ -78,7 +80,7 @@ export class MfaRecoveryUseCase {
         const available = new Date(
           now.getTime() + (await this.waitFor(pending.user.userId, now)),
         );
-        const created = await this.factors.insertRecovery({
+        await this.factors.insertRecovery({
           id,
           userId: pending.user.userId,
           tokenHash: this.hasher.digest(token),
@@ -86,13 +88,7 @@ export class MfaRecoveryUseCase {
           availableAt: available,
           status: MfaRecoveryStatus.Pending,
         });
-        if (created) {
-          return { availableAt: available, created };
-        }
-        const winner = await this.factors.findPendingRecovery(
-          pending.user.userId,
-        );
-        return { availableAt: winner?.availableAt ?? available, created };
+        return { availableAt: available, created: true };
       }),
     );
     if (started.created) {

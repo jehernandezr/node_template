@@ -3,7 +3,8 @@ import {
   UserStatus,
   type AuthMethodReference,
 } from '@contracts/identity';
-import { SystemRandomSource } from '@platform/kernel';
+import { SystemRandomSource, type TransactionManager } from '@platform/kernel';
+import type { ShardScopes } from '@platform/persistence';
 import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { InMemoryTransactionManager } from '@platform/messaging/test-utils';
 import { UnroutedShardScopes } from '@platform/persistence/test-utils';
@@ -38,6 +39,7 @@ import { StepUp } from '../../application/step-up.use-case.js';
 import { VerifyMfa } from '../../application/verify-mfa.use-case.js';
 import { EphemeralChallengeStore } from '../../infrastructure/ephemeral-challenge-store.js';
 import { EphemeralPendingAuthenticationStore } from '../../infrastructure/ephemeral-pending-authentication-store.js';
+import type { MfaFactorRepository } from '../../domain/mfa-factor-repository.js';
 import { InMemoryMfaFactors } from './in-memory-mfa-factors.js';
 import { PlainSecretBox } from './plain-secret-box.js';
 
@@ -53,7 +55,8 @@ export class MfaHarness {
   static readonly CLIENT = { ip: '203.0.113.10', channel: ClientChannel.Web };
 
   readonly clock = new FixedClock(new Date('2026-11-16T10:00:00.000Z'));
-  readonly factors = new InMemoryMfaFactors();
+  readonly transactions = new InMemoryTransactionManager();
+  readonly factors = new InMemoryMfaFactors(this.transactions);
   readonly devices = new InMemoryDevicesFacade();
   readonly sessions = new InMemorySessionsFacade();
   readonly mailer = new InMemoryIdentityMailer();
@@ -99,7 +102,7 @@ export class MfaHarness {
       new StrictRateLimiter(new InMemoryRateLimiter({ clock: this.clock })),
     ),
     this.scopes,
-    new InMemoryTransactionManager(),
+    this.transactions,
     this.clock,
   );
   readonly starter = new StartPendingMfa(
@@ -123,13 +126,14 @@ export class MfaHarness {
   readonly stepUp: StepUp;
   readonly recovery: MfaRecoveryUseCase;
 
+  private readonly settings = new IdentitySettings(
+    new StaticAppConfig({
+      IDENTITY_REGION: 'us-east-1',
+      MFA_RECOVERY_BASE_HOURS: 24,
+    }),
+  );
+
   constructor() {
-    const settings = new IdentitySettings(
-      new StaticAppConfig({
-        IDENTITY_REGION: 'us-east-1',
-        MFA_RECOVERY_BASE_HOURS: 24,
-      }),
-    );
     this.verifyMfa = new VerifyMfa(
       this.pendings,
       this.verifier,
@@ -138,7 +142,7 @@ export class MfaHarness {
       this.factors,
       this.scopes,
       new DeploymentRegion(
-        settings,
+        this.settings,
         new ServiceRegions(
           regionsConfigSchema.parse({
             REGIONS: JSON.stringify([
@@ -161,9 +165,29 @@ export class MfaHarness {
       this.sessions,
       this.clock,
     );
-    this.recovery = new MfaRecoveryUseCase(
-      this.pendings,
+    this.recovery = this.recoveryOver(
       this.factors,
+      this.scopes,
+      this.transactions,
+    );
+  }
+
+  /**
+   * The recovery use case over the doubles of this harness and the given persistence, so a test can race starts on
+   * a real database.
+   * @param factors Factor repository the use case stores recoveries in.
+   * @param scopes Shard scopes that open the user shard.
+   * @param transactions Transactions of that repository.
+   * @returns The use case.
+   */
+  recoveryOver(
+    factors: MfaFactorRepository,
+    scopes: ShardScopes,
+    transactions: TransactionManager,
+  ): MfaRecoveryUseCase {
+    return new MfaRecoveryUseCase(
+      this.pendings,
+      factors,
       this.users,
       this.devices,
       this.verifyMfa,
@@ -171,10 +195,10 @@ export class MfaHarness {
       this.alerts,
       this.generator,
       this.hasher,
-      this.scopes,
-      new InMemoryTransactionManager(),
+      scopes,
+      transactions,
       this.ids,
-      settings,
+      this.settings,
       this.clock,
     );
   }

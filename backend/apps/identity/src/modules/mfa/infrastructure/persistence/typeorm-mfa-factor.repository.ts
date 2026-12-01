@@ -19,6 +19,8 @@ export class TypeOrmMfaFactorRepository
   extends UserShardRepository
   implements MfaFactorRepository
 {
+  private static readonly RECOVERY_LOCK_SPACE = 0x4d52;
+
   constructor(
     kit: RepositoryKit,
     private readonly ids: IdGenerator,
@@ -100,21 +102,21 @@ export class TypeOrmMfaFactorRepository
     return (result.affected ?? 0) > 0;
   }
 
-  /** {@inheritDoc MfaFactorRepository.insertRecovery} */
-  async insertRecovery(recovery: MfaRecovery): Promise<boolean> {
-    const result = await this.write((manager) =>
-      manager
-        .createQueryBuilder()
-        .insert()
-        .into(MfaRecoveryEntity)
-        .values(this.recoveryRow(recovery))
-        .orUpdate([], ['user_id'], {
-          indexPredicate: `"status" = '${MfaRecoveryStatus.Pending}'`,
-        })
-        .returning(['id'])
-        .execute(),
+  /** {@inheritDoc MfaFactorRepository.lockRecoveries} */
+  async lockRecoveries(userId: string): Promise<void> {
+    await this.write((manager) =>
+      manager.query('SELECT pg_advisory_xact_lock($1, hashtext($2))', [
+        TypeOrmMfaFactorRepository.RECOVERY_LOCK_SPACE,
+        userId,
+      ]),
     );
-    return (result.raw as readonly unknown[]).length > 0;
+  }
+
+  /** {@inheritDoc MfaFactorRepository.insertRecovery} */
+  async insertRecovery(recovery: MfaRecovery): Promise<void> {
+    await this.write((manager) =>
+      manager.insert(MfaRecoveryEntity, this.recoveryRow(recovery)),
+    );
   }
 
   /** {@inheritDoc MfaFactorRepository.findPendingRecovery} */
