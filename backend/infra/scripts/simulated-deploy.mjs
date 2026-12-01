@@ -350,6 +350,11 @@ export class SimulatedDeploy {
   ];
   static DATA_STACK = 'data';
   static LAMBDA = 'lambda';
+  static FARGATE = 'fargate';
+  static WORKER = 'worker';
+  static WORKER_COMPONENT_PREFIX = 'worker-';
+  static QUEUE_URL = 'QUEUE_URL';
+  static WORKER_COMMAND = ['node', 'worker.mjs'];
   static API = 'api';
   static APP_DIR = '/app';
   static FUNCTION_URL_HOST = /^https?:\/\/([^/]+)\//;
@@ -412,6 +417,7 @@ export class SimulatedDeploy {
     this.built = [];
     this.applied = [];
     this.functionUrls = {};
+    this.workers = new Map();
     this.internalSecret = SmokeEnvironment.secret();
     this.settings = EmulatorRuntimeEnvironment.read(this.root);
     this.recorded = {};
@@ -552,15 +558,29 @@ export class SimulatedDeploy {
 
   /**
    * Requires that the Lambda consumer of runtime.json handled what its queue received: the handler wrote its rows in
-   * the shards of its service, nothing is left in the queue and its dead-letter queue is empty. No worker polls that
-   * queue, so only the function, through its event source mapping, could have handled the messages.
-   * @throws Error when the handler wrote nothing, a message stays or one was dead-lettered.
+   * the shards of its service, nothing is left in the queue and its dead-letter queue is empty. Every worker container
+   * of the service polls only the queue of its own `QUEUE_URL`, none of them that one, so only the function, through
+   * its event source mapping, could have handled the messages.
+   * @throws Error when a worker container could poll the queue, the handler wrote nothing, a message stays or one was
+   *   dead-lettered.
    */
   expectLambdaConsumerHandled() {
     const consumer = this.settings.lambdaConsumer;
     if (consumer === undefined) return;
     const messaging = this.outputs('messaging', 'messaging');
     const queue = messaging.queue_names.value[consumer.queue];
+    const pollers = [...this.workers]
+      .filter(([, worker]) => worker.service === consumer.service)
+      .filter(([, worker]) => {
+        const url = worker.environment[SimulatedDeploy.QUEUE_URL] ?? '';
+        return url === '' || url.endsWith(`/${queue}`);
+      })
+      .map(([name]) => name);
+    if (pollers.length > 0) {
+      throw new Error(
+        `${pollers.join(', ')} could poll ${consumer.queue}, so its handling would not prove the Lambda consumer ran`,
+      );
+    }
     const deadLetter = messaging.dlq_arns.value[consumer.queue]
       .split(':')
       .at(-1);
@@ -1139,18 +1159,58 @@ export class SimulatedDeploy {
   }
 
   /**
-   * Writes the env file of the long-running processes of a service from its service-base outputs.
+   * Writes the env file of the API container of a service from its service-base outputs.
    * @param {string} service App name.
-   * @returns {string} Path of the file.
+   * @returns {Record<string, any>} The service-base outputs it read.
    */
   writeServiceEnvironment(service) {
     const outputs = this.outputs('service-base', `services/${service}/base`);
-    return this.writeEnvironment(
+    this.writeEnvironment(
       service,
       service,
       outputs.fargate_environment?.value,
       outputs.fargate_secrets?.value,
     );
+    return outputs;
+  }
+
+  /**
+   * The worker containers of a service. When a queue of the service goes to a Lambda consumer, each Fargate worker
+   * component runs as its own container with its own variables, so each polls only the queue of its `QUEUE_URL` and
+   * none polls the queue of the consumer, as in AWS. Otherwise one container without `QUEUE_URL` polls every queue of
+   * the contract, which the worker components consume together, with one worker process for the service.
+   * @param {string} service App name.
+   * @param {Record<string, any>} outputs The service-base outputs of the service.
+   * @returns {{ name: string, service: string, environment: Record<string, string> }[]} Container name, without the
+   *   prefix, service and plain variables of each worker.
+   */
+  static workerProcesses(service, outputs) {
+    const shared = outputs.fargate_environment?.value ?? {};
+    const components = Object.entries(outputs.components?.value ?? {});
+    const consumed = components.some(
+      ([, component]) =>
+        component.runtime === SimulatedDeploy.LAMBDA && component.queue,
+    );
+    if (!consumed) {
+      return [
+        {
+          name: `${service}-${SimulatedDeploy.WORKER}`,
+          service,
+          environment: shared,
+        },
+      ];
+    }
+    return components
+      .filter(
+        ([key, component]) =>
+          key.startsWith(SimulatedDeploy.WORKER_COMPONENT_PREFIX) &&
+          component.runtime === SimulatedDeploy.FARGATE,
+      )
+      .map(([key, component]) => ({
+        name: `${service}-${key}`,
+        service,
+        environment: { ...shared, ...component.environment },
+      }));
   }
 
   /**
@@ -1347,12 +1407,24 @@ export class SimulatedDeploy {
   startServices(release) {
     if (this.openObserve === undefined) this.alignOpenObserve();
     for (const service of this.services) {
-      this.writeServiceEnvironment(service);
+      const outputs = this.writeServiceEnvironment(service);
       this.startContainer(service, service, release, []);
-      this.startContainer(`${service}-worker`, service, release, [
-        'node',
-        'worker.mjs',
-      ]);
+      for (const worker of SimulatedDeploy.workerProcesses(service, outputs)) {
+        this.writeEnvironment(
+          worker.name,
+          service,
+          worker.environment,
+          outputs.fargate_secrets?.value,
+        );
+        this.startContainer(
+          worker.name,
+          service,
+          release,
+          SimulatedDeploy.WORKER_COMMAND,
+          worker.name,
+        );
+        this.workers.set(worker.name, worker);
+      }
     }
     this.writeLatticeProbeEnvironment();
     this.startContainer(
@@ -1463,7 +1535,13 @@ export class SimulatedDeploy {
    */
   runtimeContainers() {
     return [
-      ...this.services.flatMap((service) => [service, `${service}-worker`]),
+      ...new Set([
+        ...this.services.flatMap((service) => [
+          service,
+          `${service}-${SimulatedDeploy.WORKER}`,
+        ]),
+        ...this.workers.keys(),
+      ]),
       this.latticeProbeName(),
       'gateway',
     ].map((name) => `${SimulatedDeploy.PREFIX}-${name}`);

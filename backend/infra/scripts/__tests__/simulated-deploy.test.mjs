@@ -70,7 +70,37 @@ const environmentOf = (service) => ({
     'https://internal-otel-123.us-east-1.elb.amazonaws.com/api/default',
 });
 
-const baseOutputs = (service) => ({
+const queueUrlOf = (queue) =>
+  `http://sqs.us-east-1.localhost.localstack.cloud:4566/000000000000/node-template-dev-${queue}`;
+
+const BILLING_COMPONENTS = {
+  api: { runtime: 'fargate', queue: null, environment: {} },
+  'worker-usage': {
+    runtime: 'fargate',
+    queue: 'billing-usage',
+    environment: { QUEUE_URL: queueUrlOf('billing-usage') },
+  },
+  'consumer-identity': {
+    runtime: 'lambda',
+    queue: 'billing-identity',
+    environment: { QUEUE_URL: queueUrlOf('billing-identity') },
+  },
+};
+
+const componentsOf = (service, billingComponents) =>
+  service === 'billing'
+    ? billingComponents
+    : {
+        api: { runtime: 'fargate', queue: null, environment: {} },
+        'worker-main': {
+          runtime: 'fargate',
+          queue: `${service}-main`,
+          environment: { QUEUE_URL: queueUrlOf(`${service}-main`) },
+        },
+      };
+
+const baseOutputs = (service, billingComponents = BILLING_COMPONENTS) => ({
+  components: { value: componentsOf(service, billingComponents) },
   fargate_environment: { value: environmentOf(service) },
   lambda_environment: {
     value: { ...environmentOf(service), SECRETS_MAP: '{}' },
@@ -176,6 +206,8 @@ class FakeCommands {
     ).filter((type) => type !== options.missingType);
     this.deadLettered = options.deadLettered ?? '0';
     this.handled = options.handled ?? '2';
+    this.billingComponents = options.billingComponents ?? BILLING_COMPONENTS;
+    this.envFiles = {};
   }
 
   static plain(line) {
@@ -204,6 +236,13 @@ class FakeCommands {
         args[1] === 'destroy'
           ? '[DEBUG] HTTP Request Sent: rpc.method=S3/DeleteBucket\n'
           : '[DEBUG] HTTP Request Sent: rpc.method="CloudWatch Logs/CreateLogGroup"\n[DEBUG] rpc.method=S3/CreateBucket\n',
+      );
+    }
+    const envFile = args.indexOf('--env-file');
+    if (envFile !== -1) {
+      this.envFiles[args[args.indexOf('--name') + 1]] = readFileSync(
+        args[envFile + 1],
+        'utf8',
       );
     }
     const init = args.find((arg) => arg.startsWith('-backend-config='));
@@ -269,7 +308,9 @@ class FakeCommands {
 
   outputs() {
     const service = /services\/([a-z]+)\//.exec(this.backend)?.[1];
-    if (this.backend.includes('/base/')) return baseOutputs(service);
+    if (this.backend.includes('/base/')) {
+      return baseOutputs(service, this.billingComponents);
+    }
     if (service !== undefined) return serviceOutputs(service);
     if (this.backend.includes('/data/')) return dataOutputs();
     if (this.backend.includes('/messaging/')) return messagingOutputs();
@@ -595,6 +636,58 @@ describe('SimulatedDeploy', () => {
         /Lambda consumer of billing-identity handled/.test(line),
       ),
     );
+  });
+
+  it('runs each Fargate worker of the service with a Lambda consumer on its own queue, and one worker elsewhere', () => {
+    const commands = new FakeCommands();
+    const { deploy } = deployWith(commands);
+
+    assert.equal(deploy.run(), 0);
+
+    const runs = commands
+      .lines()
+      .filter((line) => line.startsWith('docker run -d --name'));
+    const usage = runs.find((line) =>
+      line.includes('--name nt-emulator-billing-worker-usage '),
+    );
+    assert.ok(usage?.endsWith(' node worker.mjs'));
+    assert.ok(
+      !runs.some((line) => line.includes('nt-emulator-billing-worker ')),
+    );
+    assert.ok(
+      runs.some((line) => line.includes('--name nt-emulator-identity-worker ')),
+    );
+    assert.ok(
+      commands.envFiles['nt-emulator-billing-worker-usage'].includes(
+        `QUEUE_URL=${queueUrlOf('billing-usage')}`,
+      ),
+    );
+    for (const [name, env] of Object.entries(commands.envFiles)) {
+      assert.ok(!env.includes('node-template-dev-billing-identity'), name);
+    }
+  });
+
+  it('fails when a worker container of the service could poll the queue of its Lambda consumer', () => {
+    const commands = new FakeCommands({
+      billingComponents: {
+        ...BILLING_COMPONENTS,
+        'worker-identity': {
+          runtime: 'fargate',
+          queue: 'billing-identity',
+          environment: { QUEUE_URL: queueUrlOf('billing-identity') },
+        },
+      },
+    });
+    const { deploy, lines } = deployWith(commands);
+
+    assert.equal(deploy.run(), 1);
+
+    assert.ok(
+      lines.some((line) =>
+        /billing-worker-identity could poll billing-identity/.test(line),
+      ),
+    );
+    assert.equal(commands.index('SELECT count(*) FROM billing_members'), -1);
   });
 
   it('fails when the Lambda consumer dead-lettered a message', () => {
