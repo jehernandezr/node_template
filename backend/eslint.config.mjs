@@ -311,6 +311,7 @@ export default [
       'guards/no-own-test-server': 'error',
       'guards/no-module-in-index': 'error',
       'guards/no-node-env-read': 'error',
+      'guards/no-bare-interval': 'error',
     },
   },
   {

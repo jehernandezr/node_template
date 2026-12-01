@@ -25,6 +25,7 @@ export const ChangePasswordRoute = defineRoute({
   errors: [
     ...SessionGuardErrors,
     IdentityErrorCode.MfaStepUpRequired,
+    IdentityErrorCode.MfaTooManyAttempts,
     IdentityErrorCode.PasswordCurrentInvalid,
     IdentityErrorCode.PasswordPolicyViolation,
     IdentityErrorCode.PasswordBreached,

@@ -1,0 +1,108 @@
+import { AuthMethodReference, SecurityAlertType } from '@contracts/identity';
+import { IdentityDefaults } from '../../../../shared/constants/identity-defaults.constants.js';
+import { IdentityEmailTemplate } from '../../../../shared/enums/identity-email-template.enum.js';
+import { MfaHarness } from '../../__tests__/utils/index.js';
+import { MfaRecoveryStatus } from '../../domain/mfa-recovery.js';
+
+const USER = MfaHarness.USER;
+
+const recoveryLinks = (harness: MfaHarness) =>
+  harness.mailer.sent.filter(
+    (email) => email.template === IdentityEmailTemplate.MfaRecoveryLink,
+  );
+
+describe('MfaRecoveryUseCase', () => {
+  describe('start', () => {
+    it('emails one link and raises one alert when the user asks twice, and answers the same wait', async () => {
+      const harness = new MfaHarness();
+      const first = await harness.recovery.start(
+        await harness.pendingSignIn([AuthMethodReference.Password]),
+      );
+      harness.clock.advance(60_000);
+
+      const second = await harness.recovery.start(
+        await harness.pendingSignIn([AuthMethodReference.Password]),
+      );
+
+      expect(second).toEqual(first);
+      expect(recoveryLinks(harness)).toHaveLength(1);
+      expect(harness.alerts.raised).toEqual([
+        { type: SecurityAlertType.MfaRecoveryStarted, user: USER },
+      ]);
+      expect(harness.factors.recoveriesOf(USER.userId)).toHaveLength(1);
+    });
+
+    it('sends one link when two starts race and both answer the wait of the one stored', async () => {
+      const harness = new MfaHarness();
+      const tokens = [
+        await harness.pendingSignIn([AuthMethodReference.Password]),
+        await harness.pendingSignIn([AuthMethodReference.Password]),
+      ];
+
+      const answers = await Promise.all(
+        tokens.map((token) => harness.recovery.start(token)),
+      );
+
+      expect(answers[1]).toEqual(answers[0]);
+      expect(recoveryLinks(harness)).toHaveLength(1);
+      expect(harness.factors.recoveriesOf(USER.userId)).toHaveLength(1);
+    });
+
+    it('discards a recovery whose link could not be emailed, so the next start sends one link', async () => {
+      const harness = new MfaHarness();
+      const unavailable = new Error('notifications unavailable');
+      harness.mailer.failNext(unavailable);
+
+      await expect(
+        harness.recovery.start(
+          await harness.pendingSignIn([AuthMethodReference.Password]),
+        ),
+      ).rejects.toBe(unavailable);
+      const retried = await harness.recovery.start(
+        await harness.pendingSignIn([AuthMethodReference.Password]),
+      );
+
+      const fresh = new MfaHarness();
+      const unfailed = await fresh.recovery.start(
+        await fresh.pendingSignIn([AuthMethodReference.Password]),
+      );
+
+      expect(retried).toEqual(unfailed);
+      expect(recoveryLinks(harness)).toHaveLength(1);
+      expect(recoveryLinks(harness)[0]?.variables['availableAt']).toBe(
+        retried.availableAt,
+      );
+      expect(harness.alerts.raised).toEqual([
+        { type: SecurityAlertType.MfaRecoveryStarted, user: USER },
+      ]);
+      expect(harness.factors.recoveriesOf(USER.userId)).toHaveLength(1);
+    });
+
+    it('expires a pending recovery past its confirmation window and starts a new one with its own email', async () => {
+      const harness = new MfaHarness();
+      const first = await harness.recovery.start(
+        await harness.pendingSignIn([AuthMethodReference.Password]),
+      );
+      harness.clock.set(
+        new Date(
+          new Date(first.availableAt).getTime() +
+            IdentityDefaults.mfaRecoveryConfirmWindowMs +
+            1,
+        ),
+      );
+
+      const second = await harness.recovery.start(
+        await harness.pendingSignIn([AuthMethodReference.Password]),
+      );
+
+      expect(second.availableAt).not.toBe(first.availableAt);
+      expect(recoveryLinks(harness)).toHaveLength(2);
+      expect(
+        harness.factors
+          .recoveriesOf(USER.userId)
+          .map((recovery) => recovery.status)
+          .sort(),
+      ).toEqual([MfaRecoveryStatus.Expired, MfaRecoveryStatus.Pending]);
+    });
+  });
+});

@@ -6,6 +6,7 @@ import { Eventually, SilentLogger } from '@platform/messaging/test-utils';
 import { io } from 'socket.io-client';
 import { AuthStateStreamRevocations } from '../auth/auth-state-stream-revocations.js';
 import { BearerStreamAuthenticator } from '../auth/bearer-stream-authenticator.js';
+import { StreamRevocations } from '../auth/stream-revocations.js';
 import { InMemoryPresenceTracker } from '../presence/in-memory-presence-tracker.js';
 import { realtimeConfigSchema } from '../realtime.config.js';
 import { RealtimeConnections } from '../session/realtime-connections.js';
@@ -55,16 +56,47 @@ class HeldStream extends InMemoryRealtimeStream {
   }
 }
 
+/** Answers each revocation check from a script: `fail` throws, `open` reports no revocation. */
+class ScriptedRevocations extends StreamRevocations {
+  checks = 0;
+
+  constructor(private readonly script: ReadonlyArray<'fail' | 'open'>) {
+    super();
+  }
+
+  override async revokedSince(): Promise<boolean> {
+    const answer = this.script[this.checks] ?? 'open';
+    this.checks += 1;
+    if (answer === 'fail') {
+      throw new Error('revocation state unreachable');
+    }
+    return false;
+  }
+}
+
 const connectionsOver = (
   stream: InMemoryRealtimeStream,
   presence: InMemoryPresenceTracker,
   state = new InMemoryAuthState(),
   heartbeatMs = HEARTBEAT_MS,
 ) =>
-  new RealtimeConnections(
+  connectionsWith(
     stream,
     presence,
     new AuthStateStreamRevocations(state),
+    heartbeatMs,
+  );
+
+const connectionsWith = (
+  stream: InMemoryRealtimeStream,
+  presence: InMemoryPresenceTracker,
+  revocations: StreamRevocations,
+  heartbeatMs: number,
+) =>
+  new RealtimeConnections(
+    stream,
+    presence,
+    revocations,
     new SequentialIdGenerator(),
     new SystemClock(),
     new SilentLogger(),
@@ -111,6 +143,75 @@ describe('RealtimeConnections', () => {
       await jest.advanceTimersByTimeAsync(20_000);
       expect(sink.keepAlives).toBe(2);
 
+      await connections.closeAll();
+    });
+
+    it('ends the connection once a session lasting longer than the longest timer expires', async () => {
+      jest.useFakeTimers({ now: 0 });
+      const longest = 2 ** 31 - 1;
+      const connections = connectionsOver(
+        new InMemoryRealtimeStream(),
+        new InMemoryPresenceTracker(new SystemClock()),
+        new InMemoryAuthState(),
+        longest,
+      );
+      const sink = new RecordingSink();
+      await connections.connect(
+        { ...principal, sessionExpiresAt: (2 * longest) / 1000 },
+        sink,
+        undefined,
+      );
+
+      await jest.advanceTimersByTimeAsync(longest);
+      expect(sink.closed).toBe(false);
+      await jest.advanceTimersByTimeAsync(longest);
+      expect(sink.closed).toBe(true);
+      expect(connections.size).toBe(0);
+    });
+  });
+
+  describe('when the revocation state cannot be read', () => {
+    afterEach(() => {
+      jest.useRealTimers();
+    });
+
+    const open = async (revocations: ScriptedRevocations) => {
+      jest.useFakeTimers();
+      const connections = connectionsWith(
+        new InMemoryRealtimeStream(),
+        new InMemoryPresenceTracker(new SystemClock()),
+        revocations,
+        HEARTBEAT_MS,
+      );
+      const sink = new RecordingSink();
+      await connections.connect(principal, sink, undefined);
+      return { connections, sink };
+    };
+
+    it('keeps the connection after one failed check and closes it after the second in a row', async () => {
+      const { connections, sink } = await open(
+        new ScriptedRevocations(['fail', 'fail']),
+      );
+
+      await jest.advanceTimersByTimeAsync(HEARTBEAT_MS);
+      expect(sink.closed).toBe(false);
+      expect(sink.keepAlives).toBe(1);
+      await jest.advanceTimersByTimeAsync(HEARTBEAT_MS);
+
+      expect(sink.closed).toBe(true);
+      expect(sink.keepAlives).toBe(1);
+      expect(connections.size).toBe(0);
+    });
+
+    it('starts the count again after a check that succeeds', async () => {
+      const revocations = new ScriptedRevocations(['fail', 'open', 'fail']);
+      const { connections, sink } = await open(revocations);
+
+      await jest.advanceTimersByTimeAsync(4 * HEARTBEAT_MS);
+
+      expect(revocations.checks).toBe(4);
+      expect(sink.closed).toBe(false);
+      expect(sink.keepAlives).toBe(4);
       await connections.closeAll();
     });
   });

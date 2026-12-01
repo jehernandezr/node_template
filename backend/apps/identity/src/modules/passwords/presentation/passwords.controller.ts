@@ -1,4 +1,5 @@
 import { ActingUser } from '@platform/auth';
+import { RateLimitTier } from '@platform/http';
 import { CurrentActor, Endpoint, Input, Resource } from '@platform/http/nest';
 import type { Actor } from '@platform/auth';
 import {
@@ -28,7 +29,7 @@ export class PasswordsController {
    * @param input Current and new password.
    * @param actor Signed-in user.
    */
-  @Endpoint(ChangePasswordRoute)
+  @Endpoint(ChangePasswordRoute, { rateLimit: RateLimitTier.Sensitive })
   async changePassword(
     @Input() input: ChangePasswordRequest,
     @CurrentActor() actor: Actor | undefined,

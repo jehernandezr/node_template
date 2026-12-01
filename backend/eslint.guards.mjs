@@ -361,6 +361,85 @@ class NoNodeEnvReadRule {
   }
 }
 
+/**
+ * Rejects `setInterval` in the libraries outside `TimerScheduler`: periodic work is a `ScheduledJob` (ADR 0026), and a
+ * timer that lives with one connection or one call is armed through `TimerScheduler`. It covers the global, its
+ * `globalThis` and `global` forms and the `timers` module.
+ */
+class NoBareIntervalRule {
+  static LIBRARY = /\/libs\//;
+  static SCHEDULER =
+    /\/libs\/platform\/primitives\/src\/waiting\/timer-scheduler\.ts$/;
+  static NAME = 'setInterval';
+  static GLOBALS = new Set(['globalThis', 'global']);
+  static TIMER_MODULES = new Set(['timers', 'node:timers']);
+
+  meta = {
+    type: 'problem',
+    schema: [],
+    messages: {
+      interval:
+        'No `setInterval` in a library: periodic work extends `ScheduledJob`, and a per-connection or per-call timer uses `TimerScheduler`.',
+    },
+  };
+
+  /**
+   * Reports each unresolved reference to the global `setInterval`, each `setInterval` imported by name from the
+   * `timers` module, and each `setInterval` member of a global object or of a `timers` module import.
+   * @param {import('eslint').Rule.RuleContext} context Lint context.
+   * @returns {import('eslint').Rule.RuleListener} The visitors.
+   */
+  create(context) {
+    const file = context.filename.replaceAll('\\', '/');
+    if (
+      !NoBareIntervalRule.LIBRARY.test(file) ||
+      NoBareIntervalRule.SCHEDULER.test(file)
+    ) {
+      return {};
+    }
+    const modules = new Set();
+    const members = [];
+    const report = (node) => context.report({ node, messageId: 'interval' });
+    return {
+      ImportDeclaration(node) {
+        if (!NoBareIntervalRule.TIMER_MODULES.has(node.source.value)) return;
+        for (const specifier of node.specifiers) {
+          if (specifier.type !== 'ImportSpecifier') {
+            modules.add(specifier.local.name);
+          } else if (specifier.imported.name === NoBareIntervalRule.NAME) {
+            report(specifier);
+          }
+        }
+      },
+      MemberExpression(node) {
+        if (
+          !node.computed &&
+          node.property.name === NoBareIntervalRule.NAME &&
+          node.object.type === 'Identifier'
+        ) {
+          members.push(node);
+        }
+      },
+      'Program:exit'(program) {
+        const scope = context.sourceCode.getScope(program);
+        for (const reference of scope.through) {
+          if (reference.identifier.name === NoBareIntervalRule.NAME) {
+            report(reference.identifier);
+          }
+        }
+        for (const node of members) {
+          if (
+            NoBareIntervalRule.GLOBALS.has(node.object.name) ||
+            modules.has(node.object.name)
+          ) {
+            report(node);
+          }
+        }
+      },
+    };
+  }
+}
+
 const baseline = GuardBaseline.load();
 
 /** ESLint plugin with the guards of the backend. */
@@ -372,6 +451,7 @@ const guardsPlugin = {
     'no-own-test-server': new NoOwnTestServerRule(),
     'no-module-in-index': new NoModuleInIndexRule(),
     'no-node-env-read': new NoNodeEnvReadRule(),
+    'no-bare-interval': new NoBareIntervalRule(),
   },
 };
 

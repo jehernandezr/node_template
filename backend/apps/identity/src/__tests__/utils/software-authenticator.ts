@@ -23,15 +23,32 @@ export class SoftwareAuthenticator {
   private static readonly FLAGS_USER_PRESENT_VERIFIED = 0x05;
   private static readonly FLAG_USER_PRESENT = 0x01;
   private static readonly FLAG_ATTESTED_DATA = 0x40;
-  private readonly key: { privateKey: KeyObject; publicKey: KeyObject };
-  private readonly credentialId = randomBytes(16);
   private counter = 0;
 
   constructor(
     private readonly origin: string,
     private readonly verifiesUser = true,
-  ) {
-    this.key = generateKeyPairSync('ec', { namedCurve: 'P-256' });
+    private readonly key: {
+      privateKey: KeyObject;
+      publicKey: KeyObject;
+    } = generateKeyPairSync('ec', { namedCurve: 'P-256' }),
+    private readonly credentialId = randomBytes(16),
+  ) {}
+
+  /**
+   * A copy of this credential with its key and its counter as they are now, as a credential extracted from the
+   * device would be: once the original signs again, the copy's counter is behind.
+   * @returns The copy.
+   */
+  clone(): SoftwareAuthenticator {
+    const copy = new SoftwareAuthenticator(
+      this.origin,
+      this.verifiesUser,
+      this.key,
+      this.credentialId,
+    );
+    copy.counter = this.counter;
+    return copy;
   }
 
   /** base64url id of the credential. */

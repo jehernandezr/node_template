@@ -1,3 +1,4 @@
+import type { TransactionManager } from '@platform/kernel';
 import {
   MfaRecoveryStatus,
   type MfaRecovery,
@@ -5,11 +6,16 @@ import {
 import { MfaFactorRepository } from '../../domain/mfa-factor-repository.js';
 import type { TotpFactor } from '../../domain/totp-factor.js';
 
-/** Second factors and recoveries kept in memory, per user. */
+/** Second factors and recoveries kept in memory, per user, with a recovery lock tied to the given transactions. */
 export class InMemoryMfaFactors extends MfaFactorRepository {
   private readonly totps = new Map<string, TotpFactor>();
   private readonly codes = new Map<string, Set<string>>();
   private readonly recoveries = new Map<string, MfaRecovery>();
+  private readonly locks = new Map<string, Promise<void>>();
+
+  constructor(private readonly transactions: TransactionManager) {
+    super();
+  }
 
   override async findTotp(userId: string): Promise<TotpFactor | undefined> {
     return this.totps.get(userId);
@@ -41,8 +47,42 @@ export class InMemoryMfaFactors extends MfaFactorRepository {
     return this.codes.get(userId)?.delete(hash) ?? false;
   }
 
+  /** Waits for the user's previous holder and keeps the lock until the open transaction commits or rolls back. */
+  override async lockRecoveries(userId: string): Promise<void> {
+    const transaction = this.transactions.current();
+    if (transaction === undefined) {
+      throw new Error('lockRecoveries needs an open transaction');
+    }
+    const previous = this.locks.get(userId) ?? Promise.resolve();
+    let release = (): void => undefined;
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    this.locks.set(
+      userId,
+      previous.then(() => held),
+    );
+    transaction.afterCommit(release);
+    transaction.afterRollback(release);
+    await previous;
+  }
+
   override async insertRecovery(recovery: MfaRecovery): Promise<void> {
     this.recoveries.set(recovery.id, recovery);
+  }
+
+  override async findPendingRecovery(
+    userId: string,
+  ): Promise<MfaRecovery | undefined> {
+    return this.pendingOf(userId);
+  }
+
+  private pendingOf(userId: string): MfaRecovery | undefined {
+    return [...this.recoveries.values()].find(
+      (recovery) =>
+        recovery.userId === userId &&
+        recovery.status === MfaRecoveryStatus.Pending,
+    );
   }
 
   override async findRecoveryByToken(
@@ -66,6 +106,12 @@ export class InMemoryMfaFactors extends MfaFactorRepository {
 
   override async updateRecovery(recovery: MfaRecovery): Promise<void> {
     this.recoveries.set(recovery.id, recovery);
+  }
+
+  override async deleteRecovery(userId: string, id: string): Promise<void> {
+    if (this.recoveries.get(id)?.userId === userId) {
+      this.recoveries.delete(id);
+    }
   }
 
   override async cancelPendingRecoveries(userId: string): Promise<number> {

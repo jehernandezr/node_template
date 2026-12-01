@@ -86,6 +86,25 @@ export class DegradingRateLimiter extends RateLimiter {
     }
   }
 
+  /**
+   * Gives back in both limiters, like `reset`: a count the local limiter took while the shared one was down is
+   * lowered too. If the shared one fails it only warns, and the unit stays counted until its window passes.
+   */
+  override async release(
+    key: string,
+    rule: RateLimitRule,
+    cost = 1,
+  ): Promise<void> {
+    RateLimitCallValidator.validate(key, rule, cost);
+    const local = this.localRule(rule);
+    await this.fallback.release(key, local, Math.min(cost, local.limit));
+    try {
+      await this.primary.release(key, rule, cost);
+    } catch (error) {
+      this.degraded(RateLimitOperation.Release, rule, error);
+    }
+  }
+
   /** The rule that the local limiter applies. Keeps name and window. */
   private localRule(rule: RateLimitRule): RateLimitRule {
     return {

@@ -19,6 +19,7 @@ import { SecretBox } from '../domain/secret-box.js';
 import type { StartPendingInput } from '../domain/start-pending-input.js';
 import { MfaFacade } from './mfa.facade.js';
 import { StartPendingMfa } from './start-pending-mfa.use-case.js';
+import { UserFailureCap } from './user-failure-cap.js';
 
 /** `MfaFacade` inside the process. */
 @Injectable()
@@ -33,6 +34,7 @@ export class LocalMfaFacade extends MfaFacade {
     private readonly scopes: ShardScopes,
     private readonly transactions: TransactionManager,
     private readonly box: SecretBox,
+    private readonly failures: UserFailureCap,
     private readonly clock: Clock,
   ) {
     super();
@@ -72,6 +74,14 @@ export class LocalMfaFacade extends MfaFacade {
     method: AuthMethodReference,
   ): Promise<StepUpResult> {
     return this.stepUp.complete(mfaToken, method);
+  }
+
+  /** {@inheritDoc MfaFacade.checkUnderFailureCap} */
+  override checkUnderFailureCap(
+    user: UserRef,
+    check: () => Promise<boolean>,
+  ): Promise<boolean> {
+    return this.failures.check(user.userId, check);
   }
 
   /** {@inheritDoc MfaFacade.forget} */

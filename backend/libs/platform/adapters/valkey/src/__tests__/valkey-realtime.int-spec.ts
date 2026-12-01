@@ -4,6 +4,7 @@ import {
   SequentialIdGenerator,
 } from '@platform/kernel/test-utils';
 import { SystemClock } from '@platform/kernel';
+import { Valkey } from 'iovalkey';
 import { SilentLogger } from '@platform/messaging/test-utils';
 import {
   AuthStateStreamRevocations,
@@ -11,6 +12,7 @@ import {
   RealtimeConnections,
   RealtimePublisher,
   SocketIoTransport,
+  SseFrameEncoder,
   SseTransport,
   type RealtimeTransport,
 } from '@platform/realtime';
@@ -23,16 +25,25 @@ import {
   TestRealtimeHost,
   type MountedTransports,
 } from '@platform/realtime/test-utils';
+import { ValkeyAuthStateReader } from '../auth/valkey-auth-state-reader.js';
 import { ValkeyPresenceTracker } from '../realtime/valkey-presence-tracker.js';
 import { ValkeyRealtimeStream } from '../realtime/valkey-realtime-stream.js';
 import { ValkeyKeyspace } from '../valkey-keyspace.js';
 import { ValkeySubscriberSource } from '../valkey-subscriber-source.js';
-import { ValkeyExecutors, ValkeyTestServer } from './utils/index.js';
+import {
+  PollUntil,
+  ValkeyExecutors,
+  ValkeyOutage,
+  ValkeyTestServer,
+} from './utils/index.js';
 
 const PREFIX = 'notifications';
 const SSE_PATH = '/v1/notifications/stream';
 const NAMESPACE = '/notifications';
 const HEARTBEAT_MS = 60_000;
+const SHORT_HEARTBEAT_MS = 100;
+const REVOCATION_TIMEOUT_MS = 500;
+const STREAM_CLOSE_MS = 30_000;
 
 /** A process that serves connections: its server, its Valkey connection and its transports. */
 class RealtimeInstance {
@@ -182,6 +193,102 @@ new ContainerRuntime(process.env).describeIfAvailable(
 
         expect(point).toBe(since);
         expect(frames).toEqual([{ id: after, type: 'after', data: {} }]);
+      });
+    });
+
+    describe('an open stream whose revocation state goes down while its stream stays up', () => {
+      const host = new TestRealtimeHost();
+      const outage = new ValkeyOutage(() => ({
+        host: server.host,
+        port: server.port,
+      }));
+      let subscribers: ValkeySubscriberSource;
+      let revocationClient: Valkey;
+      let connections: RealtimeConnections;
+      let auth: RealtimeTestAuth;
+
+      beforeAll(async () => {
+        await outage.start();
+        const proxy = outage.environment();
+        revocationClient = new Valkey({
+          host: proxy['VALKEY_HOST'],
+          port: Number(proxy['VALKEY_PORT']),
+          commandTimeout: REVOCATION_TIMEOUT_MS,
+          enableOfflineQueue: false,
+          maxRetriesPerRequest: 1,
+          lazyConnect: true,
+        });
+        revocationClient.on('error', () => undefined);
+        await revocationClient.connect();
+        subscribers = new ValkeySubscriberSource({
+          create: async () => {
+            const client = server.connect();
+            await client.connect();
+            return client;
+          },
+        });
+        const executor = ValkeyExecutors.over(server.connect());
+        const keyspace = new ValkeyKeyspace(PREFIX);
+        connections = new RealtimeConnections(
+          new ValkeyRealtimeStream(executor, subscribers, keyspace, {
+            retained: 100,
+            ttlMs: 60_000,
+          }),
+          new ValkeyPresenceTracker(executor, keyspace, new SystemClock()),
+          new AuthStateStreamRevocations(
+            new ValkeyAuthStateReader(
+              ValkeyExecutors.over(revocationClient),
+              new SystemClock(),
+            ),
+          ),
+          new SequentialIdGenerator(),
+          new SystemClock(),
+          new SilentLogger(),
+          SHORT_HEARTBEAT_MS,
+        );
+        auth = await RealtimeTestAuth.create();
+        new SseTransport(
+          connections,
+          new BearerStreamAuthenticator(auth.verifier),
+          SSE_PATH,
+        ).attach(host);
+        await host.listen();
+      });
+
+      afterAll(async () => {
+        await connections.closeAll();
+        await host.close();
+        await subscribers.close();
+        revocationClient.disconnect();
+        await outage.stop();
+      });
+
+      it('keeps the stream through healthy checks and closes it once the checks fail', async () => {
+        const response = await fetch(`${host.url()}${SSE_PATH}`, {
+          headers: { Authorization: `Bearer ${auth.token()}` },
+        });
+        const reader = response.body?.getReader();
+        if (reader === undefined) {
+          throw new Error(`the stream did not open: ${response.status}`);
+        }
+        const decoder = new TextDecoder();
+        let received = '';
+        const keepAlives = (): number =>
+          received.split(SseFrameEncoder.keepAlive()).length - 1;
+        while (keepAlives() < 2) {
+          received += decoder.decode((await reader.read()).value);
+        }
+
+        outage.begin();
+        let ended = false;
+        await PollUntil.run(async () => {
+          ended = (await reader.read()).done;
+          return ended;
+        }, STREAM_CLOSE_MS);
+
+        await PollUntil.run(() => connections.size === 0, STREAM_CLOSE_MS);
+
+        expect(ended).toBe(true);
       });
     });
 

@@ -17,6 +17,11 @@ describe('StrictRateLimiter', () => {
     await expect(strict.peek('user', RULE)).resolves.toMatchObject({
       count: 1,
     });
+    await strict.consume('user', RULE);
+    await strict.release('user', RULE);
+    await expect(strict.peek('user', RULE)).resolves.toMatchObject({
+      count: 1,
+    });
     await strict.reset('user', RULE);
     await expect(strict.peek('user', RULE)).resolves.toMatchObject({
       count: 0,
@@ -27,6 +32,7 @@ describe('StrictRateLimiter', () => {
     ['consume', (limiter: StrictRateLimiter) => limiter.consume('user', RULE)],
     ['peek', (limiter: StrictRateLimiter) => limiter.peek('user', RULE)],
     ['reset', (limiter: StrictRateLimiter) => limiter.reset('user', RULE)],
+    ['release', (limiter: StrictRateLimiter) => limiter.release('user', RULE)],
   ])(
     'fails %s with the shared store instead of counting per process',
     async (_name, call) => {

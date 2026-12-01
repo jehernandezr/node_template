@@ -19,6 +19,8 @@ export class TypeOrmMfaFactorRepository
   extends UserShardRepository
   implements MfaFactorRepository
 {
+  private static readonly RECOVERY_LOCK_SPACE = 0x4d52;
+
   constructor(
     kit: RepositoryKit,
     private readonly ids: IdGenerator,
@@ -100,10 +102,32 @@ export class TypeOrmMfaFactorRepository
     return (result.affected ?? 0) > 0;
   }
 
+  /** {@inheritDoc MfaFactorRepository.lockRecoveries} */
+  async lockRecoveries(userId: string): Promise<void> {
+    await this.write((manager) =>
+      manager.query('SELECT pg_advisory_xact_lock($1, hashtext($2))', [
+        TypeOrmMfaFactorRepository.RECOVERY_LOCK_SPACE,
+        userId,
+      ]),
+    );
+  }
+
+  /** {@inheritDoc MfaFactorRepository.insertRecovery} */
   async insertRecovery(recovery: MfaRecovery): Promise<void> {
     await this.write((manager) =>
       manager.insert(MfaRecoveryEntity, this.recoveryRow(recovery)),
     );
+  }
+
+  /** {@inheritDoc MfaFactorRepository.findPendingRecovery} */
+  async findPendingRecovery(userId: string): Promise<MfaRecovery | undefined> {
+    const row = await this.read((manager) =>
+      manager.findOneBy(MfaRecoveryEntity, {
+        userId,
+        status: MfaRecoveryStatus.Pending,
+      }),
+    );
+    return row === null ? undefined : this.recoveryOf(row);
   }
 
   async findRecoveryByToken(
@@ -113,17 +137,7 @@ export class TypeOrmMfaFactorRepository
     const row = await this.read((manager) =>
       manager.findOneBy(MfaRecoveryEntity, { userId, tokenHash }),
     );
-    return row === null
-      ? undefined
-      : {
-          id: row.id,
-          userId: row.userId,
-          tokenHash: row.tokenHash,
-          requestedAt: row.requestedAt,
-          availableAt: row.availableAt,
-          status: row.status as MfaRecoveryStatus,
-          ...(row.version === undefined ? {} : { version: row.version }),
-        };
+    return row === null ? undefined : this.recoveryOf(row);
   }
 
   countRecoveriesSince(userId: string, since: Date): Promise<number> {
@@ -137,6 +151,13 @@ export class TypeOrmMfaFactorRepository
 
   async updateRecovery(recovery: MfaRecovery): Promise<void> {
     await this.updateVersioned(MfaRecoveryEntity, this.recoveryRow(recovery));
+  }
+
+  /** {@inheritDoc MfaFactorRepository.deleteRecovery} */
+  async deleteRecovery(userId: string, id: string): Promise<void> {
+    await this.write((manager) =>
+      manager.delete(MfaRecoveryEntity, { id, userId }),
+    );
   }
 
   /** {@inheritDoc MfaFactorRepository.cancelPendingRecoveries} */
@@ -158,6 +179,18 @@ export class TypeOrmMfaFactorRepository
       await manager.delete(RecoveryCodeEntity, { userId });
       await manager.delete(MfaRecoveryEntity, { userId });
     });
+  }
+
+  private recoveryOf(row: MfaRecoveryEntity): MfaRecovery {
+    return {
+      id: row.id,
+      userId: row.userId,
+      tokenHash: row.tokenHash,
+      requestedAt: row.requestedAt,
+      availableAt: row.availableAt,
+      status: row.status as MfaRecoveryStatus,
+      ...(row.version === undefined ? {} : { version: row.version }),
+    };
   }
 
   private recoveryRow(recovery: MfaRecovery): MfaRecoveryEntity {

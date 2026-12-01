@@ -53,10 +53,26 @@ export abstract class MfaFactorRepository {
   ): Promise<boolean>;
 
   /**
-   * Stores a new recovery without a device.
+   * Holds the recovery lock of a user until the open transaction ends, so the recovery starts of one user run one
+   * after the other. It must be called inside a transaction.
+   * @param userId User.
+   */
+  abstract lockRecoveries(userId: string): Promise<void>;
+
+  /**
+   * Stores a new pending recovery without a device.
    * @param recovery Recovery to store.
    */
   abstract insertRecovery(recovery: MfaRecovery): Promise<void>;
+
+  /**
+   * Reads the pending recovery of a user.
+   * @param userId User.
+   * @returns The pending recovery, or `undefined` if there is none.
+   */
+  abstract findPendingRecovery(
+    userId: string,
+  ): Promise<MfaRecovery | undefined>;
 
   /**
    * Finds a recovery by the digest of its emailed token.
@@ -82,6 +98,13 @@ export abstract class MfaFactorRepository {
    * @param recovery Changed recovery.
    */
   abstract updateRecovery(recovery: MfaRecovery): Promise<void>;
+
+  /**
+   * Deletes a recovery whose link never reached the user, so it neither blocks a new one nor lengthens the next wait.
+   * @param userId User.
+   * @param id Recovery to delete.
+   */
+  abstract deleteRecovery(userId: string, id: string): Promise<void>;
 
   /**
    * Cancels every pending recovery of the user.

@@ -105,6 +105,30 @@ describe('DegradingRateLimiter', () => {
     await expect(limiter.reset('k', RULE)).resolves.toBeUndefined();
   });
 
+  it('gives back in the shared limiter while it works', async () => {
+    const { primary, limiter } = setup();
+    await limiter.consume('k', RULE);
+    await limiter.consume('k', RULE);
+    await limiter.release('k', RULE);
+    await expect(primary.peek('k', RULE)).resolves.toMatchObject({
+      count: 1,
+    });
+  });
+
+  it('gives back what the local limiter counted and does not fail while the shared one is down', async () => {
+    const { primary, limiter } = setup();
+    primary.failWith(DOWN);
+    await limiter.consume('k', RULE);
+    await limiter.consume('k', RULE);
+    await expect(limiter.consume('k', RULE)).resolves.toMatchObject({
+      allowed: false,
+    });
+    await expect(limiter.release('k', RULE)).resolves.toBeUndefined();
+    await expect(limiter.consume('k', RULE)).resolves.toMatchObject({
+      allowed: true,
+    });
+  });
+
   it('keeps answering when the listener or the reporter throws', async () => {
     const { primary } = setup();
     const throwing = new (class extends RecordingDegradationReporter {

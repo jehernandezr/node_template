@@ -86,6 +86,26 @@ export class InMemoryRateLimiter extends RateLimiter {
     this.entries.delete(InMemoryRateLimiter.entryId(key, rule));
   }
 
+  override async release(
+    key: string,
+    rule: RateLimitRule,
+    cost = 1,
+  ): Promise<void> {
+    RateLimitCallValidator.validate(key, rule, cost);
+    const id = InMemoryRateLimiter.entryId(key, rule);
+    if (!this.entries.has(id)) {
+      return;
+    }
+    const { position, counts } = this.read(id, rule);
+    const fromCurrent = Math.min(cost, counts.current);
+    this.entries.delete(id);
+    this.entries.set(id, {
+      index: position.index,
+      current: counts.current - fromCurrent,
+      previous: Math.max(0, counts.previous - (cost - fromCurrent)),
+    });
+  }
+
   /**
    * Identity of the counters: name, window and key. The separator cannot
    * appear in the name or the window, so two keys do not collide.

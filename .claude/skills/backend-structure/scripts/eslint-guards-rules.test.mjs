@@ -34,6 +34,7 @@ class GuardRulesHarness {
               'guards/no-own-test-server': 'error',
               'guards/no-module-in-index': 'error',
               'guards/no-node-env-read': 'error',
+              'guards/no-bare-interval': 'error',
             },
           },
         ],
@@ -268,6 +269,47 @@ describe('guards/no-node-env-read', () => {
         'backend/libs/platform/config/src/sections/service.config.ts',
         'const a = settings.NODE_ENV;\n',
       ),
+      [],
+    );
+  });
+});
+
+describe('guards/no-bare-interval', () => {
+  const CONNECTION =
+    'backend/libs/platform/realtime/src/session/realtime-connection.ts';
+
+  it('rejects setInterval in a library, called by name, through globalThis or a timers import', () => {
+    assert.deepEqual(
+      harness.reported(
+        CONNECTION,
+        "setInterval(beat, 10);\nglobalThis.setInterval(beat, 10);\nimport timers from 'node:timers';\ntimers.setInterval(beat, 10);\nconst every = setInterval;\n",
+      ),
+      Array(4).fill('guards/no-bare-interval'),
+    );
+  });
+
+  it('rejects setInterval in the tests and test utilities of a library', () => {
+    assert.deepEqual(harness.reported(SPEC, 'setInterval(poll, 10);\n'), [
+      'guards/no-bare-interval',
+    ]);
+  });
+
+  it('accepts setInterval inside TimerScheduler and in an app', () => {
+    assert.deepEqual(
+      [
+        ...harness.reported(
+          'backend/libs/platform/primitives/src/waiting/timer-scheduler.ts',
+          'setInterval(fire, 10);\n',
+        ),
+        ...harness.reported(CORE, 'setInterval(tick, 10);\n'),
+      ],
+      [],
+    );
+  });
+
+  it('accepts a method of the same name on an object that is not a timer source', () => {
+    assert.deepEqual(
+      harness.reported(CONNECTION, 'schedule.setInterval(10);\n'),
       [],
     );
   });

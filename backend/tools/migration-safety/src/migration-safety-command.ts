@@ -9,7 +9,7 @@ export enum MigrationSafetyExit {
 }
 
 const USAGE =
-  'Usage: migration-safety <folder>...: rejects a destructive statement in the up() of a migration without readonly phase = MigrationPhase.Contract';
+  'Usage: migration-safety <folder>...: rejects a destructive or tightening statement in the up() of a migration without readonly phase = MigrationPhase.Contract';
 
 /** `migration-safety` command: checks the migrations under the folders it receives. */
 export class MigrationSafetyCommand {
@@ -36,7 +36,7 @@ export class MigrationSafetyCommand {
       return MigrationSafetyExit.Unsafe;
     }
     this.write(
-      `${sources.length} migration files: no destructive statement outside MigrationPhase.Contract.`,
+      `${sources.length} migration files: no destructive or tightening statement outside MigrationPhase.Contract.`,
     );
     return MigrationSafetyExit.Safe;
   }

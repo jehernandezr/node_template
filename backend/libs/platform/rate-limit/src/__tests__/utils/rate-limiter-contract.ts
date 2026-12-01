@@ -91,6 +91,48 @@ export function runRateLimiterContract(
       });
     });
 
+    it('gives back units it counted in the window', async () => {
+      const limiter = factory(new FixedClock(START));
+      await consumeTimes(limiter, 3);
+      await limiter.release(KEY, RULE);
+      await expect(limiter.peek(KEY, RULE)).resolves.toEqual({
+        allowed: true,
+        count: 2,
+        remaining: 1,
+        retryAfterMs: 0,
+      });
+      await expect(limiter.consume(KEY, RULE)).resolves.toMatchObject({
+        allowed: true,
+        count: 3,
+      });
+    });
+
+    it('gives back off the previous window once the window moved on', async () => {
+      const clock = new FixedClock(START);
+      const limiter = factory(clock);
+      await consumeTimes(limiter, 3);
+      clock.advance(RULE.windowMs);
+      await limiter.release(KEY, RULE);
+      await expect(limiter.peek(KEY, RULE)).resolves.toMatchObject({
+        allowed: true,
+        count: 2,
+      });
+    });
+
+    it('never gives back below zero', async () => {
+      const limiter = factory(new FixedClock(START));
+      await limiter.release(KEY, RULE);
+      await limiter.consume(KEY, RULE);
+      await limiter.release(KEY, RULE, 3);
+      await expect(limiter.peek(KEY, RULE)).resolves.toMatchObject({
+        count: 0,
+      });
+      await consumeTimes(limiter, 3);
+      await expect(limiter.consume(KEY, RULE)).resolves.toMatchObject({
+        allowed: false,
+      });
+    });
+
     it('keeps keys and rule names apart', async () => {
       const limiter = factory(new FixedClock(START));
       await consumeTimes(limiter, 3);
@@ -106,6 +148,7 @@ export function runRateLimiterContract(
       ['an empty key', (limiter) => limiter.consume('', RULE)],
       ['a zero cost', (limiter) => limiter.consume(KEY, RULE, 0)],
       ['a cost above the limit', (limiter) => limiter.consume(KEY, RULE, 4)],
+      ['a zero cost to give back', (limiter) => limiter.release(KEY, RULE, 0)],
       [
         'a rule with zero limit',
         (limiter) => limiter.consume(KEY, { ...RULE, limit: 0 }),

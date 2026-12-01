@@ -21,7 +21,14 @@ const DIEGO = {
   tenantId: NotificationsTestApp.TENANT_B,
   email: 'diego.outage@example.com',
 };
+const ERIN = {
+  userId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9b23',
+  tenantId: NotificationsTestApp.TENANT_A,
+  email: 'erin.outage@example.com',
+};
 const BREAKER_FAILURES = 5;
+const HEARTBEAT = '1s';
+const STREAM_CLOSE_MS = 30_000;
 
 interface ReadySummary {
   readonly checks: Readonly<Record<string, { readonly state: HealthState }>>;
@@ -38,6 +45,8 @@ new ContainerRuntime(process.env).describeIfAvailable(
     }));
     let carlaToken: string;
     let diegoToken: string;
+    let erinToken: string;
+    let openStream: ReadableStreamDefaultReader<Uint8Array>;
 
     const ready = async () => {
       const response = await app.anonymous().get('/health/ready');
@@ -49,9 +58,21 @@ new ContainerRuntime(process.env).describeIfAvailable(
 
     beforeAll(async () => {
       await outage.start();
-      await app.start(outage.environment());
+      await app.start({
+        ...outage.environment(),
+        REALTIME_HEARTBEAT: HEARTBEAT,
+      });
       carlaToken = await app.tokenOf(CARLA);
       diegoToken = await app.tokenOf(DIEGO);
+      erinToken = await app.tokenOf(ERIN);
+      const stream = await fetch(`${app.baseUrl()}${STREAM}`, {
+        headers: { Authorization: `Bearer ${erinToken}` },
+      });
+      if (stream.status !== 200 || stream.body === null) {
+        throw new Error(`the stream did not open: ${stream.status}`);
+      }
+      openStream = stream.body.getReader();
+      await openStream.read();
       outage.begin();
       for (let attempt = 0; attempt < BREAKER_FAILURES; attempt += 1) {
         await ready();
@@ -95,6 +116,26 @@ new ContainerRuntime(process.env).describeIfAvailable(
       await expect(response.json()).resolves.toMatchObject({
         code: PlatformErrorCode.DependencyUnavailable,
       });
+    });
+
+    it('closes a stream opened before the outage, and its reconnect gets 503 once the cached revocation state expires', async () => {
+      await PollUntil.run(
+        async () => (await openStream.read()).done,
+        STREAM_CLOSE_MS,
+      );
+      let reconnect: Response | undefined;
+
+      await PollUntil.run(async () => {
+        const attempt = new AbortController();
+        reconnect = await fetch(`${app.baseUrl()}${STREAM}`, {
+          headers: { Authorization: `Bearer ${erinToken}` },
+          signal: attempt.signal,
+        });
+        attempt.abort();
+        return reconnect.status === 503;
+      }, STREAM_CLOSE_MS);
+
+      expect(reconnect?.headers.get('retry-after')).toEqual(expect.any(String));
     });
 
     it('stores a notification in the inbox and mails it without live frames', async () => {

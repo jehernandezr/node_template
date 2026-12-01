@@ -2,21 +2,25 @@ import { MigrationPhase } from '@platform/persistence';
 import type { DestructiveSqlDetector } from './destructive-sql-detector.js';
 import type { MigrationSource } from './migration-source.type.js';
 import type { MigrationSourceScanner } from './migration-source-scanner.js';
+import type { ReviewedTightenings } from './reviewed-tightenings.js';
 
 /**
- * Expand and contract for migrations: a destructive statement in `up` is allowed only in a class that declares
- * `readonly phase = MigrationPhase.Contract`, released once no deployed code uses the old shape.
+ * Expand and contract for migrations: a destructive statement, or a tightening of a table that already exists, in
+ * `up` is allowed only in a class that declares `readonly phase = MigrationPhase.Contract`, released once no deployed
+ * code uses the old shape. The tightenings of a reviewed class are the one exception.
  */
 export class MigrationSafetyCheck {
   constructor(
     private readonly scanner: MigrationSourceScanner,
     private readonly detector: DestructiveSqlDetector,
+    private readonly reviewed: ReviewedTightenings,
   ) {}
 
   /**
    * Checks every migration class of the given files.
    * @param sources Migration source files.
-   * @returns One line per class that runs a destructive statement outside a contraction; empty when all are safe.
+   * @returns One line per class that runs a destructive or tightening statement outside a contraction; empty when all
+   *   are safe.
    */
   check(sources: readonly MigrationSource[]): string[] {
     return sources.flatMap((source) =>
@@ -24,14 +28,23 @@ export class MigrationSafetyCheck {
         .scan(source.path, source.text)
         .filter((migration) => migration.phase !== MigrationPhase.Contract)
         .flatMap((migration) => {
+          const created = new Set(
+            migration.upSql.flatMap((sql) => this.detector.createdTables(sql)),
+          );
           const statements = [
             ...new Set([
-              ...migration.upSql.flatMap((sql) => this.detector.find(sql)),
+              ...migration.upSql.flatMap((sql) =>
+                this.detector.find(sql, created),
+              ),
               ...migration.upCalls.flatMap((method) =>
                 this.detector.findCall(method),
               ),
             ]),
-          ];
+          ].filter(
+            (statement) =>
+              !this.detector.tightens(statement) ||
+              !this.reviewed.accepts(migration.className),
+          );
           return statements.length === 0
             ? []
             : [

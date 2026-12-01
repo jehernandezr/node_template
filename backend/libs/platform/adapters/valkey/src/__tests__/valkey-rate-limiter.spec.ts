@@ -109,6 +109,15 @@ describe('ValkeyRateLimiter', () => {
     expect(runner.calls).toEqual([[ValkeyCommand.Del, [CURRENT, PREVIOUS]]]);
   });
 
+  it('gives back with one EVALSHA on both windows of a hashed key', async () => {
+    const runner = new ScriptedValkeyRunner(1);
+    await limiterWith(runner).release('ana@example.com', RULE, 2);
+    const [command, args] = runner.calls[0] ?? ['', []];
+    expect(runner.calls).toHaveLength(1);
+    expect(command).toBe(ValkeyCommand.EvalSha);
+    expect(args.slice(1)).toEqual([2, CURRENT, PREVIOUS, 2]);
+  });
+
   it('validates before sending anything', async () => {
     const runner = new ScriptedValkeyRunner();
     const limiter = limiterWith(runner);
@@ -119,6 +128,9 @@ describe('ValkeyRateLimiter', () => {
       limiter.peek('k', { ...RULE, name: 'bad:name' }),
     ).rejects.toBeInstanceOf(InvalidArgumentError);
     await expect(limiter.reset('', RULE)).rejects.toBeInstanceOf(
+      InvalidArgumentError,
+    );
+    await expect(limiter.release('k', RULE, 0)).rejects.toBeInstanceOf(
       InvalidArgumentError,
     );
     expect(runner.calls).toHaveLength(0);

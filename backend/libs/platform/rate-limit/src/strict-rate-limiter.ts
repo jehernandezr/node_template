@@ -27,4 +27,12 @@ export class StrictRateLimiter extends RateLimiter {
   override reset(key: string, rule: RateLimitRule): Promise<void> {
     return this.shared.reset(key, rule);
   }
+
+  override release(
+    key: string,
+    rule: RateLimitRule,
+    cost?: number,
+  ): Promise<void> {
+    return this.shared.release(key, rule, cost);
+  }
 }

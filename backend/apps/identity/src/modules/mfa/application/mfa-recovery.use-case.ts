@@ -21,15 +21,16 @@ import { IdentityMailer, SecurityAlerts } from '../../alerts/index.js';
 import { DevicesFacade } from '../../devices/index.js';
 import { UsersFacade } from '../../users/index.js';
 import { MfaFactorRepository } from '../domain/mfa-factor-repository.js';
-import { MfaRecoveryStatus } from '../domain/mfa-recovery.js';
+import { MfaRecoveryStatus, type MfaRecovery } from '../domain/mfa-recovery.js';
 import { PendingAuthenticationStore } from '../domain/pending-authentication-store.js';
 import { VerifyMfa } from './verify-mfa.use-case.js';
 
 /**
  * Recovery of the second factor without a device. It starts from a sign-in that asked for MFA, emails a
  * link and raises an alert; it can only be confirmed after a wait that doubles, up to a cap, with each
- * recovery of the last 90 days, and only within a window after that. A second factor proved meanwhile
- * cancels it. On confirmation the verifiers are retired and the current device is registered.
+ * recovery of the last 90 days, and only within a window after that. A user has one pending recovery at a time:
+ * the starts of one user take the user's recovery lock, so they run one after the other. A second factor proved
+ * meanwhile cancels the pending recovery. On confirmation the verifiers are retired and the current device is registered.
  */
 @Injectable()
 export class MfaRecoveryUseCase {
@@ -55,7 +56,9 @@ export class MfaRecoveryUseCase {
   ) {}
 
   /**
-   * Starts a recovery for a pending sign-in.
+   * Starts a recovery for a pending sign-in, or answers with the one the user already has pending. Only a new
+   * recovery emails its link and raises the alert, so repeating the request sends nothing. When the link cannot
+   * be emailed the new recovery is discarded, so the next request creates another one and sends its link.
    * @param mfaToken Token of the pending sign-in.
    * @returns When the recovery can be confirmed.
    * @throws IdentityError `IDENTITY.MFA.TOKEN_INVALID` if the pending sign-in does not exist.
@@ -63,47 +66,39 @@ export class MfaRecoveryUseCase {
   async start(mfaToken: string): Promise<MfaRecoveryStarted> {
     const pending = await this.signInPending(mfaToken);
     const now = this.clock.now();
+    const id = this.ids.next().toString();
     const token = this.generator
       .bytes(MfaRecoveryUseCase.TOKEN_BYTES)
       .toString('base64url');
-    const availableAt = await this.scopes.inUserShard(pending.user, () =>
+    const started = await this.scopes.inUserShard(pending.user, () =>
       this.transactions.runInTransaction(async () => {
-        const recent = await this.factors.countRecoveriesSince(
-          pending.user.userId,
-          new Date(
-            now.getTime() -
-              IdentityDefaults.mfaRecoveryWindowDays *
-                MfaRecoveryUseCase.DAY_MS,
-          ),
+        await this.factors.lockRecoveries(pending.user.userId);
+        const open = await this.openRecovery(pending.user.userId, now);
+        if (open !== undefined) {
+          return { availableAt: open.availableAt, created: false };
+        }
+        const available = new Date(
+          now.getTime() + (await this.waitFor(pending.user.userId, now)),
         );
-        const wait =
-          this.settings.values.MFA_RECOVERY_BASE_HOURS *
-          MfaRecoveryUseCase.HOUR_MS *
-          2 ** Math.min(recent, IdentityDefaults.mfaRecoveryMaxDoublings);
-        const available = new Date(now.getTime() + wait);
         await this.factors.insertRecovery({
-          id: this.ids.next().toString(),
+          id,
           userId: pending.user.userId,
           tokenHash: this.hasher.digest(token),
           requestedAt: now,
           availableAt: available,
           status: MfaRecoveryStatus.Pending,
         });
-        return available;
+        return { availableAt: available, created: true };
       }),
     );
-    const user = await this.users.getByRef(pending.user);
-    await this.mailer.send({
-      template: IdentityEmailTemplate.MfaRecoveryLink,
-      to: user.email,
-      locale: user.locale,
-      variables: { token, availableAt: availableAt.toISOString() },
-    });
-    await this.alerts.raise({
-      type: SecurityAlertType.MfaRecoveryStarted,
-      user: pending.user,
-    });
-    return { availableAt: availableAt.toISOString() };
+    if (started.created) {
+      await this.sendLink(pending, id, token, started.availableAt);
+      await this.alerts.raise({
+        type: SecurityAlertType.MfaRecoveryStarted,
+        user: pending.user,
+      });
+    }
+    return { availableAt: started.availableAt.toISOString() };
   }
 
   /**
@@ -159,6 +154,65 @@ export class MfaRecoveryUseCase {
       pending,
       [AuthMethodReference.EmailOtp],
       request.devicePublicKey,
+    );
+  }
+
+  private async sendLink(
+    pending: PendingAuthentication,
+    id: string,
+    token: string,
+    availableAt: Date,
+  ): Promise<void> {
+    try {
+      const user = await this.users.getByRef(pending.user);
+      await this.mailer.send({
+        template: IdentityEmailTemplate.MfaRecoveryLink,
+        to: user.email,
+        locale: user.locale,
+        variables: { token, availableAt: availableAt.toISOString() },
+      });
+    } catch (error) {
+      await this.scopes.inUserShard(pending.user, () =>
+        this.factors.deleteRecovery(pending.user.userId, id),
+      );
+      throw error;
+    }
+  }
+
+  private async openRecovery(
+    userId: string,
+    now: Date,
+  ): Promise<MfaRecovery | undefined> {
+    const recovery = await this.factors.findPendingRecovery(userId);
+    if (recovery === undefined) {
+      return undefined;
+    }
+    if (
+      now.getTime() <=
+      recovery.availableAt.getTime() +
+        IdentityDefaults.mfaRecoveryConfirmWindowMs
+    ) {
+      return recovery;
+    }
+    await this.factors.updateRecovery({
+      ...recovery,
+      status: MfaRecoveryStatus.Expired,
+    });
+    return undefined;
+  }
+
+  private async waitFor(userId: string, now: Date): Promise<number> {
+    const recent = await this.factors.countRecoveriesSince(
+      userId,
+      new Date(
+        now.getTime() -
+          IdentityDefaults.mfaRecoveryWindowDays * MfaRecoveryUseCase.DAY_MS,
+      ),
+    );
+    return (
+      this.settings.values.MFA_RECOVERY_BASE_HOURS *
+      MfaRecoveryUseCase.HOUR_MS *
+      2 ** Math.min(recent, IdentityDefaults.mfaRecoveryMaxDoublings)
     );
   }
 

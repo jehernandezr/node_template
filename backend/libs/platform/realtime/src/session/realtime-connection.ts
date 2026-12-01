@@ -1,4 +1,5 @@
 import type { LoggerPort } from '@platform/observability';
+import { TimerScheduler } from '@platform/primitives';
 import type { StreamRevocations } from '../auth/stream-revocations.js';
 import type { PresenceTracker } from '../presence/presence-tracker.js';
 import type { RealtimeSession } from './realtime-session.js';
@@ -7,14 +8,16 @@ import type { FrameSink } from './frame-sink.js';
 /**
  * What lasts while a connection stays open: the user's presence, the keep-alive signal and the close when
  * its session expires or its tenant is revoked. Each heartbeat also rereads the stream, in case a new frame
- * notice was lost.
+ * notice was lost. A revocation state that cannot be read on two heartbeats in a row closes the connection,
+ * so the client reconnects and gets a retryable 503 instead of a stream nobody checks.
  */
 export class RealtimeConnection {
-  /** `setTimeout` fires immediately with a longer wait: a months-long session would close the connection on opening it. */
-  private static readonly MAX_TIMER_MS = 2 ** 31 - 1;
+  private static readonly MAX_FAILED_CHECKS = 2;
 
-  private heartbeat: NodeJS.Timeout | undefined;
-  private expiry: NodeJS.Timeout | undefined;
+  private cancelHeartbeat: () => void = () => undefined;
+  private cancelExpiry: () => void = () => undefined;
+  private failedChecks = 0;
+  private closing = false;
   private onClosed: (() => void) | undefined;
 
   constructor(
@@ -28,23 +31,18 @@ export class RealtimeConnection {
   ) {}
 
   /**
-   * If the session fails to open, the connection is closed and stops being announced before the error is propagated.
-   * Heartbeat of a live connection, not a job: it ends with the connection.
+   * Starts the heartbeat and the expiry and opens the session. If the session fails to open, the connection is
+   * closed and stops being announced before the error is propagated.
    * @param heartbeatMs Interval of the heartbeat.
    * @param closeInMs Time until the token expires.
    */
   async start(heartbeatMs: number, closeInMs: number): Promise<void> {
     await this.announce(heartbeatMs);
-    this.heartbeat = setInterval(
-      () => void this.beat(heartbeatMs),
-      heartbeatMs,
-    );
-    this.heartbeat.unref();
-    this.expiry = setTimeout(
+    this.scheduleBeat(heartbeatMs);
+    this.cancelExpiry = TimerScheduler.armDetached(
+      closeInMs,
       () => void this.close(),
-      Math.min(Math.max(0, closeInMs), RealtimeConnection.MAX_TIMER_MS),
     );
-    this.expiry.unref();
     try {
       await this.session.open();
     } catch (error) {
@@ -63,8 +61,9 @@ export class RealtimeConnection {
 
   /** Closes the connection and its session. */
   async close(): Promise<void> {
-    clearInterval(this.heartbeat);
-    clearTimeout(this.expiry);
+    this.closing = true;
+    this.cancelHeartbeat();
+    this.cancelExpiry();
     await this.session
       .close()
       .catch((error: unknown) =>
@@ -76,8 +75,18 @@ export class RealtimeConnection {
     this.onClosed?.();
   }
 
+  private scheduleBeat(heartbeatMs: number): void {
+    this.cancelHeartbeat = TimerScheduler.armDetached(heartbeatMs, () => {
+      void this.beat(heartbeatMs).finally(() => {
+        if (!this.closing) {
+          this.scheduleBeat(heartbeatMs);
+        }
+      });
+    });
+  }
+
   private async beat(heartbeatMs: number): Promise<void> {
-    if (await this.revoked()) {
+    if (await this.mustClose()) {
       await this.close();
       return;
     }
@@ -86,14 +95,19 @@ export class RealtimeConnection {
     await this.announce(heartbeatMs);
   }
 
-  /** Without authentication state the connection continues: the next heartbeat checks again. */
-  private revoked(): Promise<boolean> {
-    return this.revocations
-      .revokedSince(this.session.principal, this.openedAt)
-      .catch((error: unknown) => {
-        this.report('revocation check failed', error);
-        return false;
-      });
+  private async mustClose(): Promise<boolean> {
+    try {
+      const revoked = await this.revocations.revokedSince(
+        this.session.principal,
+        this.openedAt,
+      );
+      this.failedChecks = 0;
+      return revoked;
+    } catch (error) {
+      this.failedChecks += 1;
+      this.report('revocation check failed', error);
+      return this.failedChecks >= RealtimeConnection.MAX_FAILED_CHECKS;
+    }
   }
 
   /** The mark lasts two heartbeats: if one is lost, the user does not appear disconnected. */

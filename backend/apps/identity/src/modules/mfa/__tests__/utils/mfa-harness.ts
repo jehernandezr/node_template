@@ -3,7 +3,8 @@ import {
   UserStatus,
   type AuthMethodReference,
 } from '@contracts/identity';
-import { SystemRandomSource } from '@platform/kernel';
+import { SystemRandomSource, type TransactionManager } from '@platform/kernel';
+import type { ShardScopes } from '@platform/persistence';
 import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { InMemoryTransactionManager } from '@platform/messaging/test-utils';
 import { UnroutedShardScopes } from '@platform/persistence/test-utils';
@@ -29,13 +30,16 @@ import { InMemoryPasskeysFacade } from '../../../passkeys/__tests__/utils/index.
 import { InMemorySessionsFacade } from '../../../sessions/__tests__/utils/index.js';
 import { InMemoryUsersFacade } from '../../../users/__tests__/utils/index.js';
 import { ChallengeVerifier } from '../../application/challenge-verifier.js';
+import { UserFailureCap } from '../../application/user-failure-cap.js';
 import { MfaMethodCatalog } from '../../application/mfa-method-catalog.js';
+import { MfaRecoveryUseCase } from '../../application/mfa-recovery.use-case.js';
 import { RequestMfaChallenge } from '../../application/request-mfa-challenge.use-case.js';
 import { StartPendingMfa } from '../../application/start-pending-mfa.use-case.js';
 import { StepUp } from '../../application/step-up.use-case.js';
 import { VerifyMfa } from '../../application/verify-mfa.use-case.js';
 import { EphemeralChallengeStore } from '../../infrastructure/ephemeral-challenge-store.js';
 import { EphemeralPendingAuthenticationStore } from '../../infrastructure/ephemeral-pending-authentication-store.js';
+import type { MfaFactorRepository } from '../../domain/mfa-factor-repository.js';
 import { InMemoryMfaFactors } from './in-memory-mfa-factors.js';
 import { PlainSecretBox } from './plain-secret-box.js';
 
@@ -51,7 +55,8 @@ export class MfaHarness {
   static readonly CLIENT = { ip: '203.0.113.10', channel: ClientChannel.Web };
 
   readonly clock = new FixedClock(new Date('2026-11-16T10:00:00.000Z'));
-  readonly factors = new InMemoryMfaFactors();
+  readonly transactions = new InMemoryTransactionManager();
+  readonly factors = new InMemoryMfaFactors(this.transactions);
   readonly devices = new InMemoryDevicesFacade();
   readonly sessions = new InMemorySessionsFacade();
   readonly mailer = new InMemoryIdentityMailer();
@@ -93,9 +98,11 @@ export class MfaHarness {
     new PlainSecretBox(),
     this.hasher,
     this.alerts,
-    new StrictRateLimiter(new InMemoryRateLimiter({ clock: this.clock })),
+    new UserFailureCap(
+      new StrictRateLimiter(new InMemoryRateLimiter({ clock: this.clock })),
+    ),
     this.scopes,
-    new InMemoryTransactionManager(),
+    this.transactions,
     this.clock,
   );
   readonly starter = new StartPendingMfa(
@@ -117,11 +124,16 @@ export class MfaHarness {
   );
   readonly verifyMfa: VerifyMfa;
   readonly stepUp: StepUp;
+  readonly recovery: MfaRecoveryUseCase;
+
+  private readonly settings = new IdentitySettings(
+    new StaticAppConfig({
+      IDENTITY_REGION: 'us-east-1',
+      MFA_RECOVERY_BASE_HOURS: 24,
+    }),
+  );
 
   constructor() {
-    const settings = new IdentitySettings(
-      new StaticAppConfig({ IDENTITY_REGION: 'us-east-1' }),
-    );
     this.verifyMfa = new VerifyMfa(
       this.pendings,
       this.verifier,
@@ -130,7 +142,7 @@ export class MfaHarness {
       this.factors,
       this.scopes,
       new DeploymentRegion(
-        settings,
+        this.settings,
         new ServiceRegions(
           regionsConfigSchema.parse({
             REGIONS: JSON.stringify([
@@ -151,6 +163,42 @@ export class MfaHarness {
       this.pendings,
       this.verifier,
       this.sessions,
+      this.clock,
+    );
+    this.recovery = this.recoveryOver(
+      this.factors,
+      this.scopes,
+      this.transactions,
+    );
+  }
+
+  /**
+   * The recovery use case over the doubles of this harness and the given persistence, so a test can race starts on
+   * a real database.
+   * @param factors Factor repository the use case stores recoveries in.
+   * @param scopes Shard scopes that open the user shard.
+   * @param transactions Transactions of that repository.
+   * @returns The use case.
+   */
+  recoveryOver(
+    factors: MfaFactorRepository,
+    scopes: ShardScopes,
+    transactions: TransactionManager,
+  ): MfaRecoveryUseCase {
+    return new MfaRecoveryUseCase(
+      this.pendings,
+      factors,
+      this.users,
+      this.devices,
+      this.verifyMfa,
+      this.mailer,
+      this.alerts,
+      this.generator,
+      this.hasher,
+      scopes,
+      transactions,
+      this.ids,
+      this.settings,
       this.clock,
     );
   }
