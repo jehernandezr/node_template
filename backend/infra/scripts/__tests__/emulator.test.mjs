@@ -712,11 +712,6 @@ describe('EmulatorCertificates', () => {
 
   const SAN = `X509v3 Subject Alternative Name: \n    ${EmulatorCertificates.HOSTS.map((host) => `DNS:${host}`).join(', ')}, IP Address:127.0.0.1\n`;
 
-  /**
-   * A state folder with the CA, the server certificate and, unless left out, the server key.
-   * @param {{ key?: boolean }} [options] Whether the server key is there.
-   * @returns {{ stateDir: string, dir: string }} The folders.
-   */
   const heldMaterial = (options = {}) => {
     const stateDir = folder();
     const dir = join(stateDir, EmulatorCertificates.FOLDER);
