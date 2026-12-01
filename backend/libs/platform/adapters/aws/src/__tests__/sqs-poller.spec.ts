@@ -32,17 +32,18 @@ const bodies = new EnvelopeBody();
 function setup(
   config: SqsConsumerConfig,
   logger: LoggerPort = new RecordingLogger(),
+  queueName = 'reports-work',
 ) {
   const sqs = new FakeSqsClient().on(GetQueueUrlCommand, (input) => ({
     QueueUrl: `https://sqs.local/${input.QueueName}`,
   }));
   const errors = new AwsErrorTranslator();
   const names = new AwsMessagingNames(AWS_TEST_SETTINGS, sqs, errors);
-  const queue = TestTopology.queue('reports-work');
+  const queue = TestTopology.queue(queueName);
   const dispatcher = new MessageDispatcher(
     {
       clock: new SystemClock(),
-      consumer: 'reports-work',
+      consumer: queueName,
       processed: new InMemoryProcessedMessageStore(),
       topology: TestTopology.topology,
     },
@@ -130,6 +131,22 @@ describe('SqsPoller.pollOnce', () => {
     expect(sqs.sentOf(DeleteMessageBatchCommand)[0]?.input).toEqual({
       QueueUrl: 'https://sqs.local/test-reports-work',
       Entries: [{ Id: '0', ReceiptHandle: 'rh-ok' }],
+    });
+  });
+
+  it('receives one message at a time from a FIFO queue, so no message waits in a batch behind a retried one', async () => {
+    const { sqs, poller } = setup(
+      new SqsConsumerConfig({ waitTimeSeconds: 1 }),
+      new RecordingLogger(),
+      'ledger-projection',
+    );
+    sqs.once(ReceiveMessageCommand, () => ({ Messages: [] }));
+
+    await poller.pollOnce();
+
+    expect(sqs.sentOf(ReceiveMessageCommand)[0]?.input).toMatchObject({
+      QueueUrl: 'https://sqs.local/test-ledger-projection.fifo',
+      MaxNumberOfMessages: 1,
     });
   });
 

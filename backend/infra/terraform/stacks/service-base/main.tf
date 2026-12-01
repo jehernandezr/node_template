@@ -172,10 +172,15 @@ locals {
   )
   # Only the migrate task connects as the owner role (ADR 0041); the other one-off tasks and the components run as
   # the app role. The owner may connect only through RDS Proxy, so the migrate task gets no replica and no reader
-  # role: its pools and its shard list stay on the primary.
+  # role: its pools and its shard list stay on the primary. It also gets the shards of db_services, all on the one
+  # RDS instance, and registers them in the catalog directory, insert only (ADR 0050).
   migrate_environment = merge(
     { for name, value in local.fargate_environment : name => value if !(var.database_access && name == "DB_READER_USER") },
-    var.database_access ? { DB_USER = try(local.db_roles.owner, null), DB_INSTANCES = local.db_primary_instances } : {},
+    var.database_access ? {
+      DB_USER                 = try(local.db_roles.owner, null)
+      DB_INSTANCES            = local.db_primary_instances
+      MIGRATE_SHARD_INSTANCES = jsonencode({ for shard in try(local.databases.shards, []) : shard => local.db_instance })
+    } : {},
   )
 
   # --- Components ------------------------------------------------------------------

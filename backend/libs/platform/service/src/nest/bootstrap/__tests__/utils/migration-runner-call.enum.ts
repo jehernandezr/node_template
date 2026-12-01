@@ -2,5 +2,4 @@
 export enum MigrationRunnerCall {
   Catalog = 'migrateCatalog',
   Shard = 'migrateShard',
-  All = 'migrateAll',
 }

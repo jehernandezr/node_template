@@ -7,6 +7,9 @@ import { PostgresPlatformModule } from '@platform/adapters-postgres/nest';
 import { InvalidServiceDefinitionError } from '../../../errors/invalid-service-definition.error.js';
 import { ServiceDefinitionBuilder } from '../../../__tests__/utils/index.js';
 import { ImportedModules } from '../../runtime/__tests__/utils/index.js';
+import { ShardInstanceRegistry } from '@platform/sharding';
+import { TypeOrmDirectoryStore } from '@platform/adapters-postgres';
+import { ShardRegistrar } from '../../../shards/shard-registrar.js';
 import { MigrationHostModule } from '../migration-host.module.js';
 
 describe('MigrationHostModule', () => {
@@ -29,6 +32,21 @@ describe('MigrationHostModule', () => {
       ImportedModules.find(dynamic, PostgresPlatformModule)?.providers,
     ).toContainEqual(
       expect.objectContaining({ useValue: { directoryReadPrimary: true } }),
+    );
+  });
+
+  it('registers the shards through the insert-only registry of the catalog directory', () => {
+    const dynamic = MigrationHostModule.forService(definition, {}, telemetry);
+
+    expect(dynamic.providers).toContainEqual({
+      provide: ShardInstanceRegistry,
+      useExisting: TypeOrmDirectoryStore,
+    });
+    expect(dynamic.providers).toContainEqual(
+      expect.objectContaining({
+        provide: ShardRegistrar,
+        inject: expect.arrayContaining([ShardInstanceRegistry]),
+      }),
     );
   });
 

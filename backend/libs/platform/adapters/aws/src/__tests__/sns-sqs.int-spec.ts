@@ -283,6 +283,46 @@ runtime.describeIfAvailable('SNS and SQS over LocalStack', () => {
     expect(amounts).toEqual([1, 2, 3, 4]);
   });
 
+  it('gives a FIFO message behind a retried one its own attempts, so it does not reach the DLQ early', async () => {
+    const { bus, dispatcher, poller } = wire('ledger-projection');
+    const failuresLeft = new Map([
+      [10, 2],
+      [20, 1],
+    ]);
+    const processed: number[] = [];
+    dispatcher.register(LedgerPosted, (data) => {
+      const left = failuresLeft.get(data.amount) ?? 0;
+      if (left > 0) {
+        failuresLeft.set(data.amount, left - 1);
+        throw Object.assign(new Error('projection store busy'), {
+          retryable: true,
+        });
+      }
+      processed.push(data.amount);
+    });
+
+    for (const amount of [10, 20]) {
+      await bus.publish(
+        LedgerPosted,
+        { accountId: 'acc-retry', amount },
+        { groupId: 'acc-retry' },
+      );
+    }
+    await PollUntil.run(poller, () => processed.length >= 2, 40);
+
+    expect(processed).toEqual([10, 20]);
+    const dead = await sqs.send(
+      new ReceiveMessageCommand({
+        QueueUrl: await names.queueUrl(
+          names.deadLetterQueueName('ledger-projection', true),
+        ),
+        MaxNumberOfMessages: 10,
+        WaitTimeSeconds: 1,
+      }),
+    );
+    expect(dead.Messages ?? []).toEqual([]);
+  });
+
   it('publishes outbox records through the relay', async () => {
     const { publisher, dispatcher, poller } = wire('reports-work');
     const reports: string[] = [];

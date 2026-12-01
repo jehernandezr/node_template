@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {
+  cpSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
@@ -14,12 +15,14 @@ import { after, describe, it } from 'node:test';
 import {
   ContainerEngine,
   EmulatorCertificates,
+  EmulatorCoverage,
   EmulatorEndpoints,
   EmulatorStack,
 } from '../emulator.mjs';
 import {
   EmulatorRuntimeEnvironment,
   SimulatedDeploy,
+  TfvarsOverride,
 } from '../simulated-deploy.mjs';
 import { ScriptRunner } from './utils/script-runner.mjs';
 
@@ -67,7 +70,37 @@ const environmentOf = (service) => ({
     'https://internal-otel-123.us-east-1.elb.amazonaws.com/api/default',
 });
 
-const baseOutputs = (service) => ({
+const queueUrlOf = (queue) =>
+  `http://sqs.us-east-1.localhost.localstack.cloud:4566/000000000000/node-template-dev-${queue}`;
+
+const BILLING_COMPONENTS = {
+  api: { runtime: 'fargate', queue: null, environment: {} },
+  'worker-usage': {
+    runtime: 'fargate',
+    queue: 'billing-usage',
+    environment: { QUEUE_URL: queueUrlOf('billing-usage') },
+  },
+  'consumer-identity': {
+    runtime: 'lambda',
+    queue: 'billing-identity',
+    environment: { QUEUE_URL: queueUrlOf('billing-identity') },
+  },
+};
+
+const componentsOf = (service, billingComponents) =>
+  service === 'billing'
+    ? billingComponents
+    : {
+        api: { runtime: 'fargate', queue: null, environment: {} },
+        'worker-main': {
+          runtime: 'fargate',
+          queue: `${service}-main`,
+          environment: { QUEUE_URL: queueUrlOf(`${service}-main`) },
+        },
+      };
+
+const baseOutputs = (service, billingComponents = BILLING_COMPONENTS) => ({
+  components: { value: componentsOf(service, billingComponents) },
   fargate_environment: { value: environmentOf(service) },
   lambda_environment: {
     value: { ...environmentOf(service), SECRETS_MAP: '{}' },
@@ -127,6 +160,18 @@ const dataOutputs = () => ({
   },
 });
 
+const messagingOutputs = () => ({
+  queue_names: {
+    value: { 'billing-identity': 'node-template-dev-billing-identity' },
+  },
+  dlq_arns: {
+    value: {
+      'billing-identity':
+        'arn:aws:sqs:us-east-1:000000000000:node-template-dev-billing-identity-dlq',
+    },
+  },
+});
+
 const serviceOutputs = (service) =>
   service === 'tasks'
     ? {
@@ -155,6 +200,14 @@ class FakeCommands {
     this.forgedAnswer = options.forgedAnswer;
     this.latticeAnswer = options.latticeAnswer ?? '200';
     this.plainAccepted = options.plainAccepted ?? false;
+    this.appliedTypes = (
+      options.appliedTypes ??
+      new EmulatorCoverage(ROOT).typesIn(EmulatorCoverage.EMULATED)
+    ).filter((type) => type !== options.missingType);
+    this.deadLettered = options.deadLettered ?? '0';
+    this.handled = options.handled ?? '2';
+    this.billingComponents = options.billingComponents ?? BILLING_COMPONENTS;
+    this.envFiles = {};
   }
 
   static plain(line) {
@@ -183,6 +236,13 @@ class FakeCommands {
         args[1] === 'destroy'
           ? '[DEBUG] HTTP Request Sent: rpc.method=S3/DeleteBucket\n'
           : '[DEBUG] HTTP Request Sent: rpc.method="CloudWatch Logs/CreateLogGroup"\n[DEBUG] rpc.method=S3/CreateBucket\n',
+      );
+    }
+    const envFile = args.indexOf('--env-file');
+    if (envFile !== -1) {
+      this.envFiles[args[args.indexOf('--name') + 1]] = readFileSync(
+        args[envFile + 1],
+        'utf8',
       );
     }
     const init = args.find((arg) => arg.startsWith('-backend-config='));
@@ -217,8 +277,28 @@ class FakeCommands {
     }
     if (line.endsWith(' state list')) {
       return answer(
-        'aws_lambda_function.this\nmodule.lattice[0].aws_vpclattice_service.this\ndata.aws_vpclattice_service.peer\n',
+        [
+          'module.lattice[0].aws_vpclattice_service.this',
+          'data.aws_vpclattice_service.peer',
+          ...this.appliedTypes.map((type) => `module.any["a.b"].${type}.this`),
+        ].join('\n'),
       );
+    }
+    if (line.includes('sqs get-queue-url')) {
+      const name = line.split('--queue-name ')[1].split(' ')[0];
+      return answer(`http://localstack:4566/000000000000/${name}\n`);
+    }
+    if (line.includes('sqs get-queue-attributes')) {
+      const dead = line.includes('-dlq ');
+      return answer(
+        JSON.stringify({
+          ApproximateNumberOfMessages: dead ? this.deadLettered : '0',
+          ApproximateNumberOfMessagesNotVisible: '0',
+        }),
+      );
+    }
+    if (line.includes(' -tAc SELECT count(*) FROM billing_members')) {
+      return answer(`${this.handled}\n`);
     }
     if (line.includes('plan-changes-cli.mjs count'))
       return answer(`${this.changes}\n`);
@@ -228,9 +308,12 @@ class FakeCommands {
 
   outputs() {
     const service = /services\/([a-z]+)\//.exec(this.backend)?.[1];
-    if (this.backend.includes('/base/')) return baseOutputs(service);
+    if (this.backend.includes('/base/')) {
+      return baseOutputs(service, this.billingComponents);
+    }
     if (service !== undefined) return serviceOutputs(service);
     if (this.backend.includes('/data/')) return dataOutputs();
+    if (this.backend.includes('/messaging/')) return messagingOutputs();
     if (this.backend.includes('/global/')) {
       return { artifacts_bucket: { value: 'node-template-dev-artifacts' } };
     }
@@ -271,6 +354,11 @@ class InstantSleeper {
 class RecordingTerraform {
   prepare(target) {
     this.target = target;
+    cpSync(
+      join(ROOT, 'backend/infra/terraform/environments'),
+      join(target, 'backend/infra/terraform/environments'),
+      { recursive: true },
+    );
     return [];
   }
 
@@ -353,12 +441,18 @@ describe('SimulatedDeploy', () => {
     const base = commands.index('deploy-aws.sh apply service-base identity');
     const keys = commands.index('signing-keys.mjs', base);
     const migrate = commands.index('migrate.mjs all', base);
-    const shards = commands.index('INSERT INTO shard_instances', migrate);
     const service = commands.index('deploy-aws.sh apply service identity');
-    assert.ok(
-      base < keys && keys < migrate && migrate < shards && shards < service,
+    assert.ok(base < keys && keys < migrate && migrate < service);
+    assert.equal(
+      commands
+        .lines()
+        .slice(base, service)
+        .filter((line) => line.includes('migrate.mjs all')).length,
+      1,
     );
-    assert.ok(commands.index('migrate.mjs all', shards) < service);
+    assert.ok(
+      !commands.lines().some((line) => /\bshard_instances\b/i.test(line)),
+    );
   });
 
   it('applies the data stack with one replica and every other value of dev', () => {
@@ -384,35 +478,254 @@ describe('SimulatedDeploy', () => {
     const run = commands.run.bind(commands);
     commands.run = (command, args, options) => {
       if (args.some((arg) => arg.endsWith('emulator_db_bootstrap.py'))) {
-        request = JSON.parse(readFileSync(args.at(-1), 'utf8'));
+        const mount = args.find((arg) =>
+          arg.endsWith(`:${SimulatedDeploy.BOOTSTRAP_REQUEST}:ro`),
+        );
+        request = JSON.parse(readFileSync(mount.split(':')[0], 'utf8'));
       }
       return run(command, args, options);
     };
 
     deploy.run();
 
-    assert.ok(
-      commands
-        .lines()
-        .some(
-          (line) =>
-            line.startsWith('python3 -B -I ') &&
-            line.includes('emulator_db_bootstrap.py'),
-        ),
-    );
     assert.deepEqual(request.event.extensions, ['pg_stat_statements']);
     assert.deepEqual(request.passwords, { tasks_app: 'from-the-user-secret' });
     assert.equal(request.master.username, 'platform');
-    assert.equal(
-      request.ca_file,
-      join(workDir, EmulatorCertificates.FOLDER, EmulatorCertificates.CA),
-    );
+    assert.equal(request.host, 'postgres');
+    assert.equal(request.port, '5432');
+    assert.equal(request.ca_file, EmulatorCertificates.containerCa());
     assert.equal(
       readdirSync(workDir, { recursive: true }).some((name) =>
         String(name).endsWith('db-bootstrap.json'),
       ),
       false,
     );
+  });
+
+  it('runs the bootstrap in the Lambda Python image of the handler runtime on the emulator network, not on the host', () => {
+    const commands = new FakeCommands();
+    const { deploy } = deployWith(commands);
+
+    deploy.run();
+
+    const bootstrap = commands
+      .lines()
+      .find((line) => line.includes('emulator_db_bootstrap.py'));
+    assert.match(
+      bootstrap,
+      / run --rm --network nt-emulator .*--entrypoint python3 public\.ecr\.aws\/lambda\/python:3\.13@sha256:[0-9a-f]{64} -B -I \/infra\/scripts\/emulator_db_bootstrap\.py \/run\/db-bootstrap\.json$/,
+    );
+    assert.match(bootstrap, / -v \S+\/backend\/infra:\/infra:ro /);
+    assert.ok(
+      !commands
+        .lines()
+        .some((line) => /^python3? .*emulator_db_bootstrap/.test(line)),
+    );
+    const runtime = /runtime\s*=\s*"python(\d+\.\d+)"/.exec(
+      readFileSync(
+        join(ROOT, 'backend/infra/terraform/modules/rds-postgres/main.tf'),
+        'utf8',
+      ),
+    )[1];
+    assert.ok(
+      SimulatedDeploy.PYTHON_IMAGE.includes(`/lambda/python:${runtime}@`),
+    );
+  });
+
+  it('uses release images loaded under localhost/, tags them with the deploy name and removes only that tag', () => {
+    const commands = new FakeCommands();
+    const inspected = commands.run.bind(commands);
+    commands.run = (command, args, options) => {
+      const line = [command, ...args].join(' ');
+      if (/ image inspect nt-emulator\/\w+:release$/.test(line)) {
+        commands.calls.push({ line, options });
+        return { status: 1, stdout: '', stderr: 'no such image' };
+      }
+      return inspected(command, args, options);
+    };
+    const { deploy } = deployWith(commands, { build: false });
+
+    assert.equal(deploy.run(), 0);
+
+    const lines = commands.lines();
+    assert.ok(
+      lines.some((line) =>
+        line.endsWith(
+          ' tag localhost/nt-emulator/tasks:release nt-emulator/tasks:release',
+        ),
+      ),
+    );
+    assert.ok(
+      lines.some((line) => line.endsWith(' rmi nt-emulator/tasks:release')),
+    );
+    assert.ok(!lines.some((line) => line.includes(' rmi localhost/')));
+    assert.ok(!lines.some((line) => / build -f /.test(line)));
+  });
+
+  it('fails before applying when a release image is loaded under neither name', () => {
+    const commands = new FakeCommands();
+    const run = commands.run.bind(commands);
+    commands.run = (command, args, options) => {
+      const line = [command, ...args].join(' ');
+      if (
+        / image inspect (localhost\/)?nt-emulator\/tasks:release$/.test(line)
+      ) {
+        commands.calls.push({ line, options });
+        return { status: 1, stdout: '', stderr: 'no such image' };
+      }
+      return run(command, args, options);
+    };
+    const { deploy, lines } = deployWith(commands, { build: false });
+
+    assert.equal(deploy.run(), 1);
+
+    assert.ok(
+      lines.some((line) =>
+        /needs the release images.*nt-emulator\/tasks:release/.test(line),
+      ),
+    );
+    assert.equal(commands.index('deploy-aws.sh apply'), -1);
+  });
+
+  it('moves the queue of runtime.json to a Lambda consumer in the copy of the dev values, never in the repository', () => {
+    const commands = new FakeCommands();
+    const { deploy, workDir } = deployWith(commands);
+
+    assert.equal(deploy.run(), 0);
+
+    const values = (root) =>
+      readFileSync(
+        join(
+          root,
+          'backend/infra/terraform/environments/dev/services/billing/base/terraform.tfvars',
+        ),
+        'utf8',
+      );
+    const copied = values(workDir);
+    assert.match(
+      copied,
+      /^consumers = \{\n  identity = \{ queue = "billing-identity" \}\n\}$/m,
+    );
+    assert.doesNotMatch(
+      copied,
+      /identity = \{ queue = "billing-identity" \}\n  \}/,
+    );
+    assert.match(
+      copied,
+      /^workers = \{\n  usage = \{ queue = "billing-usage" \}\n\}$/m,
+    );
+    assert.doesNotMatch(values(ROOT), /^consumers/m);
+  });
+
+  it('requires that the Lambda consumer handled its messages after the suite, with its dead-letter queue empty', () => {
+    const commands = new FakeCommands();
+    const { deploy, lines } = deployWith(commands);
+
+    assert.equal(deploy.run(), 0);
+
+    const suite = commands.index('jest --config');
+    const handled = commands.index('SELECT count(*) FROM billing_members');
+    assert.ok(suite < handled);
+    assert.ok(
+      commands.index(
+        'get-queue-url --queue-name node-template-dev-billing-identity-dlq',
+      ) > suite,
+    );
+    assert.ok(
+      lines.some((line) =>
+        /Lambda consumer of billing-identity handled/.test(line),
+      ),
+    );
+  });
+
+  it('runs each Fargate worker of the service with a Lambda consumer on its own queue, and one worker elsewhere', () => {
+    const commands = new FakeCommands();
+    const { deploy } = deployWith(commands);
+
+    assert.equal(deploy.run(), 0);
+
+    const runs = commands
+      .lines()
+      .filter((line) => line.startsWith('docker run -d --name'));
+    const usage = runs.find((line) =>
+      line.includes('--name nt-emulator-billing-worker-usage '),
+    );
+    assert.ok(usage?.endsWith(' node worker.mjs'));
+    assert.ok(
+      !runs.some((line) => line.includes('nt-emulator-billing-worker ')),
+    );
+    assert.ok(
+      runs.some((line) => line.includes('--name nt-emulator-identity-worker ')),
+    );
+    assert.ok(
+      commands.envFiles['nt-emulator-billing-worker-usage'].includes(
+        `QUEUE_URL=${queueUrlOf('billing-usage')}`,
+      ),
+    );
+    for (const [name, env] of Object.entries(commands.envFiles)) {
+      assert.ok(!env.includes('node-template-dev-billing-identity'), name);
+    }
+  });
+
+  it('fails when a worker container of the service could poll the queue of its Lambda consumer', () => {
+    const commands = new FakeCommands({
+      billingComponents: {
+        ...BILLING_COMPONENTS,
+        'worker-identity': {
+          runtime: 'fargate',
+          queue: 'billing-identity',
+          environment: { QUEUE_URL: queueUrlOf('billing-identity') },
+        },
+      },
+    });
+    const { deploy, lines } = deployWith(commands);
+
+    assert.equal(deploy.run(), 1);
+
+    assert.ok(
+      lines.some((line) =>
+        /billing-worker-identity could poll billing-identity/.test(line),
+      ),
+    );
+    assert.equal(commands.index('SELECT count(*) FROM billing_members'), -1);
+  });
+
+  it('fails when the Lambda consumer dead-lettered a message', () => {
+    const commands = new FakeCommands({ deadLettered: '1' });
+    const { deploy, lines } = deployWith(commands);
+
+    assert.equal(deploy.run(), 1);
+
+    assert.ok(lines.some((line) => /dead-lettered 1 messages/.test(line)));
+  });
+
+  it('fails when the Lambda consumer never wrote what its handler writes', () => {
+    const commands = new FakeCommands({ handled: '0' });
+    const { deploy, lines } = deployWith(commands);
+
+    assert.equal(deploy.run(), 1);
+
+    assert.ok(
+      lines.some((line) => /Lambda consumer of billing-identity/.test(line)),
+    );
+  });
+
+  it('fails when a type coverage.json marks emulated is in no applied state', () => {
+    const commands = new FakeCommands({
+      missingType: 'aws_lambda_event_source_mapping',
+    });
+    const { deploy, lines } = deployWith(commands);
+
+    assert.equal(deploy.run(), 1);
+
+    assert.ok(
+      lines.some((line) =>
+        /marks aws_lambda_event_source_mapping emulated, but no applied stack holds one/.test(
+          line,
+        ),
+      ),
+    );
+    assert.equal(commands.index('jest --config'), -1);
   });
 
   it('plans every stack a second time and fails when a plan changes anything', () => {
@@ -569,6 +882,17 @@ describe('SimulatedDeploy', () => {
       config,
       /location ~ \^\/v1\/tasks\(\/\|\$\) \{\n {6}proxy_pass http:\/\/localstack:4566;\n {6}proxy_set_header Host abc123\.lambda-url\.us-east-1\.localstack:4566;/,
     );
+    const runtimeTimeout = Number(
+      /LAMBDA_RUNTIME_ENVIRONMENT_TIMEOUT: '(\d+)'/.exec(
+        readFileSync(join(ROOT, EmulatorStack.FULL_COMPOSE), 'utf8'),
+      )[1],
+    );
+    const readTimeout = Number(
+      /proxy_set_header Connection '';\n {6}proxy_read_timeout (\d+)s;/.exec(
+        config,
+      )?.[1],
+    );
+    assert.ok(readTimeout > runtimeTimeout);
     assert.match(config, /proxy_pass http:\/\/billing:3000;/);
     assert.ok(
       runs.some((line) =>
@@ -1091,6 +1415,15 @@ describe('EmulatorRuntimeEnvironment', () => {
     );
   });
 
+  it('gives every values folder the Lambda consumer changes, and the table it reads, its reason', () => {
+    const consumer = runtime.settings.lambdaConsumer;
+
+    assert.deepEqual(
+      Object.keys(consumer.reasons).sort(),
+      [...Object.keys(consumer.tfvars), 'handled'].sort(),
+    );
+  });
+
   it('gives every changed or removed variable, host and stack value its reason', () => {
     const keys = [
       ...Object.keys(runtime.settings.environment),
@@ -1131,6 +1464,59 @@ describe('EmulatorRuntimeEnvironment', () => {
     assert.throws(
       () => EmulatorRuntimeEnvironment.secretReference('arn:aws:ssm:x'),
       /not a Secrets Manager/,
+    );
+  });
+});
+
+describe('TfvarsOverride', () => {
+  const VALUES = `service_name = "billing"
+
+# Workers.
+workers = {
+  usage    = { queue = "billing-usage" }
+  identity = { queue = "billing-identity", note = "a } inside" }
+}
+
+secrets = {}
+`;
+
+  it('replaces an attribute whole, its object value included', () => {
+    const text = TfvarsOverride.apply(VALUES, {
+      workers: '{\n  usage = { queue = "billing-usage" }\n}',
+    });
+
+    assert.equal(
+      text,
+      `service_name = "billing"
+
+# Workers.
+workers = {
+  usage = { queue = "billing-usage" }
+}
+
+secrets = {}
+`,
+    );
+  });
+
+  it('appends an attribute the file does not set', () => {
+    assert.match(
+      TfvarsOverride.apply(VALUES, { consumers: '{}' }),
+      /secrets = \{\}\n\nconsumers = \{\}\n$/,
+    );
+  });
+
+  it('replaces a one-line value up to the end of its line', () => {
+    assert.match(
+      TfvarsOverride.apply(VALUES, { service_name: '"other"' }),
+      /^service_name = "other"\n\n# Workers\./,
+    );
+  });
+
+  it('fails on a value that never closes', () => {
+    assert.throws(
+      () => TfvarsOverride.apply('workers = {\n  a = 1\n', { workers: '{}' }),
+      /never closes/,
     );
   });
 });

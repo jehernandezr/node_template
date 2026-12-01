@@ -11,12 +11,88 @@ import { ArtifactSmoke, SmokeEnvironment } from './artifact-smoke.mjs';
 import { DeployActions, ProviderLogCalls } from './aws-actions.mjs';
 import {
   EmulatorCertificates,
+  EmulatorCoverage,
   EmulatorEndpoints,
   EmulatorStack,
   EmulatorTerraform,
   EmulatorTlsProbe,
 } from './emulator.mjs';
 import { SmokeAccountGenerator } from './smoke-account.mjs';
+
+/**
+ * Sets top-level attributes of a `.tfvars` file: an attribute already there is replaced whole, its object or list
+ * value included, and one that is not is appended. The simulated deploy uses it on its copy of the environment values,
+ * never on the repository.
+ */
+export class TfvarsOverride {
+  static ASSIGNMENT = /^([A-Za-z_][A-Za-z0-9_]*)\s*=\s*/gm;
+  static OPENERS = { '{': '}', '[': ']' };
+
+  /**
+   * The text with each attribute set to its value.
+   * @param {string} text Content of the `.tfvars` file.
+   * @param {Record<string, string>} values Attribute name to its HCL value.
+   * @returns {string} The new content.
+   */
+  static apply(text, values) {
+    return Object.entries(values).reduce(
+      (current, [name, value]) => TfvarsOverride.set(current, name, value),
+      text,
+    );
+  }
+
+  /**
+   * The text with one attribute set.
+   * @param {string} text Content of the `.tfvars` file.
+   * @param {string} name Attribute name.
+   * @param {string} value Its HCL value.
+   * @returns {string} The new content.
+   */
+  static set(text, name, value) {
+    const assignment = [...text.matchAll(TfvarsOverride.ASSIGNMENT)].find(
+      (match) => match[1] === name,
+    );
+    if (assignment === undefined) {
+      return `${text.replace(/\n*$/, '\n')}\n${name} = ${value}\n`;
+    }
+    const start = assignment.index;
+    const valueStart = start + assignment[0].length;
+    const end = TfvarsOverride.valueEnd(text, valueStart);
+    return `${text.slice(0, start)}${name} = ${value}${text.slice(end)}`;
+  }
+
+  /**
+   * Where the value that starts at an offset ends: after its closing bracket for an object or a list, at the end of
+   * the line otherwise. Brackets inside strings do not count.
+   * @param {string} text Content of the `.tfvars` file.
+   * @param {number} from Offset of the first character of the value.
+   * @returns {number} Offset just after the value.
+   * @throws Error when a bracket is never closed.
+   */
+  static valueEnd(text, from) {
+    if (TfvarsOverride.OPENERS[text[from]] === undefined) {
+      const newline = text.indexOf('\n', from);
+      return newline === -1 ? text.length : newline;
+    }
+    let depth = 0;
+    let quoted = false;
+    for (let index = from; index < text.length; index += 1) {
+      const char = text[index];
+      if (quoted) {
+        if (char === '\\') index += 1;
+        else if (char === '"') quoted = false;
+      } else if (char === '"') {
+        quoted = true;
+      } else if (TfvarsOverride.OPENERS[char] !== undefined) {
+        depth += 1;
+      } else if (char === '}' || char === ']') {
+        depth -= 1;
+        if (depth === 0) return index + 1;
+      }
+    }
+    throw new Error('an attribute of the tfvars file never closes its value');
+  }
+}
 
 /**
  * How each service runs on the emulator: the service-base outputs of the `dev` environment, with the settings of
@@ -254,6 +330,14 @@ export class SimulatedDeploy {
   static DEPLOY_AWS = 'backend/infra/scripts/deploy-aws.sh';
   static PLAN_CHANGES = 'backend/infra/scripts/plan-changes-cli.mjs';
   static DB_BOOTSTRAP = 'backend/infra/scripts/emulator_db_bootstrap.py';
+  static INFRA_DIR = 'backend/infra';
+  static BOOTSTRAP_MOUNT = '/infra';
+  static BOOTSTRAP_REQUEST = '/run/db-bootstrap.json';
+  static PYTHON_IMAGE =
+    'public.ecr.aws/lambda/python:3.13@sha256:5e8b82c63368950da6e471a9e2bda8c88b4a949059190cfafdd0036160f4b978';
+  static LOADED_PREFIX = 'localhost/';
+  static DATABASE_HOST = 'postgres';
+  static DATABASE_PORT = '5432';
   static SUITE_CONFIG = 'backend/e2e/deploy-smoke/jest.smoke.config.cjs';
   static JEST = 'node_modules/.bin/jest';
   static SHARED_STACKS = [
@@ -266,6 +350,11 @@ export class SimulatedDeploy {
   ];
   static DATA_STACK = 'data';
   static LAMBDA = 'lambda';
+  static FARGATE = 'fargate';
+  static WORKER = 'worker';
+  static WORKER_COMPONENT_PREFIX = 'worker-';
+  static QUEUE_URL = 'QUEUE_URL';
+  static WORKER_COMMAND = ['node', 'worker.mjs'];
   static API = 'api';
   static APP_DIR = '/app';
   static FUNCTION_URL_HOST = /^https?:\/\/([^/]+)\//;
@@ -293,6 +382,9 @@ export class SimulatedDeploy {
   static LATTICE_PORT = 3001;
   static HANDLED = /^(2\d\d|400|409|422)$/;
   static GATEWAY_PORT = 8080;
+  static LAMBDA_ENVIRONMENT_TIMEOUT =
+    /^\s*LAMBDA_RUNTIME_ENVIRONMENT_TIMEOUT:\s*'(\d+)'/m;
+  static LAMBDA_API_TIMEOUT_SECONDS = 30;
 
   /**
    * @param {{ root: string, stack: EmulatorStack, terraform: import('./emulator.mjs').EmulatorTerraform,
@@ -328,6 +420,7 @@ export class SimulatedDeploy {
     this.built = [];
     this.applied = [];
     this.functionUrls = {};
+    this.workers = new Map();
     this.internalSecret = SmokeEnvironment.secret();
     this.settings = EmulatorRuntimeEnvironment.read(this.root);
     this.recorded = {};
@@ -379,14 +472,17 @@ export class SimulatedDeploy {
       }
       this.stack.up();
       this.terraform.prepare(this.workDir);
+      this.overrideValues();
       this.env = { ...this.env, TF_ROOT: this.tfRoot, PLAN_DIR: this.planDir };
       this.createStateBucket();
       this.buildImages();
       this.applyAll(SimulatedDeploy.RELEASE);
+      this.expectEmulatedTypesApplied();
       this.startServices(SimulatedDeploy.RELEASE);
       this.seed(SimulatedDeploy.RELEASE);
       this.expectNoChanges();
       this.runSuite('first deploy');
+      this.expectLambdaConsumerHandled();
       this.expectForgedIdentityRefused();
       this.expectPlainConnectionsRefused();
       this.expectTraces();
@@ -395,7 +491,7 @@ export class SimulatedDeploy {
       this.destroyAll();
       this.writeRecordedActions(true);
       this.log(
-        'The simulated deploy passed: apply, no-op plan, smoke, TLS probe, traces, rollback, restore drill and destroy.',
+        'The simulated deploy passed: apply, no-op plan, smoke, Lambda consumer, TLS probe, traces, rollback, restore drill and destroy.',
       );
       return 0;
     } catch (error) {
@@ -406,6 +502,154 @@ export class SimulatedDeploy {
     } finally {
       this.cleanUp();
     }
+  }
+
+  /**
+   * Sets the values runtime.json changes for the Lambda consumer in the copy of the environment values: dev declares
+   * none, so one queue of one service moves from its worker to a consumer.
+   * @throws Error when a values file of the override does not exist.
+   */
+  overrideValues() {
+    const tfvars = this.settings.lambdaConsumer?.tfvars ?? {};
+    for (const [values, attributes] of Object.entries(tfvars)) {
+      const file = join(
+        this.tfRoot,
+        'environments',
+        SimulatedDeploy.ENVIRONMENT,
+        values,
+        'terraform.tfvars',
+      );
+      if (!existsSync(file)) {
+        throw new Error(
+          `runtime.json overrides ${values}, which has no terraform.tfvars`,
+        );
+      }
+      writeFileSync(
+        file,
+        TfvarsOverride.apply(readFileSync(file, 'utf8'), attributes),
+      );
+    }
+  }
+
+  /**
+   * Requires every resource type coverage.json marks `emulated` in the state of at least one applied stack, so a type
+   * is not marked as served at run time while no stack applies it.
+   * @throws Error naming the emulated types no applied stack holds.
+   */
+  expectEmulatedTypesApplied() {
+    const applied = new Set(
+      this.applied.flatMap((args) => {
+        const code = this.init(args[0], SimulatedDeploy.valuesOf(args));
+        return this.capture('terraform', [`-chdir=${code}`, 'state', 'list'])
+          .split('\n')
+          .map((address) => SimulatedDeploy.typeOf(address.trim()))
+          .filter((type) => type !== undefined);
+      }),
+    );
+    const missing = new EmulatorCoverage(this.root).emulatedMissingFrom(
+      applied,
+    );
+    if (missing.length > 0) {
+      throw new Error(
+        `coverage.json marks ${missing.join(', ')} emulated, but no applied stack holds one`,
+      );
+    }
+    this.log(
+      `Every emulated type is in an applied state (${applied.size} types).`,
+    );
+  }
+
+  /**
+   * Requires that the Lambda consumer of runtime.json handled what its queue received: the handler wrote its rows in
+   * the shards of its service, nothing is left in the queue and its dead-letter queue is empty. Every worker container
+   * of the service polls only the queue of its own `QUEUE_URL`, none of them that one, so only the function, through
+   * its event source mapping, could have handled the messages.
+   * @throws Error when a worker container could poll the queue, the handler wrote nothing, a message stays or one was
+   *   dead-lettered.
+   */
+  expectLambdaConsumerHandled() {
+    const consumer = this.settings.lambdaConsumer;
+    if (consumer === undefined) return;
+    const messaging = this.outputs('messaging', 'messaging');
+    const queue = messaging.queue_names.value[consumer.queue];
+    const pollers = [...this.workers]
+      .filter(([, worker]) => worker.service === consumer.service)
+      .filter(([, worker]) => {
+        const url = worker.environment[SimulatedDeploy.QUEUE_URL] ?? '';
+        return url === '' || url.endsWith(`/${queue}`);
+      })
+      .map(([name]) => name);
+    if (pollers.length > 0) {
+      throw new Error(
+        `${pollers.join(', ')} could poll ${consumer.queue}, so its handling would not prove the Lambda consumer ran`,
+      );
+    }
+    const deadLetter = messaging.dlq_arns.value[consumer.queue]
+      .split(':')
+      .at(-1);
+    const { shards } = this.placement(consumer.service);
+    this.until(
+      `the Lambda consumer of ${consumer.queue}`,
+      'localstack',
+      () =>
+        this.messagesIn(queue) === 0 &&
+        shards.some(
+          (shard) => Number(this.psqlValue(shard, consumer.handled)) > 0,
+        ),
+    );
+    const dead = this.messagesIn(deadLetter);
+    if (dead !== 0) {
+      throw new Error(
+        `the Lambda consumer of ${consumer.queue} dead-lettered ${dead} messages`,
+      );
+    }
+    this.log(`The Lambda consumer of ${consumer.queue} handled its messages.`);
+  }
+
+  /**
+   * The messages a queue still holds, visible or in flight.
+   * @param {string} name Queue name.
+   * @returns {number} Their count.
+   */
+  messagesIn(name) {
+    const sqs =
+      this.endpoints.emulators[this.endpoints.emulatorOf('sqs')].service;
+    const url = this.stack
+      .compose([
+        'exec',
+        '-T',
+        sqs,
+        'awslocal',
+        'sqs',
+        'get-queue-url',
+        '--queue-name',
+        name,
+        '--query',
+        'QueueUrl',
+        '--output',
+        'text',
+      ])
+      .trim();
+    const counts = JSON.parse(
+      this.stack.compose([
+        'exec',
+        '-T',
+        sqs,
+        'awslocal',
+        'sqs',
+        'get-queue-attributes',
+        '--queue-url',
+        url,
+        '--attribute-names',
+        'ApproximateNumberOfMessages',
+        'ApproximateNumberOfMessagesNotVisible',
+        '--query',
+        'Attributes',
+        '--output',
+        'json',
+      ]),
+    );
+    return Object.values(counts).reduce((sum, value) => sum + Number(value), 0);
   }
 
   /** Creates the state bucket that the backend files of the environment name, on the emulator, unless a kept run left it. */
@@ -429,6 +673,9 @@ export class SimulatedDeploy {
 
   /** Builds each service image, unless they were loaded already, and a newer image of each. */
   buildImages() {
+    if (!this.build) {
+      this.findLoadedImages();
+    }
     if (this.build) {
       for (const service of this.services) {
         this.engine([
@@ -458,6 +705,32 @@ export class SimulatedDeploy {
         context,
       ]);
       this.built.push(this.image(service, SimulatedDeploy.NEXT));
+    }
+  }
+
+  /**
+   * Finds the release image of each service that was loaded instead of built. `docker load` of an image saved by
+   * Podman names it `localhost/nt-emulator/<service>:release`; that image gets the name the deploy uses, and the tag
+   * goes with the cleanup.
+   * @throws Error naming each service whose release image is under neither name.
+   */
+  findLoadedImages() {
+    const missing = [];
+    for (const service of this.services) {
+      const image = this.image(service, SimulatedDeploy.RELEASE);
+      if (this.probe(['image', 'inspect', image])) continue;
+      const loaded = `${SimulatedDeploy.LOADED_PREFIX}${image}`;
+      if (this.probe(['image', 'inspect', loaded])) {
+        this.engine(['tag', loaded, image]);
+        this.built.push(image);
+      } else {
+        missing.push(image);
+      }
+    }
+    if (missing.length > 0) {
+      throw new Error(
+        `--no-build needs the release images, loaded as <name> or localhost/<name>: ${missing.join(', ')}`,
+      );
     }
   }
 
@@ -498,7 +771,8 @@ export class SimulatedDeploy {
   /**
    * Runs the bootstrap handler of the data stack against the emulator primary, with the input the bootstrap
    * invocation would send and the passwords of the service secrets the data stack wrote: roles, memberships,
-   * databases, extensions and grants.
+   * databases, extensions and grants. It runs in the Lambda Python image of the handler's runtime on the emulator
+   * network, so the host needs no Python of its own.
    */
   bootstrapDatabases() {
     const event = this.outputs(
@@ -522,9 +796,9 @@ export class SimulatedDeploy {
       request,
       JSON.stringify({
         event,
-        host: EmulatorEndpoints.HOST,
-        port: this.stack.ports().postgres,
-        ca_file: this.stack.certificates.file(EmulatorCertificates.CA),
+        host: SimulatedDeploy.DATABASE_HOST,
+        port: SimulatedDeploy.DATABASE_PORT,
+        ca_file: EmulatorCertificates.containerCa(),
         master: {
           username: EmulatorStack.DATABASE_USER,
           password: this.stack.databasePassword(),
@@ -534,9 +808,28 @@ export class SimulatedDeploy {
       { mode: 0o600 },
     );
     try {
-      this.log(
-        `== database bootstrap: ${this.must('python3', ['-B', '-I', join(this.root, SimulatedDeploy.DB_BOOTSTRAP), request]).trim()}`,
-      );
+      const summary = this.engine([
+        'run',
+        '--rm',
+        '--network',
+        EmulatorStack.PROJECT,
+        '--label',
+        `${SimulatedDeploy.LABEL}=db-bootstrap`,
+        ...this.memoryLimit(),
+        ...this.caMount(),
+        '-v',
+        `${join(this.root, SimulatedDeploy.INFRA_DIR)}:${SimulatedDeploy.BOOTSTRAP_MOUNT}:ro`,
+        '-v',
+        `${request}:${SimulatedDeploy.BOOTSTRAP_REQUEST}:ro`,
+        '--entrypoint',
+        'python3',
+        SimulatedDeploy.PYTHON_IMAGE,
+        '-B',
+        '-I',
+        `${SimulatedDeploy.BOOTSTRAP_MOUNT}/${SimulatedDeploy.DB_BOOTSTRAP.slice(SimulatedDeploy.INFRA_DIR.length + 1)}`,
+        SimulatedDeploy.BOOTSTRAP_REQUEST,
+      ]);
+      this.log(`== database bootstrap: ${summary.trim()}`);
     } finally {
       rmSync(request, { force: true });
     }
@@ -590,8 +883,8 @@ export class SimulatedDeploy {
 
   /**
    * Runs the one-off tasks of a service before its service stack: signing keys when its service-base defines the
-   * task and the key container holds none, then the migrations: once for the catalog, then again once its shards are
-   * in the catalog directory.
+   * task and the key container holds none, then its migrate task, which migrates the catalog, registers the shards its
+   * service-base declares and migrates them, as the pipeline runs it.
    * @param {string} service App name.
    * @param {string} release `release` or `next`.
    */
@@ -606,12 +899,6 @@ export class SimulatedDeploy {
     ) {
       this.oneOff(service, release, signingKeys, ['node', 'signing-keys.mjs']);
     }
-    this.oneOff(service, release, outputs.migrate_task?.value, [
-      'node',
-      'migrate.mjs',
-      'all',
-    ]);
-    this.registerShards(service, outputs.fargate_environment.value);
     this.oneOff(service, release, outputs.migrate_task?.value, [
       'node',
       'migrate.mjs',
@@ -826,25 +1113,6 @@ export class SimulatedDeploy {
   }
 
   /**
-   * Records the shards of a service in its catalog directory on the instance its service-base names, as the platform
-   * expects before the shard migrations run.
-   * @param {string} service App name.
-   * @param {Record<string, string>} environment Its `fargate_environment` output.
-   */
-  registerShards(service, environment) {
-    const { catalog, shards } = this.placement(service);
-    const instance =
-      environment.DB_CATALOG_INSTANCE ?? SmokeEnvironment.INSTANCE;
-    const rows = shards
-      .map((shard) => `('${shard}', '${instance}', now())`)
-      .join(', ');
-    this.psql(
-      catalog,
-      `INSERT INTO shard_instances (logical_shard, instance, updated_at) VALUES ${rows} ON CONFLICT DO NOTHING`,
-    );
-  }
-
-  /**
    * Writes an env file for one process of a service: the plain variables and the secrets it references, resolved on
    * the emulator, with the emulator settings on top.
    * @param {string} name File name without its extension.
@@ -894,18 +1162,58 @@ export class SimulatedDeploy {
   }
 
   /**
-   * Writes the env file of the long-running processes of a service from its service-base outputs.
+   * Writes the env file of the API container of a service from its service-base outputs.
    * @param {string} service App name.
-   * @returns {string} Path of the file.
+   * @returns {Record<string, any>} The service-base outputs it read.
    */
   writeServiceEnvironment(service) {
     const outputs = this.outputs('service-base', `services/${service}/base`);
-    return this.writeEnvironment(
+    this.writeEnvironment(
       service,
       service,
       outputs.fargate_environment?.value,
       outputs.fargate_secrets?.value,
     );
+    return outputs;
+  }
+
+  /**
+   * The worker containers of a service. When a queue of the service goes to a Lambda consumer, each Fargate worker
+   * component runs as its own container with its own variables, so each polls only the queue of its `QUEUE_URL` and
+   * none polls the queue of the consumer, as in AWS. Otherwise one container without `QUEUE_URL` polls every queue of
+   * the contract, which the worker components consume together, with one worker process for the service.
+   * @param {string} service App name.
+   * @param {Record<string, any>} outputs The service-base outputs of the service.
+   * @returns {{ name: string, service: string, environment: Record<string, string> }[]} Container name, without the
+   *   prefix, service and plain variables of each worker.
+   */
+  static workerProcesses(service, outputs) {
+    const shared = outputs.fargate_environment?.value ?? {};
+    const components = Object.entries(outputs.components?.value ?? {});
+    const consumed = components.some(
+      ([, component]) =>
+        component.runtime === SimulatedDeploy.LAMBDA && component.queue,
+    );
+    if (!consumed) {
+      return [
+        {
+          name: `${service}-${SimulatedDeploy.WORKER}`,
+          service,
+          environment: shared,
+        },
+      ];
+    }
+    return components
+      .filter(
+        ([key, component]) =>
+          key.startsWith(SimulatedDeploy.WORKER_COMPONENT_PREFIX) &&
+          component.runtime === SimulatedDeploy.FARGATE,
+      )
+      .map(([key, component]) => ({
+        name: `${service}-${key}`,
+        service,
+        environment: { ...shared, ...component.environment },
+      }));
   }
 
   /**
@@ -1102,12 +1410,24 @@ export class SimulatedDeploy {
   startServices(release) {
     if (this.openObserve === undefined) this.alignOpenObserve();
     for (const service of this.services) {
-      this.writeServiceEnvironment(service);
+      const outputs = this.writeServiceEnvironment(service);
       this.startContainer(service, service, release, []);
-      this.startContainer(`${service}-worker`, service, release, [
-        'node',
-        'worker.mjs',
-      ]);
+      for (const worker of SimulatedDeploy.workerProcesses(service, outputs)) {
+        this.writeEnvironment(
+          worker.name,
+          service,
+          worker.environment,
+          outputs.fargate_secrets?.value,
+        );
+        this.startContainer(
+          worker.name,
+          service,
+          release,
+          SimulatedDeploy.WORKER_COMMAND,
+          worker.name,
+        );
+        this.workers.set(worker.name, worker);
+      }
     }
     this.writeLatticeProbeEnvironment();
     this.startContainer(
@@ -1174,6 +1494,7 @@ export class SimulatedDeploy {
           `proxy_set_header Host ${host};`,
           'proxy_set_header CloudFront-Viewer-Address $remote_addr:$remote_port;',
           "proxy_set_header Connection '';",
+          `proxy_read_timeout ${this.lambdaReadTimeout()}s;`,
         ].join('\n      '),
       );
     }
@@ -1181,6 +1502,24 @@ export class SimulatedDeploy {
     const file = join(this.workDir, 'gateway.conf');
     writeFileSync(file, config);
     return file;
+  }
+
+  /**
+   * How long the gateway waits for a Lambda API: the time LocalStack gives a function container to start, from the
+   * full profile, plus the timeout of the API function, so a cold start on a slow host is not cut by the gateway.
+   * @returns {number} Seconds.
+   * @throws Error when the full profile sets no `LAMBDA_RUNTIME_ENVIRONMENT_TIMEOUT`.
+   */
+  lambdaReadTimeout() {
+    const match = SimulatedDeploy.LAMBDA_ENVIRONMENT_TIMEOUT.exec(
+      readFileSync(join(this.root, EmulatorStack.FULL_COMPOSE), 'utf8'),
+    );
+    if (match === null) {
+      throw new Error(
+        `${EmulatorStack.FULL_COMPOSE} sets no LAMBDA_RUNTIME_ENVIRONMENT_TIMEOUT`,
+      );
+    }
+    return Number(match[1]) + SimulatedDeploy.LAMBDA_API_TIMEOUT_SECONDS;
   }
 
   /**
@@ -1218,7 +1557,13 @@ export class SimulatedDeploy {
    */
   runtimeContainers() {
     return [
-      ...this.services.flatMap((service) => [service, `${service}-worker`]),
+      ...new Set([
+        ...this.services.flatMap((service) => [
+          service,
+          `${service}-${SimulatedDeploy.WORKER}`,
+        ]),
+        ...this.workers.keys(),
+      ]),
       this.latticeProbeName(),
       'gateway',
     ].map((name) => `${SimulatedDeploy.PREFIX}-${name}`);
@@ -1722,6 +2067,31 @@ export class SimulatedDeploy {
     mkdirSync(dirname(file), { recursive: true });
     writeFileSync(file, `${JSON.stringify(document, null, 2)}\n`);
     this.log(`The AWS calls of every stack are in ${file}.`);
+  }
+
+  /**
+   * The single value one query returns on a database of the emulator primary, read as its master user.
+   * @param {string} database Database name.
+   * @param {string} sql Query of one row and one column.
+   * @returns {string} The value.
+   */
+  psqlValue(database, sql) {
+    return this.stack
+      .compose([
+        'exec',
+        '-T',
+        'postgres',
+        'psql',
+        '-v',
+        'ON_ERROR_STOP=1',
+        '-U',
+        EmulatorStack.DATABASE_USER,
+        '-d',
+        database,
+        '-tAc',
+        sql,
+      ])
+      .trim();
   }
 
   /**

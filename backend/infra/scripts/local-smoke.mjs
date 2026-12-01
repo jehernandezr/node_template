@@ -189,29 +189,11 @@ export class LocalSmoke {
   }
 
   /**
-   * Migrates the catalog of a service, records its shards in the catalog directory and migrates them.
+   * Migrates the catalog of a service, registers its shards in the catalog directory and migrates them, in one run of
+   * its migrate entry.
    * @param {string} service App name.
    */
   migrate(service) {
-    this.runMigrate(service);
-    const { catalog, shards } = SmokeEnvironment.databases(service);
-    const rows = shards
-      .map((shard) => `('${shard}', '${SmokeEnvironment.INSTANCE}', now())`)
-      .join(', ');
-    this.compose([
-      'exec',
-      '-T',
-      'postgres',
-      'psql',
-      '-v',
-      'ON_ERROR_STOP=1',
-      '-U',
-      SmokeEnvironment.DATABASE_USER,
-      '-d',
-      catalog,
-      '-qc',
-      `INSERT INTO shard_instances (logical_shard, instance, updated_at) VALUES ${rows} ON CONFLICT DO NOTHING`,
-    ]);
     this.runMigrate(service);
     this.log(`${service}: catalog and shards migrated`);
   }
@@ -282,6 +264,8 @@ export class LocalSmoke {
       'run',
       '--rm',
       '--no-deps',
+      '-e',
+      `${SmokeEnvironment.SHARD_DECLARATION}=${SmokeEnvironment.declaration(service)}`,
       service,
       'node',
       'migrate.mjs',

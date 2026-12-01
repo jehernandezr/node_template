@@ -19,7 +19,11 @@ import { SqsDeliveryMapper } from './sqs-delivery-mapper.js';
 import type { SqsDelivery } from './sqs-delivery.js';
 import type { SqsDeliveryProcessor } from './sqs-delivery-processor.js';
 
-/** Consumes an SQS queue with long polling (service mode, Fargate). */
+/**
+ * Consumes an SQS queue with long polling (service mode, Fargate). A FIFO queue is received one message at a time:
+ * every message of a batch counts a receive, so the messages behind a retried one would use up their attempts and
+ * reach the dead-letter queue without being handled.
+ */
 export class SqsPoller {
   private loop: Promise<void> | undefined;
   private abort: AbortController | undefined;
@@ -49,7 +53,7 @@ export class SqsPoller {
       const output = await this.sqs.send(
         new ReceiveMessageCommand({
           QueueUrl: queueUrl,
-          MaxNumberOfMessages: this.config.batchSize,
+          MaxNumberOfMessages: this.queue.isFifo ? 1 : this.config.batchSize,
           WaitTimeSeconds: this.config.waitTimeSeconds,
           MessageSystemAttributeNames: [
             MessageSystemAttributeName.ApproximateReceiveCount,

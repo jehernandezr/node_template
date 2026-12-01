@@ -5,11 +5,16 @@ import { type ConfigSection, ServiceConfig } from '@platform/config';
 import { HttpConfig } from '@platform/http';
 import { LoggingConfig, TelemetryConfig } from '@platform/observability';
 import { DatabaseConfig } from '@platform/persistence/config';
-import { RegionsConfig, TenantWritesConfig } from '@platform/service';
+import {
+  RegionsConfig,
+  ShardDeclarationConfig,
+  TenantWritesConfig,
+} from '@platform/service';
 
 /**
  * The configuration sections every deployed service validates besides its own schema: those the platform runtime
- * loads with the AWS and Valkey adapters, the HTTP and observability sections and the authentication every API uses.
+ * loads with the AWS and Valkey adapters, the HTTP and observability sections, the authentication every API uses and
+ * the shard declaration of the migrate task.
  */
 export const DEPLOYED_CONFIG_SECTIONS: readonly ConfigSection<unknown>[] =
   Object.freeze([
@@ -19,6 +24,7 @@ export const DEPLOYED_CONFIG_SECTIONS: readonly ConfigSection<unknown>[] =
     DatabaseConfig,
     RegionsConfig,
     TenantWritesConfig,
+    ShardDeclarationConfig,
     HttpConfig,
     LoggingConfig,
     TelemetryConfig,

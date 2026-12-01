@@ -620,6 +620,31 @@ describe('EmulatorCoverage', () => {
     assert.deepEqual(coverage.problems(), []);
   });
 
+  it('names the emulated types no applied state holds', () => {
+    const emulated = coverage.typesIn(EmulatorCoverage.EMULATED);
+    const applied = new Set(
+      emulated.filter((type) => type !== 'aws_lambda_event_source_mapping'),
+    );
+
+    assert.deepEqual(coverage.emulatedMissingFrom(applied), [
+      'aws_lambda_event_source_mapping',
+    ]);
+    assert.deepEqual(coverage.emulatedMissingFrom(new Set(emulated)), []);
+  });
+
+  it('gives the WAF types their own reason: the edge stack applies without its certificate', () => {
+    for (const type of [
+      'aws_wafv2_web_acl',
+      'aws_wafv2_web_acl_logging_configuration',
+    ]) {
+      assert.match(coverage.entries[type].reason, /without its certificate/);
+      assert.doesNotMatch(
+        coverage.entries[type].reason,
+        /cache, origin request/,
+      );
+    }
+  });
+
   it('applies the data plane the services use in an emulator that serves it', () => {
     const emulated = coverage.typesIn('emulated');
 
@@ -685,21 +710,77 @@ describe('EmulatorCertificates', () => {
     assert.match(extensions, /^authorityKeyIdentifier=keyid,issuer$/m);
   });
 
-  it('keeps the material a state folder already holds', () => {
-    const commands = new FakeCommands();
+  const SAN = `X509v3 Subject Alternative Name: \n    ${EmulatorCertificates.HOSTS.map((host) => `DNS:${host}`).join(', ')}, IP Address:127.0.0.1\n`;
+
+  const heldMaterial = (options = {}) => {
     const stateDir = folder();
     const dir = join(stateDir, EmulatorCertificates.FOLDER);
     mkdirSync(dir);
     writeFileSync(join(dir, EmulatorCertificates.CA), 'ca');
     writeFileSync(join(dir, EmulatorCertificates.SERVER), 'server');
+    if (options.key !== false) {
+      writeFileSync(join(dir, EmulatorCertificates.SERVER_KEY), 'key');
+    }
+    return { stateDir, dir };
+  };
+
+  const regenerated = (commands) =>
+    commands.lines().some((line) => line.startsWith('openssl req -x509'));
+
+  it('keeps current material: both certificates valid and every host named', () => {
+    const commands = new FakeCommands([['-ext subjectAltName', 0, SAN]]);
+    const { stateDir, dir } = heldMaterial();
 
     new EmulatorCertificates({ stateDir, runner: commands }).ensure();
 
-    assert.deepEqual(commands.lines(), []);
+    assert.ok(!regenerated(commands));
+    assert.equal(
+      commands.lines().filter((line) => line.includes('-checkend')).length,
+      2,
+    );
     assert.equal(
       readFileSync(join(dir, EmulatorCertificates.CA), 'utf8'),
       'ca',
     );
+  });
+
+  it('creates the material again when the server key is missing', () => {
+    const commands = new FakeCommands([['-ext subjectAltName', 0, SAN]]);
+    const { stateDir } = heldMaterial({ key: false });
+
+    new EmulatorCertificates({ stateDir, runner: commands }).ensure();
+
+    assert.ok(regenerated(commands));
+  });
+
+  it('creates the material again when a certificate expires soon', () => {
+    const { stateDir, dir } = heldMaterial();
+    const commands = new FakeCommands([
+      [
+        `-checkend 604800 -noout -in ${join(dir, EmulatorCertificates.SERVER)}`,
+        1,
+      ],
+      ['-ext subjectAltName', 0, SAN],
+    ]);
+
+    new EmulatorCertificates({ stateDir, runner: commands }).ensure();
+
+    assert.ok(regenerated(commands));
+  });
+
+  it('creates the material again when the certificate does not name every host', () => {
+    const commands = new FakeCommands([
+      [
+        '-ext subjectAltName',
+        0,
+        'X509v3 Subject Alternative Name: \n    DNS:postgres, IP Address:127.0.0.1\n',
+      ],
+    ]);
+    const { stateDir } = heldMaterial();
+
+    new EmulatorCertificates({ stateDir, runner: commands }).ensure();
+
+    assert.ok(regenerated(commands));
   });
 
   it('fails when openssl fails', () => {

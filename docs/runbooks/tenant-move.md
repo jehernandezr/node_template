@@ -4,7 +4,7 @@ Moves a tenant to another shard group, in the same region or in another one, wit
 
 ## Before
 
-1. The target group is in `TENANT_MOVE_TARGETS` of the five services, with the region and logical shard of each one, and that shard is registered in the service's directory (`shard_instances`).
+1. The target group is in `TENANT_MOVE_TARGETS` of the five services, with the region and logical shard of each one, and that shard is registered in the service's directory (`shard_instances`). The migrate task registers the shards of `db_services` on their instance when they are new; it never changes a row, so the move is what places a shard on another instance.
 2. If the target is another region: `REGIONS` lists both regions in every service, each process declares its `SERVICE_REGION`, and its `AUTH_ISSUER` is the `issuer` of its region. Identity does not start if `REGIONS` declares regions and `SERVICE_REGION` is missing.
 3. Migrations are applied on the target shards (`pnpm nx run <service>:migrate --args="--target=shards"`; inside a deployed image, `node migrate.mjs shards`).
 4. The tenant has no sagas in progress: `sync` waits for them to finish and `finalize` fails with `PLATFORM.TENANT_MOVE.TENANT_BUSY` if one shows up.

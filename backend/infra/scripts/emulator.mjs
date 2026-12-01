@@ -299,6 +299,7 @@ export class EmulatorCertificates {
   static REQUEST = 'server.csr';
   static EXTENSIONS = 'server.ext';
   static DAYS = '825';
+  static RENEW_SECONDS = String(7 * 24 * 60 * 60);
   static KEY_BITS = 2048;
   static HOSTS = [
     'postgres',
@@ -337,15 +338,13 @@ export class EmulatorCertificates {
   }
 
   /**
-   * Creates the CA and the server certificate unless the state folder already holds both. The CA key stays readable
-   * by its owner only; the server key is readable by the container users, inside a folder only its owner opens.
+   * Creates the CA and the server certificate unless the state folder already holds current material. The CA key
+   * stays readable by its owner only; the server key is readable by the container users, inside a folder only its
+   * owner opens.
    * @throws Error when `openssl` fails.
    */
   ensure() {
-    if (
-      existsSync(this.file(EmulatorCertificates.CA)) &&
-      existsSync(this.file(EmulatorCertificates.SERVER))
-    ) {
+    if (this.current()) {
       return;
     }
     rmSync(this.dir, { recursive: true, force: true });
@@ -405,16 +404,89 @@ export class EmulatorCertificates {
   }
 
   /**
+   * Whether the state folder holds material the data stores can serve: the CA, the server certificate and its key,
+   * neither certificate expiring within `RENEW_SECONDS`, and a server certificate that names exactly the hosts and
+   * addresses of `extensions()`.
+   * @returns {boolean} False when anything is missing, expiring or names other hosts.
+   */
+  current() {
+    const files = [
+      EmulatorCertificates.CA,
+      EmulatorCertificates.SERVER,
+      EmulatorCertificates.SERVER_KEY,
+    ].map((name) => this.file(name));
+    if (!files.every((path) => existsSync(path))) return false;
+    const valid = [EmulatorCertificates.CA, EmulatorCertificates.SERVER].every(
+      (name) =>
+        this.runner.run('openssl', [
+          'x509',
+          '-checkend',
+          EmulatorCertificates.RENEW_SECONDS,
+          '-noout',
+          '-in',
+          this.file(name),
+        ]).status === 0,
+    );
+    if (!valid) return false;
+    const names = this.runner.run('openssl', [
+      'x509',
+      '-noout',
+      '-ext',
+      'subjectAltName',
+      '-in',
+      this.file(EmulatorCertificates.SERVER),
+    ]);
+    return (
+      names.status === 0 &&
+      EmulatorCertificates.sorted(
+        EmulatorCertificates.namesIn(names.stdout),
+      ) === EmulatorCertificates.sorted(EmulatorCertificates.expectedNames())
+    );
+  }
+
+  /**
+   * The subject alternative names `openssl x509 -ext subjectAltName` prints, as `DNS:<host>` and `IP:<address>`.
+   * @param {string} text Its output.
+   * @returns {string[]} The names.
+   */
+  static namesIn(text) {
+    return text
+      .split('\n')
+      .slice(1)
+      .join(',')
+      .split(',')
+      .map((name) => name.trim().replace(/^IP Address:/, 'IP:'))
+      .filter((name) => name !== '');
+  }
+
+  /**
+   * The subject alternative names the server certificate must hold.
+   * @returns {string[]} `DNS:<host>` for each host and `IP:<address>` for each address.
+   */
+  static expectedNames() {
+    return [
+      ...EmulatorCertificates.HOSTS.map((host) => `DNS:${host}`),
+      ...EmulatorCertificates.ADDRESSES.map((address) => `IP:${address}`),
+    ];
+  }
+
+  /**
+   * A list of names in a form that compares regardless of order.
+   * @param {string[]} names Names.
+   * @returns {string} The sorted names, joined.
+   */
+  static sorted(names) {
+    return [...names].sort().join(',');
+  }
+
+  /**
    * The X.509 extensions of the server certificate: a TLS leaf for every data store host of the emulator network and
    * for the loopback address the host tools use. It also authenticates a node as a client, because the Valkey cluster
    * bus requires a client certificate between nodes.
    * @returns {string} The text of an `openssl -extfile`.
    */
   static extensions() {
-    const names = [
-      ...EmulatorCertificates.HOSTS.map((host) => `DNS:${host}`),
-      ...EmulatorCertificates.ADDRESSES.map((address) => `IP:${address}`),
-    ];
+    const names = EmulatorCertificates.expectedNames();
     return [
       'basicConstraints=critical,CA:FALSE',
       'keyUsage=critical,digitalSignature,keyEncipherment',
@@ -1136,6 +1208,7 @@ export class EmulatorCoverage {
   static FILE = 'backend/infra/emulator/coverage.json';
   static CATEGORIES = ['emulated', 'api', 'skipped'];
   static SKIPPED = 'skipped';
+  static EMULATED = 'emulated';
   static RESOURCE = /^\s*resource\s+"([a-z0-9_]+)"\s+"([a-z0-9_-]+)"/gm;
   static FOLDERS = ['stacks', 'modules'];
   static TESTS = 'tests';
@@ -1215,5 +1288,17 @@ export class EmulatorCoverage {
     return Object.keys(this.entries)
       .filter((type) => this.entries[type].coverage === category)
       .sort();
+  }
+
+  /**
+   * The types marked `emulated` that no applied state holds: the list claims the emulator serves them at run time,
+   * which nothing proves until a stack applies one.
+   * @param {Set<string>} applied Resource types in the states of the applied stacks.
+   * @returns {string[]} The missing types, sorted.
+   */
+  emulatedMissingFrom(applied) {
+    return this.typesIn(EmulatorCoverage.EMULATED).filter(
+      (type) => !applied.has(type),
+    );
   }
 }

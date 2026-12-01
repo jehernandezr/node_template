@@ -12,7 +12,8 @@ import { SimulatedDeploy } from './simulated-deploy.mjs';
 const USAGE = `Usage: simulated-deploy-cli.mjs [--no-build] [--keep] [--gateway-port=<port>]
 Applies every stack of dev on the full profile of the ${EmulatorStack.PROJECT} emulator, runs the five services on it\nwith deploy-smoke,
 rehearses a rollback and a restore, and destroys everything.
-  --no-build  uses the nt-emulator/<service>:release images already loaded instead of building them
+  --no-build  uses the nt-emulator/<service>:release images already loaded, under that name or with the
+              localhost/ prefix docker load gives an image saved by Podman, instead of building them
   --keep      leaves the emulator project and its volumes when it ends
 Build the bundles first: pnpm nx run emulator:simulated-deploy does.`;
 

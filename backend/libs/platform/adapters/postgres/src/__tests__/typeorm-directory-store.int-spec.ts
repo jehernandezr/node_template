@@ -2,6 +2,7 @@ import { PersistenceErrorCode } from '@platform/persistence';
 import { ContainerRuntime, FixedClock } from '@platform/kernel/test-utils';
 import {
   DirectoryWriteResult,
+  ShardRegistrationOutcome,
   ShardingErrorCode,
   TenantStatus,
 } from '@platform/sharding';
@@ -114,6 +115,49 @@ runtime.describeIfAvailable('TypeOrmDirectoryStore over PostgreSQL', () => {
         { logicalShard: 'shard-a', instance: 'inst-1' },
         { logicalShard: 'shard-b', instance: 'inst-2' },
       ]);
+    });
+  });
+
+  describe('register', () => {
+    it('inserts a shard the directory does not hold', async () => {
+      const store = directory();
+
+      await expect(store.register('shard-a', 'inst-1')).resolves.toEqual({
+        logicalShard: 'shard-a',
+        declared: 'inst-1',
+        stored: 'inst-1',
+        outcome: ShardRegistrationOutcome.Registered,
+      });
+      await expect(store.getInstance('shard-a')).resolves.toBe('inst-1');
+    });
+
+    it('changes nothing when the shard already names the declared instance', async () => {
+      const store = directory();
+      await store.register('shard-a', 'inst-1');
+
+      await expect(store.register('shard-a', 'inst-1')).resolves.toMatchObject({
+        outcome: ShardRegistrationOutcome.Present,
+        stored: 'inst-1',
+      });
+    });
+
+    it('keeps a row that names another instance and reports the conflict', async () => {
+      const store = directory();
+      await store.setInstance('shard-a', 'inst-2');
+
+      await expect(store.register('shard-a', 'inst-1')).resolves.toEqual({
+        logicalShard: 'shard-a',
+        declared: 'inst-1',
+        stored: 'inst-2',
+        outcome: ShardRegistrationOutcome.Conflict,
+      });
+      await expect(store.getInstance('shard-a')).resolves.toBe('inst-2');
+    });
+
+    it('rejects an empty instance', async () => {
+      await expect(directory().register('shard-a', '')).rejects.toMatchObject({
+        code: PersistenceErrorCode.InvalidConfig,
+      });
     });
   });
 

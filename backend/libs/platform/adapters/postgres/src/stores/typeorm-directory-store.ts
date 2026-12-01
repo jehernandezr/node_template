@@ -4,8 +4,11 @@ import {
   DirectoryWriteResult,
   ShardingError,
   ShardingErrorCode,
+  ShardRegistrationOutcome,
   type DirectoryStore,
   type DirectoryWriter,
+  type ShardInstanceRegistry,
+  type ShardRegistration,
   type TenantPlacement,
 } from '@platform/sharding';
 import type { EntityManager } from 'typeorm';
@@ -25,9 +28,12 @@ import { PlacementValidator } from './placement.validator.js';
  * in a single transaction. It takes with `SELECT ... FOR UPDATE` the row of each target shard in `shard_locks` (creating it
  * if missing, in order to avoid deadlocks) and the tenant row; with the locks held it rereads the directory and
  * checks version and exclusivity. `setPlacementIfNewer` is the simple write by version, a single
- * `INSERT ... ON CONFLICT DO UPDATE ... WHERE version < EXCLUDED.version`.
+ * `INSERT ... ON CONFLICT DO UPDATE ... WHERE version < EXCLUDED.version`. `register` is the insert-only registration of
+ * the migrate entry: it never changes a stored instance.
  */
-export class TypeOrmDirectoryStore implements DirectoryStore, DirectoryWriter {
+export class TypeOrmDirectoryStore
+  implements DirectoryStore, DirectoryWriter, ShardInstanceRegistry
+{
   constructor(
     private readonly catalog: CatalogEntityManagers,
     private readonly clock: Clock,
@@ -189,18 +195,7 @@ export class TypeOrmDirectoryStore implements DirectoryStore, DirectoryWriter {
    * @param instance Physical instance.
    */
   async setInstance(logicalShard: string, instance: string): Promise<void> {
-    if (typeof logicalShard !== 'string' || logicalShard.length === 0) {
-      throw PersistenceError.invalidConfiguration(
-        'logicalShard',
-        'a non-empty string',
-      );
-    }
-    if (typeof instance !== 'string' || instance.length === 0) {
-      throw PersistenceError.invalidConfiguration(
-        'instance',
-        'a non-empty string',
-      );
-    }
+    TypeOrmDirectoryStore.assertShardInstance(logicalShard, instance);
     await this.catalog.write((manager) =>
       manager
         .createQueryBuilder()
@@ -210,6 +205,49 @@ export class TypeOrmDirectoryStore implements DirectoryStore, DirectoryWriter {
         .orUpdate(['instance', 'updated_at'], ['logical_shard'])
         .execute(),
     );
+  }
+
+  /**
+   * Inserts the shard with its instance in one transaction unless a row exists; a stored row is read back and kept.
+   * @param logicalShard Logical shard.
+   * @param instance Declared instance.
+   * @returns The registration, with the instance the directory holds.
+   */
+  async register(
+    logicalShard: string,
+    instance: string,
+  ): Promise<ShardRegistration> {
+    TypeOrmDirectoryStore.assertShardInstance(logicalShard, instance);
+    return this.catalog.write(async (manager) => {
+      const inserted = await manager
+        .createQueryBuilder()
+        .insert()
+        .into(ShardInstanceEntity)
+        .values({ logicalShard, instance, updatedAt: this.clock.now() })
+        .orIgnore()
+        .returning('logical_shard')
+        .execute();
+      if ((inserted.raw as unknown[]).length > 0) {
+        return {
+          logicalShard,
+          declared: instance,
+          stored: instance,
+          outcome: ShardRegistrationOutcome.Registered,
+        };
+      }
+      const stored = await manager.findOneByOrFail(ShardInstanceEntity, {
+        logicalShard,
+      });
+      return {
+        logicalShard,
+        declared: instance,
+        stored: stored.instance,
+        outcome:
+          stored.instance === instance
+            ? ShardRegistrationOutcome.Present
+            : ShardRegistrationOutcome.Conflict,
+      };
+    });
   }
 
   private read<T>(fn: (manager: EntityManager) => Promise<T>): Promise<T> {
@@ -292,5 +330,23 @@ export class TypeOrmDirectoryStore implements DirectoryStore, DirectoryWriter {
     return (result.affected ?? 0) > 0
       ? DirectoryWriteResult.Written
       : DirectoryWriteResult.VersionConflict;
+  }
+
+  private static assertShardInstance(
+    logicalShard: string,
+    instance: string,
+  ): void {
+    if (typeof logicalShard !== 'string' || logicalShard.length === 0) {
+      throw PersistenceError.invalidConfiguration(
+        'logicalShard',
+        'a non-empty string',
+      );
+    }
+    if (typeof instance !== 'string' || instance.length === 0) {
+      throw PersistenceError.invalidConfiguration(
+        'instance',
+        'a non-empty string',
+      );
+    }
   }
 }

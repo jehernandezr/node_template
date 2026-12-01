@@ -9,6 +9,7 @@ import { MigrationTarget } from '../../migration-target.enum.js';
 import type { ServiceDefinition } from '../../service-definition.js';
 import { ServiceDefinitionValidator } from '../../service-definition-validator.js';
 import type { ServiceMigrationReport } from '../../service-migration-report.js';
+import { ShardRegistrar } from '../../shards/shard-registrar.js';
 import { ApplicationContextFactory } from './application-context-factory.js';
 import { MigrationHostModule } from './migration-host.module.js';
 import { NestApplicationContextFactory } from './nest-application-context-factory.js';
@@ -16,7 +17,8 @@ import type { ServiceMigratorOptions } from './service-migrator-options.js';
 
 /**
  * Migrates the databases of a service with `ShardedMigrationRunner`. The service's `migrate` binary
- * calls it.
+ * calls it. Once the catalog is migrated, the `ShardRegistrar` inserts the declared shards into its directory, so the
+ * shards target of the same run finds them.
  */
 export class ServiceMigrator {
   /**
@@ -49,13 +51,12 @@ export class ServiceMigrator {
       { logger: false, abortOnError: false },
     );
     try {
-      const runner = app.get(ShardedMigrationRunner);
-      const databases = await this.migrate(
+      return await this.migrate(
         target,
-        runner,
+        app.get(ShardedMigrationRunner),
         app.get(DirectoryShardLister),
+        app.get(ShardRegistrar),
       );
-      return { target, databases };
     } finally {
       await app.close();
     }
@@ -65,15 +66,22 @@ export class ServiceMigrator {
     target: MigrationTarget,
     runner: ShardedMigrationRunner,
     lister: ShardLister,
-  ): Promise<readonly MigrationReport[]> {
-    switch (target) {
-      case MigrationTarget.Catalog:
-        return [await runner.migrateCatalog()];
-      case MigrationTarget.Shards:
-        return this.migrateShards(runner, lister);
-      case MigrationTarget.All:
-        return runner.migrateAll();
+    registrar: ShardRegistrar,
+  ): Promise<ServiceMigrationReport> {
+    if (target === MigrationTarget.Shards) {
+      return {
+        target,
+        databases: await this.migrateShards(runner, lister),
+        registrations: [],
+      };
     }
+    const catalog = await runner.migrateCatalog();
+    const registrations = await registrar.register();
+    const shards =
+      target === MigrationTarget.All
+        ? await this.migrateShards(runner, lister)
+        : [];
+    return { target, databases: [catalog, ...shards], registrations };
   }
 
   /** The databases are migrated one by one: a failure stops the run and the ones already migrated stay up to date. */

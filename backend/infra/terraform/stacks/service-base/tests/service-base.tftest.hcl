@@ -699,13 +699,25 @@ run "migrate_task_has_its_own_role_and_connects_as_the_owner" {
   assert {
     condition = (
       output.migrate_task.environment["DB_USER"] == "identity_owner" &&
-      merge(output.migrate_task.environment, {
+      merge({ for name, value in output.migrate_task.environment : name => value if name != "MIGRATE_SHARD_INSTANCES" }, {
         DB_USER        = "identity_app"
         DB_READER_USER = "identity_reader"
         DB_INSTANCES   = output.fargate_environment["DB_INSTANCES"]
       }) == output.fargate_environment
     )
-    error_message = "Apart from the owner role and the primary-only instances, the migrate task gets the environment of every Fargate task of the service stack."
+    error_message = "Apart from the owner role, the primary-only instances and the shard declaration, the migrate task gets the environment of every Fargate task of the service stack."
+  }
+
+  assert {
+    condition = (
+      jsondecode(output.migrate_task.environment["MIGRATE_SHARD_INSTANCES"]) == {
+        identity_shard_0 = "main"
+        identity_shard_1 = "main"
+      } &&
+      !contains(keys(output.fargate_environment), "MIGRATE_SHARD_INSTANCES") &&
+      !contains(keys(output.lambda_environment), "MIGRATE_SHARD_INSTANCES")
+    )
+    error_message = "Only the migrate task gets the shards of db_services, each on the instance of DB_CATALOG_INSTANCE, to register them in the catalog directory (ADR 0050)."
   }
 
   assert {

@@ -1,9 +1,10 @@
 import { ContainerRuntime } from '@platform/kernel/test-utils';
+import { ShardRegistrationOutcome } from '@platform/sharding';
 import { MigrationTarget } from '../../../migration-target.enum.js';
 import {
   ServiceDefinitionBuilder,
   ServicePostgresServer,
-  type ServiceDatabases,
+  ServiceDatabases,
 } from '../../../__tests__/utils/index.js';
 import { ServiceMigrator } from '../service-migrator.js';
 import { CatalogProbeMigration1900000000001 } from './utils/catalog-probe-migration.js';
@@ -52,14 +53,23 @@ runtime.describeIfAvailable('ServiceMigrator over PostgreSQL', () => {
     })
     .build();
 
+  const declared = (databases: ServiceDatabases) => ({
+    ...databases.environment(SERVICE),
+    ...databases.declaration(),
+  });
+
   const withRegisteredShards = async (): Promise<ServiceDatabases> => {
     const databases = await server.provision();
     await migrator.run(baseDefinition, MigrationTarget.Catalog, {
-      env: databases.environment(SERVICE),
+      env: declared(databases),
     });
-    await databases.registerShards();
     return databases;
   };
+
+  const shardRows = (databases: ServiceDatabases) =>
+    databases.catalog.rows(
+      'SELECT logical_shard, instance, updated_at FROM shard_instances ORDER BY logical_shard',
+    );
 
   beforeAll(async () => {
     await server.start();
@@ -83,6 +93,80 @@ runtime.describeIfAvailable('ServiceMigrator over PostgreSQL', () => {
       expect(report.databases[0]?.applied).toEqual(
         expect.arrayContaining([PLATFORM_CATALOG_MIGRATION, catalogProbe]),
       );
+    });
+  });
+
+  describe('shard registration', () => {
+    it('migrates an empty catalog, registers every declared shard and migrates the shards in one run', async () => {
+      const databases = await server.provision();
+
+      const report = await migrator.run(baseDefinition, MigrationTarget.All, {
+        env: declared(databases),
+      });
+
+      expect(report.registrations.map((entry) => entry.outcome)).toEqual([
+        ShardRegistrationOutcome.Registered,
+        ShardRegistrationOutcome.Registered,
+      ]);
+      await expect(shardRows(databases)).resolves.toEqual(
+        databases.shards.map((shard) =>
+          expect.objectContaining({
+            logical_shard: shard.database,
+            instance: ServiceDatabases.INSTANCE,
+          }),
+        ),
+      );
+      expect(report.databases.map((database) => database.applied)).toEqual([
+        expect.arrayContaining([PLATFORM_CATALOG_MIGRATION, catalogProbe]),
+        expect.arrayContaining([shardProbe]),
+        expect.arrayContaining([shardProbe]),
+      ]);
+    });
+
+    it('changes no row on a second run', async () => {
+      const databases = await server.provision();
+      const env = declared(databases);
+      await migrator.run(baseDefinition, MigrationTarget.All, { env });
+      const before = await shardRows(databases);
+
+      const report = await migrator.run(baseDefinition, MigrationTarget.All, {
+        env,
+      });
+
+      expect(report.registrations.map((entry) => entry.outcome)).toEqual([
+        ShardRegistrationOutcome.Present,
+        ShardRegistrationOutcome.Present,
+      ]);
+      await expect(shardRows(databases)).resolves.toEqual(before);
+    });
+
+    it('keeps a row that names another instance and reports it', async () => {
+      const databases = await server.provision();
+      await migrator.run(baseDefinition, MigrationTarget.Catalog, {
+        env: databases.environment(SERVICE),
+      });
+      const [moved] = databases.shards;
+      await databases.catalog.query(
+        `INSERT INTO shard_instances (logical_shard, instance, updated_at) VALUES ('${moved.database}', 'other', now())`,
+      );
+
+      const report = await migrator.run(
+        baseDefinition,
+        MigrationTarget.Catalog,
+        { env: declared(databases) },
+      );
+
+      expect(report.registrations).toContainEqual({
+        logicalShard: moved.database,
+        declared: ServiceDatabases.INSTANCE,
+        stored: 'other',
+        outcome: ShardRegistrationOutcome.Conflict,
+      });
+      await expect(
+        databases.catalog.rows(
+          `SELECT instance FROM shard_instances WHERE logical_shard = '${moved.database}'`,
+        ),
+      ).resolves.toEqual([{ instance: 'other' }]);
     });
   });
 

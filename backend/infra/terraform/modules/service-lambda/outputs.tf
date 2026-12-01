@@ -28,6 +28,11 @@ output "event_source_queue_arn" {
   value       = try(aws_lambda_event_source_mapping.sqs[0].event_source_arn, null)
 }
 
+output "event_source_batch_size" {
+  description = "Most messages the event source mapping delivers in one batch. Null without a queue."
+  value       = try(aws_lambda_event_source_mapping.sqs[0].batch_size, null)
+}
+
 output "handler" {
   description = "Handler the function runs, such as lambda.handler or lambda.consumer."
   value       = aws_lambda_function.this.handler
