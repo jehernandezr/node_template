@@ -56,7 +56,8 @@ export class MfaRecoveryUseCase {
 
   /**
    * Starts a recovery for a pending sign-in, or answers with the one the user already has pending. Only a new
-   * recovery emails its link and raises the alert, so repeating the request sends nothing.
+   * recovery emails its link and raises the alert, so repeating the request sends nothing. When the link cannot
+   * be emailed the new recovery is discarded, so the next request creates another one and sends its link.
    * @param mfaToken Token of the pending sign-in.
    * @returns When the recovery can be confirmed.
    * @throws IdentityError `IDENTITY.MFA.TOKEN_INVALID` if the pending sign-in does not exist.
@@ -64,6 +65,7 @@ export class MfaRecoveryUseCase {
   async start(mfaToken: string): Promise<MfaRecoveryStarted> {
     const pending = await this.signInPending(mfaToken);
     const now = this.clock.now();
+    const id = this.ids.next().toString();
     const token = this.generator
       .bytes(MfaRecoveryUseCase.TOKEN_BYTES)
       .toString('base64url');
@@ -77,7 +79,7 @@ export class MfaRecoveryUseCase {
           now.getTime() + (await this.waitFor(pending.user.userId, now)),
         );
         const created = await this.factors.insertRecovery({
-          id: this.ids.next().toString(),
+          id,
           userId: pending.user.userId,
           tokenHash: this.hasher.digest(token),
           requestedAt: now,
@@ -94,13 +96,7 @@ export class MfaRecoveryUseCase {
       }),
     );
     if (started.created) {
-      const user = await this.users.getByRef(pending.user);
-      await this.mailer.send({
-        template: IdentityEmailTemplate.MfaRecoveryLink,
-        to: user.email,
-        locale: user.locale,
-        variables: { token, availableAt: started.availableAt.toISOString() },
-      });
+      await this.sendLink(pending, id, token, started.availableAt);
       await this.alerts.raise({
         type: SecurityAlertType.MfaRecoveryStarted,
         user: pending.user,
@@ -163,6 +159,28 @@ export class MfaRecoveryUseCase {
       [AuthMethodReference.EmailOtp],
       request.devicePublicKey,
     );
+  }
+
+  private async sendLink(
+    pending: PendingAuthentication,
+    id: string,
+    token: string,
+    availableAt: Date,
+  ): Promise<void> {
+    try {
+      const user = await this.users.getByRef(pending.user);
+      await this.mailer.send({
+        template: IdentityEmailTemplate.MfaRecoveryLink,
+        to: user.email,
+        locale: user.locale,
+        variables: { token, availableAt: availableAt.toISOString() },
+      });
+    } catch (error) {
+      await this.scopes.inUserShard(pending.user, () =>
+        this.factors.deleteRecovery(pending.user.userId, id),
+      );
+      throw error;
+    }
   }
 
   private async openRecovery(

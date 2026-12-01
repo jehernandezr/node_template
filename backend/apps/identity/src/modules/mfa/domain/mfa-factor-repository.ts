@@ -94,6 +94,13 @@ export abstract class MfaFactorRepository {
   abstract updateRecovery(recovery: MfaRecovery): Promise<void>;
 
   /**
+   * Deletes a recovery whose link never reached the user, so it neither blocks a new one nor lengthens the next wait.
+   * @param userId User.
+   * @param id Recovery to delete.
+   */
+  abstract deleteRecovery(userId: string, id: string): Promise<void>;
+
+  /**
    * Cancels every pending recovery of the user.
    * @param userId User who just proved a second factor.
    * @returns How many recoveries were cancelled.

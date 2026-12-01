@@ -48,6 +48,36 @@ describe('MfaRecoveryUseCase', () => {
       expect(harness.factors.recoveriesOf(USER.userId)).toHaveLength(1);
     });
 
+    it('discards a recovery whose link could not be emailed, so the next start sends one link', async () => {
+      const harness = new MfaHarness();
+      const unavailable = new Error('notifications unavailable');
+      harness.mailer.failNext(unavailable);
+
+      await expect(
+        harness.recovery.start(
+          await harness.pendingSignIn([AuthMethodReference.Password]),
+        ),
+      ).rejects.toBe(unavailable);
+      const retried = await harness.recovery.start(
+        await harness.pendingSignIn([AuthMethodReference.Password]),
+      );
+
+      const fresh = new MfaHarness();
+      const unfailed = await fresh.recovery.start(
+        await fresh.pendingSignIn([AuthMethodReference.Password]),
+      );
+
+      expect(retried).toEqual(unfailed);
+      expect(recoveryLinks(harness)).toHaveLength(1);
+      expect(recoveryLinks(harness)[0]?.variables['availableAt']).toBe(
+        retried.availableAt,
+      );
+      expect(harness.alerts.raised).toEqual([
+        { type: SecurityAlertType.MfaRecoveryStarted, user: USER },
+      ]);
+      expect(harness.factors.recoveriesOf(USER.userId)).toHaveLength(1);
+    });
+
     it('expires a pending recovery past its confirmation window and starts a new one with its own email', async () => {
       const harness = new MfaHarness();
       const first = await harness.recovery.start(

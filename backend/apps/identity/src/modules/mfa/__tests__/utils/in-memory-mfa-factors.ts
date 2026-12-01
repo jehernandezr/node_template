@@ -87,6 +87,12 @@ export class InMemoryMfaFactors extends MfaFactorRepository {
     this.recoveries.set(recovery.id, recovery);
   }
 
+  override async deleteRecovery(userId: string, id: string): Promise<void> {
+    if (this.recoveries.get(id)?.userId === userId) {
+      this.recoveries.delete(id);
+    }
+  }
+
   override async cancelPendingRecoveries(userId: string): Promise<number> {
     let cancelled = 0;
     for (const recovery of this.recoveries.values()) {

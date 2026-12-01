@@ -1,4 +1,17 @@
-import { identityContract } from '@contracts/identity';
+import {
+  ChangePasswordRoute,
+  ConfirmEmailChangeRoute,
+  CreateTenantRoute,
+  InviteUserRoute,
+  PasskeyStepUpOptionsRoute,
+  PasskeyStepUpVerifyRoute,
+  RequestEmailChangeRoute,
+  RequestStepUpChallengeRoute,
+  StartStepUpRoute,
+  VerifyStepUpRoute,
+  identityContract,
+} from '@contracts/identity';
+import { RateLimitTier } from '@platform/http';
 import {
   HttpMetadataKey,
   type EndpointMetadata,
@@ -40,9 +53,10 @@ interface StubEndpoint {
   readonly controller: ControllerClass;
   readonly method: string;
   readonly routeId: string;
+  readonly rateLimit: RateLimitTier | undefined;
 }
 
-/** Each controller method with `@Endpoint`, with the id of its contract route. */
+/** Each controller method with `@Endpoint`, with the id of its contract route and its explicit rate limit tier. */
 function endpointsOf(controller: ControllerClass): StubEndpoint[] {
   const prototype: Record<string, unknown> = controller.prototype as Record<
     string,
@@ -57,7 +71,14 @@ function endpointsOf(controller: ControllerClass): StubEndpoint[] {
       ) as EndpointMetadata | undefined;
       return metadata === undefined
         ? []
-        : [{ controller, method, routeId: metadata.route.id }];
+        : [
+            {
+              controller,
+              method,
+              routeId: metadata.route.id,
+              rateLimit: metadata.options.rateLimit,
+            },
+          ];
     });
 }
 
@@ -72,6 +93,26 @@ describe('identity routes', () => {
 
     expect(new Set(declared).size).toBe(declared.length);
     expect([...declared].sort()).toEqual([...contractIds].sort());
+  });
+
+  it('throttles exactly the sensitive routes with the sensitive tier', () => {
+    const tiered = endpoints
+      .filter((endpoint) => endpoint.rateLimit !== undefined)
+      .map((endpoint) => [endpoint.routeId, endpoint.rateLimit]);
+    const sensitive = [
+      ChangePasswordRoute,
+      ConfirmEmailChangeRoute,
+      CreateTenantRoute,
+      InviteUserRoute,
+      PasskeyStepUpOptionsRoute,
+      PasskeyStepUpVerifyRoute,
+      RequestEmailChangeRoute,
+      RequestStepUpChallengeRoute,
+      StartStepUpRoute,
+      VerifyStepUpRoute,
+    ].map((route) => [route.id, RateLimitTier.Sensitive]);
+
+    expect(tiered.sort()).toEqual(sensitive.sort());
   });
 
   it.each(CONTROLLERS.map((controller) => [controller.name, controller]))(

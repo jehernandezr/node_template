@@ -108,7 +108,9 @@ export class TypeOrmMfaFactorRepository
         .insert()
         .into(MfaRecoveryEntity)
         .values(this.recoveryRow(recovery))
-        .orIgnore()
+        .orUpdate([], ['user_id'], {
+          indexPredicate: `"status" = '${MfaRecoveryStatus.Pending}'`,
+        })
         .returning(['id'])
         .execute(),
     );
@@ -147,6 +149,13 @@ export class TypeOrmMfaFactorRepository
 
   async updateRecovery(recovery: MfaRecovery): Promise<void> {
     await this.updateVersioned(MfaRecoveryEntity, this.recoveryRow(recovery));
+  }
+
+  /** {@inheritDoc MfaFactorRepository.deleteRecovery} */
+  async deleteRecovery(userId: string, id: string): Promise<void> {
+    await this.write((manager) =>
+      manager.delete(MfaRecoveryEntity, { id, userId }),
+    );
   }
 
   /** {@inheritDoc MfaFactorRepository.cancelPendingRecoveries} */
