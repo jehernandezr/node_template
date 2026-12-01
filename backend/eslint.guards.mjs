@@ -440,6 +440,61 @@ class NoBareIntervalRule {
   }
 }
 
+/**
+ * Rejects a raw SQL call (`query` or `createQueryBuilder` on a manager, runner or data source) outside the persistence
+ * adapters of an app (`infrastructure/persistence`), the migrations, the tests and the platform libraries. A raw query
+ * sees whatever tenant the transaction bound last, so it belongs next to the repositories that bind it.
+ */
+class NoRawQueryRule {
+  static METHODS = new Set(['query', 'createQueryBuilder']);
+  static ALLOWED = [
+    /\/libs\/platform\//,
+    /\/infrastructure\/persistence\//,
+    /\/migrations\//,
+    /\.migration\.ts$/,
+    /\/__tests__\//,
+    /\.(int-|e2e-|contract-)?spec\.ts$/,
+  ];
+
+  constructor() {
+    this.meta = {
+      type: 'problem',
+      schema: [],
+      messages: {
+        raw: '`{{method}}` runs raw SQL outside `infrastructure/persistence`: move it into a repository or persistence adapter there.',
+      },
+    };
+  }
+
+  /**
+   * Reports each call of `query` or `createQueryBuilder` as a member outside the allowed folders.
+   * @param {import('eslint').Rule.RuleContext} context Lint context.
+   * @returns {import('eslint').Rule.RuleListener} The visitors.
+   */
+  create(context) {
+    const file = context.filename.replaceAll('\\', '/');
+    if (NoRawQueryRule.ALLOWED.some((pattern) => pattern.test(file))) {
+      return {};
+    }
+    return {
+      CallExpression(node) {
+        const callee = node.callee;
+        if (
+          callee.type === 'MemberExpression' &&
+          !callee.computed &&
+          NoRawQueryRule.METHODS.has(callee.property.name)
+        ) {
+          context.report({
+            node,
+            messageId: 'raw',
+            data: { method: callee.property.name },
+          });
+        }
+      },
+    };
+  }
+}
+
 const baseline = GuardBaseline.load();
 
 /** ESLint plugin with the guards of the backend. */
@@ -452,6 +507,7 @@ const guardsPlugin = {
     'no-module-in-index': new NoModuleInIndexRule(),
     'no-node-env-read': new NoNodeEnvReadRule(),
     'no-bare-interval': new NoBareIntervalRule(),
+    'no-raw-query': new NoRawQueryRule(),
   },
 };
 

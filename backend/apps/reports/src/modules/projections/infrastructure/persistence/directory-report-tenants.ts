@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { CatalogDataSource } from '@platform/persistence';
-import { ReportTenants } from '../domain/report-tenants.js';
+import { ReportTenants } from '../../domain/report-tenants.js';
 
 /** The active tenants in the shard directory of the service catalog. */
 @Injectable()

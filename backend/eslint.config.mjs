@@ -312,6 +312,7 @@ export default [
       'guards/no-module-in-index': 'error',
       'guards/no-node-env-read': 'error',
       'guards/no-bare-interval': 'error',
+      'guards/no-raw-query': 'error',
     },
   },
   {

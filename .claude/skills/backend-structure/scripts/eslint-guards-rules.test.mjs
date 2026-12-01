@@ -35,6 +35,7 @@ class GuardRulesHarness {
               'guards/no-module-in-index': 'error',
               'guards/no-node-env-read': 'error',
               'guards/no-bare-interval': 'error',
+              'guards/no-raw-query': 'error',
             },
           },
         ],
@@ -204,6 +205,35 @@ describe('guards/no-module-in-index', () => {
       ),
       [],
     );
+  });
+});
+
+describe('guards/no-raw-query', () => {
+  const SQL =
+    "await manager.query('SELECT 1');\nmanager.createQueryBuilder().select();\n";
+
+  it('rejects raw SQL in application code and in an infrastructure adapter outside persistence', () => {
+    for (const file of [
+      CORE,
+      'backend/apps/reports/src/modules/projections/infrastructure/report-tenants.ts',
+    ]) {
+      assert.deepEqual(harness.reported(file, SQL), [
+        'guards/no-raw-query',
+        'guards/no-raw-query',
+      ]);
+    }
+  });
+
+  it('accepts raw SQL in persistence adapters, migrations, tests and the platform libraries', () => {
+    for (const file of [
+      'backend/apps/tasks/src/modules/tasks/infrastructure/persistence/typeorm-task-maintenance.ts',
+      'backend/apps/tasks/src/modules/tasks/infrastructure/persistence/migrations/1796000100000-CreateTasks.ts',
+      'backend/tools/platform-smoke/src/orders/create-smoke-orders.migration.ts',
+      'backend/apps/tasks/src/__tests__/tasks-app.int-spec.ts',
+      'backend/libs/platform/persistence/src/tenant-write-fence.ts',
+    ]) {
+      assert.deepEqual(harness.reported(file, SQL), []);
+    }
   });
 });
 
