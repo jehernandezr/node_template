@@ -928,7 +928,7 @@
         "lambda:ListEventSourceMappings",
         "lambda:UpdateEventSourceMapping"
       ],
-      "reason": "The service stack maps the queue of a Lambda worker to its function; the simulated deploy has not applied one yet (correction cycle C5)."
+      "reason": "The service stack maps the queue of a Lambda consumer to its function; the recorded run creates, reads and deletes one, and a change of its batch settings updates it and lists the mappings of the function."
     },
     "aws_lambda_invocation": {
       "actions": ["lambda:InvokeFunction"],
