@@ -2,6 +2,7 @@ import { fileURLToPath } from 'node:url';
 import { CommandRunner, Sleeper } from './artifact-smoke.mjs';
 import {
   ContainerEngine,
+  EmulatorCertificates,
   EmulatorEndpoints,
   EmulatorStack,
 } from './emulator.mjs';
@@ -11,9 +12,11 @@ const USAGE = `Usage: emulator-cli.mjs <up|down|status|reset|env> [--profile lig
   down    stops it, in either profile, and keeps its volumes
   status  reports whether each emulator answers; exits 1 when one does not
   reset   removes its volumes and state and starts it again empty
-  env     prints the AWS SDK, database, Valkey and telemetry variables for a process on this host, as NAME=value lines
+  env     prints the AWS SDK, database, Valkey and telemetry variables for a process on this host, as NAME=value lines;
+          in the full profile the database variables use TLS and trust the emulator CA
 --profile light (the default for up) runs LocalStack, Moto, one PostgreSQL and a standalone Valkey; full adds a
-streaming replica, a Valkey cluster, Lambda containers and OpenObserve. Without it, a command uses the profile last
+streaming replica, a Valkey cluster, Lambda containers and OpenObserve; its PostgreSQL and Valkey cluster serve TLS
+with a CA kept in the state folder. Without it, a command uses the profile last
 started. CONTAINER_ENGINE=docker|podman chooses the engine; EMULATOR_STATE_DIR moves the state folder.`;
 
 /** Command line of the emulator stack: `pnpm nx run emulator:<up|down|status|reset|env>`. */
@@ -129,6 +132,12 @@ export class EmulatorCli {
           OTEL_EXPORTER_OTLP_HEADERS: `Authorization=Basic%20${Buffer.from(`${login.email}:${login.password}`).toString('base64')}`,
         }
       : {};
+    const tls = stack.isFull()
+      ? {
+          DB_SSL: 'true',
+          NODE_EXTRA_CA_CERTS: stack.certificates.file(EmulatorCertificates.CA),
+        }
+      : {};
     return {
       AWS_REGION: 'us-east-1',
       ...endpoints.sdkEnvironment((emulator) =>
@@ -146,6 +155,7 @@ export class EmulatorCli {
         },
       }),
       VALKEY_URL: `redis://${EmulatorEndpoints.HOST}:${ports.valkey}`,
+      ...tls,
       ...telemetry,
     };
   }

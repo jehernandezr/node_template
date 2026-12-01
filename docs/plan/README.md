@@ -109,8 +109,8 @@ After wave 9 the work runs as cycles, one PR each, in this order. A cycle starts
 | F12-20 | Emulator stack and simulated deploy                                                                                                         | #56 | Merged  |
 | C1     | Internal edge: the Lattice identity header dropped on every public entry, output validation by `DEPLOY_ENVIRONMENT`, HMAC signature version | #58 | Merged  |
 | C2     | Deploy identity and gates: the deploy policy and its boundary, five OIDC trusts, security jobs required, preview artifact without values    | #59 | Merged  |
-| C3     | Valkey cluster mode: a cluster client for the serverless cache, one slot per command, the simulated deploy on the cluster                   |     | Next    |
-| C4     | TLS to the data stores: forced on RDS and Valkey, the CA bundle in the artifacts, TLS on the emulator                                       |     | Pending |
+| C3     | Valkey cluster mode: a cluster client for the serverless cache, one slot per command, the simulated deploy on the cluster                   | #60 | Merged  |
+| C4     | TLS to the data stores: forced on RDS and Valkey, the CA bundle in the artifacts, TLS on the emulator                                       |     | Next    |
 | C5     | Shard registration and emulator fidelity: the migrate task writes `shard_instances`, a Lambda consumer runs in the simulated deploy         |     | Pending |
 | C6     | Identity and real-time throttles: password change and recovery limits, open streams close when revocation cannot be read                    |     | Pending |
 | C7     | Data safety: one tenant id normaliser for the fence, RLS on the saga tables, the logical move password, persistence minors                  |     | Pending |
