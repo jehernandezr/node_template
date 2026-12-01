@@ -1,3 +1,4 @@
+import { DatabaseAuth } from '@platform/persistence';
 import { tenantMoveConfigSchema } from '../tenant-move.config.js';
 import { TenantMoveStrategy } from '../tenant-move-strategy.enum.js';
 
@@ -38,4 +39,26 @@ describe('tenantMoveConfigSchema', () => {
       ).toBe(false);
     },
   );
+
+  it('refuses logical replication with IAM database auth, whose token expires inside the subscription', () => {
+    const result = tenantMoveConfigSchema.safeParse({
+      TENANT_MOVE_STRATEGY: TenantMoveStrategy.LogicalReplication,
+      DB_AUTH: DatabaseAuth.Iam,
+    });
+
+    expect(result.success).toBe(false);
+    expect(result.error?.issues[0]?.path).toEqual(['TENANT_MOVE_STRATEGY']);
+  });
+
+  it('accepts logical replication with password auth and batches with IAM auth', () => {
+    expect(
+      tenantMoveConfigSchema.safeParse({
+        TENANT_MOVE_STRATEGY: TenantMoveStrategy.LogicalReplication,
+        DB_AUTH: DatabaseAuth.Password,
+      }).success,
+    ).toBe(true);
+    expect(
+      tenantMoveConfigSchema.safeParse({ DB_AUTH: DatabaseAuth.Iam }).success,
+    ).toBe(true);
+  });
 });

@@ -11,7 +11,10 @@ import { TenantMoveSelectorKind } from '../../manifest/tenant-move-selector-kind
 import type { TenantMoveManifest } from '../../manifest/tenant-move-manifest.js';
 import { SqlIdentifier } from '../batch/sql-identifier.js';
 import { TenantDataTransfer } from '../tenant-data-transfer.js';
-import type { ShardLocation } from '@platform/persistence';
+import type {
+  DatabaseTokenProvider,
+  ShardLocation,
+} from '@platform/persistence';
 import type { ShardConnections } from '../typeorm/shard-connections.js';
 import type { TenantTransfer } from '../tenant-transfer.js';
 import { TransferBudget } from '../transfer-budget.js';
@@ -23,7 +26,6 @@ interface ConnectionFields {
   readonly host?: string;
   readonly port?: number;
   readonly username?: string;
-  readonly password?: string;
   readonly database?: string;
 }
 
@@ -75,6 +77,7 @@ export class LogicalReplicationTransfer extends TenantDataTransfer {
     manifest: TenantMoveManifest,
     private readonly batch: TenantDataTransfer,
     private readonly connections: ShardConnections,
+    private readonly tokens: DatabaseTokenProvider,
     private readonly clock: Clock,
     private readonly options: LogicalReplicationOptions,
   ) {
@@ -202,7 +205,10 @@ export class LogicalReplicationTransfer extends TenantDataTransfer {
     if (await this.isSubscribed(target, name)) {
       return;
     }
-    const connection = await this.literal(target, this.connectionOf(source));
+    const connection = await this.literal(
+      target,
+      await this.connectionOf(source),
+    );
     await target.query(
       `CREATE SUBSCRIPTION ${name} CONNECTION ${connection} PUBLICATION ${name} ` +
         `WITH (create_slot = false, slot_name = '${name}', copy_data = true, run_as_owner = true)`,
@@ -378,18 +384,31 @@ export class LogicalReplicationTransfer extends TenantDataTransfer {
     return rows[0]?.reached === true;
   }
 
-  /** Connection string to the source as the target server sees it. */
-  private connectionOf(source: DataSource): string {
+  /**
+   * Connection string to the source as the target server sees it. The password comes from `DatabaseTokenProvider` for
+   * the primary of the source, as the pool asks for it: the `DataSource` holds a callback, not the text.
+   */
+  private async connectionOf(source: DataSource): Promise<string> {
     const options = source.options as ConnectionFields & {
       readonly replication?: { readonly master: ConnectionFields };
     };
     const master = options.replication?.master ?? options;
+    const password =
+      master.host === undefined ||
+      master.port === undefined ||
+      master.username === undefined
+        ? undefined
+        : await this.tokens.token({
+            host: master.host,
+            port: master.port,
+            user: master.username,
+          });
     const parts: readonly (readonly [string, string | number | undefined])[] = [
       ['host', this.options.sourceHost ?? master.host],
       ['port', this.options.sourcePort ?? master.port],
       ['dbname', master.database],
       ['user', master.username],
-      ['password', master.password],
+      ['password', password],
     ];
     return parts
       .filter(([, value]) => value !== undefined)

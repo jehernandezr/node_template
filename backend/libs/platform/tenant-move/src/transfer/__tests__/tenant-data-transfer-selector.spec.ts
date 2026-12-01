@@ -1,4 +1,6 @@
+import { Secret } from '@platform/config';
 import { FixedClock } from '@platform/kernel/test-utils';
+import { PasswordDatabaseTokenProvider } from '@platform/persistence';
 import { tenantMoveConfigSchema } from '../../config/tenant-move.config.js';
 import { TenantMoveStrategy } from '../../config/tenant-move-strategy.enum.js';
 import { TenantMoveErrorCode } from '../../errors/tenant-move-error-code.enum.js';
@@ -21,7 +23,8 @@ const settingsFor = (strategy: TenantMoveStrategy) =>
 describe('TenantDataTransferSelector', () => {
   const clock = new FixedClock();
   const connections = new AssignedShardConnections();
-  const selector = new TenantDataTransferSelector(connections, clock);
+  const tokens = new PasswordDatabaseTokenProvider(new Secret('unused'));
+  const selector = new TenantDataTransferSelector(connections, tokens, clock);
 
   it('copies by batches unless the logical replication is chosen, and then copies the platform tables by batches', () => {
     expect(
@@ -80,6 +83,7 @@ describe('TenantDataTransferSelector', () => {
             },
           ),
           connections,
+          tokens,
           clock,
           { callBudgetMs: 1_000, caughtUpBytes: 0, lockTimeoutMs: 1_000 },
         ),

@@ -2,6 +2,7 @@ import { Module, type DynamicModule, type Provider } from '@nestjs/common';
 import { ConfigModule } from '@platform/config/nest';
 import { Clock } from '@platform/kernel';
 import {
+  DatabaseTokenProvider,
   ShardDataSources,
   ShardLister,
   TenantWriteFence,
@@ -36,7 +37,7 @@ import { TenantMoveOperationsFactory } from './tenant-move-operations.factory.js
 /**
  * Registers the move operations of a service over its manifest. Requires the platform persistence and
  * sharding (`ShardRouter`, `DirectoryStore`, `TenantWriteGate`, `PlacementTransition`,
- * `ShardDataSources`, `ShardLister` and `TenantWriteFence`) in the context, which the `@platform/service` runtime mounts as globals.
+ * `ShardDataSources`, `ShardLister`, `TenantWriteFence` and `DatabaseTokenProvider`) in the context, which the `@platform/service` runtime mounts as globals.
  */
 @Module({})
 export class TenantMoveModule {
@@ -83,9 +84,10 @@ export class TenantMoveModule {
             settings: TenantMoveSettings,
             manifest: TenantMoveManifest,
             connections: ShardConnections,
+            tokens: DatabaseTokenProvider,
             clock: Clock,
           ) =>
-            new TenantDataTransferSelector(connections, clock).select(
+            new TenantDataTransferSelector(connections, tokens, clock).select(
               settings,
               manifest,
             ),
@@ -93,6 +95,7 @@ export class TenantMoveModule {
             TenantMoveConfig.token,
             TenantMoveManifest,
             ShardConnections,
+            DatabaseTokenProvider,
             Clock,
           ],
         },

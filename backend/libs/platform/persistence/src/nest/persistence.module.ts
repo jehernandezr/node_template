@@ -166,6 +166,7 @@ export class PersistenceModule extends PersistenceModuleClass {
         EntityRegistry,
         TenantWriteFence,
         TenantMaintenanceSession,
+        DatabaseTokenProvider,
         ShardLister,
       ],
     };
