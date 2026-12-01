@@ -215,6 +215,7 @@ runtime.describeIfAvailable('ValkeyRateLimiter against a real server', () => {
       valkeyConfigSchema.parse({ VALKEY_HOST: server.host, VALKEY_PORT: '1' }),
       { connectTimeoutMs: 200, commandTimeoutMs: 500 },
       undefined,
+      new SystemClock(),
     ).create();
     const errors: unknown[] = [];
     const degrading = new DegradingRateLimiter({

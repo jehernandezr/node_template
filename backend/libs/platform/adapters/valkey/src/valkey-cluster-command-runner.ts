@@ -27,18 +27,6 @@ export class ValkeyClusterCommandRunner implements ValkeyCommandRunner {
     ValkeyCommand.BloomExists,
   ]);
 
-  /**
-   * States in which a command is sent: before the first connection ends, when it waits for the slot map, and once
-   * ready. In any other state the client is reconnecting after losing the cluster, and a queued command would run
-   * whenever the cluster comes back, long after its caller gave up.
-   */
-  private static readonly SENDING: ReadonlySet<string> = new Set([
-    'wait',
-    'connecting',
-    'connect',
-    'ready',
-  ]);
-
   constructor(private readonly cluster: Cluster) {}
 
   /**
@@ -46,13 +34,9 @@ export class ValkeyClusterCommandRunner implements ValkeyCommandRunner {
    * @param command Command name.
    * @param args Its arguments.
    * @returns The raw reply.
-   * @throws Error without sending it while the client reconnects after losing the cluster.
+   * @throws Error without sending it while the client has no slot map, since the client queues nothing.
    */
   async call(command: string, args: ValkeyArgument[]): Promise<unknown> {
-    const status = this.cluster.status;
-    if (!ValkeyClusterCommandRunner.SENDING.has(status)) {
-      throw new Error(`the Valkey cluster client is ${status}`);
-    }
     if (!ValkeyClusterCommandRunner.FIRST_KEY.has(command)) {
       return this.cluster.call(command, args);
     }

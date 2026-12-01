@@ -32,8 +32,12 @@ import {
   StaticTokenProvider,
   ThrowingCircuitListener,
 } from '../../__tests__/utils/index.js';
+import { AuthModule } from '@platform/auth/nest';
+import { FakeAccessGrantSource } from '@platform/auth/test-utils';
 import { ValkeyModule } from '../valkey.module.js';
 import { VALKEY_CLIENT } from '../valkey.tokens.js';
+import { AuthSourcesTestModule } from './utils/auth-sources-test.module.js';
+import { EmptyJwksKeySource } from './utils/empty-jwks-key-source.js';
 import { ValkeyTestPlatformModule } from './utils/valkey-test-platform.module.js';
 
 describe('ValkeyModule', () => {
@@ -247,6 +251,36 @@ describe('ValkeyModule', () => {
       await close(app);
 
       expect(valkey.status).toBe('end');
+    });
+
+    it('starts the auth state with the revocation feed degraded while the cluster is unreachable', async () => {
+      const app = await Test.createTestingModule({
+        imports: [
+          KernelModule,
+          ValkeyTestPlatformModule.with(logger, {
+            SERVICE_NAME: 'orders',
+            VALKEY_HOST: '127.0.0.1',
+            VALKEY_PORT: '1',
+            VALKEY_CLUSTER: 'true',
+            AUTH_ISSUER: 'https://issuer.test',
+          }),
+          ValkeyModule.forRoot({ connectTimeoutMs: 200 }),
+          AuthSourcesTestModule,
+          AuthModule.forRoot({
+            source: ValkeyAuthStateReader,
+            feed: ValkeyAuthRevocationFeed,
+            accessGrants: FakeAccessGrantSource,
+            jwks: EmptyJwksKeySource,
+          }),
+        ],
+      }).compile();
+      apps.push(app);
+
+      await app.init();
+
+      expect(logger.warnings.map(({ message }) => message)).toContain(
+        'revocation feed unavailable',
+      );
     });
 
     it('takes the runtime options from forRootAsync', async () => {

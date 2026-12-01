@@ -24,6 +24,7 @@ export * from './valkey-token-auth.js';
 export * from './valkey-client.js';
 export * from './valkey-client-factory.js';
 export * from './valkey-cluster-command-runner.js';
+export * from './valkey-cluster-status.enum.js';
 export * from './valkey-cluster-tokens.js';
 export * from './valkey-keyspace.js';
 export * from './valkey-subscriber-connection.js';

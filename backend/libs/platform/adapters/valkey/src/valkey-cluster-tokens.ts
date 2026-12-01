@@ -5,8 +5,11 @@ import type { ValkeyTokenAuth } from './valkey-token-auth.js';
 /**
  * The IAM tokens of a cluster client. A token is checked only on `AUTH` and accepted for 15 minutes. Every connection
  * the client opens to a node, including the slot refresher and the subscriber that iovalkey copies from a node,
- * authenticates with the newest token. That token is at most {@link ValkeyClusterTokens.RENEW_AFTER_MS} old, because
- * reading an older one renews it, and each node connect also requests a new one for the next connection.
+ * authenticates with the newest token, and each node connect requests a new one for the connections that follow.
+ * Reading a token older than {@link ValkeyClusterTokens.RENEW_AFTER_MS} still returns it and renews it in the
+ * background, so the bound on its age comes from how often it is read: the slot refresher copies a node's options on
+ * every `slotsRefreshInterval`, so a connection authenticates with a token at most `RENEW_AFTER_MS` plus one refresh
+ * interval old, while the provider answers.
  */
 export class ValkeyClusterTokens {
   /** Age after which reading the current token also requests a new one. */

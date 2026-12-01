@@ -1,4 +1,5 @@
-import { SystemClock, type Clock } from '@platform/kernel';
+import type { Clock } from '@platform/kernel';
+import { TimerScheduler } from '@platform/primitives';
 import { Cluster, Valkey } from 'iovalkey';
 import type { ValkeyAuthTokenProvider } from './valkey-auth-token-provider.js';
 import type { ValkeyClient } from './valkey-client.js';
@@ -38,7 +39,7 @@ export class ValkeyClientFactory {
     private readonly settings: ValkeySettings,
     private readonly runtime: ValkeyRuntimeOptions,
     private readonly authToken: ValkeyAuthTokenProvider | undefined,
-    private readonly clock: Clock = new SystemClock(),
+    private readonly clock: Clock,
   ) {}
 
   /**
@@ -46,7 +47,7 @@ export class ValkeyClientFactory {
    * pub/sub subscriber, which cannot share it. An IAM token lives 15
    * minutes and is only checked on `AUTH`; that is why each connection requests its own and
    * `client.duplicate()` is not used, since it would copy the token but not what renews it.
-   * A cluster client requests a token for each node connection it opens.
+   * A cluster client requests a token for each node connection it opens, and is returned once its first connect ends.
    * The first connection starts here with the token in hand; failures surface in the commands and the client keeps reconnecting.
    * @returns The connected client.
    * @throws ConfigValidationError listing each inconsistent variable.
@@ -99,20 +100,24 @@ export class ValkeyClientFactory {
   }
 
   /**
-   * Opens a cluster client seeded with the cache endpoint and starts connecting it, so its commands find the slot map.
-   * Its node connections take the options of a standalone one; the host names the server announces are kept for TLS
-   * instead of being resolved to addresses.
+   * Opens a cluster client seeded with the cache endpoint and waits for its first connect, so its first commands find
+   * the slot map. Its node connections take the options of a standalone one; the host names the server announces are
+   * kept for TLS instead of being resolved to addresses. The client queues no command while it has no slot map: a
+   * command or a subscription sent before it is ready, or while it reconnects after losing the cluster, fails at once
+   * instead of waiting to run whenever the cluster returns, long after its caller gave up.
    */
   private async openCluster(
     options: Extract<ValkeyConnectionOptions, { readonly host: string }>,
     auth: ValkeyTokenAuth | undefined,
   ): Promise<Cluster> {
+    const perNode = this.nodeOptions(options);
     const cluster = new Cluster([{ host: options.host, port: options.port }], {
       lazyConnect: true,
+      enableOfflineQueue: false,
       slotsRefreshInterval: ValkeyClientFactory.CLUSTER_SLOTS_REFRESH_MS,
       dnsLookup: (address, callback) => callback(null, address),
       redisOptions: {
-        ...this.nodeOptions(options),
+        ...perNode,
         tls: options.tls ? {} : undefined,
       },
     });
@@ -121,8 +126,24 @@ export class ValkeyClientFactory {
       cluster.on('+node', (node: Valkey) => tokens.attach(node));
       await tokens.next();
     }
-    cluster.connect().catch(() => undefined);
+    await this.firstConnect(
+      cluster,
+      perNode.connectTimeout + perNode.commandTimeout,
+    );
     return cluster;
+  }
+
+  /**
+   * Starts connecting and waits until the client is ready or its attempt fails. A ready check that keeps failing
+   * leaves the attempt unsettled, so the wait also ends after one connect timeout plus one command timeout.
+   */
+  private async firstConnect(cluster: Cluster, boundMs: number): Promise<void> {
+    let cancel: () => void = () => undefined;
+    const bound = new Promise<void>((resolve) => {
+      cancel = TimerScheduler.armDetached(boundMs, resolve);
+    });
+    await Promise.race([cluster.connect().catch(() => undefined), bound]);
+    cancel();
   }
 
   private nodeOptions(options: ValkeyConnectionOptions): ValkeyNodeOptions {
