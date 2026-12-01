@@ -1311,6 +1311,15 @@ describe('EmulatorRuntimeEnvironment', () => {
     );
   });
 
+  it('gives every values folder the Lambda consumer changes, and the table it reads, its reason', () => {
+    const consumer = runtime.settings.lambdaConsumer;
+
+    assert.deepEqual(
+      Object.keys(consumer.reasons).sort(),
+      [...Object.keys(consumer.tfvars), 'handled'].sort(),
+    );
+  });
+
   it('gives every changed or removed variable, host and stack value its reason', () => {
     const keys = [
       ...Object.keys(runtime.settings.environment),

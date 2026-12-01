@@ -22,6 +22,9 @@
   "terraform": {
     "data": {
       "db_read_replica_count": "1"
+    },
+    "platform": {
+      "files_cors_allowed_origins": "[\"http://localhost:5173\"]"
     }
   },
   "reasons": {
@@ -38,7 +41,8 @@
     "proxy_endpoint": "The PostgreSQL primary stands for the RDS instance behind its proxy.",
     "reader_endpoints": "The streaming replica stands for every read replica.",
     "otlp": "OpenObserve answers on the emulator network instead of behind the internal load balancer; the path keeps the organization.",
-    "db_read_replica_count": "dev declares no replica; one is applied so the reader role and the replica reads run."
+    "db_read_replica_count": "dev declares no replica; one is applied so the reader role and the replica reads run.",
+    "files_cors_allowed_origins": "dev declares no files bucket; one is applied with a local origin so the bucket CORS configuration, which coverage.json marks emulated, is in an applied state."
   },
   "latticeProbe": {
     "service": "tasks",
