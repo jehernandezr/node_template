@@ -70,7 +70,12 @@ variable "untagged_image_expiry_days" {
 }
 
 variable "force_destroy_artifacts" {
-  description = "Allows deleting the artifacts bucket and the ECR repositories with content. Only for disposable environments."
+  description = "Allows deleting the artifacts bucket and the ECR repositories with content. Only for disposable environments. Staging and prod never allow it."
   type        = bool
   default     = false
+
+  validation {
+    condition     = !var.force_destroy_artifacts || !contains(["staging", "prod"], var.environment)
+    error_message = "force_destroy_artifacts must be false in staging and prod."
+  }
 }

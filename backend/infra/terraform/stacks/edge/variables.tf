@@ -46,7 +46,12 @@ variable "access_logs_retention_days" {
 }
 
 variable "force_destroy_buckets" {
-  description = "Allows deleting the web and access log buckets with content. Only for disposable environments."
+  description = "Allows deleting the web and access log buckets with content. Only for disposable environments. Staging and prod never allow it."
   type        = bool
   default     = false
+
+  validation {
+    condition     = !var.force_destroy_buckets || !contains(["staging", "prod"], var.environment)
+    error_message = "force_destroy_buckets must be false in staging and prod."
+  }
 }

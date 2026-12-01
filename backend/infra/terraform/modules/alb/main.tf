@@ -242,40 +242,44 @@ resource "aws_lb_target_group" "this" {
   tags = merge(var.tags, { Name = "${var.name_prefix}-${each.key}" })
 }
 
-# With a certificate, the HTTP listener only redirects to HTTPS. Without a certificate (internal ALB
-# behind the API Gateway VPC link) it serves HTTP inside the VPC; TLS terminates at CloudFront
-# and at API Gateway.
-# trivy:ignore:AVD-AWS-0054
-resource "aws_lb_listener" "http" {
+# With a certificate, the HTTP listener only redirects to HTTPS.
+resource "aws_lb_listener" "http_redirect" {
+  count = local.tls ? 1 : 0
+
   load_balancer_arn = aws_lb.this.arn
   port              = 80
   protocol          = "HTTP"
 
-  dynamic "default_action" {
-    for_each = local.tls ? [1] : []
+  default_action {
+    type = "redirect"
 
-    content {
-      type = "redirect"
-
-      redirect {
-        port        = "443"
-        protocol    = "HTTPS"
-        status_code = "HTTP_301"
-      }
+    redirect {
+      port        = "443"
+      protocol    = "HTTPS"
+      status_code = "HTTP_301"
     }
   }
 
-  dynamic "default_action" {
-    for_each = local.tls ? [] : [1]
+  tags = var.tags
+}
 
-    content {
-      type = "fixed-response"
+# Without a certificate the ALB is internal, behind the API Gateway VPC link, and serves HTTP inside the VPC only;
+# TLS terminates at CloudFront and at API Gateway.
+# trivy:ignore:AVD-AWS-0054
+resource "aws_lb_listener" "http" {
+  count = local.tls ? 0 : 1
 
-      fixed_response {
-        content_type = "application/json"
-        message_body = "{\"message\":\"not found\"}"
-        status_code  = "404"
-      }
+  load_balancer_arn = aws_lb.this.arn
+  port              = 80
+  protocol          = "HTTP"
+
+  default_action {
+    type = "fixed-response"
+
+    fixed_response {
+      content_type = "application/json"
+      message_body = "{\"message\":\"not found\"}"
+      status_code  = "404"
     }
   }
 

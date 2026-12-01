@@ -155,6 +155,17 @@ run "the_web_bucket_keeps_old_release_files_until_the_lifecycle_removes_them" {
   }
 }
 
+run "prod_keeps_the_web_and_log_buckets_with_content" {
+  command = plan
+
+  variables {
+    environment           = "prod"
+    force_destroy_buckets = true
+  }
+
+  expect_failures = [var.force_destroy_buckets]
+}
+
 run "without_a_certificate_there_is_no_distribution_or_log_bucket" {
   command = plan
 

@@ -99,6 +99,18 @@ run "prod_rejects_example_alarm_email" {
   expect_failures = [var.alarm_email]
 }
 
+run "prod_keeps_the_buckets_with_content" {
+  command = plan
+
+  variables {
+    environment           = "prod"
+    alarm_email           = "alarms@deploy.test"
+    force_destroy_buckets = true
+  }
+
+  expect_failures = [var.force_destroy_buckets]
+}
+
 run "staging_requires_alarm_destination" {
   command = plan
 

@@ -59,4 +59,9 @@ run "plans_with_the_environment_values" {
     condition     = length(module.cloudfront_waf) == 0 || contains([for rule in module.cloudfront_waf[0].web_bucket_lifecycle_rules : rule.id], "expire-stale-release-files")
     error_message = "With CloudFront, the web bucket expires the files publish-web.sh tags stale (ADR 0045)."
   }
+
+  assert {
+    condition     = !contains(["staging", "prod"], var.environment) || (!var.force_destroy_buckets && alltrue([for bucket in aws_s3_bucket.logs : !bucket.force_destroy]))
+    error_message = "Staging and prod never delete the web or the access log bucket with its content."
+  }
 }

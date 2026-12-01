@@ -25,7 +25,7 @@ output "security_group_id" {
 
 output "listener_arn" {
   description = "ARN of the listener where services add their rules: HTTPS with a certificate, HTTP on an internal ALB without one."
-  value       = local.tls ? aws_lb_listener.https[0].arn : aws_lb_listener.http.arn
+  value       = local.tls ? aws_lb_listener.https[0].arn : aws_lb_listener.http[0].arn
 }
 
 output "listener_port" {
@@ -40,7 +40,7 @@ output "https_listener_arn" {
 
 output "http_listener_arn" {
   description = "ARN of the HTTP listener: redirects to HTTPS with a certificate, and serves inside the VPC without one."
-  value       = aws_lb_listener.http.arn
+  value       = local.tls ? aws_lb_listener.http_redirect[0].arn : aws_lb_listener.http[0].arn
 }
 
 output "target_group_arns" {

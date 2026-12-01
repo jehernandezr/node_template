@@ -55,4 +55,9 @@ run "plans_with_the_environment_values" {
     condition     = !var.compute_enabled || length(var.services) > 0
     error_message = "An environment with compute lists its services, so each one gets a VPC Lattice service for its internal API."
   }
+
+  assert {
+    condition     = !var.force_destroy_buckets || !contains(["staging", "prod"], var.environment)
+    error_message = "Staging and prod never delete the ALB log, files or OpenObserve buckets with their content."
+  }
 }

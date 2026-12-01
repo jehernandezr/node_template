@@ -136,9 +136,14 @@ variable "secret_recovery_window_days" {
 }
 
 variable "force_destroy_buckets" {
-  description = "Allows deleting buckets with content (ALB logs, files, OpenObserve). Only for disposable environments."
+  description = "Allows deleting buckets with content (ALB logs, files, OpenObserve). Only for disposable environments. Staging and prod never allow it."
   type        = bool
   default     = false
+
+  validation {
+    condition     = !var.force_destroy_buckets || !contains(["staging", "prod"], var.environment)
+    error_message = "force_destroy_buckets must be false in staging and prod."
+  }
 }
 
 # --- Internal routing -------------------------------------------------------------

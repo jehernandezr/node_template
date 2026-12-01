@@ -72,3 +72,17 @@ run "is_reached_only_from_the_vpc_and_through_ecs_exec" {
     error_message = "The services read OTEL_EXPORTER_OTLP_HEADERS from the OTLP_HEADERS key of the root secret."
   }
 }
+
+run "keeps_overwritten_telemetry_as_noncurrent_versions_for_a_while" {
+  command = plan
+
+  assert {
+    condition     = aws_s3_bucket_versioning.storage.versioning_configuration[0].status == "Enabled"
+    error_message = "The OpenObserve bucket is versioned, so a deleted or overwritten object can be restored."
+  }
+
+  assert {
+    condition     = one([for rule in aws_s3_bucket_lifecycle_configuration.storage.rule : rule.noncurrent_version_expiration[0].noncurrent_days if rule.id == "expire-noncurrent-versions"]) == 30
+    error_message = "The lifecycle removes noncurrent versions after storage_noncurrent_days."
+  }
+}

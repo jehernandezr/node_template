@@ -238,6 +238,19 @@ run "only_dev_shares_its_artifacts" {
   expect_failures = [var.promotion_account_ids]
 }
 
+run "staging_keeps_the_artifacts_with_content" {
+  command = plan
+
+  variables {
+    environment             = "staging"
+    name_prefix             = "nt-staging"
+    state_bucket            = "nt-staging-tfstate"
+    force_destroy_artifacts = true
+  }
+
+  expect_failures = [var.force_destroy_artifacts]
+}
+
 run "promotion_accounts_are_staging_or_prod_account_ids" {
   command = plan
 
