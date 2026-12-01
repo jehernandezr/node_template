@@ -3,4 +3,5 @@ export enum RateLimitOperation {
   Consume = 'consume',
   Peek = 'peek',
   Reset = 'reset',
+  Release = 'release',
 }

@@ -35,4 +35,18 @@ export abstract class RateLimiter {
    * @param rule Rule whose count is deleted.
    */
   abstract reset(key: string, rule: RateLimitRule): Promise<void>;
+
+  /**
+   * Gives back units that `consume` counted, so an operation that turned out not to count leaves the limit as it
+   * found it. The units come off the current window, then off the previous one if the window moved on; the count
+   * never goes below zero.
+   * @param key Limited key.
+   * @param rule Rule whose count is lowered.
+   * @param cost Units to give back, from 1 to `rule.limit`. Defaults to 1.
+   */
+  abstract release(
+    key: string,
+    rule: RateLimitRule,
+    cost?: number,
+  ): Promise<void>;
 }

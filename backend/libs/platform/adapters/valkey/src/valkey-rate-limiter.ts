@@ -63,6 +63,23 @@ return {
 `);
 
   /**
+   * Gives back units off the current window, then off the previous one, never below zero. `DECRBY` keeps the expiry.
+   * KEYS[1] current window, KEYS[2] previous window. ARGV[1] cost. Returns the units given back.
+   */
+  private static readonly RELEASE = new LuaScript(`
+local left = tonumber(ARGV[1])
+for _, key in ipairs(KEYS) do
+  local count = tonumber(redis.call('GET', key) or '0')
+  local taken = math.min(left, count)
+  if taken > 0 then
+    redis.call('DECRBY', key, taken)
+    left = left - taken
+  end
+end
+return tonumber(ARGV[1]) - left
+`);
+
+  /**
    * @param clock Time source that places each call in its fixed window.
    *   Instances with clocks that differ by a few milliseconds only shift an edge by that difference.
    */
@@ -125,6 +142,25 @@ return {
     await this.executor.run(
       ValkeyCommand.Del,
       this.keys(key, rule, this.position(rule)),
+    );
+  }
+
+  /** @throws InvalidArgumentError before any command, with an invalid key, rule or cost. */
+  override async release(
+    key: string,
+    rule: RateLimitRule,
+    cost = 1,
+  ): Promise<void> {
+    RateLimitCallValidator.validate(key, rule, cost);
+    this.integers(
+      [
+        await this.executor.script(
+          ValkeyRateLimiter.RELEASE,
+          this.keys(key, rule, this.position(rule)),
+          [cost],
+        ),
+      ],
+      1,
     );
   }
 

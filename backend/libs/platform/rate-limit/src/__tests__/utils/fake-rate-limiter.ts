@@ -12,7 +12,7 @@ export interface RateLimiterCall {
   readonly operation: RateLimitOperation;
   readonly key: string;
   readonly rule: RateLimitRule;
-  /** Cost of `consume`; 1 in `peek` and `reset`. */
+  /** Cost of `consume` and `release`; 1 in `peek` and `reset`. */
   readonly cost: number;
 }
 
@@ -81,6 +81,15 @@ export class FakeRateLimiter extends RateLimiter {
   override async reset(key: string, rule: RateLimitRule): Promise<void> {
     this.record(RateLimitOperation.Reset, key, rule, 1);
     await this.inner.reset(key, rule);
+  }
+
+  override async release(
+    key: string,
+    rule: RateLimitRule,
+    cost = 1,
+  ): Promise<void> {
+    this.record(RateLimitOperation.Release, key, rule, cost);
+    await this.inner.release(key, rule, cost);
   }
 
   private record(
