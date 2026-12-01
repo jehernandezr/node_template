@@ -48,7 +48,7 @@ class RealtimeInstance {
   async start(auth: RealtimeTestAuth): Promise<void> {
     const executor = ValkeyExecutors.over(this.server.connect());
     this.subscribers = new ValkeySubscriberSource({
-      openSubscriber: async () => {
+      create: async () => {
         const client = this.server.connect();
         await client.connect();
         return client;
@@ -118,7 +118,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
         'ValkeyRealtimeStream',
         () => {
           const source = new ValkeySubscriberSource({
-            openSubscriber: async () => {
+            create: async () => {
               const client = server.connect();
               await client.connect();
               return client;
@@ -150,7 +150,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
 
     describe('resuming from an instant', () => {
       const source = new ValkeySubscriberSource({
-        openSubscriber: async () => {
+        create: async () => {
           const client = server.connect();
           await client.connect();
           return client;

@@ -45,12 +45,12 @@ describe('ValkeySubscriberSource', () => {
     const broker = new FakePubSubBroker();
     let attempts = 0;
     const opener: ValkeyConnectionOpener = {
-      openSubscriber: async () => {
+      create: async () => {
         attempts += 1;
         if (attempts === 1) {
           throw new Error('refused');
         }
-        return broker.opener.openSubscriber();
+        return broker.opener.create();
       },
     };
     const source = new ValkeySubscriberSource(opener);
@@ -63,7 +63,7 @@ describe('ValkeySubscriberSource', () => {
 
   it('closes quietly when the connection never opened', async () => {
     const opener: ValkeyConnectionOpener = {
-      openSubscriber: async () => {
+      create: async () => {
         throw new Error('refused');
       },
     };

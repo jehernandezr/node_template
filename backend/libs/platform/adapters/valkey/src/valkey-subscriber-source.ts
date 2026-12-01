@@ -20,7 +20,7 @@ export class ValkeySubscriberSource {
    */
   connection(): Promise<ValkeySubscriberConnection> {
     if (this.opened === undefined) {
-      const opening = this.opener.openSubscriber();
+      const opening = this.opener.create();
       this.opened = opening;
       opening.catch(() => {
         if (this.opened === opening) {

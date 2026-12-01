@@ -11,10 +11,7 @@ import type { ValkeyCommandRunner } from './valkey-command-runner.js';
 import type { ValkeyConnectionOptions } from './valkey-connection-options.js';
 import type { ValkeyConnectionResolver } from './valkey-connection-resolver.js';
 import type { ValkeyRuntimeOptions } from './valkey-runtime-options.js';
-import type {
-  ValkeyConnectionOpener,
-  ValkeySubscriberClient,
-} from './valkey-subscriber-connection.js';
+import type { ValkeySubscriberClient } from './valkey-subscriber-connection.js';
 import type { ValkeyTokenAuth } from './valkey-token-auth.js';
 import type { ValkeySettings } from './valkey.config.js';
 
@@ -34,7 +31,7 @@ interface ValkeyNodeOptions {
  * standalone or, with `VALKEY_CLUSTER=true`, as a cluster client.
  * Whoever creates a client closes it with `quit()`.
  */
-export class ValkeyClientFactory implements ValkeyConnectionOpener {
+export class ValkeyClientFactory {
   private static readonly DEFAULT_CONNECT_TIMEOUT_MS = 2_000;
   private static readonly DEFAULT_COMMAND_TIMEOUT_MS = 1_000;
   /** How often a cluster client reads the slot map again, so it follows a topology change no command has hit yet. */
@@ -75,15 +72,6 @@ export class ValkeyClientFactory implements ValkeyConnectionOpener {
     client.connect().catch(() => undefined);
     this.renewOnReconnect(client, auth);
     return client;
-  }
-
-  /**
-   * Opens a new connection for the pub/sub subscriber.
-   * @returns What subscribes on it.
-   * @throws ConfigValidationError listing each inconsistent variable.
-   */
-  async openSubscriber(): Promise<ValkeySubscriberClient> {
-    return this.subscriber(await this.create());
   }
 
   /**

@@ -8,7 +8,7 @@ import type {
 export class UserConnectionOpener implements ValkeyConnectionOpener {
   constructor(private readonly open: () => Valkey) {}
 
-  async openSubscriber(): Promise<ValkeySubscriberClient> {
+  async create(): Promise<ValkeySubscriberClient> {
     return this.open();
   }
 }

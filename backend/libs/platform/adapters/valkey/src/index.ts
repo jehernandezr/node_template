@@ -31,6 +31,7 @@ export * from './valkey-cluster-tokens.js';
 export * from './valkey-keyspace.js';
 export * from './valkey-subscriber-connection.js';
 export * from './valkey-subscriber-source.js';
+export * from './valkey-subscriber-opener.js';
 export * from './valkey-cache.js';
 export * from './valkey-routing-field.enum.js';
 export * from './valkey-routing-cache.js';

@@ -27,6 +27,7 @@ import { ValkeyRateLimiter } from '../valkey-rate-limiter.js';
 import { ValkeyRoutingCache } from '../valkey-routing-cache.js';
 import type { ValkeyRuntimeOptions } from '../valkey-runtime-options.js';
 import { ValkeyShardDirectoryChannel } from '../valkey-shard-directory-channel.js';
+import { ValkeySubscriberOpener } from '../valkey-subscriber-opener.js';
 import { ValkeySubscriberSource } from '../valkey-subscriber-source.js';
 import { type ValkeySettings, ValkeyConfig } from '../valkey.config.js';
 import type { ValkeyModuleExtras } from './valkey-module-options.js';
@@ -135,7 +136,7 @@ export class ValkeyProviders {
       {
         provide: ValkeySubscriberSource,
         useFactory: (factory: ValkeyClientFactory) =>
-          new ValkeySubscriberSource(factory),
+          new ValkeySubscriberSource(new ValkeySubscriberOpener(factory)),
         inject: [ValkeyClientFactory],
       },
       {

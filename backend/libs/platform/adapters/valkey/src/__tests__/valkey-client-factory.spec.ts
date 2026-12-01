@@ -39,6 +39,7 @@ import { ValkeyErrorTranslator } from '../valkey-error-translator.js';
 import { ValkeyCircuit } from '../valkey-circuit.js';
 import { ValkeyKeyspace } from '../valkey-keyspace.js';
 import { ValkeyShardDirectoryChannel } from '../valkey-shard-directory-channel.js';
+import { ValkeySubscriberOpener } from '../valkey-subscriber-opener.js';
 import { ValkeySubscriberSource } from '../valkey-subscriber-source.js';
 import { valkeyConfigSchema } from '../valkey.config.js';
 
@@ -313,7 +314,7 @@ describe('ValkeyClientFactory', () => {
           ValkeyClusterSubscriber,
         );
         expect(factory.subscriber(single)).toBe(single);
-        const opened = await factory.openSubscriber();
+        const opened = await new ValkeySubscriberOpener(factory).create();
         expect(opened).toBeInstanceOf(ValkeyClusterSubscriber);
         opened.disconnect();
       } finally {
@@ -325,7 +326,9 @@ describe('ValkeyClientFactory', () => {
     it('returns once its first connect fails, and then refuses commands and subscriptions within one connect timeout instead of queueing them', async () => {
       const factory = factoryFor(clustered);
       const client = await cluster(factory);
-      const subscribers = new ValkeySubscriberSource(factory);
+      const subscribers = new ValkeySubscriberSource(
+        new ValkeySubscriberOpener(factory),
+      );
       const executor = new ValkeyCommandExecutor(
         factory.commandRunner(client),
         new ValkeyErrorTranslator(),

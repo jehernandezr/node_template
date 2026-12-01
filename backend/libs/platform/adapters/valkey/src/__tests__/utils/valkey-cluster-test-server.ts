@@ -183,7 +183,7 @@ export class ValkeyClusterTestServer {
    */
   subscribers(user = ValkeyClusterUser.Service): ValkeySubscriberSource {
     return new ValkeySubscriberSource({
-      openSubscriber: async () =>
+      create: async () =>
         this.factory(user).subscriber(await this.connect(user)),
     });
   }
