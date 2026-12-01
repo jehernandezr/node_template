@@ -7,6 +7,7 @@ import {
 } from '../migration-safety-command.js';
 import type { MigrationSource } from '../migration-source.type.js';
 import { MigrationSourceScanner } from '../migration-source-scanner.js';
+import { ReviewedTightenings } from '../reviewed-tightenings.js';
 
 class FixedMigrationFiles extends MigrationFiles {
   readonly requested: (readonly string[])[] = [];
@@ -42,6 +43,7 @@ function commandOver(sources: MigrationSource[]): {
     new MigrationSafetyCheck(
       new MigrationSourceScanner(),
       new DestructiveSqlDetector(),
+      new ReviewedTightenings(),
     ),
     (line) => lines.push(line),
   );
@@ -66,7 +68,7 @@ describe('MigrationSafetyCommand', () => {
 
     await expect(command.run(['apps'])).resolves.toBe(MigrationSafetyExit.Safe);
     expect(lines).toEqual([
-      '1 migration files: no destructive statement outside MigrationPhase.Contract.',
+      '1 migration files: no destructive or tightening statement outside MigrationPhase.Contract.',
     ]);
   });
 

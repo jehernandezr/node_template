@@ -4,7 +4,9 @@ import { DestructiveStatement } from './destructive-statement.enum.js';
 /**
  * Finds the destructive statements in an SQL text (drops of tables, columns, schemas, types, views, functions,
  * procedures and sequences, renames, column type changes, `SET NOT NULL` and truncates) and in the `QueryRunner`
- * methods that run them. `DROP TRIGGER` and `DROP POLICY` are left out: a policy has no `CREATE OR REPLACE`, and the
+ * methods that run them. It also finds the tightenings of a table that already exists: a unique index, and a unique
+ * or check constraint added with `ALTER TABLE`, which reject rows the previous release still writes. A table the same
+ * migration creates has no previous writer, so its tightenings are left out. `DROP TRIGGER` and `DROP POLICY` are left out: a policy has no `CREATE OR REPLACE`, and the
  * migrations recreate an audit trigger or a tenant policy by dropping it and creating it again in the same
  * transaction, so the running code never sees it missing. A function is replaced in place with `CREATE OR REPLACE`,
  * so its drop is a removal.
@@ -37,6 +39,38 @@ export class DestructiveSqlDetector {
       [DestructiveStatement.SetNotNull, /\bSET\s+NOT\s+NULL\b/i],
     ]);
 
+  private static readonly TABLE = String.raw`((?:"[^"]+"|\w+)(?:\s*\.\s*(?:"[^"]+"|\w+))?)`;
+
+  private static readonly ALTERED_TABLE = String.raw`\bALTER\s+TABLE\s+(?:IF\s+EXISTS\s+)?(?:ONLY\s+)?${DestructiveSqlDetector.TABLE}[^;]*?\bADD\s+(?:CONSTRAINT\s+(?:"[^"]+"|\w+)\s+)?`;
+
+  private static readonly TIGHTENINGS: ReadonlyMap<
+    DestructiveStatement,
+    RegExp
+  > = new Map([
+    [
+      DestructiveStatement.AddUniqueIndex,
+      new RegExp(
+        String.raw`\bCREATE\s+UNIQUE\s+INDEX\b[^;]*?\bON\s+(?:ONLY\s+)?${DestructiveSqlDetector.TABLE}`,
+        'gi',
+      ),
+    ],
+    [
+      DestructiveStatement.AddUniqueConstraint,
+      new RegExp(`${DestructiveSqlDetector.ALTERED_TABLE}UNIQUE\\b`, 'gi'),
+    ],
+    [
+      DestructiveStatement.AddCheckConstraint,
+      new RegExp(`${DestructiveSqlDetector.ALTERED_TABLE}CHECK\\b`, 'gi'),
+    ],
+  ]);
+
+  private static readonly CREATED_TABLE = new RegExp(
+    String.raw`\bCREATE\s+(?:(?:GLOBAL\s+|LOCAL\s+)?(?:TEMP|TEMPORARY|UNLOGGED)\s+)?TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?${DestructiveSqlDetector.TABLE}`,
+    'gi',
+  );
+
+  private static readonly DEFAULT_SCHEMA = 'public.';
+
   private static readonly METHODS: ReadonlyMap<string, DestructiveStatement> =
     new Map([
       [DestructiveQueryRunnerMethod.DropTable, DestructiveStatement.DropTable],
@@ -64,17 +98,65 @@ export class DestructiveSqlDetector {
         DestructiveQueryRunnerMethod.ChangeColumns,
         DestructiveStatement.ChangeColumnType,
       ],
+      [
+        DestructiveQueryRunnerMethod.CreateUniqueConstraint,
+        DestructiveStatement.AddUniqueConstraint,
+      ],
+      [
+        DestructiveQueryRunnerMethod.CreateUniqueConstraints,
+        DestructiveStatement.AddUniqueConstraint,
+      ],
+      [
+        DestructiveQueryRunnerMethod.CreateCheckConstraint,
+        DestructiveStatement.AddCheckConstraint,
+      ],
+      [
+        DestructiveQueryRunnerMethod.CreateCheckConstraints,
+        DestructiveStatement.AddCheckConstraint,
+      ],
     ]);
 
   /**
-   * The destructive statements an SQL text contains.
+   * The destructive statements an SQL text contains, with the tightenings of tables it does not create.
    * @param sql SQL text, one statement or several.
+   * @param created Tables the same migration creates, as `createdTables` names them; their tightenings are left out.
    * @returns Each kind found, once, in declaration order.
    */
-  find(sql: string): DestructiveStatement[] {
-    return [...DestructiveSqlDetector.PATTERNS]
+  find(
+    sql: string,
+    created: ReadonlySet<string> = new Set(),
+  ): DestructiveStatement[] {
+    const destructive = [...DestructiveSqlDetector.PATTERNS]
       .filter(([, pattern]) => pattern.test(sql))
       .map(([statement]) => statement);
+    const tightenings = [...DestructiveSqlDetector.TIGHTENINGS]
+      .filter(([, pattern]) =>
+        [...sql.matchAll(pattern)].some(
+          (match) => !created.has(this.tableName(match[1] ?? '')),
+        ),
+      )
+      .map(([statement]) => statement);
+    return [...destructive, ...tightenings];
+  }
+
+  /**
+   * Whether a statement tightens an existing table instead of dropping or changing it.
+   * @param statement Statement kind.
+   * @returns `true` for a unique index and a unique or check constraint.
+   */
+  tightens(statement: DestructiveStatement): boolean {
+    return DestructiveSqlDetector.TIGHTENINGS.has(statement);
+  }
+
+  /**
+   * The tables an SQL text creates.
+   * @param sql SQL text, one statement or several.
+   * @returns Each table name without quotes, in lower case unless quoted, and without the `public` schema.
+   */
+  createdTables(sql: string): string[] {
+    return [...sql.matchAll(DestructiveSqlDetector.CREATED_TABLE)].map(
+      (match) => this.tableName(match[1] ?? ''),
+    );
   }
 
   /**
@@ -85,5 +167,18 @@ export class DestructiveSqlDetector {
   findCall(method: string): DestructiveStatement[] {
     const statement = DestructiveSqlDetector.METHODS.get(method);
     return statement === undefined ? [] : [statement];
+  }
+
+  private tableName(identifier: string): string {
+    const name = identifier
+      .split('.')
+      .map((part) => part.trim())
+      .map((part) =>
+        part.startsWith('"') ? part.slice(1, -1) : part.toLowerCase(),
+      )
+      .join('.');
+    return name.startsWith(DestructiveSqlDetector.DEFAULT_SCHEMA)
+      ? name.slice(DestructiveSqlDetector.DEFAULT_SCHEMA.length)
+      : name;
   }
 }

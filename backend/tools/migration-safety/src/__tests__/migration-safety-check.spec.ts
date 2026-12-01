@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { DestructiveSqlDetector } from '../destructive-sql-detector.js';
 import { MigrationSafetyCheck } from '../migration-safety-check.js';
 import { MigrationSourceScanner } from '../migration-source-scanner.js';
+import { ReviewedTightenings } from '../reviewed-tightenings.js';
 
 const FIXTURES = join(__dirname, 'utils', 'fixtures', 'migrations');
 
@@ -15,6 +16,7 @@ describe('MigrationSafetyCheck', () => {
   const check = new MigrationSafetyCheck(
     new MigrationSourceScanner(),
     new DestructiveSqlDetector(),
+    new ReviewedTightenings(),
   );
 
   it('rejects a DROP COLUMN in a migration that is not a contraction', () => {
@@ -29,6 +31,80 @@ describe('MigrationSafetyCheck', () => {
     expect(
       check.check([fixture('1799000000001-ContractTaskNotes.ts')]),
     ).toEqual([]);
+  });
+
+  it('rejects a unique index on an existing table in a migration that is not a contraction', () => {
+    const source = fixture('1799000000002-OnePendingRecovery.ts');
+
+    expect(check.check([source])).toEqual([
+      `${source.path}: OnePendingRecovery1799000000002 runs CREATE UNIQUE INDEX in up() without readonly phase = MigrationPhase.Contract`,
+    ]);
+  });
+
+  it('accepts the same unique index in a MigrationPhase.Contract migration', () => {
+    expect(
+      check.check([fixture('1799000000003-ContractOnePendingRecovery.ts')]),
+    ).toEqual([]);
+  });
+
+  it('accepts the unique index and the constraints of a table the same up() creates', () => {
+    expect(
+      check.check([
+        {
+          path: 'm.ts',
+          text: [
+            'export class CreateRecoveries {',
+            '  async up(q) {',
+            '    await q.query(\'CREATE TABLE "recoveries" ("id" uuid NOT NULL, "user_id" uuid NOT NULL, "status" text NOT NULL)\');',
+            '    await q.query(\'CREATE UNIQUE INDEX "recoveries_user_key" ON "recoveries" ("user_id")\');',
+            '    await q.query(\'ALTER TABLE "public"."recoveries" ADD CONSTRAINT "recoveries_status_check" CHECK ("status" IS NOT NULL)\');',
+            '  }',
+            '}',
+          ].join('\n'),
+        },
+      ]),
+    ).toEqual([]);
+  });
+
+  it('rejects a unique or check constraint added to an existing table, also through QueryRunner', () => {
+    const violations = check.check([
+      {
+        path: 'm.ts',
+        text: [
+          'export class Tighten {',
+          '  async up(q) {',
+          '    await q.query(\'ALTER TABLE "tasks" ADD CONSTRAINT "tasks_title_key" UNIQUE ("title")\');',
+          '    await q.query(\'ALTER TABLE "tasks" ADD CHECK ("title" IS NOT NULL)\');',
+          "    await q.createUniqueConstraint('tasks', unique);",
+          '  }',
+          '}',
+        ].join('\n'),
+      },
+    ]);
+
+    expect(violations).toEqual([
+      'm.ts: Tighten runs ADD UNIQUE, ADD CHECK in up() without readonly phase = MigrationPhase.Contract',
+    ]);
+  });
+
+  it('lets a reviewed class tighten an existing table but not drop', () => {
+    const violations = check.check([
+      {
+        path: 'm.ts',
+        text: [
+          'export class AllowSkippedDeliveries1796100300001 {',
+          '  async up(q) {',
+          '    await q.query(\'ALTER TABLE "deliveries" ADD CONSTRAINT "deliveries_status_check" CHECK ("status" IS NOT NULL)\');',
+          '    await q.query(\'DROP TABLE "old_deliveries"\');',
+          '  }',
+          '}',
+        ].join('\n'),
+      },
+    ]);
+
+    expect(violations).toEqual([
+      'm.ts: AllowSkippedDeliveries1796100300001 runs DROP TABLE in up() without readonly phase = MigrationPhase.Contract',
+    ]);
   });
 
   it('names every destructive kind of one class once', () => {

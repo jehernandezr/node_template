@@ -1,4 +1,4 @@
-/** TypeORM `QueryRunner` methods that run a destructive statement without SQL text in the migration. */
+/** TypeORM `QueryRunner` methods that run a destructive or tightening statement without SQL text in the migration. */
 export enum DestructiveQueryRunnerMethod {
   DropTable = 'dropTable',
   DropColumn = 'dropColumn',
@@ -10,4 +10,8 @@ export enum DestructiveQueryRunnerMethod {
   RenameColumn = 'renameColumn',
   ChangeColumn = 'changeColumn',
   ChangeColumns = 'changeColumns',
+  CreateUniqueConstraint = 'createUniqueConstraint',
+  CreateUniqueConstraints = 'createUniqueConstraints',
+  CreateCheckConstraint = 'createCheckConstraint',
+  CreateCheckConstraints = 'createCheckConstraints',
 }
