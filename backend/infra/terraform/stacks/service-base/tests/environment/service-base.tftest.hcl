@@ -44,13 +44,22 @@ run "plans_with_the_environment_values" {
       output.migrate_task.environment["DB_USER"] == "${var.service_name}_owner" &&
       !contains(keys(output.migrate_task.environment), "DB_READER_USER") &&
       alltrue([for instance in values(jsondecode(output.migrate_task.environment["DB_INSTANCES"])) : length(instance.replicas) == 0]) &&
-      merge(output.migrate_task.environment, {
+      merge({ for name, value in output.migrate_task.environment : name => value if name != "MIGRATE_SHARD_INSTANCES" }, {
         DB_USER        = output.fargate_environment["DB_USER"]
         DB_READER_USER = output.fargate_environment["DB_READER_USER"]
         DB_INSTANCES   = output.fargate_environment["DB_INSTANCES"]
       }) == output.fargate_environment
     )
     error_message = "The migrate task migrates as the owner role on the primary alone, with the environment every Fargate task of the service gets otherwise (ADR 0041, ADR 0043)."
+  }
+
+  assert {
+    condition = (
+      length(jsondecode(output.migrate_task.environment["MIGRATE_SHARD_INSTANCES"])) > 0 &&
+      alltrue([for shard, instance in jsondecode(output.migrate_task.environment["MIGRATE_SHARD_INSTANCES"]) : startswith(shard, "${var.service_name}_shard_") && instance == output.fargate_environment["DB_CATALOG_INSTANCE"]]) &&
+      !contains(keys(output.fargate_environment), "MIGRATE_SHARD_INSTANCES")
+    )
+    error_message = "The migrate task registers every shard of the service on the instance of its catalog, and no other process gets the declaration (ADR 0050)."
   }
 
   assert {

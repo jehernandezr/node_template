@@ -73,8 +73,7 @@ describe('LocalSmoke', () => {
     const steps = [
       'build -f backend/infra/scripts/service.Dockerfile --platform linux/arm64 --build-arg SERVICE=identity -t unit-smoke/identity:smoke .',
       'up -d postgres valkey localstack',
-      'run --rm --no-deps identity node migrate.mjs all',
-      "INSERT INTO shard_instances (logical_shard, instance, updated_at) VALUES ('identity_shard_0', 'main', now()), ('identity_shard_1', 'main', now())",
+      'run --rm --no-deps -e MIGRATE_SHARD_INSTANCES={"identity_shard_0":"main","identity_shard_1":"main"} identity node migrate.mjs all',
       'up -d identity identity-worker tasks tasks-worker gateway',
       'exec -T tasks node -e',
       '--profile seed run --rm --no-deps identity-seed',
@@ -92,6 +91,11 @@ describe('LocalSmoke', () => {
       positions,
     );
     assert.equal(
+      lines.filter((line) => line.includes('migrate.mjs all')).length,
+      2,
+    );
+    assert.ok(!lines.some((line) => /\bshard_instances\b/i.test(line)));
+    assert.equal(
       lines.filter((line) => line.includes('identity-seed')).length,
       2,
     );
@@ -102,7 +106,7 @@ describe('LocalSmoke', () => {
     assert.equal(
       lines.filter((line) => line.includes('identity node migrate.mjs all'))
         .length,
-      2,
+      1,
     );
   });
 

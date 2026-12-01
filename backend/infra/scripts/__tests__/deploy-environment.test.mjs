@@ -222,6 +222,11 @@ describe('deploy-environment.sh dry run', () => {
       ).length,
       SERVICES.length,
     );
+    assert.deepEqual(
+      log.filter((line) => /psql|shard_instances\b/.test(line)),
+      [],
+      'the migrate task registers the shards: the pipeline runs no SQL of its own',
+    );
   });
 
   it('migrates every service before its service stack and after its service-base', () => {

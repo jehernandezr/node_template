@@ -590,8 +590,8 @@ export class SimulatedDeploy {
 
   /**
    * Runs the one-off tasks of a service before its service stack: signing keys when its service-base defines the
-   * task and the key container holds none, then the migrations: once for the catalog, then again once its shards are
-   * in the catalog directory.
+   * task and the key container holds none, then its migrate task, which migrates the catalog, registers the shards its
+   * service-base declares and migrates them, as the pipeline runs it.
    * @param {string} service App name.
    * @param {string} release `release` or `next`.
    */
@@ -606,12 +606,6 @@ export class SimulatedDeploy {
     ) {
       this.oneOff(service, release, signingKeys, ['node', 'signing-keys.mjs']);
     }
-    this.oneOff(service, release, outputs.migrate_task?.value, [
-      'node',
-      'migrate.mjs',
-      'all',
-    ]);
-    this.registerShards(service, outputs.fargate_environment.value);
     this.oneOff(service, release, outputs.migrate_task?.value, [
       'node',
       'migrate.mjs',
@@ -823,25 +817,6 @@ export class SimulatedDeploy {
     if (args[0] === 'service-base') return `services/${args[1]}/base`;
     if (args[0] === 'service') return `services/${args[1]}`;
     return args[0];
-  }
-
-  /**
-   * Records the shards of a service in its catalog directory on the instance its service-base names, as the platform
-   * expects before the shard migrations run.
-   * @param {string} service App name.
-   * @param {Record<string, string>} environment Its `fargate_environment` output.
-   */
-  registerShards(service, environment) {
-    const { catalog, shards } = this.placement(service);
-    const instance =
-      environment.DB_CATALOG_INSTANCE ?? SmokeEnvironment.INSTANCE;
-    const rows = shards
-      .map((shard) => `('${shard}', '${instance}', now())`)
-      .join(', ');
-    this.psql(
-      catalog,
-      `INSERT INTO shard_instances (logical_shard, instance, updated_at) VALUES ${rows} ON CONFLICT DO NOTHING`,
-    );
   }
 
   /**

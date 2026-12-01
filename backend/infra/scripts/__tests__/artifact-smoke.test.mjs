@@ -86,7 +86,7 @@ describe('ArtifactSmoke', () => {
     dirs.forEach((dir) => rmSync(dir, { recursive: true, force: true })),
   );
 
-  it('migrates twice around the shard registration, waits for readiness, loads the handler and cleans up', () => {
+  it('migrates once with the shard declaration, waits for readiness, loads the handler and cleans up', () => {
     const docker = new FakeDocker(new FixedArtifacts().entries());
 
     assert.equal(smokeWith(docker, workDir()).run(), 0);
@@ -96,9 +96,13 @@ describe('ArtifactSmoke', () => {
     const migrations = docker.calls.filter((call) =>
       call.includes('migrate.mjs all'),
     );
-    assert.equal(migrations.length, 2);
-    assert.ok(index('INSERT INTO shard_instances') > index('migrate.mjs all'));
-    assert.ok(index('/health/ready') > docker.calls.lastIndexOf(migrations[1]));
+    assert.equal(migrations.length, 1);
+    assert.match(
+      migrations[0],
+      / -e MIGRATE_SHARD_INSTANCES=\{"tasks_shard_0":"main","tasks_shard_1":"main"\} /,
+    );
+    assert.ok(!docker.calls.some((call) => /\bshard_instances\b/i.test(call)));
+    assert.ok(index('/health/ready') > docker.calls.lastIndexOf(migrations[0]));
     assert.ok(index("import('./lambda.mjs')") > index('--target lambda'));
     const builds = docker.calls.filter((call) => call.startsWith('build '));
     assert.equal(builds.length, 2);

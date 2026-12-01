@@ -106,6 +106,7 @@ export class ServiceArtifacts {
 export class SmokeEnvironment {
   static SETTINGS = 'backend/infra/local/artifact-smoke.env';
   static INSTANCE = 'main';
+  static SHARD_DECLARATION = 'MIGRATE_SHARD_INSTANCES';
   static DATABASE_USER = 'platform';
   static SECRET_LENGTH = 32;
   static SECRETS = [
@@ -144,6 +145,22 @@ export class SmokeEnvironment {
       catalog: `${service}_catalog`,
       shards: [`${service}_shard_0`, `${service}_shard_1`],
     };
+  }
+
+  /**
+   * The shard declaration the migrate task of a service receives: each shard on the smoke instance.
+   * @param {string} service App name.
+   * @returns {string} The JSON value of `SHARD_DECLARATION`.
+   */
+  static declaration(service) {
+    return JSON.stringify(
+      Object.fromEntries(
+        SmokeEnvironment.databases(service).shards.map((shard) => [
+          shard,
+          SmokeEnvironment.INSTANCE,
+        ]),
+      ),
+    );
   }
 
   /**
@@ -304,8 +321,6 @@ export class ArtifactSmoke {
     });
     this.createDatabases(service);
     this.migrate(service, image, envFile);
-    this.registerShards(service);
-    this.migrate(service, image, envFile);
     this.checkReady(service, image, envFile);
     this.checkCaBundle(service, image);
     this.checkLambdaPackage(service, envFile);
@@ -388,22 +403,8 @@ export class ArtifactSmoke {
   }
 
   /**
-   * Records the service's shards in its catalog directory, which the first migration created.
-   * @param {string} service App name.
-   */
-  registerShards(service) {
-    const { catalog, shards } = SmokeEnvironment.databases(service);
-    const rows = shards
-      .map((shard) => `('${shard}', '${SmokeEnvironment.INSTANCE}', now())`)
-      .join(', ');
-    this.psql(
-      catalog,
-      `INSERT INTO shard_instances (logical_shard, instance, updated_at) VALUES ${rows} ON CONFLICT DO NOTHING`,
-    );
-  }
-
-  /**
-   * Runs `node migrate.mjs all` inside the image and requires exit code 0.
+   * Runs `node migrate.mjs all` inside the image with the shard declaration of the migrate task, and requires exit
+   * code 0: it migrates the catalog, registers the shards and migrates them.
    * @param {string} service App name.
    * @param {string} image Image reference.
    * @param {string} envFile Environment file of the service.
@@ -416,6 +417,8 @@ export class ArtifactSmoke {
       this.network,
       '--env-file',
       envFile,
+      '-e',
+      `${SmokeEnvironment.SHARD_DECLARATION}=${SmokeEnvironment.declaration(service)}`,
       image,
       'node',
       'migrate.mjs',

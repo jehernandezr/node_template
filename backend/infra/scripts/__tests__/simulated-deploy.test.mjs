@@ -353,12 +353,18 @@ describe('SimulatedDeploy', () => {
     const base = commands.index('deploy-aws.sh apply service-base identity');
     const keys = commands.index('signing-keys.mjs', base);
     const migrate = commands.index('migrate.mjs all', base);
-    const shards = commands.index('INSERT INTO shard_instances', migrate);
     const service = commands.index('deploy-aws.sh apply service identity');
-    assert.ok(
-      base < keys && keys < migrate && migrate < shards && shards < service,
+    assert.ok(base < keys && keys < migrate && migrate < service);
+    assert.equal(
+      commands
+        .lines()
+        .slice(base, service)
+        .filter((line) => line.includes('migrate.mjs all')).length,
+      1,
     );
-    assert.ok(commands.index('migrate.mjs all', shards) < service);
+    assert.ok(
+      !commands.lines().some((line) => /\bshard_instances\b/i.test(line)),
+    );
   });
 
   it('applies the data stack with one replica and every other value of dev', () => {
