@@ -23,3 +23,7 @@ export type { ValkeyOutageTarget } from './valkey-outage.js';
 export { ConnectionCutRunner } from './connection-cut-runner.js';
 export { FreePorts } from './free-ports.js';
 export { ValkeyClusterTestServer } from './valkey-cluster-test-server.js';
+export { DeferredCommandRunner } from './deferred-command-runner.js';
+export { PasswordTokenProvider } from './password-token-provider.js';
+export { PlainTextConnectionResolver } from './plain-text-connection-resolver.js';
+export { ValkeyClusterUser } from './valkey-cluster-user.enum.js';

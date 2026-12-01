@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { SystemClock } from '@platform/kernel';
 import { ContainerRuntime } from '@platform/kernel/test-utils';
 import { Cluster, Valkey } from 'iovalkey';
 import {
@@ -6,20 +7,36 @@ import {
   Wait,
   type StartedTestContainer,
 } from 'testcontainers';
+import { ValkeyAuthMode } from '../../valkey-auth-mode.enum.js';
+import { ValkeyClientFactory } from '../../valkey-client-factory.js';
+import type { ValkeyClient } from '../../valkey-client.js';
+import { ValkeyCommandExecutor } from '../../valkey-command-executor.js';
+import { ValkeyCircuit } from '../../valkey-circuit.js';
+import { ValkeyErrorTranslator } from '../../valkey-error-translator.js';
+import { ValkeySubscriberSource } from '../../valkey-subscriber-source.js';
+import { valkeyConfigSchema } from '../../valkey.config.js';
+import { DeferredCommandRunner } from './deferred-command-runner.js';
 import { FreePorts } from './free-ports.js';
+import { PasswordTokenProvider } from './password-token-provider.js';
+import { PlainTextConnectionResolver } from './plain-text-connection-resolver.js';
 import { PollUntil } from './poll-until.js';
+import { ValkeyClusterUser } from './valkey-cluster-user.enum.js';
 
 /**
  * A three-node Valkey cluster with the Bloom module in one container, every slot on one of three primaries and no
  * replica, as a serverless cache serves it behind the cluster protocol. Each node listens on a free port of the host
  * and publishes it as itself, so the slot map it announces (`127.0.0.1:<port>`) is the address a client on the host
- * reaches. The service user has the ACL Terraform gives each service on every node.
+ * reaches. The service user has the ACL Terraform gives each service on every node. Every client a test runs the
+ * adapters on comes from `ValkeyClientFactory` with `VALKEY_CLUSTER=true`, as a service opens it; only the
+ * administrative connection is a bare cluster client.
  */
 export class ValkeyClusterTestServer {
   static readonly IMAGE = 'valkey/valkey-bundle:8.1';
   static readonly HOST = '127.0.0.1';
   private static readonly NODES = 3;
   private static readonly BUS_PORT_BASE = 17_000;
+  private static readonly COMMAND_TIMEOUT_MS = 5_000;
+  private static readonly CACHE_NAME = 'cluster-test';
   private static readonly NODE_SCRIPT = '/usr/local/bin/cluster-node.sh';
   private static readonly NODE_SCRIPT_SOURCE = [
     '#!/bin/sh',
@@ -38,7 +55,7 @@ export class ValkeyClusterTestServer {
 
   private container: StartedTestContainer | undefined;
   private nodePorts: number[] = [];
-  private readonly clients: Cluster[] = [];
+  private readonly clients: ValkeyClient[] = [];
   private admin: Cluster | undefined;
 
   /**
@@ -83,14 +100,24 @@ export class ValkeyClusterTestServer {
       '--cluster-yes',
     ]);
     await this.awaitHealthy();
-    this.admin = this.connectAs();
+    this.admin = new Cluster(
+      [{ host: ValkeyClusterTestServer.HOST, port: this.port }],
+      {
+        lazyConnect: true,
+        redisOptions: {
+          commandTimeout: ValkeyClusterTestServer.COMMAND_TIMEOUT_MS,
+        },
+      },
+    );
+    this.admin.on('error', () => undefined);
+    this.clients.push(this.admin);
   }
 
-  /** Closes every connection and removes the container. */
+  /** Cuts every connection and removes the container. */
   async stop(): Promise<void> {
-    await Promise.all(
-      this.clients.map((client) => client.quit().catch(() => 0)),
-    );
+    for (const client of this.clients) {
+      client.disconnect();
+    }
     await this.container?.stop();
   }
 
@@ -121,12 +148,74 @@ export class ValkeyClusterTestServer {
     };
   }
 
-  /** Opens a new cluster connection as the service user, as another process would have it. */
-  connect(): Cluster {
-    return this.connectAs({
-      username: this.prefix,
-      password: this.password,
-    });
+  /**
+   * Opens a client through `ValkeyClientFactory`, as another process of the service would have it.
+   * @param user Who it connects as.
+   * @returns The client, which `stop` closes.
+   */
+  async connect(user = ValkeyClusterUser.Service): Promise<ValkeyClient> {
+    const client = await this.factory(user).create();
+    client.on('error', () => undefined);
+    this.clients.push(client);
+    return client;
+  }
+
+  /**
+   * Builds the command executor of a service over a new client from the factory.
+   * @param user Who its client connects as.
+   * @returns The executor; its client opens in the background.
+   */
+  executor(user = ValkeyClusterUser.Service): ValkeyCommandExecutor {
+    const factory = this.factory(user);
+    return new ValkeyCommandExecutor(
+      new DeferredCommandRunner(
+        this.connect(user).then((client) => factory.commandRunner(client)),
+      ),
+      new ValkeyErrorTranslator(),
+      new ValkeyCircuit(new SystemClock()),
+    );
+  }
+
+  /**
+   * Provides a subscriber connection from the factory, as `ValkeyModule` does.
+   * @param user Who it connects as.
+   * @returns The source; whoever creates it closes it.
+   */
+  subscribers(user = ValkeyClusterUser.Service): ValkeySubscriberSource {
+    return new ValkeySubscriberSource({ create: () => this.connect(user) });
+  }
+
+  /**
+   * Returns the factory a service with this identity builds from its configuration.
+   * @param user Who its clients connect as.
+   * @returns The factory.
+   */
+  factory(user = ValkeyClusterUser.Service): ValkeyClientFactory {
+    const runtime = {
+      commandTimeoutMs: ValkeyClusterTestServer.COMMAND_TIMEOUT_MS,
+    };
+    if (user === ValkeyClusterUser.Default) {
+      return new ValkeyClientFactory(
+        new PlainTextConnectionResolver(),
+        valkeyConfigSchema.parse(this.environment()),
+        runtime,
+        undefined,
+        new SystemClock(),
+      );
+    }
+    return new ValkeyClientFactory(
+      new PlainTextConnectionResolver(),
+      valkeyConfigSchema.parse({
+        ...this.environment(),
+        VALKEY_TLS: 'true',
+        VALKEY_USER: this.prefix,
+        VALKEY_AUTH: ValkeyAuthMode.IamServerless,
+        VALKEY_CACHE_NAME: ValkeyClusterTestServer.CACHE_NAME,
+      }),
+      runtime,
+      new PasswordTokenProvider(this.password),
+      new SystemClock(),
+    );
   }
 
   /** The administrative cluster connection, without the service ACL. */
@@ -166,6 +255,20 @@ export class ValkeyClusterTestServer {
   }
 
   /**
+   * Sends one command to every node on a connection of its own.
+   * @param args The command and its arguments.
+   * @param credentials `username` and `password` of the user, or none for the default user.
+   * @returns The reply of each node.
+   */
+  async callOnEveryNode(
+    args: readonly string[],
+    credentials: Record<string, string> = {},
+  ): Promise<unknown[]> {
+    const [command = '', ...rest] = args;
+    return this.onEveryNode((node) => node.call(command, ...rest), credentials);
+  }
+
+  /**
    * Shuts one node down and starts it again with its cluster configuration, its keys lost, as a replaced node of a
    * serverless cache. It returns once the cluster serves every slot again and the service user exists on the node.
    * @param index Which node, from 0.
@@ -190,26 +293,9 @@ export class ValkeyClusterTestServer {
     await this.awaitHealthy();
   }
 
-  /**
-   * Opens a new cluster connection, as the service user with its credentials or, without them, as the default user.
-   * @param credentials `username` and `password` of the user.
-   * @returns The connection, which `stop` closes.
-   */
-  connectAs(credentials: Record<string, string> = {}): Cluster {
-    const client = new Cluster(
-      [{ host: ValkeyClusterTestServer.HOST, port: this.port }],
-      {
-        lazyConnect: true,
-        redisOptions: { commandTimeout: 5_000, ...credentials },
-      },
-    );
-    client.on('error', () => undefined);
-    this.clients.push(client);
-    return client;
-  }
-
   private async onEveryNode<T>(
     action: (node: Valkey) => Promise<T>,
+    credentials: Record<string, string> = {},
   ): Promise<T[]> {
     return Promise.all(
       this.nodePorts.map(async (port) => {
@@ -217,6 +303,7 @@ export class ValkeyClusterTestServer {
           host: ValkeyClusterTestServer.HOST,
           port,
           lazyConnect: true,
+          ...credentials,
         });
         node.on('error', () => undefined);
         try {

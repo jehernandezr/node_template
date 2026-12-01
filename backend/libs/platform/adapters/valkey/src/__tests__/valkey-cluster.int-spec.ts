@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { PartitionedBloomFilter } from '@platform/bloom';
 import { runCachePortContract } from '@platform/cache/test-utils';
 import { HealthState, SystemClock, SystemRandomSource } from '@platform/kernel';
@@ -12,9 +13,12 @@ import {
   runPresenceTrackerContract,
   runRealtimeStreamContract,
 } from '@platform/realtime/test-utils';
+import { RevocationReason } from '@platform/auth';
 import { runAuthStateContract } from '@platform/auth/test-utils';
 import {
   ConsistentHashStrategy,
+  ShardDirectoryChangeKind,
+  ShardingEvent,
   ShardAccess,
   ShardKey,
   ShardRouter,
@@ -27,38 +31,36 @@ import {
   runRoutingCacheContract,
   runTenantWriteGateContract,
 } from '@platform/sharding/test-utils';
-import type { Cluster } from 'iovalkey';
 import { ValkeyAuthRevocationFeed } from '../auth/valkey-auth-revocation-feed.js';
 import { ValkeyAuthStateReader } from '../auth/valkey-auth-state-reader.js';
 import { ValkeyAuthStateWriter } from '../auth/valkey-auth-state-writer.js';
 import { ValkeyUsageCounterStore } from '../metering/valkey-usage-counter-store.js';
 import { ValkeyPresenceTracker } from '../realtime/valkey-presence-tracker.js';
 import { ValkeyRealtimeStream } from '../realtime/valkey-realtime-stream.js';
-import { ValkeyAuthMode } from '../valkey-auth-mode.enum.js';
 import type { ValkeyAuthRequest } from '../valkey-auth-request.js';
 import { ValkeyAuthTokenProvider } from '../valkey-auth-token-provider.js';
 import { ValkeyBloomFilter } from '../valkey-bloom-filter.js';
 import { ValkeyCache } from '../valkey-cache.js';
-import { ValkeyCircuit } from '../valkey-circuit.js';
 import { ValkeyClientFactory } from '../valkey-client-factory.js';
-import { ValkeyClusterCommandRunner } from '../valkey-cluster-command-runner.js';
-import { ValkeyCommandExecutor } from '../valkey-command-executor.js';
-import { ValkeyConnectionResolver } from '../valkey-connection-resolver.js';
-import type { ValkeyConnectionSettings } from '../valkey-connection-settings.js';
-import { ValkeyErrorTranslator } from '../valkey-error-translator.js';
 import { ValkeyHealthIndicator } from '../valkey-health-indicator.js';
 import { ValkeyJobLock } from '../valkey-job-lock.js';
 import { ValkeyKeyspace } from '../valkey-keyspace.js';
 import { ValkeyRateLimiter } from '../valkey-rate-limiter.js';
 import { ValkeyRoutingCache } from '../valkey-routing-cache.js';
 import { ValkeyShardDirectoryChannel } from '../valkey-shard-directory-channel.js';
-import { ValkeySubscriberSource } from '../valkey-subscriber-source.js';
 import { ValkeyWriteGate } from '../valkey-write-gate.js';
 import { valkeyConfigSchema } from '../valkey.config.js';
+import { ValkeyAuthMode } from '../valkey-auth-mode.enum.js';
+import { ValkeyCircuit } from '../valkey-circuit.js';
+import { ValkeyCommandExecutor } from '../valkey-command-executor.js';
+import { ValkeyErrorTranslator } from '../valkey-error-translator.js';
+import type { ValkeySubscriberSource } from '../valkey-subscriber-source.js';
 import {
+  PlainTextConnectionResolver,
   PollUntil,
   ServerClock,
   ValkeyClusterTestServer,
+  ValkeyClusterUser,
 } from './utils/index.js';
 
 jest.setTimeout(120_000);
@@ -84,39 +86,17 @@ function placement(overrides: Partial<TenantPlacement> = {}): TenantPlacement {
   };
 }
 
-/** Hands out a different token on each request. */
+/** Hands out the password of the user as its token and counts the requests. */
 class CountingTokenProvider extends ValkeyAuthTokenProvider {
   readonly requests: ValkeyAuthRequest[] = [];
 
-  override async token(request: ValkeyAuthRequest): Promise<string> {
-    this.requests.push(request);
-    return `token-${this.requests.length}`;
-  }
-}
-
-/** Resolves the IAM mode of a serverless cache on a cluster without TLS, which the configuration refuses. */
-class PlainIamResolver extends ValkeyConnectionResolver {
-  constructor(
-    private readonly port: number,
-    private readonly provider: ValkeyAuthTokenProvider,
-  ) {
+  constructor(private readonly password: string) {
     super();
   }
 
-  override resolve(): ValkeyConnectionSettings {
-    return {
-      connection: {
-        host: ValkeyClusterTestServer.HOST,
-        port: this.port,
-        tls: false,
-        username: 'tokens',
-      },
-      auth: {
-        provider: this.provider,
-        request: { userId: 'tokens', cacheName: 'cache', serverless: true },
-      },
-      cluster: true,
-    };
+  override async token(request: ValkeyAuthRequest): Promise<string> {
+    this.requests.push(request);
+    return this.password;
   }
 }
 
@@ -125,22 +105,10 @@ const runtime = new ContainerRuntime(process.env);
 runtime.describeIfAvailable('Valkey adapters on a three-node cluster', () => {
   const server = new ValkeyClusterTestServer(PREFIX);
 
-  const executorOver = (client: Cluster) =>
-    new ValkeyCommandExecutor(
-      new ValkeyClusterCommandRunner(client),
-      new ValkeyErrorTranslator(),
-      new ValkeyCircuit(new SystemClock()),
-    );
-  const executor = () => executorOver(server.connect());
+  const executor = () => server.executor();
   const routingCache = () => new ValkeyRoutingCache(executor(), keyspace);
-  const subscribers = (connect: () => Cluster) =>
-    new ValkeySubscriberSource({ create: async () => connect() });
-  const directoryChannel = () =>
-    new ValkeyShardDirectoryChannel(
-      executor(),
-      subscribers(() => server.connect()),
-      keyspace,
-    );
+  const directoryChannel = (subscribers: ValkeySubscriberSource) =>
+    new ValkeyShardDirectoryChannel(executor(), subscribers, keyspace);
   const clock = () =>
     new ServerClock(server.superuser, `${PREFIX}:*`, (pattern) =>
       server.keys(pattern),
@@ -207,7 +175,7 @@ runtime.describeIfAvailable('Valkey adapters on a three-node cluster', () => {
     runRealtimeStreamContract(
       'ValkeyRealtimeStream on a cluster',
       () => {
-        const source = subscribers(() => server.connect());
+        const source = server.subscribers();
         sources.push(source);
         return new ValkeyRealtimeStream(executor(), source, keyspace, {
           retained: 100,
@@ -234,15 +202,15 @@ runtime.describeIfAvailable('Valkey adapters on a three-node cluster', () => {
     });
 
     runAuthStateContract('ValkeyAuthState on a cluster', () => {
-      const source = subscribers(() => server.connectAs());
+      const source = server.subscribers(ValkeyClusterUser.Default);
       sources.push(source);
       return {
         reader: new ValkeyAuthStateReader(
-          executorOver(server.connectAs()),
+          server.executor(ValkeyClusterUser.Default),
           new SystemClock(),
         ),
         writer: new ValkeyAuthStateWriter(
-          executorOver(server.connectAs()),
+          server.executor(ValkeyClusterUser.Default),
           new SystemClock(),
         ),
         feed: new ValkeyAuthRevocationFeed(source),
@@ -311,6 +279,17 @@ runtime.describeIfAvailable('Valkey adapters on a three-node cluster', () => {
   });
 
   describe('directory changes over pub/sub', () => {
+    const sources: ValkeySubscriberSource[] = [];
+    const channel = () => {
+      const source = server.subscribers();
+      sources.push(source);
+      return directoryChannel(source);
+    };
+
+    afterAll(async () => {
+      await Promise.all(sources.map((source) => source.close()));
+    });
+
     async function routers(): Promise<{
       store: InMemoryDirectoryStore;
       mover: ShardRouter;
@@ -327,7 +306,7 @@ runtime.describeIfAvailable('Valkey adapters on a three-node cluster', () => {
         clock: new SystemClock(),
         directory: store,
         sharedCache: routingCache(),
-        changes: directoryChannel(),
+        changes: channel(),
       });
       const other = new ShardRouter({
         strategy: new ConsistentHashStrategy(),
@@ -335,7 +314,7 @@ runtime.describeIfAvailable('Valkey adapters on a three-node cluster', () => {
         directory: store,
         sharedCache: routingCache(),
       });
-      const stop = await other.listen(directoryChannel());
+      const stop = await other.listen(channel());
       await expect(other.resolve(READ)).resolves.toMatchObject({
         logicalShard: 'shard-1',
       });
@@ -383,7 +362,19 @@ runtime.describeIfAvailable('Valkey adapters on a three-node cluster', () => {
   });
 
   describe('with the cluster stopped', () => {
-    afterEach(() => server.startNodes());
+    const sources: ValkeySubscriberSource[] = [];
+    const source = (user = ValkeyClusterUser.Service) => {
+      const opened = server.subscribers(user);
+      sources.push(opened);
+      return opened;
+    };
+    const unavailable = { code: 'PLATFORM.DEPENDENCY.UNAVAILABLE' };
+
+    afterEach(async () => {
+      await server.startNodes();
+      await Promise.all(sources.map((opened) => opened.close()));
+      sources.length = 0;
+    });
 
     it('fails every adapter fast as unavailable and opens the breaker, then serves again once the cluster is back', async () => {
       const shared = executor();
@@ -400,11 +391,34 @@ runtime.describeIfAvailable('Valkey adapters on a three-node cluster', () => {
       );
       const gate = new ValkeyWriteGate(shared, keyspace);
       const health = new ValkeyHealthIndicator(shared);
+      const bloom = new ValkeyBloomFilter(shared, {
+        name: 'stopped',
+        expectedItems: 100,
+        keyspace,
+        ids: new SequentialIdGenerator(),
+      });
+      const stream = new ValkeyRealtimeStream(shared, source(), keyspace, {
+        retained: 100,
+        ttlMs: 60_000,
+      });
+      const presence = new ValkeyPresenceTracker(
+        shared,
+        keyspace,
+        new SystemClock(),
+      );
+      const directory = directoryChannel(source());
+      const authExecutor = server.executor(ValkeyClusterUser.Default);
+      const reader = new ValkeyAuthStateReader(authExecutor, new SystemClock());
+      const writer = new ValkeyAuthStateWriter(authExecutor, new SystemClock());
+      const feed = new ValkeyAuthRevocationFeed(
+        source(ValkeyClusterUser.Default),
+      );
       await cache.set('warm', '1');
+      await bloom.add('warm');
+      await reader.userEpoch('warm-user');
 
       await server.stopNodes();
 
-      const unavailable = { code: 'PLATFORM.DEPENDENCY.UNAVAILABLE' };
       await expect(cache.get('warm')).rejects.toMatchObject(unavailable);
       await expect(
         limiter.consume('caller', {
@@ -418,6 +432,37 @@ runtime.describeIfAvailable('Valkey adapters on a three-node cluster', () => {
       );
       await expect(gate.isClosed(T1)).resolves.toBe(true);
       await expect(routingCache().get(T1)).rejects.toMatchObject(unavailable);
+      await expect(bloom.mightContain('warm')).rejects.toMatchObject(
+        unavailable,
+      );
+      await expect(
+        stream.append('user-1', { type: 'notification', data: {} }),
+      ).rejects.toMatchObject(unavailable);
+      await expect(
+        stream.subscribe('user-1', () => undefined),
+      ).rejects.toThrow();
+      await expect(
+        presence.connected('user-1', 'connection-1', 30_000),
+      ).rejects.toMatchObject(unavailable);
+      await expect(reader.isSessionRevoked('s-1')).rejects.toMatchObject(
+        unavailable,
+      );
+      await expect(reader.userEpoch('warm-user')).rejects.toMatchObject(
+        unavailable,
+      );
+      await expect(
+        writer.revokeSession('s-1', 60_000, RevocationReason.Logout),
+      ).rejects.toMatchObject(unavailable);
+      await expect(feed.subscribe(() => undefined)).rejects.toThrow();
+      await expect(directory.subscribe(() => undefined)).rejects.toThrow();
+      await expect(
+        directory.publish({
+          type: ShardingEvent.ShardDirectoryChanged,
+          kind: ShardDirectoryChangeKind.TenantPlacement,
+          tenantId: T1,
+          version: 2,
+        }),
+      ).rejects.toMatchObject(unavailable);
       expect((await health.check()).state).not.toBe(HealthState.Up);
 
       await server.startNodes();
@@ -430,27 +475,74 @@ runtime.describeIfAvailable('Valkey adapters on a three-node cluster', () => {
         }
       }, 30_000);
     });
+
+    it('never runs a command that failed while the cluster was lost once the cluster returns', async () => {
+      const client = await server.connect();
+      const runner = server.factory().commandRunner(client);
+      await runner.call('SET', [`${PREFIX}:warm`, '1']);
+
+      await server.stopNodes();
+      await expect(
+        runner.call('SET', [`${PREFIX}:late`, '1']),
+      ).rejects.toThrow();
+      await server.startNodes();
+
+      await PollUntil.run(async () => {
+        try {
+          await runner.call('SET', [`${PREFIX}:back`, '1']);
+          return true;
+        } catch {
+          return false;
+        }
+      }, 30_000);
+      await expect(server.keys(`${PREFIX}:late`)).resolves.toEqual([]);
+    });
   });
 
   describe('IAM tokens', () => {
+    const admin = { username: 'iam-admin', password: randomUUID() };
+    const tokenPassword = randomUUID();
+
+    afterEach(async () => {
+      await server.callOnEveryNode(['ACL', 'SETUSER', 'default', 'on'], admin);
+      await server.callOnEveryNode(['ACL', 'DELUSER', admin.username]);
+    });
+
     it('authenticates every node connection with an IAM token and requests a new one on each connect', async () => {
+      await server.createUser(
+        admin.username,
+        'on',
+        `>${admin.password}`,
+        '~*',
+        '&*',
+        '+@all',
+      );
       await server.createUser(
         'tokens',
         'on',
-        'nopass',
+        `>${tokenPassword}`,
         '~tokens:*',
         '&tokens:*',
         '+@all',
         '-@dangerous',
       );
-      const provider = new CountingTokenProvider();
+      await server.callOnEveryNode(['ACL', 'SETUSER', 'default', 'off'], admin);
+      const provider = new CountingTokenProvider(tokenPassword);
       const factory = new ValkeyClientFactory(
-        new PlainIamResolver(server.port, provider),
-        valkeyConfigSchema.parse({ VALKEY_AUTH: ValkeyAuthMode.None }),
-        {},
+        new PlainTextConnectionResolver(),
+        valkeyConfigSchema.parse({
+          ...server.environment(),
+          VALKEY_TLS: 'true',
+          VALKEY_USER: 'tokens',
+          VALKEY_AUTH: ValkeyAuthMode.IamServerless,
+          VALKEY_CACHE_NAME: 'cache',
+        }),
+        { commandTimeoutMs: 5_000 },
         provider,
+        new SystemClock(),
       );
       const client = await factory.create();
+      client.on('error', () => undefined);
       try {
         const cache = new ValkeyCache(
           new ValkeyCommandExecutor(
@@ -478,6 +570,13 @@ runtime.describeIfAvailable('Valkey adapters on a three-node cluster', () => {
         expect(provider.requests.length).toBeGreaterThanOrEqual(
           1 + server.ports.length,
         );
+        const sessions = await server.callOnEveryNode(
+          ['CLIENT', 'LIST', 'USER', 'tokens'],
+          admin,
+        );
+        expect(
+          sessions.every((list) => String(list).includes('user=tokens')),
+        ).toBe(true);
       } finally {
         client.disconnect();
       }
