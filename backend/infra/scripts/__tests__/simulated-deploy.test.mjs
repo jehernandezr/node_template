@@ -390,35 +390,113 @@ describe('SimulatedDeploy', () => {
     const run = commands.run.bind(commands);
     commands.run = (command, args, options) => {
       if (args.some((arg) => arg.endsWith('emulator_db_bootstrap.py'))) {
-        request = JSON.parse(readFileSync(args.at(-1), 'utf8'));
+        const mount = args.find((arg) =>
+          arg.endsWith(`:${SimulatedDeploy.BOOTSTRAP_REQUEST}:ro`),
+        );
+        request = JSON.parse(readFileSync(mount.split(':')[0], 'utf8'));
       }
       return run(command, args, options);
     };
 
     deploy.run();
 
-    assert.ok(
-      commands
-        .lines()
-        .some(
-          (line) =>
-            line.startsWith('python3 -B -I ') &&
-            line.includes('emulator_db_bootstrap.py'),
-        ),
-    );
     assert.deepEqual(request.event.extensions, ['pg_stat_statements']);
     assert.deepEqual(request.passwords, { tasks_app: 'from-the-user-secret' });
     assert.equal(request.master.username, 'platform');
-    assert.equal(
-      request.ca_file,
-      join(workDir, EmulatorCertificates.FOLDER, EmulatorCertificates.CA),
-    );
+    assert.equal(request.host, 'postgres');
+    assert.equal(request.port, '5432');
+    assert.equal(request.ca_file, EmulatorCertificates.containerCa());
     assert.equal(
       readdirSync(workDir, { recursive: true }).some((name) =>
         String(name).endsWith('db-bootstrap.json'),
       ),
       false,
     );
+  });
+
+  it('runs the bootstrap in the Lambda Python image of the handler runtime on the emulator network, not on the host', () => {
+    const commands = new FakeCommands();
+    const { deploy } = deployWith(commands);
+
+    deploy.run();
+
+    const bootstrap = commands
+      .lines()
+      .find((line) => line.includes('emulator_db_bootstrap.py'));
+    assert.match(
+      bootstrap,
+      / run --rm --network nt-emulator .*--entrypoint python3 public\.ecr\.aws\/lambda\/python:3\.13@sha256:[0-9a-f]{64} -B -I \/infra\/scripts\/emulator_db_bootstrap\.py \/run\/db-bootstrap\.json$/,
+    );
+    assert.match(bootstrap, / -v \S+\/backend\/infra:\/infra:ro /);
+    assert.ok(
+      !commands
+        .lines()
+        .some((line) => /^python3? .*emulator_db_bootstrap/.test(line)),
+    );
+    const runtime = /runtime\s*=\s*"python(\d+\.\d+)"/.exec(
+      readFileSync(
+        join(ROOT, 'backend/infra/terraform/modules/rds-postgres/main.tf'),
+        'utf8',
+      ),
+    )[1];
+    assert.ok(
+      SimulatedDeploy.PYTHON_IMAGE.includes(`/lambda/python:${runtime}@`),
+    );
+  });
+
+  it('uses release images loaded under localhost/, tags them with the deploy name and removes only that tag', () => {
+    const commands = new FakeCommands();
+    const inspected = commands.run.bind(commands);
+    commands.run = (command, args, options) => {
+      const line = [command, ...args].join(' ');
+      if (/ image inspect nt-emulator\/\w+:release$/.test(line)) {
+        commands.calls.push({ line, options });
+        return { status: 1, stdout: '', stderr: 'no such image' };
+      }
+      return inspected(command, args, options);
+    };
+    const { deploy } = deployWith(commands, { build: false });
+
+    assert.equal(deploy.run(), 0);
+
+    const lines = commands.lines();
+    assert.ok(
+      lines.some((line) =>
+        line.endsWith(
+          ' tag localhost/nt-emulator/tasks:release nt-emulator/tasks:release',
+        ),
+      ),
+    );
+    assert.ok(
+      lines.some((line) => line.endsWith(' rmi nt-emulator/tasks:release')),
+    );
+    assert.ok(!lines.some((line) => line.includes(' rmi localhost/')));
+    assert.ok(!lines.some((line) => / build -f /.test(line)));
+  });
+
+  it('fails before applying when a release image is loaded under neither name', () => {
+    const commands = new FakeCommands();
+    const run = commands.run.bind(commands);
+    commands.run = (command, args, options) => {
+      const line = [command, ...args].join(' ');
+      if (
+        / image inspect (localhost\/)?nt-emulator\/tasks:release$/.test(line)
+      ) {
+        commands.calls.push({ line, options });
+        return { status: 1, stdout: '', stderr: 'no such image' };
+      }
+      return run(command, args, options);
+    };
+    const { deploy, lines } = deployWith(commands, { build: false });
+
+    assert.equal(deploy.run(), 1);
+
+    assert.ok(
+      lines.some((line) =>
+        /needs the release images.*nt-emulator\/tasks:release/.test(line),
+      ),
+    );
+    assert.equal(commands.index('deploy-aws.sh apply'), -1);
   });
 
   it('plans every stack a second time and fails when a plan changes anything', () => {
