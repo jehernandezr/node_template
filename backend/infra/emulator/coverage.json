@@ -150,7 +150,7 @@
     },
     "aws_elasticache_serverless_cache": {
       "coverage": "skipped",
-      "reason": "Moto does not implement serverless caches; the emulator Valkey takes its place.",
+      "reason": "Moto does not implement serverless caches; the Valkey cluster of the full profile takes its place.",
       "override": "modules/valkey/emulator_override.tf"
     },
     "aws_elasticache_user": {

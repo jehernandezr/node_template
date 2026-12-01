@@ -7,7 +7,6 @@ import {
 } from '@platform/kernel';
 import { ServiceConfig, type ServiceSettings } from '@platform/config';
 import { LoggerPort } from '@platform/observability';
-import type { Valkey } from 'iovalkey';
 import { ValkeyAuthRevocationFeed } from '../auth/valkey-auth-revocation-feed.js';
 import { ValkeyAuthStateReader } from '../auth/valkey-auth-state-reader.js';
 import { ValkeyAuthStateWriter } from '../auth/valkey-auth-state-writer.js';
@@ -15,6 +14,7 @@ import { ValkeyAuthTokenProvider } from '../valkey-auth-token-provider.js';
 import { ValkeyBloomFilterFactory } from '../valkey-bloom-filter-factory.js';
 import { ValkeyCache } from '../valkey-cache.js';
 import { ValkeyCircuit } from '../valkey-circuit.js';
+import type { ValkeyClient } from '../valkey-client.js';
 import { ValkeyClientFactory } from '../valkey-client-factory.js';
 import { ValkeyCommandExecutor } from '../valkey-command-executor.js';
 import { ValkeyConnectionResolver } from '../valkey-connection-resolver.js';
@@ -27,6 +27,7 @@ import { ValkeyRateLimiter } from '../valkey-rate-limiter.js';
 import { ValkeyRoutingCache } from '../valkey-routing-cache.js';
 import type { ValkeyRuntimeOptions } from '../valkey-runtime-options.js';
 import { ValkeyShardDirectoryChannel } from '../valkey-shard-directory-channel.js';
+import { ValkeySubscriberOpener } from '../valkey-subscriber-opener.js';
 import { ValkeySubscriberSource } from '../valkey-subscriber-source.js';
 import { type ValkeySettings, ValkeyConfig } from '../valkey.config.js';
 import type { ValkeyModuleExtras } from './valkey-module-options.js';
@@ -60,17 +61,20 @@ export class ValkeyProviders {
           settings: ValkeySettings,
           options: ValkeyRuntimeOptions,
           authToken: ValkeyAuthTokenProvider | undefined,
+          clock: Clock,
         ) =>
           new ValkeyClientFactory(
             new ValkeyConnectionResolver(),
             settings,
             options,
             authToken,
+            clock,
           ),
         inject: [
           ValkeyConfig.token,
           VALKEY_MODULE_OPTIONS,
           { token: ValkeyAuthTokenProvider, optional: true },
+          Clock,
         ],
       },
       {
@@ -106,11 +110,22 @@ export class ValkeyProviders {
       {
         provide: ValkeyCommandExecutor,
         useFactory: (
-          client: Valkey,
+          client: ValkeyClient,
+          factory: ValkeyClientFactory,
           errors: ValkeyErrorTranslator,
           circuit: ValkeyCircuit,
-        ) => new ValkeyCommandExecutor(client, errors, circuit),
-        inject: [VALKEY_CLIENT, ValkeyErrorTranslator, ValkeyCircuit],
+        ) =>
+          new ValkeyCommandExecutor(
+            factory.commandRunner(client),
+            errors,
+            circuit,
+          ),
+        inject: [
+          VALKEY_CLIENT,
+          ValkeyClientFactory,
+          ValkeyErrorTranslator,
+          ValkeyCircuit,
+        ],
       },
       {
         provide: ValkeyKeyspace,
@@ -121,7 +136,7 @@ export class ValkeyProviders {
       {
         provide: ValkeySubscriberSource,
         useFactory: (factory: ValkeyClientFactory) =>
-          new ValkeySubscriberSource(factory),
+          new ValkeySubscriberSource(new ValkeySubscriberOpener(factory)),
         inject: [ValkeyClientFactory],
       },
       {

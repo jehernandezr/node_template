@@ -8,7 +8,7 @@ Do `dev` first, then `staging` and `prod`. `staging` and `prod` can only promote
 
 ## Before you start
 
-- The correction cycles C1 to C5 of the [F12 plan](../plan/f12-infra-and-deployment.md#correction-cycles-2026-11-29-verdict) are merged (prerequisite P10). Until then a real deploy stops or is exposed: the services cannot use the serverless cache (C3), TLS to the data stores is not forced (C4), and no step writes `shard_instances` (C5).
+- The correction cycles C1 to C5 of the [F12 plan](../plan/f12-infra-and-deployment.md#correction-cycles-2026-11-29-verdict) are merged (prerequisite P10). Until then a real deploy stops or is exposed: TLS to the data stores is not forced (C4), and no step writes `shard_instances` (C5).
 - The account exists and you have an IAM Identity Center admin profile for it on this machine (`<env>-admin`). No access key is stored.
 - Terraform from `backend/infra/terraform/.terraform-version`, the AWS CLI v2 and Node from `.nvmrc`.
 - The apex domain is registered and its public hosted zone exists in the `prod` account.
@@ -96,7 +96,7 @@ The simulated deploy and the staging rehearsal of F12-21 run the order, the one-
 | Approvals                                                               | A `staging` deploy waits for its reviewer after the preview                                                                                                                                                            |
 | VPC Lattice with SigV4                                                  | `deploy-smoke` passes, so identity reached notifications through Lattice; a call from a role outside the auth policy gets 403                                                                                          |
 | The Lattice identity header on the public path                          | A public request to `/internal/operations/<id>` with `x-amzn-lattice-identity` gets 404 or 401, and the Fargate APIs are healthy in their Lattice target group on `LATTICE_PORT`                                       |
-| IAM authentication and the ACL of the serverless cache, in cluster mode | No service reports Valkey as `degraded` on `HealthRoute.Ready`; a key outside its prefix fails with `NOPERM`                                                                                                           |
+| IAM authentication and the ACL of the serverless cache, in cluster mode | No service reports Valkey as `degraded` on `HealthRoute.Ready`; a key outside its prefix fails with `NOPERM`; a revocation and a directory change reach every process over pub/sub                                     |
 | The RDS CA chain                                                        | A service connects to RDS Proxy and to a replica with `DB_SSL=true`; `psql "sslmode=disable"` is refused                                                                                                               |
 | `CloudFront-Viewer-Address`                                             | A request that sends its own value sees it overwritten in the access log                                                                                                                                               |
 | WAF and X-Origin-Verify                                                 | A request straight to the HTTP API or to the real-time ALB, without the header, is refused                                                                                                                             |

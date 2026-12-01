@@ -103,6 +103,8 @@ const ADMINISTRATOR_ACCESS = 'arn:aws:iam::aws:policy/AdministratorAccess';
 const ACCOUNT_ROLE =
   'arn:aws:iam::111111111111:role/OrganizationAccountAccessRole';
 const PREFIX_ROLE = 'arn:aws:iam::111111111111:role/node-template-dev-escalate';
+const ROTATION_ROLE =
+  'arn:aws:iam::111111111111:role/serverlessrepo-node-template-dev-db-rotation-Role-1';
 
 /** Every `.tf` file under a folder. */
 const terraformFiles = (folder) =>
@@ -456,14 +458,17 @@ describe('deploy policy', () => {
   });
 
   it('stays within the 6144 characters of a managed policy for the longest name_prefix', () => {
-    const longest = new PolicyTemplate(ROOT, 'deploy-stacks.json.tftpl').render(
-      {
+    for (const template of [
+      'deploy-stacks.json.tftpl',
+      'boundary.json.tftpl',
+    ]) {
+      const longest = new PolicyTemplate(ROOT, template).render({
         ...VALUES,
         name_prefix: 'a'.repeat(22),
-      },
-    );
+      });
 
-    assert.ok(JSON.stringify(longest).length < 6144);
+      assert.ok(JSON.stringify(longest).length < 6144, template);
+    }
   });
 
   it('gives every role a stack creates the boundary of the pipeline roles', () => {
@@ -557,6 +562,31 @@ describe('deploy policy', () => {
     );
 
     assert.deepEqual(denied, []);
+  });
+
+  it('attaches only an environment policy or an AWS managed policy named by its literal ARN', () => {
+    const literal = /^"arn:\$\{[^}]+\}:iam::aws:policy\/[\w/-]+"$/;
+    const environment = /^aws_iam_policy\.\w+(\[[^\]]+\])?\.arn$/;
+    const unchecked = terraformFiles(TERRAFORM)
+      .filter(
+        (file) =>
+          !file.includes('/modules/oidc-github/') && !file.includes('/tests/'),
+      )
+      .flatMap((file) =>
+        [
+          ...readFileSync(file, 'utf8').matchAll(
+            /^\s*(policy_arn|managed_policy_arns)\s*=\s*(.+?)\s*$/gm,
+          ),
+        ]
+          .filter(
+            ([, attribute, value]) =>
+              attribute === 'managed_policy_arns' ||
+              !(literal.test(value) || environment.test(value)),
+          )
+          .map(([line]) => `${relative(TERRAFORM, file)}: ${line.trim()}`),
+      );
+
+    assert.deepEqual(unchecked, []);
   });
 
   it('lets the stacks attach every AWS managed policy they name and no other', () => {
@@ -688,12 +718,10 @@ describe('deploy policy', () => {
   });
 
   it('lets CloudFormation create the rotation role without the boundary and nothing else do it', () => {
-    const role =
-      'arn:aws:iam::111111111111:role/serverlessrepo-node-template-dev-db-rotation-Role-1';
     const create = (context) =>
       policies.permits(
         policies.identity(),
-        new IamRequest('iam:CreateRole', role, context),
+        new IamRequest('iam:CreateRole', ROTATION_ROLE, context),
       );
 
     assert.equal(
@@ -701,5 +729,43 @@ describe('deploy policy', () => {
       true,
     );
     assert.equal(create({}), false);
+  });
+
+  it('keeps the CloudFormation exemption to the rotation role, even for a role with AdministratorAccess', () => {
+    const viaCloudFormation = {
+      'aws:CalledVia': ['cloudformation.amazonaws.com'],
+    };
+    const escalations = [
+      new IamRequest('iam:CreateRole', PREFIX_ROLE, viaCloudFormation),
+      new IamRequest(
+        'iam:CreateRole',
+        'arn:aws:iam::111111111111:role/serverlessrepo-node-template-prod-x',
+        viaCloudFormation,
+      ),
+      new IamRequest('iam:PutRolePolicy', PREFIX_ROLE, viaCloudFormation),
+      new IamRequest('iam:AttachRolePolicy', PREFIX_ROLE, {
+        ...viaCloudFormation,
+        'iam:PermissionsBoundary': VALUES.boundary_arn,
+        'iam:PolicyARN': ADMINISTRATOR_ACCESS,
+      }),
+      new IamRequest('iam:PassRole', ACCOUNT_ROLE, viaCloudFormation),
+      new IamRequest('iam:PassRole', ROTATION_ROLE),
+      new IamRequest('cloudformation:CreateResource', '*'),
+      new IamRequest('cloudformation:UpdateResource', '*', viaCloudFormation),
+    ];
+
+    assert.deepEqual(
+      escalations
+        .filter((request) => policies.permits(ADMINISTRATOR, request))
+        .map(({ action, resource }) => `${action} on ${resource}`),
+      [],
+    );
+    assert.equal(
+      policies.permits(
+        ADMINISTRATOR,
+        new IamRequest('iam:PassRole', ROTATION_ROLE, viaCloudFormation),
+      ),
+      true,
+    );
   });
 });

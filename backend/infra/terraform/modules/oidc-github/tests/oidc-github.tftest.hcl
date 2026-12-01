@@ -187,16 +187,27 @@ run "the_boundary_binds_every_role_the_pipeline_creates" {
 
   assert {
     condition = contains(jsondecode(aws_iam_policy.boundary.policy).Statement, {
-      Sid      = "DenyRoleWithoutBoundary"
+      Sid         = "DenyRoleWithoutBoundary"
+      Effect      = "Deny"
+      Action      = ["iam:CreateRole", "iam:PutRolePolicy", "iam:AttachRolePolicy", "iam:PutRolePermissionsBoundary"]
+      NotResource = "arn:aws:iam::111111111111:role/serverlessrepo-nt-dev-*"
+      Condition   = { StringNotEquals = { "iam:PermissionsBoundary" = "arn:aws:iam::111111111111:policy/nt-dev-github-boundary" } }
+    })
+    error_message = "A pipeline role creates a role, or gives it a policy, only with this same boundary, whoever calls."
+  }
+
+  assert {
+    condition = contains(jsondecode(aws_iam_policy.boundary.policy).Statement, {
+      Sid      = "DenyRotationRoleWithoutBoundary"
       Effect   = "Deny"
       Action   = ["iam:CreateRole", "iam:PutRolePolicy", "iam:AttachRolePolicy", "iam:PutRolePermissionsBoundary"]
-      Resource = "*"
+      Resource = "arn:aws:iam::111111111111:role/serverlessrepo-nt-dev-*"
       Condition = {
         StringNotEquals                = { "iam:PermissionsBoundary" = "arn:aws:iam::111111111111:policy/nt-dev-github-boundary" }
         "ForAllValues:StringNotEquals" = { "aws:CalledVia" = "cloudformation.amazonaws.com" }
       }
     })
-    error_message = "A pipeline role creates a role, or gives it a policy, only with this same boundary, except through CloudFormation."
+    error_message = "Only CloudFormation creates the rotation role without the boundary."
   }
 
   assert {
@@ -214,20 +225,30 @@ run "the_boundary_binds_every_role_the_pipeline_creates" {
       Sid         = "DenyPassRoleOutsidePrefix"
       Effect      = "Deny"
       Action      = "iam:PassRole"
-      NotResource = "arn:aws:iam::111111111111:role/nt-dev-*"
-      Condition   = { "ForAllValues:StringNotEquals" = { "aws:CalledVia" = "cloudformation.amazonaws.com" } }
+      NotResource = ["arn:aws:iam::111111111111:role/nt-dev-*", "arn:aws:iam::111111111111:role/serverlessrepo-nt-dev-*"]
     })
-    error_message = "A pipeline role passes only the roles of its environment, except through CloudFormation."
+    error_message = "A pipeline role passes only the roles of its environment and its rotation role."
+  }
+
+  assert {
+    condition = contains(jsondecode(aws_iam_policy.boundary.policy).Statement, {
+      Sid       = "DenyRotationRolePassOutsideCloudFormation"
+      Effect    = "Deny"
+      Action    = "iam:PassRole"
+      Resource  = "arn:aws:iam::111111111111:role/serverlessrepo-nt-dev-*"
+      Condition = { "ForAllValues:StringNotEquals" = { "aws:CalledVia" = "cloudformation.amazonaws.com" } }
+    })
+    error_message = "Only CloudFormation passes the rotation role."
   }
 
   assert {
     condition = contains(jsondecode(aws_iam_policy.boundary.policy).Statement, {
       Sid      = "DenyStackWithoutChangeSet"
       Effect   = "Deny"
-      Action   = ["cloudformation:CreateStack", "cloudformation:UpdateStack", "cloudformation:CreateStackSet", "cloudformation:UpdateStackSet"]
+      Action   = ["cloudformation:CreateStack", "cloudformation:UpdateStack", "cloudformation:CreateStackSet", "cloudformation:UpdateStackSet", "cloudformation:CreateResource", "cloudformation:UpdateResource"]
       Resource = "*"
     })
-    error_message = "No pipeline role creates or updates a CloudFormation stack or stack set directly."
+    error_message = "No pipeline role creates or updates a CloudFormation stack, stack set or Cloud Control resource directly."
   }
 
   assert {
@@ -296,10 +317,10 @@ run "the_boundary_closes_the_iam_paths_around_it" {
 
   assert {
     condition = contains(jsondecode(aws_iam_policy.boundary.policy).Statement, {
-      Sid      = "DenyForeignManagedPolicy"
-      Effect   = "Deny"
-      Action   = "iam:AttachRolePolicy"
-      Resource = "*"
+      Sid         = "DenyForeignManagedPolicy"
+      Effect      = "Deny"
+      Action      = "iam:AttachRolePolicy"
+      NotResource = "arn:aws:iam::111111111111:role/serverlessrepo-nt-dev-*"
       Condition = {
         ArnNotLike = { "iam:PolicyARN" = [
           "arn:aws:iam::111111111111:policy/nt-dev-*",
@@ -307,10 +328,14 @@ run "the_boundary_closes_the_iam_paths_around_it" {
           "arn:aws:iam::aws:policy/service-role/AWSLambdaVPCAccessExecutionRole",
           "arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy",
         ] }
-        "ForAllValues:StringNotEquals" = { "aws:CalledVia" = "cloudformation.amazonaws.com" }
       }
     })
     error_message = "A role inside the boundary attaches only the policies of its environment and the AWS managed ones the stacks name."
+  }
+
+  assert {
+    condition     = one([for statement in jsondecode(aws_iam_policy.boundary.policy).Statement : statement.Resource if statement.Sid == "DenyRotationRoleForeignManagedPolicy" && statement.Condition["ForAllValues:StringNotEquals"]["aws:CalledVia"] == "cloudformation.amazonaws.com"]) == "arn:aws:iam::111111111111:role/serverlessrepo-nt-dev-*"
+    error_message = "Only CloudFormation attaches another managed policy, and only to the rotation role."
   }
 
   assert {

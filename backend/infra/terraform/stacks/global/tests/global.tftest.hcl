@@ -288,13 +288,13 @@ run "applies_the_roles_and_the_certificate_validation_records" {
 
   assert {
     condition = alltrue([
-      for policy in [module.oidc_github.deploy_policy, module.oidc_github.boundary_policy] :
+      for limit in [{ policy = module.oidc_github.deploy_policy, statements = 1 }, { policy = module.oidc_github.boundary_policy, statements = 2 }] :
       length([
-        for statement in jsondecode(policy).Statement : statement
+        for statement in jsondecode(limit.policy).Statement : statement
         if contains(flatten([statement.Action]), "iam:AttachRolePolicy") && can(statement.Condition[statement.Effect == "Allow" ? "ArnLike" : "ArnNotLike"]["iam:PolicyARN"]) && try(statement.Condition[statement.Effect == "Allow" ? "ArnLike" : "ArnNotLike"]["iam:PolicyARN"][0], "") == "arn:aws:iam::111111111111:policy/nt-dev-*"
-      ]) == 1
+      ]) == limit.statements
     ])
-    error_message = "The deploy policy and the boundary each limit by iam:PolicyARN the policies a role of the stacks gets."
+    error_message = "The deploy policy and the boundary each limit by iam:PolicyARN the policies a role of the stacks gets; the boundary once for the rotation role and once for every other role."
   }
 }
 

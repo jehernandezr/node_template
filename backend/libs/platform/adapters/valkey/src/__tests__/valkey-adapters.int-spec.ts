@@ -39,9 +39,6 @@ import { ValkeyAuthTokenProvider } from '../valkey-auth-token-provider.js';
 import { ValkeyBloomFilter } from '../valkey-bloom-filter.js';
 import { ValkeyCache } from '../valkey-cache.js';
 import { ValkeyClientFactory } from '../valkey-client-factory.js';
-import type { ValkeyConnectionOptions } from '../valkey-connection-options.js';
-import { ValkeyConnectionResolver } from '../valkey-connection-resolver.js';
-import type { ValkeyConnectionSettings } from '../valkey-connection-settings.js';
 import { ValkeyHealthIndicator } from '../valkey-health-indicator.js';
 import { ValkeyJobLock } from '../valkey-job-lock.js';
 import { ValkeyKeyspace } from '../valkey-keyspace.js';
@@ -51,6 +48,7 @@ import { ValkeySubscriberSource } from '../valkey-subscriber-source.js';
 import { ValkeyAuthMode } from '../valkey-auth-mode.enum.js';
 import { valkeyConfigSchema } from '../valkey.config.js';
 import {
+  PlainTextConnectionResolver,
   PollUntil,
   ServerClock,
   ValkeyExecutors,
@@ -120,25 +118,10 @@ runtime.describeIfAvailable('Valkey adapters against a real server', () => {
       }
     }
 
-    class PlainTextResolver extends ValkeyConnectionResolver {
-      override resolve(
-        ...args: Parameters<ValkeyConnectionResolver['resolve']>
-      ): ValkeyConnectionSettings {
-        const resolved = super.resolve(...args);
-        return {
-          ...resolved,
-          connection: {
-            ...resolved.connection,
-            tls: false,
-          } as ValkeyConnectionOptions,
-        };
-      }
-    }
-
     it('authenticates each reconnection with the token of that moment', async () => {
       const provider = new RotatingPassword();
       const client = await new ValkeyClientFactory(
-        new PlainTextResolver(),
+        new PlainTextConnectionResolver(),
         valkeyConfigSchema.parse({
           VALKEY_HOST: server.host,
           VALKEY_PORT: String(server.port),
@@ -149,6 +132,7 @@ runtime.describeIfAvailable('Valkey adapters against a real server', () => {
         }),
         { commandTimeoutMs: 5_000 },
         provider,
+        new SystemClock(),
       ).create();
       client.on('error', () => undefined);
       try {

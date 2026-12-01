@@ -1,4 +1,5 @@
 import {
+  ApiKeyEnvironment,
   AuthStateKey,
   CachedAuthStateReader,
   RevocationReason,
@@ -13,6 +14,7 @@ import { ContainerRuntime, FixedClock } from '@platform/kernel/test-utils';
 import { AuthValkeyUsers } from './utils/auth-valkey-users.js';
 import { UserConnectionOpener } from './utils/user-connection-opener.js';
 import {
+  ConnectionCutRunner,
   PollUntil,
   ValkeyExecutors,
   ValkeyTestServer,
@@ -157,6 +159,31 @@ runtime.describeIfAvailable('Valkey auth state against a real server', () => {
       await PollUntil.run(() => seen.includes('via-feed'), 5_000);
 
       await stop();
+    });
+  });
+
+  describe('API key entries', () => {
+    it('stores an API key entry with its lifetime even when the connection drops right after the first command', async () => {
+      const writer = new ValkeyAuthStateWriter(
+        ValkeyExecutors.over(new ConnectionCutRunner(users.writerClient())),
+        new SystemClock(),
+      );
+
+      await writer
+        .putApiKey('abcd1234', 'e'.repeat(64), {
+          apiKeyId: 'key-1',
+          serviceAccountId: 'service-1',
+          tenantId: 'tenant-1',
+          environment: ApiKeyEnvironment.Live,
+          permissions: [],
+        })
+        .catch(() => undefined);
+
+      const ttl = Number(
+        await server.superuser.call('PTTL', AuthStateKey.apiKey('abcd1234')),
+      );
+      expect(ttl).toBeGreaterThan(0);
+      expect(ttl).toBeLessThanOrEqual(ValkeyAuthStateWriter.API_KEY_TTL_MS);
     });
   });
 

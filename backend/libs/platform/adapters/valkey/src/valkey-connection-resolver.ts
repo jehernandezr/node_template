@@ -10,13 +10,14 @@ import type { ValkeySettings } from './valkey.config.js';
 /** Converts the configuration into connection data and checks what a flat schema cannot. */
 export class ValkeyConnectionResolver {
   /**
-   * Resolves the connection settings from the configuration: URL locally, host, TLS and IAM in AWS.
+   * Resolves the connection settings from the configuration: URL locally, host, TLS, IAM and the cluster mode in AWS.
    * @param settings Valkey configuration.
    * @param runtime Runtime overrides.
    * @param authToken Provider of IAM tokens.
    * @returns The connection settings.
    * @throws ConfigValidationError listing each inconsistent variable: `VALKEY_URL` and `VALKEY_HOST`
-   *   both or neither, or an IAM mode without host, user, cache name, TLS or token provider.
+   *   both or neither, a cluster without `VALKEY_HOST`, or an IAM mode without host, user, cache name, TLS or token
+   *   provider.
    */
   resolve(
     settings: ValkeySettings,
@@ -40,6 +41,14 @@ export class ValkeyConnectionResolver {
         ),
       );
     }
+    if (settings.VALKEY_CLUSTER && host === undefined) {
+      issues.push(
+        this.issue(
+          'VALKEY_CLUSTER',
+          'a cluster client is seeded with VALKEY_HOST, not VALKEY_URL',
+        ),
+      );
+    }
     const iam = settings.VALKEY_AUTH !== ValkeyAuthMode.None;
     const auth = iam ? this.iamAuth(settings, authToken, issues) : undefined;
     if (issues.length > 0 || endpoint === undefined) {
@@ -52,7 +61,7 @@ export class ValkeyConnectionResolver {
       connectTimeoutMs: runtime.connectTimeoutMs,
       commandTimeoutMs: runtime.commandTimeoutMs,
     };
-    return { connection, auth };
+    return { connection, auth, cluster: settings.VALKEY_CLUSTER };
   }
 
   /** The token identity comes from the same variables as the connection. */

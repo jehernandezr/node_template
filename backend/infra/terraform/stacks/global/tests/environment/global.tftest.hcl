@@ -86,7 +86,7 @@ run "the_pipeline_roles_have_their_trusts_deploy_policy_and_boundary" {
 
   assert {
     condition = alltrue([
-      for sid in ["DenyRoleWithoutBoundary", "DenyBoundaryRemoval", "DenyPassRoleOutsidePrefix", "DenyForeignManagedPolicy", "DenyUsersGroupsAndKeys", "DenyRoleOutsidePrefix", "DenyPolicyVersionOutsidePrefix"] :
+      for sid in ["DenyRoleWithoutBoundary", "DenyRotationRoleWithoutBoundary", "DenyBoundaryRemoval", "DenyPassRoleOutsidePrefix", "DenyRotationRolePassOutsideCloudFormation", "DenyForeignManagedPolicy", "DenyRotationRoleForeignManagedPolicy", "DenyUsersGroupsAndKeys", "DenyRoleOutsidePrefix", "DenyPolicyVersionOutsidePrefix"] :
       contains([for statement in jsondecode(module.oidc_github.boundary_policy).Statement : statement.Sid if statement.Effect == "Deny"], sid)
     ])
     error_message = "The boundary binds every role the deploy creates, keeps its boundary, passes and trusts only the environment roles, and creates no IAM user, group or key."
@@ -95,6 +95,15 @@ run "the_pipeline_roles_have_their_trusts_deploy_policy_and_boundary" {
   assert {
     condition     = one([for statement in jsondecode(module.oidc_github.boundary_policy).Statement : statement.Condition.StringNotEquals["iam:PermissionsBoundary"] if statement.Sid == "DenyRoleWithoutBoundary"]) == "arn:aws:iam::123456789012:policy/${var.name_prefix}-github-boundary"
     error_message = "The boundary requires itself on every role the deploy creates."
+  }
+
+  assert {
+    condition = alltrue([
+      for statement in jsondecode(module.oidc_github.boundary_policy).Statement :
+      try(statement.Resource, statement.NotResource) == "arn:aws:iam::123456789012:role/serverlessrepo-${var.name_prefix}-*"
+      if contains(["DenyRoleWithoutBoundary", "DenyRotationRoleWithoutBoundary", "DenyForeignManagedPolicy", "DenyRotationRoleForeignManagedPolicy"], statement.Sid)
+    ])
+    error_message = "The CloudFormation exemption of the boundary covers only the rotation role of the environment."
   }
 
   assert {

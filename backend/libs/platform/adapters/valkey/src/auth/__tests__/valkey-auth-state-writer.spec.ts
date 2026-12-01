@@ -186,8 +186,17 @@ describe('ValkeyAuthStateWriter', () => {
       await writer.putApiKey('abcd1234', HASH, PRINCIPAL);
 
       expect(runner.calls).toEqual([
-        ['HSET', ['auth:apikey:abcd1234', HASH, JSON.stringify(PRINCIPAL)]],
-        ['PEXPIRE', ['auth:apikey:abcd1234', 60_000]],
+        [
+          'EVALSHA',
+          [
+            expect.any(String),
+            1,
+            'auth:apikey:abcd1234',
+            HASH,
+            JSON.stringify(PRINCIPAL),
+            60_000,
+          ],
+        ],
       ]);
     });
 

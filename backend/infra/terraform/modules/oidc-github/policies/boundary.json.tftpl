@@ -95,7 +95,23 @@
         "iam:AttachRolePolicy",
         "iam:PutRolePermissionsBoundary"
       ],
-      "Resource": "*",
+      "NotResource": "arn:${partition}:iam::${account_id}:role/serverlessrepo-${name_prefix}-*",
+      "Condition": {
+        "StringNotEquals": {
+          "iam:PermissionsBoundary": "${boundary_arn}"
+        }
+      }
+    },
+    {
+      "Sid": "DenyRotationRoleWithoutBoundary",
+      "Effect": "Deny",
+      "Action": [
+        "iam:CreateRole",
+        "iam:PutRolePolicy",
+        "iam:AttachRolePolicy",
+        "iam:PutRolePermissionsBoundary"
+      ],
+      "Resource": "arn:${partition}:iam::${account_id}:role/serverlessrepo-${name_prefix}-*",
       "Condition": {
         "StringNotEquals": {
           "iam:PermissionsBoundary": "${boundary_arn}"
@@ -109,7 +125,18 @@
       "Sid": "DenyForeignManagedPolicy",
       "Effect": "Deny",
       "Action": "iam:AttachRolePolicy",
-      "Resource": "*",
+      "NotResource": "arn:${partition}:iam::${account_id}:role/serverlessrepo-${name_prefix}-*",
+      "Condition": {
+        "ArnNotLike": {
+          "iam:PolicyARN": ${jsonencode(attachable_policy_arns)}
+        }
+      }
+    },
+    {
+      "Sid": "DenyRotationRoleForeignManagedPolicy",
+      "Effect": "Deny",
+      "Action": "iam:AttachRolePolicy",
+      "Resource": "arn:${partition}:iam::${account_id}:role/serverlessrepo-${name_prefix}-*",
       "Condition": {
         "ArnNotLike": {
           "iam:PolicyARN": ${jsonencode(attachable_policy_arns)}
@@ -129,7 +156,16 @@
       "Sid": "DenyPassRoleOutsidePrefix",
       "Effect": "Deny",
       "Action": "iam:PassRole",
-      "NotResource": "arn:${partition}:iam::${account_id}:role/${name_prefix}-*",
+      "NotResource": [
+        "arn:${partition}:iam::${account_id}:role/${name_prefix}-*",
+        "arn:${partition}:iam::${account_id}:role/serverlessrepo-${name_prefix}-*"
+      ]
+    },
+    {
+      "Sid": "DenyRotationRolePassOutsideCloudFormation",
+      "Effect": "Deny",
+      "Action": "iam:PassRole",
+      "Resource": "arn:${partition}:iam::${account_id}:role/serverlessrepo-${name_prefix}-*",
       "Condition": {
         "ForAllValues:StringNotEquals": {
           "aws:CalledVia": "cloudformation.amazonaws.com"
@@ -143,7 +179,9 @@
         "cloudformation:CreateStack",
         "cloudformation:UpdateStack",
         "cloudformation:CreateStackSet",
-        "cloudformation:UpdateStackSet"
+        "cloudformation:UpdateStackSet",
+        "cloudformation:CreateResource",
+        "cloudformation:UpdateResource"
       ],
       "Resource": "*"
     },

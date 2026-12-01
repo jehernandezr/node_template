@@ -290,7 +290,7 @@ Verdict question 10 (lint green on `main`) is settled: `ci-ok` requires lint, an
 
 #### C1 Internal edge (ADR 0040, ADR 0046)
 
-- **Status.** Next.
+- **Status.** Merged in #58.
 - **Scope.**
   - B-01: `ApiGatewayRequestMapper` (API Gateway and Function URL events) and the HTTP middleware of `HttpApplicationSetup` delete `x-amzn-lattice-identity`. `InternalApiController` serves a request only when it entered through the Lattice translator or the Lattice target port.
   - I-02: `ContractOutputInterceptor` decides on `DEPLOY_ENVIRONMENT`: a violation fails outside `prod`, and in `prod` it is logged and counted.
@@ -304,7 +304,7 @@ Verdict question 10 (lint green on `main`) is settled: `ci-ok` requires lint, an
 
 #### C2 Deploy identity and gates (ADR 0043)
 
-- **Status.** Pending.
+- **Status.** Merged in #59.
 - **Scope.**
   - B-02: the `global` stack creates the deploy policy, limited to the environment `name_prefix` (by the environment tag where a service has no name in its ARNs). The boundary denies `iam:CreateRole`, `iam:PutRolePolicy` and `iam:AttachRolePolicy` without the boundary, denies `iam:DeleteRolePermissionsBoundary`, and limits `iam:PassRole` to roles under the prefix. `deploy_policy_arns` stays as an optional extra.
   - Sizing: the simulated deploy records the AWS actions each stack calls on apply and destroy, and writes them next to `coverage.json`. A reviewed list in the same file covers the types the emulator skips. A script test evaluates the rendered policy and boundary against both lists.
@@ -327,7 +327,7 @@ Verdict question 10 (lint green on `main`) is settled: `ci-ok` requires lint, an
 
 #### C3 Valkey cluster mode (ADR 0050, ADR 0021)
 
-- **Status.** Pending.
+- **Status.** Next.
 - **Scope.**
   - `VALKEY_CLUSTER` in the Valkey config: with `true`, an `iovalkey` `Cluster` client with TLS and a fresh IAM token on every node connection; dedicated cluster subscribers for the directory channel and the real-time fan-out.
   - An audit of every multi-key command and Lua script: one slot through a hash tag, every key passed in `KEYS`, no keyspace scan.
@@ -339,6 +339,14 @@ Verdict question 10 (lint green on `main`) is settled: `ci-ok` requires lint, an
 - **Acceptance.** The adapter integration suites pass against a three-node cluster with no `CROSSSLOT`. Every row of the ADR 0044 table passes with the cluster stopped. A test restarts one node and sees the client find the topology again and the directory subscriber receive the next notice. A token provider test sees a fresh token per node connection. A `service-base` test asserts `VALKEY_CLUSTER=true` in `dev`, `staging` and `prod`. The simulated deploy passes on the cluster.
 - **Guard.** The cluster suites in `test-int`; the simulated deploy.
 - **Real AWS.** IAM authentication, the per-service ACL and the pub/sub of the serverless cache are checked only in a real account.
+- **Result (2026-11-30).**
+  - Verify first. On the full profile, a client without cluster support on `valkey-cluster-1:6379` got `MOVED` for every key outside the slots of that node (`orders:cache:a`, `orders:ratelimit:{r}:1`, `orders:{usage}:1`, `identity:bloom:{tokens}`) and `CROSSSLOT` for a script over two untagged keys, so the cluster client was built. M-05: the integration test that cuts the connection after the first command read a TTL of -1 on the API key entry, so `putApiKey` now writes the entry and its TTL in one Lua script.
+  - Audit. Every multi-key script already kept one slot (`{rule:hash}` for the rate limiter, `{usage}` for metering, `{name}` for a Bloom filter and its rebuild key) and passed its keys in `KEYS`; no adapter scans the keyspace. The cluster suite runs every adapter contract on three primaries with no `CROSSSLOT`. iovalkey has no key positions for the Bloom module commands, so the cluster runner sends them to the node of their first argument instead of a random node that answers `MOVED`.
+  - Tokens. A node connect of iovalkey cannot wait for a token, and the slot refresher and the subscriber copy a node's options, so every connection authenticates with the newest token: one older than five minutes is renewed on read, and each node connect requests the next one. ADR 0050 records it.
+  - A cluster client queues commands and subscriptions while it has no slot map and would run them when the cluster returns, after the caller gave up, and a subscription at startup would hang the bootstrap. The factory opens it without an offline queue and returns it once its first connect ends, so both fail at once and the rows of ADR 0044 behave as on the standalone client. The cluster suite opens every client through `ValkeyClientFactory`, runs every ADR 0044 row with the cluster stopped and checks that a write refused during the outage never lands; a module test starts the auth state degraded with the cluster unreachable.
+  - Without an offline queue, a ready cluster client failed every command sent while it reconnected after the server dropped its connections (10 of 10 after `CLIENT KILL`), so each IAM reconnect or serverless scaling event would open the breaker. The runner and the cluster subscriber now hold a command until the client is ready, and send again once a command the client refused unsent on its way, all within one connect timeout from the call (a unit test refuses a dropped command unsent once that deadline passes); nothing is queued inside iovalkey. A cluster test kills the client's connections on every node and sees a burst of commands succeed with the breaker closed, and the stopped-cluster tests still refuse every command and never run it late.
+  - The simulated deploy on the full profile on the Pi passed with the services on the three-node cluster (`VALKEY_CLUSTER=true`, seeded with `valkey-cluster-1`): apply, `deploy-smoke`, the forged identity probe, the rollback, the restore drill and the destroy.
+  - C2 leftovers, each with its guard: the CloudFormation exemption of the boundary covers only `serverlessrepo-<prefix>-*` and the boundary denies the Cloud Control create and update (deploy-policy test with `AdministratorAccess`, oidc-github and `global` tftests); every `policy_arn` is a literal AWS ARN or an environment policy (deploy-policy test); a plan test keeps the cycle status in line with its result and the plan README.
 
 #### C4 TLS to the data stores (ADR 0046, ADR 0050)
 
