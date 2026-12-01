@@ -46,6 +46,7 @@ Sources: `service-base` is the shared environment of the service or the environm
 | `LOG_SAMPLE_RATE` | optional | schema default | - | - |
 | `MESSAGING_NAME_PREFIX` | required | service-base | all | dev, staging, prod |
 | `NODE_ENV` | optional | service | api, worker-identity, worker-usage | dev, staging, prod |
+| `NODE_EXTRA_CA_CERTS` | - | service-base | all | dev, staging, prod |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | - | service-base | all | dev, staging, prod |
 | `OTEL_EXPORTER_OTLP_HEADERS` | - | service-base secret | all | dev, staging, prod |
 | `OTEL_METRIC_EXPORT_INTERVAL` | optional | schema default | - | - |
@@ -127,6 +128,7 @@ Sources: `service-base` is the shared environment of the service or the environm
 | `MESSAGING_NAME_PREFIX` | required | service-base | all | dev, staging, prod |
 | `MFA_RECOVERY_BASE_HOURS` | optional | schema default | - | - |
 | `NODE_ENV` | optional | service | api, worker-access-projection, worker-auth-state, worker-billing, worker-password-resets | dev, staging, prod |
+| `NODE_EXTRA_CA_CERTS` | - | service-base | all | dev, staging, prod |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | - | service-base | all | dev, staging, prod |
 | `OTEL_EXPORTER_OTLP_HEADERS` | - | service-base secret | all | dev, staging, prod |
 | `OTEL_METRIC_EXPORT_INTERVAL` | optional | schema default | - | - |
@@ -196,6 +198,7 @@ Sources: `service-base` is the shared environment of the service or the environm
 | `LOG_SAMPLE_RATE` | optional | schema default | - | - |
 | `MESSAGING_NAME_PREFIX` | required | service-base | all | dev, staging, prod |
 | `NODE_ENV` | optional | service | api, realtime, worker-realtime-control, worker-triggers | dev, staging, prod |
+| `NODE_EXTRA_CA_CERTS` | - | service-base | all | dev, staging, prod |
 | `NOTIFICATIONS_EMAIL_PEPPER` | required | service-base secret | all | dev, staging, prod |
 | `NOTIFICATIONS_EMAIL_SENDER` | optional | service-base | all | dev, staging, prod |
 | `NOTIFICATIONS_FROM_ADDRESS` | required | service-base | all | dev, staging, prod |
@@ -270,6 +273,7 @@ Sources: `service-base` is the shared environment of the service or the environm
 | `LOG_SAMPLE_RATE` | optional | schema default | - | - |
 | `MESSAGING_NAME_PREFIX` | required | service-base | all | dev, staging, prod |
 | `NODE_ENV` | optional | service | api, worker-finance-projections, worker-projections, worker-runs | dev, staging, prod |
+| `NODE_EXTRA_CA_CERTS` | - | service-base | all | dev, staging, prod |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | - | service-base | all | dev, staging, prod |
 | `OTEL_EXPORTER_OTLP_HEADERS` | - | service-base secret | all | dev, staging, prod |
 | `OTEL_METRIC_EXPORT_INTERVAL` | optional | schema default | - | - |
@@ -339,6 +343,7 @@ Sources: `service-base` is the shared environment of the service or the environm
 | `LOG_SAMPLE_RATE` | optional | schema default | - | - |
 | `MESSAGING_NAME_PREFIX` | required | service-base | all | dev, staging, prod |
 | `NODE_ENV` | optional | service | api, worker-jobs | dev, staging, prod |
+| `NODE_EXTRA_CA_CERTS` | - | service-base | all | dev, staging, prod |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | - | service-base | all | dev, staging, prod |
 | `OTEL_EXPORTER_OTLP_HEADERS` | - | service-base secret | all | dev, staging, prod |
 | `OTEL_METRIC_EXPORT_INTERVAL` | optional | schema default | - | - |

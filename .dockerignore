@@ -1,8 +1,9 @@
-# The service image only needs the manifests that pnpm deploy reads and the built bundles.
+# The service image only needs the manifests that pnpm deploy reads, the built bundles and the RDS CA bundle.
 *
 !package.json
 !pnpm-lock.yaml
 !pnpm-workspace.yaml
 !backend/package.json
 !backend/dist/
+!backend/infra/terraform/modules/rds-postgres/lambda/db_bootstrap/rds-ca-bundle.pem
 backend/dist/**/*.map

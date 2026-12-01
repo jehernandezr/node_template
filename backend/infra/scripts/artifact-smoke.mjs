@@ -198,7 +198,8 @@ export class SmokeEnvironment {
  * Builds the ARM64 image and the Lambda package of every backend service and proves they start: inside each image
  * `node migrate.mjs all` exits 0, `node main.mjs` answers `HealthRoute.Ready` against the PostgreSQL and Valkey of
  * `backend/docker-compose.yml`, and the Lambda package holds every entry point and loads its handler in the Lambda
- * Node.js runtime image. It starts its
+ * Node.js runtime image. Node loads the RDS CA bundle of the image and of the package from the path `service-base`
+ * names in `NODE_EXTRA_CA_CERTS`. It starts its
  * own network and containers, named after `prefix`, and removes them, and the images it built, when it ends.
  */
 export class ArtifactSmoke {
@@ -212,6 +213,10 @@ export class ArtifactSmoke {
     'public.ecr.aws/lambda/nodejs:24@sha256:5f161369102f24d3b088ca52e8e83eeee55e701080ee91af858b4cb2f762b6ef';
   static PROBE_ATTEMPTS = 60;
   static PROBE_DELAY_MS = 2_000;
+  static CA_BUNDLE = 'rds-ca-bundle.pem';
+  static IMAGE_CA_BUNDLE = '/app/rds-ca-bundle.pem';
+  static LAMBDA_CA_BUNDLE = '/var/task/rds-ca-bundle.pem';
+  static CA_LOAD_FAILED = 'Ignoring extra certs';
 
   /**
    * @param {{ root: string, prefix: string, services: string[], artifacts: ServiceArtifacts,
@@ -302,7 +307,52 @@ export class ArtifactSmoke {
     this.registerShards(service);
     this.migrate(service, image, envFile);
     this.checkReady(service, image, envFile);
+    this.checkCaBundle(service, image);
     this.checkLambdaPackage(service, envFile);
+  }
+
+  /**
+   * Starts Node in the image with `NODE_EXTRA_CA_CERTS` at the RDS CA bundle, as `service-base` sets it, and requires
+   * that Node loads it.
+   * @param {string} service App name.
+   * @param {string} image Image reference.
+   */
+  checkCaBundle(service, image) {
+    const result = this.runner.run('docker', [
+      'run',
+      '--rm',
+      '-e',
+      `NODE_EXTRA_CA_CERTS=${ArtifactSmoke.IMAGE_CA_BUNDLE}`,
+      '--entrypoint',
+      'node',
+      image,
+      '-e',
+      'process.exit(0)',
+    ]);
+    ArtifactSmoke.expectCaLoaded(
+      `${service}: the image`,
+      ArtifactSmoke.IMAGE_CA_BUNDLE,
+      result,
+    );
+    this.log(`${service}: the image loads ${ArtifactSmoke.IMAGE_CA_BUNDLE}`);
+  }
+
+  /**
+   * Requires that a Node process exited 0 and loaded its extra CA certificates.
+   * @param {string} what What ran, for the error.
+   * @param {string} path The `NODE_EXTRA_CA_CERTS` it ran with.
+   * @param {import('node:child_process').SpawnSyncReturns<string>} result The process result.
+   * @throws Error when it failed or Node ignored the certificates.
+   */
+  static expectCaLoaded(what, path, result) {
+    if (
+      result.status !== 0 ||
+      result.stderr.includes(ArtifactSmoke.CA_LOAD_FAILED)
+    ) {
+      throw new Error(
+        `${what} does not load the RDS CA bundle at ${path}\n${result.stderr}`,
+      );
+    }
   }
 
   /**
@@ -413,9 +463,10 @@ export class ArtifactSmoke {
   }
 
   /**
-   * Exports the Lambda package of a service, checks that it holds every entry point and `node_modules`, and loads
-   * its handler in the Lambda Node.js runtime image, so a native addon built for the musl Node of the service image
-   * fails here as it would in Lambda. The exported package is removed once checked.
+   * Exports the Lambda package of a service, checks that it holds every entry point, `node_modules` and the RDS CA
+   * bundle, and loads its handler in the Lambda Node.js runtime image with `NODE_EXTRA_CA_CERTS` at that bundle, so a
+   * native addon built for the musl Node of the service image or a bundle Node cannot load fails here as it would in
+   * Lambda. The exported package is removed once checked.
    * @param {string} service App name.
    * @param {string} envFile Environment file of the service.
    */
@@ -434,6 +485,7 @@ export class ArtifactSmoke {
       const missing = [
         ...this.artifacts.entries(service),
         'node_modules',
+        ArtifactSmoke.CA_BUNDLE,
       ].filter((entry) => !existsSync(join(dir, entry)));
       if (missing.length > 0) {
         throw new Error(
@@ -445,6 +497,8 @@ export class ArtifactSmoke {
         '--rm',
         '--env-file',
         envFile,
+        '-e',
+        `NODE_EXTRA_CA_CERTS=${ArtifactSmoke.LAMBDA_CA_BUNDLE}`,
         '--platform',
         ArtifactSmoke.PLATFORM,
         '-v',
@@ -462,6 +516,11 @@ export class ArtifactSmoke {
           `${service}: the Lambda handler did not load\n${result.stderr}`,
         );
       }
+      ArtifactSmoke.expectCaLoaded(
+        `${service}: the Lambda package`,
+        ArtifactSmoke.LAMBDA_CA_BUNDLE,
+        result,
+      );
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
