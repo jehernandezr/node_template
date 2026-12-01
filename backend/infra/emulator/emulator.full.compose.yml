@@ -6,8 +6,9 @@
 # cluster serve TLS only, with the certificate emulator-cli.mjs creates in EMULATOR_TLS_DIR, as RDS Proxy, the
 # replicas and the serverless cache do; the Lambda containers mount its CA where NODE_EXTRA_CA_CERTS points. The
 # simulated deploy runs on it.
-# Its memory limits, with the ten service containers of the simulated deploy at 320 MB each, add up to less than the
-# 2 GB of memory and 4 GB of swap of the smallest host it runs on.
+# Its memory limits, with the 11 service containers of the simulated deploy (5 APIs,
+# 5 workers and the Lattice probe) at 320 MB each, add up to 6016 MB, less than the 2 GB of memory and 4 GB of swap
+# of the smallest host it runs on.
 
 services:
   localstack:
