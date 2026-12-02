@@ -21,6 +21,8 @@ import 'server_sent_event_reader.dart';
 /// last frame in `Last-Event-ID`: the server replays what was missed, and a
 /// frame whose id already arrived is dropped, so nothing is lost or repeated.
 /// A `session-closed` frame ends the reconnections: that session is over.
+/// [idleTimeout] without a line, the heartbeat included, also counts as a
+/// drop, so a half-open connection that never closes still reconnects.
 final class SseNotificationsStream implements NotificationsStream {
   /// Stream of notifications over server-sent events that reconnects on its own.
   SseNotificationsStream({
@@ -28,6 +30,7 @@ final class SseNotificationsStream implements NotificationsStream {
     required this._httpClient,
     this.reconnectDelay = NotificationsApi.reconnectDelay,
     this.maxReconnectDelay = NotificationsApi.maxReconnectDelay,
+    this.idleTimeout = NotificationsApi.idleTimeout,
   }) : _delay = reconnectDelay {
     _frames = StreamController<NotificationFrame>.broadcast(onListen: _start);
   }
@@ -37,6 +40,9 @@ final class SseNotificationsStream implements NotificationsStream {
 
   /// Longest wait between two reconnections.
   final Duration maxReconnectDelay;
+
+  /// Longest silence, from the request on, before the connection is dropped.
+  final Duration idleTimeout;
 
   final ApiClient _client;
   final http.Client _httpClient;
@@ -49,6 +55,7 @@ final class SseNotificationsStream implements NotificationsStream {
   bool _closed = false;
   bool _sessionClosed = false;
   Timer? _reconnect;
+  Timer? _idle;
   StreamSubscription<String>? _lines;
   Completer<void>? _connection;
 
@@ -80,7 +87,7 @@ final class SseNotificationsStream implements NotificationsStream {
   Future<void> _connectAndWatch() async {
     final reader = ServerSentEventReader();
     try {
-      final response = await _httpClient.send(await _request());
+      final response = await _send(await _request());
       if (response.statusCode != 200 || _closed) {
         unawaited(response.stream.listen(null).cancel());
       } else {
@@ -92,6 +99,24 @@ final class SseNotificationsStream implements NotificationsStream {
       return;
     }
     _retryAfterDrop(reader);
+  }
+
+  /// Waits [idleTimeout] for the headers. A response that arrives later is
+  /// released unread, and the wait ends as a dropped connection.
+  Future<http.StreamedResponse> _send(http.BaseRequest request) {
+    final pending = _httpClient.send(request);
+    return pending.timeout(
+      idleTimeout,
+      onTimeout: () {
+        unawaited(
+          pending.then(
+            (response) => response.stream.listen(null).cancel(),
+            onError: (Object _) {},
+          ),
+        );
+        throw TimeoutException(null, idleTimeout);
+      },
+    );
   }
 
   void _retryAfterDrop(ServerSentEventReader reader) {
@@ -121,11 +146,13 @@ final class SseNotificationsStream implements NotificationsStream {
   Future<void> _watch(Stream<List<int>> body, ServerSentEventReader reader) {
     final connection = Completer<void>();
     _connection = connection;
+    _resetIdle();
     _lines = body
         .transform(utf8.decoder)
         .transform(const LineSplitter())
         .listen(
           (line) {
+            _resetIdle();
             final event = reader.read(line);
             if (event != null) _dispatch(event);
           },
@@ -139,7 +166,21 @@ final class SseNotificationsStream implements NotificationsStream {
     return connection.future;
   }
 
+  void _resetIdle() {
+    _idle?.cancel();
+    _idle = Timer(idleTimeout, _dropSilentConnection);
+  }
+
+  void _dropSilentConnection() {
+    final lines = _lines;
+    _lines = null;
+    unawaited(lines?.cancel());
+    _endConnection();
+  }
+
   void _endConnection() {
+    _idle?.cancel();
+    _idle = null;
     final connection = _connection;
     _connection = null;
     if (connection != null && !connection.isCompleted) connection.complete();

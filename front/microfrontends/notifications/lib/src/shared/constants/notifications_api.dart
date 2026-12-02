@@ -14,6 +14,10 @@ abstract final class NotificationsApi {
   /// Longest wait between reconnections while the stream keeps failing.
   static const Duration maxReconnectDelay = Duration(minutes: 1);
 
+  /// Silence after which the stream counts as dropped: more than twice the
+  /// 20 s heartbeat of the server, so a half-open connection reconnects.
+  static const Duration idleTimeout = Duration(seconds: 45);
+
   /// Frame ids remembered to drop the ones a reconnection sends again.
   static const int rememberedFrames = 256;
 
