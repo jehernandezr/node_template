@@ -751,6 +751,26 @@
         }
       ]
     },
+    "budgets:ModifyBudget": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "budget",
+          "arn": "arn:${Partition}:budgets::${Account}:budget/${BudgetName}",
+          "taggable": true
+        }
+      ]
+    },
+    "budgets:ViewBudget": {
+      "requestTags": false,
+      "resources": [
+        {
+          "type": "budget",
+          "arn": "arn:${Partition}:budgets::${Account}:budget/${BudgetName}",
+          "taggable": true
+        }
+      ]
+    },
     "cloudformation:CreateChangeSet": {
       "requestTags": true,
       "resources": [
