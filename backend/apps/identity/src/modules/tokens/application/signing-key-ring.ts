@@ -1,4 +1,4 @@
-import { SigningKeyState } from './signing-key-state.enum.js';
+import { SigningKeyState } from '../domain/signing-key-state.enum.js';
 import type { SigningKey } from './signing-key.js';
 
 /** Current signing keys: signs with the active one and publishes the active one and the verification ones. */

@@ -59,7 +59,7 @@ describe('HandlerRegistry', () => {
     ]);
   });
 
-  it('returns the validation message for a payload the contract rejects, without running the handler', () => {
+  it('returns the paths and codes of the issues of a payload the contract rejects, without running the handler', () => {
     const registry = new HandlerRegistry();
     const handler = new RecordingMessageHandler();
     registry.register(TaskUpdated, handler.handle);
@@ -70,7 +70,7 @@ describe('HandlerRegistry', () => {
 
     const prepared = registry.find(TaskUpdated.type)?.prepare(envelope);
 
-    expect(prepared).toEqual(expect.stringContaining('"id"'));
+    expect(prepared).toBe('id: too_small');
     expect(handler.calls).toEqual([]);
   });
 });

@@ -32,7 +32,7 @@ Example in `references/examples.md`, section "Layers inside a service".
 
 - Group by business module, not by technical type. Inside the module, by layer. <!-- id: backend-structure.9 -->
 - A module exposes to the rest only what its `index.ts` (facades, types, tokens) and its `module.ts` (the Nest module classes other modules import) export. Everything else is private. `index.ts` never exports a Nest module: loading a facade must not load a module graph. <!-- id: backend-structure.10 -->
-- Dependency direction: `presentation` and `infrastructure` toward `application`, `application` toward `domain`, `domain` toward `@platform/kernel`. An architecture test (a lint rule or `dependency-cruiser`) checks it in CI. <!-- id: backend-structure.11 -->
+- Dependency direction: `presentation` and `infrastructure` toward `application`, `application` toward `domain`, `domain` toward `@platform/kernel` and `@contracts/*`. `check-structure.mjs` checks it in CI: `domain/` imports no other package, and `application/` takes from NestJS only `Injectable`. <!-- id: backend-structure.11 -->
 
 ## Code folders
 

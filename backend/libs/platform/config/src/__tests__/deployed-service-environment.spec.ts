@@ -41,6 +41,7 @@ describe('DeployedServiceEnvironment', () => {
     expect(environment).toMatchObject({
       SERVICE_REGION: 'us',
       AUTH_ISSUER: 'https://api.dev.example.com',
+      AUTH_JWKS_URL: 'https://api.dev.example.com/v1/auth/jwks',
       IDENTITY_REGION: 'us',
       IDENTITY_ISSUER: 'https://api.dev.example.com',
     });

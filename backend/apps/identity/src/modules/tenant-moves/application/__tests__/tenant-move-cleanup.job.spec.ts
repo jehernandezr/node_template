@@ -22,6 +22,7 @@ import { TenantMoveStatus } from '../../domain/tenant-move-status.enum.js';
 import { InMemoryTenantMoveLog } from '../../__tests__/utils/index.js';
 import { TenantMoveCleanupJob } from '../tenant-move-cleanup.job.js';
 import { TenantMoveParticipants } from '../tenant-move-participants.js';
+import { TenantMoveOptions } from '../../../../config/tenant-move-options.js';
 
 const DAY_MS = 24 * 60 * 60_000;
 const NOW = new Date('2026-11-24T10:00:00.000Z');
@@ -109,11 +110,13 @@ describe('TenantMoveCleanupJob', () => {
       clock,
       new SequentialIdGenerator(),
       logger,
-      tenantMoveConfigSchema.parse({
-        TENANT_MOVE_GRACE_DAYS: '7',
-        TENANT_MOVE_CLEANUP_PAUSE_MS: '1',
-        TENANT_MOVE_CLEANUP_MAX_ATTEMPTS: String(maxAttempts),
-      }),
+      new TenantMoveOptions(
+        tenantMoveConfigSchema.parse({
+          TENANT_MOVE_GRACE_DAYS: '7',
+          TENANT_MOVE_CLEANUP_PAUSE_MS: '1',
+          TENANT_MOVE_CLEANUP_MAX_ATTEMPTS: String(maxAttempts),
+        }),
+      ),
     );
     return { clock, handlers, job, log, logger };
   };

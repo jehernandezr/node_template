@@ -8,12 +8,16 @@ Each rule stores its id at the end of its bullet, as `<!-- id: backend-testing.2
 
 Retired ids: none.
 
+The number of `review only` rows only falls. `rule-checks.test.mjs` fails when it differs from the ceiling below, so a row that becomes `review only` needs a check first, and a row that gets a check lowers the ceiling in the same change; `baselines.test.mjs` fails when the ceiling rises above the one of the fork point.
+
+Review-only ceiling: 506.
+
 Where the checks run:
 
 - **Pre-commit**: lint-staged runs, on the staged files only, ESLint (backend rules and guards, tooling comment rules), the language check and the structure checks (`--staged`). Whole-repository checks, Nx and tests stay in CI and the workflow gate.
 - **`commit-msg`**: commitlint and the language check of the message.
 - **CI**: the `guards` job (language check, tool tests, structure checks, tooling lint, migration safety), the `contracts` job (export drift and compatibility with the base), the `nx` job (lint, typecheck, unit tests, contracts, generators), the `test-int` shards and the `coverage` job that merges their coverage; `ci-ok` requires all of them.
-- **Workflow gate**: `.claude/guards/run-gate.mjs`, which `phase-cycle.js` runs before every review.
+- **Workflow gate**: `.claude/guards/run-gate.mjs`, which `phase-cycle.js` runs before every review. It runs the steps of `.claude/guards/guard-list.mjs`, the one list of the guards: each step names the CI job that runs the same command, and `guard-gate.test.mjs` fails when that job lacks it.
 
 ## CLAUDE.md
 
@@ -359,7 +363,7 @@ Where the checks run:
 | `backend-structure.8`  | No circular dependencies between projects or between folders of a service.                                                                                        | review only                                                      |
 | `backend-structure.9`  | Group by business module, not by technical type. Inside the module, by layer.                                                                                     | review only                                                      |
 | `backend-structure.10` | A module exposes to the rest only what its `index.ts` (facades, types, tokens) and …                                                                              | lint `guards/no-module-in-index`                                 |
-| `backend-structure.11` | Dependency direction: `presentation` and `infrastructure` toward `application`, `application` toward `domain`, `domain` toward `@platform/kernel`. An …           | review only                                                      |
+| `backend-structure.11` | Dependency direction: `presentation` and `infrastructure` toward `application`, `application` toward `domain`, `domain` toward `@platform/kernel`. An …           | `check-structure.mjs` (layer imports and outer-layer paths)      |
 | `backend-structure.12` | Code goes directly in `src/`. There is no `src/lib/`.                                                                                                             | lint `layout/no-src-lib`; `check-structure.mjs`                  |
 | `backend-structure.13` | What is shared inside a service lives in `shared/{enums,constants,types,utils}`.                                                                                  | review only                                                      |
 | `backend-structure.14` | The core of a library in `libs/platform`, `libs/contracts` and `libs/shared` does not import `@nestjs/*` …                                                        | lint `layout/no-nest-outside-nest-folder`; `check-structure.mjs` |

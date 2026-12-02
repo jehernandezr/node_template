@@ -18,8 +18,8 @@ import { UserReader } from './user-reader.js';
 import { UserRegistrar } from './user-registrar.js';
 
 /**
- * Registration from the public route. Responds the same whether or not the email exists: if it already has an account, an
- * "ya tienes cuenta" email is sent instead of the verification one. The password policy is checked before
+ * Registration from the public route. Responds the same whether or not the email exists: if it already has an account, the
+ * "you already have an account" email is sent instead of the verification one. The password policy is checked before
  * looking at the email, so its error does not reveal anything either. The plan quota of the inviting tenant is also
  * checked before creating the account: if it is not enough, no user without a membership is left to block the retry.
  * If another member takes the last slot between that check and the acceptance, the account is created without a membership;

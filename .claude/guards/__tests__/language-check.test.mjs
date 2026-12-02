@@ -111,10 +111,28 @@ describe('SpanishDetector', () => {
     assert.equal(detector.isSpanish('desde = 1', { syntax: 'hash' }), false);
   });
 
-  it('keeps a closed list of fifty words, which a false positive never widens', () => {
-    assert.equal(SpanishDetector.WORDS.length, 50);
+  it('keeps a closed list of words, which a false positive never widens', () => {
+    assert.equal(SpanishDetector.WORDS.length, 56);
     assert.ok(Object.isFrozen(SpanishDetector.WORDS));
-    assert.equal(new Set(SpanishDetector.WORDS).size, 50);
+    assert.equal(new Set(SpanishDetector.WORDS).size, 56);
+  });
+
+  it('flags the two Spanish comments that once passed the check', () => {
+    const code = { syntax: 'c' };
+    assert.equal(
+      detector.isSpanish(
+        '  /** SQS no admite retrasos mayores a 15 minutos. */',
+        code,
+      ),
+      true,
+    );
+    assert.equal(
+      detector.isSpanish(
+        ' * "ya tienes cuenta" email is sent instead of the verification one.',
+        code,
+      ),
+      true,
+    );
   });
 
   it('lets a document quote a Spanish label of the interface', () => {

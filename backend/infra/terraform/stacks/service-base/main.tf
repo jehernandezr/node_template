@@ -95,7 +95,6 @@ locals {
     {
       IDENTITY_REGION = local.region_code
       IDENTITY_ISSUER = local.issuer
-      AUTH_JWKS_URL   = local.issuer == null ? null : "${local.issuer}/v1/auth/jwks"
     },
     length(var.web_origins) == 0 ? {} : {
       WEBAUTHN_ORIGINS = join(",", var.web_origins)
@@ -117,6 +116,8 @@ locals {
       REGIONS        = local.regions_json
       SERVICE_REGION = local.region_code
       AUTH_ISSUER    = local.issuer
+      # Every service verifies access tokens with the keys identity serves under the issuer of its region.
+      AUTH_JWKS_URL = local.issuer == null ? null : "${local.issuer}/v1/auth/jwks"
     },
     length(var.web_origins) == 0 ? {} : { WEB_ORIGINS = join(",", var.web_origins) },
     # Callers sign with SigV4 and the component role; Lattice verifies them and passes the caller role on.

@@ -5,6 +5,7 @@ import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { GateCommand } from '../gate-command.mjs';
 import { GuardGate } from '../guard-gate.mjs';
+import { GuardList } from '../guard-list.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../../..');
 
@@ -108,19 +109,52 @@ describe('GuardGate', () => {
     const missing = new ToolTestFiles(ROOT)
       .under('.claude')
       .filter(
-        (file) => !GuardGate.TOOL_TESTS.some((glob) => matchesGlob(file, glob)),
+        (file) => !GuardList.TOOL_TESTS.some((glob) => matchesGlob(file, glob)),
       );
-    assert.deepEqual(missing, [], 'add their folder to GuardGate.TOOL_TESTS');
+    assert.deepEqual(missing, [], 'add their folder to GuardList.TOOL_TESTS');
   });
 
-  it('gives the CI tooling-test target the same tool tests as the gate', () => {
+  it('runs the tool tests of GuardList from the CI tooling-test target', () => {
     const command = JSON.parse(
       readFileSync(join(ROOT, 'backend/package.json'), 'utf8'),
     ).nx.targets['tooling-test'].options.command;
+    assert.equal(command, 'node .claude/guards/run-tool-tests.mjs');
+  });
+
+  it('checks the contract export and the generated Dart, as code.17 needs', () => {
+    const steps = new GuardGate('/repo', 'main').steps();
+    const step = (name) => steps.find((candidate) => candidate.name === name);
+    assert.deepEqual(step('contract export').args, [
+      'nx',
+      'run',
+      'contracts-export:check',
+    ]);
     assert.deepEqual(
-      command.split(' ').filter((part) => part.endsWith('.test.mjs')),
-      GuardGate.TOOL_TESTS,
+      {
+        command: step('generated Dart contracts').command,
+        args: step('generated Dart contracts').args,
+        cwd: step('generated Dart contracts').cwd,
+      },
+      {
+        command: 'dart',
+        args: ['run', 'contracts_gen', '--check'],
+        cwd: 'front',
+      },
     );
+  });
+
+  it('runs every guard in the CI job that GuardList names', () => {
+    const ci = readFileSync(join(ROOT, '.github/workflows/ci.yml'), 'utf8');
+    const jobOf = (name) => {
+      const start = ci.indexOf(`\n  ${name}:\n`);
+      const next = ci.slice(start + 1).search(/\n  [\w-]+:\n/);
+      return next === -1 ? ci.slice(start) : ci.slice(start, start + 1 + next);
+    };
+    const missing = new GuardList('main')
+      .steps()
+      .filter((step) => !jobOf(step.ci.job).includes(step.ci.run))
+      .map((step) => `${step.name}: ${step.ci.job} lacks "${step.ci.run}"`);
+    assert.deepEqual(missing, []);
   });
 });
 

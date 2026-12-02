@@ -1,13 +1,10 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { IdentityErrorCode, IdentitySaga } from '@contracts/identity';
 import { Clock, IdGenerator, TenantId } from '@platform/kernel';
 import { ServiceRegions } from '@platform/service';
-import {
-  TenantMoveConfig,
-  TenantMoveTargets,
-  type TenantMoveSettings,
-} from '@platform/tenant-move';
+import { TenantMoveTargets } from '@platform/tenant-move';
 import { IdentitySettings } from '../../../config/identity-settings.js';
+import { TenantMoveOptions } from '../../../config/tenant-move-options.js';
 import { IdentityError } from '../../../shared/errors/identity.error.js';
 import { IdentitySagas } from '../../sagas/index.js';
 import { TenantsFacade } from '../../tenants/index.js';
@@ -47,8 +44,7 @@ export class StartTenantMove {
     private readonly ids: IdGenerator,
     private readonly clock: Clock,
     private readonly settings: IdentitySettings,
-    @Inject(TenantMoveConfig.token)
-    private readonly moveSettings: TenantMoveSettings,
+    private readonly moveSettings: TenantMoveOptions,
   ) {}
 
   /**
@@ -90,7 +86,7 @@ export class StartTenantMove {
       sagaId: launch.sagaId,
       tenantId: platformTenantId,
       requestedBy: platformTenantId,
-      deadlineMs: this.moveSettings.TENANT_MOVE_DEADLINE_MS,
+      deadlineMs: this.moveSettings.values.TENANT_MOVE_DEADLINE_MS,
       state: {
         moveId: launch.moveId,
         tenantId,

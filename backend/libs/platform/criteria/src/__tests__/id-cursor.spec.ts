@@ -11,6 +11,14 @@ describe('IdCursor', () => {
     expect(cursors.idOf(cursors.after(ID))).toBe(ID);
   });
 
+  it('writes nothing but the id into the token', () => {
+    const token = new IdCursor(new CursorCodec()).after(ID);
+
+    expect(
+      JSON.parse(Buffer.from(token, 'base64url').toString('utf8')),
+    ).toEqual({ v: [], i: ID });
+  });
+
   it('has no id for the first page', () => {
     expect(new IdCursor(new CursorCodec()).idOf(undefined)).toBeUndefined();
   });

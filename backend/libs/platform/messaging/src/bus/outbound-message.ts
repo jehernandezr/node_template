@@ -20,6 +20,7 @@ import {
   type SendOptions,
 } from './message-bus.js';
 import { MessagingErrorCode } from '../errors/messaging-error-code.enum.js';
+import { ValidationIssues } from '../errors/validation-issues.js';
 
 /** Maximum `groupId` length accepted by SNS and SQS FIFO. */
 export const MAX_GROUP_ID_LENGTH = 128;
@@ -117,7 +118,7 @@ export class OutboundMessageFactory {
     if (!parsed.success) {
       throw new MessagingError(
         MessagingErrorCode.InvalidPayload,
-        `invalid payload for "${contract.type}": ${parsed.error.message}`,
+        `invalid payload for "${contract.type}": ${ValidationIssues.describe(parsed.error)}`,
       );
     }
     const envelope = this.validator.toWire(

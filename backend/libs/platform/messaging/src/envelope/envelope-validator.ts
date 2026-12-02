@@ -3,6 +3,7 @@ import { MessagingErrorCode } from '../errors/messaging-error-code.enum.js';
 import { EnvelopeLimits } from './envelope-limits.js';
 import type { MessageEnvelope } from './message-envelope.js';
 import { messageEnvelopeSchema } from './message-envelope.schema.js';
+import { ValidationIssues } from '../errors/validation-issues.js';
 
 /** Validates the envelope against its schema and its size limits. */
 export class EnvelopeValidator {
@@ -54,7 +55,7 @@ export class EnvelopeValidator {
   validate(candidate: unknown): MessageEnvelope {
     const parsed = messageEnvelopeSchema.safeParse(candidate);
     if (!parsed.success) {
-      throw this.invalid(parsed.error.message);
+      throw this.invalid(ValidationIssues.describe(parsed.error));
     }
     return parsed.data as MessageEnvelope;
   }

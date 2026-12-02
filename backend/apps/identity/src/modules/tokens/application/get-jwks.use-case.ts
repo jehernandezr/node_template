@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { Jwks } from '@contracts/identity';
 import { JwkCodec } from '@platform/auth';
 import { UseCase } from '@platform/kernel';
-import { SigningKeyProvider } from '../domain/signing-key-provider.js';
+import { SigningKeyProvider } from './signing-key-provider.js';
 
 /** The JWKS with the active and verification public keys. */
 @Injectable()

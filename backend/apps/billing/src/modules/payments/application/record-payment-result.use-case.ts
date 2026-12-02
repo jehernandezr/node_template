@@ -8,6 +8,7 @@ import {
   type PaymentAttempt,
 } from '../domain/payment-attempt.js';
 import { PaymentAttempts } from '../domain/payment-attempts.js';
+import { PaymentStatus } from '../domain/payment-status.enum.js';
 import type { PaymentNotice, RecordedNotice } from './payments.facade.js';
 
 /**
@@ -15,8 +16,10 @@ import type { PaymentNotice, RecordedNotice } from './payments.facade.js';
  * that is due when the notice arrives: a repeated notice, or the webhook of a decline the job already recorded, does
  * not count as a new decline nor use up a retry. The attempt is the one named by `attemptId`; without it, the latest
  * one if it is still open or already has that same result, and if there is none the charge did not come from billing
- * and a new, already resolved attempt is recorded. A notice that contradicts a resolved attempt is refused and every
- * attempt stays as it was.
+ * and a new, already resolved attempt is recorded. An approval without `attemptId` is first matched by its reference:
+ * if an approved attempt of the invoice carries it, the notice is a repeat of that attempt, whichever came after it.
+ * Otherwise, if the approved latest attempt carries a different reference, the notice is another charge, recorded as
+ * the attempt after it. A notice that contradicts a resolved attempt is refused and every attempt stays as it was.
  */
 @Injectable()
 export class RecordPaymentResult {
@@ -37,6 +40,10 @@ export class RecordPaymentResult {
    */
   execute(notice: PaymentNotice): Promise<RecordedNotice> {
     return this.shard.inTenantShard(notice.tenantId, async () => {
+      const repeated = await this.approvedWithReference(notice);
+      if (repeated !== undefined) {
+        return { attempt: repeated.attempt, unmatched: false };
+      }
       const target = await this.targetOf(notice);
       if (target !== undefined && OPEN_PAYMENT_STATUSES.has(target.status)) {
         await this.attempts.resolve(target.id, notice.result);
@@ -45,10 +52,16 @@ export class RecordPaymentResult {
       if (target !== undefined && notice.attemptId !== undefined) {
         return RecordPaymentResult.matching(target, notice);
       }
+      if (
+        target !== undefined &&
+        RecordPaymentResult.anotherCharge(target, notice)
+      ) {
+        return this.recordUnmatched(notice, target.attempt + 1);
+      }
       if (target !== undefined && target.status === notice.result.status) {
         return { attempt: target.attempt, unmatched: false };
       }
-      return this.recordUnmatched(notice);
+      return this.recordUnmatched(notice, notice.nextAttempt);
     });
   }
 
@@ -70,29 +83,55 @@ export class RecordPaymentResult {
     return attempt;
   }
 
+  private async approvedWithReference(
+    notice: PaymentNotice,
+  ): Promise<PaymentAttempt | undefined> {
+    const { status, reference } = notice.result;
+    if (
+      notice.attemptId !== undefined ||
+      status !== PaymentStatus.Approved ||
+      reference === undefined
+    ) {
+      return undefined;
+    }
+    return this.attempts.findApproved(notice.invoiceId, reference);
+  }
+
   private async recordUnmatched(
     notice: PaymentNotice,
+    attempt: number,
   ): Promise<RecordedNotice> {
     const recorded = await this.attempts.reserve({
       id: this.ids.next().toString(),
       invoiceId: notice.invoiceId,
-      attempt: notice.nextAttempt,
+      attempt,
       requestedAt: this.clock.now(),
       ...notice.result,
     });
     if (recorded) {
-      return { attempt: notice.nextAttempt, unmatched: true };
+      return { attempt, unmatched: true };
     }
-    const existing = await this.attempts.find(
-      notice.invoiceId,
-      notice.nextAttempt,
-    );
+    const existing = await this.attempts.find(notice.invoiceId, attempt);
     if (existing === undefined) {
       throw new BillingError(BillingErrorCode.InvoiceInvalidState, {
-        attempt: notice.nextAttempt,
+        attempt,
       });
     }
     return RecordPaymentResult.matching(existing, notice);
+  }
+
+  private static anotherCharge(
+    latest: PaymentAttempt,
+    notice: PaymentNotice,
+  ): boolean {
+    return (
+      notice.attemptId === undefined &&
+      notice.result.status === PaymentStatus.Approved &&
+      latest.status === PaymentStatus.Approved &&
+      latest.reference !== undefined &&
+      notice.result.reference !== undefined &&
+      latest.reference !== notice.result.reference
+    );
   }
 
   private static matching(

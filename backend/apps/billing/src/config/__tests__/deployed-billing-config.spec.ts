@@ -1,6 +1,11 @@
 import { DeployEnvironment, type ConfigEnv } from '@platform/config';
 import { DeployedServiceEnvironment } from '@platform/config/test-utils';
-import { PlainDataStores } from '@platform/service/test-utils';
+import { CachePort, InMemoryCache } from '@platform/cache';
+import { SystemClock } from '@platform/kernel';
+import {
+  DeployedServiceHost,
+  PlainDataStores,
+} from '@platform/service/test-utils';
 import { PaymentProviderKind } from '../../shared/enums/payment-provider-kind.enum.js';
 import { billingConfigSchema } from '../billing.config.js';
 import { billingService } from '../../billing.service.js';
@@ -58,4 +63,28 @@ it('lets a local billing reach PostgreSQL and Valkey without TLS', () => {
       DEPLOY_ENVIRONMENT: DeployEnvironment.Local,
     }),
   ).toEqual([]);
+});
+
+describe.each(DeployedServiceEnvironment.ENVIRONMENTS)(
+  'billing platform ports with its %s values',
+  (environment) => {
+    it('starts on adapters shared by every instance', async () => {
+      await expect(
+        DeployedServiceHost.start(billingService, deployed(environment)),
+      ).resolves.toEqual([]);
+    });
+  },
+);
+
+it('refuses to start billing in staging with an in-memory cache', async () => {
+  await expect(
+    DeployedServiceHost.start(
+      billingService,
+      deployed(DeployEnvironment.Staging),
+      (builder) =>
+        builder
+          .overrideProvider(CachePort)
+          .useValue(new InMemoryCache({ clock: new SystemClock() })),
+    ),
+  ).rejects.toThrow(/staging cannot run on .*CachePort: InMemoryCache/);
 });

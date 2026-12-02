@@ -1,4 +1,4 @@
-import { TotpAlgorithm } from '../../modules/mfa/domain/totp-algorithm.js';
+import { TotpAlgorithm } from '../../modules/mfa/application/totp-algorithm.js';
 
 /** The test authenticator app: computes the current TOTP code from the base32 secret. */
 export class TotpCodes {

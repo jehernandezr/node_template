@@ -87,6 +87,31 @@ export class TypeOrmPaymentAttempts
   }
 
   /**
+   * Reads the approved invoice attempt with that reference, on the primary.
+   * @param invoiceId Invoice of the attempt.
+   * @param reference Provider reference of the charge.
+   * @returns The attempt, or `undefined` if no approved attempt carries it.
+   */
+  async findApproved(
+    invoiceId: string,
+    reference: string,
+  ): Promise<PaymentAttempt | undefined> {
+    const tenantId = this.tenantId();
+    const row = await this.readPrimary((manager) =>
+      manager.findOne(PaymentAttemptEntity, {
+        where: {
+          tenantId,
+          invoiceId,
+          reference,
+          status: PaymentStatus.Approved,
+        },
+        order: { attempt: 'ASC' },
+      }),
+    );
+    return row === null ? undefined : TypeOrmPaymentAttempts.toDomain(row);
+  }
+
+  /**
    * Reads the invoice attempt with the highest number, on the primary.
    * @param invoiceId Invoice of the attempts.
    * @returns The last attempt, or `undefined` if it has none.

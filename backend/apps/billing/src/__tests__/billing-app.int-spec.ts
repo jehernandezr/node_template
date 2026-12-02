@@ -628,7 +628,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
         ]);
       });
 
-      it('refuses a payment for an amount other than the total and keeps the reference of the one that matches', async () => {
+      it('refuses a payment for an amount other than the total and keeps the reference of each charge once', async () => {
         await open(TENANT_G);
         await issueOverdue(TENANT_G, 40);
         const issued = await app.get(IssueInvoice).execute(TENANT_G, today());
@@ -646,12 +646,22 @@ new ContainerRuntime(process.env).describeIfAvailable(
             currency: String(issued?.currency),
           },
         });
+        const total = {
+          amountMinor: Number(issued?.totalMinor),
+          currency: String(issued?.currency),
+        };
         const exact = await app.internal().invoke(MarkInvoicePaidOperation, {
           ...paid,
-          amount: {
-            amountMinor: Number(issued?.totalMinor),
-            currency: String(issued?.currency),
-          },
+          amount: total,
+        });
+        await app.internal().invoke(MarkInvoicePaidOperation, {
+          ...paid,
+          reference: 'gateway-9002',
+          amount: total,
+        });
+        await app.internal().invoke(MarkInvoicePaidOperation, {
+          ...paid,
+          amount: total,
         });
 
         expect(short).toMatchObject({
@@ -665,6 +675,12 @@ new ContainerRuntime(process.env).describeIfAvailable(
               attempt: 1,
               status: 'approved',
               reference: 'gateway-9001',
+              reason: null,
+            },
+            {
+              attempt: 2,
+              status: 'approved',
+              reference: 'gateway-9002',
               reason: null,
             },
           ],

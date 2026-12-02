@@ -33,6 +33,17 @@ export abstract class PaymentAttempts {
   ): Promise<PaymentAttempt | undefined>;
 
   /**
+   * Finds the approved attempt of the invoice that carries the provider reference of its charge.
+   * @param invoiceId Invoice of the attempt.
+   * @param reference Provider reference of the charge.
+   * @returns The attempt, or `undefined` if no approved attempt of the invoice carries that reference.
+   */
+  abstract findApproved(
+    invoiceId: string,
+    reference: string,
+  ): Promise<PaymentAttempt | undefined>;
+
+  /**
    * Returns the invoice attempt with the highest number: the only one that can still be open.
    * @param invoiceId Invoice of the attempts.
    * @returns The last attempt, or `undefined` if the invoice was never charged.

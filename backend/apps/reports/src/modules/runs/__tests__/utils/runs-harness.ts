@@ -22,6 +22,8 @@ import { FixedDefinitions } from './fixed-definitions.js';
 import { InMemoryResults } from './in-memory-results.js';
 import { InMemoryRuns } from './in-memory-runs.js';
 import { RecordingLogger } from './recording-logger.js';
+import { ExpireRunsJob } from '../../application/expire-runs.job.js';
+import type { ReportRunMaintenance } from '../../domain/report-run-maintenance.js';
 
 /** Entitlements whose answer the test sets. */
 export class SwitchableEntitlements extends ReportEntitlements {
@@ -99,6 +101,22 @@ export class RunsHarness {
       new FailureClassifier(),
       this.logger,
       this.settings,
+    );
+  }
+
+  /**
+   * The hourly job that expires results and fails stalled runs.
+   * @param maintenance Where the job finds the runs of every tenant.
+   * @returns The job, over this harness's runs and `ExecuteRun`.
+   */
+  expireJob(maintenance: ReportRunMaintenance): ExpireRunsJob {
+    return new ExpireRunsJob(
+      maintenance,
+      this.results,
+      this.shard,
+      this.execute(),
+      this.clock,
+      this.logger,
     );
   }
 }

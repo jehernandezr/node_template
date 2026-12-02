@@ -15,4 +15,17 @@ describe('CriteriaModule', () => {
     expect(cursors.idOf(cursors.after('last-id'))).toBe('last-id');
     await moduleRef.close();
   });
+
+  it('writes unsigned cursors that hold only the id', async () => {
+    const moduleRef = await Test.createTestingModule({
+      imports: [CriteriaModule],
+    }).compile();
+
+    const token = moduleRef.get(IdCursor).after('last-id');
+
+    expect(
+      JSON.parse(Buffer.from(token, 'base64url').toString('utf8')),
+    ).toEqual({ v: [], i: 'last-id' });
+    await moduleRef.close();
+  });
 });

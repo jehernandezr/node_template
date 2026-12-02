@@ -7,6 +7,7 @@ import type { MessageEnvelope } from '../envelope/message-envelope.js';
 import { MessagingError } from '../errors/messaging-error.js';
 import { MessagingErrorCode } from '../errors/messaging-error-code.enum.js';
 import type { MessageHandler } from './message-handler.js';
+import { ValidationIssues } from '../errors/validation-issues.js';
 
 /** Delivery whose payload passed the contract, ready to run its handler. */
 export interface PreparedDelivery {
@@ -63,7 +64,7 @@ export class HandlerRegistry {
     return {
       prepare(envelope) {
         const parsed = schema.safeParse(envelope.data);
-        if (!parsed.success) return parsed.error.message;
+        if (!parsed.success) return ValidationIssues.describe(parsed.error);
         const validated: MessageEnvelope<z.output<S>> = {
           ...envelope,
           data: parsed.data,

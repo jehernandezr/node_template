@@ -1,4 +1,4 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import type {
   TenantMoveAck,
   TenantMoveOperations,
@@ -19,11 +19,8 @@ import {
   TimerScheduler,
   type CallOutcome,
 } from '@platform/primitives';
-import {
-  TenantMoveConfig,
-  TenantMoveErrorCode,
-  type TenantMoveSettings,
-} from '@platform/tenant-move';
+import { TenantMoveErrorCode } from '@platform/tenant-move';
+import { TenantMoveOptions } from '../../../config/tenant-move-options.js';
 import { IdentityJob } from '../../../shared/enums/identity-job.enum.js';
 import type { TenantMove } from '../domain/tenant-move.js';
 import { TenantMoveLog } from '../domain/tenant-move-log.js';
@@ -62,8 +59,7 @@ export class TenantMoveCleanupJob extends ScheduledJob {
     private readonly clock: Clock,
     private readonly ids: IdGenerator,
     private readonly logger: LoggerPort,
-    @Inject(TenantMoveConfig.token)
-    private readonly settings: TenantMoveSettings,
+    private readonly settings: TenantMoveOptions,
   ) {
     super();
   }
@@ -71,7 +67,7 @@ export class TenantMoveCleanupJob extends ScheduledJob {
   override async run(context: JobContext): Promise<void> {
     const runEndsAt = this.nowMs() + TenantMoveCleanupJob.RUN_BUDGET_MS;
     const graceMs =
-      this.settings.TENANT_MOVE_GRACE_DAYS * TenantMoveCleanupJob.DAY_MS;
+      this.settings.values.TENANT_MOVE_GRACE_DAYS * TenantMoveCleanupJob.DAY_MS;
     const due = await this.log.switchedBefore(
       new Date(this.nowMs() - graceMs),
       TenantMoveCleanupJob.BATCH,
@@ -153,7 +149,7 @@ export class TenantMoveCleanupJob extends ScheduledJob {
     let outcome = await call();
     for (
       let attempt = 1;
-      attempt < this.settings.TENANT_MOVE_CLEANUP_MAX_ATTEMPTS &&
+      attempt < this.settings.values.TENANT_MOVE_CLEANUP_MAX_ATTEMPTS &&
       TenantMoveCleanupJob.roundPending(outcome) &&
       this.nowMs() < sliceEndsAt &&
       !signal.aborted;
@@ -177,7 +173,7 @@ export class TenantMoveCleanupJob extends ScheduledJob {
         resolve();
       };
       const cancel = TimerScheduler.arm(
-        this.settings.TENANT_MOVE_CLEANUP_PAUSE_MS,
+        this.settings.values.TENANT_MOVE_CLEANUP_PAUSE_MS,
         done,
       );
       signal.addEventListener('abort', done, { once: true });

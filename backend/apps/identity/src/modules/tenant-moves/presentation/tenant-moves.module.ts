@@ -1,3 +1,4 @@
+import { TenantMoveOptions } from '../../../config/tenant-move-options.js';
 import { Module } from '@nestjs/common';
 import { IdentityTenantMoveOperations } from '@contracts/identity';
 import { ConfigModule } from '@platform/config/nest';
@@ -52,6 +53,12 @@ import { UsersCoreModule } from '../../users/module.js';
       provide: TenantMoveTargets,
       useFactory: (settings: TenantMoveSettings) =>
         new TenantMoveTargets(settings.TENANT_MOVE_TARGETS),
+      inject: [TenantMoveConfig.token],
+    },
+    {
+      provide: TenantMoveOptions,
+      useFactory: (settings: TenantMoveSettings) =>
+        new TenantMoveOptions(settings),
       inject: [TenantMoveConfig.token],
     },
     StartTenantMove,
