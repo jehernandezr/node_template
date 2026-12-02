@@ -45,7 +45,7 @@
     },
     "aws_budgets_budget": {
       "coverage": "api",
-      "reason": "Moto records the budget."
+      "reason": "Moto records the budget. The emulator sets its account id (modules/budget/emulator_override.tf), which the provider skips reading from STS there."
     },
     "aws_cloudfront_distribution": {
       "coverage": "skipped",
