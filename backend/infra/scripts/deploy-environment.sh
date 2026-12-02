@@ -26,6 +26,10 @@
 # (required: where preview writes and what deploy and rollback check against), PLAN_DIR, ARTIFACTS_DIR, SMOKE=0
 # skips the suite, TF_ROOT (in a rollback, the Terraform tree of the rollback commit), DRY_RUN=1 prints every write
 # (apply, one-off task, secret, suite) instead of running it while the reads still run.
+# Steps another runtime replaces (the emulator, through backend/infra/emulator/runtime.json, ADR 0050), each unset in
+# the pipeline: ONE_OFF_TASK (a command with the arguments of run-one-off-task.sh), SERVICE_STABLE (a command that
+# gets the service and the file with its service-base outputs, instead of the ECS stability and target health check)
+# and SMOKE_BASE_URL (the origin of the suite instead of api_base_url of edge).
 set -euo pipefail
 
 # shellcheck source=pipeline-common.sh
@@ -61,6 +65,9 @@ fi
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 deploy_aws="$SCRIPTS_DIR/deploy-aws.sh"
+ONE_OFF_TASK="${ONE_OFF_TASK:-$SCRIPTS_DIR/run-one-off-task.sh}"
+SERVICE_STABLE="${SERVICE_STABLE:-wait_until_stable}"
+SMOKE_BASE_URL="${SMOKE_BASE_URL:-}"
 
 # $1: stack folder, $2: values folder. Prints terraform output -json of the applied stack.
 stack_outputs() {
@@ -200,7 +207,7 @@ wait_until_stable() {
 # $1: file with the service-base outputs, $2: output name, $3: kind, $4: service.
 run_task() {
   output_value "$1" "$2" > "$work/$4.$3.json"
-  "$SCRIPTS_DIR/run-one-off-task.sh" "$work/$4.$3.json" "$3" "$ECR_PREFIX-$4-$3" "${TF_VAR_image:?missing TF_VAR_image}"
+  "$ONE_OFF_TASK" "$work/$4.$3.json" "$3" "$ECR_PREFIX-$4-$3" "${TF_VAR_image:?missing TF_VAR_image}"
 }
 
 signing_keys_missing() {
@@ -219,9 +226,11 @@ write_smoke_account() {
 }
 
 run_smoke() {
-  local secret=$1 base_url account
-  stack_outputs edge edge > "$work/edge.json"
-  base_url="$(output_value "$work/edge.json" api_base_url)"
+  local secret=$1 base_url="$SMOKE_BASE_URL" account
+  if [[ -z "$base_url" ]]; then
+    stack_outputs edge edge > "$work/edge.json"
+    base_url="$(output_value "$work/edge.json" api_base_url)"
+  fi
   if [[ -z "$base_url" ]]; then
     log "The edge stack of $ENVIRONMENT has no api_base_url: the suite cannot run"
     exit 1
@@ -285,7 +294,7 @@ for dir in "$TF_ROOT/environments/$ENVIRONMENT/services"/*/; do
   if ((SERVICES_ONLY)); then
     plan_and_apply "services-$service" "services/$service" service "$service"
     stack_outputs service-base "services/$service/base" > "$work/$service.base.json"
-    wait_until_stable "$service" "$work/$service.base.json"
+    "$SERVICE_STABLE" "$service" "$work/$service.base.json"
     smoke_secret="${smoke_secret:-$(output_value "$work/$service.base.json" smoke_account_secret_arn)}"
     continue
   fi
@@ -297,7 +306,7 @@ for dir in "$TF_ROOT/environments/$ENVIRONMENT/services"/*/; do
   fi
   run_task "$work/$service.base.json" migrate_task migrate "$service"
   plan_and_apply "services-$service" "services/$service" service "$service"
-  wait_until_stable "$service" "$work/$service.base.json"
+  "$SERVICE_STABLE" "$service" "$work/$service.base.json"
 
   smoke_secret="${smoke_secret:-$(output_value "$work/$service.base.json" smoke_account_secret_arn)}"
   if [[ -n "$(output_value "$work/$service.base.json" seed_task)" ]]; then

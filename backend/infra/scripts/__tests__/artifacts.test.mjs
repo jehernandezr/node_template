@@ -203,6 +203,27 @@ describe('artifact scripts dry run', () => {
     );
   });
 
+  it('promote-service.sh copies the image with the command CRANE names, where the registry is not ECR', () => {
+    stubs
+      .on('aws', '^sts get-caller-identity', '222222222222\n')
+      .on('aws', '^ecr describe-images', '', 254)
+      .on('aws', '^s3api head-object', `${SHA256}\n`);
+
+    const { status, stderr, log } = stubs.run(
+      'promote-service.sh',
+      [manifestFile(), 'fixture-lambda'],
+      { ...promotion(), CRANE: '/emulator/pipeline/crane' },
+    );
+
+    assert.equal(status, 0, stderr);
+    assert.ok(
+      log.includes(
+        `+ /emulator/pipeline/crane copy 111111111111.dkr.ecr.us-east-1.amazonaws.com/fixture-dev/fixture-lambda@${DIGEST} 222222222222.dkr.ecr.us-east-1.amazonaws.com/fixture-staging/fixture-lambda:sha-abc1234`,
+      ),
+    );
+    assert.ok(!log.some((line) => line.startsWith('+ crane ')));
+  });
+
   it('promote-service.sh stops before the upload when the dev package does not match the manifest', () => {
     stubs
       .on('aws', '^sts get-caller-identity', '222222222222\n')

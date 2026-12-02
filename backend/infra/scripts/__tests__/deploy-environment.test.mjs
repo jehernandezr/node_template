@@ -672,3 +672,64 @@ describe('deploy-environment.sh dry run', () => {
     );
   });
 });
+
+describe('deploy-environment.sh with the steps another runtime replaces', () => {
+  let deploy;
+  beforeEach(() => {
+    deploy = new FixtureDeploy();
+  });
+  afterEach(() => deploy.stubs.remove());
+
+  it('runs the one-off tasks, the stability check and the suite through the commands it is given', () => {
+    deploy.withDefaults().writePreview(deploy.allLabels());
+    const replacement = join(deploy.stubs.dir, 'bin', 'crane');
+
+    const { status, stderr, log } = deploy.run('deploy', {
+      ONE_OFF_TASK: replacement,
+      SERVICE_STABLE: replacement,
+      SMOKE_BASE_URL: 'http://127.0.0.1:18580',
+    });
+
+    assert.equal(status, 0, stderr);
+    assertInOrder(log, [
+      /^> crane \S+fixture-mixed\.migrate\.json migrate fixture-dev-fixture-mixed-migrate \S+@sha256:a+$/,
+      /^\+ terraform \S+ apply .*services-fixture-mixed\.tfplan/,
+      /^> crane fixture-mixed \S+fixture-mixed\.base\.json$/,
+      /^> crane \S+fixture-mixed\.seed\.json seed fixture-dev-fixture-mixed-seed /,
+      /^\+ pnpm nx run deploy-smoke:run with SMOKE_BASE_URL=http:\/\/127\.0\.0\.1:18580 /,
+    ]);
+    assert.deepEqual(
+      log.filter((line) =>
+        /ecs (wait|register-task-definition|run-task)|elbv2|stacks\/edge output/.test(
+          line,
+        ),
+      ),
+      [],
+    );
+  });
+
+  it('runs the replacement stability check in a rollback too', () => {
+    deploy.withDefaults();
+    deploy.writePreview(SERVICES.map((service) => `services-${service}`));
+    const replacement = join(deploy.stubs.dir, 'bin', 'crane');
+
+    const { status, stderr, log } = deploy.run('rollback', {
+      ONE_OFF_TASK: replacement,
+      SERVICE_STABLE: replacement,
+    });
+
+    assert.equal(status, 0, stderr);
+    for (const service of SERVICES) {
+      indexOf(
+        log,
+        new RegExp(`^> crane ${service} \\S+${service}\\.base\\.json$`),
+      );
+    }
+    assert.deepEqual(
+      log.filter((line) =>
+        /^> crane \S+\.json (migrate|seed|signing-keys) /.test(line),
+      ),
+      [],
+    );
+  });
+});
