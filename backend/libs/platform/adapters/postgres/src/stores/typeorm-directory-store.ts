@@ -28,7 +28,8 @@ import { PlacementValidator } from './placement.validator.js';
  * in a single transaction. It takes with `SELECT ... FOR UPDATE` the row of each target shard in `shard_locks` (creating it
  * if missing, in order to avoid deadlocks) and the tenant row; with the locks held it rereads the directory and
  * checks version and exclusivity. `register` is the insert-only registration of the migrate entry: it never changes a
- * stored instance.
+ * stored instance. `getPlacement` and `getInstance` read the replica and, on a miss, the primary: the replica may not
+ * hold yet a row the primary just committed, and a miss there would report a new tenant or shard as unknown.
  */
 export class TypeOrmDirectoryStore
   implements DirectoryStore, DirectoryWriter, ShardInstanceRegistry
@@ -40,14 +41,14 @@ export class TypeOrmDirectoryStore
   ) {}
 
   async getPlacement(tenantId: string): Promise<TenantPlacement | undefined> {
-    const entity = await this.read((manager) =>
+    const entity = await this.readCommitted((manager) =>
       manager.findOneBy(ShardDirectoryEntity, { tenantId }),
     );
     return entity === null ? undefined : PlacementMapper.toPlacement(entity);
   }
 
   async getInstance(logicalShard: string): Promise<string | undefined> {
-    const entity = await this.read((manager) =>
+    const entity = await this.readCommitted((manager) =>
       manager.findOneBy(ShardInstanceEntity, { logicalShard }),
     );
     return entity === null ? undefined : entity.instance;
@@ -218,6 +219,19 @@ export class TypeOrmDirectoryStore
             : ShardRegistrationOutcome.Conflict,
       };
     });
+  }
+
+  /**
+   * A row the replica lacks may be one the primary committed a moment ago, such as the placement of a tenant being
+   * created, so a miss is read again from the primary before it counts as absent.
+   */
+  private async readCommitted<T>(
+    fn: (manager: EntityManager) => Promise<T | null>,
+  ): Promise<T | null> {
+    const row = await this.read(fn);
+    return row === null && this.options.readPrimary !== true
+      ? this.catalog.readPrimary(fn)
+      : row;
   }
 
   private read<T>(fn: (manager: EntityManager) => Promise<T>): Promise<T> {

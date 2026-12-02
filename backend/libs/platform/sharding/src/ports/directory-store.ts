@@ -4,7 +4,8 @@ import type { TenantPlacement } from '../model/tenant-placement.js';
  * Source of truth for tenant placements and for the instances of the
  * logical shards (the catalog). Read side: `ShardRouter` queries it on
  * every cache miss. The Postgres implementation belongs to
- * `@platform/adapters-postgres`; `InMemoryDirectoryStore`, from `@platform/sharding/test-utils`, covers tests.
+ * `@platform/adapters-postgres`; `InMemoryDirectoryStore`, from `@platform/sharding/test-utils`, covers tests. A miss
+ * means the row does not exist: an adapter that reads a replica checks its primary before answering `undefined`.
  */
 export abstract class DirectoryStore {
   /**

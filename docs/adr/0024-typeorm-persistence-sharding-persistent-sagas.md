@@ -22,6 +22,7 @@ The November 14 review left `@platform/persistence` only on the `pg` driver: eac
 
 - The ports live in `@platform/kernel`: `TransactionManager`, `UnitOfWork`, `TransactionHook`, `TransactionOptions` and `IsolationLevel` in `kernel/src/ports/transaction/`, and `IdempotencyStore` with `ClaimState` in `kernel/src/ports/idempotency/`. `TypeOrmTransactionManager` implements the kernel port.
 - Reads go to the replica, except inside a transaction or with `readPrimary()`. A transaction touches a single shard: `ShardScope` with `requireScope` and the `CROSS_SHARD_TX` error enforce it.
+- The shard router reads a tenant placement and a shard instance from the catalog replica. A row the replica does not hold is read again from the primary before it counts as absent, because a tenant placed a moment ago, whose first write follows right away, may not have reached the replica yet. Without that second read the replica lag answered `PLATFORM.SHARDING.UNKNOWN_TENANT` for a tenant being created.
 - Migrations are per service, in `migrations/shard` and `migrations/catalog`. They are generated with the TypeORM CLI and applied by the `migrate` binary with `ShardedMigrationRunner` under `pg_advisory_lock`. Each migration has `up` and `down`.
 
 ### Wiring and API

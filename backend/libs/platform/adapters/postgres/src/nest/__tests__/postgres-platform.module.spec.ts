@@ -103,12 +103,12 @@ describe('PostgresPlatformModule', () => {
   });
 
   describe('without options', () => {
-    it('reads the directory from the catalog replica', async () => {
+    it('reads the directory from the catalog replica and a miss again from the primary', async () => {
       const moduleRef = await compile(PostgresPlatformModule.forRoot());
 
       await moduleRef.get(TypeOrmDirectoryStore).getPlacement(TENANT);
 
-      expect(catalog.modes).toEqual(['slave']);
+      expect(catalog.modes).toEqual(['slave', 'master']);
     });
 
     it('runs the relay pass with the default shard timeout', async () => {
