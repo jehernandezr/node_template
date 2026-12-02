@@ -3,9 +3,11 @@ import { Injectable } from '@nestjs/common';
 import {
   NotificationChannel,
   NotificationCreatedEvent,
+  type AppNotification,
 } from '@contracts/notifications';
-import { Clock, IdGenerator, TransactionManager } from '@platform/kernel';
+import { Clock, TransactionManager } from '@platform/kernel';
 import { MessageBus } from '@platform/messaging';
+import { DerivedIds } from '../../../shared/utils/derived-ids.js';
 import { InboxFacade } from '../../inbox/index.js';
 import { DeliveryPolicy, PreferencesFacade } from '../../preferences/index.js';
 import { RealtimeFacade } from '../../realtime/index.js';
@@ -21,10 +23,18 @@ import { RecipientDirectory } from '../domain/recipient-directory.js';
 import { ChannelDeliverer } from './channel-deliverer.js';
 import type { NotifyCommand } from './notify-command.js';
 
+/** What the transaction of a notification stored: its notification, or none when it was stored before. */
+interface StoredNotification {
+  readonly channels: readonly NotificationChannel[];
+  readonly notification?: AppNotification;
+}
+
 /**
  * Notifies a user. The inbox, the pending deliveries and the event are stored together in the user's
  * shard; real time, email and push go out after the commit. If the process crashes before sending,
- * the retry job finds the pending deliveries. A repeated notification returns the channels it already had.
+ * the retry job finds the pending deliveries. A repeated notification returns the channels it already had and sends
+ * nothing: the transaction locks the notification and reads its deliveries before it stores any, and each delivery id
+ * is derived from the notification and the channel, so a delivery is stored once.
  */
 @Injectable()
 export class NotifyUser {
@@ -40,7 +50,6 @@ export class NotifyUser {
     private readonly bus: MessageBus,
     private readonly shard: ShardScopes,
     private readonly transactions: TransactionManager,
-    private readonly ids: IdGenerator,
     private readonly clock: Clock,
   ) {}
 
@@ -77,33 +86,46 @@ export class NotifyUser {
     const pending = channels.map((channel) =>
       this.deliveryOf(command, channel, text, recipient.locale, now),
     );
-    const notification = await this.shard.inUserShard(command.user, () =>
-      this.transactions.runInTransaction(async () => {
-        const stored = await this.inbox.add(command.user, {
-          id: command.notificationId,
-          userId: command.user.userId,
-          type: command.type,
-          ...text,
-          locale: recipient.locale,
-          createdAt: now,
-        });
-        for (const delivery of pending) {
-          await this.deliveries.save(delivery);
-        }
-        await this.bus.publish(
-          NotificationCreatedEvent,
-          {
-            notificationId: command.notificationId,
-            tenantId: command.tenantId,
+    const stored: StoredNotification = await this.shard.inUserShard(
+      command.user,
+      () =>
+        this.transactions.runInTransaction(async () => {
+          await this.deliveries.lockNotification(command.notificationId);
+          const earlier = await this.deliveries.ofNotification(
+            command.notificationId,
+          );
+          if (earlier.length > 0) {
+            return { channels: earlier.map((delivery) => delivery.channel) };
+          }
+          const notification = await this.inbox.add(command.user, {
+            id: command.notificationId,
+            userId: command.user.userId,
             type: command.type,
-            channels: [...channels],
-            createdAt: now.toISOString(),
-          },
-          { tenantId: command.tenantId },
-        );
-        return stored;
-      }),
+            ...text,
+            locale: recipient.locale,
+            createdAt: now,
+          });
+          for (const delivery of pending) {
+            await this.deliveries.add(delivery);
+          }
+          await this.bus.publish(
+            NotificationCreatedEvent,
+            {
+              notificationId: command.notificationId,
+              tenantId: command.tenantId,
+              type: command.type,
+              channels: [...channels],
+              createdAt: now.toISOString(),
+            },
+            { tenantId: command.tenantId },
+          );
+          return { channels, notification };
+        }),
     );
+    const { notification } = stored;
+    if (notification === undefined) {
+      return stored.channels;
+    }
     await this.realtime.notification(command.user, notification);
     await this.realtime.unreadCount(
       command.user,
@@ -123,7 +145,7 @@ export class NotifyUser {
     return {
       ...text,
       locale,
-      id: this.ids.next().toString(),
+      id: DerivedIds.derive(command.notificationId, channel),
       notificationId: command.notificationId,
       userId: command.user.userId,
       homeTenantId: command.user.homeTenantId,

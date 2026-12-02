@@ -1,6 +1,6 @@
 import { NotificationType, TemplateParameter } from '@contracts/notifications';
 import type { UserRef } from '@contracts/platform';
-import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
+import { FixedClock } from '@platform/kernel/test-utils';
 import {
   InMemoryTransactionManager,
   RecordingMessageBus,
@@ -74,8 +74,6 @@ export class DispatchHarness {
     this.push,
     this.clock,
   );
-  private readonly ids = new SequentialIdGenerator();
-
   readonly notifyUser = new NotifyUser(
     this.recipients,
     this.preferences,
@@ -86,7 +84,6 @@ export class DispatchHarness {
     this.bus,
     this.shard,
     this.transactions,
-    this.ids,
     this.clock,
   );
   readonly facade = new LocalDispatchFacade(
