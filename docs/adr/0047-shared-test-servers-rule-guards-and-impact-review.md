@@ -81,8 +81,9 @@ mapping what they affect elsewhere.
   as part of the name a summary may not just repeat, and lets a summary that shows a format in a code span stand. The
   tooling config requires a JSDoc on private methods as well.
 - `.claude/guards/check-language.mjs` flags Spanish in developer text and commit messages. It matches whole words of
-  a closed list of fifty high-signal Spanish function words, and accented characters, `ñ`, `¿` and `¡`, in the
-  comments and strings of code, in docs and in commit messages. `.claude/guards/language-allowlist.json` holds the
+  a closed list of high-signal Spanish words, and accented characters, `ñ`, `¿` and `¡`, in the
+  comments and strings of code, in docs and in commit messages. A Spanish text that escaped the check adds its words
+  to the list, with a test that fails on that text. `.claude/guards/language-allowlist.json` holds the
   paths of product text (ARB files, generated localizations, email templates, notification texts, historical audits)
   and single lines, each with its reason; a false positive is fixed there, never by widening the word list in the
   same change. Single-quoted literals of tests and fake repositories are data. Commitlint rejects attribution lines.

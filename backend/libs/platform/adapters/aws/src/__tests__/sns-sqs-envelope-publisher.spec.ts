@@ -85,18 +85,31 @@ describe('SnsSqsEnvelopePublisher', () => {
     });
   });
 
-  it('caps the delay of a command at the 900 seconds of SQS', async () => {
+  it('sends a delay of exactly the 900 seconds of SQS', async () => {
     const { publisher, sqs } = setup();
 
     await publisher.publish(
       bodies.envelope(TaskClosed.type, {}),
       { kind: TargetKind.Queue, name: 'reports-work', fifo: false },
-      { delayMs: 2_000_000 },
+      { delayMs: 900_000 },
     );
 
     expect(sqs.sentOf(SendMessageCommand)[0]?.input).toMatchObject({
       DelaySeconds: 900,
     });
+  });
+
+  it('rejects a delay above the 900 seconds of SQS instead of cutting it short', async () => {
+    const { publisher, sqs } = setup();
+
+    await expect(
+      publisher.publish(
+        bodies.envelope(TaskClosed.type, {}),
+        { kind: TargetKind.Queue, name: 'reports-work', fifo: false },
+        { delayMs: 900_001 },
+      ),
+    ).rejects.toMatchObject({ code: MessagingErrorCode.InvalidOptions });
+    expect(sqs.sentOf(SendMessageCommand)).toEqual([]);
   });
 
   it('translates a failed topic publish, retryable unless the client is at fault', async () => {

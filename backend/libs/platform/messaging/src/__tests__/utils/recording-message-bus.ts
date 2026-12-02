@@ -10,6 +10,7 @@ import type {
 import type { MessageEnvelope } from '../../envelope/message-envelope.js';
 import { MessagingError } from '../../errors/messaging-error.js';
 import { MessagingErrorCode } from '../../errors/messaging-error-code.enum.js';
+import { ValidationIssues } from '../../errors/validation-issues.js';
 
 /** A message the use case left in the outbox. */
 export interface RecordedMessage {
@@ -63,7 +64,7 @@ export class RecordingMessageBus extends MessageBus {
     if (!parsed.success) {
       throw new MessagingError(
         MessagingErrorCode.InvalidPayload,
-        `invalid payload for "${type}": ${parsed.error.message}`,
+        `invalid payload for "${type}": ${ValidationIssues.describe(parsed.error)}`,
       );
     }
     this.messages.push({ type, data, tenantId: options?.tenantId });

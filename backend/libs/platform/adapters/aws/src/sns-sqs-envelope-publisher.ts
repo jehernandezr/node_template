@@ -24,7 +24,7 @@ import { AwsOperation } from './aws-operation.enum.js';
  * `EnvelopePublisher` of the outbox relay and the base of `SnsSqsMessageBus`.
  */
 export class SnsSqsEnvelopePublisher extends EnvelopePublisher {
-  /** SQS no admite retrasos mayores a 15 minutos. */
+  /** SQS accepts no per-message delay longer than 15 minutes. */
   private static readonly MAX_DELAY_SECONDS = 900;
 
   constructor(
@@ -72,10 +72,10 @@ export class SnsSqsEnvelopePublisher extends EnvelopePublisher {
       return;
     }
 
+    const delay = fifo ? undefined : this.delaySeconds(options.delayMs);
     const queueUrl = await this.names.queueUrl(
       this.names.queueName(target.name, fifo),
     );
-    const delay = fifo ? undefined : this.delaySeconds(options.delayMs);
     try {
       await this.sqs.send(
         new SendMessageCommand({
@@ -90,12 +90,20 @@ export class SnsSqsEnvelopePublisher extends EnvelopePublisher {
     }
   }
 
-  /** Per-message SQS delay, in seconds (0 to 900). */
+  /**
+   * Per-message SQS delay, in seconds (0 to 900). A longer delay breaks the contract of `MessageBus`, which rejects it
+   * when the message is built, so it fails here instead of being cut short.
+   * @throws MessagingError `InvalidOptions` if the delay is longer than 900 seconds.
+   */
   private delaySeconds(delayMs: number | undefined): number | undefined {
     if (!delayMs || delayMs <= 0) return undefined;
-    return Math.min(
-      SnsSqsEnvelopePublisher.MAX_DELAY_SECONDS,
-      Math.ceil(delayMs / 1000),
-    );
+    const seconds = Math.ceil(delayMs / 1000);
+    if (seconds > SnsSqsEnvelopePublisher.MAX_DELAY_SECONDS) {
+      throw new MessagingError(
+        MessagingErrorCode.InvalidOptions,
+        `delayMs ${delayMs} exceeds the ${SnsSqsEnvelopePublisher.MAX_DELAY_SECONDS} seconds SQS accepts`,
+      );
+    }
+    return seconds;
   }
 }

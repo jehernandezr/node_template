@@ -2,7 +2,10 @@ import assert from 'node:assert/strict';
 import { dirname, join } from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { RuleChecksDocument } from '../rule-checks-document.mjs';
+import {
+  ReviewOnlyRatchet,
+  RuleChecksDocument,
+} from '../rule-checks-document.mjs';
 import { RuleInventory } from '../rule-inventory.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../../..');
@@ -76,6 +79,13 @@ describe('docs/quality/rule-checks.md', () => {
     );
   });
 
+  it('keeps the review only rows at the recorded ceiling', () => {
+    assert.deepEqual(
+      new ReviewOnlyRatchet(RuleChecksDocument.read(DOCUMENT)).problems(),
+      [],
+    );
+  });
+
   it('gives every row a check or marks it review only', () => {
     assert.deepEqual(
       rows.filter((row) => row.check === '').map((row) => row.id),
@@ -93,6 +103,58 @@ describe('RuleChecksDocument', () => {
       ['claude.code.4', 'backend-testing.9'],
     );
     assert.deepEqual(new RuleChecksDocument('# Rule checks\n').retired(), []);
+  });
+});
+
+describe('ReviewOnlyRatchet', () => {
+  const documentOf = (ceiling, checks) =>
+    new RuleChecksDocument(
+      [
+        `Review-only ceiling: ${ceiling}.`,
+        '',
+        '| Id | Rule | Check |',
+        '| -- | ---- | ----- |',
+        ...checks.map(
+          (check, index) =>
+            `| \`sample.${index + 1}\` | Rule ${index} | ${check} |`,
+        ),
+      ].join('\n'),
+    );
+
+  it('passes while the review only rows equal the ceiling', () => {
+    assert.deepEqual(
+      new ReviewOnlyRatchet(
+        documentOf(1, ['review only', 'lint `x`']),
+      ).problems(),
+      [],
+    );
+  });
+
+  it('fails when a row becomes review only', () => {
+    assert.match(
+      new ReviewOnlyRatchet(
+        documentOf(1, ['review only', 'review only']),
+      ).problems()[0],
+      /2 rows are review only, above the ceiling of 1/,
+    );
+  });
+
+  it('asks to lower the ceiling once a row gets a check', () => {
+    assert.deepEqual(
+      new ReviewOnlyRatchet(
+        documentOf(2, ['review only', 'lint `x`']),
+      ).problems(),
+      ['1 rows are review only: lower the ceiling to 1'],
+    );
+  });
+
+  it('fails without a ceiling line', () => {
+    assert.equal(
+      new ReviewOnlyRatchet(
+        new RuleChecksDocument('# Rule checks\n'),
+      ).problems().length,
+      1,
+    );
   });
 });
 

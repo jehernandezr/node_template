@@ -13,6 +13,7 @@ import type { OutboundTarget, OutboxLease, OutboxRecord } from './outbox.js';
 import { EnvelopeLimits } from '../envelope/envelope-limits.js';
 import { type EnvelopePublisher } from './envelope-publisher.js';
 import { type OutboxStore } from './outbox-store.js';
+import { ValidationIssues } from '../errors/validation-issues.js';
 
 /** Dependencies and settings of the relay. */
 export interface OutboxRelayOptions {
@@ -237,7 +238,7 @@ export class OutboxRelay {
     if (!route.contract) return `route "${type}" has no contract`;
     const parsed = route.contract.schema.safeParse(record.envelope.data);
     if (!parsed.success) {
-      return `invalid payload for "${type}": ${parsed.error.message}`;
+      return `invalid payload for "${type}": ${ValidationIssues.describe(parsed.error)}`;
     }
     if (route.fifo && record.groupId === undefined) {
       return `"${type}" goes to a FIFO ${route.targetKind} and the record has no groupId`;

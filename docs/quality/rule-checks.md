@@ -8,6 +8,10 @@ Each rule stores its id at the end of its bullet, as `<!-- id: backend-testing.2
 
 Retired ids: none.
 
+The number of `review only` rows only falls. `rule-checks.test.mjs` fails when it differs from the ceiling below, so a row that becomes `review only` needs a check first, and a row that gets a check lowers the ceiling in the same change; `baselines.test.mjs` fails when the ceiling rises above the one of the fork point.
+
+Review-only ceiling: 506.
+
 Where the checks run:
 
 - **Pre-commit**: lint-staged runs, on the staged files only, ESLint (backend rules and guards, tooling comment rules), the language check and the structure checks (`--staged`). Whole-repository checks, Nx and tests stay in CI and the workflow gate.

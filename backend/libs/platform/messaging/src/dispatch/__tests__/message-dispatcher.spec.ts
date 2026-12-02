@@ -31,6 +31,16 @@ const GenerateReport = defineCommand({
   description: 'Test message.',
 });
 
+const ContactChanged = defineEvent({
+  type: 'identity.contact.changed.v1',
+  payload: z.strictObject({
+    email: z.string().refine((value) => value.endsWith('.test'), {
+      error: (issue) => `${String(issue.input)} is not a test address`,
+    }),
+  }),
+  description: 'Test message.',
+});
+
 const policy = new RetryPolicy(3, 100, 10_000, BackoffStrategy.None);
 
 /** Error that the platform classifier treats as transient. */
@@ -297,6 +307,25 @@ describe('MessageDispatcher', () => {
       code: MessagingErrorCode.InvalidPayload,
     });
     expect(handler.calls).toEqual([]);
+  });
+
+  it('keeps only field paths and issue codes of an invalid payload in the dead-letter error', async () => {
+    const { dispatcher } = setup();
+    dispatcher.register(ContactChanged, new RecordingMessageHandler().handle);
+
+    const result = await dispatcher.dispatch(
+      envelopeFor('identity.contact.changed.v1', {
+        email: 'person@example.com',
+        'secret-key-name': 'secret-value',
+      }),
+      { receiveCount: 1 },
+    );
+
+    expect(result).toMatchObject({
+      outcome: DispatchOutcome.DeadLetter,
+      code: MessagingErrorCode.InvalidPayload,
+      error: 'invalid data: email: custom; (root): unrecognized_keys',
+    });
   });
 
   it('dead-letters malformed envelopes', async () => {

@@ -59,6 +59,12 @@ export class SpanishDetector {
     'aqui',
     'tambien',
     'despues',
+    'admite',
+    'retrasos',
+    'mayores',
+    'minutos',
+    'tienes',
+    'cuenta',
   ]);
   static WORD_SET = new Set(SpanishDetector.WORDS);
   static SPANISH_CHARACTER = /[áéíóúñü¿¡]/i;
