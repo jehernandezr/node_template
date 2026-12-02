@@ -1,6 +1,10 @@
-# Emulator only: the provider skips reading the account id from STS on the emulator, so the budget gets the account
-# of the emulated environment from emulator_data.tf, as the provider would read it in AWS.
+# Emulator only (coverage.json): Moto answers DescribeSubscribersForNotification, which the provider reads after every
+# create of a budget with notifications, with an error, so the budget is not applied. The output names what AWS would.
 
 resource "aws_budgets_budget" "this" {
-  account_id = data.aws_caller_identity.emulator.account_id
+  count = 0
+}
+
+output "budget_name" {
+  value = "${var.name_prefix}-monthly"
 }
