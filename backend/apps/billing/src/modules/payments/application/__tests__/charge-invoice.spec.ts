@@ -1,7 +1,7 @@
+import type { ShardScope } from '@platform/persistence';
 import { UnroutedShardScopes } from '@platform/persistence/test-utils';
 import { Currency } from '@contracts/billing';
 import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
-import type { PaymentAttempts } from '../../domain/payment-attempts.js';
 import { PaymentStatus } from '../../domain/payment-status.enum.js';
 import { ApprovingPaymentProvider } from '../../../../__tests__/utils/approving-payment-provider.js';
 import {
@@ -22,18 +22,32 @@ const REQUEST = {
 class ChargeHarness {
   readonly clock = new FixedClock(new Date('2026-12-01T00:05:00.000Z'));
   readonly provider = new ApprovingPaymentProvider();
+  readonly shards = new UnroutedShardScopes();
+  readonly attempts: InMemoryPaymentAttempts;
   private readonly ids = new SequentialIdGenerator();
 
   constructor(
-    readonly attempts: PaymentAttempts = new InMemoryPaymentAttempts(),
-  ) {}
+    attemptsOf: (scope: ShardScope) => InMemoryPaymentAttempts = (scope) =>
+      new InMemoryPaymentAttempts(scope),
+  ) {
+    this.attempts = attemptsOf(this.shards.scope);
+  }
+
+  /**
+   * Runs `fn` in the shard of the tenant of the request, as the use case does.
+   * @param fn Work on the attempts.
+   * @returns What `fn` returns.
+   */
+  inTenant<T>(fn: () => Promise<T>): Promise<T> {
+    return this.shards.scopes.inTenantShard(REQUEST.tenantId, fn);
+  }
 
   /** A service replica: its own use case over the same database and the same provider. */
   replica(): ChargeInvoice {
     return new ChargeInvoice(
       this.provider,
       this.attempts,
-      UnroutedShardScopes.create(),
+      this.shards.scopes,
       this.ids,
       this.clock,
     );
@@ -43,7 +57,9 @@ class ChargeHarness {
 describe('ChargeInvoice', () => {
   describe('when the process dies between charging and recording the answer', () => {
     it('asks the provider about the open attempt on the next run instead of charging again', async () => {
-      const harness = new ChargeHarness(new CrashingAfterChargeAttempts());
+      const harness = new ChargeHarness(
+        (scope) => new CrashingAfterChargeAttempts(scope),
+      );
       await expect(harness.replica().execute(REQUEST)).rejects.toThrow(
         'process died',
       );
@@ -56,7 +72,9 @@ describe('ChargeInvoice', () => {
     });
 
     it('leaves an attempt that is still in flight to the run that asked for it', async () => {
-      const harness = new ChargeHarness(new CrashingAfterChargeAttempts());
+      const harness = new ChargeHarness(
+        (scope) => new CrashingAfterChargeAttempts(scope),
+      );
       await harness
         .replica()
         .execute(REQUEST)
@@ -106,15 +124,17 @@ describe('ChargeInvoice', () => {
   });
 
   it('charges an abandoned attempt the provider never received, with the same key', async () => {
-    const attempts = new InMemoryPaymentAttempts();
-    const harness = new ChargeHarness(attempts);
-    await attempts.reserve({
-      id: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9e09',
-      invoiceId: REQUEST.invoiceId,
-      attempt: 1,
-      status: PaymentStatus.Requested,
-      requestedAt: harness.clock.now(),
-    });
+    const harness = new ChargeHarness();
+    const { attempts } = harness;
+    await harness.inTenant(() =>
+      attempts.reserve({
+        id: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9e09',
+        invoiceId: REQUEST.invoiceId,
+        attempt: 1,
+        status: PaymentStatus.Requested,
+        requestedAt: harness.clock.now(),
+      }),
+    );
     harness.clock.advance(ChargeInvoice.ABANDONED_AFTER_MS);
 
     const result = await harness.replica().execute(REQUEST);

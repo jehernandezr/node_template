@@ -12,9 +12,10 @@ import { InMemoryPaymentAttempts } from './in-memory-payment-attempts.js';
 /** The payments module over an approving provider and attempts kept in memory, as the other modules see it. */
 export class PaymentsHarness {
   readonly provider = new ApprovingPaymentProvider();
-  readonly attempts = new InMemoryPaymentAttempts();
+  private readonly shards = new UnroutedShardScopes();
+  readonly attempts = new InMemoryPaymentAttempts(this.shards.scope);
   private readonly ids = new SequentialIdGenerator();
-  private readonly shard = UnroutedShardScopes.create();
+  private readonly shard = this.shards.scopes;
 
   constructor(private readonly clock: Clock) {}
 

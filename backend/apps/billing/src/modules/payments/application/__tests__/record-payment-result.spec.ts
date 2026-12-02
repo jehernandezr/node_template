@@ -1,3 +1,4 @@
+import type { ShardScope } from '@platform/persistence';
 import { UnroutedShardScopes } from '@platform/persistence/test-utils';
 import { BillingErrorCode } from '@contracts/billing';
 import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
@@ -8,12 +9,16 @@ import type { PaymentNotice } from '../payments.facade.js';
 import { RecordPaymentResult } from '../record-payment-result.use-case.js';
 
 const TENANT = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a01';
+const OTHER_TENANT = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a02';
 const INVOICE = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9d01';
 const REQUESTED_AT = new Date('2026-12-01T00:05:00.000Z');
 
 class JobReservingFirstAttempts extends InMemoryPaymentAttempts {
-  constructor(private readonly reservedByJob: PaymentAttempt) {
-    super();
+  constructor(
+    scope: ShardScope,
+    private readonly reservedByJob: PaymentAttempt,
+  ) {
+    super(scope);
   }
 
   override async reserve(attempt: PaymentAttempt): Promise<boolean> {
@@ -25,14 +30,20 @@ class JobReservingFirstAttempts extends InMemoryPaymentAttempts {
 }
 
 class NoticeHarness {
+  readonly shards = new UnroutedShardScopes();
+  readonly attempts: InMemoryPaymentAttempts;
+
   constructor(
-    readonly attempts: InMemoryPaymentAttempts = new InMemoryPaymentAttempts(),
-  ) {}
+    attemptsOf: (scope: ShardScope) => InMemoryPaymentAttempts = (scope) =>
+      new InMemoryPaymentAttempts(scope),
+  ) {
+    this.attempts = attemptsOf(this.shards.scope);
+  }
 
   get record(): RecordPaymentResult {
     return new RecordPaymentResult(
       this.attempts,
-      UnroutedShardScopes.create(),
+      this.shards.scopes,
       new SequentialIdGenerator(),
       new FixedClock(REQUESTED_AT),
     );
@@ -43,13 +54,19 @@ class NoticeHarness {
     status: PaymentStatus,
     id = `attempt-${String(attempt)}`,
   ): Promise<void> {
-    await this.attempts.reserve({
-      id,
-      invoiceId: INVOICE,
-      attempt,
-      status,
-      requestedAt: REQUESTED_AT,
-    });
+    await this.inTenant(() =>
+      this.attempts.reserve({
+        id,
+        invoiceId: INVOICE,
+        attempt,
+        status,
+        requestedAt: REQUESTED_AT,
+      }),
+    );
+  }
+
+  inTenant<T>(fn: () => Promise<T>): Promise<T> {
+    return this.shards.scopes.inTenantShard(TENANT, fn);
   }
 
   declined(nextAttempt: number, attemptId?: string): PaymentNotice {
@@ -155,15 +172,15 @@ describe('RecordPaymentResult', () => {
     await expect(notice).rejects.toMatchObject({
       code: BillingErrorCode.InvoiceInvalidState,
     });
-    await expect(harness.attempts.findById(INVOICE, 'second')).resolves.toEqual(
-      {
-        id: 'second',
-        invoiceId: INVOICE,
-        attempt: 2,
-        status: PaymentStatus.Requested,
-        requestedAt: REQUESTED_AT,
-      },
-    );
+    await expect(
+      harness.inTenant(() => harness.attempts.findById(INVOICE, 'second')),
+    ).resolves.toEqual({
+      id: 'second',
+      invoiceId: INVOICE,
+      attempt: 2,
+      status: PaymentStatus.Requested,
+      requestedAt: REQUESTED_AT,
+    });
     expect(harness.rows()).toEqual([
       { attempt: 1, status: PaymentStatus.Declined },
       { attempt: 2, status: PaymentStatus.Requested },
@@ -172,13 +189,14 @@ describe('RecordPaymentResult', () => {
 
   it('refuses a notice without an attempt instead of resolving the attempt the job reserved meanwhile', async () => {
     const harness = new NoticeHarness(
-      new JobReservingFirstAttempts({
-        id: 'job',
-        invoiceId: INVOICE,
-        attempt: 2,
-        status: PaymentStatus.Requested,
-        requestedAt: REQUESTED_AT,
-      }),
+      (scope) =>
+        new JobReservingFirstAttempts(scope, {
+          id: 'job',
+          invoiceId: INVOICE,
+          attempt: 2,
+          status: PaymentStatus.Requested,
+          requestedAt: REQUESTED_AT,
+        }),
     );
     await harness.anAttempt(1, PaymentStatus.Declined);
 
@@ -195,14 +213,15 @@ describe('RecordPaymentResult', () => {
 
   it('answers with the attempt another copy of the same notice recorded meanwhile', async () => {
     const harness = new NoticeHarness(
-      new JobReservingFirstAttempts({
-        id: 'copy',
-        invoiceId: INVOICE,
-        attempt: 2,
-        status: PaymentStatus.Approved,
-        requestedAt: REQUESTED_AT,
-        reference: 'gateway-late',
-      }),
+      (scope) =>
+        new JobReservingFirstAttempts(scope, {
+          id: 'copy',
+          invoiceId: INVOICE,
+          attempt: 2,
+          status: PaymentStatus.Approved,
+          requestedAt: REQUESTED_AT,
+          reference: 'gateway-late',
+        }),
     );
     await harness.anAttempt(1, PaymentStatus.Declined);
 
@@ -276,6 +295,36 @@ describe('RecordPaymentResult', () => {
     expect(harness.rows()).toEqual([
       { attempt: 1, status: PaymentStatus.Approved },
     ]);
+  });
+
+  it('answers an approval without a reference with the approved latest attempt, not as another charge', async () => {
+    const harness = new NoticeHarness();
+    await harness.record.execute(harness.approved(1, 'gateway-1'));
+
+    const notice = await harness.record.execute({
+      tenantId: TENANT,
+      invoiceId: INVOICE,
+      nextAttempt: 2,
+      result: { status: PaymentStatus.Approved },
+    });
+
+    expect(notice).toEqual({ attempt: 1, unmatched: false });
+    expect(harness.rows()).toEqual([
+      { attempt: 1, status: PaymentStatus.Approved },
+    ]);
+  });
+
+  it('does not take an approval of another tenant with the same invoice and reference as a repeat', async () => {
+    const harness = new NoticeHarness();
+    await harness.record.execute(harness.approved(1, 'gateway-1'));
+
+    const notice = await harness.record.execute({
+      ...harness.approved(1, 'gateway-1'),
+      tenantId: OTHER_TENANT,
+    });
+
+    expect(notice).toEqual({ attempt: 1, unmatched: true });
+    expect(harness.attempts.all()).toHaveLength(2);
   });
 
   it('refuses a notice for an attempt that is not one of the invoice', async () => {
