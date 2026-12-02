@@ -406,11 +406,27 @@ const deployWith = (commands, options = {}) => {
     build: options.build ?? true,
     keep: false,
     gatewayPort: '18580',
+    environment: options.environment,
   });
   return { deploy, lines, workDir };
 };
 
 describe('SimulatedDeploy', () => {
+  it('runs every command of an environment as its own emulated account', () => {
+    const commands = new FakeCommands();
+    const { deploy } = deployWith(commands, { environment: 'staging' });
+
+    deploy.secret(SECRET_ARN);
+
+    assert.equal(deploy.env.AWS_ACCESS_KEY_ID, '000000000002');
+    assert.equal(deploy.env.ENV, 'staging');
+    assert.match(
+      commands.lines().at(-1),
+      / exec -T -e AWS_ACCESS_KEY_ID=000000000002 -e AWS_SECRET_ACCESS_KEY=test localstack awslocal secretsmanager get-secret-value /,
+    );
+    assert.deepEqual(deploy.services, SERVICES);
+  });
+
   it('applies every stack in the pipeline order, the bootstrap after data and each service tasks in between', () => {
     const commands = new FakeCommands();
     const { deploy } = deployWith(commands);
@@ -455,20 +471,29 @@ describe('SimulatedDeploy', () => {
     );
   });
 
-  it('applies the data stack with one replica and every other value of dev', () => {
+  it('applies the data stack with one replica in its copy of the dev values, which win over any variable', () => {
     const commands = new FakeCommands();
-    const { deploy } = deployWith(commands);
+    const { deploy, workDir } = deployWith(commands);
 
     deploy.run();
 
-    const data = commands.calls.find((call) =>
-      call.line.endsWith('deploy-aws.sh apply data'),
+    const values = (root) =>
+      readFileSync(
+        join(
+          root,
+          'backend/infra/terraform/environments/dev/data/terraform.tfvars',
+        ),
+        'utf8',
+      );
+    assert.match(values(workDir), /^db_read_replica_count = 1$/m);
+    assert.match(values(ROOT), /^db_read_replica_count += 0$/m);
+    assert.ok(
+      commands.calls
+        .filter((call) => call.line.includes('deploy-aws.sh'))
+        .every(
+          (call) => call.options.env.TF_VAR_db_read_replica_count === undefined,
+        ),
     );
-    const messaging = commands.calls.find((call) =>
-      call.line.endsWith('deploy-aws.sh apply messaging'),
-    );
-    assert.equal(data.options.env.TF_VAR_db_read_replica_count, '1');
-    assert.equal(messaging.options.env.TF_VAR_db_read_replica_count, undefined);
   });
 
   it('hands the bootstrap handler the invocation input and the passwords of the user secrets, then removes them', () => {
@@ -1195,7 +1220,7 @@ describe('SimulatedDeploy', () => {
       if (call.line.includes('deploy-aws.sh')) {
         assert.equal(env.AWS_CONFIG_FILE, '/dev/null');
         assert.equal(env.AWS_SHARED_CREDENTIALS_FILE, '/dev/null');
-        assert.equal(env.AWS_ACCESS_KEY_ID, 'test');
+        assert.equal(env.AWS_ACCESS_KEY_ID, '000000000000');
         assert.match(env.AWS_ENDPOINT_URL_SQS, /^http:\/\/127\.0\.0\.1:/);
       }
     }
@@ -1429,8 +1454,8 @@ describe('EmulatorRuntimeEnvironment', () => {
       ...Object.keys(runtime.settings.environment),
       ...runtime.settings.removed,
       ...Object.keys(runtime.settings.hosts),
-      ...Object.values(runtime.settings.terraform).flatMap((values) =>
-        Object.keys(values),
+      ...Object.values(runtime.settings.terraform).flatMap((stacks) =>
+        Object.values(stacks).flatMap((values) => Object.keys(values)),
       ),
     ];
 

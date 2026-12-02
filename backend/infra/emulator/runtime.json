@@ -1,5 +1,10 @@
 {
-  "$comment": "What the simulated deploy changes so each service runs on the emulator network. Every other variable comes from the service-base outputs unchanged: the IAM database authentication with the owner, app and reader roles, TLS to PostgreSQL and Valkey, the shard placement, the Valkey key prefix and the OTLP headers secret. hosts maps the endpoints the data stack outputs to the containers that stand for them. terraform lists the stack variables the deploy changes from the dev values. latticeProbe is one more API container of a service that keeps the deployed internal call settings, so a forged caller identity on its container port must be refused and the same call on its Lattice target port must reach a handler (ADR 0040). lambdaConsumer moves one queue of one service from its worker to a Lambda consumer in the copy of the dev values, since dev declares none, and names the table its handler writes, so the deploy can require that the function handled its messages.",
+  "$comment": "What the simulated deploy and the staging rehearsal change so each service runs on the emulator network. Every other variable comes from the service-base outputs unchanged: the IAM database authentication with the owner, app and reader roles, TLS to PostgreSQL and Valkey, the shard placement, the Valkey key prefix and the OTLP headers secret. accounts gives each environment its emulated account: LocalStack takes a 12-digit access key as the account id, so the environments keep their IAM, secrets, queues and Lambda functions apart, as one AWS account per environment does. hosts maps the endpoints the data stack outputs to the containers that stand for them. terraform lists, per environment, the stack values the deploy changes in its copy of the values. pipeline lists the only steps of deploy-environment.sh and promote-service.sh the rehearsal replaces, each through the variable the script reads, and registry the container that stands for the ECR data plane. latticeProbe is one more API container of a service that keeps the deployed internal call settings, so a forged caller identity on its container port must be refused and the same call on its Lattice target port must reach a handler (ADR 0040). lambdaConsumer moves one queue of one service from its worker to a Lambda consumer in the copy of the dev values, since dev declares none, and names the table its handler writes, so the deploy can require that the function handled its messages.",
+  "accounts": {
+    "dev": "000000000000",
+    "staging": "000000000002",
+    "prod": "000000000003"
+  },
   "environment": {
     "AUTH_JWKS_URL": "http://identity:3000/v1/auth/jwks",
     "AWS_REGION": "us-east-1",
@@ -20,11 +25,24 @@
     "otlp": "http://openobserve:5080"
   },
   "terraform": {
-    "data": {
-      "db_read_replica_count": "1"
+    "dev": {
+      "data": {
+        "db_read_replica_count": "1"
+      },
+      "platform": {
+        "files_cors_allowed_origins": "[\"http://localhost:5173\"]"
+      }
     },
-    "platform": {
-      "files_cors_allowed_origins": "[\"http://localhost:5173\"]"
+    "staging": {
+      "global": {
+        "force_destroy_artifacts": "true"
+      },
+      "data": {
+        "db_deletion_protection": "false"
+      },
+      "platform": {
+        "alb_deletion_protection": "false"
+      }
     }
   },
   "reasons": {
@@ -42,7 +60,10 @@
     "reader_endpoints": "The streaming replica stands for every read replica.",
     "otlp": "OpenObserve answers on the emulator network instead of behind the internal load balancer; the path keeps the organization.",
     "db_read_replica_count": "dev declares no replica; one is applied so the reader role and the replica reads run.",
-    "files_cors_allowed_origins": "dev declares no files bucket; one is applied with a local origin so the bucket CORS configuration, which coverage.json marks emulated, is in an applied state."
+    "files_cors_allowed_origins": "dev declares no files bucket; one is applied with a local origin so the bucket CORS configuration, which coverage.json marks emulated, is in an applied state.",
+    "force_destroy_artifacts": "The rehearsal destroys the staging account when it ends, and its repositories and artifacts bucket hold the promoted artifacts.",
+    "db_deletion_protection": "The rehearsal destroys the staging instance when it ends; the protection stays in the values a real deploy applies.",
+    "alb_deletion_protection": "The rehearsal destroys the staging load balancers when it ends; the protection stays in the values a real deploy applies."
   },
   "latticeProbe": {
     "service": "tasks",
@@ -75,5 +96,27 @@
       "services/billing": "The service stack runs the consumer function with its event source mapping under the key service-base gives it, and drops the worker of that queue.",
       "handled": "Only the membership changes of billing-identity write billing_members, so a row there after the suite proves the handler ran."
     }
+  },
+  "pipeline": {
+    "ONE_OFF_TASK": {
+      "command": "backend/infra/emulator/pipeline/one-off-task",
+      "reason": "No ECS task runs on the emulator: the task definition run-one-off-task.sh would register runs as a container of the promoted image on the emulator network, with its secrets read from the account. Before the first one, it runs the database bootstrap the data stack would invoke, which the emulator skips (coverage.json)."
+    },
+    "SERVICE_STABLE": {
+      "command": "backend/infra/emulator/pipeline/service-stable",
+      "reason": "No ECS service or load balancer runs on the emulator: the API and one worker of each service run as containers from the task definitions the service stack registered, with the image it pins, and the check waits until the API answers ready."
+    },
+    "CRANE": {
+      "command": "backend/infra/emulator/pipeline/crane",
+      "reason": "Moto serves the ECR API but no registry: the copy goes through the registry container by digest, and Moto records the image under its tag with the same digest, so verify-artifacts.sh and artifact-manifest.sh read it as in ECR."
+    },
+    "SMOKE_BASE_URL": {
+      "reason": "CloudFront is skipped on the emulator (coverage.json): the suite reaches the services through the gateway, which routes like the edge."
+    }
+  },
+  "registry": {
+    "image": "registry:2.8.3@sha256:a3d8aaa63ed8681a604f1dea0aa03f100d5895b6a58ace528858a7b332415373",
+    "port": "15000",
+    "reason": "Moto has no ECR data plane: a registry on the emulator network holds the image of each account under <account id>/<repository>."
   }
 }

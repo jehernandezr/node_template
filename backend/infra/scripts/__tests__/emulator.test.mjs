@@ -428,7 +428,7 @@ describe('EmulatorEndpoints', () => {
     );
   });
 
-  it('overrides every aws provider of a stack, its backend and its remote states, with test credentials', () => {
+  it('overrides every aws provider of a stack, its backend and its remote states, with the credentials of the command', () => {
     const hcl = endpoints.terraformOverride({
       aliases: ['us_east_1'],
       ports: PORTS,
@@ -448,7 +448,7 @@ describe('EmulatorEndpoints', () => {
     assert.match(hcl, /remote_state_config = \{/);
     assert.match(hcl, / {4}rds = "http:\/\/127\.0\.0\.1:5050"/);
     assert.match(hcl, / {4}sqs = "http:\/\/127\.0\.0\.1:4566"/);
-    assert.equal((hcl.match(/access_key {18}= "test"/g) ?? []).length, 4);
+    assert.doesNotMatch(hcl, /access_key|secret_key/);
     assert.doesNotMatch(hcl, /profile|amazonaws\.com/);
   });
 
@@ -462,6 +462,15 @@ describe('EmulatorEndpoints', () => {
     assert.equal(env.AWS_ENDPOINT_URL_SQS, 'http://localstack:4566');
     assert.equal(env.AWS_ENDPOINT_URL_RDS, 'http://moto:5000');
     assert.equal(env.AWS_ACCESS_KEY_ID, 'test');
+  });
+
+  it('names the emulated account through the access key', () => {
+    const env = endpoints.sdkEnvironment(
+      (emulator) => endpoints.networkUrl(emulator),
+      '000000000002',
+    );
+
+    assert.equal(env.AWS_ACCESS_KEY_ID, '000000000002');
   });
 });
 
