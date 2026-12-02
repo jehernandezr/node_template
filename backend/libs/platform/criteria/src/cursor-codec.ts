@@ -11,9 +11,11 @@ import {
 } from './cursor.js';
 
 /**
- * Encodes and decodes pagination cursors as an opaque base64url token. Built once with the
- * signing secret (HMAC-SHA256, from `AppConfig`) and injected; without a secret tokens are unsigned. The signature
- * is appended to the payload before encoding, so the token keeps the contract's alphabet.
+ * Encodes and decodes pagination cursors as an opaque base64url token. `CriteriaModule` builds it without a secret,
+ * so the platform's cursors are unsigned: a cursor carries only values the caller could send as a parameter, and
+ * every page query filters by the tenant of its scope. A service that builds its own codec with a secret gets tokens
+ * signed with HMAC-SHA256, the signature appended to the payload before encoding, so the token keeps the contract's
+ * alphabet.
  */
 export class CursorCodec {
   private static readonly TOKEN = new RegExp(Pagination.cursorPattern);
