@@ -1570,7 +1570,7 @@ export class StagingRehearsal {
           '--bucket',
           bucket,
           '--query',
-          'KeyCount',
+          'length(Contents || `[]`)',
           '--output',
           'text',
         ])
