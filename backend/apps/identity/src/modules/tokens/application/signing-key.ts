@@ -1,5 +1,5 @@
 import type { KeyObject } from 'node:crypto';
-import type { SigningKeyState } from './signing-key-state.enum.js';
+import type { SigningKeyState } from '../domain/signing-key-state.enum.js';
 
 /** An identity ES256 key with its `kid` and its stage in the rotation. */
 export interface SigningKey {

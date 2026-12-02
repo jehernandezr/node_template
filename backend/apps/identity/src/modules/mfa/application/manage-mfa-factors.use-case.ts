@@ -17,7 +17,7 @@ import { SecurityAlerts } from '../../alerts/index.js';
 import { UsersFacade } from '../../users/index.js';
 import { MfaFactorRepository } from '../domain/mfa-factor-repository.js';
 import { SecretBox } from '../domain/secret-box.js';
-import { TotpAlgorithm } from '../domain/totp-algorithm.js';
+import { TotpAlgorithm } from './totp-algorithm.js';
 
 /** The user's TOTP and recovery codes. Enabling, removing and regenerating require step-up on the route. */
 @Injectable()

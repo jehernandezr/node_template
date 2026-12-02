@@ -15,6 +15,7 @@ import {
   tenantMoveConfigSchema,
 } from '@platform/tenant-move';
 import { IdentitySettings } from '../../../../config/identity-settings.js';
+import { TenantMoveOptions } from '../../../../config/tenant-move-options.js';
 import {
   RecordingParticipants,
   StaticAppConfig,
@@ -79,7 +80,9 @@ describe('StartTenantMove', () => {
       new IdentitySettings(
         new StaticAppConfig({ IDENTITY_PLATFORM_TENANT_ID: PLATFORM }),
       ),
-      tenantMoveConfigSchema.parse({ TENANT_MOVE_DEADLINE_MS: '3600000' }),
+      new TenantMoveOptions(
+        tenantMoveConfigSchema.parse({ TENANT_MOVE_DEADLINE_MS: '3600000' }),
+      ),
     );
     return { kit, log, participants, start };
   };

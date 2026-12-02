@@ -23,6 +23,13 @@ class BackendStructureCheck {
   static INFRA_IN_DOMAIN =
     /from\s+['"](@nestjs\/|typeorm|pg['"/]|@aws-sdk\/|iovalkey|express)/;
   static OUTER_LAYER = /from\s+['"](\.\.\/)+(infrastructure|presentation)\//;
+  /** Every module an import, export or dynamic import names, with what it binds. */
+  static MODULE_REFERENCE =
+    /(?:\b(?:import|export)\s+(?:type\s+)?([^'";]*?)\s*from\s*|\bimport\s*\(?\s*)['"]([^'"]+)['"]/g;
+  /** The packages `domain/` may name: the kernel and the contracts. Relative imports stay inside the service. */
+  static DOMAIN_PACKAGE = /^(@platform\/kernel|@contracts\/[\w-]+)$/;
+  /** The only NestJS import of `application/`: the decorator that marks a use case as a provider. */
+  static APPLICATION_NEST_IMPORT = /^\{\s*Injectable\s*,?\s*\}$/;
   /** Integration tests: the suffix is `.int-spec.ts`; `*.integration.spec.ts` would run as a unit test. */
   static MISNAMED_INTEGRATION_TEST = /\.integration\.spec\.ts$/;
   /** Options files are named `*-options.ts`, like every other compound name. */
@@ -257,6 +264,17 @@ class BackendStructureCheck {
           'domain/ does not import NestJS, TypeORM, pg, AWS or other infrastructure',
         );
       }
+      const foreign = /\/__tests__\//.test(file)
+        ? []
+        : this.packagesOf(text).filter(
+            ({ module }) => !BackendStructureCheck.DOMAIN_PACKAGE.test(module),
+          );
+      if (foreign.length > 0) {
+        this.add(
+          file,
+          `domain/ imports only @platform/kernel and @contracts/*, not ${foreign.map(({ module }) => module).join(', ')}`,
+        );
+      }
       if (
         /from\s+['"](\.\.\/)+application\//.test(text) ||
         BackendStructureCheck.OUTER_LAYER.test(text)
@@ -276,6 +294,22 @@ class BackendStructureCheck {
         'application/ does not depend on infrastructure/ or presentation/',
       );
     }
+    if (/\/application\//.test(file)) {
+      const nest = this.packagesOf(text).filter(
+        ({ module, bindings }) =>
+          module.startsWith('@nestjs/') &&
+          !(
+            module === '@nestjs/common' &&
+            BackendStructureCheck.APPLICATION_NEST_IMPORT.test(bindings)
+          ),
+      );
+      if (nest.length > 0) {
+        this.add(
+          file,
+          'application/ imports from NestJS only { Injectable } of @nestjs/common',
+        );
+      }
+    }
     const allowsFunctions =
       /\/(utils|__tests__|migrations)\//.test(file) ||
       /(index|\.config|main|worker|migrate|instrumentation)\.ts$/.test(file) ||
@@ -291,6 +325,13 @@ class BackendStructureCheck {
         'exports loose functions: behavior goes in classes with injected dependencies',
       );
     }
+  }
+
+  /** The packages a source names, without relative paths, each with the bindings of its statement. */
+  packagesOf(text) {
+    return [...text.matchAll(BackendStructureCheck.MODULE_REFERENCE)]
+      .map((match) => ({ bindings: (match[1] ?? '').trim(), module: match[2] }))
+      .filter(({ module }) => !module.startsWith('.'));
   }
 
   checkTree() {

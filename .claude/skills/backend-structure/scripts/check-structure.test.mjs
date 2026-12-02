@@ -328,6 +328,99 @@ describe('check-structure.mjs', () => {
     });
   });
 
+  describe('layer imports', () => {
+    const USE_CASE =
+      'backend/apps/tasks/src/modules/tasks/application/close-task.use-case.ts';
+    const DOMAIN = 'backend/apps/tasks/src/modules/tasks/domain/task.ts';
+
+    it('accepts a use case that imports only Injectable from NestJS', () => {
+      repo.write(
+        USE_CASE,
+        "import { Injectable } from '@nestjs/common';\nimport { Clock } from '@platform/kernel';\n@Injectable()\nexport class CloseTask {}\n",
+      );
+
+      assert.equal(repo.check().status, 0);
+    });
+
+    it('rejects a use case that imports Inject', () => {
+      repo.write(
+        USE_CASE,
+        "import { Inject, Injectable } from '@nestjs/common';\nexport class CloseTask {}\n",
+      );
+
+      const { status, output } = repo.check();
+
+      assert.equal(status, 1);
+      assert.match(output, /application\/ imports from NestJS only/);
+    });
+
+    it('rejects a use case that imports another NestJS package', () => {
+      repo.write(
+        USE_CASE,
+        "import type { ModuleRef } from '@nestjs/core';\nexport class CloseTask {}\n",
+      );
+
+      assert.equal(repo.check().status, 1);
+    });
+
+    it('accepts a domain file that imports the kernel, the contracts and its own folder', () => {
+      repo.write(
+        DOMAIN,
+        "import { DomainError } from '@platform/kernel';\nimport type {\n  TaskStatus,\n} from '@contracts/tasks';\nimport { TaskId } from './task-id.js';\nexport class Task {}\n",
+      );
+
+      assert.equal(repo.check().status, 0);
+    });
+
+    it('rejects a domain file that imports @platform/persistence', () => {
+      repo.write(
+        DOMAIN,
+        "import { ShardScope } from '@platform/persistence';\nexport class Task {}\n",
+      );
+
+      const { status, output } = repo.check();
+
+      assert.equal(status, 1);
+      assert.match(
+        output,
+        /domain\/ imports only @platform\/kernel and @contracts\/\*, not @platform\/persistence/,
+      );
+    });
+
+    it('rejects a domain file that imports a Node built-in', () => {
+      repo.write(
+        DOMAIN,
+        "import { createHmac } from 'node:crypto';\nexport class Task {}\n",
+      );
+
+      assert.equal(repo.check().status, 1);
+    });
+
+    it('checks only the lines added with --changed', () => {
+      repo
+        .write(
+          DOMAIN,
+          "import { randomUUID } from 'node:crypto';\nexport class Task {}\n",
+        )
+        .git('add', '.')
+        .git(
+          '-c',
+          'user.email=fixture@example.com',
+          '-c',
+          'user.name=Fixture',
+          'commit',
+          '-qm',
+          'base',
+        )
+        .write(
+          DOMAIN,
+          "import { randomUUID } from 'node:crypto';\nexport class Task {}\nexport class Other {}\n",
+        );
+
+      assert.equal(repo.check('--changed').status, 0);
+    });
+  });
+
   describe('existing placement rules', () => {
     it('rejects src/lib', () => {
       repo.write('backend/libs/platform/cache/src/lib/cache.ts');

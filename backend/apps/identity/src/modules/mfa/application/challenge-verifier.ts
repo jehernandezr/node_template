@@ -15,7 +15,7 @@ import { SecurityAlerts } from '../../alerts/index.js';
 import { ChallengeStore } from '../domain/challenge-store.js';
 import { MfaFactorRepository } from '../domain/mfa-factor-repository.js';
 import { SecretBox } from '../domain/secret-box.js';
-import { TotpAlgorithm } from '../domain/totp-algorithm.js';
+import { TotpAlgorithm } from './totp-algorithm.js';
 import { MfaMethodCatalog } from './mfa-method-catalog.js';
 import { UserFailureCap } from './user-failure-cap.js';
 

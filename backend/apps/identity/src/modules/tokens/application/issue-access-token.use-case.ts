@@ -8,7 +8,7 @@ import { AccessTokenFormat, JwtCodec, AuthStateWriter } from '@platform/auth';
 import { Clock, IdGenerator, UseCase } from '@platform/kernel';
 import { AccessFacade } from '../../access/index.js';
 import { AccessTokenInput } from '../domain/access-token-input.js';
-import { SigningKeyProvider } from '../domain/signing-key-provider.js';
+import { SigningKeyProvider } from './signing-key-provider.js';
 import { IdentitySettings } from '../../../config/identity-settings.js';
 
 /** Signed access token and when it expires. */

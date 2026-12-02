@@ -442,6 +442,7 @@ export class PlatformRuntimeModule {
     };
     if (resolveHttp !== undefined) {
       return InternalApiModule.forRootAsync({
+        imports: [ConfigModule.forFeature(AwsConfig)],
         useFactory: (
           config: AppConfig,
           clock: Clock,
