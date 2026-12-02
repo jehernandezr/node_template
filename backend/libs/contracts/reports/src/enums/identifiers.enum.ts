@@ -3,6 +3,8 @@ export enum ReportsErrorCode {
   RunNotFound = 'REPORTS.RUN.NOT_FOUND',
   RunNotReady = 'REPORTS.RUN.NOT_READY',
   RunExpired = 'REPORTS.RUN.EXPIRED',
+  RunComputationFailed = 'REPORTS.RUN.COMPUTATION_FAILED',
+  RunTimedOut = 'REPORTS.RUN.TIMED_OUT',
   TypeUnknown = 'REPORTS.TYPE.UNKNOWN',
   ParamsInvalidRange = 'REPORTS.PARAMS.INVALID_RANGE',
   ResultTooLarge = 'REPORTS.RESULT.TOO_LARGE',

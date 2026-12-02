@@ -19,3 +19,8 @@ workers = {
   usage    = { max_capacity = 4 }
   identity = { max_capacity = 4 }
 }
+
+# Alarm counters only billing writes: an approved charge on an invoice that was already paid (ADR 0031).
+alarms = {
+  counters = ["UnexpectedPayments"]
+}

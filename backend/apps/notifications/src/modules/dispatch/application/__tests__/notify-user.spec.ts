@@ -3,6 +3,7 @@ import {
   NotificationsEvent,
   NotificationType,
 } from '@contracts/notifications';
+import { DerivedIds } from '../../../../shared/utils/derived-ids.js';
 import { PushOutcome } from '../../../push/index.js';
 import { DeliveryStatus } from '../../domain/delivery.js';
 import { DeliveryRetrySchedule } from '../../domain/delivery-retry-schedule.js';
@@ -112,6 +113,41 @@ describe('NotifyUser', () => {
     expect(again).toEqual(first);
     expect(harness.email.sent).toHaveLength(1);
     expect(harness.bus.messages).toHaveLength(1);
+  });
+
+  it('sends nothing for a repeat that read no deliveries before the first call stored them', async () => {
+    const harness = new DispatchHarness();
+    const first = await harness.notifyUser.notify(harness.command());
+    harness.deliveries.staleReads = 1;
+
+    const again = await harness.notifyUser.notify(harness.command());
+
+    expect(again).toEqual(first);
+    expect(harness.deliveries.locks).toBe(2);
+    expect(harness.email.sent).toHaveLength(1);
+    expect(harness.push.sent).toHaveLength(1);
+    expect(harness.bus.messages).toHaveLength(1);
+  });
+
+  it('derives the id of each delivery from its notification and channel', async () => {
+    const harness = new DispatchHarness();
+    const command = harness.command();
+
+    await harness.notifyUser.notify(command);
+
+    expect(
+      harness.deliveries
+        .all()
+        .map((delivery) => [delivery.channel, delivery.id]),
+    ).toEqual(
+      harness.deliveries
+        .all()
+        .map((delivery) => [
+          delivery.channel,
+          DerivedIds.derive(command.notificationId, delivery.channel),
+        ]),
+    );
+    expect(harness.deliveries.all()).toHaveLength(3);
   });
 
   it('notifies nobody when identity no longer knows the user', async () => {

@@ -19,8 +19,13 @@ export class FixedTasksReport extends ReportDefinition {
     { key: 'count', header: 'Count', kind: ReportColumnKind.Integer },
   ];
   rowsToReturn: ReportRow[] = [{ cells: ['done', '3'] }];
+  /** What the next computation throws instead of returning its rows. */
+  failure: unknown;
 
   override async rows(): Promise<ReportRow[]> {
+    if (this.failure !== undefined) {
+      throw this.failure;
+    }
     return this.rowsToReturn;
   }
 }

@@ -9,6 +9,7 @@ import {
 import { In, type EntityManager } from 'typeorm';
 import {
   ReportRunMaintenance,
+  type StalledRun,
   type TenantRun,
 } from '../../domain/report-run-maintenance.js';
 import { ReportRunEntity } from './entities/report-run.entity.js';
@@ -46,6 +47,28 @@ export class TypeOrmReportRunMaintenance extends ReportRunMaintenance {
         return expired.map((row) => ({
           tenantId: row.tenantId,
           runId: row.id,
+        }));
+      }),
+    );
+    return outcome.results.flatMap((result) => result.value);
+  }
+
+  override async stalledBefore(cutoff: Date): Promise<readonly StalledRun[]> {
+    const outcome = await this.shards.run((connection) =>
+      this.maintenance.run(connection.dataSource.manager, async (manager) => {
+        const stalled = await manager
+          .createQueryBuilder(ReportRunEntity, 'run')
+          .select(['run.id', 'run.tenantId', 'run.version'])
+          .where('run.status IN (:...statuses)', {
+            statuses: [ReportRunStatus.Queued, ReportRunStatus.Running],
+          })
+          .andWhere('run.updatedAt < :cutoff', { cutoff })
+          .andWhere(TenantWriteFence.unfenced('run.tenant_id'))
+          .getMany();
+        return stalled.map((row) => ({
+          tenantId: row.tenantId,
+          runId: row.id,
+          version: row.version ?? 0,
         }));
       }),
     );

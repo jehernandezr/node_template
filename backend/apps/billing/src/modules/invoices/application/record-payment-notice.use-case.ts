@@ -1,7 +1,12 @@
 import { ShardScopes } from '@platform/persistence';
 import { Injectable } from '@nestjs/common';
-import { BillingErrorCode } from '@contracts/billing';
+import { BillingErrorCode, InvoiceStatus } from '@contracts/billing';
 import { TransactionManager } from '@platform/kernel';
+import {
+  AlarmMetric,
+  AlarmMetricsPort,
+  LoggerPort,
+} from '@platform/observability';
 import { BillingError } from '../../../shared/errors/billing.error.js';
 import {
   PaymentsFacade,
@@ -39,7 +44,8 @@ export interface FailedNotice {
  * the notice refers to and applies it to the invoice, all in one transaction with the subscription locked. The attempt
  * comes from the notice and not from the state of the invoice: a repeated notice does not count as a new decline nor
  * use up a retry. A payment for an amount other than the total, or a notice that contradicts the result already
- * recorded for its attempt, is refused without changing anything.
+ * recorded for its attempt, is refused without changing anything. An approved charge that matches no attempt of an
+ * invoice already paid is recorded and counted in the `UnexpectedPayments` alarm, because someone must refund it.
  */
 @Injectable()
 export class RecordPaymentNotice {
@@ -50,6 +56,8 @@ export class RecordPaymentNotice {
     private readonly subscriptions: SubscriptionsFacade,
     private readonly shard: ShardScopes,
     private readonly transactions: TransactionManager,
+    private readonly alarms: AlarmMetricsPort,
+    private readonly logger: LoggerPort,
   ) {}
 
   /**
@@ -66,13 +74,17 @@ export class RecordPaymentNotice {
       notice.invoiceId,
       async (invoice) => {
         invoice.assertTotal(notice.amount);
-        await this.payments.record({
+        const wasPaid = invoice.snapshot().status === InvoiceStatus.Paid;
+        const recorded = await this.payments.record({
           ...RecordPaymentNotice.attemptOf(notice, invoice),
           result: {
             status: PaymentStatus.Approved,
             reference: notice.reference,
           },
         });
+        if (wasPaid && recorded.unmatched) {
+          this.raiseUnexpectedPayment(notice);
+        }
         return this.settle.paid(
           notice.tenantId,
           notice.invoiceId,
@@ -96,7 +108,7 @@ export class RecordPaymentNotice {
       notice.tenantId,
       notice.invoiceId,
       async (invoice) => {
-        const attempt = await this.payments.record({
+        const { attempt } = await this.payments.record({
           ...RecordPaymentNotice.attemptOf(notice, invoice),
           result: {
             status: PaymentStatus.Declined,
@@ -111,6 +123,15 @@ export class RecordPaymentNotice {
         );
       },
     );
+  }
+
+  private raiseUnexpectedPayment(notice: PaidNotice): void {
+    this.alarms.count(AlarmMetric.UnexpectedPayments);
+    this.logger.error('approved charge recorded on a paid invoice', {
+      tenantId: notice.tenantId,
+      invoiceId: notice.invoiceId,
+      reference: notice.reference,
+    });
   }
 
   private static attemptOf(

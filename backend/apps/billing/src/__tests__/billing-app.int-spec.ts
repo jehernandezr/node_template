@@ -48,6 +48,8 @@ import { SettleInvoice } from '../modules/invoices/application/settle-invoice.us
 import { RendezvousInvoiceRepository } from '../modules/invoices/__tests__/utils/index.js';
 import { InvoiceRepository } from '../modules/invoices/domain/invoice.repository.js';
 import { SubscriptionsFacade } from '../modules/subscriptions/index.js';
+import { ChangePlan } from '../modules/subscriptions/application/change-plan.use-case.js';
+import { SubscriptionRepository } from '../modules/subscriptions/domain/subscription.repository.js';
 import { AdvanceDunningJob } from '../modules/subscriptions/application/advance-dunning.job.js';
 import { BillingTestApp } from './utils/index.js';
 
@@ -287,6 +289,43 @@ new ContainerRuntime(process.env).describeIfAvailable(
         limit: 5,
         used: 1,
       });
+    });
+
+    it('makes a plan change wait for a concurrent settlement of the subscription instead of failing it', async () => {
+      const owner = await app.clientOf({ userId: OWNER, tenantId: TENANT_B });
+      const plans = (await owner.get('/v1/billing/plans')).body as PlanCatalog;
+      const pro = String(plans.items.find((plan) => plan.name === 'Pro')?.id);
+      let markLocked: () => void = () => undefined;
+      const locked = new Promise<void>((resolve) => {
+        markLocked = resolve;
+      });
+      let release: () => void = () => undefined;
+      const released = new Promise<void>((resolve) => {
+        release = resolve;
+      });
+      const settlement = app.get(ShardScopes).inTenantShard(TENANT_B, () =>
+        app.get(TransactionManager).runInTransaction(async () => {
+          await app.get(SubscriptionsFacade).lock(TENANT_B);
+          markLocked();
+          await released;
+          const subscriptions = app.get(SubscriptionRepository);
+          const subscription = await subscriptions.find();
+          if (subscription !== undefined) {
+            await subscriptions.update(subscription);
+          }
+        }),
+      );
+      await locked;
+
+      const change = app.get(ChangePlan).execute(TENANT_B, pro);
+      await new Promise((resolve) => setTimeout(resolve, 500));
+      release();
+      await settlement;
+
+      await expect(change).resolves.toMatchObject({ plan: { id: pro } });
+      await expect(
+        app.rowsOf(TENANT_B, `SELECT plan_id FROM subscriptions`),
+      ).resolves.toEqual([{ plan_id: pro }]);
     });
 
     it('ends the trial, invoices the next period, falls past due, is suspended after the grace days and comes back once every failed invoice is paid', async () => {

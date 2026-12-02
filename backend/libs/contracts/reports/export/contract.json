@@ -47,6 +47,11 @@
         { "name": "RunNotFound", "value": "REPORTS.RUN.NOT_FOUND" },
         { "name": "RunNotReady", "value": "REPORTS.RUN.NOT_READY" },
         { "name": "RunExpired", "value": "REPORTS.RUN.EXPIRED" },
+        {
+          "name": "RunComputationFailed",
+          "value": "REPORTS.RUN.COMPUTATION_FAILED"
+        },
+        { "name": "RunTimedOut", "value": "REPORTS.RUN.TIMED_OUT" },
         { "name": "TypeUnknown", "value": "REPORTS.TYPE.UNKNOWN" },
         {
           "name": "ParamsInvalidRange",
@@ -823,6 +828,24 @@
         "audience": "public",
         "messageKey": "error_reports_run_expired",
         "description": "The run result expired and is no longer stored. Generate the report again."
+      },
+      {
+        "name": "RunComputationFailed",
+        "code": "REPORTS.RUN.COMPUTATION_FAILED",
+        "httpStatus": 500,
+        "retryable": false,
+        "audience": "internal",
+        "messageKey": "error_reports_run_computation_failed",
+        "description": "The report definition failed with an error a retry does not fix; the run ends failed."
+      },
+      {
+        "name": "RunTimedOut",
+        "code": "REPORTS.RUN.TIMED_OUT",
+        "httpStatus": 504,
+        "retryable": false,
+        "audience": "internal",
+        "messageKey": "error_reports_run_timed_out",
+        "description": "The run stayed queued or running past its deadline; the run ends failed."
       },
       {
         "name": "TypeUnknown",

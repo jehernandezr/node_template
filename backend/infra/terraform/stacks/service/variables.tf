@@ -151,16 +151,22 @@ variable "topology_file" {
 }
 
 variable "alarms" {
-  description = "Thresholds of the alarm catalog of the service (ADR 0046): the share of API requests answered 5xx, in percent, the p99 latency of the API, in milliseconds, and how many five-minute periods in a row each must exceed before it alarms."
+  description = "Thresholds of the alarm catalog of the service (ADR 0046): the share of API requests answered 5xx, in percent, the p99 latency of the API, in milliseconds, and how many five-minute periods in a row each must exceed before it alarms; and the alarm counters only this service writes (UnexpectedPayments for billing), each alarming on any count."
   type = object({
     error_rate_percent = optional(number, 5)
     p99_latency_ms     = optional(number, 2000)
     evaluation_periods = optional(number, 3)
+    counters           = optional(list(string), [])
   })
   default = {}
 
   validation {
     condition     = var.alarms.error_rate_percent > 0 && var.alarms.error_rate_percent <= 100 && var.alarms.p99_latency_ms > 0 && var.alarms.evaluation_periods >= 1
     error_message = "alarms needs an error rate above 0 and up to 100, a positive p99 latency and at least one evaluation period."
+  }
+
+  validation {
+    condition     = alltrue([for counter in var.alarms.counters : contains(["UnexpectedPayments"], counter)])
+    error_message = "alarms.counters names only the service alarm counters of AlarmMetric: UnexpectedPayments."
   }
 }

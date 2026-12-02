@@ -6,6 +6,11 @@ export interface TenantRun {
   readonly runId: string;
 }
 
+/** A queued or running run past its deadline, with the version it was read in. */
+export interface StalledRun extends TenantRun {
+  readonly version: number;
+}
+
 /** Maintenance of the runs of all tenants, in all shards. */
 export abstract class ReportRunMaintenance {
   /**
@@ -14,6 +19,12 @@ export abstract class ReportRunMaintenance {
    * @returns The expired runs with their tenants.
    */
   abstract expireBefore(now: Date): Promise<readonly TenantRun[]>;
+  /**
+   * Finds the queued or running runs that nothing has written since before `cutoff`, leaving out fenced tenants.
+   * @param cutoff Instant before which a pending run counts as stalled.
+   * @returns The stalled runs with their tenants and versions.
+   */
+  abstract stalledBefore(cutoff: Date): Promise<readonly StalledRun[]>;
   /**
    * Sets `replacement` as the requester of the runs the user requested.
    * @param userId User to replace.

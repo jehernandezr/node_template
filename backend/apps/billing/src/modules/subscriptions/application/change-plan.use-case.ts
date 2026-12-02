@@ -11,7 +11,10 @@ import type { SubscriptionState } from '../domain/subscription.js';
 import type { CurrentSubscription } from './current-subscription.js';
 import { SubscriptionEvents } from './subscription-events.js';
 
-/** Changes the plan of the tenant's subscription, with proration, and publishes the change and the new entitlements. */
+/**
+ * Changes the plan of the tenant's subscription, with proration, and publishes the change and the new entitlements.
+ * The subscription is locked before it is read, so a concurrent settlement or payment notice makes it wait.
+ */
 @Injectable()
 export class ChangePlan {
   constructor(
@@ -35,6 +38,7 @@ export class ChangePlan {
   execute(tenantId: string, planId: string): Promise<CurrentSubscription> {
     return this.shard.inTenantShard(tenantId, () =>
       this.transactions.runInTransaction(async () => {
+        await this.subscriptions.lock();
         const subscription = await this.subscriptions.find();
         if (subscription === undefined) {
           throw new BillingError(BillingErrorCode.SubscriptionNotFound);

@@ -86,4 +86,20 @@ describe('Money', () => {
       '{"amountMinor":5,"currency":"USD"}',
     );
   });
+
+  it.each([
+    ['189000', 189_000],
+    ['-4500', -4_500],
+    ['9007199254740991', Number.MAX_SAFE_INTEGER],
+    [BigInt(-42), -42],
+  ])('reads the stored amount %s as minor units', (stored, expected) => {
+    expect(Money.minorUnitsOf(stored)).toBe(expected);
+  });
+
+  it.each(['9007199254740992', '-9007199254740992', '12.5', 'abc'])(
+    'refuses the stored amount %s instead of rounding it',
+    (stored) => {
+      expect(() => Money.minorUnitsOf(stored)).toThrow(InvalidMoneyError);
+    },
+  );
 });

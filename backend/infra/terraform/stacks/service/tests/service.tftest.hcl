@@ -693,6 +693,41 @@ run "a_worker_without_queue_runs_exactly_one_task" {
   }
 }
 
+run "a_service_alarm_counter_alarms_on_any_count" {
+  command = plan
+
+  variables {
+    api      = { route_prefixes = ["/identity"] }
+    realtime = { path_patterns = ["/identity/socket.io/*"] }
+    workers = {
+      commands = {}
+      reports  = {}
+    }
+    alarms = { counters = ["UnexpectedPayments"] }
+  }
+
+  assert {
+    condition     = contains(output.alarm_names, "nt-dev-identity-unexpected-payments") && aws_cloudwatch_metric_alarm.counter["UnexpectedPayments"].namespace == "Platform" && aws_cloudwatch_metric_alarm.counter["UnexpectedPayments"].metric_name == "UnexpectedPayments" && aws_cloudwatch_metric_alarm.counter["UnexpectedPayments"].dimensions["Service"] == "identity" && aws_cloudwatch_metric_alarm.counter["UnexpectedPayments"].threshold == 0 && contains(aws_cloudwatch_metric_alarm.counter["UnexpectedPayments"].alarm_actions, "arn:aws:sns:us-east-1:123456789012:nt-dev-alarms")
+    error_message = "Each alarm counter the service declares alarms through the platform topic on its first count."
+  }
+}
+
+run "an_unknown_alarm_counter_is_rejected" {
+  command = plan
+
+  variables {
+    api      = { route_prefixes = ["/identity"] }
+    realtime = { path_patterns = ["/identity/socket.io/*"] }
+    workers = {
+      commands = {}
+      reports  = {}
+    }
+    alarms = { counters = ["Invented"] }
+  }
+
+  expect_failures = [var.alarms]
+}
+
 run "a_component_missing_from_service_base_is_rejected" {
   command = plan
 

@@ -17,4 +17,6 @@ export enum DestructiveQueryRunnerMethod {
   CreateForeignKey = 'createForeignKey',
   CreateForeignKeys = 'createForeignKeys',
   CreatePrimaryKey = 'createPrimaryKey',
+  CreateExclusionConstraint = 'createExclusionConstraint',
+  CreateExclusionConstraints = 'createExclusionConstraints',
 }

@@ -4,7 +4,11 @@ import type {
   PaymentResult,
 } from '../domain/payment-provider.js';
 import { ChargeInvoice } from './charge-invoice.use-case.js';
-import { PaymentsFacade, type PaymentNotice } from './payments.facade.js';
+import {
+  PaymentsFacade,
+  type PaymentNotice,
+  type RecordedNotice,
+} from './payments.facade.js';
 import { RecordPaymentResult } from './record-payment-result.use-case.js';
 
 /** `PaymentsFacade` inside the billing process itself. */
@@ -29,12 +33,12 @@ export class LocalPaymentsFacade extends PaymentsFacade {
   /**
    * Records the provider notice with `RecordPaymentResult`.
    * @param notice Notice from the provider.
-   * @returns The number of the attempt the notice belongs to.
+   * @returns The attempt the notice belongs to, and whether it was recorded as a new one.
    * @throws BillingError `BILLING.INVOICE.NOT_FOUND` if `attemptId` is not an attempt of the invoice, or
    *   `BILLING.INVOICE.INVALID_STATE` if the notice contradicts the result already recorded for its attempt or the
    *   attempt it would take is open on behalf of another charge.
    */
-  override record(notice: PaymentNotice): Promise<number> {
+  override record(notice: PaymentNotice): Promise<RecordedNotice> {
     return this.recordResult.execute(notice);
   }
 }

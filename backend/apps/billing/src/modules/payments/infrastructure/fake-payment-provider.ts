@@ -7,37 +7,29 @@ import {
 import { PaymentStatus } from '../domain/payment-status.enum.js';
 
 /**
- * Template charge provider: always responds with what `BILLING_FAKE_PAYMENT_OUTCOME` says and, like a real one,
- * remembers each attempt by its idempotency key, so repeating the request returns the first response without charging
- * again. What it remembers lives in the process.
+ * Template charge provider: always responds with what `BILLING_FAKE_PAYMENT_OUTCOME` says. Its answer is derived from
+ * the attempt id alone and it keeps no state, so every replica, and a repeated request with the same idempotency key,
+ * gets the same answer without a second charge, and `find` answers every attempt as if its request had reached it.
  */
 export class FakePaymentProvider extends PaymentProvider {
-  private readonly answered = new Map<string, PaymentResult>();
-
   constructor(private readonly outcome: FakePaymentOutcome) {
     super();
   }
 
   override async charge(request: ProviderCharge): Promise<PaymentResult> {
-    const previous = this.answered.get(request.attemptId);
-    if (previous !== undefined) {
-      return previous;
-    }
-    const result = this.resultFor(request);
-    this.answered.set(request.attemptId, result);
-    return result;
+    return this.resultFor(request.attemptId);
   }
 
   override async find(attemptId: string): Promise<PaymentResult | undefined> {
-    return this.answered.get(attemptId);
+    return this.resultFor(attemptId);
   }
 
-  private resultFor(request: ProviderCharge): PaymentResult {
+  private resultFor(attemptId: string): PaymentResult {
     switch (this.outcome) {
       case FakePaymentOutcome.Approved:
         return {
           status: PaymentStatus.Approved,
-          reference: `fake-${request.invoiceNumber}-${request.attempt}`,
+          reference: `fake-${attemptId}`,
         };
       case FakePaymentOutcome.Declined:
         return { status: PaymentStatus.Declined, reason: 'card_declined' };

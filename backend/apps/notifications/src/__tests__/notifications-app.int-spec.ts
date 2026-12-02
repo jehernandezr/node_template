@@ -270,6 +270,44 @@ new ContainerRuntime(process.env).describeIfAvailable(
       ).toHaveLength(1);
     });
 
+    it('creates one delivery per channel and mails once when the same notification arrives twice at once', async () => {
+      await app.clientOf(BEA);
+      const notificationId = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f80';
+      const input = {
+        notificationId,
+        user: { userId: BEA.userId, homeTenantId: BEA.tenantId },
+        tenantId: BEA.tenantId,
+        type: NotificationType.InvoiceIssued,
+        parameters: [{ name: TemplateParameter.Reference, value: 'F-0600' }],
+      };
+
+      const outcomes = await Promise.all([
+        app.internal().invoke(NotifyUserOperation, input),
+        app.internal().invoke(NotifyUserOperation, input),
+      ]);
+      await app.mailpit.waitForMailTo(BEA.email, 10_000);
+
+      expect(outcomes).toEqual([
+        expect.objectContaining({ kind: CallOutcomeKind.Success }),
+        expect.objectContaining({ kind: CallOutcomeKind.Success }),
+      ]);
+      await expect(
+        rowsIn(
+          1,
+          `SELECT channel, count(*)::int AS rows FROM notification_deliveries WHERE notification_id = '${notificationId}' GROUP BY channel ORDER BY channel`,
+        ),
+      ).resolves.toEqual([
+        { channel: NotificationChannel.Email, rows: 1 },
+        { channel: NotificationChannel.InApp, rows: 1 },
+        { channel: NotificationChannel.Push, rows: 1 },
+      ]);
+      expect(
+        (await app.mailpit.received()).filter((mail) =>
+          mail.text.includes('F-0600'),
+        ),
+      ).toHaveLength(1);
+    });
+
     it('retries in every shard the deliveries the provider refused, mails them, and purges old read notifications', async () => {
       const carl = {
         userId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9b03',

@@ -5,7 +5,6 @@ import { TaskField, TaskStatus } from '@contracts/tasks';
 import type { UserRef } from '@contracts/platform';
 import { DispatchFacade, type NotifyCommand } from '../../../dispatch/index.js';
 import { StaticRecipients } from '../../../dispatch/__tests__/utils/index.js';
-import { NotificationIds } from '../notification-ids.js';
 import { TenantMembers } from '../tenant-members.js';
 import { TriggerNotifications } from '../trigger-notifications.js';
 
@@ -166,22 +165,5 @@ describe('TriggerNotifications account activity', () => {
     });
 
     expect(dispatch.commands).toEqual([]);
-  });
-});
-
-describe('NotificationIds', () => {
-  it('derives the same UUIDv7 for the same message and recipient', () => {
-    const id = NotificationIds.derive(MESSAGE, ANA.userId);
-
-    expect(id).toBe(NotificationIds.derive(MESSAGE, ANA.userId));
-    expect(id).toMatch(
-      /^0192f1b4-7c3a-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/,
-    );
-  });
-
-  it('derives different ids for different recipients of the same message', () => {
-    expect(NotificationIds.derive(MESSAGE, ANA.userId)).not.toBe(
-      NotificationIds.derive(MESSAGE, BEA.userId),
-    );
   });
 });

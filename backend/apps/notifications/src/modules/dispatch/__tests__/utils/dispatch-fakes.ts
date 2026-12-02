@@ -120,14 +120,33 @@ export class RecordingRealtime extends RealtimeFacade {
 
 export class InMemoryDeliveries extends DeliveryRepository {
   readonly byId = new Map<string, Delivery>();
+  locks = 0;
+  /** Reads of a notification that still find nothing, as a concurrent call sees them before the first one commits. */
+  staleReads = 0;
 
   override async save(delivery: Delivery): Promise<void> {
     this.byId.set(delivery.id, delivery);
   }
 
+  override async add(delivery: Delivery): Promise<boolean> {
+    if (this.byId.has(delivery.id)) {
+      return false;
+    }
+    this.byId.set(delivery.id, delivery);
+    return true;
+  }
+
+  override async lockNotification(): Promise<void> {
+    this.locks += 1;
+  }
+
   override async ofNotification(
     notificationId: string,
   ): Promise<readonly Delivery[]> {
+    if (this.staleReads > 0) {
+      this.staleReads -= 1;
+      return [];
+    }
     return [...this.byId.values()].filter(
       (d) => d.notificationId === notificationId,
     );

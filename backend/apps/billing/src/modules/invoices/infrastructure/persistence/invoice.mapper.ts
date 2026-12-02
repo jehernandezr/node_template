@@ -1,3 +1,4 @@
+import { Money } from '@platform/kernel';
 import type {
   Currency,
   InvoiceLineKind,
@@ -26,7 +27,7 @@ export class InvoiceMapper {
       periodEnd: row.periodEnd,
       status: row.status as InvoiceStatus,
       currency: row.currency as Currency,
-      totalMinor: Number(row.totalMinor),
+      totalMinor: Money.minorUnitsOf(row.totalMinor),
       issuedAt: row.issuedAt,
       failedAttempts: row.failedAttempts,
       lines: [...lines]
@@ -34,7 +35,7 @@ export class InvoiceMapper {
         .map((line) => ({
           kind: line.kind as InvoiceLineKind,
           description: line.description,
-          amountMinor: Number(line.amountMinor),
+          amountMinor: Money.minorUnitsOf(line.amountMinor),
         })),
       ...(row.paidAt === null ? {} : { paidAt: row.paidAt }),
       ...(row.nextCollectionAt === null

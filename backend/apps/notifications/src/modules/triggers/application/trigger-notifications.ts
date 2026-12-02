@@ -10,7 +10,7 @@ import type { UserRef } from '@contracts/platform';
 import type { RunCompletedPayload } from '@contracts/reports';
 import type { TaskUpdatedPayload } from '@contracts/tasks';
 import { DispatchFacade, RecipientDirectory } from '../../dispatch/index.js';
-import { NotificationIds } from './notification-ids.js';
+import { DerivedIds } from '../../../shared/utils/derived-ids.js';
 import { TenantMembers } from './tenant-members.js';
 
 /**
@@ -149,7 +149,7 @@ export class TriggerNotifications {
     reference: string,
   ): Promise<void> {
     await this.dispatch.notify({
-      notificationId: NotificationIds.derive(messageId, user.userId),
+      notificationId: DerivedIds.derive(messageId, user.userId),
       user,
       tenantId,
       type,

@@ -10,7 +10,7 @@ describe('ProrationCalculator', () => {
     ).toBe(46_367);
   });
 
-  it('credits a cheaper plan for the rest of the period', () => {
+  it('credits a cheaper plan for the rest of the period rounded toward zero, never more than the unused part', () => {
     expect(
       ProrationCalculator.adjustment(189_000, 49_900, NOVEMBER, '2026-11-21'),
     ).toBe(-46_366);

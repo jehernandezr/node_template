@@ -1,3 +1,4 @@
+import { Money } from '@platform/kernel';
 import type { SubscriptionStatus } from '@contracts/billing';
 import { BillingPeriod } from '../../domain/billing-period.js';
 import { Subscription } from '../../domain/subscription.js';
@@ -17,7 +18,7 @@ export class SubscriptionMapper {
       periodPlanId: row.periodPlanId,
       status: row.status as SubscriptionStatus,
       period: BillingPeriod.of(row.periodStart, row.periodEnd),
-      prorationMinor: Number(row.prorationMinor),
+      prorationMinor: Money.minorUnitsOf(row.prorationMinor),
       ...(row.pastDueSince === null ? {} : { pastDueSince: row.pastDueSince }),
       ...(row.version === undefined ? {} : { version: row.version }),
     });

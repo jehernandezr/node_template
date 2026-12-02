@@ -22,6 +22,16 @@ describe('CloseSubscriptionPeriod', () => {
     });
   });
 
+  it('locks the subscription before it reads it, so a concurrent settlement makes it wait instead of fail', async () => {
+    const harness = new SubscriptionsHarness();
+    await harness.seedActive(CatalogPlans.BASIC);
+
+    await harness.closing().execute(TENANT, '2026-12-01');
+
+    expect(harness.subscriptions.locks).toBe(1);
+    expect(harness.subscriptions.unlockedReads).toBe(0);
+  });
+
   it('closes a period once: the same day again finds nothing due, so it is never invoiced twice', async () => {
     const harness = new SubscriptionsHarness();
     await harness.seedActive();

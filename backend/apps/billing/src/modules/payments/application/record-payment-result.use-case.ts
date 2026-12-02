@@ -8,7 +8,7 @@ import {
   type PaymentAttempt,
 } from '../domain/payment-attempt.js';
 import { PaymentAttempts } from '../domain/payment-attempts.js';
-import type { PaymentNotice } from './payments.facade.js';
+import type { PaymentNotice, RecordedNotice } from './payments.facade.js';
 
 /**
  * Records what the provider reported later through its webhook on the attempt the notice refers to, never on the one
@@ -30,23 +30,23 @@ export class RecordPaymentResult {
   /**
    * Records the notice on its attempt.
    * @param notice Notice from the provider.
-   * @returns The number of the attempt the notice belongs to.
+   * @returns The attempt the notice belongs to, and whether it was recorded as a new one.
    * @throws BillingError `BILLING.INVOICE.NOT_FOUND` if `attemptId` is not an attempt of the invoice, or
    *   `BILLING.INVOICE.INVALID_STATE` if the notice contradicts the result already recorded for its attempt or the
    *   attempt it would take is open on behalf of another charge.
    */
-  execute(notice: PaymentNotice): Promise<number> {
+  execute(notice: PaymentNotice): Promise<RecordedNotice> {
     return this.shard.inTenantShard(notice.tenantId, async () => {
       const target = await this.targetOf(notice);
       if (target !== undefined && OPEN_PAYMENT_STATUSES.has(target.status)) {
         await this.attempts.resolve(target.id, notice.result);
-        return target.attempt;
+        return { attempt: target.attempt, unmatched: false };
       }
       if (target !== undefined && notice.attemptId !== undefined) {
         return RecordPaymentResult.matching(target, notice);
       }
       if (target !== undefined && target.status === notice.result.status) {
-        return target.attempt;
+        return { attempt: target.attempt, unmatched: false };
       }
       return this.recordUnmatched(notice);
     });
@@ -70,7 +70,9 @@ export class RecordPaymentResult {
     return attempt;
   }
 
-  private async recordUnmatched(notice: PaymentNotice): Promise<number> {
+  private async recordUnmatched(
+    notice: PaymentNotice,
+  ): Promise<RecordedNotice> {
     const recorded = await this.attempts.reserve({
       id: this.ids.next().toString(),
       invoiceId: notice.invoiceId,
@@ -79,7 +81,7 @@ export class RecordPaymentResult {
       ...notice.result,
     });
     if (recorded) {
-      return notice.nextAttempt;
+      return { attempt: notice.nextAttempt, unmatched: true };
     }
     const existing = await this.attempts.find(
       notice.invoiceId,
@@ -96,7 +98,7 @@ export class RecordPaymentResult {
   private static matching(
     attempt: PaymentAttempt,
     notice: PaymentNotice,
-  ): number {
+  ): RecordedNotice {
     if (attempt.status !== notice.result.status) {
       throw new BillingError(BillingErrorCode.InvoiceInvalidState, {
         attemptId: attempt.id,
@@ -104,6 +106,6 @@ export class RecordPaymentResult {
         reported: notice.result.status,
       });
     }
-    return attempt.attempt;
+    return { attempt: attempt.attempt, unmatched: false };
   }
 }

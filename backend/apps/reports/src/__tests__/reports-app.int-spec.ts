@@ -467,6 +467,54 @@ new ContainerRuntime(process.env).describeIfAvailable(
       expect(download.status).toBe(410);
     });
 
+    it('fails a run that nothing wrote past its deadline, announces it, and never computes it afterwards', async () => {
+      const member = await app.clientOf({
+        userId: ANA,
+        features: [],
+        tenantId: TENANT_B,
+      });
+      const body = {
+        type: ReportType.TasksByStatus,
+        format: ReportFormat.Json,
+        params: { ...NOVEMBER, granularity: ReportGranularity.Week },
+      };
+      const stalled = (
+        (await member.post('/v1/reports/runs', { body }))
+          .body as ReportRunCreated
+      ).runId;
+      const fresh = (
+        (await member.post('/v1/reports/runs', { body }))
+          .body as ReportRunCreated
+      ).runId;
+      await app.rowsOf(
+        TENANT_B,
+        `UPDATE report_runs SET status = '${ReportRunStatus.Running}', updated_at = now() - interval '2 hours' WHERE id = '${stalled}'`,
+      );
+
+      await app.get(ExpireRunsJob).run();
+      await app.deliverOutbox(TENANT_B, ReportsCommand.ExecuteRun);
+
+      await expect(
+        app.rowsOf(
+          TENANT_B,
+          `SELECT id, status, failure_code FROM report_runs WHERE id IN ('${stalled}', '${fresh}') ORDER BY id`,
+        ),
+      ).resolves.toEqual([
+        {
+          id: stalled,
+          status: ReportRunStatus.Failed,
+          failure_code: ReportsErrorCode.RunTimedOut,
+        },
+        { id: fresh, status: ReportRunStatus.Ready, failure_code: null },
+      ]);
+      await expect(
+        app.rowsOf(
+          TENANT_B,
+          `SELECT envelope->'data'->>'status' AS status FROM outbox WHERE envelope->>'type' = '${ReportsEvent.RunCompleted}' AND envelope->'data'->>'runId' = '${stalled}'`,
+        ),
+      ).resolves.toEqual([{ status: ReportRunStatus.Failed }]);
+    });
+
     it('erases the requester from the runs of every shard and repeats without error', async () => {
       const first = await app
         .internal()

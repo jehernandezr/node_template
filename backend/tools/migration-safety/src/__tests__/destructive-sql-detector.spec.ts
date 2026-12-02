@@ -78,6 +78,22 @@ describe('DestructiveSqlDetector', () => {
       DestructiveStatement.AddPrimaryKey,
     ],
     [
+      'ALTER TABLE "tasks" ADD "x" integer PRIMARY KEY',
+      DestructiveStatement.AddPrimaryKey,
+    ],
+    [
+      'alter table tasks add column x uuid constraint tasks_pkey primary key',
+      DestructiveStatement.AddPrimaryKey,
+    ],
+    [
+      'ALTER TABLE "bookings" ADD CONSTRAINT "bookings_no_overlap" EXCLUDE USING gist ("room" WITH =, "during" WITH &&)',
+      DestructiveStatement.AddExclusionConstraint,
+    ],
+    [
+      'alter table bookings add exclude using gist (room with =)',
+      DestructiveStatement.AddExclusionConstraint,
+    ],
+    [
       'ALTER TABLE "tasks" ADD "rank" integer NOT NULL',
       DestructiveStatement.AddNotNullColumn,
     ],
@@ -128,6 +144,8 @@ describe('DestructiveSqlDetector', () => {
     'ALTER TABLE "tasks" ADD CONSTRAINT "tasks_title_check" CHECK ("title" IS NOT NULL)',
     'ALTER TABLE "tasks" ADD CONSTRAINT "tasks_owner_fk" FOREIGN KEY ("owner_id") REFERENCES "users"("id")',
     'ALTER TABLE "tasks" ADD CONSTRAINT "tasks_pkey" PRIMARY KEY ("id")',
+    'ALTER TABLE "tasks" ADD "x" integer PRIMARY KEY',
+    'ALTER TABLE "tasks" ADD CONSTRAINT "tasks_no_overlap" EXCLUDE USING gist ("rank" WITH =)',
     'ALTER TABLE "tasks" ADD "rank" integer NOT NULL',
     'ALTER TABLE "tasks" ALTER COLUMN "rank" DROP DEFAULT',
   ])('lets a migration tighten a table it creates: %s', (sql) => {
@@ -157,6 +175,7 @@ describe('DestructiveSqlDetector', () => {
     DestructiveStatement.AddCheckConstraint,
     DestructiveStatement.AddForeignKey,
     DestructiveStatement.AddPrimaryKey,
+    DestructiveStatement.AddExclusionConstraint,
     DestructiveStatement.AddNotNullColumn,
     DestructiveStatement.DropDefault,
   ])('counts %s as a tightening', (statement) => {
@@ -225,6 +244,14 @@ describe('DestructiveSqlDetector', () => {
     [
       DestructiveQueryRunnerMethod.CreatePrimaryKey,
       DestructiveStatement.AddPrimaryKey,
+    ],
+    [
+      DestructiveQueryRunnerMethod.CreateExclusionConstraint,
+      DestructiveStatement.AddExclusionConstraint,
+    ],
+    [
+      DestructiveQueryRunnerMethod.CreateExclusionConstraints,
+      DestructiveStatement.AddExclusionConstraint,
     ],
   ])('finds the QueryRunner call %s', (method, statement) => {
     expect(detector.findCall(method)).toEqual([statement]);

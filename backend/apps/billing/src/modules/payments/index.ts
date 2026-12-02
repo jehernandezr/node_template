@@ -1,6 +1,7 @@
 export {
   PaymentsFacade,
   type PaymentNotice,
+  type RecordedNotice,
 } from './application/payments.facade.js';
 export type {
   ChargeRequest,

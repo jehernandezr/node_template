@@ -37,6 +37,26 @@ export class Money extends ValueObject<{
   }
 
   /**
+   * Reads an amount in minor units as a `bigint` column stores it, text in PostgreSQL drivers, without losing digits.
+   * @param stored Stored amount.
+   * @returns The amount as a safe integer.
+   * @throws InvalidMoneyError if it is not an integer or its absolute value exceeds `MAX_ABS_AMOUNT_MINOR`.
+   */
+  static minorUnitsOf(stored: string | number | bigint): number {
+    let value: bigint;
+    try {
+      value = BigInt(stored);
+    } catch {
+      throw new InvalidMoneyError('amount is not an integer');
+    }
+    const limit = BigInt(Money.MAX_ABS_AMOUNT_MINOR);
+    if (value > limit || value < -limit) {
+      throw new InvalidMoneyError('amount out of range');
+    }
+    return Number(value);
+  }
+
+  /**
    * Zero amount in `currency`.
    * @param currency ISO 4217 code.
    * @returns The zero amount.

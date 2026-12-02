@@ -4,7 +4,8 @@
 # A Fargate API reads the target group metrics of the internal ALB, plus its healthy target count: with no healthy
 # task the ALB answers 5xx itself, which no target metric counts; a Lambda API reads its invocations and duration,
 # and the HttpServerErrors counter LambdaBootstrap writes as an embedded metric for each 5xx answer. The saga counter
-# comes the same way from the SagaInterventionAlarm of every process.
+# comes the same way from the SagaInterventionAlarm of every process, and each counter of alarms.counters from the
+# one service that writes it, such as UnexpectedPayments from billing.
 
 locals {
   alarm_prefix  = "${var.name_prefix}-${local.svc}"
@@ -12,6 +13,13 @@ locals {
 
   alarm_namespace         = "Platform"
   alarm_service_dimension = { Service = local.svc }
+
+  alarm_counters = {
+    UnexpectedPayments = {
+      suffix      = "unexpected-payments"
+      description = "An approved charge matched no attempt of an invoice of ${local.svc} that was already paid; refund it"
+    }
+  }
 
   api_alarm_metrics = local.api_fargate ? {
     errors   = { namespace = "AWS/ApplicationELB", name = "HTTPCode_Target_5XX_Count", dimensions = local.api_target_dimensions }
@@ -110,6 +118,24 @@ resource "aws_cloudwatch_metric_alarm" "sagas_awaiting_intervention" {
   alarm_description   = "A saga of ${local.svc} stopped in RequiresIntervention or CompensationFailed and waits for a person"
   namespace           = local.alarm_namespace
   metric_name         = "SagasAwaitingIntervention"
+  dimensions          = local.alarm_service_dimension
+  statistic           = "Sum"
+  period              = 300
+  comparison_operator = "GreaterThanThreshold"
+  evaluation_periods  = 1
+  threshold           = 0
+  treat_missing_data  = "notBreaching"
+
+  alarm_actions = local.alarm_actions
+}
+
+resource "aws_cloudwatch_metric_alarm" "counter" {
+  for_each = toset(var.alarms.counters)
+
+  alarm_name          = "${local.alarm_prefix}-${local.alarm_counters[each.key].suffix}"
+  alarm_description   = local.alarm_counters[each.key].description
+  namespace           = local.alarm_namespace
+  metric_name         = each.key
   dimensions          = local.alarm_service_dimension
   statistic           = "Sum"
   period              = 300
