@@ -6,7 +6,10 @@ import {
 } from '@contracts/tasks';
 import { ContainerRuntime } from '@platform/kernel/test-utils';
 import { CallOutcomeKind } from '@platform/primitives';
-import { ProvisionedService } from '@platform/service/test-utils';
+import {
+  ProvisionedService,
+  TenantIsolationCoverage,
+} from '@platform/service/test-utils';
 import { TenantStatus } from '@platform/sharding';
 import { TenantDirectoryRehearsal } from '@platform/tenant-move/test-utils';
 import { TenantMoveErrorCode } from '@platform/tenant-move';
@@ -50,6 +53,14 @@ new ContainerRuntime(process.env).describeIfAvailable(
       expect(response.status).toBe(201);
       return response.body as TaskBody;
     };
+
+    it('gives every table with tenant rows on its shards row security or an exemption', async () => {
+      const coverage = new TenantIsolationCoverage();
+
+      for (const shard of app.servers.shards()) {
+        await expect(coverage.gaps(shard)).resolves.toEqual([]);
+      }
+    });
 
     it('keeps each tenant task, its search document and its event in the shard of the tenant', async () => {
       const inA = await createIn(

@@ -17,7 +17,10 @@ import { TaskEntity } from './entities/task.entity.js';
  */
 @Injectable()
 export class TypeOrmTaskMaintenance extends TaskMaintenance {
-  constructor(private readonly shards: AcrossShards) {
+  constructor(
+    private readonly shards: AcrossShards,
+    private readonly maintenance: TenantMaintenanceSession,
+  ) {
     super();
   }
 
@@ -70,7 +73,7 @@ export class TypeOrmTaskMaintenance extends TaskMaintenance {
     fn: (manager: EntityManager) => Promise<number>,
   ): Promise<AcrossShardsResult<number>> {
     return this.shards.run((connection) =>
-      TenantMaintenanceSession.run(connection.dataSource.manager, fn),
+      this.maintenance.run(connection.dataSource.manager, fn),
     );
   }
 

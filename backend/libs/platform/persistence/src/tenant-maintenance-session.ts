@@ -2,7 +2,7 @@ import { ShardingError, ShardingErrorCode } from '@platform/sharding';
 import type { EntityManager } from 'typeorm';
 import { SessionSetting } from './enums.js';
 import type { AcrossShardsResult } from './model/across-shards-result.js';
-import { TenantWriteFence } from './tenant-write-fence.js';
+import type { TenantWriteFence } from './tenant-write-fence.js';
 
 /**
  * Maintenance transaction over a whole shard: marks the session so that the maintenance policy
@@ -14,7 +14,7 @@ import { TenantWriteFence } from './tenant-write-fence.js';
  * maintenance queries leave out the rows of tenants that already left with `TenantWriteFence.unfenced`.
  */
 export class TenantMaintenanceSession {
-  private static readonly fence = new TenantWriteFence();
+  constructor(private readonly fence: TenantWriteFence) {}
 
   /**
    * Runs maintenance work across tenants with the row security bypass of the maintenance session.
@@ -22,16 +22,31 @@ export class TenantMaintenanceSession {
    * @param fn Work to run.
    * @returns What `fn` returns.
    */
-  static async run<T>(
+  async run<T>(
     manager: EntityManager,
     fn: (manager: EntityManager) => Promise<T>,
   ): Promise<T> {
     return manager.transaction(async (transaction) => {
-      await transaction.query('SELECT set_config($1, $2, true)', [
-        SessionSetting.Maintenance,
-        'on',
-      ]);
-      await TenantMaintenanceSession.fence.enterMaintenance(transaction);
+      await TenantMaintenanceSession.markMaintenance(transaction);
+      await this.fence.enterMaintenance(transaction);
+      return fn(transaction);
+    });
+  }
+
+  /**
+   * Runs work across tenants that must keep running while a move is halfway through on the shard, such as finding the
+   * sagas to recover, among them the saga of the move itself. It does not enter through the relocation barrier, so it
+   * neither waits for a move nor makes one wait: `fn` leaves out the rows of fenced tenants with `TenantWriteFence.unfenced`.
+   * @param manager Manager of the transaction.
+   * @param fn Work to run.
+   * @returns What `fn` returns.
+   */
+  async runBesideMoves<T>(
+    manager: EntityManager,
+    fn: (manager: EntityManager) => Promise<T>,
+  ): Promise<T> {
+    return manager.transaction(async (transaction) => {
+      await TenantMaintenanceSession.markMaintenance(transaction);
       return fn(transaction);
     });
   }
@@ -53,5 +68,12 @@ export class TenantMaintenanceSession {
         { details: { shard: migrating.shard } },
       );
     }
+  }
+
+  private static async markMaintenance(manager: EntityManager): Promise<void> {
+    await manager.query('SELECT set_config($1, $2, true)', [
+      SessionSetting.Maintenance,
+      'on',
+    ]);
   }
 }

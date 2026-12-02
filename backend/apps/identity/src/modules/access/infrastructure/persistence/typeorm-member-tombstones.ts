@@ -13,14 +13,17 @@ import { MemberTombstones } from '../../domain/member-tombstones.js';
  */
 @Injectable()
 export class TypeOrmMemberTombstones extends MemberTombstones {
-  constructor(private readonly shards: AcrossShards) {
+  constructor(
+    private readonly shards: AcrossShards,
+    private readonly maintenance: TenantMaintenanceSession,
+  ) {
     super();
   }
 
   /** {@inheritDoc MemberTombstones.forget} */
   override async forget(userId: string): Promise<void> {
     const outcome = await this.shards.run((connection) =>
-      TenantMaintenanceSession.run(connection.dataSource.manager, (manager) =>
+      this.maintenance.run(connection.dataSource.manager, (manager) =>
         manager.query(
           `DELETE FROM "tenant_members" WHERE "user_id" = $1 AND "deleted_at" IS NOT NULL AND ${TenantWriteFence.unfenced('"tenant_members"."tenant_id"')}`,
           [userId],

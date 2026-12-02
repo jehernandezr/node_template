@@ -77,6 +77,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
       manifest,
       batch,
       connections,
+      databases.tokens(),
       clock,
       {
         callBudgetMs: 4_000,
@@ -107,6 +108,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
             new LedgerManifest(),
             batch,
             connections,
+            databases.tokens(),
             clock,
             {
               callBudgetMs: 1_000,
@@ -167,6 +169,27 @@ new ContainerRuntime(process.env).describeIfAvailable(
       ).resolves.toEqual([]);
     });
 
+    it('subscribes with the password the token provider gives for a source whose password is a callback', async () => {
+      const { sourceAdmin, targetAdmin } = await databases.pair();
+      const move: TenantTransfer = {
+        moveId: newId(),
+        tenantId: newId(),
+        source: connections.locationOf(sourceAdmin),
+        target: connections.locationOf(targetAdmin),
+      };
+      const password = await databases.superuserToken();
+
+      await replication.sync(move);
+      const rows: { conninfo: string }[] = await targetAdmin.query(
+        'SELECT subconninfo AS conninfo FROM pg_subscription WHERE subname = $1',
+        [ReplicationNames.of(move.moveId)],
+      );
+      await replication.abort(move);
+
+      expect(rows).toHaveLength(1);
+      expect(rows[0]?.conninfo).toContain(`password='${password}'`);
+    });
+
     it('drops the replication and the copy on abort', async () => {
       const { sourceAdmin, targetAdmin } = await databases.pair();
       const tenantId = newId();
@@ -208,6 +231,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
         manifest,
         batch,
         connections,
+        databases.tokens(),
         clock,
         {
           callBudgetMs: 4_000,

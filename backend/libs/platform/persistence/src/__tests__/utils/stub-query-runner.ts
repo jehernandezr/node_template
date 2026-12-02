@@ -5,7 +5,8 @@ import type { PostgresDriver } from 'typeorm/driver/postgres/PostgresDriver.js';
 
 /**
  * `QueryRunner` without a database: records each operation in `calls` and opens no connections. Used to
- * test the classes that open transactions without PostgreSQL.
+ * test the classes that open transactions without PostgreSQL. Like the real one, it counts among the connected runners
+ * of its driver from `connect` to `release`.
  */
 export class StubQueryRunner extends PostgresQueryRunner {
   readonly calls: string[] = [];
@@ -23,6 +24,9 @@ export class StubQueryRunner extends PostgresQueryRunner {
 
   override connect(): Promise<never> {
     this.calls.push('connect');
+    if (!this.driver.connectedQueryRunners.includes(this)) {
+      this.driver.connectedQueryRunners.push(this);
+    }
     return Promise.resolve(undefined as never);
   }
 
@@ -45,6 +49,10 @@ export class StubQueryRunner extends PostgresQueryRunner {
 
   override release(): Promise<void> {
     this.calls.push('release');
+    const connected = this.driver.connectedQueryRunners;
+    if (connected.includes(this)) {
+      connected.splice(connected.indexOf(this), 1);
+    }
     return Promise.resolve();
   }
 

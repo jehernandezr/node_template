@@ -1,11 +1,9 @@
 import { DeadlineExceededError, Deadline } from '@platform/primitives';
-import {
-  PlatformError,
-  type Clock,
-  type TransactionManager,
-} from '@platform/kernel';
+import type { Clock, TransactionManager } from '@platform/kernel';
+import type { LoggerPort } from '@platform/observability';
 import { ShardingError, ShardingErrorCode } from '@platform/sharding';
 import { PersistenceError } from './errors/persistence-error.js';
+import { PersistenceErrorTranslator } from './errors/persistence-error-translator.js';
 import type { AcrossShardsOptions } from './model/across-shards-options.js';
 import type { AcrossShardsResult } from './model/across-shards-result.js';
 import type { ShardConnection } from './model/shard-connection.js';
@@ -14,16 +12,21 @@ import type { ShardLocation } from './model/shard-location.js';
 import type { ShardLister } from './ports/shard-lister.js';
 import type { ShardDataSources } from './shard-data-sources.js';
 
-/** Walks several shards for reports and maintenance tasks, with a deadline and bounded concurrency. */
+/**
+ * Walks several shards for reports and maintenance tasks, with a deadline and bounded concurrency. A shard that fails
+ * is reported with the code of its classified error and its cause is logged.
+ */
 export class AcrossShards {
   static readonly DEFAULT_CONCURRENCY = 4;
   static readonly DEFAULT_SHARD_TIMEOUT_MS = 5_000;
+  private static readonly SHARD_FAILED = 'Shard walk failed on one shard';
 
   constructor(
     private readonly lister: ShardLister,
     private readonly sources: ShardDataSources,
     private readonly transactions: TransactionManager,
     private readonly clock: Clock,
+    private readonly logger: LoggerPort,
   ) {}
 
   /**
@@ -81,11 +84,7 @@ export class AcrossShards {
         try {
           values[i] = await this.runOne(location, timeoutMs, fn);
         } catch (error) {
-          failed[i] = {
-            shard: location.logicalShard,
-            timedOut: error instanceof DeadlineExceededError,
-            code: error instanceof PlatformError ? error.code : undefined,
-          };
+          failed[i] = this.failure(location, error);
         }
       }
     };
@@ -105,6 +104,19 @@ export class AcrossShards {
       (failure): failure is ShardFailure => failure !== undefined,
     );
     return { results, failures, partial: failures.length > 0 };
+  }
+
+  private failure(location: ShardLocation, error: unknown): ShardFailure {
+    const failure = {
+      shard: location.logicalShard,
+      timedOut: error instanceof DeadlineExceededError,
+      code: PersistenceErrorTranslator.toPersistenceError(error).code,
+    };
+    this.logger.warn(AcrossShards.SHARD_FAILED, {
+      ...failure,
+      error: error instanceof Error ? error.message : String(error),
+    });
+    return failure;
   }
 
   private async runOne<T>(

@@ -112,8 +112,8 @@ After wave 9 the work runs as cycles, one PR each, in this order. A cycle starts
 | C3     | Valkey cluster mode: a cluster client for the serverless cache, one slot per command, the simulated deploy on the cluster                   | #60 | Merged    |
 | C4     | TLS to the data stores: forced on RDS and Valkey, the CA bundle in the artifacts, TLS on the emulator                                       | #62 | Merged    |
 | C5     | Shard registration and emulator fidelity: the migrate task writes `shard_instances`, a Lambda consumer runs in the simulated deploy         | #63 | Merged    |
-| C6     | Identity and real-time throttles: password change and recovery limits, open streams close when revocation cannot be read                    |     | In review |
-| C7     | Data safety: one tenant id normaliser for the fence, RLS on the saga tables, the logical move password, persistence minors                  |     | Pending   |
+| C6     | Identity and real-time throttles: password change and recovery limits, open streams close when revocation cannot be read                    | #64 | Merged    |
+| C7     | Data safety: one tenant id normaliser for the fence, RLS on the saga tables, the logical move password, persistence minors                  |     | In review |
 | C8     | Service correctness: one delivery per notification and channel, failed report runs, billing locks and money edges                           |     | Pending   |
 | C9     | Rules that tell the truth: layer import guards, the `review only` ratchet, no in-memory port outside `local`                                |     | Pending   |
 | C10    | Front: SSE idle watchdog, generated error codes, accessibility helper                                                                       |     | Pending   |

@@ -27,9 +27,8 @@ import { PlacementValidator } from './placement.validator.js';
  * `putPlacement` is the write of the onboarding and move sagas: compare-and-set by version and shard exclusivity
  * in a single transaction. It takes with `SELECT ... FOR UPDATE` the row of each target shard in `shard_locks` (creating it
  * if missing, in order to avoid deadlocks) and the tenant row; with the locks held it rereads the directory and
- * checks version and exclusivity. `setPlacementIfNewer` is the simple write by version, a single
- * `INSERT ... ON CONFLICT DO UPDATE ... WHERE version < EXCLUDED.version`. `register` is the insert-only registration of
- * the migrate entry: it never changes a stored instance.
+ * checks version and exclusivity. `register` is the insert-only registration of the migrate entry: it never changes a
+ * stored instance.
  */
 export class TypeOrmDirectoryStore
   implements DirectoryStore, DirectoryWriter, ShardInstanceRegistry
@@ -158,35 +157,6 @@ export class TypeOrmDirectoryStore
       logicalShard: entity.logicalShard,
       instance: entity.instance,
     }));
-  }
-
-  /**
-   * Writes the placement if it is new or its version is greater than the stored one. Returns `true` if it wrote.
-   * TypeORM's orUpdate does not accept the version WHERE, and Postgres returns no row if the stored version is not lower: that is why the INSERT goes as SQL and the response tells whether the row was written.
-   * @param placement Placement to write.
-   * @returns Whether it wrote.
-   */
-  async setPlacementIfNewer(placement: TenantPlacement): Promise<boolean> {
-    PlacementValidator.assert(placement);
-    return this.catalog.write(async (manager) => {
-      const rows: { version: string | number }[] = await manager.query(
-        'INSERT INTO shard_directory (tenant_id, region, shard_group, status, version, dedicated, updated_at) ' +
-          'VALUES ($1, $2, $3, $4, $5, $6, $7) ' +
-          'ON CONFLICT (tenant_id) DO UPDATE SET region = EXCLUDED.region, shard_group = EXCLUDED.shard_group, ' +
-          'status = EXCLUDED.status, version = EXCLUDED.version, dedicated = EXCLUDED.dedicated, updated_at = EXCLUDED.updated_at ' +
-          'WHERE shard_directory.version < EXCLUDED.version RETURNING version',
-        [
-          placement.tenantId,
-          placement.region,
-          [...placement.shardGroup],
-          placement.status,
-          placement.version,
-          placement.dedicated,
-          this.clock.now(),
-        ],
-      );
-      return rows.some((row) => Number(row.version) === placement.version);
-    });
   }
 
   /**

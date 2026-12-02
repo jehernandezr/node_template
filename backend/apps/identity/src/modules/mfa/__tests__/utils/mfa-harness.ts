@@ -40,6 +40,7 @@ import { VerifyMfa } from '../../application/verify-mfa.use-case.js';
 import { EphemeralChallengeStore } from '../../infrastructure/ephemeral-challenge-store.js';
 import { EphemeralPendingAuthenticationStore } from '../../infrastructure/ephemeral-pending-authentication-store.js';
 import type { MfaFactorRepository } from '../../domain/mfa-factor-repository.js';
+import { RecordingLogger } from '../../../alerts/__tests__/utils/index.js';
 import { InMemoryMfaFactors } from './in-memory-mfa-factors.js';
 import { PlainSecretBox } from './plain-secret-box.js';
 
@@ -100,6 +101,7 @@ export class MfaHarness {
     this.alerts,
     new UserFailureCap(
       new StrictRateLimiter(new InMemoryRateLimiter({ clock: this.clock })),
+      new RecordingLogger(),
     ),
     this.scopes,
     this.transactions,

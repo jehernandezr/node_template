@@ -21,7 +21,8 @@ import type {
   MessageDispatcherParts,
 } from './message-dispatcher-options.js';
 import type { MessageHandler } from './message-handler.js';
-import { TenantGate } from './tenant-gate.js';
+import type { TenantGate } from './tenant-gate.js';
+import { TenantGateFactory } from './tenant-gate.factory.js';
 
 /**
  * Validates and dispatches raw deliveries to their handlers: size and envelope,
@@ -64,10 +65,7 @@ export class MessageDispatcher {
         ? {}
         : { leaseMarginMs: options.leaseMarginMs }),
     });
-    this.tenantGate = new TenantGate(
-      options.expectedTenantId,
-      options.verifyTenant,
-    );
+    this.tenantGate = TenantGateFactory.create(options);
     this.classifier = new DeliveryClassifier(
       parts.failures,
       parts.random,

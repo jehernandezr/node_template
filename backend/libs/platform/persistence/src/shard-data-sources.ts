@@ -1,5 +1,6 @@
 import type { Clock } from '@platform/kernel';
 import type { DataSource } from 'typeorm';
+import type { PostgresDriver } from 'typeorm/driver/postgres/PostgresDriver.js';
 import { PersistenceErrorCode } from './errors/persistence-error-code.enum.js';
 import { PersistenceError } from './errors/persistence-error.js';
 import { DatabaseKind } from './model/database-kind.enum.js';
@@ -109,13 +110,16 @@ export class ShardDataSources {
   }
 
   /**
-   * Closes the `DataSource`s unused for longer than `idleTtlMs`. Returns how many it closed.
+   * Closes the `DataSource`s unused for longer than `idleTtlMs`. One with a borrowed connection, such as a transaction
+   * that outlives the TTL, stays open until a later pass. Returns how many it closed.
    * @returns How many were closed.
    */
   async closeIdle(): Promise<number> {
     const now = this.clock.now().getTime();
     const idle = [...this.entries].filter(
-      ([, entry]) => now - entry.lastUsedMs > this.options.idleTtlMs,
+      ([, entry]) =>
+        now - entry.lastUsedMs > this.options.idleTtlMs &&
+        !ShardDataSources.borrowed(entry.dataSource),
     );
     for (const [logicalShard] of idle) {
       this.entries.delete(logicalShard);
@@ -138,6 +142,13 @@ export class ShardDataSources {
     const all = [...this.entries.values()];
     this.entries.clear();
     await Promise.all(all.map((entry) => this.dispose(entry)));
+  }
+
+  private static borrowed(dataSource: DataSource): boolean {
+    return (
+      dataSource.isInitialized &&
+      (dataSource.driver as PostgresDriver).connectedQueryRunners.length > 0
+    );
   }
 
   private assertOpen(): void {

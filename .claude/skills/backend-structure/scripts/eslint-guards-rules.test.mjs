@@ -35,6 +35,7 @@ class GuardRulesHarness {
               'guards/no-module-in-index': 'error',
               'guards/no-node-env-read': 'error',
               'guards/no-bare-interval': 'error',
+              'guards/no-raw-query': 'error',
             },
           },
         ],
@@ -73,6 +74,16 @@ describe('guards/no-new-collaborator', () => {
       harness.reported(
         CORE,
         'const a = new TaskRepository();\nconst b = new AssignTaskUseCase(a);\n',
+      ),
+      ['guards/no-new-collaborator', 'guards/no-new-collaborator'],
+    );
+  });
+
+  it('rejects building a fence or a gate by hand in library code', () => {
+    assert.deepEqual(
+      harness.reported(
+        'backend/libs/platform/persistence/src/tenant-maintenance-session.ts',
+        'const a = new TenantWriteFence();\nconst b = new DirectoryWriteGate(a);\n',
       ),
       ['guards/no-new-collaborator', 'guards/no-new-collaborator'],
     );
@@ -197,6 +208,35 @@ describe('guards/no-module-in-index', () => {
   });
 });
 
+describe('guards/no-raw-query', () => {
+  const SQL =
+    "await manager.query('SELECT 1');\nmanager.createQueryBuilder().select();\n";
+
+  it('rejects raw SQL in application code and in an infrastructure adapter outside persistence', () => {
+    for (const file of [
+      CORE,
+      'backend/apps/reports/src/modules/projections/infrastructure/report-tenants.ts',
+    ]) {
+      assert.deepEqual(harness.reported(file, SQL), [
+        'guards/no-raw-query',
+        'guards/no-raw-query',
+      ]);
+    }
+  });
+
+  it('accepts raw SQL in persistence adapters, migrations, tests and the platform libraries', () => {
+    for (const file of [
+      'backend/apps/tasks/src/modules/tasks/infrastructure/persistence/typeorm-task-maintenance.ts',
+      'backend/apps/tasks/src/modules/tasks/infrastructure/persistence/migrations/1796000100000-CreateTasks.ts',
+      'backend/tools/platform-smoke/src/orders/create-smoke-orders.migration.ts',
+      'backend/apps/tasks/src/__tests__/tasks-app.int-spec.ts',
+      'backend/libs/platform/persistence/src/tenant-write-fence.ts',
+    ]) {
+      assert.deepEqual(harness.reported(file, SQL), []);
+    }
+  });
+});
+
 describe('eslint.baseline.json', () => {
   const baseline = JSON.parse(
     readFileSync(join(process.cwd(), 'backend/eslint.baseline.json'), 'utf8'),
@@ -204,7 +244,7 @@ describe('eslint.baseline.json', () => {
   const patterns = {
     'no-global-module': /@Global\(\)/,
     'no-new-collaborator':
-      /new [A-Z][A-Za-z0-9]*(UseCase|Repository|Facade|Service|Job|Consumer|Controller|Store|Publisher|Gateway|Handler|Client|Relay|Dispatcher|Scheduler)\(/,
+      /new [A-Z][A-Za-z0-9]*(UseCase|Repository|Facade|Service|Job|Consumer|Controller|Store|Publisher|Gateway|Handler|Client|Relay|Dispatcher|Scheduler|Fence|Gate)\(/,
   };
 
   it('lists only files that still break their rule, so the list can only shrink', () => {

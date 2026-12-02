@@ -24,7 +24,10 @@ import { TaskField, TasksEvent, TaskStatus } from '@contracts/tasks';
 import { ContainerRuntime } from '@platform/kernel/test-utils';
 import { EnvelopeBuilder } from '@platform/messaging/test-utils';
 import { CallOutcomeKind } from '@platform/primitives';
-import { ProvisionedService } from '@platform/service/test-utils';
+import {
+  ProvisionedService,
+  TenantIsolationCoverage,
+} from '@platform/service/test-utils';
 import { TenantStatus } from '@platform/sharding';
 import { TenantDirectoryRehearsal } from '@platform/tenant-move/test-utils';
 import { TenantMoveErrorCode } from '@platform/tenant-move';
@@ -90,6 +93,14 @@ new ContainerRuntime(process.env).describeIfAvailable(
             .body as ReportRunDetail,
       };
     };
+
+    it('gives every table with tenant rows on its shards row security or an exemption', async () => {
+      const coverage = new TenantIsolationCoverage();
+
+      for (const shard of app.servers.shards()) {
+        await expect(coverage.gaps(shard)).resolves.toEqual([]);
+      }
+    });
 
     it('projects task events in any order and counts the live tasks by status', async () => {
       await app.deliver(

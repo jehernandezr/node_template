@@ -5,6 +5,7 @@ import type { DataSource } from 'typeorm';
 import { PersistenceFeature } from '../persistence-feature.js';
 import { TenantMaintenanceSession } from '../tenant-maintenance-session.js';
 import { TenantWriteFence } from '../tenant-write-fence.js';
+import { ClosableWriteGate } from './utils/closable-write-gate.js';
 import { CreateTenantWriteFences1794700000002 } from './utils/create-tenant-write-fences.migration.js';
 import { ProbeDatabaseSets } from './utils/probe-database-sets.js';
 import { Probe } from './utils/probe.js';
@@ -55,6 +56,8 @@ const runtime = new ContainerRuntime(process.env);
 
 runtime.describeIfAvailable('TenantWriteFence over PostgreSQL', () => {
   const fence = new TenantWriteFence();
+  const maintenance = new TenantMaintenanceSession(fence);
+  const gate = new ClosableWriteGate();
   let db: ShardedTestDatabase;
   let repo: ProbeRepository;
   let sequence = 0;
@@ -95,6 +98,7 @@ runtime.describeIfAvailable('TenantWriteFence over PostgreSQL', () => {
       },
       catalog: ProbeDatabaseSets.catalog,
       fence,
+      writeGate: gate,
     });
     await db.start();
     await db.migrate();
@@ -105,6 +109,7 @@ runtime.describeIfAvailable('TenantWriteFence over PostgreSQL', () => {
   });
 
   afterEach(async () => {
+    await gate.open(TENANT_A);
     await fence.lowerAny(await shardA(), TENANT_A);
   });
 
@@ -124,6 +129,43 @@ runtime.describeIfAvailable('TenantWriteFence over PostgreSQL', () => {
     await expect(fence.raisedBy(await shardA(), TENANT_A)).resolves.toBe(
       MOVE_ID,
     );
+  });
+
+  it('keys the fence of a move that names the tenant in upper case like the writes of the tenant', async () => {
+    await save(TENANT_A);
+    await fence.raise(await shardA(), TENANT_A.toUpperCase(), MOVE_ID);
+
+    await expect(save(TENANT_A)).rejects.toMatchObject({
+      code: ShardingErrorCode.TenantMigrating,
+    });
+    await expect(fence.raisedBy(await shardA(), TENANT_A)).resolves.toBe(
+      MOVE_ID,
+    );
+    await fence.lower(await shardA(), TENANT_A.toUpperCase(), MOVE_ID);
+    await expect(
+      fence.raisedBy(await shardA(), TENANT_A),
+    ).resolves.toBeUndefined();
+  });
+
+  it('lets a nested write of the tenant its transaction was admitted for through a gate closed meanwhile, so a move waits only for the outer transaction', async () => {
+    const nested = db.runAs(TENANT_A, () =>
+      db.transactions.runInTransaction(async (uow) => {
+        await uow.manager.query('SELECT 1');
+        await gate.close(TENANT_A);
+        return db.transactions.runInTransaction((inner) =>
+          inner.manager.query('SELECT 1 AS done'),
+        );
+      }),
+    );
+
+    await expect(nested).resolves.toEqual([{ done: 1 }]);
+    await expect(
+      db.runAs(TENANT_A, () =>
+        db.transactions.runInTransaction((uow) =>
+          uow.manager.query('SELECT 1'),
+        ),
+      ),
+    ).rejects.toMatchObject({ code: ShardingErrorCode.TenantMigrating });
   });
 
   it('waits for the writes that already entered before it stands', async () => {
@@ -190,15 +232,12 @@ runtime.describeIfAvailable('TenantWriteFence over PostgreSQL', () => {
 
   describe('maintenance', () => {
     const maintain = async (): Promise<number> =>
-      TenantMaintenanceSession.run(
-        (await shardA()).manager,
-        async (manager) => {
-          const rows: unknown[] = await manager.query(
-            `SELECT 1 FROM probes WHERE ${TenantWriteFence.unfenced('probes.tenant_id')}`,
-          );
-          return rows.length;
-        },
-      );
+      maintenance.run((await shardA()).manager, async (manager) => {
+        const rows: unknown[] = await manager.query(
+          `SELECT 1 FROM probes WHERE ${TenantWriteFence.unfenced('probes.tenant_id')}`,
+        );
+        return rows.length;
+      });
 
     it('refuses to run in a shard where a move has not switched yet', async () => {
       await fence.raise(await shardA(), TENANT_A, MOVE_ID);
@@ -233,13 +272,10 @@ runtime.describeIfAvailable('TenantWriteFence over PostgreSQL', () => {
     it('makes a move wait for the maintenance that already entered', async () => {
       const held = new Gate();
       const entered = new Gate();
-      const running = TenantMaintenanceSession.run(
-        (await shardA()).manager,
-        async () => {
-          entered.open();
-          await held.opened;
-        },
-      );
+      const running = maintenance.run((await shardA()).manager, async () => {
+        entered.open();
+        await held.opened;
+      });
       await entered.opened;
       let raised = false;
       const raising = fence

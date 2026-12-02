@@ -19,35 +19,35 @@ import { ReportRunEntity } from './entities/report-run.entity.js';
  */
 @Injectable()
 export class TypeOrmReportRunMaintenance extends ReportRunMaintenance {
-  constructor(private readonly shards: AcrossShards) {
+  constructor(
+    private readonly shards: AcrossShards,
+    private readonly maintenance: TenantMaintenanceSession,
+  ) {
     super();
   }
 
   override async expireBefore(now: Date): Promise<readonly TenantRun[]> {
     const outcome = await this.shards.run((connection) =>
-      TenantMaintenanceSession.run(
-        connection.dataSource.manager,
-        async (manager) => {
-          const expired = await manager
-            .createQueryBuilder(ReportRunEntity, 'run')
-            .select(['run.id', 'run.tenantId'])
-            .where('run.status = :status', { status: ReportRunStatus.Ready })
-            .andWhere('run.expiresAt < :now', { now })
-            .andWhere(TenantWriteFence.unfenced('run.tenant_id'))
-            .getMany();
-          if (expired.length > 0) {
-            await manager.update(
-              ReportRunEntity,
-              { id: In(expired.map((row) => row.id)) },
-              { status: ReportRunStatus.Expired, resultBytes: null },
-            );
-          }
-          return expired.map((row) => ({
-            tenantId: row.tenantId,
-            runId: row.id,
-          }));
-        },
-      ),
+      this.maintenance.run(connection.dataSource.manager, async (manager) => {
+        const expired = await manager
+          .createQueryBuilder(ReportRunEntity, 'run')
+          .select(['run.id', 'run.tenantId'])
+          .where('run.status = :status', { status: ReportRunStatus.Ready })
+          .andWhere('run.expiresAt < :now', { now })
+          .andWhere(TenantWriteFence.unfenced('run.tenant_id'))
+          .getMany();
+        if (expired.length > 0) {
+          await manager.update(
+            ReportRunEntity,
+            { id: In(expired.map((row) => row.id)) },
+            { status: ReportRunStatus.Expired, resultBytes: null },
+          );
+        }
+        return expired.map((row) => ({
+          tenantId: row.tenantId,
+          runId: row.id,
+        }));
+      }),
     );
     return outcome.results.flatMap((result) => result.value);
   }
@@ -57,7 +57,7 @@ export class TypeOrmReportRunMaintenance extends ReportRunMaintenance {
     replacement: UserRef,
   ): Promise<number> {
     const outcome = await this.shards.run((connection) =>
-      TenantMaintenanceSession.run(
+      this.maintenance.run(
         connection.dataSource.manager,
         async (manager: EntityManager) => {
           const result = await manager

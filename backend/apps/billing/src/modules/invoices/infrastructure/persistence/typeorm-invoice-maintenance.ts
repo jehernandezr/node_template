@@ -17,7 +17,10 @@ import { InvoiceEntity } from './entities/invoice.entity.js';
  */
 @Injectable()
 export class TypeOrmInvoiceMaintenance extends InvoiceMaintenance {
-  constructor(private readonly shards: AcrossShards) {
+  constructor(
+    private readonly shards: AcrossShards,
+    private readonly maintenance: TenantMaintenanceSession,
+  ) {
     super();
   }
 
@@ -30,7 +33,7 @@ export class TypeOrmInvoiceMaintenance extends InvoiceMaintenance {
     now: Date,
   ): Promise<readonly TenantInvoice[]> {
     const outcome = await this.shards.run((connection) =>
-      TenantMaintenanceSession.run(connection.dataSource.manager, (manager) =>
+      this.maintenance.run(connection.dataSource.manager, (manager) =>
         manager
           .createQueryBuilder(InvoiceEntity, 'invoice')
           .select(['invoice.id', 'invoice.tenantId'])

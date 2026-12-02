@@ -34,6 +34,7 @@ import { ShardResolver } from '../shard-resolver.js';
 import { ShardScope } from '../shard-scope.js';
 import { ShardScopes } from '../shard-scopes.js';
 import { ShardedMigrationRunner } from '../sharded-migration-runner.js';
+import { TenantMaintenanceSession } from '../tenant-maintenance-session.js';
 import { TenantWriteFence } from '../tenant-write-fence.js';
 import { TypeOrmTransactionManager } from '../typeorm-transaction-manager.js';
 import type { PersistenceModuleExtras } from './persistence-module-extras.js';
@@ -164,6 +165,8 @@ export class PersistenceModule extends PersistenceModuleClass {
         OptimisticWriter,
         EntityRegistry,
         TenantWriteFence,
+        TenantMaintenanceSession,
+        DatabaseTokenProvider,
         ShardLister,
       ],
     };
@@ -277,6 +280,12 @@ export class PersistenceModule extends PersistenceModuleClass {
       },
       TenantWriteFence,
       {
+        provide: TenantMaintenanceSession,
+        useFactory: (fence: TenantWriteFence) =>
+          new TenantMaintenanceSession(fence),
+        inject: [TenantWriteFence],
+      },
+      {
         provide: ShardResolver,
         useFactory: (
           router: ShardRouter,
@@ -347,8 +356,15 @@ export class PersistenceModule extends PersistenceModuleClass {
           sources: ShardDataSources,
           transactions: TransactionManager,
           clock: Clock,
-        ) => new AcrossShards(lister, sources, transactions, clock),
-        inject: [ShardLister, ShardDataSources, TransactionManager, Clock],
+          logger: LoggerPort,
+        ) => new AcrossShards(lister, sources, transactions, clock, logger),
+        inject: [
+          ShardLister,
+          ShardDataSources,
+          TransactionManager,
+          Clock,
+          LoggerPort,
+        ],
       },
       {
         provide: ShardedMigrationRunner,

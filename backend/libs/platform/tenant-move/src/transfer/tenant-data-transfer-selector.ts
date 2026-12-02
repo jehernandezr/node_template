@@ -3,6 +3,7 @@ import type { TenantMoveSettings } from '../config/tenant-move.config.js';
 import { TenantMoveStrategy } from '../config/tenant-move-strategy.enum.js';
 import { MergedTenantMoveManifest } from '../manifest/merged-tenant-move-manifest.js';
 import { PlatformTenantMoveManifest } from '../manifest/platform-tenant-move-manifest.js';
+import type { DatabaseTokenProvider } from '@platform/persistence';
 import type { TenantMoveManifest } from '../manifest/tenant-move-manifest.js';
 import { BatchTenantDataTransfer } from './batch/batch-tenant-data-transfer.js';
 import { CompositeTenantDataTransfer } from './composite-tenant-data-transfer.js';
@@ -20,6 +21,7 @@ import type { TenantDataTransfer } from './tenant-data-transfer.js';
 export class TenantDataTransferSelector {
   constructor(
     private readonly connections: ShardConnections,
+    private readonly tokens: DatabaseTokenProvider,
     private readonly clock: Clock,
   ) {}
 
@@ -54,6 +56,7 @@ export class TenantDataTransferSelector {
           manifest,
           batchOf(manifest),
           this.connections,
+          this.tokens,
           clock,
           {
             callBudgetMs: settings.TENANT_MOVE_CALL_BUDGET_MS,

@@ -6,8 +6,11 @@ import {
   PersistenceContextProvider,
   PersistenceError,
   PersistenceFeature,
+  SessionSetting,
   ShardScope,
   PersistenceErrorCode,
+  TenantMaintenanceSession,
+  TenantWriteFence,
 } from '@platform/persistence';
 import {
   SagaError,
@@ -34,6 +37,7 @@ export interface TypeOrmSagaStoreDeps {
   readonly context: PersistenceContextProvider;
   readonly scope: ShardScope;
   readonly acrossShards: AcrossShards;
+  readonly maintenance: TenantMaintenanceSession;
   readonly instances: SagaInstanceMapper;
   readonly steps: SagaStepLogMapper;
   readonly logger?: LoggerPort;
@@ -77,6 +81,9 @@ const PURGEABLE_STATUSES: readonly SagaStatus[] = [
  * WHERE id = :id AND version = :v AND lease_token = :t`, and the instance and its
  * step are saved in the same transaction. Every read goes to the primary,
  * because fencing needs freshly committed data.
+ *
+ * Every query of one saga runs in a transaction with the saga tenant in `app.tenant_id`, and recovery and retention
+ * run in a `TenantMaintenanceSession`, so the store works the same with row security on the `saga` tables.
  */
 export class TypeOrmSagaStore extends SagaStore {
   constructor(private readonly deps: TypeOrmSagaStoreDeps) {
@@ -175,27 +182,29 @@ export class TypeOrmSagaStore extends SagaStore {
 
   /**
    * Returns the instances that need a run, across all shards. Each shard is
-   * queried in its own transaction with `FOR UPDATE SKIP LOCKED`: rows that
-   * another node already took are skipped. There is no request, so it does not use the context tenant.
+   * queried in its own maintenance transaction with `FOR UPDATE SKIP LOCKED`: rows that
+   * another node already took are skipped, and so are the rows of tenants fenced on the shard. It runs beside a move,
+   * whose own saga it may have to resume. There is no request, so it does not use the context tenant.
    */
   override async findRecoverable(
     now: Date,
     limit: number,
   ): Promise<SagaInstance[]> {
     const result = await this.deps.acrossShards.run(({ dataSource }) =>
-      dataSource.transaction((manager) =>
+      this.deps.maintenance.runBesideMoves(dataSource.manager, (manager) =>
         manager
           .createQueryBuilder(SagaInstanceEntity, 'i')
           .setLock('pessimistic_write')
           .setOnLocked('skip_locked')
           .where(
-            '(i.status IN (:...running) AND (i.leaseUntil IS NULL OR i.leaseUntil <= :now)) OR (i.status = :suspended AND i.nextAttemptAt IS NOT NULL AND i.nextAttemptAt <= :now)',
+            '((i.status IN (:...running) AND (i.leaseUntil IS NULL OR i.leaseUntil <= :now)) OR (i.status = :suspended AND i.nextAttemptAt IS NOT NULL AND i.nextAttemptAt <= :now))',
             {
               running: RUNNABLE_STATUSES,
               suspended: SagaStatus.Suspended,
               now,
             },
           )
+          .andWhere(TenantWriteFence.unfenced('"i"."tenant_id"'))
           .orderBy('i.updatedAt', 'ASC')
           .addOrderBy('i.id', 'ASC')
           .limit(limit)
@@ -284,12 +293,13 @@ export class TypeOrmSagaStore extends SagaStore {
 
   /**
    * Deletes old sagas finished successfully, with their log, across all
-   * shards. `limit` is per shard: each shard deletes at most that number in one pass.
+   * shards. `limit` is per shard: each shard deletes at most that number in one pass. Each shard runs in a
+   * maintenance transaction, so a shard with a move halfway through is skipped until the next pass.
    */
   override async purge(options: SagaPurge): Promise<number> {
     const limit = options.limit ?? SagaStore.DEFAULT_PURGE_LIMIT;
     const result = await this.deps.acrossShards.run(({ dataSource }) =>
-      dataSource.transaction(async (manager) => {
+      this.deps.maintenance.run(dataSource.manager, async (manager) => {
         const doomed = await manager
           .createQueryBuilder(SagaInstanceEntity, 'i')
           .select(['i.id'])
@@ -299,6 +309,7 @@ export class TypeOrmSagaStore extends SagaStore {
             statuses: PURGEABLE_STATUSES,
             before: options.before,
           })
+          .andWhere(TenantWriteFence.unfenced('"i"."tenant_id"'))
           .orderBy('i.updatedAt', 'ASC')
           .limit(limit)
           .getMany();
@@ -465,16 +476,42 @@ export class TypeOrmSagaStore extends SagaStore {
   }
 
   private read<T>(fn: (manager: EntityManager) => Promise<T>): Promise<T> {
-    return this.deps.provider.run(
-      { feature: this.deps.feature, intent: ManagerIntent.ReadPrimary },
-      fn,
-    );
+    return this.inTenantSession(ManagerIntent.ReadPrimary, fn);
   }
 
   private write<T>(fn: (manager: EntityManager) => Promise<T>): Promise<T> {
+    return this.inTenantSession(ManagerIntent.Write, fn);
+  }
+
+  /** Outside an open transaction, a read runs in a read-only one: `app.tenant_id` only lives inside a transaction. */
+  private inTenantSession<T>(
+    intent: ManagerIntent,
+    fn: (manager: EntityManager) => Promise<T>,
+  ): Promise<T> {
+    const tenantId = this.tenantId();
     return this.deps.provider.run(
-      { feature: this.deps.feature, intent: ManagerIntent.Write },
-      fn,
+      { feature: this.deps.feature, intent },
+      async (manager) => {
+        if (manager.queryRunner?.isTransactionActive === true) {
+          await TypeOrmSagaStore.bindTenant(manager, tenantId);
+          return fn(manager);
+        }
+        return manager.transaction(async (transaction) => {
+          await transaction.query('SET TRANSACTION READ ONLY');
+          await TypeOrmSagaStore.bindTenant(transaction, tenantId);
+          return fn(transaction);
+        });
+      },
     );
+  }
+
+  private static async bindTenant(
+    manager: EntityManager,
+    tenantId: string,
+  ): Promise<void> {
+    await manager.query('SELECT set_config($1, $2, true)', [
+      SessionSetting.TenantId,
+      tenantId,
+    ]);
   }
 }

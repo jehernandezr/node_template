@@ -1,3 +1,4 @@
+import { SessionSetting } from '@platform/persistence';
 import type { DataSource, QueryRunner } from 'typeorm';
 
 /**
@@ -5,8 +6,6 @@ import type { DataSource, QueryRunner } from 'typeorm';
  * on every path.
  */
 export class TenantSession {
-  private static readonly TENANT_SETTING = 'app.tenant_id';
-
   /**
    * Runs `fn` on a connection with the tenant set in `app.tenant_id` and the session released afterwards.
    * @param dataSource Shard connection.
@@ -25,7 +24,7 @@ export class TenantSession {
       await runner.startTransaction();
       try {
         await runner.query('SELECT set_config($1, $2, true)', [
-          TenantSession.TENANT_SETTING,
+          SessionSetting.TenantId,
           tenantId,
         ]);
         const result = await fn(runner);

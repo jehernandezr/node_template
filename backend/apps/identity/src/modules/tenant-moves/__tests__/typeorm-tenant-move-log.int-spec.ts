@@ -54,6 +54,7 @@ runtime.describeIfAvailable('TypeOrmTenantMoveLog over PostgreSQL', () => {
 
     await expect(log.start(move)).resolves.toBe(true);
     await expect(log.start(moveOf(tenant))).resolves.toBe(false);
+    await expect(log.start(moveOf(tenant.toUpperCase()))).resolves.toBe(false);
     await log.markSwitched(move.moveId, ago(10));
     await log.markSwitched(move.moveId, ago(9));
 

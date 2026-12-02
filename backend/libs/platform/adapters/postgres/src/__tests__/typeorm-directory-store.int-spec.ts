@@ -80,31 +80,6 @@ runtime.describeIfAvailable('TypeOrmDirectoryStore over PostgreSQL', () => {
     });
   });
 
-  describe('setPlacementIfNewer', () => {
-    it('writes a new tenant, refuses the same version and a lower one, and accepts a higher one', async () => {
-      const store = directory();
-      const placement = (version: number) =>
-        PlacementBuilder.aPlacement()
-          .withTenantId(tenantA)
-          .withShardGroup('shard-1')
-          .withVersion(version)
-          .build();
-
-      await expect(store.setPlacementIfNewer(placement(2))).resolves.toBe(true);
-      await expect(store.setPlacementIfNewer(placement(2))).resolves.toBe(
-        false,
-      );
-      await expect(store.setPlacementIfNewer(placement(1))).resolves.toBe(
-        false,
-      );
-      await expect(store.setPlacementIfNewer(placement(3))).resolves.toBe(true);
-
-      await expect(store.getPlacement(tenantA)).resolves.toMatchObject({
-        version: 3,
-      });
-    });
-  });
-
   describe('listShardLocations', () => {
     it('returns the locations ordered by logical shard', async () => {
       const store = directory();

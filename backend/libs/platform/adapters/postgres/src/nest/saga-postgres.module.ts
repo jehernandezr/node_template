@@ -6,6 +6,7 @@ import {
   PersistenceContextProvider,
   PersistenceFeature,
   ShardScope,
+  TenantMaintenanceSession,
 } from '@platform/persistence';
 import { PersistenceModule } from '@platform/persistence/nest';
 import { ShardKey } from '@platform/sharding';
@@ -46,6 +47,7 @@ import { TypeOrmSagaStore } from '../saga/typeorm-saga-store.js';
         context: PersistenceContextProvider,
         scope: ShardScope,
         acrossShards: AcrossShards,
+        maintenance: TenantMaintenanceSession,
         instances: SagaInstanceMapper,
         steps: SagaStepLogMapper,
         logger?: LoggerPort,
@@ -56,6 +58,7 @@ import { TypeOrmSagaStore } from '../saga/typeorm-saga-store.js';
           context,
           scope,
           acrossShards,
+          maintenance,
           instances,
           steps,
           ...(logger === undefined ? {} : { logger }),
@@ -66,6 +69,7 @@ import { TypeOrmSagaStore } from '../saga/typeorm-saga-store.js';
         PersistenceContextProvider,
         ShardScope,
         AcrossShards,
+        TenantMaintenanceSession,
         SagaInstanceMapper,
         SagaStepLogMapper,
         { token: LoggerPort, optional: true },

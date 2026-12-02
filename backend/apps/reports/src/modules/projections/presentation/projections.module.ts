@@ -13,7 +13,7 @@ import { ReportTenants } from '../domain/report-tenants.js';
 import { TaskHistory } from '../domain/task-history.js';
 import { TaskProjection } from '../domain/task-projection.js';
 import { BillingServiceInvoiceHistory } from '../infrastructure/billing-service-invoice-history.js';
-import { DirectoryReportTenants } from '../infrastructure/directory-report-tenants.js';
+import { DirectoryReportTenants } from '../infrastructure/persistence/directory-report-tenants.js';
 import { ProjectedDeliveryEntity } from '../infrastructure/persistence/entities/projected-delivery.entity.js';
 import { ProjectedInvoiceEntity } from '../infrastructure/persistence/entities/projected-invoice.entity.js';
 import { ProjectedTaskEntity } from '../infrastructure/persistence/entities/projected-task.entity.js';

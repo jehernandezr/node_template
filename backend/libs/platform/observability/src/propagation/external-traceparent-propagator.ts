@@ -7,6 +7,7 @@ import {
   type TextMapSetter,
 } from '@opentelemetry/api';
 import { W3CTraceContextPropagator } from '@opentelemetry/core';
+import { SpanAttribute } from '../tracing/span-attribute.enum.js';
 import { IncomingTraceparentPolicy } from './incoming-traceparent-policy.enum.js';
 import type { ExternalTraceparentPropagatorOptions } from './external-traceparent-propagator-options.js';
 import { TraceContextCodec } from './trace-context-codec.js';
@@ -21,7 +22,7 @@ import { TraceContextCodec } from './trace-context-codec.js';
 export class ExternalTraceparentPropagator implements TextMapPropagator {
   /** OTel context key that holds the external trace id. */
   static readonly EXTERNAL_TRACE_ID_KEY = createContextKey(
-    'platform.external_trace_id',
+    SpanAttribute.ExternalTraceId,
   );
 
   private readonly w3c = new W3CTraceContextPropagator();
