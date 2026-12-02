@@ -258,7 +258,7 @@ describe('eslint.baseline.json', () => {
 
   it('does not grow past the count recorded when the rules were added', () => {
     assert.ok(baseline['no-global-module'].length <= 7);
-    assert.ok(baseline['no-new-collaborator'].length <= 2);
+    assert.ok(baseline['no-new-collaborator'].length <= 1);
   });
 });
 

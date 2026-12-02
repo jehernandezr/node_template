@@ -1,7 +1,6 @@
 {
   "no-new-collaborator": [
-    "libs/platform/search/src/postgres/postgres-search-index.ts",
-    "libs/platform/messaging/src/dispatch/message-dispatcher.ts"
+    "libs/platform/search/src/postgres/postgres-search-index.ts"
   ],
   "no-global-module": [
     "apps/identity/src/sign-in/identity-sign-in.module.ts",
