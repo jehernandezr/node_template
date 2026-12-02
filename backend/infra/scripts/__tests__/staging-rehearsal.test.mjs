@@ -60,9 +60,13 @@ const environmentOf = (backend) =>
 /**
  * Answers like the emulator and the pipeline scripts: outputs by the state the last init chose, the manifest of the
  * registry, the preview folders deploy-environment.sh writes, the manifest artifact-manifest.sh prints, the rows of
- * the drill, and a refusal for a promotion or a deploy of a changed digest. Each option breaks one of them. Like the
+ * the drill, and a refusal for a promotion or a deploy of a changed digest. Each option breaks one of them:
+ * `pluginTimeout` gives the provider plugin timeout to its `run` of deploy-environment.sh, `times` times, exiting with
+ * its `status` before anything is written, or after the preview is written when `status` is 0. Like the
  * command runner, an inherited run returns no output and copies its error output to its `transcript`.
  */
+const PLUGIN_TIMEOUT = `Error: ${TerraformPluginRetry.MESSAGE}\n`;
+
 class FakeRehearsal {
   constructor(options = {}) {
     this.options = options;
@@ -188,9 +192,12 @@ class FakeRehearsal {
     if (script !== 'deploy-environment.sh') return answer();
     if (env.MANIFEST?.includes('tampered'))
       return answer('', 1, 'Digest mismatch for billing');
-    if (this.options.pluginTimeoutIn === `${environment} ${mode}`) {
-      this.options.pluginTimeoutIn = undefined;
-      return answer('', 1, `Error: ${TerraformPluginRetry.MESSAGE}\n`);
+    const timeout = this.options.pluginTimeout;
+    const timedOut =
+      timeout?.run === `${environment} ${mode}` && timeout.times > 0;
+    if (timedOut) timeout.times -= 1;
+    if (timedOut && timeout.status !== 0) {
+      return answer('', timeout.status, PLUGIN_TIMEOUT);
     }
     const folder = env.PREVIEW_DIR;
     const write = (label, document) => {
@@ -249,7 +256,7 @@ class FakeRehearsal {
         );
       }
     }
-    return answer();
+    return answer('', 0, timedOut ? PLUGIN_TIMEOUT : '');
   }
 
   fakeProviderStart(answer) {
@@ -477,7 +484,9 @@ describe('StagingRehearsal', () => {
   });
 
   it('runs a deploy-environment.sh mode again after Terraform timed out starting a provider plugin, and goes on', () => {
-    const fake = new FakeRehearsal({ pluginTimeoutIn: 'staging deploy' });
+    const fake = new FakeRehearsal({
+      pluginTimeout: { run: 'staging deploy', status: 1, times: 1 },
+    });
     const { dev, rehearsal, lines } = rehearsalWith(fake);
 
     rehearsal.run(dev);
@@ -489,6 +498,65 @@ describe('StagingRehearsal', () => {
     assert.ok(
       lines.includes(
         `deploy-environment.sh staging deploy failed with "${TerraformPluginRetry.MESSAGE}" (run 1 of 3); running it again.`,
+      ),
+    );
+  });
+
+  it('previews again before it runs a deploy or a rollback again, as require_reviewed asks of an operator', () => {
+    for (const [mode, reviewed] of [
+      ['deploy', 'preview'],
+      ['rollback', 'rollback-preview'],
+    ]) {
+      const fake = new FakeRehearsal({
+        pluginTimeout: { run: `staging ${mode}`, status: 1, times: 1 },
+      });
+      const { dev, rehearsal } = rehearsalWith(fake);
+
+      rehearsal.run(dev);
+
+      const runs = fake
+        .scripts()
+        .filter((line) => line.startsWith('deploy-environment.sh staging '));
+      const retried = [mode, reviewed, mode]
+        .map((run) => `deploy-environment.sh staging ${run}`)
+        .join('\n');
+      assert.ok(runs.join('\n').includes(retried), runs.join('\n'));
+    }
+  });
+
+  it('previews again when a passing preview logged the provider plugin timeout, which recorded a stack as not planned', () => {
+    const fake = new FakeRehearsal({
+      pluginTimeout: { run: 'staging preview', status: 0, times: 1 },
+    });
+    const { dev, rehearsal, lines } = rehearsalWith(fake);
+
+    rehearsal.run(dev);
+
+    const runs = fake
+      .scripts()
+      .filter((line) => line.startsWith('deploy-environment.sh staging '));
+    assert.deepEqual(runs.slice(0, 3), [
+      'deploy-environment.sh staging preview',
+      'deploy-environment.sh staging preview',
+      'deploy-environment.sh staging deploy',
+    ]);
+    assert.ok(
+      lines.includes(
+        `deploy-environment.sh staging preview failed with "${TerraformPluginRetry.MESSAGE}" (run 1 of 3); running it again.`,
+      ),
+    );
+  });
+
+  it('stops when every preview logged the provider plugin timeout, although each passed', () => {
+    const fake = new FakeRehearsal({
+      pluginTimeout: { run: 'staging preview', status: 0, times: Infinity },
+    });
+    const { dev, rehearsal } = rehearsalWith(fake);
+
+    assert.throws(
+      () => rehearsal.run(dev),
+      new RegExp(
+        `deploy-environment.sh staging preview passed: Terraform failed with "${TerraformPluginRetry.MESSAGE}" on all 3 runs`,
       ),
     );
   });

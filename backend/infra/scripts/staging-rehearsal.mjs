@@ -663,10 +663,11 @@ export class EmulatedAccount extends SimulatedDeploy {
    * @param {string[]} args Its arguments.
    * @param {Record<string, string>} inputs Its inputs.
    * @param {boolean} [shown] Whether its output goes to the terminal; otherwise it is returned.
+   * @param {object} [policy] The retry policy of {@link TerraformPluginRetry.run}.
    * @returns {{ status: number, stdout: string, stderr: string, attempts: number, pluginTimeout: boolean }} The
    *   result of its last run.
    */
-  script(script, args, inputs, shown = true) {
+  script(script, args, inputs, shown = true, policy = {}) {
     mkdirSync(this.accountDir, { recursive: true });
     mkdirSync(dirname(this.retry.transcript), { recursive: true });
     return this.retry.run(
@@ -678,6 +679,7 @@ export class EmulatedAccount extends SimulatedDeploy {
         env: this.pipelineEnvironment(inputs),
         inherit: shown,
       },
+      policy,
     );
   }
 }
@@ -698,6 +700,7 @@ export class StagingRehearsal {
   static TAMPERED = `sha256:${'0'.repeat(64)}`;
   static SERVICE_LABEL = /^services-[a-z0-9-]+\.changes\.json$/;
   static PREVIEW_KEYS = ['changes', 'unplanned', 'waitsFor'];
+  static PREVIEW_OF = { deploy: 'preview', rollback: 'rollback-preview' };
   static CHANGE_KEYS = ['actions', 'address'];
   static FAKE_PROVIDER = {
     service: 'billing',
@@ -1056,7 +1059,10 @@ export class StagingRehearsal {
   }
 
   /**
-   * Runs `deploy-environment.sh` in an account and requires exit code 0.
+   * Runs `deploy-environment.sh` in an account and requires exit code 0 without a provider plugin timeout. A run that
+   * met that timeout runs again: a preview, also when it passed, since it then records the stack as not planned; a
+   * deploy or a rollback after its preview runs again, as an operator does when a stack applied by the failed run has
+   * a state its preview did not plan.
    * @param {EmulatedAccount} account The account.
    * @param {string} mode `preview`, `deploy`, `rollback-preview` or `rollback`.
    * @param {string} manifest Path of the artifact manifest.
@@ -1067,8 +1073,9 @@ export class StagingRehearsal {
   pipeline(account, mode, manifest, target, preview) {
     this.log(`== deploy-environment.sh ${account.environment} ${mode}`);
     const folder = join(account.accountDir, preview);
-    if (mode.endsWith('preview'))
-      rmSync(folder, { recursive: true, force: true });
+    const reviewed = StagingRehearsal.PREVIEW_OF[mode];
+    const clear = () => rmSync(folder, { recursive: true, force: true });
+    if (reviewed === undefined) clear();
     const result = account.script(
       'deploy-environment.sh',
       [account.environment, mode],
@@ -1077,8 +1084,15 @@ export class StagingRehearsal {
         MANIFEST: manifest,
         PREVIEW_DIR: folder,
       },
+      true,
+      reviewed === undefined
+        ? { passedToo: true, beforeRetry: clear }
+        : {
+            beforeRetry: () =>
+              this.pipeline(account, reviewed, manifest, target, preview),
+          },
     );
-    if (result.status !== 0) {
+    if (result.status !== 0 || result.pluginTimeout) {
       throw new Error(
         TerraformPluginRetry.failure(
           `deploy-environment.sh ${account.environment} ${mode}`,

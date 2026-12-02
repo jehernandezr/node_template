@@ -333,37 +333,41 @@ export class TerraformPluginRetry {
    * @param {string} command Executable.
    * @param {string[]} args Arguments.
    * @param {object} options Options of the runner.
+   * @param {{ passedToo?: boolean, beforeRetry?: () => void }} [policy] `passedToo`, whether a run that exits 0 also
+   *   runs again when its output holds the plugin timeout, and `beforeRetry`, what runs before each new run.
    * @returns {{ status: number, stdout: string, stderr: string, attempts: number, pluginTimeout: boolean }} The
-   *   result of the last run, how many runs there were and whether the last one failed with the plugin timeout.
+   *   result of the last run, how many runs there were and whether the last one met the plugin timeout.
    */
-  run(label, command, args, options) {
+  run(label, command, args, options, policy = {}) {
     for (let attempt = 1; ; attempt += 1) {
       const result = this.runner.run(command, args, {
         ...options,
         transcript: this.transcript,
       });
-      const pluginTimeout = this.timedOut(result);
+      const pluginTimeout = this.timedOut(result, policy.passedToo === true);
       if (!pluginTimeout || attempt >= this.attempts) {
         return { ...result, attempts: attempt, pluginTimeout };
       }
       this.log(
         `${label} failed with "${TerraformPluginRetry.MESSAGE}" (run ${attempt} of ${this.attempts}); running it again.`,
       );
+      policy.beforeRetry?.();
     }
   }
 
   /**
-   * Whether a run failed with the plugin timeout, read from its output and its transcript, which is removed.
+   * Whether a run met the plugin timeout, read from its output and its transcript, which is removed.
    * @param {object} result The result of the run: `status`, `stdout` and `stderr`.
-   * @returns {boolean} Whether it failed with the plugin timeout.
+   * @param {boolean} [passedToo] Whether a run that exits 0 counts as well.
+   * @returns {boolean} Whether it met the plugin timeout.
    */
-  timedOut(result) {
+  timedOut(result, passedToo = false) {
     const transcript = existsSync(this.transcript)
       ? readFileSync(this.transcript, 'utf8')
       : '';
     rmSync(this.transcript, { force: true });
     return (
-      result.status !== 0 &&
+      (passedToo || result.status !== 0) &&
       `${result.stdout}${result.stderr}${transcript}`.includes(
         TerraformPluginRetry.MESSAGE,
       )
@@ -371,16 +375,17 @@ export class TerraformPluginRetry {
   }
 
   /**
-   * The error of a failed run.
+   * The error of a failed run, or of a passing run that met the plugin timeout on every run.
    * @param {string} label The command as the log names it.
    * @param {object} result The result of {@link run}: `status`, `attempts` and `pluginTimeout`.
    * @returns {string} The message.
    */
   static failure(label, result) {
+    const outcome = result.status === 0 ? 'passed' : `exited ${result.status}`;
     const cause = result.pluginTimeout
       ? `: Terraform failed with "${TerraformPluginRetry.MESSAGE}" on all ${result.attempts} runs`
       : '';
-    return `${label} exited ${result.status}${cause}`;
+    return `${label} ${outcome}${cause}`;
   }
 }
 
