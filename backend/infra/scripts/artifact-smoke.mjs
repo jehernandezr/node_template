@@ -14,18 +14,36 @@ import { join } from 'node:path';
 
 /**
  * Runs a command and returns its exit code and output, without throwing on a non-zero exit. With `inherit` the command
- * writes to this process's output and nothing is returned; without `env` it gets the current environment.
+ * writes to this process's output and nothing is returned, unless a `transcript` file receives a copy of its error
+ * output; without `env` it gets the current environment.
  */
 export class CommandRunner {
+  static TRANSCRIPT =
+    '{ "$@" 2>&1 1>&3 3>&- | tee "$0" >&2; exit "${PIPESTATUS[0]}"; } 3>&1';
+
   /**
    * Runs a command to its end.
    * @param {string} command Executable.
    * @param {string[]} args Arguments.
-   * @param {object} [options] `cwd`, `env` and `inherit`, the flag that hands the output to this process.
+   * @param {object} [options] `cwd`, `env`, `inherit`, the flag that hands the output to this process, and
+   *   `transcript`, a file that also receives the error output of an inherited run, written as it goes.
    * @returns {{ status: number, stdout: string, stderr: string }} The result.
    */
   run(command, args, options = {}) {
-    const result = spawnSync(command, args, {
+    const [file, argv] =
+      options.inherit && options.transcript !== undefined
+        ? [
+            'bash',
+            [
+              '-c',
+              CommandRunner.TRANSCRIPT,
+              options.transcript,
+              command,
+              ...args,
+            ],
+          ]
+        : [command, args];
+    const result = spawnSync(file, argv, {
       cwd: options.cwd,
       env: options.env,
       stdio: options.inherit ? 'inherit' : 'pipe',

@@ -307,6 +307,84 @@ export class EmulatorRuntimeEnvironment {
 }
 
 /**
+ * Runs a pipeline script again when Terraform could not start a provider plugin in time, which a loaded host causes
+ * and the stacks do not: the run is repeated, logged, up to a bound, and any other failure ends at once.
+ */
+export class TerraformPluginRetry {
+  static MESSAGE = 'timeout while waiting for plugin to start';
+  static ATTEMPTS = 3;
+
+  /**
+   * @param {{ runner: import('./artifact-smoke.mjs').CommandRunner, log: (line: string) => void,
+   *   transcript: string, attempts?: number }} options The runner, the log, the private file that receives the error
+   *   output of each run while it is read, and the most runs of one command, three by default.
+   */
+  constructor(options) {
+    this.runner = options.runner;
+    this.log = options.log;
+    this.transcript = options.transcript;
+    this.attempts = options.attempts ?? TerraformPluginRetry.ATTEMPTS;
+  }
+
+  /**
+   * Runs a command, and again while it fails with the plugin timeout, until it passes, fails otherwise or reaches the
+   * bound.
+   * @param {string} label The command as the log names it.
+   * @param {string} command Executable.
+   * @param {string[]} args Arguments.
+   * @param {object} options Options of the runner.
+   * @returns {{ status: number, stdout: string, stderr: string, attempts: number, pluginTimeout: boolean }} The
+   *   result of the last run, how many runs there were and whether the last one failed with the plugin timeout.
+   */
+  run(label, command, args, options) {
+    for (let attempt = 1; ; attempt += 1) {
+      const result = this.runner.run(command, args, {
+        ...options,
+        transcript: this.transcript,
+      });
+      const pluginTimeout = this.timedOut(result);
+      if (!pluginTimeout || attempt >= this.attempts) {
+        return { ...result, attempts: attempt, pluginTimeout };
+      }
+      this.log(
+        `${label} failed with "${TerraformPluginRetry.MESSAGE}" (run ${attempt} of ${this.attempts}); running it again.`,
+      );
+    }
+  }
+
+  /**
+   * Whether a run failed with the plugin timeout, read from its output and its transcript, which is removed.
+   * @param {object} result The result of the run: `status`, `stdout` and `stderr`.
+   * @returns {boolean} Whether it failed with the plugin timeout.
+   */
+  timedOut(result) {
+    const transcript = existsSync(this.transcript)
+      ? readFileSync(this.transcript, 'utf8')
+      : '';
+    rmSync(this.transcript, { force: true });
+    return (
+      result.status !== 0 &&
+      `${result.stdout}${result.stderr}${transcript}`.includes(
+        TerraformPluginRetry.MESSAGE,
+      )
+    );
+  }
+
+  /**
+   * The error of a failed run.
+   * @param {string} label The command as the log names it.
+   * @param {object} result The result of {@link run}: `status`, `attempts` and `pluginTimeout`.
+   * @returns {string} The message.
+   */
+  static failure(label, result) {
+    const cause = result.pluginTimeout
+      ? `: Terraform failed with "${TerraformPluginRetry.MESSAGE}" on all ${result.attempts} runs`
+      : '';
+    return `${label} exited ${result.status}${cause}`;
+  }
+}
+
+/**
  * The simulated deploy of the `dev` environment on the full profile of the emulator stack, in the order of ADR 0043:
  * every Terraform stack applied with the pipeline's own `deploy-aws.sh` against the emulator, with the database
  * bootstrap handler run right after the data stack, then the five services on the emulator data plane, configured
@@ -368,6 +446,7 @@ export class SimulatedDeploy {
   static LOG_LINES = '60';
   static SAVED_LOG_LINES = '400';
   static LOGS = 'logs';
+  static PLUGIN_CACHE = 'terraform-plugin-cache';
   static NO_CHANGES = '0';
   static OPENOBSERVE = {
     service: 'openobserve',
@@ -443,12 +522,26 @@ export class SimulatedDeploy {
     this.actionLog = join(this.workDir, 'actions', 'terraform.log');
     this.actionsFile =
       options.actionsFile ?? join(this.root, DeployActions.FILE);
-    this.env = SimulatedDeploy.emulatorOnly(
-      options.env,
-      this.stack.ports(),
-      this.endpoints,
-      { environment: this.environment, accountId: this.accountId },
-    );
+    this.env = {
+      ...SimulatedDeploy.emulatorOnly(
+        options.env,
+        this.stack.ports(),
+        this.endpoints,
+        { environment: this.environment, accountId: this.accountId },
+      ),
+      TF_PLUGIN_CACHE_DIR:
+        options.env.TF_PLUGIN_CACHE_DIR ??
+        join(this.workDir, SimulatedDeploy.PLUGIN_CACHE),
+    };
+    this.retry = new TerraformPluginRetry({
+      runner: this.runner,
+      log: this.log,
+      transcript: join(
+        this.workDir,
+        'actions',
+        `${this.environment}.transcript.log`,
+      ),
+    });
   }
 
   /**
@@ -2047,14 +2140,18 @@ export class SimulatedDeploy {
   }
 
   /**
-   * Runs `deploy-aws.sh` from the work tree with the emulator environment.
+   * Runs `deploy-aws.sh` from the work tree with the emulator environment, again when Terraform could not start a
+   * provider plugin in time, with the provider plugins shared through one cache.
    * @param {string[]} args Its arguments.
    * @param {Record<string, string>} variables Extra variables.
    */
   deployAws(args, variables) {
     mkdirSync(dirname(this.actionLog), { recursive: true });
+    mkdirSync(this.env.TF_PLUGIN_CACHE_DIR, { recursive: true });
     rmSync(this.actionLog, { force: true });
-    const result = this.runner.run(
+    const label = `deploy-aws.sh ${args.join(' ')}`;
+    const result = this.retry.run(
+      label,
       'bash',
       [join(this.root, SimulatedDeploy.DEPLOY_AWS), ...args],
       {
@@ -2070,9 +2167,7 @@ export class SimulatedDeploy {
     );
     this.recordCalls(args);
     if (result.status !== 0) {
-      throw new Error(
-        `deploy-aws.sh ${args.join(' ')} exited ${result.status}`,
-      );
+      throw new Error(TerraformPluginRetry.failure(label, result));
     }
   }
 

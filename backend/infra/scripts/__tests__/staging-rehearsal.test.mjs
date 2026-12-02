@@ -22,6 +22,7 @@ import {
 import {
   EmulatorRuntimeEnvironment,
   SimulatedDeploy,
+  TerraformPluginRetry,
 } from '../simulated-deploy.mjs';
 import {
   EmulatedAccount,
@@ -182,6 +183,10 @@ class FakeRehearsal {
     if (script !== 'deploy-environment.sh') return answer();
     if (env.MANIFEST?.includes('tampered'))
       return answer('', 1, 'Digest mismatch for billing');
+    if (this.options.pluginTimeoutIn === `${environment} ${mode}`) {
+      this.options.pluginTimeoutIn = undefined;
+      return answer('', 1, `Error: ${TerraformPluginRetry.MESSAGE}\n`);
+    }
     const folder = env.PREVIEW_DIR;
     const write = (label, document) => {
       mkdirSync(folder, { recursive: true });
@@ -464,6 +469,23 @@ describe('StagingRehearsal', () => {
       'SMOKE_BASE_URL',
     ];
     assert.deepEqual(Object.keys(settings.pipeline).sort(), swapped.sort());
+  });
+
+  it('runs a deploy-environment.sh mode again after Terraform timed out starting a provider plugin, and goes on', () => {
+    const fake = new FakeRehearsal({ pluginTimeoutIn: 'staging deploy' });
+    const { dev, rehearsal, lines } = rehearsalWith(fake);
+
+    rehearsal.run(dev);
+
+    const deploys = fake
+      .scripts()
+      .filter((line) => line === 'deploy-environment.sh staging deploy');
+    assert.equal(deploys.length, 3);
+    assert.ok(
+      lines.includes(
+        `deploy-environment.sh staging deploy failed with "${TerraformPluginRetry.MESSAGE}" (run 1 of 3); running it again.`,
+      ),
+    );
   });
 
   it('stops when a promotion of a changed digest goes on', () => {

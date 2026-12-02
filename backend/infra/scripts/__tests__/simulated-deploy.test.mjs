@@ -22,6 +22,7 @@ import {
 import {
   EmulatorRuntimeEnvironment,
   SimulatedDeploy,
+  TerraformPluginRetry,
   TfvarsOverride,
 } from '../simulated-deploy.mjs';
 import { ScriptRunner } from './utils/script-runner.mjs';
@@ -187,13 +188,15 @@ const serviceOutputs = (service) =>
  * key secret until the signing-keys task ran, image ids, a copied image folder, a function URL once created, a
  * traces stream, the change count of a plan, for a forged Lattice identity 404 from the gateway, 200 from the
  * Lattice target port of the probe (or `latticeAnswer`) and 401 from every other entry, and a refusal for every
- * connection to a data store without TLS (unless `plainAccepted`).
+ * connection to a data store without TLS (unless `plainAccepted`). Each of `errors` fails the commands that hold its
+ * `pattern` with its `message` on the error output, `times` times.
  */
 class FakeCommands {
   constructor(options = {}) {
     this.calls = [];
     this.changes = options.changes ?? '0';
     this.failing = options.failing ?? [];
+    this.errors = (options.errors ?? []).map((error) => ({ ...error }));
     this.backend = '';
     this.keysWritten = false;
     this.urls = new Set();
@@ -222,13 +225,20 @@ class FakeCommands {
   run(command, args, options = {}) {
     const line = [command, ...args].join(' ');
     this.calls.push({ line, options });
-    const answer = (stdout = '', status = 0) => ({
+    const answer = (stdout = '', status = 0, stderr = '') => ({
       status,
       stdout,
-      stderr: '',
+      stderr,
     });
     if (this.failing.some((pattern) => line.includes(pattern)))
       return answer('', 1);
+    const error = this.errors.find(
+      (candidate) => line.includes(candidate.pattern) && candidate.times > 0,
+    );
+    if (error !== undefined) {
+      error.times -= 1;
+      return answer('', 1, error.message);
+    }
     if (FakeCommands.plain(line)) return answer('', this.plainAccepted ? 0 : 1);
     if (line.includes('deploy-aws.sh') && options.env?.TF_LOG_PATH) {
       writeFileSync(
@@ -1296,6 +1306,105 @@ describe('SimulatedDeploy', () => {
 
     assert.ok(lines.some((line) => /runs on the full profile/.test(line)));
     assert.equal(commands.index('deploy-aws.sh'), -1);
+  });
+  const PLUGIN_TIMEOUT = `Error: ${TerraformPluginRetry.MESSAGE}`;
+  const runsOf = (commands, fragment) =>
+    commands.lines().filter((line) => line.endsWith(fragment)).length;
+
+  it('runs a deploy-aws.sh command again after Terraform timed out starting a provider plugin, and goes on', () => {
+    const commands = new FakeCommands({
+      errors: [
+        {
+          pattern: 'deploy-aws.sh plan edge',
+          message: PLUGIN_TIMEOUT,
+          times: 1,
+        },
+      ],
+    });
+    const { deploy, lines } = deployWith(commands);
+
+    assert.equal(deploy.run(), 0);
+
+    const baseline = new FakeCommands();
+    deployWith(baseline).deploy.run();
+    assert.equal(
+      runsOf(commands, 'deploy-aws.sh plan edge'),
+      runsOf(baseline, 'deploy-aws.sh plan edge') + 1,
+    );
+    assert.ok(
+      lines.includes(
+        `deploy-aws.sh plan edge failed with "${TerraformPluginRetry.MESSAGE}" (run 1 of 3); running it again.`,
+      ),
+    );
+  });
+
+  it('stops after three runs that each timed out starting a provider plugin, and says so', () => {
+    const commands = new FakeCommands({
+      errors: [
+        {
+          pattern: 'deploy-aws.sh plan edge',
+          message: PLUGIN_TIMEOUT,
+          times: Infinity,
+        },
+      ],
+    });
+    const { deploy, lines } = deployWith(commands);
+
+    assert.equal(deploy.run(), 1);
+
+    assert.equal(runsOf(commands, 'deploy-aws.sh plan edge'), 3);
+    assert.equal(commands.index('deploy-aws.sh apply edge'), -1);
+    assert.ok(
+      lines.includes(
+        `Simulated deploy failed: deploy-aws.sh plan edge exited 1: Terraform failed with "${TerraformPluginRetry.MESSAGE}" on all 3 runs`,
+      ),
+    );
+  });
+
+  it('stops at once, without another run, when deploy-aws.sh fails with any other error', () => {
+    const commands = new FakeCommands({
+      errors: [
+        {
+          pattern: 'deploy-aws.sh plan edge',
+          message: 'Error: Error acquiring the state lock',
+          times: Infinity,
+        },
+      ],
+    });
+    const { deploy, lines } = deployWith(commands);
+
+    assert.equal(deploy.run(), 1);
+
+    assert.equal(runsOf(commands, 'deploy-aws.sh plan edge'), 1);
+    assert.ok(
+      lines.includes(
+        'Simulated deploy failed: deploy-aws.sh plan edge exited 1',
+      ),
+    );
+    assert.ok(!lines.some((line) => line.includes('running it again')));
+  });
+
+  it('shares one provider plugin cache across every deploy-aws.sh run and copies the error output of each run to a transcript', () => {
+    const commands = new FakeCommands();
+    const { deploy, workDir } = deployWith(commands);
+
+    deploy.run();
+
+    const runs = commands.calls.filter((call) =>
+      call.line.includes('deploy-aws.sh'),
+    );
+    assert.ok(runs.length > 0);
+    for (const run of runs) {
+      assert.equal(
+        run.options.env.TF_PLUGIN_CACHE_DIR,
+        join(workDir, SimulatedDeploy.PLUGIN_CACHE),
+      );
+      assert.equal(
+        run.options.transcript,
+        join(workDir, 'actions', 'dev.transcript.log'),
+      );
+    }
+    assert.ok(existsSync(join(workDir, SimulatedDeploy.PLUGIN_CACHE)));
   });
 });
 

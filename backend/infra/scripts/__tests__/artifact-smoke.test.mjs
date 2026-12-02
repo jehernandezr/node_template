@@ -12,6 +12,7 @@ import { join, resolve } from 'node:path';
 import { after, describe, it } from 'node:test';
 import {
   ArtifactSmoke,
+  CommandRunner,
   ServiceArtifacts,
   SmokeEnvironment,
 } from '../artifact-smoke.mjs';
@@ -248,6 +249,23 @@ describe('ArtifactSmoke', () => {
       images.valkey,
       /^valkey\/valkey-bundle:.+@sha256:[0-9a-f]{64}$/,
     );
+  });
+});
+
+describe('CommandRunner', () => {
+  it('copies the error output of an inherited run to its transcript and keeps its exit code', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'command-runner-'));
+    const transcript = join(dir, 'transcript.log');
+
+    const result = new CommandRunner().run(
+      'bash',
+      ['-c', 'echo to-stdout; echo to-stderr >&2; exit 3'],
+      { inherit: true, transcript },
+    );
+
+    assert.equal(result.status, 3);
+    assert.equal(readFileSync(transcript, 'utf8'), 'to-stderr\n');
+    rmSync(dir, { recursive: true, force: true });
   });
 });
 

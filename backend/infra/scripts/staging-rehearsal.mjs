@@ -8,7 +8,7 @@ import {
   rmSync,
   writeFileSync,
 } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { ArtifactManifest } from './artifact-manifest.mjs';
 import { SmokeEnvironment } from './artifact-smoke.mjs';
 import {
@@ -21,6 +21,7 @@ import { PlanChanges } from './plan-changes.mjs';
 import {
   EmulatorRuntimeEnvironment,
   SimulatedDeploy,
+  TerraformPluginRetry,
 } from './simulated-deploy.mjs';
 
 /**
@@ -656,16 +657,20 @@ export class EmulatedAccount extends SimulatedDeploy {
   }
 
   /**
-   * Runs one pipeline script of the repository in this account.
+   * Runs one pipeline script of the repository in this account, again when Terraform could not start a provider
+   * plugin in time.
    * @param {string} script Script name under backend/infra/scripts.
    * @param {string[]} args Its arguments.
    * @param {Record<string, string>} inputs Its inputs.
    * @param {boolean} [shown] Whether its output goes to the terminal; otherwise it is returned.
-   * @returns {{ status: number, stdout: string, stderr: string }} The result.
+   * @returns {{ status: number, stdout: string, stderr: string, attempts: number, pluginTimeout: boolean }} The
+   *   result of its last run.
    */
   script(script, args, inputs, shown = true) {
     mkdirSync(this.accountDir, { recursive: true });
-    return this.runner.run(
+    mkdirSync(dirname(this.retry.transcript), { recursive: true });
+    return this.retry.run(
+      [script, ...args].join(' '),
       'bash',
       [join(this.root, EmulatedAccount.SCRIPTS, script), ...args],
       {
@@ -1075,7 +1080,10 @@ export class StagingRehearsal {
     );
     if (result.status !== 0) {
       throw new Error(
-        `deploy-environment.sh ${account.environment} ${mode} exited ${result.status}`,
+        TerraformPluginRetry.failure(
+          `deploy-environment.sh ${account.environment} ${mode}`,
+          result,
+        ),
       );
     }
     return folder;
