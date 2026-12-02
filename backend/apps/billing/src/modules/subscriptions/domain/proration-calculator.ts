@@ -2,8 +2,9 @@ import type { BillingPeriod } from './billing-period.js';
 
 /**
  * Adjustment for a plan change in the middle of a period: the price difference for the fraction of the period that
- * remains from today, in integer minor units and rounded up. A change to a cheaper plan gives a
- * credit (negative).
+ * remains from today, in integer minor units. A change to a dearer plan gives a charge, rounded up; a change to a
+ * cheaper plan gives a credit (negative), rounded toward zero, so a tenant is never credited more than the unused part.
+ * Both are `Math.ceil` of the exact figure.
  */
 export class ProrationCalculator {
   /**

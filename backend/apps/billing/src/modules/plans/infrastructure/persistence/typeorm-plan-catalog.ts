@@ -1,3 +1,4 @@
+import { Money } from '@platform/kernel';
 import { Injectable } from '@nestjs/common';
 import type {
   Currency,
@@ -92,7 +93,7 @@ export class TypeOrmPlanCatalog extends PlanCatalog {
         id: row.id,
         code: row.code,
         name: row.name,
-        priceMinor: Number(row.priceMinor),
+        priceMinor: Money.minorUnitsOf(row.priceMinor),
         currency: row.currency as Currency,
         periodicity: row.periodicity as PlanPeriodicity,
         features: row.features as PlanFeature[],
@@ -103,7 +104,7 @@ export class TypeOrmPlanCatalog extends PlanCatalog {
             limit: Number(quota.limit),
             ...(quota.unitPriceMinor === null
               ? {}
-              : { unitPriceMinor: Number(quota.unitPriceMinor) }),
+              : { unitPriceMinor: Money.minorUnitsOf(quota.unitPriceMinor) }),
           })),
       }),
     );

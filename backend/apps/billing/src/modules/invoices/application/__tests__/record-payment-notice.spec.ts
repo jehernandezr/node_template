@@ -4,6 +4,7 @@ import {
   InvoiceStatus,
   SubscriptionStatus,
 } from '@contracts/billing';
+import { AlarmMetric } from '@platform/observability';
 import { PaymentStatus } from '../../../payments/index.js';
 import { InvoicesHarness } from '../../__tests__/utils/index.js';
 
@@ -53,6 +54,46 @@ describe('RecordPaymentNotice', () => {
 
     expect(harness.attempts.all()).toHaveLength(1);
     expect(harness.bus.types()).toHaveLength(1);
+  });
+
+  it('raises the unexpected payments alarm for an approved charge that matches no attempt of a paid invoice', async () => {
+    const harness = new InvoicesHarness();
+    await harness.issue(INVOICE);
+    await harness.settle().paid(TENANT, INVOICE, harness.clock.now());
+
+    const paid = await harness.notices().paid({
+      tenantId: TENANT,
+      invoiceId: INVOICE,
+      paidAt: harness.clock.now(),
+      reference: 'gateway-1',
+      amount: TOTAL,
+    });
+
+    expect(paid.status).toBe(InvoiceStatus.Paid);
+    expect(harness.alarms.counts).toEqual([AlarmMetric.UnexpectedPayments]);
+    expect(harness.attempts.all()).toEqual([
+      expect.objectContaining({
+        status: PaymentStatus.Approved,
+        reference: 'gateway-1',
+      }),
+    ]);
+  });
+
+  it('raises no alarm when the provider repeats the payment of an invoice', async () => {
+    const harness = new InvoicesHarness();
+    await harness.issue(INVOICE);
+    const notice = {
+      tenantId: TENANT,
+      invoiceId: INVOICE,
+      paidAt: harness.clock.now(),
+      reference: 'gateway-1',
+      amount: TOTAL,
+    };
+    await harness.notices().paid(notice);
+
+    await harness.notices().paid(notice);
+
+    expect(harness.alarms.counts).toEqual([]);
   });
 
   it('refuses a payment for an amount other than the total and changes nothing', async () => {

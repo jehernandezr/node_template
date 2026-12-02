@@ -5,6 +5,7 @@ import {
 } from '@contracts/billing';
 import { SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { SilentLogger } from '@platform/messaging/test-utils';
+import { RecordingAlarmMetrics } from '@platform/observability/test-utils';
 import { UnroutedShardScopes } from '@platform/persistence/test-utils';
 import { CatalogPlans } from '../../../../__tests__/utils/catalog-plans.js';
 import { PaymentsHarness } from '../../../../__tests__/utils/payments-harness.js';
@@ -42,6 +43,7 @@ export class InvoicesHarness {
   readonly paymentsModule = new PaymentsHarness(this.clock);
   readonly attempts = this.paymentsModule.attempts;
   readonly logger = new SilentLogger();
+  readonly alarms = new RecordingAlarmMetrics();
   private readonly ids = new SequentialIdGenerator();
   private readonly shard = UnroutedShardScopes.create();
 
@@ -145,6 +147,8 @@ export class InvoicesHarness {
       this.subscriptions,
       this.shard,
       this.transactions,
+      this.alarms,
+      this.logger,
     );
   }
 }

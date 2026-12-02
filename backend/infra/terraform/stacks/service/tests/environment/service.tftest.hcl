@@ -38,6 +38,11 @@ run "plans_with_the_environment_values" {
   }
 
   assert {
+    condition     = length(aws_cloudwatch_metric_alarm.counter) == length(var.alarms.counters) && alltrue([for counter in var.alarms.counters : contains(keys(aws_cloudwatch_metric_alarm.counter), counter)]) && (var.service_name != "billing" || contains(output.alarm_names, "${var.name_prefix}-billing-unexpected-payments"))
+    error_message = "Each alarm counter of the service has its alarm, and billing alarms on an approved charge on an invoice that was already paid (ADR 0031)."
+  }
+
+  assert {
     condition     = local.listener_priority != null && length(distinct(values(local.listener_priorities))) == length(local.listener_priorities)
     error_message = "The service has its entry in listener-priorities.json and no two services share a listener priority."
   }

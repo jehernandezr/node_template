@@ -88,8 +88,12 @@ describe('RecordPaymentResult', () => {
   it('records the same decline once when the provider reports it twice', async () => {
     const harness = new NoticeHarness();
 
-    const first = await harness.record.execute(harness.declined(1));
-    const again = await harness.record.execute(harness.declined(2));
+    const { attempt: first } = await harness.record.execute(
+      harness.declined(1),
+    );
+    const { attempt: again } = await harness.record.execute(
+      harness.declined(2),
+    );
 
     expect([first, again]).toEqual([1, 1]);
     expect(harness.rows()).toEqual([
@@ -101,7 +105,7 @@ describe('RecordPaymentResult', () => {
     const harness = new NoticeHarness();
     await harness.anAttempt(1, PaymentStatus.Declined);
 
-    const attempt = await harness.record.execute(harness.declined(2));
+    const { attempt } = await harness.record.execute(harness.declined(2));
 
     expect(attempt).toBe(1);
     expect(harness.rows()).toEqual([
@@ -114,7 +118,7 @@ describe('RecordPaymentResult', () => {
     await harness.anAttempt(1, PaymentStatus.Declined);
     await harness.anAttempt(2, PaymentStatus.Pending);
 
-    const attempt = await harness.record.execute(harness.declined(2));
+    const { attempt } = await harness.record.execute(harness.declined(2));
 
     expect(attempt).toBe(2);
     expect(harness.rows()).toEqual([
@@ -128,7 +132,9 @@ describe('RecordPaymentResult', () => {
     await harness.anAttempt(1, PaymentStatus.Declined, 'first');
     await harness.anAttempt(2, PaymentStatus.Pending, 'second');
 
-    const attempt = await harness.record.execute(harness.declined(2, 'first'));
+    const { attempt } = await harness.record.execute(
+      harness.declined(2, 'first'),
+    );
 
     expect(attempt).toBe(1);
     expect(harness.rows()).toEqual([
@@ -200,7 +206,7 @@ describe('RecordPaymentResult', () => {
     );
     await harness.anAttempt(1, PaymentStatus.Declined);
 
-    const attempt = await harness.record.execute(
+    const { attempt } = await harness.record.execute(
       harness.approved(2, 'gateway-late'),
     );
 
@@ -215,7 +221,7 @@ describe('RecordPaymentResult', () => {
     const harness = new NoticeHarness();
     await harness.anAttempt(1, PaymentStatus.Declined);
 
-    const attempt = await harness.record.execute(
+    const { attempt } = await harness.record.execute(
       harness.approved(2, 'gateway-late'),
     );
 

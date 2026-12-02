@@ -4,4 +4,6 @@ export enum AlarmMetric {
   SagasAwaitingIntervention = 'SagasAwaitingIntervention',
   /** A request a Lambda API answered with a 5xx status. */
   HttpServerErrors = 'HttpServerErrors',
+  /** An approved charge that matches no attempt arrived for an invoice that was already paid (billing). */
+  UnexpectedPayments = 'UnexpectedPayments',
 }
