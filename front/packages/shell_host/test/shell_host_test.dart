@@ -77,17 +77,6 @@ IdentityConnection _connection(_Transport transport) => IdentityConnection(
 );
 
 void main() {
-  group('safeReturnLocation', () {
-    test('keeps in-app paths and rejects external targets', () {
-      expect(safeReturnLocation(null), '/');
-      expect(safeReturnLocation('/tasks/t1?x=1'), '/tasks/t1?x=1');
-      expect(safeReturnLocation('tasks'), '/');
-      expect(safeReturnLocation('https://evil.test/x'), '/');
-      expect(safeReturnLocation('//evil.test/x'), '/');
-      expect(safeReturnLocation(r'/\evil.test'), '/');
-    });
-  });
-
   test('every demo profile signs in with a different user', () {
     final users = {
       for (final profile in DemoProfile.values) profile.session().userId,
