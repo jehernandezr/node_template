@@ -5,6 +5,7 @@ import { FlagEvaluator } from '@platform/flags';
 import { ClientChannel } from '@platform/http';
 import { Clock, HealthState, TransactionManager } from '@platform/kernel';
 import { ContainerRuntime } from '@platform/kernel/test-utils';
+import { LoggerPort } from '@platform/observability';
 import { ShardScopes } from '@platform/persistence';
 import { StrictRateLimiter } from '@platform/rate-limit';
 import { SecurityAlerts } from '../modules/alerts/index.js';
@@ -107,7 +108,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
         app.get(SecretBox),
         app.get(SecretHasher),
         app.get(SecurityAlerts),
-        new UserFailureCap(app.get(StrictRateLimiter)),
+        new UserFailureCap(app.get(StrictRateLimiter), app.get(LoggerPort)),
         app.get(ShardScopes),
         app.get(TransactionManager),
         clock,

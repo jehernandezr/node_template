@@ -12,6 +12,7 @@ import {
 import type { PendingPurpose } from '../../../../shared/enums/pending-purpose.enum.js';
 import type { PendingAuthentication } from '../../../../shared/types/pending-authentication.type.js';
 import { MfaFacade } from '../../application/mfa.facade.js';
+import { RecordingLogger } from '../../../alerts/__tests__/utils/index.js';
 import { UserFailureCap } from '../../application/user-failure-cap.js';
 import type { StartPendingInput } from '../../domain/start-pending-input.js';
 
@@ -73,6 +74,7 @@ export class InMemoryMfaFacade extends MfaFacade {
   /** The real cap over an in-memory limiter, so a caller sees the same refusal as in production. */
   readonly failures = new UserFailureCap(
     new StrictRateLimiter(new InMemoryRateLimiter({ clock: new FixedClock() })),
+    new RecordingLogger(),
   );
 
   override checkUnderFailureCap(

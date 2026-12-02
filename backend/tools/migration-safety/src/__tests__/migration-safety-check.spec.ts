@@ -87,6 +87,46 @@ describe('MigrationSafetyCheck', () => {
     ]);
   });
 
+  it('rejects a NOT NULL column without a default, a dropped default, a foreign key and a primary key on an existing table', () => {
+    const violations = check.check([
+      {
+        path: 'm.ts',
+        text: [
+          'export class TightenTasks {',
+          '  async up(q) {',
+          '    await q.query(\'ALTER TABLE "tasks" ADD "rank" integer NOT NULL\');',
+          '    await q.query(\'ALTER TABLE "tasks" ALTER COLUMN "title" DROP DEFAULT\');',
+          '    await q.query(\'ALTER TABLE "tasks" ADD CONSTRAINT "tasks_owner_fk" FOREIGN KEY ("owner_id") REFERENCES "users"("id")\');',
+          "    await q.createPrimaryKey('notes', ['id']);",
+          '  }',
+          '}',
+        ].join('\n'),
+      },
+    ]);
+
+    expect(violations).toEqual([
+      'm.ts: TightenTasks runs ADD COLUMN NOT NULL, DROP DEFAULT, ADD FOREIGN KEY, ADD PRIMARY KEY in up() without readonly phase = MigrationPhase.Contract',
+    ]);
+  });
+
+  it('accepts the dropped defaults of the reviewed payment attempts migration', () => {
+    expect(
+      check.check([
+        {
+          path: 'm.ts',
+          text: [
+            'export class ReservePaymentAttempts1796200500001 {',
+            '  async up(q) {',
+            '    await q.query(\'ALTER TABLE "payment_attempts" ADD "attempt" integer NOT NULL DEFAULT 1\');',
+            '    await q.query(\'ALTER TABLE "payment_attempts" ALTER COLUMN "attempt" DROP DEFAULT\');',
+            '  }',
+            '}',
+          ].join('\n'),
+        },
+      ]),
+    ).toEqual([]);
+  });
+
   it('lets a reviewed class tighten an existing table but not drop', () => {
     const violations = check.check([
       {

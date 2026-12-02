@@ -1,7 +1,8 @@
 /**
  * SQL statements that break the code still running during a deploy, so only a contraction may run them: drops,
- * renames, type changes, and the tightenings (a unique index, a unique or check constraint, or `SET NOT NULL` on a
- * table that already exists) that reject rows the previous release still writes.
+ * renames, type changes, `SET NOT NULL`, and the tightenings of a table that already exists (a unique index, a unique,
+ * check, foreign or primary key, a `NOT NULL` column without a default, or a dropped default) that reject rows the
+ * previous release still writes.
  */
 export enum DestructiveStatement {
   DropTable = 'DROP TABLE',
@@ -18,4 +19,8 @@ export enum DestructiveStatement {
   AddUniqueIndex = 'CREATE UNIQUE INDEX',
   AddUniqueConstraint = 'ADD UNIQUE',
   AddCheckConstraint = 'ADD CHECK',
+  AddForeignKey = 'ADD FOREIGN KEY',
+  AddPrimaryKey = 'ADD PRIMARY KEY',
+  AddNotNullColumn = 'ADD COLUMN NOT NULL',
+  DropDefault = 'DROP DEFAULT',
 }

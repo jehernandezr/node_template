@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { IdentityErrorCode } from '@contracts/identity';
+import { LoggerPort } from '@platform/observability';
 import { RateLimitRule, StrictRateLimiter } from '@platform/rate-limit';
 import { LockoutRules } from '../../../shared/constants/lockout.constants.js';
 import { IdentityError } from '../../../shared/errors/identity.error.js';
@@ -18,12 +19,19 @@ export class UserFailureCap {
     windowMs: LockoutRules.mfa.windowMs,
   });
 
-  constructor(private readonly limiter: StrictRateLimiter) {}
+  private static readonly RELEASE_FAILED =
+    'Failure cap unit could not be given back';
+
+  constructor(
+    private readonly limiter: StrictRateLimiter,
+    private readonly logger: LoggerPort,
+  ) {}
 
   /**
    * Checks a secret the user typed under the cap. One unit is spent before the comparison, so concurrent attempts
    * cannot all pass the cap before any of them is counted; a right secret, or a comparison that throws, gives the
-   * unit back.
+   * unit back. Giving it back is best effort: when the limiter fails then, the failure is logged and the match or the
+   * comparison error is what the caller gets.
    * @param userId User who typed the secret.
    * @param compare Compares the secret and resolves `true` when it matches.
    * @returns Whether the secret matched.
@@ -44,11 +52,11 @@ export class UserFailureCap {
     try {
       matched = await compare();
     } catch (error) {
-      await this.limiter.release(userId, UserFailureCap.RULE);
+      await this.giveBack(userId);
       throw error;
     }
     if (matched) {
-      await this.limiter.release(userId, UserFailureCap.RULE);
+      await this.giveBack(userId);
     }
     return matched;
   }
@@ -82,5 +90,15 @@ export class UserFailureCap {
    */
   async clear(userId: string): Promise<void> {
     await this.limiter.reset(userId, UserFailureCap.RULE);
+  }
+
+  private async giveBack(userId: string): Promise<void> {
+    try {
+      await this.limiter.release(userId, UserFailureCap.RULE);
+    } catch (error) {
+      this.logger.warn(UserFailureCap.RELEASE_FAILED, {
+        error: error instanceof Error ? error.message : String(error),
+      });
+    }
   }
 }

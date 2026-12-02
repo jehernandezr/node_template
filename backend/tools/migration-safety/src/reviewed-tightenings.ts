@@ -1,6 +1,6 @@
 /**
  * Expand migrations whose tightening of an existing table a review accepted, each with its reason. The check lets
- * their unique indexes and unique or check constraints through, never their destructive statements. A new entry
+ * their tightenings through, never their destructive statements. A new entry
  * needs the same review: a tightening otherwise belongs in a `MigrationPhase.Contract` migration of a later release.
  */
 export class ReviewedTightenings {
@@ -15,7 +15,7 @@ export class ReviewedTightenings {
     ],
     [
       'ReservePaymentAttempts1796200500001',
-      'the unique key covers attempt, a column the same migration adds, and it shipped before any environment was deployed',
+      'the unique key covers attempt, a column the same migration adds, and the defaults it drops from attempt and requested_at would fail the inserts of a release that does not write them; it shipped before any environment was deployed',
     ],
   ]);
 

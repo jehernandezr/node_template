@@ -2,15 +2,23 @@ import { IdentityErrorCode } from '@contracts/identity';
 import { FixedClock } from '@platform/kernel/test-utils';
 import { InMemoryRateLimiter, StrictRateLimiter } from '@platform/rate-limit';
 import { LockoutRules } from '../../../../shared/constants/lockout.constants.js';
+import { RecordingLogger } from '../../../alerts/__tests__/utils/index.js';
 import { UserFailureCap } from '../user-failure-cap.js';
 
 const USER = '01941f29-7c00-7000-8000-000000000021';
 const ALLOWED_FAILURES = LockoutRules.mfa.maxFailures;
 
-const capOver = (): UserFailureCap =>
-  new UserFailureCap(
-    new StrictRateLimiter(new InMemoryRateLimiter({ clock: new FixedClock() })),
-  );
+/** In-memory limiter whose `release` fails, as Valkey failing between the consume and the release. */
+class UnreleasableRateLimiter extends InMemoryRateLimiter {
+  override release(): Promise<void> {
+    return Promise.reject(new Error('valkey unavailable'));
+  }
+}
+
+const capOver = (
+  limiter = new InMemoryRateLimiter({ clock: new FixedClock() }),
+  logger = new RecordingLogger(),
+): UserFailureCap => new UserFailureCap(new StrictRateLimiter(limiter), logger);
 
 const wrong = (): Promise<boolean> => Promise.resolve(false);
 
@@ -52,5 +60,33 @@ describe('UserFailureCap.check', () => {
     }
 
     await expect(cap.check(USER, wrong)).resolves.toBe(false);
+  });
+
+  it('returns the match when giving the unit back fails, and logs the failure', async () => {
+    const logger = new RecordingLogger();
+    const cap = capOver(
+      new UnreleasableRateLimiter({ clock: new FixedClock() }),
+      logger,
+    );
+
+    await expect(cap.check(USER, () => Promise.resolve(true))).resolves.toBe(
+      true,
+    );
+    expect(logger.lines).toEqual([
+      expect.objectContaining({
+        fields: { error: 'valkey unavailable' },
+      }),
+    ]);
+  });
+
+  it('keeps the comparison error when giving the unit back fails', async () => {
+    const cap = capOver(
+      new UnreleasableRateLimiter({ clock: new FixedClock() }),
+    );
+    const broken = new Error('credentials unavailable');
+
+    await expect(cap.check(USER, () => Promise.reject(broken))).rejects.toBe(
+      broken,
+    );
   });
 });

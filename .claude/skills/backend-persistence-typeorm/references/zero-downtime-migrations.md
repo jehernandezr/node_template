@@ -21,10 +21,15 @@
 
 ## Operation by operation
 
-- Add column: dangerous: `NOT NULL` without a default on a large table with old versions writing; safe: add it nullable (or with a constant default), backfill, then `CHECK ... NOT VALID` and `VALIDATE CONSTRAINT`, then `SET NOT NULL`
+`migration-safety:check` rejects, outside a `MigrationPhase.Contract` migration, each tightening of a table that `up` does not create, because it rejects rows the previous release still writes: `CREATE UNIQUE INDEX`, `ADD UNIQUE`, `ADD CHECK`, `ADD FOREIGN KEY`, `ADD PRIMARY KEY`, `ADD COLUMN NOT NULL` without a default and `DROP DEFAULT` ([ADR 0043](../../../../docs/adr/0043-deploy-migrations-and-rollback.md)). Such a step waits for a contract migration of a later release, once no deployed release writes the old shape.
+
+- Add column: dangerous: `NOT NULL` without a default while the previous release inserts without it; safe: add it nullable or with a constant default (`ADD "rank" integer DEFAULT 0`), backfill, and in a `MigrationPhase.Contract` migration of a later release `SET NOT NULL` or `DROP DEFAULT`
 - Add index: dangerous: plain `CREATE INDEX`: it blocks writes; safe: `CREATE INDEX CONCURRENTLY` in a migration without a transaction
-- Unique index: dangerous: creating it directly on data that may have duplicates; safe: clean duplicates, `CREATE UNIQUE INDEX CONCURRENTLY`, then `ADD CONSTRAINT ... USING INDEX`
-- Add foreign key: dangerous: direct `ADD FOREIGN KEY`: it locks both tables; safe: `ADD CONSTRAINT ... NOT VALID`, then `VALIDATE CONSTRAINT`
+- Unique index or constraint: dangerous: on a table the previous release writes, it rejects the duplicates that release still inserts; safe: in a `MigrationPhase.Contract` migration of a later release, clean duplicates, `CREATE UNIQUE INDEX CONCURRENTLY`, then `ADD CONSTRAINT ... UNIQUE USING INDEX`
+- Add check constraint: dangerous: it rejects the rows the previous release still writes; safe: in a `MigrationPhase.Contract` migration of a later release, `ADD CONSTRAINT ... CHECK (...) NOT VALID`, then `VALIDATE CONSTRAINT`
+- Add foreign key: dangerous: direct `ADD FOREIGN KEY` locks both tables and rejects the rows the previous release writes; safe: in a `MigrationPhase.Contract` migration of a later release, `ADD CONSTRAINT ... FOREIGN KEY (...) REFERENCES ... NOT VALID`, then `VALIDATE CONSTRAINT`
+- Add primary key to an existing table: dangerous: `ADD PRIMARY KEY` rejects the duplicate or null keys the previous release writes; safe: in a `MigrationPhase.Contract` migration of a later release, `CREATE UNIQUE INDEX CONCURRENTLY`, then `ADD CONSTRAINT ... PRIMARY KEY USING INDEX`
+- Drop default: dangerous: `DROP DEFAULT` on a column the previous release leaves out of its inserts; safe: in a `MigrationPhase.Contract` migration once no deployed release relies on the default
 - Rename column: dangerous: `RENAME COLUMN` while the old app reads it; safe: expand and contract
 - Change type: dangerous: `ALTER COLUMN TYPE`: it rewrites the table; safe: new column, dual write, backfill, switch reads, drop the old one
 - Drop column: dangerous: while the code still uses it; safe: remove its use from the code, deploy, then drop it in another migration
@@ -109,6 +114,7 @@ If `CONCURRENTLY` fails it leaves an invalid index: `DROP INDEX` and retry. That
 - [ ] The new app works with the previous schema (for rollback)
 - [ ] No long locks: lock_timeout set
 - [ ] New indexes CONCURRENTLY in a migration without a transaction
+- [ ] Tightenings of an existing table only in a `MigrationPhase.Contract` migration of a later release
 - [ ] Backfill in batches and in a separate migration
 - [ ] down tested, or declared irreversible
 - [ ] Tested on a copy with real volume
