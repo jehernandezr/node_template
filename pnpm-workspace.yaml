@@ -14,6 +14,10 @@ overrides:
   undici: 7.30.2
   # cross-spawn 7.0.6 has GHSA-ghv9-86vm-4v8m; 7.1.0 fixes it.
   'cross-spawn@<7.1.0': 7.1.0
+  # minimatch 10 has GHSA-c859-jr93-m5j4; only 11.0.8 fixes it. test-exclude and other tooling bring it in.
+  'minimatch@>=10 <11.0.8': 11.0.8
+  # ws 8.21 has GHSA-37g9-w4hg-h9qr; 8.23.0 fixes it.
+  'ws@>=8 <8.23.0': 8.23.0
   # glob 10 and 13 (GHSA-3g3m-2fjr-6pw4) is only fixed in the next major version.
   # Jest and test-exclude bring it in as development tools.
   'glob@>=10 <14': 14.0.6
