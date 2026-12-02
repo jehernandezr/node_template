@@ -127,6 +127,28 @@ describe('RecordPaymentNotice', () => {
     ]);
   });
 
+  it('answers a redelivered first approval with its attempt after a second charge, alarming once', async () => {
+    const harness = new InvoicesHarness();
+    await harness.issue(INVOICE);
+    const first = {
+      tenantId: TENANT,
+      invoiceId: INVOICE,
+      paidAt: harness.clock.now(),
+      reference: 'gateway-1',
+      amount: TOTAL,
+    };
+    await harness.notices().paid(first);
+    await harness.notices().paid({ ...first, reference: 'gateway-2' });
+
+    await harness.notices().paid(first);
+
+    expect(harness.alarms.counts).toEqual([AlarmMetric.UnexpectedPayments]);
+    expect(harness.attempts.all()).toEqual([
+      expect.objectContaining({ attempt: 1, reference: 'gateway-1' }),
+      expect.objectContaining({ attempt: 2, reference: 'gateway-2' }),
+    ]);
+  });
+
   it('raises no alarm when the provider repeats the payment of an invoice', async () => {
     const harness = new InvoicesHarness();
     await harness.issue(INVOICE);

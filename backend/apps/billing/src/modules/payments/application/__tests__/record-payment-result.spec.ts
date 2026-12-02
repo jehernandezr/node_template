@@ -232,6 +232,52 @@ describe('RecordPaymentResult', () => {
     ]);
   });
 
+  it('answers a repeat of an earlier approval with its attempt, not as another charge', async () => {
+    const harness = new NoticeHarness();
+    await harness.record.execute(harness.approved(1, 'gateway-1'));
+    await harness.record.execute(harness.approved(2, 'gateway-2'));
+
+    const repeat = await harness.record.execute(
+      harness.approved(3, 'gateway-1'),
+    );
+
+    expect(repeat).toEqual({ attempt: 1, unmatched: false });
+    expect(harness.rows()).toEqual([
+      { attempt: 1, status: PaymentStatus.Approved },
+      { attempt: 2, status: PaymentStatus.Approved },
+    ]);
+  });
+
+  it('answers a repeat of an earlier approval with its attempt while a retry is open', async () => {
+    const harness = new NoticeHarness();
+    await harness.record.execute(harness.approved(1, 'gateway-1'));
+    await harness.anAttempt(2, PaymentStatus.Requested);
+
+    const repeat = await harness.record.execute(
+      harness.approved(3, 'gateway-1'),
+    );
+
+    expect(repeat).toEqual({ attempt: 1, unmatched: false });
+    expect(harness.rows()).toEqual([
+      { attempt: 1, status: PaymentStatus.Approved },
+      { attempt: 2, status: PaymentStatus.Requested },
+    ]);
+  });
+
+  it('answers an approval with the approved latest attempt recorded without a reference', async () => {
+    const harness = new NoticeHarness();
+    await harness.anAttempt(1, PaymentStatus.Approved);
+
+    const notice = await harness.record.execute(
+      harness.approved(2, 'gateway-1'),
+    );
+
+    expect(notice).toEqual({ attempt: 1, unmatched: false });
+    expect(harness.rows()).toEqual([
+      { attempt: 1, status: PaymentStatus.Approved },
+    ]);
+  });
+
   it('refuses a notice for an attempt that is not one of the invoice', async () => {
     const harness = new NoticeHarness();
 

@@ -4,6 +4,7 @@ import {
 } from '../../modules/payments/domain/payment-attempt.js';
 import { PaymentAttempts } from '../../modules/payments/domain/payment-attempts.js';
 import type { PaymentResult } from '../../modules/payments/domain/payment-provider.js';
+import { PaymentStatus } from '../../modules/payments/domain/payment-status.enum.js';
 
 /** In-memory `PaymentAttempts` with the same unique key per invoice and attempt number as the table. */
 export class InMemoryPaymentAttempts extends PaymentAttempts {
@@ -35,6 +36,20 @@ export class InMemoryPaymentAttempts extends PaymentAttempts {
     return this.all().find(
       (row) => row.id === id && row.invoiceId === invoiceId,
     );
+  }
+
+  override async findApproved(
+    invoiceId: string,
+    reference: string,
+  ): Promise<PaymentAttempt | undefined> {
+    return [...this.all()]
+      .sort((left, right) => left.attempt - right.attempt)
+      .find(
+        (row) =>
+          row.invoiceId === invoiceId &&
+          row.status === PaymentStatus.Approved &&
+          row.reference === reference,
+      );
   }
 
   override async latest(

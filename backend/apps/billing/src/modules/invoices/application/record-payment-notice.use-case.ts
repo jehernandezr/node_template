@@ -46,7 +46,8 @@ export interface FailedNotice {
  * use up a retry. A payment for an amount other than the total, or a notice that contradicts the result already
  * recorded for its attempt, is refused without changing anything. An approved charge that matches no attempt of an
  * invoice already paid is recorded and counted in the `UnexpectedPayments` alarm once the record commits, because
- * someone must refund it; so is an approval without `attemptId` whose reference differs from the approved one.
+ * someone must refund it; so is an approval without `attemptId` whose reference no approved attempt of the invoice
+ * carries yet.
  */
 @Injectable()
 export class RecordPaymentNotice {
