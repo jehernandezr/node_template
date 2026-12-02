@@ -14,8 +14,8 @@ Microfrontend for the user's account, for web and mobile. All routes live under 
 - `lib/src/screens/screen_builders.dart`: `buildAccount*Screen(MicrofrontendScope)` functions. They get the `AccountRepository` from the scope (`scope.get`), wrap the screen with `Localizations.override` and, in the summary, pass `scope.services.signOut`.
 - `lib/src/data/`: `AccountRepository` (abstract, with its `capabilities`), `FakeAccountRepository` (demo mode, with sample data) and `ApiAccountRepository` (live mode). The real one only serves what has an `identity` contract, sessions and devices; profile, device trust, security and agreements throw `UnsupportedError`, and the screens do not offer them or show them as unavailable.
 - `lib/src/screens/`: screens, gathered in `screens.dart`. Each screen has its own `AppBar`.
-- `lib/src/screens/widgets/`: components shared by the screens and `step_up.dart`, which asks the shell for step-up when `accountStepUpRule` is not met.
-- `lib/src/shared/constants/`: base route, sizes and `accountStepUpRule` (window of `MfaRules.stepUpMaxAgeMinutes`). Together with `shared/enums`, it is the only thing the manifest loads upfront.
+- `lib/src/screens/widgets/`: components shared by the screens and `step_up.dart`, which asks the shell for step-up when `AccountAccess.stepUp` is not met.
+- `lib/src/shared/constants/`: base route, sizes and `AccountAccess.stepUp` (window of `MfaRules.stepUpMaxAgeMinutes`). Together with `shared/enums`, it is the only thing the manifest loads upfront.
 - Dates are shown with `formatDate` and `formatDateTime` from `packages/utils`, in the user's locale and time zone.
 - `lib/src/l10n/`: own texts in `app_es.arb` (template) and `app_en.arb`. Shared words (cancel, retry, confirm, close, loading, sign out and errors) come from `AppLocalizations` in the `i18n` package.
   - After changing the ARB files, run `flutter gen-l10n` and commit `lib/src/l10n/generated/`.

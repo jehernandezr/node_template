@@ -343,7 +343,10 @@ const requirePublicJsDoc = {
     schema: [
       {
         type: 'object',
-        properties: { privateMethods: { type: 'boolean' } },
+        properties: {
+          privateMethods: { type: 'boolean' },
+          localClasses: { type: 'string' },
+        },
         additionalProperties: false,
       },
     ],
@@ -372,6 +375,10 @@ const requirePublicJsDoc = {
     const checker = services?.program?.getTypeChecker();
     const javaScript = /\.[cm]?js$/.test(context.filename);
     const privateMethods = context.options[0]?.privateMethods === true;
+    const localClasses =
+      context.options[0]?.localClasses === undefined
+        ? undefined
+        : new RegExp(context.options[0].localClasses);
     let names = new Set();
     const implementsMember = (member) => {
       const owner = member.parent.parent;
@@ -494,7 +501,10 @@ const requirePublicJsDoc = {
       }
     };
     const checkClass = (node) => {
-      if (!isExportedClass(node, names)) return;
+      if (!isExportedClass(node, names)) {
+        if (localClasses?.test(node.id?.name ?? '')) checkMembers(node);
+        return;
+      }
       const holder = node.parent?.type?.startsWith('Export')
         ? node.parent
         : node;
@@ -528,6 +538,9 @@ const requirePublicJsDoc = {
           data: { name: className },
         });
       }
+      checkMembers(node);
+    };
+    const checkMembers = (node) => {
       const overloads = new Map();
       for (const member of node.body.body) {
         if (

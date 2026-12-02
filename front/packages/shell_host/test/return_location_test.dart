@@ -27,5 +27,11 @@ void main() {
         '/tasks?q=caf%C3%A9%20bar',
       );
     });
+
+    test('keeps a query or fragment with an encoded percent or backslash', () {
+      expect(safeReturnLocation('/tasks?q=50%25'), '/tasks?q=50%25');
+      expect(safeReturnLocation('/tasks?q=a%5Cb'), '/tasks?q=a%5Cb');
+      expect(safeReturnLocation('/tasks#50%25'), '/tasks#50%25');
+    });
   });
 }

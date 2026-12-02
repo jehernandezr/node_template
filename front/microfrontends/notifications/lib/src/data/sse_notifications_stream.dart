@@ -41,7 +41,9 @@ final class SseNotificationsStream implements NotificationsStream {
   /// Longest wait between two reconnections.
   final Duration maxReconnectDelay;
 
-  /// Longest silence, from the request on, before the connection is dropped.
+  /// Longest wait for the response headers, and then longest silence
+  /// between two lines, before the connection is dropped. The silence timer
+  /// starts fresh when the headers arrive.
   final Duration idleTimeout;
 
   final ApiClient _client;

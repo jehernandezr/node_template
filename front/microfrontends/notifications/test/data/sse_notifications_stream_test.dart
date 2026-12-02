@@ -161,6 +161,28 @@ void main() {
       },
     );
 
+    testWidgets('starts a fresh silence limit when the headers arrive late', (
+      tester,
+    ) async {
+      const margin = Duration(seconds: 1);
+      server.slowHeaders(NotificationsApi.idleTimeout - margin);
+      server.connection();
+      listenInFakeTime();
+      await server.opening(1);
+
+      await tester.pump(NotificationsApi.idleTimeout - margin);
+      await tester.pump(NotificationsApi.idleTimeout - margin);
+      expect(server.opened, hasLength(1));
+
+      await tester.pump(margin);
+      await tester.pump();
+
+      expect(server.opened, hasLength(2));
+      expect(idleFrames.whereType<StreamDisconnected>(), hasLength(1));
+      unawaited(idle.close());
+      await tester.pump();
+    });
+
     testWidgets('reconnects when the server never answers the request', (
       tester,
     ) async {
