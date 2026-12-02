@@ -78,6 +78,19 @@ Do `dev` first, then `staging` and `prod`. `staging` and `prod` can only promote
 
 6. After the `global` stack of `staging` or `prod` exists, let it promote from `dev`: add its account id to `promotion_account_ids` in `environments/dev/global/terraform.tfvars`, then plan and apply `dev`'s `global` stack from a `dev` admin session as in step 3. The `dev` repositories and the artifacts bucket then let that environment's deploy role pull images and read the Lambda packages under `lambda/`. An entry added before its role exists makes the apply fail, because AWS rejects a policy whose principal does not exist.
 
+## Where each step is proven
+
+The simulated deploy and its staging rehearsal ([emulator.md](emulator.md)) run steps 2 and 3 on emulated accounts. They change nothing in these steps ([ADR 0050](../adr/0050-real-deploy-readiness-after-the-simulated-deploy.md)).
+
+| Step                                 | Rehearsed on the emulator                                                                            | Checked only in a real account                                                |
+| ------------------------------------ | ---------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| 1. Admin session                     | No                                                                                                   | Yes                                                                           |
+| 2. State bucket                      | A stand-in: the state bucket of `dev`, `staging` and `prod`, created without `bootstrap-account.sh`  | `bootstrap-account.sh` itself (dry-run tests only), KMS and the bucket policy |
+| 3. Plan and apply `global`           | Yes, in `dev` and `staging`; `prod` is only previewed, with its apex zone created as prerequisite P3 | The certificate validation and the IAM roles against real IAM                 |
+| 4. Delegate the zone                 | No                                                                                                   | Yes                                                                           |
+| 5. GitHub variables and environments | No                                                                                                   | Yes                                                                           |
+| 6. `promotion_account_ids` of `dev`  | No: the emulator does not enforce IAM, so the promotion copies across accounts without the grant     | Yes: the promotion of the first `staging` deploy                              |
+
 ## Done when
 
 - `aws s3api get-bucket-versioning --bucket <state bucket>` answers `Enabled`, and `deploy-aws.sh plan global` shows no changes.
@@ -87,7 +100,7 @@ Do `dev` first, then `staging` and `prod`. `staging` and `prod` can only promote
 
 ## What only a real account checks
 
-The simulated deploy and the staging rehearsal of F12-21 run the order, the one-off tasks, the digests, the rollback and the restore on the emulator. They cannot check the items below. Check each on the first `dev` deploy, and record a failure as an issue before promoting to `staging`.
+The simulated deploy and its staging rehearsal run the order, the one-off tasks as containers, the promotion by digest, the rollback and roll forward, the restore drill and the `prod` preview on the emulator. They cannot check the items below. Check each on the first `dev` deploy, and record a failure as an issue before promoting to `staging`.
 
 | Check                                                                   | How                                                                                                                                                                                                                    |
 | ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -102,4 +115,6 @@ The simulated deploy and the staging rehearsal of F12-21 run the order, the one-
 | WAF and X-Origin-Verify                                                 | A request straight to the HTTP API or to the real-time ALB, without the header, is refused                                                                                                                             |
 | Alarms and telemetry                                                    | Each alarm of the catalog has data, the Valkey memory alarm has its `clusterId` dimension, and a span reaches OpenObserve                                                                                              |
 | Point-in-time restore                                                   | The restore drill of [restore-drill.md](restore-drill.md) in `staging`                                                                                                                                                 |
+| Cross-account promotion                                                 | The first `staging` deploy copies the images and packages of `dev` with the grants of `promotion_account_ids` and `crane` against ECR                                                                                  |
+| ECS tasks, services and their stability                                 | The one-off tasks end with exit code 0 on Fargate, and `aws ecs wait services-stable` and the target health pass                                                                                                       |
 | SES                                                                     | Mail to the smoke account reaches the mailbox simulator; production access is granted in `staging`                                                                                                                     |

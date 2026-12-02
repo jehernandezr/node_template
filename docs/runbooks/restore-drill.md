@@ -1,6 +1,6 @@
 # Restore drill
 
-Restores one shard database of an environment to a point in time, on a new RDS instance, and checks that it fits the recovery targets of [ADR 0043](../adr/0043-deploy-migrations-and-rollback.md): RPO 5 minutes, RTO 4 hours. It runs in `staging` once an environment is deployed and then each quarter; until then the simulated deploy rehearses a dump and restore of every service database on the emulator ([AWS emulator](emulator.md)). The same steps recover a shard after a bad write or a lost table in any environment; only the last section differs.
+Restores one shard database of an environment to a point in time, on a new RDS instance, and checks that it fits the recovery targets of [ADR 0043](../adr/0043-deploy-migrations-and-rollback.md): RPO 5 minutes, RTO 4 hours. It runs in `staging` once an environment is deployed and then each quarter. Until then, the staging rehearsal of [AWS emulator](emulator.md) follows these steps on the emulated `staging` account, with a dump and restore standing for the point-in-time restore, and the simulated deploy of `dev` dumps, drops and restores every service database with the services stopped. "Where each step is proven" at the end says which steps the emulator rehearses. The same steps recover a shard after a bad write or a lost table in any environment; only the last section differs.
 
 The drill never touches the running instance: it creates `<name_prefix>-postgres-restore`, reads it, and deletes it.
 
@@ -88,6 +88,22 @@ When the restore is to repair a shard and not a drill, after step 4 copy the sha
 2. `pg_dump --format=custom` the shard database from the restore endpoint, and `pg_restore --clean --if-exists` it into the same database on the running instance, through RDS Proxy as the owner role of the service.
 3. Run `node migrate.mjs shards` in the migrate task of the service, so the shard has every migration the running code expects.
 4. Scale the service back, check it with `GET /health/ready`, and delete the restored instance as in step 6.
+
+## Where each step is proven
+
+| Step                                      | Rehearsed on the emulator (staging rehearsal)                                                                    | Checked only in a real account                                                   |
+| ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| Before 1. Admin session                   | No                                                                                                               | Yes                                                                              |
+| Before 2. Names of the instance and shard | Yes, from `service_databases` of the `data` stack                                                                |                                                                                  |
+| Before 3. Marker                          | Yes: the newest row of `tasks` after the deploy and its suite                                                    | A marker written through the API at a noted time                                 |
+| Before 4. Latest restorable time          | No                                                                                                               | Yes, with the RPO                                                                |
+| 1. Point-in-time restore                  | A stand-in: each `tasks` database dumped and restored into a new database next to the running one                | `restore-db-instance-to-point-in-time` to a new instance                         |
+| 2. Master secret of the restored instance | No                                                                                                               | Yes                                                                              |
+| 3. Reaching it from inside the VPC        | No                                                                                                               | Yes, with ECS Exec                                                               |
+| 4. Check the shard                        | Yes: the marker is there, no row written after the dump, the same last migration as the running database         |                                                                                  |
+| 5. End time and RTO                       | No: the emulator measures nothing                                                                                | Yes                                                                              |
+| 6. Delete the restored instance           | Yes: the restored databases are dropped, and the suite runs on the untouched running databases                   |                                                                                  |
+| Recovering a shard for real               | The `dev` restore drill of the simulated deploy: services stopped, each database dropped and restored, the suite | Scaling to zero, `pg_restore --clean` through RDS Proxy and `migrate.mjs shards` |
 
 ## Done when
 

@@ -32,6 +32,7 @@ import {
 export class EmulatorRegistry {
   static CONTAINER = `${SimulatedDeploy.PREFIX}-registry`;
   static INTERNAL_PORT = '5000';
+  static MEMORY = '128m';
   static ECR =
     /^(\d{12})\.dkr\.ecr\.[a-z0-9-]+\.amazonaws\.com\/([a-z0-9._/-]+?)(?:@(sha256:[0-9a-f]{64})|:([A-Za-z0-9_.-]+))$/;
   static ACCEPT = [
@@ -98,6 +99,9 @@ export class EmulatorRegistry {
         EmulatorStack.PROJECT,
         '--label',
         `${SimulatedDeploy.LABEL}=runtime`,
+        ...(this.engine.limitsMemory()
+          ? ['--memory', EmulatorRegistry.MEMORY]
+          : []),
         '-p',
         `${this.host()}:${EmulatorRegistry.INTERNAL_PORT}`,
         this.settings.image,

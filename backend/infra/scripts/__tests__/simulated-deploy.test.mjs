@@ -420,6 +420,8 @@ describe('SimulatedDeploy', () => {
 
     assert.equal(deploy.env.AWS_ACCESS_KEY_ID, '000000000002');
     assert.equal(deploy.env.ENV, 'staging');
+    assert.equal(deploy.env.AWS_ENDPOINT_URL, 'http://127.0.0.1:4566');
+    assert.equal(deploy.env.AWS_ENDPOINT_URL_ECR, 'http://127.0.0.1:5050');
     assert.match(
       commands.lines().at(-1),
       / exec -T -e AWS_ACCESS_KEY_ID=000000000002 -e AWS_SECRET_ACCESS_KEY=test localstack awslocal secretsmanager get-secret-value /,

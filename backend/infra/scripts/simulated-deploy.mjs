@@ -453,7 +453,8 @@ export class SimulatedDeploy {
 
   /**
    * The environment of every command: the caller's, without any AWS profile, session or credentials file, with test
-   * credentials and the SDK endpoints of the host, so nothing it runs can reach an AWS account.
+   * credentials and the SDK endpoints of the host, and LocalStack as the endpoint of any other service, so nothing it
+   * runs, the AWS CLI of the pipeline scripts included, can reach an AWS account.
    * @param {NodeJS.ProcessEnv} env The caller's environment.
    * @param {Record<string, string>} ports Published emulator ports.
    * @param {EmulatorEndpoints} endpoints The endpoints.
@@ -479,6 +480,7 @@ export class SimulatedDeploy {
         (emulator) => endpoints.hostUrl(emulator, ports),
         account.accountId,
       ),
+      AWS_ENDPOINT_URL: endpoints.hostUrl(endpoints.emulatorOf('sts'), ports),
       AWS_REGION: 'us-east-1',
       AWS_CONFIG_FILE: '/dev/null',
       AWS_SHARED_CREDENTIALS_FILE: '/dev/null',

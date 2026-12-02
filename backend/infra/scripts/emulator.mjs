@@ -138,6 +138,11 @@ export class EmulatorEndpoints {
     elasticache: 'ELASTICACHE',
     rds: 'RDS',
     ecs: 'ECS',
+    ecr: 'ECR',
+    ec2: 'EC2',
+    elbv2: 'ELASTIC_LOAD_BALANCING_V2',
+    iam: 'IAM',
+    route53: 'ROUTE_53',
   };
 
   /**
