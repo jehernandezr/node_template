@@ -382,7 +382,7 @@ describe('deploy-environment.sh dry run', () => {
     assert.match(
       variables,
       new RegExp(
-        `^TF_VAR_image=123456789012\\.dkr\\.ecr\\.us-east-1\\.amazonaws\\.com/fixture-dev/fixture-fargate@${DIGEST}$`,
+        `^TF_VAR_image='123456789012\\.dkr\\.ecr\\.us-east-1\\.amazonaws\\.com/fixture-dev/fixture-fargate@${DIGEST}'$`,
         'm',
       ),
     );

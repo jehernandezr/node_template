@@ -86,7 +86,7 @@ export class ArtifactManifestCli {
         objectVersion,
       }),
     )
-      .map(([key, value]) => `${key}=${value}\n`)
+      .map(([key, value]) => `${key}='${value.replaceAll("'", "'\\''")}'\n`)
       .join('');
   }
 }

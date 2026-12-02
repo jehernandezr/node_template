@@ -1,3 +1,4 @@
+import { spawnSync } from 'node:child_process';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -256,10 +257,26 @@ describe('artifact scripts dry run', () => {
     );
 
     assert.equal(status, 0);
+    const file = join(stubs.dir, 'artifacts', 'fixture-lambda.env');
     assert.equal(
-      readFileSync(join(stubs.dir, 'artifacts', 'fixture-lambda.env'), 'utf8'),
-      `TF_VAR_image=222222222222.dkr.ecr.us-east-1.amazonaws.com/fixture-staging/fixture-lambda@${DIGEST}\nTF_VAR_lambda_package={"s3_bucket":"fixture-staging-artifacts","s3_key":"lambda/fixture-lambda/abc1234.zip","s3_object_version":"v3"}\n`,
+      readFileSync(file, 'utf8'),
+      `TF_VAR_image='222222222222.dkr.ecr.us-east-1.amazonaws.com/fixture-staging/fixture-lambda@${DIGEST}'\nTF_VAR_lambda_package='{"s3_bucket":"fixture-staging-artifacts","s3_key":"lambda/fixture-lambda/abc1234.zip","s3_object_version":"v3"}'\n`,
     );
+    const sourced = spawnSync(
+      'bash',
+      [
+        '-c',
+        'set -a; source "$1"; printf %s "$TF_VAR_lambda_package"',
+        'bash',
+        file,
+      ],
+      { encoding: 'utf8' },
+    );
+    assert.deepEqual(JSON.parse(sourced.stdout), {
+      s3_bucket: 'fixture-staging-artifacts',
+      s3_key: 'lambda/fixture-lambda/abc1234.zip',
+      s3_object_version: 'v3',
+    });
   });
 
   it('verify-artifacts.sh stops on a package whose hash differs', () => {
@@ -293,7 +310,7 @@ describe('artifact scripts dry run', () => {
     assert.equal(status, 0);
     assert.match(
       readFileSync(join(stubs.dir, 'artifacts', 'fixture-lambda.env'), 'utf8'),
-      /^TF_VAR_lambda_package=\{"s3_bucket":"fixture-staging-artifacts","s3_key":"lambda\/fixture-lambda\/abc1234\.zip"\}$/m,
+      /^TF_VAR_lambda_package='\{"s3_bucket":"fixture-staging-artifacts","s3_key":"lambda\/fixture-lambda\/abc1234\.zip"\}'$/m,
     );
   });
 
