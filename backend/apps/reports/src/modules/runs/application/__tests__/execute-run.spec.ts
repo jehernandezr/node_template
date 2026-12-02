@@ -109,4 +109,64 @@ describe('ExecuteRun', () => {
     expect(harness.runs.stateOf(runId)?.status).toBe(ReportRunStatus.Running);
     expect(harness.bus.messages).toEqual([]);
   });
+
+  describe('abandon', () => {
+    it('fails a run still pending in the version the deadline check read, and announces it', async () => {
+      const harness = new RunsHarness();
+      const runId = await queued(harness);
+      const version = harness.runs.stateOf(runId)?.version ?? 0;
+
+      const failed = await harness
+        .execute()
+        .abandon(RunsHarness.TENANT, runId, version);
+
+      expect(failed).toBe(true);
+      expect(harness.runs.stateOf(runId)).toMatchObject({
+        status: ReportRunStatus.Failed,
+        failureCode: ReportsErrorCode.RunTimedOut,
+      });
+      expect(harness.bus.messages).toEqual([
+        expect.objectContaining({
+          type: ReportsEvent.RunCompleted,
+          data: expect.objectContaining({
+            runId,
+            status: ReportRunStatus.Failed,
+          }),
+        }),
+      ]);
+    });
+
+    it('keeps a run a worker picked up again after the deadline check read it', async () => {
+      const harness = new RunsHarness();
+      const runId = await queued(harness);
+      const readVersion = harness.runs.stateOf(runId)?.version ?? 0;
+      const pickedUp = await harness.runs.find(runId);
+      pickedUp?.start();
+      if (pickedUp !== undefined) await harness.runs.update(pickedUp);
+
+      const failed = await harness
+        .execute()
+        .abandon(RunsHarness.TENANT, runId, readVersion);
+
+      expect(failed).toBe(false);
+      expect(harness.runs.stateOf(runId)?.status).toBe(ReportRunStatus.Running);
+      expect(harness.bus.messages).toEqual([]);
+    });
+
+    it('leaves a finished run as it is', async () => {
+      const harness = new RunsHarness();
+      const runId = await queued(harness);
+      await harness.execute().execute({ tenantId: RunsHarness.TENANT, runId });
+      harness.bus.messages.length = 0;
+      const version = harness.runs.stateOf(runId)?.version ?? 0;
+
+      const failed = await harness
+        .execute()
+        .abandon(RunsHarness.TENANT, runId, version);
+
+      expect(failed).toBe(false);
+      expect(harness.runs.stateOf(runId)?.status).toBe(ReportRunStatus.Ready);
+      expect(harness.bus.messages).toEqual([]);
+    });
+  });
 });

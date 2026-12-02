@@ -45,7 +45,8 @@ export interface FailedNotice {
  * comes from the notice and not from the state of the invoice: a repeated notice does not count as a new decline nor
  * use up a retry. A payment for an amount other than the total, or a notice that contradicts the result already
  * recorded for its attempt, is refused without changing anything. An approved charge that matches no attempt of an
- * invoice already paid is recorded and counted in the `UnexpectedPayments` alarm, because someone must refund it.
+ * invoice already paid is recorded and counted in the `UnexpectedPayments` alarm once the record commits, because
+ * someone must refund it; so is an approval without `attemptId` whose reference differs from the approved one.
  */
 @Injectable()
 export class RecordPaymentNotice {
@@ -83,7 +84,9 @@ export class RecordPaymentNotice {
           },
         });
         if (wasPaid && recorded.unmatched) {
-          this.raiseUnexpectedPayment(notice);
+          this.transactions.afterCommit(() =>
+            this.raiseUnexpectedPayment(notice),
+          );
         }
         return this.settle.paid(
           notice.tenantId,

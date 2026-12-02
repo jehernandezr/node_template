@@ -115,7 +115,7 @@ After wave 9 the work runs as cycles, one PR each, in this order. A cycle starts
 | C6     | Identity and real-time throttles: password change and recovery limits, open streams close when revocation cannot be read                                                                               | #64 | Merged    |
 | C7     | Data safety: one tenant id normaliser for the fence, saga store and recovery in tenant and maintenance sessions (saga RLS waits for a contract release), the logical move password, persistence minors | #66 | Merged    |
 | C8     | Service correctness: one delivery per notification and channel, failed report runs, billing locks and money edges                                                                                      |     | In review |
-| C9     | Rules that tell the truth: layer import guards, the `review only` ratchet, no in-memory port outside `local`                                                                                           |     | Pending   |
+| C9     | Rules that tell the truth: layer import guards, the `review only` ratchet, no in-memory port outside `local`                                                                                           |     | In review |
 | C10    | Front: SSE idle watchdog, generated error codes, accessibility helper                                                                                                                                  |     | Pending   |
 | F12-21 | Staging rehearsal on the emulator: promotion, rollback, restore drill and prod preview                                                                                                                 |     | Pending   |
 

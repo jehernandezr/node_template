@@ -13,8 +13,22 @@ const crossModule = {
   message: 'Another module is imported only through its index.js',
 };
 
+/** An amount column is a `bigint`: its mapper reads it with `Money.minorUnitsOf`, which refuses one beyond the limit. */
+export const amountColumnRule = {
+  selector:
+    "CallExpression[callee.name='Number'] > MemberExpression[property.name=/Minor$/]",
+  message:
+    'Read a *Minor amount column with Money.minorUnitsOf, not Number(): it refuses an amount beyond MAX_ABS_AMOUNT_MINOR.',
+};
+
 export default [
   ...baseConfig,
+  {
+    files: ['src/modules/*/infrastructure/persistence/**/*.ts'],
+    rules: {
+      'no-restricted-syntax': ['error', amountColumnRule],
+    },
+  },
   {
     files: ['src/modules/**/*.ts'],
     rules: {

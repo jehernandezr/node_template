@@ -446,7 +446,7 @@ Verdict question 10 (lint green on `main`) is settled: `ci-ok` requires lint, an
 
 #### C9 Rules that tell the truth (ADR 0002, ADR 0037, ADR 0044, ADR 0047)
 
-- **Status.** Pending.
+- **Status.** In review.
 - **Scope.**
   - I-09: `check-structure` allows in `application/` only `Injectable` from `@nestjs/common`, and in `domain/` only `@platform/kernel` and `@contracts/*`.
   - I-12: the `CursorCodec` JSDoc says what the code does; a test shows `IdCursor` encodes only the id.
@@ -456,6 +456,14 @@ Verdict question 10 (lint green on `main`) is settled: `ci-ok` requires lint, an
 - **Depends on.** C8.
 - **Acceptance.** `check-structure` rejects a fixture use case that imports `Inject` and a fixture domain file that imports `@platform/persistence`. The ratchet test fails when a row becomes `review only`. The language guard fails on both former comments when they are put back. A config test per service starts it with its `staging` environment and passes; the same test with an in-memory port bound fails.
 - **Guard.** Those checks, in the gate, in pre-commit where they read staged files, and in CI.
+- **Result (2026-12-01).**
+  - Verify first. I-17: billing composed with the values Terraform gives it in `staging` bound every platform port to its Valkey adapter, but it did not start: no service other than identity received `AUTH_JWKS_URL`, which `RemoteIdentityAuthModule` needs, and the SigV4 signer of the internal calls never got the AWS region, because `AwsModule` does not export `AwsConfig`. The simulated deploy hid both: the emulator sets `AUTH_JWKS_URL` and signs with HMAC. `service-base` now gives every service the JWKS URL of its issuer, and `InternalApiCapability` imports `AwsConfig` itself. M-12: a dead-lettered message with a refinement that quotes its input and an unknown key carried both in its error attribute.
+  - I-09. `check-structure` reads every module an import, export or dynamic import names: `domain/` names only `@platform/kernel` and `@contracts/*`, and `application/` takes only `{ Injectable }` from `@nestjs/common`. The TOTP algorithm and the signing key ring, which hold `node:crypto` types, move to `application/`, and the tenant move settings reach their use case and job through `TenantMoveOptions` instead of `@Inject`. `backend-structure.11` gets that check and the `review only` ceiling falls to 506.
+  - I-12. The `CursorCodec` JSDoc says `CriteriaModule` builds it without a secret; an `IdCursor` test and a `CriteriaModule` test decode a token and find the id alone.
+  - I-14. `rule-checks.md` records `Review-only ceiling: 506.`; `ReviewOnlyRatchet` fails when the count differs from it, and `baselines.test.mjs` fails when the ceiling rises against the fork point. Both Spanish comments are translated, their words join the detector, and a test fails on each former line.
+  - I-17. `LocalOnlyAdapters`, registered by `PlatformRuntimeModule`, resolves ten platform ports across the process at start-up and fails outside `local` when one is bound to an in-process adapter. Each service config test builds every provider with its `dev`, `staging` and `prod` values through `DeployedServiceHost` and expects no such port, and fails in `staging` with an in-memory cache bound.
+  - M-10. `SnsSqsEnvelopePublisher` rejects a delay above 900 seconds with `InvalidOptions` instead of cutting it; `OutboundMessage` already rejects it when the message is built. M-12. `ValidationIssues` describes a failed parse as `path: code` pairs for the dead-letter attribute, the relay, the envelope validator and the outbound message. M-14. `PlatformRuntimeModule` composes `AdapterCapability`, `PersistenceCapability`, `MessagingCapability` and `InternalApiCapability`, in the same import order. M-22. `.claude/guards/guard-list.mjs` holds the gate steps and `TOOL_TESTS`; the gate and the `tooling-test` target read it, the gate adds `contracts-export:check` and the Dart drift check, and a test checks that CI runs each step in the job it names.
+  - Carried from C8. `ExecuteRun.abandon` has tests for a run a worker picked up again after the deadline check (it fails when the version check is replaced by `false`) and for a finished run, and `ExpireRunsJob` has a spec of its cutoff and of the logged failure. `RecordPaymentNotice` counts the `UnexpectedPayments` alarm after the commit; an approval without `attemptId` whose reference differs from the approved latest attempt is recorded as the next attempt and alarms once. A lint rule of billing persistence rejects `Number()` on a `*Minor` column. The `runDeadlineMinutes` doc relates the deadline to the visibility timeout and backoff of `reports-runs`, and a test keeps the deadline above that gap.
 
 #### C10 Front (ADR 0027, ADR 0034)
 

@@ -79,6 +79,54 @@ describe('RecordPaymentNotice', () => {
     ]);
   });
 
+  it('counts the unexpected payment only once the notice commits', async () => {
+    const harness = new InvoicesHarness();
+    await harness.issue(INVOICE);
+    await harness.settle().paid(TENANT, INVOICE, harness.clock.now());
+
+    await expect(
+      harness.transactions.runInTransaction(async () => {
+        await harness.notices().paid({
+          tenantId: TENANT,
+          invoiceId: INVOICE,
+          paidAt: harness.clock.now(),
+          reference: 'gateway-1',
+          amount: TOTAL,
+        });
+        expect(harness.alarms.counts).toEqual([]);
+        throw new Error('commit failed');
+      }),
+    ).rejects.toThrow('commit failed');
+
+    expect(harness.alarms.counts).toEqual([]);
+  });
+
+  it('records and alarms a second approval without attemptId that carries another reference', async () => {
+    const harness = new InvoicesHarness();
+    await harness.issue(INVOICE);
+    const first = {
+      tenantId: TENANT,
+      invoiceId: INVOICE,
+      paidAt: harness.clock.now(),
+      reference: 'gateway-1',
+      amount: TOTAL,
+    };
+    await harness.notices().paid(first);
+
+    await harness.notices().paid({ ...first, reference: 'gateway-2' });
+    await harness.notices().paid({ ...first, reference: 'gateway-2' });
+
+    expect(harness.alarms.counts).toEqual([AlarmMetric.UnexpectedPayments]);
+    expect(harness.attempts.all()).toEqual([
+      expect.objectContaining({ attempt: 1, reference: 'gateway-1' }),
+      expect.objectContaining({
+        attempt: 2,
+        status: PaymentStatus.Approved,
+        reference: 'gateway-2',
+      }),
+    ]);
+  });
+
   it('raises no alarm when the provider repeats the payment of an invoice', async () => {
     const harness = new InvoicesHarness();
     await harness.issue(INVOICE);

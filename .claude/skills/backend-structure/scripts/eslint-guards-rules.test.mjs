@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import tsParser from '@typescript-eslint/parser';
 import { Linter } from 'eslint';
+import { amountColumnRule } from '../../../../backend/apps/billing/eslint.config.mjs';
 import { guardsPlugin } from '../../../../backend/eslint.guards.mjs';
 
 /** Lints a snippet as if it lived at a path of the backend, with the guard rules only. */
@@ -352,5 +353,33 @@ describe('guards/no-bare-interval', () => {
       harness.reported(CONNECTION, 'schedule.setInterval(10);\n'),
       [],
     );
+  });
+});
+
+describe('billing amount columns', () => {
+  const reported = (code) =>
+    new Linter({ configType: 'flat' })
+      .verify(
+        code,
+        [
+          {
+            files: ['**/*.ts'],
+            languageOptions: { parser: tsParser },
+            rules: { 'no-restricted-syntax': ['error', amountColumnRule] },
+          },
+        ],
+        { filename: join(process.cwd(), 'mapper.ts') },
+      )
+      .map((message) => message.ruleId);
+
+  it('rejects Number() on a *Minor column and accepts Money.minorUnitsOf', () => {
+    assert.deepEqual(reported('const a = Number(row.prorationMinor);\n'), [
+      'no-restricted-syntax',
+    ]);
+    assert.deepEqual(
+      reported('const a = Money.minorUnitsOf(row.prorationMinor);\n'),
+      [],
+    );
+    assert.deepEqual(reported('const a = Number(quota.limit);\n'), []);
   });
 });
