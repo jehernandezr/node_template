@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {
+  appendFileSync,
   cpSync,
   existsSync,
   mkdirSync,
@@ -189,7 +190,8 @@ const serviceOutputs = (service) =>
  * traces stream, the change count of a plan, for a forged Lattice identity 404 from the gateway, 200 from the
  * Lattice target port of the probe (or `latticeAnswer`) and 401 from every other entry, and a refusal for every
  * connection to a data store without TLS (unless `plainAccepted`). Each of `errors` fails the commands that hold its
- * `pattern` with its `message` on the error output, `times` times.
+ * `pattern` with its `message` on the error output, `times` times. Like the command runner, an inherited run returns no
+ * output and copies its error output to its `transcript`.
  */
 class FakeCommands {
   constructor(options = {}) {
@@ -213,6 +215,13 @@ class FakeCommands {
     this.envFiles = {};
   }
 
+  static answer(options, result) {
+    if (!options.inherit) return result;
+    if (options.transcript !== undefined && result.stderr !== '')
+      appendFileSync(options.transcript, result.stderr);
+    return { status: result.status, stdout: '', stderr: '' };
+  }
+
   static plain(line) {
     return (
       line.includes('sslmode=disable') ||
@@ -225,11 +234,8 @@ class FakeCommands {
   run(command, args, options = {}) {
     const line = [command, ...args].join(' ');
     this.calls.push({ line, options });
-    const answer = (stdout = '', status = 0, stderr = '') => ({
-      status,
-      stdout,
-      stderr,
-    });
+    const answer = (stdout = '', status = 0, stderr = '') =>
+      FakeCommands.answer(options, { status, stdout, stderr });
     if (this.failing.some((pattern) => line.includes(pattern)))
       return answer('', 1);
     const error = this.errors.find(

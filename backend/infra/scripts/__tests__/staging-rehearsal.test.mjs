@@ -60,7 +60,8 @@ const environmentOf = (backend) =>
 /**
  * Answers like the emulator and the pipeline scripts: outputs by the state the last init chose, the manifest of the
  * registry, the preview folders deploy-environment.sh writes, the manifest artifact-manifest.sh prints, the rows of
- * the drill, and a refusal for a promotion or a deploy of a changed digest. Each option breaks one of them.
+ * the drill, and a refusal for a promotion or a deploy of a changed digest. Each option breaks one of them. Like the
+ * command runner, an inherited run returns no output and copies its error output to its `transcript`.
  */
 class FakeRehearsal {
   constructor(options = {}) {
@@ -72,11 +73,8 @@ class FakeRehearsal {
   run(command, args, options = {}) {
     const line = [command, ...args].join(' ');
     this.calls.push({ line, options });
-    const answer = (stdout = '', status = 0, stderr = '') => ({
-      status,
-      stdout,
-      stderr,
-    });
+    const answer = (stdout = '', status = 0, stderr = '') =>
+      FakeRehearsal.answer(options, { status, stdout, stderr });
     const init = args.find((arg) => arg.startsWith('-backend-config='));
     if (init !== undefined) this.backend = init;
     if (line.startsWith('git rev-parse')) return answer(`${HEAD}\n`);
@@ -116,6 +114,13 @@ class FakeRehearsal {
     if (line.includes('FROM migrations'))
       return answer('AddTasks1790000000000\n');
     return answer();
+  }
+
+  static answer(options, result) {
+    if (!options.inherit) return result;
+    if (options.transcript !== undefined && result.stderr !== '')
+      appendFileSync(options.transcript, result.stderr);
+    return { status: result.status, stdout: '', stderr: '' };
   }
 
   outputs() {
