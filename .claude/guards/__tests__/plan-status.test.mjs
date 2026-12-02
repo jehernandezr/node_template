@@ -8,10 +8,20 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../../..');
 const README = join(ROOT, 'docs/plan/README.md');
 const F12 = join(ROOT, 'docs/plan/f12-infra-and-deployment.md');
 
+const STATUSES = ['Merged', 'In review', 'Pending'];
+
+/**
+ * The status word a text starts with.
+ * @param {string} text A status cell or the text of a `Status.` line.
+ * @returns {string} One of `STATUSES`, or the text itself when it starts with none.
+ */
+const statusOf = (text) =>
+  STATUSES.find((status) => text.startsWith(status)) ?? text;
+
 /**
  * The status and pull request of each F12 cycle as the F12 plan states them in its `Status.` line.
  * @param {string} text The F12 plan.
- * @returns {Map<string, { merged: boolean, pr: string }>} Cycle id to its state.
+ * @returns {Map<string, { status: string, pr: string }>} Cycle id to its state.
  */
 const planStates = (text) => {
   const states = new Map();
@@ -26,7 +36,7 @@ const planStates = (text) => {
     const status = /^- \*\*Status\.\*\* (.*)$/.exec(line);
     if (current !== undefined && status && !states.has(current)) {
       states.set(current, {
-        merged: status[1].startsWith('Merged'),
+        status: statusOf(status[1]),
         pr: /#(\d+)/.exec(status[1])?.[1] ?? '',
       });
     }
@@ -37,7 +47,7 @@ const planStates = (text) => {
 /**
  * The F12 rows of the cycle table of the plan README.
  * @param {string} text The plan README.
- * @returns {Map<string, { merged: boolean, pr: string }>} Cycle id to its state.
+ * @returns {Map<string, { status: string, pr: string }>} Cycle id to its state.
  */
 const readmeStates = (text) => {
   const states = new Map();
@@ -47,7 +57,7 @@ const readmeStates = (text) => {
       continue;
     }
     states.set(cells[1], {
-      merged: cells[4] === 'Merged',
+      status: statusOf(cells[4] ?? ''),
       pr: /#(\d+)/.exec(cells[3] ?? '')?.[1] ?? '',
     });
   }
