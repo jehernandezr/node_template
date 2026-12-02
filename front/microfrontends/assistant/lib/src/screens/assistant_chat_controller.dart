@@ -5,7 +5,6 @@ import 'package:flutter/foundation.dart';
 import 'package:ui/ui.dart';
 
 import '../data/assistant_repository.dart';
-import '../shared/constants/assistant_constants.dart';
 import '../shared/enums/assistant_role.dart';
 import '../shared/enums/chat_failure_kind.dart';
 import '../shared/types/answer_state.dart';
@@ -210,7 +209,8 @@ final class AssistantChatController extends ChangeNotifier {
   }
 
   ChatFailureKind _kindOf(Object error) =>
-      error is ApiErrorException && error.problem.code == quotaExceededCode
+      error is ApiErrorException &&
+          error.problem.code == BillingErrorCode.quotaExceeded.code
       ? ChatFailureKind.quotaExceeded
       : ChatFailureKind.generic;
 

@@ -1,7 +1,6 @@
 import 'package:contracts/contracts.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mf_assistant/src/data/fake_assistant_repository.dart';
-import 'package:mf_assistant/src/shared/constants/assistant_constants.dart';
 import 'package:mf_assistant/src/shared/enums/assistant_operation.dart';
 import 'package:mf_assistant/src/shared/types/assistant_types.dart';
 import 'package:shell_core/shell_core.dart';
@@ -98,7 +97,7 @@ void main() {
           isA<ApiErrorException>().having(
             (e) => e.problem.code,
             'code',
-            quotaExceededCode,
+            BillingErrorCode.quotaExceeded.code,
           ),
         ),
       );

@@ -20,4 +20,6 @@ export class RuleId {
   static MOCK_LIBRARY = 'mock-library';
   static ANDROID_MANIFEST = 'android-manifest';
   static ANDROID_RELEASE_SIGNING = 'android-release-signing';
+  static ERROR_CODE_LITERAL = 'error-code-literal';
+  static TOP_LEVEL_ACCESS_RULE = 'top-level-access-rule';
 }

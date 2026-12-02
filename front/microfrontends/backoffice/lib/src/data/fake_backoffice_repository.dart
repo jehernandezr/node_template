@@ -312,7 +312,7 @@ final List<Saga> _seedSagas = [
     tenantId: 't-004',
     traceId: 'b2c3d4e5f60718293a4b5c6d7e8f9012',
     updatedAt: DateTime(2026, 11, 10, 8, 12),
-    steps: const [
+    steps: [
       SagaStep(
         order: 1,
         operation: 'CreateTenant',
@@ -324,14 +324,14 @@ final List<Saga> _seedSagas = [
         operation: 'OpenBillingAccount',
         direction: SagaDirection.forward,
         status: SagaStepStatus.failed,
-        errorCode: 'BILLING.ACCOUNT.DUPLICATED',
+        errorCode: BillingErrorCode.planNotAvailable.code,
       ),
       SagaStep(
         order: 3,
         operation: 'OpenBillingAccount',
         direction: SagaDirection.compensation,
         status: SagaStepStatus.failed,
-        errorCode: 'BILLING.ACCOUNT.LOCKED',
+        errorCode: BillingErrorCode.subscriptionNotFound.code,
       ),
     ],
   ),
@@ -342,7 +342,7 @@ final List<Saga> _seedSagas = [
     tenantId: 't-001',
     traceId: 'c3d4e5f60718293a4b5c6d7e8f901234',
     updatedAt: DateTime(2026, 11, 10, 22, 40),
-    steps: const [
+    steps: [
       SagaStep(
         order: 1,
         operation: 'FreezeTenantWrites',
@@ -354,7 +354,7 @@ final List<Saga> _seedSagas = [
         operation: 'CopyTenantData',
         direction: SagaDirection.forward,
         status: SagaStepStatus.failed,
-        errorCode: 'PLATFORM.SHARDING.TENANT_MIGRATING',
+        errorCode: PlatformErrorCode.shardingTenantMigrating.code,
       ),
     ],
   ),
@@ -365,7 +365,7 @@ final List<Saga> _seedSagas = [
     tenantId: 't-003',
     traceId: 'd4e5f60718293a4b5c6d7e8f9012345a',
     updatedAt: DateTime(2026, 11, 11, 3, 15),
-    steps: const [
+    steps: [
       SagaStep(
         order: 1,
         operation: 'DeleteUsers',
@@ -384,7 +384,7 @@ final List<Saga> _seedSagas = [
         operation: 'RestoreUsers',
         direction: SagaDirection.compensation,
         status: SagaStepStatus.failed,
-        errorCode: 'PLATFORM.INTERNAL.UNEXPECTED',
+        errorCode: PlatformErrorCode.internalUnexpected.code,
       ),
     ],
   ),

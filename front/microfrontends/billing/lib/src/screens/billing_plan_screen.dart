@@ -144,7 +144,7 @@ class _PlanContent extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.lg),
         AccessGate(
-          rule: billingWriteRule,
+          rule: BillingAccess.write,
           child: Padding(
             padding: const EdgeInsetsDirectional.only(bottom: AppSpacing.sm),
             child: AppButton(label: l10n.changePlan, onPressed: onChangePlan),

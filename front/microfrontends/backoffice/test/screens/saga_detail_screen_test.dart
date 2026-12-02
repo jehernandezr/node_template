@@ -51,7 +51,9 @@ void main() {
       expect(find.text(_es.sagaSteps), findsOneWidget);
       expect(find.text(_es.sagaStepLabel(1, 'CreateTenant')), findsOneWidget);
       expect(
-        find.text(_es.sagaErrorCodeLine('BILLING.ACCOUNT.DUPLICATED')),
+        find.text(
+          _es.sagaErrorCodeLine(BillingErrorCode.planNotAvailable.code),
+        ),
         findsOneWidget,
       );
       expect(find.text(_es.sagaTypeLine('TenantOnboarding')), findsOneWidget);

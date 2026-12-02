@@ -15,7 +15,7 @@ void main() {
       FakeClock clock, {
       required bool mfaFresh,
     }) => StepUpGate(
-      rule: accountStepUpRule,
+      rule: AccountAccess.stepUp,
       session: ValueNotifier(testSession(mfaFresh: mfaFresh, clock: clock)),
       clock: clock.now,
       request: stepUp.call,
@@ -82,7 +82,7 @@ void main() {
 
       final gate = StepUpGate.fromContext(
         captured,
-        rule: accountStepUpRule,
+        rule: AccountAccess.stepUp,
         request: stepUp.call,
       );
 
@@ -108,7 +108,7 @@ void main() {
       expect(
         () => StepUpGate.fromContext(
           captured,
-          rule: accountStepUpRule,
+          rule: AccountAccess.stepUp,
           request: approveStepUp,
         ),
         throwsStateError,

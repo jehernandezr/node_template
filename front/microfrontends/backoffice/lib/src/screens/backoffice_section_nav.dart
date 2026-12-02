@@ -22,7 +22,7 @@ class BackofficeSectionNav extends StatelessWidget {
     final sections = [
       BackofficeSection.overview,
       BackofficeSection.tenants,
-      if (context.can(backofficeOperationsReadAccess)) ...[
+      if (context.can(BackofficeAccess.operationsRead)) ...[
         BackofficeSection.sagas,
         BackofficeSection.dlq,
       ],

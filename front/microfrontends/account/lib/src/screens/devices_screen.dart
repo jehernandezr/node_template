@@ -35,7 +35,7 @@ class DevicesScreen extends StatelessWidget {
       repository,
       stepUp: StepUpGate.fromContext(
         context,
-        rule: accountStepUpRule,
+        rule: AccountAccess.stepUp,
         request: requestStepUp,
       ),
     )..start(),

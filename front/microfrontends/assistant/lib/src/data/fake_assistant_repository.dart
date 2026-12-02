@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:contracts/contracts.dart';
 import 'package:shell_core/shell_core.dart';
 
-import '../shared/constants/assistant_constants.dart';
 import '../shared/enums/assistant_operation.dart';
 import '../shared/enums/assistant_role.dart';
 import '../shared/types/assistant_types.dart';
@@ -130,12 +129,12 @@ base class FakeAssistantRepository implements AssistantRepository {
     await _behavior.respond<void>(() {}, operation: AssistantOperation.ask);
 
     if (text.contains('cuota')) {
-      throw const ApiErrorException(
+      throw ApiErrorException(
         ProblemDetails(
           type: 'about:blank',
           title: 'Quota exceeded',
-          status: 429,
-          code: quotaExceededCode,
+          status: BillingErrorCode.quotaExceeded.httpStatus,
+          code: BillingErrorCode.quotaExceeded.code,
           traceId: 'trace-quota-0001',
         ),
       );
