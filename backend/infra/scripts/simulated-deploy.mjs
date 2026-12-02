@@ -333,8 +333,8 @@ export class TerraformPluginRetry {
    * @param {string} command Executable.
    * @param {string[]} args Arguments.
    * @param {object} options Options of the runner.
-   * @param {{ passedToo?: boolean, beforeRetry?: () => void }} [policy] `passedToo`, whether a run that exits 0 also
-   *   runs again when its output holds the plugin timeout, and `beforeRetry`, what runs before each new run.
+   * @param {object} [policy] `passedToo`, whether a run that exits 0 also runs again when its output holds the plugin
+   *   timeout, and `beforeRetry`, what runs before each new run.
    * @returns {{ status: number, stdout: string, stderr: string, attempts: number, pluginTimeout: boolean }} The
    *   result of the last run, how many runs there were and whether the last one met the plugin timeout.
    */
