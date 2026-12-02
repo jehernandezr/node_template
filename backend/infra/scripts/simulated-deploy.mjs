@@ -394,11 +394,13 @@ export class SimulatedDeploy {
    *   endpoints: EmulatorEndpoints, runner: import('./artifact-smoke.mjs').CommandRunner,
    *   sleeper: import('./artifact-smoke.mjs').Sleeper, log: (line: string) => void, env: NodeJS.ProcessEnv,
    *   workDir: string, build: boolean, keep: boolean, gatewayPort: string, actionsFile?: string,
-   *   environment?: string, rehearsal?: { run: (deploy: SimulatedDeploy) => void, cleanUp: () => void } }} options
+   *   environment?: string, internalSecret?: string,
+   *   rehearsal?: { run: (deploy: SimulatedDeploy) => void, cleanUp: () => void } }} options
    *   What to run, where and how; the stack runs the full profile. `actionsFile` receives the recorded AWS calls,
    *   deploy-actions.json of the repository by default. `environment` names the values and the emulated account of
    *   `accounts` in runtime.json, `dev` by default. `rehearsal` runs after the restore drill and before the destroy of
-   *   the stacks of `dev`, and cleans up with it.
+   *   the stacks of `dev`, and cleans up with it. `internalSecret` is the HMAC secret of the internal calls, which
+   *   every process of an environment shares; a new one by default.
    */
   constructor(options) {
     this.root = options.root;
@@ -429,7 +431,7 @@ export class SimulatedDeploy {
     this.applied = [];
     this.functionUrls = {};
     this.workers = new Map();
-    this.internalSecret = SmokeEnvironment.secret();
+    this.internalSecret = options.internalSecret ?? SmokeEnvironment.secret();
     this.settings = EmulatorRuntimeEnvironment.read(this.root);
     this.accountId = this.settings[SimulatedDeploy.ACCOUNTS][this.environment];
     if (this.accountId === undefined) {
@@ -455,8 +457,8 @@ export class SimulatedDeploy {
    * @param {NodeJS.ProcessEnv} env The caller's environment.
    * @param {Record<string, string>} ports Published emulator ports.
    * @param {EmulatorEndpoints} endpoints The endpoints.
-   * @param {{ environment: string, accountId: string }} [account] The environment and its emulated account; `dev` in
-   *   the default account by default.
+   * @param {object} [account] The environment (`environment`) and its emulated account (`accountId`); `dev` in the
+   *   default account by default.
    * @returns {NodeJS.ProcessEnv} The environment.
    */
   static emulatorOnly(
@@ -1452,12 +1454,28 @@ export class SimulatedDeploy {
       [],
       this.latticeProbeName(),
     );
+    this.startGateway();
+    for (const service of [...this.services, this.latticeProbeName()]) {
+      this.untilReady(service);
+    }
+  }
+
+  /**
+   * Starts the gateway that routes like the edge, in place of one that runs, so it resolves the containers that run
+   * now.
+   */
+  startGateway() {
     const config = this.writeGatewayConfig();
+    const name = `${SimulatedDeploy.PREFIX}-gateway`;
+    this.runner.run(this.stack.engine.name(), ['rm', '-f', name], {
+      cwd: this.root,
+      env: this.env,
+    });
     this.engine([
       'run',
       '-d',
       '--name',
-      `${SimulatedDeploy.PREFIX}-gateway`,
+      name,
       '--network',
       EmulatorStack.PROJECT,
       '--label',
@@ -1468,20 +1486,24 @@ export class SimulatedDeploy {
       `${config}:/etc/nginx/nginx.conf:ro`,
       SimulatedDeploy.GATEWAY_IMAGE,
     ]);
-    for (const service of [...this.services, this.latticeProbeName()]) {
-      this.until(
-        `${service} /health/ready`,
-        `${SimulatedDeploy.PREFIX}-${service}`,
-        () =>
-          this.probe([
-            'exec',
-            `${SimulatedDeploy.PREFIX}-${service}`,
-            'node',
-            '-e',
-            `fetch('${SimulatedDeploy.READY_URL}').then((r) => process.exit(r.status === 200 ? 0 : 1), () => process.exit(1))`,
-          ]),
-      );
-    }
+  }
+
+  /**
+   * Waits until the API in a container answers ready.
+   * @param {string} name Container name without the prefix.
+   * @throws Error carrying its last log lines when it never does.
+   */
+  untilReady(name) {
+    const container = `${SimulatedDeploy.PREFIX}-${name}`;
+    this.until(`${name} /health/ready`, container, () =>
+      this.probe([
+        'exec',
+        container,
+        'node',
+        '-e',
+        `fetch('${SimulatedDeploy.READY_URL}').then((r) => process.exit(r.status === 200 ? 0 : 1), () => process.exit(1))`,
+      ]),
+    );
   }
 
   /**
@@ -1905,36 +1927,7 @@ export class SimulatedDeploy {
     ).artifacts_bucket.value;
     this.published ??= new Set();
     if (!this.published.has(key)) {
-      const name = `${service}-${release}`;
-      const zip = join(this.workDir, 'lambda', `${name}.zip`);
-      const files = join(this.workDir, 'lambda', name);
-      const container = `${SimulatedDeploy.PREFIX}-package-${name}`;
-      rmSync(files, { recursive: true, force: true });
-      mkdirSync(join(this.workDir, 'lambda'), { recursive: true });
-      this.engine([
-        'create',
-        '--name',
-        container,
-        this.image(service, release),
-      ]);
-      try {
-        this.engine(['cp', `${container}:${SimulatedDeploy.APP_DIR}`, files]);
-      } finally {
-        this.runner.run(this.stack.engine.name(), ['rm', '-f', container], {
-          cwd: this.root,
-          env: this.env,
-        });
-      }
-      rmSync(zip, { force: true });
-      this.must('python3', [
-        '-I',
-        '-m',
-        'zipfile',
-        '-c',
-        zip,
-        ...this.entries(files),
-      ]);
-      rmSync(files, { recursive: true, force: true });
+      const zip = this.packageZip(service, release);
       this.must('curl', [
         '-fsS',
         '-X',
@@ -1947,6 +1940,42 @@ export class SimulatedDeploy {
       this.published.add(key);
     }
     return { s3_bucket: this.artifactsBucket, s3_key: key };
+  }
+
+  /**
+   * Zips the Lambda package of a release: the bundles and production `node_modules` of its image, the same files the
+   * lambda stage of service.Dockerfile writes, with the files at the root of the zip.
+   * @param {string} service App name.
+   * @param {string} release `release` or `next`.
+   * @returns {string} Path of the zip, which the caller removes.
+   */
+  packageZip(service, release) {
+    const name = `${service}-${release}`;
+    const zip = join(this.workDir, 'lambda', `${name}.zip`);
+    const files = join(this.workDir, 'lambda', name);
+    const container = `${SimulatedDeploy.PREFIX}-package-${name}`;
+    rmSync(files, { recursive: true, force: true });
+    mkdirSync(join(this.workDir, 'lambda'), { recursive: true });
+    this.engine(['create', '--name', container, this.image(service, release)]);
+    try {
+      this.engine(['cp', `${container}:${SimulatedDeploy.APP_DIR}`, files]);
+    } finally {
+      this.runner.run(this.stack.engine.name(), ['rm', '-f', container], {
+        cwd: this.root,
+        env: this.env,
+      });
+    }
+    rmSync(zip, { force: true });
+    this.must('python3', [
+      '-I',
+      '-m',
+      'zipfile',
+      '-c',
+      zip,
+      ...this.entries(files),
+    ]);
+    rmSync(files, { recursive: true, force: true });
+    return zip;
   }
 
   /**

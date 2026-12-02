@@ -8,10 +8,12 @@ import {
   EmulatorTerraform,
 } from './emulator.mjs';
 import { SimulatedDeploy } from './simulated-deploy.mjs';
+import { StagingRehearsal } from './staging-rehearsal.mjs';
 
 const USAGE = `Usage: simulated-deploy-cli.mjs [--no-build] [--keep] [--gateway-port=<port>]
-Applies every stack of dev on the full profile of the ${EmulatorStack.PROJECT} emulator, runs the five services on it\nwith deploy-smoke,
-rehearses a rollback and a restore, and destroys everything.
+Applies every stack of dev on the full profile of the ${EmulatorStack.PROJECT} emulator, runs the five services on it
+with deploy-smoke, rehearses a rollback and a restore, then runs the staging rehearsal (promotion, deploy, rollback,
+roll forward, restore drill and the prod preview), and destroys everything.
   --no-build  uses the nt-emulator/<service>:release images already loaded, under that name or with the
               localhost/ prefix docker load gives an image saved by Podman, instead of building them
   --keep      leaves the emulator project and its volumes when it ends
@@ -49,7 +51,7 @@ export class SimulatedDeployCli {
       profile: EmulatorStack.FULL,
     });
     const endpoints = new EmulatorEndpoints(root);
-    return new SimulatedDeploy({
+    const shared = {
       root,
       stack,
       terraform: new EmulatorTerraform({
@@ -63,11 +65,15 @@ export class SimulatedDeployCli {
       log: (line) => console.log(line),
       env,
       workDir: join(stateDir, 'deploy'),
-      build: !argv.includes('--no-build'),
-      keep: argv.includes('--keep'),
       gatewayPort:
         port?.slice('--gateway-port='.length) ??
         SimulatedDeployCli.DEFAULT_GATEWAY_PORT,
+    };
+    return new SimulatedDeploy({
+      ...shared,
+      build: !argv.includes('--no-build'),
+      keep: argv.includes('--keep'),
+      rehearsal: new StagingRehearsal({ ...shared, stateDir }),
     }).run();
   }
 }
