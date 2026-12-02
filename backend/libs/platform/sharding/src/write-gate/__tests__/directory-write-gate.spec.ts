@@ -3,6 +3,7 @@ import { SystemClock } from '@platform/kernel';
 import { InProcessDirectoryChannel } from '../../in-process-directory-channel.js';
 import { ShardAccess } from '../../model/shard-access.enum.js';
 import { ShardKey } from '../../model/shard-key.enum.js';
+import { ShardingErrorCode } from '../../errors/sharding-error-code.enum.js';
 import { TenantStatus } from '../../model/tenant-status.enum.js';
 import { ShardRouter } from '../../shard-router.js';
 import {
@@ -91,5 +92,37 @@ describe('DirectoryWriteGate', () => {
     await gate.close(TestTenants.One);
 
     await expect(otherGate.isClosed(TestTenants.One)).resolves.toBe(true);
+  });
+
+  it('leaves the gate open for a tenant without a placement, which no move can hold', async () => {
+    const directory = directoryWithTwoTenants();
+    const router = new ShardRouter({
+      strategy: new ConsistentHashStrategy(),
+      clock: new SystemClock(),
+      directory,
+    });
+    const gate = new DirectoryWriteGate(
+      router,
+      new PlacementTransition(directory, router),
+    );
+
+    await expect(gate.isClosed(TestTenants.Three)).resolves.toBe(false);
+  });
+
+  it('still fails on a tenant id the router refuses', async () => {
+    const directory = directoryWithTwoTenants();
+    const router = new ShardRouter({
+      strategy: new ConsistentHashStrategy(),
+      clock: new SystemClock(),
+      directory,
+    });
+    const gate = new DirectoryWriteGate(
+      router,
+      new PlacementTransition(directory, router),
+    );
+
+    await expect(gate.isClosed('not-a-tenant')).rejects.toMatchObject({
+      code: ShardingErrorCode.InvalidTenantId,
+    });
   });
 });

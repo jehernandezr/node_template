@@ -1,3 +1,5 @@
+import { ShardingError } from '../errors/sharding-error.js';
+import { ShardingErrorCode } from '../errors/sharding-error-code.enum.js';
 import { TenantStatus } from '../model/tenant-status.enum.js';
 import { TenantWriteGate } from '../ports/tenant-write-gate.js';
 import type { ShardRouter } from '../shard-router.js';
@@ -5,7 +7,8 @@ import type { PlacementTransition } from './placement-transition.js';
 
 /**
  * Gate in the shard directory: closing it means leaving the placement in `Migrating`. Processes learn about it
- * through the router change channel, and the cached placement is enough to decide whether to wait.
+ * through the router change channel, and the cached placement is enough to decide whether to wait. A tenant without a
+ * placement, such as one being created, is not moving: its gate is open and the router decides whether it exists.
  */
 export class DirectoryWriteGate extends TenantWriteGate {
   constructor(
@@ -16,8 +19,18 @@ export class DirectoryWriteGate extends TenantWriteGate {
   }
 
   override async isClosed(tenantId: string): Promise<boolean> {
-    const placement = await this.router.placement(tenantId);
-    return placement.status === TenantStatus.Migrating;
+    try {
+      const placement = await this.router.placement(tenantId);
+      return placement.status === TenantStatus.Migrating;
+    } catch (error) {
+      if (
+        error instanceof ShardingError &&
+        error.code === ShardingErrorCode.UnknownTenant
+      ) {
+        return false;
+      }
+      throw error;
+    }
   }
 
   override async close(tenantId: string): Promise<void> {
