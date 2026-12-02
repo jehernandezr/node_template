@@ -14,7 +14,8 @@ describe('ValidationIssues', () => {
         'chosen-by-sender': 'value-of-sender',
       });
 
-    const text = ValidationIssues.describe(parsed.error!);
+    if (parsed.success) throw new Error('the payload should be invalid');
+    const text = ValidationIssues.describe(parsed.error);
 
     expect(text).toBe(
       'user.email: invalid_format; amount: too_big; (root): unrecognized_keys',
