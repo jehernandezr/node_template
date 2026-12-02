@@ -17,7 +17,10 @@ describe('FakePaymentProvider', () => {
   it.each([
     [
       FakePaymentOutcome.Approved,
-      { status: PaymentStatus.Approved, reference: 'fake-FAC-000001-1' },
+      {
+        status: PaymentStatus.Approved,
+        reference: 'fake-0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9e01',
+      },
     ],
     [
       FakePaymentOutcome.Declined,
@@ -36,15 +39,34 @@ describe('FakePaymentProvider', () => {
 
     const repeated = await provider.charge(request);
 
-    expect(repeated).toBe(first);
-    await expect(provider.find(request.attemptId)).resolves.toBe(first);
+    expect(repeated).toEqual(first);
+    await expect(provider.find(request.attemptId)).resolves.toEqual(first);
   });
 
-  it('knows nothing of an attempt it never received', async () => {
+  it('gives the same answer for one attempt from two instances, as two replicas see it', async () => {
+    const charged = await new FakePaymentProvider(
+      FakePaymentOutcome.Approved,
+    ).charge(request);
+
     await expect(
       new FakePaymentProvider(FakePaymentOutcome.Approved).find(
         request.attemptId,
       ),
-    ).resolves.toBeUndefined();
+    ).resolves.toEqual(charged);
+    await expect(
+      new FakePaymentProvider(FakePaymentOutcome.Approved).charge(request),
+    ).resolves.toEqual(charged);
+  });
+
+  it('answers different attempts with different references', async () => {
+    const provider = new FakePaymentProvider(FakePaymentOutcome.Approved);
+
+    await expect(
+      provider.charge({
+        ...request,
+        attempt: 2,
+        attemptId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9e02',
+      }),
+    ).resolves.not.toEqual(await provider.charge(request));
   });
 });
