@@ -48,7 +48,7 @@
     "proxy_endpoint": "The PostgreSQL primary stands for the RDS instance behind its proxy.",
     "reader_endpoints": "The streaming replica stands for every read replica.",
     "otlp": "OpenObserve answers on the emulator network instead of behind the internal load balancer; the path keeps the organization.",
-    "db_read_replica_count": "dev declares no replica; one is applied so the reader role and the replica reads run.",
+    "db_read_replica_count": "dev declares no replica; one is declared so the replica security group, its alarm, the reader role and the replica reads run. Moto cannot read a replica back, so the emulator names its host (modules/rds-postgres/emulator_override.tf), which hosts.reader_endpoints maps to the streaming replica.",
     "files_cors_allowed_origins": "dev declares no files bucket; one is applied with a local origin so the bucket CORS configuration, which coverage.json marks emulated, is in an applied state."
   },
   "latticeProbe": {

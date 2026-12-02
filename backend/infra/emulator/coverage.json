@@ -78,7 +78,7 @@
     },
     "aws_db_instance": {
       "coverage": "api",
-      "reason": "Moto records the instance and its replica without Performance Insights (drift.json); the emulator PostgreSQL primary and its streaming replica serve the databases."
+      "reason": "Moto records the primary instance without Performance Insights (drift.json). It gives a read replica the resource id of its source, so the provider cannot read the replica back: the replica is not applied, and modules/rds-postgres/emulator_override.tf names its host and resource id. The emulator PostgreSQL primary and its streaming replica serve the databases."
     },
     "aws_db_parameter_group": {
       "coverage": "api",
