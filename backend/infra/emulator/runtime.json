@@ -32,17 +32,6 @@
       "platform": {
         "files_cors_allowed_origins": "[\"http://localhost:5173\"]"
       }
-    },
-    "staging": {
-      "global": {
-        "force_destroy_artifacts": "true"
-      },
-      "data": {
-        "db_deletion_protection": "false"
-      },
-      "platform": {
-        "alb_deletion_protection": "false"
-      }
     }
   },
   "reasons": {
@@ -60,10 +49,7 @@
     "reader_endpoints": "The streaming replica stands for every read replica.",
     "otlp": "OpenObserve answers on the emulator network instead of behind the internal load balancer; the path keeps the organization.",
     "db_read_replica_count": "dev declares no replica; one is applied so the reader role and the replica reads run.",
-    "files_cors_allowed_origins": "dev declares no files bucket; one is applied with a local origin so the bucket CORS configuration, which coverage.json marks emulated, is in an applied state.",
-    "force_destroy_artifacts": "The rehearsal destroys the staging account when it ends, and its repositories and artifacts bucket hold the promoted artifacts.",
-    "db_deletion_protection": "The rehearsal destroys the staging instance when it ends; the protection stays in the values a real deploy applies.",
-    "alb_deletion_protection": "The rehearsal destroys the staging load balancers when it ends; the protection stays in the values a real deploy applies."
+    "files_cors_allowed_origins": "dev declares no files bucket; one is applied with a local origin so the bucket CORS configuration, which coverage.json marks emulated, is in an applied state."
   },
   "latticeProbe": {
     "service": "tasks",

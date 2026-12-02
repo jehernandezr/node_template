@@ -810,9 +810,108 @@ export class StagingRehearsal {
     this.restoreDrill(staging);
     this.prodPreview(manifests[SimulatedDeploy.NEXT]);
     staging.stopServices();
+    this.decommission(staging, target);
     staging.destroyAll();
     this.log(
       'The staging account is destroyed, and the prod account holds no state.',
+    );
+  }
+
+  /**
+   * Prepares the account for the destroy as decommissioning an environment would, since the `staging` values keep
+   * every protection: deletion protection off on its database instances and load balancers, and its repositories and
+   * artifacts bucket emptied, every object version included.
+   * @param {EmulatedAccount} account The account.
+   * @param {object} target The inputs of the account: `ECR_PREFIX` and `ARTIFACTS_BUCKET`.
+   */
+  decommission(account, target) {
+    const prefix = target.ECR_PREFIX;
+    const names = (args) =>
+      account
+        .capture('aws', [...args, '--output', 'text'])
+        .split(/\s+/)
+        .filter((name) => name !== '' && name !== 'None');
+    for (const instance of names([
+      'rds',
+      'describe-db-instances',
+      '--query',
+      `DBInstances[?starts_with(DBInstanceIdentifier, '${prefix}')].DBInstanceIdentifier`,
+    ])) {
+      account.must('aws', [
+        'rds',
+        'modify-db-instance',
+        '--db-instance-identifier',
+        instance,
+        '--no-deletion-protection',
+        '--apply-immediately',
+      ]);
+    }
+    for (const balancer of names([
+      'elbv2',
+      'describe-load-balancers',
+      '--query',
+      `LoadBalancers[?starts_with(LoadBalancerName, '${prefix}')].LoadBalancerArn`,
+    ])) {
+      account.must('aws', [
+        'elbv2',
+        'modify-load-balancer-attributes',
+        '--load-balancer-arn',
+        balancer,
+        '--attributes',
+        'Key=deletion_protection.enabled,Value=false',
+      ]);
+    }
+    for (const service of account.services) {
+      const repository = `${prefix}/${service}`;
+      const images = JSON.parse(
+        account.capture('aws', [
+          'ecr',
+          'list-images',
+          '--repository-name',
+          repository,
+          '--query',
+          'imageIds',
+          '--output',
+          'json',
+        ]) || '[]',
+      );
+      if (images.length > 0) {
+        account.must('aws', [
+          'ecr',
+          'batch-delete-image',
+          '--repository-name',
+          repository,
+          '--image-ids',
+          JSON.stringify(images),
+        ]);
+      }
+    }
+    const versions = JSON.parse(
+      account.capture('aws', [
+        's3api',
+        'list-object-versions',
+        '--bucket',
+        target.ARTIFACTS_BUCKET,
+        '--output',
+        'json',
+      ]) || '{}',
+    );
+    const objects = [
+      ...(versions.Versions ?? []),
+      ...(versions.DeleteMarkers ?? []),
+    ].map(({ Key, VersionId }) => ({ Key, VersionId }));
+    if (objects.length > 0) {
+      account.must('aws', [
+        's3api',
+        'delete-objects',
+        '--bucket',
+        target.ARTIFACTS_BUCKET,
+        '--delete',
+        JSON.stringify({ Objects: objects }),
+      ]);
+    }
+    this.log(
+      `Lifted the protections of ${account.environment} and emptied its artifacts for the destroy.`,
     );
   }
 

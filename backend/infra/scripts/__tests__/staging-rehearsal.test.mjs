@@ -89,6 +89,16 @@ class FakeRehearsal {
         `127.0.0.1:15000/000000000002/node-template-staging/x@${this.options.runningDigest ?? DIGEST}\n`,
       );
     }
+    if (line.includes('rds describe-db-instances')) {
+      return answer('node-template-staging-postgres\n');
+    }
+    if (line.includes('ecr list-images'))
+      return answer('[{"imageTag":"sha-1"}]');
+    if (line.includes('list-object-versions')) {
+      return answer(
+        '{"Versions":[{"Key":"lambda/tasks/1.zip","VersionId":"v1","Size":3}]}',
+      );
+    }
     if (command === 'timeout')
       return answer('', this.options.fakeStarts ? 0 : 1);
     if (args[0] === 'cp') mkdirSync(args[2], { recursive: true });
@@ -350,6 +360,18 @@ describe('StagingRehearsal', () => {
       /^deploy-aws\.sh destroy global$/,
     ]) {
       at = indexAfter(scripts, pattern, at);
+    }
+    const all = fake.lines();
+    const destroy = all.findIndex((line) =>
+      line.endsWith('deploy-aws.sh destroy service tasks'),
+    );
+    for (const pattern of [
+      /^aws rds modify-db-instance --db-instance-identifier node-template-staging-postgres --no-deletion-protection /,
+      /^aws ecr batch-delete-image --repository-name node-template-staging\/tasks --image-ids /,
+      /^aws s3api delete-objects --bucket node-template-staging-artifacts --delete \{"Objects":\[\{"Key":"lambda\/tasks\/1\.zip","VersionId":"v1"\}\]\}$/,
+    ]) {
+      const index = all.findIndex((line) => pattern.test(line));
+      assert.ok(index !== -1 && index < destroy, String(pattern));
     }
     assert.ok(
       lines.some((line) =>

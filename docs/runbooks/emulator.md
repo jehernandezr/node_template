@@ -73,9 +73,9 @@ The rehearsal ([ADR 0050](../adr/0050-real-deploy-readiness-after-the-simulated-
 10. rolls back to the release build and then forward to the newer one, each as a run with `rollback_to` does: the manifest read from the `staging` account with `artifact-manifest.sh`, the rollback preview, which must hold only the `service` stacks, and the rollback with its suite; it requires that no one-off task ran and that every API runs the digest of the manifest;
 11. runs the restore drill of [restore-drill.md](restore-drill.md) on the `tasks` databases: the newest task is the marker, each database is dumped and restored into a new database next to the running one, which stands for the restored instance, and must hold the marker, no row written after the dump and the last migration of the running database; the restored databases are dropped, and the suite runs again;
 12. previews `prod` on a third account with empty state: its state bucket and the apex hosted zone stand for the prerequisites, and the names the `global` stack would output stand for its outputs. The preview must apply nothing (the state bucket stays empty) and its folder must hold only addresses and actions; the log lists the stacks it planned and those it could not plan yet;
-13. destroys every `staging` stack in reverse order.
+13. lifts the deletion protection of the `staging` database instances and load balancers and empties its repositories and artifacts bucket, as decommissioning an environment would, then destroys every `staging` stack in reverse order.
 
-The `staging` values change only where `terraform.staging` of `runtime.json` says, with the reason: deletion protection off and the artifacts deletable, so the rehearsal can destroy the account. The rehearsal keeps its files under `~/.cache/nt-emulator/deploy/accounts/<environment>` (manifests, previews, the artifact variables and the one-off task log).
+The `staging` values do not change: they keep every protection their validations require in `staging` and `prod`. The rehearsal keeps its files under `~/.cache/nt-emulator/deploy/accounts/<environment>` (manifests, previews, the artifact variables and the one-off task log).
 
 ### On the Raspberry Pi (rootless Podman)
 
