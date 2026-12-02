@@ -685,6 +685,7 @@ describe('deploy-environment.sh with the steps another runtime replaces', () => 
     const replacement = join(deploy.stubs.dir, 'bin', 'crane');
 
     const { status, stderr, log } = deploy.run('deploy', {
+      EMULATOR_STATE_DIR: deploy.stubs.dir,
       ONE_OFF_TASK: replacement,
       SERVICE_STABLE: replacement,
       SMOKE_BASE_URL: 'http://127.0.0.1:18580',
@@ -708,12 +709,39 @@ describe('deploy-environment.sh with the steps another runtime replaces', () => 
     );
   });
 
+  it('refuses each replacement outside the emulator and inside GitHub Actions, before any plan', () => {
+    deploy.withDefaults().writePreview(deploy.allLabels());
+    const replacement = join(deploy.stubs.dir, 'bin', 'crane');
+    for (const name of ['ONE_OFF_TASK', 'SERVICE_STABLE', 'SMOKE_BASE_URL']) {
+      for (const runtime of [
+        {},
+        { EMULATOR_STATE_DIR: deploy.stubs.dir, GITHUB_ACTIONS: 'true' },
+      ]) {
+        const { status, stderr, log } = deploy.run('deploy', {
+          ...runtime,
+          [name]: replacement,
+        });
+
+        assert.equal(status, 2, `${name} ${JSON.stringify(runtime)}`);
+        assert.match(
+          stderr,
+          new RegExp(`${name} replaces a step of the real path`),
+        );
+        assert.deepEqual(
+          log.filter((line) => / (plan|apply) /.test(line)),
+          [],
+        );
+      }
+    }
+  });
+
   it('runs the replacement stability check in a rollback too', () => {
     deploy.withDefaults();
     deploy.writePreview(SERVICES.map((service) => `services-${service}`));
     const replacement = join(deploy.stubs.dir, 'bin', 'crane');
 
     const { status, stderr, log } = deploy.run('rollback', {
+      EMULATOR_STATE_DIR: deploy.stubs.dir,
       ONE_OFF_TASK: replacement,
       SERVICE_STABLE: replacement,
     });

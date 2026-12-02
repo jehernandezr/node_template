@@ -26,10 +26,11 @@
 # (required: where preview writes and what deploy and rollback check against), PLAN_DIR, ARTIFACTS_DIR, SMOKE=0
 # skips the suite, TF_ROOT (in a rollback, the Terraform tree of the rollback commit), DRY_RUN=1 prints every write
 # (apply, one-off task, secret, suite) instead of running it while the reads still run.
-# Steps another runtime replaces (the emulator, through backend/infra/emulator/runtime.json, ADR 0050), each unset in
-# the pipeline: ONE_OFF_TASK (a command with the arguments of run-one-off-task.sh), SERVICE_STABLE (a command that
-# gets the service and the file with its service-base outputs, instead of the ECS stability and target health check)
-# and SMOKE_BASE_URL (the origin of the suite instead of api_base_url of edge).
+# Steps another runtime replaces (the emulator, through backend/infra/emulator/runtime.json, ADR 0050), each refused
+# without EMULATOR_STATE_DIR or inside GitHub Actions: ONE_OFF_TASK (a command with the arguments of
+# run-one-off-task.sh), SERVICE_STABLE (a command that gets the service and the file with its service-base outputs,
+# instead of the ECS stability and target health check) and SMOKE_BASE_URL (the origin of the suite instead of
+# api_base_url of edge).
 set -euo pipefail
 
 # shellcheck source=pipeline-common.sh
@@ -53,6 +54,7 @@ esac
 : "${ARTIFACTS_BUCKET:?missing ARTIFACTS_BUCKET}"
 : "${AWS_REGION:?missing AWS_REGION}"
 : "${PREVIEW_DIR:?missing PREVIEW_DIR}"
+require_real_path ONE_OFF_TASK SERVICE_STABLE SMOKE_BASE_URL
 ARTIFACTS_DIR="${ARTIFACTS_DIR:-$REPO_ROOT/.artifacts}"
 export ENV="$ENVIRONMENT" ARTIFACTS_DIR
 if ((PLAN_ONLY)); then

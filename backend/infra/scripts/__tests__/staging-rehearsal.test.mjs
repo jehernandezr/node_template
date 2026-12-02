@@ -99,8 +99,7 @@ class FakeRehearsal {
         '{"Versions":[{"Key":"lambda/tasks/1.zip","VersionId":"v1","Size":3}]}',
       );
     }
-    if (command === 'timeout')
-      return answer('', this.options.fakeStarts ? 0 : 1);
+    if (command === 'timeout') return this.fakeProviderStart(answer);
     if (args[0] === 'cp') mkdirSync(args[2], { recursive: true });
     if (command === 'python3' && args.includes('zipfile'))
       writeFileSync(args[4], 'zip');
@@ -241,6 +240,18 @@ class FakeRehearsal {
       }
     }
     return answer();
+  }
+
+  fakeProviderStart(answer) {
+    if (this.options.fakeStarts) return answer();
+    if (this.options.fakeFailsOtherwise) {
+      return answer('', 125, 'Error: unable to pull the image of billing\n');
+    }
+    return answer(
+      '',
+      1,
+      'Invalid configuration (1 issue):\n  BILLING_PAYMENT_PROVIDER: BILLING_PAYMENT_PROVIDER must be none in staging\n',
+    );
   }
 
   lines() {
@@ -510,6 +521,41 @@ describe('StagingRehearsal', () => {
       () => rehearsal.run(dev),
       /billing started in staging with BILLING_PAYMENT_PROVIDER=fake/,
     );
+  });
+
+  it('stops when billing fails to start in staging for a reason other than the payment provider', () => {
+    const fake = new FakeRehearsal({ fakeFailsOtherwise: true });
+    const { dev, rehearsal } = rehearsalWith(fake);
+
+    assert.throws(
+      () => rehearsal.run(dev),
+      /billing failed to start in staging without the configuration error on BILLING_PAYMENT_PROVIDER[\s\S]*unable to pull the image/,
+    );
+  });
+
+  it('removes the hosted zone and the state bucket of prod after its preview, and when the preview fails', () => {
+    for (const options of [{}, { prodObjects: 2 }]) {
+      const fake = new FakeRehearsal(options);
+      const { dev, rehearsal } = rehearsalWith(fake);
+
+      try {
+        rehearsal.run(dev);
+      } catch (error) {
+        assert.match(error.message, /prod preview left 2 objects/);
+      }
+
+      const lines = fake.lines();
+      const preview = lines.findIndex((line) =>
+        line.endsWith('deploy-environment.sh prod preview'),
+      );
+      for (const pattern of [
+        /route53 delete-hosted-zone --id \/hostedzone\/Z1$/,
+        /s3 rb s3:\/\/node-template-prod-tfstate --force$/,
+      ]) {
+        const index = lines.findIndex((line) => pattern.test(line));
+        assert.ok(index > preview, String(pattern));
+      }
+    }
   });
 
   it('stops when the second plan of staging changes something', () => {

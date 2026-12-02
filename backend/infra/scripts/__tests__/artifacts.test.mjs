@@ -213,7 +213,11 @@ describe('artifact scripts dry run', () => {
     const { status, stderr, log } = stubs.run(
       'promote-service.sh',
       [manifestFile(), 'fixture-lambda'],
-      { ...promotion(), CRANE: '/emulator/pipeline/crane' },
+      {
+        ...promotion(),
+        EMULATOR_STATE_DIR: stubs.dir,
+        CRANE: '/emulator/pipeline/crane',
+      },
     );
 
     assert.equal(status, 0, stderr);
@@ -223,6 +227,27 @@ describe('artifact scripts dry run', () => {
       ),
     );
     assert.ok(!log.some((line) => line.startsWith('+ crane ')));
+  });
+
+  it('promote-service.sh refuses CRANE outside the emulator and inside GitHub Actions, before any copy', () => {
+    stubs
+      .on('aws', '^sts get-caller-identity', '222222222222\n')
+      .on('aws', '^ecr describe-images', '', 254)
+      .on('aws', '^s3api head-object', `${SHA256}\n`);
+    for (const runtime of [
+      {},
+      { EMULATOR_STATE_DIR: stubs.dir, GITHUB_ACTIONS: 'true' },
+    ]) {
+      const { status, stderr, log } = stubs.run(
+        'promote-service.sh',
+        [manifestFile(), 'fixture-lambda'],
+        { ...promotion(), ...runtime, CRANE: '/emulator/pipeline/crane' },
+      );
+
+      assert.equal(status, 2, JSON.stringify(runtime));
+      assert.match(stderr, /CRANE replaces a step of the real path/);
+      assert.ok(!log.some((line) => line.includes(' copy ')));
+    }
   });
 
   it('promote-service.sh stops before the upload when the dev package does not match the manifest', () => {

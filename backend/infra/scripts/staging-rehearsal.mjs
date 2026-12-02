@@ -1200,7 +1200,8 @@ export class StagingRehearsal {
    * Requires that every `staging` process runs with the `staging` environment, and that a fake payment provider in
    * it fails the start of billing (ADR 0046).
    * @param {EmulatedAccount} account The `staging` account.
-   * @throws Error when a process has another environment or billing starts with the fake provider.
+   * @throws Error when a process has another environment, billing starts with the fake provider, or its start fails
+   *   without the configuration error that names the provider variable for that environment.
    */
   expectStagingConfiguration(account) {
     for (const service of account.services) {
@@ -1247,6 +1248,14 @@ export class StagingRehearsal {
     if (started.status === 0 || started.status === StagingRehearsal.TIMED_OUT) {
       throw new Error(
         `${service} started in ${account.environment} with ${variable}=${value}`,
+      );
+    }
+    const refusal = new RegExp(
+      `${variable} must be [a-z ]+ in ${account.environment}`,
+    );
+    if (!refusal.test(`${started.stdout}${started.stderr}`)) {
+      throw new Error(
+        `${service} failed to start in ${account.environment} without the configuration error on ${variable}\n${started.stdout}${started.stderr}`,
       );
     }
     this.log(
@@ -1489,7 +1498,8 @@ export class StagingRehearsal {
    * The `prod` preview on a third account with empty state, as the preview job of a first `prod` run: its state
    * bucket and the apex hosted zone stand for the prerequisites of `first-deploy.md`, and the global stack is not
    * applied, so its inputs are the names that stack would output. Requires that the preview applied nothing, that its
-   * folder holds only addresses and actions, and logs the stacks it planned and those it could not plan yet.
+   * folder holds only addresses and actions, and logs the stacks it planned and those it could not plan yet. The
+   * hosted zone and the state bucket are removed afterwards, also when the preview fails.
    * @param {string} manifest Path of the manifest of the commit.
    * @throws Error when the preview fails, applies something or writes anything but changes.
    */
@@ -1586,8 +1596,17 @@ export class StagingRehearsal {
         '--id',
         zone,
       ]);
+      prod.stack.compose([
+        ...prod.awslocal('localstack'),
+        's3',
+        'rb',
+        `s3://${prod.backendValue('global/backend.tfvars', 'bucket')}`,
+        '--force',
+      ]);
     }
-    this.log('The prod preview applied nothing.');
+    this.log(
+      'The prod preview applied nothing, and its hosted zone and state bucket are removed.',
+    );
   }
 
   /**

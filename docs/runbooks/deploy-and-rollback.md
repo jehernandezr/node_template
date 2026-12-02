@@ -42,7 +42,7 @@ An apply stops when its plan destroys or replaces an address that the preview of
 
 ## Where each step is proven
 
-The staging rehearsal of [emulator.md](emulator.md) runs `deploy-environment.sh`, `promote-service.sh` and `artifact-manifest.sh` unchanged, except the steps `pipeline` of `backend/infra/emulator/runtime.json` lists, each through a variable the pipeline leaves unset ([ADR 0050](../adr/0050-real-deploy-readiness-after-the-simulated-deploy.md)).
+The staging rehearsal of [emulator.md](emulator.md) runs `deploy-environment.sh`, `promote-service.sh` and `artifact-manifest.sh` unchanged, except the steps `pipeline` of `backend/infra/emulator/runtime.json` lists, each through a variable the pipeline leaves unset and the scripts refuse outside the emulator and inside GitHub Actions ([ADR 0050](../adr/0050-real-deploy-readiness-after-the-simulated-deploy.md)).
 
 | Step                                                                     | Rehearsed on the emulator                                                                                                                       | Checked only in a real account                                                                                |
 | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |

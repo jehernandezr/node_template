@@ -7,8 +7,8 @@
 # Usage: promote-service.sh <manifest.json> <service>
 # Variables: SOURCE_REGISTRY (the dev registry host), SOURCE_ECR_PREFIX, SOURCE_ARTIFACTS_BUCKET, ECR_PREFIX,
 # ARTIFACTS_BUCKET, AWS_REGION (required), ARTIFACTS_DIR (.artifacts), DRY_RUN=1 prints the copies and uploads.
-# CRANE, unset in the pipeline, names a command that copies like crane copy where the registry is not ECR (the
-# emulator registry of backend/infra/emulator/runtime.json, ADR 0050).
+# CRANE, refused without EMULATOR_STATE_DIR or inside GitHub Actions, names a command that copies like crane copy
+# where the registry is not ECR (the emulator registry of backend/infra/emulator/runtime.json, ADR 0050).
 set -euo pipefail
 
 # shellcheck source=pipeline-common.sh
@@ -23,6 +23,7 @@ require_identifier "service" "$SERVICE"
 : "${ECR_PREFIX:?missing ECR_PREFIX}"
 : "${ARTIFACTS_BUCKET:?missing ARTIFACTS_BUCKET}"
 : "${AWS_REGION:?missing AWS_REGION}"
+require_real_path CRANE
 ARTIFACTS_DIR="${ARTIFACTS_DIR:-$REPO_ROOT/.artifacts}"
 CRANE="${CRANE:-crane}"
 
