@@ -23,7 +23,7 @@ import 'src/shared/constants/tasks_paths.dart';
 final MicrofrontendManifest tasksManifest = MicrofrontendManifest(
   id: tasksId,
   platforms: {AppPlatform.web, AppPlatform.mobile},
-  access: tasksReadRule,
+  access: TasksAccess.read,
   menu: const [
     MenuEntry(
       label: tasksMenuLabel,
@@ -42,7 +42,7 @@ final MicrofrontendManifest tasksManifest = MicrofrontendManifest(
       routes: [
         ScreenRoute.deferred(
           TasksPaths.newSegment,
-          access: tasksWriteRule,
+          access: TasksAccess.write,
           library: screens.loadLibrary,
           build: (scope, params) => screens.TasksScreens.form(scope),
         ),
@@ -56,7 +56,7 @@ final MicrofrontendManifest tasksManifest = MicrofrontendManifest(
           routes: [
             ScreenRoute.deferred(
               TasksPaths.editSegment,
-              access: tasksWriteRule,
+              access: TasksAccess.write,
               library: screens.loadLibrary,
               build: (scope, params) => screens.TasksScreens.form(
                 scope,

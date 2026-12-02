@@ -46,11 +46,9 @@ void main() {
     for (final theme in themes.entries) {
       testWidgets('${entry.key} meets the guidelines in the ${theme.key} '
           'theme', (tester) async {
-        final handle = tester.ensureSemantics();
         setSurface(tester, 400);
         await pumpApp(tester, entry.value(), theme: theme.value());
         await expectMeetsGuidelines(tester);
-        handle.dispose();
       });
     }
 

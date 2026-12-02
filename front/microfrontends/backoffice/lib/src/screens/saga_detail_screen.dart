@@ -97,7 +97,7 @@ class _SagaDetailSlivers extends StatelessWidget {
           ),
         SliverToBoxAdapter(
           child: AccessGate(
-            rule: backofficeOperationsWriteAccess,
+            rule: BackofficeAccess.operationsWrite,
             child: _ManualActions(controller: controller),
           ),
         ),

@@ -1,3 +1,4 @@
+import type { ShardScope } from '@platform/persistence';
 import {
   OPEN_PAYMENT_STATUSES,
   type PaymentAttempt,
@@ -6,19 +7,35 @@ import { PaymentAttempts } from '../../modules/payments/domain/payment-attempts.
 import type { PaymentResult } from '../../modules/payments/domain/payment-provider.js';
 import { PaymentStatus } from '../../modules/payments/domain/payment-status.enum.js';
 
-/** In-memory `PaymentAttempts` with the same unique key per invoice and attempt number as the table. */
+/** A row of the table: the attempt and the tenant it belongs to. */
+interface TenantRow {
+  readonly tenantId: string;
+  readonly attempt: PaymentAttempt;
+}
+
+/**
+ * In-memory `PaymentAttempts` with the same unique key per tenant, invoice and attempt number as the table. Like the
+ * TypeORM repository, every read and write takes the tenant of the current shard scope and sees only its rows.
+ */
 export class InMemoryPaymentAttempts extends PaymentAttempts {
-  protected readonly rows = new Map<string, PaymentAttempt>();
+  protected readonly rows = new Map<string, TenantRow>();
+
+  /** @param scope Shard scope whose tenant every call reads, as the TypeORM repository does. */
+  constructor(private readonly scope: ShardScope) {
+    super();
+  }
 
   override async reserve(attempt: PaymentAttempt): Promise<boolean> {
+    const tenantId = this.tenantId();
     const key = InMemoryPaymentAttempts.keyOf(
+      tenantId,
       attempt.invoiceId,
       attempt.attempt,
     );
     if (this.rows.has(key)) {
       return false;
     }
-    this.rows.set(key, attempt);
+    this.rows.set(key, { tenantId, attempt });
     return true;
   }
 
@@ -26,14 +43,16 @@ export class InMemoryPaymentAttempts extends PaymentAttempts {
     invoiceId: string,
     attempt: number,
   ): Promise<PaymentAttempt | undefined> {
-    return this.rows.get(InMemoryPaymentAttempts.keyOf(invoiceId, attempt));
+    return this.rows.get(
+      InMemoryPaymentAttempts.keyOf(this.tenantId(), invoiceId, attempt),
+    )?.attempt;
   }
 
   override async findById(
     invoiceId: string,
     id: string,
   ): Promise<PaymentAttempt | undefined> {
-    return this.all().find(
+    return this.ofTenant().find(
       (row) => row.id === id && row.invoiceId === invoiceId,
     );
   }
@@ -42,7 +61,7 @@ export class InMemoryPaymentAttempts extends PaymentAttempts {
     invoiceId: string,
     reference: string,
   ): Promise<PaymentAttempt | undefined> {
-    return [...this.all()]
+    return this.ofTenant()
       .sort((left, right) => left.attempt - right.attempt)
       .find(
         (row) =>
@@ -55,7 +74,7 @@ export class InMemoryPaymentAttempts extends PaymentAttempts {
   override async latest(
     invoiceId: string,
   ): Promise<PaymentAttempt | undefined> {
-    return this.all()
+    return this.ofTenant()
       .filter((row) => row.invoiceId === invoiceId)
       .reduce<PaymentAttempt | undefined>(
         (last, row) =>
@@ -65,19 +84,50 @@ export class InMemoryPaymentAttempts extends PaymentAttempts {
   }
 
   override async resolve(id: string, result: PaymentResult): Promise<void> {
+    const tenantId = this.tenantId();
     for (const [key, row] of this.rows) {
-      if (row.id === id && OPEN_PAYMENT_STATUSES.has(row.status)) {
-        this.rows.set(key, { ...row, ...result });
+      if (
+        row.tenantId === tenantId &&
+        row.attempt.id === id &&
+        OPEN_PAYMENT_STATUSES.has(row.attempt.status)
+      ) {
+        this.rows.set(key, {
+          tenantId,
+          attempt: { ...row.attempt, ...result },
+        });
       }
     }
   }
 
+  /**
+   * Every attempt recorded, of every tenant, for the assertions of a test.
+   * @returns The attempts in the order they were recorded.
+   */
   all(): readonly PaymentAttempt[] {
-    return [...this.rows.values()];
+    return [...this.rows.values()].map((row) => row.attempt);
   }
 
-  private static keyOf(invoiceId: string, attempt: number): string {
-    return `${invoiceId}:${attempt}`;
+  private ofTenant(): PaymentAttempt[] {
+    const tenantId = this.tenantId();
+    return [...this.rows.values()]
+      .filter((row) => row.tenantId === tenantId)
+      .map((row) => row.attempt);
+  }
+
+  private tenantId(): string {
+    const tenantId = this.scope.current()?.tenantId;
+    if (tenantId === undefined) {
+      throw new Error('A tenant shard scope is required');
+    }
+    return tenantId;
+  }
+
+  private static keyOf(
+    tenantId: string,
+    invoiceId: string,
+    attempt: number,
+  ): string {
+    return `${tenantId}:${invoiceId}:${String(attempt)}`;
   }
 }
 

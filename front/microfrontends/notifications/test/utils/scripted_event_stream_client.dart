@@ -6,9 +6,13 @@ import 'package:http/http.dart' as http;
 /// One connection of [ScriptedEventStreamClient]: the server side of a
 /// `text/event-stream` that the test writes to and drops.
 final class ScriptedEventStream {
-  ScriptedEventStream._(this.statusCode);
+  ScriptedEventStream._(this.statusCode, {this.answers = true});
 
   final int statusCode;
+
+  /// Whether the server answers the request; one that does not leaves the
+  /// client waiting for the headers.
+  final bool answers;
   final StreamController<List<int>> _body = StreamController<List<int>>();
 
   /// The request that opened this connection, once it arrived.
@@ -60,6 +64,13 @@ final class ScriptedEventStreamClient extends http.BaseClient {
   /// Scripts the next connection, refused with [statusCode].
   ScriptedEventStream refusal(int statusCode) => _script(statusCode);
 
+  /// Scripts the next connection as one whose server never answers.
+  ScriptedEventStream silence() {
+    final stream = ScriptedEventStream._(200, answers: false);
+    _pending.add(stream);
+    return stream;
+  }
+
   /// Completes when connection number [count] (from 1) is open.
   Future<ScriptedEventStream> opening(int count) async {
     while (opened.length < count) {
@@ -80,6 +91,10 @@ final class ScriptedEventStreamClient extends http.BaseClient {
     final stream = _pending.removeAt(0);
     opened.add(stream);
     _openings.add(stream);
+    if (!stream.answers) {
+      stream.request = request;
+      return Completer<http.StreamedResponse>().future;
+    }
     return Future.value(stream._response(request));
   }
 

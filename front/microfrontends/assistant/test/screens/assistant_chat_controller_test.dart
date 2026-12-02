@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:contracts/contracts.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mf_assistant/src/screens/assistant_chat_controller.dart';
-import 'package:mf_assistant/src/shared/constants/assistant_constants.dart';
 import 'package:mf_assistant/src/shared/enums/assistant_role.dart';
 import 'package:mf_assistant/src/shared/enums/chat_failure_kind.dart';
 import 'package:mf_assistant/src/shared/types/answer_state.dart';
@@ -241,7 +240,10 @@ void main() {
         final controller = await _ready(repo);
         controller.send('Hola');
         final error = ApiErrorException(
-          ProblemFixtures.withCode(quotaExceededCode, status: 429),
+          ProblemFixtures.withCode(
+            BillingErrorCode.quotaExceeded.code,
+            status: BillingErrorCode.quotaExceeded.httpStatus,
+          ),
         );
 
         repo.answers[0].addError(error);

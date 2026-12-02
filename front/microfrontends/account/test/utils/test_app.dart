@@ -84,7 +84,7 @@ StepUpGate testStepUpGate({
   FakeClock? clock,
   Future<bool> Function()? request,
 }) => StepUpGate(
-  rule: accountStepUpRule,
+  rule: AccountAccess.stepUp,
   session: ValueNotifier(session ?? testSession(clock: clock)),
   clock: (clock ?? FakeClock()).now,
   request: request ?? approveStepUp,

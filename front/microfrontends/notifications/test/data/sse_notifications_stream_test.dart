@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mf_notifications/src/data/notifications_stream.dart';
 import 'package:mf_notifications/src/data/sse_notifications_stream.dart';
+import 'package:mf_notifications/src/shared/constants/notifications_api.dart';
 import 'package:test_utils/test_utils.dart';
 
 import '../utils/notification_fixtures.dart';
@@ -113,6 +114,69 @@ void main() {
     await pumpEventQueue();
 
     expect(server.opened, hasLength(1));
+  });
+
+  group('idle limit', () {
+    late SseNotificationsStream idle;
+    late List<NotificationFrame> idleFrames;
+
+    void listenInFakeTime() {
+      idle = SseNotificationsStream(
+        client: ScriptedApi.client(ScriptedTransport()),
+        httpClient: server,
+        reconnectDelay: Duration.zero,
+        maxReconnectDelay: Duration.zero,
+      );
+      idleFrames = [];
+      idle.frames.listen(idleFrames.add);
+    }
+
+    testWidgets(
+      'reconnects with Last-Event-ID after the limit without a line',
+      (tester) async {
+        final first = server.connection();
+        final second = server.connection();
+        listenInFakeTime();
+        await server.opening(1);
+
+        first.frame('notification', NotificationFixtures.json(1), id: '1-0');
+        await tester.pump(
+          NotificationsApi.idleTimeout - const Duration(seconds: 1),
+        );
+        first.write(': heartbeat\n\n');
+        await tester.pump(
+          NotificationsApi.idleTimeout - const Duration(seconds: 1),
+        );
+        expect(server.opened, hasLength(1));
+
+        await tester.pump(const Duration(seconds: 1));
+        await tester.pump();
+
+        expect(first.isCancelled, isTrue);
+        expect(server.opened, hasLength(2));
+        expect(second.request!.headers['last-event-id'], '1-0');
+        expect(idleFrames.whereType<StreamDisconnected>(), hasLength(1));
+        unawaited(idle.close());
+        await tester.pump();
+      },
+    );
+
+    testWidgets('reconnects when the server never answers the request', (
+      tester,
+    ) async {
+      server.silence();
+      server.connection();
+      listenInFakeTime();
+      await server.opening(1);
+
+      await tester.pump(NotificationsApi.idleTimeout);
+      await tester.pump();
+
+      expect(server.opened, hasLength(2));
+      expect(idleFrames.whereType<StreamDisconnected>(), hasLength(1));
+      unawaited(idle.close());
+      await tester.pump();
+    });
   });
 
   test(

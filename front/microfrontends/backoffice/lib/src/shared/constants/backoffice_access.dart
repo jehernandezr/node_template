@@ -28,19 +28,22 @@ const List<PlatformRole> backofficeOperationsReaderRoles = [
   PlatformRole.readOnly,
 ];
 
-/// Access of the whole microfrontend: any platform role with a recent second
-/// factor.
-final AccessRule backofficeAccess = AccessRule.all([
-  AccessRule.platformRoles(PlatformRole.values),
-  AccessRule.mfa(backofficeMfaMaxAge),
-]);
+/// Access rules of the backoffice.
+abstract final class BackofficeAccess {
+  /// Access of the whole microfrontend: any platform role with a recent
+  /// second factor.
+  static final AccessRule microfrontend = AccessRule.all([
+    AccessRule.platformRoles(PlatformRole.values),
+    AccessRule.mfa(backofficeMfaMaxAge),
+  ]);
 
-/// Reading sagas and dead-letter queues (lists and details).
-final AccessRule backofficeOperationsReadAccess = AccessRule.platformRoles(
-  backofficeOperationsReaderRoles,
-);
+  /// Reading sagas and dead-letter queues (lists and details).
+  static final AccessRule operationsRead = AccessRule.platformRoles(
+    backofficeOperationsReaderRoles,
+  );
 
-/// Saga actions (retry, compensate, resolve) and dead-letter redrive.
-final AccessRule backofficeOperationsWriteAccess = AccessRule.platformRoles(
-  backofficeOperatorRoles,
-);
+  /// Saga actions (retry, compensate, resolve) and dead-letter redrive.
+  static final AccessRule operationsWrite = AccessRule.platformRoles(
+    backofficeOperatorRoles,
+  );
+}

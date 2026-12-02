@@ -22,7 +22,7 @@ import 'src/shared/constants/backoffice_paths.dart';
 final MicrofrontendManifest backofficeManifest = MicrofrontendManifest(
   id: backofficeId,
   platforms: {AppPlatform.web},
-  access: backofficeAccess,
+  access: BackofficeAccess.microfrontend,
   modes: const {ShellMode.demo},
   menu: const [
     MenuEntry(
@@ -56,7 +56,7 @@ final MicrofrontendManifest backofficeManifest = MicrofrontendManifest(
         ),
         ScreenRoute.deferred(
           BackofficePaths.sagasSegment,
-          access: backofficeOperationsReadAccess,
+          access: BackofficeAccess.operationsRead,
           library: screens.loadLibrary,
           build: (scope, params) => screens.BackofficeScreens.sagas(scope),
           routes: [
@@ -72,7 +72,7 @@ final MicrofrontendManifest backofficeManifest = MicrofrontendManifest(
         ),
         ScreenRoute.deferred(
           BackofficePaths.dlqSegment,
-          access: backofficeOperationsReadAccess,
+          access: BackofficeAccess.operationsRead,
           library: screens.loadLibrary,
           build: (scope, params) => screens.BackofficeScreens.dlq(scope),
           routes: [

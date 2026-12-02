@@ -34,7 +34,7 @@ class TasksListScreen extends StatelessWidget {
     builder: (context, controller) => AppPage(
       title: TasksLocalizations.of(context).screenTitle,
       floatingActionButton: AccessGate(
-        rule: tasksWriteRule,
+        rule: TasksAccess.write,
         child: FloatingActionButton.extended(
           onPressed: () => context.go(TasksPaths.create),
           icon: const Icon(Icons.add),

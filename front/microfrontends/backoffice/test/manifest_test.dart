@@ -77,8 +77,11 @@ void main() {
       expect(access['/backoffice'], isNull);
       expect(access['/backoffice/tenants'], isNull);
       expect(access['/backoffice/tenants/:id'], isNull);
-      expect(access['/backoffice/sagas'], same(backofficeOperationsReadAccess));
-      expect(access['/backoffice/dlq'], same(backofficeOperationsReadAccess));
+      expect(
+        access['/backoffice/sagas'],
+        same(BackofficeAccess.operationsRead),
+      );
+      expect(access['/backoffice/dlq'], same(BackofficeAccess.operationsRead));
       expect(access['/backoffice/sagas/:id'], isNull);
       expect(access['/backoffice/dlq/:queue'], isNull);
     },
@@ -147,11 +150,11 @@ void main() {
   });
 
   group('action rules', () {
-    bool canRead(PlatformRole role) => backofficeOperationsReadAccess.allows(
+    bool canRead(PlatformRole role) => BackofficeAccess.operationsRead.allows(
       harness.platformUser({role}),
       now: harness.now,
     );
-    bool canWrite(PlatformRole role) => backofficeOperationsWriteAccess.allows(
+    bool canWrite(PlatformRole role) => BackofficeAccess.operationsWrite.allows(
       harness.platformUser({role}),
       now: harness.now,
     );

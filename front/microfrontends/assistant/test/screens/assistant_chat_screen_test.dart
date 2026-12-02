@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mf_assistant/src/data/fake_assistant_repository.dart';
 import 'package:mf_assistant/src/screens/assistant_chat_screen.dart';
-import 'package:mf_assistant/src/shared/constants/assistant_constants.dart';
 import 'package:mf_assistant/src/shared/constants/assistant_layout.dart';
 import 'package:mf_assistant/src/shared/enums/assistant_role.dart';
 import 'package:mf_assistant/src/shared/types/assistant_types.dart';
@@ -240,7 +239,10 @@ void main() {
 
       repo.answers[0].addError(
         ApiErrorException(
-          ProblemFixtures.withCode(quotaExceededCode, status: 429),
+          ProblemFixtures.withCode(
+            BillingErrorCode.quotaExceeded.code,
+            status: BillingErrorCode.quotaExceeded.httpStatus,
+          ),
         ),
       );
       await tester.runAsync(pumpEventQueue);
@@ -251,7 +253,10 @@ void main() {
         find.textContaining('Alcanzaste el límite de consultas de tu plan.'),
         findsOneWidget,
       );
-      expect(find.textContaining(quotaExceededCode), findsOneWidget);
+      expect(
+        find.textContaining(BillingErrorCode.quotaExceeded.code),
+        findsOneWidget,
+      );
     });
 
     testWidgets('a generic error shows the generic message', (tester) async {
@@ -299,7 +304,10 @@ void main() {
       await tester.pump();
       repo.answers[0].addError(
         ApiErrorException(
-          ProblemFixtures.withCode(quotaExceededCode, status: 429),
+          ProblemFixtures.withCode(
+            BillingErrorCode.quotaExceeded.code,
+            status: BillingErrorCode.quotaExceeded.httpStatus,
+          ),
         ),
       );
       await tester.runAsync(pumpEventQueue);

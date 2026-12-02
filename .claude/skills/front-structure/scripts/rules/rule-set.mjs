@@ -2,6 +2,7 @@ import { AndroidManifestRule } from './android-manifest-rule.mjs';
 import { AndroidReleaseSigningRule } from './android-release-signing-rule.mjs';
 import { CatchWithoutOnRule } from './catch-without-on-rule.mjs';
 import { DatetimeNowRule } from './datetime-now-rule.mjs';
+import { ErrorCodeLiteralRule } from './error-code-literal-rule.mjs';
 import { FlutterTestImportRule } from './flutter-test-import-rule.mjs';
 import { HardcodedColorRule } from './hardcoded-color-rule.mjs';
 import { InlineCommentRule } from './inline-comment-rule.mjs';
@@ -14,6 +15,7 @@ import { PubspecCaretVersionRule } from './pubspec-caret-version-rule.mjs';
 import { TestHelpersFolderRule } from './test-helpers-folder-rule.mjs';
 import { TestInLibRule } from './test-in-lib-rule.mjs';
 import { TextLiteralRule } from './text-literal-rule.mjs';
+import { TopLevelAccessRuleRule } from './top-level-access-rule-rule.mjs';
 import { TopLevelMutableRule } from './top-level-mutable-rule.mjs';
 import { WidgetRepositoryRule } from './widget-repository-rule.mjs';
 
@@ -43,6 +45,8 @@ export class RuleSet {
       new MockLibraryRule(),
       new AndroidManifestRule(),
       new AndroidReleaseSigningRule(),
+      new ErrorCodeLiteralRule(),
+      new TopLevelAccessRuleRule(),
     ];
   }
 }

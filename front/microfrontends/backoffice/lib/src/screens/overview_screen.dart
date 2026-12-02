@@ -27,7 +27,7 @@ class OverviewScreen extends StatelessWidget {
     create: (_) => OverviewController(repository)..start(),
     builder: (context, controller) {
       final l10n = BackofficeLocalizations.of(context);
-      final canReadOperations = context.can(backofficeOperationsReadAccess);
+      final canReadOperations = context.can(BackofficeAccess.operationsRead);
       return BackofficePage(
         title: l10n.overviewTitle,
         subtitle: l10n.overviewSubtitle,

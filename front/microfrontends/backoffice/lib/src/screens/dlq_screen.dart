@@ -148,7 +148,7 @@ class _QueueMessages extends StatelessWidget {
                 ),
               ),
               AccessGate(
-                rule: backofficeOperationsWriteAccess,
+                rule: BackofficeAccess.operationsWrite,
                 child: FilledButton(
                   key: const Key('dlq-redrive'),
                   onPressed: list.isEmpty || controller.isBusy

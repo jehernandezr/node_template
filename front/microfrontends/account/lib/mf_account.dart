@@ -49,7 +49,7 @@ final MicrofrontendManifest accountManifest = MicrofrontendManifest(
         ScreenRoute.deferred(
           AccountSection.security.segment,
           library: screens.loadLibrary,
-          access: accountStepUpRule,
+          access: AccountAccess.stepUp,
           build: (scope, params) => screens.AccountScreens.security(scope),
         ),
         ScreenRoute.deferred(

@@ -467,7 +467,7 @@ Verdict question 10 (lint green on `main`) is settled: `ci-ok` requires lint, an
 
 #### C10 Front (ADR 0027, ADR 0034)
 
-- **Status.** Pending.
+- **Status.** In review.
 - **Scope.**
   - I-16: `SseNotificationsStream` treats 45 s without a frame as a disconnect and reconnects with `Last-Event-ID`.
   - M-23: `assistant` uses `BillingErrorCode.quotaExceeded`; the front structure check rejects an error-code literal outside generated code.

@@ -89,7 +89,7 @@ class _TaskDetailBody extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.lg),
           AccessGate(
-            rule: tasksWriteRule,
+            rule: TasksAccess.write,
             child: Wrap(
               spacing: AppSpacing.sm,
               runSpacing: AppSpacing.sm,

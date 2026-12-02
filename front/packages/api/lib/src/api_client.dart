@@ -220,7 +220,8 @@ class ApiClient {
   static bool _isSuccess(TransportResponse response) =>
       response.statusCode >= 200 && response.statusCode <= 299;
 
-  /// The contract's canonical form: numbers in JSON notation, booleans as true/false and lists as a repeated parameter.
+  /// Logs once per route that [route] is deprecated, with its sunset date and
+  /// its replacement when the contract names one.
   void _reportDeprecation<Req, Res>(RouteDescriptor<Req, Res> route) {
     final deprecation = route.deprecated;
     if (deprecation == null || !_reportedDeprecations.add(route.id)) return;
@@ -234,6 +235,9 @@ class ApiClient {
     );
   }
 
+  /// Fills the path parameters and sends the rest of [json] as the body, or
+  /// as the query in the contract's canonical form: numbers in JSON notation,
+  /// booleans as true/false and lists as a repeated parameter.
   (Uri, String?) _encode<Req, Res>(
     RouteDescriptor<Req, Res> route,
     Map<String, dynamic> json,

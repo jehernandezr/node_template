@@ -16,7 +16,7 @@ import 'src/shared/constants/billing_paths.dart';
 final MicrofrontendManifest billingManifest = MicrofrontendManifest(
   id: billingId,
   platforms: {AppPlatform.web},
-  access: billingAccessRule,
+  access: BillingAccess.read,
   menu: const [
     MenuEntry(
       label: billingMenuLabel,
@@ -34,13 +34,13 @@ final MicrofrontendManifest billingManifest = MicrofrontendManifest(
       routes: [
         ScreenRoute.deferred(
           BillingPaths.invoicesSegment,
-          access: billingAccessRule,
+          access: BillingAccess.read,
           library: screens.loadLibrary,
           build: (scope, params) => screens.BillingScreens.invoices(scope),
           routes: [
             ScreenRoute.deferred(
               ':${BillingPaths.idParam}',
-              access: billingAccessRule,
+              access: BillingAccess.read,
               library: screens.loadLibrary,
               build: (scope, params) => screens.BillingScreens.invoice(
                 scope,
