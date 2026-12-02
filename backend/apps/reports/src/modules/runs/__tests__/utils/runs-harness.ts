@@ -12,6 +12,7 @@ import {
   RecordingMessageBus,
 } from '@platform/messaging/test-utils';
 import { UnroutedShardScopes } from '@platform/persistence/test-utils';
+import { FailureClassifier } from '@platform/primitives';
 import { ReportsSettings } from '../../../../config/reports-settings.js';
 import { CreateRun } from '../../application/create-run.use-case.js';
 import { ExecuteRun } from '../../application/execute-run.use-case.js';
@@ -20,6 +21,7 @@ import { ReportEntitlements } from '../../domain/report-entitlements.js';
 import { FixedDefinitions } from './fixed-definitions.js';
 import { InMemoryResults } from './in-memory-results.js';
 import { InMemoryRuns } from './in-memory-runs.js';
+import { RecordingLogger } from './recording-logger.js';
 
 /** Entitlements whose answer the test sets. */
 export class SwitchableEntitlements extends ReportEntitlements {
@@ -43,6 +45,7 @@ export class RunsHarness {
   readonly transactions = new InMemoryTransactionManager();
   readonly bus = new RecordingMessageBus(this.transactions);
   readonly member = ActingMember.of(TestActors.user(RunsHarness.TENANT));
+  readonly logger = new RecordingLogger();
   private readonly shard = UnroutedShardScopes.create();
   private readonly ids = new SequentialIdGenerator();
   private readonly settings: ReportsSettings;
@@ -93,6 +96,8 @@ export class RunsHarness {
       this.shard,
       this.transactions,
       this.clock,
+      new FailureClassifier(),
+      this.logger,
       this.settings,
     );
   }

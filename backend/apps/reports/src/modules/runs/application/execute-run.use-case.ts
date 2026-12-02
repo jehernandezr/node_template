@@ -9,6 +9,8 @@ import {
 } from '@contracts/reports';
 import { Clock, TransactionManager } from '@platform/kernel';
 import { MessageBus } from '@platform/messaging';
+import { LoggerPort } from '@platform/observability';
+import { FailureClassifier } from '@platform/primitives';
 import { ReportsSettings } from '../../../config/reports-settings.js';
 import { ReportDefinitionRegistry } from '../../catalog/index.js';
 import { ReportResultStore } from '../domain/report-result-store.js';
@@ -17,8 +19,10 @@ import type { ReportRun } from '../domain/report-run.js';
 
 /**
  * Computes a run in the worker and stores the result in `ReportResultStore`, or marks it failed if it
- * exceeds the maximum size, and publishes `reports.run.completed.v1` in the same transaction. A run that has already
- * finished is not repeated.
+ * exceeds the maximum size or its definition throws an error a retry does not fix, and publishes
+ * `reports.run.completed.v1` in the same transaction. A transient failure leaves the run running and goes back to the
+ * queue, so the command is retried; a run that stays pending past its deadline is failed by `abandon`. A run that has
+ * already finished is not repeated.
  */
 @Injectable()
 export class ExecuteRun {
@@ -34,6 +38,8 @@ export class ExecuteRun {
     private readonly shard: ShardScopes,
     private readonly transactions: TransactionManager,
     private readonly clock: Clock,
+    private readonly failures: FailureClassifier,
+    private readonly logger: LoggerPort,
     settings: ReportsSettings,
   ) {
     this.maxBytes = settings.values.REPORTS_MAX_RESULT_BYTES;
@@ -54,7 +60,10 @@ export class ExecuteRun {
       const run = await this.transactions.runInTransaction(() =>
         this.runs.update(pending),
       );
-      const result = await this.compute(command.tenantId, run);
+      const result = await this.computeOrFail(command.tenantId, run);
+      if (result === undefined) {
+        return;
+      }
       await this.transactions.runInTransaction(async () => {
         this.settle(run, result);
         await this.runs.update(run);
@@ -64,6 +73,62 @@ export class ExecuteRun {
         await this.publish(command.tenantId, run);
       });
     });
+  }
+
+  /**
+   * Fails a run that is still pending in the version the deadline check read, and announces it.
+   * @param tenantId Tenant of the run.
+   * @param runId Run past its deadline.
+   * @param version Version of the run when it was found past its deadline.
+   * @returns Whether the run was failed; `false` when it finished or changed since.
+   */
+  abandon(tenantId: string, runId: string, version: number): Promise<boolean> {
+    return this.shard.inTenantShard(tenantId, () =>
+      this.transactions.runInTransaction(async () => {
+        const run = await this.runs.find(runId);
+        if (
+          run === undefined ||
+          !run.isPending() ||
+          run.snapshot().version !== version
+        ) {
+          return false;
+        }
+        await this.finishFailed(tenantId, run, ReportsErrorCode.RunTimedOut);
+        return true;
+      }),
+    );
+  }
+
+  private async computeOrFail(
+    tenantId: string,
+    run: ReportRun,
+  ): Promise<ReportResult | undefined> {
+    try {
+      return await this.compute(tenantId, run);
+    } catch (error) {
+      if (this.failures.isTransient(error)) {
+        throw error;
+      }
+      this.logger.error('report run failed', {
+        tenantId,
+        runId: run.snapshot().id,
+        error,
+      });
+      await this.transactions.runInTransaction(() =>
+        this.finishFailed(tenantId, run, ReportsErrorCode.RunComputationFailed),
+      );
+      return undefined;
+    }
+  }
+
+  private async finishFailed(
+    tenantId: string,
+    run: ReportRun,
+    code: ReportsErrorCode,
+  ): Promise<void> {
+    run.fail(code, this.clock.now());
+    await this.runs.update(run);
+    await this.publish(tenantId, run);
   }
 
   private async compute(

@@ -70,4 +70,43 @@ describe('ExecuteRun', () => {
 
     expect(harness.bus.messages).toEqual([]);
   });
+
+  it('fails a run whose definition throws a permanent error and announces the failed run', async () => {
+    const harness = new RunsHarness();
+    harness.definitions.tasks.failure = new Error('projection is corrupt');
+    const runId = await queued(harness);
+
+    await harness.execute().execute({ tenantId: RunsHarness.TENANT, runId });
+
+    expect(harness.runs.stateOf(runId)).toMatchObject({
+      status: ReportRunStatus.Failed,
+      failureCode: ReportsErrorCode.RunComputationFailed,
+      completedAt: harness.clock.now(),
+    });
+    expect(harness.results.saved.has(runId)).toBe(false);
+    expect(harness.bus.messages).toEqual([
+      expect.objectContaining({
+        type: ReportsEvent.RunCompleted,
+        data: expect.objectContaining({
+          runId,
+          status: ReportRunStatus.Failed,
+        }),
+      }),
+    ]);
+  });
+
+  it('leaves a run whose definition fails transiently running for the retry of its command', async () => {
+    const harness = new RunsHarness();
+    harness.definitions.tasks.failure = Object.assign(new Error('reset'), {
+      code: 'ECONNRESET',
+    });
+    const runId = await queued(harness);
+
+    await expect(
+      harness.execute().execute({ tenantId: RunsHarness.TENANT, runId }),
+    ).rejects.toThrow('reset');
+
+    expect(harness.runs.stateOf(runId)?.status).toBe(ReportRunStatus.Running);
+    expect(harness.bus.messages).toEqual([]);
+  });
 });
