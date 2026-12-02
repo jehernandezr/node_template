@@ -55,7 +55,7 @@ export class GuardGate {
       env: { ...process.env, NX_DAEMON: 'false' },
       maxBuffer: 64 * 1024 * 1024,
     });
-    const output = `${result.stdout ?? ''}${result.stderr ?? ''}`;
+    const output = `${result.stdout ?? ''}${result.stderr ?? ''}${result.error === undefined ? '' : `${step.command} could not run: ${result.error.message}`}`;
     return {
       status: result.status,
       output: output.split('\n').slice(-60).join('\n'),
