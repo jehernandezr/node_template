@@ -408,7 +408,7 @@ Verdict question 10 (lint green on `main`) is settled: `ci-ok` requires lint, an
 
 #### C7 Data safety (ADR 0029, ADR 0003)
 
-- **Status.** In review.
+- **Status.** Merged in #66.
 - **Scope.**
   - I-01: `StartTenantMove` and `TenantWriteFence` build a `TenantId`, so one normaliser keys the fence on both paths.
   - I-11: RLS with the tenant and maintenance policies on `saga.instances` and `saga.step_log`; recovery and retention run in a `TenantMaintenanceSession`; the exempt list of ADR 0029.

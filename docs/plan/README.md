@@ -79,45 +79,45 @@ After F12 come, on the same base: the business screens of each microfrontend; re
 
 After wave 9 the work runs as cycles, one PR each, in this order. A cycle starts when the previous one is merged.
 
-| Cycle  | Scope                                                                                                                                       | PR  | Status    |
-| ------ | ------------------------------------------------------------------------------------------------------------------------------------------- | --- | --------- |
-| 1a     | Money, data and messaging: general review B1 to B8 and B14 to B16                                                                           | #25 | Merged    |
-| 1b     | Identity security: B9 to B13                                                                                                                | #26 | Merged    |
-| 1c     | Front: B21 and B22                                                                                                                          | #23 | Merged    |
-| 2a     | Shared platform pieces, one repository base, selectors, DI findings, ADR 0037, structure checks in CI                                       | #32 | Merged    |
-| 2b     | Application unit tests, comment lint (ADR 0038) and comment fixes                                                                           | #34 | Merged    |
-| 3      | [Test speed, rule guards and impact review](cycle-3-test-speed-and-guards.md)                                                               | #36 | Merged    |
-| F12-1  | Artifact that starts (B17)                                                                                                                  | #37 | Merged    |
-| F12-2  | Local smoke suite and smoke account                                                                                                         | #38 | Merged    |
-| F12-3  | Global stack and account bootstrap                                                                                                          | #39 | Merged    |
-| F12-4  | Consistent Terraform (B18, `common.tfvars`, real tfvars in `terraform test`)                                                                | #40 | Merged    |
-| F12-5  | Service stack split (`service-base` and `service`)                                                                                          | #41 | Merged    |
-| F12-6  | Configuration safeguards and providers per environment                                                                                      | #42 | Merged    |
-| F12-7  | Valkey failure policy                                                                                                                       | #43 | Merged    |
-| F12-8  | Catalogs and regions                                                                                                                        | #44 | Merged    |
-| F12-9  | Database roles and IAM authentication                                                                                                       | #45 | Merged    |
-| F12-10 | Database deadlines and backups                                                                                                              | #46 | Merged    |
-| F12-11 | Secrets (B20)                                                                                                                               | #47 | Merged    |
-| F12-12 | Internal routing and authentication (B19)                                                                                                   | #48 | Merged    |
-| F12-13 | Configuration coverage                                                                                                                      | #49 | Merged    |
-| F12-14 | Runtime hardening for rolling deploys                                                                                                       | #50 | Merged    |
-| F12-15 | Edge and real time                                                                                                                          | #51 | Merged    |
-| F12-16 | Pipeline                                                                                                                                    | #52 | Merged    |
-| F12-17 | Migration and contract checks                                                                                                               | #53 | Merged    |
-| F12-18 | Front delivery                                                                                                                              | #54 | Merged    |
-| F12-19 | Observability and recovery minimum                                                                                                          | #55 | Merged    |
-| F12-20 | Emulator stack and simulated deploy                                                                                                         | #56 | Merged    |
-| C1     | Internal edge: the Lattice identity header dropped on every public entry, output validation by `DEPLOY_ENVIRONMENT`, HMAC signature version | #58 | Merged    |
-| C2     | Deploy identity and gates: the deploy policy and its boundary, five OIDC trusts, security jobs required, preview artifact without values    | #59 | Merged    |
-| C3     | Valkey cluster mode: a cluster client for the serverless cache, one slot per command, the simulated deploy on the cluster                   | #60 | Merged    |
-| C4     | TLS to the data stores: forced on RDS and Valkey, the CA bundle in the artifacts, TLS on the emulator                                       | #62 | Merged    |
-| C5     | Shard registration and emulator fidelity: the migrate task writes `shard_instances`, a Lambda consumer runs in the simulated deploy         | #63 | Merged    |
-| C6     | Identity and real-time throttles: password change and recovery limits, open streams close when revocation cannot be read                    | #64 | Merged    |
-| C7     | Data safety: one tenant id normaliser for the fence, RLS on the saga tables, the logical move password, persistence minors                  |     | In review |
-| C8     | Service correctness: one delivery per notification and channel, failed report runs, billing locks and money edges                           |     | Pending   |
-| C9     | Rules that tell the truth: layer import guards, the `review only` ratchet, no in-memory port outside `local`                                |     | Pending   |
-| C10    | Front: SSE idle watchdog, generated error codes, accessibility helper                                                                       |     | Pending   |
-| F12-21 | Staging rehearsal on the emulator: promotion, rollback, restore drill and prod preview                                                      |     | Pending   |
+| Cycle  | Scope                                                                                                                                                                                                  | PR  | Status  |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --- | ------- |
+| 1a     | Money, data and messaging: general review B1 to B8 and B14 to B16                                                                                                                                      | #25 | Merged  |
+| 1b     | Identity security: B9 to B13                                                                                                                                                                           | #26 | Merged  |
+| 1c     | Front: B21 and B22                                                                                                                                                                                     | #23 | Merged  |
+| 2a     | Shared platform pieces, one repository base, selectors, DI findings, ADR 0037, structure checks in CI                                                                                                  | #32 | Merged  |
+| 2b     | Application unit tests, comment lint (ADR 0038) and comment fixes                                                                                                                                      | #34 | Merged  |
+| 3      | [Test speed, rule guards and impact review](cycle-3-test-speed-and-guards.md)                                                                                                                          | #36 | Merged  |
+| F12-1  | Artifact that starts (B17)                                                                                                                                                                             | #37 | Merged  |
+| F12-2  | Local smoke suite and smoke account                                                                                                                                                                    | #38 | Merged  |
+| F12-3  | Global stack and account bootstrap                                                                                                                                                                     | #39 | Merged  |
+| F12-4  | Consistent Terraform (B18, `common.tfvars`, real tfvars in `terraform test`)                                                                                                                           | #40 | Merged  |
+| F12-5  | Service stack split (`service-base` and `service`)                                                                                                                                                     | #41 | Merged  |
+| F12-6  | Configuration safeguards and providers per environment                                                                                                                                                 | #42 | Merged  |
+| F12-7  | Valkey failure policy                                                                                                                                                                                  | #43 | Merged  |
+| F12-8  | Catalogs and regions                                                                                                                                                                                   | #44 | Merged  |
+| F12-9  | Database roles and IAM authentication                                                                                                                                                                  | #45 | Merged  |
+| F12-10 | Database deadlines and backups                                                                                                                                                                         | #46 | Merged  |
+| F12-11 | Secrets (B20)                                                                                                                                                                                          | #47 | Merged  |
+| F12-12 | Internal routing and authentication (B19)                                                                                                                                                              | #48 | Merged  |
+| F12-13 | Configuration coverage                                                                                                                                                                                 | #49 | Merged  |
+| F12-14 | Runtime hardening for rolling deploys                                                                                                                                                                  | #50 | Merged  |
+| F12-15 | Edge and real time                                                                                                                                                                                     | #51 | Merged  |
+| F12-16 | Pipeline                                                                                                                                                                                               | #52 | Merged  |
+| F12-17 | Migration and contract checks                                                                                                                                                                          | #53 | Merged  |
+| F12-18 | Front delivery                                                                                                                                                                                         | #54 | Merged  |
+| F12-19 | Observability and recovery minimum                                                                                                                                                                     | #55 | Merged  |
+| F12-20 | Emulator stack and simulated deploy                                                                                                                                                                    | #56 | Merged  |
+| C1     | Internal edge: the Lattice identity header dropped on every public entry, output validation by `DEPLOY_ENVIRONMENT`, HMAC signature version                                                            | #58 | Merged  |
+| C2     | Deploy identity and gates: the deploy policy and its boundary, five OIDC trusts, security jobs required, preview artifact without values                                                               | #59 | Merged  |
+| C3     | Valkey cluster mode: a cluster client for the serverless cache, one slot per command, the simulated deploy on the cluster                                                                              | #60 | Merged  |
+| C4     | TLS to the data stores: forced on RDS and Valkey, the CA bundle in the artifacts, TLS on the emulator                                                                                                  | #62 | Merged  |
+| C5     | Shard registration and emulator fidelity: the migrate task writes `shard_instances`, a Lambda consumer runs in the simulated deploy                                                                    | #63 | Merged  |
+| C6     | Identity and real-time throttles: password change and recovery limits, open streams close when revocation cannot be read                                                                               | #64 | Merged  |
+| C7     | Data safety: one tenant id normaliser for the fence, saga store and recovery in tenant and maintenance sessions (saga RLS waits for a contract release), the logical move password, persistence minors | #66 | Merged  |
+| C8     | Service correctness: one delivery per notification and channel, failed report runs, billing locks and money edges                                                                                      |     | Pending |
+| C9     | Rules that tell the truth: layer import guards, the `review only` ratchet, no in-memory port outside `local`                                                                                           |     | Pending |
+| C10    | Front: SSE idle watchdog, generated error codes, accessibility helper                                                                                                                                  |     | Pending |
+| F12-21 | Staging rehearsal on the emulator: promotion, rollback, restore drill and prod preview                                                                                                                 |     | Pending |
 
 C1 to C10 are the [correction cycles](f12-infra-and-deployment.md#correction-cycles-2026-11-29-verdict) of the 2026-11-29 verdict and of the F12-20 review. Each cycle runs with the [`phase-cycle`](../../.claude/workflows/phase-cycle.js) workflow on the pstack method of `CLAUDE.md`. Open items with no cycle are in the [F12 backlog](f12-infra-and-deployment.md#7-backlog). The hand-off notes of waves 3 to 9 and of cycle 2b are [archived](archive/wave-hand-off-notes.md).
 
