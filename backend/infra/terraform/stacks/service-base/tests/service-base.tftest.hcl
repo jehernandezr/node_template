@@ -804,8 +804,8 @@ run "only_identity_receives_identity_region" {
   }
 
   assert {
-    condition     = length(setintersection(keys(local.lambda_environment), ["IDENTITY_REGION", "IDENTITY_ISSUER", "AUTH_JWKS_URL", "WEBAUTHN_ORIGINS", "WEBAUTHN_RP_ID"])) == 0 && local.lambda_environment["SERVICE_REGION"] == "us" && local.lambda_environment["AUTH_ISSUER"] == "https://api.example.test"
-    error_message = "Every service gets SERVICE_REGION and AUTH_ISSUER; only identity gets IDENTITY_REGION, IDENTITY_ISSUER, AUTH_JWKS_URL and the WebAuthn hosts."
+    condition     = length(setintersection(keys(local.lambda_environment), ["IDENTITY_REGION", "IDENTITY_ISSUER", "WEBAUTHN_ORIGINS", "WEBAUTHN_RP_ID"])) == 0 && local.lambda_environment["SERVICE_REGION"] == "us" && local.lambda_environment["AUTH_ISSUER"] == "https://api.example.test" && local.lambda_environment["AUTH_JWKS_URL"] == "https://api.example.test/v1/auth/jwks"
+    error_message = "Every service gets SERVICE_REGION, AUTH_ISSUER and the AUTH_JWKS_URL of that issuer; only identity gets IDENTITY_REGION, IDENTITY_ISSUER and the WebAuthn hosts."
   }
 
   assert {

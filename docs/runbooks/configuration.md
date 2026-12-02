@@ -10,7 +10,7 @@ Sources: `service-base` is the shared environment of the service or the environm
 | --- | --- | --- | --- | --- |
 | `ALARM_METRICS_ENABLED` | optional | service-base | all | dev, staging, prod |
 | `AUTH_ISSUER` | required | service-base | all | dev, staging, prod |
-| `AUTH_JWKS_URL` | optional | schema default | - | - |
+| `AUTH_JWKS_URL` | optional | service-base | all | dev, staging, prod |
 | `AWS_ACCOUNT_ID` | required | service-base | all | dev, staging, prod |
 | `AWS_ENDPOINT_URL` | optional | schema default | - | - |
 | `AWS_REGION` | required | service-base | all | dev, staging, prod |
@@ -170,7 +170,7 @@ Sources: `service-base` is the shared environment of the service or the environm
 | --- | --- | --- | --- | --- |
 | `ALARM_METRICS_ENABLED` | optional | service-base | all | dev, staging, prod |
 | `AUTH_ISSUER` | required | service-base | all | dev, staging, prod |
-| `AUTH_JWKS_URL` | optional | schema default | - | - |
+| `AUTH_JWKS_URL` | optional | service-base | all | dev, staging, prod |
 | `AWS_ACCOUNT_ID` | required | service-base | all | dev, staging, prod |
 | `AWS_ENDPOINT_URL` | optional | schema default | - | - |
 | `AWS_REGION` | required | service-base | all | dev, staging, prod |
@@ -246,7 +246,7 @@ Sources: `service-base` is the shared environment of the service or the environm
 | --- | --- | --- | --- | --- |
 | `ALARM_METRICS_ENABLED` | optional | service-base | all | dev, staging, prod |
 | `AUTH_ISSUER` | required | service-base | all | dev, staging, prod |
-| `AUTH_JWKS_URL` | optional | schema default | - | - |
+| `AUTH_JWKS_URL` | optional | service-base | all | dev, staging, prod |
 | `AWS_ACCOUNT_ID` | required | service-base | all | dev, staging, prod |
 | `AWS_ENDPOINT_URL` | optional | schema default | - | - |
 | `AWS_REGION` | required | service-base | all | dev, staging, prod |
@@ -316,7 +316,7 @@ Sources: `service-base` is the shared environment of the service or the environm
 | --- | --- | --- | --- | --- |
 | `ALARM_METRICS_ENABLED` | optional | service-base | all | dev, staging, prod |
 | `AUTH_ISSUER` | required | service-base | all | dev, staging, prod |
-| `AUTH_JWKS_URL` | optional | schema default | - | - |
+| `AUTH_JWKS_URL` | optional | service-base | all | dev, staging, prod |
 | `AWS_ACCOUNT_ID` | required | service-base | all | dev, staging, prod |
 | `AWS_ENDPOINT_URL` | optional | schema default | - | - |
 | `AWS_REGION` | required | Lambda runtime | api | dev |

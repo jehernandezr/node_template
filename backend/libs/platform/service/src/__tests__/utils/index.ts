@@ -23,6 +23,7 @@ export { ApiGatewayEventBuilder } from './api-gateway-event.builder.js';
 export { LatticeEventBuilder } from './lattice-event.builder.js';
 export { ClosingApplicationFactory } from '../../nest/bootstrap/__tests__/utils/closing-application-factory.js';
 export { PlainDataStores } from '../../nest/runtime/__tests__/utils/plain-data-stores.js';
+export { DeployedServiceHost } from '../../nest/runtime/__tests__/utils/deployed-service-host.js';
 export { RecordingLogger, type RecordedLog } from './recording-logger.js';
 export { InMemoryShardRegistry } from './in-memory-shard-registry.js';
 export { TenantIsolationCoverage } from './tenant-isolation-coverage.js';

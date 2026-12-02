@@ -124,7 +124,8 @@ export class DeployedServiceEnvironment {
 
   /**
    * The keys `service-base` builds from `common.tfvars` for a service of the main region: `REGIONS`,
-   * `SERVICE_REGION`, `AUTH_ISSUER` and `WEB_ORIGINS`, plus `IDENTITY_REGION` and `IDENTITY_ISSUER` for identity.
+   * `SERVICE_REGION`, `AUTH_ISSUER`, `AUTH_JWKS_URL` and `WEB_ORIGINS`, plus `IDENTITY_REGION` and `IDENTITY_ISSUER`
+   * for identity.
    * @param common Text of an environment's `common.tfvars`.
    * @param serviceName Service name, as `service_name` gives it.
    * @returns The region keys.
@@ -157,6 +158,7 @@ export class DeployedServiceEnvironment {
       REGIONS: JSON.stringify(regions),
       SERVICE_REGION: served.code,
       AUTH_ISSUER: served.issuer,
+      AUTH_JWKS_URL: `${served.issuer}/v1/auth/jwks`,
       ...(webOrigins.length === 0 ? {} : { WEB_ORIGINS: webOrigins.join(',') }),
       ...(serviceName === DeployedServiceEnvironment.IDENTITY
         ? { IDENTITY_REGION: served.code, IDENTITY_ISSUER: served.issuer }

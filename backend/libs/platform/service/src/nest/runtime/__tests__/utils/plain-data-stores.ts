@@ -5,6 +5,7 @@ import {
   type ConfigSection,
 } from '@platform/config';
 import { PlatformRuntimeModule } from '../../platform-runtime.module.js';
+import { DeployedServiceHost } from './deployed-service-host.js';
 import type { ServiceDefinition } from '../../../../service-definition.js';
 
 /** `AppConfig` that only records which sections a module asks for. */
@@ -38,20 +39,6 @@ export class PlainDataStores {
   static readonly VARIABLES = ['DB_SSL', 'VALKEY_TLS'] as const;
 
   private static readonly SECTION_TOKEN = 'config.section.';
-
-  /** The data store variables `service-base` adds to a service environment, so the runtime composes its adapters. */
-  private static readonly SERVICE_BASE: ConfigEnv = {
-    AWS_REGION: 'us-east-1',
-    DB_AUTH: 'iam',
-    DB_USER: 'service_app',
-    DB_CATALOG_NAME: 'service_catalog',
-    VALKEY_HOST: 'cache.serverless.example.test',
-    VALKEY_PORT: '6379',
-    VALKEY_CLUSTER: 'true',
-    VALKEY_AUTH: 'iam-serverless',
-    VALKEY_USER: 'service',
-    VALKEY_CACHE_NAME: 'cache',
-  };
 
   /**
    * Composes the platform runtime of the service with both TLS variables off and lists those its configuration
@@ -101,7 +88,7 @@ export class PlainDataStores {
   }
 
   private static completed(env: ConfigEnv): ConfigEnv {
-    return { ...PlainDataStores.SERVICE_BASE, ...env };
+    return { ...DeployedServiceHost.SERVICE_BASE, ...env };
   }
 
   private static providers(module: DynamicModule): SectionProvider[] {
