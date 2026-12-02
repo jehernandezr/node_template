@@ -724,13 +724,14 @@ describe('EmulatedAccount', () => {
       ecs_services: {
         value: {
           api: { name: 'tasks-api' },
-          'worker-main': { name: 'tasks-worker-main' },
+          rt: { name: 'tasks-rt' },
+          triggers: { name: 'tasks-triggers' },
         },
       },
     });
     account.taskContainer = (cluster, name) => ({
       image: `000000000002.dkr.ecr.us-east-1.amazonaws.com/node-template-staging/tasks@${DIGEST}`,
-      command: name.includes('worker') ? ['node', 'worker.mjs'] : undefined,
+      command: name.includes('triggers') ? ['node', 'worker.mjs'] : undefined,
       environment: [
         { name: 'DEPLOY_ENVIRONMENT', value: 'staging' },
         { name: 'QUEUE_URL', value: 'http://queue' },

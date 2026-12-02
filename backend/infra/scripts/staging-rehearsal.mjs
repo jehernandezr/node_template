@@ -460,8 +460,8 @@ export class EmulatedAccount extends SimulatedDeploy {
   /**
    * Runs a service as ECS would run the services its service stack registered, and checks it as the stability check
    * does: its API and one worker, each a container of the task definition of its ECS service, with the image that
-   * definition pins, pulled by digest. The worker drops `QUEUE_URL` and polls every queue of the service, as in the
-   * simulated deploy (ADR 0049). It waits until the API answers ready, then starts the gateway once every service of
+   * definition pins, pulled by digest. The worker is the first ECS service, by key, that runs the worker bundle; it
+   * drops `QUEUE_URL` and polls every queue of the service, as in the simulated deploy (ADR 0049). It waits until the API answers ready, then starts the gateway once every service of
    * the environment runs, so the gateway resolves the containers that run now.
    * @param {string} service App name.
    * @param {string} baseFile File with the service-base outputs.
@@ -477,17 +477,28 @@ export class EmulatedAccount extends SimulatedDeploy {
         `${service} has no API on Fargate: the rehearsal runs the Fargate APIs`,
       );
     }
+    const containers = Object.fromEntries(
+      Object.entries(ecs).map(([key, value]) => [
+        key,
+        this.taskContainer(cluster, value.name),
+      ]),
+    );
     const worker = Object.keys(ecs)
       .sort()
-      .find((key) => key.startsWith(SimulatedDeploy.WORKER_COMPONENT_PREFIX));
+      .find(
+        (key) =>
+          key !== SimulatedDeploy.API &&
+          (containers[key].command ?? []).join(' ') ===
+            SimulatedDeploy.WORKER_COMMAND.join(' '),
+      );
     const processes = [
-      { name: service, ecs: ecs[SimulatedDeploy.API] },
+      { name: service, container: containers[SimulatedDeploy.API] },
       ...(worker === undefined
         ? []
         : [
             {
               name: `${service}${EmulatedAccount.WORKER_SUFFIX}`,
-              ecs: ecs[worker],
+              container: containers[worker],
             },
           ]),
     ];
@@ -495,7 +506,7 @@ export class EmulatedAccount extends SimulatedDeploy {
       `== ${this.environment} ${service}: ${processes.map((process) => process.name).join(', ')}`,
     );
     for (const process of processes) {
-      const container = this.taskContainer(cluster, process.ecs.name);
+      const { container } = process;
       const environment = EmulatedAccount.pairs(container.environment, 'value');
       if (process.name !== service)
         delete environment[SimulatedDeploy.QUEUE_URL];
