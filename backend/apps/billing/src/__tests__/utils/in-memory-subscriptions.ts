@@ -5,8 +5,13 @@ import { Subscription } from '../../modules/subscriptions/domain/subscription.js
 export class InMemorySubscriptions extends SubscriptionRepository {
   private stored: Subscription | undefined;
   locks = 0;
+  /** Reads made before any lock, which a concurrent charge change could make stale. */
+  unlockedReads = 0;
 
   override async find(): Promise<Subscription | undefined> {
+    if (this.locks === 0) {
+      this.unlockedReads += 1;
+    }
     return this.stored === undefined
       ? undefined
       : Subscription.rehydrate(this.stored.snapshot());

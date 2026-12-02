@@ -5,7 +5,10 @@ import { PlansFacade } from '../../plans/index.js';
 import { SubscriptionRepository } from '../domain/subscription.repository.js';
 import type { ClosedSubscriptionPeriod } from './current-subscription.js';
 
-/** Moves the subscription to the next period and returns what its invoice must charge. */
+/**
+ * Moves the subscription to the next period and returns what its invoice must charge. The subscription is locked
+ * before it is read, so a concurrent plan change or settlement makes it wait.
+ */
 @Injectable()
 export class CloseSubscriptionPeriod {
   constructor(
@@ -28,6 +31,7 @@ export class CloseSubscriptionPeriod {
   ): Promise<ClosedSubscriptionPeriod | undefined> {
     return this.shard.inTenantShard(tenantId, () =>
       this.transactions.runInTransaction(async () => {
+        await this.subscriptions.lock();
         const subscription = await this.subscriptions.find();
         if (
           subscription === undefined ||

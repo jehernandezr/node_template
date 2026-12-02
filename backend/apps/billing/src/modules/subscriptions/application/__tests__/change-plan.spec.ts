@@ -24,6 +24,16 @@ describe('ChangePlan', () => {
     expect(harness.bus.types()[0]).toBe(SubscriptionChangedEvent.type);
   });
 
+  it('locks the subscription before it reads it, so a concurrent settlement makes it wait instead of fail', async () => {
+    const harness = new SubscriptionsHarness();
+    await harness.seedActive(CatalogPlans.BASIC);
+
+    await harness.changePlan().execute(TENANT, CatalogPlans.PRO.id);
+
+    expect(harness.subscriptions.locks).toBe(1);
+    expect(harness.subscriptions.unlockedReads).toBe(0);
+  });
+
   it('refuses a plan whose limit the usage of the period already exceeds, and changes nothing', async () => {
     const harness = new SubscriptionsHarness();
     await harness.seedActive(CatalogPlans.PRO);
