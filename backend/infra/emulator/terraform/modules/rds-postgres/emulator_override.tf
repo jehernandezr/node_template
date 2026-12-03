@@ -17,9 +17,8 @@ resource "aws_db_instance" "this" {
   master_user_secret_kms_key_id = null
 }
 
-# Moto gives a read replica the resource id of its source instance, so the provider finds two instances when it reads
-# the replica back and fails the create. The replica is not applied; its security group, log group and lag alarm are.
-# The outputs name a host per replica, which the simulated deploy maps to the streaming replica of the emulator
+# Moto runs no replication, so the replica is not applied; its security group, log group and lag alarm are. The
+# outputs name a host per replica, which the simulated deploy maps to the streaming replica of the emulator
 # (hosts.reader_endpoints in runtime.json), and a resource id per replica for the rds-db:connect ARNs.
 
 resource "aws_db_instance" "replica" {

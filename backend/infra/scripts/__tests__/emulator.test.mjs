@@ -8,6 +8,7 @@ import {
   statSync,
   writeFileSync,
 } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { after, describe, it } from 'node:test';
@@ -266,6 +267,62 @@ describe('EmulatorStack', () => {
     }
     assert.doesNotMatch(compose, /docker\.sock|podman\.sock/);
     assert.match(full, /EMULATOR_ENGINE_SOCKET.*:\/var\/run\/docker\.sock/);
+  });
+
+  it('gives each Moto DB instance its own resource id, so the provider reads back a second instance', () => {
+    const compose = readFileSync(join(ROOT, EmulatorStack.COMPOSE), 'utf8');
+    const moto = compose.slice(
+      compose.indexOf('\n  moto:'),
+      compose.indexOf('\n  postgres:'),
+    );
+    assert.match(moto, /PYTHONPATH: \/emulator\/moto$/m);
+    assert.match(
+      moto,
+      /- \.\/moto\/sitecustomize\.py:\/emulator\/moto\/sitecustomize\.py:ro$/m,
+    );
+
+    const fake = mkdtempSync(join(tmpdir(), 'nt-moto-'));
+    after(() => rmSync(fake, { recursive: true, force: true }));
+    mkdirSync(join(fake, 'moto', 'rds'), { recursive: true });
+    writeFileSync(join(fake, 'moto', '__init__.py'), '');
+    writeFileSync(join(fake, 'moto', 'rds', '__init__.py'), '');
+    writeFileSync(
+      join(fake, 'moto', 'rds', 'models.py'),
+      [
+        'class DBInstance:',
+        '    def __init__(self, backend, db_instance_identifier):',
+        '        self.db_instance_identifier = db_instance_identifier',
+        '        self.dbi_resource_id = "db-M5ENSHXFPU6XHZ4G4ZEI5QIO2U"',
+        '',
+      ].join('\n'),
+    );
+    const patch = join(ROOT, 'backend/infra/emulator/moto');
+    const ids = execFileSync(
+      'python3',
+      [
+        '-S',
+        '-B',
+        '-c',
+        [
+          'import sys',
+          `sys.path[:0] = [${JSON.stringify(fake)}, ${JSON.stringify(patch)}]`,
+          'import sitecustomize',
+          'from moto.rds.models import DBInstance',
+          'names = ["node-template-dev-postgres", "node-template-staging-postgres", "node-template-dev-postgres"]',
+          'print(" ".join(DBInstance(None, name).dbi_resource_id for name in names))',
+        ].join('\n'),
+      ],
+      { encoding: 'utf8' },
+    )
+      .trim()
+      .split(' ');
+
+    assert.equal(ids.length, 3);
+    assert.notEqual(ids[0], ids[1]);
+    assert.equal(ids[0], ids[2]);
+    for (const id of ids) {
+      assert.match(id, /^db-[0-9A-Z]{26}$/);
+    }
   });
 
   it('starts the light profile from one file and the full profile from both, and stops every service', () => {
