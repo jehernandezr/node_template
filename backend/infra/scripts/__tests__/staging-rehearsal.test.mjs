@@ -5,6 +5,7 @@ import {
   appendFileSync,
   constants,
   cpSync,
+  existsSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
@@ -57,21 +58,28 @@ const MARKER = '0190a1b2-0000-7000-8000-000000000001';
 const environmentOf = (backend) =>
   /environments\/([a-z]+)\//.exec(backend)?.[1] ?? 'dev';
 
+const PLUGIN_TIMEOUT = `Error: ${TerraformPluginRetry.MESSAGE}\n`;
+
 /**
  * Answers like the emulator and the pipeline scripts: outputs by the state the last init chose, the manifest of the
  * registry, the preview folders deploy-environment.sh writes, the manifest artifact-manifest.sh prints, the rows of
  * the drill, and a refusal for a promotion or a deploy of a changed digest. Each option breaks one of them:
  * `pluginTimeout` gives the provider plugin timeout to its `run` of deploy-environment.sh, `times` times, exiting with
- * its `status` before anything is written, or after the preview is written when `status` is 0. Like the
- * command runner, an inherited run returns no output and copies its error output to its `transcript`.
+ * its `status` before anything is written, or after the preview is written when `status` is 0, with a stray file
+ * a rerun must not find; `rollbackPlansMoreFrom` plans the data stack from that rollback preview on. Like the
+ * command runner, an inherited run returns no output and copies its error output to its `transcript`. `leftovers`
+ * lists each preview that found a file of an earlier run in its folder.
  */
-const PLUGIN_TIMEOUT = `Error: ${TerraformPluginRetry.MESSAGE}\n`;
-
 class FakeRehearsal {
+  static PREVIEWS = ['preview', 'rollback-preview'];
+  static STRAY = 'stray.changes.json';
+
   constructor(options = {}) {
     this.options = options;
     this.calls = [];
     this.backend = '';
+    this.rollbackPreviews = 0;
+    this.leftovers = [];
   }
 
   run(command, args, options = {}) {
@@ -200,6 +208,12 @@ class FakeRehearsal {
       return answer('', timeout.status, PLUGIN_TIMEOUT);
     }
     const folder = env.PREVIEW_DIR;
+    if (
+      FakeRehearsal.PREVIEWS.includes(mode) &&
+      existsSync(join(folder, FakeRehearsal.STRAY))
+    ) {
+      this.leftovers.push(`${environment} ${mode}`);
+    }
     const write = (label, document) => {
       mkdirSync(folder, { recursive: true });
       writeFileSync(
@@ -208,9 +222,16 @@ class FakeRehearsal {
       );
     };
     if (mode === 'rollback-preview') {
+      this.rollbackPreviews += 1;
       for (const service of SERVICES)
         write(`services-${service}`, { changes: [] });
-      if (this.options.rollbackPlansMore) write('data', { changes: [] });
+      if (
+        this.options.rollbackPlansMore ||
+        this.rollbackPreviews >=
+          (this.options.rollbackPlansMoreFrom ?? Infinity)
+      ) {
+        write('data', { changes: [] });
+      }
     }
     if (mode === 'deploy') {
       const envDir = join(env.ARTIFACTS_DIR, '..', '..', '..', 'env');
@@ -256,6 +277,7 @@ class FakeRehearsal {
         );
       }
     }
+    if (timedOut) writeFileSync(join(folder, FakeRehearsal.STRAY), '{}');
     return answer('', 0, timedOut ? PLUGIN_TIMEOUT : '');
   }
 
@@ -540,6 +562,7 @@ describe('StagingRehearsal', () => {
       'deploy-environment.sh staging preview',
       'deploy-environment.sh staging deploy',
     ]);
+    assert.deepEqual(fake.leftovers, []);
     assert.ok(
       lines.includes(
         `deploy-environment.sh staging preview failed with "${TerraformPluginRetry.MESSAGE}" (run 1 of 3); running it again.`,
@@ -586,6 +609,19 @@ describe('StagingRehearsal', () => {
       !fake
         .scripts()
         .some((line) => line === 'deploy-environment.sh staging rollback'),
+    );
+  });
+
+  it('stops when the preview a rerun of the rollback ran plans a stack other than the service stacks', () => {
+    const fake = new FakeRehearsal({
+      pluginTimeout: { run: 'staging rollback', status: 1, times: 1 },
+      rollbackPlansMoreFrom: 2,
+    });
+    const { dev, rehearsal } = rehearsalWith(fake);
+
+    assert.throws(
+      () => rehearsal.run(dev),
+      /rollback planned more than the service stacks: data\.changes\.json/,
     );
   });
 

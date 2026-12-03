@@ -1318,10 +1318,27 @@ export class StagingRehearsal {
   }
 
   /**
+   * Requires that a rollback preview planned only the service stacks.
+   * @param {string} preview The preview folder.
+   * @param {string} round `rollback` or `roll forward`, for the error.
+   * @throws Error naming the other stacks the preview holds.
+   */
+  static requireOnlyServices(preview, round) {
+    const others = readdirSync(preview).filter(
+      (file) => !StagingRehearsal.SERVICE_LABEL.test(file),
+    );
+    if (others.length > 0) {
+      throw new Error(
+        `the ${round} planned more than the service stacks: ${others.join(', ')}`,
+      );
+    }
+  }
+
+  /**
    * Rolls the account to a commit deployed there before, as a run of `deploy.yml` with `rollback_to` does: the
    * manifest from the account with `artifact-manifest.sh`, the rollback preview, then the rollback with its suite.
-   * Requires that only the service stacks were planned, that no one-off task ran and that every API runs the digest
-   * of the manifest.
+   * Requires that the rollback preview, and the one the rollback applied after a rerun, planned only the service
+   * stacks, that no one-off task ran and that every API runs the digest of the manifest.
    * @param {EmulatedAccount} account The account.
    * @param {string} commit The commit.
    * @param {Record<string, string>} target The inputs of the account.
@@ -1351,15 +1368,11 @@ export class StagingRehearsal {
       target,
       'rollback-preview',
     );
-    const others = readdirSync(preview).filter(
-      (file) => !StagingRehearsal.SERVICE_LABEL.test(file),
+    StagingRehearsal.requireOnlyServices(preview, round);
+    StagingRehearsal.requireOnlyServices(
+      this.pipeline(account, 'rollback', manifest, target, 'rollback-preview'),
+      round,
     );
-    if (others.length > 0) {
-      throw new Error(
-        `the ${round} planned more than the service stacks: ${others.join(', ')}`,
-      );
-    }
-    this.pipeline(account, 'rollback', manifest, target, 'rollback-preview');
     const ran = account.oneOffTasks().slice(tasks);
     if (ran.length > 0) {
       throw new Error(`the ${round} ran one-off tasks: ${ran.join(', ')}`);
