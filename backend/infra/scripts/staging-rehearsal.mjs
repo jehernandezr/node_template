@@ -770,12 +770,17 @@ export class StagingRehearsal {
   }
 
   /**
-   * Runs the rehearsal after the `dev` deploy, on the same emulator.
+   * Runs the rehearsal after the `dev` deploy, on the same emulator, from empty account folders, so no marker, task
+   * log or preview of an earlier run counts.
    * @param {SimulatedDeploy} dev The `dev` deploy, applied and running.
    * @throws Error naming the first step that failed.
    */
   run(dev) {
     this.log('== staging rehearsal');
+    rmSync(join(this.options.workDir, EmulatedAccount.ACCOUNTS), {
+      recursive: true,
+      force: true,
+    });
     this.registry.start();
     const commits = this.commits(dev);
     const manifests = this.publish(dev, commits);

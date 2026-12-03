@@ -77,7 +77,7 @@ The rehearsal ([ADR 0050](../adr/0050-real-deploy-readiness-after-the-simulated-
 12. previews `prod` on a third account with empty state: its state bucket and the apex hosted zone stand for the prerequisites, and the names the `global` stack would output stand for its outputs. The preview must apply nothing (the state bucket stays empty) and its folder must hold only addresses and actions; the log lists the stacks it planned and those it could not plan yet. The hosted zone and the state bucket are removed afterwards, also when the preview fails;
 13. lifts the deletion protection of the `staging` database instances and load balancers and empties its repositories and artifacts bucket, as decommissioning an environment would, then destroys every `staging` stack in reverse order.
 
-The `staging` values do not change: they keep every protection their validations require in `staging` and `prod`. The rehearsal keeps its files under `~/.cache/nt-emulator/deploy/accounts/<environment>` (manifests, previews, the artifact variables and the one-off task log).
+The `staging` values do not change: they keep every protection their validations require in `staging` and `prod`. The rehearsal keeps its files under `~/.cache/nt-emulator/deploy/accounts/<environment>` (manifests, previews, the artifact variables and the one-off task log) and empties `accounts` when it starts, so the bootstrap marker or the task log of an earlier run never counts.
 
 ### On the Raspberry Pi (rootless Podman)
 

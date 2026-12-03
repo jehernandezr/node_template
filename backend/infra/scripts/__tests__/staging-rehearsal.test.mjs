@@ -442,6 +442,23 @@ describe('StagingRehearsal', () => {
     );
   });
 
+  it('starts each account from an empty folder, so a run never reads the bootstrap or the tasks of an earlier one', () => {
+    const fake = new FakeRehearsal();
+    const { dev, rehearsal, workDir } = rehearsalWith(fake);
+    const earlier = join(workDir, EmulatedAccount.ACCOUNTS, 'staging');
+    mkdirSync(earlier, { recursive: true });
+    writeFileSync(join(earlier, EmulatedAccount.BOOTSTRAPPED), '');
+    writeFileSync(
+      join(earlier, EmulatedAccount.ONE_OFF_LOG),
+      'migrate tasks\n',
+    );
+
+    rehearsal.run(dev);
+
+    assert.ok(!existsSync(join(earlier, EmulatedAccount.BOOTSTRAPPED)));
+    assert.deepEqual(rehearsal.staging.oneOffTasks(), []);
+  });
+
   it('publishes each build of dev under sha-<commit> with its digest and each package with its SHA-256', () => {
     const fake = new FakeRehearsal();
     const { dev, rehearsal, workDir } = rehearsalWith(fake);
