@@ -955,9 +955,10 @@ export class StagingRehearsal {
     const head = dev.must('git', ['rev-parse', 'HEAD']).trim();
     return {
       [SimulatedDeploy.RELEASE]: head,
-      [SimulatedDeploy.NEXT]: createHash('sha1')
+      [SimulatedDeploy.NEXT]: createHash('sha256')
         .update(`${head}:${SimulatedDeploy.NEXT}`)
-        .digest('hex'),
+        .digest('hex')
+        .slice(0, head.length),
     };
   }
 
