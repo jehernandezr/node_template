@@ -40,6 +40,10 @@ class NoticeHarness {
     this.attempts = attemptsOf(this.shards.scope);
   }
 
+  /**
+   * A use case over the in-memory attempts, with fixed ids and clock.
+   * @returns The use case under test.
+   */
   get record(): RecordPaymentResult {
     return new RecordPaymentResult(
       this.attempts,
@@ -49,6 +53,12 @@ class NoticeHarness {
     );
   }
 
+  /**
+   * Stores an attempt of the invoice as if an earlier run had written it.
+   * @param attempt Attempt number.
+   * @param status Its status.
+   * @param id Its id, `attempt-<number>` by default.
+   */
   async anAttempt(
     attempt: number,
     status: PaymentStatus,
@@ -65,10 +75,21 @@ class NoticeHarness {
     );
   }
 
+  /**
+   * Runs `fn` in the shard of the tenant of the notices, as the use case does.
+   * @param fn Work on the attempts.
+   * @returns What `fn` returns.
+   */
   inTenant<T>(fn: () => Promise<T>): Promise<T> {
     return this.shards.scopes.inTenantShard(TENANT, fn);
   }
 
+  /**
+   * A notice that the provider declined the charge.
+   * @param nextAttempt Attempt the notice reports.
+   * @param attemptId Id of the attempt, when the notice carries one.
+   * @returns The notice.
+   */
   declined(nextAttempt: number, attemptId?: string): PaymentNotice {
     return {
       tenantId: TENANT,
@@ -79,6 +100,13 @@ class NoticeHarness {
     };
   }
 
+  /**
+   * A notice that the provider approved the charge.
+   * @param nextAttempt Attempt the notice reports.
+   * @param reference Reference of the charge at the provider.
+   * @param attemptId Id of the attempt, when the notice carries one.
+   * @returns The notice.
+   */
   approved(
     nextAttempt: number,
     reference: string,
@@ -93,6 +121,10 @@ class NoticeHarness {
     };
   }
 
+  /**
+   * The stored attempts by number, without the fields the tests ignore.
+   * @returns Attempt number and status of each row.
+   */
   rows(): readonly { attempt: number; status: PaymentStatus }[] {
     return this.attempts
       .all()

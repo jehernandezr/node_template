@@ -13,6 +13,19 @@ log() {
   printf '%s\n' "$*" >&2
 }
 
+# Stops with exit 2 when one of the named variables is set outside the emulator: each replaces a step of the real
+# path (backend/infra/emulator/runtime.json, ADR 0050), so only a run with EMULATOR_STATE_DIR and outside GitHub
+# Actions may set it.
+require_real_path() {
+  local name
+  for name in "$@"; do
+    if [[ -n "${!name:-}" ]] && [[ -z "${EMULATOR_STATE_DIR:-}" || "${GITHUB_ACTIONS:-}" == "true" ]]; then
+      log "$name replaces a step of the real path: only the emulator sets it (ADR 0050)"
+      exit 2
+    fi
+  done
+}
+
 is_dry() {
   [[ "${DRY_RUN:-0}" == "1" ]]
 }

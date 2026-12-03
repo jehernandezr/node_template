@@ -1,3 +1,4 @@
+import { spawnSync } from 'node:child_process';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -203,6 +204,52 @@ describe('artifact scripts dry run', () => {
     );
   });
 
+  it('promote-service.sh copies the image with the command CRANE names, where the registry is not ECR', () => {
+    stubs
+      .on('aws', '^sts get-caller-identity', '222222222222\n')
+      .on('aws', '^ecr describe-images', '', 254)
+      .on('aws', '^s3api head-object', `${SHA256}\n`);
+
+    const { status, stderr, log } = stubs.run(
+      'promote-service.sh',
+      [manifestFile(), 'fixture-lambda'],
+      {
+        ...promotion(),
+        EMULATOR_STATE_DIR: stubs.dir,
+        CRANE: '/emulator/pipeline/crane',
+      },
+    );
+
+    assert.equal(status, 0, stderr);
+    assert.ok(
+      log.includes(
+        `+ /emulator/pipeline/crane copy 111111111111.dkr.ecr.us-east-1.amazonaws.com/fixture-dev/fixture-lambda@${DIGEST} 222222222222.dkr.ecr.us-east-1.amazonaws.com/fixture-staging/fixture-lambda:sha-abc1234`,
+      ),
+    );
+    assert.ok(!log.some((line) => line.startsWith('+ crane ')));
+  });
+
+  it('promote-service.sh refuses CRANE outside the emulator and inside GitHub Actions, before any copy', () => {
+    stubs
+      .on('aws', '^sts get-caller-identity', '222222222222\n')
+      .on('aws', '^ecr describe-images', '', 254)
+      .on('aws', '^s3api head-object', `${SHA256}\n`);
+    for (const runtime of [
+      {},
+      { EMULATOR_STATE_DIR: stubs.dir, GITHUB_ACTIONS: 'true' },
+    ]) {
+      const { status, stderr, log } = stubs.run(
+        'promote-service.sh',
+        [manifestFile(), 'fixture-lambda'],
+        { ...promotion(), ...runtime, CRANE: '/emulator/pipeline/crane' },
+      );
+
+      assert.equal(status, 2, JSON.stringify(runtime));
+      assert.match(stderr, /CRANE replaces a step of the real path/);
+      assert.ok(!log.some((line) => line.includes(' copy ')));
+    }
+  });
+
   it('promote-service.sh stops before the upload when the dev package does not match the manifest', () => {
     stubs
       .on('aws', '^sts get-caller-identity', '222222222222\n')
@@ -235,10 +282,26 @@ describe('artifact scripts dry run', () => {
     );
 
     assert.equal(status, 0);
+    const file = join(stubs.dir, 'artifacts', 'fixture-lambda.env');
     assert.equal(
-      readFileSync(join(stubs.dir, 'artifacts', 'fixture-lambda.env'), 'utf8'),
-      `TF_VAR_image=222222222222.dkr.ecr.us-east-1.amazonaws.com/fixture-staging/fixture-lambda@${DIGEST}\nTF_VAR_lambda_package={"s3_bucket":"fixture-staging-artifacts","s3_key":"lambda/fixture-lambda/abc1234.zip","s3_object_version":"v3"}\n`,
+      readFileSync(file, 'utf8'),
+      `TF_VAR_image='222222222222.dkr.ecr.us-east-1.amazonaws.com/fixture-staging/fixture-lambda@${DIGEST}'\nTF_VAR_lambda_package='{"s3_bucket":"fixture-staging-artifacts","s3_key":"lambda/fixture-lambda/abc1234.zip","s3_object_version":"v3"}'\n`,
     );
+    const sourced = spawnSync(
+      'bash',
+      [
+        '-c',
+        'set -a; source "$1"; printf %s "$TF_VAR_lambda_package"',
+        'bash',
+        file,
+      ],
+      { encoding: 'utf8' },
+    );
+    assert.deepEqual(JSON.parse(sourced.stdout), {
+      s3_bucket: 'fixture-staging-artifacts',
+      s3_key: 'lambda/fixture-lambda/abc1234.zip',
+      s3_object_version: 'v3',
+    });
   });
 
   it('verify-artifacts.sh stops on a package whose hash differs', () => {
@@ -272,7 +335,7 @@ describe('artifact scripts dry run', () => {
     assert.equal(status, 0);
     assert.match(
       readFileSync(join(stubs.dir, 'artifacts', 'fixture-lambda.env'), 'utf8'),
-      /^TF_VAR_lambda_package=\{"s3_bucket":"fixture-staging-artifacts","s3_key":"lambda\/fixture-lambda\/abc1234\.zip"\}$/m,
+      /^TF_VAR_lambda_package='\{"s3_bucket":"fixture-staging-artifacts","s3_key":"lambda\/fixture-lambda\/abc1234\.zip"\}'$/m,
     );
   });
 

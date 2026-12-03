@@ -113,12 +113,13 @@ export class EmulatorRuntimeEnvironment {
 
   /**
    * @param {{ root: string, endpoints: EmulatorEndpoints, internalSecret: string, services: string[],
-   *   database: { proxy_endpoint: string, reader_endpoints: string[], instance_endpoint?: string } }} options The
-   *   repository, the endpoints, the HMAC secret of the internal calls, the services of the deploy and the `db`
-   *   output of the data stack.
+   *   database: { proxy_endpoint: string, reader_endpoints: string[], instance_endpoint?: string },
+   *   accountId?: string }} options The repository, the endpoints, the HMAC secret of the internal calls, the
+   *   services of the deploy, the `db` output of the data stack and the emulated account, the default one by default.
    */
   constructor(options) {
     this.endpoints = options.endpoints;
+    this.accountId = options.accountId ?? EmulatorEndpoints.CREDENTIAL;
     this.internalSecret = options.internalSecret;
     this.services = options.services;
     this.database = options.database;
@@ -173,8 +174,9 @@ export class EmulatorRuntimeEnvironment {
     const values = {
       ...environment,
       ...secrets,
-      ...this.endpoints.sdkEnvironment((emulator) =>
-        this.endpoints.networkUrl(emulator),
+      ...this.endpoints.sdkEnvironment(
+        (emulator) => this.endpoints.networkUrl(emulator),
+        this.accountId,
       ),
       ...this.settings.environment,
       INTERNAL_API_SHARED_SECRET: this.internalSecret,
@@ -305,6 +307,89 @@ export class EmulatorRuntimeEnvironment {
 }
 
 /**
+ * Runs a pipeline script again when Terraform could not start a provider plugin in time, which a loaded host causes
+ * and the stacks do not: the run is repeated, logged, up to a bound, and any other failure ends at once.
+ */
+export class TerraformPluginRetry {
+  static MESSAGE = 'timeout while waiting for plugin to start';
+  static ATTEMPTS = 3;
+
+  /**
+   * @param {{ runner: import('./artifact-smoke.mjs').CommandRunner, log: (line: string) => void,
+   *   transcript: string, attempts?: number }} options The runner, the log, the private file that receives the error
+   *   output of each run while it is read, and the most runs of one command, three by default.
+   */
+  constructor(options) {
+    this.runner = options.runner;
+    this.log = options.log;
+    this.transcript = options.transcript;
+    this.attempts = options.attempts ?? TerraformPluginRetry.ATTEMPTS;
+  }
+
+  /**
+   * Runs a command, and again while it fails with the plugin timeout, until it passes, fails otherwise or reaches the
+   * bound.
+   * @param {string} label The command as the log names it.
+   * @param {string} command Executable.
+   * @param {string[]} args Arguments.
+   * @param {object} options Options of the runner.
+   * @param {object} [policy] `passedToo`, whether a run that exits 0 also runs again when its output holds the plugin
+   *   timeout, and `beforeRetry`, what runs before each new run.
+   * @returns {{ status: number, stdout: string, stderr: string, attempts: number, pluginTimeout: boolean }} The
+   *   result of the last run, how many runs there were and whether the last one met the plugin timeout.
+   */
+  run(label, command, args, options, policy = {}) {
+    for (let attempt = 1; ; attempt += 1) {
+      const result = this.runner.run(command, args, {
+        ...options,
+        transcript: this.transcript,
+      });
+      const pluginTimeout = this.timedOut(result, policy.passedToo === true);
+      if (!pluginTimeout || attempt >= this.attempts) {
+        return { ...result, attempts: attempt, pluginTimeout };
+      }
+      this.log(
+        `${label} failed with "${TerraformPluginRetry.MESSAGE}" (run ${attempt} of ${this.attempts}); running it again.`,
+      );
+      policy.beforeRetry?.();
+    }
+  }
+
+  /**
+   * Whether a run met the plugin timeout, read from its output and its transcript, which is removed.
+   * @param {object} result The result of the run: `status`, `stdout` and `stderr`.
+   * @param {boolean} [passedToo] Whether a run that exits 0 counts as well.
+   * @returns {boolean} Whether it met the plugin timeout.
+   */
+  timedOut(result, passedToo = false) {
+    const transcript = existsSync(this.transcript)
+      ? readFileSync(this.transcript, 'utf8')
+      : '';
+    rmSync(this.transcript, { force: true });
+    return (
+      (passedToo || result.status !== 0) &&
+      `${result.stdout}${result.stderr}${transcript}`.includes(
+        TerraformPluginRetry.MESSAGE,
+      )
+    );
+  }
+
+  /**
+   * The error of a failed run, or of a passing run that met the plugin timeout on every run.
+   * @param {string} label The command as the log names it.
+   * @param {object} result The result of {@link run}: `status`, `attempts` and `pluginTimeout`.
+   * @returns {string} The message.
+   */
+  static failure(label, result) {
+    const outcome = result.status === 0 ? 'passed' : `exited ${result.status}`;
+    const cause = result.pluginTimeout
+      ? `: Terraform failed with "${TerraformPluginRetry.MESSAGE}" on all ${result.attempts} runs`
+      : '';
+    return `${label} ${outcome}${cause}`;
+  }
+}
+
+/**
  * The simulated deploy of the `dev` environment on the full profile of the emulator stack, in the order of ADR 0043:
  * every Terraform stack applied with the pipeline's own `deploy-aws.sh` against the emulator, with the database
  * bootstrap handler run right after the data stack, then the five services on the emulator data plane, configured
@@ -320,6 +405,7 @@ export class EmulatorRuntimeEnvironment {
  */
 export class SimulatedDeploy {
   static ENVIRONMENT = 'dev';
+  static ACCOUNTS = 'accounts';
   static RELEASE = 'release';
   static NEXT = 'next';
   static LABEL = 'nt-emulator.deploy';
@@ -365,6 +451,7 @@ export class SimulatedDeploy {
   static LOG_LINES = '60';
   static SAVED_LOG_LINES = '400';
   static LOGS = 'logs';
+  static PLUGIN_CACHE = 'terraform-plugin-cache';
   static NO_CHANGES = '0';
   static OPENOBSERVE = {
     service: 'openobserve',
@@ -390,12 +477,19 @@ export class SimulatedDeploy {
    * @param {{ root: string, stack: EmulatorStack, terraform: import('./emulator.mjs').EmulatorTerraform,
    *   endpoints: EmulatorEndpoints, runner: import('./artifact-smoke.mjs').CommandRunner,
    *   sleeper: import('./artifact-smoke.mjs').Sleeper, log: (line: string) => void, env: NodeJS.ProcessEnv,
-   *   workDir: string, build: boolean, keep: boolean, gatewayPort: string, actionsFile?: string }} options What to
-   *   run, where and how; the stack runs the full profile. `actionsFile` receives the recorded AWS calls,
-   *   deploy-actions.json of the repository by default.
+   *   workDir: string, build: boolean, keep: boolean, gatewayPort: string, actionsFile?: string,
+   *   environment?: string, internalSecret?: string,
+   *   rehearsal?: { run: (deploy: SimulatedDeploy) => void, cleanUp: () => void } }} options
+   *   What to run, where and how; the stack runs the full profile. `actionsFile` receives the recorded AWS calls,
+   *   deploy-actions.json of the repository by default. `environment` names the values and the emulated account of
+   *   `accounts` in runtime.json, `dev` by default. `rehearsal` runs after the restore drill and before the destroy of
+   *   the stacks of `dev`, and cleans up with it. `internalSecret` is the HMAC secret of the internal calls, which
+   *   every process of an environment shares; a new one by default.
    */
   constructor(options) {
     this.root = options.root;
+    this.environment = options.environment ?? SimulatedDeploy.ENVIRONMENT;
+    this.rehearsal = options.rehearsal;
     this.stack = options.stack;
     this.terraform = options.terraform;
     this.endpoints = options.endpoints;
@@ -407,13 +501,13 @@ export class SimulatedDeploy {
     this.keep = options.keep;
     this.gatewayPort = options.gatewayPort;
     this.tfRoot = join(this.workDir, EmulatorTerraform.SOURCE);
-    this.planDir = join(this.workDir, 'plans');
+    this.planDir = join(this.workDir, 'plans', this.environment);
     this.envDir = join(this.workDir, 'env');
     this.services = readdirSync(
       join(
         this.root,
         'backend/infra/terraform/environments',
-        SimulatedDeploy.ENVIRONMENT,
+        this.environment,
         'services',
       ),
     ).sort();
@@ -421,41 +515,75 @@ export class SimulatedDeploy {
     this.applied = [];
     this.functionUrls = {};
     this.workers = new Map();
-    this.internalSecret = SmokeEnvironment.secret();
+    this.internalSecret = options.internalSecret ?? SmokeEnvironment.secret();
     this.settings = EmulatorRuntimeEnvironment.read(this.root);
+    this.accountId = this.settings[SimulatedDeploy.ACCOUNTS][this.environment];
+    if (this.accountId === undefined) {
+      throw new Error(
+        `${EmulatorRuntimeEnvironment.FILE} has no emulated account for ${this.environment}`,
+      );
+    }
     this.recorded = {};
     this.actionLog = join(this.workDir, 'actions', 'terraform.log');
     this.actionsFile =
       options.actionsFile ?? join(this.root, DeployActions.FILE);
-    this.env = SimulatedDeploy.emulatorOnly(
-      options.env,
-      this.stack.ports(),
-      this.endpoints,
-    );
+    this.env = {
+      ...SimulatedDeploy.emulatorOnly(
+        options.env,
+        this.stack.ports(),
+        this.endpoints,
+        { environment: this.environment, accountId: this.accountId },
+      ),
+      TF_PLUGIN_CACHE_DIR:
+        options.env.TF_PLUGIN_CACHE_DIR ??
+        join(this.workDir, SimulatedDeploy.PLUGIN_CACHE),
+    };
+    this.retry = new TerraformPluginRetry({
+      runner: this.runner,
+      log: this.log,
+      transcript: join(
+        this.workDir,
+        'actions',
+        `${this.environment}.transcript.log`,
+      ),
+    });
   }
 
   /**
    * The environment of every command: the caller's, without any AWS profile, session or credentials file, with test
-   * credentials and the SDK endpoints of the host, so nothing it runs can reach an AWS account.
+   * credentials and the SDK endpoints of the host, and LocalStack as the endpoint of any other service, so nothing it
+   * runs, the AWS CLI of the pipeline scripts included, can reach an AWS account.
    * @param {NodeJS.ProcessEnv} env The caller's environment.
    * @param {Record<string, string>} ports Published emulator ports.
    * @param {EmulatorEndpoints} endpoints The endpoints.
+   * @param {object} [account] The environment (`environment`) and its emulated account (`accountId`); `dev` in the
+   *   default account by default.
    * @returns {NodeJS.ProcessEnv} The environment.
    */
-  static emulatorOnly(env, ports, endpoints) {
+  static emulatorOnly(
+    env,
+    ports,
+    endpoints,
+    account = {
+      environment: SimulatedDeploy.ENVIRONMENT,
+      accountId: EmulatorEndpoints.CREDENTIAL,
+    },
+  ) {
     const kept = Object.fromEntries(
       Object.entries(env).filter(([name]) => !name.startsWith('AWS_')),
     );
     return {
       ...kept,
-      ...endpoints.sdkEnvironment((emulator) =>
-        endpoints.hostUrl(emulator, ports),
+      ...endpoints.sdkEnvironment(
+        (emulator) => endpoints.hostUrl(emulator, ports),
+        account.accountId,
       ),
+      AWS_ENDPOINT_URL: endpoints.hostUrl(endpoints.emulatorOf('sts'), ports),
       AWS_REGION: 'us-east-1',
       AWS_CONFIG_FILE: '/dev/null',
       AWS_SHARED_CREDENTIALS_FILE: '/dev/null',
       AWS_EC2_METADATA_DISABLED: 'true',
-      ENV: SimulatedDeploy.ENVIRONMENT,
+      ENV: account.environment,
       AUTO_APPROVE: '1',
       TF_IN_AUTOMATION: '1',
     };
@@ -488,11 +616,17 @@ export class SimulatedDeploy {
       this.expectTraces();
       this.rollBack();
       this.restoreDrill();
+      this.rehearsal?.run(this);
       this.destroyAll();
       this.writeRecordedActions(true);
       this.log(
         'The simulated deploy passed: apply, no-op plan, smoke, Lambda consumer, TLS probe, traces, rollback, restore drill and destroy.',
       );
+      if (this.rehearsal !== undefined) {
+        this.log(
+          'The staging rehearsal passed: promotion by digest, deploy, no-op plan, smoke, rollback, roll forward, restore drill, prod preview and the destroy of the three accounts.',
+        );
+      }
       return 0;
     } catch (error) {
       this.log(`Simulated deploy failed: ${error.message}`);
@@ -505,17 +639,23 @@ export class SimulatedDeploy {
   }
 
   /**
-   * Sets the values runtime.json changes for the Lambda consumer in the copy of the environment values: dev declares
-   * none, so one queue of one service moves from its worker to a consumer.
+   * Sets, in the copy of the values of this environment, what runtime.json changes for it: the `terraform` values of
+   * the environment and, in `dev`, the Lambda consumer, since dev declares none and one queue of one service moves
+   * from its worker to a consumer.
    * @throws Error when a values file of the override does not exist.
    */
   overrideValues() {
-    const tfvars = this.settings.lambdaConsumer?.tfvars ?? {};
-    for (const [values, attributes] of Object.entries(tfvars)) {
+    const tfvars = [
+      ...Object.entries(this.settings.terraform[this.environment] ?? {}),
+      ...(this.environment === SimulatedDeploy.ENVIRONMENT
+        ? Object.entries(this.settings.lambdaConsumer?.tfvars ?? {})
+        : []),
+    ];
+    for (const [values, attributes] of tfvars) {
       const file = join(
         this.tfRoot,
         'environments',
-        SimulatedDeploy.ENVIRONMENT,
+        this.environment,
         values,
         'terraform.tfvars',
       );
@@ -616,10 +756,7 @@ export class SimulatedDeploy {
       this.endpoints.emulators[this.endpoints.emulatorOf('sqs')].service;
     const url = this.stack
       .compose([
-        'exec',
-        '-T',
-        sqs,
-        'awslocal',
+        ...this.awslocal(sqs),
         'sqs',
         'get-queue-url',
         '--queue-name',
@@ -632,10 +769,7 @@ export class SimulatedDeploy {
       .trim();
     const counts = JSON.parse(
       this.stack.compose([
-        'exec',
-        '-T',
-        sqs,
-        'awslocal',
+        ...this.awslocal(sqs),
         'sqs',
         'get-queue-attributes',
         '--queue-url',
@@ -657,17 +791,19 @@ export class SimulatedDeploy {
     const bucket = this.backendValue('global/backend.tfvars', 'bucket');
     if (
       !this.stack.probe([
-        'exec',
-        '-T',
-        'localstack',
-        'awslocal',
+        ...this.awslocal('localstack'),
         's3api',
         'head-bucket',
         '--bucket',
         bucket,
       ])
     ) {
-      this.exec('localstack', ['awslocal', 's3', 'mb', `s3://${bucket}`]);
+      this.stack.compose([
+        ...this.awslocal('localstack'),
+        's3',
+        'mb',
+        `s3://${bucket}`,
+      ]);
     }
   }
 
@@ -742,7 +878,7 @@ export class SimulatedDeploy {
    */
   applyAll(release) {
     for (const stack of SimulatedDeploy.SHARED_STACKS) {
-      this.planAndApply([stack], stack, this.stackVariables(stack));
+      this.planAndApply([stack], stack);
       if (stack === SimulatedDeploy.DATA_STACK) {
         this.bootstrapDatabases();
         this.expectReplica();
@@ -753,19 +889,6 @@ export class SimulatedDeploy {
       this.runTasks(service, release);
       this.applyService(service, release);
     }
-  }
-
-  /**
-   * The variables of a shared stack that differ from the dev values, from the `terraform` settings of runtime.json.
-   * @param {string} stack Stack folder.
-   * @returns {Record<string, string>} `TF_VAR_<name>` variables.
-   */
-  stackVariables(stack) {
-    return Object.fromEntries(
-      Object.entries(this.settings.terraform[stack] ?? {}).map(
-        ([name, value]) => [`TF_VAR_${name}`, value],
-      ),
-    );
   }
 
   /**
@@ -945,10 +1068,7 @@ export class SimulatedDeploy {
     const existing = this.runner.run(
       this.stack.engine.name(),
       this.stack.composeArgs([
-        'exec',
-        '-T',
-        'localstack',
-        'awslocal',
+        ...this.awslocal('localstack'),
         'lambda',
         'get-function-url-config',
         '--function-name',
@@ -965,10 +1085,7 @@ export class SimulatedDeploy {
         ? existing.stdout.trim()
         : this.stack
             .compose([
-              'exec',
-              '-T',
-              'localstack',
-              'awslocal',
+              ...this.awslocal('localstack'),
               'lambda',
               'create-function-url-config',
               '--function-name',
@@ -1021,7 +1138,7 @@ export class SimulatedDeploy {
     if (args[0] === 'service') {
       return this.serviceVariables(args[1], SimulatedDeploy.RELEASE);
     }
-    return args.length === 1 ? this.stackVariables(args[0]) : {};
+    return {};
   }
 
   /**
@@ -1258,6 +1375,7 @@ export class SimulatedDeploy {
       endpoints: this.endpoints,
       internalSecret: this.internalSecret,
       services: this.services,
+      accountId: this.accountId,
       database: this.outputs(
         SimulatedDeploy.DATA_STACK,
         SimulatedDeploy.DATA_STACK,
@@ -1278,11 +1396,10 @@ export class SimulatedDeploy {
     const result = this.runner.run(
       this.stack.engine.name(),
       this.stack.composeArgs([
-        'exec',
-        '-T',
-        this.endpoints.emulators[this.endpoints.emulatorOf('secretsmanager')]
-          .service,
-        'awslocal',
+        ...this.awslocal(
+          this.endpoints.emulators[this.endpoints.emulatorOf('secretsmanager')]
+            .service,
+        ),
         'secretsmanager',
         'get-secret-value',
         '--secret-id',
@@ -1437,12 +1554,28 @@ export class SimulatedDeploy {
       [],
       this.latticeProbeName(),
     );
+    this.startGateway();
+    for (const service of [...this.services, this.latticeProbeName()]) {
+      this.untilReady(service);
+    }
+  }
+
+  /**
+   * Starts the gateway that routes like the edge, in place of one that runs, so it resolves the containers that run
+   * now.
+   */
+  startGateway() {
     const config = this.writeGatewayConfig();
+    const name = `${SimulatedDeploy.PREFIX}-gateway`;
+    this.runner.run(this.stack.engine.name(), ['rm', '-f', name], {
+      cwd: this.root,
+      env: this.env,
+    });
     this.engine([
       'run',
       '-d',
       '--name',
-      `${SimulatedDeploy.PREFIX}-gateway`,
+      name,
       '--network',
       EmulatorStack.PROJECT,
       '--label',
@@ -1453,20 +1586,24 @@ export class SimulatedDeploy {
       `${config}:/etc/nginx/nginx.conf:ro`,
       SimulatedDeploy.GATEWAY_IMAGE,
     ]);
-    for (const service of [...this.services, this.latticeProbeName()]) {
-      this.until(
-        `${service} /health/ready`,
-        `${SimulatedDeploy.PREFIX}-${service}`,
-        () =>
-          this.probe([
-            'exec',
-            `${SimulatedDeploy.PREFIX}-${service}`,
-            'node',
-            '-e',
-            `fetch('${SimulatedDeploy.READY_URL}').then((r) => process.exit(r.status === 200 ? 0 : 1), () => process.exit(1))`,
-          ]),
-      );
-    }
+  }
+
+  /**
+   * Waits until the API in a container answers ready.
+   * @param {string} name Container name without the prefix.
+   * @throws Error carrying its last log lines when it never does.
+   */
+  untilReady(name) {
+    const container = `${SimulatedDeploy.PREFIX}-${name}`;
+    this.until(`${name} /health/ready`, container, () =>
+      this.probe([
+        'exec',
+        container,
+        'node',
+        '-e',
+        `fetch('${SimulatedDeploy.READY_URL}').then((r) => process.exit(r.status === 200 ? 0 : 1), () => process.exit(1))`,
+      ]),
+    );
   }
 
   /**
@@ -1608,8 +1745,8 @@ export class SimulatedDeploy {
       const secret = outputs.smoke_account_secret_arn?.value;
       if (secret) {
         this.account = JSON.stringify(new SmokeAccountGenerator().generate());
-        this.exec('localstack', [
-          'awslocal',
+        this.stack.compose([
+          ...this.awslocal('localstack'),
           'secretsmanager',
           'put-secret-value',
           '--secret-id',
@@ -1829,6 +1966,7 @@ export class SimulatedDeploy {
 
   /** Removes the containers and images of this deploy, then the emulator project with its volumes unless kept. */
   cleanUp() {
+    this.rehearsal?.cleanUp();
     this.stopServices();
     if (this.applied.length > 0 && this.keep) {
       this.log(
@@ -1870,7 +2008,7 @@ export class SimulatedDeploy {
       this.image(service, release),
     ]).trim();
     const digest = id.startsWith('sha256:') ? id : `sha256:${id}`;
-    return `000000000000.dkr.ecr.us-east-1.amazonaws.com/${SimulatedDeploy.PREFIX}-${service}@${digest}`;
+    return `${this.accountId}.dkr.ecr.us-east-1.amazonaws.com/${SimulatedDeploy.PREFIX}-${service}@${digest}`;
   }
 
   /**
@@ -1889,36 +2027,7 @@ export class SimulatedDeploy {
     ).artifacts_bucket.value;
     this.published ??= new Set();
     if (!this.published.has(key)) {
-      const name = `${service}-${release}`;
-      const zip = join(this.workDir, 'lambda', `${name}.zip`);
-      const files = join(this.workDir, 'lambda', name);
-      const container = `${SimulatedDeploy.PREFIX}-package-${name}`;
-      rmSync(files, { recursive: true, force: true });
-      mkdirSync(join(this.workDir, 'lambda'), { recursive: true });
-      this.engine([
-        'create',
-        '--name',
-        container,
-        this.image(service, release),
-      ]);
-      try {
-        this.engine(['cp', `${container}:${SimulatedDeploy.APP_DIR}`, files]);
-      } finally {
-        this.runner.run(this.stack.engine.name(), ['rm', '-f', container], {
-          cwd: this.root,
-          env: this.env,
-        });
-      }
-      rmSync(zip, { force: true });
-      this.must('python3', [
-        '-I',
-        '-m',
-        'zipfile',
-        '-c',
-        zip,
-        ...this.entries(files),
-      ]);
-      rmSync(files, { recursive: true, force: true });
+      const zip = this.packageZip(service, release);
       this.must('curl', [
         '-fsS',
         '-X',
@@ -1931,6 +2040,42 @@ export class SimulatedDeploy {
       this.published.add(key);
     }
     return { s3_bucket: this.artifactsBucket, s3_key: key };
+  }
+
+  /**
+   * Zips the Lambda package of a release: the bundles and production `node_modules` of its image, the same files the
+   * lambda stage of service.Dockerfile writes, with the files at the root of the zip.
+   * @param {string} service App name.
+   * @param {string} release `release` or `next`.
+   * @returns {string} Path of the zip, which the caller removes.
+   */
+  packageZip(service, release) {
+    const name = `${service}-${release}`;
+    const zip = join(this.workDir, 'lambda', `${name}.zip`);
+    const files = join(this.workDir, 'lambda', name);
+    const container = `${SimulatedDeploy.PREFIX}-package-${name}`;
+    rmSync(files, { recursive: true, force: true });
+    mkdirSync(join(this.workDir, 'lambda'), { recursive: true });
+    this.engine(['create', '--name', container, this.image(service, release)]);
+    try {
+      this.engine(['cp', `${container}:${SimulatedDeploy.APP_DIR}`, files]);
+    } finally {
+      this.runner.run(this.stack.engine.name(), ['rm', '-f', container], {
+        cwd: this.root,
+        env: this.env,
+      });
+    }
+    rmSync(zip, { force: true });
+    this.must('python3', [
+      '-I',
+      '-m',
+      'zipfile',
+      '-c',
+      zip,
+      ...this.entries(files),
+    ]);
+    rmSync(files, { recursive: true, force: true });
+    return zip;
   }
 
   /**
@@ -1973,7 +2118,7 @@ export class SimulatedDeploy {
       'init',
       '-input=false',
       '-reconfigure',
-      `-backend-config=${join(this.tfRoot, 'environments', SimulatedDeploy.ENVIRONMENT, values, 'backend.tfvars')}`,
+      `-backend-config=${join(this.tfRoot, 'environments', this.environment, values, 'backend.tfvars')}`,
     ]);
     return code;
   }
@@ -1989,7 +2134,7 @@ export class SimulatedDeploy {
       join(
         this.root,
         'backend/infra/terraform/environments',
-        SimulatedDeploy.ENVIRONMENT,
+        this.environment,
         file,
       ),
       'utf8',
@@ -2000,14 +2145,18 @@ export class SimulatedDeploy {
   }
 
   /**
-   * Runs `deploy-aws.sh` from the work tree with the emulator environment.
+   * Runs `deploy-aws.sh` from the work tree with the emulator environment, again when Terraform could not start a
+   * provider plugin in time, with the provider plugins shared through one cache.
    * @param {string[]} args Its arguments.
    * @param {Record<string, string>} variables Extra variables.
    */
   deployAws(args, variables) {
     mkdirSync(dirname(this.actionLog), { recursive: true });
+    mkdirSync(this.env.TF_PLUGIN_CACHE_DIR, { recursive: true });
     rmSync(this.actionLog, { force: true });
-    const result = this.runner.run(
+    const label = `deploy-aws.sh ${args.join(' ')}`;
+    const result = this.retry.run(
+      label,
       'bash',
       [join(this.root, SimulatedDeploy.DEPLOY_AWS), ...args],
       {
@@ -2023,9 +2172,7 @@ export class SimulatedDeploy {
     );
     this.recordCalls(args);
     if (result.status !== 0) {
-      throw new Error(
-        `deploy-aws.sh ${args.join(' ')} exited ${result.status}`,
-      );
+      throw new Error(TerraformPluginRetry.failure(label, result));
     }
   }
 
@@ -2124,6 +2271,24 @@ export class SimulatedDeploy {
         `psql ${database}: ${sql.slice(0, 120)} failed\n${result.stdout}${result.stderr}`,
       );
     }
+  }
+
+  /**
+   * The compose arguments that run `awslocal` in an emulator container as this emulated account.
+   * @param {string} service Compose service of the emulator.
+   * @returns {string[]} The arguments, before those of the AWS CLI.
+   */
+  awslocal(service) {
+    return [
+      'exec',
+      '-T',
+      '-e',
+      `AWS_ACCESS_KEY_ID=${this.accountId}`,
+      '-e',
+      `AWS_SECRET_ACCESS_KEY=${EmulatorEndpoints.CREDENTIAL}`,
+      service,
+      'awslocal',
+    ];
   }
 
   /**

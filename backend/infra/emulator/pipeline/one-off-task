@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Runs a one-off task of the staging rehearsal as a container on the emulator, in place of run-one-off-task.sh
+# (ONE_OFF_TASK in backend/infra/emulator/runtime.json). Same arguments: <task.json> <kind> <family> <image>.
+set -euo pipefail
+
+exec node "$(cd "$(dirname "${BASH_SOURCE[0]}")/../../scripts" && pwd)/emulator-pipeline-cli.mjs" one-off-task "$@"

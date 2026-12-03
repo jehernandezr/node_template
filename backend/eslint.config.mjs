@@ -302,6 +302,13 @@ export default [
     rules: { '@typescript-eslint/no-empty-function': 'off' },
   },
   {
+    files: ['apps/billing/src/modules/payments/**/__tests__/**/*.spec.ts'],
+    languageOptions: { parserOptions: { projectService: true } },
+    rules: {
+      'comments/require-public-jsdoc': ['error', { localClasses: 'Harness$' }],
+    },
+  },
+  {
     files: ['**/*.ts'],
     plugins: { guards: guardsPlugin },
     rules: {

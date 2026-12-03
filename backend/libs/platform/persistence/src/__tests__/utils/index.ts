@@ -13,3 +13,6 @@ export { TestDatabaseServer } from './test-database-server.js';
 export { IsolatedPostgresServer } from './isolated-postgres-server.js';
 export type { PostgresTestServers } from './postgres-test-servers.js';
 export { RecordingDatabaseTokenProvider } from './recording-database-token-provider.js';
+export { FakeDataSourceFactory } from './fake-data-source-factory.js';
+export { FakeInstanceEndpointResolver } from './fake-instance-endpoint-resolver.js';
+export { FixedPersistenceContextProvider } from './fixed-persistence-context-provider.js';

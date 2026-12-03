@@ -138,6 +138,11 @@ export class EmulatorEndpoints {
     elasticache: 'ELASTICACHE',
     rds: 'RDS',
     ecs: 'ECS',
+    ecr: 'ECR',
+    ec2: 'EC2',
+    elbv2: 'ELASTIC_LOAD_BALANCING_V2',
+    iam: 'IAM',
+    route53: 'ROUTE_53',
   };
 
   /**
@@ -189,8 +194,10 @@ export class EmulatorEndpoints {
 
   /**
    * The Terraform override file of a stack: every `aws` provider of the stack, the default one and each alias, with
-   * test credentials, no AWS validation, no default tags (see the alarms in `drift.json`) and every endpoint at its
-   * emulator; the S3 backend and the remote states it reads on LocalStack.
+   * no AWS validation, no default tags (see the alarms in `drift.json`) and every endpoint at its emulator; the S3
+   * backend and the remote states it reads on LocalStack. The credentials come from the environment of the command,
+   * whose access key names the emulated account (LocalStack takes a 12-digit access key as the account id), so one
+   * work tree serves every account.
    * @param {object} stack `aliases`, the provider aliases the stack declares; `ports`, the published ports by
    *   emulator; `readsRemoteState`, whether it defines `remote_state_config`.
    * @returns {string} HCL text.
@@ -205,8 +212,6 @@ export class EmulatorEndpoints {
       )
       .join('\n');
     const skips = [
-      `access_key                  = "${EmulatorEndpoints.CREDENTIAL}"`,
-      `secret_key                  = "${EmulatorEndpoints.CREDENTIAL}"`,
       'skip_credentials_validation = true',
       'skip_metadata_api_check     = true',
       'skip_requesting_account_id  = true',
@@ -264,11 +269,12 @@ export class EmulatorEndpoints {
    * `AWS_ENDPOINT_URL_<SERVICE>` per service, which the SDK reads by itself. No `AWS_ENDPOINT_URL`: the AWS adapter
    * would give that one endpoint to every client, and the services do not share one emulator.
    * @param {(emulator: string) => string} urlOf The URL of an emulator, from the host or from the network.
+   * @param {string} [accessKey] The access key, which names the emulated account; the default account by default.
    * @returns {Record<string, string>} Variables by name.
    */
-  sdkEnvironment(urlOf) {
+  sdkEnvironment(urlOf, accessKey = EmulatorEndpoints.CREDENTIAL) {
     return {
-      AWS_ACCESS_KEY_ID: EmulatorEndpoints.CREDENTIAL,
+      AWS_ACCESS_KEY_ID: accessKey,
       AWS_SECRET_ACCESS_KEY: EmulatorEndpoints.CREDENTIAL,
       ...Object.fromEntries(
         Object.entries(EmulatorEndpoints.SDK_SERVICE_NAMES).map(

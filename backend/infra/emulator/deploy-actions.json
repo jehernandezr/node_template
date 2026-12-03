@@ -825,6 +825,10 @@
       ],
       "reason": "The provider registers, reads, tags and deregisters the scalable target; the first one in an account creates the Application Auto Scaling service-linked role."
     },
+    "aws_budgets_budget": {
+      "actions": ["budgets:ModifyBudget", "budgets:ViewBudget"],
+      "reason": "The monthly budget of staging and prod, with its notifications and subscribers, which the emulator does not apply: budget/<name_prefix>-monthly."
+    },
     "aws_cloudfront_distribution": {
       "actions": [
         "acm:DescribeCertificate",

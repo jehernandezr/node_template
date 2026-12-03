@@ -13,9 +13,10 @@ class CommentRulesHarness {
   /**
    * Lists the message ids the comment rules report for a TypeScript snippet.
    * @param {string} code Source to lint.
+   * @param {object} [options] Options of comments/require-public-jsdoc.
    * @returns {string[]} The message id of each report, in order.
    */
-  reported(code) {
+  reported(code, options = {}) {
     return this.linter
       .verify(
         code,
@@ -26,7 +27,7 @@ class CommentRulesHarness {
             plugins: { comments: commentsPlugin },
             rules: {
               'comments/no-inline-comments': 'error',
-              'comments/require-public-jsdoc': 'error',
+              'comments/require-public-jsdoc': ['error', options],
             },
           },
         ],
@@ -99,6 +100,31 @@ describe('comments/require-public-jsdoc', () => {
         '/** What a tenant asked for. */\nexport interface Order {\n  /** Id of the tenant. */\n  readonly tenantId: string;\n  /** Last day the order can still be cancelled. */\n  readonly cancelBy: string;\n}\n',
       ),
       ['fieldRepeatsName'],
+    );
+  });
+});
+
+describe('comments/require-public-jsdoc with localClasses', () => {
+  const harnessClass =
+    'class NoticeHarness {\n  inTenant(fn: () => number): number {\n    return fn();\n  }\n}\n';
+
+  it('asks the methods of a local class whose name matches for a JSDoc', () => {
+    assert.deepEqual(
+      harness.reported(harnessClass, { localClasses: 'Harness$' }),
+      ['methodMissing'],
+    );
+  });
+
+  it('leaves local classes alone without the option', () => {
+    assert.deepEqual(harness.reported(harnessClass), []);
+  });
+
+  it('leaves a local class whose name does not match alone', () => {
+    assert.deepEqual(
+      harness.reported(harnessClass.replace('NoticeHarness', 'Notices'), {
+        localClasses: 'Harness$',
+      }),
+      [],
     );
   });
 });

@@ -146,7 +146,7 @@ Each microfrontend exports a `MicrofrontendManifest` from `shell_core` and follo
 final MicrofrontendManifest tasksManifest = MicrofrontendManifest(
   id: tasksId,
   platforms: {AppPlatform.web, AppPlatform.mobile},
-  access: tasksReadRule,
+  access: TasksAccess.read,
   modes: const {ShellMode.demo},
   menu: const [
     MenuEntry(

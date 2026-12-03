@@ -42,7 +42,10 @@ class ChargeHarness {
     return this.shards.scopes.inTenantShard(REQUEST.tenantId, fn);
   }
 
-  /** A service replica: its own use case over the same database and the same provider. */
+  /**
+   * A service replica: its own use case over the same database and the same provider.
+   * @returns The use case of that replica.
+   */
   replica(): ChargeInvoice {
     return new ChargeInvoice(
       this.provider,

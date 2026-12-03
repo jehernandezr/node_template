@@ -382,7 +382,7 @@ describe('deploy-environment.sh dry run', () => {
     assert.match(
       variables,
       new RegExp(
-        `^TF_VAR_image=123456789012\\.dkr\\.ecr\\.us-east-1\\.amazonaws\\.com/fixture-dev/fixture-fargate@${DIGEST}$`,
+        `^TF_VAR_image='123456789012\\.dkr\\.ecr\\.us-east-1\\.amazonaws\\.com/fixture-dev/fixture-fargate@${DIGEST}'$`,
         'm',
       ),
     );
@@ -668,6 +668,95 @@ describe('deploy-environment.sh dry run', () => {
       existsSync(plans)
         ? readdirSync(plans).filter((file) => file.endsWith('.tfplan'))
         : [],
+      [],
+    );
+  });
+});
+
+describe('deploy-environment.sh with the steps another runtime replaces', () => {
+  let deploy;
+  beforeEach(() => {
+    deploy = new FixtureDeploy();
+  });
+  afterEach(() => deploy.stubs.remove());
+
+  it('runs the one-off tasks, the stability check and the suite through the commands it is given', () => {
+    deploy.withDefaults().writePreview(deploy.allLabels());
+    const replacement = join(deploy.stubs.dir, 'bin', 'crane');
+
+    const { status, stderr, log } = deploy.run('deploy', {
+      EMULATOR_STATE_DIR: deploy.stubs.dir,
+      ONE_OFF_TASK: replacement,
+      SERVICE_STABLE: replacement,
+      SMOKE_BASE_URL: 'http://127.0.0.1:18580',
+    });
+
+    assert.equal(status, 0, stderr);
+    assertInOrder(log, [
+      /^> crane \S+fixture-mixed\.migrate\.json migrate fixture-dev-fixture-mixed-migrate \S+@sha256:a+$/,
+      /^\+ terraform \S+ apply .*services-fixture-mixed\.tfplan/,
+      /^> crane fixture-mixed \S+fixture-mixed\.base\.json$/,
+      /^> crane \S+fixture-mixed\.seed\.json seed fixture-dev-fixture-mixed-seed /,
+      /^\+ pnpm nx run deploy-smoke:run with SMOKE_BASE_URL=http:\/\/127\.0\.0\.1:18580 /,
+    ]);
+    assert.deepEqual(
+      log.filter((line) =>
+        /ecs (wait|register-task-definition|run-task)|elbv2|stacks\/edge output/.test(
+          line,
+        ),
+      ),
+      [],
+    );
+  });
+
+  it('refuses each replacement outside the emulator and inside GitHub Actions, before any plan', () => {
+    deploy.withDefaults().writePreview(deploy.allLabels());
+    const replacement = join(deploy.stubs.dir, 'bin', 'crane');
+    for (const name of ['ONE_OFF_TASK', 'SERVICE_STABLE', 'SMOKE_BASE_URL']) {
+      for (const runtime of [
+        {},
+        { EMULATOR_STATE_DIR: deploy.stubs.dir, GITHUB_ACTIONS: 'true' },
+      ]) {
+        const { status, stderr, log } = deploy.run('deploy', {
+          ...runtime,
+          [name]: replacement,
+        });
+
+        assert.equal(status, 2, `${name} ${JSON.stringify(runtime)}`);
+        assert.match(
+          stderr,
+          new RegExp(`${name} replaces a step of the real path`),
+        );
+        assert.deepEqual(
+          log.filter((line) => / (plan|apply) /.test(line)),
+          [],
+        );
+      }
+    }
+  });
+
+  it('runs the replacement stability check in a rollback too', () => {
+    deploy.withDefaults();
+    deploy.writePreview(SERVICES.map((service) => `services-${service}`));
+    const replacement = join(deploy.stubs.dir, 'bin', 'crane');
+
+    const { status, stderr, log } = deploy.run('rollback', {
+      EMULATOR_STATE_DIR: deploy.stubs.dir,
+      ONE_OFF_TASK: replacement,
+      SERVICE_STABLE: replacement,
+    });
+
+    assert.equal(status, 0, stderr);
+    for (const service of SERVICES) {
+      indexOf(
+        log,
+        new RegExp(`^> crane ${service} \\S+${service}\\.base\\.json$`),
+      );
+    }
+    assert.deepEqual(
+      log.filter((line) =>
+        /^> crane \S+\.json (migrate|seed|signing-keys) /.test(line),
+      ),
       [],
     );
   });

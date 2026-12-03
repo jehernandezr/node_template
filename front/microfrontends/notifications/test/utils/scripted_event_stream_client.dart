@@ -6,9 +6,16 @@ import 'package:http/http.dart' as http;
 /// One connection of [ScriptedEventStreamClient]: the server side of a
 /// `text/event-stream` that the test writes to and drops.
 final class ScriptedEventStream {
-  ScriptedEventStream._(this.statusCode, {this.answers = true});
+  ScriptedEventStream._(
+    this.statusCode, {
+    this.answers = true,
+    this.headersAfter = Duration.zero,
+  });
 
   final int statusCode;
+
+  /// How long the server takes to send the response headers.
+  final Duration headersAfter;
 
   /// Whether the server answers the request; one that does not leaves the
   /// client waiting for the headers.
@@ -79,6 +86,14 @@ final class ScriptedEventStreamClient extends http.BaseClient {
     return opened[count - 1];
   }
 
+  /// Scripts the next connection, answered with 200 once [headersAfter] has
+  /// passed.
+  ScriptedEventStream slowHeaders(Duration headersAfter) {
+    final stream = ScriptedEventStream._(200, headersAfter: headersAfter);
+    _pending.add(stream);
+    return stream;
+  }
+
   ScriptedEventStream _script(int statusCode) {
     final stream = ScriptedEventStream._(statusCode);
     _pending.add(stream);
@@ -95,7 +110,10 @@ final class ScriptedEventStreamClient extends http.BaseClient {
       stream.request = request;
       return Completer<http.StreamedResponse>().future;
     }
-    return Future.value(stream._response(request));
+    if (stream.headersAfter == Duration.zero) {
+      return Future.value(stream._response(request));
+    }
+    return Future.delayed(stream.headersAfter, () => stream._response(request));
   }
 
   @override
