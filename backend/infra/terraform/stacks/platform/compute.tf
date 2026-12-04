@@ -97,6 +97,7 @@ module "observability" {
   storage_force_destroy            = var.force_destroy_buckets
   permissions_boundary             = local.pipeline_boundary_arn
   internal_alb_certificate_arn     = local.internal_tls ? aws_acm_certificate_validation.internal["observability"].certificate_arn : null
+  internal_alb_https               = local.internal_tls
   public_hostname                  = local.observability_tls_host
 }
 

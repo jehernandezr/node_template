@@ -45,6 +45,12 @@ variable "internal_alb_certificate_arn" {
   default     = null
 }
 
+variable "internal_alb_https" {
+  description = "Whether the internal ALB listens on HTTPS with internal_alb_certificate_arn. Set it when the certificate is only known after apply, such as one created in the same plan. Null derives it from internal_alb_certificate_arn."
+  type        = bool
+  default     = null
+}
+
 variable "internal_alb_client_cidr_blocks" {
   description = "CIDRs that reach the internal ALB: services that send telemetry and machines that use the UI. Defaults to the VPC."
   type        = list(string)

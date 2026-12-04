@@ -19,6 +19,7 @@ Single-node OpenObserve on Fargate. It receives logs, metrics and traces over OT
 | `vpc_id`, `vpc_cidr`, `subnet_ids` | Private network.                                                                                                 |
 | `create_internal_alb`              | `true` creates an internal ALB. `false` requires `alb_listener_arn`, `alb_security_group_id` and `host_headers`. |
 | `internal_alb_certificate_arn`     | If null, the internal ALB serves HTTP on port 80 only inside the VPC.                                            |
+| `internal_alb_https`               | HTTPS on the internal ALB when the certificate is only known after apply. Null derives it from the certificate.  |
 | `root_user_email`                  | Root user.                                                                                                       |
 | `image`                            | Image pinned by version. Check the version before applying.                                                      |
 | `data_retention_days`              | Data retention (30 by default).                                                                                  |
