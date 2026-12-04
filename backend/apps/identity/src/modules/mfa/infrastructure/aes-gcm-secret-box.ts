@@ -9,8 +9,8 @@ import { IdentitySettings } from '../../../config/identity-settings.js';
 import { SecretBox } from '../domain/secret-box.js';
 
 /**
- * AES-256-GCM with `IDENTITY_DATA_KEY` and the owner as associated data: `v2.<iv>.<tag>.<ciphertext>` in base64url. A
- * secret sealed before the owner was bound (`<iv>.<tag>.<ciphertext>`) still opens without it.
+ * AES-256-GCM with `IDENTITY_DATA_KEY` and the owner as associated data: `v2.<iv>.<tag>.<ciphertext>` in base64url.
+ * Any other form is refused, since a secret sealed without its owner would open for any owner.
  */
 @Injectable()
 export class AesGcmSecretBox extends SecretBox {
@@ -42,18 +42,21 @@ export class AesGcmSecretBox extends SecretBox {
   }
 
   override open(sealed: string, owner: string): Buffer {
-    const parts = sealed.split('.');
-    const bound = parts[0] === AesGcmSecretBox.BOUND;
-    const [iv, tag, encrypted] = (bound ? parts.slice(1) : parts).map((part) =>
+    const [version, ...parts] = sealed.split('.');
+    const [iv, tag, encrypted] = parts.map((part) =>
       Buffer.from(part, 'base64url'),
     );
-    if (iv === undefined || tag === undefined || encrypted === undefined) {
+    if (
+      version !== AesGcmSecretBox.BOUND ||
+      parts.length !== 3 ||
+      iv === undefined ||
+      tag === undefined ||
+      encrypted === undefined
+    ) {
       throw new Error('Malformed sealed secret');
     }
     const decipher = createDecipheriv('aes-256-gcm', this.key, iv);
-    if (bound) {
-      decipher.setAAD(Buffer.from(owner, 'utf8'));
-    }
+    decipher.setAAD(Buffer.from(owner, 'utf8'));
     decipher.setAuthTag(tag);
     return Buffer.concat([decipher.update(encrypted), decipher.final()]);
   }

@@ -28,7 +28,7 @@ describe('AesGcmSecretBox', () => {
     expect(() => box().open(sealed, BEA)).toThrow();
   });
 
-  it('still opens a secret sealed before owners were bound', () => {
+  it('refuses a secret sealed without its owner, which would open for any owner', () => {
     const plain = randomBytes(20);
     const iv = randomBytes(12);
     const cipher = createCipheriv(
@@ -41,6 +41,6 @@ describe('AesGcmSecretBox', () => {
       .map((part) => part.toString('base64url'))
       .join('.');
 
-    expect(box().open(legacy, BEA)).toEqual(plain);
+    expect(() => box().open(legacy, BEA)).toThrow('Malformed sealed secret');
   });
 });

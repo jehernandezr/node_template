@@ -104,6 +104,8 @@ export class MfaRecoveryUseCase {
   /**
    * Confirms a recovery whose wait is over and opens the session. The pending sign-in is spent inside the transaction
    * that completes the recovery, so a request that spends it first leaves the recovery pending instead of burning it.
+   * The pending sign-in lives outside the database: when the update or the commit fails after it was spent, the
+   * recovery stays pending and the user signs in again to confirm it.
    * @param request Pending sign-in token, emailed token and an optional new device key.
    * @returns The open session.
    * @throws IdentityError `IDENTITY.MFA.TOKEN_INVALID` if the recovery is unknown, cancelled, expired or done.
