@@ -13,6 +13,7 @@ export class RecordingCatalogDataSource {
         this.modes.push(mode);
         return {
           manager: { findOneBy: () => Promise.resolve(null) },
+          connect: () => Promise.resolve(),
           release: () => Promise.resolve(),
         };
       },
