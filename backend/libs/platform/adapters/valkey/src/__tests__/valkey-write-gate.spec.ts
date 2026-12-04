@@ -8,6 +8,7 @@ import { ReplyErrors, ScriptedValkeyRunner } from './utils/index.js';
 
 const TENANT = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a01';
 const MOVE = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a02';
+const OTHER_MOVE = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a03';
 
 function gateOver(runner: ScriptedValkeyRunner): ValkeyWriteGate {
   return new ValkeyWriteGate(
@@ -52,17 +53,29 @@ describe('ValkeyWriteGate', () => {
     ).rejects.toThrow('Valkey command EXISTS failed');
   });
 
-  it('closes the gate with the move id only when no move holds it', async () => {
-    const runner = new ScriptedValkeyRunner('OK');
+  it('closes the gate with a script that keeps the move already holding it', async () => {
+    const runner = new ScriptedValkeyRunner(MOVE);
 
-    await gateOver(runner).close(TENANT, MOVE);
+    await expect(gateOver(runner).close(TENANT, MOVE)).resolves.toBe(true);
 
-    expect(runner.calls).toEqual([
-      ['SET', [`svc:tenant-write-gate:${TENANT}`, MOVE, 'NX']],
+    const [command, args] = runner.calls[0] ?? [];
+    expect(command).toBe('EVALSHA');
+    expect(args?.slice(1)).toEqual([
+      1,
+      `svc:tenant-write-gate:${TENANT}`,
+      MOVE,
+      '1',
     ]);
+    expect(runner.calls).toHaveLength(1);
   });
 
-  it('opens the gate with a compare-and-delete on the move id', async () => {
+  it('tells the caller that another move holds the gate', async () => {
+    const runner = new ScriptedValkeyRunner(OTHER_MOVE);
+
+    await expect(gateOver(runner).close(TENANT, MOVE)).resolves.toBe(false);
+  });
+
+  it('opens the gate with a compare-and-delete on the move id or the unowned value', async () => {
     const runner = new ScriptedValkeyRunner(0);
 
     await gateOver(runner).open(TENANT, MOVE);
@@ -73,6 +86,7 @@ describe('ValkeyWriteGate', () => {
       1,
       `svc:tenant-write-gate:${TENANT}`,
       MOVE,
+      '1',
     ]);
     expect(runner.calls).toHaveLength(1);
   });

@@ -72,12 +72,19 @@ export class TenantMoves {
    * Raises the fence, waits for in-flight work and verifies the copy.
    * @param move Tenant and move.
    * @returns The verification.
+   * @throws TenantMoveError `MoveInProgress` if another move of the tenant holds its write gate.
    * @throws TenantMoveError `TenantBusy` if, with the fence raised, the tenant has half-finished sagas on the source.
    * @throws TenantMoveError `VerificationFailed` if the target did not end up equal to the source.
    */
   async finalize(move: TenantMoveRef): Promise<TenantMoveVerification> {
     const transfer = await this.transferOf(move);
-    await this.gate.close(move.tenantId, move.moveId);
+    if (!(await this.gate.close(move.tenantId, move.moveId))) {
+      throw new TenantMoveError(
+        TenantMoveErrorCode.MoveInProgress,
+        'Another move of the tenant holds its write gate',
+        { tenantId: move.tenantId },
+      );
+    }
     await this.fence.raise(transfer.source, move.tenantId, move.moveId);
     await this.assertNoOpenWork(
       transfer,

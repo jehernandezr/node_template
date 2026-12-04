@@ -32,7 +32,9 @@ export function runTenantWriteGateContract(
     });
 
     it('closes only the tenant it is asked to close', async () => {
-      await gate.close(TestTenants.One, TestMoves.One);
+      await expect(gate.close(TestTenants.One, TestMoves.One)).resolves.toBe(
+        true,
+      );
 
       await expect(gate.isClosed(TestTenants.One)).resolves.toBe(true);
       await expect(gate.isClosed(TestTenants.Two)).resolves.toBe(false);
@@ -47,7 +49,9 @@ export function runTenantWriteGateContract(
 
     it('accepts closing and opening twice in a row', async () => {
       await gate.close(TestTenants.One, TestMoves.One);
-      await gate.close(TestTenants.One, TestMoves.One);
+      await expect(gate.close(TestTenants.One, TestMoves.One)).resolves.toBe(
+        true,
+      );
       await expect(gate.isClosed(TestTenants.One)).resolves.toBe(true);
 
       await gate.open(TestTenants.One, TestMoves.One);
@@ -56,9 +60,11 @@ export function runTenantWriteGateContract(
     });
 
     if (subject.recordsMove !== false) {
-      it('stays closed when another move asks to open it', async () => {
+      it('tells another move that it does not hold the gate, and stays closed when that move asks to open it', async () => {
         await gate.close(TestTenants.One, TestMoves.One);
-        await gate.close(TestTenants.One, TestMoves.Two);
+        await expect(gate.close(TestTenants.One, TestMoves.Two)).resolves.toBe(
+          false,
+        );
         await gate.open(TestTenants.One, TestMoves.Two);
 
         await expect(gate.isClosed(TestTenants.One)).resolves.toBe(true);

@@ -35,12 +35,13 @@ export class DirectoryWriteGate extends TenantWriteGate {
     }
   }
 
-  override async close(tenantId: string): Promise<void> {
+  override async close(tenantId: string): Promise<boolean> {
     await this.transition.apply(tenantId, (current) =>
       current.status === TenantStatus.Migrating
         ? undefined
         : { status: TenantStatus.Migrating },
     );
+    return true;
   }
 
   override async open(tenantId: string): Promise<void> {
