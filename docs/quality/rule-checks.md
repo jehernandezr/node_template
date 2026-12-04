@@ -10,7 +10,7 @@ Retired ids: none.
 
 The number of `review only` rows only falls. `rule-checks.test.mjs` fails when it differs from the ceiling below, so a row that becomes `review only` needs a check first, and a row that gets a check lowers the ceiling in the same change; `baselines.test.mjs` fails when the ceiling rises above the one of the fork point.
 
-Review-only ceiling: 504.
+Review-only ceiling: 503.
 
 Where the checks run:
 
@@ -451,21 +451,21 @@ Where the checks run:
 
 ## front-accessibility
 
-| Id                       | Rule                                                                                                                         | Check       |
-| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------- | ----------- |
-| `front-accessibility.1`  | **Actions:** never a bare `GestureDetector` as a button. Use `AppButton`, `FilledButton`, `TextButton`, `IconButton` or …    | review only |
-| `front-accessibility.2`  | **Accessible name:** an icon-only button has a `tooltip` (which also serves as its label) …                                  | review only |
-| `front-accessibility.3`  | **Touch target size:** the theme sets a minimum height and width of 48 on …                                                  | review only |
-| `front-accessibility.4`  | **Contrast:** 4.5:1 for text and 3:1 for large text and control borders. Colors come …                                       | review only |
-| `front-accessibility.5`  | **Color is not the only channel:** a state (error, done) also has an icon …                                                  | review only |
-| `front-accessibility.6`  | **Text scale:** no fixed-height `SizedBox` or `Container` around `Text`; use `ConstrainedBox(minHeight:)`. Do not clamp …    | review only |
-| `front-accessibility.7`  | **Focus and keyboard:** everything actionable is reachable with Tab and activated with Enter or …                            | review only |
-| `front-accessibility.8`  | **Dragging:** every drag gesture (`Dismissible`, reordering) has an equivalent button on the same screen.                    | review only |
-| `front-accessibility.9`  | **Async changes:** `AsyncValueView` already announces loading and errors: `LoadingView` is a `Semantics` with `liveRegion` … | review only |
-| `front-accessibility.10` | **Motion:** a non-essential animation is skipped with `MediaQuery.disableAnimationsOf(context)`.                             | review only |
-| `front-accessibility.11` | **Groups:** `MergeSemantics` only for a static label and value pair. Never `ExcludeSemantics` over something …               | review only |
-| `front-accessibility.12` | **Headings:** the `AppPage` title goes in an `AppBar`, which already exposes it as a …                                       | review only |
-| `front-accessibility.13` | **Forms:** every field has a `labelText` (not just `hintText`), and the validation error is …                                | review only |
+| Id                       | Rule                                                                                                                         | Check                                                                                  |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| `front-accessibility.1`  | **Actions:** never a bare `GestureDetector` as a button. Use `AppButton`, `FilledButton`, `TextButton`, `IconButton` or …    | review only                                                                            |
+| `front-accessibility.2`  | **Accessible name:** an icon-only button has a `tooltip` (which also serves as its label) …                                  | front `icon-button-tooltip` (icon buttons); images and `Semantics` labels are reviewed |
+| `front-accessibility.3`  | **Touch target size:** the theme sets a minimum height and width of 48 on …                                                  | review only                                                                            |
+| `front-accessibility.4`  | **Contrast:** 4.5:1 for text and 3:1 for large text and control borders. Colors come …                                       | review only                                                                            |
+| `front-accessibility.5`  | **Color is not the only channel:** a state (error, done) also has an icon …                                                  | review only                                                                            |
+| `front-accessibility.6`  | **Text scale:** no fixed-height `SizedBox` or `Container` around `Text`; use `ConstrainedBox(minHeight:)`. Do not clamp …    | review only                                                                            |
+| `front-accessibility.7`  | **Focus and keyboard:** everything actionable is reachable with Tab and activated with Enter or …                            | review only                                                                            |
+| `front-accessibility.8`  | **Dragging:** every drag gesture (`Dismissible`, reordering) has an equivalent button on the same screen.                    | review only                                                                            |
+| `front-accessibility.9`  | **Async changes:** `AsyncValueView` already announces loading and errors: `LoadingView` is a `Semantics` with `liveRegion` … | review only                                                                            |
+| `front-accessibility.10` | **Motion:** a non-essential animation is skipped with `MediaQuery.disableAnimationsOf(context)`.                             | review only                                                                            |
+| `front-accessibility.11` | **Groups:** `MergeSemantics` only for a static label and value pair. Never `ExcludeSemantics` over something …               | review only                                                                            |
+| `front-accessibility.12` | **Headings:** the `AppPage` title goes in an `AppBar`, which already exposes it as a …                                       | review only                                                                            |
+| `front-accessibility.13` | **Forms:** every field has a `labelText` (not just `hintText`), and the validation error is …                                | review only                                                                            |
 
 ## front-adaptive-layout
 

@@ -110,6 +110,31 @@ void main() {
       );
     });
 
+    testWidgets('announces a live arrival through a live region on the newest '
+        'item', (tester) async {
+      final handle = tester.ensureSemantics();
+      final repo = FakeNotificationsRepository(
+        seed: [NotificationFixtures.item('a')],
+      );
+      addTearDown(repo.dispose);
+
+      await _pumpInbox(tester, repo);
+      await tester.pumpAndSettle();
+      repo.push(NotificationFixtures.item('live'));
+      await tester.pump();
+      await tester.pump();
+
+      expect(
+        tester.getSemantics(find.byKey(const ValueKey('notification-live'))),
+        isSemantics(isLiveRegion: true),
+      );
+      expect(
+        tester.getSemantics(find.byKey(const ValueKey('notification-a'))),
+        isNot(isSemantics(isLiveRegion: true)),
+      );
+      handle.dispose();
+    });
+
     testWidgets('tapping an unread item marks it as read', (tester) async {
       final repo = FakeNotificationsRepository(
         seed: [NotificationFixtures.item('a')],

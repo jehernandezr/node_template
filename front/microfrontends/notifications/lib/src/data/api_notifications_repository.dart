@@ -74,7 +74,7 @@ final class ApiNotificationsRepository implements NotificationsRepository {
                   counts.add(count);
                 case StreamDisconnected():
                   unawaited(readCount());
-                case NotificationArrived():
+                case NotificationArrived() || StreamSessionEnded():
                   break;
               }
             }, onDone: () => unawaited(counts.close())),

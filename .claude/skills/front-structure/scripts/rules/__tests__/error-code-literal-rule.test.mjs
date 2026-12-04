@@ -21,6 +21,7 @@ describe('ErrorCodeLiteralRule', () => {
       'abstract final class A {',
       "  static const String quota = 'BILLING.QUOTA.EXCEEDED';",
       '  static const String other = "PLATFORM.SHARDING.TENANT_MIGRATING";',
+      "  static const String short = 'STORAGE.TIMEOUT';",
       '}',
     ].join('\n');
     const violations = rule.check(file, text);
@@ -29,6 +30,7 @@ describe('ErrorCodeLiteralRule', () => {
       [
         [RuleId.ERROR_CODE_LITERAL, 2],
         [RuleId.ERROR_CODE_LITERAL, 3],
+        [RuleId.ERROR_CODE_LITERAL, 4],
       ],
     );
   });

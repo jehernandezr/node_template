@@ -9,7 +9,9 @@ import '../shared/types/types.dart';
 import 'inbox_controller.dart';
 
 /// Inbox: unread and read notifications, marked on tap, with live arrivals on
-/// top. The screen only builds the view; [InboxController] holds the state.
+/// top. The newest item is a live region, so a screen reader announces an
+/// arrival. The screen only builds the view; [InboxController] holds the
+/// state.
 class NotificationsInboxScreen extends StatelessWidget {
   /// Inbox backed by [repository].
   const NotificationsInboxScreen({super.key, required this.repository});
@@ -94,21 +96,25 @@ final class _InboxList extends StatelessWidget {
       separatorBuilder: (context, index) => const Divider(height: 1),
       itemBuilder: (context, index) {
         final notification = items[index];
-        return ListTile(
+        return Semantics(
           key: ValueKey('notification-${notification.id}'),
-          leading: Icon(_iconFor(notification.type)),
-          title: Text(
-            notification.title,
-            style: notification.read
-                ? null
-                : const TextStyle(fontWeight: FontWeight.w700),
+          container: true,
+          liveRegion: index == 0,
+          child: ListTile(
+            leading: Icon(_iconFor(notification.type)),
+            title: Text(
+              notification.title,
+              style: notification.read
+                  ? null
+                  : const TextStyle(fontWeight: FontWeight.w700),
+            ),
+            subtitle: Text(notification.body),
+            trailing: Text(
+              notification.read ? l10n.readLabel : l10n.unreadLabel,
+              style: theme.textTheme.labelSmall,
+            ),
+            onTap: () => onOpen(notification),
           ),
-          subtitle: Text(notification.body),
-          trailing: Text(
-            notification.read ? l10n.readLabel : l10n.unreadLabel,
-            style: theme.textTheme.labelSmall,
-          ),
-          onTap: () => onOpen(notification),
         );
       },
     );

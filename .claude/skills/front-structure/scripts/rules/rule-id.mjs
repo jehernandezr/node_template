@@ -22,4 +22,5 @@ export class RuleId {
   static ANDROID_RELEASE_SIGNING = 'android-release-signing';
   static ERROR_CODE_LITERAL = 'error-code-literal';
   static TOP_LEVEL_ACCESS_RULE = 'top-level-access-rule';
+  static ICON_BUTTON_TOOLTIP = 'icon-button-tooltip';
 }

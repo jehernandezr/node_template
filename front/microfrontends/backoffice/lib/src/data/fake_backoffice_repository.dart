@@ -377,7 +377,7 @@ final List<Saga> _seedSagas = [
         operation: 'DeleteFiles',
         direction: SagaDirection.forward,
         status: SagaStepStatus.failed,
-        errorCode: 'STORAGE.TIMEOUT',
+        errorCode: PlatformErrorCode.resilienceTimeout.code,
       ),
       SagaStep(
         order: 3,

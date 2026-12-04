@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:api/api.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mf_notifications/src/data/notifications_stream.dart';
 import 'package:mf_notifications/src/data/sse_notifications_stream.dart';
@@ -100,6 +101,83 @@ void main() {
 
     expect(frames.whereType<StreamDisconnected>(), hasLength(2));
     expect(arrived(), [NotificationFixtures.id(5)]);
+  });
+
+  group('a refused session', () {
+    late SseNotificationsStream refreshing;
+    late List<NotificationFrame> seen;
+    late String token;
+    late int refreshes;
+
+    setUp(() {
+      token = 'expired-session';
+      refreshes = 0;
+      seen = [];
+      refreshing = SseNotificationsStream(
+        client: ApiClient(
+          transport: ScriptedTransport(),
+          baseUri: ScriptedApi.baseUri,
+          accessToken: () async => token,
+          sessionRefresh: SessionRefreshPolicy(
+            appliesTo: (_) => true,
+            refresh: () async {
+              refreshes++;
+              token = 'renewed-session';
+            },
+          ),
+        ),
+        httpClient: server,
+        reconnectDelay: Duration.zero,
+        maxReconnectDelay: Duration.zero,
+      );
+    });
+
+    tearDown(() => refreshing.close());
+
+    test('refreshes the session once on 401 and reconnects with the new '
+        'token', () async {
+      server.refusal(401);
+      final second = server.connection();
+      refreshing.frames.listen(seen.add);
+
+      await server.opening(2);
+
+      expect(refreshes, 1);
+      expect(
+        second.request!.headers['authorization'],
+        'Bearer renewed-session',
+      );
+      expect(seen.whereType<StreamSessionEnded>(), isEmpty);
+    });
+
+    test('stops on a second 401 and reports the session ended', () async {
+      server
+        ..refusal(401)
+        ..refusal(401)
+        ..connection();
+      refreshing.frames.listen(seen.add);
+
+      await server.opening(2);
+      await pumpEventQueue();
+
+      expect(refreshes, 1);
+      expect(server.opened, hasLength(2));
+      expect(seen.whereType<StreamSessionEnded>(), hasLength(1));
+    });
+
+    test('stops at once on 403 without refreshing', () async {
+      server
+        ..refusal(403)
+        ..connection();
+      refreshing.frames.listen(seen.add);
+
+      await server.opening(1);
+      await pumpEventQueue();
+
+      expect(refreshes, 0);
+      expect(server.opened, hasLength(1));
+      expect(seen.whereType<StreamSessionEnded>(), hasLength(1));
+    });
   });
 
   test('stops reconnecting once the session is closed', () async {

@@ -23,6 +23,9 @@ import 'server_sent_event_reader.dart';
 /// A `session-closed` frame ends the reconnections: that session is over.
 /// [idleTimeout] without a line, the heartbeat included, also counts as a
 /// drop, so a half-open connection that never closes still reconnects.
+/// A 401 refreshes the session once through the `sessionRefresh` of the
+/// [ApiClient] and reconnects at once with the new token; a second 401 in a
+/// row, or a 403, emits [StreamSessionEnded] and stops reconnecting.
 final class SseNotificationsStream implements NotificationsStream {
   /// Stream of notifications over server-sent events that reconnects on its own.
   SseNotificationsStream({
@@ -56,6 +59,7 @@ final class SseNotificationsStream implements NotificationsStream {
   bool _started = false;
   bool _closed = false;
   bool _sessionClosed = false;
+  bool _refreshed = false;
   Timer? _reconnect;
   Timer? _idle;
   StreamSubscription<String>? _lines;
@@ -92,8 +96,10 @@ final class SseNotificationsStream implements NotificationsStream {
       final response = await _send(await _request());
       if (response.statusCode != 200 || _closed) {
         unawaited(response.stream.listen(null).cancel());
+        if (!_closed && await _refusedSession(response.statusCode)) return;
       } else {
         _delay = reconnectDelay;
+        _refreshed = false;
         await _watch(response.stream, reader);
       }
     } on Exception {
@@ -102,6 +108,36 @@ final class SseNotificationsStream implements NotificationsStream {
     }
     _retryAfterDrop(reader);
   }
+
+  /// Handles a refusal of the session: true when the stream reconnected at
+  /// once after a refresh, or ended. Any other status is retried as a drop.
+  Future<bool> _refusedSession(int status) async {
+    final refresh = _client.sessionRefresh;
+    if (status == _unauthorized && !_refreshed && refresh != null) {
+      _refreshed = true;
+      try {
+        await refresh.refresh();
+      } on Exception {
+        _endSession();
+        return true;
+      }
+      if (!_closed) unawaited(_connectAndWatch());
+      return true;
+    }
+    if (status == _unauthorized || status == _forbidden) {
+      _endSession();
+      return true;
+    }
+    return false;
+  }
+
+  void _endSession() {
+    _sessionClosed = true;
+    if (!_closed) _frames.add(const StreamSessionEnded());
+  }
+
+  static const _unauthorized = 401;
+  static const _forbidden = 403;
 
   /// Waits [idleTimeout] for the headers. A response that arrives later is
   /// released unread, and the wait ends as a dropped connection.

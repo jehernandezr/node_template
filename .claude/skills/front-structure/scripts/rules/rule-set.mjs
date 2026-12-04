@@ -3,6 +3,7 @@ import { AndroidReleaseSigningRule } from './android-release-signing-rule.mjs';
 import { CatchWithoutOnRule } from './catch-without-on-rule.mjs';
 import { DatetimeNowRule } from './datetime-now-rule.mjs';
 import { ErrorCodeLiteralRule } from './error-code-literal-rule.mjs';
+import { IconButtonTooltipRule } from './icon-button-tooltip-rule.mjs';
 import { FlutterTestImportRule } from './flutter-test-import-rule.mjs';
 import { HardcodedColorRule } from './hardcoded-color-rule.mjs';
 import { InlineCommentRule } from './inline-comment-rule.mjs';
@@ -47,6 +48,7 @@ export class RuleSet {
       new AndroidReleaseSigningRule(),
       new ErrorCodeLiteralRule(),
       new TopLevelAccessRuleRule(),
+      new IconButtonTooltipRule(),
     ];
   }
 }
