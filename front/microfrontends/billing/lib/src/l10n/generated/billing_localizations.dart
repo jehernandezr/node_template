@@ -234,6 +234,24 @@ abstract class BillingLocalizations {
   /// **'Uso medido'**
   String get usageCharge;
 
+  /// No description provided for @invoiceLinePlan.
+  ///
+  /// In es, this message translates to:
+  /// **'Plan {planName}'**
+  String invoiceLinePlan(String planName);
+
+  /// No description provided for @invoiceLinePlanChange.
+  ///
+  /// In es, this message translates to:
+  /// **'Ajuste por cambio de plan'**
+  String get invoiceLinePlanChange;
+
+  /// No description provided for @invoiceLineUsage.
+  ///
+  /// In es, this message translates to:
+  /// **'{metric}: {quantity} unidades'**
+  String invoiceLineUsage(String metric, String quantity);
+
   /// No description provided for @download.
   ///
   /// In es, this message translates to:

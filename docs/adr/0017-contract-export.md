@@ -4,6 +4,7 @@
 - Date: 2026-11-12
 - Revision: 2026-11-14 (`@Operation` and `OperationContract` were retired; OpenAPI comes from `contract.json` in F11, without `@nestjs/swagger`, per decision 4 of the F4 design)
 - Revision: 2026-11-14 (moves to Accepted: the export, `contracts_gen` and their checks are implemented and run in the `contracts` CI job)
+- Revision: 2026-12-04 (`contracts_gen` generates a union on a constant property as a sealed class; [2026-12-03 verdict](../audits/2026-12-03-architecture-verdict.md), N-27; built by [correction cycle D5](../plan/f12-infra-and-deployment.md#correction-cycles-2026-12-03-verdict))
 
 ## Context
 
@@ -87,7 +88,7 @@ The next step is to see the `contracts` job green in GitHub Actions when this br
 
 ### Costs
 
-- The generator supports a subset of JSON Schema: objects, arrays, strings with length, pattern and format (`uuid`, `email`, `date-time`), numbers with bounds, enums, `const` and `X | null`. A schema with `oneOf`, `allOf` or `additionalProperties` as a schema fails to generate and has to be modeled another way.
+- The generator supports a subset of JSON Schema: objects, arrays, strings with length, pattern and format (`uuid`, `email`, `date-time`), numbers with bounds, enums, `const` and `X | null`, and a named `oneOf` of objects of the same service that share a required `const` property, such as a `z.discriminatedUnion`. That union becomes a sealed class with one subclass per option, read by the value of that property, and a validator that dispatches on it and answers an unknown value with `PLATFORM.VALIDATION.INVALID_INPUT` on that property, as the server does. Any other `oneOf`, `allOf` or `additionalProperties` as a schema fails to generate and has to be modeled another way.
 - zod patterns are used as is in Dart `RegExp`; a pattern that depends on a JavaScript flag would have to be declared explicitly.
 - Type names are global in Dart: two services cannot export the same name, and a contract name must not clash with microfrontend classes (that is why the amount is called `MoneyAmount`).
 - Each new service is registered by hand in `backend/tools/contracts-export/src/registry.ts`; `check` reminds you.

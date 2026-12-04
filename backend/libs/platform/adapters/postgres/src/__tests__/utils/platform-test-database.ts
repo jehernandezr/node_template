@@ -1,5 +1,9 @@
-import { ShardedTestDatabase } from '@platform/persistence/test-utils';
-import { PersistenceFeature } from '@platform/persistence';
+import { InMemoryMetrics } from '@platform/observability/test-utils';
+import {
+  RecordingLogger,
+  ShardedTestDatabase,
+} from '@platform/persistence/test-utils';
+import { PersistenceFeature, ReplicaRunners } from '@platform/persistence';
 import { ShardKey } from '@platform/sharding';
 import { CatalogEntityManagers } from '../../database/catalog-entity-managers.js';
 import { PlatformEntityManagers } from '../../database/platform-entity-managers.js';
@@ -61,7 +65,10 @@ export class PlatformTestDatabase {
       this.db.acrossShards,
       this.feature,
     );
-    this.catalogManagers = new CatalogEntityManagers(this.db.catalog);
+    this.catalogManagers = new CatalogEntityManagers(
+      this.db.catalog,
+      new ReplicaRunners(new InMemoryMetrics(), new RecordingLogger()),
+    );
   }
 
   async stop(): Promise<void> {

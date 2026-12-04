@@ -1,5 +1,5 @@
 import type { Clock } from '@platform/kernel';
-import type { AlarmMetric } from './alarm-metric.enum.js';
+import type { AlarmDimension, AlarmMetric } from './alarm-metric.enum.js';
 import { AlarmMetricsPort } from './alarm-metrics.port.js';
 
 /**
@@ -29,10 +29,17 @@ export class EmbeddedAlarmMetrics extends AlarmMetricsPort {
   }
 
   /**
-   * Writes one embedded metric format line that adds one to the counter.
+   * Writes one embedded metric format line that adds one to the counter, by service and, with extra dimensions, also
+   * by service and those dimensions.
    * @param metric Counter to add to.
+   * @param dimensions Values of the extra dimensions.
    */
-  override count(metric: AlarmMetric): void {
+  override count(
+    metric: AlarmMetric,
+    dimensions: Readonly<Partial<Record<AlarmDimension, string>>> = {},
+  ): void {
+    const extra = Object.keys(dimensions);
+    const service = EmbeddedAlarmMetrics.SERVICE_DIMENSION;
     this.stream.write(
       `${JSON.stringify({
         _aws: {
@@ -40,12 +47,16 @@ export class EmbeddedAlarmMetrics extends AlarmMetricsPort {
           CloudWatchMetrics: [
             {
               Namespace: EmbeddedAlarmMetrics.NAMESPACE,
-              Dimensions: [[EmbeddedAlarmMetrics.SERVICE_DIMENSION]],
+              Dimensions:
+                extra.length === 0
+                  ? [[service]]
+                  : [[service], [service, ...extra]],
               Metrics: [{ Name: metric, Unit: EmbeddedAlarmMetrics.UNIT }],
             },
           ],
         },
-        [EmbeddedAlarmMetrics.SERVICE_DIMENSION]: this.service,
+        [service]: this.service,
+        ...dimensions,
         [metric]: 1,
       })}\n`,
     );

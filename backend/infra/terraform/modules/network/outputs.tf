@@ -52,3 +52,8 @@ output "flow_logs_kms_key_arn" {
   description = "ARN of the flow logs KMS key."
   value       = module.flow_logs_kms.arn
 }
+
+output "role_permissions_boundaries" {
+  description = "Permissions boundary of each IAM role the module creates, by role name."
+  value       = { (aws_iam_role.flow_logs.name) = aws_iam_role.flow_logs.permissions_boundary }
+}

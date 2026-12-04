@@ -3,6 +3,7 @@
 - Status: Accepted
 - Date: 2026-11-25
 - Revision: 2026-11-30 (password change, recovery start and passkey failures; [2026-11-29 verdict](../audits/2026-11-29-architecture-verdict.md), I-04 and O-13; built by [correction cycle C6](../plan/f12-infra-and-deployment.md#correction-cycles-2026-11-29-verdict))
+- Revision: 2026-12-03 (the per-user cap spends before every comparison; [2026-12-03 verdict](../audits/2026-12-03-architecture-verdict.md), N-06; built by [correction cycle D4](../plan/f12-infra-and-deployment.md#correction-cycles-2026-12-03-verdict))
 - Related: [ADR 0005](0005-authentication-sessions-jwt.md), [ADR 0006](0006-mfa-registered-device-passkeys.md), [ADR 0022](0022-token-verification-shared-revocation-state.md), [ADR 0031](0031-reports-billing-identity-sagas.md)
 - Amends: ADR 0031 on the deletion of the last owner of a tenant
 
@@ -26,6 +27,7 @@ The general review of 2026-11-24 found ways around the second factor and the per
 - A sign-in recognizes a device only from an ES256 signature of its key over the route, the public device id, a timestamp, a single-use nonce and a value of the request (the email, or the WebAuthn challenge id). The contract replaces the bare `deviceId` with `device: DeviceSignatureFields` in `SignInRequest` and `PasskeySignInVerifyRequest`. A proof that does not verify is not an error: the device is unknown and a second factor is asked.
 - One factor never counts twice: the factor of the first step is never offered as the second one, and a passkey used as a second factor or for step-up must verify the user. A passkey step-up completes only for the session that started it, and a deleted account cannot sign in with a passkey.
 - Wrong second-factor codes count per user across challenges (ten in fifteen minutes). Step-up, invitations, email change and tenant creation use the sensitive rate limit tier.
+- The per-user cap spends one unit before the code or the password is compared, on every path (challenge, step-up and password change), so concurrent wrong attempts never compare more than ten.
 - Changing the password uses the sensitive tier and its wrong current passwords count in the per-user cap of the second factor. A user has one pending recovery; a second request answers the same and sends no email. A failed passkey assertion is not counted: it is a signature over a single-use challenge, not a guess.
 - A recovery without a device expires three days after it becomes available, is cancelled when the user proves a second factor, doubles its wait at most twice, and spends the pending sign-in once.
 

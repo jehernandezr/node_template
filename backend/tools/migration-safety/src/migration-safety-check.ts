@@ -7,7 +7,8 @@ import type { ReviewedTightenings } from './reviewed-tightenings.js';
 /**
  * Expand and contract for migrations: a destructive statement, or a tightening of a table that already exists, in
  * `up` is allowed only in a class that declares `readonly phase = MigrationPhase.Contract`, released once no deployed
- * code uses the old shape. The tightenings of a reviewed class are the one exception.
+ * code uses the old shape. The tightenings of a reviewed class are the one exception. In any phase, an index built
+ * `CONCURRENTLY IF NOT EXISTS` is rejected: it would keep the invalid index a failed concurrent build leaves behind.
  */
 export class MigrationSafetyCheck {
   constructor(
@@ -19,10 +20,30 @@ export class MigrationSafetyCheck {
   /**
    * Checks every migration class of the given files.
    * @param sources Migration source files.
-   * @returns One line per class that runs a destructive or tightening statement outside a contraction; empty when all
-   *   are safe.
+   * @returns One line per class that runs a destructive or tightening statement outside a contraction, and one per
+   *   class that builds an index `CONCURRENTLY IF NOT EXISTS`; empty when all are safe.
    */
   check(sources: readonly MigrationSource[]): string[] {
+    return [...this.phaseViolations(sources), ...this.reusedIndexes(sources)];
+  }
+
+  private reusedIndexes(sources: readonly MigrationSource[]): string[] {
+    return sources.flatMap((source) =>
+      this.scanner
+        .scan(source.path, source.text)
+        .filter((migration) =>
+          migration.upSql.some((sql) =>
+            this.detector.reusesConcurrentIndex(sql),
+          ),
+        )
+        .map(
+          (migration) =>
+            `${source.path}: ${migration.className} builds an index CONCURRENTLY IF NOT EXISTS in up(), which keeps the invalid index of a failed build; drop it with DROP INDEX CONCURRENTLY IF EXISTS first`,
+        ),
+    );
+  }
+
+  private phaseViolations(sources: readonly MigrationSource[]): string[] {
     return sources.flatMap((source) =>
       this.scanner
         .scan(source.path, source.text)

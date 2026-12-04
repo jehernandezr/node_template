@@ -133,4 +133,52 @@ describe('trivy:ignore in the Terraform', () => {
       );
     }
   });
+
+  it('allows a public load balancer only through a module call that admits no address range', () => {
+    const exposed = ignores.filter((ignore) => ignore.check === 'AVD-AWS-0053');
+    assert.ok(exposed.length > 0);
+    for (const ignore of exposed) {
+      assert.match(
+        ignore.block,
+        /^resource "aws_lb"/,
+        `${ignore.file}: AVD-AWS-0053 covers a load balancer`,
+      );
+    }
+    const modules = new Set(
+      exposed.map((ignore) => ignore.file.split('/').slice(0, 2).join('/')),
+    );
+    const calls = new TrivyIgnores(TERRAFORM)
+      .files(join(TERRAFORM, 'stacks'))
+      .flatMap((file) =>
+        [
+          ...readFileSync(file, 'utf8').matchAll(
+            /^module "(\w+)" \{\n([\s\S]*?)^\}/gm,
+          ),
+        ]
+          .filter(([, , body]) =>
+            [...modules].some((module) =>
+              new RegExp(`source\\s+=\\s+"\\.\\./\\.\\./${module}"`).test(body),
+            ),
+          )
+          .map(([, name, body]) => ({
+            name: `${relative(TERRAFORM, file)} ${name}`,
+            body,
+          })),
+      );
+
+    assert.ok(calls.length >= 2);
+    assert.deepEqual(
+      calls
+        .filter(
+          ({ body }) =>
+            !/^\s+internal\s+=\s+true$/m.test(body) &&
+            !(
+              /^\s+ingress_cidr_blocks\s+=\s+\[\]$/m.test(body) &&
+              /^\s+ingress_ipv6_cidr_blocks\s+=\s+\[\]$/m.test(body)
+            ),
+        )
+        .map(({ name }) => name),
+      [],
+    );
+  });
 });

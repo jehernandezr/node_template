@@ -6,6 +6,7 @@ import {
   ReportType,
 } from '@contracts/reports';
 import {
+  ExpiringRunsMaintenance,
   RunsHarness,
   StalledRunsMaintenance,
 } from '../../__tests__/utils/index.js';
@@ -65,5 +66,25 @@ describe('ExpireRunsJob', () => {
     expect(harness.runs.stateOf(second.runId)?.status).toBe(
       ReportRunStatus.Failed,
     );
+  });
+
+  it('discards on the next run an expired result whose discard failed', async () => {
+    const harness = new RunsHarness();
+    const { runId } = await harness.create().execute(harness.member, REQUEST);
+    await harness.results.save(runId, { rows: [] } as never);
+    harness.results.failNextDiscard(runId);
+    const job = harness.expireJob(
+      new ExpiringRunsMaintenance(
+        [{ tenantId: RunsHarness.TENANT, runId }],
+        harness.results,
+      ),
+    );
+
+    await job.run();
+    const keptAfterFailure = harness.results.saved.has(runId);
+    await job.run();
+
+    expect(keptAfterFailure).toBe(true);
+    expect(harness.results.saved.has(runId)).toBe(false);
   });
 });

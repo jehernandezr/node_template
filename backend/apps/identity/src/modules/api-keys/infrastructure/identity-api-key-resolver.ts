@@ -1,3 +1,4 @@
+import { DurationMs } from '@platform/kernel';
 import { Injectable } from '@nestjs/common';
 import { ApiKeyEnvironment as ContractApiKeyEnvironment } from '@contracts/identity';
 import {
@@ -16,8 +17,6 @@ import { AuthenticateApiKey } from '../application/authenticate-api-key.use-case
  */
 @Injectable()
 export class IdentityApiKeyResolver extends ApiKeyResolver {
-  private static readonly SECOND_MS = 1000;
-
   constructor(
     private readonly authenticate: AuthenticateApiKey,
     private readonly clientIp: ClientIpContext,
@@ -48,8 +47,7 @@ export class IdentityApiKeyResolver extends ApiKeyResolver {
           ? {}
           : {
               expiresAt: Math.floor(
-                Date.parse(principal.expiresAt) /
-                  IdentityApiKeyResolver.SECOND_MS,
+                Date.parse(principal.expiresAt) / DurationMs.Second,
               ),
             }),
       };

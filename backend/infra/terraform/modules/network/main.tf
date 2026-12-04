@@ -232,9 +232,10 @@ resource "aws_cloudwatch_log_group" "flow_logs" {
 resource "aws_iam_role" "flow_logs" {
   name = "${var.name_prefix}-vpc-flow-logs"
 
+  permissions_boundary = var.permissions_boundary
+
   assume_role_policy = jsonencode({
-    permissions_boundary = var.permissions_boundary
-    Version              = "2012-10-17"
+    Version = "2012-10-17"
     Statement = [{
       Effect    = "Allow"
       Principal = { Service = "vpc-flow-logs.amazonaws.com" }

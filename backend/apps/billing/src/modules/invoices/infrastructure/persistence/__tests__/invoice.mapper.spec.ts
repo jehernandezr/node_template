@@ -1,5 +1,11 @@
-import { Currency, InvoiceStatus } from '@contracts/billing';
+import {
+  Currency,
+  InvoiceLineKind,
+  InvoiceStatus,
+  UsageMetric,
+} from '@contracts/billing';
 import { InvalidMoneyError } from '@platform/kernel';
+import { InvoiceLineEntity } from '../entities/invoice-line.entity.js';
 import { InvoiceEntity } from '../entities/invoice.entity.js';
 import { InvoiceMapper } from '../invoice.mapper.js';
 
@@ -29,5 +35,43 @@ describe('InvoiceMapper', () => {
     expect(() =>
       InvoiceMapper.toDomain(rowWithTotal('9007199254740993'), []),
     ).toThrow(InvalidMoneyError);
+  });
+
+  it('reads each line kind with only the parameters it stores', () => {
+    const line = (
+      position: number,
+      kind: InvoiceLineKind,
+      parameters: Partial<InvoiceLineEntity>,
+    ) =>
+      Object.assign(new InvoiceLineEntity(), {
+        position,
+        kind,
+        description: 'Line',
+        planName: null,
+        metric: null,
+        quantity: null,
+        amountMinor: '100',
+        ...parameters,
+      });
+
+    expect(
+      InvoiceMapper.toDomain(rowWithTotal('300'), [
+        line(2, InvoiceLineKind.Usage, {
+          metric: UsageMetric.ApiCalls,
+          quantity: '1500',
+        }),
+        line(0, InvoiceLineKind.Plan, { planName: 'Pro' }),
+        line(1, InvoiceLineKind.PlanChange, {}),
+      ]).snapshot().lines,
+    ).toEqual([
+      { kind: InvoiceLineKind.Plan, planName: 'Pro', amountMinor: 100 },
+      { kind: InvoiceLineKind.PlanChange, amountMinor: 100 },
+      {
+        kind: InvoiceLineKind.Usage,
+        metric: UsageMetric.ApiCalls,
+        quantity: 1_500,
+        amountMinor: 100,
+      },
+    ]);
   });
 });

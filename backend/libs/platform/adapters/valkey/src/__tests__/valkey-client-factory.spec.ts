@@ -21,7 +21,9 @@ import {
   UuidV7IdGenerator,
 } from '@platform/kernel';
 import { FixedClock } from '@platform/kernel/test-utils';
+import { EventEmitter } from 'node:events';
 import { Cluster, Valkey } from 'iovalkey';
+import * as clusterSubscriberModule from 'iovalkey/built/cluster/ClusterSubscriber.js';
 import { ValkeyAuthMode } from '../valkey-auth-mode.enum.js';
 import type { ValkeyAuthRequest } from '../valkey-auth-request.js';
 import { ValkeyAuthTokenProvider } from '../valkey-auth-token-provider.js';
@@ -407,6 +409,20 @@ describe('ValkeyClientFactory', () => {
   });
 });
 
+/** The part of iovalkey's cluster subscriber selector the token test drives. */
+interface SubscriberSelector {
+  start(): void;
+  stop(): void;
+  getInstance(): Valkey | null;
+}
+
+/** iovalkey's own cluster subscriber selector, which no public entry exports. */
+const ClusterSubscriber = (
+  clusterSubscriberModule as unknown as {
+    default: new (pool: never, emitter: EventEmitter) => SubscriberSelector;
+  }
+).default;
+
 describe('ValkeyClusterTokens', () => {
   const request = { userId: 'svc', cacheName: 'cache', serverless: true };
 
@@ -445,6 +461,39 @@ describe('ValkeyClusterTokens', () => {
     } finally {
       first.disconnect();
       second.disconnect();
+    }
+  });
+
+  it('gives each subscriber the cluster selects after a connection ends the newest token, since it never reconnects by itself', async () => {
+    const provider = new CountingTokenProvider();
+    const tokens = new ValkeyClusterTokens(
+      { provider, request },
+      new FixedClock(new Date('2026-01-15T12:00:00.000Z')),
+    );
+    await tokens.next();
+    const sampled = node();
+    tokens.attach(sampled);
+    const pool = Object.assign(new EventEmitter(), {
+      getNodes: () => [sampled],
+    });
+    const subscribers = new ClusterSubscriber(
+      pool as never,
+      new EventEmitter(),
+    );
+    try {
+      subscribers.start();
+      const first = subscribers.getInstance();
+      await tokens.next();
+      first?.emit('end');
+      const second = subscribers.getInstance();
+
+      expect(first?.options.password).toBe('token-1');
+      expect(first?.options.retryStrategy).toBeNull();
+      expect(second).not.toBe(first);
+      expect(second?.options.password).toBe('token-2');
+    } finally {
+      subscribers.stop();
+      sampled.disconnect();
     }
   });
 

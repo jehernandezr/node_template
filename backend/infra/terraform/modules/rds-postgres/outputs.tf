@@ -117,3 +117,8 @@ output "deletion_protection" {
   description = "Whether the instance and every replica refuse deletion."
   value       = aws_db_instance.this.deletion_protection && alltrue(aws_db_instance.replica[*].deletion_protection)
 }
+
+output "role_permissions_boundaries" {
+  description = "Permissions boundary of each IAM role the module creates, by role name."
+  value       = { for role in [aws_iam_role.bootstrap, aws_iam_role.proxy] : role.name => role.permissions_boundary }
+}

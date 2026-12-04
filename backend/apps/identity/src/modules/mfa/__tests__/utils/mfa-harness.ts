@@ -218,6 +218,14 @@ export class MfaHarness {
     return pending.mfaToken;
   }
 
+  /**
+   * Spends a pending authentication as another request using the same token would.
+   * @param mfaToken Token of the pending authentication.
+   */
+  async spendPending(mfaToken: string): Promise<void> {
+    await this.pendings.consume(mfaToken);
+  }
+
   /** Asks for an email code of a pending authentication and returns the challenge and the code the user got. */
   async emailCode(
     mfaToken: string,

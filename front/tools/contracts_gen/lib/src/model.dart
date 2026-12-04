@@ -155,10 +155,43 @@ final class ClassSpec {
   /// Fields of the class.
   final List<FieldSpec> fields = [];
 
+  /// Union this class is a variant of, if any.
+  UnionSpec? union;
+
+  /// Value of the union's discriminator that names this variant.
+  String? tag;
+
   /// Whether the schema rejects unknown properties.
   bool get closed => node['additionalProperties'] == false;
 
   /// Dart name of the class.
+  String get name => id.name;
+}
+
+/// Contract schema that is exactly one of several objects, told apart by a
+/// constant property: a sealed class and a validator that dispatches on it.
+final class UnionSpec {
+  /// Union [id] of [variants], told apart by [discriminator].
+  UnionSpec({
+    required this.id,
+    required this.discriminator,
+    required this.variants,
+    this.description,
+  });
+
+  /// Schema of the union.
+  final SchemaId id;
+
+  /// JSON property whose constant value names the variant.
+  final String discriminator;
+
+  /// Value of the discriminator and schema of each variant, in contract order.
+  final List<(String, SchemaId)> variants;
+
+  /// Description of the union, if any.
+  final String? description;
+
+  /// Dart name of the sealed class.
   String get name => id.name;
 }
 
@@ -209,6 +242,11 @@ final class ContractModel {
 
   /// Schema enums without an entry in `enums`, per service.
   final Map<String, Map<String, List<String>>> schemaEnums = {};
+
+  /// Unions per service, in order of appearance.
+  final Map<String, List<UnionSpec>> unions = {};
+
+  final Map<SchemaId, (UnionSpec, String)> _variants = {};
 
   final Map<Json, ClassSpec> _inline = LinkedHashMap.identity();
 
@@ -288,6 +326,67 @@ final class ContractModel {
   /// Whether a schema node is an object.
   static bool isObject(Json node) => node['type'] == 'object';
 
+  /// Whether a schema node is a union of objects.
+  static bool isUnion(Json node) => node['oneOf'] is List;
+
+  /// Union of [id], or null when [id] is not a union.
+  UnionSpec? unionOf(SchemaId id) {
+    for (final union in unions[id.service] ?? const <UnionSpec>[]) {
+      if (union.id == id) return union;
+    }
+    return null;
+  }
+
+  UnionSpec _union(SchemaId id, Json node) {
+    final extra = node.keys.where((k) => k != 'oneOf' && k != 'description');
+    if (extra.isNotEmpty) {
+      throw GeneratorException('$id: unsupported union keywords $extra');
+    }
+    final variants = <(SchemaId, Json)>[];
+    for (final option in node['oneOf'] as List) {
+      final ref = option is Map ? option[r'$ref'] : null;
+      if (ref is! String) {
+        throw GeneratorException('$id: a union option must be a \$ref');
+      }
+      final variant = resolve(id.service, ref);
+      final target = schema(variant);
+      if (variant.service != id.service || !isObject(target)) {
+        throw GeneratorException(
+          '$id: $variant is not an object of the same service',
+        );
+      }
+      variants.add((variant, target));
+    }
+    String? tagOf(Json target, String key) {
+      final property = (target['properties'] as Json?)?[key];
+      final required = (target['required'] as List?) ?? const [];
+      final tag = property is Map ? property['const'] : null;
+      return tag is String && required.contains(key) ? tag : null;
+    }
+
+    final first = variants.isEmpty
+        ? const <String>[]
+        : ((variants.first.$2['properties'] as Json?) ?? const {}).keys;
+    for (final key in first) {
+      final tags = [for (final (_, target) in variants) tagOf(target, key)];
+      if (tags.any((tag) => tag == null) ||
+          tags.toSet().length != tags.length) {
+        continue;
+      }
+      return UnionSpec(
+        id: id,
+        discriminator: key,
+        variants: [
+          for (var i = 0; i < variants.length; i++) (tags[i]!, variants[i].$1),
+        ],
+        description: node['description'] as String?,
+      );
+    }
+    throw GeneratorException(
+      '$id: the union options share no required constant property',
+    );
+  }
+
   /// Whether a schema node is a string enum.
   static bool isStringEnum(Json node) =>
       node['type'] == 'string' && node['enum'] is List;
@@ -298,6 +397,21 @@ final class ContractModel {
   /// Anonymous objects are appended to the end of the list while it is traversed.
   void _collect() {
     for (final service in services) {
+      final list = unions.putIfAbsent(service, () => []);
+      for (final entry in schemasOf(service).entries) {
+        final node = entry.value as Json;
+        if (!isUnion(node)) continue;
+        final union = _union(SchemaId(service, entry.key), node);
+        list.add(union);
+        for (final (tag, variant) in union.variants) {
+          if (_variants.containsKey(variant)) {
+            throw GeneratorException('$variant is a variant of two unions');
+          }
+          _variants[variant] = (union, tag);
+        }
+      }
+    }
+    for (final service in services) {
       final list = classes.putIfAbsent(service, () => []);
       final enums = enumsOf(service);
       schemaEnums[service] = {};
@@ -305,13 +419,16 @@ final class ContractModel {
         final node = entry.value as Json;
         final id = SchemaId(service, entry.key);
         if (isObject(node)) {
+          final variant = _variants[id];
           list.add(
             ClassSpec(
-              id: id,
-              node: node,
-              core: coreClasses.contains(id),
-              description: node['description'] as String?,
-            ),
+                id: id,
+                node: node,
+                core: coreClasses.contains(id),
+                description: node['description'] as String?,
+              )
+              ..union = variant?.$1
+              ..tag = variant?.$2,
           );
         } else if (isStringEnum(node)) {
           final values = (node['enum'] as List).cast<String>();
@@ -350,6 +467,10 @@ final class ContractModel {
         claim(spec.name, spec.id);
         claim('${spec.name}Schema', spec.id);
       }
+      for (final union in unions[service]!) {
+        claim(union.name, union.id);
+        claim('${union.name}Schema', union.id);
+      }
       for (final name in enumsOf(service).keys) {
         claim(name, SchemaId(service, name));
       }
@@ -384,6 +505,7 @@ final class ContractModel {
       throw GeneratorException('${spec.id}: unsupported additionalProperties');
     }
     for (final entry in properties.entries) {
+      if (entry.key == spec.union?.discriminator) continue;
       final node = entry.value as Json;
       final (inner, nullable) = unwrapNullable(node);
       spec.fields.add(
@@ -411,6 +533,7 @@ final class ContractModel {
       final id = resolve(owner.id.service, ref);
       final target = schema(id);
       if (isObject(target)) return DClass(id, core: coreClasses.contains(id));
+      if (isUnion(target)) return DClass(id);
       if (isStringEnum(target)) return DEnum(id);
       final (inner, nullable) = unwrapNullable(target);
       if (nullable) {

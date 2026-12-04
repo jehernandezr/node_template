@@ -8,7 +8,7 @@ import {
   type UserOperationResult,
 } from '@contracts/identity';
 import { AuthStateWriter } from '@platform/auth';
-import { Clock, TransactionManager } from '@platform/kernel';
+import { Clock, TransactionManager, DurationMs } from '@platform/kernel';
 import { MessageBus } from '@platform/messaging';
 import { IdentityError } from '../../../shared/errors/identity.error.js';
 import type { UserRef } from '../../../shared/types/user-ref.type.js';
@@ -24,8 +24,6 @@ import { UserReader } from './user-reader.js';
  */
 @Injectable()
 export class ChangeUserStatus {
-  private static readonly SECOND_MS = 1000;
-
   constructor(
     private readonly reader: UserReader,
     private readonly users: UserRepository,
@@ -118,6 +116,6 @@ export class ChangeUserStatus {
   }
 
   private seconds(now: Date): number {
-    return Math.floor(now.getTime() / ChangeUserStatus.SECOND_MS);
+    return Math.floor(now.getTime() / DurationMs.Second);
   }
 }

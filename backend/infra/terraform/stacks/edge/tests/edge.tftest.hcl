@@ -40,6 +40,16 @@ override_data {
   values = { secret_string = "origin-value-for-tests" }
 }
 
+override_data {
+  target = data.terraform_remote_state.global
+  values = {
+    outputs = {
+      cloudfront_certificate_arn = "arn:aws:acm:us-east-1:123456789012:certificate/global"
+      hosted_zone                = { id = "ZGLOBAL", name = "dev.example.test", name_servers = [] }
+    }
+  }
+}
+
 variables {
   region                     = "us-east-1"
   domain                     = "example.test"
@@ -166,15 +176,34 @@ run "prod_keeps_the_web_and_log_buckets_with_content" {
   expect_failures = [var.force_destroy_buckets]
 }
 
-run "without_a_certificate_there_is_no_distribution_or_log_bucket" {
+run "reads_the_certificate_the_zone_and_the_aliases_from_the_global_stack" {
   command = plan
+
+  variables {
+    cloudfront_certificate_arn = null
+    web_aliases                = null
+    api_aliases                = null
+  }
+
+  assert {
+    condition     = length(module.cloudfront_waf) == 1 && output.api_base_url == "https://api.dev.example.test" && toset([for record in aws_route53_record.web : record.name]) == toset(["app.dev.example.test"]) && alltrue([for record in concat(values(aws_route53_record.web), values(aws_route53_record.api)) : record.zone_id == "ZGLOBAL"])
+    error_message = "With no value set, the edge stack takes the certificate and the zone of the global stack and the aliases app.<zone> and api.<zone> (ADR 0045)."
+  }
+}
+
+run "fails_outside_local_without_the_global_certificate" {
+  command = plan
+
+  override_data {
+    target = data.terraform_remote_state.global
+    values = {
+      outputs = {}
+    }
+  }
 
   variables {
     cloudfront_certificate_arn = null
   }
 
-  assert {
-    condition     = length(module.cloudfront_waf) == 0 && length(aws_s3_bucket.logs) == 0 && output.access_logs_bucket == null && length(output.api_realtime_paths) == 0 && output.api_base_url == null
-    error_message = "Without the CloudFront certificate the edge stack creates nothing and the API has no public URL."
-  }
+  expect_failures = [terraform_data.edge_check]
 }

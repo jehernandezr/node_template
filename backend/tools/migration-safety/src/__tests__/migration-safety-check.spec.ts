@@ -27,6 +27,43 @@ describe('MigrationSafetyCheck', () => {
     ]);
   });
 
+  it('rejects an index built CONCURRENTLY IF NOT EXISTS, in any phase, because it keeps the invalid index of a failed build', () => {
+    const source = {
+      path: 'm.ts',
+      text: [
+        'export class ContractOneDelivery {',
+        '  readonly phase = MigrationPhase.Contract;',
+        '  async up(q) {',
+        '    await q.query(\'CREATE UNIQUE INDEX CONCURRENTLY IF NOT EXISTS "d_key" ON "d" ("a", "b")\');',
+        '  }',
+        '}',
+      ].join('\n'),
+    };
+
+    expect(check.check([source])).toEqual([
+      'm.ts: ContractOneDelivery builds an index CONCURRENTLY IF NOT EXISTS in up(), which keeps the invalid index of a failed build; drop it with DROP INDEX CONCURRENTLY IF EXISTS first',
+    ]);
+  });
+
+  it('accepts an index built CONCURRENTLY after dropping any one left by a failed build', () => {
+    expect(
+      check.check([
+        {
+          path: 'm.ts',
+          text: [
+            'export class ContractOneDelivery {',
+            '  readonly phase = MigrationPhase.Contract;',
+            '  async up(q) {',
+            '    await q.query(\'DROP INDEX CONCURRENTLY IF EXISTS "d_key"\');',
+            '    await q.query(\'CREATE UNIQUE INDEX CONCURRENTLY "d_key" ON "d" ("a", "b")\');',
+            '  }',
+            '}',
+          ].join('\n'),
+        },
+      ]),
+    ).toEqual([]);
+  });
+
   it('accepts the same DROP COLUMN in a MigrationPhase.Contract migration', () => {
     expect(
       check.check([fixture('1799000000001-ContractTaskNotes.ts')]),

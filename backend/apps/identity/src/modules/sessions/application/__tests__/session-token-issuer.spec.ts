@@ -1,5 +1,5 @@
 import { AuthMethodReference, ClientPlatform } from '@contracts/identity';
-import { SystemRandomSource } from '@platform/kernel';
+import { SystemRandomSource, DurationMs } from '@platform/kernel';
 import { SecretGenerator } from '../../../../security/secret-generator.js';
 import { HmacSecretHasher } from '../../../../security/hmac-secret-hasher.js';
 import { InMemoryTokensFacade } from '../../../tokens/__tests__/utils/index.js';
@@ -8,7 +8,6 @@ import { SessionToken } from '../../domain/session-token.js';
 import { SessionTokenIssuer } from '../session-token-issuer.js';
 
 const START = new Date('2026-11-16T10:00:00.000Z');
-const DAY_MS = 86_400_000;
 
 class IssuerHarness {
   readonly issuer = new SessionTokenIssuer(
@@ -29,8 +28,8 @@ class IssuerHarness {
       generation: Session.FIRST_GENERATION,
       amr: [AuthMethodReference.Password],
       authTime: START,
-      idleExpiresAt: new Date(START.getTime() + DAY_MS),
-      absoluteExpiresAt: new Date(START.getTime() + 30 * DAY_MS),
+      idleExpiresAt: new Date(START.getTime() + DurationMs.Day),
+      absoluteExpiresAt: new Date(START.getTime() + 30 * DurationMs.Day),
       lastRefreshAt: START,
       ip: '203.0.113.5',
     });
@@ -52,8 +51,8 @@ describe('SessionTokenIssuer', () => {
       const session = harness.aSession();
       const first = harness.tokenOf(session);
 
-      session.rotate(START, 5_000, DAY_MS);
-      session.rotate(START, 5_000, DAY_MS);
+      session.rotate(START, 5_000, DurationMs.Day);
+      session.rotate(START, 5_000, DurationMs.Day);
 
       expect(harness.issuer.matches(session, 1, first.secret)).toBe(true);
       expect(harness.tokenOf(session).generation).toBe(3);
@@ -63,7 +62,7 @@ describe('SessionTokenIssuer', () => {
       const harness = new IssuerHarness();
       const session = harness.aSession();
       const first = harness.tokenOf(session);
-      session.rotate(START, 5_000, DAY_MS);
+      session.rotate(START, 5_000, DurationMs.Day);
 
       expect(harness.issuer.matches(session, 2, first.secret)).toBe(false);
     });

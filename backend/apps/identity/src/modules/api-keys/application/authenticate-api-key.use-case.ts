@@ -13,7 +13,7 @@ import {
   AuthStateWriter,
   type ApiKeyPrincipal as CachedApiKeyPrincipal,
 } from '@platform/auth';
-import { Clock } from '@platform/kernel';
+import { Clock, DurationMs } from '@platform/kernel';
 import { IdentityError } from '../../../shared/errors/identity.error.js';
 import { isIpInAnyCidr } from '../../../shared/utils/cidr.js';
 import { LockoutKeys, LoginLockout } from '../../authentication/index.js';
@@ -40,8 +40,6 @@ interface Verified {
  */
 @Injectable()
 export class AuthenticateApiKey {
-  private static readonly SECOND_MS = 1000;
-
   constructor(
     private readonly directory: ApiKeyDirectory,
     private readonly repository: ApiKeyRepository,
@@ -233,9 +231,7 @@ export class AuthenticateApiKey {
       ...(ends.length === 0
         ? {}
         : {
-            expiresAt: Math.floor(
-              Math.min(...ends) / AuthenticateApiKey.SECOND_MS,
-            ),
+            expiresAt: Math.floor(Math.min(...ends) / DurationMs.Second),
           }),
     };
   }

@@ -2,12 +2,15 @@ import { Global, Module, type DynamicModule } from '@nestjs/common';
 import { Test, type TestingModule } from '@nestjs/testing';
 import { Clock, IdempotencyStore, IdGenerator } from '@platform/kernel';
 import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
+import { LoggerPort, MetricsPort } from '@platform/observability';
+import { InMemoryMetrics } from '@platform/observability/test-utils';
 import {
   AcrossShards,
   CatalogDataSource,
   EntityManagerProvider,
   TypeOrmTransactionManager,
 } from '@platform/persistence';
+import { RecordingLogger } from '@platform/persistence/test-utils';
 import { PostgresPlatformModule } from '../postgres-platform.module.js';
 import { DirectoryShardLister } from '../../directory/directory-shard-lister.js';
 import { PlatformEntityManagers } from '../../database/platform-entity-managers.js';
@@ -50,6 +53,8 @@ describe('PostgresPlatformModule', () => {
         { provide: CatalogDataSource, useValue: catalog },
         { provide: Clock, useValue: new FixedClock() },
         { provide: IdGenerator, useValue: new SequentialIdGenerator() },
+        { provide: LoggerPort, useValue: new RecordingLogger() },
+        { provide: MetricsPort, useValue: new InMemoryMetrics() },
       ],
       exports: [
         EntityManagerProvider,
@@ -58,6 +63,8 @@ describe('PostgresPlatformModule', () => {
         CatalogDataSource,
         Clock,
         IdGenerator,
+        LoggerPort,
+        MetricsPort,
       ],
     })
     class CollaboratorsModule {}

@@ -106,6 +106,9 @@ export class DestructiveSqlDetector {
 
   private static readonly DEFAULT_SCHEMA = 'public.';
 
+  private static readonly REUSED_CONCURRENT_INDEX =
+    /\bCREATE\s+(?:UNIQUE\s+)?INDEX\s+CONCURRENTLY\s+IF\s+NOT\s+EXISTS\b/i;
+
   private static readonly METHODS: ReadonlyMap<string, DestructiveStatement> =
     new Map([
       [DestructiveQueryRunnerMethod.DropTable, DestructiveStatement.DropTable],
@@ -170,6 +173,16 @@ export class DestructiveSqlDetector {
         DestructiveStatement.AddExclusionConstraint,
       ],
     ]);
+
+  /**
+   * Whether an SQL text builds an index `CONCURRENTLY IF NOT EXISTS`: a concurrent build that failed leaves an invalid
+   * index with that name, which the statement then skips, so the migration succeeds without the index working.
+   * @param sql SQL text.
+   * @returns `true` when the text builds such an index.
+   */
+  reusesConcurrentIndex(sql: string): boolean {
+    return DestructiveSqlDetector.REUSED_CONCURRENT_INDEX.test(sql);
+  }
 
   /**
    * The destructive statements an SQL text contains, with the tightenings of tables it does not create.

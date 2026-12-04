@@ -95,7 +95,7 @@ The simulated deploy and its staging rehearsal ([emulator.md](emulator.md)) run 
 
 - `aws s3api get-bucket-versioning --bucket <state bucket>` answers `Enabled`, and `deploy-aws.sh plan global` shows no changes.
 - In `dev` and `staging`, `dig NS <env>.<domain>` returns the zone's name servers.
-- `aws acm describe-certificate --region us-east-1 --certificate-arn "$(terraform -chdir=backend/infra/terraform/stacks/global output -raw cloudfront_certificate_arn)"` shows `ISSUED`.
+- `aws acm describe-certificate --region us-east-1 --certificate-arn "$(terraform -chdir=backend/infra/terraform/stacks/global output -raw cloudfront_certificate_arn)"` shows `ISSUED`. The `edge` stack reads this certificate and the hosted zone from the `global` state; no value is copied by hand.
 - The GitHub environment has the variables of step 5.
 
 ## What only a real account checks
@@ -118,3 +118,8 @@ The simulated deploy and its staging rehearsal run the order, the one-off tasks 
 | Cross-account promotion                                                 | The first `staging` deploy copies the images and packages of `dev` with the grants of `promotion_account_ids` and `crane` against ECR                                                                                  |
 | ECS tasks, services and their stability                                 | The one-off tasks end with exit code 0 on Fargate, and `aws ecs wait services-stable` and the target health pass                                                                                                       |
 | SES                                                                     | Mail to the smoke account reaches the mailbox simulator; production access is granted in `staging`                                                                                                                     |
+| The boundary on the roles the stacks create                             | The `bootstrap` and `proxy` roles of `rds-postgres` and the `authorizer` role of `http-api` are created; `aws iam get-role` shows `PermissionsBoundary` on each                                                        |
+| A cluster subscriber across the IAM disconnect                          | After the 12-hour disconnect of the serverless cache, a revocation and a directory change still reach every process over pub/sub                                                                                       |
+| State encryption                                                        | `aws s3api head-object` on a state object shows `aws:kms` and the key of the state bucket                                                                                                                              |
+| The internal certificates                                               | In `staging`, API Gateway reaches the internal API ALB and the services reach OpenObserve over HTTPS, and a plain HTTP request to either listener is refused                                                           |
+| The first `edge` apply                                                  | After the NS delegation of P3, `edge` reads the certificate and the zone from `global`, and `app.<env>.<domain>` answers through CloudFront                                                                            |

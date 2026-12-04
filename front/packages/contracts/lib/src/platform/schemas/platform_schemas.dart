@@ -10,7 +10,7 @@ import '../../platform/types/platform_types.dart';
 final _pattern0 = RegExp('^[A-Za-z0-9_-]+\$');
 final _pattern1 = RegExp('^[A-Z]{3}\$');
 final _pattern2 = RegExp(
-  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})\$',
+  '^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\$',
 );
 
 /// Validator for [PageQuery] generated from the contract JSON Schema.

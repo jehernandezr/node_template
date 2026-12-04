@@ -28,6 +28,14 @@ void main() {
       );
     });
 
+    test('rejects a location with a control character, encoded or not', () {
+      expect(safeReturnLocation('/tasks\t//evil.test'), '/');
+      expect(safeReturnLocation('/tasks\n'), '/');
+      expect(safeReturnLocation('/\r/evil.test'), '/');
+      expect(safeReturnLocation('/tasks%0A'), '/');
+      expect(safeReturnLocation('/tasks?q=a\u0000'), '/');
+    });
+
     test('keeps a query or fragment with an encoded percent or backslash', () {
       expect(safeReturnLocation('/tasks?q=50%25'), '/tasks?q=50%25');
       expect(safeReturnLocation('/tasks?q=a%5Cb'), '/tasks?q=a%5Cb');

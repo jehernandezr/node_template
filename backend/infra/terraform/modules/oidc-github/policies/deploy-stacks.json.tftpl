@@ -80,6 +80,15 @@
       ]
     },
     {
+      "Sid": "SecretValuesTheDeployReads",
+      "Effect": "Deny",
+      "Action": "secretsmanager:GetSecretValue",
+      "NotResource": [
+        "arn:${partition}:secretsmanager:*:${account_id}:secret:${name_prefix}-api/origin-verify-*",
+        "arn:${partition}:secretsmanager:*:${account_id}:secret:${name_prefix}/*/smoke-account-*"
+      ]
+    },
+    {
       "Sid": "TaggedCreate",
       "Effect": "Allow",
       "Action": [

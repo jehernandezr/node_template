@@ -16,4 +16,4 @@ export {
   runTenantWriteGateContract,
   type TenantWriteGateContractSubject,
 } from './run-tenant-write-gate-contract.js';
-export { TestTenants } from './test-tenants.js';
+export { TestMoves, TestTenants } from './test-tenants.js';

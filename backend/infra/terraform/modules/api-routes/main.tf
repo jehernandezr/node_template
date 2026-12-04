@@ -38,6 +38,14 @@ resource "aws_apigatewayv2_integration" "this" {
   payload_format_version = local.is_lambda ? "2.0" : "1.0"
   timeout_milliseconds   = var.timeout_milliseconds
 
+  dynamic "tls_config" {
+    for_each = !local.is_lambda && var.target.tls_server_name != null ? [var.target.tls_server_name] : []
+
+    content {
+      server_name_to_verify = tls_config.value
+    }
+  }
+
   depends_on = [terraform_data.input_check]
 }
 

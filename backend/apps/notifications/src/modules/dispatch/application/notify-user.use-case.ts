@@ -126,12 +126,15 @@ export class NotifyUser {
     if (notification === undefined) {
       return stored.channels;
     }
-    await this.realtime.notification(command.user, notification);
-    await this.realtime.unreadCount(
-      command.user,
-      await this.inbox.unreadCount(command.user),
-    );
-    await this.sendOutOfApp(pending, recipient);
+    try {
+      await this.realtime.notification(command.user, notification);
+      await this.realtime.unreadCount(
+        command.user,
+        await this.inbox.unreadCount(command.user),
+      );
+    } finally {
+      await this.sendOutOfApp(pending, recipient);
+    }
     return channels;
   }
 

@@ -1,7 +1,11 @@
 import { Module, type DynamicModule, type Provider } from '@nestjs/common';
 import { DiscoveryModule } from '@nestjs/core';
 import { Clock, JobLock, RandomSource } from '@platform/kernel';
-import type { LoggerPort, MetricsPort } from '@platform/observability';
+import {
+  AlarmMetricsPort,
+  type LoggerPort,
+  type MetricsPort,
+} from '@platform/observability';
 import { InProcessJobLock } from '../locks/in-process-job-lock.js';
 import { JobRunner } from '../job-runner.js';
 import { JobLifecycle } from './job-lifecycle.js';
@@ -92,8 +96,16 @@ export class SchedulingModule {
         lock: JobLock,
         logger: LoggerPort,
         metrics: MetricsPort,
-      ) => new JobRunner(clock, random, lock, logger, metrics),
-      inject: [Clock, RandomSource, JobLock, loggerToken, metricsToken],
+        alarms?: AlarmMetricsPort,
+      ) => new JobRunner(clock, random, lock, logger, metrics, alarms),
+      inject: [
+        Clock,
+        RandomSource,
+        JobLock,
+        loggerToken,
+        metricsToken,
+        { token: AlarmMetricsPort, optional: true },
+      ],
     };
   }
 }

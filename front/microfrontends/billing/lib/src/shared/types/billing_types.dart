@@ -113,23 +113,57 @@ final class Subscription {
   final BillingPeriod period;
 }
 
-/// One charge on an invoice.
-final class InvoiceLine {
-  /// Line of an invoice.
-  const InvoiceLine({
-    required this.kind,
-    required this.description,
-    required this.amount,
-  });
+/// One charge on an invoice: the plan, a plan change adjustment or metered
+/// usage, each with the parameters its text is rendered from.
+sealed class InvoiceLine {
+  /// Line of [amount].
+  const InvoiceLine({required this.amount});
 
-  /// Fixed plan charge or metered usage.
-  final InvoiceLineKind kind;
-
-  /// Text shown for the line.
-  final String description;
+  /// Which charge the line is.
+  InvoiceLineKind get kind;
 
   /// Amount of the line, in the invoice currency.
   final MoneyAmount amount;
+}
+
+/// The fixed charge of the plan of the period.
+final class PlanLine extends InvoiceLine {
+  /// Charge of the plan [planName].
+  const PlanLine({required this.planName, required super.amount});
+
+  /// Name of the plan charged.
+  final String planName;
+
+  @override
+  InvoiceLineKind get kind => InvoiceLineKind.plan;
+}
+
+/// The adjustment of a plan change in the period.
+final class PlanChangeLine extends InvoiceLine {
+  /// Adjustment of [amount].
+  const PlanChangeLine({required super.amount});
+
+  @override
+  InvoiceLineKind get kind => InvoiceLineKind.planChange;
+}
+
+/// The charge for the units of a metric used in the period.
+final class UsageLine extends InvoiceLine {
+  /// Charge for [quantity] units of [metric].
+  const UsageLine({
+    required this.metric,
+    required this.quantity,
+    required super.amount,
+  });
+
+  /// Metric charged.
+  final UsageMetric metric;
+
+  /// Units of the metric charged.
+  final int quantity;
+
+  @override
+  InvoiceLineKind get kind => InvoiceLineKind.usage;
 }
 
 /// What the invoice list shows of an invoice: no lines, only its total.

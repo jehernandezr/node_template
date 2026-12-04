@@ -1,4 +1,5 @@
 export * from './app-config.js';
+export * from './built-artifact-environment.js';
 export * from './config-env.js';
 export * from './config-issue.js';
 export * from './config-issues.js';

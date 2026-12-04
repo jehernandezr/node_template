@@ -16,6 +16,15 @@ describe('platform schemas', () => {
     ).toBe(false);
   });
 
+  it('rejects an upper-case identifier, so a tenant id has one spelling from the edge on', () => {
+    expect(
+      IdSchema.safeParse('0193F1C2-0000-7000-8000-00000000000A').success,
+    ).toBe(false);
+    expect(
+      IdSchema.safeParse('0193f1c2-0000-7000-B000-000000000000').success,
+    ).toBe(false);
+  });
+
   it('bounds the cursor length and alphabet', () => {
     expect(CursorSchema.safeParse('abc_-9').success).toBe(true);
     expect(CursorSchema.safeParse('a+b').success).toBe(false);

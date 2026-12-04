@@ -1,4 +1,4 @@
-import 'package:utils/utils.dart' show formatDate;
+import 'package:utils/utils.dart' show formatDate, formatInteger;
 
 import '../shared/enums/billing_enums.dart';
 import '../shared/types/billing_types.dart';
@@ -54,6 +54,21 @@ String invoiceStatusLabel(BillingLocalizations l10n, InvoiceStatus value) =>
 /// Localized label of an invoice line kind.
 String invoiceLineKindLabel(BillingLocalizations l10n, InvoiceLineKind value) =>
     switch (value) {
-      InvoiceLineKind.fixedFee => l10n.fixedFee,
+      InvoiceLineKind.plan || InvoiceLineKind.planChange => l10n.fixedFee,
       InvoiceLineKind.usage => l10n.usageCharge,
     };
+
+/// Localized text of an invoice line, built from the parameters the line
+/// carries, with the numbers of [locale].
+String invoiceLineText(
+  BillingLocalizations l10n,
+  InvoiceLine line, {
+  required String locale,
+}) => switch (line) {
+  PlanLine(:final planName) => l10n.invoiceLinePlan(planName),
+  PlanChangeLine() => l10n.invoiceLinePlanChange,
+  UsageLine(:final metric, :final quantity) => l10n.invoiceLineUsage(
+    quotaLabel(l10n, metric),
+    formatInteger(quantity, locale: locale),
+  ),
+};

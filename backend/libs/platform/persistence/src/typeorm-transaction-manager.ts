@@ -24,6 +24,8 @@ export class TypeOrmTransactionManager extends TransactionManager<TypeOrmUnitOfW
     'Transaction afterRollback hook failed';
   private static readonly FENCE_RELEASE_FAILED =
     'Tenant write fence lock release failed';
+  private static readonly CONNECTION_RELEASE_FAILED =
+    'Transaction connection release failed';
 
   private readonly storage = new AsyncLocalStorage<TypeOrmUnitOfWork>();
 
@@ -186,7 +188,7 @@ export class TypeOrmTransactionManager extends TransactionManager<TypeOrmUnitOfW
    * Releases the barrier lock and returns the connection to the pool. If the lock is not released, closes the connection
    * before returning it, so the pool discards it and Postgres releases the lock when the session closes: if it went back to the
    * pool with the lock held, the tenant relocation would wait forever. The transaction result does not
-   * change.
+   * change: a release that fails after a commit is logged, never thrown, because the work is already committed.
    */
   private async release(
     qr: QueryRunner,
@@ -202,13 +204,19 @@ export class TypeOrmTransactionManager extends TransactionManager<TypeOrmUnitOfW
         await this.close(qr);
       }
     }
-    await qr.release();
+    try {
+      await qr.release();
+    } catch (error) {
+      this.logger.error(TypeOrmTransactionManager.CONNECTION_RELEASE_FAILED, {
+        error: error instanceof Error ? error.message : String(error),
+      });
+    }
   }
 
   /** Closes the connection session; an already dropped connection has nothing to close. */
   private async close(qr: QueryRunner): Promise<void> {
-    const connection: { end(): Promise<void> } = await qr.connect();
     try {
+      const connection: { end(): Promise<void> } = await qr.connect();
       await connection.end();
     } catch (error) {
       this.logger.error(TypeOrmTransactionManager.FENCE_RELEASE_FAILED, {

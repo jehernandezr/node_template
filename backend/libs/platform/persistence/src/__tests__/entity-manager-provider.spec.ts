@@ -1,8 +1,11 @@
 import type { DataSource, QueryRunner, ReplicationMode } from 'typeorm';
+import { InMemoryMetrics } from '@platform/observability/test-utils';
 import { ShardKey, ShardingErrorCode } from '@platform/sharding';
 import { DataSourceFactory } from '../ports/data-source-factory.js';
 import type { DatabaseTarget } from '../model/database-target.js';
 import { ManagerIntent } from '../model/manager-intent.enum.js';
+import { PersistenceMetric } from '../persistence-metric.enum.js';
+import { ReplicaRunners } from '../replica-runners.js';
 import { PersistenceFeature } from '../persistence-feature.js';
 import { EntityManagerProvider } from '../entity-manager-provider.js';
 import { ShardDataSources } from '../shard-data-sources.js';
@@ -24,23 +27,46 @@ class ModeRecordingDataSource extends StubDataSource {
   }
 }
 
+/** `DataSource` whose replica refuses every connection, as a stopped replica does. */
+class ReplicaDownDataSource extends ModeRecordingDataSource {
+  override createQueryRunner(mode: ReplicationMode = 'master'): QueryRunner {
+    const runner = super.createQueryRunner(mode);
+    if (mode === 'slave') {
+      Object.defineProperty(runner, 'connect', {
+        value: () => Promise.reject(new Error('connect ECONNREFUSED replica')),
+      });
+    }
+    return runner;
+  }
+}
+
 class ModeRecordingFactory extends DataSourceFactory {
   readonly created: ModeRecordingDataSource[] = [];
 
+  constructor(private readonly replicaDown = false) {
+    super();
+  }
+
   override create(target: DatabaseTarget): DataSource {
-    const dataSource = new ModeRecordingDataSource(target.database);
+    const dataSource = this.replicaDown
+      ? new ReplicaDownDataSource(target.database)
+      : new ModeRecordingDataSource(target.database);
     this.created.push(dataSource);
     return dataSource;
   }
 }
 
 /** Builds the provider over a `DataSource` that records the modes, with the same routing layer. */
-function buildProvider(layer: StubShardedLayer): {
+function buildProvider(
+  layer: StubShardedLayer,
+  replicaDown = false,
+  metrics = new InMemoryMetrics(),
+): {
   provider: EntityManagerProvider;
   transactions: TypeOrmTransactionManager;
   factory: ModeRecordingFactory;
 } {
-  const factory = new ModeRecordingFactory();
+  const factory = new ModeRecordingFactory(replicaDown);
   const sources = new ShardDataSources(factory, layer.endpoints, layer.clock, {
     idleTtlMs: 60_000,
   });
@@ -60,7 +86,11 @@ function buildProvider(layer: StubShardedLayer): {
     layer.logger,
   );
   return {
-    provider: new EntityManagerProvider(resolver, transactions),
+    provider: new EntityManagerProvider(
+      resolver,
+      transactions,
+      new ReplicaRunners(metrics, layer.logger),
+    ),
     transactions,
     factory,
   };
@@ -85,7 +115,29 @@ describe('EntityManagerProvider', () => {
 
       expect(result).toBe('rows');
       expect(factory.created[0].modes).toEqual(['slave']);
-      expect(factory.created[0].runners[0].calls).toEqual(['release']);
+      expect(factory.created[0].runners[0].calls).toEqual([
+        'connect',
+        'release',
+      ]);
+    });
+  });
+
+  describe('for a read whose replica refuses the connection', () => {
+    it('runs it on the primary and counts the fallback', async () => {
+      const metrics = new InMemoryMetrics();
+      const { provider, factory } = buildProvider(layer, true, metrics);
+
+      const result = await provider.run(
+        { feature: FEATURE, intent: ManagerIntent.Read },
+        () => Promise.resolve('rows'),
+      );
+
+      expect(result).toBe('rows');
+      expect(factory.created[0].modes).toEqual(['slave', 'master']);
+      expect(factory.created[0].runners[1].calls).toEqual(['release']);
+      expect(
+        metrics.measurements.map(({ name, value }) => [name, value]),
+      ).toEqual([[PersistenceMetric.ReplicaFallbacks, 1]]);
     });
   });
 

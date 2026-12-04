@@ -1,3 +1,4 @@
+export * from './expiring-runs-maintenance.js';
 export * from './fixed-definitions.js';
 export * from './in-memory-results.js';
 export * from './in-memory-runs.js';

@@ -383,7 +383,7 @@ export class DeployRequests {
   }
 
   /**
-   * Fills an ARN format of the reference: partition, region and account from the values, every other part with a
+   * Fills an ARN format of the reference: partition, region, account and `NamePrefix` from the values, every other part with a
    * name under `name_prefix`.
    * @param {string} format Such as `arn:${Partition}:kms:${Region}:${Account}:alias/${Alias}`.
    * @returns {string} The ARN.
@@ -393,6 +393,7 @@ export class DeployRequests {
       Partition: this.values.partition,
       Region: this.values.region,
       Account: this.values.account_id,
+      NamePrefix: this.values.name_prefix,
     };
     return format.replace(
       /\$\{(\w+)\}/g,

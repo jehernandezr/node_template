@@ -45,7 +45,7 @@ void main() {
     });
 
     test('permissions rejects an empty list', () {
-      expect(() => AccessRule.permissions([]), throwsA(isA<AssertionError>()));
+      expect(() => AccessRule.permissions([]), throwsArgumentError);
     });
 
     test('platformRoles requires at least one listed role', () {
@@ -85,7 +85,7 @@ void main() {
     });
 
     test('all requires at least one nested rule', () {
-      expect(() => AccessRule.all([]), throwsA(isA<AssertionError>()));
+      expect(() => AccessRule.all([]), throwsArgumentError);
     });
   });
 

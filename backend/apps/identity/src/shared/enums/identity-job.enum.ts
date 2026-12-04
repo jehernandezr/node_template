@@ -6,8 +6,6 @@ export enum IdentityJob {
   FlushApiKeyUsage = 'identity.flush-api-key-usage',
   /** Creates the monthly partitions of `login_attempts` and deletes those older than 12 months. */
   RotateLoginAttemptPartitions = 'identity.rotate-login-attempt-partitions',
-  /** Moves expired invitations to `Expired`. */
-  ExpireInvitations = 'identity.expire-invitations',
   /** Deletes password recoveries expired or used longer ago than their retention. */
   PurgePasswordResets = 'identity.purge-password-resets',
   /** Deletes from the source the data of moved tenants once `TENANT_MOVE_GRACE_DAYS` passes. */

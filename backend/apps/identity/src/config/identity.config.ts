@@ -1,5 +1,4 @@
 import { z } from 'zod';
-import { TokenAudience } from '@contracts/identity';
 import { IdSchema } from '@contracts/platform';
 import {
   internalHttpConfigSchema,
@@ -39,9 +38,6 @@ export const identityConfigSchema = serviceConfigSchema
     IDENTITY_ISSUER: z.url(),
     AUTH_ISSUER: z.url(),
     AUTH_JWKS_URL: z.url(),
-    IDENTITY_AUDIENCES: envList()
-      .pipe(z.array(z.enum(TokenAudience)).min(1))
-      .default([TokenAudience.Api]),
     IDENTITY_SIGNING_KEYS: secret({ minLength: 2 }),
     IDENTITY_EMAIL_PEPPER: secret({ minLength: 32 }),
     IDENTITY_TOKEN_PEPPER: secret({ minLength: 32 }),

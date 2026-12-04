@@ -84,6 +84,30 @@ runtime.describeIfAvailable('tenant access on two shards', () => {
     await app.stop();
   });
 
+  it('admits one of two members that race for the last seat, under the tenant lock', async () => {
+    const { tenantId } = await organizationWithTwoOwners('last-seat');
+    const users = new ShardedUsers(app);
+    const first = await users.register('first.joiner@example.com');
+    const second = await users.register('second.joiner@example.com');
+    const setup = app.get(TenantAccessSetup);
+
+    const outcomes = await Promise.allSettled([
+      setup.addMember(tenantId, first, [], 3),
+      setup.addMember(tenantId, second, [], 3),
+    ]);
+    const probe = app.shards();
+    const members = await probe.rowsIn<{ count: string }>(
+      await probe.shardOfTenant(tenantId),
+      `SELECT count(*) AS count FROM tenant_members WHERE tenant_id = '${tenantId}'`,
+    );
+
+    expect(outcomes.map((outcome) => outcome.status).sort()).toEqual([
+      'fulfilled',
+      'rejected',
+    ]);
+    expect(Number(members[0]?.count)).toBe(3);
+  });
+
   it('places each organization on its own shard and keeps its rows there', async () => {
     const probe = app.shards();
     const shards = await Promise.all(

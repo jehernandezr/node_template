@@ -70,14 +70,14 @@
       "reason": "Redis DEL command"
     },
     {
-      "file": "backend/libs/platform/adapters/valkey/src/valkey-command.enum.ts",
-      "text": "Del = 'DEL'",
+      "file": "backend/libs/platform/adapters/valkey/src/valkey-write-gate.ts",
+      "text": "redis.call('DEL', KEYS[1])",
       "reason": "Redis DEL command"
     },
     {
-      "file": "backend/apps/billing/src/modules/invoices/domain/invoice-composer.ts",
-      "text": "'Ajuste por cambio de plan'",
-      "reason": "invoice line the customer reads"
+      "file": "backend/libs/platform/adapters/valkey/src/valkey-command.enum.ts",
+      "text": "Del = 'DEL'",
+      "reason": "Redis DEL command"
     },
     {
       "file": "front/apps/mobile/lib/src/shell/mobile_shell_scaffold.dart",

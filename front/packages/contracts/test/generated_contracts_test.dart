@@ -78,6 +78,61 @@ void main() {
     );
   });
 
+  group('generated unions', () {
+    const amount = {'amountMinor': 4900, 'currency': 'USD'};
+
+    test('an invoice line reads the variant its kind names', () {
+      final plan = InvoiceLine.fromJson({
+        'kind': 'plan',
+        'planName': 'Team',
+        'amount': amount,
+      });
+      final usage = InvoiceLine.fromJson({
+        'kind': 'usage',
+        'metric': 'api_calls',
+        'quantity': 1500,
+        'amount': amount,
+      });
+
+      expect(plan, isA<PlanInvoiceLine>());
+      expect((plan as PlanInvoiceLine).planName, 'Team');
+      expect((usage as UsageInvoiceLine).metric, UsageMetric.apiCalls);
+      expect(usage.quantity, 1500);
+      expect(
+        InvoiceLine.fromJson({'kind': 'plan_change', 'amount': amount}),
+        isA<PlanChangeInvoiceLine>(),
+      );
+      expect(InvoiceLine.fromJson(plan.toJson()), plan);
+      expect(
+        () => InvoiceLine.fromJson({'kind': 'fixed_fee', 'amount': amount}),
+        throwsFormatException,
+      );
+    });
+
+    test('an invoice line requires the parameters of its kind', () {
+      expect(
+        _pairs(InvoiceLineSchema.validate({'kind': 'plan', 'amount': amount})),
+        [('planName', PlatformErrorCode.validationRequired.code)],
+      );
+      expect(
+        _pairs(
+          InvoiceLineSchema.validate({
+            'kind': 'usage',
+            'metric': 'api_calls',
+            'amount': amount,
+          }),
+        ),
+        [('quantity', PlatformErrorCode.validationRequired.code)],
+      );
+      expect(
+        _pairs(
+          InvoiceLineSchema.validate({'kind': 'fixed_fee', 'amount': amount}),
+        ),
+        [('kind', PlatformErrorCode.validationInvalidInput.code)],
+      );
+    });
+  });
+
   group('generated validators', () {
     test('a valid request has no errors', () {
       const request = SignInRequest(email: 'ana@example.com', password: 'x');
@@ -100,6 +155,21 @@ void main() {
       expect(_pairs(PageQuerySchema.validate({'limit': 500})), [
         ('limit', PlatformErrorCode.validationTooLarge.code),
       ]);
+    });
+
+    test('reject an upper-case identifier as the server does', () {
+      expect(
+        SwitchTenantRequestSchema.validate({'tenantId': _sessionId}),
+        isEmpty,
+      );
+      expect(
+        _pairs(
+          SwitchTenantRequestSchema.validate({
+            'tenantId': _sessionId.toUpperCase(),
+          }),
+        ),
+        [('tenantId', PlatformErrorCode.validationInvalidFormat.code)],
+      );
     });
 
     test('report missing, mistyped, unknown and enum errors', () {

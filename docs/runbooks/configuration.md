@@ -102,7 +102,6 @@ Sources: `service-base` is the shared environment of the service or the environm
 | `DB_USER` | required | service-base | all | dev, staging, prod |
 | `DEPLOY_ENVIRONMENT` | optional | service-base | all | dev, staging, prod |
 | `IDENTITY_API_KEY_PEPPER` | required | service-base secret | all | dev, staging, prod |
-| `IDENTITY_AUDIENCES` | optional | service-base | all | dev, staging, prod |
 | `IDENTITY_DATA_KEY` | required | service-base secret | all | dev, staging, prod |
 | `IDENTITY_DEFAULT_TENANT_ID` | required | service-base | all | dev, staging, prod |
 | `IDENTITY_DEVICE_ID_KEY` | required | service-base secret | all | dev, staging, prod |

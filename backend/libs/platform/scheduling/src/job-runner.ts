@@ -4,7 +4,11 @@ import type {
   RandomSource,
   ScheduledJob,
 } from '@platform/kernel';
-import type { LoggerPort, MetricsPort } from '@platform/observability';
+import type {
+  AlarmMetricsPort,
+  LoggerPort,
+  MetricsPort,
+} from '@platform/observability';
 import { TimerScheduler } from '@platform/primitives';
 import { DuplicateJobError } from './errors/duplicate-job.error.js';
 import { UnknownJobError } from './errors/unknown-job.error.js';
@@ -33,15 +37,31 @@ export class JobRunner {
   private shutdown = new AbortController();
   private abandon = new AbortController();
 
+  /**
+   * @param clock Time of the schedules and runs.
+   * @param random Source of the jitter and run ids.
+   * @param lock Lock of the exclusive jobs.
+   * @param logger Logs the failures.
+   * @param metrics Run counts and durations.
+   * @param alarms The failure counter the service alarms on, when the process writes one.
+   */
   constructor(
     clock: Clock,
     random: RandomSource,
     lock: JobLock,
     logger: LoggerPort,
     metrics: MetricsPort,
+    alarms?: AlarmMetricsPort,
   ) {
     this.planner = new JobSchedulePlanner(clock, random);
-    this.execution = new JobExecution(clock, random, lock, logger, metrics);
+    this.execution = new JobExecution(
+      clock,
+      random,
+      lock,
+      logger,
+      metrics,
+      alarms,
+    );
   }
 
   /**

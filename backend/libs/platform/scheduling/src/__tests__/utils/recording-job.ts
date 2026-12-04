@@ -3,11 +3,14 @@ import {
   ScheduledJob,
   type JobContext,
   type JobSchedule,
+  DurationMs,
 } from '@platform/kernel';
 
 export enum RecordingJobBehavior {
   Succeed = 'succeed',
   Fail = 'fail',
+  /** Finishes successfully after reporting two items it could not handle. */
+  SkipTwoItems = 'skip-two-items',
   HangUntilAborted = 'hang-until-aborted',
   /** Finishes successfully when the test calls `release`, even if it is aborted earlier. */
   WaitForRelease = 'wait-for-release',
@@ -21,7 +24,6 @@ export interface RecordingJobOptions {
   readonly behavior?: RecordingJobBehavior;
 }
 
-const HOUR_MS = 3_600_000;
 const DEFAULT_TIMEOUT_MS = 60_000;
 
 /** Job that records each run so the tests can verify what happened. */
@@ -46,7 +48,7 @@ export class RecordingJob extends ScheduledJob {
     this.name = options.name;
     this.schedule = options.schedule ?? {
       kind: JobScheduleKind.Interval,
-      everyMs: HOUR_MS,
+      everyMs: DurationMs.Hour,
     };
     this.exclusive = options.exclusive ?? false;
     this.timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
@@ -58,6 +60,10 @@ export class RecordingJob extends ScheduledJob {
     this.contexts.push(context);
     if (this.behavior === RecordingJobBehavior.Fail) {
       throw new Error('job failed');
+    }
+    if (this.behavior === RecordingJobBehavior.SkipTwoItems) {
+      context.itemFailed?.();
+      context.itemFailed?.();
     }
     if (this.behavior === RecordingJobBehavior.HangUntilAborted) {
       await new Promise<void>((resolve) => {

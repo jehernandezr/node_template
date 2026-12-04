@@ -31,6 +31,11 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('FAC-2026-0008'), findsOneWidget);
+      expect(find.text(_es.invoiceLinePlan('Pro')), findsOneWidget);
+      expect(
+        find.text(_es.invoiceLineUsage(_es.quotaStorageGb, '12')),
+        findsOneWidget,
+      );
       expect(find.text(_es.fixedFee), findsOneWidget);
       expect(find.text(_es.usageCharge), findsOneWidget);
       expect(find.text(_cop(24000)), findsOneWidget);

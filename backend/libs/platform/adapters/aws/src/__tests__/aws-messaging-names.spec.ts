@@ -108,4 +108,16 @@ describe('AwsMessagingNames', () => {
     );
     expect(sqs.sentOf(GetQueueUrlCommand)).toHaveLength(2);
   });
+
+  it('answers a lookup without a URL with a coded transport error, not a plain Error', async () => {
+    const names = new AwsMessagingNames(
+      AWS_TEST_SETTINGS,
+      new FakeSqsClient().on(GetQueueUrlCommand, () => ({})),
+      new AwsErrorTranslator(),
+    );
+
+    await expect(names.queueUrl('test-reports-work')).rejects.toMatchObject({
+      code: MessagingErrorCode.TransportFailed,
+    });
+  });
 });

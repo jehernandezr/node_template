@@ -86,3 +86,27 @@ run "keeps_overwritten_telemetry_as_noncurrent_versions_for_a_while" {
     error_message = "The lifecycle removes noncurrent versions after storage_noncurrent_days."
   }
 }
+
+run "listens_on_https_when_the_certificate_is_known_only_after_apply" {
+  command = plan
+
+  variables {
+    internal_alb_https           = true
+    internal_alb_certificate_arn = "arn:aws:acm:us-east-1:123456789012:certificate/00000000-0000-0000-0000-000000000000"
+  }
+
+  assert {
+    condition     = length(aws_lb_listener.internal_https) == 1 && length(aws_lb_listener.internal) == 0 && output.alb_port == 443
+    error_message = "internal_alb_https decides the listeners without reading the certificate, which a caller may create in the same plan."
+  }
+}
+
+run "https_without_a_certificate_is_rejected" {
+  command = plan
+
+  variables {
+    internal_alb_https = true
+  }
+
+  expect_failures = [terraform_data.input_check]
+}

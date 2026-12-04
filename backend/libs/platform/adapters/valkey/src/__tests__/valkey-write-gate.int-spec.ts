@@ -1,5 +1,6 @@
 import { ContainerRuntime } from '@platform/kernel/test-utils';
 import {
+  TestMoves,
   TestTenants,
   runTenantWriteGateContract,
 } from '@platform/sharding/test-utils';
@@ -32,10 +33,30 @@ new ContainerRuntime(process.env).describeIfAvailable(
     runTenantWriteGateContract('ValkeyWriteGate', {
       async create() {
         const gate = gateOver(PREFIX);
-        await gate.open(TestTenants.One);
-        await gate.open(TestTenants.Two);
+        await gate.open(TestTenants.One, TestMoves.One);
+        await gate.open(TestTenants.Two, TestMoves.One);
         return gate;
       },
+    });
+
+    it('lets any move take over and open a gate an earlier release closed without its move', async () => {
+      const gate = gateOver(PREFIX);
+      const client = server.connect();
+      const key = `${PREFIX}:tenant-write-gate:${TestTenants.Three}`;
+      await client.set(key, '1');
+
+      await expect(gate.close(TestTenants.Three, TestMoves.One)).resolves.toBe(
+        true,
+      );
+      await expect(gate.close(TestTenants.Three, TestMoves.Two)).resolves.toBe(
+        false,
+      );
+      await gate.open(TestTenants.Three, TestMoves.One);
+      await expect(gate.isClosed(TestTenants.Three)).resolves.toBe(false);
+
+      await client.set(key, '1');
+      await gate.open(TestTenants.Three, TestMoves.Two);
+      await expect(gate.isClosed(TestTenants.Three)).resolves.toBe(false);
     });
   },
 );

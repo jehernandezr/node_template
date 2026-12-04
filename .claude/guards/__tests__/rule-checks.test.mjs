@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -6,6 +7,8 @@ import {
   ReviewOnlyRatchet,
   RuleChecksDocument,
 } from '../rule-checks-document.mjs';
+import { RuleId } from '../../skills/front-structure/scripts/rules/rule-id.mjs';
+import { GuardList } from '../guard-list.mjs';
 import { RuleInventory } from '../rule-inventory.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../../..');
@@ -215,6 +218,58 @@ describe('RuleInventory', () => {
         'No `new` of [dependencies](a.md) in **business** code: they are wired in the module',
       ),
       'no new of dependencies in business code they are wired',
+    );
+  });
+
+  it('names only checks that exist: lint rules, front structure rules and scripts', async () => {
+    const configs = (await import(join(ROOT, 'backend/eslint.config.mjs')))
+      .default;
+    const lint = new Set(
+      configs.flatMap((config) =>
+        Object.entries(config.plugins ?? {}).flatMap(([name, plugin]) =>
+          Object.keys(plugin.rules ?? {}).map((rule) => `${name}/${rule}`),
+        ),
+      ),
+    );
+    const front = new Set(Object.values(RuleId));
+    const text = readFileSync(DOCUMENT, 'utf8');
+
+    assert.deepEqual(
+      [...text.matchAll(/lint `([\w-]+\/[\w-]+)`/g)]
+        .map(([, rule]) => rule)
+        .filter((rule) => !lint.has(rule)),
+      [],
+    );
+    assert.deepEqual(
+      [...text.matchAll(/front `([\w-]+)`/g)]
+        .map(([, rule]) => rule)
+        .filter((rule) => !front.has(rule)),
+      [],
+    );
+    assert.deepEqual(
+      [...text.matchAll(/`((?:\.claude|backend)\/[^`\s]+\.mjs)`/g)]
+        .map(([, path]) => path)
+        .filter((path) => !existsSync(join(ROOT, path))),
+      [],
+    );
+  });
+
+  it('places every gate step under the CI job that runs it', () => {
+    const bullet = readFileSync(DOCUMENT, 'utf8')
+      .split('\n')
+      .find((line) => line.startsWith('- **CI**:'));
+    const listed = new Map(
+      [...bullet.matchAll(/the `([\w-]+)` job \(([^)]*)\)/g)].map(
+        ([, job, steps]) => [job, steps.split(', ')],
+      ),
+    );
+
+    assert.deepEqual(
+      new GuardList('main')
+        .steps()
+        .filter((step) => !(listed.get(step.ci.job) ?? []).includes(step.name))
+        .map((step) => `${step.name} (${step.ci.job})`),
+      [],
     );
   });
 });

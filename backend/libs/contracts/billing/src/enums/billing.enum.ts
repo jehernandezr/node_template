@@ -16,9 +16,13 @@ export enum InvoiceStatus {
   Void = 'void',
 }
 
-/** Line type of an invoice. */
+/** Line type of an invoice: what the client renders its text from. */
 export enum InvoiceLineKind {
-  FixedFee = 'fixed_fee',
+  /** The fixed charge of the plan of the period. */
+  Plan = 'plan',
+  /** The adjustment of a plan change in the period. */
+  PlanChange = 'plan_change',
+  /** The charge for the units of a metric used in the period. */
   Usage = 'usage',
 }
 

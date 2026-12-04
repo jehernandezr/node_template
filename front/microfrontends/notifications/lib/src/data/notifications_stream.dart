@@ -30,6 +30,13 @@ final class StreamDisconnected extends NotificationFrame {
   const StreamDisconnected();
 }
 
+/// The server refused the session for good: a second 401 after a refresh,
+/// or a 403. The stream does not reconnect; nothing more arrives live.
+final class StreamSessionEnded extends NotificationFrame {
+  /// The session of the stream ended.
+  const StreamSessionEnded();
+}
+
 /// Live connection with the notifications of the user.
 abstract interface class NotificationsStream {
   /// Frames of the user. The first listener opens the connection, which

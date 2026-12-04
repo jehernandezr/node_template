@@ -9,12 +9,14 @@
     "check": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "tsx --tsconfig tsconfig.base.json tools/migration-safety/src/main.ts apps libs",
+        "command": "tsx --tsconfig tsconfig.base.json tools/migration-safety/src/main.ts apps libs tools",
         "cwd": "{workspaceRoot}/backend"
       },
       "inputs": [
         "{workspaceRoot}/backend/apps/**/migrations/**/*.ts",
         "{workspaceRoot}/backend/libs/**/migrations/**/*.ts",
+        "{workspaceRoot}/backend/tools/**/*.migration.ts",
+        "{workspaceRoot}/backend/tools/**/migrations/**/*.ts",
         "{workspaceRoot}/backend/libs/platform/persistence/src/enums.ts",
         "{projectRoot}/src/**/*",
         {

@@ -6,9 +6,10 @@
 /// part before any `?` or `#`, and on every percent-decoding of it, so
 /// `/%2F%2Fhost` and `/%5Chost` are rejected too, and so is a malformed
 /// encoding. The query and the fragment cannot change the target, so they are
-/// kept as they came, an encoded `%` or `\` included.
+/// kept as they came, an encoded `%` or `\` included. A control character
+/// anywhere, such as a tab or a line break, rejects the location.
 String safeReturnLocation(String? from) {
-  if (from == null) return '/';
+  if (from == null || from.contains(_control)) return '/';
   final end = from.indexOf(_queryOrFragment);
   var current = end == -1 ? from : from.substring(0, end);
   while (_isInAppPath(current)) {
@@ -24,7 +25,10 @@ String safeReturnLocation(String? from) {
 
 final RegExp _queryOrFragment = RegExp('[?#]');
 
+final RegExp _control = RegExp(r'[\x00-\x1F\x7F]');
+
 bool _isInAppPath(String location) =>
     location.startsWith('/') &&
     !location.startsWith('//') &&
-    !location.contains(r'\');
+    !location.contains(r'\') &&
+    !location.contains(_control);

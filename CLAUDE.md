@@ -32,22 +32,22 @@ Rules for working in this repository. Read [docs/ARCHITECTURE.md](docs/ARCHITECT
 - Before writing, reviewing or merging code, load the skills in `.claude/skills`. They load by the folder you touch (`paths`); the entry point is `backend-code` for the backend and `front-code` for the front, and each links to the rest. <!-- id: claude.code.2 -->
 - Classes, composition and constructor dependency injection. The only exported functions are stateless pure utilities and those listed in `check-structure.mjs` (contract `define*` factories, `env.ts` schemas and `secret()`, tool `main()`). No script-style modules of loose functions. <!-- id: claude.code.3 -->
 - Persistence with TypeORM ([ADR 0024](docs/adr/0024-typeorm-persistence-sharding-persistent-sagas.md)): entities and migrations generated and applied with its CLI. `synchronize` is always off. <!-- id: claude.code.4 -->
-- Backend: tests live in a `__tests__/` folder inside the folder of the code they test, never as a `.spec.ts` next to the source file. Integration tests end in `.int-spec.ts`; what another library needs from them is exported through `@platform/<lib>/test-utils`. Front: in each package's `test/`, mirroring the `lib/src` folders. <!-- id: claude.code.5 -->
+- Backend: tests live in a `__tests__/` folder inside the folder of the code they test, never as a `.spec.ts` next to the source file. Integration tests end in `.int-spec.ts`, and a suite shared by the adapters of one port in `.contract-spec.ts`; what another library needs from them is exported through `@platform/<lib>/test-utils`. Front: in each package's `test/`, mirroring the `lib/src` folders. <!-- id: claude.code.5 -->
 - Backend: code goes directly in `src/`, without `src/lib/`. A single `node_modules`: libraries are imported through TypeScript aliases and have no `package.json`. <!-- id: claude.code.6 -->
 - Relative imports in libraries end in `.js`, because the project uses ESM with `nodenext`. <!-- id: claude.code.7 -->
 - Every port is an abstract class without decorators and is its own injection token. A library's NestJS wiring lives in `src/nest/` and is exported through `@platform/<lib>/nest`; outside that folder nothing imports `@nestjs/*` ([ADR 0025](docs/adr/0025-nestjs-layer-per-sub-entry-abstract-ports.md)). This is a rule for libraries. An app has no `src/nest/`: its modules, `presentation/` and `infrastructure/` use NestJS, and `application/` imports only `Injectable`. <!-- id: claude.code.8 -->
 - Periodic tasks are classes that extend `ScheduledJob`, run by `@platform/scheduling` ([ADR 0026](docs/adr/0026-scheduled-jobs-scheduledjob-joblock.md)). No hand-rolled `setInterval` in a library. A timer scoped to one connection or call uses `TimerScheduler`. <!-- id: claude.code.9 -->
-- The domain (`domain/`) does not import NestJS, TypeORM, AWS or other infrastructure libraries. It depends only on `kernel` and on the enums and types of `@contracts/*`. <!-- id: claude.code.10 -->
+- The domain (`domain/`) does not import NestJS, TypeORM, AWS or other infrastructure libraries. It depends only on `kernel` and on the enums and types of `@contracts/*`. Inside its service it may also import `shared/` and the `domain/` of another module, never a module `index` that exports application or infrastructure code. <!-- id: claude.code.10 -->
 - `application/` depends on `domain/`. `infrastructure/` and `presentation/` depend on `domain/` and `application/`. <!-- id: claude.code.11 -->
 - `@aws-sdk/*` only appears in `backend/libs/platform/adapters/aws`. <!-- id: claude.code.12 -->
 - Use enums for events, errors, permissions, queues and jobs. Never write those identifiers as string literals. <!-- id: claude.code.13 -->
-- Every new identifier is a UUIDv7 generated with the `IdGenerator` port. <!-- id: claude.code.14 -->
+- Every new identifier is a UUIDv7 generated with the `IdGenerator` port. The two exceptions are in ADR 0003: `audit_log.id` and ids derived with `DerivedIds`. <!-- id: claude.code.14 -->
 - Every internal operation that changes data declares its compensation. <!-- id: claude.code.15 -->
 - Contracts are written in TypeScript with zod in `backend/libs/contracts/<service>`, with `enums`, `constants`, `types`, `schemas`, `http`, `internal` and `events` folders. <!-- id: claude.code.16 -->
 - A change in `backend/libs/contracts` requires regenerating the Dart in `front/packages/contracts` in the same change. <!-- id: claude.code.17 -->
 - Every client (backend or front) validates the request against the contract before calling over HTTP. <!-- id: claude.code.18 -->
 - A new architecture decision is recorded as an ADR in `docs/adr/`. <!-- id: claude.code.19 -->
-- Domain errors extend `DomainError` and use a code in the `SERVICE.SUBMODULE.ERROR` format. <!-- id: claude.code.20 -->
+- Domain errors extend `DomainError` and use a code in the `SERVICE.SUBMODULE.ERROR` format. A plain `Error` is only for a wiring or programming fault raised at start-up; anything raised while serving a request, a message or a job is a `PlatformError` with a code. <!-- id: claude.code.20 -->
 - Front: every stateful screen has a controller and tests share `test_utils` ([ADR 0027](docs/adr/0027-front-screen-patterns-and-tests.md)). <!-- id: claude.code.21 -->
 
 ## Git

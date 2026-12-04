@@ -1,7 +1,7 @@
 import { ShardScopes } from '@platform/persistence';
 import { Injectable } from '@nestjs/common';
 import { SubscriptionStatus } from '@contracts/billing';
-import { Clock, TransactionManager } from '@platform/kernel';
+import { Clock, TransactionManager, DurationMs } from '@platform/kernel';
 import { BillingSettings } from '../../../config/billing-settings.js';
 import { PlansFacade } from '../../plans/index.js';
 import { BillingPeriod } from '../domain/billing-period.js';
@@ -9,7 +9,10 @@ import { SubscriptionRepository } from '../domain/subscription.repository.js';
 import type { Subscription } from '../domain/subscription.js';
 import { SubscriptionEvents } from './subscription-events.js';
 
-/** Delinquency cycle: a failed charge, suspension when the grace period ends, and reactivation by a payment. */
+/**
+ * Delinquency cycle: a failed charge, suspension when the grace period ends, and reactivation by a payment. Every write
+ * of the standing first locks the subscription, so a concurrent change waits instead of failing on its version.
+ */
 @Injectable()
 export class SubscriptionStanding {
   private readonly graceDays: number;
@@ -81,7 +84,9 @@ export class SubscriptionStanding {
    * @returns The instant before which a past-due subscription is suspended.
    */
   overdueCutoff(): Date {
-    return new Date(this.clock.now().getTime() - this.graceDays * 86_400_000);
+    return new Date(
+      this.clock.now().getTime() - this.graceDays * DurationMs.Day,
+    );
   }
 
   private change(
@@ -90,6 +95,7 @@ export class SubscriptionStanding {
   ): Promise<void> {
     return this.shard.inTenantShard(tenantId, () =>
       this.transactions.runInTransaction(async () => {
+        await this.subscriptions.lock();
         const subscription = await this.subscriptions.find();
         if (subscription !== undefined) {
           await apply(subscription);

@@ -12,8 +12,9 @@ class InMemoryWriteGate extends TenantWriteGate {
     return this.closed.has(tenantId);
   }
 
-  override async close(tenantId: string): Promise<void> {
+  override async close(tenantId: string): Promise<boolean> {
     this.closed.add(tenantId);
+    return true;
   }
 
   override async open(tenantId: string): Promise<void> {

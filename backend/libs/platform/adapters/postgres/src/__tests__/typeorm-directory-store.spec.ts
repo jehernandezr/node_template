@@ -1,8 +1,9 @@
 import { FixedClock } from '@platform/kernel/test-utils';
-import { TenantStatus } from '@platform/sharding';
+import { DirectoryWriteResult, TenantStatus } from '@platform/sharding';
 import { PlacementBuilder, TestTenants } from '@platform/sharding/test-utils';
 import { TypeOrmDirectoryStore } from '../stores/typeorm-directory-store.js';
 import { LaggingCatalogEntityManagers } from './utils/lagging-catalog-entity-managers.js';
+import { LockRecordingCatalog } from './utils/lock-recording-catalog.js';
 
 const SHARD = 'shard-1';
 const INSTANCE = 'node-a';
@@ -71,5 +72,37 @@ describe('TypeOrmDirectoryStore reads', () => {
       }).getPlacement(TestTenants.One),
     ).resolves.toEqual(placed());
     expect(catalog.reads).toEqual(['primary']);
+  });
+});
+
+describe('TypeOrmDirectoryStore deletePlacement', () => {
+  it('takes the shard locks of the stored group and the tenant row lock before it deletes', async () => {
+    const catalog = new LockRecordingCatalog();
+    catalog.store(placed());
+
+    await expect(
+      new TypeOrmDirectoryStore(catalog, new FixedClock()).deletePlacement(
+        TestTenants.One,
+        placed().version,
+      ),
+    ).resolves.toBe(DirectoryWriteResult.Written);
+    expect(catalog.steps).toEqual([
+      `lock shards ${SHARD}`,
+      'lock tenant',
+      'delete',
+    ]);
+  });
+
+  it('deletes nothing when the stored version is not the expected one', async () => {
+    const catalog = new LockRecordingCatalog();
+    catalog.store(placed());
+
+    await expect(
+      new TypeOrmDirectoryStore(catalog, new FixedClock()).deletePlacement(
+        TestTenants.One,
+        placed().version + 1,
+      ),
+    ).resolves.toBe(DirectoryWriteResult.VersionConflict);
+    expect(catalog.steps).toEqual([]);
   });
 });

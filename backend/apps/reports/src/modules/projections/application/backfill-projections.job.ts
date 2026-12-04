@@ -4,6 +4,7 @@ import {
   JobScheduleKind,
   ScheduledJob,
   TransactionManager,
+  type JobContext,
   type JobSchedule,
 } from '@platform/kernel';
 import { LoggerPort } from '@platform/observability';
@@ -56,13 +57,20 @@ export class BackfillProjectionsJob extends ScheduledJob {
     super();
   }
 
-  override async run(): Promise<void> {
+  override async run(context?: JobContext): Promise<void> {
     for (const tenantId of await this.tenants.active()) {
-      await this.backfill(tenantId, BackfillSource.Tasks, (cursor) =>
-        this.copyTasks(tenantId, cursor),
+      context?.signal.throwIfAborted();
+      await this.backfill(
+        tenantId,
+        BackfillSource.Tasks,
+        (cursor) => this.copyTasks(tenantId, cursor),
+        context,
       );
-      await this.backfill(tenantId, BackfillSource.Invoices, (cursor) =>
-        this.copyInvoices(tenantId, cursor),
+      await this.backfill(
+        tenantId,
+        BackfillSource.Invoices,
+        (cursor) => this.copyInvoices(tenantId, cursor),
+        context,
       );
     }
   }
@@ -71,6 +79,7 @@ export class BackfillProjectionsJob extends ScheduledJob {
     tenantId: string,
     source: BackfillSource,
     copyPage: (cursor: string | undefined) => Promise<Backfill>,
+    context?: JobContext,
   ): Promise<void> {
     try {
       await this.shard.inTenantShard(tenantId, async () => {
@@ -89,6 +98,7 @@ export class BackfillProjectionsJob extends ScheduledJob {
         source,
         error,
       });
+      context?.itemFailed?.();
     }
   }
 

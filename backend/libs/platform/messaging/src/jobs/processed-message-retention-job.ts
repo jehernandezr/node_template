@@ -3,6 +3,7 @@ import {
   JobScheduleKind,
   ScheduledJob,
   type JobSchedule,
+  DurationMs,
 } from '@platform/kernel';
 import { ProcessedMessageStore } from '../dispatch/processed-message-store.js';
 import { MessagingJob } from './messaging-job.enum.js';
@@ -16,7 +17,7 @@ export class ProcessedMessageRetentionJob extends ScheduledJob {
   readonly name = MessagingJob.ProcessedMessageRetention;
   readonly schedule: JobSchedule = {
     kind: JobScheduleKind.Interval,
-    everyMs: 3_600_000,
+    everyMs: DurationMs.Hour,
     jitterRatio: 0.1,
   };
 

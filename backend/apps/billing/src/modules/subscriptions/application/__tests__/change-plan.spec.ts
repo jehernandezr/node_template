@@ -1,3 +1,4 @@
+import { DurationMs } from '@platform/kernel';
 import {
   BillingErrorCode,
   SubscriptionChangedEvent,
@@ -6,14 +7,13 @@ import {
 import { CatalogPlans } from '../../../../__tests__/utils/catalog-plans.js';
 import { SubscriptionsHarness } from '../../../../__tests__/utils/subscriptions-harness.js';
 
-const DAY_MS = 86_400_000;
 const TENANT = SubscriptionsHarness.TENANT;
 
 describe('ChangePlan', () => {
   it('moves an active subscription to a dearer plan and accumulates the difference for the rest of the period', async () => {
     const harness = new SubscriptionsHarness();
     await harness.seedActive(CatalogPlans.BASIC);
-    harness.clock.advance(10 * DAY_MS);
+    harness.clock.advance(10 * DurationMs.Day);
 
     const changed = await harness
       .changePlan()
@@ -53,7 +53,9 @@ describe('ChangePlan', () => {
     const harness = new SubscriptionsHarness();
     await harness.seedActive(CatalogPlans.BASIC);
     await harness.standing().markPastDue(TENANT);
-    harness.clock.advance((SubscriptionsHarness.GRACE_DAYS + 1) * DAY_MS);
+    harness.clock.advance(
+      (SubscriptionsHarness.GRACE_DAYS + 1) * DurationMs.Day,
+    );
     await harness.standing().suspendIfOverdue(TENANT);
 
     await expect(

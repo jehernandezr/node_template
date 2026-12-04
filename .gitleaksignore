@@ -1,6 +1,7 @@
 # Sample JWT (not a credential) in the log redactor test; the current test builds it at
-# runtime. gitleaks scans every branch (--all), so it is ignored in the main commit that
-# introduced it and in the commit of the chore/opus-audit-2026-11-12 branch, still on origin.
+# runtime. The Security workflow scans the history of the checked-out ref (gitleaks git .), so
+# it is ignored in the main commit that introduced it, and in the commit of the
+# chore/opus-audit-2026-11-12 branch, still on origin, for a scan run on that branch.
 13f606f69c60a879bc4adac17c9a8e5763c27d7b:backend/libs/platform/observability/src/lib/redaction.spec.ts:jwt:78
 04a391402791a7ea904be6efc7dc854179fc4e65:backend/libs/platform/observability/src/lib/redaction.spec.ts:jwt:83
 

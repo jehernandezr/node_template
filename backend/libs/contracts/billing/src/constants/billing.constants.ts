@@ -4,7 +4,6 @@ import { UsageAggregationKind } from '../enums/billing.enum.js';
 export const BillingLimits = {
   planNameMaxLength: 120,
   invoiceNumberMaxLength: 32,
-  invoiceDescriptionMaxLength: 200,
   maxQuotasPerPlan: 10,
   maxFeaturesPerPlan: 20,
   maxLinesPerInvoice: 200,

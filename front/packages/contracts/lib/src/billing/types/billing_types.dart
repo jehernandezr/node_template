@@ -10,6 +10,29 @@ import '../../core/core.dart';
 import '../../identity/enums/identity_enums.dart';
 import '../../platform/types/platform_types.dart';
 
+/// Invoice line, by kind.
+///
+/// The variant is named by `kind`.
+@immutable
+sealed class InvoiceLine {
+  const InvoiceLine();
+
+  /// Reads the variant named by `kind`. Throws [FormatException] if no variant matches.
+  factory InvoiceLine.fromJson(Map<String, dynamic> json) =>
+      switch (json['kind']) {
+        'plan' => PlanInvoiceLine.fromJson(json),
+        'plan_change' => PlanChangeInvoiceLine.fromJson(json),
+        'usage' => UsageInvoiceLine.fromJson(json),
+        _ => throw FormatException('Invalid InvoiceLine: unknown kind', json),
+      };
+
+  /// JSON of the variant, with its `kind`.
+  Map<String, dynamic> toJson();
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(InvoiceLine value) => value.toJson();
+}
+
 /// Billing period with calendar dates.
 @immutable
 final class BillingPeriod {
@@ -902,58 +925,137 @@ final class UsageOverview {
   int get hashCode => contractHash([items]);
 }
 
-/// Invoice line.
+/// Invoice line of the fixed charge of the plan of the period.
 @immutable
-final class InvoiceLine {
-  const InvoiceLine({
-    required this.kind,
-    required this.description,
-    required this.amount,
-  });
+final class PlanInvoiceLine extends InvoiceLine {
+  const PlanInvoiceLine({required this.planName, required this.amount});
 
   /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
-  factory InvoiceLine.fromJson(Map<String, dynamic> json) {
+  factory PlanInvoiceLine.fromJson(Map<String, dynamic> json) {
     try {
-      return InvoiceLine(
-        kind: decodeEnum(
-          json['kind'],
-          InvoiceLineKind.tryParse,
-          'InvoiceLineKind',
-        ),
-        description: json['description'] as String,
+      return PlanInvoiceLine(
+        planName: json['planName'] as String,
         amount: MoneyAmount.fromJson(json['amount'] as Map<String, dynamic>),
       );
     } on TypeError catch (error) {
-      throw FormatException('Invalid InvoiceLine: $error', json);
+      throw FormatException('Invalid PlanInvoiceLine: $error', json);
     }
   }
 
-  final InvoiceLineKind kind;
-
-  final String description;
+  final String planName;
 
   final MoneyAmount amount;
 
   /// JSON of the object; omits null optional fields.
+  @override
   Map<String, dynamic> toJson() => <String, dynamic>{
-    'kind': kind.wireCode,
-    'description': description,
+    'kind': 'plan',
+    'planName': planName,
     'amount': amount.toJson(),
   };
 
   /// Same as [toJson], for use as a constant tear-off.
-  static Map<String, dynamic> encode(InvoiceLine value) => value.toJson();
+  static Map<String, dynamic> encode(PlanInvoiceLine value) => value.toJson();
 
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      other is InvoiceLine &&
-          contractEquals(kind, other.kind) &&
-          contractEquals(description, other.description) &&
+      other is PlanInvoiceLine &&
+          contractEquals(planName, other.planName) &&
           contractEquals(amount, other.amount);
 
   @override
-  int get hashCode => contractHash([kind, description, amount]);
+  int get hashCode => contractHash([planName, amount]);
+}
+
+/// Invoice line of the adjustment of a plan change in the period.
+@immutable
+final class PlanChangeInvoiceLine extends InvoiceLine {
+  const PlanChangeInvoiceLine({required this.amount});
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory PlanChangeInvoiceLine.fromJson(Map<String, dynamic> json) {
+    try {
+      return PlanChangeInvoiceLine(
+        amount: MoneyAmount.fromJson(json['amount'] as Map<String, dynamic>),
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid PlanChangeInvoiceLine: $error', json);
+    }
+  }
+
+  final MoneyAmount amount;
+
+  /// JSON of the object; omits null optional fields.
+  @override
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'kind': 'plan_change',
+    'amount': amount.toJson(),
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(PlanChangeInvoiceLine value) =>
+      value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PlanChangeInvoiceLine && contractEquals(amount, other.amount);
+
+  @override
+  int get hashCode => contractHash([amount]);
+}
+
+/// Invoice line of the units of a metric used in the period.
+@immutable
+final class UsageInvoiceLine extends InvoiceLine {
+  const UsageInvoiceLine({
+    required this.metric,
+    required this.quantity,
+    required this.amount,
+  });
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory UsageInvoiceLine.fromJson(Map<String, dynamic> json) {
+    try {
+      return UsageInvoiceLine(
+        metric: decodeEnum(json['metric'], UsageMetric.tryParse, 'UsageMetric'),
+        quantity: (json['quantity'] as num).toInt(),
+        amount: MoneyAmount.fromJson(json['amount'] as Map<String, dynamic>),
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid UsageInvoiceLine: $error', json);
+    }
+  }
+
+  final UsageMetric metric;
+
+  final int quantity;
+
+  final MoneyAmount amount;
+
+  /// JSON of the object; omits null optional fields.
+  @override
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'kind': 'usage',
+    'metric': metric.wireCode,
+    'quantity': quantity,
+    'amount': amount.toJson(),
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(UsageInvoiceLine value) => value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is UsageInvoiceLine &&
+          contractEquals(metric, other.metric) &&
+          contractEquals(quantity, other.quantity) &&
+          contractEquals(amount, other.amount);
+
+  @override
+  int get hashCode => contractHash([metric, quantity, amount]);
 }
 
 /// Full invoice with its lines.

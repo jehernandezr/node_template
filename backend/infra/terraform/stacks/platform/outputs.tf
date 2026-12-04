@@ -44,11 +44,12 @@ output "http_api" {
 }
 
 output "api_alb" {
-  description = "Internal ALB for the Fargate APIs: listener_arn, security_group_id and arn_suffix, the LoadBalancer dimension of its metrics. Null without compute."
+  description = "Internal ALB for the Fargate APIs: listener_arn, security_group_id, arn_suffix, the LoadBalancer dimension of its metrics, and tls_server_name, the name API Gateway verifies on its certificate (null on plain HTTP, in dev). Null without compute."
   value = local.api_alb_enabled ? {
     listener_arn      = module.api_alb[0].listener_arn
     security_group_id = module.api_alb[0].security_group_id
     arn_suffix        = module.api_alb[0].arn_suffix
+    tls_server_name   = local.internal_tls ? local.internal_api_host : null
   } : null
 }
 

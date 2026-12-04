@@ -24,6 +24,7 @@ import {
   RecordingRealtime,
   StaticRecipients,
 } from './dispatch-fakes.js';
+import { RecordingLogger } from './recording-logger.js';
 
 /** The pending or failed in-memory deliveries whose next attempt is due, as the job would see them. */
 class InMemoryFailedDeliveries extends FailedDeliveries {
@@ -66,6 +67,7 @@ export class DispatchHarness {
   });
   readonly email = new RecordingEmail();
   readonly push = new RecordingPush();
+  readonly logger = new RecordingLogger();
   readonly transactions = new InMemoryTransactionManager();
   readonly bus = new RecordingMessageBus(this.transactions);
   private readonly shard = UnroutedShardScopes.create();
@@ -97,6 +99,7 @@ export class DispatchHarness {
     this.deliveries,
     this.shard,
     this.clock,
+    this.logger,
   );
 
   command(overrides: Partial<NotifyCommand> = {}): NotifyCommand {

@@ -3,6 +3,7 @@
 - Status: Accepted
 - Date: 2026-11-11
 - Revision: 2026-11-30 (the one identifier the database generates; [2026-11-29 verdict](../audits/2026-11-29-architecture-verdict.md))
+- Revision: 2026-12-03 (ids derived with `DerivedIds`; [2026-12-03 verdict](../audits/2026-12-03-architecture-verdict.md), N-26; built by [correction cycle D5](../plan/f12-infra-and-deployment.md#correction-cycles-2026-12-03-verdict))
 
 ## Context
 
@@ -17,6 +18,7 @@ Every identifier is a UUIDv7: users, tenants, sessions, devices, events, sagas, 
 - Pagination uses the ID as the cursor (`?after=<id>`).
 - Secrets (refresh tokens, `mfaToken`, OTP, reset tokens and API keys) do not use UUIDv7. They use 256 random bits from `crypto.randomBytes`.
 - The one identifier the application does not generate is `audit_log.id`: a trigger writes it with `platform_uuid_v7()`, because the row is created inside the database.
+- A row that must get the same id on every retry takes a derived id: `DerivedIds.derive(sourceId, key)` keeps the 48-bit timestamp of the source id and fills the rest from a SHA-256 of both, so it sorts with its source. With `audit_log.id`, it is the only id the `IdGenerator` port does not produce.
 
 ## Consequences
 

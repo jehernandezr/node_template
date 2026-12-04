@@ -1,3 +1,4 @@
+import 'package:contracts/contracts.dart' show MoneyAmount;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:mf_billing/src/l10n/billing_labels.dart';
@@ -42,5 +43,33 @@ void main() {
       expect(quotaLabel(_es, UsageMetric.users), 'Usuarios');
       expect(quotaLabel(_en, UsageMetric.users), 'Users');
     });
+  });
+
+  group(invoiceLineText, () {
+    const money = MoneyAmount(amountMinor: 100, currency: 'COP');
+
+    test(
+      'renders each line kind from its parameters in the reader language',
+      () {
+        const plan = PlanLine(planName: 'Pro', amount: money);
+        const change = PlanChangeLine(amount: money);
+        const usage = UsageLine(
+          metric: UsageMetric.apiCalls,
+          quantity: 1500,
+          amount: money,
+        );
+
+        expect(invoiceLineText(_es, plan, locale: 'es'), 'Plan Pro');
+        expect(invoiceLineText(_en, plan, locale: 'en'), 'Pro plan');
+        expect(
+          invoiceLineText(_en, change, locale: 'en'),
+          'Plan change adjustment',
+        );
+        expect(
+          invoiceLineText(_en, usage, locale: 'en'),
+          'API calls: 1,500 units',
+        );
+      },
+    );
   });
 }

@@ -60,4 +60,20 @@ run "plans_with_the_environment_values" {
     condition     = !var.force_destroy_buckets || !contains(["staging", "prod"], var.environment)
     error_message = "Staging and prod never delete the ALB log, files or OpenObserve buckets with their content."
   }
+
+  assert {
+    condition = alltrue([
+      for boundary in concat(
+        [for role in aws_iam_role.ecs_lattice : role.permissions_boundary],
+        flatten([for api in module.http_api : values(api.role_permissions_boundaries)]),
+        flatten([for observability in module.observability : values(observability.role_permissions_boundaries)]),
+      ) : boundary == local.pipeline_boundary_arn && endswith(boundary, "-github-boundary")
+    ])
+    error_message = "Every role of the platform stack carries the pipeline boundary as an argument of the role (ADR 0043)."
+  }
+
+  assert {
+    condition     = !var.compute_enabled || ((output.api_alb.tls_server_name != null) == contains(["staging", "prod"], var.environment) && length(aws_acm_certificate_validation.internal) == (contains(["staging", "prod"], var.environment) ? 2 : 0))
+    error_message = "Staging and prod issue a certificate for the internal API ALB and the OpenObserve ALB, and API Gateway verifies the API one; dev stays on plain HTTP inside the VPC (ADR 0045)."
+  }
 }

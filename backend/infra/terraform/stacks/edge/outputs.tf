@@ -25,7 +25,7 @@ output "cloudfront_api_domain_name" {
 
 output "api_base_url" {
   description = "Public URL of the API, from the first api_aliases entry, that the deploy-smoke suite runs against. Null without CloudFront."
-  value       = local.api_enabled && length(var.api_aliases) > 0 ? "https://${var.api_aliases[0]}" : null
+  value       = local.api_enabled && length(local.api_aliases) > 0 ? "https://${local.api_aliases[0]}" : null
 }
 
 output "access_logs_bucket" {

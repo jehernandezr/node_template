@@ -1,3 +1,4 @@
+import { DurationMs } from '@platform/kernel';
 import {
   EntitlementsChangedEvent,
   SubscriptionReactivatedEvent,
@@ -6,10 +7,22 @@ import {
 } from '@contracts/billing';
 import { SubscriptionsHarness } from '../../../../__tests__/utils/subscriptions-harness.js';
 
-const DAY_MS = 86_400_000;
 const TENANT = SubscriptionsHarness.TENANT;
 
 describe('SubscriptionStanding', () => {
+  it('locks the subscription before every write of its standing, so the dunning job waits for a settlement', async () => {
+    const harness = new SubscriptionsHarness();
+    await harness.seedActive();
+    const before = harness.subscriptions.locks;
+
+    await harness.standing().markPastDue(TENANT);
+    harness.clock.advance(SubscriptionsHarness.GRACE_DAYS * DurationMs.Day + 1);
+    await harness.standing().suspendIfOverdue(TENANT);
+    await harness.standing().settle(TENANT);
+
+    expect(harness.subscriptions.locks - before).toBe(3);
+  });
+
   it('marks an active subscription past due when a charge fails, without telling anyone yet', async () => {
     const harness = new SubscriptionsHarness();
     await harness.seedActive();
@@ -27,7 +40,9 @@ describe('SubscriptionStanding', () => {
     const harness = new SubscriptionsHarness();
     await harness.seedActive();
     await harness.standing().markPastDue(TENANT);
-    harness.clock.advance((SubscriptionsHarness.GRACE_DAYS - 1) * DAY_MS);
+    harness.clock.advance(
+      (SubscriptionsHarness.GRACE_DAYS - 1) * DurationMs.Day,
+    );
 
     await harness.standing().suspendIfOverdue(TENANT);
 
@@ -41,7 +56,7 @@ describe('SubscriptionStanding', () => {
     const harness = new SubscriptionsHarness();
     await harness.seedActive();
     await harness.standing().markPastDue(TENANT);
-    harness.clock.advance(SubscriptionsHarness.GRACE_DAYS * DAY_MS + 1);
+    harness.clock.advance(SubscriptionsHarness.GRACE_DAYS * DurationMs.Day + 1);
 
     await harness.standing().suspendIfOverdue(TENANT);
 
@@ -58,9 +73,9 @@ describe('SubscriptionStanding', () => {
     const harness = new SubscriptionsHarness();
     await harness.seedActive();
     await harness.standing().markPastDue(TENANT);
-    harness.clock.advance(SubscriptionsHarness.GRACE_DAYS * DAY_MS + 1);
+    harness.clock.advance(SubscriptionsHarness.GRACE_DAYS * DurationMs.Day + 1);
     await harness.standing().suspendIfOverdue(TENANT);
-    harness.clock.advance(90 * DAY_MS);
+    harness.clock.advance(90 * DurationMs.Day);
 
     await harness.standing().settle(TENANT);
 
@@ -79,7 +94,7 @@ describe('SubscriptionStanding', () => {
     await harness.seedActive();
     const period = harness.subscriptions.current()?.snapshot().period;
     await harness.standing().markPastDue(TENANT);
-    harness.clock.advance(3 * DAY_MS);
+    harness.clock.advance(3 * DurationMs.Day);
 
     await harness.standing().settle(TENANT);
 

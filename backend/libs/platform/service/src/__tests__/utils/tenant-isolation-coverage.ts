@@ -8,7 +8,7 @@ import type { ProbeDatabase } from './probe-database.js';
 export class TenantIsolationCoverage {
   /**
    * Platform tables read before a tenant is known or across tenants by design, `audit_log`, which only the audit trigger
-   * writes and no service query reads, and the `saga` tables until the contract release turns their row security on.
+   * writes and no service query reads.
    */
   static readonly EXEMPT: readonly string[] = [
     'public.audit_log',
@@ -17,7 +17,6 @@ export class TenantIsolationCoverage {
     'public.processed_messages',
     'public.tenant_write_fences',
     'public.tenant_move_checkpoints',
-    'saga.instances',
   ];
 
   private static readonly UNCOVERED = `SELECT n.nspname || '.' || c.relname AS "table"

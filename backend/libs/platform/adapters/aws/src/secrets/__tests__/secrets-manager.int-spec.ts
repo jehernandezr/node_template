@@ -72,7 +72,7 @@ runtime.describeIfAvailable('Secrets Manager over LocalStack', () => {
           { variable: 'ROOT_EMAIL', secretId: root, jsonKey: 'email' },
         ]),
       ).rejects.toThrow(
-        /^Secrets Manager has no current value for ROOT_PASSWORD$/,
+        /^Invalid configuration \(1 issue\):\n {2}ROOT_PASSWORD: Secrets Manager has no current value for it$/,
       );
     });
 

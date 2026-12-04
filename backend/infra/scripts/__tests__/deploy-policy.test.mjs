@@ -12,6 +12,7 @@ import {
   PolicyTemplate,
   ProviderLogCalls,
 } from '../aws-actions.mjs';
+import { HclBlocks } from './utils/hcl-blocks.mjs';
 import { ScriptRunner } from './utils/script-runner.mjs';
 
 const ROOT = join(ScriptRunner.scriptsDir, '..', '..', '..');
@@ -471,21 +472,53 @@ describe('deploy policy', () => {
     }
   });
 
-  it('gives every role a stack creates the boundary of the pipeline roles', () => {
-    const unbound = terraformFiles(TERRAFORM)
+  it('gives every role a stack creates the boundary of the pipeline roles as an argument of the role', () => {
+    const roles = terraformFiles(TERRAFORM)
       .filter((file) => !file.includes('/modules/oidc-github/'))
-      .flatMap((file) => {
-        const text = readFileSync(file, 'utf8');
-        return [
-          ...text.matchAll(
-            /^resource "aws_iam_role" "(\w+)" \{\n([\s\S]*?)^\}/gm,
-          ),
-        ]
-          .filter(([, , body]) => !/^\s+permissions_boundary\s+=/m.test(body))
-          .map(([, name]) => `${relative(TERRAFORM, file)} ${name}`);
-      });
+      .flatMap((file) =>
+        HclBlocks.of(file)
+          .blocks('resource "aws_iam_role"')
+          .map((role) => ({ ...role, file: relative(TERRAFORM, file) })),
+      );
 
-    assert.deepEqual(unbound, []);
+    assert.ok(roles.length >= 10);
+    assert.deepEqual(
+      roles
+        .filter((role) => !role.arguments.includes('permissions_boundary'))
+        .map(({ file, name }) => `${file} ${name}`),
+      [],
+    );
+  });
+
+  it('finds a boundary written inside a trust document as missing from the role', () => {
+    const blocks = new HclBlocks(
+      [
+        'resource "aws_iam_role" "nested" {',
+        '  name = "nested"',
+        '',
+        '  assume_role_policy = jsonencode({',
+        '    permissions_boundary = var.permissions_boundary',
+        '    Version              = "2012-10-17"',
+        '  })',
+        '}',
+        'resource "aws_iam_role" "direct" {',
+        '  name                 = "direct"',
+        '  permissions_boundary = var.permissions_boundary',
+        '}',
+        '',
+      ].join('\n'),
+    ).blocks('resource "aws_iam_role"');
+
+    assert.deepEqual(
+      blocks.map(({ name, arguments: names }) => [
+        name,
+        names.includes('permissions_boundary'),
+      ]),
+      [
+        ['nested', false],
+        ['direct', true],
+      ],
+    );
   });
 
   it('hands that boundary to every module of a stack that creates roles', () => {
@@ -550,6 +583,30 @@ describe('deploy policy', () => {
       assert.ok(actions.all().has(action), `${action} is not a deploy action`);
       assert.ok(override.reason.length > 0, action);
     }
+  });
+
+  it('reads only the X-Origin-Verify and smoke account secret values', () => {
+    const identity = policies.identity();
+    const secret = (name) =>
+      new IamRequest(
+        'secretsmanager:GetSecretValue',
+        `arn:aws:secretsmanager:us-east-1:111111111111:secret:${name}-AbCdEf`,
+      );
+
+    assert.deepEqual(
+      [
+        'node-template-dev-api/origin-verify',
+        'node-template-dev/identity/smoke-account',
+        'node-template-dev/identity/IDENTITY_TOKEN_PEPPER',
+        'node-template-dev-postgres/identity_app',
+      ].map((name) => [name, policies.permits(identity, secret(name))]),
+      [
+        ['node-template-dev-api/origin-verify', true],
+        ['node-template-dev/identity/smoke-account', true],
+        ['node-template-dev/identity/IDENTITY_TOKEN_PEPPER', false],
+        ['node-template-dev-postgres/identity_app', false],
+      ],
+    );
   });
 
   it('lets the deploy role make every request of its stacks, on their resources and with their tags', () => {

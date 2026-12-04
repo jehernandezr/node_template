@@ -114,11 +114,15 @@ final class _AuthenticatedRule extends AccessRule {
 
 final class _PermissionsRule extends AccessRule {
   _PermissionsRule(List<Permission> permissions)
-    : assert(
-        permissions.isNotEmpty,
-        'permissions needs at least one permission',
-      ),
-      permissions = List.unmodifiable(permissions);
+    : permissions = List.unmodifiable(
+        permissions.isEmpty
+            ? throw ArgumentError.value(
+                permissions,
+                'permissions',
+                'needs at least one permission',
+              )
+            : permissions,
+      );
 
   final List<Permission> permissions;
 
@@ -180,8 +184,15 @@ final class _MfaRule extends AccessRule {
 
 final class _AllRule extends AccessRule {
   _AllRule(List<AccessRule> rules)
-    : assert(rules.isNotEmpty, 'all needs at least one rule'),
-      rules = List.unmodifiable(rules);
+    : rules = List.unmodifiable(
+        rules.isEmpty
+            ? throw ArgumentError.value(
+                rules,
+                'rules',
+                'needs at least one rule',
+              )
+            : rules,
+      );
 
   final List<AccessRule> rules;
 

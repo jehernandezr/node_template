@@ -18,4 +18,14 @@ mock_provider "aws" {
 
 run "plans_with_the_environment_values" {
   command = plan
+
+  assert {
+    condition     = alltrue([for boundary in values(module.network.role_permissions_boundaries) : boundary == local.pipeline_boundary_arn && endswith(boundary, "-github-boundary")])
+    error_message = "The flow log role carries the pipeline boundary as an argument of the role (ADR 0043)."
+  }
+
+  assert {
+    condition     = output.egress == { dev = "single_nat", staging = "per_az_nat", prod = "per_az_nat" }[var.environment]
+    error_message = "Dev shares one NAT gateway and staging and prod have one per availability zone (ADR 0016)."
+  }
 }

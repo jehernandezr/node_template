@@ -30,6 +30,7 @@ import { PlacementValidator } from './placement.validator.js';
  * checks version and exclusivity. `register` is the insert-only registration of the migrate entry: it never changes a
  * stored instance. `getPlacement` and `getInstance` read the replica and, on a miss, the primary: the replica may not
  * hold yet a row the primary just committed, and a miss there would report a new tenant or shard as unknown.
+ * `deletePlacement` takes the same shard and tenant row locks before it deletes.
  */
 export class TypeOrmDirectoryStore
   implements DirectoryStore, DirectoryWriter, ShardInstanceRegistry
@@ -120,19 +121,34 @@ export class TypeOrmDirectoryStore
     });
   }
 
+  /**
+   * Takes the locks in the order `putPlacement` takes them, the shards of the stored group and then the tenant row, so
+   * the delete never interleaves with a placement write of the same shards and never deadlocks with one.
+   */
   async deletePlacement(
     tenantId: string,
     expectedVersion: number,
   ): Promise<DirectoryWriteResult> {
-    const result = await this.catalog.write((manager) =>
-      manager.delete(ShardDirectoryEntity, {
+    return this.catalog.write(async (manager) => {
+      const seen = await manager.findOneBy(ShardDirectoryEntity, { tenantId });
+      if (seen?.version !== expectedVersion) {
+        return DirectoryWriteResult.VersionConflict;
+      }
+      await this.lockShards(manager, seen.shardGroup);
+      const stored = await manager
+        .createQueryBuilder(ShardDirectoryEntity, 'd')
+        .setLock('pessimistic_write')
+        .where('d.tenantId = :tenantId', { tenantId })
+        .getOne();
+      if (stored?.version !== expectedVersion) {
+        return DirectoryWriteResult.VersionConflict;
+      }
+      await manager.delete(ShardDirectoryEntity, {
         tenantId,
         version: expectedVersion,
-      }),
-    );
-    return (result.affected ?? 0) > 0
-      ? DirectoryWriteResult.Written
-      : DirectoryWriteResult.VersionConflict;
+      });
+      return DirectoryWriteResult.Written;
+    });
   }
 
   /**

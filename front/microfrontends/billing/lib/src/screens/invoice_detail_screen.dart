@@ -113,7 +113,13 @@ class _InvoiceContent extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(line.description),
+                            Text(
+                              invoiceLineText(
+                                l10n,
+                                line,
+                                locale: context.localeTag,
+                              ),
+                            ),
                             Text(
                               invoiceLineKindLabel(l10n, line.kind),
                               style: theme.textTheme.bodySmall,

@@ -1,3 +1,4 @@
+import { DurationMs } from '@platform/kernel';
 import { ContainerRuntime } from '@platform/kernel/test-utils';
 import { ShardedTestDatabase } from '@platform/persistence/test-utils';
 import type { TenantMove } from '../domain/tenant-move.js';
@@ -6,9 +7,9 @@ import { TenantMoveEntity } from '../infrastructure/persistence/entities/tenant-
 import { tenantMovesCatalogMigrations } from '../infrastructure/persistence/migrations/index.js';
 import { TypeOrmTenantMoveLog } from '../infrastructure/persistence/typeorm-tenant-move-log.js';
 
-const DAY_MS = 24 * 60 * 60_000;
 const NOW = new Date('2026-11-24T10:00:00.000Z');
-const ago = (days: number): Date => new Date(NOW.getTime() - days * DAY_MS);
+const ago = (days: number): Date =>
+  new Date(NOW.getTime() - days * DurationMs.Day);
 
 let sequence = 0;
 const moveOf = (tenantId: string): TenantMove => {

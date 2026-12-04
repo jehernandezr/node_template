@@ -11,6 +11,8 @@ export class SessionToken {
   static readonly PREFIX = 'st1';
   private static readonly ROUTE_PARTS = 4;
   private static readonly GENERATION = /^\d{1,9}$/;
+  private static readonly ID =
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
   constructor(
     readonly userId: string,
@@ -21,7 +23,8 @@ export class SessionToken {
   ) {}
 
   /**
-   * `undefined` if the text is not a well-formed session token.
+   * `undefined` if the text is not a well-formed session token: its user, home tenant and session are lower-case
+   * UUIDs, so a forged route never reaches the shard router.
    * @param text Token text.
    * @returns The token, or `undefined`.
    */
@@ -40,7 +43,10 @@ export class SessionToken {
       homeTenantId === undefined ||
       sessionId === undefined ||
       generation === undefined ||
-      !SessionToken.GENERATION.test(generation)
+      !SessionToken.GENERATION.test(generation) ||
+      ![userId, homeTenantId, sessionId].every((part) =>
+        SessionToken.ID.test(part),
+      )
     ) {
       return undefined;
     }

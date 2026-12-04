@@ -19,16 +19,8 @@ const issued = () =>
     periodEnd: '2026-11-30',
     currency: Currency.Cop,
     lines: [
-      {
-        kind: InvoiceLineKind.FixedFee,
-        description: 'Plan Pro',
-        amountMinor: 189_000,
-      },
-      {
-        kind: InvoiceLineKind.FixedFee,
-        description: 'Ajuste',
-        amountMinor: -10_000,
-      },
+      { kind: InvoiceLineKind.Plan, planName: 'Pro', amountMinor: 189_000 },
+      { kind: InvoiceLineKind.PlanChange, amountMinor: -10_000 },
     ],
     now: ISSUED_AT,
   });

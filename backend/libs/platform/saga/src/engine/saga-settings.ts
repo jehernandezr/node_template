@@ -1,11 +1,10 @@
+import { DurationMs } from '@platform/kernel';
 import type { RandomSource } from '@platform/kernel';
 import { Backoff, BackoffStrategy, RetryPolicy } from '@platform/primitives';
 import { SagaError } from '../errors/saga-error.js';
 import { SagaErrorCode } from '../errors/saga-error-code.enum.js';
 import type { SuspendPolicy } from '../model/suspend-policy.js';
 import type { SagaSettingsInput } from './saga-settings-input.js';
-
-const DAY_MS = 86_400_000;
 
 /**
  * Engine configuration with its defaults. The wait between
@@ -17,8 +16,8 @@ export class SagaSettings {
   static readonly DEFAULT_LEASE_MS = 30_000;
   static readonly DEFAULT_MAX_STEP_MS = 25_000;
   static readonly DEFAULT_MAX_SUSPEND_ATTEMPTS = 20;
-  static readonly DEFAULT_MAX_SUSPEND_AGE_MS = DAY_MS;
-  static readonly DEFAULT_RETENTION_MS = 30 * DAY_MS;
+  static readonly DEFAULT_MAX_SUSPEND_AGE_MS = DurationMs.Day;
+  static readonly DEFAULT_RETENTION_MS = 30 * DurationMs.Day;
   static readonly DEFAULT_RECOVERY_BATCH_SIZE = 50;
   static readonly BACKOFF = new RetryPolicy(
     Backoff.MAX_ATTEMPT,

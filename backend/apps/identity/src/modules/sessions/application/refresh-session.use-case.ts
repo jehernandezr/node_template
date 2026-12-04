@@ -8,6 +8,7 @@ import {
 } from '@contracts/identity';
 import { AuthenticationError } from '@platform/auth';
 import { Clock, TransactionManager, UseCase } from '@platform/kernel';
+import { ShardingError, ShardingErrorCode } from '@platform/sharding';
 import { IdentityDefaults } from '../../../shared/constants/identity-defaults.constants.js';
 import { IdentityError } from '../../../shared/errors/identity.error.js';
 import type { UserRef } from '../../../shared/types/user-ref.type.js';
@@ -32,13 +33,18 @@ interface RefreshOutcome {
  * the new generation, and its retry would revoke the session as theft. A token of the previous generation
  * within the grace receives the current session token without rotating again (two tabs, or a retry after a
  * lost answer); outside of it, it revokes the session. A generation whose secret does not verify answers as
- * an unknown token and does not touch the session.
+ * an unknown token and does not touch the session, and so does a home tenant the directory does not know.
  */
 @Injectable()
 export class RefreshSession implements UseCase<
   string | undefined,
   SessionTokens
 > {
+  private static readonly UNROUTABLE: readonly string[] = [
+    ShardingErrorCode.UnknownTenant,
+    ShardingErrorCode.InvalidTenantId,
+  ];
+
   constructor(
     private readonly sessions: SessionRepository,
     private readonly issuer: SessionTokenIssuer,
@@ -66,9 +72,17 @@ export class RefreshSession implements UseCase<
       throw AuthenticationError.unauthenticated('missing session token');
     }
     const ref = { userId: token.userId, homeTenantId: token.homeTenantId };
-    const current = await this.scopes.inUserShard(ref, () =>
-      this.sessions.find(token.userId, token.sessionId),
-    );
+    const current = await this.scopes
+      .inUserShard(ref, () => this.sessions.find(token.userId, token.sessionId))
+      .catch((error: unknown) => {
+        if (
+          error instanceof ShardingError &&
+          RefreshSession.UNROUTABLE.includes(error.code)
+        ) {
+          return undefined;
+        }
+        throw error;
+      });
     if (current === undefined) {
       throw AuthenticationError.unauthenticated('unknown session');
     }

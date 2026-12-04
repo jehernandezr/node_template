@@ -6,7 +6,13 @@ import {
   type RandomSource,
   type ScheduledJob,
 } from '@platform/kernel';
-import type { LoggerPort, MetricsPort } from '@platform/observability';
+import {
+  AlarmDimension,
+  AlarmMetric,
+  type AlarmMetricsPort,
+  type LoggerPort,
+  type MetricsPort,
+} from '@platform/observability';
 import { Deadline, TimerScheduler } from '@platform/primitives';
 import { JobLeaseLostError } from './errors/job-lease-lost.error.js';
 import {
@@ -23,16 +29,29 @@ export interface JobExecutionSignals {
   readonly abandon: AbortSignal;
 }
 
-/** One run of a job: takes the lock if it is exclusive, keeps it while the job runs, applies the maximum time and measures. */
+/**
+ * One run of a job: takes the lock if it is exclusive, keeps it while the job runs, applies the maximum time and
+ * measures. A run that throws, or that reports items it could not handle, adds one to `ScheduledJobFailures`
+ * (ADR 0046).
+ */
 export class JobExecution {
   private static readonly RENEWALS_PER_LEASE = 3;
 
+  /**
+   * @param clock Time of the runs.
+   * @param random Source of the run ids and the lock tokens.
+   * @param lock Lock of the exclusive jobs.
+   * @param logger Logs the failures.
+   * @param metrics Run counts and durations.
+   * @param alarms The failure counter the service alarms on, when the process writes one.
+   */
   constructor(
     private readonly clock: Clock,
     private readonly random: RandomSource,
     private readonly lock: JobLock,
     private readonly logger: LoggerPort,
     private readonly metrics: MetricsPort,
+    private readonly alarms?: AlarmMetricsPort,
   ) {}
 
   /**
@@ -69,19 +88,31 @@ export class JobExecution {
       if (lease !== undefined) {
         stopRenewing = this.keepRenewing(job, lease, leaseLost, fields);
       }
+      let failedItems = 0;
+      const itemFailed = (): void => {
+        failedItems += 1;
+      };
       await Deadline.after(job.timeoutMs, this.clock).race(
         (signal) => {
-          running = job.run({ signal, startedAt, runId });
+          running = job.run({ signal, startedAt, runId, itemFailed });
           return running;
         },
         AbortSignal.any([signals.shutdown, leaseLost.signal]),
       );
+      if (failedItems > 0) {
+        this.logger.error('Job run left items it could not handle', {
+          ...fields,
+          failedItems,
+        });
+        this.alarm(job);
+      }
       return this.finish(job, JobRunResult.Succeeded, startedAt);
     } catch (error) {
       this.logger.error('Job run failed', {
         ...fields,
         error: ErrorDescriptor.describe(error),
       });
+      this.alarm(job);
       this.finish(job, JobRunResult.Failed, startedAt);
       throw error;
     } finally {
@@ -195,6 +226,12 @@ export class JobExecution {
       });
       return true;
     }
+  }
+
+  private alarm(job: ScheduledJob): void {
+    this.alarms?.count(AlarmMetric.ScheduledJobFailures, {
+      [AlarmDimension.Job]: job.name,
+    });
   }
 
   private finish(

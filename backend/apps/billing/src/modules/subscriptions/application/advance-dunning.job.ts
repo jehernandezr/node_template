@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import {
   JobScheduleKind,
   ScheduledJob,
+  type JobContext,
   type JobSchedule,
 } from '@platform/kernel';
 import { LoggerPort } from '@platform/observability';
@@ -11,7 +12,7 @@ import { SubscriptionStanding } from './subscription-standing.js';
 
 /**
  * Every hour suspends past-due subscriptions that exhausted `BILLING_GRACE_DAYS`. A failing tenant does not
- * stop the others: the next run picks it up.
+ * stop the others: it is logged and reported to the run, and the next run picks it up.
  */
 @Injectable()
 export class AdvanceDunningJob extends ScheduledJob {
@@ -30,10 +31,11 @@ export class AdvanceDunningJob extends ScheduledJob {
     super();
   }
 
-  override async run(): Promise<void> {
+  override async run(context?: JobContext): Promise<void> {
     for (const tenantId of await this.maintenance.pastDueBefore(
       this.standing.overdueCutoff(),
     )) {
+      context?.signal.throwIfAborted();
       try {
         await this.standing.suspendIfOverdue(tenantId);
       } catch (error) {
@@ -41,6 +43,7 @@ export class AdvanceDunningJob extends ScheduledJob {
           tenantId,
           error,
         });
+        context?.itemFailed?.();
       }
     }
   }

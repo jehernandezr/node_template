@@ -1,3 +1,4 @@
+import { DurationMs } from '@platform/kernel';
 import { PlanPeriodicity } from '@contracts/billing';
 
 /**
@@ -7,8 +8,6 @@ import { PlanPeriodicity } from '@contracts/billing';
  * then on to that day, without returning to the 31st.
  */
 export class BillingPeriod {
-  private static readonly DAY_MS = 86_400_000;
-
   private constructor(
     readonly start: string,
     readonly end: string,
@@ -110,9 +109,7 @@ export class BillingPeriod {
 
   private static plusDays(date: string, days: number): string {
     return BillingPeriod.format(
-      new Date(
-        Date.parse(`${date}T00:00:00.000Z`) + days * BillingPeriod.DAY_MS,
-      ),
+      new Date(Date.parse(`${date}T00:00:00.000Z`) + days * DurationMs.Day),
     );
   }
 
@@ -120,7 +117,7 @@ export class BillingPeriod {
     return Math.round(
       (Date.parse(`${to}T00:00:00.000Z`) -
         Date.parse(`${from}T00:00:00.000Z`)) /
-        BillingPeriod.DAY_MS,
+        DurationMs.Day,
     );
   }
 

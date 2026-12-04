@@ -112,9 +112,19 @@ describe('SpanishDetector', () => {
   });
 
   it('keeps a closed list of words, which a false positive never widens', () => {
-    assert.equal(SpanishDetector.WORDS.length, 56);
+    assert.equal(SpanishDetector.WORDS.length, 60);
     assert.ok(Object.isFrozen(SpanishDetector.WORDS));
-    assert.equal(new Set(SpanishDetector.WORDS).size, 56);
+    assert.equal(new Set(SpanishDetector.WORDS).size, 60);
+  });
+
+  it('flags the former Spanish invoice line text of the billing domain', () => {
+    const code = { syntax: 'c' };
+    for (const line of [
+      "        description: 'Ajuste por cambio de plan',",
+      '          description: `Uso de ${quota.metric}: ${used} unidades`,',
+    ]) {
+      assert.equal(detector.isSpanish(line, code), true, line);
+    }
   });
 
   it('flags the two Spanish comments that once passed the check', () => {

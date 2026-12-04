@@ -3,6 +3,7 @@
 - Status: Accepted
 - Date: 2026-11-26
 - Revision: 2026-11-30 (the identity header is dropped on every entry path but the Lattice one, the HMAC signature carries a format version, and per-operation authorization gets a condition; [2026-11-29 verdict](../audits/2026-11-29-architecture-verdict.md), B-01 and I-13, and the F12-20 review; built by [correction cycle C1](../plan/f12-infra-and-deployment.md#correction-cycles-2026-11-29-verdict))
+- Revision: 2026-12-03 (internal certificates outside the Lattice path; [2026-12-03 verdict](../audits/2026-12-03-architecture-verdict.md), N-08; built by [correction cycle D1](../plan/f12-infra-and-deployment.md#correction-cycles-2026-12-03-verdict))
 - Related: [ADR 0020](0020-terraform-stacks-and-runtime-per-service.md), [ADR 0021](0021-valkey-adapter.md), [ADR 0039](0039-runtime-matrix-per-service.md)
 
 ## Context
@@ -28,7 +29,7 @@ Services call each other through `POST /internal/operations/:operationId` and re
 ### Positive
 
 - One path for every runtime pair, and caller identity from IAM instead of a shared secret.
-- No private DNS zone, no internal certificates and no extra ingress rules besides the Lattice prefix list.
+- No private DNS zone, no internal certificates on the Lattice path and no extra ingress rules besides the Lattice prefix list. The two ALB hops inside the VPC take a certificate in `staging` and `prod` ([ADR 0045](0045-edge-domains-and-real-time.md)).
 
 ### Costs
 

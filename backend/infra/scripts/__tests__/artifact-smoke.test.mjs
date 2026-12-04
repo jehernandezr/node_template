@@ -25,10 +25,23 @@ const ROOT = resolve(ScriptRunner.scriptsDir, '../../..');
  * package entries and, unless told otherwise, the RDS CA bundle.
  */
 class FakeDocker {
-  constructor(entries, failures = {}, errors = {}, bundle = true) {
+  static REFUSAL = {
+    '{{.State.Status}}': 'exited',
+    '{{.State.ExitCode}}': '1',
+    'logs unit-tasks-no-environment': 'DEPLOY_ENVIRONMENT is required',
+  };
+
+  constructor(
+    entries,
+    failures = {},
+    errors = {},
+    bundle = true,
+    outputs = FakeDocker.REFUSAL,
+  ) {
     this.entries = bundle ? [...entries, ArtifactSmoke.CA_BUNDLE] : entries;
     this.failures = failures;
     this.errors = errors;
+    this.outputs = outputs;
     this.calls = [];
   }
 
@@ -46,7 +59,7 @@ class FakeDocker {
       )?.[1];
     return {
       status: matching(this.failures) ?? 0,
-      stdout: '',
+      stdout: matching(this.outputs) ?? '',
       stderr: matching(this.errors) ?? '',
     };
   }
@@ -110,6 +123,16 @@ describe('ArtifactSmoke', () => {
     for (const build of builds) {
       assert.match(build, /--platform linux\/arm64 /);
     }
+    const refusal = docker.calls.find((call) =>
+      call.includes('--name unit-tasks-no-environment'),
+    );
+    assert.ok(
+      index('--name unit-tasks-no-environment') > index('/health/ready'),
+    );
+    assert.match(
+      refusal,
+      /--env-file \S+tasks-no-environment\.env unit\/tasks:smoke$/,
+    );
     assert.deepEqual(docker.calls.slice(-4), [
       'rm -f unit-valkey',
       'rm -f unit-postgres',
@@ -140,6 +163,39 @@ describe('ArtifactSmoke', () => {
       ArtifactSmoke.PROBE_ATTEMPTS,
     );
     assert.ok(docker.calls.includes('logs --tail 50 unit-tasks'));
+  });
+
+  it('fails when the image starts without DEPLOY_ENVIRONMENT', () => {
+    const docker = new FakeDocker(
+      new FixedArtifacts().entries(),
+      {},
+      {},
+      true,
+      { '{{.State.Status}}': 'exited', '{{.State.ExitCode}}': '0' },
+    );
+
+    assert.equal(smokeWith(docker, workDir()).run(), 1);
+    assert.ok(!docker.calls.some((call) => call.includes('--target lambda')));
+    assert.ok(docker.calls.includes('rm -f unit-tasks-no-environment'));
+  });
+
+  it('leaves DEPLOY_ENVIRONMENT out of the file of the refusal check only', () => {
+    const dir = workDir();
+    const docker = new FakeDocker(new FixedArtifacts().entries());
+    const smoke = smokeWith(docker, dir);
+    const envFile = join(dir, 'tasks.env');
+    writeFileSync(
+      envFile,
+      'NODE_ENV=production\nDEPLOY_ENVIRONMENT=local\nSERVICE_NAME=tasks\n',
+    );
+
+    smoke.checkRefusesWithoutEnvironment('tasks', 'unit/tasks:smoke', envFile);
+
+    assert.equal(
+      readFileSync(join(dir, 'tasks-no-environment.env'), 'utf8'),
+      'NODE_ENV=production\nSERVICE_NAME=tasks\n',
+    );
+    assert.match(readFileSync(envFile, 'utf8'), /^DEPLOY_ENVIRONMENT=local$/m);
   });
 
   it('fails when the Lambda package lacks an entry point', () => {

@@ -253,6 +253,7 @@ export class ArtifactSmoke {
   static IMAGE_CA_BUNDLE = '/app/rds-ca-bundle.pem';
   static LAMBDA_CA_BUNDLE = '/var/task/rds-ca-bundle.pem';
   static CA_LOAD_FAILED = 'Ignoring extra certs';
+  static ENVIRONMENT = 'DEPLOY_ENVIRONMENT';
 
   /**
    * @param {{ root: string, prefix: string, services: string[], artifacts: ServiceArtifacts,
@@ -341,8 +342,58 @@ export class ArtifactSmoke {
     this.createDatabases(service);
     this.migrate(service, image, envFile);
     this.checkReady(service, image, envFile);
+    this.checkRefusesWithoutEnvironment(service, image, envFile);
     this.checkCaBundle(service, image);
     this.checkLambdaPackage(service, envFile);
+  }
+
+  /**
+   * Starts the image with the environment of the service minus `DEPLOY_ENVIRONMENT`, and requires that it exits
+   * non-zero naming the variable: a built artifact never falls back to `local` and its safeguards (ADR 0044).
+   * @param {string} service App name.
+   * @param {string} image Image reference.
+   * @param {string} envFile Environment file of the service.
+   * @throws Error when the service starts or exits for another reason.
+   */
+  checkRefusesWithoutEnvironment(service, image, envFile) {
+    const unnamed = join(this.workDir, `${service}-no-environment.env`);
+    writeFileSync(
+      unnamed,
+      readFileSync(envFile, 'utf8')
+        .split('\n')
+        .filter((line) => !line.startsWith(`${ArtifactSmoke.ENVIRONMENT}=`))
+        .join('\n'),
+      { mode: 0o600 },
+    );
+    const container = `${this.prefix}-${service}-no-environment`;
+    this.startContainer(container, ['--env-file', unnamed, image]);
+    const state = (field) =>
+      this.runner
+        .run('docker', [
+          'inspect',
+          '--format',
+          `{{.State.${field}}}`,
+          container,
+        ])
+        .stdout.trim();
+    this.until(
+      `${service} without ${ArtifactSmoke.ENVIRONMENT} to exit`,
+      () => state('Status') === 'exited',
+    );
+    const logs = this.runner.run('docker', ['logs', container]);
+    const output = `${logs.stdout}${logs.stderr}`;
+    if (
+      state('ExitCode') === '0' ||
+      !output.includes(ArtifactSmoke.ENVIRONMENT)
+    ) {
+      throw new Error(
+        `${service}: the image did not refuse to start without ${ArtifactSmoke.ENVIRONMENT}\n${output}`,
+      );
+    }
+    this.log(
+      `${service}: main.mjs refused to start without ${ArtifactSmoke.ENVIRONMENT}`,
+    );
+    this.remove(container);
   }
 
   /**

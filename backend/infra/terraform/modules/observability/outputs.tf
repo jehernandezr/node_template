@@ -72,3 +72,8 @@ output "execute_command_enabled" {
   description = "Whether operators reach the console through ECS Exec on the OpenObserve task, with SSM port forwarding."
   value       = aws_ecs_service.this.enable_execute_command
 }
+
+output "role_permissions_boundaries" {
+  description = "Permissions boundary of each IAM role the module creates, by role name."
+  value       = { for role in [aws_iam_role.execution, aws_iam_role.task] : role.name => role.permissions_boundary }
+}

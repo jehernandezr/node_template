@@ -10,13 +10,13 @@ Retired ids: none.
 
 The number of `review only` rows only falls. `rule-checks.test.mjs` fails when it differs from the ceiling below, so a row that becomes `review only` needs a check first, and a row that gets a check lowers the ceiling in the same change; `baselines.test.mjs` fails when the ceiling rises above the one of the fork point.
 
-Review-only ceiling: 504.
+Review-only ceiling: 502.
 
 Where the checks run:
 
 - **Pre-commit**: lint-staged runs, on the staged files only, ESLint (backend rules and guards, tooling comment rules), the language check and the structure checks (`--staged`). Whole-repository checks, Nx and tests stay in CI and the workflow gate.
 - **`commit-msg`**: commitlint and the language check of the message.
-- **CI**: the `guards` job (language check, tool tests, structure checks, tooling lint, migration safety), the `contracts` job (export drift and compatibility with the base), the `nx` job (lint, typecheck, unit tests, contracts, generators), the `test-int` shards and the `coverage` job that merges their coverage; `ci-ok` requires all of them.
+- **CI**: the `guards` job (language, guard and rule tests, tooling lint, migration safety), the `contracts` job (contract export, contract compatibility, generated Dart contracts), the `nx` job (backend structure, front structure, lint of the affected projects, format, typecheck, unit tests, generators), the `test-int` shards and the `coverage` job that merges their coverage; `ci-ok` requires all of them. Each gate step is named as `.claude/guards/guard-list.mjs` names it, under the job that runs it.
 - **Workflow gate**: `.claude/guards/run-gate.mjs`, which `phase-cycle.js` runs before every review. It runs the steps of `.claude/guards/guard-list.mjs`, the one list of the guards: each step names the CI job that runs the same command, and `guard-gate.test.mjs` fails when that job lacks it.
 
 ## CLAUDE.md
@@ -41,8 +41,8 @@ Where the checks run:
 | `claude.code.7`                  | Relative imports in libraries end in `.js`, because the project uses ESM with `nodenext`.                                                                                 | review only                                                                                                                                                                     |
 | `claude.code.8`                  | Every port is an abstract class without decorators and is its own injection token. …                                                                                      | lint `layout/no-nest-outside-nest-folder`; `check-structure.mjs`                                                                                                                |
 | `claude.code.9`                  | Periodic tasks are classes that extend `ScheduledJob`, run by `@platform/scheduling` ([ADR 0026](docs/adr/0026-scheduled-jobs-scheduledjob-joblock.md)). No hand-rolled … | lint `guards/no-bare-interval` (libraries, outside `TimerScheduler`)                                                                                                            |
-| `claude.code.10`                 | The domain (`domain/`) does not import NestJS, TypeORM, AWS or other infrastructure libraries. It …                                                                       | lint `no-restricted-imports` (domain); `check-structure.mjs`                                                                                                                    |
-| `claude.code.11`                 | `application/` depends on `domain/`. `infrastructure/` and `presentation/` depend on `domain/` and `application/`.                                                        | review only                                                                                                                                                                     |
+| `claude.code.10`                 | The domain (`domain/`) does not import NestJS, TypeORM, AWS or other infrastructure libraries. It …                                                                       | lint `no-restricted-imports` (domain); `check-structure.mjs` (domain imports, and a module `index` that exports application or infrastructure code)                             |
+| `claude.code.11`                 | `application/` depends on `domain/`. `infrastructure/` and `presentation/` depend on `domain/` and `application/`.                                                        | `check-structure.mjs` (layer imports)                                                                                                                                           |
 | `claude.code.12`                 | `@aws-sdk/*` only appears in `backend/libs/platform/adapters/aws`.                                                                                                        | lint `no-restricted-imports` (AWS SDK)                                                                                                                                          |
 | `claude.code.13`                 | Use enums for events, errors, permissions, queues and jobs. Never write those identifiers as …                                                                            | review only                                                                                                                                                                     |
 | `claude.code.14`                 | Every new identifier is a UUIDv7 generated with the `IdGenerator` port.                                                                                                   | review only                                                                                                                                                                     |
@@ -451,21 +451,21 @@ Where the checks run:
 
 ## front-accessibility
 
-| Id                       | Rule                                                                                                                         | Check       |
-| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------- | ----------- |
-| `front-accessibility.1`  | **Actions:** never a bare `GestureDetector` as a button. Use `AppButton`, `FilledButton`, `TextButton`, `IconButton` or …    | review only |
-| `front-accessibility.2`  | **Accessible name:** an icon-only button has a `tooltip` (which also serves as its label) …                                  | review only |
-| `front-accessibility.3`  | **Touch target size:** the theme sets a minimum height and width of 48 on …                                                  | review only |
-| `front-accessibility.4`  | **Contrast:** 4.5:1 for text and 3:1 for large text and control borders. Colors come …                                       | review only |
-| `front-accessibility.5`  | **Color is not the only channel:** a state (error, done) also has an icon …                                                  | review only |
-| `front-accessibility.6`  | **Text scale:** no fixed-height `SizedBox` or `Container` around `Text`; use `ConstrainedBox(minHeight:)`. Do not clamp …    | review only |
-| `front-accessibility.7`  | **Focus and keyboard:** everything actionable is reachable with Tab and activated with Enter or …                            | review only |
-| `front-accessibility.8`  | **Dragging:** every drag gesture (`Dismissible`, reordering) has an equivalent button on the same screen.                    | review only |
-| `front-accessibility.9`  | **Async changes:** `AsyncValueView` already announces loading and errors: `LoadingView` is a `Semantics` with `liveRegion` … | review only |
-| `front-accessibility.10` | **Motion:** a non-essential animation is skipped with `MediaQuery.disableAnimationsOf(context)`.                             | review only |
-| `front-accessibility.11` | **Groups:** `MergeSemantics` only for a static label and value pair. Never `ExcludeSemantics` over something …               | review only |
-| `front-accessibility.12` | **Headings:** the `AppPage` title goes in an `AppBar`, which already exposes it as a …                                       | review only |
-| `front-accessibility.13` | **Forms:** every field has a `labelText` (not just `hintText`), and the validation error is …                                | review only |
+| Id                       | Rule                                                                                                                         | Check                                                                                  |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| `front-accessibility.1`  | **Actions:** never a bare `GestureDetector` as a button. Use `AppButton`, `FilledButton`, `TextButton`, `IconButton` or …    | review only                                                                            |
+| `front-accessibility.2`  | **Accessible name:** an icon-only button has a `tooltip` (which also serves as its label) …                                  | front `icon-button-tooltip` (icon buttons); images and `Semantics` labels are reviewed |
+| `front-accessibility.3`  | **Touch target size:** the theme sets a minimum height and width of 48 on …                                                  | review only                                                                            |
+| `front-accessibility.4`  | **Contrast:** 4.5:1 for text and 3:1 for large text and control borders. Colors come …                                       | review only                                                                            |
+| `front-accessibility.5`  | **Color is not the only channel:** a state (error, done) also has an icon …                                                  | review only                                                                            |
+| `front-accessibility.6`  | **Text scale:** no fixed-height `SizedBox` or `Container` around `Text`; use `ConstrainedBox(minHeight:)`. Do not clamp …    | review only                                                                            |
+| `front-accessibility.7`  | **Focus and keyboard:** everything actionable is reachable with Tab and activated with Enter or …                            | review only                                                                            |
+| `front-accessibility.8`  | **Dragging:** every drag gesture (`Dismissible`, reordering) has an equivalent button on the same screen.                    | review only                                                                            |
+| `front-accessibility.9`  | **Async changes:** `AsyncValueView` already announces loading and errors: `LoadingView` is a `Semantics` with `liveRegion` … | review only                                                                            |
+| `front-accessibility.10` | **Motion:** a non-essential animation is skipped with `MediaQuery.disableAnimationsOf(context)`.                             | review only                                                                            |
+| `front-accessibility.11` | **Groups:** `MergeSemantics` only for a static label and value pair. Never `ExcludeSemantics` over something …               | review only                                                                            |
+| `front-accessibility.12` | **Headings:** the `AppPage` title goes in an `AppBar`, which already exposes it as a …                                       | review only                                                                            |
+| `front-accessibility.13` | **Forms:** every field has a `labelText` (not just `hintText`), and the validation error is …                                | review only                                                                            |
 
 ## front-adaptive-layout
 

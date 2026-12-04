@@ -65,6 +65,10 @@ export class SpanishDetector {
     'minutos',
     'tienes',
     'cuenta',
+    'ajuste',
+    'cambio',
+    'uso',
+    'unidades',
   ]);
   static WORD_SET = new Set(SpanishDetector.WORDS);
   static SPANISH_CHARACTER = /[áéíóúñü¿¡]/i;

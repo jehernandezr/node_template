@@ -1,4 +1,5 @@
 import { ConsistentHashStrategy } from '@platform/sharding';
+import { InMemoryMetrics } from '@platform/observability/test-utils';
 import type { SharedPostgres } from '@platform/kernel/test-utils';
 import { PersistenceErrorCode } from '../../errors/persistence-error-code.enum.js';
 import { DeployEnvironment, Secret } from '@platform/config';
@@ -35,6 +36,7 @@ import { PersistenceFeature } from '../../persistence-feature.js';
 import { PostgresDataSourceFactory } from '../../postgres-data-source-factory.js';
 import { InstanceEndpointResolver } from '../../ports/instance-endpoint-resolver.js';
 import { RepositoryKit } from '../../repository-kit.js';
+import { ReplicaRunners } from '../../replica-runners.js';
 import { ShardDataSources } from '../../shard-data-sources.js';
 import { ShardResolver } from '../../shard-resolver.js';
 import { ShardScope } from '../../shard-scope.js';
@@ -349,7 +351,11 @@ export class ShardedTestDatabase {
       new RecordingLogger(),
       this.options.fence,
     );
-    this.provider = new EntityManagerProvider(this.resolver, this.transactions);
+    this.provider = new EntityManagerProvider(
+      this.resolver,
+      this.transactions,
+      new ReplicaRunners(new InMemoryMetrics(), new RecordingLogger()),
+    );
     this.writer = new OptimisticWriter();
     this.lister = new StaticShardLister([
       {

@@ -154,6 +154,34 @@ void main() {
     );
   });
 
+  group('accessibility', () {
+    for (final profile in [
+      'Entrar como cliente',
+      'Entrar como administrador del tenant',
+      'Entrar como superadministrador',
+    ]) {
+      testWidgets(
+        'every menu route meets the guidelines for "$profile"',
+        (tester) => const WebShellFixture().run(tester, _Setups.atLogin(), (
+          host,
+        ) async {
+          await _Steps(tester).demoSignIn(profile);
+          final paths = [
+            for (final manifest in host.registry.manifests)
+              for (final entry in manifest.menu) entry.path,
+          ];
+
+          expect(paths, isNotEmpty);
+          for (final path in paths) {
+            host.router.go(path);
+            await tester.pumpAndSettle();
+            await expectAccessible(tester);
+          }
+        }),
+      );
+    }
+  });
+
   group('web routes', () {
     test('no duplicate routes: each route path appears once', () {
       final host = buildWebHost();

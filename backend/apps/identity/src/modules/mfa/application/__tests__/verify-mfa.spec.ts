@@ -62,6 +62,44 @@ describe('VerifyMfa', () => {
     expect(harness.sessions.created).toHaveLength(1);
   });
 
+  it('compares at most ten of thirty concurrent wrong codes across challenges', async () => {
+    const harness = new MfaHarness();
+    const challenges: { mfaToken: string; challengeId: string }[] = [];
+    for (let signIn = 0; signIn < 2; signIn += 1) {
+      const mfaToken = await harness.pendingSignIn([
+        AuthMethodReference.Password,
+      ]);
+      for (let index = 0; index < 3; index += 1) {
+        const { challengeId } = await harness.emailCode(
+          mfaToken,
+          PendingPurpose.SignIn,
+        );
+        challenges.push({ mfaToken, challengeId });
+      }
+    }
+
+    const outcomes = await Promise.allSettled(
+      Array.from({ length: 30 }, (_, index) =>
+        harness.verifyMfa.execute({
+          ...challenges[index % challenges.length],
+          code: '000000x',
+        }),
+      ),
+    );
+
+    const codes = outcomes.map((outcome) =>
+      outcome.status === 'rejected'
+        ? (outcome.reason as { code: string }).code
+        : 'accepted',
+    );
+    expect(
+      codes.filter((code) => code === IdentityErrorCode.MfaCodeInvalid),
+    ).toHaveLength(10);
+    expect(
+      codes.filter((code) => code === IdentityErrorCode.MfaTooManyAttempts),
+    ).toHaveLength(20);
+  });
+
   it('refuses a wrong code and keeps the sign-in pending for the right one', async () => {
     const harness = new MfaHarness();
     const mfaToken = await harness.pendingSignIn([

@@ -1,12 +1,9 @@
 import { Money } from '@platform/kernel';
-import type {
-  Currency,
-  InvoiceLineKind,
-  InvoiceStatus,
-} from '@contracts/billing';
+import type { Currency, InvoiceStatus } from '@contracts/billing';
 import { Invoice } from '../../domain/invoice.js';
-import { InvoiceLineEntity } from './entities/invoice-line.entity.js';
+import type { InvoiceLineEntity } from './entities/invoice-line.entity.js';
 import { InvoiceEntity } from './entities/invoice.entity.js';
+import { InvoiceLineRows } from './invoice-line-rows.js';
 
 /** Rows of `invoices` and `invoice_lines` and the `Invoice` aggregate, in both directions. Pure utility. */
 export class InvoiceMapper {
@@ -32,11 +29,7 @@ export class InvoiceMapper {
       failedAttempts: row.failedAttempts,
       lines: [...lines]
         .sort((a, b) => a.position - b.position)
-        .map((line) => ({
-          kind: line.kind as InvoiceLineKind,
-          description: line.description,
-          amountMinor: Money.minorUnitsOf(line.amountMinor),
-        })),
+        .map((line) => InvoiceLineRows.toDomain(line)),
       ...(row.paidAt === null ? {} : { paidAt: row.paidAt }),
       ...(row.nextCollectionAt === null
         ? {}

@@ -37,6 +37,7 @@ env:
 jobs:
   build-and-publish:
     name: Build and publish the web app
+    if: vars.AWS_WEB_ROLE_ARN != ''
     runs-on: ubuntu-latest
     timeout-minutes: 45
     environment: ${{ github.event_name == 'push' && 'dev' || inputs.environment }}

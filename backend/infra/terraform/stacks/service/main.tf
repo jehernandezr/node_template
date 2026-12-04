@@ -216,9 +216,10 @@ module "api_routes" {
     lambda_function_name = module.api_lambda[0].function_name
     lambda_invoke_arn    = module.api_lambda[0].invoke_arn
     } : {
-    type         = "vpc_link"
-    vpc_link_id  = local.platform.http_api.vpc_link_id
-    listener_arn = local.platform.api_alb.listener_arn
+    type            = "vpc_link"
+    vpc_link_id     = local.platform.http_api.vpc_link_id
+    listener_arn    = local.platform.api_alb.listener_arn
+    tls_server_name = try(local.platform.api_alb.tls_server_name, null)
   }
 
   depends_on = [module.api_fargate]

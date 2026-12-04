@@ -1,16 +1,14 @@
-import { SessionSetting } from '@platform/persistence';
+import { MigrationPhase, SessionSetting } from '@platform/persistence';
 import type { MigrationInterface, QueryRunner } from 'typeorm';
 
 /**
- * Row security of the `saga` tables as the contract release turns it on: the tenant and maintenance policies on
- * `saga.instances`, and on `saga.step_log` a policy that shows a log entry only when its instance is visible. It also
- * grants the test login role what the service role holds, so the store runs subject to the policies.
+ * Row security of the `saga` tables (ADR 0029): the tenant and maintenance policies on `saga.instances`, and on
+ * `saga.step_log` a policy that shows a log entry only when its instance is visible. It is a contract step: every
+ * release that runs with it reads the saga tables inside a tenant session or a maintenance session.
  */
 export class EnableSagaRowSecurity1795000000002 implements MigrationInterface {
-  /** Login role the row security suite connects as. */
-  static readonly APP_ROLE = 'saga_row_security_app';
-
   readonly name = 'EnableSagaRowSecurity1795000000002';
+  readonly phase = MigrationPhase.Contract;
 
   private static readonly TENANT = `"tenant_id"::text = nullif(current_setting('${SessionSetting.TenantId}', true), '')`;
   private static readonly MAINTENANCE = `current_setting('${SessionSetting.Maintenance}', true) = 'on'`;
@@ -25,13 +23,10 @@ export class EnableSagaRowSecurity1795000000002 implements MigrationInterface {
     'ALTER TABLE "saga"."step_log" ENABLE ROW LEVEL SECURITY',
     'ALTER TABLE "saga"."step_log" FORCE ROW LEVEL SECURITY',
     `CREATE POLICY "step_log_instance_isolation" ON "saga"."step_log" USING (${EnableSagaRowSecurity1795000000002.VISIBLE_INSTANCE}) WITH CHECK (${EnableSagaRowSecurity1795000000002.VISIBLE_INSTANCE})`,
-    `GRANT USAGE ON SCHEMA "saga", "public" TO "${EnableSagaRowSecurity1795000000002.APP_ROLE}"`,
-    `GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE ON ALL TABLES IN SCHEMA "saga", "public" TO "${EnableSagaRowSecurity1795000000002.APP_ROLE}"`,
   ];
 
+  /** Inverses of `UP`, the log first. */
   private static readonly DOWN: readonly string[] = [
-    `REVOKE ALL ON ALL TABLES IN SCHEMA "saga", "public" FROM "${EnableSagaRowSecurity1795000000002.APP_ROLE}"`,
-    `REVOKE USAGE ON SCHEMA "saga", "public" FROM "${EnableSagaRowSecurity1795000000002.APP_ROLE}"`,
     'DROP POLICY IF EXISTS "step_log_instance_isolation" ON "saga"."step_log"',
     'ALTER TABLE "saga"."step_log" NO FORCE ROW LEVEL SECURITY',
     'ALTER TABLE "saga"."step_log" DISABLE ROW LEVEL SECURITY',

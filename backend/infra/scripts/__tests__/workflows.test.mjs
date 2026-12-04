@@ -218,6 +218,17 @@ describe('deploy.yml', () => {
     assert.ok(Object.hasOwn(on.workflow_dispatch.inputs, 'rollback_to'));
   });
 
+  it('skips the web and mobile publish jobs, as the deploy, while their role variable is empty', () => {
+    assert.equal(
+      new Workflow('publish-web.yml').job('build-and-publish').if,
+      "vars.AWS_WEB_ROLE_ARN != ''",
+    );
+    assert.equal(
+      new Workflow('mobile-release.yml').job('upload').if,
+      "vars.AWS_PUBLISH_ROLE_ARN != ''",
+    );
+  });
+
   it('builds once, in dev, with the dev deploy role on a native ARM64 runner', () => {
     const build = deploy.job('build');
     assert.equal(build['runs-on'], 'ubuntu-24.04-arm');

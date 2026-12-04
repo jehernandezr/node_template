@@ -25,6 +25,9 @@
   "total": "Total",
   "fixedFee": "Cargo fijo",
   "usageCharge": "Uso medido",
+  "invoiceLinePlan": "Plan {planName}",
+  "invoiceLinePlanChange": "Ajuste por cambio de plan",
+  "invoiceLineUsage": "{metric}: {quantity} unidades",
   "download": "Descargar",
   "downloadPending": "La descarga de facturas estará disponible próximamente.",
   "noInvoicesTitle": "Aún no hay facturas",
@@ -57,5 +60,7 @@
   "@currentPeriodLine": {"placeholders": {"period": {"type": "String"}}},
   "@invoicePeriodLine": {"placeholders": {"period": {"type": "String"}}},
   "@usageAmounts": {"placeholders": {"used": {"type": "String"}, "limit": {"type": "String"}}},
-  "@periodRange": {"placeholders": {"start": {"type": "String"}, "end": {"type": "String"}}}
+  "@periodRange": {"placeholders": {"start": {"type": "String"}, "end": {"type": "String"}}},
+  "@invoiceLinePlan": {"placeholders": {"planName": {"type": "String"}}},
+  "@invoiceLineUsage": {"placeholders": {"metric": {"type": "String"}, "quantity": {"type": "String"}}}
 }

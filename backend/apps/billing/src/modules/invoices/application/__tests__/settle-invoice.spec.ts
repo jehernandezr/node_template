@@ -1,3 +1,4 @@
+import { DurationMs } from '@platform/kernel';
 import {
   BillingErrorCode,
   InvoiceFailedEvent,
@@ -10,7 +11,6 @@ import { InvoicesHarness } from '../../__tests__/utils/index.js';
 const TENANT = InvoicesHarness.TENANT;
 const FIRST = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9d01';
 const SECOND = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9d02';
-const DAY_MS = 86_400_000;
 
 describe('SettleInvoice', () => {
   it('marks the invoice paid and announces it', async () => {
@@ -40,7 +40,9 @@ describe('SettleInvoice', () => {
     expect(failed).toMatchObject({
       status: InvoiceStatus.Failed,
       failedAttempts: 1,
-      nextCollectionAt: new Date(harness.clock.now().getTime() + DAY_MS),
+      nextCollectionAt: new Date(
+        harness.clock.now().getTime() + DurationMs.Day,
+      ),
     });
     expect(harness.bus.types()).toEqual([InvoiceFailedEvent.type]);
     expect(harness.standing()).toBe(SubscriptionStatus.PastDue);

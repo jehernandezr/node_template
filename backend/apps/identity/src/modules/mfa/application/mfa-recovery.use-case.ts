@@ -8,7 +8,12 @@ import {
   type MfaRecoveryStarted,
   type SignInResponse,
 } from '@contracts/identity';
-import { Clock, IdGenerator, TransactionManager } from '@platform/kernel';
+import {
+  Clock,
+  IdGenerator,
+  TransactionManager,
+  DurationMs,
+} from '@platform/kernel';
 import { IdentitySettings } from '../../../config/identity-settings.js';
 import { SecretGenerator } from '../../../security/secret-generator.js';
 import { SecretHasher } from '../../../security/secret-hasher.js';
@@ -34,8 +39,6 @@ import { VerifyMfa } from './verify-mfa.use-case.js';
  */
 @Injectable()
 export class MfaRecoveryUseCase {
-  private static readonly HOUR_MS = 3_600_000;
-  private static readonly DAY_MS = 24 * MfaRecoveryUseCase.HOUR_MS;
   private static readonly TOKEN_BYTES = 32;
 
   constructor(
@@ -102,7 +105,10 @@ export class MfaRecoveryUseCase {
   }
 
   /**
-   * Confirms a recovery whose wait is over and opens the session.
+   * Confirms a recovery whose wait is over and opens the session. The pending sign-in is spent inside the transaction
+   * that completes the recovery, so a request that spends it first leaves the recovery pending instead of burning it.
+   * The pending sign-in lives outside the database: when the update or the commit fails after it was spent, the
+   * recovery stays pending and the user signs in again to confirm it.
    * @param request Pending sign-in token, emailed token and an optional new device key.
    * @returns The open session.
    * @throws IdentityError `IDENTITY.MFA.TOKEN_INVALID` if the recovery is unknown, cancelled, expired or done.
@@ -135,14 +141,17 @@ export class MfaRecoveryUseCase {
             IdentityDefaults.mfaRecoveryConfirmWindowMs
             ? MfaRecoveryStatus.Expired
             : MfaRecoveryStatus.Completed;
+        if (
+          next === MfaRecoveryStatus.Completed &&
+          (await this.pendings.consume(request.mfaToken)) === undefined
+        ) {
+          throw new IdentityError(IdentityErrorCode.MfaTokenInvalid);
+        }
         await this.factors.updateRecovery({ ...recovery, status: next });
         return next;
       }),
     );
-    if (
-      status !== MfaRecoveryStatus.Completed ||
-      (await this.pendings.consume(request.mfaToken)) === undefined
-    ) {
+    if (status !== MfaRecoveryStatus.Completed) {
       throw new IdentityError(IdentityErrorCode.MfaTokenInvalid);
     }
     await this.devices.retireVerifiers(pending.user);
@@ -205,13 +214,12 @@ export class MfaRecoveryUseCase {
     const recent = await this.factors.countRecoveriesSince(
       userId,
       new Date(
-        now.getTime() -
-          IdentityDefaults.mfaRecoveryWindowDays * MfaRecoveryUseCase.DAY_MS,
+        now.getTime() - IdentityDefaults.mfaRecoveryWindowDays * DurationMs.Day,
       ),
     );
     return (
       this.settings.values.MFA_RECOVERY_BASE_HOURS *
-      MfaRecoveryUseCase.HOUR_MS *
+      DurationMs.Hour *
       2 ** Math.min(recent, IdentityDefaults.mfaRecoveryMaxDoublings)
     );
   }

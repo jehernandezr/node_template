@@ -1214,6 +1214,12 @@
         "applications": "arn:${Partition}:serverlessrepo:${Region}:297356786788:applications/SecretsManagerRDSPostgreSQLRotationSingleUser"
       },
       "reason": "The rotation application belongs to the AWS account of the Serverless Application Repository."
+    },
+    "secretsmanager:GetSecretValue": {
+      "arns": {
+        "Secret": "arn:${Partition}:secretsmanager:${Region}:${Account}:secret:${NamePrefix}-api/origin-verify-AbCdEf"
+      },
+      "reason": "The stacks read only the X-Origin-Verify value (edge and service), and the pipeline only the smoke account secret; the deploy policy denies every other secret value."
     }
   }
 }

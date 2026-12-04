@@ -3,6 +3,7 @@ import {
   ScheduledJob,
   type Clock,
   type JobSchedule,
+  DurationMs,
 } from '@platform/kernel';
 import type { SagaSettings } from '../engine/saga-settings.js';
 import type { SagaStore } from '../store/saga-store.js';
@@ -11,7 +12,7 @@ import { SagaJob } from './saga-job.enum.js';
 /** Deletes the sagas that finished successfully more than `settings.retentionMs` ago. */
 export class SagaRetentionJob extends ScheduledJob {
   /** Retention is measured in days: purging every hour is enough and keeps each batch small. */
-  static readonly EVERY_MS = 3_600_000;
+  static readonly EVERY_MS = DurationMs.Hour;
   /** Staggers the passes of several nodes so they do not delete at the same time. */
   static readonly JITTER_RATIO = 0.1;
 

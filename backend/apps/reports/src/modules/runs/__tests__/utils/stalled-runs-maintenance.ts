@@ -1,4 +1,3 @@
-import type { UserRef } from '@contracts/platform';
 import {
   ReportRunMaintenance,
   type StalledRun,
@@ -20,15 +19,16 @@ export class StalledRunsMaintenance extends ReportRunMaintenance {
     return [];
   }
 
+  override async pendingDiscards(): Promise<readonly TenantRun[]> {
+    return [];
+  }
+
   override async stalledBefore(cutoff: Date): Promise<readonly StalledRun[]> {
     this.cutoffs.push(cutoff);
     return this.stalled;
   }
 
-  override async replaceRequester(
-    _userId: string,
-    _replacement: UserRef,
-  ): Promise<number> {
+  override async replaceRequester(): Promise<number> {
     return 0;
   }
 }

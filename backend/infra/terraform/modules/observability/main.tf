@@ -14,7 +14,7 @@ locals {
 
   internal_alb = var.create_internal_alb ? 1 : 0
   shared_alb   = var.create_internal_alb ? 0 : 1
-  tls_internal = var.internal_alb_certificate_arn != null
+  tls_internal = var.internal_alb_https == null ? var.internal_alb_certificate_arn != null : var.internal_alb_https
 
   alb_security_group_id = var.create_internal_alb ? aws_security_group.alb[0].id : var.alb_security_group_id
   client_cidr_blocks    = length(var.internal_alb_client_cidr_blocks) > 0 ? var.internal_alb_client_cidr_blocks : [var.vpc_cidr]
@@ -35,6 +35,10 @@ resource "terraform_data" "input_check" {
     precondition {
       condition     = var.create_internal_alb || (var.alb_listener_arn != null && var.alb_security_group_id != null && length(var.host_headers) > 0)
       error_message = "With create_internal_alb = false, set alb_listener_arn, alb_security_group_id and host_headers."
+    }
+    precondition {
+      condition     = !local.tls_internal || var.internal_alb_certificate_arn != null
+      error_message = "internal_alb_https needs internal_alb_certificate_arn."
     }
   }
 }

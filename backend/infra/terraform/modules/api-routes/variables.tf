@@ -30,13 +30,14 @@ variable "route_prefixes" {
 }
 
 variable "target" {
-  description = "Target of the routes: type lambda (lambda_function_name, lambda_invoke_arn) or vpc_link (vpc_link_id, listener_arn of the internal ALB)."
+  description = "Target of the routes: type lambda (lambda_function_name, lambda_invoke_arn) or vpc_link (vpc_link_id, listener_arn of the internal ALB, and tls_server_name when its listener serves HTTPS)."
   type = object({
     type                 = string
     lambda_function_name = optional(string)
     lambda_invoke_arn    = optional(string)
     vpc_link_id          = optional(string)
     listener_arn         = optional(string)
+    tls_server_name      = optional(string)
   })
 
   validation {

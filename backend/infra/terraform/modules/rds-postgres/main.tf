@@ -447,9 +447,10 @@ data "archive_file" "bootstrap" {
 resource "aws_iam_role" "bootstrap" {
   name = "${var.name_prefix}-db-bootstrap"
 
+  permissions_boundary = var.permissions_boundary
+
   assume_role_policy = jsonencode({
-    permissions_boundary = var.permissions_boundary
-    Version              = "2012-10-17"
+    Version = "2012-10-17"
     Statement = [{
       Effect    = "Allow"
       Principal = { Service = "lambda.amazonaws.com" }
@@ -593,9 +594,10 @@ resource "aws_secretsmanager_secret_rotation" "service" {
 resource "aws_iam_role" "proxy" {
   name = "${var.name_prefix}-rds-proxy"
 
+  permissions_boundary = var.permissions_boundary
+
   assume_role_policy = jsonencode({
-    permissions_boundary = var.permissions_boundary
-    Version              = "2012-10-17"
+    Version = "2012-10-17"
     Statement = [{
       Effect    = "Allow"
       Principal = { Service = "rds.amazonaws.com" }

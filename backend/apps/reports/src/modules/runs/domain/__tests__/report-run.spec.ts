@@ -1,3 +1,4 @@
+import { DurationMs } from '@platform/kernel';
 import {
   ReportFormat,
   ReportGranularity,
@@ -8,7 +9,6 @@ import {
 import { ReportRun } from '../report-run.js';
 
 const NOW = new Date('2026-11-20T10:00:00.000Z');
-const DAY_MS = 86_400_000;
 
 const queued = () =>
   ReportRun.request({
@@ -38,17 +38,17 @@ describe('ReportRun', () => {
 
   it('hands out its result until it expires', () => {
     const run = queued();
-    run.complete(20, NOW, 30 * DAY_MS);
+    run.complete(20, NOW, 30 * DurationMs.Day);
 
     expect(run.snapshot()).toMatchObject({
       status: ReportRunStatus.Ready,
-      expiresAt: new Date(NOW.getTime() + 30 * DAY_MS),
+      expiresAt: new Date(NOW.getTime() + 30 * DurationMs.Day),
     });
     expect(() =>
-      run.assertReady(new Date(NOW.getTime() + DAY_MS)),
+      run.assertReady(new Date(NOW.getTime() + DurationMs.Day)),
     ).not.toThrow();
     expect(() =>
-      run.assertReady(new Date(NOW.getTime() + 30 * DAY_MS)),
+      run.assertReady(new Date(NOW.getTime() + 30 * DurationMs.Day)),
     ).toThrow(expect.objectContaining({ code: ReportsErrorCode.RunExpired }));
   });
 

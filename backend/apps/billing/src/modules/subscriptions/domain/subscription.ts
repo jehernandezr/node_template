@@ -1,3 +1,4 @@
+import { DurationMs } from '@platform/kernel';
 import { BillingErrorCode, SubscriptionStatus } from '@contracts/billing';
 import type { Currency, PlanPeriodicity } from '@contracts/billing';
 import { BillingError } from '../../../shared/errors/billing.error.js';
@@ -222,7 +223,7 @@ export class Subscription {
     if (
       this.state.status !== SubscriptionStatus.PastDue ||
       since === undefined ||
-      now.getTime() - since.getTime() < graceDays * 86_400_000
+      now.getTime() - since.getTime() < graceDays * DurationMs.Day
     ) {
       return false;
     }

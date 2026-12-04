@@ -141,7 +141,8 @@ export class SagaEngine {
   }
 
   /**
-   * Only a state change made by this run is announced; a resume with no effect is silent.
+   * Only a state change made by this run is announced; a resume with no effect is silent. The lease is released
+   * quietly: the run is already committed, and a lease that stays expires.
    */
   private async execute(run: SagaRun): Promise<SagaInstance> {
     const before = await this.load(run.sagaId);
@@ -151,7 +152,7 @@ export class SagaEngine {
       await this.deps.leases.releaseQuietly(run);
       throw error;
     }
-    await this.deps.leases.release(run);
+    await this.deps.leases.releaseQuietly(run);
     const final = await this.load(run.sagaId);
     const kind = SagaEventKinds.of(final.status);
     if (kind !== undefined && final.status !== before.status) {

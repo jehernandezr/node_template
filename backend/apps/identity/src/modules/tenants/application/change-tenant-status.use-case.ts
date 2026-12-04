@@ -8,7 +8,7 @@ import {
   type TenantOperationResult,
 } from '@contracts/identity';
 import { AuthStateWriter } from '@platform/auth';
-import { Clock, TransactionManager } from '@platform/kernel';
+import { Clock, TransactionManager, DurationMs } from '@platform/kernel';
 import { MessageBus } from '@platform/messaging';
 import { IdentityError } from '../../../shared/errors/identity.error.js';
 import { AccessFacade } from '../../access/index.js';
@@ -22,8 +22,6 @@ import type { Tenant } from '../domain/tenant.js';
  */
 @Injectable()
 export class ChangeTenantStatus {
-  private static readonly SECOND_MS = 1000;
-
   constructor(
     private readonly tenants: TenantRepository,
     private readonly directory: TenantDirectory,
@@ -143,6 +141,6 @@ export class ChangeTenantStatus {
   }
 
   private seconds(now: Date): number {
-    return Math.floor(now.getTime() / ChangeTenantStatus.SECOND_MS);
+    return Math.floor(now.getTime() / DurationMs.Second);
   }
 }

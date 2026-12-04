@@ -1,7 +1,11 @@
 import { Module, type DynamicModule, type Provider } from '@nestjs/common';
 import { ConfigModule } from '@platform/config/nest';
 import { Clock, TransactionManager } from '@platform/kernel';
-import { LoggerPort, RequestContextStore } from '@platform/observability';
+import {
+  LoggerPort,
+  MetricsPort,
+  RequestContextStore,
+} from '@platform/observability';
 import { ShardKey, ShardRouter, TenantWriteWaiter } from '@platform/sharding';
 import { AcrossShards } from '../across-shards.js';
 import { CatalogDataSource } from '../catalog-data-source.js';
@@ -13,6 +17,7 @@ import {
 import { PersistenceContextProvider } from '../context/persistence-context-provider.js';
 import { RequestPersistenceContextProvider } from '../context/request-persistence-context-provider.js';
 import { EntityManagerProvider } from '../entity-manager-provider.js';
+import { ReplicaRunners } from '../replica-runners.js';
 import { EntityRegistry } from '../entity-registry.js';
 import { DatabaseAuth } from '../model/database-auth.enum.js';
 import { DatabaseKind } from '../model/database-kind.enum.js';
@@ -346,8 +351,20 @@ export class PersistenceModule extends PersistenceModuleClass {
         useFactory: (
           resolver: ShardResolver,
           transactions: TypeOrmTransactionManager,
-        ) => new EntityManagerProvider(resolver, transactions),
-        inject: [ShardResolver, TypeOrmTransactionManager],
+          logger: LoggerPort,
+          metrics: MetricsPort,
+        ) =>
+          new EntityManagerProvider(
+            resolver,
+            transactions,
+            new ReplicaRunners(metrics, logger),
+          ),
+        inject: [
+          ShardResolver,
+          TypeOrmTransactionManager,
+          LoggerPort,
+          MetricsPort,
+        ],
       },
       {
         provide: AcrossShards,

@@ -3,8 +3,11 @@ import {
   SystemClock,
   type Clock,
   type JobLock,
+  DurationMs,
 } from '@platform/kernel';
 import { FixedClock, FixedRandomSource } from '@platform/kernel/test-utils';
+import { AlarmDimension, AlarmMetric } from '@platform/observability';
+import { RecordingAlarmMetrics } from '@platform/observability/test-utils';
 import { SchedulingErrorCode } from '../errors/scheduling-error-code.enum.js';
 import { InProcessJobLock } from '../locks/in-process-job-lock.js';
 import { JobRunner } from '../job-runner.js';
@@ -23,13 +26,13 @@ import {
 } from './utils/index.js';
 
 const START = new Date('2026-11-14T10:00:00.000Z');
-const HOUR_MS = 3_600_000;
 const HUNG_JOB = RecordingJobBehavior.HangUntilAborted;
 
 interface RunnerFixture {
   readonly runner: JobRunner;
   readonly metrics: RecordingMetrics;
   readonly logger: FakeLogger;
+  readonly alarms: RecordingAlarmMetrics;
 }
 
 describe('JobRunner', () => {
@@ -48,9 +51,10 @@ describe('JobRunner', () => {
     const metrics = new RecordingMetrics();
     const logger = new FakeLogger();
     const lock = options.lock ?? new InProcessJobLock(clock, random);
-    const runner = new JobRunner(clock, random, lock, logger, metrics);
+    const alarms = new RecordingAlarmMetrics();
+    const runner = new JobRunner(clock, random, lock, logger, metrics, alarms);
     runners.push(runner);
-    return { runner, metrics, logger };
+    return { runner, metrics, logger, alarms };
   };
 
   it('reports whether it arms timers of its own between start and stop', async () => {
@@ -62,6 +66,50 @@ describe('JobRunner', () => {
     await runner.stop(0);
 
     expect([before, started, runner.isStarted()]).toEqual([false, true, false]);
+  });
+
+  describe('when a run fails', () => {
+    it('counts ScheduledJobFailures with the job for a run that throws', async () => {
+      const { runner, alarms } = createRunner();
+      runner.register(
+        new RecordingJob({
+          name: 'billing.close-invoice-periods',
+          behavior: RecordingJobBehavior.Fail,
+        }),
+      );
+
+      await expect(
+        runner.runNow('billing.close-invoice-periods'),
+      ).rejects.toThrow('job failed');
+
+      expect(alarms.counts).toEqual([AlarmMetric.ScheduledJobFailures]);
+      expect(alarms.dimensions).toEqual([
+        { [AlarmDimension.Job]: 'billing.close-invoice-periods' },
+      ]);
+    });
+
+    it('counts ScheduledJobFailures once for a run that reports items it could not handle', async () => {
+      const { runner, alarms } = createRunner();
+      runner.register(
+        new RecordingJob({
+          name: 'notifications.retry-deliveries',
+          behavior: RecordingJobBehavior.SkipTwoItems,
+        }),
+      );
+
+      await runner.runNow('notifications.retry-deliveries');
+
+      expect(alarms.counts).toEqual([AlarmMetric.ScheduledJobFailures]);
+    });
+
+    it('counts nothing for a run that handles every item', async () => {
+      const { runner, alarms } = createRunner();
+      runner.register(new RecordingJob({ name: 'quiet' }));
+
+      await runner.runNow('quiet');
+
+      expect(alarms.counts).toEqual([]);
+    });
   });
 
   describe('when registering jobs', () => {
@@ -370,11 +418,11 @@ describe('JobRunner', () => {
       const { runner } = createRunner();
       const job = new RecordingJob({
         name: 'job',
-        schedule: { kind: JobScheduleKind.Interval, everyMs: HOUR_MS },
+        schedule: { kind: JobScheduleKind.Interval, everyMs: DurationMs.Hour },
       });
       runner.register(job);
       runner.trigger('job');
-      await jest.advanceTimersByTimeAsync(HOUR_MS + 1);
+      await jest.advanceTimersByTimeAsync(DurationMs.Hour + 1);
       expect(job.runs).toBe(0);
     });
   });

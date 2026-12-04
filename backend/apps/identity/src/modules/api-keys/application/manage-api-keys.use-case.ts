@@ -17,7 +17,12 @@ import {
   AuthStateWriter,
   type Actor,
 } from '@platform/auth';
-import { Clock, IdGenerator, TransactionManager } from '@platform/kernel';
+import {
+  Clock,
+  IdGenerator,
+  TransactionManager,
+  DurationMs,
+} from '@platform/kernel';
 import { MessageBus } from '@platform/messaging';
 import { IdentitySettings } from '../../../config/identity-settings.js';
 import { SecretGenerator } from '../../../security/secret-generator.js';
@@ -48,7 +53,6 @@ interface NewKey {
  */
 @Injectable()
 export class ManageApiKeys {
-  private static readonly HOUR_MS = 3_600_000;
   private static readonly SECRET_LENGTH = 48;
 
   constructor(
@@ -139,7 +143,7 @@ export class ManageApiKeys {
           new Date(
             this.clock.now().getTime() +
               this.settings.values.API_KEY_ROTATION_GRACE_HOURS *
-                ManageApiKeys.HOUR_MS,
+                DurationMs.Hour,
           ),
         );
         await this.repository.updateKey(key);

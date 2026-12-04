@@ -20,10 +20,12 @@ interface Entry {
 
 /**
  * One TypeORM `DataSource` per logical shard. Creates them on first use, closes the unused ones
- * and closes the old one when a shard changes instance.
+ * and closes the old one when a shard changes instance, once no connection of it is borrowed.
  */
 export class ShardDataSources {
   private readonly entries = new Map<string, Entry>();
+  /** DataSources of a former instance that still lend a connection: closed once it returns, or on shutdown. */
+  private retired: Entry[] = [];
   private readonly switching = new Map<string, Promise<DataSource>>();
   private shutDown = false;
 
@@ -77,7 +79,11 @@ export class ShardDataSources {
     const now = this.clock.now().getTime();
     if (existing !== undefined) {
       this.entries.delete(location.logicalShard);
-      await this.dispose(existing);
+      if (ShardDataSources.borrowed(existing.dataSource)) {
+        this.retired.push(existing);
+      } else {
+        await this.dispose(existing);
+      }
       this.assertOpen();
     }
 
@@ -111,8 +117,9 @@ export class ShardDataSources {
 
   /**
    * Closes the `DataSource`s unused for longer than `idleTtlMs`. One with a borrowed connection, such as a transaction
-   * that outlives the TTL, stays open until a later pass. Returns how many it closed.
-   * @returns How many were closed.
+   * that outlives the TTL, stays open until a later pass. Also closes each `DataSource` of a former instance whose
+   * borrowed connections have returned.
+   * @returns How many idle shards were closed.
    */
   async closeIdle(): Promise<number> {
     const now = this.clock.now().getTime();
@@ -124,7 +131,15 @@ export class ShardDataSources {
     for (const [logicalShard] of idle) {
       this.entries.delete(logicalShard);
     }
-    await Promise.all(idle.map(([, entry]) => this.dispose(entry)));
+    const returned = this.retired.filter(
+      (entry) => !ShardDataSources.borrowed(entry.dataSource),
+    );
+    this.retired = this.retired.filter((entry) => !returned.includes(entry));
+    await Promise.all(
+      [...idle.map(([, entry]) => entry), ...returned].map((entry) =>
+        this.dispose(entry),
+      ),
+    );
     return idle.length;
   }
 
@@ -139,8 +154,9 @@ export class ShardDataSources {
   /** Closes all of them. Called when the process shuts down. */
   async close(): Promise<void> {
     this.shutDown = true;
-    const all = [...this.entries.values()];
+    const all = [...this.entries.values(), ...this.retired];
     this.entries.clear();
+    this.retired = [];
     await Promise.all(all.map((entry) => this.dispose(entry)));
   }
 

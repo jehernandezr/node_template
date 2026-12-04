@@ -76,8 +76,8 @@ export class InvoicesHarness {
         currency: Currency.Cop,
         lines: [
           {
-            kind: InvoiceLineKind.FixedFee,
-            description: 'Plan',
+            kind: InvoiceLineKind.Plan,
+            planName: 'Basic',
             amountMinor: totalMinor,
           },
         ],

@@ -52,26 +52,27 @@ export class CloseInvoicePeriodsJob extends ScheduledJob {
    * @throws AbortError if the signal fires in the middle of the run.
    */
   override async run(context: JobContext): Promise<void> {
-    await this.closeDuePeriods(context.signal);
-    await this.collectDueInvoices(context.signal);
+    await this.closeDuePeriods(context);
+    await this.collectDueInvoices(context);
   }
 
-  private async closeDuePeriods(signal: AbortSignal): Promise<void> {
+  private async closeDuePeriods(context: JobContext): Promise<void> {
     const today = BillingPeriod.dateOf(this.clock.now());
     for (const tenantId of await this.subscriptions.dueForClosing(today)) {
-      signal.throwIfAborted();
+      context.signal.throwIfAborted();
       try {
         await this.issue.execute(tenantId, today);
       } catch (error) {
         this.logger.error('invoice period not closed', { tenantId, error });
+        context.itemFailed?.();
       }
     }
   }
 
-  private async collectDueInvoices(signal: AbortSignal): Promise<void> {
+  private async collectDueInvoices(context: JobContext): Promise<void> {
     const due = await this.invoices.dueForCollection(this.clock.now());
     for (const { tenantId, invoiceId } of due) {
-      signal.throwIfAborted();
+      context.signal.throwIfAborted();
       try {
         await this.collect.execute(tenantId, invoiceId);
       } catch (error) {
@@ -80,6 +81,7 @@ export class CloseInvoicePeriodsJob extends ScheduledJob {
           invoiceId,
           error,
         });
+        context.itemFailed?.();
       }
     }
   }

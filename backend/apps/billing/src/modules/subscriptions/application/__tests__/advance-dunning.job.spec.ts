@@ -1,3 +1,4 @@
+import { DurationMs } from '@platform/kernel';
 import {
   SubscriptionStatus,
   SubscriptionSuspendedEvent,
@@ -7,7 +8,6 @@ import { SubscriptionMaintenance } from '../../domain/subscription-maintenance.j
 import { SubscriptionsHarness } from '../../../../__tests__/utils/subscriptions-harness.js';
 import { AdvanceDunningJob } from '../advance-dunning.job.js';
 
-const DAY_MS = 86_400_000;
 const TENANT = SubscriptionsHarness.TENANT;
 
 /** Maintenance that lists the tenant of the harness as past due before any cutoff it is asked about. */
@@ -33,7 +33,9 @@ describe('AdvanceDunningJob', () => {
     const harness = new SubscriptionsHarness();
     await harness.seedActive();
     await harness.standing().markPastDue(TENANT);
-    harness.clock.advance((SubscriptionsHarness.GRACE_DAYS + 1) * DAY_MS);
+    harness.clock.advance(
+      (SubscriptionsHarness.GRACE_DAYS + 1) * DurationMs.Day,
+    );
     const maintenance = new PastDueTenants([TENANT]);
 
     await new AdvanceDunningJob(
@@ -45,7 +47,7 @@ describe('AdvanceDunningJob', () => {
     expect(maintenance.cutoffs).toEqual([
       new Date(
         harness.clock.now().getTime() -
-          SubscriptionsHarness.GRACE_DAYS * DAY_MS,
+          SubscriptionsHarness.GRACE_DAYS * DurationMs.Day,
       ),
     ]);
     expect(harness.subscriptions.current()?.snapshot().status).toBe(
@@ -58,7 +60,9 @@ describe('AdvanceDunningJob', () => {
     const harness = new SubscriptionsHarness();
     await harness.seedActive();
     await harness.standing().markPastDue(TENANT);
-    harness.clock.advance((SubscriptionsHarness.GRACE_DAYS + 1) * DAY_MS);
+    harness.clock.advance(
+      (SubscriptionsHarness.GRACE_DAYS + 1) * DurationMs.Day,
+    );
     const job = new AdvanceDunningJob(
       new PastDueTenants([TENANT]),
       harness.standing(),
