@@ -12,6 +12,8 @@ export class InMemoryMfaFactors extends MfaFactorRepository {
   private readonly codes = new Map<string, Set<string>>();
   private readonly recoveries = new Map<string, MfaRecovery>();
   private readonly locks = new Map<string, Promise<void>>();
+  /** Runs before each recovery update, as another request acting at that moment would. */
+  beforeRecoveryUpdate: () => Promise<void> = () => Promise.resolve();
 
   constructor(private readonly transactions: TransactionManager) {
     super();
@@ -105,6 +107,7 @@ export class InMemoryMfaFactors extends MfaFactorRepository {
   }
 
   override async updateRecovery(recovery: MfaRecovery): Promise<void> {
+    await this.beforeRecoveryUpdate();
     this.recoveries.set(recovery.id, recovery);
   }
 

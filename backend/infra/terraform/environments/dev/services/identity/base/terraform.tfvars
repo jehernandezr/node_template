@@ -17,7 +17,6 @@ workers = {
 # Non-secret values. The JWKS URL and the WebAuthn origins and relying party come from common.tfvars (service-base).
 # The INTERNAL_API_* variables come from service-base: calls signed with SigV4 through VPC Lattice (ADR 0040).
 environment_variables = {
-  IDENTITY_AUDIENCES          = "api"
   IDENTITY_DEFAULT_TENANT_ID  = "018f0000-0000-7000-8000-0000000000a1"
   IDENTITY_MAILER             = "notifications"
   IDENTITY_PLATFORM_TENANT_ID = "018f0000-0000-7000-8000-0000000000a2"

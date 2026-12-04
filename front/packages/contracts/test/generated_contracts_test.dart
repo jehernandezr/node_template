@@ -102,6 +102,21 @@ void main() {
       ]);
     });
 
+    test('reject an upper-case identifier as the server does', () {
+      expect(
+        SwitchTenantRequestSchema.validate({'tenantId': _sessionId}),
+        isEmpty,
+      );
+      expect(
+        _pairs(
+          SwitchTenantRequestSchema.validate({
+            'tenantId': _sessionId.toUpperCase(),
+          }),
+        ),
+        [('tenantId', PlatformErrorCode.validationInvalidFormat.code)],
+      );
+    });
+
     test('report missing, mistyped, unknown and enum errors', () {
       expect(
         _pairs(

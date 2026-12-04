@@ -68,18 +68,18 @@ The 5xx rate of a Fargate API comes from its target group on the internal ALB. A
 
 Jobs are `ScheduledJob` instances run by `@platform/scheduling` with a lock in Valkey, so each one runs on a single task at a time. While Valkey is down every run is skipped and the next occurrence tries again.
 
-| Service       | Job                                                                                                                                | What it does                                                 |
-| ------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
-| identity      | `identity.clean-up-tenant-moves`                                                                                                   | Deletes the source of moves once the grace period has passed |
-| identity      | `identity.rotate-login-attempt-partitions`                                                                                         | Creates and drops login attempt partitions                   |
-| identity      | `identity.expire-invitations`, `identity.purge-password-resets`, `identity.sweep-reserved-lookups`, `identity.flush-api-key-usage` | Identity maintenance                                         |
-| tasks         | `tasks.purge-deleted`                                                                                                              | Deletes removed tasks once their retention has passed        |
-| notifications | `notifications.retry-deliveries`                                                                                                   | Retries failed email and push deliveries                     |
-| notifications | `notifications.purge-read`                                                                                                         | Deletes old read notifications                               |
-| reports       | `reports.expire-runs`                                                                                                              | Expires run results                                          |
-| reports       | `reports.backfill-projections`                                                                                                     | Backfills projections from tasks and billing changes         |
-| billing       | `billing.close-invoice-periods`                                                                                                    | Closes periods and issues invoices                           |
-| billing       | `billing.advance-dunning`                                                                                                          | Advances dunning for failed invoices                         |
+| Service       | Job                                                                                                 | What it does                                                 |
+| ------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| identity      | `identity.clean-up-tenant-moves`                                                                    | Deletes the source of moves once the grace period has passed |
+| identity      | `identity.rotate-login-attempt-partitions`                                                          | Creates and drops login attempt partitions                   |
+| identity      | `identity.purge-password-resets`, `identity.sweep-reserved-lookups`, `identity.flush-api-key-usage` | Identity maintenance                                         |
+| tasks         | `tasks.purge-deleted`                                                                               | Deletes removed tasks once their retention has passed        |
+| notifications | `notifications.retry-deliveries`                                                                    | Retries failed email and push deliveries                     |
+| notifications | `notifications.purge-read`                                                                          | Deletes old read notifications                               |
+| reports       | `reports.expire-runs`                                                                               | Expires run results                                          |
+| reports       | `reports.backfill-projections`                                                                      | Backfills projections from tasks and billing changes         |
+| billing       | `billing.close-invoice-periods`                                                                     | Closes periods and issues invoices                           |
+| billing       | `billing.advance-dunning`                                                                           | Advances dunning for failed invoices                         |
 
 Every service also runs the outbox relay, the retention of the outbox and of `processed_messages`, and `SagaRecoveryJob` if it orchestrates sagas. A job that does not run is usually a lock held in Valkey by a dead task: the lock expires on its own with its lease; do not delete it by hand unless the owning task no longer exists.
 

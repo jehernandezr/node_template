@@ -7,6 +7,7 @@ import {
   TenantLifecycle,
   UserStatus,
 } from '@contracts/identity';
+import { PlatformErrorCode } from '@contracts/platform';
 import { InMemoryAuthState } from '@platform/auth/test-utils';
 import { SystemRandomSource } from '@platform/kernel';
 import { FixedClock } from '@platform/kernel/test-utils';
@@ -15,6 +16,7 @@ import {
   RecordingMessageBus,
 } from '@platform/messaging/test-utils';
 import { UnroutedShardScopes } from '@platform/persistence/test-utils';
+import { ShardingError, ShardingErrorCode } from '@platform/sharding';
 import { StaticAppConfig } from '../../../../__tests__/utils/index.js';
 import { IdentitySettings } from '../../../../config/identity-settings.js';
 import { HmacSecretHasher } from '../../../../security/hmac-secret-hasher.js';
@@ -36,10 +38,25 @@ const SESSION = '01941f29-7c00-7000-8000-000000000031';
 const START = new Date('2026-11-16T10:00:00.000Z');
 const DAY_MS = 86_400_000;
 
+/** Sessions whose shard the router may not find, as with a home tenant the directory does not know. */
+class RoutedSessions extends InMemorySessionRepository {
+  unknownTenant = false;
+
+  override async find(
+    userId: string,
+    sessionId: string,
+  ): Promise<Session | undefined> {
+    if (this.unknownTenant) {
+      throw new ShardingError(ShardingErrorCode.UnknownTenant, 'no placement');
+    }
+    return super.find(userId, sessionId);
+  }
+}
+
 class RefreshHarness {
   readonly clock = new FixedClock(START);
   readonly transactions = new InMemoryTransactionManager();
-  readonly sessions = new InMemorySessionRepository(this.transactions);
+  readonly sessions = new RoutedSessions(this.transactions);
   readonly bus = new RecordingMessageBus(this.transactions);
   readonly users = new InMemoryUsersFacade();
   readonly tenants = new InMemoryTenantsFacade().add({
@@ -110,6 +127,30 @@ class RefreshHarness {
 }
 
 describe('RefreshSession', () => {
+  it('answers a token whose route parts are not ids like an unknown token', async () => {
+    const harness = new RefreshHarness();
+    const token = await harness.signedIn();
+
+    await expect(
+      harness.refresh.execute(token.replace(ANA.homeTenantId, '..%2f..')),
+    ).rejects.toMatchObject({ code: PlatformErrorCode.AuthUnauthenticated });
+    await expect(
+      harness.refresh.execute(
+        token.replace(ANA.homeTenantId, ANA.homeTenantId.toUpperCase()),
+      ),
+    ).rejects.toMatchObject({ code: PlatformErrorCode.AuthUnauthenticated });
+  });
+
+  it('answers a home tenant the directory does not know like an unknown token', async () => {
+    const harness = new RefreshHarness();
+    const token = await harness.signedIn();
+    harness.sessions.unknownTenant = true;
+
+    await expect(harness.refresh.execute(token)).rejects.toMatchObject({
+      code: PlatformErrorCode.AuthUnauthenticated,
+    });
+  });
+
   it('rotates the session token and issues a new access token', async () => {
     const harness = new RefreshHarness();
     const token = await harness.signedIn();

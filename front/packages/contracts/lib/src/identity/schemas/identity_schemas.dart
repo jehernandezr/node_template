@@ -9,7 +9,7 @@ import '../../platform/enums/platform_enums.dart';
 import '../../platform/schemas/platform_schemas.dart';
 
 final _pattern0 = RegExp(
-  '^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})\$',
+  '^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\$',
 );
 final _pattern1 = RegExp('^\\d{1,15}\\.\\d{1,15}\$');
 final _pattern2 = RegExp(

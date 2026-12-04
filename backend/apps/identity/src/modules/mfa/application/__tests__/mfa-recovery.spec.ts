@@ -105,4 +105,33 @@ describe('MfaRecoveryUseCase', () => {
       ).toEqual([MfaRecoveryStatus.Expired, MfaRecoveryStatus.Pending]);
     });
   });
+
+  describe('confirm', () => {
+    it('never completes a recovery whose sign-in another request spends while it confirms', async () => {
+      const harness = new MfaHarness();
+      const { availableAt } = await harness.recovery.start(
+        await harness.pendingSignIn([AuthMethodReference.Password]),
+      );
+      const token = String(recoveryLinks(harness)[0]?.variables['token']);
+      harness.clock.set(new Date(availableAt));
+      const mfaToken = await harness.pendingSignIn([
+        AuthMethodReference.Password,
+      ]);
+      harness.factors.beforeRecoveryUpdate = () =>
+        harness.spendPending(mfaToken);
+
+      const outcome = await harness.recovery.confirm({ mfaToken, token }).then(
+        () => 'session',
+        (error: { code: string }) => error.code,
+      );
+      const statuses = harness.factors
+        .recoveriesOf(USER.userId)
+        .map((recovery) => recovery.status);
+
+      expect([outcome, statuses]).toEqual([
+        'session',
+        [MfaRecoveryStatus.Completed],
+      ]);
+    });
+  });
 });

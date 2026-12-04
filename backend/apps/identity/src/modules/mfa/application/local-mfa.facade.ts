@@ -96,7 +96,7 @@ export class LocalMfaFacade extends MfaFacade {
         await this.factors.forget(ref.userId);
         await this.factors.saveTotp({
           userId: ref.userId,
-          encryptedSecret: this.box.seal(Buffer.from(secret)),
+          encryptedSecret: this.box.seal(Buffer.from(secret), ref.userId),
           confirmedAt: this.clock.now(),
           lastUsedStep: 0,
         });

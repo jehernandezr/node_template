@@ -102,7 +102,8 @@ export class MfaRecoveryUseCase {
   }
 
   /**
-   * Confirms a recovery whose wait is over and opens the session.
+   * Confirms a recovery whose wait is over and opens the session. The pending sign-in is spent inside the transaction
+   * that completes the recovery, so a request that spends it first leaves the recovery pending instead of burning it.
    * @param request Pending sign-in token, emailed token and an optional new device key.
    * @returns The open session.
    * @throws IdentityError `IDENTITY.MFA.TOKEN_INVALID` if the recovery is unknown, cancelled, expired or done.
@@ -135,14 +136,17 @@ export class MfaRecoveryUseCase {
             IdentityDefaults.mfaRecoveryConfirmWindowMs
             ? MfaRecoveryStatus.Expired
             : MfaRecoveryStatus.Completed;
+        if (
+          next === MfaRecoveryStatus.Completed &&
+          (await this.pendings.consume(request.mfaToken)) === undefined
+        ) {
+          throw new IdentityError(IdentityErrorCode.MfaTokenInvalid);
+        }
         await this.factors.updateRecovery({ ...recovery, status: next });
         return next;
       }),
     );
-    if (
-      status !== MfaRecoveryStatus.Completed ||
-      (await this.pendings.consume(request.mfaToken)) === undefined
-    ) {
+    if (status !== MfaRecoveryStatus.Completed) {
       throw new IdentityError(IdentityErrorCode.MfaTokenInvalid);
     }
     await this.devices.retireVerifiers(pending.user);

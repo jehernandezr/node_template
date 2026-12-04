@@ -154,18 +154,41 @@ describe('Session', () => {
 describe('SessionToken', () => {
   const secret = Buffer.from('test-secret-with-32-bytes!!!!!!');
 
+  const USER = '01941f29-7c00-7000-8000-000000000002';
+  const TENANT = '01941f29-7c00-7000-8000-000000000003';
+  const SESSION = '01941f29-7c00-7000-8000-000000000001';
+
   it('round-trips the route and the secret', () => {
-    const token = new SessionToken('u-1', 't-1', 's-1', 7, secret);
+    const token = new SessionToken(USER, TENANT, SESSION, 7, secret);
 
     const parsed = SessionToken.parse(token.format());
 
     expect(parsed).toMatchObject({
-      userId: 'u-1',
-      homeTenantId: 't-1',
-      sessionId: 's-1',
+      userId: USER,
+      homeTenantId: TENANT,
+      sessionId: SESSION,
       generation: 7,
     });
     expect(parsed?.secret.equals(secret)).toBe(true);
+  });
+
+  it('rejects a route whose user, tenant or session is not a lower-case id', () => {
+    for (const [user, tenant, session] of [
+      ['u-1', TENANT, SESSION],
+      [USER, 't-1', SESSION],
+      [USER, TENANT.toUpperCase(), SESSION],
+      [USER, TENANT, 's-1'],
+    ]) {
+      const token = new SessionToken(
+        String(user),
+        String(tenant),
+        String(session),
+        7,
+        secret,
+      );
+
+      expect(SessionToken.parse(token.format())).toBeUndefined();
+    }
   });
 
   it.each(['st2_u_t_s_1_abc', 'st1_u_t_s_x_abc', 'st1_u_t', 'other'])(

@@ -634,19 +634,19 @@ One-time codes never travel over the bus. In F6 the real `IdentityMailer` adapte
 
 Extends `baseConfigSchema`, `databaseConfigSchema` and `valkeyConfigSchema`. Secrets use `secret()`.
 
-| Variable                                                                                                                   | Use                                          |
-| -------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
-| `IDENTITY_REGION`, `IDENTITY_ISSUER`, `IDENTITY_AUDIENCES`                                                                 | `rgn`, `iss` and `aud` claims                |
-| `IDENTITY_SIGNING_KEYS`                                                                                                    | Private JWKs with `kid` and status (secret)  |
-| `IDENTITY_EMAIL_PEPPER`, `IDENTITY_TOKEN_PEPPER`, `IDENTITY_API_KEY_PEPPER`, `IDENTITY_DEVICE_ID_KEY`, `IDENTITY_DATA_KEY` | HMAC and encryption keys (secrets, 32 bytes) |
-| `ACCESS_TOKEN_TTL`, `SESSION_IDLE_TTL`, `SESSION_ABSOLUTE_TTL`                                                             | 10 min (between 10 and 15), 1 day, 30 days   |
-| `WEB_ORIGINS`, `TRUST_PROXY_HOPS`                                                                                          | Origin policy, CORS and client IP            |
-| `IDENTITY_DEFAULT_TENANT_ID`, `IDENTITY_PLATFORM_TENANT_ID`                                                                | Seeded tenants of the region                 |
-| `IDENTITY_SMOKE_ACCOUNT`                                                                                                   | Smoke account the seed resets (seed only)    |
-| `WEBAUTHN_RP_ID`, `WEBAUTHN_RP_NAME`, `WEBAUTHN_ORIGINS`                                                                   | Passkeys                                     |
-| `MFA_RECOVERY_BASE_HOURS`, `API_KEY_ROTATION_GRACE_HOURS`                                                                  | 24 and 24                                    |
-| `INTERNAL_API_SHARED_SECRET`                                                                                               | Local internal API signature (secret)        |
-| `IDENTITY_MAILER`                                                                                                          | `memory` or `console`                        |
+| Variable                                                                                                                   | Use                                                        |
+| -------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| `IDENTITY_REGION`, `IDENTITY_ISSUER`                                                                                       | `rgn` and `iss` claims; `aud` is fixed by the token issuer |
+| `IDENTITY_SIGNING_KEYS`                                                                                                    | Private JWKs with `kid` and status (secret)                |
+| `IDENTITY_EMAIL_PEPPER`, `IDENTITY_TOKEN_PEPPER`, `IDENTITY_API_KEY_PEPPER`, `IDENTITY_DEVICE_ID_KEY`, `IDENTITY_DATA_KEY` | HMAC and encryption keys (secrets, 32 bytes)               |
+| `ACCESS_TOKEN_TTL`, `SESSION_IDLE_TTL`, `SESSION_ABSOLUTE_TTL`                                                             | 10 min (between 10 and 15), 1 day, 30 days                 |
+| `WEB_ORIGINS`, `TRUST_PROXY_HOPS`                                                                                          | Origin policy, CORS and client IP                          |
+| `IDENTITY_DEFAULT_TENANT_ID`, `IDENTITY_PLATFORM_TENANT_ID`                                                                | Seeded tenants of the region                               |
+| `IDENTITY_SMOKE_ACCOUNT`                                                                                                   | Smoke account the seed resets (seed only)                  |
+| `WEBAUTHN_RP_ID`, `WEBAUTHN_RP_NAME`, `WEBAUTHN_ORIGINS`                                                                   | Passkeys                                                   |
+| `MFA_RECOVERY_BASE_HOURS`, `API_KEY_ROTATION_GRACE_HOURS`                                                                  | 24 and 24                                                  |
+| `INTERNAL_API_SHARED_SECRET`                                                                                               | Local internal API signature (secret)                      |
+| `IDENTITY_MAILER`                                                                                                          | `memory` or `console`                                      |
 
 `backend/.env.example` documents each variable without real values.
 

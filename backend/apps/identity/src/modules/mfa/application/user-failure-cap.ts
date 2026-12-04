@@ -62,29 +62,6 @@ export class UserFailureCap {
   }
 
   /**
-   * Fails when the user already spent the cap.
-   * @param userId User.
-   * @throws IdentityError `IDENTITY.MFA.TOO_MANY_ATTEMPTS`, with `Retry-After`, when the cap is spent.
-   */
-  async assertOpen(userId: string): Promise<void> {
-    const budget = await this.limiter.peek(userId, UserFailureCap.RULE);
-    if (!budget.allowed) {
-      throw IdentityError.retryAfter(
-        IdentityErrorCode.MfaTooManyAttempts,
-        budget.retryAfterMs,
-      );
-    }
-  }
-
-  /**
-   * Counts one wrong secret of the user.
-   * @param userId User.
-   */
-  async countFailure(userId: string): Promise<void> {
-    await this.limiter.consume(userId, UserFailureCap.RULE);
-  }
-
-  /**
    * Clears the count once the user proved a second factor.
    * @param userId User.
    */

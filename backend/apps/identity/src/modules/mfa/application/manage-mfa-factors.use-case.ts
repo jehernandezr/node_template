@@ -54,7 +54,7 @@ export class ManageMfaFactors {
       }
       await this.factors.saveTotp({
         userId: ref.userId,
-        encryptedSecret: this.box.seal(secret),
+        encryptedSecret: this.box.seal(secret, ref.userId),
         lastUsedStep: 0,
         ...(existing?.version === undefined
           ? {}
@@ -88,7 +88,7 @@ export class ManageMfaFactors {
         throw new IdentityError(IdentityErrorCode.MfaFactorAlreadyEnrolled);
       }
       const step = this.totp.match(
-        this.box.open(factor.encryptedSecret),
+        this.box.open(factor.encryptedSecret, ref.userId),
         code,
         this.clock.now().getTime(),
       );

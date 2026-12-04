@@ -84,7 +84,6 @@
       "DB_USER": "required",
       "DEPLOY_ENVIRONMENT": "optional",
       "IDENTITY_API_KEY_PEPPER": "required",
-      "IDENTITY_AUDIENCES": "optional",
       "IDENTITY_DATA_KEY": "required",
       "IDENTITY_DEFAULT_TENANT_ID": "required",
       "IDENTITY_DEVICE_ID_KEY": "required",

@@ -26,7 +26,6 @@ describe('identityConfigSchema', () => {
 
     expect(config.IDENTITY_REGION).toBe('eu');
     expect(config.ACCESS_TOKEN_TTL).toBe(600_000);
-    expect(config.IDENTITY_AUDIENCES).toEqual(['api']);
     expect(config.IDENTITY_MAILER).toBe(IdentityMailerKind.Memory);
     expect(Secret.is(config.INTERNAL_API_SHARED_SECRET)).toBe(true);
     expect(config.INTERNAL_API_SHARED_SECRET?.reveal()).toBe(
@@ -185,14 +184,6 @@ describe('identityConfigSchema', () => {
         IdentityTestEnvironment.build({ IDENTITY_EMAIL_PEPPER: short }),
       ),
     ).toContain('IDENTITY_EMAIL_PEPPER');
-  });
-
-  it('refuses an audience that does not exist', () => {
-    expect(
-      parseIssues(
-        IdentityTestEnvironment.build({ IDENTITY_AUDIENCES: 'mobile' }),
-      ),
-    ).toContain('IDENTITY_AUDIENCES');
   });
 
   it('refuses an absolute session lifetime shorter than the idle one', () => {

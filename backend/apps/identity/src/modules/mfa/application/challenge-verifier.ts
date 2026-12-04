@@ -23,7 +23,8 @@ import { UserFailureCap } from './user-failure-cap.js';
  * Verifies the code of a challenge: five attempts at most per challenge, a single use, and a per-user cap on
  * wrong codes across every challenge, so a stolen session cannot guess a TOTP code by opening challenge
  * after challenge. Returns the method satisfied, to add it to the session `amr`. The per-user cap is
- * `UserFailureCap`, which wrong current passwords also count against.
+ * `UserFailureCap`, which wrong current passwords also count against; it spends one unit before the code is compared,
+ * so concurrent wrong codes never compare more than the cap.
  */
 @Injectable()
 export class ChallengeVerifier {
@@ -65,19 +66,19 @@ export class ChallengeVerifier {
       throw new IdentityError(IdentityErrorCode.MfaCodeExpired);
     }
     const user = pending.user.userId;
-    await this.failures.assertOpen(user);
     if (
       (await this.challenges.attempt(challengeId)) >
       MfaRules.maxAttemptsPerChallenge
     ) {
       throw new IdentityError(IdentityErrorCode.MfaTooManyAttempts);
     }
-    const valid =
-      challenge.codeHash !== undefined
-        ? this.hasher.matches(code, challenge.codeHash)
-        : await this.verifyFactor(pending, challenge.method, code);
+    const codeHash = challenge.codeHash;
+    const valid = await this.failures.check(user, () =>
+      codeHash !== undefined
+        ? Promise.resolve(this.hasher.matches(code, codeHash))
+        : this.verifyFactor(pending, challenge.method, code),
+    );
     if (!valid) {
-      await this.failures.countFailure(user);
       throw new IdentityError(IdentityErrorCode.MfaCodeInvalid);
     }
     await this.failures.clear(user);
@@ -113,7 +114,7 @@ export class ChallengeVerifier {
           return false;
         }
         const step = this.totp.match(
-          this.box.open(factor.encryptedSecret),
+          this.box.open(factor.encryptedSecret, user.userId),
           code,
           this.clock.now().getTime(),
         );
