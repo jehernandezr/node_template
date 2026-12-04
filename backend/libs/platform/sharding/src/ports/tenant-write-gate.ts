@@ -13,14 +13,17 @@ export abstract class TenantWriteGate {
   abstract isClosed(tenantId: string): Promise<boolean>;
 
   /**
-   * Idempotent: closing a closed gate changes nothing.
+   * Closes the gate for a move. Idempotent: closing a closed gate changes nothing and keeps the move that closed it.
    * @param tenantId Tenant to pause.
+   * @param moveId Move that owns the closed gate.
    */
-  abstract close(tenantId: string): Promise<void>;
+  abstract close(tenantId: string, moveId: string): Promise<void>;
 
   /**
-   * Idempotent: opening an open gate changes nothing.
+   * Opens the gate the given move closed. Idempotent: opening an open gate changes nothing, and a gate another
+   * move closed stays closed.
    * @param tenantId Tenant to resume.
+   * @param moveId Move that closed the gate.
    */
-  abstract open(tenantId: string): Promise<void>;
+  abstract open(tenantId: string, moveId: string): Promise<void>;
 }

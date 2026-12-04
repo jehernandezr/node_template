@@ -1,5 +1,6 @@
 import { ContainerRuntime } from '@platform/kernel/test-utils';
 import {
+  TestMoves,
   TestTenants,
   runTenantWriteGateContract,
 } from '@platform/sharding/test-utils';
@@ -32,8 +33,8 @@ new ContainerRuntime(process.env).describeIfAvailable(
     runTenantWriteGateContract('ValkeyWriteGate', {
       async create() {
         const gate = gateOver(PREFIX);
-        await gate.open(TestTenants.One);
-        await gate.open(TestTenants.Two);
+        await gate.open(TestTenants.One, TestMoves.One);
+        await gate.open(TestTenants.Two, TestMoves.One);
         return gate;
       },
     });

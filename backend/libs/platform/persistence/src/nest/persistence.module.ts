@@ -352,7 +352,7 @@ export class PersistenceModule extends PersistenceModuleClass {
           resolver: ShardResolver,
           transactions: TypeOrmTransactionManager,
           logger: LoggerPort,
-          metrics?: MetricsPort,
+          metrics: MetricsPort,
         ) =>
           new EntityManagerProvider(
             resolver,
@@ -363,7 +363,7 @@ export class PersistenceModule extends PersistenceModuleClass {
           ShardResolver,
           TypeOrmTransactionManager,
           LoggerPort,
-          { token: MetricsPort, optional: true },
+          MetricsPort,
         ],
       },
       {

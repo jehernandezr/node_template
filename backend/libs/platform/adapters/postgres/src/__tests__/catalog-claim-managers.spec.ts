@@ -1,4 +1,10 @@
-import { ManagerIntent, type CatalogDataSource } from '@platform/persistence';
+import { InMemoryMetrics } from '@platform/observability/test-utils';
+import {
+  ManagerIntent,
+  ReplicaRunners,
+  type CatalogDataSource,
+} from '@platform/persistence';
+import { RecordingLogger } from '@platform/persistence/test-utils';
 import type { EntityManager } from 'typeorm';
 import { CatalogClaimManagers } from '../database/catalog-claim-managers.js';
 import { CatalogEntityManagers } from '../database/catalog-entity-managers.js';
@@ -9,7 +15,10 @@ class RecordingCatalogEntityManagers extends CatalogEntityManagers {
   private readonly manager = {} as EntityManager;
 
   constructor() {
-    super({} as CatalogDataSource);
+    super(
+      {} as CatalogDataSource,
+      new ReplicaRunners(new InMemoryMetrics(), new RecordingLogger()),
+    );
   }
 
   override read<T>(fn: (manager: EntityManager) => Promise<T>): Promise<T> {

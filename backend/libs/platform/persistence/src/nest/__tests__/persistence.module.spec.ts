@@ -5,10 +5,12 @@ import { Global, Injectable, Module } from '@nestjs/common';
 import { Test, type TestingModule } from '@nestjs/testing';
 import { ConfigModule } from '@platform/config/nest';
 import { FixedClock } from '@platform/kernel/test-utils';
+import { InMemoryMetrics } from '@platform/observability/test-utils';
 import { Clock, TransactionManager, SystemClock } from '@platform/kernel';
 import {
   ActorType,
   LoggerPort,
+  MetricsPort,
   RequestContextStore,
   Redactor,
   Tracing,
@@ -103,6 +105,7 @@ class UserFeatureConsumer {
       }),
     },
     { provide: LoggerPort, useValue: new RecordingLogger() },
+    { provide: MetricsPort, useValue: new InMemoryMetrics() },
     SpecShardLister,
     SpecEndpoints,
   ],
@@ -110,6 +113,7 @@ class UserFeatureConsumer {
     RequestContextStore,
     ShardRouter,
     LoggerPort,
+    MetricsPort,
     SpecShardLister,
     SpecEndpoints,
   ],

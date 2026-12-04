@@ -1,6 +1,7 @@
 import { ConsistentHashStrategy } from '@platform/sharding';
 import { SystemClock } from '@platform/kernel';
 import { ActorType } from '@platform/observability';
+import { InMemoryMetrics } from '@platform/observability/test-utils';
 import { FixedClock } from '@platform/kernel/test-utils';
 import { ShardKey, ShardRouter } from '@platform/sharding';
 import {
@@ -14,6 +15,7 @@ import { ShardResolver } from '../../shard-resolver.js';
 import { ShardScope } from '../../shard-scope.js';
 import { EntityManagerProvider } from '../../entity-manager-provider.js';
 import { PersistenceFeature } from '../../persistence-feature.js';
+import { ReplicaRunners } from '../../replica-runners.js';
 import { TypeOrmTransactionManager } from '../../typeorm-transaction-manager.js';
 import { FakeDataSourceFactory } from './fake-data-source-factory.js';
 import { FakeInstanceEndpointResolver } from './fake-instance-endpoint-resolver.js';
@@ -101,7 +103,11 @@ export class StubShardedLayer {
       this.context,
       this.logger,
     );
-    this.provider = new EntityManagerProvider(this.resolver, this.transactions);
+    this.provider = new EntityManagerProvider(
+      this.resolver,
+      this.transactions,
+      new ReplicaRunners(new InMemoryMetrics(), this.logger),
+    );
   }
 
   /** Sets the request context as a user of the given tenant. */

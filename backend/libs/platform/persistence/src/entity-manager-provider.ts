@@ -2,7 +2,7 @@ import type { EntityManager } from 'typeorm';
 import { ShardAccess, TransactionShardGuard } from '@platform/sharding';
 import type { ManagerRequest } from './model/manager-request.js';
 import { ManagerIntent } from './model/manager-intent.enum.js';
-import { ReplicaRunners } from './replica-runners.js';
+import type { ReplicaRunners } from './replica-runners.js';
 import type { ShardResolver } from './shard-resolver.js';
 import type { TypeOrmTransactionManager } from './typeorm-transaction-manager.js';
 
@@ -21,7 +21,7 @@ export class EntityManagerProvider {
   constructor(
     private readonly resolver: ShardResolver,
     private readonly transactions: TypeOrmTransactionManager,
-    private readonly replicas: ReplicaRunners = new ReplicaRunners(),
+    private readonly replicas: ReplicaRunners,
   ) {}
 
   /**

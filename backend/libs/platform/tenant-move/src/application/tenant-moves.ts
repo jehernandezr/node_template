@@ -77,7 +77,7 @@ export class TenantMoves {
    */
   async finalize(move: TenantMoveRef): Promise<TenantMoveVerification> {
     const transfer = await this.transferOf(move);
-    await this.gate.close(move.tenantId);
+    await this.gate.close(move.tenantId, move.moveId);
     await this.fence.raise(transfer.source, move.tenantId, move.moveId);
     await this.assertNoOpenWork(
       transfer,
@@ -108,7 +108,7 @@ export class TenantMoves {
   async abort(move: TenantMoveRef): Promise<TenantMoveAck> {
     const transfer = await this.transferOf(move);
     await this.fence.lower(transfer.source, move.tenantId, move.moveId);
-    await this.gate.open(move.tenantId);
+    await this.gate.open(move.tenantId, move.moveId);
     await this.transfer.abort(transfer);
     await this.listener?.aborted(move);
     return { moveId: move.moveId };
@@ -147,7 +147,7 @@ export class TenantMoves {
         status: TenantStatus.Active,
       };
     });
-    await this.gate.open(move.tenantId);
+    await this.gate.open(move.tenantId, move.moveId);
     await this.listener?.switched(move);
     return { moveId: move.moveId };
   }

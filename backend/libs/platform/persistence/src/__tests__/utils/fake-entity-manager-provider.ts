@@ -1,11 +1,13 @@
 import type { ShardRouter } from '@platform/sharding';
 import { ShardKey } from '@platform/sharding';
 import { FixedClock } from '@platform/kernel/test-utils';
+import { InMemoryMetrics } from '@platform/observability/test-utils';
 import type { EntityManager } from 'typeorm';
 import type { PersistenceContextProvider } from '../../context/persistence-context-provider.js';
 import { EntityManagerProvider } from '../../entity-manager-provider.js';
 import type { ManagerRequest } from '../../model/manager-request.js';
 import { PersistenceFeature } from '../../persistence-feature.js';
+import { ReplicaRunners } from '../../replica-runners.js';
 import { ShardDataSources } from '../../shard-data-sources.js';
 import { ShardResolver } from '../../shard-resolver.js';
 import type { ShardScope } from '../../shard-scope.js';
@@ -54,7 +56,7 @@ export class FakeEntityManagerProvider extends EntityManagerProvider {
     context: PersistenceContextProvider,
     scope: ShardScope,
     router: ShardRouter,
-  ): [ShardResolver, TypeOrmTransactionManager] {
+  ): [ShardResolver, TypeOrmTransactionManager, ReplicaRunners] {
     const sources = new ShardDataSources(
       new FakeDataSourceFactory(),
       new FakeInstanceEndpointResolver(),
@@ -70,6 +72,10 @@ export class FakeEntityManagerProvider extends EntityManagerProvider {
       context,
       new RecordingLogger(),
     );
-    return [resolver, transactions];
+    return [
+      resolver,
+      transactions,
+      new ReplicaRunners(new InMemoryMetrics(), new RecordingLogger()),
+    ];
   }
 }

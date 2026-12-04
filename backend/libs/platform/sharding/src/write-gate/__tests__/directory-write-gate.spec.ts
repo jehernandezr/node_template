@@ -26,6 +26,7 @@ function directoryWithTwoTenants(): InMemoryDirectoryStore {
 }
 
 runTenantWriteGateContract('DirectoryWriteGate', {
+  recordsMove: false,
   async create() {
     const directory = directoryWithTwoTenants();
     const router = new ShardRouter({

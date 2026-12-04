@@ -1,4 +1,6 @@
-import type { CatalogDataSource } from '@platform/persistence';
+import { InMemoryMetrics } from '@platform/observability/test-utils';
+import { ReplicaRunners, type CatalogDataSource } from '@platform/persistence';
+import { RecordingLogger } from '@platform/persistence/test-utils';
 import type { TenantPlacement } from '@platform/sharding';
 import type { EntityManager } from 'typeorm';
 import { CatalogEntityManagers } from '../../database/catalog-entity-managers.js';
@@ -85,7 +87,10 @@ export class LaggingCatalogEntityManagers extends CatalogEntityManagers {
   private readonly replica = new CatalogNodeRows();
 
   constructor() {
-    super({} as CatalogDataSource);
+    super(
+      {} as CatalogDataSource,
+      new ReplicaRunners(new InMemoryMetrics(), new RecordingLogger()),
+    );
   }
 
   /**

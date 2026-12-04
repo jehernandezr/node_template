@@ -27,6 +27,7 @@ import {
 } from '@platform/sharding';
 import {
   InMemoryDirectoryStore,
+  TestMoves,
   TestTenants,
   runRoutingCacheContract,
   runTenantWriteGateContract,
@@ -160,8 +161,8 @@ runtime.describeIfAvailable('Valkey adapters on a three-node cluster', () => {
   runTenantWriteGateContract('ValkeyWriteGate on a cluster', {
     async create() {
       const gate = new ValkeyWriteGate(executor(), keyspace);
-      await gate.open(TestTenants.One);
-      await gate.open(TestTenants.Two);
+      await gate.open(TestTenants.One, TestMoves.One);
+      await gate.open(TestTenants.Two, TestMoves.One);
       return gate;
     },
   });

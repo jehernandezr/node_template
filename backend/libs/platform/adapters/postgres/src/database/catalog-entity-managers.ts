@@ -1,4 +1,4 @@
-import { ReplicaRunners, type CatalogDataSource } from '@platform/persistence';
+import type { CatalogDataSource, ReplicaRunners } from '@platform/persistence';
 import type { EntityManager, QueryRunner } from 'typeorm';
 
 /**
@@ -14,7 +14,7 @@ export class CatalogEntityManagers {
    */
   constructor(
     private readonly catalog: CatalogDataSource,
-    private readonly replicas: ReplicaRunners = new ReplicaRunners(),
+    private readonly replicas: ReplicaRunners,
   ) {}
 
   /**

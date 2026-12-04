@@ -114,18 +114,14 @@ export class PostgresPlatformModule extends PostgresPlatformModuleClass {
         provide: CatalogEntityManagers,
         useFactory: (
           catalog: CatalogDataSource,
-          logger?: LoggerPort,
-          metrics?: MetricsPort,
+          logger: LoggerPort,
+          metrics: MetricsPort,
         ) =>
           new CatalogEntityManagers(
             catalog,
             new ReplicaRunners(metrics, logger),
           ),
-        inject: [
-          CatalogDataSource,
-          { token: LoggerPort, optional: true },
-          { token: MetricsPort, optional: true },
-        ],
+        inject: [CatalogDataSource, LoggerPort, MetricsPort],
       },
       {
         provide: TypeOrmOutboxStore,
