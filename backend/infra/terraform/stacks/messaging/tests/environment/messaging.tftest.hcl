@@ -26,4 +26,14 @@ override_data {
 
 run "plans_with_the_environment_values" {
   command = plan
+
+  assert {
+    condition     = length(module.messaging.queue_names) > 0 && toset(keys(module.messaging.dlq_arns)) == toset(keys(module.messaging.queue_names))
+    error_message = "Every queue of the topology has its dead-letter queue."
+  }
+
+  assert {
+    condition     = length(module.messaging.topic_arns) > 0 && !local.localstack
+    error_message = "The environment plans the topics of the topology with the alarms and redrive policies of a real account."
+  }
 }

@@ -12,6 +12,10 @@ monthly_budget = 1500
 # Real time (ADR 0045): the ALB behind CloudFront, its regional certificate and its origin record
 # realtime-us.example.com are created in the environment zone of the global stack, with no value here.
 
+# Inside the VPC (ADR 0045): the internal API ALB and the OpenObserve ALB serve HTTPS with regional certificates
+# for api-internal-us.<zone> and observability-us.<zone>, which this stack issues; the plan fails without it.
+internal_alb_tls = true
+
 # Email of notifications: SES sends from the environment zone and publishes its DKIM, SPF and DMARC records there.
 ses_domain = "example.com"
 

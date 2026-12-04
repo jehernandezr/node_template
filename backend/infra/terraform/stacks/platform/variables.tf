@@ -71,6 +71,17 @@ variable "alb_deletion_protection" {
 
 # --- Observability --------------------------------------------------------------
 
+variable "internal_alb_tls" {
+  description = "Whether the internal API ALB and the OpenObserve ALB listen on HTTPS, with regional certificates this stack issues and validates by DNS. Required in staging and prod; dev keeps plain HTTP inside the VPC (ADR 0045). Null follows the environment."
+  type        = bool
+  default     = null
+
+  validation {
+    condition     = var.internal_alb_tls != false || !contains(["staging", "prod"], var.environment)
+    error_message = "Staging and prod carry passwords, tokens and the OpenObserve credentials over the internal ALBs: set internal_alb_tls = true (ADR 0045)."
+  }
+}
+
 variable "observability_enabled" {
   description = "Deploys OpenObserve with compute. false leaves it out, and the services start with OTEL_SDK_DISABLED."
   type        = bool

@@ -159,8 +159,9 @@ resource "aws_iam_role" "authorizer" {
 
   name = local.authorizer_function
 
+  permissions_boundary = var.permissions_boundary
+
   assume_role_policy = jsonencode({
-    permissions_boundary = var.permissions_boundary
     Version              = "2012-10-17"
     Statement = [{
       Effect    = "Allow"

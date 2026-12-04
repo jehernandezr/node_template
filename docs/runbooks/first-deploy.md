@@ -95,7 +95,7 @@ The simulated deploy and its staging rehearsal ([emulator.md](emulator.md)) run 
 
 - `aws s3api get-bucket-versioning --bucket <state bucket>` answers `Enabled`, and `deploy-aws.sh plan global` shows no changes.
 - In `dev` and `staging`, `dig NS <env>.<domain>` returns the zone's name servers.
-- `aws acm describe-certificate --region us-east-1 --certificate-arn "$(terraform -chdir=backend/infra/terraform/stacks/global output -raw cloudfront_certificate_arn)"` shows `ISSUED`.
+- `aws acm describe-certificate --region us-east-1 --certificate-arn "$(terraform -chdir=backend/infra/terraform/stacks/global output -raw cloudfront_certificate_arn)"` shows `ISSUED`. The `edge` stack reads this certificate and the hosted zone from the `global` state; no value is copied by hand.
 - The GitHub environment has the variables of step 5.
 
 ## What only a real account checks

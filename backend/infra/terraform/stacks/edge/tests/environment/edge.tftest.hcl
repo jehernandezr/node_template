@@ -42,8 +42,23 @@ override_data {
   }
 }
 
+override_data {
+  target = data.terraform_remote_state.global
+  values = {
+    outputs = {
+      cloudfront_certificate_arn = "arn:aws:acm:us-east-1:123456789012:certificate/global"
+      hosted_zone                = { id = "ZENVIRONMENT", name = "env.example.test", name_servers = [] }
+    }
+  }
+}
+
 run "plans_with_the_environment_values" {
   command = plan
+
+  assert {
+    condition     = length(module.cloudfront_waf) == 1 && length(aws_route53_record.web) == 2 && length(aws_route53_record.api) == 2 && output.api_base_url == "https://${var.environment == "prod" ? "api.${var.domain}" : "api.${var.environment}.${var.domain}"}"
+    error_message = "The environment values plan the distributions, their WAF and the A and AAAA records of app and api, with the certificate and the zone of the global stack and no hand-set value (ADR 0045)."
+  }
 
   assert {
     condition     = length(aws_s3_bucket.logs) == length(module.cloudfront_waf) && (length(module.cloudfront_waf) == 0 || output.api_realtime_paths == tolist(["/v1/notifications/stream", "/socket.io/*"]))

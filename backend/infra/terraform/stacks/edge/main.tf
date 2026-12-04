@@ -5,7 +5,17 @@ locals {
   http_api     = local.platform.http_api
   realtime_alb = local.platform.realtime_alb
 
-  cloudfront_enabled = var.cloudfront_certificate_arn != null
+  # ADR 0045: app.<env>.<domain> and api.<env>.<domain>, with prod on the apex. The certificate and the zone come from
+  # the global stack; the variables only override them.
+  zone_name                  = var.environment == "prod" ? var.domain : "${var.environment}.${var.domain}"
+  global                     = data.terraform_remote_state.global.outputs
+  cloudfront_certificate_arn = var.cloudfront_certificate_arn != null ? var.cloudfront_certificate_arn : try(local.global.cloudfront_certificate_arn, null)
+  route53_zone_id            = var.route53_zone_id != null ? var.route53_zone_id : try(local.global.hosted_zone.id, null)
+  web_aliases                = var.web_aliases != null ? var.web_aliases : ["app.${local.zone_name}"]
+  api_aliases                = var.api_aliases != null ? var.api_aliases : ["api.${local.zone_name}"]
+  cloudfront_required        = var.environment != "local"
+
+  cloudfront_enabled = local.cloudfront_certificate_arn != null
   api_enabled        = local.cloudfront_enabled && local.http_api != null
   origin_verify      = local.api_enabled && try(local.http_api.origin_verify_secret_arn, null) != null
   realtime_origin    = local.api_enabled ? try(local.realtime_alb.origin_host, null) : null
@@ -13,6 +23,17 @@ locals {
 }
 
 data "aws_caller_identity" "current" {}
+
+resource "terraform_data" "edge_check" {
+  input = var.name_prefix
+
+  lifecycle {
+    precondition {
+      condition     = local.cloudfront_enabled || !local.cloudfront_required
+      error_message = "Outside local the edge stack creates CloudFront, its WAF and the DNS records: apply the global stack first, so its certificate and hosted zone are in its state (ADR 0045)."
+    }
+  }
+}
 
 # --- Access logs ---------------------------------------------------------------
 # CloudFront standard logs write through the bucket ACL, so this bucket allows ACLs and keeps SSE-S3.
@@ -116,11 +137,11 @@ module "cloudfront_waf" {
   }
 
   name_prefix                    = var.name_prefix
-  acm_certificate_arn            = var.cloudfront_certificate_arn
-  web_aliases                    = var.web_aliases
+  acm_certificate_arn            = local.cloudfront_certificate_arn
+  web_aliases                    = local.web_aliases
   web_force_destroy              = var.force_destroy_buckets
   api_origin_domain_name         = local.api_enabled ? local.http_api.endpoint_host : null
-  api_aliases                    = var.api_aliases
+  api_aliases                    = local.api_aliases
   api_origin_verify_header_value = local.origin_verify ? data.aws_secretsmanager_secret_version.origin_verify[0].secret_string : null
   api_origin_read_timeout        = 30
   realtime_origin_domain_name    = local.realtime_origin
@@ -134,17 +155,17 @@ module "cloudfront_waf" {
 # --- Route 53 ----------------------------------------------------------------
 
 locals {
-  dns_enabled = var.route53_zone_id != null && local.cloudfront_enabled
+  dns_enabled = local.route53_zone_id != null && local.cloudfront_enabled
 
   # One A record and one AAAA record per alias.
-  web_records = local.dns_enabled ? { for pair in setproduct(var.web_aliases, ["A", "AAAA"]) : "${pair[0]}-${pair[1]}" => { name = pair[0], type = pair[1] } } : {}
-  api_records = local.dns_enabled && local.api_enabled ? { for pair in setproduct(var.api_aliases, ["A", "AAAA"]) : "${pair[0]}-${pair[1]}" => { name = pair[0], type = pair[1] } } : {}
+  web_records = local.dns_enabled ? { for pair in setproduct(local.web_aliases, ["A", "AAAA"]) : "${pair[0]}-${pair[1]}" => { name = pair[0], type = pair[1] } } : {}
+  api_records = local.dns_enabled && local.api_enabled ? { for pair in setproduct(local.api_aliases, ["A", "AAAA"]) : "${pair[0]}-${pair[1]}" => { name = pair[0], type = pair[1] } } : {}
 }
 
 resource "aws_route53_record" "web" {
   for_each = local.web_records
 
-  zone_id = var.route53_zone_id
+  zone_id = local.route53_zone_id
   name    = each.value.name
   type    = each.value.type
 
@@ -158,7 +179,7 @@ resource "aws_route53_record" "web" {
 resource "aws_route53_record" "api" {
   for_each = local.api_records
 
-  zone_id = var.route53_zone_id
+  zone_id = local.route53_zone_id
   name    = each.value.name
   type    = each.value.type
 

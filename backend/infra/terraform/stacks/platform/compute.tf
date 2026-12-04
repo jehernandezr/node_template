@@ -13,6 +13,43 @@ locals {
   zone_name      = var.environment == "prod" ? var.domain : "${var.environment}.${var.domain}"
   realtime_host  = "realtime-${local.region_code}.${local.zone_name}"
   realtime_https = 443
+
+  # The hosts of the internal ALBs when they serve TLS (ADR 0045): API Gateway verifies the API one through the VPC
+  # link, and the services export to OpenObserve at the other, whose record points at its internal ALB.
+  internal_tls           = var.compute_enabled && coalesce(var.internal_alb_tls, contains(["staging", "prod"], var.environment))
+  internal_api_host      = "api-internal-${local.region_code}.${local.zone_name}"
+  observability_host     = "observability-${local.region_code}.${local.zone_name}"
+  internal_certificates  = local.internal_tls ? { api = local.internal_api_host, observability = local.observability_host } : {}
+  observability_tls_host = local.internal_tls && var.observability_enabled ? local.observability_host : null
+}
+
+resource "aws_acm_certificate" "internal" {
+  for_each = local.internal_certificates
+
+  domain_name       = each.value
+  validation_method = "DNS"
+
+  lifecycle {
+    create_before_destroy = true
+  }
+}
+
+resource "aws_route53_record" "internal_validation" {
+  for_each = local.internal_certificates
+
+  zone_id         = data.aws_route53_zone.environment[0].zone_id
+  name            = one(aws_acm_certificate.internal[each.key].domain_validation_options).resource_record_name
+  type            = one(aws_acm_certificate.internal[each.key].domain_validation_options).resource_record_type
+  records         = [one(aws_acm_certificate.internal[each.key].domain_validation_options).resource_record_value]
+  ttl             = 300
+  allow_overwrite = true
+}
+
+resource "aws_acm_certificate_validation" "internal" {
+  for_each = local.internal_certificates
+
+  certificate_arn         = aws_acm_certificate.internal[each.key].arn
+  validation_record_fqdns = [aws_route53_record.internal_validation[each.key].fqdn]
 }
 
 # One CMK per environment for the service logs (Fargate tasks and Lambdas, with their
@@ -59,6 +96,22 @@ module "observability" {
   secret_recovery_window_days      = var.secret_recovery_window_days
   storage_force_destroy            = var.force_destroy_buckets
   permissions_boundary             = local.pipeline_boundary_arn
+  internal_alb_certificate_arn     = local.internal_tls ? aws_acm_certificate_validation.internal["observability"].certificate_arn : null
+  public_hostname                  = local.observability_tls_host
+}
+
+resource "aws_route53_record" "observability" {
+  count = local.observability_tls_host == null ? 0 : 1
+
+  zone_id = data.aws_route53_zone.environment[0].zone_id
+  name    = local.observability_tls_host
+  type    = "A"
+
+  alias {
+    name                   = module.observability[0].alb_dns_name
+    zone_id                = module.observability[0].alb_zone_id
+    evaluate_target_health = false
+  }
 }
 
 # --- HTTP API ----------------------------------------------------------------
@@ -92,6 +145,8 @@ module "api_alb" {
   internal                   = true
   vpc_id                     = local.network.vpc_id
   subnet_ids                 = local.network.private_subnet_ids
+  certificate_arn            = local.internal_tls ? aws_acm_certificate_validation.internal["api"].certificate_arn : null
+  https                      = local.internal_tls
   ingress_cidr_blocks        = []
   ingress_ipv6_cidr_blocks   = []
   ingress_security_group_ids = [module.http_api[0].vpc_link_security_group_id]

@@ -1,7 +1,6 @@
 region       = "us-east-1"
 state_bucket = "node-template-staging-tfstate"
 
-# cloudfront_certificate_arn = "arn:aws:acm:us-east-1:111111111111:certificate/REPLACE" # Must be in us-east-1.
-# web_aliases                = ["app.staging.example.com"]
-# api_aliases                = ["api.staging.example.com"]
-# route53_zone_id            = "ZREPLACE"
+# CloudFront with WAF in front of the web app and the API (ADR 0045). The certificate and the hosted zone come from
+# the global stack state, and the aliases are app and api in the environment zone; set cloudfront_certificate_arn,
+# web_aliases, api_aliases or route53_zone_id only to override them.

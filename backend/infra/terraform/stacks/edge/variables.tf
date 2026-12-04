@@ -1,23 +1,23 @@
 variable "cloudfront_certificate_arn" {
-  description = "ACM certificate in us-east-1 covering web_aliases and api_aliases. Null creates neither CloudFront nor WAF."
+  description = "ACM certificate in us-east-1 covering web_aliases and api_aliases. Null reads cloudfront_certificate_arn from the global stack state."
   type        = string
   default     = null
 }
 
 variable "web_aliases" {
-  description = "Domains of the Flutter web distribution."
+  description = "Domains of the Flutter web distribution. Null is app.<env>.<domain>, and app.<domain> in prod (ADR 0045)."
   type        = list(string)
-  default     = []
+  default     = null
 }
 
 variable "api_aliases" {
-  description = "Domains of the API distribution."
+  description = "Domains of the API distribution. Null is api.<env>.<domain>, and api.<domain> in prod (ADR 0045)."
   type        = list(string)
-  default     = []
+  default     = null
 }
 
 variable "route53_zone_id" {
-  description = "Route 53 zone for the CloudFront records. Null leaves them uncreated."
+  description = "Route 53 zone for the CloudFront records. Null reads the hosted zone of the global stack state."
   type        = string
   default     = null
 }

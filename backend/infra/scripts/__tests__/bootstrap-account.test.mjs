@@ -4,6 +4,7 @@ import {
   copyFileSync,
   mkdirSync,
   mkdtempSync,
+  readdirSync,
   readFileSync,
   rmSync,
   writeFileSync,
@@ -125,6 +126,50 @@ describe('bootstrap-account.sh dry run', () => {
       );
     });
   }
+
+  it('denies a state write that asks for any encryption other than KMS', () => {
+    const { status, lines } = runner.run(BOOTSTRAP, ['dev'], {
+      TF_ROOT: configured.dir,
+    });
+
+    assert.equal(status, 0);
+    const policy = JSON.parse(
+      /--policy '(\{.*\})'$/.exec(
+        lines[indexOf(lines, 'aws s3api put-bucket-policy')],
+      )[1],
+    );
+    assert.deepEqual(
+      policy.Statement.find(({ Sid }) => Sid === 'DenyNonKmsStateWrites'),
+      {
+        Sid: 'DenyNonKmsStateWrites',
+        Effect: 'Deny',
+        Principal: '*',
+        Action: 's3:PutObject',
+        Resource: 'arn:aws:s3:::node-template-dev-tfstate/*',
+        Condition: {
+          StringNotEqualsIfExists: {
+            's3:x-amz-server-side-encryption': 'aws:kms',
+          },
+        },
+      },
+    );
+  });
+
+  it('writes every state object with the KMS default of the bucket, never with an SSE-S3 header', () => {
+    const backends = readdirSync(join(TERRAFORM_ROOT, 'environments'), {
+      recursive: true,
+    }).filter((file) => file.endsWith('backend.tfvars'));
+
+    assert.ok(backends.length >= 40);
+    assert.deepEqual(
+      backends.filter((file) =>
+        /^encrypt\s*=\s*true/m.test(
+          readFileSync(join(TERRAFORM_ROOT, 'environments', file), 'utf8'),
+        ),
+      ),
+      [],
+    );
+  });
 
   it('passes the location constraint outside us-east-1', () => {
     const { status, lines } = runner.run(BOOTSTRAP, ['dev']);

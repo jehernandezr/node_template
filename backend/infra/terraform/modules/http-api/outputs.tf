@@ -37,3 +37,8 @@ output "kms_key_arn" {
   description = "KMS key for the logs and the origin secret."
   value       = module.kms.arn
 }
+
+output "role_permissions_boundaries" {
+  description = "Permissions boundary of each IAM role the module creates, by role name."
+  value       = { for role in aws_iam_role.authorizer : role.name => role.permissions_boundary }
+}

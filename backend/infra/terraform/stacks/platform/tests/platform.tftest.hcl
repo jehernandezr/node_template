@@ -111,6 +111,18 @@ run "prod_keeps_the_buckets_with_content" {
   expect_failures = [var.force_destroy_buckets]
 }
 
+run "prod_requires_tls_on_the_internal_albs" {
+  command = plan
+
+  variables {
+    environment      = "prod"
+    alarm_email      = "alarms@deploy.test"
+    internal_alb_tls = false
+  }
+
+  expect_failures = [var.internal_alb_tls]
+}
+
 run "staging_requires_alarm_destination" {
   command = plan
 

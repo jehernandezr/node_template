@@ -64,4 +64,14 @@ run "plans_with_the_environment_values" {
     condition     = module.rds.deletion_protection || !contains(["staging", "prod"], var.environment)
     error_message = "The instance and its replicas keep deletion protection in staging and prod."
   }
+
+  assert {
+    condition     = length(module.rds.role_permissions_boundaries) == 2 && alltrue([for boundary in values(module.rds.role_permissions_boundaries) : boundary == local.pipeline_boundary_arn && endswith(boundary, "-github-boundary")])
+    error_message = "The bootstrap and proxy roles of the database carry the pipeline boundary as an argument of the role (ADR 0043)."
+  }
+
+  assert {
+    condition     = var.db_multi_az == (var.environment != "dev") && var.db_read_replica_count == (var.environment == "dev" ? 0 : 1) && var.db_skip_final_snapshot == (var.environment == "dev")
+    error_message = "Staging and prod run Multi-AZ with one replica and keep a final snapshot; dev runs one instance without either."
+  }
 }
