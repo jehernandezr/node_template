@@ -13,13 +13,13 @@ import {
 import { SagaInstanceMapper } from '../../saga-instance.mapper.js';
 import { SagaStepLogMapper } from '../../saga-step-log.mapper.js';
 import { TypeOrmSagaStore } from '../../typeorm-saga-store.js';
-import { EnableSagaRowSecurity1795000000002 } from './enable-saga-row-security.migration.js';
+import { GrantSagaTestRole1795000999999 } from './grant-saga-test-role.migration.js';
 
 /**
  * Test database for the saga log: two shards on real Postgres with the
  * platform migrations and the saga migrations. This way the tests exercise the
- * schema the application deploys. With `rowSecurity`, the `saga` tables also get their row security and the store
- * connects as a role subject to it.
+ * schema the application deploys, row security of the `saga` tables included. With `rowSecurity`, the store connects
+ * as a role subject to it instead of the superuser.
  */
 export class SagaTestDatabase {
   readonly db: ShardedTestDatabase;
@@ -32,13 +32,13 @@ export class SagaTestDatabase {
         migrations: [
           ...platformShardMigrations,
           ...platformSagaShardMigrations,
-          ...(rowSecurity ? [EnableSagaRowSecurity1795000000002] : []),
+          ...(rowSecurity ? [GrantSagaTestRole1795000999999] : []),
         ],
       },
       catalog: { entities: [], migrations: [] },
       ...(rowSecurity
         ? {
-            appRole: EnableSagaRowSecurity1795000000002.APP_ROLE,
+            appRole: GrantSagaTestRole1795000999999.APP_ROLE,
             namespace: 'row_security',
           }
         : {}),
