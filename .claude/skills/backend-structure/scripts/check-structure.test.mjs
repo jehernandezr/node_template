@@ -387,6 +387,44 @@ describe('check-structure.mjs', () => {
       );
     });
 
+    it('rejects a domain file that imports a module index exporting application or infrastructure code', () => {
+      repo
+        .write(
+          'backend/apps/tasks/src/modules/projects/index.ts',
+          "export { ProjectPolicy } from './domain/project-policy.js';\nexport { ProjectsFacade } from './application/projects.facade.js';\n",
+        )
+        .write(
+          DOMAIN,
+          "import { ProjectPolicy } from '../../projects/index.js';\nexport class Task {}\n",
+        );
+
+      const { status, output } = repo.check();
+
+      assert.equal(status, 1);
+      assert.match(
+        output,
+        /domain\/ imports a module index that exports application or infrastructure code: \.\.\/\.\.\/projects\/index\.js/,
+      );
+    });
+
+    it('accepts a domain file that imports a module index exporting only domain code, or its domain file', () => {
+      repo
+        .write(
+          'backend/apps/tasks/src/modules/projects/index.ts',
+          "export { ProjectPolicy } from './domain/project-policy.js';\nexport type { ProjectState } from './domain/project.js';\n",
+        )
+        .write(
+          'backend/apps/tasks/src/modules/members/index.ts',
+          "export { MembersFacade } from './application/members.facade.js';\n",
+        )
+        .write(
+          DOMAIN,
+          "import { ProjectPolicy } from '../../projects/index.js';\nimport { MemberRole } from '../../members/domain/member-role.js';\nexport class Task {}\n",
+        );
+
+      assert.equal(repo.check().status, 0);
+    });
+
     it('rejects a domain file that imports a Node built-in', () => {
       repo.write(
         DOMAIN,

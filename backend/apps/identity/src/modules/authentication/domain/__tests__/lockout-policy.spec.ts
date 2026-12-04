@@ -1,6 +1,5 @@
+import { DurationMs } from '@platform/kernel';
 import { LockoutPolicy } from '../lockout-policy.js';
-
-const MINUTE_MS = 60_000;
 
 describe('LockoutPolicy', () => {
   const policy = new LockoutPolicy();
@@ -15,7 +14,7 @@ describe('LockoutPolicy', () => {
   ])(
     'locks an origin for the lock number %i during %i minutes',
     (level, minutes) => {
-      expect(policy.originLockMs(level)).toBe(minutes * MINUTE_MS);
+      expect(policy.originLockMs(level)).toBe(minutes * DurationMs.Minute);
     },
   );
 

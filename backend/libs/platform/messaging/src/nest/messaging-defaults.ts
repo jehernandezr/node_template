@@ -1,6 +1,5 @@
+import { DurationMs } from '@platform/kernel';
 import { BackoffStrategy, RetryPolicy } from '@platform/primitives';
-
-const DAY_MS = 86_400_000;
 
 /** Default values of `MessagingModule`. */
 export class MessagingDefaults {
@@ -11,6 +10,6 @@ export class MessagingDefaults {
     300_000,
     BackoffStrategy.FullJitter,
   );
-  static readonly OUTBOX_RETENTION_MS = 7 * DAY_MS;
-  static readonly PROCESSED_RETENTION_MS = 30 * DAY_MS;
+  static readonly OUTBOX_RETENTION_MS = 7 * DurationMs.Day;
+  static readonly PROCESSED_RETENTION_MS = 30 * DurationMs.Day;
 }

@@ -12,6 +12,7 @@ import {
   ScheduledJob,
   type JobContext,
   type JobSchedule,
+  DurationMs,
 } from '@platform/kernel';
 import { LoggerPort } from '@platform/observability';
 import {
@@ -38,7 +39,6 @@ import { TenantMoveParticipants } from './tenant-move-participants.js';
 @Injectable()
 export class TenantMoveCleanupJob extends ScheduledJob {
   private static readonly EVERY_MS = 60 * 60_000;
-  private static readonly DAY_MS = 24 * 60 * 60_000;
   private static readonly BATCH = 20;
   /** Time of a run during which it starts calls; leaves margin for the last one before `timeoutMs`. */
   private static readonly RUN_BUDGET_MS = 14 * 60_000;
@@ -67,7 +67,7 @@ export class TenantMoveCleanupJob extends ScheduledJob {
   override async run(context: JobContext): Promise<void> {
     const runEndsAt = this.nowMs() + TenantMoveCleanupJob.RUN_BUDGET_MS;
     const graceMs =
-      this.settings.values.TENANT_MOVE_GRACE_DAYS * TenantMoveCleanupJob.DAY_MS;
+      this.settings.values.TENANT_MOVE_GRACE_DAYS * DurationMs.Day;
     const due = await this.log.switchedBefore(
       new Date(this.nowMs() - graceMs),
       TenantMoveCleanupJob.BATCH,

@@ -37,6 +37,7 @@ class GuardRulesHarness {
               'guards/no-node-env-read': 'error',
               'guards/no-bare-interval': 'error',
               'guards/no-raw-query': 'error',
+              'guards/no-local-duration': 'error',
             },
           },
         ],
@@ -381,5 +382,53 @@ describe('billing amount columns', () => {
       [],
     );
     assert.deepEqual(reported('const a = Number(quota.limit);\n'), []);
+  });
+});
+
+describe('guards/no-local-duration', () => {
+  const JOB = 'backend/apps/tasks/src/modules/tasks/application/purge.job.ts';
+
+  it('rejects a duration constant declared outside the kernel, as a class field or a module constant', () => {
+    assert.deepEqual(
+      harness.reported(
+        JOB,
+        'const DAY_MS = 24 * 60 * 60_000;\nexport class Purge {\n  private static readonly SECOND_MS = 1000;\n}\n',
+      ),
+      Array(2).fill('guards/no-local-duration'),
+    );
+  });
+
+  it('rejects the literal of an hour or a day outside the tests', () => {
+    assert.deepEqual(
+      harness.reported(
+        JOB,
+        'export class Purge {\n  readonly everyMs = 3_600_000;\n  readonly keepMs = 86_400_000;\n}\n',
+      ),
+      Array(2).fill('guards/no-local-duration'),
+    );
+    assert.deepEqual(
+      harness.reported(
+        'backend/apps/tasks/src/modules/tasks/application/__tests__/purge.job.spec.ts',
+        'const keepMs = 86_400_000;\n',
+      ),
+      [],
+    );
+  });
+
+  it('accepts the kernel DurationMs and the kernel itself', () => {
+    assert.deepEqual(
+      harness.reported(
+        JOB,
+        "import { DurationMs } from '@platform/kernel';\nconst retention = 30 * DurationMs.Day;\n",
+      ),
+      [],
+    );
+    assert.deepEqual(
+      harness.reported(
+        'backend/libs/platform/kernel/src/time/duration-ms.ts',
+        'const DAY_MS = 86_400_000;\n',
+      ),
+      [],
+    );
   });
 });

@@ -1,10 +1,23 @@
-import type { RepositoryKit } from '@platform/persistence';
+import {
+  PersistenceErrorCode,
+  type RepositoryKit,
+} from '@platform/persistence';
+import { EmbeddingProvider } from '../embedding-provider.js';
 import { PostgresHybridSearch } from '../postgres/postgres-hybrid-search.js';
 import { PostgresTextSearch } from '../postgres/postgres-text-search.js';
 import { SearchIndexFactory } from '../search-index-factory.js';
 import { SearchLanguage } from '../search-language.enum.js';
 import { SearchMode } from '../search-mode.enum.js';
 import { HashingEmbeddingProvider } from './utils/index.js';
+
+/** An embedding provider whose vectors are shorter than the stored ones. */
+class ShortEmbeddingProvider extends EmbeddingProvider {
+  readonly dimensions: number = 3;
+
+  override async embed(): Promise<readonly number[]> {
+    return [0, 0, 0];
+  }
+}
 
 const kit = {} as RepositoryKit;
 
@@ -38,5 +51,19 @@ describe('SearchIndexFactory', () => {
           SEARCH_LANGUAGE: SearchLanguage.Spanish,
         }),
     ).toThrow(/EmbeddingProvider/);
+  });
+
+  it('refuses, with a coded configuration error, a provider whose dimensions differ from the stored ones', () => {
+    const factory = new SearchIndexFactory(
+      {
+        SEARCH_MODE: SearchMode.Hybrid,
+        SEARCH_LANGUAGE: SearchLanguage.Spanish,
+      },
+      new ShortEmbeddingProvider(),
+    );
+
+    expect(() => factory.create(kit)).toThrow(
+      expect.objectContaining({ code: PersistenceErrorCode.InvalidConfig }),
+    );
   });
 });

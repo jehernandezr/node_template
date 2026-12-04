@@ -3,6 +3,7 @@ import {
   JobScheduleKind,
   ScheduledJob,
   type JobSchedule,
+  DurationMs,
 } from '@platform/kernel';
 import { OutboxStore } from '../outbox/outbox-store.js';
 import { MessagingJob } from './messaging-job.enum.js';
@@ -12,7 +13,7 @@ export class OutboxRetentionJob extends ScheduledJob {
   readonly name = MessagingJob.OutboxRetention;
   readonly schedule: JobSchedule = {
     kind: JobScheduleKind.Interval,
-    everyMs: 3_600_000,
+    everyMs: DurationMs.Hour,
     jitterRatio: 0.1,
   };
 

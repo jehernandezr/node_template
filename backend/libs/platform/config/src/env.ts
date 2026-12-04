@@ -1,3 +1,4 @@
+import { DurationMs } from '@platform/kernel';
 import { z } from 'zod';
 
 export interface EnvNumberOptions {
@@ -53,10 +54,10 @@ export function envList() {
 
 const DURATION_UNITS_MS: Readonly<Record<string, number>> = {
   ms: 1,
-  s: 1_000,
-  m: 60_000,
-  h: 3_600_000,
-  d: 86_400_000,
+  s: DurationMs.Second,
+  m: DurationMs.Minute,
+  h: DurationMs.Hour,
+  d: DurationMs.Day,
 };
 
 const DURATION_PATTERN = /^(?<amount>\d+)(?<unit>ms|s|m|h|d)$/;

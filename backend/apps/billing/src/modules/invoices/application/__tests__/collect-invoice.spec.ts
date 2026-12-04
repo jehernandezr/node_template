@@ -1,10 +1,10 @@
+import { DurationMs } from '@platform/kernel';
 import { InvoiceStatus } from '@contracts/billing';
 import { PaymentStatus } from '../../../payments/index.js';
 import { InvoicesHarness } from '../../__tests__/utils/index.js';
 
 const TENANT = InvoicesHarness.TENANT;
 const INVOICE = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9d01';
-const DAY_MS = 86_400_000;
 
 describe('CollectInvoice', () => {
   it('charges a due invoice and marks it paid when the provider approves', async () => {
@@ -31,7 +31,7 @@ describe('CollectInvoice', () => {
     await harness.issue(INVOICE);
     await harness.collect().execute(TENANT, INVOICE);
 
-    harness.clock.advance(DAY_MS - 1);
+    harness.clock.advance(DurationMs.Day - 1);
     await harness.collect().execute(TENANT, INVOICE);
     expect(harness.payments.charges).toHaveLength(1);
 
@@ -55,7 +55,7 @@ describe('CollectInvoice', () => {
 
     for (let day = 0; day < 15; day++) {
       await harness.collect().execute(TENANT, INVOICE);
-      harness.clock.advance(DAY_MS);
+      harness.clock.advance(DurationMs.Day);
     }
 
     expect(harness.payments.charges).toHaveLength(4);

@@ -1,4 +1,4 @@
-import type { RepositoryKit } from '@platform/persistence';
+import { PersistenceError, type RepositoryKit } from '@platform/persistence';
 import type { EmbeddingProvider } from '../embedding-provider.js';
 import type { SearchLanguage } from '../search-language.enum.js';
 import type { SearchQuery } from '../search-query.js';
@@ -26,8 +26,9 @@ export class PostgresHybridSearch extends PostgresSearchIndex {
   ) {
     super(kit, language);
     if (embeddings.dimensions !== SearchSchema.EMBEDDING_DIMENSIONS) {
-      throw new Error(
-        `The embedding provider yields ${embeddings.dimensions} dimensions and search_documents stores ${SearchSchema.EMBEDDING_DIMENSIONS}`,
+      throw PersistenceError.invalidConfiguration(
+        'EmbeddingProvider.dimensions',
+        `${SearchSchema.EMBEDDING_DIMENSIONS}, the dimensions search_documents stores`,
       );
     }
   }

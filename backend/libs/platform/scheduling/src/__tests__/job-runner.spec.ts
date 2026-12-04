@@ -3,6 +3,7 @@ import {
   SystemClock,
   type Clock,
   type JobLock,
+  DurationMs,
 } from '@platform/kernel';
 import { FixedClock, FixedRandomSource } from '@platform/kernel/test-utils';
 import { AlarmDimension, AlarmMetric } from '@platform/observability';
@@ -25,7 +26,6 @@ import {
 } from './utils/index.js';
 
 const START = new Date('2026-11-14T10:00:00.000Z');
-const HOUR_MS = 3_600_000;
 const HUNG_JOB = RecordingJobBehavior.HangUntilAborted;
 
 interface RunnerFixture {
@@ -418,11 +418,11 @@ describe('JobRunner', () => {
       const { runner } = createRunner();
       const job = new RecordingJob({
         name: 'job',
-        schedule: { kind: JobScheduleKind.Interval, everyMs: HOUR_MS },
+        schedule: { kind: JobScheduleKind.Interval, everyMs: DurationMs.Hour },
       });
       runner.register(job);
       runner.trigger('job');
-      await jest.advanceTimersByTimeAsync(HOUR_MS + 1);
+      await jest.advanceTimersByTimeAsync(DurationMs.Hour + 1);
       expect(job.runs).toBe(0);
     });
   });

@@ -1,3 +1,4 @@
+import { DurationMs } from '@platform/kernel';
 import { platformShardMigrations } from '@platform/adapters-postgres';
 import {
   ContainerRuntime,
@@ -24,7 +25,6 @@ import { GatedMfaFactorRepository } from './utils/gated-mfa-factor-repository.js
 import { MfaHarness } from './utils/index.js';
 
 const NOW = new Date('2026-11-30T10:00:00.000Z');
-const DAY_MS = 24 * 60 * 60_000;
 
 let sequence = 0;
 const recoveryOf = (userId: string): MfaRecovery => {
@@ -35,7 +35,7 @@ const recoveryOf = (userId: string): MfaRecovery => {
     userId,
     tokenHash: `digest-${suffix}`,
     requestedAt: NOW,
-    availableAt: new Date(NOW.getTime() + DAY_MS),
+    availableAt: new Date(NOW.getTime() + DurationMs.Day),
     status: MfaRecoveryStatus.Pending,
   };
 };

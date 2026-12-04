@@ -1,7 +1,7 @@
+import { DurationMs } from '@platform/kernel';
 import { InvalidCronExpressionError } from '../errors/invalid-cron-expression.error.js';
 import { CronField } from './cron-field.js';
 
-const SECOND_MS = 1_000;
 const SEARCH_YEARS = 5;
 const SUNDAY = 0;
 const SUNDAY_AS_SEVEN = 7;
@@ -70,7 +70,8 @@ export class CronExpression {
       from.getUTCSeconds(),
     );
     let candidate = new Date(
-      Math.floor(from.getTime() / SECOND_MS) * SECOND_MS + SECOND_MS,
+      Math.floor(from.getTime() / DurationMs.Second) * DurationMs.Second +
+        DurationMs.Second,
     );
     while (candidate.getTime() <= limit) {
       const next = this.skip(candidate);
@@ -102,7 +103,7 @@ export class CronExpression {
       return new Date(Date.UTC(year, month, day, hour, minute + 1));
     }
     if (!this.seconds.has(at.getUTCSeconds())) {
-      return new Date(at.getTime() + SECOND_MS);
+      return new Date(at.getTime() + DurationMs.Second);
     }
     return undefined;
   }

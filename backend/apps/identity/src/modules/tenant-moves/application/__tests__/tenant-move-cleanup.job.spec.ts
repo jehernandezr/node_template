@@ -1,3 +1,4 @@
+import { DurationMs } from '@platform/kernel';
 import type {
   TenantMoveAck,
   TenantMoveOperations,
@@ -24,7 +25,6 @@ import { TenantMoveCleanupJob } from '../tenant-move-cleanup.job.js';
 import { TenantMoveParticipants } from '../tenant-move-participants.js';
 import { TenantMoveOptions } from '../../../../config/tenant-move-options.js';
 
-const DAY_MS = 24 * 60 * 60_000;
 const NOW = new Date('2026-11-24T10:00:00.000Z');
 const OLD_MOVE = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f01';
 const RECENT_MOVE = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f02';
@@ -134,9 +134,12 @@ describe('TenantMoveCleanupJob', () => {
       targetRegion: 'sa-east-1',
       sagaId: moveId,
       status: TenantMoveStatus.Running,
-      startedAt: new Date(NOW.getTime() - (daysAgo + 1) * DAY_MS),
+      startedAt: new Date(NOW.getTime() - (daysAgo + 1) * DurationMs.Day),
     });
-    await log.markSwitched(moveId, new Date(NOW.getTime() - daysAgo * DAY_MS));
+    await log.markSwitched(
+      moveId,
+      new Date(NOW.getTime() - daysAgo * DurationMs.Day),
+    );
   };
 
   it('cleans the source of every service once the grace has passed', async () => {

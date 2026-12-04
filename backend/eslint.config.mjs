@@ -320,6 +320,7 @@ export default [
       'guards/no-node-env-read': 'error',
       'guards/no-bare-interval': 'error',
       'guards/no-raw-query': 'error',
+      'guards/no-local-duration': 'error',
     },
   },
   {

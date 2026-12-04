@@ -7,7 +7,7 @@ import {
   type ExecuteRunPayload,
   type ReportResult,
 } from '@contracts/reports';
-import { Clock, TransactionManager } from '@platform/kernel';
+import { Clock, TransactionManager, DurationMs } from '@platform/kernel';
 import { MessageBus } from '@platform/messaging';
 import { LoggerPort } from '@platform/observability';
 import { FailureClassifier } from '@platform/primitives';
@@ -26,7 +26,6 @@ import type { ReportRun } from '../domain/report-run.js';
  */
 @Injectable()
 export class ExecuteRun {
-  private static readonly DAY_MS = 86_400_000;
   private readonly maxBytes: number;
   private readonly ttlMs: number;
 
@@ -43,7 +42,7 @@ export class ExecuteRun {
     settings: ReportsSettings,
   ) {
     this.maxBytes = settings.values.REPORTS_MAX_RESULT_BYTES;
-    this.ttlMs = settings.values.REPORTS_RESULT_TTL_DAYS * ExecuteRun.DAY_MS;
+    this.ttlMs = settings.values.REPORTS_RESULT_TTL_DAYS * DurationMs.Day;
   }
 
   /**

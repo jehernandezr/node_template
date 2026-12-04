@@ -6,7 +6,7 @@ import {
   TokensRevokedEvent,
 } from '@contracts/identity';
 import { AuthStateWriter } from '@platform/auth';
-import { Clock, TransactionManager } from '@platform/kernel';
+import { Clock, TransactionManager, DurationMs } from '@platform/kernel';
 import { MessageBus } from '@platform/messaging';
 import { UserRef } from '../../../shared/types/user-ref.type.js';
 import { Session } from '../domain/session.js';
@@ -31,8 +31,6 @@ export interface RevokeSessionsInput {
  */
 @Injectable()
 export class RevokeSessions {
-  private static readonly SECOND_MS = 1000;
-
   constructor(
     private readonly sessions: SessionRepository,
     private readonly revoker: SessionRevoker,
@@ -115,7 +113,7 @@ export class RevokeSessions {
   private async moveUserEpoch(userId: string): Promise<void> {
     await this.writer.raiseUserRevocation(
       userId,
-      Math.floor(this.clock.now().getTime() / RevokeSessions.SECOND_MS),
+      Math.floor(this.clock.now().getTime() / DurationMs.Second),
     );
   }
 }

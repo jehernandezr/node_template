@@ -1,3 +1,4 @@
+import { DurationMs } from '@platform/kernel';
 import {
   AuthMethodReference,
   ClientPlatform,
@@ -7,7 +8,6 @@ import { GenerationMatch, Session, type SessionState } from '../session.js';
 import { SessionToken } from '../session-token.js';
 
 const START = new Date('2026-11-16T10:00:00.000Z');
-const DAY_MS = 86_400_000;
 const GRACE_MS = 5_000;
 
 function aSession(overrides: Partial<SessionState> = {}): Session {
@@ -22,8 +22,8 @@ function aSession(overrides: Partial<SessionState> = {}): Session {
     generation: 1,
     amr: [AuthMethodReference.Password],
     authTime: START,
-    idleExpiresAt: new Date(START.getTime() + DAY_MS),
-    absoluteExpiresAt: new Date(START.getTime() + 30 * DAY_MS),
+    idleExpiresAt: new Date(START.getTime() + DurationMs.Day),
+    absoluteExpiresAt: new Date(START.getTime() + 30 * DurationMs.Day),
     lastRefreshAt: START,
     ip: '203.0.113.5',
     ...overrides,
@@ -47,7 +47,7 @@ describe('Session', () => {
 
     it('accepts the previous generation inside the grace and flags it as reuse after it', () => {
       const session = aSession();
-      session.rotate(START, GRACE_MS, DAY_MS);
+      session.rotate(START, GRACE_MS, DurationMs.Day);
 
       expect(
         session.classify(1, genuineFor(1), new Date(START.getTime() + 1_000)),
@@ -63,8 +63,8 @@ describe('Session', () => {
 
     it('flags an older generation as reuse only when its secret is genuine', () => {
       const session = aSession();
-      session.rotate(START, GRACE_MS, DAY_MS);
-      session.rotate(START, GRACE_MS, DAY_MS);
+      session.rotate(START, GRACE_MS, DurationMs.Day);
+      session.rotate(START, GRACE_MS, DurationMs.Day);
 
       expect(session.classify(1, genuineFor(1), START)).toBe(
         GenerationMatch.Reused,
@@ -76,8 +76,8 @@ describe('Session', () => {
 
     it('treats an old generation with a forged secret as unknown', () => {
       const session = aSession();
-      session.rotate(START, GRACE_MS, DAY_MS);
-      session.rotate(START, GRACE_MS, DAY_MS);
+      session.rotate(START, GRACE_MS, DurationMs.Day);
+      session.rotate(START, GRACE_MS, DurationMs.Day);
 
       expect(session.classify(1, forged, START)).toBe(GenerationMatch.Unknown);
     });
@@ -87,8 +87,8 @@ describe('Session', () => {
       ['generation zero', 0],
     ])('does not trust %s', (_case, generation) => {
       const session = aSession();
-      session.rotate(START, GRACE_MS, DAY_MS);
-      session.rotate(START, GRACE_MS, DAY_MS);
+      session.rotate(START, GRACE_MS, DurationMs.Day);
+      session.rotate(START, GRACE_MS, DurationMs.Day);
 
       expect(session.classify(generation, genuineFor(generation), START)).toBe(
         GenerationMatch.Unknown,
@@ -104,24 +104,26 @@ describe('Session', () => {
 
   it('extends the idle expiry on rotation without passing the absolute cap', () => {
     const session = aSession({
-      absoluteExpiresAt: new Date(START.getTime() + DAY_MS / 2),
+      absoluteExpiresAt: new Date(START.getTime() + DurationMs.Day / 2),
     });
 
-    session.rotate(START, GRACE_MS, DAY_MS);
+    session.rotate(START, GRACE_MS, DurationMs.Day);
 
     expect(session.snapshot().generation).toBe(2);
     expect(session.snapshot().idleExpiresAt).toEqual(
-      new Date(START.getTime() + DAY_MS / 2),
+      new Date(START.getTime() + DurationMs.Day / 2),
     );
   });
 
   it('expires at the idle or the absolute limit', () => {
     const session = aSession();
 
-    expect(session.isExpired(new Date(START.getTime() + DAY_MS - 1))).toBe(
-      false,
+    expect(
+      session.isExpired(new Date(START.getTime() + DurationMs.Day - 1)),
+    ).toBe(false);
+    expect(session.isExpired(new Date(START.getTime() + DurationMs.Day))).toBe(
+      true,
     );
-    expect(session.isExpired(new Date(START.getTime() + DAY_MS))).toBe(true);
   });
 
   it('revokes once and keeps the reason', () => {

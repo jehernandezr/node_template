@@ -8,7 +8,12 @@ import {
   type MfaRecoveryStarted,
   type SignInResponse,
 } from '@contracts/identity';
-import { Clock, IdGenerator, TransactionManager } from '@platform/kernel';
+import {
+  Clock,
+  IdGenerator,
+  TransactionManager,
+  DurationMs,
+} from '@platform/kernel';
 import { IdentitySettings } from '../../../config/identity-settings.js';
 import { SecretGenerator } from '../../../security/secret-generator.js';
 import { SecretHasher } from '../../../security/secret-hasher.js';
@@ -34,8 +39,6 @@ import { VerifyMfa } from './verify-mfa.use-case.js';
  */
 @Injectable()
 export class MfaRecoveryUseCase {
-  private static readonly HOUR_MS = 3_600_000;
-  private static readonly DAY_MS = 24 * MfaRecoveryUseCase.HOUR_MS;
   private static readonly TOKEN_BYTES = 32;
 
   constructor(
@@ -211,13 +214,12 @@ export class MfaRecoveryUseCase {
     const recent = await this.factors.countRecoveriesSince(
       userId,
       new Date(
-        now.getTime() -
-          IdentityDefaults.mfaRecoveryWindowDays * MfaRecoveryUseCase.DAY_MS,
+        now.getTime() - IdentityDefaults.mfaRecoveryWindowDays * DurationMs.Day,
       ),
     );
     return (
       this.settings.values.MFA_RECOVERY_BASE_HOURS *
-      MfaRecoveryUseCase.HOUR_MS *
+      DurationMs.Hour *
       2 ** Math.min(recent, IdentityDefaults.mfaRecoveryMaxDoublings)
     );
   }

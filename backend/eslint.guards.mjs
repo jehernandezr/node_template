@@ -495,6 +495,59 @@ class NoRawQueryRule {
   }
 }
 
+/**
+ * A length of time in milliseconds is read from `DurationMs` of `@platform/kernel`, never declared again as a
+ * `SECOND_MS`, `MINUTE_MS`, `HOUR_MS` or `DAY_MS` constant or class field, nor written as the literal of an hour or a
+ * day outside the tests.
+ */
+class NoLocalDurationRule {
+  static KERNEL = /\/libs\/platform\/kernel\//;
+  static NAME = /^(SECOND|MINUTE|HOUR|DAY)_MS$/;
+  static TESTS = /\/__tests__\//;
+  static LITERALS = new Set([3_600_000, 86_400_000]);
+
+  meta = {
+    type: 'problem',
+    schema: [],
+    messages: {
+      local:
+        'Read lengths of time from `DurationMs` of `@platform/kernel` instead of declaring `{{name}}`.',
+    },
+  };
+
+  /**
+   * Reports each variable or class field named like a duration constant outside the kernel.
+   * @param {import('eslint').Rule.RuleContext} context Lint context.
+   * @returns {import('eslint').Rule.RuleListener} The visitors.
+   */
+  create(context) {
+    const file = context.filename.replaceAll('\\', '/');
+    if (NoLocalDurationRule.KERNEL.test(file)) return {};
+    const check = (node, key) => {
+      if (
+        key?.type === 'Identifier' &&
+        NoLocalDurationRule.NAME.test(key.name)
+      ) {
+        context.report({ node, messageId: 'local', data: { name: key.name } });
+      }
+    };
+    const literals = !NoLocalDurationRule.TESTS.test(file);
+    return {
+      VariableDeclarator: (node) => check(node, node.id),
+      PropertyDefinition: (node) => check(node, node.key),
+      Literal: (node) => {
+        if (literals && NoLocalDurationRule.LITERALS.has(node.value)) {
+          context.report({
+            node,
+            messageId: 'local',
+            data: { name: String(node.raw) },
+          });
+        }
+      },
+    };
+  }
+}
+
 const baseline = GuardBaseline.load();
 
 /** ESLint plugin with the guards of the backend. */
@@ -508,6 +561,7 @@ const guardsPlugin = {
     'no-node-env-read': new NoNodeEnvReadRule(),
     'no-bare-interval': new NoBareIntervalRule(),
     'no-raw-query': new NoRawQueryRule(),
+    'no-local-duration': new NoLocalDurationRule(),
   },
 };
 

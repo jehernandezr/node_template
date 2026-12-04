@@ -1,3 +1,4 @@
+import { DurationMs } from '@platform/kernel';
 import {
   ReportFormat,
   ReportGranularity,
@@ -8,7 +9,6 @@ import {
 import { RunsHarness } from '../../__tests__/utils/index.js';
 
 const TENANT = RunsHarness.TENANT;
-const DAY_MS = 86_400_000;
 const UNKNOWN = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9fff';
 
 const request = (
@@ -114,7 +114,7 @@ describe('RunQueries', () => {
   it('refuses to download a run whose result already expired', async () => {
     const harness = new RunsHarness();
     const runId = await ready(harness);
-    harness.clock.advance(8 * DAY_MS);
+    harness.clock.advance(8 * DurationMs.Day);
 
     await expect(
       harness.queries().download(TENANT, runId),

@@ -1,3 +1,4 @@
+import { DurationMs } from '@platform/kernel';
 /**
  * When a rejected invoice is charged again: after rejection number `n` it waits `delaysDays[n - 1]` days. Once
  * the schedule is exhausted there are no more automatic retries: delinquency runs its course and a late payment still settles it.
@@ -5,7 +6,6 @@
  */
 export class CollectionRetrySchedule {
   static readonly STANDARD = new CollectionRetrySchedule([1, 3, 5]);
-  private static readonly DAY_MS = 86_400_000;
 
   constructor(private readonly delaysDays: readonly number[]) {}
 
@@ -19,6 +19,6 @@ export class CollectionRetrySchedule {
     const days = this.delaysDays[failedAttempts - 1];
     return days === undefined
       ? undefined
-      : new Date(failedAt.getTime() + days * CollectionRetrySchedule.DAY_MS);
+      : new Date(failedAt.getTime() + days * DurationMs.Day);
   }
 }

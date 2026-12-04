@@ -1,3 +1,4 @@
+import { DurationMs } from '@platform/kernel';
 import { ConfigSection, envDuration, envList } from '@platform/config';
 import { z } from 'zod';
 
@@ -28,7 +29,7 @@ export const httpConfigSchema = z.object({
     )
     .default([]),
   /** Session cookie lifetime. */
-  SESSION_IDLE_TTL: envDuration().default(86_400_000),
+  SESSION_IDLE_TTL: envDuration().default(DurationMs.Day),
   /** Base of the Problem Details `type` URL. */
   PROBLEM_TYPE_BASE_URL: z.url().default('https://docs.node-template.dev'),
 });

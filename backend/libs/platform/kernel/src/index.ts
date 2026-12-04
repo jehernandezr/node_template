@@ -41,4 +41,5 @@ export * from './random/system-random-source.js';
 export * from './tenant/invalid-tenant-id.error.js';
 export * from './tenant/tenant-id.js';
 export * from './time/clock.js';
+export * from './time/duration-ms.js';
 export * from './time/system-clock.js';

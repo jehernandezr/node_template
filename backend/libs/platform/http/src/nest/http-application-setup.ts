@@ -2,8 +2,8 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { INestApplication } from '@nestjs/common';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { AppConfig } from '@platform/config';
+import { InternalHeader } from '@platform/internal-api';
 import { ClientAddress } from '../client-address.js';
-import { HttpHeader } from '../http-header.enum.js';
 import { HttpConfig } from '../http.config.js';
 import { SecurityHeaders } from '../security-headers.js';
 
@@ -68,7 +68,7 @@ export class HttpApplicationSetup {
     _response: ServerResponse,
     next: () => void,
   ): void {
-    delete request.headers[HttpHeader.LatticeIdentity];
+    delete request.headers[InternalHeader.LatticeIdentity];
     next();
   }
 

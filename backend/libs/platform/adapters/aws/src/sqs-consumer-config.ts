@@ -1,3 +1,4 @@
+import { DurationMs } from '@platform/kernel';
 import { MessagingError, MessagingErrorCode } from '@platform/messaging';
 
 /** Consumption settings of an SQS queue. Whatever is missing takes the default value. */
@@ -22,7 +23,7 @@ export class SqsConsumerConfig {
   static readonly DEFAULT_WAIT_TIME_SECONDS = 20;
   static readonly DEFAULT_ERROR_DELAY_MS = 1_000;
   private static readonly MAX_WAIT_TIME_SECONDS = 20;
-  private static readonly MAX_ERROR_DELAY_MS = 3_600_000;
+  private static readonly MAX_ERROR_DELAY_MS = DurationMs.Hour;
 
   readonly batchSize: number;
   readonly waitTimeSeconds: number;

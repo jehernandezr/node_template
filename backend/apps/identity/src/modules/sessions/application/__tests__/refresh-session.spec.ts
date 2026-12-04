@@ -9,7 +9,7 @@ import {
 } from '@contracts/identity';
 import { PlatformErrorCode } from '@contracts/platform';
 import { InMemoryAuthState } from '@platform/auth/test-utils';
-import { SystemRandomSource } from '@platform/kernel';
+import { SystemRandomSource, DurationMs } from '@platform/kernel';
 import { FixedClock } from '@platform/kernel/test-utils';
 import {
   InMemoryTransactionManager,
@@ -36,7 +36,6 @@ const ANA = {
 };
 const SESSION = '01941f29-7c00-7000-8000-000000000031';
 const START = new Date('2026-11-16T10:00:00.000Z');
-const DAY_MS = 86_400_000;
 
 /** Sessions whose shard the router may not find, as with a home tenant the directory does not know. */
 class RoutedSessions extends InMemorySessionRepository {
@@ -112,8 +111,8 @@ class RefreshHarness {
       generation: Session.FIRST_GENERATION,
       amr: [AuthMethodReference.Password],
       authTime: START,
-      idleExpiresAt: new Date(START.getTime() + DAY_MS),
-      absoluteExpiresAt: new Date(START.getTime() + 30 * DAY_MS),
+      idleExpiresAt: new Date(START.getTime() + DurationMs.Day),
+      absoluteExpiresAt: new Date(START.getTime() + 30 * DurationMs.Day),
       lastRefreshAt: START,
       ip: '203.0.113.5',
     });
@@ -196,7 +195,7 @@ describe('RefreshSession', () => {
   it('refuses a session past its idle expiry', async () => {
     const harness = new RefreshHarness();
     const token = await harness.signedIn();
-    harness.clock.advance(DAY_MS + 1);
+    harness.clock.advance(DurationMs.Day + 1);
 
     await expect(harness.refresh.execute(token)).rejects.toMatchObject({
       code: IdentityErrorCode.SessionExpired,

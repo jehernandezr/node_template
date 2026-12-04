@@ -3,11 +3,17 @@ import {
   type SecretValueEntry,
   type SecretsManagerClient,
 } from '@aws-sdk/client-secrets-manager';
-import { SecretSource, type SecretReference } from '@platform/config';
+import {
+  ConfigErrorCode,
+  ConfigValidationError,
+  SecretSource,
+  type SecretReference,
+} from '@platform/config';
 
 /**
  * Reads secrets from AWS Secrets Manager with `BatchGetSecretValue`, twenty secrets per call, each one once even when
- * several variables read keys of it. Error messages name the variables, never a value.
+ * several variables read keys of it. A missing value fails with `ConfigValidationError`, which names the variables,
+ * never a value.
  */
 export class SecretsManagerSecretSource extends SecretSource {
   private static readonly BATCH_SIZE = 20;
@@ -36,8 +42,12 @@ export class SecretsManagerSecretSource extends SecretSource {
       }
     }
     if (missing.length > 0) {
-      throw new Error(
-        `Secrets Manager has no current value for ${missing.join(', ')}`,
+      throw new ConfigValidationError(
+        missing.map((variable) => ({
+          path: variable,
+          code: ConfigErrorCode.Invalid,
+          message: 'Secrets Manager has no current value for it',
+        })),
       );
     }
     return values;

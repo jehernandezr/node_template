@@ -6,6 +6,7 @@ import {
   ScheduledJob,
   type JobContext,
   type JobSchedule,
+  DurationMs,
 } from '@platform/kernel';
 import { LoggerPort } from '@platform/observability';
 import { ReportsDefaults } from '../../../shared/constants/reports-defaults.constants.js';
@@ -31,7 +32,6 @@ export class ExpireRunsJob extends ScheduledJob {
     expression: '20 * * * *',
   };
   override readonly exclusive = true;
-  private static readonly MINUTE_MS = 60_000;
 
   constructor(
     private readonly maintenance: ReportRunMaintenance,
@@ -72,7 +72,7 @@ export class ExpireRunsJob extends ScheduledJob {
   private async failStalledRuns(context?: JobContext): Promise<void> {
     const cutoff = new Date(
       this.clock.now().getTime() -
-        ReportsDefaults.runDeadlineMinutes * ExpireRunsJob.MINUTE_MS,
+        ReportsDefaults.runDeadlineMinutes * DurationMs.Minute,
     );
     for (const {
       tenantId,

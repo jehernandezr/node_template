@@ -4,7 +4,7 @@ import type {
   TokensRevokedPayload,
 } from '@contracts/identity';
 import { AuthStateWriter } from '@platform/auth';
-import { Clock } from '@platform/kernel';
+import { Clock, DurationMs } from '@platform/kernel';
 import { IdentitySettings } from '../../../config/identity-settings.js';
 import { SessionRevoker } from './session-revoker.js';
 
@@ -15,8 +15,6 @@ import { SessionRevoker } from './session-revoker.js';
  */
 @Injectable()
 export class RevocationReplay {
-  private static readonly SECOND_MS = 1000;
-
   constructor(
     private readonly writer: AuthStateWriter,
     private readonly settings: IdentitySettings,
@@ -46,7 +44,7 @@ export class RevocationReplay {
   async user(event: TokensRevokedPayload): Promise<void> {
     await this.writer.raiseUserRevocation(
       event.subjectId,
-      Math.floor(Date.parse(event.revokedBefore) / RevocationReplay.SECOND_MS),
+      Math.floor(Date.parse(event.revokedBefore) / DurationMs.Second),
     );
   }
 }

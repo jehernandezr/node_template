@@ -5,7 +5,7 @@ import {
   UserAccess,
 } from '@contracts/identity';
 import { AccessTokenFormat, JwtCodec, AuthStateWriter } from '@platform/auth';
-import { Clock, IdGenerator, UseCase } from '@platform/kernel';
+import { Clock, IdGenerator, UseCase, DurationMs } from '@platform/kernel';
 import { AccessFacade } from '../../access/index.js';
 import { AccessTokenInput } from '../domain/access-token-input.js';
 import { SigningKeyProvider } from './signing-key-provider.js';
@@ -26,8 +26,6 @@ export class IssueAccessToken implements UseCase<
   AccessTokenInput,
   IssuedAccessToken
 > {
-  private static readonly SECOND_MS = 1000;
-
   constructor(
     private readonly keys: SigningKeyProvider,
     private readonly access: AccessFacade,
@@ -88,6 +86,6 @@ export class IssueAccessToken implements UseCase<
   }
 
   private seconds(ms: number): number {
-    return Math.floor(ms / IssueAccessToken.SECOND_MS);
+    return Math.floor(ms / DurationMs.Second);
   }
 }

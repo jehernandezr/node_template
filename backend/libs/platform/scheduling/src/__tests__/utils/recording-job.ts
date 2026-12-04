@@ -3,6 +3,7 @@ import {
   ScheduledJob,
   type JobContext,
   type JobSchedule,
+  DurationMs,
 } from '@platform/kernel';
 
 export enum RecordingJobBehavior {
@@ -23,7 +24,6 @@ export interface RecordingJobOptions {
   readonly behavior?: RecordingJobBehavior;
 }
 
-const HOUR_MS = 3_600_000;
 const DEFAULT_TIMEOUT_MS = 60_000;
 
 /** Job that records each run so the tests can verify what happened. */
@@ -48,7 +48,7 @@ export class RecordingJob extends ScheduledJob {
     this.name = options.name;
     this.schedule = options.schedule ?? {
       kind: JobScheduleKind.Interval,
-      everyMs: HOUR_MS,
+      everyMs: DurationMs.Hour,
     };
     this.exclusive = options.exclusive ?? false;
     this.timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;

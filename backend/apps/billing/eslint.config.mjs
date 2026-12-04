@@ -13,6 +13,13 @@ const crossModule = {
   message: 'Another module is imported only through its index.js',
 };
 
+/** A domain file may also read another module's domain, never its outer layers or an index that exports them. */
+const domainCrossModule = {
+  regex:
+    '^(\\.\\./)+(?!shared/)[a-z-]+/(application|infrastructure|presentation)/',
+  message: 'A domain file imports only the domain of another module',
+};
+
 /** An amount column is a `bigint`: its mapper reads it with `Money.minorUnitsOf`, which refuses one beyond the limit. */
 export const amountColumnRule = {
   selector:
@@ -62,7 +69,7 @@ export default [
         {
           patterns: [
             awsSdk,
-            crossModule,
+            domainCrossModule,
             {
               group: ['@nestjs/*', 'typeorm', 'typeorm/*', 'pg', 'pg/*'],
               message:

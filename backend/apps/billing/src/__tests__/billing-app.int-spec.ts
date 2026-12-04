@@ -25,6 +25,7 @@ import {
   JobScheduleKind,
   TransactionManager,
   type CronJobSchedule,
+  DurationMs,
 } from '@platform/kernel';
 import { ContainerRuntime, JobContexts } from '@platform/kernel/test-utils';
 import {
@@ -62,7 +63,6 @@ const TENANT_E = BillingTestApp.TENANT_E;
 const TENANT_F = BillingTestApp.TENANT_F;
 const TENANT_G = BillingTestApp.TENANT_G;
 const TENANT_H = BillingTestApp.TENANT_H;
-const HOUR_MS = 60 * 60_000;
 const MISSING_PLAN = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f01';
 const UNKNOWN_ATTEMPT = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f02';
 const TODAY_UTC = `(now() AT TIME ZONE 'UTC')::date`;
@@ -559,7 +559,9 @@ new ContainerRuntime(process.env).describeIfAvailable(
         const next = CronExpression.parse(
           (schedule as CronJobSchedule).expression,
         ).nextAfter(restart);
-        expect(next.getTime() - restart.getTime()).toBeLessThanOrEqual(HOUR_MS);
+        expect(next.getTime() - restart.getTime()).toBeLessThanOrEqual(
+          DurationMs.Hour,
+        );
       });
 
       it('stops collecting once its run is past the deadline, so another replica can take over', async () => {

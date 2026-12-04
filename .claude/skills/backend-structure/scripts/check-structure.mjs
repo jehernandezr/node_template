@@ -9,7 +9,7 @@
  */
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
-import { join, relative, sep } from 'node:path';
+import { dirname, join, relative, sep } from 'node:path';
 
 class BackendStructureCheck {
   static IGNORED_DIRS = new Set([
@@ -28,6 +28,9 @@ class BackendStructureCheck {
     /(?:\b(?:import|export)\s+(?:type\s+)?([^'";]*?)\s*from\s*|\bimport\s*\(?\s*)['"]([^'"]+)['"]/g;
   /** The packages `domain/` may name: the kernel and the contracts. Relative imports stay inside the service. */
   static DOMAIN_PACKAGE = /^(@platform\/kernel|@contracts\/[\w-]+)$/;
+  /** A module index that re-exports code of an outer layer. */
+  static OUTER_LAYER_EXPORT =
+    /\bfrom\s+['"]\.\/(application|infrastructure|presentation)\//;
   /** The only NestJS import of `application/`: the decorator that marks a use case as a provider. */
   static APPLICATION_NEST_IMPORT = /^\{\s*Injectable\s*,?\s*\}$/;
   /** Integration tests: the suffix is `.int-spec.ts`; `*.integration.spec.ts` would run as a unit test. */
@@ -275,6 +278,15 @@ class BackendStructureCheck {
           `domain/ imports only @platform/kernel and @contracts/*, not ${foreign.map(({ module }) => module).join(', ')}`,
         );
       }
+      const outerIndexes = /\/__tests__\//.test(file)
+        ? []
+        : this.outerLayerIndexes(file, text);
+      if (outerIndexes.length > 0) {
+        this.add(
+          file,
+          `domain/ imports a module index that exports application or infrastructure code: ${outerIndexes.join(', ')}`,
+        );
+      }
       if (
         /from\s+['"](\.\.\/)+application\//.test(text) ||
         BackendStructureCheck.OUTER_LAYER.test(text)
@@ -325,6 +337,31 @@ class BackendStructureCheck {
         'exports loose functions: behavior goes in classes with injected dependencies',
       );
     }
+  }
+
+  /**
+   * The relative imports of a source that name a module `index` re-exporting `application/`, `infrastructure/` or
+   * `presentation/` code. The index is read whole from the working tree.
+   */
+  outerLayerIndexes(file, text) {
+    return [...text.matchAll(BackendStructureCheck.MODULE_REFERENCE)]
+      .map((match) => match[2])
+      .filter((module) => module.startsWith('.'))
+      .filter((module) => {
+        const target = join(dirname(file), module);
+        const index = /(^|\/)index\.js$/.test(target)
+          ? target.replace(/\.js$/, '.ts')
+          : join(target, 'index.ts');
+        const full = join(this.root, index);
+        return (
+          /(^|\/)index\.ts$/.test(index) &&
+          existsSync(full) &&
+          statSync(full).isFile() &&
+          BackendStructureCheck.OUTER_LAYER_EXPORT.test(
+            readFileSync(full, 'utf8'),
+          )
+        );
+      });
   }
 
   /** The packages a source names, without relative paths, each with the bindings of its statement. */

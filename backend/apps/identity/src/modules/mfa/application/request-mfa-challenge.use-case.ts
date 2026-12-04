@@ -6,7 +6,7 @@ import {
   type MfaChallenge,
   type MfaChallengeRequest,
 } from '@contracts/identity';
-import { Clock, IdGenerator } from '@platform/kernel';
+import { Clock, IdGenerator, DurationMs } from '@platform/kernel';
 import { SecretGenerator } from '../../../security/secret-generator.js';
 import { SecretHasher } from '../../../security/secret-hasher.js';
 import { IdentityEmailTemplate } from '../../../shared/enums/identity-email-template.enum.js';
@@ -26,9 +26,6 @@ import { PendingAuthenticationStore } from '../domain/pending-authentication-sto
  */
 @Injectable()
 export class RequestMfaChallenge {
-  private static readonly MINUTE_MS = 60_000;
-  private static readonly SECOND_MS = 1000;
-
   constructor(
     private readonly pendings: PendingAuthenticationStore,
     private readonly challenges: ChallengeStore,
@@ -60,7 +57,7 @@ export class RequestMfaChallenge {
     }
     const requests = await this.challenges.countRequest(
       pending.id,
-      MfaRules.challengeWindowMinutes * RequestMfaChallenge.MINUTE_MS,
+      MfaRules.challengeWindowMinutes * DurationMs.Minute,
     );
     if (requests > MfaRules.maxChallengesPerWindow) {
       throw new IdentityError(IdentityErrorCode.MfaTooManyAttempts);
@@ -79,9 +76,7 @@ export class RequestMfaChallenge {
       method === MfaFactor.DeviceOtp
         ? MfaRules.deviceCodeTtlSeconds
         : MfaRules.emailCodeTtlSeconds;
-    const expiresAt = new Date(
-      now.getTime() + ttlSeconds * RequestMfaChallenge.SECOND_MS,
-    );
+    const expiresAt = new Date(now.getTime() + ttlSeconds * DurationMs.Second);
     const code =
       length === undefined ? undefined : this.generator.digits(length);
     await this.challenges.save({
