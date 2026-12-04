@@ -66,8 +66,8 @@ run "plans_with_the_environment_values" {
   }
 
   assert {
-    condition     = output.api_base_url == (length(module.cloudfront_waf) == 0 ? null : "https://${var.api_aliases[0]}")
-    error_message = "The deploy-smoke suite runs against the first API alias of the environment."
+    condition     = output.api_base_url == (length(module.cloudfront_waf) == 0 ? null : "https://${try(var.api_aliases[0], local.api_aliases[0])}")
+    error_message = "The deploy-smoke suite runs against the first API alias of the environment, set or derived from the zone."
   }
 
   assert {
