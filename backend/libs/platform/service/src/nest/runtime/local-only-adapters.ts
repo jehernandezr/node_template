@@ -5,7 +5,12 @@ import {
   InMemoryBloomFilterFactory,
 } from '@platform/bloom';
 import { CachePort, InMemoryCache } from '@platform/cache';
-import { ConfigValidationError, DeployEnvironment } from '@platform/config';
+import {
+  BuiltArtifactEnvironment,
+  ConfigValidationError,
+  DeployEnvironment,
+} from '@platform/config';
+import { FlagStore, InMemoryFlagStore } from '@platform/flags';
 import { IdempotencyStore, JobLock } from '@platform/kernel';
 import {
   InMemoryUsageCounterStore,
@@ -57,11 +62,12 @@ export class LocalOnlyAdapters implements OnModuleInit {
     { port: IdempotencyStore, adapters: [InMemoryIdempotencyStore] },
     { port: RealtimeStream, adapters: [InMemoryRealtimeStream] },
     { port: PresenceTracker, adapters: [InMemoryPresenceTracker] },
+    { port: FlagStore, adapters: [InMemoryFlagStore] },
   ];
 
   /**
    * @param moduleRef Resolves the ports across every module of the process.
-   * @param environment The `DEPLOY_ENVIRONMENT` of the process, `local` when unset.
+   * @param environment The `DEPLOY_ENVIRONMENT` of the process.
    */
   constructor(
     private readonly moduleRef: ModuleRef,
@@ -71,10 +77,11 @@ export class LocalOnlyAdapters implements OnModuleInit {
   /**
    * Reads the deploy environment of a process from its variables.
    * @param env Environment variables.
-   * @returns `DEPLOY_ENVIRONMENT`, or `local` when unset.
+   * @returns `DEPLOY_ENVIRONMENT`, or `local` in a development process that names none.
+   * @throws ConfigValidationError in a built artifact (`NODE_ENV=production`) that names none.
    */
   static environmentOf(env: Record<string, string | undefined>): string {
-    return env[LocalOnlyVariable.DeployEnvironment] ?? DeployEnvironment.Local;
+    return BuiltArtifactEnvironment.of(env);
   }
 
   /**

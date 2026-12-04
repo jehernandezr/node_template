@@ -97,7 +97,8 @@ export class LeaseKeeper {
   }
 
   /**
-   * Releases the lease after a failed run; the original error is what the caller needs.
+   * Releases the lease and logs a failure instead of throwing it: after a failed run the original error is what the
+   * caller needs, and after a committed run the result is; a lease left behind expires.
    * @param run Run that holds the lease.
    */
   async releaseQuietly(run: SagaRun): Promise<void> {

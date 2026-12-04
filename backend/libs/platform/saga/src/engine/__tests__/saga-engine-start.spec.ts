@@ -240,6 +240,25 @@ describe('SagaEngine.start', () => {
     });
   });
 
+  describe('when releasing the lease fails after the run', () => {
+    it('returns the completed instance, which the lease expiry frees', async () => {
+      const store = new (class extends InMemorySagaStore {
+        override releaseLease(): Promise<void> {
+          return Promise.reject(new Error('release failed'));
+        }
+      })();
+      const kit = new SagaEngineKit({
+        invoker: new FakeParticipant(),
+        definitions: [new ThreeStepSaga()],
+        store,
+      });
+
+      await expect(
+        kit.sagas.start(ThreeStepSaga, {}, { sagaId: 's1' }),
+      ).resolves.toMatchObject({ status: SagaStatus.Completed });
+    });
+  });
+
   describe('identifiers and tokens', () => {
     it('generates the saga id and the lease token with the IdGenerator', async () => {
       const store = new (class extends InMemorySagaStore {

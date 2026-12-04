@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { BuiltArtifactEnvironment } from '../built-artifact-environment.js';
 import { ConfigSection } from '../config-section.js';
 import { DeployEnvironment } from '../enums/deploy-environment.enum.js';
 import { NodeEnv } from '../enums/node-env.enum.js';
@@ -20,7 +21,31 @@ export const serviceConfigSchema = z.object({
 
 export type ServiceSettings = z.infer<typeof serviceConfigSchema>;
 
+/**
+ * The section every service loads. Unlike `serviceConfigSchema`, which services extend, it refuses a built artifact
+ * without `DEPLOY_ENVIRONMENT` instead of defaulting it to `local`.
+ */
 export const ServiceConfig = new ConfigSection<ServiceSettings>(
   'service',
-  serviceConfigSchema,
+  serviceConfigSchema
+    .extend({ DEPLOY_ENVIRONMENT: z.enum(DeployEnvironment).optional() })
+    .superRefine((settings, ctx) => {
+      if (
+        BuiltArtifactEnvironment.missing(
+          settings.NODE_ENV,
+          settings.DEPLOY_ENVIRONMENT,
+        )
+      ) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['DEPLOY_ENVIRONMENT'],
+          message: BuiltArtifactEnvironment.MESSAGE,
+        });
+      }
+    })
+    .transform((settings) => ({
+      ...settings,
+      DEPLOY_ENVIRONMENT:
+        settings.DEPLOY_ENVIRONMENT ?? DeployEnvironment.Local,
+    })),
 );

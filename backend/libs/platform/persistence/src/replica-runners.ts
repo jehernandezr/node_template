@@ -1,0 +1,48 @@
+import type { DataSource, QueryRunner } from 'typeorm';
+import type { LoggerPort, MetricsPort } from '@platform/observability';
+import {
+  PersistenceMetric,
+  PersistenceMetricAttribute,
+} from './persistence-metric.enum.js';
+
+/**
+ * Opens the runner of a read outside a transaction on a replica, or on the primary when the replica refuses the
+ * connection. Each fallback is counted and logged, so a replica outage costs capacity, not availability (ADR 0024).
+ */
+export class ReplicaRunners {
+  private static readonly FALLBACK =
+    'Replica connection failed; the read runs on the primary';
+
+  /**
+   * @param metrics Counts the reads that fell back to the primary.
+   * @param logger Logs each fallback.
+   */
+  constructor(
+    private readonly metrics?: MetricsPort,
+    private readonly logger?: LoggerPort,
+  ) {}
+
+  /**
+   * A connected replica runner, or a primary runner when the replica cannot be reached.
+   * @param dataSource The `DataSource` of the database, with its replicas.
+   * @param database What the counter and the log name: a logical shard or a catalog.
+   * @returns The runner; the caller releases it.
+   */
+  async open(dataSource: DataSource, database: string): Promise<QueryRunner> {
+    const replica = dataSource.createQueryRunner('slave');
+    try {
+      await replica.connect();
+      return replica;
+    } catch (error) {
+      await replica.release().catch(() => undefined);
+      this.metrics?.increment(PersistenceMetric.ReplicaFallbacks, {
+        [PersistenceMetricAttribute.Database]: database,
+      });
+      this.logger?.warn(ReplicaRunners.FALLBACK, {
+        database,
+        error: error instanceof Error ? error.message : String(error),
+      });
+      return dataSource.createQueryRunner('master');
+    }
+  }
+}

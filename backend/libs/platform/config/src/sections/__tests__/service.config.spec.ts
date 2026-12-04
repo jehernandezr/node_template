@@ -15,6 +15,19 @@ describe('ServiceConfig', () => {
     expect(loaded.DEPLOY_ENVIRONMENT).toBe(DeployEnvironment.Local);
   });
 
+  it('requires DEPLOY_ENVIRONMENT in a built artifact, where NODE_ENV is production', () => {
+    expect(() =>
+      load({ SERVICE_NAME: 'orders', NODE_ENV: NodeEnv.Production }),
+    ).toThrow(ConfigValidationError);
+    expect(
+      load({
+        SERVICE_NAME: 'orders',
+        NODE_ENV: NodeEnv.Production,
+        DEPLOY_ENVIRONMENT: DeployEnvironment.Local,
+      }).DEPLOY_ENVIRONMENT,
+    ).toBe(DeployEnvironment.Local);
+  });
+
   it('requires SERVICE_NAME', () => {
     expect(() => load({})).toThrow(ConfigValidationError);
   });

@@ -30,6 +30,11 @@ run "plans_with_the_environment_values" {
   }
 
   assert {
+    condition     = output.fargate_environment["DEPLOY_ENVIRONMENT"] == var.environment && !contains(keys(output.fargate_environment), "AWS_ENDPOINT_URL") && !contains(keys(output.lambda_environment), "AWS_ENDPOINT_URL") && !contains(keys(output.one_off_task.environment), "AWS_ENDPOINT_URL")
+    error_message = "A deployed service names its environment and never carries AWS_ENDPOINT_URL: only the runtime.json of the emulator sets it (ADR 0046)."
+  }
+
+  assert {
     condition     = output.fargate_environment["VALKEY_CLUSTER"] == "true" && output.lambda_environment["VALKEY_CLUSTER"] == "true" && output.fargate_environment["VALKEY_TLS"] == "true"
     error_message = "Every service of the environment reaches the serverless cache through a cluster client with TLS (ADR 0050)."
   }

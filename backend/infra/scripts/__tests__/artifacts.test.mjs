@@ -216,6 +216,7 @@ describe('artifact scripts dry run', () => {
       {
         ...promotion(),
         EMULATOR_STATE_DIR: stubs.dir,
+        AWS_ENDPOINT_URL: 'http://127.0.0.1:4566',
         CRANE: '/emulator/pipeline/crane',
       },
     );
@@ -236,7 +237,15 @@ describe('artifact scripts dry run', () => {
       .on('aws', '^s3api head-object', `${SHA256}\n`);
     for (const runtime of [
       {},
-      { EMULATOR_STATE_DIR: stubs.dir, GITHUB_ACTIONS: 'true' },
+      {
+        EMULATOR_STATE_DIR: stubs.dir,
+        AWS_ENDPOINT_URL: 'http://127.0.0.1:4566',
+        GITHUB_ACTIONS: 'true',
+      },
+      {
+        EMULATOR_STATE_DIR: stubs.dir,
+        AWS_ENDPOINT_URL: 'https://sts.amazonaws.com',
+      },
     ]) {
       const { status, stderr, log } = stubs.run(
         'promote-service.sh',

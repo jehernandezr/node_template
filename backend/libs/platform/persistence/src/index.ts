@@ -12,6 +12,8 @@ export * from './across-shards.js';
 export * from './catalog-data-source.js';
 export * from './config-instance-endpoint-resolver.js';
 export * from './entity-manager-provider.js';
+export * from './persistence-metric.enum.js';
+export * from './replica-runners.js';
 export * from './entity-registry.js';
 export * from './migration-generator.js';
 export * from './migration-source-renderer.js';

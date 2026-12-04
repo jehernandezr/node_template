@@ -1,11 +1,13 @@
 import { Module, type DynamicModule, type Provider } from '@nestjs/common';
 import { Clock, IdempotencyStore, IdGenerator } from '@platform/kernel';
 import type { ProcessedMessage } from '@platform/messaging';
+import { LoggerPort, MetricsPort } from '@platform/observability';
 import {
   AcrossShards,
   CatalogDataSource,
   EntityManagerProvider,
   PersistenceFeature,
+  ReplicaRunners,
   TypeOrmTransactionManager,
 } from '@platform/persistence';
 import { ShardKey } from '@platform/sharding';
@@ -110,9 +112,20 @@ export class PostgresPlatformModule extends PostgresPlatformModuleClass {
       },
       {
         provide: CatalogEntityManagers,
-        useFactory: (catalog: CatalogDataSource) =>
-          new CatalogEntityManagers(catalog),
-        inject: [CatalogDataSource],
+        useFactory: (
+          catalog: CatalogDataSource,
+          logger: LoggerPort,
+          metrics?: MetricsPort,
+        ) =>
+          new CatalogEntityManagers(
+            catalog,
+            new ReplicaRunners(metrics, logger),
+          ),
+        inject: [
+          CatalogDataSource,
+          LoggerPort,
+          { token: MetricsPort, optional: true },
+        ],
       },
       {
         provide: TypeOrmOutboxStore,

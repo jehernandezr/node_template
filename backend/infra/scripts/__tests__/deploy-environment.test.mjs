@@ -182,6 +182,8 @@ function assertInOrder(log, patterns) {
 
 const APPLY = /^\+ terraform \S+ apply /;
 
+const EMULATOR_ENDPOINT = 'http://127.0.0.1:4566';
+
 describe('deploy-environment.sh dry run', () => {
   let deploy;
   beforeEach(() => {
@@ -686,6 +688,7 @@ describe('deploy-environment.sh with the steps another runtime replaces', () => 
 
     const { status, stderr, log } = deploy.run('deploy', {
       EMULATOR_STATE_DIR: deploy.stubs.dir,
+      AWS_ENDPOINT_URL: EMULATOR_ENDPOINT,
       ONE_OFF_TASK: replacement,
       SERVICE_STABLE: replacement,
       SMOKE_BASE_URL: 'http://127.0.0.1:18580',
@@ -709,13 +712,22 @@ describe('deploy-environment.sh with the steps another runtime replaces', () => 
     );
   });
 
-  it('refuses each replacement outside the emulator and inside GitHub Actions, before any plan', () => {
+  it('refuses each replacement outside the emulator, inside GitHub Actions and against a real endpoint, before any plan', () => {
     deploy.withDefaults().writePreview(deploy.allLabels());
     const replacement = join(deploy.stubs.dir, 'bin', 'crane');
     for (const name of ['ONE_OFF_TASK', 'SERVICE_STABLE', 'SMOKE_BASE_URL']) {
       for (const runtime of [
         {},
-        { EMULATOR_STATE_DIR: deploy.stubs.dir, GITHUB_ACTIONS: 'true' },
+        {
+          EMULATOR_STATE_DIR: deploy.stubs.dir,
+          AWS_ENDPOINT_URL: EMULATOR_ENDPOINT,
+          GITHUB_ACTIONS: 'true',
+        },
+        { EMULATOR_STATE_DIR: deploy.stubs.dir },
+        {
+          EMULATOR_STATE_DIR: deploy.stubs.dir,
+          AWS_ENDPOINT_URL: 'https://sts.us-east-1.amazonaws.com',
+        },
       ]) {
         const { status, stderr, log } = deploy.run('deploy', {
           ...runtime,
@@ -742,6 +754,7 @@ describe('deploy-environment.sh with the steps another runtime replaces', () => 
 
     const { status, stderr, log } = deploy.run('rollback', {
       EMULATOR_STATE_DIR: deploy.stubs.dir,
+      AWS_ENDPOINT_URL: EMULATOR_ENDPOINT,
       ONE_OFF_TASK: replacement,
       SERVICE_STABLE: replacement,
     });

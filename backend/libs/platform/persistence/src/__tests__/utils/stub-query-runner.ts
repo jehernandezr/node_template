@@ -13,6 +13,7 @@ export class StubQueryRunner extends PostgresQueryRunner {
   /** Responses of `query` in order: each call takes the first one; with none left it returns an empty result. */
   readonly responses: unknown[] = [];
   failOnCommit = false;
+  failOnRelease = false;
 
   constructor(dataSource: DataSource, mode: ReplicationMode = 'master') {
     super(dataSource.driver as PostgresDriver, mode);
@@ -49,6 +50,9 @@ export class StubQueryRunner extends PostgresQueryRunner {
 
   override release(): Promise<void> {
     this.calls.push('release');
+    if (this.failOnRelease) {
+      return Promise.reject(new Error('release failed'));
+    }
     const connected = this.driver.connectedQueryRunners;
     if (connected.includes(this)) {
       connected.splice(connected.indexOf(this), 1);

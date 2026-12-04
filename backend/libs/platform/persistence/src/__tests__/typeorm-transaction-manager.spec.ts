@@ -18,12 +18,20 @@ const SHARD_A = StubShardedLayer.SHARD_A;
 const SHARD_B = StubShardedLayer.SHARD_B;
 const TRACE_ID = '0193f1c2000070008000000000000001';
 
-/** `DataSource` that makes the commit of each runner it creates fail. */
+/** `DataSource` that makes the commit, or the release, of each runner it creates fail. */
 class CommitFailingDataSource extends StubDataSource {
+  constructor(
+    database: string,
+    private readonly failing: 'commit' | 'release',
+  ) {
+    super(database);
+  }
+
   override createQueryRunner(mode: ReplicationMode = 'master'): QueryRunner {
     const runner = super.createQueryRunner(mode);
     if (runner instanceof StubQueryRunner) {
-      runner.failOnCommit = true;
+      runner.failOnCommit = this.failing === 'commit';
+      runner.failOnRelease = this.failing === 'release';
     }
     return runner;
   }
@@ -32,8 +40,15 @@ class CommitFailingDataSource extends StubDataSource {
 class CommitFailingFactory extends DataSourceFactory {
   readonly created: CommitFailingDataSource[] = [];
 
+  constructor(private readonly failing: 'commit' | 'release' = 'commit') {
+    super();
+  }
+
   override create(target: DatabaseTarget): DataSource {
-    const dataSource = new CommitFailingDataSource(target.database);
+    const dataSource = new CommitFailingDataSource(
+      target.database,
+      this.failing,
+    );
     this.created.push(dataSource);
     return dataSource;
   }
@@ -140,6 +155,45 @@ describe('TypeOrmTransactionManager', () => {
         'rollback',
         'release',
       ]);
+    });
+  });
+
+  describe('when returning the connection fails after the commit', () => {
+    it('logs it and still returns the committed result and runs the commit hooks', async () => {
+      const factory = new CommitFailingFactory('release');
+      const transactions = new TypeOrmTransactionManager(
+        new ShardResolver(
+          layer.router,
+          new ShardDataSources(factory, layer.endpoints, layer.clock, {
+            idleTtlMs: 60_000,
+          }),
+          layer.scope,
+          layer.context,
+          { requireScope: false },
+        ),
+        new PersistenceFeature({ key: ShardKey.Tenant }),
+        layer.context,
+        layer.logger,
+      );
+      const events: string[] = [];
+
+      await expect(
+        transactions.runInTransaction((uow) => {
+          uow.afterCommit(() => {
+            events.push('committed');
+          });
+          return Promise.resolve('committed result');
+        }),
+      ).resolves.toBe('committed result');
+
+      expect(events).toEqual(['committed']);
+      expect(factory.created[0].runners[0].calls.slice(-2)).toEqual([
+        'commit',
+        'release',
+      ]);
+      expect(layer.logger.errors.map(({ message }) => message)).toContain(
+        'Transaction connection release failed',
+      );
     });
   });
 

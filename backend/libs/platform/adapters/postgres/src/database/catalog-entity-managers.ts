@@ -1,9 +1,21 @@
-import type { CatalogDataSource } from '@platform/persistence';
-import type { EntityManager, ReplicationMode } from 'typeorm';
+import { ReplicaRunners, type CatalogDataSource } from '@platform/persistence';
+import type { EntityManager, QueryRunner } from 'typeorm';
 
-/** Gives the global catalog stores the `EntityManager` of their `DataSource`: replica, primary or transaction. */
+/**
+ * Gives the global catalog stores the `EntityManager` of their `DataSource`: replica, primary or transaction. A read
+ * whose replica cannot be reached runs on the primary.
+ */
 export class CatalogEntityManagers {
-  constructor(private readonly catalog: CatalogDataSource) {}
+  private static readonly DATABASE = 'catalog';
+
+  /**
+   * @param catalog The catalog `DataSource`.
+   * @param replicas Opens the runner of a replica read, or of the primary when the replica is down.
+   */
+  constructor(
+    private readonly catalog: CatalogDataSource,
+    private readonly replicas: ReplicaRunners = new ReplicaRunners(),
+  ) {}
 
   /**
    * Reads with a manager of the catalog replica.
@@ -11,7 +23,11 @@ export class CatalogEntityManagers {
    * @returns What `fn` returns.
    */
   async read<T>(fn: (manager: EntityManager) => Promise<T>): Promise<T> {
-    return this.withRunner('slave', fn);
+    const dataSource = await this.catalog.get();
+    return this.withRunner(
+      await this.replicas.open(dataSource, CatalogEntityManagers.DATABASE),
+      fn,
+    );
   }
 
   /**
@@ -20,7 +36,8 @@ export class CatalogEntityManagers {
    * @returns What `fn` returns.
    */
   async readPrimary<T>(fn: (manager: EntityManager) => Promise<T>): Promise<T> {
-    return this.withRunner('master', fn);
+    const dataSource = await this.catalog.get();
+    return this.withRunner(dataSource.createQueryRunner('master'), fn);
   }
 
   /**
@@ -34,11 +51,9 @@ export class CatalogEntityManagers {
   }
 
   private async withRunner<T>(
-    mode: ReplicationMode,
+    runner: QueryRunner,
     fn: (manager: EntityManager) => Promise<T>,
   ): Promise<T> {
-    const dataSource = await this.catalog.get();
-    const runner = dataSource.createQueryRunner(mode);
     try {
       return await fn(runner.manager);
     } finally {

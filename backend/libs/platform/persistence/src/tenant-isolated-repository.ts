@@ -11,7 +11,8 @@ import type { RepositoryKit } from './repository-kit.js';
  * `ShardScope` opened by the use case, and every query also filters by that tenant: a shard hosts several.
  * Each query runs in a transaction with `app.tenant_id` set, because RLS fails closed without it.
  * Reads outside an open transaction go to the replica in a read-only transaction; those that
- * must see what was just committed use `readPrimary`.
+ * must see what was just committed use `readPrimary`. A read, like a write, without a tenant `ShardScope` throws
+ * `TENANT_REQUIRED` instead of binding an empty tenant that RLS would answer with no rows.
  */
 export abstract class TenantIsolatedRepository {
   protected constructor(protected readonly kit: RepositoryKit) {}
@@ -66,11 +67,11 @@ export abstract class TenantIsolatedRepository {
     );
   }
 
-  private inTenantSession<T>(
+  private async inTenantSession<T>(
     intent: ManagerIntent,
     fn: (manager: EntityManager) => Promise<T>,
   ): Promise<T> {
-    const tenantId = this.kit.scope.current()?.tenantId ?? '';
+    const tenantId = this.tenantId();
     return this.kit.provider.run(
       { feature: this.kit.feature, intent },
       async (manager) => {

@@ -2,17 +2,26 @@ import type { EntityManager } from 'typeorm';
 import { ShardAccess, TransactionShardGuard } from '@platform/sharding';
 import type { ManagerRequest } from './model/manager-request.js';
 import { ManagerIntent } from './model/manager-intent.enum.js';
+import { ReplicaRunners } from './replica-runners.js';
 import type { ShardResolver } from './shard-resolver.js';
 import type { TypeOrmTransactionManager } from './typeorm-transaction-manager.js';
 
 /**
  * Provides the correct `EntityManager`: the one of the current transaction or, outside of one, the one of the shard
- * replica (`ManagerIntent.Read`) or of the primary (`ReadPrimary`). A write opens its transaction.
+ * replica (`ManagerIntent.Read`) or of the primary (`ReadPrimary`). A write opens its transaction. A read that cannot
+ * connect to a replica runs on the primary and is counted, so a replica outage costs capacity, not availability
+ * (ADR 0024).
  */
 export class EntityManagerProvider {
+  /**
+   * @param resolver Resolves the shard of a request.
+   * @param transactions The transaction of the current call, if any.
+   * @param replicas Opens the runner of a replica read, or of the primary when the replica is down.
+   */
   constructor(
     private readonly resolver: ShardResolver,
     private readonly transactions: TypeOrmTransactionManager,
+    private readonly replicas: ReplicaRunners = new ReplicaRunners(),
   ) {}
 
   /**
@@ -45,9 +54,13 @@ export class EntityManagerProvider {
       return fn(uow.manager);
     }
 
-    const qr = handle.dataSource.createQueryRunner(
-      request.intent === ManagerIntent.Read ? 'slave' : 'master',
-    );
+    const qr =
+      request.intent === ManagerIntent.Read
+        ? await this.replicas.open(
+            handle.dataSource,
+            handle.resolved.logicalShard,
+          )
+        : handle.dataSource.createQueryRunner('master');
     try {
       return await fn(qr.manager);
     } finally {

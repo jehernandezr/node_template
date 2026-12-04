@@ -94,6 +94,38 @@ describe('ShardDataSources', () => {
     });
   });
 
+  describe('when the shard moves to another instance while a connection of the old one is borrowed', () => {
+    it('keeps the old DataSource open until the connection returns, then closes it', async () => {
+      const factory = new FakeDataSourceFactory();
+      const sources = buildSources(new FixedClock(), factory);
+      const runner = (await sources.get(SHARD_A)).createQueryRunner();
+      await runner.connect();
+
+      await sources.get({ ...SHARD_A, instance: 'instance-2' });
+      const whileBorrowed = factory.created[0].destroyCalls;
+      await runner.release();
+      await sources.closeIdle();
+
+      expect(whileBorrowed).toBe(0);
+      expect(factory.created[0].destroyCalls).toBe(1);
+      expect(sources.activeShards()).toEqual([SHARD_A.logicalShard]);
+    });
+
+    it('closes a retired DataSource on shutdown even while it is borrowed', async () => {
+      const factory = new FakeDataSourceFactory();
+      const sources = buildSources(new FixedClock(), factory);
+      const runner = (await sources.get(SHARD_A)).createQueryRunner();
+      await runner.connect();
+      await sources.get({ ...SHARD_A, instance: 'instance-2' });
+
+      await sources.close();
+
+      expect(factory.created.map((source) => source.destroyCalls)).toEqual([
+        1, 1,
+      ]);
+    });
+  });
+
   describe('when a shard stays idle past the TTL', () => {
     it('closes it when another shard is requested, and keeps the new one', async () => {
       const clock = new FixedClock();
