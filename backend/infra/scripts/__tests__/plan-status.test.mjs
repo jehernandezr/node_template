@@ -32,7 +32,9 @@ class ReadmeCycles {
   constructor(text) {
     this.status = new Map(
       [
-        ...text.matchAll(/^\| (F12-\d+|C\d+) +\|[^|]+\|([^|]*)\| (\w+) +\|$/gm),
+        ...text.matchAll(
+          /^\| (F12-\d+|[CD]\d+) +\|[^|]+\|([^|]*)\| (\w+) +\|$/gm,
+        ),
       ].map(([, id, pr, status]) => [id, { pr: pr.trim(), status }]),
     );
   }

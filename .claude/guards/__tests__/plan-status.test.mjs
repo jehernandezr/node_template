@@ -25,7 +25,7 @@ const statusOf = (text) =>
  */
 const planStates = (text) => {
   const states = new Map();
-  const heading = /^#{3,4} (F12-\d+|C\d+) /;
+  const heading = /^#{3,4} (F12-\d+|[CD]\d+) /;
   let current;
   for (const line of text.split('\n')) {
     const match = heading.exec(line);
@@ -53,7 +53,7 @@ const readmeStates = (text) => {
   const states = new Map();
   for (const line of text.split('\n')) {
     const cells = line.split('|').map((cell) => cell.trim());
-    if (!/^(F12-\d+|C\d+)$/.test(cells[1] ?? '')) {
+    if (!/^(F12-\d+|[CD]\d+)$/.test(cells[1] ?? '')) {
       continue;
     }
     states.set(cells[1], {

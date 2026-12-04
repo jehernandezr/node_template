@@ -3,6 +3,7 @@
 - Status: Accepted
 - Updated: 2026-11-29 (the listener rule takes the current and previous X-Origin-Verify values)
 - Date: 2026-11-26
+- Revision: 2026-12-03 (`edge` reads `global`, and the hops inside the VPC; [2026-12-03 verdict](../audits/2026-12-03-architecture-verdict.md), N-02 and N-08; built by [correction cycle D1](../plan/f12-infra-and-deployment.md#correction-cycles-2026-12-03-verdict))
 - Related: [ADR 0011](0011-real-time-socketio-sse.md), [ADR 0028](0028-real-time-one-stream-per-user.md), [ADR 0034](0034-live-front-repositories-sse-region.md)
 
 ## Context
@@ -11,7 +12,8 @@ The real-time ALB is public, outside CloudFront and WAF, with `TRUST_PROXY_HOPS=
 
 ## Decision
 
-- **Domains.** `common.tfvars` sets `domain`. Web at `app.<env>.<domain>` and API at `api.<env>.<domain>`; prod drops `<env>`. A later region uses `<code>.api.<domain>`. One ACM certificate in `us-east-1` for CloudFront (`global` stack, [ADR 0042](0042-region-and-catalog-model.md)). The real-time ALB is reached at the origin hostname `realtime-<code>.<env>.<domain>` (prod drops `<env>`); the `platform` stack owns its regional ACM certificate, validated by DNS, and its alias record, because it owns the ALB listener.
+- **Domains.** `common.tfvars` sets `domain`. Web at `app.<env>.<domain>` and API at `api.<env>.<domain>`; prod drops `<env>`. A later region uses `<code>.api.<domain>`. One ACM certificate in `us-east-1` for CloudFront (`global` stack, [ADR 0042](0042-region-and-catalog-model.md)). The real-time ALB is reached at the origin hostname `realtime-<code>.<env>.<domain>` (prod drops `<env>`); the `platform` stack owns its regional ACM certificate, validated by DNS, and its alias record, because it owns the ALB listener. The `edge` stack reads the CloudFront certificate and the hosted zone from the `global` remote state and builds its aliases from `domain` in `common.tfvars`. No value is copied by hand. Outside `local`, the `edge` plan fails when CloudFront is off.
+- **Hops inside the VPC.** API Gateway reaches the internal API ALB, and the services reach the OpenObserve ALB, over plain HTTP in `dev`. In `staging` and `prod` both ALBs take a regional certificate that `platform` issues and validates by DNS, as it does for the real-time ALB, and the plan fails without it.
 - **Real time behind CloudFront.** The API distribution routes `/v1/notifications/stream` and `/socket.io/*` to the real-time ALB, everything else to the HTTP API. The ALB admits only the CloudFront origin-facing managed prefix list and requires `X-Origin-Verify` in its listener rule. The origin read timeout is 60 s and the SSE heartbeat is 20 s. CloudFront standard access logs go to the environment log bucket. The services take the client IP from `CloudFront-Viewer-Address`, and `TRUST_PROXY_HOPS` is removed.
 - **Who serves real time.** In deployed environments, the `realtime` component of `notifications` (`REALTIME_HOST=service`). `apps/realtime` is the alternative ([ADR 0039](0039-runtime-matrix-per-service.md)).
 - **Authentication.** Bearer token in both transports (`REALTIME_AUTH=bearer`): the front reads SSE with `package:http` and sends `Authorization`. The cookie authenticator is removed. The real-time app uses `HttpApplicationSetup`, so it has CORS and the security headers.

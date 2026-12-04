@@ -2,6 +2,7 @@
 
 - Status: Accepted, amended by [ADR 0041](0041-secrets-and-database-credentials.md) (`TENANT_MOVE_STRATEGY=logical` stays local) and [ADR 0042](0042-region-and-catalog-model.md) (internal API keys live in each service's catalog, one per region)
 - Date: 2026-11-24
+- Revision: 2026-12-03 (placement reads from a lagging replica; [2026-12-03 verdict](../audits/2026-12-03-architecture-verdict.md), N-16; built by [correction cycle D2](../plan/f12-infra-and-deployment.md#correction-cycles-2026-12-03-verdict))
 - Related: [ADR 0010](0010-logical-sharding-region-residency.md), [ADR 0023](0023-identity-data-routing.md), [ADR 0024](0024-typeorm-persistence-sharding-persistent-sagas.md), [ADR 0031](0031-reports-billing-identity-sagas.md)
 
 ## Context
@@ -30,6 +31,7 @@ The F10 design sets the regions (`REGIONS`, `SERVICE_REGION`, `PLATFORM.SHARDING
 - **Abort.** `abort` lowers the fence and opens the gate before purging the target: the tenant writes to the source again while a copy nobody reads is discarded.
 - **Cleanup with a move in progress.** `cleanup` fails with `MOVE_IN_PROGRESS` if another move of the tenant has its fence raised without having pivoted, and `TenantMoveCleanupJob` skips tenants with a move in progress. A tenant can return to the shard its previous move has not cleaned up yet: between the `finalize` and the `switch` of the return, that shard already holds the good copy and the old cleanup would delete it.
 - **Minimum grace.** `TENANT_MOVE_GRACE_DAYS` is at least 1. With zero, `cleanup` would lower the source fence while a process with the old placement in cache can still write there.
+- **Placement reads from a replica.** A placement read from a catalog replica may lag a pivot by the replication delay. Writes stay safe, because the source fence refuses them; a read may see the source shard for that long.
 - **Removing a tenant from the directory.** `tenant-directory.remove.v1` fails with `TENANT_HAS_DATA` if the tenant already has rows in the tables of the service's manifest (not in the platform's, which it has had since its onboarding) and with `MOVE_IN_PROGRESS` if its gate is closed by a move. It is the reversal of the onboarding, before the tenant has data; without the check, a late compensation would leave orphan rows.
 - **User data.** Notifications stores `home_tenant_id` in the inbox and the preferences, as the deliveries already did, so that its manifest selects the rows of the tenant's users.
 

@@ -2,6 +2,7 @@
 
 - Status: Accepted, amended by [ADR 0037](0037-composition-shared-platform-pieces-and-domain-events.md) on the repository base, [ADR 0031](0031-reports-billing-identity-sagas.md) (identity's sagas are in `identity_sagas`, no `saga_directory`), [ADR 0041](0041-secrets-and-database-credentials.md) (`DB_USER` and `DB_PASSWORD` only with `DB_AUTH=password`; IAM tokens in AWS) and [ADR 0043](0043-deploy-migrations-and-rollback.md) (no down migrations run in the pipeline)
 - Date: 2026-11-14
+- Revision: 2026-12-03 (a replica read that cannot connect runs on the primary; [2026-12-03 verdict](../audits/2026-12-03-architecture-verdict.md), N-03; built by [correction cycle D2](../plan/f12-infra-and-deployment.md#correction-cycles-2026-12-03-verdict))
 - Supersedes: [ADR 0009](0009-rds-postgresql-in-house-persistence-layer.md) in the persistence layer. The database is still RDS PostgreSQL with RDS Proxy and replicas.
 - Design: [persistence on TypeORM with sharding and persistent sagas](../design/typeorm-persistence-and-sagas.md)
 
@@ -22,6 +23,7 @@ The November 14 review left `@platform/persistence` only on the `pg` driver: eac
 
 - The ports live in `@platform/kernel`: `TransactionManager`, `UnitOfWork`, `TransactionHook`, `TransactionOptions` and `IsolationLevel` in `kernel/src/ports/transaction/`, and `IdempotencyStore` with `ClaimState` in `kernel/src/ports/idempotency/`. `TypeOrmTransactionManager` implements the kernel port.
 - Reads go to the replica, except inside a transaction or with `readPrimary()`. A transaction touches a single shard: `ShardScope` with `requireScope` and the `CROSS_SHARD_TX` error enforce it.
+- A read that cannot connect to a replica runs on the primary and is counted. A replica outage costs capacity, not availability.
 - The shard router reads a tenant placement and a shard instance from the catalog replica. A row the replica does not hold is read again from the primary before it counts as absent, because a tenant placed a moment ago, whose first write follows right away, may not have reached the replica yet. Without that second read the replica lag answered `PLATFORM.SHARDING.UNKNOWN_TENANT` for a tenant being created.
 - Migrations are per service, in `migrations/shard` and `migrations/catalog`. They are generated with the TypeORM CLI and applied by the `migrate` binary with `ShardedMigrationRunner` under `pg_advisory_lock`. Each migration has `up` and `down`.
 
