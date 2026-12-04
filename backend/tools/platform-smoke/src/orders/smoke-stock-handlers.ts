@@ -2,7 +2,8 @@ import { Injectable } from '@nestjs/common';
 import { type HandlerResult } from '@platform/internal-api';
 import { InternalHandler } from '@platform/internal-api/nest';
 import { CallOutcome } from '@platform/primitives';
-import { PAYMENT_DECLINED, SmokeOperations } from './smoke-operations.js';
+import { SmokeErrorCode } from './smoke-error-code.enum.js';
+import { SmokeOperations } from './smoke-operations.js';
 
 /** Handlers of the saga's internal operations. They keep the reservations record to observe it. */
 @Injectable()
@@ -51,7 +52,7 @@ export class SmokeStockHandlers {
   }): Promise<HandlerResult<{ verified: boolean }>> {
     if (input.fail) {
       return Promise.resolve({
-        outcome: CallOutcome.businessError(PAYMENT_DECLINED),
+        outcome: CallOutcome.businessError(SmokeErrorCode.PaymentDeclined),
       });
     }
     return Promise.resolve({

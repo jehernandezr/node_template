@@ -43,4 +43,18 @@ describe('NodeMigrationFiles', () => {
       },
     ]);
   });
+
+  it('also lists a migration outside a migrations folder by its class shape', async () => {
+    write(
+      'tools/smoke/src/orders/create-orders.migration.ts',
+      'export class CreateOrders1 implements MigrationInterface {}',
+    );
+    write('tools/smoke/src/orders/order.entity.ts', 'export class Order {}');
+
+    const sources = await new NodeMigrationFiles().under([join(root, 'tools')]);
+
+    expect(sources.map(({ path }) => path)).toEqual([
+      join(root, 'tools/smoke/src/orders/create-orders.migration.ts'),
+    ]);
+  });
 });

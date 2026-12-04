@@ -16,7 +16,7 @@ Where the checks run:
 
 - **Pre-commit**: lint-staged runs, on the staged files only, ESLint (backend rules and guards, tooling comment rules), the language check and the structure checks (`--staged`). Whole-repository checks, Nx and tests stay in CI and the workflow gate.
 - **`commit-msg`**: commitlint and the language check of the message.
-- **CI**: the `guards` job (language check, tool tests, structure checks, tooling lint, migration safety), the `contracts` job (export drift and compatibility with the base), the `nx` job (lint, typecheck, unit tests, contracts, generators), the `test-int` shards and the `coverage` job that merges their coverage; `ci-ok` requires all of them.
+- **CI**: the `guards` job (language, guard and rule tests, tooling lint, migration safety), the `contracts` job (contract export, contract compatibility, generated Dart contracts), the `nx` job (backend structure, front structure, lint of the affected projects, format, typecheck, unit tests, generators), the `test-int` shards and the `coverage` job that merges their coverage; `ci-ok` requires all of them. Each gate step is named as `.claude/guards/guard-list.mjs` names it, under the job that runs it.
 - **Workflow gate**: `.claude/guards/run-gate.mjs`, which `phase-cycle.js` runs before every review. It runs the steps of `.claude/guards/guard-list.mjs`, the one list of the guards: each step names the CI job that runs the same command, and `guard-gate.test.mjs` fails when that job lacks it.
 
 ## CLAUDE.md

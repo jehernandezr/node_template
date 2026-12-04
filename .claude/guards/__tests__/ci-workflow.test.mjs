@@ -119,11 +119,19 @@ describe('CI workflow', () => {
     assert.match(ci.job('test-int'), /coverage-report\.mjs collect/);
   });
 
-  it('makes ci-ok wait for the shards and the coverage job', () => {
-    const needs = ci.needs('ci-ok');
-    for (const job of ['test-int', 'coverage', 'guards', 'nx']) {
-      assert.ok(needs.includes(job), `ci-ok must need ${job}`);
-    }
+  it('makes ci-ok wait for exactly the ten jobs of the definition of done', () => {
+    assert.deepEqual(ci.needs('ci-ok').sort(), [
+      'artifact-smoke',
+      'changes',
+      'contracts',
+      'coverage',
+      'guards',
+      'local-smoke',
+      'nx',
+      'terraform',
+      'test-int',
+      'web-deferred',
+    ]);
   });
 
   it('smokes the service artifacts natively on ARM64 when their inputs change, and ci-ok waits for it', () => {

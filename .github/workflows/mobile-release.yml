@@ -91,6 +91,7 @@ jobs:
   upload:
     name: Upload the signed .aab
     needs: android
+    if: vars.AWS_PUBLISH_ROLE_ARN != ''
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: dev

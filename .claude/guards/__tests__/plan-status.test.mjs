@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { describe, it } from 'node:test';
@@ -64,6 +65,46 @@ const readmeStates = (text) => {
   return states;
 };
 
+/** The cycles whose pull request the history of the repository shows merged. */
+class MergedCycles {
+  /**
+   * @param {string[]} subjects Subjects of the commits of the history.
+   */
+  constructor(subjects) {
+    this.subjects = subjects;
+  }
+
+  /**
+   * Reads the subjects of every commit reachable from `HEAD`.
+   * @returns {MergedCycles} The merged cycles of the history.
+   */
+  static fromGit() {
+    return new MergedCycles(
+      execFileSync('git', ['log', '--format=%s', 'HEAD'], {
+        cwd: ROOT,
+        encoding: 'utf8',
+      }).split('\n'),
+    );
+  }
+
+  /**
+   * Whether a commit merged the pull request of a cycle: a squash merge whose subject starts with the cycle id and
+   * ends with the pull request, or a merge of its `troop/<id>` branch.
+   * @param {string} cycle Cycle id, such as `C10` or `F12-21`.
+   * @returns {boolean} Whether its pull request is merged.
+   */
+  has(cycle) {
+    const id = cycle.toLowerCase();
+    const squash = new RegExp(`^\\w+(\\([^)]*\\))?!?: ${id}, .*\\(#\\d+\\)$`);
+    const merge = new RegExp(
+      `^Merge pull request #\\d+ from \\S+/troop/${id}$`,
+    );
+    return this.subjects.some(
+      (subject) => squash.test(subject) || merge.test(subject),
+    );
+  }
+}
+
 describe('plan status', () => {
   it('gives every F12 cycle the same status and pull request in the README and in its plan section', () => {
     const plan = planStates(readFileSync(F12, 'utf8'));
@@ -74,5 +115,35 @@ describe('plan status', () => {
     for (const [cycle, state] of plan) {
       assert.deepEqual(readme.get(cycle), state, cycle);
     }
+  });
+
+  it('shows no cycle "In review" whose pull request the history shows merged', () => {
+    const merged = MergedCycles.fromGit();
+    const plan = planStates(readFileSync(F12, 'utf8'));
+
+    assert.deepEqual(
+      [...plan]
+        .filter(
+          ([cycle, { status }]) => status === 'In review' && merged.has(cycle),
+        )
+        .map(([cycle]) => cycle),
+      [],
+    );
+  });
+
+  it('recognizes a squash merge and a branch merge of a cycle, and nothing else', () => {
+    const merged = new MergedCycles([
+      'fix(front): c10, sse idle limit, contract error codes and access classes (#69)',
+      'Merge pull request #68 from owner/troop/c9',
+      'docs(plan): record the result of cycle c8 and its contract backlog row',
+      'feat(infra): f12-21, staging rehearsal on the emulator (#70)',
+    ]);
+
+    assert.deepEqual(
+      ['C10', 'C9', 'C8', 'C1', 'F12-21', 'F12-2'].map((cycle) =>
+        merged.has(cycle),
+      ),
+      [true, true, false, false, true, false],
+    );
   });
 });
