@@ -24,7 +24,7 @@ describe('IssueInvoice', () => {
       totalMinor: CatalogPlans.BASIC.priceMinor,
       lines: [
         expect.objectContaining({
-          kind: InvoiceLineKind.FixedFee,
+          kind: InvoiceLineKind.Plan,
           amountMinor: CatalogPlans.BASIC.priceMinor,
         }),
       ],

@@ -79,6 +79,19 @@ class BillingLocalizationsEs extends BillingLocalizations {
   String get usageCharge => 'Uso medido';
 
   @override
+  String invoiceLinePlan(String planName) {
+    return 'Plan $planName';
+  }
+
+  @override
+  String get invoiceLinePlanChange => 'Ajuste por cambio de plan';
+
+  @override
+  String invoiceLineUsage(String metric, String quantity) {
+    return '$metric: $quantity unidades';
+  }
+
+  @override
   String get download => 'Descargar';
 
   @override

@@ -1,4 +1,3 @@
-import type { UserRef } from '@contracts/platform';
 import {
   ReportRunMaintenance,
   type StalledRun,
@@ -29,10 +28,7 @@ export class StalledRunsMaintenance extends ReportRunMaintenance {
     return this.stalled;
   }
 
-  override async replaceRequester(
-    _userId: string,
-    _replacement: UserRef,
-  ): Promise<number> {
+  override async replaceRequester(): Promise<number> {
     return 0;
   }
 }

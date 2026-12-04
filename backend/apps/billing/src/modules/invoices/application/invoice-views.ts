@@ -46,7 +46,9 @@ export class InvoiceViews {
       ...InvoiceViews.summary(state),
       lines: state.lines.map((line) => ({
         kind: line.kind,
-        description: line.description,
+        planName: line.planName ?? null,
+        metric: line.metric ?? null,
+        quantity: line.quantity ?? null,
         amount: { amountMinor: line.amountMinor, currency: state.currency },
       })),
     };

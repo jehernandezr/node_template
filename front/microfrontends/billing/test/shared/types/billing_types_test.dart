@@ -39,8 +39,8 @@ void main() {
         currency: Currency.cop,
         lines: [
           InvoiceLine(
-            kind: InvoiceLineKind.fixedFee,
-            description: 'Plan',
+            kind: InvoiceLineKind.plan,
+            planName: 'Pro',
             amount: MoneyAmount(
               amountMinor: 189000,
               currency: Currency.cop.wireCode,
@@ -48,7 +48,8 @@ void main() {
           ),
           InvoiceLine(
             kind: InvoiceLineKind.usage,
-            description: 'Uso',
+            metric: UsageMetric.apiCalls,
+            quantity: 6250,
             amount: MoneyAmount(
               amountMinor: 12500,
               currency: Currency.cop.wireCode,

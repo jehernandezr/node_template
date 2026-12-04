@@ -22,16 +22,13 @@ const period = (overrides: Partial<BilledPeriod> = {}): BilledPeriod => ({
 });
 
 describe('InvoiceComposer', () => {
-  it('charges the fixed fee of the plan and only the usage of metrics with a unit price', () => {
+  it('charges the plan by name and only the usage of metrics with a unit price, as parameters without text and only the usage of metrics with a unit price', () => {
     expect(InvoiceComposer.lines(period())).toEqual([
-      {
-        kind: InvoiceLineKind.FixedFee,
-        description: 'Plan Pro, 2026-11-01 a 2026-11-30',
-        amountMinor: 189_000,
-      },
+      { kind: InvoiceLineKind.Plan, planName: 'Pro', amountMinor: 189_000 },
       {
         kind: InvoiceLineKind.Usage,
-        description: 'Uso de api_calls: 1500 unidades',
+        metric: UsageMetric.ApiCalls,
+        quantity: 1_500,
         amountMinor: 3_000,
       },
     ]);
@@ -44,11 +41,7 @@ describe('InvoiceComposer', () => {
 
     expect(lines).toEqual([
       expect.objectContaining({ amountMinor: 189_000 }),
-      {
-        kind: InvoiceLineKind.FixedFee,
-        description: 'Ajuste por cambio de plan',
-        amountMinor: 46_367,
-      },
+      { kind: InvoiceLineKind.PlanChange, amountMinor: 46_367 },
     ]);
   });
 });

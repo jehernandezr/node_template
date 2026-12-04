@@ -14,13 +14,14 @@ export class InvoiceLineEntity extends AuditedEntity {
   @Column({ type: 'varchar', length: 16, name: 'kind', nullable: false })
   kind!: string;
 
-  @Column({
-    type: 'varchar',
-    length: 200,
-    name: 'description',
-    nullable: false,
-  })
-  description!: string;
+  @Column({ type: 'varchar', length: 120, name: 'plan_name', nullable: true })
+  planName!: string | null;
+
+  @Column({ type: 'varchar', length: 16, name: 'metric', nullable: true })
+  metric!: string | null;
+
+  @Column({ type: 'bigint', name: 'quantity', nullable: true })
+  quantity!: string | null;
 
   @Column({ type: 'bigint', name: 'amount_minor', nullable: false })
   amountMinor!: string;

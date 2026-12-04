@@ -3,6 +3,7 @@ import type {
   Currency,
   InvoiceLineKind,
   InvoiceStatus,
+  UsageMetric,
 } from '@contracts/billing';
 import { Invoice } from '../../domain/invoice.js';
 import { InvoiceLineEntity } from './entities/invoice-line.entity.js';
@@ -34,7 +35,13 @@ export class InvoiceMapper {
         .sort((a, b) => a.position - b.position)
         .map((line) => ({
           kind: line.kind as InvoiceLineKind,
-          description: line.description,
+          ...(line.planName === null ? {} : { planName: line.planName }),
+          ...(line.metric === null
+            ? {}
+            : { metric: line.metric as UsageMetric }),
+          ...(line.quantity === null
+            ? {}
+            : { quantity: Number(line.quantity) }),
           amountMinor: Money.minorUnitsOf(line.amountMinor),
         })),
       ...(row.paidAt === null ? {} : { paidAt: row.paidAt }),

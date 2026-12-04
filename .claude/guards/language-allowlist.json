@@ -80,11 +80,6 @@
       "reason": "Redis DEL command"
     },
     {
-      "file": "backend/apps/billing/src/modules/invoices/domain/invoice-composer.ts",
-      "text": "'Ajuste por cambio de plan'",
-      "reason": "invoice line the customer reads"
-    },
-    {
       "file": "front/apps/mobile/lib/src/shell/mobile_shell_scaffold.dart",
       "text": "/// \"Más\".",
       "reason": "quotes a label of the interface"

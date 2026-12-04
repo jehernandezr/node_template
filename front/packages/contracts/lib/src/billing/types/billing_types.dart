@@ -907,7 +907,9 @@ final class UsageOverview {
 final class InvoiceLine {
   const InvoiceLine({
     required this.kind,
-    required this.description,
+    required this.planName,
+    required this.metric,
+    required this.quantity,
     required this.amount,
   });
 
@@ -920,7 +922,13 @@ final class InvoiceLine {
           InvoiceLineKind.tryParse,
           'InvoiceLineKind',
         ),
-        description: json['description'] as String,
+        planName: json['planName'] as String?,
+        metric: json['metric'] == null
+            ? null
+            : decodeEnum(json['metric'], UsageMetric.tryParse, 'UsageMetric'),
+        quantity: json['quantity'] == null
+            ? null
+            : (json['quantity'] as num).toInt(),
         amount: MoneyAmount.fromJson(json['amount'] as Map<String, dynamic>),
       );
     } on TypeError catch (error) {
@@ -930,14 +938,23 @@ final class InvoiceLine {
 
   final InvoiceLineKind kind;
 
-  final String description;
+  final String? planName;
+
+  final UsageMetric? metric;
+
+  final int? quantity;
 
   final MoneyAmount amount;
 
   /// JSON of the object; omits null optional fields.
   Map<String, dynamic> toJson() => <String, dynamic>{
     'kind': kind.wireCode,
-    'description': description,
+    'planName': planName,
+    'metric': switch (metric) {
+      final value? => value.wireCode,
+      null => null,
+    },
+    'quantity': quantity,
     'amount': amount.toJson(),
   };
 
@@ -949,11 +966,13 @@ final class InvoiceLine {
       identical(this, other) ||
       other is InvoiceLine &&
           contractEquals(kind, other.kind) &&
-          contractEquals(description, other.description) &&
+          contractEquals(planName, other.planName) &&
+          contractEquals(metric, other.metric) &&
+          contractEquals(quantity, other.quantity) &&
           contractEquals(amount, other.amount);
 
   @override
-  int get hashCode => contractHash([kind, description, amount]);
+  int get hashCode => contractHash([kind, planName, metric, quantity, amount]);
 }
 
 /// Full invoice with its lines.

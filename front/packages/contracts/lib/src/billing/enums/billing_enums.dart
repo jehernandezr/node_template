@@ -58,7 +58,8 @@ enum InvoiceStatus {
 /// [tryParse] returns null for values this client does not know,
 /// so a new backend value is ignored instead of breaking.
 enum InvoiceLineKind {
-  fixedFee('fixed_fee'),
+  plan('plan'),
+  planChange('plan_change'),
   usage('usage');
 
   const InvoiceLineKind(this.wireCode);

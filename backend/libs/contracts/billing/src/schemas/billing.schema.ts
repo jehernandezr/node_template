@@ -121,10 +121,9 @@ export const UsageOverviewSchema = z
 export const InvoiceLineSchema = z
   .object({
     kind: InvoiceLineKindSchema,
-    description: z
-      .string()
-      .min(1)
-      .max(BillingLimits.invoiceDescriptionMaxLength),
+    planName: z.string().min(1).max(BillingLimits.planNameMaxLength).nullable(),
+    metric: UsageMetricSchema.nullable(),
+    quantity: z.int().min(0).nullable(),
     amount: MoneyAmountSchema,
   })
   .describe('Invoice line.') satisfies z.ZodType<InvoiceLine>;

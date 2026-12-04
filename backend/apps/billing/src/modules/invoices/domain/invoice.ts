@@ -3,14 +3,23 @@ import {
   InvoiceStatus,
   type Currency,
   type InvoiceLineKind,
+  type UsageMetric,
 } from '@contracts/billing';
 import { BillingError } from '../../../shared/errors/billing.error.js';
 import type { CollectionRetrySchedule } from './collection-retry-schedule.js';
 
-/** An invoice line in minor units of the invoice currency. */
+/**
+ * An invoice line in minor units of the invoice currency. It holds the parameters of its text, not the text: the
+ * client renders it in the reader's language.
+ */
 export interface InvoiceLineState {
   readonly kind: InvoiceLineKind;
-  readonly description: string;
+  /** Name of the plan charged, on a `Plan` line. */
+  readonly planName?: string;
+  /** Metric charged, on a `Usage` line. */
+  readonly metric?: UsageMetric;
+  /** Units of the metric charged, on a `Usage` line. */
+  readonly quantity?: number;
   readonly amountMinor: number;
 }
 

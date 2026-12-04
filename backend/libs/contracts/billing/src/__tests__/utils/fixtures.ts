@@ -55,8 +55,10 @@ export const Invoice = {
   currency: Currency.Usd,
   lines: [
     {
-      kind: InvoiceLineKind.FixedFee,
-      description: 'Plan Equipo de noviembre',
+      kind: InvoiceLineKind.Plan,
+      planName: 'Team',
+      metric: null,
+      quantity: null,
       amount: Price,
     },
   ],

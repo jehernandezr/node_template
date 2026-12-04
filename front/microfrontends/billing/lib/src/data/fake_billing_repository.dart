@@ -80,13 +80,14 @@ base class FakeBillingRepository implements BillingRepository {
       status: InvoiceStatus.draft,
       lines: [
         InvoiceLine(
-          kind: InvoiceLineKind.fixedFee,
-          description: 'Plan Pro',
+          kind: InvoiceLineKind.plan,
+          planName: 'Pro',
           amount: MoneyAmount(amountMinor: 189000, currency: _cop),
         ),
         InvoiceLine(
           kind: InvoiceLineKind.usage,
-          description: 'Usuarios adicionales (3)',
+          metric: UsageMetric.users,
+          quantity: 3,
           amount: MoneyAmount(amountMinor: 36000, currency: _cop),
         ),
       ],
@@ -98,13 +99,14 @@ base class FakeBillingRepository implements BillingRepository {
       status: InvoiceStatus.issued,
       lines: [
         InvoiceLine(
-          kind: InvoiceLineKind.fixedFee,
-          description: 'Plan Pro',
+          kind: InvoiceLineKind.plan,
+          planName: 'Pro',
           amount: MoneyAmount(amountMinor: 189000, currency: _cop),
         ),
         InvoiceLine(
           kind: InvoiceLineKind.usage,
-          description: 'Llamadas API excedentes',
+          metric: UsageMetric.apiCalls,
+          quantity: 6250,
           amount: MoneyAmount(amountMinor: 12500, currency: _cop),
         ),
       ],
@@ -116,8 +118,8 @@ base class FakeBillingRepository implements BillingRepository {
       status: InvoiceStatus.paid,
       lines: [
         InvoiceLine(
-          kind: InvoiceLineKind.fixedFee,
-          description: 'Plan Pro',
+          kind: InvoiceLineKind.plan,
+          planName: 'Pro',
           amount: MoneyAmount(amountMinor: 189000, currency: _cop),
         ),
       ],
@@ -129,13 +131,14 @@ base class FakeBillingRepository implements BillingRepository {
       status: InvoiceStatus.failed,
       lines: [
         InvoiceLine(
-          kind: InvoiceLineKind.fixedFee,
-          description: 'Plan Pro',
+          kind: InvoiceLineKind.plan,
+          planName: 'Pro',
           amount: MoneyAmount(amountMinor: 189000, currency: _cop),
         ),
         InvoiceLine(
           kind: InvoiceLineKind.usage,
-          description: 'Almacenamiento adicional (GB)',
+          metric: UsageMetric.storageGb,
+          quantity: 12,
           amount: MoneyAmount(amountMinor: 24000, currency: _cop),
         ),
       ],
@@ -147,8 +150,8 @@ base class FakeBillingRepository implements BillingRepository {
       status: InvoiceStatus.voidValue,
       lines: [
         InvoiceLine(
-          kind: InvoiceLineKind.fixedFee,
-          description: 'Plan Inicio',
+          kind: InvoiceLineKind.plan,
+          planName: 'Starter',
           amount: MoneyAmount(amountMinor: 49900, currency: _cop),
         ),
       ],

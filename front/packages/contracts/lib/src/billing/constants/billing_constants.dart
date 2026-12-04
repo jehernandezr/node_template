@@ -7,7 +7,6 @@
 abstract final class BillingLimits {
   static const int planNameMaxLength = 120;
   static const int invoiceNumberMaxLength = 32;
-  static const int invoiceDescriptionMaxLength = 200;
   static const int maxQuotasPerPlan = 10;
   static const int maxFeaturesPerPlan = 20;
   static const int maxLinesPerInvoice = 200;

@@ -42,7 +42,9 @@ abstract final class BillingMapper {
       for (final line in invoice.lines)
         InvoiceLine(
           kind: line.kind,
-          description: line.description,
+          planName: line.planName,
+          metric: line.metric,
+          quantity: line.quantity,
           amount: line.amount,
         ),
     ],

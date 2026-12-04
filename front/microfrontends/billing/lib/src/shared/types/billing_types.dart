@@ -118,15 +118,23 @@ final class InvoiceLine {
   /// Line of an invoice.
   const InvoiceLine({
     required this.kind,
-    required this.description,
     required this.amount,
+    this.planName,
+    this.metric,
+    this.quantity,
   });
 
-  /// Fixed plan charge or metered usage.
+  /// Plan charge, plan change adjustment or metered usage.
   final InvoiceLineKind kind;
 
-  /// Text shown for the line.
-  final String description;
+  /// Name of the plan charged, on a plan line.
+  final String? planName;
+
+  /// Metric charged, on a usage line.
+  final UsageMetric? metric;
+
+  /// Units of the metric charged, on a usage line.
+  final int? quantity;
 
   /// Amount of the line, in the invoice currency.
   final MoneyAmount amount;

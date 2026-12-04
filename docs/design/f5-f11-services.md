@@ -407,7 +407,8 @@ export enum InvoiceStatus {
   Void = 'void',
 }
 export enum InvoiceLineKind {
-  FixedFee = 'fixed_fee',
+  Plan = 'plan',
+  PlanChange = 'plan_change',
   Usage = 'usage',
 }
 export enum PlanPeriodicity {
@@ -426,7 +427,7 @@ export enum UsageMetric {
 // UsageAggregation (constants/): Users and StorageGb = maximum of the period; ApiCalls = sum
 ```
 
-The schemas mirror the front types: `Plan` (`id`, `name`, `price: MoneyAmount`, `periodicity`, `quotas: { metric, limit }[]`, `features`), `Subscription` (`id`, `plan`, `status`, `period: { start, end }` with `CalendarDateSchema`), `QuotaUsage` (`metric`, `limit`, `used`), `Invoice` (`id`, `number`, `period`, `status`, `currency`, `lines`, `total`) with `InvoiceLine` (`kind`, `description`, `amount`).
+The schemas mirror the front types: `Plan` (`id`, `name`, `price: MoneyAmount`, `periodicity`, `quotas: { metric, limit }[]`, `features`), `Subscription` (`id`, `plan`, `status`, `period: { start, end }` with `CalendarDateSchema`), `QuotaUsage` (`metric`, `limit`, `used`), `Invoice` (`id`, `number`, `period`, `status`, `currency`, `lines`, `total`) with `InvoiceLine` (`kind`, `planName`, `metric`, `quantity`, `amount`): a line carries the parameters of its text, and the front renders the text from its ARB.
 
 | Route (`BillingRoute`)             | Method and path                        | Access          | Screen that uses it                                 |
 | ---------------------------------- | -------------------------------------- | --------------- | --------------------------------------------------- |

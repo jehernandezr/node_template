@@ -30,26 +30,26 @@ export interface BilledPeriod {
 
 /**
  * The invoice lines of a period: the plan's fixed charge, the plan change adjustment if there was one,
- * and one line for each metric the plan charges per unit. Pure utility.
+ * and one line for each metric the plan charges per unit. Each line holds the parameters of its text, never the text.
+ * Pure utility.
  */
 export class InvoiceComposer {
   /**
-   * Composes the invoice lines of a billed period: the plan, the extra users and the accumulated adjustments.
+   * Composes the invoice lines of a billed period: the plan, the plan change adjustment and the metered usage.
    * @param period Period being invoiced.
    * @returns The lines, in the order the invoice shows them.
    */
   static lines(period: BilledPeriod): InvoiceLineState[] {
     const lines: InvoiceLineState[] = [
       {
-        kind: InvoiceLineKind.FixedFee,
-        description: `Plan ${period.plan.name}, ${period.start} a ${period.end}`,
+        kind: InvoiceLineKind.Plan,
+        planName: period.plan.name,
         amountMinor: period.plan.priceMinor,
       },
     ];
     if (period.prorationMinor !== 0) {
       lines.push({
-        kind: InvoiceLineKind.FixedFee,
-        description: 'Ajuste por cambio de plan',
+        kind: InvoiceLineKind.PlanChange,
         amountMinor: period.prorationMinor,
       });
     }
@@ -59,7 +59,8 @@ export class InvoiceComposer {
       if (quota.unitPriceMinor !== undefined && used > 0) {
         lines.push({
           kind: InvoiceLineKind.Usage,
-          description: `Uso de ${quota.metric}: ${used} unidades`,
+          metric: quota.metric,
+          quantity: used,
           amountMinor: used * quota.unitPriceMinor,
         });
       }

@@ -25,6 +25,9 @@
   "total": "Total",
   "fixedFee": "Fixed fee",
   "usageCharge": "Metered usage",
+  "invoiceLinePlan": "{planName} plan",
+  "invoiceLinePlanChange": "Plan change adjustment",
+  "invoiceLineUsage": "{metric}: {quantity} units",
   "download": "Download",
   "downloadPending": "Invoice downloads will be available soon.",
   "noInvoicesTitle": "No invoices yet",
@@ -57,5 +60,7 @@
   "@currentPeriodLine": {"placeholders": {"period": {"type": "String"}}},
   "@invoicePeriodLine": {"placeholders": {"period": {"type": "String"}}},
   "@usageAmounts": {"placeholders": {"used": {"type": "String"}, "limit": {"type": "String"}}},
-  "@periodRange": {"placeholders": {"start": {"type": "String"}, "end": {"type": "String"}}}
+  "@periodRange": {"placeholders": {"start": {"type": "String"}, "end": {"type": "String"}}},
+  "@invoiceLinePlan": {"placeholders": {"planName": {"type": "String"}}},
+  "@invoiceLineUsage": {"placeholders": {"metric": {"type": "String"}, "quantity": {"type": "String"}}}
 }

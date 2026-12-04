@@ -43,10 +43,18 @@ export interface UsageOverview {
   items: QuotaUsage[];
 }
 
-/** Invoice line: fixed charge or metered usage. */
+/**
+ * Invoice line: the plan charge, a plan change adjustment or metered usage. It carries the parameters of its text,
+ * not the text: the client renders it in the reader's language.
+ */
 export interface InvoiceLine {
   kind: InvoiceLineKind;
-  description: string;
+  /** Name of the plan charged; set only on a `plan` line. */
+  planName: string | null;
+  /** Metric charged; set only on a `usage` line. */
+  metric: UsageMetric | null;
+  /** Units of the metric charged; set only on a `usage` line. */
+  quantity: number | null;
   amount: MoneyAmount;
 }
 

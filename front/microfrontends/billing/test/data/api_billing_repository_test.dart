@@ -37,8 +37,20 @@ Map<String, Object?> _invoice() => {
   'status': 'void',
   'currency': 'COP',
   'lines': [
-    {'kind': 'fixed_fee', 'description': 'Plan Pro', 'amount': _money(9900000)},
-    {'kind': 'usage', 'description': 'Llamadas', 'amount': _money(100)},
+    {
+      'kind': 'plan',
+      'planName': 'Pro',
+      'metric': null,
+      'quantity': null,
+      'amount': _money(9900000),
+    },
+    {
+      'kind': 'usage',
+      'planName': null,
+      'metric': 'api_calls',
+      'quantity': 50,
+      'amount': _money(100),
+    },
   ],
   'total': _money(9900100),
 };
@@ -145,7 +157,9 @@ void main() {
     final missing = await repository.invoice(_invoiceId);
 
     expect(found?.number, 'F-0005');
-    expect(found?.lines, hasLength(2));
+    expect(found?.lines.first.planName, 'Pro');
+    expect(found?.lines.last.metric, UsageMetric.apiCalls);
+    expect(found?.lines.last.quantity, 50);
     expect(found?.total.amountMinor, 9900100);
     expect(missing, isNull);
     expect(

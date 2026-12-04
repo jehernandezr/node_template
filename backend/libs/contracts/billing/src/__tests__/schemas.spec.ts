@@ -41,7 +41,11 @@ describe('billing enums and aggregation', () => {
       'suspended',
       'canceled',
     ]);
-    expect(Object.values(InvoiceLineKind)).toEqual(['fixed_fee', 'usage']);
+    expect(Object.values(InvoiceLineKind)).toEqual([
+      'plan',
+      'plan_change',
+      'usage',
+    ]);
     expect(Object.values(PlanPeriodicity)).toEqual(['monthly', 'annual']);
   });
 
