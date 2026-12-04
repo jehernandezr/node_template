@@ -10,6 +10,19 @@ const DAY_MS = 86_400_000;
 const TENANT = SubscriptionsHarness.TENANT;
 
 describe('SubscriptionStanding', () => {
+  it('locks the subscription before every write of its standing, so the dunning job waits for a settlement', async () => {
+    const harness = new SubscriptionsHarness();
+    await harness.seedActive();
+    const before = harness.subscriptions.locks;
+
+    await harness.standing().markPastDue(TENANT);
+    harness.clock.advance(SubscriptionsHarness.GRACE_DAYS * DAY_MS + 1);
+    await harness.standing().suspendIfOverdue(TENANT);
+    await harness.standing().settle(TENANT);
+
+    expect(harness.subscriptions.locks - before).toBe(3);
+  });
+
   it('marks an active subscription past due when a charge fails, without telling anyone yet', async () => {
     const harness = new SubscriptionsHarness();
     await harness.seedActive();

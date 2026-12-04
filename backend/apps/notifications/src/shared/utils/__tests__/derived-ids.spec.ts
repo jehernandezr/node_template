@@ -17,4 +17,13 @@ describe('DerivedIds', () => {
       DerivedIds.derive(SOURCE, 'push'),
     );
   });
+
+  it('sorts a derived id with its source, after every id of an earlier millisecond and before a later one', () => {
+    const earlier = '0192f1b4-7c39-7fff-bfff-ffffffffffff';
+    const later = '0192f1b4-7c3b-7000-8000-000000000000';
+
+    const ids = [later, DerivedIds.derive(SOURCE, 'push'), earlier].sort();
+
+    expect(ids).toEqual([earlier, DerivedIds.derive(SOURCE, 'push'), later]);
+  });
 });

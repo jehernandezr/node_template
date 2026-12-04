@@ -20,6 +20,10 @@ export class StalledRunsMaintenance extends ReportRunMaintenance {
     return [];
   }
 
+  override async pendingDiscards(): Promise<readonly TenantRun[]> {
+    return [];
+  }
+
   override async stalledBefore(cutoff: Date): Promise<readonly StalledRun[]> {
     this.cutoffs.push(cutoff);
     return this.stalled;

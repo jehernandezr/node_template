@@ -166,6 +166,19 @@ describe('NotifyUser', () => {
     expect(harness.inbox.stored.size).toBe(0);
   });
 
+  it('still sends the email and push when the real-time publish throws', async () => {
+    const harness = new DispatchHarness();
+    const unavailable = new Error('stream unavailable');
+    harness.realtime.failure = unavailable;
+
+    await expect(harness.notifyUser.notify(harness.command())).rejects.toBe(
+      unavailable,
+    );
+
+    expect(harness.email.sent).toHaveLength(1);
+    expect(emailDelivery(harness)?.status).toBe(DeliveryStatus.Sent);
+  });
+
   describe('when the email provider fails', () => {
     it('leaves the delivery failed and the retry job sends it once its wait is over', async () => {
       const harness = new DispatchHarness();
@@ -190,6 +203,52 @@ describe('NotifyUser', () => {
       expect(harness.email.sent).toEqual([
         expect.objectContaining({ messageId: failed?.id }),
       ]);
+    });
+
+    it('retries the rest of the batch when one delivery at its head throws, and reports it', async () => {
+      const harness = new DispatchHarness();
+      const bea = {
+        userId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9b02',
+        homeTenantId: DispatchHarness.TENANT,
+      };
+      harness.recipients.add({
+        ref: bea,
+        email: 'bea@example.com',
+        locale: 'es',
+        displayName: 'Bea',
+      });
+      harness.email.failures = 2;
+      await harness.notifyUser.notify(harness.command());
+      harness.clock.advance(1_000);
+      await harness.notifyUser.notify(
+        harness.command({
+          notificationId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9d02',
+          user: bea,
+        }),
+      );
+      harness.recipients.breakLookupOf(DispatchHarness.ANA.userId);
+      harness.clock.advance(2 * DeliveryRetrySchedule.FIRST_RETRY_MS);
+      let failedItems = 0;
+
+      await harness.retry.run({
+        signal: new AbortController().signal,
+        startedAt: harness.clock.now(),
+        runId: 'retry',
+        itemFailed: () => {
+          failedItems += 1;
+        },
+      });
+
+      const emails = harness.deliveries
+        .all()
+        .filter((delivery) => delivery.channel === NotificationChannel.Email);
+      expect(
+        emails.map((delivery) => [delivery.userId, delivery.status]),
+      ).toEqual([
+        [DispatchHarness.ANA.userId, DeliveryStatus.Failed],
+        [bea.userId, DeliveryStatus.Sent],
+      ]);
+      expect(failedItems).toBe(1);
     });
 
     it('waits twice as long after each failed retry', async () => {

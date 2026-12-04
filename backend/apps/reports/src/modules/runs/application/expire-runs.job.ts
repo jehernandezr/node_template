@@ -4,6 +4,7 @@ import {
   Clock,
   JobScheduleKind,
   ScheduledJob,
+  type JobContext,
   type JobSchedule,
 } from '@platform/kernel';
 import { LoggerPort } from '@platform/observability';
@@ -18,8 +19,9 @@ import { ExecuteRun } from './execute-run.use-case.js';
  * `REPORTS.RUN.TIMED_OUT` the queued or running runs that nothing wrote for `runDeadlineMinutes`, such as one whose
  * command went to the dead-letter queue after its retries. It runs at a fixed minute of every hour in UTC, not
  * periodically from startup: with frequent deployments a one-day interval would never elapse. Repeating it changes
- * nothing already expired or failed. A result that could not be deleted is no longer delivered (the run is expired),
- * and a run that could not be failed is tried again on the next run; both failures are logged.
+ * nothing already expired or failed. A result that could not be deleted is no longer delivered (the run is expired)
+ * and is deleted on a later run, and a run that could not be failed is tried again on the next run; both failures are
+ * logged and reported to the run.
  */
 @Injectable()
 export class ExpireRunsJob extends ScheduledJob {
@@ -42,15 +44,16 @@ export class ExpireRunsJob extends ScheduledJob {
     super();
   }
 
-  override async run(): Promise<void> {
-    await this.expireResults();
-    await this.failStalledRuns();
+  override async run(context?: JobContext): Promise<void> {
+    await this.expireResults(context);
+    await this.failStalledRuns(context);
   }
 
-  private async expireResults(): Promise<void> {
-    for (const { tenantId, runId } of await this.maintenance.expireBefore(
-      this.clock.now(),
-    )) {
+  private async expireResults(context?: JobContext): Promise<void> {
+    const pending = await this.maintenance.pendingDiscards();
+    const expired = await this.maintenance.expireBefore(this.clock.now());
+    for (const { tenantId, runId } of [...pending, ...expired]) {
+      context?.signal.throwIfAborted();
       try {
         await this.shard.inTenantShard(tenantId, () =>
           this.results.discard(runId),
@@ -61,11 +64,12 @@ export class ExpireRunsJob extends ScheduledJob {
           runId,
           error,
         });
+        context?.itemFailed?.();
       }
     }
   }
 
-  private async failStalledRuns(): Promise<void> {
+  private async failStalledRuns(context?: JobContext): Promise<void> {
     const cutoff = new Date(
       this.clock.now().getTime() -
         ReportsDefaults.runDeadlineMinutes * ExpireRunsJob.MINUTE_MS,
@@ -75,6 +79,7 @@ export class ExpireRunsJob extends ScheduledJob {
       runId,
       version,
     } of await this.maintenance.stalledBefore(cutoff)) {
+      context?.signal.throwIfAborted();
       try {
         await this.executeRun.abandon(tenantId, runId, version);
       } catch (error) {
@@ -83,6 +88,7 @@ export class ExpireRunsJob extends ScheduledJob {
           runId,
           error,
         });
+        context?.itemFailed?.();
       }
     }
   }

@@ -8,6 +8,8 @@ import {
 export enum RecordingJobBehavior {
   Succeed = 'succeed',
   Fail = 'fail',
+  /** Finishes successfully after reporting two items it could not handle. */
+  SkipTwoItems = 'skip-two-items',
   HangUntilAborted = 'hang-until-aborted',
   /** Finishes successfully when the test calls `release`, even if it is aborted earlier. */
   WaitForRelease = 'wait-for-release',
@@ -58,6 +60,10 @@ export class RecordingJob extends ScheduledJob {
     this.contexts.push(context);
     if (this.behavior === RecordingJobBehavior.Fail) {
       throw new Error('job failed');
+    }
+    if (this.behavior === RecordingJobBehavior.SkipTwoItems) {
+      context.itemFailed?.();
+      context.itemFailed?.();
     }
     if (this.behavior === RecordingJobBehavior.HangUntilAborted) {
       await new Promise<void>((resolve) => {

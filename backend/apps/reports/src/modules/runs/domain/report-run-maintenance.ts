@@ -20,6 +20,11 @@ export abstract class ReportRunMaintenance {
    */
   abstract expireBefore(now: Date): Promise<readonly TenantRun[]>;
   /**
+   * Finds the expired runs that still hold a result, because an earlier discard failed, so they are discarded again.
+   * @returns The expired runs with a result, with their tenants.
+   */
+  abstract pendingDiscards(): Promise<readonly TenantRun[]>;
+  /**
    * Finds the queued or running runs that nothing has written since before `cutoff`, leaving out fenced tenants.
    * @param cutoff Instant before which a pending run counts as stalled.
    * @returns The stalled runs with their tenants and versions.

@@ -82,11 +82,16 @@ export class InMemoryInbox extends InboxFacade {
 export class RecordingRealtime extends RealtimeFacade {
   readonly frames: Array<{ userId: string; kind: string; data: unknown }> = [];
   online = false;
+  /** When set, publishing a notification throws it, as a real-time stream that cannot be reached. */
+  failure: Error | undefined;
 
   override async notification(
     user: UserRef,
     notification: AppNotification,
   ): Promise<void> {
+    if (this.failure !== undefined) {
+      throw this.failure;
+    }
     this.frames.push({
       userId: user.userId,
       kind: 'notification',
@@ -165,13 +170,25 @@ export class InMemoryDeliveries extends DeliveryRepository {
 
 export class StaticRecipients extends RecipientDirectory {
   private readonly byId = new Map<string, Recipient>();
+  private readonly broken = new Set<string>();
 
   add(recipient: Recipient): this {
     this.byId.set(recipient.ref.userId, recipient);
     return this;
   }
 
+  /**
+   * Makes every later lookup of a user fail, as a directory that cannot read one row.
+   * @param userId User whose lookups fail.
+   */
+  breakLookupOf(userId: string): void {
+    this.broken.add(userId);
+  }
+
   override async find(userId: string): Promise<Recipient | undefined> {
+    if (this.broken.has(userId)) {
+      throw new Error(`recipient ${userId} cannot be read`);
+    }
     return this.byId.get(userId);
   }
 }
