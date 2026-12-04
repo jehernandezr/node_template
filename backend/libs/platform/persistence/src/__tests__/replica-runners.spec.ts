@@ -1,7 +1,9 @@
-import type { QueryRunner, ReplicationMode } from 'typeorm';
+import { DataSource, type QueryRunner, type ReplicationMode } from 'typeorm';
+import type { PostgresDriver } from 'typeorm/driver/postgres/PostgresDriver.js';
 import { InMemoryMetrics } from '@platform/observability/test-utils';
 import { PersistenceMetric } from '../persistence-metric.enum.js';
 import { ReplicaRunners } from '../replica-runners.js';
+import { ConnectedPgClient } from './utils/connected-pg-client.js';
 import { RecordingLogger } from './utils/recording-logger.js';
 import { StubDataSource } from './utils/stub-data-source.js';
 
@@ -23,6 +25,17 @@ class FailingReplicaDataSource extends StubDataSource {
     }
     return runner;
   }
+}
+
+/** The part of the `pg` pool the checkout test uses. */
+interface CheckoutPool {
+  connect(): Promise<{ release(): void }>;
+  end(): Promise<void>;
+}
+
+/** The `pg` module TypeORM loads for PostgreSQL, as the checkout test uses it. */
+interface PgModule {
+  Pool: new (options: Record<string, unknown>) => CheckoutPool;
 }
 
 describe('ReplicaRunners', () => {
@@ -56,6 +69,34 @@ describe('ReplicaRunners', () => {
         'shard-a',
       ),
     ).rejects.toThrow('timeout exceeded when trying to connect');
+    expect(dataSource.modes).toEqual(['slave']);
+    expect(metrics.measurements).toEqual([]);
+  });
+
+  it('keeps the load of a replica pool on the replica when the installed pg pool times out a checkout', async () => {
+    const pg = (new DataSource({ type: 'postgres' }).driver as PostgresDriver)
+      .postgres as PgModule;
+    const pool = new pg.Pool({
+      max: 1,
+      connectionTimeoutMillis: 20,
+      Client: ConnectedPgClient,
+    });
+    const held = await pool.connect();
+    const checkoutTimeout = await pool.connect().then(
+      () => new Error('the saturated pool handed out a second client'),
+      (error: unknown) => error as Error,
+    );
+    held.release();
+    await pool.end();
+    const metrics = new InMemoryMetrics();
+    const dataSource = new FailingReplicaDataSource(checkoutTimeout);
+
+    await expect(
+      new ReplicaRunners(metrics, new RecordingLogger()).open(
+        dataSource,
+        'shard-a',
+      ),
+    ).rejects.toBe(checkoutTimeout);
     expect(dataSource.modes).toEqual(['slave']);
     expect(metrics.measurements).toEqual([]);
   });
