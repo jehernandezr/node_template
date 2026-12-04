@@ -10,6 +10,7 @@ import {
 import type { Invoice } from '../../domain/invoice.js';
 import { InvoiceLineEntity } from './entities/invoice-line.entity.js';
 import { InvoiceEntity } from './entities/invoice.entity.js';
+import { InvoiceLineRows } from './invoice-line-rows.js';
 import { InvoiceMapper } from './invoice.mapper.js';
 
 /** `InvoiceRepository` over `invoices` and `invoice_lines` of the tenant shard. Lines do not change. */
@@ -37,11 +38,7 @@ export class TypeOrmInvoiceRepository
           tenantId,
           invoiceId: state.id,
           position,
-          kind: line.kind,
-          planName: line.planName ?? null,
-          metric: line.metric ?? null,
-          quantity: line.quantity === undefined ? null : String(line.quantity),
-          amountMinor: String(line.amountMinor),
+          ...InvoiceLineRows.toRow(line),
         })),
       ),
     );

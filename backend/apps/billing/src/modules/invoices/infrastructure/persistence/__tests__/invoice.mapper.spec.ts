@@ -46,6 +46,7 @@ describe('InvoiceMapper', () => {
       Object.assign(new InvoiceLineEntity(), {
         position,
         kind,
+        description: 'Line',
         planName: null,
         metric: null,
         quantity: null,
