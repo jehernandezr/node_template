@@ -51,17 +51,9 @@ void main() {
     test(
       'renders each line kind from its parameters in the reader language',
       () {
-        const plan = InvoiceLine(
-          kind: InvoiceLineKind.plan,
-          planName: 'Pro',
-          amount: money,
-        );
-        const change = InvoiceLine(
-          kind: InvoiceLineKind.planChange,
-          amount: money,
-        );
-        const usage = InvoiceLine(
-          kind: InvoiceLineKind.usage,
+        const plan = PlanLine(planName: 'Pro', amount: money);
+        const change = PlanChangeLine(amount: money);
+        const usage = UsageLine(
           metric: UsageMetric.apiCalls,
           quantity: 1500,
           amount: money,

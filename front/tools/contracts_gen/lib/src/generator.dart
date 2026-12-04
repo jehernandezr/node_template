@@ -442,9 +442,54 @@ String _fieldEncode(FieldSpec field) {
       : '$key: switch ($name) { final value? => ${_encode(field.type, 'value', 0)}, null => null }';
 }
 
+void _sealedClass(StringBuffer out, String service, UnionSpec union) {
+  final name = union.name;
+  final key = dartString(union.discriminator);
+  out
+    ..write(
+      docComment(
+        union.description ?? 'Union `$name` of the `$service` contract.',
+      ),
+    )
+    ..writeln('///')
+    ..writeln('/// The variant is named by `${union.discriminator}`.')
+    ..writeln('@immutable')
+    ..writeln('sealed class $name {')
+    ..writeln('  const $name();')
+    ..writeln()
+    ..writeln(
+      '  /// Reads the variant named by `${union.discriminator}`. Throws [FormatException] if no variant matches.',
+    )
+    ..writeln(
+      '  factory $name.fromJson(Map<String, dynamic> json) => switch (json[$key]) {',
+    );
+  for (final (tag, variant) in union.variants) {
+    out.writeln('    ${dartString(tag)} => ${variant.name}.fromJson(json),');
+  }
+  out
+    ..writeln(
+      "    _ => throw FormatException('Invalid $name: unknown ${union.discriminator}', json),",
+    )
+    ..writeln('  };')
+    ..writeln()
+    ..writeln('  /// JSON of the variant, with its `${union.discriminator}`.')
+    ..writeln('  Map<String, dynamic> toJson();')
+    ..writeln()
+    ..writeln('  /// Same as [toJson], for use as a constant tear-off.')
+    ..writeln(
+      '  static Map<String, dynamic> encode($name value) => value.toJson();',
+    )
+    ..writeln('}')
+    ..writeln();
+}
+
 (_Imports, String) _types(ContractModel model, String service) {
   final imports = _Imports();
   final out = StringBuffer();
+  for (final union in model.unions[service]!) {
+    imports.meta = true;
+    _sealedClass(out, service, union);
+  }
   for (final spec in model.classes[service]!) {
     if (spec.core) continue;
     imports
@@ -454,6 +499,11 @@ String _fieldEncode(FieldSpec field) {
       _useType(imports, field.type, service);
     }
     final name = spec.name;
+    final union = spec.union;
+    final tagEntry = union == null
+        ? ''
+        : '${dartString(union.discriminator)}: ${dartString(spec.tag!)},';
+    final override = union == null ? '' : '  @override\n';
     out
       ..write(
         docComment(
@@ -461,7 +511,9 @@ String _fieldEncode(FieldSpec field) {
         ),
       )
       ..writeln('@immutable')
-      ..writeln('final class $name {');
+      ..writeln(
+        'final class $name${union == null ? '' : ' extends ${union.name}'} {',
+      );
     if (spec.fields.isEmpty) {
       out
         ..writeln('  const $name();')
@@ -471,8 +523,15 @@ String _fieldEncode(FieldSpec field) {
           '  factory $name.fromJson(Map<String, dynamic> json) => const $name();',
         )
         ..writeln()
-        ..writeln('  /// JSON of the object: always empty.')
-        ..writeln('  Map<String, dynamic> toJson() => <String, dynamic>{};')
+        ..writeln(
+          union == null
+              ? '  /// JSON of the object: always empty.'
+              : '  /// JSON of the object: only its `${union.discriminator}`.',
+        )
+        ..write(override)
+        ..writeln(
+          '  Map<String, dynamic> toJson() => <String, dynamic>{$tagEntry};',
+        )
         ..writeln()
         ..writeln('  /// Same as [toJson], for use as a constant tear-off.')
         ..writeln(
@@ -522,7 +581,9 @@ String _fieldEncode(FieldSpec field) {
     }
     out
       ..writeln('  /// JSON of the object; omits null optional fields.')
+      ..write(override)
       ..writeln('  Map<String, dynamic> toJson() => <String, dynamic>{');
+    if (tagEntry.isNotEmpty) out.writeln('    $tagEntry');
     for (final field in spec.fields) {
       out.writeln('    ${_fieldEncode(field)},');
     }
@@ -607,7 +668,7 @@ final class _Validators {
     if (ref is String) {
       final id = model.resolve(from, ref);
       final target = model.schema(id);
-      if (ContractModel.isObject(target)) {
+      if (ContractModel.isObject(target) || ContractModel.isUnion(target)) {
         if (id.service != service) imports.of(id.service, Folder.schemas);
         out.writeln(
           '${id.name}Schema.check($value, $path, errors, $_lenient);',
@@ -737,8 +798,7 @@ final class _Validators {
     }
   }
 
-  void check(ClassSpec spec) {
-    final name = spec.name;
+  void _entryPoints(String name) {
     out
       ..write(
         docComment(
@@ -788,6 +848,47 @@ final class _Validators {
     out
       ..writeln('      return;')
       ..writeln('    }');
+  }
+
+  void _validationExtension(String name) {
+    imports.of(service, Folder.types);
+    out
+      ..writeln('/// Validation of [$name] against its contract.')
+      ..writeln('extension ${name}Validation on $name {')
+      ..writeln(
+        '  /// Errors in this object, or an empty list if it matches the contract.',
+      )
+      ..writeln(
+        '  List<FieldError> validate() => ${name}Schema.validate(toJson());',
+      )
+      ..writeln('}')
+      ..writeln();
+  }
+
+  void union(UnionSpec union) {
+    final key = dartString(union.discriminator);
+    _entryPoints(union.name);
+    out.writeln('switch (json[$key]) {');
+    for (final (tag, variant) in union.variants) {
+      out
+        ..writeln('case ${dartString(tag)}:')
+        ..writeln(
+          '${variant.name}Schema.check(json, path, errors, $_lenient);',
+        );
+    }
+    out.writeln('default:');
+    _add('joinPath(path, $key)', 'validationInvalidInput');
+    out
+      ..writeln('}')
+      ..writeln('  }')
+      ..writeln('}')
+      ..writeln();
+    _validationExtension(union.name);
+  }
+
+  void check(ClassSpec spec) {
+    final name = spec.name;
+    _entryPoints(name);
     final properties = (spec.node['properties'] as Json?) ?? const {};
     final required = ((spec.node['required'] as List?) ?? const []).toSet();
     for (final entry in properties.entries) {
@@ -818,20 +919,7 @@ final class _Validators {
       ..writeln('  }')
       ..writeln('}')
       ..writeln();
-    if (!spec.core) {
-      imports.of(service, Folder.types);
-      out
-        ..writeln('/// Validation of [$name] against its contract.')
-        ..writeln('extension ${name}Validation on $name {')
-        ..writeln(
-          '  /// Errors in this object, or an empty list if it matches the contract.',
-        )
-        ..writeln(
-          '  List<FieldError> validate() => ${name}Schema.validate(toJson());',
-        )
-        ..writeln('}')
-        ..writeln();
-    }
+    if (!spec.core) _validationExtension(name);
   }
 }
 
@@ -841,6 +929,9 @@ final class _Validators {
   if (classes.isEmpty) return (imports, '');
   imports.core();
   final validators = _Validators(model, service, imports);
+  for (final union in model.unions[service]!) {
+    validators.union(union);
+  }
   for (final spec in classes) {
     validators.check(spec);
   }

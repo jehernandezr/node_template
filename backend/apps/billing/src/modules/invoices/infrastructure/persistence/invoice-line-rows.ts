@@ -28,14 +28,26 @@ export class InvoiceLineRows {
    * @returns Its kind, parameters, amount and the text the release before reads.
    */
   static toRow(line: InvoiceLineState): InvoiceLineColumns {
-    return {
+    const columns = {
       kind: line.kind,
       description: InvoiceLineRows.textOf(line),
-      planName: line.planName ?? null,
-      metric: line.metric ?? null,
-      quantity: line.quantity === undefined ? null : String(line.quantity),
+      planName: null,
+      metric: null,
+      quantity: null,
       amountMinor: String(line.amountMinor),
     };
+    switch (line.kind) {
+      case InvoiceLineKind.Plan:
+        return { ...columns, planName: line.planName };
+      case InvoiceLineKind.PlanChange:
+        return columns;
+      case InvoiceLineKind.Usage:
+        return {
+          ...columns,
+          metric: line.metric,
+          quantity: String(line.quantity),
+        };
+    }
   }
 
   /**
@@ -45,41 +57,67 @@ export class InvoiceLineRows {
    */
   static toDomain(row: InvoiceLineEntity): InvoiceLineState {
     const amountMinor = Money.minorUnitsOf(row.amountMinor);
-    if (row.kind === LegacyInvoiceLineKind.FixedFee) {
-      const planName = InvoiceLineRows.PLAN_TEXT.exec(row.description)?.[1];
-      return planName === undefined
-        ? { kind: InvoiceLineKind.PlanChange, amountMinor }
-        : { kind: InvoiceLineKind.Plan, planName, amountMinor };
+    switch (row.kind) {
+      case LegacyInvoiceLineKind.FixedFee: {
+        const planName = InvoiceLineRows.PLAN_TEXT.exec(row.description)?.[1];
+        return planName === undefined
+          ? { kind: InvoiceLineKind.PlanChange, amountMinor }
+          : { kind: InvoiceLineKind.Plan, planName, amountMinor };
+      }
+      case InvoiceLineKind.Plan:
+        if (row.planName === null) {
+          throw new Error(`Plan invoice line ${row.id} names no plan`);
+        }
+        return {
+          kind: InvoiceLineKind.Plan,
+          planName: row.planName,
+          amountMinor,
+        };
+      case InvoiceLineKind.PlanChange:
+        return { kind: InvoiceLineKind.PlanChange, amountMinor };
+      case InvoiceLineKind.Usage:
+        return {
+          kind: InvoiceLineKind.Usage,
+          ...InvoiceLineRows.usageOf(row),
+          amountMinor,
+        };
+      default:
+        throw new Error(
+          `Invoice line ${row.id} has the unknown kind ${row.kind}`,
+        );
     }
-    if (row.kind === InvoiceLineKind.Usage && row.metric === null) {
-      const [, metric, quantity] =
-        InvoiceLineRows.USAGE_TEXT.exec(row.description) ?? [];
+  }
+
+  private static usageOf(row: InvoiceLineEntity): {
+    metric: UsageMetric;
+    quantity: number;
+  } {
+    if (row.metric !== null && row.quantity !== null) {
       return {
-        kind: InvoiceLineKind.Usage,
-        ...(metric !== undefined && InvoiceLineRows.METRICS.has(metric)
-          ? { metric: metric as UsageMetric }
-          : {}),
-        ...(quantity === undefined ? {} : { quantity: Number(quantity) }),
-        amountMinor,
+        metric: row.metric as UsageMetric,
+        quantity: Number(row.quantity),
       };
     }
-    return {
-      kind: row.kind as InvoiceLineKind,
-      ...(row.planName === null ? {} : { planName: row.planName }),
-      ...(row.metric === null ? {} : { metric: row.metric as UsageMetric }),
-      ...(row.quantity === null ? {} : { quantity: Number(row.quantity) }),
-      amountMinor,
-    };
+    const [, metric, quantity] =
+      InvoiceLineRows.USAGE_TEXT.exec(row.description) ?? [];
+    if (
+      metric === undefined ||
+      quantity === undefined ||
+      !InvoiceLineRows.METRICS.has(metric)
+    ) {
+      throw new Error(`Usage invoice line ${row.id} names no metric`);
+    }
+    return { metric: metric as UsageMetric, quantity: Number(quantity) };
   }
 
   private static textOf(line: InvoiceLineState): string {
     switch (line.kind) {
       case InvoiceLineKind.Plan:
-        return `Plan ${line.planName ?? ''}`;
+        return `Plan ${line.planName}`;
       case InvoiceLineKind.PlanChange:
         return 'Plan change adjustment';
       case InvoiceLineKind.Usage:
-        return `Usage of ${line.metric ?? ''}: ${line.quantity ?? 0} units`;
+        return `Usage of ${line.metric}: ${line.quantity} units`;
     }
   }
 }

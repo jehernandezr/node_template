@@ -38,17 +38,19 @@ abstract final class BillingMapper {
     period: _period(invoice.period),
     status: invoice.status,
     currency: invoice.currency,
-    lines: [
-      for (final line in invoice.lines)
-        InvoiceLine(
-          kind: line.kind,
-          planName: line.planName,
-          metric: line.metric,
-          quantity: line.quantity,
-          amount: line.amount,
-        ),
-    ],
+    lines: [for (final line in invoice.lines) _line(line)],
   );
+
+  /// Maps a contract invoice line to the UI one of its kind.
+  static InvoiceLine _line(api.InvoiceLine line) => switch (line) {
+    api.PlanInvoiceLine(:final planName, :final amount) => PlanLine(
+      planName: planName,
+      amount: amount,
+    ),
+    api.PlanChangeInvoiceLine(:final amount) => PlanChangeLine(amount: amount),
+    api.UsageInvoiceLine(:final metric, :final quantity, :final amount) =>
+      UsageLine(metric: metric, quantity: quantity, amount: amount),
+  };
 
   /// Maps the contract invoice summary to the UI one.
   static InvoiceSummary invoiceSummary(api.InvoiceSummary invoice) =>

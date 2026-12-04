@@ -38,16 +38,14 @@ void main() {
         status: InvoiceStatus.issued,
         currency: Currency.cop,
         lines: [
-          InvoiceLine(
-            kind: InvoiceLineKind.plan,
+          PlanLine(
             planName: 'Pro',
             amount: MoneyAmount(
               amountMinor: 189000,
               currency: Currency.cop.wireCode,
             ),
           ),
-          InvoiceLine(
-            kind: InvoiceLineKind.usage,
+          UsageLine(
             metric: UsageMetric.apiCalls,
             quantity: 6250,
             amount: MoneyAmount(

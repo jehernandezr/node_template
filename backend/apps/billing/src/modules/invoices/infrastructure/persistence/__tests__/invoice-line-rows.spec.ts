@@ -1,4 +1,5 @@
 import { InvoiceLineKind, UsageMetric } from '@contracts/billing';
+import type { InvoiceLineState } from '../../../domain/invoice.js';
 import { InvoiceLineEntity } from '../entities/invoice-line.entity.js';
 import { InvoiceLineRows } from '../invoice-line-rows.js';
 import { LegacyInvoiceLineKind } from '../legacy-invoice-line-kind.enum.js';
@@ -14,18 +15,18 @@ const rowOf = (columns: Partial<InvoiceLineEntity>): InvoiceLineEntity =>
 
 describe('InvoiceLineRows', () => {
   it('writes the text the release before reads next to the parameters of each line', () => {
-    expect(
-      [
-        { kind: InvoiceLineKind.Plan, planName: 'Pro', amountMinor: 100 },
-        { kind: InvoiceLineKind.PlanChange, amountMinor: -40 },
-        {
-          kind: InvoiceLineKind.Usage,
-          metric: UsageMetric.ApiCalls,
-          quantity: 1_500,
-          amountMinor: 300,
-        },
-      ].map((line) => InvoiceLineRows.toRow(line)),
-    ).toEqual([
+    const lines: InvoiceLineState[] = [
+      { kind: InvoiceLineKind.Plan, planName: 'Pro', amountMinor: 100 },
+      { kind: InvoiceLineKind.PlanChange, amountMinor: -40 },
+      {
+        kind: InvoiceLineKind.Usage,
+        metric: UsageMetric.ApiCalls,
+        quantity: 1_500,
+        amountMinor: 300,
+      },
+    ];
+
+    expect(lines.map((line) => InvoiceLineRows.toRow(line))).toEqual([
       {
         kind: InvoiceLineKind.Plan,
         description: 'Plan Pro',
@@ -79,5 +80,18 @@ describe('InvoiceLineRows', () => {
         amountMinor: 100,
       },
     ]);
+  });
+
+  it('refuses a row that lacks the parameters of its kind', () => {
+    expect(() =>
+      InvoiceLineRows.toDomain(
+        rowOf({ kind: InvoiceLineKind.Plan, description: 'Plan' }),
+      ),
+    ).toThrow('names no plan');
+    expect(() =>
+      InvoiceLineRows.toDomain(
+        rowOf({ kind: InvoiceLineKind.Usage, description: 'Usage' }),
+      ),
+    ).toThrow('names no metric');
   });
 });

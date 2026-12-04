@@ -1,4 +1,4 @@
-import { validateContract } from '@contracts/platform';
+import { PlatformErrorCode, validateContract } from '@contracts/platform';
 import type { z } from 'zod';
 import { billingContract } from '../contract.js';
 import {
@@ -107,6 +107,36 @@ describe('billing limits in the schemas', () => {
         ),
       }).ok,
     ).toBe(false);
+  });
+
+  it('requires the parameters of each line kind', () => {
+    const line = (fields: Record<string, unknown>) =>
+      validateContract(schemas.InvoiceLine, { amount: Price, ...fields });
+
+    expect(line({ kind: InvoiceLineKind.Plan, planName: 'Team' }).ok).toBe(
+      true,
+    );
+    expect(line({ kind: InvoiceLineKind.PlanChange }).ok).toBe(true);
+    expect(
+      line({
+        kind: InvoiceLineKind.Usage,
+        metric: UsageMetric.ApiCalls,
+        quantity: 1_500,
+      }).ok,
+    ).toBe(true);
+    expect(line({ kind: InvoiceLineKind.Plan })).toEqual({
+      ok: false,
+      errors: [
+        { field: 'planName', code: PlatformErrorCode.ValidationRequired },
+      ],
+    });
+    expect(
+      line({ kind: InvoiceLineKind.Usage, metric: UsageMetric.ApiCalls }).ok,
+    ).toBe(false);
+    expect(line({ kind: InvoiceLineKind.Usage, quantity: 1_500 }).ok).toBe(
+      false,
+    );
+    expect(line({ kind: 'fixed_fee' }).ok).toBe(false);
   });
 
   it('bounds the number of an invoice', () => {

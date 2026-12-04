@@ -57,8 +57,6 @@ export const Invoice = {
     {
       kind: InvoiceLineKind.Plan,
       planName: 'Team',
-      metric: null,
-      quantity: null,
       amount: Price,
     },
   ],

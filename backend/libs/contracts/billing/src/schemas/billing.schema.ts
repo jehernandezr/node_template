@@ -39,9 +39,12 @@ import type {
   OpenBillingAccountInput,
   Plan,
   PlanCatalog,
+  PlanChangeInvoiceLine,
+  PlanInvoiceLine,
   QuotaCheck,
   QuotaUsage,
   Subscription,
+  UsageInvoiceLine,
   UsageOverview,
 } from '../types/billing.type.js';
 import {
@@ -118,15 +121,43 @@ export const UsageOverviewSchema = z
     'Current period usage of each metric with a quota.',
   ) satisfies z.ZodType<UsageOverview>;
 
-export const InvoiceLineSchema = z
+export const PlanInvoiceLineSchema = z
   .object({
-    kind: InvoiceLineKindSchema,
-    planName: z.string().min(1).max(BillingLimits.planNameMaxLength).nullable(),
-    metric: UsageMetricSchema.nullable(),
-    quantity: z.int().min(0).nullable(),
+    kind: z.literal(InvoiceLineKind.Plan),
+    planName: z.string().min(1).max(BillingLimits.planNameMaxLength),
     amount: MoneyAmountSchema,
   })
-  .describe('Invoice line.') satisfies z.ZodType<InvoiceLine>;
+  .describe(
+    'Invoice line of the fixed charge of the plan of the period.',
+  ) satisfies z.ZodType<PlanInvoiceLine>;
+
+export const PlanChangeInvoiceLineSchema = z
+  .object({
+    kind: z.literal(InvoiceLineKind.PlanChange),
+    amount: MoneyAmountSchema,
+  })
+  .describe(
+    'Invoice line of the adjustment of a plan change in the period.',
+  ) satisfies z.ZodType<PlanChangeInvoiceLine>;
+
+export const UsageInvoiceLineSchema = z
+  .object({
+    kind: z.literal(InvoiceLineKind.Usage),
+    metric: UsageMetricSchema,
+    quantity: z.int().min(0),
+    amount: MoneyAmountSchema,
+  })
+  .describe(
+    'Invoice line of the units of a metric used in the period.',
+  ) satisfies z.ZodType<UsageInvoiceLine>;
+
+export const InvoiceLineSchema = z
+  .discriminatedUnion('kind', [
+    PlanInvoiceLineSchema,
+    PlanChangeInvoiceLineSchema,
+    UsageInvoiceLineSchema,
+  ])
+  .describe('Invoice line, by kind.') satisfies z.ZodType<InvoiceLine>;
 
 export const InvoiceSchema = z
   .object({

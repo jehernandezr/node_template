@@ -8,20 +8,36 @@ import {
 import { BillingError } from '../../../shared/errors/billing.error.js';
 import type { CollectionRetrySchedule } from './collection-retry-schedule.js';
 
-/**
- * An invoice line in minor units of the invoice currency. It holds the parameters of its text, not the text: the
- * client renders it in the reader's language.
- */
-export interface InvoiceLineState {
-  readonly kind: InvoiceLineKind;
-  /** Name of the plan charged, on a `Plan` line. */
-  readonly planName?: string;
-  /** Metric charged, on a `Usage` line. */
-  readonly metric?: UsageMetric;
-  /** Units of the metric charged, on a `Usage` line. */
-  readonly quantity?: number;
+/** The fixed charge of the plan of the period, in minor units of the invoice currency. */
+export interface PlanLineState {
+  readonly kind: InvoiceLineKind.Plan;
+  /** Name of the plan charged. */
+  readonly planName: string;
   readonly amountMinor: number;
 }
+
+/** The adjustment of a plan change in the period, in minor units of the invoice currency. */
+export interface PlanChangeLineState {
+  readonly kind: InvoiceLineKind.PlanChange;
+  readonly amountMinor: number;
+}
+
+/** The charge for the units of a metric used in the period, in minor units of the invoice currency. */
+export interface UsageLineState {
+  readonly kind: InvoiceLineKind.Usage;
+  /** Metric charged. */
+  readonly metric: UsageMetric;
+  /** Units of the metric charged. */
+  readonly quantity: number;
+  readonly amountMinor: number;
+}
+
+/**
+ * An invoice line, told apart by its kind. It holds the parameters of its text, not the text: the client renders it
+ * in the reader's language.
+ */
+export type InvoiceLineState =
+  PlanLineState | PlanChangeLineState | UsageLineState;
 
 /** Full state of an invoice, as stored. */
 export interface InvoiceState {

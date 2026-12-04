@@ -43,20 +43,36 @@ export interface UsageOverview {
   items: QuotaUsage[];
 }
 
-/**
- * Invoice line: the plan charge, a plan change adjustment or metered usage. It carries the parameters of its text,
- * not the text: the client renders it in the reader's language.
- */
-export interface InvoiceLine {
-  kind: InvoiceLineKind;
-  /** Name of the plan charged; set only on a `plan` line. */
-  planName: string | null;
-  /** Metric charged; set only on a `usage` line. */
-  metric: UsageMetric | null;
-  /** Units of the metric charged; set only on a `usage` line. */
-  quantity: number | null;
+/** Invoice line of the fixed charge of the plan of the period. */
+export interface PlanInvoiceLine {
+  kind: InvoiceLineKind.Plan;
+  /** Name of the plan charged. */
+  planName: string;
   amount: MoneyAmount;
 }
+
+/** Invoice line of the adjustment of a plan change in the period. */
+export interface PlanChangeInvoiceLine {
+  kind: InvoiceLineKind.PlanChange;
+  amount: MoneyAmount;
+}
+
+/** Invoice line of the units of a metric used in the period. */
+export interface UsageInvoiceLine {
+  kind: InvoiceLineKind.Usage;
+  /** Metric charged. */
+  metric: UsageMetric;
+  /** Units of the metric charged. */
+  quantity: number;
+  amount: MoneyAmount;
+}
+
+/**
+ * Invoice line: the plan charge, a plan change adjustment or metered usage, told apart by `kind`. It carries the
+ * parameters of its text, not the text: the client renders it in the reader's language.
+ */
+export type InvoiceLine =
+  PlanInvoiceLine | PlanChangeInvoiceLine | UsageInvoiceLine;
 
 /** Full invoice with its lines. */
 export interface Invoice {

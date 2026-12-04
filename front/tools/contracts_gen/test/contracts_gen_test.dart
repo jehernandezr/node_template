@@ -256,6 +256,74 @@ void main() {
       expect(palette, contains('acceptUnknownEnums: acceptUnknownEnums'));
     });
 
+    test('generates a sealed class and a dispatching validator for a '
+        'union told apart by a constant property', () {
+      final sample = _sample();
+      Json variant(String tag, String field) => {
+        'type': 'object',
+        'properties': {
+          'kind': {'type': 'string', 'const': tag},
+          field: {'type': 'integer', 'minimum': 1},
+        },
+        'required': ['kind', field],
+      };
+      (sample['schemas'] as Json)
+        ..['Circle'] = variant('circle', 'radius')
+        ..['Square'] = variant('square', 'side')
+        ..['Shape'] = {
+          'oneOf': [
+            {r'$ref': '#/schemas/Circle'},
+            {r'$ref': '#/schemas/Square'},
+          ],
+          'description': 'A shape, by kind.',
+        }
+        ..['Drawing'] = {
+          'type': 'object',
+          'properties': {
+            'shapes': {
+              'type': 'array',
+              'items': {r'$ref': '#/schemas/Shape'},
+            },
+          },
+          'required': ['shapes'],
+        };
+      final generated = generate(
+        _model({'platform': _platform(), 'sample': sample}),
+      );
+      final types = generated['sample/types/sample_types.dart']!;
+      expect(types, contains('sealed class Shape {'));
+      expect(types, contains('final class Circle extends Shape {'));
+      expect(types, contains("'circle' => Circle.fromJson(json),"));
+      expect(types, contains("'kind': 'circle',"));
+      expect(types, isNot(contains('final String kind;')));
+      expect(types, contains('Shape.fromJson(e0 as Map<String, dynamic>)'));
+      final schemas = generated['sample/schemas/sample_schemas.dart']!;
+      final start = schemas.indexOf('abstract final class ShapeSchema');
+      final shape = schemas.substring(
+        start,
+        schemas.indexOf('extension ShapeValidation', start),
+      );
+      expect(shape, contains("case 'circle':"));
+      expect(shape, contains('CircleSchema.check('));
+      expect(shape, contains("joinPath(path, 'kind')"));
+      expect(shape, contains('PlatformErrorCode.validationInvalidInput.code'));
+      expect(schemas, contains('ShapeSchema.check('));
+    });
+
+    test('rejects a union whose variants share no constant property', () {
+      final sample = _sample();
+      (sample['schemas'] as Json)['Either'] = {
+        'oneOf': [
+          {r'$ref': '#/schemas/Item'},
+          {r'$ref': '#/schemas/Item'},
+        ],
+      };
+      expect(
+        () => _model({'platform': _platform(), 'sample': sample}),
+        throwsA(isA<GeneratorException>()),
+      );
+    });
+
     test('rejects unsupported schema keywords', () {
       final doc = _doc(
         'sample',

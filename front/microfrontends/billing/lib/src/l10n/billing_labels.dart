@@ -64,11 +64,11 @@ String invoiceLineText(
   BillingLocalizations l10n,
   InvoiceLine line, {
   required String locale,
-}) => switch (line.kind) {
-  InvoiceLineKind.plan => l10n.invoiceLinePlan(line.planName ?? ''),
-  InvoiceLineKind.planChange => l10n.invoiceLinePlanChange,
-  InvoiceLineKind.usage => l10n.invoiceLineUsage(switch (line.metric) {
-    final metric? => quotaLabel(l10n, metric),
-    null => '',
-  }, formatInteger(line.quantity ?? 0, locale: locale)),
+}) => switch (line) {
+  PlanLine(:final planName) => l10n.invoiceLinePlan(planName),
+  PlanChangeLine() => l10n.invoiceLinePlanChange,
+  UsageLine(:final metric, :final quantity) => l10n.invoiceLineUsage(
+    quotaLabel(l10n, metric),
+    formatInteger(quantity, locale: locale),
+  ),
 };

@@ -2,6 +2,7 @@ import 'package:contracts/contracts.dart' as api;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mf_billing/src/data/api_billing_repository.dart';
 import 'package:mf_billing/src/shared/enums/billing_enums.dart';
+import 'package:mf_billing/src/shared/types/billing_types.dart';
 import 'package:test_utils/test_utils.dart';
 
 const _planId = '0193f1c2-0000-7000-8000-0000000000a1';
@@ -37,16 +38,9 @@ Map<String, Object?> _invoice() => {
   'status': 'void',
   'currency': 'COP',
   'lines': [
-    {
-      'kind': 'plan',
-      'planName': 'Pro',
-      'metric': null,
-      'quantity': null,
-      'amount': _money(9900000),
-    },
+    {'kind': 'plan', 'planName': 'Pro', 'amount': _money(9900000)},
     {
       'kind': 'usage',
-      'planName': null,
       'metric': 'api_calls',
       'quantity': 50,
       'amount': _money(100),
@@ -157,9 +151,11 @@ void main() {
     final missing = await repository.invoice(_invoiceId);
 
     expect(found?.number, 'F-0005');
-    expect(found?.lines.first.planName, 'Pro');
-    expect(found?.lines.last.metric, UsageMetric.apiCalls);
-    expect(found?.lines.last.quantity, 50);
+    expect(found?.lines.first, isA<PlanLine>());
+    expect((found?.lines.first as PlanLine?)?.planName, 'Pro');
+    final usage = found?.lines.last as UsageLine?;
+    expect(usage?.metric, UsageMetric.apiCalls);
+    expect(usage?.quantity, 50);
     expect(found?.total.amountMinor, 9900100);
     expect(missing, isNull);
     expect(

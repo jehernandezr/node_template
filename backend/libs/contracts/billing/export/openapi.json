@@ -625,34 +625,53 @@
         "required": ["items"],
         "description": "Current period usage of each metric with a quota."
       },
-      "InvoiceLine": {
+      "PlanInvoiceLine": {
         "type": "object",
         "properties": {
-          "kind": { "$ref": "#/components/schemas/InvoiceLineKind" },
-          "planName": {
-            "anyOf": [
-              { "type": "string", "minLength": 1, "maxLength": 120 },
-              { "type": "null" }
-            ]
-          },
-          "metric": {
-            "anyOf": [
-              { "$ref": "#/components/schemas/UsageMetric" },
-              { "type": "null" }
-            ]
-          },
+          "kind": { "type": "string", "const": "plan" },
+          "planName": { "type": "string", "minLength": 1, "maxLength": 120 },
+          "amount": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/MoneyAmount"
+          }
+        },
+        "required": ["kind", "planName", "amount"],
+        "description": "Invoice line of the fixed charge of the plan of the period."
+      },
+      "PlanChangeInvoiceLine": {
+        "type": "object",
+        "properties": {
+          "kind": { "type": "string", "const": "plan_change" },
+          "amount": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/MoneyAmount"
+          }
+        },
+        "required": ["kind", "amount"],
+        "description": "Invoice line of the adjustment of a plan change in the period."
+      },
+      "UsageInvoiceLine": {
+        "type": "object",
+        "properties": {
+          "kind": { "type": "string", "const": "usage" },
+          "metric": { "$ref": "#/components/schemas/UsageMetric" },
           "quantity": {
-            "anyOf": [
-              { "type": "integer", "minimum": 0, "maximum": 9007199254740991 },
-              { "type": "null" }
-            ]
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
           },
           "amount": {
             "$ref": "../../platform/export/openapi.json#/components/schemas/MoneyAmount"
           }
         },
-        "required": ["kind", "planName", "metric", "quantity", "amount"],
-        "description": "Invoice line."
+        "required": ["kind", "metric", "quantity", "amount"],
+        "description": "Invoice line of the units of a metric used in the period."
+      },
+      "InvoiceLine": {
+        "oneOf": [
+          { "$ref": "#/components/schemas/PlanInvoiceLine" },
+          { "$ref": "#/components/schemas/PlanChangeInvoiceLine" },
+          { "$ref": "#/components/schemas/UsageInvoiceLine" }
+        ],
+        "description": "Invoice line, by kind."
       },
       "Invoice": {
         "type": "object",
