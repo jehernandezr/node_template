@@ -1,4 +1,3 @@
-import { ShardScopes } from '@platform/persistence';
 import { Injectable } from '@nestjs/common';
 import { Pagination } from '@contracts/platform';
 import type {
@@ -16,10 +15,7 @@ import { EffectiveAccessCalculator } from '../../domain/effective-access-calcula
 export class ListMembersByPermissionQuery {
   private readonly calculator = new EffectiveAccessCalculator();
 
-  constructor(
-    private readonly tenantAccess: TenantAccessRepository,
-    private readonly scopes: ShardScopes,
-  ) {}
+  constructor(private readonly tenantAccess: TenantAccessRepository) {}
 
   /**
    * Lists the members of a tenant that hold a permission, one page at a time.
@@ -28,18 +24,13 @@ export class ListMembersByPermissionQuery {
    */
   async execute(input: ListMembersByPermissionInput): Promise<UserRefPage> {
     const limit = input.limit ?? Pagination.defaultLimit;
-    const holders = await this.scopes.inTenantShard(
-      input.tenantId,
-      async () => {
-        const groups = await this.tenantAccess.listGroups();
-        const roles = await this.tenantAccess.listRoles();
-        return (await this.tenantAccess.listMemberships()).filter(
-          (membership) =>
-            this.calculator
-              .calculate(membership, groups, roles)
-              .permissions.includes(input.permission),
-        );
-      },
+    const groups = await this.tenantAccess.listGroups();
+    const roles = await this.tenantAccess.listRoles();
+    const holders = (await this.tenantAccess.listMemberships()).filter(
+      (membership) =>
+        this.calculator
+          .calculate(membership, groups, roles)
+          .permissions.includes(input.permission),
     );
     const after = input.after;
     const remaining = holders

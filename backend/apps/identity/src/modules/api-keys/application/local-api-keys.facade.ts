@@ -1,4 +1,3 @@
-import { ShardScopes } from '@platform/persistence';
 import { Injectable } from '@nestjs/common';
 import { ServiceAccountStatus, type Permission } from '@contracts/identity';
 import { ApiKeyDirectory } from '../domain/ports/api-key-directory.js';
@@ -11,7 +10,6 @@ export class LocalApiKeysFacade extends ApiKeysFacade {
   constructor(
     private readonly directory: ApiKeyDirectory,
     private readonly repository: ApiKeyRepository,
-    private readonly scopes: ShardScopes,
   ) {
     super();
   }
@@ -26,9 +24,7 @@ export class LocalApiKeysFacade extends ApiKeysFacade {
     tenantId: string,
     serviceAccountId: string,
   ): Promise<readonly Permission[] | undefined> {
-    const account = await this.scopes.inTenantShard(tenantId, () =>
-      this.repository.findServiceAccount(serviceAccountId),
-    );
+    const account = await this.repository.findServiceAccount(serviceAccountId);
     return account?.status === ServiceAccountStatus.Active
       ? account.permissions
       : undefined;

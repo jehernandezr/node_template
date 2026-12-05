@@ -78,7 +78,6 @@ class TenantWithTwoOwners {
         scopes,
       ),
       versions,
-      scopes,
       transactions,
       this.bus,
       this.clock,

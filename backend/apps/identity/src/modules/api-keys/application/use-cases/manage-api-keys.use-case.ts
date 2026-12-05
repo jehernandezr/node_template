@@ -1,4 +1,3 @@
-import { ShardScopes } from '@platform/persistence';
 import { Injectable } from '@nestjs/common';
 import {
   ApiKeyCreatedEvent,
@@ -61,7 +60,6 @@ export class ManageApiKeysUseCase {
     private readonly generator: SecretGenerator,
     private readonly state: AuthStateWriter,
     private readonly bus: MessageBus,
-    private readonly scopes: ShardScopes,
     private readonly transactions: TransactionManager,
     private readonly ids: IdGenerator,
     private readonly clock: Clock,
@@ -75,9 +73,7 @@ export class ManageApiKeysUseCase {
    * @returns The keys, without their secrets.
    */
   async list(tenantId: string, serviceAccountId: string): Promise<ApiKeyPage> {
-    const keys = await this.scopes.inTenantShard(tenantId, () =>
-      this.repository.listKeys(serviceAccountId),
-    );
+    const keys = await this.repository.listKeys(serviceAccountId);
     return { items: keys.map((key) => ApiKeyViews.key(key)), nextCursor: null };
   }
 
@@ -120,9 +116,7 @@ export class ManageApiKeysUseCase {
     actor: Actor | undefined,
     apiKeyId: string,
   ): Promise<CreatedApiKey> {
-    const current = await this.scopes.inTenantShard(tenantId, () =>
-      this.repository.findKey(apiKeyId),
-    );
+    const current = await this.repository.findKey(apiKeyId);
     if (current === undefined || !this.isRotatable(current)) {
       throw IdentityError.notFound();
     }
@@ -131,23 +125,20 @@ export class ManageApiKeysUseCase {
       actor,
       current.snapshot().serviceAccountId,
     );
-    const previous = await this.scopes.inTenantShard(tenantId, () =>
-      this.transactions.runInTransaction(async () => {
-        const key = await this.repository.findKey(apiKeyId);
-        if (key === undefined || !this.isRotatable(key)) {
-          throw IdentityError.notFound();
-        }
-        key.rotate(
-          new Date(
-            this.clock.now().getTime() +
-              this.settings.values.API_KEY_ROTATION_GRACE_HOURS *
-                DurationMs.Hour,
-          ),
-        );
-        await this.repository.updateKey(key);
-        return key.snapshot();
-      }),
-    );
+    const previous = await this.transactions.runInTransaction(async () => {
+      const key = await this.repository.findKey(apiKeyId);
+      if (key === undefined || !this.isRotatable(key)) {
+        throw IdentityError.notFound();
+      }
+      key.rotate(
+        new Date(
+          this.clock.now().getTime() +
+            this.settings.values.API_KEY_ROTATION_GRACE_HOURS * DurationMs.Hour,
+        ),
+      );
+      await this.repository.updateKey(key);
+      return key.snapshot();
+    });
     await this.state.dropApiKey(previous.prefix);
     return this.issue(tenantId, ManageApiKeysUseCase.actorIdOf(actor), {
       serviceAccountId: previous.serviceAccountId,
@@ -166,28 +157,26 @@ export class ManageApiKeysUseCase {
    * @throws IdentityError `PLATFORM.RESOURCE.NOT_FOUND` if the key does not exist.
    */
   async revoke(tenantId: string, apiKeyId: string): Promise<void> {
-    const prefix = await this.scopes.inTenantShard(tenantId, () =>
-      this.transactions.runInTransaction(async () => {
-        const key = await this.repository.findKey(apiKeyId);
-        if (key === undefined) {
-          throw IdentityError.notFound();
-        }
-        if (key.revoke()) {
-          await this.repository.updateKey(key);
-          await this.bus.publish(
-            ApiKeyRevokedEvent,
-            {
-              apiKeyId,
-              tenantId,
-              prefix: key.snapshot().prefix,
-              revokedAt: this.clock.now().toISOString(),
-            },
-            { tenantId },
-          );
-        }
-        return key.snapshot().prefix;
-      }),
-    );
+    const prefix = await this.transactions.runInTransaction(async () => {
+      const key = await this.repository.findKey(apiKeyId);
+      if (key === undefined) {
+        throw IdentityError.notFound();
+      }
+      if (key.revoke()) {
+        await this.repository.updateKey(key);
+        await this.bus.publish(
+          ApiKeyRevokedEvent,
+          {
+            apiKeyId,
+            tenantId,
+            prefix: key.snapshot().prefix,
+            revokedAt: this.clock.now().toISOString(),
+          },
+          { tenantId },
+        );
+      }
+      return key.snapshot().prefix;
+    });
     await this.state.dropApiKey(prefix);
   }
 
@@ -203,9 +192,7 @@ export class ManageApiKeysUseCase {
     actor: Actor | undefined,
     serviceAccountId: string,
   ): Promise<void> {
-    const account = await this.scopes.inTenantShard(tenantId, () =>
-      this.repository.findServiceAccount(serviceAccountId),
-    );
+    const account = await this.repository.findServiceAccount(serviceAccountId);
     if (account === undefined) {
       throw IdentityError.notFound();
     }
@@ -238,33 +225,31 @@ export class ManageApiKeysUseCase {
       tenantId,
       this.settings.values.IDENTITY_REGION,
     );
-    await this.scopes.inTenantShard(tenantId, () =>
-      this.transactions.runInTransaction(async () => {
-        const account = await this.repository.findServiceAccount(
-          input.serviceAccountId,
-        );
-        if (account === undefined) {
-          throw IdentityError.notFound();
-        }
-        if (account.status !== ServiceAccountStatus.Active) {
-          throw new IdentityError(IdentityErrorCode.ServiceAccountDisabled);
-        }
-        await this.repository.insertKey(key);
-        await this.bus.publish(
-          ApiKeyCreatedEvent,
-          {
-            apiKeyId: key.snapshot().id,
-            serviceAccountId: input.serviceAccountId,
-            tenantId,
-            prefix,
-            environment: input.environment,
-            createdBy,
-            createdAt: now.toISOString(),
-          },
-          { tenantId },
-        );
-      }),
-    );
+    await this.transactions.runInTransaction(async () => {
+      const account = await this.repository.findServiceAccount(
+        input.serviceAccountId,
+      );
+      if (account === undefined) {
+        throw IdentityError.notFound();
+      }
+      if (account.status !== ServiceAccountStatus.Active) {
+        throw new IdentityError(IdentityErrorCode.ServiceAccountDisabled);
+      }
+      await this.repository.insertKey(key);
+      await this.bus.publish(
+        ApiKeyCreatedEvent,
+        {
+          apiKeyId: key.snapshot().id,
+          serviceAccountId: input.serviceAccountId,
+          tenantId,
+          prefix,
+          environment: input.environment,
+          createdBy,
+          createdAt: now.toISOString(),
+        },
+        { tenantId },
+      );
+    });
     return {
       apiKey: ApiKeyViews.key(key),
       secret: `sk_${input.environment}_${prefix}_${secret}`,

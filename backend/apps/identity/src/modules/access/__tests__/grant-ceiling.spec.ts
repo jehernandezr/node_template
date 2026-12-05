@@ -83,7 +83,6 @@ describe('GrantCeiling', () => {
     setup,
     ceiling,
     versions,
-    scopes,
     transactions,
     bus,
     clock,
@@ -92,7 +91,6 @@ describe('GrantCeiling', () => {
     tenantAccess,
     versions,
     ceiling,
-    scopes,
     transactions,
     ids,
   );
@@ -100,7 +98,6 @@ describe('GrantCeiling', () => {
     tenantAccess,
     versions,
     ceiling,
-    scopes,
     transactions,
     ids,
   );

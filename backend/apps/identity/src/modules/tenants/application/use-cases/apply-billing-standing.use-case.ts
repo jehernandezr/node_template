@@ -1,4 +1,3 @@
-import { ShardScopes } from '@platform/persistence';
 import { Injectable } from '@nestjs/common';
 import { IdentityErrorCode, type PlanFeature } from '@contracts/identity';
 import { TransactionManager } from '@platform/kernel';
@@ -17,7 +16,6 @@ export class ApplyBillingStandingUseCase {
     private readonly tenants: TenantRepository,
     private readonly status: ChangeTenantStatusUseCase,
     private readonly access: AccessFacade,
-    private readonly scopes: ShardScopes,
     private readonly transactions: TransactionManager,
   ) {}
 
@@ -50,19 +48,17 @@ export class ApplyBillingStandingUseCase {
     features: readonly PlanFeature[],
     changedAt: Date,
   ): Promise<void> {
-    const applied = await this.scopes.inTenantShard(tenantId, () =>
-      this.transactions.runInTransaction(async () => {
-        const tenant = await this.tenants.find(tenantId);
-        if (tenant === undefined) {
-          throw new IdentityError(IdentityErrorCode.TenantNotFound);
-        }
-        if (!tenant.applyPlan(features, changedAt)) {
-          return false;
-        }
-        await this.tenants.update(tenant);
-        return true;
-      }),
-    );
+    const applied = await this.transactions.runInTransaction(async () => {
+      const tenant = await this.tenants.find(tenantId);
+      if (tenant === undefined) {
+        throw new IdentityError(IdentityErrorCode.TenantNotFound);
+      }
+      if (!tenant.applyPlan(features, changedAt)) {
+        return false;
+      }
+      await this.tenants.update(tenant);
+      return true;
+    });
     if (applied) {
       await this.access.refreshTenant(tenantId);
     }

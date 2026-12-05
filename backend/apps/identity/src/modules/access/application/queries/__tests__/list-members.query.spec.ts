@@ -1,4 +1,3 @@
-import { UnroutedShardScopes } from '@platform/persistence/test-utils';
 import { UserStatus } from '@contracts/identity';
 import { InMemoryUsersFacade } from '../../../../users/__tests__/utils/index.js';
 import { InMemoryTenantAccessRepository } from '../../../__tests__/utils/index.js';
@@ -22,11 +21,7 @@ const USER_IDS = [
 describe('ListMembers', () => {
   const tenantAccess = new PageOnlyTenantAccess();
   const users = new InMemoryUsersFacade();
-  const listing = new ListMembersQuery(
-    tenantAccess,
-    users,
-    UnroutedShardScopes.create(),
-  );
+  const listing = new ListMembersQuery(tenantAccess, users);
 
   beforeAll(async () => {
     for (const userId of USER_IDS) {

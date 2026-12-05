@@ -1,4 +1,3 @@
-import { ShardScopes } from '@platform/persistence';
 import { Injectable } from '@nestjs/common';
 import { TransactionManager } from '@platform/kernel';
 import { TenantAccessRepository } from '../../domain/ports/tenant-access.repository.js';
@@ -13,7 +12,6 @@ export class RefreshTenantAccessUseCase {
   constructor(
     private readonly tenantAccess: TenantAccessRepository,
     private readonly versions: AccessVersionPublisher,
-    private readonly scopes: ShardScopes,
     private readonly transactions: TransactionManager,
   ) {}
 
@@ -22,13 +20,11 @@ export class RefreshTenantAccessUseCase {
    * @param tenantId Tenant to refresh.
    */
   execute(tenantId: string): Promise<void> {
-    return this.scopes.inTenantShard(tenantId, () =>
-      this.transactions.runInTransaction(async () => {
-        await this.versions.tenantChanged(
-          tenantId,
-          await this.tenantAccess.bumpTenantVersion(),
-        );
-      }),
-    );
+    return this.transactions.runInTransaction(async () => {
+      await this.versions.tenantChanged(
+        tenantId,
+        await this.tenantAccess.bumpTenantVersion(),
+      );
+    });
   }
 }

@@ -1,4 +1,3 @@
-import { ShardScopes } from '@platform/persistence';
 import { Injectable } from '@nestjs/common';
 import {
   MembershipChangeKind,
@@ -31,7 +30,6 @@ export class ManageMembersUseCase {
     private readonly setup: TenantAccessSetup,
     private readonly ceiling: GrantCeiling,
     private readonly versions: AccessVersionPublisher,
-    private readonly scopes: ShardScopes,
     private readonly transactions: TransactionManager,
     private readonly bus: MessageBus,
     private readonly clock: Clock,
@@ -213,12 +211,10 @@ export class ManageMembersUseCase {
   }
 
   private underLock<T>(tenantId: string, fn: () => Promise<T>): Promise<T> {
-    return this.scopes.inTenantShard(tenantId, () =>
-      this.transactions.runInTransaction(async () => {
-        await this.tenantAccess.lockForChanges();
-        return fn();
-      }),
-    );
+    return this.transactions.runInTransaction(async () => {
+      await this.tenantAccess.lockForChanges();
+      return fn();
+    });
   }
 
   private async deleteMembership(

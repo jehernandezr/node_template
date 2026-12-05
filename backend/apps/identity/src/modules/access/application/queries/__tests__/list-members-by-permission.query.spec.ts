@@ -1,4 +1,3 @@
-import { UnroutedShardScopes } from '@platform/persistence/test-utils';
 import { Permission, TenantRole } from '@contracts/identity';
 import { SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { TenantAccessRepository } from '../../../domain/ports/tenant-access.repository.js';
@@ -132,7 +131,6 @@ describe('ListMembersByPermission', () => {
       [admins, reading],
       [managers, readers],
     ),
-    UnroutedShardScopes.create(),
   );
   const refOf = (membership: Membership): object => ({
     userId: membership.userId,

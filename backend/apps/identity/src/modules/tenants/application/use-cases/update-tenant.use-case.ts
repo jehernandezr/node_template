@@ -1,4 +1,3 @@
-import { ShardScopes } from '@platform/persistence';
 import { Injectable } from '@nestjs/common';
 import {
   IdentityErrorCode,
@@ -15,7 +14,6 @@ import { TenantSummaryView } from '../tenant-summary-view.js';
 export class UpdateTenantUseCase {
   constructor(
     private readonly tenants: TenantRepository,
-    private readonly scopes: ShardScopes,
     private readonly transactions: TransactionManager,
   ) {}
 
@@ -29,19 +27,17 @@ export class UpdateTenantUseCase {
     tenantId: string,
     changes: UpdateTenantRequest,
   ): Promise<TenantSummary> {
-    const tenant = await this.scopes.inTenantShard(tenantId, () =>
-      this.transactions.runInTransaction(async () => {
-        const found = await this.tenants.find(tenantId);
-        if (found === undefined) {
-          throw new IdentityError(IdentityErrorCode.TenantNotFound);
-        }
-        if (changes.name !== undefined) {
-          found.rename(changes.name);
-          await this.tenants.update(found);
-        }
-        return found;
-      }),
-    );
+    const tenant = await this.transactions.runInTransaction(async () => {
+      const found = await this.tenants.find(tenantId);
+      if (found === undefined) {
+        throw new IdentityError(IdentityErrorCode.TenantNotFound);
+      }
+      if (changes.name !== undefined) {
+        found.rename(changes.name);
+        await this.tenants.update(found);
+      }
+      return found;
+    });
     return TenantSummaryView.summary(
       TenantSummaryView.snapshot(tenant.snapshot()),
     );

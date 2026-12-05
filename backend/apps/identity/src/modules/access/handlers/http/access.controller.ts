@@ -116,12 +116,11 @@ export class AccessController {
 
   /**
    * Lists the groups of the tenant.
-   * @param actor Caller.
    * @returns The groups.
    */
   @Endpoint(ListGroupsRoute)
-  listGroups(@CurrentActor() actor: Actor | undefined): Promise<GroupPage> {
-    return this.groups.list(ActingMember.of(actor).tenantId);
+  listGroups(): Promise<GroupPage> {
+    return this.groups.list();
   }
 
   /**
@@ -193,12 +192,11 @@ export class AccessController {
 
   /**
    * Lists the roles of the tenant.
-   * @param actor Caller.
    * @returns The roles.
    */
   @Endpoint(ListRolesRoute)
-  listRoles(@CurrentActor() actor: Actor | undefined): Promise<RolePage> {
-    return this.roles.list(ActingMember.of(actor).tenantId);
+  listRoles(): Promise<RolePage> {
+    return this.roles.list();
   }
 
   /**
