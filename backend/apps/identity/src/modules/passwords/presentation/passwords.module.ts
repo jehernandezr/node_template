@@ -10,7 +10,7 @@ import { PasswordsController } from './passwords.controller.js';
 
 import { PasswordsCoreModule } from './passwords-core.module.js';
 import { AlertsModule } from '../../alerts/alerts.module.js';
-import { MfaModule } from '../../mfa/module.js';
+import { MfaModule } from '../../mfa/mfa.module.js';
 import { SessionsModule } from '../../sessions/module.js';
 import { UsersCoreModule } from '../../users/module.js';
 

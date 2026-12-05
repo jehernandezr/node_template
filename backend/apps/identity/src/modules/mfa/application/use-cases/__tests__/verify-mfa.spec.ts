@@ -3,10 +3,10 @@ import {
   IdentityErrorCode,
   SignInStatus,
 } from '@contracts/identity';
-import { DeviceKey } from '../../../../__tests__/utils/index.js';
-import { PendingPurpose } from '../../../../shared/enums/pending-purpose.enum.js';
-import { MfaHarness } from '../../__tests__/utils/index.js';
-import { MfaRecoveryStatus } from '../../domain/mfa-recovery.js';
+import { DeviceKey } from '../../../../../__tests__/utils/index.js';
+import { PendingPurpose } from '../../../../../shared/enums/pending-purpose.enum.js';
+import { MfaHarness } from '../../../__tests__/utils/index.js';
+import { MfaRecoveryStatus } from '../../../domain/mfa-recovery.js';
 
 const USER = MfaHarness.USER;
 

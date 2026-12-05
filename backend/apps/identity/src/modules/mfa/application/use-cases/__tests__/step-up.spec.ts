@@ -5,8 +5,8 @@ import {
 } from '@contracts/identity';
 import type { UserActor } from '@platform/auth';
 import { TestActors } from '@platform/auth/test-utils';
-import { PendingPurpose } from '../../../../shared/enums/pending-purpose.enum.js';
-import { MfaHarness } from '../../__tests__/utils/index.js';
+import { PendingPurpose } from '../../../../../shared/enums/pending-purpose.enum.js';
+import { MfaHarness } from '../../../__tests__/utils/index.js';
 
 const USER = MfaHarness.USER;
 

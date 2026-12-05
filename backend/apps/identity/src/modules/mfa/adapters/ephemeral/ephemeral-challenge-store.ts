@@ -2,10 +2,10 @@ import { Injectable } from '@nestjs/common';
 import { z } from 'zod';
 import { MfaFactor } from '@contracts/identity';
 import { Clock } from '@platform/kernel';
-import { EphemeralStore } from '../../../shared/ephemeral/ephemeral-store.js';
-import { IdentityCacheKey } from '../../../shared/enums/identity-cache-key.enum.js';
-import { ChallengeStore } from '../domain/challenge-store.js';
-import type { MfaChallengeRecord } from '../domain/mfa-challenge.js';
+import { EphemeralStore } from '../../../../shared/ephemeral/ephemeral-store.js';
+import { IdentityCacheKey } from '../../../../shared/enums/identity-cache-key.enum.js';
+import { ChallengeStore } from '../../domain/ports/challenge-store.js';
+import type { MfaChallengeRecord } from '../../domain/mfa-challenge.js';
 
 const ChallengeSchema = z.object({
   id: z.string(),

@@ -7,21 +7,21 @@ import {
   type TotpEnrollment,
 } from '@contracts/identity';
 import { Clock, TransactionManager } from '@platform/kernel';
-import { IdentitySettings } from '../../../identity.settings.js';
-import { SecretGenerator } from '../../../shared/security/secret-generator.js';
-import { SecretHasher } from '../../../shared/security/secret-hasher.js';
-import { IdentityError } from '../../../shared/errors/identity.error.js';
-import { encodeBase32 } from '../../../shared/utils/base32.js';
-import type { UserRef } from '../../../shared/types/user-ref.type.js';
-import { SecurityAlerts } from '../../alerts/index.js';
-import { UsersFacade } from '../../users/index.js';
-import { MfaFactorRepository } from '../domain/mfa-factor-repository.js';
-import { SecretBox } from '../domain/secret-box.js';
-import { TotpAlgorithm } from './totp-algorithm.js';
+import { IdentitySettings } from '../../../../identity.settings.js';
+import { SecretGenerator } from '../../../../shared/security/secret-generator.js';
+import { SecretHasher } from '../../../../shared/security/secret-hasher.js';
+import { IdentityError } from '../../../../shared/errors/identity.error.js';
+import { encodeBase32 } from '../../../../shared/utils/base32.js';
+import type { UserRef } from '../../../../shared/types/user-ref.type.js';
+import { SecurityAlerts } from '../../../alerts/index.js';
+import { UsersFacade } from '../../../users/index.js';
+import { MfaFactorRepository } from '../../domain/ports/mfa-factor-repository.js';
+import { SecretBox } from '../../domain/ports/secret-box.js';
+import { TotpAlgorithm } from '../totp-algorithm.js';
 
 /** The user's TOTP and recovery codes. Enabling, removing and regenerating require step-up on the route. */
 @Injectable()
-export class ManageMfaFactors {
+export class ManageMfaFactorsUseCase {
   private static readonly TOTP_SECRET_BYTES = 20;
   private static readonly RECOVERY_CODES = 10;
   private static readonly RECOVERY_CODE_HALF = 5;
@@ -46,7 +46,9 @@ export class ManageMfaFactors {
    * @returns The secret and its URI for the app.
    */
   async startTotp(ref: UserRef): Promise<TotpEnrollment> {
-    const secret = this.generator.bytes(ManageMfaFactors.TOTP_SECRET_BYTES);
+    const secret = this.generator.bytes(
+      ManageMfaFactorsUseCase.TOTP_SECRET_BYTES,
+    );
     await this.inUserTransaction(ref, async () => {
       const existing = await this.factors.findTotp(ref.userId);
       if (existing?.confirmedAt !== undefined) {
@@ -143,10 +145,10 @@ export class ManageMfaFactors {
   }
 
   private newRecoveryCodes(): string[] {
-    return Array.from({ length: ManageMfaFactors.RECOVERY_CODES }, () =>
+    return Array.from({ length: ManageMfaFactorsUseCase.RECOVERY_CODES }, () =>
       [
-        this.generator.base32(ManageMfaFactors.RECOVERY_CODE_HALF),
-        this.generator.base32(ManageMfaFactors.RECOVERY_CODE_HALF),
+        this.generator.base32(ManageMfaFactorsUseCase.RECOVERY_CODE_HALF),
+        this.generator.base32(ManageMfaFactorsUseCase.RECOVERY_CODE_HALF),
       ].join('-'),
     );
   }

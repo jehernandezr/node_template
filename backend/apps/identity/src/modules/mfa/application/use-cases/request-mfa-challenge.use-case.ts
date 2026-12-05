@@ -7,17 +7,17 @@ import {
   type MfaChallengeRequest,
 } from '@contracts/identity';
 import { Clock, IdGenerator, DurationMs } from '@platform/kernel';
-import { SecretGenerator } from '../../../shared/security/secret-generator.js';
-import { SecretHasher } from '../../../shared/security/secret-hasher.js';
-import { IdentityEmailTemplate } from '../../../shared/enums/identity-email-template.enum.js';
-import { IdentityError } from '../../../shared/errors/identity.error.js';
-import type { PendingPurpose } from '../../../shared/enums/pending-purpose.enum.js';
-import type { PendingAuthentication } from '../../../shared/types/pending-authentication.type.js';
-import { IdentityMailer } from '../../alerts/index.js';
-import { DevicesFacade } from '../../devices/index.js';
-import { UsersFacade } from '../../users/index.js';
-import { ChallengeStore } from '../domain/challenge-store.js';
-import { PendingAuthenticationStore } from '../domain/pending-authentication-store.js';
+import { SecretGenerator } from '../../../../shared/security/secret-generator.js';
+import { SecretHasher } from '../../../../shared/security/secret-hasher.js';
+import { IdentityEmailTemplate } from '../../../../shared/enums/identity-email-template.enum.js';
+import { IdentityError } from '../../../../shared/errors/identity.error.js';
+import type { PendingPurpose } from '../../../../shared/enums/pending-purpose.enum.js';
+import type { PendingAuthentication } from '../../../../shared/types/pending-authentication.type.js';
+import { IdentityMailer } from '../../../alerts/index.js';
+import { DevicesFacade } from '../../../devices/index.js';
+import { UsersFacade } from '../../../users/index.js';
+import { ChallengeStore } from '../../domain/ports/challenge-store.js';
+import { PendingAuthenticationStore } from '../../domain/ports/pending-authentication-store.js';
 
 /**
  * Creates a challenge for a pending authentication with one of the offered methods. The device code
@@ -25,7 +25,7 @@ import { PendingAuthenticationStore } from '../domain/pending-authentication-sto
  * send nothing: the user already has the code.
  */
 @Injectable()
-export class RequestMfaChallenge {
+export class RequestMfaChallengeUseCase {
   constructor(
     private readonly pendings: PendingAuthenticationStore,
     private readonly challenges: ChallengeStore,

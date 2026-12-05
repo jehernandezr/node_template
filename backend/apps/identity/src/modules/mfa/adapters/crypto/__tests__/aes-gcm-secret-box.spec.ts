@@ -1,7 +1,7 @@
 import { createCipheriv, createHash, randomBytes } from 'node:crypto';
 import { Secret } from '@platform/config';
-import { StaticAppConfig } from '../../../../__tests__/utils/index.js';
-import { IdentitySettings } from '../../../../identity.settings.js';
+import { StaticAppConfig } from '../../../../../__tests__/utils/index.js';
+import { IdentitySettings } from '../../../../../identity.settings.js';
 import { AesGcmSecretBox } from '../aes-gcm-secret-box.js';
 
 const DATA_KEY = 'spec'.repeat(8);

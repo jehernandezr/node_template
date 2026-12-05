@@ -9,22 +9,22 @@ import {
 } from '@contracts/identity';
 import type { UserActor } from '@platform/auth';
 import { Clock } from '@platform/kernel';
-import { IdentityError } from '../../../shared/errors/identity.error.js';
-import { PendingPurpose } from '../../../shared/enums/pending-purpose.enum.js';
-import type { ClientInfo } from '../../../shared/types/client-info.type.js';
-import { SessionsFacade } from '../../sessions/index.js';
-import { PendingAuthenticationStore } from '../domain/pending-authentication-store.js';
-import { ChallengeVerifier } from './challenge-verifier.js';
-import { StartPendingMfa } from './start-pending-mfa.use-case.js';
+import { IdentityError } from '../../../../shared/errors/identity.error.js';
+import { PendingPurpose } from '../../../../shared/enums/pending-purpose.enum.js';
+import type { ClientInfo } from '../../../../shared/types/client-info.type.js';
+import { SessionsFacade } from '../../../sessions/index.js';
+import { PendingAuthenticationStore } from '../../domain/ports/pending-authentication-store.js';
+import { ChallengeVerifier } from '../challenge-verifier.js';
+import { StartPendingMfaUseCase } from './start-pending-mfa.use-case.js';
 
 /**
  * Additional step of an open session for sensitive operations. Verifying it raises the session's last MFA
  * and issues a new access token; the session token does not change.
  */
 @Injectable()
-export class StepUp {
+export class StepUpUseCase {
   constructor(
-    private readonly start: StartPendingMfa,
+    private readonly start: StartPendingMfaUseCase,
     private readonly pendings: PendingAuthenticationStore,
     private readonly verifier: ChallengeVerifier,
     private readonly sessions: SessionsFacade,

@@ -1,18 +1,18 @@
 import { Injectable } from '@nestjs/common';
 import type { PendingMfa } from '@contracts/identity';
 import { Clock, IdGenerator } from '@platform/kernel';
-import { IdentityDefaults } from '../../../shared/constants/identity-defaults.constants.js';
-import { PendingPurpose } from '../../../shared/enums/pending-purpose.enum.js';
-import { PendingAuthenticationStore } from '../domain/pending-authentication-store.js';
-import type { StartPendingInput } from '../domain/start-pending-input.js';
-import { MfaMethodCatalog } from './mfa-method-catalog.js';
+import { IdentityDefaults } from '../../../../shared/constants/identity-defaults.constants.js';
+import { PendingPurpose } from '../../../../shared/enums/pending-purpose.enum.js';
+import { PendingAuthenticationStore } from '../../domain/ports/pending-authentication-store.js';
+import type { StartPendingInput } from '../../domain/start-pending-input.js';
+import { MfaMethodCatalog } from '../mfa-method-catalog.js';
 
 /**
  * Stores the pending authentication with the factors the user can use and returns its `mfaToken`. In a
  * sign-in the factor of the first step is not offered again: one factor never counts twice.
  */
 @Injectable()
-export class StartPendingMfa {
+export class StartPendingMfaUseCase {
   constructor(
     private readonly pending: PendingAuthenticationStore,
     private readonly methods: MfaMethodCatalog,

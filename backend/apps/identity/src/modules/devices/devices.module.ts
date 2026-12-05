@@ -8,7 +8,7 @@ import { DevicesInternalOperations } from './handlers/internal/devices.internal-
 import { DevicesCoreModule } from './devices-core.module.js';
 import { AlertsModule } from '../alerts/alerts.module.js';
 import { AuthenticationModule } from '../authentication/module.js';
-import { MfaModule } from '../mfa/module.js';
+import { MfaModule } from '../mfa/mfa.module.js';
 import { SessionsModule } from '../sessions/module.js';
 import { UsersCoreModule } from '../users/module.js';
 

@@ -1,5 +1,5 @@
-import type { MfaRecovery } from './mfa-recovery.js';
-import type { TotpFactor } from './totp-factor.js';
+import type { MfaRecovery } from '../mfa-recovery.js';
+import type { TotpFactor } from '../totp-factor.js';
 
 /** Second-factor data of a user, in their shard. */
 export abstract class MfaFactorRepository {

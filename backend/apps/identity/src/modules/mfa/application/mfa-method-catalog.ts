@@ -4,7 +4,7 @@ import { AuthMethodReference, MfaFactor } from '@contracts/identity';
 import type { UserRef } from '../../../shared/types/user-ref.type.js';
 import { DevicesFacade } from '../../devices/index.js';
 import { PasskeysFacade } from '../../passkeys/index.js';
-import { MfaFactorRepository } from '../domain/mfa-factor-repository.js';
+import { MfaFactorRepository } from '../domain/ports/mfa-factor-repository.js';
 
 /**
  * Which second factors a user has. With a verifier device the code goes to its app and email is not

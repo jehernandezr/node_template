@@ -3,7 +3,7 @@ import { IdGenerator } from '@platform/kernel';
 import { RepositoryKit } from '@platform/persistence';
 import { IsNull, MoreThanOrEqual } from 'typeorm';
 import { UserShardRepository } from '../../../../shared/persistence/user-shard-repository.js';
-import { MfaFactorRepository } from '../../domain/mfa-factor-repository.js';
+import { MfaFactorRepository } from '../../domain/ports/mfa-factor-repository.js';
 import {
   MfaRecoveryStatus,
   type MfaRecovery,

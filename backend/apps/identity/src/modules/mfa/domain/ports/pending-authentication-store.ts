@@ -1,4 +1,4 @@
-import type { PendingAuthentication } from '../../../shared/types/pending-authentication.type.js';
+import type { PendingAuthentication } from '../../../../shared/types/pending-authentication.type.js';
 
 /** Authentications waiting for a second factor. They live ten minutes and are read with the `mfaToken`. */
 export abstract class PendingAuthenticationStore {

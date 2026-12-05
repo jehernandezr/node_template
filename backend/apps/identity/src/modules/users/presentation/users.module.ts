@@ -22,7 +22,7 @@ import { AlertsModule } from '../../alerts/alerts.module.js';
 import { AuthenticationModule } from '../../authentication/module.js';
 import { DevicesCoreModule } from '../../devices/devices-core.module.js';
 import { InvitationsModule } from '../../invitations/invitations.module.js';
-import { MfaModule } from '../../mfa/module.js';
+import { MfaModule } from '../../mfa/mfa.module.js';
 import { PasskeysCoreModule } from '../../passkeys/passkeys-core.module.js';
 import { PasswordsCoreModule } from '../../passwords/module.js';
 import { SagasModule } from '../../sagas/sagas.module.js';

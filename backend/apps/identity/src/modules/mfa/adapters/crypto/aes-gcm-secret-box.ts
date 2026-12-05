@@ -5,8 +5,8 @@ import {
   randomBytes,
 } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
-import { IdentitySettings } from '../../../identity.settings.js';
-import { SecretBox } from '../domain/secret-box.js';
+import { IdentitySettings } from '../../../../identity.settings.js';
+import { SecretBox } from '../../domain/ports/secret-box.js';
 
 /**
  * AES-256-GCM with `IDENTITY_DATA_KEY` and the owner as associated data: `v2.<iv>.<tag>.<ciphertext>` in base64url.

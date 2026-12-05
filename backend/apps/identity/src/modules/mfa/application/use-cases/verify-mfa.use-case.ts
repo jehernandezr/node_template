@@ -7,20 +7,20 @@ import {
   type SignInResponse,
 } from '@contracts/identity';
 import { Clock } from '@platform/kernel';
-import { DeploymentRegion } from '../../../shared/sign-in/deployment-region.js';
-import { IdentityError } from '../../../shared/errors/identity.error.js';
-import { PendingPurpose } from '../../../shared/enums/pending-purpose.enum.js';
-import type { PendingAuthentication } from '../../../shared/types/pending-authentication.type.js';
+import { DeploymentRegion } from '../../../../shared/sign-in/deployment-region.js';
+import { IdentityError } from '../../../../shared/errors/identity.error.js';
+import { PendingPurpose } from '../../../../shared/enums/pending-purpose.enum.js';
+import type { PendingAuthentication } from '../../../../shared/types/pending-authentication.type.js';
 import {
   deviceNameFrom,
   platformFromUserAgent,
-} from '../../../shared/utils/client-platform.js';
-import { SignInResponses } from '../../../shared/utils/sign-in-responses.js';
-import { DevicesFacade } from '../../devices/index.js';
-import { SessionsFacade } from '../../sessions/index.js';
-import { MfaFactorRepository } from '../domain/mfa-factor-repository.js';
-import { PendingAuthenticationStore } from '../domain/pending-authentication-store.js';
-import { ChallengeVerifier } from './challenge-verifier.js';
+} from '../../../../shared/utils/client-platform.js';
+import { SignInResponses } from '../../../../shared/utils/sign-in-responses.js';
+import { DevicesFacade } from '../../../devices/index.js';
+import { SessionsFacade } from '../../../sessions/index.js';
+import { MfaFactorRepository } from '../../domain/ports/mfa-factor-repository.js';
+import { PendingAuthenticationStore } from '../../domain/ports/pending-authentication-store.js';
+import { ChallengeVerifier } from '../challenge-verifier.js';
 
 /**
  * Verifies the second factor of a sign-in and opens the session. With `devicePublicKey` it registers the
@@ -28,7 +28,7 @@ import { ChallengeVerifier } from './challenge-verifier.js';
  * pending recovery without a device: the user still holds a factor.
  */
 @Injectable()
-export class VerifyMfa {
+export class VerifyMfaUseCase {
   constructor(
     private readonly pendings: PendingAuthenticationStore,
     private readonly verifier: ChallengeVerifier,

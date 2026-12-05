@@ -14,21 +14,24 @@ import {
   TransactionManager,
   DurationMs,
 } from '@platform/kernel';
-import { IdentitySettings } from '../../../identity.settings.js';
-import { SecretGenerator } from '../../../shared/security/secret-generator.js';
-import { SecretHasher } from '../../../shared/security/secret-hasher.js';
-import { IdentityDefaults } from '../../../shared/constants/identity-defaults.constants.js';
-import { IdentityEmailTemplate } from '../../../shared/enums/identity-email-template.enum.js';
-import { PendingPurpose } from '../../../shared/enums/pending-purpose.enum.js';
-import { IdentityError } from '../../../shared/errors/identity.error.js';
-import type { PendingAuthentication } from '../../../shared/types/pending-authentication.type.js';
-import { IdentityMailer, SecurityAlerts } from '../../alerts/index.js';
-import { DevicesFacade } from '../../devices/index.js';
-import { UsersFacade } from '../../users/index.js';
-import { MfaFactorRepository } from '../domain/mfa-factor-repository.js';
-import { MfaRecoveryStatus, type MfaRecovery } from '../domain/mfa-recovery.js';
-import { PendingAuthenticationStore } from '../domain/pending-authentication-store.js';
-import { VerifyMfa } from './verify-mfa.use-case.js';
+import { IdentitySettings } from '../../../../identity.settings.js';
+import { SecretGenerator } from '../../../../shared/security/secret-generator.js';
+import { SecretHasher } from '../../../../shared/security/secret-hasher.js';
+import { IdentityDefaults } from '../../../../shared/constants/identity-defaults.constants.js';
+import { IdentityEmailTemplate } from '../../../../shared/enums/identity-email-template.enum.js';
+import { PendingPurpose } from '../../../../shared/enums/pending-purpose.enum.js';
+import { IdentityError } from '../../../../shared/errors/identity.error.js';
+import type { PendingAuthentication } from '../../../../shared/types/pending-authentication.type.js';
+import { IdentityMailer, SecurityAlerts } from '../../../alerts/index.js';
+import { DevicesFacade } from '../../../devices/index.js';
+import { UsersFacade } from '../../../users/index.js';
+import { MfaFactorRepository } from '../../domain/ports/mfa-factor-repository.js';
+import {
+  MfaRecoveryStatus,
+  type MfaRecovery,
+} from '../../domain/mfa-recovery.js';
+import { PendingAuthenticationStore } from '../../domain/ports/pending-authentication-store.js';
+import { VerifyMfaUseCase } from './verify-mfa.use-case.js';
 
 /**
  * Recovery of the second factor without a device. It starts from a sign-in that asked for MFA, emails a
@@ -46,7 +49,7 @@ export class MfaRecoveryUseCase {
     private readonly factors: MfaFactorRepository,
     private readonly users: UsersFacade,
     private readonly devices: DevicesFacade,
-    private readonly verify: VerifyMfa,
+    private readonly verify: VerifyMfaUseCase,
     private readonly mailer: IdentityMailer,
     private readonly alerts: SecurityAlerts,
     private readonly generator: SecretGenerator,

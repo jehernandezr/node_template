@@ -13,9 +13,9 @@ import { AttemptCounters } from '../modules/authentication/domain/attempt-counte
 import { ChallengeVerifier } from '../modules/mfa/application/challenge-verifier.js';
 import { UserFailureCap } from '../modules/mfa/application/user-failure-cap.js';
 import { MfaMethodCatalog } from '../modules/mfa/application/mfa-method-catalog.js';
-import { MfaFactorRepository } from '../modules/mfa/domain/mfa-factor-repository.js';
-import { SecretBox } from '../modules/mfa/domain/secret-box.js';
-import { EphemeralChallengeStore } from '../modules/mfa/infrastructure/ephemeral-challenge-store.js';
+import { MfaFactorRepository } from '../modules/mfa/domain/ports/mfa-factor-repository.js';
+import { SecretBox } from '../modules/mfa/domain/ports/secret-box.js';
+import { EphemeralChallengeStore } from '../modules/mfa/adapters/ephemeral/ephemeral-challenge-store.js';
 import { BreachedPasswordList } from '../modules/passwords/domain/breached-password-list.js';
 import { SecretHasher } from '../shared/security/secret-hasher.js';
 import { PendingPurpose } from '../shared/enums/pending-purpose.enum.js';

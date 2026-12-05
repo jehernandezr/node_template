@@ -3,10 +3,10 @@ import {
   IdentityErrorCode,
   SecurityAlertType,
 } from '@contracts/identity';
-import { IdentityDefaults } from '../../../../shared/constants/identity-defaults.constants.js';
-import { IdentityEmailTemplate } from '../../../../shared/enums/identity-email-template.enum.js';
-import { MfaHarness } from '../../__tests__/utils/index.js';
-import { MfaRecoveryStatus } from '../../domain/mfa-recovery.js';
+import { IdentityDefaults } from '../../../../../shared/constants/identity-defaults.constants.js';
+import { IdentityEmailTemplate } from '../../../../../shared/enums/identity-email-template.enum.js';
+import { MfaHarness } from '../../../__tests__/utils/index.js';
+import { MfaRecoveryStatus } from '../../../domain/mfa-recovery.js';
 
 const USER = MfaHarness.USER;
 

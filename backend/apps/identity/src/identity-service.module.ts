@@ -18,7 +18,7 @@ import { ApiKeysModule } from './modules/api-keys/presentation/api-keys.module.j
 import { AuthenticationModule } from './modules/authentication/presentation/authentication.module.js';
 import { DevicesModule } from './modules/devices/devices.module.js';
 import { InvitationsModule } from './modules/invitations/invitations.module.js';
-import { MfaModule } from './modules/mfa/presentation/mfa.module.js';
+import { MfaModule } from './modules/mfa/mfa.module.js';
 import { PasskeysModule } from './modules/passkeys/passkeys.module.js';
 import { PasswordsModule } from './modules/passwords/presentation/passwords.module.js';
 import { SagasModule } from './modules/sagas/sagas.module.js';
