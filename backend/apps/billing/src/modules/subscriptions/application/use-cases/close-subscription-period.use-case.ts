@@ -1,4 +1,3 @@
-import { ShardScopes } from '@platform/persistence';
 import { Injectable } from '@nestjs/common';
 import { TransactionManager } from '@platform/kernel';
 import { PlansFacade } from '../../../plans/index.js';
@@ -14,7 +13,6 @@ export class CloseSubscriptionPeriodUseCase {
   constructor(
     private readonly subscriptions: SubscriptionRepository,
     private readonly plans: PlansFacade,
-    private readonly shard: ShardScopes,
     private readonly transactions: TransactionManager,
   ) {}
 
@@ -29,29 +27,24 @@ export class CloseSubscriptionPeriodUseCase {
     tenantId: string,
     today: string,
   ): Promise<ClosedSubscriptionPeriod | undefined> {
-    return this.shard.inTenantShard(tenantId, () =>
-      this.transactions.runInTransaction(async () => {
-        await this.subscriptions.lock();
-        const subscription = await this.subscriptions.find();
-        if (
-          subscription === undefined ||
-          !subscription.isDueForClosing(today)
-        ) {
-          return undefined;
-        }
-        const plan = await this.plans.require(subscription.snapshot().planId);
-        const closed = subscription.closePeriod(plan.snapshot());
-        await this.subscriptions.update(subscription);
-        if (closed === undefined) {
-          return undefined;
-        }
-        return {
-          start: closed.period.start,
-          end: closed.period.end,
-          plan: await this.plans.require(closed.planId),
-          prorationMinor: closed.prorationMinor,
-        };
-      }),
-    );
+    return this.transactions.runInTransaction(async () => {
+      await this.subscriptions.lock();
+      const subscription = await this.subscriptions.find();
+      if (subscription === undefined || !subscription.isDueForClosing(today)) {
+        return undefined;
+      }
+      const plan = await this.plans.require(subscription.snapshot().planId);
+      const closed = subscription.closePeriod(plan.snapshot());
+      await this.subscriptions.update(subscription);
+      if (closed === undefined) {
+        return undefined;
+      }
+      return {
+        start: closed.period.start,
+        end: closed.period.end,
+        plan: await this.plans.require(closed.planId),
+        prorationMinor: closed.prorationMinor,
+      };
+    });
   }
 }

@@ -22,10 +22,10 @@ export class CloseBillingAccountUseCase {
    * @throws BillingError `BILLING.INVOICE.INVALID_STATE` if the tenant already has invoices.
    */
   async execute(tenantId: string): Promise<BillingAccountClosed> {
-    if (await this.invoices.hasInvoices(tenantId)) {
+    if (await this.invoices.hasInvoices()) {
       throw new BillingError(BillingErrorCode.InvoiceInvalidState);
     }
-    await this.subscriptions.remove(tenantId);
+    await this.subscriptions.remove();
     return { tenantId };
   }
 }

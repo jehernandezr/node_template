@@ -1,4 +1,3 @@
-import { ShardScopes } from '@platform/persistence';
 import { Injectable } from '@nestjs/common';
 import { BillingErrorCode, InvoiceStatus } from '@contracts/billing';
 import { TransactionManager } from '@platform/kernel';
@@ -56,7 +55,6 @@ export class RecordPaymentNoticeUseCase {
     private readonly payments: PaymentsFacade,
     private readonly settle: SettleInvoiceUseCase,
     private readonly subscriptions: SubscriptionsFacade,
-    private readonly shard: ShardScopes,
     private readonly transactions: TransactionManager,
     private readonly alarms: AlarmMetricsPort,
     private readonly logger: LoggerPort,
@@ -157,15 +155,13 @@ export class RecordPaymentNoticeUseCase {
     invoiceId: string,
     apply: (invoice: Invoice) => Promise<InvoiceState>,
   ): Promise<InvoiceState> {
-    return this.shard.inTenantShard(tenantId, () =>
-      this.transactions.runInTransaction(async () => {
-        await this.subscriptions.lock(tenantId);
-        const invoice = await this.invoices.find(invoiceId);
-        if (invoice === undefined) {
-          throw new BillingError(BillingErrorCode.InvoiceNotFound);
-        }
-        return apply(invoice);
-      }),
-    );
+    return this.transactions.runInTransaction(async () => {
+      await this.subscriptions.lock();
+      const invoice = await this.invoices.find(invoiceId);
+      if (invoice === undefined) {
+        throw new BillingError(BillingErrorCode.InvoiceNotFound);
+      }
+      return apply(invoice);
+    });
   }
 }

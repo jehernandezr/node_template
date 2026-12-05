@@ -1,4 +1,3 @@
-import { ShardScopes } from '@platform/persistence';
 import { Injectable } from '@nestjs/common';
 import { BillingErrorCode } from '@contracts/billing';
 import { BillingError } from '../../../shared/errors/billing.error.js';
@@ -26,7 +25,6 @@ export class LocalSubscriptionsFacade extends SubscriptionsFacade {
     private readonly openSubscription: OpenSubscriptionUseCase,
     private readonly closing: CloseSubscriptionPeriodUseCase,
     private readonly standing: SubscriptionStanding,
-    private readonly shard: ShardScopes,
   ) {
     super();
   }
@@ -35,36 +33,30 @@ export class LocalSubscriptionsFacade extends SubscriptionsFacade {
     return this.openSubscription.execute(tenantId);
   }
 
-  override remove(tenantId: string): Promise<boolean> {
-    return this.shard.inTenantShard(tenantId, () =>
-      this.subscriptions.remove(),
+  override remove(): Promise<boolean> {
+    return this.subscriptions.remove();
+  }
+
+  override async current(): Promise<CurrentSubscription> {
+    const subscription = await this.subscriptions.find();
+    if (subscription === undefined) {
+      throw new BillingError(BillingErrorCode.SubscriptionNotFound);
+    }
+    return {
+      subscription: subscription.snapshot(),
+      plan: await this.plans.require(subscription.snapshot().planId),
+    };
+  }
+
+  override async entitlements(): Promise<Entitlements> {
+    const subscription = await this.subscriptions.find();
+    if (subscription === undefined) {
+      throw new BillingError(BillingErrorCode.SubscriptionNotFound);
+    }
+    return EntitlementsOf.subscription(
+      subscription,
+      await this.plans.require(subscription.snapshot().planId),
     );
-  }
-
-  override current(tenantId: string): Promise<CurrentSubscription> {
-    return this.shard.inTenantShard(tenantId, async () => {
-      const subscription = await this.subscriptions.find();
-      if (subscription === undefined) {
-        throw new BillingError(BillingErrorCode.SubscriptionNotFound);
-      }
-      return {
-        subscription: subscription.snapshot(),
-        plan: await this.plans.require(subscription.snapshot().planId),
-      };
-    });
-  }
-
-  override entitlements(tenantId: string): Promise<Entitlements> {
-    return this.shard.inTenantShard(tenantId, async () => {
-      const subscription = await this.subscriptions.find();
-      if (subscription === undefined) {
-        throw new BillingError(BillingErrorCode.SubscriptionNotFound);
-      }
-      return EntitlementsOf.subscription(
-        subscription,
-        await this.plans.require(subscription.snapshot().planId),
-      );
-    });
   }
 
   override closePeriod(
@@ -84,10 +76,9 @@ export class LocalSubscriptionsFacade extends SubscriptionsFacade {
 
   /**
    * Takes the tenant's subscription with `FOR UPDATE` in the open transaction, on its shard.
-   * @param tenantId Tenant of the subscription.
    */
-  override lock(tenantId: string): Promise<void> {
-    return this.shard.inTenantShard(tenantId, () => this.subscriptions.lock());
+  override lock(): Promise<void> {
+    return this.subscriptions.lock();
   }
 
   override settle(tenantId: string): Promise<void> {

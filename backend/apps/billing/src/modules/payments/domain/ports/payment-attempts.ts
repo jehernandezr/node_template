@@ -1,7 +1,7 @@
 import type { PaymentAttempt } from '../payment-attempt.js';
 import type { PaymentResult } from './payment-provider.js';
 
-/** Charge attempt log of the tenant of the open `ShardScope`. */
+/** Charge attempt log of the tenant of the request context. */
 export abstract class PaymentAttempts {
   /**
    * Records the attempt as `Requested`, in its own transaction, before requesting the charge.

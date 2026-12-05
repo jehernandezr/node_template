@@ -1,4 +1,4 @@
-import type { ShardScope } from '@platform/persistence';
+import type { TenantTestContext } from '@platform/persistence/test-utils';
 import {
   OPEN_PAYMENT_STATUSES,
   type PaymentAttempt,
@@ -15,13 +15,13 @@ interface TenantRow {
 
 /**
  * In-memory `PaymentAttempts` with the same unique key per tenant, invoice and attempt number as the table. Like the
- * TypeORM repository, every read and write takes the tenant of the current shard scope and sees only its rows.
+ * TypeORM repository, every read and write takes the tenant of the request context and sees only its rows.
  */
 export class InMemoryPaymentAttempts extends PaymentAttempts {
   protected readonly rows = new Map<string, TenantRow>();
 
-  /** @param scope Shard scope whose tenant every call reads, as the TypeORM repository does. */
-  constructor(private readonly scope: ShardScope) {
+  /** @param tenant Request context whose tenant every call reads, as the TypeORM repository does. */
+  constructor(private readonly tenant: TenantTestContext) {
     super();
   }
 
@@ -115,11 +115,7 @@ export class InMemoryPaymentAttempts extends PaymentAttempts {
   }
 
   private tenantId(): string {
-    const tenantId = this.scope.current()?.tenantId;
-    if (tenantId === undefined) {
-      throw new Error('A tenant shard scope is required');
-    }
-    return tenantId;
+    return this.tenant.tenantId();
   }
 
   private static keyOf(

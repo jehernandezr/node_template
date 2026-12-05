@@ -1,4 +1,3 @@
-import { ShardScopes } from '@platform/persistence';
 import { Injectable } from '@nestjs/common';
 import { UsageMetric } from '@contracts/billing';
 import { MemberRoster } from '../domain/ports/member-roster.js';
@@ -14,22 +13,19 @@ export class LocalUsageFacade extends UsageFacade {
   constructor(
     private readonly ledger: UsageLedger,
     private readonly roster: MemberRoster,
-    private readonly shard: ShardScopes,
   ) {
     super();
   }
 
-  override levels(
+  override async levels(
     tenantId: string,
     from: string,
     to: string,
   ): Promise<readonly UsageLevel[]> {
-    return this.shard.inTenantShard(tenantId, async () => {
-      const recorded = await this.ledger.levels(from, to);
-      return [
-        { metric: UsageMetric.Users, used: await this.roster.count() },
-        ...recorded.filter((level) => level.metric !== UsageMetric.Users),
-      ];
-    });
+    const recorded = await this.ledger.levels(from, to);
+    return [
+      { metric: UsageMetric.Users, used: await this.roster.count() },
+      ...recorded.filter((level) => level.metric !== UsageMetric.Users),
+    ];
   }
 }

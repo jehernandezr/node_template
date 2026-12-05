@@ -14,24 +14,21 @@ export abstract class SubscriptionsFacade {
   abstract open(tenantId: string): Promise<CurrentSubscription>;
   /**
    * Deletes the subscription. Returns `false` if there was none.
-   * @param tenantId Tenant whose subscription is deleted.
    * @returns Whether a subscription existed.
    */
-  abstract remove(tenantId: string): Promise<boolean>;
+  abstract remove(): Promise<boolean>;
   /**
    * Reads the subscription with its plan.
-   * @param tenantId Tenant to read.
    * @returns The current subscription.
    * @throws BillingError `BILLING.SUBSCRIPTION.NOT_FOUND` if the tenant has no subscription.
    */
-  abstract current(tenantId: string): Promise<CurrentSubscription>;
+  abstract current(): Promise<CurrentSubscription>;
   /**
    * Reads what the tenant's plan entitles it to.
-   * @param tenantId Tenant to read.
    * @returns The entitlements.
    * @throws BillingError `BILLING.SUBSCRIPTION.NOT_FOUND` if the tenant has no subscription.
    */
-  abstract entitlements(tenantId: string): Promise<Entitlements>;
+  abstract entitlements(): Promise<Entitlements>;
   /**
    * Closes the expired period. `undefined` if it was not due or if it was the trial, which is not invoiced.
    * @param tenantId Tenant whose period closes.
@@ -56,9 +53,8 @@ export abstract class SubscriptionsFacade {
   /**
    * Takes the subscription with `FOR UPDATE` inside the caller's transaction, to serialize the tenant's
    * charges. It goes before reading its invoices.
-   * @param tenantId Tenant of the subscription.
    */
-  abstract lock(tenantId: string): Promise<void>;
+  abstract lock(): Promise<void>;
   /**
    * A payment arrived: the past-due or suspended subscription becomes active again.
    * @param tenantId Tenant that paid.

@@ -1,4 +1,3 @@
-import { ShardScopes } from '@platform/persistence';
 import { Injectable } from '@nestjs/common';
 import { BillingErrorCode } from '@contracts/billing';
 import { Clock, IdGenerator } from '@platform/kernel';
@@ -25,7 +24,6 @@ import type { PaymentNotice, RecordedNotice } from '../payments.facade.js';
 export class RecordPaymentResultUseCase {
   constructor(
     private readonly attempts: PaymentAttempts,
-    private readonly shard: ShardScopes,
     private readonly ids: IdGenerator,
     private readonly clock: Clock,
   ) {}
@@ -38,31 +36,29 @@ export class RecordPaymentResultUseCase {
    *   `BILLING.INVOICE.INVALID_STATE` if the notice contradicts the result already recorded for its attempt or the
    *   attempt it would take is open on behalf of another charge.
    */
-  execute(notice: PaymentNotice): Promise<RecordedNotice> {
-    return this.shard.inTenantShard(notice.tenantId, async () => {
-      const repeated = await this.approvedWithReference(notice);
-      if (repeated !== undefined) {
-        return { attempt: repeated.attempt, unmatched: false };
-      }
-      const target = await this.targetOf(notice);
-      if (target !== undefined && OPEN_PAYMENT_STATUSES.has(target.status)) {
-        await this.attempts.resolve(target.id, notice.result);
-        return { attempt: target.attempt, unmatched: false };
-      }
-      if (target !== undefined && notice.attemptId !== undefined) {
-        return RecordPaymentResultUseCase.matching(target, notice);
-      }
-      if (
-        target !== undefined &&
-        RecordPaymentResultUseCase.anotherCharge(target, notice)
-      ) {
-        return this.recordUnmatched(notice, target.attempt + 1);
-      }
-      if (target !== undefined && target.status === notice.result.status) {
-        return { attempt: target.attempt, unmatched: false };
-      }
-      return this.recordUnmatched(notice, notice.nextAttempt);
-    });
+  async execute(notice: PaymentNotice): Promise<RecordedNotice> {
+    const repeated = await this.approvedWithReference(notice);
+    if (repeated !== undefined) {
+      return { attempt: repeated.attempt, unmatched: false };
+    }
+    const target = await this.targetOf(notice);
+    if (target !== undefined && OPEN_PAYMENT_STATUSES.has(target.status)) {
+      await this.attempts.resolve(target.id, notice.result);
+      return { attempt: target.attempt, unmatched: false };
+    }
+    if (target !== undefined && notice.attemptId !== undefined) {
+      return RecordPaymentResultUseCase.matching(target, notice);
+    }
+    if (
+      target !== undefined &&
+      RecordPaymentResultUseCase.anotherCharge(target, notice)
+    ) {
+      return this.recordUnmatched(notice, target.attempt + 1);
+    }
+    if (target !== undefined && target.status === notice.result.status) {
+      return { attempt: target.attempt, unmatched: false };
+    }
+    return this.recordUnmatched(notice, notice.nextAttempt);
   }
 
   private async targetOf(

@@ -5,8 +5,8 @@ import {
 } from '@contracts/billing';
 import { SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { SilentLogger } from '@platform/messaging/test-utils';
+import { TenantTestContext } from '@platform/persistence/test-utils';
 import { RecordingAlarmMetrics } from '@platform/observability/test-utils';
-import { UnroutedShardScopes } from '@platform/persistence/test-utils';
 import { CatalogPlans } from '../../../../__tests__/utils/catalog-plans.js';
 import { PaymentsHarness } from '../../../../__tests__/utils/payments-harness.js';
 import { SubscriptionsHarness } from '../../../../__tests__/utils/subscriptions-harness.js';
@@ -46,7 +46,6 @@ export class InvoicesHarness {
   readonly logger = new SilentLogger();
   readonly alarms = new RecordingAlarmMetrics();
   private readonly ids = new SequentialIdGenerator();
-  private readonly shard = UnroutedShardScopes.create();
 
   constructor(statuses: PaymentStatus[] = []) {
     this.payments = new ScriptedPayments(statuses);
@@ -96,7 +95,6 @@ export class InvoicesHarness {
       this.subscriptions,
       this.usage,
       this.bus,
-      this.shard,
       this.transactions,
       this.ids,
       this.clock,
@@ -110,7 +108,6 @@ export class InvoicesHarness {
       this.invoices,
       this.subscriptions,
       this.bus,
-      this.shard,
       this.transactions,
     );
   }
@@ -121,7 +118,6 @@ export class InvoicesHarness {
       this.invoices,
       payments,
       this.settle(),
-      this.shard,
       this.clock,
       this.logger,
     );
@@ -135,8 +131,8 @@ export class InvoicesHarness {
         this.issueInvoice(),
         new TenantInvoiceMaintenance(InvoicesHarness.TENANT, this.invoices),
         this.collect(payments),
+        new TenantTestContext(this.logger).fanOut,
         this.clock,
-        this.logger,
       ),
     );
   }
@@ -148,7 +144,6 @@ export class InvoicesHarness {
       this.paymentsModule.facade(),
       this.settle(),
       this.subscriptions,
-      this.shard,
       this.transactions,
       this.alarms,
       this.logger,

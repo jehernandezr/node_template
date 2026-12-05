@@ -1,4 +1,3 @@
-import { ShardScopes } from '@platform/persistence';
 import { Injectable } from '@nestjs/common';
 import {
   BillingErrorCode,
@@ -26,7 +25,6 @@ export class SettleInvoiceUseCase {
     private readonly invoices: InvoiceRepository,
     private readonly subscriptions: SubscriptionsFacade,
     private readonly bus: MessageBus,
-    private readonly shard: ShardScopes,
     private readonly transactions: TransactionManager,
   ) {}
 
@@ -108,16 +106,14 @@ export class SettleInvoiceUseCase {
     invoiceId: string,
     apply: (invoice: Invoice) => Promise<void>,
   ): Promise<InvoiceState> {
-    return this.shard.inTenantShard(tenantId, () =>
-      this.transactions.runInTransaction(async () => {
-        await this.subscriptions.lock(tenantId);
-        const invoice = await this.invoices.find(invoiceId);
-        if (invoice === undefined) {
-          throw new BillingError(BillingErrorCode.InvoiceNotFound);
-        }
-        await apply(invoice);
-        return invoice.snapshot();
-      }),
-    );
+    return this.transactions.runInTransaction(async () => {
+      await this.subscriptions.lock();
+      const invoice = await this.invoices.find(invoiceId);
+      if (invoice === undefined) {
+        throw new BillingError(BillingErrorCode.InvoiceNotFound);
+      }
+      await apply(invoice);
+      return invoice.snapshot();
+    });
   }
 }

@@ -1,5 +1,5 @@
-import type { ShardScope } from '@platform/persistence';
-import { UnroutedShardScopes } from '@platform/persistence/test-utils';
+import { SilentLogger } from '@platform/messaging/test-utils';
+import { TenantTestContext } from '@platform/persistence/test-utils';
 import { BillingErrorCode } from '@contracts/billing';
 import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
 import type { PaymentAttempt } from '../../../domain/payment-attempt.js';
@@ -15,10 +15,10 @@ const REQUESTED_AT = new Date('2026-12-01T00:05:00.000Z');
 
 class JobReservingFirstAttempts extends InMemoryPaymentAttempts {
   constructor(
-    scope: ShardScope,
+    tenant: TenantTestContext,
     private readonly reservedByJob: PaymentAttempt,
   ) {
-    super(scope);
+    super(tenant);
   }
 
   override async reserve(attempt: PaymentAttempt): Promise<boolean> {
@@ -30,14 +30,15 @@ class JobReservingFirstAttempts extends InMemoryPaymentAttempts {
 }
 
 class NoticeHarness {
-  readonly shards = new UnroutedShardScopes();
+  readonly tenant = new TenantTestContext(new SilentLogger());
   readonly attempts: InMemoryPaymentAttempts;
 
   constructor(
-    attemptsOf: (scope: ShardScope) => InMemoryPaymentAttempts = (scope) =>
-      new InMemoryPaymentAttempts(scope),
+    attemptsOf: (tenant: TenantTestContext) => InMemoryPaymentAttempts = (
+      tenant,
+    ) => new InMemoryPaymentAttempts(tenant),
   ) {
-    this.attempts = attemptsOf(this.shards.scope);
+    this.attempts = attemptsOf(this.tenant);
   }
 
   /**
@@ -45,11 +46,12 @@ class NoticeHarness {
    * @returns The use case under test.
    */
   get record(): RecordPaymentResultUseCase {
-    return new RecordPaymentResultUseCase(
-      this.attempts,
-      this.shards.scopes,
-      new SequentialIdGenerator(),
-      new FixedClock(REQUESTED_AT),
+    return this.tenant.delivered(
+      new RecordPaymentResultUseCase(
+        this.attempts,
+        new SequentialIdGenerator(),
+        new FixedClock(REQUESTED_AT),
+      ),
     );
   }
 
@@ -76,12 +78,12 @@ class NoticeHarness {
   }
 
   /**
-   * Runs `fn` in the shard of the tenant of the notices, as the use case does.
+   * Runs `fn` with the tenant of the notices, as the use case does.
    * @param fn Work on the attempts.
    * @returns What `fn` returns.
    */
   inTenant<T>(fn: () => Promise<T>): Promise<T> {
-    return this.shards.scopes.inTenantShard(TENANT, fn);
+    return this.tenant.run(TENANT, fn);
   }
 
   /**
@@ -221,8 +223,8 @@ describe('RecordPaymentResultUseCase', () => {
 
   it('refuses a notice without an attempt instead of resolving the attempt the job reserved meanwhile', async () => {
     const harness = new NoticeHarness(
-      (scope) =>
-        new JobReservingFirstAttempts(scope, {
+      (tenant) =>
+        new JobReservingFirstAttempts(tenant, {
           id: 'job',
           invoiceId: INVOICE,
           attempt: 2,
@@ -245,8 +247,8 @@ describe('RecordPaymentResultUseCase', () => {
 
   it('answers with the attempt another copy of the same notice recorded meanwhile', async () => {
     const harness = new NoticeHarness(
-      (scope) =>
-        new JobReservingFirstAttempts(scope, {
+      (tenant) =>
+        new JobReservingFirstAttempts(tenant, {
           id: 'copy',
           invoiceId: INVOICE,
           attempt: 2,

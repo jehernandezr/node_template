@@ -1,4 +1,3 @@
-import { ShardScopes } from '@platform/persistence';
 import { Injectable } from '@nestjs/common';
 import { BillingErrorCode } from '@contracts/billing';
 import { Clock, TransactionManager } from '@platform/kernel';
@@ -22,7 +21,6 @@ export class ChangePlanUseCase {
     private readonly plans: PlansFacade,
     private readonly usage: UsageFacade,
     private readonly events: SubscriptionEvents,
-    private readonly shard: ShardScopes,
     private readonly transactions: TransactionManager,
     private readonly clock: Clock,
   ) {}
@@ -36,34 +34,32 @@ export class ChangePlanUseCase {
    *   `BILLING.SUBSCRIPTION.NOT_CHANGEABLE` or `BILLING.PLAN.USAGE_EXCEEDS_LIMIT`.
    */
   execute(tenantId: string, planId: string): Promise<CurrentSubscription> {
-    return this.shard.inTenantShard(tenantId, () =>
-      this.transactions.runInTransaction(async () => {
-        await this.subscriptions.lock();
-        const subscription = await this.subscriptions.find();
-        if (subscription === undefined) {
-          throw new BillingError(BillingErrorCode.SubscriptionNotFound);
-        }
-        const current = subscription.snapshot();
-        const from = await this.plans.require(current.planId);
-        const to = await this.plans.require(planId);
-        await this.assertFits(tenantId, current, to);
-        const changed = subscription.changePlan(
-          from.snapshot(),
-          to.snapshot(),
-          BillingPeriod.dateOf(this.clock.now()),
+    return this.transactions.runInTransaction(async () => {
+      await this.subscriptions.lock();
+      const subscription = await this.subscriptions.find();
+      if (subscription === undefined) {
+        throw new BillingError(BillingErrorCode.SubscriptionNotFound);
+      }
+      const current = subscription.snapshot();
+      const from = await this.plans.require(current.planId);
+      const to = await this.plans.require(planId);
+      await this.assertFits(tenantId, current, to);
+      const changed = subscription.changePlan(
+        from.snapshot(),
+        to.snapshot(),
+        BillingPeriod.dateOf(this.clock.now()),
+      );
+      if (changed) {
+        await this.subscriptions.update(subscription);
+        await this.events.planChanged(
+          tenantId,
+          subscription,
+          current.planId,
+          to,
         );
-        if (changed) {
-          await this.subscriptions.update(subscription);
-          await this.events.planChanged(
-            tenantId,
-            subscription,
-            current.planId,
-            to,
-          );
-        }
-        return { subscription: subscription.snapshot(), plan: to };
-      }),
-    );
+      }
+      return { subscription: subscription.snapshot(), plan: to };
+    });
   }
 
   private async assertFits(

@@ -1,6 +1,6 @@
+import { TenantFanOut } from '@platform/persistence';
 import { Injectable } from '@nestjs/common';
 import { Clock, type JobContext } from '@platform/kernel';
-import { LoggerPort } from '@platform/observability';
 import {
   BillingPeriod,
   SubscriptionsFacade,
@@ -23,8 +23,8 @@ export class CloseInvoicePeriodsUseCase {
     private readonly issue: IssueInvoiceUseCase,
     private readonly invoices: InvoiceMaintenance,
     private readonly collect: CollectInvoiceUseCase,
+    private readonly fanOut: TenantFanOut,
     private readonly clock: Clock,
-    private readonly logger: LoggerPort,
   ) {}
 
   /**
@@ -39,31 +39,30 @@ export class CloseInvoicePeriodsUseCase {
 
   private async closeDuePeriods(context: JobContext): Promise<void> {
     const today = BillingPeriod.dateOf(this.clock.now());
-    for (const tenantId of await this.subscriptions.dueForClosing(today)) {
-      context.signal.throwIfAborted();
-      try {
+    await this.fanOut.each(
+      await this.subscriptions.dueForClosing(today),
+      (tenantId) => tenantId,
+      async (tenantId) => {
         await this.issue.execute(tenantId, today);
-      } catch (error) {
-        this.logger.error('invoice period not closed', { tenantId, error });
-        context.itemFailed?.();
-      }
-    }
+      },
+      context,
+      { message: 'invoice period not closed' },
+    );
   }
 
   private async collectDueInvoices(context: JobContext): Promise<void> {
     const due = await this.invoices.dueForCollection(this.clock.now());
-    for (const { tenantId, invoiceId } of due) {
-      context.signal.throwIfAborted();
-      try {
-        await this.collect.execute(tenantId, invoiceId);
-      } catch (error) {
-        this.logger.error('invoice not collected', {
-          tenantId,
-          invoiceId,
-          error,
-        });
-        context.itemFailed?.();
-      }
-    }
+    await this.fanOut.each(
+      due,
+      (invoice) => invoice.tenantId,
+      async (invoice) => {
+        await this.collect.execute(invoice.tenantId, invoice.invoiceId);
+      },
+      context,
+      {
+        message: 'invoice not collected',
+        detailsOf: (invoice) => ({ invoiceId: invoice.invoiceId }),
+      },
+    );
   }
 }

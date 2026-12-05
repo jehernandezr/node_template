@@ -22,14 +22,11 @@ export class SubscriptionsController {
 
   /**
    * Reads the subscription of the actor's tenant.
-   * @param actor Signed-in actor; its tenant is read.
    * @returns The subscription.
    */
   @Endpoint(GetSubscriptionRoute)
-  async get(@CurrentActor() actor: Actor | undefined): Promise<Subscription> {
-    return SubscriptionViews.of(
-      await this.subscriptions.current(ActingMember.of(actor).tenantId),
-    );
+  async get(): Promise<Subscription> {
+    return SubscriptionViews.of(await this.subscriptions.current());
   }
 
   /**

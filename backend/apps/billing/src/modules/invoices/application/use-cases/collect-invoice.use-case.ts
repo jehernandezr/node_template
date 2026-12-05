@@ -1,4 +1,3 @@
-import { ShardScopes } from '@platform/persistence';
 import { Injectable } from '@nestjs/common';
 import { Clock } from '@platform/kernel';
 import { LoggerPort } from '@platform/observability';
@@ -18,7 +17,6 @@ export class CollectInvoiceUseCase {
     private readonly invoices: InvoiceRepository,
     private readonly payments: PaymentsFacade,
     private readonly settle: SettleInvoiceUseCase,
-    private readonly shard: ShardScopes,
     private readonly clock: Clock,
     private readonly logger: LoggerPort,
   ) {}
@@ -29,9 +27,7 @@ export class CollectInvoiceUseCase {
    * @param invoiceId Invoice to charge.
    */
   async execute(tenantId: string, invoiceId: string): Promise<void> {
-    const invoice = await this.shard.inTenantShard(tenantId, () =>
-      this.invoices.find(invoiceId),
-    );
+    const invoice = await this.invoices.find(invoiceId);
     if (
       invoice === undefined ||
       !invoice.isDueForCollection(this.clock.now())

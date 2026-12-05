@@ -8,7 +8,6 @@ import {
   InMemoryTransactionManager,
   RecordingMessageBus,
 } from '@platform/messaging/test-utils';
-import { UnroutedShardScopes } from '@platform/persistence/test-utils';
 import { BillingSettings } from '../../billing.settings.js';
 import { BillingPeriod } from '../../modules/subscriptions/domain/billing-period.js';
 import { Subscription } from '../../modules/subscriptions/domain/subscription.js';
@@ -37,7 +36,6 @@ export class SubscriptionsHarness {
   readonly transactions = new InMemoryTransactionManager();
   readonly bus = new RecordingMessageBus(this.transactions);
   private readonly events = new SubscriptionEvents(this.bus, this.clock);
-  private readonly shard = UnroutedShardScopes.create();
   readonly settings: BillingSettings;
 
   constructor() {
@@ -59,7 +57,6 @@ export class SubscriptionsHarness {
       this.subscriptions,
       this.plans,
       this.events,
-      this.shard,
       this.transactions,
       new SequentialIdGenerator(),
       this.clock,
@@ -74,7 +71,6 @@ export class SubscriptionsHarness {
       this.plans,
       this.usage,
       this.events,
-      this.shard,
       this.transactions,
       this.clock,
     );
@@ -86,7 +82,6 @@ export class SubscriptionsHarness {
       this.subscriptions,
       this.plans,
       this.events,
-      this.shard,
       this.transactions,
       this.clock,
       this.settings,
@@ -98,7 +93,6 @@ export class SubscriptionsHarness {
     return new CloseSubscriptionPeriodUseCase(
       this.subscriptions,
       this.plans,
-      this.shard,
       this.transactions,
     );
   }
@@ -115,7 +109,6 @@ export class SubscriptionsHarness {
       this.open(),
       this.closing(),
       this.standing(),
-      this.shard,
     );
   }
 

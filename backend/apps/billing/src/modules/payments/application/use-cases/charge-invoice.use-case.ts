@@ -1,4 +1,3 @@
-import { ShardScopes } from '@platform/persistence';
 import { Injectable } from '@nestjs/common';
 import { Clock, IdGenerator } from '@platform/kernel';
 import type { PaymentAttempt } from '../../domain/payment-attempt.js';
@@ -24,7 +23,6 @@ export class ChargeInvoiceUseCase {
   constructor(
     private readonly provider: PaymentProvider,
     private readonly attempts: PaymentAttempts,
-    private readonly shard: ShardScopes,
     private readonly ids: IdGenerator,
     private readonly clock: Clock,
   ) {}
@@ -37,8 +35,9 @@ export class ChargeInvoiceUseCase {
    *   its result.
    */
   async execute(request: ChargeRequest): Promise<PaymentResult> {
-    const existing = await this.shard.inTenantShard(request.tenantId, () =>
-      this.attempts.find(request.invoiceId, request.attempt),
+    const existing = await this.attempts.find(
+      request.invoiceId,
+      request.attempt,
     );
     if (existing === undefined) {
       return this.chargeNew(request);
@@ -57,9 +56,7 @@ export class ChargeInvoiceUseCase {
       status: PaymentStatus.Requested,
       requestedAt: this.clock.now(),
     };
-    const reserved = await this.shard.inTenantShard(request.tenantId, () =>
-      this.attempts.reserve(attempt),
-    );
+    const reserved = await this.attempts.reserve(attempt);
     if (!reserved) {
       return { status: PaymentStatus.Requested };
     }
@@ -96,8 +93,6 @@ export class ChargeInvoiceUseCase {
     attemptId: string,
     result: PaymentResult,
   ): Promise<void> {
-    return this.shard.inTenantShard(tenantId, () =>
-      this.attempts.resolve(attemptId, result),
-    );
+    return this.attempts.resolve(attemptId, result);
   }
 }
