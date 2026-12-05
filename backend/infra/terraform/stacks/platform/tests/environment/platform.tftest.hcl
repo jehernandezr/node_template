@@ -76,4 +76,9 @@ run "plans_with_the_environment_values" {
     condition     = !var.compute_enabled || ((output.api_alb.tls_server_name != null) == contains(["staging", "prod"], var.environment) && length(aws_acm_certificate_validation.internal) == (contains(["staging", "prod"], var.environment) ? 2 : 0))
     error_message = "Staging and prod issue a certificate for the internal API ALB and the OpenObserve ALB, and API Gateway verifies the API one; dev stays on plain HTTP inside the VPC (ADR 0045)."
   }
+
+  assert {
+    condition     = length(module.smoke_inbox) == (var.environment != "prod" && var.ses_domain != null && (var.route53_zone_id != null || var.compute_enabled) ? 1 : 0)
+    error_message = "Every environment but prod with an SES domain has the deploy smoke test inbox, and prod never has one (ADR 0043)."
+  }
 }

@@ -88,6 +88,50 @@ run "dev_always_has_the_internal_api_alb" {
   }
 }
 
+run "dev_has_the_smoke_inbox" {
+  command = plan
+
+  variables {
+    environment = "dev"
+    alarm_email = "alarms@deploy.test"
+    ses_domain  = "dev.example.test"
+  }
+
+  assert {
+    condition     = length(module.smoke_inbox) == 1 && output.smoke_email_domain == "smoke-inbox.dev.example.test"
+    error_message = "Outside prod, the deploy smoke tests get a test inbox on smoke-inbox.<ses_domain> (ADR 0043)."
+  }
+}
+
+run "prod_has_no_smoke_inbox" {
+  command = plan
+
+  variables {
+    environment = "prod"
+    alarm_email = "alarms@deploy.test"
+    ses_domain  = "example.test"
+  }
+
+  assert {
+    condition     = length(module.smoke_inbox) == 0 && output.smoke_inbox_queue_url == null && output.smoke_email_domain == null
+    error_message = "prod never receives test mail: it has no smoke inbox (ADR 0043)."
+  }
+}
+
+run "no_smoke_inbox_without_ses_domain" {
+  command = plan
+
+  variables {
+    environment = "dev"
+    alarm_email = "alarms@deploy.test"
+  }
+
+  assert {
+    condition     = length(module.smoke_inbox) == 0 && output.smoke_inbox_queue_url == null
+    error_message = "Without ses_domain there is no domain to receive the test mail."
+  }
+}
+
 run "prod_rejects_example_alarm_email" {
   command = plan
 

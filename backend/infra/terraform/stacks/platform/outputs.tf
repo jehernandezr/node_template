@@ -89,6 +89,16 @@ output "ses_dns_records" {
   value       = try(module.ses[0].dns_records, null)
 }
 
+output "smoke_inbox_queue_url" {
+  description = "Queue of the deploy smoke test inbox, which the pipeline passes to the suite as SMOKE_INBOX_QUEUE_URL. Null in prod and without ses_domain."
+  value       = try(module.smoke_inbox[0].queue_url, null)
+}
+
+output "smoke_email_domain" {
+  description = "Domain of the deploy smoke test inbox, which the pipeline passes to the suite as SMOKE_EMAIL_DOMAIN. Null in prod and without ses_domain."
+  value       = try(module.smoke_inbox[0].domain, null)
+}
+
 output "internal_service_urls" {
   description = "Base URL of the internal API of each service, https on its VPC Lattice name (ADR 0040). service-base builds INTERNAL_API_BASE_URLS from the entries of its callees. Empty without compute."
   value       = { for service, lattice in aws_vpclattice_service.internal : service => "https://${lattice.dns_entry[0].domain_name}" }

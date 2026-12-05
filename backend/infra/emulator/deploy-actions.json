@@ -988,6 +988,38 @@
       ],
       "reason": "Terraform asks the Serverless Application Repository for a change set of the AWS rotation application, which CloudFormation creates and executes with the caller's credentials: the function and its role, which the boundary admits only through CloudFormation and only from the AWS rotation applications. No call creates or updates a stack directly."
     },
+    "aws_ses_active_receipt_rule_set": {
+      "actions": [
+        "ses:DescribeActiveReceiptRuleSet",
+        "ses:SetActiveReceiptRuleSet"
+      ],
+      "reason": "Set, read and clear the active receipt rule set of the account."
+    },
+    "aws_ses_domain_identity": {
+      "actions": [
+        "ses:DeleteIdentity",
+        "ses:GetIdentityVerificationAttributes",
+        "ses:VerifyDomainIdentity"
+      ],
+      "reason": "Create, read and delete of the receiving domain identity."
+    },
+    "aws_ses_receipt_rule": {
+      "actions": [
+        "ses:CreateReceiptRule",
+        "ses:DeleteReceiptRule",
+        "ses:DescribeReceiptRule",
+        "ses:UpdateReceiptRule"
+      ],
+      "reason": "Create, read, update and delete of the receipt rule."
+    },
+    "aws_ses_receipt_rule_set": {
+      "actions": [
+        "ses:CreateReceiptRuleSet",
+        "ses:DeleteReceiptRuleSet",
+        "ses:DescribeReceiptRuleSet"
+      ],
+      "reason": "Create, read and delete of the receipt rule set."
+    },
     "aws_sesv2_configuration_set": {
       "actions": [
         "ses:CreateConfigurationSet",

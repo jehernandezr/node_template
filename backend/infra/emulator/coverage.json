@@ -314,6 +314,26 @@
       "reason": "No emulator serves the Serverless Application Repository that provides the rotation function.",
       "override": "modules/rds-postgres/emulator_override.tf"
     },
+    "aws_ses_active_receipt_rule_set": {
+      "coverage": "skipped",
+      "reason": "No emulator delivers received mail to a receipt rule, and these SES v1 resources only serve receiving; the inbox topic, queue, key, subscription and MX record are still applied.",
+      "override": "modules/smoke-inbox/emulator_override.tf"
+    },
+    "aws_ses_domain_identity": {
+      "coverage": "skipped",
+      "reason": "No emulator delivers received mail to a receipt rule, and these SES v1 resources only serve receiving; the inbox topic, queue, key, subscription and MX record are still applied.",
+      "override": "modules/smoke-inbox/emulator_override.tf"
+    },
+    "aws_ses_receipt_rule": {
+      "coverage": "skipped",
+      "reason": "No emulator delivers received mail to a receipt rule, and these SES v1 resources only serve receiving; the inbox topic, queue, key, subscription and MX record are still applied.",
+      "override": "modules/smoke-inbox/emulator_override.tf"
+    },
+    "aws_ses_receipt_rule_set": {
+      "coverage": "skipped",
+      "reason": "No emulator delivers received mail to a receipt rule, and these SES v1 resources only serve receiving; the inbox topic, queue, key, subscription and MX record are still applied.",
+      "override": "modules/smoke-inbox/emulator_override.tf"
+    },
     "aws_sesv2_configuration_set": {
       "coverage": "skipped",
       "reason": "Moto answers GetConfigurationSet with a body the provider cannot read.",
