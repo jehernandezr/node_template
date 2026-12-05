@@ -1421,13 +1421,13 @@ The `terraform` job in `ci.yml` runs when `backend/infra/**` changes: `terraform
 
 The `global` stack creates five roles that GitHub assumes through OIDC, each trusted for one GitHub environment and one workflow, all under one permission boundary:
 
-| Role            | Trusted for                                     | May                                                                                     |
-| --------------- | ----------------------------------------------- | --------------------------------------------------------------------------------------- |
-| Deploy          | The `<env>` environment, `deploy.yml` on `main` | Build, promote, plan and apply the stacks, run the one-off tasks, write `SMOKE_ACCOUNT` |
-| Read-only plan  | `<env>-plan`, `deploy.yml` on `main`            | Read the states and plan the preview                                                    |
-| PR plan (`dev`) | Pull requests, `plan-pr.yml`                    | Read and plan, without the states that hold X-Origin-Verify                             |
-| `publish`       | Its GitHub environment, `mobile-release.yml`    | Upload the mobile builds to the artifacts bucket                                        |
-| `web`           | Its GitHub environment, `publish-web.yml`       | Write the web bucket and invalidate its distribution                                    |
+| Role            | Trusted for                                     | May                                                                                   |
+| --------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------- |
+| Deploy          | The `<env>` environment, `deploy.yml` on `main` | Build, promote, plan and apply the stacks, run the one-off tasks, read the test inbox |
+| Read-only plan  | `<env>-plan`, `deploy.yml` on `main`            | Read the states and plan the preview                                                  |
+| PR plan (`dev`) | Pull requests, `plan-pr.yml`                    | Read and plan, without the states that hold X-Origin-Verify                           |
+| `publish`       | Its GitHub environment, `mobile-release.yml`    | Upload the mobile builds to the artifacts bucket                                      |
+| `web`           | Its GitHub environment, `publish-web.yml`       | Write the web bucket and invalidate its distribution                                  |
 
 The boundary denies a role changing its own trust or boundary, so those change from an admin session, like the first `global` apply. **Planned, not built ([C2](plan/f12-infra-and-deployment.md#correction-cycles-2026-11-29-verdict)).** Today the deploy role reaches only the state, ECR and the artifacts unless `deploy_policy_arns` lists more, and a role it creates need not carry the boundary. `global` will create the deploy policy itself, limited to the environment `name_prefix` and sized from the AWS actions the simulated deploy records; the boundary will bind every role the deploy creates and limit `iam:PassRole` to the prefix; `publish` and `web` will be pinned to `main` and the `mobile-v*` tags. A real deploy waits for it.
 
@@ -1527,7 +1527,8 @@ It runs on every PR, every push to `main` and on Mondays at 06:00 UTC:
 
 - Each service brings integration tests that start the complete app over HTTP with real PostgreSQL and Valkey (`src/__tests__/*-routes.int-spec.ts`), and identity walks a per-route access matrix. The only end-to-end suite is `backend/e2e/platform-flow`.
 - `backend/e2e/platform-flow` (`pnpm nx run platform-flow:e2e`) starts the five services in one process, joined by an in-memory bus, and walks through tenant onboarding, tasks, notices, reports, invoice and tenant move, without simulating any platform step ([ADR 0035](adr/0035-end-to-end-platform-flow.md)).
-- `backend/e2e/deploy-smoke` is the HTTP-only suite each deploy runs against the public API with the smoke account ([ADR 0043](adr/0043-deploy-migrations-and-rollback.md)). `pnpm nx run deploy-smoke:local` runs it twice against the five service images on `backend/infra/local/smoke.compose.yml`; the CI job `local-smoke` does the same.
+- `backend/e2e/deploy-smoke` is the HTTP-only suite each deploy outside `prod` runs against the public API: it signs up a new account and reads its emails from the SES test inbox of the `platform` stack ([ADR 0043](adr/0043-deploy-migrations-and-rollback.md)). `pnpm nx run deploy-smoke:local` runs it twice against the five service images on `backend/infra/local/smoke.compose.yml`, reading the emails from Mailpit; the CI job `local-smoke` does the same.
+- `backend/infra/scripts` holds what a real deploy runs; `backend/infra/rehearsal` holds the artifact smoke, the local smoke, the emulator, the simulated deploy and the staging rehearsal, which the pipeline never imports (a test fails when it does).
 
 Load tests with k6 against staging are left for after F12.
 

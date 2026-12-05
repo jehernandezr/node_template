@@ -94,7 +94,6 @@
       "IDENTITY_PLATFORM_TENANT_ID": "required",
       "IDENTITY_REGION": "required",
       "IDENTITY_SIGNING_KEYS": "required",
-      "IDENTITY_SMOKE_ACCOUNT": "optional",
       "IDENTITY_TOKEN_PEPPER": "required",
       "INTERNAL_API_AUTH": "optional",
       "INTERNAL_API_BASE_URLS": "optional",

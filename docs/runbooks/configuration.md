@@ -112,7 +112,6 @@ Sources: `service-base` is the shared environment of the service or the environm
 | `IDENTITY_PLATFORM_TENANT_ID` | required | service-base | all | dev, staging, prod |
 | `IDENTITY_REGION` | required | service-base | all | dev, staging, prod |
 | `IDENTITY_SIGNING_KEYS` | required | service-base secret | all | dev, staging, prod |
-| `IDENTITY_SMOKE_ACCOUNT` | optional | service-base secret | one-off | dev, staging |
 | `IDENTITY_TOKEN_PEPPER` | required | service-base secret | all | dev, staging, prod |
 | `INTERNAL_API_AUTH` | optional | service-base | all | dev, staging, prod |
 | `INTERNAL_API_BASE_URLS` | optional | service-base | all | dev, staging, prod |

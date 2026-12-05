@@ -34,7 +34,3 @@ The `platform` stack writes the root password and the OTLP headers built from it
 ## X-Origin-Verify
 
 The `platform` stack owns it, CloudFront sends it from the `edge` stack, and the real-time listener rule of each `service` stack with `realtime` requires it. Bump `origin_verify_secret_version`, apply `platform`, apply the `service` stacks with `realtime`, wait at least 5 minutes and apply `edge`: the previous value moves to `AWSPREVIOUS`, the authorizer and the real-time listener rules accept both, and the authorizer reloads the secret every 5 minutes. Do not rotate again before applying `edge`.
-
-## Smoke account
-
-Outside `prod`, the deploy job writes fresh credentials to identity's `SMOKE_ACCOUNT` secret before every `seed` ([ADR 0043](../adr/0043-deploy-migrations-and-rollback.md)), so it rotates on every deploy. Its resource policy lets only the deploy role write it, delete it or change that policy, and only the deploy role and the execution role of the seed task read it. `prod` has no smoke account.

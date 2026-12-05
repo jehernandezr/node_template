@@ -8,7 +8,7 @@ The drill never touches the running instance: it creates `<name_prefix>-postgres
 
 1. A session with the admin profile of the account (`aws sso login --profile staging-admin`, then `export AWS_PROFILE=staging-admin`) and the region of the environment in `AWS_REGION`.
 2. The names of the environment: `name_prefix` from `environments/staging/common.tfvars`, so the instance is `<name_prefix>-postgres`, and the shard to restore, for example `tasks_shard_0` (the `service_databases` output of the `data` stack lists every shard).
-3. A marker to recover. Write a row you will look for in the restore, through the API (a task created with the smoke account, for example), and note its id and the UTC time right after it was written. The restore time `T` is that time plus one minute.
+3. A marker to recover. Write a row you will look for in the restore, through the API (a task created by an account you sign up, for example), and note its id and the UTC time right after it was written. The restore time `T` is that time plus one minute.
 4. The latest restorable time is later than `T`:
 
    ```bash
