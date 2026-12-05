@@ -73,8 +73,6 @@ function buildProvider(
   const resolver = new ShardResolver(layer.router, sources);
   const transactions = new TypeOrmTransactionManager(
     resolver,
-    layer.features,
-    FEATURE,
     layer.context,
     layer.logger,
   );
@@ -170,7 +168,7 @@ describe('EntityManagerProvider', () => {
           { feature: FEATURE, intent: ManagerIntent.Read },
           (found) => Promise.resolve(found),
         );
-        return manager === uow.manager;
+        return manager === uow.session?.runner.manager;
       });
 
       expect(sameManager).toBe(true);
@@ -178,21 +176,25 @@ describe('EntityManagerProvider', () => {
     });
   });
 
-  describe('for a read with a scope of another tenant inside a transaction', () => {
+  describe('for a read with a scope of another tenant inside a transaction bound to the context tenant', () => {
     it('rejects with CROSS_SHARD_TX', async () => {
       const { provider, transactions } = buildProvider(layer);
 
       await expect(
-        transactions.runInTransaction(() =>
-          layer.scope.run(
+        transactions.runInTransaction(async () => {
+          await provider.run(
+            { feature: FEATURE, intent: ManagerIntent.Read },
+            () => Promise.resolve(),
+          );
+          await layer.scope.run(
             { tenantId: TENANT_B, keyKind: ShardKey.Tenant },
             () =>
               provider.run(
                 { feature: FEATURE, intent: ManagerIntent.Read },
                 () => Promise.resolve(),
               ),
-          ),
-        ),
+          );
+        }),
       ).rejects.toMatchObject({
         code: ShardingErrorCode.CrossShardTransaction,
       });

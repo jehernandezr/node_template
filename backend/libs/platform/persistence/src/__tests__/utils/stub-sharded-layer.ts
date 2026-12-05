@@ -3,7 +3,7 @@ import { SystemClock } from '@platform/kernel';
 import { ActorType } from '@platform/observability';
 import { InMemoryMetrics } from '@platform/observability/test-utils';
 import { FixedClock } from '@platform/kernel/test-utils';
-import { ShardKey, ShardRouter } from '@platform/sharding';
+import { ShardRouter } from '@platform/sharding';
 import {
   InMemoryDirectoryStore,
   PlacementBuilder,
@@ -15,7 +15,6 @@ import { ShardResolver } from '../../shard-resolver.js';
 import { ShardScope } from '../../shard-scope.js';
 import { EntityManagerProvider } from '../../entity-manager-provider.js';
 import { FeatureShardTargets } from '../../feature-shard-targets.js';
-import { PersistenceFeature } from '../../persistence-feature.js';
 import { ReplicaRunners } from '../../replica-runners.js';
 import { TypeOrmTransactionManager } from '../../typeorm-transaction-manager.js';
 import { FakeDataSourceFactory } from './fake-data-source-factory.js';
@@ -96,8 +95,6 @@ export class StubShardedLayer {
     this.resolver = new ShardResolver(this.router, this.sources);
     this.transactions = new TypeOrmTransactionManager(
       this.resolver,
-      this.features,
-      new PersistenceFeature({ key: ShardKey.Tenant }),
       this.context,
       this.logger,
     );

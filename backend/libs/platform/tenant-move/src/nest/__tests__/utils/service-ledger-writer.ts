@@ -1,9 +1,11 @@
 import type { INestApplicationContext } from '@nestjs/common';
-import { TransactionManager } from '@platform/kernel';
 import { ActorType, RequestContextStore } from '@platform/observability';
-import { ShardScope, type TypeOrmUnitOfWork } from '@platform/persistence';
 import {
-  ShardKey,
+  EntityManagerProvider,
+  ManagerIntent,
+  ShardTargets,
+} from '@platform/persistence';
+import {
   ShardingError,
   ShardingErrorCode,
   WrongRegionError,
@@ -61,11 +63,7 @@ export class ServiceLedgerWriter {
 
   private write(id: string, total: string): Promise<unknown> {
     const requests = this.current.get(RequestContextStore);
-    const transactions =
-      this.current.get<TransactionManager<TypeOrmUnitOfWork>>(
-        TransactionManager,
-      );
-    const scope = this.current.get(ShardScope);
+    const provider = this.current.get(EntityManagerProvider);
     return requests.run(
       {
         tenantId: this.tenantId,
@@ -73,14 +71,17 @@ export class ServiceLedgerWriter {
         actorType: ActorType.System,
       },
       () =>
-        scope.run({ tenantId: this.tenantId, keyKind: ShardKey.Tenant }, () =>
-          transactions.runInTransaction((uow) =>
-            uow.manager.query(
+        provider.run(
+          {
+            target: ShardTargets.tenant(this.tenantId),
+            intent: ManagerIntent.Write,
+          },
+          (manager) =>
+            manager.query(
               `INSERT INTO ledgers (id, tenant_id, name, total, updated_at) VALUES ($1, $2, $3, $4, clock_timestamp())
                ON CONFLICT (id) DO UPDATE SET total = EXCLUDED.total, version = ledgers.version + 1, updated_at = clock_timestamp()`,
               [id, this.tenantId, `ledger ${id}`, total],
             ),
-          ),
         ),
     );
   }

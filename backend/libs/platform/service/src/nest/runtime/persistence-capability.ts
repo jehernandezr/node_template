@@ -13,7 +13,6 @@ import {
 import type { ConfigEnv } from '@platform/config';
 import { ConfigModule } from '@platform/config/nest';
 import { PersistenceModule } from '@platform/persistence/nest';
-import { ShardKey } from '@platform/sharding';
 import { ShardingModule } from '@platform/sharding/nest';
 import { InvalidServiceDefinitionError } from '../../errors/invalid-service-definition.error.js';
 import {
@@ -62,9 +61,6 @@ export class PersistenceCapability {
       PersistenceModule.forRoot({
         shard: sets.shard,
         catalog: sets.catalog,
-        defaultSharding: {
-          key: this.definition.sharding?.defaultKey ?? ShardKey.Tenant,
-        },
         requireScope: this.definition.sharding?.requireScope ?? false,
         shardLister: DirectoryShardLister,
         tenantMoves: true,

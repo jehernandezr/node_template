@@ -27,13 +27,15 @@ import { RequestPersistenceContextProvider } from '../../context/request-persist
 import { PersistenceError } from '../../errors/persistence-error.js';
 import { EntityManagerProvider } from '../../entity-manager-provider.js';
 import { EntityRegistry } from '../../entity-registry.js';
+import { ManagerIntent } from '../../model/manager-intent.enum.js';
+import { ShardTargets } from '../../shard-targets.js';
 import { FeatureShardTargets } from '../../feature-shard-targets.js';
 import { DatabaseAuth } from '../../model/database-auth.enum.js';
 import type { DatabaseSetDefinition } from '../../model/database-set-definition.js';
 import type { InstanceEndpoints } from '../../model/instance-endpoints.js';
 import { OptimisticWriter } from '../../optimistic-writer.js';
 import { PasswordDatabaseTokenProvider } from '../../password-database-token-provider.js';
-import { PersistenceFeature } from '../../persistence-feature.js';
+import type { PersistenceFeature } from '../../persistence-feature.js';
 import { PostgresDataSourceFactory } from '../../postgres-data-source-factory.js';
 import { InstanceEndpointResolver } from '../../ports/instance-endpoint-resolver.js';
 import { RepositoryKit } from '../../repository-kit.js';
@@ -44,6 +46,7 @@ import { ShardScope } from '../../shard-scope.js';
 import { ShardedMigrationRunner } from '../../sharded-migration-runner.js';
 import type { TenantWriteFence } from '../../tenant-write-fence.js';
 import { TypeOrmTransactionManager } from '../../typeorm-transaction-manager.js';
+import type { EntityManager } from 'typeorm';
 import { StaticShardLister } from './static-shard-lister.js';
 import { RecordingLogger } from './recording-logger.js';
 import { TestDatabaseServer } from './test-database-server.js';
@@ -234,11 +237,25 @@ export class ShardedTestDatabase {
     this.requireStarted();
     return new TypeOrmTransactionManager(
       this.resolver,
-      this.features,
-      new PersistenceFeature({ key: ShardKey.Tenant }),
       this.contextProvider,
       new RecordingLogger(),
       fence,
+    );
+  }
+
+  /**
+   * The manager of the open transaction for a write of the tenant, binding the transaction on its first statement.
+   * @param tenantId Tenant of the statement.
+   * @param transactions Transaction manager that opened the transaction.
+   * @returns The manager of the transaction's session.
+   */
+  managerFor(
+    tenantId: string,
+    transactions: TypeOrmTransactionManager = this.transactions,
+  ): Promise<EntityManager> {
+    return transactions.managerFor(
+      ShardTargets.tenant(tenantId),
+      ManagerIntent.Write,
     );
   }
 
@@ -349,8 +366,6 @@ export class ShardedTestDatabase {
     );
     this.transactions = new TypeOrmTransactionManager(
       this.resolver,
-      this.features,
-      new PersistenceFeature({ key: ShardKey.Tenant }),
       this.contextProvider,
       new RecordingLogger(),
       this.options.fence,

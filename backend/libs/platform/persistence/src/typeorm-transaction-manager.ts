@@ -1,23 +1,29 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
-import { TransactionManager, type TransactionHook } from '@platform/kernel';
+import {
+  TransactionManager,
+  type TransactionHook,
+  type TransactionOptions,
+} from '@platform/kernel';
 import type { LoggerPort } from '@platform/observability';
 import { ShardAccess, TransactionShardGuard } from '@platform/sharding';
-import type { QueryRunner } from 'typeorm';
+import type { EntityManager, QueryRunner } from 'typeorm';
 import type { PersistenceContextProvider } from './context/persistence-context-provider.js';
+import { PersistenceError } from './errors/persistence-error.js';
+import { PersistenceErrorCode } from './errors/persistence-error-code.enum.js';
 import { PersistenceErrorTranslator } from './errors/persistence-error-translator.js';
 import { SessionSetting } from './enums.js';
-import type { FeatureShardTargets } from './feature-shard-targets.js';
-import type { ShardHandle } from './model/shard-handle.js';
+import { ManagerIntent } from './model/manager-intent.enum.js';
 import type { ShardTarget } from './model/shard-target.js';
-import type { ShardedTransactionOptions } from './model/sharded-transaction-options.js';
-import type { PersistenceFeature } from './persistence-feature.js';
+import type { TransactionSession } from './model/transaction-session.js';
 import type { ShardResolver } from './shard-resolver.js';
+import { ShardTargets } from './shard-targets.js';
 import type { TenantWriteFence } from './tenant-write-fence.js';
 import { TypeOrmUnitOfWork } from './typeorm-unit-of-work.js';
 
 /**
- * Implements the kernel `TransactionManager` port with a `QueryRunner` of the resolved shard.
- * A transaction lives on a single shard: each one opens its `TransactionShardGuard` from `@platform/sharding`.
+ * Implements the kernel `TransactionManager` port with a `QueryRunner` on one shard. A transaction opens nothing until
+ * its first statement, which binds it to the shard of its target: every later statement must land on the same shard,
+ * checked by the `TransactionShardGuard` from `@platform/sharding` that wraps each transaction.
  */
 export class TypeOrmTransactionManager extends TransactionManager<TypeOrmUnitOfWork> {
   private static readonly COMMIT_HOOK_FAILED =
@@ -32,13 +38,12 @@ export class TypeOrmTransactionManager extends TransactionManager<TypeOrmUnitOfW
   private readonly storage = new AsyncLocalStorage<TypeOrmUnitOfWork>();
 
   /**
+   * @param context Actor and trace the session sets for the audit.
    * @param fence Tenant relocation barrier. Without it writes do not check it, as in databases that do not
    *   have `tenant_write_fences`.
    */
   constructor(
     private readonly resolver: ShardResolver,
-    private readonly features: FeatureShardTargets,
-    private readonly defaultFeature: PersistenceFeature,
     private readonly context: PersistenceContextProvider,
     private readonly logger: LoggerPort,
     private readonly fence?: TenantWriteFence,
@@ -47,27 +52,18 @@ export class TypeOrmTransactionManager extends TransactionManager<TypeOrmUnitOfW
   }
 
   /**
-   * Joins the open transaction: the outer one's options take precedence. A nested write of the tenant the open
-   * transaction was admitted for does not wait for its write gate: it already holds the tenant fence lock, and a move
-   * that closed the gate waits for that lock.
+   * Joins the open transaction: the outer one's options take precedence. A new transaction binds to a shard only when
+   * its first statement runs; one that runs none commits nothing and still runs its hooks.
    */
   override async runInTransaction<T>(
     fn: (uow: TypeOrmUnitOfWork) => Promise<T>,
-    options?: ShardedTransactionOptions,
+    options?: TransactionOptions,
   ): Promise<T> {
-    const access =
-      options?.readOnly === true ? ShardAccess.Read : ShardAccess.Write;
     const existing = this.current();
     if (existing !== undefined) {
-      const shard = await this.joinedShard(existing, access, options);
-      TransactionShardGuard.current()?.touch(shard);
       return fn(existing);
     }
-    const handle = await this.resolver.resolve({
-      target: this.targetOf(options),
-      access,
-    });
-    return TransactionShardGuard.run(() => this.runNew(handle, fn, options));
+    return TransactionShardGuard.run(() => this.runNew(fn, options ?? {}));
   }
 
   override current(): TypeOrmUnitOfWork | undefined {
@@ -99,98 +95,147 @@ export class TypeOrmTransactionManager extends TransactionManager<TypeOrmUnitOfW
     }
   }
 
-  /** The shard a nested call resolves to, read first so the admitted tenant skips the wait for its gate. */
-  private async joinedShard(
-    existing: TypeOrmUnitOfWork,
-    access: ShardAccess,
-    options?: ShardedTransactionOptions,
-  ): Promise<string> {
-    const target = this.targetOf(options);
-    const read = await this.resolver.resolve({
-      target,
-      access: ShardAccess.Read,
-    });
-    if (
-      access === ShardAccess.Read ||
-      (existing.admittedTenant !== undefined &&
-        read.resolved.tenantId === existing.admittedTenant)
-    ) {
-      return read.resolved.logicalShard;
+  /**
+   * The manager of the open transaction for a statement on `target`. The first statement binds the transaction: it
+   * resolves the shard, waits for the write gate, connects, takes the tenant's fence lock, opens `BEGIN` and sets the
+   * session with the target tenant. A later write of the tenant the transaction was admitted for does not wait for
+   * its gate again: it already holds the fence lock, and a move that closed the gate waits for that lock.
+   * @param target Target of the statement.
+   * @param intent Read or write.
+   * @returns The manager of the transaction's session.
+   * @throws PersistenceError `TransactionRequired` outside a transaction.
+   * @throws ShardingError `CrossShardTransaction` if the transaction is bound to another shard.
+   * @throws PersistenceError translated from the connection, the fence or `BEGIN` when the binding fails.
+   */
+  async managerFor(
+    target: ShardTarget,
+    intent: ManagerIntent,
+  ): Promise<EntityManager> {
+    const uow = this.current();
+    if (uow === undefined) {
+      throw new PersistenceError(
+        PersistenceErrorCode.TransactionRequired,
+        'A statement on the transaction session needs an open transaction',
+      );
     }
-    const write = await this.resolver.resolve({ target, access });
-    return write.resolved.logicalShard;
+    const session = await uow.bind(() => this.open(target, uow.options));
+    await this.touch(session, target, intent);
+    return session.runner.manager;
   }
 
-  private targetOf(options?: ShardedTransactionOptions): ShardTarget {
-    return (
-      options?.target ??
-      this.features.targetOf(
-        options?.feature ?? this.defaultFeature,
-        options?.source,
-      )
+  /** The original error is the one that matters to the caller. */
+  private async runNew<T>(
+    fn: (uow: TypeOrmUnitOfWork) => Promise<T>,
+    options: TransactionOptions,
+  ): Promise<T> {
+    const uow = new TypeOrmUnitOfWork(options);
+    let result: T;
+    try {
+      result = await this.storage.run(uow, () => fn(uow));
+    } catch (error) {
+      await this.abort(uow);
+      throw error;
+    }
+    const session = uow.session;
+    if (session !== undefined) {
+      try {
+        await session.runner.commitTransaction();
+      } catch (error) {
+        await this.abort(uow);
+        throw PersistenceErrorTranslator.toPersistenceError(error);
+      }
+      await this.release(session.runner, session.admittedTenant);
+    }
+    await this.runHooks(
+      uow.takeCommitHooks(),
+      TypeOrmTransactionManager.COMMIT_HOOK_FAILED,
+    );
+    return result;
+  }
+
+  /** Rolls back the session, if a statement opened one, returns its connection and runs the rollback hooks. */
+  private async abort(uow: TypeOrmUnitOfWork): Promise<void> {
+    const session = uow.session;
+    if (session !== undefined) {
+      try {
+        await session.runner.rollbackTransaction();
+      } catch {}
+      await this.release(session.runner, session.admittedTenant);
+    }
+    await this.runHooks(
+      uow.takeRollbackHooks(),
+      TypeOrmTransactionManager.ROLLBACK_HOOK_FAILED,
     );
   }
 
-  /**
-   * The original error is the one that matters to the caller.
-   */
-  private async runNew<T>(
-    handle: ShardHandle,
-    fn: (uow: TypeOrmUnitOfWork) => Promise<T>,
-    options?: ShardedTransactionOptions,
-  ): Promise<T> {
+  /** Opens the session of the first statement. A failure halfway leaves nothing open behind. */
+  private async open(
+    target: ShardTarget,
+    options: TransactionOptions,
+  ): Promise<TransactionSession> {
+    const readOnly = options.readOnly === true;
+    const handle = await this.resolver.resolve({
+      target,
+      access: readOnly ? ShardAccess.Read : ShardAccess.Write,
+    });
     const shard = handle.resolved.logicalShard;
     TransactionShardGuard.current()?.touch(shard);
-    const qr = handle.dataSource.createQueryRunner('master');
+    const runner = handle.dataSource.createQueryRunner('master');
     const fencedTenant =
-      this.fence !== undefined && options?.readOnly !== true
+      this.fence !== undefined && !readOnly
         ? handle.resolved.tenantId
         : undefined;
     let admitted = false;
     let active = false;
-    let uow: TypeOrmUnitOfWork | undefined;
-    let hooks: readonly TransactionHook[] = [];
-    let result: T;
     try {
-      try {
-        await qr.connect();
-        if (fencedTenant !== undefined) {
-          await this.fence?.admit(qr, fencedTenant);
-          admitted = true;
-        }
-        await qr.startTransaction(options?.isolation);
-        active = true;
-        await this.applySession(qr, options);
-      } catch (error) {
-        throw PersistenceErrorTranslator.toPersistenceError(error);
+      await runner.connect();
+      if (fencedTenant !== undefined) {
+        await this.fence?.admit(runner, fencedTenant);
+        admitted = true;
       }
-      uow = new TypeOrmUnitOfWork(shard, qr.manager, qr, fencedTenant);
-      const opened = uow;
-      result = await this.storage.run(opened, () => fn(opened));
-      try {
-        await qr.commitTransaction();
-      } catch (error) {
-        throw PersistenceErrorTranslator.toPersistenceError(error);
-      }
-      active = false;
-      hooks = opened.takeCommitHooks();
+      await runner.startTransaction(options.isolation);
+      active = true;
+      await this.applySession(runner, target, options);
     } catch (error) {
       if (active) {
         try {
-          await qr.rollbackTransaction();
+          await runner.rollbackTransaction();
         } catch {}
-        hooks = uow?.takeRollbackHooks() ?? [];
       }
-      await this.release(qr, admitted ? fencedTenant : undefined);
-      await this.runHooks(
-        hooks,
-        TypeOrmTransactionManager.ROLLBACK_HOOK_FAILED,
-      );
-      throw error;
+      await this.release(runner, admitted ? fencedTenant : undefined);
+      throw PersistenceErrorTranslator.toPersistenceError(error);
     }
-    await this.release(qr, fencedTenant);
-    await this.runHooks(hooks, TypeOrmTransactionManager.COMMIT_HOOK_FAILED);
-    return result;
+    return {
+      shard,
+      runner,
+      ...(admitted && fencedTenant !== undefined
+        ? { admittedTenant: fencedTenant }
+        : {}),
+    };
+  }
+
+  /** The shard a statement resolves to, read first so the admitted tenant skips the wait for its gate. */
+  private async touch(
+    session: TransactionSession,
+    target: ShardTarget,
+    intent: ManagerIntent,
+  ): Promise<void> {
+    const read = await this.resolver.resolve({
+      target,
+      access: ShardAccess.Read,
+    });
+    let shard = read.resolved.logicalShard;
+    if (
+      intent === ManagerIntent.Write &&
+      read.resolved.tenantId !== session.admittedTenant
+    ) {
+      const write = await this.resolver.resolve({
+        target,
+        access: ShardAccess.Write,
+      });
+      shard = write.resolved.logicalShard;
+    }
+    TransactionShardGuard.current()?.touch(shard);
   }
 
   /**
@@ -234,24 +279,26 @@ export class TypeOrmTransactionManager extends TransactionManager<TypeOrmUnitOfW
     }
   }
 
+  /** Actor and trace come from the context; the tenant is the target's, so routing and row security agree. */
   private async applySession(
     qr: QueryRunner,
-    options?: ShardedTransactionOptions,
+    target: ShardTarget,
+    options: TransactionOptions,
   ): Promise<void> {
     const ctx = this.context.current();
     const settings: readonly (readonly [SessionSetting, string])[] = [
       [SessionSetting.ActorId, ctx.actorId ?? ''],
       [SessionSetting.ActorType, ctx.actorType ?? ''],
-      [SessionSetting.TenantId, ctx.tenantId ?? ''],
+      [SessionSetting.TenantId, ShardTargets.sessionTenantOf(target)],
       [SessionSetting.TraceId, ctx.traceId ?? ''],
     ];
     for (const [name, value] of settings) {
       await qr.query('SELECT set_config($1, $2, true)', [name, value]);
     }
-    if (options?.readOnly === true) {
+    if (options.readOnly === true) {
       await qr.query('SET TRANSACTION READ ONLY');
     }
-    if (options?.statementTimeoutMs !== undefined) {
+    if (options.statementTimeoutMs !== undefined) {
       await qr.query("SELECT set_config('statement_timeout', $1, true)", [
         String(options.statementTimeoutMs),
       ]);

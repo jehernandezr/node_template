@@ -1,5 +1,5 @@
 import type { EntityManager } from 'typeorm';
-import { ShardAccess, TransactionShardGuard } from '@platform/sharding';
+import { ShardAccess } from '@platform/sharding';
 import type { FeatureShardTargets } from './feature-shard-targets.js';
 import type { ManagerRequest } from './model/manager-request.js';
 import { ManagerIntent } from './model/manager-intent.enum.js';
@@ -30,7 +30,8 @@ export class EntityManagerProvider {
 
   /**
    * Runs `fn` with the manager of the request's target and releases any `QueryRunner` it opened.
-   * Inside a transaction its session is always used, even if the request is ReadPrimary.
+   * Inside a transaction its session is always used, even if the request is ReadPrimary; the first statement binds
+   * the transaction to the target's shard.
    * @param request Target, or module feature, and intent.
    * @param fn Work with the manager.
    * @returns What `fn` returns.
@@ -42,21 +43,19 @@ export class EntityManagerProvider {
     fn: (manager: EntityManager) => Promise<T>,
   ): Promise<T> {
     const target = this.targetOf(request);
+    if (this.transactions.isInTransaction()) {
+      return fn(await this.transactions.managerFor(target, request.intent));
+    }
     if (request.intent === ManagerIntent.Write) {
-      return this.transactions.runInTransaction((uow) => fn(uow.manager), {
-        target,
-      });
+      return this.transactions.runInTransaction(async () =>
+        fn(await this.transactions.managerFor(target, ManagerIntent.Write)),
+      );
     }
 
     const handle = await this.resolver.resolve({
       target,
       access: ShardAccess.Read,
     });
-    const uow = this.transactions.current();
-    if (uow !== undefined) {
-      TransactionShardGuard.current()?.touch(handle.resolved.logicalShard);
-      return fn(uow.manager);
-    }
 
     const qr =
       request.intent === ManagerIntent.Read

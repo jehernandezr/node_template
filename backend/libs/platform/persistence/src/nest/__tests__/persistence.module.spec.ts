@@ -344,8 +344,8 @@ describe('PersistenceModule', () => {
     });
   });
 
-  describe('default sharding', () => {
-    it('routes a transaction without a module by the declared default key', async () => {
+  describe('transactions', () => {
+    it('bind to the shard of their first statement, so one that runs none needs no tenant', async () => {
       const moduleRef = await Test.createTestingModule({
         imports: [
           KernelModule,
@@ -356,7 +356,6 @@ describe('PersistenceModule', () => {
             shard: ProbeDatabaseSets.shard,
             catalog: ProbeDatabaseSets.catalog,
             shardLister: SpecShardLister,
-            defaultSharding: { key: ShardKey.User },
             idleTtlMs: 1_000,
           }),
         ],
@@ -367,14 +366,10 @@ describe('PersistenceModule', () => {
       });
 
       await expect(
-        store.run(
-          {
-            tenantId: '0193f1c2-0000-7000-8000-00000000000a',
-            actorType: ActorType.System,
-          },
-          () => transactions.runInTransaction(() => Promise.resolve()),
+        store.run({ actorType: ActorType.System }, () =>
+          transactions.runInTransaction(() => Promise.resolve('empty')),
         ),
-      ).rejects.toMatchObject({ code: ShardingErrorCode.KeyMissing });
+      ).resolves.toBe('empty');
     });
   });
 

@@ -1,5 +1,4 @@
 import type { ShardRouter } from '@platform/sharding';
-import { ShardKey } from '@platform/sharding';
 import { FixedClock } from '@platform/kernel/test-utils';
 import { InMemoryMetrics } from '@platform/observability/test-utils';
 import type { EntityManager } from 'typeorm';
@@ -7,7 +6,6 @@ import type { PersistenceContextProvider } from '../../context/persistence-conte
 import { EntityManagerProvider } from '../../entity-manager-provider.js';
 import { FeatureShardTargets } from '../../feature-shard-targets.js';
 import type { ManagerRequest } from '../../model/manager-request.js';
-import { PersistenceFeature } from '../../persistence-feature.js';
 import { ReplicaRunners } from '../../replica-runners.js';
 import { ShardDataSources } from '../../shard-data-sources.js';
 import { ShardResolver } from '../../shard-resolver.js';
@@ -75,8 +73,6 @@ export class FakeEntityManagerProvider extends EntityManagerProvider {
     const resolver = new ShardResolver(router, sources);
     const transactions = new TypeOrmTransactionManager(
       resolver,
-      features,
-      new PersistenceFeature({ key: ShardKey.Tenant }),
       context,
       new RecordingLogger(),
     );

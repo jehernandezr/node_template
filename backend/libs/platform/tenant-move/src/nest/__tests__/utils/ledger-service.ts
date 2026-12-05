@@ -10,9 +10,16 @@ import {
 } from '@contracts/platform';
 import type { HandlerResult } from '@platform/internal-api';
 import { InternalHandler } from '@platform/internal-api/nest';
-import { IdGenerator, TransactionManager } from '@platform/kernel';
+import { IdGenerator } from '@platform/kernel';
 import { Subscribe } from '@platform/messaging/nest';
-import type { TypeOrmUnitOfWork } from '@platform/persistence';
+import { RequestContextStore } from '@platform/observability';
+import {
+  EntityManagerProvider,
+  ManagerIntent,
+  PersistenceError,
+  PersistenceErrorCode,
+  ShardTargets,
+} from '@platform/persistence';
 import { CallOutcome } from '@platform/primitives';
 import type { ServiceDefinition } from '@platform/service';
 import { ShardKey } from '@platform/sharding';
@@ -70,11 +77,41 @@ export interface LedgerServiceOptions {
   readonly requireScope: boolean;
 }
 
+/** Runs the ledger statements of a call or a delivery on the shard of the tenant in its request context. */
+@Injectable()
+export class LedgerStatements {
+  constructor(
+    private readonly provider: EntityManagerProvider,
+    private readonly requests: RequestContextStore,
+  ) {}
+
+  /**
+   * Runs one statement in the open transaction, or in its own.
+   * @param sql Statement.
+   * @param parameters Its parameters.
+   * @returns What the statement returns.
+   * @throws PersistenceError `PersistenceTenantRequired` without a tenant in the request context.
+   */
+  write(sql: string, parameters: readonly unknown[]): Promise<unknown> {
+    const tenantId = this.requests.current()?.tenantId;
+    if (tenantId === undefined) {
+      throw new PersistenceError(
+        PersistenceErrorCode.TenantRequired,
+        'A ledger statement needs a tenant in the request context',
+      );
+    }
+    return this.provider.run(
+      { target: ShardTargets.tenant(tenantId), intent: ManagerIntent.Write },
+      (manager) => manager.query(sql, [...parameters]),
+    );
+  }
+}
+
 /** The handler of the operation that opens ledgers, in the transaction the internal API opens for the call. */
 @Injectable()
 export class LedgerOpenings {
   constructor(
-    private readonly transactions: TransactionManager<TypeOrmUnitOfWork>,
+    private readonly statements: LedgerStatements,
     private readonly ids: IdGenerator,
   ) {}
 
@@ -83,11 +120,9 @@ export class LedgerOpenings {
     readonly name: string;
   }): Promise<HandlerResult<{ id: string }>> {
     const id = this.ids.next().toString();
-    await this.transactions.runInTransaction((uow) =>
-      uow.manager.query(
-        "INSERT INTO ledgers (id, tenant_id, name, total) VALUES ($1, current_setting('app.tenant_id')::uuid, $2, 0)",
-        [id, input.name],
-      ),
+    await this.statements.write(
+      "INSERT INTO ledgers (id, tenant_id, name, total) VALUES ($1, current_setting('app.tenant_id')::uuid, $2, 0)",
+      [id, input.name],
     );
     return { outcome: CallOutcome.success({ id }) };
   }
@@ -96,20 +131,16 @@ export class LedgerOpenings {
 /** The credits consumer, on the shard of the message tenant. */
 @Injectable()
 export class LedgerCredits {
-  constructor(
-    private readonly transactions: TransactionManager<TypeOrmUnitOfWork>,
-  ) {}
+  constructor(private readonly statements: LedgerStatements) {}
 
   @Subscribe(LedgerCredited)
   async credit(data: {
     readonly ledgerId: string;
     readonly amount: number;
   }): Promise<void> {
-    await this.transactions.runInTransaction((uow) =>
-      uow.manager.query('UPDATE ledgers SET total = total + $2 WHERE id = $1', [
-        data.ledgerId,
-        data.amount,
-      ]),
+    await this.statements.write(
+      'UPDATE ledgers SET total = total + $2 WHERE id = $1',
+      [data.ledgerId, data.amount],
     );
   }
 }
@@ -130,7 +161,7 @@ export class LedgerCredits {
       manifests: [new LedgerManifest()],
     }),
   ],
-  providers: [LedgerOpenings, LedgerCredits],
+  providers: [LedgerStatements, LedgerOpenings, LedgerCredits],
 })
 export class LedgerRootModule {}
 

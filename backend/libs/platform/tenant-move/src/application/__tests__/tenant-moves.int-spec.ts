@@ -52,8 +52,10 @@ runtime.describeIfAvailable('TenantMoves back and forth between shards', () => {
   const write = (tenantId: string): Promise<string> => {
     const id = newId();
     return rehearsal.db.runAs(tenantId, () =>
-      rehearsal.db.transactions.runInTransaction(async (uow) => {
-        await uow.manager.query(
+      rehearsal.db.transactions.runInTransaction(async () => {
+        await (
+          await rehearsal.db.managerFor(tenantId)
+        ).query(
           'INSERT INTO ledgers (id, tenant_id, name, total) VALUES ($1, $2, $3, 1)',
           [id, tenantId, `ledger ${id}`],
         );

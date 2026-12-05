@@ -77,7 +77,7 @@ export * from './model/feature-shard-targets-options.js';
 export * from './model/shard-scope-init.js';
 export * from './model/shard-target.js';
 export * from './model/shard-target-kind.enum.js';
-export * from './model/sharded-transaction-options.js';
+export * from './model/transaction-session.js';
 export * from './ports/data-source-factory.js';
 export * from './ports/database-token-provider.js';
 export * from './ports/instance-endpoint-resolver.js';

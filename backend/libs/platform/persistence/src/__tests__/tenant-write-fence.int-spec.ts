@@ -80,8 +80,8 @@ runtime.describeIfAvailable('TenantWriteFence over PostgreSQL', () => {
     transactions = db.transactions,
   ): Promise<void> =>
     db.runAs(TENANT_A, () =>
-      transactions.runInTransaction(async (uow) => {
-        await uow.manager.query('SELECT 1');
+      transactions.runInTransaction(async () => {
+        await (await db.managerFor(TENANT_A, transactions)).query('SELECT 1');
         entered.open();
         await held.opened;
       }),
@@ -131,6 +131,29 @@ runtime.describeIfAvailable('TenantWriteFence over PostgreSQL', () => {
     );
   });
 
+  it('admits a transaction through the fence when its first statement binds it, not when it opens', async () => {
+    await fence.raise(await shardA(), TENANT_A, MOVE_ID);
+    const statements: string[] = [];
+
+    const outcome = db.runAs(TENANT_A, () =>
+      db.transactions.runInTransaction(async () => {
+        statements.push('opened');
+        await db.managerFor(TENANT_A);
+        statements.push('bound');
+      }),
+    );
+
+    await expect(outcome).rejects.toMatchObject({
+      code: ShardingErrorCode.TenantMigrating,
+    });
+    expect(statements).toEqual(['opened']);
+    await expect(
+      db.runAs(TENANT_A, () =>
+        db.transactions.runInTransaction(() => Promise.resolve('empty')),
+      ),
+    ).resolves.toBe('empty');
+  });
+
   it('keys the fence of a move that names the tenant in upper case like the writes of the tenant', async () => {
     await save(TENANT_A);
     await fence.raise(await shardA(), TENANT_A.toUpperCase(), MOVE_ID);
@@ -149,11 +172,11 @@ runtime.describeIfAvailable('TenantWriteFence over PostgreSQL', () => {
 
   it('lets a nested write of the tenant its transaction was admitted for through a gate closed meanwhile, so a move waits only for the outer transaction', async () => {
     const nested = db.runAs(TENANT_A, () =>
-      db.transactions.runInTransaction(async (uow) => {
-        await uow.manager.query('SELECT 1');
+      db.transactions.runInTransaction(async () => {
+        await (await db.managerFor(TENANT_A)).query('SELECT 1');
         await gate.close(TENANT_A);
-        return db.transactions.runInTransaction((inner) =>
-          inner.manager.query('SELECT 1 AS done'),
+        return db.transactions.runInTransaction(async () =>
+          (await db.managerFor(TENANT_A)).query('SELECT 1 AS done'),
         );
       }),
     );
@@ -161,8 +184,8 @@ runtime.describeIfAvailable('TenantWriteFence over PostgreSQL', () => {
     await expect(nested).resolves.toEqual([{ done: 1 }]);
     await expect(
       db.runAs(TENANT_A, () =>
-        db.transactions.runInTransaction((uow) =>
-          uow.manager.query('SELECT 1'),
+        db.transactions.runInTransaction(async () =>
+          (await db.managerFor(TENANT_A)).query('SELECT 1'),
         ),
       ),
     ).rejects.toMatchObject({ code: ShardingErrorCode.TenantMigrating });
@@ -220,7 +243,9 @@ runtime.describeIfAvailable('TenantWriteFence over PostgreSQL', () => {
   it('drops the connection whose fence lock could not be released, so a later move does not wait forever', async () => {
     const transactions = db.transactionsWith(new UnreleasableFence());
     await db.runAs(TENANT_A, () =>
-      transactions.runInTransaction((uow) => uow.manager.query('SELECT 1')),
+      transactions.runInTransaction(async () =>
+        (await db.managerFor(TENANT_A, transactions)).query('SELECT 1'),
+      ),
     );
 
     await fence.raise(await shardA(), TENANT_A, MOVE_ID);

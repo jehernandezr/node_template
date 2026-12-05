@@ -6,7 +6,7 @@ import {
   MetricsPort,
   RequestContextStore,
 } from '@platform/observability';
-import { ShardKey, ShardRouter, TenantWriteWaiter } from '@platform/sharding';
+import { ShardRouter, TenantWriteWaiter } from '@platform/sharding';
 import { AcrossShards } from '../across-shards.js';
 import { CatalogDataSource } from '../catalog-data-source.js';
 import { ConfigInstanceEndpointResolver } from '../config-instance-endpoint-resolver.js';
@@ -328,7 +328,6 @@ export class PersistenceModule extends PersistenceModuleClass {
         provide: TypeOrmTransactionManager,
         useFactory: (
           resolver: ShardResolver,
-          features: FeatureShardTargets,
           context: PersistenceContextProvider,
           logger: LoggerPort,
           options: PersistenceModuleOptions,
@@ -336,19 +335,12 @@ export class PersistenceModule extends PersistenceModuleClass {
         ) =>
           new TypeOrmTransactionManager(
             resolver,
-            features,
-            new PersistenceFeature({
-              key: options.defaultSharding?.key ?? ShardKey.Tenant,
-              strategy: options.defaultSharding?.strategy,
-              keyResolver: options.defaultSharding?.keyResolver,
-            }),
             context,
             logger,
             options.tenantMoves === true ? fence : undefined,
           ),
         inject: [
           ShardResolver,
-          FeatureShardTargets,
           PersistenceContextProvider,
           LoggerPort,
           PERSISTENCE_OPTIONS,

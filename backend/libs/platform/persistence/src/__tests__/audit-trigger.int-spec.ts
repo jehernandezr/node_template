@@ -47,8 +47,11 @@ new ContainerRuntime(process.env).describeIfAvailable(
         await repository.remove(ID);
       });
       await db.runAs(ShardedTestDatabase.TENANT_A, () =>
-        db.transactions.runInTransaction((uow) =>
-          uow.manager.delete(ProbeEntity, { id: ID }),
+        db.transactions.runInTransaction(async () =>
+          (await db.managerFor(ShardedTestDatabase.TENANT_A)).delete(
+            ProbeEntity,
+            { id: ID },
+          ),
         ),
       );
 
