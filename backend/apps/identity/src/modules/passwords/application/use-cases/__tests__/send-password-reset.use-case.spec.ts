@@ -2,14 +2,14 @@ import { UnroutedShardScopes } from '@platform/persistence/test-utils';
 import { UserStatus } from '@contracts/identity';
 import { SystemRandomSource } from '@platform/kernel';
 import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
-import { HmacSecretHasher } from '../../../../shared/security/hmac-secret-hasher.js';
-import { SecretGenerator } from '../../../../shared/security/secret-generator.js';
-import { IdentityEmailTemplate } from '../../../../shared/enums/identity-email-template.enum.js';
-import { InMemoryIdentityMailer } from '../../../alerts/__tests__/utils/index.js';
-import { InMemoryUsersFacade } from '../../../users/__tests__/utils/index.js';
-import { InMemoryPasswordResetRepository } from '../../__tests__/utils/index.js';
-import { PasswordResetTokens } from '../password-reset-tokens.js';
-import { SendPasswordReset } from '../send-password-reset.use-case.js';
+import { HmacSecretHasher } from '../../../../../shared/security/hmac-secret-hasher.js';
+import { SecretGenerator } from '../../../../../shared/security/secret-generator.js';
+import { IdentityEmailTemplate } from '../../../../../shared/enums/identity-email-template.enum.js';
+import { InMemoryIdentityMailer } from '../../../../alerts/__tests__/utils/index.js';
+import { InMemoryUsersFacade } from '../../../../users/__tests__/utils/index.js';
+import { InMemoryPasswordResetRepository } from '../../../__tests__/utils/index.js';
+import { PasswordResetTokens } from '../../password-reset-tokens.js';
+import { SendPasswordResetUseCase } from '../send-password-reset.use-case.js';
 
 const HOME_TENANT = '01941f29-7c00-7000-8000-0000000000d0';
 
@@ -18,7 +18,7 @@ class SendHarness {
   readonly users = new InMemoryUsersFacade();
   readonly resets = new InMemoryPasswordResetRepository();
   readonly mailer = new InMemoryIdentityMailer();
-  readonly send = new SendPasswordReset(
+  readonly send = new SendPasswordResetUseCase(
     this.users,
     new PasswordResetTokens(
       this.resets,

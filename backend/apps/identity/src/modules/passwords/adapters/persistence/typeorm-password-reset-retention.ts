@@ -4,7 +4,7 @@ import {
   TenantMaintenanceSession,
   TenantWriteFence,
 } from '@platform/persistence';
-import { PasswordResetRetention } from '../../domain/password-reset-retention.js';
+import { PasswordResetRetention } from '../../domain/ports/password-reset-retention.js';
 import { PasswordResetEntity } from './entities/password-reset.entity.js';
 
 /**

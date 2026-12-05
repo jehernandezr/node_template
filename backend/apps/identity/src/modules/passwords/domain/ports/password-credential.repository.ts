@@ -1,4 +1,4 @@
-import type { PasswordCredential } from './password-credential.js';
+import type { PasswordCredential } from '../password-credential.js';
 
 /** Passwords in the user's shard. */
 export abstract class PasswordCredentialRepository {

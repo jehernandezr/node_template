@@ -10,18 +10,18 @@ import {
   type PasswordResetConfirmRequest,
   type PasswordResetRequest,
 } from '@contracts/identity';
-import { IdentityResource } from '../../../shared/enums/identity-resource.enum.js';
-import { ChangePassword } from '../application/change-password.use-case.js';
-import { ConfirmPasswordReset } from '../application/confirm-password-reset.use-case.js';
-import { RequestPasswordReset } from '../application/request-password-reset.use-case.js';
+import { IdentityResource } from '../../../../shared/enums/identity-resource.enum.js';
+import { ChangePasswordUseCase } from '../../application/use-cases/change-password.use-case.js';
+import { ConfirmPasswordResetUseCase } from '../../application/use-cases/confirm-password-reset.use-case.js';
+import { RequestPasswordResetUseCase } from '../../application/use-cases/request-password-reset.use-case.js';
 
 /** HTTP routes of password change and reset. */
 @Resource(IdentityResource.Passwords)
 export class PasswordsController {
   constructor(
-    private readonly change: ChangePassword,
-    private readonly request: RequestPasswordReset,
-    private readonly confirm: ConfirmPasswordReset,
+    private readonly change: ChangePasswordUseCase,
+    private readonly request: RequestPasswordResetUseCase,
+    private readonly confirm: ConfirmPasswordResetUseCase,
   ) {}
 
   /**

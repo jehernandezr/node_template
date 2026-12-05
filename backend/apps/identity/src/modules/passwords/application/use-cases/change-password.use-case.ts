@@ -9,13 +9,13 @@ import {
 } from '@contracts/identity';
 import type { UserActor } from '@platform/auth';
 import { TransactionManager } from '@platform/kernel';
-import { IdentityError } from '../../../shared/errors/identity.error.js';
-import { SecurityAlerts } from '../../alerts/index.js';
-import { MfaFacade } from '../../mfa/index.js';
-import { SessionsFacade } from '../../sessions/index.js';
-import { UsersFacade } from '../../users/index.js';
-import { PasswordAcceptance } from './password-acceptance.js';
-import { PasswordVerifier } from './password-verifier.js';
+import { IdentityError } from '../../../../shared/errors/identity.error.js';
+import { SecurityAlerts } from '../../../alerts/index.js';
+import { MfaFacade } from '../../../mfa/index.js';
+import { SessionsFacade } from '../../../sessions/index.js';
+import { UsersFacade } from '../../../users/index.js';
+import { PasswordAcceptance } from '../password-acceptance.js';
+import { PasswordVerifier } from '../password-verifier.js';
 
 /**
  * Changes the password of the current session (requires step-up) and closes the other sessions. A wrong current
@@ -23,7 +23,7 @@ import { PasswordVerifier } from './password-verifier.js';
  * guess the password.
  */
 @Injectable()
-export class ChangePassword {
+export class ChangePasswordUseCase {
   constructor(
     private readonly verifier: PasswordVerifier,
     private readonly acceptance: PasswordAcceptance,

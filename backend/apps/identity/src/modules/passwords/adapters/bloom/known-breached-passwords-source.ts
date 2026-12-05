@@ -3,7 +3,7 @@ import {
   BloomRebuildSourceProvider,
   type BloomRebuildSource,
 } from '@platform/bloom';
-import { IdentityDefaults } from '../../../shared/constants/identity-defaults.constants.js';
+import { IdentityDefaults } from '../../../../shared/constants/identity-defaults.constants.js';
 import {
   COMMON_PASSWORD_SUFFIXES,
   COMMON_PASSWORD_WORDS,

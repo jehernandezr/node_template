@@ -1,5 +1,5 @@
 import type { PasswordCredential } from '../../domain/password-credential.js';
-import { PasswordCredentialRepository } from '../../domain/password-credential.repository.js';
+import { PasswordCredentialRepository } from '../../domain/ports/password-credential.repository.js';
 
 /** Password credentials kept in memory by user. */
 export class InMemoryPasswordCredentials extends PasswordCredentialRepository {

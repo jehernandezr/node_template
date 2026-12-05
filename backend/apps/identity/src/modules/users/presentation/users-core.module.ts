@@ -14,7 +14,7 @@ import { IdentityLookupEntity } from '../infrastructure/persistence/entities/ide
 import { UserEntity } from '../infrastructure/persistence/entities/user.entity.js';
 import { TypeOrmUserDirectory } from '../infrastructure/persistence/typeorm-user-directory.js';
 import { TypeOrmUserRepository } from '../infrastructure/persistence/typeorm-user.repository.js';
-import { PasswordsCoreModule } from '../../passwords/module.js';
+import { PasswordsCoreModule } from '../../passwords/passwords-core.module.js';
 
 /**
  * The part of `Users` other modules depend on: its facade and what the facade needs, with the repositories and services its entry module also uses.

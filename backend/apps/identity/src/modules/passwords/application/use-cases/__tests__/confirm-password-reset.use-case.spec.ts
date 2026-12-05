@@ -8,21 +8,21 @@ import { SystemRandomSource } from '@platform/kernel';
 import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { InMemoryTransactionManager } from '@platform/messaging/test-utils';
 import { UnroutedShardScopes } from '@platform/persistence/test-utils';
-import { HmacSecretHasher } from '../../../../shared/security/hmac-secret-hasher.js';
-import { SecretGenerator } from '../../../../shared/security/secret-generator.js';
-import { InMemorySecurityAlerts } from '../../../alerts/__tests__/utils/index.js';
-import { InMemorySessionsFacade } from '../../../sessions/__tests__/utils/index.js';
-import { InMemoryUsersFacade } from '../../../users/__tests__/utils/index.js';
+import { HmacSecretHasher } from '../../../../../shared/security/hmac-secret-hasher.js';
+import { SecretGenerator } from '../../../../../shared/security/secret-generator.js';
+import { InMemorySecurityAlerts } from '../../../../alerts/__tests__/utils/index.js';
+import { InMemorySessionsFacade } from '../../../../sessions/__tests__/utils/index.js';
+import { InMemoryUsersFacade } from '../../../../users/__tests__/utils/index.js';
 import {
   InMemoryPasswordCredentials,
   InMemoryPasswordResetRepository,
   ListedBreachedPasswords,
   ReversiblePasswordHasher,
-} from '../../__tests__/utils/index.js';
-import { ConfirmPasswordReset } from '../confirm-password-reset.use-case.js';
-import { PasswordAcceptance } from '../password-acceptance.js';
-import { PasswordResetTokens } from '../password-reset-tokens.js';
-import { PasswordVerifier } from '../password-verifier.js';
+} from '../../../__tests__/utils/index.js';
+import { ConfirmPasswordResetUseCase } from '../confirm-password-reset.use-case.js';
+import { PasswordAcceptance } from '../../password-acceptance.js';
+import { PasswordResetTokens } from '../../password-reset-tokens.js';
+import { PasswordVerifier } from '../../password-verifier.js';
 
 const USER = {
   userId: '01941f29-7c00-7000-8000-000000000021',
@@ -54,7 +54,7 @@ class ConfirmHarness {
     new SequentialIdGenerator(),
     this.clock,
   );
-  readonly confirm = new ConfirmPasswordReset(
+  readonly confirm = new ConfirmPasswordResetUseCase(
     this.tokens,
     new PasswordVerifier(
       this.credentials,

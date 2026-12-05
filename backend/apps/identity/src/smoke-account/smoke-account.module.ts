@@ -4,7 +4,7 @@ import { SmokeTenants } from './smoke-tenants.js';
 import { RegionSmokeTenants } from './region-smoke-tenants.js';
 import { DevicesCoreModule } from '../modules/devices/devices-core.module.js';
 import { MfaModule } from '../modules/mfa/mfa.module.js';
-import { PasswordsCoreModule } from '../modules/passwords/module.js';
+import { PasswordsCoreModule } from '../modules/passwords/passwords-core.module.js';
 import { SessionsModule } from '../modules/sessions/module.js';
 import { TenantsModule } from '../modules/tenants/presentation/tenants.module.js';
 import { UsersCoreModule } from '../modules/users/module.js';

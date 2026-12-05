@@ -4,7 +4,7 @@ import {
   type PasswordResetRequest,
 } from '@contracts/identity';
 import { Subscribe } from '@platform/messaging/nest';
-import { SendPasswordReset } from '../application/send-password-reset.use-case.js';
+import { SendPasswordResetUseCase } from '../../application/use-cases/send-password-reset.use-case.js';
 
 /**
  * Queue `identity-password-resets`: the password reset requests identity sends to itself. A redelivery may send
@@ -12,7 +12,7 @@ import { SendPasswordReset } from '../application/send-password-reset.use-case.j
  */
 @Injectable()
 export class PasswordResetsConsumer {
-  constructor(private readonly sendReset: SendPasswordReset) {}
+  constructor(private readonly sendReset: SendPasswordResetUseCase) {}
 
   /**
    * Sends the reset email of a queued request.

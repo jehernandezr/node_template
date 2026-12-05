@@ -10,18 +10,18 @@ import { TestActors } from '@platform/auth/test-utils';
 import { FixedClock } from '@platform/kernel/test-utils';
 import { InMemoryTransactionManager } from '@platform/messaging/test-utils';
 import { UnroutedShardScopes } from '@platform/persistence/test-utils';
-import { InMemorySecurityAlerts } from '../../../alerts/__tests__/utils/index.js';
-import { InMemoryMfaFacade } from '../../../mfa/__tests__/utils/index.js';
-import { InMemorySessionsFacade } from '../../../sessions/__tests__/utils/index.js';
-import { InMemoryUsersFacade } from '../../../users/__tests__/utils/index.js';
+import { InMemorySecurityAlerts } from '../../../../alerts/__tests__/utils/index.js';
+import { InMemoryMfaFacade } from '../../../../mfa/__tests__/utils/index.js';
+import { InMemorySessionsFacade } from '../../../../sessions/__tests__/utils/index.js';
+import { InMemoryUsersFacade } from '../../../../users/__tests__/utils/index.js';
 import {
   InMemoryPasswordCredentials,
   ListedBreachedPasswords,
   ReversiblePasswordHasher,
-} from '../../__tests__/utils/index.js';
-import { ChangePassword } from '../change-password.use-case.js';
-import { PasswordAcceptance } from '../password-acceptance.js';
-import { PasswordVerifier } from '../password-verifier.js';
+} from '../../../__tests__/utils/index.js';
+import { ChangePasswordUseCase } from '../change-password.use-case.js';
+import { PasswordAcceptance } from '../../password-acceptance.js';
+import { PasswordVerifier } from '../../password-verifier.js';
 
 const USER = {
   userId: '01941f29-7c00-7000-8000-000000000021',
@@ -60,7 +60,7 @@ class ChangeHarness {
     locale: 'es',
   });
   private readonly scopes = UnroutedShardScopes.create();
-  readonly change = new ChangePassword(
+  readonly change = new ChangePasswordUseCase(
     new PasswordVerifier(
       this.credentials,
       this.hasher,

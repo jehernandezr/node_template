@@ -1,16 +1,16 @@
 import { Injectable } from '@nestjs/common';
 import { UserStatus } from '@contracts/identity';
-import { IdentityEmailTemplate } from '../../../shared/enums/identity-email-template.enum.js';
-import { IdentityMailer } from '../../alerts/index.js';
-import { UsersFacade } from '../../users/index.js';
-import { PasswordResetTokens } from './password-reset-tokens.js';
+import { IdentityEmailTemplate } from '../../../../shared/enums/identity-email-template.enum.js';
+import { IdentityMailer } from '../../../alerts/index.js';
+import { UsersFacade } from '../../../users/index.js';
+import { PasswordResetTokens } from '../password-reset-tokens.js';
 
 /**
  * Answers a queued password reset request in the worker: an account that can reset its password receives a
  * single-use token by email, and an unknown, suspended or deleted one receives nothing.
  */
 @Injectable()
-export class SendPasswordReset {
+export class SendPasswordResetUseCase {
   private static readonly SILENT: ReadonlySet<UserStatus> = new Set([
     UserStatus.Suspended,
     UserStatus.Deleted,
@@ -29,7 +29,10 @@ export class SendPasswordReset {
    */
   async execute(email: string): Promise<void> {
     const user = await this.users.findByEmail(email);
-    if (user === undefined || SendPasswordReset.SILENT.has(user.status)) {
+    if (
+      user === undefined ||
+      SendPasswordResetUseCase.SILENT.has(user.status)
+    ) {
       return;
     }
     const token = await this.resets.issue({

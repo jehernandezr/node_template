@@ -1,8 +1,8 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { AsyncBloomFilter } from '@platform/bloom';
 import { bloomFilterToken } from '@platform/bloom/nest';
-import { BloomFilterName } from '../../../shared/enums/bloom-filter-name.enum.js';
-import { BreachedPasswordList } from '../domain/breached-password-list.js';
+import { BloomFilterName } from '../../../../shared/enums/bloom-filter-name.enum.js';
+import { BreachedPasswordList } from '../../domain/ports/breached-password-list.js';
 import { KnownBreachedPasswordsSource } from './known-breached-passwords-source.js';
 
 /**

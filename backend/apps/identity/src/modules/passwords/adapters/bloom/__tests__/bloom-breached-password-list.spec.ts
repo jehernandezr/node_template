@@ -3,7 +3,7 @@ import {
   BloomDefinitionResolver,
   InMemoryBloomFilterFactory,
 } from '@platform/bloom';
-import { BloomFilterName } from '../../../../shared/enums/bloom-filter-name.enum.js';
+import { BloomFilterName } from '../../../../../shared/enums/bloom-filter-name.enum.js';
 import { BloomBreachedPasswordList } from '../bloom-breached-password-list.js';
 import { KnownBreachedPasswordsSource } from '../known-breached-passwords-source.js';
 

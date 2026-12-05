@@ -7,7 +7,7 @@ import { IdentityDefaults } from '../../../shared/constants/identity-defaults.co
 import type { UserRef } from '../../../shared/types/user-ref.type.js';
 import { PasswordResetToken } from '../domain/password-reset-token.js';
 import { PasswordReset } from '../domain/password-reset.js';
-import { PasswordResetRepository } from '../domain/password-reset.repository.js';
+import { PasswordResetRepository } from '../domain/ports/password-reset.repository.js';
 
 /**
  * Issues and redeems recovery tokens. The row lives in the user's shard and the token carries the route

@@ -4,16 +4,16 @@ import { InMemoryTransactionManager } from '@platform/messaging/test-utils';
 import {
   RecordingMessageBus,
   StaticAppConfig,
-} from '../../../../__tests__/utils/index.js';
-import { IdentitySettings } from '../../../../identity.settings.js';
-import { RequestPasswordReset } from '../request-password-reset.use-case.js';
+} from '../../../../../__tests__/utils/index.js';
+import { IdentitySettings } from '../../../../../identity.settings.js';
+import { RequestPasswordResetUseCase } from '../request-password-reset.use-case.js';
 
 const DEFAULT_TENANT = '01941f29-7c00-7000-8000-0000000000d0';
 
 /** The use case over a recording bus, with the default tenant of the region. */
 class RequestHarness {
   readonly bus = new RecordingMessageBus();
-  readonly request = new RequestPasswordReset(
+  readonly request = new RequestPasswordResetUseCase(
     new IdentitySettings(
       new StaticAppConfig({ IDENTITY_DEFAULT_TENANT_ID: DEFAULT_TENANT }),
     ),

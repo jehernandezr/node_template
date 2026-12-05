@@ -1,8 +1,8 @@
 import { argon2, randomBytes, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
 import { Injectable } from '@nestjs/common';
-import { Argon2Params } from '../../../shared/constants/argon2.constants.js';
-import { PasswordHasher } from '../domain/password-hasher.js';
+import { Argon2Params } from '../../../../shared/constants/argon2.constants.js';
+import { PasswordHasher } from '../../domain/ports/password-hasher.js';
 
 const argon2Async = promisify(argon2);
 

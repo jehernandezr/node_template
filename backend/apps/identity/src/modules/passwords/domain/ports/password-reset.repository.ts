@@ -1,4 +1,4 @@
-import type { PasswordReset } from './password-reset.js';
+import type { PasswordReset } from '../password-reset.js';
 
 /** A user's password recoveries, in their shard. The use case opens the `ShardScope`. */
 export abstract class PasswordResetRepository {
