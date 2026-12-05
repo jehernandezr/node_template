@@ -13,7 +13,7 @@ const WORKSPACE_FILES = [
   '.nvmrc',
   '.prettierrc',
   'backend/package.json',
-  'backend/dist/tasks/main.mjs',
+  'backend/dist/tasks/http.mjs',
   'backend/apps/tasks/coverage/index.html',
   'front/tools/nx-plugin/index.js',
   'node_modules/nx/package.json',

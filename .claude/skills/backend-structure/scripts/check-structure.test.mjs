@@ -198,8 +198,8 @@ describe('check-structure.mjs', () => {
 
     it('accepts @nestjs/* in an app', () => {
       repo.write(
-        'backend/apps/identity/src/app.module.ts',
-        "import { Module } from '@nestjs/common';\nexport class AppModule {}\n",
+        'backend/apps/identity/src/identity-service.module.ts',
+        "import { Module } from '@nestjs/common';\nexport class IdentityServiceModule {}\n",
       );
 
       assert.equal(repo.check().status, 0);
@@ -330,13 +330,13 @@ describe('check-structure.mjs', () => {
 
   describe('layer imports', () => {
     const USE_CASE =
-      'backend/apps/tasks/src/modules/tasks/application/close-task.use-case.ts';
+      'backend/apps/tasks/src/modules/tasks/application/use-cases/close-task.use-case.ts';
     const DOMAIN = 'backend/apps/tasks/src/modules/tasks/domain/task.ts';
 
     it('accepts a use case that imports only Injectable from NestJS', () => {
       repo.write(
         USE_CASE,
-        "import { Injectable } from '@nestjs/common';\nimport { Clock } from '@platform/kernel';\n@Injectable()\nexport class CloseTask {}\n",
+        "import { Injectable } from '@nestjs/common';\nimport { Clock } from '@platform/kernel';\n@Injectable()\nexport class CloseTaskUseCase {}\n",
       );
 
       assert.equal(repo.check().status, 0);
@@ -345,7 +345,7 @@ describe('check-structure.mjs', () => {
     it('rejects a use case that imports Inject', () => {
       repo.write(
         USE_CASE,
-        "import { Inject, Injectable } from '@nestjs/common';\nexport class CloseTask {}\n",
+        "import { Inject, Injectable } from '@nestjs/common';\nexport class CloseTaskUseCase {}\n",
       );
 
       const { status, output } = repo.check();
@@ -357,7 +357,7 @@ describe('check-structure.mjs', () => {
     it('rejects a use case that imports another NestJS package', () => {
       repo.write(
         USE_CASE,
-        "import type { ModuleRef } from '@nestjs/core';\nexport class CloseTask {}\n",
+        "import type { ModuleRef } from '@nestjs/core';\nexport class CloseTaskUseCase {}\n",
       );
 
       assert.equal(repo.check().status, 1);
@@ -387,7 +387,7 @@ describe('check-structure.mjs', () => {
       );
     });
 
-    it('rejects a domain file that imports a module index exporting application or infrastructure code', () => {
+    it('rejects a domain file that imports a module index exporting application, adapter or handler code', () => {
       repo
         .write(
           'backend/apps/tasks/src/modules/projects/index.ts',
@@ -403,7 +403,7 @@ describe('check-structure.mjs', () => {
       assert.equal(status, 1);
       assert.match(
         output,
-        /domain\/ imports a module index that exports application or infrastructure code: \.\.\/\.\.\/projects\/index\.js/,
+        /domain\/ imports a module index that exports application, adapter or handler code: \.\.\/\.\.\/projects\/index\.js/,
       );
     });
 
@@ -452,10 +452,126 @@ describe('check-structure.mjs', () => {
         )
         .write(
           DOMAIN,
-          "import { randomUUID } from 'node:crypto';\nexport class Task {}\nexport class Other {}\n",
+          "import { randomUUID } from 'node:crypto';\nexport class Task {}\nexport const OTHER = 1;\n",
         );
 
       assert.equal(repo.check('--changed').status, 0);
+    });
+  });
+
+  describe('service and module layout', () => {
+    const MODULE = 'backend/apps/tasks/src/modules/tasks';
+
+    it('accepts the layout of ADR 0051', () => {
+      repo
+        .write(
+          'backend/apps/tasks/src/tasks.service.ts',
+          'export const tasksService = {};\n',
+        )
+        .write(
+          'backend/apps/tasks/src/tasks-service.module.ts',
+          'export class TasksServiceModule {}\n',
+        )
+        .write('backend/apps/tasks/src/entrypoints/http.ts', 'await start();\n')
+        .write(`${MODULE}/tasks.module.ts`, 'export class TasksModule {}\n')
+        .write(
+          `${MODULE}/handlers/http/tasks.controller.ts`,
+          'export class TasksController {}\n',
+        )
+        .write(
+          `${MODULE}/handlers/jobs/purge-tasks.job.ts`,
+          'export class PurgeTasksJob {}\n',
+        )
+        .write(
+          `${MODULE}/adapters/persistence/typeorm-task.repository.ts`,
+          'export class TypeOrmTaskRepository {}\n',
+        )
+        .write(
+          `${MODULE}/application/sagas/close-task/close-task.saga.ts`,
+          'export class CloseTaskSaga {}\n',
+        );
+
+      assert.equal(repo.check().status, 0);
+    });
+
+    it('rejects a loose file in src/ of a service', () => {
+      repo.write('backend/apps/tasks/src/main.ts', 'await start();\n');
+
+      const { status, output } = repo.check();
+
+      assert.equal(status, 1);
+      assert.match(output, /src\/ of a service holds only/);
+    });
+
+    it('rejects a folder that is not a service folder', () => {
+      repo.write(
+        'backend/apps/tasks/src/database/shard-migrations.ts',
+        'export const migrations = [];\n',
+      );
+
+      assert.match(
+        repo.check().output,
+        /src\/database\/ is not a service folder/,
+      );
+    });
+
+    it('accepts the smoke account of identity until it leaves the service', () => {
+      repo.write(
+        'backend/apps/identity/src/smoke-account/smoke-account.ts',
+        'export class SmokeAccount {}\n',
+      );
+
+      assert.equal(repo.check().status, 0);
+    });
+
+    it('rejects the presentation and infrastructure layers', () => {
+      repo
+        .write(
+          `${MODULE}/presentation/tasks.controller.ts`,
+          'export class TasksController {}\n',
+        )
+        .write(
+          `${MODULE}/infrastructure/typeorm-task.repository.ts`,
+          'export class TypeOrmTaskRepository {}\n',
+        );
+
+      const { output } = repo.check();
+
+      assert.match(output, /presentation\/ is not a module layer/);
+      assert.match(output, /infrastructure\/ is not a module layer/);
+    });
+
+    it('rejects a handler outside its four folders', () => {
+      repo.write(
+        `${MODULE}/handlers/tasks.controller.ts`,
+        'export class TasksController {}\n',
+      );
+
+      assert.match(repo.check().output, /a handler lives in handlers\/http/);
+    });
+
+    it('rejects a file not named after its class', () => {
+      repo.write(
+        `${MODULE}/application/task-view.ts`,
+        'export class TaskViews {}\n',
+      );
+
+      assert.match(
+        repo.check().output,
+        /the file is named after its class: TaskViews/,
+      );
+    });
+
+    it('rejects two public classes in one file', () => {
+      repo.write(
+        `${MODULE}/domain/task.ts`,
+        'export class Task {}\nexport class NewTask {}\n',
+      );
+
+      assert.match(
+        repo.check().output,
+        /one public class per file, found Task, NewTask/,
+      );
     });
   });
 

@@ -49,7 +49,8 @@ class CompositionFiles {
     /\/nest\//,
     /selector\.ts$/,
     /factory\.ts$/,
-    /\/(main|worker|lambda|migrate|seed|tenant-move)\.ts$/,
+    /\/src\/entrypoints\/[\w-]+\.ts$/,
+    /\/tools\/[^/]+\/src\/main\.ts$/,
   ];
 
   /**
@@ -266,7 +267,7 @@ class NoOwnTestServerRule {
 }
 
 /**
- * Rejects a module `index.ts` that re-exports a Nest module: the module's Nest classes go through `module.ts`, so
+ * Rejects a module `index.ts` that re-exports a Nest module: the module's Nest class lives in `<module>.module.ts`, so
  * loading a facade never loads a module graph.
  */
 class NoModuleInIndexRule {
@@ -278,7 +279,7 @@ class NoModuleInIndexRule {
     schema: [],
     messages: {
       module:
-        '`index.ts` exports facades and types only: export the Nest module from `module.ts`.',
+        '`index.ts` exports facades and types only: import the Nest module from `<module>.module.ts`.',
     },
   };
 
@@ -450,7 +451,6 @@ class NoRawQueryRule {
   static ALLOWED = [
     /\/libs\/platform\//,
     /\/adapters\/persistence\//,
-    /\/infrastructure\/persistence\//,
     /\/migrations\//,
     /\.migration\.ts$/,
     /\/__tests__\//,

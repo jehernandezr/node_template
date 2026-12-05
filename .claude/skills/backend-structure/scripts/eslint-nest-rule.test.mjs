@@ -91,7 +91,10 @@ describe(RULE, () => {
 
   it('does not apply to an app', () => {
     const messages = harness.messagesFor(
-      join(process.cwd(), 'backend/apps/identity/src/app.module.ts'),
+      join(
+        process.cwd(),
+        'backend/apps/identity/src/identity-service.module.ts',
+      ),
       "import { Module } from '@nestjs/common';\n",
     );
 
