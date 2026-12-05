@@ -1,25 +1,12 @@
 import { z } from 'zod';
 import { sigV4ConfigSchema } from '@platform/adapters-aws';
-import { secret } from '@platform/config';
+import { envJson, secret } from '@platform/config';
 import {
   internalApiAuthConfigSchema,
   internalApiSignerConfigSchema,
 } from '@platform/internal-api';
 
-const BaseUrlsSchema = z
-  .string()
-  .transform((raw, ctx) => {
-    try {
-      return JSON.parse(raw) as unknown;
-    } catch {
-      ctx.addIssue({
-        code: 'custom',
-        message: 'INTERNAL_API_BASE_URLS is not JSON',
-      });
-      return z.NEVER;
-    }
-  })
-  .pipe(z.record(z.string().min(1), z.url()));
+const BaseUrlsSchema = envJson(z.record(z.string().min(1), z.url()));
 
 /**
  * Variables of the internal API HTTP transport. `INTERNAL_API_BASE_URLS` is a JSON map from service to base

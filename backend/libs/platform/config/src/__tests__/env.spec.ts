@@ -1,4 +1,11 @@
-import { envBoolean, envDuration, envList, envNumber } from '../env.js';
+import { z } from 'zod';
+import {
+  envBoolean,
+  envDuration,
+  envJson,
+  envList,
+  envNumber,
+} from '../env.js';
 
 describe('envBoolean', () => {
   const schema = envBoolean();
@@ -86,4 +93,24 @@ describe('envDuration', () => {
       expect(envDuration().safeParse(input).success).toBe(false);
     },
   );
+});
+
+describe('envJson', () => {
+  const schema = envJson(z.array(z.strictObject({ code: z.string() })));
+
+  it('parses JSON text and validates it with the schema', () => {
+    expect(schema.parse('[{"code":"pro"}]')).toEqual([{ code: 'pro' }]);
+  });
+
+  it('rejects text that is not JSON', () => {
+    const parsed = schema.safeParse('[{code}]');
+
+    expect(parsed.error?.issues[0]?.message).toBe('expected JSON');
+  });
+
+  it('rejects JSON that does not match the schema', () => {
+    const parsed = schema.safeParse('[{"code":1}]');
+
+    expect(parsed.error?.issues[0]?.path).toEqual([0, 'code']);
+  });
 });

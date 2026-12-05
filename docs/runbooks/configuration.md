@@ -18,8 +18,9 @@ Sources: `service-base` is the shared environment of the service or the environm
 | `BILLING_GRACE_DAYS` | required | service-base | all | dev, staging, prod |
 | `BILLING_INVOICE_SERIES` | optional | service-base | all | dev, staging, prod |
 | `BILLING_PAYMENT_PROVIDER` | optional | service-base | all | dev, staging, prod |
+| `BILLING_PLAN_CATALOG` | optional | service-base | all | dev, staging, prod |
 | `BILLING_TRIAL_DAYS` | required | service-base | all | dev, staging, prod |
-| `BILLING_TRIAL_PLAN` | optional | service-base | all | dev, staging, prod |
+| `BILLING_TRIAL_PLAN` | required | service-base | all | dev, staging, prod |
 | `DB_AUTH` | optional | service-base | all | dev, staging, prod |
 | `DB_CATALOG_INSTANCE` | optional | service-base | all | dev, staging, prod |
 | `DB_CATALOG_NAME` | required | service-base | all | dev, staging, prod |
