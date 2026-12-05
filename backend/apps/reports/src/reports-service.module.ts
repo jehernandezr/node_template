@@ -40,6 +40,7 @@ import { RunsModule } from './modules/runs/runs.module.js';
       manifests: [
         RunsModule.tenantMoveManifest,
         ProjectionsModule.tenantMoveManifest,
+        // generated:modules:manifests
       ],
     }),
     TenantDirectoryModule.forFeature({
@@ -47,6 +48,7 @@ import { RunsModule } from './modules/runs/runs.module.js';
       manifests: [
         RunsModule.tenantMoveManifest,
         ProjectionsModule.tenantMoveManifest,
+        // generated:modules:manifests
       ],
       operations: ReportsTenantDirectoryOperations,
     }),

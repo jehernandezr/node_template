@@ -15,6 +15,7 @@ import { reportsConfigSchema, type ReportsConfig } from './reports.config.js';
 import { ProjectionsModule } from './modules/projections/projections.module.js';
 import { RunsModule } from './modules/runs/runs.module.js';
 import { REPORTS_ERROR_CATALOGS } from './shared/constants/reports-error-catalogs.constants.js';
+// generated:modules:imports
 
 /** reports definition consumed by `ServiceBootstrap`, `ServiceMigrator` and the tests. */
 export const reportsService: ServiceDefinition<ReportsConfig> = {
@@ -35,6 +36,7 @@ export const reportsService: ServiceDefinition<ReportsConfig> = {
       migrations: [
         ...RunsModule.shardMigrations,
         ...ProjectionsModule.shardMigrations,
+        // generated:modules
       ],
     },
   },
