@@ -37,11 +37,17 @@ import { TasksModule } from './modules/tasks/tasks.module.js';
     TasksModule,
     TenantMoveModule.forFeature({
       operations: TasksTenantMoveOperations,
-      manifests: [TasksModule.tenantMoveManifest],
+      manifests: [
+        TasksModule.tenantMoveManifest,
+        // generated:modules:manifests
+      ],
     }),
     TenantDirectoryModule.forFeature({
       service: tasksContract.service,
-      manifests: [TasksModule.tenantMoveManifest],
+      manifests: [
+        TasksModule.tenantMoveManifest,
+        // generated:modules:manifests
+      ],
       operations: TasksTenantDirectoryOperations,
     }),
     // generated:modules

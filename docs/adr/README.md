@@ -53,7 +53,7 @@ Numbers are not reused. File names use kebab-case and are in English.
 | 0030   | [Identity email through notifications](0030-identity-email-through-notifications.md)                                  | Amended by ADR 0040                      |
 | 0031   | [Reports, billing and identity sagas](0031-reports-billing-identity-sagas.md)                                         | Amended by ADR 0036                      |
 | 0032   | [Moving tenants and regions](0032-tenant-moves-and-regions.md)                                                        | Amended by ADR 0041 and 0042             |
-| 0033   | [Service and module generators, and OpenAPI from the contracts](0033-generators-and-openapi.md)                       | Accepted                                 |
+| 0033   | [Service and module generators, and OpenAPI from the contracts](0033-generators-and-openapi.md)                       | Amended by ADR 0051                      |
 | 0034   | [Live front repositories, SSE and region in the client](0034-live-front-repositories-sse-region.md)                   | Accepted                                 |
 | 0035   | [End-to-end flow of the platform](0035-end-to-end-platform-flow.md)                                                   | Accepted                                 |
 | 0036   | [Identity security: factors, access and lifecycle](0036-identity-security-factors-access-lifecycle.md)                | Accepted                                 |

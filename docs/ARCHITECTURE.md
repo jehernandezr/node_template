@@ -243,21 +243,21 @@ The `notifications` lifecycle ships in the initial bundle with the manifest, so 
 
 Each external capability is a port in the platform library that uses it (for example `CachePort` in `@platform/cache` or `RateLimiter` in `@platform/rate-limit`), with one adapter per provider in `backend/libs/platform/adapters/<provider>` (today `aws`, `postgres` and `valkey`). Business code talks to the port; each service's module picks the adapter by configuration. Changing clouds means writing new adapters and different Terraform.
 
-| Capability                 | Port                                | AWS adapter                                                  | Local adapter and alternatives                                         |
-| -------------------------- | ----------------------------------- | ------------------------------------------------------------ | ---------------------------------------------------------------------- |
-| Topics (pub/sub)           | `TopicPublisher`                    | SNS                                                          | In memory; Google Pub/Sub, Kafka                                       |
-| Queues                     | `QueueSender`, `QueueConsumer`      | SQS                                                          | In memory, BullMQ on Valkey; RabbitMQ                                  |
-| Files                      | `FileStorage`                       | S3                                                           | Local file system, MinIO; GCS, Azure Blob                              |
-| Scheduled jobs             | `ScheduledJob`, `JobLock`           | `@platform/scheduling` in the Fargate worker, lock in Valkey | The same in any process; Kubernetes CronJob                            |
-| Cache and short-lived data | `Cache`, `KeyValueStore`            | ElastiCache Serverless for Valkey (cluster protocol)         | Valkey in Docker; any Redis-compatible server                          |
-| Email                      | `EmailSender`                       | SES                                                          | SMTP with Mailpit                                                      |
-| Push                       | `PushSender`                        | APNs, FCM and Web Push directly                              | Same on any cloud                                                      |
-| Secrets                    | `SecretSource`                      | Secrets Manager                                              | Environment variables; Vault                                           |
-| Feature flags              | OpenFeature                         | Own provider on DB + Valkey                                  | flagd; AppConfig                                                       |
-| Real time                  | `RealtimePublisher`                 | Socket.IO and SSE in NestJS on Fargate                       | The same gateways locally or on Kubernetes                             |
-| Signatures and encryption  | `Signer`, `KeyManagement`           | KMS                                                          | Local keys                                                             |
-| Compute entry point        | `main.ts`, `lambda.ts`, `worker.ts` | Lambda, Fargate                                              | Any container                                                          |
-| Observability              | OpenTelemetry                       | Direct OTLP/HTTP export to OpenObserve on Fargate            | OpenObserve and a Collector in containers; any OTel-compatible backend |
+| Capability                 | Port                                            | AWS adapter                                                  | Local adapter and alternatives                                         |
+| -------------------------- | ----------------------------------------------- | ------------------------------------------------------------ | ---------------------------------------------------------------------- |
+| Topics (pub/sub)           | `TopicPublisher`                                | SNS                                                          | In memory; Google Pub/Sub, Kafka                                       |
+| Queues                     | `QueueSender`, `QueueConsumer`                  | SQS                                                          | In memory, BullMQ on Valkey; RabbitMQ                                  |
+| Files                      | `FileStorage`                                   | S3                                                           | Local file system, MinIO; GCS, Azure Blob                              |
+| Scheduled jobs             | `ScheduledJob`, `JobLock`                       | `@platform/scheduling` in the Fargate worker, lock in Valkey | The same in any process; Kubernetes CronJob                            |
+| Cache and short-lived data | `Cache`, `KeyValueStore`                        | ElastiCache Serverless for Valkey (cluster protocol)         | Valkey in Docker; any Redis-compatible server                          |
+| Email                      | `EmailSender`                                   | SES                                                          | SMTP with Mailpit                                                      |
+| Push                       | `PushSender`                                    | APNs, FCM and Web Push directly                              | Same on any cloud                                                      |
+| Secrets                    | `SecretSource`                                  | Secrets Manager                                              | Environment variables; Vault                                           |
+| Feature flags              | OpenFeature                                     | Own provider on DB + Valkey                                  | flagd; AppConfig                                                       |
+| Real time                  | `RealtimePublisher`                             | Socket.IO and SSE in NestJS on Fargate                       | The same gateways locally or on Kubernetes                             |
+| Signatures and encryption  | `Signer`, `KeyManagement`                       | KMS                                                          | Local keys                                                             |
+| Compute entry point        | `entrypoints/http.ts`, `lambda.ts`, `worker.ts` | Lambda, Fargate                                              | Any container                                                          |
+| Observability              | OpenTelemetry                                   | Direct OTLP/HTTP export to OpenObserve on Fargate            | OpenObserve and a Collector in containers; any OTel-compatible backend |
 
 The messaging topology, the jobs and the buckets are declared in code in an abstract way (topic, queue, job). The AWS Terraform reads those declarations; another provider would have its own module reading the same ones.
 
@@ -265,12 +265,12 @@ The messaging topology, the jobs and the buckets are declared in code in an abst
 
 Endpoints, event handlers, jobs, internal operations and real-time messages are written once with platform decorators (`@Endpoint`, `@Subscribe`, `@ScheduledJob`, `@InternalOperation`, `@RealtimeHandler`) and call use cases. An entry adapter translates each runtime into those declarations.
 
-| Runtime                      | Entry adapter                                                                 |
-| ---------------------------- | ----------------------------------------------------------------------------- |
-| Lambda with HTTP API Gateway | `lambda.ts` turns the event into a NestJS request                             |
-| Lambda with SQS              | Turns the batch into messages for `@Subscribe` and reports partial failures   |
-| Real-time container          | NestJS `@WebSocketGateway` (Socket.IO) and `@Sse()` call `@RealtimeHandler`   |
-| Fargate, Kubernetes or local | `main.ts` and `worker.ts`: HTTP server, long polling consumers, cron and `ws` |
+| Runtime                      | Entry adapter                                                                             |
+| ---------------------------- | ----------------------------------------------------------------------------------------- |
+| Lambda with HTTP API Gateway | `lambda.ts` turns the event into a NestJS request                                         |
+| Lambda with SQS              | Turns the batch into messages for `@Subscribe` and reports partial failures               |
+| Real-time container          | NestJS `@WebSocketGateway` (Socket.IO) and `@Sse()` call `@RealtimeHandler`               |
+| Fargate, Kubernetes or local | `entrypoints/http.ts` and `worker.ts`: HTTP server, long polling consumers, cron and `ws` |
 
 Changing runtime means changing the entry adapter. Controllers, handlers and use cases stay the same.
 

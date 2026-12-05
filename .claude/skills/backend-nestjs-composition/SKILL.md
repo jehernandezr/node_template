@@ -4,8 +4,7 @@ description: 'NestJS composition: modules as composition root, port tokens, use 
 paths:
   - 'backend/**/handlers/**'
   - 'backend/**/*.module.ts'
-  - 'backend/**/*.module.ts'
-  - 'backend/**/main.ts'
+  - 'backend/apps/*/src/entrypoints/**'
   - 'backend/libs/platform/*/src/nest/**'
   - 'backend/libs/platform/http/**'
   - 'backend/libs/platform/service/**'
@@ -22,7 +21,7 @@ NestJS is a detail of `handlers/`, `adapters/` and of the composition root. The 
 - Modules import modules, never loose providers from another module. No `forwardRef`: a circular dependency is a design error, solved with an event or by moving the responsibility. <!-- id: backend-nestjs-composition.3 -->
 - `@Global()` only for platform modules (config, logger, `KernelModule`) and for a service's infrastructure modules that hold no business rules. Never for a business module ([ADR 0037](../../../docs/adr/0037-composition-shared-platform-pieces-and-domain-events.md)). <!-- id: backend-nestjs-composition.4 -->
 - When the facades of a service's modules need each other in a cycle, split each module caught in it: `<Name>CoreModule` holds the facade, what it needs and the repositories, and exports them; `<Name>Module` holds controllers, consumers, jobs, internal operations and the use cases nobody else calls, and imports its core and the modules it uses. Core modules import only core modules, without cycles. Identity is the example. <!-- id: backend-nestjs-composition.5 -->
-- A module that others import exposes its Nest module classes in `modules/<name>/module.ts`; `index.ts` keeps facades and types, so loading a facade never loads a module graph. <!-- id: backend-nestjs-composition.6 -->
+- A module that others import exposes its Nest module class in `modules/<name>/<name>.module.ts`; `index.ts` keeps facades and types, so loading a facade never loads a module graph. <!-- id: backend-nestjs-composition.6 -->
 - A module never injects another module's repository: it asks that module's facade. <!-- id: backend-nestjs-composition.7 -->
 - No `ModuleRef` lookups and no `forwardRef`: a dependency is imported or the design changes. <!-- id: backend-nestjs-composition.8 -->
 - Providers use the default scope (singleton). `Scope.REQUEST` is forbidden in business code: it hurts performance and lifecycle hooks do not run. The request context (tenant, trace) lives in the platform `AsyncLocalStorage`. <!-- id: backend-nestjs-composition.9 -->
@@ -102,7 +101,7 @@ A module talks to another through its facade (`UsersFacade`) or through events. 
 
 ## Lifecycle and shutdown
 
-- `main.ts` first imports `./instrumentation.js`, which calls `TelemetryBootstrap.start(process.env)` from `@platform/observability/setup`, and then starts the app with `ServiceBootstrap`, which stops it on SIGTERM and SIGINT. <!-- id: backend-nestjs-composition.36 -->
+- Each file of `src/entrypoints/` first imports `./instrumentation.js`, which calls `TelemetryBootstrap.start(process.env)` from `@platform/observability/setup`, and then starts the app with `ServiceBootstrap`, which stops it on SIGTERM and SIGINT. <!-- id: backend-nestjs-composition.36 -->
 - Nest 12 shuts down in this order: all `onModuleDestroy`, the root module's first, where `HttpServerDrain` closes the HTTP server and waits for the requests in flight, then `beforeApplicationShutdown` and finally `onApplicationShutdown`. That is why whatever generates work (`JobRunner`, `SqsPoller`, subscriptions) stops in `onModuleDestroy`, and the modules that close resources (SNS and SQS clients, Valkey with `quit`, `DataSource`) are global and imported earlier in `AppModule`, so their `onModuleDestroy` runs later: Nest destroys modules in reverse import order. `SqsPoller` lives in `SqsConsumerModule`, which is not global, so it closes before `AwsModule`, which only implements `OnModuleDestroy`. `onApplicationShutdown` flushes telemetry. <!-- id: backend-nestjs-composition.37 -->
 - `onApplicationBootstrap` runs once all modules have initialized: cross validations go there (`InternalApiModule` calls `assertComplete`, `MessagingExplorer` registers the consumers). <!-- id: backend-nestjs-composition.38 -->
 - Health is gathered by `HealthRegistry` from observability: each network adapter implements `HealthCheckable` from the kernel and registers itself in its `onModuleInit`. <!-- id: backend-nestjs-composition.39 -->
