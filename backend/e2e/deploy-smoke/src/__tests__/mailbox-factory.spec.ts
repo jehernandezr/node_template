@@ -1,6 +1,7 @@
 import { MailboxFactory } from '../mailbox-factory.js';
 import { MailboxKind } from '../mailbox-kind.enum.js';
 import { MailpitMailbox } from '../mailpit-mailbox.js';
+import { MotoSesMailbox } from '../moto-ses-mailbox.js';
 import { SesInboxMailbox } from '../ses-inbox-mailbox.js';
 import { SmokeSettings } from '../smoke-settings.js';
 
@@ -20,6 +21,19 @@ describe('MailboxFactory', () => {
     );
 
     expect(mailbox).toBeInstanceOf(MailpitMailbox);
+    expect(mailbox.newAddress()).toMatch(/@smoke\.example\.test$/);
+  });
+
+  it("opens Moto's sent emails for the moto-ses mailbox", () => {
+    const mailbox = new MailboxFactory().open(
+      SmokeSettings.from({
+        ...base,
+        SMOKE_MAILBOX: MailboxKind.MotoSes,
+        SMOKE_MOTO_URL: 'http://127.0.0.1:5000',
+      }),
+    );
+
+    expect(mailbox).toBeInstanceOf(MotoSesMailbox);
     expect(mailbox.newAddress()).toMatch(/@smoke\.example\.test$/);
   });
 

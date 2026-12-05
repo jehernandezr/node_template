@@ -2,4 +2,5 @@
 export enum MailboxKind {
   Mailpit = 'mailpit',
   SesSqs = 'ses-sqs',
+  MotoSes = 'moto-ses',
 }
