@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { LoggerPort } from '@platform/observability';
-import { PushNotifier } from '../domain/push-notifier.js';
+import { PushNotifier } from '../../domain/ports/push-notifier.js';
 
 /**
  * Test push: records it in the log without sending anything. The app checks its approvals when it opens;

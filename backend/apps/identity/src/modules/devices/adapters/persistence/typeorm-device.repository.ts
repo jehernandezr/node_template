@@ -4,7 +4,7 @@ import { RepositoryKit } from '@platform/persistence';
 import { IsNull } from 'typeorm';
 import { UserShardRepository } from '../../../../shared/persistence/user-shard-repository.js';
 import { Device } from '../../domain/device.js';
-import { DeviceRepository } from '../../domain/device.repository.js';
+import { DeviceRepository } from '../../domain/ports/device.repository.js';
 import { DeviceEntity } from './entities/device.entity.js';
 
 /** `DeviceRepository` over `devices` in the user's shard. */

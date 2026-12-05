@@ -8,7 +8,7 @@ import type { DeviceRecognition } from '../../domain/device-recognition.js';
 import { DeviceSignedMessage } from '../../domain/device-signed-message.js';
 import type { DeviceSnapshot } from '../../domain/device-snapshot.js';
 import type { RegisterDeviceInput } from '../../domain/register-device-input.js';
-import { NodeDeviceSignatureVerifier } from '../../infrastructure/node-device-signature-verifier.js';
+import { NodeDeviceSignatureVerifier } from '../../adapters/crypto/node-device-signature-verifier.js';
 
 /**
  * Devices in memory. The public id is `dv1_<user>_<home tenant>_<device>`, as in the real one, and a sign-in

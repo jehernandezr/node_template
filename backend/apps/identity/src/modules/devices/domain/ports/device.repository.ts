@@ -1,4 +1,4 @@
-import type { Device } from './device.js';
+import type { Device } from '../device.js';
 
 /** Devices in the user shard. */
 export abstract class DeviceRepository {

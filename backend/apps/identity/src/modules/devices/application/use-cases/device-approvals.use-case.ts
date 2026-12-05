@@ -7,12 +7,12 @@ import {
   type PullDeviceApprovalsRequest,
 } from '@contracts/identity';
 import { Clock } from '@platform/kernel';
-import { SecurityAlerts } from '../../alerts/index.js';
-import { LockoutKeys, LoginLockout } from '../../authentication/index.js';
-import { MfaFacade } from '../../mfa/index.js';
-import { UsersFacade } from '../../users/index.js';
-import { DeviceApprovalStore } from '../domain/device-approval-store.js';
-import { SignedDeviceRequest } from './signed-device-request.js';
+import { SecurityAlerts } from '../../../alerts/index.js';
+import { LockoutKeys, LoginLockout } from '../../../authentication/index.js';
+import { MfaFacade } from '../../../mfa/index.js';
+import { UsersFacade } from '../../../users/index.js';
+import { DeviceApprovalStore } from '../../domain/ports/device-approval-store.js';
+import { SignedDeviceRequest } from '../signed-device-request.js';
 
 /**
  * Approvals of the verifier device. The app requests them with a signed request, which proves it has

@@ -7,10 +7,10 @@ import {
 import { Clock } from '@platform/kernel';
 import { IdentityDefaults } from '../../../shared/constants/identity-defaults.constants.js';
 import { IdentityError } from '../../../shared/errors/identity.error.js';
-import { DeviceApprovalStore } from '../domain/device-approval-store.js';
-import { DeviceRepository } from '../domain/device.repository.js';
+import { DeviceApprovalStore } from '../domain/ports/device-approval-store.js';
+import { DeviceRepository } from '../domain/ports/device.repository.js';
 import { DeviceRoute } from '../domain/device-route.js';
-import { DeviceSignatureVerifier } from '../domain/device-signature-verifier.js';
+import { DeviceSignatureVerifier } from '../domain/ports/device-signature-verifier.js';
 import { DeviceSignedMessage } from '../domain/device-signed-message.js';
 import type { Device } from '../domain/device.js';
 

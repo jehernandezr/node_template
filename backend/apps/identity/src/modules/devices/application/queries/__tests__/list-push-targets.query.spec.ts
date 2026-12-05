@@ -1,9 +1,9 @@
 import { UnroutedShardScopes } from '@platform/persistence/test-utils';
 import { ClientPlatform, IdentityLimits } from '@contracts/identity';
 import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
-import { DeviceRepository } from '../../domain/device.repository.js';
-import { Device, type DeviceState } from '../../domain/device.js';
-import { ListPushTargets } from '../list-push-targets.use-case.js';
+import { DeviceRepository } from '../../../domain/ports/device.repository.js';
+import { Device, type DeviceState } from '../../../domain/device.js';
+import { ListPushTargetsQuery } from '../list-push-targets.query.js';
 
 /** Returns the devices it receives; writes are not used. */
 class ListedDevices extends DeviceRepository {
@@ -48,8 +48,8 @@ describe('ListPushTargets', () => {
       verifier: true,
       ...overrides,
     });
-  const useCase = (devices: readonly Device[]): ListPushTargets =>
-    new ListPushTargets(
+  const useCase = (devices: readonly Device[]): ListPushTargetsQuery =>
+    new ListPushTargetsQuery(
       new ListedDevices(devices),
       UnroutedShardScopes.create(),
       new FixedClock(now),

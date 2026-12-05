@@ -8,12 +8,12 @@ import { InMemorySecurityAlerts } from '../../alerts/__tests__/utils/index.js';
 import { TestLoginLockout } from '../../authentication/__tests__/utils/index.js';
 import { InMemoryMfaFacade } from '../../mfa/__tests__/utils/index.js';
 import { InMemoryUsersFacade } from '../../users/__tests__/utils/index.js';
-import { DeviceRepository } from '../domain/device.repository.js';
+import { DeviceRepository } from '../domain/ports/device.repository.js';
 import { DeviceRoute } from '../domain/device-route.js';
 import { Device } from '../domain/device.js';
-import { EphemeralDeviceApprovalStore } from '../infrastructure/ephemeral-device-approval-store.js';
-import { NodeDeviceSignatureVerifier } from '../infrastructure/node-device-signature-verifier.js';
-import { DeviceApprovalsUseCase } from '../application/device-approvals.use-case.js';
+import { EphemeralDeviceApprovalStore } from '../adapters/ephemeral/ephemeral-device-approval-store.js';
+import { NodeDeviceSignatureVerifier } from '../adapters/crypto/node-device-signature-verifier.js';
+import { DeviceApprovalsUseCase } from '../application/use-cases/device-approvals.use-case.js';
 import { SignedDeviceRequest } from '../application/signed-device-request.js';
 
 /** In-memory devices, separated by user only through the key. */

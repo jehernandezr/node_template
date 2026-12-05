@@ -2,15 +2,15 @@ import { ShardScopes } from '@platform/persistence';
 import { Injectable } from '@nestjs/common';
 import { IdentityLimits, type PushTargets } from '@contracts/identity';
 import { Clock } from '@platform/kernel';
-import type { UserRef } from '../../../shared/types/user-ref.type.js';
-import { DeviceRepository } from '../domain/device.repository.js';
+import type { UserRef } from '../../../../shared/types/user-ref.type.js';
+import { DeviceRepository } from '../../domain/ports/device.repository.js';
 
 /**
  * Devices a push can be sent to: current, trusted and with a token. An untrusted device
  * no longer approves sign-ins, so it does not receive account alerts either.
  */
 @Injectable()
-export class ListPushTargets {
+export class ListPushTargetsQuery {
   constructor(
     private readonly devices: DeviceRepository,
     private readonly scopes: ShardScopes,

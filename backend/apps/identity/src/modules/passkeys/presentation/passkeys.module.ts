@@ -4,7 +4,7 @@ import { PasskeyAuthentication } from '../application/passkey-authentication.use
 import { PasskeysController } from './passkeys.controller.js';
 
 import { PasskeysCoreModule } from './passkeys-core.module.js';
-import { DevicesCoreModule } from '../../devices/module.js';
+import { DevicesCoreModule } from '../../devices/devices-core.module.js';
 import { MfaModule } from '../../mfa/module.js';
 import { SessionsModule } from '../../sessions/module.js';
 import { UsersCoreModule } from '../../users/module.js';

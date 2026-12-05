@@ -7,15 +7,15 @@ import {
 } from '@contracts/identity';
 import { Clock, TransactionManager } from '@platform/kernel';
 import { MessageBus } from '@platform/messaging';
-import type { UserRef } from '../../../shared/types/user-ref.type.js';
-import { SessionsFacade } from '../../sessions/index.js';
-import { DeviceRepository } from '../domain/device.repository.js';
-import type { Device } from '../domain/device.js';
-import { IdentityError } from '../../../shared/errors/identity.error.js';
+import type { UserRef } from '../../../../shared/types/user-ref.type.js';
+import { SessionsFacade } from '../../../sessions/index.js';
+import { DeviceRepository } from '../../domain/ports/device.repository.js';
+import type { Device } from '../../domain/device.js';
+import { IdentityError } from '../../../../shared/errors/identity.error.js';
 
 /** The user's devices: list, remove, untrust and store the push token. */
 @Injectable()
-export class ManageMyDevices {
+export class ManageMyDevicesUseCase {
   constructor(
     private readonly devices: DeviceRepository,
     private readonly sessions: SessionsFacade,

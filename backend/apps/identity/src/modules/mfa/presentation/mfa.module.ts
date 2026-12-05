@@ -26,7 +26,7 @@ import { TypeOrmMfaFactorRepository } from '../infrastructure/persistence/typeor
 import { MfaController } from './mfa.controller.js';
 
 import { AlertsModule } from '../../alerts/alerts.module.js';
-import { DevicesCoreModule } from '../../devices/module.js';
+import { DevicesCoreModule } from '../../devices/devices-core.module.js';
 import { PasskeysCoreModule } from '../../passkeys/module.js';
 import { SessionsModule } from '../../sessions/module.js';
 import { UsersCoreModule } from '../../users/module.js';

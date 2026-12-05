@@ -20,7 +20,7 @@ import { UsersCoreModule } from './users-core.module.js';
 import { AccessCoreModule } from '../../access/module.js';
 import { AlertsModule } from '../../alerts/alerts.module.js';
 import { AuthenticationModule } from '../../authentication/module.js';
-import { DevicesCoreModule } from '../../devices/module.js';
+import { DevicesCoreModule } from '../../devices/devices-core.module.js';
 import { InvitationsModule } from '../../invitations/invitations.module.js';
 import { MfaModule } from '../../mfa/module.js';
 import { PasskeysCoreModule } from '../../passkeys/module.js';
