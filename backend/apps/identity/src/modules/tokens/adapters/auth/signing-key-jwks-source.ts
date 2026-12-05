@@ -1,6 +1,6 @@
 import type { KeyObject } from 'node:crypto';
 import { JwksKeySource } from '@platform/auth';
-import { SigningKeyProvider } from '../application/signing-key-provider.js';
+import { SigningKeyProvider } from '../../application/signing-key-provider.js';
 
 /** Identity verifies its own tokens with its keys, without downloading its JWKS over HTTP. */
 export class SigningKeyJwksSource extends JwksKeySource {

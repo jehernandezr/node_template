@@ -25,7 +25,7 @@ import { SagasModule } from './modules/sagas/sagas.module.js';
 import { SessionsModule } from './modules/sessions/presentation/sessions.module.js';
 import { TenantMovesModule } from './modules/tenant-moves/presentation/tenant-moves.module.js';
 import { TenantsModule } from './modules/tenants/presentation/tenants.module.js';
-import { TokensModule } from './modules/tokens/presentation/tokens.module.js';
+import { TokensModule } from './modules/tokens/tokens.module.js';
 import { UsersModule } from './modules/users/presentation/users.module.js';
 // generated:modules:imports
 

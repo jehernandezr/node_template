@@ -1,12 +1,12 @@
 import { type SecretInitialization, SecretInitializer } from '@platform/config';
 import type { UseCase } from '@platform/kernel';
-import { SigningKeySetGenerator } from '../domain/signing-key-set-generator.js';
+import { SigningKeySetGenerator } from '../../domain/ports/signing-key-set-generator.js';
 
 /**
  * Fills the empty signing-key secret of a new environment with a fresh key set. A secret that already holds keys is
  * left as it is: later keys enter through the rotation runbook, never through this use case.
  */
-export class ProvisionSigningKeys implements UseCase<
+export class ProvisionSigningKeysUseCase implements UseCase<
   string,
   SecretInitialization
 > {

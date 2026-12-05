@@ -1,6 +1,6 @@
 import { generateKeyPairSync, randomBytes } from 'node:crypto';
-import { SigningKeySetGenerator } from '../domain/signing-key-set-generator.js';
-import { SigningKeyState } from '../domain/signing-key-state.enum.js';
+import { SigningKeySetGenerator } from '../../domain/ports/signing-key-set-generator.js';
+import { SigningKeyState } from '../../domain/signing-key-state.enum.js';
 
 /** Generates a P-256 key for ES256 with a random `kid`, in the format `ConfigSigningKeyProvider` reads. */
 export class Es256SigningKeySetGenerator extends SigningKeySetGenerator {

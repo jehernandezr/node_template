@@ -1,5 +1,5 @@
-import { SigningKeyState } from '../../domain/signing-key-state.enum.js';
-import { ConfigSigningKeyProvider } from '../config-signing-key-provider.js';
+import { SigningKeyState } from '../../../domain/signing-key-state.enum.js';
+import { ConfigSigningKeyProvider } from '../../config/config-signing-key-provider.js';
 import { Es256SigningKeySetGenerator } from '../es256-signing-key-set-generator.js';
 
 describe('Es256SigningKeySetGenerator', () => {

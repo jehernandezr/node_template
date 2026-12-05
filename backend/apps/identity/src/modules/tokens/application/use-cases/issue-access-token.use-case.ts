@@ -6,10 +6,10 @@ import {
 } from '@contracts/identity';
 import { AccessTokenFormat, JwtCodec, AuthStateWriter } from '@platform/auth';
 import { Clock, IdGenerator, UseCase, DurationMs } from '@platform/kernel';
-import { AccessFacade } from '../../access/index.js';
-import { AccessTokenInput } from '../domain/access-token-input.js';
-import { SigningKeyProvider } from './signing-key-provider.js';
-import { IdentitySettings } from '../../../identity.settings.js';
+import { AccessFacade } from '../../../access/index.js';
+import { AccessTokenInput } from '../../domain/access-token-input.js';
+import { SigningKeyProvider } from '../signing-key-provider.js';
+import { IdentitySettings } from '../../../../identity.settings.js';
 
 /** Signed access token and when it expires. */
 export interface IssuedAccessToken {
@@ -22,7 +22,7 @@ export interface IssuedAccessToken {
  * `AccessGrant` in `auth:access:*`, so the other services do not have to ask identity for it.
  */
 @Injectable()
-export class IssueAccessToken implements UseCase<
+export class IssueAccessTokenUseCase implements UseCase<
   AccessTokenInput,
   IssuedAccessToken
 > {

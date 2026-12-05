@@ -1,21 +1,19 @@
-import {
-  AwsClientFactory,
-  SecretsManagerSecretInitializer,
-} from '@platform/adapters-aws';
+import { AwsClientFactory } from '@platform/adapters-aws';
 import {
   type ConfigEnv,
   ConfigLoader,
   type SecretInitialization,
 } from '@platform/config';
-import { ProvisionSigningKeys } from '../application/provision-signing-keys.use-case.js';
-import { Es256SigningKeySetGenerator } from '../infrastructure/es256-signing-key-set-generator.js';
-import { signingKeysTaskConfigSchema } from './signing-keys-task.config.js';
+import { signingKeysTaskConfigSchema } from '../../signing-keys-task.config.js';
+import { ProvisionSigningKeysFactory } from './provision-signing-keys.factory.js';
 
 /**
  * The `signing-keys` one-off task: fills the empty identity signing-key secret of an environment and leaves a filled
  * one unchanged, so the pipeline may run it on every deploy.
  */
 export class SigningKeysTask {
+  private readonly provisioning = new ProvisionSigningKeysFactory();
+
   constructor(private readonly clients: AwsClientFactory) {}
 
   /**
@@ -29,10 +27,9 @@ export class SigningKeysTask {
     const config = new ConfigLoader(env).load(signingKeysTaskConfigSchema);
     const client = this.clients.secretsManager(config);
     try {
-      return await new ProvisionSigningKeys(
-        new SecretsManagerSecretInitializer(client),
-        new Es256SigningKeySetGenerator(),
-      ).execute(config.IDENTITY_SIGNING_KEYS_SECRET_ARN);
+      return await this.provisioning
+        .create(client)
+        .execute(config.IDENTITY_SIGNING_KEYS_SECRET_ARN);
     } finally {
       client.destroy();
     }

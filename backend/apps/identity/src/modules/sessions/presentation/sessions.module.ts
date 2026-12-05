@@ -23,7 +23,7 @@ import { SessionRevocationsConsumer } from '../handlers/events/session-revocatio
 
 import { AccessCoreModule } from '../../access/module.js';
 import { TenantsCoreModule } from '../../tenants/module.js';
-import { TokensModule } from '../../tokens/module.js';
+import { TokensModule } from '../../tokens/tokens.module.js';
 import { UsersCoreModule } from '../../users/module.js';
 
 /** Sessions, rotation, refresh, sign-out, revocation and tenant switch. */

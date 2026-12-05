@@ -28,7 +28,7 @@ import { PasswordsController } from '../modules/passwords/presentation/passwords
 import { SagasController } from '../modules/sagas/handlers/http/sagas.controller.js';
 import { SessionsController } from '../modules/sessions/presentation/sessions.controller.js';
 import { TenantsController } from '../modules/tenants/presentation/tenants.controller.js';
-import { TokensController } from '../modules/tokens/presentation/tokens.controller.js';
+import { TokensController } from '../modules/tokens/handlers/http/tokens.controller.js';
 import { UsersController } from '../modules/users/presentation/users.controller.js';
 
 type ControllerClass = abstract new (...args: never[]) => object;

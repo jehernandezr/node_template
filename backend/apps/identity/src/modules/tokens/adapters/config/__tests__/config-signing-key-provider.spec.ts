@@ -1,7 +1,7 @@
 import { generateKeyPairSync } from 'node:crypto';
-import { SigningKeyState } from '../../domain/signing-key-state.enum.js';
+import { SigningKeyState } from '../../../domain/signing-key-state.enum.js';
 import { ConfigSigningKeyProvider } from '../config-signing-key-provider.js';
-import { SigningKeyJwksSource } from '../signing-key-jwks-source.js';
+import { SigningKeyJwksSource } from '../../auth/signing-key-jwks-source.js';
 
 function privateJwk(
   kid: string,
