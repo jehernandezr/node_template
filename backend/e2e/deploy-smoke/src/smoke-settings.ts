@@ -1,28 +1,32 @@
 import { z } from 'zod';
+import { MailboxKind } from './mailbox-kind.enum.js';
 
-/** The smoke account the suite signs in with: the owner of the smoke tenant. */
-export interface SmokeAccount {
-  readonly email: string;
-  readonly password: string;
-  /** TOTP secret in Base32. */
-  readonly totpSecret: string;
-}
+/** Where the run reads its emails: Mailpit locally, or the SQS queue an SES receipt rule feeds in AWS. */
+export type MailboxSettings =
+  | { readonly kind: MailboxKind.Mailpit; readonly url: URL }
+  | {
+      readonly kind: MailboxKind.SesSqs;
+      readonly queueUrl: string;
+      readonly region: string;
+    };
 
 /**
- * What the suite runs against: the public base URL of the environment (`SMOKE_BASE_URL`) and the smoke account
- * (`SMOKE_ACCOUNT`, the JSON the deploy writes to the secret of the same name).
+ * What the suite runs against: the public base URL of the environment (`SMOKE_BASE_URL`), the domain of the
+ * addresses it signs up with (`SMOKE_EMAIL_DOMAIN`) and the mailbox that receives them (`SMOKE_MAILBOX`, with
+ * `SMOKE_MAILPIT_URL`, or `SMOKE_INBOX_QUEUE_URL` and `AWS_REGION`).
  */
 export class SmokeSettings {
-  private static readonly ACCOUNT = z.strictObject({
-    email: z.email(),
-    password: z.string().min(1),
-    totpSecret: z.string().regex(/^[A-Z2-7]+=*$/i),
-  });
-  private static readonly BASE_URL = z.url({ protocol: /^https?$/ });
+  private static readonly HTTP_URL = z.url({ protocol: /^https?$/ });
+  private static readonly DOMAIN = z
+    .string()
+    .regex(/^(?=.{1,253}$)([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/i);
+  private static readonly MAILBOX = z.enum(MailboxKind);
+  private static readonly REGION = z.string().regex(/^[a-z]{2}(-[a-z]+)+-\d+$/);
 
   private constructor(
     readonly baseUrl: URL,
-    readonly account: SmokeAccount,
+    readonly emailDomain: string,
+    readonly mailbox: MailboxSettings,
   ) {}
 
   /**
@@ -32,21 +36,68 @@ export class SmokeSettings {
    * @throws Error naming the missing or invalid variable, never its value.
    */
   static from(env: NodeJS.ProcessEnv): SmokeSettings {
-    const baseUrl = SmokeSettings.BASE_URL.safeParse(env['SMOKE_BASE_URL']);
-    if (!baseUrl.success) {
-      throw new Error('SMOKE_BASE_URL must be the http(s) URL of the API');
+    const baseUrl = SmokeSettings.read(
+      env,
+      'SMOKE_BASE_URL',
+      SmokeSettings.HTTP_URL,
+      'the http(s) URL of the API',
+    );
+    const domain = SmokeSettings.read(
+      env,
+      'SMOKE_EMAIL_DOMAIN',
+      SmokeSettings.DOMAIN,
+      'a domain name',
+    );
+    return new SmokeSettings(
+      new URL(baseUrl),
+      domain.toLowerCase(),
+      SmokeSettings.mailboxFrom(env),
+    );
+  }
+
+  private static mailboxFrom(env: NodeJS.ProcessEnv): MailboxSettings {
+    const kind = SmokeSettings.read(
+      env,
+      'SMOKE_MAILBOX',
+      SmokeSettings.MAILBOX,
+      `one of ${Object.values(MailboxKind).join(', ')}`,
+    );
+    if (kind === MailboxKind.Mailpit) {
+      const url = SmokeSettings.read(
+        env,
+        'SMOKE_MAILPIT_URL',
+        SmokeSettings.HTTP_URL,
+        'the http(s) URL of Mailpit',
+      );
+      return { kind, url: new URL(url) };
     }
-    let json: unknown;
-    try {
-      json = JSON.parse(env['SMOKE_ACCOUNT'] ?? '');
-    } catch {
-      throw new Error('SMOKE_ACCOUNT must be JSON');
+    return {
+      kind,
+      queueUrl: SmokeSettings.read(
+        env,
+        'SMOKE_INBOX_QUEUE_URL',
+        SmokeSettings.HTTP_URL,
+        'the URL of the SQS inbox queue',
+      ),
+      region: SmokeSettings.read(
+        env,
+        'AWS_REGION',
+        SmokeSettings.REGION,
+        'an AWS region',
+      ),
+    };
+  }
+
+  private static read<T>(
+    env: NodeJS.ProcessEnv,
+    name: string,
+    schema: z.ZodType<T>,
+    expected: string,
+  ): T {
+    const parsed = schema.safeParse(env[name]);
+    if (!parsed.success) {
+      throw new Error(`${name} must be ${expected}`);
     }
-    const account = SmokeSettings.ACCOUNT.safeParse(json);
-    if (!account.success) {
-      const fields = account.error.issues.map((issue) => issue.path.join('.'));
-      throw new Error(`SMOKE_ACCOUNT has invalid fields: ${fields.join(', ')}`);
-    }
-    return new SmokeSettings(new URL(baseUrl.data), account.data);
+    return parsed.data;
   }
 }
