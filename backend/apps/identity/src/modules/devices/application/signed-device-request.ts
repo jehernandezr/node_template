@@ -1,4 +1,3 @@
-import { ShardScopes } from '@platform/persistence';
 import { Injectable } from '@nestjs/common';
 import {
   IdentityErrorCode,
@@ -30,7 +29,6 @@ export class SignedDeviceRequest {
     private readonly devices: DeviceRepository,
     private readonly approvals: DeviceApprovalStore,
     private readonly signatures: DeviceSignatureVerifier,
-    private readonly scopes: ShardScopes,
     private readonly clock: Clock,
   ) {}
 
@@ -76,9 +74,9 @@ export class SignedDeviceRequest {
     ) {
       return undefined;
     }
-    const device = await this.scopes.inUserShard(route.user, () =>
-      this.devices.find(route.user.userId, route.deviceId),
-    );
+    const device = await this.devices
+      .forUser(route.user)
+      .find(route.user.userId, route.deviceId);
     if (
       device === undefined ||
       !device.isTrusted(this.clock.now()) ||

@@ -1,7 +1,15 @@
+import type { UserRef } from '@contracts/platform';
 import type { Passkey } from '../passkey.js';
 
 /** Passkeys in the user's shard. */
 export abstract class PasskeyRepository {
+  /**
+   * A view of the repository on one user's data, in the shard of their home tenant.
+   * @param user User and their home tenant.
+   * @returns The view.
+   */
+  abstract forUser(user: UserRef): PasskeyRepository;
+
   /**
    * Reads every registered authenticator a user can sign in with.
    * @param userId Owner.

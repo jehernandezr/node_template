@@ -1,4 +1,3 @@
-import { ShardScopes } from '@platform/persistence';
 import { Injectable } from '@nestjs/common';
 import { Clock } from '@platform/kernel';
 import type { UserRef } from '../../../shared/types/user-ref.type.js';
@@ -17,7 +16,6 @@ export class PasswordVerifier {
   constructor(
     private readonly credentials: PasswordCredentialRepository,
     private readonly hasher: PasswordHasher,
-    private readonly scopes: ShardScopes,
     private readonly clock: Clock,
   ) {}
 
@@ -32,22 +30,20 @@ export class PasswordVerifier {
       await this.hasher.verify(password, await this.decoyHash());
       return false;
     }
-    return this.scopes.inUserShard(ref, async () => {
-      const credential = await this.credentials.find(ref.userId);
-      if (credential === undefined) {
-        await this.hasher.verify(password, await this.decoyHash());
-        return false;
-      }
-      const ok = await this.hasher.verify(password, credential.hash);
-      if (ok && this.hasher.needsRehash(credential.hash)) {
-        await this.credentials.save({
-          ...credential,
-          hash: await this.hasher.hash(password),
-          changedAt: credential.changedAt,
-        });
-      }
-      return ok;
-    });
+    const credential = await this.credentials.forUser(ref).find(ref.userId);
+    if (credential === undefined) {
+      await this.hasher.verify(password, await this.decoyHash());
+      return false;
+    }
+    const ok = await this.hasher.verify(password, credential.hash);
+    if (ok && this.hasher.needsRehash(credential.hash)) {
+      await this.credentials.forUser(ref).save({
+        ...credential,
+        hash: await this.hasher.hash(password),
+        changedAt: credential.changedAt,
+      });
+    }
+    return ok;
   }
 
   /**
@@ -56,8 +52,8 @@ export class PasswordVerifier {
    * @param password New password.
    */
   async store(ref: UserRef, password: string): Promise<void> {
-    const existing = await this.credentials.find(ref.userId);
-    await this.credentials.save({
+    const existing = await this.credentials.forUser(ref).find(ref.userId);
+    await this.credentials.forUser(ref).save({
       userId: ref.userId,
       hash: await this.hasher.hash(password),
       changedAt: this.clock.now(),

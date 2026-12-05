@@ -90,7 +90,6 @@ export class MfaHarness {
     this.devices,
     new InMemoryPasskeysFacade(),
     this.factors,
-    this.scopes,
   );
   private readonly verifier = new ChallengeVerifier(
     this.challenges,
@@ -103,7 +102,6 @@ export class MfaHarness {
       new StrictRateLimiter(new InMemoryRateLimiter({ clock: this.clock })),
       new RecordingLogger(),
     ),
-    this.scopes,
     this.transactions,
     this.clock,
   );
@@ -142,7 +140,6 @@ export class MfaHarness {
       this.devices,
       this.sessions,
       this.factors,
-      this.scopes,
       new DeploymentRegion(
         this.settings,
         new ServiceRegions(
@@ -197,7 +194,6 @@ export class MfaHarness {
       this.alerts,
       this.generator,
       this.hasher,
-      scopes,
       transactions,
       this.ids,
       this.settings,

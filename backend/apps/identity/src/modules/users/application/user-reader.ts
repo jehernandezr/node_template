@@ -1,4 +1,3 @@
-import { ShardScopes } from '@platform/persistence';
 import { Injectable } from '@nestjs/common';
 import { IdentityErrorCode } from '@contracts/identity';
 import { IdentityError } from '../../../shared/errors/identity.error.js';
@@ -18,7 +17,6 @@ export class UserReader {
     private readonly users: UserRepository,
     private readonly directory: UserDirectory,
     private readonly fingerprints: EmailFingerprinter,
-    private readonly scopes: ShardScopes,
   ) {}
 
   /**
@@ -77,9 +75,7 @@ export class UserReader {
   }
 
   private async find(ref: UserRef): Promise<UserSnapshot | undefined> {
-    const user = await this.scopes.inUserShard(ref, () =>
-      this.users.find(ref.userId),
-    );
+    const user = await this.users.forUser(ref).find(ref.userId);
     return user === undefined
       ? undefined
       : UserReader.snapshotOf(user.snapshot());

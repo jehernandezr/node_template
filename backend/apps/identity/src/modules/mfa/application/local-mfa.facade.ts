@@ -1,4 +1,3 @@
-import { ShardScopes } from '@platform/persistence';
 import { Injectable } from '@nestjs/common';
 import type {
   AuthMethodReference,
@@ -29,7 +28,6 @@ export class LocalMfaFacade extends MfaFacade {
     private readonly verify: VerifyMfaUseCase,
     private readonly stepUp: StepUpUseCase,
     private readonly factors: MfaFactorRepository,
-    private readonly scopes: ShardScopes,
     private readonly failures: UserFailureCap,
   ) {
     super();
@@ -81,6 +79,6 @@ export class LocalMfaFacade extends MfaFacade {
 
   /** {@inheritDoc MfaFacade.forget} */
   override async forget(ref: UserRef): Promise<void> {
-    await this.scopes.inUserShard(ref, () => this.factors.forget(ref.userId));
+    await this.factors.forUser(ref).forget(ref.userId);
   }
 }

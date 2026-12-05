@@ -3,6 +3,10 @@ import { LoginAttemptRepository } from '../../domain/ports/login-attempt.reposit
 
 /** Login attempts kept in memory, in the order they were recorded. */
 export class InMemoryLoginAttempts extends LoginAttemptRepository {
+  override forUser(): this {
+    return this;
+  }
+
   readonly recorded: LoginAttempt[] = [];
 
   override async record(attempt: LoginAttempt): Promise<void> {

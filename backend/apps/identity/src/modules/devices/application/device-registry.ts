@@ -1,4 +1,3 @@
-import { ShardScopes } from '@platform/persistence';
 import { Injectable } from '@nestjs/common';
 import {
   DeviceRegisteredEvent,
@@ -30,7 +29,6 @@ export class DeviceRegistry {
     private readonly signedRequests: SignedDeviceRequest,
     private readonly push: PushNotifier,
     private readonly alerts: SecurityAlerts,
-    private readonly scopes: ShardScopes,
     private readonly transactions: TransactionManager,
     private readonly bus: MessageBus,
     private readonly ids: IdGenerator,
@@ -83,37 +81,33 @@ export class DeviceRegistry {
   ): Promise<DeviceSnapshot> {
     this.signatures.assertValidKey(input.publicKey);
     const now = this.clock.now();
-    const device = await this.scopes.inUserShard(ref, () =>
-      this.transactions.runInTransaction(async () => {
-        const existing = await this.devices.listActive(ref.userId);
-        const created = Device.register({
-          id: this.ids.next().toString(),
+    const device = await this.transactions.runInTransaction(async () => {
+      const existing = await this.devices.forUser(ref).listActive(ref.userId);
+      const created = Device.register({
+        id: this.ids.next().toString(),
+        userId: ref.userId,
+        name: input.name ?? input.platform,
+        platform: input.platform,
+        publicKey: input.publicKey,
+        firstSeenAt: now,
+        lastSeenAt: now,
+        lastIp: input.ip,
+        verifier: existing.every((candidate) => !candidate.snapshot().verifier),
+      });
+      await this.devices.forUser(ref).insert(created);
+      await this.bus.publish(
+        DeviceRegisteredEvent,
+        {
           userId: ref.userId,
-          name: input.name ?? input.platform,
+          deviceId: created.id,
           platform: input.platform,
-          publicKey: input.publicKey,
-          firstSeenAt: now,
-          lastSeenAt: now,
-          lastIp: input.ip,
-          verifier: existing.every(
-            (candidate) => !candidate.snapshot().verifier,
-          ),
-        });
-        await this.devices.insert(created);
-        await this.bus.publish(
-          DeviceRegisteredEvent,
-          {
-            userId: ref.userId,
-            deviceId: created.id,
-            platform: input.platform,
-            verifier: created.snapshot().verifier,
-            registeredAt: now.toISOString(),
-          },
-          { tenantId: ref.homeTenantId },
-        );
-        return created;
-      }),
-    );
+          verifier: created.snapshot().verifier,
+          registeredAt: now.toISOString(),
+        },
+        { tenantId: ref.homeTenantId },
+      );
+      return created;
+    });
     await this.alerts.raise({
       type: device.snapshot().verifier
         ? SecurityAlertType.VerifierRegistered
@@ -130,9 +124,7 @@ export class DeviceRegistry {
    * @returns The verifiers that are still trusted.
    */
   async verifiers(ref: UserRef): Promise<readonly DeviceSnapshot[]> {
-    const devices = await this.scopes.inUserShard(ref, () =>
-      this.devices.listActive(ref.userId),
-    );
+    const devices = await this.devices.forUser(ref).listActive(ref.userId);
     const now = this.clock.now();
     return devices
       .filter((device) => device.snapshot().verifier && device.isTrusted(now))
@@ -144,16 +136,16 @@ export class DeviceRegistry {
    * @param ref User whose verifiers are retired.
    */
   async retireVerifiers(ref: UserRef): Promise<void> {
-    await this.scopes.inUserShard(ref, () =>
-      this.transactions.runInTransaction(async () => {
-        for (const device of await this.devices.listActive(ref.userId)) {
-          if (device.snapshot().verifier) {
-            device.retireVerifier();
-            await this.devices.update(device);
-          }
+    await this.transactions.runInTransaction(async () => {
+      for (const device of await this.devices
+        .forUser(ref)
+        .listActive(ref.userId)) {
+        if (device.snapshot().verifier) {
+          device.retireVerifier();
+          await this.devices.forUser(ref).update(device);
         }
-      }),
-    );
+      }
+    });
   }
 
   /**
@@ -162,14 +154,14 @@ export class DeviceRegistry {
    */
   async forget(ref: UserRef): Promise<void> {
     const now = this.clock.now();
-    await this.scopes.inUserShard(ref, () =>
-      this.transactions.runInTransaction(async () => {
-        for (const device of await this.devices.listActive(ref.userId)) {
-          device.remove(now);
-          await this.devices.update(device);
-        }
-      }),
-    );
+    await this.transactions.runInTransaction(async () => {
+      for (const device of await this.devices
+        .forUser(ref)
+        .listActive(ref.userId)) {
+        device.remove(now);
+        await this.devices.forUser(ref).update(device);
+      }
+    });
   }
 
   /**
@@ -193,9 +185,7 @@ export class DeviceRegistry {
    * @param ref User whose verifiers are woken.
    */
   async wakeVerifiers(ref: UserRef): Promise<void> {
-    const devices = await this.scopes.inUserShard(ref, () =>
-      this.devices.listActive(ref.userId),
-    );
+    const devices = await this.devices.forUser(ref).listActive(ref.userId);
     for (const device of devices) {
       const state = device.snapshot();
       if (state.verifier && state.pushToken !== undefined) {

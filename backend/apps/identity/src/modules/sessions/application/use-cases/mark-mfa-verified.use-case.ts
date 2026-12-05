@@ -1,4 +1,3 @@
-import { ShardScopes } from '@platform/persistence';
 import { Injectable } from '@nestjs/common';
 import {
   IdentityErrorCode,
@@ -17,7 +16,6 @@ export class MarkMfaVerifiedUseCase {
   constructor(
     private readonly sessions: SessionRepository,
     private readonly issuer: SessionTokenIssuer,
-    private readonly scopes: ShardScopes,
     private readonly transactions: TransactionManager,
   ) {}
 
@@ -34,17 +32,17 @@ export class MarkMfaVerifiedUseCase {
     amr: readonly AuthMethodReference[],
   ): Promise<SessionTokens> {
     const user = { userId: ref.userId, homeTenantId: ref.homeTenantId };
-    const session = await this.scopes.inUserShard(user, () =>
-      this.transactions.runInTransaction(async () => {
-        const found = await this.sessions.find(ref.userId, ref.sessionId);
-        if (found === undefined || found.isRevoked()) {
-          throw new IdentityError(IdentityErrorCode.SessionRevoked);
-        }
-        found.markMfaVerified(at, amr);
-        await this.sessions.update(found);
-        return found;
-      }),
-    );
+    const session = await this.transactions.runInTransaction(async () => {
+      const found = await this.sessions
+        .forUser(user)
+        .find(ref.userId, ref.sessionId);
+      if (found === undefined || found.isRevoked()) {
+        throw new IdentityError(IdentityErrorCode.SessionRevoked);
+      }
+      found.markMfaVerified(at, amr);
+      await this.sessions.forUser(user).update(found);
+      return found;
+    });
     const access = await this.issuer.accessToken(session);
     return {
       accessToken: access.accessToken,

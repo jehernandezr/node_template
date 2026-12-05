@@ -1,4 +1,3 @@
-import { ShardScopes } from '@platform/persistence';
 import { Injectable } from '@nestjs/common';
 import {
   IdentityErrorCode,
@@ -51,7 +50,6 @@ export class RefreshSessionUseCase implements UseCase<
     private readonly revoker: SessionRevoker,
     private readonly users: UsersFacade,
     private readonly tenants: TenantsFacade,
-    private readonly scopes: ShardScopes,
     private readonly transactions: TransactionManager,
     private readonly clock: Clock,
     private readonly settings: IdentitySettings,
@@ -72,8 +70,9 @@ export class RefreshSessionUseCase implements UseCase<
       throw AuthenticationError.unauthenticated('missing session token');
     }
     const ref = { userId: token.userId, homeTenantId: token.homeTenantId };
-    const current = await this.scopes
-      .inUserShard(ref, () => this.sessions.find(token.userId, token.sessionId))
+    const current = await this.sessions
+      .forUser(ref)
+      .find(token.userId, token.sessionId)
       .catch((error: unknown) => {
         if (
           error instanceof ShardingError &&
@@ -88,8 +87,8 @@ export class RefreshSessionUseCase implements UseCase<
     }
     await this.assertUsable(ref, current);
     const access = await this.issuer.accessToken(current);
-    const outcome = await this.scopes.inUserShard(ref, () =>
-      this.transactions.runInTransaction(() => this.rotate(token, current)),
+    const outcome = await this.transactions.runInTransaction(() =>
+      this.rotate(token, current),
     );
     if (outcome.reused) {
       throw new IdentityError(IdentityErrorCode.SessionReused);
@@ -118,10 +117,11 @@ export class RefreshSessionUseCase implements UseCase<
     token: SessionToken,
     signed: Session,
   ): Promise<RefreshOutcome> {
-    const session = await this.sessions.findForUpdate(
-      token.userId,
-      token.sessionId,
-    );
+    const sessions = this.sessions.forUser({
+      userId: token.userId,
+      homeTenantId: token.homeTenantId,
+    });
+    const session = await sessions.findForUpdate(token.userId, token.sessionId);
     if (session === undefined) {
       throw AuthenticationError.unauthenticated('unknown session');
     }
@@ -160,7 +160,7 @@ export class RefreshSessionUseCase implements UseCase<
           IdentityDefaults.refreshGraceMs,
           this.settings.values.SESSION_IDLE_TTL,
         );
-        await this.sessions.update(session);
+        await sessions.update(session);
         return {
           sessionToken: this.issuer.sessionToken(session),
           reused: false,

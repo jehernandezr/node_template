@@ -1,4 +1,3 @@
-import { ShardScopes } from '@platform/persistence';
 import { Injectable } from '@nestjs/common';
 import { AuthMethodReference, MfaFactor } from '@contracts/identity';
 import type { UserRef } from '../../../shared/types/user-ref.type.js';
@@ -27,7 +26,6 @@ export class MfaMethodCatalog {
     private readonly devices: DevicesFacade,
     private readonly passkeys: PasskeysFacade,
     private readonly factors: MfaFactorRepository,
-    private readonly scopes: ShardScopes,
   ) {}
 
   /**
@@ -41,13 +39,12 @@ export class MfaMethodCatalog {
     satisfied: readonly AuthMethodReference[] = [],
   ): Promise<MfaFactor[]> {
     const verifiers = await this.devices.verifiers(user);
-    const { totp, recoveryCodes } = await this.scopes.inUserShard(
-      user,
-      async () => ({
-        totp: await this.factors.findTotp(user.userId),
-        recoveryCodes: await this.factors.countRecoveryCodes(user.userId),
-      }),
-    );
+    const { totp, recoveryCodes } = await {
+      totp: await this.factors.forUser(user).findTotp(user.userId),
+      recoveryCodes: await this.factors
+        .forUser(user)
+        .countRecoveryCodes(user.userId),
+    };
     const factors = [
       verifiers.length > 0 ? MfaFactor.DeviceOtp : MfaFactor.EmailOtp,
       ...(totp?.confirmedAt === undefined ? [] : [MfaFactor.Totp]),

@@ -1,4 +1,3 @@
-import { ShardScopes } from '@platform/persistence';
 import { Injectable } from '@nestjs/common';
 import { Clock, IdGenerator } from '@platform/kernel';
 import { SecretGenerator } from '../../../shared/security/secret-generator.js';
@@ -21,7 +20,6 @@ export class PasswordResetTokens {
     private readonly resets: PasswordResetRepository,
     private readonly generator: SecretGenerator,
     private readonly hasher: SecretHasher,
-    private readonly scopes: ShardScopes,
     private readonly ids: IdGenerator,
     private readonly clock: Clock,
   ) {}
@@ -41,7 +39,7 @@ export class PasswordResetTokens {
         this.clock.now().getTime() + IdentityDefaults.passwordResetTtlMs,
       ),
     });
-    await this.scopes.inUserShard(user, () => this.resets.insert(reset));
+    await this.resets.forUser(user).insert(reset);
     return new PasswordResetToken(
       user.userId,
       user.homeTenantId,
@@ -73,7 +71,11 @@ export class PasswordResetTokens {
     if (token === undefined) {
       return false;
     }
-    const reset = await this.resets.findForUpdate(token.userId, token.resetId);
+    const resets = this.resets.forUser({
+      userId: token.userId,
+      homeTenantId: token.homeTenantId,
+    });
+    const reset = await resets.findForUpdate(token.userId, token.resetId);
     if (
       reset === undefined ||
       !reset.redeem(
@@ -83,7 +85,7 @@ export class PasswordResetTokens {
     ) {
       return false;
     }
-    await this.resets.update(reset);
+    await resets.update(reset);
     return true;
   }
 }

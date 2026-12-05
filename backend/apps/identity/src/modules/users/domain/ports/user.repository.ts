@@ -1,7 +1,15 @@
+import type { UserRef } from '@contracts/platform';
 import type { User } from '../user.js';
 
 /** Users in the user's shard. */
 export abstract class UserRepository {
+  /**
+   * A view of the repository on one user's data, in the shard of their home tenant.
+   * @param user User and their home tenant.
+   * @returns The view.
+   */
+  abstract forUser(user: UserRef): UserRepository;
+
   /**
    * Stores a new user.
    * @param user User to store.

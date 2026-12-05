@@ -1,4 +1,3 @@
-import { ShardScopes } from '@platform/persistence';
 import { Injectable } from '@nestjs/common';
 import type { UserRef } from '../../../shared/types/user-ref.type.js';
 import { TransactionManager } from '@platform/kernel';
@@ -13,7 +12,6 @@ export class LocalPasswordsFacade extends PasswordsFacade {
   constructor(
     private readonly verifier: PasswordVerifier,
     private readonly acceptance: PasswordAcceptance,
-    private readonly scopes: ShardScopes,
     private readonly transactions: TransactionManager,
     private readonly credentials: PasswordCredentialRepository,
   ) {
@@ -33,10 +31,8 @@ export class LocalPasswordsFacade extends PasswordsFacade {
    * {@inheritDoc PasswordsFacade.setInitial}
    */
   override async setInitial(ref: UserRef, password: string): Promise<void> {
-    await this.scopes.inUserShard(ref, () =>
-      this.transactions.runInTransaction(() =>
-        this.verifier.store(ref, password),
-      ),
+    await this.transactions.runInTransaction(() =>
+      this.verifier.store(ref, password),
     );
   }
 
@@ -47,10 +43,8 @@ export class LocalPasswordsFacade extends PasswordsFacade {
 
   /** {@inheritDoc PasswordsFacade.forget} */
   override async forget(ref: UserRef): Promise<void> {
-    await this.scopes.inUserShard(ref, () =>
-      this.transactions.runInTransaction(() =>
-        this.credentials.delete(ref.userId),
-      ),
+    await this.transactions.runInTransaction(() =>
+      this.credentials.forUser(ref).delete(ref.userId),
     );
   }
 }

@@ -3,6 +3,10 @@ import { PasswordCredentialRepository } from '../../domain/ports/password-creden
 
 /** Password credentials kept in memory by user. */
 export class InMemoryPasswordCredentials extends PasswordCredentialRepository {
+  override forUser(): this {
+    return this;
+  }
+
   readonly rows = new Map<string, PasswordCredential>();
 
   override async find(userId: string): Promise<PasswordCredential | undefined> {

@@ -1,4 +1,3 @@
-import { ShardScopes } from '@platform/persistence';
 import { Injectable } from '@nestjs/common';
 import {
   RevocationReason,
@@ -34,7 +33,6 @@ export class RevokeSessionsUseCase {
   constructor(
     private readonly sessions: SessionRepository,
     private readonly revoker: SessionRevoker,
-    private readonly scopes: ShardScopes,
     private readonly transactions: TransactionManager,
     private readonly bus: MessageBus,
     private readonly writer: AuthStateWriter,
@@ -51,21 +49,21 @@ export class RevokeSessionsUseCase {
       input.except === undefined &&
       input.deviceId === undefined &&
       input.sessionId === undefined;
-    const revoked = await this.scopes.inUserShard(input.user, () =>
-      this.transactions.runInTransaction(async () => {
-        const active = await this.sessions.listActive(input.user.userId);
-        let count = 0;
-        for (const session of active.filter((s) => this.selected(s, input))) {
-          if (await this.revoker.revoke(session, input.reason)) {
-            count += 1;
-          }
+    const revoked = await this.transactions.runInTransaction(async () => {
+      const active = await this.sessions
+        .forUser(input.user)
+        .listActive(input.user.userId);
+      let count = 0;
+      for (const session of active.filter((s) => this.selected(s, input))) {
+        if (await this.revoker.revoke(session, input.reason)) {
+          count += 1;
         }
-        if (everything) {
-          await this.publishUserRevocation(input.user);
-        }
-        return count;
-      }),
-    );
+      }
+      if (everything) {
+        await this.publishUserRevocation(input.user);
+      }
+      return count;
+    });
     if (everything) {
       await this.moveUserEpoch(input.user.userId);
     }
@@ -79,9 +77,7 @@ export class RevokeSessionsUseCase {
    */
   async forget(user: UserRef): Promise<void> {
     await this.execute({ user, reason: RevocationReason.AdminAction });
-    await this.scopes.inUserShard(user, () =>
-      this.sessions.forget(user.userId),
-    );
+    await this.sessions.forUser(user).forget(user.userId);
   }
 
   private selected(session: Session, input: RevokeSessionsInput): boolean {

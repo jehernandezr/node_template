@@ -7,6 +7,10 @@ import { Session } from '../../domain/session.js';
  * that asks for the same session waits until the first one commits or rolls back, and then reads what it saved.
  */
 export class InMemorySessionRepository extends SessionRepository {
+  override forUser(): this {
+    return this;
+  }
+
   private readonly stored = new Map<string, Session>();
   private readonly locks = new Map<string, Promise<void>>();
 

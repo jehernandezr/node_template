@@ -1,4 +1,3 @@
-import { ShardScopes } from '@platform/persistence';
 import { Injectable } from '@nestjs/common';
 import {
   IdentityErrorCode,
@@ -31,7 +30,6 @@ export class ConfirmEmailChangeUseCase {
     private readonly users: UserRepository,
     private readonly directory: UserDirectory,
     private readonly fingerprints: EmailFingerprinter,
-    private readonly scopes: ShardScopes,
     private readonly transactions: TransactionManager,
     private readonly bus: MessageBus,
     private readonly alerts: SecurityAlerts,
@@ -51,9 +49,7 @@ export class ConfirmEmailChangeUseCase {
     if (proof === undefined || proof.userId !== ref.userId) {
       throw new IdentityError(IdentityErrorCode.UserEmailVerificationInvalid);
     }
-    const user = await this.scopes.inUserShard(ref, () =>
-      this.users.find(ref.userId),
-    );
+    const user = await this.users.forUser(ref).find(ref.userId);
     if (user === undefined) {
       throw new IdentityError(IdentityErrorCode.UserNotFound);
     }
@@ -80,20 +76,18 @@ export class ConfirmEmailChangeUseCase {
     next: Buffer,
   ): Promise<void> {
     const now = this.clock.now();
-    await this.scopes.inUserShard(ref, () =>
-      this.transactions.runInTransaction(async () => {
-        const fresh = await this.users.find(ref.userId);
-        if (fresh === undefined) {
-          throw new IdentityError(IdentityErrorCode.UserNotFound);
-        }
-        fresh.changeEmail(email, next, now);
-        await this.users.update(fresh);
-        await this.bus.publish(
-          UserEmailChangedEvent,
-          { userId: ref.userId, changedAt: now.toISOString() },
-          { tenantId: ref.homeTenantId },
-        );
-      }),
-    );
+    await this.transactions.runInTransaction(async () => {
+      const fresh = await this.users.forUser(ref).find(ref.userId);
+      if (fresh === undefined) {
+        throw new IdentityError(IdentityErrorCode.UserNotFound);
+      }
+      fresh.changeEmail(email, next, now);
+      await this.users.forUser(ref).update(fresh);
+      await this.bus.publish(
+        UserEmailChangedEvent,
+        { userId: ref.userId, changedAt: now.toISOString() },
+        { tenantId: ref.homeTenantId },
+      );
+    });
   }
 }

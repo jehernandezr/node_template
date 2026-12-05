@@ -1,4 +1,3 @@
-import { ShardScopes } from '@platform/persistence';
 import { Injectable } from '@nestjs/common';
 import { IdentityErrorCode, SessionTokens } from '@contracts/identity';
 import { UserActor } from '@platform/auth';
@@ -28,7 +27,6 @@ export class SwitchTenantUseCase implements UseCase<
     private readonly access: AccessFacade,
     private readonly tenants: TenantsFacade,
     private readonly users: UsersFacade,
-    private readonly scopes: ShardScopes,
     private readonly transactions: TransactionManager,
   ) {}
 
@@ -39,17 +37,17 @@ export class SwitchTenantUseCase implements UseCase<
     }
     await this.tenants.assertActive(tenantId);
     const ref = { userId: actor.userId, homeTenantId: actor.homeTenantId };
-    const session = await this.scopes.inUserShard(ref, () =>
-      this.transactions.runInTransaction(async () => {
-        const found = await this.sessions.find(actor.userId, actor.sessionId);
-        if (found === undefined || found.isRevoked()) {
-          throw new IdentityError(IdentityErrorCode.SessionRevoked);
-        }
-        found.switchTenant(tenantId);
-        await this.sessions.update(found);
-        return found;
-      }),
-    );
+    const session = await this.transactions.runInTransaction(async () => {
+      const found = await this.sessions
+        .forUser(ref)
+        .find(actor.userId, actor.sessionId);
+      if (found === undefined || found.isRevoked()) {
+        throw new IdentityError(IdentityErrorCode.SessionRevoked);
+      }
+      found.switchTenant(tenantId);
+      await this.sessions.forUser(ref).update(found);
+      return found;
+    });
     await this.users.setLastTenant(ref, tenantId);
     const access = await this.issuer.accessToken(session);
     return {

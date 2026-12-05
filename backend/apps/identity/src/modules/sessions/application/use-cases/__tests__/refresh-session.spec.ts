@@ -15,7 +15,6 @@ import {
   InMemoryTransactionManager,
   RecordingMessageBus,
 } from '@platform/messaging/test-utils';
-import { UnroutedShardScopes } from '@platform/persistence/test-utils';
 import { ShardingError, ShardingErrorCode } from '@platform/sharding';
 import { StaticAppConfig } from '../../../../../__tests__/utils/index.js';
 import { IdentitySettings } from '../../../../../identity.settings.js';
@@ -85,7 +84,6 @@ class RefreshHarness {
     ),
     this.users,
     this.tenants,
-    UnroutedShardScopes.create(),
     this.transactions,
     this.clock,
     this.settings,

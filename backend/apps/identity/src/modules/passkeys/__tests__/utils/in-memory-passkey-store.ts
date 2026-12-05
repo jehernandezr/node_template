@@ -5,6 +5,10 @@ import { PasskeyRepository } from '../../domain/ports/passkey.repository.js';
 
 /** Passkeys kept in memory, per user. */
 export class InMemoryPasskeyRepository extends PasskeyRepository {
+  override forUser(): this {
+    return this;
+  }
+
   private readonly passkeys = new Map<string, Passkey>();
 
   override async list(userId: string): Promise<readonly Passkey[]> {

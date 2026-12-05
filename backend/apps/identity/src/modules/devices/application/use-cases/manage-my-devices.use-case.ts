@@ -1,4 +1,3 @@
-import { ShardScopes } from '@platform/persistence';
 import { Injectable } from '@nestjs/common';
 import {
   DeviceRemovedEvent,
@@ -19,7 +18,6 @@ export class ManageMyDevicesUseCase {
   constructor(
     private readonly devices: DeviceRepository,
     private readonly sessions: SessionsFacade,
-    private readonly scopes: ShardScopes,
     private readonly transactions: TransactionManager,
     private readonly bus: MessageBus,
     private readonly clock: Clock,
@@ -31,9 +29,7 @@ export class ManageMyDevicesUseCase {
    * @returns Its devices.
    */
   async list(ref: UserRef): Promise<DevicePage> {
-    const devices = await this.scopes.inUserShard(ref, () =>
-      this.devices.listActive(ref.userId),
-    );
+    const devices = await this.devices.forUser(ref).listActive(ref.userId);
     const now = this.clock.now();
     return {
       items: devices
@@ -62,7 +58,7 @@ export class ManageMyDevicesUseCase {
     const now = this.clock.now();
     await this.change(ref, deviceId, async (device) => {
       if (device.remove(now)) {
-        await this.devices.update(device);
+        await this.devices.forUser(ref).update(device);
         await this.bus.publish(
           DeviceRemovedEvent,
           { userId: ref.userId, deviceId, removedAt: now.toISOString() },
@@ -85,7 +81,7 @@ export class ManageMyDevicesUseCase {
   async untrust(ref: UserRef, deviceId: string): Promise<void> {
     await this.change(ref, deviceId, async (device) => {
       device.untrust(this.clock.now());
-      await this.devices.update(device);
+      await this.devices.forUser(ref).update(device);
     });
   }
 
@@ -102,7 +98,7 @@ export class ManageMyDevicesUseCase {
   ): Promise<void> {
     await this.change(ref, deviceId, async (device) => {
       device.setPushToken(pushToken);
-      await this.devices.update(device);
+      await this.devices.forUser(ref).update(device);
     });
   }
 
@@ -111,14 +107,12 @@ export class ManageMyDevicesUseCase {
     deviceId: string,
     apply: (device: Device) => Promise<void>,
   ): Promise<void> {
-    return this.scopes.inUserShard(ref, () =>
-      this.transactions.runInTransaction(async () => {
-        const device = await this.devices.find(ref.userId, deviceId);
-        if (device === undefined || !device.isActive()) {
-          throw IdentityError.notFound();
-        }
-        await apply(device);
-      }),
-    );
+    return this.transactions.runInTransaction(async () => {
+      const device = await this.devices.forUser(ref).find(ref.userId, deviceId);
+      if (device === undefined || !device.isActive()) {
+        throw IdentityError.notFound();
+      }
+      await apply(device);
+    });
   }
 }

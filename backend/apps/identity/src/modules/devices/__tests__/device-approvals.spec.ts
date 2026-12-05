@@ -1,4 +1,3 @@
-import { UnroutedShardScopes } from '@platform/persistence/test-utils';
 import { ClientPlatform, SecurityAlertType } from '@contracts/identity';
 import { SystemClock } from '@platform/kernel';
 import { SequentialIdGenerator } from '@platform/kernel/test-utils';
@@ -18,6 +17,10 @@ import { SignedDeviceRequest } from '../application/signed-device-request.js';
 
 /** In-memory devices, separated by user only through the key. */
 class InMemoryDeviceRepository extends DeviceRepository {
+  override forUser(): this {
+    return this;
+  }
+
   private readonly devices = new Map<string, Device>();
 
   override async insert(device: Device): Promise<void> {
@@ -56,7 +59,6 @@ describe('DeviceApprovalsUseCase deny', () => {
     const users = new InMemoryUsersFacade(ids);
     const devices = new InMemoryDeviceRepository();
     const approvals = new EphemeralDeviceApprovalStore(ephemeral);
-    const scopes = UnroutedShardScopes.create();
     const mfa = new InMemoryMfaFacade();
     const alerts = new InMemorySecurityAlerts();
     const { lockout, keys } = new TestLoginLockout(ephemeral, clock);
@@ -65,7 +67,6 @@ describe('DeviceApprovalsUseCase deny', () => {
         devices,
         approvals,
         new NodeDeviceSignatureVerifier(),
-        scopes,
         clock,
       ),
       approvals,

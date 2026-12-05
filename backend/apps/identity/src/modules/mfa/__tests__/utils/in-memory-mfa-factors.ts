@@ -8,6 +8,10 @@ import type { TotpFactor } from '../../domain/totp-factor.js';
 
 /** Second factors and recoveries kept in memory, per user, with a recovery lock tied to the given transactions. */
 export class InMemoryMfaFactors extends MfaFactorRepository {
+  override forUser(): this {
+    return this;
+  }
+
   private readonly totps = new Map<string, TotpFactor>();
   private readonly codes = new Map<string, Set<string>>();
   private readonly recoveries = new Map<string, MfaRecovery>();

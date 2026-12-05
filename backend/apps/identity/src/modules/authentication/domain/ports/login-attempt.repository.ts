@@ -1,7 +1,15 @@
+import type { UserRef } from '@contracts/platform';
 import type { LoginAttempt } from '../login-attempt.js';
 
 /** Log of sign-in attempts, in the user shard. */
 export abstract class LoginAttemptRepository {
+  /**
+   * A view of the repository on one user's data, in the shard of their home tenant.
+   * @param user User and their home tenant.
+   * @returns The view.
+   */
+  abstract forUser(user: UserRef): LoginAttemptRepository;
+
   /**
    * Appends an attempt to the monthly partition of the shard in scope, for audit and lockout review.
    * @param attempt Attempt to record.

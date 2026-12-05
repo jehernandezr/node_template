@@ -1,4 +1,3 @@
-import { UnroutedShardScopes } from '@platform/persistence/test-utils';
 import { IdentityEvent, SecurityAlertType } from '@contracts/identity';
 import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
 import {
@@ -18,7 +17,6 @@ describe('OutboxSecurityAlerts', () => {
     const bus = new RecordingMessageBus(transactions);
     const alerts = new OutboxSecurityAlerts(
       bus,
-      UnroutedShardScopes.create(),
       transactions,
       new SequentialIdGenerator(),
       new FixedClock(),

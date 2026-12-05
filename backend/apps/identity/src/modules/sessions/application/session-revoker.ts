@@ -42,8 +42,10 @@ export class SessionRevoker {
     if (!session.revoke(reason, now)) {
       return false;
     }
-    await this.sessions.update(session);
     const state = session.snapshot();
+    await this.sessions
+      .forUser({ userId: state.userId, homeTenantId: state.homeTenantId })
+      .update(session);
     await this.bus.publish(
       SessionRevokedEvent,
       {

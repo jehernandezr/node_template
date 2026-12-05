@@ -1,7 +1,15 @@
+import type { UserRef } from '@contracts/platform';
 import type { PasswordReset } from '../password-reset.js';
 
 /** A user's password recoveries, in their shard. The use case opens the `ShardScope`. */
 export abstract class PasswordResetRepository {
+  /**
+   * A view of the repository on one user's data, in the shard of their home tenant.
+   * @param user User and their home tenant.
+   * @returns The view.
+   */
+  abstract forUser(user: UserRef): PasswordResetRepository;
+
   /**
    * Stores a new reset.
    * @param reset Reset to store.

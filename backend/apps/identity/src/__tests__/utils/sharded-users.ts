@@ -1,4 +1,3 @@
-import { ShardScopes } from '@platform/persistence';
 import { createHash } from 'node:crypto';
 import { Clock, IdGenerator, TransactionManager } from '@platform/kernel';
 import { SequentialIdGenerator } from '@platform/kernel/test-utils';
@@ -115,7 +114,6 @@ export class ShardedUsers {
       this.app.get(UserDirectory),
       this.app.get(EmailFingerprinter),
       this.app.get(PasswordsFacade),
-      this.app.get(ShardScopes),
       this.app.get(TransactionManager),
       this.app.get(MessageBus),
       new PresetIdGenerator([userId], this.app.get(IdGenerator)),

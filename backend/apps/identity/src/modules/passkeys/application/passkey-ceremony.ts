@@ -1,4 +1,3 @@
-import { ShardScopes } from '@platform/persistence';
 import { Injectable } from '@nestjs/common';
 import { IdentityErrorCode, type PasskeyOptions } from '@contracts/identity';
 import { Clock, IdGenerator, TransactionManager } from '@platform/kernel';
@@ -28,7 +27,6 @@ export class PasskeyCeremony {
     private readonly passkeys: PasskeyRepository,
     private readonly webauthn: WebAuthnVerifier,
     private readonly generator: SecretGenerator,
-    private readonly scopes: ShardScopes,
     private readonly transactions: TransactionManager,
     private readonly ids: IdGenerator,
     private readonly clock: Clock,
@@ -124,31 +122,28 @@ export class PasskeyCeremony {
     challenge: string,
   ): Promise<boolean> {
     const credentialId = this.credentialIdOf(credential);
-    return this.scopes.inUserShard(user, () =>
-      this.transactions.runInTransaction(async () => {
-        const passkey = await this.passkeys.findByCredential(
-          user.userId,
-          credentialId,
-        );
-        if (passkey === undefined) {
-          throw PasskeyCeremony.failed();
-        }
-        const verified = await this.webauthn.verifyAuthentication(
-          credential,
-          challenge,
-          passkey,
-        );
-        if (verified === undefined) {
-          throw PasskeyCeremony.failed();
-        }
-        await this.passkeys.update({
-          ...passkey,
-          signCount: verified.newSignCount,
-          lastUsedAt: this.clock.now(),
-        });
-        return verified.userVerified;
-      }),
-    );
+    return this.transactions.runInTransaction(async () => {
+      const passkey = await this.passkeys
+        .forUser(user)
+        .findByCredential(user.userId, credentialId);
+      if (passkey === undefined) {
+        throw PasskeyCeremony.failed();
+      }
+      const verified = await this.webauthn.verifyAuthentication(
+        credential,
+        challenge,
+        passkey,
+      );
+      if (verified === undefined) {
+        throw PasskeyCeremony.failed();
+      }
+      await this.passkeys.forUser(user).update({
+        ...passkey,
+        signCount: verified.newSignCount,
+        lastUsedAt: this.clock.now(),
+      });
+      return verified.userVerified;
+    });
   }
 
   /**
@@ -157,7 +152,7 @@ export class PasskeyCeremony {
    * @returns Its passkeys.
    */
   userPasskeys(user: UserRef): Promise<readonly Passkey[]> {
-    return this.scopes.inUserShard(user, () => this.passkeys.list(user.userId));
+    return this.passkeys.forUser(user).list(user.userId);
   }
 
   /**
