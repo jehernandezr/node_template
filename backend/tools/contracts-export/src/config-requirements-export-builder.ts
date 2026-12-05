@@ -10,7 +10,7 @@ import type { JsonObject } from './json.type.js';
 /**
  * Builds `config-requirements.json`: for each service, every variable of its configuration schema and of the
  * sections a deployed service validates, marked required when it has neither a default nor an optional value.
- * `config-coverage.mjs` fails when the planned Terraform leaves a required one without a source.
+ * `config-coverage.ts` fails when the planned Terraform leaves a required one without a source.
  */
 export class ConfigRequirementsExportBuilder {
   constructor(private readonly sections: readonly ConfigSection<unknown>[]) {}

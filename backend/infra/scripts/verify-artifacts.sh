@@ -18,7 +18,7 @@ MANIFEST="${1:?usage: verify-artifacts.sh <manifest.json>}"
 : "${ARTIFACTS_BUCKET:?missing ARTIFACTS_BUCKET}"
 : "${AWS_REGION:?missing AWS_REGION}"
 ARTIFACTS_DIR="${ARTIFACTS_DIR:-$REPO_ROOT/.artifacts}"
-CLI="$SCRIPTS_DIR/artifact-manifest-cli.mjs"
+CLI="$SCRIPTS_DIR/artifact-manifest-cli.ts"
 
 commit="$(node -e 'process.stdout.write(JSON.parse(require("node:fs").readFileSync(process.argv[1], "utf8")).commit)' "$MANIFEST")"
 account="$(aws sts get-caller-identity --query Account --output text)"

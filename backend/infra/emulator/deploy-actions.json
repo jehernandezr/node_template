@@ -1,5 +1,5 @@
 {
-  "$comment": "The AWS actions of the deploy role (ADR 0043). recorded holds the calls the simulated deploy made per stack, on apply (with its plans) and on destroy, as <service id>/<operation>: simulated-deploy.mjs rewrites it after a run that applied and destroyed every stack. reviewed holds the IAM actions the recording cannot see, with the reason: each resource type the emulator skips (coverage.json) and each pipeline step outside Terraform. deploy-policy.test.mjs fails when the deploy policy and the boundary do not allow one of them, or when a pattern of the policy is needed by none.",
+  "$comment": "The AWS actions of the deploy role (ADR 0043). recorded holds the calls the simulated deploy made per stack, on apply (with its plans) and on destroy, as <service id>/<operation>: simulated-deploy.ts rewrites it after a run that applied and destroyed every stack. reviewed holds the IAM actions the recording cannot see, with the reason: each resource type the emulator skips (coverage.json) and each pipeline step outside Terraform. deploy-policy.test.ts fails when the deploy policy and the boundary do not allow one of them, or when a pattern of the policy is needed by none.",
   "recorded": {
     "data": {
       "apply": [
@@ -1189,7 +1189,7 @@
       "context": {
         "iam:PolicyARN": "arn:${Partition}:iam::aws:policy/service-role/AWSLambdaVPCAccessExecutionRole"
       },
-      "reason": "The stacks attach their own policies and a few AWS managed ones; deploy-policy.test.mjs checks each managed one they name."
+      "reason": "The stacks attach their own policies and a few AWS managed ones; deploy-policy.test.ts checks each managed one they name."
     },
     "iam:DetachRolePolicy": {
       "context": {

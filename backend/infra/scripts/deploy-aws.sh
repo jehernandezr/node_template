@@ -88,7 +88,7 @@ tf_run() {
         rm -f "$plan_file"
         exit 1
       }
-      node "$SCRIPTS_DIR/plan-changes-cli.mjs" summary "$show" "$changes" "$ENV $2" | write_summary || {
+      node "$SCRIPTS_DIR/plan-changes-cli.ts" summary "$show" "$changes" "$ENV $2" | write_summary || {
         rm -f "$plan_file" "$changes"
         exit 1
       }
@@ -103,7 +103,7 @@ tf_run() {
           log "The preview has no plan of $2: run the preview again"
           exit 1
         fi
-        node "$SCRIPTS_DIR/plan-changes-cli.mjs" check "$PREVIEW_DIR/$label.changes.json" "$changes"
+        node "$SCRIPTS_DIR/plan-changes-cli.ts" check "$PREVIEW_DIR/$label.changes.json" "$changes"
       fi
       run terraform -chdir="$code" apply -input=false -lock-timeout="$LOCK_TIMEOUT" "$plan_file"
       rm -f "$plan_file"

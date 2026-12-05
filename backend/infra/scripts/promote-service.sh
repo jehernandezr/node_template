@@ -28,7 +28,7 @@ ARTIFACTS_DIR="${ARTIFACTS_DIR:-$REPO_ROOT/.artifacts}"
 CRANE="${CRANE:-crane}"
 
 manifest_field() {
-  node "$SCRIPTS_DIR/artifact-manifest-cli.mjs" field "$MANIFEST" "$SERVICE" "$1"
+  node "$SCRIPTS_DIR/artifact-manifest-cli.ts" field "$MANIFEST" "$SERVICE" "$1"
 }
 
 commit="$(node -e 'process.stdout.write(JSON.parse(require("node:fs").readFileSync(process.argv[1], "utf8")).commit)' "$MANIFEST")"

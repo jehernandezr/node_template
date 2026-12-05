@@ -1,6 +1,6 @@
-# Plans one service stack with the real values of an environment and mocked providers. tf-validate.mjs runs it
+# Plans one service stack with the real values of an environment and mocked providers. tf-validate.ts runs it
 # once per service of each environment with -var-file common.tfvars and -var-file the service's terraform.tfvars,
-# and puts before it the override_data blocks that EnvironmentMocks (backend/infra/scripts/environment-mocks.mjs)
+# and puts before it the override_data blocks that EnvironmentMocks (backend/infra/scripts/environment-mocks.ts)
 # builds for that environment: the platform outputs follow its platform tfvars (the real-time ALB with compute, no
 # SES without ses_domain), the messaging outputs topology.json and the service-base outputs the
 # service's base/terraform.tfvars. A failure here is a contradiction between the service values and the other
@@ -54,7 +54,7 @@ run "plans_with_the_environment_values" {
 
   assert {
     condition     = sort(keys(output.component_environment_names)) == sort(local.declared) && alltrue([for names in values(output.component_environment_names) : contains(names, "SERVICE_NAME") && contains(names, "NODE_ENV")])
-    error_message = "Every component this stack runs lists the environment it starts with, which config-coverage.mjs checks against the configuration schema."
+    error_message = "Every component this stack runs lists the environment it starts with, which config-coverage.ts checks against the configuration schema."
   }
 
   assert {

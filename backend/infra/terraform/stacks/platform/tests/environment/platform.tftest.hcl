@@ -1,4 +1,4 @@
-# Plans the platform stack with the real values of an environment and mocked providers. tf-validate.mjs runs it
+# Plans the platform stack with the real values of an environment and mocked providers. tf-validate.ts runs it
 # once per environment with -var-file common.tfvars and -var-file the stack's terraform.tfvars. The alarm mailbox
 # is not committed: the deploy passes it as TF_VAR_alarm_email, and this test does the same.
 

@@ -1,10 +1,12 @@
+import tseslint from 'typescript-eslint';
 import { commentsPlugin } from './backend/eslint.comments.mjs';
 
 /**
- * Comment rules of the backend applied to the JavaScript tooling of the repository: the skill scripts and hooks under
- * `.claude` and the front tools. Tooling scripts are read more than they are called, so their private methods carry a
- * JSDoc too. The workflow scripts under `.claude/workflows` are run by the agent harness and are
- * not part of the repository tooling. The pipeline scripts under `backend/infra/scripts` document their public methods.
+ * Comment rules of the backend applied to the tooling of the repository: the skill scripts and hooks under `.claude`,
+ * the front tools and the infrastructure scripts. Tooling scripts are read more than they are called, so their private
+ * methods carry a JSDoc too. The workflow scripts under `.claude/workflows` are run by the agent harness and are not
+ * part of the repository tooling. The only TypeScript here is the pipeline and rehearsal scripts under `backend/infra`,
+ * which Node runs by stripping the types, and they document their public methods.
  */
 export default [
   {
@@ -16,7 +18,13 @@ export default [
     languageOptions: { ecmaVersion: 'latest', sourceType: 'commonjs' },
   },
   {
-    files: ['**/*.mjs', '**/*.js', '**/*.cjs'],
+    files: ['**/*.ts'],
+    languageOptions: { parser: tseslint.parser, sourceType: 'module' },
+    plugins: { '@typescript-eslint': tseslint.plugin },
+    rules: { '@typescript-eslint/no-explicit-any': 'error' },
+  },
+  {
+    files: ['**/*.mjs', '**/*.js', '**/*.cjs', '**/*.ts'],
     plugins: { comments: commentsPlugin },
     rules: { 'comments/no-inline-comments': 'error' },
   },
@@ -28,8 +36,8 @@ export default [
     },
   },
   {
-    files: ['backend/infra/scripts/**/*.mjs'],
-    ignores: ['**/__tests__/**', '**/*.test.mjs'],
+    files: ['**/*.ts'],
+    ignores: ['**/__tests__/**'],
     rules: {
       'comments/require-public-jsdoc': ['error', { privateMethods: false }],
     },

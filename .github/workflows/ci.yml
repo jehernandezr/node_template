@@ -590,7 +590,7 @@ jobs:
         run: pnpm nx run-many -t build --projects='tag:type:app'
 
       - name: Build, migrate and start every service artifact
-        run: node backend/infra/rehearsal/artifact-smoke-cli.mjs
+        run: node backend/infra/rehearsal/artifact-smoke-cli.ts
 
   local-smoke:
     name: Local smoke (deploy-smoke on the local stack)
@@ -666,10 +666,10 @@ jobs:
       - run: terraform fmt -check -recursive
 
       - name: init, validate and terraform test (stacks and examples)
-        run: node ../scripts/tf-validate.mjs
+        run: node ../scripts/tf-validate.ts
 
       - name: Configuration coverage and docs/runbooks/configuration.md
-        run: node ../scripts/config-coverage-cli.mjs
+        run: node ../scripts/config-coverage-cli.ts
 
       - name: Python Lambda and script tests
         run: |
@@ -678,7 +678,7 @@ jobs:
           python3 -B -I -m unittest discover -s ../local/localstack -v
 
       - name: Pipeline and rehearsal script tests
-        run: node ../../../.claude/guards/run-node-tests.mjs ../scripts/__tests__/*.test.mjs ../rehearsal/__tests__/*.test.mjs
+        run: node ../../../.claude/guards/run-node-tests.mjs ../scripts/__tests__/*.test.ts ../rehearsal/__tests__/*.test.ts
 
       - name: Bootstrap vendor/ matches requirements.txt
         run: python3 -B -I ../scripts/check_vendor.py modules/rds-postgres/lambda/db_bootstrap

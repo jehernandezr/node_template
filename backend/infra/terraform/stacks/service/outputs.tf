@@ -36,7 +36,7 @@ output "ecs_services" {
 }
 
 output "component_environment_names" {
-  description = "Names of the environment variables each component starts with (api, realtime, worker-<key>, consumer-<key>): the service-base environment plus what the runtime modules add. config-coverage.mjs reads them from the plan."
+  description = "Names of the environment variables each component starts with (api, realtime, worker-<key>, consumer-<key>): the service-base environment plus what the runtime modules add. config-coverage.ts reads them from the plan."
   value = merge(
     { for m in module.api_fargate : "api" => m.environment_names },
     { for m in module.api_lambda : "api" => m.environment_names },
@@ -47,7 +47,7 @@ output "component_environment_names" {
 }
 
 output "component_secret_names" {
-  description = "Names of the variables each component receives from secrets (api, realtime, worker-<key>, consumer-<key>): valueFrom on Fargate, SECRETS_MAP on Lambda. config-coverage.mjs reads them from the plan."
+  description = "Names of the variables each component receives from secrets (api, realtime, worker-<key>, consumer-<key>): valueFrom on Fargate, SECRETS_MAP on Lambda. config-coverage.ts reads them from the plan."
   value = merge(
     { for m in module.api_fargate : "api" => m.secret_names },
     { for m in module.api_lambda : "api" => m.secret_names },

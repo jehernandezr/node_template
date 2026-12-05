@@ -21,7 +21,7 @@ on:
       - '.github/workflows/publish-web.yml'
       - 'backend/infra/scripts/build-web.sh'
       - 'backend/infra/scripts/publish-web.sh'
-      - 'backend/infra/scripts/web-release*.mjs'
+      - 'backend/infra/scripts/web-release*.ts'
       - 'backend/infra/terraform/environments/dev/common.tfvars'
 
 permissions:

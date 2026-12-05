@@ -15,7 +15,7 @@ KIND="${2:?usage: run-one-off-task.sh <task.json> <kind> <family> <image>}"
 FAMILY="${3:?usage: run-one-off-task.sh <task.json> <kind> <family> <image>}"
 IMAGE="${4:?usage: run-one-off-task.sh <task.json> <kind> <family> <image>}"
 : "${AWS_REGION:?missing AWS_REGION}"
-CLI="$SCRIPTS_DIR/one-off-task-cli.mjs"
+CLI="$SCRIPTS_DIR/one-off-task-cli.ts"
 
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT

@@ -20,7 +20,7 @@ cd "$REPO_ROOT"
 
 readonly STALE_TAG_KEY="web-release"
 readonly STALE_TAG_VALUE="stale"
-cli="$SCRIPTS_DIR/web-release-cli.mjs"
+cli="$SCRIPTS_DIR/web-release-cli.ts"
 
 web_dir="${WEB_BUILD_DIR:-$REPO_ROOT/front/apps/web/build/web}"
 if [[ ! -d "$web_dir" ]]; then

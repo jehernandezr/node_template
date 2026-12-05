@@ -44,7 +44,7 @@ backend/                       backend: all its external dependencies in backend
   tools/generators/            service and module generators (ADR 0033)
   tools/platform-smoke/        smoke application of the platform libraries
   infra/terraform/             AWS modules, stacks and environments (ADR 0020)
-  infra/scripts/               deploy-aws.sh, local.sh, tf-validate.mjs and utilities
+  infra/scripts/               deploy-aws.sh, local.sh, tf-validate.ts and utilities
   infra/local/                 startup of PostgreSQL, LocalStack and the OpenTelemetry Collector
   docker-compose.yml           local stack
 front/                         Flutter pub workspace
@@ -1411,7 +1411,7 @@ The `platform` stack creates the alarm topic (mandatory in staging and prod) and
 
 **Validation in CI**
 
-The `terraform` job in `ci.yml` runs when `backend/infra/**` changes: `terraform fmt -check -recursive`, `backend/infra/scripts/tf-validate.mjs` (init without backend, `validate` and `terraform test` with mocked providers in each stack and example), the Python tests of the bootstrap Lambda and of the LocalStack script, `shellcheck` and `tflint` with the AWS ruleset. `security.yml` checks the configuration with Trivy and the Lambda's dependencies with OSV-Scanner (see [Quality and security](#quality-and-security)).
+The `terraform` job in `ci.yml` runs when `backend/infra/**` changes: `terraform fmt -check -recursive`, `backend/infra/scripts/tf-validate.ts` (init without backend, `validate` and `terraform test` with mocked providers in each stack and example), the Python tests of the bootstrap Lambda and of the LocalStack script, `shellcheck` and `tflint` with the AWS ruleset. `security.yml` checks the configuration with Trivy and the Lambda's dependencies with OSV-Scanner (see [Quality and security](#quality-and-security)).
 
 **Deployment pipeline**
 
@@ -1482,7 +1482,7 @@ It runs on every PR and every push to `main`. A `changes` job (`dorny/paths-filt
 | `guards`       | always                                                              | The language check, the guard, rule and tool tests, the tooling lint and, on a PR, the commit messages                                                                                                                                                             |
 | `contracts`    | `backend/libs/contracts`, `front/packages/contracts`, `front/tools` | `pnpm nx run contracts-export:check` and `dart run contracts_gen --check`                                                                                                                                                                                          |
 | `web-deferred` | `front/**`                                                          | `flutter build web --release --source-maps` and `front/tools/check_deferred_chunks.dart`                                                                                                                                                                           |
-| `terraform`    | `backend/infra/**`                                                  | `terraform fmt`, `tf-validate.mjs` (`init -backend=false`, `validate` and `terraform test` of each stack and example), Python tests, `shellcheck` and `tflint`                                                                                                     |
+| `terraform`    | `backend/infra/**`                                                  | `terraform fmt`, `tf-validate.ts` (`init -backend=false`, `validate` and `terraform test` of each stack and example), Python tests, `shellcheck` and `tflint`                                                                                                      |
 | `ci-ok`        | always                                                              | Aggregates the result of every job                                                                                                                                                                                                                                 |
 
 A change in `ci.yml` turns on every filter. `ci-ok` fails if any job ended in `failure` or `cancelled`; a job skipped by the filter counts as valid. `ci-ok` is the only required check for `main`, so conditional jobs do not block PRs that do not touch them.

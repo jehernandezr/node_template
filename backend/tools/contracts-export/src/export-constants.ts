@@ -20,7 +20,7 @@ export const DATABASE_CONFIG_FORMAT_VERSION = 1;
 /** Path of `database-config.json`, relative to `backend/`. */
 export const DATABASE_CONFIG_PATH = 'infra/terraform/database-config.json';
 
-/** Format version of `config-requirements.json`. `config-coverage.mjs` reads it. */
+/** Format version of `config-requirements.json`. `config-coverage.ts` reads it. */
 export const CONFIG_REQUIREMENTS_FORMAT_VERSION = 1;
 
 /** Path of `config-requirements.json`, relative to `backend/`. */

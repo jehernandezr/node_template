@@ -1,4 +1,4 @@
-import { ServiceName } from '../../../infra/scripts/service-name.mjs';
+import { ServiceName } from '../../../infra/scripts/service-name.js';
 import type { GeneratedFileWriter } from './generated-file-writer.js';
 import { NameForms } from './name-forms.js';
 import type { TemplateRenderer } from './template-renderer.js';

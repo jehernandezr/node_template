@@ -191,7 +191,7 @@ describe('CI workflow', () => {
     assert.match(smoke, /if: needs\.changes\.outputs\.artifact == 'true'/);
     assert.match(
       smoke,
-      /node backend\/infra\/rehearsal\/artifact-smoke-cli\.mjs/,
+      /node backend\/infra\/rehearsal\/artifact-smoke-cli\.ts/,
     );
     assert.ok(ci.needs('ci-ok').includes('artifact-smoke'));
     const filter =

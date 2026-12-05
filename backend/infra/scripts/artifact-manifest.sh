@@ -29,4 +29,4 @@ for dir in "$TF_ROOT/environments/$ENVIRONMENT/services"/*/; do
     --query 'Metadata.sha256' --output text)"
   printf '{"digest":"%s","sha256":"%s"}\n' "$digest" "$sha256" > "$entries/$service.json"
 done
-node "$SCRIPTS_DIR/artifact-manifest-cli.mjs" merge "$COMMIT" "$entries"
+node "$SCRIPTS_DIR/artifact-manifest-cli.ts" merge "$COMMIT" "$entries"
