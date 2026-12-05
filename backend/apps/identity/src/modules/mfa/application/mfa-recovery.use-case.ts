@@ -15,8 +15,8 @@ import {
   DurationMs,
 } from '@platform/kernel';
 import { IdentitySettings } from '../../../identity.settings.js';
-import { SecretGenerator } from '../../../security/secret-generator.js';
-import { SecretHasher } from '../../../security/secret-hasher.js';
+import { SecretGenerator } from '../../../shared/security/secret-generator.js';
+import { SecretHasher } from '../../../shared/security/secret-hasher.js';
 import { IdentityDefaults } from '../../../shared/constants/identity-defaults.constants.js';
 import { IdentityEmailTemplate } from '../../../shared/enums/identity-email-template.enum.js';
 import { PendingPurpose } from '../../../shared/enums/pending-purpose.enum.js';

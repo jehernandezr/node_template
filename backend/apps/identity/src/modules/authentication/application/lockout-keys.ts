@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { SecretHasher } from '../../../security/secret-hasher.js';
+import { SecretHasher } from '../../../shared/security/secret-hasher.js';
 import { normalizeEmail } from '../../../shared/utils/email-normalization.js';
 
 /**

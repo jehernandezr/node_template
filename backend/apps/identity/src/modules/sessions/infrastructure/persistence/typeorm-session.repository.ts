@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { RepositoryKit } from '@platform/persistence';
 import { IsNull } from 'typeorm';
-import { UserShardRepository } from '../../../../database/user-shard-repository.js';
+import { UserShardRepository } from '../../../../shared/persistence/user-shard-repository.js';
 import type { Session } from '../../domain/session.js';
 import { SessionRepository } from '../../domain/session.repository.js';
 import { SessionEntity } from './entities/session.entity.js';

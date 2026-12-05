@@ -6,12 +6,11 @@ import { FlagsModule } from '@platform/flags/nest';
 import { HttpModule } from '@platform/http/nest';
 import { MeteringModule } from '@platform/metering/nest';
 import { QuotasModule } from '@platform/quotas/nest';
-import { IdentityAuthModule } from './auth/identity-auth.module.js';
-import { IdentityEphemeralModule } from './ephemeral/identity-ephemeral.module.js';
-import { IdentitySecurityModule } from './security/identity-security.module.js';
-import { IdentityConsumersModule } from './messaging/identity.consumers.js';
+import { IdentityAuthModule } from './shared/auth/identity-auth.module.js';
+import { IdentityEphemeralModule } from './shared/ephemeral/identity-ephemeral.module.js';
+import { IdentitySecurityModule } from './shared/security/identity-security.module.js';
 import { IDENTITY_ERROR_CATALOGS } from './shared/constants/identity-error-catalogs.constants.js';
-import { IdentitySignInModule } from './sign-in/identity-sign-in.module.js';
+import { IdentitySignInModule } from './shared/sign-in/identity-sign-in.module.js';
 import { SmokeAccountModule } from './smoke-account/smoke-account.module.js';
 import { AccessModule } from './modules/access/presentation/access.module.js';
 import { AlertsModule } from './modules/alerts/presentation/alerts.module.js';
@@ -48,7 +47,6 @@ import { UsersModule } from './modules/users/presentation/users.module.js';
       counters: ValkeyUsageCounterStore,
     }),
     QuotasModule,
-    IdentityConsumersModule,
     SagasModule,
     UsersModule,
     PasswordsModule,

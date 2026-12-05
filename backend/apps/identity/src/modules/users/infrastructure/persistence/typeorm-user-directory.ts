@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { CatalogDataSource } from '@platform/persistence';
 import { LessThan } from 'typeorm';
-import { CatalogTableRepository } from '../../../../database/catalog-table-repository.js';
+import { CatalogTableRepository } from '../../../../shared/persistence/catalog-table-repository.js';
 import { LookupStatus } from '../../domain/lookup-status.enum.js';
 import { UserDirectory } from '../../domain/user-directory.js';
 import type { UserLookup } from '../../domain/user-lookup.js';

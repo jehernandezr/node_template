@@ -4,7 +4,7 @@ import { UsageMetric } from '@contracts/billing';
 import { IdentityErrorCode, type Permission } from '@contracts/identity';
 import { Clock, TransactionManager } from '@platform/kernel';
 import { QuotaChecker, QuotaExceededError } from '@platform/quotas';
-import { SecretHasher } from '../../../security/secret-hasher.js';
+import { SecretHasher } from '../../../shared/security/secret-hasher.js';
 import { IdentityError } from '../../../shared/errors/identity.error.js';
 import type { UserRef } from '../../../shared/types/user-ref.type.js';
 import { AccessFacade } from '../../access/index.js';

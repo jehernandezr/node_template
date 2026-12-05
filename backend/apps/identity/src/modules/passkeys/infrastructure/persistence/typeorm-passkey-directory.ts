@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
 import { CatalogDataSource } from '@platform/persistence';
-import { CatalogTableRepository } from '../../../../database/catalog-table-repository.js';
+import { CatalogTableRepository } from '../../../../shared/persistence/catalog-table-repository.js';
 import type { UserRef } from '../../../../shared/types/user-ref.type.js';
 import { PasskeyDirectory } from '../../domain/passkey-store.js';
 import { PasskeyLookupEntity } from './entities/passkey-lookup.entity.js';

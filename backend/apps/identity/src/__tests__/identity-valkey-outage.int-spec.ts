@@ -17,7 +17,7 @@ import { MfaFactorRepository } from '../modules/mfa/domain/mfa-factor-repository
 import { SecretBox } from '../modules/mfa/domain/secret-box.js';
 import { EphemeralChallengeStore } from '../modules/mfa/infrastructure/ephemeral-challenge-store.js';
 import { BreachedPasswordList } from '../modules/passwords/domain/breached-password-list.js';
-import { SecretHasher } from '../security/secret-hasher.js';
+import { SecretHasher } from '../shared/security/secret-hasher.js';
 import { PendingPurpose } from '../shared/enums/pending-purpose.enum.js';
 import type { PendingAuthentication } from '../shared/types/pending-authentication.type.js';
 import {

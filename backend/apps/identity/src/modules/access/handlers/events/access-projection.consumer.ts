@@ -4,8 +4,8 @@ import {
   type MembershipChangedPayload,
 } from '@contracts/identity';
 import { Subscribe } from '@platform/messaging/nest';
-import { AccessFacade } from '../modules/access/index.js';
-import { UsersFacade } from '../modules/users/index.js';
+import { AccessFacade } from '../../application/access.facade.js';
+import { UsersFacade } from '../../../users/index.js';
 
 /**
  * Maintains `user_tenants` from `MembershipChanged` (queue `identity-access-projection`). The use cases already

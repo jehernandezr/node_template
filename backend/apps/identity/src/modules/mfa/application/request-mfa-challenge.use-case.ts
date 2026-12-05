@@ -7,8 +7,8 @@ import {
   type MfaChallengeRequest,
 } from '@contracts/identity';
 import { Clock, IdGenerator, DurationMs } from '@platform/kernel';
-import { SecretGenerator } from '../../../security/secret-generator.js';
-import { SecretHasher } from '../../../security/secret-hasher.js';
+import { SecretGenerator } from '../../../shared/security/secret-generator.js';
+import { SecretHasher } from '../../../shared/security/secret-hasher.js';
 import { IdentityEmailTemplate } from '../../../shared/enums/identity-email-template.enum.js';
 import { IdentityError } from '../../../shared/errors/identity.error.js';
 import type { PendingPurpose } from '../../../shared/enums/pending-purpose.enum.js';

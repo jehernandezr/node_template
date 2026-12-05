@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import type { DeviceApproval } from '@contracts/identity';
 import { DeviceApprovalSchema } from '@contracts/identity';
 import { z } from 'zod';
-import { EphemeralStore } from '../../../ephemeral/ephemeral-store.js';
+import { EphemeralStore } from '../../../shared/ephemeral/ephemeral-store.js';
 import { IdentityDefaults } from '../../../shared/constants/identity-defaults.constants.js';
 import { IdentityCacheKey } from '../../../shared/enums/identity-cache-key.enum.js';
 import { DeviceApprovalStore } from '../domain/device-approval-store.js';

@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { CatalogDataSource } from '@platform/persistence';
-import { CatalogTableRepository } from '../../../../database/catalog-table-repository.js';
+import { CatalogTableRepository } from '../../../../shared/persistence/catalog-table-repository.js';
 import { TenantDirectory } from '../../domain/tenant-directory.js';
 import { TenantLookupEntity } from './entities/tenant-lookup.entity.js';
 

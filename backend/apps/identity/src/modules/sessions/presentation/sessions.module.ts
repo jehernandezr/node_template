@@ -19,6 +19,7 @@ import { SessionEntity } from '../infrastructure/persistence/entities/session.en
 import { TypeOrmSessionRepository } from '../infrastructure/persistence/typeorm-session.repository.js';
 import { SessionsController } from './sessions.controller.js';
 import { SessionsInternalOperations } from './sessions.internal-operations.js';
+import { SessionRevocationsConsumer } from '../handlers/events/session-revocations.consumer.js';
 
 import { AccessCoreModule } from '../../access/module.js';
 import { TenantsCoreModule } from '../../tenants/module.js';
@@ -53,6 +54,7 @@ import { UsersCoreModule } from '../../users/module.js';
     RevocationReplay,
     { provide: SessionsFacade, useClass: LocalSessionsFacade },
     SessionsInternalOperations,
+    SessionRevocationsConsumer,
   ],
   exports: [SessionsFacade],
 })

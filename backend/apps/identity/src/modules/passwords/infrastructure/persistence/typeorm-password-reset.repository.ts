@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { RepositoryKit } from '@platform/persistence';
-import { UserShardRepository } from '../../../../database/user-shard-repository.js';
+import { UserShardRepository } from '../../../../shared/persistence/user-shard-repository.js';
 import { PasswordReset } from '../../domain/password-reset.js';
 import { PasswordResetRepository } from '../../domain/password-reset.repository.js';
 import { PasswordResetEntity } from './entities/password-reset.entity.js';

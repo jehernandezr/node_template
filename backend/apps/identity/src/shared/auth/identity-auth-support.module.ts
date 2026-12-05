@@ -1,12 +1,12 @@
 import { Global, Module } from '@nestjs/common';
 import { AuthStateWriter } from '@platform/auth';
 import { ValkeyAuthStateWriter } from '@platform/adapters-valkey';
-import { IdentitySettings } from '../identity.settings.js';
+import { IdentitySettings } from '../../identity.settings.js';
 import {
   ConfigSigningKeyProvider,
   SigningKeyJwksSource,
   SigningKeyProvider,
-} from '../modules/tokens/index.js';
+} from '../../modules/tokens/index.js';
 import { ClientIpContext } from './client-ip-context.js';
 
 /**

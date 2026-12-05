@@ -1,6 +1,6 @@
 import { MembershipChangeKind } from '@contracts/identity';
-import { InMemoryAccessFacade } from '../../modules/access/__tests__/utils/index.js';
-import { InMemoryUsersFacade } from '../../modules/users/__tests__/utils/index.js';
+import { InMemoryAccessFacade } from '../../../__tests__/utils/index.js';
+import { InMemoryUsersFacade } from '../../../../users/__tests__/utils/index.js';
 import { AccessProjectionConsumer } from '../access-projection.consumer.js';
 
 describe('AccessProjectionConsumer', () => {

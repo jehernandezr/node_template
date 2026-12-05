@@ -1,5 +1,5 @@
 import type { Clock } from '@platform/kernel';
-import { EphemeralStore } from '../../ephemeral/ephemeral-store.js';
+import { EphemeralStore } from '../../shared/ephemeral/ephemeral-store.js';
 
 interface Entry {
   readonly value: string;

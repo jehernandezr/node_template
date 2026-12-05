@@ -1,7 +1,7 @@
 import { Clock } from '@platform/kernel';
 import { InMemoryRateLimiter, StrictRateLimiter } from '@platform/rate-limit';
-import { EphemeralStore } from '../../../../ephemeral/ephemeral-store.js';
-import { HmacSecretHasher } from '../../../../security/hmac-secret-hasher.js';
+import { EphemeralStore } from '../../../../shared/ephemeral/ephemeral-store.js';
+import { HmacSecretHasher } from '../../../../shared/security/hmac-secret-hasher.js';
 import { LockoutKeys } from '../../application/lockout-keys.js';
 import { LoginLockout } from '../../application/login-lockout.js';
 import { EphemeralLockoutStore } from '../../infrastructure/ephemeral-lockout-store.js';

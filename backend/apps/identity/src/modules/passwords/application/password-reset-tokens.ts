@@ -1,8 +1,8 @@
 import { ShardScopes } from '@platform/persistence';
 import { Injectable } from '@nestjs/common';
 import { Clock, IdGenerator } from '@platform/kernel';
-import { SecretGenerator } from '../../../security/secret-generator.js';
-import { SecretHasher } from '../../../security/secret-hasher.js';
+import { SecretGenerator } from '../../../shared/security/secret-generator.js';
+import { SecretHasher } from '../../../shared/security/secret-hasher.js';
 import { IdentityDefaults } from '../../../shared/constants/identity-defaults.constants.js';
 import type { UserRef } from '../../../shared/types/user-ref.type.js';
 import { PasswordResetToken } from '../domain/password-reset-token.js';

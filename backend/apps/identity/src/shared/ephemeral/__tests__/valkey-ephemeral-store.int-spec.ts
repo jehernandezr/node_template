@@ -5,7 +5,7 @@ import {
   ValkeyTestServer,
 } from '@platform/adapters-valkey/test-utils';
 import { ContainerRuntime } from '@platform/kernel/test-utils';
-import { runEphemeralStoreContract } from '../../__tests__/utils/index.js';
+import { runEphemeralStoreContract } from '../../../__tests__/utils/index.js';
 import { ValkeyEphemeralStore } from '../valkey-ephemeral-store.js';
 
 jest.setTimeout(120_000);

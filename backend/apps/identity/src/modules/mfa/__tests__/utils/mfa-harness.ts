@@ -16,11 +16,11 @@ import {
   StaticAppConfig,
 } from '../../../../__tests__/utils/index.js';
 import { IdentitySettings } from '../../../../identity.settings.js';
-import { HmacSecretHasher } from '../../../../security/hmac-secret-hasher.js';
-import { SecretGenerator } from '../../../../security/secret-generator.js';
+import { HmacSecretHasher } from '../../../../shared/security/hmac-secret-hasher.js';
+import { SecretGenerator } from '../../../../shared/security/secret-generator.js';
 import { PendingPurpose } from '../../../../shared/enums/pending-purpose.enum.js';
 import type { UserRef } from '../../../../shared/types/user-ref.type.js';
-import { DeploymentRegion } from '../../../../sign-in/deployment-region.js';
+import { DeploymentRegion } from '../../../../shared/sign-in/deployment-region.js';
 import {
   InMemoryIdentityMailer,
   InMemorySecurityAlerts,

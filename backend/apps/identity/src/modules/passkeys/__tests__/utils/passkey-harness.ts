@@ -18,9 +18,9 @@ import {
   StaticAppConfig,
 } from '../../../../__tests__/utils/index.js';
 import { IdentitySettings } from '../../../../identity.settings.js';
-import { SecretGenerator } from '../../../../security/secret-generator.js';
+import { SecretGenerator } from '../../../../shared/security/secret-generator.js';
 import type { PendingPurpose } from '../../../../shared/enums/pending-purpose.enum.js';
-import { DeploymentRegion } from '../../../../sign-in/deployment-region.js';
+import { DeploymentRegion } from '../../../../shared/sign-in/deployment-region.js';
 import { InMemoryDevicesFacade } from '../../../devices/__tests__/utils/index.js';
 import { InMemoryMfaFacade } from '../../../mfa/__tests__/utils/index.js';
 import { InMemorySessionsFacade } from '../../../sessions/__tests__/utils/index.js';

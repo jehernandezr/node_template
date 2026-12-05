@@ -23,7 +23,7 @@ import {
 } from '../../../../__tests__/utils/index.js';
 import { IdentitySettings } from '../../../../identity.settings.js';
 import { LockoutRules } from '../../../../shared/constants/lockout.constants.js';
-import { DeploymentRegion } from '../../../../sign-in/deployment-region.js';
+import { DeploymentRegion } from '../../../../shared/sign-in/deployment-region.js';
 import { InMemoryAccessFacade } from '../../../access/__tests__/utils/index.js';
 import { InMemorySecurityAlerts } from '../../../alerts/__tests__/utils/index.js';
 import { InMemoryDevicesFacade } from '../../../devices/__tests__/utils/index.js';

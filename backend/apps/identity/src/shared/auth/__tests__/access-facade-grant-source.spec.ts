@@ -5,7 +5,7 @@ import {
   PlatformRole,
   type UserAccess,
 } from '@contracts/identity';
-import { InMemoryAccessFacade } from '../../modules/access/__tests__/utils/index.js';
+import { InMemoryAccessFacade } from '../../../modules/access/__tests__/utils/index.js';
 import { AccessFacadeGrantSource } from '../access-facade-grant-source.js';
 
 const USER = '018f0000-0000-7000-8000-000000000001';

@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { IdGenerator } from '@platform/kernel';
 import { RepositoryKit } from '@platform/persistence';
 import { IsNull, MoreThanOrEqual } from 'typeorm';
-import { UserShardRepository } from '../../../../database/user-shard-repository.js';
+import { UserShardRepository } from '../../../../shared/persistence/user-shard-repository.js';
 import { MfaFactorRepository } from '../../domain/mfa-factor-repository.js';
 import {
   MfaRecoveryStatus,

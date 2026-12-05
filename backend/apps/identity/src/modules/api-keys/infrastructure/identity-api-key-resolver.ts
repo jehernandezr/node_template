@@ -6,7 +6,7 @@ import {
   ApiKeyResolver,
   type ApiKeyPrincipal,
 } from '@platform/auth';
-import { ClientIpContext } from '../../../auth/client-ip-context.js';
+import { ClientIpContext } from '../../../shared/auth/client-ip-context.js';
 import { IdentityError } from '../../../shared/errors/identity.error.js';
 import { AuthenticateApiKey } from '../application/authenticate-api-key.use-case.js';
 

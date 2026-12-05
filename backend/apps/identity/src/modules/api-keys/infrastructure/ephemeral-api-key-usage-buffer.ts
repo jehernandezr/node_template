@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { EphemeralStore } from '../../../ephemeral/ephemeral-store.js';
+import { EphemeralStore } from '../../../shared/ephemeral/ephemeral-store.js';
 import { IdentityCacheKey } from '../../../shared/enums/identity-cache-key.enum.js';
 import {
   ApiKeyUsageBuffer,

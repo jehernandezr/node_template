@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { RepositoryKit } from '@platform/persistence';
-import { UserShardRepository } from '../../../../database/user-shard-repository.js';
+import { UserShardRepository } from '../../../../shared/persistence/user-shard-repository.js';
 import type { User } from '../../domain/user.js';
 import { UserRepository } from '../../domain/user.repository.js';
 import { UserEntity } from './entities/user.entity.js';

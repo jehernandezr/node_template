@@ -55,7 +55,7 @@
   ],
   "lines": [
     {
-      "file": "backend/apps/identity/src/ephemeral/valkey-ephemeral-store.ts",
+      "file": "backend/apps/identity/src/shared/ephemeral/valkey-ephemeral-store.ts",
       "text": "redis.call('DEL', KEYS[1])",
       "reason": "Redis DEL command"
     },

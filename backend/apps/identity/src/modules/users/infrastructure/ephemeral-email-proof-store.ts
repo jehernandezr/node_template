@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { z } from 'zod';
-import { EphemeralStore } from '../../../ephemeral/ephemeral-store.js';
-import { SecretGenerator } from '../../../security/secret-generator.js';
-import { SecretHasher } from '../../../security/secret-hasher.js';
+import { EphemeralStore } from '../../../shared/ephemeral/ephemeral-store.js';
+import { SecretGenerator } from '../../../shared/security/secret-generator.js';
+import { SecretHasher } from '../../../shared/security/secret-hasher.js';
 import { IdentityDefaults } from '../../../shared/constants/identity-defaults.constants.js';
 import { IdentityCacheKey } from '../../../shared/enums/identity-cache-key.enum.js';
 import {

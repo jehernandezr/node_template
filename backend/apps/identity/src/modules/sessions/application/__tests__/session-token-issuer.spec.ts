@@ -1,7 +1,7 @@
 import { AuthMethodReference, ClientPlatform } from '@contracts/identity';
 import { SystemRandomSource, DurationMs } from '@platform/kernel';
-import { SecretGenerator } from '../../../../security/secret-generator.js';
-import { HmacSecretHasher } from '../../../../security/hmac-secret-hasher.js';
+import { SecretGenerator } from '../../../../shared/security/secret-generator.js';
+import { HmacSecretHasher } from '../../../../shared/security/hmac-secret-hasher.js';
 import { InMemoryTokensFacade } from '../../../tokens/__tests__/utils/index.js';
 import { Session } from '../../domain/session.js';
 import { SessionToken } from '../../domain/session-token.js';

@@ -8,8 +8,8 @@ import {
 } from '@contracts/identity';
 import { Clock, TransactionManager } from '@platform/kernel';
 import { IdentitySettings } from '../../../identity.settings.js';
-import { SecretGenerator } from '../../../security/secret-generator.js';
-import { SecretHasher } from '../../../security/secret-hasher.js';
+import { SecretGenerator } from '../../../shared/security/secret-generator.js';
+import { SecretHasher } from '../../../shared/security/secret-hasher.js';
 import { IdentityError } from '../../../shared/errors/identity.error.js';
 import { encodeBase32 } from '../../../shared/utils/base32.js';
 import type { UserRef } from '../../../shared/types/user-ref.type.js';

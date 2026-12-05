@@ -1,8 +1,8 @@
 import { UnroutedShardScopes } from '@platform/persistence/test-utils';
 import { SystemRandomSource } from '@platform/kernel';
 import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
-import { SecretGenerator } from '../../../../security/secret-generator.js';
-import { HmacSecretHasher } from '../../../../security/hmac-secret-hasher.js';
+import { SecretGenerator } from '../../../../shared/security/secret-generator.js';
+import { HmacSecretHasher } from '../../../../shared/security/hmac-secret-hasher.js';
 import { InMemoryPasswordResetRepository } from '../../__tests__/utils/index.js';
 import { PasswordResetToken } from '../../domain/password-reset-token.js';
 import { PasswordResetTokens } from '../password-reset-tokens.js';
