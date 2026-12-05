@@ -61,8 +61,8 @@ Example in `references/examples.md`, section "Code folders".
 - Tests of a utility go in the `__tests__/` that contains it (for example `src/__tests__/fake-rate-limiter.spec.ts`), not in a nested `__tests__` inside `utils/`. <!-- id: backend-structure.21 -->
 - Integration tests end in `.int-spec.ts`. `check-structure.mjs` rejects `*.integration.spec.ts`, which would run as a unit test. <!-- id: backend-structure.22 -->
 - Production code never imports anything from `__tests__/`. <!-- id: backend-structure.23 -->
-- An app's end-to-end tests live in `backend/apps/<app>/e2e/`. <!-- id: backend-structure.24 -->
-- The end-to-end flow across services lives in `backend/e2e/platform-flow` (tags `type:e2e` and `scope:e2e`), with its `platform-flow:e2e` target. It is the only project that imports apps, and only through `@apps/<service>/test-utils` (`allowAppImports` in `backend/eslint.config.mjs`). <!-- id: backend-structure.25 -->
+- An app has no end-to-end tests: a test that starts one app and calls it over HTTP is an integration test in `src/__tests__/<flow>.int-spec.ts`. `check-structure.mjs` rejects an `.e2e-spec.ts` outside `backend/e2e/`. <!-- id: backend-structure.24 -->
+- The only end-to-end suite, the flow across services, lives in `backend/e2e/platform-flow` (tags `type:e2e` and `scope:e2e`), with its `platform-flow:e2e` target. It is the only project that imports apps, and only through `@apps/<service>/test-utils` (`allowAppImports` in `backend/eslint.config.mjs`). <!-- id: backend-structure.25 -->
 - Details in `backend-testing`. <!-- id: backend-structure.26 -->
 
 ## Build

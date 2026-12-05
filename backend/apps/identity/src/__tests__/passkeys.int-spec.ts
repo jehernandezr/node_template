@@ -1,17 +1,17 @@
 import { IdentityErrorCode, IdentityRoute } from '@contracts/identity';
 import { ContainerRuntime } from '@platform/kernel/test-utils';
 import type { HttpTestClient } from '@platform/http/test-utils';
-import { IdentityTestApp } from '../src/__tests__/utils/index.js';
+import { IdentityTestApp } from './utils/index.js';
 import {
   AccessTokenClaimsReader,
   IdentityJourney,
   SoftwareAuthenticator,
   type SessionTokensBody,
-} from '../src/__tests__/utils/index.js';
+} from './utils/index.js';
 
 const runtime = new ContainerRuntime(process.env);
 
-runtime.describeIfAvailable('passkeys end to end', () => {
+runtime.describeIfAvailable('passkeys over HTTP', () => {
   jest.setTimeout(180_000);
 
   const app = new IdentityTestApp();

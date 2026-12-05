@@ -22,14 +22,14 @@ import { AuthModuleRules } from '@platform/auth/nest';
 import { ContainerRuntime } from '@platform/kernel/test-utils';
 import { CallOutcomeKind } from '@platform/primitives';
 import type { HttpTestClient } from '@platform/http/test-utils';
-import { IdentityTestApp } from '../src/__tests__/utils/index.js';
-import { IdentityEmailTemplate } from '../src/shared/enums/identity-email-template.enum.js';
-import { TenantAccessSetup } from '../src/modules/access/application/tenant-access-setup.js';
+import { IdentityTestApp } from './utils/index.js';
+import { IdentityEmailTemplate } from '../shared/enums/identity-email-template.enum.js';
+import { TenantAccessSetup } from '../modules/access/application/tenant-access-setup.js';
 import {
   IdentityJourney,
   TestIds,
   type SessionTokensBody,
-} from '../src/__tests__/utils/index.js';
+} from './utils/index.js';
 
 const runtime = new ContainerRuntime(process.env);
 /**
@@ -46,7 +46,7 @@ interface Named {
   readonly system?: boolean;
 }
 
-runtime.describeIfAvailable('tenant administration end to end', () => {
+runtime.describeIfAvailable('tenant administration over HTTP', () => {
   jest.setTimeout(180_000);
 
   const app = new IdentityTestApp();

@@ -8,7 +8,7 @@ import {
 } from '@contracts/tasks';
 import type { HttpTestClient } from '@platform/http/test-utils';
 import { ContainerRuntime } from '@platform/kernel/test-utils';
-import { TasksTestApp } from '../src/__tests__/utils/index.js';
+import { TasksTestApp } from './utils/index.js';
 
 const ANA = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9b01';
 const OUTSIDER = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9b07';
@@ -36,7 +36,7 @@ const BODIES: Partial<Record<string, unknown>> = {
 };
 
 new ContainerRuntime(process.env).describeIfAvailable(
-  'tasks routes end to end',
+  'tasks routes over HTTP',
   () => {
     jest.setTimeout(300_000);
     const app = new TasksTestApp();

@@ -14,11 +14,6 @@ module.exports = {
     '^.+\\.[tj]s$': ['@swc/jest', swcJestConfig],
   },
   moduleFileExtensions: ['ts', 'js', 'html'],
-  /** Besides the tests in the `__tests__` folders of `src`, the end-to-end tests of the whole app. */
-  testMatch: [
-    '<rootDir>/src/**/__tests__/**/*.?(int-|contract-)spec.ts',
-    '<rootDir>/e2e/**/*.e2e-spec.ts',
-  ],
   /** @nestjs/*, uid and load-esm are published only as ESM: Jest has to transform them to load them. */
   transformIgnorePatterns: [
     '/node_modules/(?!(\\.pnpm/)?(@nestjs\\+|@nestjs/|uid@|uid/|load-esm@|load-esm/))',
@@ -27,7 +22,6 @@ module.exports = {
   coveragePathIgnorePatterns: [
     '/node_modules/',
     '/__tests__/',
-    '/e2e/',
     'src/entrypoints/',
   ],
   /** SWC emits a `typeof X === 'undefined'` branch for each decorated parameter type that Istanbul counts as uncovered; V8 measures only the code that runs. */

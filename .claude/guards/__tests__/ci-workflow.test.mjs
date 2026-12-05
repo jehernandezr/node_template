@@ -45,6 +45,8 @@ class WorkflowJobs {
     const block = this.job(name);
     const inline = /^ {4}needs:\s*\[([^\]]*)\]/m.exec(block);
     if (inline !== null) return inline[1].split(',').map((id) => id.trim());
+    const single = /^ {4}needs: ([\w-]+)\s*$/m.exec(block);
+    if (single !== null) return [single[1]];
     const list = /^ {4}needs:\s*\n((?: {6}- [\w-]+\n)+)/m.exec(block);
     return list === null
       ? []
@@ -106,30 +108,79 @@ const filterGlobs = (changes, name) =>
 describe('CI workflow', () => {
   const ci = new WorkflowJobs(readFileSync(join(WORKFLOWS, 'ci.yml'), 'utf8'));
 
-  it('runs the container tests as a matrix of shards, one Jest run per project', () => {
-    const shards = ci.job('test-int');
-    assert.match(shards, /matrix:\s*\n\s+shard: \[/);
-    assert.match(shards, /-t test-int -c ci/);
-    assert.doesNotMatch(shards, /--shard\b/);
+  it('runs the container tests as a matrix of one job per affected project', () => {
+    const jobs = ci.job('test-int');
+    assert.deepEqual(ci.needs('test-int').sort(), [
+      'changes',
+      'test-int-projects',
+    ]);
+    assert.match(
+      jobs,
+      /matrix:\s*\n\s+project: \$\{\{ fromJSON\(needs\.test-int-projects\.outputs\.projects\) \}\}/,
+    );
+    assert.match(jobs, /pnpm nx run "\$PROJECT:test-int:ci"/);
+    assert.doesNotMatch(jobs, /--shard\b|run-many/);
+    assert.match(
+      ci.job('test-int-projects'),
+      /nx show projects --affected --withTarget=test-int --json/,
+    );
   });
 
-  it('merges the coverage of every shard in one job after them', () => {
-    assert.deepEqual(ci.needs('coverage').sort(), ['changes', 'test-int']);
+  it('merges the coverage of every project in one job after them', () => {
+    assert.deepEqual(ci.needs('coverage').sort(), [
+      'changes',
+      'test-int',
+      'test-int-projects',
+    ]);
     assert.match(ci.job('coverage'), /coverage-report\.mjs check/);
     assert.match(ci.job('test-int'), /coverage-report\.mjs collect/);
   });
 
-  it('makes ci-ok wait for exactly the ten jobs of the definition of done', () => {
+  it('runs analysis, build, unit, front and end-to-end tests as separate jobs that wait for nothing slow', () => {
+    for (const job of ['analysis', 'build', 'unit']) {
+      assert.deepEqual(ci.needs(job), [], `${job} must start at once`);
+    }
+    for (const job of ['front', 'e2e', 'test-int-projects']) {
+      assert.deepEqual(
+        ci.needs(job),
+        ['changes'],
+        `${job} waits only for changes`,
+      );
+    }
+    assert.match(
+      ci.job('analysis'),
+      /pnpm nx affected -t lint typecheck analyze format-check/,
+    );
+    assert.match(ci.job('build'), /pnpm nx affected -t build/);
+    assert.match(ci.job('build'), /pnpm nx run generators:smoke/);
+    assert.match(
+      ci.job('unit'),
+      /pnpm nx affected -t test --exclude='tag:lang:dart'/,
+    );
+    assert.match(
+      ci.job('front'),
+      /pnpm nx affected -t test --exclude='\*,!tag:lang:dart'/,
+    );
+    assert.match(ci.job('e2e'), /pnpm nx affected -t e2e/);
+    assert.match(ci.job('e2e'), /INTEGRATION_TESTS: require/);
+  });
+
+  it('makes ci-ok wait for every job of the definition of done', () => {
     assert.deepEqual(ci.needs('ci-ok').sort(), [
+      'analysis',
       'artifact-smoke',
+      'build',
       'changes',
       'contracts',
       'coverage',
+      'e2e',
+      'front',
       'guards',
       'local-smoke',
-      'nx',
       'terraform',
       'test-int',
+      'test-int-projects',
+      'unit',
       'web-deferred',
     ]);
   });

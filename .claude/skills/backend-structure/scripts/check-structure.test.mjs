@@ -130,6 +130,28 @@ describe('check-structure.mjs', () => {
     });
   });
 
+  describe('end-to-end tests', () => {
+    it('rejects an e2e suite inside an app', () => {
+      repo.write('backend/apps/tasks/e2e/tasks-routes.e2e-spec.ts');
+
+      const { status, output } = repo.check();
+
+      assert.equal(status, 1);
+      assert.match(
+        output,
+        /tasks-routes\.e2e-spec\.ts: end-to-end suites live only in backend\/e2e\//,
+      );
+    });
+
+    it('accepts an e2e suite in backend/e2e', () => {
+      repo.write(
+        'backend/e2e/platform-flow/src/__tests__/platform-flow.e2e-spec.ts',
+      );
+
+      assert.equal(repo.check().status, 0);
+    });
+  });
+
   describe('options files', () => {
     it('rejects a *.options.ts file', () => {
       repo.write('backend/libs/platform/cache/src/store.options.ts');

@@ -117,7 +117,7 @@ Review checklist:
 
 ## CI
 
-Every PR runs `ci.yml` and `security.yml`. The only required check for `main` is `ci-ok`, which aggregates the result of the `ci.yml` jobs; the repository owner configures the protection of `main`. The `nx` job enforces minimum coverage in the backend and `typecheck` also checks the tests. The `terraform` job validates each stack with `terraform test`, the Python tests, shellcheck and tflint. The details are in [ADR 0019](docs/adr/0019-ci-and-toolchain.md) and [ADR 0020](docs/adr/0020-terraform-stacks-and-runtime-per-service.md).
+Every PR runs `ci.yml` and `security.yml`. The only required check for `main` is `ci-ok`, which aggregates the result of the `ci.yml` jobs; the repository owner configures the protection of `main`. The `test-int` jobs and the `coverage` job enforce minimum coverage in the backend, and `typecheck` in the `analysis` job also checks the tests. The `terraform` job validates each stack with `terraform test`, the Python tests, shellcheck and tflint. The details are in [ADR 0019](docs/adr/0019-ci-and-toolchain.md) and [ADR 0020](docs/adr/0020-terraform-stacks-and-runtime-per-service.md).
 
 ## Review
 

@@ -13,13 +13,13 @@ import {
 } from '@contracts/identity';
 import { ContainerRuntime } from '@platform/kernel/test-utils';
 import type { HttpTestClient } from '@platform/http/test-utils';
-import { AccessMatrix, IdentityTestApp } from '../src/__tests__/utils/index.js';
-import { SystemRolePermissions } from '../src/shared/constants/system-roles.constants.js';
+import { AccessMatrix, IdentityTestApp } from './utils/index.js';
+import { SystemRolePermissions } from '../shared/constants/system-roles.constants.js';
 import {
   IdentityJourney,
   TestIds,
   type SessionTokensBody,
-} from '../src/__tests__/utils/index.js';
+} from './utils/index.js';
 
 const runtime = new ContainerRuntime(process.env);
 

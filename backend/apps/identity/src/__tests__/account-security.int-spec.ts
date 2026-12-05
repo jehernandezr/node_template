@@ -5,8 +5,8 @@ import {
 } from '@contracts/identity';
 import { ContainerRuntime } from '@platform/kernel/test-utils';
 import type { HttpTestClient } from '@platform/http/test-utils';
-import { IdentityTestApp } from '../src/__tests__/utils/index.js';
-import { IdentityEmailTemplate } from '../src/shared/enums/identity-email-template.enum.js';
+import { IdentityTestApp } from './utils/index.js';
+import { IdentityEmailTemplate } from '../shared/enums/identity-email-template.enum.js';
 import {
   AccessTokenClaimsReader,
   IdentityJourney,
@@ -14,7 +14,7 @@ import {
   RuntimeTestValue,
   TotpCodes,
   type SessionTokensBody,
-} from '../src/__tests__/utils/index.js';
+} from './utils/index.js';
 
 const runtime = new ContainerRuntime(process.env);
 const UNKNOWN_PROOF = RuntimeTestValue.hyphenated(
@@ -35,7 +35,7 @@ const NEW_PHRASE = RuntimeTestValue.hyphenated(
   '2026',
 );
 
-runtime.describeIfAvailable('account security end to end', () => {
+runtime.describeIfAvailable('account security over HTTP', () => {
   jest.setTimeout(180_000);
 
   const app = new IdentityTestApp();

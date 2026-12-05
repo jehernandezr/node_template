@@ -62,7 +62,7 @@ export class GuardList {
         'backend structure',
         '.claude/skills/backend-structure/scripts/check-structure.mjs',
         new CiPlace(
-          'nx',
+          'analysis',
           'node .claude/skills/backend-structure/scripts/check-structure.mjs --all .',
         ),
       ),
@@ -70,7 +70,7 @@ export class GuardList {
         'front structure',
         '.claude/skills/front-structure/scripts/check-structure.mjs',
         new CiPlace(
-          'nx',
+          'analysis',
           'node .claude/skills/front-structure/scripts/check-structure.mjs --all .',
         ),
       ),
@@ -130,12 +130,12 @@ export class GuardList {
           '--exclude=tag:lang:dart',
           '--parallel=1',
         ],
-        new CiPlace('nx', 'pnpm nx affected -t lint'),
+        new CiPlace('analysis', 'pnpm nx affected -t lint'),
       ),
       nx(
         'format',
         ['format:check', `--base=${this.base}`],
-        new CiPlace('nx', 'pnpm nx format:check'),
+        new CiPlace('analysis', 'pnpm nx format:check'),
       ),
     ];
   }

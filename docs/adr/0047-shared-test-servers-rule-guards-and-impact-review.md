@@ -41,7 +41,7 @@ mapping what they affect elsewhere.
 - **Fast server.** The test PostgreSQL runs with `fsync=off`, `synchronous_commit=off` and `full_page_writes=off`,
   its data on tmpfs, and with `wal_level=logical` for the replication tests.
 - **Two targets.** `test` runs the unit tests with parallel workers; `test-int` (a second `@nx/jest/plugin` entry)
-  runs the `.int-spec.ts` and `.e2e-spec.ts` suites; `test-int:ci` runs both, which is what coverage is measured on.
+  runs the `.int-spec.ts` suites; `test-int:ci` runs both, which is what coverage is measured on.
   `jest.preset.js` picks the tests from the Nx target (`NX_TASK_TARGET_TARGET`) or from `NT_TEST_KIND`. Both targets
   are cached with explicit inputs in `nx.json`, and both hash `^testUtils`, the `src/**/__tests__/utils` folders of
   their dependencies: `^production` leaves those folders out, so without it a change to a shared harness such as
@@ -52,12 +52,12 @@ mapping what they affect elsewhere.
   setting `NX_CACHE_DIRECTORY` would turn that sharing off. Jest keeps its transform cache in
   `~/.cache/node-template/jest` (or `NT_JEST_CACHE_DIRECTORY`), on disk and shared by the worktrees, instead of the
   small temporary folder.
-- **CI and rounds.** CI splits the affected projects with a `test-int` target across a matrix of three runners,
-  each running `test-int:ci --coverage`, and keeps a fast unit step in the `nx` job. Each project is its own Jest
-  run with its own `globalSetup` container, so no container is shared across shards. Each shard uploads the coverage
-  summary of its projects, and one `coverage` job merges them and fails a project that is under the threshold or
-  that no shard covered; `ci-ok` requires the shards and the coverage job. The runners start only when a backend
-  path changed. This replaces the coverage step of [ADR 0037](0037-composition-shared-platform-pieces-and-domain-events.md),
+- **CI and rounds.** CI runs one `test-int` job per affected project with a `test-int` target, each running
+  `test-int:ci --coverage`, so the largest suite never holds up the others, and keeps the unit tests in their own
+  `unit` job. Each project is its own Jest run with its own `globalSetup` container, so no container is shared across
+  jobs. Each job uploads the coverage summary of its project, and one `coverage` job merges them and fails a project
+  that is under the threshold or that no job covered; `ci-ok` requires the `test-int` jobs and the coverage job. They
+  start only when a backend path changed. This replaces the coverage step of [ADR 0037](0037-composition-shared-platform-pieces-and-domain-events.md),
   which passed `--coverage` to `nx affected -t test`. In the workflow, intermediate rounds run the affected projects
   without coverage and the final round runs `lint typecheck` and then `test-int:ci --coverage` as two commands, because
   Nx forwards `--coverage` to every target and `tsc` and ESLint reject it; a tooling test fails when a workflow
