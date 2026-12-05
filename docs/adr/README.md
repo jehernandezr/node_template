@@ -59,15 +59,16 @@ Numbers are not reused. File names use kebab-case and are in English.
 | 0036   | [Identity security: factors, access and lifecycle](0036-identity-security-factors-access-lifecycle.md)                | Accepted                                 |
 | 0037   | [Composition, shared platform pieces and domain events](0037-composition-shared-platform-pieces-and-domain-events.md) | Accepted                                 |
 | 0038   | [Comment and documentation rules enforced by lint](0038-comment-and-documentation-rules-enforced-by-lint.md)          | Accepted                                 |
-| 0039   | [Runtime matrix per service](0039-runtime-matrix-per-service.md)                                                      | Accepted                                 |
+| 0039   | [Runtime matrix per service](0039-runtime-matrix-per-service.md)                                                      | Amended by ADR 0051                      |
 | 0040   | [Internal routing and authentication per runtime](0040-internal-routing-and-authentication.md)                        | Accepted                                 |
 | 0041   | [Secrets inventory and database credentials](0041-secrets-and-database-credentials.md)                                | Accepted                                 |
 | 0042   | [Region and catalog model for F12](0042-region-and-catalog-model.md)                                                  | Amended by ADR 0050                      |
 | 0043   | [Deploy, migrations and rollback](0043-deploy-migrations-and-rollback.md)                                             | Amended by ADR 0050                      |
 | 0044   | [Valkey failure policy](0044-valkey-failure-policy.md)                                                                | Accepted                                 |
-| 0045   | [Edge, domains and real time](0045-edge-domains-and-real-time.md)                                                     | Accepted                                 |
+| 0045   | [Edge, domains and real time](0045-edge-domains-and-real-time.md)                                                     | Amended by ADR 0051                      |
 | 0046   | [Providers per environment and telemetry in AWS](0046-providers-and-telemetry-per-environment.md)                     | Accepted                                 |
 | 0047   | [Shared test servers, rule guards and impact review](0047-shared-test-servers-rule-guards-and-impact-review.md)       | Accepted                                 |
 | 0048   | [Service name forms](0048-service-name-forms.md)                                                                      | Accepted                                 |
 | 0049   | [AWS emulator stack and simulated deploy](0049-aws-emulator-stack-and-simulated-deploy.md)                            | Amended by ADR 0050                      |
 | 0050   | [Real-deploy readiness after the simulated deploy](0050-real-deploy-readiness-after-the-simulated-deploy.md)          | Accepted                                 |
+| 0051   | [Service and module layout](0051-service-and-module-layout.md)                                                        | Accepted                                 |
