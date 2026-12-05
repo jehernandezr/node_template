@@ -25,7 +25,7 @@ import { InvitationsModule } from '../../invitations/module.js';
 import { MfaModule } from '../../mfa/module.js';
 import { PasskeysCoreModule } from '../../passkeys/module.js';
 import { PasswordsCoreModule } from '../../passwords/module.js';
-import { SagasModule } from '../../sagas/module.js';
+import { SagasModule } from '../../sagas/sagas.module.js';
 import { SessionsModule } from '../../sessions/module.js';
 
 /** Users, registration, email verification and change, profile, suspension and account deletion. */

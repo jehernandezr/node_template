@@ -1,7 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import type { IdentitySaga } from '@contracts/identity';
 import { CatalogDataSource } from '@platform/persistence';
-import { SagaDirectory, type SagaEntry } from '../../domain/saga-directory.js';
+import {
+  SagaDirectory,
+  type SagaEntry,
+} from '../../domain/ports/saga-directory.js';
 import { SagaDirectoryEntity } from './entities/saga-directory.entity.js';
 
 /** `SagaDirectory` over `identity_sagas` in the catalog. Registering the same saga twice changes nothing. */

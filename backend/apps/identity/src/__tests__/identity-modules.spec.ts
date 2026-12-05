@@ -24,22 +24,22 @@ class BusinessModules {
   static async load(): Promise<BusinessModule[]> {
     const found: BusinessModule[] = [];
     for (const name of readdirSync(BusinessModules.MODULES_DIR)) {
-      const presentation = join(
-        BusinessModules.MODULES_DIR,
-        name,
-        'presentation',
-      );
-      for (const file of BusinessModules.moduleFiles(presentation)) {
-        const exported = (await import(join(presentation, file))) as Record<
-          string,
-          unknown
-        >;
-        for (const value of Object.values(exported)) {
-          if (BusinessModules.isModule(value)) {
-            found.push({
-              type: value,
-              core: BusinessModules.CORE_FILE.test(file),
-            });
+      for (const folder of [
+        join(BusinessModules.MODULES_DIR, name),
+        join(BusinessModules.MODULES_DIR, name, 'presentation'),
+      ]) {
+        for (const file of BusinessModules.moduleFiles(folder)) {
+          const exported = (await import(join(folder, file))) as Record<
+            string,
+            unknown
+          >;
+          for (const value of Object.values(exported)) {
+            if (BusinessModules.isModule(value)) {
+              found.push({
+                type: value,
+                core: BusinessModules.CORE_FILE.test(file),
+              });
+            }
           }
         }
       }
@@ -47,9 +47,9 @@ class BusinessModules {
     return found;
   }
 
-  private static moduleFiles(presentation: string): string[] {
+  private static moduleFiles(folder: string): string[] {
     try {
-      return readdirSync(presentation).filter((file) =>
+      return readdirSync(folder).filter((file) =>
         BusinessModules.MODULE_FILE.test(file),
       );
     } catch {

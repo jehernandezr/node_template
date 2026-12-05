@@ -6,8 +6,8 @@ import {
   type GetSagaRequest,
   type SagaSummary,
 } from '@contracts/identity';
-import { IdentityResource } from '../../../shared/enums/identity-resource.enum.js';
-import { IdentitySagas } from '../application/identity-sagas.js';
+import { IdentityResource } from '../../../../shared/enums/identity-resource.enum.js';
+import { IdentitySagas } from '../../application/identity-sagas.js';
 
 /** HTTP route of the state of a saga the user requested. */
 @Resource(IdentityResource.Sagas)

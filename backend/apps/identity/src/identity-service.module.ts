@@ -21,7 +21,7 @@ import { InvitationsModule } from './modules/invitations/presentation/invitation
 import { MfaModule } from './modules/mfa/presentation/mfa.module.js';
 import { PasskeysModule } from './modules/passkeys/presentation/passkeys.module.js';
 import { PasswordsModule } from './modules/passwords/presentation/passwords.module.js';
-import { SagasModule } from './modules/sagas/presentation/sagas.module.js';
+import { SagasModule } from './modules/sagas/sagas.module.js';
 import { SessionsModule } from './modules/sessions/presentation/sessions.module.js';
 import { TenantMovesModule } from './modules/tenant-moves/presentation/tenant-moves.module.js';
 import { TenantsModule } from './modules/tenants/presentation/tenants.module.js';
