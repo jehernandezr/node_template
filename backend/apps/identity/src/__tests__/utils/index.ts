@@ -31,7 +31,7 @@ export { ErasureHold } from './erasure-hold.js';
 export { RuntimeTestValue } from './runtime-test-value.js';
 export { identityService } from '../../identity.service.js';
 export { MemoryIdentityMailer } from '../../modules/alerts/index.js';
-export { SeedRegionTenants } from '../../modules/tenants/index.js';
+export { SeedRegionTenantsUseCase } from '../../modules/tenants/index.js';
 export { StartTenantMove } from '../../modules/tenant-moves/index.js';
 export { TenantMoveStatus } from '../../modules/tenant-moves/domain/tenant-move-status.enum.js';
 export { TenantAccessSetup } from '../../modules/access/application/tenant-access-setup.js';

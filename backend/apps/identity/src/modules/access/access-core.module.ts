@@ -22,7 +22,7 @@ import { TenantMemberEntity } from './adapters/persistence/entities/tenant-membe
 import { UserTenantEntity } from './adapters/persistence/entities/user-tenant.entity.js';
 import { TypeOrmTenantAccessRepository } from './adapters/persistence/typeorm-tenant-access.repository.js';
 import { TypeOrmUserAccessRepository } from './adapters/persistence/typeorm-user-access.repository.js';
-import { TenantsCoreModule } from '../tenants/module.js';
+import { TenantsCoreModule } from '../tenants/tenants-core.module.js';
 
 /**
  * The part of `Access` other modules depend on: its facade and what the facade needs, with the repositories and services its entry module also uses.

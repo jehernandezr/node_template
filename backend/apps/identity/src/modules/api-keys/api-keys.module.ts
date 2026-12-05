@@ -26,7 +26,7 @@ import { ApiKeysInternalOperations } from './handlers/internal/api-keys.internal
 
 import { AccessCoreModule } from '../access/access-core.module.js';
 import { AuthenticationModule } from '../authentication/authentication.module.js';
-import { TenantsCoreModule } from '../tenants/module.js';
+import { TenantsCoreModule } from '../tenants/tenants-core.module.js';
 
 /**
  * Service accounts and API keys. It exports `IdentityApiKeyResolver`, which identity's verification uses to validate

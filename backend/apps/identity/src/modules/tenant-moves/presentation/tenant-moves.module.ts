@@ -21,7 +21,7 @@ import { TenantMovesInternalOperations } from './tenant-moves.internal-operation
 import { ApiKeysModule } from '../../api-keys/api-keys.module.js';
 import { PasskeysCoreModule } from '../../passkeys/passkeys-core.module.js';
 import { SagasModule } from '../../sagas/sagas.module.js';
-import { TenantsCoreModule } from '../../tenants/module.js';
+import { TenantsCoreModule } from '../../tenants/tenants-core.module.js';
 import { UsersCoreModule } from '../../users/users-core.module.js';
 
 /**

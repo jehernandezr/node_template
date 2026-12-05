@@ -14,7 +14,7 @@ import { InvitationsController } from './handlers/http/invitations.controller.js
 import { AccessCoreModule } from '../access/access-core.module.js';
 import { AlertsModule } from '../alerts/alerts.module.js';
 import { ApiKeysModule } from '../api-keys/api-keys.module.js';
-import { TenantsCoreModule } from '../tenants/module.js';
+import { TenantsCoreModule } from '../tenants/tenants-core.module.js';
 import { UsersCoreModule } from '../users/users-core.module.js';
 
 /** Invitations to a tenant. */

@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { IdentityErrorCode, TenantLifecycle } from '@contracts/identity';
 import { IdentityError } from '../../../shared/errors/identity.error.js';
 import type { TenantSnapshot } from '../domain/tenant-snapshot.js';
-import { RelocateTenant } from './relocate-tenant.use-case.js';
+import { RelocateTenantUseCase } from './use-cases/relocate-tenant.use-case.js';
 import { TenantReader } from './tenant-reader.js';
 import { TenantsFacade } from './tenants.facade.js';
 
@@ -11,7 +11,7 @@ import { TenantsFacade } from './tenants.facade.js';
 export class LocalTenantsFacade extends TenantsFacade {
   constructor(
     private readonly reader: TenantReader,
-    private readonly relocation: RelocateTenant,
+    private readonly relocation: RelocateTenantUseCase,
   ) {
     super();
   }

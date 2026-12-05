@@ -22,7 +22,7 @@ import { SessionsInternalOperations } from './handlers/internal/sessions.interna
 import { SessionRevocationsConsumer } from './handlers/events/session-revocations.consumer.js';
 
 import { AccessCoreModule } from '../access/access-core.module.js';
-import { TenantsCoreModule } from '../tenants/module.js';
+import { TenantsCoreModule } from '../tenants/tenants-core.module.js';
 import { TokensModule } from '../tokens/tokens.module.js';
 import { UsersCoreModule } from '../users/users-core.module.js';
 
