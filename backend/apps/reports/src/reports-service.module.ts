@@ -13,7 +13,6 @@ import {
   TenantDirectoryModule,
   TenantMoveModule,
 } from '@platform/tenant-move/nest';
-import { ReportsTenantMoveManifest } from './database/reports-tenant-move.manifest.js';
 import { REPORTS_ERROR_CATALOGS } from './shared/constants/reports-error-catalogs.constants.js';
 import { CatalogModule } from './modules/catalog/catalog.module.js';
 import { ProjectionsModule } from './modules/projections/projections.module.js';
@@ -38,11 +37,17 @@ import { RunsModule } from './modules/runs/runs.module.js';
     RunsModule,
     TenantMoveModule.forFeature({
       operations: ReportsTenantMoveOperations,
-      manifests: [new ReportsTenantMoveManifest()],
+      manifests: [
+        RunsModule.tenantMoveManifest,
+        ProjectionsModule.tenantMoveManifest,
+      ],
     }),
     TenantDirectoryModule.forFeature({
       service: reportsContract.service,
-      manifests: [new ReportsTenantMoveManifest()],
+      manifests: [
+        RunsModule.tenantMoveManifest,
+        ProjectionsModule.tenantMoveManifest,
+      ],
       operations: ReportsTenantDirectoryOperations,
     }),
     // generated:modules

@@ -23,7 +23,9 @@ import { RunsConsumer } from './handlers/events/runs.consumer.js';
 import { RunsController } from './handlers/http/runs.controller.js';
 import { RunsInternalOperations } from './handlers/internal/runs.internal-operations.js';
 import { ReportsSettings } from '../../reports.settings.js';
-import { CatalogModule } from '../catalog/module.js';
+import { CatalogModule } from '../catalog/catalog.module.js';
+import { runShardMigrations } from './adapters/persistence/migrations/index.js';
+import { RunsTenantMoveManifest } from './adapters/persistence/runs-tenant-move.manifest.js';
 
 /** Report runs: creation, computation in the worker, query, download, expiration and user deletion. */
 @Module({
@@ -64,4 +66,10 @@ import { CatalogModule } from '../catalog/module.js';
     RunsInternalOperations,
   ],
 })
-export class RunsModule {}
+export class RunsModule {
+  /** Shard migrations of the module, in timestamp order. */
+  static readonly shardMigrations = runShardMigrations;
+
+  /** The shard tables that travel with a tenant when it moves to another shard. */
+  static readonly tenantMoveManifest = new RunsTenantMoveManifest();
+}

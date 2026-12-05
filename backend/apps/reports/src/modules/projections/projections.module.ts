@@ -24,6 +24,8 @@ import { TypeOrmFinanceProjection } from './adapters/persistence/typeorm-finance
 import { TypeOrmTaskProjection } from './adapters/persistence/typeorm-task-projection.js';
 import { TasksServiceHistory } from './adapters/internal-api/tasks-service-history.js';
 import { ProjectionsConsumer } from './handlers/events/projections.consumer.js';
+import { projectionShardMigrations } from './adapters/persistence/migrations/index.js';
+import { ProjectionsTenantMoveManifest } from './adapters/persistence/projections-tenant-move.manifest.js';
 
 /** reports' own projections, fed by events and by the backfill from tasks and billing. */
 @Module({
@@ -54,4 +56,10 @@ import { ProjectionsConsumer } from './handlers/events/projections.consumer.js';
   ],
   exports: [ProjectionsFacade],
 })
-export class ProjectionsModule {}
+export class ProjectionsModule {
+  /** Shard migrations of the module, in timestamp order. */
+  static readonly shardMigrations = projectionShardMigrations;
+
+  /** The shard tables that travel with a tenant when it moves to another shard. */
+  static readonly tenantMoveManifest = new ProjectionsTenantMoveManifest();
+}

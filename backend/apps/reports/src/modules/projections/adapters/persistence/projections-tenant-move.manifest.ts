@@ -4,16 +4,9 @@ import {
   type TenantMoveTable,
 } from '@platform/tenant-move';
 
-/** The reports shard tables that travel with a tenant: its runs and its projections. */
-export class ReportsTenantMoveManifest extends TenantMoveManifest {
+/** The projections shard tables that travel with a tenant: its task, invoice and delivery projections and their backfill. */
+export class ProjectionsTenantMoveManifest extends TenantMoveManifest {
   private static readonly TABLES: readonly TenantMoveTable[] = [
-    {
-      table: 'report_runs',
-      selector: {
-        kind: TenantMoveSelectorKind.TenantColumn,
-        column: 'tenant_id',
-      },
-    },
     {
       table: 'proj_tasks',
       selector: {
@@ -45,6 +38,6 @@ export class ReportsTenantMoveManifest extends TenantMoveManifest {
   ];
 
   override tables(): readonly TenantMoveTable[] {
-    return ReportsTenantMoveManifest.TABLES;
+    return ProjectionsTenantMoveManifest.TABLES;
   }
 }

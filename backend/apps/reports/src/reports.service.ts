@@ -12,7 +12,8 @@ import {
 import { ReportsServiceModule } from './reports-service.module.js';
 import { REPORTS_CALLEES } from './shared/constants/reports-callees.constants.js';
 import { reportsConfigSchema, type ReportsConfig } from './reports.config.js';
-import { reportsShardMigrations } from './database/shard-migrations.js';
+import { ProjectionsModule } from './modules/projections/projections.module.js';
+import { RunsModule } from './modules/runs/runs.module.js';
 import { REPORTS_ERROR_CATALOGS } from './shared/constants/reports-error-catalogs.constants.js';
 
 /** reports definition consumed by `ServiceBootstrap`, `ServiceMigrator` and the tests. */
@@ -29,7 +30,13 @@ export const reportsService: ServiceDefinition<ReportsConfig> = {
   ],
   migrations: {
     catalog: { entities: [], migrations: [] },
-    shard: { entities: [], migrations: reportsShardMigrations },
+    shard: {
+      entities: [],
+      migrations: [
+        ...RunsModule.shardMigrations,
+        ...ProjectionsModule.shardMigrations,
+      ],
+    },
   },
   sharding: { defaultKey: ShardKey.Tenant, requireScope: true },
   internalApi: {
