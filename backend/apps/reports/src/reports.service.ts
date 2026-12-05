@@ -9,12 +9,9 @@ import {
   SignedInternalHttp,
   type ServiceDefinition,
 } from '@platform/service';
-import { AppModule } from './app.module.js';
+import { AppModule } from './reports-service.module.js';
 import { REPORTS_CALLEES } from './shared/constants/reports-callees.constants.js';
-import {
-  reportsConfigSchema,
-  type ReportsConfig,
-} from './config/reports.config.js';
+import { reportsConfigSchema, type ReportsConfig } from './reports.config.js';
 import { reportsShardMigrations } from './database/shard-migrations.js';
 import { REPORTS_ERROR_CATALOGS } from './shared/constants/reports-error-catalogs.constants.js';
 

@@ -19,8 +19,8 @@ import {
   PagedTaskHistory,
 } from '../../__tests__/utils/index.js';
 import { BackfillProjectionsJob } from '../backfill-projections.job.js';
-import { ProjectFinanceEvents } from '../project-finance-events.use-case.js';
-import { ProjectTaskEvents } from '../project-task-events.use-case.js';
+import { ProjectFinanceEvents } from '../use-cases/project-finance-events.use-case.js';
+import { ProjectTaskEvents } from '../use-cases/project-task-events.use-case.js';
 
 const ACME = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a01';
 const GLOBEX = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a02';

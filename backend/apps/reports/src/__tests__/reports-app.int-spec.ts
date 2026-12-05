@@ -32,7 +32,7 @@ import { TenantStatus } from '@platform/sharding';
 import { TenantDirectoryRehearsal } from '@platform/tenant-move/test-utils';
 import { TenantMoveErrorCode } from '@platform/tenant-move';
 import { BackfillProjectionsJob } from '../modules/projections/application/backfill-projections.job.js';
-import { BackfillSource } from '../modules/projections/domain/backfill-progress.js';
+import { BackfillSource } from '../modules/projections/domain/ports/backfill-progress.js';
 import { ExpireRunsJob } from '../modules/runs/application/expire-runs.job.js';
 import { ReportsTestApp } from './utils/index.js';
 

@@ -3,8 +3,8 @@ import {
   BackfillProgress,
   type Backfill,
   type BackfillSource,
-} from '../../domain/backfill-progress.js';
-import { ReportTenants } from '../../domain/report-tenants.js';
+} from '../../domain/ports/backfill-progress.js';
+import { ReportTenants } from '../../domain/ports/report-tenants.js';
 
 /** In-memory `BackfillProgress` of the tenant in scope, one cursor per source. */
 export class InMemoryBackfillProgress extends BackfillProgress {

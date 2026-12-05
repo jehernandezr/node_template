@@ -11,9 +11,9 @@ import {
 import { LoggerPort } from '@platform/observability';
 import { ReportsDefaults } from '../../../shared/constants/reports-defaults.constants.js';
 import { ReportsJob } from '../../../shared/enums/reports-job.enum.js';
-import { ReportResultStore } from '../domain/report-result-store.js';
-import { ReportRunMaintenance } from '../domain/report-run-maintenance.js';
-import { ExecuteRun } from './execute-run.use-case.js';
+import { ReportResultStore } from '../domain/ports/report-result-store.js';
+import { ReportRunMaintenance } from '../domain/ports/report-run-maintenance.js';
+import { ExecuteRun } from './use-cases/execute-run.use-case.js';
 
 /**
  * Marks as expired the runs whose result passed `REPORTS_RESULT_TTL_DAYS` and deletes that result, and fails with

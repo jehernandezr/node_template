@@ -13,17 +13,17 @@ import {
 } from '@platform/messaging/test-utils';
 import { UnroutedShardScopes } from '@platform/persistence/test-utils';
 import { FailureClassifier } from '@platform/primitives';
-import { ReportsSettings } from '../../../../config/reports-settings.js';
-import { CreateRun } from '../../application/create-run.use-case.js';
-import { ExecuteRun } from '../../application/execute-run.use-case.js';
-import { RunQueries } from '../../application/run-queries.js';
-import { ReportEntitlements } from '../../domain/report-entitlements.js';
+import { ReportsSettings } from '../../../../reports.settings.js';
+import { CreateRun } from '../../application/use-cases/create-run.use-case.js';
+import { ExecuteRun } from '../../application/use-cases/execute-run.use-case.js';
+import { RunQueries } from '../../application/queries/run-queries.js';
+import { ReportEntitlements } from '../../domain/ports/report-entitlements.js';
 import { FixedDefinitions } from './fixed-definitions.js';
 import { InMemoryResults } from './in-memory-results.js';
 import { InMemoryRuns } from './in-memory-runs.js';
 import { RecordingLogger } from './recording-logger.js';
 import { ExpireRunsJob } from '../../application/expire-runs.job.js';
-import type { ReportRunMaintenance } from '../../domain/report-run-maintenance.js';
+import type { ReportRunMaintenance } from '../../domain/ports/report-run-maintenance.js';
 
 /** Entitlements whose answer the test sets. */
 export class SwitchableEntitlements extends ReportEntitlements {

@@ -14,15 +14,18 @@ import {
   BackfillProgress,
   BackfillSource,
   type Backfill,
-} from '../domain/backfill-progress.js';
+} from '../domain/ports/backfill-progress.js';
 import {
   FinanceProjection,
   InvoiceProgress,
-} from '../domain/finance-projection.js';
-import { InvoiceHistory } from '../domain/invoice-history.js';
-import { ReportTenants } from '../domain/report-tenants.js';
-import { TaskHistory } from '../domain/task-history.js';
-import { TaskCompletion, TaskProjection } from '../domain/task-projection.js';
+} from '../domain/ports/finance-projection.js';
+import { InvoiceHistory } from '../domain/ports/invoice-history.js';
+import { ReportTenants } from '../domain/ports/report-tenants.js';
+import { TaskHistory } from '../domain/ports/task-history.js';
+import {
+  TaskCompletion,
+  TaskProjection,
+} from '../domain/ports/task-projection.js';
 
 /**
  * Backfills the task and invoice projections of the tenants that existed before reports, paging through

@@ -1,1 +1,1 @@
-export { CatalogModule } from './presentation/catalog.module.js';
+export { CatalogModule } from './catalog.module.js';

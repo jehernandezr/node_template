@@ -2,7 +2,7 @@ import {
   ReportRunMaintenance,
   type StalledRun,
   type TenantRun,
-} from '../../domain/report-run-maintenance.js';
+} from '../../domain/ports/report-run-maintenance.js';
 
 /** Maintenance that answers with fixed stalled runs, expires nothing and records the cutoffs it was asked for. */
 export class StalledRunsMaintenance extends ReportRunMaintenance {

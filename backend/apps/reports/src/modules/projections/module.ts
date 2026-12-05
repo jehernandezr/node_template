@@ -1,1 +1,1 @@
-export { ProjectionsModule } from './presentation/projections.module.js';
+export { ProjectionsModule } from './projections.module.js';
