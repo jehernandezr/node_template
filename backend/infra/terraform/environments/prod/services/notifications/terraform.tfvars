@@ -14,7 +14,7 @@ api = {
   health_check_path = "/health/ready"
 }
 
-# SSE and Socket.IO behind the public ALB, in the same process as the API (REALTIME_HOST = "service").
+# SSE and Socket.IO behind the public ALB, served by the same image as the API.
 realtime = {
   path_patterns = ["/v1/notifications/stream", "/socket.io/*"]
   desired_count = 2

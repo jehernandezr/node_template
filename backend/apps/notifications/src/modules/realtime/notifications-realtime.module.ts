@@ -1,13 +1,10 @@
 import { Module } from '@nestjs/common';
-import type { AppConfig } from '@platform/config';
 import {
   ValkeyPresenceTracker,
   ValkeyRealtimeStream,
 } from '@platform/adapters-valkey';
 import { ValkeyRealtimeModule } from '@platform/adapters-valkey/nest';
 import { RealtimeModule } from '@platform/realtime/nest';
-import type { NotificationsConfig } from '../../notifications.config.js';
-import { RealtimeHost } from '../../shared/enums/realtime-host.enum.js';
 import { RealtimeFacade } from './application/realtime.facade.js';
 import { StreamRealtimeFacade } from './application/stream-realtime.facade.js';
 
@@ -18,8 +15,8 @@ export const NotificationsStreamEndpoints = {
 } as const;
 
 /**
- * Real time for notifications. With `REALTIME_HOST=service` the API process also serves the
- * connections; with `app` it only publishes to the stream and `apps/realtime` serves them.
+ * Real time for notifications: every process publishes to the per-user stream and serves the
+ * connections that reach it. The `realtime` component deploys the same image apart from the API.
  */
 @Module({
   imports: [
@@ -28,9 +25,7 @@ export const NotificationsStreamEndpoints = {
       ...NotificationsStreamEndpoints,
       stream: ValkeyRealtimeStream,
       presence: ValkeyPresenceTracker,
-      serveConnections: (config: AppConfig) =>
-        config.root<NotificationsConfig>().REALTIME_HOST ===
-        RealtimeHost.Service,
+      serveConnections: () => true,
     }),
   ],
   providers: [{ provide: RealtimeFacade, useClass: StreamRealtimeFacade }],

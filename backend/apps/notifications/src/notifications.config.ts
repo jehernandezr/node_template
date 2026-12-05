@@ -10,7 +10,6 @@ import { internalHttpConfigSchema } from '@platform/service';
 import { NotificationsDefaults } from './shared/constants/notifications-defaults.constants.js';
 import { EmailSenderKind } from './shared/enums/email-sender-kind.enum.js';
 import { PushSenderKind } from './shared/enums/push-sender-kind.enum.js';
-import { RealtimeHost } from './shared/enums/realtime-host.enum.js';
 
 /** Outside `local`, email goes out through SES only: `smtp` neither authenticates nor encrypts (ADR 0046). */
 const EMAIL_SENDER = new EnvironmentAllowance<EmailSenderKind>(
@@ -50,7 +49,6 @@ export const notificationsConfigSchema = serviceConfigSchema
     NOTIFICATIONS_INBOX_RETENTION_DAYS: envNumber({ min: 1 }).default(
       NotificationsDefaults.inboxRetentionDays,
     ),
-    REALTIME_HOST: z.enum(RealtimeHost).default(RealtimeHost.Service),
   })
   .superRefine((config, ctx) => {
     EMAIL_SENDER.check(

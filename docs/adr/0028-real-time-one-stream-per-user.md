@@ -1,6 +1,6 @@
 # 0028. Real time over one stream per user
 
-- Status: Accepted, amended by [ADR 0045](0045-edge-domains-and-real-time.md) (bearer only, `CookieStreamAuthenticator` removed, heartbeat 20 s) and [ADR 0051](0051-service-and-module-layout.md) (`apps/realtime` removed: the separate process is the `realtime` entry of `notifications`)
+- Status: Accepted, amended by [ADR 0045](0045-edge-domains-and-real-time.md) (bearer only, `CookieStreamAuthenticator` removed, heartbeat 20 s) and [ADR 0051](0051-service-and-module-layout.md) (`apps/realtime` and `REALTIME_HOST` removed: the separate process is the `realtime` component of `notifications`, which runs the same image apart from its API)
 - Date: 2026-11-22
 - Revision: 2026-12-01 (an open connection closes after two consecutive failed revocation checks, as [ADR 0044](0044-valkey-failure-policy.md) decides; correction cycle C6)
 - Related: [ADR 0011](0011-real-time-socketio-sse.md), [ADR 0021](0021-valkey-adapter.md), [ADR 0022](0022-token-verification-shared-revocation-state.md)
@@ -21,7 +21,7 @@ Socket.IO connection state recovery keeps the packets an instance emitted, so it
 - A revocation is one more frame, with `closesSession` (one session, or all of them with `*`): it arrives through the same ordered path and closes the connection after being delivered.
 - A tenant revocation names no users, so it cannot arrive as a frame. Each connection keeps its token's tenant and, on every heartbeat, checks that tenant's epoch in identity's shared state (`StreamRevocations` on `AuthStateReader`). If the epoch is later than the second the connection was opened, or the tenant is suspended, the connection closes: the token already passed verification on opening, so its `iat` does not exceed that second. If the state does not respond, the next heartbeat checks again; after two consecutive failed checks the connection ends with a retryable close and the reconnect gets 503 while the state stays down, and a successful check resets the count ([ADR 0044](0044-valkey-failure-policy.md)).
 - `BearerStreamAuthenticator` reads the access token from `Authorization` and verifies it locally with the JWKS and identity's shared state. A cookie authenticator for `EventSource`, which cannot send headers, was part of this decision until [ADR 0045](0045-edge-domains-and-real-time.md) removed it: clients send the bearer token.
-- `RealtimeModule.forRoot` receives whether the process serves connections. `notifications` decides it with `REALTIME_HOST`; `apps/realtime` always serves and reads the stream with the Valkey prefix of `notifications`.
+- `RealtimeModule.forRoot` receives whether the process serves connections. `notifications` always serves them ([ADR 0051](0051-service-and-module-layout.md)); the option stays for a process that only publishes.
 
 ## Consequences
 

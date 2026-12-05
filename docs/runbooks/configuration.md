@@ -217,7 +217,6 @@ Sources: `service-base` is the shared environment of the service or the environm
 | `PROBLEM_TYPE_BASE_URL` | optional | schema default | - | - |
 | `QUEUE_URL` | - | service-base | worker-realtime-control, worker-triggers | dev, staging, prod |
 | `REALTIME_AUTH` | - | service-base | all | dev, staging, prod |
-| `REALTIME_HOST` | optional | service-base | all | dev, staging, prod |
 | `REALTIME_TRANSPORTS` | - | service-base | all | dev, staging, prod |
 | `REGIONS` | optional | service-base | all | dev, staging, prod |
 | `SERVICE_NAME` | required | service-base | all | dev, staging, prod |

@@ -1317,7 +1317,7 @@ Each record stores tenant, user, template and version, recipient, provider id, `
 
 **Real time: Socket.IO and SSE**
 
-Real time runs on Fargate behind CloudFront and its WAF ([ADR 0045](adr/0045-edge-domains-and-real-time.md)). In deployed environments the `realtime` component of `notifications` serves it (`REALTIME_HOST=service`); to scale it apart, the `realtime` entry of `notifications` runs as its own process ([ADR 0051](adr/0051-service-and-module-layout.md)). Two channels are fed by the same per-user Valkey stream ([ADR 0028](adr/0028-real-time-one-stream-per-user.md)):
+Real time runs on Fargate behind CloudFront and its WAF ([ADR 0045](adr/0045-edge-domains-and-real-time.md)). In deployed environments the `realtime` component of `notifications` serves it: the same image as its API, deployed apart and reached only by the streaming routes ([ADR 0051](adr/0051-service-and-module-layout.md)). Two channels are fed by the same per-user Valkey stream ([ADR 0028](adr/0028-real-time-one-stream-per-user.md)):
 
 | Channel                         | Direction        | Use                                                                                                   |
 | ------------------------------- | ---------------- | ----------------------------------------------------------------------------------------------------- |

@@ -23,7 +23,7 @@ apps/<service>/src/
   modules/<module>/
 ```
 
-- `entrypoints/` holds `http.ts`, `worker.ts`, `lambda.ts`, `migrate.ts` and `instrumentation.ts`, which each entry imports first. A service adds the runtimes it has, such as `realtime.ts` in `notifications` or `tenant-move.ts` in `identity`. The bundler takes every file of the folder except `instrumentation.ts`, and `entrypoints/<name>.ts` becomes `backend/dist/<service>/<name>.mjs`. Adding a runtime is adding a file.
+- `entrypoints/` holds `http.ts`, `worker.ts`, `lambda.ts`, `migrate.ts` and `instrumentation.ts`, which each entry imports first. A service adds the runtimes it has, such as `tenant-move.ts` in `identity`. The bundler takes every file of the folder except `instrumentation.ts`, and `entrypoints/<name>.ts` becomes `backend/dist/<service>/<name>.mjs`. Adding a runtime is adding a file.
 - There is no `config/` and no `database/` folder. A module declares its own migrations and the tables that travel when a tenant moves; the service definition and the root module read them from the module class.
 
 ### A module
@@ -58,7 +58,7 @@ modules/<module>/
 
 ### Processes that are not a service
 
-- `apps/` holds business services only. `apps/realtime` is removed: `notifications` serves real time from its API process, and a separate real-time process, when needed, is the `realtime.ts` entry of `notifications` deployed on its own.
+- `apps/` holds business services only. `apps/realtime` is removed: every process of `notifications` serves real time, and its `realtime` component deploys the same image apart from the API. `REALTIME_HOST`, which chose between the two, goes with it.
 - Smoke code and demo data do not live in a service. They move to their own Nx project, which reaches the services through their public and internal APIs. A seed of data the product needs in every environment, such as the region tenants of `identity`, stays as an entry of its service.
 
 ## Consequences
