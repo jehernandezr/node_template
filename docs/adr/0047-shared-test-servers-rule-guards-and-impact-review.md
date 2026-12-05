@@ -41,7 +41,7 @@ mapping what they affect elsewhere.
 - **Fast server.** The test PostgreSQL runs with `fsync=off`, `synchronous_commit=off` and `full_page_writes=off`,
   its data on tmpfs, and with `wal_level=logical` for the replication tests.
 - **Two targets.** `test` runs the unit tests with parallel workers; `test-int` (a second `@nx/jest/plugin` entry)
-  runs the `.int-spec.ts` and `.e2e-spec.ts` suites; `test-int:ci` runs both, which is what coverage is measured on.
+  runs the `.int-spec.ts` suites; `test-int:ci` runs both, which is what coverage is measured on.
   `jest.preset.js` picks the tests from the Nx target (`NX_TASK_TARGET_TARGET`) or from `NT_TEST_KIND`. Both targets
   are cached with explicit inputs in `nx.json`, and both hash `^testUtils`, the `src/**/__tests__/utils` folders of
   their dependencies: `^production` leaves those folders out, so without it a change to a shared harness such as

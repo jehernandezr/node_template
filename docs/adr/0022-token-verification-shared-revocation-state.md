@@ -25,7 +25,7 @@ ADR 0005 decides that identity issues the tokens and the other services only ver
 
 - The `tokens` module signs with the active key of `IDENTITY_SIGNING_KEYS` and publishes at `GET /v1/auth/jwks` the active key and the verification keys, with `Cache-Control: public, max-age=300`. Planned and emergency rotation are in the [key runbook](../runbooks/identity-key-rotation.md).
 - A valid API key is copied to `auth:apikey:{prefix}` for 60 s (or until it expires or its rotation grace period ends) and revoking it deletes the copy. A CIDR-restricted key is never copied: whoever reads the copy does not know the client's IP, and without an IP identity rejects it (`IDENTITY.API_KEY.IP_NOT_ALLOWED`). Failures count by prefix and IP with the sign-in lockout rules, and the last use is accumulated in Valkey and flushed by a job.
-- Routes take their access from the contract. The [access matrix](../identity/access-matrix.md) is generated from `@contracts/identity`, a test fails if a public route is not approved and the `access-matrix.e2e-spec.ts` e2e walks every route with a session without a token, without permission and without recent MFA.
+- Routes take their access from the contract. The [access matrix](../identity/access-matrix.md) is generated from `@contracts/identity`, a test fails if a public route is not approved and the `access-matrix.int-spec.ts` integration test walks every route with a session without a token, without permission and without recent MFA.
 
 ## Consequences
 

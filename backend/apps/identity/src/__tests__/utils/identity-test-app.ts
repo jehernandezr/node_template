@@ -17,7 +17,7 @@ import { ShardProbe } from './shard-probe.js';
 
 /**
  * Full identity on real PostgreSQL and Valkey: migrates the catalog and both shards, seeds the region's tenants and
- * serves HTTP on a free port. The services it calls are `peers`. It is shared by the integration and e2e tests.
+ * serves HTTP on a free port. The services it calls are `peers`. It is shared by the integration tests.
  * CloudFront sits in front: each test client declares its IP in `CloudFront-Viewer-Address`, so the per-IP limit of
  * the public routes is not shared among all tests.
  */

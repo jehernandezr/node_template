@@ -8,7 +8,7 @@ import { IdentityRoute, TenantRole } from '@contracts/identity';
 /**
  * Access matrix of the identity routes, generated from the contract: who reaches each route, with which
  * permissions, with what maximum MFA age and which system roles reach it. Shared by the test that keeps
- * the document current and the e2e that walks the matrix against the app.
+ * the document current and the integration test that walks the matrix against the app.
  */
 export class AccessMatrix {
   /**
@@ -93,7 +93,7 @@ export class AccessMatrix {
       '- **Access**: `public` requires no token; `session` requires a valid access token for the active tenant.',
       '- **Recent MFA**: maximum minutes since the last second factor (step-up); with no value, it is not required.',
       "- **Roles**: `yes` when the system role has all the route's permissions. A tenant's own role reaches the route if it adds up to those permissions.",
-      '- All public routes are approved in `AccessMatrix.APPROVED_PUBLIC_ROUTES`; the e2e `access-matrix.e2e-spec.ts` walks every session route with no token, no permission and no recent MFA.',
+      '- All public routes are approved in `AccessMatrix.APPROVED_PUBLIC_ROUTES`; the integration test `access-matrix.int-spec.ts` walks every session route with no token, no permission and no recent MFA.',
       '',
       this.line(header, widths),
       this.line(

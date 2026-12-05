@@ -10,8 +10,8 @@ import { Permission } from '@contracts/identity';
 import { PlatformErrorCode, type RouteDefinition } from '@contracts/platform';
 import type { HttpTestClient } from '@platform/http/test-utils';
 import { ContainerRuntime, JobContexts } from '@platform/kernel/test-utils';
-import { BillingTestApp } from '../src/__tests__/utils/index.js';
-import { CloseInvoicePeriodsJob } from '../src/modules/invoices/handlers/jobs/close-invoice-periods.job.js';
+import { BillingTestApp } from './utils/index.js';
+import { CloseInvoicePeriodsJob } from '../modules/invoices/handlers/jobs/close-invoice-periods.job.js';
 
 const OWNER = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9b01';
 const OUTSIDER = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9b07';
@@ -24,7 +24,7 @@ const ROUTES: readonly RouteDefinition[] = Object.values(
 const TENANT = BillingTestApp.TENANT_A;
 
 new ContainerRuntime(process.env).describeIfAvailable(
-  'billing routes end to end',
+  'billing routes over HTTP',
   () => {
     jest.setTimeout(300_000);
     const app = new BillingTestApp();

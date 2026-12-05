@@ -1,20 +1,20 @@
 import { PlatformErrorCode } from '@contracts/platform';
 import { IdentityErrorCode } from '@contracts/identity';
 import { ContainerRuntime } from '@platform/kernel/test-utils';
-import { IdentityTestApp } from '../src/__tests__/utils/index.js';
-import { IdentityEmailTemplate } from '../src/shared/enums/identity-email-template.enum.js';
+import { IdentityTestApp } from './utils/index.js';
+import { IdentityEmailTemplate } from '../shared/enums/identity-email-template.enum.js';
 import {
   AccessTokenClaimsReader,
   IdentityJourney,
   type SessionTokensBody,
-} from '../src/__tests__/utils/index.js';
+} from './utils/index.js';
 
 const runtime = new ContainerRuntime(process.env);
 
 /** The grace of the previous generation is 5 s: the test waits a little longer to present it outside of it. */
 const PAST_REFRESH_GRACE_MS = 5_500;
 
-runtime.describeIfAvailable('identity end to end', () => {
+runtime.describeIfAvailable('identity over HTTP', () => {
   jest.setTimeout(180_000);
 
   const app = new IdentityTestApp();

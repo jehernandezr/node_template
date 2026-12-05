@@ -189,11 +189,17 @@ class BackendStructureCheck {
     }
     if (
       BackendStructureCheck.TEST_FILE.test(file) &&
-      !/\/(__tests__|e2e)\//.test(file)
+      !/\/__tests__\//.test(file)
     ) {
       this.add(
         file,
         'tests go in a __tests__/ folder next to the code they test',
+      );
+    }
+    if (/\.e2e-spec\.ts$/.test(file) && !/^backend\/e2e\//.test(file)) {
+      this.add(
+        file,
+        'end-to-end suites live only in backend/e2e/: a test of one app over HTTP is an integration test (*.int-spec.ts)',
       );
     }
     if (
@@ -234,7 +240,7 @@ class BackendStructureCheck {
     if (
       file.endsWith('.ts') &&
       /^backend\/apps\//.test(file) &&
-      !/\/(__tests__|e2e|migrations)\//.test(file)
+      !/\/(__tests__|migrations)\//.test(file)
     )
       this.checkClassFileName(file);
   }

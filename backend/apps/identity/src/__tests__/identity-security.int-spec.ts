@@ -20,8 +20,8 @@ import { ContainerRuntime } from '@platform/kernel/test-utils';
 import { DispatchOutcome, MessageDispatcher } from '@platform/messaging';
 import { EnvelopeBuilder } from '@platform/messaging/test-utils';
 import type { HttpTestClient } from '@platform/http/test-utils';
-import { IdentityEmailTemplate } from '../src/shared/enums/identity-email-template.enum.js';
-import { TenantAccessSetup } from '../src/modules/access/application/tenant-access-setup.js';
+import { IdentityEmailTemplate } from '../shared/enums/identity-email-template.enum.js';
+import { TenantAccessSetup } from '../modules/access/application/tenant-access-setup.js';
 import {
   AccessTokenClaimsReader,
   DeviceKey,
@@ -31,7 +31,7 @@ import {
   SoftwareAuthenticator,
   TestIds,
   type SessionTokensBody,
-} from '../src/__tests__/utils/index.js';
+} from './utils/index.js';
 
 const runtime = new ContainerRuntime(process.env);
 
@@ -50,7 +50,7 @@ interface OptionsBody {
   readonly optionsJson: string;
 }
 
-runtime.describeIfAvailable('identity security end to end', () => {
+runtime.describeIfAvailable('identity security over HTTP', () => {
   jest.setTimeout(180_000);
 
   const app = new IdentityTestApp();

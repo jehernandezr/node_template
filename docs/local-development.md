@@ -49,7 +49,7 @@ All of them run from the root:
 | `pnpm nx show projects`                                                       | Lists the backend and front projects                                   |
 | `pnpm nx graph`                                                               | Opens the project graph                                                |
 
-The `test` target runs the unit tests. Integration and end-to-end tests (`*.int-spec.ts`, `*.e2e-spec.ts`) run with the `test-int` target against one real PostgreSQL and one Valkey per Jest run, started with Testcontainers, and need Docker running. For example, `pnpm nx test-int platform-persistence` and `pnpm nx test-int platform-adapters-valkey`; `pnpm nx test-int <project> -c ci --coverage` runs both kinds with coverage, as CI does. The guards of the repository run with `node .claude/guards/run-gate.mjs`.
+The `test` target runs the unit tests. Integration tests (`*.int-spec.ts`) run with the `test-int` target against one real PostgreSQL and one Valkey per Jest run, started with Testcontainers, and need Docker running. For example, `pnpm nx test-int platform-persistence` and `pnpm nx test-int platform-adapters-valkey`; `pnpm nx test-int <project> -c ci --coverage` runs both kinds with coverage, as CI does. The guards of the repository run with `node .claude/guards/run-gate.mjs`.
 
 The skills' structure scripts check the files changed against `HEAD` (or the whole tree with `--all`):
 
@@ -113,7 +113,7 @@ pnpm nx run identity:serve     # API at http://localhost:3000
 pnpm nx run identity:worker    # outbox relay, consumers and jobs
 ```
 
-`IDENTITY_MAILER=console` writes emails with codes and links to the log; with `memory` they stay only in the process, as in the tests. Both need `DEPLOY_ENVIRONMENT=local`: `dev`, `staging` and `prod` accept only the providers of [ADR 0046](adr/0046-providers-and-telemetry-per-environment.md). The identity end-to-end tests (`backend/apps/identity/e2e`) start their own PostgreSQL and Valkey with Testcontainers and do not use this infrastructure.
+`IDENTITY_MAILER=console` writes emails with codes and links to the log; with `memory` they stay only in the process, as in the tests. Both need `DEPLOY_ENVIRONMENT=local`: `dev`, `staging` and `prod` accept only the providers of [ADR 0046](adr/0046-providers-and-telemetry-per-environment.md). The identity integration tests start their own PostgreSQL and Valkey with Testcontainers and do not use this infrastructure.
 
 ### Calls between local services
 
