@@ -1,7 +1,7 @@
 import {
   IdentityEmailTemplate,
   IdentityJourney,
-  StartTenantMove,
+  StartTenantMoveUseCase,
   TenantAccessSetup,
   TenantMoveStatus,
   type SessionTokensBody,
@@ -341,7 +341,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
 
       const launch = await app
         .node(PlatformService.Identity)
-        .get(StartTenantMove)
+        .get(StartTenantMoveUseCase)
         .execute({
           tenantId,
           targetGroup: PlatformEnvironment.MOVE_GROUPS[target],
