@@ -1,5 +1,7 @@
 import { Module } from '@nestjs/common';
 import { PersistenceModule } from '@platform/persistence/nest';
+import { dispatchShardMigrations } from './adapters/persistence/migrations/index.js';
+import { DispatchTenantMoveManifest } from './adapters/persistence/dispatch-tenant-move.manifest.js';
 import { ShardKey } from '@platform/sharding';
 import { ChannelDeliverer } from './application/channel-deliverer.js';
 import { DispatchFacade } from './application/dispatch.facade.js';
@@ -49,4 +51,10 @@ import { NotificationsRealtimeModule } from '../realtime/notifications-realtime.
   ],
   exports: [DispatchFacade, RecipientDirectory],
 })
-export class DispatchModule {}
+export class DispatchModule {
+  /** Shard migrations of the module, in timestamp order. */
+  static readonly shardMigrations = dispatchShardMigrations;
+
+  /** The shard tables that travel with a tenant when it moves to another shard. */
+  static readonly tenantMoveManifest = new DispatchTenantMoveManifest();
+}

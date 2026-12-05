@@ -1,5 +1,7 @@
 import { Module } from '@nestjs/common';
 import { PersistenceModule } from '@platform/persistence/nest';
+import { inboxShardMigrations } from './adapters/persistence/migrations/index.js';
+import { InboxTenantMoveManifest } from './adapters/persistence/inbox-tenant-move.manifest.js';
 import { ShardKey } from '@platform/sharding';
 import { InboxFacade } from './application/inbox.facade.js';
 import { ManageInboxUseCase } from './application/use-cases/manage-inbox.use-case.js';
@@ -35,4 +37,10 @@ import { NotificationsRealtimeModule } from '../realtime/notifications-realtime.
   ],
   exports: [InboxFacade],
 })
-export class InboxModule {}
+export class InboxModule {
+  /** Shard migrations of the module, in timestamp order. */
+  static readonly shardMigrations = inboxShardMigrations;
+
+  /** The shard tables that travel with a tenant when it moves to another shard. */
+  static readonly tenantMoveManifest = new InboxTenantMoveManifest();
+}

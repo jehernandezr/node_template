@@ -15,8 +15,10 @@ import {
   notificationsConfigSchema,
   type NotificationsConfig,
 } from './notifications.config.js';
-import { notificationsCatalogMigrations } from './database/catalog-migrations.js';
-import { notificationsShardMigrations } from './database/shard-migrations.js';
+import { DispatchModule } from './modules/dispatch/dispatch.module.js';
+import { EmailModule } from './modules/email/email.module.js';
+import { InboxModule } from './modules/inbox/inbox.module.js';
+import { PreferencesModule } from './modules/preferences/preferences.module.js';
 import { NOTIFICATIONS_ERROR_CATALOGS } from './shared/constants/notifications-error-catalogs.constants.js';
 
 /** notifications definition consumed by `ServiceBootstrap`, `ServiceMigrator` and the tests. */
@@ -32,8 +34,15 @@ export const notificationsService: ServiceDefinition<NotificationsConfig> = {
     reportsContract,
   ],
   migrations: {
-    catalog: { entities: [], migrations: notificationsCatalogMigrations },
-    shard: { entities: [], migrations: notificationsShardMigrations },
+    catalog: { entities: [], migrations: EmailModule.catalogMigrations },
+    shard: {
+      entities: [],
+      migrations: [
+        ...PreferencesModule.shardMigrations,
+        ...InboxModule.shardMigrations,
+        ...DispatchModule.shardMigrations,
+      ],
+    },
   },
   sharding: { defaultKey: ShardKey.User, requireScope: true },
   internalApi: {

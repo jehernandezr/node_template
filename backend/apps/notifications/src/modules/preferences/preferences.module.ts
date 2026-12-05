@@ -1,5 +1,7 @@
 import { Module } from '@nestjs/common';
 import { PersistenceModule } from '@platform/persistence/nest';
+import { preferencesShardMigrations } from './adapters/persistence/migrations/index.js';
+import { PreferencesTenantMoveManifest } from './adapters/persistence/preferences-tenant-move.manifest.js';
 import { ShardKey } from '@platform/sharding';
 import { ManagePreferencesUseCase } from './application/use-cases/manage-preferences.use-case.js';
 import { PreferencesFacade } from './application/preferences.facade.js';
@@ -24,4 +26,10 @@ import { PreferencesController } from './handlers/http/preferences.controller.js
   ],
   exports: [PreferencesFacade],
 })
-export class PreferencesModule {}
+export class PreferencesModule {
+  /** Shard migrations of the module, in timestamp order. */
+  static readonly shardMigrations = preferencesShardMigrations;
+
+  /** The shard tables that travel with a tenant when it moves to another shard. */
+  static readonly tenantMoveManifest = new PreferencesTenantMoveManifest();
+}

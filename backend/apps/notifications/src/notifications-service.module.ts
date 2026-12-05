@@ -13,7 +13,6 @@ import {
   TenantDirectoryModule,
   TenantMoveModule,
 } from '@platform/tenant-move/nest';
-import { NotificationsTenantMoveManifest } from './database/notifications-tenant-move.manifest.js';
 import { NOTIFICATIONS_ERROR_CATALOGS } from './shared/constants/notifications-error-catalogs.constants.js';
 import { DispatchModule } from './modules/dispatch/dispatch.module.js';
 import { EmailModule } from './modules/email/email.module.js';
@@ -48,11 +47,19 @@ import { TriggersModule } from './modules/triggers/triggers.module.js';
     PrivacyModule,
     TenantMoveModule.forFeature({
       operations: NotificationsTenantMoveOperations,
-      manifests: [new NotificationsTenantMoveManifest()],
+      manifests: [
+        PreferencesModule.tenantMoveManifest,
+        InboxModule.tenantMoveManifest,
+        DispatchModule.tenantMoveManifest,
+      ],
     }),
     TenantDirectoryModule.forFeature({
       service: notificationsContract.service,
-      manifests: [new NotificationsTenantMoveManifest()],
+      manifests: [
+        PreferencesModule.tenantMoveManifest,
+        InboxModule.tenantMoveManifest,
+        DispatchModule.tenantMoveManifest,
+      ],
       operations: NotificationsTenantDirectoryOperations,
     }),
     // generated:modules

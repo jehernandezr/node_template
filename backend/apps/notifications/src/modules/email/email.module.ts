@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { PersistenceModule } from '@platform/persistence/nest';
+import { emailCatalogMigrations } from './adapters/persistence/migrations/index.js';
 import { EmailFacade } from './application/email.facade.js';
 import { SendEmailUseCase } from './application/use-cases/send-email.use-case.js';
 import { EmailLedger } from './domain/ports/email-ledger.js';
@@ -38,4 +39,7 @@ import { NotificationsSettings } from '../../notifications.settings.js';
   ],
   exports: [EmailFacade],
 })
-export class EmailModule {}
+export class EmailModule {
+  /** Catalog migrations of the module: the email log and the suppression list. */
+  static readonly catalogMigrations = emailCatalogMigrations;
+}

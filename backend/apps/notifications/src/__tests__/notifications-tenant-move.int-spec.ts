@@ -1,8 +1,10 @@
 import { platformShardMigrations } from '@platform/adapters-postgres';
 import { ContainerRuntime } from '@platform/kernel/test-utils';
+import { MergedTenantMoveManifest } from '@platform/tenant-move';
 import { TenantMoveRehearsal } from '@platform/tenant-move/test-utils';
-import { notificationsShardMigrations } from '../shard-migrations.js';
-import { NotificationsTenantMoveManifest } from '../notifications-tenant-move.manifest.js';
+import { DispatchModule } from '../modules/dispatch/dispatch.module.js';
+import { InboxModule } from '../modules/inbox/inbox.module.js';
+import { PreferencesModule } from '../modules/preferences/preferences.module.js';
 
 const runtime = new ContainerRuntime(process.env);
 
@@ -11,10 +13,16 @@ runtime.describeIfAvailable(
   () => {
     jest.setTimeout(300_000);
     const rehearsal = new TenantMoveRehearsal({
-      manifest: new NotificationsTenantMoveManifest(),
+      manifest: new MergedTenantMoveManifest([
+        PreferencesModule.tenantMoveManifest,
+        InboxModule.tenantMoveManifest,
+        DispatchModule.tenantMoveManifest,
+      ]),
       shardMigrations: [
         ...platformShardMigrations,
-        ...notificationsShardMigrations,
+        ...PreferencesModule.shardMigrations,
+        ...InboxModule.shardMigrations,
+        ...DispatchModule.shardMigrations,
       ],
       batchSize: 1,
     });
