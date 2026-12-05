@@ -1,4 +1,3 @@
-import { ShardScopes } from '@platform/persistence';
 import { Injectable } from '@nestjs/common';
 import {
   NotificationChannel,
@@ -51,7 +50,6 @@ export class NotifyUserUseCase {
     private readonly deliveries: DeliveryRepository,
     private readonly deliverer: ChannelDeliverer,
     private readonly bus: MessageBus,
-    private readonly shard: ShardScopes,
     private readonly transactions: TransactionManager,
     private readonly clock: Clock,
   ) {}
@@ -64,9 +62,9 @@ export class NotifyUserUseCase {
   async notify(
     command: NotifyCommand,
   ): Promise<readonly NotificationChannel[]> {
-    const previous = await this.shard.inUserShard(command.user, () =>
-      this.deliveries.ofNotification(command.notificationId),
-    );
+    const previous = await this.deliveries
+      .forUser(command.user)
+      .ofNotification(command.notificationId);
     if (previous.length > 0) {
       return previous.map((delivery) => delivery.channel);
     }
@@ -89,41 +87,41 @@ export class NotifyUserUseCase {
     const pending = channels.map((channel) =>
       this.deliveryOf(command, channel, text, recipient.locale, now),
     );
-    const stored: StoredNotification = await this.shard.inUserShard(
-      command.user,
-      () =>
-        this.transactions.runInTransaction(async () => {
-          await this.deliveries.lockNotification(command.notificationId);
-          const earlier = await this.deliveries.ofNotification(
-            command.notificationId,
-          );
-          if (earlier.length > 0) {
-            return { channels: earlier.map((delivery) => delivery.channel) };
-          }
-          const notification = await this.inbox.add(command.user, {
-            id: command.notificationId,
-            userId: command.user.userId,
+    const stored: StoredNotification = await this.transactions.runInTransaction(
+      async () => {
+        await this.deliveries
+          .forUser(command.user)
+          .lockNotification(command.notificationId);
+        const earlier = await this.deliveries
+          .forUser(command.user)
+          .ofNotification(command.notificationId);
+        if (earlier.length > 0) {
+          return { channels: earlier.map((delivery) => delivery.channel) };
+        }
+        const notification = await this.inbox.add(command.user, {
+          id: command.notificationId,
+          userId: command.user.userId,
+          type: command.type,
+          ...text,
+          locale: recipient.locale,
+          createdAt: now,
+        });
+        for (const delivery of pending) {
+          await this.deliveries.forUser(command.user).add(delivery);
+        }
+        await this.bus.publish(
+          NotificationCreatedEvent,
+          {
+            notificationId: command.notificationId,
+            tenantId: command.tenantId,
             type: command.type,
-            ...text,
-            locale: recipient.locale,
-            createdAt: now,
-          });
-          for (const delivery of pending) {
-            await this.deliveries.add(delivery);
-          }
-          await this.bus.publish(
-            NotificationCreatedEvent,
-            {
-              notificationId: command.notificationId,
-              tenantId: command.tenantId,
-              type: command.type,
-              channels: [...channels],
-              createdAt: now.toISOString(),
-            },
-            { tenantId: command.tenantId },
-          );
-          return { channels, notification };
-        }),
+            channels: [...channels],
+            createdAt: now.toISOString(),
+          },
+          { tenantId: command.tenantId },
+        );
+        return { channels, notification };
+      },
     );
     const { notification } = stored;
     if (notification === undefined) {
@@ -174,9 +172,7 @@ export class NotifyUserUseCase {
     );
     for (const delivery of outOfApp) {
       const result = await this.deliverer.deliver(delivery, recipient);
-      await this.shard.inUserShard(recipient.ref, () =>
-        this.deliveries.save(result),
-      );
+      await this.deliveries.forUser(recipient.ref).save(result);
     }
   }
 }

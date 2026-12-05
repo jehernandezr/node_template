@@ -72,11 +72,6 @@
     "apps/identity/src/modules/users/application/use-cases/update-my-profile.use-case.ts",
     "apps/identity/src/modules/users/application/user-reader.ts",
     "apps/identity/src/modules/users/application/user-registrar.ts",
-    "apps/notifications/src/modules/dispatch/application/use-cases/erase-user-deliveries.use-case.ts",
-    "apps/notifications/src/modules/dispatch/application/use-cases/notify-user.use-case.ts",
-    "apps/notifications/src/modules/dispatch/application/use-cases/retry-deliveries.use-case.ts",
-    "apps/notifications/src/modules/inbox/application/use-cases/manage-inbox.use-case.ts",
-    "apps/notifications/src/modules/preferences/application/use-cases/manage-preferences.use-case.ts",
     "tools/platform-smoke/src/orders/change-smoke-order-status.ts",
     "tools/platform-smoke/src/orders/register-smoke-order.ts",
     "tools/platform-smoke/src/orders/smoke-order-cache.ts"

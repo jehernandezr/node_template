@@ -5,7 +5,6 @@ import {
   InMemoryTransactionManager,
   RecordingMessageBus,
 } from '@platform/messaging/test-utils';
-import { UnroutedShardScopes } from '@platform/persistence/test-utils';
 import { ChannelDeliverer } from '../../application/channel-deliverer.js';
 import type { NotifyCommand } from '../../application/use-cases/notify.command.js';
 import { EraseUserDeliveriesUseCase } from '../../application/use-cases/erase-user-deliveries.use-case.js';
@@ -71,7 +70,6 @@ export class DispatchHarness {
   readonly logger = new RecordingLogger();
   readonly transactions = new InMemoryTransactionManager();
   readonly bus = new RecordingMessageBus(this.transactions);
-  private readonly shard = UnroutedShardScopes.create();
   private readonly deliverer = new ChannelDeliverer(
     this.email,
     this.push,
@@ -85,13 +83,12 @@ export class DispatchHarness {
     this.deliveries,
     this.deliverer,
     this.bus,
-    this.shard,
     this.transactions,
     this.clock,
   );
   readonly facade = new LocalDispatchFacade(
     this.notifyUser,
-    new EraseUserDeliveriesUseCase(this.deliveries, this.shard),
+    new EraseUserDeliveriesUseCase(this.deliveries),
   );
   readonly retry = new RetryDeliveriesJob(
     new RetryDeliveriesUseCase(
@@ -99,7 +96,6 @@ export class DispatchHarness {
       this.recipients,
       this.deliverer,
       this.deliveries,
-      this.shard,
       this.clock,
       this.logger,
     ),

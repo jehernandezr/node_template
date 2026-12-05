@@ -1,20 +1,23 @@
 import { Injectable } from '@nestjs/common';
 import type { NotificationType } from '@contracts/notifications';
 import type { UserRef } from '@contracts/platform';
-import { ManagerIntent, RepositoryKit } from '@platform/persistence';
-import { IsNull, type EntityManager } from 'typeorm';
+import { RepositoryKit, UserShardRepository } from '@platform/persistence';
+import { IsNull } from 'typeorm';
 import { InboxRepository } from '../../domain/ports/inbox.repository.js';
 import type { NotificationState } from '../../domain/notification.js';
 import { NotificationEntity } from './entities/notification.entity.js';
 
 /** `InboxRepository` over `notifications` in the user's shard. */
 @Injectable()
-export class TypeOrmInboxRepository extends InboxRepository {
-  constructor(private readonly kit: RepositoryKit) {
-    super();
+export class TypeOrmInboxRepository
+  extends UserShardRepository
+  implements InboxRepository
+{
+  constructor(kit: RepositoryKit) {
+    super(kit);
   }
 
-  override async add(
+  async add(
     owner: UserRef,
     notification: NotificationState,
   ): Promise<NotificationState> {
@@ -43,7 +46,7 @@ export class TypeOrmInboxRepository extends InboxRepository {
     });
   }
 
-  override async page(
+  async page(
     userId: string,
     beforeId: string | undefined,
     limit: number,
@@ -62,13 +65,13 @@ export class TypeOrmInboxRepository extends InboxRepository {
     return rows.map((row) => TypeOrmInboxRepository.stateOf(row));
   }
 
-  override unreadCount(userId: string): Promise<number> {
+  unreadCount(userId: string): Promise<number> {
     return this.read((manager) =>
       manager.countBy(NotificationEntity, { userId, readAt: IsNull() }),
     );
   }
 
-  override async markRead(
+  async markRead(
     userId: string,
     notificationId: string,
     at: Date,
@@ -89,7 +92,7 @@ export class TypeOrmInboxRepository extends InboxRepository {
     });
   }
 
-  override async markAllRead(userId: string, at: Date): Promise<void> {
+  async markAllRead(userId: string, at: Date): Promise<void> {
     await this.write((manager) =>
       manager.update(
         NotificationEntity,
@@ -99,26 +102,11 @@ export class TypeOrmInboxRepository extends InboxRepository {
     );
   }
 
-  override async erase(userId: string): Promise<number> {
+  async erase(userId: string): Promise<number> {
     const result = await this.write((manager) =>
       manager.delete(NotificationEntity, { userId }),
     );
     return result.affected ?? 0;
-  }
-
-  /** There is lag between a write's commit and the replica; the inbox is read from the primary. */
-  private read<T>(fn: (manager: EntityManager) => Promise<T>): Promise<T> {
-    return this.kit.provider.run(
-      { feature: this.kit.feature, intent: ManagerIntent.ReadPrimary },
-      fn,
-    );
-  }
-
-  private write<T>(fn: (manager: EntityManager) => Promise<T>): Promise<T> {
-    return this.kit.provider.run(
-      { feature: this.kit.feature, intent: ManagerIntent.Write },
-      fn,
-    );
   }
 
   private static stateOf(row: NotificationEntity): NotificationState {
