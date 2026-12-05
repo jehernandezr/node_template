@@ -38,11 +38,11 @@ import { RunsModule } from './modules/runs/presentation/runs.module.js';
     RunsModule,
     TenantMoveModule.forFeature({
       operations: ReportsTenantMoveOperations,
-      manifest: ReportsTenantMoveManifest,
+      manifests: [new ReportsTenantMoveManifest()],
     }),
     TenantDirectoryModule.forFeature({
       service: reportsContract.service,
-      manifest: ReportsTenantMoveManifest,
+      manifests: [new ReportsTenantMoveManifest()],
       operations: ReportsTenantDirectoryOperations,
     }),
     // generated:modules

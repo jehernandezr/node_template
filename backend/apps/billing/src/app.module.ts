@@ -46,11 +46,11 @@ import { UsageModule } from './modules/usage/presentation/usage.module.js';
     AccountsModule,
     TenantMoveModule.forFeature({
       operations: BillingTenantMoveOperations,
-      manifest: BillingTenantMoveManifest,
+      manifests: [new BillingTenantMoveManifest()],
     }),
     TenantDirectoryModule.forFeature({
       service: billingContract.service,
-      manifest: BillingTenantMoveManifest,
+      manifests: [new BillingTenantMoveManifest()],
       operations: BillingTenantDirectoryOperations,
     }),
     // generated:modules

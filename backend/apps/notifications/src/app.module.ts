@@ -48,11 +48,11 @@ import { TriggersModule } from './modules/triggers/presentation/triggers.module.
     PrivacyModule,
     TenantMoveModule.forFeature({
       operations: NotificationsTenantMoveOperations,
-      manifest: NotificationsTenantMoveManifest,
+      manifests: [new NotificationsTenantMoveManifest()],
     }),
     TenantDirectoryModule.forFeature({
       service: notificationsContract.service,
-      manifest: NotificationsTenantMoveManifest,
+      manifests: [new NotificationsTenantMoveManifest()],
       operations: NotificationsTenantDirectoryOperations,
     }),
     // generated:modules

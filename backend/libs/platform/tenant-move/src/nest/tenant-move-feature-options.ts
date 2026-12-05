@@ -7,8 +7,8 @@ import type { TenantMoveManifest } from '../manifest/tenant-move-manifest.js';
 export interface TenantMoveFeatureOptions {
   /** The move operations of its contract, those from `defineTenantMoveOperations`. */
   readonly operations: TenantMoveOperations;
-  /** Instantiated in the module: it receives no dependencies. */
-  readonly manifest: Type<TenantMoveManifest>;
+  /** The manifest of each module of the service, in copy order: a module's parents come before its children. */
+  readonly manifests: readonly TenantMoveManifest[];
   /**
    * What the service also does when switching directory or canceling. Instantiated in the module with what
    * `imports` and the global modules export.

@@ -1,4 +1,3 @@
-import type { Type } from '@nestjs/common';
 import type { TenantDirectoryOperations } from '@contracts/platform';
 import type { TenantMoveManifest } from '../manifest/tenant-move-manifest.js';
 
@@ -8,6 +7,6 @@ export interface TenantDirectoryFeatureOptions {
   readonly service: string;
   /** The operations of its contract, those from `defineTenantDirectoryOperations`. */
   readonly operations: TenantDirectoryOperations;
-  /** The service move manifest: its tables are used to check whether a tenant already has data before removing it. */
-  readonly manifest: Type<TenantMoveManifest>;
+  /** The manifest of each module of the service: their tables tell whether a tenant already has data before removing it. */
+  readonly manifests: readonly TenantMoveManifest[];
 }

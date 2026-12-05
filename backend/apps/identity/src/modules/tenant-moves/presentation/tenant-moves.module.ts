@@ -37,7 +37,7 @@ import { UsersCoreModule } from '../../users/module.js';
     SagaModule.forFeature([MoveTenantSaga]),
     TenantMoveModule.forFeature({
       operations: IdentityTenantMoveOperations,
-      manifest: IdentityTenantMoveManifest,
+      manifests: [new IdentityTenantMoveManifest()],
       listener: IdentityTenantMoveListener,
       imports: [
         TenantMovesCoreModule,

@@ -27,6 +27,7 @@ import {
   TenantMoveConfig,
   type TenantMoveSettings,
 } from '../config/tenant-move.config.js';
+import { MergedTenantMoveManifest } from '../manifest/merged-tenant-move-manifest.js';
 import { TenantMoveManifest } from '../manifest/tenant-move-manifest.js';
 import { TenantMoveTargets } from '../targets/tenant-move-targets.js';
 import { TenantDataTransfer } from '../transfer/tenant-data-transfer.js';
@@ -43,7 +44,7 @@ import { TenantMoveOperationsFactory } from './tenant-move-operations.factory.js
 export class TenantMoveModule {
   /**
    * Registers the move steps of the service over its manifest and exposes its move operations.
-   * @param options The contract operations, the manifest class, the optional listener and, in `imports`, the
+   * @param options The contract operations, the manifest of each module, the optional listener and, in `imports`, the
    *   service modules whose exports the listener injects.
    * @returns The module.
    */
@@ -56,7 +57,10 @@ export class TenantMoveModule {
         ...(options.imports ?? []),
       ],
       providers: [
-        { provide: TenantMoveManifest, useClass: options.manifest },
+        {
+          provide: TenantMoveManifest,
+          useValue: new MergedTenantMoveManifest(options.manifests),
+        },
         {
           provide: ShardConnections,
           useFactory: (sources: ShardDataSources) =>
