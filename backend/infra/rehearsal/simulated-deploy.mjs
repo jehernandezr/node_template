@@ -412,7 +412,8 @@ export class SimulatedDeploy {
   static GATEWAY_IMAGE =
     'nginx:1.31.8-alpine@sha256:fed7e14be83cbd2661a75cdc5b872d936cf155d46c327084d30b8df19ae88d72';
   static GATEWAY_CONFIG = 'backend/infra/local/smoke-gateway.conf';
-  static MAILBOX = 'ses-sqs';
+  static MAILBOX = 'moto-ses';
+  static MAIL_SERVICE = 'sesv2';
   static DEPLOY_AWS = 'backend/infra/scripts/deploy-aws.sh';
   static PLAN_CHANGES = 'backend/infra/scripts/plan-changes-cli.mjs';
   static DB_BOOTSTRAP = 'backend/infra/rehearsal/emulator_db_bootstrap.py';
@@ -1752,24 +1753,34 @@ export class SimulatedDeploy {
   }
 
   /**
-   * The settings of the deploy-smoke suite on the emulator: the gateway as its origin and the test inbox of the
-   * platform stack as its mailbox, as `deploy-environment.sh` passes them.
+   * The settings of the deploy-smoke suite on the emulator: the gateway as its origin, the domain of the test inbox
+   * of the platform stack, and the emails Moto's SES kept as its mailbox, since no emulator runs SES receipt rules.
    * @returns {Record<string, string>} The variables.
    * @throws Error when the platform stack outputs no smoke inbox.
    */
   suiteEnv() {
-    const platform = this.outputs('platform', 'platform');
-    const queueUrl = platform.smoke_inbox_queue_url?.value;
-    const domain = platform.smoke_email_domain?.value;
-    if (!queueUrl || !domain) {
+    const domain = this.outputs('platform', 'platform').smoke_email_domain
+      ?.value;
+    if (!domain) {
       throw new Error('the platform stack outputs no smoke inbox');
     }
     return {
       SMOKE_BASE_URL: `http://${EmulatorEndpoints.HOST}:${this.gatewayPort}`,
       SMOKE_MAILBOX: SimulatedDeploy.MAILBOX,
-      SMOKE_INBOX_QUEUE_URL: queueUrl,
+      SMOKE_MOTO_URL: this.mailUrl(),
       SMOKE_EMAIL_DOMAIN: domain,
     };
+  }
+
+  /**
+   * The URL, from the host, of the emulator that answers the SES calls of the services and keeps what they send.
+   * @returns {string} The URL.
+   */
+  mailUrl() {
+    return this.endpoints.hostUrl(
+      this.endpoints.emulatorOf(SimulatedDeploy.MAIL_SERVICE),
+      this.stack.ports(),
+    );
   }
 
   /**
