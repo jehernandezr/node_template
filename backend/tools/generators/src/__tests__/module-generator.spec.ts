@@ -18,11 +18,19 @@ describe('ModuleGenerator', () => {
       expect.arrayContaining(
         [
           `${MODULE_ROOT}/index.ts`,
-          `${MODULE_ROOT}/module.ts`,
-          `${MODULE_ROOT}/domain/.gitkeep`,
+          `${MODULE_ROOT}/stock-items.module.ts`,
+          `${MODULE_ROOT}/domain/ports/.gitkeep`,
+          `${MODULE_ROOT}/application/use-cases/.gitkeep`,
+          `${MODULE_ROOT}/application/queries/.gitkeep`,
           `${MODULE_ROOT}/application/stock-items.facade.ts`,
-          `${MODULE_ROOT}/infrastructure/persistence/migrations/index.ts`,
-          `${MODULE_ROOT}/presentation/stock-items.module.ts`,
+          `${MODULE_ROOT}/adapters/persistence/entities/.gitkeep`,
+          `${MODULE_ROOT}/adapters/persistence/mappers/.gitkeep`,
+          `${MODULE_ROOT}/adapters/persistence/migrations/index.ts`,
+          `${MODULE_ROOT}/adapters/persistence/stock-items-tenant-move.manifest.ts`,
+          `${MODULE_ROOT}/handlers/http/.gitkeep`,
+          `${MODULE_ROOT}/handlers/internal/.gitkeep`,
+          `${MODULE_ROOT}/handlers/events/.gitkeep`,
+          `${MODULE_ROOT}/handlers/jobs/.gitkeep`,
           `${MODULE_ROOT}/__tests__/utils/fake-stock-items.facade.ts`,
         ].map((path) => `${GeneratorWorkspace.BACKEND}/${path}`),
       ),
@@ -36,30 +44,47 @@ describe('ModuleGenerator', () => {
     );
   });
 
-  it('exposes the facade in the index and the Nest module apart, so loading a facade never loads a module', async () => {
+  it('exports only the facade from the index, so loading a facade never loads the Nest module', async () => {
     await workspace.modules.generate('inventory', 'stock-items');
 
-    await expect(
-      workspace.file(`${MODULE_ROOT}/index.ts`),
-    ).resolves.not.toContain('StockItemsModule');
-    await expect(workspace.file(`${MODULE_ROOT}/module.ts`)).resolves.toContain(
-      "export { StockItemsModule } from './presentation/stock-items.module.js';",
+    await expect(workspace.file(`${MODULE_ROOT}/index.ts`)).resolves.toBe(
+      "export { StockItemsFacade } from './application/stock-items.facade.js';\n",
     );
   });
 
-  it('registers the module in the app and its migrations in the shard list, keeping the markers', async () => {
+  it('declares its shard migrations and its tenant move manifest on the module class', async () => {
     await workspace.modules.generate('inventory', 'stock-items');
 
-    const app = await workspace.file('apps/inventory/src/app.module.ts');
-    const migrations = await workspace.file(
-      'apps/inventory/src/database/shard-migrations.ts',
+    const module = await workspace.file(`${MODULE_ROOT}/stock-items.module.ts`);
+    expect(module).toContain(
+      'static readonly shardMigrations = stockItemsModuleShardMigrations;',
     );
-    expect(app).toContain(
-      "import { StockItemsModule } from './modules/stock-items/module.js';\n// generated:modules:imports",
+    expect(module).toContain(
+      'static readonly tenantMoveManifest = new StockItemsTenantMoveManifest();',
     );
-    expect(app).toContain('    StockItemsModule,\n    // generated:modules');
-    expect(migrations).toContain(
-      '  ...stockItemsModuleShardMigrations,\n  // generated:modules',
+  });
+
+  it('registers the module, its manifest and its migrations in the service, keeping the markers', async () => {
+    await workspace.modules.generate('inventory', 'stock-items');
+
+    const root = await workspace.file(
+      'apps/inventory/src/inventory-service.module.ts',
+    );
+    const definition = await workspace.file(
+      'apps/inventory/src/inventory.service.ts',
+    );
+    const moduleImport =
+      "import { StockItemsModule } from './modules/stock-items/stock-items.module.js';\n// generated:modules:imports";
+    expect(root).toContain(moduleImport);
+    expect(root).toContain('    StockItemsModule,\n    // generated:modules\n');
+    expect(
+      root.split(
+        '        StockItemsModule.tenantMoveManifest,\n        // generated:modules:manifests',
+      ),
+    ).toHaveLength(3);
+    expect(definition).toContain(moduleImport);
+    expect(definition).toContain(
+      '        ...StockItemsModule.shardMigrations,\n        // generated:modules',
     );
   });
 
@@ -82,10 +107,10 @@ describe('ModuleGenerator', () => {
   });
 
   it('writes nothing when the service lost a marker', async () => {
-    const app = `${GeneratorWorkspace.BACKEND}/apps/inventory/src/app.module.ts`;
+    const root = `${GeneratorWorkspace.BACKEND}/apps/inventory/src/inventory-service.module.ts`;
     await workspace.backend.write(
-      app,
-      '@Module({})\nexport class AppModule {}\n',
+      root,
+      '@Module({})\nexport class InventoryServiceModule {}\n',
     );
     const before = workspace.backend.paths();
 

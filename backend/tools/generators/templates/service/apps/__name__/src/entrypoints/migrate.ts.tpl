@@ -1,7 +1,7 @@
 import './instrumentation.js';
 import { MigrationTarget } from '@platform/service';
 import { ServiceMigrator } from '@platform/service/nest';
-import { __nameCamel__Service } from './__name__.service.js';
+import { __nameCamel__Service } from '../__name__.service.js';
 
 const requested = process.argv[2] ?? MigrationTarget.All;
 const target = Object.values(MigrationTarget).find(

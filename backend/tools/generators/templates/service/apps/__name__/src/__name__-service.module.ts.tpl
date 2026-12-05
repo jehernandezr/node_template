@@ -10,7 +10,6 @@ import {
   TenantDirectoryModule,
   TenantMoveModule,
 } from '@platform/tenant-move/nest';
-import { __Name__TenantMoveManifest } from './database/__name__-tenant-move.manifest.js';
 import { __NAME___ERROR_CATALOGS } from './shared/constants/__name__-error-catalogs.constants.js';
 // generated:modules:imports
 
@@ -24,14 +23,18 @@ import { __NAME___ERROR_CATALOGS } from './shared/constants/__name__-error-catal
     }),
     TenantMoveModule.forFeature({
       operations: __Name__TenantMoveOperations,
-      manifest: __Name__TenantMoveManifest,
+      manifests: [
+        // generated:modules:manifests
+      ],
     }),
     TenantDirectoryModule.forFeature({
       service: __nameCamel__Contract.service,
-      manifest: __Name__TenantMoveManifest,
+      manifests: [
+        // generated:modules:manifests
+      ],
       operations: __Name__TenantDirectoryOperations,
     }),
     // generated:modules
   ],
 })
-export class AppModule {}
+export class __Name__ServiceModule {}

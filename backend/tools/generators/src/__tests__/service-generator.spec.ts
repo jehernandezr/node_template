@@ -12,10 +12,14 @@ describe('ServiceGenerator', () => {
       expect.arrayContaining(
         [
           'apps/stock-items/project.json',
-          'apps/stock-items/src/main.ts',
+          'apps/stock-items/src/entrypoints/http.ts',
+          'apps/stock-items/src/entrypoints/worker.ts',
+          'apps/stock-items/src/entrypoints/lambda.ts',
+          'apps/stock-items/src/entrypoints/migrate.ts',
+          'apps/stock-items/src/entrypoints/instrumentation.ts',
           'apps/stock-items/src/stock-items.service.ts',
-          'apps/stock-items/src/app.module.ts',
-          'apps/stock-items/src/database/stock-items-tenant-move.manifest.ts',
+          'apps/stock-items/src/stock-items-service.module.ts',
+          'apps/stock-items/src/stock-items.config.ts',
           'libs/contracts/stock-items/src/contract.ts',
           'infra/terraform/environments/dev/services/stock-items/terraform.tfvars',
           'infra/terraform/environments/dev/services/stock-items/backend.tfvars',
@@ -37,6 +41,26 @@ describe('ServiceGenerator', () => {
         /__(name|Name|NAME|nameCamel|name_snake|service)__/,
       );
     }
+  });
+
+  it('lays out src/ as ADR 0051: the definition, the root module, the config and three folders', async () => {
+    const workspace = new GeneratorWorkspace();
+    const src = `${GeneratorWorkspace.BACKEND}/apps/stock-items/src/`;
+
+    await workspace.services.generate('stock-items');
+
+    const entries = workspace.backend
+      .paths()
+      .filter((path) => path.startsWith(src))
+      .map((path) => path.slice(src.length).split('/')[0]);
+    expect([...new Set(entries)].sort()).toEqual([
+      '__tests__',
+      'entrypoints',
+      'shared',
+      'stock-items-service.module.ts',
+      'stock-items.config.ts',
+      'stock-items.service.ts',
+    ]);
   });
 
   it('tells which lines of the shared files to add by hand', async () => {
@@ -69,7 +93,7 @@ describe('ServiceGenerator', () => {
   it('writes nothing over a service that already exists', async () => {
     const workspace = new GeneratorWorkspace();
     await workspace.backend.write(
-      `${GeneratorWorkspace.BACKEND}/apps/stock-items/src/main.ts`,
+      `${GeneratorWorkspace.BACKEND}/apps/stock-items/src/entrypoints/http.ts`,
       'existing',
     );
 
@@ -77,11 +101,11 @@ describe('ServiceGenerator', () => {
       workspace.services.generate('stock-items'),
     ).rejects.toMatchObject({ reason: GeneratorErrorReason.AlreadyExists });
     expect(workspace.backend.paths()).toEqual([
-      `${GeneratorWorkspace.BACKEND}/apps/stock-items/src/main.ts`,
+      `${GeneratorWorkspace.BACKEND}/apps/stock-items/src/entrypoints/http.ts`,
     ]);
-    await expect(workspace.file('apps/stock-items/src/main.ts')).resolves.toBe(
-      'existing',
-    );
+    await expect(
+      workspace.file('apps/stock-items/src/entrypoints/http.ts'),
+    ).resolves.toBe('existing');
   });
 
   describe('with a two-word name', () => {

@@ -17,11 +17,11 @@ export class SkeletonVerifier {
     'tsconfig.json',
     'tsconfig.lib.json',
     'tsconfig.spec.json',
-    'src/main.ts',
-    'src/worker.ts',
-    'src/lambda.ts',
-    'src/migrate.ts',
-    'src/instrumentation.ts',
+    'src/entrypoints/http.ts',
+    'src/entrypoints/worker.ts',
+    'src/entrypoints/lambda.ts',
+    'src/entrypoints/migrate.ts',
+    'src/entrypoints/instrumentation.ts',
   ].map((path) => `apps/${SkeletonVerifier.REFERENCE}/${path}`);
 
   constructor(

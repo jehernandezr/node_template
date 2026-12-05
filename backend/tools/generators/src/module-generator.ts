@@ -6,8 +6,9 @@ import type { TemplateRenderer } from './template-renderer.js';
 import type { TemplateSource } from './template-source.js';
 
 /**
- * Adds a module to a generated service: its layers, its facade with a fake, its migrations block and the lines
- * in `app.module.ts` and `database/shard-migrations.ts`, at the `// generated:modules` markers.
+ * Adds a module to a generated service: its layers, its facade with a fake, its migrations block and, at the
+ * `// generated:modules` markers, the module in `<service>-service.module.ts` with its tenant move manifest and
+ * its shard migrations in `<service>.service.ts`.
  */
 export class ModuleGenerator {
   static readonly KIND = 'module';
@@ -43,11 +44,14 @@ export class ModuleGenerator {
         `${root}/src/shared/constants/migration-ranges.constants.ts`,
         module,
       ),
-      await this.migrationsEdit(
-        `${root}/src/database/shard-migrations.ts`,
+      await this.definitionEdit(
+        `${root}/src/${service.kebab}.service.ts`,
         module,
       ),
-      await this.appModuleEdit(`${root}/src/app.module.ts`, module),
+      await this.rootModuleEdit(
+        `${root}/src/${service.kebab}-service.module.ts`,
+        module,
+      ),
     ];
     const templates = await this.templates.load(ModuleGenerator.KIND);
     await this.writer.writeNew(
@@ -82,33 +86,34 @@ export class ModuleGenerator {
     return { path, content };
   }
 
-  private async migrationsEdit(
+  private async definitionEdit(
     path: string,
     module: NameForms,
   ): Promise<{ path: string; content: string }> {
-    const list = `${module.camel}ModuleShardMigrations`;
     const content = new MarkedFile(path, await this.writer.read(path))
-      .insertBefore(
-        'modules:imports',
-        `import { ${list} } from '../modules/${module.kebab}/infrastructure/persistence/migrations/index.js';`,
-      )
-      .insertBefore('modules', `...${list},`)
+      .insertBefore('modules:imports', ModuleGenerator.importOf(module))
+      .insertBefore('modules', `...${module.pascal}Module.shardMigrations,`)
       .content();
     return { path, content };
   }
 
-  private async appModuleEdit(
+  private async rootModuleEdit(
     path: string,
     module: NameForms,
   ): Promise<{ path: string; content: string }> {
     const content = new MarkedFile(path, await this.writer.read(path))
+      .insertBefore('modules:imports', ModuleGenerator.importOf(module))
       .insertBefore(
-        'modules:imports',
-        `import { ${module.pascal}Module } from './modules/${module.kebab}/module.js';`,
+        'modules:manifests',
+        `${module.pascal}Module.tenantMoveManifest,`,
       )
       .insertBefore('modules', `${module.pascal}Module,`)
       .content();
     return { path, content };
+  }
+
+  private static importOf(module: NameForms): string {
+    return `import { ${module.pascal}Module } from './modules/${module.kebab}/${module.kebab}.module.js';`;
   }
 
   /** `1797000100000` as `1_797_000_100_000`, the way blocks are written by hand. */
