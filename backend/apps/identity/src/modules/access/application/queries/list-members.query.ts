@@ -2,9 +2,9 @@ import { ShardScopes } from '@platform/persistence';
 import { Injectable } from '@nestjs/common';
 import type { MemberPage } from '@contracts/identity';
 import { Pagination, type PageQuery } from '@contracts/platform';
-import { UsersFacade } from '../../users/index.js';
-import { TenantAccessRepository } from '../domain/access-store.js';
-import type { Membership } from '../domain/membership.js';
+import { UsersFacade } from '../../../users/index.js';
+import { TenantAccessRepository } from '../../domain/ports/tenant-access.repository.js';
+import type { Membership } from '../../domain/membership.js';
 
 /**
  * Pages through the members of a tenant with their profile, in ascending user id. The cursor is the last
@@ -12,7 +12,7 @@ import type { Membership } from '../domain/membership.js';
  * are read, so a large tenant costs the same as a small one.
  */
 @Injectable()
-export class ListMembers {
+export class ListMembersQuery {
   private static readonly USER_ID =
     /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
@@ -30,7 +30,10 @@ export class ListMembers {
    */
   async execute(tenantId: string, page: PageQuery = {}): Promise<MemberPage> {
     const limit = page.limit ?? Pagination.defaultLimit;
-    if (page.after !== undefined && !ListMembers.USER_ID.test(page.after)) {
+    if (
+      page.after !== undefined &&
+      !ListMembersQuery.USER_ID.test(page.after)
+    ) {
       return { items: [], nextCursor: null };
     }
     const read = await this.scopes.inTenantShard(tenantId, () =>

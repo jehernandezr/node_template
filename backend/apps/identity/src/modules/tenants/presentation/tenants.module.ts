@@ -28,7 +28,7 @@ import { TenantsController } from './tenants.controller.js';
 import { TenantsInternalOperations } from './tenants.internal-operations.js';
 
 import { TenantsCoreModule } from './tenants-core.module.js';
-import { AccessCoreModule } from '../../access/module.js';
+import { AccessCoreModule } from '../../access/access-core.module.js';
 import { SagasModule } from '../../sagas/sagas.module.js';
 import { UsersCoreModule } from '../../users/module.js';
 

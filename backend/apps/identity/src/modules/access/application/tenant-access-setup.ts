@@ -13,10 +13,8 @@ import { QuotaExceededError } from '@platform/quotas';
 import { SystemRolePermissions } from '../../../shared/constants/system-roles.constants.js';
 import { IdentityError } from '../../../shared/errors/identity.error.js';
 import type { UserRef } from '../../../shared/types/user-ref.type.js';
-import {
-  TenantAccessRepository,
-  UserAccessRepository,
-} from '../domain/access-store.js';
+import { TenantAccessRepository } from '../domain/ports/tenant-access.repository.js';
+import { UserAccessRepository } from '../domain/ports/user-access.repository.js';
 import type { Membership } from '../domain/membership.js';
 import { TenantOwnership } from '../domain/tenant-ownership.js';
 import { AccessVersionPublisher } from './access-version-publisher.js';

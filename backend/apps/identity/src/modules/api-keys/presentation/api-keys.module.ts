@@ -25,7 +25,7 @@ import { TypeOrmApiKeyRepository } from '../infrastructure/persistence/typeorm-a
 import { ApiKeysController } from './api-keys.controller.js';
 import { ApiKeysInternalOperations } from './api-keys.internal-operations.js';
 
-import { AccessCoreModule } from '../../access/module.js';
+import { AccessCoreModule } from '../../access/access-core.module.js';
 import { AuthenticationModule } from '../../authentication/authentication.module.js';
 import { TenantsCoreModule } from '../../tenants/module.js';
 

@@ -1,9 +1,9 @@
 import { UnroutedShardScopes } from '@platform/persistence/test-utils';
 import { UserStatus } from '@contracts/identity';
-import { InMemoryUsersFacade } from '../../../users/__tests__/utils/index.js';
-import { InMemoryTenantAccessRepository } from '../../__tests__/utils/index.js';
-import type { Membership } from '../../domain/membership.js';
-import { ListMembers } from '../list-members.use-case.js';
+import { InMemoryUsersFacade } from '../../../../users/__tests__/utils/index.js';
+import { InMemoryTenantAccessRepository } from '../../../__tests__/utils/index.js';
+import type { Membership } from '../../../domain/membership.js';
+import { ListMembersQuery } from '../list-members.query.js';
 
 /** Tenant access that refuses to load every membership: a page must read only its own rows. */
 class PageOnlyTenantAccess extends InMemoryTenantAccessRepository {
@@ -22,7 +22,7 @@ const USER_IDS = [
 describe('ListMembers', () => {
   const tenantAccess = new PageOnlyTenantAccess();
   const users = new InMemoryUsersFacade();
-  const listing = new ListMembers(
+  const listing = new ListMembersQuery(
     tenantAccess,
     users,
     UnroutedShardScopes.create(),

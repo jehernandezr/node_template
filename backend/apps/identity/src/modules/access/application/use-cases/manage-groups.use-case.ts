@@ -7,18 +7,18 @@ import {
   type Permission,
 } from '@contracts/identity';
 import { IdGenerator, TransactionManager } from '@platform/kernel';
-import { IdentityError } from '../../../shared/errors/identity.error.js';
-import { TenantAccessRepository } from '../domain/access-store.js';
-import type { Group } from '../domain/group.js';
-import { AccessVersionPublisher } from './access-version-publisher.js';
-import { GrantCeiling } from './grant-ceiling.js';
+import { IdentityError } from '../../../../shared/errors/identity.error.js';
+import { TenantAccessRepository } from '../../domain/ports/tenant-access.repository.js';
+import type { Group } from '../../domain/group.js';
+import { AccessVersionPublisher } from '../access-version-publisher.js';
+import { GrantCeiling } from '../grant-ceiling.js';
 
 /**
  * Tenant groups. System groups are not renamed or deleted, and a group's roles do not grant or
  * remove permissions the editor does not have.
  */
 @Injectable()
-export class ManageGroups {
+export class ManageGroupsUseCase {
   constructor(
     private readonly tenantAccess: TenantAccessRepository,
     private readonly versions: AccessVersionPublisher,

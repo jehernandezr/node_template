@@ -5,15 +5,15 @@ import type {
   ListMembersByPermissionInput,
   UserRefPage,
 } from '@contracts/identity';
-import { TenantAccessRepository } from '../domain/access-store.js';
-import { EffectiveAccessCalculator } from '../domain/effective-access-calculator.js';
+import { TenantAccessRepository } from '../../domain/ports/tenant-access.repository.js';
+import { EffectiveAccessCalculator } from '../../domain/effective-access-calculator.js';
 
 /**
  * Members of a tenant that have a permission, ordered by user id. The cursor is the last id of
  * the page: ids are UUIDv7 and fit in the cursor alphabet, so they do not need encoding.
  */
 @Injectable()
-export class ListMembersByPermission {
+export class ListMembersByPermissionQuery {
   private readonly calculator = new EffectiveAccessCalculator();
 
   constructor(

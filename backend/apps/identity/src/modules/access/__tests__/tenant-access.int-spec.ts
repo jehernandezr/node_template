@@ -23,9 +23,9 @@ import {
 import { SystemRolePermissions } from '../../../shared/constants/system-roles.constants.js';
 import type { UserRef } from '../../../shared/types/user-ref.type.js';
 import { AccessFacade } from '../application/access.facade.js';
-import { ManageMembers } from '../application/manage-members.use-case.js';
+import { ManageMembersUseCase } from '../application/use-cases/manage-members.use-case.js';
 import { TenantAccessSetup } from '../application/tenant-access-setup.js';
-import { TenantAccessRepository } from '../domain/access-store.js';
+import { TenantAccessRepository } from '../domain/ports/tenant-access.repository.js';
 
 const runtime = new ContainerRuntime(process.env);
 
@@ -331,7 +331,7 @@ runtime.describeIfAvailable('tenant access on two shards', () => {
     const { tenantId, firstOwner } =
       await organizationWithTwoOwners('tombstone');
     await app
-      .get(ManageMembers)
+      .get(ManageMembersUseCase)
       .remove(
         tenantId,
         firstOwner.userId,
@@ -352,7 +352,7 @@ runtime.describeIfAvailable('tenant access on two shards', () => {
   it('keeps one owner when two owners are removed at the same time', async () => {
     const { tenantId, shard, firstOwner, secondOwner } =
       await organizationWithTwoOwners('two-owners');
-    const members = app.get(ManageMembers);
+    const members = app.get(ManageMembersUseCase);
     const granted = SystemRolePermissions[TenantRole.Owner];
 
     const results = await Promise.allSettled([
@@ -408,7 +408,7 @@ runtime.describeIfAvailable('tenant access on two shards', () => {
       );
 
       const removal = app
-        .get(ManageMembers)
+        .get(ManageMembersUseCase)
         .remove(
           tenantId,
           secondOwner.userId,

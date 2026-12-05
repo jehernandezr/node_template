@@ -33,23 +33,23 @@ import {
   type UpdateGroupRequest,
   type UpdateRoleRequest,
 } from '@contracts/identity';
-import { IdentityResource } from '../../../shared/enums/identity-resource.enum.js';
-import { ActorPermissions } from '../application/actor-permissions.js';
-import { GetSessionAccess } from '../application/get-session-access.use-case.js';
-import { ListMembers } from '../application/list-members.use-case.js';
-import { ManageGroups } from '../application/manage-groups.use-case.js';
-import { ManageMembers } from '../application/manage-members.use-case.js';
-import { ManageRoles } from '../application/manage-roles.use-case.js';
+import { IdentityResource } from '../../../../shared/enums/identity-resource.enum.js';
+import { ActorPermissions } from '../../application/actor-permissions.js';
+import { GetSessionAccessQuery } from '../../application/queries/get-session-access.query.js';
+import { ListMembersQuery } from '../../application/queries/list-members.query.js';
+import { ManageGroupsUseCase } from '../../application/use-cases/manage-groups.use-case.js';
+import { ManageMembersUseCase } from '../../application/use-cases/manage-members.use-case.js';
+import { ManageRolesUseCase } from '../../application/use-cases/manage-roles.use-case.js';
 
 /** HTTP edge of the access of the active tenant: the session access, members, groups and roles. */
 @Resource(IdentityResource.Access)
 export class AccessController {
   constructor(
-    private readonly sessionAccess: GetSessionAccess,
-    private readonly listing: ListMembers,
-    private readonly members: ManageMembers,
-    private readonly groups: ManageGroups,
-    private readonly roles: ManageRoles,
+    private readonly sessionAccess: GetSessionAccessQuery,
+    private readonly listing: ListMembersQuery,
+    private readonly members: ManageMembersUseCase,
+    private readonly groups: ManageGroupsUseCase,
+    private readonly roles: ManageRolesUseCase,
     private readonly actorPermissions: ActorPermissions,
   ) {}
 

@@ -12,7 +12,7 @@ import { IdentitySecurityModule } from './shared/security/identity-security.modu
 import { IDENTITY_ERROR_CATALOGS } from './shared/constants/identity-error-catalogs.constants.js';
 import { IdentitySignInModule } from './shared/sign-in/identity-sign-in.module.js';
 import { SmokeAccountModule } from './smoke-account/smoke-account.module.js';
-import { AccessModule } from './modules/access/presentation/access.module.js';
+import { AccessModule } from './modules/access/access.module.js';
 import { AlertsModule } from './modules/alerts/alerts.module.js';
 import { ApiKeysModule } from './modules/api-keys/presentation/api-keys.module.js';
 import { AuthenticationModule } from './modules/authentication/authentication.module.js';

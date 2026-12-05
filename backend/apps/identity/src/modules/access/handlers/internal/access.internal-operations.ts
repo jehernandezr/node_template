@@ -10,15 +10,15 @@ import {
   type UserAccess,
   type UserRefPage,
 } from '@contracts/identity';
-import { AccessResolver } from '../application/access-resolver.js';
-import { ListMembersByPermission } from '../application/list-members-by-permission.use-case.js';
+import { AccessResolver } from '../../application/access-resolver.js';
+import { ListMembersByPermissionQuery } from '../../application/queries/list-members-by-permission.query.js';
 
 /** Internal operations other services call to read a user's access and the members with a permission. */
 @Injectable()
 export class AccessInternalOperations {
   constructor(
     private readonly resolver: AccessResolver,
-    private readonly membersByPermission: ListMembersByPermission,
+    private readonly membersByPermission: ListMembersByPermissionQuery,
   ) {}
 
   /**

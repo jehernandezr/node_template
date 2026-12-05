@@ -21,9 +21,9 @@ import { AccessResolver } from '../application/access-resolver.js';
 import { AccessVersionPublisher } from '../application/access-version-publisher.js';
 import { ActorPermissions } from '../application/actor-permissions.js';
 import { GrantCeiling } from '../application/grant-ceiling.js';
-import { ManageGroups } from '../application/manage-groups.use-case.js';
-import { ManageMembers } from '../application/manage-members.use-case.js';
-import { ManageRoles } from '../application/manage-roles.use-case.js';
+import { ManageGroupsUseCase } from '../application/use-cases/manage-groups.use-case.js';
+import { ManageMembersUseCase } from '../application/use-cases/manage-members.use-case.js';
+import { ManageRolesUseCase } from '../application/use-cases/manage-roles.use-case.js';
 import { TenantAccessSetup } from '../application/tenant-access-setup.js';
 
 /** The tests only cover rejections: if anything gets to publish, the rejection did not happen. */
@@ -78,7 +78,7 @@ describe('GrantCeiling', () => {
     ids,
     clock,
   );
-  const members = new ManageMembers(
+  const members = new ManageMembersUseCase(
     tenantAccess,
     setup,
     ceiling,
@@ -88,7 +88,7 @@ describe('GrantCeiling', () => {
     bus,
     clock,
   );
-  const groups = new ManageGroups(
+  const groups = new ManageGroupsUseCase(
     tenantAccess,
     versions,
     ceiling,
@@ -96,7 +96,7 @@ describe('GrantCeiling', () => {
     transactions,
     ids,
   );
-  const roles = new ManageRoles(
+  const roles = new ManageRolesUseCase(
     tenantAccess,
     versions,
     ceiling,

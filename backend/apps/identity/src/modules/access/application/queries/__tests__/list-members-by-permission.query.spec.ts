@@ -1,11 +1,11 @@
 import { UnroutedShardScopes } from '@platform/persistence/test-utils';
 import { Permission, TenantRole } from '@contracts/identity';
 import { SequentialIdGenerator } from '@platform/kernel/test-utils';
-import { TenantAccessRepository } from '../../domain/access-store.js';
-import type { Group } from '../../domain/group.js';
-import type { Membership } from '../../domain/membership.js';
-import type { Role } from '../../domain/role.js';
-import { ListMembersByPermission } from '../list-members-by-permission.use-case.js';
+import { TenantAccessRepository } from '../../../domain/ports/tenant-access.repository.js';
+import type { Group } from '../../../domain/group.js';
+import type { Membership } from '../../../domain/membership.js';
+import type { Role } from '../../../domain/role.js';
+import { ListMembersByPermissionQuery } from '../list-members-by-permission.query.js';
 
 /** Only the reads the use case makes; the rest is never called. */
 class ReadOnlyTenantAccess extends TenantAccessRepository {
@@ -126,7 +126,7 @@ describe('ListMembersByPermission', () => {
   const second = member([admins.id, reading.id]);
   const third = member([admins.id]);
 
-  const useCase = new ListMembersByPermission(
+  const useCase = new ListMembersByPermissionQuery(
     new ReadOnlyTenantAccess(
       [third, reader, first, second],
       [admins, reading],

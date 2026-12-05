@@ -21,7 +21,7 @@ import { SessionsController } from './handlers/http/sessions.controller.js';
 import { SessionsInternalOperations } from './handlers/internal/sessions.internal-operations.js';
 import { SessionRevocationsConsumer } from './handlers/events/session-revocations.consumer.js';
 
-import { AccessCoreModule } from '../access/module.js';
+import { AccessCoreModule } from '../access/access-core.module.js';
 import { TenantsCoreModule } from '../tenants/module.js';
 import { TokensModule } from '../tokens/tokens.module.js';
 import { UsersCoreModule } from '../users/module.js';

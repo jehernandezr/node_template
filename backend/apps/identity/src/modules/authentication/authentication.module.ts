@@ -21,7 +21,7 @@ import { LoginAttemptEntity } from './adapters/persistence/entities/login-attemp
 import { TypeOrmLoginAttemptRepository } from './adapters/persistence/typeorm-login-attempt.repository.js';
 import { AuthenticationController } from './handlers/http/authentication.controller.js';
 
-import { AccessCoreModule } from '../access/module.js';
+import { AccessCoreModule } from '../access/access-core.module.js';
 import { AlertsModule } from '../alerts/alerts.module.js';
 import { DevicesCoreModule } from '../devices/devices-core.module.js';
 import { MfaModule } from '../mfa/mfa.module.js';

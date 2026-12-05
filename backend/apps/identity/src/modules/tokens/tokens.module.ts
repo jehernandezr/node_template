@@ -5,7 +5,7 @@ import { LocalTokensFacade } from './application/local-tokens.facade.js';
 import { TokensFacade } from './application/tokens.facade.js';
 import { TokensController } from './handlers/http/tokens.controller.js';
 
-import { AccessCoreModule } from '../access/module.js';
+import { AccessCoreModule } from '../access/access-core.module.js';
 
 /**
  * Signing keys, JWKS and access token issuance. `SigningKeyProvider` is provided by `IdentityAuthSupportModule`,

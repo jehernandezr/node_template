@@ -11,7 +11,7 @@ import { InvitationEntity } from './adapters/persistence/entities/invitation.ent
 import { TypeOrmInvitationRepository } from './adapters/persistence/typeorm-invitation.repository.js';
 import { InvitationsController } from './handlers/http/invitations.controller.js';
 
-import { AccessCoreModule } from '../access/module.js';
+import { AccessCoreModule } from '../access/access-core.module.js';
 import { AlertsModule } from '../alerts/alerts.module.js';
 import { ApiKeysModule } from '../api-keys/module.js';
 import { TenantsCoreModule } from '../tenants/module.js';

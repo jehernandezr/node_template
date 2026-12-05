@@ -8,18 +8,18 @@ import {
   type UpdateRoleRequest,
 } from '@contracts/identity';
 import { IdGenerator, TransactionManager } from '@platform/kernel';
-import { IdentityError } from '../../../shared/errors/identity.error.js';
-import { TenantAccessRepository } from '../domain/access-store.js';
-import type { Role } from '../domain/role.js';
-import { AccessVersionPublisher } from './access-version-publisher.js';
-import { GrantCeiling } from './grant-ceiling.js';
+import { IdentityError } from '../../../../shared/errors/identity.error.js';
+import { TenantAccessRepository } from '../../domain/ports/tenant-access.repository.js';
+import type { Role } from '../../domain/role.js';
+import { AccessVersionPublisher } from '../access-version-publisher.js';
+import { GrantCeiling } from '../grant-ceiling.js';
 
 /**
  * Tenant roles. System roles are not edited or deleted, and a role cannot grant a permission that
  * its editor does not have.
  */
 @Injectable()
-export class ManageRoles {
+export class ManageRolesUseCase {
   constructor(
     private readonly tenantAccess: TenantAccessRepository,
     private readonly versions: AccessVersionPublisher,

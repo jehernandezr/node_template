@@ -7,16 +7,16 @@ import {
 } from '@contracts/identity';
 import { Clock, TransactionManager } from '@platform/kernel';
 import { MessageBus } from '@platform/messaging';
-import { IdentityError } from '../../../shared/errors/identity.error.js';
-import type { UserRef } from '../../../shared/types/user-ref.type.js';
-import { TenantAccessRepository } from '../domain/access-store.js';
-import type { Group } from '../domain/group.js';
-import type { Membership } from '../domain/membership.js';
-import type { Role } from '../domain/role.js';
-import { TenantOwnership } from '../domain/tenant-ownership.js';
-import { AccessVersionPublisher } from './access-version-publisher.js';
-import { GrantCeiling } from './grant-ceiling.js';
-import { TenantAccessSetup } from './tenant-access-setup.js';
+import { IdentityError } from '../../../../shared/errors/identity.error.js';
+import type { UserRef } from '../../../../shared/types/user-ref.type.js';
+import { TenantAccessRepository } from '../../domain/ports/tenant-access.repository.js';
+import type { Group } from '../../domain/group.js';
+import type { Membership } from '../../domain/membership.js';
+import type { Role } from '../../domain/role.js';
+import { TenantOwnership } from '../../domain/tenant-ownership.js';
+import { AccessVersionPublisher } from '../access-version-publisher.js';
+import { GrantCeiling } from '../grant-ceiling.js';
+import { TenantAccessSetup } from '../tenant-access-setup.js';
 
 /**
  * Members of the tenant: remove them, change their groups and let them leave when their account is deleted. A
@@ -25,7 +25,7 @@ import { TenantAccessSetup } from './tenant-access-setup.js';
  * editor's own. A removal keeps the last permission version, so a later return starts above it.
  */
 @Injectable()
-export class ManageMembers {
+export class ManageMembersUseCase {
   constructor(
     private readonly tenantAccess: TenantAccessRepository,
     private readonly setup: TenantAccessSetup,

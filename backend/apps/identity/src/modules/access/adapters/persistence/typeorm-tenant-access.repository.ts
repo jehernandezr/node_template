@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import type { Permission, TenantRole } from '@contracts/identity';
 import { RepositoryKit, TenantIsolatedRepository } from '@platform/persistence';
 import { IsNull, MoreThan, Not } from 'typeorm';
-import { TenantAccessRepository } from '../../domain/access-store.js';
+import { TenantAccessRepository } from '../../domain/ports/tenant-access.repository.js';
 import type { Group } from '../../domain/group.js';
 import type { Membership } from '../../domain/membership.js';
 import type { Role } from '../../domain/role.js';

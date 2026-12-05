@@ -5,7 +5,7 @@ import {
   TenantWriteFence,
 } from '@platform/persistence';
 import { ShardsUnavailableError } from '../../../../shared/errors/shards-unavailable.error.js';
-import { MemberTombstones } from '../../domain/member-tombstones.js';
+import { MemberTombstones } from '../../domain/ports/member-tombstones.js';
 
 /**
  * `MemberTombstones` over the soft-deleted rows of `tenant_members`, one maintenance transaction per shard. Rows
