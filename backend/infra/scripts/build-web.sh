@@ -12,7 +12,7 @@ source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/pipeline-common.sh"
 ENVIRONMENT="${1:?usage: build-web.sh <environment>}"
 require_identifier "environment" "$ENVIRONMENT"
 
-api_base_url="$(node "$SCRIPTS_DIR/web-release-cli.mjs" api-base-url "$ENVIRONMENT")"
+api_base_url="$(node "$SCRIPTS_DIR/web-release-cli.ts" api-base-url "$ENVIRONMENT")"
 log "Building the web app of $ENVIRONMENT against $api_base_url"
 
 cd "$REPO_ROOT/front/apps/web"

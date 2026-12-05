@@ -56,7 +56,7 @@ export class ExportPaths {
     );
   }
 
-  /** Path of the configuration variables each deployed service requires, which `config-coverage.mjs` checks. */
+  /** Path of the configuration variables each deployed service requires, which `config-coverage.ts` checks. */
   get configRequirements(): string {
     return resolve(this.backendRoot, CONFIG_REQUIREMENTS_PATH);
   }

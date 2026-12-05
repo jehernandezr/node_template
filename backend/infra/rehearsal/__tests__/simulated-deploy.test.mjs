@@ -320,7 +320,7 @@ class FakeCommands {
     if (line.includes(' -tAc SELECT count(*) FROM billing_members')) {
       return answer(`${this.handled}\n`);
     }
-    if (line.includes('plan-changes-cli.mjs count'))
+    if (line.includes('plan-changes-cli.ts count'))
       return answer(`${this.changes}\n`);
     if (line.includes('image inspect')) return answer('sha256:0123abcd\n');
     return answer();

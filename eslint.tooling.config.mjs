@@ -36,11 +36,7 @@ export default [
     },
   },
   {
-    files: [
-      'backend/infra/scripts/**/*.mjs',
-      'backend/infra/rehearsal/**/*.mjs',
-      '**/*.ts',
-    ],
+    files: ['backend/infra/rehearsal/**/*.mjs', '**/*.ts'],
     ignores: ['**/__tests__/**'],
     rules: {
       'comments/require-public-jsdoc': ['error', { privateMethods: false }],

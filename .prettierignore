@@ -7,5 +7,5 @@ backend/.nx
 **/node_modules
 pnpm-lock.yaml
 **/lambda/*/vendor/
-# Written by backend/infra/scripts/config-coverage-cli.mjs, which CI checks for drift
+# Written by backend/infra/scripts/config-coverage-cli.ts, which CI checks for drift
 docs/runbooks/configuration.md

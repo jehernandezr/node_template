@@ -4,7 +4,7 @@
 # lambda/<service>/<commit>.zip with its SHA-256 as the sha256 metadata. Both come from service.Dockerfile, the
 # package from its lambda stage. An image or package already published for the commit is kept; a package whose
 # hash differs stops the build. Writes $ARTIFACTS_DIR/entries/<service>.json with the digest and the hash, which
-# artifact-manifest-cli.mjs merges into the manifest the deploy checks before any apply.
+# artifact-manifest-cli.ts merges into the manifest the deploy checks before any apply.
 # Usage: publish-service.sh <service>
 # Variables: ECR_PREFIX, ARTIFACTS_BUCKET, AWS_REGION (required), GIT_SHA (HEAD by default), ARTIFACTS_DIR
 # (.artifacts), DRY_RUN=1 prints the build, push and upload instead of running them.

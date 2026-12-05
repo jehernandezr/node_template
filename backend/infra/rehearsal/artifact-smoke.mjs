@@ -211,7 +211,7 @@ export class ArtifactSmoke {
 
   /**
    * @param {{ root: string, prefix: string, services: string[], artifacts: ServiceArtifacts,
-   *   runner: import('../scripts/command-runner.mjs').CommandRunner, sleeper: Sleeper, log: (line: string) => void,
+   *   runner: import('../scripts/command-runner.ts').CommandRunner, sleeper: Sleeper, log: (line: string) => void,
    *   environment?: SmokeEnvironment, workDir?: string }} options What to smoke and how.
    */
   constructor(options) {

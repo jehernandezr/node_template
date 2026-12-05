@@ -1,5 +1,5 @@
 import { fileURLToPath } from 'node:url';
-import { CommandRunner } from '../scripts/command-runner.mjs';
+import { CommandRunner } from '../scripts/command-runner.ts';
 import { Sleeper } from './artifact-smoke.mjs';
 import {
   ContainerEngine,

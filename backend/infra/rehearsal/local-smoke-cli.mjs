@@ -1,5 +1,5 @@
 import { fileURLToPath } from 'node:url';
-import { CommandRunner } from '../scripts/command-runner.mjs';
+import { CommandRunner } from '../scripts/command-runner.ts';
 import { ServiceArtifacts, Sleeper } from './artifact-smoke.mjs';
 import { LocalSmoke } from './local-smoke.mjs';
 

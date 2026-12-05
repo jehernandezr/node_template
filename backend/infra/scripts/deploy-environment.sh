@@ -128,7 +128,7 @@ preview_plan() {
 # $1: label. Succeeds when the preview planned that stack and its plan changes something.
 previewed_changes() {
   local changes="$PLAN_DIR/$1.changes.json"
-  [[ -f "$changes" && "$(node "$SCRIPTS_DIR/plan-changes-cli.mjs" count "$changes")" != "0" ]]
+  [[ -f "$changes" && "$(node "$SCRIPTS_DIR/plan-changes-cli.ts" count "$changes")" != "0" ]]
 }
 
 # Puts the stacks the preview could not plan at the top of the job summary, before the plans.
@@ -270,7 +270,7 @@ if ((!SERVICES_ONLY)); then
     fi
     require_reviewed "$stack" "$stack"
     "$deploy_aws" plan "$stack"
-    if [[ "$stack" == global && "$(node "$SCRIPTS_DIR/plan-changes-cli.mjs" count "$PLAN_DIR/global.changes.json")" == "0" ]]; then
+    if [[ "$stack" == global && "$(node "$SCRIPTS_DIR/plan-changes-cli.ts" count "$PLAN_DIR/global.changes.json")" == "0" ]]; then
       log "global has no changes: not applied"
       rm -f "$PLAN_DIR/global.tfplan"
       continue

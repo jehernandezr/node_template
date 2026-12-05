@@ -165,7 +165,7 @@ jobs:
           for dir in backend/infra/terraform/environments/dev/services/*/; do
             backend/infra/scripts/publish-service.sh "$(basename "$dir")"
           done
-          node backend/infra/scripts/artifact-manifest-cli.mjs merge "$GIT_SHA" .artifacts/entries > "$RUNNER_TEMP/artifact-manifest.json"
+          node backend/infra/scripts/artifact-manifest-cli.ts merge "$GIT_SHA" .artifacts/entries > "$RUNNER_TEMP/artifact-manifest.json"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -338,7 +338,7 @@ jobs:
             aws ecr get-login-password --region "$AWS_REGION" | crane auth login "$host" -u AWS --password-stdin
           done
           manifest="$RUNNER_TEMP/preview/artifact-manifest.json"
-          for service in $(node backend/infra/scripts/artifact-manifest-cli.mjs services "$manifest"); do
+          for service in $(node backend/infra/scripts/artifact-manifest-cli.ts services "$manifest"); do
             backend/infra/scripts/promote-service.sh "$manifest" "$service"
           done
 

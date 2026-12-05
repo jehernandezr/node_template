@@ -1,5 +1,5 @@
 # Variables and locals shared by all stacks. This file is identical in every stack;
-# backend/infra/scripts/tf-validate.mjs fails if any copy differs. environments/<environment>/common.tfvars
+# backend/infra/scripts/tf-validate.ts fails if any copy differs. environments/<environment>/common.tfvars
 # sets environment, name_prefix, domain, main_region, regions and web_origins once for every stack. Reading the
 # state of other stacks lives in remote_state.tf.
 

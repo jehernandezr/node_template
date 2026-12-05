@@ -1,7 +1,7 @@
-# Plans one service-base stack with the real values of an environment and mocked providers. tf-validate.mjs runs
+# Plans one service-base stack with the real values of an environment and mocked providers. tf-validate.ts runs
 # it once per service of each environment with -var-file common.tfvars and -var-file the service's
 # base/terraform.tfvars, and puts before it the override_data blocks that EnvironmentMocks
-# (backend/infra/scripts/environment-mocks.mjs) builds for that environment: the platform outputs follow its
+# (backend/infra/scripts/environment-mocks.ts) builds for that environment: the platform outputs follow its
 # platform tfvars, the data outputs its data tfvars, the messaging outputs topology.json and the service outputs
 # the components the service's terraform.tfvars runs. A failure here is a contradiction between the service values
 # and the other stacks of the same environment.

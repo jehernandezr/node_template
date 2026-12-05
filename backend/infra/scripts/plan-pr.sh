@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Plans against dev the stacks a pull request changes (pr-plan-scope-cli.mjs), read-only and without the state lock,
+# Plans against dev the stacks a pull request changes (pr-plan-scope-cli.ts), read-only and without the state lock,
 # and writes their changes as Markdown for the pull request comment (ADR 0043). edge is never planned. A plan that
 # fails, for example because the pull request plan role may not read the state of a service with real time, is
 # listed as not planned; the preview after the merge plans every stack.
@@ -17,7 +17,7 @@ COMMENT="${3:?usage: plan-pr.sh <base> <head> <comment file>}"
 export ENV=dev READ_ONLY=1
 export PLAN_DIR="${PLAN_DIR:-${RUNNER_TEMP:-${TMPDIR:-/tmp}}/terraform-plans/pr}"
 
-targets="$(git -C "$REPO_ROOT" diff --name-only "$BASE...$HEAD" | node "$SCRIPTS_DIR/pr-plan-scope-cli.mjs")"
+targets="$(git -C "$REPO_ROOT" diff --name-only "$BASE...$HEAD" | node "$SCRIPTS_DIR/pr-plan-scope-cli.ts")"
 {
   echo "<!-- terraform-plan -->"
   echo "## Terraform plan against dev"

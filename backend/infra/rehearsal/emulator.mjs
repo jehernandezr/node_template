@@ -23,7 +23,7 @@ export class ContainerEngine {
   static DOCKER_SOCKET = '/var/run/docker.sock';
 
   /**
-   * @param {{ runner: import('../scripts/command-runner.mjs').CommandRunner, env: NodeJS.ProcessEnv }} options How to run
+   * @param {{ runner: import('../scripts/command-runner.ts').CommandRunner, env: NodeJS.ProcessEnv }} options How to run
    *   commands and the environment that may name the engine.
    */
   constructor(options) {
@@ -318,7 +318,7 @@ export class EmulatorCertificates {
   static ADDRESSES = ['127.0.0.1'];
 
   /**
-   * @param {{ stateDir: string, runner: import('../scripts/command-runner.mjs').CommandRunner }} options The state folder of
+   * @param {{ stateDir: string, runner: import('../scripts/command-runner.ts').CommandRunner }} options The state folder of
    *   the emulator and how to run `openssl`.
    */
   constructor(options) {
@@ -733,7 +733,7 @@ export class EmulatorStack {
   }
 
   /**
-   * @param {{ root: string, engine: ContainerEngine, runner: import('../scripts/command-runner.mjs').CommandRunner,
+   * @param {{ root: string, engine: ContainerEngine, runner: import('../scripts/command-runner.ts').CommandRunner,
    *   sleeper: import('./artifact-smoke.mjs').Sleeper, stateDir: string, log: (line: string) => void,
    *   env: NodeJS.ProcessEnv, profile?: string, certificates?: EmulatorCertificates }} options The repository, the
    *   engine, how to run and wait, where the state is, the profile, light by default, and the TLS material of the

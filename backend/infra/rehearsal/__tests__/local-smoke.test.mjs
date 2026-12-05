@@ -4,7 +4,7 @@ import { join, resolve } from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { LocalSmoke } from '../local-smoke.mjs';
-import { TfvarsValues } from '../../scripts/tfvars-values.mjs';
+import { TfvarsValues } from '../../scripts/tfvars-values.ts';
 
 const ROOT = resolve(fileURLToPath(new URL('../../../..', import.meta.url)));
 

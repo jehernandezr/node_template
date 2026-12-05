@@ -1,5 +1,5 @@
 # Plans the messaging stack with the real values of an environment, the real topology.json and mocked providers.
-# tf-validate.mjs runs it once per environment with -var-file common.tfvars and -var-file the stack's
+# tf-validate.ts runs it once per environment with -var-file common.tfvars and -var-file the stack's
 # terraform.tfvars.
 
 mock_provider "aws" {
