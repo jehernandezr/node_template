@@ -36,7 +36,7 @@ backend/                       backend: all its external dependencies in backend
                                internal-api, saga, scheduling, auth, http, service, flags,
                                search, realtime, quotas, metering and tenant-move
     platform/adapters/         aws, postgres and valkey: one adapter per provider
-  apps/<service>/              identity, tasks, notifications, reports, billing and realtime
+  apps/<service>/              identity, tasks, notifications, reports and billing
   e2e/platform-flow/           the five services in one process (platform-flow:e2e)
   e2e/deploy-smoke/            HTTP smoke tests of a deployed environment (deploy-smoke:run, :local)
   tools/contracts-export/      exports the contracts to JSON (Nx project contracts-export)
@@ -70,7 +70,7 @@ nx.json  package.json  pnpm-workspace.yaml  pnpm-lock.yaml  .nvmrc  tsconfig.jso
 
 **Services**
 
-Each microservice is an app in `backend/apps/<service>` (an Nx project with `project.json`, without `package.json`) with its domain, its database, its migrations and its deployment. Built: `identity`, `tasks`, `notifications`, `reports`, `billing` and `realtime`. Planned, not built: `files`, `agreements`, `assistant` and `backoffice-api`. The identity design is in [`docs/design/f4-identity.md`](design/f4-identity.md).
+Each microservice is an app in `backend/apps/<service>` (an Nx project with `project.json`, without `package.json`) with its domain, its database, its migrations and its deployment. Built: `identity`, `tasks`, `notifications`, `reports` and `billing`. Planned, not built: `files`, `agreements`, `assistant` and `backoffice-api`. The identity design is in [`docs/design/f4-identity.md`](design/f4-identity.md).
 
 **Structure of each library**
 
@@ -95,22 +95,29 @@ Code goes directly in `src/`, without `src/lib/`. Each folder's tests go in its 
 
 ```text
 backend/apps/<service>/src/
+  <service>.service.ts            the service definition: name, config, contract, migrations, sharding
+  <service>-service.module.ts     the root NestJS module: the business and platform modules
+  <service>.config.ts             the environment variables of the process
+  <service>.settings.ts           the typed settings injected into use cases and adapters
+  entrypoints/                    http.ts, worker.ts, lambda.ts, migrate.ts, instrumentation.ts, ...
+  shared/{enums,constants,types,utils}/   what the root or two or more modules use
   modules/<module>/
-    domain/          pure entities, value objects, ports, errors
-    application/     use cases
-    infrastructure/  persistence/{entities,mappers} and TypeORM repositories, clients
-    presentation/    controllers, gateways, message handlers
-  shared/{enums,constants,types,utils}/   shared across the service's modules
-  database/          reference DataSource for the shard and the catalog
-backend/apps/<service>/migrations/{shard,catalog}/   TypeORM migrations
+    <module>.module.ts            binds each port to its adapter; declares its migrations and tenant move manifest
+    index.ts                      only if another module needs it: the facade
+    domain/                       model, errors; ports/ with the abstract ports
+    application/                  use-cases/ (with their commands), queries/, sagas/<saga>/
+    adapters/                     implementations of the ports: persistence/{entities,migrations,mappers}, search/, ...
+    handlers/                     who calls the module: http/, internal/, events/, jobs/
 ```
+
+The layout is fixed by [ADR 0051](adr/0051-service-and-module-layout.md). An adapter implements a port; a handler does not, it calls a use case or a query and decides nothing. `entrypoints/<name>.ts` is bundled into `backend/dist/<service>/<name>.mjs`.
 
 **Dependency rules**
 
 - Between projects, the `@nx/enforce-module-boundaries` rule in `backend/eslint.config.mjs` rules, by tags: `type:contracts` depends only on `type:contracts`; `type:util` on `type:util` and `type:contracts`; `type:platform` on `type:platform`, `type:util` and `type:contracts`; `type:tool` on contracts, utilities and platform. `pnpm nx affected -t lint` checks it.
 - A service app (`type:app`) imports from another service only its `@contracts/<service>` package, never its internal code.
-- Inside a module, `domain` depends only on `kernel`, on the enums and types of `@contracts/*`, on the service's `shared/` folder and on the `domain/` of another module of the same service; `application` depends on `domain`; `infrastructure` and `presentation` depend on both. These layers are checked by the backend `check-structure.mjs`, which runs in CI.
-- Besides `modules/`, `shared/` and `database/`, an app root may hold `config/` and the entry points. Identity also keeps wiring shared by its modules at the root: `auth/` (the auth modules and the client IP), `sign-in/` (session delivery and the deployment region), `security/` (secret hashing and generation), `ephemeral/` (the short-lived store), `messaging/` (its consumers) and `smoke-account/` (the smoke account of ADR 0043).
+- Inside a module, `domain` depends only on `kernel`, on the enums and types of `@contracts/*`, on the service's `shared/` folder and on the `domain/` of another module of the same service; `application` depends on `domain`; `adapters` and `handlers` depend on both. These layers are checked by the backend `check-structure.mjs`, which runs in CI.
+- One public class per file, and the file is that class in kebab case. `check-structure.mjs` checks the folders of a service and of its modules and this naming rule.
 - `@aws-sdk/*` only appears in `backend/libs/platform/adapters/aws` (`@platform/adapters-aws`); a `no-restricted-imports` rule blocks it everywhere else. It provides `SnsSqsEnvelopePublisher` (used by the outbox relay), `SnsSqsMessageBus`, `SqsPoller` (long polling, inside `SqsConsumerModule`, which is not global so it closes before `AwsModule`) and `SqsLambdaHandler` (Lambda with partial batch failures). Both use `SqsDeliveryProcessor`, which applies `ChangeMessageVisibility` and sends permanent failures to the DLQ. The runtime topology comes from the contracts with `topologyFromContracts`.
 - The transaction ports (`TransactionManager`, `UnitOfWork`) and the idempotency port (`IdempotencyStore`) live in `@platform/kernel`, so `messaging` and `internal-api` use the transaction without depending on `@platform/persistence`.
 - The PostgreSQL adapters for other libraries' ports live in `backend/libs/platform/adapters/postgres` (`@platform/adapters-postgres`): `TypeOrmOutboxStore` writes the outbox in the same transaction as the business change and claims it with `FOR UPDATE SKIP LOCKED`, a lease with fencing and FIFO order per group; `TypeOrmProcessedMessageStore` stores consumer idempotency in `processed_messages`; `TypeOrmIdempotencyStore` stores the internal API's and `TypeOrmDirectoryStore` the shard directory. Their tables are TypeORM entities and migrations (`platformShardEntities`, `platformCatalogEntities` and their migrations), together with the saga log ([persistence design](design/typeorm-persistence-and-sagas.md)).
@@ -236,21 +243,21 @@ The `notifications` lifecycle ships in the initial bundle with the manifest, so 
 
 Each external capability is a port in the platform library that uses it (for example `CachePort` in `@platform/cache` or `RateLimiter` in `@platform/rate-limit`), with one adapter per provider in `backend/libs/platform/adapters/<provider>` (today `aws`, `postgres` and `valkey`). Business code talks to the port; each service's module picks the adapter by configuration. Changing clouds means writing new adapters and different Terraform.
 
-| Capability                 | Port                                | AWS adapter                                                  | Local adapter and alternatives                                         |
-| -------------------------- | ----------------------------------- | ------------------------------------------------------------ | ---------------------------------------------------------------------- |
-| Topics (pub/sub)           | `TopicPublisher`                    | SNS                                                          | In memory; Google Pub/Sub, Kafka                                       |
-| Queues                     | `QueueSender`, `QueueConsumer`      | SQS                                                          | In memory, BullMQ on Valkey; RabbitMQ                                  |
-| Files                      | `FileStorage`                       | S3                                                           | Local file system, MinIO; GCS, Azure Blob                              |
-| Scheduled jobs             | `ScheduledJob`, `JobLock`           | `@platform/scheduling` in the Fargate worker, lock in Valkey | The same in any process; Kubernetes CronJob                            |
-| Cache and short-lived data | `Cache`, `KeyValueStore`            | ElastiCache Serverless for Valkey (cluster protocol)         | Valkey in Docker; any Redis-compatible server                          |
-| Email                      | `EmailSender`                       | SES                                                          | SMTP with Mailpit                                                      |
-| Push                       | `PushSender`                        | APNs, FCM and Web Push directly                              | Same on any cloud                                                      |
-| Secrets                    | `SecretSource`                      | Secrets Manager                                              | Environment variables; Vault                                           |
-| Feature flags              | OpenFeature                         | Own provider on DB + Valkey                                  | flagd; AppConfig                                                       |
-| Real time                  | `RealtimePublisher`                 | Socket.IO and SSE in NestJS on Fargate                       | The same gateways locally or on Kubernetes                             |
-| Signatures and encryption  | `Signer`, `KeyManagement`           | KMS                                                          | Local keys                                                             |
-| Compute entry point        | `main.ts`, `lambda.ts`, `worker.ts` | Lambda, Fargate                                              | Any container                                                          |
-| Observability              | OpenTelemetry                       | Direct OTLP/HTTP export to OpenObserve on Fargate            | OpenObserve and a Collector in containers; any OTel-compatible backend |
+| Capability                 | Port                                            | AWS adapter                                                  | Local adapter and alternatives                                         |
+| -------------------------- | ----------------------------------------------- | ------------------------------------------------------------ | ---------------------------------------------------------------------- |
+| Topics (pub/sub)           | `TopicPublisher`                                | SNS                                                          | In memory; Google Pub/Sub, Kafka                                       |
+| Queues                     | `QueueSender`, `QueueConsumer`                  | SQS                                                          | In memory, BullMQ on Valkey; RabbitMQ                                  |
+| Files                      | `FileStorage`                                   | S3                                                           | Local file system, MinIO; GCS, Azure Blob                              |
+| Scheduled jobs             | `ScheduledJob`, `JobLock`                       | `@platform/scheduling` in the Fargate worker, lock in Valkey | The same in any process; Kubernetes CronJob                            |
+| Cache and short-lived data | `Cache`, `KeyValueStore`                        | ElastiCache Serverless for Valkey (cluster protocol)         | Valkey in Docker; any Redis-compatible server                          |
+| Email                      | `EmailSender`                                   | SES                                                          | SMTP with Mailpit                                                      |
+| Push                       | `PushSender`                                    | APNs, FCM and Web Push directly                              | Same on any cloud                                                      |
+| Secrets                    | `SecretSource`                                  | Secrets Manager                                              | Environment variables; Vault                                           |
+| Feature flags              | OpenFeature                                     | Own provider on DB + Valkey                                  | flagd; AppConfig                                                       |
+| Real time                  | `RealtimePublisher`                             | Socket.IO and SSE in NestJS on Fargate                       | The same gateways locally or on Kubernetes                             |
+| Signatures and encryption  | `Signer`, `KeyManagement`                       | KMS                                                          | Local keys                                                             |
+| Compute entry point        | `entrypoints/http.ts`, `lambda.ts`, `worker.ts` | Lambda, Fargate                                              | Any container                                                          |
+| Observability              | OpenTelemetry                                   | Direct OTLP/HTTP export to OpenObserve on Fargate            | OpenObserve and a Collector in containers; any OTel-compatible backend |
 
 The messaging topology, the jobs and the buckets are declared in code in an abstract way (topic, queue, job). The AWS Terraform reads those declarations; another provider would have its own module reading the same ones.
 
@@ -258,12 +265,12 @@ The messaging topology, the jobs and the buckets are declared in code in an abst
 
 Endpoints, event handlers, jobs, internal operations and real-time messages are written once with platform decorators (`@Endpoint`, `@Subscribe`, `@ScheduledJob`, `@InternalOperation`, `@RealtimeHandler`) and call use cases. An entry adapter translates each runtime into those declarations.
 
-| Runtime                      | Entry adapter                                                                 |
-| ---------------------------- | ----------------------------------------------------------------------------- |
-| Lambda with HTTP API Gateway | `lambda.ts` turns the event into a NestJS request                             |
-| Lambda with SQS              | Turns the batch into messages for `@Subscribe` and reports partial failures   |
-| Real-time container          | NestJS `@WebSocketGateway` (Socket.IO) and `@Sse()` call `@RealtimeHandler`   |
-| Fargate, Kubernetes or local | `main.ts` and `worker.ts`: HTTP server, long polling consumers, cron and `ws` |
+| Runtime                      | Entry adapter                                                                             |
+| ---------------------------- | ----------------------------------------------------------------------------------------- |
+| Lambda with HTTP API Gateway | `lambda.ts` turns the event into a NestJS request                                         |
+| Lambda with SQS              | Turns the batch into messages for `@Subscribe` and reports partial failures               |
+| Real-time container          | NestJS `@WebSocketGateway` (Socket.IO) and `@Sse()` call `@RealtimeHandler`               |
+| Fargate, Kubernetes or local | `entrypoints/http.ts` and `worker.ts`: HTTP server, long polling consumers, cron and `ws` |
 
 Changing runtime means changing the entry adapter. Controllers, handlers and use cases stay the same.
 
@@ -780,7 +787,7 @@ Each filter declares its false positive rate (1 % by default) and its periodic r
 
 The `identity` service issues and controls all identity: users, sessions, devices, MFA, API keys, tenants and groups. The other services only verify, with `@platform/auth`. The technical details are in its [design](design/f4-identity.md).
 
-`backend/apps/identity` is organized in modules (`users`, `passwords`, `authentication`, `devices`, `mfa`, `passkeys`, `sessions`, `tokens`, `tenants`, `access`, `invitations`, `api-keys` and `alerts`), each with `domain`, `application`, `infrastructure` and `presentation`. A module only uses another through the facade in its `index.ts`. User data is routed by user within the group of their home tenant and tenant data by tenant, always inside a `ShardScope` ([ADR 0023](adr/0023-identity-data-routing.md)). Ephemeral tokens (MFA challenges, device approvals, email proofs, password reset, WebAuthn challenges and lockout counters) live in Valkey under the service prefix. Tenant tables have RLS by `tenant_id`, and `user_tenants` is a projection that the use case writes after the commit and that the `identity.membership.changed.v1` consumer repairs. `login_attempts` is partitioned by month and a job deletes anything older than 12 months. Breached passwords are looked up in a Bloom filter (`identity.breached-passwords`) rebuilt by its job. Nobody grants or removes a permission they do not have: the rule applies to roles, groups, members and invitations. End-to-end tests are in `backend/apps/identity/e2e`, the [access matrix](identity/access-matrix.md) is generated from the contract and key rotation follows its [runbook](runbooks/identity-key-rotation.md). Tenant onboarding through `POST /v1/tenants` runs the `TenantOnboarding` saga, account deletion runs `DeleteAccount` and moving a tenant runs `MoveTenant` ([ADR 0031](adr/0031-reports-billing-identity-sagas.md) and [ADR 0032](adr/0032-tenant-moves-and-regions.md)); the move is operated with its [runbook](runbooks/tenant-move.md).
+`backend/apps/identity` is organized in modules (`users`, `passwords`, `authentication`, `devices`, `mfa`, `passkeys`, `sessions`, `tokens`, `tenants`, `access`, `invitations`, `api-keys` and `alerts`), each with `domain`, `application`, `adapters` and `handlers`. A module only uses another through the facade in its `index.ts`. User data is routed by user within the group of their home tenant and tenant data by tenant, always inside a `ShardScope` ([ADR 0023](adr/0023-identity-data-routing.md)). Ephemeral tokens (MFA challenges, device approvals, email proofs, password reset, WebAuthn challenges and lockout counters) live in Valkey under the service prefix. Tenant tables have RLS by `tenant_id`, and `user_tenants` is a projection that the use case writes after the commit and that the `identity.membership.changed.v1` consumer repairs. `login_attempts` is partitioned by month and a job deletes anything older than 12 months. Breached passwords are looked up in a Bloom filter (`identity.breached-passwords`) rebuilt by its job. Nobody grants or removes a permission they do not have: the rule applies to roles, groups, members and invitations. End-to-end tests are in `backend/apps/identity/e2e`, the [access matrix](identity/access-matrix.md) is generated from the contract and key rotation follows its [runbook](runbooks/identity-key-rotation.md). Tenant onboarding through `POST /v1/tenants` runs the `TenantOnboarding` saga, account deletion runs `DeleteAccount` and moving a tenant runs `MoveTenant` ([ADR 0031](adr/0031-reports-billing-identity-sagas.md) and [ADR 0032](adr/0032-tenant-moves-and-regions.md)); the move is operated with its [runbook](runbooks/tenant-move.md).
 
 **Sessions and JWT**
 
@@ -1120,7 +1127,7 @@ Messages follow CloudEvents 1.0, the CNCF specification for provider-independent
 
 **Consumers**
 
-- They are declared with `@Subscribe(TasksEvent.TaskUpdated)` in the presentation layer.
+- They are declared with `@Subscribe(TasksEvent.TaskUpdated)` in `handlers/events/`.
 - They run on Lambda (batches with partial failures) or on Fargate (long polling) with the same `MessageDispatcher`: it validates the schema, checks idempotency (`processed_messages`), restores `traceId`, tenant and actor, and runs the handler.
 
 **Retries and DLQ**
@@ -1310,7 +1317,7 @@ Each record stores tenant, user, template and version, recipient, provider id, `
 
 **Real time: Socket.IO and SSE**
 
-Real time runs on Fargate behind CloudFront and its WAF ([ADR 0045](adr/0045-edge-domains-and-real-time.md)). In deployed environments the `realtime` component of `notifications` serves it (`REALTIME_HOST=service`); `backend/apps/realtime` is the alternative that scales it apart. Two channels are fed by the same per-user Valkey stream ([ADR 0028](adr/0028-real-time-one-stream-per-user.md)):
+Real time runs on Fargate behind CloudFront and its WAF ([ADR 0045](adr/0045-edge-domains-and-real-time.md)). In deployed environments the `realtime` component of `notifications` serves it: the same image as its API, deployed apart and reached only by the streaming routes ([ADR 0051](adr/0051-service-and-module-layout.md)). Two channels are fed by the same per-user Valkey stream ([ADR 0028](adr/0028-real-time-one-stream-per-user.md)):
 
 | Channel                         | Direction        | Use                                                                                                   |
 | ------------------------------- | ---------------- | ----------------------------------------------------------------------------------------------------- |
@@ -1547,7 +1554,6 @@ flowchart LR
     NT["notifications"]
     RP["reports"]
     BL["billing"]
-    RT["realtime"]
   end
   subgraph Data["Per service"]
     PG[("PostgreSQL: catalog and shards")]
@@ -1557,7 +1563,6 @@ flowchart LR
   WEB -- "HTTP with ApiClient" --> ID & TK & NT & RP & BL
   MOB -- "HTTP with ApiClient" --> ID & TK & NT
   WEB -- "SSE" --> NT
-  NT -- "per-user stream" --> RT
   ID -- "signed internal API" --> BL & NT & TK & RP
   TK & BL & ID -- "events" --> BUS
   BUS -- "queues" --> NT & RP & BL & ID
@@ -1624,7 +1629,7 @@ sequenceDiagram
   participant T as tasks
   participant B as SNS and SQS
   participant N as notifications
-  participant R as realtime
+  participant R as notifications real time
   participant F as Front
   T->>B: tasks.task.updated.v1 (from the outbox)
   B->>N: at-least-once delivery

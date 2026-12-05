@@ -1,6 +1,6 @@
 import type { NotificationChannel } from '@contracts/notifications';
 import type { UserRef } from '@contracts/platform';
-import type { NotifyCommand } from './notify-command.js';
+import type { NotifyCommand } from './use-cases/notify.command.js';
 
 /** The single entry point for notifications: the type sets the criticality and the preferences, the channels. */
 export abstract class DispatchFacade {

@@ -8,14 +8,14 @@
     "typecheck": {},
     "build": {
       "options": {
-        "command": "tsx backend/tools/app-bundler/src/main.ts {projectName} {projectRoot} --entry=src/worker.ts --entry=src/migrate.ts --entry=src/lambda.ts"
+        "command": "tsx backend/tools/app-bundler/src/main.ts {projectName} {projectRoot}"
       }
     },
     "serve": {
       "executor": "nx:run-commands",
       "dependsOn": ["build"],
       "options": {
-        "command": "node --env-file-if-exists=backend/.env backend/dist/notifications/main.mjs",
+        "command": "node --env-file-if-exists=backend/.env backend/dist/notifications/http.mjs",
         "cwd": "{workspaceRoot}"
       }
     },

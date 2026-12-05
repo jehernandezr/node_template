@@ -4,7 +4,7 @@ A microservice on Fargate: an API with inbound traffic behind the ALB, or a work
 
 ## What it creates
 
-- Task definition (ARM64 by default) with the given execution and task roles, environment variables, `NODE_ENV=production`, Secrets Manager secrets by ARN and logs in the given log group. Without `command`, an API (with `container_port`) runs the image command, `node main.mjs`, and a worker runs `node worker.mjs`.
+- Task definition (ARM64 by default) with the given execution and task roles, environment variables, `NODE_ENV=production`, Secrets Manager secrets by ARN and logs in the given log group. Without `command`, an API (with `container_port`) runs the image command, `node http.mjs`, and a worker runs `node worker.mjs`.
 - OpenTelemetry resource: `OTEL_SERVICE_NAME` and `OTEL_RESOURCE_ATTRIBUTES`. The application exports OTLP/HTTP straight to OpenObserve, with no sidecar (ADR 0046): the endpoint and the sampler come in `environment_variables` and the headers in `secrets` (`OTEL_EXPORTER_OTLP_HEADERS`), both from `service-base`.
 - ECS service with circuit breaker and rollback, `initProcessEnabled` and optional ECS Exec (the task role gets its channels from `component-base`).
 - With `enable_load_balancer`: target group without stickiness, listener rule by path or host, ingress on the given security group from the ALB and the matching egress on the ALB security group.

@@ -21,9 +21,10 @@ import {
 } from './utils/index.js';
 import { ApiKey } from '../domain/api-key.js';
 import type { ServiceAccount } from '../domain/service-account.js';
-import { EphemeralApiKeyUsageBuffer } from '../infrastructure/ephemeral-api-key-usage-buffer.js';
-import { AuthenticateApiKey } from '../application/authenticate-api-key.use-case.js';
-import { FlushApiKeyUsageJob } from '../application/flush-api-key-usage.job.js';
+import { EphemeralApiKeyUsageBuffer } from '../adapters/ephemeral/ephemeral-api-key-usage-buffer.js';
+import { AuthenticateApiKeyUseCase } from '../application/use-cases/authenticate-api-key.use-case.js';
+import { FlushApiKeyUsageJob } from '../handlers/jobs/flush-api-key-usage.job.js';
+import { FlushApiKeyUsageUseCase } from '../application/use-cases/flush-api-key-usage.use-case.js';
 
 const TENANT = 'tenant-acme';
 const PREFIX = 'ABCDEFGHJKLM';
@@ -43,7 +44,7 @@ describe('AuthenticateApiKey', () => {
     const usage = new EphemeralApiKeyUsageBuffer(ephemeral);
     const scopes = UnroutedShardScopes.create();
     const lockout = new TestLoginLockout(ephemeral, clock);
-    const useCase = new AuthenticateApiKey(
+    const useCase = new AuthenticateApiKeyUseCase(
       directory,
       repository,
       hasher,
@@ -62,7 +63,9 @@ describe('AuthenticateApiKey', () => {
       scopes,
       clock,
     );
-    const job = new FlushApiKeyUsageJob(usage, repository, scopes);
+    const job = new FlushApiKeyUsageJob(
+      new FlushApiKeyUsageUseCase(usage, repository, scopes),
+    );
     const addKey = async (allowedCidrs: readonly string[]): Promise<void> => {
       await directory.register(PREFIX, TENANT, 'eu');
       await repository.insertServiceAccount({

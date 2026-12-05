@@ -4,15 +4,15 @@ import { BillingErrorCode } from '@contracts/billing';
 import { BillingError } from '../../../shared/errors/billing.error.js';
 import { PlansFacade } from '../../plans/index.js';
 import type { Entitlements } from '../domain/entitlements.js';
-import { SubscriptionMaintenance } from '../domain/subscription-maintenance.js';
-import { SubscriptionRepository } from '../domain/subscription.repository.js';
-import { CloseSubscriptionPeriod } from './close-subscription-period.use-case.js';
+import { SubscriptionMaintenance } from '../domain/ports/subscription-maintenance.js';
+import { SubscriptionRepository } from '../domain/ports/subscription.repository.js';
+import { CloseSubscriptionPeriodUseCase } from './use-cases/close-subscription-period.use-case.js';
 import type {
   ClosedSubscriptionPeriod,
   CurrentSubscription,
 } from './current-subscription.js';
 import { EntitlementsOf } from './entitlements-of.js';
-import { OpenSubscription } from './open-subscription.use-case.js';
+import { OpenSubscriptionUseCase } from './use-cases/open-subscription.use-case.js';
 import { SubscriptionStanding } from './subscription-standing.js';
 import { SubscriptionsFacade } from './subscriptions.facade.js';
 
@@ -23,8 +23,8 @@ export class LocalSubscriptionsFacade extends SubscriptionsFacade {
     private readonly subscriptions: SubscriptionRepository,
     private readonly maintenance: SubscriptionMaintenance,
     private readonly plans: PlansFacade,
-    private readonly openSubscription: OpenSubscription,
-    private readonly closing: CloseSubscriptionPeriod,
+    private readonly openSubscription: OpenSubscriptionUseCase,
+    private readonly closing: CloseSubscriptionPeriodUseCase,
     private readonly standing: SubscriptionStanding,
     private readonly shard: ShardScopes,
   ) {

@@ -5,7 +5,7 @@ import {
 } from '@contracts/identity';
 import { Secret } from '@platform/config';
 import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
-import { IdentitySettings } from '../../config/identity-settings.js';
+import { IdentitySettings } from '../../identity.settings.js';
 import { StaticAppConfig } from '../../__tests__/utils/static-app-config.js';
 import { InMemoryDevicesFacade } from '../../modules/devices/__tests__/utils/in-memory-devices.facade.js';
 import { InMemoryMfaFacade } from '../../modules/mfa/__tests__/utils/in-memory-mfa.facade.js';

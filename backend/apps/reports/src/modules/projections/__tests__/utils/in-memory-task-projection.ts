@@ -7,7 +7,7 @@ import type { ReportRange } from '../../domain/report-range.js';
 import {
   TaskProjection,
   type TaskProjectionChange,
-} from '../../domain/task-projection.js';
+} from '../../domain/ports/task-projection.js';
 
 /** A projected task as the table keeps it. */
 export interface ProjectedTask extends Omit<TaskProjectionChange, 'done'> {

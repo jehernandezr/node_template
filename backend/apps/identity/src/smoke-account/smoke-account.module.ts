@@ -2,12 +2,12 @@ import { Module } from '@nestjs/common';
 import { SeedSmokeAccount } from './seed-smoke-account.js';
 import { SmokeTenants } from './smoke-tenants.js';
 import { RegionSmokeTenants } from './region-smoke-tenants.js';
-import { DevicesCoreModule } from '../modules/devices/module.js';
-import { MfaModule } from '../modules/mfa/module.js';
-import { PasswordsCoreModule } from '../modules/passwords/module.js';
-import { SessionsModule } from '../modules/sessions/module.js';
-import { TenantsModule } from '../modules/tenants/presentation/tenants.module.js';
-import { UsersCoreModule } from '../modules/users/module.js';
+import { DevicesCoreModule } from '../modules/devices/devices-core.module.js';
+import { MfaModule } from '../modules/mfa/mfa.module.js';
+import { PasswordsCoreModule } from '../modules/passwords/passwords-core.module.js';
+import { SessionsModule } from '../modules/sessions/sessions.module.js';
+import { TenantsModule } from '../modules/tenants/tenants.module.js';
+import { UsersCoreModule } from '../modules/users/users-core.module.js';
 
 /** The smoke account the region seed creates outside production for the deploy smoke tests. */
 @Module({

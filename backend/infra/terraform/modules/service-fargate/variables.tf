@@ -75,7 +75,7 @@ variable "image" {
 }
 
 variable "command" {
-  description = "Container command. Null runs the image default (node main.mjs) for a task with container_port, and node worker.mjs for a worker without one."
+  description = "Container command. Null runs the image default (node http.mjs) for a task with container_port, and node worker.mjs for a worker without one."
   type        = list(string)
   default     = null
 }

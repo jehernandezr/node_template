@@ -3,7 +3,7 @@ import type {
   NotificationPreferences as PreferencesView,
   NotificationType,
 } from '@contracts/notifications';
-import { InvalidQuietHoursError } from './preferences.error.js';
+import { InvalidQuietHoursError } from './invalid-quiet-hours.error.js';
 import { QuietHours } from './quiet-hours.js';
 
 /**

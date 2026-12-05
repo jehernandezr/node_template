@@ -4,7 +4,7 @@ import {
   UsageLedger,
   type MeteredUsage,
   type UsageLevel,
-} from '../../domain/usage-ledger.js';
+} from '../../domain/ports/usage-ledger.js';
 
 /** In-memory `UsageLedger` with the same unique key per record as the table and the daily totals per metric. */
 export class InMemoryUsageLedger extends UsageLedger {

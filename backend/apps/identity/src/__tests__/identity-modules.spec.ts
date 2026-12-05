@@ -5,16 +5,16 @@ import {
   GLOBAL_MODULE_METADATA,
   MODULE_METADATA,
 } from '@nestjs/common/constants.js';
-import { AppModule } from '../app.module.js';
-import { AlertsModule } from '../modules/alerts/presentation/alerts.module.js';
+import { IdentityServiceModule } from '../identity-service.module.js';
+import { AlertsModule } from '../modules/alerts/alerts.module.js';
 
-/** A business module found in `modules/<name>/presentation/<file>.module.ts`. */
+/** A business module found in `modules/<name>/<file>.module.ts`. */
 interface BusinessModule {
   readonly type: Type<unknown>;
   readonly core: boolean;
 }
 
-/** Discovers every module class under `modules/<name>/presentation`, so a new one is checked without listing it. */
+/** Discovers every module class at the root of `modules/<name>`, so a new one is checked without listing it. */
 class BusinessModules {
   private static readonly MODULES_DIR = join(__dirname, '..', 'modules');
   private static readonly MODULE_FILE = /\.module\.ts$/;
@@ -24,13 +24,9 @@ class BusinessModules {
   static async load(): Promise<BusinessModule[]> {
     const found: BusinessModule[] = [];
     for (const name of readdirSync(BusinessModules.MODULES_DIR)) {
-      const presentation = join(
-        BusinessModules.MODULES_DIR,
-        name,
-        'presentation',
-      );
-      for (const file of BusinessModules.moduleFiles(presentation)) {
-        const exported = (await import(join(presentation, file))) as Record<
+      const folder = join(BusinessModules.MODULES_DIR, name);
+      for (const file of BusinessModules.moduleFiles(folder)) {
+        const exported = (await import(join(folder, file))) as Record<
           string,
           unknown
         >;
@@ -47,9 +43,9 @@ class BusinessModules {
     return found;
   }
 
-  private static moduleFiles(presentation: string): string[] {
+  private static moduleFiles(folder: string): string[] {
     try {
-      return readdirSync(presentation).filter((file) =>
+      return readdirSync(folder).filter((file) =>
         BusinessModules.MODULE_FILE.test(file),
       );
     } catch {
@@ -178,7 +174,7 @@ describe('identity business modules', () => {
 
   it('are not global: each one imports the modules whose facades it uses', async () => {
     const business = new Set(modules.map((module) => module.type));
-    const globals = (await ModuleImports.reachableFrom(AppModule))
+    const globals = (await ModuleImports.reachableFrom(IdentityServiceModule))
       .filter((module) => business.has(module.type) && module.global)
       .map((module) => module.type.name);
 

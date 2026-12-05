@@ -2,7 +2,7 @@
 name: backend-security
 description: 'Backend security: zod at the edge, JWT and sessions, permissions and tenants, secrets, limits, SQL and personal data. Use it when exposing an endpoint or handling credentials.'
 paths:
-  - 'backend/**/presentation/**'
+  - 'backend/**/handlers/**'
   - 'backend/libs/platform/auth/**'
   - 'backend/libs/platform/http/**'
   - 'backend/libs/contracts/**/http/**'

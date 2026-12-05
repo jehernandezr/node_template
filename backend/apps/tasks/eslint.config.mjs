@@ -9,14 +9,14 @@ const awsSdk = {
 /** A module is imported only through its index.js; its internal layers are private. */
 const crossModule = {
   regex:
-    '^(\\.\\./)+(?!shared/)[a-z-]+/(domain|application|infrastructure|presentation)/',
-  message: 'Another module is imported only through its index.js',
+    '^(\\.\\./)+(?!shared/)[a-z-]+/(domain|application|adapters|handlers)/',
+  message:
+    'Another module is imported only through its index.js or its module file',
 };
 
 /** A domain file may also read another module's domain, never its outer layers or an index that exports them. */
 const domainCrossModule = {
-  regex:
-    '^(\\.\\./)+(?!shared/)[a-z-]+/(application|infrastructure|presentation)/',
+  regex: '^(\\.\\./)+(?!shared/)[a-z-]+/(application|adapters|handlers)/',
   message: 'A domain file imports only the domain of another module',
 };
 
@@ -38,9 +38,9 @@ export default [
             awsSdk,
             crossModule,
             {
-              regex: '(^|/)(infrastructure|presentation)/',
+              regex: '(^|/)(adapters|handlers)/',
               message:
-                'The application layer does not depend on infrastructure or presentation',
+                'The application layer does not depend on adapters or handlers',
             },
           ],
         },

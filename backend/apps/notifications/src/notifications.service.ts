@@ -9,21 +9,24 @@ import {
   SignedInternalHttp,
   type ServiceDefinition,
 } from '@platform/service';
-import { AppModule } from './app.module.js';
+import { NotificationsServiceModule } from './notifications-service.module.js';
 import { NOTIFICATIONS_CALLEES } from './shared/constants/notifications-callees.constants.js';
 import {
   notificationsConfigSchema,
   type NotificationsConfig,
-} from './config/notifications.config.js';
-import { notificationsCatalogMigrations } from './database/catalog-migrations.js';
-import { notificationsShardMigrations } from './database/shard-migrations.js';
+} from './notifications.config.js';
+import { DispatchModule } from './modules/dispatch/dispatch.module.js';
+import { EmailModule } from './modules/email/email.module.js';
+import { InboxModule } from './modules/inbox/inbox.module.js';
+import { PreferencesModule } from './modules/preferences/preferences.module.js';
 import { NOTIFICATIONS_ERROR_CATALOGS } from './shared/constants/notifications-error-catalogs.constants.js';
+// generated:modules:imports
 
 /** notifications definition consumed by `ServiceBootstrap`, `ServiceMigrator` and the tests. */
 export const notificationsService: ServiceDefinition<NotificationsConfig> = {
   name: notificationsContract.service,
   configSchema: notificationsConfigSchema,
-  rootModule: AppModule,
+  rootModule: NotificationsServiceModule,
   contract: notificationsContract,
   peerContracts: [
     identityContract,
@@ -32,8 +35,16 @@ export const notificationsService: ServiceDefinition<NotificationsConfig> = {
     reportsContract,
   ],
   migrations: {
-    catalog: { entities: [], migrations: notificationsCatalogMigrations },
-    shard: { entities: [], migrations: notificationsShardMigrations },
+    catalog: { entities: [], migrations: EmailModule.catalogMigrations },
+    shard: {
+      entities: [],
+      migrations: [
+        ...PreferencesModule.shardMigrations,
+        ...InboxModule.shardMigrations,
+        ...DispatchModule.shardMigrations,
+        // generated:modules
+      ],
+    },
   },
   sharding: { defaultKey: ShardKey.User, requireScope: true },
   internalApi: {

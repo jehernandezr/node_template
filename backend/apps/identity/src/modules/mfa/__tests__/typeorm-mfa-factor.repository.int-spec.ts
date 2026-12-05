@@ -16,11 +16,11 @@ import { ShardKey } from '@platform/sharding';
 import { PlacementBuilder } from '@platform/sharding/test-utils';
 import { IdentityEmailTemplate } from '../../../shared/enums/identity-email-template.enum.js';
 import { MfaRecoveryStatus, type MfaRecovery } from '../domain/mfa-recovery.js';
-import { MfaRecoveryEntity } from '../infrastructure/persistence/entities/mfa-recovery.entity.js';
-import { RecoveryCodeEntity } from '../infrastructure/persistence/entities/recovery-code.entity.js';
-import { TotpFactorEntity } from '../infrastructure/persistence/entities/totp-factor.entity.js';
-import { mfaShardMigrations } from '../infrastructure/persistence/migrations/index.js';
-import { TypeOrmMfaFactorRepository } from '../infrastructure/persistence/typeorm-mfa-factor.repository.js';
+import { MfaRecoveryEntity } from '../adapters/persistence/entities/mfa-recovery.entity.js';
+import { RecoveryCodeEntity } from '../adapters/persistence/entities/recovery-code.entity.js';
+import { TotpFactorEntity } from '../adapters/persistence/entities/totp-factor.entity.js';
+import { mfaShardMigrations } from '../adapters/persistence/migrations/index.js';
+import { TypeOrmMfaFactorRepository } from '../adapters/persistence/typeorm-mfa-factor.repository.js';
 import { GatedMfaFactorRepository } from './utils/gated-mfa-factor-repository.js';
 import { MfaHarness } from './utils/index.js';
 

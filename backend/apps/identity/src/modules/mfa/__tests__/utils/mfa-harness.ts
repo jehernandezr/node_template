@@ -15,12 +15,12 @@ import {
   InMemoryEphemeralStore,
   StaticAppConfig,
 } from '../../../../__tests__/utils/index.js';
-import { IdentitySettings } from '../../../../config/identity-settings.js';
-import { HmacSecretHasher } from '../../../../security/hmac-secret-hasher.js';
-import { SecretGenerator } from '../../../../security/secret-generator.js';
+import { IdentitySettings } from '../../../../identity.settings.js';
+import { HmacSecretHasher } from '../../../../shared/security/hmac-secret-hasher.js';
+import { SecretGenerator } from '../../../../shared/security/secret-generator.js';
 import { PendingPurpose } from '../../../../shared/enums/pending-purpose.enum.js';
 import type { UserRef } from '../../../../shared/types/user-ref.type.js';
-import { DeploymentRegion } from '../../../../sign-in/deployment-region.js';
+import { DeploymentRegion } from '../../../../shared/sign-in/deployment-region.js';
 import {
   InMemoryIdentityMailer,
   InMemorySecurityAlerts,
@@ -32,14 +32,14 @@ import { InMemoryUsersFacade } from '../../../users/__tests__/utils/index.js';
 import { ChallengeVerifier } from '../../application/challenge-verifier.js';
 import { UserFailureCap } from '../../application/user-failure-cap.js';
 import { MfaMethodCatalog } from '../../application/mfa-method-catalog.js';
-import { MfaRecoveryUseCase } from '../../application/mfa-recovery.use-case.js';
-import { RequestMfaChallenge } from '../../application/request-mfa-challenge.use-case.js';
-import { StartPendingMfa } from '../../application/start-pending-mfa.use-case.js';
-import { StepUp } from '../../application/step-up.use-case.js';
-import { VerifyMfa } from '../../application/verify-mfa.use-case.js';
-import { EphemeralChallengeStore } from '../../infrastructure/ephemeral-challenge-store.js';
-import { EphemeralPendingAuthenticationStore } from '../../infrastructure/ephemeral-pending-authentication-store.js';
-import type { MfaFactorRepository } from '../../domain/mfa-factor-repository.js';
+import { MfaRecoveryUseCase } from '../../application/use-cases/mfa-recovery.use-case.js';
+import { RequestMfaChallengeUseCase } from '../../application/use-cases/request-mfa-challenge.use-case.js';
+import { StartPendingMfaUseCase } from '../../application/use-cases/start-pending-mfa.use-case.js';
+import { StepUpUseCase } from '../../application/use-cases/step-up.use-case.js';
+import { VerifyMfaUseCase } from '../../application/use-cases/verify-mfa.use-case.js';
+import { EphemeralChallengeStore } from '../../adapters/ephemeral/ephemeral-challenge-store.js';
+import { EphemeralPendingAuthenticationStore } from '../../adapters/ephemeral/ephemeral-pending-authentication-store.js';
+import type { MfaFactorRepository } from '../../domain/ports/mfa-factor-repository.js';
 import { RecordingLogger } from '../../../alerts/__tests__/utils/index.js';
 import { InMemoryMfaFactors } from './in-memory-mfa-factors.js';
 import { PlainSecretBox } from './plain-secret-box.js';
@@ -107,13 +107,13 @@ export class MfaHarness {
     this.transactions,
     this.clock,
   );
-  readonly starter = new StartPendingMfa(
+  readonly starter = new StartPendingMfaUseCase(
     this.pendings,
     this.catalog,
     this.ids,
     this.clock,
   );
-  readonly challenge = new RequestMfaChallenge(
+  readonly challenge = new RequestMfaChallengeUseCase(
     this.pendings,
     this.challenges,
     this.devices,
@@ -124,8 +124,8 @@ export class MfaHarness {
     this.ids,
     this.clock,
   );
-  readonly verifyMfa: VerifyMfa;
-  readonly stepUp: StepUp;
+  readonly verifyMfa: VerifyMfaUseCase;
+  readonly stepUp: StepUpUseCase;
   readonly recovery: MfaRecoveryUseCase;
 
   private readonly settings = new IdentitySettings(
@@ -136,7 +136,7 @@ export class MfaHarness {
   );
 
   constructor() {
-    this.verifyMfa = new VerifyMfa(
+    this.verifyMfa = new VerifyMfaUseCase(
       this.pendings,
       this.verifier,
       this.devices,
@@ -160,7 +160,7 @@ export class MfaHarness {
       ),
       this.clock,
     );
-    this.stepUp = new StepUp(
+    this.stepUp = new StepUpUseCase(
       this.starter,
       this.pendings,
       this.verifier,

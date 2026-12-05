@@ -22,7 +22,7 @@ class BackendStructureCheck {
   static TEST_FILE = /\.(int-)?spec\.ts$/;
   static INFRA_IN_DOMAIN =
     /from\s+['"](@nestjs\/|typeorm|pg['"/]|@aws-sdk\/|iovalkey|express)/;
-  static OUTER_LAYER = /from\s+['"](\.\.\/)+(infrastructure|presentation)\//;
+  static OUTER_LAYER = /from\s+['"](\.\.\/)+(adapters|handlers)\//;
   /** Every module an import, export or dynamic import names, with what it binds. */
   static MODULE_REFERENCE =
     /(?:\b(?:import|export)\s+(?:type\s+)?([^'";]*?)\s*from\s*|\bimport\s*\(?\s*)['"]([^'"]+)['"]/g;
@@ -30,7 +30,7 @@ class BackendStructureCheck {
   static DOMAIN_PACKAGE = /^(@platform\/kernel|@contracts\/[\w-]+)$/;
   /** A module index that re-exports code of an outer layer. */
   static OUTER_LAYER_EXPORT =
-    /\bfrom\s+['"]\.\/(application|infrastructure|presentation)\//;
+    /\bfrom\s+['"]\.\/(application|adapters|handlers)\//;
   /** The only NestJS import of `application/`: the decorator that marks a use case as a provider. */
   static APPLICATION_NEST_IMPORT = /^\{\s*Injectable\s*,?\s*\}$/;
   /** Integration tests: the suffix is `.int-spec.ts`; `*.integration.spec.ts` would run as a unit test. */
@@ -91,6 +91,47 @@ class BackendStructureCheck {
       reason: 'Audited decorator and its reader',
     },
   ];
+  /** A file of a service: `backend/apps/<service>/src/<rest>`. */
+  static APP_SOURCE = /^backend\/apps\/([\w-]+)\/src\/(.+)$/;
+  /** Service folders outside the layout of ADR 0051 until they leave the service. */
+  static LAYOUT_EXCEPTIONS = [
+    {
+      pattern: /^backend\/apps\/identity\/src\/smoke-account\//,
+      reason: 'the smoke account, which moves to its own Nx project',
+    },
+  ];
+  /** What a service's `src/` holds besides its four root files (ADR 0051). */
+  static APP_FOLDERS = new Set([
+    'entrypoints',
+    'shared',
+    'modules',
+    '__tests__',
+  ]);
+  /** What a module holds besides its module file, its config sections and its index (ADR 0051). */
+  static MODULE_FOLDERS = new Set([
+    'domain',
+    'application',
+    'adapters',
+    'handlers',
+    '__tests__',
+  ]);
+  static MODULE_ROOT_FILE = /^(index|[\w-]+\.module|[\w-]+\.config)\.ts$/;
+  static HANDLER_FOLDERS = new Set([
+    'http',
+    'internal',
+    'events',
+    'jobs',
+    '__tests__',
+  ]);
+  static APPLICATION_FOLDERS = new Set([
+    'use-cases',
+    'queries',
+    'sagas',
+    '__tests__',
+  ]);
+  /** Every exported class of a source, abstract or not. */
+  static EXPORTED_CLASS =
+    /^export\s+(?:default\s+)?(?:abstract\s+)?class\s+(\w+)/gm;
   static LOOSE_EXPORTED_FUNCTION =
     /^export\s+(async\s+)?function\s+\w+|^export\s+const\s+\w+\s*(:[^=]+)?=\s*(async\s+)?(\([^)]*\)|\w+)\s*=>/m;
 
@@ -189,6 +230,114 @@ class BackendStructureCheck {
     if (file.endsWith('.ts')) this.checkNestBoundary(file);
     if (file.endsWith('.ts') && !BackendStructureCheck.TEST_FILE.test(file))
       this.checkSource(file);
+    if (file.endsWith('.ts')) this.checkServiceLayout(file);
+    if (
+      file.endsWith('.ts') &&
+      /^backend\/apps\//.test(file) &&
+      !/\/(__tests__|e2e|migrations)\//.test(file)
+    )
+      this.checkClassFileName(file);
+  }
+
+  /**
+   * The folders of a service and of its modules (ADR 0051): four root files and `entrypoints/`, `shared/` and
+   * `modules/` in `src/`; `domain/`, `application/`, `adapters/` and `handlers/` in a module, with fixed sub-folders
+   * for `handlers/` and `application/`.
+   */
+  checkServiceLayout(file) {
+    const match = BackendStructureCheck.APP_SOURCE.exec(file);
+    if (!match) return;
+    const [, service, rest] = match;
+    const parts = rest.split('/');
+    if (parts.length === 1) {
+      const allowed = [
+        `${service}.service.ts`,
+        `${service}-service.module.ts`,
+        `${service}.config.ts`,
+        `${service}.settings.ts`,
+      ];
+      if (!allowed.includes(parts[0])) {
+        this.add(
+          file,
+          `src/ of a service holds only ${allowed.join(', ')} and the entrypoints/, shared/ and modules/ folders (ADR 0051)`,
+        );
+      }
+      return;
+    }
+    if (
+      !BackendStructureCheck.APP_FOLDERS.has(parts[0]) &&
+      !BackendStructureCheck.LAYOUT_EXCEPTIONS.some(({ pattern }) =>
+        pattern.test(file),
+      )
+    ) {
+      this.add(
+        file,
+        `src/${parts[0]}/ is not a service folder: use entrypoints/, shared/ or modules/<module>/ (ADR 0051)`,
+      );
+      return;
+    }
+    if (parts[0] !== 'modules' || parts.length < 3) return;
+    const [, , layer, sub] = parts;
+    if (parts.length === 3) {
+      if (!BackendStructureCheck.MODULE_ROOT_FILE.test(layer)) {
+        this.add(
+          file,
+          'a module root holds only its *.module.ts, its *.config.ts sections and index.ts (ADR 0051)',
+        );
+      }
+      return;
+    }
+    if (!BackendStructureCheck.MODULE_FOLDERS.has(layer)) {
+      this.add(
+        file,
+        `${layer}/ is not a module layer: use domain/, application/, adapters/ or handlers/ (ADR 0051)`,
+      );
+      return;
+    }
+    if (
+      layer === 'handlers' &&
+      (parts.length === 4 || !BackendStructureCheck.HANDLER_FOLDERS.has(sub))
+    ) {
+      this.add(
+        file,
+        'a handler lives in handlers/http, handlers/internal, handlers/events or handlers/jobs (ADR 0051)',
+      );
+    }
+    if (
+      layer === 'application' &&
+      parts.length > 4 &&
+      !BackendStructureCheck.APPLICATION_FOLDERS.has(sub)
+    ) {
+      this.add(
+        file,
+        `application/${sub}/ is not an application folder: use use-cases/, queries/ or sagas/<saga>/ (ADR 0051)`,
+      );
+    }
+  }
+
+  /**
+   * One public class per file, and the file is that class in kebab case: without dashes, dots and case, the file
+   * name and the class name are the same word (`TypeOrmTaskRepository` in `typeorm-task.repository.ts`).
+   */
+  checkClassFileName(file) {
+    const name = file.split('/').pop();
+    if (name === 'index.ts') return;
+    const text = readFileSync(join(this.root, file), 'utf8');
+    const classes = [
+      ...text.matchAll(BackendStructureCheck.EXPORTED_CLASS),
+    ].map((match) => match[1]);
+    if (classes.length === 0) return;
+    if (classes.length > 1) {
+      this.add(file, `one public class per file, found ${classes.join(', ')}`);
+      return;
+    }
+    const word = (value) => value.toLowerCase().replace(/[-._]/g, '');
+    if (word(name.replace(/\.ts$/, '')) !== word(classes[0])) {
+      this.add(
+        file,
+        `the file is named after its class: ${classes[0]} goes in a file whose name reads ${classes[0]} in kebab case`,
+      );
+    }
   }
 
   /**
@@ -284,7 +433,7 @@ class BackendStructureCheck {
       if (outerIndexes.length > 0) {
         this.add(
           file,
-          `domain/ imports a module index that exports application or infrastructure code: ${outerIndexes.join(', ')}`,
+          `domain/ imports a module index that exports application, adapter or handler code: ${outerIndexes.join(', ')}`,
         );
       }
       if (
@@ -293,7 +442,7 @@ class BackendStructureCheck {
       ) {
         this.add(
           file,
-          'domain/ does not depend on application/, infrastructure/ or presentation/',
+          'domain/ does not depend on application/, adapters/ or handlers/',
         );
       }
     }
@@ -301,10 +450,7 @@ class BackendStructureCheck {
       /\/application\//.test(file) &&
       BackendStructureCheck.OUTER_LAYER.test(text)
     ) {
-      this.add(
-        file,
-        'application/ does not depend on infrastructure/ or presentation/',
-      );
+      this.add(file, 'application/ does not depend on adapters/ or handlers/');
     }
     if (/\/application\//.test(file)) {
       const nest = this.packagesOf(text).filter(
@@ -324,7 +470,8 @@ class BackendStructureCheck {
     }
     const allowsFunctions =
       /\/(utils|__tests__|migrations)\//.test(file) ||
-      /(index|\.config|main|worker|migrate|instrumentation)\.ts$/.test(file) ||
+      /(index|\.config)\.ts$/.test(file) ||
+      /\/src\/entrypoints\//.test(file) ||
       BackendStructureCheck.FUNCTION_EXCEPTIONS.some((e) =>
         e.pattern.test(file),
       );
@@ -340,8 +487,8 @@ class BackendStructureCheck {
   }
 
   /**
-   * The relative imports of a source that name a module `index` re-exporting `application/`, `infrastructure/` or
-   * `presentation/` code. The index is read whole from the working tree.
+   * The relative imports of a source that name a module `index` re-exporting `application/`, `adapters/` or
+   * `handlers/` code. The index is read whole from the working tree.
    */
   outerLayerIndexes(file, text) {
     return [...text.matchAll(BackendStructureCheck.MODULE_REFERENCE)]

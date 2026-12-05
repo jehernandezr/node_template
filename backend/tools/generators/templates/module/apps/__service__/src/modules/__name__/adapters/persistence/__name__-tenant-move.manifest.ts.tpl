@@ -1,0 +1,13 @@
+import {
+  TenantMoveManifest,
+  type TenantMoveTable,
+} from '@platform/tenant-move';
+
+/** The __name__ shard tables that travel with a tenant, parents before children. */
+export class __Name__TenantMoveManifest extends TenantMoveManifest {
+  private static readonly TABLES: readonly TenantMoveTable[] = [];
+
+  override tables(): readonly TenantMoveTable[] {
+    return __Name__TenantMoveManifest.TABLES;
+  }
+}

@@ -7,7 +7,7 @@ import {
   TestIds,
   TotpCodes,
 } from '../../../__tests__/utils/index.js';
-import { ChallengeStore } from '../domain/challenge-store.js';
+import { ChallengeStore } from '../domain/ports/challenge-store.js';
 
 const runtime = new ContainerRuntime(process.env);
 

@@ -49,7 +49,8 @@ class CompositionFiles {
     /\/nest\//,
     /selector\.ts$/,
     /factory\.ts$/,
-    /\/(main|worker|lambda|migrate|seed|tenant-move)\.ts$/,
+    /\/src\/entrypoints\/[\w-]+\.ts$/,
+    /\/tools\/[^/]+\/src\/main\.ts$/,
   ];
 
   /**
@@ -266,7 +267,7 @@ class NoOwnTestServerRule {
 }
 
 /**
- * Rejects a module `index.ts` that re-exports a Nest module: the module's Nest classes go through `module.ts`, so
+ * Rejects a module `index.ts` that re-exports a Nest module: the module's Nest class lives in `<module>.module.ts`, so
  * loading a facade never loads a module graph.
  */
 class NoModuleInIndexRule {
@@ -278,7 +279,7 @@ class NoModuleInIndexRule {
     schema: [],
     messages: {
       module:
-        '`index.ts` exports facades and types only: export the Nest module from `module.ts`.',
+        '`index.ts` exports facades and types only: import the Nest module from `<module>.module.ts`.',
     },
   };
 
@@ -442,14 +443,14 @@ class NoBareIntervalRule {
 
 /**
  * Rejects a raw SQL call (`query` or `createQueryBuilder` on a manager, runner or data source) outside the persistence
- * adapters of an app (`infrastructure/persistence`), the migrations, the tests and the platform libraries. A raw query
+ * adapters of an app (`adapters/persistence`), the migrations, the tests and the platform libraries. A raw query
  * sees whatever tenant the transaction bound last, so it belongs next to the repositories that bind it.
  */
 class NoRawQueryRule {
   static METHODS = new Set(['query', 'createQueryBuilder']);
   static ALLOWED = [
     /\/libs\/platform\//,
-    /\/infrastructure\/persistence\//,
+    /\/adapters\/persistence\//,
     /\/migrations\//,
     /\.migration\.ts$/,
     /\/__tests__\//,
@@ -461,7 +462,7 @@ class NoRawQueryRule {
       type: 'problem',
       schema: [],
       messages: {
-        raw: '`{{method}}` runs raw SQL outside `infrastructure/persistence`: move it into a repository or persistence adapter there.',
+        raw: '`{{method}}` runs raw SQL outside `adapters/persistence`: move it into a repository or persistence adapter there.',
       },
     };
   }

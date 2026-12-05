@@ -10,26 +10,26 @@ import type {
 import type { PendingPurpose } from '../../../shared/enums/pending-purpose.enum.js';
 import type { PendingAuthentication } from '../../../shared/types/pending-authentication.type.js';
 import type { UserRef } from '../../../shared/types/user-ref.type.js';
-import { PendingAuthenticationStore } from '../domain/pending-authentication-store.js';
-import { StepUp } from './step-up.use-case.js';
-import { VerifyMfa } from './verify-mfa.use-case.js';
-import { ChallengeStore } from '../domain/challenge-store.js';
-import { MfaFactorRepository } from '../domain/mfa-factor-repository.js';
-import { SecretBox } from '../domain/secret-box.js';
+import { PendingAuthenticationStore } from '../domain/ports/pending-authentication-store.js';
+import { StepUpUseCase } from './use-cases/step-up.use-case.js';
+import { VerifyMfaUseCase } from './use-cases/verify-mfa.use-case.js';
+import { ChallengeStore } from '../domain/ports/challenge-store.js';
+import { MfaFactorRepository } from '../domain/ports/mfa-factor-repository.js';
+import { SecretBox } from '../domain/ports/secret-box.js';
 import type { StartPendingInput } from '../domain/start-pending-input.js';
 import { MfaFacade } from './mfa.facade.js';
-import { StartPendingMfa } from './start-pending-mfa.use-case.js';
+import { StartPendingMfaUseCase } from './use-cases/start-pending-mfa.use-case.js';
 import { UserFailureCap } from './user-failure-cap.js';
 
 /** `MfaFacade` inside the process. */
 @Injectable()
 export class LocalMfaFacade extends MfaFacade {
   constructor(
-    private readonly start: StartPendingMfa,
+    private readonly start: StartPendingMfaUseCase,
     private readonly challenges: ChallengeStore,
     private readonly pendings: PendingAuthenticationStore,
-    private readonly verify: VerifyMfa,
-    private readonly stepUp: StepUp,
+    private readonly verify: VerifyMfaUseCase,
+    private readonly stepUp: StepUpUseCase,
     private readonly factors: MfaFactorRepository,
     private readonly scopes: ShardScopes,
     private readonly transactions: TransactionManager,

@@ -1,0 +1,69 @@
+import { Module } from '@nestjs/common';
+import { ValkeyUsageCounterStore } from '@platform/adapters-valkey';
+import { ValkeyMeteringModule } from '@platform/adapters-valkey/nest';
+import { identityContract } from '@contracts/identity';
+import { FlagsModule } from '@platform/flags/nest';
+import { HttpModule } from '@platform/http/nest';
+import { MeteringModule } from '@platform/metering/nest';
+import { QuotasModule } from '@platform/quotas/nest';
+import { IdentityAuthModule } from './shared/auth/identity-auth.module.js';
+import { IdentityEphemeralModule } from './shared/ephemeral/identity-ephemeral.module.js';
+import { IdentitySecurityModule } from './shared/security/identity-security.module.js';
+import { IDENTITY_ERROR_CATALOGS } from './shared/constants/identity-error-catalogs.constants.js';
+import { IdentitySignInModule } from './shared/sign-in/identity-sign-in.module.js';
+import { SmokeAccountModule } from './smoke-account/smoke-account.module.js';
+import { AccessModule } from './modules/access/access.module.js';
+import { AlertsModule } from './modules/alerts/alerts.module.js';
+import { ApiKeysModule } from './modules/api-keys/api-keys.module.js';
+import { AuthenticationModule } from './modules/authentication/authentication.module.js';
+import { DevicesModule } from './modules/devices/devices.module.js';
+import { InvitationsModule } from './modules/invitations/invitations.module.js';
+import { MfaModule } from './modules/mfa/mfa.module.js';
+import { PasskeysModule } from './modules/passkeys/passkeys.module.js';
+import { PasswordsModule } from './modules/passwords/passwords.module.js';
+import { SagasModule } from './modules/sagas/sagas.module.js';
+import { SessionsModule } from './modules/sessions/sessions.module.js';
+import { TenantMovesModule } from './modules/tenant-moves/tenant-moves.module.js';
+import { TenantsModule } from './modules/tenants/tenants.module.js';
+import { TokensModule } from './modules/tokens/tokens.module.js';
+import { UsersModule } from './modules/users/users.module.js';
+// generated:modules:imports
+
+/** Root module of identity: users, credentials, sessions, tenants, access and their internal operations over the platform runtime. */
+@Module({
+  imports: [
+    IdentityAuthModule,
+    IdentitySignInModule,
+    IdentitySecurityModule,
+    IdentityEphemeralModule,
+    FlagsModule.forRoot(),
+    HttpModule.forRoot({
+      contract: identityContract,
+      catalogs: IDENTITY_ERROR_CATALOGS,
+    }),
+    ValkeyMeteringModule,
+    MeteringModule.forRoot({
+      service: identityContract.service,
+      counters: ValkeyUsageCounterStore,
+    }),
+    QuotasModule,
+    SagasModule,
+    UsersModule,
+    PasswordsModule,
+    AuthenticationModule,
+    DevicesModule,
+    MfaModule,
+    PasskeysModule,
+    SessionsModule,
+    TokensModule,
+    TenantsModule,
+    AccessModule,
+    InvitationsModule,
+    ApiKeysModule,
+    AlertsModule,
+    TenantMovesModule,
+    SmokeAccountModule,
+    // generated:modules
+  ],
+})
+export class IdentityServiceModule {}

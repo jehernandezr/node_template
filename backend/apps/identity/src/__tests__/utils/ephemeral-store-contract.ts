@@ -1,5 +1,5 @@
 import type { FixedClock } from '@platform/kernel/test-utils';
-import type { EphemeralStore } from '../../ephemeral/ephemeral-store.js';
+import type { EphemeralStore } from '../../shared/ephemeral/ephemeral-store.js';
 
 /** A freshly created `EphemeralStore` and, if the adapter allows it, how to advance time. */
 export interface EphemeralStoreFixture {

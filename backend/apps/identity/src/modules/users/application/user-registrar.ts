@@ -3,15 +3,15 @@ import { Injectable } from '@nestjs/common';
 import { UserRegisteredEvent } from '@contracts/identity';
 import { Clock, IdGenerator, TransactionManager } from '@platform/kernel';
 import { MessageBus } from '@platform/messaging';
-import { IdentitySettings } from '../../../config/identity-settings.js';
+import { IdentitySettings } from '../../../identity.settings.js';
 import { normalizeEmail } from '../../../shared/utils/email-normalization.js';
 import type { UserRef } from '../../../shared/types/user-ref.type.js';
 import { PasswordsFacade } from '../../passwords/index.js';
-import { EmailFingerprinter } from '../domain/email-fingerprinter.js';
+import { EmailFingerprinter } from '../domain/ports/email-fingerprinter.js';
 import { LookupStatus } from '../domain/lookup-status.enum.js';
 import type { RegisterUserInput } from '../domain/register-user-input.js';
-import { UserDirectory } from '../domain/user-directory.js';
-import { UserRepository } from '../domain/user.repository.js';
+import { UserDirectory } from '../domain/ports/user-directory.js';
+import { UserRepository } from '../domain/ports/user.repository.js';
 import { User } from '../domain/user.js';
 
 /**

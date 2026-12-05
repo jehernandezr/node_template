@@ -1,8 +1,8 @@
 import { ShardScopes } from '@platform/persistence';
 import { Injectable } from '@nestjs/common';
 import { UsageMetric } from '@contracts/billing';
-import { MemberRoster } from '../domain/member-roster.js';
-import { UsageLedger, type UsageLevel } from '../domain/usage-ledger.js';
+import { MemberRoster } from '../domain/ports/member-roster.js';
+import { UsageLedger, type UsageLevel } from '../domain/ports/usage-ledger.js';
 import { UsageFacade } from './usage.facade.js';
 
 /**

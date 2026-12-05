@@ -7,22 +7,29 @@ import {
   SignedInternalHttp,
   type ServiceDefinition,
 } from '@platform/service';
-import { AppModule } from './app.module.js';
+import { TasksServiceModule } from './tasks-service.module.js';
 import { TASKS_CALLEES } from './shared/constants/tasks-callees.constants.js';
-import { tasksConfigSchema, type TasksConfig } from './config/tasks.config.js';
-import { tasksShardMigrations } from './database/shard-migrations.js';
+import { tasksConfigSchema, type TasksConfig } from './tasks.config.js';
+import { TasksModule } from './modules/tasks/tasks.module.js';
 import { TASKS_ERROR_CATALOGS } from './shared/constants/tasks-error-catalogs.constants.js';
+// generated:modules:imports
 
 /** tasks definition consumed by `ServiceBootstrap`, `ServiceMigrator` and the tests. */
 export const tasksService: ServiceDefinition<TasksConfig> = {
   name: tasksContract.service,
   configSchema: tasksConfigSchema,
-  rootModule: AppModule,
+  rootModule: TasksServiceModule,
   contract: tasksContract,
   peerContracts: [identityContract, billingContract],
   migrations: {
     catalog: { entities: [], migrations: [] },
-    shard: { entities: [], migrations: tasksShardMigrations },
+    shard: {
+      entities: [],
+      migrations: [
+        ...TasksModule.shardMigrations,
+        // generated:modules
+      ],
+    },
   },
   sharding: { defaultKey: ShardKey.Tenant, requireScope: true },
   internalApi: {

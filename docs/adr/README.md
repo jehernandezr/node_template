@@ -31,7 +31,7 @@ Numbers are not reused. File names use kebab-case and are in English.
 | 0008   | [Orchestrated sagas with a persistent log](0008-orchestrated-sagas-persistent-log.md)                                 | Amended by ADR 0031                      |
 | 0009   | [RDS PostgreSQL with an in-house persistence layer](0009-rds-postgresql-in-house-persistence-layer.md)                | Superseded by ADR 0024                   |
 | 0010   | [Logical sharding by groups and residency by region](0010-logical-sharding-region-residency.md)                       | Amended by ADR 0023, 0024, 0032 and 0042 |
-| 0011   | [Real time with Socket.IO and SSE](0011-real-time-socketio-sse.md)                                                    | Amended by ADR 0028, 0034 and 0045       |
+| 0011   | [Real time with Socket.IO and SSE](0011-real-time-socketio-sse.md)                                                    | Amended by ADR 0028, 0034, 0045 and 0051 |
 | 0012   | [Flutter front with shells and microfrontends](0012-front-flutter-shells-microfrontends.md)                           | Accepted                                 |
 | 0013   | [AI module with ports and Claude by default](0013-ai-module-ports-claude.md)                                          | Accepted, not built                      |
 | 0014   | [Agreements and signed documents](0014-agreements-signed-documents.md)                                                | Accepted, not built                      |
@@ -48,26 +48,27 @@ Numbers are not reused. File names use kebab-case and are in English.
 | 0025   | [NestJS layer per sub-entry point and ports as abstract classes](0025-nestjs-layer-per-sub-entry-abstract-ports.md)   | Amended by ADR 0044                      |
 | 0026   | [Scheduled jobs: ScheduledJob, JobLock and @platform/scheduling](0026-scheduled-jobs-scheduledjob-joblock.md)         | Amended by ADR 0039 and 0044             |
 | 0027   | [Screen patterns and shared front tests](0027-front-screen-patterns-and-tests.md)                                     | Amended by ADR 0038                      |
-| 0028   | [Real time over one stream per user](0028-real-time-one-stream-per-user.md)                                           | Amended by ADR 0045                      |
+| 0028   | [Real time over one stream per user](0028-real-time-one-stream-per-user.md)                                           | Amended by ADR 0045 and 0051             |
 | 0029   | [Cross-tenant maintenance with RLS and per-shard search](0029-cross-tenant-maintenance-search-per-shard.md)           | Accepted                                 |
 | 0030   | [Identity email through notifications](0030-identity-email-through-notifications.md)                                  | Amended by ADR 0040                      |
 | 0031   | [Reports, billing and identity sagas](0031-reports-billing-identity-sagas.md)                                         | Amended by ADR 0036                      |
 | 0032   | [Moving tenants and regions](0032-tenant-moves-and-regions.md)                                                        | Amended by ADR 0041 and 0042             |
-| 0033   | [Service and module generators, and OpenAPI from the contracts](0033-generators-and-openapi.md)                       | Accepted                                 |
+| 0033   | [Service and module generators, and OpenAPI from the contracts](0033-generators-and-openapi.md)                       | Amended by ADR 0051                      |
 | 0034   | [Live front repositories, SSE and region in the client](0034-live-front-repositories-sse-region.md)                   | Accepted                                 |
 | 0035   | [End-to-end flow of the platform](0035-end-to-end-platform-flow.md)                                                   | Accepted                                 |
 | 0036   | [Identity security: factors, access and lifecycle](0036-identity-security-factors-access-lifecycle.md)                | Accepted                                 |
 | 0037   | [Composition, shared platform pieces and domain events](0037-composition-shared-platform-pieces-and-domain-events.md) | Accepted                                 |
 | 0038   | [Comment and documentation rules enforced by lint](0038-comment-and-documentation-rules-enforced-by-lint.md)          | Accepted                                 |
-| 0039   | [Runtime matrix per service](0039-runtime-matrix-per-service.md)                                                      | Accepted                                 |
+| 0039   | [Runtime matrix per service](0039-runtime-matrix-per-service.md)                                                      | Amended by ADR 0051                      |
 | 0040   | [Internal routing and authentication per runtime](0040-internal-routing-and-authentication.md)                        | Accepted                                 |
 | 0041   | [Secrets inventory and database credentials](0041-secrets-and-database-credentials.md)                                | Accepted                                 |
 | 0042   | [Region and catalog model for F12](0042-region-and-catalog-model.md)                                                  | Amended by ADR 0050                      |
 | 0043   | [Deploy, migrations and rollback](0043-deploy-migrations-and-rollback.md)                                             | Amended by ADR 0050                      |
 | 0044   | [Valkey failure policy](0044-valkey-failure-policy.md)                                                                | Accepted                                 |
-| 0045   | [Edge, domains and real time](0045-edge-domains-and-real-time.md)                                                     | Accepted                                 |
+| 0045   | [Edge, domains and real time](0045-edge-domains-and-real-time.md)                                                     | Amended by ADR 0051                      |
 | 0046   | [Providers per environment and telemetry in AWS](0046-providers-and-telemetry-per-environment.md)                     | Accepted                                 |
 | 0047   | [Shared test servers, rule guards and impact review](0047-shared-test-servers-rule-guards-and-impact-review.md)       | Accepted                                 |
 | 0048   | [Service name forms](0048-service-name-forms.md)                                                                      | Accepted                                 |
 | 0049   | [AWS emulator stack and simulated deploy](0049-aws-emulator-stack-and-simulated-deploy.md)                            | Amended by ADR 0050                      |
 | 0050   | [Real-deploy readiness after the simulated deploy](0050-real-deploy-readiness-after-the-simulated-deploy.md)          | Accepted                                 |
+| 0051   | [Service and module layout](0051-service-and-module-layout.md)                                                        | Accepted                                 |

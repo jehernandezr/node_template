@@ -1,4 +1,4 @@
-import { SubscriptionMaintenance } from '../../modules/subscriptions/domain/subscription-maintenance.js';
+import { SubscriptionMaintenance } from '../../modules/subscriptions/domain/ports/subscription-maintenance.js';
 import type { InMemorySubscriptions } from './in-memory-subscriptions.js';
 
 /** `SubscriptionMaintenance` over the one tenant whose subscription the in-memory repository keeps. */

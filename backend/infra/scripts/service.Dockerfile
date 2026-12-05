@@ -28,4 +28,4 @@ COPY --from=dependencies /deploy/node_modules ./node_modules
 COPY --chmod=0444 backend/infra/terraform/modules/rds-postgres/lambda/db_bootstrap/rds-ca-bundle.pem ./rds-ca-bundle.pem
 COPY backend/dist/${SERVICE}/ ./
 USER node
-CMD ["node", "main.mjs"]
+CMD ["node", "http.mjs"]

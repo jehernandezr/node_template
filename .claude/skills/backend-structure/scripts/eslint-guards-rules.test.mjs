@@ -107,7 +107,8 @@ describe('guards/no-new-collaborator', () => {
       'backend/apps/tasks/src/modules/tasks/tasks.module.ts',
       'backend/libs/platform/x/src/nest/x.providers.ts',
       'backend/libs/platform/x/src/x-store-selector.ts',
-      'backend/apps/tasks/src/main.ts',
+      'backend/apps/tasks/src/entrypoints/http.ts',
+      'backend/tools/contracts-export/src/main.ts',
     ]) {
       assert.deepEqual(
         harness.reported(file, 'const a = new TaskRepository();\n'),
@@ -186,13 +187,13 @@ describe('guards/no-module-in-index', () => {
     assert.deepEqual(
       harness.reported(
         INDEX,
-        "export { PushModule } from './presentation/push.module.js';\nexport * from './presentation/other.module.js';\n",
+        "export { PushModule } from './push.module.js';\nexport * from './other.module.js';\n",
       ),
       ['guards/no-module-in-index', 'guards/no-module-in-index'],
     );
   });
 
-  it('accepts facades and types in index.ts and Nest modules in module.ts', () => {
+  it('accepts facades and types in index.ts and the Nest module in its own file', () => {
     assert.deepEqual(
       harness.reported(
         INDEX,
@@ -202,8 +203,8 @@ describe('guards/no-module-in-index', () => {
     );
     assert.deepEqual(
       harness.reported(
-        'backend/apps/notifications/src/modules/push/module.ts',
-        "export { PushModule } from './presentation/push.module.js';\n",
+        'backend/apps/notifications/src/modules/push/push.module.ts',
+        "export { PushCoreModule } from './push-core.module.js';\n",
       ),
       [],
     );
@@ -214,10 +215,10 @@ describe('guards/no-raw-query', () => {
   const SQL =
     "await manager.query('SELECT 1');\nmanager.createQueryBuilder().select();\n";
 
-  it('rejects raw SQL in application code and in an infrastructure adapter outside persistence', () => {
+  it('rejects raw SQL in application code and in an adapter outside persistence', () => {
     for (const file of [
       CORE,
-      'backend/apps/reports/src/modules/projections/infrastructure/report-tenants.ts',
+      'backend/apps/reports/src/modules/projections/adapters/internal-api/report-tenants.ts',
     ]) {
       assert.deepEqual(harness.reported(file, SQL), [
         'guards/no-raw-query',
@@ -228,8 +229,8 @@ describe('guards/no-raw-query', () => {
 
   it('accepts raw SQL in persistence adapters, migrations, tests and the platform libraries', () => {
     for (const file of [
-      'backend/apps/tasks/src/modules/tasks/infrastructure/persistence/typeorm-task-maintenance.ts',
-      'backend/apps/tasks/src/modules/tasks/infrastructure/persistence/migrations/1796000100000-CreateTasks.ts',
+      'backend/apps/tasks/src/modules/tasks/adapters/persistence/typeorm-task-maintenance.ts',
+      'backend/apps/tasks/src/modules/tasks/adapters/persistence/migrations/1796000100000-CreateTasks.ts',
       'backend/tools/platform-smoke/src/orders/create-smoke-orders.migration.ts',
       'backend/apps/tasks/src/__tests__/tasks-app.int-spec.ts',
       'backend/libs/platform/persistence/src/tenant-write-fence.ts',

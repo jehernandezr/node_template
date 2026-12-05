@@ -8,13 +8,13 @@ import {
   type AuthMethodReference,
 } from '@contracts/identity';
 import { Clock, TransactionManager } from '@platform/kernel';
-import { SecretHasher } from '../../../security/secret-hasher.js';
+import { SecretHasher } from '../../../shared/security/secret-hasher.js';
 import { IdentityError } from '../../../shared/errors/identity.error.js';
 import type { PendingAuthentication } from '../../../shared/types/pending-authentication.type.js';
 import { SecurityAlerts } from '../../alerts/index.js';
-import { ChallengeStore } from '../domain/challenge-store.js';
-import { MfaFactorRepository } from '../domain/mfa-factor-repository.js';
-import { SecretBox } from '../domain/secret-box.js';
+import { ChallengeStore } from '../domain/ports/challenge-store.js';
+import { MfaFactorRepository } from '../domain/ports/mfa-factor-repository.js';
+import { SecretBox } from '../domain/ports/secret-box.js';
 import { TotpAlgorithm } from './totp-algorithm.js';
 import { MfaMethodCatalog } from './mfa-method-catalog.js';
 import { UserFailureCap } from './user-failure-cap.js';

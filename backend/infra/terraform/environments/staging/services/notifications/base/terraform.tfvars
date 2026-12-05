@@ -22,7 +22,6 @@ environment_variables = {
   NOTIFICATIONS_PUSH_SENDER          = "none"
   NOTIFICATIONS_FROM_ADDRESS         = "no-reply@staging.example.com"
   NOTIFICATIONS_INBOX_RETENTION_DAYS = "90"
-  REALTIME_HOST                      = "service"
   REALTIME_TRANSPORTS                = "sse,socketio"
   REALTIME_AUTH                      = "bearer"
 }

@@ -1,4 +1,4 @@
-import type { UsageLevel } from '../domain/usage-ledger.js';
+import type { UsageLevel } from '../domain/ports/usage-ledger.js';
 
 /** Reads the usage levels of a tenant for entitlements and invoicing. */
 export abstract class UsageFacade {

@@ -6,14 +6,14 @@ import type {
 } from '@contracts/identity';
 import type { Actor } from '@platform/auth';
 import type { UserRef } from '../../../shared/types/user-ref.type.js';
-import { MemberTombstones } from '../domain/member-tombstones.js';
+import { MemberTombstones } from '../domain/ports/member-tombstones.js';
 import type { UserTenant } from '../domain/user-tenant.js';
 import { AccessFacade } from './access.facade.js';
-import { RefreshTenantAccess } from './refresh-tenant-access.use-case.js';
+import { RefreshTenantAccessUseCase } from './use-cases/refresh-tenant-access.use-case.js';
 import { AccessResolver } from './access-resolver.js';
 import { AccessVersionPublisher } from './access-version-publisher.js';
 import { GrantCeiling } from './grant-ceiling.js';
-import { ManageMembers } from './manage-members.use-case.js';
+import { ManageMembersUseCase } from './use-cases/manage-members.use-case.js';
 import { TenantAccessSetup } from './tenant-access-setup.js';
 
 /** `AccessFacade` inside the process. */
@@ -23,8 +23,8 @@ export class LocalAccessFacade extends AccessFacade {
     private readonly resolver: AccessResolver,
     private readonly setup: TenantAccessSetup,
     private readonly ceiling: GrantCeiling,
-    private readonly refresh: RefreshTenantAccess,
-    private readonly members: ManageMembers,
+    private readonly refresh: RefreshTenantAccessUseCase,
+    private readonly members: ManageMembersUseCase,
     private readonly versions: AccessVersionPublisher,
     private readonly tombstones: MemberTombstones,
   ) {

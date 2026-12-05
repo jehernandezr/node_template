@@ -11,6 +11,7 @@ import {
   type TenantMoveSettings,
 } from '../config/tenant-move.config.js';
 import { ManifestTenantDataPresence } from '../directory/manifest-tenant-data-presence.js';
+import { MergedTenantMoveManifest } from '../manifest/merged-tenant-move-manifest.js';
 import { TenantDataPresence } from '../directory/tenant-data-presence.js';
 import { TenantDirectoryEntries } from '../directory/tenant-directory-entries.js';
 import { TenantShardGroups } from '../directory/tenant-shard-groups.js';
@@ -51,7 +52,7 @@ export class TenantDirectoryModule {
           provide: TenantDataPresence,
           useFactory: (directory: DirectoryStore, sources: ShardDataSources) =>
             new ManifestTenantDataPresence(
-              new options.manifest(),
+              new MergedTenantMoveManifest(options.manifests),
               directory,
               sources,
             ),

@@ -1,4 +1,4 @@
-import { SubscriptionRepository } from '../../modules/subscriptions/domain/subscription.repository.js';
+import { SubscriptionRepository } from '../../modules/subscriptions/domain/ports/subscription.repository.js';
 import { Subscription } from '../../modules/subscriptions/domain/subscription.js';
 
 /** The subscription of one tenant kept in memory, stored as snapshots so a write is only seen once saved. */

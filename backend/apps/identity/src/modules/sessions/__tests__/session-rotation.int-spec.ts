@@ -14,7 +14,7 @@ import {
   ShardedUsers,
   type SessionTokensBody,
 } from '../../../__tests__/utils/index.js';
-import { RevokeSessions } from '../application/revoke-sessions.use-case.js';
+import { RevokeSessionsUseCase } from '../application/use-cases/revoke-sessions.use-case.js';
 import { SessionToken } from '../domain/session-token.js';
 
 const runtime = new ContainerRuntime(process.env);
@@ -236,7 +236,7 @@ runtime.describeIfAvailable(
     it('publishes the revocation of every session of a user with the tenant of origin, so the consumers that require a placed tenant accept it', async () => {
       const outcomes = await Promise.all(
         (await openSessionInEachShard('all')).map(async ([shard, session]) => {
-          await app.get(RevokeSessions).execute({
+          await app.get(RevokeSessionsUseCase).execute({
             user: {
               userId: session.ref.userId,
               homeTenantId: session.ref.homeTenantId,

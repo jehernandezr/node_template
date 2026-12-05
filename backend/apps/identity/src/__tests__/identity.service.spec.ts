@@ -8,7 +8,7 @@ import {
 import { Secret } from '@platform/config';
 import { InternalApiSignerKind } from '@platform/internal-api';
 import { ServiceDefinitionValidator } from '@platform/service';
-import { identityConfigSchema } from '../config/identity.config.js';
+import { identityConfigSchema } from '../identity.config.js';
 import { identityService } from '../identity.service.js';
 import { IdentityTestEnvironment, StaticAppConfig } from './utils/index.js';
 

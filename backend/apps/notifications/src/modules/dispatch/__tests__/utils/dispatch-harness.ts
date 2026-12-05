@@ -7,13 +7,14 @@ import {
 } from '@platform/messaging/test-utils';
 import { UnroutedShardScopes } from '@platform/persistence/test-utils';
 import { ChannelDeliverer } from '../../application/channel-deliverer.js';
-import type { NotifyCommand } from '../../application/notify-command.js';
-import { EraseUserDeliveries } from '../../application/erase-user-deliveries.use-case.js';
+import type { NotifyCommand } from '../../application/use-cases/notify.command.js';
+import { EraseUserDeliveriesUseCase } from '../../application/use-cases/erase-user-deliveries.use-case.js';
 import { LocalDispatchFacade } from '../../application/local-dispatch.facade.js';
-import { NotifyUser } from '../../application/notify-user.use-case.js';
-import { RetryDeliveriesJob } from '../../application/retry-deliveries.job.js';
+import { NotifyUserUseCase } from '../../application/use-cases/notify-user.use-case.js';
+import { RetryDeliveriesJob } from '../../handlers/jobs/retry-deliveries.job.js';
+import { RetryDeliveriesUseCase } from '../../application/use-cases/retry-deliveries.use-case.js';
 import { DeliveryStatus } from '../../domain/delivery.js';
-import { FailedDeliveries } from '../../domain/failed-deliveries.js';
+import { FailedDeliveries } from '../../domain/ports/failed-deliveries.js';
 import type { Delivery } from '../../domain/delivery.js';
 import {
   FixedPreferences,
@@ -46,7 +47,7 @@ class InMemoryFailedDeliveries extends FailedDeliveries {
   }
 }
 
-/** `NotifyUser` and its retry job over fakes, with deterministic clock and ids. */
+/** `NotifyUserUseCase` and its retry job over fakes, with deterministic clock and ids. */
 export class DispatchHarness {
   static readonly TENANT = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a01';
   static readonly ANA: UserRef = {
@@ -76,7 +77,7 @@ export class DispatchHarness {
     this.push,
     this.clock,
   );
-  readonly notifyUser = new NotifyUser(
+  readonly notifyUser = new NotifyUserUseCase(
     this.recipients,
     this.preferences,
     this.inbox,
@@ -90,16 +91,18 @@ export class DispatchHarness {
   );
   readonly facade = new LocalDispatchFacade(
     this.notifyUser,
-    new EraseUserDeliveries(this.deliveries, this.shard),
+    new EraseUserDeliveriesUseCase(this.deliveries, this.shard),
   );
   readonly retry = new RetryDeliveriesJob(
-    new InMemoryFailedDeliveries(this.deliveries),
-    this.recipients,
-    this.deliverer,
-    this.deliveries,
-    this.shard,
-    this.clock,
-    this.logger,
+    new RetryDeliveriesUseCase(
+      new InMemoryFailedDeliveries(this.deliveries),
+      this.recipients,
+      this.deliverer,
+      this.deliveries,
+      this.shard,
+      this.clock,
+      this.logger,
+    ),
   );
 
   command(overrides: Partial<NotifyCommand> = {}): NotifyCommand {

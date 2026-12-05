@@ -9,7 +9,7 @@ import {
 import type { RunningService } from '@platform/service/nest';
 import { identityService } from '../../identity.service.js';
 import { MemoryIdentityMailer } from '../../modules/alerts/index.js';
-import { SeedRegionTenants } from '../../modules/tenants/index.js';
+import { SeedRegionTenantsUseCase } from '../../modules/tenants/index.js';
 import type { IdentityEntry } from './identity-entry.js';
 import { IdentityTestServers } from './identity-test-servers.js';
 import { PeerServicesStub } from './peer-services-stub.js';
@@ -39,7 +39,7 @@ export class IdentityTestApp implements IdentityEntry {
   /** Starts the databases, the peer stubs and identity, and seeds the region's tenants. */
   async start(overrides: ConfigEnv = {}): Promise<void> {
     await this.app.start(overrides);
-    await this.get(SeedRegionTenants).execute();
+    await this.get(SeedRegionTenantsUseCase).execute();
   }
 
   /** Stops identity, the peer stubs and the databases. */

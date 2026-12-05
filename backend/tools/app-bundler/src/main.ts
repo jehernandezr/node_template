@@ -1,27 +1,34 @@
+import { existsSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
 import { AppBundler } from './app-bundler.js';
 import { DecoratorMetadataPlugin } from './decorator-metadata-plugin.js';
 
-const USAGE =
-  'Usage: app-bundler <project> <project-folder> [--entry=src/other-entry.ts ...]';
-const DEFAULT_ENTRY = 'src/main.ts';
-const ENTRY_FLAG = '--entry=';
+const USAGE = 'Usage: app-bundler <project> <project-folder>';
+const ENTRYPOINTS = 'src/entrypoints';
+const NOT_AN_ENTRY = 'instrumentation.ts';
 
 async function main(args: readonly string[]): Promise<number> {
-  const [projectName, projectRoot, ...flags] = args;
+  const [projectName, projectRoot] = args;
   if (!projectName || !projectRoot) {
     console.error(USAGE);
     return 2;
   }
-  const extraEntries = flags
-    .filter((flag) => flag.startsWith(ENTRY_FLAG))
-    .map((flag) => flag.slice(ENTRY_FLAG.length));
+  const folder = join(process.cwd(), projectRoot, ENTRYPOINTS);
+  if (!existsSync(folder)) {
+    console.error(`${projectRoot} has no ${ENTRYPOINTS} folder (ADR 0051)`);
+    return 2;
+  }
+  const entryPoints = readdirSync(folder)
+    .filter((file) => file.endsWith('.ts') && file !== NOT_AN_ENTRY)
+    .map((file) => `${ENTRYPOINTS}/${file}`);
   const bundler = new AppBundler(process.cwd(), [
     new DecoratorMetadataPlugin().toPlugin(),
   ]);
   const outdir = await bundler.bundle({
     projectName,
     projectRoot,
-    entryPoints: [DEFAULT_ENTRY, ...extraEntries],
+    entryPoints,
+    outbase: ENTRYPOINTS,
   });
   console.log(`Bundled ${projectName} into ${outdir}`);
   return 0;

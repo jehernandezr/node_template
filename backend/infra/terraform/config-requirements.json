@@ -178,7 +178,6 @@
       "OTEL_SDK_DISABLED": "optional",
       "OTEL_TRACES_SAMPLER_ARG": "optional",
       "PROBLEM_TYPE_BASE_URL": "optional",
-      "REALTIME_HOST": "optional",
       "REGIONS": "optional",
       "SERVICE_NAME": "required",
       "SERVICE_REGION": "optional",

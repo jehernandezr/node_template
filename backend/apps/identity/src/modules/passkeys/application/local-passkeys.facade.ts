@@ -2,10 +2,8 @@ import { ShardScopes } from '@platform/persistence';
 import { Injectable } from '@nestjs/common';
 import { TransactionManager } from '@platform/kernel';
 import type { UserRef } from '../../../shared/types/user-ref.type.js';
-import {
-  PasskeyDirectory,
-  PasskeyRepository,
-} from '../domain/passkey-store.js';
+import { PasskeyDirectory } from '../domain/ports/passkey-directory.js';
+import { PasskeyRepository } from '../domain/ports/passkey.repository.js';
 import { PasskeyCeremony } from './passkey-ceremony.js';
 import { PasskeysFacade } from './passkeys.facade.js';
 

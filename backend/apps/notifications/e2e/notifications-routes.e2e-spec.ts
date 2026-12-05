@@ -11,7 +11,7 @@ import type { RouteDefinition } from '@contracts/platform';
 import { ContainerRuntime } from '@platform/kernel/test-utils';
 import { Eventually } from '@platform/messaging/test-utils';
 import { SocketTestClient } from '@platform/realtime/test-utils';
-import { NotificationsStreamEndpoints } from '../src/modules/realtime/presentation/notifications-realtime.module.js';
+import { NotificationsStreamEndpoints } from '../src/modules/realtime/notifications-realtime.module.js';
 import { NotificationsTestApp } from '../src/__tests__/utils/index.js';
 
 const ANA = {

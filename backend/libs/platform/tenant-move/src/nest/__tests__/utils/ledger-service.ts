@@ -122,12 +122,12 @@ export class LedgerCredits {
   imports: [
     TenantMoveModule.forFeature({
       operations: LedgerTenantMoveOperations,
-      manifest: LedgerManifest,
+      manifests: [new LedgerManifest()],
     }),
     TenantDirectoryModule.forFeature({
       service: ledgerContract.service,
       operations: LedgerTenantDirectoryOperations,
-      manifest: LedgerManifest,
+      manifests: [new LedgerManifest()],
     }),
   ],
   providers: [LedgerOpenings, LedgerCredits],

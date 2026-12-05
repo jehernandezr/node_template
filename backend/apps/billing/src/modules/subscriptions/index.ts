@@ -1,5 +1,4 @@
 export { SubscriptionsFacade } from './application/subscriptions.facade.js';
-export { SubscriptionViews } from './application/subscription-views.js';
 export type {
   ClosedSubscriptionPeriod,
   CurrentSubscription,

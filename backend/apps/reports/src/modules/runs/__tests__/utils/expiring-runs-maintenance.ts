@@ -2,7 +2,7 @@ import {
   ReportRunMaintenance,
   type StalledRun,
   type TenantRun,
-} from '../../domain/report-run-maintenance.js';
+} from '../../domain/ports/report-run-maintenance.js';
 import type { InMemoryResults } from './in-memory-results.js';
 
 /** Maintenance whose runs expire once, and which finds again those whose result is still stored. */

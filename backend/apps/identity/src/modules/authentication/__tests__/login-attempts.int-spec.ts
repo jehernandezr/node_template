@@ -5,8 +5,8 @@ import {
   ShardedUsers,
 } from '../../../__tests__/utils/index.js';
 import { DataSource } from 'typeorm';
-import { RotateLoginAttemptPartitionsJob } from '../application/rotate-login-attempt-partitions.job.js';
-import { LoginAttemptPartitions } from '../infrastructure/persistence/login-attempt-partitions.js';
+import { RotateLoginAttemptPartitionsJob } from '../handlers/jobs/rotate-login-attempt-partitions.job.js';
+import { LoginAttemptPartitions } from '../adapters/persistence/login-attempt-partitions.js';
 
 const runtime = new ContainerRuntime(process.env);
 

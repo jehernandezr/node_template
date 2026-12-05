@@ -49,13 +49,13 @@
       "reason": "vendored third-party packages"
     },
     {
-      "pattern": "backend/apps/identity/src/modules/passwords/infrastructure/known-breached-passwords.ts",
+      "pattern": "backend/apps/identity/src/modules/passwords/adapters/bloom/known-breached-passwords.ts",
       "reason": "breached passwords in the languages of the users"
     }
   ],
   "lines": [
     {
-      "file": "backend/apps/identity/src/ephemeral/valkey-ephemeral-store.ts",
+      "file": "backend/apps/identity/src/shared/ephemeral/valkey-ephemeral-store.ts",
       "text": "redis.call('DEL', KEYS[1])",
       "reason": "Redis DEL command"
     },

@@ -2,7 +2,8 @@
 name: backend-observability-config
 description: 'Backend configuration with zod, logging, traces, metrics, health and timeouts. Use it when adding an environment variable, a log, a metric or a health check.'
 paths:
-  - 'backend/**/config/**'
+  - 'backend/**/*.config.ts'
+  - 'backend/**/*.settings.ts'
   - 'backend/libs/platform/config/**'
   - 'backend/libs/platform/observability/**'
   - 'backend/.env.example'
@@ -17,7 +18,7 @@ References: ADR 0004 (OpenTelemetry and OpenObserve), ADR 0003 (the `traceId` is
 - Every environment variable is declared in a zod schema in `@platform/config`, with a type, a sensible default and a description. It is validated once at startup: if it is missing or invalid, the process does not start and the message says which variable failed and why, without printing a secret's value. <!-- id: backend-observability-config.1 -->
 - The result is a typed, immutable object that gets injected (`AppConfig`). Nobody reads `process.env` outside `@platform/config`. <!-- id: backend-observability-config.2 -->
 - Code outside `@platform/config` never reads `NODE_ENV`: it is `production` in every deployed environment. What depends on the environment reads `DEPLOY_ENVIRONMENT` from `ServiceConfig`. <!-- id: backend-observability-config.28 -->
-- A library reads its section with `ConfigModule.forFeature(section)` and its token. A service reads its own schema through a `RootSettings<T>` subclass in its `config/` folder (`BillingSettings`); use cases and adapters inject that class, never `AppConfig.root<X>()`. <!-- id: backend-observability-config.3 -->
+- A library reads its section with `ConfigModule.forFeature(section)` and its token. A service reads its own schema through a `RootSettings<T>` subclass in `src/<service>.settings.ts` (`BillingSettings`); use cases and adapters inject that class, never `AppConfig.root<X>()`. <!-- id: backend-observability-config.3 -->
 - Configuration is grouped by topic (`database`, `messaging`, `auth`), not a flat list. Numbers carry their unit in the name (`timeoutMs`, `ttlSeconds`). <!-- id: backend-observability-config.4 -->
 - Values that depend on the environment (URLs, pool sizes) come from the environment. Business rules are not configuration: they are code. <!-- id: backend-observability-config.5 -->
 - Changing a behavior option at runtime (log level) goes through a feature flag, not a restart. <!-- id: backend-observability-config.6 -->

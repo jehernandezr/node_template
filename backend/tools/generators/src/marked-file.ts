@@ -1,7 +1,7 @@
 import { GeneratorError, GeneratorErrorReason } from './generator-error.js';
 
 /**
- * A file with `// generated:<name>` markers: new lines are inserted right before the marker, with its
+ * A file with `// generated:<name>` markers: new lines are inserted right before each marker of a name, with its
  * same indentation, so the marker stays ready for the next one.
  */
 export class MarkedFile {
@@ -13,27 +13,38 @@ export class MarkedFile {
   ) {}
 
   /**
-   * Inserts a line before a generator marker.
+   * Inserts a line before each generator marker with the given name.
    * @param marker Marker comment text.
    * @param line Line to insert.
    * @returns The same file, to chain edits.
    * @throws GeneratorError `MissingMarker` if the file does not have the marker.
    */
   insertBefore(marker: string, line: string): this {
-    const lines = this.text.split('\n');
     const tag = `${MarkedFile.PREFIX}${marker}`;
-    const index = lines.findIndex((candidate) => candidate.trim() === tag);
-    const found = lines[index];
-    if (found === undefined) {
+    const lines = this.text.split('\n');
+    const edited = lines.flatMap((candidate) =>
+      candidate.trim() === tag
+        ? [`${MarkedFile.indentOf(candidate)}${line}`, candidate]
+        : [candidate],
+    );
+    if (edited.length === lines.length) {
       throw new GeneratorError(
         GeneratorErrorReason.MissingMarker,
         `${this.path} does not have the marker "${tag}"`,
       );
     }
-    const indent = found.slice(0, found.length - found.trimStart().length);
-    lines.splice(index, 0, `${indent}${line}`);
-    this.text = lines.join('\n');
+    this.text = edited.join('\n');
     return this;
+  }
+
+  /**
+   * Tells whether the file has a generator marker with the given name.
+   * @param marker Marker comment text.
+   * @returns Whether some line is that marker.
+   */
+  has(marker: string): boolean {
+    const tag = `${MarkedFile.PREFIX}${marker}`;
+    return this.text.split('\n').some((line) => line.trim() === tag);
   }
 
   /**
@@ -42,5 +53,9 @@ export class MarkedFile {
    */
   content(): string {
     return this.text;
+  }
+
+  private static indentOf(line: string): string {
+    return line.slice(0, line.length - line.trimStart().length);
   }
 }

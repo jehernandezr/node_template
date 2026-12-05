@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { SessionTokens } from '@contracts/identity';
-import { SecretGenerator } from '../../../security/secret-generator.js';
-import { SecretHasher } from '../../../security/secret-hasher.js';
+import { SecretGenerator } from '../../../shared/security/secret-generator.js';
+import { SecretHasher } from '../../../shared/security/secret-hasher.js';
 import { TokensFacade } from '../../tokens/index.js';
 import { SessionToken } from '../domain/session-token.js';
 import { Session, type SessionState } from '../domain/session.js';

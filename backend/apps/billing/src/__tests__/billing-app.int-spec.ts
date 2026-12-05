@@ -43,15 +43,15 @@ import {
 import { TenantStatus } from '@platform/sharding';
 import { TenantDirectoryRehearsal } from '@platform/tenant-move/test-utils';
 import { TenantMoveErrorCode } from '@platform/tenant-move';
-import { CloseInvoicePeriodsJob } from '../modules/invoices/application/close-invoice-periods.job.js';
-import { IssueInvoice } from '../modules/invoices/application/issue-invoice.use-case.js';
-import { SettleInvoice } from '../modules/invoices/application/settle-invoice.use-case.js';
+import { CloseInvoicePeriodsJob } from '../modules/invoices/handlers/jobs/close-invoice-periods.job.js';
+import { IssueInvoiceUseCase } from '../modules/invoices/application/use-cases/issue-invoice.use-case.js';
+import { SettleInvoiceUseCase } from '../modules/invoices/application/use-cases/settle-invoice.use-case.js';
 import { RendezvousInvoiceRepository } from '../modules/invoices/__tests__/utils/index.js';
-import { InvoiceRepository } from '../modules/invoices/domain/invoice.repository.js';
+import { InvoiceRepository } from '../modules/invoices/domain/ports/invoice.repository.js';
 import { SubscriptionsFacade } from '../modules/subscriptions/index.js';
-import { ChangePlan } from '../modules/subscriptions/application/change-plan.use-case.js';
-import { SubscriptionRepository } from '../modules/subscriptions/domain/subscription.repository.js';
-import { AdvanceDunningJob } from '../modules/subscriptions/application/advance-dunning.job.js';
+import { ChangePlanUseCase } from '../modules/subscriptions/application/use-cases/change-plan.use-case.js';
+import { SubscriptionRepository } from '../modules/subscriptions/domain/ports/subscription.repository.js';
+import { AdvanceDunningJob } from '../modules/subscriptions/handlers/jobs/advance-dunning.job.js';
 import { BillingTestApp } from './utils/index.js';
 
 const OWNER = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9b01';
@@ -317,7 +317,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
       );
       await locked;
 
-      const change = app.get(ChangePlan).execute(TENANT_B, pro);
+      const change = app.get(ChangePlanUseCase).execute(TENANT_B, pro);
       await new Promise((resolve) => setTimeout(resolve, 500));
       release();
       await settlement;
@@ -364,7 +364,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
         failedAt: new Date().toISOString(),
       });
       const next = await app
-        .get(IssueInvoice)
+        .get(IssueInvoiceUseCase)
         .execute(TENANT_A, new Date().toISOString().slice(0, 10));
       await app.internal().invoke(MarkInvoiceFailedOperation, {
         tenantId: TENANT_A,
@@ -503,7 +503,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
           `UPDATE subscriptions SET period_start = ${TODAY_UTC} - 40, period_end = ${TODAY_UTC} - 10`,
         );
         const uncharged = await app
-          .get(IssueInvoice)
+          .get(IssueInvoiceUseCase)
           .execute(TENANT_C, new Date().toISOString().slice(0, 10));
         const attemptsOf = () =>
           app.rowsOf<{ count: string }>(
@@ -567,7 +567,9 @@ new ContainerRuntime(process.env).describeIfAvailable(
       it('stops collecting once its run is past the deadline, so another replica can take over', async () => {
         await open(TENANT_F);
         await issueOverdue(TENANT_F, 40);
-        const issued = await app.get(IssueInvoice).execute(TENANT_F, today());
+        const issued = await app
+          .get(IssueInvoiceUseCase)
+          .execute(TENANT_F, today());
 
         await expect(
           app.get(CloseInvoicePeriodsJob).run(JobContexts.aborted()),
@@ -633,7 +635,9 @@ new ContainerRuntime(process.env).describeIfAvailable(
       it('refuses a payment for an amount other than the total and keeps the reference of each charge once', async () => {
         await open(TENANT_G);
         await issueOverdue(TENANT_G, 40);
-        const issued = await app.get(IssueInvoice).execute(TENANT_G, today());
+        const issued = await app
+          .get(IssueInvoiceUseCase)
+          .execute(TENANT_G, today());
         const paid = {
           tenantId: TENANT_G,
           invoiceId: String(issued?.id),
@@ -692,7 +696,8 @@ new ContainerRuntime(process.env).describeIfAvailable(
       it('reactivates a suspended tenant when its failed invoices are paid at the same time', async () => {
         await open(TENANT_E);
         await issueOverdue(TENANT_E, 100);
-        const issue = () => app.get(IssueInvoice).execute(TENANT_E, today());
+        const issue = () =>
+          app.get(IssueInvoiceUseCase).execute(TENANT_E, today());
         const owed = [await issue(), await issue(), await issue()];
         await Promise.all(
           owed.map((invoice) =>
@@ -730,7 +735,8 @@ new ContainerRuntime(process.env).describeIfAvailable(
 
       it('lets two concurrent payments of a suspended tenant read its failed invoices one at a time, so the last one reactivates it', async () => {
         await issueOverdue(TENANT_E, 100);
-        const issue = () => app.get(IssueInvoice).execute(TENANT_E, today());
+        const issue = () =>
+          app.get(IssueInvoiceUseCase).execute(TENANT_E, today());
         const owed = [await issue(), await issue()];
         for (const invoice of owed) {
           await app.internal().invoke(MarkInvoiceFailedOperation, {
@@ -748,7 +754,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
           2,
           1_000,
         );
-        const settle = new SettleInvoice(
+        const settle = new SettleInvoiceUseCase(
           rendezvous,
           app.get(SubscriptionsFacade),
           app.get(MessageBus),
@@ -770,7 +776,9 @@ new ContainerRuntime(process.env).describeIfAvailable(
 
       it('starts a new period on the day a tenant pays its way out of months of suspension, so those months are never invoiced', async () => {
         await issueOverdue(TENANT_G, 40);
-        const owed = await app.get(IssueInvoice).execute(TENANT_G, today());
+        const owed = await app
+          .get(IssueInvoiceUseCase)
+          .execute(TENANT_G, today());
         await app.internal().invoke(MarkInvoiceFailedOperation, {
           tenantId: TENANT_G,
           invoiceId: String(owed?.id),
@@ -816,7 +824,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
       describe('a notice of the provider about an attempt it already reported', () => {
         const issueToH = async () => {
           await issueOverdue(TENANT_H, 40);
-          return app.get(IssueInvoice).execute(TENANT_H, today());
+          return app.get(IssueInvoiceUseCase).execute(TENANT_H, today());
         };
         const failuresOf = (invoiceId: string) =>
           app.rowsOf<{ failed_attempts: number }>(
@@ -873,7 +881,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
             `UPDATE payment_attempts SET status = 'declined', reason = 'card_declined' WHERE invoice_id = '${invoiceId}'`,
           );
           await app
-            .get(SettleInvoice)
+            .get(SettleInvoiceUseCase)
             .failed(TENANT_H, invoiceId, new Date(), 1);
 
           await app.internal().invoke(MarkInvoiceFailedOperation, {

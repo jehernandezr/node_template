@@ -24,16 +24,16 @@ import { TenantStatus } from '@platform/sharding';
 import { TenantDirectoryRehearsal } from '@platform/tenant-move/test-utils';
 import { TenantMoveErrorCode } from '@platform/tenant-move';
 import { SseTestClient } from '@platform/realtime/test-utils';
-import { RetryDeliveriesJob } from '../modules/dispatch/application/retry-deliveries.job.js';
+import { RetryDeliveriesJob } from '../modules/dispatch/handlers/jobs/retry-deliveries.job.js';
 import { DeliveryStatus } from '../modules/dispatch/domain/delivery.js';
-import { DeliveryRepository } from '../modules/dispatch/domain/delivery.repository.js';
-import { SendEmail } from '../modules/email/application/send-email.use-case.js';
+import { DeliveryRepository } from '../modules/dispatch/domain/ports/delivery.repository.js';
+import { SendEmailUseCase } from '../modules/email/application/use-cases/send-email.use-case.js';
 import {
   EmailLedger,
   EmailReservationKind,
   EmailStatus,
-} from '../modules/email/domain/email-ledger.js';
-import { PurgeReadNotificationsJob } from '../modules/inbox/application/purge-read-notifications.job.js';
+} from '../modules/email/domain/ports/email-ledger.js';
+import { PurgeReadNotificationsJob } from '../modules/inbox/handlers/jobs/purge-read-notifications.job.js';
 import { NotificationsTestApp } from './utils/index.js';
 
 const ANA = {
@@ -471,8 +471,8 @@ new ContainerRuntime(process.env).describeIfAvailable(
       });
       const stale = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f81';
       const fresh = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f82';
-      await ledger.reserve(entry(stale), SendEmail.ABANDONED_AFTER_MS);
-      await ledger.reserve(entry(fresh), SendEmail.ABANDONED_AFTER_MS);
+      await ledger.reserve(entry(stale), SendEmailUseCase.ABANDONED_AFTER_MS);
+      await ledger.reserve(entry(fresh), SendEmailUseCase.ABANDONED_AFTER_MS);
       await app.servers
         .catalog()
         .query(
@@ -481,11 +481,11 @@ new ContainerRuntime(process.env).describeIfAvailable(
 
       const retaken = await ledger.reserve(
         entry(stale),
-        SendEmail.ABANDONED_AFTER_MS,
+        SendEmailUseCase.ABANDONED_AFTER_MS,
       );
       const inFlight = await ledger.reserve(
         entry(fresh),
-        SendEmail.ABANDONED_AFTER_MS,
+        SendEmailUseCase.ABANDONED_AFTER_MS,
       );
 
       expect(retaken).toEqual({ kind: EmailReservationKind.Reserved });

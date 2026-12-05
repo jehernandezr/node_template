@@ -2,7 +2,7 @@ import {
   PaymentProvider,
   type PaymentResult,
   type ProviderCharge,
-} from '../../modules/payments/domain/payment-provider.js';
+} from '../../modules/payments/domain/ports/payment-provider.js';
 import { PaymentStatus } from '../../modules/payments/domain/payment-status.enum.js';
 
 /** Provider that approves everything and, like a real one, charges only once per idempotency key. */

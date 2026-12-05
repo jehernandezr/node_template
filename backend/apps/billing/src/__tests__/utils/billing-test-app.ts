@@ -10,7 +10,7 @@ import {
 } from '@platform/service/test-utils';
 import { SchedulingMode } from '@platform/scheduling';
 import { billingService } from '../../billing.service.js';
-import { SeedPlans } from '../../modules/plans/index.js';
+import { SeedPlansUseCase } from '../../modules/plans/application/use-cases/seed-plans.use-case.js';
 import { FakePaymentOutcome } from '../../shared/enums/fake-payment-outcome.enum.js';
 
 /**
@@ -58,7 +58,7 @@ export class BillingTestApp {
   /** Starts the databases, identity and billing, and seeds the plan catalog. */
   async start(): Promise<void> {
     await this.app.start();
-    await this.get(SeedPlans).execute();
+    await this.get(SeedPlansUseCase).execute();
   }
 
   /** Stops billing, identity and the databases. */

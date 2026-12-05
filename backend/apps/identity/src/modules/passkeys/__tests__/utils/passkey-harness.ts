@@ -17,18 +17,18 @@ import {
   type SoftwareAuthenticator,
   StaticAppConfig,
 } from '../../../../__tests__/utils/index.js';
-import { IdentitySettings } from '../../../../config/identity-settings.js';
-import { SecretGenerator } from '../../../../security/secret-generator.js';
+import { IdentitySettings } from '../../../../identity.settings.js';
+import { SecretGenerator } from '../../../../shared/security/secret-generator.js';
 import type { PendingPurpose } from '../../../../shared/enums/pending-purpose.enum.js';
-import { DeploymentRegion } from '../../../../sign-in/deployment-region.js';
+import { DeploymentRegion } from '../../../../shared/sign-in/deployment-region.js';
 import { InMemoryDevicesFacade } from '../../../devices/__tests__/utils/index.js';
 import { InMemoryMfaFacade } from '../../../mfa/__tests__/utils/index.js';
 import { InMemorySessionsFacade } from '../../../sessions/__tests__/utils/index.js';
 import { InMemoryUsersFacade } from '../../../users/__tests__/utils/index.js';
-import { PasskeyAuthentication } from '../../application/passkey-authentication.use-case.js';
+import { PasskeyAuthenticationUseCase } from '../../application/use-cases/passkey-authentication.use-case.js';
 import { PasskeyCeremony } from '../../application/passkey-ceremony.js';
-import { EphemeralWebAuthnChallengeStore } from '../../infrastructure/ephemeral-webauthn-challenge-store.js';
-import { SimpleWebAuthnVerifier } from '../../infrastructure/simple-webauthn-verifier.js';
+import { EphemeralWebAuthnChallengeStore } from '../../adapters/ephemeral/ephemeral-webauthn-challenge-store.js';
+import { SimpleWebAuthnVerifier } from '../../adapters/webauthn/simple-webauthn-verifier.js';
 import {
   InMemoryPasskeyDirectory,
   InMemoryPasskeyRepository,
@@ -72,7 +72,7 @@ export class PasskeyHarness {
     this.ids,
     this.clock,
   );
-  readonly authentication = new PasskeyAuthentication(
+  readonly authentication = new PasskeyAuthenticationUseCase(
     this.ceremony,
     this.directory,
     this.webauthn,

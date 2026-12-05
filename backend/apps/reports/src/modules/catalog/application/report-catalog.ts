@@ -1,10 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import { ReportsErrorCode, type ReportType } from '@contracts/reports';
 import { ReportsError } from '../../../shared/errors/reports.error.js';
-import { InvoicesSummaryReport } from './definitions/invoices-summary.report.js';
-import { NotificationsDeliveryReport } from './definitions/notifications-delivery.report.js';
-import { TasksActivityReport } from './definitions/tasks-activity.report.js';
-import { TasksByStatusReport } from './definitions/tasks-by-status.report.js';
+import { InvoicesSummaryReport } from './invoices-summary.report.js';
+import { NotificationsDeliveryReport } from './notifications-delivery.report.js';
+import { TasksActivityReport } from './tasks-activity.report.js';
+import { TasksByStatusReport } from './tasks-by-status.report.js';
 import type { ReportDefinition } from './report-definition.js';
 import { ReportDefinitionRegistry } from './report-definition-registry.js';
 

@@ -41,23 +41,53 @@ class ForkedBaseline {
    * @returns {string | undefined} Its text, or `undefined` without a base or without the file there.
    */
   forkedText() {
+    const fork = ForkedBaseline.forkPoint();
+    if (fork === undefined) return undefined;
+    try {
+      return ForkedBaseline.git(['show', `${fork}:${this.file}`]);
+    } catch {
+      return undefined;
+    }
+  }
+
+  /**
+   * The files the branch moved since the fork point, so a moved file keeps its baseline entry.
+   * @returns {Map<string, string>} The path before the move of each moved file, keyed by its path now.
+   */
+  renames() {
+    const fork = ForkedBaseline.forkPoint();
+    if (fork === undefined) return new Map();
+    return new Map(
+      ForkedBaseline.git(['diff', '-M', '--name-status', fork, 'HEAD'])
+        .split('\n')
+        .map((line) => line.split('\t'))
+        .filter(([status]) => status?.startsWith('R'))
+        .map(([, from, to]) => [to, from]),
+    );
+  }
+
+  /**
+   * The commit where the branch forked from `main`.
+   * @returns {string | undefined} Its hash, or `undefined` when git finds no base.
+   */
+  static forkPoint() {
     for (const base of ForkedBaseline.BASES) {
       try {
-        const fork = execFileSync('git', ['merge-base', 'HEAD', base], {
-          cwd: ROOT,
-          encoding: 'utf8',
-          stdio: ['ignore', 'pipe', 'ignore'],
-        }).trim();
-        return execFileSync('git', ['show', `${fork}:${this.file}`], {
-          cwd: ROOT,
-          encoding: 'utf8',
-          stdio: ['ignore', 'pipe', 'ignore'],
-        });
+        return ForkedBaseline.git(['merge-base', 'HEAD', base]).trim();
       } catch {
         continue;
       }
     }
     return undefined;
+  }
+
+  static git(args) {
+    return execFileSync('git', args, {
+      cwd: ROOT,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+      maxBuffer: 64 * 1024 * 1024,
+    });
   }
 }
 
@@ -88,13 +118,16 @@ describe('baselines only go down against the fork point', () => {
     );
   });
 
-  it('never adds a file to the lint baseline', (t) => {
+  it('never adds a file to the lint baseline, and a moved file keeps its entry', (t) => {
     const baseline = new ForkedBaseline('backend/eslint.baseline.json');
     const forked = baseline.forked();
     if (forked === undefined) return t.skip('no fork point with a baseline');
+    const renames = baseline.renames();
+    const before = (file) =>
+      renames.get(`backend/${file}`)?.replace(/^backend\//, '') ?? file;
     const added = Object.entries(baseline.current()).flatMap(([rule, files]) =>
       files
-        .filter((file) => !(forked[rule] ?? []).includes(file))
+        .filter((file) => !(forked[rule] ?? []).includes(before(file)))
         .map((file) => `${rule}: ${file}`),
     );
     assert.deepEqual(added, []);

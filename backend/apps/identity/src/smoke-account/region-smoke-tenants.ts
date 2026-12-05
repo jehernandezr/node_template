@@ -1,11 +1,11 @@
 import { Injectable } from '@nestjs/common';
-import { SeedRegionTenants } from '../modules/tenants/index.js';
+import { SeedRegionTenantsUseCase } from '../modules/tenants/index.js';
 import { SmokeTenants } from './smoke-tenants.js';
 
 /** `SmokeTenants` through the region seed of the tenants module. */
 @Injectable()
 export class RegionSmokeTenants extends SmokeTenants {
-  constructor(private readonly region: SeedRegionTenants) {
+  constructor(private readonly region: SeedRegionTenantsUseCase) {
     super();
   }
 
