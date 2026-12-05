@@ -20,7 +20,7 @@ import { ContainerRuntime } from '@platform/kernel/test-utils';
 import { DispatchOutcome, MessageDispatcher } from '@platform/messaging';
 import { EnvelopeBuilder } from '@platform/messaging/test-utils';
 import { TenantDirectoryFollowers } from '../modules/tenants/index.js';
-import { StartAccountDeletion } from '../modules/users/application/start-account-deletion.use-case.js';
+import { StartAccountDeletionUseCase } from '../modules/users/application/use-cases/start-account-deletion.use-case.js';
 import {
   IdentityJourney,
   IdentityTestApp,
@@ -317,11 +317,11 @@ new ContainerRuntime(process.env).describeIfAvailable('identity sagas', () => {
       .addMember(tenantId, second, [String(owners?.id)]);
     await app.get(TenantAccessSetup).addMember(tenantId, member, []);
     const hold = peers.holdErasureOf(first.userId);
-    const firstDeletion = app.get(StartAccountDeletion).execute(first);
+    const firstDeletion = app.get(StartAccountDeletionUseCase).execute(first);
     await hold.reached;
 
     const secondDeletion = await app
-      .get(StartAccountDeletion)
+      .get(StartAccountDeletionUseCase)
       .execute(second)
       .then(
         () => undefined,

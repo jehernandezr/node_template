@@ -2,8 +2,8 @@ import { Injectable } from '@nestjs/common';
 import type { UserRef } from '../../../shared/types/user-ref.type.js';
 import type { RegisterUserInput } from '../domain/register-user-input.js';
 import type { UserSnapshot } from '../domain/user-snapshot.js';
-import { SetLastTenant } from './set-last-tenant.use-case.js';
-import { UserDirectory } from '../domain/user-directory.js';
+import { SetLastTenantUseCase } from './use-cases/set-last-tenant.use-case.js';
+import { UserDirectory } from '../domain/ports/user-directory.js';
 import { UserReader } from './user-reader.js';
 import { UserRegistrar } from './user-registrar.js';
 import { UsersFacade } from './users.facade.js';
@@ -16,7 +16,7 @@ export class LocalUsersFacade extends UsersFacade {
   constructor(
     private readonly reader: UserReader,
     private readonly registrar: UserRegistrar,
-    private readonly lastTenant: SetLastTenant,
+    private readonly lastTenant: SetLastTenantUseCase,
     private readonly directory: UserDirectory,
   ) {
     super();

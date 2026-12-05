@@ -9,7 +9,7 @@ import { passkeysShardMigrations } from '../modules/passkeys/adapters/persistenc
 import { passwordsShardMigrations } from '../modules/passwords/adapters/persistence/migrations/index.js';
 import { sessionsShardMigrations } from '../modules/sessions/adapters/persistence/migrations/index.js';
 import { tenantsShardMigrations } from '../modules/tenants/infrastructure/persistence/migrations/index.js';
-import { usersShardMigrations } from '../modules/users/infrastructure/persistence/migrations/index.js';
+import { usersShardMigrations } from '../modules/users/adapters/persistence/migrations/index.js';
 // generated:modules:imports
 
 /** Identity shard migrations, in module order. */

@@ -30,7 +30,7 @@ import { TenantsInternalOperations } from './tenants.internal-operations.js';
 import { TenantsCoreModule } from './tenants-core.module.js';
 import { AccessCoreModule } from '../../access/access-core.module.js';
 import { SagasModule } from '../../sagas/sagas.module.js';
-import { UsersCoreModule } from '../../users/module.js';
+import { UsersCoreModule } from '../../users/users-core.module.js';
 
 /**
  * Tenants, slug, shard placement (identity's and the one it records in the other services), saga-based creation and

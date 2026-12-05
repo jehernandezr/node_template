@@ -22,7 +22,7 @@ import { ApiKeysModule } from '../../api-keys/api-keys.module.js';
 import { PasskeysCoreModule } from '../../passkeys/passkeys-core.module.js';
 import { SagasModule } from '../../sagas/sagas.module.js';
 import { TenantsCoreModule } from '../../tenants/module.js';
-import { UsersCoreModule } from '../../users/module.js';
+import { UsersCoreModule } from '../../users/users-core.module.js';
 
 /**
  * Tenant moves: the `MoveTenant` saga, its log, the source cleanup and identity's move

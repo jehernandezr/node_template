@@ -27,7 +27,7 @@ import { DevicesCoreModule } from '../devices/devices-core.module.js';
 import { MfaModule } from '../mfa/mfa.module.js';
 import { PasswordsCoreModule } from '../passwords/passwords-core.module.js';
 import { SessionsModule } from '../sessions/sessions.module.js';
-import { UsersCoreModule } from '../users/module.js';
+import { UsersCoreModule } from '../users/users-core.module.js';
 
 /**
  * Password sign-in, lockout by attempts and account unlock. It exports the lockout to the API keys and to the

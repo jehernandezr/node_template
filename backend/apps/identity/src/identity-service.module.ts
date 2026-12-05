@@ -26,7 +26,7 @@ import { SessionsModule } from './modules/sessions/sessions.module.js';
 import { TenantMovesModule } from './modules/tenant-moves/presentation/tenant-moves.module.js';
 import { TenantsModule } from './modules/tenants/presentation/tenants.module.js';
 import { TokensModule } from './modules/tokens/tokens.module.js';
-import { UsersModule } from './modules/users/presentation/users.module.js';
+import { UsersModule } from './modules/users/users.module.js';
 // generated:modules:imports
 
 /** Root module of identity: users, credentials, sessions, tenants, access and their internal operations over the platform runtime. */

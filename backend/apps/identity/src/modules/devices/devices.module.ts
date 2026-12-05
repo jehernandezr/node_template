@@ -10,7 +10,7 @@ import { AlertsModule } from '../alerts/alerts.module.js';
 import { AuthenticationModule } from '../authentication/authentication.module.js';
 import { MfaModule } from '../mfa/mfa.module.js';
 import { SessionsModule } from '../sessions/sessions.module.js';
-import { UsersCoreModule } from '../users/module.js';
+import { UsersCoreModule } from '../users/users-core.module.js';
 
 /** Devices, their key, their approvals and their push. */
 @Module({

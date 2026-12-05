@@ -29,7 +29,7 @@ import { SagasController } from '../modules/sagas/handlers/http/sagas.controller
 import { SessionsController } from '../modules/sessions/handlers/http/sessions.controller.js';
 import { TenantsController } from '../modules/tenants/presentation/tenants.controller.js';
 import { TokensController } from '../modules/tokens/handlers/http/tokens.controller.js';
-import { UsersController } from '../modules/users/presentation/users.controller.js';
+import { UsersController } from '../modules/users/handlers/http/users.controller.js';
 
 type ControllerClass = abstract new (...args: never[]) => object;
 

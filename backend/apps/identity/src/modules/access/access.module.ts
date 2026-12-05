@@ -11,7 +11,7 @@ import { PermissionVersionsConsumer } from './handlers/events/permission-version
 
 import { AccessCoreModule } from './access-core.module.js';
 import { SessionsModule } from '../sessions/sessions.module.js';
-import { UsersCoreModule } from '../users/module.js';
+import { UsersCoreModule } from '../users/users-core.module.js';
 
 /** Memberships, groups, roles, effective permissions and permission versions. */
 @Module({

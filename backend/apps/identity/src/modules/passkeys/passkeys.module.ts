@@ -7,7 +7,7 @@ import { PasskeysCoreModule } from './passkeys-core.module.js';
 import { DevicesCoreModule } from '../devices/devices-core.module.js';
 import { MfaModule } from '../mfa/mfa.module.js';
 import { SessionsModule } from '../sessions/sessions.module.js';
-import { UsersCoreModule } from '../users/module.js';
+import { UsersCoreModule } from '../users/users-core.module.js';
 
 /** WebAuthn: registration, passwordless sign-in, second factor and step-up. */
 @Module({
