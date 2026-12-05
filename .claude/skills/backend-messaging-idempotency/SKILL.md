@@ -32,7 +32,7 @@ ADR 0007 (typed messaging, CloudEvents), ADR 0008 (sagas), ADR 0023 (idempotency
 
 ## Consuming
 
-- A `presentation/` class with a `@Subscribe(Contract)` method. `MessagingExplorer` registers it in `MessageDispatcher`, which validates envelope and schema; an invalid message goes to the DLQ without retry. <!-- id: backend-messaging-idempotency.12 -->
+- A `handlers/events/` class with a `@Subscribe(Contract)` method. `MessagingExplorer` registers it in `MessageDispatcher`, which validates envelope and schema; an invalid message goes to the DLQ without retry. <!-- id: backend-messaging-idempotency.12 -->
 - `MessageDispatcher` handles idempotency with a claim from the `IdempotencyStore` (`ProcessedMessageStore`), key `(consumer, message id)`: `ClaimState.Acquired`, `InProgress` (left for redelivery) or `Completed` (acknowledged without running). `complete` runs in the handler transaction (`runInContext`); `release` if it fails. The consumer does not record ids by hand. <!-- id: backend-messaging-idempotency.13 -->
 - Service with `requireScope`: `PlatformRuntimeModule` registers `PlacedTenantVerifier` (an envelope without a tenant or with a tenant not placed in the region goes to the DLQ) and `TenantShardDeliveryContext` (opens `ShardScope` and the tenant context around claim, handler and `complete`, without a transaction). Effects and `complete` are not committed together: the consumer must be idempotent by its input. Without shards, `processed_messages` is committed with the effects. <!-- id: backend-messaging-idempotency.14 -->
 - Order is not guaranteed: use the event version or timestamp to discard the stale one. <!-- id: backend-messaging-idempotency.15 -->

@@ -36,7 +36,7 @@ const linesByOrder = Map.groupBy(lines, (line) => line.orderId);
 
 - No `eager` or `lazy`. Loading is requested in the query (`relations` or `join`).
 - Do not `find` the whole entity to read two columns: use `select`.
-- Never return an ORM entity outside `infrastructure/`.
+- Never return an ORM entity outside `adapters/`.
 
 ## Pagination
 

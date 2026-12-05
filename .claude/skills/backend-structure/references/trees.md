@@ -3,17 +3,21 @@
 ## Service by modules and layers
 
 ```
-backend/libs/services/users/src/
-├── index.ts                      # public API: facade, enums, tokens
-├── shared/{enums,constants,types,utils}/
+backend/apps/tasks/src/
+├── tasks.service.ts              # the service definition: name, config, contract, migrations, sharding
+├── tasks-service.module.ts       # the root NestJS module: business and platform modules
+├── tasks.config.ts               # the environment variables of the process
+├── tasks.settings.ts             # the typed settings use cases and adapters inject
+├── entrypoints/                  # http.ts, worker.ts, lambda.ts, migrate.ts, instrumentation.ts
+├── shared/{enums,constants,types,utils}/   # what the root or two or more modules use
 └── modules/
-    └── sign-in/
-        ├── index.ts              # facade and types other modules use
-        ├── module.ts             # the Nest module classes other modules import
-        ├── domain/               # aggregates, value objects, events, errors, ports
-        ├── application/          # use cases, commands, queries, facade
-        ├── infrastructure/       # TypeORM repositories, entities, mappers, clients
-        └── presentation/         # controllers, consumers, zod schemas, *.module.ts
+    └── tasks/
+        ├── tasks.module.ts       # the Nest module; binds each port to its adapter
+        ├── index.ts              # only if another module needs it: the facade
+        ├── domain/               # model, errors; ports/ with the abstract ports
+        ├── application/          # use-cases/ (with their commands), queries/, sagas/<saga>/
+        ├── adapters/             # implementations of the ports: persistence/, search/, email/...
+        └── handlers/             # who calls the module: http/, internal/, events/, jobs/
 ```
 
 ## Platform library with `__tests__`

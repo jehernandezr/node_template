@@ -30,9 +30,9 @@ paths:
 
 Example in `references/examples.md`, section "Layers inside a service".
 
-- Group by business module, not by technical type. Inside the module, by layer. <!-- id: backend-structure.9 -->
-- A module exposes to the rest only what its `index.ts` (facades, types, tokens) and its `module.ts` (the Nest module classes other modules import) export. Everything else is private. `index.ts` never exports a Nest module: loading a facade must not load a module graph. <!-- id: backend-structure.10 -->
-- Dependency direction: `presentation` and `infrastructure` toward `application`, `application` toward `domain`, `domain` toward `@platform/kernel` and `@contracts/*`. `check-structure.mjs` checks it in CI: `domain/` imports no other package, and `application/` takes from NestJS only `Injectable`, and a `domain/` file imports no module `index` that exports application or infrastructure code. <!-- id: backend-structure.11 -->
+- Group by business module, not by technical type. Inside the module, by layer: `domain/`, `application/`, `adapters/` and `handlers/` ([ADR 0051](../../../docs/adr/0051-service-and-module-layout.md)). A service's `src/` holds only `<service>.service.ts`, `<service>-service.module.ts`, `<service>.config.ts`, `<service>.settings.ts`, `entrypoints/`, `shared/` and `modules/`. <!-- id: backend-structure.9 -->
+- A module exposes to the rest only what its `index.ts` (its facade and the types other modules need) and its `<module>.module.ts` (the Nest module class) export. Everything else is private. `index.ts` never exports a Nest module: loading a facade must not load a module graph. <!-- id: backend-structure.10 -->
+- Dependency direction: `handlers` and `adapters` toward `application`, `application` toward `domain`, `domain` toward `@platform/kernel` and `@contracts/*`. An adapter implements a port; a handler (`http/`, `internal/`, `events/`, `jobs/`) calls a use case or a query and decides nothing. `check-structure.mjs` checks it in CI: the folders of a service and of its modules, `domain/` importing no other package, `application/` taking from NestJS only `Injectable`, and a `domain/` file importing no module `index` that exports application, adapter or handler code. <!-- id: backend-structure.11 -->
 
 ## Code folders
 
@@ -44,7 +44,7 @@ Example in `references/examples.md`, section "Code folders".
 ## NestJS only in `src/nest/`
 
 - The core of a library in `libs/platform`, `libs/contracts` and `libs/shared` does not import `@nestjs/*` or another library's sub-entry (`@platform/<lib>/nest`). The wiring lives in `src/nest/`, which exposes the `@platform/<lib>/nest` alias. <!-- id: backend-structure.14 -->
-- The ESLint rule `layout/no-nest-outside-nest-folder` and `check-structure.mjs` check it. Apps and service modules (`presentation/`) use NestJS freely. <!-- id: backend-structure.15 -->
+- The ESLint rule `layout/no-nest-outside-nest-folder` and `check-structure.mjs` check it. Apps (their modules, `handlers/` and `adapters/`) use NestJS freely. <!-- id: backend-structure.15 -->
 
 ## Exported functions
 
@@ -74,8 +74,8 @@ Example in `references/examples.md`, section "Code folders".
 
 ## File names
 
-- kebab-case with a role suffix: `sign-in.use-case.ts`, `user.repository.ts`, `typeorm-user.repository.ts`, `user.entity.ts`, `users.module.ts`, `users.facade.ts`. <!-- id: backend-structure.31 -->
-- One file, one public class. Full role table in `backend-code/references/naming.md`. <!-- id: backend-structure.32 -->
+- kebab-case with a role suffix: `sign-in.use-case.ts`, `user.repository.ts`, `typeorm-user.repository.ts`, `user.entity.ts`, `users.module.ts`, `users.facade.ts`. The file is its class in kebab case: without dashes, dots and case, file and class read the same word (`SignInUseCase`, `TypeOrmUserRepository`). <!-- id: backend-structure.31 -->
+- One file, one public class; `check-structure.mjs` enforces both rules in `backend/apps`. Full role table in `backend-code/references/naming.md`. <!-- id: backend-structure.32 -->
 - No generic `utils.ts` or `helpers.ts` files. If there is logic, it has a business name and is a class. <!-- id: backend-structure.33 -->
 - `index.ts` files only re-export the public API. No logic and no internal barrels that mix layers. <!-- id: backend-structure.34 -->
 - An options file is named `*-options.ts`, such as `claim-keeper-options.ts`. `check-structure.mjs` rejects `*.options.ts`. <!-- id: backend-structure.35 -->
