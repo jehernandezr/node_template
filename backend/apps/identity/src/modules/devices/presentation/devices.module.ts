@@ -6,7 +6,7 @@ import { DevicesController } from './devices.controller.js';
 import { DevicesInternalOperations } from './devices.internal-operations.js';
 
 import { DevicesCoreModule } from './devices-core.module.js';
-import { AlertsModule } from '../../alerts/module.js';
+import { AlertsModule } from '../../alerts/alerts.module.js';
 import { AuthenticationModule } from '../../authentication/module.js';
 import { MfaModule } from '../../mfa/module.js';
 import { SessionsModule } from '../../sessions/module.js';

@@ -1,4 +1,4 @@
-import { IdentityMailerKind } from '../../../../shared/enums/identity-mailer-kind.enum.js';
+import { IdentityMailerKind } from '../../../../../shared/enums/identity-mailer-kind.enum.js';
 import { IdentityMailerSelector } from '../identity-mailer-selector.js';
 import { MemoryIdentityMailer } from '../memory-identity-mailer.js';
 

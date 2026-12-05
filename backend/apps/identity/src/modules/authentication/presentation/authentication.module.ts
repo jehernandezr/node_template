@@ -21,7 +21,7 @@ import { TypeOrmLoginAttemptRepository } from '../infrastructure/persistence/typ
 import { AuthenticationController } from './authentication.controller.js';
 
 import { AccessCoreModule } from '../../access/module.js';
-import { AlertsModule } from '../../alerts/module.js';
+import { AlertsModule } from '../../alerts/alerts.module.js';
 import { DevicesCoreModule } from '../../devices/module.js';
 import { MfaModule } from '../../mfa/module.js';
 import { PasswordsCoreModule } from '../../passwords/module.js';

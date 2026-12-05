@@ -1,12 +1,12 @@
 import { Module } from '@nestjs/common';
-import { IdentitySettings } from '../../../identity.settings.js';
-import { IdentityMailer } from '../domain/identity-mailer.js';
-import { SecurityAlerts } from '../domain/security-alerts.js';
-import { ConsoleIdentityMailer } from '../infrastructure/console-identity-mailer.js';
-import { IdentityMailerSelector } from '../infrastructure/identity-mailer-selector.js';
-import { MemoryIdentityMailer } from '../infrastructure/memory-identity-mailer.js';
-import { NotificationsIdentityMailer } from '../infrastructure/notifications-identity-mailer.js';
-import { OutboxSecurityAlerts } from '../infrastructure/outbox-security-alerts.js';
+import { IdentitySettings } from '../../identity.settings.js';
+import { IdentityMailer } from './domain/ports/identity-mailer.js';
+import { SecurityAlerts } from './domain/ports/security-alerts.js';
+import { ConsoleIdentityMailer } from './adapters/email/console-identity-mailer.js';
+import { IdentityMailerSelector } from './adapters/email/identity-mailer-selector.js';
+import { MemoryIdentityMailer } from './adapters/email/memory-identity-mailer.js';
+import { NotificationsIdentityMailer } from './adapters/email/notifications-identity-mailer.js';
+import { OutboxSecurityAlerts } from './adapters/messaging/outbox-security-alerts.js';
 
 /** Security alerts and transactional email. The mailer is selected with `IDENTITY_MAILER`. */
 @Module({

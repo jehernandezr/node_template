@@ -3,8 +3,8 @@ import { Injectable } from '@nestjs/common';
 import { SecurityAlertRaisedEvent } from '@contracts/identity';
 import { Clock, IdGenerator, TransactionManager } from '@platform/kernel';
 import { MessageBus } from '@platform/messaging';
-import type { SecurityAlert } from '../domain/security-alert.js';
-import { SecurityAlerts } from '../domain/security-alerts.js';
+import type { SecurityAlert } from '../../domain/security-alert.js';
+import { SecurityAlerts } from '../../domain/ports/security-alerts.js';
 
 /**
  * Publishes `identity.security-alert.raised.v1` through the outbox of the user shard. If the caller already has

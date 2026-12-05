@@ -12,7 +12,7 @@ import { TypeOrmInvitationRepository } from '../infrastructure/persistence/typeo
 import { InvitationsController } from './invitations.controller.js';
 
 import { AccessCoreModule } from '../../access/module.js';
-import { AlertsModule } from '../../alerts/module.js';
+import { AlertsModule } from '../../alerts/alerts.module.js';
 import { ApiKeysModule } from '../../api-keys/module.js';
 import { TenantsCoreModule } from '../../tenants/module.js';
 import { UsersCoreModule } from '../../users/module.js';

@@ -14,7 +14,7 @@ import { LoggingPushNotifier } from '../infrastructure/logging-push-notifier.js'
 import { NodeDeviceSignatureVerifier } from '../infrastructure/node-device-signature-verifier.js';
 import { DeviceEntity } from '../infrastructure/persistence/entities/device.entity.js';
 import { TypeOrmDeviceRepository } from '../infrastructure/persistence/typeorm-device.repository.js';
-import { AlertsModule } from '../../alerts/module.js';
+import { AlertsModule } from '../../alerts/alerts.module.js';
 
 /**
  * The part of `Devices` other modules depend on: its facade and what the facade needs, with the repositories and services its entry module also uses.

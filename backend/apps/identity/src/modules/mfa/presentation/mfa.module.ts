@@ -25,7 +25,7 @@ import { TotpFactorEntity } from '../infrastructure/persistence/entities/totp-fa
 import { TypeOrmMfaFactorRepository } from '../infrastructure/persistence/typeorm-mfa-factor.repository.js';
 import { MfaController } from './mfa.controller.js';
 
-import { AlertsModule } from '../../alerts/module.js';
+import { AlertsModule } from '../../alerts/alerts.module.js';
 import { DevicesCoreModule } from '../../devices/module.js';
 import { PasskeysCoreModule } from '../../passkeys/module.js';
 import { SessionsModule } from '../../sessions/module.js';

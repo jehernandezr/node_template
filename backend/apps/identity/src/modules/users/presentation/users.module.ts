@@ -18,7 +18,7 @@ import { UsersInternalOperations } from './users.internal-operations.js';
 
 import { UsersCoreModule } from './users-core.module.js';
 import { AccessCoreModule } from '../../access/module.js';
-import { AlertsModule } from '../../alerts/module.js';
+import { AlertsModule } from '../../alerts/alerts.module.js';
 import { AuthenticationModule } from '../../authentication/module.js';
 import { DevicesCoreModule } from '../../devices/module.js';
 import { InvitationsModule } from '../../invitations/module.js';

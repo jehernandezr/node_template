@@ -13,7 +13,7 @@ import { IDENTITY_ERROR_CATALOGS } from './shared/constants/identity-error-catal
 import { IdentitySignInModule } from './shared/sign-in/identity-sign-in.module.js';
 import { SmokeAccountModule } from './smoke-account/smoke-account.module.js';
 import { AccessModule } from './modules/access/presentation/access.module.js';
-import { AlertsModule } from './modules/alerts/presentation/alerts.module.js';
+import { AlertsModule } from './modules/alerts/alerts.module.js';
 import { ApiKeysModule } from './modules/api-keys/presentation/api-keys.module.js';
 import { AuthenticationModule } from './modules/authentication/presentation/authentication.module.js';
 import { DevicesModule } from './modules/devices/presentation/devices.module.js';

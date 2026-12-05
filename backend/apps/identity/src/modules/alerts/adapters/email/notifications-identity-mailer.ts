@@ -9,10 +9,10 @@ import { InternalClient } from '@platform/internal-api';
 import { IdGenerator } from '@platform/kernel';
 import { LoggerPort } from '@platform/observability';
 import { CallOutcomeKind, type CallOutcome } from '@platform/primitives';
-import { IdentityEmailTemplate } from '../../../shared/enums/identity-email-template.enum.js';
-import { NotificationsUnavailableError } from '../../../shared/errors/notifications-unavailable.error.js';
-import { IdentityMailer } from '../domain/identity-mailer.js';
-import type { OutgoingEmail } from '../domain/outgoing-email.js';
+import { IdentityEmailTemplate } from '../../../../shared/enums/identity-email-template.enum.js';
+import { NotificationsUnavailableError } from '../../../../shared/errors/notifications-unavailable.error.js';
+import { IdentityMailer } from '../../domain/ports/identity-mailer.js';
+import type { OutgoingEmail } from '../../domain/outgoing-email.js';
 
 /**
  * Real mailer (`IDENTITY_MAILER=notifications`): requests the send from notifications through the internal API, so
