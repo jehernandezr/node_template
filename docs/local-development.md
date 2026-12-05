@@ -121,7 +121,7 @@ Locally, services call each other with `INTERNAL_API_AUTH=hmac` and the shared `
 
 ## Smoke tests of the service images
 
-`pnpm nx run deploy-smoke:local` builds the bundles and the image of each service, starts them on `backend/infra/local/smoke.compose.yml` (its own compose project, apart from the stack above, with the gateway on `127.0.0.1:18480`), and twice seeds identity with the fixed smoke account of `backend/infra/local/smoke.env` and runs the deploy smoke tests of `backend/e2e/deploy-smoke`. It removes its containers, volumes and images when it ends. The details are in the artifacts section of `backend/infra/terraform/README.md`.
+`pnpm nx run deploy-smoke:local` builds the bundles and the image of each service, starts them on `backend/infra/local/smoke.compose.yml` (its own compose project, apart from the stack above, with the gateway on `127.0.0.1:18480`), and twice runs the seeds and the deploy smoke tests of `backend/e2e/deploy-smoke`, which sign up a new account and read its emails from the Mailpit of that stack (`127.0.0.1:18425`). It removes its containers, volumes and images when it ends. The details are in the artifacts section of `backend/infra/terraform/README.md`.
 
 ## Terraform against the local environment
 

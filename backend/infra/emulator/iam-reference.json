@@ -4283,6 +4283,11 @@
           "taggable": true
         },
         {
+          "type": "branch",
+          "arn": "arn:${Partition}:rds:${Region}:${Account}:branch:${DbClusterResourceId}/${BranchResourceId}",
+          "taggable": true
+        },
+        {
           "type": "cev",
           "arn": "arn:${Partition}:rds:${Region}:${Account}:cev:${Engine}/${EngineVersion}/${CustomDbEngineVersionId}",
           "taggable": true
@@ -4303,6 +4308,21 @@
           "taggable": true
         },
         {
+          "type": "cluster-group",
+          "arn": "arn:${Partition}:rds:${Region}:${Account}:cluster-group:${DbClusterGroupResourceId}",
+          "taggable": true
+        },
+        {
+          "type": "cluster-group-auto-backup",
+          "arn": "arn:${Partition}:rds:${Region}:${Account}:cluster-group-auto-backup:${DbClusterGroupAutomatedBackupId}",
+          "taggable": true
+        },
+        {
+          "type": "cluster-group-snapshot",
+          "arn": "arn:${Partition}:rds:${Region}:${Account}:cluster-group-snapshot:${DbClusterGroupSnapshotResourceId}",
+          "taggable": true
+        },
+        {
           "type": "cluster-pg",
           "arn": "arn:${Partition}:rds:${Region}:${Account}:cluster-pg:${ClusterParameterGroupName}",
           "taggable": true
@@ -4311,6 +4331,11 @@
           "type": "cluster-snapshot",
           "arn": "arn:${Partition}:rds:${Region}:${Account}:cluster-snapshot:${ClusterSnapshotName}",
           "taggable": true
+        },
+        {
+          "type": "data-group",
+          "arn": "arn:${Partition}:rds:${Region}:${Account}:data-group:${DataGroupId}",
+          "taggable": false
         },
         {
           "type": "db",
@@ -5057,6 +5082,14 @@
         }
       ]
     },
+    "ses:CreateReceiptRule": {
+      "requestTags": false,
+      "resources": []
+    },
+    "ses:CreateReceiptRuleSet": {
+      "requestTags": false,
+      "resources": []
+    },
     "ses:DeleteConfigurationSet": {
       "requestTags": false,
       "resources": [
@@ -5087,6 +5120,30 @@
         }
       ]
     },
+    "ses:DeleteIdentity": {
+      "requestTags": false,
+      "resources": []
+    },
+    "ses:DeleteReceiptRule": {
+      "requestTags": false,
+      "resources": []
+    },
+    "ses:DeleteReceiptRuleSet": {
+      "requestTags": false,
+      "resources": []
+    },
+    "ses:DescribeActiveReceiptRuleSet": {
+      "requestTags": false,
+      "resources": []
+    },
+    "ses:DescribeReceiptRule": {
+      "requestTags": false,
+      "resources": []
+    },
+    "ses:DescribeReceiptRuleSet": {
+      "requestTags": false,
+      "resources": []
+    },
     "ses:GetConfigurationSet": {
       "requestTags": false,
       "resources": [
@@ -5116,6 +5173,10 @@
           "taggable": true
         }
       ]
+    },
+    "ses:GetIdentityVerificationAttributes": {
+      "requestTags": false,
+      "resources": []
     },
     "ses:ListTagsForResource": {
       "requestTags": false,
@@ -5183,6 +5244,11 @@
         {
           "type": "mailmanager-traffic-policy",
           "arn": "arn:${Partition}:ses:${Region}:${Account}:mailmanager-traffic-policy/${TrafficPolicyId}",
+          "taggable": true
+        },
+        {
+          "type": "multi-region-endpoint",
+          "arn": "arn:${Partition}:ses:${Region}:${Account}:multi-region-endpoint/${EndpointName}",
           "taggable": true
         },
         {
@@ -5287,6 +5353,10 @@
         }
       ]
     },
+    "ses:SetActiveReceiptRuleSet": {
+      "requestTags": false,
+      "resources": []
+    },
     "ses:TagResource": {
       "requestTags": true,
       "resources": [
@@ -5358,6 +5428,11 @@
         {
           "type": "mailmanager-traffic-policy",
           "arn": "arn:${Partition}:ses:${Region}:${Account}:mailmanager-traffic-policy/${TrafficPolicyId}",
+          "taggable": true
+        },
+        {
+          "type": "multi-region-endpoint",
+          "arn": "arn:${Partition}:ses:${Region}:${Account}:multi-region-endpoint/${EndpointName}",
           "taggable": true
         },
         {
@@ -5446,6 +5521,11 @@
           "taggable": true
         },
         {
+          "type": "multi-region-endpoint",
+          "arn": "arn:${Partition}:ses:${Region}:${Account}:multi-region-endpoint/${EndpointName}",
+          "taggable": true
+        },
+        {
           "type": "template",
           "arn": "arn:${Partition}:ses:${Region}:${Account}:template/${TemplateName}",
           "taggable": true
@@ -5466,6 +5546,14 @@
           "taggable": true
         }
       ]
+    },
+    "ses:UpdateReceiptRule": {
+      "requestTags": false,
+      "resources": []
+    },
+    "ses:VerifyDomainIdentity": {
+      "requestTags": false,
+      "resources": []
     },
     "sns:CreateTopic": {
       "requestTags": true,

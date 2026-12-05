@@ -12,9 +12,10 @@ import { SchedulingMode } from '@platform/scheduling';
 import { billingService } from '../../billing.service.js';
 import { SeedPlansUseCase } from '../../modules/plans/application/use-cases/seed-plans.use-case.js';
 import { FakePaymentOutcome } from '../../shared/enums/fake-payment-outcome.enum.js';
+import { DemoPlanCatalog } from './demo-plan-catalog.js';
 
 /**
- * Full billing on real PostgreSQL and Valkey, with the plan catalog seeded and tenants placed on both shards. The fake
+ * Full billing on real PostgreSQL and Valkey, with the demo plan catalog seeded and tenants placed on both shards. The fake
  * charge provider leaves charges pending: the tests resolve them with `mark-paid` and `mark-failed`, as the provider
  * webhook would. No job runs on a timer: the tests run each job when the rows it reads are arranged.
  */
@@ -52,6 +53,7 @@ export class BillingTestApp {
       BILLING_TRIAL_DAYS: String(BillingTestApp.TRIAL_DAYS),
       BILLING_GRACE_DAYS: String(BillingTestApp.GRACE_DAYS),
       BILLING_FAKE_PAYMENT_OUTCOME: FakePaymentOutcome.Pending,
+      ...DemoPlanCatalog.environment(),
     }),
   });
 

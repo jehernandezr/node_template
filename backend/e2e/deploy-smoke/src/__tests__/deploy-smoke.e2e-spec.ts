@@ -1,10 +1,18 @@
+import { randomBytes, randomUUID } from 'node:crypto';
 import { ListInvoicesRoute } from '@contracts/billing';
 import {
+  ConfirmEmailVerificationRoute,
+  CreateTenantRoute,
+  GetSagaRoute,
+  IdentitySagaStatus,
   MfaFactor,
   RequestMfaChallengeRoute,
   SignInRoute,
   SignInStatus,
+  SignUpRoute,
+  SwitchTenantRoute,
   VerifyMfaRoute,
+  type SagaSummary,
 } from '@contracts/identity';
 import {
   AppNotificationSchema,
@@ -13,58 +21,126 @@ import {
 } from '@contracts/notifications';
 import { CreateTaskRoute, GetTaskRoute, TaskStatus } from '@contracts/tasks';
 import { ContractClient } from '../contract-client.js';
+import { MailboxFactory } from '../mailbox-factory.js';
+import { MailedCode } from '../mailed-code.js';
+import { MailedCodeKind } from '../mailed-code-kind.enum.js';
 import { NewDevice } from '../new-device.js';
+import { PollingWait } from '../polling-wait.js';
 import { SmokeSettings } from '../smoke-settings.js';
 import type { SseEvent } from '../sse-frame-parser.js';
 import { SseStream } from '../sse-stream.js';
-import { TotpCode } from '../totp-code.js';
 
-describe('deploy smoke over the public API, in order, as the smoke account', () => {
+describe('deploy smoke over the public API, in order, as an account it signs up', () => {
+  const MAIL_TIMEOUT_MS = 90_000;
+  const SAGA_TIMEOUT_MS = 90_000;
+  const SAGA_POLL_MS = 1_000;
   const NOTICE_TIMEOUT_MS = 30_000;
   const CLOCK_SKEW_MS = 5_000;
+  const PASSWORD_BYTES = 24;
   const STREAM_PATH = '/v1/notifications/stream';
+  const UNFINISHED_SAGA: ReadonlySet<IdentitySagaStatus> = new Set([
+    IdentitySagaStatus.Running,
+    IdentitySagaStatus.Suspended,
+    IdentitySagaStatus.Compensating,
+  ]);
 
-  jest.setTimeout(120_000);
+  jest.setTimeout(300_000);
 
   const settings = SmokeSettings.from(process.env);
   const api = new ContractClient(settings.baseUrl);
-  const { account } = settings;
-  let accessToken = '';
+  const mailbox = new MailboxFactory().open(settings);
+  const email = mailbox.newAddress();
+  const password = randomBytes(PASSWORD_BYTES).toString('base64url');
+  let homeToken = '';
+  let tenantToken = '';
   let signedInAt = 0;
 
-  it('signs in with the smoke account and answers the new-device MFA challenge with the TOTP', async () => {
-    signedInAt = Date.now();
-    const signIn = await api.call(SignInRoute, {
-      email: account.email,
-      password: account.password,
+  afterAll(() => mailbox.close());
+
+  it('signs up a new account and confirms its email with the code of the verification email', async () => {
+    await api.call(SignUpRoute, {
+      email,
+      password,
+      displayName: 'Deploy smoke',
+      locale: 'en',
     });
+    const verification = await mailbox.waitFor(
+      email,
+      MailedCode.carriedBy(MailedCodeKind.EmailVerification),
+      MAIL_TIMEOUT_MS,
+    );
+
+    await expect(
+      api.call(ConfirmEmailVerificationRoute, {
+        token: MailedCode.of(MailedCodeKind.EmailVerification, verification),
+      }),
+    ).resolves.toBeUndefined();
+  });
+
+  it('signs in from a new device and answers the MFA challenge with the emailed code', async () => {
+    signedInAt = Date.now();
+    const signIn = await api.call(SignInRoute, { email, password });
     const mfaToken = signIn.mfa?.mfaToken ?? '';
     const challenge = await api.call(RequestMfaChallengeRoute, {
       mfaToken,
-      method: MfaFactor.Totp,
+      method: MfaFactor.EmailOtp,
     });
+    const mfaEmail = await mailbox.waitFor(
+      email,
+      MailedCode.carriedBy(MailedCodeKind.MfaCode),
+      MAIL_TIMEOUT_MS,
+    );
     const verified = await api.call(VerifyMfaRoute, {
       mfaToken,
       challengeId: challenge.challengeId,
-      code: TotpCode.at(account.totpSecret, Date.now()),
+      code: MailedCode.of(MailedCodeKind.MfaCode, mfaEmail),
       devicePublicKey: new NewDevice().publicKey,
     });
-    accessToken = verified.tokens?.accessToken ?? '';
+    homeToken = verified.tokens?.accessToken ?? '';
 
     expect(signIn.status).toBe(SignInStatus.MfaRequired);
-    expect(signIn.mfa?.methods).toContain(MfaFactor.Totp);
+    expect(signIn.mfa?.methods).toContain(MfaFactor.EmailOtp);
     expect(verified.status).toBe(SignInStatus.Authenticated);
-    expect(accessToken).not.toBe('');
+    expect(homeToken).not.toBe('');
+  });
+
+  it('opens an organization tenant, waits for its onboarding saga and switches the session into it', async () => {
+    const created = await api.call(
+      CreateTenantRoute,
+      { slug: `smoke-${randomUUID()}`, name: 'Deploy smoke' },
+      homeToken,
+    );
+    const saga = await new PollingWait(SAGA_POLL_MS).until<SagaSummary>(
+      async () => {
+        const read = await api.call(
+          GetSagaRoute,
+          { sagaId: created.sagaId },
+          homeToken,
+        );
+        return UNFINISHED_SAGA.has(read.status) ? undefined : read;
+      },
+      SAGA_TIMEOUT_MS,
+      `The end of saga ${created.sagaId}`,
+    );
+    const switched = await api.call(
+      SwitchTenantRoute,
+      { tenantId: created.tenantId },
+      homeToken,
+    );
+    tenantToken = switched.accessToken;
+
+    expect(saga.status).toBe(IdentitySagaStatus.Completed);
+    expect(tenantToken).not.toBe('');
   });
 
   it('creates a task and reads it back', async () => {
     const title = `Deploy smoke ${new Date(signedInAt).toISOString()}`;
 
-    const created = await api.call(CreateTaskRoute, { title }, accessToken);
+    const created = await api.call(CreateTaskRoute, { title }, tenantToken);
     const read = await api.call(
       GetTaskRoute,
       { taskId: created.id },
-      accessToken,
+      tenantToken,
     );
 
     expect(read).toMatchObject({
@@ -87,7 +163,7 @@ describe('deploy smoke over the public API, in order, as the smoke account', () 
     };
     const stream = await SseStream.open(
       api.url(STREAM_PATH),
-      accessToken,
+      homeToken,
       SseStream.resumeIdAt(since),
     );
 
@@ -100,8 +176,8 @@ describe('deploy smoke over the public API, in order, as the smoke account', () 
     }
   });
 
-  it('lists the invoices of the smoke tenant as the contract describes them', async () => {
-    const page = await api.call(ListInvoicesRoute, {}, accessToken);
+  it('lists the invoices of the new tenant as the contract describes them', async () => {
+    const page = await api.call(ListInvoicesRoute, {}, tenantToken);
 
     expect(Array.isArray(page.items)).toBe(true);
   });

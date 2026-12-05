@@ -60,19 +60,6 @@ describe.each(DeployedServiceEnvironment.ENVIRONMENTS)(
   },
 );
 
-describe('identity with its prod values', () => {
-  it('rejects the smoke account', () => {
-    expect(
-      identityConfigSchema.safeParse({
-        ...deployed(DeployEnvironment.Prod),
-        IDENTITY_SMOKE_ACCOUNT: JSON.stringify({
-          email: 'smoke@identity.test',
-        }),
-      }).success,
-    ).toBe(false);
-  });
-});
-
 describe.each(DeployedServiceEnvironment.ENVIRONMENTS)(
   'identity data stores with its %s values',
   (environment) => {

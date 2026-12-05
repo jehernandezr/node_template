@@ -44,6 +44,8 @@ export class DeployedServiceEnvironment {
   private static readonly WEB_ORIGINS = /^web_origins\s*=\s*\[([^\]]*)\]/m;
   private static readonly QUOTED = /"([^"]*)"/g;
   private static readonly SECRET = /^\s*"?([A-Z][A-Z0-9_]*)"?\s*=/;
+  private static readonly HEREDOC =
+    /^(\s*[A-Z][A-Z0-9_]*\s*=\s*)<<(-?)([A-Z]+)\n([\s\S]*?)\n\s*\3\s*$/gm;
   private static readonly ASSIGNMENT =
     /^\s*([A-Z][A-Z0-9_]*)\s*=\s*("(?:[^"\\]|\\.)*")\s*$/;
 
@@ -263,8 +265,29 @@ export class DeployedServiceEnvironment {
       .filter((line) => line.trim() !== '' && !line.trim().startsWith('#'));
   }
 
+  private static inlineHeredocs(block: string): string {
+    return block.replace(
+      DeployedServiceEnvironment.HEREDOC,
+      (_, assignment: string, indented: string, _end: string, body: string) => {
+        const lines = body.split('\n');
+        const indent =
+          indented === '-'
+            ? Math.min(
+                ...lines
+                  .filter((line) => line.trim() !== '')
+                  .map((line) => line.length - line.trimStart().length),
+              )
+            : 0;
+        const text = lines.map((line) => line.slice(indent)).join('\n');
+        return `${assignment}${JSON.stringify(`${text}\n`)}`;
+      },
+    );
+  }
+
   private static variables(values: string): ConfigEnv {
-    const block = DeployedServiceEnvironment.VARIABLES.exec(values)?.[1] ?? '';
+    const block = DeployedServiceEnvironment.inlineHeredocs(
+      DeployedServiceEnvironment.VARIABLES.exec(values)?.[1] ?? '',
+    );
     return Object.fromEntries(
       DeployedServiceEnvironment.lines(block).map((line) => {
         const assignment = DeployedServiceEnvironment.ASSIGNMENT.exec(line);

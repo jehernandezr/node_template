@@ -14,13 +14,12 @@ The prod tfvars use `BILLING_PAYMENT_PROVIDER = "fake"` with an approved outcome
 
 - **Providers per `DEPLOY_ENVIRONMENT`** ([ADR 0044](0044-valkey-failure-policy.md) makes it the only safeguard source):
 
-| Variable                     | `local` | `dev`              | `staging`, `prod`                        |
-| ---------------------------- | ------- | ------------------ | ---------------------------------------- |
-| `BILLING_PAYMENT_PROVIDER`   | any     | `fake` or `none`   | `none`                                   |
-| `NOTIFICATIONS_PUSH_SENDER`  | any     | `memory` or `none` | `none`                                   |
-| `IDENTITY_MAILER`            | any     | `notifications`    | `notifications`                          |
-| `NOTIFICATIONS_EMAIL_SENDER` | any     | `ses`              | `ses`                                    |
-| `IDENTITY_SMOKE_ACCOUNT`     | allowed | allowed            | allowed in `staging`, rejected in `prod` |
+| Variable                     | `local` | `dev`              | `staging`, `prod` |
+| ---------------------------- | ------- | ------------------ | ----------------- |
+| `BILLING_PAYMENT_PROVIDER`   | any     | `fake` or `none`   | `none`            |
+| `NOTIFICATIONS_PUSH_SENDER`  | any     | `memory` or `none` | `none`            |
+| `IDENTITY_MAILER`            | any     | `notifications`    | `notifications`   |
+| `NOTIFICATIONS_EMAIL_SENDER` | any     | `ses`              | `ses`             |
 
 - A value outside its column fails configuration validation at start-up.
   - No stack sets `AWS_ENDPOINT_URL`; a `service-base` test fails when the shared environment carries it. Only `runtime.json` of the emulator sets it.

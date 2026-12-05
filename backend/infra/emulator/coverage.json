@@ -296,10 +296,6 @@
       "coverage": "emulated",
       "reason": "The simulated deploy reads the service secrets from LocalStack, as ECS reads valueFrom."
     },
-    "aws_secretsmanager_secret_policy": {
-      "coverage": "emulated",
-      "reason": "LocalStack stores it with the secret."
-    },
     "aws_secretsmanager_secret_rotation": {
       "coverage": "skipped",
       "reason": "Its rotation function comes from the Serverless Application Repository, which no emulator serves.",
@@ -317,6 +313,26 @@
       "coverage": "skipped",
       "reason": "No emulator serves the Serverless Application Repository that provides the rotation function.",
       "override": "modules/rds-postgres/emulator_override.tf"
+    },
+    "aws_ses_active_receipt_rule_set": {
+      "coverage": "skipped",
+      "reason": "No emulator delivers received mail to a receipt rule, and these SES v1 resources only serve receiving; the inbox topic, queue, key, subscription and MX record are still applied.",
+      "override": "modules/smoke-inbox/emulator_override.tf"
+    },
+    "aws_ses_domain_identity": {
+      "coverage": "skipped",
+      "reason": "No emulator delivers received mail to a receipt rule, and these SES v1 resources only serve receiving; the inbox topic, queue, key, subscription and MX record are still applied.",
+      "override": "modules/smoke-inbox/emulator_override.tf"
+    },
+    "aws_ses_receipt_rule": {
+      "coverage": "skipped",
+      "reason": "No emulator delivers received mail to a receipt rule, and these SES v1 resources only serve receiving; the inbox topic, queue, key, subscription and MX record are still applied.",
+      "override": "modules/smoke-inbox/emulator_override.tf"
+    },
+    "aws_ses_receipt_rule_set": {
+      "coverage": "skipped",
+      "reason": "No emulator delivers received mail to a receipt rule, and these SES v1 resources only serve receiving; the inbox topic, queue, key, subscription and MX record are still applied.",
+      "override": "modules/smoke-inbox/emulator_override.tf"
     },
     "aws_sesv2_configuration_set": {
       "coverage": "skipped",

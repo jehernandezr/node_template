@@ -44,11 +44,6 @@ export const identityConfigSchema = serviceConfigSchema
     IDENTITY_API_KEY_PEPPER: secret({ minLength: 32 }),
     IDENTITY_DEVICE_ID_KEY: secret({ minLength: 32 }),
     IDENTITY_DATA_KEY: secret({ minLength: 32 }),
-    /**
-     * The smoke account as JSON, `{ "email", "password", "totpSecret" }`: when set, the seed creates or resets it.
-     * Only the seed task receives it, and `prod` rejects it.
-     */
-    IDENTITY_SMOKE_ACCOUNT: secret({ minLength: 2 }).optional(),
     ...internalHttpConfigSchema.shape,
     ACCESS_TOKEN_TTL: envDuration()
       .pipe(z.number().min(600_000).max(900_000))
@@ -107,16 +102,6 @@ export const identityConfigSchema = serviceConfigSchema
       });
     }
     MAILER.check(config.DEPLOY_ENVIRONMENT, config.IDENTITY_MAILER, ctx);
-    if (
-      config.DEPLOY_ENVIRONMENT === DeployEnvironment.Prod &&
-      config.IDENTITY_SMOKE_ACCOUNT !== undefined
-    ) {
-      ctx.addIssue({
-        code: 'custom',
-        path: ['IDENTITY_SMOKE_ACCOUNT'],
-        message: 'IDENTITY_SMOKE_ACCOUNT is not allowed in prod',
-      });
-    }
   });
 
 export type IdentityConfig = z.output<typeof identityConfigSchema>;

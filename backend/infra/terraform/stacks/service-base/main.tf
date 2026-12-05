@@ -292,13 +292,11 @@ locals {
   ))
 
   # Fargate gets each secret through valueFrom; Lambda gets SECRETS_MAP with the same names and ARNs and reads them
-  # at startup (ADR 0041), the OpenObserve headers of OTEL_EXPORTER_OTLP_HEADERS included. The one-off execution role
-  # also reads the smoke account its seed receives. No database secret: the pool signs IAM tokens with the component
-  # role.
+  # at startup (ADR 0041), the OpenObserve headers of OTEL_EXPORTER_OTLP_HEADERS included. No database secret: the
+  # pool signs IAM tokens with the component role.
   fargate_secrets         = merge(var.secrets, local.stack_secrets, local.telemetry_secrets)
   fargate_execution_reads = values(local.fargate_secrets)
   lambda_secrets          = distinct([for v in values(local.fargate_secrets) : regex("^arn:[^:]+:secretsmanager:[^:]+:[0-9]{12}:secret:[^:]+", v)])
-  one_off_task_secrets    = merge(local.fargate_secrets, local.one_off_secrets)
   data_security_group_ids = [local.data.clients_security_group_id]
   running_dropped         = [for key in local.service.components : key if !contains(keys(local.components), key)]
   service_state_found     = local.service.service_name != null
@@ -321,7 +319,7 @@ locals {
       cpu                = var.one_off_task.cpu
       memory             = var.one_off_task.memory
       environment        = environment
-      secrets            = key == "one-off" ? local.one_off_task_secrets : local.fargate_secrets
+      secrets            = local.fargate_secrets
     }
   }
 
@@ -418,7 +416,7 @@ module "component" {
   permissions_boundary = local.pipeline_boundary_arn
   vpc_id               = local.network.vpc_id
 
-  secret_arns            = each.value.runtime == "lambda" ? local.lambda_secrets : concat(local.fargate_execution_reads, each.key == "one-off" ? values(local.one_off_secrets) : [])
+  secret_arns            = each.value.runtime == "lambda" ? local.lambda_secrets : local.fargate_execution_reads
   secrets_kms_key_arns   = local.secret_kms_keys
   task_policies          = local.policies[each.key]
   enable_execute_command = each.value.runtime == "fargate" && var.enable_execute_command

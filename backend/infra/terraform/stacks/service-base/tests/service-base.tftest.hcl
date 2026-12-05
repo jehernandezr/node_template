@@ -649,8 +649,8 @@ run "one_off_task_has_what_the_pipeline_needs_to_run_it" {
   }
 
   assert {
-    condition     = output.one_off_task.environment["DB_AUTH"] == "iam" && sort(keys(output.one_off_task.secrets)) == sort(["IDENTITY_SIGNING_KEYS", "IDENTITY_SMOKE_ACCOUNT"])
-    error_message = "The one-off task signs an IAM token and gets no database secret; identity's seed gets its signing keys and, outside prod, the smoke account."
+    condition     = output.one_off_task.environment["DB_AUTH"] == "iam" && sort(keys(output.one_off_task.secrets)) == sort(["IDENTITY_SIGNING_KEYS"]) && output.one_off_task.secrets == output.migrate_task.secrets
+    error_message = "The one-off task signs an IAM token and gets no database secret; identity's seed gets its signing keys, like every task of the service."
   }
 
   assert {
@@ -809,8 +809,8 @@ run "only_identity_receives_identity_region" {
   }
 
   assert {
-    condition     = length(aws_secretsmanager_secret.signing_keys) == 0 && length(aws_secretsmanager_secret.smoke_account) == 0 && output.signing_keys_task == null && output.smoke_account_secret_arn == null && output.seed_task == null
-    error_message = "Only identity owns a signing-key container, a smoke account, a signing-keys task and a seed task."
+    condition     = length(aws_secretsmanager_secret.signing_keys) == 0 && output.signing_keys_task == null && output.seed_task == null
+    error_message = "Only identity owns a signing-key container, a signing-keys task and a seed task."
   }
 
   assert {
@@ -948,70 +948,6 @@ run "the_signing_keys_task_fills_an_empty_container" {
   assert {
     condition     = !contains(keys(local.policies["api"]), "signing-keys") && !contains(keys(local.policies["migrate"]), "signing-keys")
     error_message = "Only the one-off role writes the signing keys."
-  }
-}
-
-run "only_the_deploy_role_writes_the_smoke_account" {
-  command = plan
-
-  variables {
-    api = { runtime = "fargate" }
-  }
-
-  override_module {
-    target          = module.secrets_kms
-    override_during = plan
-    outputs         = { arn = "arn:aws:kms:us-east-1:123456789012:key/identity-secrets" }
-  }
-
-  assert {
-    condition     = output.smoke_account_secret_arn == aws_secretsmanager_secret.smoke_account[0].arn && length(aws_secretsmanager_secret_policy.smoke_account) == 1
-    error_message = "Identity owns an empty SMOKE_ACCOUNT container with its resource policy outside prod (ADR 0043)."
-  }
-
-  assert {
-    condition = [for statement in jsondecode(local.smoke_account_policy).Statement : statement if statement.Effect == "Deny" && contains(statement.Action, "secretsmanager:PutSecretValue")] == [{
-      Sid       = "OnlyTheDeployRoleWrites"
-      Effect    = "Deny"
-      Principal = "*"
-      Action    = ["secretsmanager:PutSecretValue", "secretsmanager:UpdateSecret", "secretsmanager:UpdateSecretVersionStage", "secretsmanager:RestoreSecret", "secretsmanager:PutResourcePolicy", "secretsmanager:DeleteResourcePolicy", "secretsmanager:DeleteSecret"]
-      Resource  = "*"
-      Condition = { StringNotEquals = { "aws:PrincipalArn" = "arn:aws:iam::123456789012:role/nt-dev-github-deploy" } }
-    }]
-    error_message = "Every principal but the deploy role is denied writing the smoke account, deleting it, and replacing or dropping the policy that denies it."
-  }
-
-  assert {
-    condition = [for statement in jsondecode(local.smoke_account_policy).Statement : statement.Condition.StringNotEquals["aws:PrincipalArn"] if statement.Effect == "Deny" && contains(statement.Action, "secretsmanager:GetSecretValue")] == [[
-      "arn:aws:iam::123456789012:role/nt-dev-github-deploy",
-      "arn:aws:iam::123456789012:role/nt-dev-identity-one-off-execution",
-    ]]
-    error_message = "Only the deploy role and the execution role of the seed task may read the smoke account."
-  }
-
-  assert {
-    condition     = output.one_off_task.secrets["IDENTITY_SMOKE_ACCOUNT"] == output.smoke_account_secret_arn && !contains(keys(local.fargate_secrets), "IDENTITY_SMOKE_ACCOUNT") && !contains(keys(output.migrate_task.secrets), "IDENTITY_SMOKE_ACCOUNT")
-    error_message = "Only the seed task receives the smoke account; the API, the workers and the migrate task do not."
-  }
-}
-
-run "prod_has_no_smoke_account" {
-  command = plan
-
-  variables {
-    environment = "prod"
-    name_prefix = "nt-prod"
-    api         = { runtime = "fargate" }
-  }
-
-  assert {
-    condition     = length(aws_secretsmanager_secret.smoke_account) == 0 && output.smoke_account_secret_arn == null && !contains(keys(output.one_off_task.secrets), "IDENTITY_SMOKE_ACCOUNT")
-    error_message = "prod never creates SMOKE_ACCOUNT and its seed never receives one (ADR 0043)."
-  }
-
-  assert {
-    condition     = length(aws_secretsmanager_secret.signing_keys) == 1
-    error_message = "prod keeps the signing-key container."
   }
 }
 

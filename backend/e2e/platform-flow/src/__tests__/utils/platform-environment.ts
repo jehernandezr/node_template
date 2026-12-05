@@ -1,6 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { FeatureFlag } from '@contracts/identity';
 import { IdentityTestEnvironment } from '@apps/identity/test-utils';
+import { DemoPlanCatalog } from '@apps/billing/test-utils';
 import type { ConfigEnv } from '@platform/config';
 import { ProvisionedService } from '@platform/service/test-utils';
 import type { PlatformServers } from './platform-servers.js';
@@ -57,6 +58,7 @@ export class PlatformEnvironment {
           ...shared,
           BILLING_TRIAL_DAYS: String(PlatformEnvironment.TRIAL_DAYS),
           BILLING_GRACE_DAYS: String(PlatformEnvironment.GRACE_DAYS),
+          ...DemoPlanCatalog.environment(),
         };
       default:
         return shared;

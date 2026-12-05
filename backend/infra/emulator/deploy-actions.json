@@ -988,6 +988,38 @@
       ],
       "reason": "Terraform asks the Serverless Application Repository for a change set of the AWS rotation application, which CloudFormation creates and executes with the caller's credentials: the function and its role, which the boundary admits only through CloudFormation and only from the AWS rotation applications. No call creates or updates a stack directly."
     },
+    "aws_ses_active_receipt_rule_set": {
+      "actions": [
+        "ses:DescribeActiveReceiptRuleSet",
+        "ses:SetActiveReceiptRuleSet"
+      ],
+      "reason": "Set, read and clear the active receipt rule set of the account."
+    },
+    "aws_ses_domain_identity": {
+      "actions": [
+        "ses:DeleteIdentity",
+        "ses:GetIdentityVerificationAttributes",
+        "ses:VerifyDomainIdentity"
+      ],
+      "reason": "Create, read and delete of the receiving domain identity."
+    },
+    "aws_ses_receipt_rule": {
+      "actions": [
+        "ses:CreateReceiptRule",
+        "ses:DeleteReceiptRule",
+        "ses:DescribeReceiptRule",
+        "ses:UpdateReceiptRule"
+      ],
+      "reason": "Create, read, update and delete of the receipt rule."
+    },
+    "aws_ses_receipt_rule_set": {
+      "actions": [
+        "ses:CreateReceiptRuleSet",
+        "ses:DeleteReceiptRuleSet",
+        "ses:DescribeReceiptRuleSet"
+      ],
+      "reason": "Create, read and delete of the receipt rule set."
+    },
     "aws_sesv2_configuration_set": {
       "actions": [
         "ses:CreateConfigurationSet",
@@ -1121,11 +1153,9 @@
         "ecs:RunTask",
         "elasticloadbalancing:DescribeTargetHealth",
         "iam:PassRole",
-        "secretsmanager:GetSecretValue",
-        "secretsmanager:ListSecretVersionIds",
-        "secretsmanager:PutSecretValue"
+        "secretsmanager:ListSecretVersionIds"
       ],
-      "reason": "deploy-environment.sh and run-one-off-task.sh register and run the one-off tasks, wait for the ECS services and the target health, and write and read the smoke account secret."
+      "reason": "deploy-environment.sh and run-one-off-task.sh register and run the one-off tasks, check whether the signing-key container holds a version, and wait for the ECS services and the target health."
     },
     "pipeline: state": {
       "actions": [
@@ -1219,7 +1249,7 @@
       "arns": {
         "Secret": "arn:${Partition}:secretsmanager:${Region}:${Account}:secret:${NamePrefix}-api/origin-verify-AbCdEf"
       },
-      "reason": "The stacks read only the X-Origin-Verify value (edge and service), and the pipeline only the smoke account secret; the deploy policy denies every other secret value."
+      "reason": "The stacks read only the X-Origin-Verify value (edge and service); the deploy policy denies every other secret value."
     }
   }
 }

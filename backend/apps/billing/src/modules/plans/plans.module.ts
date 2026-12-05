@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { PersistenceModule } from '@platform/persistence/nest';
+import { BillingSettings } from '../../billing.settings.js';
 import { LocalPlansFacade } from './application/local-plans.facade.js';
 import { PlansFacade } from './application/plans.facade.js';
 import { SeedPlansUseCase } from './application/use-cases/seed-plans.use-case.js';
@@ -22,6 +23,7 @@ import { planCatalogMigrations } from './adapters/persistence/migrations/index.j
   providers: [
     { provide: PlanCatalog, useClass: TypeOrmPlanCatalog },
     { provide: PlansFacade, useClass: LocalPlansFacade },
+    BillingSettings,
     SeedPlansUseCase,
   ],
   exports: [PlansFacade, SeedPlansUseCase],

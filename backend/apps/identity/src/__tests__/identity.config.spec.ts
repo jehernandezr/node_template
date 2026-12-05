@@ -73,29 +73,6 @@ describe('identityConfigSchema', () => {
     expect(config.IDENTITY_MAILER).toBe(IdentityMailerKind.Console);
   });
 
-  it('refuses the smoke account in prod and accepts it in staging', () => {
-    const smokeAccount = JSON.stringify({ email: 'smoke@identity.test' });
-
-    expect(
-      parseIssues(
-        IdentityTestEnvironment.build({
-          DEPLOY_ENVIRONMENT: DeployEnvironment.Prod,
-          IDENTITY_MAILER: IdentityMailerKind.Notifications,
-          IDENTITY_SMOKE_ACCOUNT: smokeAccount,
-        }),
-      ),
-    ).toEqual(['IDENTITY_SMOKE_ACCOUNT']);
-    expect(
-      parseIssues(
-        IdentityTestEnvironment.build({
-          DEPLOY_ENVIRONMENT: DeployEnvironment.Staging,
-          IDENTITY_MAILER: IdentityMailerKind.Notifications,
-          IDENTITY_SMOKE_ACCOUNT: smokeAccount,
-        }),
-      ),
-    ).toEqual([]);
-  });
-
   it('does not start in prod with the console mailer', async () => {
     const starting = Test.createTestingModule({
       imports: [

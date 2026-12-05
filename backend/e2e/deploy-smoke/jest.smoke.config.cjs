@@ -8,7 +8,8 @@ swcJestConfig.swcrc = false;
 
 /**
  * Not called jest.config.cjs so Nx does not add it to `test` or `test-int`: the suite runs only with `deploy-smoke:run`,
- * against the environment that `SMOKE_BASE_URL` and `SMOKE_ACCOUNT` name. It starts no containers.
+ * against the environment that `SMOKE_BASE_URL` names, signing up a new account in `SMOKE_EMAIL_DOMAIN` and reading its
+ * emails from the mailbox that `SMOKE_MAILBOX` names. It starts no containers.
  */
 module.exports = {
   ...nxPreset,

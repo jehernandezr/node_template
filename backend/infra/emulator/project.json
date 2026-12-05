@@ -7,7 +7,7 @@
     "up": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "node backend/infra/scripts/emulator-cli.mjs up",
+        "command": "node backend/infra/rehearsal/emulator-cli.mjs up",
         "cwd": "{workspaceRoot}"
       },
       "cache": false
@@ -15,7 +15,7 @@
     "down": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "node backend/infra/scripts/emulator-cli.mjs down",
+        "command": "node backend/infra/rehearsal/emulator-cli.mjs down",
         "cwd": "{workspaceRoot}"
       },
       "cache": false
@@ -23,7 +23,7 @@
     "status": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "node backend/infra/scripts/emulator-cli.mjs status",
+        "command": "node backend/infra/rehearsal/emulator-cli.mjs status",
         "cwd": "{workspaceRoot}"
       },
       "cache": false
@@ -31,7 +31,7 @@
     "reset": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "node backend/infra/scripts/emulator-cli.mjs reset",
+        "command": "node backend/infra/rehearsal/emulator-cli.mjs reset",
         "cwd": "{workspaceRoot}"
       },
       "cache": false
@@ -39,7 +39,7 @@
     "env": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "node backend/infra/scripts/emulator-cli.mjs env",
+        "command": "node backend/infra/rehearsal/emulator-cli.mjs env",
         "cwd": "{workspaceRoot}"
       },
       "cache": false
@@ -59,7 +59,7 @@
         }
       ],
       "options": {
-        "command": "node backend/infra/scripts/simulated-deploy-cli.mjs",
+        "command": "node backend/infra/rehearsal/simulated-deploy-cli.mjs",
         "cwd": "{workspaceRoot}"
       },
       "cache": false

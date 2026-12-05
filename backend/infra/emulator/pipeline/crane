@@ -3,4 +3,4 @@
 # (CRANE in backend/infra/emulator/runtime.json). Usage: crane copy <source>@<digest> <target>:<tag>.
 set -euo pipefail
 
-exec node "$(cd "$(dirname "${BASH_SOURCE[0]}")/../../scripts" && pwd)/emulator-pipeline-cli.mjs" crane "$@"
+exec node "$(cd "$(dirname "${BASH_SOURCE[0]}")/../../rehearsal" && pwd)/emulator-pipeline-cli.mjs" crane "$@"

@@ -1,4 +1,4 @@
-import { ConfigSection } from '@platform/config';
+import { ConfigSection, envJson } from '@platform/config';
 import { z } from 'zod';
 import type { FlagRule } from './flag-rule.js';
 import { FlagStoreKind } from './flag-store-kind.enum.js';
@@ -17,21 +17,10 @@ export const FlagRuleSchema = z.strictObject({
   groups: IdentifierListSchema,
 }) satisfies z.ZodType<FlagRule, unknown>;
 
-const FlagRulesSchema = z
-  .string()
-  .transform((raw, ctx) => {
-    try {
-      return JSON.parse(raw) as unknown;
-    } catch {
-      ctx.addIssue({ code: 'custom', message: 'FEATURE_FLAGS is not JSON' });
-      return z.NEVER;
-    }
-  })
-  .pipe(z.array(FlagRuleSchema))
-  .refine(
-    (rules) => new Set(rules.map((rule) => rule.flag)).size === rules.length,
-    { message: 'FEATURE_FLAGS repeats a flag' },
-  );
+const FlagRulesSchema = envJson(z.array(FlagRuleSchema)).refine(
+  (rules) => new Set(rules.map((rule) => rule.flag)).size === rules.length,
+  { message: 'FEATURE_FLAGS repeats a flag' },
+);
 
 /** `FEATURE_FLAGS` is a JSON list of rules; without it no flag is on. */
 export const flagsConfigSchema = z.object({

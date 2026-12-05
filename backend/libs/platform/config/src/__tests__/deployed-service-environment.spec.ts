@@ -100,6 +100,32 @@ describe('DeployedServiceEnvironment', () => {
     ).toThrow();
   });
 
+  it('reads an indented heredoc value without its indentation', () => {
+    const values = [
+      'service_name = "sample"',
+      'environment_variables = {',
+      '  SAMPLE_MODE    = "on"',
+      '  SAMPLE_CATALOG = <<-EOT',
+      '    [',
+      '      { "code": "a" }',
+      '    ]',
+      '  EOT',
+      '}',
+      'secrets = {}',
+    ].join('\n');
+
+    const environment = DeployedServiceEnvironment.parse(
+      values,
+      DeployEnvironment.Dev,
+      {},
+    );
+
+    expect(environment).toMatchObject({
+      SAMPLE_MODE: 'on',
+      SAMPLE_CATALOG: '[\n  { "code": "a" }\n]\n',
+    });
+  });
+
   describe('secrets', () => {
     const values = [
       'service_name = "sample"',

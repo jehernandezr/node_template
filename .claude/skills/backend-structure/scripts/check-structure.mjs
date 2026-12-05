@@ -93,13 +93,6 @@ class BackendStructureCheck {
   ];
   /** A file of a service: `backend/apps/<service>/src/<rest>`. */
   static APP_SOURCE = /^backend\/apps\/([\w-]+)\/src\/(.+)$/;
-  /** Service folders outside the layout of ADR 0051 until they leave the service. */
-  static LAYOUT_EXCEPTIONS = [
-    {
-      pattern: /^backend\/apps\/identity\/src\/smoke-account\//,
-      reason: 'the smoke account, which moves to its own Nx project',
-    },
-  ];
   /** What a service's `src/` holds besides its four root files (ADR 0051). */
   static APP_FOLDERS = new Set([
     'entrypoints',
@@ -270,12 +263,7 @@ class BackendStructureCheck {
       }
       return;
     }
-    if (
-      !BackendStructureCheck.APP_FOLDERS.has(parts[0]) &&
-      !BackendStructureCheck.LAYOUT_EXCEPTIONS.some(({ pattern }) =>
-        pattern.test(file),
-      )
-    ) {
+    if (!BackendStructureCheck.APP_FOLDERS.has(parts[0])) {
       this.add(
         file,
         `src/${parts[0]}/ is not a service folder: use entrypoints/, shared/ or modules/<module>/ (ADR 0051)`,

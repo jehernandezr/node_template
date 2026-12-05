@@ -9,7 +9,6 @@ import type { UserSnapshot } from '../../domain/user-snapshot.js';
 
 /** In-memory users. Stores normalized emails, like the real adapter. */
 export class InMemoryUsersFacade extends UsersFacade {
-  readonly registered: RegisterUserInput[] = [];
   private readonly users = new Map<string, UserSnapshot>();
   private readonly regions = new Map<string, string>();
 
@@ -44,7 +43,13 @@ export class InMemoryUsersFacade extends UsersFacade {
       : { userId: user.id, homeTenantId: user.homeTenantId };
   }
 
-  override async register(input: RegisterUserInput): Promise<UserRef> {
+  /**
+   * Adds a user pending verification, as the public sign-up leaves it.
+   * @param input Email, password, name and home tenant.
+   * @returns The new user.
+   * @throws Error when the email already has a user.
+   */
+  async register(input: RegisterUserInput): Promise<UserRef> {
     const email = normalizeEmail(input.email);
     if ((await this.findByEmail(email)) !== undefined) {
       throw new Error('Email already registered');
@@ -54,17 +59,10 @@ export class InMemoryUsersFacade extends UsersFacade {
       id,
       homeTenantId: input.homeTenantId,
       email,
-      status:
-        input.emailVerifiedAt === undefined
-          ? UserStatus.PendingVerification
-          : UserStatus.Active,
-      ...(input.emailVerifiedAt === undefined
-        ? {}
-        : { emailVerifiedAt: input.emailVerifiedAt }),
+      status: UserStatus.PendingVerification,
       displayName: input.displayName,
       locale: input.locale,
     });
-    this.registered.push(input);
     return { userId: id, homeTenantId: input.homeTenantId };
   }
 

@@ -98,6 +98,9 @@
     },
     "SMOKE_BASE_URL": {
       "reason": "CloudFront is skipped on the emulator (coverage.json): the suite reaches the services through the gateway, which routes like the edge."
+    },
+    "SMOKE_MOTO_URL": {
+      "reason": "No emulator runs SES receipt rules, so nothing feeds the SQS test inbox: the suite reads the emails the services sent through Moto's SES from its internal API instead (MotoSesMailbox)."
     }
   },
   "registry": {

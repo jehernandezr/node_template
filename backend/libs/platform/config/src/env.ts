@@ -42,6 +42,25 @@ export function envNumber(options: EnvNumberOptions = {}) {
   });
 }
 
+/**
+ * JSON text, parsed and then validated with `schema`.
+ * @param schema Schema of the parsed value.
+ * @returns A schema that reads the text into the value of `schema`.
+ */
+export function envJson<T extends z.ZodType>(schema: T) {
+  return z
+    .string()
+    .transform((value, ctx) => {
+      try {
+        return JSON.parse(value) as unknown;
+      } catch {
+        ctx.addIssue({ code: 'custom', message: 'expected JSON' });
+        return z.NEVER;
+      }
+    })
+    .pipe(schema);
+}
+
 /** Comma-separated list. Entries are trimmed and empty ones discarded; `''` yields `[]`. */
 export function envList() {
   return z.string().transform((value) =>

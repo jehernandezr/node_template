@@ -84,8 +84,7 @@
       "Effect": "Deny",
       "Action": "secretsmanager:GetSecretValue",
       "NotResource": [
-        "arn:${partition}:secretsmanager:*:${account_id}:secret:${name_prefix}-api/origin-verify-*",
-        "arn:${partition}:secretsmanager:*:${account_id}:secret:${name_prefix}/*/smoke-account-*"
+        "arn:${partition}:secretsmanager:*:${account_id}:secret:${name_prefix}-api/origin-verify-*"
       ]
     },
     {
@@ -156,6 +155,24 @@
         "logs:CreateLogDelivery",
         "logs:DeleteLogDelivery",
         "logs:PutResourcePolicy"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "SesReceiving",
+      "Effect": "Allow",
+      "Action": [
+        "ses:CreateReceiptRule",
+        "ses:CreateReceiptRuleSet",
+        "ses:DeleteIdentity",
+        "ses:DeleteReceiptRule",
+        "ses:DeleteReceiptRuleSet",
+        "ses:DescribeActiveReceiptRuleSet",
+        "ses:DescribeReceiptRule",
+        "ses:DescribeReceiptRuleSet",
+        "ses:SetActiveReceiptRuleSet",
+        "ses:UpdateReceiptRule",
+        "ses:VerifyDomainIdentity"
       ],
       "Resource": "*"
     },
