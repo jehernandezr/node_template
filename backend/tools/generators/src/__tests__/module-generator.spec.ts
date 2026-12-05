@@ -120,6 +120,41 @@ describe('ModuleGenerator', () => {
     expect(workspace.backend.paths()).toEqual(before);
   });
 
+  it('adds the manifest to the tenant-moves module when the root module has no manifest list', async () => {
+    const src = `${GeneratorWorkspace.BACKEND}/apps/inventory/src`;
+    const rootModule = await workspace.file(
+      'apps/inventory/src/inventory-service.module.ts',
+    );
+    await workspace.backend.write(
+      `${src}/inventory-service.module.ts`,
+      rootModule.replaceAll('        // generated:modules:manifests\n', ''),
+    );
+    await workspace.backend.write(
+      `${src}/modules/tenant-moves/tenant-moves.module.ts`,
+      '// generated:modules:imports\n\nconst MANIFESTS = [\n  // generated:modules:manifests\n];\n',
+    );
+
+    await workspace.modules.generate('inventory', 'stock-items');
+
+    await expect(
+      workspace.file(
+        'apps/inventory/src/modules/tenant-moves/tenant-moves.module.ts',
+      ),
+    ).resolves.toContain(
+      "import { StockItemsModule } from '../stock-items/stock-items.module.js';\n// generated:modules:imports",
+    );
+    await expect(
+      workspace.file(
+        'apps/inventory/src/modules/tenant-moves/tenant-moves.module.ts',
+      ),
+    ).resolves.toContain(
+      'StockItemsModule.tenantMoveManifest,\n  // generated:modules:manifests',
+    );
+    await expect(
+      workspace.file('apps/inventory/src/inventory-service.module.ts'),
+    ).resolves.not.toContain('StockItemsModule.tenantMoveManifest');
+  });
+
   it('refuses a module that already exists', async () => {
     await workspace.modules.generate('inventory', 'stock-items');
 

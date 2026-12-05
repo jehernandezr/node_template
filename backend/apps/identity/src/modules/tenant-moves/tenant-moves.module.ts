@@ -1,4 +1,3 @@
-import { TenantMoveOptions } from './application/tenant-move-options.js';
 import { Module } from '@nestjs/common';
 import { IdentityTenantMoveOperations } from '@contracts/identity';
 import { ConfigModule } from '@platform/config/nest';
@@ -10,6 +9,7 @@ import {
   type TenantMoveSettings,
 } from '@platform/tenant-move';
 import { TenantMoveModule } from '@platform/tenant-move/nest';
+import { TenantMoveOptions } from './application/tenant-move-options.js';
 import { FinishTenantMoveUseCase } from './application/use-cases/finish-tenant-move.use-case.js';
 import { IdentityTenantMoveListener } from './handlers/internal/identity-tenant-move.listener.js';
 import { MoveTenantSaga } from './application/sagas/move-tenant/move-tenant.saga.js';
@@ -35,6 +35,7 @@ import { SagasModule } from '../sagas/sagas.module.js';
 import { TenantsCoreModule } from '../tenants/tenants-core.module.js';
 import { UsersCoreModule } from '../users/users-core.module.js';
 import { tenantMovesCatalogMigrations } from './adapters/persistence/migrations/index.js';
+// generated:modules:imports
 
 /** The manifests of identity's modules in copy order: `users` first, because the tables of its users hang off it. */
 const IDENTITY_TENANT_MOVE_MANIFESTS: readonly TenantMoveManifest[] = [
@@ -49,6 +50,7 @@ const IDENTITY_TENANT_MOVE_MANIFESTS: readonly TenantMoveManifest[] = [
   AccessModule.tenantMoveManifest,
   InvitationsModule.tenantMoveManifest,
   ApiKeysModule.tenantMoveManifest,
+  // generated:modules:manifests
 ];
 
 /**

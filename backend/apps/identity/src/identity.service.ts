@@ -29,6 +29,7 @@ import { TenantMovesModule } from './modules/tenant-moves/tenant-moves.module.js
 import { TenantsModule } from './modules/tenants/tenants.module.js';
 import { UsersModule } from './modules/users/users.module.js';
 import { IDENTITY_ERROR_CATALOGS } from './shared/constants/identity-error-catalogs.constants.js';
+// generated:modules:imports
 
 /** Identity definition consumed by `ServiceBootstrap`, `ServiceMigrator` and the tests. */
 export const identityService: ServiceDefinition<IdentityConfig> = {
@@ -68,6 +69,7 @@ export const identityService: ServiceDefinition<IdentityConfig> = {
         ...AccessModule.shardMigrations,
         ...InvitationsModule.shardMigrations,
         ...ApiKeysModule.shardMigrations,
+        // generated:modules
       ],
     },
   },

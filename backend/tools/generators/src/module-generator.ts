@@ -8,7 +8,8 @@ import type { TemplateSource } from './template-source.js';
 /**
  * Adds a module to a generated service: its layers, its facade with a fake, its migrations block and, at the
  * `// generated:modules` markers, the module in `<service>-service.module.ts` with its tenant move manifest and
- * its shard migrations in `<service>.service.ts`.
+ * its shard migrations in `<service>.service.ts`. A service whose root module has no manifest list, such as
+ * `identity`, keeps it in its `tenant-moves` module, and the manifest goes there.
  */
 export class ModuleGenerator {
   static readonly KIND = 'module';
@@ -16,6 +17,9 @@ export class ModuleGenerator {
   static readonly FIRST_RANGE = 1_797_000_100_000;
   static readonly RANGE_STEP = 100_000;
   private static readonly RANGE_VALUE = /=\s*([\d_]+)\s*,/g;
+  private static readonly MANIFESTS = 'modules:manifests';
+  private static readonly TENANT_MOVES_MODULE =
+    'modules/tenant-moves/tenant-moves.module.ts';
 
   constructor(
     private readonly templates: TemplateSource,
@@ -48,10 +52,7 @@ export class ModuleGenerator {
         `${root}/src/${service.kebab}.service.ts`,
         module,
       ),
-      await this.rootModuleEdit(
-        `${root}/src/${service.kebab}-service.module.ts`,
-        module,
-      ),
+      ...(await this.compositionEdits(`${root}/src`, service, module)),
     ];
     const templates = await this.templates.load(ModuleGenerator.KIND);
     await this.writer.writeNew(
@@ -91,29 +92,50 @@ export class ModuleGenerator {
     module: NameForms,
   ): Promise<{ path: string; content: string }> {
     const content = new MarkedFile(path, await this.writer.read(path))
-      .insertBefore('modules:imports', ModuleGenerator.importOf(module))
+      .insertBefore(
+        'modules:imports',
+        ModuleGenerator.importOf(module, './modules'),
+      )
       .insertBefore('modules', `...${module.pascal}Module.shardMigrations,`)
       .content();
     return { path, content };
   }
 
-  private async rootModuleEdit(
-    path: string,
+  private async compositionEdits(
+    src: string,
+    service: NameForms,
     module: NameForms,
-  ): Promise<{ path: string; content: string }> {
-    const content = new MarkedFile(path, await this.writer.read(path))
-      .insertBefore('modules:imports', ModuleGenerator.importOf(module))
+  ): Promise<{ path: string; content: string }[]> {
+    const path = `${src}/${service.kebab}-service.module.ts`;
+    const manifest = `${module.pascal}Module.tenantMoveManifest,`;
+    const rootModule = new MarkedFile(path, await this.writer.read(path))
       .insertBefore(
-        'modules:manifests',
-        `${module.pascal}Module.tenantMoveManifest,`,
+        'modules:imports',
+        ModuleGenerator.importOf(module, './modules'),
       )
-      .insertBefore('modules', `${module.pascal}Module,`)
-      .content();
-    return { path, content };
+      .insertBefore('modules', `${module.pascal}Module,`);
+    const holderPath = `${src}/${ModuleGenerator.TENANT_MOVES_MODULE}`;
+    if (
+      rootModule.has(ModuleGenerator.MANIFESTS) ||
+      !(await this.writer.exists(holderPath))
+    ) {
+      rootModule.insertBefore(ModuleGenerator.MANIFESTS, manifest);
+      return [{ path, content: rootModule.content() }];
+    }
+    const holder = new MarkedFile(
+      holderPath,
+      await this.writer.read(holderPath),
+    )
+      .insertBefore('modules:imports', ModuleGenerator.importOf(module, '..'))
+      .insertBefore(ModuleGenerator.MANIFESTS, manifest);
+    return [
+      { path, content: rootModule.content() },
+      { path: holderPath, content: holder.content() },
+    ];
   }
 
-  private static importOf(module: NameForms): string {
-    return `import { ${module.pascal}Module } from './modules/${module.kebab}/${module.kebab}.module.js';`;
+  private static importOf(module: NameForms, modulesDir: string): string {
+    return `import { ${module.pascal}Module } from '${modulesDir}/${module.kebab}/${module.kebab}.module.js';`;
   }
 
   /** `1797000100000` as `1_797_000_100_000`, the way blocks are written by hand. */
