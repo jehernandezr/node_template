@@ -58,4 +58,4 @@ import { TriggersModule } from './modules/triggers/triggers.module.js';
     // generated:modules
   ],
 })
-export class AppModule {}
+export class NotificationsServiceModule {}

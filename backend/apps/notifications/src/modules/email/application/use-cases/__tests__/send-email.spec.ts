@@ -28,7 +28,7 @@ import type { OutgoingEmail } from '../../../domain/outgoing-email.js';
 import { RecipientFingerprint } from '../../../domain/ports/recipient-fingerprint.js';
 import { EmailTemplates } from '../../../domain/templates/email-templates.js';
 import { NotificationsSettings } from '../../../../../notifications.settings.js';
-import { SendEmail } from '../send-email.use-case.js';
+import { SendEmailUseCase } from '../send-email.use-case.js';
 
 class InMemoryLedger extends EmailLedger {
   readonly records = new Map<string, EmailRecord>();
@@ -158,7 +158,7 @@ const setup = (sender: EmailSender = new RecordingSender()) => {
   const clock = new FixedClock(new Date('2026-11-20T10:00:00.000Z'));
   const ledger = new InMemoryLedger(clock);
   const retryWait = new ClockAdvancingRetryWait(clock);
-  const send = new SendEmail(
+  const send = new SendEmailUseCase(
     sender,
     ledger,
     new LowercaseFingerprint(),
@@ -171,7 +171,7 @@ const setup = (sender: EmailSender = new RecordingSender()) => {
   return { send, ledger, sender, clock, retryWait };
 };
 
-describe('SendEmail', () => {
+describe('SendEmailUseCase', () => {
   it('renders the template, sends it from the service address and records only its fingerprint', async () => {
     const { send, ledger, sender } = setup();
 
@@ -232,7 +232,7 @@ describe('SendEmail', () => {
     const { send, ledger, sender, clock } = setup();
     ledger.recordFailures = 1;
     await send.send(request);
-    clock.advance(SendEmail.ABANDONED_AFTER_MS + 1);
+    clock.advance(SendEmailUseCase.ABANDONED_AFTER_MS + 1);
 
     await expect(send.send(request)).resolves.toBe('provider-1');
     expect((sender as RecordingSender).sent).toHaveLength(1);
@@ -257,7 +257,7 @@ describe('SendEmail', () => {
     ledger.recordFailures = Number.POSITIVE_INFINITY;
     await send.send(request);
     ledger.recordFailures = 0;
-    clock.advance(SendEmail.ABANDONED_AFTER_MS + 1);
+    clock.advance(SendEmailUseCase.ABANDONED_AFTER_MS + 1);
 
     await expect(send.send(request)).resolves.toBe('provider-2');
     expect((sender as RecordingSender).sent).toHaveLength(2);
@@ -272,9 +272,9 @@ describe('SendEmail', () => {
         templateVersion: 1,
         recipientHash: 'fp:ana@example.com',
       },
-      SendEmail.ABANDONED_AFTER_MS,
+      SendEmailUseCase.ABANDONED_AFTER_MS,
     );
-    clock.advance(SendEmail.ABANDONED_AFTER_MS + 1);
+    clock.advance(SendEmailUseCase.ABANDONED_AFTER_MS + 1);
 
     await expect(send.send(request)).resolves.toBe('provider-1');
     expect((sender as RecordingSender).sent).toHaveLength(1);

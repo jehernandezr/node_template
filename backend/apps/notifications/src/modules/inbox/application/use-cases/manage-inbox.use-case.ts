@@ -10,11 +10,9 @@ import { Clock } from '@platform/kernel';
 import { NotificationsDefaults } from '../../../../shared/constants/notifications-defaults.constants.js';
 import { RealtimeFacade } from '../../../realtime/index.js';
 import { InboxRepository } from '../../domain/ports/inbox.repository.js';
-import { NotificationNotFoundError } from '../../domain/inbox.error.js';
-import {
-  NotificationViews,
-  type NotificationState,
-} from '../../domain/notification.js';
+import { NotificationNotFoundError } from '../../domain/notification-not-found.error.js';
+import type { NotificationState } from '../../domain/notification.js';
+import { NotificationViews } from '../../domain/notification-views.js';
 import { InboxFacade } from '../inbox.facade.js';
 
 /**
@@ -22,7 +20,7 @@ import { InboxFacade } from '../inbox.facade.js';
  * after it is saved, so the user's other tabs and devices see it without querying.
  */
 @Injectable()
-export class ManageInbox extends InboxFacade {
+export class ManageInboxUseCase extends InboxFacade {
   constructor(
     private readonly inbox: InboxRepository,
     private readonly realtime: RealtimeFacade,

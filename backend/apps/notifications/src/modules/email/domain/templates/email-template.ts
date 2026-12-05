@@ -1,5 +1,5 @@
 import { TemplateParameter } from '@contracts/notifications';
-import { TemplateParameterMissingError } from '../email.error.js';
+import { TemplateParameterMissingError } from '../template-parameter-missing.error.js';
 import { HtmlText } from '../html-text.js';
 import type { RenderedEmail } from '../rendered-email.js';
 import type { EmailCopy } from './email-copy.js';

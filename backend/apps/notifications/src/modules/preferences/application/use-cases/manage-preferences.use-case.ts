@@ -9,7 +9,7 @@ import { PreferencesFacade } from '../preferences.facade.js';
 
 /** Reads and saves the user's preferences in their shard. */
 @Injectable()
-export class ManagePreferences extends PreferencesFacade {
+export class ManagePreferencesUseCase extends PreferencesFacade {
   private static readonly DEFAULTS: PreferencesView = {
     enabled: [],
     quietStart: NotificationsDefaults.quietStart,
@@ -28,7 +28,9 @@ export class ManagePreferences extends PreferencesFacade {
     const saved = await this.shard.inUserShard(user, () =>
       this.preferences.find(user.userId),
     );
-    return saved ?? NotificationPreferences.of(ManagePreferences.DEFAULTS);
+    return (
+      saved ?? NotificationPreferences.of(ManagePreferencesUseCase.DEFAULTS)
+    );
   }
 
   /**

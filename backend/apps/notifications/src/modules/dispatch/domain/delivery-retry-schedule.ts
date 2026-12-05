@@ -1,5 +1,5 @@
 /**
- * When a delivery's next attempt is due. `NotifyUser` sends as soon as it commits, so the first
+ * When a delivery's next attempt is due. `NotifyUserUseCase` sends as soon as it commits, so the first
  * retry waits a margin so as not to compete with that send; after that, each failure doubles the wait.
  * Pure utility.
  */

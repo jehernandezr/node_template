@@ -7,12 +7,12 @@ import {
 import type { Actor } from '@platform/auth';
 import { CurrentActor, Endpoint, Input, Resource } from '@platform/http/nest';
 import { NotificationsResource } from '../../../../shared/enums/notifications-resource.enum.js';
-import { ManagePreferences } from '../../application/use-cases/manage-preferences.use-case.js';
+import { ManagePreferencesUseCase } from '../../application/use-cases/manage-preferences.use-case.js';
 
 /** HTTP routes of the notification preferences of the signed-in user. */
 @Resource(NotificationsResource.Preferences)
 export class PreferencesController {
-  constructor(private readonly preferences: ManagePreferences) {}
+  constructor(private readonly preferences: ManagePreferencesUseCase) {}
 
   /**
    * Reads the user's preferences, or the defaults.

@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 import { NotificationsSettings } from '../../notifications.settings.js';
-import { DeliverPush } from './application/use-cases/deliver-push.use-case.js';
+import { DeliverPushUseCase } from './application/use-cases/deliver-push.use-case.js';
 import { PushFacade } from './application/push.facade.js';
 import { PushSender } from './domain/ports/push-sender.js';
 import { PushTargetDirectory } from './domain/ports/push-target-directory.js';
@@ -21,8 +21,8 @@ import { PushSenderSelector } from './adapters/senders/push-sender-selector.js';
       inject: [NotificationsSettings],
     },
     { provide: PushTargetDirectory, useClass: IdentityPushTargetDirectory },
-    DeliverPush,
-    { provide: PushFacade, useExisting: DeliverPush },
+    DeliverPushUseCase,
+    { provide: PushFacade, useExisting: DeliverPushUseCase },
   ],
   exports: [PushFacade],
 })

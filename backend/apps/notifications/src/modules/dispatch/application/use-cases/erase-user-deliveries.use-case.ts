@@ -5,7 +5,7 @@ import { DeliveryRepository } from '../../domain/ports/delivery.repository.js';
 
 /** Deletes a user's deliveries in their shard, as part of the erasure of their data. */
 @Injectable()
-export class EraseUserDeliveries {
+export class EraseUserDeliveriesUseCase {
   constructor(
     private readonly deliveries: DeliveryRepository,
     private readonly shard: ShardScopes,

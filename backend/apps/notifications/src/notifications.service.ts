@@ -9,7 +9,7 @@ import {
   SignedInternalHttp,
   type ServiceDefinition,
 } from '@platform/service';
-import { AppModule } from './notifications-service.module.js';
+import { NotificationsServiceModule } from './notifications-service.module.js';
 import { NOTIFICATIONS_CALLEES } from './shared/constants/notifications-callees.constants.js';
 import {
   notificationsConfigSchema,
@@ -23,7 +23,7 @@ import { NOTIFICATIONS_ERROR_CATALOGS } from './shared/constants/notifications-e
 export const notificationsService: ServiceDefinition<NotificationsConfig> = {
   name: notificationsContract.service,
   configSchema: notificationsConfigSchema,
-  rootModule: AppModule,
+  rootModule: NotificationsServiceModule,
   contract: notificationsContract,
   peerContracts: [
     identityContract,

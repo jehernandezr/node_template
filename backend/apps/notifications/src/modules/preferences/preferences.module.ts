@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { PersistenceModule } from '@platform/persistence/nest';
 import { ShardKey } from '@platform/sharding';
-import { ManagePreferences } from './application/use-cases/manage-preferences.use-case.js';
+import { ManagePreferencesUseCase } from './application/use-cases/manage-preferences.use-case.js';
 import { PreferencesFacade } from './application/preferences.facade.js';
 import { PreferencesRepository } from './domain/ports/preferences.repository.js';
 import { NotificationPreferencesEntity } from './adapters/persistence/entities/notification-preferences.entity.js';
@@ -19,8 +19,8 @@ import { PreferencesController } from './handlers/http/preferences.controller.js
   controllers: [PreferencesController],
   providers: [
     { provide: PreferencesRepository, useClass: TypeOrmPreferencesRepository },
-    ManagePreferences,
-    { provide: PreferencesFacade, useExisting: ManagePreferences },
+    ManagePreferencesUseCase,
+    { provide: PreferencesFacade, useExisting: ManagePreferencesUseCase },
   ],
   exports: [PreferencesFacade],
 })

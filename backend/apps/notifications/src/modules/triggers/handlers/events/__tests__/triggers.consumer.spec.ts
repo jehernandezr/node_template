@@ -7,7 +7,7 @@ import { NotificationsEvent, NotificationType } from '@contracts/notifications';
 import { DispatchOutcome, type MessageDispatcher } from '@platform/messaging';
 import { DispatchHarness } from '../../../../dispatch/__tests__/utils/index.js';
 import { TenantMembers } from '../../../domain/ports/tenant-members.js';
-import { TriggerNotifications } from '../../../application/use-cases/trigger-notifications.use-case.js';
+import { TriggerNotificationsUseCase } from '../../../application/use-cases/trigger-notifications.use-case.js';
 import { TriggersConsumer } from '../triggers.consumer.js';
 import { ConsumerDispatcher, PlacedTenants } from './utils/index.js';
 
@@ -38,7 +38,7 @@ const alertDelivery = (tenantid: string | undefined): unknown => ({
 function setup(): { harness: DispatchHarness; dispatcher: MessageDispatcher } {
   const harness = new DispatchHarness();
   const consumer = new TriggersConsumer(
-    new TriggerNotifications(
+    new TriggerNotificationsUseCase(
       harness.facade,
       harness.recipients,
       new NoMembers(),

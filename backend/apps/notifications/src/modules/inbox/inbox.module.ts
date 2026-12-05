@@ -2,7 +2,7 @@ import { Module } from '@nestjs/common';
 import { PersistenceModule } from '@platform/persistence/nest';
 import { ShardKey } from '@platform/sharding';
 import { InboxFacade } from './application/inbox.facade.js';
-import { ManageInbox } from './application/use-cases/manage-inbox.use-case.js';
+import { ManageInboxUseCase } from './application/use-cases/manage-inbox.use-case.js';
 import { PurgeReadNotificationsJob } from './handlers/jobs/purge-read-notifications.job.js';
 import { InboxMaintenance } from './domain/ports/inbox-maintenance.js';
 import { InboxRepository } from './domain/ports/inbox.repository.js';
@@ -27,8 +27,8 @@ import { NotificationsRealtimeModule } from '../realtime/notifications-realtime.
     NotificationsSettings,
     { provide: InboxRepository, useClass: TypeOrmInboxRepository },
     { provide: InboxMaintenance, useClass: TypeOrmInboxMaintenance },
-    ManageInbox,
-    { provide: InboxFacade, useExisting: ManageInbox },
+    ManageInboxUseCase,
+    { provide: InboxFacade, useExisting: ManageInboxUseCase },
     PurgeReadNotificationsJob,
   ],
   exports: [InboxFacade],

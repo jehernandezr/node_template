@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { PersistenceModule } from '@platform/persistence/nest';
 import { EmailFacade } from './application/email.facade.js';
-import { SendEmail } from './application/use-cases/send-email.use-case.js';
+import { SendEmailUseCase } from './application/use-cases/send-email.use-case.js';
 import { EmailLedger } from './domain/ports/email-ledger.js';
 import { LedgerRetryWait } from './domain/ports/ledger-retry-wait.js';
 import { RecipientFingerprint } from './domain/ports/recipient-fingerprint.js';
@@ -32,8 +32,8 @@ import { NotificationsSettings } from '../../notifications.settings.js';
     { provide: RecipientFingerprint, useClass: HmacRecipientFingerprint },
     { provide: LedgerRetryWait, useClass: BackoffLedgerRetryWait },
     { provide: EmailTemplates, useValue: new EmailTemplates() },
-    SendEmail,
-    { provide: EmailFacade, useExisting: SendEmail },
+    SendEmailUseCase,
+    { provide: EmailFacade, useExisting: SendEmailUseCase },
     EmailInternalOperations,
   ],
   exports: [EmailFacade],

@@ -40,7 +40,7 @@ interface StoredNotification {
  * is derived from the notification and the channel, so a delivery is stored once.
  */
 @Injectable()
-export class NotifyUser {
+export class NotifyUserUseCase {
   private readonly policy = new DeliveryPolicy();
 
   constructor(

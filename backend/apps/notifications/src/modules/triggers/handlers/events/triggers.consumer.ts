@@ -16,12 +16,12 @@ import {
 import { TaskUpdatedEvent, type TaskUpdatedPayload } from '@contracts/tasks';
 import type { MessageEnvelope } from '@platform/messaging';
 import { Subscribe } from '@platform/messaging/nest';
-import { TriggerNotifications } from '../../application/use-cases/trigger-notifications.use-case.js';
+import { TriggerNotificationsUseCase } from '../../application/use-cases/trigger-notifications.use-case.js';
 
 /** `notifications-triggers` queue: identity, tasks, billing and reports events that notify someone. */
 @Injectable()
 export class TriggersConsumer {
-  constructor(private readonly triggers: TriggerNotifications) {}
+  constructor(private readonly triggers: TriggerNotificationsUseCase) {}
 
   /**
    * Notifies a security alert.

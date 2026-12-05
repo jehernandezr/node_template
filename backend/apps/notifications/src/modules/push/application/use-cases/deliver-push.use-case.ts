@@ -8,7 +8,7 @@ import { PushFacade } from '../push.facade.js';
 
 /** Sends the push to all of the user's registered devices. */
 @Injectable()
-export class DeliverPush extends PushFacade {
+export class DeliverPushUseCase extends PushFacade {
   constructor(
     private readonly targets: PushTargetDirectory,
     private readonly sender: PushSender,

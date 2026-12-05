@@ -18,7 +18,7 @@ import { TenantMembers } from '../../domain/ports/tenant-members.js';
  * recipient, so a redelivery of the same event does not notify twice.
  */
 @Injectable()
-export class TriggerNotifications {
+export class TriggerNotificationsUseCase {
   constructor(
     private readonly dispatch: DispatchFacade,
     private readonly recipients: RecipientDirectory,

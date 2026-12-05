@@ -3,9 +3,9 @@ import { PersistenceModule } from '@platform/persistence/nest';
 import { ShardKey } from '@platform/sharding';
 import { ChannelDeliverer } from './application/channel-deliverer.js';
 import { DispatchFacade } from './application/dispatch.facade.js';
-import { EraseUserDeliveries } from './application/use-cases/erase-user-deliveries.use-case.js';
+import { EraseUserDeliveriesUseCase } from './application/use-cases/erase-user-deliveries.use-case.js';
 import { LocalDispatchFacade } from './application/local-dispatch.facade.js';
-import { NotifyUser } from './application/use-cases/notify-user.use-case.js';
+import { NotifyUserUseCase } from './application/use-cases/notify-user.use-case.js';
 import { RetryDeliveriesJob } from './handlers/jobs/retry-deliveries.job.js';
 import { DeliveryRepository } from './domain/ports/delivery.repository.js';
 import { FailedDeliveries } from './domain/ports/failed-deliveries.js';
@@ -39,8 +39,8 @@ import { NotificationsRealtimeModule } from '../realtime/notifications-realtime.
     { provide: DeliveryRepository, useClass: TypeOrmDeliveryRepository },
     { provide: FailedDeliveries, useClass: TypeOrmFailedDeliveries },
     ChannelDeliverer,
-    NotifyUser,
-    EraseUserDeliveries,
+    NotifyUserUseCase,
+    EraseUserDeliveriesUseCase,
     { provide: DispatchFacade, useClass: LocalDispatchFacade },
     RetryDeliveriesJob,
     DispatchInternalOperations,

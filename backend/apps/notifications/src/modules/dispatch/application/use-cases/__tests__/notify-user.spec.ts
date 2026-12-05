@@ -16,7 +16,7 @@ const emailDelivery = (harness: DispatchHarness) =>
     .all()
     .find((delivery) => delivery.channel === NotificationChannel.Email);
 
-describe('NotifyUser', () => {
+describe('NotifyUserUseCase', () => {
   describe('for a user without preferences', () => {
     it('stores the notification, announces it in real time and sends it by email and push', async () => {
       const harness = new DispatchHarness();

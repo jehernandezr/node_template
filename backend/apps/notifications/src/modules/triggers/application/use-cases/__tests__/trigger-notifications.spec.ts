@@ -9,7 +9,7 @@ import {
 } from '../../../../dispatch/index.js';
 import { StaticRecipients } from '../../../../dispatch/__tests__/utils/index.js';
 import { TenantMembers } from '../../../domain/ports/tenant-members.js';
-import { TriggerNotifications } from '../trigger-notifications.use-case.js';
+import { TriggerNotificationsUseCase } from '../trigger-notifications.use-case.js';
 
 const TENANT = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a01';
 const MESSAGE = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9e01';
@@ -47,7 +47,7 @@ class FixedMembers extends TenantMembers {
 
 const setup = () => {
   const dispatch = new RecordingDispatch();
-  const triggers = new TriggerNotifications(
+  const triggers = new TriggerNotificationsUseCase(
     dispatch,
     new StaticRecipients().add({
       ref: ANA,
@@ -72,7 +72,7 @@ const taskUpdated = (actor: UserRef) => ({
   updatedAt: '2026-11-20T10:00:00.000Z',
 });
 
-describe('TriggerNotifications', () => {
+describe('TriggerNotificationsUseCase', () => {
   it('tells the author when someone else changed the task', async () => {
     const { dispatch, triggers } = setup();
 
@@ -116,7 +116,7 @@ describe('TriggerNotifications', () => {
   });
 });
 
-describe('TriggerNotifications account activity', () => {
+describe('TriggerNotificationsUseCase account activity', () => {
   it('tells the member whose membership changed', async () => {
     const { dispatch, triggers } = setup();
 

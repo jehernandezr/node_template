@@ -12,12 +12,12 @@ import type { PageQuery } from '@contracts/platform';
 import type { Actor } from '@platform/auth';
 import { CurrentActor, Endpoint, Input, Resource } from '@platform/http/nest';
 import { NotificationsResource } from '../../../../shared/enums/notifications-resource.enum.js';
-import { ManageInbox } from '../../application/use-cases/manage-inbox.use-case.js';
+import { ManageInboxUseCase } from '../../application/use-cases/manage-inbox.use-case.js';
 
 /** HTTP routes of the inbox of the signed-in user. */
 @Resource(NotificationsResource.Inbox)
 export class InboxController {
-  constructor(private readonly inbox: ManageInbox) {}
+  constructor(private readonly inbox: ManageInboxUseCase) {}
 
   /**
    * Lists the user's notifications.

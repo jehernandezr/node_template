@@ -7,11 +7,9 @@ import {
   EmailStatus,
   type EmailRecord,
 } from '../../domain/ports/email-ledger.js';
-import {
-  EmailInProgressError,
-  RecipientSuppressedError,
-  TemplateUnknownError,
-} from '../../domain/email.error.js';
+import { EmailInProgressError } from '../../domain/email-in-progress.error.js';
+import { RecipientSuppressedError } from '../../domain/recipient-suppressed.error.js';
+import { TemplateUnknownError } from '../../domain/template-unknown.error.js';
 import { EmailSender } from '../../domain/ports/email-sender.js';
 import { LedgerRetryWait } from '../../domain/ports/ledger-retry-wait.js';
 import { RecipientFingerprint } from '../../domain/ports/recipient-fingerprint.js';
@@ -30,7 +28,7 @@ import type { EmailRequest } from '../email-request.js';
  * the ledger down, delivery is at least once.
  */
 @Injectable()
-export class SendEmail extends EmailFacade {
+export class SendEmailUseCase extends EmailFacade {
   static readonly ABANDONED_AFTER_MS = 2 * 60_000;
   static readonly RECORD_ATTEMPTS = 3;
 
@@ -76,10 +74,10 @@ export class SendEmail extends EmailFacade {
     };
     const reservation = await this.ledger.reserve(
       entry,
-      SendEmail.ABANDONED_AFTER_MS,
+      SendEmailUseCase.ABANDONED_AFTER_MS,
     );
     if (reservation.kind === EmailReservationKind.Taken) {
-      return SendEmail.alreadySent(reservation.current);
+      return SendEmailUseCase.alreadySent(reservation.current);
     }
     return this.deliver(request.to, rendered, entry);
   }
@@ -103,7 +101,7 @@ export class SendEmail extends EmailFacade {
 
   private async recordSent(sent: EmailRecord): Promise<void> {
     let lastError: unknown;
-    for (let retry = 0; retry < SendEmail.RECORD_ATTEMPTS; retry += 1) {
+    for (let retry = 0; retry < SendEmailUseCase.RECORD_ATTEMPTS; retry += 1) {
       if (retry > 0) {
         await this.retryWait.before(retry);
       }

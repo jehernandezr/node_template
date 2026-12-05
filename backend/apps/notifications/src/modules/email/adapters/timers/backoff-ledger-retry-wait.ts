@@ -6,7 +6,7 @@ import {
   RetryPolicy,
   TimerScheduler,
 } from '@platform/primitives';
-import { SendEmail } from '../../application/use-cases/send-email.use-case.js';
+import { SendEmailUseCase } from '../../application/use-cases/send-email.use-case.js';
 import { LedgerRetryWait } from '../../domain/ports/ledger-retry-wait.js';
 
 /** Exponential wait with equal jitter between ledger tries: half a second to the first retry, one to the second. */
@@ -15,7 +15,7 @@ export class BackoffLedgerRetryWait extends LedgerRetryWait {
   static readonly BASE_DELAY_MS = 500;
   static readonly MAX_DELAY_MS = 2_000;
   static readonly POLICY = new RetryPolicy(
-    SendEmail.RECORD_ATTEMPTS,
+    SendEmailUseCase.RECORD_ATTEMPTS,
     BackoffLedgerRetryWait.BASE_DELAY_MS,
     BackoffLedgerRetryWait.MAX_DELAY_MS,
     BackoffStrategy.EqualJitter,
