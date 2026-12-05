@@ -10,7 +10,7 @@ import type { ClosedSubscriptionPeriod } from '../current-subscription.js';
  * before it is read, so a concurrent plan change or settlement makes it wait.
  */
 @Injectable()
-export class CloseSubscriptionPeriod {
+export class CloseSubscriptionPeriodUseCase {
   constructor(
     private readonly subscriptions: SubscriptionRepository,
     private readonly plans: PlansFacade,

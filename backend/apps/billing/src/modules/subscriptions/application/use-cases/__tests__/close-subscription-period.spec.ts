@@ -4,7 +4,7 @@ import { SubscriptionsHarness } from '../../../../../__tests__/utils/subscriptio
 
 const TENANT = SubscriptionsHarness.TENANT;
 
-describe('CloseSubscriptionPeriod', () => {
+describe('CloseSubscriptionPeriodUseCase', () => {
   it('moves an active subscription to its next period and returns what the invoice of the closed one charges', async () => {
     const harness = new SubscriptionsHarness();
     await harness.seedActive(CatalogPlans.BASIC);

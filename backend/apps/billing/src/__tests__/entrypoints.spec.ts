@@ -9,7 +9,7 @@ describe('entry points', () => {
   const seed = read('seed.ts');
 
   it('seeds the plans without running jobs or consuming queues', () => {
-    expect(seed).toContain('SeedPlans');
+    expect(seed).toContain('SeedPlansUseCase');
     expect(seed).toContain('SchedulingMode.External');
     expect(seed).toContain('ServiceBootstrap.task(');
   });

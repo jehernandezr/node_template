@@ -13,8 +13,8 @@ import {
   SubscriptionsFacade,
 } from '../../../subscriptions/index.js';
 import { InvoiceMaintenance } from '../../domain/ports/invoice-maintenance.js';
-import { CollectInvoice } from '../../application/use-cases/collect-invoice.use-case.js';
-import { IssueInvoice } from '../../application/use-cases/issue-invoice.use-case.js';
+import { CollectInvoiceUseCase } from '../../application/use-cases/collect-invoice.use-case.js';
+import { IssueInvoiceUseCase } from '../../application/use-cases/issue-invoice.use-case.js';
 
 /**
  * Closes expired periods (an ending trial is activated without an invoice) and then charges every invoice that is due
@@ -37,9 +37,9 @@ export class CloseInvoicePeriodsJob extends ScheduledJob {
 
   constructor(
     private readonly subscriptions: SubscriptionsFacade,
-    private readonly issue: IssueInvoice,
+    private readonly issue: IssueInvoiceUseCase,
     private readonly invoices: InvoiceMaintenance,
-    private readonly collect: CollectInvoice,
+    private readonly collect: CollectInvoiceUseCase,
     private readonly clock: Clock,
     private readonly logger: LoggerPort,
   ) {

@@ -8,7 +8,7 @@ import {
   CrashingAfterChargeAttempts,
   InMemoryPaymentAttempts,
 } from '../../../../../__tests__/utils/in-memory-payment-attempts.js';
-import { ChargeInvoice } from '../charge-invoice.use-case.js';
+import { ChargeInvoiceUseCase } from '../charge-invoice.use-case.js';
 
 const REQUEST = {
   tenantId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a01',
@@ -46,8 +46,8 @@ class ChargeHarness {
    * A service replica: its own use case over the same database and the same provider.
    * @returns The use case of that replica.
    */
-  replica(): ChargeInvoice {
-    return new ChargeInvoice(
+  replica(): ChargeInvoiceUseCase {
+    return new ChargeInvoiceUseCase(
       this.provider,
       this.attempts,
       this.shards.scopes,
@@ -57,7 +57,7 @@ class ChargeHarness {
   }
 }
 
-describe('ChargeInvoice', () => {
+describe('ChargeInvoiceUseCase', () => {
   describe('when the process dies between charging and recording the answer', () => {
     it('asks the provider about the open attempt on the next run instead of charging again', async () => {
       const harness = new ChargeHarness(
@@ -66,7 +66,7 @@ describe('ChargeInvoice', () => {
       await expect(harness.replica().execute(REQUEST)).rejects.toThrow(
         'process died',
       );
-      harness.clock.advance(ChargeInvoice.ABANDONED_AFTER_MS);
+      harness.clock.advance(ChargeInvoiceUseCase.ABANDONED_AFTER_MS);
 
       const result = await harness.replica().execute(REQUEST);
 
@@ -138,7 +138,7 @@ describe('ChargeInvoice', () => {
         requestedAt: harness.clock.now(),
       }),
     );
-    harness.clock.advance(ChargeInvoice.ABANDONED_AFTER_MS);
+    harness.clock.advance(ChargeInvoiceUseCase.ABANDONED_AFTER_MS);
 
     const result = await harness.replica().execute(REQUEST);
 

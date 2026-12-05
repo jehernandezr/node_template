@@ -6,7 +6,7 @@ import type { PaymentAttempt } from '../../../domain/payment-attempt.js';
 import { PaymentStatus } from '../../../domain/payment-status.enum.js';
 import { InMemoryPaymentAttempts } from '../../../../../__tests__/utils/in-memory-payment-attempts.js';
 import type { PaymentNotice } from '../../payments.facade.js';
-import { RecordPaymentResult } from '../record-payment-result.use-case.js';
+import { RecordPaymentResultUseCase } from '../record-payment-result.use-case.js';
 
 const TENANT = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a01';
 const OTHER_TENANT = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a02';
@@ -44,8 +44,8 @@ class NoticeHarness {
    * A use case over the in-memory attempts, with fixed ids and clock.
    * @returns The use case under test.
    */
-  get record(): RecordPaymentResult {
-    return new RecordPaymentResult(
+  get record(): RecordPaymentResultUseCase {
+    return new RecordPaymentResultUseCase(
       this.attempts,
       this.shards.scopes,
       new SequentialIdGenerator(),
@@ -133,7 +133,7 @@ class NoticeHarness {
   }
 }
 
-describe('RecordPaymentResult', () => {
+describe('RecordPaymentResultUseCase', () => {
   it('records the same decline once when the provider reports it twice', async () => {
     const harness = new NoticeHarness();
 

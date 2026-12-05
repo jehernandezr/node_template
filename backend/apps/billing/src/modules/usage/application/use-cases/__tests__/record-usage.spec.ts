@@ -7,7 +7,7 @@ import {
   InMemoryUsageLedger,
 } from '../../../__tests__/utils/index.js';
 import { LocalUsageFacade } from '../../local-usage.facade.js';
-import { RecordUsage } from '../record-usage.use-case.js';
+import { RecordUsageUseCase } from '../record-usage.use-case.js';
 
 const TENANT = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a01';
 
@@ -15,8 +15,8 @@ class UsageHarness {
   readonly ledger = new InMemoryUsageLedger();
   private readonly shard = UnroutedShardScopes.create();
 
-  record(): RecordUsage {
-    return new RecordUsage(
+  record(): RecordUsageUseCase {
+    return new RecordUsageUseCase(
       this.ledger,
       this.shard,
       new InMemoryTransactionManager(),
@@ -50,7 +50,7 @@ const batch = (
   })),
 });
 
-describe('RecordUsage', () => {
+describe('RecordUsageUseCase', () => {
   it('adds up the api calls of a batch per period', async () => {
     const harness = new UsageHarness();
 

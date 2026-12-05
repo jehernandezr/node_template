@@ -17,7 +17,7 @@ import { PaymentStatus } from '../../domain/payment-status.enum.js';
  * is recorded only once, two replicas requesting it at the same time do not both charge: the second one does not reserve it.
  */
 @Injectable()
-export class ChargeInvoice {
+export class ChargeInvoiceUseCase {
   /** An open attempt older than this is no longer in flight: whoever requested it crashed and it is resumed. */
   static readonly ABANDONED_AFTER_MS = 10 * 60_000;
 
@@ -71,7 +71,7 @@ export class ChargeInvoice {
     request: ChargeRequest,
   ): Promise<PaymentResult> {
     const age = this.clock.now().getTime() - open.requestedAt.getTime();
-    if (age < ChargeInvoice.ABANDONED_AFTER_MS) {
+    if (age < ChargeInvoiceUseCase.ABANDONED_AFTER_MS) {
       return { status: PaymentStatus.Requested };
     }
     const answered = await this.provider.find(open.id);

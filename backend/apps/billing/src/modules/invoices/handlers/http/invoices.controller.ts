@@ -10,12 +10,12 @@ import {
   type ListInvoicesRequest,
 } from '@contracts/billing';
 import { BillingResource } from '../../../../shared/enums/billing-resource.enum.js';
-import { InvoiceQueries } from '../../application/queries/invoice-queries.js';
+import { InvoicesQuery } from '../../application/queries/invoices.query.js';
 
 /** HTTP routes of the invoices of the actor's tenant. */
 @Resource(BillingResource.Invoices)
 export class InvoicesController {
-  constructor(private readonly queries: InvoiceQueries) {}
+  constructor(private readonly queries: InvoicesQuery) {}
 
   /**
    * Lists the invoices of the actor's tenant.

@@ -12,8 +12,8 @@ import {
 import type { HandlerResult } from '@platform/internal-api';
 import { InternalHandler } from '@platform/internal-api/nest';
 import { CallOutcome } from '@platform/primitives';
-import { InvoiceQueries } from '../../application/queries/invoice-queries.js';
-import { RecordPaymentNotice } from '../../application/use-cases/record-payment-notice.use-case.js';
+import { InvoicesQuery } from '../../application/queries/invoices.query.js';
+import { RecordPaymentNoticeUseCase } from '../../application/use-cases/record-payment-notice.use-case.js';
 import type { InvoiceState } from '../../domain/invoice.js';
 
 /**
@@ -23,8 +23,8 @@ import type { InvoiceState } from '../../domain/invoice.js';
 @Injectable()
 export class InvoicesInternalOperations {
   constructor(
-    private readonly notices: RecordPaymentNotice,
-    private readonly queries: InvoiceQueries,
+    private readonly notices: RecordPaymentNoticeUseCase,
+    private readonly queries: InvoicesQuery,
   ) {}
 
   /**

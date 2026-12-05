@@ -5,13 +5,13 @@ import {
 } from '@contracts/billing';
 import { CatalogPlans } from '../../../../../__tests__/utils/catalog-plans.js';
 import { SubscriptionsHarness } from '../../../../../__tests__/utils/subscriptions-harness.js';
-import { EntitlementQueries } from '../entitlement-queries.js';
+import { EntitlementsQuery } from '../entitlements.query.js';
 
 const TENANT = SubscriptionsHarness.TENANT;
 
 class EntitlementsHarness extends SubscriptionsHarness {
-  queries(): EntitlementQueries {
-    return new EntitlementQueries(this.facade(), this.usage);
+  queries(): EntitlementsQuery {
+    return new EntitlementsQuery(this.facade(), this.usage);
   }
 
   async suspend(): Promise<void> {
@@ -24,7 +24,7 @@ class EntitlementsHarness extends SubscriptionsHarness {
   }
 }
 
-describe('EntitlementQueries', () => {
+describe('EntitlementsQuery', () => {
   it('allows consuming within the plan limit and refuses what goes past it', async () => {
     const harness = new EntitlementsHarness();
     await harness.seedActive(CatalogPlans.BASIC);

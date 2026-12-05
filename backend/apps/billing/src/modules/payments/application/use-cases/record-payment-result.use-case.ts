@@ -22,7 +22,7 @@ import type { PaymentNotice, RecordedNotice } from '../payments.facade.js';
  * the attempt after it. A notice that contradicts a resolved attempt is refused and every attempt stays as it was.
  */
 @Injectable()
-export class RecordPaymentResult {
+export class RecordPaymentResultUseCase {
   constructor(
     private readonly attempts: PaymentAttempts,
     private readonly shard: ShardScopes,
@@ -50,11 +50,11 @@ export class RecordPaymentResult {
         return { attempt: target.attempt, unmatched: false };
       }
       if (target !== undefined && notice.attemptId !== undefined) {
-        return RecordPaymentResult.matching(target, notice);
+        return RecordPaymentResultUseCase.matching(target, notice);
       }
       if (
         target !== undefined &&
-        RecordPaymentResult.anotherCharge(target, notice)
+        RecordPaymentResultUseCase.anotherCharge(target, notice)
       ) {
         return this.recordUnmatched(notice, target.attempt + 1);
       }
@@ -117,7 +117,7 @@ export class RecordPaymentResult {
         attempt,
       });
     }
-    return RecordPaymentResult.matching(existing, notice);
+    return RecordPaymentResultUseCase.matching(existing, notice);
   }
 
   private static anotherCharge(

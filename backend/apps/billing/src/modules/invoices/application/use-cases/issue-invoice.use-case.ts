@@ -17,7 +17,7 @@ import { Invoice, type InvoiceState } from '../../domain/invoice.js';
  * transaction with `billing.invoice.issued.v1`. An ending trial is not invoiced.
  */
 @Injectable()
-export class IssueInvoice {
+export class IssueInvoiceUseCase {
   private readonly series: string;
 
   constructor(

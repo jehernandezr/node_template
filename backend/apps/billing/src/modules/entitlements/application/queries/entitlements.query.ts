@@ -17,7 +17,7 @@ import { UsageFacade, type UsageLevel } from '../../../usage/index.js';
  * not limit has no cap; a suspended or canceled subscription allows no consumption.
  */
 @Injectable()
-export class EntitlementQueries {
+export class EntitlementsQuery {
   private static readonly BLOCKED: ReadonlySet<SubscriptionStatus> = new Set([
     SubscriptionStatus.Suspended,
     SubscriptionStatus.Canceled,
@@ -58,7 +58,7 @@ export class EntitlementQueries {
     requested = 1,
   ): Promise<QuotaCheck> {
     const current = await this.subscriptions.current(tenantId);
-    const used = EntitlementQueries.usedOf(
+    const used = EntitlementsQuery.usedOf(
       await this.levelsOf(tenantId, current),
       metric,
     );
@@ -68,7 +68,7 @@ export class EntitlementQueries {
       limit,
       used,
       allowed:
-        !EntitlementQueries.BLOCKED.has(current.subscription.status) &&
+        !EntitlementsQuery.BLOCKED.has(current.subscription.status) &&
         used + requested <= limit,
     };
   }
@@ -86,7 +86,7 @@ export class EntitlementQueries {
       items: current.plan.snapshot().quotas.map((quota) => ({
         metric: quota.metric,
         limit: quota.limit,
-        used: EntitlementQueries.usedOf(levels, quota.metric),
+        used: EntitlementsQuery.usedOf(levels, quota.metric),
       })),
     };
   }

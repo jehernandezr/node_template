@@ -16,7 +16,7 @@ import { SubscriptionEvents } from '../subscription-events.js';
  * The subscription is locked before it is read, so a concurrent settlement or payment notice makes it wait.
  */
 @Injectable()
-export class ChangePlan {
+export class ChangePlanUseCase {
   constructor(
     private readonly subscriptions: SubscriptionRepository,
     private readonly plans: PlansFacade,

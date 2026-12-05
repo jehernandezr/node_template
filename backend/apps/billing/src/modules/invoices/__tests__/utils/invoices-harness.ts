@@ -12,10 +12,10 @@ import { PaymentsHarness } from '../../../../__tests__/utils/payments-harness.js
 import { SubscriptionsHarness } from '../../../../__tests__/utils/subscriptions-harness.js';
 import type { PaymentsFacade, PaymentStatus } from '../../../payments/index.js';
 import { CloseInvoicePeriodsJob } from '../../handlers/jobs/close-invoice-periods.job.js';
-import { CollectInvoice } from '../../application/use-cases/collect-invoice.use-case.js';
-import { IssueInvoice } from '../../application/use-cases/issue-invoice.use-case.js';
-import { RecordPaymentNotice } from '../../application/use-cases/record-payment-notice.use-case.js';
-import { SettleInvoice } from '../../application/use-cases/settle-invoice.use-case.js';
+import { CollectInvoiceUseCase } from '../../application/use-cases/collect-invoice.use-case.js';
+import { IssueInvoiceUseCase } from '../../application/use-cases/issue-invoice.use-case.js';
+import { RecordPaymentNoticeUseCase } from '../../application/use-cases/record-payment-notice.use-case.js';
+import { SettleInvoiceUseCase } from '../../application/use-cases/settle-invoice.use-case.js';
 import { Invoice } from '../../domain/invoice.js';
 import { InMemoryInvoices } from './in-memory-invoices.js';
 import { ScriptedPayments } from './scripted-payments.js';
@@ -88,8 +88,8 @@ export class InvoicesHarness {
   }
 
   /** The use case that closes the period of the subscription and issues its invoice. */
-  issueInvoice(): IssueInvoice {
-    return new IssueInvoice(
+  issueInvoice(): IssueInvoiceUseCase {
+    return new IssueInvoiceUseCase(
       this.invoices,
       this.numbering,
       this.subscriptions,
@@ -104,8 +104,8 @@ export class InvoicesHarness {
   }
 
   /** The use case that records payments and rejections. */
-  settle(): SettleInvoice {
-    return new SettleInvoice(
+  settle(): SettleInvoiceUseCase {
+    return new SettleInvoiceUseCase(
       this.invoices,
       this.subscriptions,
       this.bus,
@@ -115,8 +115,8 @@ export class InvoicesHarness {
   }
 
   /** The use case that charges a due invoice with `payments`, the scripted ones unless another is given. */
-  collect(payments: PaymentsFacade = this.payments): CollectInvoice {
-    return new CollectInvoice(
+  collect(payments: PaymentsFacade = this.payments): CollectInvoiceUseCase {
+    return new CollectInvoiceUseCase(
       this.invoices,
       payments,
       this.settle(),
@@ -139,8 +139,8 @@ export class InvoicesHarness {
   }
 
   /** The use case that applies the provider's webhook, over the real payments module and its attempts. */
-  notices(): RecordPaymentNotice {
-    return new RecordPaymentNotice(
+  notices(): RecordPaymentNoticeUseCase {
+    return new RecordPaymentNoticeUseCase(
       this.invoices,
       this.paymentsModule.facade(),
       this.settle(),

@@ -9,7 +9,7 @@ import { MemberRoster } from '../../domain/ports/member-roster.js';
 
 /** Keeps the tenant's member list: today's count is the user usage (see `LocalUsageFacade`). */
 @Injectable()
-export class TrackMembership {
+export class TrackMembershipUseCase {
   constructor(
     private readonly roster: MemberRoster,
     private readonly shard: ShardScopes,

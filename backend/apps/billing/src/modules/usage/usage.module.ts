@@ -2,8 +2,8 @@ import { Module } from '@nestjs/common';
 import { PersistenceModule } from '@platform/persistence/nest';
 import { ShardKey } from '@platform/sharding';
 import { LocalUsageFacade } from './application/local-usage.facade.js';
-import { RecordUsage } from './application/use-cases/record-usage.use-case.js';
-import { TrackMembership } from './application/use-cases/track-membership.use-case.js';
+import { RecordUsageUseCase } from './application/use-cases/record-usage.use-case.js';
+import { TrackMembershipUseCase } from './application/use-cases/track-membership.use-case.js';
 import { UsageFacade } from './application/usage.facade.js';
 import { MemberRoster } from './domain/ports/member-roster.js';
 import { UsageLedger } from './domain/ports/usage-ledger.js';
@@ -25,8 +25,8 @@ import { UsageConsumer } from './handlers/events/usage.consumer.js';
   providers: [
     { provide: UsageLedger, useClass: TypeOrmUsageLedger },
     { provide: MemberRoster, useClass: TypeOrmMemberRoster },
-    RecordUsage,
-    TrackMembership,
+    RecordUsageUseCase,
+    TrackMembershipUseCase,
     { provide: UsageFacade, useClass: LocalUsageFacade },
     UsageConsumer,
   ],

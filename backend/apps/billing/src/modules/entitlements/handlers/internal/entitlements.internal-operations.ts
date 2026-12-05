@@ -10,12 +10,12 @@ import {
 import type { HandlerResult } from '@platform/internal-api';
 import { InternalHandler } from '@platform/internal-api/nest';
 import { CallOutcome } from '@platform/primitives';
-import { EntitlementQueries } from '../../application/queries/entitlement-queries.js';
+import { EntitlementsQuery } from '../../application/queries/entitlements.query.js';
 
 /** Entitlement and quota reads requested by identity and the services that enforce quotas. */
 @Injectable()
 export class EntitlementsInternalOperations {
-  constructor(private readonly queries: EntitlementQueries) {}
+  constructor(private readonly queries: EntitlementsQuery) {}
 
   /**
    * Internal operation that returns the entitlements of a tenant.

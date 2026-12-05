@@ -21,7 +21,7 @@ import { InvoiceViews } from '../invoice-views.js';
  * to backfill its copy, and whether it has any.
  */
 @Injectable()
-export class InvoiceQueries extends InvoicesFacade {
+export class InvoicesQuery extends InvoicesFacade {
   constructor(
     private readonly invoices: InvoiceRepository,
     private readonly shard: ShardScopes,

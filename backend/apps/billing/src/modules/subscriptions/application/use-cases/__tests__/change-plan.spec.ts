@@ -9,7 +9,7 @@ import { SubscriptionsHarness } from '../../../../../__tests__/utils/subscriptio
 
 const TENANT = SubscriptionsHarness.TENANT;
 
-describe('ChangePlan', () => {
+describe('ChangePlanUseCase', () => {
   it('moves an active subscription to a dearer plan and accumulates the difference for the rest of the period', async () => {
     const harness = new SubscriptionsHarness();
     await harness.seedActive(CatalogPlans.BASIC);

@@ -5,7 +5,7 @@ import { LoggerPort } from '@platform/observability';
 import { PaymentsFacade, PaymentStatus } from '../../../payments/index.js';
 import { InvoiceRepository } from '../../domain/ports/invoice.repository.js';
 import type { InvoiceState } from '../../domain/invoice.js';
-import { SettleInvoice } from './settle-invoice.use-case.js';
+import { SettleInvoiceUseCase } from './settle-invoice.use-case.js';
 
 /**
  * Charges an invoice that is due for collection (newly issued or with an overdue retry) and applies the result. Each
@@ -13,11 +13,11 @@ import { SettleInvoice } from './settle-invoice.use-case.js';
  * before settling, that response is applied here. A pending charge is left to the webhook or the next run.
  */
 @Injectable()
-export class CollectInvoice {
+export class CollectInvoiceUseCase {
   constructor(
     private readonly invoices: InvoiceRepository,
     private readonly payments: PaymentsFacade,
-    private readonly settle: SettleInvoice,
+    private readonly settle: SettleInvoiceUseCase,
     private readonly shard: ShardScopes,
     private readonly clock: Clock,
     private readonly logger: LoggerPort,

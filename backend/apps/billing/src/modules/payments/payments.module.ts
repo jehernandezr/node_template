@@ -1,10 +1,10 @@
 import { Module } from '@nestjs/common';
 import { PersistenceModule } from '@platform/persistence/nest';
 import { ShardKey } from '@platform/sharding';
-import { ChargeInvoice } from './application/use-cases/charge-invoice.use-case.js';
+import { ChargeInvoiceUseCase } from './application/use-cases/charge-invoice.use-case.js';
 import { LocalPaymentsFacade } from './application/local-payments.facade.js';
 import { PaymentsFacade } from './application/payments.facade.js';
-import { RecordPaymentResult } from './application/use-cases/record-payment-result.use-case.js';
+import { RecordPaymentResultUseCase } from './application/use-cases/record-payment-result.use-case.js';
 import { PaymentAttempts } from './domain/ports/payment-attempts.js';
 import { PaymentProvider } from './domain/ports/payment-provider.js';
 import { PaymentProviderSelector } from './adapters/payment-providers/payment-provider-selector.js';
@@ -29,8 +29,8 @@ import { BillingSettings } from '../../billing.settings.js';
       inject: [BillingSettings],
     },
     { provide: PaymentAttempts, useClass: TypeOrmPaymentAttempts },
-    ChargeInvoice,
-    RecordPaymentResult,
+    ChargeInvoiceUseCase,
+    RecordPaymentResultUseCase,
     { provide: PaymentsFacade, useClass: LocalPaymentsFacade },
   ],
   exports: [PaymentsFacade],

@@ -12,7 +12,7 @@ const TENANT = InvoicesHarness.TENANT;
 const INVOICE = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9d01';
 const TOTAL = { amountMinor: 189_000, currency: Currency.Cop };
 
-describe('RecordPaymentNotice', () => {
+describe('RecordPaymentNoticeUseCase', () => {
   it('records the payment with its reference and settles the invoice and the subscription', async () => {
     const harness = new InvoicesHarness();
     await harness.subscribe();

@@ -10,7 +10,7 @@ import {
   InMemoryUsageLedger,
 } from '../../../__tests__/utils/index.js';
 import { LocalUsageFacade } from '../../local-usage.facade.js';
-import { TrackMembership } from '../track-membership.use-case.js';
+import { TrackMembershipUseCase } from '../track-membership.use-case.js';
 
 const TENANT = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a01';
 const ANA = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9b01';
@@ -19,7 +19,7 @@ const LUIS = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9b02';
 class MembershipHarness {
   private readonly roster = new InMemoryMemberRoster();
   private readonly shard = UnroutedShardScopes.create();
-  private readonly tracker = new TrackMembership(
+  private readonly tracker = new TrackMembershipUseCase(
     this.roster,
     this.shard,
     new InMemoryTransactionManager(),
@@ -46,7 +46,7 @@ class MembershipHarness {
   }
 }
 
-describe('TrackMembership', () => {
+describe('TrackMembershipUseCase', () => {
   it('counts every member identity adds as a billable user', async () => {
     const harness = new MembershipHarness();
 

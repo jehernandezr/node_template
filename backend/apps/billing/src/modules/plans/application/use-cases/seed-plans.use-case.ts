@@ -6,7 +6,7 @@ import { SEED_PLANS } from './seed-plans.constants.js';
 
 /** Restores the seed plans by their code. Repeating it duplicates nothing. */
 @Injectable()
-export class SeedPlans {
+export class SeedPlansUseCase {
   constructor(
     private readonly catalog: PlanCatalog,
     private readonly ids: IdGenerator,

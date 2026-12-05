@@ -14,7 +14,7 @@ import { SubscriptionEvents } from '../subscription-events.js';
  * `BILLING_TRIAL_DAYS`. It is idempotent: the signup saga can repeat it.
  */
 @Injectable()
-export class OpenSubscription {
+export class OpenSubscriptionUseCase {
   constructor(
     private readonly subscriptions: SubscriptionRepository,
     private readonly plans: PlansFacade,

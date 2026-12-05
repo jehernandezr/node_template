@@ -1,13 +1,13 @@
 import { Module } from '@nestjs/common';
 import { PersistenceModule } from '@platform/persistence/nest';
 import { ShardKey } from '@platform/sharding';
-import { CollectInvoice } from './application/use-cases/collect-invoice.use-case.js';
+import { CollectInvoiceUseCase } from './application/use-cases/collect-invoice.use-case.js';
 import { CloseInvoicePeriodsJob } from './handlers/jobs/close-invoice-periods.job.js';
-import { InvoiceQueries } from './application/queries/invoice-queries.js';
+import { InvoicesQuery } from './application/queries/invoices.query.js';
 import { InvoicesFacade } from './application/invoices.facade.js';
-import { IssueInvoice } from './application/use-cases/issue-invoice.use-case.js';
-import { RecordPaymentNotice } from './application/use-cases/record-payment-notice.use-case.js';
-import { SettleInvoice } from './application/use-cases/settle-invoice.use-case.js';
+import { IssueInvoiceUseCase } from './application/use-cases/issue-invoice.use-case.js';
+import { RecordPaymentNoticeUseCase } from './application/use-cases/record-payment-notice.use-case.js';
+import { SettleInvoiceUseCase } from './application/use-cases/settle-invoice.use-case.js';
 import { InvoiceMaintenance } from './domain/ports/invoice-maintenance.js';
 import { InvoiceNumbering } from './domain/ports/invoice-numbering.js';
 import { InvoiceRepository } from './domain/ports/invoice.repository.js';
@@ -41,13 +41,13 @@ import { UsageModule } from '../usage/usage.module.js';
     { provide: InvoiceRepository, useClass: TypeOrmInvoiceRepository },
     { provide: InvoiceNumbering, useClass: TypeOrmInvoiceNumbering },
     { provide: InvoiceMaintenance, useClass: TypeOrmInvoiceMaintenance },
-    IssueInvoice,
-    SettleInvoice,
-    RecordPaymentNotice,
-    CollectInvoice,
+    IssueInvoiceUseCase,
+    SettleInvoiceUseCase,
+    RecordPaymentNoticeUseCase,
+    CollectInvoiceUseCase,
     CloseInvoicePeriodsJob,
-    InvoiceQueries,
-    { provide: InvoicesFacade, useExisting: InvoiceQueries },
+    InvoicesQuery,
+    { provide: InvoicesFacade, useExisting: InvoicesQuery },
     InvoicesInternalOperations,
   ],
   exports: [InvoicesFacade],

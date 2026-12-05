@@ -6,7 +6,7 @@ import { InvoicesHarness } from '../../../__tests__/utils/index.js';
 const TENANT = InvoicesHarness.TENANT;
 const INVOICE = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9d01';
 
-describe('CollectInvoice', () => {
+describe('CollectInvoiceUseCase', () => {
   it('charges a due invoice and marks it paid when the provider approves', async () => {
     const harness = new InvoicesHarness([PaymentStatus.Approved]);
     await harness.issue(INVOICE);

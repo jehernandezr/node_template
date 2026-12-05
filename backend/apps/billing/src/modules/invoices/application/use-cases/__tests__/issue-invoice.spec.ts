@@ -9,7 +9,7 @@ import { InvoicesHarness } from '../../../__tests__/utils/index.js';
 const TENANT = InvoicesHarness.TENANT;
 const TODAY = '2026-12-01';
 
-describe('IssueInvoice', () => {
+describe('IssueInvoiceUseCase', () => {
   it('closes the expired period and issues its invoice with the plan fee and the next number of the series', async () => {
     const harness = new InvoicesHarness();
     await harness.subscribe();

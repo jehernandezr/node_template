@@ -21,7 +21,7 @@ import type { Invoice, InvoiceState } from '../../domain/invoice.js';
  * see each other and the second one reactivates. Repeating the same result does not publish again.
  */
 @Injectable()
-export class SettleInvoice {
+export class SettleInvoiceUseCase {
   constructor(
     private readonly invoices: InvoiceRepository,
     private readonly subscriptions: SubscriptionsFacade,

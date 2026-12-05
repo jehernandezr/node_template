@@ -8,7 +8,7 @@ import { SubscriptionsHarness } from '../../../../../__tests__/utils/subscriptio
 
 const TENANT = SubscriptionsHarness.TENANT;
 
-describe('OpenSubscription', () => {
+describe('OpenSubscriptionUseCase', () => {
   it('opens the trial plan for the configured trial days and announces it', async () => {
     const harness = new SubscriptionsHarness();
 

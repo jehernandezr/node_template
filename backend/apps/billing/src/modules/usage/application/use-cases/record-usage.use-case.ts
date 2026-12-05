@@ -9,7 +9,7 @@ import { UsageLedger } from '../../domain/ports/usage-ledger.js';
  * even if the batch arrives again or the key is repeated in another batch.
  */
 @Injectable()
-export class RecordUsage {
+export class RecordUsageUseCase {
   constructor(
     private readonly ledger: UsageLedger,
     private readonly shard: ShardScopes,

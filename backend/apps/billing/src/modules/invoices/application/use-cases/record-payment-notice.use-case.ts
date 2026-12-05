@@ -16,7 +16,7 @@ import {
 import { SubscriptionsFacade } from '../../../subscriptions/index.js';
 import { InvoiceRepository } from '../../domain/ports/invoice.repository.js';
 import type { Invoice, InvoiceState } from '../../domain/invoice.js';
-import { SettleInvoice } from './settle-invoice.use-case.js';
+import { SettleInvoiceUseCase } from './settle-invoice.use-case.js';
 
 /** A payment the provider confirms after it was requested. */
 export interface PaidNotice {
@@ -50,11 +50,11 @@ export interface FailedNotice {
  * carries yet.
  */
 @Injectable()
-export class RecordPaymentNotice {
+export class RecordPaymentNoticeUseCase {
   constructor(
     private readonly invoices: InvoiceRepository,
     private readonly payments: PaymentsFacade,
-    private readonly settle: SettleInvoice,
+    private readonly settle: SettleInvoiceUseCase,
     private readonly subscriptions: SubscriptionsFacade,
     private readonly shard: ShardScopes,
     private readonly transactions: TransactionManager,
@@ -78,7 +78,7 @@ export class RecordPaymentNotice {
         invoice.assertTotal(notice.amount);
         const wasPaid = invoice.snapshot().status === InvoiceStatus.Paid;
         const recorded = await this.payments.record({
-          ...RecordPaymentNotice.attemptOf(notice, invoice),
+          ...RecordPaymentNoticeUseCase.attemptOf(notice, invoice),
           result: {
             status: PaymentStatus.Approved,
             reference: notice.reference,
@@ -113,7 +113,7 @@ export class RecordPaymentNotice {
       notice.invoiceId,
       async (invoice) => {
         const { attempt } = await this.payments.record({
-          ...RecordPaymentNotice.attemptOf(notice, invoice),
+          ...RecordPaymentNoticeUseCase.attemptOf(notice, invoice),
           result: {
             status: PaymentStatus.Declined,
             ...(notice.reason === undefined ? {} : { reason: notice.reason }),
