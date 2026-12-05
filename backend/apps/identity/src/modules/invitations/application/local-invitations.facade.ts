@@ -1,13 +1,13 @@
 import { Injectable } from '@nestjs/common';
 import type { UserRef } from '../../../shared/types/user-ref.type.js';
 import type { InvitationPreview } from '../domain/invitation-preview.js';
-import { AcceptInvitation } from './accept-invitation.use-case.js';
+import { AcceptInvitationUseCase } from './use-cases/accept-invitation.use-case.js';
 import { InvitationsFacade } from './invitations.facade.js';
 
 /** Lets the registration of a new user preview, check and accept an invitation through `AcceptInvitation`. */
 @Injectable()
 export class LocalInvitationsFacade extends InvitationsFacade {
-  constructor(private readonly accept: AcceptInvitation) {
+  constructor(private readonly accept: AcceptInvitationUseCase) {
     super();
   }
 

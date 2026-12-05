@@ -2,13 +2,13 @@ import { ShardScopes } from '@platform/persistence';
 import { Injectable } from '@nestjs/common';
 import type { InvitationPage } from '@contracts/identity';
 import { Clock, TransactionManager } from '@platform/kernel';
-import { InvitationRepository } from '../domain/invitation.repository.js';
-import { InvitationView } from './invitation-view.js';
-import { IdentityError } from '../../../shared/errors/identity.error.js';
+import { InvitationRepository } from '../../domain/ports/invitation.repository.js';
+import { InvitationView } from '../invitation-view.js';
+import { IdentityError } from '../../../../shared/errors/identity.error.js';
 
 /** The tenant's invitations: list and revoke. */
 @Injectable()
-export class ManageInvitations {
+export class ManageInvitationsUseCase {
   constructor(
     private readonly invitations: InvitationRepository,
     private readonly scopes: ShardScopes,

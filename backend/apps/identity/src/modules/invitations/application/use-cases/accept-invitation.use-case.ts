@@ -4,16 +4,16 @@ import { UsageMetric } from '@contracts/billing';
 import { IdentityErrorCode, type Permission } from '@contracts/identity';
 import { Clock, TransactionManager } from '@platform/kernel';
 import { QuotaChecker, QuotaExceededError } from '@platform/quotas';
-import { SecretHasher } from '../../../shared/security/secret-hasher.js';
-import { IdentityError } from '../../../shared/errors/identity.error.js';
-import type { UserRef } from '../../../shared/types/user-ref.type.js';
-import { AccessFacade } from '../../access/index.js';
-import { ApiKeysFacade } from '../../api-keys/index.js';
-import { UsersFacade } from '../../users/index.js';
-import type { InvitationPreview } from '../domain/invitation-preview.js';
-import { InvitationRepository } from '../domain/invitation.repository.js';
-import { InvitationToken } from '../domain/invitation-token.js';
-import type { Invitation } from '../domain/invitation.js';
+import { SecretHasher } from '../../../../shared/security/secret-hasher.js';
+import { IdentityError } from '../../../../shared/errors/identity.error.js';
+import type { UserRef } from '../../../../shared/types/user-ref.type.js';
+import { AccessFacade } from '../../../access/index.js';
+import { ApiKeysFacade } from '../../../api-keys/index.js';
+import { UsersFacade } from '../../../users/index.js';
+import type { InvitationPreview } from '../../domain/invitation-preview.js';
+import { InvitationRepository } from '../../domain/ports/invitation.repository.js';
+import { InvitationToken } from '../../domain/invitation-token.js';
+import type { Invitation } from '../../domain/invitation.js';
 
 /**
  * Accepts invitations. Accepting requires a verified email equal to the invited one, an inviter who can
@@ -23,7 +23,7 @@ import type { Invitation } from '../domain/invitation.js';
  * pending, and adding the member again changes nothing nor takes another seat.
  */
 @Injectable()
-export class AcceptInvitation {
+export class AcceptInvitationUseCase {
   constructor(
     private readonly invitations: InvitationRepository,
     private readonly access: AccessFacade,

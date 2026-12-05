@@ -3,26 +3,26 @@ import { Injectable } from '@nestjs/common';
 import type { InvitationSummary, InviteUserRequest } from '@contracts/identity';
 import { ActorGuards, type Actor } from '@platform/auth';
 import { Clock, IdGenerator, TransactionManager } from '@platform/kernel';
-import { SecretGenerator } from '../../../shared/security/secret-generator.js';
-import { SecretHasher } from '../../../shared/security/secret-hasher.js';
-import { IdentityDefaults } from '../../../shared/constants/identity-defaults.constants.js';
-import { IdentityEmailTemplate } from '../../../shared/enums/identity-email-template.enum.js';
-import { normalizeEmail } from '../../../shared/utils/email-normalization.js';
-import { AccessFacade } from '../../access/index.js';
-import { IdentityMailer } from '../../alerts/index.js';
-import { TenantsFacade } from '../../tenants/index.js';
-import { InvitationRepository } from '../domain/invitation.repository.js';
-import { InvitationToken } from '../domain/invitation-token.js';
-import { Invitation } from '../domain/invitation.js';
-import { InvitationView } from './invitation-view.js';
-import { IdentityError } from '../../../shared/errors/identity.error.js';
+import { SecretGenerator } from '../../../../shared/security/secret-generator.js';
+import { SecretHasher } from '../../../../shared/security/secret-hasher.js';
+import { IdentityDefaults } from '../../../../shared/constants/identity-defaults.constants.js';
+import { IdentityEmailTemplate } from '../../../../shared/enums/identity-email-template.enum.js';
+import { normalizeEmail } from '../../../../shared/utils/email-normalization.js';
+import { AccessFacade } from '../../../access/index.js';
+import { IdentityMailer } from '../../../alerts/index.js';
+import { TenantsFacade } from '../../../tenants/index.js';
+import { InvitationRepository } from '../../domain/ports/invitation.repository.js';
+import { InvitationToken } from '../../domain/invitation-token.js';
+import { Invitation } from '../../domain/invitation.js';
+import { InvitationView } from '../invitation-view.js';
+import { IdentityError } from '../../../../shared/errors/identity.error.js';
 
 /**
  * Invites an email to the tenant with some groups and sends it the link with the token. The groups cannot grant
  * a permission the inviter does not have: accepting the invitation grants them as they are.
  */
 @Injectable()
-export class InviteUser {
+export class InviteUserUseCase {
   private static readonly SECRET_BYTES = 32;
 
   constructor(
@@ -57,7 +57,7 @@ export class InviteUser {
     const now = this.clock.now();
     const token = new InvitationToken(
       tenantId,
-      this.generator.bytes(InviteUser.SECRET_BYTES),
+      this.generator.bytes(InviteUserUseCase.SECRET_BYTES),
     );
     const invitation = Invitation.issue({
       id: this.ids.next().toString(),

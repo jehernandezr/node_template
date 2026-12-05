@@ -13,18 +13,18 @@ import {
   type InviteUserRequest,
   type RevokeInvitationRequest,
 } from '@contracts/identity';
-import { IdentityResource } from '../../../shared/enums/identity-resource.enum.js';
-import { AcceptInvitation } from '../application/accept-invitation.use-case.js';
-import { InviteUser } from '../application/invite-user.use-case.js';
-import { ManageInvitations } from '../application/manage-invitations.use-case.js';
+import { IdentityResource } from '../../../../shared/enums/identity-resource.enum.js';
+import { AcceptInvitationUseCase } from '../../application/use-cases/accept-invitation.use-case.js';
+import { InviteUserUseCase } from '../../application/use-cases/invite-user.use-case.js';
+import { ManageInvitationsUseCase } from '../../application/use-cases/manage-invitations.use-case.js';
 
 /** HTTP edge of the invitations of the active tenant. */
 @Resource(IdentityResource.Invitations)
 export class InvitationsController {
   constructor(
-    private readonly invite: InviteUser,
-    private readonly manage: ManageInvitations,
-    private readonly accept: AcceptInvitation,
+    private readonly invite: InviteUserUseCase,
+    private readonly manage: ManageInvitationsUseCase,
+    private readonly accept: AcceptInvitationUseCase,
   ) {}
 
   /**

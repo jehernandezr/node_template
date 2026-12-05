@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import type { InvitationStatus } from '@contracts/identity';
 import { RepositoryKit, TenantIsolatedRepository } from '@platform/persistence';
 import { Invitation } from '../../domain/invitation.js';
-import { InvitationRepository } from '../../domain/invitation.repository.js';
+import { InvitationRepository } from '../../domain/ports/invitation.repository.js';
 import { InvitationEntity } from './entities/invitation.entity.js';
 
 /** `InvitationRepository` over `invitations` in the tenant's shard. */

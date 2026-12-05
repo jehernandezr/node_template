@@ -1,4 +1,4 @@
-import type { Invitation } from './invitation.js';
+import type { Invitation } from '../invitation.js';
 
 /** Invitations in the tenant's shard. */
 export abstract class InvitationRepository {

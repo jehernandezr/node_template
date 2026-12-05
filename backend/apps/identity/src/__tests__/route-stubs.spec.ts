@@ -21,7 +21,7 @@ import { AccessController } from '../modules/access/presentation/access.controll
 import { ApiKeysController } from '../modules/api-keys/presentation/api-keys.controller.js';
 import { AuthenticationController } from '../modules/authentication/presentation/authentication.controller.js';
 import { DevicesController } from '../modules/devices/presentation/devices.controller.js';
-import { InvitationsController } from '../modules/invitations/presentation/invitations.controller.js';
+import { InvitationsController } from '../modules/invitations/handlers/http/invitations.controller.js';
 import { MfaController } from '../modules/mfa/presentation/mfa.controller.js';
 import { PasskeysController } from '../modules/passkeys/presentation/passkeys.controller.js';
 import { PasswordsController } from '../modules/passwords/presentation/passwords.controller.js';
