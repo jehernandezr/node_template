@@ -14,7 +14,7 @@ import { IdentitySignInModule } from './shared/sign-in/identity-sign-in.module.j
 import { SmokeAccountModule } from './smoke-account/smoke-account.module.js';
 import { AccessModule } from './modules/access/access.module.js';
 import { AlertsModule } from './modules/alerts/alerts.module.js';
-import { ApiKeysModule } from './modules/api-keys/presentation/api-keys.module.js';
+import { ApiKeysModule } from './modules/api-keys/api-keys.module.js';
 import { AuthenticationModule } from './modules/authentication/authentication.module.js';
 import { DevicesModule } from './modules/devices/devices.module.js';
 import { InvitationsModule } from './modules/invitations/invitations.module.js';

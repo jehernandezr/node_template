@@ -1,5 +1,5 @@
 import type { MigrationClass } from '@platform/persistence';
-import { apiKeysCatalogMigrations } from '../modules/api-keys/infrastructure/persistence/migrations/index.js';
+import { apiKeysCatalogMigrations } from '../modules/api-keys/adapters/persistence/migrations/index.js';
 import { passkeysCatalogMigrations } from '../modules/passkeys/adapters/persistence/migrations/index.js';
 import { sagasCatalogMigrations } from '../modules/sagas/adapters/persistence/migrations/index.js';
 import { tenantMovesCatalogMigrations } from '../modules/tenant-moves/infrastructure/persistence/migrations/index.js';

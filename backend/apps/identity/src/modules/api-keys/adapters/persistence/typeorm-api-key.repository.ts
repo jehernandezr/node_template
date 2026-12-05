@@ -6,7 +6,7 @@ import type {
   ServiceAccountStatus,
 } from '@contracts/identity';
 import { RepositoryKit, TenantIsolatedRepository } from '@platform/persistence';
-import { ApiKeyRepository } from '../../domain/api-key-store.js';
+import { ApiKeyRepository } from '../../domain/ports/api-key.repository.js';
 import { ApiKey } from '../../domain/api-key.js';
 import type { ServiceAccount } from '../../domain/service-account.js';
 import { ApiKeyEntity } from './entities/api-key.entity.js';

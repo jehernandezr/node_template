@@ -24,18 +24,16 @@ import {
   DurationMs,
 } from '@platform/kernel';
 import { MessageBus } from '@platform/messaging';
-import { IdentitySettings } from '../../../identity.settings.js';
-import { SecretGenerator } from '../../../shared/security/secret-generator.js';
-import { IdentityDefaults } from '../../../shared/constants/identity-defaults.constants.js';
-import { IdentityError } from '../../../shared/errors/identity.error.js';
-import {
-  ApiKeyDirectory,
-  ApiKeyRepository,
-  ApiKeySecretHasher,
-} from '../domain/api-key-store.js';
-import { ApiKey } from '../domain/api-key.js';
-import { ApiKeyViews } from './api-key-views.js';
-import { GrantablePermissions } from './grantable-permissions.js';
+import { IdentitySettings } from '../../../../identity.settings.js';
+import { SecretGenerator } from '../../../../shared/security/secret-generator.js';
+import { IdentityDefaults } from '../../../../shared/constants/identity-defaults.constants.js';
+import { IdentityError } from '../../../../shared/errors/identity.error.js';
+import { ApiKeyDirectory } from '../../domain/ports/api-key-directory.js';
+import { ApiKeyRepository } from '../../domain/ports/api-key.repository.js';
+import { ApiKeySecretHasher } from '../../domain/ports/api-key-secret-hasher.js';
+import { ApiKey } from '../../domain/api-key.js';
+import { ApiKeyViews } from '../api-key-views.js';
+import { GrantablePermissions } from '../grantable-permissions.js';
 
 /** Data of a new key: the account, the environment and its restrictions. */
 interface NewKey {
@@ -52,7 +50,7 @@ interface NewKey {
  * `auth:apikey:{prefix}`.
  */
 @Injectable()
-export class ManageApiKeys {
+export class ManageApiKeysUseCase {
   private static readonly SECRET_LENGTH = 48;
 
   constructor(
@@ -98,7 +96,7 @@ export class ManageApiKeys {
     request: CreateApiKeyRequest,
   ): Promise<CreatedApiKey> {
     await this.assertGrantable(tenantId, actor, request.serviceAccountId);
-    return this.issue(tenantId, ManageApiKeys.actorIdOf(actor), {
+    return this.issue(tenantId, ManageApiKeysUseCase.actorIdOf(actor), {
       serviceAccountId: request.serviceAccountId,
       environment: request.environment,
       ...(request.expiresAt === undefined
@@ -151,7 +149,7 @@ export class ManageApiKeys {
       }),
     );
     await this.state.dropApiKey(previous.prefix);
-    return this.issue(tenantId, ManageApiKeys.actorIdOf(actor), {
+    return this.issue(tenantId, ManageApiKeysUseCase.actorIdOf(actor), {
       serviceAccountId: previous.serviceAccountId,
       environment: previous.environment,
       ...(previous.expiresAt === undefined
@@ -220,7 +218,9 @@ export class ManageApiKeys {
     input: NewKey,
   ): Promise<CreatedApiKey> {
     const prefix = this.generator.base32(IdentityDefaults.apiKeyPrefixLength);
-    const secret = this.generator.alphanumeric(ManageApiKeys.SECRET_LENGTH);
+    const secret = this.generator.alphanumeric(
+      ManageApiKeysUseCase.SECRET_LENGTH,
+    );
     const now = this.clock.now();
     const key = ApiKey.issue({
       id: this.ids.next().toString(),

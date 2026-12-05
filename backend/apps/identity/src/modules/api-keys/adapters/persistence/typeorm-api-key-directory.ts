@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { CatalogDataSource } from '@platform/persistence';
 import { CatalogTableRepository } from '../../../../shared/persistence/catalog-table-repository.js';
-import { ApiKeyDirectory } from '../../domain/api-key-store.js';
+import { ApiKeyDirectory } from '../../domain/ports/api-key-directory.js';
 import { ApiKeyLookupEntity } from './entities/api-key-lookup.entity.js';
 
 /** `ApiKeyDirectory` over `api_key_lookup` in the catalog. */

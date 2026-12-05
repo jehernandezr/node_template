@@ -22,16 +22,16 @@ import {
   type ServiceAccountSummary,
   type UpdateServiceAccountRequest,
 } from '@contracts/identity';
-import { IdentityResource } from '../../../shared/enums/identity-resource.enum.js';
-import { ManageApiKeys } from '../application/manage-api-keys.use-case.js';
-import { ManageServiceAccounts } from '../application/manage-service-accounts.use-case.js';
+import { IdentityResource } from '../../../../shared/enums/identity-resource.enum.js';
+import { ManageApiKeysUseCase } from '../../application/use-cases/manage-api-keys.use-case.js';
+import { ManageServiceAccountsUseCase } from '../../application/use-cases/manage-service-accounts.use-case.js';
 
 /** HTTP edge of the service accounts and API keys of the active tenant. */
 @Resource(IdentityResource.ApiKeys)
 export class ApiKeysController {
   constructor(
-    private readonly accounts: ManageServiceAccounts,
-    private readonly keys: ManageApiKeys,
+    private readonly accounts: ManageServiceAccountsUseCase,
+    private readonly keys: ManageApiKeysUseCase,
   ) {}
 
   /**

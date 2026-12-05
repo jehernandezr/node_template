@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 import { AccessCoreModule } from '../../modules/access/access-core.module.js';
-import { ApiKeysModule } from '../../modules/api-keys/module.js';
+import { ApiKeysModule } from '../../modules/api-keys/api-keys.module.js';
 import { AccessFacadeGrantSource } from './access-facade-grant-source.js';
 
 /**

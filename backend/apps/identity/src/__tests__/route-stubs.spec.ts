@@ -18,7 +18,7 @@ import {
   type ResourceMetadata,
 } from '@platform/http/nest';
 import { AccessController } from '../modules/access/handlers/http/access.controller.js';
-import { ApiKeysController } from '../modules/api-keys/presentation/api-keys.controller.js';
+import { ApiKeysController } from '../modules/api-keys/handlers/http/api-keys.controller.js';
 import { AuthenticationController } from '../modules/authentication/handlers/http/authentication.controller.js';
 import { DevicesController } from '../modules/devices/handlers/http/devices.controller.js';
 import { InvitationsController } from '../modules/invitations/handlers/http/invitations.controller.js';

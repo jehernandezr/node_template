@@ -7,12 +7,12 @@ import {
   type ApiKeyPrincipal,
   type AuthenticateApiKeyInput,
 } from '@contracts/identity';
-import { AuthenticateApiKey } from '../application/authenticate-api-key.use-case.js';
+import { AuthenticateApiKeyUseCase } from '../../application/use-cases/authenticate-api-key.use-case.js';
 
 /** api-keys internal operations: the other services use them to validate a key. */
 @Injectable()
 export class ApiKeysInternalOperations {
-  constructor(private readonly authenticate: AuthenticateApiKey) {}
+  constructor(private readonly authenticate: AuthenticateApiKeyUseCase) {}
 
   /**
    * Internal operation that authenticates an API key for another service.

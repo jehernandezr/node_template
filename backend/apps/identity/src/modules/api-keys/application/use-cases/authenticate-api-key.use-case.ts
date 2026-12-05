@@ -14,17 +14,15 @@ import {
   type ApiKeyPrincipal as CachedApiKeyPrincipal,
 } from '@platform/auth';
 import { Clock, DurationMs } from '@platform/kernel';
-import { IdentityError } from '../../../shared/errors/identity.error.js';
-import { isIpInAnyCidr } from '../../../shared/utils/cidr.js';
-import { LockoutKeys, LoginLockout } from '../../authentication/index.js';
-import { TenantsFacade } from '../../tenants/index.js';
-import {
-  ApiKeyDirectory,
-  ApiKeyRepository,
-  ApiKeySecretHasher,
-} from '../domain/api-key-store.js';
-import { ApiKeyUsageBuffer } from '../domain/api-key-usage-buffer.js';
-import type { ApiKey } from '../domain/api-key.js';
+import { IdentityError } from '../../../../shared/errors/identity.error.js';
+import { isIpInAnyCidr } from '../../../../shared/utils/cidr.js';
+import { LockoutKeys, LoginLockout } from '../../../authentication/index.js';
+import { TenantsFacade } from '../../../tenants/index.js';
+import { ApiKeyDirectory } from '../../domain/ports/api-key-directory.js';
+import { ApiKeyRepository } from '../../domain/ports/api-key.repository.js';
+import { ApiKeySecretHasher } from '../../domain/ports/api-key-secret-hasher.js';
+import { ApiKeyUsageBuffer } from '../../domain/ports/api-key-usage-buffer.js';
+import type { ApiKey } from '../../domain/api-key.js';
 
 /** A valid key and what is needed to leave its copy in `auth:apikey:*`. */
 interface Verified {
@@ -39,7 +37,7 @@ interface Verified {
  * known prefix cannot be guessed by trial.
  */
 @Injectable()
-export class AuthenticateApiKey {
+export class AuthenticateApiKeyUseCase {
   constructor(
     private readonly directory: ApiKeyDirectory,
     private readonly repository: ApiKeyRepository,

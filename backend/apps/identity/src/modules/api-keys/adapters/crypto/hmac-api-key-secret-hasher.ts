@@ -1,8 +1,8 @@
 import { createHmac } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
-import { IdentitySettings } from '../../../identity.settings.js';
-import { constantTimeEquals } from '../../../shared/utils/constant-time.js';
-import { ApiKeySecretHasher } from '../domain/api-key-store.js';
+import { IdentitySettings } from '../../../../identity.settings.js';
+import { constantTimeEquals } from '../../../../shared/utils/constant-time.js';
+import { ApiKeySecretHasher } from '../../domain/ports/api-key-secret-hasher.js';
 
 /** HMAC-SHA256 with `IDENTITY_API_KEY_PEPPER`: a copy of the database does not allow testing secrets without the key. */
 @Injectable()
