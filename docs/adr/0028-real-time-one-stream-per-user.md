@@ -1,6 +1,6 @@
 # 0028. Real time over one stream per user
 
-- Status: Accepted, amended by [ADR 0045](0045-edge-domains-and-real-time.md) (bearer only, `CookieStreamAuthenticator` removed, heartbeat 20 s)
+- Status: Accepted, amended by [ADR 0045](0045-edge-domains-and-real-time.md) (bearer only, `CookieStreamAuthenticator` removed, heartbeat 20 s) and [ADR 0051](0051-service-and-module-layout.md) (`apps/realtime` removed: the separate process is the `realtime` entry of `notifications`)
 - Date: 2026-11-22
 - Revision: 2026-12-01 (an open connection closes after two consecutive failed revocation checks, as [ADR 0044](0044-valkey-failure-policy.md) decides; correction cycle C6)
 - Related: [ADR 0011](0011-real-time-socketio-sse.md), [ADR 0021](0021-valkey-adapter.md), [ADR 0022](0022-token-verification-shared-revocation-state.md)

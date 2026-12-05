@@ -31,7 +31,7 @@ Numbers are not reused. File names use kebab-case and are in English.
 | 0008   | [Orchestrated sagas with a persistent log](0008-orchestrated-sagas-persistent-log.md)                                 | Amended by ADR 0031                      |
 | 0009   | [RDS PostgreSQL with an in-house persistence layer](0009-rds-postgresql-in-house-persistence-layer.md)                | Superseded by ADR 0024                   |
 | 0010   | [Logical sharding by groups and residency by region](0010-logical-sharding-region-residency.md)                       | Amended by ADR 0023, 0024, 0032 and 0042 |
-| 0011   | [Real time with Socket.IO and SSE](0011-real-time-socketio-sse.md)                                                    | Amended by ADR 0028, 0034 and 0045       |
+| 0011   | [Real time with Socket.IO and SSE](0011-real-time-socketio-sse.md)                                                    | Amended by ADR 0028, 0034, 0045 and 0051 |
 | 0012   | [Flutter front with shells and microfrontends](0012-front-flutter-shells-microfrontends.md)                           | Accepted                                 |
 | 0013   | [AI module with ports and Claude by default](0013-ai-module-ports-claude.md)                                          | Accepted, not built                      |
 | 0014   | [Agreements and signed documents](0014-agreements-signed-documents.md)                                                | Accepted, not built                      |
@@ -48,7 +48,7 @@ Numbers are not reused. File names use kebab-case and are in English.
 | 0025   | [NestJS layer per sub-entry point and ports as abstract classes](0025-nestjs-layer-per-sub-entry-abstract-ports.md)   | Amended by ADR 0044                      |
 | 0026   | [Scheduled jobs: ScheduledJob, JobLock and @platform/scheduling](0026-scheduled-jobs-scheduledjob-joblock.md)         | Amended by ADR 0039 and 0044             |
 | 0027   | [Screen patterns and shared front tests](0027-front-screen-patterns-and-tests.md)                                     | Amended by ADR 0038                      |
-| 0028   | [Real time over one stream per user](0028-real-time-one-stream-per-user.md)                                           | Amended by ADR 0045                      |
+| 0028   | [Real time over one stream per user](0028-real-time-one-stream-per-user.md)                                           | Amended by ADR 0045 and 0051             |
 | 0029   | [Cross-tenant maintenance with RLS and per-shard search](0029-cross-tenant-maintenance-search-per-shard.md)           | Accepted                                 |
 | 0030   | [Identity email through notifications](0030-identity-email-through-notifications.md)                                  | Amended by ADR 0040                      |
 | 0031   | [Reports, billing and identity sagas](0031-reports-billing-identity-sagas.md)                                         | Amended by ADR 0036                      |

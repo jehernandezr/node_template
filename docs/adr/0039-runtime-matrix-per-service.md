@@ -25,7 +25,7 @@ Every service has the components below. The API is the only one whose runtime is
 - Defaults: all five services run the API on Fargate in every environment. In `dev`, `tasks` runs its API on Lambda so both runtimes stay in acceptance.
 - The internal ALB and its VPC link always exist in deployed environments. `fargate_api_enabled` is removed.
 - Listener priorities come from `backend/infra/terraform/listener-priorities.json`, one fixed entry per service, the same in every environment. A new service takes a value above every existing one, so no rule moves when a service is added; a stack test rejects duplicates and a script test requires an entry for every service folder. The tfvars no longer carry them.
-- `apps/realtime` stays as the alternative for scaling real time apart from `notifications`. It is not deployed in F12.
+- To scale real time apart from the API of `notifications`, the `realtime` entry of `notifications` runs as its own process ([ADR 0051](0051-service-and-module-layout.md)). `apps/realtime` is removed.
 
 ## Consequences
 

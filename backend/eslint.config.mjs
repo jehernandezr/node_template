@@ -160,17 +160,15 @@ const depConstraints = [
       'type:contracts',
     ],
   },
-  ...['tasks', 'notifications', 'realtime', 'reports', 'billing'].map(
-    (service) => ({
-      sourceTag: `scope:${service}`,
-      onlyDependOnLibsWithTags: [
-        `scope:${service}`,
-        'scope:platform',
-        'scope:shared',
-        'type:contracts',
-      ],
-    }),
-  ),
+  ...['tasks', 'notifications', 'reports', 'billing'].map((service) => ({
+    sourceTag: `scope:${service}`,
+    onlyDependOnLibsWithTags: [
+      `scope:${service}`,
+      'scope:platform',
+      'scope:shared',
+      'type:contracts',
+    ],
+  })),
 ];
 
 /**

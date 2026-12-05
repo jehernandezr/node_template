@@ -36,7 +36,7 @@ backend/                       backend: all its external dependencies in backend
                                internal-api, saga, scheduling, auth, http, service, flags,
                                search, realtime, quotas, metering and tenant-move
     platform/adapters/         aws, postgres and valkey: one adapter per provider
-  apps/<service>/              identity, tasks, notifications, reports, billing and realtime
+  apps/<service>/              identity, tasks, notifications, reports and billing
   e2e/platform-flow/           the five services in one process (platform-flow:e2e)
   e2e/deploy-smoke/            HTTP smoke tests of a deployed environment (deploy-smoke:run, :local)
   tools/contracts-export/      exports the contracts to JSON (Nx project contracts-export)
@@ -70,7 +70,7 @@ nx.json  package.json  pnpm-workspace.yaml  pnpm-lock.yaml  .nvmrc  tsconfig.jso
 
 **Services**
 
-Each microservice is an app in `backend/apps/<service>` (an Nx project with `project.json`, without `package.json`) with its domain, its database, its migrations and its deployment. Built: `identity`, `tasks`, `notifications`, `reports`, `billing` and `realtime`. Planned, not built: `files`, `agreements`, `assistant` and `backoffice-api`. The identity design is in [`docs/design/f4-identity.md`](design/f4-identity.md).
+Each microservice is an app in `backend/apps/<service>` (an Nx project with `project.json`, without `package.json`) with its domain, its database, its migrations and its deployment. Built: `identity`, `tasks`, `notifications`, `reports` and `billing`. Planned, not built: `files`, `agreements`, `assistant` and `backoffice-api`. The identity design is in [`docs/design/f4-identity.md`](design/f4-identity.md).
 
 **Structure of each library**
 
@@ -1317,7 +1317,7 @@ Each record stores tenant, user, template and version, recipient, provider id, `
 
 **Real time: Socket.IO and SSE**
 
-Real time runs on Fargate behind CloudFront and its WAF ([ADR 0045](adr/0045-edge-domains-and-real-time.md)). In deployed environments the `realtime` component of `notifications` serves it (`REALTIME_HOST=service`); `backend/apps/realtime` is the alternative that scales it apart. Two channels are fed by the same per-user Valkey stream ([ADR 0028](adr/0028-real-time-one-stream-per-user.md)):
+Real time runs on Fargate behind CloudFront and its WAF ([ADR 0045](adr/0045-edge-domains-and-real-time.md)). In deployed environments the `realtime` component of `notifications` serves it (`REALTIME_HOST=service`); to scale it apart, the `realtime` entry of `notifications` runs as its own process ([ADR 0051](adr/0051-service-and-module-layout.md)). Two channels are fed by the same per-user Valkey stream ([ADR 0028](adr/0028-real-time-one-stream-per-user.md)):
 
 | Channel                         | Direction        | Use                                                                                                   |
 | ------------------------------- | ---------------- | ----------------------------------------------------------------------------------------------------- |
@@ -1554,7 +1554,6 @@ flowchart LR
     NT["notifications"]
     RP["reports"]
     BL["billing"]
-    RT["realtime"]
   end
   subgraph Data["Per service"]
     PG[("PostgreSQL: catalog and shards")]
@@ -1564,7 +1563,6 @@ flowchart LR
   WEB -- "HTTP with ApiClient" --> ID & TK & NT & RP & BL
   MOB -- "HTTP with ApiClient" --> ID & TK & NT
   WEB -- "SSE" --> NT
-  NT -- "per-user stream" --> RT
   ID -- "signed internal API" --> BL & NT & TK & RP
   TK & BL & ID -- "events" --> BUS
   BUS -- "queues" --> NT & RP & BL & ID
@@ -1631,7 +1629,7 @@ sequenceDiagram
   participant T as tasks
   participant B as SNS and SQS
   participant N as notifications
-  participant R as realtime
+  participant R as notifications real time
   participant F as Front
   T->>B: tasks.task.updated.v1 (from the outbox)
   B->>N: at-least-once delivery

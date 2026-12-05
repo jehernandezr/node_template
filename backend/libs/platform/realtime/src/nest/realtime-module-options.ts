@@ -14,7 +14,7 @@ export interface RealtimeModuleOptions {
   readonly presence?: Type<PresenceTracker>;
   /**
    * Whether this process serves connections. Without transports the module only publishes: that is how the service that
-   * decides what to send mounts it when another process (`apps/realtime`) serves the connections.
+   * decides what to send mounts it when another process, such as the `realtime` entry of `notifications`, serves the connections.
    */
   readonly serveConnections: (config: AppConfig) => boolean;
 }
