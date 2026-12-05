@@ -585,7 +585,7 @@ describe('deploy policy', () => {
     }
   });
 
-  it('reads only the X-Origin-Verify and smoke account secret values', () => {
+  it('reads only the X-Origin-Verify secret value', () => {
     const identity = policies.identity();
     const secret = (name) =>
       new IamRequest(
@@ -596,13 +596,11 @@ describe('deploy policy', () => {
     assert.deepEqual(
       [
         'node-template-dev-api/origin-verify',
-        'node-template-dev/identity/smoke-account',
         'node-template-dev/identity/IDENTITY_TOKEN_PEPPER',
         'node-template-dev-postgres/identity_app',
       ].map((name) => [name, policies.permits(identity, secret(name))]),
       [
         ['node-template-dev-api/origin-verify', true],
-        ['node-template-dev/identity/smoke-account', true],
         ['node-template-dev/identity/IDENTITY_TOKEN_PEPPER', false],
         ['node-template-dev-postgres/identity_app', false],
       ],

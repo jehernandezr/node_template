@@ -61,7 +61,7 @@ output "enable_execute_command" {
 }
 
 output "one_off_task" {
-  description = "What the pipeline needs to register and run the seed task with the new image: cluster, subnets, security groups, roles, log group, size, environment and secrets. The environment is the one every Fargate task of the service gets, with the app role as DB_USER; outside prod, identity's also gets IDENTITY_SMOKE_ACCOUNT."
+  description = "What the pipeline needs to register and run the seed task with the new image: cluster, subnets, security groups, roles, log group, size, environment and secrets. The environment is the one every Fargate task of the service gets, with the app role as DB_USER."
   value       = local.one_off_tasks["one-off"]
 }
 
@@ -78,9 +78,4 @@ output "signing_keys_task" {
 output "seed_task" {
   description = "Identity only, null otherwise: the task the pipeline runs as seed after the last service, which is one_off_task (ADR 0043)."
   value       = local.identity ? local.one_off_tasks["one-off"] : null
-}
-
-output "smoke_account_secret_arn" {
-  description = "Identity outside prod, null otherwise: the SMOKE_ACCOUNT container the deploy job writes before the seed (ADR 0043)."
-  value       = local.smoke_account_enabled ? aws_secretsmanager_secret.smoke_account[0].arn : null
 }

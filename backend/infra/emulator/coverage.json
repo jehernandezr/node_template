@@ -296,10 +296,6 @@
       "coverage": "emulated",
       "reason": "The simulated deploy reads the service secrets from LocalStack, as ECS reads valueFrom."
     },
-    "aws_secretsmanager_secret_policy": {
-      "coverage": "emulated",
-      "reason": "LocalStack stores it with the secret."
-    },
     "aws_secretsmanager_secret_rotation": {
       "coverage": "skipped",
       "reason": "Its rotation function comes from the Serverless Application Repository, which no emulator serves.",

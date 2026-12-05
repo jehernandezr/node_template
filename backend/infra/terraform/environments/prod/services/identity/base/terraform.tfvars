@@ -24,7 +24,7 @@ environment_variables = {
 }
 
 # Secrets this stack generates once, without their values reaching the state (ADR 0041). It also creates the
-# IDENTITY_SIGNING_KEYS container, which the signing-keys task fills, and, outside prod, the SMOKE_ACCOUNT one.
+# IDENTITY_SIGNING_KEYS container, which the signing-keys task fills.
 generated_secrets = [
   "IDENTITY_EMAIL_PEPPER",
   "IDENTITY_TOKEN_PEPPER",

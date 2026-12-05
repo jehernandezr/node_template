@@ -1121,11 +1121,9 @@
         "ecs:RunTask",
         "elasticloadbalancing:DescribeTargetHealth",
         "iam:PassRole",
-        "secretsmanager:GetSecretValue",
-        "secretsmanager:ListSecretVersionIds",
-        "secretsmanager:PutSecretValue"
+        "secretsmanager:ListSecretVersionIds"
       ],
-      "reason": "deploy-environment.sh and run-one-off-task.sh register and run the one-off tasks, wait for the ECS services and the target health, and write and read the smoke account secret."
+      "reason": "deploy-environment.sh and run-one-off-task.sh register and run the one-off tasks, check whether the signing-key container holds a version, and wait for the ECS services and the target health."
     },
     "pipeline: state": {
       "actions": [
@@ -1219,7 +1217,7 @@
       "arns": {
         "Secret": "arn:${Partition}:secretsmanager:${Region}:${Account}:secret:${NamePrefix}-api/origin-verify-AbCdEf"
       },
-      "reason": "The stacks read only the X-Origin-Verify value (edge and service), and the pipeline only the smoke account secret; the deploy policy denies every other secret value."
+      "reason": "The stacks read only the X-Origin-Verify value (edge and service); the deploy policy denies every other secret value."
     }
   }
 }

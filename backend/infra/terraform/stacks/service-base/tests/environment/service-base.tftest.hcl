@@ -83,11 +83,6 @@ run "plans_with_the_environment_values" {
   }
 
   assert {
-    condition     = length(aws_secretsmanager_secret.smoke_account) == (var.service_name == "identity" && contains(["dev", "staging"], var.environment) ? 1 : 0) && length(aws_secretsmanager_secret_policy.smoke_account) == length(aws_secretsmanager_secret.smoke_account)
-    error_message = "Identity owns the SMOKE_ACCOUNT container, with the policy that lets only the deploy role write it, in dev and staging and never in prod (ADR 0043)."
-  }
-
-  assert {
     condition     = var.service_name != "identity" || sort(keys(local.fargate_secrets)) == sort(concat(["IDENTITY_API_KEY_PEPPER", "IDENTITY_DATA_KEY", "IDENTITY_DEVICE_ID_KEY", "IDENTITY_EMAIL_PEPPER", "IDENTITY_SIGNING_KEYS", "IDENTITY_TOKEN_PEPPER"], local.observability == null ? [] : ["OTEL_EXPORTER_OTLP_HEADERS"]))
     error_message = "Identity receives every secret of its configuration from this stack (ADR 0041), and the OpenObserve headers when the platform has OpenObserve (ADR 0046)."
   }
