@@ -442,13 +442,14 @@ class NoBareIntervalRule {
 
 /**
  * Rejects a raw SQL call (`query` or `createQueryBuilder` on a manager, runner or data source) outside the persistence
- * adapters of an app (`infrastructure/persistence`), the migrations, the tests and the platform libraries. A raw query
+ * adapters of an app (`adapters/persistence`), the migrations, the tests and the platform libraries. A raw query
  * sees whatever tenant the transaction bound last, so it belongs next to the repositories that bind it.
  */
 class NoRawQueryRule {
   static METHODS = new Set(['query', 'createQueryBuilder']);
   static ALLOWED = [
     /\/libs\/platform\//,
+    /\/adapters\/persistence\//,
     /\/infrastructure\/persistence\//,
     /\/migrations\//,
     /\.migration\.ts$/,
@@ -461,7 +462,7 @@ class NoRawQueryRule {
       type: 'problem',
       schema: [],
       messages: {
-        raw: '`{{method}}` runs raw SQL outside `infrastructure/persistence`: move it into a repository or persistence adapter there.',
+        raw: '`{{method}}` runs raw SQL outside `adapters/persistence`: move it into a repository or persistence adapter there.',
       },
     };
   }

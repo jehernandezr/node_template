@@ -72,6 +72,7 @@ describe('AppBundler', () => {
       projectName: 'probe',
       projectRoot: 'backend/apps/probe',
       entryPoints: ['src/main.ts', 'src/worker.ts'],
+      outbase: 'src',
     });
 
     expect(outdir).toBe(join(workspace, 'backend', 'dist', 'probe'));
@@ -93,6 +94,7 @@ describe('AppBundler', () => {
       projectName: 'probe',
       projectRoot: 'backend/apps/probe',
       entryPoints: ['src/main.ts'],
+      outbase: 'src',
     });
 
     expect(readFileSync(join(outdir, 'main.mjs'), 'utf8')).toContain(
@@ -108,6 +110,7 @@ describe('AppBundler', () => {
       projectName: 'probe',
       projectRoot: 'backend/apps/probe',
       entryPoints: ['src/main.ts'],
+      outbase: 'src',
     });
 
     expect(() => readFileSync(join(outdir, 'stale.mjs'))).toThrow();

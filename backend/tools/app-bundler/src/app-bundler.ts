@@ -7,8 +7,10 @@ export interface AppBundle {
   readonly projectName: string;
   /** Project folder, relative to the repository root. */
   readonly projectRoot: string;
-  /** Entradas relativas a `projectRoot`. */
+  /** Entry points relative to `projectRoot`. */
   readonly entryPoints: readonly string[];
+  /** Folder relative to `projectRoot` whose layout the output keeps; an entry `<outbase>/http.ts` becomes `http.mjs`. */
+  readonly outbase: string;
 }
 
 /**
@@ -43,7 +45,7 @@ export class AppBundler {
       absWorkingDir: this.workspaceRoot,
       entryPoints: app.entryPoints.map((entry) => join(app.projectRoot, entry)),
       outdir,
-      outbase: join(app.projectRoot, 'src'),
+      outbase: join(app.projectRoot, app.outbase),
       tsconfig: join(this.workspaceRoot, 'backend', 'tsconfig.base.json'),
       bundle: true,
       packages: 'external',
