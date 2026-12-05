@@ -137,9 +137,10 @@ export class ShardedTestDatabase {
 
   private server: SharedPostgres | undefined;
   private readonly databases = new TestDatabaseServer();
-  private readonly store = new RequestContextStore(new Tracing(new Redactor()));
+  /** The request context the layer reads, for the entries a test opens by hand. */
+  readonly requests = new RequestContextStore(new Tracing(new Redactor()));
   private readonly contextProvider = new RequestPersistenceContextProvider(
-    this.store,
+    this.requests,
   );
 
   constructor(protected readonly options: ShardedTestDatabaseOptions) {
@@ -218,7 +219,7 @@ export class ShardedTestDatabase {
     fn: () => Promise<T>,
     userId?: string,
   ): Promise<T> {
-    return this.store.run(
+    return this.requests.run(
       {
         tenantId,
         actorId: userId ?? 'test-actor',

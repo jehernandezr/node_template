@@ -14,6 +14,7 @@ export * from './contract/operation-io.type.js';
 export * from './contract/operation-metadata.js';
 export * from './contract/operation-resolver.js';
 export * from './contract/operation-schemas.js';
+export * from './contract/operation-tenant.js';
 export * from './contract/payload-limit.js';
 export * from './contract/registered-contract.js';
 export * from './contract/registry-issue.js';

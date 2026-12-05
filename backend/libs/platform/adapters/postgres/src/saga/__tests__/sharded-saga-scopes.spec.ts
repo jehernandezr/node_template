@@ -1,64 +1,48 @@
-import { ConsistentHashStrategy } from '@platform/sharding';
-import { FixedClock } from '@platform/kernel/test-utils';
 import {
-  PersistenceError,
-  ShardScope,
-  PersistenceErrorCode,
-} from '@platform/persistence';
+  Redactor,
+  RequestContextStore,
+  TenantContext,
+  Tracing,
+} from '@platform/observability';
+import { PersistenceErrorCode } from '@platform/persistence';
 import { ShardedTestDatabase } from '@platform/persistence/test-utils';
-import { ShardKey, ShardRouter } from '@platform/sharding';
-import { InMemoryDirectoryStore } from '@platform/sharding/test-utils';
 import { SagaInstanceBuilder } from '@platform/saga/test-utils';
 import { ShardedSagaScopes } from '../sharded-saga-scopes.js';
 
-/** Shard scope without a database: enough to see which key the scope pins. */
-function scopeOf(): ShardScope {
-  return new ShardScope(
-    new ShardRouter({
-      strategy: new ConsistentHashStrategy(),
-      directory: new InMemoryDirectoryStore(),
-      clock: new FixedClock(),
-    }),
-  );
+/** Saga scopes over their own request context, which the test reads. */
+class ScopesHarness {
+  readonly context = new RequestContextStore(new Tracing(new Redactor()));
+  readonly scopes = new ShardedSagaScopes(new TenantContext(this.context));
 }
 
 describe('ShardedSagaScopes', () => {
   it('rejects an instance without a tenant with PersistenceTenantRequired', async () => {
-    const scopes = new ShardedSagaScopes(scopeOf());
+    const { scopes } = new ScopesHarness();
     const instance = SagaInstanceBuilder.aSaga()
       .with({ context: null })
       .build();
 
-    const error = await scopes
-      .run(instance, async () => 'never')
-      .catch((e: unknown) => e);
-
-    expect(error).toBeInstanceOf(PersistenceError);
-    expect((error as PersistenceError).code).toBe(
-      PersistenceErrorCode.TenantRequired,
-    );
+    await expect(scopes.run(instance, async () => 1)).rejects.toMatchObject({
+      code: PersistenceErrorCode.TenantRequired,
+    });
   });
 
-  it('runs body with the instance tenant set in the scope', async () => {
-    const scope = scopeOf();
-    const scopes = new ShardedSagaScopes(scope);
+  it('runs body with the instance tenant in the request context', async () => {
+    const { context, scopes } = new ScopesHarness();
     const instance = SagaInstanceBuilder.aSaga()
       .with({ context: { tenantId: ShardedTestDatabase.TENANT_B } })
       .build();
 
-    const seen = await scopes.run(instance, async () => ({
-      tenantId: scope.current()?.tenantId,
-      keyKind: scope.current()?.keyKind,
-    }));
+    const seen = await context.run(
+      { tenantId: ShardedTestDatabase.TENANT_A },
+      () => scopes.run(instance, async () => context.current()?.tenantId),
+    );
 
-    expect(seen).toEqual({
-      tenantId: ShardedTestDatabase.TENANT_B,
-      keyKind: ShardKey.Tenant,
-    });
+    expect(seen).toBe(ShardedTestDatabase.TENANT_B);
   });
 
   it('returns what body returns', async () => {
-    const scopes = new ShardedSagaScopes(scopeOf());
+    const { scopes } = new ScopesHarness();
     const instance = SagaInstanceBuilder.aSaga()
       .with({ context: { tenantId: ShardedTestDatabase.TENANT_A } })
       .build();

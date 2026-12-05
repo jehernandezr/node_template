@@ -21,4 +21,6 @@ export enum InternalApiReason {
   InvalidResponse = 'invalid-response',
   /** The server responded with an HTTP status the protocol does not allow. */
   UnexpectedStatus = 'unexpected-status',
+  /** The input names one tenant and the call metadata another. */
+  TenantMismatch = 'tenant-mismatch',
 }

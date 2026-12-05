@@ -76,9 +76,11 @@ runtime.describeIfAvailable('PlatformEntityManagers over PostgreSQL', () => {
     return Number(row.count);
   }
 
-  function insertRow(id: string) {
-    return database.managers.run(ManagerIntent.Write, (manager) =>
-      manager.insert(OutboxEntity, outboxRow(id)),
+  function insertRow(id: string, tenantId?: string) {
+    return database.managers.run(
+      ManagerIntent.Write,
+      (manager) => manager.insert(OutboxEntity, outboxRow(id)),
+      tenantId,
     );
   }
 
@@ -180,7 +182,40 @@ runtime.describeIfAvailable('PlatformEntityManagers over PostgreSQL', () => {
     });
   });
 
-  it('rejects a write with no tenant, no fixed shard and no ShardScope', async () => {
+  it('writes a record outside a transaction to the shard of its own tenant before the context one', async () => {
+    await database.db.runAs(tenantA, () =>
+      insertRow('record-b', PlatformTestDatabase.TENANT_B),
+    );
+
+    await expect(rowsIn(PlatformTestDatabase.SHARD_A)).resolves.toBe(0);
+    await expect(rowsIn(PlatformTestDatabase.SHARD_B)).resolves.toBe(1);
+  });
+
+  it('joins the transaction a statement already bound, even for a record of another tenant', async () => {
+    await database.db.runAs(tenantA, () =>
+      database.db.transactions.runInTransaction(async () => {
+        await database.db.managerFor(tenantA);
+        await insertRow('joined', PlatformTestDatabase.TENANT_B);
+      }),
+    );
+
+    await expect(rowsIn(PlatformTestDatabase.SHARD_A)).resolves.toBe(1);
+    await expect(rowsIn(PlatformTestDatabase.SHARD_B)).resolves.toBe(0);
+  });
+
+  it('binds a transaction whose first statement is the record to the record tenant', async () => {
+    const shard = await database.db.runAs(tenantA, () =>
+      database.db.transactions.runInTransaction(async (uow) => {
+        await insertRow('first', PlatformTestDatabase.TENANT_B);
+        return uow.database;
+      }),
+    );
+
+    expect(shard).toBe(PlatformTestDatabase.SHARD_B);
+    await expect(rowsIn(PlatformTestDatabase.SHARD_B)).resolves.toBe(1);
+  });
+
+  it('rejects a write with no bound transaction, no fixed shard and no tenant', async () => {
     await expect(insertRow('no-key')).rejects.toMatchObject({
       code: ShardingErrorCode.KeyMissing,
     });

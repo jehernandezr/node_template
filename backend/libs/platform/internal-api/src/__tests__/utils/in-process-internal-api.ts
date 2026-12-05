@@ -6,6 +6,8 @@ import type { OperationDefinition } from '@contracts/platform';
 import type { Clock, IdGenerator, TransactionManager } from '@platform/kernel';
 import {
   Redactor,
+  RequestContextStore,
+  TenantContext,
   TraceContextRestorer,
   Tracing,
 } from '@platform/observability';
@@ -57,6 +59,7 @@ export class InProcessInternalApi {
     },
   );
   readonly client: InternalClient;
+  readonly context = new RequestContextStore(new Tracing(new Redactor()));
 
   constructor(options: InProcessInternalApiOptions) {
     const outcomes = new CallOutcomeFactory(new FailureClassifier());
@@ -91,6 +94,7 @@ export class InProcessInternalApi {
         outcomes,
         new ClaimKeeper(this.store, options.clock),
         new CompensationTombstones(this.store),
+        new TenantContext(this.context),
       ),
       tracing,
       restorer,
@@ -105,6 +109,7 @@ export class InProcessInternalApi {
       translator: new CallErrorTranslator(outcomes),
       checker: new ClientOutcomeChecker(payload),
       restorer,
+      context: this.context,
       clock: options.clock,
       payload,
       registry: this.registry,

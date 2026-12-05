@@ -90,5 +90,10 @@ export const internalApiErrorCatalog = defineErrorCatalog(
       false,
       'There is no base URL configured for the service that owns the operation.',
     ),
+    [InternalApiErrorCode.TenantMismatch]: ErrorSpecs.internal(
+      400,
+      false,
+      'The tenant of the internal call input differs from the tenant of its metadata.',
+    ),
   },
 );

@@ -54,9 +54,7 @@ export class SagaTestDatabase {
     const kit = this.db.kitFor(this.feature);
     return new TypeOrmSagaStore({
       provider: kit.provider,
-      feature: this.feature,
       context: kit.context,
-      scope: kit.scope,
       acrossShards: this.db.acrossShards,
       maintenance: new TenantMaintenanceSession(new TenantWriteFence()),
       instances: new SagaInstanceMapper(),

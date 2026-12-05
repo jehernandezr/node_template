@@ -33,6 +33,7 @@ export * from './shard-scopes.js';
 export * from './sharded-migration-runner.js';
 export * from './typeorm-transaction-manager.js';
 export * from './typeorm-unit-of-work.js';
+export * from './tenant-fan-out.js';
 export * from './tenant-isolated-repository.js';
 export * from './user-shard-repository.js';
 export * from './tenant-maintenance-session.js';

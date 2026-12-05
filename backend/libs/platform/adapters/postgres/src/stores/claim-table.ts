@@ -62,8 +62,10 @@ export class ClaimTable<R> {
    */
   async claim(key: string, request: ClaimRequest): Promise<ClaimResult<R>> {
     ClaimRules.assertInput(key, request.fingerprint);
-    return this.managers.run(ManagerIntent.Write, (manager) =>
-      this.claimIn(manager, key, request),
+    return this.managers.run(
+      ManagerIntent.Write,
+      (manager) => this.claimIn(manager, key, request),
+      request.tenantId,
     );
   }
 

@@ -10,6 +10,7 @@ import {
   AlarmMetricsPort,
   LoggerPort,
   RequestContextStore,
+  TenantContext,
   TraceContextRestorer,
   Tracing,
 } from '@platform/observability';
@@ -291,7 +292,9 @@ export class SagaProviders {
           clock,
           ids,
           restorer,
-          ...(requestContext === undefined ? {} : { requestContext }),
+          ...(requestContext === undefined
+            ? {}
+            : { requestContext, tenants: new TenantContext(requestContext) }),
           ...(transactions === undefined ? {} : { transactions }),
         }),
       inject: [

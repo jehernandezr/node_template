@@ -15,7 +15,9 @@ import { InternalApiReason } from '../../contract/internal-api-reason.enum.js';
 import { OperationMetadata } from '../../contract/operation-metadata.js';
 import { InternalApiErrorCode } from '../../errors/internal-api-error-code.enum.js';
 import type { CallMeta } from '../../transport/call-meta.js';
+import type { OperationHandler } from '../operation-handler.js';
 import { OperationRoute } from '../operation-route.js';
+import { ContextCapturingHandler } from './utils/context-capturing-handler.js';
 import { ScriptedHandler } from './utils/scripted-handler.js';
 import { RecordingProcessedOperationStore } from './utils/recording-processed-operation-store.js';
 import { RenewalSignalingStore } from './utils/renewal-signaling-store.js';
@@ -41,13 +43,26 @@ const Release = defineOperation({
   description: 'Releases a reservation.',
 });
 
+const TENANT_A = '0193f1c2-0000-7000-8000-0000000000a1';
+const TENANT_B = '0193f1c2-0000-7000-8000-0000000000b2';
+
+const Assign = defineOperation({
+  id: 'stock.assign.v1',
+  input: z.object({ tenantId: z.string(), sku: z.string() }),
+  output: z.object({ reservationId: z.string() }),
+  idempotent: true,
+  compensatedBy: Compensation.None,
+  compensationReason: 'Test operation that names its tenant',
+  description: 'Assigns stock to a tenant.',
+});
+
 const input = { sku: 'A', qty: 1 };
 const success = (reservationId = 'r-1') =>
   CallOutcome.success({ reservationId });
 
 function routeFor(
   harness: ServerHarness,
-  handler: ScriptedHandler,
+  handler: OperationHandler,
   operation: OperationDefinition = Reserve,
 ): OperationRoute {
   return OperationRoute.bind(harness.resolver.resolve(operation), handler);
@@ -426,5 +441,70 @@ describe('OperationDispatcher', () => {
 
     expect(signal?.aborted).toBe(true);
     expect(signal?.reason).toMatchObject({ name: 'DeadlineExceededError' });
+  });
+});
+
+describe('OperationDispatcher tenant of the call', () => {
+  it('runs the handler with the input tenant and the actor of the metadata in the request context', async () => {
+    const harness = new ServerHarness();
+    const handler = new ContextCapturingHandler(harness.context, success());
+
+    await harness.context.run({ tenantId: TENANT_A, actorId: 'caller' }, () =>
+      harness.dispatcher.dispatch(
+        routeFor(harness, handler, Assign),
+        { tenantId: TENANT_B, sku: 'A' },
+        harness.meta('k', { actorId: 'service-1' }),
+      ),
+    );
+
+    expect(handler.seen).toMatchObject({
+      tenantId: TENANT_B,
+      actorId: 'service-1',
+    });
+  });
+
+  it('runs the handler with the metadata tenant when the input names none', async () => {
+    const harness = new ServerHarness();
+    const handler = new ContextCapturingHandler(harness.context, success());
+
+    await harness.dispatcher.dispatch(
+      routeFor(harness, handler),
+      input,
+      harness.meta('k', { tenantId: TENANT_A }),
+    );
+
+    expect(handler.seen).toMatchObject({ tenantId: TENANT_A });
+  });
+
+  it('leaves the request context as it is when the call names no tenant', async () => {
+    const harness = new ServerHarness();
+    const handler = new ContextCapturingHandler(harness.context, success());
+
+    await harness.dispatcher.dispatch(
+      routeFor(harness, handler),
+      input,
+      harness.meta('k'),
+    );
+
+    expect(handler.seen).toBeUndefined();
+  });
+
+  it('rejects an input tenant that differs from the metadata tenant without running or claiming', async () => {
+    const harness = new ServerHarness();
+    const handler = new ContextCapturingHandler(harness.context, success());
+
+    const outcome = await harness.dispatcher.dispatch(
+      routeFor(harness, handler, Assign),
+      { tenantId: TENANT_B, sku: 'A' },
+      harness.meta('k', { tenantId: TENANT_A }),
+    );
+
+    expect(outcome).toEqual(
+      CallOutcome.protocolViolation(
+        InternalApiReason.TenantMismatch,
+        InternalApiErrorCode.TenantMismatch,
+      ),
+    );
+    expect(handler.seen).toBeUndefined();
   });
 });

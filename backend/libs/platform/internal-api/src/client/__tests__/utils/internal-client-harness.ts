@@ -2,6 +2,7 @@ import { ResilienceRegistryFactory } from '@platform/resilience';
 import { SystemClock, type Clock, SystemRandomSource } from '@platform/kernel';
 import {
   Redactor,
+  RequestContextStore,
   Tracing,
   TraceContextRestorer,
 } from '@platform/observability';
@@ -32,6 +33,7 @@ export class InternalClientHarness {
   );
   readonly clock: Clock;
   readonly client: InternalClient;
+  readonly context = new RequestContextStore(new Tracing(new Redactor()));
 
   constructor(options: { clock?: Clock; registry?: ContractRegistry } = {}) {
     this.resilience.register(ExternalApiPolicy.NAME, ExternalApiPolicy.CONFIG);
@@ -46,6 +48,7 @@ export class InternalClientHarness {
       ),
       checker: new ClientOutcomeChecker(new PayloadLimit()),
       restorer: new TraceContextRestorer(new Tracing(new Redactor())),
+      context: this.context,
       clock: this.clock,
       payload: new PayloadLimit(),
       ...(options.registry !== undefined && { registry: options.registry }),

@@ -15,7 +15,7 @@ export * from './lambda/lattice-http-event.js';
 export * from './lambda/lattice-http-response.js';
 export * from './lambda/loopback-forwarder.js';
 export * from './messaging/placed-tenant-verifier.js';
-export * from './messaging/tenant-shard-delivery-context.js';
+export * from './messaging/tenant-delivery-context.js';
 export * from './migration-target.enum.js';
 export * from './service-database-sets.js';
 export * from './service-definition-validator.js';

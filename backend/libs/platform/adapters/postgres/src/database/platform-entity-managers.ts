@@ -1,19 +1,22 @@
 import {
   ManagerIntent,
   PersistenceError,
+  PersistenceErrorCode,
+  ShardTargets,
   type AcrossShards,
   type EntityManagerProvider,
-  type PersistenceFeature,
+  type PersistenceContextProvider,
+  type ShardTarget,
   type TypeOrmTransactionManager,
-  PersistenceErrorCode,
 } from '@platform/persistence';
+import { ShardingError, ShardingErrorCode } from '@platform/sharding';
 import type { DataSource, EntityManager } from 'typeorm';
 import type { ShardBinding } from './shard-binding.js';
 
 /**
- * Gives the platform stores the `EntityManager` of their shard. With a fixed shard (`ShardBinding`) and no
- * open transaction it works against that shard; in any other case it delegates to `EntityManagerProvider`, which
- * resolves the shard by the tenant of the context or of the `ShardScope` and joins the open transaction.
+ * Gives the platform stores (outbox, processed messages, idempotency) the `EntityManager` of their shard. Their rows go
+ * where the business change goes: they join the transaction a statement already bound. Otherwise, outside a
+ * transaction a fixed shard (`ShardBinding`) wins, and then the tenant of the message or of the request context.
  */
 export class PlatformEntityManagers {
   constructor(
@@ -21,7 +24,7 @@ export class PlatformEntityManagers {
     private readonly transactions: TypeOrmTransactionManager,
     private readonly binding: ShardBinding,
     private readonly acrossShards: AcrossShards,
-    private readonly feature: PersistenceFeature,
+    private readonly context: PersistenceContextProvider,
   ) {}
 
   /**
@@ -29,18 +32,25 @@ export class PlatformEntityManagers {
    * `Read` goes to the replica and `ReadPrimary` to the primary, except inside a transaction, which always wins.
    * @param intent Read or write.
    * @param fn Work with the manager.
+   * @param tenantId Tenant of the record, such as the one of a message, when the record names one.
    * @returns What `fn` returns.
-   * @throws ShardingError `KeyMissing` if there is no fixed shard, tenant or `ShardScope`.
+   * @throws ShardingError `KeyMissing` without a bound transaction, a fixed shard or a tenant.
    */
-  run<T>(
+  async run<T>(
     intent: ManagerIntent,
     fn: (manager: EntityManager) => Promise<T>,
+    tenantId?: string,
   ): Promise<T> {
-    const bound = this.binding.current();
-    if (bound === undefined || this.transactions.isInTransaction()) {
-      return this.provider.run({ feature: this.feature, intent }, fn);
+    const open = this.transactions.current();
+    const session = open?.session;
+    if (session !== undefined) {
+      return fn(session.runner.manager);
     }
-    return this.runBound(bound.dataSource, intent, fn);
+    const bound = this.binding.current();
+    if (open === undefined && bound !== undefined) {
+      return this.runBound(bound.dataSource, intent, fn);
+    }
+    return this.provider.run({ target: this.targetOf(tenantId), intent }, fn);
   }
 
   /**
@@ -69,6 +79,18 @@ export class PlatformEntityManagers {
       );
     }
     return outcome.results.reduce((sum, result) => sum + result.value, 0);
+  }
+
+  /** @throws ShardingError `KeyMissing` without the record's tenant or a tenant in the request context. */
+  private targetOf(tenantId?: string): ShardTarget {
+    const tenant = tenantId ?? this.context.current().tenantId;
+    if (tenant === undefined) {
+      throw new ShardingError(
+        ShardingErrorCode.KeyMissing,
+        'A platform record needs a bound transaction, a fixed shard or a tenant',
+      );
+    }
+    return ShardTargets.tenant(tenant);
   }
 
   private async runBound<T>(

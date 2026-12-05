@@ -63,7 +63,7 @@ export class PlatformTestDatabase {
       this.db.transactions,
       this.binding,
       this.db.acrossShards,
-      this.feature,
+      this.db.kitFor(this.feature).context,
     );
     this.catalogManagers = new CatalogEntityManagers(
       this.db.catalog,
@@ -86,7 +86,7 @@ export class PlatformTestDatabase {
       this.db.transactions,
       this.binding,
       this.db.acrossShards,
-      this.feature,
+      this.db.kitFor(this.feature).context,
       {
         location: {
           logicalShard: shard,

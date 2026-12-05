@@ -8,6 +8,8 @@ export * from './context/actor-type.enum.js';
 export * from './context/request-context-data.js';
 export * from './context/request-context-init.js';
 export * from './context/request-context-store.js';
+export * from './context/tenant-context.js';
+export * from './context/tenant-context-init.js';
 export * from './errors/duplicate-health-check.error.js';
 export * from './errors/invalid-trace-context.error.js';
 export * from './errors/observability-error-catalog.js';

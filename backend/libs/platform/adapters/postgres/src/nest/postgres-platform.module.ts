@@ -6,11 +6,10 @@ import {
   AcrossShards,
   CatalogDataSource,
   EntityManagerProvider,
-  PersistenceFeature,
+  PersistenceContextProvider,
   ReplicaRunners,
   TypeOrmTransactionManager,
 } from '@platform/persistence';
-import { ShardKey } from '@platform/sharding';
 import { CatalogClaimManagers } from '../database/catalog-claim-managers.js';
 import { CatalogEntityManagers } from '../database/catalog-entity-managers.js';
 import { PlatformEntityManagers } from '../database/platform-entity-managers.js';
@@ -19,7 +18,6 @@ import { DirectoryShardLister } from '../directory/directory-shard-lister.js';
 import { IdempotencyKeyEntity } from '../entities/idempotency-key.entity.js';
 import { ProcessedMessageEntity } from '../entities/processed-message.entity.js';
 import type { PostgresPlatformModuleOptions } from '../model/postgres-platform-module-options.js';
-import { platformShardEntities } from '../platform-database-sets.js';
 import { ShardedRelayScopes } from '../relay/sharded-relay-scopes.js';
 import { CatalogIdempotencyStore } from '../stores/catalog-idempotency-store.js';
 import { ClaimTable } from '../stores/claim-table.js';
@@ -92,22 +90,21 @@ export class PostgresPlatformModule extends PostgresPlatformModuleClass {
           transactions: TypeOrmTransactionManager,
           binding: ShardBinding,
           acrossShards: AcrossShards,
+          context: PersistenceContextProvider,
         ) =>
           new PlatformEntityManagers(
             provider,
             transactions,
             binding,
             acrossShards,
-            new PersistenceFeature({
-              key: ShardKey.Tenant,
-              entities: platformShardEntities,
-            }),
+            context,
           ),
         inject: [
           EntityManagerProvider,
           TypeOrmTransactionManager,
           ShardBinding,
           AcrossShards,
+          PersistenceContextProvider,
         ],
       },
       {

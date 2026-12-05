@@ -7,6 +7,7 @@ import {
 } from '@platform/kernel/test-utils';
 import {
   Redactor,
+  TenantContext,
   TraceContextRestorer,
   Tracing,
   type LoggerPort,
@@ -137,7 +138,10 @@ export class SagaEngineKit {
       restorer,
       ...(this.options.requestContext === undefined
         ? {}
-        : { requestContext: this.options.requestContext }),
+        : {
+            requestContext: this.options.requestContext,
+            tenants: new TenantContext(this.options.requestContext),
+          }),
       ...(this.options.transactions === undefined
         ? {}
         : { transactions: this.options.transactions }),

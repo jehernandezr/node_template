@@ -90,7 +90,7 @@ export class InternalApiCapability {
   /**
    * With `requireScope` the shard of an internal operation is decided by its handler from the input (for example
    * the user and their home tenant), so the idempotency key cannot live in a shard that is not yet
-   * known: it goes to the catalog and the handler opens its own transactions within its `ShardScope`.
+   * known: it goes to the catalog and the handler opens its own transactions.
    */
   private idempotency(): {
     processedStore: typeof TypeOrmIdempotencyStore;

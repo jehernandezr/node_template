@@ -5,6 +5,7 @@ import {
   LoggerPort,
   MetricsPort,
   RequestContextStore,
+  TenantContext,
 } from '@platform/observability';
 import { ShardRouter, TenantWriteWaiter } from '@platform/sharding';
 import { AcrossShards } from '../across-shards.js';
@@ -40,6 +41,7 @@ import { ShardResolver } from '../shard-resolver.js';
 import { ShardScope } from '../shard-scope.js';
 import { ShardScopes } from '../shard-scopes.js';
 import { ShardedMigrationRunner } from '../sharded-migration-runner.js';
+import { TenantFanOut } from '../tenant-fan-out.js';
 import { TenantMaintenanceSession } from '../tenant-maintenance-session.js';
 import { TenantWriteFence } from '../tenant-write-fence.js';
 import { TypeOrmTransactionManager } from '../typeorm-transaction-manager.js';
@@ -56,7 +58,7 @@ const DEFAULT_IDLE_TTL_MS = 300_000;
 
 /**
  * Builds persistence on TypeORM: per-shard and catalog `DataSource`s, routing, single-shard
- * transactions, `EntityManagerProvider`, `AcrossShards` and `ShardedMigrationRunner`. It is global because it is
+ * transactions, `EntityManagerProvider`, `AcrossShards`, `TenantFanOut` and `ShardedMigrationRunner`. It is global because it is
  * registered once at the root; each business module declares its key with `forFeature`.
  *
  * Requires in the context: `ConfigModule.forRoot` (`AppConfig`), `ObservabilityModule` (`RequestContextStore`,
@@ -173,6 +175,7 @@ export class PersistenceModule extends PersistenceModuleClass {
         EntityRegistry,
         TenantWriteFence,
         TenantMaintenanceSession,
+        TenantFanOut,
         DatabaseTokenProvider,
         ShardLister,
       ],
@@ -286,6 +289,12 @@ export class PersistenceModule extends PersistenceModuleClass {
         inject: [ShardScope, RequestContextStore],
       },
       TenantWriteFence,
+      {
+        provide: TenantFanOut,
+        useFactory: (store: RequestContextStore, logger: LoggerPort) =>
+          new TenantFanOut(new TenantContext(store), logger),
+        inject: [RequestContextStore, LoggerPort],
+      },
       {
         provide: TenantMaintenanceSession,
         useFactory: (fence: TenantWriteFence) =>

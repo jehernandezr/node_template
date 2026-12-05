@@ -2,7 +2,7 @@ import {
   ManagerIntent,
   type AcrossShards,
   type EntityManagerProvider,
-  type PersistenceFeature,
+  type PersistenceContextProvider,
   type ShardConnection,
   type TypeOrmTransactionManager,
 } from '@platform/persistence';
@@ -21,10 +21,10 @@ export class PinnedPlatformEntityManagers extends PlatformEntityManagers {
     transactions: TypeOrmTransactionManager,
     private readonly shardBinding: ShardBinding,
     acrossShards: AcrossShards,
-    feature: PersistenceFeature,
+    context: PersistenceContextProvider,
     private readonly connection: ShardConnection,
   ) {
-    super(provider, transactions, shardBinding, acrossShards, feature);
+    super(provider, transactions, shardBinding, acrossShards, context);
   }
 
   override run<T>(

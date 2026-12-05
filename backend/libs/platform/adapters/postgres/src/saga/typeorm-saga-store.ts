@@ -5,10 +5,9 @@ import {
   ManagerIntent,
   PersistenceContextProvider,
   PersistenceError,
-  PersistenceFeature,
   SessionSetting,
-  ShardScope,
   PersistenceErrorCode,
+  ShardTargets,
   TenantMaintenanceSession,
   TenantWriteFence,
 } from '@platform/persistence';
@@ -33,9 +32,7 @@ import type { SagaStepLogMapper } from './saga-step-log.mapper.js';
 /** Collaborators of `TypeOrmSagaStore`. */
 export interface TypeOrmSagaStoreDeps {
   readonly provider: EntityManagerProvider;
-  readonly feature: PersistenceFeature;
   readonly context: PersistenceContextProvider;
-  readonly scope: ShardScope;
   readonly acrossShards: AcrossShards;
   readonly maintenance: TenantMaintenanceSession;
   readonly instances: SagaInstanceMapper;
@@ -77,7 +74,9 @@ const PURGEABLE_STATUSES: readonly SagaStatus[] = [
 
 /**
  * `SagaStore` on TypeORM and Postgres. The log lives in the `saga` schema
- * of the shard of the saga tenant. Each guarded write is an `UPDATE ...
+ * of the shard of the saga tenant: `create` routes by the instance's tenant, and every other query by the tenant
+ * `forTenant` pinned or, without a pin, the tenant of the request context, which `ShardedSagaScopes` and
+ * `SagaEngine.start` open for the saga. Each guarded write is an `UPDATE ...
  * WHERE id = :id AND version = :v AND lease_token = :t`, and the instance and its
  * step are saved in the same transaction. Every read goes to the primary,
  * because fencing needs freshly committed data.
@@ -86,27 +85,38 @@ const PURGEABLE_STATUSES: readonly SagaStatus[] = [
  * run in a `TenantMaintenanceSession`, so the store works the same with row security on the `saga` tables.
  */
 export class TypeOrmSagaStore extends SagaStore {
+  private pinnedTenant: string | undefined;
+
   constructor(private readonly deps: TypeOrmSagaStoreDeps) {
     super();
   }
 
   /**
-   * Inserts the instance in the shard of the context tenant. `ON CONFLICT DO
-   * NOTHING` does not abort the caller's transaction, unlike a uniqueness
+   * A view of this store on the sagas of another tenant.
+   * @param tenantId Tenant of the view.
+   * @returns The view.
+   * @throws PersistenceError `PersistenceTenantRequired` for an empty tenant.
+   */
+  forTenant(tenantId: string): this {
+    if (tenantId === '') {
+      throw TypeOrmSagaStore.tenantRequired();
+    }
+    const view = Object.create(this) as this;
+    view.pinnedTenant = tenantId;
+    return view;
+  }
+
+  /**
+   * Inserts the instance in the shard of its tenant, or of the store's tenant when its context names none.
+   * `ON CONFLICT DO NOTHING` does not abort the caller's transaction, unlike a uniqueness
    * error, so a repeated id and a repeated key are treated the same.
    * @throws SagaError `DuplicateSaga` if the id or the key already exist.
-   * @throws PersistenceError `PersistenceTenantMismatch` if the instance belongs to another tenant.
+   * @throws PersistenceError `PersistenceTenantRequired` without a tenant in the instance, a pin or the context.
    */
   override async create(instance: SagaInstance): Promise<void> {
-    const tenantId = this.tenantId();
-    if (instance.tenantId !== null && instance.tenantId !== tenantId) {
-      throw new PersistenceError(
-        PersistenceErrorCode.TenantMismatch,
-        'The saga belongs to another tenant',
-      );
-    }
+    const tenantId = instance.tenantId ?? this.tenantId();
     const row = this.deps.instances.toPersistence(instance, tenantId);
-    await this.write(async (manager) => {
+    await this.write(tenantId, async (manager) => {
       const result = await manager
         .createQueryBuilder()
         .insert()
@@ -126,7 +136,7 @@ export class TypeOrmSagaStore extends SagaStore {
 
   override async get(id: string): Promise<SagaInstance | null> {
     const tenantId = this.tenantId();
-    const entity = await this.read((manager) =>
+    const entity = await this.read(tenantId, (manager) =>
       manager.findOneBy(SagaInstanceEntity, { id, tenantId }),
     );
     return entity === null ? null : this.deps.instances.toDomain(entity);
@@ -136,7 +146,7 @@ export class TypeOrmSagaStore extends SagaStore {
     key: string,
   ): Promise<SagaInstance | null> {
     const tenantId = this.tenantId();
-    const entity = await this.read((manager) =>
+    const entity = await this.read(tenantId, (manager) =>
       manager.findOneBy(SagaInstanceEntity, { idempotencyKey: key, tenantId }),
     );
     return entity === null ? null : this.deps.instances.toDomain(entity);
@@ -165,7 +175,7 @@ export class TypeOrmSagaStore extends SagaStore {
    */
   override async steps(sagaId: string): Promise<StepLogEntry[]> {
     const tenantId = this.tenantId();
-    const rows = await this.read((manager) =>
+    const rows = await this.read(tenantId, (manager) =>
       manager
         .createQueryBuilder(SagaStepLogEntity, 's')
         .innerJoin(SagaInstanceEntity, 'i', 'i.id = s.sagaId')
@@ -234,7 +244,7 @@ export class TypeOrmSagaStore extends SagaStore {
     now: Date,
   ): Promise<boolean> {
     const tenantId = this.tenantId();
-    return this.write(async (manager) => {
+    return this.write(tenantId, async (manager) => {
       const result = await manager
         .createQueryBuilder()
         .update(SagaInstanceEntity)
@@ -254,7 +264,7 @@ export class TypeOrmSagaStore extends SagaStore {
     until: Date,
   ): Promise<boolean> {
     const tenantId = this.tenantId();
-    return this.write(async (manager) => {
+    return this.write(tenantId, async (manager) => {
       const result = await manager
         .createQueryBuilder()
         .update(SagaInstanceEntity)
@@ -274,7 +284,7 @@ export class TypeOrmSagaStore extends SagaStore {
 
   override async releaseLease(id: string, token: string): Promise<void> {
     const tenantId = this.tenantId();
-    await this.write((manager) =>
+    await this.write(tenantId, (manager) =>
       manager
         .createQueryBuilder()
         .update(SagaInstanceEntity)
@@ -349,7 +359,7 @@ export class TypeOrmSagaStore extends SagaStore {
     const tenantId = this.tenantId();
     const instance = write.instance;
     const props = instance.toProps();
-    return this.write(async (manager) => {
+    return this.write(tenantId, async (manager) => {
       const update = await manager
         .createQueryBuilder()
         .update(SagaInstanceEntity)
@@ -463,34 +473,35 @@ export class TypeOrmSagaStore extends SagaStore {
   }
 
   private tenantId(): string {
-    const tenantId =
-      this.deps.scope.current()?.tenantId ??
-      this.deps.context.current().tenantId;
+    const tenantId = this.pinnedTenant ?? this.deps.context.current().tenantId;
     if (tenantId === undefined) {
-      throw new PersistenceError(
-        PersistenceErrorCode.TenantRequired,
-        'The request context has no tenant',
-      );
+      throw TypeOrmSagaStore.tenantRequired();
     }
     return tenantId;
   }
 
-  private read<T>(fn: (manager: EntityManager) => Promise<T>): Promise<T> {
-    return this.inTenantSession(ManagerIntent.ReadPrimary, fn);
+  private read<T>(
+    tenantId: string,
+    fn: (manager: EntityManager) => Promise<T>,
+  ): Promise<T> {
+    return this.inTenantSession(tenantId, ManagerIntent.ReadPrimary, fn);
   }
 
-  private write<T>(fn: (manager: EntityManager) => Promise<T>): Promise<T> {
-    return this.inTenantSession(ManagerIntent.Write, fn);
+  private write<T>(
+    tenantId: string,
+    fn: (manager: EntityManager) => Promise<T>,
+  ): Promise<T> {
+    return this.inTenantSession(tenantId, ManagerIntent.Write, fn);
   }
 
   /** Outside an open transaction, a read runs in a read-only one: `app.tenant_id` only lives inside a transaction. */
   private inTenantSession<T>(
+    tenantId: string,
     intent: ManagerIntent,
     fn: (manager: EntityManager) => Promise<T>,
   ): Promise<T> {
-    const tenantId = this.tenantId();
     return this.deps.provider.run(
-      { feature: this.deps.feature, intent },
+      { target: ShardTargets.tenant(tenantId), intent },
       async (manager) => {
         if (manager.queryRunner?.isTransactionActive === true) {
           await TypeOrmSagaStore.bindTenant(manager, tenantId);
@@ -502,6 +513,13 @@ export class TypeOrmSagaStore extends SagaStore {
           return fn(transaction);
         });
       },
+    );
+  }
+
+  private static tenantRequired(): PersistenceError {
+    return new PersistenceError(
+      PersistenceErrorCode.TenantRequired,
+      'The saga store needs a tenant: the instance, a forTenant pin or the context',
     );
   }
 

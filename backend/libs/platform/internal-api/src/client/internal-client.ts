@@ -5,6 +5,7 @@ import type { ContractRegistry } from '../contract/contract-registry.js';
 import { IdempotencyKeyPolicy } from '../contract/idempotency-key-policy.js';
 import { InputViolation } from '../contract/input-violation.js';
 import { InternalApiReason } from '../contract/internal-api-reason.enum.js';
+import { OperationTenant } from '../contract/operation-tenant.js';
 import type {
   CallInputOf,
   OperationOutputOf,
@@ -95,6 +96,19 @@ export class InternalClient {
     return this.callDescriptor(registered.descriptor, input, options);
   }
 
+  /**
+   * The tenant the call carries in `meta.tenantId`: the one the caller passes, else the input's top-level `tenantId`,
+   * else the tenant of the ambient request. The server opens it for the handler, so a call that names one tenant in
+   * its input never carries another in its metadata.
+   */
+  private stamped(input: unknown, options: CallOptions): CallOptions {
+    const tenantId =
+      options.tenantId ??
+      OperationTenant.of(input) ??
+      this.collaborators.context.current()?.tenantId;
+    return tenantId === undefined ? options : { ...options, tenantId };
+  }
+
   private descriptorFor(operation: OperationDefinition): OperationDescriptor {
     const descriptor = this.collaborators.resolver.resolve(operation);
     const registry = this.collaborators.registry;
@@ -117,8 +131,9 @@ export class InternalClient {
   private async callDescriptor(
     descriptor: OperationDescriptor,
     input: unknown,
-    options: CallOptions,
+    requested: CallOptions,
   ): Promise<CallOutcome<unknown>> {
+    const options = this.stamped(input, requested);
     const {
       payload,
       checker,
