@@ -537,15 +537,6 @@ describe('check-structure.mjs', () => {
       );
     });
 
-    it('accepts the smoke account of identity until it leaves the service', () => {
-      repo.write(
-        'backend/apps/identity/src/smoke-account/smoke-account.ts',
-        'export class SmokeAccount {}\n',
-      );
-
-      assert.equal(repo.check().status, 0);
-    });
-
     it('rejects the presentation and infrastructure layers', () => {
       repo
         .write(
