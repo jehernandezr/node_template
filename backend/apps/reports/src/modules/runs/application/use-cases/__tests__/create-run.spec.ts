@@ -19,7 +19,7 @@ const REQUEST = {
   },
 };
 
-describe('CreateRun', () => {
+describe('CreateRunUseCase', () => {
   it('queues the run in the member tenant and sends the command that executes it', async () => {
     const harness = new RunsHarness();
 

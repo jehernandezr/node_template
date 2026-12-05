@@ -1,33 +1,10 @@
-import { InvoiceStatus, type Currency } from '@contracts/billing';
+import type { Currency, InvoiceStatus } from '@contracts/billing';
 import type {
   NotificationChannel,
   NotificationType,
 } from '@contracts/notifications';
 import type { DeliveryPoint, InvoicePoint } from '../projection-points.js';
 import type { BucketedRange } from '../report-range.js';
-
-/**
- * How far an invoice has progressed in its collection: an issued one can fail or be paid, a failed one can still be paid and
- * a paid one no longer changes. A late event with less progress does not return the invoice to an earlier status.
- */
-export class InvoiceProgress {
-  private static readonly RANK: Readonly<Record<InvoiceStatus, number>> = {
-    [InvoiceStatus.Draft]: 0,
-    [InvoiceStatus.Issued]: 1,
-    [InvoiceStatus.Void]: 1,
-    [InvoiceStatus.Failed]: 2,
-    [InvoiceStatus.Paid]: 3,
-  };
-
-  /**
-   * Orders invoice statuses so a late message never moves an invoice back.
-   * @param status Invoice status.
-   * @returns Its rank; higher is later.
-   */
-  static rankOf(status: InvoiceStatus): number {
-    return InvoiceProgress.RANK[status];
-  }
-}
 
 /** What is known about an invoice from its events; what an event does not carry does not erase what is already known. */
 export interface InvoiceProjectionChange {

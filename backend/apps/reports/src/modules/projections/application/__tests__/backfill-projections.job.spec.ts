@@ -19,8 +19,8 @@ import {
   PagedTaskHistory,
 } from '../../__tests__/utils/index.js';
 import { BackfillProjectionsJob } from '../backfill-projections.job.js';
-import { ProjectFinanceEvents } from '../use-cases/project-finance-events.use-case.js';
-import { ProjectTaskEvents } from '../use-cases/project-task-events.use-case.js';
+import { ProjectFinanceEventsUseCase } from '../use-cases/project-finance-events.use-case.js';
+import { ProjectTaskEventsUseCase } from '../use-cases/project-task-events.use-case.js';
 
 const ACME = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a01';
 const GLOBEX = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a02';
@@ -64,12 +64,12 @@ class BackfillHarness {
   readonly invoiceHistory = new PagedInvoiceHistory();
   readonly tasks = new InMemoryTaskProjection(this.unrouted.scope);
   readonly finance = new InMemoryFinanceProjection(this.unrouted.scope);
-  readonly taskEvents = new ProjectTaskEvents(
+  readonly taskEvents = new ProjectTaskEventsUseCase(
     this.tasks,
     this.unrouted.scopes,
     this.transactions,
   );
-  readonly financeEvents = new ProjectFinanceEvents(
+  readonly financeEvents = new ProjectFinanceEventsUseCase(
     this.finance,
     this.unrouted.scopes,
     this.transactions,

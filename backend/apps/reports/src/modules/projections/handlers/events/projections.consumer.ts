@@ -20,15 +20,15 @@ import {
   type TaskUpdatedPayload,
 } from '@contracts/tasks';
 import { Subscribe } from '@platform/messaging/nest';
-import { ProjectFinanceEvents } from '../../application/use-cases/project-finance-events.use-case.js';
-import { ProjectTaskEvents } from '../../application/use-cases/project-task-events.use-case.js';
+import { ProjectFinanceEventsUseCase } from '../../application/use-cases/project-finance-events.use-case.js';
+import { ProjectTaskEventsUseCase } from '../../application/use-cases/project-task-events.use-case.js';
 
 /** Queues `reports-projections` (tasks) and `reports-finance-projections` (invoices and notifications). */
 @Injectable()
 export class ProjectionsConsumer {
   constructor(
-    private readonly tasks: ProjectTaskEvents,
-    private readonly finance: ProjectFinanceEvents,
+    private readonly tasks: ProjectTaskEventsUseCase,
+    private readonly finance: ProjectFinanceEventsUseCase,
   ) {}
 
   /**

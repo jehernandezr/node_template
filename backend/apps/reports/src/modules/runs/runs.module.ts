@@ -1,11 +1,13 @@
 import { Module } from '@nestjs/common';
 import { PersistenceModule } from '@platform/persistence/nest';
 import { ShardKey } from '@platform/sharding';
-import { CreateRun } from './application/use-cases/create-run.use-case.js';
-import { EraseRequester } from './application/use-cases/erase-requester.use-case.js';
-import { ExecuteRun } from './application/use-cases/execute-run.use-case.js';
+import { CreateRunUseCase } from './application/use-cases/create-run.use-case.js';
+import { EraseRequesterUseCase } from './application/use-cases/erase-requester.use-case.js';
+import { ExecuteRunUseCase } from './application/use-cases/execute-run.use-case.js';
 import { ExpireRunsJob } from './application/expire-runs.job.js';
-import { RunQueries } from './application/queries/run-queries.js';
+import { DownloadRunQuery } from './application/queries/download-run.query.js';
+import { GetRunQuery } from './application/queries/get-run.query.js';
+import { ListRunsQuery } from './application/queries/list-runs.query.js';
 import { ReportEntitlements } from './domain/ports/report-entitlements.js';
 import { ReportResultStore } from './domain/ports/report-result-store.js';
 import { ReportRunMaintenance } from './domain/ports/report-run-maintenance.js';
@@ -49,11 +51,13 @@ import { CatalogModule } from '../catalog/module.js';
       inject: [ReportsSettings, RowReportResultStore],
     },
     { provide: ReportEntitlements, useClass: GrantReportEntitlements },
-    CreateRun,
-    ExecuteRun,
-    RunQueries,
+    CreateRunUseCase,
+    ExecuteRunUseCase,
+    ListRunsQuery,
+    GetRunQuery,
+    DownloadRunQuery,
     ExpireRunsJob,
-    EraseRequester,
+    EraseRequesterUseCase,
     RunsConsumer,
     RunsInternalOperations,
   ],

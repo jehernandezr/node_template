@@ -16,15 +16,19 @@ import {
   type ReportRunPage,
 } from '@contracts/reports';
 import { ReportsResource } from '../../../../shared/enums/reports-resource.enum.js';
-import { CreateRun } from '../../application/use-cases/create-run.use-case.js';
-import { RunQueries } from '../../application/queries/run-queries.js';
+import { CreateRunUseCase } from '../../application/use-cases/create-run.use-case.js';
+import { DownloadRunQuery } from '../../application/queries/download-run.query.js';
+import { GetRunQuery } from '../../application/queries/get-run.query.js';
+import { ListRunsQuery } from '../../application/queries/list-runs.query.js';
 
 /** HTTP routes of the report runs of the actor's tenant. */
 @Resource(ReportsResource.Runs)
 export class RunsController {
   constructor(
-    private readonly createRun: CreateRun,
-    private readonly queries: RunQueries,
+    private readonly createRun: CreateRunUseCase,
+    private readonly listRuns: ListRunsQuery,
+    private readonly getRun: GetRunQuery,
+    private readonly downloadRun: DownloadRunQuery,
   ) {}
 
   /**
@@ -52,7 +56,7 @@ export class RunsController {
     @Input() input: ListReportRunsRequest,
     @CurrentActor() actor: Actor | undefined,
   ): Promise<ReportRunPage> {
-    return this.queries.list(ActingMember.of(actor).tenantId, input);
+    return this.listRuns.execute(ActingMember.of(actor).tenantId, input);
   }
 
   /**
@@ -66,7 +70,7 @@ export class RunsController {
     @Input() input: GetReportRunRequest,
     @CurrentActor() actor: Actor | undefined,
   ): Promise<ReportRunDetail> {
-    return this.queries.get(ActingMember.of(actor).tenantId, input.runId);
+    return this.getRun.execute(ActingMember.of(actor).tenantId, input.runId);
   }
 
   /**
@@ -80,6 +84,9 @@ export class RunsController {
     @Input() input: DownloadReportRunRequest,
     @CurrentActor() actor: Actor | undefined,
   ): Promise<ReportDownload> {
-    return this.queries.download(ActingMember.of(actor).tenantId, input.runId);
+    return this.downloadRun.execute(
+      ActingMember.of(actor).tenantId,
+      input.runId,
+    );
   }
 }

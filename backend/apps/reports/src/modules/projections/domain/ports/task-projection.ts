@@ -1,4 +1,4 @@
-import { TaskStatus } from '@contracts/tasks';
+import type { TaskStatus } from '@contracts/tasks';
 import type { ActivityPoint, StatusCount } from '../projection-points.js';
 import type { BucketedRange, ReportRange } from '../report-range.js';
 
@@ -15,18 +15,6 @@ export interface TaskProjectionChange {
   readonly createdAt?: Date;
   readonly doneAt?: Date;
   readonly removedAt?: Date;
-}
-
-/** Which status counts as a completed task in the reports. Pure utility. */
-export class TaskCompletion {
-  /**
-   * Tells whether a task status counts as done.
-   * @param status Task status.
-   * @returns `true` when done.
-   */
-  static isDone(status: TaskStatus): boolean {
-    return status === TaskStatus.Done;
-  }
 }
 
 /** Projection of the tasks of the tenant of the open `ShardScope`. */

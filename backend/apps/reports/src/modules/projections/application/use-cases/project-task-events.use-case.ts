@@ -7,14 +7,14 @@ import {
 } from '@contracts/tasks';
 import { TransactionManager } from '@platform/kernel';
 import {
-  TaskCompletion,
   TaskProjection,
   type TaskProjectionChange,
 } from '../../domain/ports/task-projection.js';
+import { TaskCompletion } from '../../domain/task-completion.js';
 
 /** Brings tasks events into the projection of their tenant's shard. */
 @Injectable()
-export class ProjectTaskEvents {
+export class ProjectTaskEventsUseCase {
   constructor(
     private readonly projection: TaskProjection,
     private readonly shard: ShardScopes,

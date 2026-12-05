@@ -2,7 +2,7 @@ import { TaskField, TaskStatus } from '@contracts/tasks';
 import { InMemoryTransactionManager } from '@platform/messaging/test-utils';
 import { UnroutedShardScopes } from '@platform/persistence/test-utils';
 import { InMemoryTaskProjection } from '../../../__tests__/utils/index.js';
-import { ProjectTaskEvents } from '../project-task-events.use-case.js';
+import { ProjectTaskEventsUseCase } from '../project-task-events.use-case.js';
 
 const TENANT = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a01';
 const OTHER = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a02';
@@ -16,7 +16,7 @@ const NOVEMBER = { from: '2026-11-01', to: '2026-11-30' };
 class TaskEventsHarness {
   private readonly unrouted = new UnroutedShardScopes();
   readonly projection = new InMemoryTaskProjection(this.unrouted.scope);
-  readonly events = new ProjectTaskEvents(
+  readonly events = new ProjectTaskEventsUseCase(
     this.projection,
     this.unrouted.scopes,
     new InMemoryTransactionManager(),
@@ -63,7 +63,7 @@ class TaskEventsHarness {
   }
 }
 
-describe('ProjectTaskEvents', () => {
+describe('ProjectTaskEventsUseCase', () => {
   it('projects a created task with its status and creation date', async () => {
     const harness = new TaskEventsHarness();
 

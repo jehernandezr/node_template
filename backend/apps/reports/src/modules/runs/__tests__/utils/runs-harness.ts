@@ -14,9 +14,11 @@ import {
 import { UnroutedShardScopes } from '@platform/persistence/test-utils';
 import { FailureClassifier } from '@platform/primitives';
 import { ReportsSettings } from '../../../../reports.settings.js';
-import { CreateRun } from '../../application/use-cases/create-run.use-case.js';
-import { ExecuteRun } from '../../application/use-cases/execute-run.use-case.js';
-import { RunQueries } from '../../application/queries/run-queries.js';
+import { CreateRunUseCase } from '../../application/use-cases/create-run.use-case.js';
+import { ExecuteRunUseCase } from '../../application/use-cases/execute-run.use-case.js';
+import { DownloadRunQuery } from '../../application/queries/download-run.query.js';
+import { GetRunQuery } from '../../application/queries/get-run.query.js';
+import { ListRunsQuery } from '../../application/queries/list-runs.query.js';
 import { ReportEntitlements } from '../../domain/ports/report-entitlements.js';
 import { FixedDefinitions } from './fixed-definitions.js';
 import { InMemoryResults } from './in-memory-results.js';
@@ -64,8 +66,8 @@ export class RunsHarness {
   }
 
   /** The use case that queues a run. */
-  create(): CreateRun {
-    return new CreateRun(
+  create(): CreateRunUseCase {
+    return new CreateRunUseCase(
       this.runs,
       this.definitions,
       this.entitlements,
@@ -77,20 +79,33 @@ export class RunsHarness {
     );
   }
 
-  /** The reads of the tenant's runs. */
-  queries(): RunQueries {
-    return new RunQueries(
+  /** The query that lists the tenant's runs. */
+  listRuns(): ListRunsQuery {
+    return new ListRunsQuery(
       this.runs,
-      this.results,
       this.shard,
-      this.clock,
       new IdCursor(new CursorCodec()),
     );
   }
 
+  /** The query that reads one run. */
+  getRun(): GetRunQuery {
+    return new GetRunQuery(this.runs, this.results, this.shard);
+  }
+
+  /** The query that reads the file of a ready run. */
+  downloadRun(): DownloadRunQuery {
+    return new DownloadRunQuery(
+      this.runs,
+      this.results,
+      this.shard,
+      this.clock,
+    );
+  }
+
   /** The use case that computes a queued run. */
-  execute(): ExecuteRun {
-    return new ExecuteRun(
+  execute(): ExecuteRunUseCase {
+    return new ExecuteRunUseCase(
       this.runs,
       this.results,
       this.definitions,
@@ -107,7 +122,7 @@ export class RunsHarness {
   /**
    * The hourly job that expires results and fails stalled runs.
    * @param maintenance Where the job finds the runs of every tenant.
-   * @returns The job, over this harness's runs and `ExecuteRun`.
+   * @returns The job, over this harness's runs and `ExecuteRunUseCase`.
    */
   expireJob(maintenance: ReportRunMaintenance): ExpireRunsJob {
     return new ExpireRunsJob(

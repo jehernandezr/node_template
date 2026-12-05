@@ -8,7 +8,7 @@ import { ReportRunMaintenance } from '../../domain/ports/report-run-maintenance.
  * kept with an anonymous requester. Repeating it changes nothing.
  */
 @Injectable()
-export class EraseRequester {
+export class EraseRequesterUseCase {
   constructor(private readonly maintenance: ReportRunMaintenance) {}
 
   /**

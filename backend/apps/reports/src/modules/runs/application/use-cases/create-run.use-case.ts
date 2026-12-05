@@ -23,7 +23,7 @@ import { ReportRun } from '../../domain/report-run.js';
  * depends on the body and is therefore checked here and not on the route.
  */
 @Injectable()
-export class CreateRun {
+export class CreateRunUseCase {
   constructor(
     private readonly runs: ReportRunRepository,
     private readonly registry: ReportDefinitionRegistry,

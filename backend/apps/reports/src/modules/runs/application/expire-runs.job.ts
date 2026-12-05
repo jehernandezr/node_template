@@ -13,7 +13,7 @@ import { ReportsDefaults } from '../../../shared/constants/reports-defaults.cons
 import { ReportsJob } from '../../../shared/enums/reports-job.enum.js';
 import { ReportResultStore } from '../domain/ports/report-result-store.js';
 import { ReportRunMaintenance } from '../domain/ports/report-run-maintenance.js';
-import { ExecuteRun } from './use-cases/execute-run.use-case.js';
+import { ExecuteRunUseCase } from './use-cases/execute-run.use-case.js';
 
 /**
  * Marks as expired the runs whose result passed `REPORTS_RESULT_TTL_DAYS` and deletes that result, and fails with
@@ -37,7 +37,7 @@ export class ExpireRunsJob extends ScheduledJob {
     private readonly maintenance: ReportRunMaintenance,
     private readonly results: ReportResultStore,
     private readonly shard: ShardScopes,
-    private readonly executeRun: ExecuteRun,
+    private readonly executeRun: ExecuteRunUseCase,
     private readonly clock: Clock,
     private readonly logger: LoggerPort,
   ) {

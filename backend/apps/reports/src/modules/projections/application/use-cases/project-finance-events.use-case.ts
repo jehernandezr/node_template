@@ -11,13 +11,13 @@ import type { NotificationCreatedPayload } from '@contracts/notifications';
 import { TransactionManager } from '@platform/kernel';
 import {
   FinanceProjection,
-  InvoiceProgress,
   type InvoiceProjectionChange,
 } from '../../domain/ports/finance-projection.js';
+import { InvoiceProgress } from '../../domain/invoice-progress.js';
 
 /** Brings billing and notifications events into the projections of their tenant's shard. */
 @Injectable()
-export class ProjectFinanceEvents {
+export class ProjectFinanceEventsUseCase {
   constructor(
     private readonly projection: FinanceProjection,
     private readonly shard: ShardScopes,

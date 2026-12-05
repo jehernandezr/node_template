@@ -3,8 +3,8 @@ import { PersistenceModule } from '@platform/persistence/nest';
 import { ShardKey } from '@platform/sharding';
 import { BackfillProjectionsJob } from './application/backfill-projections.job.js';
 import { LocalProjectionsFacade } from './application/local-projections.facade.js';
-import { ProjectFinanceEvents } from './application/use-cases/project-finance-events.use-case.js';
-import { ProjectTaskEvents } from './application/use-cases/project-task-events.use-case.js';
+import { ProjectFinanceEventsUseCase } from './application/use-cases/project-finance-events.use-case.js';
+import { ProjectTaskEventsUseCase } from './application/use-cases/project-task-events.use-case.js';
 import { ProjectionsFacade } from './application/projections.facade.js';
 import { BackfillProgress } from './domain/ports/backfill-progress.js';
 import { FinanceProjection } from './domain/ports/finance-projection.js';
@@ -44,8 +44,8 @@ import { ProjectionsConsumer } from './handlers/events/projections.consumer.js';
     { provide: TaskHistory, useClass: TasksServiceHistory },
     { provide: InvoiceHistory, useClass: BillingServiceInvoiceHistory },
     { provide: ReportTenants, useClass: DirectoryReportTenants },
-    ProjectTaskEvents,
-    ProjectFinanceEvents,
+    ProjectTaskEventsUseCase,
+    ProjectFinanceEventsUseCase,
     BackfillProjectionsJob,
     { provide: ProjectionsFacade, useClass: LocalProjectionsFacade },
     ProjectionsConsumer,

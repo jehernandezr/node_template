@@ -48,4 +48,4 @@ import { RunsModule } from './modules/runs/runs.module.js';
     // generated:modules
   ],
 })
-export class AppModule {}
+export class ReportsServiceModule {}

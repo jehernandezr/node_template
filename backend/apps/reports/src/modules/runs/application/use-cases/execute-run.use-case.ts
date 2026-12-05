@@ -25,7 +25,7 @@ import type { ReportRun } from '../../domain/report-run.js';
  * already finished is not repeated.
  */
 @Injectable()
-export class ExecuteRun {
+export class ExecuteRunUseCase {
   private readonly maxBytes: number;
   private readonly ttlMs: number;
 

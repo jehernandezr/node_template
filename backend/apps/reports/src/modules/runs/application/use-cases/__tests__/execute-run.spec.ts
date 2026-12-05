@@ -24,7 +24,7 @@ async function queued(harness: RunsHarness): Promise<string> {
   return runId;
 }
 
-describe('ExecuteRun', () => {
+describe('ExecuteRunUseCase', () => {
   it('computes the rows, stores the result and announces the ready run', async () => {
     const harness = new RunsHarness();
     const runId = await queued(harness);

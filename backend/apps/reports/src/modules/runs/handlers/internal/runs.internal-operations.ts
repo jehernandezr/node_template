@@ -7,12 +7,12 @@ import {
 import type { HandlerResult } from '@platform/internal-api';
 import { InternalHandler } from '@platform/internal-api/nest';
 import { CallOutcome } from '@platform/primitives';
-import { EraseRequester } from '../../application/use-cases/erase-requester.use-case.js';
+import { EraseRequesterUseCase } from '../../application/use-cases/erase-requester.use-case.js';
 
 /** Deletion of a user's data in reports. */
 @Injectable()
 export class RunsInternalOperations {
-  constructor(private readonly eraseRequester: EraseRequester) {}
+  constructor(private readonly eraseRequester: EraseRequesterUseCase) {}
 
   /**
    * Internal operation that replaces a user as requester of every run of the shard.

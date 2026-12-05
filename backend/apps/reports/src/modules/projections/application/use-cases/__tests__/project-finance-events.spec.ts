@@ -6,7 +6,7 @@ import {
 import { InMemoryTransactionManager } from '@platform/messaging/test-utils';
 import { UnroutedShardScopes } from '@platform/persistence/test-utils';
 import { InMemoryFinanceProjection } from '../../../__tests__/utils/index.js';
-import { ProjectFinanceEvents } from '../project-finance-events.use-case.js';
+import { ProjectFinanceEventsUseCase } from '../project-finance-events.use-case.js';
 
 const TENANT = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a01';
 const INVOICE = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9d01';
@@ -15,7 +15,7 @@ const TOTAL = { amountMinor: 189_000, currency: Currency.Cop };
 class FinanceEventsHarness {
   private readonly unrouted = new UnroutedShardScopes();
   readonly projection = new InMemoryFinanceProjection(this.unrouted.scope);
-  readonly events = new ProjectFinanceEvents(
+  readonly events = new ProjectFinanceEventsUseCase(
     this.projection,
     this.unrouted.scopes,
     new InMemoryTransactionManager(),
@@ -58,7 +58,7 @@ class FinanceEventsHarness {
   }
 }
 
-describe('ProjectFinanceEvents', () => {
+describe('ProjectFinanceEventsUseCase', () => {
   it('follows an invoice from issued through failed to paid, keeping each date', async () => {
     const harness = new FinanceEventsHarness();
 
