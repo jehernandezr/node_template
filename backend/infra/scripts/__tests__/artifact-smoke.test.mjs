@@ -73,7 +73,7 @@ class InstantSleeper {
 /** A service list and its entries, without reading the repository. */
 class FixedArtifacts {
   entries() {
-    return ['main.mjs', 'worker.mjs', 'migrate.mjs', 'lambda.mjs'];
+    return ['http.mjs', 'worker.mjs', 'migrate.mjs', 'lambda.mjs'];
   }
 }
 
@@ -199,7 +199,7 @@ describe('ArtifactSmoke', () => {
   });
 
   it('fails when the Lambda package lacks an entry point', () => {
-    const docker = new FakeDocker(['main.mjs', 'lambda.mjs']);
+    const docker = new FakeDocker(['http.mjs', 'lambda.mjs']);
 
     assert.equal(smokeWith(docker, workDir()).run(), 1);
     assert.ok(
@@ -338,7 +338,7 @@ describe('ServiceArtifacts', () => {
     ]);
   });
 
-  it('has every service bundle main, worker, lambda and migrate, and identity seed, signing-keys and tenant-move too', () => {
+  it('has every service bundle http, worker, lambda and migrate, and identity seed, signing-keys and tenant-move too', () => {
     for (const service of artifacts.services()) {
       const entries = artifacts.entries(service);
       for (const entry of ServiceArtifacts.REQUIRED_ENTRIES) {
@@ -415,14 +415,14 @@ describe('service.Dockerfile', () => {
     );
   });
 
-  it('installs production node_modules with pnpm deploy and runs main.mjs as a non-root user', () => {
+  it('installs production node_modules with pnpm deploy and runs http.mjs as a non-root user', () => {
     assert.match(
       dockerfile,
       /pnpm --filter @node-template\/backend deploy --legacy --prod --frozen-lockfile/,
     );
     const runtime = dockerfile.slice(dockerfile.lastIndexOf('\nFROM '));
     assert.match(runtime, /^USER node$/m);
-    assert.match(runtime, /^CMD \["node", "main\.mjs"\]$/m);
+    assert.match(runtime, /^CMD \["node", "http\.mjs"\]$/m);
   });
 
   it('has a lambda stage with the bundles and node_modules', () => {

@@ -73,11 +73,12 @@ export class Sleeper {
 
 /**
  * The deployable backend services and the entry points each bundle must hold: every app with a `migrate` entry, with
- * the entries its `build` target passes to the bundler.
+ * one bundle per file of its `src/entrypoints/` (ADR 0051).
  */
 export class ServiceArtifacts {
-  static REQUIRED_ENTRIES = ['main', 'worker', 'lambda', 'migrate'];
-  static ENTRY = /--entry=src\/([\w-]+)\.ts/g;
+  static REQUIRED_ENTRIES = ['http', 'worker', 'lambda', 'migrate'];
+  static ENTRYPOINTS = 'src/entrypoints';
+  static NOT_AN_ENTRY = 'instrumentation.ts';
 
   /**
    * @param {string} root Repository root.
@@ -93,27 +94,29 @@ export class ServiceArtifacts {
   services() {
     const apps = join(this.root, 'backend/apps');
     return readdirSync(apps)
-      .filter((app) => existsSync(join(apps, app, 'src/migrate.ts')))
+      .filter((app) =>
+        existsSync(join(apps, app, ServiceArtifacts.ENTRYPOINTS, 'migrate.ts')),
+      )
       .sort();
   }
 
   /**
    * The bundles a service's build emits.
    * @param {string} service App name.
-   * @returns {string[]} File names, such as `main.mjs`, `main.mjs` first.
+   * @returns {string[]} File names, such as `http.mjs`, `http.mjs` first.
    */
   entries(service) {
-    const project = JSON.parse(
-      readFileSync(
-        join(this.root, 'backend/apps', service, 'project.json'),
-        'utf8',
-      ),
+    const names = readdirSync(
+      join(this.root, 'backend/apps', service, ServiceArtifacts.ENTRYPOINTS),
+    )
+      .filter(
+        (file) =>
+          file.endsWith('.ts') && file !== ServiceArtifacts.NOT_AN_ENTRY,
+      )
+      .map((file) => file.replace(/\.ts$/, ''));
+    return ['http', ...names.filter((name) => name !== 'http').sort()].map(
+      (entry) => `${entry}.mjs`,
     );
-    const command = project.targets?.build?.options?.command ?? '';
-    const extra = [...command.matchAll(ServiceArtifacts.ENTRY)].map(
-      (match) => match[1],
-    );
-    return ['main', ...extra].map((entry) => `${entry}.mjs`);
   }
 }
 
@@ -232,7 +235,7 @@ export class SmokeEnvironment {
 
 /**
  * Builds the ARM64 image and the Lambda package of every backend service and proves they start: inside each image
- * `node migrate.mjs all` exits 0, `node main.mjs` answers `HealthRoute.Ready` against the PostgreSQL and Valkey of
+ * `node migrate.mjs all` exits 0, `node http.mjs` answers `HealthRoute.Ready` against the PostgreSQL and Valkey of
  * `backend/docker-compose.yml`, and the Lambda package holds every entry point and loads its handler in the Lambda
  * Node.js runtime image. Node loads the RDS CA bundle of the image and of the package from the path `service-base`
  * names in `NODE_EXTRA_CA_CERTS`. It starts its
@@ -391,7 +394,7 @@ export class ArtifactSmoke {
       );
     }
     this.log(
-      `${service}: main.mjs refused to start without ${ArtifactSmoke.ENVIRONMENT}`,
+      `${service}: http.mjs refused to start without ${ArtifactSmoke.ENVIRONMENT}`,
     );
     this.remove(container);
   }
@@ -531,7 +534,7 @@ export class ArtifactSmoke {
       ]);
       throw new Error(`${error.message}\n${logs.stdout}${logs.stderr}`);
     }
-    this.log(`${service}: main.mjs answered ${ArtifactSmoke.READY_PATH}`);
+    this.log(`${service}: http.mjs answered ${ArtifactSmoke.READY_PATH}`);
     this.remove(container);
   }
 

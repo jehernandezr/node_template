@@ -59,7 +59,7 @@ run "api_keeps_the_image_command" {
 
   assert {
     condition     = !contains(keys(jsondecode(aws_ecs_task_definition.this.container_definitions)[0]), "command")
-    error_message = "A task with container_port must run the image command, node main.mjs."
+    error_message = "A task with container_port must run the image command, node http.mjs."
   }
 }
 

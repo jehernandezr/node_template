@@ -206,14 +206,14 @@ python3 -B -I backend/infra/scripts/check_vendor.py backend/infra/terraform/modu
 - Artifacts are built once per commit in `dev` (`publish-service.sh`): the image tagged `sha-<commit>` and the package `lambda/<service>/<commit>.zip` with its SHA-256 as `sha256` metadata. `artifact-manifest-cli.mjs` merges their digests and hashes into the manifest; `promote-service.sh` copies them into `staging` and `prod` by digest; `artifact-manifest.sh` reads the manifest of a deployed commit back for a rollback. The `service` stack receives `TF_VAR_image` pinned by digest and `TF_VAR_lambda_package` pinned by object version.
 - `TF_VAR_alarm_email` comes from the GitHub environment variable `ALARM_EMAIL`; no mailbox is committed in the tfvars.
 
-Artifacts. `scripts/service.Dockerfile` builds one `linux/arm64` image per service from the bundles in `backend/dist/<service>` and the production `node_modules` of `pnpm deploy --prod`, on a Node base image pinned by digest; the image runs `node main.mjs`, and a worker without `command` runs `node worker.mjs`. Its `lambda` stage is the Lambda package of the same service, which `publish-service.sh` zips. `publish-service.sh` and the smoke both pass `--platform linux/arm64`, and `deploy.yml` builds on the native `ubuntu-24.04-arm` runner. The CI job `artifact-smoke` builds every image and package on an ARM runner and proves they start; to run it locally, bundle the services and run:
+Artifacts. `scripts/service.Dockerfile` builds one `linux/arm64` image per service from the bundles in `backend/dist/<service>` and the production `node_modules` of `pnpm deploy --prod`, on a Node base image pinned by digest; the image runs `node http.mjs`, and a worker without `command` runs `node worker.mjs`. Its `lambda` stage is the Lambda package of the same service, which `publish-service.sh` zips. `publish-service.sh` and the smoke both pass `--platform linux/arm64`, and `deploy.yml` builds on the native `ubuntu-24.04-arm` runner. The CI job `artifact-smoke` builds every image and package on an ARM runner and proves they start; to run it locally, bundle the services and run:
 
 ```bash
 pnpm nx run-many -t build --projects='tag:type:app'
 node backend/infra/scripts/artifact-smoke-cli.mjs --services=tasks
 ```
 
-It starts its own network, PostgreSQL and Valkey (the images of `backend/docker-compose.yml`), runs `node migrate.mjs all` in each image, waits for `/health/ready` from `node main.mjs`, loads `lambda.handler` from the package, and then removes the containers, the network and the images it built. Shared settings come from `backend/infra/local/artifact-smoke.env`; secrets are generated per run.
+It starts its own network, PostgreSQL and Valkey (the images of `backend/docker-compose.yml`), runs `node migrate.mjs all` in each image, waits for `/health/ready` from `node http.mjs`, loads `lambda.handler` from the package, and then removes the containers, the network and the images it built. Shared settings come from `backend/infra/local/artifact-smoke.env`; secrets are generated per run.
 
 Local smoke. The CI job `local-smoke` runs the deploy smoke tests (`backend/e2e/deploy-smoke`, ADR 0043) against the five images, with no AWS:
 

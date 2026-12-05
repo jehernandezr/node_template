@@ -8,7 +8,7 @@ Each service has three entry points, built in `backend/dist/<service>`:
 
 | Entry point   | What it runs                                                                  | Local command                   |
 | ------------- | ----------------------------------------------------------------------------- | ------------------------------- |
-| `main.mjs`    | The public and internal APIs                                                  | `pnpm nx run <service>:serve`   |
+| `http.mjs`    | The public and internal APIs                                                  | `pnpm nx run <service>:serve`   |
 | `worker.mjs`  | The SQS consumers, the outbox relay, saga recovery and the jobs               | `pnpm nx run <service>:worker`  |
 | `migrate.mjs` | The service's catalog and per-shard migrations (`catalog`, `shards` or `all`) | `pnpm nx run <service>:migrate` |
 
