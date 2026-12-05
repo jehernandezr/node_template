@@ -24,7 +24,7 @@ import { FixedDefinitions } from './fixed-definitions.js';
 import { InMemoryResults } from './in-memory-results.js';
 import { InMemoryRuns } from './in-memory-runs.js';
 import { RecordingLogger } from './recording-logger.js';
-import { ExpireRunsJob } from '../../application/expire-runs.job.js';
+import { ExpireRunsUseCase } from '../../application/use-cases/expire-runs.use-case.js';
 import type { ReportRunMaintenance } from '../../domain/ports/report-run-maintenance.js';
 
 /** Entitlements whose answer the test sets. */
@@ -120,12 +120,12 @@ export class RunsHarness {
   }
 
   /**
-   * The hourly job that expires results and fails stalled runs.
-   * @param maintenance Where the job finds the runs of every tenant.
-   * @returns The job, over this harness's runs and `ExecuteRunUseCase`.
+   * The use case that expires results and fails stalled runs.
+   * @param maintenance Where the use case finds the runs of every tenant.
+   * @returns The use case, over this harness's runs and `ExecuteRunUseCase`.
    */
-  expireJob(maintenance: ReportRunMaintenance): ExpireRunsJob {
-    return new ExpireRunsJob(
+  expireRuns(maintenance: ReportRunMaintenance): ExpireRunsUseCase {
+    return new ExpireRunsUseCase(
       maintenance,
       this.results,
       this.shard,

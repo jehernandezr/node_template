@@ -9,7 +9,7 @@ import {
   SilentLogger,
 } from '@platform/messaging/test-utils';
 import { UnroutedShardScopes } from '@platform/persistence/test-utils';
-import { ReportsDefaults } from '../../../../shared/constants/reports-defaults.constants.js';
+import { ReportsDefaults } from '../../../../../shared/constants/reports-defaults.constants.js';
 import {
   InMemoryBackfillProgress,
   InMemoryFinanceProjection,
@@ -17,10 +17,10 @@ import {
   ListedTenants,
   PagedInvoiceHistory,
   PagedTaskHistory,
-} from '../../__tests__/utils/index.js';
-import { BackfillProjectionsJob } from '../backfill-projections.job.js';
-import { ProjectFinanceEventsUseCase } from '../use-cases/project-finance-events.use-case.js';
-import { ProjectTaskEventsUseCase } from '../use-cases/project-task-events.use-case.js';
+} from '../../../__tests__/utils/index.js';
+import { BackfillProjectionsUseCase } from '../backfill-projections.use-case.js';
+import { ProjectFinanceEventsUseCase } from '../project-finance-events.use-case.js';
+import { ProjectTaskEventsUseCase } from '../project-task-events.use-case.js';
 
 const ACME = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a01';
 const GLOBEX = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a02';
@@ -74,7 +74,7 @@ class BackfillHarness {
     this.unrouted.scopes,
     this.transactions,
   );
-  readonly job = new BackfillProjectionsJob(
+  readonly backfill = new BackfillProjectionsUseCase(
     new ListedTenants([ACME, GLOBEX]),
     this.taskHistory,
     this.invoiceHistory,
@@ -87,16 +87,16 @@ class BackfillHarness {
   );
 }
 
-describe('BackfillProjectionsJob', () => {
+describe('BackfillProjectionsUseCase', () => {
   it('copies the tasks and invoices of every tenant once and then stops asking for them', async () => {
     const harness = new BackfillHarness();
     harness.taskHistory.changes.byTenant.set(ACME, [task(1), task(2)]);
     harness.taskHistory.changes.byTenant.set(GLOBEX, [task(3)]);
     harness.invoiceHistory.changes.byTenant.set(ACME, [invoice()]);
 
-    await harness.job.run();
+    await harness.backfill.execute();
     const served = harness.taskHistory.changes.pagesServed;
-    await harness.job.run();
+    await harness.backfill.execute();
 
     expect(harness.tasks.tasksOf(ACME)).toHaveLength(2);
     expect(harness.tasks.tasksOf(GLOBEX)).toHaveLength(1);
@@ -117,7 +117,7 @@ describe('BackfillProjectionsJob', () => {
       task(2, { deletedAt: '2026-11-08T12:00:00.000Z' }),
     ]);
 
-    await harness.job.run();
+    await harness.backfill.execute();
 
     expect(harness.tasks.tasksOf(ACME)).toEqual([
       expect.objectContaining({ doneAt: new Date('2026-11-07T12:00:00.000Z') }),
@@ -150,7 +150,7 @@ describe('BackfillProjectionsJob', () => {
     harness.taskHistory.changes.byTenant.set(ACME, [task(1)]);
     harness.invoiceHistory.changes.byTenant.set(ACME, [invoice()]);
 
-    await harness.job.run();
+    await harness.backfill.execute();
 
     expect(harness.tasks.tasksOf(ACME)).toEqual([
       expect.objectContaining({
@@ -173,12 +173,12 @@ describe('BackfillProjectionsJob', () => {
     harness.taskHistory.changes.byTenant.set(GLOBEX, [task(2)]);
     harness.taskHistory.changes.down.add(ACME);
 
-    await harness.job.run();
+    await harness.backfill.execute();
     expect(harness.tasks.tasksOf(ACME)).toEqual([]);
     expect(harness.tasks.tasksOf(GLOBEX)).toHaveLength(1);
 
     harness.taskHistory.changes.down.delete(ACME);
-    await harness.job.run();
+    await harness.backfill.execute();
     expect(harness.tasks.tasksOf(ACME)).toHaveLength(1);
   });
 
@@ -192,10 +192,10 @@ describe('BackfillProjectionsJob', () => {
       Array.from({ length: total }, (_, index) => task(index)),
     );
 
-    await harness.job.run();
+    await harness.backfill.execute();
     expect(harness.tasks.tasksOf(ACME)).toHaveLength(total - 3);
 
-    await harness.job.run();
+    await harness.backfill.execute();
     expect(harness.tasks.tasksOf(ACME)).toHaveLength(total);
   });
 });

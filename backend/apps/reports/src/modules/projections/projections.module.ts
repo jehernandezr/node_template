@@ -1,7 +1,8 @@
 import { Module } from '@nestjs/common';
 import { PersistenceModule } from '@platform/persistence/nest';
 import { ShardKey } from '@platform/sharding';
-import { BackfillProjectionsJob } from './application/backfill-projections.job.js';
+import { BackfillProjectionsUseCase } from './application/use-cases/backfill-projections.use-case.js';
+import { BackfillProjectionsJob } from './handlers/jobs/backfill-projections.job.js';
 import { LocalProjectionsFacade } from './application/local-projections.facade.js';
 import { ProjectFinanceEventsUseCase } from './application/use-cases/project-finance-events.use-case.js';
 import { ProjectTaskEventsUseCase } from './application/use-cases/project-task-events.use-case.js';
@@ -46,6 +47,7 @@ import { ProjectionsConsumer } from './handlers/events/projections.consumer.js';
     { provide: ReportTenants, useClass: DirectoryReportTenants },
     ProjectTaskEventsUseCase,
     ProjectFinanceEventsUseCase,
+    BackfillProjectionsUseCase,
     BackfillProjectionsJob,
     { provide: ProjectionsFacade, useClass: LocalProjectionsFacade },
     ProjectionsConsumer,

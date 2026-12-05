@@ -4,7 +4,8 @@ import { ShardKey } from '@platform/sharding';
 import { CreateRunUseCase } from './application/use-cases/create-run.use-case.js';
 import { EraseRequesterUseCase } from './application/use-cases/erase-requester.use-case.js';
 import { ExecuteRunUseCase } from './application/use-cases/execute-run.use-case.js';
-import { ExpireRunsJob } from './application/expire-runs.job.js';
+import { ExpireRunsUseCase } from './application/use-cases/expire-runs.use-case.js';
+import { ExpireRunsJob } from './handlers/jobs/expire-runs.job.js';
 import { DownloadRunQuery } from './application/queries/download-run.query.js';
 import { GetRunQuery } from './application/queries/get-run.query.js';
 import { ListRunsQuery } from './application/queries/list-runs.query.js';
@@ -56,6 +57,7 @@ import { CatalogModule } from '../catalog/module.js';
     ListRunsQuery,
     GetRunQuery,
     DownloadRunQuery,
+    ExpireRunsUseCase,
     ExpireRunsJob,
     EraseRequesterUseCase,
     RunsConsumer,

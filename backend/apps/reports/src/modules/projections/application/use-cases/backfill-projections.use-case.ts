@@ -1,27 +1,20 @@
 import { ShardScopes } from '@platform/persistence';
 import { Injectable } from '@nestjs/common';
-import {
-  JobScheduleKind,
-  ScheduledJob,
-  TransactionManager,
-  type JobContext,
-  type JobSchedule,
-} from '@platform/kernel';
+import { TransactionManager, type JobContext } from '@platform/kernel';
 import { LoggerPort } from '@platform/observability';
-import { ReportsDefaults } from '../../../shared/constants/reports-defaults.constants.js';
-import { ReportsJob } from '../../../shared/enums/reports-job.enum.js';
+import { ReportsDefaults } from '../../../../shared/constants/reports-defaults.constants.js';
 import {
   BackfillProgress,
   BackfillSource,
   type Backfill,
-} from '../domain/ports/backfill-progress.js';
-import { FinanceProjection } from '../domain/ports/finance-projection.js';
-import { InvoiceProgress } from '../domain/invoice-progress.js';
-import { InvoiceHistory } from '../domain/ports/invoice-history.js';
-import { ReportTenants } from '../domain/ports/report-tenants.js';
-import { TaskHistory } from '../domain/ports/task-history.js';
-import { TaskProjection } from '../domain/ports/task-projection.js';
-import { TaskCompletion } from '../domain/task-completion.js';
+} from '../../domain/ports/backfill-progress.js';
+import { FinanceProjection } from '../../domain/ports/finance-projection.js';
+import { InvoiceProgress } from '../../domain/invoice-progress.js';
+import { InvoiceHistory } from '../../domain/ports/invoice-history.js';
+import { ReportTenants } from '../../domain/ports/report-tenants.js';
+import { TaskHistory } from '../../domain/ports/task-history.js';
+import { TaskProjection } from '../../domain/ports/task-projection.js';
+import { TaskCompletion } from '../../domain/task-completion.js';
 
 /**
  * Backfills the task and invoice projections of the tenants that existed before reports, paging through
@@ -34,14 +27,7 @@ import { TaskCompletion } from '../domain/task-completion.js';
  * the date of its last change.
  */
 @Injectable()
-export class BackfillProjectionsJob extends ScheduledJob {
-  readonly name = ReportsJob.BackfillProjections;
-  readonly schedule: JobSchedule = {
-    kind: JobScheduleKind.Interval,
-    everyMs: 10 * 60_000,
-  };
-  override readonly exclusive = true;
-
+export class BackfillProjectionsUseCase {
   constructor(
     private readonly tenants: ReportTenants,
     private readonly taskHistory: TaskHistory,
@@ -52,11 +38,14 @@ export class BackfillProjectionsJob extends ScheduledJob {
     private readonly shard: ShardScopes,
     private readonly transactions: TransactionManager,
     private readonly logger: LoggerPort,
-  ) {
-    super();
-  }
+  ) {}
 
-  override async run(context?: JobContext): Promise<void> {
+  /**
+   * Backfills every source of every active tenant, a bounded number of pages per source.
+   * @param context Run of the job that asked for it: its signal stops between tenants and each failed source is
+   *   reported to it.
+   */
+  async execute(context?: JobContext): Promise<void> {
     for (const tenantId of await this.tenants.active()) {
       context?.signal.throwIfAborted();
       await this.backfill(

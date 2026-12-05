@@ -1,38 +1,21 @@
 import { ShardScopes } from '@platform/persistence';
 import { Injectable } from '@nestjs/common';
-import {
-  Clock,
-  JobScheduleKind,
-  ScheduledJob,
-  type JobContext,
-  type JobSchedule,
-  DurationMs,
-} from '@platform/kernel';
+import { Clock, DurationMs, type JobContext } from '@platform/kernel';
 import { LoggerPort } from '@platform/observability';
-import { ReportsDefaults } from '../../../shared/constants/reports-defaults.constants.js';
-import { ReportsJob } from '../../../shared/enums/reports-job.enum.js';
-import { ReportResultStore } from '../domain/ports/report-result-store.js';
-import { ReportRunMaintenance } from '../domain/ports/report-run-maintenance.js';
-import { ExecuteRunUseCase } from './use-cases/execute-run.use-case.js';
+import { ReportsDefaults } from '../../../../shared/constants/reports-defaults.constants.js';
+import { ReportResultStore } from '../../domain/ports/report-result-store.js';
+import { ReportRunMaintenance } from '../../domain/ports/report-run-maintenance.js';
+import { ExecuteRunUseCase } from './execute-run.use-case.js';
 
 /**
  * Marks as expired the runs whose result passed `REPORTS_RESULT_TTL_DAYS` and deletes that result, and fails with
  * `REPORTS.RUN.TIMED_OUT` the queued or running runs that nothing wrote for `runDeadlineMinutes`, such as one whose
- * command went to the dead-letter queue after its retries. It runs at a fixed minute of every hour in UTC, not
- * periodically from startup: with frequent deployments a one-day interval would never elapse. Repeating it changes
- * nothing already expired or failed. A result that could not be deleted is no longer delivered (the run is expired)
- * and is deleted on a later run, and a run that could not be failed is tried again on the next run; both failures are
- * logged and reported to the run.
+ * command went to the dead-letter queue after its retries. Repeating it changes nothing already expired or failed. A
+ * result that could not be deleted is no longer delivered (the run is expired) and is deleted on a later run, and a run
+ * that could not be failed is tried again on the next run; both failures are logged and reported to the run.
  */
 @Injectable()
-export class ExpireRunsJob extends ScheduledJob {
-  readonly name = ReportsJob.ExpireRuns;
-  readonly schedule: JobSchedule = {
-    kind: JobScheduleKind.Cron,
-    expression: '20 * * * *',
-  };
-  override readonly exclusive = true;
-
+export class ExpireRunsUseCase {
   constructor(
     private readonly maintenance: ReportRunMaintenance,
     private readonly results: ReportResultStore,
@@ -40,11 +23,14 @@ export class ExpireRunsJob extends ScheduledJob {
     private readonly executeRun: ExecuteRunUseCase,
     private readonly clock: Clock,
     private readonly logger: LoggerPort,
-  ) {
-    super();
-  }
+  ) {}
 
-  override async run(context?: JobContext): Promise<void> {
+  /**
+   * Expires the results past their time to live and fails the runs past their deadline, in every shard.
+   * @param context Run of the job that asked for it: its signal stops between runs and each failed run is reported
+   *   to it.
+   */
+  async execute(context?: JobContext): Promise<void> {
     await this.expireResults(context);
     await this.failStalledRuns(context);
   }
