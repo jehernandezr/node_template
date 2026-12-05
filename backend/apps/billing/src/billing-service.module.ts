@@ -13,7 +13,6 @@ import {
   TenantDirectoryModule,
   TenantMoveModule,
 } from '@platform/tenant-move/nest';
-import { BillingTenantMoveManifest } from './database/billing-tenant-move.manifest.js';
 import { BILLING_ERROR_CATALOGS } from './shared/constants/billing-error-catalogs.constants.js';
 import { AccountsModule } from './modules/accounts/accounts.module.js';
 import { EntitlementsModule } from './modules/entitlements/entitlements.module.js';
@@ -23,6 +22,14 @@ import { PlansModule } from './modules/plans/plans.module.js';
 import { SubscriptionsModule } from './modules/subscriptions/subscriptions.module.js';
 import { UsageModule } from './modules/usage/usage.module.js';
 // generated:modules:imports
+
+/** The shard tables of each module that travel with a tenant, parents before children. */
+const TENANT_MOVE_MANIFESTS = [
+  SubscriptionsModule.tenantMoveManifest,
+  UsageModule.tenantMoveManifest,
+  InvoicesModule.tenantMoveManifest,
+  PaymentsModule.tenantMoveManifest,
+];
 
 /** Root module of billing: plans, subscriptions, usage, invoices, payments and entitlements over the platform runtime. */
 @Module({
@@ -46,14 +53,14 @@ import { UsageModule } from './modules/usage/usage.module.js';
     AccountsModule,
     TenantMoveModule.forFeature({
       operations: BillingTenantMoveOperations,
-      manifests: [new BillingTenantMoveManifest()],
+      manifests: TENANT_MOVE_MANIFESTS,
     }),
     TenantDirectoryModule.forFeature({
       service: billingContract.service,
-      manifests: [new BillingTenantMoveManifest()],
+      manifests: TENANT_MOVE_MANIFESTS,
       operations: BillingTenantDirectoryOperations,
     }),
     // generated:modules
   ],
 })
-export class AppModule {}
+export class BillingServiceModule {}

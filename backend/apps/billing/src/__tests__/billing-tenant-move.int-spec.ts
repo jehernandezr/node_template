@@ -1,8 +1,12 @@
 import { platformShardMigrations } from '@platform/adapters-postgres';
 import { ContainerRuntime } from '@platform/kernel/test-utils';
+import { MergedTenantMoveManifest } from '@platform/tenant-move';
 import { TenantMoveRehearsal } from '@platform/tenant-move/test-utils';
-import { billingShardMigrations } from '../shard-migrations.js';
-import { BillingTenantMoveManifest } from '../billing-tenant-move.manifest.js';
+import { billingService } from '../billing.service.js';
+import { InvoicesModule } from '../modules/invoices/invoices.module.js';
+import { PaymentsModule } from '../modules/payments/payments.module.js';
+import { SubscriptionsModule } from '../modules/subscriptions/subscriptions.module.js';
+import { UsageModule } from '../modules/usage/usage.module.js';
 
 /** One row per table: the subscription and the sequences are unique per tenant. */
 const ROWS_PER_TABLE = 1;
@@ -12,8 +16,16 @@ const runtime = new ContainerRuntime(process.env);
 runtime.describeIfAvailable('billing tenant move over its migrations', () => {
   jest.setTimeout(300_000);
   const rehearsal = new TenantMoveRehearsal({
-    manifest: new BillingTenantMoveManifest(),
-    shardMigrations: [...platformShardMigrations, ...billingShardMigrations],
+    manifest: new MergedTenantMoveManifest([
+      SubscriptionsModule.tenantMoveManifest,
+      UsageModule.tenantMoveManifest,
+      InvoicesModule.tenantMoveManifest,
+      PaymentsModule.tenantMoveManifest,
+    ]),
+    shardMigrations: [
+      ...platformShardMigrations,
+      ...billingService.migrations.shard.migrations,
+    ],
     batchSize: 1,
   });
 

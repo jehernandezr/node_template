@@ -13,6 +13,8 @@ import { UsageTotalEntity } from './adapters/persistence/entities/usage-total.en
 import { TypeOrmMemberRoster } from './adapters/persistence/typeorm-member-roster.js';
 import { TypeOrmUsageLedger } from './adapters/persistence/typeorm-usage-ledger.js';
 import { UsageConsumer } from './handlers/events/usage.consumer.js';
+import { usageShardMigrations } from './adapters/persistence/migrations/index.js';
+import { UsageTenantMoveManifest } from './adapters/persistence/usage-tenant-move.manifest.js';
 
 /** Metered usage of each tenant and its member count. */
 @Module({
@@ -32,4 +34,10 @@ import { UsageConsumer } from './handlers/events/usage.consumer.js';
   ],
   exports: [UsageFacade],
 })
-export class UsageModule {}
+export class UsageModule {
+  /** Shard migrations of the module, in timestamp order. */
+  static readonly shardMigrations = usageShardMigrations;
+
+  /** The shard tables that travel with a tenant when it moves to another shard. */
+  static readonly tenantMoveManifest = new UsageTenantMoveManifest();
+}

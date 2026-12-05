@@ -11,6 +11,8 @@ import { PaymentProviderSelector } from './adapters/payment-providers/payment-pr
 import { PaymentAttemptEntity } from './adapters/persistence/entities/payment-attempt.entity.js';
 import { TypeOrmPaymentAttempts } from './adapters/persistence/typeorm-payment-attempts.js';
 import { BillingSettings } from '../../billing.settings.js';
+import { paymentShardMigrations } from './adapters/persistence/migrations/index.js';
+import { PaymentsTenantMoveManifest } from './adapters/persistence/payments-tenant-move.manifest.js';
 
 /** Invoice charging with the `BILLING_PAYMENT_PROVIDER` provider and its log. */
 @Module({
@@ -35,4 +37,10 @@ import { BillingSettings } from '../../billing.settings.js';
   ],
   exports: [PaymentsFacade],
 })
-export class PaymentsModule {}
+export class PaymentsModule {
+  /** Shard migrations of the module, in timestamp order. */
+  static readonly shardMigrations = paymentShardMigrations;
+
+  /** The shard tables that travel with a tenant when it moves to another shard. */
+  static readonly tenantMoveManifest = new PaymentsTenantMoveManifest();
+}

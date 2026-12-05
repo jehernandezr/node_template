@@ -24,6 +24,8 @@ import { BillingSettings } from '../../billing.settings.js';
 import { PaymentsModule } from '../payments/payments.module.js';
 import { SubscriptionsModule } from '../subscriptions/subscriptions.module.js';
 import { UsageModule } from '../usage/usage.module.js';
+import { invoiceShardMigrations } from './adapters/persistence/migrations/index.js';
+import { InvoicesTenantMoveManifest } from './adapters/persistence/invoices-tenant-move.manifest.js';
 
 /** Invoices: period closing, numbering, charging and its result. */
 @Module({
@@ -54,4 +56,10 @@ import { UsageModule } from '../usage/usage.module.js';
   ],
   exports: [InvoicesFacade],
 })
-export class InvoicesModule {}
+export class InvoicesModule {
+  /** Shard migrations of the module, in timestamp order. */
+  static readonly shardMigrations = invoiceShardMigrations;
+
+  /** The shard tables that travel with a tenant when it moves to another shard. */
+  static readonly tenantMoveManifest = new InvoicesTenantMoveManifest();
+}

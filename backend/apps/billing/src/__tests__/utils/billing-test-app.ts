@@ -10,7 +10,7 @@ import {
 } from '@platform/service/test-utils';
 import { SchedulingMode } from '@platform/scheduling';
 import { billingService } from '../../billing.service.js';
-import { SeedPlansUseCase } from '../../modules/plans/index.js';
+import { SeedPlansUseCase } from '../../modules/plans/application/use-cases/seed-plans.use-case.js';
 import { FakePaymentOutcome } from '../../shared/enums/fake-payment-outcome.enum.js';
 
 /**

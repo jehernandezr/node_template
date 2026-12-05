@@ -8,6 +8,7 @@ import { PlanQuotaEntity } from './adapters/persistence/entities/plan-quota.enti
 import { PlanEntity } from './adapters/persistence/entities/plan.entity.js';
 import { TypeOrmPlanCatalog } from './adapters/persistence/typeorm-plan-catalog.js';
 import { PlansController } from './handlers/http/plans.controller.js';
+import { planCatalogMigrations } from './adapters/persistence/migrations/index.js';
 
 /** Plan catalog and its seed. */
 @Module({
@@ -25,4 +26,7 @@ import { PlansController } from './handlers/http/plans.controller.js';
   ],
   exports: [PlansFacade, SeedPlansUseCase],
 })
-export class PlansModule {}
+export class PlansModule {
+  /** Catalog migrations of the module, in timestamp order. */
+  static readonly catalogMigrations = planCatalogMigrations;
+}

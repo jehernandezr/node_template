@@ -19,6 +19,8 @@ import { SubscriptionsController } from './handlers/http/subscriptions.controlle
 import { BillingSettings } from '../../billing.settings.js';
 import { PlansModule } from '../plans/plans.module.js';
 import { UsageModule } from '../usage/usage.module.js';
+import { subscriptionShardMigrations } from './adapters/persistence/migrations/index.js';
+import { SubscriptionsTenantMoveManifest } from './adapters/persistence/subscriptions-tenant-move.manifest.js';
 
 /** Each tenant's subscription: plan, periods, proration and delinquency. */
 @Module({
@@ -52,4 +54,10 @@ import { UsageModule } from '../usage/usage.module.js';
   ],
   exports: [SubscriptionsFacade],
 })
-export class SubscriptionsModule {}
+export class SubscriptionsModule {
+  /** Shard migrations of the module, in timestamp order. */
+  static readonly shardMigrations = subscriptionShardMigrations;
+
+  /** The shard tables that travel with a tenant when it moves to another shard. */
+  static readonly tenantMoveManifest = new SubscriptionsTenantMoveManifest();
+}

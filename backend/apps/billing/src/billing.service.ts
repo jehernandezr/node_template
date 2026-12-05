@@ -6,23 +6,34 @@ import {
   SignedInternalHttp,
   type ServiceDefinition,
 } from '@platform/service';
-import { AppModule } from './billing-service.module.js';
+import { BillingServiceModule } from './billing-service.module.js';
 import { BILLING_CALLEES } from './shared/constants/billing-callees.constants.js';
 import { billingConfigSchema, type BillingConfig } from './billing.config.js';
-import { billingCatalogMigrations } from './database/catalog-migrations.js';
-import { billingShardMigrations } from './database/shard-migrations.js';
+import { InvoicesModule } from './modules/invoices/invoices.module.js';
+import { PaymentsModule } from './modules/payments/payments.module.js';
+import { PlansModule } from './modules/plans/plans.module.js';
+import { SubscriptionsModule } from './modules/subscriptions/subscriptions.module.js';
+import { UsageModule } from './modules/usage/usage.module.js';
 import { BILLING_ERROR_CATALOGS } from './shared/constants/billing-error-catalogs.constants.js';
 
 /** Billing definition consumed by `ServiceBootstrap`, `ServiceMigrator` and the tests. */
 export const billingService: ServiceDefinition<BillingConfig> = {
   name: billingContract.service,
   configSchema: billingConfigSchema,
-  rootModule: AppModule,
+  rootModule: BillingServiceModule,
   contract: billingContract,
   peerContracts: [identityContract],
   migrations: {
-    catalog: { entities: [], migrations: billingCatalogMigrations },
-    shard: { entities: [], migrations: billingShardMigrations },
+    catalog: { entities: [], migrations: PlansModule.catalogMigrations },
+    shard: {
+      entities: [],
+      migrations: [
+        ...SubscriptionsModule.shardMigrations,
+        ...UsageModule.shardMigrations,
+        ...InvoicesModule.shardMigrations,
+        ...PaymentsModule.shardMigrations,
+      ],
+    },
   },
   sharding: { defaultKey: ShardKey.Tenant, requireScope: true },
   internalApi: {

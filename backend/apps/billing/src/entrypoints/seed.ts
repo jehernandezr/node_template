@@ -3,7 +3,7 @@ import { telemetry } from './instrumentation.js';
 import { SchedulingMode } from '@platform/scheduling';
 import { ServiceBootstrap } from '@platform/service/nest';
 import { billingService } from '../billing.service.js';
-import { SeedPlansUseCase } from '../modules/plans/index.js';
+import { SeedPlansUseCase } from '../modules/plans/application/use-cases/seed-plans.use-case.js';
 
 /**
  * Seeds the plan catalog without running jobs or consuming queues: it is a deployment step, after migrating.
