@@ -18,6 +18,7 @@ export {
 export { RecordingLogger } from './recording-logger.js';
 export type { RecordedLine } from './recording-logger.js';
 export { SdkResponderTable } from './sdk-responder-table.js';
+export { SesInboxMessages, type TestEmail } from './ses-inbox-messages.js';
 export { StaticCredentialsProvider } from './static-credentials-provider.js';
 export type { SdkCommand, SdkCommandClass } from './sdk-responder-table.js';
 export { ThrowingLogger } from './throwing-logger.js';
