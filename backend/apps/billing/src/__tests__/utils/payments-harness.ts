@@ -1,11 +1,11 @@
 import type { Clock } from '@platform/kernel';
 import { SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { UnroutedShardScopes } from '@platform/persistence/test-utils';
-import { ChargeInvoice } from '../../modules/payments/application/charge-invoice.use-case.js';
+import { ChargeInvoice } from '../../modules/payments/application/use-cases/charge-invoice.use-case.js';
 import { LocalPaymentsFacade } from '../../modules/payments/application/local-payments.facade.js';
-import { RecordPaymentResult } from '../../modules/payments/application/record-payment-result.use-case.js';
-import type { PaymentProvider } from '../../modules/payments/domain/payment-provider.js';
-import { NonePaymentProvider } from '../../modules/payments/infrastructure/none-payment-provider.js';
+import { RecordPaymentResult } from '../../modules/payments/application/use-cases/record-payment-result.use-case.js';
+import type { PaymentProvider } from '../../modules/payments/domain/ports/payment-provider.js';
+import { NonePaymentProvider } from '../../modules/payments/adapters/payment-providers/none-payment-provider.js';
 import { ApprovingPaymentProvider } from './approving-payment-provider.js';
 import { InMemoryPaymentAttempts } from './in-memory-payment-attempts.js';
 

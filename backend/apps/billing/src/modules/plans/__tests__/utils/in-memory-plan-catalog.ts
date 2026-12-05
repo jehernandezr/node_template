@@ -1,4 +1,4 @@
-import { PlanCatalog } from '../../domain/plan-catalog.js';
+import { PlanCatalog } from '../../domain/ports/plan-catalog.js';
 import { Plan, type PlanState } from '../../domain/plan.js';
 
 /** In-memory `PlanCatalog` keyed by code, as the unique code of the table. */

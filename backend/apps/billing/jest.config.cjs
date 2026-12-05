@@ -28,12 +28,7 @@ module.exports = {
     '/node_modules/',
     '/__tests__/',
     '/e2e/',
-    'src/main.ts',
-    'src/worker.ts',
-    'src/migrate.ts',
-    'src/lambda.ts',
-    'src/seed.ts',
-    'src/instrumentation.ts',
+    'src/entrypoints/',
   ],
   /** SWC emits a `typeof X === 'undefined'` branch for each decorated parameter type that Istanbul counts as uncovered; V8 measures only the code that runs. */
   coverageProvider: 'v8',

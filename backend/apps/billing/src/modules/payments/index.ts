@@ -6,5 +6,5 @@ export {
 export type {
   ChargeRequest,
   PaymentResult,
-} from './domain/payment-provider.js';
+} from './domain/ports/payment-provider.js';
 export { PaymentStatus } from './domain/payment-status.enum.js';
