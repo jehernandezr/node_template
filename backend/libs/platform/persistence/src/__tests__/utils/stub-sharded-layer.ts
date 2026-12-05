@@ -12,7 +12,6 @@ import {
 import { TenantStatus } from '@platform/sharding';
 import { ShardDataSources } from '../../shard-data-sources.js';
 import { ShardResolver } from '../../shard-resolver.js';
-import { ShardScope } from '../../shard-scope.js';
 import { EntityManagerProvider } from '../../entity-manager-provider.js';
 import { FeatureShardTargets } from '../../feature-shard-targets.js';
 import { ReplicaRunners } from '../../replica-runners.js';
@@ -41,7 +40,6 @@ export class StubShardedLayer {
   readonly factory = new FakeDataSourceFactory([ProbeEntity]);
   readonly endpoints = new FakeInstanceEndpointResolver();
   readonly sources: ShardDataSources;
-  readonly scope: ShardScope;
   readonly context = new FixedPersistenceContextProvider();
   readonly features: FeatureShardTargets;
   readonly resolver: ShardResolver;
@@ -49,7 +47,7 @@ export class StubShardedLayer {
   readonly transactions: TypeOrmTransactionManager;
   readonly provider: EntityManagerProvider;
 
-  constructor(requireScope = false) {
+  constructor() {
     this.directory.setPlacement(
       PlacementBuilder.aPlacement()
         .withTenantId(StubShardedLayer.TENANT_A)
@@ -88,10 +86,7 @@ export class StubShardedLayer {
         idleTtlMs: 60_000,
       },
     );
-    this.scope = new ShardScope(this.router);
-    this.features = new FeatureShardTargets(this.scope, this.context, {
-      requireScope,
-    });
+    this.features = new FeatureShardTargets(this.context);
     this.resolver = new ShardResolver(this.router, this.sources);
     this.transactions = new TypeOrmTransactionManager(
       this.resolver,

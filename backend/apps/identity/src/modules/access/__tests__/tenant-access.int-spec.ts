@@ -11,7 +11,7 @@ import {
   MessageDispatcher,
   MessagingErrorCode,
 } from '@platform/messaging';
-import { SessionSetting, ShardScopes } from '@platform/persistence';
+import { SessionSetting } from '@platform/persistence';
 import { ContainerRuntime } from '@platform/kernel/test-utils';
 import { DataSource } from 'typeorm';
 import {
@@ -299,10 +299,9 @@ runtime.describeIfAvailable('tenant access on two shards', () => {
     }
 
     const memberships = await app
-      .get(ShardScopes)
-      .inTenantShard(first.tenantId, () =>
-        app.get(TenantAccessRepository).listMemberships(),
-      );
+      .get(TenantAccessRepository)
+      .forTenant(first.tenantId)
+      .listMemberships();
 
     expect(memberships.map((membership) => membership.userId)).toEqual([
       first.owner.userId,
@@ -315,10 +314,9 @@ runtime.describeIfAvailable('tenant access on two shards', () => {
     const [lower, higher] = [firstOwner.userId, secondOwner.userId].sort();
     const page = (after: string | undefined) =>
       app
-        .get(ShardScopes)
-        .inTenantShard(tenantId, () =>
-          app.get(TenantAccessRepository).listMembershipsAfter(after, 1),
-        );
+        .get(TenantAccessRepository)
+        .forTenant(tenantId)
+        .listMembershipsAfter(after, 1);
 
     const pages = [await page(undefined), await page(lower)];
 

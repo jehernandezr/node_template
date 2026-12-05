@@ -11,7 +11,7 @@ import { ShardTargets } from './shard-targets.js';
 /**
  * Base of the repositories of user data, which has no tenant column, so it does not use `TenantIsolatedRepository`.
  * Every query routes to the shard of the user `forUser` names, in the group of their home tenant; there is no ambient
- * user. While a `ShardScope` is open and nothing is pinned, the scope's target is used.
+ * user, so a call without `forUser` fails.
  */
 export abstract class UserShardRepository {
   private pinnedTarget: ShardTarget | undefined;
@@ -72,9 +72,9 @@ export abstract class UserShardRepository {
     );
   }
 
-  /** @throws PersistenceError `PersistenceUserRequired` without a pinned target or an open scope. */
+  /** @throws PersistenceError `PersistenceUserRequired` without a pinned target. */
   private target(): ShardTarget {
-    const target = this.pinnedTarget ?? this.kit.scope.target();
+    const target = this.pinnedTarget;
     if (target === undefined) {
       throw UserShardRepository.userRequired();
     }

@@ -2,10 +2,7 @@ import { ConsistentHashStrategy } from '@platform/sharding';
 import { SystemClock } from '@platform/kernel';
 import { FailureClassifier } from '@platform/primitives';
 import type { FactoryProvider } from '@nestjs/common';
-import {
-  CatalogIdempotencyStore,
-  TypeOrmIdempotencyStore,
-} from '@platform/adapters-postgres';
+import { CatalogIdempotencyStore } from '@platform/adapters-postgres';
 import { ProcessedOperationStore } from '@platform/internal-api';
 import { DeliveryContext, TenantVerifier } from '@platform/messaging';
 import {
@@ -66,7 +63,7 @@ import { ImportedModules, RuntimeProbeRecorded } from './utils/index.js';
 describe('PlatformRuntimeModule', () => {
   describe('forService', () => {
     describe('when no adapter is enabled', () => {
-      it('is global, exports only the failure classifier, the use case runner, the regions and the delivery context, and starts with the kernel', () => {
+      it('is global, exports only the failure classifier, the use case runner, the regions, the tenant verifier and the delivery context, and starts with the kernel', () => {
         const definition = ServiceDefinitionBuilder.aDefinition().build();
 
         const dynamic = PlatformRuntimeModule.forService(definition, {
@@ -79,6 +76,7 @@ describe('PlatformRuntimeModule', () => {
           FailureClassifier,
           UseCaseRunner,
           ServiceRegions,
+          PlacedTenantVerifier,
           TenantDeliveryContext,
         ]);
         expect(ImportedModules.of(dynamic)[0]).toBe(KernelModule);
@@ -328,10 +326,10 @@ describe('PlatformRuntimeModule', () => {
       });
     });
 
-    describe('when the service requires a ShardScope', () => {
+    describe('for any service', () => {
       it('keeps the idempotency keys of its internal API in the catalog', () => {
         const definition = ServiceDefinitionBuilder.aDefinition()
-          .with({ sharding: { defaultKey: ShardKey.User, requireScope: true } })
+          .with({ sharding: { defaultKey: ShardKey.User } })
           .build();
 
         const internalApi = ImportedModules.find(
@@ -350,7 +348,7 @@ describe('PlatformRuntimeModule', () => {
 
       it('delivers each message with the tenant of its envelope and checks that the directory places it', async () => {
         const definition = ServiceDefinitionBuilder.aDefinition()
-          .with({ sharding: { defaultKey: ShardKey.User, requireScope: true } })
+          .with({ sharding: { defaultKey: ShardKey.User } })
           .build();
 
         const dynamic = PlatformRuntimeModule.forService(definition, {
@@ -390,42 +388,6 @@ describe('PlatformRuntimeModule', () => {
           expect.any(TenantDeliveryContext),
         ]);
       });
-
-      it('delivers each message of a service without a scope with its tenant, without the directory check', () => {
-        const dynamic = PlatformRuntimeModule.forService(
-          ServiceDefinitionBuilder.aDefinition().build(),
-          { env: {}, adapters: { valkey: false, aws: false } },
-        );
-        const providers = ImportedModules.find(
-          dynamic,
-          MessagingModule,
-        )?.providers;
-
-        expect(providers).toContainEqual({
-          provide: DeliveryContext,
-          useExisting: TenantDeliveryContext,
-        });
-        expect(providers).not.toContainEqual(
-          expect.objectContaining({ provide: TenantVerifier }),
-        );
-      });
-
-      it('keeps them in the shards when the service does not require one', () => {
-        const definition = ServiceDefinitionBuilder.aDefinition().build();
-
-        const internalApi = ImportedModules.find(
-          PlatformRuntimeModule.forService(definition, {
-            env: {},
-            adapters: { valkey: false, aws: false },
-          }),
-          InternalApiModule,
-        );
-
-        expect(internalApi?.providers).toContainEqual({
-          provide: ProcessedOperationStore,
-          useExisting: TypeOrmIdempotencyStore,
-        });
-      });
     });
 
     describe('when the service passes its own publisher', () => {
@@ -444,7 +406,7 @@ describe('PlatformRuntimeModule', () => {
     });
 
     describe('when there is no publisher and AWS is disabled', () => {
-      it('exports only the failure classifier, the use case runner, the regions and the delivery context', () => {
+      it('exports only the failure classifier, the use case runner, the regions, the tenant verifier and the delivery context', () => {
         const definition = ServiceDefinitionBuilder.aDefinition().build();
 
         const dynamic = PlatformRuntimeModule.forService(definition, {
@@ -456,6 +418,7 @@ describe('PlatformRuntimeModule', () => {
           FailureClassifier,
           UseCaseRunner,
           ServiceRegions,
+          PlacedTenantVerifier,
           TenantDeliveryContext,
         ]);
       });

@@ -61,7 +61,6 @@ export class PersistenceCapability {
       PersistenceModule.forRoot({
         shard: sets.shard,
         catalog: sets.catalog,
-        requireScope: this.definition.sharding?.requireScope ?? false,
         shardLister: DirectoryShardLister,
         tenantMoves: true,
         ...(this.databaseIam ? { tokens: RdsIamDatabaseTokenProvider } : {}),

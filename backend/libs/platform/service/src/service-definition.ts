@@ -26,7 +26,7 @@ export interface ServiceDefinition<
   /** Contracts of other services this one talks to (commands it sends, events it consumes, operations it calls). */
   readonly peerContracts?: readonly ServiceContract[];
   readonly migrations: ServiceMigrations;
-  /** Without a value: tenant key and `requireScope` off. */
+  /** Without a value: tenant key. */
   readonly sharding?: ServiceSharding;
   /** Without a value: in-process internal API. */
   readonly internalApi?: ServiceInternalApi;

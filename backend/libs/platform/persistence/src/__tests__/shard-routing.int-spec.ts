@@ -1,6 +1,5 @@
 import { ShardKey, ShardingErrorCode } from '@platform/sharding';
 import { ContainerRuntime } from '@platform/kernel/test-utils';
-import { ManagerIntent } from '../model/manager-intent.enum.js';
 import { PersistenceFeature } from '../persistence-feature.js';
 import { ProbeDatabaseSets } from './utils/probe-database-sets.js';
 import { Probe } from './utils/probe.js';
@@ -82,10 +81,7 @@ runtime.describeIfAvailable('shard routing over PostgreSQL', () => {
       db.runAs(TENANT_A, () =>
         db.transactions.runInTransaction(async () => {
           await db.managerFor(TENANT_A);
-          return db.scope.run(
-            { tenantId: TENANT_B, keyKind: ShardKey.Tenant },
-            () => repo.findById(PROBE_ID),
-          );
+          return repo.forTenant(TENANT_B).findById(PROBE_ID);
         }),
       ),
     ).rejects.toMatchObject({ code: ShardingErrorCode.CrossShardTransaction });
@@ -96,10 +92,9 @@ runtime.describeIfAvailable('shard routing over PostgreSQL', () => {
       db.runAs(TENANT_A, () =>
         db.transactions.runInTransaction(async () => {
           await db.managerFor(TENANT_A);
-          return db.scope.run(
-            { tenantId: TENANT_B, keyKind: ShardKey.Tenant },
-            () => repo.save(new Probe(OTHER_PROBE_ID, 'gamma', 3, 0)),
-          );
+          return repo
+            .forTenant(TENANT_B)
+            .save(new Probe(OTHER_PROBE_ID, 'gamma', 3, 0));
         }),
       ),
     ).rejects.toMatchObject({ code: ShardingErrorCode.CrossShardTransaction });
@@ -156,34 +151,5 @@ runtime.describeIfAvailable('shard routing over PostgreSQL', () => {
     );
 
     expect(rows[0].count).toBeGreaterThan(0);
-  });
-
-  describe('when a scope is required', () => {
-    it('rejects a resolution without a scope with KEY_MISSING', async () => {
-      const strict = new ShardedTestDatabase({
-        shard: ProbeDatabaseSets.shard,
-        catalog: ProbeDatabaseSets.catalog,
-        requireScope: true,
-        namespace: 'strict',
-      });
-      await strict.start();
-      try {
-        await strict.migrate();
-
-        await expect(
-          strict.runAs(TENANT_A, () =>
-            strict.provider.run(
-              {
-                feature: new PersistenceFeature({ key: ShardKey.Tenant }),
-                intent: ManagerIntent.Read,
-              },
-              () => Promise.resolve(undefined),
-            ),
-          ),
-        ).rejects.toMatchObject({ code: ShardingErrorCode.KeyMissing });
-      } finally {
-        await strict.stop();
-      }
-    });
   });
 });

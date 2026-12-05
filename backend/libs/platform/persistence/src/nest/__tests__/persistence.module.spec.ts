@@ -33,8 +33,6 @@ import { InstanceEndpointResolver } from '../../ports/instance-endpoint-resolver
 import { RepositoryKit } from '../../repository-kit.js';
 import { ShardDataSources } from '../../shard-data-sources.js';
 import { ShardResolver } from '../../shard-resolver.js';
-import { ShardScope } from '../../shard-scope.js';
-import { ShardScopes } from '../../shard-scopes.js';
 import { ShardedMigrationRunner } from '../../sharded-migration-runner.js';
 import { TypeOrmTransactionManager } from '../../typeorm-transaction-manager.js';
 import { FakeDataSourceFactory } from '../../__tests__/utils/fake-data-source-factory.js';
@@ -191,7 +189,6 @@ function rootOptions() {
     shard: ProbeDatabaseSets.shard,
     catalog: ProbeDatabaseSets.catalog,
     shardLister: SpecShardLister,
-    requireScope: true,
   };
 }
 
@@ -215,12 +212,6 @@ describe('PersistenceModule', () => {
       );
       expect(moduleRef.get(ShardResolver, { strict: false })).toBeInstanceOf(
         ShardResolver,
-      );
-      expect(moduleRef.get(ShardScope, { strict: false })).toBeInstanceOf(
-        ShardScope,
-      );
-      expect(moduleRef.get(ShardScopes, { strict: false })).toBeInstanceOf(
-        ShardScopes,
       );
       expect(
         moduleRef.get(EntityManagerProvider, { strict: false }),
@@ -318,7 +309,6 @@ describe('PersistenceModule', () => {
             useFactory: () => ({
               shard: ProbeDatabaseSets.shard,
               catalog: ProbeDatabaseSets.catalog,
-              requireScope: true,
             }),
             shardLister: SpecShardLister,
             endpoints: SpecEndpoints,
@@ -339,7 +329,7 @@ describe('PersistenceModule', () => {
         ),
       ).rejects.toMatchObject({
         code: ShardingErrorCode.KeyMissing,
-        details: { requireScope: true },
+        details: { keyKind: ShardKey.Tenant },
       });
     });
   });

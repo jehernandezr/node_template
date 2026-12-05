@@ -31,7 +31,6 @@ function rowsOver(layer: StubShardedLayer): ProbeRows {
       layer.provider,
       new OptimisticWriter(),
       layer.context,
-      layer.scope,
     ),
   );
 }
@@ -92,15 +91,12 @@ describe('TenantIsolatedRepository', () => {
     });
   });
 
-  describe('inside a scope of another tenant', () => {
-    it('reads on the scope tenant instead of the context tenant', async () => {
+  describe('pinned to another tenant', () => {
+    it('reads on the pinned tenant instead of the context tenant', async () => {
       const layer = new StubShardedLayer();
       layer.asTenant(TENANT_A);
 
-      await layer.scope.run(
-        { tenantId: TENANT_B, keyKind: ShardKey.Tenant },
-        () => rowsOver(layer).list(),
-      );
+      await rowsOver(layer).forTenant(TENANT_B).list();
 
       expect(
         layer.dataSource(StubShardedLayer.SHARD_B).runners[0].calls,

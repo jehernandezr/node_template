@@ -38,8 +38,6 @@ import { ShardLister } from '../ports/shard-lister.js';
 import { RepositoryKit } from '../repository-kit.js';
 import { ShardDataSources } from '../shard-data-sources.js';
 import { ShardResolver } from '../shard-resolver.js';
-import { ShardScope } from '../shard-scope.js';
-import { ShardScopes } from '../shard-scopes.js';
 import { ShardedMigrationRunner } from '../sharded-migration-runner.js';
 import { TenantFanOut } from '../tenant-fan-out.js';
 import { TenantMaintenanceSession } from '../tenant-maintenance-session.js';
@@ -118,14 +116,12 @@ export class PersistenceModule extends PersistenceModuleClass {
         entities: EntityManagerProvider,
         writer: OptimisticWriter,
         context: PersistenceContextProvider,
-        scope: ShardScope,
-      ) => new RepositoryKit(feature, entities, writer, context, scope),
+      ) => new RepositoryKit(feature, entities, writer, context),
       inject: [
         PersistenceFeature,
         EntityManagerProvider,
         OptimisticWriter,
         PersistenceContextProvider,
-        ShardScope,
       ],
     };
     return {
@@ -163,8 +159,6 @@ export class PersistenceModule extends PersistenceModuleClass {
         TypeOrmTransactionManager,
         ShardResolver,
         FeatureShardTargets,
-        ShardScope,
-        ShardScopes,
         ShardDataSources,
         CatalogDataSource,
         EntityManagerProvider,
@@ -277,17 +271,6 @@ export class PersistenceModule extends PersistenceModuleClass {
         ) => new CatalogDataSource(factory, endpoints, databaseSettings),
         inject: [DataSourceFactory, InstanceEndpointResolver, settings],
       },
-      {
-        provide: ShardScope,
-        useFactory: (router: ShardRouter) => new ShardScope(router),
-        inject: [ShardRouter],
-      },
-      {
-        provide: ShardScopes,
-        useFactory: (scope: ShardScope, context: RequestContextStore) =>
-          new ShardScopes(scope, context),
-        inject: [ShardScope, RequestContextStore],
-      },
       TenantWriteFence,
       {
         provide: TenantFanOut,
@@ -323,15 +306,9 @@ export class PersistenceModule extends PersistenceModuleClass {
       },
       {
         provide: FeatureShardTargets,
-        useFactory: (
-          scope: ShardScope,
-          context: PersistenceContextProvider,
-          options: PersistenceModuleOptions,
-        ) =>
-          new FeatureShardTargets(scope, context, {
-            requireScope: options.requireScope ?? false,
-          }),
-        inject: [ShardScope, PersistenceContextProvider, PERSISTENCE_OPTIONS],
+        useFactory: (context: PersistenceContextProvider) =>
+          new FeatureShardTargets(context),
+        inject: [PersistenceContextProvider],
       },
       {
         provide: TypeOrmTransactionManager,

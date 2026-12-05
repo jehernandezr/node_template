@@ -46,7 +46,7 @@ export const notificationsService: ServiceDefinition<NotificationsConfig> = {
       ],
     },
   },
-  sharding: { defaultKey: ShardKey.User, requireScope: true },
+  sharding: { defaultKey: ShardKey.User },
   internalApi: {
     transport: ServiceInternalTransport.Http,
     http: (config, context) =>

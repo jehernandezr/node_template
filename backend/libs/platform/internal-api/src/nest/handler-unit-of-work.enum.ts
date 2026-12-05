@@ -7,7 +7,7 @@ export enum HandlerUnitOfWork {
   Shared = 'shared',
   /**
    * The handler opens its own transactions, on the shard it picks from its input, and the result is
-   * stored separately. A service with `requireScope` needs it, since its shard is not known before the handler.
+   * stored separately. The services need it, since the shard of an operation is not known before its entry opens the tenant.
    */
   Handler = 'handler',
 }

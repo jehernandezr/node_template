@@ -71,12 +71,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
     let repository: SessionProbeRepository;
 
     const inTenantA = <T>(fn: () => Promise<T>): Promise<T> =>
-      db.runAs(ShardedTestDatabase.TENANT_A, () =>
-        db.scope.run(
-          { tenantId: ShardedTestDatabase.TENANT_A, keyKind: ShardKey.Tenant },
-          fn,
-        ),
-      );
+      db.runAs(ShardedTestDatabase.TENANT_A, fn);
 
     beforeAll(async () => {
       await db.start();

@@ -4,10 +4,8 @@ import {
   type AuthMethodReference,
 } from '@contracts/identity';
 import { SystemRandomSource, type TransactionManager } from '@platform/kernel';
-import type { ShardScopes } from '@platform/persistence';
 import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { InMemoryTransactionManager } from '@platform/messaging/test-utils';
-import { UnroutedShardScopes } from '@platform/persistence/test-utils';
 import { InMemoryRateLimiter, StrictRateLimiter } from '@platform/rate-limit';
 import { regionsConfigSchema, ServiceRegions } from '@platform/service';
 import { ClientChannel } from '@platform/http';
@@ -76,7 +74,6 @@ export class MfaHarness {
   );
   private readonly generator = new SecretGenerator(new SystemRandomSource());
   private readonly ids = new SequentialIdGenerator();
-  private readonly scopes = UnroutedShardScopes.create();
   private readonly pendings = new EphemeralPendingAuthenticationStore(
     this.ephemeral,
     this.generator,
@@ -164,24 +161,18 @@ export class MfaHarness {
       this.sessions,
       this.clock,
     );
-    this.recovery = this.recoveryOver(
-      this.factors,
-      this.scopes,
-      this.transactions,
-    );
+    this.recovery = this.recoveryOver(this.factors, this.transactions);
   }
 
   /**
    * The recovery use case over the doubles of this harness and the given persistence, so a test can race starts on
    * a real database.
    * @param factors Factor repository the use case stores recoveries in.
-   * @param scopes Shard scopes that open the user shard.
    * @param transactions Transactions of that repository.
    * @returns The use case.
    */
   recoveryOver(
     factors: MfaFactorRepository,
-    scopes: ShardScopes,
     transactions: TransactionManager,
   ): MfaRecoveryUseCase {
     return new MfaRecoveryUseCase(

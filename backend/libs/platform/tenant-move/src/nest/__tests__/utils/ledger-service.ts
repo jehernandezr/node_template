@@ -68,15 +68,6 @@ export const ledgerContract = defineServiceContract({
   },
 });
 
-/** How the test deploys the service. */
-export interface LedgerServiceOptions {
-  /**
-   * With `true`, as in the services, the internal API idempotency key lives in the catalog; without it, it lives on
-   * the tenant shard.
-   */
-  readonly requireScope: boolean;
-}
-
 /** Runs the ledger statements of a call or a delivery on the shard of the tenant in its request context. */
 @Injectable()
 export class LedgerStatements {
@@ -167,9 +158,7 @@ export class LedgerRootModule {}
 
 /** The test service definition, with its tables on the shards. */
 export class LedgerService {
-  static definition(
-    options: LedgerServiceOptions = { requireScope: true },
-  ): ServiceDefinition {
+  static definition(): ServiceDefinition {
     return ServiceDefinitionBuilder.aDefinition(ledgerContract.service)
       .with({
         contract: ledgerContract,
@@ -181,10 +170,7 @@ export class LedgerService {
             migrations: [LedgerShardMigration1900000000030],
           },
         },
-        sharding: {
-          defaultKey: ShardKey.Tenant,
-          requireScope: options.requireScope,
-        },
+        sharding: { defaultKey: ShardKey.Tenant },
         errorCatalogs: [tenantMoveErrorCatalog],
       })
       .build();

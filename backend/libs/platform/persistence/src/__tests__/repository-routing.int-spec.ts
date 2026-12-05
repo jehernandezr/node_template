@@ -28,7 +28,6 @@ new ContainerRuntime(process.env).describeIfAvailable(
       db = new ShardedTestDatabase({
         shard: ProbeDatabaseSets.shard,
         catalog: ProbeDatabaseSets.catalog,
-        requireScope: true,
         namespace: 'routing',
       });
       await db.start();

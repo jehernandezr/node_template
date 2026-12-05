@@ -31,7 +31,7 @@ export const tasksService: ServiceDefinition<TasksConfig> = {
       ],
     },
   },
-  sharding: { defaultKey: ShardKey.Tenant, requireScope: true },
+  sharding: { defaultKey: ShardKey.Tenant },
   internalApi: {
     transport: ServiceInternalTransport.Http,
     http: (config, context) =>

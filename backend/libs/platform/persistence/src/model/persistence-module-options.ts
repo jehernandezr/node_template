@@ -6,8 +6,6 @@ export interface PersistenceModuleOptions {
   readonly shard: DatabaseSetDefinition;
   /** Entities and migrations of the catalog. */
   readonly catalog: DatabaseSetDefinition;
-  /** With `true`, without an active `ShardScope` every resolution fails with `PLATFORM.SHARDING.KEY_MISSING`. `false` by default. */
-  readonly requireScope?: boolean;
   /**
    * With `true` each write waits for its tenant's relocation gate to open and goes through the
    * `tenant_write_fences` barrier, which the shard must have migrated. `false` by default.

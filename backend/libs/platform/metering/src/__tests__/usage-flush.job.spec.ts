@@ -1,4 +1,3 @@
-import { ConsistentHashStrategy } from '@platform/sharding';
 import { BillingCommand, UsageMetric } from '@contracts/billing';
 import type { CommandDefinition } from '@contracts/platform';
 import { FixedClock } from '@platform/kernel/test-utils';
@@ -13,9 +12,6 @@ import {
   RequestContextStore,
   Tracing,
 } from '@platform/observability';
-import { ShardScope } from '@platform/persistence';
-import { ShardRouter } from '@platform/sharding';
-import { InMemoryDirectoryStore } from '@platform/sharding/test-utils';
 import { BufferedUsageRecorder } from '../buffered-usage-recorder.js';
 import { InMemoryUsageCounterStore } from '../in-memory-usage-counter-store.js';
 import { UsageFlushJob } from '../usage-flush.job.js';
@@ -61,13 +57,6 @@ const setup = (failingTenant?: string) => {
     windows,
     bus,
     transactions,
-    scope: new ShardScope(
-      new ShardRouter({
-        strategy: new ConsistentHashStrategy(),
-        directory: new InMemoryDirectoryStore(),
-        clock,
-      }),
-    ),
     context: new RequestContextStore(new Tracing(new Redactor())),
     logger: new SilentLogger(),
   });

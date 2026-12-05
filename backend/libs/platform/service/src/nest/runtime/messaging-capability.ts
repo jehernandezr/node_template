@@ -24,8 +24,8 @@ import { QueueConsumption } from './queue-consumption.enum.js';
 
 /**
  * The messaging of a service: the outbox and its relay over the topology of its own and its peers' contracts, the SQS
- * consumers of its queues, the tenant of each delivery in the request context and, with `requireScope`, the check that
- * the directory places that tenant.
+ * consumers of its queues, the tenant of each delivery in the request context and the check that the directory places
+ * that tenant.
  */
 export class MessagingCapability {
   /** The routes of the service's contract and of the contracts of its peers. */
@@ -52,16 +52,13 @@ export class MessagingCapability {
 
   /**
    * `MessagingModule`, which injects the publisher by its type. Each delivery runs with its envelope's tenant in the
-   * request context, so the `processed_messages` claim and the handler route to that tenant's shard; with
-   * `requireScope` only tenants the directory places are accepted. Without a publisher the relay is not registered.
+   * request context, so the `processed_messages` claim and the handler route to that tenant's shard, and only tenants
+   * the directory places are accepted. Without a publisher the relay is not registered.
    * @returns The module.
    */
   module(): DynamicModule {
-    const verified = this.scoped()
-      ? { tenantVerifier: PlacedTenantVerifier }
-      : {};
     return MessagingModule.forRoot({
-      ...verified,
+      tenantVerifier: PlacedTenantVerifier,
       deliveryContext: TenantDeliveryContext,
       source: this.definition.name,
       consumer: this.definition.name,
@@ -123,7 +120,7 @@ export class MessagingCapability {
   }
 
   /**
-   * The delivery context and, with `requireScope`, the tenant verifier, built with factories.
+   * The delivery context and the tenant verifier, built with factories.
    * @returns The providers.
    */
   deliveryProviders(): Array<Provider & { provide: Type<unknown> }> {
@@ -133,7 +130,6 @@ export class MessagingCapability {
         new TenantDeliveryContext(new TenantContext(store)),
       inject: [RequestContextStore],
     };
-    if (!this.scoped()) return [context];
     return [
       {
         provide: PlacedTenantVerifier,
@@ -142,9 +138,5 @@ export class MessagingCapability {
       },
       context,
     ];
-  }
-
-  private scoped(): boolean {
-    return this.definition.sharding?.requireScope === true;
   }
 }

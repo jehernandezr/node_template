@@ -8,7 +8,6 @@ import { ShardTargets } from '../shard-targets.js';
 import { StubShardedLayer } from './utils/stub-sharded-layer.js';
 
 const TENANT_A = StubShardedLayer.TENANT_A;
-const TENANT_B = StubShardedLayer.TENANT_B;
 const USER_ID = 'user-1';
 
 /** Answers one fixed account key. */
@@ -85,59 +84,6 @@ describe('FeatureShardTargets', () => {
         ),
       ).toThrow(
         expect.objectContaining({ code: ShardingErrorCode.KeyMissing }),
-      );
-    });
-  });
-
-  describe('with requireScope and no scope', () => {
-    it('rejects with KEY_MISSING even when the context has a tenant', () => {
-      const layer = new StubShardedLayer(true);
-      layer.asTenant(TENANT_A);
-
-      expect(() =>
-        layer.features.targetOf(
-          new PersistenceFeature({ key: ShardKey.Tenant }),
-        ),
-      ).toThrow(
-        expect.objectContaining({ code: ShardingErrorCode.KeyMissing }),
-      );
-    });
-  });
-
-  describe('inside a scope', () => {
-    it('targets the scope tenant instead of the context tenant', async () => {
-      const layer = new StubShardedLayer();
-      layer.asTenant(TENANT_A);
-
-      const target = await layer.scope.run(
-        { tenantId: TENANT_B, keyKind: ShardKey.Tenant },
-        () =>
-          Promise.resolve(
-            layer.features.targetOf(
-              new PersistenceFeature({ key: ShardKey.Tenant }),
-            ),
-          ),
-      );
-
-      expect(target).toEqual(ShardTargets.tenant(TENANT_B));
-    });
-
-    it('targets the user of a user scope in its home tenant', async () => {
-      const layer = new StubShardedLayer();
-      layer.asTenant(TENANT_A);
-
-      const target = await layer.scope.run(
-        { tenantId: TENANT_B, keyKind: ShardKey.User, keyValue: USER_ID },
-        () =>
-          Promise.resolve(
-            layer.features.targetOf(
-              new PersistenceFeature({ key: ShardKey.Tenant }),
-            ),
-          ),
-      );
-
-      expect(target).toEqual(
-        ShardTargets.user({ userId: USER_ID, homeTenantId: TENANT_B }),
       );
     });
   });

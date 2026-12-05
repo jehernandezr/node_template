@@ -6,7 +6,7 @@ import { ShardedMigrationRunner } from '@platform/persistence';
 import { SchedulingMode } from '@platform/scheduling';
 import { ServiceHostModule } from '@platform/service/nest';
 import { PlacementBuilder } from '@platform/sharding/test-utils';
-import { LedgerService, type LedgerServiceOptions } from './ledger-service.js';
+import { LedgerService } from './ledger-service.js';
 import type { RegionServers } from './region-servers.js';
 import type { AckedLedger } from './service-ledger-writer.js';
 
@@ -35,7 +35,6 @@ export class TwoRegionLedger {
     readonly regionA: RegionServers,
     readonly regionB: RegionServers,
     private readonly gate: string,
-    private readonly service: LedgerServiceOptions = { requireScope: true },
   ) {
     TwoRegionLedger.deployments += 1;
     const suffix = TwoRegionLedger.deployments;
@@ -104,7 +103,7 @@ export class TwoRegionLedger {
 
   private async start(region: RegionServers): Promise<INestApplicationContext> {
     const app = await NestFactory.createApplicationContext(
-      ServiceHostModule.forService(LedgerService.definition(this.service), {
+      ServiceHostModule.forService(LedgerService.definition(), {
         env: this.environment(region),
         adapters: { valkey: true, aws: false },
         schedulingMode: SchedulingMode.External,

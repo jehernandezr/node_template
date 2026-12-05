@@ -3,7 +3,7 @@ import type { TaskChangesRequest } from '../task-changes-request.js';
 import type { TaskPageRequest } from '../task-page-request.js';
 import type { Task } from '../task.js';
 
-/** Tasks of the tenant of the open `ShardScope`. */
+/** Tasks of the tenant of the request context. */
 export abstract class TaskRepository {
   /**
    * The current task, or `undefined` if it does not exist or is deleted.

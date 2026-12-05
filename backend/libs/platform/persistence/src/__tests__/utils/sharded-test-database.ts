@@ -11,7 +11,6 @@ import {
   Tracing,
 } from '@platform/observability';
 import {
-  ShardKey,
   ShardRouter,
   TenantWriteWaiter,
   type TenantWriteGate,
@@ -42,7 +41,6 @@ import { RepositoryKit } from '../../repository-kit.js';
 import { ReplicaRunners } from '../../replica-runners.js';
 import { ShardDataSources } from '../../shard-data-sources.js';
 import { ShardResolver } from '../../shard-resolver.js';
-import { ShardScope } from '../../shard-scope.js';
 import { ShardedMigrationRunner } from '../../sharded-migration-runner.js';
 import type { TenantWriteFence } from '../../tenant-write-fence.js';
 import { TypeOrmTransactionManager } from '../../typeorm-transaction-manager.js';
@@ -56,8 +54,6 @@ export interface ShardedTestDatabaseOptions {
   /** Entities and migrations of both shards. */
   readonly shard: DatabaseSetDefinition;
   readonly catalog: DatabaseSetDefinition;
-  /** `false` by default. */
-  readonly requireScope?: boolean;
   /**
    * Suffix of the database names, for a second instance that lives at the same time as another one in the same
    * suite. Without it the databases are `test_shard_0`, `test_shard_1` and `test_catalog`.
@@ -121,7 +117,6 @@ export class ShardedTestDatabase {
   router!: ShardRouter;
   sources!: ShardDataSources;
   catalog!: CatalogDataSource;
-  scope!: ShardScope;
   features!: FeatureShardTargets;
   resolver!: ShardResolver;
   transactions!: TypeOrmTransactionManager;
@@ -200,17 +195,13 @@ export class ShardedTestDatabase {
     }
   }
 
-  /** Runs `fn` as a request of the given tenant (and user) with that tenant's `ShardScope` open, as a use case does. */
+  /** Runs `fn` as a request of the given tenant (and user), with that tenant in the request context as an entry opens it. */
   inTenant<T>(
     tenantId: string,
     fn: () => Promise<T>,
     userId?: string,
   ): Promise<T> {
-    return this.runAs(
-      tenantId,
-      () => this.scope.run({ tenantId, keyKind: ShardKey.Tenant }, fn),
-      userId,
-    );
+    return this.runAs(tenantId, fn, userId);
   }
 
   /** Runs `fn` as a request of the given tenant (and user), with actor and trace. */
@@ -268,7 +259,6 @@ export class ShardedTestDatabase {
       this.provider,
       this.writer,
       this.contextProvider,
-      this.scope,
     );
   }
 
@@ -351,10 +341,7 @@ export class ShardedTestDatabase {
       idleTtlMs: 300_000,
     });
     this.catalog = new CatalogDataSource(factory, endpoints, settings);
-    this.scope = new ShardScope(this.router);
-    this.features = new FeatureShardTargets(this.scope, this.contextProvider, {
-      requireScope: this.options.requireScope ?? false,
-    });
+    this.features = new FeatureShardTargets(this.contextProvider);
     this.resolver = new ShardResolver(
       this.router,
       this.sources,

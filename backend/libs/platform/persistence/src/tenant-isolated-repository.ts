@@ -16,7 +16,7 @@ interface TenantRouting {
 
 /**
  * Base of the repositories of tenant tables with RLS (`TenantIsolationSql`). The tenant is the one `forTenant` pinned,
- * else the one of an open `ShardScope`, else the tenant of the request context the entry opened. Every query routes to
+ * else the tenant of the request context the entry opened. Every query routes to
  * that tenant's shard and also filters by it: a shard hosts several. Each query runs in a transaction with
  * `app.tenant_id` set, because RLS fails closed without it. Reads outside an open transaction go to the replica in a
  * read-only transaction; those that must see what was just committed use `readPrimary`. Without a tenant a read, like
@@ -57,7 +57,7 @@ export abstract class TenantIsolatedRepository {
     return this.inTenantSession(ManagerIntent.Write, fn);
   }
 
-  /** @throws PersistenceError `PersistenceTenantRequired` without a pinned, scope or context tenant. */
+  /** @throws PersistenceError `PersistenceTenantRequired` without a pinned or context tenant. */
   protected tenantId(): string {
     return this.routing().tenantId;
   }
@@ -91,13 +91,6 @@ export abstract class TenantIsolatedRepository {
       return {
         tenantId: this.pinnedTenant,
         target: ShardTargets.tenant(this.pinnedTenant),
-      };
-    }
-    const scope = this.kit.scope.current();
-    if (scope !== undefined) {
-      return {
-        tenantId: scope.tenantId,
-        target: this.kit.scope.target() ?? ShardTargets.tenant(scope.tenantId),
       };
     }
     const tenantId = this.kit.context.current().tenantId;

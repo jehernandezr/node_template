@@ -9,7 +9,6 @@ import type { ManagerRequest } from '../../model/manager-request.js';
 import { ReplicaRunners } from '../../replica-runners.js';
 import { ShardDataSources } from '../../shard-data-sources.js';
 import { ShardResolver } from '../../shard-resolver.js';
-import type { ShardScope } from '../../shard-scope.js';
 import { TypeOrmTransactionManager } from '../../typeorm-transaction-manager.js';
 import { FakeDataSourceFactory } from './fake-data-source-factory.js';
 import { FakeInstanceEndpointResolver } from './fake-instance-endpoint-resolver.js';
@@ -28,11 +27,10 @@ export class FakeEntityManagerProvider extends EntityManagerProvider {
 
   constructor(
     context: PersistenceContextProvider,
-    scope: ShardScope,
     router: ShardRouter,
     dataSource: StubDataSource,
   ) {
-    super(...FakeEntityManagerProvider.wiringFor(context, scope, router));
+    super(...FakeEntityManagerProvider.wiringFor(context, router));
     this.dataSource = dataSource;
     dataSource.createQueryRunner();
     this.runnerInstance = dataSource.runners[dataSource.runners.length - 1];
@@ -53,7 +51,6 @@ export class FakeEntityManagerProvider extends EntityManagerProvider {
 
   private static wiringFor(
     context: PersistenceContextProvider,
-    scope: ShardScope,
     router: ShardRouter,
   ): [
     ShardResolver,
@@ -67,9 +64,7 @@ export class FakeEntityManagerProvider extends EntityManagerProvider {
       new FixedClock(),
       { idleTtlMs: 60_000 },
     );
-    const features = new FeatureShardTargets(scope, context, {
-      requireScope: false,
-    });
+    const features = new FeatureShardTargets(context);
     const resolver = new ShardResolver(router, sources);
     const transactions = new TypeOrmTransactionManager(
       resolver,

@@ -43,7 +43,6 @@ function usersOver(layer: StubShardedLayer): ProbeUsers {
       layer.provider,
       new OptimisticWriter(),
       layer.context,
-      layer.scope,
     ),
   );
 }
@@ -98,15 +97,14 @@ describe('UserShardRepository', () => {
     });
   });
 
-  describe('inside a user scope', () => {
-    it('reads on the scope user shard', async () => {
+  describe('pinned to a user', () => {
+    it("reads on the shard of the user's home tenant", async () => {
       const layer = new StubShardedLayer();
       layer.asTenant(TENANT_A);
 
-      await layer.scope.run(
-        { tenantId: TENANT_B, keyKind: ShardKey.User, keyValue: USER_ID },
-        () => usersOver(layer).list(),
-      );
+      await usersOver(layer)
+        .forUser({ userId: USER_ID, homeTenantId: TENANT_B })
+        .list();
 
       expect(layer.dataSource(StubShardedLayer.SHARD_B).runners).toHaveLength(
         1,

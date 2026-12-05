@@ -54,7 +54,7 @@ runtime.describeIfAvailable('CatalogIdempotencyStore over PostgreSQL', () => {
     return { store: storeWith(clock), clock };
   });
 
-  it('claims and completes without a tenant, a shard or a ShardScope', async () => {
+  it('claims and completes without a tenant or a shard', async () => {
     await database.truncateAll();
     const clock = new FixedClock(START);
     const store = storeWith(clock);

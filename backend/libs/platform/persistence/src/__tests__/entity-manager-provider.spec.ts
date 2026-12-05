@@ -1,3 +1,4 @@
+import { ShardTargets } from '../shard-targets.js';
 import type { DataSource, QueryRunner, ReplicationMode } from 'typeorm';
 import { InMemoryMetrics } from '@platform/observability/test-utils';
 import { ShardKey, ShardingErrorCode } from '@platform/sharding';
@@ -186,13 +187,12 @@ describe('EntityManagerProvider', () => {
             { feature: FEATURE, intent: ManagerIntent.Read },
             () => Promise.resolve(),
           );
-          await layer.scope.run(
-            { tenantId: TENANT_B, keyKind: ShardKey.Tenant },
-            () =>
-              provider.run(
-                { feature: FEATURE, intent: ManagerIntent.Read },
-                () => Promise.resolve(),
-              ),
+          await provider.run(
+            {
+              target: ShardTargets.tenant(TENANT_B),
+              intent: ManagerIntent.Read,
+            },
+            () => Promise.resolve(),
           );
         }),
       ).rejects.toMatchObject({

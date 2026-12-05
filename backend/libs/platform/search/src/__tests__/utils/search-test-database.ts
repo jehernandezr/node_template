@@ -39,9 +39,7 @@ export class SearchTestDatabase {
   }
 
   inTenant<T>(tenantId: string, fn: () => Promise<T>): Promise<T> {
-    return this.db.runAs(tenantId, () =>
-      this.db.scope.run({ tenantId, keyKind: ShardKey.Tenant }, fn),
-    );
+    return this.db.runAs(tenantId, fn);
   }
 
   inTransaction<T>(tenantId: string, fn: () => Promise<T>): Promise<T> {
