@@ -16,6 +16,8 @@ import { AlertsModule } from '../alerts/alerts.module.js';
 import { ApiKeysModule } from '../api-keys/api-keys.module.js';
 import { TenantsCoreModule } from '../tenants/tenants-core.module.js';
 import { UsersCoreModule } from '../users/users-core.module.js';
+import { invitationsShardMigrations } from './adapters/persistence/migrations/index.js';
+import { InvitationsTenantMoveManifest } from './adapters/persistence/invitations-tenant-move.manifest.js';
 
 /** Invitations to a tenant. */
 @Module({
@@ -40,4 +42,10 @@ import { UsersCoreModule } from '../users/users-core.module.js';
   ],
   exports: [InvitationsFacade],
 })
-export class InvitationsModule {}
+export class InvitationsModule {
+  /** Shard migrations of the module, in timestamp order. */
+  static readonly shardMigrations = invitationsShardMigrations;
+
+  /** The shard tables that travel with a tenant when it moves to another shard. */
+  static readonly tenantMoveManifest = new InvitationsTenantMoveManifest();
+}

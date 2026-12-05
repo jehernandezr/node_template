@@ -1,11 +1,10 @@
-import { MigrationRange } from '../../shared/constants/migration-ranges.constants.js';
-import { identityCatalogMigrations } from '../catalog-migrations.js';
-import { identityShardMigrations } from '../shard-migrations.js';
+import { MigrationRange } from '../shared/constants/migration-ranges.constants.js';
+import { identityService } from '../identity.service.js';
 
 describe('identity migrations', () => {
   it.each([
-    ['shard', identityShardMigrations],
-    ['catalog', identityCatalogMigrations],
+    ['shard', identityService.migrations.shard.migrations],
+    ['catalog', identityService.migrations.catalog.migrations],
   ])(
     'orders the %s migrations by the timestamp of their name, inside the module blocks',
     (_, migrations) => {

@@ -25,6 +25,8 @@ import { AccessCoreModule } from '../access/access-core.module.js';
 import { TenantsCoreModule } from '../tenants/tenants-core.module.js';
 import { TokensModule } from '../tokens/tokens.module.js';
 import { UsersCoreModule } from '../users/users-core.module.js';
+import { sessionsShardMigrations } from './adapters/persistence/migrations/index.js';
+import { SessionsTenantMoveManifest } from './adapters/persistence/sessions-tenant-move.manifest.js';
 
 /** Sessions, rotation, refresh, sign-out, revocation and tenant switch. */
 @Module({
@@ -58,4 +60,10 @@ import { UsersCoreModule } from '../users/users-core.module.js';
   ],
   exports: [SessionsFacade],
 })
-export class SessionsModule {}
+export class SessionsModule {
+  /** Shard migrations of the module, in timestamp order. */
+  static readonly shardMigrations = sessionsShardMigrations;
+
+  /** The shard tables that travel with a tenant when it moves to another shard. */
+  static readonly tenantMoveManifest = new SessionsTenantMoveManifest();
+}

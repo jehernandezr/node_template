@@ -27,6 +27,11 @@ import { ApiKeysInternalOperations } from './handlers/internal/api-keys.internal
 import { AccessCoreModule } from '../access/access-core.module.js';
 import { AuthenticationModule } from '../authentication/authentication.module.js';
 import { TenantsCoreModule } from '../tenants/tenants-core.module.js';
+import {
+  apiKeysShardMigrations,
+  apiKeysCatalogMigrations,
+} from './adapters/persistence/migrations/index.js';
+import { ApiKeysTenantMoveManifest } from './adapters/persistence/api-keys-tenant-move.manifest.js';
 
 /**
  * Service accounts and API keys. It exports `IdentityApiKeyResolver`, which identity's verification uses to validate
@@ -64,4 +69,13 @@ import { TenantsCoreModule } from '../tenants/tenants-core.module.js';
   ],
   exports: [IdentityApiKeyResolver, ApiKeysFacade],
 })
-export class ApiKeysModule {}
+export class ApiKeysModule {
+  /** Shard migrations of the module, in timestamp order. */
+  static readonly shardMigrations = apiKeysShardMigrations;
+
+  /** Catalog migrations of the module, in timestamp order. */
+  static readonly catalogMigrations = apiKeysCatalogMigrations;
+
+  /** The shard tables that travel with a tenant when it moves to another shard. */
+  static readonly tenantMoveManifest = new ApiKeysTenantMoveManifest();
+}

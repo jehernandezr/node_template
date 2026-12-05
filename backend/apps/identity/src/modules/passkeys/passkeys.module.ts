@@ -8,6 +8,11 @@ import { DevicesCoreModule } from '../devices/devices-core.module.js';
 import { MfaModule } from '../mfa/mfa.module.js';
 import { SessionsModule } from '../sessions/sessions.module.js';
 import { UsersCoreModule } from '../users/users-core.module.js';
+import {
+  passkeysShardMigrations,
+  passkeysCatalogMigrations,
+} from './adapters/persistence/migrations/index.js';
+import { PasskeysTenantMoveManifest } from './adapters/persistence/passkeys-tenant-move.manifest.js';
 
 /** WebAuthn: registration, passwordless sign-in, second factor and step-up. */
 @Module({
@@ -21,4 +26,13 @@ import { UsersCoreModule } from '../users/users-core.module.js';
   controllers: [PasskeysController],
   providers: [ManagePasskeysUseCase, PasskeyAuthenticationUseCase],
 })
-export class PasskeysModule {}
+export class PasskeysModule {
+  /** Shard migrations of the module, in timestamp order. */
+  static readonly shardMigrations = passkeysShardMigrations;
+
+  /** Catalog migrations of the module, in timestamp order. */
+  static readonly catalogMigrations = passkeysCatalogMigrations;
+
+  /** The shard tables that travel with a tenant when it moves to another shard. */
+  static readonly tenantMoveManifest = new PasskeysTenantMoveManifest();
+}

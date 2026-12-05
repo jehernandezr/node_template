@@ -12,6 +12,8 @@ import { PermissionVersionsConsumer } from './handlers/events/permission-version
 import { AccessCoreModule } from './access-core.module.js';
 import { SessionsModule } from '../sessions/sessions.module.js';
 import { UsersCoreModule } from '../users/users-core.module.js';
+import { accessShardMigrations } from './adapters/persistence/migrations/index.js';
+import { AccessTenantMoveManifest } from './adapters/persistence/access-tenant-move.manifest.js';
 
 /** Memberships, groups, roles, effective permissions and permission versions. */
 @Module({
@@ -28,4 +30,10 @@ import { UsersCoreModule } from '../users/users-core.module.js';
     PermissionVersionsConsumer,
   ],
 })
-export class AccessModule {}
+export class AccessModule {
+  /** Shard migrations of the module, in timestamp order. */
+  static readonly shardMigrations = accessShardMigrations;
+
+  /** The shard tables that travel with a tenant when it moves to another shard. */
+  static readonly tenantMoveManifest = new AccessTenantMoveManifest();
+}

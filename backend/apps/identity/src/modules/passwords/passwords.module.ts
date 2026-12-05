@@ -14,6 +14,8 @@ import { AlertsModule } from '../alerts/alerts.module.js';
 import { MfaModule } from '../mfa/mfa.module.js';
 import { SessionsModule } from '../sessions/sessions.module.js';
 import { UsersCoreModule } from '../users/users-core.module.js';
+import { passwordsShardMigrations } from './adapters/persistence/migrations/index.js';
+import { PasswordsTenantMoveManifest } from './adapters/persistence/passwords-tenant-move.manifest.js';
 
 /** Passwords: hash, policy, change and reset. */
 @Module({
@@ -36,4 +38,10 @@ import { UsersCoreModule } from '../users/users-core.module.js';
     ConfirmPasswordResetUseCase,
   ],
 })
-export class PasswordsModule {}
+export class PasswordsModule {
+  /** Shard migrations of the module, in timestamp order. */
+  static readonly shardMigrations = passwordsShardMigrations;
+
+  /** The shard tables that travel with a tenant when it moves to another shard. */
+  static readonly tenantMoveManifest = new PasswordsTenantMoveManifest();
+}

@@ -1,19 +1,23 @@
 import { platformShardMigrations } from '@platform/adapters-postgres';
 import { ContainerRuntime } from '@platform/kernel/test-utils';
+import { MergedTenantMoveManifest } from '@platform/tenant-move';
 import {
   RehearsalShard,
   TenantMoveRehearsal,
 } from '@platform/tenant-move/test-utils';
-import { IdentityTenantMoveManifest } from '../identity-tenant-move.manifest.js';
-import { identityShardMigrations } from '../shard-migrations.js';
+import { identityService } from '../identity.service.js';
+import { TenantMovesModule } from '../modules/tenant-moves/tenant-moves.module.js';
 
 const runtime = new ContainerRuntime(process.env);
 
 runtime.describeIfAvailable('identity tenant move over its migrations', () => {
   jest.setTimeout(300_000);
   const rehearsal = new TenantMoveRehearsal({
-    manifest: new IdentityTenantMoveManifest(),
-    shardMigrations: [...platformShardMigrations, ...identityShardMigrations],
+    manifest: new MergedTenantMoveManifest(TenantMovesModule.manifests),
+    shardMigrations: [
+      ...platformShardMigrations,
+      ...identityService.migrations.shard.migrations,
+    ],
     batchSize: 1,
   });
 

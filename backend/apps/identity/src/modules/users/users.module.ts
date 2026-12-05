@@ -28,6 +28,11 @@ import { PasskeysCoreModule } from '../passkeys/passkeys-core.module.js';
 import { PasswordsCoreModule } from '../passwords/passwords-core.module.js';
 import { SagasModule } from '../sagas/sagas.module.js';
 import { SessionsModule } from '../sessions/sessions.module.js';
+import {
+  usersShardMigrations,
+  usersCatalogMigrations,
+} from './adapters/persistence/migrations/index.js';
+import { UsersTenantMoveManifest } from './adapters/persistence/users-tenant-move.manifest.js';
 
 /** Users, registration, email verification and change, profile, suspension and account deletion. */
 @Module({
@@ -62,4 +67,13 @@ import { SessionsModule } from '../sessions/sessions.module.js';
     UsersInternalOperations,
   ],
 })
-export class UsersModule {}
+export class UsersModule {
+  /** Shard migrations of the module, in timestamp order. */
+  static readonly shardMigrations = usersShardMigrations;
+
+  /** Catalog migrations of the module, in timestamp order. */
+  static readonly catalogMigrations = usersCatalogMigrations;
+
+  /** The shard tables that travel with a tenant when it moves to another shard. */
+  static readonly tenantMoveManifest = new UsersTenantMoveManifest();
+}

@@ -28,6 +28,8 @@ import { MfaModule } from '../mfa/mfa.module.js';
 import { PasswordsCoreModule } from '../passwords/passwords-core.module.js';
 import { SessionsModule } from '../sessions/sessions.module.js';
 import { UsersCoreModule } from '../users/users-core.module.js';
+import { authenticationShardMigrations } from './adapters/persistence/migrations/index.js';
+import { AuthenticationTenantMoveManifest } from './adapters/persistence/authentication-tenant-move.manifest.js';
 
 /**
  * Password sign-in, lockout by attempts and account unlock. It exports the lockout to the API keys and to the
@@ -70,4 +72,10 @@ import { UsersCoreModule } from '../users/users-core.module.js';
   ],
   exports: [LoginLockout, LockoutKeys, LoginAttemptHistory],
 })
-export class AuthenticationModule {}
+export class AuthenticationModule {
+  /** Shard migrations of the module, in timestamp order. */
+  static readonly shardMigrations = authenticationShardMigrations;
+
+  /** The shard tables that travel with a tenant when it moves to another shard. */
+  static readonly tenantMoveManifest = new AuthenticationTenantMoveManifest();
+}

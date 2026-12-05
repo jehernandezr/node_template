@@ -15,8 +15,19 @@ import {
   identityConfigSchema,
   type IdentityConfig,
 } from './identity.config.js';
-import { identityCatalogMigrations } from './database/catalog-migrations.js';
-import { identityShardMigrations } from './database/shard-migrations.js';
+import { AccessModule } from './modules/access/access.module.js';
+import { ApiKeysModule } from './modules/api-keys/api-keys.module.js';
+import { AuthenticationModule } from './modules/authentication/authentication.module.js';
+import { DevicesModule } from './modules/devices/devices.module.js';
+import { InvitationsModule } from './modules/invitations/invitations.module.js';
+import { MfaModule } from './modules/mfa/mfa.module.js';
+import { PasskeysModule } from './modules/passkeys/passkeys.module.js';
+import { PasswordsModule } from './modules/passwords/passwords.module.js';
+import { SagasModule } from './modules/sagas/sagas.module.js';
+import { SessionsModule } from './modules/sessions/sessions.module.js';
+import { TenantMovesModule } from './modules/tenant-moves/tenant-moves.module.js';
+import { TenantsModule } from './modules/tenants/tenants.module.js';
+import { UsersModule } from './modules/users/users.module.js';
 import { IDENTITY_ERROR_CATALOGS } from './shared/constants/identity-error-catalogs.constants.js';
 
 /** Identity definition consumed by `ServiceBootstrap`, `ServiceMigrator` and the tests. */
@@ -32,8 +43,33 @@ export const identityService: ServiceDefinition<IdentityConfig> = {
     reportsContract,
   ],
   migrations: {
-    catalog: { entities: [], migrations: identityCatalogMigrations },
-    shard: { entities: [], migrations: identityShardMigrations },
+    catalog: {
+      entities: [],
+      migrations: [
+        ...UsersModule.catalogMigrations,
+        ...PasskeysModule.catalogMigrations,
+        ...TenantsModule.catalogMigrations,
+        ...ApiKeysModule.catalogMigrations,
+        ...SagasModule.catalogMigrations,
+        ...TenantMovesModule.catalogMigrations,
+      ],
+    },
+    shard: {
+      entities: [],
+      migrations: [
+        ...UsersModule.shardMigrations,
+        ...PasswordsModule.shardMigrations,
+        ...AuthenticationModule.shardMigrations,
+        ...DevicesModule.shardMigrations,
+        ...MfaModule.shardMigrations,
+        ...PasskeysModule.shardMigrations,
+        ...SessionsModule.shardMigrations,
+        ...TenantsModule.shardMigrations,
+        ...AccessModule.shardMigrations,
+        ...InvitationsModule.shardMigrations,
+        ...ApiKeysModule.shardMigrations,
+      ],
+    },
   },
   sharding: { defaultKey: ShardKey.Tenant, requireScope: true },
   internalApi: {

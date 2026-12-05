@@ -31,6 +31,11 @@ import { TenantsCoreModule } from './tenants-core.module.js';
 import { AccessCoreModule } from '../access/access-core.module.js';
 import { SagasModule } from '../sagas/sagas.module.js';
 import { UsersCoreModule } from '../users/users-core.module.js';
+import {
+  tenantsShardMigrations,
+  tenantsCatalogMigrations,
+} from './adapters/persistence/migrations/index.js';
+import { TenantsTenantMoveManifest } from './adapters/persistence/tenants-tenant-move.manifest.js';
 
 /**
  * Tenants, slug, shard placement (identity's and the one it records in the other services), saga-based creation and
@@ -77,4 +82,13 @@ import { UsersCoreModule } from '../users/users-core.module.js';
   ],
   exports: [SeedRegionTenantsUseCase],
 })
-export class TenantsModule {}
+export class TenantsModule {
+  /** Shard migrations of the module, in timestamp order. */
+  static readonly shardMigrations = tenantsShardMigrations;
+
+  /** Catalog migrations of the module, in timestamp order. */
+  static readonly catalogMigrations = tenantsCatalogMigrations;
+
+  /** The shard tables that travel with a tenant when it moves to another shard. */
+  static readonly tenantMoveManifest = new TenantsTenantMoveManifest();
+}

@@ -30,6 +30,8 @@ import { DevicesCoreModule } from '../devices/devices-core.module.js';
 import { PasskeysCoreModule } from '../passkeys/passkeys-core.module.js';
 import { SessionsModule } from '../sessions/sessions.module.js';
 import { UsersCoreModule } from '../users/users-core.module.js';
+import { mfaShardMigrations } from './adapters/persistence/migrations/index.js';
+import { MfaTenantMoveManifest } from './adapters/persistence/mfa-tenant-move.manifest.js';
 
 /** Challenges, TOTP, recovery codes, step-up and recovery without a device. */
 @Module({
@@ -66,4 +68,10 @@ import { UsersCoreModule } from '../users/users-core.module.js';
   ],
   exports: [MfaFacade],
 })
-export class MfaModule {}
+export class MfaModule {
+  /** Shard migrations of the module, in timestamp order. */
+  static readonly shardMigrations = mfaShardMigrations;
+
+  /** The shard tables that travel with a tenant when it moves to another shard. */
+  static readonly tenantMoveManifest = new MfaTenantMoveManifest();
+}
