@@ -449,7 +449,7 @@ The database connection is defined in the module and stays outside the endpoint:
 
 ## Persistence
 
-TypeORM is the ORM, and `backend/libs/platform/persistence` wraps it and adds what is specific to the platform: picking the logical shard, reaching the physical instance, keeping a transaction on a single shard, reading from the replica and migrating every database ([ADR 0024](adr/0024-typeorm-persistence-sharding-persistent-sagas.md)). The domain sees only repository ports. The service writes entities, mappers, repositories and migrations, and routing is transparent. The details are in the [persistence design](design/typeorm-persistence-and-sagas.md).
+TypeORM is the ORM, and `backend/libs/platform/persistence` wraps it and adds what is specific to the platform: picking the logical shard, reaching the physical instance, keeping a transaction on a single shard, reading from the replica and migrating every database ([ADR 0024](adr/0024-typeorm-persistence-sharding-persistent-sagas.md)). The domain sees only repository ports. The service writes entities, mappers, repositories and migrations, and routing is transparent: the entry sets the tenant once and the repository base routes each query by itself ([ADR 0052](adr/0052-generic-shard-routing-in-the-repository-layer.md)). The details are in the [persistence design](design/typeorm-persistence-and-sagas.md).
 
 ```ts
 @Module({
@@ -481,30 +481,37 @@ export class TypeOrmUserRepository
     return entity === null ? undefined : UserMapper.toDomain(entity);
   }
 }
+
+// The use case names the user; the repository routes to the shard of their home tenant.
+const user = await this.users.forUser(ref).findById(ref.userId);
 ```
 
-Tenant tables extend `TenantIsolatedRepository` instead: each query filters by `this.tenantId()`, the tenant of the `ShardScope` the use case opened with `ShardScopes.inTenantShard`, and RLS fails closed without it ([ADR 0037](adr/0037-composition-shared-platform-pieces-and-domain-events.md)).
+User data has no tenant column, so its repositories extend `UserShardRepository` and are always reached through `forUser(ref)`; without a user they fail with `PLATFORM.PERSISTENCE.USER_REQUIRED`. Tenant tables extend `TenantIsolatedRepository` instead: each query filters by `this.tenantId()`, the tenant of the request context the entry opened or the one `forTenant(tenantId)` pinned, and RLS fails closed without it. Catalog indexes extend `CatalogRepository` ([ADR 0052](adr/0052-generic-shard-routing-in-the-repository-layer.md)).
 
 **Pieces of `@platform/persistence`**
 
-| Class                       | Responsibility                                                                                                                                                                              |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ShardDataSources`          | One TypeORM `DataSource` per physical database (instance plus logical shard), with primary and replicas. It creates them on first use and closes the old one when a shard changes instance  |
-| `CatalogDataSource`         | The catalog's `DataSource`                                                                                                                                                                  |
-| `ShardResolver`             | Takes the key from the context according to the module, calls `ShardRouter` and returns the shard's `DataSource`                                                                            |
-| `TypeOrmTransactionManager` | Implements the `TransactionManager` port from `@platform/kernel` with a `QueryRunner` on the shard. Runs the `afterCommit` hooks and refuses to touch another shard in the same transaction |
-| `EntityManagerProvider`     | The current transaction's `EntityManager` or, outside one, the replica's. `this.readPrimary(fn)` forces the primary                                                                         |
-| `TenantIsolatedRepository`  | The only base of tenant repositories: tenant of the `ShardScope`, `app.tenant_id` set in every transaction for RLS, replica reads in read-only transactions and audited writes              |
-| `ShardScopes`               | Opens a tenant's shard (with the tenant in the request context) or a user's shard for a block                                                                                               |
-| `RepositoryKit`             | What a repository needs besides its mapper: the module's declaration, the manager provider, the optimistic writer, the context and the `ShardScope`. `forFeature` builds it                 |
-| `PersistenceFeature`        | A module's already validated sharding declaration (`ShardKey`, strategy) with its entities. `forFeature` creates it                                                                         |
-| `OptimisticWriter`          | `UPDATE` that only applies if the version is still current. If no row changes it throws `OptimisticLockError`                                                                               |
-| `ShardLister`               | Port that lists the service's logical shards with their instance. The directory implements it and `forRoot` requires it                                                                     |
-| `MigrationGenerator`        | Generates a migration by comparing the entities with a temporary database to which the existing migrations are applied                                                                      |
-| `ShardScope`                | Runs a block on the shard of an explicit key, such as a user from another tenant ([ADR 0023](adr/0023-identity-data-routing.md))                                                            |
-| `AcrossShards`              | Walks several shards for reports and maintenance, with a deadline and bounded concurrency                                                                                                   |
-| `ShardedMigrationRunner`    | Runs the migrations of each logical shard and of the catalog, each one under `pg_advisory_lock`                                                                                             |
-| `PersistenceModule`         | `forRoot(config)` sets everything up with defaults, and `forFeature({ entities, sharding })` registers a module's repositories with its key                                                 |
+| Class                       | Responsibility                                                                                                                                                                             |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `ShardDataSources`          | One TypeORM `DataSource` per physical database (instance plus logical shard), with primary and replicas. It creates them on first use and closes the old one when a shard changes instance |
+| `CatalogDataSource`         | The catalog's `DataSource`                                                                                                                                                                 |
+| `ShardTarget`               | What a query routes by: a tenant, or a user (`UserRef`) whose home tenant picks the shard group                                                                                            |
+| `ShardResolver`             | Resolves a `ShardTarget` through `ShardRouter` to the shard's `DataSource`. It reads no context; a write waits for its tenant's gate                                                       |
+| `TypeOrmTransactionManager` | Implements the `TransactionManager` port from `@platform/kernel`. A transaction binds to the shard of its first statement, runs the `afterCommit` hooks and refuses a second shard         |
+| `EntityManagerProvider`     | `run({ target, intent }, fn)`: the current transaction's `EntityManager` or, outside one, the replica's. `this.readPrimary(fn)` forces the primary                                         |
+| `TenantIsolatedRepository`  | Base of tenant repositories: the context tenant or the `forTenant` pin, `app.tenant_id` set in every transaction for RLS, replica reads in read-only transactions and audited writes       |
+| `UserShardRepository`       | Base of user repositories: the `forUser` pin routes to the shard of the user's home tenant                                                                                                 |
+| `CatalogRepository`         | Base of the catalog index repositories, read on the primary                                                                                                                                |
+| `TenantFanOut`              | Runs a job's items each in its own tenant, with an abort check and each failed item logged and reported                                                                                    |
+| `ShardScopes`               | Opens a tenant's or a user's shard for a block. It goes away as the services move to the context tenant ([ADR 0052](adr/0052-generic-shard-routing-in-the-repository-layer.md))            |
+| `RepositoryKit`             | What a repository needs besides its mapper: the module's declaration, the manager provider, the optimistic writer, the context and the `ShardScope`. `forFeature` builds it                |
+| `PersistenceFeature`        | A module's already validated sharding declaration (`ShardKey`, strategy) with its entities. `forFeature` creates it                                                                        |
+| `OptimisticWriter`          | `UPDATE` that only applies if the version is still current. If no row changes it throws `OptimisticLockError`                                                                              |
+| `ShardLister`               | Port that lists the service's logical shards with their instance. The directory implements it and `forRoot` requires it                                                                    |
+| `MigrationGenerator`        | Generates a migration by comparing the entities with a temporary database to which the existing migrations are applied                                                                     |
+| `ShardScope`                | Runs a block on the shard of an explicit key. It goes away with `ShardScopes`                                                                                                              |
+| `AcrossShards`              | Walks several shards for reports and maintenance, with a deadline and bounded concurrency                                                                                                  |
+| `ShardedMigrationRunner`    | Runs the migrations of each logical shard and of the catalog, each one under `pg_advisory_lock`                                                                                            |
+| `PersistenceModule`         | `forRoot(config)` sets everything up with defaults, and `forFeature({ entities, sharding })` registers a module's repositories with its key                                                |
 
 **Entities and migrations**
 
@@ -541,7 +548,7 @@ Tenant tables extend `TenantIsolatedRepository` instead: each query filters by `
 
 ## Sharding and data routing
 
-Each query reaches its shard without the business code asking for it: the repository takes the key from the context, the router resolves the shard and the layer picks primary or replica. The template starts with one shard and grows to N with the same code.
+Each query reaches its shard without the business code asking for it: the entry sets the tenant in the request context, the repository base turns it into a `ShardTarget`, the router resolves the shard and the layer picks primary or replica ([ADR 0052](adr/0052-generic-shard-routing-in-the-repository-layer.md)). The template starts with one shard and grows to N with the same code.
 
 | Concept           | What it is                                                                                                                                                                                                                         |
 | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -556,31 +563,26 @@ The routing chain is **tenant → region → shard group → logical shard → p
 
 **Declaration in code**
 
-Each module declares its key when it registers its entities. The repository and the entity are the same with any distribution.
+The repository base decides the key kind; no decorator or registry declares it.
+
+| Base                       | Target                                                                  | Examples                                  |
+| -------------------------- | ----------------------------------------------------------------------- | ----------------------------------------- |
+| `TenantIsolatedRepository` | The context tenant, or `forTenant(tenantId)` for another tenant         | tasks, billing, reports, identity tenants |
+| `UserShardRepository`      | `forUser(ref)` always: the user's home tenant group, hashed by the user | identity, preferences, notification inbox |
+| `CatalogRepository`        | The service catalog                                                     | identity's email and slug indexes         |
 
 ```ts
-// tasks distributes by tenant.
-PersistenceModule.forFeature({
-  entities: [TaskEntity],
-  sharding: { key: ShardKey.Tenant },
-});
-
-// identity distributes user data by user (ADR 0023).
-PersistenceModule.forFeature({
-  entities: [UserEntity],
-  sharding: { key: ShardKey.User },
-});
+// Own tenant: the context the entry opened.
+await this.tasks.save(task);
+// Another tenant (identity only).
+await this.tenants.forTenant(command.tenantId).findById(command.tenantId);
+// A user.
+await this.sessions.forUser(ref).revokeAll(ref.userId);
 ```
 
-**The key according to the need**
+For a user target, the router first locates the group of the user's home tenant and then picks the logical shard with consistent hashing over the user. This way a shared tenant with millions of customers is spread across several shards without creating a hot shard.
 
-| Key               | When                                                | Examples                                               |
-| ----------------- | --------------------------------------------------- | ------------------------------------------------------ |
-| `ShardKey.Tenant` | Data is queried by tenant and fits in one shard     | tasks, billing, reports                                |
-| `ShardKey.User`   | Data is queried by user or the tenant is very large | identity, preferences, notification inbox              |
-| `ShardKey.Custom` | Another access pattern, with a `ShardKeyResolver`   | An entity distributed by account or by business region |
-
-When the key is not the tenant, the router first locates the tenant's group and then picks the logical shard with consistent hashing over the key. This way a shared tenant with millions of customers is spread across several shards without creating a hot shard.
+**Entries.** HTTP sets the tenant and the actor from the token. A message delivery opens the envelope's tenant and actor. An internal call opens the validated `input.tenantId`, else `meta.tenantId`; both present and different is `PLATFORM.INTERNAL_API.TENANT_MISMATCH`. A saga runs in its instance's tenant. A job runs each per-tenant item with `TenantFanOut.each`. These openers are platform code over `TenantContext`; the lint rule `guards/no-shard-scope` keeps shard scopes out of the services.
 
 **Global indexes.** Queries that arrive without the key use an index in identity's catalog. Login by email queries `identity_lookup`, which stores the HMAC of the email with the `userId`, the region and the shard: routing data, with no personal data in clear text.
 
@@ -603,7 +605,7 @@ flowchart TD
 
 The directory result is cached on three levels. Inside a transaction, reads go to the primary; outside one, to the replica. Code that needs to read what it just committed without a transaction uses `readPrimary()`, because the next request may land on another process.
 
-If the context arrives without a shard key, the layer responds `PLATFORM.SHARDING.KEY_MISSING` and the query stops. There is never a default shard.
+Without a tenant in the context or a pin, a tenant repository responds `PLATFORM.PERSISTENCE.TENANT_REQUIRED`, a user repository without `forUser` responds `PLATFORM.PERSISTENCE.USER_REQUIRED` and a platform store responds `PLATFORM.SHARDING.KEY_MISSING`; the query stops. There is never a default shard: an anonymous flow names the configured default tenant.
 
 **Strategies** (`ShardingStrategy` interface, swappable per module)
 
@@ -618,7 +620,7 @@ New tenants get a shard through a `ShardPlacementPolicy` during the onboarding s
 
 **Queries across shards**, always explicit: `AcrossShards` walks the service's shards in parallel, with a concurrency limit and a per-shard deadline, and indicates when a result arrives partial. It is used in the backoffice, reports and maintenance tasks such as saga recovery.
 
-**Transactions.** A transaction lives inside one shard. Touching two shards in the same transaction responds `PLATFORM.SHARDING.CROSS_SHARD_TX`; that case is solved with a saga.
+**Transactions.** A transaction lives inside one shard and binds to it on its first statement: it resolves the target, waits for the write gate, takes the tenant's fence lock, opens `BEGIN` and sets `app.tenant_id` to the target tenant (empty for a user target). A statement for another shard in the same transaction responds `PLATFORM.SHARDING.CROSS_SHARD_TX`; that case is solved with a saga. A transaction that ran no statement commits nothing and still runs its hooks. Platform stores (outbox, processed messages, idempotency, saga log) join the bound transaction.
 
 **Migrations.** Each app's `migrate` binary uses `ShardedMigrationRunner`: it migrates the catalog and each logical shard, each one under `pg_advisory_lock`, so two tasks that start at the same time do not apply the same migration. If a shard fails, the service deployment stops; migrations are expand-only, so the shards already migrated keep serving the old code ([ADR 0043](adr/0043-deploy-migrations-and-rollback.md)).
 
@@ -787,7 +789,7 @@ Each filter declares its false positive rate (1 % by default) and its periodic r
 
 The `identity` service issues and controls all identity: users, sessions, devices, MFA, API keys, tenants and groups. The other services only verify, with `@platform/auth`. The technical details are in its [design](design/f4-identity.md).
 
-`backend/apps/identity` is organized in modules (`users`, `passwords`, `authentication`, `devices`, `mfa`, `passkeys`, `sessions`, `tokens`, `tenants`, `access`, `invitations`, `api-keys` and `alerts`), each with `domain`, `application`, `adapters` and `handlers`. A module only uses another through the facade in its `index.ts`. User data is routed by user within the group of their home tenant and tenant data by tenant, always inside a `ShardScope` ([ADR 0023](adr/0023-identity-data-routing.md)). Ephemeral tokens (MFA challenges, device approvals, email proofs, password reset, WebAuthn challenges and lockout counters) live in Valkey under the service prefix. Tenant tables have RLS by `tenant_id`, and `user_tenants` is a projection that the use case writes after the commit and that the `identity.membership.changed.v1` consumer repairs. `login_attempts` is partitioned by month and a job deletes anything older than 12 months. Breached passwords are looked up in a Bloom filter (`identity.breached-passwords`) rebuilt by its job. Nobody grants or removes a permission they do not have: the rule applies to roles, groups, members and invitations. Its integration tests start the whole app over HTTP (`backend/apps/identity/src/__tests__/*.int-spec.ts`), the [access matrix](identity/access-matrix.md) is generated from the contract and key rotation follows its [runbook](runbooks/identity-key-rotation.md). Tenant onboarding through `POST /v1/tenants` runs the `TenantOnboarding` saga, account deletion runs `DeleteAccount` and moving a tenant runs `MoveTenant` ([ADR 0031](adr/0031-reports-billing-identity-sagas.md) and [ADR 0032](adr/0032-tenant-moves-and-regions.md)); the move is operated with its [runbook](runbooks/tenant-move.md).
+`backend/apps/identity` is organized in modules (`users`, `passwords`, `authentication`, `devices`, `mfa`, `passkeys`, `sessions`, `tokens`, `tenants`, `access`, `invitations`, `api-keys` and `alerts`), each with `domain`, `application`, `adapters` and `handlers`. A module only uses another through the facade in its `index.ts`. User data is routed by user within the group of their home tenant (`forUser`) and tenant data by tenant (the context tenant, or `forTenant` for another one) ([ADR 0023](adr/0023-identity-data-routing.md) and [ADR 0052](adr/0052-generic-shard-routing-in-the-repository-layer.md)). Ephemeral tokens (MFA challenges, device approvals, email proofs, password reset, WebAuthn challenges and lockout counters) live in Valkey under the service prefix. Tenant tables have RLS by `tenant_id`, and `user_tenants` is a projection that the use case writes after the commit and that the `identity.membership.changed.v1` consumer repairs. `login_attempts` is partitioned by month and a job deletes anything older than 12 months. Breached passwords are looked up in a Bloom filter (`identity.breached-passwords`) rebuilt by its job. Nobody grants or removes a permission they do not have: the rule applies to roles, groups, members and invitations. Its integration tests start the whole app over HTTP (`backend/apps/identity/src/__tests__/*.int-spec.ts`), the [access matrix](identity/access-matrix.md) is generated from the contract and key rotation follows its [runbook](runbooks/identity-key-rotation.md). Tenant onboarding through `POST /v1/tenants` runs the `TenantOnboarding` saga, account deletion runs `DeleteAccount` and moving a tenant runs `MoveTenant` ([ADR 0031](adr/0031-reports-billing-identity-sagas.md) and [ADR 0032](adr/0032-tenant-moves-and-regions.md)); the move is operated with its [runbook](runbooks/tenant-move.md).
 
 **Sessions and JWT**
 
