@@ -4,23 +4,23 @@ import { Clock, IdGenerator, UseCase } from '@platform/kernel';
 import {
   deviceNameFrom,
   platformFromUserAgent,
-} from '../../../shared/utils/client-platform.js';
-import { AccessFacade } from '../../access/index.js';
-import { TenantsFacade } from '../../tenants/index.js';
-import { UsersFacade } from '../../users/index.js';
-import { CreateSessionInput } from '../domain/create-session-input.js';
-import { IssuedSession } from '../domain/issued-session.js';
-import { SessionRepository } from '../domain/session.repository.js';
-import { IdentitySettings } from '../../../identity.settings.js';
-import { Session } from '../domain/session.js';
-import { SessionTokenIssuer } from './session-token-issuer.js';
+} from '../../../../shared/utils/client-platform.js';
+import { AccessFacade } from '../../../access/index.js';
+import { TenantsFacade } from '../../../tenants/index.js';
+import { UsersFacade } from '../../../users/index.js';
+import { CreateSessionInput } from '../../domain/create-session-input.js';
+import { IssuedSession } from '../../domain/issued-session.js';
+import { SessionRepository } from '../../domain/ports/session.repository.js';
+import { IdentitySettings } from '../../../../identity.settings.js';
+import { Session } from '../../domain/session.js';
+import { SessionTokenIssuer } from '../session-token-issuer.js';
 
 /**
  * Opens a session in the requested tenant, in the last one the user used if they are still a member, or in their
  * default tenant. The row is written in the user's shard; the access token is signed afterwards.
  */
 @Injectable()
-export class CreateSession implements UseCase<
+export class CreateSessionUseCase implements UseCase<
   CreateSessionInput,
   IssuedSession
 > {

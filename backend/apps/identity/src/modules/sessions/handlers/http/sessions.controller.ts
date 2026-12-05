@@ -18,23 +18,23 @@ import {
   type SessionTokens,
   type SwitchTenantRequest,
 } from '@contracts/identity';
-import { IdentityResource } from '../../../shared/enums/identity-resource.enum.js';
-import { sessionTokenFrom } from '../../../shared/utils/session-token-source.js';
-import { ListMySessions } from '../application/list-my-sessions.use-case.js';
-import { RefreshSession } from '../application/refresh-session.use-case.js';
-import { RevokeSessions } from '../application/revoke-sessions.use-case.js';
-import { SignOut } from '../application/sign-out.use-case.js';
-import { SwitchTenant } from '../application/switch-tenant.use-case.js';
+import { IdentityResource } from '../../../../shared/enums/identity-resource.enum.js';
+import { sessionTokenFrom } from '../../../../shared/utils/session-token-source.js';
+import { ListMySessionsQuery } from '../../application/queries/list-my-sessions.query.js';
+import { RefreshSessionUseCase } from '../../application/use-cases/refresh-session.use-case.js';
+import { RevokeSessionsUseCase } from '../../application/use-cases/revoke-sessions.use-case.js';
+import { SignOutUseCase } from '../../application/use-cases/sign-out.use-case.js';
+import { SwitchTenantUseCase } from '../../application/use-cases/switch-tenant.use-case.js';
 
 /** HTTP routes of the user's sessions: refresh, sign-out, listing, revocation and tenant switch. */
 @Resource(IdentityResource.Sessions)
 export class SessionsController {
   constructor(
-    private readonly refresh: RefreshSession,
-    private readonly signOutUseCase: SignOut,
-    private readonly list: ListMySessions,
-    private readonly revoke: RevokeSessions,
-    private readonly switchTenantUseCase: SwitchTenant,
+    private readonly refresh: RefreshSessionUseCase,
+    private readonly signOutUseCase: SignOutUseCase,
+    private readonly list: ListMySessionsQuery,
+    private readonly revoke: RevokeSessionsUseCase,
+    private readonly switchTenantUseCase: SwitchTenantUseCase,
   ) {}
 
   /**

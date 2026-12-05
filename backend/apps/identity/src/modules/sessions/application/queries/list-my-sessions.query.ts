@@ -4,11 +4,11 @@ import { SessionPage } from '@contracts/identity';
 import { UseCase } from '@platform/kernel';
 import { UserActor } from '@platform/auth';
 import { Clock } from '@platform/kernel';
-import { SessionRepository } from '../domain/session.repository.js';
+import { SessionRepository } from '../../domain/ports/session.repository.js';
 
 /** The user's active sessions, the current one first. One page is enough: a user has few. */
 @Injectable()
-export class ListMySessions implements UseCase<UserActor, SessionPage> {
+export class ListMySessionsQuery implements UseCase<UserActor, SessionPage> {
   constructor(
     private readonly sessions: SessionRepository,
     private readonly scopes: ShardScopes,

@@ -8,7 +8,7 @@ import {
 import { AuthStateWriter } from '@platform/auth';
 import { Clock, TransactionManager } from '@platform/kernel';
 import { MessageBus } from '@platform/messaging';
-import { SessionRepository } from '../domain/session.repository.js';
+import { SessionRepository } from '../domain/ports/session.repository.js';
 import { IdentitySettings } from '../../../identity.settings.js';
 import { Session } from '../domain/session.js';
 

@@ -1,4 +1,4 @@
-import type { Session } from './session.js';
+import type { Session } from '../session.js';
 
 /** Sessions of a user, in the user shard. The use case opens the `ShardScope`. */
 export abstract class SessionRepository {

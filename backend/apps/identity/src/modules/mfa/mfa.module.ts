@@ -28,7 +28,7 @@ import { MfaController } from './handlers/http/mfa.controller.js';
 import { AlertsModule } from '../alerts/alerts.module.js';
 import { DevicesCoreModule } from '../devices/devices-core.module.js';
 import { PasskeysCoreModule } from '../passkeys/passkeys-core.module.js';
-import { SessionsModule } from '../sessions/module.js';
+import { SessionsModule } from '../sessions/sessions.module.js';
 import { UsersCoreModule } from '../users/module.js';
 
 /** Challenges, TOTP, recovery codes, step-up and recovery without a device. */

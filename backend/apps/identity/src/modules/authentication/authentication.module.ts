@@ -26,7 +26,7 @@ import { AlertsModule } from '../alerts/alerts.module.js';
 import { DevicesCoreModule } from '../devices/devices-core.module.js';
 import { MfaModule } from '../mfa/mfa.module.js';
 import { PasswordsCoreModule } from '../passwords/passwords-core.module.js';
-import { SessionsModule } from '../sessions/module.js';
+import { SessionsModule } from '../sessions/sessions.module.js';
 import { UsersCoreModule } from '../users/module.js';
 
 /**

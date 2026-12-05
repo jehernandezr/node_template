@@ -10,7 +10,7 @@ import { AccessProjectionConsumer } from '../handlers/events/access-projection.c
 import { PermissionVersionsConsumer } from '../handlers/events/permission-versions.consumer.js';
 
 import { AccessCoreModule } from './access-core.module.js';
-import { SessionsModule } from '../../sessions/module.js';
+import { SessionsModule } from '../../sessions/sessions.module.js';
 import { UsersCoreModule } from '../../users/module.js';
 
 /** Memberships, groups, roles, effective permissions and permission versions. */

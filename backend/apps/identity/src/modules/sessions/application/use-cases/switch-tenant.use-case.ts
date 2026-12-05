@@ -3,12 +3,12 @@ import { Injectable } from '@nestjs/common';
 import { IdentityErrorCode, SessionTokens } from '@contracts/identity';
 import { UserActor } from '@platform/auth';
 import { TransactionManager, UseCase } from '@platform/kernel';
-import { IdentityError } from '../../../shared/errors/identity.error.js';
-import { AccessFacade } from '../../access/index.js';
-import { TenantsFacade } from '../../tenants/index.js';
-import { UsersFacade } from '../../users/index.js';
-import { SessionRepository } from '../domain/session.repository.js';
-import { SessionTokenIssuer } from './session-token-issuer.js';
+import { IdentityError } from '../../../../shared/errors/identity.error.js';
+import { AccessFacade } from '../../../access/index.js';
+import { TenantsFacade } from '../../../tenants/index.js';
+import { UsersFacade } from '../../../users/index.js';
+import { SessionRepository } from '../../domain/ports/session.repository.js';
+import { SessionTokenIssuer } from '../session-token-issuer.js';
 
 /** Request to change the tenant of the current session. */
 export interface SwitchTenantInput {
@@ -18,7 +18,10 @@ export interface SwitchTenantInput {
 
 /** Changes the session's active tenant and issues an access token with the new tenant's `tid` and `pv`. */
 @Injectable()
-export class SwitchTenant implements UseCase<SwitchTenantInput, SessionTokens> {
+export class SwitchTenantUseCase implements UseCase<
+  SwitchTenantInput,
+  SessionTokens
+> {
   constructor(
     private readonly sessions: SessionRepository,
     private readonly issuer: SessionTokenIssuer,

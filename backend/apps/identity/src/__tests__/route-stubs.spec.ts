@@ -26,7 +26,7 @@ import { MfaController } from '../modules/mfa/handlers/http/mfa.controller.js';
 import { PasskeysController } from '../modules/passkeys/handlers/http/passkeys.controller.js';
 import { PasswordsController } from '../modules/passwords/handlers/http/passwords.controller.js';
 import { SagasController } from '../modules/sagas/handlers/http/sagas.controller.js';
-import { SessionsController } from '../modules/sessions/presentation/sessions.controller.js';
+import { SessionsController } from '../modules/sessions/handlers/http/sessions.controller.js';
 import { TenantsController } from '../modules/tenants/presentation/tenants.controller.js';
 import { TokensController } from '../modules/tokens/handlers/http/tokens.controller.js';
 import { UsersController } from '../modules/users/presentation/users.controller.js';

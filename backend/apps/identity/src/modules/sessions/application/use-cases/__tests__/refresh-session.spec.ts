@@ -17,18 +17,18 @@ import {
 } from '@platform/messaging/test-utils';
 import { UnroutedShardScopes } from '@platform/persistence/test-utils';
 import { ShardingError, ShardingErrorCode } from '@platform/sharding';
-import { StaticAppConfig } from '../../../../__tests__/utils/index.js';
-import { IdentitySettings } from '../../../../identity.settings.js';
-import { HmacSecretHasher } from '../../../../shared/security/hmac-secret-hasher.js';
-import { SecretGenerator } from '../../../../shared/security/secret-generator.js';
-import { InMemoryTenantsFacade } from '../../../tenants/__tests__/utils/index.js';
-import { InMemoryTokensFacade } from '../../../tokens/__tests__/utils/index.js';
-import { InMemoryUsersFacade } from '../../../users/__tests__/utils/index.js';
-import { InMemorySessionRepository } from '../../__tests__/utils/index.js';
-import { Session } from '../../domain/session.js';
-import { RefreshSession } from '../refresh-session.use-case.js';
-import { SessionRevoker } from '../session-revoker.js';
-import { SessionTokenIssuer } from '../session-token-issuer.js';
+import { StaticAppConfig } from '../../../../../__tests__/utils/index.js';
+import { IdentitySettings } from '../../../../../identity.settings.js';
+import { HmacSecretHasher } from '../../../../../shared/security/hmac-secret-hasher.js';
+import { SecretGenerator } from '../../../../../shared/security/secret-generator.js';
+import { InMemoryTenantsFacade } from '../../../../tenants/__tests__/utils/index.js';
+import { InMemoryTokensFacade } from '../../../../tokens/__tests__/utils/index.js';
+import { InMemoryUsersFacade } from '../../../../users/__tests__/utils/index.js';
+import { InMemorySessionRepository } from '../../../__tests__/utils/index.js';
+import { Session } from '../../../domain/session.js';
+import { RefreshSessionUseCase } from '../refresh-session.use-case.js';
+import { SessionRevoker } from '../../session-revoker.js';
+import { SessionTokenIssuer } from '../../session-token-issuer.js';
 
 const ANA = {
   userId: '01941f29-7c00-7000-8000-000000000021',
@@ -72,7 +72,7 @@ class RefreshHarness {
     new HmacSecretHasher(['test', 'secret', 'key'].join('-')),
   );
   private readonly settings = new IdentitySettings(new StaticAppConfig({}));
-  readonly refresh = new RefreshSession(
+  readonly refresh = new RefreshSessionUseCase(
     this.sessions,
     this.issuer,
     new SessionRevoker(

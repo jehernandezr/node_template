@@ -7,7 +7,7 @@ import { invitationsShardMigrations } from '../modules/invitations/adapters/pers
 import { mfaShardMigrations } from '../modules/mfa/adapters/persistence/migrations/index.js';
 import { passkeysShardMigrations } from '../modules/passkeys/adapters/persistence/migrations/index.js';
 import { passwordsShardMigrations } from '../modules/passwords/adapters/persistence/migrations/index.js';
-import { sessionsShardMigrations } from '../modules/sessions/infrastructure/persistence/migrations/index.js';
+import { sessionsShardMigrations } from '../modules/sessions/adapters/persistence/migrations/index.js';
 import { tenantsShardMigrations } from '../modules/tenants/infrastructure/persistence/migrations/index.js';
 import { usersShardMigrations } from '../modules/users/infrastructure/persistence/migrations/index.js';
 // generated:modules:imports

@@ -8,10 +8,10 @@ import {
 import { AuthStateWriter } from '@platform/auth';
 import { Clock, TransactionManager, DurationMs } from '@platform/kernel';
 import { MessageBus } from '@platform/messaging';
-import { UserRef } from '../../../shared/types/user-ref.type.js';
-import { Session } from '../domain/session.js';
-import { SessionRepository } from '../domain/session.repository.js';
-import { SessionRevoker } from './session-revoker.js';
+import { UserRef } from '../../../../shared/types/user-ref.type.js';
+import { Session } from '../../domain/session.js';
+import { SessionRepository } from '../../domain/ports/session.repository.js';
+import { SessionRevoker } from '../session-revoker.js';
 
 /** Which sessions of a user are revoked. */
 export interface RevokeSessionsInput {
@@ -30,7 +30,7 @@ export interface RevokeSessionsInput {
  * the epoch of the user: so any access token the session mark does not reach falls too.
  */
 @Injectable()
-export class RevokeSessions {
+export class RevokeSessionsUseCase {
   constructor(
     private readonly sessions: SessionRepository,
     private readonly revoker: SessionRevoker,

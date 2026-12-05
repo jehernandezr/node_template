@@ -26,7 +26,7 @@ import { MfaModule } from '../../mfa/mfa.module.js';
 import { PasskeysCoreModule } from '../../passkeys/passkeys-core.module.js';
 import { PasswordsCoreModule } from '../../passwords/passwords-core.module.js';
 import { SagasModule } from '../../sagas/sagas.module.js';
-import { SessionsModule } from '../../sessions/module.js';
+import { SessionsModule } from '../../sessions/sessions.module.js';
 
 /** Users, registration, email verification and change, profile, suspension and account deletion. */
 @Module({

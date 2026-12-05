@@ -8,15 +8,15 @@ import {
   type RevokedSessions,
   type RevokeUserSessionsInput,
 } from '@contracts/identity';
-import { IdentityError } from '../../../shared/errors/identity.error.js';
-import { UsersFacade } from '../../users/index.js';
-import { RevokeSessions } from '../application/revoke-sessions.use-case.js';
+import { IdentityError } from '../../../../shared/errors/identity.error.js';
+import { UsersFacade } from '../../../users/index.js';
+import { RevokeSessionsUseCase } from '../../application/use-cases/revoke-sessions.use-case.js';
 
 /** Internal operation other services call to revoke every session of a user. */
 @Injectable()
 export class SessionsInternalOperations {
   constructor(
-    private readonly revoke: RevokeSessions,
+    private readonly revoke: RevokeSessionsUseCase,
     private readonly users: UsersFacade,
   ) {}
 

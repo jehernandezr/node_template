@@ -6,14 +6,14 @@ import {
   SessionTokens,
 } from '@contracts/identity';
 import { TransactionManager } from '@platform/kernel';
-import { IdentityError } from '../../../shared/errors/identity.error.js';
-import { SessionRef } from '../domain/session-ref.js';
-import { SessionRepository } from '../domain/session.repository.js';
-import { SessionTokenIssuer } from './session-token-issuer.js';
+import { IdentityError } from '../../../../shared/errors/identity.error.js';
+import { SessionRef } from '../../domain/session-ref.js';
+import { SessionRepository } from '../../domain/ports/session.repository.js';
+import { SessionTokenIssuer } from '../session-token-issuer.js';
 
 /** Raises the session's last MFA (step-up) and issues a new access token; the session token does not change. */
 @Injectable()
-export class MarkMfaVerified {
+export class MarkMfaVerifiedUseCase {
   constructor(
     private readonly sessions: SessionRepository,
     private readonly issuer: SessionTokenIssuer,

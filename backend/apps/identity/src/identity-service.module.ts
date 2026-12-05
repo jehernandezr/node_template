@@ -22,7 +22,7 @@ import { MfaModule } from './modules/mfa/mfa.module.js';
 import { PasskeysModule } from './modules/passkeys/passkeys.module.js';
 import { PasswordsModule } from './modules/passwords/passwords.module.js';
 import { SagasModule } from './modules/sagas/sagas.module.js';
-import { SessionsModule } from './modules/sessions/presentation/sessions.module.js';
+import { SessionsModule } from './modules/sessions/sessions.module.js';
 import { TenantMovesModule } from './modules/tenant-moves/presentation/tenant-moves.module.js';
 import { TenantsModule } from './modules/tenants/presentation/tenants.module.js';
 import { TokensModule } from './modules/tokens/tokens.module.js';

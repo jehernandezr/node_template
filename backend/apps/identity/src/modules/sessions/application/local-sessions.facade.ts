@@ -10,21 +10,21 @@ import { UserRef } from '../../../shared/types/user-ref.type.js';
 import { CreateSessionInput } from '../domain/create-session-input.js';
 import { IssuedSession } from '../domain/issued-session.js';
 import { SessionRef } from '../domain/session-ref.js';
-import { CreateSession } from './create-session.use-case.js';
-import { FindSession } from './find-session.use-case.js';
-import { MarkMfaVerified } from './mark-mfa-verified.use-case.js';
+import { CreateSessionUseCase } from './use-cases/create-session.use-case.js';
+import { FindSessionQuery } from './queries/find-session.query.js';
+import { MarkMfaVerifiedUseCase } from './use-cases/mark-mfa-verified.use-case.js';
 import { RevocationReplay } from './revocation-replay.js';
-import { RevokeSessions } from './revoke-sessions.use-case.js';
+import { RevokeSessionsUseCase } from './use-cases/revoke-sessions.use-case.js';
 import { SessionsFacade } from './sessions.facade.js';
 
 /** `SessionsFacade` inside the process. */
 @Injectable()
 export class LocalSessionsFacade extends SessionsFacade {
   constructor(
-    private readonly create: CreateSession,
-    private readonly revoke: RevokeSessions,
-    private readonly mfa: MarkMfaVerified,
-    private readonly find: FindSession,
+    private readonly create: CreateSessionUseCase,
+    private readonly revoke: RevokeSessionsUseCase,
+    private readonly mfa: MarkMfaVerifiedUseCase,
+    private readonly find: FindSessionQuery,
     private readonly replay: RevocationReplay,
   ) {
     super();

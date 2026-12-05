@@ -1,5 +1,5 @@
 import type { TransactionManager } from '@platform/kernel';
-import { SessionRepository } from '../../domain/session.repository.js';
+import { SessionRepository } from '../../domain/ports/session.repository.js';
 import { Session } from '../../domain/session.js';
 
 /**

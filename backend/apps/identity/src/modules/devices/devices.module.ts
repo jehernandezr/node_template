@@ -9,7 +9,7 @@ import { DevicesCoreModule } from './devices-core.module.js';
 import { AlertsModule } from '../alerts/alerts.module.js';
 import { AuthenticationModule } from '../authentication/authentication.module.js';
 import { MfaModule } from '../mfa/mfa.module.js';
-import { SessionsModule } from '../sessions/module.js';
+import { SessionsModule } from '../sessions/sessions.module.js';
 import { UsersCoreModule } from '../users/module.js';
 
 /** Devices, their key, their approvals and their push. */

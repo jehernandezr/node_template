@@ -2,18 +2,18 @@ import { ShardScopes } from '@platform/persistence';
 import { Injectable } from '@nestjs/common';
 import { RevocationReason } from '@contracts/identity';
 import { Clock, TransactionManager, UseCase } from '@platform/kernel';
-import { SessionRepository } from '../domain/session.repository.js';
-import { SessionToken } from '../domain/session-token.js';
-import { GenerationMatch } from '../domain/session.js';
-import { SessionRevoker } from './session-revoker.js';
-import { SessionTokenIssuer } from './session-token-issuer.js';
+import { SessionRepository } from '../../domain/ports/session.repository.js';
+import { SessionToken } from '../../domain/session-token.js';
+import { GenerationMatch } from '../../domain/session.js';
+import { SessionRevoker } from '../session-revoker.js';
+import { SessionTokenIssuer } from '../session-token-issuer.js';
 
 /**
  * Closes the session token's session. It is idempotent: a malformed token, one from a session that does not exist or
  * one already closed responds the same, without revealing anything.
  */
 @Injectable()
-export class SignOut implements UseCase<string | undefined, void> {
+export class SignOutUseCase implements UseCase<string | undefined, void> {
   constructor(
     private readonly sessions: SessionRepository,
     private readonly issuer: SessionTokenIssuer,

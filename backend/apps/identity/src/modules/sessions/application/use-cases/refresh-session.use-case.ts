@@ -9,17 +9,17 @@ import {
 import { AuthenticationError } from '@platform/auth';
 import { Clock, TransactionManager, UseCase } from '@platform/kernel';
 import { ShardingError, ShardingErrorCode } from '@platform/sharding';
-import { IdentityDefaults } from '../../../shared/constants/identity-defaults.constants.js';
-import { IdentityError } from '../../../shared/errors/identity.error.js';
-import type { UserRef } from '../../../shared/types/user-ref.type.js';
-import { TenantsFacade } from '../../tenants/index.js';
-import { UsersFacade } from '../../users/index.js';
-import { GenerationMatch, Session } from '../domain/session.js';
-import { SessionRepository } from '../domain/session.repository.js';
-import { IdentitySettings } from '../../../identity.settings.js';
-import { SessionToken } from '../domain/session-token.js';
-import { SessionRevoker } from './session-revoker.js';
-import { SessionTokenIssuer } from './session-token-issuer.js';
+import { IdentityDefaults } from '../../../../shared/constants/identity-defaults.constants.js';
+import { IdentityError } from '../../../../shared/errors/identity.error.js';
+import type { UserRef } from '../../../../shared/types/user-ref.type.js';
+import { TenantsFacade } from '../../../tenants/index.js';
+import { UsersFacade } from '../../../users/index.js';
+import { GenerationMatch, Session } from '../../domain/session.js';
+import { SessionRepository } from '../../domain/ports/session.repository.js';
+import { IdentitySettings } from '../../../../identity.settings.js';
+import { SessionToken } from '../../domain/session-token.js';
+import { SessionRevoker } from '../session-revoker.js';
+import { SessionTokenIssuer } from '../session-token-issuer.js';
 
 /** Result of the refresh transaction: the session token to hand out, or that the token was reused. */
 interface RefreshOutcome {
@@ -36,7 +36,7 @@ interface RefreshOutcome {
  * an unknown token and does not touch the session, and so does a home tenant the directory does not know.
  */
 @Injectable()
-export class RefreshSession implements UseCase<
+export class RefreshSessionUseCase implements UseCase<
   string | undefined,
   SessionTokens
 > {
@@ -77,7 +77,7 @@ export class RefreshSession implements UseCase<
       .catch((error: unknown) => {
         if (
           error instanceof ShardingError &&
-          RefreshSession.UNROUTABLE.includes(error.code)
+          RefreshSessionUseCase.UNROUTABLE.includes(error.code)
         ) {
           return undefined;
         }
