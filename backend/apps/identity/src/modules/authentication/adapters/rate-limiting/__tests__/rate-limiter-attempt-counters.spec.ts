@@ -1,6 +1,6 @@
 import { FixedClock } from '@platform/kernel/test-utils';
 import { InMemoryRateLimiter, StrictRateLimiter } from '@platform/rate-limit';
-import { LockoutRules } from '../../../../shared/constants/lockout.constants.js';
+import { LockoutRules } from '../../../../../shared/constants/lockout.constants.js';
 import { RateLimiterAttemptCounters } from '../rate-limiter-attempt-counters.js';
 
 class CountersHarness {

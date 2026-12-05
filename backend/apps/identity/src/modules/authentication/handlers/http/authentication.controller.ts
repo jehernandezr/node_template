@@ -5,15 +5,15 @@ import {
   type SignInRequest,
   type SignInResponse,
 } from '@contracts/identity';
-import { IdentityResource } from '../../../shared/enums/identity-resource.enum.js';
-import { SessionDelivery } from '../../../shared/sign-in/session-delivery.js';
-import { SignInWithPassword } from '../application/sign-in-with-password.use-case.js';
+import { IdentityResource } from '../../../../shared/enums/identity-resource.enum.js';
+import { SessionDelivery } from '../../../../shared/sign-in/session-delivery.js';
+import { SignInWithPasswordUseCase } from '../../application/use-cases/sign-in-with-password.use-case.js';
 
 /** HTTP route of password sign-in. */
 @Resource(IdentityResource.Authentication)
 export class AuthenticationController {
   constructor(
-    private readonly signInWithPassword: SignInWithPassword,
+    private readonly signInWithPassword: SignInWithPasswordUseCase,
     private readonly delivery: SessionDelivery,
   ) {}
 

@@ -1,11 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import { RateLimitRule, StrictRateLimiter } from '@platform/rate-limit';
-import { LockoutRules } from '../../../shared/constants/lockout.constants.js';
-import { AttemptCounterRule } from '../domain/attempt-counter-rule.enum.js';
+import { LockoutRules } from '../../../../shared/constants/lockout.constants.js';
+import { AttemptCounterRule } from '../../domain/attempt-counter-rule.enum.js';
 import {
   AttemptCounters,
   type AttemptCounts,
-} from '../domain/attempt-counters.js';
+} from '../../domain/ports/attempt-counters.js';
 
 /**
  * `AttemptCounters` over the platform `StrictRateLimiter`: one rule per dimension with its window. The

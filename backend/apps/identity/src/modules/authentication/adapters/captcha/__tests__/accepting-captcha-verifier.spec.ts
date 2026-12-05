@@ -1,5 +1,5 @@
-import { RecordingCaptchaVerifier } from '../../__tests__/utils/index.js';
-import type { CaptchaVerifier } from '../../domain/captcha-verifier.js';
+import { RecordingCaptchaVerifier } from '../../../__tests__/utils/index.js';
+import type { CaptchaVerifier } from '../../../domain/ports/captcha-verifier.js';
 import { AcceptingCaptchaVerifier } from '../accepting-captcha-verifier.js';
 
 const IP = '203.0.113.30';

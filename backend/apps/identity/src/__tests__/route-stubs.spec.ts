@@ -19,7 +19,7 @@ import {
 } from '@platform/http/nest';
 import { AccessController } from '../modules/access/presentation/access.controller.js';
 import { ApiKeysController } from '../modules/api-keys/presentation/api-keys.controller.js';
-import { AuthenticationController } from '../modules/authentication/presentation/authentication.controller.js';
+import { AuthenticationController } from '../modules/authentication/handlers/http/authentication.controller.js';
 import { DevicesController } from '../modules/devices/handlers/http/devices.controller.js';
 import { InvitationsController } from '../modules/invitations/handlers/http/invitations.controller.js';
 import { MfaController } from '../modules/mfa/handlers/http/mfa.controller.js';

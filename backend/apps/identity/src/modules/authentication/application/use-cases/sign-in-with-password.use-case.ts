@@ -11,28 +11,28 @@ import {
 } from '@contracts/identity';
 import { Clock, IdGenerator } from '@platform/kernel';
 import { RequestContextStore } from '@platform/observability';
-import { IdentitySettings } from '../../../identity.settings.js';
-import { DeploymentRegion } from '../../../shared/sign-in/deployment-region.js';
-import { PendingPurpose } from '../../../shared/enums/pending-purpose.enum.js';
-import { IdentityError } from '../../../shared/errors/identity.error.js';
-import { SignInResponses } from '../../../shared/utils/sign-in-responses.js';
-import type { ClientInfo } from '../../../shared/types/client-info.type.js';
-import type { UserRef } from '../../../shared/types/user-ref.type.js';
-import { AccessFacade } from '../../access/index.js';
-import { SecurityAlerts } from '../../alerts/index.js';
-import { DevicesFacade, type DeviceProof } from '../../devices/index.js';
-import { MfaFacade } from '../../mfa/index.js';
-import { PasswordsFacade } from '../../passwords/index.js';
-import { SessionsFacade } from '../../sessions/index.js';
-import { UsersFacade, type UserSnapshot } from '../../users/index.js';
-import { MfaRequirementPolicy } from '../domain/mfa-requirement-policy.js';
-import { LockoutKeys } from './lockout-keys.js';
-import { LoginLockout } from './login-lockout.js';
+import { IdentitySettings } from '../../../../identity.settings.js';
+import { DeploymentRegion } from '../../../../shared/sign-in/deployment-region.js';
+import { PendingPurpose } from '../../../../shared/enums/pending-purpose.enum.js';
+import { IdentityError } from '../../../../shared/errors/identity.error.js';
+import { SignInResponses } from '../../../../shared/utils/sign-in-responses.js';
+import type { ClientInfo } from '../../../../shared/types/client-info.type.js';
+import type { UserRef } from '../../../../shared/types/user-ref.type.js';
+import { AccessFacade } from '../../../access/index.js';
+import { SecurityAlerts } from '../../../alerts/index.js';
+import { DevicesFacade, type DeviceProof } from '../../../devices/index.js';
+import { MfaFacade } from '../../../mfa/index.js';
+import { PasswordsFacade } from '../../../passwords/index.js';
+import { SessionsFacade } from '../../../sessions/index.js';
+import { UsersFacade, type UserSnapshot } from '../../../users/index.js';
+import { MfaRequirementPolicy } from '../../domain/mfa-requirement-policy.js';
+import { LockoutKeys } from '../lockout-keys.js';
+import { LoginLockout } from '../login-lockout.js';
 import {
   LoginAttemptReason,
   LoginAttemptResult,
-} from '../domain/login-attempt.js';
-import { LoginAttemptRepository } from '../domain/login-attempt.repository.js';
+} from '../../domain/login-attempt.js';
+import { LoginAttemptRepository } from '../../domain/ports/login-attempt.repository.js';
 
 /** Sign-in with email and password from a client. */
 export interface SignInCommand {
@@ -48,7 +48,7 @@ export interface SignInCommand {
  * the user and the shard of the attempt still differ, so their timing is not guaranteed to match.
  */
 @Injectable()
-export class SignInWithPassword {
+export class SignInWithPasswordUseCase {
   private readonly mfaPolicy = new MfaRequirementPolicy();
 
   constructor(
@@ -88,7 +88,8 @@ export class SignInWithPassword {
       );
     }
     const user = await this.users.findByEmail(request.email);
-    const ref = user === undefined ? undefined : SignInWithPassword.refOf(user);
+    const ref =
+      user === undefined ? undefined : SignInWithPasswordUseCase.refOf(user);
     if (!(await this.passwords.verify(ref, request.password))) {
       await this.fail(ref, account, client);
     }
@@ -100,7 +101,7 @@ export class SignInWithPassword {
     await this.record(ref, client, LoginAttemptResult.Succeeded);
     return this.continueWith(
       ref,
-      SignInWithPassword.proofOf(request),
+      SignInWithPasswordUseCase.proofOf(request),
       client,
       account,
     );

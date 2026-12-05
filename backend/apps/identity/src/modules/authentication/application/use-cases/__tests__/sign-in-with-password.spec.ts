@@ -20,26 +20,26 @@ import {
   DeviceKey,
   InMemoryEphemeralStore,
   StaticAppConfig,
-} from '../../../../__tests__/utils/index.js';
-import { IdentitySettings } from '../../../../identity.settings.js';
-import { LockoutRules } from '../../../../shared/constants/lockout.constants.js';
-import { DeploymentRegion } from '../../../../shared/sign-in/deployment-region.js';
-import { InMemoryAccessFacade } from '../../../access/__tests__/utils/index.js';
-import { InMemorySecurityAlerts } from '../../../alerts/__tests__/utils/index.js';
-import { InMemoryDevicesFacade } from '../../../devices/__tests__/utils/index.js';
-import { InMemoryMfaFacade } from '../../../mfa/__tests__/utils/index.js';
-import { InMemoryPasswordsFacade } from '../../../passwords/__tests__/utils/index.js';
-import { InMemorySessionsFacade } from '../../../sessions/__tests__/utils/index.js';
-import { InMemoryUsersFacade } from '../../../users/__tests__/utils/index.js';
+} from '../../../../../__tests__/utils/index.js';
+import { IdentitySettings } from '../../../../../identity.settings.js';
+import { LockoutRules } from '../../../../../shared/constants/lockout.constants.js';
+import { DeploymentRegion } from '../../../../../shared/sign-in/deployment-region.js';
+import { InMemoryAccessFacade } from '../../../../access/__tests__/utils/index.js';
+import { InMemorySecurityAlerts } from '../../../../alerts/__tests__/utils/index.js';
+import { InMemoryDevicesFacade } from '../../../../devices/__tests__/utils/index.js';
+import { InMemoryMfaFacade } from '../../../../mfa/__tests__/utils/index.js';
+import { InMemoryPasswordsFacade } from '../../../../passwords/__tests__/utils/index.js';
+import { InMemorySessionsFacade } from '../../../../sessions/__tests__/utils/index.js';
+import { InMemoryUsersFacade } from '../../../../users/__tests__/utils/index.js';
 import {
   InMemoryLoginAttempts,
   TestLoginLockout,
-} from '../../__tests__/utils/index.js';
+} from '../../../__tests__/utils/index.js';
 import {
   LoginAttemptReason,
   LoginAttemptResult,
-} from '../../domain/login-attempt.js';
-import { SignInWithPassword } from '../sign-in-with-password.use-case.js';
+} from '../../../domain/login-attempt.js';
+import { SignInWithPasswordUseCase } from '../sign-in-with-password.use-case.js';
 
 const ANA = {
   userId: '01941f29-7c00-7000-8000-000000000021',
@@ -75,7 +75,7 @@ class SignInHarness {
       IDENTITY_REGION: 'us-east-1',
     }),
   );
-  readonly signIn = new SignInWithPassword(
+  readonly signIn = new SignInWithPasswordUseCase(
     this.users,
     this.passwords,
     this.devices,

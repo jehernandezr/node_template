@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import type { UseCase } from '@platform/kernel';
-import type { UserRef } from '../../../shared/types/user-ref.type.js';
-import { UsersFacade } from '../../users/index.js';
-import { LockoutKeys } from './lockout-keys.js';
-import { LoginLockout } from './login-lockout.js';
+import type { UserRef } from '../../../../shared/types/user-ref.type.js';
+import { UsersFacade } from '../../../users/index.js';
+import { LockoutKeys } from '../lockout-keys.js';
+import { LoginLockout } from '../login-lockout.js';
 
 /**
  * Unlocks an account: removes the lockout of all its origins, protected mode and its counted failures.
@@ -11,7 +11,7 @@ import { LoginLockout } from './login-lockout.js';
  * the account. Repeating it is harmless.
  */
 @Injectable()
-export class UnlockAccount implements UseCase<UserRef, void> {
+export class UnlockAccountUseCase implements UseCase<UserRef, void> {
   constructor(
     private readonly users: UsersFacade,
     private readonly lockout: LoginLockout,

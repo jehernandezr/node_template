@@ -3,7 +3,7 @@ import { AcrossShards } from '@platform/persistence';
 import {
   LoginAttemptRetention,
   type LoginAttemptRetentionReport,
-} from '../../domain/login-attempt-retention.js';
+} from '../../domain/ports/login-attempt-retention.js';
 import { LoginAttemptPartitions } from './login-attempt-partitions.js';
 
 /** Walks the service shards and maintains the `login_attempts` partitions on each one. */

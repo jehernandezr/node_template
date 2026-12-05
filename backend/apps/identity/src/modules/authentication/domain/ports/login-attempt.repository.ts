@@ -1,4 +1,4 @@
-import type { LoginAttempt } from './login-attempt.js';
+import type { LoginAttempt } from '../login-attempt.js';
 
 /** Log of sign-in attempts, in the user shard. */
 export abstract class LoginAttemptRepository {

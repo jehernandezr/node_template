@@ -26,7 +26,7 @@ import { ApiKeysController } from './api-keys.controller.js';
 import { ApiKeysInternalOperations } from './api-keys.internal-operations.js';
 
 import { AccessCoreModule } from '../../access/module.js';
-import { AuthenticationModule } from '../../authentication/module.js';
+import { AuthenticationModule } from '../../authentication/authentication.module.js';
 import { TenantsCoreModule } from '../../tenants/module.js';
 
 /**

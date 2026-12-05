@@ -1,9 +1,9 @@
 import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
-import { InMemoryEphemeralStore } from '../../../../__tests__/utils/index.js';
-import { LockoutRules } from '../../../../shared/constants/lockout.constants.js';
-import { InMemoryUsersFacade } from '../../../users/__tests__/utils/index.js';
-import { TestLoginLockout } from '../../__tests__/utils/index.js';
-import { UnlockAccount } from '../unlock-account.use-case.js';
+import { InMemoryEphemeralStore } from '../../../../../__tests__/utils/index.js';
+import { LockoutRules } from '../../../../../shared/constants/lockout.constants.js';
+import { InMemoryUsersFacade } from '../../../../users/__tests__/utils/index.js';
+import { TestLoginLockout } from '../../../__tests__/utils/index.js';
+import { UnlockAccountUseCase } from '../unlock-account.use-case.js';
 
 const IP = '203.0.113.20';
 const HOME = '01941f29-7c00-7000-8000-000000000031';
@@ -32,7 +32,7 @@ describe('UnlockAccount', () => {
       await lockout.recordFailure(account, IP);
     }
 
-    await new UnlockAccount(users, lockout, keys).execute(user);
+    await new UnlockAccountUseCase(users, lockout, keys).execute(user);
 
     await expect(lockout.remainingLockMs(account, IP)).resolves.toBeUndefined();
   });

@@ -9,7 +9,7 @@ import { LoggerPort } from '@platform/observability';
 import { ShardScopes } from '@platform/persistence';
 import { StrictRateLimiter } from '@platform/rate-limit';
 import { SecurityAlerts } from '../modules/alerts/index.js';
-import { AttemptCounters } from '../modules/authentication/domain/attempt-counters.js';
+import { AttemptCounters } from '../modules/authentication/domain/ports/attempt-counters.js';
 import { ChallengeVerifier } from '../modules/mfa/application/challenge-verifier.js';
 import { UserFailureCap } from '../modules/mfa/application/user-failure-cap.js';
 import { MfaMethodCatalog } from '../modules/mfa/application/mfa-method-catalog.js';
