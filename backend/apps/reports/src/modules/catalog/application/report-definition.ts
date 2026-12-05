@@ -23,12 +23,11 @@ export abstract class ReportDefinition {
     Object.values(ReportGranularity);
 
   /**
-   * Computes the rows of the report for a tenant.
-   * @param tenantId Tenant the report is about.
+   * Computes the rows of the report for the tenant of the request context.
    * @param params Range and bucket of the report.
    * @returns The rows, header first.
    */
-  abstract rows(tenantId: string, params: ReportParams): Promise<ReportRow[]>;
+  abstract rows(params: ReportParams): Promise<ReportRow[]>;
 
   /**
    * Describes the report for the catalog.

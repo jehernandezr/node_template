@@ -22,11 +22,8 @@ export class TasksActivityReport extends ReportDefinition {
     super();
   }
 
-  override async rows(
-    tenantId: string,
-    params: ReportParams,
-  ): Promise<ReportRow[]> {
-    const points = await this.projections.taskActivity(tenantId, params);
+  override async rows(params: ReportParams): Promise<ReportRow[]> {
+    const points = await this.projections.taskActivity(params);
     return points.map((point) => ({
       cells: [point.period, String(point.created), String(point.completed)],
     }));

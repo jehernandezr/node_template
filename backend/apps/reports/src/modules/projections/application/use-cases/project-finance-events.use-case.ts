@@ -1,4 +1,3 @@
-import { ShardScopes } from '@platform/persistence';
 import { Injectable } from '@nestjs/common';
 import {
   InvoiceStatus,
@@ -20,7 +19,6 @@ import { InvoiceProgress } from '../../domain/invoice-progress.js';
 export class ProjectFinanceEventsUseCase {
   constructor(
     private readonly projection: FinanceProjection,
-    private readonly shard: ShardScopes,
     private readonly transactions: TransactionManager,
   ) {}
 
@@ -74,15 +72,13 @@ export class ProjectFinanceEventsUseCase {
    * @param event `NotificationCreated` payload.
    */
   notificationCreated(event: NotificationCreatedPayload): Promise<void> {
-    return this.shard.inTenantShard(event.tenantId, () =>
-      this.transactions.runInTransaction(() =>
-        this.projection.applyDelivery({
-          notificationId: event.notificationId,
-          type: event.type,
-          channels: event.channels,
-          createdAt: new Date(event.createdAt),
-        }),
-      ),
+    return this.transactions.runInTransaction(() =>
+      this.projection.applyDelivery({
+        notificationId: event.notificationId,
+        type: event.type,
+        channels: event.channels,
+        createdAt: new Date(event.createdAt),
+      }),
     );
   }
 
@@ -90,13 +86,11 @@ export class ProjectFinanceEventsUseCase {
     tenantId: string,
     change: Omit<InvoiceProjectionChange, 'progress'>,
   ): Promise<void> {
-    return this.shard.inTenantShard(tenantId, () =>
-      this.transactions.runInTransaction(() =>
-        this.projection.applyInvoice({
-          ...change,
-          progress: InvoiceProgress.rankOf(change.status),
-        }),
-      ),
+    return this.transactions.runInTransaction(() =>
+      this.projection.applyInvoice({
+        ...change,
+        progress: InvoiceProgress.rankOf(change.status),
+      }),
     );
   }
 }

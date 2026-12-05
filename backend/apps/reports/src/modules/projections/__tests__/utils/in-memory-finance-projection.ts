@@ -1,4 +1,4 @@
-import type { ShardScope } from '@platform/persistence';
+import type { TenantTestContext } from '@platform/persistence/test-utils';
 import {
   FinanceProjection,
   type DeliveryProjectionChange,
@@ -22,7 +22,7 @@ export class InMemoryFinanceProjection extends FinanceProjection {
   private readonly invoiceRows = new Map<string, ProjectedInvoice>();
   readonly deliveryRows: DeliveryProjectionChange[] = [];
 
-  constructor(private readonly scope: ShardScope) {
+  constructor(private readonly tenant: TenantTestContext) {
     super();
   }
 
@@ -74,10 +74,6 @@ export class InMemoryFinanceProjection extends FinanceProjection {
   }
 
   private tenantId(): string {
-    const tenantId = this.scope.current()?.tenantId;
-    if (tenantId === undefined) {
-      throw new Error('the projection is only used inside a tenant scope');
-    }
-    return tenantId;
+    return this.tenant.tenantId();
   }
 }

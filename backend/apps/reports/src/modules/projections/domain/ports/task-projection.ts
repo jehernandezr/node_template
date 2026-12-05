@@ -17,7 +17,7 @@ export interface TaskProjectionChange {
   readonly removedAt?: Date;
 }
 
-/** Projection of the tasks of the tenant of the open `ShardScope`. */
+/** Projection of the tasks of the tenant of the request context. */
 export abstract class TaskProjection {
   /**
    * Applies the change without going backwards: an old message that arrives late does not overwrite a newer version.

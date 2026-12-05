@@ -4,7 +4,7 @@ export enum BackfillSource {
   Invoices = 'invoices',
 }
 
-/** How far a projection of the tenant of the open `ShardScope` has been backfilled. */
+/** How far a projection of the tenant of the request context has been backfilled. */
 export interface Backfill {
   readonly cursor?: string;
   readonly completed: boolean;

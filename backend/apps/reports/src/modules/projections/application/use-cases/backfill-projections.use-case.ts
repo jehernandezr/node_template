@@ -1,4 +1,4 @@
-import { ShardScopes } from '@platform/persistence';
+import { TenantFanOut } from '@platform/persistence';
 import { Injectable } from '@nestjs/common';
 import { TransactionManager, type JobContext } from '@platform/kernel';
 import { LoggerPort } from '@platform/observability';
@@ -35,7 +35,7 @@ export class BackfillProjectionsUseCase {
     private readonly tasks: TaskProjection,
     private readonly finance: FinanceProjection,
     private readonly progress: BackfillProgress,
-    private readonly shard: ShardScopes,
+    private readonly fanOut: TenantFanOut,
     private readonly transactions: TransactionManager,
     private readonly logger: LoggerPort,
   ) {}
@@ -46,21 +46,25 @@ export class BackfillProjectionsUseCase {
    *   reported to it.
    */
   async execute(context?: JobContext): Promise<void> {
-    for (const tenantId of await this.tenants.active()) {
-      context?.signal.throwIfAborted();
-      await this.backfill(
-        tenantId,
-        BackfillSource.Tasks,
-        (cursor) => this.copyTasks(tenantId, cursor),
-        context,
-      );
-      await this.backfill(
-        tenantId,
-        BackfillSource.Invoices,
-        (cursor) => this.copyInvoices(tenantId, cursor),
-        context,
-      );
-    }
+    await this.fanOut.each(
+      await this.tenants.active(),
+      (tenantId) => tenantId,
+      async (tenantId) => {
+        await this.backfill(
+          tenantId,
+          BackfillSource.Tasks,
+          (cursor) => this.copyTasks(tenantId, cursor),
+          context,
+        );
+        await this.backfill(
+          tenantId,
+          BackfillSource.Invoices,
+          (cursor) => this.copyInvoices(tenantId, cursor),
+          context,
+        );
+      },
+      context,
+    );
   }
 
   private async backfill(
@@ -70,16 +74,14 @@ export class BackfillProjectionsUseCase {
     context?: JobContext,
   ): Promise<void> {
     try {
-      await this.shard.inTenantShard(tenantId, async () => {
-        let backfill = await this.progress.find(source);
-        for (
-          let page = 0;
-          page < ReportsDefaults.backfillPagesPerRun && !backfill.completed;
-          page += 1
-        ) {
-          backfill = await copyPage(backfill.cursor);
-        }
-      });
+      let backfill = await this.progress.find(source);
+      for (
+        let page = 0;
+        page < ReportsDefaults.backfillPagesPerRun && !backfill.completed;
+        page += 1
+      ) {
+        backfill = await copyPage(backfill.cursor);
+      }
     } catch (error) {
       this.logger.error('projection not backfilled', {
         tenantId,

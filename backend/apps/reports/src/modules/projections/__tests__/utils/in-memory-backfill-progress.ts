@@ -1,4 +1,4 @@
-import type { ShardScope } from '@platform/persistence';
+import type { TenantTestContext } from '@platform/persistence/test-utils';
 import {
   BackfillProgress,
   type Backfill,
@@ -6,11 +6,11 @@ import {
 } from '../../domain/ports/backfill-progress.js';
 import { ReportTenants } from '../../domain/ports/report-tenants.js';
 
-/** In-memory `BackfillProgress` of the tenant in scope, one cursor per source. */
+/** In-memory `BackfillProgress` of the tenant in the request context, one cursor per source. */
 export class InMemoryBackfillProgress extends BackfillProgress {
   private readonly saved = new Map<string, Backfill>();
 
-  constructor(private readonly scope: ShardScope) {
+  constructor(private readonly tenant: TenantTestContext) {
     super();
   }
 
@@ -26,7 +26,7 @@ export class InMemoryBackfillProgress extends BackfillProgress {
   }
 
   private keyOf(source: BackfillSource): string {
-    return `${this.scope.current()?.tenantId ?? ''}:${source}`;
+    return `${this.tenant.tenantId()}:${source}`;
   }
 }
 

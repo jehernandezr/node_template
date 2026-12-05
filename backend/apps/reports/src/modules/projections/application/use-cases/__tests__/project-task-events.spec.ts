@@ -1,6 +1,9 @@
 import { TaskField, TaskStatus } from '@contracts/tasks';
-import { InMemoryTransactionManager } from '@platform/messaging/test-utils';
-import { UnroutedShardScopes } from '@platform/persistence/test-utils';
+import {
+  InMemoryTransactionManager,
+  SilentLogger,
+} from '@platform/messaging/test-utils';
+import { TenantTestContext } from '@platform/persistence/test-utils';
 import { InMemoryTaskProjection } from '../../../__tests__/utils/index.js';
 import { ProjectTaskEventsUseCase } from '../project-task-events.use-case.js';
 
@@ -14,12 +17,13 @@ const ACTOR = {
 const NOVEMBER = { from: '2026-11-01', to: '2026-11-30' };
 
 class TaskEventsHarness {
-  private readonly unrouted = new UnroutedShardScopes();
-  readonly projection = new InMemoryTaskProjection(this.unrouted.scope);
-  readonly events = new ProjectTaskEventsUseCase(
-    this.projection,
-    this.unrouted.scopes,
-    new InMemoryTransactionManager(),
+  private readonly tenant = new TenantTestContext(new SilentLogger());
+  readonly projection = new InMemoryTaskProjection(this.tenant);
+  readonly events = this.tenant.delivered(
+    new ProjectTaskEventsUseCase(
+      this.projection,
+      new InMemoryTransactionManager(),
+    ),
   );
 
   created(version = 1, tenantId = TENANT): Promise<void> {
@@ -57,7 +61,7 @@ class TaskEventsHarness {
   }
 
   countsOfNovember() {
-    return this.unrouted.scopes.inTenantShard(TENANT, () =>
+    return this.tenant.run(TENANT, () =>
       this.projection.statusCounts(NOVEMBER),
     );
   }

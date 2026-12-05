@@ -48,45 +48,30 @@ export class RunsController {
   /**
    * Lists the runs of the actor's tenant.
    * @param input Cursor and page size.
-   * @param actor Signed-in actor.
    * @returns One page of runs.
    */
   @Endpoint(ListRunsRoute)
-  list(
-    @Input() input: ListReportRunsRequest,
-    @CurrentActor() actor: Actor | undefined,
-  ): Promise<ReportRunPage> {
-    return this.listRuns.execute(ActingMember.of(actor).tenantId, input);
+  list(@Input() input: ListReportRunsRequest): Promise<ReportRunPage> {
+    return this.listRuns.execute(input);
   }
 
   /**
    * Reads one run.
    * @param input Run id.
-   * @param actor Signed-in actor.
    * @returns The run detail.
    */
   @Endpoint(GetRunRoute)
-  get(
-    @Input() input: GetReportRunRequest,
-    @CurrentActor() actor: Actor | undefined,
-  ): Promise<ReportRunDetail> {
-    return this.getRun.execute(ActingMember.of(actor).tenantId, input.runId);
+  get(@Input() input: GetReportRunRequest): Promise<ReportRunDetail> {
+    return this.getRun.execute(input.runId);
   }
 
   /**
    * Downloads the file of a ready run.
    * @param input Run id.
-   * @param actor Signed-in actor.
    * @returns The file.
    */
   @Endpoint(DownloadRunRoute)
-  download(
-    @Input() input: DownloadReportRunRequest,
-    @CurrentActor() actor: Actor | undefined,
-  ): Promise<ReportDownload> {
-    return this.downloadRun.execute(
-      ActingMember.of(actor).tenantId,
-      input.runId,
-    );
+  download(@Input() input: DownloadReportRunRequest): Promise<ReportDownload> {
+    return this.downloadRun.execute(input.runId);
   }
 }

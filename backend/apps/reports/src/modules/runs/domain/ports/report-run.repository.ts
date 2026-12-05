@@ -9,7 +9,7 @@ export interface ReportRunPageRequest {
   readonly limit: number;
 }
 
-/** Report runs of the tenant of the open `ShardScope`. */
+/** Report runs of the tenant of the request context. */
 export abstract class ReportRunRepository {
   /**
    * Stores a new run.

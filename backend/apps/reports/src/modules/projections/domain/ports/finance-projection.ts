@@ -28,7 +28,7 @@ export interface DeliveryProjectionChange {
   readonly createdAt: Date;
 }
 
-/** Invoice and delivery projections of the tenant of the open `ShardScope`. */
+/** Invoice and delivery projections of the tenant of the request context. */
 export abstract class FinanceProjection {
   /**
    * Applies an invoice change without going backwards.

@@ -45,10 +45,10 @@ describe('run queries', () => {
       );
     }
 
-    const first = await harness.listRuns().execute(TENANT, { limit: 2 });
+    const first = await harness.listRuns().execute({ limit: 2 });
     const second = await harness
       .listRuns()
-      .execute(TENANT, { limit: 2, after: first.nextCursor ?? undefined });
+      .execute({ limit: 2, after: first.nextCursor ?? undefined });
 
     expect(first.items.map((item) => item.id)).toEqual([
       created[2],
@@ -66,7 +66,7 @@ describe('run queries', () => {
 
     const page = await harness
       .listRuns()
-      .execute(TENANT, { status: ReportRunStatus.Ready });
+      .execute({ status: ReportRunStatus.Ready });
 
     expect(page.items.map((item) => item.id)).toEqual([done]);
   });
@@ -78,8 +78,8 @@ describe('run queries', () => {
       .create()
       .execute(harness.member, request());
 
-    const detail = await harness.getRun().execute(TENANT, done);
-    const pending = await harness.getRun().execute(TENANT, queued);
+    const detail = await harness.getRun().execute(done);
+    const pending = await harness.getRun().execute(queued);
 
     expect(detail).toMatchObject({ status: ReportRunStatus.Ready });
     expect(detail.result?.rows).toEqual([{ cells: ['done', '3'] }]);
@@ -91,7 +91,7 @@ describe('run queries', () => {
     const harness = new RunsHarness();
     const runId = await ready(harness, ReportFormat.Csv);
 
-    const file = await harness.downloadRun().execute(TENANT, runId);
+    const file = await harness.downloadRun().execute(runId);
 
     expect(file.fileName).toBe(
       `${ReportType.TasksByStatus}-2026-11-01-2026-11-15.csv`,
@@ -104,9 +104,7 @@ describe('run queries', () => {
     const harness = new RunsHarness();
     const { runId } = await harness.create().execute(harness.member, request());
 
-    await expect(
-      harness.downloadRun().execute(TENANT, runId),
-    ).rejects.toMatchObject({
+    await expect(harness.downloadRun().execute(runId)).rejects.toMatchObject({
       code: ReportsErrorCode.RunNotReady,
     });
   });
@@ -116,9 +114,7 @@ describe('run queries', () => {
     const runId = await ready(harness);
     harness.clock.advance(8 * DurationMs.Day);
 
-    await expect(
-      harness.downloadRun().execute(TENANT, runId),
-    ).rejects.toMatchObject({
+    await expect(harness.downloadRun().execute(runId)).rejects.toMatchObject({
       code: ReportsErrorCode.RunExpired,
     });
   });
@@ -128,9 +124,7 @@ describe('run queries', () => {
     const runId = await ready(harness);
     await harness.results.discard(runId);
 
-    await expect(
-      harness.downloadRun().execute(TENANT, runId),
-    ).rejects.toMatchObject({
+    await expect(harness.downloadRun().execute(runId)).rejects.toMatchObject({
       code: ReportsErrorCode.RunNotReady,
     });
   });
@@ -138,9 +132,7 @@ describe('run queries', () => {
   it('reports a run the tenant does not have', async () => {
     const harness = new RunsHarness();
 
-    await expect(
-      harness.getRun().execute(TENANT, UNKNOWN),
-    ).rejects.toMatchObject({
+    await expect(harness.getRun().execute(UNKNOWN)).rejects.toMatchObject({
       code: ReportsErrorCode.RunNotFound,
     });
   });

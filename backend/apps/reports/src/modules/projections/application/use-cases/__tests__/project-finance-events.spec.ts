@@ -3,8 +3,11 @@ import {
   NotificationChannel,
   NotificationType,
 } from '@contracts/notifications';
-import { InMemoryTransactionManager } from '@platform/messaging/test-utils';
-import { UnroutedShardScopes } from '@platform/persistence/test-utils';
+import {
+  InMemoryTransactionManager,
+  SilentLogger,
+} from '@platform/messaging/test-utils';
+import { TenantTestContext } from '@platform/persistence/test-utils';
 import { InMemoryFinanceProjection } from '../../../__tests__/utils/index.js';
 import { ProjectFinanceEventsUseCase } from '../project-finance-events.use-case.js';
 
@@ -13,12 +16,13 @@ const INVOICE = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9d01';
 const TOTAL = { amountMinor: 189_000, currency: Currency.Cop };
 
 class FinanceEventsHarness {
-  private readonly unrouted = new UnroutedShardScopes();
-  readonly projection = new InMemoryFinanceProjection(this.unrouted.scope);
-  readonly events = new ProjectFinanceEventsUseCase(
-    this.projection,
-    this.unrouted.scopes,
-    new InMemoryTransactionManager(),
+  private readonly tenant = new TenantTestContext(new SilentLogger());
+  readonly projection = new InMemoryFinanceProjection(this.tenant);
+  readonly events = this.tenant.delivered(
+    new ProjectFinanceEventsUseCase(
+      this.projection,
+      new InMemoryTransactionManager(),
+    ),
   );
 
   issued(): Promise<void> {

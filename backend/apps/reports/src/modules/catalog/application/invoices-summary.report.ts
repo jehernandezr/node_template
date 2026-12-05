@@ -29,11 +29,8 @@ export class InvoicesSummaryReport extends ReportDefinition {
     super();
   }
 
-  override async rows(
-    tenantId: string,
-    params: ReportParams,
-  ): Promise<ReportRow[]> {
-    const points = await this.projections.invoiceSummary(tenantId, params);
+  override async rows(params: ReportParams): Promise<ReportRow[]> {
+    const points = await this.projections.invoiceSummary(params);
     return points.map((point) => ({
       cells: [
         point.period,

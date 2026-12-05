@@ -100,6 +100,31 @@ describe('TenantFanOut', () => {
     });
   });
 
+  describe('when an item fails with a failure description', () => {
+    it('logs the given message with the details of the item', async () => {
+      const harness = new FanOutHarness();
+
+      await harness.fanOut.each(
+        items,
+        (item) => item.tenantId,
+        () => Promise.reject(new Error('broke')),
+        harness.job(),
+        { message: 'item not done', detailsOf: (item) => ({ id: item.id }) },
+      );
+
+      expect(harness.logger.errors).toEqual([
+        expect.objectContaining({
+          message: 'item not done',
+          fields: expect.objectContaining({ tenantId: TENANT_A, id: 'a-1' }),
+        }),
+        expect.objectContaining({
+          message: 'item not done',
+          fields: expect.objectContaining({ tenantId: TENANT_B, id: 'b-1' }),
+        }),
+      ]);
+    });
+  });
+
   describe('when the run is aborted', () => {
     it('stops before the next item with the abort reason', async () => {
       const harness = new FanOutHarness();

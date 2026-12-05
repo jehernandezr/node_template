@@ -8,7 +8,7 @@ import {
   InMemoryTransactionManager,
   SilentLogger,
 } from '@platform/messaging/test-utils';
-import { UnroutedShardScopes } from '@platform/persistence/test-utils';
+import { TenantTestContext } from '@platform/persistence/test-utils';
 import { ReportsDefaults } from '../../../../../shared/constants/reports-defaults.constants.js';
 import {
   InMemoryBackfillProgress,
@@ -58,21 +58,17 @@ const invoice = (overrides: Partial<InvoiceChange> = {}): InvoiceChange => ({
 });
 
 class BackfillHarness {
-  private readonly unrouted = new UnroutedShardScopes();
+  private readonly tenant = new TenantTestContext(new SilentLogger());
   private readonly transactions = new InMemoryTransactionManager();
   readonly taskHistory = new PagedTaskHistory();
   readonly invoiceHistory = new PagedInvoiceHistory();
-  readonly tasks = new InMemoryTaskProjection(this.unrouted.scope);
-  readonly finance = new InMemoryFinanceProjection(this.unrouted.scope);
-  readonly taskEvents = new ProjectTaskEventsUseCase(
-    this.tasks,
-    this.unrouted.scopes,
-    this.transactions,
+  readonly tasks = new InMemoryTaskProjection(this.tenant);
+  readonly finance = new InMemoryFinanceProjection(this.tenant);
+  readonly taskEvents = this.tenant.delivered(
+    new ProjectTaskEventsUseCase(this.tasks, this.transactions),
   );
-  readonly financeEvents = new ProjectFinanceEventsUseCase(
-    this.finance,
-    this.unrouted.scopes,
-    this.transactions,
+  readonly financeEvents = this.tenant.delivered(
+    new ProjectFinanceEventsUseCase(this.finance, this.transactions),
   );
   readonly backfill = new BackfillProjectionsUseCase(
     new ListedTenants([ACME, GLOBEX]),
@@ -80,8 +76,8 @@ class BackfillHarness {
     this.invoiceHistory,
     this.tasks,
     this.finance,
-    new InMemoryBackfillProgress(this.unrouted.scope),
-    this.unrouted.scopes,
+    new InMemoryBackfillProgress(this.tenant),
+    this.tenant.fanOut,
     this.transactions,
     new SilentLogger(),
   );
