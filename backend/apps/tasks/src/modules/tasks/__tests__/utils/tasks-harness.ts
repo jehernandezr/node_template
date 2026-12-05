@@ -6,12 +6,12 @@ import {
   RecordingMessageBus,
 } from '@platform/messaging/test-utils';
 import { UnroutedShardScopes } from '@platform/persistence/test-utils';
-import { CreateTask } from '../../application/create-task.use-case.js';
-import { DeleteTask } from '../../application/delete-task.use-case.js';
-import { GetTask } from '../../application/get-task.query.js';
-import { ListTaskChanges } from '../../application/list-task-changes.query.js';
-import { ListTasks } from '../../application/list-tasks.query.js';
-import { UpdateTask } from '../../application/update-task.use-case.js';
+import { CreateTaskUseCase } from '../../application/use-cases/create-task.use-case.js';
+import { DeleteTaskUseCase } from '../../application/use-cases/delete-task.use-case.js';
+import { GetTaskQuery } from '../../application/queries/get-task.query.js';
+import { ListTaskChangesQuery } from '../../application/queries/list-task-changes.query.js';
+import { ListTasksQuery } from '../../application/queries/list-tasks.query.js';
+import { UpdateTaskUseCase } from '../../application/use-cases/update-task.use-case.js';
 import { TaskCursors } from '../../application/task-cursors.js';
 import { InMemoryTaskRepository } from './in-memory-task.repository.js';
 import { InMemoryTaskSearch } from './in-memory-task-search.js';
@@ -39,7 +39,7 @@ export class TasksHarness {
   readonly search = new InMemoryTaskSearch(this.tasks);
   private readonly ids = new SequentialIdGenerator();
 
-  readonly create = new CreateTask(
+  readonly create = new CreateTaskUseCase(
     this.tasks,
     this.search,
     this.bus,
@@ -48,7 +48,7 @@ export class TasksHarness {
     this.ids,
     this.clock,
   );
-  readonly update = new UpdateTask(
+  readonly update = new UpdateTaskUseCase(
     this.tasks,
     this.search,
     this.bus,
@@ -56,7 +56,7 @@ export class TasksHarness {
     this.transactions,
     this.clock,
   );
-  readonly remove = new DeleteTask(
+  readonly remove = new DeleteTaskUseCase(
     this.tasks,
     this.search,
     this.bus,
@@ -64,19 +64,23 @@ export class TasksHarness {
     this.transactions,
     this.clock,
   );
-  readonly get = new GetTask(this.tasks, this.shard);
+  readonly get = new GetTaskQuery(this.tasks, this.shard);
   private readonly codec = new CursorCodec();
   private readonly cursors = new TaskCursors(
     new IdCursor(this.codec),
     this.codec,
   );
-  readonly list = new ListTasks(
+  readonly list = new ListTasksQuery(
     this.tasks,
     this.search,
     this.shard,
     this.cursors,
   );
-  readonly changes = new ListTaskChanges(this.tasks, this.shard, this.cursors);
+  readonly changes = new ListTaskChangesQuery(
+    this.tasks,
+    this.shard,
+    this.cursors,
+  );
 
   /** Creates a task by Ana in the main tenant. */
   aTask(title = 'Prepare the meeting', description = 'With the client') {
