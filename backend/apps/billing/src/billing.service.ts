@@ -15,6 +15,7 @@ import { PlansModule } from './modules/plans/plans.module.js';
 import { SubscriptionsModule } from './modules/subscriptions/subscriptions.module.js';
 import { UsageModule } from './modules/usage/usage.module.js';
 import { BILLING_ERROR_CATALOGS } from './shared/constants/billing-error-catalogs.constants.js';
+// generated:modules:imports
 
 /** Billing definition consumed by `ServiceBootstrap`, `ServiceMigrator` and the tests. */
 export const billingService: ServiceDefinition<BillingConfig> = {
@@ -32,6 +33,7 @@ export const billingService: ServiceDefinition<BillingConfig> = {
         ...UsageModule.shardMigrations,
         ...InvoicesModule.shardMigrations,
         ...PaymentsModule.shardMigrations,
+        // generated:modules
       ],
     },
   },

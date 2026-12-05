@@ -1,7 +1,7 @@
 import {
   billingService,
   CloseInvoicePeriodsJob,
-  SeedPlans,
+  SeedPlansUseCase,
 } from '@apps/billing/test-utils';
 import {
   Eventually,
@@ -70,7 +70,7 @@ export class PlatformApp {
       await this.boot(service, databases[service], environment);
     }
     await this.node(PlatformService.Identity).get(SeedRegionTenants).execute();
-    await this.node(PlatformService.Billing).get(SeedPlans).execute();
+    await this.node(PlatformService.Billing).get(SeedPlansUseCase).execute();
   }
 
   /** Closes everything it managed to open, even if something fails, and then reports the errors. */

@@ -23,14 +23,6 @@ import { SubscriptionsModule } from './modules/subscriptions/subscriptions.modul
 import { UsageModule } from './modules/usage/usage.module.js';
 // generated:modules:imports
 
-/** The shard tables of each module that travel with a tenant, parents before children. */
-const TENANT_MOVE_MANIFESTS = [
-  SubscriptionsModule.tenantMoveManifest,
-  UsageModule.tenantMoveManifest,
-  InvoicesModule.tenantMoveManifest,
-  PaymentsModule.tenantMoveManifest,
-];
-
 /** Root module of billing: plans, subscriptions, usage, invoices, payments and entitlements over the platform runtime. */
 @Module({
   imports: [
@@ -53,11 +45,23 @@ const TENANT_MOVE_MANIFESTS = [
     AccountsModule,
     TenantMoveModule.forFeature({
       operations: BillingTenantMoveOperations,
-      manifests: TENANT_MOVE_MANIFESTS,
+      manifests: [
+        SubscriptionsModule.tenantMoveManifest,
+        UsageModule.tenantMoveManifest,
+        InvoicesModule.tenantMoveManifest,
+        PaymentsModule.tenantMoveManifest,
+        // generated:modules:manifests
+      ],
     }),
     TenantDirectoryModule.forFeature({
       service: billingContract.service,
-      manifests: TENANT_MOVE_MANIFESTS,
+      manifests: [
+        SubscriptionsModule.tenantMoveManifest,
+        UsageModule.tenantMoveManifest,
+        InvoicesModule.tenantMoveManifest,
+        PaymentsModule.tenantMoveManifest,
+        // generated:modules:manifests
+      ],
       operations: BillingTenantDirectoryOperations,
     }),
     // generated:modules

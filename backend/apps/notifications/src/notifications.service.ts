@@ -20,6 +20,7 @@ import { EmailModule } from './modules/email/email.module.js';
 import { InboxModule } from './modules/inbox/inbox.module.js';
 import { PreferencesModule } from './modules/preferences/preferences.module.js';
 import { NOTIFICATIONS_ERROR_CATALOGS } from './shared/constants/notifications-error-catalogs.constants.js';
+// generated:modules:imports
 
 /** notifications definition consumed by `ServiceBootstrap`, `ServiceMigrator` and the tests. */
 export const notificationsService: ServiceDefinition<NotificationsConfig> = {
@@ -41,6 +42,7 @@ export const notificationsService: ServiceDefinition<NotificationsConfig> = {
         ...PreferencesModule.shardMigrations,
         ...InboxModule.shardMigrations,
         ...DispatchModule.shardMigrations,
+        // generated:modules
       ],
     },
   },

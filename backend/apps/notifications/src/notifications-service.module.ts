@@ -51,6 +51,7 @@ import { TriggersModule } from './modules/triggers/triggers.module.js';
         PreferencesModule.tenantMoveManifest,
         InboxModule.tenantMoveManifest,
         DispatchModule.tenantMoveManifest,
+        // generated:modules:manifests
       ],
     }),
     TenantDirectoryModule.forFeature({
@@ -59,6 +60,7 @@ import { TriggersModule } from './modules/triggers/triggers.module.js';
         PreferencesModule.tenantMoveManifest,
         InboxModule.tenantMoveManifest,
         DispatchModule.tenantMoveManifest,
+        // generated:modules:manifests
       ],
       operations: NotificationsTenantDirectoryOperations,
     }),
