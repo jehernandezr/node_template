@@ -102,12 +102,6 @@
     "apps/reports/src/modules/runs/application/use-cases/create-run.use-case.ts",
     "apps/reports/src/modules/runs/application/use-cases/execute-run.use-case.ts",
     "apps/reports/src/modules/runs/application/use-cases/expire-runs.use-case.ts",
-    "apps/tasks/src/modules/tasks/application/queries/get-task.query.ts",
-    "apps/tasks/src/modules/tasks/application/queries/list-task-changes.query.ts",
-    "apps/tasks/src/modules/tasks/application/queries/list-tasks.query.ts",
-    "apps/tasks/src/modules/tasks/application/use-cases/create-task.use-case.ts",
-    "apps/tasks/src/modules/tasks/application/use-cases/delete-task.use-case.ts",
-    "apps/tasks/src/modules/tasks/application/use-cases/update-task.use-case.ts",
     "tools/platform-smoke/src/orders/change-smoke-order-status.ts",
     "tools/platform-smoke/src/orders/register-smoke-order.ts",
     "tools/platform-smoke/src/orders/smoke-order-cache.ts"

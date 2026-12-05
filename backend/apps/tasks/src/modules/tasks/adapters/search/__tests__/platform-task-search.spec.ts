@@ -1,10 +1,11 @@
-import { ConsistentHashStrategy } from '@platform/sharding';
-import { SystemClock } from '@platform/kernel';
 import { TaskStatus } from '@contracts/tasks';
 import { SequentialIdGenerator } from '@platform/kernel/test-utils';
-import { ShardScope } from '@platform/persistence';
-import { ShardKey, ShardRouter } from '@platform/sharding';
-import { InMemoryDirectoryStore } from '@platform/sharding/test-utils';
+import {
+  Redactor,
+  RequestContextStore,
+  TenantContext,
+  Tracing,
+} from '@platform/observability';
 import { Task } from '../../../domain/task.js';
 import {
   InMemorySearchIndex,
@@ -17,19 +18,13 @@ const NOW = new Date('2026-11-20T10:00:00.000Z');
 const PAGE = 2;
 
 const setup = () => {
-  const scope = new ShardScope(
-    new ShardRouter({
-      strategy: new ConsistentHashStrategy(),
-      clock: new SystemClock(),
-      directory: new InMemoryDirectoryStore(),
-    }),
-  );
+  const context = new RequestContextStore(new Tracing(new Redactor()));
   const index = new InMemorySearchIndex();
-  const tasks = new InMemoryTaskRepository(scope);
+  const tasks = new InMemoryTaskRepository(context);
   const search = new PlatformTaskSearch(index, tasks);
   const ids = new SequentialIdGenerator();
   const inTenant = <T>(fn: () => Promise<T>): Promise<T> =>
-    scope.run({ tenantId: TasksHarness.TENANT, keyKind: ShardKey.Tenant }, fn);
+    new TenantContext(context).run({ tenantId: TasksHarness.TENANT }, fn);
   const aTask = (title: string, status: TaskStatus) =>
     inTenant(async () => {
       const task = await tasks.insert(

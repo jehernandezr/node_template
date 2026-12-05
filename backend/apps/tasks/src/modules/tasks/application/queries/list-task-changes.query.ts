@@ -1,4 +1,3 @@
-import { ShardScopes } from '@platform/persistence';
 import { Injectable } from '@nestjs/common';
 import type { ListTaskChangesInput, TaskChangePage } from '@contracts/tasks';
 import { TasksDefaults } from '../../../../shared/constants/tasks-defaults.constants.js';
@@ -11,7 +10,6 @@ import { TaskViews } from '../task-views.js';
 export class ListTaskChangesQuery {
   constructor(
     private readonly tasks: TaskRepository,
-    private readonly shard: ShardScopes,
     private readonly cursors: TaskCursors,
   ) {}
 
@@ -20,26 +18,24 @@ export class ListTaskChangesQuery {
    * @param query Tenant, cursor and page size.
    * @returns One page of changes in write order.
    */
-  execute(query: ListTaskChangesInput): Promise<TaskChangePage> {
+  async execute(query: ListTaskChangesInput): Promise<TaskChangePage> {
     const limit = query.limit ?? TasksDefaults.pageSize;
-    return this.shard.inTenantShard(query.tenantId, async () => {
-      const changes = await this.tasks.changes({
-        updatedAfter:
-          query.updatedAfter === undefined
-            ? undefined
-            : new Date(query.updatedAfter),
-        after: this.cursors.changeOf(query.after),
-        limit: limit + 1,
-      });
-      const items = changes.slice(0, limit);
-      const last = items.at(-1)?.snapshot();
-      return {
-        items: items.map((task) => TaskViews.change(task)),
-        nextCursor:
-          changes.length > limit && last !== undefined
-            ? this.cursors.afterChange(last.updatedAt, last.id)
-            : null,
-      };
+    const changes = await this.tasks.changes({
+      updatedAfter:
+        query.updatedAfter === undefined
+          ? undefined
+          : new Date(query.updatedAfter),
+      after: this.cursors.changeOf(query.after),
+      limit: limit + 1,
     });
+    const items = changes.slice(0, limit);
+    const last = items.at(-1)?.snapshot();
+    return {
+      items: items.map((task) => TaskViews.change(task)),
+      nextCursor:
+        changes.length > limit && last !== undefined
+          ? this.cursors.afterChange(last.updatedAt, last.id)
+          : null,
+    };
   }
 }

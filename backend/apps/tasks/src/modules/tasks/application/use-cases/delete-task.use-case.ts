@@ -1,4 +1,3 @@
-import { ShardScopes } from '@platform/persistence';
 import { Injectable } from '@nestjs/common';
 import { TaskDeletedEvent } from '@contracts/tasks';
 import { Clock, TransactionManager } from '@platform/kernel';
@@ -16,7 +15,6 @@ export class DeleteTaskUseCase {
     private readonly tasks: TaskRepository,
     private readonly search: TaskSearch,
     private readonly bus: MessageBus,
-    private readonly shard: ShardScopes,
     private readonly transactions: TransactionManager,
     private readonly clock: Clock,
   ) {}
@@ -27,21 +25,19 @@ export class DeleteTaskUseCase {
    * @throws TasksError `TASKS.TASK.NOT_FOUND` if it does not exist or was already deleted.
    */
   execute(command: DeleteTaskCommand): Promise<void> {
-    return this.shard.inTenantShard(command.tenantId, () =>
-      this.transactions.runInTransaction(async () => {
-        const task = await this.tasks.find(command.taskId);
-        if (task === undefined) {
-          throw TasksError.notFound();
-        }
-        task.delete(this.clock.now());
-        const saved = await this.tasks.remove(task, command.actor);
-        await this.search.remove(saved.id);
-        await this.bus.publish(
-          TaskDeletedEvent,
-          TaskEvents.deleted(command.tenantId, saved, command.actor),
-          { tenantId: command.tenantId, groupId: saved.id },
-        );
-      }),
-    );
+    return this.transactions.runInTransaction(async () => {
+      const task = await this.tasks.find(command.taskId);
+      if (task === undefined) {
+        throw TasksError.notFound();
+      }
+      task.delete(this.clock.now());
+      const saved = await this.tasks.remove(task, command.actor);
+      await this.search.remove(saved.id);
+      await this.bus.publish(
+        TaskDeletedEvent,
+        TaskEvents.deleted(command.tenantId, saved, command.actor),
+        { tenantId: command.tenantId, groupId: saved.id },
+      );
+    });
   }
 }

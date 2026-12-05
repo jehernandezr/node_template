@@ -1,4 +1,3 @@
-import { ShardScopes } from '@platform/persistence';
 import { Injectable } from '@nestjs/common';
 import {
   TasksLimits,
@@ -19,24 +18,20 @@ export class ListTasksQuery {
   constructor(
     private readonly tasks: TaskRepository,
     private readonly search: TaskSearch,
-    private readonly shard: ShardScopes,
     private readonly cursors: TaskCursors,
   ) {}
 
   /**
    * Lists the tenant tasks, or searches them when `q` is given.
-   * @param tenantId Tenant whose tasks are listed.
    * @param request Filters, search text, cursor and page size.
    * @returns One page of tasks.
    * @throws TasksError `TASKS.SEARCH.QUERY_TOO_SHORT` if `q` does not reach the minimum.
    */
-  execute(tenantId: string, request: ListTasksRequest): Promise<TaskPage> {
+  execute(request: ListTasksRequest): Promise<TaskPage> {
     const limit = request.limit ?? TasksDefaults.pageSize;
-    return this.shard.inTenantShard(tenantId, () =>
-      request.q === undefined
-        ? this.list(request, limit)
-        : this.find(request.q, request, limit),
-    );
+    return request.q === undefined
+      ? this.list(request, limit)
+      : this.find(request.q, request, limit);
   }
 
   private async list(
