@@ -9,12 +9,12 @@ import {
   SignedInternalHttp,
   type ServiceDefinition,
 } from '@platform/service';
-import { AppModule } from './app.module.js';
+import { AppModule } from './notifications-service.module.js';
 import { NOTIFICATIONS_CALLEES } from './shared/constants/notifications-callees.constants.js';
 import {
   notificationsConfigSchema,
   type NotificationsConfig,
-} from './config/notifications.config.js';
+} from './notifications.config.js';
 import { notificationsCatalogMigrations } from './database/catalog-migrations.js';
 import { notificationsShardMigrations } from './database/shard-migrations.js';
 import { NOTIFICATIONS_ERROR_CATALOGS } from './shared/constants/notifications-error-catalogs.constants.js';

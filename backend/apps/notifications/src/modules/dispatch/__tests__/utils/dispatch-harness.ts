@@ -7,13 +7,13 @@ import {
 } from '@platform/messaging/test-utils';
 import { UnroutedShardScopes } from '@platform/persistence/test-utils';
 import { ChannelDeliverer } from '../../application/channel-deliverer.js';
-import type { NotifyCommand } from '../../application/notify-command.js';
-import { EraseUserDeliveries } from '../../application/erase-user-deliveries.use-case.js';
+import type { NotifyCommand } from '../../application/use-cases/notify.command.js';
+import { EraseUserDeliveries } from '../../application/use-cases/erase-user-deliveries.use-case.js';
 import { LocalDispatchFacade } from '../../application/local-dispatch.facade.js';
-import { NotifyUser } from '../../application/notify-user.use-case.js';
-import { RetryDeliveriesJob } from '../../application/retry-deliveries.job.js';
+import { NotifyUser } from '../../application/use-cases/notify-user.use-case.js';
+import { RetryDeliveriesJob } from '../../handlers/jobs/retry-deliveries.job.js';
 import { DeliveryStatus } from '../../domain/delivery.js';
-import { FailedDeliveries } from '../../domain/failed-deliveries.js';
+import { FailedDeliveries } from '../../domain/ports/failed-deliveries.js';
 import type { Delivery } from '../../domain/delivery.js';
 import {
   FixedPreferences,

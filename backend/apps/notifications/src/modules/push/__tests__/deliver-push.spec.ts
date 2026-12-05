@@ -1,10 +1,10 @@
 import { ClientPlatform, type PushTarget } from '@contracts/identity';
 import type { UserRef } from '@contracts/platform';
 import { PushOutcome } from '../domain/push-outcome.enum.js';
-import { PushTargetDirectory } from '../domain/push-target-directory.js';
-import { InMemoryPushSender } from '../infrastructure/in-memory-push-sender.js';
-import { NonePushSender } from '../infrastructure/none-push-sender.js';
-import { DeliverPush } from '../application/deliver-push.use-case.js';
+import { PushTargetDirectory } from '../domain/ports/push-target-directory.js';
+import { InMemoryPushSender } from '../adapters/senders/in-memory-push-sender.js';
+import { NonePushSender } from '../adapters/senders/none-push-sender.js';
+import { DeliverPush } from '../application/use-cases/deliver-push.use-case.js';
 
 const ANA: UserRef = {
   userId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9b01',

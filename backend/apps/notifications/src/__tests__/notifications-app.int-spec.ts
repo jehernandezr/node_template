@@ -24,16 +24,16 @@ import { TenantStatus } from '@platform/sharding';
 import { TenantDirectoryRehearsal } from '@platform/tenant-move/test-utils';
 import { TenantMoveErrorCode } from '@platform/tenant-move';
 import { SseTestClient } from '@platform/realtime/test-utils';
-import { RetryDeliveriesJob } from '../modules/dispatch/application/retry-deliveries.job.js';
+import { RetryDeliveriesJob } from '../modules/dispatch/handlers/jobs/retry-deliveries.job.js';
 import { DeliveryStatus } from '../modules/dispatch/domain/delivery.js';
-import { DeliveryRepository } from '../modules/dispatch/domain/delivery.repository.js';
-import { SendEmail } from '../modules/email/application/send-email.use-case.js';
+import { DeliveryRepository } from '../modules/dispatch/domain/ports/delivery.repository.js';
+import { SendEmail } from '../modules/email/application/use-cases/send-email.use-case.js';
 import {
   EmailLedger,
   EmailReservationKind,
   EmailStatus,
-} from '../modules/email/domain/email-ledger.js';
-import { PurgeReadNotificationsJob } from '../modules/inbox/application/purge-read-notifications.job.js';
+} from '../modules/email/domain/ports/email-ledger.js';
+import { PurgeReadNotificationsJob } from '../modules/inbox/handlers/jobs/purge-read-notifications.job.js';
 import { NotificationsTestApp } from './utils/index.js';
 
 const ANA = {
