@@ -2,11 +2,11 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { describe, it } from 'node:test';
+import { fileURLToPath } from 'node:url';
 import { LocalSmoke } from '../local-smoke.mjs';
-import { TfvarsValues } from '../tfvars-values.mjs';
-import { ScriptRunner } from './utils/script-runner.mjs';
+import { TfvarsValues } from '../../scripts/tfvars-values.mjs';
 
-const ROOT = resolve(ScriptRunner.scriptsDir, '../../..');
+const ROOT = resolve(fileURLToPath(new URL('../../../..', import.meta.url)));
 
 /** Records every command and answers from a list of failing patterns; LocalStack reports its topology ready. */
 class FakeCommands {

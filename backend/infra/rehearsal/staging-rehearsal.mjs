@@ -9,15 +9,15 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { ArtifactManifest } from './artifact-manifest.mjs';
+import { ArtifactManifest } from '../scripts/artifact-manifest.mjs';
 import { SmokeEnvironment } from './artifact-smoke.mjs';
 import {
   EmulatorCertificates,
   EmulatorEndpoints,
   EmulatorStack,
 } from './emulator.mjs';
-import { OneOffTask } from './one-off-task.mjs';
-import { PlanChanges } from './plan-changes.mjs';
+import { OneOffTask } from '../scripts/one-off-task.mjs';
+import { PlanChanges } from '../scripts/plan-changes.mjs';
 import {
   EmulatorRuntimeEnvironment,
   SimulatedDeploy,
@@ -44,7 +44,7 @@ export class EmulatorRegistry {
   static PODMAN = 'podman';
 
   /**
-   * @param {{ root: string, runner: import('./artifact-smoke.mjs').CommandRunner, engine:
+   * @param {{ root: string, runner: import('../scripts/command-runner.mjs').CommandRunner, engine:
    *   import('./emulator.mjs').ContainerEngine, sleeper: import('./artifact-smoke.mjs').Sleeper, env:
    *   NodeJS.ProcessEnv, workDir: string, settings: { image: string, port: string } }} options The repository, the
    *   commands, the engine, the environment of the AWS CLI on the host, a folder for the manifests it uploads and the
@@ -726,7 +726,7 @@ export class StagingRehearsal {
 
   /**
    * @param {{ root: string, stack: EmulatorStack, terraform: import('./emulator.mjs').EmulatorTerraform, endpoints:
-   *   EmulatorEndpoints, runner: import('./artifact-smoke.mjs').CommandRunner, sleeper:
+   *   EmulatorEndpoints, runner: import('../scripts/command-runner.mjs').CommandRunner, sleeper:
    *   import('./artifact-smoke.mjs').Sleeper, log: (line: string) => void, env: NodeJS.ProcessEnv, workDir: string,
    *   stateDir: string, gatewayPort: string }} options What the simulated deploy runs on, and the state folder of the
    *   emulator.

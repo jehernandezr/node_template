@@ -210,7 +210,7 @@ Artifacts. `scripts/service.Dockerfile` builds one `linux/arm64` image per servi
 
 ```bash
 pnpm nx run-many -t build --projects='tag:type:app'
-node backend/infra/scripts/artifact-smoke-cli.mjs --services=tasks
+node backend/infra/rehearsal/artifact-smoke-cli.mjs --services=tasks
 ```
 
 It starts its own network, PostgreSQL and Valkey (the images of `backend/docker-compose.yml`), runs `node migrate.mjs all` in each image, waits for `/health/ready` from `node http.mjs`, loads `lambda.handler` from the package, and then removes the containers, the network and the images it built. Shared settings come from `backend/infra/local/artifact-smoke.env`; secrets are generated per run.
@@ -221,7 +221,7 @@ Local smoke. The CI job `local-smoke` runs the deploy smoke tests (`backend/e2e/
 pnpm nx run deploy-smoke:local
 ```
 
-`backend/infra/scripts/local-smoke-cli.mjs` builds the images, starts `backend/infra/local/smoke.compose.yml` (PostgreSQL, Valkey, LocalStack with the SNS and SQS topology, the API and the worker of each service with HMAC internal calls, and an nginx gateway on `127.0.0.1:18480` that routes the path prefixes of the `service` tfvars), migrates each service, and then twice runs identity's seed with the fixed account of `backend/infra/local/smoke.env` and the suite. The second round proves that the seed is idempotent and resets the account. It removes its compose project, volumes included, and the images it built. Against a deployed environment the suite runs with `SMOKE_BASE_URL` and `SMOKE_ACCOUNT` set: `pnpm nx run deploy-smoke:run`.
+`backend/infra/rehearsal/local-smoke-cli.mjs` builds the images, starts `backend/infra/local/smoke.compose.yml` (PostgreSQL, Valkey, LocalStack with the SNS and SQS topology, the API and the worker of each service with HMAC internal calls, and an nginx gateway on `127.0.0.1:18480` that routes the path prefixes of the `service` tfvars), migrates each service, and then twice runs identity's seed with the fixed account of `backend/infra/local/smoke.env` and the suite. The second round proves that the seed is idempotent and resets the account. It removes its compose project, volumes included, and the images it built. Against a deployed environment the suite runs with `SMOKE_BASE_URL` and `SMOKE_ACCOUNT` set: `pnpm nx run deploy-smoke:run`.
 
 Mobile app. The pipeline only builds the `.aab` and uploads it to the artifacts bucket under the commit. Store upload and release signing require the account holder's credentials and are not automated.
 

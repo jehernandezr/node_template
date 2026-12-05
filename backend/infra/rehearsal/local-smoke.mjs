@@ -39,7 +39,7 @@ export class LocalSmoke {
 
   /**
    * @param {{ root: string, project: string, services: string[], seeds: string[],
-   *   runner: import('./artifact-smoke.mjs').CommandRunner, sleeper: import('./artifact-smoke.mjs').Sleeper,
+   *   runner: import('../scripts/command-runner.mjs').CommandRunner, sleeper: import('./artifact-smoke.mjs').Sleeper,
    *   log: (line: string) => void, env?: NodeJS.ProcessEnv }} options What to run and how: `seeds` are the services
    *   with a seed entry, and `SMOKE_GATEWAY_PORT` and `SMOKE_MAILPIT_PORT` in `env` move the published ports.
    */

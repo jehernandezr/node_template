@@ -2,10 +2,10 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { SimulatedDeploy, TfvarsOverride } from '../simulated-deploy.mjs';
-import { ScriptRunner } from './utils/script-runner.mjs';
 
-const ROOT = resolve(ScriptRunner.scriptsDir, '../../..');
+const ROOT = resolve(fileURLToPath(new URL('../../../..', import.meta.url)));
 const TERRAFORM_VERSION = 'backend/infra/terraform/.terraform-version';
 const runbook = readFileSync(join(ROOT, 'docs/runbooks/emulator.md'), 'utf8');
 const adr = readFileSync(

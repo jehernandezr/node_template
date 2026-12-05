@@ -1,10 +1,6 @@
 import { fileURLToPath } from 'node:url';
-import {
-  ArtifactSmoke,
-  CommandRunner,
-  ServiceArtifacts,
-  Sleeper,
-} from './artifact-smoke.mjs';
+import { CommandRunner } from '../scripts/command-runner.mjs';
+import { ArtifactSmoke, ServiceArtifacts, Sleeper } from './artifact-smoke.mjs';
 
 const USAGE =
   'Usage: artifact-smoke-cli.mjs [--services=<a,b>] [--prefix=<name>]\nBuild the bundles first: pnpm nx run-many -t build --projects=<services>.';

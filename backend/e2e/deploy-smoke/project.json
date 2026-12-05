@@ -33,7 +33,7 @@
         }
       ],
       "options": {
-        "command": "node backend/infra/scripts/local-smoke-cli.mjs",
+        "command": "node backend/infra/rehearsal/local-smoke-cli.mjs",
         "cwd": "{workspaceRoot}"
       },
       "cache": false

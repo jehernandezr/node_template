@@ -1,5 +1,6 @@
 import { fileURLToPath } from 'node:url';
-import { CommandRunner, ServiceArtifacts, Sleeper } from './artifact-smoke.mjs';
+import { CommandRunner } from '../scripts/command-runner.mjs';
+import { ServiceArtifacts, Sleeper } from './artifact-smoke.mjs';
 import { LocalSmoke } from './local-smoke.mjs';
 
 const USAGE =

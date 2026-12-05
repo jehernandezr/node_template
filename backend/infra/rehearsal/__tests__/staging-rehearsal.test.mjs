@@ -15,6 +15,7 @@ import {
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { after, describe, it } from 'node:test';
+import { fileURLToPath } from 'node:url';
 import {
   ContainerEngine,
   EmulatorEndpoints,
@@ -30,9 +31,8 @@ import {
   EmulatorRegistry,
   StagingRehearsal,
 } from '../staging-rehearsal.mjs';
-import { ScriptRunner } from './utils/script-runner.mjs';
 
-const ROOT = resolve(ScriptRunner.scriptsDir, '../../..');
+const ROOT = resolve(fileURLToPath(new URL('../../../..', import.meta.url)));
 const SERVICES = ['billing', 'identity', 'notifications', 'reports', 'tasks'];
 const SHARED = ['global', 'network', 'platform', 'data', 'messaging', 'edge'];
 const HEAD = 'c'.repeat(40);

@@ -30,7 +30,7 @@ A process reaches them with `DB_SSL=true` and `VALKEY_TLS=true`, and trusts the 
 ## Tests and demos
 
 1. Start it: `pnpm nx run emulator:up` (light) or `pnpm nx run emulator:up --profile=full`. It returns once every emulator of the profile answers.
-2. Point a process on the host at it: `pnpm nx run emulator:env` prints the AWS SDK variables (one `AWS_ENDPOINT_URL_<SERVICE>` per service and test credentials; no `AWS_ENDPOINT_URL`, because the AWS adapter would send every client to that one endpoint), `DB_*` for PostgreSQL (with the replica in the full profile), `VALKEY_URL`, and in the full profile `DB_SSL=true`, `NODE_EXTRA_CA_CERTS` at the emulator CA and the OTLP endpoint and headers of OpenObserve. For a shell: `set -a; eval "$(node backend/infra/scripts/emulator-cli.mjs env)"; set +a`.
+2. Point a process on the host at it: `pnpm nx run emulator:env` prints the AWS SDK variables (one `AWS_ENDPOINT_URL_<SERVICE>` per service and test credentials; no `AWS_ENDPOINT_URL`, because the AWS adapter would send every client to that one endpoint), `DB_*` for PostgreSQL (with the replica in the full profile), `VALKEY_URL`, and in the full profile `DB_SSL=true`, `NODE_EXTRA_CA_CERTS` at the emulator CA and the OTLP endpoint and headers of OpenObserve. For a shell: `set -a; eval "$(node backend/infra/rehearsal/emulator-cli.mjs env)"; set +a`.
 3. A container joins the `nt-emulator` network and uses `http://localstack:4566`, `http://moto:5000`, `postgres:5432`, `postgres-replica:5432`, `valkey:6379`, `valkey-cluster-1:6379` (a cluster client discovers the other nodes) and `http://openobserve:5080`.
 4. `pnpm nx run emulator:status` reports each emulator; `emulator:down` stops the stack and keeps its data; `emulator:reset` removes its volumes and state and starts it empty.
 
@@ -40,7 +40,7 @@ To exercise sharding on the full profile: the primary has `wal_level=logical`, s
 
 ## Simulated deploy
 
-`pnpm nx run emulator:simulated-deploy` builds the five bundles, then runs `backend/infra/scripts/simulated-deploy-cli.mjs`, which:
+`pnpm nx run emulator:simulated-deploy` builds the five bundles, then runs `backend/infra/rehearsal/simulated-deploy-cli.mjs`, which:
 
 1. starts the full profile and copies `backend/infra/terraform` into `~/.cache/nt-emulator/deploy/terraform` with the emulator overrides, and in that copy moves the `billing-identity` queue of billing from its worker to a Lambda consumer (`lambdaConsumer` in `backend/infra/emulator/runtime.json`), since `dev` declares none;
 2. builds the image of each service and a newer image of each (a label on top);
@@ -102,7 +102,7 @@ The EC2 (2 GB of memory and 4 GB of swap are enough for the full profile with it
    ```
 
 3. On the EC2, check out the same commit and install: `git clone <repository> node_template && cd node_template && git checkout <commit> && pnpm install --frozen-lockfile`.
-4. Run it there: `CONTAINER_ENGINE=docker node backend/infra/scripts/simulated-deploy-cli.mjs --no-build`. In one command from the Pi: `ssh -i ~/.ssh/<key> ec2-user@<host> 'cd node_template && CONTAINER_ENGINE=docker node backend/infra/scripts/simulated-deploy-cli.mjs --no-build'`.
+4. Run it there: `CONTAINER_ENGINE=docker node backend/infra/rehearsal/simulated-deploy-cli.mjs --no-build`. In one command from the Pi: `ssh -i ~/.ssh/<key> ec2-user@<host> 'cd node_template && CONTAINER_ENGINE=docker node backend/infra/rehearsal/simulated-deploy-cli.mjs --no-build'`.
 5. The EC2 is dedicated to this project, so `docker system prune -af --volumes` there cleans whatever a failed run left. Stop the instance afterwards.
 
 ## When it fails
@@ -128,4 +128,4 @@ The EC2 (2 GB of memory and 4 GB of swap are enough for the full profile with it
 - `--no-build needs the release images`: load `nt-emulator/<service>:release` for each service named, as the EC2 steps do, or run without `--no-build`.
 - A second plan changes an attribute the emulator does not read back as written: add it, with the reason, to `backend/infra/emulator/drift.json`, which turns into generated `ignore_changes` overrides. Never add an attribute that AWS would change too.
 - A destroy fails because the emulator does not implement the delete of a type: mark the type `"destroy": false` in `drift.json` with the reason; the simulated deploy then forgets it from the state before the destroy. After a destroy you stopped, remove the `.tflock` object the stack left in the state bucket before you retry.
-- A Terraform error names an API that an emulator lacks: add an override under `backend/infra/emulator/terraform` at the path of the stack or module that declares the resource, mark the type `skipped` in `backend/infra/emulator/coverage.json` with the reason and the override, and rerun. `node --test backend/infra/scripts/__tests__/emulator.test.mjs` fails until every type of the stacks has a category.
+- A Terraform error names an API that an emulator lacks: add an override under `backend/infra/emulator/terraform` at the path of the stack or module that declares the resource, mark the type `skipped` in `backend/infra/emulator/coverage.json` with the reason and the override, and rerun. `node --test backend/infra/rehearsal/__tests__/emulator.test.mjs` fails until every type of the stacks has a category.

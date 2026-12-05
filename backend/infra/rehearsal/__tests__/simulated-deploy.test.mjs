@@ -13,6 +13,7 @@ import {
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { after, describe, it } from 'node:test';
+import { fileURLToPath } from 'node:url';
 import {
   ContainerEngine,
   EmulatorCertificates,
@@ -26,9 +27,8 @@ import {
   TerraformPluginRetry,
   TfvarsOverride,
 } from '../simulated-deploy.mjs';
-import { ScriptRunner } from './utils/script-runner.mjs';
 
-const ROOT = resolve(ScriptRunner.scriptsDir, '../../..');
+const ROOT = resolve(fileURLToPath(new URL('../../../..', import.meta.url)));
 const SECRET_ARN =
   'arn:aws:secretsmanager:us-east-1:000000000000:secret:node-template-dev-identity-keys-Ab12';
 const ROOT_SECRET_ARN =
@@ -560,7 +560,7 @@ describe('SimulatedDeploy', () => {
       .find((line) => line.includes('emulator_db_bootstrap.py'));
     assert.match(
       bootstrap,
-      / run --rm --network nt-emulator .*--entrypoint python3 public\.ecr\.aws\/lambda\/python:3\.13@sha256:[0-9a-f]{64} -B -I \/infra\/scripts\/emulator_db_bootstrap\.py \/run\/db-bootstrap\.json$/,
+      / run --rm --network nt-emulator .*--entrypoint python3 public\.ecr\.aws\/lambda\/python:3\.13@sha256:[0-9a-f]{64} -B -I \/infra\/rehearsal\/emulator_db_bootstrap\.py \/run\/db-bootstrap\.json$/,
     );
     assert.match(bootstrap, / -v \S+\/backend\/infra:\/infra:ro /);
     assert.ok(

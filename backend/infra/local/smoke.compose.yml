@@ -2,7 +2,7 @@
 # PostgreSQL, Valkey, LocalStack (SNS and SQS from topology.json) and Mailpit, with HMAC internal calls. Identity
 # mails through notifications, which sends over SMTP to Mailpit, where the suite reads the codes of the account it
 # signs up. It is the stack `pnpm nx run deploy-smoke:local` builds, migrates, seeds and tests; run it through
-# backend/infra/scripts/local-smoke-cli.mjs, which generates the secrets.
+# backend/infra/rehearsal/local-smoke-cli.mjs, which generates the secrets.
 # Shared service settings come from artifact-smoke.env; `environment` points them at this network.
 
 x-service-environment: &service-environment

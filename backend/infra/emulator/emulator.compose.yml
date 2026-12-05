@@ -1,7 +1,7 @@
 # The AWS emulator stack of the template, for tests, demos and the simulated deploy: LocalStack Community for the
 # services it emulates for free, Moto server for the API-level rest, and PostgreSQL and Valkey as the data plane.
 # Its project name, network and volumes are its own, so it never touches other compose projects on the host. Run it
-# through backend/infra/scripts/emulator-cli.mjs (pnpm nx run emulator:up), which works with Docker and Podman.
+# through backend/infra/rehearsal/emulator-cli.mjs (pnpm nx run emulator:up), which works with Docker and Podman.
 # Which AWS service goes to which emulator is in endpoints.json.
 
 name: nt-emulator

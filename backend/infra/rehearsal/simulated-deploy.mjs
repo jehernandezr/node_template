@@ -8,7 +8,7 @@ import {
 } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { ArtifactSmoke, SmokeEnvironment } from './artifact-smoke.mjs';
-import { DeployActions, ProviderLogCalls } from './aws-actions.mjs';
+import { DeployActions, ProviderLogCalls } from '../scripts/aws-actions.mjs';
 import {
   EmulatorCertificates,
   EmulatorCoverage,
@@ -314,7 +314,7 @@ export class TerraformPluginRetry {
   static ATTEMPTS = 3;
 
   /**
-   * @param {{ runner: import('./artifact-smoke.mjs').CommandRunner, log: (line: string) => void,
+   * @param {{ runner: import('../scripts/command-runner.mjs').CommandRunner, log: (line: string) => void,
    *   transcript: string, attempts?: number }} options The runner, the log, the private file that receives the error
    *   output of each run while it is read, and the most runs of one command, three by default.
    */
@@ -415,7 +415,7 @@ export class SimulatedDeploy {
   static MAILBOX = 'ses-sqs';
   static DEPLOY_AWS = 'backend/infra/scripts/deploy-aws.sh';
   static PLAN_CHANGES = 'backend/infra/scripts/plan-changes-cli.mjs';
-  static DB_BOOTSTRAP = 'backend/infra/scripts/emulator_db_bootstrap.py';
+  static DB_BOOTSTRAP = 'backend/infra/rehearsal/emulator_db_bootstrap.py';
   static INFRA_DIR = 'backend/infra';
   static BOOTSTRAP_MOUNT = '/infra';
   static BOOTSTRAP_REQUEST = '/run/db-bootstrap.json';
@@ -475,7 +475,7 @@ export class SimulatedDeploy {
 
   /**
    * @param {{ root: string, stack: EmulatorStack, terraform: import('./emulator.mjs').EmulatorTerraform,
-   *   endpoints: EmulatorEndpoints, runner: import('./artifact-smoke.mjs').CommandRunner,
+   *   endpoints: EmulatorEndpoints, runner: import('../scripts/command-runner.mjs').CommandRunner,
    *   sleeper: import('./artifact-smoke.mjs').Sleeper, log: (line: string) => void, env: NodeJS.ProcessEnv,
    *   workDir: string, build: boolean, keep: boolean, gatewayPort: string, actionsFile?: string,
    *   environment?: string, internalSecret?: string,

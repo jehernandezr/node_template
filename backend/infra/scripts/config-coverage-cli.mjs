@@ -1,6 +1,6 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { CommandRunner } from './artifact-smoke.mjs';
+import { CommandRunner } from './command-runner.mjs';
 import {
   ConfigCoverage,
   ConfigCoverageRun,

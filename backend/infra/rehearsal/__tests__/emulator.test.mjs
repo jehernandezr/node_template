@@ -12,6 +12,7 @@ import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { after, describe, it } from 'node:test';
+import { fileURLToPath } from 'node:url';
 import {
   ContainerEngine,
   EmulatorCertificates,
@@ -22,9 +23,8 @@ import {
   EmulatorTlsProbe,
 } from '../emulator.mjs';
 import { SimulatedDeploy } from '../simulated-deploy.mjs';
-import { ScriptRunner } from './utils/script-runner.mjs';
 
-const ROOT = resolve(ScriptRunner.scriptsDir, '../../..');
+const ROOT = resolve(fileURLToPath(new URL('../../../..', import.meta.url)));
 const PORTS = {
   localstack: '4566',
   moto: '5050',
