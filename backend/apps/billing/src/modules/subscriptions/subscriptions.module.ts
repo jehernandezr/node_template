@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { PersistenceModule } from '@platform/persistence/nest';
 import { ShardKey } from '@platform/sharding';
 import { AdvanceDunningJob } from './handlers/jobs/advance-dunning.job.js';
+import { AdvanceDunningUseCase } from './application/use-cases/advance-dunning.use-case.js';
 import { ChangePlanUseCase } from './application/use-cases/change-plan.use-case.js';
 import { CloseSubscriptionPeriodUseCase } from './application/use-cases/close-subscription-period.use-case.js';
 import { LocalSubscriptionsFacade } from './application/local-subscriptions.facade.js';
@@ -45,6 +46,7 @@ import { UsageModule } from '../usage/usage.module.js';
     ChangePlanUseCase,
     CloseSubscriptionPeriodUseCase,
     SubscriptionStanding,
+    AdvanceDunningUseCase,
     AdvanceDunningJob,
     { provide: SubscriptionsFacade, useClass: LocalSubscriptionsFacade },
   ],

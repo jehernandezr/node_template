@@ -1,7 +1,8 @@
 import { BillingErrorCode, SubscriptionStatus } from '@contracts/billing';
-import { InvoicesFacade } from '../../../invoices/index.js';
-import { SubscriptionsHarness } from '../../../../__tests__/utils/subscriptions-harness.js';
-import { BillingAccounts } from '../billing-accounts.js';
+import { InvoicesFacade } from '../../../../invoices/index.js';
+import { SubscriptionsHarness } from '../../../../../__tests__/utils/subscriptions-harness.js';
+import { CloseBillingAccountUseCase } from '../close-billing-account.use-case.js';
+import { OpenBillingAccountUseCase } from '../open-billing-account.use-case.js';
 
 const TENANT = SubscriptionsHarness.TENANT;
 
@@ -16,16 +17,20 @@ class KnownInvoices extends InvoicesFacade {
 class AccountsHarness extends SubscriptionsHarness {
   readonly invoices = new KnownInvoices();
 
-  accounts(): BillingAccounts {
-    return new BillingAccounts(this.facade(), this.invoices);
+  openAccount(): OpenBillingAccountUseCase {
+    return new OpenBillingAccountUseCase(this.facade());
+  }
+
+  closeAccount(): CloseBillingAccountUseCase {
+    return new CloseBillingAccountUseCase(this.facade(), this.invoices);
   }
 }
 
-describe('BillingAccounts', () => {
+describe('billing account', () => {
   it('opens the account of a new tenant on its trial', async () => {
     const harness = new AccountsHarness();
 
-    const opened = await harness.accounts().open(TENANT);
+    const opened = await harness.openAccount().execute(TENANT);
 
     expect(opened).toEqual({
       tenantId: TENANT,
@@ -36,16 +41,16 @@ describe('BillingAccounts', () => {
 
   it('returns the same account when the signup saga opens it again', async () => {
     const harness = new AccountsHarness();
-    const first = await harness.accounts().open(TENANT);
+    const first = await harness.openAccount().execute(TENANT);
 
-    await expect(harness.accounts().open(TENANT)).resolves.toEqual(first);
+    await expect(harness.openAccount().execute(TENANT)).resolves.toEqual(first);
   });
 
   it('closes an account that was never invoiced, deleting its subscription', async () => {
     const harness = new AccountsHarness();
-    await harness.accounts().open(TENANT);
+    await harness.openAccount().execute(TENANT);
 
-    await expect(harness.accounts().close(TENANT)).resolves.toEqual({
+    await expect(harness.closeAccount().execute(TENANT)).resolves.toEqual({
       tenantId: TENANT,
     });
     expect(harness.subscriptions.current()).toBeUndefined();
@@ -53,10 +58,10 @@ describe('BillingAccounts', () => {
 
   it('refuses to close an account that was already invoiced and keeps its subscription', async () => {
     const harness = new AccountsHarness();
-    await harness.accounts().open(TENANT);
+    await harness.openAccount().execute(TENANT);
     harness.invoices.invoiced = true;
 
-    await expect(harness.accounts().close(TENANT)).rejects.toMatchObject({
+    await expect(harness.closeAccount().execute(TENANT)).rejects.toMatchObject({
       code: BillingErrorCode.InvoiceInvalidState,
     });
     expect(harness.subscriptions.current()).toBeDefined();

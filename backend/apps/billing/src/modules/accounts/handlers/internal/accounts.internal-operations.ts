@@ -10,14 +10,18 @@ import {
 import type { HandlerResult } from '@platform/internal-api';
 import { InternalHandler } from '@platform/internal-api/nest';
 import { CallOutcome } from '@platform/primitives';
-import { BillingAccounts } from '../../application/billing-accounts.js';
+import { CloseBillingAccountUseCase } from '../../application/use-cases/close-billing-account.use-case.js';
+import { OpenBillingAccountUseCase } from '../../application/use-cases/open-billing-account.use-case.js';
 
 /**
  * Opening and closing of the billing account, the billing steps in the tenant signup saga.
  */
 @Injectable()
 export class AccountsInternalOperations {
-  constructor(private readonly accounts: BillingAccounts) {}
+  constructor(
+    private readonly opening: OpenBillingAccountUseCase,
+    private readonly closing: CloseBillingAccountUseCase,
+  ) {}
 
   /**
    * Internal operation that opens the billing account of a tenant.
@@ -29,7 +33,7 @@ export class AccountsInternalOperations {
     input: OpenBillingAccountInput,
   ): Promise<HandlerResult<BillingAccountResult>> {
     return {
-      outcome: CallOutcome.success(await this.accounts.open(input.tenantId)),
+      outcome: CallOutcome.success(await this.opening.execute(input.tenantId)),
     };
   }
 
@@ -43,7 +47,7 @@ export class AccountsInternalOperations {
     input: CloseBillingAccountInput,
   ): Promise<HandlerResult<BillingAccountClosed>> {
     return {
-      outcome: CallOutcome.success(await this.accounts.close(input.tenantId)),
+      outcome: CallOutcome.success(await this.closing.execute(input.tenantId)),
     };
   }
 }

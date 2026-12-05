@@ -5,15 +5,10 @@ import {
   type JobContext,
   type JobSchedule,
 } from '@platform/kernel';
-import { LoggerPort } from '@platform/observability';
 import { BillingJob } from '../../../../shared/enums/billing-job.enum.js';
-import { SubscriptionMaintenance } from '../../domain/ports/subscription-maintenance.js';
-import { SubscriptionStanding } from '../../application/subscription-standing.js';
+import { AdvanceDunningUseCase } from '../../application/use-cases/advance-dunning.use-case.js';
 
-/**
- * Every hour suspends past-due subscriptions that exhausted `BILLING_GRACE_DAYS`. A failing tenant does not
- * stop the others: it is logged and reported to the run, and the next run picks it up.
- */
+/** Runs the suspension of overdue subscriptions every hour, on one replica at a time. */
 @Injectable()
 export class AdvanceDunningJob extends ScheduledJob {
   readonly name = BillingJob.AdvanceDunning;
@@ -23,28 +18,11 @@ export class AdvanceDunningJob extends ScheduledJob {
   };
   override readonly exclusive = true;
 
-  constructor(
-    private readonly maintenance: SubscriptionMaintenance,
-    private readonly standing: SubscriptionStanding,
-    private readonly logger: LoggerPort,
-  ) {
+  constructor(private readonly dunning: AdvanceDunningUseCase) {
     super();
   }
 
   override async run(context?: JobContext): Promise<void> {
-    for (const tenantId of await this.maintenance.pastDueBefore(
-      this.standing.overdueCutoff(),
-    )) {
-      context?.signal.throwIfAborted();
-      try {
-        await this.standing.suspendIfOverdue(tenantId);
-      } catch (error) {
-        this.logger.error('overdue subscription not suspended', {
-          tenantId,
-          error,
-        });
-        context?.itemFailed?.();
-      }
-    }
+    await this.dunning.execute(context);
   }
 }

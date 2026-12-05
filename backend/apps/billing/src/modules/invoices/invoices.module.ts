@@ -3,6 +3,7 @@ import { PersistenceModule } from '@platform/persistence/nest';
 import { ShardKey } from '@platform/sharding';
 import { CollectInvoiceUseCase } from './application/use-cases/collect-invoice.use-case.js';
 import { CloseInvoicePeriodsJob } from './handlers/jobs/close-invoice-periods.job.js';
+import { CloseInvoicePeriodsUseCase } from './application/use-cases/close-invoice-periods.use-case.js';
 import { InvoicesQuery } from './application/queries/invoices.query.js';
 import { InvoicesFacade } from './application/invoices.facade.js';
 import { IssueInvoiceUseCase } from './application/use-cases/issue-invoice.use-case.js';
@@ -45,6 +46,7 @@ import { UsageModule } from '../usage/usage.module.js';
     SettleInvoiceUseCase,
     RecordPaymentNoticeUseCase,
     CollectInvoiceUseCase,
+    CloseInvoicePeriodsUseCase,
     CloseInvoicePeriodsJob,
     InvoicesQuery,
     { provide: InvoicesFacade, useExisting: InvoicesQuery },

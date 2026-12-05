@@ -6,6 +6,7 @@ import {
 import { SilentLogger } from '@platform/messaging/test-utils';
 import { SubscriptionMaintenance } from '../../../domain/ports/subscription-maintenance.js';
 import { SubscriptionsHarness } from '../../../../../__tests__/utils/subscriptions-harness.js';
+import { AdvanceDunningUseCase } from '../../../application/use-cases/advance-dunning.use-case.js';
 import { AdvanceDunningJob } from '../advance-dunning.job.js';
 
 const TENANT = SubscriptionsHarness.TENANT;
@@ -39,9 +40,11 @@ describe('AdvanceDunningJob', () => {
     const maintenance = new PastDueTenants([TENANT]);
 
     await new AdvanceDunningJob(
-      maintenance,
-      harness.standing(),
-      new SilentLogger(),
+      new AdvanceDunningUseCase(
+        maintenance,
+        harness.standing(),
+        new SilentLogger(),
+      ),
     ).run();
 
     expect(maintenance.cutoffs).toEqual([
@@ -64,9 +67,11 @@ describe('AdvanceDunningJob', () => {
       (SubscriptionsHarness.GRACE_DAYS + 1) * DurationMs.Day,
     );
     const job = new AdvanceDunningJob(
-      new PastDueTenants([TENANT]),
-      harness.standing(),
-      new SilentLogger(),
+      new AdvanceDunningUseCase(
+        new PastDueTenants([TENANT]),
+        harness.standing(),
+        new SilentLogger(),
+      ),
     );
 
     await job.run();
