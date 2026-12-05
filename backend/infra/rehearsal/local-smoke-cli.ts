@@ -1,10 +1,10 @@
 import { fileURLToPath } from 'node:url';
 import { CommandRunner } from '../scripts/command-runner.ts';
-import { ServiceArtifacts, Sleeper } from './artifact-smoke.mjs';
-import { LocalSmoke } from './local-smoke.mjs';
+import { ServiceArtifacts, Sleeper } from './artifact-smoke.ts';
+import { LocalSmoke } from './local-smoke.ts';
 
 const USAGE =
-  'Usage: local-smoke-cli.mjs [--project=<name>]\nBuild the bundles first: pnpm nx run-many -t build --projects=identity,tasks,notifications,reports,billing (deploy-smoke:local does).';
+  'Usage: local-smoke-cli.ts [--project=<name>]\nBuild the bundles first: pnpm nx run-many -t build --projects=identity,tasks,notifications,reports,billing (deploy-smoke:local does).';
 
 /** Command line of the local smoke: `pnpm nx run deploy-smoke:local`. */
 export class LocalSmokeCli {
@@ -13,10 +13,10 @@ export class LocalSmokeCli {
 
   /**
    * Parses the arguments and runs the local smoke.
-   * @param {string[]} argv Arguments after the script name.
-   * @returns {number} The exit code.
+   * @param argv Arguments after the script name.
+   * @returns The exit code.
    */
-  static main(argv) {
+  static main(argv: string[]): number {
     if (argv.some((arg) => !/^--project=[a-z0-9][a-z0-9-]*$/.test(arg))) {
       console.error(USAGE);
       return 2;

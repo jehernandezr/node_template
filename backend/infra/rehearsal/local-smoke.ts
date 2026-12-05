@@ -1,5 +1,7 @@
 import { join } from 'node:path';
-import { ArtifactSmoke, SmokeEnvironment } from './artifact-smoke.mjs';
+import { ArtifactSmoke, SmokeEnvironment } from './artifact-smoke.ts';
+import type { CommandRunner } from '../scripts/command-runner.ts';
+import type { Sleeper } from './artifact-smoke.ts';
 
 /**
  * Runs the deploy smoke suite against the local smoke stack of `backend/infra/local/smoke.compose.yml`: it builds the
@@ -10,6 +12,16 @@ import { ArtifactSmoke, SmokeEnvironment } from './artifact-smoke.mjs';
  * on failure.
  */
 export class LocalSmoke {
+  root: string;
+  project: string;
+  services: string[];
+  runner: CommandRunner;
+  sleeper: Sleeper;
+  log: (line: string) => void;
+  seeds: string[];
+  images: string[];
+  env: NodeJS.ProcessEnv;
+
   static COMPOSE = 'backend/infra/local/smoke.compose.yml';
   static SUITE_CONFIG = 'backend/e2e/deploy-smoke/jest.smoke.config.cjs';
   static JEST = 'node_modules/.bin/jest';
@@ -38,12 +50,19 @@ export class LocalSmoke {
   };
 
   /**
-   * @param {{ root: string, project: string, services: string[], seeds: string[],
-   *   runner: import('../scripts/command-runner.ts').CommandRunner, sleeper: import('./artifact-smoke.mjs').Sleeper,
-   *   log: (line: string) => void, env?: NodeJS.ProcessEnv }} options What to run and how: `seeds` are the services
+   * @param options What to run and how: `seeds` are the services
    *   with a seed entry, and `SMOKE_GATEWAY_PORT` and `SMOKE_MAILPIT_PORT` in `env` move the published ports.
    */
-  constructor(options) {
+  constructor(options: {
+    root: string;
+    project: string;
+    services: string[];
+    seeds: string[];
+    runner: CommandRunner;
+    sleeper: Sleeper;
+    log: (line: string) => void;
+    env?: NodeJS.ProcessEnv;
+  }) {
     this.root = options.root;
     this.project = options.project;
     this.services = options.services;
@@ -73,9 +92,9 @@ export class LocalSmoke {
 
   /**
    * Runs the whole local smoke and cleans up whatever it started.
-   * @returns {number} 0 when both rounds passed, 1 otherwise.
+   * @returns 0 when both rounds passed, 1 otherwise.
    */
-  run() {
+  run(): number {
     try {
       for (const service of this.services) this.buildImage(service);
       this.startDependencies();
@@ -89,7 +108,7 @@ export class LocalSmoke {
       this.log('The deploy smoke suite passed twice against the local stack.');
       return 0;
     } catch (error) {
-      this.log(`Local smoke failed: ${error.message}`);
+      this.log(`Local smoke failed: ${(error as Error).message}`);
       return 1;
     } finally {
       this.cleanUp();
@@ -98,9 +117,9 @@ export class LocalSmoke {
 
   /**
    * Builds the image of a service with the tag the compose file expects.
-   * @param {string} service App name.
+   * @param service App name.
    */
-  buildImage(service) {
+  buildImage(service: string) {
     const image = `${this.project}/${service}:smoke`;
     this.log(`== build ${image}`);
     this.docker([
@@ -168,9 +187,9 @@ export class LocalSmoke {
   /**
    * Migrates the catalog of a service, registers its shards in the catalog directory and migrates them, in one run of
    * its migrate entry.
-   * @param {string} service App name.
+   * @param service App name.
    */
-  migrate(service) {
+  migrate(service: string) {
     this.runMigrate(service);
     this.log(`${service}: catalog and shards migrated`);
   }
@@ -216,9 +235,9 @@ export class LocalSmoke {
 
   /**
    * The settings of the deploy-smoke suite: the gateway URL, Mailpit as its mailbox and the domain it signs up with.
-   * @returns {Record<string, string>} The variables.
+   * @returns The variables.
    */
-  suiteEnv() {
+  suiteEnv(): Record<string, string> {
     return {
       SMOKE_BASE_URL: `http://${LocalSmoke.HOST}:${this.env.SMOKE_GATEWAY_PORT}`,
       SMOKE_MAILBOX: LocalSmoke.MAILBOX,
@@ -245,9 +264,9 @@ export class LocalSmoke {
 
   /**
    * Runs `node migrate.mjs all` in a one-off container of the service.
-   * @param {string} service App name.
+   * @param service App name.
    */
-  runMigrate(service) {
+  runMigrate(service: string) {
     this.compose([
       'run',
       '--rm',
@@ -263,10 +282,10 @@ export class LocalSmoke {
 
   /**
    * The compose arguments for this project and file, followed by a command.
-   * @param {string[]} args Compose command and its arguments.
-   * @returns {string[]} Arguments of `docker`.
+   * @param args Compose command and its arguments.
+   * @returns Arguments of `docker`.
    */
-  composeArgs(args) {
+  composeArgs(args: string[]): string[] {
     return [
       'compose',
       '-p',
@@ -279,19 +298,19 @@ export class LocalSmoke {
 
   /**
    * Runs a compose command and throws when it fails.
-   * @param {string[]} args Compose command and its arguments.
-   * @returns {string} Its output.
+   * @param args Compose command and its arguments.
+   * @returns Its output.
    */
-  compose(args) {
+  compose(args: string[]): string {
     return this.docker(this.composeArgs(args));
   }
 
   /**
    * Runs a docker command from the repository root with the generated secrets and throws when it fails.
-   * @param {string[]} args Docker arguments.
-   * @returns {string} Its output.
+   * @param args Docker arguments.
+   * @returns Its output.
    */
-  docker(args) {
+  docker(args: string[]): string {
     const result = this.runner.run('docker', args, {
       cwd: this.root,
       env: this.env,
@@ -306,10 +325,10 @@ export class LocalSmoke {
 
   /**
    * Runs a compose command and reports whether it exited 0.
-   * @param {string[]} args Compose command and its arguments.
-   * @returns {boolean} Whether it passed.
+   * @param args Compose command and its arguments.
+   * @returns Whether it passed.
    */
-  probe(args) {
+  probe(args: string[]): boolean {
     return (
       this.runner.run('docker', this.composeArgs(args), {
         cwd: this.root,
@@ -320,12 +339,12 @@ export class LocalSmoke {
 
   /**
    * Repeats a probe until it passes.
-   * @param {string} what What is awaited, for the error.
-   * @param {() => boolean} probe Returns true once ready.
-   * @param {string} [service] Service whose last log lines the error carries.
+   * @param what What is awaited, for the error.
+   * @param probe Returns true once ready.
+   * @param service Service whose last log lines the error carries.
    * @throws Error when it never passes.
    */
-  until(what, probe, service) {
+  until(what: string, probe: () => boolean, service?: string): void {
     for (let attempt = 0; attempt < LocalSmoke.PROBE_ATTEMPTS; attempt += 1) {
       if (probe()) return;
       this.sleeper.sleep(LocalSmoke.PROBE_DELAY_MS);

@@ -4,4 +4,4 @@
 # Arguments: <service> <service-base outputs file>.
 set -euo pipefail
 
-exec node "$(cd "$(dirname "${BASH_SOURCE[0]}")/../../rehearsal" && pwd)/emulator-pipeline-cli.mjs" service-stable "$@"
+exec node "$(cd "$(dirname "${BASH_SOURCE[0]}")/../../rehearsal" && pwd)/emulator-pipeline-cli.ts" service-stable "$@"

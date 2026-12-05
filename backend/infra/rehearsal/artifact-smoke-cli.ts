@@ -1,9 +1,9 @@
 import { fileURLToPath } from 'node:url';
 import { CommandRunner } from '../scripts/command-runner.ts';
-import { ArtifactSmoke, ServiceArtifacts, Sleeper } from './artifact-smoke.mjs';
+import { ArtifactSmoke, ServiceArtifacts, Sleeper } from './artifact-smoke.ts';
 
 const USAGE =
-  'Usage: artifact-smoke-cli.mjs [--services=<a,b>] [--prefix=<name>]\nBuild the bundles first: pnpm nx run-many -t build --projects=<services>.';
+  'Usage: artifact-smoke-cli.ts [--services=<a,b>] [--prefix=<name>]\nBuild the bundles first: pnpm nx run-many -t build --projects=<services>.';
 
 /** Command line of the artifact smoke: every service by default, or the ones `--services` lists. */
 export class ArtifactSmokeCli {
@@ -12,11 +12,11 @@ export class ArtifactSmokeCli {
 
   /**
    * Parses the arguments and runs the smoke.
-   * @param {string[]} argv Arguments after the script name.
-   * @returns {number} The exit code.
+   * @param argv Arguments after the script name.
+   * @returns The exit code.
    */
-  static main(argv) {
-    const option = (name) =>
+  static main(argv: string[]): number {
+    const option = (name: string): string | undefined =>
       argv.find((arg) => arg.startsWith(`--${name}=`))?.slice(name.length + 3);
     if (argv.some((arg) => !/^--(services|prefix)=.+$/.test(arg))) {
       console.error(USAGE);

@@ -590,7 +590,7 @@ jobs:
         run: pnpm nx run-many -t build --projects='tag:type:app'
 
       - name: Build, migrate and start every service artifact
-        run: node backend/infra/rehearsal/artifact-smoke-cli.mjs
+        run: node backend/infra/rehearsal/artifact-smoke-cli.ts
 
   local-smoke:
     name: Local smoke (deploy-smoke on the local stack)
@@ -678,7 +678,7 @@ jobs:
           python3 -B -I -m unittest discover -s ../local/localstack -v
 
       - name: Pipeline and rehearsal script tests
-        run: node ../../../.claude/guards/run-node-tests.mjs ../scripts/__tests__/*.test.ts ../rehearsal/__tests__/*.test.mjs
+        run: node ../../../.claude/guards/run-node-tests.mjs ../scripts/__tests__/*.test.ts ../rehearsal/__tests__/*.test.ts
 
       - name: Bootstrap vendor/ matches requirements.txt
         run: python3 -B -I ../scripts/check_vendor.py modules/rds-postgres/lambda/db_bootstrap

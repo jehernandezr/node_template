@@ -10,14 +10,18 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import type {
+  CommandResult,
+  CommandRunner,
+} from '../scripts/command-runner.ts';
 
 /** Waits between readiness probes. */
 export class Sleeper {
   /**
    * Blocks this process for a while.
-   * @param {number} ms Milliseconds to wait.
+   * @param ms Milliseconds to wait.
    */
-  sleep(ms) {
+  sleep(ms: number) {
     Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
   }
 }
@@ -27,22 +31,24 @@ export class Sleeper {
  * one bundle per file of its `src/entrypoints/` (ADR 0051).
  */
 export class ServiceArtifacts {
+  root: string;
+
   static REQUIRED_ENTRIES = ['http', 'worker', 'lambda', 'migrate'];
   static ENTRYPOINTS = 'src/entrypoints';
   static NOT_AN_ENTRY = 'instrumentation.ts';
 
   /**
-   * @param {string} root Repository root.
+   * @param root Repository root.
    */
-  constructor(root) {
+  constructor(root: string) {
     this.root = root;
   }
 
   /**
    * The services, sorted by name.
-   * @returns {string[]} App names.
+   * @returns App names.
    */
-  services() {
+  services(): string[] {
     const apps = join(this.root, 'backend/apps');
     return readdirSync(apps)
       .filter((app) =>
@@ -53,10 +59,10 @@ export class ServiceArtifacts {
 
   /**
    * The bundles a service's build emits.
-   * @param {string} service App name.
-   * @returns {string[]} File names, such as `http.mjs`, `http.mjs` first.
+   * @param service App name.
+   * @returns File names, such as `http.mjs`, `http.mjs` first.
    */
-  entries(service) {
+  entries(service: string): string[] {
     const names = readdirSync(
       join(this.root, 'backend/apps', service, ServiceArtifacts.ENTRYPOINTS),
     )
@@ -77,6 +83,13 @@ export class ServiceArtifacts {
  * this run, so no credential is stored in the repository.
  */
 export class SmokeEnvironment {
+  signingKeys: string;
+  settings: string;
+  databaseHost: string;
+  valkeyHost: string;
+  databasePassword: string;
+  secrets: { [k: string]: string };
+
   static SETTINGS = 'backend/infra/local/artifact-smoke.env';
   static INSTANCE = 'main';
   static SHARD_DECLARATION = 'MIGRATE_SHARD_INSTANCES';
@@ -93,11 +106,11 @@ export class SmokeEnvironment {
   ];
 
   /**
-   * @param {string} root Repository root.
-   * @param {string} databaseHost Host name of the PostgreSQL container on the smoke network.
-   * @param {string} valkeyHost Host name of the Valkey container on the smoke network.
+   * @param root Repository root.
+   * @param databaseHost Host name of the PostgreSQL container on the smoke network.
+   * @param valkeyHost Host name of the Valkey container on the smoke network.
    */
-  constructor(root, databaseHost, valkeyHost) {
+  constructor(root: string, databaseHost: string, valkeyHost: string) {
     this.settings = readFileSync(join(root, SmokeEnvironment.SETTINGS), 'utf8');
     this.databaseHost = databaseHost;
     this.valkeyHost = valkeyHost;
@@ -110,10 +123,10 @@ export class SmokeEnvironment {
 
   /**
    * The databases of a service: its catalog and two shards.
-   * @param {string} service App name.
-   * @returns {{ catalog: string, shards: string[] }} Database names.
+   * @param service App name.
+   * @returns Database names.
    */
-  static databases(service) {
+  static databases(service: string): { catalog: string; shards: string[] } {
     return {
       catalog: `${service}_catalog`,
       shards: [`${service}_shard_0`, `${service}_shard_1`],
@@ -122,10 +135,10 @@ export class SmokeEnvironment {
 
   /**
    * The shard declaration the migrate task of a service receives: each shard on the smoke instance.
-   * @param {string} service App name.
-   * @returns {string} The JSON value of `SHARD_DECLARATION`.
+   * @param service App name.
+   * @returns The JSON value of `SHARD_DECLARATION`.
    */
-  static declaration(service) {
+  static declaration(service: string): string {
     return JSON.stringify(
       Object.fromEntries(
         SmokeEnvironment.databases(service).shards.map((shard) => [
@@ -138,10 +151,10 @@ export class SmokeEnvironment {
 
   /**
    * The variables of a service, in `--env-file` format.
-   * @param {string} service App name.
-   * @returns {string} One `NAME=value` per line.
+   * @param service App name.
+   * @returns One `NAME=value` per line.
    */
-  forService(service) {
+  forService(service: string): string {
     const variables = {
       SERVICE_NAME: service,
       DB_USER: SmokeEnvironment.DATABASE_USER,
@@ -166,17 +179,17 @@ export class SmokeEnvironment {
 
   /**
    * A random secret for this run.
-   * @returns {string} Base64url text of `SECRET_LENGTH` random bytes.
+   * @returns Base64url text of `SECRET_LENGTH` random bytes.
    */
-  static secret() {
+  static secret(): string {
     return randomBytes(SmokeEnvironment.SECRET_LENGTH).toString('base64url');
   }
 
   /**
    * One active ES256 signing key for identity, generated for this run.
-   * @returns {string} JSON array with one private JWK.
+   * @returns JSON array with one private JWK.
    */
-  static signingKeys() {
+  static signingKeys(): string {
     const { privateKey } = generateKeyPairSync('ec', { namedCurve: 'P-256' });
     return JSON.stringify([
       { ...privateKey.export({ format: 'jwk' }), kid: 'artifact-smoke' },
@@ -193,6 +206,21 @@ export class SmokeEnvironment {
  * own network and containers, named after `prefix`, and removes them, and the images it built, when it ends.
  */
 export class ArtifactSmoke {
+  root: string;
+  prefix: string;
+  services: string[];
+  artifacts: Pick<ServiceArtifacts, 'entries'>;
+  runner: CommandRunner;
+  sleeper: Sleeper;
+  log: (line: string) => void;
+  network: string;
+  postgres: string;
+  valkey: string;
+  environment: SmokeEnvironment;
+  workDir: string;
+  containers: string[];
+  images: string[];
+
   static DOCKERFILE = 'backend/infra/scripts/service.Dockerfile';
   static COMPOSE = 'backend/docker-compose.yml';
   static READY_PATH = '/health/ready';
@@ -210,11 +238,19 @@ export class ArtifactSmoke {
   static ENVIRONMENT = 'DEPLOY_ENVIRONMENT';
 
   /**
-   * @param {{ root: string, prefix: string, services: string[], artifacts: ServiceArtifacts,
-   *   runner: import('../scripts/command-runner.ts').CommandRunner, sleeper: Sleeper, log: (line: string) => void,
-   *   environment?: SmokeEnvironment, workDir?: string }} options What to smoke and how.
+   * @param options What to smoke and how.
    */
-  constructor(options) {
+  constructor(options: {
+    root: string;
+    prefix: string;
+    services: string[];
+    artifacts: Pick<ServiceArtifacts, 'entries'>;
+    runner: CommandRunner;
+    sleeper: Sleeper;
+    log: (line: string) => void;
+    environment?: SmokeEnvironment;
+    workDir?: string;
+  }) {
     this.root = options.root;
     this.prefix = options.prefix;
     this.services = options.services;
@@ -236,16 +272,16 @@ export class ArtifactSmoke {
 
   /**
    * Runs the smoke over every service and cleans up whatever it started, even on failure.
-   * @returns {number} 0 when every service passed, 1 otherwise.
+   * @returns 0 when every service passed, 1 otherwise.
    */
-  run() {
+  run(): number {
     try {
       this.startDependencies();
       for (const service of this.services) this.smoke(service);
       this.log('Every service image started and every Lambda package loaded.');
       return 0;
     } catch (error) {
-      this.log(`Artifact smoke failed: ${error.message}`);
+      this.log(`Artifact smoke failed: ${(error as Error).message}`);
       return 1;
     } finally {
       this.cleanUp();
@@ -282,9 +318,9 @@ export class ArtifactSmoke {
 
   /**
    * Builds, migrates and starts one service, and checks its Lambda package.
-   * @param {string} service App name.
+   * @param service App name.
    */
-  smoke(service) {
+  smoke(service: string) {
     this.log(`== ${service}`);
     const image = `${this.prefix}/${service}:smoke`;
     this.docker(this.buildArgs(service, ['-t', image]));
@@ -304,12 +340,16 @@ export class ArtifactSmoke {
   /**
    * Starts the image with the environment of the service minus `DEPLOY_ENVIRONMENT`, and requires that it exits
    * non-zero naming the variable: a built artifact never falls back to `local` and its safeguards (ADR 0044).
-   * @param {string} service App name.
-   * @param {string} image Image reference.
-   * @param {string} envFile Environment file of the service.
+   * @param service App name.
+   * @param image Image reference.
+   * @param envFile Environment file of the service.
    * @throws Error when the service starts or exits for another reason.
    */
-  checkRefusesWithoutEnvironment(service, image, envFile) {
+  checkRefusesWithoutEnvironment(
+    service: string,
+    image: string,
+    envFile: string,
+  ) {
     const unnamed = join(this.workDir, `${service}-no-environment.env`);
     writeFileSync(
       unnamed,
@@ -321,7 +361,7 @@ export class ArtifactSmoke {
     );
     const container = `${this.prefix}-${service}-no-environment`;
     this.startContainer(container, ['--env-file', unnamed, image]);
-    const state = (field) =>
+    const state = (field: string): string =>
       this.runner
         .run('docker', [
           'inspect',
@@ -353,10 +393,10 @@ export class ArtifactSmoke {
   /**
    * Starts Node in the image with `NODE_EXTRA_CA_CERTS` at the RDS CA bundle, as `service-base` sets it, and requires
    * that Node loads it.
-   * @param {string} service App name.
-   * @param {string} image Image reference.
+   * @param service App name.
+   * @param image Image reference.
    */
-  checkCaBundle(service, image) {
+  checkCaBundle(service: string, image: string) {
     const result = this.runner.run('docker', [
       'run',
       '--rm',
@@ -378,12 +418,12 @@ export class ArtifactSmoke {
 
   /**
    * Requires that a Node process exited 0 and loaded its extra CA certificates.
-   * @param {string} what What ran, for the error.
-   * @param {string} path The `NODE_EXTRA_CA_CERTS` it ran with.
-   * @param {import('node:child_process').SpawnSyncReturns<string>} result The process result.
+   * @param what What ran, for the error.
+   * @param path The `NODE_EXTRA_CA_CERTS` it ran with.
+   * @param result The process result.
    * @throws Error when it failed or Node ignored the certificates.
    */
-  static expectCaLoaded(what, path, result) {
+  static expectCaLoaded(what: string, path: string, result: CommandResult) {
     if (
       result.status !== 0 ||
       result.stderr.includes(ArtifactSmoke.CA_LOAD_FAILED)
@@ -396,11 +436,11 @@ export class ArtifactSmoke {
 
   /**
    * The arguments of `docker build` for a service, for the platform the deploy publishes.
-   * @param {string} service App name.
-   * @param {string[]} extra Tag or target and output.
-   * @returns {string[]} Arguments.
+   * @param service App name.
+   * @param extra Tag or target and output.
+   * @returns Arguments.
    */
-  buildArgs(service, extra) {
+  buildArgs(service: string, extra: string[]): string[] {
     return [
       'build',
       '-f',
@@ -416,9 +456,9 @@ export class ArtifactSmoke {
 
   /**
    * Creates the catalog and shard databases of a service, each with the extensions provisioning creates.
-   * @param {string} service App name.
+   * @param service App name.
    */
-  createDatabases(service) {
+  createDatabases(service: string) {
     const { catalog, shards } = SmokeEnvironment.databases(service);
     for (const database of [catalog, ...shards]) {
       this.psql('postgres', `CREATE DATABASE "${database}"`);
@@ -429,11 +469,11 @@ export class ArtifactSmoke {
   /**
    * Runs `node migrate.mjs all` inside the image with the shard declaration of the migrate task, and requires exit
    * code 0: it migrates the catalog, registers the shards and migrates them.
-   * @param {string} service App name.
-   * @param {string} image Image reference.
-   * @param {string} envFile Environment file of the service.
+   * @param service App name.
+   * @param image Image reference.
+   * @param envFile Environment file of the service.
    */
-  migrate(service, image, envFile) {
+  migrate(service: string, image: string, envFile: string) {
     const result = this.runner.run('docker', [
       'run',
       '--rm',
@@ -458,11 +498,11 @@ export class ArtifactSmoke {
 
   /**
    * Starts the image with its default command and waits until `HealthRoute.Ready` answers 200.
-   * @param {string} service App name.
-   * @param {string} image Image reference.
-   * @param {string} envFile Environment file of the service.
+   * @param service App name.
+   * @param image Image reference.
+   * @param envFile Environment file of the service.
    */
-  checkReady(service, image, envFile) {
+  checkReady(service: string, image: string, envFile: string) {
     const container = `${this.prefix}-${service}`;
     this.startContainer(container, ['--env-file', envFile, image]);
     const url = `http://127.0.0.1:${ArtifactSmoke.PORT}${ArtifactSmoke.READY_PATH}`;
@@ -483,7 +523,9 @@ export class ArtifactSmoke {
         '50',
         container,
       ]);
-      throw new Error(`${error.message}\n${logs.stdout}${logs.stderr}`);
+      throw new Error(
+        `${(error as Error).message}\n${logs.stdout}${logs.stderr}`,
+      );
     }
     this.log(`${service}: http.mjs answered ${ArtifactSmoke.READY_PATH}`);
     this.remove(container);
@@ -494,10 +536,10 @@ export class ArtifactSmoke {
    * bundle, and loads its handler in the Lambda Node.js runtime image with `NODE_EXTRA_CA_CERTS` at that bundle, so a
    * native addon built for the musl Node of the service image or a bundle Node cannot load fails here as it would in
    * Lambda. The exported package is removed once checked.
-   * @param {string} service App name.
-   * @param {string} envFile Environment file of the service.
+   * @param service App name.
+   * @param envFile Environment file of the service.
    */
-  checkLambdaPackage(service, envFile) {
+  checkLambdaPackage(service: string, envFile: string) {
     const dir = join(this.workDir, `${service}-lambda`);
     mkdirSync(dir, { recursive: true });
     try {
@@ -556,14 +598,14 @@ export class ArtifactSmoke {
 
   /**
    * The PostgreSQL and Valkey images the compose file pins.
-   * @returns {{ postgres: string, valkey: string }} Image references.
+   * @returns Image references.
    */
-  composeImages() {
+  composeImages(): { postgres: string; valkey: string } {
     const compose = readFileSync(
       join(this.root, ArtifactSmoke.COMPOSE),
       'utf8',
     );
-    const imageOf = (name) => {
+    const imageOf = (name: string): string => {
       const image = new RegExp(
         `\\n {2}${name}:\\n(?: {4}#.*\\n)* {4}image: (\\S+)`,
       ).exec(compose)?.[1];
@@ -577,10 +619,10 @@ export class ArtifactSmoke {
 
   /**
    * Starts a detached container on the smoke network and remembers it for the clean-up.
-   * @param {string} name Container name.
-   * @param {string[]} args Options, image and command.
+   * @param name Container name.
+   * @param args Options, image and command.
    */
-  startContainer(name, args) {
+  startContainer(name: string, args: string[]) {
     this.docker([
       'run',
       '-d',
@@ -595,10 +637,10 @@ export class ArtifactSmoke {
 
   /**
    * Runs SQL as the superuser in one database of the smoke PostgreSQL.
-   * @param {string} database Database name.
-   * @param {string} sql Statement.
+   * @param database Database name.
+   * @param sql Statement.
    */
-  psql(database, sql) {
+  psql(database: string, sql: string) {
     this.docker([
       'exec',
       this.postgres,
@@ -616,11 +658,11 @@ export class ArtifactSmoke {
 
   /**
    * Repeats a probe until it passes.
-   * @param {string} what What is awaited, for the error.
-   * @param {() => boolean} probe Returns true once ready.
+   * @param what What is awaited, for the error.
+   * @param probe Returns true once ready.
    * @throws Error when it never passes.
    */
-  until(what, probe) {
+  until(what: string, probe: () => boolean) {
     for (
       let attempt = 0;
       attempt < ArtifactSmoke.PROBE_ATTEMPTS;
@@ -636,19 +678,19 @@ export class ArtifactSmoke {
 
   /**
    * Runs a docker command and reports whether it exited 0.
-   * @param {string[]} args Docker arguments.
-   * @returns {boolean} Whether it passed.
+   * @param args Docker arguments.
+   * @returns Whether it passed.
    */
-  probe(args) {
+  probe(args: string[]): boolean {
     return this.runner.run('docker', args).status === 0;
   }
 
   /**
    * Runs a docker command from the repository root and throws when it fails.
-   * @param {string[]} args Docker arguments.
-   * @returns {string} Its output.
+   * @param args Docker arguments.
+   * @returns Its output.
    */
-  docker(args) {
+  docker(args: string[]): string {
     const result = this.runner.run('docker', args, { cwd: this.root });
     if (result.status !== 0) {
       throw new Error(
@@ -660,9 +702,9 @@ export class ArtifactSmoke {
 
   /**
    * Removes one container it started.
-   * @param {string} name Container name.
+   * @param name Container name.
    */
-  remove(name) {
+  remove(name: string) {
     this.runner.run('docker', ['rm', '-f', name]);
     this.containers = this.containers.filter((container) => container !== name);
   }

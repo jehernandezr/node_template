@@ -3,19 +3,32 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { LocalSmoke } from '../local-smoke.mjs';
+import { LocalSmoke } from '../local-smoke.ts';
 import { TfvarsValues } from '../../scripts/tfvars-values.ts';
+import type {
+  CommandOptions,
+  CommandResult,
+} from '../../scripts/command-runner.ts';
 
 const ROOT = resolve(fileURLToPath(new URL('../../../..', import.meta.url)));
 
 /** Records every command and answers from a list of failing patterns; LocalStack reports its topology ready. */
 class FakeCommands {
-  constructor(failures = []) {
+  failures: string[];
+  calls: { line: string; options: CommandOptions }[];
+
+  constructor(failures: string[] = []) {
     this.failures = failures;
     this.calls = [];
   }
 
-  run(command, args, options = {}) {
+  run(
+    command: string,
+
+    args: string[],
+
+    options: CommandOptions = {},
+  ): CommandResult {
     const line = [command, ...args].join(' ');
     this.calls.push({ line, options });
     const failing = this.failures.some((pattern) => line.includes(pattern));
@@ -32,7 +45,7 @@ class FakeCommands {
     return this.calls.map((call) => call.line);
   }
 
-  index(fragment) {
+  index(fragment: string): number {
     return this.lines().findIndex((line) => line.includes(fragment));
   }
 }
@@ -42,7 +55,10 @@ class InstantSleeper {
   sleep() {}
 }
 
-const smokeWith = (commands, env = {}) =>
+const smokeWith = (
+  commands: FakeCommands,
+  env: Record<string, string> = {},
+): LocalSmoke =>
   new LocalSmoke({
     root: ROOT,
     project: 'unit-smoke',
@@ -113,7 +129,9 @@ describe('LocalSmoke', () => {
 
     smokeWith(commands).run();
 
-    const compose = commands.lines().find((line) => line.includes(' compose '));
+    const compose = commands
+      .lines()
+      .find((line) => line.includes(' compose '))!;
     assert.ok(
       compose.startsWith(
         `docker compose -p unit-smoke -f ${join(ROOT, LocalSmoke.COMPOSE)} up `,
@@ -128,23 +146,26 @@ describe('LocalSmoke', () => {
 
     const up = commands.calls.find((call) =>
       call.line.includes('up -d postgres'),
-    );
+    )!;
     const suite = commands.calls.find((call) =>
       call.line.includes('jest --config'),
-    );
-    assert.equal(up.options.env.SMOKE_IMAGE_PREFIX, 'unit-smoke');
+    )!;
+    assert.equal(up.options.env!.SMOKE_IMAGE_PREFIX, 'unit-smoke');
     for (const name of [
       'SMOKE_DB_PASSWORD',
       ...Object.keys(LocalSmoke.SECRETS),
     ]) {
-      assert.ok(up.options.env[name].length >= 40, name);
+      assert.ok(up.options.env![name]!.length >= 40, name);
     }
-    assert.ok(JSON.parse(up.options.env.SMOKE_IDENTITY_SIGNING_KEYS)[0].d);
+    assert.ok(JSON.parse(up.options.env!.SMOKE_IDENTITY_SIGNING_KEYS!)[0].d);
     assert.equal(suite.options.inherit, true);
-    assert.equal(suite.options.env.SMOKE_BASE_URL, 'http://127.0.0.1:18480');
-    assert.equal(suite.options.env.SMOKE_MAILBOX, 'mailpit');
-    assert.equal(suite.options.env.SMOKE_MAILPIT_URL, 'http://127.0.0.1:18425');
-    assert.equal(suite.options.env.SMOKE_EMAIL_DOMAIN, 'smoke.local.test');
+    assert.equal(suite.options.env!.SMOKE_BASE_URL, 'http://127.0.0.1:18480');
+    assert.equal(suite.options.env!.SMOKE_MAILBOX, 'mailpit');
+    assert.equal(
+      suite.options.env!.SMOKE_MAILPIT_URL,
+      'http://127.0.0.1:18425',
+    );
+    assert.equal(suite.options.env!.SMOKE_EMAIL_DOMAIN, 'smoke.local.test');
   });
 
   it('publishes the gateway and Mailpit on the ports the environment names', () => {
@@ -157,14 +178,14 @@ describe('LocalSmoke', () => {
 
     const up = commands.calls.find((call) =>
       call.line.includes('up -d postgres'),
-    );
+    )!;
     const suite = commands.calls.find((call) =>
       call.line.includes('jest --config'),
-    );
-    assert.equal(up.options.env.SMOKE_GATEWAY_PORT, '1234');
-    assert.equal(up.options.env.SMOKE_MAILPIT_PORT, '5678');
-    assert.equal(suite.options.env.SMOKE_BASE_URL, 'http://127.0.0.1:1234');
-    assert.equal(suite.options.env.SMOKE_MAILPIT_URL, 'http://127.0.0.1:5678');
+    )!;
+    assert.equal(up.options.env!.SMOKE_GATEWAY_PORT, '1234');
+    assert.equal(up.options.env!.SMOKE_MAILPIT_PORT, '5678');
+    assert.equal(suite.options.env!.SMOKE_BASE_URL, 'http://127.0.0.1:1234');
+    assert.equal(suite.options.env!.SMOKE_MAILPIT_URL, 'http://127.0.0.1:5678');
   });
 
   it('fails when the suite fails and still removes its project and images', () => {
@@ -191,7 +212,7 @@ describe('LocalSmoke', () => {
 
   it('reports the logs of a service that never gets ready', () => {
     const commands = new FakeCommands(['exec -T tasks node']);
-    const lines = [];
+    const lines: string[] = [];
     const smoke = new LocalSmoke({
       root: ROOT,
       project: 'unit-smoke',
@@ -207,7 +228,7 @@ describe('LocalSmoke', () => {
 
     assert.ok(commands.index('logs --tail 60 tasks') >= 0);
     assert.match(
-      lines.at(-1),
+      lines.at(-1)!,
       /tasks \/health\/ready was not ready after 90 attempts/,
     );
     assert.equal(commands.index('identity-seed'), -1);
@@ -216,7 +237,9 @@ describe('LocalSmoke', () => {
 
 /** The regex locations of the smoke gateway, in the order nginx tries them, with the service each one proxies to. */
 class GatewayRoutes {
-  constructor(text) {
+  routes: { pattern: RegExp; service: string }[];
+
+  constructor(text: string) {
     this.routes = [
       ...text.matchAll(
         /location ~ (\S+) \{\s*proxy_pass http:\/\/([a-z-]+):\d+;/g,
@@ -227,7 +250,7 @@ class GatewayRoutes {
     }));
   }
 
-  serviceOf(path) {
+  serviceOf(path: string) {
     return this.routes.find((route) => route.pattern.test(path))?.service;
   }
 }
@@ -237,13 +260,14 @@ describe('smoke gateway', () => {
   const gateway = new GatewayRoutes(
     readFileSync(join(ROOT, 'backend/infra/local/smoke-gateway.conf'), 'utf8'),
   );
-  const servicesOf = (environment) =>
+  const servicesOf = (environment: string) =>
     join(ROOT, 'backend/infra/terraform/environments', environment, 'services');
   const tfvars = new TfvarsValues();
-  const prefixesOf = (environment, service) =>
-    tfvars.read(join(servicesOf(environment), service, 'terraform.tfvars'), [
-      'api',
-    ]).api?.route_prefixes ?? [];
+  const prefixesOf = (environment: string, service: string) =>
+    tfvars.read<{ api: { route_prefixes?: string[] } | null }>(
+      join(servicesOf(environment), service, 'terraform.tfvars'),
+      ['api'],
+    ).api?.route_prefixes ?? [];
 
   for (const environment of environments) {
     for (const service of readdirSync(servicesOf(environment))) {

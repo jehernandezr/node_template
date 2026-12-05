@@ -21,8 +21,12 @@ import {
   EmulatorStack,
   EmulatorTerraform,
   EmulatorTlsProbe,
-} from '../emulator.mjs';
-import { SimulatedDeploy } from '../simulated-deploy.mjs';
+} from '../emulator.ts';
+import { SimulatedDeploy } from '../simulated-deploy.ts';
+import type {
+  CommandOptions,
+  CommandResult,
+} from '../../scripts/command-runner.ts';
 
 const ROOT = resolve(fileURLToPath(new URL('../../../..', import.meta.url)));
 const PORTS = {
@@ -34,12 +38,21 @@ const PORTS = {
 
 /** Records every command and answers from rules matched against the joined command line. */
 class FakeCommands {
-  constructor(rules = []) {
+  rules: [string, number, string?][];
+  calls: { line: string; options: CommandOptions }[];
+
+  constructor(rules: [string, number, string?][] = []) {
     this.rules = rules;
     this.calls = [];
   }
 
-  run(command, args, options = {}) {
+  run(
+    command: string,
+
+    args: string[],
+
+    options: CommandOptions = {},
+  ): CommandResult {
     const line = [command, ...args].join(' ');
     this.calls.push({ line, options });
     const rule = this.rules.find(([pattern]) => line.includes(pattern));
@@ -58,7 +71,7 @@ class InstantSleeper {
   sleep() {}
 }
 
-const folders = [];
+const folders: string[] = [];
 const folder = () => {
   const dir = mkdtempSync(join(tmpdir(), 'emulator-'));
   folders.push(dir);
@@ -68,7 +81,11 @@ after(() => {
   for (const dir of folders) rmSync(dir, { recursive: true, force: true });
 });
 
-const stackWith = (commands, env = {}, profile = undefined) =>
+const stackWith = (
+  commands: FakeCommands,
+  env: NodeJS.ProcessEnv = {},
+  profile: string | undefined = undefined,
+): EmulatorStack =>
   new EmulatorStack({
     root: ROOT,
     engine: new ContainerEngine({ runner: commands, env }),
@@ -151,7 +168,7 @@ describe('ContainerEngine', () => {
   });
 
   it('limits memory on docker and on podman only with the memory cgroup controller', () => {
-    const podman = (controllers) =>
+    const podman = (controllers: string): boolean =>
       new ContainerEngine({
         runner: new FakeCommands([['podman info', 0, controllers]]),
         env: { CONTAINER_ENGINE: 'podman' },
@@ -206,8 +223,8 @@ describe('EmulatorStack', () => {
 
     stackWith(commands, { CONTAINER_ENGINE: 'podman' }).down();
 
-    const env = commands.calls.find((call) => call.line.includes(' down'))
-      .options.env;
+    const env = commands.calls.find((call) => call.line.includes(' down'))!
+      .options.env!;
     for (const name of EmulatorStack.MEMORY_VARIABLES)
       assert.equal(env[name], '0');
     assert.equal(env.EMULATOR_LOCALSTACK_PORT, '4566');
@@ -227,7 +244,7 @@ describe('EmulatorStack', () => {
   });
 
   it('reports each emulator and fails the status when one does not answer', () => {
-    const lines = [];
+    const lines: string[] = [];
     const commands = new FakeCommands([['exec -T moto', 1]]);
     const stack = stackWith(commands);
     stack.log = (line) => lines.push(line);
@@ -258,10 +275,10 @@ describe('EmulatorStack', () => {
 
     assert.match(compose, /^name: nt-emulator$/m);
     for (const text of [compose, full]) {
-      for (const port of text.match(/- '[^']*:\d+'/g)) {
+      for (const port of text.match(/- '[^']*:\d+'/g)!) {
         assert.match(port, /^- '127\.0\.0\.1:/);
       }
-      for (const name of text.match(/^ {4}(?:container_)?name: .+$/gm)) {
+      for (const name of text.match(/^ {4}(?:container_)?name: .+$/gm)!) {
         assert.match(name, /name: nt-emulator(-|$)/);
       }
     }
@@ -344,7 +361,7 @@ describe('EmulatorStack', () => {
     assert.equal(ups[0].split(' -f ').length, 2);
     assert.match(ups[1], /emulator\.full\.compose\.yml up -d$/);
     assert.match(
-      commands.lines().find((line) => line.endsWith(' down')),
+      commands.lines().find((line) => line.endsWith(' down'))!,
       /emulator\.full\.compose\.yml down$/,
     );
     for (const probe of [
@@ -353,8 +370,8 @@ describe('EmulatorStack', () => {
     ]) {
       assert.ok(commands.lines().some((line) => line.includes(probe)));
     }
-    const env = commands.calls.find((call) => call.line.endsWith(' up -d'))
-      .options.env;
+    const env = commands.calls.find((call) => call.line.endsWith(' up -d'))!
+      .options.env!;
     assert.equal(
       env.EMULATOR_ENGINE_SOCKET,
       '/run/user/1000/podman/podman.sock',
@@ -366,14 +383,14 @@ describe('EmulatorStack', () => {
   });
 
   it('keeps the full profile and the service containers of the simulated deploy within 2 GB of memory and 4 GB of swap', () => {
-    const limits = (file) => {
-      const found = {};
-      let service;
+    const limits = (file: string): Record<string, number> => {
+      const found: Record<string, number> = {};
+      let service: string | undefined;
       for (const line of readFileSync(join(ROOT, file), 'utf8').split('\n')) {
         service = /^ {2}([a-z0-9-]+):/.exec(line)?.[1] ?? service;
         const limit = /^ {4}mem_limit: \$\{[A-Z_]+:-(\d+)([mg])\}/.exec(line);
         if (limit !== null) {
-          found[service] = Number(limit[1]) * (limit[2] === 'g' ? 1024 : 1);
+          found[service!] = Number(limit[1]) * (limit[2] === 'g' ? 1024 : 1);
         }
       }
       return found;
@@ -416,7 +433,7 @@ describe('EmulatorStack', () => {
 
     const lines = commands.lines();
     assert.ok(lines.includes('docker rm -f abc def'));
-    assert.match(lines.at(-1), / down -v$/);
+    assert.match(lines.at(-1)!, / down -v$/);
   });
 
   it('replaces one service with an empty volume and new settings', () => {
@@ -437,9 +454,9 @@ describe('EmulatorStack', () => {
     assert.ok(lines.includes('docker volume rm nt-emulator-openobserve'));
     const up = commands.calls.find((call) =>
       call.line.endsWith(' up -d openobserve'),
-    );
+    )!;
     assert.equal(
-      up.options.env.EMULATOR_OPENOBSERVE_PASSWORD,
+      up.options.env!.EMULATOR_OPENOBSERVE_PASSWORD,
       'from-the-secret',
     );
     assert.equal(stack.openObserveLogin().password, 'from-the-secret');
@@ -778,7 +795,9 @@ describe('EmulatorCertificates', () => {
 
   const SAN = `X509v3 Subject Alternative Name: \n    ${EmulatorCertificates.HOSTS.map((host) => `DNS:${host}`).join(', ')}, IP Address:127.0.0.1\n`;
 
-  const heldMaterial = (options = {}) => {
+  const heldMaterial = (
+    options: { key?: boolean } = {},
+  ): { stateDir: string; dir: string } => {
     const stateDir = folder();
     const dir = join(stateDir, EmulatorCertificates.FOLDER);
     mkdirSync(dir);
@@ -790,7 +809,7 @@ describe('EmulatorCertificates', () => {
     return { stateDir, dir };
   };
 
-  const regenerated = (commands) =>
+  const regenerated = (commands: FakeCommands): boolean =>
     commands.lines().some((line) => line.startsWith('openssl req -x509'));
 
   it('keeps current material: both certificates valid and every host named', () => {
@@ -877,7 +896,7 @@ describe('EmulatorCertificates', () => {
     );
     const env = commands.calls.find((call) =>
       call.line.includes('full.compose.yml up -d'),
-    ).options.env;
+    )!.options.env!;
     assert.equal(
       env.EMULATOR_TLS_DIR,
       join(full.stateDir, EmulatorCertificates.FOLDER),
@@ -887,20 +906,30 @@ describe('EmulatorCertificates', () => {
 
 /** Answers like the full profile: every plain connection refused, every TLS one accepted, unless told otherwise. */
 class TlsCommands extends FakeCommands {
-  static plain(line) {
+  accepts: (line: string) => boolean;
+  refuses: (line: string) => boolean;
+
+  static plain(line: string): boolean {
     return (
       line.includes('sslmode=disable') ||
       (line.includes('valkey-cli') && !line.includes('--tls'))
     );
   }
 
-  constructor(accepts = () => false, refuses = () => false) {
+  constructor(
+    accepts: (line: string) => boolean = () => false,
+    refuses: (line: string) => boolean = () => false,
+  ) {
     super();
     this.accepts = accepts;
     this.refuses = refuses;
   }
 
-  run(command, args, options = {}) {
+  override run(
+    command: string,
+    args: string[],
+    options: CommandOptions = {},
+  ): CommandResult {
     const line = [command, ...args].join(' ');
     this.calls.push({ line, options });
     if (TlsCommands.plain(line))
@@ -961,7 +990,7 @@ describe('EmulatorTlsProbe', () => {
 
 describe('the TLS of the full profile', () => {
   const full = readFileSync(join(ROOT, EmulatorStack.FULL_COMPOSE), 'utf8');
-  const service = (name) =>
+  const service = (name: string): string =>
     new RegExp(`^ {2}${name}:[^\\n]*\\n((?: {4}.*\\n|\\n)*)`, 'm').exec(
       full,
     )?.[1] ?? '';
@@ -973,7 +1002,7 @@ describe('the TLS of the full profile', () => {
       for (const file of ['ca.pem', 'server.pem', 'server.key']) {
         assert.ok(
           service(name).includes(
-            `\${EMULATOR_TLS_DIR:?set by emulator-cli.mjs}/${file}:/emulator/tls/${file}:ro`,
+            `\${EMULATOR_TLS_DIR:?set by emulator-cli.ts}/${file}:/emulator/tls/${file}:ro`,
           ),
           `${name} ${file}`,
         );
@@ -1030,7 +1059,7 @@ describe('the TLS of the full profile', () => {
 
     assert.ok(
       full.includes(
-        `LAMBDA_DOCKER_FLAGS: -v \${EMULATOR_TLS_DIR:?set by emulator-cli.mjs}/ca.pem:${EmulatorCertificates.containerCa()}:ro`,
+        `LAMBDA_DOCKER_FLAGS: -v \${EMULATOR_TLS_DIR:?set by emulator-cli.ts}/ca.pem:${EmulatorCertificates.containerCa()}:ro`,
       ),
     );
     assert.equal(

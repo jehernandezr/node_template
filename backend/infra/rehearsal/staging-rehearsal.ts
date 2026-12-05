@@ -10,19 +10,23 @@ import {
 } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { ArtifactManifest } from '../scripts/artifact-manifest.ts';
-import { SmokeEnvironment } from './artifact-smoke.mjs';
+import { SmokeEnvironment } from './artifact-smoke.ts';
 import {
   EmulatorCertificates,
   EmulatorEndpoints,
   EmulatorStack,
-} from './emulator.mjs';
+} from './emulator.ts';
 import { OneOffTask } from '../scripts/one-off-task.ts';
-import { PlanChanges } from '../scripts/plan-changes.ts';
+import { PlanChanges, type PlanChange } from '../scripts/plan-changes.ts';
 import {
   EmulatorRuntimeEnvironment,
   SimulatedDeploy,
+  type RuntimeSettings,
   TerraformPluginRetry,
-} from './simulated-deploy.mjs';
+} from './simulated-deploy.ts';
+import type { CommandRunner } from '../scripts/command-runner.ts';
+import type { Sleeper } from './artifact-smoke.ts';
+import type { ContainerEngine, EmulatorTerraform } from './emulator.ts';
 
 /**
  * The registry container that stands for the ECR data plane, which Moto lacks (`registry` in runtime.json). It holds
@@ -31,6 +35,15 @@ import {
  * with that digest, so `aws ecr describe-images` reads it as ECR would.
  */
 export class EmulatorRegistry {
+  root: string;
+  runner: CommandRunner;
+  engine: ContainerEngine;
+  sleeper: Sleeper;
+  env: NodeJS.ProcessEnv;
+  workDir: string;
+  settings: { image: string; port: string };
+  images: Set<string>;
+
   static CONTAINER = `${SimulatedDeploy.PREFIX}-registry`;
   static INTERNAL_PORT = '5000';
   static MEMORY = '128m';
@@ -44,13 +57,19 @@ export class EmulatorRegistry {
   static PODMAN = 'podman';
 
   /**
-   * @param {{ root: string, runner: import('../scripts/command-runner.ts').CommandRunner, engine:
-   *   import('./emulator.mjs').ContainerEngine, sleeper: import('./artifact-smoke.mjs').Sleeper, env:
-   *   NodeJS.ProcessEnv, workDir: string, settings: { image: string, port: string } }} options The repository, the
+   * @param options The repository, the
    *   commands, the engine, the environment of the AWS CLI on the host, a folder for the manifests it uploads and the
    *   `registry` settings of runtime.json.
    */
-  constructor(options) {
+  constructor(options: {
+    root: string;
+    runner: CommandRunner;
+    engine: ContainerEngine;
+    sleeper: Sleeper;
+    env: NodeJS.ProcessEnv;
+    workDir: string;
+    settings: { image: string; port: string };
+  }) {
     this.root = options.root;
     this.runner = options.runner;
     this.engine = options.engine;
@@ -63,19 +82,24 @@ export class EmulatorRegistry {
 
   /**
    * The registry as the engine of the host reaches it.
-   * @returns {string} `127.0.0.1:<port>`.
+   * @returns `127.0.0.1:<port>`.
    */
-  host() {
+  host(): string {
     return `${EmulatorEndpoints.HOST}:${this.settings.port}`;
   }
 
   /**
    * The parts of an ECR image reference.
-   * @param {string} reference `<account>.dkr.ecr.<region>.amazonaws.com/<repository>` with `@<digest>` or `:<tag>`.
-   * @returns {{ account: string, repository: string, digest: string | undefined, tag: string | undefined }} Its parts.
+   * @param reference `<account>.dkr.ecr.<region>.amazonaws.com/<repository>` with `@<digest>` or `:<tag>`.
+   * @returns Its parts.
    * @throws Error when it is not an ECR reference.
    */
-  static parse(reference) {
+  static parse(reference: string): {
+    account: string;
+    repository: string;
+    digest: string | undefined;
+    tag: string | undefined;
+  } {
     const match = EmulatorRegistry.ECR.exec(reference);
     if (match === null) {
       throw new Error(`${reference} is not an ECR image reference`);
@@ -130,9 +154,9 @@ export class EmulatorRegistry {
 
   /**
    * Whether the registry container runs.
-   * @returns {boolean} True when it does.
+   * @returns True when it does.
    */
-  running() {
+  running(): boolean {
     return (
       this.answer(this.engine.name(), [
         'container',
@@ -153,13 +177,18 @@ export class EmulatorRegistry {
 
   /**
    * Pushes a local image to an account's repository under a tag, as `docker push` to ECR, and records it in Moto.
-   * @param {string} image Local image.
-   * @param {string} account Emulated account id.
-   * @param {string} repository Repository name.
-   * @param {string} tag Tag.
-   * @returns {string} The digest of the pushed manifest.
+   * @param image Local image.
+   * @param account Emulated account id.
+   * @param repository Repository name.
+   * @param tag Tag.
+   * @returns The digest of the pushed manifest.
    */
-  publish(image, account, repository, tag) {
+  publish(
+    image: string,
+    account: string,
+    repository: string,
+    tag: string,
+  ): string {
     const target = `${this.host()}/${account}/${repository}:${tag}`;
     this.must(this.engine.name(), ['tag', image, target]);
     this.images.add(target);
@@ -172,11 +201,11 @@ export class EmulatorRegistry {
   /**
    * Copies an image by digest to another repository under a tag, as `crane copy` does: each blob is mounted from the
    * source and the manifest is written byte for byte, so the digest stays. Moto then records the image.
-   * @param {string} source ECR reference pinned by digest.
-   * @param {string} target ECR reference with a tag.
+   * @param source ECR reference pinned by digest.
+   * @param target ECR reference with a tag.
    * @throws Error when the source holds no manifest with that digest, or it is an index.
    */
-  copy(source, target) {
+  copy(source: string, target: string) {
     const from = EmulatorRegistry.parse(source);
     const to = EmulatorRegistry.parse(target);
     if (from.digest === undefined || to.tag === undefined) {
@@ -233,10 +262,10 @@ export class EmulatorRegistry {
 
   /**
    * Pulls an image of an account by digest into the engine of the host.
-   * @param {string} image ECR reference pinned by digest.
-   * @returns {string} The local name of the pulled image.
+   * @param image ECR reference pinned by digest.
+   * @returns The local name of the pulled image.
    */
-  pull(image) {
+  pull(image: string): string {
     const { account, repository, digest } = EmulatorRegistry.parse(image);
     if (digest === undefined)
       throw new Error(`${image} is not pinned by digest`);
@@ -248,12 +277,16 @@ export class EmulatorRegistry {
 
   /**
    * One manifest as the registry serves it.
-   * @param {string} account Emulated account id.
-   * @param {string} repository Repository name.
-   * @param {string} reference Tag or digest.
-   * @returns {{ body: string, mediaType: string, digest: string }} Its bytes, media type and digest.
+   * @param account Emulated account id.
+   * @param repository Repository name.
+   * @param reference Tag or digest.
+   * @returns Its bytes, media type and digest.
    */
-  manifest(account, repository, reference) {
+  manifest(
+    account: string,
+    repository: string,
+    reference: string,
+  ): { body: string; mediaType: string; digest: string } {
     const body = this.must('curl', [
       '-fsS',
       '-H',
@@ -269,11 +302,15 @@ export class EmulatorRegistry {
 
   /**
    * Records an image in the ECR API of Moto under its tag, with the digest of its manifest.
-   * @param {string} repository Repository name.
-   * @param {string} tag Tag.
-   * @param {object} manifest The manifest: its bytes (`body`), `mediaType` and `digest`.
+   * @param repository Repository name.
+   * @param tag Tag.
+   * @param manifest The manifest: its bytes (`body`), `mediaType` and `digest`.
    */
-  record(repository, tag, manifest) {
+  record(
+    repository: string,
+    tag: string,
+    manifest: { body: string; mediaType: string; digest: string },
+  ) {
     this.must('aws', [
       'ecr',
       'put-image',
@@ -293,9 +330,9 @@ export class EmulatorRegistry {
   /**
    * The engine flags that let it reach the registry over plain HTTP: Docker allows a registry on the loopback, Podman
    * needs them.
-   * @returns {string[]} The flags.
+   * @returns The flags.
    */
-  insecure() {
+  insecure(): string[] {
     return this.engine.name() === EmulatorRegistry.PODMAN
       ? ['--tls-verify=false']
       : [];
@@ -303,21 +340,24 @@ export class EmulatorRegistry {
 
   /**
    * Runs a command and returns its result.
-   * @param {string} command Executable.
-   * @param {string[]} args Arguments.
-   * @returns {{ status: number, stdout: string, stderr: string }} The result.
+   * @param command Executable.
+   * @param args Arguments.
+   * @returns The result.
    */
-  answer(command, args) {
+  answer(
+    command: string,
+    args: string[],
+  ): { status: number; stdout: string; stderr: string } {
     return this.runner.run(command, args, { cwd: this.root, env: this.env });
   }
 
   /**
    * Runs a command and throws when it fails.
-   * @param {string} command Executable.
-   * @param {string[]} args Arguments.
-   * @returns {string} Its output.
+   * @param command Executable.
+   * @param args Arguments.
+   * @returns Its output.
    */
-  must(command, args) {
+  must(command: string, args: string[]): string {
     const result = this.answer(command, args);
     if (result.status !== 0) {
       throw new Error(
@@ -336,7 +376,12 @@ export class EmulatorRegistry {
  * it does against AWS.
  */
 export class EmulatedAccount extends SimulatedDeploy {
-  static ACCOUNTS = 'accounts';
+  registry: EmulatorRegistry;
+  stateDir: string;
+  accountDir: string;
+  artifactsDir: string;
+
+  static override ACCOUNTS = 'accounts' as const;
   static ONE_OFF_LOG = 'one-off.log';
   static BOOTSTRAPPED = 'bootstrapped';
   static WORKER_SUFFIX = '-worker';
@@ -348,11 +393,16 @@ export class EmulatedAccount extends SimulatedDeploy {
   static VARIABLE = /^(TF_VAR_[a-z_]+)=(.*)$/;
 
   /**
-   * @param {ConstructorParameters<typeof SimulatedDeploy>[0] & { registry: EmulatorRegistry, stateDir: string }} options
+   * @param options
    *   Those of the simulated deploy, with the environment of the account, the registry and the state folder of the
    *   emulator, which the commands the pipeline scripts start read again.
    */
-  constructor(options) {
+  constructor(
+    options: ConstructorParameters<typeof SimulatedDeploy>[0] & {
+      registry: EmulatorRegistry;
+      stateDir: string;
+    },
+  ) {
     super(options);
     this.registry = options.registry;
     this.stateDir = options.stateDir;
@@ -374,12 +424,12 @@ export class EmulatedAccount extends SimulatedDeploy {
    * Runs a one-off task as ECS would run the task definition `run-one-off-task.sh` registers: a container of its
    * image, pulled by digest from the registry, with its command, its variables and its secrets read from the
    * account, on the emulator network. Before the first one it runs the database bootstrap the data stack would invoke.
-   * @param {string} taskFile File with the service-base task output.
-   * @param {string} kind `migrate`, `signing-keys` or `seed`.
-   * @param {string} family Task definition family, `<ECR_PREFIX>-<service>-<kind>`.
-   * @param {string} image Image pinned by digest.
+   * @param taskFile File with the service-base task output.
+   * @param kind `migrate`, `signing-keys` or `seed`.
+   * @param family Task definition family, `<ECR_PREFIX>-<service>-<kind>`.
+   * @param image Image pinned by digest.
    */
-  oneOffTask(taskFile, kind, family, image) {
+  oneOffTask(taskFile: string, kind: string, family: string, image: string) {
     this.ensureBootstrapped();
     const task = JSON.parse(readFileSync(taskFile, 'utf8'));
     const [container] = new OneOffTask(task, kind).definition(
@@ -422,9 +472,9 @@ export class EmulatedAccount extends SimulatedDeploy {
 
   /**
    * The one-off tasks this account ran, in order.
-   * @returns {string[]} One `<kind> <service>` per task.
+   * @returns One `<kind> <service>` per task.
    */
-  oneOffTasks() {
+  oneOffTasks(): string[] {
     const file = join(this.accountDir, EmulatedAccount.ONE_OFF_LOG);
     return existsSync(file)
       ? readFileSync(file, 'utf8').split('\n').filter(Boolean)
@@ -433,12 +483,12 @@ export class EmulatedAccount extends SimulatedDeploy {
 
   /**
    * The service of a one-off task family.
-   * @param {string} family `<ECR_PREFIX>-<service>-<kind>`.
-   * @param {string} kind The kind.
-   * @returns {string} The service.
+   * @param family `<ECR_PREFIX>-<service>-<kind>`.
+   * @param kind The kind.
+   * @returns The service.
    * @throws Error when the family names no service of the environment.
    */
-  serviceOf(family, kind) {
+  serviceOf(family: string, kind: string): string {
     const prefix = `${this.env.ECR_PREFIX}-`;
     const service = family.startsWith(prefix)
       ? family.slice(prefix.length, -(kind.length + 1))
@@ -465,11 +515,11 @@ export class EmulatedAccount extends SimulatedDeploy {
    * definition pins, pulled by digest. The worker is the first ECS service, by key, that runs the worker bundle; it
    * drops `QUEUE_URL` and polls every queue of the service, as in the simulated deploy (ADR 0049). It waits until the API answers ready, then starts the gateway once every service of
    * the environment runs, so the gateway resolves the containers that run now.
-   * @param {string} service App name.
-   * @param {string} baseFile File with the service-base outputs.
+   * @param service App name.
+   * @param baseFile File with the service-base outputs.
    * @throws Error when the service has no API on Fargate or never answers ready.
    */
-  serviceStable(service, baseFile) {
+  serviceStable(service: string, baseFile: string) {
     const base = JSON.parse(readFileSync(baseFile, 'utf8'));
     const cluster = base.migrate_task.value.cluster_arn;
     const ecs =
@@ -562,11 +612,19 @@ export class EmulatedAccount extends SimulatedDeploy {
 
   /**
    * The first container of the task definition an ECS service runs, as Moto holds it.
-   * @param {string} cluster Cluster ARN.
-   * @param {string} name ECS service name.
-   * @returns {{ image: string, command?: string[], environment?: object[], secrets?: object[] }} The container.
+   * @param cluster Cluster ARN.
+   * @param name ECS service name.
+   * @returns The container.
    */
-  taskContainer(cluster, name) {
+  taskContainer(
+    cluster: string,
+    name: string,
+  ): {
+    image: string;
+    command?: string[];
+    environment?: Record<string, string>[];
+    secrets?: Record<string, string>[];
+  } {
     const definition = this.capture('aws', [
       'ecs',
       'describe-services',
@@ -595,11 +653,14 @@ export class EmulatedAccount extends SimulatedDeploy {
 
   /**
    * An ECS name and value list as an object.
-   * @param {object[] | undefined} pairs The list, each with its `name`.
-   * @param {string} field `value` or `valueFrom`.
-   * @returns {Record<string, string>} Value by name.
+   * @param pairs The list, each with its `name`.
+   * @param field `value` or `valueFrom`.
+   * @returns Value by name.
    */
-  static pairs(pairs, field) {
+  static pairs(
+    pairs: Record<string, string>[] | undefined,
+    field: string,
+  ): Record<string, string> {
     return Object.fromEntries(
       (pairs ?? []).map((pair) => [pair.name, pair[field]]),
     );
@@ -607,10 +668,10 @@ export class EmulatedAccount extends SimulatedDeploy {
 
   /**
    * The variables of a stack for its plan and its destroy: those verify-artifacts.sh wrote for a service stack.
-   * @param {string[]} args Stack, and service for a service stack.
-   * @returns {Record<string, string>} The variables.
+   * @param args Stack, and service for a service stack.
+   * @returns The variables.
    */
-  variablesOf(args) {
+  override variablesOf(args: string[]): Record<string, string> {
     const file = join(this.artifactsDir, `${args[1]}.env`);
     if (args[0] !== 'service' || !existsSync(file)) return {};
     return Object.fromEntries(
@@ -625,10 +686,10 @@ export class EmulatedAccount extends SimulatedDeploy {
   /**
    * The environment of the pipeline scripts in this account: the account itself, the inputs the workflow passes, and
    * for each step runtime.json lists under `pipeline` the variable that replaces it, and nothing else.
-   * @param {Record<string, string>} inputs The inputs of the script, such as `MANIFEST` and `PREVIEW_DIR`.
-   * @returns {NodeJS.ProcessEnv} The environment.
+   * @param inputs The inputs of the script, such as `MANIFEST` and `PREVIEW_DIR`.
+   * @returns The environment.
    */
-  pipelineEnvironment(inputs) {
+  pipelineEnvironment(inputs: Record<string, string>): NodeJS.ProcessEnv {
     return {
       ...this.env,
       ...this.swaps(),
@@ -644,17 +705,17 @@ export class EmulatedAccount extends SimulatedDeploy {
   /**
    * The variables that replace the steps runtime.json lists under `pipeline`: a command of the repository for each
    * step that has one, the gateway as the origin of the suite and Moto as its mailbox.
-   * @returns {Record<string, string>} Variable by name.
+   * @returns Variable by name.
    */
-  swaps() {
-    const values = {
+  swaps(): Record<string, string> {
+    const values: Record<string, string> = {
       [EmulatedAccount.SMOKE_BASE_URL]: `http://${EmulatorEndpoints.HOST}:${this.gatewayPort}`,
       [EmulatedAccount.SMOKE_MOTO_URL]: this.mailUrl(),
     };
     return Object.fromEntries(
       Object.entries(this.settings.pipeline).map(([name, swap]) => [
         name,
-        values[name] ?? join(this.root, swap.command),
+        values[name] ?? join(this.root, swap.command!),
       ]),
     );
   }
@@ -662,15 +723,27 @@ export class EmulatedAccount extends SimulatedDeploy {
   /**
    * Runs one pipeline script of the repository in this account, again when Terraform could not start a provider
    * plugin in time.
-   * @param {string} script Script name under backend/infra/scripts.
-   * @param {string[]} args Its arguments.
-   * @param {Record<string, string>} inputs Its inputs.
-   * @param {boolean} [shown] Whether its output goes to the terminal; otherwise it is returned.
-   * @param {object} [policy] The retry policy of {@link TerraformPluginRetry.run}.
-   * @returns {{ status: number, stdout: string, stderr: string, attempts: number, pluginTimeout: boolean }} The
+   * @param script Script name under backend/infra/scripts.
+   * @param args Its arguments.
+   * @param inputs Its inputs.
+   * @param shown Whether its output goes to the terminal; otherwise it is returned.
+   * @param policy The retry policy of {@link TerraformPluginRetry.run}.
+   * @returns The
    *   result of its last run.
    */
-  script(script, args, inputs, shown = true, policy = {}) {
+  script(
+    script: string,
+    args: string[],
+    inputs: Record<string, string>,
+    shown: boolean = true,
+    policy: object = {},
+  ): {
+    status: number;
+    stdout: string;
+    stderr: string;
+    attempts: number;
+    pluginTimeout: boolean;
+  } {
     mkdirSync(this.accountDir, { recursive: true });
     mkdirSync(dirname(this.retry.transcript), { recursive: true });
     return this.retry.run(
@@ -698,12 +771,36 @@ export class EmulatedAccount extends SimulatedDeploy {
  * a `staging` service started with a fake provider and a `prod` preview that applied something each stop it.
  */
 export class StagingRehearsal {
+  options: {
+    root: string;
+    stack: EmulatorStack;
+    terraform: Pick<EmulatorTerraform, 'prepare' | 'undeletableTypes'>;
+    endpoints: EmulatorEndpoints;
+    runner: CommandRunner;
+    sleeper: Sleeper;
+    log: (line: string) => void;
+    env: NodeJS.ProcessEnv;
+    workDir: string;
+    stateDir: string;
+    gatewayPort: string;
+  };
+  root: string;
+  runner: CommandRunner;
+  log: (line: string) => void;
+  settings: RuntimeSettings;
+  internalSecret: string;
+  registry: EmulatorRegistry;
+  staging: EmulatedAccount | undefined;
+
   static STAGING = 'staging';
   static PROD = 'prod';
   static TAMPERED = `sha256:${'0'.repeat(64)}`;
   static SERVICE_LABEL = /^services-[a-z0-9-]+\.changes\.json$/;
   static PREVIEW_KEYS = ['changes', 'unplanned', 'waitsFor'];
-  static PREVIEW_OF = { deploy: 'preview', rollback: 'rollback-preview' };
+  static PREVIEW_OF: Record<string, string> = {
+    deploy: 'preview',
+    rollback: 'rollback-preview',
+  };
   static CHANGE_KEYS = ['actions', 'address'];
   static FAKE_PROVIDER = {
     service: 'billing',
@@ -728,13 +825,22 @@ export class StagingRehearsal {
   ];
 
   /**
-   * @param {{ root: string, stack: EmulatorStack, terraform: import('./emulator.mjs').EmulatorTerraform, endpoints:
-   *   EmulatorEndpoints, runner: import('../scripts/command-runner.ts').CommandRunner, sleeper:
-   *   import('./artifact-smoke.mjs').Sleeper, log: (line: string) => void, env: NodeJS.ProcessEnv, workDir: string,
-   *   stateDir: string, gatewayPort: string }} options What the simulated deploy runs on, and the state folder of the
+   * @param options What the simulated deploy runs on, and the state folder of the
    *   emulator.
    */
-  constructor(options) {
+  constructor(options: {
+    root: string;
+    stack: EmulatorStack;
+    terraform: Pick<EmulatorTerraform, 'prepare' | 'undeletableTypes'>;
+    endpoints: EmulatorEndpoints;
+    runner: CommandRunner;
+    sleeper: Sleeper;
+    log: (line: string) => void;
+    env: NodeJS.ProcessEnv;
+    workDir: string;
+    stateDir: string;
+    gatewayPort: string;
+  }) {
     this.options = options;
     this.root = options.root;
     this.runner = options.runner;
@@ -758,10 +864,10 @@ export class StagingRehearsal {
 
   /**
    * One emulated account of the rehearsal.
-   * @param {string} environment `staging` or `prod`.
-   * @returns {EmulatedAccount} The account.
+   * @param environment `staging` or `prod`.
+   * @returns The account.
    */
-  account(environment) {
+  account(environment: string): EmulatedAccount {
     return new EmulatedAccount({
       ...this.options,
       environment,
@@ -775,10 +881,10 @@ export class StagingRehearsal {
   /**
    * Runs the rehearsal after the `dev` deploy, on the same emulator, from empty account folders, so no marker, task
    * log or preview of an earlier run counts.
-   * @param {SimulatedDeploy} dev The `dev` deploy, applied and running.
+   * @param dev The `dev` deploy, applied and running.
    * @throws Error naming the first step that failed.
    */
-  run(dev) {
+  run(dev: SimulatedDeploy) {
     this.log('== staging rehearsal');
     rmSync(join(this.options.workDir, EmulatedAccount.ACCOUNTS), {
       recursive: true,
@@ -848,12 +954,12 @@ export class StagingRehearsal {
    * Prepares the account for the destroy as decommissioning an environment would, since the `staging` values keep
    * every protection: deletion protection off on its database instances and load balancers, and its repositories and
    * artifacts bucket emptied, every object version included.
-   * @param {EmulatedAccount} account The account.
-   * @param {object} target The inputs of the account: `ECR_PREFIX` and `ARTIFACTS_BUCKET`.
+   * @param account The account.
+   * @param target The inputs of the account: `ECR_PREFIX` and `ARTIFACTS_BUCKET`.
    */
-  decommission(account, target) {
+  decommission(account: EmulatedAccount, target: Record<string, string>) {
     const prefix = target.ECR_PREFIX;
-    const names = (args) =>
+    const names = (args: string[]): string[] =>
       account
         .capture('aws', [...args, '--output', 'text'])
         .split(/\s+/)
@@ -951,10 +1057,10 @@ export class StagingRehearsal {
   /**
    * The commits of the two builds: the checked out commit for the release image, and an id derived from it for the
    * newer image, which stands for the next commit of main.
-   * @param {SimulatedDeploy} dev The `dev` deploy.
-   * @returns {Record<string, string>} Commit by release.
+   * @param dev The `dev` deploy.
+   * @returns Commit by release.
    */
-  commits(dev) {
+  commits(dev: SimulatedDeploy): Record<string, string> {
     const head = dev.must('git', ['rev-parse', 'HEAD']).trim();
     return {
       [SimulatedDeploy.RELEASE]: head,
@@ -969,11 +1075,14 @@ export class StagingRehearsal {
    * Publishes both builds to the emulated `dev` account as the build job of `deploy.yml` does with
    * `publish-service.sh`: each image under `sha-<commit>` in its repository, each Lambda package under
    * `lambda/<service>/<commit>.zip` with its SHA-256 as metadata, and one manifest per commit.
-   * @param {SimulatedDeploy} dev The `dev` deploy.
-   * @param {Record<string, string>} commits Commit by release.
-   * @returns {Record<string, string>} Path of the manifest by release.
+   * @param dev The `dev` deploy.
+   * @param commits Commit by release.
+   * @returns Path of the manifest by release.
    */
-  publish(dev, commits) {
+  publish(
+    dev: SimulatedDeploy,
+    commits: Record<string, string>,
+  ): Record<string, string> {
     const global = dev.outputs('global', 'global');
     const prefix = global.ecr_repository_prefix.value;
     const bucket = global.artifacts_bucket.value;
@@ -1022,9 +1131,9 @@ export class StagingRehearsal {
   /**
    * Gives the next account a data plane of its own, as its own RDS instance and serverless cache would: the
    * databases of `dev` are dropped, after its services stopped, and the Valkey cluster is emptied.
-   * @param {SimulatedDeploy} dev The `dev` deploy.
+   * @param dev The `dev` deploy.
    */
-  freshDataPlane(dev) {
+  freshDataPlane(dev: SimulatedDeploy) {
     for (const database of dev.databases()) {
       dev.psql('postgres', `DROP DATABASE IF EXISTS ${database} WITH (FORCE)`);
     }
@@ -1042,10 +1151,13 @@ export class StagingRehearsal {
 
   /**
    * The inputs `read-global-outputs.sh` gives the workflow, from the `global` stack of the account.
-   * @param {EmulatedAccount} account The account.
-   * @returns {{ ECR_PREFIX: string, ARTIFACTS_BUCKET: string }} The inputs.
+   * @param account The account.
+   * @returns The inputs.
    */
-  globalInputs(account) {
+  globalInputs(account: SimulatedDeploy): {
+    ECR_PREFIX: string;
+    ARTIFACTS_BUCKET: string;
+  } {
     const global = account.outputs('global', 'global');
     return {
       ECR_PREFIX: global.ecr_repository_prefix.value,
@@ -1055,10 +1167,10 @@ export class StagingRehearsal {
 
   /**
    * The promotion variables `deploy.yml` reads for `dev` as the source.
-   * @param {SimulatedDeploy} dev The `dev` deploy.
-   * @returns {Record<string, string>} The variables.
+   * @param dev The `dev` deploy.
+   * @returns The variables.
    */
-  sourceInputs(dev) {
+  sourceInputs(dev: SimulatedDeploy): Record<string, string> {
     const inputs = this.globalInputs(dev);
     return {
       SOURCE_REGISTRY: `${dev.accountId}.dkr.ecr.${EmulatedAccount.REGION}.amazonaws.com`,
@@ -1072,14 +1184,20 @@ export class StagingRehearsal {
    * met that timeout runs again: a preview, also when it passed, since it then records the stack as not planned; a
    * deploy or a rollback after its preview runs again, as an operator does when a stack applied by the failed run has
    * a state its preview did not plan.
-   * @param {EmulatedAccount} account The account.
-   * @param {string} mode `preview`, `deploy`, `rollback-preview` or `rollback`.
-   * @param {string} manifest Path of the artifact manifest.
-   * @param {Record<string, string>} target The inputs of the account.
-   * @param {string} preview Folder name of the preview under the account.
-   * @returns {string} The preview folder.
+   * @param account The account.
+   * @param mode `preview`, `deploy`, `rollback-preview` or `rollback`.
+   * @param manifest Path of the artifact manifest.
+   * @param target The inputs of the account.
+   * @param preview Folder name of the preview under the account.
+   * @returns The preview folder.
    */
-  pipeline(account, mode, manifest, target, preview) {
+  pipeline(
+    account: EmulatedAccount,
+    mode: string,
+    manifest: string,
+    target: Record<string, string>,
+    preview: string,
+  ): string {
     this.log(`== deploy-environment.sh ${account.environment} ${mode}`);
     const folder = join(account.accountDir, preview);
     const reviewed = StagingRehearsal.PREVIEW_OF[mode];
@@ -1114,11 +1232,15 @@ export class StagingRehearsal {
 
   /**
    * Promotes every service of a manifest with `promote-service.sh`.
-   * @param {EmulatedAccount} account The target account.
-   * @param {string} manifest Path of the manifest.
-   * @param {Record<string, string>} inputs The source and target inputs.
+   * @param account The target account.
+   * @param manifest Path of the manifest.
+   * @param inputs The source and target inputs.
    */
-  promote(account, manifest, inputs) {
+  promote(
+    account: EmulatedAccount,
+    manifest: string,
+    inputs: Record<string, string>,
+  ) {
     for (const service of new ArtifactManifest(
       JSON.parse(readFileSync(manifest, 'utf8')),
     ).services()) {
@@ -1138,11 +1260,14 @@ export class StagingRehearsal {
 
   /**
    * A copy of a manifest whose first service names another digest.
-   * @param {EmulatedAccount} account The account whose folder receives it.
-   * @param {string} manifest Path of the manifest.
-   * @returns {{ file: string, service: string, commit: string }} The tampered manifest and what it changes.
+   * @param account The account whose folder receives it.
+   * @param manifest Path of the manifest.
+   * @returns The tampered manifest and what it changes.
    */
-  tampered(account, manifest) {
+  tampered(
+    account: EmulatedAccount,
+    manifest: string,
+  ): { file: string; service: string; commit: string } {
     const document = JSON.parse(readFileSync(manifest, 'utf8'));
     const [service] = Object.keys(document.services).sort();
     document.services[service].digest = StagingRehearsal.TAMPERED;
@@ -1154,12 +1279,16 @@ export class StagingRehearsal {
 
   /**
    * Requires that a manifest with a changed digest stops the promotion before anything reaches the account.
-   * @param {EmulatedAccount} account The target account.
-   * @param {string} manifest Path of the real manifest.
-   * @param {Record<string, string>} inputs The source and target inputs.
+   * @param account The target account.
+   * @param manifest Path of the real manifest.
+   * @param inputs The source and target inputs.
    * @throws Error when the promotion goes on or the account holds the image afterwards.
    */
-  expectTamperedPromotionStopped(account, manifest, inputs) {
+  expectTamperedPromotionStopped(
+    account: EmulatedAccount,
+    manifest: string,
+    inputs: Record<string, string>,
+  ) {
     const { file, service, commit } = this.tampered(account, manifest);
     if (
       account.script('promote-service.sh', [file, service], inputs, false)
@@ -1193,12 +1322,16 @@ export class StagingRehearsal {
 
   /**
    * Requires that a deploy whose manifest names a digest the account does not hold stops before any plan.
-   * @param {EmulatedAccount} account The account.
-   * @param {string} manifest Path of the real manifest.
-   * @param {Record<string, string>} target The inputs of the account.
+   * @param account The account.
+   * @param manifest Path of the real manifest.
+   * @param target The inputs of the account.
    * @throws Error when the deploy goes on or a plan was written.
    */
-  expectTamperedDeployStopped(account, manifest, target) {
+  expectTamperedDeployStopped(
+    account: EmulatedAccount,
+    manifest: string,
+    target: Record<string, string>,
+  ) {
     const { file } = this.tampered(account, manifest);
     rmSync(account.planDir, { recursive: true, force: true });
     const result = account.script(
@@ -1230,11 +1363,11 @@ export class StagingRehearsal {
   /**
    * Requires that every `staging` process runs with the `staging` environment, and that a fake payment provider in
    * it fails the start of billing (ADR 0046).
-   * @param {EmulatedAccount} account The `staging` account.
+   * @param account The `staging` account.
    * @throws Error when a process has another environment, billing starts with the fake provider, or its start fails
    *   without the configuration error that names the provider variable for that environment.
    */
-  expectStagingConfiguration(account) {
+  expectStagingConfiguration(account: EmulatedAccount) {
     for (const service of account.services) {
       const file = join(account.envDir, `${service}.env`);
       const line = `${StagingRehearsal.DEPLOY_ENVIRONMENT}=${account.environment}`;
@@ -1296,12 +1429,16 @@ export class StagingRehearsal {
 
   /**
    * Previews every stack again and requires that no plan changes anything and every stack was planned.
-   * @param {EmulatedAccount} account The account.
-   * @param {string} manifest Path of the manifest deployed.
-   * @param {Record<string, string>} target The inputs of the account.
+   * @param account The account.
+   * @param manifest Path of the manifest deployed.
+   * @param target The inputs of the account.
    * @throws Error naming each stack whose plan changes something or that was not planned.
    */
-  expectNoChanges(account, manifest, target) {
+  expectNoChanges(
+    account: EmulatedAccount,
+    manifest: string,
+    target: Record<string, string>,
+  ) {
     const folder = this.pipeline(
       account,
       'preview',
@@ -1328,11 +1465,11 @@ export class StagingRehearsal {
 
   /**
    * Requires that a rollback preview planned only the service stacks.
-   * @param {string} preview The preview folder.
-   * @param {string} round `rollback` or `roll forward`, for the error.
+   * @param preview The preview folder.
+   * @param round `rollback` or `roll forward`, for the error.
    * @throws Error naming the other stacks the preview holds.
    */
-  static requireOnlyServices(preview, round) {
+  static requireOnlyServices(preview: string, round: string) {
     const others = readdirSync(preview).filter(
       (file) => !StagingRehearsal.SERVICE_LABEL.test(file),
     );
@@ -1348,13 +1485,18 @@ export class StagingRehearsal {
    * manifest from the account with `artifact-manifest.sh`, the rollback preview, then the rollback with its suite.
    * Requires that the rollback preview, and the one the rollback applied after a rerun, planned only the service
    * stacks, that no one-off task ran and that every API runs the digest of the manifest.
-   * @param {EmulatedAccount} account The account.
-   * @param {string} commit The commit.
-   * @param {Record<string, string>} target The inputs of the account.
-   * @param {string} round `rollback` or `roll forward`, for the log.
+   * @param account The account.
+   * @param commit The commit.
+   * @param target The inputs of the account.
+   * @param round `rollback` or `roll forward`, for the log.
    * @throws Error when the rollback plans another stack, runs a one-off task or leaves another digest running.
    */
-  rollTo(account, commit, target, round) {
+  rollTo(
+    account: EmulatedAccount,
+    commit: string,
+    target: Record<string, string>,
+    round: string,
+  ) {
     this.log(`== ${round} of ${account.environment} to ${commit}`);
     const read = account.script(
       'artifact-manifest.sh',
@@ -1412,10 +1554,10 @@ export class StagingRehearsal {
    * service is restored into a new database next to the running one, which stands for the new instance, and checked
    * (the marker is there, no row written after the dump, the last migration is that of the running database), and
    * the restored databases are dropped. The running databases are never touched, and the suite runs afterwards.
-   * @param {EmulatedAccount} account The account.
+   * @param account The account.
    * @throws Error naming the first check that failed.
    */
-  restoreDrill(account) {
+  restoreDrill(account: EmulatedAccount) {
     this.log(`== restore drill of ${account.environment}`);
     const { catalog, shards } = account.placement(
       StagingRehearsal.DRILL_SERVICE,
@@ -1523,10 +1665,10 @@ export class StagingRehearsal {
    * applied, so its inputs are the names that stack would output. Requires that the preview applied nothing, that its
    * folder holds only addresses and actions, and logs the stacks it planned and those it could not plan yet. The
    * hosted zone and the state bucket are removed afterwards, also when the preview fails.
-   * @param {string} manifest Path of the manifest of the commit.
+   * @param manifest Path of the manifest of the commit.
    * @throws Error when the preview fails, applies something or writes anything but changes.
    */
-  prodPreview(manifest) {
+  prodPreview(manifest: string) {
     this.log('== prod preview');
     const prod = this.account(StagingRehearsal.PROD);
     prod.overrideValues();
@@ -1540,14 +1682,14 @@ export class StagingRehearsal {
       ),
       'utf8',
     );
-    const namePrefix = StagingRehearsal.NAME_PREFIX.exec(common)[1];
+    const namePrefix = StagingRehearsal.NAME_PREFIX.exec(common)![1];
     const zone = prod.stack
       .compose([
         ...prod.awslocal('localstack'),
         'route53',
         'create-hosted-zone',
         '--name',
-        StagingRehearsal.DOMAIN.exec(common)[1],
+        StagingRehearsal.DOMAIN.exec(common)![1],
         '--caller-reference',
         `rehearsal-${Date.now()}`,
         '--query',
@@ -1634,10 +1776,15 @@ export class StagingRehearsal {
 
   /**
    * The documents of a preview folder.
-   * @param {string} folder The folder.
-   * @returns {[string, { changes?: object[], unplanned?: boolean, waitsFor?: string }][]} Label and document of each.
+   * @param folder The folder.
+   * @returns Label and document of each.
    */
-  static previews(folder) {
+  static previews(
+    folder: string,
+  ): [
+    string,
+    { changes?: PlanChange[]; unplanned?: boolean; waitsFor?: string },
+  ][] {
     return readdirSync(folder)
       .filter((file) => file.endsWith(StagingRehearsal.CHANGES))
       .sort()

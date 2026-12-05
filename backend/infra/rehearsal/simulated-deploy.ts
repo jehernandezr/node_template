@@ -7,7 +7,7 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { ArtifactSmoke, SmokeEnvironment } from './artifact-smoke.mjs';
+import { ArtifactSmoke, SmokeEnvironment } from './artifact-smoke.ts';
 import { DeployActions, ProviderLogCalls } from '../scripts/aws-actions.ts';
 import {
   EmulatorCertificates,
@@ -16,7 +16,103 @@ import {
   EmulatorStack,
   EmulatorTerraform,
   EmulatorTlsProbe,
-} from './emulator.mjs';
+} from './emulator.ts';
+import type {
+  CommandOptions,
+  CommandResult,
+  CommandRunner,
+} from '../scripts/command-runner.ts';
+import type { Sleeper } from './artifact-smoke.ts';
+
+/** One output of `terraform output -json`. */
+type Output<T> = { value: T };
+
+/** A one-off task output of a service-base stack. */
+export type TaskOutput = {
+  cluster_arn: string;
+  environment?: Record<string, string>;
+  secrets?: Record<string, string>;
+  [field: string]: unknown;
+};
+
+/** A component of a service-base stack, as its `components` output lists it. */
+export type BaseComponent = {
+  runtime: string;
+  queue?: string | null;
+  environment?: Record<string, string>;
+};
+
+/** The `db` output of the data stack. */
+export type DatabaseEndpoints = {
+  proxy_endpoint: string;
+  reader_endpoints: string[];
+  instance_endpoint?: string;
+};
+
+/** The outputs of the stacks that the rehearsal reads, by output name; each stack holds only some of them. */
+export type StackOutputs = {
+  api_runtime: Output<string>;
+  artifacts_bucket: Output<string>;
+  components: Output<Record<string, BaseComponent>>;
+  db: Output<DatabaseEndpoints>;
+  dlq_arns: Output<Record<string, string>>;
+  ecr_repository_prefix: Output<string>;
+  ecs_services: Output<Record<string, { name: string }>>;
+  emulator_db_bootstrap: Output<{
+    users: { name: string; secret_arn?: string }[];
+    [field: string]: unknown;
+  }>;
+  fargate_environment: Output<Record<string, string>>;
+  fargate_secrets: Output<Record<string, string>>;
+  lambda_environment: Output<Record<string, string>>;
+  lambda_functions: Output<Record<string, { name: string }>>;
+  migrate_task: Output<TaskOutput>;
+  queue_names: Output<Record<string, string>>;
+  seed_task: Output<TaskOutput | null>;
+  service_databases: Output<
+    Record<string, { catalog: string; shards: string[] }>
+  >;
+  signing_keys_task: Output<TaskOutput | null>;
+  smoke_email_domain: Output<string | null>;
+};
+
+/** The content of runtime.json, without the reasons that only document it. */
+export type RuntimeSettings = {
+  accounts: Record<string, string>;
+  environment: Record<string, string>;
+  removed: string[];
+  hosts: { proxy_endpoint: string; reader_endpoints: string; otlp: string };
+  terraform: Record<string, Record<string, Record<string, string>>>;
+  latticeProbe: {
+    service: string;
+    kept: string[];
+    environment: Record<string, string>;
+    reasons: Record<string, string>;
+  };
+  lambdaConsumer?: {
+    service: string;
+    queue: string;
+    handled: string;
+    tfvars: Record<string, Record<string, string>>;
+    reasons: Record<string, string>;
+  };
+  pipeline: Record<string, { command?: string; reason: string }>;
+  registry: { image: string; port: string; reason: string };
+  reasons: Record<string, string>;
+};
+
+/** A worker container of a service: its name, its service and its plain variables. */
+export type WorkerProcess = {
+  name: string;
+  service: string;
+  environment: Record<string, string>;
+};
+
+/** The result of a run of TerraformPluginRetry. */
+export type RetriedResult = CommandResult & {
+  attempts: number;
+  pluginTimeout: boolean;
+};
 
 /**
  * Sets top-level attributes of a `.tfvars` file: an attribute already there is replaced whole, its object or list
@@ -25,15 +121,15 @@ import {
  */
 export class TfvarsOverride {
   static ASSIGNMENT = /^([A-Za-z_][A-Za-z0-9_]*)\s*=\s*/gm;
-  static OPENERS = { '{': '}', '[': ']' };
+  static OPENERS: Record<string, string> = { '{': '}', '[': ']' };
 
   /**
    * The text with each attribute set to its value.
-   * @param {string} text Content of the `.tfvars` file.
-   * @param {Record<string, string>} values Attribute name to its HCL value.
-   * @returns {string} The new content.
+   * @param text Content of the `.tfvars` file.
+   * @param values Attribute name to its HCL value.
+   * @returns The new content.
    */
-  static apply(text, values) {
+  static apply(text: string, values: Record<string, string>): string {
     return Object.entries(values).reduce(
       (current, [name, value]) => TfvarsOverride.set(current, name, value),
       text,
@@ -42,12 +138,12 @@ export class TfvarsOverride {
 
   /**
    * The text with one attribute set.
-   * @param {string} text Content of the `.tfvars` file.
-   * @param {string} name Attribute name.
-   * @param {string} value Its HCL value.
-   * @returns {string} The new content.
+   * @param text Content of the `.tfvars` file.
+   * @param name Attribute name.
+   * @param value Its HCL value.
+   * @returns The new content.
    */
-  static set(text, name, value) {
+  static set(text: string, name: string, value: string): string {
     const assignment = [...text.matchAll(TfvarsOverride.ASSIGNMENT)].find(
       (match) => match[1] === name,
     );
@@ -63,12 +159,12 @@ export class TfvarsOverride {
   /**
    * Where the value that starts at an offset ends: after its closing bracket for an object or a list, at the end of
    * the line otherwise. Brackets inside strings do not count.
-   * @param {string} text Content of the `.tfvars` file.
-   * @param {number} from Offset of the first character of the value.
-   * @returns {number} Offset just after the value.
+   * @param text Content of the `.tfvars` file.
+   * @param from Offset of the first character of the value.
+   * @returns Offset just after the value.
    * @throws Error when a bracket is never closed.
    */
-  static valueEnd(text, from) {
+  static valueEnd(text: string, from: number): number {
     if (TfvarsOverride.OPENERS[text[from]] === undefined) {
       const newline = text.indexOf('\n', from);
       return newline === -1 ? text.length : newline;
@@ -101,6 +197,13 @@ export class TfvarsOverride {
  * from the emulator that holds it, as ECS reads `valueFrom`.
  */
 export class EmulatorRuntimeEnvironment {
+  endpoints: EmulatorEndpoints;
+  accountId: string;
+  internalSecret: string;
+  services: string[];
+  database: DatabaseEndpoints;
+  settings: RuntimeSettings;
+
   static FILE = 'backend/infra/emulator/runtime.json';
   static SECRET_ARN =
     /^(arn:[^:]+:secretsmanager:[^:]+:[^:]+:secret:[^:]+)(?::([^:]*):([^:]*):([^:]*))?$/;
@@ -111,12 +214,17 @@ export class EmulatorRuntimeEnvironment {
   ];
 
   /**
-   * @param {{ root: string, endpoints: EmulatorEndpoints, internalSecret: string, services: string[],
-   *   database: { proxy_endpoint: string, reader_endpoints: string[], instance_endpoint?: string },
-   *   accountId?: string }} options The repository, the endpoints, the HMAC secret of the internal calls, the
+   * @param options The repository, the endpoints, the HMAC secret of the internal calls, the
    *   services of the deploy, the `db` output of the data stack and the emulated account, the default one by default.
    */
-  constructor(options) {
+  constructor(options: {
+    root: string;
+    endpoints: EmulatorEndpoints;
+    internalSecret: string;
+    services: string[];
+    database: DatabaseEndpoints;
+    accountId?: string;
+  }) {
     this.endpoints = options.endpoints;
     this.accountId = options.accountId ?? EmulatorEndpoints.CREDENTIAL;
     this.internalSecret = options.internalSecret;
@@ -127,10 +235,10 @@ export class EmulatorRuntimeEnvironment {
 
   /**
    * Reads the runtime settings of the simulated deploy.
-   * @param {string} root Repository root.
-   * @returns {Record<string, any>} The content of runtime.json.
+   * @param root Repository root.
+   * @returns The content of runtime.json.
    */
-  static read(root) {
+  static read(root: string): RuntimeSettings {
     return JSON.parse(
       readFileSync(join(root, EmulatorRuntimeEnvironment.FILE), 'utf8'),
     );
@@ -138,11 +246,14 @@ export class EmulatorRuntimeEnvironment {
 
   /**
    * The secret id and JSON key of an ECS `valueFrom`.
-   * @param {string} valueFrom A Secrets Manager ARN, optionally followed by `:<json key>:<stage>:<version>`.
-   * @returns {{ secretId: string, key: string | undefined }} The parts.
+   * @param valueFrom A Secrets Manager ARN, optionally followed by `:<json key>:<stage>:<version>`.
+   * @returns The parts.
    * @throws Error when it is not a Secrets Manager ARN.
    */
-  static secretReference(valueFrom) {
+  static secretReference(valueFrom: string): {
+    secretId: string;
+    key: string | undefined;
+  } {
     const match = EmulatorRuntimeEnvironment.SECRET_ARN.exec(valueFrom);
     if (match === null) {
       throw new Error(`${valueFrom} is not a Secrets Manager reference`);
@@ -152,11 +263,11 @@ export class EmulatorRuntimeEnvironment {
 
   /**
    * The value of a secret reference, from the secret string the emulator returned.
-   * @param {string} secretString The `SecretString` of the secret.
-   * @param {string | undefined} key The JSON key of the reference, if any.
-   * @returns {string} The value.
+   * @param secretString The `SecretString` of the secret.
+   * @param key The JSON key of the reference, if any.
+   * @returns The value.
    */
-  static secretValue(secretString, key) {
+  static secretValue(secretString: string, key: string | undefined): string {
     if (key === undefined) return secretString;
     const value = JSON.parse(secretString)[key];
     return typeof value === 'string' ? value : JSON.stringify(value);
@@ -164,13 +275,17 @@ export class EmulatorRuntimeEnvironment {
 
   /**
    * The variables of one service process on the emulator network.
-   * @param {string} service App name.
-   * @param {Record<string, string>} environment Plain variables from the service-base outputs.
-   * @param {Record<string, string>} secrets Resolved secret variables from the service-base outputs.
-   * @returns {Record<string, string>} Every variable, with the emulator settings last.
+   * @param service App name.
+   * @param environment Plain variables from the service-base outputs.
+   * @param secrets Resolved secret variables from the service-base outputs.
+   * @returns Every variable, with the emulator settings last.
    */
-  forService(service, environment, secrets) {
-    const values = {
+  forService(
+    service: string,
+    environment: Record<string, string>,
+    secrets?: Record<string, string>,
+  ): Record<string, string> {
+    const values: Record<string, string> = {
       ...environment,
       ...secrets,
       ...this.endpoints.sdkEnvironment(
@@ -205,11 +320,14 @@ export class EmulatorRuntimeEnvironment {
   /**
    * The variables of the Lattice probe: those of a process of its service, with the deployed internal call settings
    * that runtime.json names in `latticeProbe.kept` and its own `latticeProbe.environment`.
-   * @param {Record<string, string>} environment Plain variables from the service-base outputs.
-   * @param {Record<string, string>} secrets Resolved secret variables from the service-base outputs.
-   * @returns {Record<string, string>} Every variable.
+   * @param environment Plain variables from the service-base outputs.
+   * @param secrets Resolved secret variables from the service-base outputs.
+   * @returns Every variable.
    */
-  forLatticeProbe(environment, secrets) {
+  forLatticeProbe(
+    environment: Record<string, string>,
+    secrets: Record<string, string>,
+  ): Record<string, string> {
     const probe = this.settings.latticeProbe;
     const kept = Object.fromEntries(
       probe.kept.map((name) => {
@@ -230,11 +348,14 @@ export class EmulatorRuntimeEnvironment {
 
   /**
    * The variables of the Lambda functions of a service: those of its processes, without the names Lambda reserves.
-   * @param {string} service App name.
-   * @param {Record<string, string>} environment The `lambda_environment` output of its service-base.
-   * @returns {Record<string, string>} The variables the service stack merges into every function.
+   * @param service App name.
+   * @param environment The `lambda_environment` output of its service-base.
+   * @returns The variables the service stack merges into every function.
    */
-  forLambda(service, environment) {
+  forLambda(
+    service: string,
+    environment: Record<string, string>,
+  ): Record<string, string> {
     const values = this.forService(service, environment, {});
     for (const name of EmulatorRuntimeEnvironment.LAMBDA_RESERVED) {
       delete values[name];
@@ -244,23 +365,25 @@ export class EmulatorRuntimeEnvironment {
 
   /**
    * `DB_INSTANCES` with each endpoint of the data stack replaced by the emulator container that stands for it.
-   * @param {string} json The `DB_INSTANCES` of the service-base outputs.
-   * @returns {string} The same instances on the emulator network.
+   * @param json The `DB_INSTANCES` of the service-base outputs.
+   * @returns The same instances on the emulator network.
    * @throws Error when an endpoint is not one the data stack outputs.
    */
-  instances(json) {
+  instances(json: string): string {
     const { hosts } = this.settings;
-    const containers = new Map([
+    const containers = new Map<string, string>([
       [this.database.proxy_endpoint, hosts.proxy_endpoint],
       ...(this.database.instance_endpoint === undefined
         ? []
-        : [[this.database.instance_endpoint, hosts.proxy_endpoint]]),
-      ...this.database.reader_endpoints.map((host) => [
-        host,
-        hosts.reader_endpoints,
-      ]),
+        : [[this.database.instance_endpoint, hosts.proxy_endpoint] as const]),
+      ...this.database.reader_endpoints.map(
+        (host) => [host, hosts.reader_endpoints] as const,
+      ),
     ]);
-    const container = (endpoint) => {
+    const container = (endpoint: {
+      host: string;
+      [field: string]: unknown;
+    }): { host: string; [field: string]: unknown } => {
       const host = containers.get(endpoint.host);
       if (host === undefined) {
         throw new Error(
@@ -271,7 +394,16 @@ export class EmulatorRuntimeEnvironment {
     };
     return JSON.stringify(
       Object.fromEntries(
-        Object.entries(JSON.parse(json)).map(([name, instance]) => [
+        Object.entries(
+          JSON.parse(json) as Record<
+            string,
+            {
+              primary: { host: string };
+              replicas?: { host: string }[];
+              [field: string]: unknown;
+            }
+          >,
+        ).map(([name, instance]) => [
           name,
           {
             ...instance,
@@ -285,19 +417,19 @@ export class EmulatorRuntimeEnvironment {
 
   /**
    * The OTLP endpoint of OpenObserve on the emulator network, with the path, and so the organization, of the output.
-   * @param {string} url The `OTEL_EXPORTER_OTLP_ENDPOINT` of the service-base outputs.
-   * @returns {string} The endpoint.
+   * @param url The `OTEL_EXPORTER_OTLP_ENDPOINT` of the service-base outputs.
+   * @returns The endpoint.
    */
-  otlp(url) {
+  otlp(url: string): string {
     return `${this.settings.hosts.otlp}${new URL(url).pathname}`;
   }
 
   /**
    * The variables in `--env-file` format.
-   * @param {Record<string, string>} values Variables by name.
-   * @returns {string} One `NAME=value` per line.
+   * @param values Variables by name.
+   * @returns One `NAME=value` per line.
    */
-  static envFile(values) {
+  static envFile(values: Record<string, string>): string {
     return `${Object.entries(values)
       .sort(([left], [right]) => left.localeCompare(right))
       .map(([name, value]) => `${name}=${String(value).replace(/\n/g, '\\n')}`)
@@ -310,15 +442,24 @@ export class EmulatorRuntimeEnvironment {
  * and the stacks do not: the run is repeated, logged, up to a bound, and any other failure ends at once.
  */
 export class TerraformPluginRetry {
+  runner: CommandRunner;
+  log: (line: string) => void;
+  transcript: string;
+  attempts: number;
+
   static MESSAGE = 'timeout while waiting for plugin to start';
   static ATTEMPTS = 3;
 
   /**
-   * @param {{ runner: import('../scripts/command-runner.ts').CommandRunner, log: (line: string) => void,
-   *   transcript: string, attempts?: number }} options The runner, the log, the private file that receives the error
+   * @param options The runner, the log, the private file that receives the error
    *   output of each run while it is read, and the most runs of one command, three by default.
    */
-  constructor(options) {
+  constructor(options: {
+    runner: CommandRunner;
+    log: (line: string) => void;
+    transcript: string;
+    attempts?: number;
+  }) {
     this.runner = options.runner;
     this.log = options.log;
     this.transcript = options.transcript;
@@ -328,16 +469,22 @@ export class TerraformPluginRetry {
   /**
    * Runs a command, and again while it fails with the plugin timeout, until it passes, fails otherwise or reaches the
    * bound.
-   * @param {string} label The command as the log names it.
-   * @param {string} command Executable.
-   * @param {string[]} args Arguments.
-   * @param {object} options Options of the runner.
-   * @param {object} [policy] `passedToo`, whether a run that exits 0 also runs again when its output holds the plugin
+   * @param label The command as the log names it.
+   * @param command Executable.
+   * @param args Arguments.
+   * @param options Options of the runner.
+   * @param policy `passedToo`, whether a run that exits 0 also runs again when its output holds the plugin
    *   timeout, and `beforeRetry`, what runs before each new run.
-   * @returns {{ status: number, stdout: string, stderr: string, attempts: number, pluginTimeout: boolean }} The
+   * @returns The
    *   result of the last run, how many runs there were and whether the last one met the plugin timeout.
    */
-  run(label, command, args, options, policy = {}) {
+  run(
+    label: string,
+    command: string,
+    args: string[],
+    options: CommandOptions,
+    policy: { passedToo?: boolean; beforeRetry?: () => void } = {},
+  ): RetriedResult {
     for (let attempt = 1; ; attempt += 1) {
       const result = this.runner.run(command, args, {
         ...options,
@@ -356,11 +503,11 @@ export class TerraformPluginRetry {
 
   /**
    * Whether a run met the plugin timeout, read from its output and its transcript, which is removed.
-   * @param {object} result The result of the run: `status`, `stdout` and `stderr`.
-   * @param {boolean} [passedToo] Whether a run that exits 0 counts as well.
-   * @returns {boolean} Whether it met the plugin timeout.
+   * @param result The result of the run: `status`, `stdout` and `stderr`.
+   * @param passedToo Whether a run that exits 0 counts as well.
+   * @returns Whether it met the plugin timeout.
    */
-  timedOut(result, passedToo = false) {
+  timedOut(result: CommandResult, passedToo: boolean = false): boolean {
     const transcript = existsSync(this.transcript)
       ? readFileSync(this.transcript, 'utf8')
       : '';
@@ -375,11 +522,11 @@ export class TerraformPluginRetry {
 
   /**
    * The error of a failed run, or of a passing run that met the plugin timeout on every run.
-   * @param {string} label The command as the log names it.
-   * @param {object} result The result of {@link run}: `status`, `attempts` and `pluginTimeout`.
-   * @returns {string} The message.
+   * @param label The command as the log names it.
+   * @param result The result of {@link run}: `status`, `attempts` and `pluginTimeout`.
+   * @returns The message.
    */
-  static failure(label, result) {
+  static failure(label: string, result: RetriedResult): string {
     const outcome = result.status === 0 ? 'passed' : `exited ${result.status}`;
     const cause = result.pluginTimeout
       ? `: Terraform failed with "${TerraformPluginRetry.MESSAGE}" on all ${result.attempts} runs`
@@ -403,8 +550,46 @@ export class TerraformPluginRetry {
  * failure.
  */
 export class SimulatedDeploy {
+  root: string;
+  environment: string;
+  rehearsal:
+    { run: (deploy: SimulatedDeploy) => void; cleanUp: () => void } | undefined;
+  stack: EmulatorStack;
+  terraform: Pick<EmulatorTerraform, 'prepare' | 'undeletableTypes'>;
+  endpoints: EmulatorEndpoints;
+  runner: CommandRunner;
+  sleeper: Sleeper;
+  log: (line: string) => void;
+  workDir: string;
+  build: boolean;
+  keep: boolean;
+  gatewayPort: string;
+  tfRoot: string;
+  planDir: string;
+  envDir: string;
+  services: string[];
+  built: string[];
+  applied: string[][];
+  workers: Map<string, WorkerProcess>;
+  internalSecret: string;
+  settings: RuntimeSettings;
+  accountId: string;
+  recorded: Record<string, Record<string, string[]>>;
+  actionLog: string;
+  actionsFile: string;
+  env: NodeJS.ProcessEnv;
+  functionUrls: Record<string, string>;
+  servicesDatabases: StackOutputs['service_databases']['value'] | undefined;
+  runtimeEnvironment: EmulatorRuntimeEnvironment | undefined;
+  openObserve:
+    | { email: string; password: string; organization: string | undefined }
+    | undefined;
+  artifactsBucket: string | undefined;
+  published: Set<string> | undefined;
+  retry: TerraformPluginRetry;
+
   static ENVIRONMENT = 'dev';
-  static ACCOUNTS = 'accounts';
+  static ACCOUNTS = 'accounts' as const;
   static RELEASE = 'release';
   static NEXT = 'next';
   static LABEL = 'nt-emulator.deploy';
@@ -475,19 +660,31 @@ export class SimulatedDeploy {
   static LAMBDA_API_TIMEOUT_SECONDS = 30;
 
   /**
-   * @param {{ root: string, stack: EmulatorStack, terraform: import('./emulator.mjs').EmulatorTerraform,
-   *   endpoints: EmulatorEndpoints, runner: import('../scripts/command-runner.ts').CommandRunner,
-   *   sleeper: import('./artifact-smoke.mjs').Sleeper, log: (line: string) => void, env: NodeJS.ProcessEnv,
-   *   workDir: string, build: boolean, keep: boolean, gatewayPort: string, actionsFile?: string,
-   *   environment?: string, internalSecret?: string,
-   *   rehearsal?: { run: (deploy: SimulatedDeploy) => void, cleanUp: () => void } }} options
+   * @param options
    *   What to run, where and how; the stack runs the full profile. `actionsFile` receives the recorded AWS calls,
    *   deploy-actions.json of the repository by default. `environment` names the values and the emulated account of
    *   `accounts` in runtime.json, `dev` by default. `rehearsal` runs after the restore drill and before the destroy of
    *   the stacks of `dev`, and cleans up with it. `internalSecret` is the HMAC secret of the internal calls, which
    *   every process of an environment shares; a new one by default.
    */
-  constructor(options) {
+  constructor(options: {
+    root: string;
+    stack: EmulatorStack;
+    terraform: Pick<EmulatorTerraform, 'prepare' | 'undeletableTypes'>;
+    endpoints: EmulatorEndpoints;
+    runner: CommandRunner;
+    sleeper: Sleeper;
+    log: (line: string) => void;
+    env: NodeJS.ProcessEnv;
+    workDir: string;
+    build: boolean;
+    keep: boolean;
+    gatewayPort: string;
+    actionsFile?: string;
+    environment?: string;
+    internalSecret?: string;
+    rehearsal?: { run: (deploy: SimulatedDeploy) => void; cleanUp: () => void };
+  }) {
     this.root = options.root;
     this.environment = options.environment ?? SimulatedDeploy.ENVIRONMENT;
     this.rehearsal = options.rehearsal;
@@ -554,22 +751,22 @@ export class SimulatedDeploy {
    * The environment of every command: the caller's, without any AWS profile, session or credentials file, with test
    * credentials and the SDK endpoints of the host, and LocalStack as the endpoint of any other service, so nothing it
    * runs, the AWS CLI of the pipeline scripts included, can reach an AWS account.
-   * @param {NodeJS.ProcessEnv} env The caller's environment.
-   * @param {Record<string, string>} ports Published emulator ports.
-   * @param {EmulatorEndpoints} endpoints The endpoints.
-   * @param {object} [account] The environment (`environment`) and its emulated account (`accountId`); `dev` in the
+   * @param env The caller's environment.
+   * @param ports Published emulator ports.
+   * @param endpoints The endpoints.
+   * @param account The environment (`environment`) and its emulated account (`accountId`); `dev` in the
    *   default account by default.
-   * @returns {NodeJS.ProcessEnv} The environment.
+   * @returns The environment.
    */
   static emulatorOnly(
-    env,
-    ports,
-    endpoints,
-    account = {
+    env: NodeJS.ProcessEnv,
+    ports: Record<string, string>,
+    endpoints: EmulatorEndpoints,
+    account: { environment: string; accountId: string } = {
       environment: SimulatedDeploy.ENVIRONMENT,
       accountId: EmulatorEndpoints.CREDENTIAL,
     },
-  ) {
+  ): NodeJS.ProcessEnv {
     const kept = Object.fromEntries(
       Object.entries(env).filter(([name]) => !name.startsWith('AWS_')),
     );
@@ -592,9 +789,9 @@ export class SimulatedDeploy {
 
   /**
    * Runs the whole simulated deploy and cleans up whatever it started.
-   * @returns {number} 0 when every step passed, 1 otherwise.
+   * @returns 0 when every step passed, 1 otherwise.
    */
-  run() {
+  run(): number {
     try {
       if (!this.stack.isFull()) {
         throw new Error('the simulated deploy runs on the full profile');
@@ -630,7 +827,7 @@ export class SimulatedDeploy {
       }
       return 0;
     } catch (error) {
-      this.log(`Simulated deploy failed: ${error.message}`);
+      this.log(`Simulated deploy failed: ${(error as Error).message}`);
       this.saveLogs();
       this.writeRecordedActions(false);
       return 1;
@@ -667,7 +864,10 @@ export class SimulatedDeploy {
       }
       writeFileSync(
         file,
-        TfvarsOverride.apply(readFileSync(file, 'utf8'), attributes),
+        TfvarsOverride.apply(
+          readFileSync(file, 'utf8'),
+          attributes as Record<string, string>,
+        ),
       );
     }
   }
@@ -686,7 +886,7 @@ export class SimulatedDeploy {
           .map((address) => SimulatedDeploy.typeOf(address.trim()))
           .filter((type) => type !== undefined);
       }),
-    );
+    ) as Set<string>;
     const missing = new EmulatorCoverage(this.root).emulatedMissingFrom(
       applied,
     );
@@ -727,7 +927,7 @@ export class SimulatedDeploy {
     }
     const deadLetter = messaging.dlq_arns.value[consumer.queue]
       .split(':')
-      .at(-1);
+      .at(-1)!;
     const { shards } = this.placement(consumer.service);
     this.until(
       `the Lambda consumer of ${consumer.queue}`,
@@ -749,10 +949,10 @@ export class SimulatedDeploy {
 
   /**
    * The messages a queue still holds, visible or in flight.
-   * @param {string} name Queue name.
-   * @returns {number} Their count.
+   * @param name Queue name.
+   * @returns Their count.
    */
-  messagesIn(name) {
+  messagesIn(name: string): number {
     const sqs =
       this.endpoints.emulators[this.endpoints.emulatorOf('sqs')].service;
     const url = this.stack
@@ -784,7 +984,10 @@ export class SimulatedDeploy {
         'json',
       ]),
     );
-    return Object.values(counts).reduce((sum, value) => sum + Number(value), 0);
+    return Object.values(counts as Record<string, string>).reduce(
+      (sum, value) => sum + Number(value),
+      0,
+    );
   }
 
   /** Creates the state bucket that the backend files of the environment name, on the emulator, unless a kept run left it. */
@@ -875,9 +1078,9 @@ export class SimulatedDeploy {
    * Plans and applies every stack in the pipeline order, the database bootstrap right after the data stack, and each
    * service with the image of a release, by digest: its service-base, then its signing-keys task while the key
    * container is empty, its migrate task, and its service.
-   * @param {string} release `release` or `next`.
+   * @param release `release` or `next`.
    */
-  applyAll(release) {
+  applyAll(release: string) {
     for (const stack of SimulatedDeploy.SHARED_STACKS) {
       this.planAndApply([stack], stack);
       if (stack === SimulatedDeploy.DATA_STACK) {
@@ -909,7 +1112,7 @@ export class SimulatedDeploy {
         .map((user) => [
           user.name,
           EmulatorRuntimeEnvironment.secretValue(
-            this.secret(user.secret_arn),
+            this.secret(user.secret_arn!)!,
             'password',
           ),
         ]),
@@ -983,9 +1186,9 @@ export class SimulatedDeploy {
 
   /**
    * Every database of the services, as the data stack places them.
-   * @returns {string[]} Catalogs and shards.
+   * @returns Catalogs and shards.
    */
-  databases() {
+  databases(): string[] {
     return this.services.flatMap((service) => {
       const { catalog, shards } = this.placement(service);
       return [catalog, ...shards];
@@ -994,25 +1197,25 @@ export class SimulatedDeploy {
 
   /**
    * The catalog and shards of a service, from the `service_databases` output of the data stack.
-   * @param {string} service App name.
-   * @returns {{ catalog: string, shards: string[] }} Its databases.
+   * @param service App name.
+   * @returns Its databases.
    */
-  placement(service) {
+  placement(service: string): { catalog: string; shards: string[] } {
     this.servicesDatabases ??= this.outputs(
       SimulatedDeploy.DATA_STACK,
       SimulatedDeploy.DATA_STACK,
     ).service_databases.value;
-    return this.servicesDatabases[service];
+    return this.servicesDatabases![service];
   }
 
   /**
    * Runs the one-off tasks of a service before its service stack: signing keys when its service-base defines the
    * task and the key container holds none, then its migrate task, which migrates the catalog, registers the shards its
    * service-base declares and migrates them, as the pipeline runs it.
-   * @param {string} service App name.
-   * @param {string} release `release` or `next`.
+   * @param service App name.
+   * @param release `release` or `next`.
    */
-  runTasks(service, release) {
+  runTasks(service: string, release: string) {
     const outputs = this.outputs('service-base', `services/${service}/base`);
     const signingKeys = outputs.signing_keys_task?.value;
     if (
@@ -1032,20 +1235,20 @@ export class SimulatedDeploy {
 
   /**
    * Whether a secret has no value yet.
-   * @param {string | undefined} secretId Secret ARN.
-   * @returns {boolean} True when it has no value or no id is given.
+   * @param secretId Secret ARN.
+   * @returns True when it has no value or no id is given.
    */
-  secretIsEmpty(secretId) {
+  secretIsEmpty(secretId: string | undefined): boolean {
     return secretId === undefined || this.secret(secretId) === undefined;
   }
 
   /**
    * Plans and applies the service stack of one service with the image of a release, then gives its Lambda API a
    * function URL for the gateway.
-   * @param {string} service App name.
-   * @param {string} release `release` or `next`.
+   * @param service App name.
+   * @param release `release` or `next`.
    */
-  applyService(service, release) {
+  applyService(service: string, release: string) {
     this.planAndApply(
       ['service', service],
       `services/${service}`,
@@ -1062,10 +1265,10 @@ export class SimulatedDeploy {
   /**
    * The host of the function URL of a Lambda function, created once. It stands for the API Gateway HTTP API in front
    * of the function, which LocalStack Community does not serve; both send the same payload.
-   * @param {string} name Function name.
-   * @returns {string} The host the gateway sends to LocalStack.
+   * @param name Function name.
+   * @returns The host the gateway sends to LocalStack.
    */
-  functionUrl(name) {
+  functionUrl(name: string): string {
     const existing = this.runner.run(
       this.stack.engine.name(),
       this.stack.composeArgs([
@@ -1106,9 +1309,12 @@ export class SimulatedDeploy {
 
   /** Plans every stack again and fails when a plan changes anything. */
   expectNoChanges() {
-    const labels = [
-      ...SimulatedDeploy.SHARED_STACKS.map((stack) => [[stack], stack]),
-      ...this.services.flatMap((service) => [
+    const labels: [string[], string][] = [
+      ...SimulatedDeploy.SHARED_STACKS.map((stack): [string[], string] => [
+        [stack],
+        stack,
+      ]),
+      ...this.services.flatMap((service): [string[], string][] => [
         [['service-base', service], `services-${service}-base`],
         [['service', service], `services-${service}`],
       ]),
@@ -1132,10 +1338,10 @@ export class SimulatedDeploy {
 
   /**
    * The extra variables of one stack, as the first apply passed them, with the release image for a service stack.
-   * @param {string[]} args Stack, and service for a service stack.
-   * @returns {Record<string, string>} The variables.
+   * @param args Stack, and service for a service stack.
+   * @returns The variables.
    */
-  variablesOf(args) {
+  variablesOf(args: string[]): Record<string, string> {
     if (args[0] === 'service') {
       return this.serviceVariables(args[1], SimulatedDeploy.RELEASE);
     }
@@ -1145,11 +1351,11 @@ export class SimulatedDeploy {
   /**
    * The service stack variables of a release: the image by digest, the Lambda package of that image and the emulator
    * settings of its Lambda functions, set and removed.
-   * @param {string} service App name.
-   * @param {string} release `release` or `next`.
-   * @returns {Record<string, string>} The variables.
+   * @param service App name.
+   * @param release `release` or `next`.
+   * @returns The variables.
    */
-  serviceVariables(service, release) {
+  serviceVariables(service: string, release: string): Record<string, string> {
     const base = this.outputs('service-base', `services/${service}/base`);
     return {
       TF_VAR_image: this.imageReference(service, release),
@@ -1165,11 +1371,15 @@ export class SimulatedDeploy {
 
   /**
    * Plans and applies one stack through `deploy-aws.sh`, from its saved plan.
-   * @param {string[]} args Stack, and service for a service stack.
-   * @param {string} values Values folder under environments/dev.
-   * @param {Record<string, string>} [variables] Extra variables of the stack.
+   * @param args Stack, and service for a service stack.
+   * @param values Values folder under environments/dev.
+   * @param variables Extra variables of the stack.
    */
-  planAndApply(args, values, variables = {}) {
+  planAndApply(
+    args: string[],
+    values: string,
+    variables: Record<string, string> = {},
+  ) {
     this.deployAws(['plan', ...args], variables);
     this.deployAws(['apply', ...args], variables);
     if (!this.applied.some((applied) => applied.join(' ') === args.join(' '))) {
@@ -1191,10 +1401,12 @@ export class SimulatedDeploy {
   /**
    * Removes from the state of one stack every resource of a type the emulator cannot delete (`drift.json`), so the
    * destroy goes through; the emulator drops them with its project.
-   * @param {string[]} args Stack, and service for a service stack.
+   * @param args Stack, and service for a service stack.
    */
-  forgetUndeletable(args) {
-    const types = new Set(this.terraform.undeletableTypes());
+  forgetUndeletable(args: string[]) {
+    const types = new Set<string | undefined>(
+      this.terraform.undeletableTypes(),
+    );
     const code = this.init(args[0], SimulatedDeploy.valuesOf(args));
     const forgotten = this.capture('terraform', [
       `-chdir=${code}`,
@@ -1210,10 +1422,10 @@ export class SimulatedDeploy {
 
   /**
    * The resource type of a state address.
-   * @param {string} address Such as `module.api[0].aws_vpclattice_service.this`.
-   * @returns {string | undefined} Its type, or nothing for a data source.
+   * @param address Such as `module.api[0].aws_vpclattice_service.this`.
+   * @returns Its type, or nothing for a data source.
    */
-  static typeOf(address) {
+  static typeOf(address: string): string | undefined {
     const parts = address.replace(/\[[^\]]*\]/g, '').split('.');
     if (parts.at(-3) === 'data') return undefined;
     return parts.at(-2);
@@ -1221,10 +1433,10 @@ export class SimulatedDeploy {
 
   /**
    * The values folder of a stack under environments/dev.
-   * @param {string[]} args Stack, and service for a service stack.
-   * @returns {string} The folder.
+   * @param args Stack, and service for a service stack.
+   * @returns The folder.
    */
-  static valuesOf(args) {
+  static valuesOf(args: string[]): string {
     if (args[0] === 'service-base') return `services/${args[1]}/base`;
     if (args[0] === 'service') return `services/${args[1]}`;
     return args[0];
@@ -1233,13 +1445,18 @@ export class SimulatedDeploy {
   /**
    * Writes an env file for one process of a service: the plain variables and the secrets it references, resolved on
    * the emulator, with the emulator settings on top.
-   * @param {string} name File name without its extension.
-   * @param {string} service App name.
-   * @param {Record<string, string> | undefined} environment Plain variables.
-   * @param {Record<string, string> | undefined} secretRefs Variable name to `valueFrom`.
-   * @returns {string} Path of the file.
+   * @param name File name without its extension.
+   * @param service App name.
+   * @param environment Plain variables.
+   * @param secretRefs Variable name to `valueFrom`.
+   * @returns Path of the file.
    */
-  writeEnvironment(name, service, environment, secretRefs) {
+  writeEnvironment(
+    name: string,
+    service: string,
+    environment: Record<string, string> | undefined,
+    secretRefs: Record<string, string> | undefined,
+  ): string {
     return this.writeEnvFile(
       name,
       this.runtime().forService(
@@ -1252,10 +1469,12 @@ export class SimulatedDeploy {
 
   /**
    * The values of the secrets a process references, read on the emulator; a secret without a value yet is left out.
-   * @param {Record<string, string> | undefined} secretRefs Variable name to `valueFrom`.
-   * @returns {Record<string, string>} Variable name to value.
+   * @param secretRefs Variable name to `valueFrom`.
+   * @returns Variable name to value.
    */
-  resolveSecrets(secretRefs) {
+  resolveSecrets(
+    secretRefs: Record<string, string> | undefined,
+  ): Record<string, string> {
     return Object.fromEntries(
       Object.entries(secretRefs ?? {}).flatMap(([variable, valueFrom]) => {
         const value = this.secret(valueFrom);
@@ -1266,11 +1485,11 @@ export class SimulatedDeploy {
 
   /**
    * Writes variables to an env file that only the owner reads.
-   * @param {string} name File name without its extension.
-   * @param {Record<string, string>} values Variables by name.
-   * @returns {string} Path of the file.
+   * @param name File name without its extension.
+   * @param values Variables by name.
+   * @returns Path of the file.
    */
-  writeEnvFile(name, values) {
+  writeEnvFile(name: string, values: Record<string, string>): string {
     mkdirSync(this.envDir, { recursive: true, mode: 0o700 });
     const file = join(this.envDir, `${name}.env`);
     writeFileSync(file, EmulatorRuntimeEnvironment.envFile(values), {
@@ -1281,10 +1500,10 @@ export class SimulatedDeploy {
 
   /**
    * Writes the env file of the API container of a service from its service-base outputs.
-   * @param {string} service App name.
-   * @returns {Record<string, any>} The service-base outputs it read.
+   * @param service App name.
+   * @returns The service-base outputs it read.
    */
-  writeServiceEnvironment(service) {
+  writeServiceEnvironment(service: string): StackOutputs {
     const outputs = this.outputs('service-base', `services/${service}/base`);
     this.writeEnvironment(
       service,
@@ -1300,12 +1519,15 @@ export class SimulatedDeploy {
    * component runs as its own container with its own variables, so each polls only the queue of its `QUEUE_URL` and
    * none polls the queue of the consumer, as in AWS. Otherwise one container without `QUEUE_URL` polls every queue of
    * the contract, which the worker components consume together, with one worker process for the service.
-   * @param {string} service App name.
-   * @param {Record<string, any>} outputs The service-base outputs of the service.
-   * @returns {{ name: string, service: string, environment: Record<string, string> }[]} Container name, without the
+   * @param service App name.
+   * @param outputs The service-base outputs of the service.
+   * @returns Container name, without the
    *   prefix, service and plain variables of each worker.
    */
-  static workerProcesses(service, outputs) {
+  static workerProcesses(
+    service: string,
+    outputs: Pick<StackOutputs, 'fargate_environment' | 'components'>,
+  ): WorkerProcess[] {
     const shared = outputs.fargate_environment?.value ?? {};
     const components = Object.entries(outputs.components?.value ?? {});
     const consumed = components.some(
@@ -1336,9 +1558,9 @@ export class SimulatedDeploy {
 
   /**
    * Writes the env file of the Lattice probe from the service-base outputs of its service.
-   * @returns {string} Path of the file.
+   * @returns Path of the file.
    */
-  writeLatticeProbeEnvironment() {
+  writeLatticeProbeEnvironment(): string {
     const service = this.latticeProbeService();
     const outputs = this.outputs('service-base', `services/${service}/base`);
     return this.writeEnvFile(
@@ -1352,25 +1574,25 @@ export class SimulatedDeploy {
 
   /**
    * The service the Lattice probe runs, from runtime.json.
-   * @returns {string} App name.
+   * @returns App name.
    */
-  latticeProbeService() {
+  latticeProbeService(): string {
     return this.settings.latticeProbe.service;
   }
 
   /**
    * The container name and network alias of the Lattice probe, without the prefix.
-   * @returns {string} The name.
+   * @returns The name.
    */
-  latticeProbeName() {
+  latticeProbeName(): string {
     return `${this.latticeProbeService()}${SimulatedDeploy.LATTICE_PROBE_SUFFIX}`;
   }
 
   /**
    * The runtime settings of this deploy, once the data stack is applied.
-   * @returns {EmulatorRuntimeEnvironment} The settings.
+   * @returns The settings.
    */
-  runtime() {
+  runtime(): EmulatorRuntimeEnvironment {
     this.runtimeEnvironment ??= new EmulatorRuntimeEnvironment({
       root: this.root,
       endpoints: this.endpoints,
@@ -1382,16 +1604,16 @@ export class SimulatedDeploy {
         SimulatedDeploy.DATA_STACK,
       ).db.value,
     });
-    return this.runtimeEnvironment;
+    return this.runtimeEnvironment!;
   }
 
   /**
    * Reads one secret reference from the emulator that holds Secrets Manager; a secret without a value yet reads as
    * nothing.
-   * @param {string} valueFrom The ECS `valueFrom`.
-   * @returns {string | undefined} The value.
+   * @param valueFrom The ECS `valueFrom`.
+   * @returns The value.
    */
-  secret(valueFrom) {
+  secret(valueFrom: string): string | undefined {
     const { secretId, key } =
       EmulatorRuntimeEnvironment.secretReference(valueFrom);
     const result = this.runner.run(
@@ -1418,12 +1640,17 @@ export class SimulatedDeploy {
 
   /**
    * Runs one one-off container of a service with its env file and the task's command, and requires exit code 0.
-   * @param {string} service App name.
-   * @param {string} release `release` or `next`.
-   * @param {object | undefined} task The service-base task output.
-   * @param {string[]} command The command.
+   * @param service App name.
+   * @param release `release` or `next`.
+   * @param task The service-base task output.
+   * @param command The command.
    */
-  oneOff(service, release, task, command) {
+  oneOff(
+    service: string,
+    release: string,
+    task: TaskOutput | null | undefined,
+    command: string[],
+  ) {
     if (task === undefined || task === null) {
       throw new Error(
         `${service} has no one-off task output for ${command.join(' ')}`,
@@ -1455,9 +1682,9 @@ export class SimulatedDeploy {
   /**
    * The mount of the emulator CA at the path `NODE_EXTRA_CA_CERTS` names, so a service trusts the TLS of the data
    * stores as it trusts the RDS bundle in AWS.
-   * @returns {string[]} The engine arguments.
+   * @returns The engine arguments.
    */
-  caMount() {
+  caMount(): string[] {
     return [
       '-v',
       `${this.stack.certificates.file(EmulatorCertificates.CA)}:${EmulatorCertificates.containerCa()}:ro`,
@@ -1481,9 +1708,9 @@ export class SimulatedDeploy {
 
   /**
    * The memory limit of a runtime container, on an engine that enforces one.
-   * @returns {string[]} The engine arguments, or none.
+   * @returns The engine arguments, or none.
    */
-  memoryLimit() {
+  memoryLimit(): string[] {
     return this.stack.engine.limitsMemory()
       ? ['--memory', SimulatedDeploy.RUNTIME_MEMORY]
       : [];
@@ -1502,7 +1729,7 @@ export class SimulatedDeploy {
       outputs.fargate_secrets?.value?.[SimulatedDeploy.OTLP_HEADERS];
     if (valueFrom === undefined) return;
     const { secretId } = EmulatorRuntimeEnvironment.secretReference(valueFrom);
-    const root = JSON.parse(this.secret(secretId));
+    const root = JSON.parse(this.secret(secretId)!);
     this.openObserve = {
       email: root.ZO_ROOT_USER_EMAIL,
       password: root.ZO_ROOT_USER_PASSWORD,
@@ -1523,9 +1750,9 @@ export class SimulatedDeploy {
    * Starts the processes of every service, its API and its worker, the Lattice probe and the gateway, and waits until
    * each API and the probe answer ready. The API of a service on Lambda also runs as a container, for the internal calls of the other services,
    * which VPC Lattice would hand to the function; the gateway sends its public routes to the function.
-   * @param {string} release `release` or `next`.
+   * @param release `release` or `next`.
    */
-  startServices(release) {
+  startServices(release: string) {
     if (this.openObserve === undefined) this.alignOpenObserve();
     for (const service of this.services) {
       const outputs = this.writeServiceEnvironment(service);
@@ -1591,10 +1818,10 @@ export class SimulatedDeploy {
 
   /**
    * Waits until the API in a container answers ready.
-   * @param {string} name Container name without the prefix.
+   * @param name Container name without the prefix.
    * @throws Error carrying its last log lines when it never does.
    */
-  untilReady(name) {
+  untilReady(name: string) {
     const container = `${SimulatedDeploy.PREFIX}-${name}`;
     this.until(`${name} /health/ready`, container, () =>
       this.probe([
@@ -1610,9 +1837,9 @@ export class SimulatedDeploy {
   /**
    * Writes the gateway configuration: the routes of the local smoke gateway, with each API that runs on Lambda sent
    * to its function URL on LocalStack instead of a container.
-   * @returns {string} Path of the file.
+   * @returns Path of the file.
    */
-  writeGatewayConfig() {
+  writeGatewayConfig(): string {
     let config = readFileSync(
       join(this.root, SimulatedDeploy.GATEWAY_CONFIG),
       'utf8',
@@ -1645,10 +1872,10 @@ export class SimulatedDeploy {
   /**
    * How long the gateway waits for a Lambda API: the time LocalStack gives a function container to start, from the
    * full profile, plus the timeout of the API function, so a cold start on a slow host is not cut by the gateway.
-   * @returns {number} Seconds.
+   * @returns Seconds.
    * @throws Error when the full profile sets no `LAMBDA_RUNTIME_ENVIRONMENT_TIMEOUT`.
    */
-  lambdaReadTimeout() {
+  lambdaReadTimeout(): number {
     const match = SimulatedDeploy.LAMBDA_ENVIRONMENT_TIMEOUT.exec(
       readFileSync(join(this.root, EmulatorStack.FULL_COMPOSE), 'utf8'),
     );
@@ -1662,13 +1889,19 @@ export class SimulatedDeploy {
 
   /**
    * Starts one long-running container on the emulator network under the name its peers call.
-   * @param {string} name Container name without the prefix, and its network alias.
-   * @param {string} service App name.
-   * @param {string} release `release` or `next`.
-   * @param {string[]} command Command, or none for the image default.
-   * @param {string} [envFile] Env file name without its extension; the service's by default.
+   * @param name Container name without the prefix, and its network alias.
+   * @param service App name.
+   * @param release `release` or `next`.
+   * @param command Command, or none for the image default.
+   * @param envFile Env file name without its extension; the service's by default.
    */
-  startContainer(name, service, release, command, envFile = service) {
+  startContainer(
+    name: string,
+    service: string,
+    release: string,
+    command: string[],
+    envFile: string = service,
+  ) {
     this.engine([
       'run',
       '-d',
@@ -1691,9 +1924,9 @@ export class SimulatedDeploy {
 
   /**
    * The containers that stand for the services: every API, worker and the gateway.
-   * @returns {string[]} Container names.
+   * @returns Container names.
    */
-  runtimeContainers() {
+  runtimeContainers(): string[] {
     return [
       ...new Set([
         ...this.services.flatMap((service) => [
@@ -1738,9 +1971,9 @@ export class SimulatedDeploy {
 
   /**
    * Runs the seed of the service that has one.
-   * @param {string} release `release` or `next`.
+   * @param release `release` or `next`.
    */
-  seed(release) {
+  seed(release: string) {
     for (const service of this.services) {
       const outputs = this.outputs('service-base', `services/${service}/base`);
       if (outputs.seed_task?.value) {
@@ -1755,10 +1988,10 @@ export class SimulatedDeploy {
   /**
    * The settings of the deploy-smoke suite on the emulator: the gateway as its origin, the domain of the test inbox
    * of the platform stack, and the emails Moto's SES kept as its mailbox, since no emulator runs SES receipt rules.
-   * @returns {Record<string, string>} The variables.
+   * @returns The variables.
    * @throws Error when the platform stack outputs no smoke inbox.
    */
-  suiteEnv() {
+  suiteEnv(): Record<string, string> {
     const domain = this.outputs('platform', 'platform').smoke_email_domain
       ?.value;
     if (!domain) {
@@ -1774,9 +2007,9 @@ export class SimulatedDeploy {
 
   /**
    * The URL, from the host, of the emulator that answers the SES calls of the services and keeps what they send.
-   * @returns {string} The URL.
+   * @returns The URL.
    */
-  mailUrl() {
+  mailUrl(): string {
     return this.endpoints.hostUrl(
       this.endpoints.emulatorOf(SimulatedDeploy.MAIL_SERVICE),
       this.stack.ports(),
@@ -1785,9 +2018,9 @@ export class SimulatedDeploy {
 
   /**
    * Runs the deploy-smoke suite against the gateway, with the test inbox of the platform stack as its mailbox.
-   * @param {string} round What the round proves, for the log.
+   * @param round What the round proves, for the log.
    */
-  runSuite(round) {
+  runSuite(round: string) {
     this.log(`== deploy-smoke after the ${round}`);
     const result = this.runner.run(
       join(this.root, SimulatedDeploy.JEST),
@@ -1857,11 +2090,11 @@ export class SimulatedDeploy {
 
   /**
    * Sends the internal call with the forged identity from inside the emulator network.
-   * @param {string} url Origin of the entry.
-   * @param {string[]} headers Extra curl header arguments.
-   * @returns {string} The HTTP status, `000` when nothing answered.
+   * @param url Origin of the entry.
+   * @param headers Extra curl header arguments.
+   * @returns The HTTP status, `000` when nothing answered.
    */
-  forgedCall(url, headers) {
+  forgedCall(url: string, headers: string[]): string {
     return this.stack
       .compose([
         'exec',
@@ -1890,7 +2123,7 @@ export class SimulatedDeploy {
   /** Waits until OpenObserve lists a traces stream, which proves the spans of the services reach it with their headers. */
   expectTraces() {
     if (this.openObserve === undefined) return;
-    const { email, password, organization } = this.openObserve;
+    const { email, password, organization } = this.openObserve!;
     const authorization = Buffer.from(`${email}:${password}`).toString(
       'base64',
     );
@@ -1977,7 +2210,7 @@ export class SimulatedDeploy {
     this.stopServices();
     if (this.applied.length > 0 && this.keep) {
       this.log(
-        `Kept the applied stacks and ${EmulatorStack.PROJECT}: run the reset of emulator-cli.mjs to remove them.`,
+        `Kept the applied stacks and ${EmulatorStack.PROJECT}: run the reset of emulator-cli.ts to remove them.`,
       );
     }
     for (const image of this.built) {
@@ -1992,21 +2225,21 @@ export class SimulatedDeploy {
 
   /**
    * The local name of the image of a service in a release.
-   * @param {string} service App name.
-   * @param {string} release `release` or `next`.
-   * @returns {string} The image tag.
+   * @param service App name.
+   * @param release `release` or `next`.
+   * @returns The image tag.
    */
-  image(service, release) {
+  image(service: string, release: string): string {
     return `${SimulatedDeploy.PREFIX}/${service}:${release}`;
   }
 
   /**
    * The image of a release pinned by digest, under the ECR repository name of the service, as the pipeline passes it.
-   * @param {string} service App name.
-   * @param {string} release `release` or `next`.
-   * @returns {string} `<repository>@sha256:<id>`.
+   * @param service App name.
+   * @param release `release` or `next`.
+   * @returns `<repository>@sha256:<id>`.
    */
-  imageReference(service, release) {
+  imageReference(service: string, release: string): string {
     const id = this.capture(this.stack.engine.name(), [
       'image',
       'inspect',
@@ -2022,18 +2255,21 @@ export class SimulatedDeploy {
    * The Lambda package of a release, published as the pipeline publishes it: the bundles and production
    * `node_modules` of its image, the same files the lambda stage of service.Dockerfile writes, zipped and uploaded
    * once per deploy to `lambda/<service>/<release>.zip` in the artifacts bucket of the global stack.
-   * @param {string} service App name.
-   * @param {string} release `release` or `next`.
-   * @returns {{ s3_bucket: string, s3_key: string }} The `lambda_package` of the service stack.
+   * @param service App name.
+   * @param release `release` or `next`.
+   * @returns The `lambda_package` of the service stack.
    */
-  lambdaPackage(service, release) {
+  lambdaPackage(
+    service: string,
+    release: string,
+  ): { s3_bucket: string; s3_key: string } {
     const key = `lambda/${service}/${release}.zip`;
     this.artifactsBucket ??= this.outputs(
       'global',
       'global',
     ).artifacts_bucket.value;
     this.published ??= new Set();
-    if (!this.published.has(key)) {
+    if (!this.published!.has(key)) {
       const zip = this.packageZip(service, release);
       this.must('curl', [
         '-fsS',
@@ -2044,7 +2280,7 @@ export class SimulatedDeploy {
         `${this.endpoints.hostUrl(this.endpoints.emulatorOf('s3'), this.stack.ports())}/${this.artifactsBucket}/${key}`,
       ]);
       rmSync(zip, { force: true });
-      this.published.add(key);
+      this.published!.add(key);
     }
     return { s3_bucket: this.artifactsBucket, s3_key: key };
   }
@@ -2052,11 +2288,11 @@ export class SimulatedDeploy {
   /**
    * Zips the Lambda package of a release: the bundles and production `node_modules` of its image, the same files the
    * lambda stage of service.Dockerfile writes, with the files at the root of the zip.
-   * @param {string} service App name.
-   * @param {string} release `release` or `next`.
-   * @returns {string} Path of the zip, which the caller removes.
+   * @param service App name.
+   * @param release `release` or `next`.
+   * @returns Path of the zip, which the caller removes.
    */
-  packageZip(service, release) {
+  packageZip(service: string, release: string): string {
     const name = `${service}-${release}`;
     const zip = join(this.workDir, 'lambda', `${name}.zip`);
     const files = join(this.workDir, 'lambda', name);
@@ -2087,10 +2323,10 @@ export class SimulatedDeploy {
 
   /**
    * The top-level entries of a folder, so a zip of them has the files at its root.
-   * @param {string} folder Folder.
-   * @returns {string[]} Absolute paths.
+   * @param folder Folder.
+   * @returns Absolute paths.
    */
-  entries(folder) {
+  entries(folder: string): string[] {
     return readdirSync(folder)
       .sort()
       .map((entry) => join(folder, entry));
@@ -2098,27 +2334,27 @@ export class SimulatedDeploy {
 
   /**
    * `terraform output -json` of one applied stack in the work tree.
-   * @param {string} stack Stack folder.
-   * @param {string} values Values folder under environments/dev.
-   * @returns {object} The outputs, or nothing when there are none.
+   * @param stack Stack folder.
+   * @param values Values folder under environments/dev.
+   * @returns The outputs, or nothing when there are none.
    */
-  outputs(stack, values) {
+  outputs(stack: string, values: string): StackOutputs {
     const code = this.init(stack, values);
     const text = this.capture('terraform', [
       `-chdir=${code}`,
       'output',
       '-json',
     ]);
-    return text.trim() === '' ? {} : JSON.parse(text);
+    return text.trim() === '' ? ({} as StackOutputs) : JSON.parse(text);
   }
 
   /**
    * Initializes one stack of the work tree on the state of a values folder.
-   * @param {string} stack Stack folder.
-   * @param {string} values Values folder under environments/dev.
-   * @returns {string} The folder of the stack.
+   * @param stack Stack folder.
+   * @param values Values folder under environments/dev.
+   * @returns The folder of the stack.
    */
-  init(stack, values) {
+  init(stack: string, values: string): string {
     const code = join(this.tfRoot, 'stacks', stack);
     this.must('terraform', [
       `-chdir=${code}`,
@@ -2132,11 +2368,11 @@ export class SimulatedDeploy {
 
   /**
    * One value of a backend file of the environment.
-   * @param {string} file Path under environments/dev.
-   * @param {string} name Key.
-   * @returns {string} The value.
+   * @param file Path under environments/dev.
+   * @param name Key.
+   * @returns The value.
    */
-  backendValue(file, name) {
+  backendValue(file: string, name: string): string {
     const text = readFileSync(
       join(
         this.root,
@@ -2154,12 +2390,12 @@ export class SimulatedDeploy {
   /**
    * Runs `deploy-aws.sh` from the work tree with the emulator environment, again when Terraform could not start a
    * provider plugin in time, with the provider plugins shared through one cache.
-   * @param {string[]} args Its arguments.
-   * @param {Record<string, string>} variables Extra variables.
+   * @param args Its arguments.
+   * @param variables Extra variables.
    */
-  deployAws(args, variables) {
+  deployAws(args: string[], variables: Record<string, string>) {
     mkdirSync(dirname(this.actionLog), { recursive: true });
-    mkdirSync(this.env.TF_PLUGIN_CACHE_DIR, { recursive: true });
+    mkdirSync(this.env.TF_PLUGIN_CACHE_DIR!, { recursive: true });
     rmSync(this.actionLog, { force: true });
     const label = `deploy-aws.sh ${args.join(' ')}`;
     const result = this.retry.run(
@@ -2186,9 +2422,9 @@ export class SimulatedDeploy {
   /**
    * Adds the AWS calls of the provider log of one deploy-aws.sh run to its stack: a destroy to `destroy`, a plan or
    * an apply to `apply`. The log is removed afterwards, since it holds request bodies.
-   * @param {string[]} args The deploy-aws.sh arguments: action, stack and service.
+   * @param args The deploy-aws.sh arguments: action, stack and service.
    */
-  recordCalls(args) {
+  recordCalls(args: string[]) {
     if (!existsSync(this.actionLog)) return;
     const [action, stack] = args;
     const phase = action === 'destroy' ? 'destroy' : 'apply';
@@ -2203,9 +2439,9 @@ export class SimulatedDeploy {
   /**
    * Writes the calls of this run to `recorded` of deploy-actions.json, keeping its reviewed list, after a run that
    * applied and destroyed every stack; any other run writes them to `actions/recorded.json` of the work folder.
-   * @param {boolean} complete Whether every stack was applied and destroyed.
+   * @param complete Whether every stack was applied and destroyed.
    */
-  writeRecordedActions(complete) {
+  writeRecordedActions(complete: boolean) {
     const file = complete
       ? this.actionsFile
       : join(dirname(this.actionLog), 'recorded.json');
@@ -2225,11 +2461,11 @@ export class SimulatedDeploy {
 
   /**
    * The single value one query returns on a database of the emulator primary, read as its master user.
-   * @param {string} database Database name.
-   * @param {string} sql Query of one row and one column.
-   * @returns {string} The value.
+   * @param database Database name.
+   * @param sql Query of one row and one column.
+   * @returns The value.
    */
-  psqlValue(database, sql) {
+  psqlValue(database: string, sql: string): string {
     return this.stack
       .compose([
         'exec',
@@ -2250,11 +2486,11 @@ export class SimulatedDeploy {
 
   /**
    * Runs a SQL statement in one database of the emulator PostgreSQL.
-   * @param {string} database Database.
-   * @param {string} sql Statement.
-   * @param {boolean} [mayExist] Whether an error is accepted, as for a database that already exists.
+   * @param database Database.
+   * @param sql Statement.
+   * @param mayExist Whether an error is accepted, as for a database that already exists.
    */
-  psql(database, sql, mayExist = false) {
+  psql(database: string, sql: string, mayExist: boolean = false) {
     const args = this.stack.composeArgs([
       'exec',
       '-T',
@@ -2282,10 +2518,10 @@ export class SimulatedDeploy {
 
   /**
    * The compose arguments that run `awslocal` in an emulator container as this emulated account.
-   * @param {string} service Compose service of the emulator.
-   * @returns {string[]} The arguments, before those of the AWS CLI.
+   * @param service Compose service of the emulator.
+   * @returns The arguments, before those of the AWS CLI.
    */
-  awslocal(service) {
+  awslocal(service: string): string[] {
     return [
       'exec',
       '-T',
@@ -2300,28 +2536,28 @@ export class SimulatedDeploy {
 
   /**
    * Runs a command in one emulator container and throws when it fails.
-   * @param {string} service Compose service of the emulator stack.
-   * @param {string[]} command Command.
+   * @param service Compose service of the emulator stack.
+   * @param command Command.
    */
-  exec(service, command) {
+  exec(service: string, command: string[]) {
     this.stack.compose(['exec', '-T', service, ...command]);
   }
 
   /**
    * Runs an engine command and throws when it fails.
-   * @param {string[]} args Engine arguments.
-   * @returns {string} Its output.
+   * @param args Engine arguments.
+   * @returns Its output.
    */
-  engine(args) {
+  engine(args: string[]): string {
     return this.must(this.stack.engine.name(), args);
   }
 
   /**
    * Runs an engine command and reports whether it exited 0.
-   * @param {string[]} args Engine arguments.
-   * @returns {boolean} Whether it passed.
+   * @param args Engine arguments.
+   * @returns Whether it passed.
    */
-  probe(args) {
+  probe(args: string[]): boolean {
     return (
       this.runner.run(this.stack.engine.name(), args, {
         cwd: this.root,
@@ -2332,11 +2568,11 @@ export class SimulatedDeploy {
 
   /**
    * Runs a command and throws when it fails.
-   * @param {string} command Executable.
-   * @param {string[]} args Arguments.
-   * @returns {string} Its output.
+   * @param command Executable.
+   * @param args Arguments.
+   * @returns Its output.
    */
-  must(command, args) {
+  must(command: string, args: string[]): string {
     const result = this.runner.run(command, args, {
       cwd: this.root,
       env: this.env,
@@ -2351,22 +2587,22 @@ export class SimulatedDeploy {
 
   /**
    * Runs a read and returns its output.
-   * @param {string} command Executable.
-   * @param {string[]} args Arguments.
-   * @returns {string} Its output.
+   * @param command Executable.
+   * @param args Arguments.
+   * @returns Its output.
    */
-  capture(command, args) {
+  capture(command: string, args: string[]): string {
     return this.must(command, args);
   }
 
   /**
    * Repeats a probe until it passes.
-   * @param {string} what What is awaited, for the error.
-   * @param {string} container Container whose last log lines the error carries.
-   * @param {() => boolean} probe Returns true once ready.
+   * @param what What is awaited, for the error.
+   * @param container Container whose last log lines the error carries.
+   * @param probe Returns true once ready.
    * @throws Error when it never passes.
    */
-  until(what, container, probe) {
+  until(what: string, container: string, probe: () => boolean) {
     for (
       let attempt = 0;
       attempt < SimulatedDeploy.PROBE_ATTEMPTS;

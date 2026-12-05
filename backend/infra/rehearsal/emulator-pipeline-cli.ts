@@ -1,17 +1,17 @@
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CommandRunner } from '../scripts/command-runner.ts';
-import { Sleeper } from './artifact-smoke.mjs';
+import { Sleeper } from './artifact-smoke.ts';
 import {
   ContainerEngine,
   EmulatorEndpoints,
   EmulatorStack,
   EmulatorTerraform,
-} from './emulator.mjs';
-import { EmulatedAccount, EmulatorRegistry } from './staging-rehearsal.mjs';
-import { EmulatorRuntimeEnvironment } from './simulated-deploy.mjs';
+} from './emulator.ts';
+import { EmulatedAccount, EmulatorRegistry } from './staging-rehearsal.ts';
+import { EmulatorRuntimeEnvironment } from './simulated-deploy.ts';
 
-const USAGE = `Usage: emulator-pipeline-cli.mjs <command> <arguments>
+const USAGE = `Usage: emulator-pipeline-cli.ts <command> <arguments>
 The steps of deploy-environment.sh and promote-service.sh the staging rehearsal replaces on the emulator
 (pipeline in backend/infra/emulator/runtime.json). The rehearsal sets ENV, ECR_PREFIX, EMULATOR_STATE_DIR,
 EMULATOR_INTERNAL_SECRET and EMULATOR_GATEWAY_PORT.
@@ -22,16 +22,20 @@ EMULATOR_INTERNAL_SECRET and EMULATOR_GATEWAY_PORT.
 /** Command line of the steps the staging rehearsal replaces, called by the files of backend/infra/emulator/pipeline. */
 export class EmulatorPipelineCli {
   static ROOT = fileURLToPath(new URL('../../..', import.meta.url));
-  static ARGUMENTS = { 'one-off-task': 4, 'service-stable': 2, crane: 3 };
+  static ARGUMENTS: Record<string, number> = {
+    'one-off-task': 4,
+    'service-stable': 2,
+    crane: 3,
+  };
   static COPY = 'copy';
 
   /**
    * Parses the arguments and runs the step in the emulated account of `ENV`.
-   * @param {string[]} argv Arguments after the script name.
-   * @param {NodeJS.ProcessEnv} env Environment, from the pipeline script.
-   * @returns {number} The exit code.
+   * @param argv Arguments after the script name.
+   * @param env Environment, from the pipeline script.
+   * @returns The exit code.
    */
-  static main(argv, env) {
+  static main(argv: string[], env: NodeJS.ProcessEnv): number {
     const [command, ...args] = argv;
     if (
       EmulatorPipelineCli.ARGUMENTS[command] !== args.length ||
@@ -43,7 +47,7 @@ export class EmulatorPipelineCli {
     const root = EmulatorPipelineCli.ROOT;
     const runner = new CommandRunner();
     const sleeper = new Sleeper();
-    const log = (line) => console.error(line);
+    const log = (line: string): void => console.error(line);
     const stateDir = EmulatorStack.stateDir(env);
     const stack = new EmulatorStack({
       root,
@@ -62,7 +66,12 @@ export class EmulatorPipelineCli {
       engine: stack.engine,
       sleeper,
       env,
-      workDir: join(stateDir, 'deploy', EmulatedAccount.ACCOUNTS, env.ENV),
+      workDir: join(
+        stateDir,
+        'deploy',
+        EmulatedAccount.ACCOUNTS,
+        env.ENV as string,
+      ),
       settings: EmulatorRuntimeEnvironment.read(root).registry,
     });
     try {
@@ -86,17 +95,22 @@ export class EmulatorPipelineCli {
         workDir: join(stateDir, 'deploy'),
         build: false,
         keep: true,
-        gatewayPort: env.EMULATOR_GATEWAY_PORT,
+        gatewayPort: env.EMULATOR_GATEWAY_PORT as string,
         environment: env.ENV,
         internalSecret: env.EMULATOR_INTERNAL_SECRET,
         registry,
         stateDir,
       });
-      if (command === 'one-off-task') account.oneOffTask(...args);
-      else account.serviceStable(...args);
+      if (command === 'one-off-task') {
+        const [taskFile, kind, family, image] = args;
+        account.oneOffTask(taskFile, kind, family, image);
+      } else {
+        const [service, baseFile] = args;
+        account.serviceStable(service, baseFile);
+      }
       return 0;
     } catch (error) {
-      console.error(`${command} failed: ${error.message}`);
+      console.error(`${command} failed: ${(error as Error).message}`);
       return 1;
     }
   }

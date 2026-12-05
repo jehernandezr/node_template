@@ -10,12 +10,18 @@ import {
 } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join, relative } from 'node:path';
+import type { CommandRunner } from '../scripts/command-runner.ts';
+import type { Sleeper } from './artifact-smoke.ts';
 
 /**
  * The container engine of the host, Docker or Podman, and what it can do. `CONTAINER_ENGINE` chooses it; otherwise
  * Docker when its CLI answers and Podman when it does not.
  */
 export class ContainerEngine {
+  runner: CommandRunner;
+  env: NodeJS.ProcessEnv;
+  chosen: string | undefined;
+
   static DOCKER = 'docker';
   static PODMAN = 'podman';
   static MEMORY_CONTROLLER = 'memory';
@@ -23,10 +29,10 @@ export class ContainerEngine {
   static DOCKER_SOCKET = '/var/run/docker.sock';
 
   /**
-   * @param {{ runner: import('../scripts/command-runner.ts').CommandRunner, env: NodeJS.ProcessEnv }} options How to run
+   * @param options How to run
    *   commands and the environment that may name the engine.
    */
-  constructor(options) {
+  constructor(options: { runner: CommandRunner; env: NodeJS.ProcessEnv }) {
     this.runner = options.runner;
     this.env = options.env;
     this.chosen = undefined;
@@ -34,10 +40,10 @@ export class ContainerEngine {
 
   /**
    * The engine CLI.
-   * @returns {string} `docker` or `podman`.
+   * @returns `docker` or `podman`.
    * @throws Error when `CONTAINER_ENGINE` names another engine.
    */
-  name() {
+  name(): string {
     if (this.chosen !== undefined) return this.chosen;
     const requested = this.env.CONTAINER_ENGINE;
     if (requested !== undefined && requested !== '') {
@@ -60,9 +66,9 @@ export class ContainerEngine {
   /**
    * Whether the engine can enforce memory limits. Rootless Podman without the memory cgroup controller delegated to
    * the user cannot, and refuses to start a container that has one.
-   * @returns {boolean} False only for a Podman host whose cgroups lack the memory controller.
+   * @returns False only for a Podman host whose cgroups lack the memory controller.
    */
-  limitsMemory() {
+  limitsMemory(): boolean {
     if (this.name() !== ContainerEngine.PODMAN) return true;
     const result = this.runner.run(ContainerEngine.PODMAN, [
       'info',
@@ -78,10 +84,10 @@ export class ContainerEngine {
   /**
    * The path of the engine API socket on this host, which LocalStack mounts to start Lambda containers: the one
    * `DOCKER_HOST` names, else the socket Podman reports, else the Docker default.
-   * @returns {string} Absolute path of a Unix socket.
+   * @returns Absolute path of a Unix socket.
    * @throws Error when `DOCKER_HOST` names a remote engine, which a container cannot mount.
    */
-  socket() {
+  socket(): string {
     const host = this.env.DOCKER_HOST;
     if (host !== undefined && host !== '') {
       if (!host.startsWith(ContainerEngine.UNIX)) {
@@ -103,7 +109,7 @@ export class ContainerEngine {
     return ContainerEngine.DOCKER_SOCKET;
   }
 
-  #answers(command, args) {
+  #answers(command: string, args: string[]): boolean {
     try {
       return this.runner.run(command, args).status === 0;
     } catch {
@@ -118,6 +124,9 @@ export class ContainerEngine {
  * for the services and for tools on the host.
  */
 export class EmulatorEndpoints {
+  emulators: Record<string, { service: string; port: number }>;
+  endpoints: Record<string, string>;
+
   static FILE = 'backend/infra/emulator/endpoints.json';
   static HOST = '127.0.0.1';
   static CREDENTIAL = 'test';
@@ -146,9 +155,9 @@ export class EmulatorEndpoints {
   };
 
   /**
-   * @param {string} root Repository root.
+   * @param root Repository root.
    */
-  constructor(root) {
+  constructor(root: string) {
     const file = JSON.parse(
       readFileSync(join(root, EmulatorEndpoints.FILE), 'utf8'),
     );
@@ -158,11 +167,11 @@ export class EmulatorEndpoints {
 
   /**
    * The emulator that answers a service.
-   * @param {string} service Endpoint name of the Terraform AWS provider, such as `sqs`.
-   * @returns {string} `localstack` or `moto`.
+   * @param service Endpoint name of the Terraform AWS provider, such as `sqs`.
+   * @returns `localstack` or `moto`.
    * @throws Error when the service has no emulator.
    */
-  emulatorOf(service) {
+  emulatorOf(service: string): string {
     const emulator = this.endpoints[service];
     if (emulator === undefined) {
       throw new Error(
@@ -174,20 +183,20 @@ export class EmulatorEndpoints {
 
   /**
    * The URL of an emulator from the host, through the port it publishes.
-   * @param {string} emulator `localstack` or `moto`.
-   * @param {Record<string, string>} ports Published port by emulator.
-   * @returns {string} The URL.
+   * @param emulator `localstack` or `moto`.
+   * @param ports Published port by emulator.
+   * @returns The URL.
    */
-  hostUrl(emulator, ports) {
+  hostUrl(emulator: string, ports: Record<string, string>): string {
     return `http://${EmulatorEndpoints.HOST}:${ports[emulator]}`;
   }
 
   /**
    * The URL of an emulator from a container on the emulator network.
-   * @param {string} emulator `localstack` or `moto`.
-   * @returns {string} The URL.
+   * @param emulator `localstack` or `moto`.
+   * @returns The URL.
    */
-  networkUrl(emulator) {
+  networkUrl(emulator: string): string {
     const { service, port } = this.emulators[emulator];
     return `http://${service}:${port}`;
   }
@@ -198,11 +207,15 @@ export class EmulatorEndpoints {
    * backend and the remote states it reads on LocalStack. The credentials come from the environment of the command,
    * whose access key names the emulated account (LocalStack takes a 12-digit access key as the account id), so one
    * work tree serves every account.
-   * @param {object} stack `aliases`, the provider aliases the stack declares; `ports`, the published ports by
+   * @param stack `aliases`, the provider aliases the stack declares; `ports`, the published ports by
    *   emulator; `readsRemoteState`, whether it defines `remote_state_config`.
-   * @returns {string} HCL text.
+   * @returns HCL text.
    */
-  terraformOverride(stack) {
+  terraformOverride(stack: {
+    aliases: string[];
+    ports: Record<string, string>;
+    readsRemoteState: boolean;
+  }): string {
     const state = this.hostUrl(this.emulatorOf('s3'), stack.ports);
     const endpoints = Object.keys(this.endpoints)
       .sort()
@@ -217,7 +230,7 @@ export class EmulatorEndpoints {
       'skip_requesting_account_id  = true',
       'skip_region_validation      = true',
     ];
-    const provider = (alias) =>
+    const provider = (alias: string | undefined): string =>
       [
         'provider "aws" {',
         ...(alias === undefined ? [] : [`  alias = "${alias}"`]),
@@ -256,7 +269,7 @@ export class EmulatorEndpoints {
       '}',
     ].join('\n');
     return `${[
-      '# Generated by backend/infra/rehearsal/emulator.mjs for the emulator only.',
+      '# Generated by backend/infra/rehearsal/emulator.ts for the emulator only.',
       backend,
       provider(undefined),
       ...stack.aliases.map((alias) => provider(alias)),
@@ -268,11 +281,14 @@ export class EmulatorEndpoints {
    * The AWS SDK variables that send every call to its emulator, with test credentials: one
    * `AWS_ENDPOINT_URL_<SERVICE>` per service, which the SDK reads by itself. No `AWS_ENDPOINT_URL`: the AWS adapter
    * would give that one endpoint to every client, and the services do not share one emulator.
-   * @param {(emulator: string) => string} urlOf The URL of an emulator, from the host or from the network.
-   * @param {string} [accessKey] The access key, which names the emulated account; the default account by default.
-   * @returns {Record<string, string>} Variables by name.
+   * @param urlOf The URL of an emulator, from the host or from the network.
+   * @param accessKey The access key, which names the emulated account; the default account by default.
+   * @returns Variables by name.
    */
-  sdkEnvironment(urlOf, accessKey = EmulatorEndpoints.CREDENTIAL) {
+  sdkEnvironment(
+    urlOf: (emulator: string) => string,
+    accessKey: string = EmulatorEndpoints.CREDENTIAL,
+  ): Record<string, string> {
     return {
       AWS_ACCESS_KEY_ID: accessKey,
       AWS_SECRET_ACCESS_KEY: EmulatorEndpoints.CREDENTIAL,
@@ -296,6 +312,9 @@ export class EmulatorEndpoints {
  * `NODE_EXTRA_CA_CERTS`, the variable that carries the RDS bundle in AWS.
  */
 export class EmulatorCertificates {
+  dir: string;
+  runner: CommandRunner;
+
   static FOLDER = 'tls';
   static CONTAINER_DIR = '/emulator/tls';
   static CA = 'ca.pem';
@@ -318,28 +337,28 @@ export class EmulatorCertificates {
   static ADDRESSES = ['127.0.0.1'];
 
   /**
-   * @param {{ stateDir: string, runner: import('../scripts/command-runner.ts').CommandRunner }} options The state folder of
+   * @param options The state folder of
    *   the emulator and how to run `openssl`.
    */
-  constructor(options) {
+  constructor(options: { stateDir: string; runner: CommandRunner }) {
     this.dir = join(options.stateDir, EmulatorCertificates.FOLDER);
     this.runner = options.runner;
   }
 
   /**
    * The path of a file of the material on this host.
-   * @param {string} name One of `CA`, `SERVER` or `SERVER_KEY`.
-   * @returns {string} Absolute path.
+   * @param name One of `CA`, `SERVER` or `SERVER_KEY`.
+   * @returns Absolute path.
    */
-  file(name) {
+  file(name: string): string {
     return join(this.dir, name);
   }
 
   /**
    * The path of the CA certificate inside a container that mounts the material.
-   * @returns {string} Absolute path.
+   * @returns Absolute path.
    */
-  static containerCa() {
+  static containerCa(): string {
     return `${EmulatorCertificates.CONTAINER_DIR}/${EmulatorCertificates.CA}`;
   }
 
@@ -413,9 +432,9 @@ export class EmulatorCertificates {
    * Whether the state folder holds material the data stores can serve: the CA, the server certificate and its key,
    * neither certificate expiring within `RENEW_SECONDS`, and a server certificate that names exactly the hosts and
    * addresses of `extensions()`.
-   * @returns {boolean} False when anything is missing, expiring or names other hosts.
+   * @returns False when anything is missing, expiring or names other hosts.
    */
-  current() {
+  current(): boolean {
     const files = [
       EmulatorCertificates.CA,
       EmulatorCertificates.SERVER,
@@ -452,10 +471,10 @@ export class EmulatorCertificates {
 
   /**
    * The subject alternative names `openssl x509 -ext subjectAltName` prints, as `DNS:<host>` and `IP:<address>`.
-   * @param {string} text Its output.
-   * @returns {string[]} The names.
+   * @param text Its output.
+   * @returns The names.
    */
-  static namesIn(text) {
+  static namesIn(text: string): string[] {
     return text
       .split('\n')
       .slice(1)
@@ -467,9 +486,9 @@ export class EmulatorCertificates {
 
   /**
    * The subject alternative names the server certificate must hold.
-   * @returns {string[]} `DNS:<host>` for each host and `IP:<address>` for each address.
+   * @returns `DNS:<host>` for each host and `IP:<address>` for each address.
    */
-  static expectedNames() {
+  static expectedNames(): string[] {
     return [
       ...EmulatorCertificates.HOSTS.map((host) => `DNS:${host}`),
       ...EmulatorCertificates.ADDRESSES.map((address) => `IP:${address}`),
@@ -478,10 +497,10 @@ export class EmulatorCertificates {
 
   /**
    * A list of names in a form that compares regardless of order.
-   * @param {string[]} names Names.
-   * @returns {string} The sorted names, joined.
+   * @param names Names.
+   * @returns The sorted names, joined.
    */
-  static sorted(names) {
+  static sorted(names: string[]): string {
     return [...names].sort().join(',');
   }
 
@@ -489,9 +508,9 @@ export class EmulatorCertificates {
    * The X.509 extensions of the server certificate: a TLS leaf for every data store host of the emulator network and
    * for the loopback address the host tools use. It also authenticates a node as a client, because the Valkey cluster
    * bus requires a client certificate between nodes.
-   * @returns {string} The text of an `openssl -extfile`.
+   * @returns The text of an `openssl -extfile`.
    */
-  static extensions() {
+  static extensions(): string {
     const names = EmulatorCertificates.expectedNames();
     return [
       'basicConstraints=critical,CA:FALSE',
@@ -506,10 +525,10 @@ export class EmulatorCertificates {
 
   /**
    * Writes a new RSA private key.
-   * @param {string} name File name in the folder.
-   * @param {number} mode File mode.
+   * @param name File name in the folder.
+   * @param mode File mode.
    */
-  writeKey(name, mode) {
+  writeKey(name: string, mode: number) {
     const { privateKey } = generateKeyPairSync('rsa', {
       modulusLength: EmulatorCertificates.KEY_BITS,
       privateKeyEncoding: { type: 'pkcs8', format: 'pem' },
@@ -520,9 +539,9 @@ export class EmulatorCertificates {
 
   /**
    * Runs `openssl` and throws when it fails.
-   * @param {string[]} args Its arguments.
+   * @param args Its arguments.
    */
-  openssl(args) {
+  openssl(args: string[]) {
     const result = this.runner.run('openssl', args);
     if (result.status !== 0) {
       throw new Error(
@@ -539,6 +558,8 @@ export class EmulatorCertificates {
  * TLS is the control: the same login that fails in plain text works with TLS.
  */
 export class EmulatorTlsProbe {
+  stack: EmulatorStack;
+
   static DATABASES = ['postgres', 'postgres-replica'];
   static CLUSTER = ['valkey-cluster-1', 'valkey-cluster-2', 'valkey-cluster-3'];
   static CLIENT = { postgres: 'postgres', valkey: 'valkey-cluster-1' };
@@ -546,18 +567,18 @@ export class EmulatorTlsProbe {
   static VERIFIED = 'verify-full';
 
   /**
-   * @param {EmulatorStack} stack The emulator stack, in the full profile.
+   * @param stack The emulator stack, in the full profile.
    */
-  constructor(stack) {
+  constructor(stack: EmulatorStack) {
     this.stack = stack;
   }
 
   /**
    * Runs every probe.
-   * @returns {string[]} One line per data store that accepted a plain connection or refused one with TLS; empty
+   * @returns One line per data store that accepted a plain connection or refused one with TLS; empty
    *   when every data store requires TLS.
    */
-  problems() {
+  problems(): string[] {
     const problems = [];
     for (const host of EmulatorTlsProbe.DATABASES) {
       if (this.database(host, EmulatorTlsProbe.PLAIN)) {
@@ -588,11 +609,11 @@ export class EmulatorTlsProbe {
 
   /**
    * Whether a PostgreSQL server accepts the master login from the primary container with an SSL mode.
-   * @param {string} host Compose service of the server.
-   * @param {string} mode `disable` or `verify-full`.
-   * @returns {boolean} True when `SELECT 1` ran.
+   * @param host Compose service of the server.
+   * @param mode `disable` or `verify-full`.
+   * @returns True when `SELECT 1` ran.
    */
-  database(host, mode) {
+  database(host: string, mode: string): boolean {
     const target = [
       `host=${host}`,
       'port=5432',
@@ -614,11 +635,11 @@ export class EmulatorTlsProbe {
 
   /**
    * Whether a Valkey node answers `PONG` from the first cluster node with the given client options.
-   * @param {string} host Compose service of the node.
-   * @param {string[]} options Extra `valkey-cli` options, such as TLS.
-   * @returns {boolean} True when it answered `PONG`.
+   * @param host Compose service of the node.
+   * @param options Extra `valkey-cli` options, such as TLS.
+   * @returns True when it answered `PONG`.
    */
-  cache(host, options) {
+  cache(host: string, options: string[]): boolean {
     return this.stack.probe([
       'exec',
       '-T',
@@ -639,6 +660,18 @@ export class EmulatorTlsProbe {
  * OpenObserve passwords are generated once per state folder and kept there, with the profile last started.
  */
 export class EmulatorStack {
+  root: string;
+  engine: ContainerEngine;
+  runner: CommandRunner;
+  sleeper: Sleeper;
+  log: (line: string) => void;
+  env: NodeJS.ProcessEnv;
+  profile: string;
+  stateDir: string;
+  certificates: EmulatorCertificates;
+  overrides: Record<string, string>;
+  settings: Record<string, string>;
+
   static COMPOSE = 'backend/infra/emulator/emulator.compose.yml';
   static FULL_COMPOSE = 'backend/infra/emulator/emulator.full.compose.yml';
   static SETTINGS = 'backend/infra/emulator/emulator.env';
@@ -662,7 +695,7 @@ export class EmulatorStack {
     'EMULATOR_OPENOBSERVE_MEMORY',
   ];
   static UNLIMITED = '0';
-  static LIGHT_PROBES = {
+  static LIGHT_PROBES: Record<string, [string, string[]]> = {
     localstack: [
       'localstack',
       ['curl', '-fs', 'http://localhost:4566/_localstack/health'],
@@ -674,7 +707,7 @@ export class EmulatorStack {
     postgres: ['postgres', ['pg_isready', '-h', '127.0.0.1', '-U', 'platform']],
     valkey: ['valkey', ['valkey-cli', 'ping']],
   };
-  static FULL_PROBES = {
+  static FULL_PROBES: Record<string, [string, string[]]> = {
     'postgres-replica': [
       'postgres-replica',
       [
@@ -702,10 +735,10 @@ export class EmulatorStack {
   /**
    * The state folder of the emulator on this host: `EMULATOR_STATE_DIR`, or `nt-emulator` under the user cache
    * folder. It is on disk, never under a memory-backed `/tmp`.
-   * @param {NodeJS.ProcessEnv} env Environment.
-   * @returns {string} Absolute path.
+   * @param env Environment.
+   * @returns Absolute path.
    */
-  static stateDir(env) {
+  static stateDir(env: NodeJS.ProcessEnv): string {
     return (
       env.EMULATOR_STATE_DIR ??
       join(env.XDG_CACHE_HOME ?? join(homedir(), '.cache'), 'nt-emulator')
@@ -714,12 +747,12 @@ export class EmulatorStack {
 
   /**
    * The profile a command runs with: the one asked for, else the one last started from this state folder, else light.
-   * @param {string | undefined} requested `light`, `full` or nothing.
-   * @param {string} stateDir State folder.
-   * @returns {string} `light` or `full`.
+   * @param requested `light`, `full` or nothing.
+   * @param stateDir State folder.
+   * @returns `light` or `full`.
    * @throws Error when the requested profile is unknown.
    */
-  static profileFor(requested, stateDir) {
+  static profileFor(requested: string | undefined, stateDir: string): string {
     if (requested !== undefined) {
       if (!EmulatorStack.PROFILES.includes(requested)) {
         throw new Error(`the profile must be light or full, not ${requested}`);
@@ -733,13 +766,21 @@ export class EmulatorStack {
   }
 
   /**
-   * @param {{ root: string, engine: ContainerEngine, runner: import('../scripts/command-runner.ts').CommandRunner,
-   *   sleeper: import('./artifact-smoke.mjs').Sleeper, stateDir: string, log: (line: string) => void,
-   *   env: NodeJS.ProcessEnv, profile?: string, certificates?: EmulatorCertificates }} options The repository, the
+   * @param options The repository, the
    *   engine, how to run and wait, where the state is, the profile, light by default, and the TLS material of the
    *   full profile, kept in the state folder by default.
    */
-  constructor(options) {
+  constructor(options: {
+    root: string;
+    engine: ContainerEngine;
+    runner: CommandRunner;
+    sleeper: Sleeper;
+    stateDir: string;
+    log: (line: string) => void;
+    env: NodeJS.ProcessEnv;
+    profile?: string;
+    certificates?: EmulatorCertificates;
+  }) {
     this.root = options.root;
     this.engine = options.engine;
     this.runner = options.runner;
@@ -762,10 +803,10 @@ export class EmulatorStack {
 
   /**
    * Reads `NAME=value` lines, skipping blank lines and `#` comments.
-   * @param {string} text File text.
-   * @returns {Record<string, string>} The values by name.
+   * @param text File text.
+   * @returns The values by name.
    */
-  static parse(text) {
+  static parse(text: string): Record<string, string> {
     return Object.fromEntries(
       text
         .split('\n')
@@ -780,18 +821,18 @@ export class EmulatorStack {
 
   /**
    * Whether this stack runs the full profile.
-   * @returns {boolean} True for `full`.
+   * @returns True for `full`.
    */
-  isFull() {
+  isFull(): boolean {
     return this.profile === EmulatorStack.FULL;
   }
 
   /**
    * The ports the emulators publish on the host, by emulator.
-   * @returns {Record<string, string>} `localstack`, `moto`, `postgres`, `valkey`, and in the full profile
+   * @returns `localstack`, `moto`, `postgres`, `valkey`, and in the full profile
    *   `postgres-replica` and `openobserve`.
    */
-  ports() {
+  ports(): Record<string, string> {
     return {
       localstack: this.settings.EMULATOR_LOCALSTACK_PORT,
       moto: this.settings.EMULATOR_MOTO_PORT,
@@ -808,18 +849,18 @@ export class EmulatorStack {
 
   /**
    * The password of the emulator PostgreSQL, generated on first use and kept in the state folder.
-   * @returns {string} The password.
+   * @returns The password.
    */
-  databasePassword() {
+  databasePassword(): string {
     return this.#generated(EmulatorStack.PASSWORD_FILE);
   }
 
   /**
    * The root login of the emulator OpenObserve: a fixed email and a password generated on first use, unless the
    * simulated deploy replaced them with those of the deployed secret.
-   * @returns {{ email: string, password: string }} The login.
+   * @returns The login.
    */
-  openObserveLogin() {
+  openObserveLogin(): { email: string; password: string } {
     return {
       email:
         this.overrides.EMULATOR_OPENOBSERVE_EMAIL ??
@@ -869,11 +910,14 @@ export class EmulatorStack {
 
   /**
    * Replaces one service of the stack with new settings and an empty volume, and waits until the stack answers.
-   * @param {object} target The compose service (`service`), its container name (`container`) and its named volume
+   * @param target The compose service (`service`), its container name (`container`) and its named volume
    *   (`volume`), removed before it starts again.
-   * @param {Record<string, string>} overrides Compose variables that change.
+   * @param overrides Compose variables that change.
    */
-  recreate(target, overrides) {
+  recreate(
+    target: { service: string; container: string; volume: string },
+    overrides: Record<string, string>,
+  ) {
     const { service, container, volume } = target;
     this.overrides = { ...this.overrides, ...overrides };
     this.compose(['stop', service]);
@@ -894,9 +938,9 @@ export class EmulatorStack {
 
   /**
    * Whether every emulator of the profile answers, one line per emulator.
-   * @returns {boolean} True when all answer.
+   * @returns True when all answer.
    */
-  status() {
+  status(): boolean {
     let ready = true;
     for (const [name, [service, probe]] of Object.entries(this.probes())) {
       const answers = this.probe(['exec', '-T', service, ...probe]);
@@ -908,9 +952,9 @@ export class EmulatorStack {
 
   /**
    * The readiness probes of the profile: the container each runs in and its command.
-   * @returns {Record<string, [string, string[]]>} Probes by emulator.
+   * @returns Probes by emulator.
    */
-  probes() {
+  probes(): Record<string, [string, string[]]> {
     return this.isFull()
       ? { ...EmulatorStack.LIGHT_PROBES, ...EmulatorStack.FULL_PROBES }
       : EmulatorStack.LIGHT_PROBES;
@@ -919,9 +963,9 @@ export class EmulatorStack {
   /**
    * The environment compose reads: the caller's without its AWS variables, the settings file, the passwords, the
    * engine socket, the folder of the TLS material and, when the engine cannot limit memory, no limits.
-   * @returns {NodeJS.ProcessEnv} The environment.
+   * @returns The environment.
    */
-  composeEnvironment() {
+  composeEnvironment(): NodeJS.ProcessEnv {
     const unlimited = this.engine.limitsMemory()
       ? {}
       : Object.fromEntries(
@@ -947,11 +991,11 @@ export class EmulatorStack {
 
   /**
    * The compose arguments for this project and the files of its profile, followed by a command.
-   * @param {string[]} args Compose command and its arguments.
-   * @param {boolean} [everyProfile] Whether to name the files of every profile, so a stop reaches every service.
-   * @returns {string[]} Arguments of the engine CLI.
+   * @param args Compose command and its arguments.
+   * @param everyProfile Whether to name the files of every profile, so a stop reaches every service.
+   * @returns Arguments of the engine CLI.
    */
-  composeArgs(args, everyProfile = false) {
+  composeArgs(args: string[], everyProfile: boolean = false): string[] {
     const files =
       this.isFull() || everyProfile
         ? [EmulatorStack.COMPOSE, EmulatorStack.FULL_COMPOSE]
@@ -967,11 +1011,11 @@ export class EmulatorStack {
 
   /**
    * Runs a compose command of this project and throws when it fails.
-   * @param {string[]} args Compose command and its arguments.
-   * @param {boolean} [everyProfile] Whether to name the files of every profile.
-   * @returns {string} Its output.
+   * @param args Compose command and its arguments.
+   * @param everyProfile Whether to name the files of every profile.
+   * @returns Its output.
    */
-  compose(args, everyProfile = false) {
+  compose(args: string[], everyProfile: boolean = false): string {
     const result = this.runner.run(
       this.engine.name(),
       this.composeArgs(args, everyProfile),
@@ -987,10 +1031,10 @@ export class EmulatorStack {
 
   /**
    * Runs a compose command of this project and reports whether it exited 0.
-   * @param {string[]} args Compose command and its arguments.
-   * @returns {boolean} Whether it passed.
+   * @param args Compose command and its arguments.
+   * @returns Whether it passed.
    */
-  probe(args) {
+  probe(args: string[]): boolean {
     return (
       this.runner.run(this.engine.name(), this.composeArgs(args), {
         cwd: this.root,
@@ -1001,11 +1045,11 @@ export class EmulatorStack {
 
   /**
    * Repeats a probe until it passes.
-   * @param {string} what What is awaited, for the error.
-   * @param {() => boolean} probe Returns true once ready.
+   * @param what What is awaited, for the error.
+   * @param probe Returns true once ready.
    * @throws Error when it never passes.
    */
-  until(what, probe) {
+  until(what: string, probe: () => boolean) {
     for (
       let attempt = 0;
       attempt < EmulatorStack.PROBE_ATTEMPTS;
@@ -1019,7 +1063,7 @@ export class EmulatorStack {
     );
   }
 
-  #generated(name) {
+  #generated(name: string): string {
     const file = join(this.stateDir, name);
     if (!existsSync(file)) {
       mkdirSync(this.stateDir, { recursive: true });
@@ -1052,6 +1096,19 @@ export class EmulatorStack {
  * what no emulator serves. The repository tree is never changed.
  */
 export class EmulatorTerraform {
+  root: string;
+  endpoints: EmulatorEndpoints;
+  ports: Record<string, string>;
+  drift: Record<
+    string,
+    {
+      reason: string;
+      destroy?: boolean;
+      ignore?: string[];
+      values?: Record<string, string>;
+    }
+  >;
+
   static SOURCE = 'backend/infra/terraform';
   static OVERRIDES = 'backend/infra/emulator/terraform';
   static DRIFT = 'backend/infra/emulator/drift.json';
@@ -1067,10 +1124,14 @@ export class EmulatorTerraform {
   static REMOTE_STATE = /^\s*remote_state_config\s*=/m;
 
   /**
-   * @param {{ root: string, endpoints: EmulatorEndpoints, ports: Record<string, string> }} options The repository,
+   * @param options The repository,
    *   the endpoints and the published ports.
    */
-  constructor(options) {
+  constructor(options: {
+    root: string;
+    endpoints: EmulatorEndpoints;
+    ports: Record<string, string>;
+  }) {
     this.root = options.root;
     this.endpoints = options.endpoints;
     this.ports = options.ports;
@@ -1082,11 +1143,11 @@ export class EmulatorTerraform {
   /**
    * Writes the tree into a work folder, replacing what was there, at the same path it has in the repository, with
    * the repository files it reads from outside itself.
-   * @param {string} workRoot Folder that stands for the repository root; `<workRoot>/backend/infra/terraform` becomes
+   * @param workRoot Folder that stands for the repository root; `<workRoot>/backend/infra/terraform` becomes
    *   the `TF_ROOT` of the pipeline scripts.
-   * @returns {string[]} The stacks that got a provider override.
+   * @returns The stacks that got a provider override.
    */
-  prepare(workRoot) {
+  prepare(workRoot: string): string[] {
     const target = join(workRoot, EmulatorTerraform.SOURCE);
     rmSync(target, { recursive: true, force: true });
     mkdirSync(workRoot, { recursive: true });
@@ -1126,9 +1187,9 @@ export class EmulatorTerraform {
 
   /**
    * The resource types the emulator cannot delete, which a destroy has to forget from the state instead.
-   * @returns {string[]} Sorted types.
+   * @returns Sorted types.
    */
-  undeletableTypes() {
+  undeletableTypes(): string[] {
     return Object.keys(this.drift)
       .filter((type) => this.drift[type].destroy === false)
       .sort();
@@ -1138,10 +1199,10 @@ export class EmulatorTerraform {
    * Writes, in each folder of the tree that declares a resource of a type in `drift.json`, an override that sets the
    * values the type takes on the emulator and adds the attributes the emulator does not read back to the
    * `ignore_changes` of that resource, after those it declares.
-   * @param {string} target Folder of the copy.
-   * @returns {string[]} The override files written.
+   * @param target Folder of the copy.
+   * @returns The override files written.
    */
-  writeDriftOverrides(target) {
+  writeDriftOverrides(target: string): string[] {
     const blocks = new Map();
     for (const file of EmulatorTerraform.files(target)) {
       if (
@@ -1185,7 +1246,7 @@ export class EmulatorTerraform {
       const file = join(folder, EmulatorTerraform.DRIFT_OVERRIDE);
       writeFileSync(
         file,
-        `${['# Generated by backend/infra/rehearsal/emulator.mjs from backend/infra/emulator/drift.json, for the emulator only.', ...resources].join('\n\n')}\n`,
+        `${['# Generated by backend/infra/rehearsal/emulator.ts from backend/infra/emulator/drift.json, for the emulator only.', ...resources].join('\n\n')}\n`,
       );
       return file;
     });
@@ -1193,10 +1254,10 @@ export class EmulatorTerraform {
 
   /**
    * Every file under a folder.
-   * @param {string} folder Folder.
-   * @returns {string[]} Absolute paths, sorted.
+   * @param folder Folder.
+   * @returns Absolute paths, sorted.
    */
-  static files(folder) {
+  static files(folder: string): string[] {
     return readdirSync(folder, { withFileTypes: true, recursive: true })
       .filter((entry) => entry.isFile())
       .map((entry) => join(entry.parentPath, entry.name))
@@ -1211,6 +1272,12 @@ export class EmulatorTerraform {
  * the reason and the override under `backend/infra/emulator/terraform` that removes it, as `override`).
  */
 export class EmulatorCoverage {
+  root: string;
+  entries: Record<
+    string,
+    { coverage: string; reason: string; override?: string }
+  >;
+
   static FILE = 'backend/infra/emulator/coverage.json';
   static CATEGORIES = ['emulated', 'api', 'skipped'];
   static SKIPPED = 'skipped';
@@ -1220,9 +1287,9 @@ export class EmulatorCoverage {
   static TESTS = 'tests';
 
   /**
-   * @param {string} root Repository root.
+   * @param root Repository root.
    */
-  constructor(root) {
+  constructor(root: string) {
     this.root = root;
     this.entries = JSON.parse(
       readFileSync(join(root, EmulatorCoverage.FILE), 'utf8'),
@@ -1231,11 +1298,11 @@ export class EmulatorCoverage {
 
   /**
    * The resource types the Terraform declares outside its tests.
-   * @returns {string[]} Sorted, without repeats.
+   * @returns Sorted, without repeats.
    */
-  declaredTypes() {
+  declaredTypes(): string[] {
     const source = join(this.root, EmulatorTerraform.SOURCE);
-    const types = new Set();
+    const types = new Set<string>();
     for (const folder of EmulatorCoverage.FOLDERS) {
       for (const file of EmulatorTerraform.files(join(source, folder))) {
         if (
@@ -1257,9 +1324,9 @@ export class EmulatorCoverage {
   /**
    * What is wrong with the list: a declared type in no category, a listed type no stack declares, an unknown
    * category, an entry without a reason, and a skipped type whose override file does not exist.
-   * @returns {string[]} One line per problem; empty when the list is complete.
+   * @returns One line per problem; empty when the list is complete.
    */
-  problems() {
+  problems(): string[] {
     const declared = this.declaredTypes();
     const overrides = join(this.root, EmulatorTerraform.OVERRIDES);
     return [
@@ -1287,10 +1354,10 @@ export class EmulatorCoverage {
 
   /**
    * The types of one category.
-   * @param {string} category One of `CATEGORIES`.
-   * @returns {string[]} Sorted types.
+   * @param category One of `CATEGORIES`.
+   * @returns Sorted types.
    */
-  typesIn(category) {
+  typesIn(category: string): string[] {
     return Object.keys(this.entries)
       .filter((type) => this.entries[type].coverage === category)
       .sort();
@@ -1299,10 +1366,10 @@ export class EmulatorCoverage {
   /**
    * The types marked `emulated` that no applied state holds: the list claims the emulator serves them at run time,
    * which nothing proves until a stack applies one.
-   * @param {Set<string>} applied Resource types in the states of the applied stacks.
-   * @returns {string[]} The missing types, sorted.
+   * @param applied Resource types in the states of the applied stacks.
+   * @returns The missing types, sorted.
    */
-  emulatedMissingFrom(applied) {
+  emulatedMissingFrom(applied: Set<string>): string[] {
     return this.typesIn(EmulatorCoverage.EMULATED).filter(
       (type) => !applied.has(type),
     );

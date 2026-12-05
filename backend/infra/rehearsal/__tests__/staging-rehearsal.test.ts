@@ -20,17 +20,22 @@ import {
   ContainerEngine,
   EmulatorEndpoints,
   EmulatorStack,
-} from '../emulator.mjs';
+} from '../emulator.ts';
 import {
   EmulatorRuntimeEnvironment,
   SimulatedDeploy,
   TerraformPluginRetry,
-} from '../simulated-deploy.mjs';
+  type StackOutputs,
+} from '../simulated-deploy.ts';
 import {
   EmulatedAccount,
   EmulatorRegistry,
   StagingRehearsal,
-} from '../staging-rehearsal.mjs';
+} from '../staging-rehearsal.ts';
+import type {
+  CommandOptions,
+  CommandResult,
+} from '../../scripts/command-runner.ts';
 
 const ROOT = resolve(fileURLToPath(new URL('../../../..', import.meta.url)));
 const SERVICES = ['billing', 'identity', 'notifications', 'reports', 'tasks'];
@@ -55,10 +60,17 @@ const MANIFEST_BODY = JSON.stringify({
 const DIGEST = `sha256:${createHash('sha256').update(MANIFEST_BODY).digest('hex')}`;
 const MARKER = '0190a1b2-0000-7000-8000-000000000001';
 
-const environmentOf = (backend) =>
+const environmentOf = (backend: string): string =>
   /environments\/([a-z]+)\//.exec(backend)?.[1] ?? 'dev';
 
 const PLUGIN_TIMEOUT = `Error: ${TerraformPluginRetry.MESSAGE}\n`;
+
+/** Builds the result of one faked command. */
+type Answer = (
+  stdout?: string,
+  status?: number,
+  stderr?: string,
+) => CommandResult;
 
 /**
  * Answers like the emulator and the pipeline scripts: outputs by the state the last init chose, the manifest of the
@@ -71,10 +83,29 @@ const PLUGIN_TIMEOUT = `Error: ${TerraformPluginRetry.MESSAGE}\n`;
  * lists each preview that found a file of an earlier run in its folder.
  */
 class FakeRehearsal {
+  options: {
+    runningDigest?: string;
+    prodObjects?: number;
+    mountStatus?: string;
+    tamperedPromotion?: number;
+    pluginTimeout?: { run: string; times: number; status: number };
+    rollbackPlansMore?: boolean;
+    rollbackPlansMoreFrom?: number;
+    rollbackRunsTask?: boolean;
+    secondPlanChanges?: boolean;
+    prodExtraKey?: boolean;
+    fakeStarts?: boolean;
+    fakeFailsOtherwise?: boolean;
+  };
+  calls: { line: string; options: CommandOptions }[];
+  backend: string;
+  rollbackPreviews: number;
+  leftovers: string[];
+
   static PREVIEWS = ['preview', 'rollback-preview'];
   static STRAY = 'stray.changes.json';
 
-  constructor(options = {}) {
+  constructor(options: FakeRehearsal['options'] = {}) {
     this.options = options;
     this.calls = [];
     this.backend = '';
@@ -82,7 +113,13 @@ class FakeRehearsal {
     this.leftovers = [];
   }
 
-  run(command, args, options = {}) {
+  run(
+    command: string,
+
+    args: string[],
+
+    options: CommandOptions = {},
+  ): CommandResult {
     const line = [command, ...args].join(' ');
     this.calls.push({ line, options });
     const answer = (stdout = '', status = 0, stderr = '') =>
@@ -128,7 +165,7 @@ class FakeRehearsal {
     return answer();
   }
 
-  static answer(options, result) {
+  static answer(options: CommandOptions, result: CommandResult): CommandResult {
     if (!options.inherit) return result;
     if (options.transcript !== undefined && result.stderr !== '')
       appendFileSync(options.transcript, result.stderr);
@@ -167,7 +204,7 @@ class FakeRehearsal {
     return {};
   }
 
-  registry(line, answer) {
+  registry(line: string, answer: Answer): CommandResult {
     if (line.includes('/manifests/') && !line.includes(' PUT '))
       return answer(MANIFEST_BODY);
     if (line.includes('mount='))
@@ -175,7 +212,11 @@ class FakeRehearsal {
     return answer();
   }
 
-  script(args, env, answer) {
+  script(
+    args: string[],
+    env: NodeJS.ProcessEnv,
+    answer: Answer,
+  ): CommandResult {
     const [script, environment, mode] = [
       args[0].split('/').at(-1),
       args[1],
@@ -207,14 +248,14 @@ class FakeRehearsal {
     if (timedOut && timeout.status !== 0) {
       return answer('', timeout.status, PLUGIN_TIMEOUT);
     }
-    const folder = env.PREVIEW_DIR;
+    const folder = env.PREVIEW_DIR!;
     if (
       FakeRehearsal.PREVIEWS.includes(mode) &&
       existsSync(join(folder, FakeRehearsal.STRAY))
     ) {
       this.leftovers.push(`${environment} ${mode}`);
     }
-    const write = (label, document) => {
+    const write = (label: string, document: unknown): void => {
       mkdirSync(folder, { recursive: true });
       writeFileSync(
         join(folder, `${label}.changes.json`),
@@ -234,7 +275,7 @@ class FakeRehearsal {
       }
     }
     if (mode === 'deploy') {
-      const envDir = join(env.ARTIFACTS_DIR, '..', '..', '..', 'env');
+      const envDir = join(env.ARTIFACTS_DIR!, '..', '..', '..', 'env');
       mkdirSync(envDir, { recursive: true });
       for (const service of SERVICES) {
         writeFileSync(
@@ -245,7 +286,7 @@ class FakeRehearsal {
     }
     if (mode === 'rollback' && this.options.rollbackRunsTask) {
       appendFileSync(
-        join(env.ARTIFACTS_DIR, '..', EmulatedAccount.ONE_OFF_LOG),
+        join(env.ARTIFACTS_DIR!, '..', EmulatedAccount.ONE_OFF_LOG),
         'migrate tasks\n',
       );
     }
@@ -266,7 +307,7 @@ class FakeRehearsal {
             ? {
                 changes:
                   this.options.secondPlanChanges &&
-                  env.PREVIEW_DIR.endsWith('second-plan')
+                  env.PREVIEW_DIR!.endsWith('second-plan')
                     ? [{ address: 'aws_s3_bucket.files', actions: ['update'] }]
                     : [],
                 ...(environment === 'prod' && this.options.prodExtraKey
@@ -281,7 +322,7 @@ class FakeRehearsal {
     return answer('', 0, timedOut ? PLUGIN_TIMEOUT : '');
   }
 
-  fakeProviderStart(answer) {
+  fakeProviderStart(answer: Answer): CommandResult {
     if (this.options.fakeStarts) return answer();
     if (this.options.fakeFailsOtherwise) {
       return answer('', 125, 'Error: unable to pull the image of billing\n');
@@ -314,7 +355,7 @@ class InstantSleeper {
 
 /** Prepares nothing: the work tree gets the environment values of the repository. */
 class CopyingTerraform {
-  prepare(target) {
+  prepare(target: string): string[] {
     cpSync(
       join(ROOT, 'backend/infra/terraform/environments'),
       join(target, 'backend/infra/terraform/environments'),
@@ -325,17 +366,17 @@ class CopyingTerraform {
     return [];
   }
 
-  undeletableTypes() {
+  undeletableTypes(): string[] {
     return [];
   }
 }
 
-const folders = [];
+const folders: string[] = [];
 after(() => {
   for (const dir of folders) rmSync(dir, { recursive: true, force: true });
 });
 
-const rehearsalWith = (fake) => {
+const rehearsalWith = (fake: FakeRehearsal) => {
   const workDir = mkdtempSync(join(tmpdir(), 'staging-rehearsal-'));
   folders.push(workDir);
   const env = {
@@ -353,7 +394,7 @@ const rehearsalWith = (fake) => {
     env,
     profile: EmulatorStack.FULL,
   });
-  const lines = [];
+  const lines: string[] = [];
   const shared = {
     root: ROOT,
     stack,
@@ -361,7 +402,9 @@ const rehearsalWith = (fake) => {
     endpoints: new EmulatorEndpoints(ROOT),
     runner: fake,
     sleeper: new InstantSleeper(),
-    log: (line) => lines.push(line),
+    log: (line: string): void => {
+      lines.push(line);
+    },
     env,
     workDir,
     gatewayPort: '18580',
@@ -373,7 +416,7 @@ const rehearsalWith = (fake) => {
   return { dev, rehearsal, lines, workDir };
 };
 
-const indexAfter = (lines, pattern, from) => {
+const indexAfter = (lines: string[], pattern: RegExp, from: number): number => {
   const index = lines.findIndex((line, at) => at > from && pattern.test(line));
   assert.notEqual(index, -1, `no line matches ${pattern} after ${from}`);
   return index;
@@ -456,7 +499,7 @@ describe('StagingRehearsal', () => {
     rehearsal.run(dev);
 
     assert.ok(!existsSync(join(earlier, EmulatedAccount.BOOTSTRAPPED)));
-    assert.deepEqual(rehearsal.staging.oneOffTasks(), []);
+    assert.deepEqual(rehearsal.staging!.oneOffTasks(), []);
   });
 
   it('publishes each build of dev under sha-<commit> with its digest and each package with its SHA-256', () => {
@@ -500,13 +543,13 @@ describe('StagingRehearsal', () => {
     const settings = EmulatorRuntimeEnvironment.read(ROOT);
     const deploy = fake.calls.find((call) =>
       call.line.endsWith('deploy-environment.sh staging deploy'),
-    );
-    const env = deploy.options.env;
+    )!;
+    const env = deploy.options.env!;
     assert.equal(env.AWS_ACCESS_KEY_ID, settings.accounts.staging);
     assert.equal(env.ENV, 'staging');
     assert.equal(env.AWS_PROFILE, undefined);
     assert.equal(env.SMOKE_BASE_URL, 'http://127.0.0.1:18580');
-    assert.match(env.SMOKE_MOTO_URL, /^http:\/\/127\.0\.0\.1:\d+$/);
+    assert.match(env.SMOKE_MOTO_URL!, /^http:\/\/127\.0\.0\.1:\d+$/);
     for (const [name, swap] of Object.entries(settings.pipeline)) {
       assert.ok(env[name], name);
       if (swap.command !== undefined) {
@@ -691,7 +734,7 @@ describe('StagingRehearsal', () => {
       try {
         rehearsal.run(dev);
       } catch (error) {
-        assert.match(error.message, /prod preview left 2 objects/);
+        assert.match((error as Error).message, /prod preview left 2 objects/);
       }
 
       const lines = fake.lines();
@@ -728,7 +771,7 @@ describe('StagingRehearsal', () => {
         { prodObjects: 2 },
         /prod preview left 2 objects in node-template-prod-tfstate/,
       ],
-    ]) {
+    ] as [FakeRehearsal['options'], RegExp][]) {
       const fake = new FakeRehearsal(options);
       const { dev, rehearsal } = rehearsalWith(fake);
 
@@ -762,7 +805,7 @@ describe('StagingRehearsal', () => {
 });
 
 describe('EmulatorRegistry', () => {
-  const registryWith = (fake) =>
+  const registryWith = (fake: FakeRehearsal) =>
     new EmulatorRegistry({
       root: ROOT,
       runner: fake,
@@ -856,7 +899,7 @@ describe('EmulatorRegistry', () => {
 });
 
 describe('EmulatedAccount', () => {
-  const accountWith = (fake) => {
+  const accountWith = (fake: FakeRehearsal) => {
     const { rehearsal, workDir } = rehearsalWith(fake);
     const account = rehearsal.account('staging');
     account.env.ECR_PREFIX = 'node-template-staging';
@@ -866,14 +909,15 @@ describe('EmulatedAccount', () => {
   it('runs a one-off task as its task definition, with the bootstrap of the data stack before the first one', () => {
     const fake = new FakeRehearsal();
     const { account, workDir } = accountWith(fake);
-    account.bootstrapDatabases = () => fake.calls.push({ line: 'bootstrap' });
+    account.bootstrapDatabases = () =>
+      fake.calls.push({ line: 'bootstrap' } as FakeRehearsal['calls'][number]);
     account.expectReplica = () => {};
     account.runtimeEnvironment = {
-      forService: (service, environment) => ({
+      forService: (service: string, environment: Record<string, string>) => ({
         ...environment,
         SERVICE: service,
       }),
-    };
+    } as unknown as EmulatorRuntimeEnvironment;
     const task = join(workDir, 'task.json');
     writeFileSync(
       task,
@@ -914,17 +958,19 @@ describe('EmulatedAccount', () => {
     const fake = new FakeRehearsal();
     const { account, workDir } = accountWith(fake);
     account.runtimeEnvironment = {
-      forService: (service, environment) => environment,
-    };
-    account.outputs = () => ({
-      ecs_services: {
-        value: {
-          api: { name: 'tasks-api' },
-          rt: { name: 'tasks-rt' },
-          triggers: { name: 'tasks-triggers' },
+      forService: (service: string, environment: Record<string, string>) =>
+        environment,
+    } as unknown as EmulatorRuntimeEnvironment;
+    account.outputs = () =>
+      ({
+        ecs_services: {
+          value: {
+            api: { name: 'tasks-api' },
+            rt: { name: 'tasks-rt' },
+            triggers: { name: 'tasks-triggers' },
+          },
         },
-      },
-    });
+      }) as unknown as StackOutputs;
     account.taskContainer = (cluster, name) => ({
       image: `000000000002.dkr.ecr.us-east-1.amazonaws.com/node-template-staging/tasks@${DIGEST}`,
       command: name.includes('triggers') ? ['node', 'worker.mjs'] : undefined,

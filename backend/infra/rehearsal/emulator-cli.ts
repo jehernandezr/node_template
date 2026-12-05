@@ -1,14 +1,14 @@
 import { fileURLToPath } from 'node:url';
 import { CommandRunner } from '../scripts/command-runner.ts';
-import { Sleeper } from './artifact-smoke.mjs';
+import { Sleeper } from './artifact-smoke.ts';
 import {
   ContainerEngine,
   EmulatorCertificates,
   EmulatorEndpoints,
   EmulatorStack,
-} from './emulator.mjs';
+} from './emulator.ts';
 
-const USAGE = `Usage: emulator-cli.mjs <up|down|status|reset|env> [--profile light|full]
+const USAGE = `Usage: emulator-cli.ts <up|down|status|reset|env> [--profile light|full]
   up      starts the ${EmulatorStack.PROJECT} compose project and waits until every emulator of the profile answers
   down    stops it, in either profile, and keeps its volumes
   status  reports whether each emulator answers; exits 1 when one does not
@@ -26,11 +26,11 @@ export class EmulatorCli {
 
   /**
    * Parses the command and runs it.
-   * @param {string[]} argv Arguments after the script name.
-   * @param {NodeJS.ProcessEnv} env Environment.
-   * @returns {number} The exit code.
+   * @param argv Arguments after the script name.
+   * @param env Environment.
+   * @returns The exit code.
    */
-  static main(argv, env) {
+  static main(argv: string[], env: NodeJS.ProcessEnv): number {
     const parsed = EmulatorCli.parse(argv);
     if (parsed === undefined) {
       console.error(USAGE);
@@ -51,7 +51,7 @@ export class EmulatorCli {
       });
       return EmulatorCli.run(parsed.command, stack);
     } catch (error) {
-      console.error(error.message);
+      console.error((error as Error).message);
       return 1;
     }
   }
@@ -61,11 +61,13 @@ export class EmulatorCli {
 
   /**
    * Reads the command and the optional profile.
-   * @param {string[]} argv Arguments after the script name.
-   * @returns {{ command: string, profile: string | undefined } | undefined} The command, or nothing when the
+   * @param argv Arguments after the script name.
+   * @returns The command, or nothing when the
    *   arguments are not valid.
    */
-  static parse(argv) {
+  static parse(
+    argv: string[],
+  ): { command: string; profile: string | undefined } | undefined {
     const [command, ...rest] = argv;
     if (!EmulatorCli.COMMANDS.includes(command)) return undefined;
     if (rest.length === 0) return { command, profile: undefined };
@@ -83,11 +85,11 @@ export class EmulatorCli {
 
   /**
    * Runs one command against the stack.
-   * @param {string} command One of `COMMANDS`.
-   * @param {EmulatorStack} stack The emulator stack.
-   * @returns {number} The exit code.
+   * @param command One of `COMMANDS`.
+   * @param stack The emulator stack.
+   * @returns The exit code.
    */
-  static run(command, stack) {
+  static run(command: string, stack: EmulatorStack): number {
     switch (command) {
       case 'up':
         stack.up();
@@ -112,10 +114,10 @@ export class EmulatorCli {
 
   /**
    * The variables a test, a demo or a tool on this host needs to reach the emulator stack.
-   * @param {EmulatorStack} stack The emulator stack.
-   * @returns {Record<string, string>} Variables by name.
+   * @param stack The emulator stack.
+   * @returns Variables by name.
    */
-  static hostEnvironment(stack) {
+  static hostEnvironment(stack: EmulatorStack): Record<string, string> {
     const ports = stack.ports();
     const endpoints = new EmulatorEndpoints(EmulatorCli.ROOT);
     const replicas = stack.isFull()
@@ -127,13 +129,13 @@ export class EmulatorCli {
         ]
       : [];
     const login = stack.openObserveLogin();
-    const telemetry = stack.isFull()
+    const telemetry: Record<string, string> = stack.isFull()
       ? {
           OTEL_EXPORTER_OTLP_ENDPOINT: `http://${EmulatorEndpoints.HOST}:${ports.openobserve}/api/default`,
           OTEL_EXPORTER_OTLP_HEADERS: `Authorization=Basic%20${Buffer.from(`${login.email}:${login.password}`).toString('base64')}`,
         }
       : {};
-    const tls = stack.isFull()
+    const tls: Record<string, string> = stack.isFull()
       ? {
           DB_SSL: 'true',
           NODE_EXTRA_CA_CERTS: stack.certificates.file(EmulatorCertificates.CA),

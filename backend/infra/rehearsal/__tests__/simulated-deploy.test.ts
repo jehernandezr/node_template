@@ -20,13 +20,18 @@ import {
   EmulatorCoverage,
   EmulatorEndpoints,
   EmulatorStack,
-} from '../emulator.mjs';
+} from '../emulator.ts';
 import {
   EmulatorRuntimeEnvironment,
   SimulatedDeploy,
   TerraformPluginRetry,
   TfvarsOverride,
-} from '../simulated-deploy.mjs';
+  type BaseComponent,
+} from '../simulated-deploy.ts';
+import type {
+  CommandOptions,
+  CommandResult,
+} from '../../scripts/command-runner.ts';
 
 const ROOT = resolve(fileURLToPath(new URL('../../../..', import.meta.url)));
 const SECRET_ARN =
@@ -49,7 +54,7 @@ const DB_INSTANCES = JSON.stringify({
   },
 });
 
-const environmentOf = (service) => ({
+const environmentOf = (service: string): Record<string, string> => ({
   SERVICE_NAME: service,
   AWS_REGION: 'us-east-1',
   DB_AUTH: 'iam',
@@ -72,10 +77,10 @@ const environmentOf = (service) => ({
     'https://internal-otel-123.us-east-1.elb.amazonaws.com/api/default',
 });
 
-const queueUrlOf = (queue) =>
+const queueUrlOf = (queue: string): string =>
   `http://sqs.us-east-1.localhost.localstack.cloud:4566/000000000000/node-template-dev-${queue}`;
 
-const BILLING_COMPONENTS = {
+const BILLING_COMPONENTS: Record<string, BaseComponent> = {
   api: { runtime: 'fargate', queue: null, environment: {} },
   'worker-usage': {
     runtime: 'fargate',
@@ -89,7 +94,10 @@ const BILLING_COMPONENTS = {
   },
 };
 
-const componentsOf = (service, billingComponents) =>
+const componentsOf = (
+  service: string,
+  billingComponents: Record<string, BaseComponent>,
+): Record<string, BaseComponent> =>
   service === 'billing'
     ? billingComponents
     : {
@@ -101,7 +109,10 @@ const componentsOf = (service, billingComponents) =>
         },
       };
 
-const baseOutputs = (service, billingComponents = BILLING_COMPONENTS) => ({
+const baseOutputs = (
+  service: string,
+  billingComponents: Record<string, BaseComponent> = BILLING_COMPONENTS,
+) => ({
   components: { value: componentsOf(service, billingComponents) },
   fargate_environment: { value: environmentOf(service) },
   lambda_environment: {
@@ -178,7 +189,7 @@ const messagingOutputs = () => ({
   },
 });
 
-const serviceOutputs = (service) =>
+const serviceOutputs = (service: string) =>
   service === 'tasks'
     ? {
         api_runtime: { value: 'lambda' },
@@ -187,6 +198,16 @@ const serviceOutputs = (service) =>
         },
       }
     : { api_runtime: { value: 'fargate' }, lambda_functions: { value: {} } };
+
+/** A failure the fake gives the commands that hold its pattern, `times` times. */
+type FakeError = { pattern: string; message: string; times: number };
+
+/** Builds the result of one faked command. */
+type Answer = (
+  stdout?: string,
+  status?: number,
+  stderr?: string,
+) => CommandResult;
 
 /**
  * Records every command and answers like the emulator: outputs of the stack the last init chose, an empty signing
@@ -198,7 +219,37 @@ const serviceOutputs = (service) =>
  * output and copies its error output to its `transcript`.
  */
 class FakeCommands {
-  constructor(options = {}) {
+  calls: { line: string; options: CommandOptions }[];
+  changes: string;
+  failing: string[];
+  errors: FakeError[];
+  backend: string;
+  keysWritten: boolean;
+  urls: Set<string>;
+  forgedAnswer: string | undefined;
+  latticeAnswer: string;
+  plainAccepted: boolean;
+  appliedTypes: string[];
+  deadLettered: string;
+  handled: string;
+  billingComponents: Record<string, BaseComponent>;
+  envFiles: Record<string, string>;
+
+  constructor(
+    options: {
+      changes?: string;
+      failing?: string[];
+      errors?: FakeError[];
+      forgedAnswer?: string;
+      latticeAnswer?: string;
+      plainAccepted?: boolean;
+      appliedTypes?: string[];
+      missingType?: string;
+      deadLettered?: string;
+      handled?: string;
+      billingComponents?: Record<string, BaseComponent>;
+    } = {},
+  ) {
     this.calls = [];
     this.changes = options.changes ?? '0';
     this.failing = options.failing ?? [];
@@ -219,14 +270,14 @@ class FakeCommands {
     this.envFiles = {};
   }
 
-  static answer(options, result) {
+  static answer(options: CommandOptions, result: CommandResult): CommandResult {
     if (!options.inherit) return result;
     if (options.transcript !== undefined && result.stderr !== '')
       appendFileSync(options.transcript, result.stderr);
     return { status: result.status, stdout: '', stderr: '' };
   }
 
-  static plain(line) {
+  static plain(line: string): boolean {
     return (
       line.includes('sslmode=disable') ||
       (line.includes('valkey-cli') &&
@@ -235,7 +286,13 @@ class FakeCommands {
     );
   }
 
-  run(command, args, options = {}) {
+  run(
+    command: string,
+
+    args: string[],
+
+    options: CommandOptions = {},
+  ): CommandResult {
     const line = [command, ...args].join(' ');
     this.calls.push({ line, options });
     const answer = (stdout = '', status = 0, stderr = '') =>
@@ -327,7 +384,7 @@ class FakeCommands {
   }
 
   outputs() {
-    const service = /services\/([a-z]+)\//.exec(this.backend)?.[1];
+    const service = /services\/([a-z]+)\//.exec(this.backend)?.[1]!;
     if (this.backend.includes('/base/')) {
       return baseOutputs(service, this.billingComponents);
     }
@@ -341,7 +398,7 @@ class FakeCommands {
     return {};
   }
 
-  secret(line, answer) {
+  secret(line: string, answer: Answer): CommandResult {
     if (line.includes('keys') && !this.keysWritten) return answer('', 255);
     if (line.includes('openobserve-root')) {
       return answer(
@@ -359,7 +416,7 @@ class FakeCommands {
     return this.calls.map((call) => call.line);
   }
 
-  index(fragment, from = 0) {
+  index(fragment: string, from: number = 0): number {
     return this.lines().findIndex(
       (line, i) => i >= from && line.includes(fragment),
     );
@@ -373,7 +430,9 @@ class InstantSleeper {
 
 /** Records the work tree it was asked to prepare and names the types the emulator cannot delete. */
 class RecordingTerraform {
-  prepare(target) {
+  target: string | undefined;
+
+  prepare(target: string): string[] {
     this.target = target;
     cpSync(
       join(ROOT, 'backend/infra/terraform/environments'),
@@ -383,17 +442,20 @@ class RecordingTerraform {
     return [];
   }
 
-  undeletableTypes() {
+  undeletableTypes(): string[] {
     return ['aws_vpclattice_service'];
   }
 }
 
-const folders = [];
+const folders: string[] = [];
 after(() => {
   for (const dir of folders) rmSync(dir, { recursive: true, force: true });
 });
 
-const deployWith = (commands, options = {}) => {
+const deployWith = (
+  commands: FakeCommands,
+  options: { profile?: string; build?: boolean; environment?: string } = {},
+) => {
   const workDir = mkdtempSync(join(tmpdir(), 'simulated-deploy-'));
   folders.push(workDir);
   const env = {
@@ -412,7 +474,7 @@ const deployWith = (commands, options = {}) => {
     env,
     profile: options.profile ?? EmulatorStack.FULL,
   });
-  const lines = [];
+  const lines: string[] = [];
   const deploy = new SimulatedDeploy({
     root: ROOT,
     stack,
@@ -420,7 +482,9 @@ const deployWith = (commands, options = {}) => {
     endpoints: new EmulatorEndpoints(ROOT),
     runner: commands,
     sleeper: new InstantSleeper(),
-    log: (line) => lines.push(line),
+    log: (line: string): void => {
+      lines.push(line);
+    },
     env,
     workDir,
     actionsFile: join(workDir, 'deploy-actions.json'),
@@ -444,7 +508,7 @@ describe('SimulatedDeploy', () => {
     assert.equal(deploy.env.AWS_ENDPOINT_URL, 'http://127.0.0.1:4566');
     assert.equal(deploy.env.AWS_ENDPOINT_URL_ECR, 'http://127.0.0.1:5050');
     assert.match(
-      commands.lines().at(-1),
+      commands.lines().at(-1)!,
       / exec -T -e AWS_ACCESS_KEY_ID=000000000002 -e AWS_SECRET_ACCESS_KEY=test localstack awslocal secretsmanager get-secret-value /,
     );
     assert.deepEqual(deploy.services, SERVICES);
@@ -500,7 +564,7 @@ describe('SimulatedDeploy', () => {
 
     deploy.run();
 
-    const values = (root) =>
+    const values = (root: string): string =>
       readFileSync(
         join(
           root,
@@ -514,7 +578,8 @@ describe('SimulatedDeploy', () => {
       commands.calls
         .filter((call) => call.line.includes('deploy-aws.sh'))
         .every(
-          (call) => call.options.env.TF_VAR_db_read_replica_count === undefined,
+          (call) =>
+            call.options.env!.TF_VAR_db_read_replica_count === undefined,
         ),
     );
   });
@@ -528,7 +593,7 @@ describe('SimulatedDeploy', () => {
       if (args.some((arg) => arg.endsWith('emulator_db_bootstrap.py'))) {
         const mount = args.find((arg) =>
           arg.endsWith(`:${SimulatedDeploy.BOOTSTRAP_REQUEST}:ro`),
-        );
+        )!;
         request = JSON.parse(readFileSync(mount.split(':')[0], 'utf8'));
       }
       return run(command, args, options);
@@ -536,12 +601,12 @@ describe('SimulatedDeploy', () => {
 
     deploy.run();
 
-    assert.deepEqual(request.event.extensions, ['pg_stat_statements']);
-    assert.deepEqual(request.passwords, { tasks_app: 'from-the-user-secret' });
-    assert.equal(request.master.username, 'platform');
-    assert.equal(request.host, 'postgres');
-    assert.equal(request.port, '5432');
-    assert.equal(request.ca_file, EmulatorCertificates.containerCa());
+    assert.deepEqual(request!.event.extensions, ['pg_stat_statements']);
+    assert.deepEqual(request!.passwords, { tasks_app: 'from-the-user-secret' });
+    assert.equal(request!.master.username, 'platform');
+    assert.equal(request!.host, 'postgres');
+    assert.equal(request!.port, '5432');
+    assert.equal(request!.ca_file, EmulatorCertificates.containerCa());
     assert.equal(
       readdirSync(workDir, { recursive: true }).some((name) =>
         String(name).endsWith('db-bootstrap.json'),
@@ -558,7 +623,7 @@ describe('SimulatedDeploy', () => {
 
     const bootstrap = commands
       .lines()
-      .find((line) => line.includes('emulator_db_bootstrap.py'));
+      .find((line) => line.includes('emulator_db_bootstrap.py'))!;
     assert.match(
       bootstrap,
       / run --rm --network nt-emulator .*--entrypoint python3 public\.ecr\.aws\/lambda\/python:3\.13@sha256:[0-9a-f]{64} -B -I \/infra\/rehearsal\/emulator_db_bootstrap\.py \/run\/db-bootstrap\.json$/,
@@ -574,7 +639,7 @@ describe('SimulatedDeploy', () => {
         join(ROOT, 'backend/infra/terraform/modules/rds-postgres/main.tf'),
         'utf8',
       ),
-    )[1];
+    )![1];
     assert.ok(
       SimulatedDeploy.PYTHON_IMAGE.includes(`/lambda/python:${runtime}@`),
     );
@@ -586,7 +651,7 @@ describe('SimulatedDeploy', () => {
     commands.run = (command, args, options) => {
       const line = [command, ...args].join(' ');
       if (/ image inspect nt-emulator\/\w+:release$/.test(line)) {
-        commands.calls.push({ line, options });
+        commands.calls.push({ line, options: options as CommandOptions });
         return { status: 1, stdout: '', stderr: 'no such image' };
       }
       return inspected(command, args, options);
@@ -618,7 +683,7 @@ describe('SimulatedDeploy', () => {
       if (
         / image inspect (localhost\/)?nt-emulator\/tasks:release$/.test(line)
       ) {
-        commands.calls.push({ line, options });
+        commands.calls.push({ line, options: options as CommandOptions });
         return { status: 1, stdout: '', stderr: 'no such image' };
       }
       return run(command, args, options);
@@ -641,7 +706,7 @@ describe('SimulatedDeploy', () => {
 
     assert.equal(deploy.run(), 0);
 
-    const values = (root) =>
+    const values = (root: string): string =>
       readFileSync(
         join(
           root,
@@ -864,12 +929,12 @@ describe('SimulatedDeploy', () => {
 
     const apply = commands.calls.find((call) =>
       call.line.includes('deploy-aws.sh apply service tasks'),
-    );
+    )!;
     assert.equal(
-      apply.options.env.TF_VAR_image,
+      apply.options.env!.TF_VAR_image,
       '000000000000.dkr.ecr.us-east-1.amazonaws.com/nt-emulator-tasks@sha256:0123abcd',
     );
-    assert.deepEqual(JSON.parse(apply.options.env.TF_VAR_lambda_package), {
+    assert.deepEqual(JSON.parse(apply.options.env!.TF_VAR_lambda_package!), {
       s3_bucket: 'node-template-dev-artifacts',
       s3_key: 'lambda/tasks/release.zip',
     });
@@ -886,10 +951,10 @@ describe('SimulatedDeploy', () => {
     );
     assert.ok(create < copy && copy < upload);
     const lambda = JSON.parse(
-      apply.options.env.TF_VAR_emulator_lambda_environment,
+      apply.options.env!.TF_VAR_emulator_lambda_environment!,
     );
     assert.deepEqual(
-      JSON.parse(apply.options.env.TF_VAR_emulator_lambda_removed),
+      JSON.parse(apply.options.env!.TF_VAR_emulator_lambda_removed!),
       JSON.parse(
         readFileSync(join(ROOT, EmulatorRuntimeEnvironment.FILE), 'utf8'),
       ).removed,
@@ -933,7 +998,7 @@ describe('SimulatedDeploy', () => {
     const runtimeTimeout = Number(
       /LAMBDA_RUNTIME_ENVIRONMENT_TIMEOUT: '(\d+)'/.exec(
         readFileSync(join(ROOT, EmulatorStack.FULL_COMPOSE), 'utf8'),
-      )[1],
+      )![1],
     );
     const readTimeout = Number(
       /proxy_set_header Connection '';\n {6}proxy_read_timeout (\d+)s;/.exec(
@@ -1095,9 +1160,9 @@ describe('SimulatedDeploy', () => {
     ]);
     const call = commands.calls.find((item) =>
       item.line.includes('deploy-aws.sh apply global'),
-    );
-    assert.equal(call.options.env.TF_LOG_PROVIDER, 'DEBUG');
-    assert.equal(existsSync(call.options.env.TF_LOG_PATH), false);
+    )!;
+    assert.equal(call.options.env!.TF_LOG_PROVIDER, 'DEBUG');
+    assert.equal(existsSync(call.options.env!.TF_LOG_PATH!), false);
   });
 
   it('keeps the calls of a failed run in the work folder, never in the actions file', () => {
@@ -1183,13 +1248,13 @@ describe('SimulatedDeploy', () => {
 
     const up = commands.calls.find((call) =>
       call.line.endsWith(' up -d openobserve'),
-    );
+    )!;
     assert.equal(
-      up.options.env.EMULATOR_OPENOBSERVE_EMAIL,
+      up.options.env!.EMULATOR_OPENOBSERVE_EMAIL,
       'observability@example.com',
     );
     assert.equal(
-      up.options.env.EMULATOR_OPENOBSERVE_PASSWORD,
+      up.options.env!.EMULATOR_OPENOBSERVE_PASSWORD,
       'from-the-root-secret',
     );
     const traces = commands.index('/api/default/streams?type=traces');
@@ -1221,13 +1286,13 @@ describe('SimulatedDeploy', () => {
 
     const suite = commands.calls.find((call) =>
       call.line.includes('jest --config'),
-    );
-    assert.equal(suite.options.env.SMOKE_BASE_URL, 'http://127.0.0.1:18580');
-    assert.equal(suite.options.env.SMOKE_MAILBOX, 'moto-ses');
-    assert.equal(suite.options.env.SMOKE_MOTO_URL, MOTO_URL);
-    assert.equal(suite.options.env.SMOKE_INBOX_QUEUE_URL, undefined);
+    )!;
+    assert.equal(suite.options.env!.SMOKE_BASE_URL, 'http://127.0.0.1:18580');
+    assert.equal(suite.options.env!.SMOKE_MAILBOX, 'moto-ses');
+    assert.equal(suite.options.env!.SMOKE_MOTO_URL, MOTO_URL);
+    assert.equal(suite.options.env!.SMOKE_INBOX_QUEUE_URL, undefined);
     assert.equal(
-      suite.options.env.SMOKE_EMAIL_DOMAIN,
+      suite.options.env!.SMOKE_EMAIL_DOMAIN,
       'smoke-inbox.dev.example.com',
     );
     assert.ok(
@@ -1250,7 +1315,7 @@ describe('SimulatedDeploy', () => {
         assert.equal(env.AWS_CONFIG_FILE, '/dev/null');
         assert.equal(env.AWS_SHARED_CREDENTIALS_FILE, '/dev/null');
         assert.equal(env.AWS_ACCESS_KEY_ID, '000000000000');
-        assert.match(env.AWS_ENDPOINT_URL_SQS, /^http:\/\/127\.0\.0\.1:/);
+        assert.match(env.AWS_ENDPOINT_URL_SQS!, /^http:\/\/127\.0\.0\.1:/);
       }
     }
   });
@@ -1325,7 +1390,7 @@ describe('SimulatedDeploy', () => {
     assert.equal(commands.index('deploy-aws.sh'), -1);
   });
   const PLUGIN_TIMEOUT = `Error: ${TerraformPluginRetry.MESSAGE}`;
-  const runsOf = (commands, fragment) =>
+  const runsOf = (commands: FakeCommands, fragment: string): number =>
     commands.lines().filter((line) => line.endsWith(fragment)).length;
 
   it('runs a deploy-aws.sh command again after Terraform timed out starting a provider plugin, and goes on', () => {
@@ -1413,7 +1478,7 @@ describe('SimulatedDeploy', () => {
     assert.ok(runs.length > 0);
     for (const run of runs) {
       assert.equal(
-        run.options.env.TF_PLUGIN_CACHE_DIR,
+        run.options.env!.TF_PLUGIN_CACHE_DIR,
         join(workDir, SimulatedDeploy.PLUGIN_CACHE),
       );
       assert.equal(
@@ -1569,7 +1634,7 @@ describe('EmulatorRuntimeEnvironment', () => {
   });
 
   it('gives every values folder the Lambda consumer changes, and the table it reads, its reason', () => {
-    const consumer = runtime.settings.lambdaConsumer;
+    const consumer = runtime.settings.lambdaConsumer!;
 
     assert.deepEqual(
       Object.keys(consumer.reasons).sort(),

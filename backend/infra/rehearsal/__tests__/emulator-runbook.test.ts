@@ -3,7 +3,11 @@ import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { SimulatedDeploy, TfvarsOverride } from '../simulated-deploy.mjs';
+import {
+  SimulatedDeploy,
+  TfvarsOverride,
+  type RuntimeSettings,
+} from '../simulated-deploy.ts';
 
 const ROOT = resolve(fileURLToPath(new URL('../../../..', import.meta.url)));
 const TERRAFORM_VERSION = 'backend/infra/terraform/.terraform-version';
@@ -17,19 +21,19 @@ const fullProfile = readFileSync(
   'utf8',
 );
 const DEV_SERVICES = 'backend/infra/terraform/environments/dev/services';
-const runtimeSettings = JSON.parse(
+const runtimeSettings: RuntimeSettings = JSON.parse(
   readFileSync(join(ROOT, 'backend/infra/emulator/runtime.json'), 'utf8'),
 );
-const MIB = { m: 1, g: 1024 };
-const keysOf = (text, name) => {
+const MIB: Record<string, number> = { m: 1, g: 1024 };
+const keysOf = (text: string, name: string): string[] => {
   const assignment = [...text.matchAll(TfvarsOverride.ASSIGNMENT)].find(
     (match) => match[1] === name,
   );
   if (assignment === undefined) return [];
-  const from = assignment.index + assignment[0].length;
+  const from = assignment.index! + assignment[0].length;
   const block = text.slice(from + 1, TfvarsOverride.valueEnd(text, from) - 1);
   let depth = 0;
-  const keys = [];
+  const keys: string[] = [];
   for (const line of block.split('\n')) {
     const key = /^\s*([A-Za-z0-9_-]+)\s*=/.exec(line);
     if (depth === 0 && key !== null) keys.push(key[1]);
@@ -38,18 +42,19 @@ const keysOf = (text, name) => {
   }
   return keys;
 };
-const baseTfvarsOf = (service) => {
+const baseTfvarsOf = (service: string): string => {
   const text = readFileSync(
     join(ROOT, DEV_SERVICES, service, 'base/terraform.tfvars'),
     'utf8',
   );
-  const consumer = runtimeSettings.lambdaConsumer;
+  const consumer = runtimeSettings.lambdaConsumer!;
   return service === consumer.service
     ? TfvarsOverride.apply(text, consumer.tfvars[`services/${service}/base`])
     : text;
 };
-const fargateWorkersOf = (service) => keysOf(baseTfvarsOf(service), 'workers');
-const baseOutputsOf = (service) => ({
+const fargateWorkersOf = (service: string): string[] =>
+  keysOf(baseTfvarsOf(service), 'workers');
+const baseOutputsOf = (service: string) => ({
   fargate_environment: { value: {} },
   components: {
     value: Object.fromEntries([
@@ -64,8 +69,9 @@ const baseOutputsOf = (service) => ({
     ]),
   },
 });
-const mebibytes = (limit) => Number(limit.slice(0, -1)) * MIB[limit.slice(-1)];
-const step = (number) =>
+const mebibytes = (limit: string): number =>
+  Number(limit.slice(0, -1)) * MIB[limit.slice(-1)];
+const step = (number: number): string =>
   runbook.slice(
     runbook.indexOf(`\n${number}. `, runbook.indexOf('## Simulated deploy')),
     runbook.indexOf(

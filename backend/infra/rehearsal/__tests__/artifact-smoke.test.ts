@@ -14,7 +14,8 @@ import {
   ArtifactSmoke,
   ServiceArtifacts,
   SmokeEnvironment,
-} from '../artifact-smoke.mjs';
+} from '../artifact-smoke.ts';
+import type { CommandResult } from '../../scripts/command-runner.ts';
 
 const ROOT = resolve(fileURLToPath(new URL('../../../..', import.meta.url)));
 
@@ -23,18 +24,24 @@ const ROOT = resolve(fileURLToPath(new URL('../../../..', import.meta.url)));
  * package entries and, unless told otherwise, the RDS CA bundle.
  */
 class FakeDocker {
-  static REFUSAL = {
+  entries: string[];
+  failures: Record<string, number>;
+  errors: Record<string, string>;
+  outputs: Record<string, string>;
+  calls: string[];
+
+  static REFUSAL: Record<string, string> = {
     '{{.State.Status}}': 'exited',
     '{{.State.ExitCode}}': '1',
     'logs unit-tasks-no-environment': 'DEPLOY_ENVIRONMENT is required',
   };
 
   constructor(
-    entries,
-    failures = {},
-    errors = {},
-    bundle = true,
-    outputs = FakeDocker.REFUSAL,
+    entries: string[],
+    failures: Record<string, number> = {},
+    errors: Record<string, string> = {},
+    bundle: boolean = true,
+    outputs: Record<string, string> = FakeDocker.REFUSAL,
   ) {
     this.entries = bundle ? [...entries, ArtifactSmoke.CA_BUNDLE] : entries;
     this.failures = failures;
@@ -43,7 +50,7 @@ class FakeDocker {
     this.calls = [];
   }
 
-  run(command, args) {
+  run(command: string, args: string[]): CommandResult {
     this.calls.push(args.join(' '));
     const output = args.find((arg) => arg.startsWith('type=local,dest='));
     if (output !== undefined) {
@@ -51,7 +58,7 @@ class FakeDocker {
       for (const entry of this.entries) writeFileSync(join(dir, entry), '');
       mkdirSync(join(dir, 'node_modules'));
     }
-    const matching = (script) =>
+    const matching = <T>(script: Record<string, T>): T | undefined =>
       Object.entries(script).find(([pattern]) =>
         args.join(' ').includes(pattern),
       )?.[1];
@@ -75,7 +82,7 @@ class FixedArtifacts {
   }
 }
 
-const smokeWith = (docker, workDir) =>
+const smokeWith = (docker: FakeDocker, workDir: string): ArtifactSmoke =>
   new ArtifactSmoke({
     root: ROOT,
     prefix: 'unit',
@@ -88,7 +95,7 @@ const smokeWith = (docker, workDir) =>
   });
 
 describe('ArtifactSmoke', () => {
-  const dirs = [];
+  const dirs: string[] = [];
   const workDir = () => {
     const dir = mkdtempSync(join(tmpdir(), 'artifact-smoke-test-'));
     dirs.push(dir);
@@ -103,7 +110,7 @@ describe('ArtifactSmoke', () => {
 
     assert.equal(smokeWith(docker, workDir()).run(), 0);
 
-    const index = (pattern) =>
+    const index = (pattern: string): number =>
       docker.calls.findIndex((call) => call.includes(pattern));
     const migrations = docker.calls.filter((call) =>
       call.includes('migrate.mjs all'),
@@ -123,7 +130,7 @@ describe('ArtifactSmoke', () => {
     }
     const refusal = docker.calls.find((call) =>
       call.includes('--name unit-tasks-no-environment'),
-    );
+    )!;
     assert.ok(
       index('--name unit-tasks-no-environment') > index('/health/ready'),
     );
@@ -226,11 +233,11 @@ describe('ArtifactSmoke', () => {
 
     const image = docker.calls.find((call) =>
       call.includes(`NODE_EXTRA_CA_CERTS=${ArtifactSmoke.IMAGE_CA_BUNDLE}`),
-    );
+    )!;
     assert.ok(image.includes('--entrypoint node unit/tasks:smoke'));
     const lambda = docker.calls.find((call) =>
       call.includes("import('./lambda.mjs')"),
-    );
+    )!;
     assert.ok(
       lambda.includes(`NODE_EXTRA_CA_CERTS=${ArtifactSmoke.LAMBDA_CA_BUNDLE}`),
     );
@@ -263,7 +270,7 @@ describe('ArtifactSmoke', () => {
 
     const load = docker.calls.find((call) =>
       call.includes("import('./lambda.mjs')"),
-    );
+    )!;
     assert.ok(load.includes('--platform linux/arm64 '));
     assert.ok(
       load.includes(`--entrypoint node ${ArtifactSmoke.LAMBDA_RUNTIME} -e`),
@@ -355,7 +362,7 @@ describe('SmokeEnvironment', () => {
   it('points each service at its own databases and prefix with secrets generated per run', () => {
     const first = new SmokeEnvironment(ROOT, 'db', 'cache');
     const second = new SmokeEnvironment(ROOT, 'db', 'cache');
-    const variables = (text) =>
+    const variables = (text: string) =>
       Object.fromEntries(
         text
           .trim()
