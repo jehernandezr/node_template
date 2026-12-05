@@ -1,4 +1,4 @@
-import type { WebAuthnChallenge } from './webauthn-challenge.js';
+import type { WebAuthnChallenge } from '../webauthn-challenge.js';
 
 /** Single-use WebAuthn challenges. */
 export abstract class WebAuthnChallengeStore {

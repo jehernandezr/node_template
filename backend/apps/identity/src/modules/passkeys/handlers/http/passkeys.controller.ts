@@ -36,17 +36,17 @@ import {
   type SignInResponse,
   type StepUpResult,
 } from '@contracts/identity';
-import { IdentityResource } from '../../../shared/enums/identity-resource.enum.js';
-import { SessionDelivery } from '../../../shared/sign-in/session-delivery.js';
-import { ManagePasskeys } from '../application/manage-passkeys.use-case.js';
-import { PasskeyAuthentication } from '../application/passkey-authentication.use-case.js';
+import { IdentityResource } from '../../../../shared/enums/identity-resource.enum.js';
+import { SessionDelivery } from '../../../../shared/sign-in/session-delivery.js';
+import { ManagePasskeysUseCase } from '../../application/use-cases/manage-passkeys.use-case.js';
+import { PasskeyAuthenticationUseCase } from '../../application/use-cases/passkey-authentication.use-case.js';
 
 /** HTTP edge of passkeys: sign-in, second factor, step-up and the user's passkey list. */
 @Resource(IdentityResource.Passkeys)
 export class PasskeysController {
   constructor(
-    private readonly authentication: PasskeyAuthentication,
-    private readonly passkeys: ManagePasskeys,
+    private readonly authentication: PasskeyAuthenticationUseCase,
+    private readonly passkeys: ManagePasskeysUseCase,
     private readonly delivery: SessionDelivery,
   ) {}
 

@@ -1,4 +1,4 @@
-import type { Passkey } from './passkey.js';
+import type { Passkey } from '../passkey.js';
 
 /** New credential verified when registering a passkey. */
 export interface VerifiedRegistration {

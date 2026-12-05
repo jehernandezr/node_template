@@ -5,7 +5,7 @@ import { authenticationShardMigrations } from '../modules/authentication/infrast
 import { devicesShardMigrations } from '../modules/devices/adapters/persistence/migrations/index.js';
 import { invitationsShardMigrations } from '../modules/invitations/adapters/persistence/migrations/index.js';
 import { mfaShardMigrations } from '../modules/mfa/infrastructure/persistence/migrations/index.js';
-import { passkeysShardMigrations } from '../modules/passkeys/infrastructure/persistence/migrations/index.js';
+import { passkeysShardMigrations } from '../modules/passkeys/adapters/persistence/migrations/index.js';
 import { passwordsShardMigrations } from '../modules/passwords/infrastructure/persistence/migrations/index.js';
 import { sessionsShardMigrations } from '../modules/sessions/infrastructure/persistence/migrations/index.js';
 import { tenantsShardMigrations } from '../modules/tenants/infrastructure/persistence/migrations/index.js';

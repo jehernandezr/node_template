@@ -13,21 +13,21 @@ import {
   type StepUpResult,
 } from '@contracts/identity';
 import { Clock } from '@platform/kernel';
-import { DeploymentRegion } from '../../../shared/sign-in/deployment-region.js';
-import { PendingPurpose } from '../../../shared/enums/pending-purpose.enum.js';
-import { IdentityError } from '../../../shared/errors/identity.error.js';
-import { SignInResponses } from '../../../shared/utils/sign-in-responses.js';
-import type { ClientInfo } from '../../../shared/types/client-info.type.js';
-import type { PendingAuthentication } from '../../../shared/types/pending-authentication.type.js';
-import type { UserRef } from '../../../shared/types/user-ref.type.js';
-import { DevicesFacade, type DeviceProof } from '../../devices/index.js';
-import { MfaFacade } from '../../mfa/index.js';
-import { SessionsFacade } from '../../sessions/index.js';
-import { UsersFacade } from '../../users/index.js';
-import { PasskeyDirectory } from '../domain/passkey-store.js';
-import { WebAuthnPurpose } from '../domain/webauthn-challenge.js';
-import { WebAuthnVerifier } from '../domain/webauthn-verifier.js';
-import { PasskeyCeremony } from './passkey-ceremony.js';
+import { DeploymentRegion } from '../../../../shared/sign-in/deployment-region.js';
+import { PendingPurpose } from '../../../../shared/enums/pending-purpose.enum.js';
+import { IdentityError } from '../../../../shared/errors/identity.error.js';
+import { SignInResponses } from '../../../../shared/utils/sign-in-responses.js';
+import type { ClientInfo } from '../../../../shared/types/client-info.type.js';
+import type { PendingAuthentication } from '../../../../shared/types/pending-authentication.type.js';
+import type { UserRef } from '../../../../shared/types/user-ref.type.js';
+import { DevicesFacade, type DeviceProof } from '../../../devices/index.js';
+import { MfaFacade } from '../../../mfa/index.js';
+import { SessionsFacade } from '../../../sessions/index.js';
+import { UsersFacade } from '../../../users/index.js';
+import { PasskeyDirectory } from '../../domain/ports/passkey-directory.js';
+import { WebAuthnPurpose } from '../../domain/webauthn-challenge.js';
+import { WebAuthnVerifier } from '../../domain/ports/webauthn-verifier.js';
+import { PasskeyCeremony } from '../passkey-ceremony.js';
 
 /**
  * Passkeys as a way in: passwordless sign-in, second factor of a pending sign-in and step-up. A passkey with
@@ -36,7 +36,7 @@ import { PasskeyCeremony } from './passkey-ceremony.js';
  * user.
  */
 @Injectable()
-export class PasskeyAuthentication {
+export class PasskeyAuthenticationUseCase {
   constructor(
     private readonly ceremony: PasskeyCeremony,
     private readonly directory: PasskeyDirectory,
@@ -91,7 +91,7 @@ export class PasskeyAuthentication {
     await this.assertCanSignIn(user);
     const recognition = await this.devices.recognize(
       user,
-      PasskeyAuthentication.proofOf(request),
+      PasskeyAuthenticationUseCase.proofOf(request),
     );
     const deviceId = recognition.device?.id;
     if (!userVerified || !recognition.recognized) {
@@ -197,7 +197,7 @@ export class PasskeyAuthentication {
     pending: PendingAuthentication,
     purpose: WebAuthnPurpose,
   ): Promise<PasskeyOptions> {
-    PasskeyAuthentication.assertOffered(pending);
+    PasskeyAuthenticationUseCase.assertOffered(pending);
     const passkeys = await this.ceremony.userPasskeys(pending.user);
     if (passkeys.length === 0) {
       throw new IdentityError(IdentityErrorCode.MfaMethodUnavailable);
@@ -213,7 +213,7 @@ export class PasskeyAuthentication {
     challengeId: string,
     credentialJson: string,
   ): Promise<void> {
-    PasskeyAuthentication.assertOffered(pending);
+    PasskeyAuthenticationUseCase.assertOffered(pending);
     const challenge = await this.ceremony.take(challengeId, purpose);
     if (challenge.userId !== pending.user.userId) {
       throw PasskeyCeremony.failed();

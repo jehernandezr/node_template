@@ -7,13 +7,13 @@ import { IdentityError } from '../../../shared/errors/identity.error.js';
 import { decodeBase64Url } from '../../../shared/utils/base64url.js';
 import type { UserRef } from '../../../shared/types/user-ref.type.js';
 import type { Passkey } from '../domain/passkey.js';
-import { PasskeyRepository } from '../domain/passkey-store.js';
+import { PasskeyRepository } from '../domain/ports/passkey.repository.js';
 import type {
   WebAuthnChallenge,
   WebAuthnPurpose,
 } from '../domain/webauthn-challenge.js';
-import { WebAuthnChallengeStore } from '../domain/webauthn-challenge-store.js';
-import { WebAuthnVerifier } from '../domain/webauthn-verifier.js';
+import { WebAuthnChallengeStore } from '../domain/ports/webauthn-challenge-store.js';
+import { WebAuthnVerifier } from '../domain/ports/webauthn-verifier.js';
 
 /**
  * The common steps of a WebAuthn ceremony: issue a challenge, read the browser's response

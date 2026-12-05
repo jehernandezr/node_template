@@ -23,7 +23,7 @@ import { AuthenticationController } from '../modules/authentication/presentation
 import { DevicesController } from '../modules/devices/handlers/http/devices.controller.js';
 import { InvitationsController } from '../modules/invitations/handlers/http/invitations.controller.js';
 import { MfaController } from '../modules/mfa/presentation/mfa.controller.js';
-import { PasskeysController } from '../modules/passkeys/presentation/passkeys.controller.js';
+import { PasskeysController } from '../modules/passkeys/handlers/http/passkeys.controller.js';
 import { PasswordsController } from '../modules/passwords/presentation/passwords.controller.js';
 import { SagasController } from '../modules/sagas/handlers/http/sagas.controller.js';
 import { SessionsController } from '../modules/sessions/presentation/sessions.controller.js';

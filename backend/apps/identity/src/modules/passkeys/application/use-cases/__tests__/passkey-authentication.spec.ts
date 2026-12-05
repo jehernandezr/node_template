@@ -4,15 +4,15 @@ import {
   SignInStatus,
   UserStatus,
 } from '@contracts/identity';
-import { SoftwareAuthenticator } from '../../../../__tests__/utils/index.js';
-import { PendingPurpose } from '../../../../shared/enums/pending-purpose.enum.js';
+import { SoftwareAuthenticator } from '../../../../../__tests__/utils/index.js';
+import { PendingPurpose } from '../../../../../shared/enums/pending-purpose.enum.js';
 import {
   ANA,
   CLIENT,
   DEVICE,
   ORIGIN,
   PasskeyHarness,
-} from '../../__tests__/utils/index.js';
+} from '../../../__tests__/utils/index.js';
 
 const SESSION = '01941f29-7c00-7000-8000-000000000041';
 

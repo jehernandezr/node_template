@@ -7,22 +7,20 @@ import type {
   RegisterPasskeyRequest,
 } from '@contracts/identity';
 import { Clock, IdGenerator, TransactionManager } from '@platform/kernel';
-import { IdentitySettings } from '../../../identity.settings.js';
-import type { UserRef } from '../../../shared/types/user-ref.type.js';
-import { UsersFacade } from '../../users/index.js';
-import type { Passkey } from '../domain/passkey.js';
-import {
-  PasskeyDirectory,
-  PasskeyRepository,
-} from '../domain/passkey-store.js';
-import { WebAuthnPurpose } from '../domain/webauthn-challenge.js';
-import { WebAuthnVerifier } from '../domain/webauthn-verifier.js';
-import { PasskeyCeremony } from './passkey-ceremony.js';
-import { IdentityError } from '../../../shared/errors/identity.error.js';
+import { IdentitySettings } from '../../../../identity.settings.js';
+import type { UserRef } from '../../../../shared/types/user-ref.type.js';
+import { UsersFacade } from '../../../users/index.js';
+import type { Passkey } from '../../domain/passkey.js';
+import { PasskeyDirectory } from '../../domain/ports/passkey-directory.js';
+import { PasskeyRepository } from '../../domain/ports/passkey.repository.js';
+import { WebAuthnPurpose } from '../../domain/webauthn-challenge.js';
+import { WebAuthnVerifier } from '../../domain/ports/webauthn-verifier.js';
+import { PasskeyCeremony } from '../passkey-ceremony.js';
+import { IdentityError } from '../../../../shared/errors/identity.error.js';
 
 /** Registration, listing and removal of the user's passkeys. */
 @Injectable()
-export class ManagePasskeys {
+export class ManagePasskeysUseCase {
   constructor(
     private readonly ceremony: PasskeyCeremony,
     private readonly passkeys: PasskeyRepository,
@@ -101,7 +99,7 @@ export class ManagePasskeys {
     await this.scopes.inUserShard(user, () =>
       this.transactions.runInTransaction(() => this.passkeys.insert(passkey)),
     );
-    return ManagePasskeys.summary(passkey);
+    return ManagePasskeysUseCase.summary(passkey);
   }
 
   /**
@@ -112,7 +110,7 @@ export class ManagePasskeys {
   async list(user: UserRef): Promise<PasskeyPage> {
     const passkeys = await this.ceremony.userPasskeys(user);
     return {
-      items: passkeys.map((passkey) => ManagePasskeys.summary(passkey)),
+      items: passkeys.map((passkey) => ManagePasskeysUseCase.summary(passkey)),
       nextCursor: null,
     };
   }

@@ -27,7 +27,7 @@ import { MfaController } from './mfa.controller.js';
 
 import { AlertsModule } from '../../alerts/alerts.module.js';
 import { DevicesCoreModule } from '../../devices/devices-core.module.js';
-import { PasskeysCoreModule } from '../../passkeys/module.js';
+import { PasskeysCoreModule } from '../../passkeys/passkeys-core.module.js';
 import { SessionsModule } from '../../sessions/module.js';
 import { UsersCoreModule } from '../../users/module.js';
 

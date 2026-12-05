@@ -3,7 +3,7 @@ import { Injectable } from '@nestjs/common';
 import { CatalogDataSource } from '@platform/persistence';
 import { CatalogTableRepository } from '../../../../shared/persistence/catalog-table-repository.js';
 import type { UserRef } from '../../../../shared/types/user-ref.type.js';
-import { PasskeyDirectory } from '../../domain/passkey-store.js';
+import { PasskeyDirectory } from '../../domain/ports/passkey-directory.js';
 import { PasskeyLookupEntity } from './entities/passkey-lookup.entity.js';
 
 /** `PasskeyDirectory` over `passkey_lookup` in the catalog, under the SHA-256 of the credential id. */

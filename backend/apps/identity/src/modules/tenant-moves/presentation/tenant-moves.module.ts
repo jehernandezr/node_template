@@ -19,7 +19,7 @@ import { TenantMovesCoreModule } from './tenant-moves-core.module.js';
 import { TenantMovesInternalOperations } from './tenant-moves.internal-operations.js';
 
 import { ApiKeysModule } from '../../api-keys/module.js';
-import { PasskeysCoreModule } from '../../passkeys/module.js';
+import { PasskeysCoreModule } from '../../passkeys/passkeys-core.module.js';
 import { SagasModule } from '../../sagas/sagas.module.js';
 import { TenantsCoreModule } from '../../tenants/module.js';
 import { UsersCoreModule } from '../../users/module.js';
