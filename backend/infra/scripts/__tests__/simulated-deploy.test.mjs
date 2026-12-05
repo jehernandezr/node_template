@@ -122,15 +122,18 @@ const baseOutputs = (service, billingComponents = BILLING_COMPONENTS) => ({
           },
         },
         seed_task: { value: { cluster_arn: 'arn:cluster' } },
-        smoke_account_secret_arn: {
-          value:
-            'arn:aws:secretsmanager:us-east-1:000000000000:secret:smoke-Cd34',
-        },
       }
     : {}),
 });
 
 const SERVICES = ['billing', 'identity', 'notifications', 'reports', 'tasks'];
+
+const INBOX_QUEUE = queueUrlOf('smoke-inbox');
+
+const platformOutputs = () => ({
+  smoke_inbox_queue_url: { value: INBOX_QUEUE },
+  smoke_email_domain: { value: 'smoke-inbox.dev.example.com' },
+});
 
 const dataOutputs = () => ({
   db: { value: DATABASE },
@@ -330,6 +333,7 @@ class FakeCommands {
     if (service !== undefined) return serviceOutputs(service);
     if (this.backend.includes('/data/')) return dataOutputs();
     if (this.backend.includes('/messaging/')) return messagingOutputs();
+    if (this.backend.includes('/platform/')) return platformOutputs();
     if (this.backend.includes('/global/')) {
       return { artifacts_bucket: { value: 'node-template-dev-artifacts' } };
     }
@@ -1208,20 +1212,25 @@ describe('SimulatedDeploy', () => {
     );
   });
 
-  it('passes the smoke account the seed received to the suite', () => {
+  it('gives the suite the gateway and the test inbox of the platform stack, and writes no secret', () => {
     const commands = new FakeCommands();
     const { deploy } = deployWith(commands);
 
     deploy.run();
 
-    const put = commands.calls.find((call) =>
-      call.line.includes('put-secret-value'),
-    );
     const suite = commands.calls.find((call) =>
       call.line.includes('jest --config'),
     );
-    assert.ok(put.line.endsWith(suite.options.env.SMOKE_ACCOUNT));
     assert.equal(suite.options.env.SMOKE_BASE_URL, 'http://127.0.0.1:18580');
+    assert.equal(suite.options.env.SMOKE_MAILBOX, 'ses-sqs');
+    assert.equal(suite.options.env.SMOKE_INBOX_QUEUE_URL, INBOX_QUEUE);
+    assert.equal(
+      suite.options.env.SMOKE_EMAIL_DOMAIN,
+      'smoke-inbox.dev.example.com',
+    );
+    assert.ok(
+      !commands.lines().some((line) => line.includes('put-secret-value')),
+    );
   });
 
   it('never gives a command an AWS profile, session or credentials file, nor calls the aws CLI', () => {

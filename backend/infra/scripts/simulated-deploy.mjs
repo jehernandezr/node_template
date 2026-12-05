@@ -17,7 +17,6 @@ import {
   EmulatorTerraform,
   EmulatorTlsProbe,
 } from './emulator.mjs';
-import { SmokeAccountGenerator } from './smoke-account.mjs';
 
 /**
  * Sets top-level attributes of a `.tfvars` file: an attribute already there is replaced whole, its object or list
@@ -413,6 +412,7 @@ export class SimulatedDeploy {
   static GATEWAY_IMAGE =
     'nginx:1.31.8-alpine@sha256:fed7e14be83cbd2661a75cdc5b872d936cf155d46c327084d30b8df19ae88d72';
   static GATEWAY_CONFIG = 'backend/infra/local/smoke-gateway.conf';
+  static MAILBOX = 'ses-sqs';
   static DEPLOY_AWS = 'backend/infra/scripts/deploy-aws.sh';
   static PLAN_CHANGES = 'backend/infra/scripts/plan-changes-cli.mjs';
   static DB_BOOTSTRAP = 'backend/infra/scripts/emulator_db_bootstrap.py';
@@ -1736,26 +1736,10 @@ export class SimulatedDeploy {
   }
 
   /**
-   * Writes fresh values to the smoke account secret and runs the seed of the service that has one.
+   * Runs the seed of the service that has one.
    * @param {string} release `release` or `next`.
    */
   seed(release) {
-    for (const service of this.services) {
-      const outputs = this.outputs('service-base', `services/${service}/base`);
-      const secret = outputs.smoke_account_secret_arn?.value;
-      if (secret) {
-        this.account = JSON.stringify(new SmokeAccountGenerator().generate());
-        this.stack.compose([
-          ...this.awslocal('localstack'),
-          'secretsmanager',
-          'put-secret-value',
-          '--secret-id',
-          secret,
-          '--secret-string',
-          this.account,
-        ]);
-      }
-    }
     for (const service of this.services) {
       const outputs = this.outputs('service-base', `services/${service}/base`);
       if (outputs.seed_task?.value) {
@@ -1768,26 +1752,38 @@ export class SimulatedDeploy {
   }
 
   /**
-   * Runs the deploy-smoke suite against the gateway with the smoke account.
+   * The settings of the deploy-smoke suite on the emulator: the gateway as its origin and the test inbox of the
+   * platform stack as its mailbox, as `deploy-environment.sh` passes them.
+   * @returns {Record<string, string>} The variables.
+   * @throws Error when the platform stack outputs no smoke inbox.
+   */
+  suiteEnv() {
+    const platform = this.outputs('platform', 'platform');
+    const queueUrl = platform.smoke_inbox_queue_url?.value;
+    const domain = platform.smoke_email_domain?.value;
+    if (!queueUrl || !domain) {
+      throw new Error('the platform stack outputs no smoke inbox');
+    }
+    return {
+      SMOKE_BASE_URL: `http://${EmulatorEndpoints.HOST}:${this.gatewayPort}`,
+      SMOKE_MAILBOX: SimulatedDeploy.MAILBOX,
+      SMOKE_INBOX_QUEUE_URL: queueUrl,
+      SMOKE_EMAIL_DOMAIN: domain,
+    };
+  }
+
+  /**
+   * Runs the deploy-smoke suite against the gateway, with the test inbox of the platform stack as its mailbox.
    * @param {string} round What the round proves, for the log.
    */
   runSuite(round) {
     this.log(`== deploy-smoke after the ${round}`);
-    if (this.account === undefined) {
-      throw new Error(
-        'no smoke account was written: no service-base has smoke_account_secret_arn',
-      );
-    }
     const result = this.runner.run(
       join(this.root, SimulatedDeploy.JEST),
       ['--config', SimulatedDeploy.SUITE_CONFIG, '--runInBand'],
       {
         cwd: this.root,
-        env: {
-          ...this.env,
-          SMOKE_BASE_URL: `http://${EmulatorEndpoints.HOST}:${this.gatewayPort}`,
-          SMOKE_ACCOUNT: this.account,
-        },
+        env: { ...this.env, ...this.suiteEnv() },
         inherit: true,
       },
     );

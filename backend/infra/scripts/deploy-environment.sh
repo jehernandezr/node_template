@@ -12,10 +12,10 @@
 # names under environments/<environment>/services: service-base, for a service whose service-base has a
 # signing_keys_task the signing-keys task while the key container is empty,
 # the migrate task, the service stack, and the ECS stability and target health checks. After the last service it
-# writes fresh values to the smoke account secret (outside prod, where service-base creates it), runs the seed task
-# of the service that has a seed_task, and runs the deploy-smoke suite against the api_base_url of edge. Each
-# service's one-off tasks and settings come from its service-base outputs after its apply. A rollback skips global to
-# edge, service-base, migrate and seed, and runs the suite with the smoke account the secret already holds.
+# runs the seed task of the service that has a seed_task and, outside prod, where platform outputs the test inbox,
+# the deploy-smoke suite against the api_base_url of edge: it signs up a new account and reads its emails from that
+# inbox. Each service's one-off tasks and settings come from its service-base outputs after its apply. A rollback
+# skips global to edge, service-base, migrate and seed, and runs the suite.
 # A preview plan may fail only when a stack it reads is not applied yet: on a first deploy, when that stack has no
 # state, or when an earlier shared stack, or the service's own service-base, has changes in this same preview. The
 # preview records such a stack as not planned, with 'waits for <stack>' in the second case, and lists it at the top
@@ -25,7 +25,7 @@
 # Variables: MANIFEST (the artifact manifest), ECR_PREFIX, ARTIFACTS_BUCKET, AWS_REGION (required), PREVIEW_DIR
 # (required: where preview writes and what deploy and rollback check against), PLAN_DIR, ARTIFACTS_DIR, SMOKE=0
 # skips the suite, TF_ROOT (in a rollback, the Terraform tree of the rollback commit), DRY_RUN=1 prints every write
-# (apply, one-off task, secret, suite) instead of running it while the reads still run.
+# (apply, one-off task, suite) instead of running it while the reads still run.
 # Steps another runtime replaces (the emulator, through backend/infra/emulator/runtime.json, ADR 0050), each refused
 # without EMULATOR_STATE_DIR or inside GitHub Actions: ONE_OFF_TASK (a command with the arguments of
 # run-one-off-task.sh), SERVICE_STABLE (a command that gets the service and the file with its service-base outputs,
@@ -220,15 +220,16 @@ signing_keys_missing() {
   [[ "$versions" == "0" ]]
 }
 
-write_smoke_account() {
-  local file="$work/smoke-account.json"
-  (umask 077 && node "$SCRIPTS_DIR/smoke-account-cli.mjs" > "$file")
-  run aws secretsmanager put-secret-value --secret-id "$1" --secret-string "file://$file"
-  rm -f "$file"
-}
-
+# Runs deploy-smoke with the test inbox of the platform stack as its mailbox; prod has no inbox and runs no suite.
 run_smoke() {
-  local secret=$1 base_url="$SMOKE_BASE_URL" account
+  local base_url="$SMOKE_BASE_URL" queue_url email_domain
+  stack_outputs platform platform > "$work/platform.json"
+  queue_url="$(output_value "$work/platform.json" smoke_inbox_queue_url)"
+  email_domain="$(output_value "$work/platform.json" smoke_email_domain)"
+  if [[ -z "$queue_url" || -z "$email_domain" ]]; then
+    log "The platform stack of $ENVIRONMENT has no smoke inbox: the suite does not run"
+    return 0
+  fi
   if [[ -z "$base_url" ]]; then
     stack_outputs edge edge > "$work/edge.json"
     base_url="$(output_value "$work/edge.json" api_base_url)"
@@ -238,11 +239,11 @@ run_smoke() {
     exit 1
   fi
   if is_dry; then
-    dry_text "pnpm nx run deploy-smoke:run with SMOKE_BASE_URL=$base_url and SMOKE_ACCOUNT from $secret"
+    dry_text "pnpm nx run deploy-smoke:run with SMOKE_BASE_URL=$base_url SMOKE_MAILBOX=ses-sqs SMOKE_INBOX_QUEUE_URL=$queue_url SMOKE_EMAIL_DOMAIN=$email_domain"
     return 0
   fi
-  account="$(aws secretsmanager get-secret-value --secret-id "$secret" --query SecretString --output text)"
-  SMOKE_BASE_URL="$base_url" SMOKE_ACCOUNT="$account" pnpm nx run deploy-smoke:run
+  SMOKE_BASE_URL="$base_url" SMOKE_MAILBOX=ses-sqs SMOKE_INBOX_QUEUE_URL="$queue_url" SMOKE_EMAIL_DOMAIN="$email_domain" \
+    pnpm nx run deploy-smoke:run
 }
 
 ALLOW_MISSING="$PLAN_ONLY" "$SCRIPTS_DIR/verify-artifacts.sh" "$MANIFEST"
@@ -271,7 +272,6 @@ if ((!SERVICES_ONLY)); then
   done
 fi
 
-smoke_secret=""
 seed_outputs=""
 seed_service=""
 for dir in "$TF_ROOT/environments/$ENVIRONMENT/services"/*/; do
@@ -297,7 +297,6 @@ for dir in "$TF_ROOT/environments/$ENVIRONMENT/services"/*/; do
     plan_and_apply "services-$service" "services/$service" service "$service"
     stack_outputs service-base "services/$service/base" > "$work/$service.base.json"
     "$SERVICE_STABLE" "$service" "$work/$service.base.json"
-    smoke_secret="${smoke_secret:-$(output_value "$work/$service.base.json" smoke_account_secret_arn)}"
     continue
   fi
 
@@ -310,7 +309,6 @@ for dir in "$TF_ROOT/environments/$ENVIRONMENT/services"/*/; do
   plan_and_apply "services-$service" "services/$service" service "$service"
   "$SERVICE_STABLE" "$service" "$work/$service.base.json"
 
-  smoke_secret="${smoke_secret:-$(output_value "$work/$service.base.json" smoke_account_secret_arn)}"
   if [[ -n "$(output_value "$work/$service.base.json" seed_task)" ]]; then
     seed_service="$service"
     seed_outputs="$work/$service.base.json"
@@ -324,17 +322,12 @@ if ((PLAN_ONLY)); then
   exit 0
 fi
 
-if [[ "$MODE" == deploy ]]; then
-  if [[ -n "$smoke_secret" ]]; then
-    write_smoke_account "$smoke_secret"
-  fi
-  if [[ -n "$seed_service" ]]; then
-    load_artifacts "$seed_service"
-    run_task "$seed_outputs" seed_task seed "$seed_service"
-  fi
+if [[ "$MODE" == deploy && -n "$seed_service" ]]; then
+  load_artifacts "$seed_service"
+  run_task "$seed_outputs" seed_task seed "$seed_service"
 fi
 
-if [[ "${SMOKE:-1}" == "1" && -n "$smoke_secret" ]]; then
-  run_smoke "$smoke_secret"
+if [[ "${SMOKE:-1}" == "1" ]]; then
+  run_smoke
 fi
 log "$ENVIRONMENT: $MODE done"

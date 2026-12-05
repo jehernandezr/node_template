@@ -1511,28 +1511,7 @@ export class StagingRehearsal {
     this.log(
       `The restore drill of ${account.environment} recovered the marker ${marker.id}.`,
     );
-    account.account = this.smokeAccount(account);
     account.runSuite(`restore drill of ${account.environment}`);
-  }
-
-  /**
-   * The smoke account the deploy wrote to the secret of the account.
-   * @param {EmulatedAccount} account The account.
-   * @returns {string} The secret value.
-   * @throws Error when no service-base outputs the secret or it holds nothing.
-   */
-  smokeAccount(account) {
-    const arn = account.services
-      .map(
-        (service) =>
-          account.outputs('service-base', `services/${service}/base`)
-            .smoke_account_secret_arn?.value,
-      )
-      .find((value) => value);
-    const value = arn === undefined ? undefined : account.secret(arn);
-    if (value === undefined)
-      throw new Error(`${account.environment} holds no smoke account`);
-    return value;
   }
 
   /**

@@ -8,8 +8,9 @@ const DIGEST = `sha256:${'a'.repeat(64)}`;
 const SHA256 = 'b'.repeat(64);
 const SERVICES = ['fixture-fargate', 'fixture-lambda', 'fixture-mixed'];
 const CLUSTER = 'arn:aws:ecs:us-east-1:123456789012:cluster/fixture-dev';
-const SMOKE_SECRET =
-  'arn:aws:secretsmanager:us-east-1:123456789012:secret:fixture-dev/smoke';
+const INBOX_QUEUE =
+  'https://sqs.us-east-1.amazonaws.com/123456789012/fixture-dev-smoke-inbox';
+const INBOX_DOMAIN = 'smoke-inbox.dev.example.test';
 
 function task(role) {
   return {
@@ -43,7 +44,7 @@ function changes(entries) {
   };
 }
 
-/** A deploy of the fixture environment where fixture-mixed plays identity: signing keys, seed and smoke account. */
+/** A deploy of the fixture environment where fixture-mixed plays identity (signing keys and seed) and platform has the smoke inbox. */
 class FixtureDeploy {
   constructor(stubs = new CommandStubs()) {
     this.stubs = stubs;
@@ -81,7 +82,6 @@ class FixtureDeploy {
               IDENTITY_SIGNING_KEYS_SECRET_ARN: 'arn:aws:secretsmanager:keys',
             },
           },
-          smoke_account_secret_arn: SMOKE_SECRET,
         }),
       )
       .on(
@@ -92,7 +92,6 @@ class FixtureDeploy {
           one_off_task: task('one-off'),
           seed_task: null,
           signing_keys_task: null,
-          smoke_account_secret_arn: null,
         }),
       )
       .on(
@@ -111,6 +110,14 @@ class FixtureDeploy {
         'terraform',
         'stacks/edge output -json',
         outputs({ api_base_url: 'https://api.dev.example.test' }),
+      )
+      .on(
+        'terraform',
+        'stacks/platform output -json',
+        outputs({
+          smoke_inbox_queue_url: INBOX_QUEUE,
+          smoke_email_domain: INBOX_DOMAIN,
+        }),
       )
       .on('terraform', '^-chdir=\\S+ show -json', JSON.stringify(changes({})));
     return this;
@@ -191,7 +198,7 @@ describe('deploy-environment.sh dry run', () => {
   });
   afterEach(() => deploy.stubs.remove());
 
-  it('with empty state orders service-base, signing-keys, migrate and service, then the smoke account, the seed and the suite', () => {
+  it('with empty state orders service-base, signing-keys, migrate and service, then the seed and the suite', () => {
     deploy.withDefaults().writePreview(deploy.allLabels());
 
     const { status, stderr, log } = deploy.run('deploy');
@@ -208,9 +215,8 @@ describe('deploy-environment.sh dry run', () => {
       /^\+ aws ecs register-task-definition --cli-input-json file:\/\/fixture-dev-fixture-mixed-migrate\.json/,
       /^\+ terraform \S+stacks\/service apply .*services-fixture-mixed\.tfplan/,
       /^> aws ecs wait services-stable --cluster \S+ --services fixture-api/,
-      /^\+ aws secretsmanager put-secret-value --secret-id \S+smoke --secret-string file:\/\//,
       /^\+ aws ecs register-task-definition --cli-input-json file:\/\/fixture-dev-fixture-mixed-seed\.json/,
-      /^\+ pnpm nx run deploy-smoke:run with SMOKE_BASE_URL=https:\/\/api\.dev\.example\.test/,
+      /^\+ pnpm nx run deploy-smoke:run with SMOKE_BASE_URL=https:\/\/api\.dev\.example\.test /,
     ]);
     assert.equal(
       log.filter((line) => /register-task-definition.*-signing-keys/.test(line))
@@ -247,13 +253,41 @@ describe('deploy-environment.sh dry run', () => {
     }
   });
 
-  it('writes the smoke account before the seed, through a file and never on the command line', () => {
+  it('runs the suite with the test inbox of the platform stack as its mailbox, and writes no secret', () => {
     deploy.withDefaults().writePreview(deploy.allLabels());
 
-    const { stdout, log } = deploy.run('deploy');
+    const { status, stderr, log } = deploy.run('deploy');
 
-    assertInOrder(log, [/put-secret-value/, /fixture-mixed-seed/]);
-    assert.doesNotMatch(stdout, /totpSecret|"password"/);
+    assert.equal(status, 0, stderr);
+    assert.equal(
+      log.find((line) => /deploy-smoke:run/.test(line)),
+      `+ pnpm nx run deploy-smoke:run with SMOKE_BASE_URL=https://api.dev.example.test SMOKE_MAILBOX=ses-sqs SMOKE_INBOX_QUEUE_URL=${INBOX_QUEUE} SMOKE_EMAIL_DOMAIN=${INBOX_DOMAIN}`,
+    );
+    assert.equal(
+      log.filter((line) => /secretsmanager (put|get)-secret-value/.test(line))
+        .length,
+      0,
+    );
+  });
+
+  it('runs the seed but no suite when the platform stack has no smoke inbox, as in prod', () => {
+    deploy.stubs.on(
+      'terraform',
+      'stacks/platform output -json',
+      outputs({ smoke_inbox_queue_url: null, smoke_email_domain: null }),
+    );
+    deploy.withDefaults().writePreview(deploy.allLabels());
+
+    const { status, stderr, log } = deploy.run('deploy');
+
+    assert.equal(status, 0, stderr);
+    indexOf(log, /fixture-dev-fixture-mixed-seed\.json/);
+    assert.equal(
+      log.filter((line) => /deploy-smoke:run|stacks\/edge output/.test(line))
+        .length,
+      0,
+    );
+    assert.match(stderr, /has no smoke inbox: the suite does not run/);
   });
 
   it('skips signing-keys when the key container already has a version', () => {

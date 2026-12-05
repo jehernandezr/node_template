@@ -156,12 +156,12 @@ class FakeRehearsal {
         },
       };
     }
-    if (this.backend.includes('identity/base/')) {
+    if (this.backend.includes('/platform/')) {
       return {
-        smoke_account_secret_arn: {
-          value:
-            'arn:aws:secretsmanager:us-east-1:000000000002:secret:smoke-Ab12',
+        smoke_inbox_queue_url: {
+          value: `http://localhost:4566/000000000002/${prefix}-smoke-inbox`,
         },
+        smoke_email_domain: { value: `smoke-inbox.${environment}.example.com` },
       };
     }
     return {};

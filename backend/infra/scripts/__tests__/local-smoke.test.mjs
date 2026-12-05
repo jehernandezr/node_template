@@ -145,7 +145,6 @@ describe('LocalSmoke', () => {
     assert.equal(suite.options.env.SMOKE_MAILBOX, 'mailpit');
     assert.equal(suite.options.env.SMOKE_MAILPIT_URL, 'http://127.0.0.1:18425');
     assert.equal(suite.options.env.SMOKE_EMAIL_DOMAIN, 'smoke.local.test');
-    assert.equal(suite.options.env.SMOKE_ACCOUNT, undefined);
   });
 
   it('publishes the gateway and Mailpit on the ports the environment names', () => {
