@@ -18,12 +18,13 @@ import {
   TenantMoveErrorCode,
   tenantMoveConfigSchema,
 } from '@platform/tenant-move';
-import { RecordingLogger } from '../../../alerts/__tests__/utils/index.js';
-import { TenantMoveStatus } from '../../domain/tenant-move-status.enum.js';
-import { InMemoryTenantMoveLog } from '../../__tests__/utils/index.js';
+import { RecordingLogger } from '../../../../alerts/__tests__/utils/index.js';
+import { TenantMoveStatus } from '../../../domain/tenant-move-status.enum.js';
+import { InMemoryTenantMoveLog } from '../../../__tests__/utils/index.js';
+import { CleanUpTenantMovesUseCase } from '../../../application/use-cases/clean-up-tenant-moves.use-case.js';
 import { TenantMoveCleanupJob } from '../tenant-move-cleanup.job.js';
-import { TenantMoveParticipants } from '../tenant-move-participants.js';
-import { TenantMoveOptions } from '../tenant-move-options.js';
+import { TenantMoveParticipants } from '../../../application/sagas/move-tenant/tenant-move-participants.js';
+import { TenantMoveOptions } from '../../../application/tenant-move-options.js';
 
 const NOW = new Date('2026-11-24T10:00:00.000Z');
 const OLD_MOVE = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f01';
@@ -105,17 +106,19 @@ describe('TenantMoveCleanupJob', () => {
     const log = new InMemoryTenantMoveLog();
     const logger = new RecordingLogger();
     const job = new TenantMoveCleanupJob(
-      log,
-      api.client,
-      clock,
-      new SequentialIdGenerator(),
-      logger,
-      new TenantMoveOptions(
-        tenantMoveConfigSchema.parse({
-          TENANT_MOVE_GRACE_DAYS: '7',
-          TENANT_MOVE_CLEANUP_PAUSE_MS: '1',
-          TENANT_MOVE_CLEANUP_MAX_ATTEMPTS: String(maxAttempts),
-        }),
+      new CleanUpTenantMovesUseCase(
+        log,
+        api.client,
+        clock,
+        new SequentialIdGenerator(),
+        logger,
+        new TenantMoveOptions(
+          tenantMoveConfigSchema.parse({
+            TENANT_MOVE_GRACE_DAYS: '7',
+            TENANT_MOVE_CLEANUP_PAUSE_MS: '1',
+            TENANT_MOVE_CLEANUP_MAX_ATTEMPTS: String(maxAttempts),
+          }),
+        ),
       ),
     );
     return { clock, handlers, job, log, logger };

@@ -1,4 +1,4 @@
-import { TenantMoveLog } from '../../domain/tenant-move-log.js';
+import { TenantMoveLog } from '../../domain/ports/tenant-move-log.js';
 import type { TenantMove } from '../../domain/tenant-move.js';
 import { TenantMoveStatus } from '../../domain/tenant-move-status.enum.js';
 

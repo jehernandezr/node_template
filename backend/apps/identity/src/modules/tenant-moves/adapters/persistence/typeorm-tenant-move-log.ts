@@ -3,7 +3,7 @@ import { CatalogDataSource } from '@platform/persistence';
 import { LessThan } from 'typeorm';
 import { CatalogTableRepository } from '../../../../shared/persistence/catalog-table-repository.js';
 import type { TenantMove } from '../../domain/tenant-move.js';
-import { TenantMoveLog } from '../../domain/tenant-move-log.js';
+import { TenantMoveLog } from '../../domain/ports/tenant-move-log.js';
 import { TenantMoveStatus } from '../../domain/tenant-move-status.enum.js';
 import { TenantMoveEntity } from './entities/tenant-move.entity.js';
 

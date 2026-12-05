@@ -1,11 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import type { TenantMoveRef } from '@contracts/platform';
 import { TenantMoveListener } from '@platform/tenant-move';
-import { ApiKeysFacade } from '../../api-keys/index.js';
-import { PasskeysFacade } from '../../passkeys/index.js';
-import { TenantsFacade } from '../../tenants/index.js';
-import { UsersFacade } from '../../users/index.js';
-import { TenantMoveLog } from '../domain/tenant-move-log.js';
+import { ApiKeysFacade } from '../../../api-keys/index.js';
+import { PasskeysFacade } from '../../../passkeys/index.js';
+import { TenantsFacade } from '../../../tenants/index.js';
+import { UsersFacade } from '../../../users/index.js';
+import { TenantMoveLog } from '../../domain/ports/tenant-move-log.js';
 
 /**
  * What identity does besides moving its rows: points to the target region the global indexes that lead to

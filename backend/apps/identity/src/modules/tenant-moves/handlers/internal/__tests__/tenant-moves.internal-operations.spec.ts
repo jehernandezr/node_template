@@ -1,8 +1,8 @@
 import { FixedClock } from '@platform/kernel/test-utils';
 import { CallOutcome } from '@platform/primitives';
-import { FinishTenantMove } from '../../application/finish-tenant-move.use-case.js';
-import { TenantMoveStatus } from '../../domain/tenant-move-status.enum.js';
-import { InMemoryTenantMoveLog } from '../../__tests__/utils/index.js';
+import { FinishTenantMoveUseCase } from '../../../application/use-cases/finish-tenant-move.use-case.js';
+import { TenantMoveStatus } from '../../../domain/tenant-move-status.enum.js';
+import { InMemoryTenantMoveLog } from '../../../__tests__/utils/index.js';
 import { TenantMovesInternalOperations } from '../tenant-moves.internal-operations.js';
 
 const MOVE = {
@@ -23,7 +23,7 @@ describe('TenantMovesInternalOperations', () => {
       startedAt: clock.now(),
     });
     const handlers = new TenantMovesInternalOperations(
-      new FinishTenantMove(log, clock),
+      new FinishTenantMoveUseCase(log, clock),
     );
 
     const result = await handlers.finish(MOVE);

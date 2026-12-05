@@ -14,19 +14,19 @@ import {
   TenantMoveTargets,
   tenantMoveConfigSchema,
 } from '@platform/tenant-move';
-import { IdentitySettings } from '../../../../identity.settings.js';
-import { TenantMoveOptions } from '../tenant-move-options.js';
+import { IdentitySettings } from '../../../../../identity.settings.js';
+import { TenantMoveOptions } from '../../tenant-move-options.js';
 import {
   RecordingParticipants,
   StaticAppConfig,
-} from '../../../../__tests__/utils/index.js';
-import { IdentitySagas } from '../../../sagas/index.js';
-import { InMemorySagaDirectory } from '../../../sagas/__tests__/utils/index.js';
-import { InMemoryTenantsFacade } from '../../../tenants/__tests__/utils/index.js';
-import { TenantMoveStatus } from '../../domain/tenant-move-status.enum.js';
-import { InMemoryTenantMoveLog } from '../../__tests__/utils/index.js';
-import { MoveTenantSaga } from '../move-tenant.saga.js';
-import { StartTenantMove } from '../start-tenant-move.use-case.js';
+} from '../../../../../__tests__/utils/index.js';
+import { IdentitySagas } from '../../../../sagas/index.js';
+import { InMemorySagaDirectory } from '../../../../sagas/__tests__/utils/index.js';
+import { InMemoryTenantsFacade } from '../../../../tenants/__tests__/utils/index.js';
+import { TenantMoveStatus } from '../../../domain/tenant-move-status.enum.js';
+import { InMemoryTenantMoveLog } from '../../../__tests__/utils/index.js';
+import { MoveTenantSaga } from '../../sagas/move-tenant/move-tenant.saga.js';
+import { StartTenantMoveUseCase } from '../start-tenant-move.use-case.js';
 
 const PLATFORM = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a00';
 const ACME = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a05';
@@ -48,7 +48,7 @@ describe('StartTenantMove', () => {
       definitions: [new MoveTenantSaga()],
     });
     const log = new InMemoryTenantMoveLog();
-    const start = new StartTenantMove(
+    const start = new StartTenantMoveUseCase(
       new InMemoryTenantsFacade()
         .add(tenantOf(ACME, TenantKind.Organization))
         .add(tenantOf(SHARED, TenantKind.SharedCustomers)),

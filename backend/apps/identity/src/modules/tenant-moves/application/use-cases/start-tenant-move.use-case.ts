@@ -3,15 +3,15 @@ import { IdentityErrorCode, IdentitySaga } from '@contracts/identity';
 import { Clock, IdGenerator, TenantId } from '@platform/kernel';
 import { ServiceRegions } from '@platform/service';
 import { TenantMoveTargets } from '@platform/tenant-move';
-import { IdentitySettings } from '../../../identity.settings.js';
-import { TenantMoveOptions } from './tenant-move-options.js';
-import { IdentityError } from '../../../shared/errors/identity.error.js';
-import { IdentitySagas } from '../../sagas/index.js';
-import { TenantsFacade } from '../../tenants/index.js';
-import { TenantMoveLog } from '../domain/tenant-move-log.js';
-import { TenantMovePolicy } from '../domain/tenant-move-policy.js';
-import { TenantMoveStatus } from '../domain/tenant-move-status.enum.js';
-import { MoveTenantSaga } from './move-tenant.saga.js';
+import { IdentitySettings } from '../../../../identity.settings.js';
+import { TenantMoveOptions } from '../tenant-move-options.js';
+import { IdentityError } from '../../../../shared/errors/identity.error.js';
+import { IdentitySagas } from '../../../sagas/index.js';
+import { TenantsFacade } from '../../../tenants/index.js';
+import { TenantMoveLog } from '../../domain/ports/tenant-move-log.js';
+import { TenantMovePolicy } from '../../domain/tenant-move-policy.js';
+import { TenantMoveStatus } from '../../domain/tenant-move-status.enum.js';
+import { MoveTenantSaga } from '../sagas/move-tenant/move-tenant.saga.js';
 
 /** What the requester of a move asks for: the tenant and the target shard group. */
 export interface TenantMoveRequest {
@@ -31,7 +31,7 @@ export interface TenantMoveLaunch {
  * moved would be left behind its own barrier.
  */
 @Injectable()
-export class StartTenantMove {
+export class StartTenantMoveUseCase {
   /** How long a recorded move whose saga is not settled counts as starting, so a concurrent start does not close it. */
   private static readonly START_WINDOW_MS = 60_000;
 
@@ -122,7 +122,7 @@ export class StartTenantMove {
     }
     const starting =
       this.clock.now().getTime() - running.startedAt.getTime() <
-      StartTenantMove.START_WINDOW_MS;
+      StartTenantMoveUseCase.START_WINDOW_MS;
     if (starting || (await this.sagas.isUnsettled(running.sagaId))) {
       throw new IdentityError(IdentityErrorCode.TenantMoveInProgress);
     }

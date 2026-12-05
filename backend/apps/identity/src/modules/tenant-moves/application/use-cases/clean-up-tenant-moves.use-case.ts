@@ -5,15 +5,7 @@ import type {
   TenantMoveRef,
 } from '@contracts/platform';
 import { InternalClient } from '@platform/internal-api';
-import {
-  Clock,
-  IdGenerator,
-  JobScheduleKind,
-  ScheduledJob,
-  type JobContext,
-  type JobSchedule,
-  DurationMs,
-} from '@platform/kernel';
+import { Clock, IdGenerator, DurationMs } from '@platform/kernel';
 import { LoggerPort } from '@platform/observability';
 import {
   CallOutcomeKind,
@@ -21,15 +13,14 @@ import {
   type CallOutcome,
 } from '@platform/primitives';
 import { TenantMoveErrorCode } from '@platform/tenant-move';
-import { TenantMoveOptions } from './tenant-move-options.js';
-import { IdentityJob } from '../../../shared/enums/identity-job.enum.js';
-import type { TenantMove } from '../domain/tenant-move.js';
-import { TenantMoveLog } from '../domain/tenant-move-log.js';
-import { TenantMoveParticipants } from './tenant-move-participants.js';
+import { TenantMoveOptions } from '../tenant-move-options.js';
+import type { TenantMove } from '../../domain/tenant-move.js';
+import { TenantMoveLog } from '../../domain/ports/tenant-move-log.js';
+import { TenantMoveParticipants } from '../sagas/move-tenant/tenant-move-participants.js';
 
 /**
  * Once the grace period has passed since every service points to the target, asks each one to delete what remained of the tenant
- * in the source. Each call deletes what fits in its time budget and responds that the round continues: the job repeats it, with a
+ * in the source. Each call deletes what fits in its time budget and responds that the round continues: the run repeats it, with a
  * new key per attempt and a short pause between attempts so as not to load the shard without respite, until the service
  * finishes, its slice of the run ends or it reaches the attempt cap. A failing service does not
  * prevent trying the others, and a move that does not finish is left for the next run, which starts with those that
@@ -37,21 +28,12 @@ import { TenantMoveParticipants } from './tenant-move-participants.js';
  * was going to be cleaned, and between its `finalize` and its `switch` the good copy lives there.
  */
 @Injectable()
-export class TenantMoveCleanupJob extends ScheduledJob {
-  private static readonly EVERY_MS = 60 * 60_000;
+export class CleanUpTenantMovesUseCase {
   private static readonly BATCH = 20;
   /** Time of a run during which it starts calls; leaves margin for the last one before `timeoutMs`. */
   private static readonly RUN_BUDGET_MS = 14 * 60_000;
   /** Time for each service per move and run, so a large one does not starve the others. */
   private static readonly SERVICE_SLICE_MS = 2 * 60_000;
-
-  readonly name = IdentityJob.CleanUpTenantMoves;
-  readonly schedule: JobSchedule = {
-    kind: JobScheduleKind.Interval,
-    everyMs: TenantMoveCleanupJob.EVERY_MS,
-  };
-  override readonly exclusive = true;
-  override readonly timeoutMs = 15 * 60_000;
 
   constructor(
     private readonly log: TenantMoveLog,
@@ -60,20 +42,22 @@ export class TenantMoveCleanupJob extends ScheduledJob {
     private readonly ids: IdGenerator,
     private readonly logger: LoggerPort,
     private readonly settings: TenantMoveOptions,
-  ) {
-    super();
-  }
+  ) {}
 
-  override async run(context: JobContext): Promise<void> {
-    const runEndsAt = this.nowMs() + TenantMoveCleanupJob.RUN_BUDGET_MS;
+  /**
+   * Runs one round of cleanups, until the moves due are done or the run budget is spent.
+   * @param signal Aborts the round when the job is cancelled.
+   */
+  async execute(signal: AbortSignal): Promise<void> {
+    const runEndsAt = this.nowMs() + CleanUpTenantMovesUseCase.RUN_BUDGET_MS;
     const graceMs =
       this.settings.values.TENANT_MOVE_GRACE_DAYS * DurationMs.Day;
     const due = await this.log.switchedBefore(
       new Date(this.nowMs() - graceMs),
-      TenantMoveCleanupJob.BATCH,
+      CleanUpTenantMovesUseCase.BATCH,
     );
     for (const move of due) {
-      if (this.nowMs() >= runEndsAt || context.signal.aborted) {
+      if (this.nowMs() >= runEndsAt || signal.aborted) {
         return;
       }
       if ((await this.log.runningFor(move.tenantId)) !== undefined) {
@@ -84,7 +68,7 @@ export class TenantMoveCleanupJob extends ScheduledJob {
         continue;
       }
       await this.log.markCleanupAttempted(move.moveId, this.clock.now());
-      const pending = await this.cleanUp(move, runEndsAt, context.signal);
+      const pending = await this.cleanUp(move, runEndsAt, signal);
       if (pending.length === 0) {
         await this.log.markCleanedUp(move.moveId);
       } else {
@@ -114,7 +98,7 @@ export class TenantMoveCleanupJob extends ScheduledJob {
       const operation = service.tenantMoveCleanup;
       const sliceEndsAt = Math.min(
         runEndsAt,
-        this.nowMs() + TenantMoveCleanupJob.SERVICE_SLICE_MS,
+        this.nowMs() + CleanUpTenantMovesUseCase.SERVICE_SLICE_MS,
       );
       const outcome = await this.untilFinished(
         operation,
@@ -124,7 +108,7 @@ export class TenantMoveCleanupJob extends ScheduledJob {
       );
       if (outcome.kind !== CallOutcomeKind.Success) {
         pending.push(
-          `${operation.id}: ${TenantMoveCleanupJob.describe(outcome)}`,
+          `${operation.id}: ${CleanUpTenantMovesUseCase.describe(outcome)}`,
         );
       }
     }
@@ -150,7 +134,7 @@ export class TenantMoveCleanupJob extends ScheduledJob {
     for (
       let attempt = 1;
       attempt < this.settings.values.TENANT_MOVE_CLEANUP_MAX_ATTEMPTS &&
-      TenantMoveCleanupJob.roundPending(outcome) &&
+      CleanUpTenantMovesUseCase.roundPending(outcome) &&
       this.nowMs() < sliceEndsAt &&
       !signal.aborted;
       attempt += 1

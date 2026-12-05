@@ -1,11 +1,11 @@
 import { TenantKind, TenantLifecycle } from '@contracts/identity';
 import { FixedClock } from '@platform/kernel/test-utils';
-import { InMemoryApiKeysFacade } from '../../../api-keys/__tests__/utils/index.js';
-import { InMemoryPasskeysFacade } from '../../../passkeys/__tests__/utils/index.js';
-import { InMemoryTenantsFacade } from '../../../tenants/__tests__/utils/index.js';
-import { InMemoryUsersFacade } from '../../../users/__tests__/utils/index.js';
-import { TenantMoveStatus } from '../../domain/tenant-move-status.enum.js';
-import { InMemoryTenantMoveLog } from '../../__tests__/utils/index.js';
+import { InMemoryApiKeysFacade } from '../../../../api-keys/__tests__/utils/index.js';
+import { InMemoryPasskeysFacade } from '../../../../passkeys/__tests__/utils/index.js';
+import { InMemoryTenantsFacade } from '../../../../tenants/__tests__/utils/index.js';
+import { InMemoryUsersFacade } from '../../../../users/__tests__/utils/index.js';
+import { TenantMoveStatus } from '../../../domain/tenant-move-status.enum.js';
+import { InMemoryTenantMoveLog } from '../../../__tests__/utils/index.js';
 import { IdentityTenantMoveListener } from '../identity-tenant-move.listener.js';
 
 const TENANT = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a05';
