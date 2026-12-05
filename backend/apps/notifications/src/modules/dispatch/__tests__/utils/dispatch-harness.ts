@@ -12,6 +12,7 @@ import { EraseUserDeliveriesUseCase } from '../../application/use-cases/erase-us
 import { LocalDispatchFacade } from '../../application/local-dispatch.facade.js';
 import { NotifyUserUseCase } from '../../application/use-cases/notify-user.use-case.js';
 import { RetryDeliveriesJob } from '../../handlers/jobs/retry-deliveries.job.js';
+import { RetryDeliveriesUseCase } from '../../application/use-cases/retry-deliveries.use-case.js';
 import { DeliveryStatus } from '../../domain/delivery.js';
 import { FailedDeliveries } from '../../domain/ports/failed-deliveries.js';
 import type { Delivery } from '../../domain/delivery.js';
@@ -93,13 +94,15 @@ export class DispatchHarness {
     new EraseUserDeliveriesUseCase(this.deliveries, this.shard),
   );
   readonly retry = new RetryDeliveriesJob(
-    new InMemoryFailedDeliveries(this.deliveries),
-    this.recipients,
-    this.deliverer,
-    this.deliveries,
-    this.shard,
-    this.clock,
-    this.logger,
+    new RetryDeliveriesUseCase(
+      new InMemoryFailedDeliveries(this.deliveries),
+      this.recipients,
+      this.deliverer,
+      this.deliveries,
+      this.shard,
+      this.clock,
+      this.logger,
+    ),
   );
 
   command(overrides: Partial<NotifyCommand> = {}): NotifyCommand {

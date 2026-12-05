@@ -7,6 +7,7 @@ import { EraseUserDeliveriesUseCase } from './application/use-cases/erase-user-d
 import { LocalDispatchFacade } from './application/local-dispatch.facade.js';
 import { NotifyUserUseCase } from './application/use-cases/notify-user.use-case.js';
 import { RetryDeliveriesJob } from './handlers/jobs/retry-deliveries.job.js';
+import { RetryDeliveriesUseCase } from './application/use-cases/retry-deliveries.use-case.js';
 import { DeliveryRepository } from './domain/ports/delivery.repository.js';
 import { FailedDeliveries } from './domain/ports/failed-deliveries.js';
 import { RecipientDirectory } from './domain/ports/recipient-directory.js';
@@ -42,6 +43,7 @@ import { NotificationsRealtimeModule } from '../realtime/notifications-realtime.
     NotifyUserUseCase,
     EraseUserDeliveriesUseCase,
     { provide: DispatchFacade, useClass: LocalDispatchFacade },
+    RetryDeliveriesUseCase,
     RetryDeliveriesJob,
     DispatchInternalOperations,
   ],

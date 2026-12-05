@@ -1,16 +1,14 @@
 import { Injectable } from '@nestjs/common';
 import {
-  Clock,
+  DurationMs,
   JobScheduleKind,
   ScheduledJob,
   type JobSchedule,
-  DurationMs,
 } from '@platform/kernel';
-import { NotificationsSettings } from '../../../../notifications.settings.js';
 import { NotificationsJob } from '../../../../shared/enums/notifications-job.enum.js';
-import { InboxMaintenance } from '../../domain/ports/inbox-maintenance.js';
+import { PurgeReadNotificationsUseCase } from '../../application/use-cases/purge-read-notifications.use-case.js';
 
-/** Deletes notifications read more than `NOTIFICATIONS_INBOX_RETENTION_DAYS` ago. */
+/** Runs the purge of read notifications once a day, on one replica at a time. */
 @Injectable()
 export class PurgeReadNotificationsJob extends ScheduledJob {
   readonly name = NotificationsJob.PurgeRead;
@@ -19,21 +17,12 @@ export class PurgeReadNotificationsJob extends ScheduledJob {
     everyMs: DurationMs.Day,
   };
   override readonly exclusive = true;
-  private readonly retentionMs: number;
 
-  constructor(
-    private readonly maintenance: InboxMaintenance,
-    private readonly clock: Clock,
-    settings: NotificationsSettings,
-  ) {
+  constructor(private readonly purge: PurgeReadNotificationsUseCase) {
     super();
-    this.retentionMs =
-      settings.values.NOTIFICATIONS_INBOX_RETENTION_DAYS * DurationMs.Day;
   }
 
   override async run(): Promise<void> {
-    await this.maintenance.purgeReadBefore(
-      new Date(this.clock.now().getTime() - this.retentionMs),
-    );
+    await this.purge.execute();
   }
 }
