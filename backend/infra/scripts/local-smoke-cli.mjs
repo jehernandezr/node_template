@@ -1,6 +1,6 @@
 import { fileURLToPath } from 'node:url';
 import { CommandRunner, ServiceArtifacts, Sleeper } from './artifact-smoke.mjs';
-import { LocalSmoke, LocalSmokeSettings } from './local-smoke.mjs';
+import { LocalSmoke } from './local-smoke.mjs';
 
 const USAGE =
   'Usage: local-smoke-cli.mjs [--project=<name>]\nBuild the bundles first: pnpm nx run-many -t build --projects=identity,tasks,notifications,reports,billing (deploy-smoke:local does).';
@@ -22,11 +22,15 @@ export class LocalSmokeCli {
     }
     const project =
       argv[0]?.slice('--project='.length) ?? LocalSmokeCli.DEFAULT_PROJECT;
+    const artifacts = new ServiceArtifacts(LocalSmokeCli.ROOT);
+    const services = artifacts.services();
     return new LocalSmoke({
       root: LocalSmokeCli.ROOT,
       project,
-      services: new ServiceArtifacts(LocalSmokeCli.ROOT).services(),
-      settings: new LocalSmokeSettings(LocalSmokeCli.ROOT),
+      services,
+      seeds: services.filter((service) =>
+        artifacts.entries(service).includes(LocalSmoke.SEED_ENTRY),
+      ),
       runner: new CommandRunner(),
       sleeper: new Sleeper(),
       log: (line) => console.log(line),

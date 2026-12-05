@@ -1,7 +1,8 @@
 # Local smoke stack: the five service images, each with its API and its worker, behind one gateway, against
-# PostgreSQL, Valkey and LocalStack (SNS and SQS from topology.json), with HMAC internal calls. It is the stack
-# `pnpm nx run deploy-smoke:local` builds, migrates, seeds and tests; run it through
-# backend/infra/scripts/local-smoke-cli.mjs, which generates the secrets and passes smoke.env.
+# PostgreSQL, Valkey, LocalStack (SNS and SQS from topology.json) and Mailpit, with HMAC internal calls. Identity
+# mails through notifications, which sends over SMTP to Mailpit, where the suite reads the codes of the account it
+# signs up. It is the stack `pnpm nx run deploy-smoke:local` builds, migrates, seeds and tests; run it through
+# backend/infra/scripts/local-smoke-cli.mjs, which generates the secrets.
 # Shared service settings come from artifact-smoke.env; `environment` points them at this network.
 
 x-service-environment: &service-environment
@@ -35,6 +36,7 @@ x-identity: &identity
     SERVICE_NAME: identity
     DB_CATALOG_NAME: identity_catalog
     VALKEY_KEY_PREFIX: identity
+    IDENTITY_MAILER: notifications
 
 x-tasks: &tasks
   image: ${SMOKE_IMAGE_PREFIX:-local-smoke}/tasks:smoke
@@ -55,6 +57,8 @@ x-notifications: &notifications
     SERVICE_NAME: notifications
     DB_CATALOG_NAME: notifications_catalog
     VALKEY_KEY_PREFIX: notifications
+    NOTIFICATIONS_EMAIL_SENDER: smtp
+    SMTP_URL: smtp://mailpit:1025
 
 x-reports: &reports
   image: ${SMOKE_IMAGE_PREFIX:-local-smoke}/reports:smoke
@@ -100,6 +104,11 @@ services:
       - ./localstack/topology.py:/etc/localstack/topology.py:ro
       - ../terraform/topology.json:/etc/localstack/topology.json:ro
 
+  mailpit:
+    image: axllent/mailpit:v1.33.1@sha256:aef2aacc11f075ec0fb6874275ee4a421e688e11a96ebb296134d1735c7761ce
+    ports:
+      - '127.0.0.1:${SMOKE_MAILPIT_PORT:-18425}:8025'
+
   identity: *identity
   identity-worker:
     <<: *identity
@@ -108,12 +117,6 @@ services:
     <<: *identity
     profiles: [seed]
     command: ['node', 'seed.mjs']
-    environment:
-      <<: *service-environment
-      SERVICE_NAME: identity
-      DB_CATALOG_NAME: identity_catalog
-      VALKEY_KEY_PREFIX: identity
-      IDENTITY_SMOKE_ACCOUNT: ${SMOKE_ACCOUNT:?set in smoke.env}
 
   tasks: *tasks
   tasks-worker:
@@ -134,6 +137,10 @@ services:
   billing-worker:
     <<: *billing
     command: ['node', 'worker.mjs']
+  billing-seed:
+    <<: *billing
+    profiles: [seed]
+    command: ['node', 'seed.mjs']
 
   gateway:
     image: nginx:1.31.8-alpine@sha256:fed7e14be83cbd2661a75cdc5b872d936cf155d46c327084d30b8df19ae88d72

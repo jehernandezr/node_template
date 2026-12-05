@@ -1,16 +1,8 @@
 import assert from 'node:assert/strict';
-import {
-  mkdtempSync,
-  readdirSync,
-  readFileSync,
-  rmSync,
-  writeFileSync,
-  mkdirSync,
-} from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { after, describe, it } from 'node:test';
-import { LocalSmoke, LocalSmokeSettings } from '../local-smoke.mjs';
+import { describe, it } from 'node:test';
+import { LocalSmoke } from '../local-smoke.mjs';
 import { TfvarsValues } from '../tfvars-values.mjs';
 import { ScriptRunner } from './utils/script-runner.mjs';
 
@@ -50,17 +42,16 @@ class InstantSleeper {
   sleep() {}
 }
 
-const settings = new LocalSmokeSettings(ROOT);
-const smokeWith = (commands) =>
+const smokeWith = (commands, env = {}) =>
   new LocalSmoke({
     root: ROOT,
     project: 'unit-smoke',
-    services: ['identity', 'tasks'],
-    settings,
+    services: ['billing', 'identity', 'tasks'],
+    seeds: ['billing', 'identity'],
     runner: commands,
     sleeper: new InstantSleeper(),
     log: () => {},
-    env: { PATH: process.env.PATH },
+    env: { PATH: process.env.PATH, ...env },
   });
 
 describe('LocalSmoke', () => {
@@ -72,10 +63,12 @@ describe('LocalSmoke', () => {
     const lines = commands.lines();
     const steps = [
       'build -f backend/infra/scripts/service.Dockerfile --platform linux/arm64 --build-arg SERVICE=identity -t unit-smoke/identity:smoke .',
-      'up -d postgres valkey localstack',
+      'up -d postgres valkey localstack mailpit',
+      'exec -T mailpit wget -q -O /dev/null http://localhost:8025/readyz',
       'run --rm --no-deps -e MIGRATE_SHARD_INSTANCES={"identity_shard_0":"main","identity_shard_1":"main"} identity node migrate.mjs all',
-      'up -d identity identity-worker tasks tasks-worker gateway',
+      'up -d billing billing-worker identity identity-worker tasks tasks-worker gateway',
       'exec -T tasks node -e',
+      '--profile seed run --rm --no-deps billing-seed',
       '--profile seed run --rm --no-deps identity-seed',
       'jest --config backend/e2e/deploy-smoke/jest.smoke.config.cjs --runInBand',
       '--profile seed down -v --remove-orphans',
@@ -92,13 +85,18 @@ describe('LocalSmoke', () => {
     );
     assert.equal(
       lines.filter((line) => line.includes('migrate.mjs all')).length,
-      2,
+      3,
     );
     assert.ok(!lines.some((line) => /\bshard_instances\b/i.test(line)));
     assert.equal(
       lines.filter((line) => line.includes('identity-seed')).length,
       2,
     );
+    assert.equal(
+      lines.filter((line) => line.includes('billing-seed')).length,
+      2,
+    );
+    assert.ok(!lines.some((line) => line.includes('tasks-seed')));
     assert.equal(
       lines.filter((line) => line.includes('jest --config')).length,
       2,
@@ -110,7 +108,7 @@ describe('LocalSmoke', () => {
     );
   });
 
-  it('runs compose for its own project with the absolute file and smoke.env', () => {
+  it('runs compose for its own project with the absolute file', () => {
     const commands = new FakeCommands();
 
     smokeWith(commands).run();
@@ -118,12 +116,12 @@ describe('LocalSmoke', () => {
     const compose = commands.lines().find((line) => line.includes(' compose '));
     assert.ok(
       compose.startsWith(
-        `docker compose -p unit-smoke -f ${join(ROOT, LocalSmoke.COMPOSE)} --env-file ${join(ROOT, LocalSmokeSettings.FILE)} `,
+        `docker compose -p unit-smoke -f ${join(ROOT, LocalSmoke.COMPOSE)} up `,
       ),
     );
   });
 
-  it('gives compose secrets generated for this run and the suite the gateway URL and the smoke account', () => {
+  it('gives compose secrets generated for this run and the suite the gateway, Mailpit and a test domain', () => {
     const commands = new FakeCommands();
 
     smokeWith(commands).run();
@@ -143,11 +141,31 @@ describe('LocalSmoke', () => {
     }
     assert.ok(JSON.parse(up.options.env.SMOKE_IDENTITY_SIGNING_KEYS)[0].d);
     assert.equal(suite.options.inherit, true);
-    assert.equal(suite.options.env.SMOKE_BASE_URL, settings.baseUrl());
-    assert.equal(
-      suite.options.env.SMOKE_ACCOUNT,
-      settings.values.SMOKE_ACCOUNT,
+    assert.equal(suite.options.env.SMOKE_BASE_URL, 'http://127.0.0.1:18480');
+    assert.equal(suite.options.env.SMOKE_MAILBOX, 'mailpit');
+    assert.equal(suite.options.env.SMOKE_MAILPIT_URL, 'http://127.0.0.1:18425');
+    assert.equal(suite.options.env.SMOKE_EMAIL_DOMAIN, 'smoke.local.test');
+    assert.equal(suite.options.env.SMOKE_ACCOUNT, undefined);
+  });
+
+  it('publishes the gateway and Mailpit on the ports the environment names', () => {
+    const commands = new FakeCommands();
+
+    smokeWith(commands, {
+      SMOKE_GATEWAY_PORT: '1234',
+      SMOKE_MAILPIT_PORT: '5678',
+    }).run();
+
+    const up = commands.calls.find((call) =>
+      call.line.includes('up -d postgres'),
     );
+    const suite = commands.calls.find((call) =>
+      call.line.includes('jest --config'),
+    );
+    assert.equal(up.options.env.SMOKE_GATEWAY_PORT, '1234');
+    assert.equal(up.options.env.SMOKE_MAILPIT_PORT, '5678');
+    assert.equal(suite.options.env.SMOKE_BASE_URL, 'http://127.0.0.1:1234');
+    assert.equal(suite.options.env.SMOKE_MAILPIT_URL, 'http://127.0.0.1:5678');
   });
 
   it('fails when the suite fails and still removes its project and images', () => {
@@ -163,6 +181,15 @@ describe('LocalSmoke', () => {
     );
   });
 
+  it('fails when a seed fails and runs no suite', () => {
+    const commands = new FakeCommands(['billing-seed']);
+
+    assert.equal(smokeWith(commands).run(), 1);
+
+    assert.equal(commands.index('jest --config'), -1);
+    assert.ok(commands.index('down -v --remove-orphans') >= 0);
+  });
+
   it('reports the logs of a service that never gets ready', () => {
     const commands = new FakeCommands(['exec -T tasks node']);
     const lines = [];
@@ -170,7 +197,7 @@ describe('LocalSmoke', () => {
       root: ROOT,
       project: 'unit-smoke',
       services: ['tasks'],
-      settings,
+      seeds: [],
       runner: commands,
       sleeper: new InstantSleeper(),
       log: (line) => lines.push(line),
@@ -185,45 +212,6 @@ describe('LocalSmoke', () => {
       /tasks \/health\/ready was not ready after 90 attempts/,
     );
     assert.equal(commands.index('identity-seed'), -1);
-  });
-});
-
-describe('LocalSmokeSettings', () => {
-  const dirs = [];
-  after(() =>
-    dirs.forEach((dir) => rmSync(dir, { recursive: true, force: true })),
-  );
-  const rootWith = (text) => {
-    const dir = mkdtempSync(join(tmpdir(), 'local-smoke-settings-'));
-    dirs.push(dir);
-    mkdirSync(join(dir, 'backend/infra/local'), { recursive: true });
-    writeFileSync(join(dir, LocalSmokeSettings.FILE), text);
-    return dir;
-  };
-
-  it('reads the account and the port, skipping comments, and keeps the rest of the line as the value', () => {
-    const read = new LocalSmokeSettings(
-      rootWith(
-        '# local\n\nSMOKE_ACCOUNT={"a":"b=c"}\nSMOKE_GATEWAY_PORT=1234\n',
-      ),
-    );
-
-    assert.equal(read.values.SMOKE_ACCOUNT, '{"a":"b=c"}');
-    assert.equal(read.baseUrl(), 'http://127.0.0.1:1234');
-  });
-
-  it('refuses a file without the smoke account', () => {
-    assert.throws(
-      () => new LocalSmokeSettings(rootWith('SMOKE_GATEWAY_PORT=1234\n')),
-      /has no SMOKE_ACCOUNT/,
-    );
-  });
-
-  it('reads the committed smoke.env', () => {
-    assert.match(
-      settings.values.SMOKE_ACCOUNT,
-      /success@simulator\.amazonses\.com/,
-    );
   });
 });
 

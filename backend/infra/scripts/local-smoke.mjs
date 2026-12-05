@@ -1,68 +1,27 @@
-import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ArtifactSmoke, SmokeEnvironment } from './artifact-smoke.mjs';
 
 /**
- * The settings of `backend/infra/local/smoke.env`: the fixed local smoke account and the gateway port. They are
- * read here, not by the services: only the seed receives the account.
- */
-export class LocalSmokeSettings {
-  static FILE = 'backend/infra/local/smoke.env';
-
-  /**
-   * @param {string} root Repository root.
-   */
-  constructor(root) {
-    this.path = join(root, LocalSmokeSettings.FILE);
-    this.values = LocalSmokeSettings.parse(readFileSync(this.path, 'utf8'));
-    for (const name of ['SMOKE_ACCOUNT', 'SMOKE_GATEWAY_PORT']) {
-      if (!this.values[name]) {
-        throw new Error(`${LocalSmokeSettings.FILE} has no ${name}`);
-      }
-    }
-  }
-
-  /**
-   * Reads `NAME=value` lines, skipping blank lines and `#` comments; the value is the rest of the line.
-   * @param {string} text File text.
-   * @returns {Record<string, string>} The values by name.
-   */
-  static parse(text) {
-    return Object.fromEntries(
-      text
-        .split('\n')
-        .map((line) => line.trim())
-        .filter((line) => line !== '' && !line.startsWith('#'))
-        .map((line) => {
-          const equals = line.indexOf('=');
-          return [line.slice(0, equals), line.slice(equals + 1)];
-        }),
-    );
-  }
-
-  /**
-   * The base URL the gateway publishes on this machine.
-   * @returns {string} The URL.
-   */
-  baseUrl() {
-    return `http://127.0.0.1:${this.values.SMOKE_GATEWAY_PORT}`;
-  }
-}
-
-/**
  * Runs the deploy smoke suite against the local smoke stack of `backend/infra/local/smoke.compose.yml`: it builds the
- * image of each service, starts PostgreSQL, Valkey and LocalStack, migrates each service, starts its API and worker
- * behind the gateway, and then twice seeds identity with the smoke account and runs the suite, so the second round
- * proves the seed is idempotent and resets the account. It removes its compose project, volumes included, and the
- * images it built, even on failure.
+ * image of each service, starts PostgreSQL, Valkey, LocalStack and Mailpit, migrates each service, starts its API and
+ * worker behind the gateway, and then twice runs the seed of each service that has one and the suite, which signs up
+ * a new account and reads its emails from Mailpit. The second round proves the seeds are idempotent and that a run
+ * does not depend on the one before. It removes its compose project, volumes included, and the images it built, even
+ * on failure.
  */
 export class LocalSmoke {
   static COMPOSE = 'backend/infra/local/smoke.compose.yml';
   static SUITE_CONFIG = 'backend/e2e/deploy-smoke/jest.smoke.config.cjs';
   static JEST = 'node_modules/.bin/jest';
   static SEED_PROFILE = 'seed';
-  static SEED_SERVICE = 'identity-seed';
+  static SEED_ENTRY = 'seed.mjs';
   static ROUNDS = 2;
+  static HOST = '127.0.0.1';
+  static DEFAULT_GATEWAY_PORT = '18480';
+  static DEFAULT_MAILPIT_PORT = '18425';
+  static MAILBOX = 'mailpit';
+  static EMAIL_DOMAIN = 'smoke.local.test';
+  static MAILPIT_READY = 'http://localhost:8025/readyz';
   static READY_URL = 'http://127.0.0.1:3000/health/ready';
   static LOCALSTACK_READY = 'http://localhost:4566/_localstack/init/ready';
   static PROBE_ATTEMPTS = 90;
@@ -79,21 +38,27 @@ export class LocalSmoke {
   };
 
   /**
-   * @param {{ root: string, project: string, services: string[], settings: LocalSmokeSettings,
+   * @param {{ root: string, project: string, services: string[], seeds: string[],
    *   runner: import('./artifact-smoke.mjs').CommandRunner, sleeper: import('./artifact-smoke.mjs').Sleeper,
-   *   log: (line: string) => void, env?: NodeJS.ProcessEnv }} options What to run and how.
+   *   log: (line: string) => void, env?: NodeJS.ProcessEnv }} options What to run and how: `seeds` are the services
+   *   with a seed entry, and `SMOKE_GATEWAY_PORT` and `SMOKE_MAILPIT_PORT` in `env` move the published ports.
    */
   constructor(options) {
     this.root = options.root;
     this.project = options.project;
     this.services = options.services;
-    this.settings = options.settings;
+    this.seeds = options.seeds;
     this.runner = options.runner;
     this.sleeper = options.sleeper;
     this.log = options.log;
     this.images = [];
+    const env = options.env ?? process.env;
     this.env = {
-      ...(options.env ?? process.env),
+      ...env,
+      SMOKE_GATEWAY_PORT:
+        env.SMOKE_GATEWAY_PORT ?? LocalSmoke.DEFAULT_GATEWAY_PORT,
+      SMOKE_MAILPIT_PORT:
+        env.SMOKE_MAILPIT_PORT ?? LocalSmoke.DEFAULT_MAILPIT_PORT,
       SMOKE_IMAGE_PREFIX: this.project,
       SMOKE_DB_PASSWORD: SmokeEnvironment.secret(),
       SMOKE_IDENTITY_SIGNING_KEYS: SmokeEnvironment.signingKeys(),
@@ -117,7 +82,7 @@ export class LocalSmoke {
       for (const service of this.services) this.migrate(service);
       this.startServices();
       for (let round = 1; round <= LocalSmoke.ROUNDS; round += 1) {
-        this.log(`== round ${round}: seed and deploy-smoke`);
+        this.log(`== round ${round}: seeds and deploy-smoke`);
         this.seed();
         this.runSuite();
       }
@@ -153,9 +118,9 @@ export class LocalSmoke {
     this.images.push(image);
   }
 
-  /** Starts PostgreSQL, Valkey and LocalStack and waits until they accept work. */
+  /** Starts PostgreSQL, Valkey, LocalStack and Mailpit and waits until they accept work. */
   startDependencies() {
-    this.compose(['up', '-d', 'postgres', 'valkey', 'localstack']);
+    this.compose(['up', '-d', 'postgres', 'valkey', 'localstack', 'mailpit']);
     this.until('PostgreSQL', () =>
       this.probe([
         'exec',
@@ -186,6 +151,18 @@ export class LocalSmoke {
       );
       return result.status === 0 && /"completed":\s*true/.test(result.stdout);
     });
+    this.until('Mailpit', () =>
+      this.probe([
+        'exec',
+        '-T',
+        'mailpit',
+        'wget',
+        '-q',
+        '-O',
+        '/dev/null',
+        LocalSmoke.MAILPIT_READY,
+      ]),
+    );
   }
 
   /**
@@ -223,30 +200,41 @@ export class LocalSmoke {
     }
   }
 
-  /** Runs identity's seed with the smoke account, as the deploy does after the last service. */
+  /** Runs the seed of each service that has one, as the deploy does after the last service. */
   seed() {
-    this.compose([
-      '--profile',
-      LocalSmoke.SEED_PROFILE,
-      'run',
-      '--rm',
-      '--no-deps',
-      LocalSmoke.SEED_SERVICE,
-    ]);
+    for (const service of this.seeds) {
+      this.compose([
+        '--profile',
+        LocalSmoke.SEED_PROFILE,
+        'run',
+        '--rm',
+        '--no-deps',
+        `${service}-seed`,
+      ]);
+    }
   }
 
-  /** Runs the deploy-smoke suite against the gateway with the smoke account, writing its report to this output. */
+  /**
+   * The settings of the deploy-smoke suite: the gateway URL, Mailpit as its mailbox and the domain it signs up with.
+   * @returns {Record<string, string>} The variables.
+   */
+  suiteEnv() {
+    return {
+      SMOKE_BASE_URL: `http://${LocalSmoke.HOST}:${this.env.SMOKE_GATEWAY_PORT}`,
+      SMOKE_MAILBOX: LocalSmoke.MAILBOX,
+      SMOKE_MAILPIT_URL: `http://${LocalSmoke.HOST}:${this.env.SMOKE_MAILPIT_PORT}`,
+      SMOKE_EMAIL_DOMAIN: LocalSmoke.EMAIL_DOMAIN,
+    };
+  }
+
+  /** Runs the deploy-smoke suite against the gateway, writing its report to this output. */
   runSuite() {
     const result = this.runner.run(
       join(this.root, LocalSmoke.JEST),
       ['--config', LocalSmoke.SUITE_CONFIG, '--runInBand'],
       {
         cwd: this.root,
-        env: {
-          ...this.env,
-          SMOKE_BASE_URL: this.settings.baseUrl(),
-          SMOKE_ACCOUNT: this.settings.values.SMOKE_ACCOUNT,
-        },
+        env: { ...this.env, ...this.suiteEnv() },
         inherit: true,
       },
     );
@@ -274,7 +262,7 @@ export class LocalSmoke {
   }
 
   /**
-   * The compose arguments for this project, file and settings, followed by a command.
+   * The compose arguments for this project and file, followed by a command.
    * @param {string[]} args Compose command and its arguments.
    * @returns {string[]} Arguments of `docker`.
    */
@@ -285,8 +273,6 @@ export class LocalSmoke {
       this.project,
       '-f',
       join(this.root, LocalSmoke.COMPOSE),
-      '--env-file',
-      this.settings.path,
       ...args,
     ];
   }
