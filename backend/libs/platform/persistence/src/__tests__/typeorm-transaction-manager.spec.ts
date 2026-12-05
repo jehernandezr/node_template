@@ -125,17 +125,10 @@ describe('TypeOrmTransactionManager', () => {
           idleTtlMs: 60_000,
         },
       );
-      const resolver = new ShardResolver(
-        layer.router,
-        sources,
-        layer.scope,
-        layer.context,
-        {
-          requireScope: false,
-        },
-      );
+      const resolver = new ShardResolver(layer.router, sources);
       const transactions = new TypeOrmTransactionManager(
         resolver,
+        layer.features,
         new PersistenceFeature({ key: ShardKey.Tenant }),
         layer.context,
         layer.logger,
@@ -167,10 +160,8 @@ describe('TypeOrmTransactionManager', () => {
           new ShardDataSources(factory, layer.endpoints, layer.clock, {
             idleTtlMs: 60_000,
           }),
-          layer.scope,
-          layer.context,
-          { requireScope: false },
         ),
+        layer.features,
         new PersistenceFeature({ key: ShardKey.Tenant }),
         layer.context,
         layer.logger,

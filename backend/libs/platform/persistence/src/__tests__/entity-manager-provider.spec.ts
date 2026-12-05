@@ -70,17 +70,10 @@ function buildProvider(
   const sources = new ShardDataSources(factory, layer.endpoints, layer.clock, {
     idleTtlMs: 60_000,
   });
-  const resolver = new ShardResolver(
-    layer.router,
-    sources,
-    layer.scope,
-    layer.context,
-    {
-      requireScope: false,
-    },
-  );
+  const resolver = new ShardResolver(layer.router, sources);
   const transactions = new TypeOrmTransactionManager(
     resolver,
+    layer.features,
     FEATURE,
     layer.context,
     layer.logger,
@@ -90,6 +83,7 @@ function buildProvider(
       resolver,
       transactions,
       new ReplicaRunners(metrics, layer.logger),
+      layer.features,
     ),
     transactions,
     factory,

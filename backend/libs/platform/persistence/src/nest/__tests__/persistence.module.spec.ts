@@ -15,12 +15,7 @@ import {
   Redactor,
   Tracing,
 } from '@platform/observability';
-import {
-  ShardAccess,
-  ShardKey,
-  ShardRouter,
-  ShardingErrorCode,
-} from '@platform/sharding';
+import { ShardKey, ShardRouter, ShardingErrorCode } from '@platform/sharding';
 import { InMemoryDirectoryStore } from '@platform/sharding/test-utils';
 import { Column, Entity } from 'typeorm';
 import { AcrossShards } from '../../across-shards.js';
@@ -30,6 +25,7 @@ import { VersionedEntity } from '../../entities/versioned-entity.js';
 import { EntityManagerProvider } from '../../entity-manager-provider.js';
 import { EntityRegistry } from '../../entity-registry.js';
 import { DatabaseKind } from '../../model/database-kind.enum.js';
+import { ManagerIntent } from '../../model/manager-intent.enum.js';
 import { DatabaseTokenProvider } from '../../ports/database-token-provider.js';
 import { PasswordDatabaseTokenProvider } from '../../password-database-token-provider.js';
 import { PersistenceFeature } from '../../persistence-feature.js';
@@ -334,10 +330,13 @@ describe('PersistenceModule', () => {
         moduleRef.get(SpecEndpoints),
       );
       await expect(
-        moduleRef.get(ShardResolver, { strict: false }).resolve({
-          feature: new PersistenceFeature({ key: ShardKey.Tenant }),
-          access: ShardAccess.Read,
-        }),
+        moduleRef.get(EntityManagerProvider, { strict: false }).run(
+          {
+            feature: new PersistenceFeature({ key: ShardKey.Tenant }),
+            intent: ManagerIntent.Read,
+          },
+          () => Promise.resolve(undefined),
+        ),
       ).rejects.toMatchObject({
         code: ShardingErrorCode.KeyMissing,
         details: { requireScope: true },

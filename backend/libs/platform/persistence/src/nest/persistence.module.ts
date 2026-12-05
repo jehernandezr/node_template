@@ -17,6 +17,7 @@ import {
 import { PersistenceContextProvider } from '../context/persistence-context-provider.js';
 import { RequestPersistenceContextProvider } from '../context/request-persistence-context-provider.js';
 import { EntityManagerProvider } from '../entity-manager-provider.js';
+import { FeatureShardTargets } from '../feature-shard-targets.js';
 import { ReplicaRunners } from '../replica-runners.js';
 import { EntityRegistry } from '../entity-registry.js';
 import { DatabaseAuth } from '../model/database-auth.enum.js';
@@ -159,6 +160,7 @@ export class PersistenceModule extends PersistenceModuleClass {
         TransactionManager,
         TypeOrmTransactionManager,
         ShardResolver,
+        FeatureShardTargets,
         ShardScope,
         ShardScopes,
         ShardDataSources,
@@ -295,32 +297,38 @@ export class PersistenceModule extends PersistenceModuleClass {
         useFactory: (
           router: ShardRouter,
           sources: ShardDataSources,
-          scope: ShardScope,
-          context: PersistenceContextProvider,
           options: PersistenceModuleOptions,
           waiter: TenantWriteWaiter | undefined,
         ) =>
           new ShardResolver(
             router,
             sources,
-            scope,
-            context,
-            { requireScope: options.requireScope ?? false },
             options.tenantMoves === true ? waiter : undefined,
           ),
         inject: [
           ShardRouter,
           ShardDataSources,
-          ShardScope,
-          PersistenceContextProvider,
           PERSISTENCE_OPTIONS,
           { token: TenantWriteWaiter, optional: true },
         ],
       },
       {
+        provide: FeatureShardTargets,
+        useFactory: (
+          scope: ShardScope,
+          context: PersistenceContextProvider,
+          options: PersistenceModuleOptions,
+        ) =>
+          new FeatureShardTargets(scope, context, {
+            requireScope: options.requireScope ?? false,
+          }),
+        inject: [ShardScope, PersistenceContextProvider, PERSISTENCE_OPTIONS],
+      },
+      {
         provide: TypeOrmTransactionManager,
         useFactory: (
           resolver: ShardResolver,
+          features: FeatureShardTargets,
           context: PersistenceContextProvider,
           logger: LoggerPort,
           options: PersistenceModuleOptions,
@@ -328,6 +336,7 @@ export class PersistenceModule extends PersistenceModuleClass {
         ) =>
           new TypeOrmTransactionManager(
             resolver,
+            features,
             new PersistenceFeature({
               key: options.defaultSharding?.key ?? ShardKey.Tenant,
               strategy: options.defaultSharding?.strategy,
@@ -339,6 +348,7 @@ export class PersistenceModule extends PersistenceModuleClass {
           ),
         inject: [
           ShardResolver,
+          FeatureShardTargets,
           PersistenceContextProvider,
           LoggerPort,
           PERSISTENCE_OPTIONS,
@@ -353,17 +363,20 @@ export class PersistenceModule extends PersistenceModuleClass {
           transactions: TypeOrmTransactionManager,
           logger: LoggerPort,
           metrics: MetricsPort,
+          features: FeatureShardTargets,
         ) =>
           new EntityManagerProvider(
             resolver,
             transactions,
             new ReplicaRunners(metrics, logger),
+            features,
           ),
         inject: [
           ShardResolver,
           TypeOrmTransactionManager,
           LoggerPort,
           MetricsPort,
+          FeatureShardTargets,
         ],
       },
       {

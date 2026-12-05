@@ -27,6 +27,7 @@ import { RequestPersistenceContextProvider } from '../../context/request-persist
 import { PersistenceError } from '../../errors/persistence-error.js';
 import { EntityManagerProvider } from '../../entity-manager-provider.js';
 import { EntityRegistry } from '../../entity-registry.js';
+import { FeatureShardTargets } from '../../feature-shard-targets.js';
 import { DatabaseAuth } from '../../model/database-auth.enum.js';
 import type { DatabaseSetDefinition } from '../../model/database-set-definition.js';
 import type { InstanceEndpoints } from '../../model/instance-endpoints.js';
@@ -118,6 +119,7 @@ export class ShardedTestDatabase {
   sources!: ShardDataSources;
   catalog!: CatalogDataSource;
   scope!: ShardScope;
+  features!: FeatureShardTargets;
   resolver!: ShardResolver;
   transactions!: TypeOrmTransactionManager;
   provider!: EntityManagerProvider;
@@ -232,6 +234,7 @@ export class ShardedTestDatabase {
     this.requireStarted();
     return new TypeOrmTransactionManager(
       this.resolver,
+      this.features,
       new PersistenceFeature({ key: ShardKey.Tenant }),
       this.contextProvider,
       new RecordingLogger(),
@@ -331,12 +334,12 @@ export class ShardedTestDatabase {
     });
     this.catalog = new CatalogDataSource(factory, endpoints, settings);
     this.scope = new ShardScope(this.router);
+    this.features = new FeatureShardTargets(this.scope, this.contextProvider, {
+      requireScope: this.options.requireScope ?? false,
+    });
     this.resolver = new ShardResolver(
       this.router,
       this.sources,
-      this.scope,
-      this.contextProvider,
-      { requireScope: this.options.requireScope ?? false },
       this.options.writeGate === undefined
         ? undefined
         : new TenantWriteWaiter(this.options.writeGate, new SystemClock(), {
@@ -346,6 +349,7 @@ export class ShardedTestDatabase {
     );
     this.transactions = new TypeOrmTransactionManager(
       this.resolver,
+      this.features,
       new PersistenceFeature({ key: ShardKey.Tenant }),
       this.contextProvider,
       new RecordingLogger(),
@@ -355,6 +359,7 @@ export class ShardedTestDatabase {
       this.resolver,
       this.transactions,
       new ReplicaRunners(new InMemoryMetrics(), new RecordingLogger()),
+      this.features,
     );
     this.writer = new OptimisticWriter();
     this.lister = new StaticShardLister([

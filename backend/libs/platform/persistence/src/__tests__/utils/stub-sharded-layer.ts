@@ -14,6 +14,7 @@ import { ShardDataSources } from '../../shard-data-sources.js';
 import { ShardResolver } from '../../shard-resolver.js';
 import { ShardScope } from '../../shard-scope.js';
 import { EntityManagerProvider } from '../../entity-manager-provider.js';
+import { FeatureShardTargets } from '../../feature-shard-targets.js';
 import { PersistenceFeature } from '../../persistence-feature.js';
 import { ReplicaRunners } from '../../replica-runners.js';
 import { TypeOrmTransactionManager } from '../../typeorm-transaction-manager.js';
@@ -43,6 +44,7 @@ export class StubShardedLayer {
   readonly sources: ShardDataSources;
   readonly scope: ShardScope;
   readonly context = new FixedPersistenceContextProvider();
+  readonly features: FeatureShardTargets;
   readonly resolver: ShardResolver;
   readonly logger = new RecordingLogger();
   readonly transactions: TypeOrmTransactionManager;
@@ -88,17 +90,13 @@ export class StubShardedLayer {
       },
     );
     this.scope = new ShardScope(this.router);
-    this.resolver = new ShardResolver(
-      this.router,
-      this.sources,
-      this.scope,
-      this.context,
-      {
-        requireScope,
-      },
-    );
+    this.features = new FeatureShardTargets(this.scope, this.context, {
+      requireScope,
+    });
+    this.resolver = new ShardResolver(this.router, this.sources);
     this.transactions = new TypeOrmTransactionManager(
       this.resolver,
+      this.features,
       new PersistenceFeature({ key: ShardKey.Tenant }),
       this.context,
       this.logger,
@@ -107,6 +105,7 @@ export class StubShardedLayer {
       this.resolver,
       this.transactions,
       new ReplicaRunners(new InMemoryMetrics(), this.logger),
+      this.features,
     );
   }
 

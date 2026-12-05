@@ -5,6 +5,7 @@ import { InMemoryMetrics } from '@platform/observability/test-utils';
 import type { EntityManager } from 'typeorm';
 import type { PersistenceContextProvider } from '../../context/persistence-context-provider.js';
 import { EntityManagerProvider } from '../../entity-manager-provider.js';
+import { FeatureShardTargets } from '../../feature-shard-targets.js';
 import type { ManagerRequest } from '../../model/manager-request.js';
 import { PersistenceFeature } from '../../persistence-feature.js';
 import { ReplicaRunners } from '../../replica-runners.js';
@@ -56,18 +57,25 @@ export class FakeEntityManagerProvider extends EntityManagerProvider {
     context: PersistenceContextProvider,
     scope: ShardScope,
     router: ShardRouter,
-  ): [ShardResolver, TypeOrmTransactionManager, ReplicaRunners] {
+  ): [
+    ShardResolver,
+    TypeOrmTransactionManager,
+    ReplicaRunners,
+    FeatureShardTargets,
+  ] {
     const sources = new ShardDataSources(
       new FakeDataSourceFactory(),
       new FakeInstanceEndpointResolver(),
       new FixedClock(),
       { idleTtlMs: 60_000 },
     );
-    const resolver = new ShardResolver(router, sources, scope, context, {
+    const features = new FeatureShardTargets(scope, context, {
       requireScope: false,
     });
+    const resolver = new ShardResolver(router, sources);
     const transactions = new TypeOrmTransactionManager(
       resolver,
+      features,
       new PersistenceFeature({ key: ShardKey.Tenant }),
       context,
       new RecordingLogger(),
@@ -76,6 +84,7 @@ export class FakeEntityManagerProvider extends EntityManagerProvider {
       resolver,
       transactions,
       new ReplicaRunners(new InMemoryMetrics(), new RecordingLogger()),
+      features,
     ];
   }
 }

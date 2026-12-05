@@ -6,7 +6,9 @@ import type { QueryRunner } from 'typeorm';
 import type { PersistenceContextProvider } from './context/persistence-context-provider.js';
 import { PersistenceErrorTranslator } from './errors/persistence-error-translator.js';
 import { SessionSetting } from './enums.js';
+import type { FeatureShardTargets } from './feature-shard-targets.js';
 import type { ShardHandle } from './model/shard-handle.js';
+import type { ShardTarget } from './model/shard-target.js';
 import type { ShardedTransactionOptions } from './model/sharded-transaction-options.js';
 import type { PersistenceFeature } from './persistence-feature.js';
 import type { ShardResolver } from './shard-resolver.js';
@@ -35,6 +37,7 @@ export class TypeOrmTransactionManager extends TransactionManager<TypeOrmUnitOfW
    */
   constructor(
     private readonly resolver: ShardResolver,
+    private readonly features: FeatureShardTargets,
     private readonly defaultFeature: PersistenceFeature,
     private readonly context: PersistenceContextProvider,
     private readonly logger: LoggerPort,
@@ -61,8 +64,7 @@ export class TypeOrmTransactionManager extends TransactionManager<TypeOrmUnitOfW
       return fn(existing);
     }
     const handle = await this.resolver.resolve({
-      feature: options?.feature ?? this.defaultFeature,
-      source: options?.source,
+      target: this.targetOf(options),
       access,
     });
     return TransactionShardGuard.run(() => this.runNew(handle, fn, options));
@@ -103,12 +105,9 @@ export class TypeOrmTransactionManager extends TransactionManager<TypeOrmUnitOfW
     access: ShardAccess,
     options?: ShardedTransactionOptions,
   ): Promise<string> {
-    const request = {
-      feature: options?.feature ?? this.defaultFeature,
-      source: options?.source,
-    };
+    const target = this.targetOf(options);
     const read = await this.resolver.resolve({
-      ...request,
+      target,
       access: ShardAccess.Read,
     });
     if (
@@ -118,8 +117,18 @@ export class TypeOrmTransactionManager extends TransactionManager<TypeOrmUnitOfW
     ) {
       return read.resolved.logicalShard;
     }
-    const write = await this.resolver.resolve({ ...request, access });
+    const write = await this.resolver.resolve({ target, access });
     return write.resolved.logicalShard;
+  }
+
+  private targetOf(options?: ShardedTransactionOptions): ShardTarget {
+    return (
+      options?.target ??
+      this.features.targetOf(
+        options?.feature ?? this.defaultFeature,
+        options?.source,
+      )
+    );
   }
 
   /**

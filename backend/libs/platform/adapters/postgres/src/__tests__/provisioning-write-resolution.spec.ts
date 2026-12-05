@@ -1,14 +1,12 @@
 import { SystemClock } from '@platform/kernel';
 import {
-  PersistenceFeature,
   ShardDataSources,
   ShardResolver,
-  ShardScope,
+  ShardTargets,
 } from '@platform/persistence';
 import {
   FakeDataSourceFactory,
   FakeInstanceEndpointResolver,
-  FixedPersistenceContextProvider,
 } from '@platform/persistence/test-utils';
 import {
   ConsistentHashStrategy,
@@ -16,7 +14,6 @@ import {
   PlacementTransition,
   ShardAccess,
   ShardingErrorCode,
-  ShardKey,
   ShardRouter,
   TenantStatus,
   TenantWriteWaiter,
@@ -33,7 +30,6 @@ const WRITE_WAIT = { maxWaitMs: 40, pollMs: 10 };
 class ProvisioningPath {
   readonly catalog = new LaggingCatalogEntityManagers();
   readonly resolver: ShardResolver;
-  private readonly scope: ShardScope;
 
   constructor() {
     this.catalog.commitInstance(SHARD, INSTANCE);
@@ -45,7 +41,6 @@ class ProvisioningPath {
       clock,
       directory,
     });
-    this.scope = new ShardScope(router);
     this.resolver = new ShardResolver(
       router,
       new ShardDataSources(
@@ -54,9 +49,6 @@ class ProvisioningPath {
         clock,
         { idleTtlMs: 60_000 },
       ),
-      this.scope,
-      new FixedPersistenceContextProvider(),
-      { requireScope: false },
       new TenantWriteWaiter(
         new DirectoryWriteGate(
           router,
@@ -83,19 +75,15 @@ class ProvisioningPath {
   }
 
   /**
-   * Resolves a write of the tenant inside its shard scope, as `ProvisionTenant` does.
+   * Resolves a write of the tenant, as `ProvisionTenant` does.
    * @param tenantId Tenant to write.
    * @returns The logical shard.
    */
   async write(tenantId: string): Promise<string> {
-    const handle = await this.scope.run(
-      { tenantId, keyKind: ShardKey.Tenant },
-      () =>
-        this.resolver.resolve({
-          feature: new PersistenceFeature({ key: ShardKey.Tenant }),
-          access: ShardAccess.Write,
-        }),
-    );
+    const handle = await this.resolver.resolve({
+      target: ShardTargets.tenant(tenantId),
+      access: ShardAccess.Write,
+    });
     return handle.resolved.logicalShard;
   }
 }

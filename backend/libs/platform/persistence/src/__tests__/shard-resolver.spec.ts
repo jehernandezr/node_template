@@ -1,49 +1,25 @@
-import {
-  ShardAccess,
-  ShardKey,
-  ShardingErrorCode,
-  type ShardKeyResolver,
-} from '@platform/sharding';
-import { PersistenceFeature } from '../persistence-feature.js';
-import type { ShardRequest } from '../model/shard-request.js';
+import { ShardAccess } from '@platform/sharding';
+import { ShardTargets } from '../shard-targets.js';
 import { StubShardedLayer } from './utils/stub-sharded-layer.js';
 
 const TENANT_A = StubShardedLayer.TENANT_A;
 const TENANT_B = StubShardedLayer.TENANT_B;
 const USER_ID = 'user-1';
 
-/** Reads `accountId` from the source when it comes as text. */
-class AccountKeyResolver implements ShardKeyResolver {
-  resolve(source: unknown): string | undefined {
-    if (
-      typeof source === 'object' &&
-      source !== null &&
-      'accountId' in source &&
-      typeof source.accountId === 'string'
-    ) {
-      return source.accountId;
-    }
-    return undefined;
-  }
-}
-
-function requestFor(
-  feature: PersistenceFeature,
-  source?: unknown,
-): ShardRequest {
-  return { feature, source, access: ShardAccess.Read };
-}
-
 describe('ShardResolver', () => {
-  describe('with ShardKey.Tenant', () => {
-    it('routes each tenant to its own shard', async () => {
+  describe('with a tenant target', () => {
+    it('routes each tenant to its own shard, whatever the context says', async () => {
       const layer = new StubShardedLayer();
-      const feature = new PersistenceFeature({ key: ShardKey.Tenant });
-
       layer.asTenant(TENANT_A);
-      const handleA = await layer.resolver.resolve(requestFor(feature));
-      layer.asTenant(TENANT_B);
-      const handleB = await layer.resolver.resolve(requestFor(feature));
+
+      const handleA = await layer.resolver.resolve({
+        target: ShardTargets.tenant(TENANT_A),
+        access: ShardAccess.Read,
+      });
+      const handleB = await layer.resolver.resolve({
+        target: ShardTargets.tenant(TENANT_B),
+        access: ShardAccess.Read,
+      });
 
       expect(handleA.resolved.logicalShard).toBe(StubShardedLayer.SHARD_A);
       expect(handleB.resolved.logicalShard).toBe(StubShardedLayer.SHARD_B);
@@ -53,99 +29,29 @@ describe('ShardResolver', () => {
     });
   });
 
-  describe('with ShardKey.User', () => {
-    it('rejects a request without a user', async () => {
+  describe('with a user target', () => {
+    it('routes to the group of the home tenant, not the context tenant', async () => {
       const layer = new StubShardedLayer();
       layer.asTenant(TENANT_A);
-      const feature = new PersistenceFeature({ key: ShardKey.User });
 
-      await expect(
-        layer.resolver.resolve(requestFor(feature)),
-      ).rejects.toMatchObject({
-        code: ShardingErrorCode.KeyMissing,
+      const handle = await layer.resolver.resolve({
+        target: ShardTargets.user({ userId: USER_ID, homeTenantId: TENANT_B }),
+        access: ShardAccess.Read,
       });
-    });
 
-    it('resolves when the context has a user', async () => {
-      const layer = new StubShardedLayer();
-      layer.asTenant(TENANT_A, USER_ID);
-      const feature = new PersistenceFeature({ key: ShardKey.User });
-
-      const handle = await layer.resolver.resolve(requestFor(feature));
-
-      expect(handle.resolved.logicalShard).toBe(StubShardedLayer.SHARD_A);
+      expect(handle.resolved.logicalShard).toBe(StubShardedLayer.SHARD_B);
+      expect(handle.resolved.tenantId).toBe(TENANT_B);
     });
   });
 
-  describe('with ShardKey.Custom', () => {
-    it('takes the key from the source', async () => {
+  describe('without a request context', () => {
+    it('still resolves, because the target names the tenant', async () => {
       const layer = new StubShardedLayer();
-      layer.asTenant(TENANT_A);
-      const feature = new PersistenceFeature({
-        key: ShardKey.Custom,
-        keyResolver: new AccountKeyResolver(),
+
+      const handle = await layer.resolver.resolve({
+        target: ShardTargets.tenant(TENANT_B),
+        access: ShardAccess.Write,
       });
-
-      const handle = await layer.resolver.resolve(
-        requestFor(feature, { accountId: 'account-1' }),
-      );
-
-      expect(handle.resolved.logicalShard).toBe(StubShardedLayer.SHARD_A);
-    });
-
-    it('rejects a source without a key', async () => {
-      const layer = new StubShardedLayer();
-      layer.asTenant(TENANT_A);
-      const feature = new PersistenceFeature({
-        key: ShardKey.Custom,
-        keyResolver: new AccountKeyResolver(),
-      });
-
-      await expect(
-        layer.resolver.resolve(requestFor(feature)),
-      ).rejects.toMatchObject({
-        code: ShardingErrorCode.KeyMissing,
-      });
-    });
-  });
-
-  describe('without a tenant in the context', () => {
-    it('rejects with KEY_MISSING', async () => {
-      const layer = new StubShardedLayer();
-      const feature = new PersistenceFeature({ key: ShardKey.Tenant });
-
-      await expect(
-        layer.resolver.resolve(requestFor(feature)),
-      ).rejects.toMatchObject({
-        code: 'PLATFORM.SHARDING.KEY_MISSING',
-      });
-    });
-  });
-
-  describe('with requireScope and no scope', () => {
-    it('rejects with KEY_MISSING even when the context has a tenant', async () => {
-      const layer = new StubShardedLayer(true);
-      layer.asTenant(TENANT_A);
-      const feature = new PersistenceFeature({ key: ShardKey.Tenant });
-
-      await expect(
-        layer.resolver.resolve(requestFor(feature)),
-      ).rejects.toMatchObject({
-        code: ShardingErrorCode.KeyMissing,
-      });
-    });
-  });
-
-  describe('inside a scope of another tenant', () => {
-    it('resolves the scope shard instead of the context shard', async () => {
-      const layer = new StubShardedLayer();
-      layer.asTenant(TENANT_A);
-      const feature = new PersistenceFeature({ key: ShardKey.Tenant });
-
-      const handle = await layer.scope.run(
-        { tenantId: TENANT_B, keyKind: ShardKey.Tenant },
-        () => layer.resolver.resolve(requestFor(feature)),
-      );
 
       expect(handle.resolved.logicalShard).toBe(StubShardedLayer.SHARD_B);
     });

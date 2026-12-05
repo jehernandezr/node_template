@@ -1,5 +1,6 @@
-import { ShardAccess, ShardKey, ShardingErrorCode } from '@platform/sharding';
+import { ShardKey, ShardingErrorCode } from '@platform/sharding';
 import { ContainerRuntime } from '@platform/kernel/test-utils';
+import { ManagerIntent } from '../model/manager-intent.enum.js';
 import { PersistenceFeature } from '../persistence-feature.js';
 import { ProbeDatabaseSets } from './utils/probe-database-sets.js';
 import { Probe } from './utils/probe.js';
@@ -153,10 +154,13 @@ runtime.describeIfAvailable('shard routing over PostgreSQL', () => {
 
         await expect(
           strict.runAs(TENANT_A, () =>
-            strict.resolver.resolve({
-              feature: new PersistenceFeature({ key: ShardKey.Tenant }),
-              access: ShardAccess.Read,
-            }),
+            strict.provider.run(
+              {
+                feature: new PersistenceFeature({ key: ShardKey.Tenant }),
+                intent: ManagerIntent.Read,
+              },
+              () => Promise.resolve(undefined),
+            ),
           ),
         ).rejects.toMatchObject({ code: ShardingErrorCode.KeyMissing });
       } finally {
