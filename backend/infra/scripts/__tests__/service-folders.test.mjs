@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { describe, it } from 'node:test';
-import { ServiceName } from '../service-name.mjs';
+import { ServiceName } from '../service-name.ts';
 import { ScriptRunner } from './utils/script-runner.mjs';
 
 const ENVIRONMENTS = join(

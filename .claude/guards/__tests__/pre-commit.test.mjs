@@ -47,6 +47,17 @@ describe('pre-commit', () => {
     assert.deepEqual(wide, []);
   });
 
+  it('lints the infrastructure TypeScript scripts with the tooling rules, not the backend ones', () => {
+    const script = '/repo/backend/infra/scripts/plan-changes.ts';
+    const eslint = new StagedCommands(CONFIG.default)
+      .for([script])
+      .filter((command) => command.includes('eslint'));
+
+    assert.deepEqual(eslint, [
+      `pnpm --dir backend exec eslint --config ../eslint.tooling.config.mjs "${script}"`,
+    ]);
+  });
+
   it('leaves Nx, whole-repository modes and tests to CI and the workflow gate', () => {
     assert.deepEqual(
       commands.filter((command) =>

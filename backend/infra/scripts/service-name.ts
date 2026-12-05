@@ -7,12 +7,12 @@ export class ServiceName {
   static #FOLDER_SEPARATOR = '-';
   static #TERRAFORM_SEPARATOR = '_';
 
-  #folder;
+  #folder: string;
 
   /**
-   * @param {string} folder The kebab-case name.
+   * @param folder The kebab-case name.
    */
-  constructor(folder) {
+  constructor(folder: string) {
     if (!ServiceName.#FOLDER.test(folder)) {
       throw new Error(`Service name ${folder} is not kebab-case`);
     }
@@ -21,11 +21,11 @@ export class ServiceName {
 
   /**
    * The service whose Terraform service_name is the given one.
-   * @param {string} serviceName The snake_case name.
-   * @returns {ServiceName} The service.
+   * @param serviceName The snake_case name.
+   * @returns The service.
    * @throws {Error} If the name is not snake_case.
    */
-  static fromTerraform(serviceName) {
+  static fromTerraform(serviceName: string): ServiceName {
     if (!ServiceName.#TERRAFORM.test(serviceName)) {
       throw new Error(`service_name ${serviceName} is not snake_case`);
     }
@@ -39,17 +39,17 @@ export class ServiceName {
 
   /**
    * The kebab-case form.
-   * @returns {string} The folder, Nx project and route name.
+   * @returns The folder, Nx project and route name.
    */
-  get folder() {
+  get folder(): string {
     return this.#folder;
   }
 
   /**
    * The snake_case form.
-   * @returns {string} The Terraform service_name and the data stack key.
+   * @returns The Terraform service_name and the data stack key.
    */
-  get terraform() {
+  get terraform(): string {
     return this.#folder.replaceAll(
       ServiceName.#FOLDER_SEPARATOR,
       ServiceName.#TERRAFORM_SEPARATOR,

@@ -1,6 +1,8 @@
 /** How lint-staged runs the guards over the staged files. */
 class StagedGuards {
   static BACKEND_TS = /[\\/]backend[\\/].*\.ts$/;
+  static INFRA_TS =
+    /[\\/]backend[\\/]infra[\\/](scripts|rehearsal)[\\/].*\.ts$/;
   static TOOLING_JS =
     /[\\/](\.claude[\\/](skills|hooks|guards|impact)|front[\\/]tools)[\\/].*\.[cm]?js$/;
   static TEXT = /\.(ts|mjs|cjs|js|dart|md|ya?ml|json|tf|sh|py)$/;
@@ -16,13 +18,20 @@ class StagedGuards {
 
   /**
    * Commands for the JavaScript, TypeScript, JSON, Markdown and YAML files: ESLint with the backend rules and guards
-   * or with the tooling rules, then Prettier, in order, so one file is never rewritten by two commands at once.
+   * or with the tooling rules, which also cover the infrastructure scripts, then Prettier, in order, so one file is
+   * never rewritten by two commands at once.
    * @param {string[]} files Staged files of the group.
    * @returns {string[]} The commands.
    */
   static scripts(files) {
-    const backend = files.filter((file) => StagedGuards.BACKEND_TS.test(file));
-    const tooling = files.filter((file) => StagedGuards.TOOLING_JS.test(file));
+    const backend = files.filter(
+      (file) =>
+        StagedGuards.BACKEND_TS.test(file) && !StagedGuards.INFRA_TS.test(file),
+    );
+    const tooling = files.filter(
+      (file) =>
+        StagedGuards.TOOLING_JS.test(file) || StagedGuards.INFRA_TS.test(file),
+    );
     return [
       ...(backend.length > 0
         ? [

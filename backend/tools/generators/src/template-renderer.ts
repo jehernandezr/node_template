@@ -1,4 +1,4 @@
-import { ServiceName } from '../../../infra/scripts/service-name.mjs';
+import { ServiceName } from '../../../infra/scripts/service-name.js';
 import type { NameForms } from './name-forms.js';
 
 /**

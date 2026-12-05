@@ -244,7 +244,7 @@ const allowServiceNameImport = (files) => ({
         enforceBuildableLibDependency: true,
         allow: [
           '^.*/eslint(\\.base)?\\.config\\.[cm]?[jt]s$',
-          '^(\\.\\./)+infra/scripts/service-name\\.mjs$',
+          '^(\\.\\./)+infra/scripts/service-name\\.js$',
         ],
         depConstraints,
       },

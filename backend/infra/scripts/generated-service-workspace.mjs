@@ -7,7 +7,7 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { basename, join } from 'node:path';
-import { ServiceName } from './service-name.mjs';
+import { ServiceName } from './service-name.ts';
 
 const ENVIRONMENT = 'dev';
 const PRIORITY_STEP = 10;

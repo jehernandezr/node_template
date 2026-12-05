@@ -10,11 +10,10 @@ module.exports = {
   displayName: 'generators',
   preset: '../../jest.preset.js',
   testEnvironment: 'node',
-  /** The generator reuses ServiceName from the pipeline scripts, an ES module (.mjs) that Jest also transforms. */
   transform: {
-    '^.+\\.m?[tj]s$': ['@swc/jest', swcJestConfig],
+    '^.+\\.[tj]s$': ['@swc/jest', swcJestConfig],
   },
-  moduleFileExtensions: ['ts', 'js', 'mjs', 'html'],
+  moduleFileExtensions: ['ts', 'js', 'html'],
   coverageDirectory: 'test-output/jest/coverage',
   /** main.ts only composes, and prettier loads its plugins with dynamic import(), which jest does not run without --experimental-vm-modules. generators:verify covers them. */
   coveragePathIgnorePatterns: [

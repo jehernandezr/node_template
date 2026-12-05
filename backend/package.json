@@ -83,7 +83,7 @@
       "lint": {
         "executor": "nx:run-commands",
         "options": {
-          "command": "eslint --config eslint.tooling.config.mjs .claude/skills .claude/hooks .claude/guards .claude/impact front/tools backend/infra/scripts --ignore-pattern \"**/build/**\"",
+          "command": "eslint --config eslint.tooling.config.mjs .claude/skills .claude/hooks .claude/guards .claude/impact front/tools backend/infra/scripts backend/infra/rehearsal --ignore-pattern \"**/build/**\"",
           "cwd": "{workspaceRoot}"
         },
         "cache": true,
@@ -95,7 +95,27 @@
           "{workspaceRoot}/.claude/guards/**/*",
           "{workspaceRoot}/.claude/impact/**/*",
           "{workspaceRoot}/front/tools/**/*",
-          "{workspaceRoot}/backend/infra/scripts/**/*.mjs"
+          "{workspaceRoot}/backend/infra/scripts/**/*.ts",
+          "{workspaceRoot}/backend/infra/rehearsal/**/*.ts"
+        ]
+      },
+      "typecheck": {
+        "executor": "nx:run-commands",
+        "options": {
+          "command": "tsc -p backend/infra/tsconfig.json",
+          "cwd": "{workspaceRoot}"
+        },
+        "cache": true,
+        "inputs": [
+          "{workspaceRoot}/backend/infra/tsconfig.json",
+          "{workspaceRoot}/backend/infra/scripts/**/*.ts",
+          "{workspaceRoot}/backend/infra/rehearsal/**/*.ts",
+          {
+            "externalDependencies": [
+              "typescript",
+              "@types/node"
+            ]
+          }
         ]
       },
       "tooling-test": {

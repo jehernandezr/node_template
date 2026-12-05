@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { ServiceName } from '../service-name.mjs';
+import { ServiceName } from '../service-name.ts';
 
 describe('ServiceName', () => {
   it('gives a two-word service its kebab-case folder and its snake_case Terraform name', () => {

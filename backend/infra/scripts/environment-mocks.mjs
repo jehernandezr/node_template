@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { PlatformPiece } from './known-gaps.mjs';
-import { ServiceName } from './service-name.mjs';
+import { ServiceName } from './service-name.ts';
 import { TfvarsValues } from './tfvars-values.mjs';
 
 const ACCOUNT = '123456789012';
