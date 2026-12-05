@@ -10,9 +10,5 @@
     "tools/platform-smoke/src/smoke-tenancy.module.ts",
     "tools/platform-smoke/src/smoke-failures.module.ts"
   ],
-  "no-shard-scope": [
-    "tools/platform-smoke/src/orders/change-smoke-order-status.ts",
-    "tools/platform-smoke/src/orders/register-smoke-order.ts",
-    "tools/platform-smoke/src/orders/smoke-order-cache.ts"
-  ]
+  "no-shard-scope": []
 }
