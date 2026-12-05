@@ -8,13 +8,13 @@ import {
 import { IdentityServiceModule } from '../identity-service.module.js';
 import { AlertsModule } from '../modules/alerts/alerts.module.js';
 
-/** A business module found in `modules/<name>/presentation/<file>.module.ts`. */
+/** A business module found in `modules/<name>/<file>.module.ts`. */
 interface BusinessModule {
   readonly type: Type<unknown>;
   readonly core: boolean;
 }
 
-/** Discovers every module class under `modules/<name>/presentation`, so a new one is checked without listing it. */
+/** Discovers every module class at the root of `modules/<name>`, so a new one is checked without listing it. */
 class BusinessModules {
   private static readonly MODULES_DIR = join(__dirname, '..', 'modules');
   private static readonly MODULE_FILE = /\.module\.ts$/;
@@ -24,22 +24,18 @@ class BusinessModules {
   static async load(): Promise<BusinessModule[]> {
     const found: BusinessModule[] = [];
     for (const name of readdirSync(BusinessModules.MODULES_DIR)) {
-      for (const folder of [
-        join(BusinessModules.MODULES_DIR, name),
-        join(BusinessModules.MODULES_DIR, name, 'presentation'),
-      ]) {
-        for (const file of BusinessModules.moduleFiles(folder)) {
-          const exported = (await import(join(folder, file))) as Record<
-            string,
-            unknown
-          >;
-          for (const value of Object.values(exported)) {
-            if (BusinessModules.isModule(value)) {
-              found.push({
-                type: value,
-                core: BusinessModules.CORE_FILE.test(file),
-              });
-            }
+      const folder = join(BusinessModules.MODULES_DIR, name);
+      for (const file of BusinessModules.moduleFiles(folder)) {
+        const exported = (await import(join(folder, file))) as Record<
+          string,
+          unknown
+        >;
+        for (const value of Object.values(exported)) {
+          if (BusinessModules.isModule(value)) {
+            found.push({
+              type: value,
+              core: BusinessModules.CORE_FILE.test(file),
+            });
           }
         }
       }
