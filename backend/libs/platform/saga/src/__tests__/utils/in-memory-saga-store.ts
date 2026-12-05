@@ -14,6 +14,10 @@ import { SagaStore } from '../../store/saga-store.js';
 
 /** In-memory `SagaStore`. Every read and write goes through a JSON copy, as in a real database. */
 export class InMemorySagaStore extends SagaStore {
+  override forTenant(): this {
+    return this;
+  }
+
   private readonly instances = new Map<string, SagaInstanceProps>();
   private readonly log = new Map<string, StepLogEntry[]>();
 

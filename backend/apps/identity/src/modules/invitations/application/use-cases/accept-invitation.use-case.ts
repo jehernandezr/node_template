@@ -1,4 +1,3 @@
-import { ShardScopes } from '@platform/persistence';
 import { Injectable } from '@nestjs/common';
 import { UsageMetric } from '@contracts/billing';
 import { IdentityErrorCode, type Permission } from '@contracts/identity';
@@ -31,7 +30,6 @@ export class AcceptInvitationUseCase {
     private readonly users: UsersFacade,
     private readonly quotas: QuotaChecker,
     private readonly hasher: SecretHasher,
-    private readonly scopes: ShardScopes,
     private readonly transactions: TransactionManager,
     private readonly clock: Clock,
   ) {}
@@ -86,10 +84,9 @@ export class AcceptInvitationUseCase {
     if (token === undefined) {
       return undefined;
     }
-    const invitation = await this.scopes
-      .inTenantShard(token.tenantId, () =>
-        this.invitations.findByTokenHash(this.hasher.digest(token.secret)),
-      )
+    const invitation = await this.invitations
+      .forTenant(token.tenantId)
+      .findByTokenHash(this.hasher.digest(token.secret))
       .catch(() => undefined);
     if (invitation === undefined || !invitation.isUsable(this.clock.now())) {
       return undefined;
@@ -112,9 +109,7 @@ export class AcceptInvitationUseCase {
     if (token === undefined) {
       throw new IdentityError(IdentityErrorCode.InvitationInvalid);
     }
-    const invitation = await this.scopes.inTenantShard(token.tenantId, () =>
-      this.usable(token),
-    );
+    const invitation = await this.usable(token);
     const state = invitation.snapshot();
     if (state.email !== email) {
       throw new IdentityError(IdentityErrorCode.InvitationEmailMismatch);
@@ -126,13 +121,11 @@ export class AcceptInvitationUseCase {
       state.groupIds,
       await this.seatLimitFor(user, token.tenantId),
     );
-    await this.scopes.inTenantShard(token.tenantId, () =>
-      this.transactions.runInTransaction(async () => {
-        const current = await this.usable(token);
-        current.accept();
-        await this.invitations.update(current);
-      }),
-    );
+    await this.transactions.runInTransaction(async () => {
+      const current = await this.usable(token);
+      current.accept();
+      await this.invitations.forTenant(token.tenantId).update(current);
+    });
   }
 
   private async assertInviterCanGrant(invitation: Invitation): Promise<void> {
@@ -165,9 +158,9 @@ export class AcceptInvitationUseCase {
   }
 
   private async usable(token: InvitationToken): Promise<Invitation> {
-    const invitation = await this.invitations.findByTokenHash(
-      this.hasher.digest(token.secret),
-    );
+    const invitation = await this.invitations
+      .forTenant(token.tenantId)
+      .findByTokenHash(this.hasher.digest(token.secret));
     if (invitation === undefined || !invitation.isUsable(this.clock.now())) {
       throw new IdentityError(IdentityErrorCode.InvitationInvalid);
     }

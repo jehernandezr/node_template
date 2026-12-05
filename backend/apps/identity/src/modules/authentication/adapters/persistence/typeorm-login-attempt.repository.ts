@@ -1,5 +1,9 @@
 import { Injectable } from '@nestjs/common';
-import { RepositoryKit, UserShardRepository } from '@platform/persistence';
+import {
+  RepositoryKit,
+  ShardTargets,
+  UserShardRepository,
+} from '@platform/persistence';
 import type { LoginAttempt } from '../../domain/login-attempt.js';
 import { LoginAttemptRepository } from '../../domain/ports/login-attempt.repository.js';
 import { LoginAttemptEntity } from './entities/login-attempt.entity.js';
@@ -12,6 +16,15 @@ export class TypeOrmLoginAttemptRepository
 {
   constructor(kit: RepositoryKit) {
     super(kit);
+  }
+
+  /**
+   * A view routed to the shard of a tenant, for attempts that name no known user.
+   * @param tenantId Tenant whose shard keeps them.
+   * @returns The view.
+   */
+  forAnonymous(tenantId: string): this {
+    return this.pin(ShardTargets.tenant(tenantId));
   }
 
   /** {@inheritDoc LoginAttemptRepository.record} */

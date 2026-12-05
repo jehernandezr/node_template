@@ -11,6 +11,13 @@ export abstract class LoginAttemptRepository {
   abstract forUser(user: UserRef): LoginAttemptRepository;
 
   /**
+   * A view of the repository for attempts that name no known user, kept in the shard of a tenant.
+   * @param tenantId Tenant whose shard keeps them, the region's default one.
+   * @returns The view.
+   */
+  abstract forAnonymous(tenantId: string): LoginAttemptRepository;
+
+  /**
    * Appends an attempt to the monthly partition of the shard in scope, for audit and lockout review.
    * @param attempt Attempt to record.
    */

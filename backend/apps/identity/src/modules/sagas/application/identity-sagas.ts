@@ -1,4 +1,3 @@
-import { ShardScopes } from '@platform/persistence';
 import { Injectable } from '@nestjs/common';
 import {
   IdentitySagaStatus,
@@ -62,7 +61,6 @@ export class IdentitySagas {
     private readonly sagas: Sagas,
     private readonly store: SagaStore,
     private readonly directory: SagaDirectory,
-    private readonly scopes: ShardScopes,
   ) {}
 
   /**
@@ -77,16 +75,14 @@ export class IdentitySagas {
       tenantId: start.tenantId,
       requestedBy: start.requestedBy,
     });
-    await this.scopes.inTenantShard(start.tenantId, () =>
-      this.sagas.start(start.definition, start.state, {
-        sagaId: start.sagaId,
-        idempotencyKey: start.sagaId,
-        ...(start.deadlineMs === undefined
-          ? {}
-          : { deadlineMs: start.deadlineMs }),
-        context: { tenantId: start.tenantId, actorId: start.requestedBy },
-      }),
-    );
+    await this.sagas.start(start.definition, start.state, {
+      sagaId: start.sagaId,
+      idempotencyKey: start.sagaId,
+      ...(start.deadlineMs === undefined
+        ? {}
+        : { deadlineMs: start.deadlineMs }),
+      context: { tenantId: start.tenantId, actorId: start.requestedBy },
+    });
   }
 
   /**
@@ -100,9 +96,7 @@ export class IdentitySagas {
     if (entry === undefined) {
       return false;
     }
-    const instance = await this.scopes.inTenantShard(entry.tenantId, () =>
-      this.store.get(sagaId),
-    );
+    const instance = await this.store.forTenant(entry.tenantId).get(sagaId);
     return instance !== null && !IdentitySagas.SETTLED.has(instance.status);
   }
 
@@ -118,9 +112,7 @@ export class IdentitySagas {
     if (entry === undefined || entry.requestedBy !== userId) {
       throw IdentityError.notFound();
     }
-    const instance = await this.scopes.inTenantShard(entry.tenantId, () =>
-      this.store.get(sagaId),
-    );
+    const instance = await this.store.forTenant(entry.tenantId).get(sagaId);
     if (instance === null) {
       throw IdentityError.notFound();
     }

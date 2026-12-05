@@ -1,4 +1,3 @@
-import { ShardScopes } from '@platform/persistence';
 import { Injectable } from '@nestjs/common';
 import { ApiKeyRepository } from '../../domain/ports/api-key.repository.js';
 import { ApiKeyUsageBuffer } from '../../domain/ports/api-key-usage-buffer.js';
@@ -9,15 +8,14 @@ export class FlushApiKeyUsageUseCase {
   constructor(
     private readonly buffer: ApiKeyUsageBuffer,
     private readonly repository: ApiKeyRepository,
-    private readonly scopes: ShardScopes,
   ) {}
 
   /** Drains the buffer and writes each last use in the shard of its tenant. */
   async execute(): Promise<void> {
     for (const usage of await this.buffer.drain()) {
-      await this.scopes.inTenantShard(usage.tenantId, () =>
-        this.repository.touchLastUsed(usage.apiKeyId, usage.lastUsedAt),
-      );
+      await this.repository
+        .forTenant(usage.tenantId)
+        .touchLastUsed(usage.apiKeyId, usage.lastUsedAt);
     }
   }
 }

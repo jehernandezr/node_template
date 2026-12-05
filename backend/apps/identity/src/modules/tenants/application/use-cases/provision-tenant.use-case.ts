@@ -62,7 +62,9 @@ export class ProvisionTenantUseCase {
       input.kind === TenantKind.SharedCustomers,
     );
     const tenant = await this.transactions.runInTransaction(async () => {
-      const existing = await this.tenants.find(input.tenantId);
+      const existing = await this.tenants
+        .forTenant(input.tenantId)
+        .find(input.tenantId);
       if (existing !== undefined) {
         return existing;
       }
@@ -73,7 +75,7 @@ export class ProvisionTenantUseCase {
         region: input.region,
         kind: input.kind,
       });
-      await this.tenants.insert(created);
+      await this.tenants.forTenant(input.tenantId).insert(created);
       await this.access.setupTenant(input.tenantId, owner);
       await this.bus.publish(
         TenantCreatedEvent,

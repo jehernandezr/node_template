@@ -8,6 +8,10 @@ import { ListMembersByPermissionQuery } from '../list-members-by-permission.quer
 
 /** Only the reads the use case makes; the rest is never called. */
 class ReadOnlyTenantAccess extends TenantAccessRepository {
+  override forTenant(): this {
+    return this;
+  }
+
   constructor(
     private readonly memberships: readonly Membership[],
     private readonly groups: readonly Group[],

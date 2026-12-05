@@ -1,4 +1,3 @@
-import { UnroutedShardScopes } from '@platform/persistence/test-utils';
 import {
   ApiKeyEnvironment,
   IdentityErrorCode,
@@ -42,7 +41,6 @@ describe('AuthenticateApiKey', () => {
     const hasher = new TestApiKeySecretHasher();
     const state = new InterleavingAuthState();
     const usage = new EphemeralApiKeyUsageBuffer(ephemeral);
-    const scopes = UnroutedShardScopes.create();
     const lockout = new TestLoginLockout(ephemeral, clock);
     const useCase = new AuthenticateApiKeyUseCase(
       directory,
@@ -60,11 +58,10 @@ describe('AuthenticateApiKey', () => {
       lockout.keys,
       usage,
       state,
-      scopes,
       clock,
     );
     const job = new FlushApiKeyUsageJob(
-      new FlushApiKeyUsageUseCase(usage, repository, scopes),
+      new FlushApiKeyUsageUseCase(usage, repository),
     );
     const addKey = async (allowedCidrs: readonly string[]): Promise<void> => {
       await directory.register(PREFIX, TENANT, 'eu');

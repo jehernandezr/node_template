@@ -14,7 +14,6 @@ import {
   RequestContextStore,
   Tracing,
 } from '@platform/observability';
-import { UnroutedShardScopes } from '@platform/persistence/test-utils';
 import { regionsConfigSchema, ServiceRegions } from '@platform/service';
 import {
   DeviceKey,
@@ -86,7 +85,6 @@ class SignInHarness {
     this.lockout.lockout,
     this.attempts,
     this.lockout.keys,
-    UnroutedShardScopes.create(),
     new RequestContextStore(new Tracing(new Redactor())),
     new SequentialIdGenerator(),
     this.clock,

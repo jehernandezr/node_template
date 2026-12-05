@@ -1,4 +1,3 @@
-import { ShardScopes } from '@platform/persistence';
 import { Injectable } from '@nestjs/common';
 import type { Permission } from '@contracts/identity';
 import type { Actor } from '@platform/auth';
@@ -21,7 +20,6 @@ export class GrantCeiling {
   constructor(
     private readonly actorPermissions: ActorPermissions,
     private readonly tenantAccess: TenantAccessRepository,
-    private readonly scopes: ShardScopes,
   ) {}
 
   /**
@@ -117,13 +115,11 @@ export class GrantCeiling {
     groupIds: readonly string[],
     granted: readonly Permission[],
   ): Promise<void> {
-    await this.scopes.inTenantShard(tenantId, async () => {
-      this.assertGroups(
-        groupIds,
-        await this.tenantAccess.listGroups(),
-        await this.tenantAccess.listRoles(),
-        granted,
-      );
-    });
+    this.assertGroups(
+      groupIds,
+      await this.tenantAccess.forTenant(tenantId).listGroups(),
+      await this.tenantAccess.forTenant(tenantId).listRoles(),
+      granted,
+    );
   }
 }

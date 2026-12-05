@@ -1,4 +1,3 @@
-import { UnroutedShardScopes } from '@platform/persistence/test-utils';
 import {
   IdentityErrorCode,
   IdentityOperation,
@@ -69,12 +68,7 @@ describe('StartTenantMove', () => {
         }),
       ),
       log,
-      new IdentitySagas(
-        kit.sagas,
-        kit.store,
-        new InMemorySagaDirectory(),
-        UnroutedShardScopes.create(),
-      ),
+      new IdentitySagas(kit.sagas, kit.store, new InMemorySagaDirectory()),
       new SequentialIdGenerator(),
       new FixedClock(),
       new IdentitySettings(

@@ -1,4 +1,3 @@
-import { ShardScopes } from '@platform/persistence';
 import { Injectable } from '@nestjs/common';
 import { SendPasswordResetCommand } from '@contracts/identity';
 import { TransactionManager } from '@platform/kernel';
@@ -14,7 +13,6 @@ import { IdentitySettings } from '../../../../identity.settings.js';
 export class RequestPasswordResetUseCase {
   constructor(
     private readonly settings: IdentitySettings,
-    private readonly scopes: ShardScopes,
     private readonly transactions: TransactionManager,
     private readonly bus: MessageBus,
   ) {}
@@ -25,10 +23,8 @@ export class RequestPasswordResetUseCase {
    */
   async execute(email: string): Promise<void> {
     const tenantId = this.settings.values.IDENTITY_DEFAULT_TENANT_ID;
-    await this.scopes.inTenantShard(tenantId, () =>
-      this.transactions.runInTransaction(async () => {
-        await this.bus.send(SendPasswordResetCommand, { email }, { tenantId });
-      }),
-    );
+    await this.transactions.runInTransaction(async () => {
+      await this.bus.send(SendPasswordResetCommand, { email }, { tenantId });
+    });
   }
 }

@@ -5,6 +5,10 @@ import type { Role } from '../../domain/role.js';
 
 /** Access of a single tenant in memory, as if the shard were already chosen. */
 export class InMemoryTenantAccessRepository extends TenantAccessRepository {
+  override forTenant(): this {
+    return this;
+  }
+
   readonly memberships = new Map<string, Membership>();
   readonly groups = new Map<string, Group>();
   readonly roles = new Map<string, Role>();

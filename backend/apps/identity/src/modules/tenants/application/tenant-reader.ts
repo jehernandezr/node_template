@@ -1,4 +1,3 @@
-import { ShardScopes } from '@platform/persistence';
 import { Injectable } from '@nestjs/common';
 import { IdentityErrorCode } from '@contracts/identity';
 import { ShardingError, ShardingErrorCode } from '@platform/sharding';
@@ -10,10 +9,7 @@ import { TenantSummaryView } from './tenant-summary-view.js';
 /** Reads tenants from their shard. */
 @Injectable()
 export class TenantReader {
-  constructor(
-    private readonly tenants: TenantRepository,
-    private readonly scopes: ShardScopes,
-  ) {}
+  constructor(private readonly tenants: TenantRepository) {}
 
   /**
    * Reads a tenant that must exist.
@@ -36,9 +32,7 @@ export class TenantReader {
    */
   async find(tenantId: string): Promise<TenantSnapshot | undefined> {
     try {
-      const tenant = await this.scopes.inTenantShard(tenantId, () =>
-        this.tenants.find(tenantId),
-      );
+      const tenant = await this.tenants.forTenant(tenantId).find(tenantId);
       return tenant === undefined
         ? undefined
         : TenantSummaryView.snapshot(tenant.snapshot());

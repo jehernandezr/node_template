@@ -97,7 +97,7 @@ export class TypeOrmSagaStore extends SagaStore {
    * @returns The view.
    * @throws PersistenceError `PersistenceTenantRequired` for an empty tenant.
    */
-  forTenant(tenantId: string): this {
+  override forTenant(tenantId: string): this {
     if (tenantId === '') {
       throw TypeOrmSagaStore.tenantRequired();
     }

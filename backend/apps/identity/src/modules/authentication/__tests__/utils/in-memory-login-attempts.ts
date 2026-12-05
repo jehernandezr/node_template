@@ -7,6 +7,10 @@ export class InMemoryLoginAttempts extends LoginAttemptRepository {
     return this;
   }
 
+  override forAnonymous(): this {
+    return this;
+  }
+
   readonly recorded: LoginAttempt[] = [];
 
   override async record(attempt: LoginAttempt): Promise<void> {

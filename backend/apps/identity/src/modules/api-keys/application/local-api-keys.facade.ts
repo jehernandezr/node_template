@@ -24,7 +24,9 @@ export class LocalApiKeysFacade extends ApiKeysFacade {
     tenantId: string,
     serviceAccountId: string,
   ): Promise<readonly Permission[] | undefined> {
-    const account = await this.repository.findServiceAccount(serviceAccountId);
+    const account = await this.repository
+      .forTenant(tenantId)
+      .findServiceAccount(serviceAccountId);
     return account?.status === ServiceAccountStatus.Active
       ? account.permissions
       : undefined;
