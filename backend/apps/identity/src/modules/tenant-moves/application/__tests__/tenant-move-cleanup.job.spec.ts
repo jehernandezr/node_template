@@ -23,7 +23,7 @@ import { TenantMoveStatus } from '../../domain/tenant-move-status.enum.js';
 import { InMemoryTenantMoveLog } from '../../__tests__/utils/index.js';
 import { TenantMoveCleanupJob } from '../tenant-move-cleanup.job.js';
 import { TenantMoveParticipants } from '../tenant-move-participants.js';
-import { TenantMoveOptions } from '../../../../config/tenant-move-options.js';
+import { TenantMoveOptions } from '../tenant-move-options.js';
 
 const NOW = new Date('2026-11-24T10:00:00.000Z');
 const OLD_MOVE = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f01';

@@ -11,7 +11,7 @@ import { UsersFacade } from '../../users/index.js';
 import { CreateSessionInput } from '../domain/create-session-input.js';
 import { IssuedSession } from '../domain/issued-session.js';
 import { SessionRepository } from '../domain/session.repository.js';
-import { IdentitySettings } from '../../../config/identity-settings.js';
+import { IdentitySettings } from '../../../identity.settings.js';
 import { Session } from '../domain/session.js';
 import { SessionTokenIssuer } from './session-token-issuer.js';
 

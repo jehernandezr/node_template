@@ -3,7 +3,7 @@ import { Injectable } from '@nestjs/common';
 import { UserRegisteredEvent } from '@contracts/identity';
 import { Clock, IdGenerator, TransactionManager } from '@platform/kernel';
 import { MessageBus } from '@platform/messaging';
-import { IdentitySettings } from '../../../config/identity-settings.js';
+import { IdentitySettings } from '../../../identity.settings.js';
 import { normalizeEmail } from '../../../shared/utils/email-normalization.js';
 import type { UserRef } from '../../../shared/types/user-ref.type.js';
 import { PasswordsFacade } from '../../passwords/index.js';

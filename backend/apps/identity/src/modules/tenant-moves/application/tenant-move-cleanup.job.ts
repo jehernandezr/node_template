@@ -21,7 +21,7 @@ import {
   type CallOutcome,
 } from '@platform/primitives';
 import { TenantMoveErrorCode } from '@platform/tenant-move';
-import { TenantMoveOptions } from '../../../config/tenant-move-options.js';
+import { TenantMoveOptions } from './tenant-move-options.js';
 import { IdentityJob } from '../../../shared/enums/identity-job.enum.js';
 import type { TenantMove } from '../domain/tenant-move.js';
 import { TenantMoveLog } from '../domain/tenant-move-log.js';

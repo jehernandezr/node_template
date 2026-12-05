@@ -21,7 +21,7 @@ import {
   InMemoryEphemeralStore,
   StaticAppConfig,
 } from '../../../../__tests__/utils/index.js';
-import { IdentitySettings } from '../../../../config/identity-settings.js';
+import { IdentitySettings } from '../../../../identity.settings.js';
 import { LockoutRules } from '../../../../shared/constants/lockout.constants.js';
 import { DeploymentRegion } from '../../../../sign-in/deployment-region.js';
 import { InMemoryAccessFacade } from '../../../access/__tests__/utils/index.js';

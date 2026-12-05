@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { Clock, Id, UseCase } from '@platform/kernel';
-import { IdentitySettings } from '../../../config/identity-settings.js';
+import { IdentitySettings } from '../../../identity.settings.js';
 import { IdentityEmailTemplate } from '../../../shared/enums/identity-email-template.enum.js';
 import { normalizeEmail } from '../../../shared/utils/email-normalization.js';
 import { IdentityMailer } from '../../alerts/index.js';

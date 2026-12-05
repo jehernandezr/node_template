@@ -2,10 +2,10 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 describe('entry points', () => {
-  const srcDir = join(__dirname, '..');
+  const entrypoints = join(__dirname, '..', 'entrypoints');
   const read = (file: string): string =>
-    readFileSync(join(srcDir, file), 'utf8');
-  const main = read('main.ts');
+    readFileSync(join(entrypoints, file), 'utf8');
+  const http = read('http.ts');
   const worker = read('worker.ts');
   const migrate = read('migrate.ts');
   const seed = read('seed.ts');
@@ -15,7 +15,7 @@ describe('entry points', () => {
   const instrumentation = read('instrumentation.ts');
 
   it.each([
-    ['main.ts', main],
+    ['http.ts', http],
     ['worker.ts', worker],
     ['migrate.ts', migrate],
     ['seed.ts', seed],
@@ -31,8 +31,8 @@ describe('entry points', () => {
   });
 
   it('serves HTTP with ServiceBootstrap.http and the HTTP setup', () => {
-    expect(main).toContain('ServiceBootstrap.http(');
-    expect(main).toContain('HttpApplicationSetup');
+    expect(http).toContain('ServiceBootstrap.http(');
+    expect(http).toContain('HttpApplicationSetup');
   });
 
   it('seeds the region tenants without running jobs or consuming queues', () => {

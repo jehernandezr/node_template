@@ -13,8 +13,8 @@ import {
   secret,
   serviceConfigSchema,
 } from '@platform/config';
-import { IdentityDefaults } from '../shared/constants/identity-defaults.constants.js';
-import { IdentityMailerKind } from './identity-mailer-kind.enum.js';
+import { IdentityDefaults } from './shared/constants/identity-defaults.constants.js';
+import { IdentityMailerKind } from './shared/enums/identity-mailer-kind.enum.js';
 
 /** Outside `local`, identity sends its email through notifications only (ADR 0046). */
 const MAILER = new EnvironmentAllowance<IdentityMailerKind>('IDENTITY_MAILER', {

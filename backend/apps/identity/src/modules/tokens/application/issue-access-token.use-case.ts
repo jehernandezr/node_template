@@ -9,7 +9,7 @@ import { Clock, IdGenerator, UseCase, DurationMs } from '@platform/kernel';
 import { AccessFacade } from '../../access/index.js';
 import { AccessTokenInput } from '../domain/access-token-input.js';
 import { SigningKeyProvider } from './signing-key-provider.js';
-import { IdentitySettings } from '../../../config/identity-settings.js';
+import { IdentitySettings } from '../../../identity.settings.js';
 
 /** Signed access token and when it expires. */
 export interface IssuedAccessToken {

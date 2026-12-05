@@ -8,7 +8,7 @@ import {
   type RegistrationResponseJSON,
 } from '@simplewebauthn/server';
 import { z } from 'zod';
-import { IdentitySettings } from '../../../config/identity-settings.js';
+import { IdentitySettings } from '../../../identity.settings.js';
 import type { Passkey } from '../domain/passkey.js';
 import {
   WebAuthnVerifier,

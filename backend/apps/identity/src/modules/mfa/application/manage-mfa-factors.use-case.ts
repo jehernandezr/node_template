@@ -7,7 +7,7 @@ import {
   type TotpEnrollment,
 } from '@contracts/identity';
 import { Clock, TransactionManager } from '@platform/kernel';
-import { IdentitySettings } from '../../../config/identity-settings.js';
+import { IdentitySettings } from '../../../identity.settings.js';
 import { SecretGenerator } from '../../../security/secret-generator.js';
 import { SecretHasher } from '../../../security/secret-hasher.js';
 import { IdentityError } from '../../../shared/errors/identity.error.js';

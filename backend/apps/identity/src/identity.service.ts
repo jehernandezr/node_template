@@ -9,12 +9,12 @@ import {
   SignedInternalHttp,
   type ServiceDefinition,
 } from '@platform/service';
-import { AppModule } from './app.module.js';
+import { IdentityServiceModule } from './identity-service.module.js';
 import { IDENTITY_CALLEES } from './shared/constants/identity-callees.constants.js';
 import {
   identityConfigSchema,
   type IdentityConfig,
-} from './config/identity.config.js';
+} from './identity.config.js';
 import { identityCatalogMigrations } from './database/catalog-migrations.js';
 import { identityShardMigrations } from './database/shard-migrations.js';
 import { IDENTITY_ERROR_CATALOGS } from './shared/constants/identity-error-catalogs.constants.js';
@@ -23,7 +23,7 @@ import { IDENTITY_ERROR_CATALOGS } from './shared/constants/identity-error-catal
 export const identityService: ServiceDefinition<IdentityConfig> = {
   name: identityContract.service,
   configSchema: identityConfigSchema,
-  rootModule: AppModule,
+  rootModule: IdentityServiceModule,
   contract: identityContract,
   peerContracts: [
     billingContract,

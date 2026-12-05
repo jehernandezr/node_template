@@ -1,4 +1,4 @@
-import { identityConfigSchema } from '../config/identity.config.js';
+import { identityConfigSchema } from '../identity.config.js';
 import { IdentityTestEnvironment } from './utils/index.js';
 
 describe('IdentityTestEnvironment', () => {

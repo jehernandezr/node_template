@@ -14,8 +14,8 @@ import {
   TenantMoveTargets,
   tenantMoveConfigSchema,
 } from '@platform/tenant-move';
-import { IdentitySettings } from '../../../../config/identity-settings.js';
-import { TenantMoveOptions } from '../../../../config/tenant-move-options.js';
+import { IdentitySettings } from '../../../../identity.settings.js';
+import { TenantMoveOptions } from '../tenant-move-options.js';
 import {
   RecordingParticipants,
   StaticAppConfig,

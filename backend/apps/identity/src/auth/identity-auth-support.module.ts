@@ -1,7 +1,7 @@
 import { Global, Module } from '@nestjs/common';
 import { AuthStateWriter } from '@platform/auth';
 import { ValkeyAuthStateWriter } from '@platform/adapters-valkey';
-import { IdentitySettings } from '../config/identity-settings.js';
+import { IdentitySettings } from '../identity.settings.js';
 import {
   ConfigSigningKeyProvider,
   SigningKeyJwksSource,

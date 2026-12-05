@@ -24,7 +24,7 @@ import {
   DurationMs,
 } from '@platform/kernel';
 import { MessageBus } from '@platform/messaging';
-import { IdentitySettings } from '../../../config/identity-settings.js';
+import { IdentitySettings } from '../../../identity.settings.js';
 import { SecretGenerator } from '../../../security/secret-generator.js';
 import { IdentityDefaults } from '../../../shared/constants/identity-defaults.constants.js';
 import { IdentityError } from '../../../shared/errors/identity.error.js';

@@ -1,6 +1,6 @@
 import { createHmac } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
-import { IdentitySettings } from '../../../config/identity-settings.js';
+import { IdentitySettings } from '../../../identity.settings.js';
 import { constantTimeEquals } from '../../../shared/utils/constant-time.js';
 import { ApiKeySecretHasher } from '../domain/api-key-store.js';
 

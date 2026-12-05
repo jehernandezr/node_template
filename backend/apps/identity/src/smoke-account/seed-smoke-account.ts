@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { RevocationReason } from '@contracts/identity';
 import { Clock, IdGenerator } from '@platform/kernel';
-import { IdentitySettings } from '../config/identity-settings.js';
+import { IdentitySettings } from '../identity.settings.js';
 import type { UserRef } from '../shared/types/user-ref.type.js';
 import { DevicesFacade } from '../modules/devices/index.js';
 import { MfaFacade } from '../modules/mfa/index.js';

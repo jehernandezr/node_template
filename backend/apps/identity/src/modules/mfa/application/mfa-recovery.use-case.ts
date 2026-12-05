@@ -14,7 +14,7 @@ import {
   TransactionManager,
   DurationMs,
 } from '@platform/kernel';
-import { IdentitySettings } from '../../../config/identity-settings.js';
+import { IdentitySettings } from '../../../identity.settings.js';
 import { SecretGenerator } from '../../../security/secret-generator.js';
 import { SecretHasher } from '../../../security/secret-hasher.js';
 import { IdentityDefaults } from '../../../shared/constants/identity-defaults.constants.js';

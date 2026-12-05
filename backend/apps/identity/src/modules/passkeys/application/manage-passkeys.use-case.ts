@@ -7,7 +7,7 @@ import type {
   RegisterPasskeyRequest,
 } from '@contracts/identity';
 import { Clock, IdGenerator, TransactionManager } from '@platform/kernel';
-import { IdentitySettings } from '../../../config/identity-settings.js';
+import { IdentitySettings } from '../../../identity.settings.js';
 import type { UserRef } from '../../../shared/types/user-ref.type.js';
 import { UsersFacade } from '../../users/index.js';
 import type { Passkey } from '../domain/passkey.js';

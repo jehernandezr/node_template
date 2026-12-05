@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { Clock, IdGenerator, TransactionManager } from '@platform/kernel';
 import { SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { MessageBus } from '@platform/messaging';
-import { IdentitySettings } from '../../config/identity-settings.js';
+import { IdentitySettings } from '../../identity.settings.js';
 import type { UserRef } from '../../shared/types/user-ref.type.js';
 import { AccessFacade } from '../../modules/access/index.js';
 import { PasswordsFacade } from '../../modules/passwords/index.js';

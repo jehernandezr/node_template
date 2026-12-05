@@ -11,7 +11,7 @@ import {
 } from '@contracts/identity';
 import { Clock, IdGenerator } from '@platform/kernel';
 import { RequestContextStore } from '@platform/observability';
-import { IdentitySettings } from '../../../config/identity-settings.js';
+import { IdentitySettings } from '../../../identity.settings.js';
 import { DeploymentRegion } from '../../../sign-in/deployment-region.js';
 import { PendingPurpose } from '../../../shared/enums/pending-purpose.enum.js';
 import { IdentityError } from '../../../shared/errors/identity.error.js';

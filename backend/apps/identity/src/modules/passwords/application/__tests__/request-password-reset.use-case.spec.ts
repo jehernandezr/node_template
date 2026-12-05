@@ -5,7 +5,7 @@ import {
   RecordingMessageBus,
   StaticAppConfig,
 } from '../../../../__tests__/utils/index.js';
-import { IdentitySettings } from '../../../../config/identity-settings.js';
+import { IdentitySettings } from '../../../../identity.settings.js';
 import { RequestPasswordReset } from '../request-password-reset.use-case.js';
 
 const DEFAULT_TENANT = '01941f29-7c00-7000-8000-0000000000d0';

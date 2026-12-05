@@ -1,6 +1,6 @@
 import { Global, Module } from '@nestjs/common';
 import { RandomSource } from '@platform/kernel';
-import { IdentitySettings } from '../config/identity-settings.js';
+import { IdentitySettings } from '../identity.settings.js';
 import { HmacSecretHasher } from './hmac-secret-hasher.js';
 import { SecretGenerator } from './secret-generator.js';
 import { SecretHasher } from './secret-hasher.js';

@@ -5,7 +5,7 @@ import type {
 } from '@contracts/identity';
 import { AuthStateWriter } from '@platform/auth';
 import { Clock, DurationMs } from '@platform/kernel';
-import { IdentitySettings } from '../../../config/identity-settings.js';
+import { IdentitySettings } from '../../../identity.settings.js';
 import { SessionRevoker } from './session-revoker.js';
 
 /**

@@ -2,9 +2,9 @@ import './instrumentation.js';
 import { telemetry } from './instrumentation.js';
 import { SchedulingMode } from '@platform/scheduling';
 import { ServiceBootstrap } from '@platform/service/nest';
-import { identityService } from './identity.service.js';
-import { SeedSmokeAccount } from './smoke-account/seed-smoke-account.js';
-import { SeedRegionTenants } from './modules/tenants/index.js';
+import { identityService } from '../identity.service.js';
+import { SeedSmokeAccount } from '../smoke-account/seed-smoke-account.js';
+import { SeedRegionTenants } from '../modules/tenants/index.js';
 
 /**
  * Seeds the region's fixed tenants and, when `IDENTITY_SMOKE_ACCOUNT` is set, the smoke account, without running

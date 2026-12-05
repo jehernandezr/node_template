@@ -2,7 +2,7 @@ import { RevocationScope } from '@contracts/identity';
 import { InMemoryAuthState } from '@platform/auth/test-utils';
 import { FixedClock } from '@platform/kernel/test-utils';
 import { StaticAppConfig } from '../../../../__tests__/utils/index.js';
-import { IdentitySettings } from '../../../../config/identity-settings.js';
+import { IdentitySettings } from '../../../../identity.settings.js';
 import { RevocationReplay } from '../revocation-replay.js';
 
 /** Shared auth state where an administrator suspends the user while the replay is in flight. */

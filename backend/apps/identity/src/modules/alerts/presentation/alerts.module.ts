@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { IdentitySettings } from '../../../config/identity-settings.js';
+import { IdentitySettings } from '../../../identity.settings.js';
 import { IdentityMailer } from '../domain/identity-mailer.js';
 import { SecurityAlerts } from '../domain/security-alerts.js';
 import { ConsoleIdentityMailer } from '../infrastructure/console-identity-mailer.js';

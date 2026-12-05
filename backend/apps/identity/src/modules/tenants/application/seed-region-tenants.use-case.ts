@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { TenantKind } from '@contracts/identity';
-import { IdentitySettings } from '../../../config/identity-settings.js';
+import { IdentitySettings } from '../../../identity.settings.js';
 import { FollowerDirectories } from '../domain/follower-directories.js';
 import { TenantPlacement } from '../domain/tenant-placement.js';
 import { ChangeTenantStatus } from './change-tenant-status.use-case.js';

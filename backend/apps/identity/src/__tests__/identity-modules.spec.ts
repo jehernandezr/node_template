@@ -5,7 +5,7 @@ import {
   GLOBAL_MODULE_METADATA,
   MODULE_METADATA,
 } from '@nestjs/common/constants.js';
-import { AppModule } from '../app.module.js';
+import { IdentityServiceModule } from '../identity-service.module.js';
 import { AlertsModule } from '../modules/alerts/presentation/alerts.module.js';
 
 /** A business module found in `modules/<name>/presentation/<file>.module.ts`. */
@@ -178,7 +178,7 @@ describe('identity business modules', () => {
 
   it('are not global: each one imports the modules whose facades it uses', async () => {
     const business = new Set(modules.map((module) => module.type));
-    const globals = (await ModuleImports.reachableFrom(AppModule))
+    const globals = (await ModuleImports.reachableFrom(IdentityServiceModule))
       .filter((module) => business.has(module.type) && module.global)
       .map((module) => module.type.name);
 

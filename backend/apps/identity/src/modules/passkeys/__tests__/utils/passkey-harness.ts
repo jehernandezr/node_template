@@ -17,7 +17,7 @@ import {
   type SoftwareAuthenticator,
   StaticAppConfig,
 } from '../../../../__tests__/utils/index.js';
-import { IdentitySettings } from '../../../../config/identity-settings.js';
+import { IdentitySettings } from '../../../../identity.settings.js';
 import { SecretGenerator } from '../../../../security/secret-generator.js';
 import type { PendingPurpose } from '../../../../shared/enums/pending-purpose.enum.js';
 import { DeploymentRegion } from '../../../../sign-in/deployment-region.js';

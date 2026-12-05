@@ -18,7 +18,7 @@ import {
 import { UnroutedShardScopes } from '@platform/persistence/test-utils';
 import { ShardingError, ShardingErrorCode } from '@platform/sharding';
 import { StaticAppConfig } from '../../../../__tests__/utils/index.js';
-import { IdentitySettings } from '../../../../config/identity-settings.js';
+import { IdentitySettings } from '../../../../identity.settings.js';
 import { HmacSecretHasher } from '../../../../security/hmac-secret-hasher.js';
 import { SecretGenerator } from '../../../../security/secret-generator.js';
 import { InMemoryTenantsFacade } from '../../../tenants/__tests__/utils/index.js';

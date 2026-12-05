@@ -1,4 +1,4 @@
-import { TenantMoveOptions } from '../../../config/tenant-move-options.js';
+import { TenantMoveOptions } from '../application/tenant-move-options.js';
 import { Module } from '@nestjs/common';
 import { IdentityTenantMoveOperations } from '@contracts/identity';
 import { ConfigModule } from '@platform/config/nest';

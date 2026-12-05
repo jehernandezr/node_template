@@ -1,7 +1,7 @@
 import { SignInStatus } from '@contracts/identity';
 import { ClientChannel, HttpExchange, type ClientInfo } from '@platform/http';
 import { StaticAppConfig } from '../../__tests__/utils/index.js';
-import { IdentitySettings } from '../../config/identity-settings.js';
+import { IdentitySettings } from '../../identity.settings.js';
 import { SessionDelivery } from '../session-delivery.js';
 import { SignInResponses } from '../../shared/utils/sign-in-responses.js';
 

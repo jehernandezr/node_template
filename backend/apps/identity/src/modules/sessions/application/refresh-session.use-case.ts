@@ -16,7 +16,7 @@ import { TenantsFacade } from '../../tenants/index.js';
 import { UsersFacade } from '../../users/index.js';
 import { GenerationMatch, Session } from '../domain/session.js';
 import { SessionRepository } from '../domain/session.repository.js';
-import { IdentitySettings } from '../../../config/identity-settings.js';
+import { IdentitySettings } from '../../../identity.settings.js';
 import { SessionToken } from '../domain/session-token.js';
 import { SessionRevoker } from './session-revoker.js';
 import { SessionTokenIssuer } from './session-token-issuer.js';

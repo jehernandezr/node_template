@@ -6,7 +6,7 @@ import {
   type TenantCreation,
 } from '@contracts/identity';
 import { IdGenerator } from '@platform/kernel';
-import { IdentitySettings } from '../../../config/identity-settings.js';
+import { IdentitySettings } from '../../../identity.settings.js';
 import { IdentityError } from '../../../shared/errors/identity.error.js';
 import type { UserRef } from '../../../shared/types/user-ref.type.js';
 import { IdentitySagas } from '../../sagas/index.js';

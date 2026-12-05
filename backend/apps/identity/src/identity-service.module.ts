@@ -68,4 +68,4 @@ import { UsersModule } from './modules/users/presentation/users.module.js';
     // generated:modules
   ],
 })
-export class AppModule {}
+export class IdentityServiceModule {}

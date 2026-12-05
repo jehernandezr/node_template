@@ -1,6 +1,6 @@
 import { createHmac } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
-import { IdentitySettings } from '../../../config/identity-settings.js';
+import { IdentitySettings } from '../../../identity.settings.js';
 import { EmailFingerprinter } from '../domain/email-fingerprinter.js';
 
 /** HMAC-SHA256 of the normalized email with `IDENTITY_EMAIL_PEPPER`: without the key, the hash does not reveal the email. */

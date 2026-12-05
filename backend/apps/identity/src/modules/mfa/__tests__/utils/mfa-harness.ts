@@ -15,7 +15,7 @@ import {
   InMemoryEphemeralStore,
   StaticAppConfig,
 } from '../../../../__tests__/utils/index.js';
-import { IdentitySettings } from '../../../../config/identity-settings.js';
+import { IdentitySettings } from '../../../../identity.settings.js';
 import { HmacSecretHasher } from '../../../../security/hmac-secret-hasher.js';
 import { SecretGenerator } from '../../../../security/secret-generator.js';
 import { PendingPurpose } from '../../../../shared/enums/pending-purpose.enum.js';
