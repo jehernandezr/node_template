@@ -137,11 +137,9 @@ new ContainerRuntime(process.env).describeIfAvailable(
       });
     });
 
-    it('fails without a tenant scope', async () => {
+    it('fails without a tenant in the context, a scope or a pin', async () => {
       await expect(
-        db.runAs(ShardedTestDatabase.TENANT_A, () =>
-          repository.countOnRead('0193f1c2-0000-7000-8000-0000000000e3'),
-        ),
+        repository.countOnRead('0193f1c2-0000-7000-8000-0000000000e3'),
       ).rejects.toMatchObject({ code: PersistenceErrorCode.TenantRequired });
     });
   },

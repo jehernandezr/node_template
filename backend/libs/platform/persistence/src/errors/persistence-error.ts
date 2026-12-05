@@ -17,6 +17,7 @@ export class PersistenceError extends PlatformError {
     [PersistenceErrorCode.InvalidConfig]: FailureKind.ProtocolViolation,
     [PersistenceErrorCode.TransactionRequired]: FailureKind.ProtocolViolation,
     [PersistenceErrorCode.TenantRequired]: FailureKind.ProtocolViolation,
+    [PersistenceErrorCode.UserRequired]: FailureKind.ProtocolViolation,
     [PersistenceErrorCode.TenantMismatch]: FailureKind.ProtocolViolation,
     [PersistenceErrorCode.CorruptRow]: FailureKind.Permanent,
     [PersistenceErrorCode.Contention]: FailureKind.Transient,

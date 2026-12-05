@@ -1,7 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { CatalogDataSource } from '@platform/persistence';
+import { CatalogDataSource, CatalogRepository } from '@platform/persistence';
 import { LessThan } from 'typeorm';
-import { CatalogTableRepository } from '../../../../shared/persistence/catalog-table-repository.js';
 import { LookupStatus } from '../../domain/lookup-status.enum.js';
 import { UserDirectory } from '../../domain/ports/user-directory.js';
 import type { UserLookup } from '../../domain/user-lookup.js';
@@ -10,7 +9,7 @@ import { IdentityLookupEntity } from './entities/identity-lookup.entity.js';
 /** `UserDirectory` over `identity_lookup` of the catalog. The email fingerprint is its primary key. */
 @Injectable()
 export class TypeOrmUserDirectory
-  extends CatalogTableRepository
+  extends CatalogRepository
   implements UserDirectory
 {
   constructor(catalog: CatalogDataSource) {

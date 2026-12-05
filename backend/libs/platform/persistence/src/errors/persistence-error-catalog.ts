@@ -25,6 +25,11 @@ export const persistenceErrorCatalog = defineErrorCatalog(
       false,
       'The operation requires a tenant in the context.',
     ),
+    [PersistenceErrorCode.UserRequired]: ErrorSpecs.internal(
+      400,
+      false,
+      'The operation on user data names no user.',
+    ),
     [PersistenceErrorCode.TenantMismatch]: ErrorSpecs.internal(
       403,
       false,
