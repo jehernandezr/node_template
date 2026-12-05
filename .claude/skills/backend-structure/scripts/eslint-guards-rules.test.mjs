@@ -38,6 +38,7 @@ class GuardRulesHarness {
               'guards/no-bare-interval': 'error',
               'guards/no-raw-query': 'error',
               'guards/no-local-duration': 'error',
+              'guards/no-shard-scope': 'error',
             },
           },
         ],
@@ -246,6 +247,8 @@ describe('eslint.baseline.json', () => {
   );
   const patterns = {
     'no-global-module': /@Global\(\)/,
+    'no-shard-scope':
+      /\b(ShardScopes?|inTenantShard|inUserShard|TenantContext)\b/,
     'no-new-collaborator':
       /new [A-Z][A-Za-z0-9]*(UseCase|Repository|Facade|Service|Job|Consumer|Controller|Store|Publisher|Gateway|Handler|Client|Relay|Dispatcher|Scheduler|Fence|Gate)\(/,
   };
@@ -262,6 +265,7 @@ describe('eslint.baseline.json', () => {
   it('does not grow past the count recorded when the rules were added', () => {
     assert.ok(baseline['no-global-module'].length <= 7);
     assert.ok(baseline['no-new-collaborator'].length <= 1);
+    assert.ok(baseline['no-shard-scope'].length <= 100);
   });
 });
 
@@ -428,6 +432,57 @@ describe('guards/no-local-duration', () => {
       harness.reported(
         'backend/libs/platform/kernel/src/time/duration-ms.ts',
         'const DAY_MS = 86_400_000;\n',
+      ),
+      [],
+    );
+  });
+});
+
+describe('guards/no-shard-scope', () => {
+  const USE_CASE =
+    'backend/apps/tasks/src/modules/tasks/application/use-cases/close-task.use-case.ts';
+
+  it('rejects a shard scope, its opener and the tenant context in a service', () => {
+    assert.deepEqual(
+      harness.reported(
+        USE_CASE,
+        "import { ShardScopes, ShardScope } from '@platform/persistence';\nimport { TenantContext } from '@platform/observability';\nexport class CloseTask {\n  constructor(private readonly shard: ShardScopes) {}\n  run(id: string) {\n    return this.shard.inTenantShard(id, () => this.shard.inUserShard(id, () => id));\n  }\n}\n",
+      ),
+      Array(6).fill('guards/no-shard-scope'),
+    );
+  });
+
+  it('reports an aliased import once, by the name it imports', () => {
+    assert.deepEqual(
+      harness.reported(
+        USE_CASE,
+        "import { ShardScopes as Scopes } from '@platform/persistence';\n",
+      ),
+      ['guards/no-shard-scope'],
+    );
+  });
+
+  it('accepts the platform libraries, the tests and the repository pins', () => {
+    const code =
+      "import { ShardScope } from '@platform/persistence';\nexport const scope: ShardScope | undefined = undefined;\n";
+    assert.deepEqual(
+      harness.reported(
+        'backend/libs/platform/persistence/src/shard-resolver.ts',
+        code,
+      ),
+      [],
+    );
+    assert.deepEqual(
+      harness.reported(
+        'backend/apps/tasks/src/modules/tasks/application/__tests__/close-task.use-case.spec.ts',
+        code,
+      ),
+      [],
+    );
+    assert.deepEqual(
+      harness.reported(
+        USE_CASE,
+        'export class CloseTask {\n  run(id: string) {\n    return this.tasks.forTenant(id).close(id);\n  }\n}\n',
       ),
       [],
     );

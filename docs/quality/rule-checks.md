@@ -312,6 +312,7 @@ Where the checks run:
 | `backend-persistence-typeorm.32` | Every query has a `ShardTarget`, a tenant or a user, which …                                                                                           | review only                                                                                                      |
 | `backend-persistence-typeorm.33` | Reads go to the replica except inside a transaction or when you need to …                                                                              | review only                                                                                                      |
 | `backend-persistence-typeorm.34` | A cross-shard query is explicit, with a concurrency limit and a possibly partial result.                                                               | review only                                                                                                      |
+| `backend-persistence-typeorm.35` | A use case never opens a shard: `ShardScopes`, `ShardScope`, `inTenantShard` …                                                                         | lint `guards/no-shard-scope` (the files still to migrate are in `backend/eslint.baseline.json`)                  |
 
 ## backend-security
 

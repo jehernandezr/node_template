@@ -62,6 +62,7 @@ Example in `references/examples.md`, section "Repositories and mappers".
 - Every query has a `ShardTarget`, a tenant or a user, which the repository base derives: the context tenant, a `forTenant` pin or a `forUser` pin. There is never a default shard: without a target it fails with a coded `PlatformError`, and an anonymous flow names the configured default tenant. <!-- id: backend-persistence-typeorm.32 -->
 - Reads go to the replica except inside a transaction or when you need to read what was just committed (`readPrimary`). <!-- id: backend-persistence-typeorm.33 -->
 - A cross-shard query is explicit, with a concurrency limit and a possibly partial result. <!-- id: backend-persistence-typeorm.34 -->
+- A use case never opens a shard: `ShardScopes`, `ShardScope`, `inTenantShard`, `inUserShard` and `TenantContext` belong to `backend/libs/platform`. The entry sets the tenant (HTTP, message delivery, internal call, saga), a job runs its per-tenant items with `TenantFanOut.each`, and another tenant or a user goes through `forTenant` or `forUser` on the port. The files that still open one are listed in `backend/eslint.baseline.json`, which only shrinks. <!-- id: backend-persistence-typeorm.35 -->
 
 ## Before integrating
 
