@@ -8,6 +8,7 @@ import {
   SuspendTenantCall,
   ReactivateTenantCall,
   ActivateTenantCall,
+  DeactivateTenantCall,
   type CreateTenantInput,
   type SuspendTenantInput,
   type TenantCallResult,
@@ -17,7 +18,7 @@ import {
 import { ChangeTenantStatusUseCase } from '../application/change-tenant-status.use-case.ts';
 import { ProvisionTenantUseCase } from '../application/provision-tenant.use-case.ts';
 
-/** Internal calls the tenant sagas call to create, discard, suspend, reactivate and activate tenants. */
+/** Internal calls the tenant sagas call to create, discard, suspend, reactivate, activate and deactivate tenants. */
 @Injectable()
 export class TenantsInternalHandler {
   constructor(
@@ -95,6 +96,22 @@ export class TenantsInternalHandler {
   ): Promise<HandlerResult<TenantCallResult>> {
     return {
       outcome: CallOutcome.success(await this.status.activate(input.tenantId)),
+    };
+  }
+
+  /**
+   * Internal call that returns an active tenant to provisioning, the compensation of activating it.
+   * @param input Tenant to deactivate.
+   * @returns The outcome.
+   */
+  @InternalHandler(DeactivateTenantCall)
+  async deactivateTenant(
+    input: TenantRefInput,
+  ): Promise<HandlerResult<TenantCallResult>> {
+    return {
+      outcome: CallOutcome.success(
+        await this.status.deactivate(input.tenantId),
+      ),
     };
   }
 }

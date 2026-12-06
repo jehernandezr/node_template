@@ -63,6 +63,14 @@ export abstract class InboxRepository {
   abstract markAllRead(userId: string, at: Date): Promise<void>;
 
   /**
+   * Deletes one notification of a user; deleting it again does nothing.
+   * @param userId Owner of the inbox.
+   * @param notificationId Notification to delete.
+   * @returns `true` when the inbox still held it.
+   */
+  abstract remove(userId: string, notificationId: string): Promise<boolean>;
+
+  /**
    * Deletes the inbox of a user.
    * @param userId User to erase.
    * @returns How many notifications were deleted.

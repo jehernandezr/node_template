@@ -222,6 +222,7 @@ enum NotificationsRoute {
 enum NotificationsCall {
   sendMessage('notifications.messages.send.v1'),
   notifyUser('notifications.users.notify.v1'),
+  withdrawNotification('notifications.users.withdraw-notification.v1'),
   eraseUserData('notifications.user-data.erase.v1'),
   restoreUserData('notifications.user-data.restore.v1'),
   tenantMoveSync('notifications.tenant-move.sync.v1'),

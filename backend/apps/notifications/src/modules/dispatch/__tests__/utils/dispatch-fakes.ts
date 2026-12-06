@@ -69,6 +69,18 @@ export class InMemoryInbox extends InboxFacade {
       .length;
   }
 
+  override async withdraw(
+    user: UserRef,
+    notificationId: string,
+  ): Promise<boolean> {
+    const held = this.stored.get(notificationId);
+    if (held?.userId !== user.userId) {
+      return false;
+    }
+    this.stored.delete(notificationId);
+    return true;
+  }
+
   override async erase(user: UserRef): Promise<number> {
     const mine = [...this.stored.values()].filter(
       (n) => n.userId === user.userId,

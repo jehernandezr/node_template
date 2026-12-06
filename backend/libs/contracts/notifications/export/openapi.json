@@ -521,6 +521,31 @@
         "required": ["notificationId", "channels"],
         "description": "Channels through which a notification was sent."
       },
+      "WithdrawNotificationInput": {
+        "type": "object",
+        "properties": {
+          "notificationId": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          },
+          "user": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/UserRef"
+          }
+        },
+        "required": ["notificationId", "user"],
+        "additionalProperties": false,
+        "description": "Notification to withdraw from a user's inbox."
+      },
+      "WithdrawNotificationResult": {
+        "type": "object",
+        "properties": {
+          "notificationId": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          },
+          "withdrawn": { "type": "boolean" }
+        },
+        "required": ["notificationId", "withdrawn"],
+        "description": "Whether the notification was still in the inbox."
+      },
       "EraseNotificationsUserInput": {
         "type": "object",
         "properties": {

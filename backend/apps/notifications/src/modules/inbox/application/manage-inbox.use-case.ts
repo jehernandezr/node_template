@@ -90,6 +90,10 @@ export class ManageInboxUseCase extends InboxFacade {
     await this.realtime.unreadCount(user, 0);
   }
 
+  override withdraw(user: UserRef, notificationId: string): Promise<boolean> {
+    return this.inbox.forUser(user).remove(user.userId, notificationId);
+  }
+
   override erase(user: UserRef): Promise<number> {
     return this.inbox.forUser(user).erase(user.userId);
   }

@@ -93,6 +93,15 @@ export class Tenant {
   }
 
   /**
+   * Returns an active tenant to provisioning, the reversal of `activate`.
+   * Returns `false` if it was not active.
+   * @returns Whether it changed.
+   */
+  deactivate(): boolean {
+    return this.move(TenantLifecycle.Active, TenantLifecycle.Provisioning);
+  }
+
+  /**
    * Suspends the tenant.
    * Returns `false` if it was not active: the operation is idempotent.
    * @returns Whether it changed.

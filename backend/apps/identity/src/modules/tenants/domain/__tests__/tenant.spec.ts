@@ -26,6 +26,25 @@ describe('Tenant', () => {
     expect(tenant.canBeDiscarded()).toBe(false);
   });
 
+  it('returns an active tenant to provisioning so it can be discarded', () => {
+    const tenant = aTenant();
+    tenant.activate();
+
+    expect(tenant.deactivate()).toBe(true);
+    expect(tenant.deactivate()).toBe(false);
+    expect(tenant.snapshot().status).toBe(TenantLifecycle.Provisioning);
+    expect(tenant.canBeDiscarded()).toBe(true);
+  });
+
+  it('does not deactivate a suspended tenant', () => {
+    const tenant = aTenant();
+    tenant.activate();
+    tenant.suspend();
+
+    expect(tenant.deactivate()).toBe(false);
+    expect(tenant.snapshot().status).toBe(TenantLifecycle.Suspended);
+  });
+
   describe('plan features', () => {
     const EARLIER = new Date('2026-11-20T10:00:00.000Z');
     const LATER = new Date('2026-11-20T11:00:00.000Z');

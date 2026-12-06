@@ -102,6 +102,13 @@ export class TypeOrmInboxRepository
     );
   }
 
+  async remove(userId: string, notificationId: string): Promise<boolean> {
+    const result = await this.write((manager) =>
+      manager.delete(NotificationEntity, { id: notificationId, userId }),
+    );
+    return (result.affected ?? 0) > 0;
+  }
+
   async erase(userId: string): Promise<number> {
     const result = await this.write((manager) =>
       manager.delete(NotificationEntity, { userId }),

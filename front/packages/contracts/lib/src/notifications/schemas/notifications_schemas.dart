@@ -1636,6 +1636,186 @@ extension NotifyUserResultValidation on NotifyUserResult {
   List<FieldError> validate() => NotifyUserResultSchema.validate(toJson());
 }
 
+/// Validator for [WithdrawNotificationInput] generated from the contract JSON Schema.
+///
+/// Returns the same codes and field paths as the server.
+abstract final class WithdrawNotificationInputSchema {
+  /// Errors in [json], or an empty list if it matches the contract.
+  static List<FieldError> validate(Object? json, {String path = ''}) {
+    final errors = <FieldError>[];
+    check(json, path, errors);
+    return errors;
+  }
+
+  /// Errors in [json] received from the server (response or message).
+  ///
+  /// Like [validate], but accepts enum values this client does not
+  /// know inside a list (for example a new permission):
+  /// `fromJson` drops them instead of failing.
+  static List<FieldError> validateIncoming(Object? json, {String path = ''}) {
+    final errors = <FieldError>[];
+    check(json, path, errors, acceptUnknownEnums: true);
+    return errors;
+  }
+
+  /// Adds the errors in [json] under [path] to [errors].
+  ///
+  /// With [acceptUnknownEnums], an unknown enum value inside
+  /// a list is not an error.
+  static void check(
+    Object? json,
+    String path,
+    List<FieldError> errors, {
+    bool acceptUnknownEnums = false,
+  }) {
+    if (json is! Map<String, Object?>) {
+      addFieldError(errors, path, PlatformErrorCode.validationInvalidType.code);
+      return;
+    }
+    if (json.containsKey('notificationId')) {
+      final value50 = json['notificationId'];
+      if (value50 is! String) {
+        addFieldError(
+          errors,
+          joinPath(path, 'notificationId'),
+          PlatformErrorCode.validationInvalidType.code,
+        );
+      } else {
+        if (!_pattern0.hasMatch(value50)) {
+          addFieldError(
+            errors,
+            joinPath(path, 'notificationId'),
+            PlatformErrorCode.validationInvalidFormat.code,
+          );
+        }
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'notificationId'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+    if (json.containsKey('user')) {
+      final value51 = json['user'];
+      UserRefSchema.check(
+        value51,
+        joinPath(path, 'user'),
+        errors,
+        acceptUnknownEnums: acceptUnknownEnums,
+      );
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'user'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+    for (final key in json.keys) {
+      if (!const <String>{'notificationId', 'user'}.contains(key)) {
+        addFieldError(
+          errors,
+          joinPath(path, key),
+          PlatformErrorCode.validationUnknownField.code,
+        );
+      }
+    }
+  }
+}
+
+/// Validation of [WithdrawNotificationInput] against its contract.
+extension WithdrawNotificationInputValidation on WithdrawNotificationInput {
+  /// Errors in this object, or an empty list if it matches the contract.
+  List<FieldError> validate() =>
+      WithdrawNotificationInputSchema.validate(toJson());
+}
+
+/// Validator for [WithdrawNotificationResult] generated from the contract JSON Schema.
+///
+/// Returns the same codes and field paths as the server.
+abstract final class WithdrawNotificationResultSchema {
+  /// Errors in [json], or an empty list if it matches the contract.
+  static List<FieldError> validate(Object? json, {String path = ''}) {
+    final errors = <FieldError>[];
+    check(json, path, errors);
+    return errors;
+  }
+
+  /// Errors in [json] received from the server (response or message).
+  ///
+  /// Like [validate], but accepts enum values this client does not
+  /// know inside a list (for example a new permission):
+  /// `fromJson` drops them instead of failing.
+  static List<FieldError> validateIncoming(Object? json, {String path = ''}) {
+    final errors = <FieldError>[];
+    check(json, path, errors, acceptUnknownEnums: true);
+    return errors;
+  }
+
+  /// Adds the errors in [json] under [path] to [errors].
+  ///
+  /// With [acceptUnknownEnums], an unknown enum value inside
+  /// a list is not an error.
+  static void check(
+    Object? json,
+    String path,
+    List<FieldError> errors, {
+    bool acceptUnknownEnums = false,
+  }) {
+    if (json is! Map<String, Object?>) {
+      addFieldError(errors, path, PlatformErrorCode.validationInvalidType.code);
+      return;
+    }
+    if (json.containsKey('notificationId')) {
+      final value52 = json['notificationId'];
+      if (value52 is! String) {
+        addFieldError(
+          errors,
+          joinPath(path, 'notificationId'),
+          PlatformErrorCode.validationInvalidType.code,
+        );
+      } else {
+        if (!_pattern0.hasMatch(value52)) {
+          addFieldError(
+            errors,
+            joinPath(path, 'notificationId'),
+            PlatformErrorCode.validationInvalidFormat.code,
+          );
+        }
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'notificationId'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+    if (json.containsKey('withdrawn')) {
+      final value53 = json['withdrawn'];
+      if (value53 is! bool) {
+        addFieldError(
+          errors,
+          joinPath(path, 'withdrawn'),
+          PlatformErrorCode.validationInvalidType.code,
+        );
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'withdrawn'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+  }
+}
+
+/// Validation of [WithdrawNotificationResult] against its contract.
+extension WithdrawNotificationResultValidation on WithdrawNotificationResult {
+  /// Errors in this object, or an empty list if it matches the contract.
+  List<FieldError> validate() =>
+      WithdrawNotificationResultSchema.validate(toJson());
+}
+
 /// Validator for [EraseNotificationsUserInput] generated from the contract JSON Schema.
 ///
 /// Returns the same codes and field paths as the server.
@@ -1673,9 +1853,9 @@ abstract final class EraseNotificationsUserInputSchema {
       return;
     }
     if (json.containsKey('user')) {
-      final value50 = json['user'];
+      final value54 = json['user'];
       UserRefSchema.check(
-        value50,
+        value54,
         joinPath(path, 'user'),
         errors,
         acceptUnknownEnums: acceptUnknownEnums,
@@ -1743,15 +1923,15 @@ abstract final class EraseNotificationsUserResultSchema {
       return;
     }
     if (json.containsKey('userId')) {
-      final value51 = json['userId'];
-      if (value51 is! String) {
+      final value55 = json['userId'];
+      if (value55 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'userId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value51)) {
+        if (!_pattern0.hasMatch(value55)) {
           addFieldError(
             errors,
             joinPath(path, 'userId'),
@@ -1767,15 +1947,15 @@ abstract final class EraseNotificationsUserResultSchema {
       );
     }
     if (json.containsKey('erasedAt')) {
-      final value52 = json['erasedAt'];
-      if (value52 is! String) {
+      final value56 = json['erasedAt'];
+      if (value56 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'erasedAt'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern1.hasMatch(value52)) {
+        if (!_pattern1.hasMatch(value56)) {
           addFieldError(
             errors,
             joinPath(path, 'erasedAt'),
@@ -1838,9 +2018,9 @@ abstract final class RestoreNotificationsUserInputSchema {
       return;
     }
     if (json.containsKey('user')) {
-      final value53 = json['user'];
+      final value57 = json['user'];
       UserRefSchema.check(
-        value53,
+        value57,
         joinPath(path, 'user'),
         errors,
         acceptUnknownEnums: acceptUnknownEnums,
@@ -1909,15 +2089,15 @@ abstract final class RestoreNotificationsUserResultSchema {
       return;
     }
     if (json.containsKey('userId')) {
-      final value54 = json['userId'];
-      if (value54 is! String) {
+      final value58 = json['userId'];
+      if (value58 is! String) {
         addFieldError(
           errors,
           joinPath(path, 'userId'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (!_pattern0.hasMatch(value54)) {
+        if (!_pattern0.hasMatch(value58)) {
           addFieldError(
             errors,
             joinPath(path, 'userId'),
@@ -1933,8 +2113,8 @@ abstract final class RestoreNotificationsUserResultSchema {
       );
     }
     if (json.containsKey('restored')) {
-      final value55 = json['restored'];
-      if (value55 is! bool) {
+      final value59 = json['restored'];
+      if (value59 is! bool) {
         addFieldError(
           errors,
           joinPath(path, 'restored'),

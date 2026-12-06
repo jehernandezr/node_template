@@ -10,6 +10,8 @@ import {
   RestoreNotificationsUserResultSchema,
   NotifyUserInputSchema,
   NotifyUserResultSchema,
+  WithdrawNotificationInputSchema,
+  WithdrawNotificationResultSchema,
   SendEmailInputSchema,
   SendEmailResultSchema,
 } from '../schemas/notification.schema.ts';
@@ -36,20 +38,36 @@ export const SendEmailCall = defineCall({
 });
 
 /**
- * Delivers a notification to a user through their channels. Runs after the
- * saga pivot and is retried with the same `notificationId`.
+ * Delivers a notification to a user through their channels, retried with the same `notificationId`.
+ * `WithdrawNotificationCall` undoes it.
  */
 export const NotifyUserCall = defineCall({
   id: NotificationsCall.NotifyUser,
   input: NotifyUserInputSchema,
   output: NotifyUserResultSchema,
   idempotent: true,
-  compensatedBy: Compensation.None,
-  compensationReason:
-    'A delivered notification is not withdrawn; the step runs after the saga pivot and is retried with the same notificationId.',
+  compensatedBy: NotificationsCall.WithdrawNotification,
   errors: [],
   timeoutMs: 6_000,
   description: 'Delivers a notification to a user through their channels.',
+});
+
+/**
+ * Undoes `NotifyUserCall`: the notification leaves the inbox and its deliveries that have not gone out are withdrawn.
+ * An email or push already sent cannot be taken back.
+ */
+export const WithdrawNotificationCall = defineCall({
+  id: NotificationsCall.WithdrawNotification,
+  input: WithdrawNotificationInputSchema,
+  output: WithdrawNotificationResultSchema,
+  idempotent: true,
+  compensatedBy: Compensation.None,
+  compensationReason:
+    'Only runs as the compensation of the notification: it undoes it and there is nothing left to undo.',
+  errors: [],
+  timeoutMs: 6_000,
+  description:
+    'Withdraws a notification from the inbox and its deliveries that have not gone out.',
 });
 
 /**

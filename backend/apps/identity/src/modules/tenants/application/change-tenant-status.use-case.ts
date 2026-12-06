@@ -16,7 +16,7 @@ import { TenantRepository } from '../ports/tenant.repository.ts';
 import type { Tenant } from '../domain/tenant.ts';
 
 /**
- * Activates, suspends, reactivates and discards tenants. Suspending writes `auth:epoch:tenant:{id}` with
+ * Activates, deactivates, suspends, reactivates and discards tenants. Suspending writes `auth:epoch:tenant:{id}` with
  * `suspended`, so every service rejects the tokens of the tenant without asking identity.
  */
 @Injectable()
@@ -40,6 +40,20 @@ export class ChangeTenantStatusUseCase {
   activate(tenantId: string): Promise<TenantCallResult> {
     return this.change(tenantId, async (tenant) => {
       if (tenant.activate()) {
+        await this.tenants.forTenant(tenantId).update(tenant);
+      }
+    });
+  }
+
+  /**
+   * Returns an active tenant to provisioning, the reversal of `activate`.
+   * @param tenantId Tenant.
+   * @returns Its resulting status.
+   * @throws IdentityError `IDENTITY.TENANT.NOT_FOUND` if it does not exist.
+   */
+  deactivate(tenantId: string): Promise<TenantCallResult> {
+    return this.change(tenantId, async (tenant) => {
+      if (tenant.deactivate()) {
         await this.tenants.forTenant(tenantId).update(tenant);
       }
     });

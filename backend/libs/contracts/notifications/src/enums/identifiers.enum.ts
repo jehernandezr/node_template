@@ -23,6 +23,7 @@ export enum NotificationsRoute {
 export enum NotificationsCall {
   SendMessage = 'notifications.messages.send.v1',
   NotifyUser = 'notifications.users.notify.v1',
+  WithdrawNotification = 'notifications.users.withdraw-notification.v1',
   EraseUserData = 'notifications.user-data.erase.v1',
   RestoreUserData = 'notifications.user-data.restore.v1',
   TenantMoveSync = 'notifications.tenant-move.sync.v1',

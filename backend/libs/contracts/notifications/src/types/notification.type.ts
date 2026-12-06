@@ -80,6 +80,19 @@ export interface NotifyUserResult {
   channels: NotificationChannel[];
 }
 
+/** Input of the call that withdraws a notification from a user's inbox. */
+export interface WithdrawNotificationInput {
+  notificationId: string;
+  user: UserRef;
+}
+
+/** Result of withdrawing a notification. */
+export interface WithdrawNotificationResult {
+  notificationId: string;
+  /** Whether the inbox still held it; `false` when it was withdrawn before or never stored. */
+  withdrawn: boolean;
+}
+
 /** Input of the call that deletes a user's notification data. */
 export interface EraseNotificationsUserInput {
   user: UserRef;
