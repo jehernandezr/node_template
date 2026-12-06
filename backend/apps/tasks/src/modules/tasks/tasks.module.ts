@@ -20,6 +20,7 @@ import { TypeOrmTaskRepository } from './adapters/persistence/typeorm-task.repos
 import { TasksController } from './handlers/tasks.controller.js';
 import { TasksSettings } from '../../tasks.settings.js';
 import { EraseUserFromTasksUseCase } from './application/use-cases/erase-user-from-tasks.use-case.js';
+import { RestoreUserInTasksUseCase } from './application/use-cases/restore-user-in-tasks.use-case.js';
 import { PurgeDeletedTasksUseCase } from './application/use-cases/purge-deleted-tasks.use-case.js';
 import { TasksInternalHandler } from './handlers/tasks.internal.js';
 import { taskModuleShardMigrations } from './adapters/persistence/migrations/index.js';
@@ -53,6 +54,7 @@ import { TasksTenantMoveManifest } from './adapters/persistence/tasks-tenant-mov
     ListTaskChangesUseCase,
     PurgeDeletedTasksJob,
     EraseUserFromTasksUseCase,
+    RestoreUserInTasksUseCase,
     PurgeDeletedTasksUseCase,
     TasksInternalHandler,
   ],

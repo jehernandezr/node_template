@@ -18,6 +18,7 @@ export enum TasksRoute {
 export enum TasksCall {
   ListChanges = 'tasks.tasks.list-changes.v1',
   EraseUserData = 'tasks.user-data.erase.v1',
+  RestoreUserData = 'tasks.user-data.restore.v1',
   TenantMoveSync = 'tasks.tenant-move.sync.v1',
   TenantMoveFinalize = 'tasks.tenant-move.finalize.v1',
   TenantMoveAbort = 'tasks.tenant-move.abort.v1',

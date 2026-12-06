@@ -14,6 +14,9 @@ import type {
   DeleteTaskRequest,
   EraseTasksUserInput,
   EraseTasksUserResult,
+  ErasedTaskAuthorship,
+  RestoreTasksUserInput,
+  RestoreTasksUserResult,
   GetTaskRequest,
   ListTaskChangesInput,
   ListTasksRequest,
@@ -114,8 +117,37 @@ export const EraseTasksUserInputSchema = z
     'User whose data is anonymized in the tasks.',
   ) satisfies z.ZodType<EraseTasksUserInput>;
 
+export const ErasedTaskAuthorshipSchema = z
+  .object({
+    tenantId: IdSchema,
+    createdTaskIds: z.array(IdSchema),
+    updatedTaskIds: z.array(IdSchema),
+  })
+  .describe(
+    'Tasks of one tenant where the erased user was the author or the last editor.',
+  ) satisfies z.ZodType<ErasedTaskAuthorship>;
+
 export const EraseTasksUserResultSchema = z
+  .object({
+    userId: IdSchema,
+    affectedRows: z.int().min(0),
+    erased: z.array(ErasedTaskAuthorshipSchema),
+  })
+  .describe(
+    'Task rows anonymized for a user, with the ids the restore needs.',
+  ) satisfies z.ZodType<EraseTasksUserResult>;
+
+export const RestoreTasksUserInputSchema = z
+  .strictObject({
+    user: UserRefSchema,
+    erased: z.array(ErasedTaskAuthorshipSchema),
+  })
+  .describe(
+    'User to give back the authorship that an erase replaced, with the tasks it replaced.',
+  ) satisfies z.ZodType<RestoreTasksUserInput>;
+
+export const RestoreTasksUserResultSchema = z
   .object({ userId: IdSchema, affectedRows: z.int().min(0) })
   .describe(
-    'Task rows anonymized for a user.',
-  ) satisfies z.ZodType<EraseTasksUserResult>;
+    'Task rows given back to a user.',
+  ) satisfies z.ZodType<RestoreTasksUserResult>;

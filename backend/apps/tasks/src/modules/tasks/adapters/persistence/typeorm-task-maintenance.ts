@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import type { UserRef } from '@contracts/platform';
+import type { ErasedTaskAuthorship } from '@contracts/tasks';
 import {
   AcrossShards,
   TenantMaintenanceSession,
@@ -38,13 +39,29 @@ export class TypeOrmTaskMaintenance extends TaskMaintenance {
     return TypeOrmTaskMaintenance.total(outcome);
   }
 
-  /** A single statement per shard: each task counts once even if the user both created and edited it. */
+  /** Per shard, reads the tasks the user authored or last edited and replaces the user in them, in one transaction. */
   override async replaceAuthor(
     userId: string,
     replacement: UserRef,
-  ): Promise<number> {
+  ): Promise<ErasedTaskAuthorship[]> {
     const outcome = await this.inEveryShard(async (manager) => {
-      const result = await manager
+      const rows = await manager
+        .createQueryBuilder(TaskEntity, 'task')
+        .select([
+          'task.id',
+          'task.tenantId',
+          'task.createdBy',
+          'task.updatedBy',
+        ])
+        .where('(task.createdBy = :userId OR task.updatedBy = :userId)', {
+          userId,
+        })
+        .andWhere(TenantWriteFence.unfenced('"task"."tenant_id"'))
+        .getMany();
+      if (rows.length === 0) {
+        return [];
+      }
+      await manager
         .createQueryBuilder()
         .update(TaskEntity)
         .set({
@@ -55,26 +72,104 @@ export class TypeOrmTaskMaintenance extends TaskMaintenance {
           updatedBy: () =>
             `CASE WHEN "updated_by" = :userId THEN :replacement ELSE "updated_by" END`,
         })
-        .where('("created_by" = :userId OR "updated_by" = :userId)')
-        .andWhere(TenantWriteFence.unfenced('"tasks"."tenant_id"'))
+        .whereInIds(rows.map((row) => row.id))
         .setParameters({
           userId,
           replacement: replacement.userId,
           homeTenantId: replacement.homeTenantId,
         })
         .execute();
-      return result.affected ?? 0;
+      return rows;
     });
     TenantMaintenanceSession.requireEveryShard(outcome);
-    return TypeOrmTaskMaintenance.total(outcome);
+    return TypeOrmTaskMaintenance.byTenant(
+      outcome.results.flatMap((result) => result.value),
+      userId,
+    );
   }
 
-  private inEveryShard(
-    fn: (manager: EntityManager) => Promise<number>,
-  ): Promise<AcrossShardsResult<number>> {
+  /** Per shard, puts the user back in the reported tasks whose author or editor is still the replacement. */
+  override async restoreAuthor(
+    user: UserRef,
+    replacement: UserRef,
+    erased: readonly ErasedTaskAuthorship[],
+  ): Promise<number> {
+    const created = erased.flatMap((entry) => entry.createdTaskIds);
+    const updated = erased.flatMap((entry) => entry.updatedTaskIds);
+    if (created.length === 0 && updated.length === 0) {
+      return 0;
+    }
+    const outcome = await this.inEveryShard(async (manager) => {
+      const restore = async (
+        ids: readonly string[],
+        column: 'createdBy' | 'updatedBy',
+      ): Promise<number> => {
+        if (ids.length === 0) {
+          return 0;
+        }
+        const result = await manager
+          .createQueryBuilder()
+          .update(TaskEntity)
+          .set(
+            column === 'createdBy'
+              ? {
+                  createdBy: user.userId,
+                  createdByHomeTenantId: user.homeTenantId,
+                }
+              : { updatedBy: user.userId },
+          )
+          .whereInIds([...ids])
+          .andWhere(
+            column === 'createdBy'
+              ? '"created_by" = :replacement'
+              : '"updated_by" = :replacement',
+            { replacement: replacement.userId },
+          )
+          .andWhere(TenantWriteFence.unfenced('"tasks"."tenant_id"'))
+          .execute();
+        return result.affected ?? 0;
+      };
+      return (
+        (await restore(created, 'createdBy')) +
+        (await restore(updated, 'updatedBy'))
+      );
+    });
+    TenantMaintenanceSession.requireEveryShard(outcome);
+    return outcome.results.reduce((total, result) => total + result.value, 0);
+  }
+
+  private inEveryShard<T>(
+    fn: (manager: EntityManager) => Promise<T>,
+  ): Promise<AcrossShardsResult<T>> {
     return this.shards.run((connection) =>
       this.maintenance.run(connection.dataSource.manager, fn),
     );
+  }
+
+  /** Groups the changed rows by tenant, split into the tasks the user authored and the ones it last edited. */
+  private static byTenant(
+    rows: readonly Pick<
+      TaskEntity,
+      'id' | 'tenantId' | 'createdBy' | 'updatedBy'
+    >[],
+    userId: string,
+  ): ErasedTaskAuthorship[] {
+    const tenants = new Map<string, ErasedTaskAuthorship>();
+    for (const row of rows) {
+      const entry = tenants.get(row.tenantId) ?? {
+        tenantId: row.tenantId,
+        createdTaskIds: [],
+        updatedTaskIds: [],
+      };
+      if (row.createdBy === userId) {
+        entry.createdTaskIds.push(row.id);
+      }
+      if (row.updatedBy === userId) {
+        entry.updatedTaskIds.push(row.id);
+      }
+      tenants.set(row.tenantId, entry);
+    }
+    return [...tenants.values()];
   }
 
   private static total(outcome: AcrossShardsResult<number>): number {

@@ -1,5 +1,7 @@
 import {
   EraseTasksUserDataCall,
+  EraseTasksUserResultSchema,
+  RestoreTasksUserDataCall,
   TasksErrorCode,
   TasksEvent,
   TasksTenantDirectoryCalls,
@@ -171,7 +173,22 @@ new ContainerRuntime(process.env).describeIfAvailable(
 
       expect(first).toEqual({
         kind: CallOutcomeKind.Success,
-        value: { userId: erased, affectedRows: 2 },
+        value: {
+          userId: erased,
+          affectedRows: 2,
+          erased: expect.arrayContaining([
+            {
+              tenantId: TasksTestApp.TENANT_A,
+              createdTaskIds: [inA.id],
+              updatedTaskIds: [inA.id],
+            },
+            {
+              tenantId: TasksTestApp.TENANT_B,
+              createdTaskIds: [inB.id],
+              updatedTaskIds: [inB.id],
+            },
+          ]),
+        },
       });
       expect(again).toMatchObject({ value: { affectedRows: 0 } });
       const client = await app.clientOf({
@@ -187,6 +204,53 @@ new ContainerRuntime(process.env).describeIfAvailable(
           `SELECT created_by FROM tasks WHERE id = '${inB.id}'`,
         ),
       ).resolves.toEqual([{ created_by: TasksDefaults.erasedAuthor.userId }]);
+    });
+
+    it('restores the authorship an erase replaced, in every tenant, and repeats without changing anything else', async () => {
+      const restored = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9b0a';
+      const user = { userId: restored, homeTenantId: TasksTestApp.TENANT_A };
+      const inA = await createIn(TasksTestApp.TENANT_A, restored, 'Kept in A');
+      const inB = await createIn(TasksTestApp.TENANT_B, restored, 'Kept in B');
+      const erase = await app
+        .internal()
+        .invoke(EraseTasksUserDataCall, { user });
+      const { erased } = EraseTasksUserResultSchema.parse(
+        erase.kind === CallOutcomeKind.Success ? erase.value : undefined,
+      );
+
+      const first = await app.internal().invoke(RestoreTasksUserDataCall, {
+        user,
+        erased,
+      });
+      const again = await app.internal().invoke(RestoreTasksUserDataCall, {
+        user,
+        erased,
+      });
+
+      expect(first).toEqual({
+        kind: CallOutcomeKind.Success,
+        value: { userId: restored, affectedRows: 4 },
+      });
+      expect(again).toMatchObject({ value: { affectedRows: 0 } });
+      await expect(
+        shardRows(
+          shardB,
+          `SELECT created_by, updated_by, created_by_home_tenant_id FROM tasks WHERE id = '${inB.id}'`,
+        ),
+      ).resolves.toEqual([
+        {
+          created_by: restored,
+          updated_by: restored,
+          created_by_home_tenant_id: TasksTestApp.TENANT_A,
+        },
+      ]);
+      const client = await app.clientOf({
+        userId: ANA,
+        tenantId: TasksTestApp.TENANT_A,
+      });
+      expect((await client.get(`/v1/tasks/${inA.id}`)).body).toMatchObject({
+        createdBy: user,
+      });
     });
 
     it('places a tenant onboarded by identity in the shard of its group once and takes it out when the onboarding is undone', async () => {

@@ -70,8 +70,28 @@ export interface EraseTasksUserInput {
   user: UserRef;
 }
 
-/** Result of anonymizing the user in the tasks. */
+/** Tasks of one tenant where the erased user was the author or the last editor. */
+export interface ErasedTaskAuthorship {
+  tenantId: string;
+  createdTaskIds: string[];
+  updatedTaskIds: string[];
+}
+
+/** Result of anonymizing the user in the tasks, with what the restore needs to undo it. */
 export interface EraseTasksUserResult {
+  userId: string;
+  affectedRows: number;
+  erased: ErasedTaskAuthorship[];
+}
+
+/** Input of the call that gives a user back the authorship an erase replaced. */
+export interface RestoreTasksUserInput {
+  user: UserRef;
+  erased: ErasedTaskAuthorship[];
+}
+
+/** Result of giving a user back their authorship in the tasks. */
+export interface RestoreTasksUserResult {
   userId: string;
   affectedRows: number;
 }
