@@ -1,7 +1,10 @@
+import { UserErasures } from '@platform/persistence';
 import { BillingEvent, BillingCall } from '@contracts/billing';
 import {
   ActivateTenantCall,
   CreateTenantCall,
+  EraseUserCall,
+  RestoreUserCall,
   IdentityErrorCode,
   IdentityEvent,
   IdentitySagaStatus,
@@ -20,6 +23,8 @@ import { ContainerRuntime } from '@platform/kernel/test-utils';
 import { DispatchOutcome, MessageDispatcher } from '@platform/messaging';
 import { EnvelopeBuilder } from '@platform/messaging/test-utils';
 import { TenantDirectoryFollowers } from '../modules/tenants/index.js';
+import { PurgeUserUseCase } from '../modules/users/application/use-cases/purge-user.use-case.js';
+import { PurgeErasedUsersJob } from '../modules/users/handlers/purge-erased-users.job.js';
 import { StartAccountDeletionUseCase } from '../modules/users/application/use-cases/start-account-deletion.use-case.js';
 import {
   IdentityJourney,
@@ -220,7 +225,7 @@ new ContainerRuntime(process.env).describeIfAvailable('identity sagas', () => {
     ]);
   });
 
-  it('deletes an account: every service erases its data and identity erases the user, its memberships, its sessions, its sign-in history, its second factors and its email lookup', async () => {
+  it('deletes an account: every service erases the user, identity suspends it and revokes its sessions, and the purge erases the user, its memberships, its sign-in history, its second factors and its email lookup', async () => {
     const userId = IdentityJourney.userIdFrom(anaSession.accessToken);
 
     const started = await ana
@@ -228,14 +233,33 @@ new ContainerRuntime(process.env).describeIfAvailable('identity sagas', () => {
       .post('/v1/me/deletion');
     const { sagaId } = started.body as { sagaId: string };
     const probe = app.shards();
-    const users = await probe.rowsIn<{ status: string; email: string }>(
+    const userShard =
       (
         await probe.shardsWith(`SELECT 1 FROM users WHERE id = '${userId}'`)
-      )[0] ?? '',
-      `SELECT status, email FROM users WHERE id = '${userId}'`,
-    );
+      )[0] ?? '';
+    const userRow = () =>
+      probe.rowsIn<{ status: string; email: string }>(
+        userShard,
+        `SELECT status, email FROM users WHERE id = '${userId}'`,
+      );
 
     expect(started.status).toBe(202);
+    await expect(userRow()).resolves.toEqual([
+      { status: UserStatus.Suspended, email: 'ana.sagas@example.com' },
+    ]);
+    await expect(
+      probe.rowsIn(
+        userShard,
+        `SELECT 1 FROM user_erasures WHERE user_id = '${userId}'`,
+      ),
+    ).resolves.toHaveLength(1);
+    await expect(
+      probe.shardsWith(`SELECT 1 FROM sessions WHERE user_id = '${userId}'`),
+    ).resolves.toEqual([]);
+
+    await app.get(PurgeUserUseCase).execute(userId);
+    const users = await userRow();
+
     expect(users).toEqual([
       { status: UserStatus.Deleted, email: `${userId}@erased.invalid` },
     ]);
@@ -291,6 +315,30 @@ new ContainerRuntime(process.env).describeIfAvailable('identity sagas', () => {
     ).resolves.toHaveLength(1);
   });
 
+  it('undoes an erase before the purge and purges only the users whose grace period ended', async () => {
+    const users = new ShardedUsers(app);
+    const kept = await users.register('kept.erase@example.com');
+    const purged = await users.register('purged.erase@example.com');
+
+    await app.internal().invoke(EraseUserCall, { userId: kept.userId });
+    const restored = await app
+      .internal()
+      .invoke(RestoreUserCall, { userId: kept.userId });
+    await app
+      .get(UserErasures)
+      .mark(purged, new Date('2020-01-01T00:00:00.000Z'));
+    await app.get(PurgeErasedUsersJob).run();
+
+    expect(restored).toMatchObject({ value: { restored: true } });
+    await expect(
+      app
+        .shards()
+        .catalogRows(
+          `SELECT user_id FROM identity_lookup WHERE user_id IN ('${kept.userId}', '${purged.userId}')`,
+        ),
+    ).resolves.toEqual([{ user_id: kept.userId }]);
+  });
+
   it('keeps an owner when a second owner asks to delete their account while the deletion of the first is in flight', async () => {
     const users = new ShardedUsers(app);
     const first = await users.register('first.removals@example.com');
@@ -330,6 +378,7 @@ new ContainerRuntime(process.env).describeIfAvailable('identity sagas', () => {
 
     hold.release();
     await firstDeletion;
+    await app.get(PurgeUserUseCase).execute(first.userId);
     expect(secondDeletion).toMatchObject({
       code: IdentityErrorCode.AccessLastOwner,
     });

@@ -5,6 +5,10 @@ import { ConfirmEmailChangeUseCase } from './application/use-cases/confirm-email
 import { ConfirmEmailVerificationUseCase } from './application/use-cases/confirm-email-verification.use-case.js';
 import { DeleteAccountSaga } from './application/sagas/delete-account/delete-account.saga.js';
 import { EraseUserUseCase } from './application/use-cases/erase-user.use-case.js';
+import { PurgeErasedUsersUseCase } from './application/use-cases/purge-erased-users.use-case.js';
+import { PurgeUserUseCase } from './application/use-cases/purge-user.use-case.js';
+import { RestoreUserUseCase } from './application/use-cases/restore-user.use-case.js';
+import { PurgeErasedUsersJob } from './handlers/purge-erased-users.job.js';
 import { RegisterUserUseCase } from './application/use-cases/register-user.use-case.js';
 import { RequestEmailChangeUseCase } from './application/use-cases/request-email-change.use-case.js';
 import { ResendEmailVerificationUseCase } from './application/use-cases/resend-email-verification.use-case.js';
@@ -61,6 +65,10 @@ import { UsersTenantMoveManifest } from './adapters/persistence/users-tenant-mov
     ConfirmEmailChangeUseCase,
     ChangeUserStatusUseCase,
     EraseUserUseCase,
+    RestoreUserUseCase,
+    PurgeUserUseCase,
+    PurgeErasedUsersUseCase,
+    PurgeErasedUsersJob,
     StartAccountDeletionUseCase,
     SweepReservedLookupsJob,
     SweepReservedLookupsUseCase,

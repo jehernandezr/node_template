@@ -15,6 +15,8 @@ import type {
   AccountDeletionStarted,
   EraseUserInput,
   EraseUserResult,
+  RestoreUserInput,
+  RestoreUserResult,
   GetSagaRequest,
   ListMembersByPermissionInput,
   ListPushTargetsInput,
@@ -71,6 +73,18 @@ export const EraseUserInputSchema = z
 export const EraseUserResultSchema = z
   .object({ userId: IdSchema, erasedAt: TimestampSchema })
   .describe('Result of erasing a user.') satisfies z.ZodType<EraseUserResult>;
+
+export const RestoreUserInputSchema = z
+  .strictObject({ userId: IdSchema })
+  .describe(
+    'User whose erase is undone before the purge.',
+  ) satisfies z.ZodType<RestoreUserInput>;
+
+export const RestoreUserResultSchema = z
+  .object({ userId: IdSchema, restored: z.boolean() })
+  .describe(
+    'Whether the user was still erased.',
+  ) satisfies z.ZodType<RestoreUserResult>;
 
 export const ListPushTargetsInputSchema = z
   .strictObject({ user: UserRefSchema })

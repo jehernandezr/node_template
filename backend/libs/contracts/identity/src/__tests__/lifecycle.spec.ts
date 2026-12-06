@@ -105,9 +105,18 @@ describe('identity lifecycle contract', () => {
     ]);
   });
 
+  it('compensates the user erase with the restore, which is not compensated itself', () => {
+    const calls = Object.values(identityContract.calls);
+    expect(
+      calls.find((op) => op.id === IdentityCall.EraseUser)?.compensatedBy,
+    ).toBe(IdentityCall.RestoreUser);
+    const restore = calls.find((op) => op.id === IdentityCall.RestoreUser);
+    expect(restore).toMatchObject({ idempotent: true, mutating: true });
+    expect(restore?.compensatedBy).toBe(Compensation.None);
+  });
+
   it.each([
     [IdentityCall.ActivateTenant, Compensation.None],
-    [IdentityCall.EraseUser, Compensation.None],
     [IdentityCall.FinishTenantMove, Compensation.None],
   ])('declares %s as an irreversible step after the pivot', (id, reverse) => {
     const op = Object.values(identityContract.calls).find(

@@ -8,6 +8,8 @@ import { IdentityErrorCode, IdentityCall } from '../enums/identifiers.enum.js';
 import {
   EraseUserInputSchema,
   EraseUserResultSchema,
+  RestoreUserInputSchema,
+  RestoreUserResultSchema,
   ListMembersByPermissionInputSchema,
   ListPushTargetsInputSchema,
   PushTargetsSchema,
@@ -32,18 +34,34 @@ export const ActivateTenantCall = defineCall({
   description: 'Activates a tenant being provisioned.',
 });
 
-/** Deletes a user's personal data. It comes after the `DeleteAccount` pivot. */
+/**
+ * Erases a user: its sessions are revoked and it stays hidden until the purge job deletes its personal data once the
+ * grace period ends. `RestoreUserCall` undoes it before the purge.
+ */
 export const EraseUserCall = defineCall({
   id: IdentityCall.EraseUser,
   input: EraseUserInputSchema,
   output: EraseUserResultSchema,
   idempotent: true,
-  compensatedBy: Compensation.None,
-  compensationReason:
-    'Erasing personal data is irreversible and runs after the saga pivot.',
+  compensatedBy: IdentityCall.RestoreUser,
   errors: [IdentityErrorCode.UserNotFound],
   timeoutMs: 6_000,
-  description: 'Erases the personal data of a user.',
+  description:
+    'Erases a user until the purge deletes its personal data; its sessions are revoked.',
+});
+
+/** Undoes `EraseUserCall` before the purge. */
+export const RestoreUserCall = defineCall({
+  id: IdentityCall.RestoreUser,
+  input: RestoreUserInputSchema,
+  output: RestoreUserResultSchema,
+  idempotent: true,
+  compensatedBy: Compensation.None,
+  compensationReason:
+    'Only runs as the compensation of the erase: it undoes the erase and there is nothing left to undo.',
+  errors: [],
+  timeoutMs: 3_000,
+  description: 'Undoes the erase of a user before the purge.',
 });
 
 /** Lists a user's push-enabled devices. Used by notifications for the push channel. */

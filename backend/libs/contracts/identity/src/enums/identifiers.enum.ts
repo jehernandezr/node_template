@@ -140,6 +140,7 @@ export enum IdentityCall {
   AuthenticateApiKey = 'identity.api-keys.authenticate.v1',
   ActivateTenant = 'identity.tenants.activate.v1',
   EraseUser = 'identity.users.erase.v1',
+  RestoreUser = 'identity.users.restore.v1',
   ListPushTargets = 'identity.devices.list-push-targets.v1',
   ListMembersByPermission = 'identity.members.list-by-permission.v1',
   TenantMoveSync = 'identity.tenant-move.sync.v1',

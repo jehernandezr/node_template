@@ -54,6 +54,10 @@ export const identityConfigSchema = serviceConfigSchema
     SESSION_ABSOLUTE_TTL: envDuration().default(
       IdentityDefaults.defaultSessionAbsoluteTtlMs,
     ),
+    /** Days an erased user stays restorable before the purge deletes its personal data. */
+    IDENTITY_ERASURE_GRACE_DAYS: envNumber({ min: 1 }).default(
+      IdentityDefaults.erasureGraceDays,
+    ),
     IDENTITY_DEFAULT_TENANT_ID: IdSchema,
     IDENTITY_PLATFORM_TENANT_ID: IdSchema,
     WEBAUTHN_RP_ID: z.string().trim().min(1),
