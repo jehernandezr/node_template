@@ -7,7 +7,7 @@ import {
 } from '@contracts/identity';
 import { IdentityResource } from '../../../shared/enums/identity-resource.enum.js';
 import { SessionDelivery } from '../../../shared/sign-in/session-delivery.js';
-import { SignInWithPasswordUseCase } from '../application/use-cases/sign-in-with-password.use-case.js';
+import { SignInWithPasswordUseCase } from '../application/sign-in-with-password.use-case.js';
 
 /** HTTP route of password sign-in. */
 @Resource(IdentityResource.Authentication)

@@ -1,5 +1,5 @@
 import type { MfaRecovery } from '../../domain/mfa-recovery.js';
-import { TypeOrmMfaFactorRepository } from '../../adapters/persistence/typeorm-mfa-factor.repository.js';
+import { TypeOrmMfaFactorRepository } from '../../adapters/typeorm-mfa-factor.repository.js';
 import { SecondStartGate } from './second-start-gate.js';
 
 /**

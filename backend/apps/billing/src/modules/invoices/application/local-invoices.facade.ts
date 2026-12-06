@@ -10,7 +10,7 @@ import {
 } from '@contracts/billing';
 import { BillingDefaults } from '../../../shared/constants/billing-defaults.constants.js';
 import { BillingError } from '../../../shared/errors/billing.error.js';
-import { InvoiceRepository } from '../domain/ports/invoice.repository.js';
+import { InvoiceRepository } from '../ports/invoice.repository.js';
 import type { InvoiceState } from '../domain/invoice.js';
 import { InvoicesFacade } from './invoices.facade.js';
 import { InvoiceViews } from './invoice-views.js';

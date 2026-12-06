@@ -23,8 +23,8 @@ import {
   type UpdateServiceAccountRequest,
 } from '@contracts/identity';
 import { IdentityResource } from '../../../shared/enums/identity-resource.enum.js';
-import { ManageApiKeysUseCase } from '../application/use-cases/manage-api-keys.use-case.js';
-import { ManageServiceAccountsUseCase } from '../application/use-cases/manage-service-accounts.use-case.js';
+import { ManageApiKeysUseCase } from '../application/manage-api-keys.use-case.js';
+import { ManageServiceAccountsUseCase } from '../application/manage-service-accounts.use-case.js';
 
 /** HTTP edge of the service accounts and API keys of the active tenant. */
 @Resource(IdentityResource.ApiKeys)

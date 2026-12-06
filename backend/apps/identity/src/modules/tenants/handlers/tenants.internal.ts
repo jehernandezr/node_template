@@ -14,8 +14,8 @@ import {
   type TenantRefInput,
   type TenantSummary,
 } from '@contracts/identity';
-import { ChangeTenantStatusUseCase } from '../application/use-cases/change-tenant-status.use-case.js';
-import { ProvisionTenantUseCase } from '../application/use-cases/provision-tenant.use-case.js';
+import { ChangeTenantStatusUseCase } from '../application/change-tenant-status.use-case.js';
+import { ProvisionTenantUseCase } from '../application/provision-tenant.use-case.js';
 
 /** Internal calls the tenant sagas call to create, discard, suspend, reactivate and activate tenants. */
 @Injectable()

@@ -38,8 +38,8 @@ import {
 } from '@contracts/identity';
 import { IdentityResource } from '../../../shared/enums/identity-resource.enum.js';
 import { SessionDelivery } from '../../../shared/sign-in/session-delivery.js';
-import { ManagePasskeysUseCase } from '../application/use-cases/manage-passkeys.use-case.js';
-import { PasskeyAuthenticationUseCase } from '../application/use-cases/passkey-authentication.use-case.js';
+import { ManagePasskeysUseCase } from '../application/manage-passkeys.use-case.js';
+import { PasskeyAuthenticationUseCase } from '../application/passkey-authentication.use-case.js';
 
 /** HTTP edge of passkeys: sign-in, second factor, step-up and the user's passkey list. */
 @Resource(IdentityResource.Passkeys)

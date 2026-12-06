@@ -12,7 +12,7 @@ import {
   type SagaInstance,
 } from '@platform/saga';
 import { IdentityError } from '../../../shared/errors/identity.error.js';
-import { SagaDirectory } from '../domain/ports/saga-directory.js';
+import { SagaDirectory } from '../ports/saga-directory.js';
 
 /** A saga that identity starts: where it lives, who requests it and its id, which the client uses to query it. */
 export interface IdentitySagaStart<TState> {

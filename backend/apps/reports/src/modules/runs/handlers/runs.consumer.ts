@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { ExecuteRunCommand, type ExecuteRunPayload } from '@contracts/reports';
 import { Subscribe } from '@platform/messaging/nest';
-import { ExecuteRunUseCase } from '../application/use-cases/execute-run.use-case.js';
+import { ExecuteRunUseCase } from '../application/execute-run.use-case.js';
 
 /** `reports-runs` queue: the runs reports sends to itself. */
 @Injectable()

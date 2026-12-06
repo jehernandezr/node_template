@@ -3,7 +3,7 @@ import {
   FinanceProjection,
   type DeliveryProjectionChange,
   type InvoiceProjectionChange,
-} from '../../domain/ports/finance-projection.js';
+} from '../../ports/finance-projection.js';
 import type {
   DeliveryPoint,
   InvoicePoint,

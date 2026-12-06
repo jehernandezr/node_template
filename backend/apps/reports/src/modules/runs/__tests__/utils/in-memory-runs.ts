@@ -1,7 +1,7 @@
 import {
   ReportRunRepository,
   type ReportRunPageRequest,
-} from '../../domain/ports/report-run.repository.js';
+} from '../../ports/report-run.repository.js';
 import { ReportRun } from '../../domain/report-run.js';
 
 /**

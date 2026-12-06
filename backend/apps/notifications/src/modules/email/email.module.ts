@@ -1,20 +1,20 @@
 import { Module } from '@nestjs/common';
 import { PersistenceModule } from '@platform/persistence/nest';
-import { emailCatalogMigrations } from './adapters/persistence/migrations/index.js';
+import { emailCatalogMigrations } from './adapters/migrations/index.js';
 import { EmailFacade } from './application/email.facade.js';
-import { SendEmailUseCase } from './application/use-cases/send-email.use-case.js';
-import { EmailLedger } from './domain/ports/email-ledger.js';
-import { LedgerRetryWait } from './domain/ports/ledger-retry-wait.js';
-import { RecipientFingerprint } from './domain/ports/recipient-fingerprint.js';
+import { SendEmailUseCase } from './application/send-email.use-case.js';
+import { EmailLedger } from './ports/email-ledger.js';
+import { LedgerRetryWait } from './ports/ledger-retry-wait.js';
+import { RecipientFingerprint } from './ports/recipient-fingerprint.js';
 import { EmailTemplates } from './domain/templates/email-templates.js';
-import { BackoffLedgerRetryWait } from './adapters/timers/backoff-ledger-retry-wait.js';
-import { HmacRecipientFingerprint } from './adapters/crypto/hmac-recipient-fingerprint.js';
-import { EmailMessageEntity } from './adapters/persistence/entities/email-message.entity.js';
-import { EmailSuppressionEntity } from './adapters/persistence/entities/email-suppression.entity.js';
-import { TypeOrmEmailLedger } from './adapters/persistence/typeorm-email-ledger.js';
+import { BackoffLedgerRetryWait } from './adapters/backoff-ledger-retry-wait.js';
+import { HmacRecipientFingerprint } from './adapters/hmac-recipient-fingerprint.js';
+import { EmailMessageEntity } from './adapters/entities/email-message.entity.js';
+import { EmailSuppressionEntity } from './adapters/entities/email-suppression.entity.js';
+import { TypeOrmEmailLedger } from './adapters/typeorm-email-ledger.js';
 import { EmailInternalHandler } from './handlers/email.internal.js';
-import { EmailSenderLifecycle } from './adapters/senders/email-sender.lifecycle.js';
-import { EmailSenderProviders } from './adapters/senders/email-sender.provider.js';
+import { EmailSenderLifecycle } from './adapters/email-sender.lifecycle.js';
+import { EmailSenderProviders } from './adapters/email-sender.provider.js';
 import { NotificationsSettings } from '../../notifications.settings.js';
 
 /** Transactional and notification email through the provider of `NOTIFICATIONS_EMAIL_SENDER`. */

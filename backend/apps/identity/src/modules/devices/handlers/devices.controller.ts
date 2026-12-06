@@ -18,8 +18,8 @@ import {
   type UntrustDeviceRequest,
 } from '@contracts/identity';
 import { IdentityResource } from '../../../shared/enums/identity-resource.enum.js';
-import { DeviceApprovalsUseCase } from '../application/use-cases/device-approvals.use-case.js';
-import { ManageMyDevicesUseCase } from '../application/use-cases/manage-my-devices.use-case.js';
+import { DeviceApprovalsUseCase } from '../application/device-approvals.use-case.js';
+import { ManageMyDevicesUseCase } from '../application/manage-my-devices.use-case.js';
 
 /** HTTP routes of the user's devices and of the sign-in approvals a device answers. */
 @Resource(IdentityResource.Devices)

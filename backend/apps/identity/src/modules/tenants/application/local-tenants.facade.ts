@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { IdentityErrorCode, TenantLifecycle } from '@contracts/identity';
 import { IdentityError } from '../../../shared/errors/identity.error.js';
 import type { TenantSnapshot } from '../domain/tenant-snapshot.js';
-import { RelocateTenantUseCase } from './use-cases/relocate-tenant.use-case.js';
+import { RelocateTenantUseCase } from './relocate-tenant.use-case.js';
 import { TenantReader } from './tenant-reader.js';
 import { TenantsFacade } from './tenants.facade.js';
 

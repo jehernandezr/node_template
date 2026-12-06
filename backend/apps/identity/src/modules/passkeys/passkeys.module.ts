@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
-import { ManagePasskeysUseCase } from './application/use-cases/manage-passkeys.use-case.js';
-import { PasskeyAuthenticationUseCase } from './application/use-cases/passkey-authentication.use-case.js';
+import { ManagePasskeysUseCase } from './application/manage-passkeys.use-case.js';
+import { PasskeyAuthenticationUseCase } from './application/passkey-authentication.use-case.js';
 import { PasskeysController } from './handlers/passkeys.controller.js';
 
 import { PasskeysCoreModule } from './passkeys-core.module.js';
@@ -11,8 +11,8 @@ import { UsersCoreModule } from '../users/users-core.module.js';
 import {
   passkeysShardMigrations,
   passkeysCatalogMigrations,
-} from './adapters/persistence/migrations/index.js';
-import { PasskeysTenantMoveManifest } from './adapters/persistence/passkeys-tenant-move.manifest.js';
+} from './adapters/migrations/index.js';
+import { PasskeysTenantMoveManifest } from './adapters/passkeys-tenant-move.manifest.js';
 
 /** WebAuthn: registration, passwordless sign-in, second factor and step-up. */
 @Module({

@@ -10,8 +10,8 @@ import {
 import type { HandlerResult } from '@platform/internal-api';
 import { InternalHandler } from '@platform/internal-api/nest';
 import { CallOutcome } from '@platform/primitives';
-import { CheckQuotaUseCase } from '../application/use-cases/check-quota.use-case.js';
-import { GetEntitlementsUseCase } from '../application/use-cases/get-entitlements.use-case.js';
+import { CheckQuotaUseCase } from '../application/check-quota.use-case.js';
+import { GetEntitlementsUseCase } from '../application/get-entitlements.use-case.js';
 
 /** Entitlement and quota reads requested by identity and the services that enforce quotas. */
 @Injectable()

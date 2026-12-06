@@ -10,7 +10,7 @@ import {
 } from '@contracts/identity';
 import { IdentityError } from '../../../shared/errors/identity.error.js';
 import { UsersFacade } from '../../users/index.js';
-import { RevokeSessionsUseCase } from '../application/use-cases/revoke-sessions.use-case.js';
+import { RevokeSessionsUseCase } from '../application/revoke-sessions.use-case.js';
 
 /** Internal call other services call to revoke every session of a user. */
 @Injectable()

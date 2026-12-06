@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { FinanceProjection } from '../domain/ports/finance-projection.js';
+import { FinanceProjection } from '../ports/finance-projection.js';
 import type {
   ActivityPoint,
   DeliveryPoint,
@@ -7,7 +7,7 @@ import type {
   StatusCount,
 } from '../domain/projection-points.js';
 import type { BucketedRange, ReportRange } from '../domain/report-range.js';
-import { TaskProjection } from '../domain/ports/task-projection.js';
+import { TaskProjection } from '../ports/task-projection.js';
 import { ProjectionsFacade } from './projections.facade.js';
 
 /** Gives the report definitions the task, invoice and delivery figures of a tenant, read from the projections of its shard. */

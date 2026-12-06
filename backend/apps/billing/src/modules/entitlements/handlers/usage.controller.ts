@@ -3,7 +3,7 @@ import type { Actor } from '@platform/auth';
 import { CurrentActor, Endpoint, Resource } from '@platform/http/nest';
 import { GetUsageRoute, type UsageOverview } from '@contracts/billing';
 import { BillingResource } from '../../../shared/enums/billing-resource.enum.js';
-import { GetUsageOverviewUseCase } from '../application/use-cases/get-usage-overview.use-case.js';
+import { GetUsageOverviewUseCase } from '../application/get-usage-overview.use-case.js';
 
 /** HTTP routes of the usage overview of the actor's tenant. */
 @Resource(BillingResource.Usage)

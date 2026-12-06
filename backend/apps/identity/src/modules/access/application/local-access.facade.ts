@@ -6,14 +6,14 @@ import type {
 } from '@contracts/identity';
 import type { Actor } from '@platform/auth';
 import type { UserRef } from '../../../shared/types/user-ref.type.js';
-import { MemberTombstones } from '../domain/ports/member-tombstones.js';
+import { MemberTombstones } from '../ports/member-tombstones.js';
 import type { UserTenant } from '../domain/user-tenant.js';
 import { AccessFacade } from './access.facade.js';
-import { RefreshTenantAccessUseCase } from './use-cases/refresh-tenant-access.use-case.js';
+import { RefreshTenantAccessUseCase } from './refresh-tenant-access.use-case.js';
 import { AccessResolver } from './access-resolver.js';
 import { AccessVersionPublisher } from './access-version-publisher.js';
 import { GrantCeiling } from './grant-ceiling.js';
-import { ManageMembersUseCase } from './use-cases/manage-members.use-case.js';
+import { ManageMembersUseCase } from './manage-members.use-case.js';
 import { TenantAccessSetup } from './tenant-access-setup.js';
 
 /** `AccessFacade` inside the process. */

@@ -1,10 +1,10 @@
 import { Module } from '@nestjs/common';
-import { ChangePasswordUseCase } from './application/use-cases/change-password.use-case.js';
-import { ConfirmPasswordResetUseCase } from './application/use-cases/confirm-password-reset.use-case.js';
+import { ChangePasswordUseCase } from './application/change-password.use-case.js';
+import { ConfirmPasswordResetUseCase } from './application/confirm-password-reset.use-case.js';
 import { PurgePasswordResetsJob } from './handlers/purge-password-resets.job.js';
-import { PurgePasswordResetsUseCase } from './application/use-cases/purge-password-resets.use-case.js';
-import { RequestPasswordResetUseCase } from './application/use-cases/request-password-reset.use-case.js';
-import { SendPasswordResetUseCase } from './application/use-cases/send-password-reset.use-case.js';
+import { PurgePasswordResetsUseCase } from './application/purge-password-resets.use-case.js';
+import { RequestPasswordResetUseCase } from './application/request-password-reset.use-case.js';
+import { SendPasswordResetUseCase } from './application/send-password-reset.use-case.js';
 import { PasswordResetTokens } from './application/password-reset-tokens.js';
 import { PasswordResetsConsumer } from './handlers/password-resets.consumer.js';
 import { PasswordsController } from './handlers/passwords.controller.js';
@@ -14,8 +14,8 @@ import { AlertsModule } from '../alerts/alerts.module.js';
 import { MfaModule } from '../mfa/mfa.module.js';
 import { SessionsModule } from '../sessions/sessions.module.js';
 import { UsersCoreModule } from '../users/users-core.module.js';
-import { passwordsShardMigrations } from './adapters/persistence/migrations/index.js';
-import { PasswordsTenantMoveManifest } from './adapters/persistence/passwords-tenant-move.manifest.js';
+import { passwordsShardMigrations } from './adapters/migrations/index.js';
+import { PasswordsTenantMoveManifest } from './adapters/passwords-tenant-move.manifest.js';
 
 /** Passwords: hash, policy, change and reset. */
 @Module({

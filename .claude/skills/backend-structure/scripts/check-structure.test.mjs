@@ -352,7 +352,7 @@ describe('check-structure.mjs', () => {
 
   describe('layer imports', () => {
     const USE_CASE =
-      'backend/apps/tasks/src/modules/tasks/application/use-cases/close-task.use-case.ts';
+      'backend/apps/tasks/src/modules/tasks/application/close-task.use-case.ts';
     const DOMAIN = 'backend/apps/tasks/src/modules/tasks/domain/task.ts';
 
     it('accepts a use case that imports only Injectable from NestJS', () => {
@@ -405,7 +405,7 @@ describe('check-structure.mjs', () => {
       assert.equal(status, 1);
       assert.match(
         output,
-        /domain\/ imports only @platform\/kernel and @contracts\/\*, not @platform\/persistence/,
+        /domain\/ and ports\/ import only @platform\/kernel and @contracts\/\*, not @platform\/persistence/,
       );
     });
 
@@ -505,7 +505,7 @@ describe('check-structure.mjs', () => {
           'export class PurgeTasksJob {}\n',
         )
         .write(
-          `${MODULE}/adapters/persistence/typeorm-task.repository.ts`,
+          `${MODULE}/adapters/typeorm-task.repository.ts`,
           'export class TypeOrmTaskRepository {}\n',
         )
         .write(
@@ -590,13 +590,74 @@ describe('check-structure.mjs', () => {
       );
     });
 
-    it('rejects a use-cases file that is not a use case or its input', () => {
+    it('rejects a use-cases folder, since use cases sit flat in application/', () => {
       repo.write(
-        `${MODULE}/application/use-cases/create-task.command.ts`,
-        'export interface CreateTaskCommand {}\n',
+        `${MODULE}/application/use-cases/close-task.use-case.ts`,
+        'export class CloseTaskUseCase {}\n',
       );
 
-      assert.match(repo.check().output, /use-cases\/ holds \*\.use-case\.ts/);
+      assert.match(
+        repo.check().output,
+        /application\/use-cases\/ is not an application folder/,
+      );
+    });
+
+    it('rejects an adapters sub-folder other than entities/ and migrations/', () => {
+      repo.write(
+        `${MODULE}/adapters/persistence/typeorm-task.repository.ts`,
+        'export class TypeOrmTaskRepository {}\n',
+      );
+
+      assert.match(
+        repo.check().output,
+        /adapters\/persistence\/ is not an adapter folder/,
+      );
+    });
+
+    it('accepts entities and migrations under adapters/ and ports at the module root', () => {
+      repo
+        .write(
+          `${MODULE}/adapters/entities/task.entity.ts`,
+          'export class TaskEntity {}\n',
+        )
+        .write(
+          `${MODULE}/ports/task.repository.ts`,
+          "import type { Task } from '../domain/task.js';\nexport abstract class TaskRepository {}\n",
+        );
+
+      assert.equal(repo.check().status, 0);
+    });
+
+    it('lets only a domain service or policy import a port', () => {
+      repo
+        .write(
+          `${MODULE}/domain/task.ts`,
+          "import type { TaskRepository } from '../ports/task.repository.js';\nexport class Task {}\n",
+        )
+        .write(
+          `${MODULE}/domain/task-numbering.service.ts`,
+          "import type { TaskRepository } from '../ports/task.repository.js';\nexport class TaskNumberingService {}\n",
+        );
+
+      const { output } = repo.check();
+
+      assert.match(
+        output,
+        /domain\/task\.ts: inside domain\/, only a \*\.service\.ts or \*\.policy\.ts imports ports/,
+      );
+      assert.doesNotMatch(output, /task-numbering\.service\.ts: inside domain/);
+    });
+
+    it('keeps ports free of application code', () => {
+      repo.write(
+        `${MODULE}/ports/task.repository.ts`,
+        "import type { TaskView } from '../application/task-views.js';\nexport abstract class TaskRepository {}\n",
+      );
+
+      assert.match(
+        repo.check().output,
+        /domain\/ and ports\/ do not depend on application\//,
+      );
     });
 
     it('accepts an internal call handler in its .internal.ts file', () => {

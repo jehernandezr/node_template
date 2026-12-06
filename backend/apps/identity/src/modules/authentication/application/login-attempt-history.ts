@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import type { UserRef } from '../../../shared/types/user-ref.type.js';
-import { LoginAttemptRepository } from '../domain/ports/login-attempt.repository.js';
+import { LoginAttemptRepository } from '../ports/login-attempt.repository.js';
 
 /** The sign-in history of a user, which keeps the IPs they signed in from. */
 @Injectable()

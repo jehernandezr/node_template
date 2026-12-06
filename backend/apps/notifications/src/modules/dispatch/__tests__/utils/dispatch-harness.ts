@@ -7,14 +7,14 @@ import {
   RecordingMessageBus,
 } from '@platform/messaging/test-utils';
 import { ChannelDeliverer } from '../../application/channel-deliverer.js';
-import type { NotifyInput } from '../../application/use-cases/notify.input.js';
-import { EraseUserDeliveriesUseCase } from '../../application/use-cases/erase-user-deliveries.use-case.js';
+import type { NotifyInput } from '../../application/notify.input.js';
+import { EraseUserDeliveriesUseCase } from '../../application/erase-user-deliveries.use-case.js';
 import { LocalDispatchFacade } from '../../application/local-dispatch.facade.js';
-import { NotifyUserUseCase } from '../../application/use-cases/notify-user.use-case.js';
+import { NotifyUserUseCase } from '../../application/notify-user.use-case.js';
 import { RetryDeliveriesJob } from '../../handlers/retry-deliveries.job.js';
-import { RetryDeliveriesUseCase } from '../../application/use-cases/retry-deliveries.use-case.js';
+import { RetryDeliveriesUseCase } from '../../application/retry-deliveries.use-case.js';
 import { DeliveryStatus } from '../../domain/delivery.js';
-import { FailedDeliveries } from '../../domain/ports/failed-deliveries.js';
+import { FailedDeliveries } from '../../ports/failed-deliveries.js';
 import type { Delivery } from '../../domain/delivery.js';
 import {
   FixedPreferences,

@@ -11,7 +11,7 @@ import {
   type UserRefPage,
 } from '@contracts/identity';
 import { AccessResolver } from '../application/access-resolver.js';
-import { ListMembersByPermissionUseCase } from '../application/use-cases/list-members-by-permission.use-case.js';
+import { ListMembersByPermissionUseCase } from '../application/list-members-by-permission.use-case.js';
 
 /** Internal calls other services call to read a user's access and the members with a permission. */
 @Injectable()

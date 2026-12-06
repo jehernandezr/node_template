@@ -1,8 +1,8 @@
 import type { InvoiceChange } from '@contracts/billing';
 import type { Page } from '@contracts/platform';
 import type { TaskChange } from '@contracts/tasks';
-import { InvoiceHistory } from '../../domain/ports/invoice-history.js';
-import { TaskHistory } from '../../domain/ports/task-history.js';
+import { InvoiceHistory } from '../../ports/invoice-history.js';
+import { TaskHistory } from '../../ports/task-history.js';
 
 /** The changes of each tenant served in pages whose cursor is the offset, failing for the tenants marked down. */
 class PagedChanges<T> {

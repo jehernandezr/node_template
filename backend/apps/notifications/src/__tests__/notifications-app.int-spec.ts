@@ -27,13 +27,13 @@ import { TenantMoveErrorCode } from '@platform/tenant-move';
 import { SseTestClient } from '@platform/realtime/test-utils';
 import { RetryDeliveriesJob } from '../modules/dispatch/handlers/retry-deliveries.job.js';
 import { DeliveryStatus } from '../modules/dispatch/domain/delivery.js';
-import { DeliveryRepository } from '../modules/dispatch/domain/ports/delivery.repository.js';
-import { SendEmailUseCase } from '../modules/email/application/use-cases/send-email.use-case.js';
+import { DeliveryRepository } from '../modules/dispatch/ports/delivery.repository.js';
+import { SendEmailUseCase } from '../modules/email/application/send-email.use-case.js';
 import {
   EmailLedger,
   EmailReservationKind,
   EmailStatus,
-} from '../modules/email/domain/ports/email-ledger.js';
+} from '../modules/email/ports/email-ledger.js';
 import { PurgeReadNotificationsJob } from '../modules/inbox/handlers/purge-read-notifications.job.js';
 import { PurgeErasedUsersJob } from '../modules/privacy/handlers/purge-erased-users.job.js';
 import { NotificationsTestApp } from './utils/index.js';

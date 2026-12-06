@@ -8,7 +8,7 @@ import {
   type Subscription,
 } from '@contracts/billing';
 import { BillingResource } from '../../../shared/enums/billing-resource.enum.js';
-import { ChangePlanUseCase } from '../application/use-cases/change-plan.use-case.js';
+import { ChangePlanUseCase } from '../application/change-plan.use-case.js';
 import { SubscriptionViews } from '../application/subscription-views.js';
 import { SubscriptionsFacade } from '../application/subscriptions.facade.js';
 

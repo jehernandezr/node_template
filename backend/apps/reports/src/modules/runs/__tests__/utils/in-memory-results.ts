@@ -1,5 +1,5 @@
 import type { ReportResult } from '@contracts/reports';
-import { ReportResultStore } from '../../domain/ports/report-result-store.js';
+import { ReportResultStore } from '../../ports/report-result-store.js';
 
 /** Report results kept in memory, whose discard of a run can be made to fail once. */
 export class InMemoryResults extends ReportResultStore {

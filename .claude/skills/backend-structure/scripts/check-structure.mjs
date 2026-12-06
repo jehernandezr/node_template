@@ -103,6 +103,7 @@ class BackendStructureCheck {
   /** What a module holds besides its module file, its config sections and its index (ADR 0051). */
   static MODULE_FOLDERS = new Set([
     'domain',
+    'ports',
     'application',
     'adapters',
     'handlers',
@@ -112,9 +113,14 @@ class BackendStructureCheck {
   /** A handler file sits directly in handlers/ and its suffix says its kind (ADR 0051). */
   static HANDLER_FILE =
     /^[\w-]+\.(controller|internal|consumer|listener|job|task)\.ts$/;
-  static APPLICATION_FOLDERS = new Set(['use-cases', 'sagas', '__tests__']);
-  /** A use case, reading or writing, and the input it receives (ADR 0051). */
-  static USE_CASE_FILE = /^[\w-]+\.(use-case|input)\.ts$/;
+  static APPLICATION_FOLDERS = new Set(['sagas', '__tests__']);
+  /** The only sub-folders of adapters/: everything else sits flat, named by technology and role (ADR 0051). */
+  static ADAPTER_FOLDERS = new Set(['entities', 'migrations', '__tests__']);
+  /** The two layers of a module's core: they may import each other, and nothing outside them (ADR 0051). */
+  static CORE_FILE = /\/modules\/[\w-]+\/(domain|ports)\//;
+  /** Inside domain/, only a domain service or policy receives ports (ADR 0051). */
+  static PORT_USER_FILE = /\.(service|policy)\.ts$/;
+  static PORT_IMPORT = /from\s+['"](\.\.\/)+ports\//;
   /** Every exported class of a source, abstract or not. */
   static EXPORTED_CLASS =
     /^export\s+(?:default\s+)?(?:abstract\s+)?class\s+(\w+)/gm;
@@ -277,7 +283,7 @@ class BackendStructureCheck {
     if (!BackendStructureCheck.MODULE_FOLDERS.has(layer)) {
       this.add(
         file,
-        `${layer}/ is not a module layer: use domain/, application/, adapters/ or handlers/ (ADR 0051)`,
+        `${layer}/ is not a module layer: use domain/, ports/, application/, adapters/ or handlers/ (ADR 0051)`,
       );
       return;
     }
@@ -298,18 +304,17 @@ class BackendStructureCheck {
     ) {
       this.add(
         file,
-        `application/${sub}/ is not an application folder: use use-cases/ or sagas/<saga>/ (ADR 0051)`,
+        `application/${sub}/ is not an application folder: use cases sit flat in application/, sagas in sagas/<saga>/ (ADR 0051)`,
       );
     }
     if (
-      layer === 'application' &&
-      sub === 'use-cases' &&
-      parts.length === 5 &&
-      !BackendStructureCheck.USE_CASE_FILE.test(parts[4])
+      layer === 'adapters' &&
+      parts.length > 4 &&
+      !BackendStructureCheck.ADAPTER_FOLDERS.has(sub)
     ) {
       this.add(
         file,
-        'use-cases/ holds *.use-case.ts and its *.input.ts, reads included (ADR 0051)',
+        `adapters/${sub}/ is not an adapter folder: adapters sit flat, named by technology and role; only entities/ and migrations/ are folders (ADR 0051)`,
       );
     }
   }
@@ -412,11 +417,22 @@ class BackendStructureCheck {
 
   checkSource(file) {
     const text = this.sourceToCheck(file);
-    if (/\/domain\//.test(file)) {
+    if (
+      /\/domain\//.test(file) &&
+      !/\/__tests__\//.test(file) &&
+      !BackendStructureCheck.PORT_USER_FILE.test(file) &&
+      BackendStructureCheck.PORT_IMPORT.test(text)
+    ) {
+      this.add(
+        file,
+        'inside domain/, only a *.service.ts or *.policy.ts imports ports/: aggregates and value objects get their data passed in (ADR 0051)',
+      );
+    }
+    if (/\/domain\//.test(file) || BackendStructureCheck.CORE_FILE.test(file)) {
       if (BackendStructureCheck.INFRA_IN_DOMAIN.test(text)) {
         this.add(
           file,
-          'domain/ does not import NestJS, TypeORM, pg, AWS or other infrastructure',
+          'domain/ and ports/ do not import NestJS, TypeORM, pg, AWS or other infrastructure',
         );
       }
       const foreign = /\/__tests__\//.test(file)
@@ -427,7 +443,7 @@ class BackendStructureCheck {
       if (foreign.length > 0) {
         this.add(
           file,
-          `domain/ imports only @platform/kernel and @contracts/*, not ${foreign.map(({ module }) => module).join(', ')}`,
+          `domain/ and ports/ import only @platform/kernel and @contracts/*, not ${foreign.map(({ module }) => module).join(', ')}`,
         );
       }
       const outerIndexes = /\/__tests__\//.test(file)
@@ -445,7 +461,7 @@ class BackendStructureCheck {
       ) {
         this.add(
           file,
-          'domain/ does not depend on application/, adapters/ or handlers/',
+          'domain/ and ports/ do not depend on application/, adapters/ or handlers/',
         );
       }
     }

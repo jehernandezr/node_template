@@ -2,7 +2,7 @@ import type { RequestContextStore } from '@platform/observability';
 import { OptimisticLockError } from '@platform/persistence';
 import type { TaskChangesRequest } from '../../domain/task-changes-request.js';
 import type { TaskPageRequest } from '../../domain/task-page-request.js';
-import { TaskRepository } from '../../domain/ports/task.repository.js';
+import { TaskRepository } from '../../ports/task.repository.js';
 import { Task } from '../../domain/task.js';
 import type { TaskState } from '../../domain/task-state.js';
 

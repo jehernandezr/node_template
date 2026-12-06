@@ -10,19 +10,19 @@ import {
   TenantShardGroups,
   type TenantMoveSettings,
 } from '@platform/tenant-move';
-import { ApplyBillingStandingUseCase } from './application/use-cases/apply-billing-standing.use-case.js';
-import { ChangeTenantStatusUseCase } from './application/use-cases/change-tenant-status.use-case.js';
-import { ListMyTenantsUseCase } from './application/use-cases/list-my-tenants.use-case.js';
-import { ProvisionTenantUseCase } from './application/use-cases/provision-tenant.use-case.js';
-import { SeedRegionTenantsUseCase } from './application/use-cases/seed-region-tenants.use-case.js';
-import { StartTenantOnboardingUseCase } from './application/use-cases/start-tenant-onboarding.use-case.js';
+import { ApplyBillingStandingUseCase } from './application/apply-billing-standing.use-case.js';
+import { ChangeTenantStatusUseCase } from './application/change-tenant-status.use-case.js';
+import { ListMyTenantsUseCase } from './application/list-my-tenants.use-case.js';
+import { ProvisionTenantUseCase } from './application/provision-tenant.use-case.js';
+import { SeedRegionTenantsUseCase } from './application/seed-region-tenants.use-case.js';
+import { StartTenantOnboardingUseCase } from './application/start-tenant-onboarding.use-case.js';
 import { TenantOnboardingSaga } from './application/sagas/tenant-onboarding/tenant-onboarding.saga.js';
 import { TenantDirectoryEntryFactory } from './application/tenant-directory-entry.factory.js';
-import { UpdateTenantUseCase } from './application/use-cases/update-tenant.use-case.js';
-import { FollowerDirectories } from './domain/ports/follower-directories.js';
-import { TenantPlacement } from './domain/ports/tenant-placement.js';
-import { DirectoryTenantPlacement } from './adapters/persistence/directory-tenant-placement.js';
-import { InternalFollowerDirectories } from './adapters/internal-api/internal-follower-directories.js';
+import { UpdateTenantUseCase } from './application/update-tenant.use-case.js';
+import { FollowerDirectories } from './ports/follower-directories.js';
+import { TenantPlacement } from './ports/tenant-placement.js';
+import { DirectoryTenantPlacement } from './adapters/directory-tenant-placement.js';
+import { InternalFollowerDirectories } from './adapters/internal-follower-directories.js';
 import { BillingStandingConsumer } from './handlers/billing-standing.consumer.js';
 import { TenantsController } from './handlers/tenants.controller.js';
 import { TenantsInternalHandler } from './handlers/tenants.internal.js';
@@ -34,8 +34,8 @@ import { UsersCoreModule } from '../users/users-core.module.js';
 import {
   tenantsShardMigrations,
   tenantsCatalogMigrations,
-} from './adapters/persistence/migrations/index.js';
-import { TenantsTenantMoveManifest } from './adapters/persistence/tenants-tenant-move.manifest.js';
+} from './adapters/migrations/index.js';
+import { TenantsTenantMoveManifest } from './adapters/tenants-tenant-move.manifest.js';
 
 /**
  * Tenants, slug, shard placement (identity's and the one it records in the other services), saga-based creation and

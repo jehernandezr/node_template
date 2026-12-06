@@ -1,5 +1,5 @@
 import type { LoginAttempt } from '../../domain/login-attempt.js';
-import { LoginAttemptRepository } from '../../domain/ports/login-attempt.repository.js';
+import { LoginAttemptRepository } from '../../ports/login-attempt.repository.js';
 
 /** Login attempts kept in memory, in the order they were recorded. */
 export class InMemoryLoginAttempts extends LoginAttemptRepository {

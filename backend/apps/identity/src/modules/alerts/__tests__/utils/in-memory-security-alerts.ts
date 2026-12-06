@@ -1,4 +1,4 @@
-import { SecurityAlerts } from '../../domain/ports/security-alerts.js';
+import { SecurityAlerts } from '../../ports/security-alerts.js';
 import type { SecurityAlert } from '../../domain/security-alert.js';
 
 /** In-memory security alerts. */

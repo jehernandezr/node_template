@@ -49,7 +49,7 @@
       "reason": "vendored third-party packages"
     },
     {
-      "pattern": "backend/apps/identity/src/modules/passwords/adapters/bloom/known-breached-passwords.ts",
+      "pattern": "backend/apps/identity/src/modules/passwords/adapters/known-breached-passwords.ts",
       "reason": "breached passwords in the languages of the users"
     }
   ],

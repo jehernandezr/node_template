@@ -1,4 +1,4 @@
-import { TenantAccessRepository } from '../../domain/ports/tenant-access.repository.js';
+import { TenantAccessRepository } from '../../ports/tenant-access.repository.js';
 import type { Group } from '../../domain/group.js';
 import type { Membership } from '../../domain/membership.js';
 import type { Role } from '../../domain/role.js';

@@ -7,7 +7,7 @@ import {
   type ListPushTargetsInput,
   type PushTargets,
 } from '@contracts/identity';
-import { ListPushTargetsUseCase } from '../application/use-cases/list-push-targets.use-case.js';
+import { ListPushTargetsUseCase } from '../application/list-push-targets.use-case.js';
 
 /** Internal call notifications calls to find the push targets of a user. */
 @Injectable()

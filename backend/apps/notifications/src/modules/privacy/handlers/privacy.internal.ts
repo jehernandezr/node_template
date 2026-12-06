@@ -10,8 +10,8 @@ import {
 import type { HandlerResult } from '@platform/internal-api';
 import { InternalHandler } from '@platform/internal-api/nest';
 import { CallOutcome } from '@platform/primitives';
-import { EraseUserNotificationsUseCase } from '../application/use-cases/erase-user-notifications.use-case.js';
-import { RestoreUserNotificationsUseCase } from '../application/use-cases/restore-user-notifications.use-case.js';
+import { EraseUserNotificationsUseCase } from '../application/erase-user-notifications.use-case.js';
+import { RestoreUserNotificationsUseCase } from '../application/restore-user-notifications.use-case.js';
 
 /** Erasing and restoring a user's notification data, for the account deletion saga. */
 @Injectable()

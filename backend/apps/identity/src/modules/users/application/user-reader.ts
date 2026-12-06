@@ -3,12 +3,12 @@ import { IdentityErrorCode } from '@contracts/identity';
 import { IdentityError } from '../../../shared/errors/identity.error.js';
 import { normalizeEmail } from '../../../shared/utils/email-normalization.js';
 import type { UserRef } from '../../../shared/types/user-ref.type.js';
-import { EmailFingerprinter } from '../domain/ports/email-fingerprinter.js';
+import { EmailFingerprinter } from '../ports/email-fingerprinter.js';
 import { LookupStatus } from '../domain/lookup-status.enum.js';
-import { UserDirectory } from '../domain/ports/user-directory.js';
+import { UserDirectory } from '../ports/user-directory.js';
 import type { UserSnapshot } from '../domain/user-snapshot.js';
 import type { UserState } from '../domain/user.js';
-import { UserRepository } from '../domain/ports/user.repository.js';
+import { UserRepository } from '../ports/user.repository.js';
 
 /** User reads: by email from the catalog and by reference from their shard. */
 @Injectable()

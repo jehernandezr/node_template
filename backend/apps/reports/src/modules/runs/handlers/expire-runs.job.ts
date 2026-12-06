@@ -6,7 +6,7 @@ import {
   type JobSchedule,
 } from '@platform/kernel';
 import { ReportsJob } from '../../../shared/enums/reports-job.enum.js';
-import { ExpireRunsUseCase } from '../application/use-cases/expire-runs.use-case.js';
+import { ExpireRunsUseCase } from '../application/expire-runs.use-case.js';
 
 /**
  * Runs the expiration of results and stalled runs on one replica at a time. It runs at a fixed minute of every hour in

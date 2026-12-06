@@ -2,7 +2,7 @@ import { AwsClientFactory } from '@platform/adapters-aws';
 import { LocalStackSecretsServer } from '@platform/adapters-aws/test-utils';
 import { SecretInitialization } from '@platform/config';
 import { ContainerRuntime } from '@platform/kernel/test-utils';
-import { ConfigSigningKeyProvider } from '../../adapters/config/config-signing-key-provider.js';
+import { ConfigSigningKeyProvider } from '../../adapters/config-signing-key-provider.js';
 import { SigningKeysTask } from '../signing-keys.task.js';
 
 const runtime = new ContainerRuntime(process.env);

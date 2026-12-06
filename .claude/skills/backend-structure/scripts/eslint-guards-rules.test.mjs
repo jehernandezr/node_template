@@ -216,10 +216,10 @@ describe('guards/no-raw-query', () => {
   const SQL =
     "await manager.query('SELECT 1');\nmanager.createQueryBuilder().select();\n";
 
-  it('rejects raw SQL in application code and in an adapter outside persistence', () => {
+  it('rejects raw SQL in application code', () => {
     for (const file of [
       CORE,
-      'backend/apps/reports/src/modules/projections/adapters/internal-api/report-tenants.ts',
+      'backend/apps/reports/src/modules/projections/application/report-tenants.ts',
     ]) {
       assert.deepEqual(harness.reported(file, SQL), [
         'guards/no-raw-query',
@@ -228,10 +228,10 @@ describe('guards/no-raw-query', () => {
     }
   });
 
-  it('accepts raw SQL in persistence adapters, migrations, tests and the platform libraries', () => {
+  it('accepts raw SQL in module adapters, migrations, tests and the platform libraries', () => {
     for (const file of [
-      'backend/apps/tasks/src/modules/tasks/adapters/persistence/typeorm-task-maintenance.ts',
-      'backend/apps/tasks/src/modules/tasks/adapters/persistence/migrations/1796000100000-CreateTasks.ts',
+      'backend/apps/tasks/src/modules/tasks/adapters/typeorm-task-maintenance.ts',
+      'backend/apps/tasks/src/modules/tasks/adapters/migrations/1796000100000-CreateTasks.ts',
       'backend/tools/platform-smoke/src/orders/create-smoke-orders.migration.ts',
       'backend/apps/tasks/src/__tests__/tasks-app.int-spec.ts',
       'backend/libs/platform/persistence/src/tenant-write-fence.ts',
@@ -440,7 +440,7 @@ describe('guards/no-local-duration', () => {
 
 describe('guards/no-shard-scope', () => {
   const USE_CASE =
-    'backend/apps/tasks/src/modules/tasks/application/use-cases/close-task.use-case.ts';
+    'backend/apps/tasks/src/modules/tasks/application/close-task.use-case.ts';
 
   it('rejects a shard scope, its opener and the tenant context in a service', () => {
     assert.deepEqual(

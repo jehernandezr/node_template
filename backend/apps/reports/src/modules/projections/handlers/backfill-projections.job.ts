@@ -6,7 +6,7 @@ import {
   type JobSchedule,
 } from '@platform/kernel';
 import { ReportsJob } from '../../../shared/enums/reports-job.enum.js';
-import { BackfillProjectionsUseCase } from '../application/use-cases/backfill-projections.use-case.js';
+import { BackfillProjectionsUseCase } from '../application/backfill-projections.use-case.js';
 
 /** Runs the projection backfill every ten minutes, on one replica at a time. */
 @Injectable()

@@ -6,7 +6,7 @@ import {
   type JobSchedule,
 } from '@platform/kernel';
 import { ReportsJob } from '../../../shared/enums/reports-job.enum.js';
-import { PurgeErasedRequestersUseCase } from '../application/use-cases/purge-erased-requesters.use-case.js';
+import { PurgeErasedRequestersUseCase } from '../application/purge-erased-requesters.use-case.js';
 
 /** Daily replacement of the requesters erased more than `REPORTS_ERASURE_GRACE_DAYS` ago. */
 @Injectable()

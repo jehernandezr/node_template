@@ -3,21 +3,21 @@ import { PersistenceModule } from '@platform/persistence/nest';
 import { LockoutKeys } from './application/lockout-keys.js';
 import { LoginAttemptHistory } from './application/login-attempt-history.js';
 import { RotateLoginAttemptPartitionsJob } from './handlers/rotate-login-attempt-partitions.job.js';
-import { RotateLoginAttemptPartitionsUseCase } from './application/use-cases/rotate-login-attempt-partitions.use-case.js';
-import { LoginAttemptRetention } from './domain/ports/login-attempt-retention.js';
-import { TypeOrmLoginAttemptRetention } from './adapters/persistence/typeorm-login-attempt-retention.js';
-import { SignInWithPasswordUseCase } from './application/use-cases/sign-in-with-password.use-case.js';
-import { LockoutStore } from './domain/ports/lockout-store.js';
-import { AttemptCounters } from './domain/ports/attempt-counters.js';
-import { CaptchaVerifier } from './domain/ports/captcha-verifier.js';
+import { RotateLoginAttemptPartitionsUseCase } from './application/rotate-login-attempt-partitions.use-case.js';
+import { LoginAttemptRetention } from './ports/login-attempt-retention.js';
+import { TypeOrmLoginAttemptRetention } from './adapters/typeorm-login-attempt-retention.js';
+import { SignInWithPasswordUseCase } from './application/sign-in-with-password.use-case.js';
+import { LockoutStore } from './ports/lockout-store.js';
+import { AttemptCounters } from './ports/attempt-counters.js';
+import { CaptchaVerifier } from './ports/captcha-verifier.js';
 import { LoginLockout } from './application/login-lockout.js';
-import { UnlockAccountUseCase } from './application/use-cases/unlock-account.use-case.js';
-import { AcceptingCaptchaVerifier } from './adapters/captcha/accepting-captcha-verifier.js';
-import { RateLimiterAttemptCounters } from './adapters/rate-limiting/rate-limiter-attempt-counters.js';
-import { LoginAttemptRepository } from './domain/ports/login-attempt.repository.js';
-import { EphemeralLockoutStore } from './adapters/ephemeral/ephemeral-lockout-store.js';
-import { LoginAttemptEntity } from './adapters/persistence/entities/login-attempt.entity.js';
-import { TypeOrmLoginAttemptRepository } from './adapters/persistence/typeorm-login-attempt.repository.js';
+import { UnlockAccountUseCase } from './application/unlock-account.use-case.js';
+import { AcceptingCaptchaVerifier } from './adapters/accepting-captcha-verifier.js';
+import { RateLimiterAttemptCounters } from './adapters/rate-limiter-attempt-counters.js';
+import { LoginAttemptRepository } from './ports/login-attempt.repository.js';
+import { EphemeralLockoutStore } from './adapters/ephemeral-lockout-store.js';
+import { LoginAttemptEntity } from './adapters/entities/login-attempt.entity.js';
+import { TypeOrmLoginAttemptRepository } from './adapters/typeorm-login-attempt.repository.js';
 import { AuthenticationController } from './handlers/authentication.controller.js';
 
 import { AccessCoreModule } from '../access/access-core.module.js';
@@ -27,8 +27,8 @@ import { MfaModule } from '../mfa/mfa.module.js';
 import { PasswordsCoreModule } from '../passwords/passwords-core.module.js';
 import { SessionsModule } from '../sessions/sessions.module.js';
 import { UsersCoreModule } from '../users/users-core.module.js';
-import { authenticationShardMigrations } from './adapters/persistence/migrations/index.js';
-import { AuthenticationTenantMoveManifest } from './adapters/persistence/authentication-tenant-move.manifest.js';
+import { authenticationShardMigrations } from './adapters/migrations/index.js';
+import { AuthenticationTenantMoveManifest } from './adapters/authentication-tenant-move.manifest.js';
 
 /**
  * Password sign-in, lockout by attempts and account unlock. It exports the lockout to the API keys and to the

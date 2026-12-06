@@ -10,8 +10,8 @@ import { AdministrativePermissions } from '../../../shared/constants/system-role
 import { IdentityError } from '../../../shared/errors/identity.error.js';
 import type { UserRef } from '../../../shared/types/user-ref.type.js';
 import { EntitlementsProvider, TenantsFacade } from '../../tenants/index.js';
-import { TenantAccessRepository } from '../domain/ports/tenant-access.repository.js';
-import { UserAccessRepository } from '../domain/ports/user-access.repository.js';
+import { TenantAccessRepository } from '../ports/tenant-access.repository.js';
+import { UserAccessRepository } from '../ports/user-access.repository.js';
 import { EffectiveAccessCalculator } from '../domain/effective-access-calculator.js';
 import type { UserTenant } from '../domain/user-tenant.js';
 

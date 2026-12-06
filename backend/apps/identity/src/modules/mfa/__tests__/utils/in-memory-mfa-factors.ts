@@ -3,7 +3,7 @@ import {
   MfaRecoveryStatus,
   type MfaRecovery,
 } from '../../domain/mfa-recovery.js';
-import { MfaFactorRepository } from '../../domain/ports/mfa-factor-repository.js';
+import { MfaFactorRepository } from '../../ports/mfa-factor-repository.js';
 import type { TotpFactor } from '../../domain/totp-factor.js';
 
 /** Second factors and recoveries kept in memory, per user, with a recovery lock tied to the given transactions. */

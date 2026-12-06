@@ -1,13 +1,13 @@
 import { Module } from '@nestjs/common';
 import { PersistenceModule } from '@platform/persistence/nest';
-import { AcceptInvitationUseCase } from './application/use-cases/accept-invitation.use-case.js';
+import { AcceptInvitationUseCase } from './application/accept-invitation.use-case.js';
 import { InvitationsFacade } from './application/invitations.facade.js';
-import { InviteUserUseCase } from './application/use-cases/invite-user.use-case.js';
+import { InviteUserUseCase } from './application/invite-user.use-case.js';
 import { LocalInvitationsFacade } from './application/local-invitations.facade.js';
-import { ManageInvitationsUseCase } from './application/use-cases/manage-invitations.use-case.js';
-import { InvitationRepository } from './domain/ports/invitation.repository.js';
-import { InvitationEntity } from './adapters/persistence/entities/invitation.entity.js';
-import { TypeOrmInvitationRepository } from './adapters/persistence/typeorm-invitation.repository.js';
+import { ManageInvitationsUseCase } from './application/manage-invitations.use-case.js';
+import { InvitationRepository } from './ports/invitation.repository.js';
+import { InvitationEntity } from './adapters/entities/invitation.entity.js';
+import { TypeOrmInvitationRepository } from './adapters/typeorm-invitation.repository.js';
 import { InvitationsController } from './handlers/invitations.controller.js';
 
 import { AccessCoreModule } from '../access/access-core.module.js';
@@ -15,8 +15,8 @@ import { AlertsModule } from '../alerts/alerts.module.js';
 import { ApiKeysModule } from '../api-keys/api-keys.module.js';
 import { TenantsCoreModule } from '../tenants/tenants-core.module.js';
 import { UsersCoreModule } from '../users/users-core.module.js';
-import { invitationsShardMigrations } from './adapters/persistence/migrations/index.js';
-import { InvitationsTenantMoveManifest } from './adapters/persistence/invitations-tenant-move.manifest.js';
+import { invitationsShardMigrations } from './adapters/migrations/index.js';
+import { InvitationsTenantMoveManifest } from './adapters/invitations-tenant-move.manifest.js';
 
 /** Invitations to a tenant. */
 @Module({

@@ -7,7 +7,7 @@ import {
 import type { Actor } from '@platform/auth';
 import { CurrentActor, Endpoint, Input, Resource } from '@platform/http/nest';
 import { NotificationsResource } from '../../../shared/enums/notifications-resource.enum.js';
-import { ManagePreferencesUseCase } from '../application/use-cases/manage-preferences.use-case.js';
+import { ManagePreferencesUseCase } from '../application/manage-preferences.use-case.js';
 
 /** HTTP routes of the notification preferences of the signed-in user. */
 @Resource(NotificationsResource.Preferences)

@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import type { Permission } from '@contracts/identity';
 import type { Actor } from '@platform/auth';
-import { TenantAccessRepository } from '../domain/ports/tenant-access.repository.js';
+import { TenantAccessRepository } from '../ports/tenant-access.repository.js';
 import { EffectiveAccessCalculator } from '../domain/effective-access-calculator.js';
 import type { Group } from '../domain/group.js';
 import type { Role } from '../domain/role.js';

@@ -20,9 +20,9 @@ import { AccessResolver } from '../application/access-resolver.js';
 import { AccessVersionPublisher } from '../application/access-version-publisher.js';
 import { ActorPermissions } from '../application/actor-permissions.js';
 import { GrantCeiling } from '../application/grant-ceiling.js';
-import { ManageGroupsUseCase } from '../application/use-cases/manage-groups.use-case.js';
-import { ManageMembersUseCase } from '../application/use-cases/manage-members.use-case.js';
-import { ManageRolesUseCase } from '../application/use-cases/manage-roles.use-case.js';
+import { ManageGroupsUseCase } from '../application/manage-groups.use-case.js';
+import { ManageMembersUseCase } from '../application/manage-members.use-case.js';
+import { ManageRolesUseCase } from '../application/manage-roles.use-case.js';
 import { TenantAccessSetup } from '../application/tenant-access-setup.js';
 
 /** The tests only cover rejections: if anything gets to publish, the rejection did not happen. */

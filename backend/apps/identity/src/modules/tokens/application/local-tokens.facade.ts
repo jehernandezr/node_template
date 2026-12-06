@@ -3,7 +3,7 @@ import { AccessTokenInput } from '../domain/access-token-input.js';
 import {
   IssueAccessTokenUseCase,
   IssuedAccessToken,
-} from './use-cases/issue-access-token.use-case.js';
+} from './issue-access-token.use-case.js';
 import { TokensFacade } from './tokens.facade.js';
 
 /** Signs the access tokens that sessions and API keys hand out, through `IssueAccessToken`. */

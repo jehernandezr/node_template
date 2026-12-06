@@ -23,9 +23,9 @@ import {
 import { SystemRolePermissions } from '../../../shared/constants/system-roles.constants.js';
 import type { UserRef } from '../../../shared/types/user-ref.type.js';
 import { AccessFacade } from '../application/access.facade.js';
-import { ManageMembersUseCase } from '../application/use-cases/manage-members.use-case.js';
+import { ManageMembersUseCase } from '../application/manage-members.use-case.js';
 import { TenantAccessSetup } from '../application/tenant-access-setup.js';
-import { TenantAccessRepository } from '../domain/ports/tenant-access.repository.js';
+import { TenantAccessRepository } from '../ports/tenant-access.repository.js';
 
 const runtime = new ContainerRuntime(process.env);
 

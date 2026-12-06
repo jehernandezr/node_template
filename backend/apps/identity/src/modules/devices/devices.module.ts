@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
-import { DeviceApprovalsUseCase } from './application/use-cases/device-approvals.use-case.js';
-import { ListPushTargetsUseCase } from './application/use-cases/list-push-targets.use-case.js';
-import { ManageMyDevicesUseCase } from './application/use-cases/manage-my-devices.use-case.js';
+import { DeviceApprovalsUseCase } from './application/device-approvals.use-case.js';
+import { ListPushTargetsUseCase } from './application/list-push-targets.use-case.js';
+import { ManageMyDevicesUseCase } from './application/manage-my-devices.use-case.js';
 import { DevicesController } from './handlers/devices.controller.js';
 import { DevicesInternalHandler } from './handlers/devices.internal.js';
 
@@ -11,8 +11,8 @@ import { AuthenticationModule } from '../authentication/authentication.module.js
 import { MfaModule } from '../mfa/mfa.module.js';
 import { SessionsModule } from '../sessions/sessions.module.js';
 import { UsersCoreModule } from '../users/users-core.module.js';
-import { devicesShardMigrations } from './adapters/persistence/migrations/index.js';
-import { DevicesTenantMoveManifest } from './adapters/persistence/devices-tenant-move.manifest.js';
+import { devicesShardMigrations } from './adapters/migrations/index.js';
+import { DevicesTenantMoveManifest } from './adapters/devices-tenant-move.manifest.js';
 
 /** Devices, their key, their approvals and their push. */
 @Module({
