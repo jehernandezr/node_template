@@ -30,7 +30,10 @@ import {
   RunCompletedEvent,
   RunsQueue,
 } from './events/index.js';
-import { EraseReportsUserDataCall } from './internal/report.calls.js';
+import {
+  EraseReportsUserDataCall,
+  RestoreReportsUserDataCall,
+} from './internal/report.calls.js';
 import {
   CreateRunRoute,
   DownloadRunRoute,
@@ -92,6 +95,8 @@ export const reportsContract = defineServiceContract({
     ReportDownload: schemas.ReportDownloadSchema,
     EraseReportsUserInput: schemas.EraseReportsUserInputSchema,
     EraseReportsUserResult: schemas.EraseReportsUserResultSchema,
+    RestoreReportsUserInput: schemas.RestoreReportsUserInputSchema,
+    RestoreReportsUserResult: schemas.RestoreReportsUserResultSchema,
   },
   routes: {
     listCatalog: ListCatalogRoute,
@@ -102,6 +107,7 @@ export const reportsContract = defineServiceContract({
   },
   calls: {
     eraseUserData: EraseReportsUserDataCall,
+    restoreUserData: RestoreReportsUserDataCall,
     tenantMoveSync: ReportsTenantMoveCalls.tenantMoveSync,
     tenantMoveFinalize: ReportsTenantMoveCalls.tenantMoveFinalize,
     tenantMoveAbort: ReportsTenantMoveCalls.tenantMoveAbort,

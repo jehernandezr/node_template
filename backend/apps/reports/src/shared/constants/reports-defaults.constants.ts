@@ -4,6 +4,7 @@ import { Pagination } from '@contracts/platform';
 export const ReportsDefaults = {
   maxResultBytes: 1_000_000,
   resultTtlDays: 30,
+  erasureGraceDays: 7,
   pageSize: 20,
   /**
    * Minutes a queued or running run may go without a write before the expiry job fails it. Each attempt of the

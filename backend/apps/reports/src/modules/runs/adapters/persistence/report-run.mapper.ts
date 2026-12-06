@@ -15,9 +15,10 @@ export class ReportRunMapper {
   /**
    * Rebuilds a run from its row.
    * @param row Stored row.
+   * @param requesterErased Whether its requester is marked erased.
    * @returns The domain run.
    */
-  static toDomain(row: ReportRunEntity): ReportRun {
+  static toDomain(row: ReportRunEntity, requesterErased = false): ReportRun {
     return ReportRun.rehydrate({
       id: row.id,
       type: row.type as ReportType,
@@ -28,6 +29,7 @@ export class ReportRunMapper {
         userId: row.requestedBy,
         homeTenantId: row.requestedByHomeTenantId,
       },
+      ...(requesterErased ? { requesterErased } : {}),
       createdAt: row.createdAt ?? new Date(0),
       ...(row.resultBytes === null ? {} : { resultBytes: row.resultBytes }),
       ...(row.completedAt === null ? {} : { completedAt: row.completedAt }),

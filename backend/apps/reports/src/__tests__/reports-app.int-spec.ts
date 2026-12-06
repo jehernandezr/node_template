@@ -8,6 +8,7 @@ import {
 import { PlatformErrorCode } from '@contracts/platform';
 import {
   EraseReportsUserDataCall,
+  RestoreReportsUserDataCall,
   type ReportDownload,
   ReportFormat,
   ReportGranularity,
@@ -23,6 +24,7 @@ import {
 import { TaskField, TasksEvent, TaskStatus } from '@contracts/tasks';
 import { ContainerRuntime } from '@platform/kernel/test-utils';
 import { EnvelopeBuilder } from '@platform/messaging/test-utils';
+import { UserErasures } from '@platform/persistence';
 import { CallOutcomeKind } from '@platform/primitives';
 import {
   ProvisionedService,
@@ -34,6 +36,8 @@ import { TenantMoveErrorCode } from '@platform/tenant-move';
 import { BackfillProjectionsJob } from '../modules/projections/handlers/backfill-projections.job.js';
 import { BackfillSource } from '../modules/projections/domain/ports/backfill-progress.js';
 import { ExpireRunsJob } from '../modules/runs/handlers/expire-runs.job.js';
+import { PurgeErasedRequestersJob } from '../modules/runs/handlers/purge-erased-requesters.job.js';
+import { ReportsDefaults } from '../shared/constants/reports-defaults.constants.js';
 import { ReportsTestApp } from './utils/index.js';
 
 const ANA = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9b01';
@@ -515,7 +519,13 @@ new ContainerRuntime(process.env).describeIfAvailable(
       ).resolves.toEqual([{ status: ReportRunStatus.Failed }]);
     });
 
-    it('erases the requester from the runs of every shard and repeats without error', async () => {
+    it('hides an erased requester until the purge, shows it again on restore and replaces it for good after the grace period', async () => {
+      const run = await runReport(TENANT_A, {
+        type: ReportType.TasksByStatus,
+        format: ReportFormat.Json,
+        params: { ...NOVEMBER, granularity: ReportGranularity.Month },
+      });
+
       const first = await app
         .internal()
         .invoke(EraseReportsUserDataCall, { user: author });
@@ -523,18 +533,43 @@ new ContainerRuntime(process.env).describeIfAvailable(
         .internal()
         .invoke(EraseReportsUserDataCall, { user: author });
 
-      expect(first).toMatchObject({ kind: CallOutcomeKind.Success });
-      expect(again).toMatchObject({ value: { affectedRows: 0 } });
+      expect(first).toMatchObject({
+        kind: CallOutcomeKind.Success,
+        value: { userId: ANA },
+      });
+      expect(again).toEqual(first);
+      expect((await run.detail()).requestedBy).toEqual(
+        ReportsDefaults.erasedRequester,
+      );
       await expect(
         app.rowsOf(
           TENANT_A,
-          `SELECT 1 FROM report_runs WHERE requested_by = '${ANA}'`,
+          `SELECT requested_by FROM report_runs WHERE id = '${run.runId}'`,
         ),
-      ).resolves.toEqual([]);
+      ).resolves.toEqual([{ requested_by: ANA }]);
+
+      await expect(
+        app.internal().invoke(RestoreReportsUserDataCall, { user: author }),
+      ).resolves.toMatchObject({ value: { restored: true } });
+      expect((await run.detail()).requestedBy).toEqual(author);
+
+      await app
+        .get(UserErasures)
+        .mark(author, new Date('2020-01-01T00:00:00.000Z'));
+      await app.get(PurgeErasedRequestersJob).run();
+
       await expect(
         app.rowsOf(
-          TENANT_B,
-          `SELECT 1 FROM report_runs WHERE requested_by = '${ANA}'`,
+          TENANT_A,
+          `SELECT requested_by FROM report_runs WHERE id = '${run.runId}'`,
+        ),
+      ).resolves.toEqual([
+        { requested_by: ReportsDefaults.erasedRequester.userId },
+      ]);
+      await expect(
+        app.rowsOf(
+          TENANT_A,
+          `SELECT user_id FROM user_erasures WHERE user_id = '${ANA}'`,
         ),
       ).resolves.toEqual([]);
     });

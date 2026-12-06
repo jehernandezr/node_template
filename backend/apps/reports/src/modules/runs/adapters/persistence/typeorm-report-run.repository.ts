@@ -3,7 +3,9 @@ import {
   OptimisticLockError,
   RepositoryKit,
   TenantIsolatedRepository,
+  UserErasures,
 } from '@platform/persistence';
+import type { EntityManager } from 'typeorm';
 import {
   ReportRunRepository,
   type ReportRunPageRequest,
@@ -18,7 +20,10 @@ export class TypeOrmReportRunRepository
   extends TenantIsolatedRepository
   implements ReportRunRepository
 {
-  constructor(kit: RepositoryKit) {
+  constructor(
+    kit: RepositoryKit,
+    private readonly erasures: UserErasures,
+  ) {
     super(kit);
   }
 
@@ -28,10 +33,13 @@ export class TypeOrmReportRunRepository
 
   async find(runId: string): Promise<ReportRun | undefined> {
     const tenantId = this.tenantId();
-    const row = await this.readPrimary((manager) =>
-      manager.findOneBy(ReportRunEntity, { id: runId, tenantId }),
+    const [run] = await this.readPrimary(async (manager) =>
+      this.runsOf(
+        manager,
+        await manager.findBy(ReportRunEntity, { id: runId, tenantId }),
+      ),
     );
-    return row === null ? undefined : ReportRunMapper.toDomain(row);
+    return run;
   }
 
   async update(run: ReportRun): Promise<ReportRun> {
@@ -45,7 +53,7 @@ export class TypeOrmReportRunRepository
 
   async page(request: ReportRunPageRequest): Promise<readonly ReportRun[]> {
     const tenantId = this.tenantId();
-    const rows = await this.read((manager) => {
+    return this.read(async (manager) => {
       const query = manager
         .createQueryBuilder(ReportRunEntity, 'run')
         .where('run.tenantId = :tenantId', { tenantId })
@@ -60,8 +68,21 @@ export class TypeOrmReportRunRepository
       if (request.afterId !== undefined) {
         query.andWhere('run.id < :afterId', { afterId: request.afterId });
       }
-      return query.getMany();
+      return this.runsOf(manager, await query.getMany());
     });
-    return rows.map((row) => ReportRunMapper.toDomain(row));
+  }
+
+  /** Builds the runs of `rows`, with the requester hidden where it is marked erased in this shard. */
+  private async runsOf(
+    manager: EntityManager,
+    rows: readonly ReportRunEntity[],
+  ): Promise<ReportRun[]> {
+    const erased = await this.erasures.erasedAmong(
+      manager,
+      rows.map((row) => row.requestedBy),
+    );
+    return rows.map((row) =>
+      ReportRunMapper.toDomain(row, erased.has(row.requestedBy)),
+    );
   }
 }

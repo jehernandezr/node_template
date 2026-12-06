@@ -1,3 +1,5 @@
+import type { UserRef } from '@contracts/platform';
+import { ReportsDefaults } from '../../../shared/constants/reports-defaults.constants.js';
 import type {
   ReportResult,
   ReportRunDetail,
@@ -19,7 +21,7 @@ export class RunViews {
       status: state.status,
       format: state.format,
       params: state.params,
-      requestedBy: state.requestedBy,
+      requestedBy: RunViews.requesterOf(state),
       createdAt: state.createdAt.toISOString(),
       completedAt: state.completedAt?.toISOString() ?? null,
       expiresAt: state.expiresAt?.toISOString() ?? null,
@@ -37,5 +39,16 @@ export class RunViews {
     result: ReportResult | undefined,
   ): ReportRunDetail {
     return { ...RunViews.summary(state), result: result ?? null };
+  }
+
+  /**
+   * The requester as the run shows it: the erased requester while the real one is hidden.
+   * @param state Run state.
+   * @returns The requester to show.
+   */
+  static requesterOf(state: ReportRunState): UserRef {
+    return state.requesterErased === true
+      ? { ...ReportsDefaults.erasedRequester }
+      : state.requestedBy;
   }
 }

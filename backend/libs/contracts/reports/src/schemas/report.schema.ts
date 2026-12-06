@@ -15,6 +15,8 @@ import type {
   DownloadReportRunRequest,
   EraseReportsUserInput,
   EraseReportsUserResult,
+  RestoreReportsUserInput,
+  RestoreReportsUserResult,
   GetReportRunRequest,
   ListReportRunsRequest,
   ReportCatalog,
@@ -182,10 +184,19 @@ export const EraseReportsUserInputSchema = z
   ) satisfies z.ZodType<EraseReportsUserInput>;
 
 export const EraseReportsUserResultSchema = z
-  .object({
-    userId: IdSchema,
-    affectedRows: z.int().min(0),
-  })
+  .object({ userId: IdSchema, erasedAt: TimestampSchema })
   .describe(
-    'Reports rows that stopped storing the user.',
+    'Since when the requester is hidden in reports, until the purge replaces it.',
   ) satisfies z.ZodType<EraseReportsUserResult>;
+
+export const RestoreReportsUserInputSchema = z
+  .strictObject({ user: UserRefSchema })
+  .describe(
+    'Erased requester to show again in reports before the purge.',
+  ) satisfies z.ZodType<RestoreReportsUserInput>;
+
+export const RestoreReportsUserResultSchema = z
+  .object({ userId: IdSchema, restored: z.boolean() })
+  .describe(
+    'Whether the requester was still hidden in reports.',
+  ) satisfies z.ZodType<RestoreReportsUserResult>;

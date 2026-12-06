@@ -1,3 +1,4 @@
+import { RunViews } from '../run-views.js';
 import { Injectable } from '@nestjs/common';
 import {
   ReportsErrorCode,
@@ -152,7 +153,7 @@ export class ExecuteRunUseCase {
         runId: state.id,
         type: state.type,
         status: state.status,
-        requestedBy: state.requestedBy,
+        requestedBy: RunViews.requesterOf(state),
         completedAt: (state.completedAt ?? this.clock.now()).toISOString(),
       },
       { tenantId },

@@ -1,25 +1,26 @@
 import { Injectable } from '@nestjs/common';
 import type { UserRef } from '@contracts/platform';
-import { ReportsDefaults } from '../../../../shared/constants/reports-defaults.constants.js';
-import { ReportRunMaintenance } from '../../domain/ports/report-run-maintenance.js';
+import { Clock } from '@platform/kernel';
+import { UserErasures } from '@platform/persistence';
 
 /**
- * Erases a user from the runs they requested, in all shards: runs belong to the tenant and are
- * kept with an anonymous requester. Repeating it changes nothing.
+ * Hides a user as requester of the runs: from now on the runs show the erased requester, and
+ * `PurgeErasedRequestersUseCase` replaces it in the rows once the grace period ends. `RestoreRequesterUseCase` undoes
+ * it before that. Repeating it keeps the first instant.
  */
 @Injectable()
 export class EraseRequesterUseCase {
-  constructor(private readonly maintenance: ReportRunMaintenance) {}
+  constructor(
+    private readonly erasures: UserErasures,
+    private readonly clock: Clock,
+  ) {}
 
   /**
-   * Replaces the user as requester of every run of the shard with an anonymous user.
+   * Marks the user erased in every shard.
    * @param user User to erase.
-   * @returns How many runs changed.
+   * @returns Since when the user is hidden.
    */
-  execute(user: UserRef): Promise<number> {
-    return this.maintenance.replaceRequester(
-      user.userId,
-      ReportsDefaults.erasedRequester,
-    );
+  execute(user: UserRef): Promise<Date> {
+    return this.erasures.mark(user, this.clock.now());
   }
 }

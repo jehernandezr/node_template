@@ -16,6 +16,8 @@ export interface ReportRunState {
   readonly params: ReportParams;
   readonly status: ReportRunStatus;
   readonly requestedBy: UserRef;
+  /** The requester was erased and stays hidden until the purge replaces it. */
+  readonly requesterErased?: boolean;
   readonly createdAt: Date;
   readonly resultBytes?: number;
   readonly completedAt?: Date;
