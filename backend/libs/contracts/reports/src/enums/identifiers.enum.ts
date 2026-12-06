@@ -22,6 +22,7 @@ export enum ReportsRoute {
 /** Identifiers of the internal calls of reports. */
 export enum ReportsCall {
   EraseUserData = 'reports.user-data.erase.v1',
+  RestoreUserData = 'reports.user-data.restore.v1',
   TenantMoveSync = 'reports.tenant-move.sync.v1',
   TenantMoveFinalize = 'reports.tenant-move.finalize.v1',
   TenantMoveAbort = 'reports.tenant-move.abort.v1',

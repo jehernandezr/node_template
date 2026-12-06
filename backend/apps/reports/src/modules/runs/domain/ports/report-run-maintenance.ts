@@ -1,4 +1,5 @@
 import type { UserRef } from '@contracts/platform';
+import type { ErasedReportRuns } from '@contracts/reports';
 
 /** A run of some tenant, for the jobs that walk all shards. */
 export interface TenantRun {
@@ -34,10 +35,23 @@ export abstract class ReportRunMaintenance {
    * Sets `replacement` as the requester of the runs the user requested.
    * @param userId User to replace.
    * @param replacement Anonymous user that takes its place.
-   * @returns How many runs changed.
+   * @returns The runs it changed, by tenant.
    */
   abstract replaceRequester(
     userId: string,
     replacement: UserRef,
+  ): Promise<ErasedReportRuns[]>;
+
+  /**
+   * Puts `user` back as the requester of the reported runs where `replacement` still stands in its place.
+   * @param user User to give the runs back to.
+   * @param replacement Anonymous user that took its place.
+   * @param erased Runs the erase changed.
+   * @returns How many runs changed.
+   */
+  abstract restoreRequester(
+    user: UserRef,
+    replacement: UserRef,
+    erased: readonly ErasedReportRuns[],
   ): Promise<number>;
 }

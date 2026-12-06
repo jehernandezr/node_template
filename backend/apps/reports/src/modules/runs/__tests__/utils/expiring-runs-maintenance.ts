@@ -1,3 +1,4 @@
+import type { ErasedReportRuns } from '@contracts/reports';
 import {
   ReportRunMaintenance,
   type StalledRun,
@@ -37,7 +38,11 @@ export class ExpiringRunsMaintenance extends ReportRunMaintenance {
     return [];
   }
 
-  override async replaceRequester(): Promise<number> {
+  override async replaceRequester(): Promise<ErasedReportRuns[]> {
+    return [];
+  }
+
+  override async restoreRequester(): Promise<number> {
     return 0;
   }
 }

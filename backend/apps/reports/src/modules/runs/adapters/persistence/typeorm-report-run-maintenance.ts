@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import type { UserRef } from '@contracts/platform';
-import { ReportRunStatus } from '@contracts/reports';
+import { ReportRunStatus, type ErasedReportRuns } from '@contracts/reports';
 import {
   AcrossShards,
   TenantMaintenanceSession,
@@ -94,7 +94,54 @@ export class TypeOrmReportRunMaintenance extends ReportRunMaintenance {
   override async replaceRequester(
     userId: string,
     replacement: UserRef,
+  ): Promise<ErasedReportRuns[]> {
+    const outcome = await this.shards.run((connection) =>
+      this.maintenance.run(
+        connection.dataSource.manager,
+        async (manager: EntityManager) => {
+          const runs = await manager
+            .createQueryBuilder(ReportRunEntity, 'run')
+            .select(['run.id', 'run.tenantId'])
+            .where('run.requestedBy = :userId', { userId })
+            .andWhere(TenantWriteFence.unfenced('"run"."tenant_id"'))
+            .getMany();
+          if (runs.length > 0) {
+            await manager
+              .createQueryBuilder()
+              .update(ReportRunEntity)
+              .set({
+                requestedBy: replacement.userId,
+                requestedByHomeTenantId: replacement.homeTenantId,
+              })
+              .whereInIds(runs.map((run) => run.id))
+              .execute();
+          }
+          return runs;
+        },
+      ),
+    );
+    TenantMaintenanceSession.requireEveryShard(outcome);
+    const tenants = new Map<string, ErasedReportRuns>();
+    for (const run of outcome.results.flatMap((result) => result.value)) {
+      const entry = tenants.get(run.tenantId) ?? {
+        tenantId: run.tenantId,
+        runIds: [],
+      };
+      entry.runIds.push(run.id);
+      tenants.set(run.tenantId, entry);
+    }
+    return [...tenants.values()];
+  }
+
+  override async restoreRequester(
+    user: UserRef,
+    replacement: UserRef,
+    erased: readonly ErasedReportRuns[],
   ): Promise<number> {
+    const runIds = erased.flatMap((entry) => entry.runIds);
+    if (runIds.length === 0) {
+      return 0;
+    }
     const outcome = await this.shards.run((connection) =>
       this.maintenance.run(
         connection.dataSource.manager,
@@ -103,10 +150,13 @@ export class TypeOrmReportRunMaintenance extends ReportRunMaintenance {
             .createQueryBuilder()
             .update(ReportRunEntity)
             .set({
-              requestedBy: replacement.userId,
-              requestedByHomeTenantId: replacement.homeTenantId,
+              requestedBy: user.userId,
+              requestedByHomeTenantId: user.homeTenantId,
             })
-            .where('"requested_by" = :userId', { userId })
+            .whereInIds(runIds)
+            .andWhere('"requested_by" = :replacement', {
+              replacement: replacement.userId,
+            })
             .andWhere(TenantWriteFence.unfenced('"report_runs"."tenant_id"'))
             .execute();
           return result.affected ?? 0;

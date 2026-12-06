@@ -8,6 +8,8 @@ import {
 import { PlatformErrorCode } from '@contracts/platform';
 import {
   EraseReportsUserDataCall,
+  EraseReportsUserResultSchema,
+  RestoreReportsUserDataCall,
   type ReportDownload,
   ReportFormat,
   ReportGranularity,
@@ -515,7 +517,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
       ).resolves.toEqual([{ status: ReportRunStatus.Failed }]);
     });
 
-    it('erases the requester from the runs of every shard and repeats without error', async () => {
+    it('erases the requester from the runs of every shard, repeats without error and restores it from what the erase returned', async () => {
       const first = await app
         .internal()
         .invoke(EraseReportsUserDataCall, { user: author });
@@ -537,6 +539,30 @@ new ContainerRuntime(process.env).describeIfAvailable(
           `SELECT 1 FROM report_runs WHERE requested_by = '${ANA}'`,
         ),
       ).resolves.toEqual([]);
+
+      const { erased } = EraseReportsUserResultSchema.parse(
+        first.kind === CallOutcomeKind.Success ? first.value : undefined,
+      );
+      const restored = await app
+        .internal()
+        .invoke(RestoreReportsUserDataCall, { user: author, erased });
+
+      expect(restored).toMatchObject({
+        kind: CallOutcomeKind.Success,
+        value: {
+          affectedRows: erased.reduce(
+            (total, entry) => total + entry.runIds.length,
+            0,
+          ),
+        },
+      });
+      expect(erased.length).toBeGreaterThan(0);
+      await expect(
+        app.rowsOf(
+          TENANT_A,
+          `SELECT 1 FROM report_runs WHERE requested_by = '${ANA}'`,
+        ),
+      ).resolves.not.toEqual([]);
     });
 
     it('places a tenant onboarded by identity in the shard of its group once and takes it out when the onboarding is undone', async () => {

@@ -15,6 +15,9 @@ import type {
   DownloadReportRunRequest,
   EraseReportsUserInput,
   EraseReportsUserResult,
+  ErasedReportRuns,
+  RestoreReportsUserInput,
+  RestoreReportsUserResult,
   GetReportRunRequest,
   ListReportRunsRequest,
   ReportCatalog,
@@ -181,11 +184,33 @@ export const EraseReportsUserInputSchema = z
     'User whose data is deleted from reports.',
   ) satisfies z.ZodType<EraseReportsUserInput>;
 
+export const ErasedReportRunsSchema = z
+  .object({ tenantId: IdSchema, runIds: z.array(IdSchema) })
+  .describe(
+    'Runs of one tenant whose requester was the erased user.',
+  ) satisfies z.ZodType<ErasedReportRuns>;
+
 export const EraseReportsUserResultSchema = z
   .object({
     userId: IdSchema,
     affectedRows: z.int().min(0),
+    erased: z.array(ErasedReportRunsSchema),
   })
   .describe(
-    'Reports rows that stopped storing the user.',
+    'Reports rows that stopped storing the user, with the run ids the restore needs.',
   ) satisfies z.ZodType<EraseReportsUserResult>;
+
+export const RestoreReportsUserInputSchema = z
+  .strictObject({
+    user: UserRefSchema,
+    erased: z.array(ErasedReportRunsSchema),
+  })
+  .describe(
+    'User to give back the runs an erase took away, with the runs it changed.',
+  ) satisfies z.ZodType<RestoreReportsUserInput>;
+
+export const RestoreReportsUserResultSchema = z
+  .object({ userId: IdSchema, affectedRows: z.int().min(0) })
+  .describe(
+    'Runs given back to a user.',
+  ) satisfies z.ZodType<RestoreReportsUserResult>;

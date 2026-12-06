@@ -103,7 +103,26 @@ export interface EraseReportsUserInput {
   user: UserRef;
 }
 
+/** Runs of one tenant whose requester was the erased user. */
+export interface ErasedReportRuns {
+  tenantId: string;
+  runIds: string[];
+}
+
 export interface EraseReportsUserResult {
+  userId: string;
+  affectedRows: number;
+  erased: ErasedReportRuns[];
+}
+
+/** Input of the call that gives a user back the runs an erase took away. */
+export interface RestoreReportsUserInput {
+  user: UserRef;
+  erased: ErasedReportRuns[];
+}
+
+/** Result of giving a user back the runs they requested. */
+export interface RestoreReportsUserResult {
   userId: string;
   affectedRows: number;
 }

@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import type { UserRef } from '@contracts/platform';
+import type { ErasedReportRuns } from '@contracts/reports';
 import { ReportsDefaults } from '../../../../shared/constants/reports-defaults.constants.js';
 import { ReportRunMaintenance } from '../../domain/ports/report-run-maintenance.js';
 
@@ -14,9 +15,9 @@ export class EraseRequesterUseCase {
   /**
    * Replaces the user as requester of every run of the shard with an anonymous user.
    * @param user User to erase.
-   * @returns How many runs changed.
+   * @returns The runs it changed, which `RestoreRequesterUseCase` needs to undo it.
    */
-  execute(user: UserRef): Promise<number> {
+  execute(user: UserRef): Promise<ErasedReportRuns[]> {
     return this.maintenance.replaceRequester(
       user.userId,
       ReportsDefaults.erasedRequester,
