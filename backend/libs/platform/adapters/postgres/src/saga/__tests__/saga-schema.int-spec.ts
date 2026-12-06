@@ -1,8 +1,10 @@
 import { ContainerRuntime } from '@platform/kernel/test-utils';
 import { ShardedTestDatabase } from '@platform/persistence/test-utils';
 import { DataSource } from 'typeorm';
-import { CreateSagaSchema1795000000001 } from '../migrations/1795000000001-create-saga-schema.migration.js';
-import { platformSagaShardEntities } from '../platform-saga-shard-entities.js';
+import {
+  platformSagaShardEntities,
+  platformSagaShardMigrations,
+} from '../platform-saga-shard-entities.js';
 import { SagaTestDatabase } from './utils/saga-test-database.js';
 
 jest.setTimeout(180_000);
@@ -77,13 +79,19 @@ new ContainerRuntime(process.env).describeIfAvailable(
       ).rejects.toThrow(/saga_instances_status_check/);
     });
 
-    it('(d) reverting and reapplying the migration leaves the schema unchanged', async () => {
+    it('(d) reverting and reapplying the saga migrations leaves the schema unchanged', async () => {
       const source = await shardA();
-      const migration = new CreateSagaSchema1795000000001();
+      const migrations = platformSagaShardMigrations.map(
+        (Migration) => new Migration(),
+      );
       const queryRunner = source.createQueryRunner();
       try {
-        await migration.down(queryRunner);
-        await migration.up(queryRunner);
+        for (const migration of [...migrations].reverse()) {
+          await migration.down(queryRunner);
+        }
+        for (const migration of migrations) {
+          await migration.up(queryRunner);
+        }
       } finally {
         await queryRunner.release();
       }

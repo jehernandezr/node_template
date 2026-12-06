@@ -47,4 +47,17 @@ describe('SagaStepLogMapper', () => {
     expect(back.status).toBe(StepStatus.Uncertain);
     expect(back.errorCode).toBe('PLATFORM.SAGA.UNCERTAIN_OUTCOME');
   });
+
+  it('writes the call id to both columns while the rename is expanding and reads the previous one', () => {
+    const entry = SagaInstanceBuilder.aStep(ID, 0);
+
+    const row = mapper.toPersistence(entry);
+    row.callId = null;
+
+    expect(mapper.toPersistence(entry)).toMatchObject({
+      callId: entry.callId,
+      previousCallId: entry.callId,
+    });
+    expect(mapper.toDomain(row).callId).toBe(entry.callId);
+  });
 });

@@ -3,6 +3,7 @@ import { SagaInstanceEntity } from './saga-instance.entity.js';
 import { SagaStepLogEntity } from './saga-step-log.entity.js';
 import { CreateSagaSchema1795000000001 } from './migrations/1795000000001-create-saga-schema.migration.js';
 import { EnableSagaRowSecurity1795000000002 } from './migrations/1795000000002-enable-saga-row-security.migration.js';
+import { AddSagaStepCallId1795000000003 } from './migrations/1795000000003-add-saga-step-call-id.migration.js';
 
 /** Saga log entities, which the app adds to those of `platformShardEntities`. */
 export const platformSagaShardEntities: readonly EntityClass[] = [
@@ -18,4 +19,5 @@ export const platformSagaShardEntities: readonly EntityClass[] = [
 export const platformSagaShardMigrations: readonly MigrationClass[] = [
   CreateSagaSchema1795000000001,
   EnableSagaRowSecurity1795000000002,
+  AddSagaStepCallId1795000000003,
 ];
