@@ -14,6 +14,7 @@ import {
   RestoreNotificationsUserDataCall,
   NotifyUserCall,
   SendEmailCall,
+  WithdrawNotificationCall,
 } from '../internal/notification.calls.ts';
 import {
   NotifyUserInputSchema,
@@ -57,10 +58,16 @@ describe('notifications internal calls', () => {
     );
   });
 
+  it('compensates the notification with its withdrawal', () => {
+    expect(NotifyUserCall.compensatedBy).toBe(
+      NotificationsCall.WithdrawNotification,
+    );
+  });
+
   it('declares no compensation for its own calls, with a reason', () => {
     for (const op of [
       SendEmailCall,
-      NotifyUserCall,
+      WithdrawNotificationCall,
       RestoreNotificationsUserDataCall,
     ]) {
       expect(op.compensatedBy).toBe(Compensation.None);

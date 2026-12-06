@@ -489,6 +489,10 @@
           "value": "identity.api-keys.authenticate.v1"
         },
         { "name": "ActivateTenant", "value": "identity.tenants.activate.v1" },
+        {
+          "name": "DeactivateTenant",
+          "value": "identity.tenants.deactivate.v1"
+        },
         { "name": "EraseUser", "value": "identity.users.erase.v1" },
         { "name": "RestoreUser", "value": "identity.users.restore.v1" },
         {
@@ -5245,11 +5249,24 @@
       "output": { "$ref": "#/schemas/TenantCallResult" },
       "idempotent": true,
       "mutating": true,
-      "compensatedBy": "none",
-      "compensationReason": "Runs after the saga pivot: it is retried until completed and is not reverted.",
+      "compensatedBy": "identity.tenants.deactivate.v1",
       "errors": ["IDENTITY.TENANT.NOT_FOUND"],
       "timeoutMs": 3000,
       "description": "Activates a tenant being provisioned."
+    },
+    {
+      "name": "deactivateTenant",
+      "id": "identity.tenants.deactivate.v1",
+      "version": 1,
+      "input": { "$ref": "#/schemas/TenantRefInput" },
+      "output": { "$ref": "#/schemas/TenantCallResult" },
+      "idempotent": true,
+      "mutating": true,
+      "compensatedBy": "none",
+      "compensationReason": "Only runs as the compensation of the activation: it undoes it and there is nothing left to undo.",
+      "errors": ["IDENTITY.TENANT.NOT_FOUND"],
+      "timeoutMs": 3000,
+      "description": "Returns an active tenant to provisioning."
     },
     {
       "name": "eraseUser",

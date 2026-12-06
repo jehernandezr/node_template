@@ -646,6 +646,96 @@ final class NotifyUserResult {
   int get hashCode => contractHash([notificationId, channels]);
 }
 
+/// Notification to withdraw from a user's inbox.
+@immutable
+final class WithdrawNotificationInput {
+  const WithdrawNotificationInput({
+    required this.notificationId,
+    required this.user,
+  });
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory WithdrawNotificationInput.fromJson(Map<String, dynamic> json) {
+    try {
+      return WithdrawNotificationInput(
+        notificationId: json['notificationId'] as String,
+        user: UserRef.fromJson(json['user'] as Map<String, dynamic>),
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid WithdrawNotificationInput: $error', json);
+    }
+  }
+
+  final String notificationId;
+
+  final UserRef user;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'notificationId': notificationId,
+    'user': user.toJson(),
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(WithdrawNotificationInput value) =>
+      value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is WithdrawNotificationInput &&
+          contractEquals(notificationId, other.notificationId) &&
+          contractEquals(user, other.user);
+
+  @override
+  int get hashCode => contractHash([notificationId, user]);
+}
+
+/// Whether the notification was still in the inbox.
+@immutable
+final class WithdrawNotificationResult {
+  const WithdrawNotificationResult({
+    required this.notificationId,
+    required this.withdrawn,
+  });
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory WithdrawNotificationResult.fromJson(Map<String, dynamic> json) {
+    try {
+      return WithdrawNotificationResult(
+        notificationId: json['notificationId'] as String,
+        withdrawn: json['withdrawn'] as bool,
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid WithdrawNotificationResult: $error', json);
+    }
+  }
+
+  final String notificationId;
+
+  final bool withdrawn;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'notificationId': notificationId,
+    'withdrawn': withdrawn,
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(WithdrawNotificationResult value) =>
+      value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is WithdrawNotificationResult &&
+          contractEquals(notificationId, other.notificationId) &&
+          contractEquals(withdrawn, other.withdrawn);
+
+  @override
+  int get hashCode => contractHash([notificationId, withdrawn]);
+}
+
 /// User whose notification data is deleted.
 @immutable
 final class EraseNotificationsUserInput {

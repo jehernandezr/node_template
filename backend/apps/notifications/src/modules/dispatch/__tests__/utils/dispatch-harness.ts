@@ -13,6 +13,7 @@ import { LocalDispatchFacade } from '../../application/local-dispatch.facade.ts'
 import { NotifyUserUseCase } from '../../application/notify-user.use-case.ts';
 import { RetryDeliveriesJob } from '../../handlers/retry-deliveries.job.ts';
 import { RetryDeliveriesUseCase } from '../../application/retry-deliveries.use-case.ts';
+import { WithdrawNotificationUseCase } from '../../application/withdraw-notification.use-case.ts';
 import { DeliveryStatus } from '../../domain/delivery.ts';
 import { FailedDeliveries } from '../../ports/failed-deliveries.ts';
 import type { Delivery } from '../../domain/delivery.ts';
@@ -88,6 +89,12 @@ export class DispatchHarness {
     this.transactions,
     this.clock,
     this.erasures,
+  );
+  readonly withdraw = new WithdrawNotificationUseCase(
+    this.inbox,
+    this.deliveries,
+    this.realtime,
+    this.transactions,
   );
   readonly facade = new LocalDispatchFacade(
     this.notifyUser,

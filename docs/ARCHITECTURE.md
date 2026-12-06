@@ -1163,13 +1163,19 @@ export class TenantOnboardingSaga extends SagaDefinition<TenantOnboardingState> 
         region: s.region,
         group: s.group,
       }))
+      .compensationInput((s) => ({ tenantId: s.tenantId! }))
       .step(OpenBillingAccountCall)
       .input((s) => ({ tenantId: s.tenantId!, plan: s.plan }))
-      .pivot()
+      .compensationInput((s) => ({ tenantId: s.tenantId! }))
       .step(ActivateTenantCall)
       .input((s) => ({ tenantId: s.tenantId! }))
+      .compensationInput((s) => ({ tenantId: s.tenantId! }))
       .step(NotifyOwnerCall)
-      .input((s) => ({ tenantId: s.tenantId!, ownerId: s.ownerId }));
+      .input((s) => ({ tenantId: s.tenantId!, ownerId: s.ownerId }))
+      .compensationInput((s) => ({
+        notificationId: s.welcomeId,
+        ownerId: s.ownerId,
+      }));
   }
 }
 
@@ -1645,7 +1651,7 @@ sequenceDiagram
 ```mermaid
 flowchart LR
   subgraph Onboarding["TenantOnboarding"]
-    A1["create tenant"] --> A0["place in tasks, notifications, reports and billing"] --> A2["open billing account"] --> AP(("pivot")) --> A3["activate tenant"] --> A4["notify the owner"]
+    A1["create tenant"] --> A0["place in tasks, notifications, reports and billing"] --> A2["open billing account"] --> A3["activate tenant"] --> A4["notify the owner"]
   end
   subgraph Deletion["DeleteAccount"]
     D1["suspend user"] --> DP(("pivot")) --> D2["delete in tasks, notifications and reports"] --> D3["delete in identity"]
@@ -1656,7 +1662,7 @@ flowchart LR
   end
 ```
 
-Before the pivot each step has a compensation; after it, each step is idempotent and is repeated until it completes ([ADR 0008](adr/0008-orchestrated-sagas-persistent-log.md)).
+Every step of `TenantOnboarding` has a compensation: a failure deactivates the tenant, withdraws the welcome from the inbox (an email already sent stays sent), closes the billing account, removes it from the directories and discards it. In the other sagas, before the pivot each step has a compensation; after it, each step is idempotent and is repeated until it completes ([ADR 0008](adr/0008-orchestrated-sagas-persistent-log.md)).
 
 **Operation**
 

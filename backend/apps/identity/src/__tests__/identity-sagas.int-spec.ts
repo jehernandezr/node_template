@@ -175,6 +175,34 @@ new ContainerRuntime(process.env).describeIfAvailable('identity sagas', () => {
     ).not.toContain(tenantId);
   });
 
+  it('returns the tenant to provisioning and discards it when its welcome fails for good', async () => {
+    peers.refuseWelcomesTo('Unwelcome');
+
+    const created = await ana
+      .bearer(anaSession.accessToken)
+      .post('/v1/tenants', { body: { slug: 'unwelcome', name: 'Unwelcome' } });
+    const { tenantId, sagaId } = created.body as TenantCreation;
+    const saga = await ana
+      .bearer(anaSession.accessToken)
+      .get(`/v1/sagas/${sagaId}`);
+
+    expect(saga.body).toMatchObject({
+      status: IdentitySagaStatus.Compensated,
+    });
+    await expect(tenantStatus(tenantId)).resolves.toEqual([]);
+    expect(peers.received).toEqual(
+      expect.arrayContaining([
+        NotificationsCall.NotifyUser,
+        BillingCall.CloseAccount,
+      ]),
+    );
+    await expect(
+      app
+        .shards()
+        .catalogRows(`SELECT 1 FROM tenant_lookup WHERE slug = 'unwelcome'`),
+    ).resolves.toEqual([]);
+  });
+
   it('shows a saga only to whoever started it', async () => {
     const response = await bea
       .bearer(beaSession.accessToken)

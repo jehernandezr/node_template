@@ -982,6 +982,7 @@ enum IdentityCall {
   reactivateTenant('identity.tenants.reactivate.v1'),
   authenticateApiKey('identity.api-keys.authenticate.v1'),
   activateTenant('identity.tenants.activate.v1'),
+  deactivateTenant('identity.tenants.deactivate.v1'),
   eraseUser('identity.users.erase.v1'),
   restoreUser('identity.users.restore.v1'),
   listPushTargets('identity.devices.list-push-targets.v1'),

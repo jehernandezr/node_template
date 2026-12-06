@@ -45,6 +45,18 @@ describe('identity internal calls', () => {
     expect(create?.errors).toEqual(['IDENTITY.TENANT.SLUG_TAKEN']);
   });
 
+  it('compensates the activation with the deactivation', () => {
+    const activate = calls.find((op) => op.id === IdentityCall.ActivateTenant);
+    const deactivate = calls.find(
+      (op) => op.id === IdentityCall.DeactivateTenant,
+    );
+    expect(activate?.compensatedBy).toBe(IdentityCall.DeactivateTenant);
+    expect(deactivate?.compensatedBy).toBe(Compensation.None);
+    expect(deactivate?.compensationReason).toMatch(
+      /compensation of the activation/,
+    );
+  });
+
   it('marks the discard as uncompensated with a reason', () => {
     const discard = calls.find((op) => op.id === IdentityCall.DiscardTenant);
     expect(discard?.compensatedBy).toBe(Compensation.None);

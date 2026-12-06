@@ -20,18 +20,33 @@ import {
   TenantRefInputSchema,
 } from '../schemas/tenant.schema.ts';
 
-/** Activates a tenant that finished provisioning. It comes after the saga pivot: it is idempotent and is not reverted. */
+/** Activates a tenant that finished provisioning. `DeactivateTenantCall` undoes it. */
 export const ActivateTenantCall = defineCall({
   id: IdentityCall.ActivateTenant,
   input: TenantRefInputSchema,
   output: TenantCallResultSchema,
   idempotent: true,
-  compensatedBy: Compensation.None,
-  compensationReason:
-    'Runs after the saga pivot: it is retried until completed and is not reverted.',
+  compensatedBy: IdentityCall.DeactivateTenant,
   errors: [IdentityErrorCode.TenantNotFound],
   timeoutMs: 3000,
   description: 'Activates a tenant being provisioned.',
+});
+
+/**
+ * Undoes `ActivateTenantCall`: an active tenant goes back to provisioning, so the onboarding saga can discard it. A
+ * tenant in any other status is answered as it is.
+ */
+export const DeactivateTenantCall = defineCall({
+  id: IdentityCall.DeactivateTenant,
+  input: TenantRefInputSchema,
+  output: TenantCallResultSchema,
+  idempotent: true,
+  compensatedBy: Compensation.None,
+  compensationReason:
+    'Only runs as the compensation of the activation: it undoes it and there is nothing left to undo.',
+  errors: [IdentityErrorCode.TenantNotFound],
+  timeoutMs: 3000,
+  description: 'Returns an active tenant to provisioning.',
 });
 
 /**

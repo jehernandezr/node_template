@@ -188,7 +188,7 @@ describe('TenantOnboardingSaga', () => {
     expect(participants.callIds()).toEqual([IdentityCall.CreateTenant]);
   });
 
-  it('asks for intervention instead of undoing an active tenant when the welcome fails for good', async () => {
+  it('undoes the activation and everything before it when the welcome fails for good', async () => {
     const participants = new RecordingParticipants();
     participants.answer(
       NotificationsCall.NotifyUser,
@@ -201,9 +201,24 @@ describe('TenantOnboardingSaga', () => {
       { sagaId: SAGA_ID },
     );
 
-    expect(saga.status).toBe(SagaStatus.RequiresIntervention);
-    expect(participants.callIds()).not.toContain(IdentityCall.DiscardTenant);
-    expect(participants.callIds()).not.toContain(BillingCall.CloseAccount);
+    expect(saga.status).toBe(SagaStatus.Compensated);
+    expect(participants.callIds()).toEqual([
+      IdentityCall.CreateTenant,
+      ...PLACEMENTS,
+      BillingCall.OpenAccount,
+      IdentityCall.ActivateTenant,
+      NotificationsCall.NotifyUser,
+      IdentityCall.DeactivateTenant,
+      BillingCall.CloseAccount,
+      ...REMOVALS,
+      IdentityCall.DiscardTenant,
+    ]);
+    expect(participants.callIds()).not.toContain(
+      NotificationsCall.WithdrawNotification,
+    );
+    expect(participants.inputOf(IdentityCall.DeactivateTenant)).toEqual({
+      tenantId: STATE.tenantId,
+    });
   });
 
   describe('when the process dies in the middle', () => {
@@ -325,7 +340,7 @@ describe('TenantOnboardingSaga', () => {
       });
     });
 
-    it('still discards the tenant when billing refuses after a crash before the pivot', async () => {
+    it('still discards the tenant when billing refuses after a crash while it opens the account', async () => {
       const participants = new RecordingParticipants();
       participants.answer(
         BillingCall.OpenAccount,

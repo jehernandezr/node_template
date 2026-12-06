@@ -9,6 +9,7 @@ import { LocalDispatchFacade } from './application/local-dispatch.facade.ts';
 import { NotifyUserUseCase } from './application/notify-user.use-case.ts';
 import { RetryDeliveriesJob } from './handlers/retry-deliveries.job.ts';
 import { RetryDeliveriesUseCase } from './application/retry-deliveries.use-case.ts';
+import { WithdrawNotificationUseCase } from './application/withdraw-notification.use-case.ts';
 import { DeliveryRepository } from './ports/delivery.repository.ts';
 import { FailedDeliveries } from './ports/failed-deliveries.ts';
 import { RecipientDirectory } from './ports/recipient-directory.ts';
@@ -42,6 +43,7 @@ import { NotificationsRealtimeModule } from '../realtime/notifications-realtime.
     ChannelDeliverer,
     NotifyUserUseCase,
     EraseUserDeliveriesUseCase,
+    WithdrawNotificationUseCase,
     { provide: DispatchFacade, useClass: LocalDispatchFacade },
     RetryDeliveriesUseCase,
     RetryDeliveriesJob,

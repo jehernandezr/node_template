@@ -98,6 +98,10 @@
         { "name": "SendMessage", "value": "notifications.messages.send.v1" },
         { "name": "NotifyUser", "value": "notifications.users.notify.v1" },
         {
+          "name": "WithdrawNotification",
+          "value": "notifications.users.withdraw-notification.v1"
+        },
+        {
           "name": "EraseUserData",
           "value": "notifications.user-data.erase.v1"
         },
@@ -414,6 +418,31 @@
       "required": ["notificationId", "channels"],
       "description": "Channels through which a notification was sent."
     },
+    "WithdrawNotificationInput": {
+      "type": "object",
+      "properties": {
+        "notificationId": {
+          "$ref": "../../platform/export/contract.json#/schemas/Id"
+        },
+        "user": {
+          "$ref": "../../platform/export/contract.json#/schemas/UserRef"
+        }
+      },
+      "required": ["notificationId", "user"],
+      "additionalProperties": false,
+      "description": "Notification to withdraw from a user's inbox."
+    },
+    "WithdrawNotificationResult": {
+      "type": "object",
+      "properties": {
+        "notificationId": {
+          "$ref": "../../platform/export/contract.json#/schemas/Id"
+        },
+        "withdrawn": { "type": "boolean" }
+      },
+      "required": ["notificationId", "withdrawn"],
+      "description": "Whether the notification was still in the inbox."
+    },
     "EraseNotificationsUserInput": {
       "type": "object",
       "properties": {
@@ -638,11 +667,24 @@
       "output": { "$ref": "#/schemas/NotifyUserResult" },
       "idempotent": true,
       "mutating": true,
-      "compensatedBy": "none",
-      "compensationReason": "A delivered notification is not withdrawn; the step runs after the saga pivot and is retried with the same notificationId.",
+      "compensatedBy": "notifications.users.withdraw-notification.v1",
       "errors": [],
       "timeoutMs": 6000,
       "description": "Delivers a notification to a user through their channels."
+    },
+    {
+      "name": "withdrawNotification",
+      "id": "notifications.users.withdraw-notification.v1",
+      "version": 1,
+      "input": { "$ref": "#/schemas/WithdrawNotificationInput" },
+      "output": { "$ref": "#/schemas/WithdrawNotificationResult" },
+      "idempotent": true,
+      "mutating": true,
+      "compensatedBy": "none",
+      "compensationReason": "Only runs as the compensation of the notification: it undoes it and there is nothing left to undo.",
+      "errors": [],
+      "timeoutMs": 6000,
+      "description": "Withdraws a notification from the inbox and its deliveries that have not gone out."
     },
     {
       "name": "eraseUserData",

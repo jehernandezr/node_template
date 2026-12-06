@@ -10,6 +10,8 @@ export enum DeliveryStatus {
   Abandoned = 'abandoned',
   /** Not delivered because the channel's sender delivers nothing (the `none` push sender); never retried. */
   Skipped = 'skipped',
+  /** Withdrawn before it went out, by the compensation of its notification; never retried. */
+  Withdrawn = 'withdrawn',
 }
 
 /** What is delivered keeps its text: the retry does not depend on the inbox, which the user can empty. */

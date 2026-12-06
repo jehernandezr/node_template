@@ -17,7 +17,9 @@ import {
   EraseNotificationsUserDataCall,
   RestoreNotificationsUserDataCall,
   NotificationChannel,
+  NotificationsErrorCode,
   NotifyUserCall,
+  WithdrawNotificationCall,
 } from '@contracts/notifications';
 import {
   EraseReportsUserDataCall,
@@ -55,6 +57,7 @@ export class PeerServicesStub {
   /** The tenants each directory has recorded, by the id of the call that places them. */
   readonly placed = new Map<string, Set<string>>();
   private readonly refused = new Set<string>();
+  private readonly unwelcome = new Set<string>();
   private readonly holds = new Map<string, ErasureHold>();
   private readonly quotas = new Map<string, StubQuota>();
   private readonly unlimitedChecks = new Map<string, number>();
@@ -96,6 +99,14 @@ export class PeerServicesStub {
    */
   refuseAccountsOf(ownerUserId: string): void {
     this.refused.add(ownerUserId);
+  }
+
+  /**
+   * Notifications refuses for good the welcome of the tenants with this name.
+   * @param tenantName Name of the tenants whose welcome fails.
+   */
+  refuseWelcomesTo(tenantName: string): void {
+    this.unwelcome.add(tenantName);
   }
 
   /**
@@ -182,9 +193,18 @@ export class PeerServicesStub {
       case InternalApiRoute.pathOf(CloseAccountCall.id):
         return CallOutcome.success({ tenantId });
       case InternalApiRoute.pathOf(NotifyUserCall.id):
+        return this.isUnwelcome(input)
+          ? CallOutcome.businessError(
+              NotificationsErrorCode.EmailTemplateUnknown,
+            )
+          : CallOutcome.success({
+              notificationId: input.notificationId,
+              channels: [NotificationChannel.InApp],
+            });
+      case InternalApiRoute.pathOf(WithdrawNotificationCall.id):
         return CallOutcome.success({
           notificationId: input.notificationId,
-          channels: [NotificationChannel.InApp],
+          withdrawn: true,
         });
       case InternalApiRoute.pathOf(EraseTasksUserDataCall.id):
       case InternalApiRoute.pathOf(EraseNotificationsUserDataCall.id):
@@ -203,6 +223,13 @@ export class PeerServicesStub {
       default:
         return CallOutcome.protocolViolation(`unexpected ${path}`);
     }
+  }
+
+  private isUnwelcome(input: Input): boolean {
+    const parameters = (input['parameters'] ?? []) as Array<{
+      value: string;
+    }>;
+    return parameters.some((parameter) => this.unwelcome.has(parameter.value));
   }
 
   private heldErasure(callId: string, input: Input): ErasureHold | undefined {

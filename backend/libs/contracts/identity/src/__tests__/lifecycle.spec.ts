@@ -115,15 +115,12 @@ describe('identity lifecycle contract', () => {
     expect(restore?.compensatedBy).toBe(Compensation.None);
   });
 
-  it.each([
-    [IdentityCall.ActivateTenant, Compensation.None],
-    [IdentityCall.FinishTenantMove, Compensation.None],
-  ])('declares %s as an irreversible step after the pivot', (id, reverse) => {
+  it('declares the tenant move finish as an irreversible step after the pivot', () => {
     const op = Object.values(identityContract.calls).find(
-      (candidate) => candidate.id === id,
+      (candidate) => candidate.id === IdentityCall.FinishTenantMove,
     );
     expect(op).toMatchObject({ idempotent: true, mutating: true });
-    expect(op?.compensatedBy).toBe(reverse);
+    expect(op?.compensatedBy).toBe(Compensation.None);
     expect(op?.compensationReason?.length).toBeGreaterThan(0);
   });
 

@@ -22,6 +22,8 @@ import type {
   NotificationPreferences,
   NotifyUserInput,
   NotifyUserResult,
+  WithdrawNotificationInput,
+  WithdrawNotificationResult,
   SendEmailInput,
   SendEmailResult,
   TemplateParameterValue,
@@ -173,6 +175,24 @@ export const NotifyUserResultSchema = z
   .describe(
     'Channels through which a notification was sent.',
   ) satisfies z.ZodType<NotifyUserResult>;
+
+export const WithdrawNotificationInputSchema = z
+  .strictObject({
+    notificationId: IdSchema,
+    user: UserRefSchema,
+  })
+  .describe(
+    "Notification to withdraw from a user's inbox.",
+  ) satisfies z.ZodType<WithdrawNotificationInput>;
+
+export const WithdrawNotificationResultSchema = z
+  .object({
+    notificationId: IdSchema,
+    withdrawn: z.boolean(),
+  })
+  .describe(
+    'Whether the notification was still in the inbox.',
+  ) satisfies z.ZodType<WithdrawNotificationResult>;
 
 export const EraseNotificationsUserInputSchema = z
   .strictObject({ user: UserRefSchema })

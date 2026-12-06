@@ -23,6 +23,14 @@ export abstract class InboxFacade {
   abstract unreadCount(user: UserRef): Promise<number>;
 
   /**
+   * Withdraws one notification from the inbox in the open transaction; withdrawing it again does nothing.
+   * @param user Owner of the inbox.
+   * @param notificationId Notification to withdraw.
+   * @returns `true` when the inbox still held it.
+   */
+  abstract withdraw(user: UserRef, notificationId: string): Promise<boolean>;
+
+  /**
    * Deletes the inbox of a user.
    * @param user User to erase.
    * @returns How many notifications were deleted.

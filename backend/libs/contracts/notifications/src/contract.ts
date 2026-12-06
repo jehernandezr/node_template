@@ -78,6 +78,8 @@ export const notificationsContract = defineServiceContract({
     SendEmailResult: schemas.SendEmailResultSchema,
     NotifyUserInput: schemas.NotifyUserInputSchema,
     NotifyUserResult: schemas.NotifyUserResultSchema,
+    WithdrawNotificationInput: schemas.WithdrawNotificationInputSchema,
+    WithdrawNotificationResult: schemas.WithdrawNotificationResultSchema,
     EraseNotificationsUserInput: schemas.EraseNotificationsUserInputSchema,
     EraseNotificationsUserResult: schemas.EraseNotificationsUserResultSchema,
     RestoreNotificationsUserInput: schemas.RestoreNotificationsUserInputSchema,
@@ -95,6 +97,7 @@ export const notificationsContract = defineServiceContract({
   calls: {
     sendEmail: internal.SendEmailCall,
     notifyUser: internal.NotifyUserCall,
+    withdrawNotification: internal.WithdrawNotificationCall,
     eraseUserData: internal.EraseNotificationsUserDataCall,
     restoreUserData: internal.RestoreNotificationsUserDataCall,
     tenantMoveSync: NotificationsTenantMoveCalls.tenantMoveSync,

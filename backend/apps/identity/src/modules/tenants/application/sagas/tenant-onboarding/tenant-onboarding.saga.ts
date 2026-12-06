@@ -30,9 +30,10 @@ export interface TenantOnboardingState {
 
 /**
  * Tenant creation: creates the tenant in provisioning, records it in each service's shard directory with the
- * placement identity chose and opens its billing account, all with their reversals; after the pivot it activates it and
- * welcomes its owner. If billing rejects the account, the services remove the tenant's row, the tenant is
- * discarded and its slug is released.
+ * placement identity chose, opens its billing account, activates it and welcomes its owner. Every step has its
+ * reversal: if a step fails, the welcome is withdrawn from the inbox (an email already sent stays sent), the tenant goes
+ * back to provisioning, the billing account is closed, the services remove the tenant's row, the tenant is discarded and
+ * its slug is released.
  */
 export class TenantOnboardingSaga extends SagaDefinition<TenantOnboardingState> {
   readonly type = IdentitySaga.TenantOnboarding;
@@ -62,9 +63,9 @@ export class TenantOnboardingSaga extends SagaDefinition<TenantOnboardingState> 
         ownerUserId: state.owner.userId,
       }))
       .compensationInput((state) => ({ tenantId: state.tenantId }))
-      .pivot()
       .step(ActivateTenantCall)
       .input((state) => ({ tenantId: state.tenantId }))
+      .compensationInput((state) => ({ tenantId: state.tenantId }))
       .step(NotifyUserCall)
       .input((state) => ({
         notificationId: state.welcomeId,
@@ -72,6 +73,10 @@ export class TenantOnboardingSaga extends SagaDefinition<TenantOnboardingState> 
         tenantId: state.tenantId,
         type: NotificationType.AccountActivity,
         parameters: [{ name: TemplateParameter.TenantName, value: state.name }],
+      }))
+      .compensationInput((state) => ({
+        notificationId: state.welcomeId,
+        user: state.owner,
       }));
   }
 }
