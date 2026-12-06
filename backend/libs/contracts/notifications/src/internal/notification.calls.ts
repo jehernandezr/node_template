@@ -6,6 +6,8 @@ import {
 import {
   EraseNotificationsUserInputSchema,
   EraseNotificationsUserResultSchema,
+  RestoreNotificationsUserInputSchema,
+  RestoreNotificationsUserResultSchema,
   NotifyUserInputSchema,
   NotifyUserResultSchema,
   SendEmailInputSchema,
@@ -50,17 +52,33 @@ export const NotifyUserCall = defineCall({
   description: 'Delivers a notification to a user through their channels.',
 });
 
-/** Deletes a user's notifications, preferences and deliveries. */
+/**
+ * Deletes a user's notifications, preferences and deliveries and answers with the deleted rows, which
+ * `RestoreNotificationsUserDataCall` puts back to undo it.
+ */
 export const EraseNotificationsUserDataCall = defineCall({
   id: NotificationsCall.EraseUserData,
   input: EraseNotificationsUserInputSchema,
   output: EraseNotificationsUserResultSchema,
   idempotent: true,
-  compensatedBy: Compensation.None,
-  compensationReason:
-    'Erasing the user data is irreversible and runs after the saga pivot.',
+  compensatedBy: NotificationsCall.RestoreUserData,
   errors: [],
   timeoutMs: 6_000,
   description:
-    'Deletes the notifications, preferences and deliveries of a user.',
+    'Deletes the notifications, preferences and deliveries of a user and returns them.',
+});
+
+/** Puts back the rows `EraseNotificationsUserDataCall` deleted. */
+export const RestoreNotificationsUserDataCall = defineCall({
+  id: NotificationsCall.RestoreUserData,
+  input: RestoreNotificationsUserInputSchema,
+  output: RestoreNotificationsUserResultSchema,
+  idempotent: true,
+  compensatedBy: Compensation.None,
+  compensationReason:
+    'Only runs as the compensation of the erase: it puts the rows back and there is nothing left to undo.',
+  errors: [],
+  timeoutMs: 6_000,
+  description:
+    'Puts back the notifications, preferences and deliveries an erase deleted; a row that already exists is kept.',
 });

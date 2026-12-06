@@ -11,6 +11,7 @@ import {
 } from '../enums/notifications.enum.js';
 import {
   EraseNotificationsUserDataCall,
+  RestoreNotificationsUserDataCall,
   NotifyUserCall,
   SendEmailCall,
 } from '../internal/notification.calls.js';
@@ -50,11 +51,17 @@ describe('notifications internal calls', () => {
     expect(calls.filter((op) => !op.mutating)).toEqual([]);
   });
 
+  it('compensates the user-data erase with the restore', () => {
+    expect(EraseNotificationsUserDataCall.compensatedBy).toBe(
+      NotificationsCall.RestoreUserData,
+    );
+  });
+
   it('declares no compensation for its own calls, with a reason', () => {
     for (const op of [
       SendEmailCall,
       NotifyUserCall,
-      EraseNotificationsUserDataCall,
+      RestoreNotificationsUserDataCall,
     ]) {
       expect(op.compensatedBy).toBe(Compensation.None);
       expect(op.compensationReason?.trim().length).toBeGreaterThan(0);

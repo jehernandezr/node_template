@@ -1,8 +1,11 @@
 import { Injectable } from '@nestjs/common';
-import type { NotificationType } from '@contracts/notifications';
+import type {
+  ErasedInboxNotification,
+  NotificationType,
+} from '@contracts/notifications';
 import type { UserRef } from '@contracts/platform';
 import { RepositoryKit, UserShardRepository } from '@platform/persistence';
-import { IsNull } from 'typeorm';
+import { In, IsNull } from 'typeorm';
 import { InboxRepository } from '../../domain/ports/inbox.repository.js';
 import type { NotificationState } from '../../domain/notification.js';
 import { NotificationEntity } from './entities/notification.entity.js';
@@ -102,11 +105,64 @@ export class TypeOrmInboxRepository
     );
   }
 
-  async erase(userId: string): Promise<number> {
-    const result = await this.write((manager) =>
-      manager.delete(NotificationEntity, { userId }),
-    );
-    return result.affected ?? 0;
+  async erase(userId: string): Promise<ErasedInboxNotification[]> {
+    return this.write(async (manager) => {
+      const rows = await manager.findBy(NotificationEntity, { userId });
+      if (rows.length > 0) {
+        await manager.delete(NotificationEntity, { userId });
+      }
+      return rows.map((row) => ({
+        id: row.id,
+        type: row.type as NotificationType,
+        title: row.title,
+        body: row.body,
+        locale: row.locale,
+        readAt: row.readAt === null ? null : row.readAt.toISOString(),
+        createdAt: (row.createdAt ?? new Date(0)).toISOString(),
+      }));
+    });
+  }
+
+  async restore(
+    user: UserRef,
+    notifications: readonly ErasedInboxNotification[],
+  ): Promise<number> {
+    if (notifications.length === 0) {
+      return 0;
+    }
+    return this.write(async (manager) => {
+      const present = new Set(
+        (
+          await manager.findBy(NotificationEntity, {
+            id: In(notifications.map((notification) => notification.id)),
+          })
+        ).map((row) => row.id),
+      );
+      const missing = notifications.filter(
+        (notification) => !present.has(notification.id),
+      );
+      if (missing.length > 0) {
+        await manager.insert(
+          NotificationEntity,
+          missing.map((notification) => ({
+            id: notification.id,
+            userId: user.userId,
+            homeTenantId: user.homeTenantId,
+            type: notification.type,
+            title: notification.title,
+            body: notification.body,
+            locale: notification.locale,
+            readAt:
+              notification.readAt === null
+                ? null
+                : new Date(notification.readAt),
+            createdAt: new Date(notification.createdAt),
+            version: 1,
+          })),
+        );
+      }
+      return missing.length;
+    });
   }
 
   private static stateOf(row: NotificationEntity): NotificationState {

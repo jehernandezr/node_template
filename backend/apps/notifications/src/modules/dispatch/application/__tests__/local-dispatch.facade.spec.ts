@@ -10,14 +10,14 @@ describe('LocalDispatchFacade', () => {
     expect(harness.inbox.stored.size).toBe(1);
   });
 
-  it('erases the deliveries of the user and counts them', async () => {
+  it('erases the deliveries of the user and returns them for the restore', async () => {
     const harness = new DispatchHarness();
     await harness.facade.notify(harness.input());
-    const before = harness.deliveries.all().length;
+    const before = harness.deliveries.all().map(({ id }) => id);
 
     const erased = await harness.facade.eraseUser(DispatchHarness.ANA);
 
-    expect(erased).toBe(before);
+    expect(erased.map(({ id }) => id).sort()).toEqual(before.sort());
     expect(harness.deliveries.all()).toEqual([]);
   });
 
@@ -26,8 +26,8 @@ describe('LocalDispatchFacade', () => {
     await harness.facade.notify(harness.input());
     await harness.facade.eraseUser(DispatchHarness.ANA);
 
-    await expect(harness.facade.eraseUser(DispatchHarness.ANA)).resolves.toBe(
-      0,
-    );
+    await expect(
+      harness.facade.eraseUser(DispatchHarness.ANA),
+    ).resolves.toEqual([]);
   });
 });

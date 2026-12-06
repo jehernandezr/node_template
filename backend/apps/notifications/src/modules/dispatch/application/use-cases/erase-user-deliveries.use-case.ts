@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import type { ErasedDelivery } from '@contracts/notifications';
 import type { UserRef } from '@contracts/platform';
 import { DeliveryRepository } from '../../domain/ports/delivery.repository.js';
 
@@ -13,7 +14,7 @@ export class EraseUserDeliveriesUseCase {
    * @param user User to erase.
    * @returns How many were deleted.
    */
-  execute(user: UserRef): Promise<number> {
+  execute(user: UserRef): Promise<ErasedDelivery[]> {
     return this.deliveries.forUser(user).erase(user.userId);
   }
 }

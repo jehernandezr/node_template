@@ -1,5 +1,8 @@
 import type {
   AppNotification,
+  ErasedDelivery,
+  ErasedInboxNotification,
+  ErasedPreferences,
   NotificationPreferences as PreferencesView,
 } from '@contracts/notifications';
 import type { UserRef } from '@contracts/platform';
@@ -39,8 +42,13 @@ export class FixedPreferences extends PreferencesFacade {
     );
   }
 
-  override async erase(user: UserRef): Promise<number> {
-    return this.byUser.delete(user.userId) ? 1 : 0;
+  override async erase(user: UserRef): Promise<ErasedPreferences[]> {
+    this.byUser.delete(user.userId);
+    return [];
+  }
+
+  override async restore(): Promise<number> {
+    return 0;
   }
 }
 
@@ -69,12 +77,24 @@ export class InMemoryInbox extends InboxFacade {
       .length;
   }
 
-  override async erase(user: UserRef): Promise<number> {
+  override async erase(user: UserRef): Promise<ErasedInboxNotification[]> {
     const mine = [...this.stored.values()].filter(
       (n) => n.userId === user.userId,
     );
     mine.forEach((n) => this.stored.delete(n.id));
-    return mine.length;
+    return mine.map((n) => ({
+      id: n.id,
+      type: n.type,
+      title: n.title,
+      body: n.body,
+      locale: n.locale,
+      readAt: n.readAt === undefined ? null : n.readAt.toISOString(),
+      createdAt: n.createdAt.toISOString(),
+    }));
+  }
+
+  override async restore(): Promise<number> {
+    return 0;
   }
 }
 
@@ -161,10 +181,26 @@ export class InMemoryDeliveries extends DeliveryRepository {
     );
   }
 
-  override async erase(userId: string): Promise<number> {
+  override async erase(userId: string): Promise<ErasedDelivery[]> {
     const mine = [...this.byId.values()].filter((d) => d.userId === userId);
     mine.forEach((d) => this.byId.delete(d.id));
-    return mine.length;
+    return mine.map((d) => ({
+      id: d.id,
+      notificationId: d.notificationId,
+      channel: d.channel,
+      status: d.status,
+      attempts: d.attempts,
+      title: d.title,
+      body: d.body,
+      locale: d.locale,
+      nextAttemptAt: d.nextAttemptAt.toISOString(),
+      providerId: d.providerId ?? null,
+      error: d.error ?? null,
+    }));
+  }
+
+  override async restore(): Promise<number> {
+    return 0;
   }
 
   all(): Delivery[] {

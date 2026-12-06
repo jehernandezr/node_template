@@ -1,3 +1,4 @@
+import type { ErasedDelivery } from '@contracts/notifications';
 import type { UserRef } from '@contracts/platform';
 import type { Delivery } from '../delivery.js';
 
@@ -40,7 +41,18 @@ export abstract class DeliveryRepository {
   /**
    * Deletes every delivery of a user.
    * @param userId User to erase.
-   * @returns How many were deleted.
+   * @returns The deleted deliveries, for the restore.
    */
-  abstract erase(userId: string): Promise<number>;
+  abstract erase(userId: string): Promise<ErasedDelivery[]>;
+
+  /**
+   * Puts back the deliveries an erase deleted; one that already exists is kept.
+   * @param user Owner of the deliveries.
+   * @param deliveries Deliveries to put back.
+   * @returns How many were inserted.
+   */
+  abstract restore(
+    user: UserRef,
+    deliveries: readonly ErasedDelivery[],
+  ): Promise<number>;
 }

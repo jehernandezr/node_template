@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import type {
+  ErasedPreferences,
   NotificationChannel,
   NotificationType,
 } from '@contracts/notifications';
@@ -68,10 +69,51 @@ export class TypeOrmPreferencesRepository
     );
   }
 
-  async erase(userId: string): Promise<number> {
-    const result = await this.write((manager) =>
-      manager.delete(NotificationPreferencesEntity, { userId }),
-    );
-    return result.affected ?? 0;
+  async erase(userId: string): Promise<ErasedPreferences[]> {
+    return this.write(async (manager) => {
+      const rows = await manager.findBy(NotificationPreferencesEntity, {
+        userId,
+      });
+      if (rows.length > 0) {
+        await manager.delete(NotificationPreferencesEntity, { userId });
+      }
+      return rows.map((row) => ({
+        id: row.id,
+        enabled: row.enabled.map((entry) => ({
+          type: entry.type as NotificationType,
+          channels: entry.channels as NotificationChannel[],
+        })),
+        quietStart: row.quietStart,
+        quietEnd: row.quietEnd,
+        timezone: row.timezone,
+      }));
+    });
+  }
+
+  async restore(
+    user: UserRef,
+    preferences: readonly ErasedPreferences[],
+  ): Promise<number> {
+    if (preferences.length === 0) {
+      return 0;
+    }
+    return this.write(async (manager) => {
+      const present = await manager.countBy(NotificationPreferencesEntity, {
+        userId: user.userId,
+      });
+      if (present > 0) {
+        return 0;
+      }
+      await manager.insert(
+        NotificationPreferencesEntity,
+        preferences.map((row) => ({
+          ...row,
+          userId: user.userId,
+          homeTenantId: user.homeTenantId,
+          version: 1,
+        })),
+      );
+      return preferences.length;
+    });
   }
 }

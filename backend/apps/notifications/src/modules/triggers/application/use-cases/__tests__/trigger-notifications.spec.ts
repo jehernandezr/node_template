@@ -1,3 +1,4 @@
+import type { ErasedDelivery } from '@contracts/notifications';
 import { MembershipChangeKind } from '@contracts/identity';
 import { ReportRunStatus, ReportType } from '@contracts/reports';
 import { NotificationType, TemplateParameter } from '@contracts/notifications';
@@ -30,7 +31,11 @@ class RecordingDispatch extends DispatchFacade {
     return [];
   }
 
-  override async eraseUser(): Promise<number> {
+  override async eraseUser(): Promise<ErasedDelivery[]> {
+    return [];
+  }
+
+  override async restoreUser(): Promise<number> {
     return 0;
   }
 }

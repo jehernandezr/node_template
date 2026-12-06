@@ -85,8 +85,63 @@ export interface EraseNotificationsUserInput {
   user: UserRef;
 }
 
-/** Result of deleting a user's notification data. */
+/** A delivery an erase deleted, with everything the restore needs to put it back. */
+export interface ErasedDelivery {
+  id: string;
+  notificationId: string;
+  channel: NotificationChannel;
+  status: string;
+  attempts: number;
+  title: string;
+  body: string;
+  locale: string;
+  nextAttemptAt: string;
+  providerId: string | null;
+  error: string | null;
+}
+
+/** An inbox notification an erase deleted. */
+export interface ErasedInboxNotification {
+  id: string;
+  type: NotificationType;
+  title: string;
+  body: string;
+  locale: string;
+  readAt: string | null;
+  createdAt: string;
+}
+
+/** The preferences an erase deleted. */
+export interface ErasedPreferences {
+  id: string;
+  enabled: NotificationPreferenceEntry[];
+  quietStart: string;
+  quietEnd: string;
+  timezone: string;
+}
+
+/** Everything an erase deleted for a user, which the restore puts back. */
+export interface ErasedNotificationsData {
+  deliveries: ErasedDelivery[];
+  notifications: ErasedInboxNotification[];
+  preferences: ErasedPreferences[];
+}
+
+/** Result of deleting a user's notification data, with what the restore needs to undo it. */
 export interface EraseNotificationsUserResult {
+  userId: string;
+  affectedRows: number;
+  erased: ErasedNotificationsData;
+}
+
+/** Input of the call that puts back what an erase deleted. */
+export interface RestoreNotificationsUserInput {
+  user: UserRef;
+  erased: ErasedNotificationsData;
+}
+
+/** Result of putting back a user's notification data. */
+export interface RestoreNotificationsUserResult {
   userId: string;
   affectedRows: number;
 }

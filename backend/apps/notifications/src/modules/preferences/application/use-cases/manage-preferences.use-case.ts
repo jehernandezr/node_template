@@ -1,5 +1,8 @@
 import { Injectable } from '@nestjs/common';
-import type { NotificationPreferences as PreferencesView } from '@contracts/notifications';
+import type {
+  ErasedPreferences,
+  NotificationPreferences as PreferencesView,
+} from '@contracts/notifications';
 import type { UserRef } from '@contracts/platform';
 import { NotificationsDefaults } from '../../../../shared/constants/notifications-defaults.constants.js';
 import { NotificationPreferences } from '../../domain/notification-preferences.js';
@@ -38,7 +41,14 @@ export class ManagePreferencesUseCase extends PreferencesFacade {
     await this.preferences.forUser(user).save(user, preferences);
   }
 
-  override erase(user: UserRef): Promise<number> {
+  override erase(user: UserRef): Promise<ErasedPreferences[]> {
     return this.preferences.forUser(user).erase(user.userId);
+  }
+
+  override restore(
+    user: UserRef,
+    preferences: readonly ErasedPreferences[],
+  ): Promise<number> {
+    return this.preferences.forUser(user).restore(user, preferences);
   }
 }

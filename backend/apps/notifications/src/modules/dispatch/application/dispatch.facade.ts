@@ -1,4 +1,7 @@
-import type { NotificationChannel } from '@contracts/notifications';
+import type {
+  ErasedDelivery,
+  NotificationChannel,
+} from '@contracts/notifications';
 import type { UserRef } from '@contracts/platform';
 import type { NotifyInput } from './use-cases/notify.input.js';
 
@@ -12,9 +15,20 @@ export abstract class DispatchFacade {
   abstract notify(input: NotifyInput): Promise<readonly NotificationChannel[]>;
 
   /**
-   * Deletes the user's deliveries and returns how many there were; repeating it deletes nothing.
+   * Deletes the user's deliveries; repeating it deletes nothing.
    * @param user User whose deliveries are deleted.
-   * @returns How many were deleted.
+   * @returns The deleted deliveries, for the restore.
    */
-  abstract eraseUser(user: UserRef): Promise<number>;
+  abstract eraseUser(user: UserRef): Promise<ErasedDelivery[]>;
+
+  /**
+   * Puts back the deliveries an erase deleted.
+   * @param user Owner of the deliveries.
+   * @param deliveries Deliveries to put back.
+   * @returns How many were inserted.
+   */
+  abstract restoreUser(
+    user: UserRef,
+    deliveries: readonly ErasedDelivery[],
+  ): Promise<number>;
 }

@@ -4,6 +4,7 @@ import { dispatchShardMigrations } from './adapters/persistence/migrations/index
 import { DispatchTenantMoveManifest } from './adapters/persistence/dispatch-tenant-move.manifest.js';
 import { ChannelDeliverer } from './application/channel-deliverer.js';
 import { DispatchFacade } from './application/dispatch.facade.js';
+import { RestoreUserDeliveriesUseCase } from './application/use-cases/restore-user-deliveries.use-case.js';
 import { EraseUserDeliveriesUseCase } from './application/use-cases/erase-user-deliveries.use-case.js';
 import { LocalDispatchFacade } from './application/local-dispatch.facade.js';
 import { NotifyUserUseCase } from './application/use-cases/notify-user.use-case.js';
@@ -42,6 +43,7 @@ import { NotificationsRealtimeModule } from '../realtime/notifications-realtime.
     ChannelDeliverer,
     NotifyUserUseCase,
     EraseUserDeliveriesUseCase,
+    RestoreUserDeliveriesUseCase,
     { provide: DispatchFacade, useClass: LocalDispatchFacade },
     RetryDeliveriesUseCase,
     RetryDeliveriesJob,

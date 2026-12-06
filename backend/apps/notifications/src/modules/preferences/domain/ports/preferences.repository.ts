@@ -1,3 +1,4 @@
+import type { ErasedPreferences } from '@contracts/notifications';
 import type { UserRef } from '@contracts/platform';
 import type { NotificationPreferences } from '../notification-preferences.js';
 
@@ -31,7 +32,18 @@ export abstract class PreferencesRepository {
   /**
    * Deletes the preferences of a user.
    * @param userId User to erase.
-   * @returns How many rows were deleted.
+   * @returns The deleted rows, for the restore.
    */
-  abstract erase(userId: string): Promise<number>;
+  abstract erase(userId: string): Promise<ErasedPreferences[]>;
+
+  /**
+   * Puts back the preferences an erase deleted; a row that already exists is kept.
+   * @param user Owner of the preferences.
+   * @param preferences Rows to put back.
+   * @returns How many were inserted.
+   */
+  abstract restore(
+    user: UserRef,
+    preferences: readonly ErasedPreferences[],
+  ): Promise<number>;
 }

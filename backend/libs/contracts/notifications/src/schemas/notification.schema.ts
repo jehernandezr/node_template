@@ -14,6 +14,12 @@ import type {
   AppNotification,
   EraseNotificationsUserInput,
   EraseNotificationsUserResult,
+  ErasedDelivery,
+  ErasedInboxNotification,
+  ErasedNotificationsData,
+  ErasedPreferences,
+  RestoreNotificationsUserInput,
+  RestoreNotificationsUserResult,
   MarkNotificationReadRequest,
   NotificationPage,
   NotificationPreferenceEntry,
@@ -178,8 +184,81 @@ export const EraseNotificationsUserInputSchema = z
     'User whose notification data is deleted.',
   ) satisfies z.ZodType<EraseNotificationsUserInput>;
 
+export const ErasedDeliverySchema = z
+  .object({
+    id: IdSchema,
+    notificationId: IdSchema,
+    channel: NotificationChannelSchema,
+    status: z.string().min(1).max(16),
+    attempts: z.int().min(0),
+    title: z.string().max(200),
+    body: z.string().max(1000),
+    locale: z.string().min(1).max(35),
+    nextAttemptAt: TimestampSchema,
+    providerId: z.string().max(128).nullable(),
+    error: z.string().max(500).nullable(),
+  })
+  .describe('A delivery an erase deleted.') satisfies z.ZodType<ErasedDelivery>;
+
+export const ErasedInboxNotificationSchema = z
+  .object({
+    id: IdSchema,
+    type: NotificationTypeSchema,
+    title: z.string().max(200),
+    body: z.string().max(1000),
+    locale: z.string().min(1).max(35),
+    readAt: TimestampSchema.nullable(),
+    createdAt: TimestampSchema,
+  })
+  .describe(
+    'An inbox notification an erase deleted.',
+  ) satisfies z.ZodType<ErasedInboxNotification>;
+
+export const ErasedPreferencesSchema = z
+  .object({
+    id: IdSchema,
+    enabled: z.array(
+      z.object({
+        type: NotificationTypeSchema,
+        channels: z.array(NotificationChannelSchema),
+      }),
+    ),
+    quietStart: z.string().max(5),
+    quietEnd: z.string().max(5),
+    timezone: z.string().min(1).max(64),
+  })
+  .describe(
+    'The preferences an erase deleted.',
+  ) satisfies z.ZodType<ErasedPreferences>;
+
+export const ErasedNotificationsDataSchema = z
+  .object({
+    deliveries: z.array(ErasedDeliverySchema),
+    notifications: z.array(ErasedInboxNotificationSchema),
+    preferences: z.array(ErasedPreferencesSchema),
+  })
+  .describe(
+    'Everything an erase deleted for a user.',
+  ) satisfies z.ZodType<ErasedNotificationsData>;
+
 export const EraseNotificationsUserResultSchema = z
+  .object({
+    userId: IdSchema,
+    affectedRows: z.int().min(0),
+    erased: ErasedNotificationsDataSchema,
+  })
+  .describe(
+    'Notification rows deleted for a user, with what the restore needs.',
+  ) satisfies z.ZodType<EraseNotificationsUserResult>;
+
+export const RestoreNotificationsUserInputSchema = z
+  .strictObject({ user: UserRefSchema, erased: ErasedNotificationsDataSchema })
+  .describe(
+    'User whose notification data an erase deleted, with that data.',
+  ) satisfies z.ZodType<RestoreNotificationsUserInput>;
+
+export const RestoreNotificationsUserResultSchema = z
   .object({ userId: IdSchema, affectedRows: z.int().min(0) })
   .describe(
-    'Notification rows deleted for a user.',
-  ) satisfies z.ZodType<EraseNotificationsUserResult>;
+    'Notification rows put back for a user.',
+  ) satisfies z.ZodType<RestoreNotificationsUserResult>;

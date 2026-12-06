@@ -1,6 +1,8 @@
 import {
   EmailTemplate,
   EraseNotificationsUserDataCall,
+  EraseNotificationsUserResultSchema,
+  RestoreNotificationsUserDataCall,
   NotificationChannel,
   NotificationFrameType,
   NotificationsErrorCode,
@@ -380,7 +382,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
       );
     });
 
-    it('erases every notification row of a user and repeats without error', async () => {
+    it('erases every notification row of a user, repeats without error and puts the rows back from what the erase returned', async () => {
       await notify(ANA, 'F-0200');
 
       const first = await app
@@ -408,6 +410,35 @@ new ContainerRuntime(process.env).describeIfAvailable(
           `SELECT 1 FROM notification_deliveries WHERE user_id = '${ANA.userId}'`,
         ),
       ).resolves.toEqual([]);
+
+      const { erased } = EraseNotificationsUserResultSchema.parse(
+        first.kind === CallOutcomeKind.Success ? first.value : undefined,
+      );
+      const user = { userId: ANA.userId, homeTenantId: ANA.tenantId };
+      const restored = await app
+        .internal()
+        .invoke(RestoreNotificationsUserDataCall, { user, erased });
+      const restoredAgain = await app
+        .internal()
+        .invoke(RestoreNotificationsUserDataCall, { user, erased });
+
+      expect(erased.notifications.length).toBeGreaterThan(0);
+      expect(restored).toMatchObject({
+        kind: CallOutcomeKind.Success,
+        value: {
+          affectedRows:
+            erased.deliveries.length +
+            erased.notifications.length +
+            erased.preferences.length,
+        },
+      });
+      expect(restoredAgain).toMatchObject({ value: { affectedRows: 0 } });
+      await expect(
+        rowsIn(
+          0,
+          `SELECT id FROM notifications WHERE user_id = '${ANA.userId}'`,
+        ),
+      ).resolves.toEqual(erased.notifications.map(({ id }) => ({ id })));
     });
 
     it('accepts through the dispatcher the revocation of every session of a user that comes with the tenant of origin', async () => {

@@ -7,6 +7,7 @@ import {
 } from '@platform/messaging/test-utils';
 import { ChannelDeliverer } from '../../application/channel-deliverer.js';
 import type { NotifyInput } from '../../application/use-cases/notify.input.js';
+import { RestoreUserDeliveriesUseCase } from '../../application/use-cases/restore-user-deliveries.use-case.js';
 import { EraseUserDeliveriesUseCase } from '../../application/use-cases/erase-user-deliveries.use-case.js';
 import { LocalDispatchFacade } from '../../application/local-dispatch.facade.js';
 import { NotifyUserUseCase } from '../../application/use-cases/notify-user.use-case.js';
@@ -89,6 +90,7 @@ export class DispatchHarness {
   readonly facade = new LocalDispatchFacade(
     this.notifyUser,
     new EraseUserDeliveriesUseCase(this.deliveries),
+    new RestoreUserDeliveriesUseCase(this.deliveries),
   );
   readonly retry = new RetryDeliveriesJob(
     new RetryDeliveriesUseCase(

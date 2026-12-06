@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import type {
+  ErasedInboxNotification,
   AppNotification,
   NotificationPage,
 } from '@contracts/notifications';
@@ -90,7 +91,14 @@ export class ManageInboxUseCase extends InboxFacade {
     await this.realtime.unreadCount(user, 0);
   }
 
-  override erase(user: UserRef): Promise<number> {
+  override erase(user: UserRef): Promise<ErasedInboxNotification[]> {
     return this.inbox.forUser(user).erase(user.userId);
+  }
+
+  override restore(
+    user: UserRef,
+    notifications: readonly ErasedInboxNotification[],
+  ): Promise<number> {
+    return this.inbox.forUser(user).restore(user, notifications);
   }
 }

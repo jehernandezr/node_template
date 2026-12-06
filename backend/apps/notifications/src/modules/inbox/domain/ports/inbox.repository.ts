@@ -1,3 +1,4 @@
+import type { ErasedInboxNotification } from '@contracts/notifications';
 import type { UserRef } from '@contracts/platform';
 import type { NotificationState } from '../notification.js';
 
@@ -65,7 +66,18 @@ export abstract class InboxRepository {
   /**
    * Deletes the inbox of a user.
    * @param userId User to erase.
-   * @returns How many notifications were deleted.
+   * @returns The deleted notifications, for the restore.
    */
-  abstract erase(userId: string): Promise<number>;
+  abstract erase(userId: string): Promise<ErasedInboxNotification[]>;
+
+  /**
+   * Puts back the notifications an erase deleted; one that already exists is kept.
+   * @param user Owner of the inbox.
+   * @param notifications Notifications to put back.
+   * @returns How many were inserted.
+   */
+  abstract restore(
+    user: UserRef,
+    notifications: readonly ErasedInboxNotification[],
+  ): Promise<number>;
 }
