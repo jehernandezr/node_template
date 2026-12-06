@@ -107,6 +107,7 @@ Sources: `service-base` is the shared environment of the service or the environm
 | `IDENTITY_DEFAULT_TENANT_ID` | required | service-base | all | dev, staging, prod |
 | `IDENTITY_DEVICE_ID_KEY` | required | service-base secret | all | dev, staging, prod |
 | `IDENTITY_EMAIL_PEPPER` | required | service-base secret | all | dev, staging, prod |
+| `IDENTITY_ERASURE_GRACE_DAYS` | optional | schema default | - | - |
 | `IDENTITY_ISSUER` | required | service-base | all | dev, staging, prod |
 | `IDENTITY_MAILER` | optional | service-base | all | dev, staging, prod |
 | `IDENTITY_PLATFORM_TENANT_ID` | required | service-base | all | dev, staging, prod |
@@ -203,6 +204,7 @@ Sources: `service-base` is the shared environment of the service or the environm
 | `NODE_EXTRA_CA_CERTS` | - | service-base | all | dev, staging, prod |
 | `NOTIFICATIONS_EMAIL_PEPPER` | required | service-base secret | all | dev, staging, prod |
 | `NOTIFICATIONS_EMAIL_SENDER` | optional | service-base | all | dev, staging, prod |
+| `NOTIFICATIONS_ERASURE_GRACE_DAYS` | optional | schema default | - | - |
 | `NOTIFICATIONS_FROM_ADDRESS` | required | service-base | all | dev, staging, prod |
 | `NOTIFICATIONS_INBOX_RETENTION_DAYS` | optional | service-base | all | dev, staging, prod |
 | `NOTIFICATIONS_PUSH_SENDER` | optional | service-base | all | dev, staging, prod |
@@ -287,6 +289,7 @@ Sources: `service-base` is the shared environment of the service or the environm
 | `PROBLEM_TYPE_BASE_URL` | optional | schema default | - | - |
 | `QUEUE_URL` | - | service-base | worker-finance-projections, worker-projections, worker-runs | dev, staging, prod |
 | `REGIONS` | optional | service-base | all | dev, staging, prod |
+| `REPORTS_ERASURE_GRACE_DAYS` | optional | schema default | - | - |
 | `REPORTS_MAX_RESULT_BYTES` | optional | service-base | all | dev, staging, prod |
 | `REPORTS_RESULT_STORE` | optional | service-base | all | dev, staging, prod |
 | `REPORTS_RESULT_TTL_DAYS` | optional | service-base | all | dev, staging, prod |
@@ -365,6 +368,7 @@ Sources: `service-base` is the shared environment of the service or the environm
 | `SERVICE_VERSION` | optional | schema default | - | - |
 | `SESSION_IDLE_TTL` | optional | schema default | - | - |
 | `TASKS_DELETED_RETENTION_DAYS` | optional | service-base | all | dev, staging, prod |
+| `TASKS_ERASURE_GRACE_DAYS` | optional | schema default | - | - |
 | `TENANT_MOVE_MAX_WAIT_MS` | optional | schema default | - | - |
 | `TENANT_MOVE_STRATEGY` | - | service-base | all | dev, staging, prod |
 | `TENANT_WRITE_GATE` | optional | schema default | - | - |
