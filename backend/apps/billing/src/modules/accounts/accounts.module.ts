@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { CloseBillingAccountUseCase } from './application/use-cases/close-billing-account.use-case.js';
 import { OpenBillingAccountUseCase } from './application/use-cases/open-billing-account.use-case.js';
-import { AccountsInternalOperations } from './handlers/internal/accounts.internal-operations.js';
+import { AccountsInternalHandler } from './handlers/accounts.internal.js';
 import { InvoicesModule } from '../invoices/invoices.module.js';
 import { SubscriptionsModule } from '../subscriptions/subscriptions.module.js';
 
@@ -11,7 +11,7 @@ import { SubscriptionsModule } from '../subscriptions/subscriptions.module.js';
   providers: [
     OpenBillingAccountUseCase,
     CloseBillingAccountUseCase,
-    AccountsInternalOperations,
+    AccountsInternalHandler,
   ],
 })
 export class AccountsModule {}

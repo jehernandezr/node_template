@@ -16,9 +16,9 @@ import { SwitchTenantUseCase } from './application/use-cases/switch-tenant.use-c
 import { SessionRepository } from './domain/ports/session.repository.js';
 import { SessionEntity } from './adapters/persistence/entities/session.entity.js';
 import { TypeOrmSessionRepository } from './adapters/persistence/typeorm-session.repository.js';
-import { SessionsController } from './handlers/http/sessions.controller.js';
-import { SessionsInternalOperations } from './handlers/internal/sessions.internal-operations.js';
-import { SessionRevocationsConsumer } from './handlers/events/session-revocations.consumer.js';
+import { SessionsController } from './handlers/sessions.controller.js';
+import { SessionsInternalHandler } from './handlers/sessions.internal.js';
+import { SessionRevocationsConsumer } from './handlers/session-revocations.consumer.js';
 
 import { AccessCoreModule } from '../access/access-core.module.js';
 import { TenantsCoreModule } from '../tenants/tenants-core.module.js';
@@ -53,7 +53,7 @@ import { SessionsTenantMoveManifest } from './adapters/persistence/sessions-tena
     MarkMfaVerifiedUseCase,
     RevocationReplay,
     { provide: SessionsFacade, useClass: LocalSessionsFacade },
-    SessionsInternalOperations,
+    SessionsInternalHandler,
     SessionRevocationsConsumer,
   ],
   exports: [SessionsFacade],

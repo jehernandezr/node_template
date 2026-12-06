@@ -2,7 +2,7 @@ import { Module } from '@nestjs/common';
 import { PersistenceModule } from '@platform/persistence/nest';
 import { LockoutKeys } from './application/lockout-keys.js';
 import { LoginAttemptHistory } from './application/login-attempt-history.js';
-import { RotateLoginAttemptPartitionsJob } from './handlers/jobs/rotate-login-attempt-partitions.job.js';
+import { RotateLoginAttemptPartitionsJob } from './handlers/rotate-login-attempt-partitions.job.js';
 import { RotateLoginAttemptPartitionsUseCase } from './application/use-cases/rotate-login-attempt-partitions.use-case.js';
 import { LoginAttemptRetention } from './domain/ports/login-attempt-retention.js';
 import { TypeOrmLoginAttemptRetention } from './adapters/persistence/typeorm-login-attempt-retention.js';
@@ -18,7 +18,7 @@ import { LoginAttemptRepository } from './domain/ports/login-attempt.repository.
 import { EphemeralLockoutStore } from './adapters/ephemeral/ephemeral-lockout-store.js';
 import { LoginAttemptEntity } from './adapters/persistence/entities/login-attempt.entity.js';
 import { TypeOrmLoginAttemptRepository } from './adapters/persistence/typeorm-login-attempt.repository.js';
-import { AuthenticationController } from './handlers/http/authentication.controller.js';
+import { AuthenticationController } from './handlers/authentication.controller.js';
 
 import { AccessCoreModule } from '../access/access-core.module.js';
 import { AlertsModule } from '../alerts/alerts.module.js';

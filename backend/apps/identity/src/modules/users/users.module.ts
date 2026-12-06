@@ -9,13 +9,13 @@ import { RegisterUserUseCase } from './application/use-cases/register-user.use-c
 import { RequestEmailChangeUseCase } from './application/use-cases/request-email-change.use-case.js';
 import { ResendEmailVerificationUseCase } from './application/use-cases/resend-email-verification.use-case.js';
 import { StartAccountDeletionUseCase } from './application/use-cases/start-account-deletion.use-case.js';
-import { SweepReservedLookupsJob } from './handlers/jobs/sweep-reserved-lookups.job.js';
+import { SweepReservedLookupsJob } from './handlers/sweep-reserved-lookups.job.js';
 import { SweepReservedLookupsUseCase } from './application/use-cases/sweep-reserved-lookups.use-case.js';
 import { UpdateMyProfileUseCase } from './application/use-cases/update-my-profile.use-case.js';
 import { EmailProofStore } from './domain/ports/email-proof-store.js';
 import { EphemeralEmailProofStore } from './adapters/ephemeral/ephemeral-email-proof-store.js';
-import { UsersController } from './handlers/http/users.controller.js';
-import { UsersInternalOperations } from './handlers/internal/users.internal-operations.js';
+import { UsersController } from './handlers/users.controller.js';
+import { UsersInternalHandler } from './handlers/users.internal.js';
 
 import { UsersCoreModule } from './users-core.module.js';
 import { AccessCoreModule } from '../access/access-core.module.js';
@@ -64,7 +64,7 @@ import { UsersTenantMoveManifest } from './adapters/persistence/users-tenant-mov
     StartAccountDeletionUseCase,
     SweepReservedLookupsJob,
     SweepReservedLookupsUseCase,
-    UsersInternalOperations,
+    UsersInternalHandler,
   ],
 })
 export class UsersModule {

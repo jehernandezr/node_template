@@ -13,7 +13,7 @@ import {
 import { TenantStatus } from '@platform/sharding';
 import { TenantDirectoryRehearsal } from '@platform/tenant-move/test-utils';
 import { TenantMoveErrorCode } from '@platform/tenant-move';
-import { PurgeDeletedTasksJob } from '../modules/tasks/handlers/jobs/purge-deleted-tasks.job.js';
+import { PurgeDeletedTasksJob } from '../modules/tasks/handlers/purge-deleted-tasks.job.js';
 import { TasksDefaults } from '../shared/constants/tasks-defaults.constants.js';
 import { TasksTestApp } from './utils/index.js';
 

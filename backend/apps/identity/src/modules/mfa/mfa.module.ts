@@ -22,7 +22,7 @@ import { MfaRecoveryEntity } from './adapters/persistence/entities/mfa-recovery.
 import { RecoveryCodeEntity } from './adapters/persistence/entities/recovery-code.entity.js';
 import { TotpFactorEntity } from './adapters/persistence/entities/totp-factor.entity.js';
 import { TypeOrmMfaFactorRepository } from './adapters/persistence/typeorm-mfa-factor.repository.js';
-import { MfaController } from './handlers/http/mfa.controller.js';
+import { MfaController } from './handlers/mfa.controller.js';
 
 import { AlertsModule } from '../alerts/alerts.module.js';
 import { DevicesCoreModule } from '../devices/devices-core.module.js';

@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { EntitlementsQuery } from './application/queries/entitlements.query.js';
-import { EntitlementsInternalOperations } from './handlers/internal/entitlements.internal-operations.js';
-import { UsageController } from './handlers/http/usage.controller.js';
+import { EntitlementsInternalHandler } from './handlers/entitlements.internal.js';
+import { UsageController } from './handlers/usage.controller.js';
 import { SubscriptionsModule } from '../subscriptions/subscriptions.module.js';
 import { UsageModule } from '../usage/usage.module.js';
 
@@ -9,6 +9,6 @@ import { UsageModule } from '../usage/usage.module.js';
 @Module({
   imports: [SubscriptionsModule, UsageModule],
   controllers: [UsageController],
-  providers: [EntitlementsQuery, EntitlementsInternalOperations],
+  providers: [EntitlementsQuery, EntitlementsInternalHandler],
 })
 export class EntitlementsModule {}

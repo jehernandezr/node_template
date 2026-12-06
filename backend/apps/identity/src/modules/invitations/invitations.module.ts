@@ -8,7 +8,7 @@ import { ManageInvitationsUseCase } from './application/use-cases/manage-invitat
 import { InvitationRepository } from './domain/ports/invitation.repository.js';
 import { InvitationEntity } from './adapters/persistence/entities/invitation.entity.js';
 import { TypeOrmInvitationRepository } from './adapters/persistence/typeorm-invitation.repository.js';
-import { InvitationsController } from './handlers/http/invitations.controller.js';
+import { InvitationsController } from './handlers/invitations.controller.js';
 
 import { AccessCoreModule } from '../access/access-core.module.js';
 import { AlertsModule } from '../alerts/alerts.module.js';

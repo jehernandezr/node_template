@@ -18,7 +18,7 @@ import {
   type PlacedUser,
   type SessionTokensBody,
 } from '../../../__tests__/utils/index.js';
-import { FlushApiKeyUsageJob } from '../handlers/jobs/flush-api-key-usage.job.js';
+import { FlushApiKeyUsageJob } from '../handlers/flush-api-key-usage.job.js';
 
 const runtime = new ContainerRuntime(process.env);
 

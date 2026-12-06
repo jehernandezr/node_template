@@ -11,7 +11,7 @@ import { UsageRecordEntity } from './adapters/persistence/entities/usage-record.
 import { UsageTotalEntity } from './adapters/persistence/entities/usage-total.entity.js';
 import { TypeOrmMemberRoster } from './adapters/persistence/typeorm-member-roster.js';
 import { TypeOrmUsageLedger } from './adapters/persistence/typeorm-usage-ledger.js';
-import { UsageConsumer } from './handlers/events/usage.consumer.js';
+import { UsageConsumer } from './handlers/usage.consumer.js';
 import { usageShardMigrations } from './adapters/persistence/migrations/index.js';
 import { UsageTenantMoveManifest } from './adapters/persistence/usage-tenant-move.manifest.js';
 

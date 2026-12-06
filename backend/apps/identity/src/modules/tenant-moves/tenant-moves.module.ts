@@ -11,13 +11,13 @@ import {
 import { TenantMoveModule } from '@platform/tenant-move/nest';
 import { TenantMoveOptions } from './application/tenant-move-options.js';
 import { FinishTenantMoveUseCase } from './application/use-cases/finish-tenant-move.use-case.js';
-import { IdentityTenantMoveListener } from './handlers/internal/identity-tenant-move.listener.js';
+import { IdentityTenantMoveListener } from './handlers/identity-tenant-move.listener.js';
 import { MoveTenantSaga } from './application/sagas/move-tenant/move-tenant.saga.js';
 import { StartTenantMoveUseCase } from './application/use-cases/start-tenant-move.use-case.js';
 import { CleanUpTenantMovesUseCase } from './application/use-cases/clean-up-tenant-moves.use-case.js';
-import { TenantMoveCleanupJob } from './handlers/jobs/tenant-move-cleanup.job.js';
+import { TenantMoveCleanupJob } from './handlers/tenant-move-cleanup.job.js';
 import { TenantMovesCoreModule } from './tenant-moves-core.module.js';
-import { TenantMovesInternalOperations } from './handlers/internal/tenant-moves.internal-operations.js';
+import { TenantMovesInternalHandler } from './handlers/tenant-moves.internal.js';
 
 import { AccessModule } from '../access/access.module.js';
 import { ApiKeysModule } from '../api-keys/api-keys.module.js';
@@ -92,7 +92,7 @@ const IDENTITY_TENANT_MOVE_MANIFESTS: readonly TenantMoveManifest[] = [
     },
     StartTenantMoveUseCase,
     FinishTenantMoveUseCase,
-    TenantMovesInternalOperations,
+    TenantMovesInternalHandler,
     TenantMoveCleanupJob,
     CleanUpTenantMovesUseCase,
   ],

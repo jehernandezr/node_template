@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { PersistenceModule } from '@platform/persistence/nest';
 import { CollectInvoiceUseCase } from './application/use-cases/collect-invoice.use-case.js';
-import { CloseInvoicePeriodsJob } from './handlers/jobs/close-invoice-periods.job.js';
+import { CloseInvoicePeriodsJob } from './handlers/close-invoice-periods.job.js';
 import { CloseInvoicePeriodsUseCase } from './application/use-cases/close-invoice-periods.use-case.js';
 import { InvoicesQuery } from './application/queries/invoices.query.js';
 import { InvoicesFacade } from './application/invoices.facade.js';
@@ -17,8 +17,8 @@ import { InvoiceEntity } from './adapters/persistence/entities/invoice.entity.js
 import { TypeOrmInvoiceMaintenance } from './adapters/persistence/typeorm-invoice-maintenance.js';
 import { TypeOrmInvoiceNumbering } from './adapters/persistence/typeorm-invoice-numbering.js';
 import { TypeOrmInvoiceRepository } from './adapters/persistence/typeorm-invoice.repository.js';
-import { InvoicesController } from './handlers/http/invoices.controller.js';
-import { InvoicesInternalOperations } from './handlers/internal/invoices.internal-operations.js';
+import { InvoicesController } from './handlers/invoices.controller.js';
+import { InvoicesInternalHandler } from './handlers/invoices.internal.js';
 import { BillingSettings } from '../../billing.settings.js';
 import { PaymentsModule } from '../payments/payments.module.js';
 import { SubscriptionsModule } from '../subscriptions/subscriptions.module.js';
@@ -50,7 +50,7 @@ import { InvoicesTenantMoveManifest } from './adapters/persistence/invoices-tena
     CloseInvoicePeriodsJob,
     InvoicesQuery,
     { provide: InvoicesFacade, useExisting: InvoicesQuery },
-    InvoicesInternalOperations,
+    InvoicesInternalHandler,
   ],
   exports: [InvoicesFacade],
 })

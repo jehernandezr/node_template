@@ -7,7 +7,7 @@ import { DispatchFacade } from './application/dispatch.facade.js';
 import { EraseUserDeliveriesUseCase } from './application/use-cases/erase-user-deliveries.use-case.js';
 import { LocalDispatchFacade } from './application/local-dispatch.facade.js';
 import { NotifyUserUseCase } from './application/use-cases/notify-user.use-case.js';
-import { RetryDeliveriesJob } from './handlers/jobs/retry-deliveries.job.js';
+import { RetryDeliveriesJob } from './handlers/retry-deliveries.job.js';
 import { RetryDeliveriesUseCase } from './application/use-cases/retry-deliveries.use-case.js';
 import { DeliveryRepository } from './domain/ports/delivery.repository.js';
 import { FailedDeliveries } from './domain/ports/failed-deliveries.js';
@@ -16,7 +16,7 @@ import { IdentityRecipientDirectory } from './adapters/identity/identity-recipie
 import { DeliveryEntity } from './adapters/persistence/entities/delivery.entity.js';
 import { TypeOrmDeliveryRepository } from './adapters/persistence/typeorm-delivery.repository.js';
 import { TypeOrmFailedDeliveries } from './adapters/persistence/typeorm-failed-deliveries.js';
-import { DispatchInternalOperations } from './handlers/internal/dispatch.internal-operations.js';
+import { DispatchInternalHandler } from './handlers/dispatch.internal.js';
 import { EmailModule } from '../email/email.module.js';
 import { InboxModule } from '../inbox/inbox.module.js';
 import { PreferencesModule } from '../preferences/preferences.module.js';
@@ -45,7 +45,7 @@ import { NotificationsRealtimeModule } from '../realtime/notifications-realtime.
     { provide: DispatchFacade, useClass: LocalDispatchFacade },
     RetryDeliveriesUseCase,
     RetryDeliveriesJob,
-    DispatchInternalOperations,
+    DispatchInternalHandler,
   ],
   exports: [DispatchFacade, RecipientDirectory],
 })

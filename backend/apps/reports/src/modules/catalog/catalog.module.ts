@@ -5,7 +5,7 @@ import { TasksActivityReport } from './application/tasks-activity.report.js';
 import { TasksByStatusReport } from './application/tasks-by-status.report.js';
 import { ReportCatalog } from './application/report-catalog.js';
 import { ReportDefinitionRegistry } from './application/report-definition-registry.js';
-import { CatalogController } from './handlers/http/catalog.controller.js';
+import { CatalogController } from './handlers/catalog.controller.js';
 import { ProjectionsModule } from '../projections/projections.module.js';
 
 /** The report types and their public catalog. */

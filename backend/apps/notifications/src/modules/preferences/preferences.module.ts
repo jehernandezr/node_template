@@ -7,7 +7,7 @@ import { PreferencesFacade } from './application/preferences.facade.js';
 import { PreferencesRepository } from './domain/ports/preferences.repository.js';
 import { NotificationPreferencesEntity } from './adapters/persistence/entities/notification-preferences.entity.js';
 import { TypeOrmPreferencesRepository } from './adapters/persistence/typeorm-preferences.repository.js';
-import { PreferencesController } from './handlers/http/preferences.controller.js';
+import { PreferencesController } from './handlers/preferences.controller.js';
 
 /** Per-user notification preferences. */
 @Module({

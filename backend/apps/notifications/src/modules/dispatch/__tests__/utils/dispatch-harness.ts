@@ -10,7 +10,7 @@ import type { NotifyCommand } from '../../application/use-cases/notify.command.j
 import { EraseUserDeliveriesUseCase } from '../../application/use-cases/erase-user-deliveries.use-case.js';
 import { LocalDispatchFacade } from '../../application/local-dispatch.facade.js';
 import { NotifyUserUseCase } from '../../application/use-cases/notify-user.use-case.js';
-import { RetryDeliveriesJob } from '../../handlers/jobs/retry-deliveries.job.js';
+import { RetryDeliveriesJob } from '../../handlers/retry-deliveries.job.js';
 import { RetryDeliveriesUseCase } from '../../application/use-cases/retry-deliveries.use-case.js';
 import { DeliveryStatus } from '../../domain/delivery.js';
 import { FailedDeliveries } from '../../domain/ports/failed-deliveries.js';

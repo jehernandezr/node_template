@@ -107,7 +107,7 @@ backend/apps/<service>/src/
     domain/                       model, errors; ports/ with the abstract ports
     application/                  use-cases/ (with their commands), queries/, sagas/<saga>/
     adapters/                     implementations of the ports: persistence/{entities,migrations,mappers}, search/, ...
-    handlers/                     who calls the module: http/, internal/, events/, jobs/
+    handlers/                     who calls the module, one file each: *.controller, *.internal, *.consumer, *.job
 ```
 
 The layout is fixed by [ADR 0051](adr/0051-service-and-module-layout.md). An adapter implements a port; a handler does not, it calls a use case or a query and decides nothing. `entrypoints/<name>.ts` is bundled into `backend/dist/<service>/<name>.mjs`.
@@ -1122,7 +1122,7 @@ Messages follow CloudEvents 1.0, the CNCF specification for provider-independent
 
 **Consumers**
 
-- They are declared with `@Subscribe(TasksEvent.TaskUpdated)` in `handlers/events/`.
+- They are declared with `@Subscribe(TasksEvent.TaskUpdated)` in a `handlers/*.consumer.ts` file.
 - They run on Lambda (batches with partial failures) or on Fargate (long polling) with the same `MessageDispatcher`: it validates the schema, checks idempotency (`processed_messages`), restores `traceId`, tenant and actor, and runs the handler.
 
 **Retries and DLQ**

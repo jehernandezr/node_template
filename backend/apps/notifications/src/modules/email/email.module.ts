@@ -12,7 +12,7 @@ import { HmacRecipientFingerprint } from './adapters/crypto/hmac-recipient-finge
 import { EmailMessageEntity } from './adapters/persistence/entities/email-message.entity.js';
 import { EmailSuppressionEntity } from './adapters/persistence/entities/email-suppression.entity.js';
 import { TypeOrmEmailLedger } from './adapters/persistence/typeorm-email-ledger.js';
-import { EmailInternalOperations } from './handlers/internal/email.internal-operations.js';
+import { EmailInternalHandler } from './handlers/email.internal.js';
 import { EmailSenderLifecycle } from './adapters/senders/email-sender.lifecycle.js';
 import { EmailSenderProviders } from './adapters/senders/email-sender.provider.js';
 import { NotificationsSettings } from '../../notifications.settings.js';
@@ -35,7 +35,7 @@ import { NotificationsSettings } from '../../notifications.settings.js';
     { provide: EmailTemplates, useValue: new EmailTemplates() },
     SendEmailUseCase,
     { provide: EmailFacade, useExisting: SendEmailUseCase },
-    EmailInternalOperations,
+    EmailInternalHandler,
   ],
   exports: [EmailFacade],
 })
