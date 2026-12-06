@@ -27,17 +27,8 @@ export class SagaStepLogEntity {
   @PrimaryColumn({ type: 'varchar', length: 16, name: 'direction' })
   direction!: string;
 
-  @Column({ type: 'varchar', length: 200, name: 'call_id', nullable: true })
-  callId!: string | null;
-
-  /** Previous column of the call id, no longer written; the contract step drops it. */
-  @Column({
-    type: 'varchar',
-    length: 200,
-    name: 'operation_id',
-    nullable: true,
-  })
-  previousCallId!: string | null;
+  @Column({ type: 'varchar', length: 200, name: 'call_id', nullable: false })
+  callId!: string;
 
   @Column({ type: 'varchar', length: 16, name: 'status', nullable: false })
   status!: string;

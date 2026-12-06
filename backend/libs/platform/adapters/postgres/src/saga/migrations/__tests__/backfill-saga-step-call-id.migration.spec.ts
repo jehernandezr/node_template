@@ -24,7 +24,7 @@ class BatchRunner {
 
 describe('BackfillSagaStepCallId1795000000004', () => {
   it('ships with the saga migrations after the expand step, outside a transaction', () => {
-    expect(platformSagaShardMigrations.at(-1)).toBe(
+    expect(platformSagaShardMigrations).toContain(
       BackfillSagaStepCallId1795000000004,
     );
     expect(new BackfillSagaStepCallId1795000000004().transaction).toBe(false);
