@@ -31,9 +31,9 @@ import {
 import { TenantStatus } from '@platform/sharding';
 import { TenantDirectoryRehearsal } from '@platform/tenant-move/test-utils';
 import { TenantMoveErrorCode } from '@platform/tenant-move';
-import { BackfillProjectionsJob } from '../modules/projections/handlers/jobs/backfill-projections.job.js';
+import { BackfillProjectionsJob } from '../modules/projections/handlers/backfill-projections.job.js';
 import { BackfillSource } from '../modules/projections/domain/ports/backfill-progress.js';
-import { ExpireRunsJob } from '../modules/runs/handlers/jobs/expire-runs.job.js';
+import { ExpireRunsJob } from '../modules/runs/handlers/expire-runs.job.js';
 import { ReportsTestApp } from './utils/index.js';
 
 const ANA = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9b01';

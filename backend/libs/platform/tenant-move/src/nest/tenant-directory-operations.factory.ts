@@ -10,7 +10,7 @@ import { CallOutcome } from '@platform/primitives';
 import type { TenantDirectoryEntries } from '../directory/tenant-directory-entries.js';
 
 /** Handlers of the two tenant directory operations of a service. */
-export interface TenantDirectoryInternalOperations {
+export interface TenantDirectoryInternalHandler {
   place(
     input: TenantDirectoryEntry,
   ): Promise<HandlerResult<TenantDirectoryAck>>;
@@ -29,10 +29,8 @@ export class TenantDirectoryOperationsFactory {
    */
   static create(
     operations: TenantDirectoryOperations,
-  ): new (
-    entries: TenantDirectoryEntries,
-  ) => TenantDirectoryInternalOperations {
-    class ServiceTenantDirectoryOperations implements TenantDirectoryInternalOperations {
+  ): new (entries: TenantDirectoryEntries) => TenantDirectoryInternalHandler {
+    class ServiceTenantDirectoryOperations implements TenantDirectoryInternalHandler {
       constructor(private readonly entries: TenantDirectoryEntries) {}
 
       async place(input: TenantDirectoryEntry) {
@@ -48,7 +46,7 @@ export class TenantDirectoryOperationsFactory {
       }
     }
     const handlers: readonly (readonly [
-      keyof TenantDirectoryInternalOperations,
+      keyof TenantDirectoryInternalHandler,
       TenantDirectoryOperations[keyof TenantDirectoryOperations],
     ])[] = [
       ['place', operations.tenantDirectoryPlace],

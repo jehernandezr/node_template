@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { PersistenceModule } from '@platform/persistence/nest';
 import { BackfillProjectionsUseCase } from './application/use-cases/backfill-projections.use-case.js';
-import { BackfillProjectionsJob } from './handlers/jobs/backfill-projections.job.js';
+import { BackfillProjectionsJob } from './handlers/backfill-projections.job.js';
 import { LocalProjectionsFacade } from './application/local-projections.facade.js';
 import { ProjectFinanceEventsUseCase } from './application/use-cases/project-finance-events.use-case.js';
 import { ProjectTaskEventsUseCase } from './application/use-cases/project-task-events.use-case.js';
@@ -22,7 +22,7 @@ import { TypeOrmBackfillProgress } from './adapters/persistence/typeorm-backfill
 import { TypeOrmFinanceProjection } from './adapters/persistence/typeorm-finance-projection.js';
 import { TypeOrmTaskProjection } from './adapters/persistence/typeorm-task-projection.js';
 import { TasksServiceHistory } from './adapters/internal-api/tasks-service-history.js';
-import { ProjectionsConsumer } from './handlers/events/projections.consumer.js';
+import { ProjectionsConsumer } from './handlers/projections.consumer.js';
 import { projectionShardMigrations } from './adapters/persistence/migrations/index.js';
 import { ProjectionsTenantMoveManifest } from './adapters/persistence/projections-tenant-move.manifest.js';
 

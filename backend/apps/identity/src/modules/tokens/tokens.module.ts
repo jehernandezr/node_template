@@ -3,7 +3,7 @@ import { GetJwksQuery } from './application/queries/get-jwks.query.js';
 import { IssueAccessTokenUseCase } from './application/use-cases/issue-access-token.use-case.js';
 import { LocalTokensFacade } from './application/local-tokens.facade.js';
 import { TokensFacade } from './application/tokens.facade.js';
-import { TokensController } from './handlers/http/tokens.controller.js';
+import { TokensController } from './handlers/tokens.controller.js';
 
 import { AccessCoreModule } from '../access/access-core.module.js';
 

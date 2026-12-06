@@ -11,7 +11,7 @@ import { CallOutcome } from '@platform/primitives';
 import type { TenantMoves } from '../application/tenant-moves.js';
 
 /** Handlers of the five move operations of a service. */
-export interface TenantMoveInternalOperations {
+export interface TenantMoveInternalHandler {
   sync(input: TenantMoveRef): Promise<HandlerResult<TenantMoveProgress>>;
   finalize(
     input: TenantMoveRef,
@@ -33,8 +33,8 @@ export class TenantMoveOperationsFactory {
    */
   static create(
     operations: TenantMoveOperations,
-  ): new (moves: TenantMoves) => TenantMoveInternalOperations {
-    class ServiceTenantMoveOperations implements TenantMoveInternalOperations {
+  ): new (moves: TenantMoves) => TenantMoveInternalHandler {
+    class ServiceTenantMoveOperations implements TenantMoveInternalHandler {
       constructor(private readonly moves: TenantMoves) {}
 
       async sync(input: TenantMoveRef) {
@@ -62,7 +62,7 @@ export class TenantMoveOperationsFactory {
       }
     }
     const handlers: readonly (readonly [
-      keyof TenantMoveInternalOperations,
+      keyof TenantMoveInternalHandler,
       TenantMoveOperations[keyof TenantMoveOperations],
     ])[] = [
       ['sync', operations.tenantMoveSync],

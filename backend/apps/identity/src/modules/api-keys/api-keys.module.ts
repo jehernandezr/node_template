@@ -3,7 +3,7 @@ import { PersistenceModule } from '@platform/persistence/nest';
 import { ApiKeysFacade } from './application/api-keys.facade.js';
 import { AuthenticateApiKeyUseCase } from './application/use-cases/authenticate-api-key.use-case.js';
 import { LocalApiKeysFacade } from './application/local-api-keys.facade.js';
-import { FlushApiKeyUsageJob } from './handlers/jobs/flush-api-key-usage.job.js';
+import { FlushApiKeyUsageJob } from './handlers/flush-api-key-usage.job.js';
 import { FlushApiKeyUsageUseCase } from './application/use-cases/flush-api-key-usage.use-case.js';
 import { GrantablePermissions } from './application/grantable-permissions.js';
 import { ManageApiKeysUseCase } from './application/use-cases/manage-api-keys.use-case.js';
@@ -20,8 +20,8 @@ import { ApiKeyEntity } from './adapters/persistence/entities/api-key.entity.js'
 import { ServiceAccountEntity } from './adapters/persistence/entities/service-account.entity.js';
 import { TypeOrmApiKeyDirectory } from './adapters/persistence/typeorm-api-key-directory.js';
 import { TypeOrmApiKeyRepository } from './adapters/persistence/typeorm-api-key.repository.js';
-import { ApiKeysController } from './handlers/http/api-keys.controller.js';
-import { ApiKeysInternalOperations } from './handlers/internal/api-keys.internal-operations.js';
+import { ApiKeysController } from './handlers/api-keys.controller.js';
+import { ApiKeysInternalHandler } from './handlers/api-keys.internal.js';
 
 import { AccessCoreModule } from '../access/access-core.module.js';
 import { AuthenticationModule } from '../authentication/authentication.module.js';
@@ -63,7 +63,7 @@ import { ApiKeysTenantMoveManifest } from './adapters/persistence/api-keys-tenan
     ManageApiKeysUseCase,
     AuthenticateApiKeyUseCase,
     IdentityApiKeyResolver,
-    ApiKeysInternalOperations,
+    ApiKeysInternalHandler,
   ],
   exports: [IdentityApiKeyResolver, ApiKeysFacade],
 })

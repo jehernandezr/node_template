@@ -109,13 +109,9 @@ class BackendStructureCheck {
     '__tests__',
   ]);
   static MODULE_ROOT_FILE = /^(index|[\w-]+\.module|[\w-]+\.config)\.ts$/;
-  static HANDLER_FOLDERS = new Set([
-    'http',
-    'internal',
-    'events',
-    'jobs',
-    '__tests__',
-  ]);
+  /** A handler file sits directly in handlers/ and its suffix says its kind (ADR 0051). */
+  static HANDLER_FILE =
+    /^[\w-]+\.(controller|internal|consumer|listener|job|task)\.ts$/;
   static APPLICATION_FOLDERS = new Set([
     'use-cases',
     'queries',
@@ -241,7 +237,7 @@ class BackendStructureCheck {
   /**
    * The folders of a service and of its modules (ADR 0051): four root files and `entrypoints/`, `shared/` and
    * `modules/` in `src/`; `domain/`, `application/`, `adapters/` and `handlers/` in a module, with fixed sub-folders
-   * for `handlers/` and `application/`.
+   * for `application/` and handler files directly in `handlers/`, named by kind.
    */
   checkServiceLayout(file) {
     const match = BackendStructureCheck.APP_SOURCE.exec(file);
@@ -290,11 +286,12 @@ class BackendStructureCheck {
     }
     if (
       layer === 'handlers' &&
-      (parts.length === 4 || !BackendStructureCheck.HANDLER_FOLDERS.has(sub))
+      sub !== '__tests__' &&
+      (parts.length > 4 || !BackendStructureCheck.HANDLER_FILE.test(sub))
     ) {
       this.add(
         file,
-        'a handler lives in handlers/http, handlers/internal, handlers/events or handlers/jobs (ADR 0051)',
+        'a handler sits directly in handlers/ as *.controller.ts, *.internal.ts, *.consumer.ts, *.listener.ts, *.job.ts or *.task.ts (ADR 0051)',
       );
     }
     if (
@@ -311,7 +308,8 @@ class BackendStructureCheck {
 
   /**
    * One public class per file, and the file is that class in kebab case: without dashes, dots and case, the file
-   * name and the class name are the same word (`TypeOrmTaskRepository` in `typeorm-task.repository.ts`).
+   * name and the class name are the same word (`TypeOrmTaskRepository` in `typeorm-task.repository.ts`). An internal
+   * call handler is the one alias: `TasksInternalHandler` goes in `tasks.internal.ts`.
    */
   checkClassFileName(file) {
     const name = file.split('/').pop();
@@ -326,7 +324,10 @@ class BackendStructureCheck {
       return;
     }
     const word = (value) => value.toLowerCase().replace(/[-._]/g, '');
-    if (word(name.replace(/\.ts$/, '')) !== word(classes[0])) {
+    const base = name
+      .replace(/\.ts$/, '')
+      .replace(/\.internal$/, '.internal-handler');
+    if (word(base) !== word(classes[0])) {
       this.add(
         file,
         `the file is named after its class: ${classes[0]} goes in a file whose name reads ${classes[0]} in kebab case`,

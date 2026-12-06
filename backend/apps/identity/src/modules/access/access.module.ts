@@ -4,10 +4,10 @@ import { ListMembersByPermissionQuery } from './application/queries/list-members
 import { ManageGroupsUseCase } from './application/use-cases/manage-groups.use-case.js';
 import { ListMembersQuery } from './application/queries/list-members.query.js';
 import { ManageRolesUseCase } from './application/use-cases/manage-roles.use-case.js';
-import { AccessController } from './handlers/http/access.controller.js';
-import { AccessInternalOperations } from './handlers/internal/access.internal-operations.js';
-import { AccessProjectionConsumer } from './handlers/events/access-projection.consumer.js';
-import { PermissionVersionsConsumer } from './handlers/events/permission-versions.consumer.js';
+import { AccessController } from './handlers/access.controller.js';
+import { AccessInternalHandler } from './handlers/access.internal.js';
+import { AccessProjectionConsumer } from './handlers/access-projection.consumer.js';
+import { PermissionVersionsConsumer } from './handlers/permission-versions.consumer.js';
 
 import { AccessCoreModule } from './access-core.module.js';
 import { SessionsModule } from '../sessions/sessions.module.js';
@@ -25,7 +25,7 @@ import { AccessTenantMoveManifest } from './adapters/persistence/access-tenant-m
     ManageGroupsUseCase,
     ManageRolesUseCase,
     ListMembersByPermissionQuery,
-    AccessInternalOperations,
+    AccessInternalHandler,
     AccessProjectionConsumer,
     PermissionVersionsConsumer,
   ],

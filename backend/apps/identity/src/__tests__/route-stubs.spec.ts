@@ -17,19 +17,19 @@ import {
   type EndpointMetadata,
   type ResourceMetadata,
 } from '@platform/http/nest';
-import { AccessController } from '../modules/access/handlers/http/access.controller.js';
-import { ApiKeysController } from '../modules/api-keys/handlers/http/api-keys.controller.js';
-import { AuthenticationController } from '../modules/authentication/handlers/http/authentication.controller.js';
-import { DevicesController } from '../modules/devices/handlers/http/devices.controller.js';
-import { InvitationsController } from '../modules/invitations/handlers/http/invitations.controller.js';
-import { MfaController } from '../modules/mfa/handlers/http/mfa.controller.js';
-import { PasskeysController } from '../modules/passkeys/handlers/http/passkeys.controller.js';
-import { PasswordsController } from '../modules/passwords/handlers/http/passwords.controller.js';
-import { SagasController } from '../modules/sagas/handlers/http/sagas.controller.js';
-import { SessionsController } from '../modules/sessions/handlers/http/sessions.controller.js';
-import { TenantsController } from '../modules/tenants/handlers/http/tenants.controller.js';
-import { TokensController } from '../modules/tokens/handlers/http/tokens.controller.js';
-import { UsersController } from '../modules/users/handlers/http/users.controller.js';
+import { AccessController } from '../modules/access/handlers/access.controller.js';
+import { ApiKeysController } from '../modules/api-keys/handlers/api-keys.controller.js';
+import { AuthenticationController } from '../modules/authentication/handlers/authentication.controller.js';
+import { DevicesController } from '../modules/devices/handlers/devices.controller.js';
+import { InvitationsController } from '../modules/invitations/handlers/invitations.controller.js';
+import { MfaController } from '../modules/mfa/handlers/mfa.controller.js';
+import { PasskeysController } from '../modules/passkeys/handlers/passkeys.controller.js';
+import { PasswordsController } from '../modules/passwords/handlers/passwords.controller.js';
+import { SagasController } from '../modules/sagas/handlers/sagas.controller.js';
+import { SessionsController } from '../modules/sessions/handlers/sessions.controller.js';
+import { TenantsController } from '../modules/tenants/handlers/tenants.controller.js';
+import { TokensController } from '../modules/tokens/handlers/tokens.controller.js';
+import { UsersController } from '../modules/users/handlers/users.controller.js';
 
 type ControllerClass = abstract new (...args: never[]) => object;
 

@@ -11,7 +11,7 @@ import { CatalogPlans } from '../../../../__tests__/utils/catalog-plans.js';
 import { PaymentsHarness } from '../../../../__tests__/utils/payments-harness.js';
 import { SubscriptionsHarness } from '../../../../__tests__/utils/subscriptions-harness.js';
 import type { PaymentsFacade, PaymentStatus } from '../../../payments/index.js';
-import { CloseInvoicePeriodsJob } from '../../handlers/jobs/close-invoice-periods.job.js';
+import { CloseInvoicePeriodsJob } from '../../handlers/close-invoice-periods.job.js';
 import { CloseInvoicePeriodsUseCase } from '../../application/use-cases/close-invoice-periods.use-case.js';
 import { CollectInvoiceUseCase } from '../../application/use-cases/collect-invoice.use-case.js';
 import { IssueInvoiceUseCase } from '../../application/use-cases/issue-invoice.use-case.js';

@@ -8,7 +8,7 @@ import { GetTaskQuery } from './application/queries/get-task.query.js';
 import { ListTaskChangesQuery } from './application/queries/list-task-changes.query.js';
 import { ListTasksQuery } from './application/queries/list-tasks.query.js';
 import { TaskCursors } from './application/task-cursors.js';
-import { PurgeDeletedTasksJob } from './handlers/jobs/purge-deleted-tasks.job.js';
+import { PurgeDeletedTasksJob } from './handlers/purge-deleted-tasks.job.js';
 import { UpdateTaskUseCase } from './application/use-cases/update-task.use-case.js';
 import { TaskMaintenance } from './domain/ports/task-maintenance.js';
 import { TaskRepository } from './domain/ports/task.repository.js';
@@ -17,11 +17,11 @@ import { PlatformTaskSearch } from './adapters/search/platform-task-search.js';
 import { TaskEntity } from './adapters/persistence/entities/task.entity.js';
 import { TypeOrmTaskMaintenance } from './adapters/persistence/typeorm-task-maintenance.js';
 import { TypeOrmTaskRepository } from './adapters/persistence/typeorm-task.repository.js';
-import { TasksController } from './handlers/http/tasks.controller.js';
+import { TasksController } from './handlers/tasks.controller.js';
 import { TasksSettings } from '../../tasks.settings.js';
 import { EraseUserFromTasksUseCase } from './application/use-cases/erase-user-from-tasks.use-case.js';
 import { PurgeDeletedTasksUseCase } from './application/use-cases/purge-deleted-tasks.use-case.js';
-import { TasksInternalOperations } from './handlers/internal/tasks.internal-operations.js';
+import { TasksInternalHandler } from './handlers/tasks.internal.js';
 import { taskModuleShardMigrations } from './adapters/persistence/migrations/index.js';
 import { TasksTenantMoveManifest } from './adapters/persistence/tasks-tenant-move.manifest.js';
 
@@ -54,7 +54,7 @@ import { TasksTenantMoveManifest } from './adapters/persistence/tasks-tenant-mov
     PurgeDeletedTasksJob,
     EraseUserFromTasksUseCase,
     PurgeDeletedTasksUseCase,
-    TasksInternalOperations,
+    TasksInternalHandler,
   ],
 })
 export class TasksModule {

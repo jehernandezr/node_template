@@ -36,7 +36,7 @@ When creating files, folders, libraries or apps, load `backend-structure`; when 
 - `domain/`: aggregates, value objects, events, errors and ports. Depends only on `@platform/kernel`. <!-- id: backend-code.8 -->
 - `application/`: `use-cases/` (one use case per class with `execute`, its command next to it), `queries/`, `sagas/<saga>/`, and the facade. Depends on `domain/`. <!-- id: backend-code.9 -->
 - `adapters/`: the implementations of the ports (TypeORM repositories with their entities, migrations and mappers, HTTP clients, queues), grouped by technology. <!-- id: backend-code.10 -->
-- `handlers/`: who calls the module, `http/` controllers, `internal/` operations, `events/` consumers and `jobs/`; each calls a use case or a query. The NestJS module is `<module>.module.ts` at the module root. <!-- id: backend-code.11 -->
+- `handlers/`: who calls the module, one file each with no sub-folders: `*.controller.ts`, `*.internal.ts`, `*.consumer.ts`, `*.listener.ts`, `*.job.ts` or `*.task.ts`; each calls a use case or a query. The NestJS module is `<module>.module.ts` at the module root. <!-- id: backend-code.11 -->
 - A module does not import another module's internals: it uses its facade or its events. <!-- id: backend-code.12 -->
 - Ports as abstract classes, small and in the domain language (`UserRepository.findByEmail`, not `findBy(filter: any)`). <!-- id: backend-code.13 -->
 - I/O, randomness or general-purpose libraries enter the core only behind a port. <!-- id: backend-code.14 -->

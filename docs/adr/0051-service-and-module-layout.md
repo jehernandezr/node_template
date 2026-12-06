@@ -37,17 +37,16 @@ modules/<module>/
     sagas/<saga>/    a saga definition and its participants
                      classes several use cases share (cursors, views, event publishers) sit at the root
   adapters/          the classes that implement a port, by technology: persistence/, search/, ...
-  handlers/          who calls the module
-    http/            controllers
-    internal/        internal API operations, including saga steps
-    events/          message consumers
-    jobs/            scheduled jobs, which only call a use case
+  handlers/          who calls the module, one file each, the suffix names the kind:
+                     *.controller.ts (HTTP), *.internal.ts (internal calls, saga steps included),
+                     *.consumer.ts and *.listener.ts (messages), *.job.ts (scheduled), *.task.ts (one-off)
   <module>.module.ts
   index.ts           only when another module needs it: exports its facade and nothing else
 ```
 
 - An adapter is the implementation of a port. A handler is not an adapter: it does not implement a port, it calls a use case or a query.
 - A handler decides nothing. A job that holds logic moves the logic into a use case.
+- `handlers/` has no sub-folders, only `__tests__/`; `check-structure.mjs` rejects a sub-folder and a file without a handler suffix.
 - A module that only receives calls for the data of another module is a handler of that module, not a module.
 - The module class exposes `shardMigrations`, `catalogMigrations` and `tenantMoveManifest` as static members when it has them.
 

@@ -4,7 +4,7 @@ import { CreateRunUseCase } from './application/use-cases/create-run.use-case.js
 import { EraseRequesterUseCase } from './application/use-cases/erase-requester.use-case.js';
 import { ExecuteRunUseCase } from './application/use-cases/execute-run.use-case.js';
 import { ExpireRunsUseCase } from './application/use-cases/expire-runs.use-case.js';
-import { ExpireRunsJob } from './handlers/jobs/expire-runs.job.js';
+import { ExpireRunsJob } from './handlers/expire-runs.job.js';
 import { DownloadRunQuery } from './application/queries/download-run.query.js';
 import { GetRunQuery } from './application/queries/get-run.query.js';
 import { ListRunsQuery } from './application/queries/list-runs.query.js';
@@ -18,9 +18,9 @@ import { ReportRunEntity } from './adapters/persistence/entities/report-run.enti
 import { TypeOrmReportRunMaintenance } from './adapters/persistence/typeorm-report-run-maintenance.js';
 import { RowReportResultStore } from './adapters/persistence/row-report-result-store.js';
 import { TypeOrmReportRunRepository } from './adapters/persistence/typeorm-report-run.repository.js';
-import { RunsConsumer } from './handlers/events/runs.consumer.js';
-import { RunsController } from './handlers/http/runs.controller.js';
-import { RunsInternalOperations } from './handlers/internal/runs.internal-operations.js';
+import { RunsConsumer } from './handlers/runs.consumer.js';
+import { RunsController } from './handlers/runs.controller.js';
+import { RunsInternalHandler } from './handlers/runs.internal.js';
 import { ReportsSettings } from '../../reports.settings.js';
 import { CatalogModule } from '../catalog/catalog.module.js';
 import { runShardMigrations } from './adapters/persistence/migrations/index.js';
@@ -61,7 +61,7 @@ import { RunsTenantMoveManifest } from './adapters/persistence/runs-tenant-move.
     ExpireRunsJob,
     EraseRequesterUseCase,
     RunsConsumer,
-    RunsInternalOperations,
+    RunsInternalHandler,
   ],
 })
 export class RunsModule {

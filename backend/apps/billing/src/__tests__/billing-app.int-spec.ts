@@ -43,7 +43,7 @@ import {
 import { TenantStatus } from '@platform/sharding';
 import { TenantDirectoryRehearsal } from '@platform/tenant-move/test-utils';
 import { TenantMoveErrorCode } from '@platform/tenant-move';
-import { CloseInvoicePeriodsJob } from '../modules/invoices/handlers/jobs/close-invoice-periods.job.js';
+import { CloseInvoicePeriodsJob } from '../modules/invoices/handlers/close-invoice-periods.job.js';
 import { IssueInvoiceUseCase } from '../modules/invoices/application/use-cases/issue-invoice.use-case.js';
 import { SettleInvoiceUseCase } from '../modules/invoices/application/use-cases/settle-invoice.use-case.js';
 import { RendezvousInvoiceRepository } from '../modules/invoices/__tests__/utils/index.js';
@@ -51,7 +51,7 @@ import { InvoiceRepository } from '../modules/invoices/domain/ports/invoice.repo
 import { SubscriptionsFacade } from '../modules/subscriptions/index.js';
 import { ChangePlanUseCase } from '../modules/subscriptions/application/use-cases/change-plan.use-case.js';
 import { SubscriptionRepository } from '../modules/subscriptions/domain/ports/subscription.repository.js';
-import { AdvanceDunningJob } from '../modules/subscriptions/handlers/jobs/advance-dunning.job.js';
+import { AdvanceDunningJob } from '../modules/subscriptions/handlers/advance-dunning.job.js';
 import { BillingTestApp } from './utils/index.js';
 
 const OWNER = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9b01';

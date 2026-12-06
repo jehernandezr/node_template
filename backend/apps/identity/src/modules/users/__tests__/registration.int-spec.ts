@@ -3,7 +3,7 @@ import {
   IdentityTestApp,
   ShardedUsers,
 } from '../../../__tests__/utils/index.js';
-import { SweepReservedLookupsJob } from '../handlers/jobs/sweep-reserved-lookups.job.js';
+import { SweepReservedLookupsJob } from '../handlers/sweep-reserved-lookups.job.js';
 
 const runtime = new ContainerRuntime(process.env);
 

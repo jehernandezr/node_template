@@ -7,7 +7,7 @@ import {
   ShardedUsers,
 } from '../../../__tests__/utils/index.js';
 import { IdentityEmailTemplate } from '../../../shared/enums/identity-email-template.enum.js';
-import { PurgePasswordResetsJob } from '../handlers/jobs/purge-password-resets.job.js';
+import { PurgePasswordResetsJob } from '../handlers/purge-password-resets.job.js';
 import { PasswordResetToken } from '../domain/password-reset-token.js';
 
 const runtime = new ContainerRuntime(process.env);

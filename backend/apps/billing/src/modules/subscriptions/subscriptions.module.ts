@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 import { PersistenceModule } from '@platform/persistence/nest';
-import { AdvanceDunningJob } from './handlers/jobs/advance-dunning.job.js';
+import { AdvanceDunningJob } from './handlers/advance-dunning.job.js';
 import { AdvanceDunningUseCase } from './application/use-cases/advance-dunning.use-case.js';
 import { ChangePlanUseCase } from './application/use-cases/change-plan.use-case.js';
 import { CloseSubscriptionPeriodUseCase } from './application/use-cases/close-subscription-period.use-case.js';
@@ -14,7 +14,7 @@ import { SubscriptionRepository } from './domain/ports/subscription.repository.j
 import { SubscriptionEntity } from './adapters/persistence/entities/subscription.entity.js';
 import { TypeOrmSubscriptionMaintenance } from './adapters/persistence/typeorm-subscription-maintenance.js';
 import { TypeOrmSubscriptionRepository } from './adapters/persistence/typeorm-subscription.repository.js';
-import { SubscriptionsController } from './handlers/http/subscriptions.controller.js';
+import { SubscriptionsController } from './handlers/subscriptions.controller.js';
 import { BillingSettings } from '../../billing.settings.js';
 import { PlansModule } from '../plans/plans.module.js';
 import { UsageModule } from '../usage/usage.module.js';

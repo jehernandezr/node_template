@@ -497,11 +497,11 @@ describe('check-structure.mjs', () => {
         .write('backend/apps/tasks/src/entrypoints/http.ts', 'await start();\n')
         .write(`${MODULE}/tasks.module.ts`, 'export class TasksModule {}\n')
         .write(
-          `${MODULE}/handlers/http/tasks.controller.ts`,
+          `${MODULE}/handlers/tasks.controller.ts`,
           'export class TasksController {}\n',
         )
         .write(
-          `${MODULE}/handlers/jobs/purge-tasks.job.ts`,
+          `${MODULE}/handlers/purge-tasks.job.ts`,
           'export class PurgeTasksJob {}\n',
         )
         .write(
@@ -554,13 +554,37 @@ describe('check-structure.mjs', () => {
       assert.match(output, /infrastructure\/ is not a module layer/);
     });
 
-    it('rejects a handler outside its four folders', () => {
+    it('rejects a handler in a sub-folder of handlers/', () => {
       repo.write(
-        `${MODULE}/handlers/tasks.controller.ts`,
+        `${MODULE}/handlers/http/tasks.controller.ts`,
         'export class TasksController {}\n',
       );
 
-      assert.match(repo.check().output, /a handler lives in handlers\/http/);
+      assert.match(
+        repo.check().output,
+        /a handler sits directly in handlers\//,
+      );
+    });
+
+    it('rejects a file in handlers/ without a handler suffix', () => {
+      repo.write(
+        `${MODULE}/handlers/tasks.helpers.ts`,
+        'export class TaskHelpers {}\n',
+      );
+
+      assert.match(
+        repo.check().output,
+        /a handler sits directly in handlers\//,
+      );
+    });
+
+    it('accepts an internal call handler in its .internal.ts file', () => {
+      repo.write(
+        `${MODULE}/handlers/tasks.internal.ts`,
+        'export class TasksInternalHandler {}\n',
+      );
+
+      assert.equal(repo.check().status, 0);
     });
 
     it('rejects a file not named after its class', () => {

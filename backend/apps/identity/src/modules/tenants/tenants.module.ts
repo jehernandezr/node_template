@@ -23,9 +23,9 @@ import { FollowerDirectories } from './domain/ports/follower-directories.js';
 import { TenantPlacement } from './domain/ports/tenant-placement.js';
 import { DirectoryTenantPlacement } from './adapters/persistence/directory-tenant-placement.js';
 import { InternalFollowerDirectories } from './adapters/internal-api/internal-follower-directories.js';
-import { BillingStandingConsumer } from './handlers/events/billing-standing.consumer.js';
-import { TenantsController } from './handlers/http/tenants.controller.js';
-import { TenantsInternalOperations } from './handlers/internal/tenants.internal-operations.js';
+import { BillingStandingConsumer } from './handlers/billing-standing.consumer.js';
+import { TenantsController } from './handlers/tenants.controller.js';
+import { TenantsInternalHandler } from './handlers/tenants.internal.js';
 
 import { TenantsCoreModule } from './tenants-core.module.js';
 import { AccessCoreModule } from '../access/access-core.module.js';
@@ -77,7 +77,7 @@ import { TenantsTenantMoveManifest } from './adapters/persistence/tenants-tenant
     ListMyTenantsQuery,
     SeedRegionTenantsUseCase,
     StartTenantOnboardingUseCase,
-    TenantsInternalOperations,
+    TenantsInternalHandler,
     BillingStandingConsumer,
   ],
   exports: [SeedRegionTenantsUseCase],

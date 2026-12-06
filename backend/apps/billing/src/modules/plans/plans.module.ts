@@ -8,7 +8,7 @@ import { PlanCatalog } from './domain/ports/plan-catalog.js';
 import { PlanQuotaEntity } from './adapters/persistence/entities/plan-quota.entity.js';
 import { PlanEntity } from './adapters/persistence/entities/plan.entity.js';
 import { TypeOrmPlanCatalog } from './adapters/persistence/typeorm-plan-catalog.js';
-import { PlansController } from './handlers/http/plans.controller.js';
+import { PlansController } from './handlers/plans.controller.js';
 import { planCatalogMigrations } from './adapters/persistence/migrations/index.js';
 
 /** Plan catalog and its seed. */
