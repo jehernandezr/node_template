@@ -3,7 +3,7 @@ import {
   type Currency,
   type UsageMetric,
 } from '@contracts/billing';
-import type { InvoiceLineState } from './invoice.js';
+import type { InvoiceLineState } from './invoice.ts';
 
 /** What the invoice needs from the plan the period is charged with. */
 export interface BilledPlan {

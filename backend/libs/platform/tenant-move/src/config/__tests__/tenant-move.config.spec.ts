@@ -1,6 +1,6 @@
 import { DatabaseAuth } from '@platform/persistence';
-import { tenantMoveConfigSchema } from '../tenant-move.config.js';
-import { TenantMoveStrategy } from '../tenant-move-strategy.enum.js';
+import { tenantMoveConfigSchema } from '../tenant-move.config.ts';
+import { TenantMoveStrategy } from '../tenant-move-strategy.enum.ts';
 
 describe('tenantMoveConfigSchema', () => {
   it('moves by batches with no targets and a week of grace when nothing is configured', () => {

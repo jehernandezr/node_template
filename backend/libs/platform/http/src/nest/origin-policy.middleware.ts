@@ -1,12 +1,12 @@
 import { Injectable, type NestMiddleware } from '@nestjs/common';
-import type { ClientInfo } from '../client-info.js';
-import { ClientChannelResolver } from '../client-channel-resolver.js';
-import { HttpHeader } from '../http-header.enum.js';
-import { HttpLimits } from '../http-limits.js';
-import { HttpProblemError } from '../http-problem.error.js';
-import { OriginPolicy } from '../origin-policy.js';
-import { HttpRequestKey } from './http-metadata-key.enum.js';
-import type { PipelineRequest } from './pipeline-request.js';
+import type { ClientInfo } from '../client-info.ts';
+import { ClientChannelResolver } from '../client-channel-resolver.ts';
+import { HttpHeader } from '../http-header.enum.ts';
+import { HttpLimits } from '../http-limits.ts';
+import { HttpProblemError } from '../http-problem.error.ts';
+import { OriginPolicy } from '../origin-policy.ts';
+import { HttpRequestKey } from './http-metadata-key.enum.ts';
+import type { PipelineRequest } from './pipeline-request.ts';
 
 /**
  * Rejects origins not on the list and leaves the client's `ClientInfo` on the request.

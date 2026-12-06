@@ -1,8 +1,8 @@
 import type { Task as TaskView, TaskChange } from '@contracts/tasks';
 import type { UserRef } from '@contracts/platform';
-import { TasksDefaults } from '../../../shared/constants/tasks-defaults.constants.js';
-import type { TaskState } from '../domain/task-state.js';
-import type { Task } from '../domain/task.js';
+import { TasksDefaults } from '../../../shared/constants/tasks-defaults.constants.ts';
+import type { TaskState } from '../domain/task-state.ts';
+import type { Task } from '../domain/task.ts';
 
 /** How a task goes out through the contract. Pure utility. */
 export class TaskViews {

@@ -7,9 +7,9 @@ import type { DataSource, QueryRunner } from 'typeorm';
 
 /** What the seeder queries through: a pool, or a connection inside the caller's transaction. */
 type Queryable = Pick<DataSource, 'query'> | Pick<QueryRunner, 'query'>;
-import { TenantMoveSelectorKind } from '../../manifest/tenant-move-selector-kind.enum.js';
-import type { TenantMoveManifest } from '../../manifest/tenant-move-manifest.js';
-import { SqlIdentifier } from '../../transfer/batch/sql-identifier.js';
+import { TenantMoveSelectorKind } from '../../manifest/tenant-move-selector-kind.enum.ts';
+import type { TenantMoveManifest } from '../../manifest/tenant-move-manifest.ts';
+import { SqlIdentifier } from '../../transfer/batch/sql-identifier.ts';
 
 interface ColumnInfo {
   readonly name: string;

@@ -1,1 +1,1 @@
-export * from './criteria.module.js';
+export * from './criteria.module.ts';

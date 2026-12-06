@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
-import { Mailbox, type MailMatcher, type MailMessage } from './mailbox.js';
-import { PollingWait } from './polling-wait.js';
+import { Mailbox, type MailMatcher, type MailMessage } from './mailbox.ts';
+import { PollingWait } from './polling-wait.ts';
 
 /**
  * The emulator's mailbox: no emulator runs SES receipt rules, so the run reads the emails the services sent through

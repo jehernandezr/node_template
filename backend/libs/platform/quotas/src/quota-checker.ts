@@ -1,6 +1,6 @@
 import type { UsageMetric } from '@contracts/billing';
-import type { QuotaCheck } from './quota-check.js';
-import { QuotaExceededError } from './quota-exceeded.error.js';
+import type { QuotaCheck } from './quota-check.ts';
+import { QuotaExceededError } from './quota-exceeded.error.ts';
 
 /** Queries the quotas of a tenant's current plan. */
 export abstract class QuotaChecker {

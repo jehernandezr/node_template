@@ -4,15 +4,15 @@ import {
   TenantWriteFence,
 } from '@platform/persistence';
 import { ShardedTestDatabase } from '@platform/persistence/test-utils';
-import { platformShardMigrations } from '../../../platform-database-sets.js';
+import { platformShardMigrations } from '../../../platform-database-sets.ts';
 import {
   platformSagaShardEntities,
   platformSagaShardMigrations,
-} from '../../platform-saga-shard-entities.js';
-import { SagaInstanceMapper } from '../../saga-instance.mapper.js';
-import { SagaStepLogMapper } from '../../saga-step-log.mapper.js';
-import { TypeOrmSagaStore } from '../../typeorm-saga-store.js';
-import { GrantSagaTestRole1795000999999 } from './grant-saga-test-role.migration.js';
+} from '../../platform-saga-shard-entities.ts';
+import { SagaInstanceMapper } from '../../saga-instance.mapper.ts';
+import { SagaStepLogMapper } from '../../saga-step-log.mapper.ts';
+import { TypeOrmSagaStore } from '../../typeorm-saga-store.ts';
+import { GrantSagaTestRole1795000999999 } from './grant-saga-test-role.migration.ts';
 
 /**
  * Test database for the saga log: two shards on real Postgres with the

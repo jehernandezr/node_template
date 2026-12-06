@@ -6,9 +6,9 @@ import {
   type IdempotencyStore,
 } from '@platform/kernel';
 import type { FixedClock } from '@platform/kernel/test-utils';
-import { Deadline } from '../../deadline.js';
-import { PrimitivesErrorCode } from '../../errors/primitives-error-code.enum.js';
-import { ClaimRules } from '../../idempotency/claim-rules.js';
+import { Deadline } from '../../deadline.ts';
+import { PrimitivesErrorCode } from '../../errors/primitives-error-code.enum.ts';
+import { ClaimRules } from '../../idempotency/claim-rules.ts';
 
 /** Result stored by the contract tests. */
 export interface ContractOrder {

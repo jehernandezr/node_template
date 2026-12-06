@@ -1,5 +1,5 @@
-import type { PaymentAttempt } from '../domain/payment-attempt.js';
-import type { PaymentResult } from './payment-provider.js';
+import type { PaymentAttempt } from '../domain/payment-attempt.ts';
+import type { PaymentResult } from './payment-provider.ts';
 
 /** Charge attempt log of the tenant of the request context. */
 export abstract class PaymentAttempts {

@@ -8,18 +8,18 @@ import type {
   EventDefinition,
   MessageInput,
   MessageOutput,
-} from '../contracts/message-contract.js';
-import type { MessageEnvelope } from '../envelope/message-envelope.js';
-import { MessagingError } from '../errors/messaging-error.js';
-import type { Topology } from '../topology/topology.js';
-import type { MessageBus, PublishOptions, SendOptions } from './message-bus.js';
+} from '../contracts/message-contract.ts';
+import type { MessageEnvelope } from '../envelope/message-envelope.ts';
+import { MessagingError } from '../errors/messaging-error.ts';
+import type { Topology } from '../topology/topology.ts';
+import type { MessageBus, PublishOptions, SendOptions } from './message-bus.ts';
 import {
   type OutboundMessage,
   OutboundMessageFactory,
   type OutboundMessageFactoryOptions,
-} from './outbound-message.js';
-import { MessagingErrorCode } from '../errors/messaging-error-code.enum.js';
-import { type OutboxWriter } from '../outbox/outbox-writer.js';
+} from './outbound-message.ts';
+import { MessagingErrorCode } from '../errors/messaging-error-code.enum.ts';
+import { type OutboxWriter } from '../outbox/outbox-writer.ts';
 
 /** Dependencies of {@link OutboxMessageBus}. */
 export interface OutboxMessageBusOptions extends OutboundMessageFactoryOptions {

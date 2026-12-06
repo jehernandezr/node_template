@@ -1,4 +1,4 @@
-import { ErrorCode } from './error-code.js';
+import { ErrorCode } from './error-code.ts';
 
 /** Error data that is safe to log: without cause, details or stack. */
 export interface ErrorDescription {

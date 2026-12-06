@@ -4,7 +4,7 @@ import {
   DeployEnvironment,
   NodeEnv,
 } from '@platform/config';
-import { TelemetryOptionsReader } from '../telemetry-options.reader.js';
+import { TelemetryOptionsReader } from '../telemetry-options.reader.ts';
 
 const FULL_ENV = {
   SERVICE_NAME: 'orders',

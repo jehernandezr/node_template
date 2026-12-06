@@ -1,2 +1,2 @@
-export * from './consumer-dispatcher.js';
-export * from './placed-tenants.js';
+export * from './consumer-dispatcher.ts';
+export * from './placed-tenants.ts';

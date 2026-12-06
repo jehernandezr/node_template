@@ -1,6 +1,6 @@
-import type { TransactionHook } from './transaction-hook.js';
-import type { TransactionOptions } from './transaction-options.js';
-import type { UnitOfWork } from './unit-of-work.js';
+import type { TransactionHook } from './transaction-hook.ts';
+import type { TransactionOptions } from './transaction-options.ts';
+import type { UnitOfWork } from './unit-of-work.ts';
 
 /**
  * Transaction port (Unit of Work). Used by the use cases, the internal

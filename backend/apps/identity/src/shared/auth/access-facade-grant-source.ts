@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { AccessGrantSource, type AccessGrant } from '@platform/auth';
-import { AccessFacade } from '../../modules/access/index.js';
+import { AccessFacade } from '../../modules/access/index.ts';
 
 /** In-process source of truth for access: `access` computes the permissions. */
 @Injectable()

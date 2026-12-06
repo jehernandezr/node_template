@@ -8,7 +8,7 @@ import {
   type Actor,
 } from '@platform/auth';
 import type { Clock } from '@platform/kernel';
-import { HttpProblemError } from './http-problem.error.js';
+import { HttpProblemError } from './http-problem.error.ts';
 
 /** Applies the route's access requirement to the actor, with the grant matching its type. */
 export class EndpointAuthorizer {

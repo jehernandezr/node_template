@@ -1,4 +1,4 @@
-import { InvalidationLog } from '../invalidation-log.js';
+import { InvalidationLog } from '../invalidation-log.ts';
 
 describe('InvalidationLog', () => {
   describe('when marking invalidations', () => {

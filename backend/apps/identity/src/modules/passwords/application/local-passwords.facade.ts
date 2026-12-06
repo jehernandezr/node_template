@@ -1,10 +1,10 @@
 import { Injectable } from '@nestjs/common';
-import type { UserRef } from '../../../shared/types/user-ref.type.js';
+import type { UserRef } from '../../../shared/types/user-ref.type.ts';
 import { TransactionManager } from '@platform/kernel';
-import { PasswordCredentialRepository } from '../ports/password-credential.repository.js';
-import { PasswordAcceptance } from './password-acceptance.js';
-import { PasswordVerifier } from './password-verifier.js';
-import { PasswordsFacade } from './passwords.facade.js';
+import { PasswordCredentialRepository } from '../ports/password-credential.repository.ts';
+import { PasswordAcceptance } from './password-acceptance.ts';
+import { PasswordVerifier } from './password-verifier.ts';
+import { PasswordsFacade } from './passwords.facade.ts';
 
 /** `PasswordsFacade` inside the process. */
 @Injectable()

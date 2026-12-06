@@ -1,20 +1,20 @@
 import { Module, type Type, type DynamicModule } from '@nestjs/common';
-import { SagaError } from '../errors/saga-error.js';
-import { SagaErrorCode } from '../errors/saga-error-code.enum.js';
-import type { SagaDefinition } from '../definition/saga-definition.js';
-import { SagaRegistry } from '../definition/saga-registry.js';
-import { SagaEngine } from '../engine/saga-engine.js';
-import { Sagas } from '../engine/sagas.js';
-import { SagaStore } from '../store/saga-store.js';
-import { SagaRecoveryJob } from '../jobs/saga-recovery-job.js';
-import { SagaRetentionJob } from '../jobs/saga-retention-job.js';
-import type { SagaModuleExtras } from './saga-module-extras.js';
-import type { SagaModuleOptions } from './saga-module-options.js';
+import { SagaError } from '../errors/saga-error.ts';
+import { SagaErrorCode } from '../errors/saga-error-code.enum.ts';
+import type { SagaDefinition } from '../definition/saga-definition.ts';
+import { SagaRegistry } from '../definition/saga-registry.ts';
+import { SagaEngine } from '../engine/saga-engine.ts';
+import { Sagas } from '../engine/sagas.ts';
+import { SagaStore } from '../store/saga-store.ts';
+import { SagaRecoveryJob } from '../jobs/saga-recovery-job.ts';
+import { SagaRetentionJob } from '../jobs/saga-retention-job.ts';
+import type { SagaModuleExtras } from './saga-module-extras.ts';
+import type { SagaModuleOptions } from './saga-module-options.ts';
 import {
   SagaModuleClass,
   type SagaModuleAsyncOptions,
-} from './saga.module-definition.js';
-import { SagaProviders } from './saga.providers.js';
+} from './saga.module-definition.ts';
+import { SagaProviders } from './saga.providers.ts';
 
 /**
  * Saga wiring. Provides `Sagas` (what a use case injects), `SagaStore` (to query the state

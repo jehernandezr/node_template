@@ -1,10 +1,10 @@
 import { SystemClock } from '@platform/kernel';
-import { ValkeyCommandExecutor } from '../valkey-command-executor.js';
-import { ValkeyErrorTranslator } from '../valkey-error-translator.js';
-import { ValkeyCircuit } from '../valkey-circuit.js';
-import { ValkeyKeyspace } from '../valkey-keyspace.js';
-import { ValkeyRoutingCache } from '../valkey-routing-cache.js';
-import { ReplyErrors, ScriptedValkeyRunner } from './utils/index.js';
+import { ValkeyCommandExecutor } from '../valkey-command-executor.ts';
+import { ValkeyErrorTranslator } from '../valkey-error-translator.ts';
+import { ValkeyCircuit } from '../valkey-circuit.ts';
+import { ValkeyKeyspace } from '../valkey-keyspace.ts';
+import { ValkeyRoutingCache } from '../valkey-routing-cache.ts';
+import { ReplyErrors, ScriptedValkeyRunner } from './utils/index.ts';
 
 function cacheOver(runner: ScriptedValkeyRunner): ValkeyRoutingCache {
   return new ValkeyRoutingCache(

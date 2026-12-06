@@ -1,7 +1,7 @@
 import type { TenantStatus } from '@platform/sharding';
 import { TimestampTransformer } from '@platform/persistence';
 import { Check, Column, Entity, PrimaryColumn } from 'typeorm';
-import { BigintNumberTransformer } from './bigint-number.transformer.js';
+import { BigintNumberTransformer } from './bigint-number.transformer.ts';
 
 /**
  * Directory of the global catalog: tenant to region and shard group. Routing data only, no personal

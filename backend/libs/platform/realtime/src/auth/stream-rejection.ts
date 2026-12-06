@@ -1,5 +1,5 @@
 import { AuthenticationError } from '@platform/auth';
-import { StreamRejectionStatus } from './stream-rejection-status.enum.js';
+import { StreamRejectionStatus } from './stream-rejection-status.enum.ts';
 
 /**
  * Why a stream was refused, as the transports report it. A credential that is not valid answers 401, so the client

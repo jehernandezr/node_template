@@ -1,5 +1,5 @@
 import type { Clock } from '@platform/kernel';
-import { PrimitivesGuard } from '../errors/primitives-guard.js';
+import { PrimitivesGuard } from '../errors/primitives-guard.ts';
 
 /** Interprets the wait suggested by a server in `Retry-After`. */
 export class RetryAfterParser {

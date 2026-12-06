@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { EnvelopeLimits } from './envelope-limits.js';
+import { EnvelopeLimits } from './envelope-limits.ts';
 
 const TRACEPARENT_PATTERN =
   /^[0-9a-f]{2}-[0-9a-f]{32}-[0-9a-f]{16}-[0-9a-f]{2}$/;

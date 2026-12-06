@@ -1,6 +1,6 @@
-import type { AuthMethod } from './auth-method.enum.js';
-import type { RateLimitTier } from './rate-limit-tier.enum.js';
-import type { SessionCookieMode } from './session-cookie-mode.enum.js';
+import type { AuthMethod } from './auth-method.enum.ts';
+import type { RateLimitTier } from './rate-limit-tier.enum.ts';
+import type { SessionCookieMode } from './session-cookie-mode.enum.ts';
 
 /** Options of `@Endpoint`. Everything else (method, path, schemas, access) comes from the contract. */
 export interface EndpointOptions {

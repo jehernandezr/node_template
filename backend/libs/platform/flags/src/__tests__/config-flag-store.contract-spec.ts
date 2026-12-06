@@ -1,4 +1,4 @@
-import { ConfigFlagStore } from '../config-flag-store.js';
-import { runFlagStoreContract } from './utils/index.js';
+import { ConfigFlagStore } from '../config-flag-store.ts';
+import { runFlagStoreContract } from './utils/index.ts';
 
 runFlagStoreContract('ConfigFlagStore', (rules) => new ConfigFlagStore(rules));

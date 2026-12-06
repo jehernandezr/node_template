@@ -9,11 +9,11 @@ import {
   MeasurementType,
 } from '@platform/observability/test-utils';
 import { lastValueFrom, of } from 'rxjs';
-import { HttpMetric } from '../../http-metric.enum.js';
-import { ContractOutputInterceptor } from '../contract-output.interceptor.js';
-import { HttpRequestKey } from '../http-metadata-key.enum.js';
-import { BadOutputRoute, demoContract } from './utils/demo-contract.js';
-import { RecordingLogger } from './utils/recording-logger.js';
+import { HttpMetric } from '../../http-metric.enum.ts';
+import { ContractOutputInterceptor } from '../contract-output.interceptor.ts';
+import { HttpRequestKey } from '../http-metadata-key.enum.ts';
+import { BadOutputRoute, demoContract } from './utils/demo-contract.ts';
+import { RecordingLogger } from './utils/recording-logger.ts';
 
 const BROKEN = { ok: 'yes' };
 

@@ -1,6 +1,6 @@
 import type { UserRef } from '@contracts/platform';
 import type { EntityManager } from 'typeorm';
-import { UserErasures } from '../../user-erasures.js';
+import { UserErasures } from '../../user-erasures.ts';
 
 /** `UserErasures` in memory, without shards: one mark per user. */
 export class InMemoryUserErasures extends UserErasures {

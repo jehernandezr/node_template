@@ -1,13 +1,13 @@
 import { Injectable } from '@nestjs/common';
 import { Clock, IdGenerator } from '@platform/kernel';
-import type { PaymentAttempt } from '../domain/payment-attempt.js';
-import { PaymentAttempts } from '../ports/payment-attempts.js';
+import type { PaymentAttempt } from '../domain/payment-attempt.ts';
+import { PaymentAttempts } from '../ports/payment-attempts.ts';
 import {
   PaymentProvider,
   type ChargeRequest,
   type PaymentResult,
-} from '../ports/payment-provider.js';
-import { PaymentStatus } from '../domain/payment-status.enum.js';
+} from '../ports/payment-provider.ts';
+import { PaymentStatus } from '../domain/payment-status.enum.ts';
 
 /**
  * Charges an invoice attempt without ever charging it twice. The attempt is recorded as `Requested` before calling the

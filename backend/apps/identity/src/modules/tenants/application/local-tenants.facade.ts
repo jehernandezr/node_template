@@ -1,10 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import { IdentityErrorCode, TenantLifecycle } from '@contracts/identity';
-import { IdentityError } from '../../../shared/errors/identity.error.js';
-import type { TenantSnapshot } from '../domain/tenant-snapshot.js';
-import { RelocateTenantUseCase } from './relocate-tenant.use-case.js';
-import { TenantReader } from './tenant-reader.js';
-import { TenantsFacade } from './tenants.facade.js';
+import { IdentityError } from '../../../shared/errors/identity.error.ts';
+import type { TenantSnapshot } from '../domain/tenant-snapshot.ts';
+import { RelocateTenantUseCase } from './relocate-tenant.use-case.ts';
+import { TenantReader } from './tenant-reader.ts';
+import { TenantsFacade } from './tenants.facade.ts';
 
 /** Lets sessions, sign-in and tenant moves read a tenant, check that it is active and relocate it to another region. */
 @Injectable()

@@ -1,9 +1,9 @@
 import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
-import { InMemoryEphemeralStore } from '../../../../__tests__/utils/index.js';
-import { LockoutRules } from '../../../../shared/constants/lockout.constants.js';
-import { InMemoryUsersFacade } from '../../../users/__tests__/utils/index.js';
-import { TestLoginLockout } from '../../__tests__/utils/index.js';
-import { UnlockAccountUseCase } from '../unlock-account.use-case.js';
+import { InMemoryEphemeralStore } from '../../../../__tests__/utils/index.ts';
+import { LockoutRules } from '../../../../shared/constants/lockout.constants.ts';
+import { InMemoryUsersFacade } from '../../../users/__tests__/utils/index.ts';
+import { TestLoginLockout } from '../../__tests__/utils/index.ts';
+import { UnlockAccountUseCase } from '../unlock-account.use-case.ts';
 
 const IP = '203.0.113.20';
 const HOME = '01941f29-7c00-7000-8000-000000000031';

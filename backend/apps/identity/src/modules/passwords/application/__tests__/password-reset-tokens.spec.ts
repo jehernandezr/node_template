@@ -1,10 +1,10 @@
 import { SystemRandomSource } from '@platform/kernel';
 import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
-import { SecretGenerator } from '../../../../shared/security/secret-generator.js';
-import { HmacSecretHasher } from '../../../../shared/security/hmac-secret-hasher.js';
-import { InMemoryPasswordResetRepository } from '../../__tests__/utils/index.js';
-import { PasswordResetToken } from '../../domain/password-reset-token.js';
-import { PasswordResetTokens } from '../password-reset-tokens.js';
+import { SecretGenerator } from '../../../../shared/security/secret-generator.ts';
+import { HmacSecretHasher } from '../../../../shared/security/hmac-secret-hasher.ts';
+import { InMemoryPasswordResetRepository } from '../../__tests__/utils/index.ts';
+import { PasswordResetToken } from '../../domain/password-reset-token.ts';
+import { PasswordResetTokens } from '../password-reset-tokens.ts';
 
 const USER = {
   userId: '01941f29-7c00-7000-8000-000000000021',

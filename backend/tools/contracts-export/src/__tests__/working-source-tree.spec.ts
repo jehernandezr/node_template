@@ -1,6 +1,6 @@
-import { WorkingSourceTree } from '../working-source-tree.js';
-import { InMemoryFileSystem } from './utils/in-memory-file-system.js';
-import { FileSystem } from '../file-system.js';
+import { WorkingSourceTree } from '../working-source-tree.ts';
+import { InMemoryFileSystem } from './utils/in-memory-file-system.ts';
+import { FileSystem } from '../file-system.ts';
 
 class MissingFolders extends InMemoryFileSystem {
   override listDirectories(path: string): Promise<string[]> {

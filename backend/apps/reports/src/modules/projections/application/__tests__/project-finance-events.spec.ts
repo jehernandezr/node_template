@@ -8,8 +8,8 @@ import {
   SilentLogger,
 } from '@platform/messaging/test-utils';
 import { TenantTestContext } from '@platform/persistence/test-utils';
-import { InMemoryFinanceProjection } from '../../__tests__/utils/index.js';
-import { ProjectFinanceEventsUseCase } from '../project-finance-events.use-case.js';
+import { InMemoryFinanceProjection } from '../../__tests__/utils/index.ts';
+import { ProjectFinanceEventsUseCase } from '../project-finance-events.use-case.ts';
 
 const TENANT = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a01';
 const INVOICE = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9d01';

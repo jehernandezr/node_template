@@ -1,4 +1,4 @@
-import type { ServiceAddress } from '../../running-service.js';
+import type { ServiceAddress } from '../../running-service.ts';
 
 /** Stands for the Lattice target listener of a double application: it listens nowhere and reports a fixed address. */
 export class AddressedLatticeTarget {

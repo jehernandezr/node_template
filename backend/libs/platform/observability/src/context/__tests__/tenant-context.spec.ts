@@ -1,8 +1,8 @@
-import { Redactor } from '../../redaction/redactor.js';
-import { Tracing } from '../../tracing/tracing.js';
-import { ActorType } from '../actor-type.enum.js';
-import { RequestContextStore } from '../request-context-store.js';
-import { TenantContext } from '../tenant-context.js';
+import { Redactor } from '../../redaction/redactor.ts';
+import { Tracing } from '../../tracing/tracing.ts';
+import { ActorType } from '../actor-type.enum.ts';
+import { RequestContextStore } from '../request-context-store.ts';
+import { TenantContext } from '../tenant-context.ts';
 
 const TENANT_A = '0193f1c2-0000-7000-8000-0000000000a1';
 const TENANT_B = '0193f1c2-0000-7000-8000-0000000000b2';

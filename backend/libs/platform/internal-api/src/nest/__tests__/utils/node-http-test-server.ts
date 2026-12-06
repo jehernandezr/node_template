@@ -5,8 +5,8 @@ import {
   type ServerResponse,
 } from 'node:http';
 import { HttpException } from '@nestjs/common';
-import type { InternalApiController } from '../../internal-api.controller.js';
-import { InternalApiRoute } from '../../../transport/internal-api-route.js';
+import type { InternalApiController } from '../../internal-api.controller.ts';
+import { InternalApiRoute } from '../../../transport/internal-api-route.ts';
 
 /** Real `node:http` server that delivers HTTP requests to the internal API controller. */
 export class NodeHttpTestServer {

@@ -1,9 +1,9 @@
 import { FixedClock } from '@platform/kernel/test-utils';
-import { AuthErrorCode } from '../../errors/auth-error-code.enum.js';
-import { JwksUnavailableError } from '../../errors/jwks-unavailable.error.js';
-import { TestKeyPair } from '../../__tests__/utils/test-key-pair.js';
-import { RemoteJwksKeySource } from '../remote-jwks-key-source.js';
-import { ScriptedJwksFetcher } from './utils/scripted-jwks-fetcher.js';
+import { AuthErrorCode } from '../../errors/auth-error-code.enum.ts';
+import { JwksUnavailableError } from '../../errors/jwks-unavailable.error.ts';
+import { TestKeyPair } from '../../__tests__/utils/test-key-pair.ts';
+import { RemoteJwksKeySource } from '../remote-jwks-key-source.ts';
+import { ScriptedJwksFetcher } from './utils/scripted-jwks-fetcher.ts';
 
 const SECOND = 1_000;
 const MINUTE = 60 * SECOND;

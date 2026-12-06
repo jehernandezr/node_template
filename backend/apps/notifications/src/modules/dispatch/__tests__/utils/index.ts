@@ -1,3 +1,3 @@
-export * from './dispatch-fakes.js';
-export * from './dispatch-harness.js';
-export * from './recording-logger.js';
+export * from './dispatch-fakes.ts';
+export * from './dispatch-harness.ts';
+export * from './recording-logger.ts';

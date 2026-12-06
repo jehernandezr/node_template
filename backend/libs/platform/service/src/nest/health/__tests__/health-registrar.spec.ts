@@ -1,17 +1,17 @@
 import { HealthState } from '@platform/kernel';
 import { HealthRegistry } from '@platform/observability';
 import { StaticShardLister } from '@platform/persistence/test-utils';
-import { CatalogHealthCheck } from '../catalog-health-check.js';
-import { HealthCheckName } from '../health-check-name.enum.js';
-import { HealthRegistrar } from '../health-registrar.js';
-import { ShardsHealthCheck } from '../shards-health-check.js';
+import { CatalogHealthCheck } from '../catalog-health-check.ts';
+import { HealthCheckName } from '../health-check-name.enum.ts';
+import { HealthRegistrar } from '../health-registrar.ts';
+import { ShardsHealthCheck } from '../shards-health-check.ts';
 import {
   ConnectionFailedError,
   FakeCatalogDataSource,
   FakeDataSource,
   FakeShardDataSources,
   ProbeErrorName,
-} from './utils/index.js';
+} from './utils/index.ts';
 
 describe('HealthRegistrar', () => {
   describe('on module init', () => {

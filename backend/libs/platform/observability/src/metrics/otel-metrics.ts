@@ -4,8 +4,8 @@ import {
   type Histogram,
   type Meter,
 } from '@opentelemetry/api';
-import type { MetricAttributes } from './metric-attributes.js';
-import { MetricsPort } from './metrics.port.js';
+import type { MetricAttributes } from './metric-attributes.ts';
+import { MetricsPort } from './metrics.port.ts';
 
 /**
  * `MetricsPort` adapter on the OpenTelemetry metrics API. Creates

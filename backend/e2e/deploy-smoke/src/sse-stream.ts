@@ -1,5 +1,5 @@
 import { HttpHeader } from '@platform/http';
-import { SseFrameParser, type SseEvent } from './sse-frame-parser.js';
+import { SseFrameParser, type SseEvent } from './sse-frame-parser.ts';
 
 /**
  * A server-sent event stream of the API, read as it arrives. Like a browser, it reconnects with the id of the last

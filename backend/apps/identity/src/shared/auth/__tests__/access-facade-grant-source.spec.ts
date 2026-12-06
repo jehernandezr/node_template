@@ -5,8 +5,8 @@ import {
   PlatformRole,
   type UserAccess,
 } from '@contracts/identity';
-import { InMemoryAccessFacade } from '../../../modules/access/__tests__/utils/index.js';
-import { AccessFacadeGrantSource } from '../access-facade-grant-source.js';
+import { InMemoryAccessFacade } from '../../../modules/access/__tests__/utils/index.ts';
+import { AccessFacadeGrantSource } from '../access-facade-grant-source.ts';
 
 const USER = '018f0000-0000-7000-8000-000000000001';
 const TENANT = '018f0000-0000-7000-8000-0000000000a1';

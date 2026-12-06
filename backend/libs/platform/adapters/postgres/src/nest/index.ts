@@ -1,3 +1,3 @@
-export type { PostgresPlatformModuleAsyncOptions } from './postgres-platform.module-definition.js';
-export * from './postgres-platform.module.js';
-export * from './saga-postgres.module.js';
+export type { PostgresPlatformModuleAsyncOptions } from './postgres-platform.module-definition.ts';
+export * from './postgres-platform.module.ts';
+export * from './saga-postgres.module.ts';

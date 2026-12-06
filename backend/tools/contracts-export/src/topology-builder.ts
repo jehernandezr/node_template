@@ -5,10 +5,10 @@ import {
   type ServiceContract,
   type TopicDefinition,
 } from '@contracts/platform';
-import { TOPOLOGY_FORMAT_VERSION } from './export-constants.js';
-import { ExportError } from './export-error.js';
-import type { GlobalUniquenessChecker } from './global-uniqueness-checker.js';
-import type { JsonObject } from './json.type.js';
+import { TOPOLOGY_FORMAT_VERSION } from './export-constants.ts';
+import { ExportError } from './export-error.ts';
+import type { GlobalUniquenessChecker } from './global-uniqueness-checker.ts';
+import type { JsonObject } from './json.type.ts';
 
 const SECONDS_PER_DAY = 86_400;
 

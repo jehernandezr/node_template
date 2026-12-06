@@ -6,9 +6,9 @@ import {
   ApiKeyResolver,
   type ApiKeyPrincipal,
 } from '@platform/auth';
-import { ClientIpContext } from '../../../shared/auth/client-ip-context.js';
-import { IdentityError } from '../../../shared/errors/identity.error.js';
-import { AuthenticateApiKeyUseCase } from '../application/authenticate-api-key.use-case.js';
+import { ClientIpContext } from '../../../shared/auth/client-ip-context.ts';
+import { IdentityError } from '../../../shared/errors/identity.error.ts';
+import { AuthenticateApiKeyUseCase } from '../application/authenticate-api-key.use-case.ts';
 
 /**
  * Resolves the API keys that reach identity's routes without going through the internal API, with the client IP

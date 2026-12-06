@@ -8,17 +8,17 @@ import {
   SignedInternalHttp,
   type ServiceDefinition,
 } from '@platform/service';
-import { NotificationsServiceModule } from './notifications-service.module.js';
-import { NOTIFICATIONS_CALLEES } from './shared/constants/notifications-callees.constants.js';
+import { NotificationsServiceModule } from './notifications-service.module.ts';
+import { NOTIFICATIONS_CALLEES } from './shared/constants/notifications-callees.constants.ts';
 import {
   notificationsConfigSchema,
   type NotificationsConfig,
-} from './notifications.config.js';
-import { DispatchModule } from './modules/dispatch/dispatch.module.js';
-import { EmailModule } from './modules/email/email.module.js';
-import { InboxModule } from './modules/inbox/inbox.module.js';
-import { PreferencesModule } from './modules/preferences/preferences.module.js';
-import { NOTIFICATIONS_ERROR_CATALOGS } from './shared/constants/notifications-error-catalogs.constants.js';
+} from './notifications.config.ts';
+import { DispatchModule } from './modules/dispatch/dispatch.module.ts';
+import { EmailModule } from './modules/email/email.module.ts';
+import { InboxModule } from './modules/inbox/inbox.module.ts';
+import { PreferencesModule } from './modules/preferences/preferences.module.ts';
+import { NOTIFICATIONS_ERROR_CATALOGS } from './shared/constants/notifications-error-catalogs.constants.ts';
 // generated:modules:imports
 
 /** notifications definition consumed by `ServiceBootstrap`, `ServiceMigrator` and the tests. */

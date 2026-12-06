@@ -1,12 +1,12 @@
 import { Injectable } from '@nestjs/common';
 import { IdentityErrorCode } from '@contracts/identity';
 import { Clock, TransactionManager, UseCase } from '@platform/kernel';
-import { IdentityError } from '../../../shared/errors/identity.error.js';
+import { IdentityError } from '../../../shared/errors/identity.error.ts';
 import {
   EmailProofPurpose,
   EmailProofStore,
-} from '../ports/email-proof-store.js';
-import { UserRepository } from '../ports/user.repository.js';
+} from '../ports/email-proof-store.ts';
+import { UserRepository } from '../ports/user.repository.ts';
 
 /** Confirms the email with the token from the email message and activates the account. */
 @Injectable()

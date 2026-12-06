@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { TransactionManager } from '@platform/kernel';
-import type { UserRef } from '../../../shared/types/user-ref.type.js';
-import { UserRepository } from '../ports/user.repository.js';
+import type { UserRef } from '../../../shared/types/user-ref.type.ts';
+import { UserRepository } from '../ports/user.repository.ts';
 
 /** Remembers the user's last tenant: the next sign-in opens there. */
 @Injectable()

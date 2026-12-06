@@ -1,8 +1,8 @@
 import { ResilienceRegistry } from '@platform/resilience';
-import type { MessageEnvelope } from '../envelope/message-envelope.js';
-import { EnvelopePublisher } from '../outbox/envelope-publisher.js';
-import type { OutboundTarget, PublishOutboxOptions } from '../outbox/outbox.js';
-import { MessagingPolicies } from './messaging-policies.js';
+import type { MessageEnvelope } from '../envelope/message-envelope.ts';
+import { EnvelopePublisher } from '../outbox/envelope-publisher.ts';
+import type { OutboundTarget, PublishOutboxOptions } from '../outbox/outbox.ts';
+import { MessagingPolicies } from './messaging-policies.ts';
 
 /**
  * Decorates a publisher with the `Queue` policy: each destination (topic or queue)

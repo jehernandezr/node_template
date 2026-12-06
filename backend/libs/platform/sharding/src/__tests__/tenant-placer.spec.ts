@@ -1,11 +1,11 @@
-import { ShardingErrorCode } from '../errors/sharding-error-code.enum.js';
-import { LeastLoadedPlacementPolicy } from '../least-loaded-placement-policy.js';
-import { DirectoryWriteResult } from '../model/directory-write-result.enum.js';
-import type { TenantPlacement } from '../model/tenant-placement.js';
-import type { AvailableShard } from '../placement-policy.js';
-import { DirectoryWriter } from '../ports/directory-writer.js';
-import { TenantPlacer } from '../tenant-placer.js';
-import { InMemoryDirectoryStore, TestTenants } from './utils/index.js';
+import { ShardingErrorCode } from '../errors/sharding-error-code.enum.ts';
+import { LeastLoadedPlacementPolicy } from '../least-loaded-placement-policy.ts';
+import { DirectoryWriteResult } from '../model/directory-write-result.enum.ts';
+import type { TenantPlacement } from '../model/tenant-placement.ts';
+import type { AvailableShard } from '../placement-policy.ts';
+import { DirectoryWriter } from '../ports/directory-writer.ts';
+import { TenantPlacer } from '../tenant-placer.ts';
+import { InMemoryDirectoryStore, TestTenants } from './utils/index.ts';
 
 const SHARDS: readonly AvailableShard[] = [
   { region: 'eu', shard: 'eu-1' },

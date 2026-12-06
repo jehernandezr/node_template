@@ -1,9 +1,9 @@
 import { z } from 'zod';
-import { ExportError } from './export-error.js';
-import type { ExportPaths } from './export-paths.js';
-import type { FileSystem } from './file-system.js';
-import type { ModuleLoader } from './module-loader.js';
-import { ServiceConfigSource } from './service-config-source.js';
+import { ExportError } from './export-error.ts';
+import type { ExportPaths } from './export-paths.ts';
+import type { FileSystem } from './file-system.ts';
+import type { ModuleLoader } from './module-loader.ts';
+import { ServiceConfigSource } from './service-config-source.ts';
 
 /**
  * Reads the configuration schema of each service from the `ServiceDefinition` its application exports from

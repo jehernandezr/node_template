@@ -7,13 +7,13 @@ import {
   SharedTestServers,
   type SharedPostgres,
 } from '@platform/kernel/test-utils';
-import { MigrationGenerator } from '../migration-generator.js';
-import type { MigrationGenerateRequest } from '../model/migration-generate-request.js';
-import type { DatabaseSetDefinition } from '../model/database-set-definition.js';
-import { MigrationSourceRenderer } from '../migration-source-renderer.js';
-import { PlatformPersistenceMigrations } from '../migrations/platform-persistence-migrations.js';
-import { ProbeDatabaseSets } from './utils/probe-database-sets.js';
-import { ProbeEntity } from './utils/probe.entity.js';
+import { MigrationGenerator } from '../migration-generator.ts';
+import type { MigrationGenerateRequest } from '../model/migration-generate-request.ts';
+import type { DatabaseSetDefinition } from '../model/database-set-definition.ts';
+import { MigrationSourceRenderer } from '../migration-source-renderer.ts';
+import { PlatformPersistenceMigrations } from '../migrations/platform-persistence-migrations.ts';
+import { ProbeDatabaseSets } from './utils/probe-database-sets.ts';
+import { ProbeEntity } from './utils/probe.entity.ts';
 
 jest.setTimeout(180_000);
 

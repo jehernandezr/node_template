@@ -1,4 +1,4 @@
-import { ContainerProbe } from './container-probe.js';
+import { ContainerProbe } from './container-probe.ts';
 
 /** Test probe with a fixed answer that counts how many times it was queried. */
 export class FakeContainerProbe extends ContainerProbe {

@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { ServiceRegions } from '@platform/service';
-import { IdentitySettings } from '../../identity.settings.js';
-import type { RegionLocation } from '../types/region-location.type.js';
+import { IdentitySettings } from '../../identity.settings.ts';
+import type { RegionLocation } from '../types/region-location.type.ts';
 
 /** Where this deployment serves: `IDENTITY_REGION` and, if `REGIONS` declares it, its `apiBaseUrl`. */
 @Injectable()

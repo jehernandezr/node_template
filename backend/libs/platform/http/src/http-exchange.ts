@@ -1,4 +1,4 @@
-import type { ClientInfo } from './client-info.js';
+import type { ClientInfo } from './client-info.ts';
 
 /**
  * What a controller can do with the HTTP request and response without knowing Express:

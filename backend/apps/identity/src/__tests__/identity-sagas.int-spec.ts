@@ -22,10 +22,10 @@ import { TasksCall } from '@contracts/tasks';
 import { ContainerRuntime } from '@platform/kernel/test-utils';
 import { DispatchOutcome, MessageDispatcher } from '@platform/messaging';
 import { EnvelopeBuilder } from '@platform/messaging/test-utils';
-import { TenantDirectoryFollowers } from '../modules/tenants/index.js';
-import { PurgeUserUseCase } from '../modules/users/application/purge-user.use-case.js';
-import { PurgeErasedUsersJob } from '../modules/users/handlers/purge-erased-users.job.js';
-import { StartAccountDeletionUseCase } from '../modules/users/application/start-account-deletion.use-case.js';
+import { TenantDirectoryFollowers } from '../modules/tenants/index.ts';
+import { PurgeUserUseCase } from '../modules/users/application/purge-user.use-case.ts';
+import { PurgeErasedUsersJob } from '../modules/users/handlers/purge-erased-users.job.ts';
+import { StartAccountDeletionUseCase } from '../modules/users/application/start-account-deletion.use-case.ts';
 import {
   IdentityJourney,
   IdentityTestApp,
@@ -33,7 +33,7 @@ import {
   TenantAccessSetup,
   TestIds,
   type SessionTokensBody,
-} from './utils/index.js';
+} from './utils/index.ts';
 
 new ContainerRuntime(process.env).describeIfAvailable('identity sagas', () => {
   jest.setTimeout(300_000);

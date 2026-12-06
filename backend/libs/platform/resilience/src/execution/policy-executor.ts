@@ -5,22 +5,22 @@ import {
   FailureClassifier,
   TimerScheduler,
 } from '@platform/primitives';
-import { CircuitOpenError } from '../errors/circuit-open.error.js';
-import { ResilienceTimeoutError } from '../errors/resilience-timeout.error.js';
-import { TimeoutScope } from '../errors/timeout-scope.enum.js';
-import { ErrorEventDetail } from '../events/error-event-detail.js';
-import type { ResilienceEventBus } from '../events/resilience-event-bus.js';
-import { ResilienceEventKind } from '../events/resilience-event-kind.enum.js';
-import type { ResilienceEventDetail } from '../events/resilience-event.js';
-import { TimeoutStrategy } from '../policy/timeout-strategy.enum.js';
+import { CircuitOpenError } from '../errors/circuit-open.error.ts';
+import { ResilienceTimeoutError } from '../errors/resilience-timeout.error.ts';
+import { TimeoutScope } from '../errors/timeout-scope.enum.ts';
+import { ErrorEventDetail } from '../events/error-event-detail.ts';
+import type { ResilienceEventBus } from '../events/resilience-event-bus.ts';
+import { ResilienceEventKind } from '../events/resilience-event-kind.enum.ts';
+import type { ResilienceEventDetail } from '../events/resilience-event.ts';
+import { TimeoutStrategy } from '../policy/timeout-strategy.enum.ts';
 import type {
   ResilienceRetryConfig,
   ResiliencePolicyConfig,
-} from '../policy/resilience-policy-config.js';
-import { AbortableWait } from './abortable-wait.js';
-import type { PolicyCall } from './policy-call.js';
-import type { ResilienceCallOptions } from './resilience-call-options.js';
-import { RetryAfterHint } from './retry-after-hint.js';
+} from '../policy/resilience-policy-config.ts';
+import { AbortableWait } from './abortable-wait.ts';
+import type { PolicyCall } from './policy-call.ts';
+import type { ResilienceCallOptions } from './resilience-call-options.ts';
+import { RetryAfterHint } from './retry-after-hint.ts';
 
 /** State of a call while it runs. */
 interface CallContext<T> {

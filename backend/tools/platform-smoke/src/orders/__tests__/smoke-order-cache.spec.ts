@@ -1,8 +1,8 @@
-import { FakeSmokeOrderRepository } from '../../__tests__/utils/fake-smoke-order-repository.js';
-import { RecordingCacheAside } from '../../__tests__/utils/recording-cache-aside.js';
-import { SmokeOrder } from '../smoke-order.js';
-import { SmokeOrderCache } from '../smoke-order-cache.js';
-import { SmokeOrderStatus } from '../smoke-order-status.enum.js';
+import { FakeSmokeOrderRepository } from '../../__tests__/utils/fake-smoke-order-repository.ts';
+import { RecordingCacheAside } from '../../__tests__/utils/recording-cache-aside.ts';
+import { SmokeOrder } from '../smoke-order.ts';
+import { SmokeOrderCache } from '../smoke-order-cache.ts';
+import { SmokeOrderStatus } from '../smoke-order-status.enum.ts';
 
 const TENANT = '0193f1c2-0000-7000-8000-0000000000a1';
 

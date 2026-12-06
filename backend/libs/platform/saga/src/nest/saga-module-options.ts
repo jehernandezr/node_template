@@ -1,4 +1,4 @@
-import type { SagaSettingsInput } from '../engine/saga-settings-input.js';
+import type { SagaSettingsInput } from '../engine/saga-settings-input.ts';
 
 /**
  * `SagaModule` options that can come from configuration. All of them are

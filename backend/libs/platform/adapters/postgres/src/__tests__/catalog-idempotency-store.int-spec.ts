@@ -9,11 +9,11 @@ import {
   runIdempotencyStoreContract,
   type ContractOrder,
 } from '@platform/primitives/test-utils';
-import { CatalogClaimManagers } from '../database/catalog-claim-managers.js';
-import { IdempotencyKeyEntity } from '../entities/idempotency-key.entity.js';
-import { CatalogIdempotencyStore } from '../stores/catalog-idempotency-store.js';
-import { ClaimTable } from '../stores/claim-table.js';
-import { PlatformTestDatabase } from './utils/index.js';
+import { CatalogClaimManagers } from '../database/catalog-claim-managers.ts';
+import { IdempotencyKeyEntity } from '../entities/idempotency-key.entity.ts';
+import { CatalogIdempotencyStore } from '../stores/catalog-idempotency-store.ts';
+import { ClaimTable } from '../stores/claim-table.ts';
+import { PlatformTestDatabase } from './utils/index.ts';
 
 jest.setTimeout(180_000);
 

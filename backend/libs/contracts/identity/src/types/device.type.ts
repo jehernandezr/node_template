@@ -1,4 +1,4 @@
-import type { ClientPlatform } from '../enums/auth.enum.js';
+import type { ClientPlatform } from '../enums/auth.enum.ts';
 
 /**
  * Signature that the registered device copies into each request without a

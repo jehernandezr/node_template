@@ -1,7 +1,7 @@
 import { createPublicKey } from 'node:crypto';
 import type { KeyObject } from 'node:crypto';
-import { InvalidKeyError } from '../errors/invalid-key.error.js';
-import type { PublicJwk } from './public-jwk.js';
+import { InvalidKeyError } from '../errors/invalid-key.error.ts';
+import type { PublicJwk } from './public-jwk.ts';
 
 /** Converts EC P-256 keys from `node:crypto` to JWK and back. Pure stateless utility. */
 export class JwkCodec {

@@ -1,4 +1,4 @@
-import type { PolicyName } from '../policy/policy-name.js';
+import type { PolicyName } from '../policy/policy-name.ts';
 
 /** Token of the module options. */
 export const RESILIENCE_OPTIONS = Symbol('RESILIENCE_OPTIONS');

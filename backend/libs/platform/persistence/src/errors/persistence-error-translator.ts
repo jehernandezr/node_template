@@ -1,7 +1,7 @@
 import { PlatformError } from '@platform/kernel';
-import { PersistenceError } from './persistence-error.js';
-import { PersistenceErrorCode } from './persistence-error-code.enum.js';
-import { PostgresFailureClassifier } from './postgres-failure-classifier.js';
+import { PersistenceError } from './persistence-error.ts';
+import { PersistenceErrorCode } from './persistence-error-code.enum.ts';
+import { PostgresFailureClassifier } from './postgres-failure-classifier.ts';
 
 /** Translates driver errors into `PersistenceError`. */
 export class PersistenceErrorTranslator {

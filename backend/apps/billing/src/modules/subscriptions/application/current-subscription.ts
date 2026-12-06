@@ -1,5 +1,5 @@
-import type { Plan } from '../../plans/index.js';
-import type { SubscriptionState } from '../domain/subscription.js';
+import type { Plan } from '../../plans/index.ts';
+import type { SubscriptionState } from '../domain/subscription.ts';
 
 /** A tenant's subscription with its current plan. */
 export interface CurrentSubscription {

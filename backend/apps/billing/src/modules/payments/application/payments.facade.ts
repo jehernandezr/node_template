@@ -1,7 +1,7 @@
 import type {
   ChargeRequest,
   PaymentResult,
-} from '../ports/payment-provider.js';
+} from '../ports/payment-provider.ts';
 
 /** What the provider reports through its webhook about the charge of an invoice. */
 export interface PaymentNotice {

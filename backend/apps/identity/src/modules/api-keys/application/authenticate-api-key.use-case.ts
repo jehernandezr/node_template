@@ -13,15 +13,15 @@ import {
   type ApiKeyPrincipal as CachedApiKeyPrincipal,
 } from '@platform/auth';
 import { Clock, DurationMs } from '@platform/kernel';
-import { IdentityError } from '../../../shared/errors/identity.error.js';
-import { isIpInAnyCidr } from '../../../shared/utils/cidr.js';
-import { LockoutKeys, LoginLockout } from '../../authentication/index.js';
-import { TenantsFacade } from '../../tenants/index.js';
-import { ApiKeyDirectory } from '../ports/api-key-directory.js';
-import { ApiKeyRepository } from '../ports/api-key.repository.js';
-import { ApiKeySecretHasher } from '../ports/api-key-secret-hasher.js';
-import { ApiKeyUsageBuffer } from '../ports/api-key-usage-buffer.js';
-import type { ApiKey } from '../domain/api-key.js';
+import { IdentityError } from '../../../shared/errors/identity.error.ts';
+import { isIpInAnyCidr } from '../../../shared/utils/cidr.ts';
+import { LockoutKeys, LoginLockout } from '../../authentication/index.ts';
+import { TenantsFacade } from '../../tenants/index.ts';
+import { ApiKeyDirectory } from '../ports/api-key-directory.ts';
+import { ApiKeyRepository } from '../ports/api-key.repository.ts';
+import { ApiKeySecretHasher } from '../ports/api-key-secret-hasher.ts';
+import { ApiKeyUsageBuffer } from '../ports/api-key-usage-buffer.ts';
+import type { ApiKey } from '../domain/api-key.ts';
 
 /** A valid key and what is needed to leave its copy in `auth:apikey:*`. */
 interface Verified {

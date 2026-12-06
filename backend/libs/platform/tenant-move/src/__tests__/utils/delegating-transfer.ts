@@ -4,10 +4,10 @@ import type {
 } from '@contracts/platform';
 import type { ShardLocation } from '@platform/persistence';
 import { QueryFailedError } from 'typeorm';
-import { ForeignKeyRound } from '../../transfer/batch/foreign-key-round.js';
-import { TenantDataTransfer } from '../../transfer/tenant-data-transfer.js';
-import type { TenantTransfer } from '../../transfer/tenant-transfer.js';
-import type { TransferBudget } from '../../transfer/transfer-budget.js';
+import { ForeignKeyRound } from '../../transfer/batch/foreign-key-round.ts';
+import { TenantDataTransfer } from '../../transfer/tenant-data-transfer.ts';
+import type { TenantTransfer } from '../../transfer/tenant-transfer.ts';
+import type { TransferBudget } from '../../transfer/transfer-budget.ts';
 
 /** Copy that delegates everything to the real one; subclasses change one step to reproduce a scenario. */
 export class DelegatingTransfer extends TenantDataTransfer {

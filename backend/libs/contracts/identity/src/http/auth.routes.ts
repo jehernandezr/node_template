@@ -4,7 +4,7 @@ import {
   HttpMethod,
   PlatformErrorCode,
 } from '@contracts/platform';
-import { IdentityErrorCode, IdentityRoute } from '../enums/identifiers.enum.js';
+import { IdentityErrorCode, IdentityRoute } from '../enums/identifiers.enum.ts';
 import {
   MfaChallengeRequestSchema,
   MfaChallengeSchema,
@@ -13,7 +13,7 @@ import {
   SessionTokensSchema,
   SignInRequestSchema,
   SignInResponseSchema,
-} from '../schemas/auth.schema.js';
+} from '../schemas/auth.schema.ts';
 
 /** `POST /v1/auth/sign-in`: email and password. May require a second factor. */
 export const SignInRoute = defineRoute({

@@ -1,6 +1,6 @@
 import type { TenantSummary } from '@contracts/identity';
-import type { TenantState } from '../domain/tenant.js';
-import type { TenantSnapshot } from '../domain/tenant-snapshot.js';
+import type { TenantState } from '../domain/tenant.ts';
+import type { TenantSnapshot } from '../domain/tenant-snapshot.ts';
 
 /** The view of a tenant that the facade and the contract return. */
 export class TenantSummaryView {

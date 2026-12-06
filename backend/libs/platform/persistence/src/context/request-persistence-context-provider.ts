@@ -1,6 +1,6 @@
 import type { RequestContextStore } from '@platform/observability';
-import { PersistenceContextProvider } from './persistence-context-provider.js';
-import type { PersistenceContext } from './persistence-context.js';
+import { PersistenceContextProvider } from './persistence-context-provider.ts';
+import type { PersistenceContext } from './persistence-context.ts';
 
 /** Takes the context from the observability `RequestContextStore`. */
 export class RequestPersistenceContextProvider extends PersistenceContextProvider {

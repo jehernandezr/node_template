@@ -1,5 +1,5 @@
 import { defineErrorCatalog, ErrorSpecs } from '@contracts/platform';
-import { MessagingErrorCode } from './messaging-error-code.enum.js';
+import { MessagingErrorCode } from './messaging-error-code.enum.ts';
 
 /**
  * Catalog of the `@platform/messaging` codes. The codes are internal: the

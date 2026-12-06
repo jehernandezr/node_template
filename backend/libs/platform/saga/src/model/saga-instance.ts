@@ -1,14 +1,14 @@
-import type { CompiledSaga } from '../definition/compiled-saga.js';
-import { SagaError } from '../errors/saga-error.js';
-import { SagaErrorCode } from '../errors/saga-error-code.enum.js';
-import type { SagaCallContext } from './saga-call-context.js';
-import type { SagaInstanceProps } from './saga-instance-props.js';
-import { SagaStatus } from './saga-status.enum.js';
-import { StepDirection } from './step-direction.enum.js';
-import { StepStatus } from './step-status.enum.js';
-import type { StartSagaInstance } from './start-saga-instance.js';
-import type { StepLog } from './step-log.js';
-import type { SuspendPolicy } from './suspend-policy.js';
+import type { CompiledSaga } from '../definition/compiled-saga.ts';
+import { SagaError } from '../errors/saga-error.ts';
+import { SagaErrorCode } from '../errors/saga-error-code.enum.ts';
+import type { SagaCallContext } from './saga-call-context.ts';
+import type { SagaInstanceProps } from './saga-instance-props.ts';
+import { SagaStatus } from './saga-status.enum.ts';
+import { StepDirection } from './step-direction.enum.ts';
+import { StepStatus } from './step-status.enum.ts';
+import type { StartSagaInstance } from './start-saga-instance.ts';
+import type { StepLog } from './step-log.ts';
+import type { SuspendPolicy } from './suspend-policy.ts';
 
 /** States that end the saga: no run resumes it. */
 const FINISHED: ReadonlySet<SagaStatus> = new Set([

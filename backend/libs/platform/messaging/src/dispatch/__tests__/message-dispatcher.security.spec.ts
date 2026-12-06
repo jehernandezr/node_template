@@ -1,20 +1,20 @@
-import { TestDispatcherParts } from '../../__tests__/utils/index.js';
+import { TestDispatcherParts } from '../../__tests__/utils/index.ts';
 import { SystemRandomSource, SystemClock } from '@platform/kernel';
 import { defineEvent } from '@contracts/platform';
 import { BackoffStrategy, RetryPolicy } from '@platform/primitives';
 import { z } from 'zod';
-import { MessagingErrorCode } from '../../errors/messaging-error-code.enum.js';
-import { EnvelopeLimits } from '../../envelope/envelope-limits.js';
-import { EnvelopeBuilder } from '../../__tests__/utils/index.js';
-import { MessageDispatcher } from '../message-dispatcher.js';
-import { DispatchOutcome } from '../dispatch-outcome.enum.js';
-import type { MessageDispatcherOptions } from '../message-dispatcher-options.js';
-import { InMemoryProcessedMessageStore } from '../../__tests__/utils/in-memory-processed-message-store.js';
+import { MessagingErrorCode } from '../../errors/messaging-error-code.enum.ts';
+import { EnvelopeLimits } from '../../envelope/envelope-limits.ts';
+import { EnvelopeBuilder } from '../../__tests__/utils/index.ts';
+import { MessageDispatcher } from '../message-dispatcher.ts';
+import { DispatchOutcome } from '../dispatch-outcome.enum.ts';
+import type { MessageDispatcherOptions } from '../message-dispatcher-options.ts';
+import { InMemoryProcessedMessageStore } from '../../__tests__/utils/in-memory-processed-message-store.ts';
 import {
   RecordingMessageHandler,
   RecordingRunInContext,
   RecordingTenantVerifier,
-} from './utils/index.js';
+} from './utils/index.ts';
 
 const TaskUpdated = defineEvent({
   type: 'tasks.task.updated.v1',

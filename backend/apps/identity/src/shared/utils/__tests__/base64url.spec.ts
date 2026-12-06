@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto';
-import { decodeBase64Url, encodeBase64Url } from '../base64url.js';
+import { decodeBase64Url, encodeBase64Url } from '../base64url.ts';
 
 describe('base64url', () => {
   it('round-trips random bytes without padding', () => {

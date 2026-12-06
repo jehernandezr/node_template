@@ -1,1 +1,1 @@
-export { InMemorySagaDirectory } from './in-memory-saga-directory.js';
+export { InMemorySagaDirectory } from './in-memory-saga-directory.ts';

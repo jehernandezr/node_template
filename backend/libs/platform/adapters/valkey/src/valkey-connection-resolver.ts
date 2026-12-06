@@ -1,11 +1,11 @@
 import { ConfigValidationError, type ConfigIssue } from '@platform/config';
-import type { ValkeyAuthTokenProvider } from './valkey-auth-token-provider.js';
-import { ValkeyAuthMode } from './valkey-auth-mode.enum.js';
-import type { ValkeyConnectionOptions } from './valkey-connection-options.js';
-import type { ValkeyConnectionSettings } from './valkey-connection-settings.js';
-import type { ValkeyRuntimeOptions } from './valkey-runtime-options.js';
-import type { ValkeyTokenAuth } from './valkey-token-auth.js';
-import type { ValkeySettings } from './valkey.config.js';
+import type { ValkeyAuthTokenProvider } from './valkey-auth-token-provider.ts';
+import { ValkeyAuthMode } from './valkey-auth-mode.enum.ts';
+import type { ValkeyConnectionOptions } from './valkey-connection-options.ts';
+import type { ValkeyConnectionSettings } from './valkey-connection-settings.ts';
+import type { ValkeyRuntimeOptions } from './valkey-runtime-options.ts';
+import type { ValkeyTokenAuth } from './valkey-token-auth.ts';
+import type { ValkeySettings } from './valkey.config.ts';
 
 /** Converts the configuration into connection data and checks what a flat schema cannot. */
 export class ValkeyConnectionResolver {

@@ -6,21 +6,21 @@ import {
   type MessageDefinition,
   type MessageInput,
   type MessageOutput,
-} from '../contracts/message-contract.js';
-import { EnvelopeFactory } from '../envelope/envelope-factory.js';
-import { EnvelopeValidator } from '../envelope/envelope-validator.js';
-import type { MessageEnvelope } from '../envelope/message-envelope.js';
-import { MessagingError } from '../errors/messaging-error.js';
-import type { OutboundTarget } from '../outbox/outbox.js';
-import type { RouteDef } from '../topology/route-def.js';
-import type { Topology } from '../topology/topology.js';
+} from '../contracts/message-contract.ts';
+import { EnvelopeFactory } from '../envelope/envelope-factory.ts';
+import { EnvelopeValidator } from '../envelope/envelope-validator.ts';
+import type { MessageEnvelope } from '../envelope/message-envelope.ts';
+import { MessagingError } from '../errors/messaging-error.ts';
+import type { OutboundTarget } from '../outbox/outbox.ts';
+import type { RouteDef } from '../topology/route-def.ts';
+import type { Topology } from '../topology/topology.ts';
 import {
   MAX_SEND_DELAY_MS,
   type PublishOptions,
   type SendOptions,
-} from './message-bus.js';
-import { MessagingErrorCode } from '../errors/messaging-error-code.enum.js';
-import { ValidationIssues } from '../errors/validation-issues.js';
+} from './message-bus.ts';
+import { MessagingErrorCode } from '../errors/messaging-error-code.enum.ts';
+import { ValidationIssues } from '../errors/validation-issues.ts';
 
 /** Maximum `groupId` length accepted by SNS and SQS FIFO. */
 export const MAX_GROUP_ID_LENGTH = 128;

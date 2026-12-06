@@ -1,4 +1,4 @@
-import type { ShardDirectoryChanged } from '../model/shard-directory-changed.js';
+import type { ShardDirectoryChanged } from '../model/shard-directory-changed.ts';
 
 /**
  * Publishes directory changes to every process of the service. Delivery

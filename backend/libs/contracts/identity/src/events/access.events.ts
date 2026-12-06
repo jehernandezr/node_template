@@ -1,9 +1,9 @@
 import { defineEvent } from '@contracts/platform';
-import { IdentityEvent } from '../enums/identifiers.enum.js';
+import { IdentityEvent } from '../enums/identifiers.enum.ts';
 import {
   MembershipChangedPayloadSchema,
   PermissionsChangedPayloadSchema,
-} from '../schemas/event.schema.js';
+} from '../schemas/event.schema.ts';
 
 /**
  * Membership change. Consumed by the access projection, which maintains the

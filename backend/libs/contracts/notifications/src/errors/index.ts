@@ -1,1 +1,1 @@
-export * from './notifications-error-catalog.js';
+export * from './notifications-error-catalog.ts';

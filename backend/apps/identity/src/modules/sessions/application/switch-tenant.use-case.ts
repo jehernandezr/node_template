@@ -2,12 +2,12 @@ import { Injectable } from '@nestjs/common';
 import { IdentityErrorCode, SessionTokens } from '@contracts/identity';
 import { UserActor } from '@platform/auth';
 import { TransactionManager, UseCase } from '@platform/kernel';
-import { IdentityError } from '../../../shared/errors/identity.error.js';
-import { AccessFacade } from '../../access/index.js';
-import { TenantsFacade } from '../../tenants/index.js';
-import { UsersFacade } from '../../users/index.js';
-import { SessionRepository } from '../ports/session.repository.js';
-import { SessionTokenIssuer } from './session-token-issuer.js';
+import { IdentityError } from '../../../shared/errors/identity.error.ts';
+import { AccessFacade } from '../../access/index.ts';
+import { TenantsFacade } from '../../tenants/index.ts';
+import { UsersFacade } from '../../users/index.ts';
+import { SessionRepository } from '../ports/session.repository.ts';
+import { SessionTokenIssuer } from './session-token-issuer.ts';
 
 /** Request to change the tenant of the current session. */
 export interface SwitchTenantInput {

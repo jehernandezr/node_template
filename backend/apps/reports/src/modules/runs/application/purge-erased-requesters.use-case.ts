@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { Clock, DurationMs } from '@platform/kernel';
 import { UserErasures } from '@platform/persistence';
-import { ReportsDefaults } from '../../../shared/constants/reports-defaults.constants.js';
-import { ReportsSettings } from '../../../reports.settings.js';
-import { ReportRunMaintenance } from '../ports/report-run-maintenance.js';
+import { ReportsDefaults } from '../../../shared/constants/reports-defaults.constants.ts';
+import { ReportsSettings } from '../../../reports.settings.ts';
+import { ReportRunMaintenance } from '../ports/report-run-maintenance.ts';
 
 /**
  * Erases for good the requesters whose grace period ended: replaces them with the erased requester in every run of

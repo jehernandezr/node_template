@@ -1,5 +1,5 @@
-import type { RequestContextStore } from './request-context-store.js';
-import type { TenantContextInit } from './tenant-context-init.js';
+import type { RequestContextStore } from './request-context-store.ts';
+import type { TenantContextInit } from './tenant-context-init.ts';
 
 /**
  * Opens the tenant of a message, an internal call, a saga or a job item as the ambient tenant of the request context,

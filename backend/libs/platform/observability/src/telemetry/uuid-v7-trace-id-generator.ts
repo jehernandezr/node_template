@@ -1,5 +1,5 @@
 import type { IdGenerator as OtelIdGenerator } from '@opentelemetry/sdk-trace';
-import type { TraceContextCodec } from '../propagation/trace-context-codec.js';
+import type { TraceContextCodec } from '../propagation/trace-context-codec.ts';
 
 /**
  * OpenTelemetry id generator that uses UUIDv7 for the trace id (ADR 0003):

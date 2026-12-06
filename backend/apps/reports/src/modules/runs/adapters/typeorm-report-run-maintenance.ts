@@ -11,8 +11,8 @@ import {
   ReportRunMaintenance,
   type StalledRun,
   type TenantRun,
-} from '../ports/report-run-maintenance.js';
-import { ReportRunEntity } from './entities/report-run.entity.js';
+} from '../ports/report-run-maintenance.ts';
+import { ReportRunEntity } from './entities/report-run.entity.ts';
 
 /**
  * Maintenance of `report_runs` in all shards, each in a maintenance transaction, without the rows of

@@ -4,10 +4,10 @@ import {
   RegistryAppConfig,
 } from '@platform/config';
 import { SequentialIdGenerator } from '@platform/kernel/test-utils';
-import { BillingSettings } from '../../../../billing.settings.js';
-import { DemoPlanCatalog } from '../../../../__tests__/utils/demo-plan-catalog.js';
-import { InMemoryPlanCatalog } from '../../__tests__/utils/index.js';
-import { SeedPlansUseCase } from '../seed-plans.use-case.js';
+import { BillingSettings } from '../../../../billing.settings.ts';
+import { DemoPlanCatalog } from '../../../../__tests__/utils/demo-plan-catalog.ts';
+import { InMemoryPlanCatalog } from '../../__tests__/utils/index.ts';
+import { SeedPlansUseCase } from '../seed-plans.use-case.ts';
 
 describe('SeedPlansUseCase', () => {
   const PLANS = DemoPlanCatalog.PLANS;

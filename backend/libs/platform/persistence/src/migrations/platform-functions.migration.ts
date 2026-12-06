@@ -1,5 +1,5 @@
 import type { MigrationInterface, QueryRunner } from 'typeorm';
-import { PlatformSchemaSql } from './platform-schema-sql.js';
+import { PlatformSchemaSql } from './platform-schema-sql.ts';
 
 /** Platform functions on each shard (UUIDv7, partitions, audit). See `PlatformSchemaSql`. */
 export class PlatformFunctions1794600000001 implements MigrationInterface {

@@ -1,4 +1,4 @@
-import { NodeArgon2idHasher } from '../node-argon2id-hasher.js';
+import { NodeArgon2idHasher } from '../node-argon2id-hasher.ts';
 
 describe('NodeArgon2idHasher', () => {
   const hasher = new NodeArgon2idHasher();

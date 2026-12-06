@@ -3,14 +3,14 @@ import { APP_INTERCEPTOR } from '@nestjs/core';
 import { Clock, TransactionManager } from '@platform/kernel';
 import { MessageBus } from '@platform/messaging';
 import { LoggerPort, RequestContextStore } from '@platform/observability';
-import { BufferedUsageRecorder } from '../buffered-usage-recorder.js';
-import { InMemoryUsageCounterStore } from '../in-memory-usage-counter-store.js';
-import { UsageCounterStore } from '../usage-counter-store.js';
-import { UsageFlushJob } from '../usage-flush.job.js';
-import { UsageRecorder } from '../usage-recorder.js';
-import { UsageWindowClock } from '../usage-window-clock.js';
-import { ApiCallMeteringInterceptor } from './api-call-metering.interceptor.js';
-import type { MeteringModuleOptions } from './metering-module-options.js';
+import { BufferedUsageRecorder } from '../buffered-usage-recorder.ts';
+import { InMemoryUsageCounterStore } from '../in-memory-usage-counter-store.ts';
+import { UsageCounterStore } from '../usage-counter-store.ts';
+import { UsageFlushJob } from '../usage-flush.job.ts';
+import { UsageRecorder } from '../usage-recorder.ts';
+import { UsageWindowClock } from '../usage-window-clock.ts';
+import { ApiCallMeteringInterceptor } from './api-call-metering.interceptor.ts';
+import type { MeteringModuleOptions } from './metering-module-options.ts';
 
 /**
  * Usage metering toward billing: counts the API calls of service accounts, offers `UsageRecorder`

@@ -1,5 +1,5 @@
 import { FailureKind, PlatformError } from '@platform/kernel';
-import { InternalApiErrorCode } from './internal-api-error-code.enum.js';
+import { InternalApiErrorCode } from './internal-api-error-code.enum.ts';
 
 /**
  * Thrown for contract violations when defining or registering calls, and

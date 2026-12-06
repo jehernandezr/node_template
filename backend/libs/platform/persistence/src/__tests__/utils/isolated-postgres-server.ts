@@ -7,7 +7,7 @@ import {
   PostgreSqlContainer,
   type StartedPostgreSqlContainer,
 } from '@testcontainers/postgresql';
-import type { PostgresTestServers } from './postgres-test-servers.js';
+import type { PostgresTestServers } from './postgres-test-servers.ts';
 
 /**
  * A PostgreSQL of a suite's own, for a suite that changes server-level state the other suites of the run would see:

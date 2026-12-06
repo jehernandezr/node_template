@@ -1,11 +1,11 @@
-import { UserRefSchema } from '../user-ref.schema.js';
-import { CalendarDateSchema } from '../calendar-date.schema.js';
+import { UserRefSchema } from '../user-ref.schema.ts';
+import { CalendarDateSchema } from '../calendar-date.schema.ts';
 import {
   TenantMoveAckSchema,
   TenantMoveProgressSchema,
   TenantMoveRefSchema,
   TenantMoveVerificationSchema,
-} from '../tenant-move.schema.js';
+} from '../tenant-move.schema.ts';
 
 const ID = '0190f2a4-7b3c-7d4e-8f00-000000000001';
 const OTHER = '0190f2a4-7b3c-7d4e-8f00-000000000002';

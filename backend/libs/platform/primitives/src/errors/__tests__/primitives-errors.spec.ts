@@ -1,10 +1,10 @@
-import { FailureClassifier } from '../../failure/failure-classifier.js';
+import { FailureClassifier } from '../../failure/failure-classifier.ts';
 import { FailureKind, PlatformError } from '@platform/kernel';
-import { DeadlineExceededError } from '../deadline-exceeded.error.js';
-import { InvalidArgumentError } from '../invalid-argument.error.js';
-import { NonJsonValueError } from '../non-json-value.error.js';
-import { PrimitivesErrorCode } from '../primitives-error-code.enum.js';
-import { StaleClaimError } from '../stale-claim.error.js';
+import { DeadlineExceededError } from '../deadline-exceeded.error.ts';
+import { InvalidArgumentError } from '../invalid-argument.error.ts';
+import { NonJsonValueError } from '../non-json-value.error.ts';
+import { PrimitivesErrorCode } from '../primitives-error-code.enum.ts';
+import { StaleClaimError } from '../stale-claim.error.ts';
 
 describe('primitives errors', () => {
   const classifier = new FailureClassifier();

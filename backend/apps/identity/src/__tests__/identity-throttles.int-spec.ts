@@ -1,7 +1,7 @@
 import { IdentityErrorCode } from '@contracts/identity';
 import { ContainerRuntime } from '@platform/kernel/test-utils';
-import { IdentityEmailTemplate } from '../shared/enums/identity-email-template.enum.js';
-import { IdentityJourney, IdentityTestApp } from './utils/index.js';
+import { IdentityEmailTemplate } from '../shared/enums/identity-email-template.enum.ts';
+import { IdentityJourney, IdentityTestApp } from './utils/index.ts';
 
 const runtime = new ContainerRuntime(process.env);
 

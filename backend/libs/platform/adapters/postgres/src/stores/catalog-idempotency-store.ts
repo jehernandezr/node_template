@@ -1,4 +1,4 @@
-import { TypeOrmIdempotencyStore } from './typeorm-idempotency-store.js';
+import { TypeOrmIdempotencyStore } from './typeorm-idempotency-store.ts';
 
 /**
  * `idempotency_keys` of the global catalog. It is a separate class only so it can be injected by its type next to the

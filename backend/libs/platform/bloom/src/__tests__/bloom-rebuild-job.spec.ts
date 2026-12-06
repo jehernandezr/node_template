@@ -4,15 +4,15 @@ import {
   type JobContext,
 } from '@platform/kernel';
 import { FixedClock } from '@platform/kernel/test-utils';
-import { BloomDefinitionResolver } from '../bloom-definition-resolver.js';
-import { BloomFilter } from '../bloom-filter.js';
-import { BloomRebuildJob } from '../bloom-rebuild-job.js';
-import { BloomErrorCode } from '../errors/bloom-error-code.enum.js';
-import { InMemoryAsyncBloomFilter } from '../in-memory-async-bloom-filter.js';
-import { PartitionedBloomFilter } from '../partitioned-bloom-filter.js';
-import { BloomFixtures } from './utils/bloom-fixtures.js';
-import { FakeRebuildSourceProvider } from './utils/fake-rebuild-source-provider.js';
-import { NonRebuildableBloomFilter } from './utils/non-rebuildable-bloom-filter.js';
+import { BloomDefinitionResolver } from '../bloom-definition-resolver.ts';
+import { BloomFilter } from '../bloom-filter.ts';
+import { BloomRebuildJob } from '../bloom-rebuild-job.ts';
+import { BloomErrorCode } from '../errors/bloom-error-code.enum.ts';
+import { InMemoryAsyncBloomFilter } from '../in-memory-async-bloom-filter.ts';
+import { PartitionedBloomFilter } from '../partitioned-bloom-filter.ts';
+import { BloomFixtures } from './utils/bloom-fixtures.ts';
+import { FakeRebuildSourceProvider } from './utils/fake-rebuild-source-provider.ts';
+import { NonRebuildableBloomFilter } from './utils/non-rebuildable-bloom-filter.ts';
 
 const definition = BloomDefinitionResolver.resolve({
   name: 'users.emails',

@@ -1,5 +1,5 @@
 import { FixedClock } from '@platform/kernel/test-utils';
-import { RetryAfterHint } from '../retry-after-hint.js';
+import { RetryAfterHint } from '../retry-after-hint.ts';
 
 const NOW = new Date('2025-01-01T00:00:00.000Z');
 

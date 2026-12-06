@@ -1,2 +1,2 @@
-export * from './inbox.routes.js';
-export * from './preferences.routes.js';
+export * from './inbox.routes.ts';
+export * from './preferences.routes.ts';

@@ -1,8 +1,8 @@
 import { ERROR_CODE_PATTERN, platformErrorCatalog } from '@contracts/platform';
 import { ErrorCode } from '@platform/kernel';
-import { kernelErrorCatalog } from '../kernel-error-catalog.js';
-import { primitivesErrorCatalog } from '../primitives-error-catalog.js';
-import { PrimitivesErrorCode } from '../primitives-error-code.enum.js';
+import { kernelErrorCatalog } from '../kernel-error-catalog.ts';
+import { primitivesErrorCatalog } from '../primitives-error-catalog.ts';
+import { PrimitivesErrorCode } from '../primitives-error-code.enum.ts';
 
 describe.each([
   ['platformErrorCatalog', platformErrorCatalog],

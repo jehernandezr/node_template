@@ -4,8 +4,8 @@ import {
   deliveredTypes,
   validateContract,
 } from '@contracts/platform';
-import { identityContract } from '../contract.js';
-import { Permission, PlanFeature } from '../enums/access.enum.js';
+import { identityContract } from '../contract.ts';
+import { Permission, PlanFeature } from '../enums/access.enum.ts';
 import {
   BillingReference,
   IdentityEvent,
@@ -14,25 +14,25 @@ import {
   IdentityRoute,
   IdentitySaga,
   IdentitySagaStatus,
-} from '../enums/identifiers.enum.js';
+} from '../enums/identifiers.enum.ts';
 import {
   BillingEventsReference,
   RecordUsageReference,
-} from '../events/billing.references.js';
-import { SendPasswordResetCommand } from '../events/identity.commands.js';
+} from '../events/billing.references.ts';
+import { SendPasswordResetCommand } from '../events/identity.commands.ts';
 import {
   BillingEventsQueue,
   PasswordResetsQueue,
-} from '../events/identity.queues.js';
-import { IdentityEventsTopic } from '../events/identity.topics.js';
-import { UserErasedEvent } from '../events/user.events.js';
+} from '../events/identity.queues.ts';
+import { IdentityEventsTopic } from '../events/identity.topics.ts';
+import { UserErasedEvent } from '../events/user.events.ts';
 import {
   GetSagaRoute,
   StartAccountDeletionRoute,
-} from '../http/lifecycle.routes.js';
-import { CreateTenantRoute } from '../http/tenant.routes.js';
-import { SignInRoute } from '../http/auth.routes.js';
-import { Ids, Now } from './utils/fixtures.js';
+} from '../http/lifecycle.routes.ts';
+import { CreateTenantRoute } from '../http/tenant.routes.ts';
+import { SignInRoute } from '../http/auth.routes.ts';
+import { Ids, Now } from './utils/fixtures.ts';
 
 /** Test value shaped like a device handle that does not look like a credential. */
 const PUSH_HANDLE = 'push-handle-0001';

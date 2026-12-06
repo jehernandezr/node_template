@@ -6,8 +6,8 @@ import {
   SimpleSpanProcessor,
   TracerProvider,
 } from '@opentelemetry/sdk-trace';
-import { InstrumentationFactory } from '../instrumentation-factory.js';
-import { TelemetryInstrumentation } from '../telemetry-instrumentation.enum.js';
+import { InstrumentationFactory } from '../instrumentation-factory.ts';
+import { TelemetryInstrumentation } from '../telemetry-instrumentation.enum.ts';
 
 const QUERY = 'token=s3cr3t-value&page=2';
 

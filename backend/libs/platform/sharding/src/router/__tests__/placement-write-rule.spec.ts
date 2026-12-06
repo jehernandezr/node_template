@@ -1,8 +1,8 @@
-import { ShardingErrorCode } from '../../errors/sharding-error-code.enum.js';
-import { TenantStatus } from '../../model/tenant-status.enum.js';
-import { TestTenants } from '../../__tests__/utils/index.js';
-import { PlacementWriteRule } from '../placement-write-rule.js';
-import { AsyncCall } from './utils/async-call.js';
+import { ShardingErrorCode } from '../../errors/sharding-error-code.enum.ts';
+import { TenantStatus } from '../../model/tenant-status.enum.ts';
+import { TestTenants } from '../../__tests__/utils/index.ts';
+import { PlacementWriteRule } from '../placement-write-rule.ts';
+import { AsyncCall } from './utils/async-call.ts';
 
 describe('PlacementWriteRule', () => {
   describe('assertWritable', () => {

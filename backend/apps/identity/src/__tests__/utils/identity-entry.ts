@@ -1,5 +1,5 @@
 import type { HttpTestClient } from '@platform/http/test-utils';
-import type { MemoryIdentityMailer } from '../../modules/alerts/index.js';
+import type { MemoryIdentityMailer } from '../../modules/alerts/index.ts';
 
 /** What a test user needs from a running identity: HTTP clients per IP and the sent email. */
 export interface IdentityEntry {

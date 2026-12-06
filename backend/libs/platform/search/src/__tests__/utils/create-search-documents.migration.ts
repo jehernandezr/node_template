@@ -1,5 +1,5 @@
 import type { MigrationInterface, QueryRunner } from 'typeorm';
-import { SearchSchema } from '../../search-schema.js';
+import { SearchSchema } from '../../search-schema.ts';
 
 /** Creates `search_documents` as a service migration does, with the extension that provisions the database. */
 export class CreateSearchDocuments1794800000001 implements MigrationInterface {

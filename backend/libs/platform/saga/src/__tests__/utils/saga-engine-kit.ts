@@ -15,20 +15,20 @@ import {
 } from '@platform/observability';
 import { CallOutcomeFactory, FailureClassifier } from '@platform/primitives';
 import { CallResolver } from '@platform/internal-api';
-import type { SagaDefinition } from '../../definition/saga-definition.js';
-import { SagaRegistry } from '../../definition/saga-registry.js';
-import { CompensationRunner } from '../../engine/compensation-runner.js';
-import { LeaseKeeper } from '../../engine/lease-keeper.js';
-import { SagaEngine } from '../../engine/saga-engine.js';
-import { SagaEventPublisher } from '../../engine/saga-event-publisher.js';
-import { SagaSettings } from '../../engine/saga-settings.js';
-import type { SagaSettingsInput } from '../../engine/saga-settings-input.js';
-import { Sagas } from '../../engine/sagas.js';
-import { StepCaller } from '../../engine/step-caller.js';
-import { StepExecutor } from '../../engine/step-executor.js';
-import type { CallInvoker } from '../../invoker/call-invoker.js';
-import type { SagaStore } from '../../store/saga-store.js';
-import { InMemorySagaStore } from './in-memory-saga-store.js';
+import type { SagaDefinition } from '../../definition/saga-definition.ts';
+import { SagaRegistry } from '../../definition/saga-registry.ts';
+import { CompensationRunner } from '../../engine/compensation-runner.ts';
+import { LeaseKeeper } from '../../engine/lease-keeper.ts';
+import { SagaEngine } from '../../engine/saga-engine.ts';
+import { SagaEventPublisher } from '../../engine/saga-event-publisher.ts';
+import { SagaSettings } from '../../engine/saga-settings.ts';
+import type { SagaSettingsInput } from '../../engine/saga-settings-input.ts';
+import { Sagas } from '../../engine/sagas.ts';
+import { StepCaller } from '../../engine/step-caller.ts';
+import { StepExecutor } from '../../engine/step-executor.ts';
+import type { CallInvoker } from '../../invoker/call-invoker.ts';
+import type { SagaStore } from '../../store/saga-store.ts';
+import { InMemorySagaStore } from './in-memory-saga-store.ts';
 
 /** What a `SagaEngineKit` is built with. */
 export interface SagaEngineKitOptions {

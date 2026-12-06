@@ -4,7 +4,7 @@ import {
   Wait,
   type StartedTestContainer,
 } from 'testcontainers';
-import { ValkeyTestHost } from './valkey-test-host.js';
+import { ValkeyTestHost } from './valkey-test-host.ts';
 
 /**
  * A Valkey container of its own, for a test that needs two servers that do not see each other, such as two

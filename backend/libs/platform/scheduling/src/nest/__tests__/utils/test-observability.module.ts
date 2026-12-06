@@ -2,7 +2,7 @@ import { Global, Module } from '@nestjs/common';
 import {
   FakeLogger,
   RecordingMetrics,
-} from '../../../__tests__/utils/index.js';
+} from '../../../__tests__/utils/index.ts';
 
 /** Provides the logger and metrics doubles that `SchedulingModule` injects. */
 @Global()

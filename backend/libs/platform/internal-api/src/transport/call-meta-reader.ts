@@ -1,7 +1,7 @@
-import { InternalApiError } from '../errors/internal-api-error.js';
-import { InternalApiErrorCode } from '../errors/internal-api-error-code.enum.js';
-import type { CallMeta } from './call-meta.js';
-import { InternalHeader } from './internal-header.enum.js';
+import { InternalApiError } from '../errors/internal-api-error.ts';
+import { InternalApiErrorCode } from '../errors/internal-api-error-code.enum.ts';
+import type { CallMeta } from './call-meta.ts';
+import { InternalHeader } from './internal-header.enum.ts';
 
 /** Reads from the HTTP headers of an incoming call the `CallMeta` that the server hands to the router. */
 export class CallMetaReader {

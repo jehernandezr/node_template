@@ -1,5 +1,5 @@
 import { SagaSettings } from '@platform/saga';
-import { TenantMoveErrorCode } from '../../errors/tenant-move-error-code.enum.js';
+import { TenantMoveErrorCode } from '../../errors/tenant-move-error-code.enum.ts';
 
 /** Repeats a move step the way the move saga does while it reports a pending round. */
 export class PendingRounds {

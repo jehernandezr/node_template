@@ -7,14 +7,14 @@ import {
   PlatformErrorCode,
 } from '@contracts/platform';
 import { z } from 'zod';
-import { tasksContract } from '../contract.js';
+import { tasksContract } from '../contract.ts';
 import {
   TasksErrorCode,
   TasksEvent,
   TasksCall,
   TasksRoute,
-} from '../enums/identifiers.enum.js';
-import { tasksErrorCatalog } from '../errors/tasks-error-catalog.js';
+} from '../enums/identifiers.enum.ts';
+import { tasksErrorCatalog } from '../errors/tasks-error-catalog.ts';
 
 const routes = Object.values(tasksContract.routes);
 const calls = Object.values(tasksContract.calls);

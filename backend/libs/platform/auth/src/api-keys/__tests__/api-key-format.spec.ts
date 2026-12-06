@@ -1,5 +1,5 @@
-import { ApiKeyEnvironment } from '../api-key-environment.enum.js';
-import { ApiKeyFormat } from '../api-key-format.js';
+import { ApiKeyEnvironment } from '../api-key-environment.enum.ts';
+import { ApiKeyFormat } from '../api-key-format.ts';
 
 const SECRET = 'a'.repeat(32);
 const PREFIX = 'abcdefgh';

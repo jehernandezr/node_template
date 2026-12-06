@@ -1,6 +1,6 @@
 import { Backoff, TimerScheduler } from '@platform/primitives';
-import { ResilienceGuard } from '../errors/resilience-guard.js';
-import type { ResiliencePolicyConfig } from './resilience-policy-config.js';
+import { ResilienceGuard } from '../errors/resilience-guard.ts';
+import type { ResiliencePolicyConfig } from './resilience-policy-config.ts';
 
 /** Rules that a policy must meet before being used. */
 export class PolicyConfigValidator {

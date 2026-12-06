@@ -4,9 +4,9 @@ import { InMemoryTransactionManager } from '@platform/messaging/test-utils';
 import {
   InMemoryMemberRoster,
   InMemoryUsageLedger,
-} from '../../__tests__/utils/index.js';
-import { LocalUsageFacade } from '../local-usage.facade.js';
-import { RecordUsageUseCase } from '../record-usage.use-case.js';
+} from '../../__tests__/utils/index.ts';
+import { LocalUsageFacade } from '../local-usage.facade.ts';
+import { RecordUsageUseCase } from '../record-usage.use-case.ts';
 
 const TENANT = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a01';
 

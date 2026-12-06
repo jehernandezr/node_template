@@ -1,10 +1,10 @@
-import { ContractCompatibility } from '../contract-compatibility.js';
+import { ContractCompatibility } from '../contract-compatibility.ts';
 import type {
   CommandRoute,
   ContractSnapshot,
   ContractVersions,
   TopologyQueue,
-} from '../contract-snapshot.type.js';
+} from '../contract-snapshot.type.ts';
 
 const TASK_UPDATED = 'tasks.task.updated.v1';
 const TASK_UPDATED_V2 = 'tasks.task.updated.v2';

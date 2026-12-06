@@ -5,7 +5,7 @@ import type {
   ProbeDatabase,
   ProvisionedService,
 } from '@platform/service/test-utils';
-import type { PlatformService } from './platform-service.enum.js';
+import type { PlatformService } from './platform-service.enum.ts';
 
 /** One of the five running services, with its databases and its URL. */
 export class PlatformNode {

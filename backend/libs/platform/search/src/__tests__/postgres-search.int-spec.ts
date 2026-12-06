@@ -1,12 +1,12 @@
 import { ContainerRuntime } from '@platform/kernel/test-utils';
-import { PostgresHybridSearch } from '../postgres/postgres-hybrid-search.js';
-import { PostgresTextSearch } from '../postgres/postgres-text-search.js';
-import { SearchLanguage } from '../search-language.enum.js';
+import { PostgresHybridSearch } from '../postgres/postgres-hybrid-search.ts';
+import { PostgresTextSearch } from '../postgres/postgres-text-search.ts';
+import { SearchLanguage } from '../search-language.enum.ts';
 import {
   HashingEmbeddingProvider,
   runSearchIndexContract,
   SearchTestDatabase,
-} from './utils/index.js';
+} from './utils/index.ts';
 
 new ContainerRuntime(process.env).describeIfAvailable(
   'SearchIndex adapters on PostgreSQL with pgvector',

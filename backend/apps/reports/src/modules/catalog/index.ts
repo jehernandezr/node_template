@@ -1,2 +1,2 @@
-export { ReportDefinitionRegistry } from './application/report-definition-registry.js';
-export { ReportDefinition } from './application/report-definition.js';
+export { ReportDefinitionRegistry } from './application/report-definition-registry.ts';
+export { ReportDefinition } from './application/report-definition.ts';

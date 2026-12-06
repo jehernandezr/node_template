@@ -1,5 +1,5 @@
 import type { MigrationInterface } from 'typeorm';
-import type { EntityClass } from '../metadata/entity-metadata.js';
+import type { EntityClass } from '../metadata/entity-metadata.ts';
 
 /** Class of a TypeORM migration. */
 export type MigrationClass = new () => MigrationInterface;

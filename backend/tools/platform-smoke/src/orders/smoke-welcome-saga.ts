@@ -1,5 +1,5 @@
 import { SagaDefinition, type SagaFlow } from '@platform/saga';
-import { SmokeCalls } from './smoke-calls.js';
+import { SmokeCalls } from './smoke-calls.ts';
 
 /** State of the welcome saga. `failVerify` asks for the second step to fail, to test compensation. */
 export interface SmokeWelcomeState {

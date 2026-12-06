@@ -1,8 +1,8 @@
-import { ValidationRules } from '../constants/validation.constants.js';
-import { ErrorAudience } from '../enums/error-audience.enum.js';
-import type { ProblemDetailKey } from '../enums/problem-detail-key.enum.js';
-import type { ErrorCatalogEntry } from '../types/error-catalog-entry.type.js';
-import { ContractDefinitionError } from './contract-definition-error.js';
+import { ValidationRules } from '../constants/validation.constants.ts';
+import { ErrorAudience } from '../enums/error-audience.enum.ts';
+import type { ProblemDetailKey } from '../enums/problem-detail-key.enum.ts';
+import type { ErrorCatalogEntry } from '../types/error-catalog-entry.type.ts';
+import { ContractDefinitionError } from './contract-definition-error.ts';
 
 /**
  * Format of an error code: `SERVICE.SUBMODULE.ERROR`, with at least three

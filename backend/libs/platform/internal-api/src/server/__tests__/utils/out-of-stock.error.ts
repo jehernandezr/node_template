@@ -1,5 +1,5 @@
 import { DomainError } from '@platform/kernel';
-import { ServerHarness } from './server-harness.js';
+import { ServerHarness } from './server-harness.ts';
 
 /** Business error that the test contract declares as `STOCK.RESERVE.OUT_OF_STOCK`. */
 export class OutOfStockError extends DomainError {

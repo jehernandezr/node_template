@@ -1,23 +1,23 @@
 import type { Clock } from '@platform/kernel';
 import type { FailureClassifier } from '@platform/primitives';
-import { BulkheadFullError } from '../errors/bulkhead-full.error.js';
-import { CircuitOpenError } from '../errors/circuit-open.error.js';
-import { InvalidPolicyError } from '../errors/invalid-policy.error.js';
-import { ResilienceTimeoutError } from '../errors/resilience-timeout.error.js';
-import { TimeoutScope } from '../errors/timeout-scope.enum.js';
-import { UnknownPolicyError } from '../errors/unknown-policy.error.js';
-import { Bulkhead } from '../execution/bulkhead.js';
-import { ConsecutiveCircuitBreaker } from '../execution/consecutive-circuit-breaker.js';
-import { ErrorEventDetail } from '../events/error-event-detail.js';
-import type { ResilienceEventBus } from '../events/resilience-event-bus.js';
-import { ResilienceEventKind } from '../events/resilience-event-kind.enum.js';
-import type { ResilienceEventDetail } from '../events/resilience-event.js';
-import { DefaultPolicies } from './default-policies.js';
-import type { DependencyEntry } from './dependency-entry.js';
-import { PolicyConfigValidator } from './policy-config-validator.js';
-import { PolicyName } from './policy-name.js';
-import type { ResilienceOverrides } from './resilience-overrides.js';
-import type { ResiliencePolicyConfig } from './resilience-policy-config.js';
+import { BulkheadFullError } from '../errors/bulkhead-full.error.ts';
+import { CircuitOpenError } from '../errors/circuit-open.error.ts';
+import { InvalidPolicyError } from '../errors/invalid-policy.error.ts';
+import { ResilienceTimeoutError } from '../errors/resilience-timeout.error.ts';
+import { TimeoutScope } from '../errors/timeout-scope.enum.ts';
+import { UnknownPolicyError } from '../errors/unknown-policy.error.ts';
+import { Bulkhead } from '../execution/bulkhead.ts';
+import { ConsecutiveCircuitBreaker } from '../execution/consecutive-circuit-breaker.ts';
+import { ErrorEventDetail } from '../events/error-event-detail.ts';
+import type { ResilienceEventBus } from '../events/resilience-event-bus.ts';
+import { ResilienceEventKind } from '../events/resilience-event-kind.enum.ts';
+import type { ResilienceEventDetail } from '../events/resilience-event.ts';
+import { DefaultPolicies } from './default-policies.ts';
+import type { DependencyEntry } from './dependency-entry.ts';
+import { PolicyConfigValidator } from './policy-config-validator.ts';
+import { PolicyName } from './policy-name.ts';
+import type { ResilienceOverrides } from './resilience-overrides.ts';
+import type { ResiliencePolicyConfig } from './resilience-policy-config.ts';
 
 /**
  * Stores the policies by name, with their overrides merged, and the breakers and

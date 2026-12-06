@@ -1,5 +1,5 @@
 import { defineErrorCatalog, ErrorSpecs } from '@contracts/platform';
-import { ServiceErrorCode } from './service-error-code.enum.js';
+import { ServiceErrorCode } from './service-error-code.enum.ts';
 
 /** Catalog of the `@platform/service` codes; none of them reaches the client. */
 export const serviceErrorCatalog = defineErrorCatalog(ServiceErrorCode, {

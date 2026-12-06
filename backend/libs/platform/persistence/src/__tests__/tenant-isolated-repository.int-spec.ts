@@ -1,12 +1,12 @@
 import { ContainerRuntime } from '@platform/kernel/test-utils';
 import type { EntityManager } from 'typeorm';
-import { PersistenceErrorCode } from '../errors/persistence-error-code.enum.js';
-import { PersistenceFeature } from '../persistence-feature.js';
-import type { RepositoryKit } from '../repository-kit.js';
-import { TenantIsolatedRepository } from '../tenant-isolated-repository.js';
-import { ProbeDatabaseSets } from './utils/probe-database-sets.js';
-import { ProbeEntity } from './utils/probe.entity.js';
-import { ShardedTestDatabase } from './utils/sharded-test-database.js';
+import { PersistenceErrorCode } from '../errors/persistence-error-code.enum.ts';
+import { PersistenceFeature } from '../persistence-feature.ts';
+import type { RepositoryKit } from '../repository-kit.ts';
+import { TenantIsolatedRepository } from '../tenant-isolated-repository.ts';
+import { ProbeDatabaseSets } from './utils/probe-database-sets.ts';
+import { ProbeEntity } from './utils/probe.entity.ts';
+import { ShardedTestDatabase } from './utils/sharded-test-database.ts';
 
 jest.setTimeout(180_000);
 

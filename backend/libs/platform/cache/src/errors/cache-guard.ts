@@ -1,5 +1,5 @@
 import { Guard } from '@platform/kernel';
-import { CacheInvalidArgumentError } from './cache-invalid-argument.error.js';
+import { CacheInvalidArgumentError } from './cache-invalid-argument.error.ts';
 
 /** Argument validations of `@platform/cache`. */
 export class CacheGuard {

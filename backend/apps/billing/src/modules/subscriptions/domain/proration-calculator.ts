@@ -1,4 +1,4 @@
-import type { BillingPeriod } from './billing-period.js';
+import type { BillingPeriod } from './billing-period.ts';
 
 /**
  * Adjustment for a plan change in the middle of a period: the price difference for the fraction of the period that

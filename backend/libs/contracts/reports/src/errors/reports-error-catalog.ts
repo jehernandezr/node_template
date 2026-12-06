@@ -1,5 +1,5 @@
 import { defineErrorCatalog, ErrorSpecs } from '@contracts/platform';
-import { ReportsErrorCode as C } from '../enums/identifiers.enum.js';
+import { ReportsErrorCode as C } from '../enums/identifiers.enum.ts';
 
 const pub = ErrorSpecs.pub;
 const internal = ErrorSpecs.internal;

@@ -1,4 +1,4 @@
-import { ExportPaths } from '../export-paths.js';
+import { ExportPaths } from '../export-paths.ts';
 
 describe('ExportPaths', () => {
   const paths = new ExportPaths('/backend');

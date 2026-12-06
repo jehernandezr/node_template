@@ -1,5 +1,5 @@
-import { ShardingError } from './sharding-error.js';
-import { ShardingErrorCode } from './sharding-error-code.enum.js';
+import { ShardingError } from './sharding-error.ts';
+import { ShardingErrorCode } from './sharding-error-code.enum.ts';
 
 /** The tenant placement is in a region this process does not serve. */
 export class WrongRegionError extends ShardingError {

@@ -1,4 +1,4 @@
-import { RandomSource } from '../../random/random-source.js';
+import { RandomSource } from '../../random/random-source.ts';
 
 /**
  * Deterministic random source for tests. `next` cycles through the given values

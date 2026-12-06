@@ -2,12 +2,12 @@ import { Injectable } from '@nestjs/common';
 import { IdGenerator } from '@platform/kernel';
 import { RepositoryKit, UserShardRepository } from '@platform/persistence';
 import { IsNull, MoreThanOrEqual } from 'typeorm';
-import { MfaFactorRepository } from '../ports/mfa-factor-repository.js';
-import { MfaRecoveryStatus, type MfaRecovery } from '../domain/mfa-recovery.js';
-import type { TotpFactor } from '../domain/totp-factor.js';
-import { MfaRecoveryEntity } from './entities/mfa-recovery.entity.js';
-import { RecoveryCodeEntity } from './entities/recovery-code.entity.js';
-import { TotpFactorEntity } from './entities/totp-factor.entity.js';
+import { MfaFactorRepository } from '../ports/mfa-factor-repository.ts';
+import { MfaRecoveryStatus, type MfaRecovery } from '../domain/mfa-recovery.ts';
+import type { TotpFactor } from '../domain/totp-factor.ts';
+import { MfaRecoveryEntity } from './entities/mfa-recovery.entity.ts';
+import { RecoveryCodeEntity } from './entities/recovery-code.entity.ts';
+import { TotpFactorEntity } from './entities/totp-factor.entity.ts';
 
 /** `MfaFactorRepository` over the factor tables of the user shard. */
 @Injectable()

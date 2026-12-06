@@ -1,4 +1,4 @@
-import type { Plan } from '../domain/plan.js';
+import type { Plan } from '../domain/plan.ts';
 
 /** Lists the plans on offer and resolves a plan by id or code for subscriptions and invoices. */
 export abstract class PlansFacade {

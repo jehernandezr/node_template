@@ -1,6 +1,6 @@
 import { FixedClock } from '@platform/kernel/test-utils';
-import { runCachePortContract } from './utils/index.js';
-import { FakeCachePort } from './utils/fake-cache-port.js';
+import { runCachePortContract } from './utils/index.ts';
+import { FakeCachePort } from './utils/fake-cache-port.ts';
 
 runCachePortContract('FakeCachePort', (clock) => ({
   cache: new FakeCachePort(clock),

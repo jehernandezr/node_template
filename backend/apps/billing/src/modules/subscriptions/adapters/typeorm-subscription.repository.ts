@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { RepositoryKit, TenantIsolatedRepository } from '@platform/persistence';
-import { SubscriptionRepository } from '../ports/subscription.repository.js';
-import type { Subscription } from '../domain/subscription.js';
-import { SubscriptionEntity } from './entities/subscription.entity.js';
-import { SubscriptionMapper } from './subscription.mapper.js';
+import { SubscriptionRepository } from '../ports/subscription.repository.ts';
+import type { Subscription } from '../domain/subscription.ts';
+import { SubscriptionEntity } from './entities/subscription.entity.ts';
+import { SubscriptionMapper } from './subscription.mapper.ts';
 
 /** `SubscriptionRepository` over `subscriptions` of the tenant shard. */
 @Injectable()

@@ -1,6 +1,6 @@
 import type { z } from 'zod';
 import type { ServiceContract } from '@contracts/platform';
-import { ExportError } from './export-error.js';
+import { ExportError } from './export-error.ts';
 
 export interface SchemaOwner {
   readonly service: string;

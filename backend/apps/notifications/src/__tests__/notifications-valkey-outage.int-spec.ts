@@ -8,7 +8,7 @@ import { PollUntil, ValkeyOutage } from '@platform/adapters-valkey/test-utils';
 import { HealthState } from '@platform/kernel';
 import { ContainerRuntime } from '@platform/kernel/test-utils';
 import { CallOutcomeKind } from '@platform/primitives';
-import { NotificationsTestApp } from './utils/index.js';
+import { NotificationsTestApp } from './utils/index.ts';
 
 const STREAM = '/v1/notifications/stream';
 const CARLA = {

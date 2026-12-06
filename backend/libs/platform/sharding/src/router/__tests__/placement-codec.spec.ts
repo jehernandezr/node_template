@@ -1,8 +1,8 @@
-import type { TenantPlacement } from '../../model/tenant-placement.js';
-import { PlacementBuilder, TestTenants } from '../../__tests__/utils/index.js';
-import { PlacementCodec } from '../placement-codec.js';
-import { SharedRecordKind } from '../shared-record-kind.enum.js';
-import type { SharedRecord } from '../shared-record.js';
+import type { TenantPlacement } from '../../model/tenant-placement.ts';
+import { PlacementBuilder, TestTenants } from '../../__tests__/utils/index.ts';
+import { PlacementCodec } from '../placement-codec.ts';
+import { SharedRecordKind } from '../shared-record-kind.enum.ts';
+import type { SharedRecord } from '../shared-record.ts';
 
 const VALID_PLACEMENT = {
   tenantId: TestTenants.One,

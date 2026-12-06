@@ -1,7 +1,7 @@
-import './instrumentation.js';
-import { telemetry } from './instrumentation.js';
+import './instrumentation.ts';
+import { telemetry } from './instrumentation.ts';
 import { ServiceBootstrap } from '@platform/service/nest';
-import { notificationsService } from '../notifications.service.js';
+import { notificationsService } from '../notifications.service.ts';
 
 await ServiceBootstrap.worker(notificationsService, {
   env: process.env,

@@ -1,1 +1,1 @@
-export * from './reports.constants.js';
+export * from './reports.constants.ts';

@@ -1,7 +1,7 @@
-import { SagaDefinition } from '../../../definition/saga-definition.js';
-import type { SagaFlow } from '../../../definition/saga-flow.js';
-import { LOOSE_A } from './sample-calls.js';
-import type { SampleState } from './sample-state.js';
+import { SagaDefinition } from '../../../definition/saga-definition.ts';
+import type { SagaFlow } from '../../../definition/saga-flow.ts';
+import { LOOSE_A } from './sample-calls.ts';
+import type { SampleState } from './sample-state.ts';
 
 /** A step whose input has a cycle: it is not JSON. */
 export class CyclicInputSaga extends SagaDefinition<SampleState> {

@@ -1,4 +1,4 @@
-import type { ShardKey } from './model/shard-key.enum.js';
+import type { ShardKey } from './model/shard-key.enum.ts';
 
 /** Routing input of `ShardRouter.resolve`, without the access intent. */
 export interface RoutingKey {

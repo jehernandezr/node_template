@@ -4,16 +4,16 @@ import {
   validateContract,
 } from '@contracts/platform';
 import { IdentityEvent, PlanFeature } from '@contracts/identity';
-import { billingContract } from '../contract.js';
+import { billingContract } from '../contract.ts';
 import {
   BillingEvent,
   BillingQueue,
   BillingTopic,
-} from '../enums/identifiers.enum.js';
-import { UsageMetric } from '../enums/billing.enum.js';
-import { BillingEventsTopic } from '../events/billing.topics.js';
-import { RecordUsageCommand } from '../events/billing.commands.js';
-import { IdentityEventsQueue, UsageQueue } from '../events/billing.queues.js';
+} from '../enums/identifiers.enum.ts';
+import { UsageMetric } from '../enums/billing.enum.ts';
+import { BillingEventsTopic } from '../events/billing.topics.ts';
+import { RecordUsageCommand } from '../events/billing.commands.ts';
+import { IdentityEventsQueue, UsageQueue } from '../events/billing.queues.ts';
 import {
   Ids,
   Invoice,
@@ -22,7 +22,7 @@ import {
   Price,
   UsageRecord,
   UuidV4,
-} from './utils/fixtures.js';
+} from './utils/fixtures.ts';
 
 const payloads = {
   [BillingEvent.SubscriptionChanged]: {

@@ -1,13 +1,13 @@
 import { IdentityErrorCode, IdentityRoute } from '@contracts/identity';
 import { ContainerRuntime } from '@platform/kernel/test-utils';
 import type { HttpTestClient } from '@platform/http/test-utils';
-import { IdentityTestApp } from './utils/index.js';
+import { IdentityTestApp } from './utils/index.ts';
 import {
   AccessTokenClaimsReader,
   IdentityJourney,
   SoftwareAuthenticator,
   type SessionTokensBody,
-} from './utils/index.js';
+} from './utils/index.ts';
 
 const runtime = new ContainerRuntime(process.env);
 

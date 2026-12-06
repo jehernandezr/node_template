@@ -5,8 +5,8 @@ import {
   RehearsalShard,
   TenantMoveRehearsal,
 } from '@platform/tenant-move/test-utils';
-import { identityService } from '../identity.service.js';
-import { TenantMovesModule } from '../modules/tenant-moves/tenant-moves.module.js';
+import { identityService } from '../identity.service.ts';
+import { TenantMovesModule } from '../modules/tenant-moves/tenant-moves.module.ts';
 
 const runtime = new ContainerRuntime(process.env);
 

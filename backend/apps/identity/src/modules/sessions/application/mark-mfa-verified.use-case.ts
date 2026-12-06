@@ -5,10 +5,10 @@ import {
   SessionTokens,
 } from '@contracts/identity';
 import { TransactionManager } from '@platform/kernel';
-import { IdentityError } from '../../../shared/errors/identity.error.js';
-import { SessionRef } from '../domain/session-ref.js';
-import { SessionRepository } from '../ports/session.repository.js';
-import { SessionTokenIssuer } from './session-token-issuer.js';
+import { IdentityError } from '../../../shared/errors/identity.error.ts';
+import { SessionRef } from '../domain/session-ref.ts';
+import { SessionRepository } from '../ports/session.repository.ts';
+import { SessionTokenIssuer } from './session-token-issuer.ts';
 
 /** Raises the session's last MFA (step-up) and issues a new access token; the session token does not change. */
 @Injectable()

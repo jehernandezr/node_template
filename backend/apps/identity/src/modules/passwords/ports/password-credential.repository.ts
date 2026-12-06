@@ -1,5 +1,5 @@
 import type { UserRef } from '@contracts/platform';
-import type { PasswordCredential } from '../domain/password-credential.js';
+import type { PasswordCredential } from '../domain/password-credential.ts';
 
 /** Passwords in the user's shard. */
 export abstract class PasswordCredentialRepository {

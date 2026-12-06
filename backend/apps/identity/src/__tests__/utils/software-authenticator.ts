@@ -5,7 +5,7 @@ import {
   sign,
   type KeyObject,
 } from 'node:crypto';
-import { CborWriter } from './cbor-writer.js';
+import { CborWriter } from './cbor-writer.ts';
 
 /** The options identity delivers in `optionsJson`. */
 interface WebAuthnOptions {

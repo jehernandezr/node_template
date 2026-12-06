@@ -1,11 +1,11 @@
 import { Module } from '@nestjs/common';
 import { PersistenceModule } from '@platform/persistence/nest';
-import { IdentitySagas } from './application/identity-sagas.js';
-import { SagaDirectory } from './ports/saga-directory.js';
-import { SagaDirectoryEntity } from './adapters/entities/saga-directory.entity.js';
-import { TypeOrmSagaDirectory } from './adapters/typeorm-saga-directory.js';
-import { SagasController } from './handlers/sagas.controller.js';
-import { sagasCatalogMigrations } from './adapters/migrations/index.js';
+import { IdentitySagas } from './application/identity-sagas.ts';
+import { SagaDirectory } from './ports/saga-directory.ts';
+import { SagaDirectoryEntity } from './adapters/entities/saga-directory.entity.ts';
+import { TypeOrmSagaDirectory } from './adapters/typeorm-saga-directory.ts';
+import { SagasController } from './handlers/sagas.controller.ts';
+import { sagasCatalogMigrations } from './adapters/migrations/index.ts';
 
 /** Starting and querying identity's sagas. */
 @Module({

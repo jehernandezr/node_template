@@ -1,4 +1,4 @@
-import { SuiteApi } from './suite-api.js';
+import { SuiteApi } from './suite-api.ts';
 
 /** Registers suites and tests with the Jest globals of the file that uses it. */
 export class JestSuiteApi extends SuiteApi {

@@ -1,8 +1,8 @@
 import { FailureClassifier } from '@platform/primitives';
 import { ResilienceRegistryFactory } from '@platform/resilience';
 import { SystemClock, SystemRandomSource } from '@platform/kernel';
-import { CallMetadata } from '../../contract/call-metadata.js';
-import { ExternalApiPolicy } from '../external-api-policy.js';
+import { CallMetadata } from '../../contract/call-metadata.ts';
+import { ExternalApiPolicy } from '../external-api-policy.ts';
 
 describe('ExternalApiPolicy', () => {
   it('is named external-api', () => {

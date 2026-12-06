@@ -1,11 +1,11 @@
 import { JobScheduleKind } from '@platform/kernel';
 import { FixedClock, FixedRandomSource } from '@platform/kernel/test-utils';
-import { SagaSettings } from '../../engine/saga-settings.js';
-import { SagaStatus } from '../../model/saga-status.enum.js';
-import { InMemorySagaStore } from '../../__tests__/utils/in-memory-saga-store.js';
-import { SagaInstanceBuilder } from '../../__tests__/utils/saga-instance-builder.js';
-import { SagaJob } from '../saga-job.enum.js';
-import { SagaRetentionJob } from '../saga-retention-job.js';
+import { SagaSettings } from '../../engine/saga-settings.ts';
+import { SagaStatus } from '../../model/saga-status.enum.ts';
+import { InMemorySagaStore } from '../../__tests__/utils/in-memory-saga-store.ts';
+import { SagaInstanceBuilder } from '../../__tests__/utils/saga-instance-builder.ts';
+import { SagaJob } from '../saga-job.enum.ts';
+import { SagaRetentionJob } from '../saga-retention-job.ts';
 
 const NOW = SagaInstanceBuilder.NOW;
 const RETENTION_MS = 60_000;

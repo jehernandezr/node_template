@@ -1,10 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import { IdentitySaga, type AccountDeletionStarted } from '@contracts/identity';
 import { IdGenerator } from '@platform/kernel';
-import type { UserRef } from '../../../shared/types/user-ref.type.js';
-import { AccessFacade } from '../../access/index.js';
-import { IdentitySagas } from '../../sagas/index.js';
-import { DeleteAccountSaga } from './sagas/delete-account/delete-account.saga.js';
+import type { UserRef } from '../../../shared/types/user-ref.type.ts';
+import { AccessFacade } from '../../access/index.ts';
+import { IdentitySagas } from '../../sagas/index.ts';
+import { DeleteAccountSaga } from './sagas/delete-account/delete-account.saga.ts';
 
 /**
  * `POST /v1/me/deletion`: starts `DeleteAccount` for the user, in the shard of their home tenant. There is no

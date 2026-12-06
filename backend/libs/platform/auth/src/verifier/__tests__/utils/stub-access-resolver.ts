@@ -1,5 +1,5 @@
-import type { AccessGrant } from '../../../access/access-grant.js';
-import { AccessResolver } from '../../../access/access-resolver.js';
+import type { AccessGrant } from '../../../access/access-grant.ts';
+import { AccessResolver } from '../../../access/access-resolver.ts';
 
 /** Test grant resolver: returns `grant` or throws `failure` if set. */
 export class StubAccessResolver extends AccessResolver {

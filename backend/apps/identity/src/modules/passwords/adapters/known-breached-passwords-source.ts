@@ -3,12 +3,12 @@ import {
   BloomRebuildSourceProvider,
   type BloomRebuildSource,
 } from '@platform/bloom';
-import { IdentityDefaults } from '../../../shared/constants/identity-defaults.constants.js';
+import { IdentityDefaults } from '../../../shared/constants/identity-defaults.constants.ts';
 import {
   COMMON_PASSWORD_SUFFIXES,
   COMMON_PASSWORD_WORDS,
   KNOWN_BREACHED_PASSWORDS,
-} from './known-breached-passwords.js';
+} from './known-breached-passwords.ts';
 
 /**
  * Source of truth of the breached passwords Bloom: the bootstrap list and each common word with its

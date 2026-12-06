@@ -4,7 +4,7 @@ import type {
   ServiceAccountActor,
   SystemActor,
   UserActor,
-} from './actor.js';
+} from './actor.ts';
 
 /** Type narrowing of the `Actor` by its `kind`. */
 export class ActorGuards {

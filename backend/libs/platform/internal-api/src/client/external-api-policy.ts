@@ -1,5 +1,5 @@
 import { PolicyName, type ResiliencePolicyConfig } from '@platform/resilience';
-import { CallMetadata } from '../contract/call-metadata.js';
+import { CallMetadata } from '../contract/call-metadata.ts';
 
 /**
  * Resilience policy for outgoing service-to-service calls. The

@@ -1,10 +1,10 @@
 import { Currency } from '@contracts/billing';
-import { FakePaymentOutcome } from '../../../../shared/enums/fake-payment-outcome.enum.js';
-import { PaymentProviderKind } from '../../../../shared/enums/payment-provider-kind.enum.js';
-import { PaymentStatus } from '../../domain/payment-status.enum.js';
-import { FakePaymentProvider } from '../fake-payment-provider.js';
-import { NonePaymentProvider } from '../none-payment-provider.js';
-import { PaymentProviderSelector } from '../payment-provider-selector.js';
+import { FakePaymentOutcome } from '../../../../shared/enums/fake-payment-outcome.enum.ts';
+import { PaymentProviderKind } from '../../../../shared/enums/payment-provider-kind.enum.ts';
+import { PaymentStatus } from '../../domain/payment-status.enum.ts';
+import { FakePaymentProvider } from '../fake-payment-provider.ts';
+import { NonePaymentProvider } from '../none-payment-provider.ts';
+import { PaymentProviderSelector } from '../payment-provider-selector.ts';
 
 const settingsWith = (outcome: FakePaymentOutcome) => ({
   BILLING_PAYMENT_PROVIDER: PaymentProviderKind.Fake,

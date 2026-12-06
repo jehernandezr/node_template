@@ -9,7 +9,7 @@ import {
   SilentLogger,
 } from '@platform/messaging/test-utils';
 import { TenantTestContext } from '@platform/persistence/test-utils';
-import { ReportsDefaults } from '../../../../shared/constants/reports-defaults.constants.js';
+import { ReportsDefaults } from '../../../../shared/constants/reports-defaults.constants.ts';
 import {
   InMemoryBackfillProgress,
   InMemoryFinanceProjection,
@@ -17,10 +17,10 @@ import {
   ListedTenants,
   PagedInvoiceHistory,
   PagedTaskHistory,
-} from '../../__tests__/utils/index.js';
-import { BackfillProjectionsUseCase } from '../backfill-projections.use-case.js';
-import { ProjectFinanceEventsUseCase } from '../project-finance-events.use-case.js';
-import { ProjectTaskEventsUseCase } from '../project-task-events.use-case.js';
+} from '../../__tests__/utils/index.ts';
+import { BackfillProjectionsUseCase } from '../backfill-projections.use-case.ts';
+import { ProjectFinanceEventsUseCase } from '../project-finance-events.use-case.ts';
+import { ProjectTaskEventsUseCase } from '../project-task-events.use-case.ts';
 
 const ACME = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a01';
 const GLOBEX = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a02';

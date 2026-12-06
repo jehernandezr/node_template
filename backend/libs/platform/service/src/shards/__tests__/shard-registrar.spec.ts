@@ -2,8 +2,8 @@ import { ShardRegistrationOutcome } from '@platform/sharding';
 import {
   InMemoryShardRegistry,
   RecordingLogger,
-} from '../../__tests__/utils/index.js';
-import { ShardRegistrar } from '../shard-registrar.js';
+} from '../../__tests__/utils/index.ts';
+import { ShardRegistrar } from '../shard-registrar.ts';
 
 describe('ShardRegistrar', () => {
   const declared = { svc_shard_1: 'main', svc_shard_0: 'main' };

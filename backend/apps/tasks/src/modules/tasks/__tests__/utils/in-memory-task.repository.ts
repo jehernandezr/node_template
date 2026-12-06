@@ -1,10 +1,10 @@
 import type { RequestContextStore } from '@platform/observability';
 import { OptimisticLockError } from '@platform/persistence';
-import type { TaskChangesRequest } from '../../domain/task-changes-request.js';
-import type { TaskPageRequest } from '../../domain/task-page-request.js';
-import { TaskRepository } from '../../ports/task.repository.js';
-import { Task } from '../../domain/task.js';
-import type { TaskState } from '../../domain/task-state.js';
+import type { TaskChangesRequest } from '../../domain/task-changes-request.ts';
+import type { TaskPageRequest } from '../../domain/task-page-request.ts';
+import { TaskRepository } from '../../ports/task.repository.ts';
+import { Task } from '../../domain/task.ts';
+import type { TaskState } from '../../domain/task-state.ts';
 
 /** In-memory tasks separated by the request context tenant, as the repository bases route them, with optimistic versioning like the database. */
 export class InMemoryTaskRepository extends TaskRepository {

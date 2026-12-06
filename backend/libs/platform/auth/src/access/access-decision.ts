@@ -1,4 +1,4 @@
-import type { AccessOutcome } from './access-outcome.enum.js';
+import type { AccessOutcome } from './access-outcome.enum.ts';
 
 /** Decision of the access evaluator. `Forbidden`, `FeatureNotIncluded` and `StepUpRequired` state what was missing, without user data. */
 export type AccessDecision =

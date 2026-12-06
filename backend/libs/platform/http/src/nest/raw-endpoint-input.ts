@@ -1,6 +1,6 @@
 import type { RouteDefinition } from '@contracts/platform';
-import type { EndpointOptions } from '../endpoint-options.js';
-import type { HttpExchange } from '../http-exchange.js';
+import type { EndpointOptions } from '../endpoint-options.ts';
+import type { HttpExchange } from '../http-exchange.ts';
 
 /**
  * What `@Input()` delivers to `ContractInputPipe`: the raw parts of the request and the route that

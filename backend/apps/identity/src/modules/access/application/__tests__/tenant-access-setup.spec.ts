@@ -2,13 +2,13 @@ import { IdentityErrorCode, TenantRole } from '@contracts/identity';
 import { InMemoryAuthState } from '@platform/auth/test-utils';
 import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { InMemoryTransactionManager } from '@platform/messaging/test-utils';
-import { RecordingMessageBus } from '../../../../__tests__/utils/index.js';
+import { RecordingMessageBus } from '../../../../__tests__/utils/index.ts';
 import {
   InMemoryTenantAccessRepository,
   InMemoryUserAccessRepository,
-} from '../../__tests__/utils/index.js';
-import { AccessVersionPublisher } from '../access-version-publisher.js';
-import { TenantAccessSetup } from '../tenant-access-setup.js';
+} from '../../__tests__/utils/index.ts';
+import { AccessVersionPublisher } from '../access-version-publisher.ts';
+import { TenantAccessSetup } from '../tenant-access-setup.ts';
 
 const TENANT = '01930000-0000-7000-8000-0000000000aa';
 const ANA = { userId: 'user-ana', homeTenantId: TENANT };

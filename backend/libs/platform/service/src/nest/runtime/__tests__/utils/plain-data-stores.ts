@@ -4,9 +4,9 @@ import {
   type ConfigEnv,
   type ConfigSection,
 } from '@platform/config';
-import { PlatformRuntimeModule } from '../../platform-runtime.module.js';
-import { DeployedServiceHost } from './deployed-service-host.js';
-import type { ServiceDefinition } from '../../../../service-definition.js';
+import { PlatformRuntimeModule } from '../../platform-runtime.module.ts';
+import { DeployedServiceHost } from './deployed-service-host.ts';
+import type { ServiceDefinition } from '../../../../service-definition.ts';
 
 /** `AppConfig` that only records which sections a module asks for. */
 class SectionRecorder extends AppConfig {

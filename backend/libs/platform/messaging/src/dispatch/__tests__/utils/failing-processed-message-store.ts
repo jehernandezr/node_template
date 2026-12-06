@@ -1,6 +1,6 @@
 import { type Clock, SystemClock, ClaimRequest } from '@platform/kernel';
-import { InMemoryProcessedMessageStore } from '../../../__tests__/utils/in-memory-processed-message-store.js';
-import { StoreOperation } from './store-operation.enum.js';
+import { InMemoryProcessedMessageStore } from '../../../__tests__/utils/in-memory-processed-message-store.ts';
+import { StoreOperation } from './store-operation.enum.ts';
 
 /**
  * Store that throws `error` on the given operation, the given number of times. The

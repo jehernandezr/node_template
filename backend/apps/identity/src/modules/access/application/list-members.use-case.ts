@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import type { MemberPage } from '@contracts/identity';
 import { Pagination, type PageQuery } from '@contracts/platform';
-import { UsersFacade } from '../../users/index.js';
-import { TenantAccessRepository } from '../ports/tenant-access.repository.js';
-import type { Membership } from '../domain/membership.js';
+import { UsersFacade } from '../../users/index.ts';
+import { TenantAccessRepository } from '../ports/tenant-access.repository.ts';
+import type { Membership } from '../domain/membership.ts';
 
 /**
  * Pages through the members of a tenant with their profile, in ascending user id. The cursor is the last

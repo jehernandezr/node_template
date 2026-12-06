@@ -5,21 +5,21 @@ import {
   PageQuerySchema,
   PlatformErrorCode,
 } from '@contracts/platform';
-import { MfaRules } from '../constants/identity.constants.js';
-import { Permission } from '../enums/access.enum.js';
+import { MfaRules } from '../constants/identity.constants.ts';
+import { Permission } from '../enums/access.enum.ts';
 import {
   BillingReference,
   IdentityErrorCode,
   IdentityRoute,
-} from '../enums/identifiers.enum.js';
+} from '../enums/identifiers.enum.ts';
 import {
   AcceptInvitationRequestSchema,
   InvitationPageSchema,
   InvitationSummarySchema,
   InviteUserRequestSchema,
   RevokeInvitationRequestSchema,
-} from '../schemas/invitation.schema.js';
-import { SessionGuardErrors } from './session-guard.errors.js';
+} from '../schemas/invitation.schema.ts';
+import { SessionGuardErrors } from './session-guard.errors.ts';
 
 /** `POST /v1/tenant/invitations`: invites an email to join the tenant. Requires a recent MFA. */
 export const InviteUserRoute = defineRoute({

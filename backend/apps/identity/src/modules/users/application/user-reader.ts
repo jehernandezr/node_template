@@ -1,14 +1,14 @@
 import { Injectable } from '@nestjs/common';
 import { IdentityErrorCode } from '@contracts/identity';
-import { IdentityError } from '../../../shared/errors/identity.error.js';
-import { normalizeEmail } from '../../../shared/utils/email-normalization.js';
-import type { UserRef } from '../../../shared/types/user-ref.type.js';
-import { EmailFingerprinter } from '../ports/email-fingerprinter.js';
-import { LookupStatus } from '../domain/lookup-status.enum.js';
-import { UserDirectory } from '../ports/user-directory.js';
-import type { UserSnapshot } from '../domain/user-snapshot.js';
-import type { UserState } from '../domain/user.js';
-import { UserRepository } from '../ports/user.repository.js';
+import { IdentityError } from '../../../shared/errors/identity.error.ts';
+import { normalizeEmail } from '../../../shared/utils/email-normalization.ts';
+import type { UserRef } from '../../../shared/types/user-ref.type.ts';
+import { EmailFingerprinter } from '../ports/email-fingerprinter.ts';
+import { LookupStatus } from '../domain/lookup-status.enum.ts';
+import { UserDirectory } from '../ports/user-directory.ts';
+import type { UserSnapshot } from '../domain/user-snapshot.ts';
+import type { UserState } from '../domain/user.ts';
+import { UserRepository } from '../ports/user.repository.ts';
 
 /** User reads: by email from the catalog and by reference from their shard. */
 @Injectable()

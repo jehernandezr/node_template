@@ -1,6 +1,6 @@
 import { FailureClassifier } from '@platform/primitives';
-import { CircuitOpenError } from '../circuit-open.error.js';
-import { ResilienceErrorCode } from '../resilience-error-code.enum.js';
+import { CircuitOpenError } from '../circuit-open.error.ts';
+import { ResilienceErrorCode } from '../resilience-error-code.enum.ts';
 
 describe('CircuitOpenError', () => {
   it('reports a transient, retryable open circuit with its details', () => {

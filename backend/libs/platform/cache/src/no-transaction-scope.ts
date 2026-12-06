@@ -1,5 +1,5 @@
 import type { TransactionHook } from '@platform/kernel';
-import type { CacheTransactions } from './cache-aside-options.js';
+import type { CacheTransactions } from './cache-aside-options.ts';
 
 /** Scope without a transaction: the cache is always active. Used when the application has no transaction manager. */
 export class NoTransactionScope implements CacheTransactions {

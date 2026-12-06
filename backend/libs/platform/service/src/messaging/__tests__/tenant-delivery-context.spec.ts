@@ -6,7 +6,7 @@ import {
   Tracing,
 } from '@platform/observability';
 import { TestTenants } from '@platform/sharding/test-utils';
-import { TenantDeliveryContext } from '../tenant-delivery-context.js';
+import { TenantDeliveryContext } from '../tenant-delivery-context.ts';
 
 class DeliveryHarness {
   readonly context = new RequestContextStore(new Tracing(new Redactor()));

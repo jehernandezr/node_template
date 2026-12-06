@@ -1,6 +1,6 @@
 import { ErrorCode } from '@platform/kernel';
-import { configErrorCatalog } from '../config-error-catalog.js';
-import { ConfigErrorCode } from '../config-error-code.enum.js';
+import { configErrorCatalog } from '../config-error-catalog.ts';
+import { ConfigErrorCode } from '../config-error-code.enum.ts';
 
 describe('configErrorCatalog', () => {
   it.each(Object.values(ConfigErrorCode))(

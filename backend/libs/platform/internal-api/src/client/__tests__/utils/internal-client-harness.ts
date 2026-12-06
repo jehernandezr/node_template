@@ -7,15 +7,15 @@ import {
   TraceContextRestorer,
 } from '@platform/observability';
 import { CallOutcomeFactory, FailureClassifier } from '@platform/primitives';
-import { ContractRegistry } from '../../../contract/contract-registry.js';
-import { PayloadLimit } from '../../../contract/payload-limit.js';
-import { CallResolver } from '../../../contract/call-resolver.js';
-import { CallErrorTranslator } from '../../call-error-translator.js';
-import { ClientOutcomeChecker } from '../../client-outcome-checker.js';
-import { ExternalApiPolicy } from '../../external-api-policy.js';
-import { InternalClient } from '../../internal-client.js';
-import { CallPolicyResolver } from '../../call-policy-resolver.js';
-import { ScriptedTransport } from './scripted-transport.js';
+import { ContractRegistry } from '../../../contract/contract-registry.ts';
+import { PayloadLimit } from '../../../contract/payload-limit.ts';
+import { CallResolver } from '../../../contract/call-resolver.ts';
+import { CallErrorTranslator } from '../../call-error-translator.ts';
+import { ClientOutcomeChecker } from '../../client-outcome-checker.ts';
+import { ExternalApiPolicy } from '../../external-api-policy.ts';
+import { InternalClient } from '../../internal-client.ts';
+import { CallPolicyResolver } from '../../call-policy-resolver.ts';
+import { ScriptedTransport } from './scripted-transport.ts';
 
 /**
  * Client with its real collaborators and a scripted transport. Each test

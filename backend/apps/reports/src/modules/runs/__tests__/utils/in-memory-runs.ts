@@ -1,8 +1,8 @@
 import {
   ReportRunRepository,
   type ReportRunPageRequest,
-} from '../../ports/report-run.repository.js';
-import { ReportRun } from '../../domain/report-run.js';
+} from '../../ports/report-run.repository.ts';
+import { ReportRun } from '../../domain/report-run.ts';
 
 /**
  * Runs of one tenant kept in memory as snapshots. Each write raises the version, as the database does, and a run can be

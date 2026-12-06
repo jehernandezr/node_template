@@ -1,9 +1,9 @@
 import { FixedClock } from '@platform/kernel/test-utils';
 import { DirectoryWriteResult, TenantStatus } from '@platform/sharding';
 import { PlacementBuilder, TestTenants } from '@platform/sharding/test-utils';
-import { TypeOrmDirectoryStore } from '../stores/typeorm-directory-store.js';
-import { LaggingCatalogEntityManagers } from './utils/lagging-catalog-entity-managers.js';
-import { LockRecordingCatalog } from './utils/lock-recording-catalog.js';
+import { TypeOrmDirectoryStore } from '../stores/typeorm-directory-store.ts';
+import { LaggingCatalogEntityManagers } from './utils/lagging-catalog-entity-managers.ts';
+import { LockRecordingCatalog } from './utils/lock-recording-catalog.ts';
 
 const SHARD = 'shard-1';
 const INSTANCE = 'node-a';

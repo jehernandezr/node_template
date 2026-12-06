@@ -1,7 +1,7 @@
 import { BackoffStrategy, RetryPolicy } from '@platform/primitives';
-import { PolicyName } from './policy-name.js';
-import type { ResiliencePolicyConfig } from './resilience-policy-config.js';
-import { TimeoutStrategy } from './timeout-strategy.enum.js';
+import { PolicyName } from './policy-name.ts';
+import type { ResiliencePolicyConfig } from './resilience-policy-config.ts';
+import { TimeoutStrategy } from './timeout-strategy.enum.ts';
 
 /** Policies that the library ships. Each service declares the rest. */
 export class DefaultPolicies {

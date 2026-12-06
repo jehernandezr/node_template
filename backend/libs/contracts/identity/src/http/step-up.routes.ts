@@ -4,15 +4,15 @@ import {
   HttpMethod,
   PlatformErrorCode,
 } from '@contracts/platform';
-import { IdentityErrorCode, IdentityRoute } from '../enums/identifiers.enum.js';
+import { IdentityErrorCode, IdentityRoute } from '../enums/identifiers.enum.ts';
 import {
   MfaChallengeRequestSchema,
   MfaChallengeSchema,
   PendingMfaSchema,
   StepUpResultSchema,
   StepUpVerifyRequestSchema,
-} from '../schemas/auth.schema.js';
-import { SessionGuardErrors } from './session-guard.errors.js';
+} from '../schemas/auth.schema.ts';
+import { SessionGuardErrors } from './session-guard.errors.ts';
 
 /**
  * `POST /v1/me/step-up`: opens the step-up of the current session. Responds with

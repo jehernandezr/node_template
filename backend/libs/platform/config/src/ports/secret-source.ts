@@ -1,4 +1,4 @@
-import type { SecretReference } from '../secrets/secret-reference.js';
+import type { SecretReference } from '../secrets/secret-reference.ts';
 
 /** Reads the current values of secrets from the secret store. */
 export abstract class SecretSource {

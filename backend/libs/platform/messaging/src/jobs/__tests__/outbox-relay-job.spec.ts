@@ -12,20 +12,20 @@ import {
   EnvelopeBuilder,
   InMemoryOutboxStore,
   RecordingEnvelopePublisher,
-} from '../../__tests__/utils/index.js';
-import { OutboxStatus } from '../../outbox/outbox.js';
-import { OutboxRelay } from '../../outbox/outbox-relay.js';
-import { QueueDef } from '../../topology/queue-def.js';
-import { Route } from '../../topology/route.js';
-import { TopicDef } from '../../topology/topic-def.js';
-import { Topology } from '../../topology/topology.js';
-import { SingleRelayScope } from '../../relay/single-relay-scope.js';
-import { MessagingJob } from '../messaging-job.enum.js';
+} from '../../__tests__/utils/index.ts';
+import { OutboxStatus } from '../../outbox/outbox.ts';
+import { OutboxRelay } from '../../outbox/outbox-relay.ts';
+import { QueueDef } from '../../topology/queue-def.ts';
+import { Route } from '../../topology/route.ts';
+import { TopicDef } from '../../topology/topic-def.ts';
+import { Topology } from '../../topology/topology.ts';
+import { SingleRelayScope } from '../../relay/single-relay-scope.ts';
+import { MessagingJob } from '../messaging-job.enum.ts';
 import { InMemoryMetrics } from '@platform/observability/test-utils';
-import { OutboxMetric } from '../../outbox/outbox-metric.enum.js';
-import { OutboxRelayJob } from '../outbox-relay-job.js';
-import { RecordingLogger } from './utils/recording-logger.js';
-import { TwiceRelayScopes } from './utils/twice-relay-scopes.js';
+import { OutboxMetric } from '../../outbox/outbox-metric.enum.ts';
+import { OutboxRelayJob } from '../outbox-relay-job.ts';
+import { RecordingLogger } from './utils/recording-logger.ts';
+import { TwiceRelayScopes } from './utils/twice-relay-scopes.ts';
 
 const t0 = new Date('2026-01-01T00:00:00.000Z');
 const events = new TopicDef('user-events');

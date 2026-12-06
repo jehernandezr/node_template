@@ -1,5 +1,5 @@
 import { ReportGranularity, ReportsErrorCode } from '@contracts/reports';
-import { ReportRangePolicy } from '../report-range-policy.js';
+import { ReportRangePolicy } from '../report-range-policy.ts';
 
 const params = (from: string, to: string) => ({
   from,

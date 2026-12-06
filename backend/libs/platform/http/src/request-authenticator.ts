@@ -5,8 +5,8 @@ import {
   AuthenticationError,
   type Actor,
 } from '@platform/auth';
-import { AuthMethod } from './auth-method.enum.js';
-import { BearerTokenReader } from './bearer-token-reader.js';
+import { AuthMethod } from './auth-method.enum.ts';
+import { BearerTokenReader } from './bearer-token-reader.ts';
 
 /** Authenticates the `Authorization` of a request with the methods the route accepts. */
 export class RequestAuthenticator {

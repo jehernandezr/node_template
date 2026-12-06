@@ -1,4 +1,4 @@
-import { SessionCookie } from '../../cookies/session-cookie.js';
+import { SessionCookie } from '../../cookies/session-cookie.ts';
 
 describe('SessionCookie', () => {
   const cookie = new SessionCookie();

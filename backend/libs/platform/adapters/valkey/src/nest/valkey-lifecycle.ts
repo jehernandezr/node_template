@@ -5,11 +5,11 @@ import {
   type OnModuleInit,
 } from '@nestjs/common';
 import { HealthRegistry } from '@platform/observability';
-import type { ValkeyClient } from '../valkey-client.js';
-import { ValkeyClientStatus } from '../valkey-client-status.enum.js';
-import { ValkeyHealthIndicator } from '../valkey-health-indicator.js';
-import { ValkeySubscriberSource } from '../valkey-subscriber-source.js';
-import { VALKEY_CLIENT } from './valkey.tokens.js';
+import type { ValkeyClient } from '../valkey-client.ts';
+import { ValkeyClientStatus } from '../valkey-client-status.enum.ts';
+import { ValkeyHealthIndicator } from '../valkey-health-indicator.ts';
+import { ValkeySubscriberSource } from '../valkey-subscriber-source.ts';
+import { VALKEY_CLIENT } from './valkey.tokens.ts';
 
 /**
  * Registers Valkey health at startup and closes the connections at shutdown:

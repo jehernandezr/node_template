@@ -1,4 +1,4 @@
-import type { SigV4Service } from './sigv4-service.enum.js';
+import type { SigV4Service } from './sigv4-service.enum.ts';
 
 /** AWS region and service the internal calls are signed for. */
 export interface SigV4SignerSettings {

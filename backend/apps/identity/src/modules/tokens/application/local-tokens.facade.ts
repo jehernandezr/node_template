@@ -1,10 +1,10 @@
 import { Injectable } from '@nestjs/common';
-import { AccessTokenInput } from '../domain/access-token-input.js';
+import { AccessTokenInput } from '../domain/access-token-input.ts';
 import {
   IssueAccessTokenUseCase,
   IssuedAccessToken,
-} from './issue-access-token.use-case.js';
-import { TokensFacade } from './tokens.facade.js';
+} from './issue-access-token.use-case.ts';
+import { TokensFacade } from './tokens.facade.ts';
 
 /** Signs the access tokens that sessions and API keys hand out, through `IssueAccessToken`. */
 @Injectable()

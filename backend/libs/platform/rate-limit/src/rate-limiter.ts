@@ -1,5 +1,5 @@
-import type { RateLimitResult } from './rate-limit-result.js';
-import type { RateLimitRule } from './rate-limit-rule.js';
+import type { RateLimitResult } from './rate-limit-result.ts';
+import type { RateLimitRule } from './rate-limit-rule.ts';
 
 /**
  * Per-key rate limit port with a sliding window. The

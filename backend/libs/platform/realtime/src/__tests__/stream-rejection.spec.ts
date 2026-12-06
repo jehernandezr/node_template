@@ -2,18 +2,18 @@ import { PlatformErrorCode } from '@contracts/platform';
 import { SystemClock } from '@platform/kernel';
 import { SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { SilentLogger } from '@platform/messaging/test-utils';
-import { AuthStateStreamRevocations } from '../auth/auth-state-stream-revocations.js';
-import { InMemoryPresenceTracker } from '../presence/in-memory-presence-tracker.js';
-import { RealtimeConnections } from '../session/realtime-connections.js';
-import { SocketIoTransport } from '../socket-io/socket-io-transport.js';
-import { SseTransport } from '../sse/sse-transport.js';
-import { InMemoryRealtimeStream } from '../stream/in-memory-realtime-stream.js';
+import { AuthStateStreamRevocations } from '../auth/auth-state-stream-revocations.ts';
+import { InMemoryPresenceTracker } from '../presence/in-memory-presence-tracker.ts';
+import { RealtimeConnections } from '../session/realtime-connections.ts';
+import { SocketIoTransport } from '../socket-io/socket-io-transport.ts';
+import { SseTransport } from '../sse/sse-transport.ts';
+import { InMemoryRealtimeStream } from '../stream/in-memory-realtime-stream.ts';
 import {
   RealtimeTestAuth,
   SocketTestClient,
   TestRealtimeHost,
   UnavailableStreamAuthenticator,
-} from './utils/index.js';
+} from './utils/index.ts';
 
 const SSE_PATH = '/v1/notifications/stream';
 const NAMESPACE = '/notifications';

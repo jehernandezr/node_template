@@ -1,7 +1,7 @@
 import type { ServerResponse } from 'node:http';
-import { MotoSesMailbox } from '../moto-ses-mailbox.js';
-import { PollingWait } from '../polling-wait.js';
-import { LocalApi, type ReceivedRequest } from './utils/index.js';
+import { MotoSesMailbox } from '../moto-ses-mailbox.ts';
+import { PollingWait } from '../polling-wait.ts';
+import { LocalApi, type ReceivedRequest } from './utils/index.ts';
 
 interface SentEmail {
   readonly to: string;

@@ -6,16 +6,16 @@ import {
 } from '@contracts/identity';
 import { Clock, TransactionManager } from '@platform/kernel';
 import { MessageBus } from '@platform/messaging';
-import { IdentityError } from '../../../shared/errors/identity.error.js';
-import type { UserRef } from '../../../shared/types/user-ref.type.js';
-import { SecurityAlerts } from '../../alerts/index.js';
-import { EmailFingerprinter } from '../ports/email-fingerprinter.js';
+import { IdentityError } from '../../../shared/errors/identity.error.ts';
+import type { UserRef } from '../../../shared/types/user-ref.type.ts';
+import { SecurityAlerts } from '../../alerts/index.ts';
+import { EmailFingerprinter } from '../ports/email-fingerprinter.ts';
 import {
   EmailProofPurpose,
   EmailProofStore,
-} from '../ports/email-proof-store.js';
-import { UserDirectory } from '../ports/user-directory.js';
-import { UserRepository } from '../ports/user.repository.js';
+} from '../ports/email-proof-store.ts';
+import { UserDirectory } from '../ports/user-directory.ts';
+import { UserRepository } from '../ports/user.repository.ts';
 
 /**
  * Confirms the email change of the current session with the token sent to the new address. It first moves

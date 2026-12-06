@@ -2,14 +2,14 @@ import { Injectable } from '@nestjs/common';
 import type { Permission, TenantRole } from '@contracts/identity';
 import { RepositoryKit, TenantIsolatedRepository } from '@platform/persistence';
 import { IsNull, MoreThan, Not } from 'typeorm';
-import { TenantAccessRepository } from '../ports/tenant-access.repository.js';
-import type { Group } from '../domain/group.js';
-import type { Membership } from '../domain/membership.js';
-import type { Role } from '../domain/role.js';
-import { GroupEntity } from './entities/group.entity.js';
-import { RoleEntity } from './entities/role.entity.js';
-import { TenantAccessVersionEntity } from './entities/tenant-access-version.entity.js';
-import { TenantMemberEntity } from './entities/tenant-member.entity.js';
+import { TenantAccessRepository } from '../ports/tenant-access.repository.ts';
+import type { Group } from '../domain/group.ts';
+import type { Membership } from '../domain/membership.ts';
+import type { Role } from '../domain/role.ts';
+import { GroupEntity } from './entities/group.entity.ts';
+import { RoleEntity } from './entities/role.entity.ts';
+import { TenantAccessVersionEntity } from './entities/tenant-access-version.entity.ts';
+import { TenantMemberEntity } from './entities/tenant-member.entity.ts';
 
 /**
  * `TenantAccessRepository` over the access tables of the tenant shard. A removed member stays as a

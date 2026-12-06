@@ -23,7 +23,7 @@ describe('entry points', () => {
   ])('loads the instrumentation first in %s', (_, text) => {
     const firstImport = /^import\s+['"]([^'"]+)['"];?/m.exec(text);
 
-    expect(firstImport?.[1]).toBe('./instrumentation.js');
+    expect(firstImport?.[1]).toBe('./instrumentation.ts');
   });
 
   it('starts the telemetry from the observability setup', () => {

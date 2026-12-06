@@ -1,9 +1,9 @@
 import { TenantId } from '@platform/kernel';
-import { ShardingErrorCode } from '../../errors/sharding-error-code.enum.js';
-import { ShardKey } from '../../model/shard-key.enum.js';
-import { TestTenants } from '../../__tests__/utils/index.js';
-import { RoutingKeyNormalizer } from '../routing-key-normalizer.js';
-import { AsyncCall } from './utils/async-call.js';
+import { ShardingErrorCode } from '../../errors/sharding-error-code.enum.ts';
+import { ShardKey } from '../../model/shard-key.enum.ts';
+import { TestTenants } from '../../__tests__/utils/index.ts';
+import { RoutingKeyNormalizer } from '../routing-key-normalizer.ts';
+import { AsyncCall } from './utils/async-call.ts';
 
 const MISSING_VALUES: [string, unknown][] = [
   ['an empty string', ''],

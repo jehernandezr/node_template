@@ -1,6 +1,6 @@
-import { PlatformErrorCode as C } from '../enums/platform-error-code.enum.js';
-import { ProblemDetailKey } from '../enums/problem-detail-key.enum.js';
-import { defineErrorCatalog, ErrorSpecs } from '../kit/error-catalog.js';
+import { PlatformErrorCode as C } from '../enums/platform-error-code.enum.ts';
+import { ProblemDetailKey } from '../enums/problem-detail-key.enum.ts';
+import { defineErrorCatalog, ErrorSpecs } from '../kit/error-catalog.ts';
 
 const pub = ErrorSpecs.pub;
 

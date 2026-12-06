@@ -15,7 +15,7 @@ import {
   InMemoryTransactionManager,
   RecordingEnvelopePublisher,
   SilentLogger,
-} from '../../../__tests__/utils/index.js';
+} from '../../../__tests__/utils/index.ts';
 
 /**
  * Adapters and services that, in an application, provide observability and the

@@ -1,7 +1,7 @@
 import { ERROR_CODE_PATTERN } from '@contracts/platform';
 import { ErrorCode } from '@platform/kernel';
-import { bloomErrorCatalog } from '../bloom-error-catalog.js';
-import { BloomErrorCode } from '../bloom-error-code.enum.js';
+import { bloomErrorCatalog } from '../bloom-error-catalog.ts';
+import { BloomErrorCode } from '../bloom-error-code.enum.ts';
 
 describe('bloomErrorCatalog', () => {
   it.each(Object.values(BloomErrorCode))(

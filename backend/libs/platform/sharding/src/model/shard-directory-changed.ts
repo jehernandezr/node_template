@@ -1,5 +1,5 @@
-import type { ShardDirectoryChangeKind } from './shard-directory-change-kind.enum.js';
-import type { ShardingEvent } from './sharding-event.enum.js';
+import type { ShardDirectoryChangeKind } from './shard-directory-change-kind.enum.ts';
+import type { ShardingEvent } from './sharding-event.enum.ts';
 
 /** A tenant placement changed. */
 export interface TenantPlacementChanged {

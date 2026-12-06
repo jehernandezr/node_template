@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto';
-import { constantTimeEquals } from '../constant-time.js';
+import { constantTimeEquals } from '../constant-time.ts';
 
 describe('constantTimeEquals', () => {
   it('accepts equal strings and equal bytes', () => {

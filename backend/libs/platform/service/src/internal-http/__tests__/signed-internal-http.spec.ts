@@ -11,8 +11,8 @@ import {
   InternalApiSignerKind,
   LatticeIdentityAuthenticator,
 } from '@platform/internal-api';
-import { internalHttpConfigSchema } from '../internal-http.config.js';
-import { SignedInternalHttp } from '../signed-internal-http.js';
+import { internalHttpConfigSchema } from '../internal-http.config.ts';
+import { SignedInternalHttp } from '../signed-internal-http.ts';
 
 const SHARED = 'a'.repeat(40);
 

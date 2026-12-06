@@ -1,5 +1,5 @@
 import type { RouteDefinition } from '@contracts/platform';
-import type { EndpointOptions, ResourceOptions } from './endpoint-options.js';
+import type { EndpointOptions, ResourceOptions } from './endpoint-options.ts';
 
 /** A contract route served by a controller handler. */
 export interface RegisteredEndpoint {

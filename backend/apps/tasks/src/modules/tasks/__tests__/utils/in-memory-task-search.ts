@@ -2,9 +2,9 @@ import {
   TaskSearch,
   type TaskSearchQuery,
   type TaskSearchResult,
-} from '../../ports/task-search.js';
-import type { Task } from '../../domain/task.js';
-import type { TaskRepository } from '../../ports/task.repository.js';
+} from '../../ports/task-search.ts';
+import type { Task } from '../../domain/task.ts';
+import type { TaskRepository } from '../../ports/task.repository.ts';
 
 /** In-memory search: finds the indexed tasks whose text contains all the searched words. */
 export class InMemoryTaskSearch extends TaskSearch {

@@ -1,4 +1,4 @@
-import type { MessageEnvelope } from '../../envelope/message-envelope.js';
+import type { MessageEnvelope } from '../../envelope/message-envelope.ts';
 
 /** Builds test envelopes as object literals, with fixed values that each test can change. */
 export class EnvelopeBuilder {

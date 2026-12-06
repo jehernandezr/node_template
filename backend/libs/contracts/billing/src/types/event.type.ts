@@ -1,6 +1,6 @@
 import type { MoneyAmount } from '@contracts/platform';
 import type { PlanFeature } from '@contracts/identity';
-import type { UsageMetric } from '../enums/billing.enum.js';
+import type { UsageMetric } from '../enums/billing.enum.ts';
 
 /** Billing period: calendar dates `YYYY-MM-DD`. */
 export interface BillingPeriod {

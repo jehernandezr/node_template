@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { BillingErrorCode } from '@contracts/billing';
-import { BillingError } from '../../../shared/errors/billing.error.js';
-import { PlanCatalog } from '../ports/plan-catalog.js';
-import type { Plan } from '../domain/plan.js';
-import { PlansFacade } from './plans.facade.js';
+import { BillingError } from '../../../shared/errors/billing.error.ts';
+import { PlanCatalog } from '../ports/plan-catalog.ts';
+import type { Plan } from '../domain/plan.ts';
+import { PlansFacade } from './plans.facade.ts';
 
 /** Answers the plans on offer and resolves a plan by id or code from the catalog, for subscriptions and invoices. */
 @Injectable()

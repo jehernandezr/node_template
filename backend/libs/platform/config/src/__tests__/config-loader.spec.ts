@@ -1,14 +1,14 @@
 import { z } from 'zod';
-import { ConfigErrorCode } from '../errors/config-error-code.enum.js';
-import { ConfigLoader } from '../config-loader.js';
-import { ConfigValidationError } from '../errors/config-validation.error.js';
-import { envNumber } from '../env.js';
+import { ConfigErrorCode } from '../errors/config-error-code.enum.ts';
+import { ConfigLoader } from '../config-loader.ts';
+import { ConfigValidationError } from '../errors/config-validation.error.ts';
+import { envNumber } from '../env.ts';
 import {
   ServiceConfig,
   serviceConfigSchema,
-} from '../sections/service.config.js';
-import { NodeEnv } from '../enums/node-env.enum.js';
-import { ConfigSection } from '../config-section.js';
+} from '../sections/service.config.ts';
+import { NodeEnv } from '../enums/node-env.enum.ts';
+import { ConfigSection } from '../config-section.ts';
 
 describe('ConfigLoader', () => {
   it('treats an empty variable as unset so the default applies', () => {

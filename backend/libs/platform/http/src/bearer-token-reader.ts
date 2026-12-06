@@ -1,4 +1,4 @@
-import { HttpLimits } from './http-limits.js';
+import { HttpLimits } from './http-limits.ts';
 
 /** Reads the `Bearer` from the `Authorization` header and distinguishes its types by prefix. */
 export class BearerTokenReader {

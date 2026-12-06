@@ -1,4 +1,4 @@
-import { decodeBase32, encodeBase32 } from '../base32.js';
+import { decodeBase32, encodeBase32 } from '../base32.ts';
 
 const RFC_4648_VECTORS: Array<[string, string]> = [
   ['', ''],

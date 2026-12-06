@@ -1,10 +1,10 @@
-import { SagaInstance } from '../../model/saga-instance.js';
-import type { SagaInstanceProps } from '../../model/saga-instance-props.js';
-import { SagaStatus } from '../../model/saga-status.enum.js';
-import { StepDirection } from '../../model/step-direction.enum.js';
-import type { StepLogEntry } from '../../model/step-log-entry.js';
-import { StepStatus } from '../../model/step-status.enum.js';
-import { StepKey } from '../../model/step-key.js';
+import { SagaInstance } from '../../model/saga-instance.ts';
+import type { SagaInstanceProps } from '../../model/saga-instance-props.ts';
+import { SagaStatus } from '../../model/saga-status.enum.ts';
+import { StepDirection } from '../../model/step-direction.enum.ts';
+import type { StepLogEntry } from '../../model/step-log-entry.ts';
+import { StepStatus } from '../../model/step-status.enum.ts';
+import { StepKey } from '../../model/step-key.ts';
 
 /** Builds test instances and log entries, with valid defaults. */
 export class SagaInstanceBuilder {

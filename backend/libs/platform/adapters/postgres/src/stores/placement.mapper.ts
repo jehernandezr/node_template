@@ -1,6 +1,6 @@
 import { PersistenceError, PersistenceErrorCode } from '@platform/persistence';
 import { TenantStatus, type TenantPlacement } from '@platform/sharding';
-import type { ShardDirectoryEntity } from '../entities/shard-directory.entity.js';
+import type { ShardDirectoryEntity } from '../entities/shard-directory.entity.ts';
 
 /** Converts a `shard_directory` row into the port's `TenantPlacement`, validating its shape. */
 export class PlacementMapper {

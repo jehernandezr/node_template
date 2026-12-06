@@ -1,7 +1,7 @@
 import { FailureClassifier } from '@platform/primitives';
 import { FailureKind } from '@platform/kernel';
-import { InternalApiError } from '../internal-api-error.js';
-import { InternalApiErrorCode } from '../internal-api-error-code.enum.js';
+import { InternalApiError } from '../internal-api-error.ts';
+import { InternalApiErrorCode } from '../internal-api-error-code.enum.ts';
 
 describe('InternalApiError', () => {
   it('carries its code and details', () => {

@@ -2,15 +2,15 @@ import { DeadlineExceededError, Deadline } from '@platform/primitives';
 import type { Clock, TransactionManager } from '@platform/kernel';
 import type { LoggerPort } from '@platform/observability';
 import { ShardingError, ShardingErrorCode } from '@platform/sharding';
-import { PersistenceError } from './errors/persistence-error.js';
-import { PersistenceErrorTranslator } from './errors/persistence-error-translator.js';
-import type { AcrossShardsOptions } from './model/across-shards-options.js';
-import type { AcrossShardsResult } from './model/across-shards-result.js';
-import type { ShardConnection } from './model/shard-connection.js';
-import type { ShardFailure } from './model/shard-failure.js';
-import type { ShardLocation } from './model/shard-location.js';
-import type { ShardLister } from './ports/shard-lister.js';
-import type { ShardDataSources } from './shard-data-sources.js';
+import { PersistenceError } from './errors/persistence-error.ts';
+import { PersistenceErrorTranslator } from './errors/persistence-error-translator.ts';
+import type { AcrossShardsOptions } from './model/across-shards-options.ts';
+import type { AcrossShardsResult } from './model/across-shards-result.ts';
+import type { ShardConnection } from './model/shard-connection.ts';
+import type { ShardFailure } from './model/shard-failure.ts';
+import type { ShardLocation } from './model/shard-location.ts';
+import type { ShardLister } from './ports/shard-lister.ts';
+import type { ShardDataSources } from './shard-data-sources.ts';
 
 /**
  * Walks several shards for reports and maintenance tasks, with a deadline and bounded concurrency. A shard that fails

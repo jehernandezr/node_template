@@ -3,7 +3,7 @@ import {
   ErrorSpecs,
   ProblemDetailKey,
 } from '@contracts/platform';
-import { ShardingErrorCode } from './sharding-error-code.enum.js';
+import { ShardingErrorCode } from './sharding-error-code.enum.ts';
 
 /**
  * Catalog of the `@platform/sharding` codes. The public ones repeat those of the

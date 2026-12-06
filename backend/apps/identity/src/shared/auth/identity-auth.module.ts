@@ -9,12 +9,12 @@ import {
   ValkeyAuthRevocationFeed,
   ValkeyAuthStateReader,
 } from '@platform/adapters-valkey';
-import { IdentityApiKeyResolver } from '../../modules/api-keys/index.js';
-import { SigningKeyJwksSource } from '../../modules/tokens/index.js';
-import { AccessFacadeGrantSource } from './access-facade-grant-source.js';
-import { ClientIpMiddleware } from './client-ip.middleware.js';
-import { IdentityAccessGrantsModule } from './identity-access-grants.module.js';
-import { IdentityAuthSupportModule } from './identity-auth-support.module.js';
+import { IdentityApiKeyResolver } from '../../modules/api-keys/index.ts';
+import { SigningKeyJwksSource } from '../../modules/tokens/index.ts';
+import { AccessFacadeGrantSource } from './access-facade-grant-source.ts';
+import { ClientIpMiddleware } from './client-ip.middleware.ts';
+import { IdentityAccessGrantsModule } from './identity-access-grants.module.ts';
+import { IdentityAuthSupportModule } from './identity-auth-support.module.ts';
 
 /**
  * Token verification and the identity actor. Identity verifies its own tokens with its signing keys,

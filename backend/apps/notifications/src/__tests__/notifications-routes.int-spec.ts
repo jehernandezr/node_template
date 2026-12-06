@@ -11,8 +11,8 @@ import type { RouteDefinition } from '@contracts/platform';
 import { ContainerRuntime } from '@platform/kernel/test-utils';
 import { Eventually } from '@platform/messaging/test-utils';
 import { SocketTestClient } from '@platform/realtime/test-utils';
-import { NotificationsStreamEndpoints } from '../modules/realtime/notifications-realtime.module.js';
-import { NotificationsTestApp } from './utils/index.js';
+import { NotificationsStreamEndpoints } from '../modules/realtime/notifications-realtime.module.ts';
+import { NotificationsTestApp } from './utils/index.ts';
 
 const ANA = {
   userId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9b11',

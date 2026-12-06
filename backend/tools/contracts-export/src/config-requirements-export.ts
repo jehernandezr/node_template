@@ -1,6 +1,6 @@
-import type { ConfigRequirementsExportBuilder } from './config-requirements-export-builder.js';
-import type { JsonObject } from './json.type.js';
-import type { ServiceConfigSource } from './service-config-source.js';
+import type { ConfigRequirementsExportBuilder } from './config-requirements-export-builder.ts';
+import type { JsonObject } from './json.type.ts';
+import type { ServiceConfigSource } from './service-config-source.ts';
 
 /** The configuration requirements artifact: the schemas of the applications, read and turned into its JSON. */
 export class ConfigRequirementsExport {

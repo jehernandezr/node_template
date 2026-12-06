@@ -1,7 +1,7 @@
-import type { RandomSource } from '../random/random-source.js';
-import type { Clock } from '../time/clock.js';
-import { Id } from './id.js';
-import { IdGenerator } from './id-generator.js';
+import type { RandomSource } from '../random/random-source.ts';
+import type { Clock } from '../time/clock.ts';
+import { Id } from './id.ts';
+import { IdGenerator } from './id-generator.ts';
 
 /** Highest value of the 12-bit `rand_a` counter. */
 const MAX_COUNTER = 0xfff;

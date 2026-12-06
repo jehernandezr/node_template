@@ -13,7 +13,7 @@ import {
   SequentialIdGenerator,
 } from '@platform/kernel/test-utils';
 import { CallOutcomeKind, RetryAfterParser } from '@platform/primitives';
-import { IdentityTestApp } from './utils/index.js';
+import { IdentityTestApp } from './utils/index.ts';
 
 const runtime = new ContainerRuntime(process.env);
 

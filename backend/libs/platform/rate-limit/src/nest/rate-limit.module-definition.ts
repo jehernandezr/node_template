@@ -1,14 +1,14 @@
 import { ConfigurableModuleBuilder } from '@nestjs/common';
-import { RateLimiter } from '../rate-limiter.js';
-import { StrictRateLimiter } from '../strict-rate-limiter.js';
-import { RateLimitKeyResolver } from './rate-limit-key-resolver.js';
+import { RateLimiter } from '../rate-limiter.ts';
+import { StrictRateLimiter } from '../strict-rate-limiter.ts';
+import { RateLimitKeyResolver } from './rate-limit-key-resolver.ts';
 import type {
   RateLimitModuleExtras,
   RateLimitModuleOptions,
-} from './rate-limit-module-options.js';
-import { RATE_LIMIT_OPTIONS } from './rate-limit-tokens.js';
-import { RateLimitGuard } from './rate-limit.guard.js';
-import { RateLimitProviders } from './rate-limit.providers.js';
+} from './rate-limit-module-options.ts';
+import { RATE_LIMIT_OPTIONS } from './rate-limit-tokens.ts';
+import { RateLimitGuard } from './rate-limit.guard.ts';
+import { RateLimitProviders } from './rate-limit.providers.ts';
 
 export const { ConfigurableModuleClass: RateLimitConfigurableModule } =
   new ConfigurableModuleBuilder<RateLimitModuleOptions>({

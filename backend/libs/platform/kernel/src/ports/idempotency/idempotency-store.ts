@@ -1,5 +1,5 @@
-import type { ClaimRequest } from './claim-request.js';
-import type { ClaimResult } from './claim-result.js';
+import type { ClaimRequest } from './claim-request.ts';
+import type { ClaimResult } from './claim-result.ts';
 
 /**
  * Three-state idempotency port with fencing.

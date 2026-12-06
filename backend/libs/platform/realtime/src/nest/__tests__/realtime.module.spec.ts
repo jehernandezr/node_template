@@ -6,10 +6,10 @@ import { SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { SilentLogger } from '@platform/messaging/test-utils';
 import { LoggerPort } from '@platform/observability';
 import { Global, Module } from '@nestjs/common';
-import { RealtimePublisher } from '../../realtime-publisher.js';
-import { RealtimeStream } from '../../stream/realtime-stream.js';
-import { RealtimeTestAuth } from '../../__tests__/utils/index.js';
-import { RealtimeModule } from '../realtime.module.js';
+import { RealtimePublisher } from '../../realtime-publisher.ts';
+import { RealtimeStream } from '../../stream/realtime-stream.ts';
+import { RealtimeTestAuth } from '../../__tests__/utils/index.ts';
+import { RealtimeModule } from '../realtime.module.ts';
 
 const auth = RealtimeTestAuth.create();
 

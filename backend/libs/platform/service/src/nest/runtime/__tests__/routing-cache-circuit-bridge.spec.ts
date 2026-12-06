@@ -6,8 +6,8 @@ import {
 } from '@platform/adapters-valkey';
 import { ScriptedValkeyRunner } from '@platform/adapters-valkey/test-utils';
 import { FixedClock } from '@platform/kernel/test-utils';
-import { RoutingCacheCircuitBridge } from '../routing-cache-circuit-bridge.js';
-import { RecordingShardRouter } from './utils/index.js';
+import { RoutingCacheCircuitBridge } from '../routing-cache-circuit-bridge.ts';
+import { RecordingShardRouter } from './utils/index.ts';
 
 const OPTIONS = {
   deadlineMs: 50,

@@ -13,19 +13,19 @@ import {
 } from '@platform/messaging/test-utils';
 import { TenantTestContext } from '@platform/persistence/test-utils';
 import { FailureClassifier } from '@platform/primitives';
-import { ReportsSettings } from '../../../../reports.settings.js';
-import { CreateRunUseCase } from '../../application/create-run.use-case.js';
-import { ExecuteRunUseCase } from '../../application/execute-run.use-case.js';
-import { DownloadRunUseCase } from '../../application/download-run.use-case.js';
-import { GetRunUseCase } from '../../application/get-run.use-case.js';
-import { ListRunsUseCase } from '../../application/list-runs.use-case.js';
-import { ReportEntitlements } from '../../ports/report-entitlements.js';
-import { FixedDefinitions } from './fixed-definitions.js';
-import { InMemoryResults } from './in-memory-results.js';
-import { InMemoryRuns } from './in-memory-runs.js';
-import { RecordingLogger } from './recording-logger.js';
-import { ExpireRunsUseCase } from '../../application/expire-runs.use-case.js';
-import type { ReportRunMaintenance } from '../../ports/report-run-maintenance.js';
+import { ReportsSettings } from '../../../../reports.settings.ts';
+import { CreateRunUseCase } from '../../application/create-run.use-case.ts';
+import { ExecuteRunUseCase } from '../../application/execute-run.use-case.ts';
+import { DownloadRunUseCase } from '../../application/download-run.use-case.ts';
+import { GetRunUseCase } from '../../application/get-run.use-case.ts';
+import { ListRunsUseCase } from '../../application/list-runs.use-case.ts';
+import { ReportEntitlements } from '../../ports/report-entitlements.ts';
+import { FixedDefinitions } from './fixed-definitions.ts';
+import { InMemoryResults } from './in-memory-results.ts';
+import { InMemoryRuns } from './in-memory-runs.ts';
+import { RecordingLogger } from './recording-logger.ts';
+import { ExpireRunsUseCase } from '../../application/expire-runs.use-case.ts';
+import type { ReportRunMaintenance } from '../../ports/report-run-maintenance.ts';
 
 /** Entitlements whose answer the test sets. */
 export class SwitchableEntitlements extends ReportEntitlements {

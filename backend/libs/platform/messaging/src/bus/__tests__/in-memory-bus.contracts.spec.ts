@@ -1,5 +1,5 @@
 import { FixedTraceContextRestorer } from '@platform/observability/test-utils';
-import { TestDispatcherParts } from '../../__tests__/utils/index.js';
+import { TestDispatcherParts } from '../../__tests__/utils/index.ts';
 import { SystemRandomSource, SystemClock } from '@platform/kernel';
 import { AsyncLocalStorageContextManager } from '@opentelemetry/context-async-hooks';
 import { context, trace } from '@opentelemetry/api';
@@ -16,13 +16,13 @@ import {
   Tracing,
 } from '@platform/observability';
 import { z } from 'zod';
-import { MessageDispatcher } from '../../dispatch/message-dispatcher.js';
-import { topologyFromContracts } from '../../topology/contract-topology.js';
-import { InMemoryBus } from '../../__tests__/utils/in-memory-bus.js';
-import { MAX_SEND_DELAY_MS } from '../message-bus.js';
-import { MessagingErrorCode } from '../../errors/messaging-error-code.enum.js';
-import { DispatchOutcome } from '../../dispatch/dispatch-outcome.enum.js';
-import { InMemoryProcessedMessageStore } from '../../__tests__/utils/in-memory-processed-message-store.js';
+import { MessageDispatcher } from '../../dispatch/message-dispatcher.ts';
+import { topologyFromContracts } from '../../topology/contract-topology.ts';
+import { InMemoryBus } from '../../__tests__/utils/in-memory-bus.ts';
+import { MAX_SEND_DELAY_MS } from '../message-bus.ts';
+import { MessagingErrorCode } from '../../errors/messaging-error-code.enum.ts';
+import { DispatchOutcome } from '../../dispatch/dispatch-outcome.enum.ts';
+import { InMemoryProcessedMessageStore } from '../../__tests__/utils/in-memory-processed-message-store.ts';
 
 /**
  * Copy of `SessionRevokedEvent` from `@contracts/identity`, declared with the

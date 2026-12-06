@@ -12,27 +12,27 @@ import {
   Deadline,
   DeadlineExceededError,
 } from '@platform/primitives';
-import { SagaErrorCode } from '../errors/saga-error-code.enum.js';
-import type { CallInvoker } from '../invoker/call-invoker.js';
-import type { SagaCallContext } from '../model/saga-call-context.js';
-import type { SagaInstance } from '../model/saga-instance.js';
-import { SagaPayload } from '../model/saga-payload.js';
-import { SagaStatus } from '../model/saga-status.enum.js';
-import type { StepLogEntry } from '../model/step-log-entry.js';
-import { StepKey } from '../model/step-key.js';
-import { StepStatus } from '../model/step-status.enum.js';
-import { ErrorDetail } from '../model/error-detail.js';
-import type { SagaStore } from '../store/saga-store.js';
-import { SagaSpan } from './saga-span.enum.js';
-import { SagaSpanAttribute } from './saga-span-attribute.enum.js';
-import type { LeaseKeeper } from './lease-keeper.js';
-import type { SagaRun } from './saga-run.js';
-import type { SagaSettings } from './saga-settings.js';
+import { SagaErrorCode } from '../errors/saga-error-code.enum.ts';
+import type { CallInvoker } from '../invoker/call-invoker.ts';
+import type { SagaCallContext } from '../model/saga-call-context.ts';
+import type { SagaInstance } from '../model/saga-instance.ts';
+import { SagaPayload } from '../model/saga-payload.ts';
+import { SagaStatus } from '../model/saga-status.enum.ts';
+import type { StepLogEntry } from '../model/step-log-entry.ts';
+import { StepKey } from '../model/step-key.ts';
+import { StepStatus } from '../model/step-status.enum.ts';
+import { ErrorDetail } from '../model/error-detail.ts';
+import type { SagaStore } from '../store/saga-store.ts';
+import { SagaSpan } from './saga-span.enum.ts';
+import { SagaSpanAttribute } from './saga-span-attribute.enum.ts';
+import type { LeaseKeeper } from './lease-keeper.ts';
+import type { SagaRun } from './saga-run.ts';
+import type { SagaSettings } from './saga-settings.ts';
 import {
   StepCallResult,
   type StepCall,
   type StepTarget,
-} from './step-attempt.js';
+} from './step-attempt.ts';
 
 /** Collaborators of `StepCaller`. */
 export interface StepCallerDeps {

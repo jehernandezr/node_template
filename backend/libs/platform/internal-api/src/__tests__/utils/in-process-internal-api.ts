@@ -1,7 +1,7 @@
 import { ResilienceRegistryFactory } from '@platform/resilience';
 import { SystemClock, SystemRandomSource } from '@platform/kernel';
-import { ClaimKeeper } from '../../server/claim-keeper.js';
-import { CompensationTombstones } from '../../server/compensation-tombstones.js';
+import { ClaimKeeper } from '../../server/claim-keeper.ts';
+import { CompensationTombstones } from '../../server/compensation-tombstones.ts';
 import type { CallDefinition } from '@contracts/platform';
 import type { Clock, IdGenerator, TransactionManager } from '@platform/kernel';
 import {
@@ -12,22 +12,22 @@ import {
   Tracing,
 } from '@platform/observability';
 import { CallOutcomeFactory, FailureClassifier } from '@platform/primitives';
-import { CallErrorTranslator } from '../../client/call-error-translator.js';
-import { ClientOutcomeChecker } from '../../client/client-outcome-checker.js';
-import { ExternalApiPolicy } from '../../client/external-api-policy.js';
-import { InternalClient } from '../../client/internal-client.js';
-import { CallPolicyResolver } from '../../client/call-policy-resolver.js';
-import { ContractRegistry } from '../../contract/contract-registry.js';
-import { JsonSafetyChecker } from '../../contract/json-safety-checker.js';
-import { CallResolver } from '../../contract/call-resolver.js';
-import { PayloadLimit } from '../../contract/payload-limit.js';
-import { HandlerOutcomeChecker } from '../../server/handler-outcome-checker.js';
-import { IdempotencyGate } from '../../server/idempotency-gate.js';
-import { InternalRouter } from '../../server/internal-router.js';
-import { CallDispatcher } from '../../server/call-dispatcher.js';
-import { UnitOfWorkRunner } from '../../server/unit-of-work-runner.js';
-import { InProcessTransport } from '../../transport/in-process-transport.js';
-import { InMemoryProcessedCallStore } from './in-memory-processed-call-store.js';
+import { CallErrorTranslator } from '../../client/call-error-translator.ts';
+import { ClientOutcomeChecker } from '../../client/client-outcome-checker.ts';
+import { ExternalApiPolicy } from '../../client/external-api-policy.ts';
+import { InternalClient } from '../../client/internal-client.ts';
+import { CallPolicyResolver } from '../../client/call-policy-resolver.ts';
+import { ContractRegistry } from '../../contract/contract-registry.ts';
+import { JsonSafetyChecker } from '../../contract/json-safety-checker.ts';
+import { CallResolver } from '../../contract/call-resolver.ts';
+import { PayloadLimit } from '../../contract/payload-limit.ts';
+import { HandlerOutcomeChecker } from '../../server/handler-outcome-checker.ts';
+import { IdempotencyGate } from '../../server/idempotency-gate.ts';
+import { InternalRouter } from '../../server/internal-router.ts';
+import { CallDispatcher } from '../../server/call-dispatcher.ts';
+import { UnitOfWorkRunner } from '../../server/unit-of-work-runner.ts';
+import { InProcessTransport } from '../../transport/in-process-transport.ts';
+import { InMemoryProcessedCallStore } from './in-memory-processed-call-store.ts';
 
 /** What `InProcessInternalApi` needs: the clock and the ids drive the deadlines and the claims. */
 export interface InProcessInternalApiOptions {

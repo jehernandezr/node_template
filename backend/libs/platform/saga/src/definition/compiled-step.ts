@@ -1,5 +1,5 @@
 import type { CallDefinition } from '@contracts/platform';
-import type { ForwardEntry } from './forward-entry.js';
+import type { ForwardEntry } from './forward-entry.ts';
 
 /** Validated step, ready for the engine to run. */
 export interface CompiledStep<TState> {

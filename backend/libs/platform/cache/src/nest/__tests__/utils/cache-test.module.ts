@@ -1,6 +1,6 @@
 import { Global, Module } from '@nestjs/common';
-import { FakeCachePort } from '../../../__tests__/utils/fake-cache-port.js';
-import { RecordingMetricsPort } from '../../../__tests__/utils/recording-metrics-port.js';
+import { FakeCachePort } from '../../../__tests__/utils/fake-cache-port.ts';
+import { RecordingMetricsPort } from '../../../__tests__/utils/recording-metrics-port.ts';
 
 /** Cache doubles available globally, so the module can inject them by class. */
 @Global()

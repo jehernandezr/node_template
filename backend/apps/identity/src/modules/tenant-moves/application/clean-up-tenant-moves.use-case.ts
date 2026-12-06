@@ -13,10 +13,10 @@ import {
   type CallOutcome,
 } from '@platform/primitives';
 import { TenantMoveErrorCode } from '@platform/tenant-move';
-import { TenantMoveOptions } from './tenant-move-options.js';
-import type { TenantMove } from '../domain/tenant-move.js';
-import { TenantMoveLog } from '../ports/tenant-move-log.js';
-import { TenantMoveParticipants } from './sagas/move-tenant/tenant-move-participants.js';
+import { TenantMoveOptions } from './tenant-move-options.ts';
+import type { TenantMove } from '../domain/tenant-move.ts';
+import { TenantMoveLog } from '../ports/tenant-move-log.ts';
+import { TenantMoveParticipants } from './sagas/move-tenant/tenant-move-participants.ts';
 
 /**
  * Once the grace period has passed since every service points to the target, asks each one to delete what remained of the tenant

@@ -1,14 +1,14 @@
 import { UserStatus } from '@contracts/identity';
 import { SystemRandomSource } from '@platform/kernel';
 import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
-import { HmacSecretHasher } from '../../../../shared/security/hmac-secret-hasher.js';
-import { SecretGenerator } from '../../../../shared/security/secret-generator.js';
-import { IdentityEmailTemplate } from '../../../../shared/enums/identity-email-template.enum.js';
-import { InMemoryIdentityMailer } from '../../../alerts/__tests__/utils/index.js';
-import { InMemoryUsersFacade } from '../../../users/__tests__/utils/index.js';
-import { InMemoryPasswordResetRepository } from '../../__tests__/utils/index.js';
-import { PasswordResetTokens } from '../password-reset-tokens.js';
-import { SendPasswordResetUseCase } from '../send-password-reset.use-case.js';
+import { HmacSecretHasher } from '../../../../shared/security/hmac-secret-hasher.ts';
+import { SecretGenerator } from '../../../../shared/security/secret-generator.ts';
+import { IdentityEmailTemplate } from '../../../../shared/enums/identity-email-template.enum.ts';
+import { InMemoryIdentityMailer } from '../../../alerts/__tests__/utils/index.ts';
+import { InMemoryUsersFacade } from '../../../users/__tests__/utils/index.ts';
+import { InMemoryPasswordResetRepository } from '../../__tests__/utils/index.ts';
+import { PasswordResetTokens } from '../password-reset-tokens.ts';
+import { SendPasswordResetUseCase } from '../send-password-reset.use-case.ts';
 
 const HOME_TENANT = '01941f29-7c00-7000-8000-0000000000d0';
 

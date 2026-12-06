@@ -1,8 +1,8 @@
 import { FailureKind } from '@platform/kernel';
 import { MessagingError, MessagingErrorCode } from '@platform/messaging';
 import { FailureClassifier } from '@platform/primitives';
-import { AwsErrorTranslator } from '../aws-error-translator.js';
-import { AwsOperation } from '../aws-operation.enum.js';
+import { AwsErrorTranslator } from '../aws-error-translator.ts';
+import { AwsOperation } from '../aws-operation.enum.ts';
 
 function sdkError(name: string, fields: Record<string, unknown>): Error {
   return Object.assign(new Error(name), { name, ...fields });

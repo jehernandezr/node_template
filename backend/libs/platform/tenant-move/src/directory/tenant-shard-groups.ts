@@ -1,6 +1,6 @@
-import { TenantMoveErrorCode } from '../errors/tenant-move-error-code.enum.js';
-import { TenantMoveError } from '../errors/tenant-move.error.js';
-import type { TenantMoveTargets } from '../targets/tenant-move-targets.js';
+import { TenantMoveErrorCode } from '../errors/tenant-move-error-code.enum.ts';
+import { TenantMoveError } from '../errors/tenant-move.error.ts';
+import type { TenantMoveTargets } from '../targets/tenant-move-targets.ts';
 
 /**
  * Translates between this service's logical shards and the shard groups all services share. A group

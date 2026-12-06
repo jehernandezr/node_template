@@ -1,5 +1,5 @@
-import { SlidingWindow } from '../sliding-window.js';
-import type { RateLimitRule } from '../rate-limit-rule.js';
+import { SlidingWindow } from '../sliding-window.ts';
+import type { RateLimitRule } from '../rate-limit-rule.ts';
 
 const RULE: RateLimitRule = { name: 'window', limit: 3, windowMs: 1000 };
 

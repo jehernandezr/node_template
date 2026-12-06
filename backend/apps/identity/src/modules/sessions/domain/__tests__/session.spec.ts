@@ -4,8 +4,8 @@ import {
   ClientPlatform,
   RevocationReason,
 } from '@contracts/identity';
-import { GenerationMatch, Session, type SessionState } from '../session.js';
-import { SessionToken } from '../session-token.js';
+import { GenerationMatch, Session, type SessionState } from '../session.ts';
+import { SessionToken } from '../session-token.ts';
 
 const START = new Date('2026-11-16T10:00:00.000Z');
 const GRACE_MS = 5_000;

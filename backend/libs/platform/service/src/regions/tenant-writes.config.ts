@@ -1,6 +1,6 @@
 import { ConfigSection, envNumber } from '@platform/config';
 import { z } from 'zod';
-import { TenantWriteGateKind } from './tenant-write-gate-kind.enum.js';
+import { TenantWriteGateKind } from './tenant-write-gate-kind.enum.ts';
 
 export const tenantWritesConfigSchema = z.object({
   /** Where a tenant's write gate is closed while it is being moved. */

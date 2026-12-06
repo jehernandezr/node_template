@@ -1,5 +1,5 @@
 import type { UnitOfWork } from '@platform/kernel';
-import { RecordingTransactionManager } from '../../../__tests__/utils/recording-transaction-manager.js';
+import { RecordingTransactionManager } from '../../../__tests__/utils/recording-transaction-manager.ts';
 
 /** Unit of work whose `COMMIT` is lost after the work finished. */
 export class FailingCommitTransactionManager extends RecordingTransactionManager {

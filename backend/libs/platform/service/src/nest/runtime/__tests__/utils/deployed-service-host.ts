@@ -1,8 +1,8 @@
 import { Test, type TestingModuleBuilder } from '@nestjs/testing';
 import type { ConfigEnv } from '@platform/config';
-import { LocalOnlyAdapters } from '../../local-only-adapters.js';
-import { ServiceHostModule } from '../../service-host.module.js';
-import type { ServiceDefinition } from '../../../../service-definition.js';
+import { LocalOnlyAdapters } from '../../local-only-adapters.ts';
+import { ServiceHostModule } from '../../service-host.module.ts';
+import type { ServiceDefinition } from '../../../../service-definition.ts';
 
 /**
  * Builds every provider of a service as a deployed process builds them, without connecting to anything, and runs the

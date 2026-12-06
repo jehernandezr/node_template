@@ -1,7 +1,7 @@
 import { Test } from '@nestjs/testing';
 import { ConfigModule } from '@platform/config/nest';
-import { FlagEvaluator } from '../../flag-evaluator.js';
-import { FlagsModule } from '../flags.module.js';
+import { FlagEvaluator } from '../../flag-evaluator.ts';
+import { FlagsModule } from '../flags.module.ts';
 
 describe('FlagsModule', () => {
   it('evaluates the flags declared in FEATURE_FLAGS', async () => {

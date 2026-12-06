@@ -5,8 +5,8 @@ import {
   type InvoiceLineKind,
   type UsageMetric,
 } from '@contracts/billing';
-import { BillingError } from '../../../shared/errors/billing.error.js';
-import type { CollectionRetrySchedule } from './collection-retry-schedule.js';
+import { BillingError } from '../../../shared/errors/billing.error.ts';
+import type { CollectionRetrySchedule } from './collection-retry-schedule.ts';
 
 /** The fixed charge of the plan of the period, in minor units of the invoice currency. */
 export interface PlanLineState {

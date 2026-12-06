@@ -1,19 +1,19 @@
 import type { Clock } from '@platform/kernel';
 import { TimerScheduler } from '@platform/primitives';
 import { Cluster, Valkey } from 'iovalkey';
-import type { ValkeyAuthTokenProvider } from './valkey-auth-token-provider.js';
-import type { ValkeyClient } from './valkey-client.js';
-import { ValkeyClusterCommandRunner } from './valkey-cluster-command-runner.js';
-import { ValkeyClusterReadiness } from './valkey-cluster-readiness.js';
-import { ValkeyClusterSubscriber } from './valkey-cluster-subscriber.js';
-import { ValkeyClusterTokens } from './valkey-cluster-tokens.js';
-import type { ValkeyCommandRunner } from './valkey-command-runner.js';
-import type { ValkeyConnectionOptions } from './valkey-connection-options.js';
-import type { ValkeyConnectionResolver } from './valkey-connection-resolver.js';
-import type { ValkeyRuntimeOptions } from './valkey-runtime-options.js';
-import type { ValkeySubscriberClient } from './valkey-subscriber-connection.js';
-import type { ValkeyTokenAuth } from './valkey-token-auth.js';
-import type { ValkeySettings } from './valkey.config.js';
+import type { ValkeyAuthTokenProvider } from './valkey-auth-token-provider.ts';
+import type { ValkeyClient } from './valkey-client.ts';
+import { ValkeyClusterCommandRunner } from './valkey-cluster-command-runner.ts';
+import { ValkeyClusterReadiness } from './valkey-cluster-readiness.ts';
+import { ValkeyClusterSubscriber } from './valkey-cluster-subscriber.ts';
+import { ValkeyClusterTokens } from './valkey-cluster-tokens.ts';
+import type { ValkeyCommandRunner } from './valkey-command-runner.ts';
+import type { ValkeyConnectionOptions } from './valkey-connection-options.ts';
+import type { ValkeyConnectionResolver } from './valkey-connection-resolver.ts';
+import type { ValkeyRuntimeOptions } from './valkey-runtime-options.ts';
+import type { ValkeySubscriberClient } from './valkey-subscriber-connection.ts';
+import type { ValkeyTokenAuth } from './valkey-token-auth.ts';
+import type { ValkeySettings } from './valkey.config.ts';
 
 /** Options every connection takes, standalone or a node of a cluster. */
 interface ValkeyNodeOptions {

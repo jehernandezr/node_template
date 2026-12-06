@@ -1,9 +1,9 @@
 import { TenantWriteGate } from '@platform/sharding';
-import { LuaScript } from './lua-script.js';
-import { ValkeyCommand } from './valkey-command.enum.js';
-import type { ValkeyCommandExecutor } from './valkey-command-executor.js';
-import type { ValkeyKeyspace } from './valkey-keyspace.js';
-import { ValkeyUnavailableError } from './valkey-unavailable.error.js';
+import { LuaScript } from './lua-script.ts';
+import { ValkeyCommand } from './valkey-command.enum.ts';
+import type { ValkeyCommandExecutor } from './valkey-command-executor.ts';
+import type { ValkeyKeyspace } from './valkey-keyspace.ts';
+import { ValkeyUnavailableError } from './valkey-unavailable.error.ts';
 
 /**
  * Valkey write gate: closing it means creating `<prefix>:tenant-write-gate:<tenant>` with the id of the move that

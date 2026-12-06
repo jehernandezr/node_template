@@ -1,5 +1,5 @@
-import { ErrorCode } from '../error-code.js';
-import { KernelErrorCode } from '../kernel-error-code.enum.js';
+import { ErrorCode } from '../error-code.ts';
+import { KernelErrorCode } from '../kernel-error-code.enum.ts';
 
 describe('ErrorCode', () => {
   it.each([

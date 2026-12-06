@@ -8,7 +8,7 @@ import {
 } from '@contracts/tasks';
 import type { HttpTestClient } from '@platform/http/test-utils';
 import { ContainerRuntime } from '@platform/kernel/test-utils';
-import { TasksTestApp } from './utils/index.js';
+import { TasksTestApp } from './utils/index.ts';
 
 const ANA = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9b01';
 const OUTSIDER = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9b07';

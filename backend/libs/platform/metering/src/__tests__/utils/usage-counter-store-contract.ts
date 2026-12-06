@@ -1,5 +1,5 @@
 import { UsageMetric } from '@contracts/billing';
-import type { UsageCounterStore } from '../../usage-counter-store.js';
+import type { UsageCounterStore } from '../../usage-counter-store.ts';
 
 const TENANT_A = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a01';
 const TENANT_B = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a02';

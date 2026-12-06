@@ -1,10 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import { SessionTokens } from '@contracts/identity';
-import { SecretGenerator } from '../../../shared/security/secret-generator.js';
-import { SecretHasher } from '../../../shared/security/secret-hasher.js';
-import { TokensFacade } from '../../tokens/index.js';
-import { SessionToken } from '../domain/session-token.js';
-import { Session, type SessionState } from '../domain/session.js';
+import { SecretGenerator } from '../../../shared/security/secret-generator.ts';
+import { SecretHasher } from '../../../shared/security/secret-hasher.ts';
+import { TokensFacade } from '../../tokens/index.ts';
+import { SessionToken } from '../domain/session-token.ts';
+import { Session, type SessionState } from '../domain/session.ts';
 
 /**
  * Builds a session's tokens: the opaque session token of its generation and the access token. The secret of

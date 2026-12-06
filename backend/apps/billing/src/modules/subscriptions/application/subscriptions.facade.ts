@@ -1,8 +1,8 @@
-import type { Entitlements } from '../domain/entitlements.js';
+import type { Entitlements } from '../domain/entitlements.ts';
 import type {
   ClosedSubscriptionPeriod,
   CurrentSubscription,
-} from './current-subscription.js';
+} from './current-subscription.ts';
 
 /** Opens, reads, closes and settles tenant subscriptions for invoices, payments and usage. */
 export abstract class SubscriptionsFacade {

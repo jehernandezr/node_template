@@ -1,8 +1,8 @@
 import { CallOutcome, CallOutcomeKind } from '@platform/primitives';
-import { InternalApiErrorCode } from '../errors/internal-api-error-code.enum.js';
-import { InternalApiReason } from '../contract/internal-api-reason.enum.js';
-import type { PayloadLimit } from '../contract/payload-limit.js';
-import type { CallRoute } from './call-route.js';
+import { InternalApiErrorCode } from '../errors/internal-api-error-code.enum.ts';
+import { InternalApiReason } from '../contract/internal-api-reason.enum.ts';
+import type { PayloadLimit } from '../contract/payload-limit.ts';
+import type { CallRoute } from './call-route.ts';
 
 /** Checks the result of a handler against the contract of its call. */
 export class HandlerOutcomeChecker {

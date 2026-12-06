@@ -1,6 +1,6 @@
 import { FailureKind } from '@platform/kernel';
-import { PostgresFailureClassifier } from '../postgres-failure-classifier.js';
-import { PostgresSqlState } from '../postgres-sql-state.enum.js';
+import { PostgresFailureClassifier } from '../postgres-failure-classifier.ts';
+import { PostgresSqlState } from '../postgres-sql-state.enum.ts';
 
 describe('PostgresFailureClassifier', () => {
   it.each([

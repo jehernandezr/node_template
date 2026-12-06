@@ -1,6 +1,6 @@
 import { FailureKind } from '@platform/kernel';
 import { FailureClassifier } from '@platform/primitives';
-import type { PostgresSqlState } from './postgres-sql-state.enum.js';
+import type { PostgresSqlState } from './postgres-sql-state.enum.ts';
 
 /**
  * Classifies Postgres driver errors. SQLSTATEs are translated by this

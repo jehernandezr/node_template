@@ -1,6 +1,6 @@
 import { TimestampTransformer } from '@platform/persistence';
 import { Check, Column, Entity, PrimaryColumn } from 'typeorm';
-import { SagaSqlValues } from './saga-sql-values.js';
+import { SagaSqlValues } from './saga-sql-values.ts';
 
 /**
  * Row of `saga.step_log`: one attempt of a step in one direction. The key is

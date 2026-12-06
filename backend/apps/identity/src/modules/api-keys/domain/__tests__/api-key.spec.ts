@@ -1,6 +1,6 @@
 import { DurationMs } from '@platform/kernel';
 import { ApiKeyEnvironment, ApiKeyStatus } from '@contracts/identity';
-import { ApiKey } from '../api-key.js';
+import { ApiKey } from '../api-key.ts';
 
 const NOW = new Date('2026-11-16T10:00:00.000Z');
 

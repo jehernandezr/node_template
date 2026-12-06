@@ -1,4 +1,4 @@
-import type { EmailRequest } from './email-request.js';
+import type { EmailRequest } from './email-request.ts';
 
 /** Email sending for the other modules. */
 export abstract class EmailFacade {

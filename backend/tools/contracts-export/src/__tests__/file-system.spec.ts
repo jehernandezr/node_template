@@ -1,9 +1,9 @@
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import type { FileSystem } from '../file-system.js';
-import { NodeFileSystem } from '../node-file-system.js';
-import { InMemoryFileSystem } from './utils/in-memory-file-system.js';
+import type { FileSystem } from '../file-system.ts';
+import { NodeFileSystem } from '../node-file-system.ts';
+import { InMemoryFileSystem } from './utils/in-memory-file-system.ts';
 
 interface Harness {
   readonly fileSystem: FileSystem;

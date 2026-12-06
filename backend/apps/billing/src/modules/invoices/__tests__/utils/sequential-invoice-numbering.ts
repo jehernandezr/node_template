@@ -1,4 +1,4 @@
-import { InvoiceNumbering } from '../../ports/invoice-numbering.js';
+import { InvoiceNumbering } from '../../ports/invoice-numbering.ts';
 
 /** `InvoiceNumbering` that hands out each series' numbers in order, without gaps. */
 export class SequentialInvoiceNumbering extends InvoiceNumbering {

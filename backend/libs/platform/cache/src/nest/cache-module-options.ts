@@ -1,6 +1,6 @@
 import type { Abstract, ModuleMetadata, Type } from '@nestjs/common';
 import type { MetricsPort } from '@platform/observability';
-import type { CachePort } from '../cache-port.js';
+import type { CachePort } from '../cache-port.ts';
 
 /** Options of `CacheModule.forRoot`. */
 export interface CacheModuleOptions {

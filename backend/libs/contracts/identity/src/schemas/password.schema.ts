@@ -3,12 +3,12 @@ import type {
   ChangePasswordRequest,
   PasswordResetConfirmRequest,
   PasswordResetRequest,
-} from '../types/password.type.js';
+} from '../types/password.type.ts';
 import {
   ActionTokenFieldSchema,
   EmailFieldSchema,
   PasswordFieldSchema,
-} from './user.schema.js';
+} from './user.schema.ts';
 
 export const ChangePasswordRequestSchema = z
   .strictObject({

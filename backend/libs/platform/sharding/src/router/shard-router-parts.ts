@@ -1,11 +1,11 @@
 import type { Clock } from '@platform/kernel';
-import type { ShardingStrategy } from '../sharding-strategy.js';
-import type { DirectoryChangeApplier } from './directory-change-applier.js';
-import type { InstanceResolver } from './instance-resolver.js';
-import type { PlacementCache } from './placement-cache.js';
-import type { PlacementInvalidator } from './placement-invalidator.js';
-import type { PlacementLoader } from './placement-loader.js';
-import type { RoutingKeyNormalizer } from './routing-key-normalizer.js';
+import type { ShardingStrategy } from '../sharding-strategy.ts';
+import type { DirectoryChangeApplier } from './directory-change-applier.ts';
+import type { InstanceResolver } from './instance-resolver.ts';
+import type { PlacementCache } from './placement-cache.ts';
+import type { PlacementInvalidator } from './placement-invalidator.ts';
+import type { PlacementLoader } from './placement-loader.ts';
+import type { RoutingKeyNormalizer } from './routing-key-normalizer.ts';
 
 /** The parts `ShardRouter` resolves and invalidates with. `ShardRouterAssembler` builds them. */
 export interface ShardRouterParts {

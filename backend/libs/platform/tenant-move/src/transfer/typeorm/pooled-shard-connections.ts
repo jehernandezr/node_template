@@ -1,6 +1,6 @@
 import type { ShardDataSources, ShardLocation } from '@platform/persistence';
 import type { DataSource } from 'typeorm';
-import { ShardConnections } from './shard-connections.js';
+import { ShardConnections } from './shard-connections.ts';
 
 /** The connections of the process pool of shard `DataSource`s. */
 export class PooledShardConnections extends ShardConnections {

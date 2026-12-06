@@ -1,5 +1,5 @@
-import { SubscriptionMaintenance } from '../../modules/subscriptions/ports/subscription-maintenance.js';
-import type { InMemorySubscriptions } from './in-memory-subscriptions.js';
+import { SubscriptionMaintenance } from '../../modules/subscriptions/ports/subscription-maintenance.ts';
+import type { InMemorySubscriptions } from './in-memory-subscriptions.ts';
 
 /** `SubscriptionMaintenance` over the one tenant whose subscription the in-memory repository keeps. */
 export class SingleTenantMaintenance extends SubscriptionMaintenance {

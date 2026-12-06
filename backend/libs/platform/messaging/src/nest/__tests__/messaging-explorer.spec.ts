@@ -5,18 +5,18 @@ import {
   EnvelopeBuilder,
   InMemoryOutboxStore,
   InMemoryProcessedMessageStore,
-} from '../../__tests__/utils/index.js';
-import { DispatchOutcome } from '../../dispatch/dispatch-outcome.enum.js';
-import { MessageDispatcher } from '../../dispatch/message-dispatcher.js';
-import { MessagingErrorCode } from '../../errors/messaging-error-code.enum.js';
-import { Topology } from '../../topology/topology.js';
-import { MessagingModule } from '../messaging.module.js';
+} from '../../__tests__/utils/index.ts';
+import { DispatchOutcome } from '../../dispatch/dispatch-outcome.enum.ts';
+import { MessageDispatcher } from '../../dispatch/message-dispatcher.ts';
+import { MessagingErrorCode } from '../../errors/messaging-error-code.enum.ts';
+import { Topology } from '../../topology/topology.ts';
+import { MessagingModule } from '../messaging.module.ts';
 import {
   RecordingUserConsumer,
   SecondUserConsumer,
   TestPlatformModule,
   UserRegisteredV1,
-} from './utils/index.js';
+} from './utils/index.ts';
 
 const EMPTY_TOPOLOGY = new Topology({ topics: [], queues: [], routes: [] });
 

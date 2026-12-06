@@ -1,8 +1,8 @@
 import { JobScheduleKind, DurationMs } from '@platform/kernel';
 import { FixedClock } from '@platform/kernel/test-utils';
-import { InternalApiJob } from '../internal-api-job.enum.js';
-import { ProcessedCallRetentionJob } from '../processed-call-retention-job.js';
-import { RecordingPurgeableStore } from './utils/recording-purgeable-store.js';
+import { InternalApiJob } from '../internal-api-job.enum.ts';
+import { ProcessedCallRetentionJob } from '../processed-call-retention-job.ts';
+import { RecordingPurgeableStore } from './utils/recording-purgeable-store.ts';
 
 describe('ProcessedCallRetentionJob', () => {
   it('run, default retention, purges before now minus seven days', async () => {

@@ -1,8 +1,8 @@
-import type { NotificationsConfig } from '../../../notifications.config.js';
-import { PushSenderKind } from '../../../shared/enums/push-sender-kind.enum.js';
-import type { PushSender } from '../ports/push-sender.js';
-import { InMemoryPushSender } from './in-memory-push-sender.js';
-import { NonePushSender } from './none-push-sender.js';
+import type { NotificationsConfig } from '../../../notifications.config.ts';
+import { PushSenderKind } from '../../../shared/enums/push-sender-kind.enum.ts';
+import type { PushSender } from '../ports/push-sender.ts';
+import { InMemoryPushSender } from './in-memory-push-sender.ts';
+import { NonePushSender } from './none-push-sender.ts';
 
 /** Builds the `PushSender` that `NOTIFICATIONS_PUSH_SENDER` asks for. */
 export class PushSenderSelector {

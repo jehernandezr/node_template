@@ -1,11 +1,11 @@
 import type { SesEmailClient } from '@platform/adapters-aws';
 import { ConfigValidationError } from '@platform/config';
-import type { NotificationsConfig } from '../../../notifications.config.js';
-import { EmailSenderKind } from '../../../shared/enums/email-sender-kind.enum.js';
-import type { EmailSender } from '../ports/email-sender.js';
-import { InMemoryEmailSender } from './in-memory-email-sender.js';
-import { SesEmailSender } from './ses-email-sender.js';
-import type { SmtpEmailSenderFactory } from './smtp-email-sender-factory.js';
+import type { NotificationsConfig } from '../../../notifications.config.ts';
+import { EmailSenderKind } from '../../../shared/enums/email-sender-kind.enum.ts';
+import type { EmailSender } from '../ports/email-sender.ts';
+import { InMemoryEmailSender } from './in-memory-email-sender.ts';
+import { SesEmailSender } from './ses-email-sender.ts';
+import type { SmtpEmailSenderFactory } from './smtp-email-sender-factory.ts';
 
 /**
  * Picks the `EmailSender` that `NOTIFICATIONS_EMAIL_SENDER` asks for. The SES client comes from `AwsModule`, which

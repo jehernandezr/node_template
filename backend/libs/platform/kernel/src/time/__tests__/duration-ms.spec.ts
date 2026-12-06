@@ -1,4 +1,4 @@
-import { DurationMs } from '../duration-ms.js';
+import { DurationMs } from '../duration-ms.ts';
 
 describe('DurationMs', () => {
   it('gives each length in milliseconds', () => {

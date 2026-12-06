@@ -1,5 +1,5 @@
-import { DomainError } from './domain-error.js';
-import { KernelErrorCode } from './kernel-error-code.enum.js';
+import { DomainError } from './domain-error.ts';
+import { KernelErrorCode } from './kernel-error-code.enum.ts';
 
 /**
  * Thrown when a value is not a valid UUIDv7. Neither the message nor the

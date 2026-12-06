@@ -1,12 +1,12 @@
 import { SystemClock } from '@platform/kernel';
 import { FixedClock } from '@platform/kernel/test-utils';
 import { BackoffStrategy, Deadline, RetryPolicy } from '@platform/primitives';
-import { ResilienceErrorCode } from '../errors/resilience-error-code.enum.js';
-import { ResilienceTimeoutError } from '../errors/resilience-timeout.error.js';
-import { TimeoutScope } from '../errors/timeout-scope.enum.js';
-import { ResilienceEventKind } from '../events/resilience-event-kind.enum.js';
-import type { ResilienceEvent } from '../events/resilience-event.js';
-import { TestPolicies, UpstreamErrors } from './utils/index.js';
+import { ResilienceErrorCode } from '../errors/resilience-error-code.enum.ts';
+import { ResilienceTimeoutError } from '../errors/resilience-timeout.error.ts';
+import { TimeoutScope } from '../errors/timeout-scope.enum.ts';
+import { ResilienceEventKind } from '../events/resilience-event-kind.enum.ts';
+import type { ResilienceEvent } from '../events/resilience-event.ts';
+import { TestPolicies, UpstreamErrors } from './utils/index.ts';
 
 const API = TestPolicies.API;
 

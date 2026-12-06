@@ -1,5 +1,5 @@
 import { DomainError } from '@platform/kernel';
-import { TenantMoveErrorCode } from './tenant-move-error-code.enum.js';
+import { TenantMoveErrorCode } from './tenant-move-error-code.enum.ts';
 
 /** A move step that cannot continue. Only `RoundPending` is retried: the round continues on the next call. */
 export class TenantMoveError extends DomainError {

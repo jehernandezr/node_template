@@ -1,8 +1,8 @@
-import { InternalApiError } from '../errors/internal-api-error.js';
-import { InternalApiErrorCode } from '../errors/internal-api-error-code.enum.js';
-import type { HandlerResult } from '../server/handler-result.js';
-import { CallHandler } from '../server/call-handler.js';
-import type { CallMeta } from '../transport/call-meta.js';
+import { InternalApiError } from '../errors/internal-api-error.ts';
+import { InternalApiErrorCode } from '../errors/internal-api-error-code.enum.ts';
+import type { HandlerResult } from '../server/handler-result.ts';
+import { CallHandler } from '../server/call-handler.ts';
+import type { CallMeta } from '../transport/call-meta.ts';
 
 /** Adapts a method decorated with `@InternalHandler` to the `CallHandler` port. */
 export class BoundMethodHandler extends CallHandler {

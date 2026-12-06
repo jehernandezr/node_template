@@ -1,8 +1,8 @@
-import type { SagaDefinitionClass } from '../definition/saga-definition-class.js';
-import type { SagaRegistry } from '../definition/saga-registry.js';
-import type { SagaInstance } from '../model/saga-instance.js';
-import type { SagaEngine } from './saga-engine.js';
-import type { StartOptions } from './start-options.js';
+import type { SagaDefinitionClass } from '../definition/saga-definition-class.ts';
+import type { SagaRegistry } from '../definition/saga-registry.ts';
+import type { SagaInstance } from '../model/saga-instance.ts';
+import type { SagaEngine } from './saga-engine.ts';
+import type { StartOptions } from './start-options.ts';
 
 /**
  * What a use case injects to start a saga by its class:

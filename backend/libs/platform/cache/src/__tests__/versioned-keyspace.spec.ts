@@ -5,11 +5,11 @@ import {
 } from '@platform/kernel';
 import { SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { CanonicalJson, PrimitivesErrorCode } from '@platform/primitives';
-import { CacheErrorCode } from '../errors/cache-error-code.enum.js';
-import { InMemoryCache } from '../in-memory-cache.js';
-import { VersionedKeyspace } from '../versioned-keyspace.js';
-import { CyclicValue } from './utils/cyclic-value.js';
-import { CacheKeyTooLongError } from '../errors/cache-key-too-long.error.js';
+import { CacheErrorCode } from '../errors/cache-error-code.enum.ts';
+import { InMemoryCache } from '../in-memory-cache.ts';
+import { VersionedKeyspace } from '../versioned-keyspace.ts';
+import { CyclicValue } from './utils/cyclic-value.ts';
+import { CacheKeyTooLongError } from '../errors/cache-key-too-long.error.ts';
 
 const ORDERS = ['t1', 'orders'];
 

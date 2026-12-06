@@ -1,6 +1,6 @@
 import { SetMetadata } from '@nestjs/common';
-import type { MessageDefinition } from '../contracts/message-contract.js';
-import { SubscribeMetadata } from './subscribe-metadata.js';
+import type { MessageDefinition } from '../contracts/message-contract.ts';
+import { SubscribeMetadata } from './subscribe-metadata.ts';
 
 /** Factory of the `@Subscribe` decorator. */
 export class SubscribeDecorator {

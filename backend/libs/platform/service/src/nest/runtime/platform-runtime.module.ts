@@ -25,27 +25,27 @@ import { ResilienceModule } from '@platform/resilience/nest';
 import { SagaModule } from '@platform/saga/nest';
 import { SchedulingMode } from '@platform/scheduling';
 import { SchedulingModule } from '@platform/scheduling/nest';
-import { PlatformFailureClassifier } from '../../failures/platform-failure-classifier.js';
+import { PlatformFailureClassifier } from '../../failures/platform-failure-classifier.ts';
 import {
   RegionsConfig,
   ServiceRegions,
   type RegionsSettings,
-} from '../../regions/regions.config.js';
-import { HealthModule } from '../health/health.module.js';
-import type { ServiceDefinition } from '../../service-definition.js';
-import { UseCaseRunner } from '../../use-case-runner.js';
+} from '../../regions/regions.config.ts';
+import { HealthModule } from '../health/health.module.ts';
+import type { ServiceDefinition } from '../../service-definition.ts';
+import { UseCaseRunner } from '../../use-case-runner.ts';
 import type {
   PlatformRuntimeOptions,
   RuntimeAdapters,
-} from './platform-runtime-options.js';
-import { AdapterCapability } from './adapter-capability.js';
-import { DatabaseIamAuth } from './database-iam-auth.js';
-import { InternalApiCapability } from './internal-api-capability.js';
-import { LocalOnlyAdapters } from './local-only-adapters.js';
-import { MessagingCapability } from './messaging-capability.js';
-import { PersistenceCapability } from './persistence-capability.js';
-import { RoutingCacheCircuitBridge } from './routing-cache-circuit-bridge.js';
-import { RuntimeAdapterSelector } from './runtime-adapter-selector.js';
+} from './platform-runtime-options.ts';
+import { AdapterCapability } from './adapter-capability.ts';
+import { DatabaseIamAuth } from './database-iam-auth.ts';
+import { InternalApiCapability } from './internal-api-capability.ts';
+import { LocalOnlyAdapters } from './local-only-adapters.ts';
+import { MessagingCapability } from './messaging-capability.ts';
+import { PersistenceCapability } from './persistence-capability.ts';
+import { RoutingCacheCircuitBridge } from './routing-cache-circuit-bridge.ts';
+import { RuntimeAdapterSelector } from './runtime-adapter-selector.ts';
 
 /**
  * Composition of the platform library modules for a service: configuration,

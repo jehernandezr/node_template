@@ -1,10 +1,10 @@
-import { ConsistentHashRing } from '../consistent-hash-ring.js';
-import { ShardingErrorCode } from '../errors/sharding-error-code.enum.js';
+import { ConsistentHashRing } from '../consistent-hash-ring.ts';
+import { ShardingErrorCode } from '../errors/sharding-error-code.enum.ts';
 import {
   ConsistentHashStrategy,
   type ShardingStrategy,
-} from '../sharding-strategy.js';
-import { ShardStrategy } from '../model/shard-strategy.enum.js';
+} from '../sharding-strategy.ts';
+import { ShardStrategy } from '../model/shard-strategy.enum.ts';
 
 const keys = (count: number) =>
   Array.from({ length: count }, (_, i) => `key-${i}`);

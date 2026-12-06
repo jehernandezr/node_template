@@ -2,14 +2,14 @@ import { Injectable } from '@nestjs/common';
 import { InvoiceIssuedEvent } from '@contracts/billing';
 import { Clock, IdGenerator, TransactionManager } from '@platform/kernel';
 import { MessageBus } from '@platform/messaging';
-import { BillingSettings } from '../../../billing.settings.js';
-import { BillingDefaults } from '../../../shared/constants/billing-defaults.constants.js';
-import { SubscriptionsFacade } from '../../subscriptions/index.js';
-import { UsageFacade } from '../../usage/index.js';
-import { InvoiceComposer } from '../domain/invoice-composer.js';
-import { InvoiceNumbering } from '../ports/invoice-numbering.js';
-import { InvoiceRepository } from '../ports/invoice.repository.js';
-import { Invoice, type InvoiceState } from '../domain/invoice.js';
+import { BillingSettings } from '../../../billing.settings.ts';
+import { BillingDefaults } from '../../../shared/constants/billing-defaults.constants.ts';
+import { SubscriptionsFacade } from '../../subscriptions/index.ts';
+import { UsageFacade } from '../../usage/index.ts';
+import { InvoiceComposer } from '../domain/invoice-composer.ts';
+import { InvoiceNumbering } from '../ports/invoice-numbering.ts';
+import { InvoiceRepository } from '../ports/invoice.repository.ts';
+import { Invoice, type InvoiceState } from '../domain/invoice.ts';
 
 /**
  * Closes the expired period of the subscription and issues its invoice with the next sequence number, all in one

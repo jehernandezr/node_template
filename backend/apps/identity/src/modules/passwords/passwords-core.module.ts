@@ -1,24 +1,24 @@
 import { Module } from '@nestjs/common';
 import { BloomModule } from '@platform/bloom/nest';
 import { PersistenceModule } from '@platform/persistence/nest';
-import { LocalPasswordsFacade } from './application/local-passwords.facade.js';
-import { PasswordAcceptance } from './application/password-acceptance.js';
-import { PasswordVerifier } from './application/password-verifier.js';
-import { PasswordsFacade } from './application/passwords.facade.js';
-import { BreachedPasswordList } from './ports/breached-password-list.js';
-import { PasswordCredentialRepository } from './ports/password-credential.repository.js';
-import { PasswordHasher } from './ports/password-hasher.js';
-import { PasswordResetRepository } from './ports/password-reset.repository.js';
-import { PasswordResetRetention } from './ports/password-reset-retention.js';
-import { PasswordResetEntity } from './adapters/entities/password-reset.entity.js';
-import { TypeOrmPasswordResetRepository } from './adapters/typeorm-password-reset.repository.js';
-import { TypeOrmPasswordResetRetention } from './adapters/typeorm-password-reset-retention.js';
-import { NodeArgon2idHasher } from './adapters/node-argon2id-hasher.js';
-import { PasswordCredentialEntity } from './adapters/entities/password-credential.entity.js';
-import { TypeOrmPasswordCredentialRepository } from './adapters/typeorm-password-credential.repository.js';
-import { BloomBreachedPasswordList } from './adapters/bloom-breached-password-list.js';
-import { KnownBreachedPasswordsSource } from './adapters/known-breached-passwords-source.js';
-import { BloomFilterName } from '../../shared/enums/bloom-filter-name.enum.js';
+import { LocalPasswordsFacade } from './application/local-passwords.facade.ts';
+import { PasswordAcceptance } from './application/password-acceptance.ts';
+import { PasswordVerifier } from './application/password-verifier.ts';
+import { PasswordsFacade } from './application/passwords.facade.ts';
+import { BreachedPasswordList } from './ports/breached-password-list.ts';
+import { PasswordCredentialRepository } from './ports/password-credential.repository.ts';
+import { PasswordHasher } from './ports/password-hasher.ts';
+import { PasswordResetRepository } from './ports/password-reset.repository.ts';
+import { PasswordResetRetention } from './ports/password-reset-retention.ts';
+import { PasswordResetEntity } from './adapters/entities/password-reset.entity.ts';
+import { TypeOrmPasswordResetRepository } from './adapters/typeorm-password-reset.repository.ts';
+import { TypeOrmPasswordResetRetention } from './adapters/typeorm-password-reset-retention.ts';
+import { NodeArgon2idHasher } from './adapters/node-argon2id-hasher.ts';
+import { PasswordCredentialEntity } from './adapters/entities/password-credential.entity.ts';
+import { TypeOrmPasswordCredentialRepository } from './adapters/typeorm-password-credential.repository.ts';
+import { BloomBreachedPasswordList } from './adapters/bloom-breached-password-list.ts';
+import { KnownBreachedPasswordsSource } from './adapters/known-breached-passwords-source.ts';
+import { BloomFilterName } from '../../shared/enums/bloom-filter-name.enum.ts';
 
 /**
  * The part of `Passwords` other modules depend on: its facade and what the facade needs, with the repositories and services its entry module also uses.

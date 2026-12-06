@@ -4,14 +4,14 @@ import {
   type DeviceSignatureFields,
 } from '@contracts/identity';
 import { Clock } from '@platform/kernel';
-import { IdentityDefaults } from '../../../shared/constants/identity-defaults.constants.js';
-import { IdentityError } from '../../../shared/errors/identity.error.js';
-import { DeviceApprovalStore } from '../ports/device-approval-store.js';
-import { DeviceRepository } from '../ports/device.repository.js';
-import { DeviceRoute } from '../domain/device-route.js';
-import { DeviceSignatureVerifier } from '../ports/device-signature-verifier.js';
-import { DeviceSignedMessage } from '../domain/device-signed-message.js';
-import type { Device } from '../domain/device.js';
+import { IdentityDefaults } from '../../../shared/constants/identity-defaults.constants.ts';
+import { IdentityError } from '../../../shared/errors/identity.error.ts';
+import { DeviceApprovalStore } from '../ports/device-approval-store.ts';
+import { DeviceRepository } from '../ports/device.repository.ts';
+import { DeviceRoute } from '../domain/device-route.ts';
+import { DeviceSignatureVerifier } from '../ports/device-signature-verifier.ts';
+import { DeviceSignedMessage } from '../domain/device-signed-message.ts';
+import type { Device } from '../domain/device.ts';
 
 /** The device that signed a request without a session, already verified. */
 export interface SignedDevice {

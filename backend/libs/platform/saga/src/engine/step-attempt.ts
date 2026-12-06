@@ -1,8 +1,8 @@
 import type { CallOutcome } from '@platform/primitives';
-import type { CompiledStep } from '../definition/compiled-step.js';
-import type { SagaInstance } from '../model/saga-instance.js';
-import type { StepDirection } from '../model/step-direction.enum.js';
-import type { StepLogEntry } from '../model/step-log-entry.js';
+import type { CompiledStep } from '../definition/compiled-step.ts';
+import type { SagaInstance } from '../model/saga-instance.ts';
+import type { StepDirection } from '../model/step-direction.enum.ts';
+import type { StepLogEntry } from '../model/step-log-entry.ts';
 
 /** The attempt of a step about to be dispatched: which step, in which direction and against which call. */
 export interface StepTarget {

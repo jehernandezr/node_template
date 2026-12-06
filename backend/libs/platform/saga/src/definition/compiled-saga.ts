@@ -1,4 +1,4 @@
-import type { CompiledStep } from './compiled-step.js';
+import type { CompiledStep } from './compiled-step.ts';
 
 /** Validated saga definition. */
 export interface CompiledSaga<TState> {

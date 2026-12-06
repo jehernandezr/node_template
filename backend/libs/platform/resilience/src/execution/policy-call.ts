@@ -1,10 +1,10 @@
-import type { PolicyName } from '../policy/policy-name.js';
-import type { DependencyEntry } from '../policy/dependency-entry.js';
-import type { ResiliencePolicyConfig } from '../policy/resilience-policy-config.js';
+import type { PolicyName } from '../policy/policy-name.ts';
+import type { DependencyEntry } from '../policy/dependency-entry.ts';
+import type { ResiliencePolicyConfig } from '../policy/resilience-policy-config.ts';
 import type {
   ResilienceCallOptions,
   ResilientOperation,
-} from './resilience-call-options.js';
+} from './resilience-call-options.ts';
 
 /** A call already resolved against its policy, ready for the executor. */
 export interface PolicyCall<T> {

@@ -1,9 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { DestructiveSqlDetector } from '../destructive-sql-detector.js';
-import { MigrationSafetyCheck } from '../migration-safety-check.js';
-import { MigrationSourceScanner } from '../migration-source-scanner.js';
-import { ReviewedTightenings } from '../reviewed-tightenings.js';
+import { DestructiveSqlDetector } from '../destructive-sql-detector.ts';
+import { MigrationSafetyCheck } from '../migration-safety-check.ts';
+import { MigrationSourceScanner } from '../migration-source-scanner.ts';
+import { ReviewedTightenings } from '../reviewed-tightenings.ts';
 
 const FIXTURES = join(__dirname, 'utils', 'fixtures', 'migrations');
 

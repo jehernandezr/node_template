@@ -2,8 +2,8 @@ import { platformShardMigrations } from '@platform/adapters-postgres';
 import { ContainerRuntime } from '@platform/kernel/test-utils';
 import { MergedTenantMoveManifest } from '@platform/tenant-move';
 import { TenantMoveRehearsal } from '@platform/tenant-move/test-utils';
-import { ProjectionsModule } from '../modules/projections/projections.module.js';
-import { RunsModule } from '../modules/runs/runs.module.js';
+import { ProjectionsModule } from '../modules/projections/projections.module.ts';
+import { RunsModule } from '../modules/runs/runs.module.ts';
 
 const runtime = new ContainerRuntime(process.env);
 

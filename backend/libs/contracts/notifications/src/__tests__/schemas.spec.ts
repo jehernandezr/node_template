@@ -2,18 +2,18 @@ import { validateContract } from '@contracts/platform';
 import {
   NotificationPolicy,
   NotificationsLimits,
-} from '../constants/notifications.constants.js';
+} from '../constants/notifications.constants.ts';
 import {
   EmailTemplate,
   NotificationType,
   TemplateParameter,
-} from '../enums/notifications.enum.js';
+} from '../enums/notifications.enum.ts';
 import {
   AppNotificationSchema,
   EmailTemplateSchema,
   TemplateParameterSchema,
-} from '../schemas/notification.schema.js';
-import { Ids, Now } from './utils/fixtures.js';
+} from '../schemas/notification.schema.ts';
+import { Ids, Now } from './utils/fixtures.ts';
 
 const notification = {
   id: Ids.item,

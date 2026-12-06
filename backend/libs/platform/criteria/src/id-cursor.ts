@@ -1,4 +1,4 @@
-import type { CursorCodec } from './cursor-codec.js';
+import type { CursorCodec } from './cursor-codec.ts';
 
 /** Opaque cursors for pages ordered by UUIDv7 id: the cursor stores the id of the last item of the page. */
 export class IdCursor {

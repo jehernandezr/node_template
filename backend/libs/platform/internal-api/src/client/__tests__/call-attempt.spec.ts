@@ -7,12 +7,12 @@ import {
 } from '@platform/observability';
 import { CallOutcome, CallOutcomeKind, Deadline } from '@platform/primitives';
 import { z } from 'zod';
-import { CallResolver } from '../../contract/call-resolver.js';
-import { CallAttempt } from '../call-attempt.js';
-import { ClientOutcomeChecker } from '../client-outcome-checker.js';
-import { PayloadLimit } from '../../contract/payload-limit.js';
-import { RetryableOutcomeError } from '../retryable-outcome.error.js';
-import { ScriptedTransport } from './utils/scripted-transport.js';
+import { CallResolver } from '../../contract/call-resolver.ts';
+import { CallAttempt } from '../call-attempt.ts';
+import { ClientOutcomeChecker } from '../client-outcome-checker.ts';
+import { PayloadLimit } from '../../contract/payload-limit.ts';
+import { RetryableOutcomeError } from '../retryable-outcome.error.ts';
+import { ScriptedTransport } from './utils/scripted-transport.ts';
 
 const Create = defineCall({
   id: 'billing.invoices.create.v1',

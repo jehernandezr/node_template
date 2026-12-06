@@ -5,7 +5,7 @@ import type {
   NestApplicationOptions,
 } from '@nestjs/common';
 import { NestFactory, type AbstractHttpAdapter } from '@nestjs/core';
-import { ServiceApplicationFactory } from './service-application-factory.js';
+import { ServiceApplicationFactory } from './service-application-factory.ts';
 
 /** `ServiceApplicationFactory` over `NestFactory`, the one the services use. */
 export class NestServiceApplicationFactory extends ServiceApplicationFactory {

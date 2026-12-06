@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { ReportsErrorCode, type ReportRunDetail } from '@contracts/reports';
-import { ReportsError } from '../../../shared/errors/reports.error.js';
-import { ReportResultStore } from '../ports/report-result-store.js';
-import { ReportRunRepository } from '../ports/report-run.repository.js';
-import { RunViews } from './run-views.js';
+import { ReportsError } from '../../../shared/errors/reports.error.ts';
+import { ReportResultStore } from '../ports/report-result-store.ts';
+import { ReportRunRepository } from '../ports/report-run.repository.ts';
+import { RunViews } from './run-views.ts';
 
 /** One run of a tenant, with its result once it is ready. */
 @Injectable()

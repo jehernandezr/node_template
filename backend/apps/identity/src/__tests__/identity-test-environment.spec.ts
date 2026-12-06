@@ -1,5 +1,5 @@
-import { identityConfigSchema } from '../identity.config.js';
-import { IdentityTestEnvironment } from './utils/index.js';
+import { identityConfigSchema } from '../identity.config.ts';
+import { IdentityTestEnvironment } from './utils/index.ts';
 
 describe('IdentityTestEnvironment', () => {
   it('builds a valid identity configuration', () => {

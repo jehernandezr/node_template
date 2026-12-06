@@ -1,14 +1,14 @@
 import { randomBytes } from 'node:crypto';
 import type { ConfigEnv } from '@platform/config';
 import { HttpTestClient } from '@platform/http/test-utils';
-import { MigrationTarget } from '../../migration-target.enum.js';
-import { ServiceBootstrap } from '../../nest/bootstrap/service-bootstrap.js';
-import type { RunningService } from '../../nest/bootstrap/running-service.js';
-import { ServiceMigrator } from '../../nest/bootstrap/service-migrator.js';
-import { InternalCallsClient } from './internal-calls-client.js';
-import type { ProbeDatabase } from './probe-database.js';
-import type { ServiceTestAppOptions } from './service-test-app-options.js';
-import type { TestServer } from './test-server.js';
+import { MigrationTarget } from '../../migration-target.enum.ts';
+import { ServiceBootstrap } from '../../nest/bootstrap/service-bootstrap.ts';
+import type { RunningService } from '../../nest/bootstrap/running-service.ts';
+import { ServiceMigrator } from '../../nest/bootstrap/service-migrator.ts';
+import { InternalCallsClient } from './internal-calls-client.ts';
+import type { ProbeDatabase } from './probe-database.ts';
+import type { ServiceTestAppOptions } from './service-test-app-options.ts';
+import type { TestServer } from './test-server.ts';
 
 /**
  * A whole service over real PostgreSQL and Valkey for integration and end-to-end tests: it starts the databases and the

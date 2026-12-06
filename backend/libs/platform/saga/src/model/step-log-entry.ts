@@ -1,5 +1,5 @@
-import type { StepDirection } from './step-direction.enum.js';
-import type { StepStatus } from './step-status.enum.js';
+import type { StepDirection } from './step-direction.enum.ts';
+import type { StepStatus } from './step-status.enum.ts';
 
 /** Journal entry: one attempt of a step in one direction. */
 export interface StepLogEntry {

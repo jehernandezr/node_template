@@ -1,5 +1,5 @@
 import { createPublicKey } from 'node:crypto';
-import { NewDevice } from '../new-device.js';
+import { NewDevice } from '../new-device.ts';
 
 describe('NewDevice', () => {
   it('holds a P-256 public key as base64url SPKI DER', () => {

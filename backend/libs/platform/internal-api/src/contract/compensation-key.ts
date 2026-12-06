@@ -1,4 +1,4 @@
-import { StepKeyDirection } from './step-key-direction.enum.js';
+import { StepKeyDirection } from './step-key-direction.enum.ts';
 
 /**
  * Convention for keys shared by a step and its compensation: `<base>:forward` and `<base>:compensate`, with the same

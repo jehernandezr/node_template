@@ -1,5 +1,5 @@
-import { SubscriptionRepository } from '../../modules/subscriptions/ports/subscription.repository.js';
-import { Subscription } from '../../modules/subscriptions/domain/subscription.js';
+import { SubscriptionRepository } from '../../modules/subscriptions/ports/subscription.repository.ts';
+import { Subscription } from '../../modules/subscriptions/domain/subscription.ts';
 
 /** The subscription of one tenant kept in memory, stored as snapshots so a write is only seen once saved. */
 export class InMemorySubscriptions extends SubscriptionRepository {

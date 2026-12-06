@@ -1,6 +1,6 @@
-import type { MfaRecovery } from '../../domain/mfa-recovery.js';
-import { TypeOrmMfaFactorRepository } from '../../adapters/typeorm-mfa-factor.repository.js';
-import { SecondStartGate } from './second-start-gate.js';
+import type { MfaRecovery } from '../../domain/mfa-recovery.ts';
+import { TypeOrmMfaFactorRepository } from '../../adapters/typeorm-mfa-factor.repository.ts';
+import { SecondStartGate } from './second-start-gate.ts';
 
 /**
  * `TypeOrmMfaFactorRepository` that holds the first pending recovery lookup until a second start reaches the

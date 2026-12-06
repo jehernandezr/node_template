@@ -1,6 +1,6 @@
 import type { ShardDataSources, ShardLocation } from '@platform/persistence';
 import type { DataSource } from 'typeorm';
-import type { FakeDataSource } from './fake-data-source.js';
+import type { FakeDataSource } from './fake-data-source.ts';
 
 /** Test shard source: picks the test `DataSource` of each location and records the ones requested. */
 export class FakeShardDataSources {

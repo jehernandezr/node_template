@@ -1,6 +1,6 @@
 import { PlatformError } from '@platform/kernel';
-import { ConfigErrorCode } from '../config-error-code.enum.js';
-import { ConfigValidationError } from '../config-validation.error.js';
+import { ConfigErrorCode } from '../config-error-code.enum.ts';
+import { ConfigValidationError } from '../config-validation.error.ts';
 
 describe('ConfigValidationError', () => {
   it('extends PlatformError with a stable code', () => {

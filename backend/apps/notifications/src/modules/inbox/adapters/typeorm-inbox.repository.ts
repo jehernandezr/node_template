@@ -3,9 +3,9 @@ import type { NotificationType } from '@contracts/notifications';
 import type { UserRef } from '@contracts/platform';
 import { RepositoryKit, UserShardRepository } from '@platform/persistence';
 import { IsNull } from 'typeorm';
-import { InboxRepository } from '../ports/inbox.repository.js';
-import type { NotificationState } from '../domain/notification.js';
-import { NotificationEntity } from './entities/notification.entity.js';
+import { InboxRepository } from '../ports/inbox.repository.ts';
+import type { NotificationState } from '../domain/notification.ts';
+import { NotificationEntity } from './entities/notification.entity.ts';
 
 /** `InboxRepository` over `notifications` in the user's shard. */
 @Injectable()

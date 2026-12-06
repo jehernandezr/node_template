@@ -2,12 +2,12 @@ import { PlatformErrorCode } from '@contracts/platform';
 import { SystemClock } from '@platform/kernel';
 import { TimerScheduler } from '@platform/primitives';
 import { Cluster, type Command } from 'iovalkey';
-import { ValkeyClientStatus } from '../valkey-client-status.enum.js';
-import { ValkeyClusterCommandRunner } from '../valkey-cluster-command-runner.js';
-import { ValkeyClusterReadiness } from '../valkey-cluster-readiness.js';
-import { ValkeyClusterSubscriber } from '../valkey-cluster-subscriber.js';
-import { ValkeyCommand } from '../valkey-command.enum.js';
-import { PollUntil } from './utils/index.js';
+import { ValkeyClientStatus } from '../valkey-client-status.enum.ts';
+import { ValkeyClusterCommandRunner } from '../valkey-cluster-command-runner.ts';
+import { ValkeyClusterReadiness } from '../valkey-cluster-readiness.ts';
+import { ValkeyClusterSubscriber } from '../valkey-cluster-subscriber.ts';
+import { ValkeyCommand } from '../valkey-command.enum.ts';
+import { PollUntil } from './utils/index.ts';
 
 /** A cluster client that never connects, whose state the test sets, and that answers every command it is sent. */
 class ScriptedCluster extends Cluster {

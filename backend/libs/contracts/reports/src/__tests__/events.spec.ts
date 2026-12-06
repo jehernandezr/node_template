@@ -5,18 +5,18 @@ import {
 } from '@contracts/platform';
 import { TasksEvent } from '@contracts/tasks';
 import { BillingEvent, RecordUsageCommand } from '@contracts/billing';
-import { reportsContract } from '../contract.js';
-import { ReportRunStatus, ReportType } from '../enums/reports.enum.js';
+import { reportsContract } from '../contract.ts';
+import { ReportRunStatus, ReportType } from '../enums/reports.enum.ts';
 import {
   ReportsCommand,
   ReportsEvent,
   ReportsQueue,
   NotificationsReference,
-} from '../enums/identifiers.enum.js';
-import { RunCompletedEvent } from '../events/reports.events.js';
-import { ExecuteRunCommand } from '../events/reports.commands.js';
-import { NotificationsEventsReference } from '../events/reports.references.js';
-import { Ids, Now, UuidV4 } from './utils/fixtures.js';
+} from '../enums/identifiers.enum.ts';
+import { RunCompletedEvent } from '../events/reports.events.ts';
+import { ExecuteRunCommand } from '../events/reports.commands.ts';
+import { NotificationsEventsReference } from '../events/reports.references.ts';
+import { Ids, Now, UuidV4 } from './utils/fixtures.ts';
 
 const requester = { userId: Ids.user, homeTenantId: Ids.tenant };
 

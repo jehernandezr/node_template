@@ -1,2 +1,2 @@
-export * from './notifications-test-app.js';
-export { notificationsService } from '../../notifications.service.js';
+export * from './notifications-test-app.ts';
+export { notificationsService } from '../../notifications.service.ts';

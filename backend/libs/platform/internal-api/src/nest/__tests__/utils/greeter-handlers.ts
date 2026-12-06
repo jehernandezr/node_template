@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { CallOutcome } from '@platform/primitives';
-import { InternalHandler } from '../../internal-handler.decorator.js';
-import type { HandlerResult } from '../../../server/handler-result.js';
-import type { CallMeta } from '../../../transport/call-meta.js';
-import { E2eCalls } from './e2e-calls.js';
+import { InternalHandler } from '../../internal-handler.decorator.ts';
+import type { HandlerResult } from '../../../server/handler-result.ts';
+import type { CallMeta } from '../../../transport/call-meta.ts';
+import { E2eCalls } from './e2e-calls.ts';
 
 /** Server handlers of the end-to-end flow, with public counters to verify it. */
 @Injectable()

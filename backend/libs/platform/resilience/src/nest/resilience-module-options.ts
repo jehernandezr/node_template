@@ -1,8 +1,8 @@
 import type { Abstract, Type } from '@nestjs/common';
 import type { MetricsPort } from '@platform/observability';
-import type { PolicyName } from '../policy/policy-name.js';
-import type { ResilienceOverrides } from '../policy/resilience-overrides.js';
-import type { ResiliencePolicyConfig } from '../policy/resilience-policy-config.js';
+import type { PolicyName } from '../policy/policy-name.ts';
+import type { ResilienceOverrides } from '../policy/resilience-overrides.ts';
+import type { ResiliencePolicyConfig } from '../policy/resilience-policy-config.ts';
 
 /** Options of `ResilienceModule.forRoot`. */
 export interface ResilienceModuleOptions {

@@ -1,5 +1,5 @@
-import { DatabaseAuth } from '../model/database-auth.enum.js';
-import { databaseConfigSchema } from './database.config.js';
+import { DatabaseAuth } from '../model/database-auth.enum.ts';
+import { databaseConfigSchema } from './database.config.ts';
 
 /**
  * The `DB_*` variables of `databaseConfigSchema` a deployment sets for each `DB_AUTH`; `DEPLOY_ENVIRONMENT` belongs to

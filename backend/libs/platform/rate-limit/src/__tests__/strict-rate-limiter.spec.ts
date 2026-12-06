@@ -1,6 +1,6 @@
-import { RateLimitRule } from '../rate-limit-rule.js';
-import { StrictRateLimiter } from '../strict-rate-limiter.js';
-import { FakeRateLimiter } from './utils/index.js';
+import { RateLimitRule } from '../rate-limit-rule.ts';
+import { StrictRateLimiter } from '../strict-rate-limiter.ts';
+import { FakeRateLimiter } from './utils/index.ts';
 
 const RULE = RateLimitRule.define({
   name: 'attempts',

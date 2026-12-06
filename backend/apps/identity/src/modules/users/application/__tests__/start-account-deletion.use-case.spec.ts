@@ -1,12 +1,12 @@
 import { SagaStatus } from '@platform/saga';
 import { SagaEngineKit } from '@platform/saga/test-utils';
 import { SequentialIdGenerator } from '@platform/kernel/test-utils';
-import { RecordingParticipants } from '../../../../__tests__/utils/index.js';
-import { InMemoryAccessFacade } from '../../../access/__tests__/utils/index.js';
-import { IdentitySagas } from '../../../sagas/index.js';
-import { InMemorySagaDirectory } from '../../../sagas/__tests__/utils/index.js';
-import { DeleteAccountSaga } from '../sagas/delete-account/delete-account.saga.js';
-import { StartAccountDeletionUseCase } from '../start-account-deletion.use-case.js';
+import { RecordingParticipants } from '../../../../__tests__/utils/index.ts';
+import { InMemoryAccessFacade } from '../../../access/__tests__/utils/index.ts';
+import { IdentitySagas } from '../../../sagas/index.ts';
+import { InMemorySagaDirectory } from '../../../sagas/__tests__/utils/index.ts';
+import { DeleteAccountSaga } from '../sagas/delete-account/delete-account.saga.ts';
+import { StartAccountDeletionUseCase } from '../start-account-deletion.use-case.ts';
 
 const HOME = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a01';
 const ACME = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a02';

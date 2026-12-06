@@ -1,14 +1,14 @@
 import { GetQueueUrlCommand, SendMessageCommand } from '@aws-sdk/client-sqs';
 import { PublishCommand } from '@aws-sdk/client-sns';
 import { MessagingErrorCode, TargetKind } from '@platform/messaging';
-import { AwsErrorTranslator } from '../aws-error-translator.js';
-import { AwsMessagingNames } from '../aws-messaging-names.js';
-import { SnsSqsEnvelopePublisher } from '../sns-sqs-envelope-publisher.js';
-import { AWS_TEST_SETTINGS } from './utils/aws-test-settings.js';
-import { EnvelopeBody } from './utils/envelope-body.js';
-import { FakeSnsClient } from './utils/fake-sns-client.js';
-import { FakeSqsClient } from './utils/fake-sqs-client.js';
-import { TaskClosed } from './utils/test-contracts.js';
+import { AwsErrorTranslator } from '../aws-error-translator.ts';
+import { AwsMessagingNames } from '../aws-messaging-names.ts';
+import { SnsSqsEnvelopePublisher } from '../sns-sqs-envelope-publisher.ts';
+import { AWS_TEST_SETTINGS } from './utils/aws-test-settings.ts';
+import { EnvelopeBody } from './utils/envelope-body.ts';
+import { FakeSnsClient } from './utils/fake-sns-client.ts';
+import { FakeSqsClient } from './utils/fake-sqs-client.ts';
+import { TaskClosed } from './utils/test-contracts.ts';
 
 function setup() {
   const sns = new FakeSnsClient();

@@ -1,8 +1,8 @@
 import { CallOutcome, CallOutcomeKind } from '@platform/primitives';
-import { InternalApiReason } from '../../contract/internal-api-reason.enum.js';
-import { ScriptedHandler } from '../../server/__tests__/utils/scripted-handler.js';
-import { ServerHarness } from '../../server/__tests__/utils/server-harness.js';
-import { InProcessTransport } from '../in-process-transport.js';
+import { InternalApiReason } from '../../contract/internal-api-reason.enum.ts';
+import { ScriptedHandler } from '../../server/__tests__/utils/scripted-handler.ts';
+import { ServerHarness } from '../../server/__tests__/utils/server-harness.ts';
+import { InProcessTransport } from '../in-process-transport.ts';
 import { defineCall } from '@contracts/platform';
 import { z } from 'zod';
 

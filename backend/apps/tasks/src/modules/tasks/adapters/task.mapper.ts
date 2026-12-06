@@ -1,7 +1,7 @@
 import type { TaskStatus } from '@contracts/tasks';
 import type { UserRef } from '@contracts/platform';
-import { Task } from '../domain/task.js';
-import { TaskEntity } from './entities/task.entity.js';
+import { Task } from '../domain/task.ts';
+import { TaskEntity } from './entities/task.entity.ts';
 
 /** `tasks` row and `Task` aggregate, in both directions. Pure utility. */
 export class TaskMapper {

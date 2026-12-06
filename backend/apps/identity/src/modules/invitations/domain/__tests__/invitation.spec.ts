@@ -1,6 +1,6 @@
 import { InvitationStatus } from '@contracts/identity';
-import { InvitationToken } from '../invitation-token.js';
-import { Invitation } from '../invitation.js';
+import { InvitationToken } from '../invitation-token.ts';
+import { Invitation } from '../invitation.ts';
 
 const NOW = new Date('2026-11-16T10:00:00.000Z');
 const LATER = new Date('2026-11-24T10:00:00.000Z');

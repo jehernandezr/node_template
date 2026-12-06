@@ -1,10 +1,10 @@
 import { Global, Module } from '@nestjs/common';
-import { UuidV7IdGenerator } from '../ids/uuid-v7-id-generator.js';
-import { IdGenerator } from '../ids/id-generator.js';
-import { RandomSource } from '../random/random-source.js';
-import { SystemRandomSource } from '../random/system-random-source.js';
-import { Clock } from '../time/clock.js';
-import { SystemClock } from '../time/system-clock.js';
+import { UuidV7IdGenerator } from '../ids/uuid-v7-id-generator.ts';
+import { IdGenerator } from '../ids/id-generator.ts';
+import { RandomSource } from '../random/random-source.ts';
+import { SystemRandomSource } from '../random/system-random-source.ts';
+import { Clock } from '../time/clock.ts';
+import { SystemClock } from '../time/system-clock.ts';
 
 /**
  * The clock, the randomness and the id generator of the process. It is global and imported once at the root, so every

@@ -1,7 +1,7 @@
 import { readdir, readFile } from 'node:fs/promises';
 import { join, sep } from 'node:path';
-import { MigrationFiles } from './migration-files.js';
-import type { MigrationSource } from './migration-source.type.js';
+import { MigrationFiles } from './migration-files.ts';
+import type { MigrationSource } from './migration-source.type.ts';
 
 /**
  * `MigrationFiles` over the Node file system: the files of a `migrations` folder, and any other file that declares a

@@ -1,11 +1,11 @@
 import type { Provider } from '@nestjs/common';
 import { FixedClock } from '@platform/kernel/test-utils';
-import { RecordingRequestSigner } from '../../__tests__/utils/index.js';
-import { HmacSigner } from '../../signing/hmac-signer.js';
-import { InternalRequestSigner } from '../../signing/internal-request-signer.js';
-import { InternalApiClientProviders } from '../internal-api-client.providers.js';
-import type { InternalApiModuleOptions } from '../internal-api-module-options.js';
-import { InternalTransportKind } from '../internal-transport-kind.enum.js';
+import { RecordingRequestSigner } from '../../__tests__/utils/index.ts';
+import { HmacSigner } from '../../signing/hmac-signer.ts';
+import { InternalRequestSigner } from '../../signing/internal-request-signer.ts';
+import { InternalApiClientProviders } from '../internal-api-client.providers.ts';
+import type { InternalApiModuleOptions } from '../internal-api-module-options.ts';
+import { InternalTransportKind } from '../internal-transport-kind.enum.ts';
 
 type SignerFactory = (
   options: InternalApiModuleOptions,

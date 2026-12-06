@@ -1,11 +1,11 @@
 import { EventEmitter } from 'node:events';
-import type { ValkeyArgument } from '../../valkey-argument.js';
-import type { ValkeyCommandRunner } from '../../valkey-command-runner.js';
+import type { ValkeyArgument } from '../../valkey-argument.ts';
+import type { ValkeyCommandRunner } from '../../valkey-command-runner.ts';
 import type {
   ValkeyConnectionOpener,
   ValkeyMessageListener,
   ValkeySubscriberClient,
-} from '../../valkey-subscriber-connection.js';
+} from '../../valkey-subscriber-connection.ts';
 
 /**
  * Fake pub/sub server: a `PUBLISH` from the publisher emits `message` on the

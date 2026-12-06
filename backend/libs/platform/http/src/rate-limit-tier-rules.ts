@@ -1,5 +1,5 @@
 import { RateLimitRule } from '@platform/rate-limit';
-import { RateLimitTier } from './rate-limit-tier.enum.js';
+import { RateLimitTier } from './rate-limit-tier.enum.ts';
 
 /** Translates each `RateLimitTier` into its sliding window rule. */
 export class RateLimitTierRules {

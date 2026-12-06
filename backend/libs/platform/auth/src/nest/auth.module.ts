@@ -2,11 +2,11 @@ import { Module, type DynamicModule } from '@nestjs/common';
 import type {
   AuthModuleExtras,
   AuthModuleOptions,
-} from './auth-module-options.js';
+} from './auth-module-options.ts';
 import {
   AuthModuleClass,
   type AuthModuleAsyncOptions,
-} from './auth.module-definition.js';
+} from './auth.module-definition.ts';
 
 /**
  * Token verification and authorization for a service: `AccessTokenVerifier`,

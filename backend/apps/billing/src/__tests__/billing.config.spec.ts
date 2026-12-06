@@ -1,8 +1,8 @@
 import { randomBytes } from 'node:crypto';
 import { DeployEnvironment, type ConfigEnv } from '@platform/config';
-import { PaymentProviderKind } from '../shared/enums/payment-provider-kind.enum.js';
-import { billingConfigSchema } from '../billing.config.js';
-import { DemoPlanCatalog } from './utils/demo-plan-catalog.js';
+import { PaymentProviderKind } from '../shared/enums/payment-provider-kind.enum.ts';
+import { billingConfigSchema } from '../billing.config.ts';
+import { DemoPlanCatalog } from './utils/demo-plan-catalog.ts';
 
 const environment = (values: ConfigEnv): ConfigEnv => ({
   SERVICE_NAME: 'billing',

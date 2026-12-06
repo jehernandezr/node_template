@@ -3,7 +3,7 @@ import type {
   OutboxLease,
   OutboxRecord,
   PurgeOutboxOptions,
-} from './outbox.js';
+} from './outbox.ts';
 
 /**
  * Outbox persistence port.

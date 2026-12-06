@@ -1,9 +1,9 @@
-import { TenantMoveErrorCode } from '../../errors/tenant-move-error-code.enum.js';
-import { TenantMoveError } from '../../errors/tenant-move.error.js';
-import { TenantMoveSelectorKind } from '../../manifest/tenant-move-selector-kind.enum.js';
-import type { TenantMoveManifest } from '../../manifest/tenant-move-manifest.js';
-import type { TenantMoveTable } from '../../manifest/tenant-move-table.js';
-import { SqlIdentifier } from './sql-identifier.js';
+import { TenantMoveErrorCode } from '../../errors/tenant-move-error-code.enum.ts';
+import { TenantMoveError } from '../../errors/tenant-move.error.ts';
+import { TenantMoveSelectorKind } from '../../manifest/tenant-move-selector-kind.enum.ts';
+import type { TenantMoveManifest } from '../../manifest/tenant-move-manifest.ts';
+import type { TenantMoveTable } from '../../manifest/tenant-move-table.ts';
+import { SqlIdentifier } from './sql-identifier.ts';
 
 /**
  * SQL condition that selects the tenant rows in each manifest table. The tenant is always in `$1`; a

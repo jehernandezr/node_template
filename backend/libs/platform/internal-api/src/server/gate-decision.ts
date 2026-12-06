@@ -1,5 +1,5 @@
 import type { CallOutcome } from '@platform/primitives';
-import type { ClaimedCall } from './claimed-call.js';
+import type { ClaimedCall } from './claimed-call.ts';
 
 /** What the router does after requesting the claim. */
 export enum GateDecisionKind {

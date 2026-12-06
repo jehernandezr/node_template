@@ -1,5 +1,5 @@
 import { CallResolver } from '@platform/internal-api';
-import { SmokeWelcomeSaga } from '../smoke-welcome-saga.js';
+import { SmokeWelcomeSaga } from '../smoke-welcome-saga.ts';
 
 describe('SmokeWelcomeSaga', () => {
   it('compiles to two steps, the first one compensable', () => {

@@ -1,14 +1,14 @@
 import { FixedClock } from '@platform/kernel/test-utils';
-import { ResilienceEventKind } from '../resilience-event-kind.enum.js';
-import type { ResilienceEvent } from '../resilience-event.js';
-import { ResilienceMetricAttribute } from '../resilience-metric-attribute.enum.js';
-import { ResilienceMetricName } from '../resilience-metric-name.enum.js';
-import { ResilienceMetricsListener } from '../resilience-metrics-listener.js';
-import { ResilienceEventBus } from '../resilience-event-bus.js';
+import { ResilienceEventKind } from '../resilience-event-kind.enum.ts';
+import type { ResilienceEvent } from '../resilience-event.ts';
+import { ResilienceMetricAttribute } from '../resilience-metric-attribute.enum.ts';
+import { ResilienceMetricName } from '../resilience-metric-name.enum.ts';
+import { ResilienceMetricsListener } from '../resilience-metrics-listener.ts';
+import { ResilienceEventBus } from '../resilience-event-bus.ts';
 import {
   RecordingMetricsPort,
   TestPolicies,
-} from '../../__tests__/utils/index.js';
+} from '../../__tests__/utils/index.ts';
 
 function event(overrides: Partial<ResilienceEvent> = {}): ResilienceEvent {
   return {

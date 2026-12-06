@@ -4,9 +4,9 @@ import { HttpInstrumentation } from '@opentelemetry/instrumentation-http';
 import { NestInstrumentation } from '@opentelemetry/instrumentation-nestjs-core';
 import { PgInstrumentation } from '@opentelemetry/instrumentation-pg';
 import { UndiciInstrumentation } from '@opentelemetry/instrumentation-undici';
-import { HttpSpanUrls } from './http-span-urls.js';
-import { IovalkeyInstrumentation } from './iovalkey-instrumentation.js';
-import { TelemetryInstrumentation } from './telemetry-instrumentation.enum.js';
+import { HttpSpanUrls } from './http-span-urls.ts';
+import { IovalkeyInstrumentation } from './iovalkey-instrumentation.ts';
+import { TelemetryInstrumentation } from './telemetry-instrumentation.enum.ts';
 
 /** Creates the automatic instrumentation of each `TelemetryInstrumentation`. */
 export class InstrumentationFactory {

@@ -1,13 +1,13 @@
 import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { Deadline } from '@platform/primitives';
 import { ClaimState, type ClaimRequest } from '@platform/kernel';
-import { ProcessedMessageKey } from '../../dispatch/processed-message-key.js';
+import { ProcessedMessageKey } from '../../dispatch/processed-message-key.ts';
 import {
   AcquiredClaim,
   InMemoryProcessedMessageStore,
-} from '../../__tests__/utils/index.js';
-import { ProcessedMessageRetentionJob } from '../processed-message-retention-job.js';
-import { MessagingJob } from '../messaging-job.enum.js';
+} from '../../__tests__/utils/index.ts';
+import { ProcessedMessageRetentionJob } from '../processed-message-retention-job.ts';
+import { MessagingJob } from '../messaging-job.enum.ts';
 
 const T0 = new Date('2026-01-01T00:00:00.000Z');
 const RETENTION_MS = 1_000;

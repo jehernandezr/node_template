@@ -17,19 +17,19 @@ import {
   type EndpointMetadata,
   type ResourceMetadata,
 } from '@platform/http/nest';
-import { AccessController } from '../modules/access/handlers/access.controller.js';
-import { ApiKeysController } from '../modules/api-keys/handlers/api-keys.controller.js';
-import { AuthenticationController } from '../modules/authentication/handlers/authentication.controller.js';
-import { DevicesController } from '../modules/devices/handlers/devices.controller.js';
-import { InvitationsController } from '../modules/invitations/handlers/invitations.controller.js';
-import { MfaController } from '../modules/mfa/handlers/mfa.controller.js';
-import { PasskeysController } from '../modules/passkeys/handlers/passkeys.controller.js';
-import { PasswordsController } from '../modules/passwords/handlers/passwords.controller.js';
-import { SagasController } from '../modules/sagas/handlers/sagas.controller.js';
-import { SessionsController } from '../modules/sessions/handlers/sessions.controller.js';
-import { TenantsController } from '../modules/tenants/handlers/tenants.controller.js';
-import { TokensController } from '../modules/tokens/handlers/tokens.controller.js';
-import { UsersController } from '../modules/users/handlers/users.controller.js';
+import { AccessController } from '../modules/access/handlers/access.controller.ts';
+import { ApiKeysController } from '../modules/api-keys/handlers/api-keys.controller.ts';
+import { AuthenticationController } from '../modules/authentication/handlers/authentication.controller.ts';
+import { DevicesController } from '../modules/devices/handlers/devices.controller.ts';
+import { InvitationsController } from '../modules/invitations/handlers/invitations.controller.ts';
+import { MfaController } from '../modules/mfa/handlers/mfa.controller.ts';
+import { PasskeysController } from '../modules/passkeys/handlers/passkeys.controller.ts';
+import { PasswordsController } from '../modules/passwords/handlers/passwords.controller.ts';
+import { SagasController } from '../modules/sagas/handlers/sagas.controller.ts';
+import { SessionsController } from '../modules/sessions/handlers/sessions.controller.ts';
+import { TenantsController } from '../modules/tenants/handlers/tenants.controller.ts';
+import { TokensController } from '../modules/tokens/handlers/tokens.controller.ts';
+import { UsersController } from '../modules/users/handlers/users.controller.ts';
 
 type ControllerClass = abstract new (...args: never[]) => object;
 

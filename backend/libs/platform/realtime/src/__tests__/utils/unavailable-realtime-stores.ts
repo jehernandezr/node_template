@@ -1,6 +1,6 @@
 import { SystemClock } from '@platform/kernel';
-import { InMemoryPresenceTracker } from '../../presence/in-memory-presence-tracker.js';
-import { InMemoryRealtimeStream } from '../../stream/in-memory-realtime-stream.js';
+import { InMemoryPresenceTracker } from '../../presence/in-memory-presence-tracker.ts';
+import { InMemoryRealtimeStream } from '../../stream/in-memory-realtime-stream.ts';
 
 /** A stream whose store is down: every append fails. */
 export class UnavailableRealtimeStream extends InMemoryRealtimeStream {

@@ -1,4 +1,4 @@
-import type { RealtimeFrame, StoredFrame } from './realtime-frame.js';
+import type { RealtimeFrame, StoredFrame } from './realtime-frame.ts';
 
 /** Cancels a subscription to a channel. */
 export type StreamUnsubscribe = () => Promise<void>;

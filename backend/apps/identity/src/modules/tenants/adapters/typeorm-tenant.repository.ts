@@ -5,9 +5,9 @@ import type {
   TenantLifecycle,
 } from '@contracts/identity';
 import { RepositoryKit, TenantIsolatedRepository } from '@platform/persistence';
-import { Tenant } from '../domain/tenant.js';
-import { TenantRepository } from '../ports/tenant.repository.js';
-import { TenantEntity } from './entities/tenant.entity.js';
+import { Tenant } from '../domain/tenant.ts';
+import { TenantRepository } from '../ports/tenant.repository.ts';
+import { TenantEntity } from './entities/tenant.entity.ts';
 
 /** `TenantRepository` over `tenants` in the tenant's shard. */
 @Injectable()

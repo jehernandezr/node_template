@@ -2,8 +2,8 @@ import type { TaskStatus } from '@contracts/tasks';
 import type {
   ActivityPoint,
   StatusCount,
-} from '../domain/projection-points.js';
-import type { BucketedRange, ReportRange } from '../domain/report-range.js';
+} from '../domain/projection-points.ts';
+import type { BucketedRange, ReportRange } from '../domain/report-range.ts';
 
 /**
  * A change to a task with the version that produced it. Fields the message does not carry stay without a value and

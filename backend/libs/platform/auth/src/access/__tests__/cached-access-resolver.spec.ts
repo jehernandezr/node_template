@@ -6,10 +6,10 @@ import {
 } from '@contracts/identity';
 import { PlatformErrorCode } from '@contracts/platform';
 import { FixedClock } from '@platform/kernel/test-utils';
-import { FakeAccessGrantSource } from '../../__tests__/utils/fake-access-grant-source.js';
-import { InMemoryAuthState } from '../../__tests__/utils/in-memory-auth-state.js';
-import type { AccessGrant } from '../access-grant.js';
-import { CachedAccessResolver } from '../cached-access-resolver.js';
+import { FakeAccessGrantSource } from '../../__tests__/utils/fake-access-grant-source.ts';
+import { InMemoryAuthState } from '../../__tests__/utils/in-memory-auth-state.ts';
+import type { AccessGrant } from '../access-grant.ts';
+import { CachedAccessResolver } from '../cached-access-resolver.ts';
 
 const START = new Date('2026-01-15T12:00:00.000Z');
 

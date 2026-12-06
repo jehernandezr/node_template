@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import type { MessageEnvelope } from '@platform/messaging';
 import { Subscribe } from '@platform/messaging/nest';
-import { SmokeOrderCreated } from './smoke-order-events.js';
-import { SmokeOrderLedger } from './smoke-order-ledger.js';
+import { SmokeOrderCreated } from './smoke-order-events.ts';
+import { SmokeOrderLedger } from './smoke-order-ledger.ts';
 
 /** Consumes the created orders and records them in the delivery ledger. */
 @Injectable()

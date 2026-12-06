@@ -1,4 +1,4 @@
-import type { AccessKind } from '../enums/access-kind.enum.js';
+import type { AccessKind } from '../enums/access-kind.enum.ts';
 
 /**
  * Access requirement of a route. Permissions and roles are values of the enums

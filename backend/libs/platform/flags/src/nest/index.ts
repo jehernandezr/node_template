@@ -1,1 +1,1 @@
-export * from './flags.module.js';
+export * from './flags.module.ts';

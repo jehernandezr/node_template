@@ -1,12 +1,12 @@
 import type { Abstract, Provider, Type } from '@nestjs/common';
-import { BloomFilterAssembler } from '../bloom-filter-assembler.js';
-import { BloomFilterFactory } from '../bloom-filter-factory.js';
-import { InMemoryBloomFilterFactory } from '../in-memory-bloom-filter-factory.js';
-import { BLOOM_OPTIONS } from './bloom-tokens.js';
+import { BloomFilterAssembler } from '../bloom-filter-assembler.ts';
+import { BloomFilterFactory } from '../bloom-filter-factory.ts';
+import { InMemoryBloomFilterFactory } from '../in-memory-bloom-filter-factory.ts';
+import { BLOOM_OPTIONS } from './bloom-tokens.ts';
 import type {
   BloomModuleExtras,
   BloomModuleOptions,
-} from './bloom-module-options.js';
+} from './bloom-module-options.ts';
 
 /** Providers of the bloom root module and those it exports. */
 export class BloomProviders {

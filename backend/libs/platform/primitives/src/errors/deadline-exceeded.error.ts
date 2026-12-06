@@ -1,5 +1,5 @@
 import { FailureKind, PlatformError } from '@platform/kernel';
-import { PrimitivesErrorCode } from './primitives-error-code.enum.js';
+import { PrimitivesErrorCode } from './primitives-error-code.enum.ts';
 
 /** The operation's time budget ran out. */
 export class DeadlineExceededError extends PlatformError {

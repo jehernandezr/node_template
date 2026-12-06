@@ -1,6 +1,6 @@
 import { validateContract } from '@contracts/platform';
-import { TasksLimits } from '../constants/tasks.constants.js';
-import { TaskStatus } from '../enums/tasks.enum.js';
+import { TasksLimits } from '../constants/tasks.constants.ts';
+import { TaskStatus } from '../enums/tasks.enum.ts';
 import {
   ListTasksRequestSchema,
   ListTaskChangesInputSchema,
@@ -8,8 +8,8 @@ import {
   TaskChangeSchema,
   TaskPageSchema,
   TaskSchema,
-} from '../schemas/task.schema.js';
-import { Ids, Now } from './utils/fixtures.js';
+} from '../schemas/task.schema.ts';
+import { Ids, Now } from './utils/fixtures.ts';
 
 const author = { userId: Ids.user, homeTenantId: Ids.tenant };
 

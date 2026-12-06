@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import type { InvitationPage } from '@contracts/identity';
 import { Clock, TransactionManager } from '@platform/kernel';
-import { InvitationRepository } from '../ports/invitation.repository.js';
-import { InvitationView } from './invitation-view.js';
-import { IdentityError } from '../../../shared/errors/identity.error.js';
+import { InvitationRepository } from '../ports/invitation.repository.ts';
+import { InvitationView } from './invitation-view.ts';
+import { IdentityError } from '../../../shared/errors/identity.error.ts';
 
 /** The tenant's invitations: list and revoke. */
 @Injectable()

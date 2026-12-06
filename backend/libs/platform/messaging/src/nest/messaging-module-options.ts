@@ -1,15 +1,15 @@
 import type { Abstract, Type } from '@nestjs/common';
 import type { RetryPolicy } from '@platform/primitives';
-import type { DeliveryContext } from '../dispatch/delivery-context.js';
-import type { TenantVerifier } from '../dispatch/tenant-verifier.js';
-import type { ProcessedMessageStore } from '../dispatch/processed-message-store.js';
-import type { MessageBus } from '../bus/message-bus.js';
-import type { EnvelopePublisher } from '../outbox/envelope-publisher.js';
-import type { OutboxStore } from '../outbox/outbox-store.js';
-import type { OutboxWriter } from '../outbox/outbox-writer.js';
-import type { RelayScopes } from '../relay/relay-scopes.js';
-import type { Topology } from '../topology/topology.js';
-import type { MessagingRetention } from './messaging-retention.js';
+import type { DeliveryContext } from '../dispatch/delivery-context.ts';
+import type { TenantVerifier } from '../dispatch/tenant-verifier.ts';
+import type { ProcessedMessageStore } from '../dispatch/processed-message-store.ts';
+import type { MessageBus } from '../bus/message-bus.ts';
+import type { EnvelopePublisher } from '../outbox/envelope-publisher.ts';
+import type { OutboxStore } from '../outbox/outbox-store.ts';
+import type { OutboxWriter } from '../outbox/outbox-writer.ts';
+import type { RelayScopes } from '../relay/relay-scopes.ts';
+import type { Topology } from '../topology/topology.ts';
+import type { MessagingRetention } from './messaging-retention.ts';
 
 /** Outbox relay settings. */
 export interface MessagingRelayTuning {

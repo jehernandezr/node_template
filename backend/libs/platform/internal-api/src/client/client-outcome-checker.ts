@@ -3,10 +3,10 @@ import {
   CallOutcomeKind,
   type CallOutcome as Outcome,
 } from '@platform/primitives';
-import type { CallDescriptor } from '../contract/call-descriptor.js';
-import { InternalApiReason } from '../contract/internal-api-reason.enum.js';
-import type { PayloadLimit } from '../contract/payload-limit.js';
-import { InternalApiErrorCode } from '../errors/internal-api-error-code.enum.js';
+import type { CallDescriptor } from '../contract/call-descriptor.ts';
+import { InternalApiReason } from '../contract/internal-api-reason.enum.ts';
+import type { PayloadLimit } from '../contract/payload-limit.ts';
+import { InternalApiErrorCode } from '../errors/internal-api-error-code.enum.ts';
 
 /** Checks the result a transport delivers against the call contract. */
 export class ClientOutcomeChecker {

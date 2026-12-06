@@ -1,7 +1,7 @@
 import { execFile } from 'node:child_process';
 import { basename } from 'node:path';
 import { promisify } from 'node:util';
-import { SourceTree } from './source-tree.js';
+import { SourceTree } from './source-tree.ts';
 
 const run = promisify(execFile);
 

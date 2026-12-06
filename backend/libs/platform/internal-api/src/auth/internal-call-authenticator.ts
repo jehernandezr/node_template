@@ -1,5 +1,5 @@
-import type { InternalCaller } from './internal-caller.js';
-import type { SignableRequest } from './signable-request.js';
+import type { InternalCaller } from './internal-caller.ts';
+import type { SignableRequest } from './signable-request.ts';
 
 /** Port that authenticates an incoming call from another service. */
 export abstract class InternalCallAuthenticator {

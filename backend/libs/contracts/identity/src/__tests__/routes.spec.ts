@@ -1,12 +1,12 @@
 import { AccessKind, PlatformErrorCode } from '@contracts/platform';
-import { identityContract } from '../contract.js';
-import { MfaRules } from '../constants/identity.constants.js';
+import { identityContract } from '../contract.ts';
+import { MfaRules } from '../constants/identity.constants.ts';
 import {
   BillingReference,
   IdentityErrorCode,
   IdentityRoute,
-} from '../enums/identifiers.enum.js';
-import { Permission } from '../enums/access.enum.js';
+} from '../enums/identifiers.enum.ts';
+import { Permission } from '../enums/access.enum.ts';
 
 const routes = Object.values(identityContract.routes);
 const knownErrorCodes = new Set<string>([

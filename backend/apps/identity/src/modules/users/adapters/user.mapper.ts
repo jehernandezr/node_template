@@ -1,6 +1,6 @@
 import type { UserStatus } from '@contracts/identity';
-import { User } from '../domain/user.js';
-import { UserEntity } from './entities/user.entity.js';
+import { User } from '../domain/user.ts';
+import { UserEntity } from './entities/user.entity.ts';
 
 /** Converts between `User` and its row. */
 export class UserMapper {

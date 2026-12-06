@@ -4,7 +4,7 @@ import {
   PartitionInterval,
 } from '@platform/persistence';
 import type { MigrationInterface, QueryRunner } from 'typeorm';
-import { TypeOrmLoginAttemptPartitions } from '../typeorm-login-attempt-partitions.js';
+import { TypeOrmLoginAttemptPartitions } from '../typeorm-login-attempt-partitions.ts';
 
 /**
  * `login_attempts` partitioned by month on `id` (UUIDv7): each month is a table, so the 12-month retention

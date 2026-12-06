@@ -1,5 +1,5 @@
 import { ClientPlatform } from '@contracts/identity';
-import { deviceNameFrom, platformFromUserAgent } from '../client-platform.js';
+import { deviceNameFrom, platformFromUserAgent } from '../client-platform.ts';
 
 describe('client platform', () => {
   it.each([

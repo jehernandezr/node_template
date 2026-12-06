@@ -1,10 +1,10 @@
 import { HealthState, SystemClock } from '@platform/kernel';
-import { ValkeyCommandExecutor } from '../valkey-command-executor.js';
-import { ValkeyErrorTranslator } from '../valkey-error-translator.js';
-import { ValkeyCircuit } from '../valkey-circuit.js';
-import { ValkeyHealthIndicator } from '../valkey-health-indicator.js';
-import type { ValkeyCommandRunner } from '../valkey-command-runner.js';
-import { ScriptedValkeyRunner } from './utils/index.js';
+import { ValkeyCommandExecutor } from '../valkey-command-executor.ts';
+import { ValkeyErrorTranslator } from '../valkey-error-translator.ts';
+import { ValkeyCircuit } from '../valkey-circuit.ts';
+import { ValkeyHealthIndicator } from '../valkey-health-indicator.ts';
+import type { ValkeyCommandRunner } from '../valkey-command-runner.ts';
+import { ScriptedValkeyRunner } from './utils/index.ts';
 
 function indicatorOver(runner: ValkeyCommandRunner): ValkeyHealthIndicator {
   return new ValkeyHealthIndicator(

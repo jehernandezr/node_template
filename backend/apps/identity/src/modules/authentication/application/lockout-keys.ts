@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { SecretHasher } from '../../../shared/security/secret-hasher.js';
-import { normalizeEmail } from '../../../shared/utils/email-normalization.js';
+import { SecretHasher } from '../../../shared/security/secret-hasher.ts';
+import { normalizeEmail } from '../../../shared/utils/email-normalization.ts';
 
 /**
  * Keys of the lockout counters. They are fingerprints: Valkey does not store emails or API key prefixes in

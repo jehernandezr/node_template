@@ -1,4 +1,4 @@
-import type { CachePort } from '../../cache-port.js';
+import type { CachePort } from '../../cache-port.ts';
 
 /** Contract test harness: the port and the way to advance its clock. */
 export interface CachePortHarness {

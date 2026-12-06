@@ -1,7 +1,7 @@
-import type { ConfigEnv } from '../config-env.js';
-import { ConfigValidationError } from '../errors/config-validation.error.js';
-import type { SecretSource } from '../ports/secret-source.js';
-import { SecretsMap } from './secrets-map.js';
+import type { ConfigEnv } from '../config-env.ts';
+import { ConfigValidationError } from '../errors/config-validation.error.ts';
+import type { SecretSource } from '../ports/secret-source.ts';
+import { SecretsMap } from './secrets-map.ts';
 
 /**
  * Fills the variables that `SECRETS_MAP` names with the current values of their secrets, before the configuration

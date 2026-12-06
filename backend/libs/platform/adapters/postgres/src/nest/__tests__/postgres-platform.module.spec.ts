@@ -17,20 +17,20 @@ import {
   FixedPersistenceContextProvider,
   RecordingLogger,
 } from '@platform/persistence/test-utils';
-import { PostgresPlatformModule } from '../postgres-platform.module.js';
-import { DirectoryShardLister } from '../../directory/directory-shard-lister.js';
-import { PlatformEntityManagers } from '../../database/platform-entity-managers.js';
-import { ShardBinding } from '../../database/shard-binding.js';
-import { ShardedRelayScopes } from '../../relay/sharded-relay-scopes.js';
-import { TypeOrmDirectoryStore } from '../../stores/typeorm-directory-store.js';
-import { TypeOrmIdempotencyStore } from '../../stores/typeorm-idempotency-store.js';
-import { TypeOrmOutboxStore } from '../../stores/typeorm-outbox-store.js';
-import { TypeOrmProcessedMessageStore } from '../../stores/typeorm-processed-message-store.js';
+import { PostgresPlatformModule } from '../postgres-platform.module.ts';
+import { DirectoryShardLister } from '../../directory/directory-shard-lister.ts';
+import { PlatformEntityManagers } from '../../database/platform-entity-managers.ts';
+import { ShardBinding } from '../../database/shard-binding.ts';
+import { ShardedRelayScopes } from '../../relay/sharded-relay-scopes.ts';
+import { TypeOrmDirectoryStore } from '../../stores/typeorm-directory-store.ts';
+import { TypeOrmIdempotencyStore } from '../../stores/typeorm-idempotency-store.ts';
+import { TypeOrmOutboxStore } from '../../stores/typeorm-outbox-store.ts';
+import { TypeOrmProcessedMessageStore } from '../../stores/typeorm-processed-message-store.ts';
 import {
   RecordingAcrossShards,
   RecordingCatalogDataSource,
   UnusedCollaborator,
-} from './utils/index.js';
+} from './utils/index.ts';
 
 const TENANT = 'tenant-a';
 

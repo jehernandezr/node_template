@@ -1,4 +1,4 @@
-import type { AppConfig } from './app-config.js';
+import type { AppConfig } from './app-config.ts';
 
 /**
  * The validated values of a service's own schema, typed once in the service's `config/` folder. Use cases and adapters

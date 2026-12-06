@@ -1,5 +1,5 @@
-import { AuthErrorCode } from '../../errors/auth-error-code.enum.js';
-import { HttpJwksFetcher } from '../http-jwks-fetcher.js';
+import { AuthErrorCode } from '../../errors/auth-error-code.enum.ts';
+import { HttpJwksFetcher } from '../http-jwks-fetcher.ts';
 
 interface RecordedCall {
   readonly url: string;

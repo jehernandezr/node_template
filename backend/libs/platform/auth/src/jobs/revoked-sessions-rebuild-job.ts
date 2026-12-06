@@ -4,9 +4,9 @@ import {
   type JobContext,
   type JobSchedule,
 } from '@platform/kernel';
-import type { AuthStateReader } from '../state/auth-state-reader.js';
-import type { RevokedSessionRegistry } from '../state/revoked-session-registry.js';
-import { AuthJob } from './auth-job.enum.js';
+import type { AuthStateReader } from '../state/auth-state-reader.ts';
+import type { RevokedSessionRegistry } from '../state/revoked-session-registry.ts';
+import { AuthJob } from './auth-job.enum.ts';
 
 /**
  * Rebuilds the revoked sessions Bloom filter from `auth:revoked-index`. It is not

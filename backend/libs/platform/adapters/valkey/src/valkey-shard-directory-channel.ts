@@ -4,15 +4,15 @@ import {
   type ShardDirectoryChangeHandler,
   type ShardDirectoryChanged,
 } from '@platform/sharding';
-import { ValkeyCommand } from './valkey-command.enum.js';
-import type { ValkeyCommandExecutor } from './valkey-command-executor.js';
-import type { ValkeyKeyspace } from './valkey-keyspace.js';
+import { ValkeyCommand } from './valkey-command.enum.ts';
+import type { ValkeyCommandExecutor } from './valkey-command-executor.ts';
+import type { ValkeyKeyspace } from './valkey-keyspace.ts';
 import type {
   ValkeyMessageListener,
   ValkeySubscriberConnection,
-} from './valkey-subscriber-connection.js';
-import type { ValkeySubscriberSource } from './valkey-subscriber-source.js';
-import { ValkeyUnexpectedReplyError } from './valkey-unexpected-reply.error.js';
+} from './valkey-subscriber-connection.ts';
+import type { ValkeySubscriberSource } from './valkey-subscriber-source.ts';
+import { ValkeyUnexpectedReplyError } from './valkey-unexpected-reply.error.ts';
 
 /**
  * `ShardingEvent.ShardDirectoryChanged` on Valkey pub/sub. Delivery

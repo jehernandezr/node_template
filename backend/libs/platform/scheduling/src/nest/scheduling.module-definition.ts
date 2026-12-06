@@ -2,7 +2,7 @@ import {
   ConfigurableModuleBuilder,
   type ConfigurableModuleAsyncOptions,
 } from '@nestjs/common';
-import type { SchedulingModuleOptions } from './scheduling-module-options.js';
+import type { SchedulingModuleOptions } from './scheduling-module-options.ts';
 
 /** Options of `SchedulingModule.forRootAsync`, without the adapters. */
 export type SchedulingModuleAsyncOptions =

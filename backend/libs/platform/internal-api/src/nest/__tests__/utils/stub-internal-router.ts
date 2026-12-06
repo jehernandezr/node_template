@@ -1,7 +1,7 @@
 import { CallOutcome, type CallOutcome as Outcome } from '@platform/primitives';
-import { CallResolver } from '../../../contract/call-resolver.js';
-import { InternalRouter } from '../../../server/internal-router.js';
-import type { CallMeta } from '../../../transport/call-meta.js';
+import { CallResolver } from '../../../contract/call-resolver.ts';
+import { InternalRouter } from '../../../server/internal-router.ts';
+import type { CallMeta } from '../../../transport/call-meta.ts';
 
 /** Call received by the test router. */
 export interface RouterCall {

@@ -16,18 +16,18 @@ import {
   RecordingMessageBus,
 } from '@platform/messaging/test-utils';
 import { ShardingError, ShardingErrorCode } from '@platform/sharding';
-import { StaticAppConfig } from '../../../../__tests__/utils/index.js';
-import { IdentitySettings } from '../../../../identity.settings.js';
-import { HmacSecretHasher } from '../../../../shared/security/hmac-secret-hasher.js';
-import { SecretGenerator } from '../../../../shared/security/secret-generator.js';
-import { InMemoryTenantsFacade } from '../../../tenants/__tests__/utils/index.js';
-import { InMemoryTokensFacade } from '../../../tokens/__tests__/utils/index.js';
-import { InMemoryUsersFacade } from '../../../users/__tests__/utils/index.js';
-import { InMemorySessionRepository } from '../../__tests__/utils/index.js';
-import { Session } from '../../domain/session.js';
-import { RefreshSessionUseCase } from '../refresh-session.use-case.js';
-import { SessionRevoker } from '../session-revoker.js';
-import { SessionTokenIssuer } from '../session-token-issuer.js';
+import { StaticAppConfig } from '../../../../__tests__/utils/index.ts';
+import { IdentitySettings } from '../../../../identity.settings.ts';
+import { HmacSecretHasher } from '../../../../shared/security/hmac-secret-hasher.ts';
+import { SecretGenerator } from '../../../../shared/security/secret-generator.ts';
+import { InMemoryTenantsFacade } from '../../../tenants/__tests__/utils/index.ts';
+import { InMemoryTokensFacade } from '../../../tokens/__tests__/utils/index.ts';
+import { InMemoryUsersFacade } from '../../../users/__tests__/utils/index.ts';
+import { InMemorySessionRepository } from '../../__tests__/utils/index.ts';
+import { Session } from '../../domain/session.ts';
+import { RefreshSessionUseCase } from '../refresh-session.use-case.ts';
+import { SessionRevoker } from '../session-revoker.ts';
+import { SessionTokenIssuer } from '../session-token-issuer.ts';
 
 const ANA = {
   userId: '01941f29-7c00-7000-8000-000000000021',

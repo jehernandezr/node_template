@@ -388,7 +388,7 @@ describe('check-structure.mjs', () => {
     it('accepts a domain file that imports the kernel, the contracts and its own folder', () => {
       repo.write(
         DOMAIN,
-        "import { DomainError } from '@platform/kernel';\nimport type {\n  TaskStatus,\n} from '@contracts/tasks';\nimport { TaskId } from './task-id.js';\nexport class Task {}\n",
+        "import { DomainError } from '@platform/kernel';\nimport type {\n  TaskStatus,\n} from '@contracts/tasks';\nimport { TaskId } from './task-id.ts';\nexport class Task {}\n",
       );
 
       assert.equal(repo.check().status, 0);
@@ -413,11 +413,11 @@ describe('check-structure.mjs', () => {
       repo
         .write(
           'backend/apps/tasks/src/modules/projects/index.ts',
-          "export { ProjectPolicy } from './domain/project-policy.js';\nexport { ProjectsFacade } from './application/projects.facade.js';\n",
+          "export { ProjectPolicy } from './domain/project-policy.ts';\nexport { ProjectsFacade } from './application/projects.facade.ts';\n",
         )
         .write(
           DOMAIN,
-          "import { ProjectPolicy } from '../../projects/index.js';\nexport class Task {}\n",
+          "import { ProjectPolicy } from '../../projects/index.ts';\nexport class Task {}\n",
         );
 
       const { status, output } = repo.check();
@@ -425,7 +425,7 @@ describe('check-structure.mjs', () => {
       assert.equal(status, 1);
       assert.match(
         output,
-        /domain\/ imports a module index that exports application, adapter or handler code: \.\.\/\.\.\/projects\/index\.js/,
+        /domain\/ imports a module index that exports application, adapter or handler code: \.\.\/\.\.\/projects\/index\.ts/,
       );
     });
 
@@ -433,15 +433,15 @@ describe('check-structure.mjs', () => {
       repo
         .write(
           'backend/apps/tasks/src/modules/projects/index.ts',
-          "export { ProjectPolicy } from './domain/project-policy.js';\nexport type { ProjectState } from './domain/project.js';\n",
+          "export { ProjectPolicy } from './domain/project-policy.ts';\nexport type { ProjectState } from './domain/project.ts';\n",
         )
         .write(
           'backend/apps/tasks/src/modules/members/index.ts',
-          "export { MembersFacade } from './application/members.facade.js';\n",
+          "export { MembersFacade } from './application/members.facade.ts';\n",
         )
         .write(
           DOMAIN,
-          "import { ProjectPolicy } from '../../projects/index.js';\nimport { MemberRole } from '../../members/domain/member-role.js';\nexport class Task {}\n",
+          "import { ProjectPolicy } from '../../projects/index.ts';\nimport { MemberRole } from '../../members/domain/member-role.ts';\nexport class Task {}\n",
         );
 
       assert.equal(repo.check().status, 0);
@@ -622,7 +622,7 @@ describe('check-structure.mjs', () => {
         )
         .write(
           `${MODULE}/ports/task.repository.ts`,
-          "import type { Task } from '../domain/task.js';\nexport abstract class TaskRepository {}\n",
+          "import type { Task } from '../domain/task.ts';\nexport abstract class TaskRepository {}\n",
         );
 
       assert.equal(repo.check().status, 0);
@@ -632,11 +632,11 @@ describe('check-structure.mjs', () => {
       repo
         .write(
           `${MODULE}/domain/task.ts`,
-          "import type { TaskRepository } from '../ports/task.repository.js';\nexport class Task {}\n",
+          "import type { TaskRepository } from '../ports/task.repository.ts';\nexport class Task {}\n",
         )
         .write(
           `${MODULE}/domain/task-numbering.service.ts`,
-          "import type { TaskRepository } from '../ports/task.repository.js';\nexport class TaskNumberingService {}\n",
+          "import type { TaskRepository } from '../ports/task.repository.ts';\nexport class TaskNumberingService {}\n",
         );
 
       const { output } = repo.check();
@@ -651,7 +651,7 @@ describe('check-structure.mjs', () => {
     it('keeps ports free of application code', () => {
       repo.write(
         `${MODULE}/ports/task.repository.ts`,
-        "import type { TaskView } from '../application/task-views.js';\nexport abstract class TaskRepository {}\n",
+        "import type { TaskView } from '../application/task-views.ts';\nexport abstract class TaskRepository {}\n",
       );
 
       assert.match(

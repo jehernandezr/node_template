@@ -1,34 +1,34 @@
 import { z } from 'zod';
 import { IdSchema, TimestampSchema } from '@contracts/platform';
-import { IdentityLimits } from '../constants/identity.constants.js';
-import { ApiKeyEnvironment } from '../enums/api-key.enum.js';
-import { ClientPlatform } from '../enums/auth.enum.js';
-import { MembershipChangeKind, TenantKind } from '../enums/tenant.enum.js';
+import { IdentityLimits } from '../constants/identity.constants.ts';
+import { ApiKeyEnvironment } from '../enums/api-key.enum.ts';
+import { ClientPlatform } from '../enums/auth.enum.ts';
+import { MembershipChangeKind, TenantKind } from '../enums/tenant.enum.ts';
 import type {
   ApiKeyCreatedPayload,
   ApiKeyRevokedPayload,
-} from '../types/api-key.type.js';
+} from '../types/api-key.type.ts';
 import type {
   DeviceRegisteredPayload,
   DeviceRemovedPayload,
-} from '../types/device.type.js';
+} from '../types/device.type.ts';
 import type {
   MembershipChangedPayload,
   PermissionsChangedPayload,
-} from '../types/access.type.js';
-import type { SecurityAlertRaisedPayload } from '../types/security.type.js';
+} from '../types/access.type.ts';
+import type { SecurityAlertRaisedPayload } from '../types/security.type.ts';
 import type {
   TenantCreatedPayload,
   TenantReactivatedPayload,
   TenantSuspendedPayload,
-} from '../types/tenant.type.js';
+} from '../types/tenant.type.ts';
 import type {
   UserEmailChangedPayload,
   UserReactivatedPayload,
   UserRegisteredPayload,
   UserSuspendedPayload,
-} from '../types/user.type.js';
-import { SecurityAlertTypeSchema } from './user.schema.js';
+} from '../types/user.type.ts';
+import { SecurityAlertTypeSchema } from './user.schema.ts';
 
 const ReasonFieldSchema = z.string().min(1).max(IdentityLimits.reasonMaxLength);
 

@@ -1,6 +1,6 @@
 import { ContainerRuntime } from '@platform/kernel/test-utils';
-import { ProbeDatabaseSets } from './utils/probe-database-sets.js';
-import { ShardedTestDatabase } from './utils/sharded-test-database.js';
+import { ProbeDatabaseSets } from './utils/probe-database-sets.ts';
+import { ShardedTestDatabase } from './utils/sharded-test-database.ts';
 
 jest.setTimeout(180_000);
 

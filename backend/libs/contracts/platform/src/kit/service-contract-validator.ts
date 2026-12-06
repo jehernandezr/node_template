@@ -1,6 +1,6 @@
-import { Compensation } from '../enums/compensation.enum.js';
-import { ContractDefinitionError } from './contract-definition-error.js';
-import type { ServiceContract } from './define-service-contract.js';
+import { Compensation } from '../enums/compensation.enum.ts';
+import { ContractDefinitionError } from './contract-definition-error.ts';
+import type { ServiceContract } from './define-service-contract.ts';
 
 const SERVICE = /^[a-z][a-z0-9-]*$/;
 const TYPE_NAME = /^[A-Z][A-Za-z0-9]*$/;

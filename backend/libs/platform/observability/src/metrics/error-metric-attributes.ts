@@ -1,6 +1,6 @@
 import { ErrorDescriptor } from '@platform/kernel';
-import { MetricAttribute } from './metric-attribute.enum.js';
-import type { MetricAttributes } from './metric-attributes.js';
+import { MetricAttribute } from './metric-attribute.enum.ts';
+import type { MetricAttributes } from './metric-attributes.ts';
 
 /** Low-cardinality attributes for an error. Never uses the message, which may carry data. */
 export class ErrorMetricAttributes {

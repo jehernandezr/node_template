@@ -1,14 +1,14 @@
-import type { PolicyExecutor } from './execution/policy-executor.js';
+import type { PolicyExecutor } from './execution/policy-executor.ts';
 import type {
   ResilienceCallOptions,
   ResilientOperation,
-} from './execution/resilience-call-options.js';
-import type { ResilienceEventBus } from './events/resilience-event-bus.js';
-import type { ResilienceEventListener } from './events/resilience-event.js';
-import type { PolicyRegistry } from './policy/policy-registry.js';
-import type { PolicyName } from './policy/policy-name.js';
-import type { ResiliencePolicyConfig } from './policy/resilience-policy-config.js';
-import type { ResilienceRegistryParts } from './resilience-registry-options.js';
+} from './execution/resilience-call-options.ts';
+import type { ResilienceEventBus } from './events/resilience-event-bus.ts';
+import type { ResilienceEventListener } from './events/resilience-event.ts';
+import type { PolicyRegistry } from './policy/policy-registry.ts';
+import type { PolicyName } from './policy/policy-name.ts';
+import type { ResiliencePolicyConfig } from './policy/resilience-policy-config.ts';
+import type { ResilienceRegistryParts } from './resilience-registry-options.ts';
 
 /**
  * Runs outgoing calls under the policy declared for each one and

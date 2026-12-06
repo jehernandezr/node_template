@@ -11,21 +11,21 @@ import type {
   EventDefinition,
   MessageInput,
   MessageOutput,
-} from '../../contracts/message-contract.js';
-import type { MessageDispatcher } from '../../dispatch/message-dispatcher.js';
-import type { MessageEnvelope } from '../../envelope/message-envelope.js';
-import { MessagingError } from '../../errors/messaging-error.js';
-import type { Topology } from '../../topology/topology.js';
+} from '../../contracts/message-contract.ts';
+import type { MessageDispatcher } from '../../dispatch/message-dispatcher.ts';
+import type { MessageEnvelope } from '../../envelope/message-envelope.ts';
+import { MessagingError } from '../../errors/messaging-error.ts';
+import type { Topology } from '../../topology/topology.ts';
 import type {
   MessageBus,
   PublishOptions,
   SendOptions,
-} from '../../bus/message-bus.js';
-import { OutboundMessageFactory } from '../../bus/outbound-message.js';
-import { MessagingErrorCode } from '../../errors/messaging-error-code.enum.js';
-import { DispatchOutcome } from '../../dispatch/dispatch-outcome.enum.js';
-import type { OutboundTarget } from '../../outbox/outbox.js';
-import { TargetKind } from '../../topology/target-kind.enum.js';
+} from '../../bus/message-bus.ts';
+import { OutboundMessageFactory } from '../../bus/outbound-message.ts';
+import { MessagingErrorCode } from '../../errors/messaging-error-code.enum.ts';
+import { DispatchOutcome } from '../../dispatch/dispatch-outcome.enum.ts';
+import type { OutboundTarget } from '../../outbox/outbox.ts';
+import { TargetKind } from '../../topology/target-kind.enum.ts';
 
 /** Options of the in-memory bus. */
 export interface InMemoryBusOptions {

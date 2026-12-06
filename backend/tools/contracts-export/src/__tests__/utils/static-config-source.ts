@@ -1,5 +1,5 @@
 import type { z } from 'zod';
-import { ServiceConfigSource } from '../../service-config-source.js';
+import { ServiceConfigSource } from '../../service-config-source.ts';
 
 /** Configuration schemas fixed by the test, to export without reading applications. */
 export class StaticConfigSource extends ServiceConfigSource {

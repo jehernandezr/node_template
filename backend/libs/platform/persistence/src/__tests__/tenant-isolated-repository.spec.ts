@@ -1,9 +1,9 @@
-import { PersistenceErrorCode } from '../errors/persistence-error-code.enum.js';
-import { OptimisticWriter } from '../optimistic-writer.js';
-import { PersistenceFeature } from '../persistence-feature.js';
-import { RepositoryKit } from '../repository-kit.js';
-import { TenantIsolatedRepository } from '../tenant-isolated-repository.js';
-import { StubShardedLayer } from './utils/stub-sharded-layer.js';
+import { PersistenceErrorCode } from '../errors/persistence-error-code.enum.ts';
+import { OptimisticWriter } from '../optimistic-writer.ts';
+import { PersistenceFeature } from '../persistence-feature.ts';
+import { RepositoryKit } from '../repository-kit.ts';
+import { TenantIsolatedRepository } from '../tenant-isolated-repository.ts';
+import { StubShardedLayer } from './utils/stub-sharded-layer.ts';
 
 const TENANT_A = StubShardedLayer.TENANT_A;
 const TENANT_B = StubShardedLayer.TENANT_B;

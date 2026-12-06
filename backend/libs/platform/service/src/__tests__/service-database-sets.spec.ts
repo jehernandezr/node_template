@@ -6,10 +6,10 @@ import {
   platformShardEntities,
   platformShardMigrations,
 } from '@platform/adapters-postgres';
-import { ServiceDatabaseSets } from '../service-database-sets.js';
-import { ServiceCatalogMigration1900000000011 } from './utils/service-catalog-migration.js';
-import { ServiceEntity } from './utils/service-entity.js';
-import { ServiceShardMigration1900000000010 } from './utils/service-shard-migration.js';
+import { ServiceDatabaseSets } from '../service-database-sets.ts';
+import { ServiceCatalogMigration1900000000011 } from './utils/service-catalog-migration.ts';
+import { ServiceEntity } from './utils/service-entity.ts';
+import { ServiceShardMigration1900000000010 } from './utils/service-shard-migration.ts';
 
 describe('ServiceDatabaseSets', () => {
   const serviceMigrations = () => ({

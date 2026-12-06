@@ -2,8 +2,8 @@ import {
   PaymentProvider,
   type PaymentResult,
   type ProviderCharge,
-} from '../../modules/payments/ports/payment-provider.js';
-import { PaymentStatus } from '../../modules/payments/domain/payment-status.enum.js';
+} from '../../modules/payments/ports/payment-provider.ts';
+import { PaymentStatus } from '../../modules/payments/domain/payment-status.enum.ts';
 
 /** Provider that approves everything and, like a real one, charges only once per idempotency key. */
 export class ApprovingPaymentProvider extends PaymentProvider {

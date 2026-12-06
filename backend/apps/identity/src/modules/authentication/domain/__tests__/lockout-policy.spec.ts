@@ -1,5 +1,5 @@
 import { DurationMs } from '@platform/kernel';
-import { LockoutPolicy } from '../lockout-policy.js';
+import { LockoutPolicy } from '../lockout-policy.ts';
 
 describe('LockoutPolicy', () => {
   const policy = new LockoutPolicy();

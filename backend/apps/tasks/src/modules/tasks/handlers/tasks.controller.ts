@@ -17,12 +17,12 @@ import {
   type TaskPage,
   type UpdateTaskRequest,
 } from '@contracts/tasks';
-import { TasksResource } from '../../../shared/enums/tasks-resource.enum.js';
-import { CreateTaskUseCase } from '../application/create-task.use-case.js';
-import { DeleteTaskUseCase } from '../application/delete-task.use-case.js';
-import { GetTaskUseCase } from '../application/get-task.use-case.js';
-import { ListTasksUseCase } from '../application/list-tasks.use-case.js';
-import { UpdateTaskUseCase } from '../application/update-task.use-case.js';
+import { TasksResource } from '../../../shared/enums/tasks-resource.enum.ts';
+import { CreateTaskUseCase } from '../application/create-task.use-case.ts';
+import { DeleteTaskUseCase } from '../application/delete-task.use-case.ts';
+import { GetTaskUseCase } from '../application/get-task.use-case.ts';
+import { ListTasksUseCase } from '../application/list-tasks.use-case.ts';
+import { UpdateTaskUseCase } from '../application/update-task.use-case.ts';
 
 /** HTTP routes of the tasks of the actor's tenant. */
 @Resource(TasksResource.Tasks)

@@ -1,6 +1,6 @@
-import { SearchLanguage } from '../search-language.enum.js';
-import { SearchMode } from '../search-mode.enum.js';
-import { searchConfigSchema } from '../search.config.js';
+import { SearchLanguage } from '../search-language.enum.ts';
+import { SearchMode } from '../search-mode.enum.ts';
+import { searchConfigSchema } from '../search.config.ts';
 
 describe('searchConfigSchema', () => {
   it('defaults to text search in Spanish', () => {

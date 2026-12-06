@@ -2,7 +2,7 @@ import {
   defineCommandReference,
   defineTopicReference,
 } from '@contracts/platform';
-import { BillingReference } from '../enums/identifiers.enum.js';
+import { BillingReference } from '../enums/identifiers.enum.ts';
 
 /**
  * Billing topic with the events identity consumes. It is referenced by name

@@ -3,9 +3,9 @@ import { ReplicaRunners, type CatalogDataSource } from '@platform/persistence';
 import { RecordingLogger } from '@platform/persistence/test-utils';
 import type { TenantPlacement } from '@platform/sharding';
 import type { EntityManager } from 'typeorm';
-import { CatalogEntityManagers } from '../../database/catalog-entity-managers.js';
-import { ShardDirectoryEntity } from '../../entities/shard-directory.entity.js';
-import { ShardLockEntity } from '../../entities/shard-lock.entity.js';
+import { CatalogEntityManagers } from '../../database/catalog-entity-managers.ts';
+import { ShardDirectoryEntity } from '../../entities/shard-directory.entity.ts';
+import { ShardLockEntity } from '../../entities/shard-lock.entity.ts';
 
 /** Query builder that records the locked entity and the parameters of the statement it ends with. */
 class RecordingQueryBuilder {

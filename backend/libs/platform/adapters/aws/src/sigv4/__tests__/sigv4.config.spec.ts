@@ -1,5 +1,5 @@
-import { SigV4Service } from '../sigv4-service.enum.js';
-import { sigV4ConfigSchema } from '../sigv4.config.js';
+import { SigV4Service } from '../sigv4-service.enum.ts';
+import { sigV4ConfigSchema } from '../sigv4.config.ts';
 
 describe('sigV4ConfigSchema', () => {
   it('defaults INTERNAL_API_SIGV4_SERVICE to execute-api', () => {

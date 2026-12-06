@@ -3,7 +3,7 @@ import {
   type DescribeSecretCommandOutput,
   SecretsManagerClient,
 } from '@aws-sdk/client-secrets-manager';
-import { AWS_TEST_SETTINGS } from './aws-test-settings.js';
+import { AWS_TEST_SETTINGS } from './aws-test-settings.ts';
 
 /**
  * Secrets Manager client that reports every secret as empty when described and sends every other command to a live

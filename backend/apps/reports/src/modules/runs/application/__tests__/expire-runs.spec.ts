@@ -9,7 +9,7 @@ import {
   ExpiringRunsMaintenance,
   RunsHarness,
   StalledRunsMaintenance,
-} from '../../__tests__/utils/index.js';
+} from '../../__tests__/utils/index.ts';
 
 const REQUEST = {
   type: ReportType.TasksByStatus,

@@ -1,6 +1,6 @@
-import { IpRateLimitKeyResolver } from '../ip-rate-limit-key-resolver.js';
-import { RateLimitKey } from '../rate-limit-key.enum.js';
-import { FakeHttpExecutionContext } from './utils/fake-http-execution-context.js';
+import { IpRateLimitKeyResolver } from '../ip-rate-limit-key-resolver.ts';
+import { RateLimitKey } from '../rate-limit-key.enum.ts';
+import { FakeHttpExecutionContext } from './utils/fake-http-execution-context.ts';
 
 class ProbeController {}
 

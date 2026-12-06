@@ -1,5 +1,5 @@
-import { GeneratorErrorReason } from '../generator-error.js';
-import { NameForms } from '../name-forms.js';
+import { GeneratorErrorReason } from '../generator-error.ts';
+import { NameForms } from '../name-forms.ts';
 
 describe('NameForms', () => {
   it('derives every form of a kebab-case name', () => {

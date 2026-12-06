@@ -1,23 +1,23 @@
 import type { Provider } from '@nestjs/common';
 import { Clock, IdGenerator, RandomSource } from '@platform/kernel';
 import { ResilienceRegistry } from '@platform/resilience';
-import { ProcessedMessageStore } from '../dispatch/processed-message-store.js';
+import { ProcessedMessageStore } from '../dispatch/processed-message-store.ts';
 import { LoggerPort, MetricsPort } from '@platform/observability';
-import { OutboxRelayJob } from '../jobs/outbox-relay-job.js';
-import { OutboxRetentionJob } from '../jobs/outbox-retention-job.js';
-import { ProcessedMessageRetentionJob } from '../jobs/processed-message-retention-job.js';
-import { EnvelopePublisher } from '../outbox/envelope-publisher.js';
-import { OutboxRelay } from '../outbox/outbox-relay.js';
-import { OutboxStore } from '../outbox/outbox-store.js';
-import { RelayScopes } from '../relay/relay-scopes.js';
-import { SingleRelayScope } from '../relay/single-relay-scope.js';
-import { ResilientEnvelopePublisher } from '../resilience/resilient-envelope-publisher.js';
-import { MessagingDefaults } from './messaging-defaults.js';
+import { OutboxRelayJob } from '../jobs/outbox-relay-job.ts';
+import { OutboxRetentionJob } from '../jobs/outbox-retention-job.ts';
+import { ProcessedMessageRetentionJob } from '../jobs/processed-message-retention-job.ts';
+import { EnvelopePublisher } from '../outbox/envelope-publisher.ts';
+import { OutboxRelay } from '../outbox/outbox-relay.ts';
+import { OutboxStore } from '../outbox/outbox-store.ts';
+import { RelayScopes } from '../relay/relay-scopes.ts';
+import { SingleRelayScope } from '../relay/single-relay-scope.ts';
+import { ResilientEnvelopePublisher } from '../resilience/resilient-envelope-publisher.ts';
+import { MessagingDefaults } from './messaging-defaults.ts';
 import type {
   MessagingModuleExtras,
   MessagingModuleOptions,
-} from './messaging-module-options.js';
-import { MESSAGING_MODULE_OPTIONS } from './messaging.module-definition.js';
+} from './messaging-module-options.ts';
+import { MESSAGING_MODULE_OPTIONS } from './messaging.module-definition.ts';
 
 /**
  * Relay providers of `MessagingModule`: the publisher with the `Queue`

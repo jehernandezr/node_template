@@ -1,4 +1,4 @@
-import type { OtlpPath } from './otlp-path.enum.js';
+import type { OtlpPath } from './otlp-path.enum.ts';
 
 /** OTLP exporter URL: the endpoint without trailing slashes plus the signal path. */
 export class OtlpUrl {

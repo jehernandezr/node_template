@@ -1,4 +1,4 @@
-import { MimeTransferEncoding } from './mime-transfer-encoding.enum.js';
+import { MimeTransferEncoding } from './mime-transfer-encoding.enum.ts';
 
 /** One MIME entity: its headers by lowercase name and its undecoded body. */
 interface MimeEntity {

@@ -1,5 +1,5 @@
 import { defineErrorCatalog, ErrorSpecs } from '@contracts/platform';
-import { TasksErrorCode as C } from '../enums/identifiers.enum.js';
+import { TasksErrorCode as C } from '../enums/identifiers.enum.ts';
 
 const pub = ErrorSpecs.pub;
 

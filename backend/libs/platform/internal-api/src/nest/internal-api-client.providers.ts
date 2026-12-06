@@ -6,30 +6,30 @@ import {
 } from '@platform/observability';
 import { CallOutcomeFactory, RetryAfterParser } from '@platform/primitives';
 import { ResilienceRegistry } from '@platform/resilience';
-import { HmacSigner } from '../signing/hmac-signer.js';
-import { InternalRequestSigner } from '../signing/internal-request-signer.js';
-import { CallErrorTranslator } from '../client/call-error-translator.js';
-import { ClientOutcomeChecker } from '../client/client-outcome-checker.js';
-import { InternalClient } from '../client/internal-client.js';
-import { CallPolicyResolver } from '../client/call-policy-resolver.js';
-import { ContractRegistry } from '../contract/contract-registry.js';
-import { CallResolver } from '../contract/call-resolver.js';
-import { PayloadLimit } from '../contract/payload-limit.js';
-import { InternalApiError } from '../errors/internal-api-error.js';
-import { InternalApiErrorCode } from '../errors/internal-api-error-code.enum.js';
-import { InternalRouter } from '../server/internal-router.js';
-import { HttpOutcomeReader } from '../transport/http-outcome-reader.js';
-import { HttpTransport } from '../transport/http-transport.js';
-import { InProcessTransport } from '../transport/in-process-transport.js';
-import { LocalFirstTransport } from '../transport/local-first-transport.js';
-import { ServiceBaseUrls } from '../transport/service-base-urls.js';
-import { Transport } from '../transport/transport.js';
+import { HmacSigner } from '../signing/hmac-signer.ts';
+import { InternalRequestSigner } from '../signing/internal-request-signer.ts';
+import { CallErrorTranslator } from '../client/call-error-translator.ts';
+import { ClientOutcomeChecker } from '../client/client-outcome-checker.ts';
+import { InternalClient } from '../client/internal-client.ts';
+import { CallPolicyResolver } from '../client/call-policy-resolver.ts';
+import { ContractRegistry } from '../contract/contract-registry.ts';
+import { CallResolver } from '../contract/call-resolver.ts';
+import { PayloadLimit } from '../contract/payload-limit.ts';
+import { InternalApiError } from '../errors/internal-api-error.ts';
+import { InternalApiErrorCode } from '../errors/internal-api-error-code.enum.ts';
+import { InternalRouter } from '../server/internal-router.ts';
+import { HttpOutcomeReader } from '../transport/http-outcome-reader.ts';
+import { HttpTransport } from '../transport/http-transport.ts';
+import { InProcessTransport } from '../transport/in-process-transport.ts';
+import { LocalFirstTransport } from '../transport/local-first-transport.ts';
+import { ServiceBaseUrls } from '../transport/service-base-urls.ts';
+import { Transport } from '../transport/transport.ts';
 import type {
   InternalApiHttpOptions,
   InternalApiModuleOptions,
-} from './internal-api-module-options.js';
-import { INTERNAL_API_OPTIONS } from './internal-api.module-definition.js';
-import { InternalTransportKind } from './internal-transport-kind.enum.js';
+} from './internal-api-module-options.ts';
+import { INTERNAL_API_OPTIONS } from './internal-api.module-definition.ts';
+import { InternalTransportKind } from './internal-transport-kind.enum.ts';
 
 /** Client-side providers: the `InternalClient` and the transport the service chose. */
 export class InternalApiClientProviders {

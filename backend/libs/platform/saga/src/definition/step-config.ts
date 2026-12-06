@@ -1,8 +1,8 @@
 import type { CallDefinition } from '@contracts/platform';
-import type { ForwardEntry } from './forward-entry.js';
-import type { SagaFlow } from './saga-flow.js';
-import type { StepDraft } from './step-draft.js';
-import type { StepInputOf, StepOutputOf } from './step-types.js';
+import type { ForwardEntry } from './forward-entry.ts';
+import type { SagaFlow } from './saga-flow.ts';
+import type { StepDraft } from './step-draft.ts';
+import type { StepInputOf, StepOutputOf } from './step-types.ts';
 
 /**
  * Configures a step. The methods return the same object, so the chain

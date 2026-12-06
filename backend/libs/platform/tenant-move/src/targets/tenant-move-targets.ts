@@ -1,7 +1,7 @@
 import type { TenantMoveRef } from '@contracts/platform';
-import { TenantMoveErrorCode } from '../errors/tenant-move-error-code.enum.js';
-import { TenantMoveError } from '../errors/tenant-move.error.js';
-import type { TenantMoveTarget } from './tenant-move-target.js';
+import { TenantMoveErrorCode } from '../errors/tenant-move-error-code.enum.ts';
+import { TenantMoveError } from '../errors/tenant-move.error.ts';
+import type { TenantMoveTarget } from './tenant-move-target.ts';
 
 /** The target groups this service knows, from `TENANT_MOVE_TARGETS`. */
 export class TenantMoveTargets {

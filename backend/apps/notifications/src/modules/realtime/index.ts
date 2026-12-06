@@ -1,1 +1,1 @@
-export { RealtimeFacade } from './application/realtime.facade.js';
+export { RealtimeFacade } from './application/realtime.facade.ts';

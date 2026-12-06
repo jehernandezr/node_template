@@ -2,9 +2,9 @@ import type { TransactionManager } from '@platform/kernel';
 import {
   MfaRecoveryStatus,
   type MfaRecovery,
-} from '../../domain/mfa-recovery.js';
-import { MfaFactorRepository } from '../../ports/mfa-factor-repository.js';
-import type { TotpFactor } from '../../domain/totp-factor.js';
+} from '../../domain/mfa-recovery.ts';
+import { MfaFactorRepository } from '../../ports/mfa-factor-repository.ts';
+import type { TotpFactor } from '../../domain/totp-factor.ts';
 
 /** Second factors and recoveries kept in memory, per user, with a recovery lock tied to the given transactions. */
 export class InMemoryMfaFactors extends MfaFactorRepository {

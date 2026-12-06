@@ -2,8 +2,8 @@ import { Injectable } from '@nestjs/common';
 import type { ReportResult } from '@contracts/reports';
 import { RepositoryKit, TenantIsolatedRepository } from '@platform/persistence';
 import type { QueryDeepPartialEntity } from 'typeorm';
-import { ReportResultStore } from '../ports/report-result-store.js';
-import { ReportRunEntity } from './entities/report-run.entity.js';
+import { ReportResultStore } from '../ports/report-result-store.ts';
+import { ReportRunEntity } from './entities/report-run.entity.ts';
 
 /** `ReportResultStore` in the `result` column of `report_runs`, in the tenant's shard. */
 @Injectable()

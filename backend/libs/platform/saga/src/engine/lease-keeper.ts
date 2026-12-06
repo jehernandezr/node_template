@@ -1,11 +1,11 @@
 import type { Clock, IdGenerator } from '@platform/kernel';
 import type { LoggerPort } from '@platform/observability';
 import type { Deadline } from '@platform/primitives';
-import { SagaError } from '../errors/saga-error.js';
-import { SagaErrorCode } from '../errors/saga-error-code.enum.js';
-import type { SagaStore } from '../store/saga-store.js';
-import type { SagaRun } from './saga-run.js';
-import type { SagaSettings } from './saga-settings.js';
+import { SagaError } from '../errors/saga-error.ts';
+import { SagaErrorCode } from '../errors/saga-error-code.enum.ts';
+import type { SagaStore } from '../store/saga-store.ts';
+import type { SagaRun } from './saga-run.ts';
+import type { SagaSettings } from './saga-settings.ts';
 
 /** Takes, renews and releases a saga's lease for a run. */
 export class LeaseKeeper {

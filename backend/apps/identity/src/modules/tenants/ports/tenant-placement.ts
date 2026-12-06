@@ -1,4 +1,4 @@
-import type { PlacedTenant } from '../domain/placed-tenant.js';
+import type { PlacedTenant } from '../domain/placed-tenant.ts';
 
 /** Places a tenant in its region's shards before writing its data. */
 export abstract class TenantPlacement {

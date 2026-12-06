@@ -1,4 +1,4 @@
-import type { SigningKeyRing } from './signing-key-ring.js';
+import type { SigningKeyRing } from './signing-key-ring.ts';
 
 /** Where identity's signing keys come from. */
 export abstract class SigningKeyProvider {

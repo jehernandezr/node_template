@@ -1,4 +1,4 @@
-import type { DeviceSnapshot } from './device-snapshot.js';
+import type { DeviceSnapshot } from './device-snapshot.ts';
 
 /** Result of recognizing the device proof that a sign-in carries. */
 export interface DeviceRecognition {

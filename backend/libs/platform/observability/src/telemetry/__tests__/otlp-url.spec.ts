@@ -1,5 +1,5 @@
-import { OtlpPath } from '../otlp-path.enum.js';
-import { OtlpUrl } from '../otlp-url.js';
+import { OtlpPath } from '../otlp-path.enum.ts';
+import { OtlpUrl } from '../otlp-url.ts';
 
 describe('OtlpUrl.of', () => {
   it('joins the endpoint and the signal path without duplicate slashes', () => {

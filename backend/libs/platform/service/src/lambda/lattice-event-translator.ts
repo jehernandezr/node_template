@@ -1,8 +1,8 @@
 import { InternalApiRoute, InternalHeader } from '@platform/internal-api';
-import type { ApiGatewayHttpEvent } from './api-gateway-http-event.js';
-import type { ApiGatewayHttpResponse } from './api-gateway-http-response.js';
-import type { LatticeHttpEvent } from './lattice-http-event.js';
-import type { LatticeHttpResponse } from './lattice-http-response.js';
+import type { ApiGatewayHttpEvent } from './api-gateway-http-event.ts';
+import type { ApiGatewayHttpResponse } from './api-gateway-http-response.ts';
+import type { LatticeHttpEvent } from './lattice-http-event.ts';
+import type { LatticeHttpResponse } from './lattice-http-response.ts';
 
 /**
  * Translates between VPC Lattice events and the API Gateway shape the loopback forwarder already serves. Lattice only

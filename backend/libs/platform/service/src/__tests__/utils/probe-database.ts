@@ -1,5 +1,5 @@
 import { DataSource } from 'typeorm';
-import type { PostgresConnection } from './postgres-connection.js';
+import type { PostgresConnection } from './postgres-connection.ts';
 
 /** Test connection to a database in the container. Opens and closes its `DataSource` on each query. */
 export class ProbeDatabase {

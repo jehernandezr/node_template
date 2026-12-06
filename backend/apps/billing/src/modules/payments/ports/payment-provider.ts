@@ -1,5 +1,5 @@
 import type { Currency } from '@contracts/billing';
-import type { PaymentStatus } from '../domain/payment-status.enum.js';
+import type { PaymentStatus } from '../domain/payment-status.enum.ts';
 
 /** What it is asked to charge: attempt `attempt` of an issued invoice. */
 export interface ChargeRequest {

@@ -1,12 +1,12 @@
 import { Injectable } from '@nestjs/common';
 import { Clock, IdGenerator, TransactionManager } from '@platform/kernel';
-import { BillingSettings } from '../../../billing.settings.js';
-import { PlansFacade } from '../../plans/index.js';
-import { BillingPeriod } from '../domain/billing-period.js';
-import { SubscriptionRepository } from '../ports/subscription.repository.js';
-import { Subscription } from '../domain/subscription.js';
-import type { CurrentSubscription } from './current-subscription.js';
-import { SubscriptionEvents } from './subscription-events.js';
+import { BillingSettings } from '../../../billing.settings.ts';
+import { PlansFacade } from '../../plans/index.ts';
+import { BillingPeriod } from '../domain/billing-period.ts';
+import { SubscriptionRepository } from '../ports/subscription.repository.ts';
+import { Subscription } from '../domain/subscription.ts';
+import type { CurrentSubscription } from './current-subscription.ts';
+import { SubscriptionEvents } from './subscription-events.ts';
 
 /**
  * Opens the subscription of a new tenant with the `BILLING_TRIAL_PLAN` plan, on trial for

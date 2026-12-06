@@ -1,8 +1,8 @@
-import { ClientChannel } from './client-channel.enum.js';
-import { BearerTokenReader } from './bearer-token-reader.js';
-import { HttpHeader } from './http-header.enum.js';
-import { HttpLimits } from './http-limits.js';
-import type { HttpRequestView } from './http-request-view.js';
+import { ClientChannel } from './client-channel.enum.ts';
+import { BearerTokenReader } from './bearer-token-reader.ts';
+import { HttpHeader } from './http-header.enum.ts';
+import { HttpLimits } from './http-limits.ts';
+import type { HttpRequestView } from './http-request-view.ts';
 
 /**
  * Decides the request's channel. The native app declares it with a session token in `Authorization` or

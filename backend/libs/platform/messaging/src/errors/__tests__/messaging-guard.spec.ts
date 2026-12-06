@@ -1,6 +1,6 @@
-import { MessagingError } from '../messaging-error.js';
-import { MessagingErrorCode } from '../messaging-error-code.enum.js';
-import { MessagingGuard } from '../messaging-guard.js';
+import { MessagingError } from '../messaging-error.ts';
+import { MessagingErrorCode } from '../messaging-error-code.enum.ts';
+import { MessagingGuard } from '../messaging-guard.ts';
 
 describe('MessagingGuard', () => {
   describe('positiveInteger', () => {

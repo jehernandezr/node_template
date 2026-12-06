@@ -1,7 +1,7 @@
 import type {
   NotificationChannel,
   NotificationType,
-} from '../enums/notifications.enum.js';
+} from '../enums/notifications.enum.ts';
 
 /** A notification was created. It carries no text: only what reports aggregates. */
 export interface NotificationCreatedPayload {

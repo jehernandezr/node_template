@@ -1,7 +1,7 @@
-import { PushSenderKind } from '../../../../shared/enums/push-sender-kind.enum.js';
-import { InMemoryPushSender } from '../in-memory-push-sender.js';
-import { NonePushSender } from '../none-push-sender.js';
-import { PushSenderSelector } from '../push-sender-selector.js';
+import { PushSenderKind } from '../../../../shared/enums/push-sender-kind.enum.ts';
+import { InMemoryPushSender } from '../in-memory-push-sender.ts';
+import { NonePushSender } from '../none-push-sender.ts';
+import { PushSenderSelector } from '../push-sender-selector.ts';
 
 describe('PushSenderSelector', () => {
   it.each([

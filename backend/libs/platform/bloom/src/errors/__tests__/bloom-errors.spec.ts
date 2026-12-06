@@ -1,10 +1,10 @@
 import { FailureKind, PlatformError } from '@platform/kernel';
 import { FailureClassifier } from '@platform/primitives';
-import { BloomError } from '../bloom-error.js';
-import { BloomErrorCode } from '../bloom-error-code.enum.js';
-import { CorruptedDataError } from '../corrupted-data.error.js';
-import { IncompatibleFiltersError } from '../incompatible-filters.error.js';
-import { InvalidParametersError } from '../invalid-parameters.error.js';
+import { BloomError } from '../bloom-error.ts';
+import { BloomErrorCode } from '../bloom-error-code.enum.ts';
+import { CorruptedDataError } from '../corrupted-data.error.ts';
+import { IncompatibleFiltersError } from '../incompatible-filters.error.ts';
+import { InvalidParametersError } from '../invalid-parameters.error.ts';
 
 describe('bloom errors', () => {
   it.each([

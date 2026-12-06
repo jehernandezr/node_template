@@ -12,10 +12,10 @@ import {
   RequestContextStore,
   Tracing,
 } from '@platform/observability';
-import { BufferedUsageRecorder } from '../buffered-usage-recorder.js';
-import { InMemoryUsageCounterStore } from '../in-memory-usage-counter-store.js';
-import { UsageFlushJob } from '../usage-flush.job.js';
-import { UsageWindowClock } from '../usage-window-clock.js';
+import { BufferedUsageRecorder } from '../buffered-usage-recorder.ts';
+import { InMemoryUsageCounterStore } from '../in-memory-usage-counter-store.ts';
+import { UsageFlushJob } from '../usage-flush.job.ts';
+import { UsageWindowClock } from '../usage-window-clock.ts';
 
 const TENANT_A = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a01';
 const TENANT_B = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a02';

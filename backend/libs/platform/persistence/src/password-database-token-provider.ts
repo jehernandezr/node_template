@@ -1,5 +1,5 @@
 import type { Secret } from '@platform/config';
-import { DatabaseTokenProvider } from './ports/database-token-provider.js';
+import { DatabaseTokenProvider } from './ports/database-token-provider.ts';
 
 /** `DB_AUTH=password`: every connection presents the same `DB_PASSWORD`, whatever its host and user. */
 export class PasswordDatabaseTokenProvider extends DatabaseTokenProvider {

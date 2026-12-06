@@ -11,9 +11,9 @@ import {
   TracerProvider,
   type ReadableSpan,
 } from '@opentelemetry/sdk-trace';
-import { ExternalTraceparentPropagator } from '../../propagation/external-traceparent-propagator.js';
-import { SpanAttribute } from '../../tracing/span-attribute.enum.js';
-import { ExternalTraceIdSpanProcessor } from '../external-trace-id-span-processor.js';
+import { ExternalTraceparentPropagator } from '../../propagation/external-traceparent-propagator.ts';
+import { SpanAttribute } from '../../tracing/span-attribute.enum.ts';
+import { ExternalTraceIdSpanProcessor } from '../external-trace-id-span-processor.ts';
 
 const EXTERNAL_TRACE = '4bf92f3577b34da6a3ce929d0e0e4736';
 const LOCAL_SPAN = {

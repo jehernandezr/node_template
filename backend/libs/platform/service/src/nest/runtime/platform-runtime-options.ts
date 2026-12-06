@@ -3,7 +3,7 @@ import type { ConfigEnv } from '@platform/config';
 import type { EnvelopePublisher } from '@platform/messaging';
 import type { TelemetryHandle } from '@platform/observability';
 import type { SchedulingMode } from '@platform/scheduling';
-import type { QueueConsumption } from './queue-consumption.enum.js';
+import type { QueueConsumption } from './queue-consumption.enum.ts';
 
 /** Which infrastructure adapters are registered. */
 export interface RuntimeAdapters {

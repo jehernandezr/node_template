@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import type { Task as TaskView } from '@contracts/tasks';
-import { TaskRepository } from '../ports/task.repository.js';
-import { TasksError } from '../domain/tasks.error.js';
-import { TaskViews } from './task-views.js';
+import { TaskRepository } from '../ports/task.repository.ts';
+import { TasksError } from '../domain/tasks.error.ts';
+import { TaskViews } from './task-views.ts';
 
 /** A current task of the tenant. */
 @Injectable()

@@ -8,10 +8,10 @@ import type {
 import type { PlanFeature } from '@contracts/identity';
 import { CatalogDataSource } from '@platform/persistence';
 import { In, type EntityManager } from 'typeorm';
-import { PlanCatalog } from '../ports/plan-catalog.js';
-import { Plan, type PlanState } from '../domain/plan.js';
-import { PlanQuotaEntity } from './entities/plan-quota.entity.js';
-import { PlanEntity } from './entities/plan.entity.js';
+import { PlanCatalog } from '../ports/plan-catalog.ts';
+import { Plan, type PlanState } from '../domain/plan.ts';
+import { PlanQuotaEntity } from './entities/plan-quota.entity.ts';
+import { PlanEntity } from './entities/plan.entity.ts';
 
 /** `PlanCatalog` over `billing_plans` and `billing_plan_quotas` in the catalog, always on the primary. */
 @Injectable()

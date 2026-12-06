@@ -8,8 +8,8 @@ import {
 import {
   InvoiceMaintenance,
   type TenantInvoice,
-} from '../ports/invoice-maintenance.js';
-import { InvoiceEntity } from './entities/invoice.entity.js';
+} from '../ports/invoice-maintenance.ts';
+import { InvoiceEntity } from './entities/invoice.entity.ts';
 
 /**
  * `invoices` queries across all shards, in cross-tenant maintenance transactions, excluding tenants that

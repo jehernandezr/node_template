@@ -1,7 +1,7 @@
 import { ClaimState } from '@platform/kernel';
 import { Check, Column, Entity, Index } from 'typeorm';
-import { ClaimRecordEntity } from './claim-record.entity.js';
-import { EnumSql } from './enum-sql.js';
+import { ClaimRecordEntity } from './claim-record.entity.ts';
+import { EnumSql } from './enum-sql.ts';
 
 /**
  * `processed_messages`: consumer idempotency; the key is `(consumer, message id)`. It goes in each shard

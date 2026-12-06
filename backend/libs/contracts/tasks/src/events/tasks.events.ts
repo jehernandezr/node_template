@@ -1,10 +1,10 @@
 import { defineEvent } from '@contracts/platform';
-import { TasksEvent } from '../enums/identifiers.enum.js';
+import { TasksEvent } from '../enums/identifiers.enum.ts';
 import {
   TaskCreatedPayloadSchema,
   TaskDeletedPayloadSchema,
   TaskUpdatedPayloadSchema,
-} from '../schemas/event.schema.js';
+} from '../schemas/event.schema.ts';
 
 export const TaskCreatedEvent = defineEvent({
   type: TasksEvent.TaskCreated,

@@ -1,4 +1,4 @@
-import { shardDeclarationConfigSchema } from '../shard-declaration.config.js';
+import { shardDeclarationConfigSchema } from '../shard-declaration.config.ts';
 
 describe('shardDeclarationConfigSchema', () => {
   it('reads the logical shards with their instance', () => {

@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import type { TenantMoveAck, TenantMoveRef } from '@contracts/platform';
 import { Clock } from '@platform/kernel';
-import { TenantMoveLog } from '../ports/tenant-move-log.js';
+import { TenantMoveLog } from '../ports/tenant-move-log.ts';
 
 /**
  * Records the move as switched when every service already points to the target. From that moment runs the grace period that

@@ -1,7 +1,7 @@
 import { AccessTokenClaimsSchema } from '@contracts/identity';
-import { AccessTokenBuilder } from './utils/access-token-builder.js';
-import { TestKeyPair } from './utils/test-key-pair.js';
-import { JwtCodec } from '../jwt/jwt-codec.js';
+import { AccessTokenBuilder } from './utils/access-token-builder.ts';
+import { TestKeyPair } from './utils/test-key-pair.ts';
+import { JwtCodec } from '../jwt/jwt-codec.ts';
 
 const ISSUED_AT = 1_768_478_400;
 

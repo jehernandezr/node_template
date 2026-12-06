@@ -6,7 +6,7 @@ import {
   PlanPeriodicity,
   SubscriptionStatus,
   UsageMetric,
-} from '../../enums/billing.enum.js';
+} from '../../enums/billing.enum.ts';
 
 /** Fixed UUIDv7 identifiers so the tests are reproducible. */
 export const Ids = {

@@ -1,9 +1,9 @@
 import type {
   BloomFilterDefinition,
   ResolvedBloomFilterDefinition,
-} from './bloom-filter-definition.js';
-import { BloomSizing } from './bloom-sizing.js';
-import { InvalidParametersError } from './errors/invalid-parameters.error.js';
+} from './bloom-filter-definition.ts';
+import { BloomSizing } from './bloom-sizing.ts';
+import { InvalidParametersError } from './errors/invalid-parameters.error.ts';
 
 /** Applies the default values to a definition and validates it. */
 export class BloomDefinitionResolver {

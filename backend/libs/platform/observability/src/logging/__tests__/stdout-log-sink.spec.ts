@@ -1,7 +1,7 @@
-import { LogLevel } from '../log-level.enum.js';
-import { LogField } from '../log-field.enum.js';
-import { StdoutLogSink } from '../stdout-log-sink.js';
-import { LineCollector } from './utils/line-collector.js';
+import { LogLevel } from '../log-level.enum.ts';
+import { LogField } from '../log-field.enum.ts';
+import { StdoutLogSink } from '../stdout-log-sink.ts';
+import { LineCollector } from './utils/line-collector.ts';
 
 const TIMESTAMP = new Date('2026-01-02T03:04:05.000Z');
 

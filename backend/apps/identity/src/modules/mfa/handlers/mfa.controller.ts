@@ -38,14 +38,14 @@ import {
   type TotpConfirmRequest,
   type TotpEnrollment,
 } from '@contracts/identity';
-import { IdentityResource } from '../../../shared/enums/identity-resource.enum.js';
-import { PendingPurpose } from '../../../shared/enums/pending-purpose.enum.js';
-import { SessionDelivery } from '../../../shared/sign-in/session-delivery.js';
-import { ManageMfaFactorsUseCase } from '../application/manage-mfa-factors.use-case.js';
-import { MfaRecoveryUseCase } from '../application/mfa-recovery.use-case.js';
-import { RequestMfaChallengeUseCase } from '../application/request-mfa-challenge.use-case.js';
-import { StepUpUseCase } from '../application/step-up.use-case.js';
-import { VerifyMfaUseCase } from '../application/verify-mfa.use-case.js';
+import { IdentityResource } from '../../../shared/enums/identity-resource.enum.ts';
+import { PendingPurpose } from '../../../shared/enums/pending-purpose.enum.ts';
+import { SessionDelivery } from '../../../shared/sign-in/session-delivery.ts';
+import { ManageMfaFactorsUseCase } from '../application/manage-mfa-factors.use-case.ts';
+import { MfaRecoveryUseCase } from '../application/mfa-recovery.use-case.ts';
+import { RequestMfaChallengeUseCase } from '../application/request-mfa-challenge.use-case.ts';
+import { StepUpUseCase } from '../application/step-up.use-case.ts';
+import { VerifyMfaUseCase } from '../application/verify-mfa.use-case.ts';
 
 /** HTTP edge of the second factor: challenges, step-up, TOTP, recovery codes and recovery without a device. */
 @Resource(IdentityResource.Mfa)

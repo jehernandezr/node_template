@@ -1,13 +1,13 @@
 import type { CallDefinition } from '@contracts/platform';
 import type { CallResolver } from '@platform/internal-api';
-import { SagaError } from '../errors/saga-error.js';
-import { SagaErrorCode } from '../errors/saga-error-code.enum.js';
-import type { CompiledSaga } from './compiled-saga.js';
-import type { CompiledStep } from './compiled-step.js';
-import type { ForwardEntry } from './forward-entry.js';
-import { StepConfig } from './step-config.js';
-import type { StepDraft } from './step-draft.js';
-import type { StepInputOf, StepOutputOf } from './step-types.js';
+import { SagaError } from '../errors/saga-error.ts';
+import { SagaErrorCode } from '../errors/saga-error-code.enum.ts';
+import type { CompiledSaga } from './compiled-saga.ts';
+import type { CompiledStep } from './compiled-step.ts';
+import type { ForwardEntry } from './forward-entry.ts';
+import { StepConfig } from './step-config.ts';
+import type { StepDraft } from './step-draft.ts';
+import type { StepInputOf, StepOutputOf } from './step-types.ts';
 
 /**
  * Fluent builder used inside `SagaDefinition.define`. Steps

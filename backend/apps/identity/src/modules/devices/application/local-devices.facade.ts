@@ -1,13 +1,13 @@
 import { Injectable } from '@nestjs/common';
 import type { DeviceApproval } from '@contracts/identity';
-import type { UserRef } from '../../../shared/types/user-ref.type.js';
-import type { DeviceProof } from '../domain/device-proof.js';
-import type { DeviceRecognition } from '../domain/device-recognition.js';
-import { DeviceRoute } from '../domain/device-route.js';
-import type { DeviceSnapshot } from '../domain/device-snapshot.js';
-import type { RegisterDeviceInput } from '../domain/register-device-input.js';
-import { DeviceRegistry } from './device-registry.js';
-import { DevicesFacade } from './devices.facade.js';
+import type { UserRef } from '../../../shared/types/user-ref.type.ts';
+import type { DeviceProof } from '../domain/device-proof.ts';
+import type { DeviceRecognition } from '../domain/device-recognition.ts';
+import { DeviceRoute } from '../domain/device-route.ts';
+import type { DeviceSnapshot } from '../domain/device-snapshot.ts';
+import type { RegisterDeviceInput } from '../domain/register-device-input.ts';
+import { DeviceRegistry } from './device-registry.ts';
+import { DevicesFacade } from './devices.facade.ts';
 
 /** `DevicesFacade` inside the process. */
 @Injectable()

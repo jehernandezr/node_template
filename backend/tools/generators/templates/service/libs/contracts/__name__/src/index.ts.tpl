@@ -1,2 +1,2 @@
-export * from './enums/index.js';
-export * from './contract.js';
+export * from './enums/index.ts';
+export * from './contract.ts';

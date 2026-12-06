@@ -12,33 +12,33 @@ import {
   Tracing,
 } from '@platform/observability';
 import { CallOutcomeFactory } from '@platform/primitives';
-import { DenyAllInternalCallAuthenticator } from '../auth/deny-all-internal-call-authenticator.js';
-import { HmacInternalCallAuthenticator } from '../auth/hmac-internal-call-authenticator.js';
-import { InternalCallAuthenticator } from '../auth/internal-call-authenticator.js';
-import { CallResolver } from '../contract/call-resolver.js';
-import { PayloadLimit } from '../contract/payload-limit.js';
-import { HandlerOutcomeChecker } from '../server/handler-outcome-checker.js';
-import { ClaimKeeper } from '../server/claim-keeper.js';
-import { CompensationTombstones } from '../server/compensation-tombstones.js';
-import { IdempotencyGate } from '../server/idempotency-gate.js';
-import { InternalRouter } from '../server/internal-router.js';
-import { LatticeEntries } from '../server/lattice-entries.js';
-import { CallDispatcher } from '../server/call-dispatcher.js';
-import { ProcessedCallRetentionJob } from '../server/processed-call-retention-job.js';
-import { ProcessedCallStore } from '../server/processed-call-store.js';
-import { UnitOfWorkRunner } from '../server/unit-of-work-runner.js';
-import { CallMetaReader } from '../transport/call-meta-reader.js';
-import { HandlerUnitOfWork } from './handler-unit-of-work.enum.js';
-import { InternalHandlerExplorer } from './internal-handler.explorer.js';
-import { InternalApiError } from '../errors/internal-api-error.js';
-import { InternalApiErrorCode } from '../errors/internal-api-error-code.enum.js';
+import { DenyAllInternalCallAuthenticator } from '../auth/deny-all-internal-call-authenticator.ts';
+import { HmacInternalCallAuthenticator } from '../auth/hmac-internal-call-authenticator.ts';
+import { InternalCallAuthenticator } from '../auth/internal-call-authenticator.ts';
+import { CallResolver } from '../contract/call-resolver.ts';
+import { PayloadLimit } from '../contract/payload-limit.ts';
+import { HandlerOutcomeChecker } from '../server/handler-outcome-checker.ts';
+import { ClaimKeeper } from '../server/claim-keeper.ts';
+import { CompensationTombstones } from '../server/compensation-tombstones.ts';
+import { IdempotencyGate } from '../server/idempotency-gate.ts';
+import { InternalRouter } from '../server/internal-router.ts';
+import { LatticeEntries } from '../server/lattice-entries.ts';
+import { CallDispatcher } from '../server/call-dispatcher.ts';
+import { ProcessedCallRetentionJob } from '../server/processed-call-retention-job.ts';
+import { ProcessedCallStore } from '../server/processed-call-store.ts';
+import { UnitOfWorkRunner } from '../server/unit-of-work-runner.ts';
+import { CallMetaReader } from '../transport/call-meta-reader.ts';
+import { HandlerUnitOfWork } from './handler-unit-of-work.enum.ts';
+import { InternalHandlerExplorer } from './internal-handler.explorer.ts';
+import { InternalApiError } from '../errors/internal-api-error.ts';
+import { InternalApiErrorCode } from '../errors/internal-api-error-code.enum.ts';
 import type {
   InternalApiHttpOptions,
   InternalApiModuleOptions,
   ResolvedInternalApiExtras,
-} from './internal-api-module-options.js';
-import { InternalApiOptionalDependency } from './internal-api-optional-dependency.js';
-import { INTERNAL_API_OPTIONS } from './internal-api.module-definition.js';
+} from './internal-api-module-options.ts';
+import { InternalApiOptionalDependency } from './internal-api-optional-dependency.ts';
+import { INTERNAL_API_OPTIONS } from './internal-api.module-definition.ts';
 
 /** Server-side providers: router, idempotency, unit of work, authentication and retention. */
 export class InternalApiServerProviders {

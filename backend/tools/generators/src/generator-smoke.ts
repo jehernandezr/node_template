@@ -1,9 +1,9 @@
 import { join } from 'node:path';
-import type { CommandRunner } from './command-runner.js';
-import type { FileSystem } from './file-system.js';
-import { NameForms } from './name-forms.js';
-import { SharedFileEdits } from './shared-file-edits.js';
-import type { WorkspaceCopier } from './workspace-copier.js';
+import type { CommandRunner } from './command-runner.ts';
+import type { FileSystem } from './file-system.ts';
+import { NameForms } from './name-forms.ts';
+import { SharedFileEdits } from './shared-file-edits.ts';
+import type { WorkspaceCopier } from './workspace-copier.ts';
 
 /**
  * Generators smoke test: in a copy of the workspace it generates a service and a module, adds the shared lines

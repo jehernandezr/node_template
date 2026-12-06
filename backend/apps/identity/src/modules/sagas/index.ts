@@ -1,4 +1,4 @@
 export {
   IdentitySagas,
   type IdentitySagaStart,
-} from './application/identity-sagas.js';
+} from './application/identity-sagas.ts';

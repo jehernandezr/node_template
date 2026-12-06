@@ -8,12 +8,12 @@ import {
   type ListInvoiceChangesInput,
   type ListInvoicesRequest,
 } from '@contracts/billing';
-import { BillingDefaults } from '../../../shared/constants/billing-defaults.constants.js';
-import { BillingError } from '../../../shared/errors/billing.error.js';
-import { InvoiceRepository } from '../ports/invoice.repository.js';
-import type { InvoiceState } from '../domain/invoice.js';
-import { InvoicesFacade } from './invoices.facade.js';
-import { InvoiceViews } from './invoice-views.js';
+import { BillingDefaults } from '../../../shared/constants/billing-defaults.constants.ts';
+import { BillingError } from '../../../shared/errors/billing.error.ts';
+import { InvoiceRepository } from '../ports/invoice.repository.ts';
+import type { InvoiceState } from '../domain/invoice.ts';
+import { InvoicesFacade } from './invoices.facade.ts';
+import { InvoiceViews } from './invoice-views.ts';
 
 /**
  * Reads of a tenant's invoices: the paginated list, the detail, the history another service uses

@@ -1,6 +1,6 @@
 import type { CallDefinition } from '@contracts/platform';
-import type { CallDescriptor } from '../contract/call-descriptor.js';
-import type { CallHandler } from './call-handler.js';
+import type { CallDescriptor } from '../contract/call-descriptor.ts';
+import type { CallHandler } from './call-handler.ts';
 
 /** Call with its handler and the business codes it can return. */
 export class CallRoute {

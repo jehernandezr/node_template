@@ -1,6 +1,6 @@
 import { defineCommand } from '@contracts/platform';
-import { BillingCommand } from '../enums/identifiers.enum.js';
-import { RecordUsagePayloadSchema } from '../schemas/event.schema.js';
+import { BillingCommand } from '../enums/identifiers.enum.ts';
+import { RecordUsagePayloadSchema } from '../schemas/event.schema.ts';
 
 /**
  * Batch of usage records. Sent by the services that meter; it is a command and

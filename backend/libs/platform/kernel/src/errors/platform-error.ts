@@ -1,4 +1,4 @@
-import { FailureKind } from './failure-kind.js';
+import { FailureKind } from './failure-kind.ts';
 
 /** Common options when building a `PlatformError`. */
 export interface PlatformErrorOptions {

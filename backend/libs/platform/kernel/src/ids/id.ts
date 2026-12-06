@@ -1,5 +1,5 @@
-import { InvalidIdError } from '../errors/invalid-id.error.js';
-import { ValueObject } from '../value-object.js';
+import { InvalidIdError } from '../errors/invalid-id.error.ts';
+import { ValueObject } from '../value-object.ts';
 
 /** UUID version 7 (RFC 9562 variant: 8, 9, a or b). */
 const UUID_V7 =

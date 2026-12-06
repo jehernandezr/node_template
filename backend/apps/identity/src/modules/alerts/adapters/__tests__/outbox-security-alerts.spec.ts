@@ -4,7 +4,7 @@ import {
   InMemoryTransactionManager,
   RecordingMessageBus,
 } from '@platform/messaging/test-utils';
-import { OutboxSecurityAlerts } from '../outbox-security-alerts.js';
+import { OutboxSecurityAlerts } from '../outbox-security-alerts.ts';
 
 const USER = {
   userId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9b01',

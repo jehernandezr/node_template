@@ -1,6 +1,6 @@
-import { PersistenceErrorCode } from '../../errors/persistence-error-code.enum.js';
-import { PartitionBy, PartitionInterval } from '../../enums.js';
-import { Audited, auditedOptionsOf } from '../../metadata/entity-metadata.js';
+import { PersistenceErrorCode } from '../../errors/persistence-error-code.enum.ts';
+import { PartitionBy, PartitionInterval } from '../../enums.ts';
+import { Audited, auditedOptionsOf } from '../../metadata/entity-metadata.ts';
 import {
   auditTriggerSql,
   auditTriggerSqlFor,
@@ -10,7 +10,7 @@ import {
   partitionClause,
   registerPartitionedTableSql,
   uuidV7LowerBound,
-} from '../schema-helpers.js';
+} from '../schema-helpers.ts';
 
 @Audited({ exclude: ['password_hash'] })
 class UserRecord {

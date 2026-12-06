@@ -6,8 +6,8 @@ import {
 } from '@contracts/notifications';
 import type { Actor } from '@platform/auth';
 import { CurrentActor, Endpoint, Input, Resource } from '@platform/http/nest';
-import { NotificationsResource } from '../../../shared/enums/notifications-resource.enum.js';
-import { ManagePreferencesUseCase } from '../application/manage-preferences.use-case.js';
+import { NotificationsResource } from '../../../shared/enums/notifications-resource.enum.ts';
+import { ManagePreferencesUseCase } from '../application/manage-preferences.use-case.ts';
 
 /** HTTP routes of the notification preferences of the signed-in user. */
 @Resource(NotificationsResource.Preferences)

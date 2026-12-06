@@ -1,8 +1,8 @@
 import { TokenAudience } from '@contracts/identity';
 import { AccessTokenVerifier } from '@platform/auth';
-import type { StreamCredentials } from './stream-credentials.js';
-import type { StreamPrincipal } from './stream-principal.js';
-import { StreamAuthenticator } from './stream-authenticator.js';
+import type { StreamCredentials } from './stream-credentials.ts';
+import type { StreamPrincipal } from './stream-principal.ts';
+import { StreamAuthenticator } from './stream-authenticator.ts';
 
 /**
  * Base of the authenticators that receive an access token: verifies it locally, without calling identity, with

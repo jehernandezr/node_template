@@ -1,4 +1,4 @@
-import type { ResiliencePolicyConfig } from './resilience-policy-config.js';
+import type { ResiliencePolicyConfig } from './resilience-policy-config.ts';
 
 /**
  * Overrides by policy name, merged over the base policies. A

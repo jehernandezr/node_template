@@ -9,14 +9,14 @@ import {
 import { Clock, IdGenerator, TransactionManager } from '@platform/kernel';
 import { MessageBus } from '@platform/messaging';
 import { QuotaExceededError } from '@platform/quotas';
-import { SystemRolePermissions } from '../../../shared/constants/system-roles.constants.js';
-import { IdentityError } from '../../../shared/errors/identity.error.js';
-import type { UserRef } from '../../../shared/types/user-ref.type.js';
-import { TenantAccessRepository } from '../ports/tenant-access.repository.js';
-import { UserAccessRepository } from '../ports/user-access.repository.js';
-import type { Membership } from '../domain/membership.js';
-import { TenantOwnership } from '../domain/tenant-ownership.js';
-import { AccessVersionPublisher } from './access-version-publisher.js';
+import { SystemRolePermissions } from '../../../shared/constants/system-roles.constants.ts';
+import { IdentityError } from '../../../shared/errors/identity.error.ts';
+import type { UserRef } from '../../../shared/types/user-ref.type.ts';
+import { TenantAccessRepository } from '../ports/tenant-access.repository.ts';
+import { UserAccessRepository } from '../ports/user-access.repository.ts';
+import type { Membership } from '../domain/membership.ts';
+import { TenantOwnership } from '../domain/tenant-ownership.ts';
+import { AccessVersionPublisher } from './access-version-publisher.ts';
 
 /**
  * Prepares the access of a new tenant, adds members and discards the access of a tenant that never

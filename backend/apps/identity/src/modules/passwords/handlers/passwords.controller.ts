@@ -10,10 +10,10 @@ import {
   type PasswordResetConfirmRequest,
   type PasswordResetRequest,
 } from '@contracts/identity';
-import { IdentityResource } from '../../../shared/enums/identity-resource.enum.js';
-import { ChangePasswordUseCase } from '../application/change-password.use-case.js';
-import { ConfirmPasswordResetUseCase } from '../application/confirm-password-reset.use-case.js';
-import { RequestPasswordResetUseCase } from '../application/request-password-reset.use-case.js';
+import { IdentityResource } from '../../../shared/enums/identity-resource.enum.ts';
+import { ChangePasswordUseCase } from '../application/change-password.use-case.ts';
+import { ConfirmPasswordResetUseCase } from '../application/confirm-password-reset.use-case.ts';
+import { RequestPasswordResetUseCase } from '../application/request-password-reset.use-case.ts';
 
 /** HTTP routes of password change and reset. */
 @Resource(IdentityResource.Passwords)

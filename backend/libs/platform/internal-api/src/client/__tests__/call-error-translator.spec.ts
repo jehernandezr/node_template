@@ -5,11 +5,11 @@ import {
   FailureClassifier,
   type CallOutcome as Outcome,
 } from '@platform/primitives';
-import { InternalApiReason } from '../../contract/internal-api-reason.enum.js';
-import { InternalApiError } from '../../errors/internal-api-error.js';
-import { InternalApiErrorCode } from '../../errors/internal-api-error-code.enum.js';
-import { CallErrorTranslator } from '../call-error-translator.js';
-import { RetryableOutcomeError } from '../retryable-outcome.error.js';
+import { InternalApiReason } from '../../contract/internal-api-reason.enum.ts';
+import { InternalApiError } from '../../errors/internal-api-error.ts';
+import { InternalApiErrorCode } from '../../errors/internal-api-error-code.enum.ts';
+import { CallErrorTranslator } from '../call-error-translator.ts';
+import { RetryableOutcomeError } from '../retryable-outcome.error.ts';
 
 function translator(): CallErrorTranslator {
   return new CallErrorTranslator(

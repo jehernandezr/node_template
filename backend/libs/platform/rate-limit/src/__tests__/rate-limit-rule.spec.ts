@@ -2,8 +2,8 @@ import {
   InvalidArgumentError,
   PrimitivesErrorCode,
 } from '@platform/primitives';
-import { RateLimitLimits } from '../rate-limit-limits.js';
-import { RateLimitRule } from '../rate-limit-rule.js';
+import { RateLimitLimits } from '../rate-limit-limits.ts';
+import { RateLimitRule } from '../rate-limit-rule.ts';
 
 const VALID: RateLimitRule = {
   name: 'login.by-ip',

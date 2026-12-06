@@ -13,10 +13,10 @@ import {
   type InviteUserRequest,
   type RevokeInvitationRequest,
 } from '@contracts/identity';
-import { IdentityResource } from '../../../shared/enums/identity-resource.enum.js';
-import { AcceptInvitationUseCase } from '../application/accept-invitation.use-case.js';
-import { InviteUserUseCase } from '../application/invite-user.use-case.js';
-import { ManageInvitationsUseCase } from '../application/manage-invitations.use-case.js';
+import { IdentityResource } from '../../../shared/enums/identity-resource.enum.ts';
+import { AcceptInvitationUseCase } from '../application/accept-invitation.use-case.ts';
+import { InviteUserUseCase } from '../application/invite-user.use-case.ts';
+import { ManageInvitationsUseCase } from '../application/manage-invitations.use-case.ts';
 
 /** HTTP edge of the invitations of the active tenant. */
 @Resource(IdentityResource.Invitations)

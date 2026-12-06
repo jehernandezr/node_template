@@ -1,5 +1,5 @@
-import { AsyncBloomFilter } from './async-bloom-filter.js';
-import type { BloomRebuildSource } from './bloom-rebuild-source.js';
+import { AsyncBloomFilter } from './async-bloom-filter.ts';
+import type { BloomRebuildSource } from './bloom-rebuild-source.ts';
 
 /** Filter that the scheduled job can rebuild from the source of truth. */
 export abstract class RebuildableBloomFilter extends AsyncBloomFilter {

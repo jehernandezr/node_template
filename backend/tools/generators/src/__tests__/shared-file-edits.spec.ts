@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { GeneratorErrorReason } from '../generator-error.js';
-import { NameForms } from '../name-forms.js';
-import { SharedFileEdits } from '../shared-file-edits.js';
+import { GeneratorErrorReason } from '../generator-error.ts';
+import { NameForms } from '../name-forms.ts';
+import { SharedFileEdits } from '../shared-file-edits.ts';
 
 const INVENTORY = NameForms.of('inventory');
 const REPOSITORY_BACKEND = join(__dirname, '..', '..', '..', '..');

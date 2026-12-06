@@ -1,5 +1,5 @@
 import { FailureKind, PlatformError } from '@platform/kernel';
-import { ValkeyErrorCode } from './valkey-error-code.enum.js';
+import { ValkeyErrorCode } from './valkey-error-code.enum.ts';
 
 /**
  * A Valkey command failed. `failureKind` lets the `FailureClassifier` (and

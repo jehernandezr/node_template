@@ -1,4 +1,4 @@
-import { IdentityDefaults } from '../../../shared/constants/identity-defaults.constants.js';
+import { IdentityDefaults } from '../../../shared/constants/identity-defaults.constants.ts';
 
 /** Why a password is not accepted. */
 export enum PasswordPolicyViolation {

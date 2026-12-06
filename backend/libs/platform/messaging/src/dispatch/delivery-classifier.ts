@@ -4,10 +4,10 @@ import {
   type RandomSource,
 } from '@platform/kernel';
 import { Backoff, type FailureClassifier } from '@platform/primitives';
-import type { DispatchOptions } from './dispatch-options.js';
-import type { DispatchResult } from './dispatch-result.js';
-import { DispatchOutcome } from './dispatch-outcome.enum.js';
-import { ErrorDisposition } from './error-disposition.enum.js';
+import type { DispatchOptions } from './dispatch-options.ts';
+import type { DispatchResult } from './dispatch-result.ts';
+import { DispatchOutcome } from './dispatch-outcome.enum.ts';
+import { ErrorDisposition } from './error-disposition.enum.ts';
 
 /** Decides whether an error is permanent. */
 export type PermanenceCheck = (error: unknown) => boolean;

@@ -1,8 +1,8 @@
 import { Eventually, SilentLogger } from '@platform/messaging/test-utils';
-import { RealtimeSession } from '../session/realtime-session.js';
-import { InMemoryRealtimeStream } from '../stream/in-memory-realtime-stream.js';
-import { RealtimeFrames, type StoredFrame } from '../stream/realtime-frame.js';
-import { RecordingSink } from './utils/index.js';
+import { RealtimeSession } from '../session/realtime-session.ts';
+import { InMemoryRealtimeStream } from '../stream/in-memory-realtime-stream.ts';
+import { RealtimeFrames, type StoredFrame } from '../stream/realtime-frame.ts';
+import { RecordingSink } from './utils/index.ts';
 
 const principal = {
   userId: 'user-ana',

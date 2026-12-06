@@ -3,9 +3,9 @@ import { GetUserProfileCall, IdentityErrorCode } from '@contracts/identity';
 import { InternalClient } from '@platform/internal-api';
 import { IdGenerator } from '@platform/kernel';
 import { CallOutcomeKind } from '@platform/primitives';
-import { IdentityUnavailableError } from '../../../shared/errors/identity-unavailable.error.js';
-import type { Recipient } from '../domain/recipient.js';
-import { RecipientDirectory } from '../ports/recipient-directory.js';
+import { IdentityUnavailableError } from '../../../shared/errors/identity-unavailable.error.ts';
+import type { Recipient } from '../domain/recipient.ts';
+import { RecipientDirectory } from '../ports/recipient-directory.ts';
 
 /** Contact data through the `identity.users.get-profile.v1` call. */
 @Injectable()

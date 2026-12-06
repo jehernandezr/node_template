@@ -3,9 +3,9 @@ import {
   NotificationsErrorCode,
   NotificationType,
 } from '@contracts/notifications';
-import { DeliveryPolicy } from '../delivery-policy.js';
-import { NotificationPreferences } from '../notification-preferences.js';
-import { QuietHours } from '../quiet-hours.js';
+import { DeliveryPolicy } from '../delivery-policy.ts';
+import { NotificationPreferences } from '../notification-preferences.ts';
+import { QuietHours } from '../quiet-hours.ts';
 
 const policy = new DeliveryPolicy();
 const NIGHT_IN_BOGOTA = new Date('2026-11-20T04:00:00.000Z');

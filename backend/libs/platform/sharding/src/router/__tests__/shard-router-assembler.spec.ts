@@ -1,13 +1,13 @@
 import { SystemClock } from '@platform/kernel';
-import { ShardingErrorCode } from '../../errors/sharding-error-code.enum.js';
+import { ShardingErrorCode } from '../../errors/sharding-error-code.enum.ts';
 import {
   InMemoryDirectoryStore,
   TestTenants,
-} from '../../__tests__/utils/index.js';
-import { ConsistentHashStrategy } from '../../sharding-strategy.js';
-import { ShardRouterAssembler } from '../shard-router-assembler.js';
-import type { ShardRouterOptions } from '../shard-router-options.js';
-import { AsyncCall } from './utils/async-call.js';
+} from '../../__tests__/utils/index.ts';
+import { ConsistentHashStrategy } from '../../sharding-strategy.ts';
+import { ShardRouterAssembler } from '../shard-router-assembler.ts';
+import type { ShardRouterOptions } from '../shard-router-options.ts';
+import { AsyncCall } from './utils/async-call.ts';
 
 describe('ShardRouterAssembler', () => {
   const directory = new InMemoryDirectoryStore();

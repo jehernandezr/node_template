@@ -1,11 +1,11 @@
 import { PlatformErrorCode } from '@contracts/platform';
 import { FailureKind } from '@platform/kernel';
 import { FailureClassifier } from '@platform/primitives';
-import { ValkeyCommandError } from '../valkey-command.error.js';
-import { ValkeyErrorCode } from '../valkey-error-code.enum.js';
-import { ValkeyUnavailableError } from '../valkey-unavailable.error.js';
-import { ValkeyErrorTranslator } from '../valkey-error-translator.js';
-import { ReplyErrors } from './utils/index.js';
+import { ValkeyCommandError } from '../valkey-command.error.ts';
+import { ValkeyErrorCode } from '../valkey-error-code.enum.ts';
+import { ValkeyUnavailableError } from '../valkey-unavailable.error.ts';
+import { ValkeyErrorTranslator } from '../valkey-error-translator.ts';
+import { ReplyErrors } from './utils/index.ts';
 
 const translator = new ValkeyErrorTranslator();
 

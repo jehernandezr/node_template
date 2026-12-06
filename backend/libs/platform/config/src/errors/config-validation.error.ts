@@ -1,6 +1,6 @@
 import { PlatformError } from '@platform/kernel';
-import type { ConfigIssue } from '../config-issue.js';
-import { ConfigErrorCode } from './config-error-code.enum.js';
+import type { ConfigIssue } from '../config-issue.ts';
+import { ConfigErrorCode } from './config-error-code.enum.ts';
 
 /**
  * The environment does not satisfy the schema. The message lists each issue as

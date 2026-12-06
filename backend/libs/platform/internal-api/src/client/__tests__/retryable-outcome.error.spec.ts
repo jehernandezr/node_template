@@ -1,5 +1,5 @@
 import { CallOutcome, FailureClassifier } from '@platform/primitives';
-import { RetryableOutcomeError } from '../retryable-outcome.error.js';
+import { RetryableOutcomeError } from '../retryable-outcome.error.ts';
 
 describe('RetryableOutcomeError', () => {
   it('is marked as retryable', () => {

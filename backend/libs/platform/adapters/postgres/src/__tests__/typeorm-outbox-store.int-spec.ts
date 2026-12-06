@@ -5,9 +5,9 @@ import {
   runOutboxStoreContract,
 } from '@platform/messaging/test-utils';
 import { ShardedTestDatabase } from '@platform/persistence/test-utils';
-import { OutboxClaimQuery } from '../stores/outbox-claim-query.js';
-import { TypeOrmOutboxStore } from '../stores/typeorm-outbox-store.js';
-import { PlatformTestDatabase } from './utils/index.js';
+import { OutboxClaimQuery } from '../stores/outbox-claim-query.ts';
+import { TypeOrmOutboxStore } from '../stores/typeorm-outbox-store.ts';
+import { PlatformTestDatabase } from './utils/index.ts';
 
 jest.setTimeout(180_000);
 

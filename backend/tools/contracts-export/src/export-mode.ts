@@ -1,4 +1,4 @@
-import type { ExportReport } from './artifact.type.js';
+import type { ExportReport } from './artifact.type.ts';
 
 /**
  * What is done with each generated file: write it or compare it with the one already

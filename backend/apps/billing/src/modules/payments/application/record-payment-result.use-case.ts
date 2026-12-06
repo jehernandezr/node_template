@@ -1,14 +1,14 @@
 import { Injectable } from '@nestjs/common';
 import { BillingErrorCode } from '@contracts/billing';
 import { Clock, IdGenerator } from '@platform/kernel';
-import { BillingError } from '../../../shared/errors/billing.error.js';
+import { BillingError } from '../../../shared/errors/billing.error.ts';
 import {
   OPEN_PAYMENT_STATUSES,
   type PaymentAttempt,
-} from '../domain/payment-attempt.js';
-import { PaymentAttempts } from '../ports/payment-attempts.js';
-import { PaymentStatus } from '../domain/payment-status.enum.js';
-import type { PaymentNotice, RecordedNotice } from './payments.facade.js';
+} from '../domain/payment-attempt.ts';
+import { PaymentAttempts } from '../ports/payment-attempts.ts';
+import { PaymentStatus } from '../domain/payment-status.enum.ts';
+import type { PaymentNotice, RecordedNotice } from './payments.facade.ts';
 
 /**
  * Records what the provider reported later through its webhook on the attempt the notice refers to, never on the one

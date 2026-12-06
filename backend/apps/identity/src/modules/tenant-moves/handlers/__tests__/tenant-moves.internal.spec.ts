@@ -1,9 +1,9 @@
 import { FixedClock } from '@platform/kernel/test-utils';
 import { CallOutcome } from '@platform/primitives';
-import { FinishTenantMoveUseCase } from '../../application/finish-tenant-move.use-case.js';
-import { TenantMoveStatus } from '../../domain/tenant-move-status.enum.js';
-import { InMemoryTenantMoveLog } from '../../__tests__/utils/index.js';
-import { TenantMovesInternalHandler } from '../tenant-moves.internal.js';
+import { FinishTenantMoveUseCase } from '../../application/finish-tenant-move.use-case.ts';
+import { TenantMoveStatus } from '../../domain/tenant-move-status.enum.ts';
+import { InMemoryTenantMoveLog } from '../../__tests__/utils/index.ts';
+import { TenantMovesInternalHandler } from '../tenant-moves.internal.ts';
 
 const MOVE = {
   moveId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f12',

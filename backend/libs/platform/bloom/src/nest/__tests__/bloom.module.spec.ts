@@ -2,15 +2,15 @@ import 'reflect-metadata';
 import { ScheduledJob, type JobContext } from '@platform/kernel';
 import { FixedClock } from '@platform/kernel/test-utils';
 import { Test } from '@nestjs/testing';
-import { AsyncBloomFilter } from '../../async-bloom-filter.js';
-import { BloomFilterAssembler } from '../../bloom-filter-assembler.js';
-import { BloomErrorCode } from '../../errors/bloom-error-code.enum.js';
-import { PartitionedBloomFilter } from '../../partitioned-bloom-filter.js';
-import { FakeRebuildSourceProvider } from '../../__tests__/utils/fake-rebuild-source-provider.js';
-import { BloomModule } from '../bloom.module.js';
-import { bloomFilterToken, bloomRebuildJobToken } from '../bloom-tokens.js';
-import { BloomFactoryTestModule } from './utils/bloom-factory-test.module.js';
-import { CountingBloomFilterFactory } from './utils/counting-bloom-filter-factory.js';
+import { AsyncBloomFilter } from '../../async-bloom-filter.ts';
+import { BloomFilterAssembler } from '../../bloom-filter-assembler.ts';
+import { BloomErrorCode } from '../../errors/bloom-error-code.enum.ts';
+import { PartitionedBloomFilter } from '../../partitioned-bloom-filter.ts';
+import { FakeRebuildSourceProvider } from '../../__tests__/utils/fake-rebuild-source-provider.ts';
+import { BloomModule } from '../bloom.module.ts';
+import { bloomFilterToken, bloomRebuildJobToken } from '../bloom-tokens.ts';
+import { BloomFactoryTestModule } from './utils/bloom-factory-test.module.ts';
+import { CountingBloomFilterFactory } from './utils/counting-bloom-filter-factory.ts';
 
 const NAME = 'users.emails';
 const definition = {

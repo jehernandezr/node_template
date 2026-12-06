@@ -7,21 +7,21 @@ import {
 } from '@contracts/notifications';
 import { Clock, TransactionManager } from '@platform/kernel';
 import { MessageBus } from '@platform/messaging';
-import { DerivedIds } from '../../../shared/utils/derived-ids.js';
-import { InboxFacade } from '../../inbox/index.js';
-import { DeliveryPolicy, PreferencesFacade } from '../../preferences/index.js';
-import { RealtimeFacade } from '../../realtime/index.js';
-import { DeliveryStatus, type Delivery } from '../domain/delivery.js';
-import { DeliveryRepository } from '../ports/delivery.repository.js';
-import { DeliveryRetrySchedule } from '../domain/delivery-retry-schedule.js';
+import { DerivedIds } from '../../../shared/utils/derived-ids.ts';
+import { InboxFacade } from '../../inbox/index.ts';
+import { DeliveryPolicy, PreferencesFacade } from '../../preferences/index.ts';
+import { RealtimeFacade } from '../../realtime/index.ts';
+import { DeliveryStatus, type Delivery } from '../domain/delivery.ts';
+import { DeliveryRepository } from '../ports/delivery.repository.ts';
+import { DeliveryRetrySchedule } from '../domain/delivery-retry-schedule.ts';
 import {
   NotificationTexts,
   type NotificationText,
-} from '../domain/notification-texts.js';
-import type { Recipient } from '../domain/recipient.js';
-import { RecipientDirectory } from '../ports/recipient-directory.js';
-import { ChannelDeliverer } from './channel-deliverer.js';
-import type { NotifyInput } from './notify.input.js';
+} from '../domain/notification-texts.ts';
+import type { Recipient } from '../domain/recipient.ts';
+import { RecipientDirectory } from '../ports/recipient-directory.ts';
+import { ChannelDeliverer } from './channel-deliverer.ts';
+import type { NotifyInput } from './notify.input.ts';
 
 /** What the transaction of a notification stored: its notification, or none when it was stored before. */
 interface StoredNotification {

@@ -1,5 +1,5 @@
 import { ConfigValidationError, DeployEnvironment } from '@platform/config';
-import { RuntimeAdapterSelector } from '../runtime-adapter-selector.js';
+import { RuntimeAdapterSelector } from '../runtime-adapter-selector.ts';
 
 describe('RuntimeAdapterSelector', () => {
   describe('select', () => {

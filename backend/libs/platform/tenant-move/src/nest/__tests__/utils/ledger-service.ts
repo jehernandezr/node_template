@@ -24,11 +24,11 @@ import { CallOutcome } from '@platform/primitives';
 import type { ServiceDefinition } from '@platform/service';
 import { ServiceDefinitionBuilder } from '@platform/service/test-utils';
 import { z } from 'zod';
-import { LedgerManifest } from '../../../__tests__/utils/index.js';
-import { tenantMoveErrorCatalog } from '../../../errors/tenant-move-error-catalog.js';
-import { TenantDirectoryModule } from '../../tenant-directory.module.js';
-import { TenantMoveModule } from '../../tenant-move.module.js';
-import { LedgerShardMigration1900000000030 } from './ledger-shard-migration.js';
+import { LedgerManifest } from '../../../__tests__/utils/index.ts';
+import { tenantMoveErrorCatalog } from '../../../errors/tenant-move-error-catalog.ts';
+import { TenantDirectoryModule } from '../../tenant-directory.module.ts';
+import { TenantMoveModule } from '../../tenant-move.module.ts';
+import { LedgerShardMigration1900000000030 } from './ledger-shard-migration.ts';
 
 export const LedgerTenantMoveCalls = defineTenantMoveCalls('ledger');
 

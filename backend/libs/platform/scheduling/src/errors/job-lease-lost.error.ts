@@ -1,5 +1,5 @@
 import { PlatformError } from '@platform/kernel';
-import { SchedulingErrorCode } from './scheduling-error-code.enum.js';
+import { SchedulingErrorCode } from './scheduling-error-code.enum.ts';
 
 /** An exclusive job could not renew its lock while it ran, so another process may already run it. */
 export class JobLeaseLostError extends PlatformError {

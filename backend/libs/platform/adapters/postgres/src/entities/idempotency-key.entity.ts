@@ -1,7 +1,7 @@
 import { ClaimState } from '@platform/kernel';
 import { Check, Column, Entity, Index } from 'typeorm';
-import { ClaimRecordEntity } from './claim-record.entity.js';
-import { EnumSql } from './enum-sql.js';
+import { ClaimRecordEntity } from './claim-record.entity.ts';
+import { EnumSql } from './enum-sql.ts';
 
 /**
  * `idempotency_keys`: three-phase state of internal calls, in the database of the service or of each shard. The

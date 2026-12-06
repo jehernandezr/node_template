@@ -1,5 +1,5 @@
 import { Currency, InvoiceLineKind, UsageMetric } from '@contracts/billing';
-import { InvoiceComposer, type BilledPeriod } from '../invoice-composer.js';
+import { InvoiceComposer, type BilledPeriod } from '../invoice-composer.ts';
 
 const period = (overrides: Partial<BilledPeriod> = {}): BilledPeriod => ({
   start: '2026-11-01',

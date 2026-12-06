@@ -1,6 +1,6 @@
-import type { ResilienceErrorOptions } from './resilience-error.js';
-import { ResilienceError } from './resilience-error.js';
-import { ResilienceErrorCode } from './resilience-error-code.enum.js';
+import type { ResilienceErrorOptions } from './resilience-error.ts';
+import { ResilienceError } from './resilience-error.ts';
+import { ResilienceErrorCode } from './resilience-error-code.enum.ts';
 
 /** The dependency's bulkhead has no free slot or room in the queue; the call did not run. */
 export class BulkheadFullError extends ResilienceError {

@@ -3,15 +3,15 @@ import { FailureKind, SystemClock } from '@platform/kernel';
 import { FixedClock } from '@platform/kernel/test-utils';
 import { FailureClassifier, InvalidArgumentError } from '@platform/primitives';
 import type { RateLimitRule } from '@platform/rate-limit';
-import { ValkeyCommand } from '../valkey-command.enum.js';
-import { ValkeyUnavailableError } from '../valkey-unavailable.error.js';
-import { ValkeyCommandExecutor } from '../valkey-command-executor.js';
-import { ValkeyErrorTranslator } from '../valkey-error-translator.js';
-import { ValkeyCircuit } from '../valkey-circuit.js';
-import { ValkeyKeyspace } from '../valkey-keyspace.js';
-import { ValkeyRateLimiter } from '../valkey-rate-limiter.js';
-import { ValkeyUnexpectedReplyError } from '../valkey-unexpected-reply.error.js';
-import { ReplyErrors, ScriptedValkeyRunner } from './utils/index.js';
+import { ValkeyCommand } from '../valkey-command.enum.ts';
+import { ValkeyUnavailableError } from '../valkey-unavailable.error.ts';
+import { ValkeyCommandExecutor } from '../valkey-command-executor.ts';
+import { ValkeyErrorTranslator } from '../valkey-error-translator.ts';
+import { ValkeyCircuit } from '../valkey-circuit.ts';
+import { ValkeyKeyspace } from '../valkey-keyspace.ts';
+import { ValkeyRateLimiter } from '../valkey-rate-limiter.ts';
+import { ValkeyUnexpectedReplyError } from '../valkey-unexpected-reply.error.ts';
+import { ReplyErrors, ScriptedValkeyRunner } from './utils/index.ts';
 
 const keyspace = new ValkeyKeyspace('identity');
 const RULE: RateLimitRule = {

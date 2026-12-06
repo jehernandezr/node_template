@@ -1,9 +1,9 @@
 import type { LoggerPort } from '@platform/observability';
 import { TimerScheduler } from '@platform/primitives';
-import type { StreamRevocations } from '../auth/stream-revocations.js';
-import type { PresenceTracker } from '../presence/presence-tracker.js';
-import type { RealtimeSession } from './realtime-session.js';
-import type { FrameSink } from './frame-sink.js';
+import type { StreamRevocations } from '../auth/stream-revocations.ts';
+import type { PresenceTracker } from '../presence/presence-tracker.ts';
+import type { RealtimeSession } from './realtime-session.ts';
+import type { FrameSink } from './frame-sink.ts';
 
 /**
  * What lasts while a connection stays open: the user's presence, the keep-alive signal and the close when

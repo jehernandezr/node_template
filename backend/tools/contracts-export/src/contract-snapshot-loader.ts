@@ -3,14 +3,14 @@ import type {
   ContractSnapshot,
   ContractVersions,
   TopologyQueue,
-} from './contract-snapshot.type.js';
+} from './contract-snapshot.type.ts';
 import {
   CONTRACT_EXPORT_FILE,
   CONTRACTS_DIR,
   EXPORT_DIR,
   TOPOLOGY_PATH,
-} from './export-constants.js';
-import type { SourceTree } from './source-tree.js';
+} from './export-constants.ts';
+import type { SourceTree } from './source-tree.ts';
 
 interface ExportedContract {
   readonly service: string;

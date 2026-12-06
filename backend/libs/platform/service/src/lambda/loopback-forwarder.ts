@@ -1,7 +1,7 @@
-import type { ApiGatewayHttpEvent } from './api-gateway-http-event.js';
-import type { ApiGatewayHttpResponse } from './api-gateway-http-response.js';
-import { ApiGatewayRequestMapper } from './api-gateway-request-mapper.js';
-import { ApiGatewayResponseMapper } from './api-gateway-response-mapper.js';
+import type { ApiGatewayHttpEvent } from './api-gateway-http-event.ts';
+import type { ApiGatewayHttpResponse } from './api-gateway-http-response.ts';
+import { ApiGatewayRequestMapper } from './api-gateway-request-mapper.ts';
+import { ApiGatewayResponseMapper } from './api-gateway-response-mapper.ts';
 
 /**
  * Forwards each event to the HTTP service running in the same container. That way the

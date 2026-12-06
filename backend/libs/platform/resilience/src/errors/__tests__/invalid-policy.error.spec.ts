@@ -1,7 +1,7 @@
 import { FailureKind } from '@platform/kernel';
 import { FailureClassifier } from '@platform/primitives';
-import { InvalidPolicyError } from '../invalid-policy.error.js';
-import { ResilienceErrorCode } from '../resilience-error-code.enum.js';
+import { InvalidPolicyError } from '../invalid-policy.error.ts';
+import { ResilienceErrorCode } from '../resilience-error-code.enum.ts';
 
 describe('InvalidPolicyError', () => {
   it('is a non-retryable protocol violation with the given message', () => {

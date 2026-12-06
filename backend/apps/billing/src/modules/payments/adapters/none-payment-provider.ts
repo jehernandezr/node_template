@@ -1,8 +1,8 @@
 import {
   PaymentProvider,
   type PaymentResult,
-} from '../ports/payment-provider.js';
-import { PaymentStatus } from '../domain/payment-status.enum.js';
+} from '../ports/payment-provider.ts';
+import { PaymentStatus } from '../domain/payment-status.enum.ts';
 
 /**
  * Provider of the environments without a real one (`BILLING_PAYMENT_PROVIDER=none`): it never charges and answers every

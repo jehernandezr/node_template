@@ -1,6 +1,6 @@
 import type { CallOutcome } from '@platform/primitives';
-import type { CallMeta } from './call-meta.js';
-import { Transport } from './transport.js';
+import type { CallMeta } from './call-meta.ts';
+import { Transport } from './transport.ts';
 
 /**
  * The service's own calls go through the process router and those of the others, over the network. This way a

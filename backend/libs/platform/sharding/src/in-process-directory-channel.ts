@@ -1,6 +1,6 @@
-import type { ShardDirectoryChangeHandler } from './model/shard-directory-changed.js';
-import type { ShardDirectoryChanged } from './model/shard-directory-changed.js';
-import { ShardDirectoryChannel } from './ports/shard-directory-channel.js';
+import type { ShardDirectoryChangeHandler } from './model/shard-directory-changed.ts';
+import type { ShardDirectoryChanged } from './model/shard-directory-changed.ts';
+import { ShardDirectoryChannel } from './ports/shard-directory-channel.ts';
 
 /**
  * In-process channel: what is published reaches every subscriber of the

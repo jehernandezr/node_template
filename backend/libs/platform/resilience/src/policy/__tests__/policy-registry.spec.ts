@@ -4,15 +4,15 @@ import {
   FailureClassifier,
   RetryPolicy,
 } from '@platform/primitives';
-import { BulkheadFullError } from '../../errors/bulkhead-full.error.js';
-import { CircuitOpenError } from '../../errors/circuit-open.error.js';
-import { InvalidPolicyError } from '../../errors/invalid-policy.error.js';
-import { UnknownPolicyError } from '../../errors/unknown-policy.error.js';
-import { ResilienceEventBus } from '../../events/resilience-event-bus.js';
-import { PolicyRegistry } from '../policy-registry.js';
-import { PolicyName } from '../policy-name.js';
-import { DefaultPolicies } from '../default-policies.js';
-import type { ResiliencePolicyConfig } from '../resilience-policy-config.js';
+import { BulkheadFullError } from '../../errors/bulkhead-full.error.ts';
+import { CircuitOpenError } from '../../errors/circuit-open.error.ts';
+import { InvalidPolicyError } from '../../errors/invalid-policy.error.ts';
+import { UnknownPolicyError } from '../../errors/unknown-policy.error.ts';
+import { ResilienceEventBus } from '../../events/resilience-event-bus.ts';
+import { PolicyRegistry } from '../policy-registry.ts';
+import { PolicyName } from '../policy-name.ts';
+import { DefaultPolicies } from '../default-policies.ts';
+import type { ResiliencePolicyConfig } from '../resilience-policy-config.ts';
 
 const NAME = PolicyName.of('payments');
 const CONFIG: ResiliencePolicyConfig = {

@@ -4,8 +4,8 @@ import {
   TenantMaintenanceSession,
   TenantWriteFence,
 } from '@platform/persistence';
-import { InboxMaintenance } from '../ports/inbox-maintenance.js';
-import { NotificationEntity } from './entities/notification.entity.js';
+import { InboxMaintenance } from '../ports/inbox-maintenance.ts';
+import { NotificationEntity } from './entities/notification.entity.ts';
 
 /**
  * Walks the shards and deletes in each one the notifications read before the cutoff, except those of users whose

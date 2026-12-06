@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { UsageMetric } from '@contracts/billing';
-import { MemberRoster } from '../ports/member-roster.js';
-import { UsageLedger, type UsageLevel } from '../ports/usage-ledger.js';
-import { UsageFacade } from './usage.facade.js';
+import { MemberRoster } from '../ports/member-roster.ts';
+import { UsageLedger, type UsageLevel } from '../ports/usage-ledger.ts';
+import { UsageFacade } from './usage.facade.ts';
 
 /**
  * In-process `UsageFacade`. Users are not measured per day: today's members count, which is what

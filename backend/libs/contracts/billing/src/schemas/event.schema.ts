@@ -6,8 +6,8 @@ import {
   MoneyAmountSchema,
   TimestampSchema,
 } from '@contracts/platform';
-import { BillingLimits } from '../constants/billing.constants.js';
-import { UsageMetric } from '../enums/billing.enum.js';
+import { BillingLimits } from '../constants/billing.constants.ts';
+import { UsageMetric } from '../enums/billing.enum.ts';
 import type {
   BillingPeriod,
   EntitlementsChangedPayload,
@@ -20,7 +20,7 @@ import type {
   SubscriptionReactivatedPayload,
   SubscriptionSuspendedPayload,
   UsageRecord,
-} from '../types/event.type.js';
+} from '../types/event.type.ts';
 
 export const UsageMetricSchema = z
   .enum(UsageMetric)

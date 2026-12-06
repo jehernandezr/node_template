@@ -1,5 +1,5 @@
-import type { UsageCount, UsageWindow } from './usage-count.js';
-import { UsageCounterStore } from './usage-counter-store.js';
+import type { UsageCount, UsageWindow } from './usage-count.ts';
+import { UsageCounterStore } from './usage-counter-store.ts';
 
 /** In-process counters, for a service without Valkey: a restart loses what was not sent. */
 export class InMemoryUsageCounterStore extends UsageCounterStore {

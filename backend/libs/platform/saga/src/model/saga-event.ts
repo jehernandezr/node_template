@@ -1,4 +1,4 @@
-import type { SagaEventKind } from './saga-event-kind.enum.js';
+import type { SagaEventKind } from './saga-event-kind.enum.ts';
 
 /** Event that the engine emits. */
 export interface SagaEvent {

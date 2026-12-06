@@ -1,5 +1,5 @@
-import { PasswordResetToken } from '../password-reset-token.js';
-import { PasswordReset } from '../password-reset.js';
+import { PasswordResetToken } from '../password-reset-token.ts';
+import { PasswordReset } from '../password-reset.ts';
 
 const ISSUED_AT = new Date('2026-11-16T10:00:00.000Z');
 const TTL_MS = 30 * 60_000;

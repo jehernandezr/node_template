@@ -1,5 +1,5 @@
 import { defineEvent } from '@contracts/platform';
-import { BillingEvent } from '../enums/identifiers.enum.js';
+import { BillingEvent } from '../enums/identifiers.enum.ts';
 import {
   EntitlementsChangedPayloadSchema,
   InvoiceFailedPayloadSchema,
@@ -8,7 +8,7 @@ import {
   SubscriptionChangedPayloadSchema,
   SubscriptionReactivatedPayloadSchema,
   SubscriptionSuspendedPayloadSchema,
-} from '../schemas/event.schema.js';
+} from '../schemas/event.schema.ts';
 
 export const SubscriptionChangedEvent = defineEvent({
   type: BillingEvent.SubscriptionChanged,

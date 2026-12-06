@@ -1,5 +1,5 @@
-import { InternalHeader } from '../../transport/internal-header.enum.js';
-import { LatticeEntries } from '../lattice-entries.js';
+import { InternalHeader } from '../../transport/internal-header.enum.ts';
+import { LatticeEntries } from '../lattice-entries.ts';
 
 const IDENTITY =
   'Principal=arn:aws:sts::123456789012:assumed-role/nt-dev-tasks-api-task/s1; Type=AWS_IAM';

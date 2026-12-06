@@ -1,5 +1,5 @@
 import type { z } from 'zod';
-import type { ConfigEnv } from '../config-env.js';
+import type { ConfigEnv } from '../config-env.ts';
 
 export interface ConfigModuleOptions {
   /** The service's own schema. Validated at startup and read with `AppConfig.root()`. */

@@ -1,5 +1,5 @@
 import { randomFillSync } from 'node:crypto';
-import { RandomSource } from './random-source.js';
+import { RandomSource } from './random-source.ts';
 
 /**
  * System randomness. `next` uses `Math.random`, enough for jitter and

@@ -1,6 +1,6 @@
 import { Module, type DynamicModule } from '@nestjs/common';
-import type { SqsConsumerModuleOptions } from './sqs-consumer-module-options.js';
-import { SqsConsumerProviders } from './sqs-consumer.providers.js';
+import type { SqsConsumerModuleOptions } from './sqs-consumer-module-options.ts';
+import { SqsConsumerProviders } from './sqs-consumer.providers.ts';
 
 /**
  * Consumption of an SQS queue with the `MessageDispatcher` of `MessagingModule`:

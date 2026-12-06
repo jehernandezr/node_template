@@ -2,10 +2,10 @@ import { RevocationReason } from '@contracts/identity';
 import { BloomFilter, InMemoryAsyncBloomFilter } from '@platform/bloom';
 import { JobScheduleKind } from '@platform/kernel';
 import { FixedClock } from '@platform/kernel/test-utils';
-import { InMemoryAuthState } from '../../__tests__/utils/in-memory-auth-state.js';
-import { RevokedSessionRegistry } from '../../state/revoked-session-registry.js';
-import { AuthJob } from '../auth-job.enum.js';
-import { RevokedSessionsRebuildJob } from '../revoked-sessions-rebuild-job.js';
+import { InMemoryAuthState } from '../../__tests__/utils/in-memory-auth-state.ts';
+import { RevokedSessionRegistry } from '../../state/revoked-session-registry.ts';
+import { AuthJob } from '../auth-job.enum.ts';
+import { RevokedSessionsRebuildJob } from '../revoked-sessions-rebuild-job.ts';
 
 const START = new Date('2026-01-15T12:00:00.000Z');
 

@@ -13,8 +13,8 @@ import {
   ServiceTestServers,
   type StubMember,
 } from '@platform/service/test-utils';
-import { reportsService } from '../../reports.service.js';
-import { PeerHistoryStub } from './peer-history-stub.js';
+import { reportsService } from '../../reports.service.ts';
+import { PeerHistoryStub } from './peer-history-stub.ts';
 
 /**
  * Full reports over real PostgreSQL and Valkey, with fake identity, tasks and billing and a tenant in each shard. There

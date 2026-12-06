@@ -1,9 +1,9 @@
-import type { AccessGrant } from '../../../access/access-grant.js';
-import type { ApiKeyPrincipal } from '../../../api-keys/api-key-principal.js';
-import { AuthStateReader } from '../../../state/auth-state-reader.js';
-import type { Epoch } from '../../../state/epoch.js';
-import type { PermissionVersion } from '../../../state/permission-version.js';
-import type { InMemoryAuthState } from '../../../__tests__/utils/in-memory-auth-state.js';
+import type { AccessGrant } from '../../../access/access-grant.ts';
+import type { ApiKeyPrincipal } from '../../../api-keys/api-key-principal.ts';
+import { AuthStateReader } from '../../../state/auth-state-reader.ts';
+import type { Epoch } from '../../../state/epoch.ts';
+import type { PermissionVersion } from '../../../state/permission-version.ts';
+import type { InMemoryAuthState } from '../../../__tests__/utils/in-memory-auth-state.ts';
 
 /** Reader that fails on a chosen operation and delegates the rest to an in-memory state. */
 export class FailingAuthStateReader extends AuthStateReader {

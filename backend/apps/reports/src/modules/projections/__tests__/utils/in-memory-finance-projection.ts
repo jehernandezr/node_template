@@ -3,11 +3,11 @@ import {
   FinanceProjection,
   type DeliveryProjectionChange,
   type InvoiceProjectionChange,
-} from '../../ports/finance-projection.js';
+} from '../../ports/finance-projection.ts';
 import type {
   DeliveryPoint,
   InvoicePoint,
-} from '../../domain/projection-points.js';
+} from '../../domain/projection-points.ts';
 
 /** A projected invoice as the table keeps it. */
 export interface ProjectedInvoice extends InvoiceProjectionChange {

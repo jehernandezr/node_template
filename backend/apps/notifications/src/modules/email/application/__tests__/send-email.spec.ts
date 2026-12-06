@@ -21,14 +21,14 @@ import {
   EmailStatus,
   type EmailRecord,
   type EmailReservation,
-} from '../../ports/email-ledger.js';
-import { EmailSender } from '../../ports/email-sender.js';
-import { LedgerRetryWait } from '../../ports/ledger-retry-wait.js';
-import type { OutgoingEmail } from '../../domain/outgoing-email.js';
-import { RecipientFingerprint } from '../../ports/recipient-fingerprint.js';
-import { EmailTemplates } from '../../domain/templates/email-templates.js';
-import { NotificationsSettings } from '../../../../notifications.settings.js';
-import { SendEmailUseCase } from '../send-email.use-case.js';
+} from '../../ports/email-ledger.ts';
+import { EmailSender } from '../../ports/email-sender.ts';
+import { LedgerRetryWait } from '../../ports/ledger-retry-wait.ts';
+import type { OutgoingEmail } from '../../domain/outgoing-email.ts';
+import { RecipientFingerprint } from '../../ports/recipient-fingerprint.ts';
+import { EmailTemplates } from '../../domain/templates/email-templates.ts';
+import { NotificationsSettings } from '../../../../notifications.settings.ts';
+import { SendEmailUseCase } from '../send-email.use-case.ts';
 
 class InMemoryLedger extends EmailLedger {
   readonly records = new Map<string, EmailRecord>();

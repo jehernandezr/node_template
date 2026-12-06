@@ -4,10 +4,10 @@ import type {
   UserAccess,
 } from '@contracts/identity';
 import { ActorGuards, type Actor } from '@platform/auth';
-import type { UserRef } from '../../../../shared/types/user-ref.type.js';
-import { AccessFacade } from '../../application/access.facade.js';
-import type { UserTenant } from '../../domain/user-tenant.js';
-import { IdentityError } from '../../../../shared/errors/identity.error.js';
+import type { UserRef } from '../../../../shared/types/user-ref.type.ts';
+import { AccessFacade } from '../../application/access.facade.ts';
+import type { UserTenant } from '../../domain/user-tenant.ts';
+import { IdentityError } from '../../../../shared/errors/identity.error.ts';
 
 const keyOf = (userId: string, tenantId: string): string =>
   `${userId}@${tenantId}`;

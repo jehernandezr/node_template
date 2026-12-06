@@ -1,5 +1,5 @@
 import type { Permission } from '@contracts/identity';
-import { ApiKeysFacade } from '../../application/api-keys.facade.js';
+import { ApiKeysFacade } from '../../application/api-keys.facade.ts';
 
 /** The API keys facade in memory: it remembers the region of each tenant and the active service accounts. */
 export class InMemoryApiKeysFacade extends ApiKeysFacade {

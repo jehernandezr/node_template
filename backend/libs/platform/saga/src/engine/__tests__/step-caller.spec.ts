@@ -1,18 +1,18 @@
 import { CallOutcome, Deadline } from '@platform/primitives';
-import { SagaErrorCode } from '../../errors/saga-error-code.enum.js';
-import { SagaError } from '../../errors/saga-error.js';
+import { SagaErrorCode } from '../../errors/saga-error-code.enum.ts';
+import { SagaError } from '../../errors/saga-error.ts';
 import {
   CrashingSagaStore,
   ProcessDied,
-} from '../../__tests__/utils/crashing-saga-store.js';
-import { FakeParticipant } from '../../__tests__/utils/fake-participant.js';
-import { InMemorySagaStore } from '../../__tests__/utils/in-memory-saga-store.js';
-import { SagaEngineKit } from '../../__tests__/utils/saga-engine-kit.js';
-import type { InvokeOptions } from '../../invoker/invoke-options.js';
-import { CallInvoker } from '../../invoker/call-invoker.js';
-import { ThreeStepSaga } from '../../__tests__/utils/sample-sagas.js';
-import { SagaStatus } from '../../model/saga-status.enum.js';
-import { StepStatus } from '../../model/step-status.enum.js';
+} from '../../__tests__/utils/crashing-saga-store.ts';
+import { FakeParticipant } from '../../__tests__/utils/fake-participant.ts';
+import { InMemorySagaStore } from '../../__tests__/utils/in-memory-saga-store.ts';
+import { SagaEngineKit } from '../../__tests__/utils/saga-engine-kit.ts';
+import type { InvokeOptions } from '../../invoker/invoke-options.ts';
+import { CallInvoker } from '../../invoker/call-invoker.ts';
+import { ThreeStepSaga } from '../../__tests__/utils/sample-sagas.ts';
+import { SagaStatus } from '../../model/saga-status.enum.ts';
+import { StepStatus } from '../../model/step-status.enum.ts';
 
 /** Beyond the default 30 s lease: the crashed process no longer renews it. */
 const LEASE_EXPIRED_MS = 30_001;

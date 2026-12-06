@@ -1,6 +1,6 @@
 import { ShardingErrorCode } from '@platform/sharding';
-import { PersistenceErrorCode } from '../errors/persistence-error-code.enum.js';
-import { TenantMaintenanceSession } from '../tenant-maintenance-session.js';
+import { PersistenceErrorCode } from '../errors/persistence-error-code.enum.ts';
+import { TenantMaintenanceSession } from '../tenant-maintenance-session.ts';
 
 describe('TenantMaintenanceSession.requireEveryShard', () => {
   it('asks to repeat the maintenance when a shard did not run because of a tenant move', () => {

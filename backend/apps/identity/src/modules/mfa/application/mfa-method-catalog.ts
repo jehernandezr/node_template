@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { AuthMethodReference, MfaFactor } from '@contracts/identity';
-import type { UserRef } from '../../../shared/types/user-ref.type.js';
-import { DevicesFacade } from '../../devices/index.js';
-import { PasskeysFacade } from '../../passkeys/index.js';
-import { MfaFactorRepository } from '../ports/mfa-factor-repository.js';
+import type { UserRef } from '../../../shared/types/user-ref.type.ts';
+import { DevicesFacade } from '../../devices/index.ts';
+import { PasskeysFacade } from '../../passkeys/index.ts';
+import { MfaFactorRepository } from '../ports/mfa-factor-repository.ts';
 
 /**
  * Which second factors a user has. With a verifier device the code goes to its app and email is not

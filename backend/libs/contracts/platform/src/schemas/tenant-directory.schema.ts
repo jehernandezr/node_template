@@ -1,11 +1,11 @@
 import { z } from 'zod';
-import { TenantDirectoryLimits } from '../constants/tenant-directory.constants.js';
+import { TenantDirectoryLimits } from '../constants/tenant-directory.constants.ts';
 import type {
   TenantDirectoryAck,
   TenantDirectoryEntry,
   TenantDirectoryRef,
-} from '../types/tenant-directory.type.js';
-import { IdSchema } from './id.schema.js';
+} from '../types/tenant-directory.type.ts';
+import { IdSchema } from './id.schema.ts';
 
 const FieldSchema = z.string().min(1).max(TenantDirectoryLimits.fieldMaxLength);
 

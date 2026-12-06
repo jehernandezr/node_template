@@ -1,8 +1,8 @@
 import { JobScheduleKind } from '@platform/kernel';
 import { FixedClock, FixedRandomSource } from '@platform/kernel/test-utils';
-import { SchedulingErrorCode } from '../errors/scheduling-error-code.enum.js';
-import { JobSchedulePlanner } from '../job-schedule-planner.js';
-import { RecordingJob } from './utils/index.js';
+import { SchedulingErrorCode } from '../errors/scheduling-error-code.enum.ts';
+import { JobSchedulePlanner } from '../job-schedule-planner.ts';
+import { RecordingJob } from './utils/index.ts';
 
 const EVERY_MS = 1_000;
 const START = new Date('2026-11-14T02:00:00.000Z');

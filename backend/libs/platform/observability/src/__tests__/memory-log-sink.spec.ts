@@ -1,5 +1,5 @@
-import { MemoryLogSink } from './utils/memory-log-sink.js';
-import { LogLevel } from '../logging/log-level.enum.js';
+import { MemoryLogSink } from './utils/memory-log-sink.ts';
+import { LogLevel } from '../logging/log-level.enum.ts';
 
 describe('MemoryLogSink', () => {
   it('keeps every written record in order', () => {

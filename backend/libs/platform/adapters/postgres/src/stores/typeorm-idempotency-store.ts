@@ -3,7 +3,7 @@ import type {
   ClaimResult,
   IdempotencyStore,
 } from '@platform/kernel';
-import type { ClaimTable } from './claim-table.js';
+import type { ClaimTable } from './claim-table.ts';
 
 /**
  * TypeORM adapter of the kernel `IdempotencyStore` port on `idempotency_keys`, with the same three states and

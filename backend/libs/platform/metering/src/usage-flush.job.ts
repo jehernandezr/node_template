@@ -11,10 +11,10 @@ import {
 } from '@platform/kernel';
 import type { MessageBus } from '@platform/messaging';
 import type { LoggerPort, RequestContextStore } from '@platform/observability';
-import { MeteringJob } from './metering-job.enum.js';
-import type { UsageCount, UsageWindow } from './usage-count.js';
-import type { UsageCounterStore } from './usage-counter-store.js';
-import { UsageWindowClock } from './usage-window-clock.js';
+import { MeteringJob } from './metering-job.enum.ts';
+import type { UsageCount, UsageWindow } from './usage-count.ts';
+import type { UsageCounterStore } from './usage-counter-store.ts';
+import { UsageWindowClock } from './usage-window-clock.ts';
 
 /** What `UsageFlushJob` is built with. */
 export interface UsageFlushJobCollaborators {

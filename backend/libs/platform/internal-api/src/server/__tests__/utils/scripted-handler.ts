@@ -1,12 +1,12 @@
 import type { CallDefinition } from '@contracts/platform';
 import { CallOutcome } from '@platform/primitives';
-import type { CallMeta } from '../../../transport/call-meta.js';
+import type { CallMeta } from '../../../transport/call-meta.ts';
 import type {
   HandlerInputOf,
   CallOutputOf,
-} from '../../../contract/call-io.type.js';
-import type { HandlerResult } from '../../handler-result.js';
-import { CallHandler } from '../../call-handler.js';
+} from '../../../contract/call-io.type.ts';
+import type { HandlerResult } from '../../handler-result.ts';
+import { CallHandler } from '../../call-handler.ts';
 
 /** A programmed step: returns a value or throws, and can wait on a gate first. */
 interface ScriptedStep {

@@ -1,11 +1,11 @@
 import { DurationMs } from '@platform/kernel';
 import { ContainerRuntime } from '@platform/kernel/test-utils';
 import { ShardedTestDatabase } from '@platform/persistence/test-utils';
-import type { TenantMove } from '../domain/tenant-move.js';
-import { TenantMoveStatus } from '../domain/tenant-move-status.enum.js';
-import { TenantMoveEntity } from '../adapters/entities/tenant-move.entity.js';
-import { tenantMovesCatalogMigrations } from '../adapters/migrations/index.js';
-import { TypeOrmTenantMoveLog } from '../adapters/typeorm-tenant-move-log.js';
+import type { TenantMove } from '../domain/tenant-move.ts';
+import { TenantMoveStatus } from '../domain/tenant-move-status.enum.ts';
+import { TenantMoveEntity } from '../adapters/entities/tenant-move.entity.ts';
+import { tenantMovesCatalogMigrations } from '../adapters/migrations/index.ts';
+import { TypeOrmTenantMoveLog } from '../adapters/typeorm-tenant-move-log.ts';
 
 const NOW = new Date('2026-11-24T10:00:00.000Z');
 const ago = (days: number): Date =>

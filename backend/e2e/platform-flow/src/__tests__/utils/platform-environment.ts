@@ -4,8 +4,8 @@ import { IdentityTestEnvironment } from '@apps/identity/test-utils';
 import { DemoPlanCatalog } from '@apps/billing/test-utils';
 import type { ConfigEnv } from '@platform/config';
 import { ProvisionedService } from '@platform/service/test-utils';
-import type { PlatformServers } from './platform-servers.js';
-import { PlatformService } from './platform-service.enum.js';
+import type { PlatformServers } from './platform-servers.ts';
+import { PlatformService } from './platform-service.enum.ts';
 
 /**
  * The configuration of each service: its databases, the shared Valkey, the same internal API secret for all, the

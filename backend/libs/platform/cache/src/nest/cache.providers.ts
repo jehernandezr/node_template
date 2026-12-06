@@ -1,19 +1,19 @@
 import type { Abstract, Provider, Type } from '@nestjs/common';
 import { Clock, RandomSource } from '@platform/kernel';
 import type { MetricsPort } from '@platform/observability';
-import { CachePort } from '../cache-port.js';
-import { CallerWait } from '../caller-wait.js';
-import { CacheMetrics } from '../cache-metrics.js';
-import { InMemoryCache } from '../in-memory-cache.js';
-import { NoTransactionScope } from '../no-transaction-scope.js';
-import { NoopCacheErrorReporter } from '../noop-cache-error-reporter.js';
-import { SingleFlight } from '../single-flight.js';
-import { TtlJitter } from '../ttl-jitter.js';
-import { CACHE_METRICS, CACHE_OPTIONS } from './cache-tokens.js';
+import { CachePort } from '../cache-port.ts';
+import { CallerWait } from '../caller-wait.ts';
+import { CacheMetrics } from '../cache-metrics.ts';
+import { InMemoryCache } from '../in-memory-cache.ts';
+import { NoTransactionScope } from '../no-transaction-scope.ts';
+import { NoopCacheErrorReporter } from '../noop-cache-error-reporter.ts';
+import { SingleFlight } from '../single-flight.ts';
+import { TtlJitter } from '../ttl-jitter.ts';
+import { CACHE_METRICS, CACHE_OPTIONS } from './cache-tokens.ts';
 import type {
   CacheModuleExtras,
   CacheModuleOptions,
-} from './cache-module-options.js';
+} from './cache-module-options.ts';
 
 /** Providers of the cache root module and those it exports. */
 export class CacheProviders {

@@ -1,7 +1,7 @@
 import { z } from 'zod';
-import { InternalApiErrorCode } from '../../errors/internal-api-error-code.enum.js';
-import { JsonSafetyChecker } from '../json-safety-checker.js';
-import type { CallSchemas } from '../call-schemas.js';
+import { InternalApiErrorCode } from '../../errors/internal-api-error-code.enum.ts';
+import { JsonSafetyChecker } from '../json-safety-checker.ts';
+import type { CallSchemas } from '../call-schemas.ts';
 
 const checker = new JsonSafetyChecker();
 

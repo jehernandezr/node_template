@@ -6,7 +6,7 @@ import {
   type TestEmail,
 } from '@platform/adapters-aws/test-utils';
 import { SystemClock } from '@platform/kernel';
-import { SesInboxMailbox } from '../ses-inbox-mailbox.js';
+import { SesInboxMailbox } from '../ses-inbox-mailbox.ts';
 
 describe('SesInboxMailbox', () => {
   const setup = () => {

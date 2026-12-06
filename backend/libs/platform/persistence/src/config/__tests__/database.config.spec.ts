@@ -1,6 +1,6 @@
 import { DeployEnvironment } from '@platform/config';
-import { DatabaseAuth } from '../../model/database-auth.enum.js';
-import { databaseConfigSchema } from '../database.config.js';
+import { DatabaseAuth } from '../../model/database-auth.enum.ts';
+import { databaseConfigSchema } from '../database.config.ts';
 
 const VALID_INSTANCES = JSON.stringify({
   'db-1': {

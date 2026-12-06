@@ -4,7 +4,7 @@ import {
   Wait,
   type StartedTestContainer,
 } from 'testcontainers';
-import type { ReceivedEmail } from './email-sender-contract.js';
+import type { ReceivedEmail } from './email-sender-contract.ts';
 
 interface MailpitAddress {
   readonly Address: string;

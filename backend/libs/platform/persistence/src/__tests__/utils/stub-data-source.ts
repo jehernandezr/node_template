@@ -1,5 +1,5 @@
 import { DataSource, type QueryRunner, type ReplicationMode } from 'typeorm';
-import { StubQueryRunner } from './stub-query-runner.js';
+import { StubQueryRunner } from './stub-query-runner.ts';
 
 /**
  * `DataSource` without a database: `initialize` and `destroy` only change the state and

@@ -1,5 +1,5 @@
-import { tenantMoveConfigSchema } from '../../config/tenant-move.config.js';
-import type { BatchTransferOptions } from '../../transfer/batch/batch-transfer-options.js';
+import { tenantMoveConfigSchema } from '../../config/tenant-move.config.ts';
+import type { BatchTransferOptions } from '../../transfer/batch/batch-transfer-options.ts';
 
 /**
  * Copy settings of a move rehearsal. A quiet move copies in the batch the suite asks for, small enough to split each

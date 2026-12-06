@@ -7,10 +7,10 @@ import {
 } from '@nestjs/common';
 import { HttpAdapterHost } from '@nestjs/core';
 import { LoggerPort, RequestContextStore } from '@platform/observability';
-import { HttpProblemError } from '../http-problem.error.js';
-import { ProblemDetailsMapper } from '../problem-details-mapper.js';
-import type { HttpResponseView } from '../http-response-view.js';
-import type { PipelineRequest } from './pipeline-request.js';
+import { HttpProblemError } from '../http-problem.error.ts';
+import { ProblemDetailsMapper } from '../problem-details-mapper.ts';
+import type { HttpResponseView } from '../http-response-view.ts';
+import type { PipelineRequest } from './pipeline-request.ts';
 
 /**
  * Responds to each error as Problem Details. A Nest 404 comes out as `PLATFORM.RESOURCE.NOT_FOUND`;

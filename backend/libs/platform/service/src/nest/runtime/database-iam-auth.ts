@@ -1,6 +1,6 @@
 import type { ConfigEnv } from '@platform/config';
 import { DatabaseAuth } from '@platform/persistence';
-import { InvalidServiceDefinitionError } from '../../errors/invalid-service-definition.error.js';
+import { InvalidServiceDefinitionError } from '../../errors/invalid-service-definition.error.ts';
 
 /** Environment variable that picks how the pool authenticates. */
 enum DatabaseAuthVariable {

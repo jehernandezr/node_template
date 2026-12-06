@@ -1,9 +1,9 @@
 import { defineServiceContract, platformContract } from '@contracts/platform';
 import { identityContract } from '@contracts/identity';
-import { ContractsDiscovery } from '../contracts-discovery.js';
-import { ExportPaths } from '../export-paths.js';
-import { FakeModuleLoader } from './utils/fake-module-loader.js';
-import { InMemoryFileSystem } from './utils/in-memory-file-system.js';
+import { ContractsDiscovery } from '../contracts-discovery.ts';
+import { ExportPaths } from '../export-paths.ts';
+import { FakeModuleLoader } from './utils/fake-module-loader.ts';
+import { InMemoryFileSystem } from './utils/in-memory-file-system.ts';
 
 const paths = new ExportPaths('/backend');
 const platformIndex = paths.contractIndexOf('platform');

@@ -9,19 +9,19 @@ import { ActorType, RequestContextStore } from '@platform/observability';
 import type { RequestContextInit } from '@platform/observability';
 import { AppConfig } from '@platform/config';
 import { Observable, throwError, map, timeout } from 'rxjs';
-import { ClientChannel } from '../client-channel.enum.js';
-import type { EndpointCall } from '../endpoint-call.js';
-import { DeprecationHeaders } from '../deprecation-headers.js';
-import { ExpressHttpExchange } from './express-http-exchange.js';
-import { HttpConfig, type HttpSettings } from '../http.config.js';
-import { HttpHeader } from '../http-header.enum.js';
-import { HttpProblemError } from '../http-problem.error.js';
-import { HttpRouteRegistry } from '../http-route-registry.js';
-import { SessionCookieMode } from '../session-cookie-mode.enum.js';
-import type { HttpExchange } from '../http-exchange.js';
-import type { HttpResponseView } from '../http-response-view.js';
-import { HttpRequestKey } from './http-metadata-key.enum.js';
-import type { PipelineRequest } from './pipeline-request.js';
+import { ClientChannel } from '../client-channel.enum.ts';
+import type { EndpointCall } from '../endpoint-call.ts';
+import { DeprecationHeaders } from '../deprecation-headers.ts';
+import { ExpressHttpExchange } from './express-http-exchange.ts';
+import { HttpConfig, type HttpSettings } from '../http.config.ts';
+import { HttpHeader } from '../http-header.enum.ts';
+import { HttpProblemError } from '../http-problem.error.ts';
+import { HttpRouteRegistry } from '../http-route-registry.ts';
+import { SessionCookieMode } from '../session-cookie-mode.enum.ts';
+import type { HttpExchange } from '../http-exchange.ts';
+import type { HttpResponseView } from '../http-response-view.ts';
+import { HttpRequestKey } from './http-metadata-key.enum.ts';
+import type { PipelineRequest } from './pipeline-request.ts';
 
 /**
  * Opens the route's `RequestContext` with the tenant and the actor, applies the time cap, writes

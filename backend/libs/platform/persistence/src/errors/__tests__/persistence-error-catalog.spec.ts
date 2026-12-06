@@ -1,6 +1,6 @@
 import { ErrorAudience, ERROR_CODE_PATTERN } from '@contracts/platform';
-import { PersistenceErrorCode } from '../persistence-error-code.enum.js';
-import { persistenceErrorCatalog } from '../persistence-error-catalog.js';
+import { PersistenceErrorCode } from '../persistence-error-code.enum.ts';
+import { persistenceErrorCatalog } from '../persistence-error-catalog.ts';
 
 describe('persistenceErrorCatalog', () => {
   const values = Object.values(PersistenceErrorCode);

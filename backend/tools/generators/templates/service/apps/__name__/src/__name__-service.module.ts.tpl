@@ -10,7 +10,7 @@ import {
   TenantDirectoryModule,
   TenantMoveModule,
 } from '@platform/tenant-move/nest';
-import { __NAME___ERROR_CATALOGS } from './shared/constants/__name__-error-catalogs.constants.js';
+import { __NAME___ERROR_CATALOGS } from './shared/constants/__name__-error-catalogs.constants.ts';
 // generated:modules:imports
 
 /** Root module of __name__: its modules over the platform runtime. */

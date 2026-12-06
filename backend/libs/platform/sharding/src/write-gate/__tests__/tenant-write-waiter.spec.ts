@@ -1,8 +1,8 @@
 import { SystemClock } from '@platform/kernel';
-import { ShardingErrorCode } from '../../errors/sharding-error-code.enum.js';
-import { TenantWriteGate } from '../../ports/tenant-write-gate.js';
-import { TestTenants } from '../../__tests__/utils/index.js';
-import { TenantWriteWaiter } from '../tenant-write-waiter.js';
+import { ShardingErrorCode } from '../../errors/sharding-error-code.enum.ts';
+import { TenantWriteGate } from '../../ports/tenant-write-gate.ts';
+import { TestTenants } from '../../__tests__/utils/index.ts';
+import { TenantWriteWaiter } from '../tenant-write-waiter.ts';
 
 /** In-memory gate: the state of each tenant lives in a set. */
 class InMemoryWriteGate extends TenantWriteGate {

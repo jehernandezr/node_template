@@ -1,12 +1,12 @@
 import { Injectable } from '@nestjs/common';
 import { ReportsErrorCode, type ReportType } from '@contracts/reports';
-import { ReportsError } from '../../../shared/errors/reports.error.js';
-import { InvoicesSummaryReport } from './invoices-summary.report.js';
-import { NotificationsDeliveryReport } from './notifications-delivery.report.js';
-import { TasksActivityReport } from './tasks-activity.report.js';
-import { TasksByStatusReport } from './tasks-by-status.report.js';
-import type { ReportDefinition } from './report-definition.js';
-import { ReportDefinitionRegistry } from './report-definition-registry.js';
+import { ReportsError } from '../../../shared/errors/reports.error.ts';
+import { InvoicesSummaryReport } from './invoices-summary.report.ts';
+import { NotificationsDeliveryReport } from './notifications-delivery.report.ts';
+import { TasksActivityReport } from './tasks-activity.report.ts';
+import { TasksByStatusReport } from './tasks-by-status.report.ts';
+import type { ReportDefinition } from './report-definition.ts';
+import { ReportDefinitionRegistry } from './report-definition-registry.ts';
 
 /** The template's four reports. A new report is one more class in this constructor. */
 @Injectable()

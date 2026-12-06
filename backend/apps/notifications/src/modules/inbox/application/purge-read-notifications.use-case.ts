@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { Clock, DurationMs } from '@platform/kernel';
-import { NotificationsSettings } from '../../../notifications.settings.js';
-import { InboxMaintenance } from '../ports/inbox-maintenance.js';
+import { NotificationsSettings } from '../../../notifications.settings.ts';
+import { InboxMaintenance } from '../ports/inbox-maintenance.ts';
 
 /** Deletes notifications read more than `NOTIFICATIONS_INBOX_RETENTION_DAYS` ago. */
 @Injectable()

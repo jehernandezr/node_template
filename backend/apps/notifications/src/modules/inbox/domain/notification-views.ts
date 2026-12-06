@@ -1,5 +1,5 @@
 import type { AppNotification } from '@contracts/notifications';
-import type { NotificationState } from './notification.js';
+import type { NotificationState } from './notification.ts';
 
 /** How an inbox notification goes out through the contract. Pure utility. */
 export class NotificationViews {

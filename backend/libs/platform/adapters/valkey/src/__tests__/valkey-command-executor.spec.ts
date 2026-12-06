@@ -1,12 +1,12 @@
 import { PlatformErrorCode } from '@contracts/platform';
 import { FailureKind, SystemClock } from '@platform/kernel';
-import { LuaScript } from '../lua-script.js';
-import { ValkeyCommand } from '../valkey-command.enum.js';
-import { ValkeyCommandExecutor } from '../valkey-command-executor.js';
-import { ValkeyErrorTranslator } from '../valkey-error-translator.js';
-import { ValkeyCircuit } from '../valkey-circuit.js';
-import { ValkeyUnexpectedReplyError } from '../valkey-unexpected-reply.error.js';
-import { ReplyErrors, ScriptedValkeyRunner } from './utils/index.js';
+import { LuaScript } from '../lua-script.ts';
+import { ValkeyCommand } from '../valkey-command.enum.ts';
+import { ValkeyCommandExecutor } from '../valkey-command-executor.ts';
+import { ValkeyErrorTranslator } from '../valkey-error-translator.ts';
+import { ValkeyCircuit } from '../valkey-circuit.ts';
+import { ValkeyUnexpectedReplyError } from '../valkey-unexpected-reply.error.ts';
+import { ReplyErrors, ScriptedValkeyRunner } from './utils/index.ts';
 
 function executorOver(runner: ScriptedValkeyRunner): ValkeyCommandExecutor {
   return new ValkeyCommandExecutor(

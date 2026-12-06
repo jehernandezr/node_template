@@ -1,7 +1,7 @@
 import { createParamDecorator, type ExecutionContext } from '@nestjs/common';
 import type { Actor } from '@platform/auth';
-import { HttpRequestKey } from './http-metadata-key.enum.js';
-import type { PipelineRequest } from './pipeline-request.js';
+import { HttpRequestKey } from './http-metadata-key.enum.ts';
+import type { PipelineRequest } from './pipeline-request.ts';
 
 /** Reads the actor left by `EndpointGuard`. */
 export class CurrentActorFactory {

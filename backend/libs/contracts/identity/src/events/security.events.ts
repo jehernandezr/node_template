@@ -1,6 +1,6 @@
 import { defineEvent } from '@contracts/platform';
-import { IdentityEvent } from '../enums/identifiers.enum.js';
-import { SecurityAlertRaisedPayloadSchema } from '../schemas/event.schema.js';
+import { IdentityEvent } from '../enums/identifiers.enum.ts';
+import { SecurityAlertRaisedPayloadSchema } from '../schemas/event.schema.ts';
 
 export const SecurityAlertRaisedEvent = defineEvent({
   type: IdentityEvent.SecurityAlertRaised,

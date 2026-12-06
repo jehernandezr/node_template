@@ -5,21 +5,21 @@ import {
   Tracing,
 } from '@platform/observability';
 import { CallOutcome } from '@platform/primitives';
-import { InMemoryTransactionManager } from '../../__tests__/utils/in-memory-transaction-manager.js';
-import { FakeParticipant } from '../../__tests__/utils/fake-participant.js';
-import { ContextRecordingSagaStore } from '../../__tests__/utils/context-recording-saga-store.js';
-import { InMemorySagaStore } from '../../__tests__/utils/in-memory-saga-store.js';
-import { SagaEngineKit } from '../../__tests__/utils/saga-engine-kit.js';
+import { InMemoryTransactionManager } from '../../__tests__/utils/in-memory-transaction-manager.ts';
+import { FakeParticipant } from '../../__tests__/utils/fake-participant.ts';
+import { ContextRecordingSagaStore } from '../../__tests__/utils/context-recording-saga-store.ts';
+import { InMemorySagaStore } from '../../__tests__/utils/in-memory-saga-store.ts';
+import { SagaEngineKit } from '../../__tests__/utils/saga-engine-kit.ts';
 import {
   PivotSaga,
   ThreeStepSaga,
-} from '../../__tests__/utils/sample-sagas.js';
-import { SagaErrorCode } from '../../errors/saga-error-code.enum.js';
-import { SagaError } from '../../errors/saga-error.js';
-import { SagaEventKind } from '../../model/saga-event-kind.enum.js';
-import { SagaPayload } from '../../model/saga-payload.js';
-import { SagaStatus } from '../../model/saga-status.enum.js';
-import type { StartOptions } from '../start-options.js';
+} from '../../__tests__/utils/sample-sagas.ts';
+import { SagaErrorCode } from '../../errors/saga-error-code.enum.ts';
+import { SagaError } from '../../errors/saga-error.ts';
+import { SagaEventKind } from '../../model/saga-event-kind.enum.ts';
+import { SagaPayload } from '../../model/saga-payload.ts';
+import { SagaStatus } from '../../model/saga-status.enum.ts';
+import type { StartOptions } from '../start-options.ts';
 
 function setup(options: { transactions?: InMemoryTransactionManager } = {}) {
   const participant = new FakeParticipant();

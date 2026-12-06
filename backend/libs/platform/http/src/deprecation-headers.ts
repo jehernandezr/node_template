@@ -1,5 +1,5 @@
 import type { RouteDefinition } from '@contracts/platform';
-import { HttpHeader } from './http-header.enum.js';
+import { HttpHeader } from './http-header.enum.ts';
 
 /** `Deprecation`, `Sunset` and `Link` headers of the contract's deprecated routes. */
 export class DeprecationHeaders {

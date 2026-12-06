@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { IdentityErrorCode, type Permission } from '@contracts/identity';
 import { ActorGuards, type Actor } from '@platform/auth';
-import { IdentityError } from '../../../shared/errors/identity.error.js';
-import { AccessFacade } from '../../access/index.js';
+import { IdentityError } from '../../../shared/errors/identity.error.ts';
+import { AccessFacade } from '../../access/index.ts';
 
 /** A service account, or a key that hands out its permissions, cannot carry a permission its configurer lacks. */
 @Injectable()

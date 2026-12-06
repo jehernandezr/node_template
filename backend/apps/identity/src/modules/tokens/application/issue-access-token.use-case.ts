@@ -6,10 +6,10 @@ import {
 } from '@contracts/identity';
 import { AccessTokenFormat, JwtCodec, AuthStateWriter } from '@platform/auth';
 import { Clock, IdGenerator, UseCase, DurationMs } from '@platform/kernel';
-import { AccessFacade } from '../../access/index.js';
-import { AccessTokenInput } from '../domain/access-token-input.js';
-import { SigningKeyProvider } from './signing-key-provider.js';
-import { IdentitySettings } from '../../../identity.settings.js';
+import { AccessFacade } from '../../access/index.ts';
+import { AccessTokenInput } from '../domain/access-token-input.ts';
+import { SigningKeyProvider } from './signing-key-provider.ts';
+import { IdentitySettings } from '../../../identity.settings.ts';
 
 /** Signed access token and when it expires. */
 export interface IssuedAccessToken {

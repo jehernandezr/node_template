@@ -1,4 +1,4 @@
-import { RangeShardStrategy } from '../range-shard-strategy.js';
+import { RangeShardStrategy } from '../range-shard-strategy.ts';
 
 const GROUP = ['shard-1', 'shard-2', 'shard-3'];
 

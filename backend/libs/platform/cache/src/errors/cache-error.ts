@@ -1,5 +1,5 @@
 import { PlatformError } from '@platform/kernel';
-import type { CacheErrorCode } from './cache-error-code.enum.js';
+import type { CacheErrorCode } from './cache-error-code.enum.ts';
 
 /**
  * Base of the `@platform/cache` errors. Messages do not include cache keys or

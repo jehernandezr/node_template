@@ -1,4 +1,4 @@
-import { ClaimState } from './claim-state.js';
+import { ClaimState } from './claim-state.ts';
 
 export interface AcquiredClaim {
   readonly state: ClaimState.Acquired;

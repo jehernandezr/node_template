@@ -7,7 +7,7 @@ import {
   secret,
 } from '@platform/config';
 import { z } from 'zod';
-import { DatabaseAuth } from '../model/database-auth.enum.js';
+import { DatabaseAuth } from '../model/database-auth.enum.ts';
 
 const endpointSchema = z.object({
   host: z.string().min(1),

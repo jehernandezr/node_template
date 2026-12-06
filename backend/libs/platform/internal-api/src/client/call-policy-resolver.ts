@@ -1,6 +1,6 @@
-import { ExternalApiPolicy } from './external-api-policy.js';
+import { ExternalApiPolicy } from './external-api-policy.ts';
 import { PolicyName, type ResilienceRegistry } from '@platform/resilience';
-import type { CallMetadata } from '../contract/call-metadata.js';
+import type { CallMetadata } from '../contract/call-metadata.ts';
 
 /** Chooses the resilience policy a call is called with. */
 export class CallPolicyResolver {

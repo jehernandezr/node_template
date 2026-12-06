@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { Clock } from '@platform/kernel';
-import type { UserRef } from '../../../shared/types/user-ref.type.js';
-import { PasswordCredentialRepository } from '../ports/password-credential.repository.js';
-import { PasswordHasher } from '../ports/password-hasher.js';
+import type { UserRef } from '../../../shared/types/user-ref.type.ts';
+import { PasswordCredentialRepository } from '../ports/password-credential.repository.ts';
+import { PasswordHasher } from '../ports/password-hasher.ts';
 
 /**
  * Verifies passwords. Without a user it compares against a fixed hash, so a nonexistent email costs the

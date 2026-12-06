@@ -1,5 +1,5 @@
 import { ConfigurableModuleBuilder } from '@nestjs/common';
-import type { ObservabilityModuleOptions } from './observability-module-options.js';
+import type { ObservabilityModuleOptions } from './observability-module-options.ts';
 
 export const {
   ConfigurableModuleClass: ObservabilityModuleClass,

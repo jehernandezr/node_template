@@ -1,6 +1,6 @@
 import { createHmac } from 'node:crypto';
-import { constantTimeEquals } from '../utils/constant-time.js';
-import { SecretHasher } from './secret-hasher.js';
+import { constantTimeEquals } from '../utils/constant-time.ts';
+import { SecretHasher } from './secret-hasher.ts';
 
 /** `SecretHasher` with HMAC-SHA256 and a service key (`IDENTITY_TOKEN_PEPPER`). */
 export class HmacSecretHasher extends SecretHasher {

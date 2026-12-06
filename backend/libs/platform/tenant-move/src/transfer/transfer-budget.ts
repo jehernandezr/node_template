@@ -1,6 +1,6 @@
 import type { Clock } from '@platform/kernel';
-import { TenantMoveErrorCode } from '../errors/tenant-move-error-code.enum.js';
-import { TenantMoveError } from '../errors/tenant-move.error.js';
+import { TenantMoveErrorCode } from '../errors/tenant-move-error-code.enum.ts';
+import { TenantMoveError } from '../errors/tenant-move.error.ts';
 
 /** The working time of a move call, kept under the call's deadline. */
 export class TransferBudget {

@@ -1,4 +1,4 @@
-import { SseFrameParser } from '../sse-frame-parser.js';
+import { SseFrameParser } from '../sse-frame-parser.ts';
 
 describe('SseFrameParser', () => {
   it('returns each event once its blank line arrives, across chunks', () => {

@@ -1,4 +1,4 @@
-import { ExportError } from '../export-error.js';
+import { ExportError } from '../export-error.ts';
 
 describe('ExportError', () => {
   describe('factories', () => {

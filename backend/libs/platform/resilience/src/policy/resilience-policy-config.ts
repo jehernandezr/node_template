@@ -1,5 +1,5 @@
 import type { RetryPolicy } from '@platform/primitives';
-import type { TimeoutStrategy } from './timeout-strategy.enum.js';
+import type { TimeoutStrategy } from './timeout-strategy.enum.ts';
 
 /** Retries of a policy. The policy counts all attempts, including the first. */
 export interface ResilienceRetryConfig {

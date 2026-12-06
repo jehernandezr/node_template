@@ -1,5 +1,5 @@
 import type { UserRef } from '@contracts/platform';
-import type { User } from '../domain/user.js';
+import type { User } from '../domain/user.ts';
 
 /** Users in the user's shard. */
 export abstract class UserRepository {

@@ -6,25 +6,25 @@ import type { TestingModule } from '@nestjs/testing';
 import { Test } from '@nestjs/testing';
 import { MessagingErrorCode, topologyFromContracts } from '@platform/messaging';
 import { Eventually } from '@platform/messaging/test-utils';
-import { FakeSesClient } from '../../__tests__/utils/fake-ses-client.js';
-import { FakeSnsClient } from '../../__tests__/utils/fake-sns-client.js';
-import { FakeSqsClient } from '../../__tests__/utils/fake-sqs-client.js';
+import { FakeSesClient } from '../../__tests__/utils/fake-ses-client.ts';
+import { FakeSnsClient } from '../../__tests__/utils/fake-sns-client.ts';
+import { FakeSqsClient } from '../../__tests__/utils/fake-sqs-client.ts';
 import {
   ledgerContract,
   reportsContract,
   TaskClosed,
   tasksContract,
-} from '../../__tests__/utils/test-contracts.js';
-import { ElastiCacheIamAuthTokenProvider } from '../../elasticache-iam-auth-token-provider.js';
-import { RdsIamDatabaseTokenProvider } from '../../rds/rds-iam-database-token-provider.js';
-import { SnsSqsMessageBus } from '../../sns-sqs-message-bus.js';
-import { SqsLambdaHandler } from '../../sqs-lambda-handler.js';
-import { SqsPoller } from '../../sqs-poller.js';
-import { AwsModule } from '../aws.module.js';
-import { SesEmailClient } from '../../ses/ses-email-client.js';
-import { SES_CLIENT, SNS_CLIENT, SQS_CLIENT } from '../aws.tokens.js';
-import { SqsConsumerModule } from '../sqs-consumer.module.js';
-import { AwsTestPlatformModule } from './utils/aws-test-platform.module.js';
+} from '../../__tests__/utils/test-contracts.ts';
+import { ElastiCacheIamAuthTokenProvider } from '../../elasticache-iam-auth-token-provider.ts';
+import { RdsIamDatabaseTokenProvider } from '../../rds/rds-iam-database-token-provider.ts';
+import { SnsSqsMessageBus } from '../../sns-sqs-message-bus.ts';
+import { SqsLambdaHandler } from '../../sqs-lambda-handler.ts';
+import { SqsPoller } from '../../sqs-poller.ts';
+import { AwsModule } from '../aws.module.ts';
+import { SesEmailClient } from '../../ses/ses-email-client.ts';
+import { SES_CLIENT, SNS_CLIENT, SQS_CLIENT } from '../aws.tokens.ts';
+import { SqsConsumerModule } from '../sqs-consumer.module.ts';
+import { AwsTestPlatformModule } from './utils/aws-test-platform.module.ts';
 
 const topology = topologyFromContracts([
   tasksContract,

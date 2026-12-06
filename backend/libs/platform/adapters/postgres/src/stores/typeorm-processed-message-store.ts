@@ -3,7 +3,7 @@ import type {
   ProcessedMessage,
   ProcessedMessageStore,
 } from '@platform/messaging';
-import type { ClaimTable } from './claim-table.js';
+import type { ClaimTable } from './claim-table.ts';
 
 /**
  * TypeORM adapter of the `ProcessedMessageStore` port of `@platform/messaging` on `processed_messages`. It has the

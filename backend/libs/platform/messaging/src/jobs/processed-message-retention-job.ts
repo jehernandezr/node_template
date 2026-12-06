@@ -5,8 +5,8 @@ import {
   type JobSchedule,
   DurationMs,
 } from '@platform/kernel';
-import { ProcessedMessageStore } from '../dispatch/processed-message-store.js';
-import { MessagingJob } from './messaging-job.enum.js';
+import { ProcessedMessageStore } from '../dispatch/processed-message-store.ts';
+import { MessagingJob } from './messaging-job.enum.ts';
 
 /**
  * Deletes messages processed more than `retentionMs` ago. The retention must

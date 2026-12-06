@@ -7,10 +7,10 @@ import {
   type RawQueryValue,
   type RouteDefinition,
 } from '@contracts/platform';
-import { HttpProblemError } from '../http-problem.error.js';
-import type { RawEndpointInput } from './raw-endpoint-input.js';
-import { SessionCookieMode } from '../session-cookie-mode.enum.js';
-import { ClientChannel } from '../client-channel.enum.js';
+import { HttpProblemError } from '../http-problem.error.ts';
+import type { RawEndpointInput } from './raw-endpoint-input.ts';
+import { SessionCookieMode } from '../session-cookie-mode.enum.ts';
+import { ClientChannel } from '../client-channel.enum.ts';
 
 /**
  * Builds a route's input from its raw parts and validates it with the contract schema. It is the

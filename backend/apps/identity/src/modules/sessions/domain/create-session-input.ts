@@ -1,6 +1,6 @@
 import type { AuthMethodReference } from '@contracts/identity';
-import type { ClientInfo } from '../../../shared/types/client-info.type.js';
-import type { UserRef } from '../../../shared/types/user-ref.type.js';
+import type { ClientInfo } from '../../../shared/types/client-info.type.ts';
+import type { UserRef } from '../../../shared/types/user-ref.type.ts';
 
 /** Data with which `SessionsFacade.createSession` opens a session. */
 export interface CreateSessionInput {

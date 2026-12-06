@@ -1,10 +1,10 @@
-import type { ValkeyArgument } from './valkey-argument.js';
-import { ValkeyCommand } from './valkey-command.enum.js';
-import type { ValkeyCommandRunner } from './valkey-command-runner.js';
-import type { ValkeyErrorTranslator } from './valkey-error-translator.js';
-import { ValkeyUnexpectedReplyError } from './valkey-unexpected-reply.error.js';
-import type { LuaScript } from './lua-script.js';
-import type { ValkeyCircuit } from './valkey-circuit.js';
+import type { ValkeyArgument } from './valkey-argument.ts';
+import { ValkeyCommand } from './valkey-command.enum.ts';
+import type { ValkeyCommandRunner } from './valkey-command-runner.ts';
+import type { ValkeyErrorTranslator } from './valkey-error-translator.ts';
+import { ValkeyUnexpectedReplyError } from './valkey-unexpected-reply.error.ts';
+import type { LuaScript } from './lua-script.ts';
+import type { ValkeyCircuit } from './valkey-circuit.ts';
 
 /**
  * Sends commands and scripts through a client, each within the deadline and breaker of its `ValkeyCircuit`, and

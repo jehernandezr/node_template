@@ -1,15 +1,15 @@
 import { Compensation, type CallDefinition } from '@contracts/platform';
-import { InternalApiError } from '../errors/internal-api-error.js';
-import { InternalApiErrorCode } from '../errors/internal-api-error-code.enum.js';
+import { InternalApiError } from '../errors/internal-api-error.ts';
+import { InternalApiErrorCode } from '../errors/internal-api-error-code.enum.ts';
 import type {
   ContractRegistryCollaborators,
   ContractRegistryOptions,
-} from './contract-registry-options.js';
-import type { JsonSafetyChecker } from './json-safety-checker.js';
-import type { CallResolver } from './call-resolver.js';
-import type { RegisteredContract } from './registered-contract.js';
-import type { RegistryIssue } from './registry-issue.js';
-import { RegistryIssueCode } from './registry-issue-code.enum.js';
+} from './contract-registry-options.ts';
+import type { JsonSafetyChecker } from './json-safety-checker.ts';
+import type { CallResolver } from './call-resolver.ts';
+import type { RegisteredContract } from './registered-contract.ts';
+import type { RegistryIssue } from './registry-issue.ts';
+import { RegistryIssueCode } from './registry-issue-code.enum.ts';
 
 /** Catalog of the calls a service publishes. */
 export class ContractRegistry {

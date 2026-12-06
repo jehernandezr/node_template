@@ -1,14 +1,14 @@
 import { GetQueueUrlCommand, SendMessageCommand } from '@aws-sdk/client-sqs';
 import { DispatchOutcome, MessagingErrorCode } from '@platform/messaging';
-import { AwsErrorTranslator } from '../aws-error-translator.js';
-import { AwsMessagingNames } from '../aws-messaging-names.js';
-import { DeadLetterAttribute } from '../dead-letter-attribute.enum.js';
-import { SqsDeadLetterRedriver } from '../sqs-dead-letter-redriver.js';
-import type { SqsDelivery } from '../sqs-delivery.js';
-import { AWS_TEST_SETTINGS } from './utils/aws-test-settings.js';
-import { FakeSqsClient } from './utils/fake-sqs-client.js';
-import { RecordingLogger } from './utils/recording-logger.js';
-import { TestTopology } from './utils/test-topology.js';
+import { AwsErrorTranslator } from '../aws-error-translator.ts';
+import { AwsMessagingNames } from '../aws-messaging-names.ts';
+import { DeadLetterAttribute } from '../dead-letter-attribute.enum.ts';
+import { SqsDeadLetterRedriver } from '../sqs-dead-letter-redriver.ts';
+import type { SqsDelivery } from '../sqs-delivery.ts';
+import { AWS_TEST_SETTINGS } from './utils/aws-test-settings.ts';
+import { FakeSqsClient } from './utils/fake-sqs-client.ts';
+import { RecordingLogger } from './utils/recording-logger.ts';
+import { TestTopology } from './utils/test-topology.ts';
 
 function setup(queueName: string) {
   const sqs = new FakeSqsClient().on(GetQueueUrlCommand, (input) => ({

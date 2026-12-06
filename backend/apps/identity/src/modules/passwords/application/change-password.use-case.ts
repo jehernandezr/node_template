@@ -8,13 +8,13 @@ import {
 } from '@contracts/identity';
 import type { UserActor } from '@platform/auth';
 import { TransactionManager } from '@platform/kernel';
-import { IdentityError } from '../../../shared/errors/identity.error.js';
-import { SecurityAlerts } from '../../alerts/index.js';
-import { MfaFacade } from '../../mfa/index.js';
-import { SessionsFacade } from '../../sessions/index.js';
-import { UsersFacade } from '../../users/index.js';
-import { PasswordAcceptance } from './password-acceptance.js';
-import { PasswordVerifier } from './password-verifier.js';
+import { IdentityError } from '../../../shared/errors/identity.error.ts';
+import { SecurityAlerts } from '../../alerts/index.ts';
+import { MfaFacade } from '../../mfa/index.ts';
+import { SessionsFacade } from '../../sessions/index.ts';
+import { UsersFacade } from '../../users/index.ts';
+import { PasswordAcceptance } from './password-acceptance.ts';
+import { PasswordVerifier } from './password-verifier.ts';
 
 /**
  * Changes the password of the current session (requires step-up) and closes the other sessions. A wrong current

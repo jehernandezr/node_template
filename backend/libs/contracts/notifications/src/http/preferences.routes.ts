@@ -8,8 +8,8 @@ import { SessionGuardErrors } from '@contracts/identity';
 import {
   NotificationsErrorCode,
   NotificationsRoute,
-} from '../enums/identifiers.enum.js';
-import { NotificationPreferencesSchema } from '../schemas/notification.schema.js';
+} from '../enums/identifiers.enum.ts';
+import { NotificationPreferencesSchema } from '../schemas/notification.schema.ts';
 
 const guard = SessionGuardErrors;
 

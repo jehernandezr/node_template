@@ -8,21 +8,21 @@ import {
 import { TraceContextRestorer, Tracing } from '@platform/observability';
 import { FailureClassifier } from '@platform/primitives';
 import { JobRunner } from '@platform/scheduling';
-import { MessageBus } from '../bus/message-bus.js';
-import { OutboxMessageBus } from '../bus/outbox-message-bus.js';
-import { DeliveryContext } from '../dispatch/delivery-context.js';
-import { MessageDispatcher } from '../dispatch/message-dispatcher.js';
-import { ProcessedMessageStore } from '../dispatch/processed-message-store.js';
-import { TenantVerifier } from '../dispatch/tenant-verifier.js';
-import { MessagingJob } from '../jobs/messaging-job.enum.js';
-import { OutboxStore } from '../outbox/outbox-store.js';
-import { OutboxWriter } from '../outbox/outbox-writer.js';
-import { MessagingExplorer } from './messaging-explorer.js';
+import { MessageBus } from '../bus/message-bus.ts';
+import { OutboxMessageBus } from '../bus/outbox-message-bus.ts';
+import { DeliveryContext } from '../dispatch/delivery-context.ts';
+import { MessageDispatcher } from '../dispatch/message-dispatcher.ts';
+import { ProcessedMessageStore } from '../dispatch/processed-message-store.ts';
+import { TenantVerifier } from '../dispatch/tenant-verifier.ts';
+import { MessagingJob } from '../jobs/messaging-job.enum.ts';
+import { OutboxStore } from '../outbox/outbox-store.ts';
+import { OutboxWriter } from '../outbox/outbox-writer.ts';
+import { MessagingExplorer } from './messaging-explorer.ts';
 import type {
   MessagingModuleExtras,
   MessagingModuleOptions,
-} from './messaging-module-options.js';
-import { MESSAGING_MODULE_OPTIONS } from './messaging.module-definition.js';
+} from './messaging-module-options.ts';
+import { MESSAGING_MODULE_OPTIONS } from './messaging.module-definition.ts';
 
 /** Base providers of `MessagingModule`: stores, dispatcher, bus and explorer. */
 export class MessagingProviders {

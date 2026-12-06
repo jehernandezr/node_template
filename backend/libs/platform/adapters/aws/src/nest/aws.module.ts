@@ -1,8 +1,8 @@
 import { Module, type DynamicModule } from '@nestjs/common';
 import { ConfigModule } from '@platform/config/nest';
-import { AwsConfig } from '../aws.config.js';
-import type { AwsModuleOptions } from './aws-module-options.js';
-import { AwsProviders } from './aws.providers.js';
+import { AwsConfig } from '../aws.config.ts';
+import type { AwsModuleOptions } from './aws-module-options.ts';
+import { AwsProviders } from './aws.providers.ts';
 
 /**
  * Wiring of the AWS adapter: SNS, SQS and SES clients, physical names,

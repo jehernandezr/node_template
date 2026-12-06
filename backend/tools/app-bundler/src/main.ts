@@ -1,7 +1,7 @@
 import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { AppBundler } from './app-bundler.js';
-import { DecoratorMetadataPlugin } from './decorator-metadata-plugin.js';
+import { AppBundler } from './app-bundler.ts';
+import { DecoratorMetadataPlugin } from './decorator-metadata-plugin.ts';
 
 const USAGE = 'Usage: app-bundler <project> <project-folder>';
 const ENTRYPOINTS = 'src/entrypoints';

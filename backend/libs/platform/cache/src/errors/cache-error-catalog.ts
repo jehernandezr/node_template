@@ -1,5 +1,5 @@
 import { defineErrorCatalog, ErrorSpecs } from '@contracts/platform';
-import { CacheErrorCode } from './cache-error-code.enum.js';
+import { CacheErrorCode } from './cache-error-code.enum.ts';
 
 /** Catalog of the `@platform/cache` codes; none reaches the client. */
 export const cacheErrorCatalog = defineErrorCatalog(CacheErrorCode, {

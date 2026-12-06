@@ -1,9 +1,9 @@
 import type { KeyObject } from 'node:crypto';
 import type { Clock } from '@platform/kernel';
-import { JwksUnavailableError } from '../errors/jwks-unavailable.error.js';
-import type { JwksFetcher } from './jwks-fetcher.js';
-import { JwksKeySource } from './jwks-key-source.js';
-import { JwkCodec } from './jwk-codec.js';
+import { JwksUnavailableError } from '../errors/jwks-unavailable.error.ts';
+import type { JwksFetcher } from './jwks-fetcher.ts';
+import { JwksKeySource } from './jwks-key-source.ts';
+import { JwkCodec } from './jwk-codec.ts';
 
 /**
  * Keys of the identity JWKS with a local cache. An unknown `kid` forces a

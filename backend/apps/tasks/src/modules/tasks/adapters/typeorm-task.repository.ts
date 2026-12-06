@@ -7,12 +7,12 @@ import {
   UserErasures,
 } from '@platform/persistence';
 import { In, IsNull, type EntityManager } from 'typeorm';
-import type { TaskChangesRequest } from '../domain/task-changes-request.js';
-import type { TaskPageRequest } from '../domain/task-page-request.js';
-import { TaskRepository } from '../ports/task.repository.js';
-import type { Task } from '../domain/task.js';
-import { TaskEntity } from './entities/task.entity.js';
-import { TaskMapper } from './task.mapper.js';
+import type { TaskChangesRequest } from '../domain/task-changes-request.ts';
+import type { TaskPageRequest } from '../domain/task-page-request.ts';
+import { TaskRepository } from '../ports/task.repository.ts';
+import type { Task } from '../domain/task.ts';
+import { TaskEntity } from './entities/task.entity.ts';
+import { TaskMapper } from './task.mapper.ts';
 
 /** `TaskRepository` over `tasks` in the tenant's shard. */
 @Injectable()

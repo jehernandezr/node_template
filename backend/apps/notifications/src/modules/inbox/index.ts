@@ -1,2 +1,2 @@
-export { InboxFacade } from './application/inbox.facade.js';
-export type { NotificationState } from './domain/notification.js';
+export { InboxFacade } from './application/inbox.facade.ts';
+export type { NotificationState } from './domain/notification.ts';

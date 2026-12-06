@@ -1,7 +1,7 @@
 import { Compensation, validateContract } from '@contracts/platform';
-import { reportsContract } from '../contract.js';
-import { ReportsCall } from '../enums/identifiers.enum.js';
-import { Ids, UuidV4 } from './utils/fixtures.js';
+import { reportsContract } from '../contract.ts';
+import { ReportsCall } from '../enums/identifiers.enum.ts';
+import { Ids, UuidV4 } from './utils/fixtures.ts';
 
 const calls = Object.values(reportsContract.calls);
 

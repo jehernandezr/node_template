@@ -4,9 +4,9 @@ import { BillingErrorCode, UsageMetric } from '@contracts/billing';
 import type { ServiceAccountActor, UserActor } from '@platform/auth';
 import { TestActors } from '@platform/auth/test-utils';
 import { HttpRequestKey } from '@platform/http/nest';
-import { InMemoryQuotaChecker } from '../../__tests__/utils/index.js';
-import { Quota } from '../quota.decorator.js';
-import { QuotaGuard } from '../quota.guard.js';
+import { InMemoryQuotaChecker } from '../../__tests__/utils/index.ts';
+import { Quota } from '../quota.decorator.ts';
+import { QuotaGuard } from '../quota.guard.ts';
 
 const TENANT = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a01';
 

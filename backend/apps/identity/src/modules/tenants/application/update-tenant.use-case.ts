@@ -5,9 +5,9 @@ import {
   type UpdateTenantRequest,
 } from '@contracts/identity';
 import { TransactionManager } from '@platform/kernel';
-import { IdentityError } from '../../../shared/errors/identity.error.js';
-import { TenantRepository } from '../ports/tenant.repository.js';
-import { TenantSummaryView } from './tenant-summary-view.js';
+import { IdentityError } from '../../../shared/errors/identity.error.ts';
+import { TenantRepository } from '../ports/tenant.repository.ts';
+import { TenantSummaryView } from './tenant-summary-view.ts';
 
 /** Changes the name of the active tenant. */
 @Injectable()

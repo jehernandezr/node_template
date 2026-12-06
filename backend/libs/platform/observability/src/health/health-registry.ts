@@ -5,8 +5,8 @@ import {
   type HealthCheckable,
   type HealthReport,
 } from '@platform/kernel';
-import { DuplicateHealthCheckError } from '../errors/duplicate-health-check.error.js';
-import type { HealthSummary } from './health-summary.js';
+import { DuplicateHealthCheckError } from '../errors/duplicate-health-check.error.ts';
+import type { HealthSummary } from './health-summary.ts';
 
 /**
  * Collects the dependencies that report their health. Each network adapter registers itself in its

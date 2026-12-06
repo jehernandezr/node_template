@@ -4,7 +4,7 @@ import {
   type ValkeyCommandExecutor,
   type ValkeyKeyspace,
 } from '@platform/adapters-valkey';
-import { EphemeralStore } from './ephemeral-store.js';
+import { EphemeralStore } from './ephemeral-store.ts';
 
 /** `EphemeralStore` on Valkey, within the service prefix. The compound steps are Lua scripts. */
 export class ValkeyEphemeralStore extends EphemeralStore {

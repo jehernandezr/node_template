@@ -1,8 +1,8 @@
-import { ErrorMetrics } from '../error-metrics.js';
-import { MetricAttribute } from '../metric-attribute.enum.js';
-import { PlatformMetric } from '../platform-metric.enum.js';
-import { InMemoryMetrics } from '../../__tests__/utils/in-memory-metrics.js';
-import { DependencyTimeoutError } from './utils/dependency-timeout.error.js';
+import { ErrorMetrics } from '../error-metrics.ts';
+import { MetricAttribute } from '../metric-attribute.enum.ts';
+import { PlatformMetric } from '../platform-metric.enum.ts';
+import { InMemoryMetrics } from '../../__tests__/utils/in-memory-metrics.ts';
+import { DependencyTimeoutError } from './utils/dependency-timeout.error.ts';
 
 describe('ErrorMetrics', () => {
   it('counts a recorded error by its code', () => {

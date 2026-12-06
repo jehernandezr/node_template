@@ -1,7 +1,7 @@
 import { FailureKind } from '@platform/kernel';
 import { MessagingError, MessagingErrorCode } from '@platform/messaging';
 import { FailureRule } from '@platform/primitives';
-import type { AwsOperation } from './aws-operation.enum.js';
+import type { AwsOperation } from './aws-operation.enum.ts';
 
 /** Shape of an AWS SDK error that the translator can read. */
 interface SdkErrorShape {

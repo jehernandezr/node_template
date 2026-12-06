@@ -1,7 +1,7 @@
 import type { QueryRunner } from 'typeorm';
-import { TenantMoveErrorCode } from '../../errors/tenant-move-error-code.enum.js';
-import { TenantMoveError } from '../../errors/tenant-move.error.js';
-import type { TableShape } from './table-shape.js';
+import { TenantMoveErrorCode } from '../../errors/tenant-move-error-code.enum.ts';
+import { TenantMoveError } from '../../errors/tenant-move.error.ts';
+import type { TableShape } from './table-shape.ts';
 
 interface ColumnRow {
   readonly name: string;

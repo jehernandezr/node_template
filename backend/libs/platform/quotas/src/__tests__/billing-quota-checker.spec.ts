@@ -10,8 +10,8 @@ import { CallHandler, type HandlerResult } from '@platform/internal-api';
 import { InProcessInternalApi } from '@platform/internal-api/test-utils';
 import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { CallOutcome } from '@platform/primitives';
-import { BillingQuotaChecker } from '../billing-quota-checker.js';
-import { BillingUnavailableError } from '../billing-unavailable.error.js';
+import { BillingQuotaChecker } from '../billing-quota-checker.ts';
+import { BillingUnavailableError } from '../billing-unavailable.error.ts';
 
 const TENANT = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a01';
 const UNSUBSCRIBED = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a02';

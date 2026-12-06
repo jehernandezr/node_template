@@ -5,9 +5,9 @@ import {
   type NestInterceptor,
 } from '@nestjs/common';
 import { Observable } from 'rxjs';
-import { RequestContextStore } from '../context/request-context-store.js';
-import { DebugSampler } from '../logging/debug-sampler.js';
-import { TraceContextCodec } from '../propagation/trace-context-codec.js';
+import { RequestContextStore } from '../context/request-context-store.ts';
+import { DebugSampler } from '../logging/debug-sampler.ts';
+import { TraceContextCodec } from '../propagation/trace-context-codec.ts';
 
 /**
  * Guarantees a `RequestContext` in handlers that do not go through the middleware

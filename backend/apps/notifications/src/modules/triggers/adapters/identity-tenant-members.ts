@@ -7,8 +7,8 @@ import type { UserRef } from '@contracts/platform';
 import { InternalClient } from '@platform/internal-api';
 import { IdGenerator } from '@platform/kernel';
 import { CallOutcomeKind } from '@platform/primitives';
-import { IdentityUnavailableError } from '../../../shared/errors/identity-unavailable.error.js';
-import { TenantMembers } from '../ports/tenant-members.js';
+import { IdentityUnavailableError } from '../../../shared/errors/identity-unavailable.error.ts';
+import { TenantMembers } from '../ports/tenant-members.ts';
 
 /** Members through the paginated `identity.members.list-by-permission.v1` call. */
 @Injectable()

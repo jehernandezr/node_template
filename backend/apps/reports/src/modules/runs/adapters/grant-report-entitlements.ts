@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { PlanFeature } from '@contracts/identity';
 import { AccessResolver } from '@platform/auth';
-import { ReportEntitlements } from '../ports/report-entitlements.js';
+import { ReportEntitlements } from '../ports/report-entitlements.ts';
 
 /** The plan features identity leaves in the user's access in the tenant. */
 @Injectable()

@@ -1,13 +1,13 @@
-import { DestructiveSqlDetector } from '../destructive-sql-detector.js';
-import { MigrationFiles } from '../migration-files.js';
-import { MigrationSafetyCheck } from '../migration-safety-check.js';
+import { DestructiveSqlDetector } from '../destructive-sql-detector.ts';
+import { MigrationFiles } from '../migration-files.ts';
+import { MigrationSafetyCheck } from '../migration-safety-check.ts';
 import {
   MigrationSafetyCommand,
   MigrationSafetyExit,
-} from '../migration-safety-command.js';
-import type { MigrationSource } from '../migration-source.type.js';
-import { MigrationSourceScanner } from '../migration-source-scanner.js';
-import { ReviewedTightenings } from '../reviewed-tightenings.js';
+} from '../migration-safety-command.ts';
+import type { MigrationSource } from '../migration-source.type.ts';
+import { MigrationSourceScanner } from '../migration-source-scanner.ts';
+import { ReviewedTightenings } from '../reviewed-tightenings.ts';
 
 class FixedMigrationFiles extends MigrationFiles {
   readonly requested: (readonly string[])[] = [];

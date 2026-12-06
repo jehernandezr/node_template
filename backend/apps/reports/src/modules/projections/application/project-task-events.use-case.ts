@@ -8,8 +8,8 @@ import { TransactionManager } from '@platform/kernel';
 import {
   TaskProjection,
   type TaskProjectionChange,
-} from '../ports/task-projection.js';
-import { TaskCompletion } from '../domain/task-completion.js';
+} from '../ports/task-projection.ts';
+import { TaskCompletion } from '../domain/task-completion.ts';
 
 /** Brings tasks events into the projection of their tenant's shard. */
 @Injectable()

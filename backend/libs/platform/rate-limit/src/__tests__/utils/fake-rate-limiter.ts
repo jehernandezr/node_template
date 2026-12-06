@@ -1,11 +1,11 @@
 import type { Clock } from '@platform/kernel';
 import { FixedClock } from '@platform/kernel/test-utils';
-import { InMemoryRateLimiter } from '../../in-memory-rate-limiter.js';
-import { RateLimitOperation } from '../../rate-limit-operation.enum.js';
-import type { RateLimitResult } from '../../rate-limit-result.js';
-import type { RateLimitRule } from '../../rate-limit-rule.js';
-import { RateLimitCallValidator } from '../../rate-limit-call-validator.js';
-import { RateLimiter } from '../../rate-limiter.js';
+import { InMemoryRateLimiter } from '../../in-memory-rate-limiter.ts';
+import { RateLimitOperation } from '../../rate-limit-operation.enum.ts';
+import type { RateLimitResult } from '../../rate-limit-result.ts';
+import type { RateLimitRule } from '../../rate-limit-rule.ts';
+import { RateLimitCallValidator } from '../../rate-limit-call-validator.ts';
+import { RateLimiter } from '../../rate-limiter.ts';
 
 /** A call received by a {@link FakeRateLimiter}. */
 export interface RateLimiterCall {

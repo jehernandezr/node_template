@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { Clock } from '@platform/kernel';
-import { IdentityDefaults } from '../../../shared/constants/identity-defaults.constants.js';
-import { UserDirectory } from '../ports/user-directory.js';
+import { IdentityDefaults } from '../../../shared/constants/identity-defaults.constants.ts';
+import { UserDirectory } from '../ports/user-directory.ts';
 
 /** Deletes the `identity_lookup` reservations left without a user: registration failed between the catalog and the shard. */
 @Injectable()

@@ -1,15 +1,15 @@
 import { Compensation, validateContract } from '@contracts/platform';
-import { tasksContract } from '../contract.js';
-import { TasksCall } from '../enums/identifiers.enum.js';
+import { tasksContract } from '../contract.ts';
+import { TasksCall } from '../enums/identifiers.enum.ts';
 import {
   EraseTasksUserDataCall,
   ListTaskChangesCall,
-} from '../internal/task.calls.js';
+} from '../internal/task.calls.ts';
 import {
   EraseTasksUserInputSchema,
   ListTaskChangesInputSchema,
-} from '../schemas/task.schema.js';
-import { Ids, Now, UuidV4 } from './utils/fixtures.js';
+} from '../schemas/task.schema.ts';
+import { Ids, Now, UuidV4 } from './utils/fixtures.ts';
 
 const calls = Object.values(tasksContract.calls);
 

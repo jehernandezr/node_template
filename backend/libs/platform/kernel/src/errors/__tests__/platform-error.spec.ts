@@ -1,6 +1,6 @@
-import { KernelErrorCode } from '../../errors/kernel-error-code.enum.js';
-import { ErrorCode } from '../error-code.js';
-import { PlatformError } from '../platform-error.js';
+import { KernelErrorCode } from '../../errors/kernel-error-code.enum.ts';
+import { ErrorCode } from '../error-code.ts';
+import { PlatformError } from '../platform-error.ts';
 
 class UpstreamUnavailableError extends PlatformError {
   override readonly code = 'PLATFORM.TEST.UPSTREAM_UNAVAILABLE';

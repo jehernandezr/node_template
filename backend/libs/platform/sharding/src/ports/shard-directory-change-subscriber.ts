@@ -1,4 +1,4 @@
-import type { ShardDirectoryChangeHandler } from '../model/shard-directory-changed.js';
+import type { ShardDirectoryChangeHandler } from '../model/shard-directory-changed.ts';
 
 /** Delivers the directory changes published by any process. */
 export abstract class ShardDirectoryChangeSubscriber {

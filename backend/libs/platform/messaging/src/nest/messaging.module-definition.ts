@@ -2,7 +2,7 @@ import {
   ConfigurableModuleBuilder,
   type ConfigurableModuleAsyncOptions,
 } from '@nestjs/common';
-import type { MessagingModuleOptions } from './messaging-module-options.js';
+import type { MessagingModuleOptions } from './messaging-module-options.ts';
 
 /** Options of `MessagingModule.forRootAsync`, without the adapters. */
 export type MessagingModuleAsyncOptions =

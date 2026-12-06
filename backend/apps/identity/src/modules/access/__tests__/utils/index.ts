@@ -1,3 +1,3 @@
-export { InMemoryAccessFacade } from './in-memory-access.facade.js';
-export { InMemoryTenantAccessRepository } from './in-memory-tenant-access.repository.js';
-export { InMemoryUserAccessRepository } from './in-memory-user-access.repository.js';
+export { InMemoryAccessFacade } from './in-memory-access.facade.ts';
+export { InMemoryTenantAccessRepository } from './in-memory-tenant-access.repository.ts';
+export { InMemoryUserAccessRepository } from './in-memory-user-access.repository.ts';

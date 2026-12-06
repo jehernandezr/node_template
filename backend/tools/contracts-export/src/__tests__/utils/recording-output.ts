@@ -1,4 +1,4 @@
-import { Output } from '../../output.js';
+import { Output } from '../../output.ts';
 
 /** Output that stores the lines so tests can check them. */
 export class RecordingOutput extends Output {

@@ -1,5 +1,5 @@
-import { InvalidMoneyError } from './invalid-money.error.js';
-import { ValueObject } from '../value-object.js';
+import { InvalidMoneyError } from './invalid-money.error.ts';
+import { ValueObject } from '../value-object.ts';
 
 /** Amount in minor units (cents) and its ISO 4217 currency. */
 export class Money extends ValueObject<{

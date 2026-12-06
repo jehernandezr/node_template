@@ -1,6 +1,6 @@
 import { Guard } from '@platform/kernel';
-import { ShardingError } from './sharding-error.js';
-import { ShardingErrorCode } from './sharding-error-code.enum.js';
+import { ShardingError } from './sharding-error.ts';
+import { ShardingErrorCode } from './sharding-error-code.enum.ts';
 
 /** Guard of `@platform/sharding`: every violation comes out as a `ShardingError` `InvalidConfiguration`. */
 export class ShardingGuard {

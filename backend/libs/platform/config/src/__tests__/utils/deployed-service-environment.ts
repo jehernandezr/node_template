@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import type { ConfigEnv } from '../../config-env.js';
-import { DeployEnvironment } from '../../enums/deploy-environment.enum.js';
+import type { ConfigEnv } from '../../config-env.ts';
+import { DeployEnvironment } from '../../enums/deploy-environment.enum.ts';
 
 /**
  * The environment Terraform gives a service in a deployed environment: the `environment_variables`, the

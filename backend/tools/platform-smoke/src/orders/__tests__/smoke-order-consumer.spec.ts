@@ -1,5 +1,5 @@
-import { SmokeOrderConsumer } from '../smoke-order-consumer.js';
-import { SmokeOrderLedger } from '../smoke-order-ledger.js';
+import { SmokeOrderConsumer } from '../smoke-order-consumer.ts';
+import { SmokeOrderLedger } from '../smoke-order-ledger.ts';
 
 describe('SmokeOrderConsumer', () => {
   it('records each delivery of a message in the ledger under its id', async () => {

@@ -3,14 +3,14 @@ import { DomainError, FailureKind } from '@platform/kernel';
 import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { CallOutcome, CallOutcomeKind } from '@platform/primitives';
 import { z } from 'zod';
-import { InternalApiReason } from '../../contract/internal-api-reason.enum.js';
-import { InternalApiErrorCode } from '../../errors/internal-api-error-code.enum.js';
-import { RecordingTransactionManager } from '../../__tests__/utils/recording-transaction-manager.js';
-import { FailingCommitTransactionManager } from './utils/failing-commit-transaction-manager.js';
-import { FailingProcessedCallStore } from './utils/failing-processed-call-store.js';
-import { OutOfStockError } from './utils/out-of-stock.error.js';
-import { ScriptedHandler } from './utils/scripted-handler.js';
-import { ServerHarness } from './utils/server-harness.js';
+import { InternalApiReason } from '../../contract/internal-api-reason.enum.ts';
+import { InternalApiErrorCode } from '../../errors/internal-api-error-code.enum.ts';
+import { RecordingTransactionManager } from '../../__tests__/utils/recording-transaction-manager.ts';
+import { FailingCommitTransactionManager } from './utils/failing-commit-transaction-manager.ts';
+import { FailingProcessedCallStore } from './utils/failing-processed-call-store.ts';
+import { OutOfStockError } from './utils/out-of-stock.error.ts';
+import { ScriptedHandler } from './utils/scripted-handler.ts';
+import { ServerHarness } from './utils/server-harness.ts';
 
 const Reserve = defineCall({
   id: 'stock.reserve.v1',

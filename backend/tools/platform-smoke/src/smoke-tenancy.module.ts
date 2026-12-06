@@ -1,5 +1,5 @@
 import { Global, Module } from '@nestjs/common';
-import { SmokeTenantVerifier } from './orders/smoke-tenant-verifier.js';
+import { SmokeTenantVerifier } from './orders/smoke-tenant-verifier.ts';
 
 /**
  * Consumer tenant verifier. `MessagingModule` receives it through `useExisting`, so it lives in a

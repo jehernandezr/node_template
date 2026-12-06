@@ -1,4 +1,4 @@
-import { TypeOrmLoginAttemptPartitions } from '../typeorm-login-attempt-partitions.js';
+import { TypeOrmLoginAttemptPartitions } from '../typeorm-login-attempt-partitions.ts';
 
 describe('TypeOrmLoginAttemptPartitions', () => {
   const partitions = new TypeOrmLoginAttemptPartitions();

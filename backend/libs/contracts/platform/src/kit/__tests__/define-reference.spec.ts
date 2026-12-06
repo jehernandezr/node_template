@@ -1,9 +1,9 @@
-import { MessageKind } from '../../enums/message-kind.enum.js';
-import { defineQueue } from '../define-messaging.js';
+import { MessageKind } from '../../enums/message-kind.enum.ts';
+import { defineQueue } from '../define-messaging.ts';
 import {
   defineCommandReference,
   defineTopicReference,
-} from '../define-reference.js';
+} from '../define-reference.ts';
 
 describe('defineTopicReference', () => {
   const topic = defineTopicReference({

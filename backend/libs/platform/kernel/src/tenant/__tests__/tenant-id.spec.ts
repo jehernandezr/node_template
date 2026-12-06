@@ -1,6 +1,6 @@
-import { KernelErrorCode } from '../../errors/kernel-error-code.enum.js';
-import { InvalidTenantIdError } from '../invalid-tenant-id.error.js';
-import { TenantId } from '../tenant-id.js';
+import { KernelErrorCode } from '../../errors/kernel-error-code.enum.ts';
+import { InvalidTenantIdError } from '../invalid-tenant-id.error.ts';
+import { TenantId } from '../tenant-id.ts';
 
 const UUID = '01941f29-7c00-7000-8000-000000000001';
 

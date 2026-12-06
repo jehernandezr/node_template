@@ -10,14 +10,14 @@ import {
   type PlacementTransition,
   type TenantWriteGate,
 } from '@platform/sharding';
-import { TenantMoveErrorCode } from '../errors/tenant-move-error-code.enum.js';
-import { TenantMoveError } from '../errors/tenant-move.error.js';
-import type { TenantDataTransfer } from '../transfer/tenant-data-transfer.js';
-import type { TenantTransfer } from '../transfer/tenant-transfer.js';
-import type { TenantMoveActivity } from './tenant-move-activity.js';
-import type { TenantMoveFence } from './tenant-move-fence.js';
-import type { TenantMoveListener } from './tenant-move-listener.js';
-import type { TenantMoveShards } from './tenant-move-shards.js';
+import { TenantMoveErrorCode } from '../errors/tenant-move-error-code.enum.ts';
+import { TenantMoveError } from '../errors/tenant-move.error.ts';
+import type { TenantDataTransfer } from '../transfer/tenant-data-transfer.ts';
+import type { TenantTransfer } from '../transfer/tenant-transfer.ts';
+import type { TenantMoveActivity } from './tenant-move-activity.ts';
+import type { TenantMoveFence } from './tenant-move-fence.ts';
+import type { TenantMoveListener } from './tenant-move-listener.ts';
+import type { TenantMoveShards } from './tenant-move-shards.ts';
 
 /**
  * The steps of a move in a service, in the order the `MoveTenant` saga calls them:

@@ -1,10 +1,10 @@
 import type { Clock } from '@platform/kernel';
-import type { ResilienceEventKind } from './resilience-event-kind.enum.js';
+import type { ResilienceEventKind } from './resilience-event-kind.enum.ts';
 import type {
   ResilienceEvent,
   ResilienceEventDetail,
   ResilienceEventListener,
-} from './resilience-event.js';
+} from './resilience-event.ts';
 
 /**
  * Dispatches the policies' events to their subscribers. A subscriber that

@@ -4,9 +4,9 @@ import {
   ShardTargets,
   UserShardRepository,
 } from '@platform/persistence';
-import type { LoginAttempt } from '../domain/login-attempt.js';
-import { LoginAttemptRepository } from '../ports/login-attempt.repository.js';
-import { LoginAttemptEntity } from './entities/login-attempt.entity.js';
+import type { LoginAttempt } from '../domain/login-attempt.ts';
+import { LoginAttemptRepository } from '../ports/login-attempt.repository.ts';
+import { LoginAttemptEntity } from './entities/login-attempt.entity.ts';
 
 /** `LoginAttemptRepository` over `login_attempts`. */
 @Injectable()

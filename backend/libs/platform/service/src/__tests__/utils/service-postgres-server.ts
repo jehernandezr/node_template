@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { TestDatabaseServer } from '@platform/persistence/test-utils';
-import type { PostgresConnection } from './postgres-connection.js';
-import { ServiceDatabases } from './service-databases.js';
+import type { PostgresConnection } from './postgres-connection.ts';
+import { ServiceDatabases } from './service-databases.ts';
 
 /**
  * The PostgreSQL the Jest run shares, as a suite sees it: each `provision` creates a catalog and two shards with

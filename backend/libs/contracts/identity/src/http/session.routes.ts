@@ -5,17 +5,17 @@ import {
   PageQuerySchema,
   PlatformErrorCode,
 } from '@contracts/platform';
-import { IdentityErrorCode, IdentityRoute } from '../enums/identifiers.enum.js';
+import { IdentityErrorCode, IdentityRoute } from '../enums/identifiers.enum.ts';
 import {
   DevicePageSchema,
   SessionAccessSchema,
   RevokedSessionsSchema,
   RevokeSessionRequestSchema,
   SessionPageSchema,
-} from '../schemas/session.schema.js';
-import { SessionTokensSchema } from '../schemas/auth.schema.js';
-import { SwitchTenantRequestSchema } from '../schemas/tenant.schema.js';
-import { SessionGuardErrors } from './session-guard.errors.js';
+} from '../schemas/session.schema.ts';
+import { SessionTokensSchema } from '../schemas/auth.schema.ts';
+import { SwitchTenantRequestSchema } from '../schemas/tenant.schema.ts';
+import { SessionGuardErrors } from './session-guard.errors.ts';
 
 /** `GET /v1/me/access`: access of the current session, to fill the front-end session. */
 export const GetSessionAccessRoute = defineRoute({

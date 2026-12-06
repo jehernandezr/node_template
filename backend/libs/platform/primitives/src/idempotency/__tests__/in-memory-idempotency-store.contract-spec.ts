@@ -2,8 +2,8 @@ import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
 import {
   runIdempotencyStoreContract,
   type ContractOrder,
-} from '../../__tests__/utils/idempotency-store-contract.js';
-import { InMemoryIdempotencyStore } from '../in-memory-idempotency-store.js';
+} from '../../__tests__/utils/idempotency-store-contract.ts';
+import { InMemoryIdempotencyStore } from '../in-memory-idempotency-store.ts';
 
 describe('InMemoryIdempotencyStore contract', () => {
   runIdempotencyStoreContract(() => {

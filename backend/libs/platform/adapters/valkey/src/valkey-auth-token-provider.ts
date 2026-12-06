@@ -1,4 +1,4 @@
-import type { ValkeyAuthRequest } from './valkey-auth-request.js';
+import type { ValkeyAuthRequest } from './valkey-auth-request.ts';
 
 /**
  * Provides the password of each new connection, for example the ElastiCache

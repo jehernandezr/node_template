@@ -1,4 +1,4 @@
-import { ProcessedMessageKey } from '../processed-message-key.js';
+import { ProcessedMessageKey } from '../processed-message-key.ts';
 
 describe('ProcessedMessageKey', () => {
   it('scopes keys by consumer without separator collisions', () => {

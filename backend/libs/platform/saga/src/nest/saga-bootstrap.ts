@@ -1,5 +1,5 @@
 import { Injectable, type OnApplicationBootstrap } from '@nestjs/common';
-import { SagaRegistry } from '../definition/saga-registry.js';
+import { SagaRegistry } from '../definition/saga-registry.ts';
 
 /**
  * Seals the registry when the application starts. That way an invalid definition

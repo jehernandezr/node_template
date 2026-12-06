@@ -1,6 +1,6 @@
-import type { SearchDocument } from './search-document.js';
-import type { SearchHit } from './search-hit.js';
-import type { SearchQuery } from './search-query.js';
+import type { SearchDocument } from './search-document.ts';
+import type { SearchHit } from './search-hit.ts';
+import type { SearchQuery } from './search-query.ts';
 
 /**
  * Search index of a tenant's documents. Writes in the open transaction, so the index

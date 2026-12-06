@@ -13,13 +13,13 @@ import {
   SlidingWindowReferenceModel,
   SlidingWindowScenario,
 } from '@platform/rate-limit/test-utils';
-import { ValkeyClientFactory } from '../valkey-client-factory.js';
-import { ValkeyUnavailableError } from '../valkey-unavailable.error.js';
-import { ValkeyConnectionResolver } from '../valkey-connection-resolver.js';
-import { ValkeyKeyspace } from '../valkey-keyspace.js';
-import { ValkeyRateLimiter } from '../valkey-rate-limiter.js';
-import { valkeyConfigSchema } from '../valkey.config.js';
-import { ValkeyExecutors, ValkeyTestServer } from './utils/index.js';
+import { ValkeyClientFactory } from '../valkey-client-factory.ts';
+import { ValkeyUnavailableError } from '../valkey-unavailable.error.ts';
+import { ValkeyConnectionResolver } from '../valkey-connection-resolver.ts';
+import { ValkeyKeyspace } from '../valkey-keyspace.ts';
+import { ValkeyRateLimiter } from '../valkey-rate-limiter.ts';
+import { valkeyConfigSchema } from '../valkey.config.ts';
+import { ValkeyExecutors, ValkeyTestServer } from './utils/index.ts';
 
 jest.setTimeout(60_000);
 

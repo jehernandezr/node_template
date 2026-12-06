@@ -73,3 +73,4 @@ Numbers are not reused. File names use kebab-case and are in English.
 | 0050   | [Real-deploy readiness after the simulated deploy](0050-real-deploy-readiness-after-the-simulated-deploy.md)          | Accepted                                       |
 | 0051   | [Service and module layout](0051-service-and-module-layout.md)                                                        | Accepted                                       |
 | 0052   | [Generic shard routing in the repository layer](0052-generic-shard-routing-in-the-repository-layer.md)                | Accepted                                       |
+| 0053   | [Relative imports name the `.ts` file](0053-relative-imports-name-the-ts-file.md)                                     | Accepted                                       |

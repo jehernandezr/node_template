@@ -1,4 +1,4 @@
-import { TtlLruCache } from '../ttl-lru-cache.js';
+import { TtlLruCache } from '../ttl-lru-cache.ts';
 
 describe('TtlLruCache', () => {
   describe('storage', () => {

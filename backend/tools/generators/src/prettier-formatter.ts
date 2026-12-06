@@ -1,5 +1,5 @@
 import { format, getFileInfo, resolveConfig } from 'prettier';
-import { Formatter } from './formatter.js';
+import { Formatter } from './formatter.ts';
 
 /** Prettier with the repository configuration; files it cannot infer (`.gitkeep`, `.tfvars`) stay the same. */
 export class PrettierFormatter extends Formatter {

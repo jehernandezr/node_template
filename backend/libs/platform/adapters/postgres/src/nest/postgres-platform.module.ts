@@ -12,28 +12,28 @@ import {
   TypeOrmTransactionManager,
   UserErasures,
 } from '@platform/persistence';
-import { CatalogClaimManagers } from '../database/catalog-claim-managers.js';
-import { CatalogEntityManagers } from '../database/catalog-entity-managers.js';
-import { PlatformEntityManagers } from '../database/platform-entity-managers.js';
-import { ShardBinding } from '../database/shard-binding.js';
-import { DirectoryShardLister } from '../directory/directory-shard-lister.js';
-import { IdempotencyKeyEntity } from '../entities/idempotency-key.entity.js';
-import { ProcessedMessageEntity } from '../entities/processed-message.entity.js';
-import type { PostgresPlatformModuleOptions } from '../model/postgres-platform-module-options.js';
-import { ShardedRelayScopes } from '../relay/sharded-relay-scopes.js';
-import { CatalogIdempotencyStore } from '../stores/catalog-idempotency-store.js';
-import { ClaimTable } from '../stores/claim-table.js';
-import { OutboxClaimQuery } from '../stores/outbox-claim-query.js';
-import { TypeOrmDirectoryStore } from '../stores/typeorm-directory-store.js';
-import { TypeOrmIdempotencyStore } from '../stores/typeorm-idempotency-store.js';
-import { TypeOrmOutboxStore } from '../stores/typeorm-outbox-store.js';
-import { TypeOrmProcessedMessageStore } from '../stores/typeorm-processed-message-store.js';
-import { TypeOrmUserErasures } from '../stores/typeorm-user-erasures.js';
+import { CatalogClaimManagers } from '../database/catalog-claim-managers.ts';
+import { CatalogEntityManagers } from '../database/catalog-entity-managers.ts';
+import { PlatformEntityManagers } from '../database/platform-entity-managers.ts';
+import { ShardBinding } from '../database/shard-binding.ts';
+import { DirectoryShardLister } from '../directory/directory-shard-lister.ts';
+import { IdempotencyKeyEntity } from '../entities/idempotency-key.entity.ts';
+import { ProcessedMessageEntity } from '../entities/processed-message.entity.ts';
+import type { PostgresPlatformModuleOptions } from '../model/postgres-platform-module-options.ts';
+import { ShardedRelayScopes } from '../relay/sharded-relay-scopes.ts';
+import { CatalogIdempotencyStore } from '../stores/catalog-idempotency-store.ts';
+import { ClaimTable } from '../stores/claim-table.ts';
+import { OutboxClaimQuery } from '../stores/outbox-claim-query.ts';
+import { TypeOrmDirectoryStore } from '../stores/typeorm-directory-store.ts';
+import { TypeOrmIdempotencyStore } from '../stores/typeorm-idempotency-store.ts';
+import { TypeOrmOutboxStore } from '../stores/typeorm-outbox-store.ts';
+import { TypeOrmProcessedMessageStore } from '../stores/typeorm-processed-message-store.ts';
+import { TypeOrmUserErasures } from '../stores/typeorm-user-erasures.ts';
 import {
   POSTGRES_PLATFORM_OPTIONS,
   PostgresPlatformModuleClass,
   type PostgresPlatformModuleAsyncOptions,
-} from './postgres-platform.module-definition.js';
+} from './postgres-platform.module-definition.ts';
 
 /**
  * Registers the platform tables on TypeORM: `TypeOrmOutboxStore`, `TypeOrmProcessedMessageStore`,

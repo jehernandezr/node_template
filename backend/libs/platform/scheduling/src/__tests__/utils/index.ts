@@ -1,5 +1,5 @@
-export { Eventually } from './eventually.js';
-export { FakeLogger, FakeLogLevel } from './fake-logger.js';
-export { InMemoryTestLock } from './in-memory-test-lock.js';
-export { RecordingJob, RecordingJobBehavior } from './recording-job.js';
-export { RecordingMetrics } from './recording-metrics.js';
+export { Eventually } from './eventually.ts';
+export { FakeLogger, FakeLogLevel } from './fake-logger.ts';
+export { InMemoryTestLock } from './in-memory-test-lock.ts';
+export { RecordingJob, RecordingJobBehavior } from './recording-job.ts';
+export { RecordingMetrics } from './recording-metrics.ts';

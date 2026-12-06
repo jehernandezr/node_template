@@ -1,6 +1,6 @@
 import { defineTopic } from '@contracts/platform';
-import { NotificationsTopic } from '../enums/identifiers.enum.js';
-import { NotificationCreatedEvent } from './notifications.events.js';
+import { NotificationsTopic } from '../enums/identifiers.enum.ts';
+import { NotificationCreatedEvent } from './notifications.events.ts';
 
 /** Topic of the notifications events. Consumed by reports. */
 export const NotificationsEventsTopic = defineTopic({

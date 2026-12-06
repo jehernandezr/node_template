@@ -1,6 +1,6 @@
-import { Entity } from './entity.js';
-import type { DomainEvent } from './domain-event.js';
-import type { Id } from './ids/id.js';
+import { Entity } from './entity.ts';
+import type { DomainEvent } from './domain-event.ts';
+import type { Id } from './ids/id.ts';
 
 /** Aggregate root: accumulates domain events until they are collected. */
 export abstract class AggregateRoot<

@@ -1,30 +1,30 @@
-export { Eventually } from './eventually.js';
-export { AcquiredClaim } from './acquired-claim.js';
-export { EnvelopeBuilder } from './envelope-builder.js';
-export { FunctionTenantVerifier } from './function-tenant-verifier.js';
-export { InMemoryBus } from './in-memory-bus.js';
+export { Eventually } from './eventually.ts';
+export { AcquiredClaim } from './acquired-claim.ts';
+export { EnvelopeBuilder } from './envelope-builder.ts';
+export { FunctionTenantVerifier } from './function-tenant-verifier.ts';
+export { InMemoryBus } from './in-memory-bus.ts';
 export type {
   DeadLetterEntry,
   DrainReport,
   InMemoryBusOptions,
   QueuedMessage,
-} from './in-memory-bus.js';
-export { InMemoryOutboxStore } from './in-memory-outbox-store.js';
+} from './in-memory-bus.ts';
+export { InMemoryOutboxStore } from './in-memory-outbox-store.ts';
 export type {
   AddOutboxOptions,
   InMemoryOutboxStoreOptions,
-} from './in-memory-outbox-store.js';
-export { InMemoryProcessedMessageStore } from './in-memory-processed-message-store.js';
-export { InMemoryTransactionManager } from './in-memory-transaction-manager.js';
-export { RecordingEnvelopePublisher } from './recording-envelope-publisher.js';
-export type { PublishedEnvelope } from './recording-envelope-publisher.js';
-export { runOutboxStoreContract } from './run-outbox-store-contract.js';
-export type { OutboxStoreContractEnv } from './run-outbox-store-contract.js';
-export { runProcessedMessageStoreContract } from './run-processed-message-store-contract.js';
-export type { ProcessedMessageStoreContractEnv } from './run-processed-message-store-contract.js';
-export { SilentLogger } from './silent-logger.js';
+} from './in-memory-outbox-store.ts';
+export { InMemoryProcessedMessageStore } from './in-memory-processed-message-store.ts';
+export { InMemoryTransactionManager } from './in-memory-transaction-manager.ts';
+export { RecordingEnvelopePublisher } from './recording-envelope-publisher.ts';
+export type { PublishedEnvelope } from './recording-envelope-publisher.ts';
+export { runOutboxStoreContract } from './run-outbox-store-contract.ts';
+export type { OutboxStoreContractEnv } from './run-outbox-store-contract.ts';
+export { runProcessedMessageStoreContract } from './run-processed-message-store-contract.ts';
+export type { ProcessedMessageStoreContractEnv } from './run-processed-message-store-contract.ts';
+export { SilentLogger } from './silent-logger.ts';
 export {
   RecordingMessageBus,
   type RecordedMessage,
-} from './recording-message-bus.js';
-export { TestDispatcherParts } from './test-dispatcher-parts.js';
+} from './recording-message-bus.ts';
+export { TestDispatcherParts } from './test-dispatcher-parts.ts';

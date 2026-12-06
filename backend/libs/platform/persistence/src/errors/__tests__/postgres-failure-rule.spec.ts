@@ -1,7 +1,7 @@
 import { FailureKind } from '@platform/kernel';
 import { FailureClassifier } from '@platform/primitives';
 import { QueryFailedError } from 'typeorm';
-import { PostgresFailureRule } from '../postgres-failure-rule.js';
+import { PostgresFailureRule } from '../postgres-failure-rule.ts';
 
 /** A `pg` error as TypeORM delivers it: the SQLSTATE travels in `code`. */
 const queryFailed = (sqlState: string): QueryFailedError =>

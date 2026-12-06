@@ -1,7 +1,7 @@
 import type { z } from 'zod';
-import { Compensation } from '../enums/compensation.enum.js';
-import { ContractDefinitionError } from './contract-definition-error.js';
-import { ERROR_CODE_PATTERN } from './error-catalog.js';
+import { Compensation } from '../enums/compensation.enum.ts';
+import { ContractDefinitionError } from './contract-definition-error.ts';
+import { ERROR_CODE_PATTERN } from './error-catalog.ts';
 
 /** Retry policy of an idempotent call. */
 export interface CallRetryPolicy {

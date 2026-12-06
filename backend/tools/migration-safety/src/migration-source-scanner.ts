@@ -1,6 +1,6 @@
 import { MigrationPhase } from '@platform/persistence';
 import ts from 'typescript';
-import type { ScannedMigration } from './scanned-migration.type.js';
+import type { ScannedMigration } from './scanned-migration.type.ts';
 
 /**
  * Reads migration classes from TypeScript source with the compiler: each class with an `up` method, its `phase`, and

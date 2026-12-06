@@ -12,7 +12,7 @@ import {
   OPENAPI_EXPORT_FILE,
   SERVICE_DEFINITION_FILE_SUFFIX,
   TOPOLOGY_PATH,
-} from './export-constants.js';
+} from './export-constants.ts';
 
 /** Absolute paths of everything that is read and generated, from the `backend/` root. */
 export class ExportPaths {

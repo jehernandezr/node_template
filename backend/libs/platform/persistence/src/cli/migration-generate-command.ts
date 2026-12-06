@@ -1,6 +1,6 @@
 import { resolve } from 'node:path';
-import type { DatabaseSetDefinition } from '../model/database-set-definition.js';
-import type { MigrationGenerator } from '../migration-generator.js';
+import type { DatabaseSetDefinition } from '../model/database-set-definition.ts';
+import type { MigrationGenerator } from '../migration-generator.ts';
 
 /** Options accepted by the command, with the name used to write them on the command line. */
 enum CliOption {

@@ -1,5 +1,5 @@
-import type { JsonSafetyChecker } from './json-safety-checker.js';
-import type { CallResolver } from './call-resolver.js';
+import type { JsonSafetyChecker } from './json-safety-checker.ts';
+import type { CallResolver } from './call-resolver.ts';
 
 /** Collaborators of `ContractRegistry`. */
 export interface ContractRegistryCollaborators {

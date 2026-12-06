@@ -2,7 +2,7 @@ import { SecretsManagerClient } from '@aws-sdk/client-secrets-manager';
 import { SESv2Client } from '@aws-sdk/client-sesv2';
 import { SNSClient } from '@aws-sdk/client-sns';
 import { SQSClient } from '@aws-sdk/client-sqs';
-import type { AwsSettings } from './aws.config.js';
+import type { AwsSettings } from './aws.config.ts';
 
 /** What the factory needs to point to AWS or to LocalStack. */
 export type AwsClientSettings = Pick<

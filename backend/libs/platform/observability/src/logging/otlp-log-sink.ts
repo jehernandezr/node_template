@@ -5,10 +5,10 @@ import {
   type Attributes,
   type Logger as OtelLogger,
 } from '@opentelemetry/api';
-import { LogField } from './log-field.enum.js';
-import { LogLevel } from './log-level.enum.js';
-import { LogSink } from './log-sink.js';
-import type { LogRecord } from './log-record.js';
+import { LogField } from './log-field.enum.ts';
+import { LogLevel } from './log-level.enum.ts';
+import { LogSink } from './log-sink.ts';
+import type { LogRecord } from './log-record.ts';
 
 /**
  * An OTel log with the context of the active span, which the SDK exports over OTLP to the

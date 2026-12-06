@@ -1,20 +1,20 @@
 import type { Clock } from '@platform/kernel';
 import type { LoggerPort } from '@platform/observability';
 import { CallOutcomeKind } from '@platform/primitives';
-import type { CompiledSaga } from '../definition/compiled-saga.js';
-import { SagaError } from '../errors/saga-error.js';
-import { SagaErrorCode } from '../errors/saga-error-code.enum.js';
-import type { SagaInstance } from '../model/saga-instance.js';
-import { SagaEventKind } from '../model/saga-event-kind.enum.js';
-import { SagaStatus } from '../model/saga-status.enum.js';
-import { StepDirection } from '../model/step-direction.enum.js';
-import { StepLog } from '../model/step-log.js';
-import { StepStatus } from '../model/step-status.enum.js';
-import type { SagaEventPublisher } from './saga-event-publisher.js';
-import type { SagaRun } from './saga-run.js';
-import type { SagaSettings } from './saga-settings.js';
-import type { StepCaller } from './step-caller.js';
-import { type StepAttempt, StepCallResult } from './step-attempt.js';
+import type { CompiledSaga } from '../definition/compiled-saga.ts';
+import { SagaError } from '../errors/saga-error.ts';
+import { SagaErrorCode } from '../errors/saga-error-code.enum.ts';
+import type { SagaInstance } from '../model/saga-instance.ts';
+import { SagaEventKind } from '../model/saga-event-kind.enum.ts';
+import { SagaStatus } from '../model/saga-status.enum.ts';
+import { StepDirection } from '../model/step-direction.enum.ts';
+import { StepLog } from '../model/step-log.ts';
+import { StepStatus } from '../model/step-status.enum.ts';
+import type { SagaEventPublisher } from './saga-event-publisher.ts';
+import type { SagaRun } from './saga-run.ts';
+import type { SagaSettings } from './saga-settings.ts';
+import type { StepCaller } from './step-caller.ts';
+import { type StepAttempt, StepCallResult } from './step-attempt.ts';
 
 /** Collaborators of `CompensationRunner`. */
 export interface CompensationRunnerDeps {

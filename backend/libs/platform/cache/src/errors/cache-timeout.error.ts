@@ -1,6 +1,6 @@
 import { FailureKind } from '@platform/kernel';
-import { CacheError } from './cache-error.js';
-import { CacheErrorCode } from './cache-error-code.enum.js';
+import { CacheError } from './cache-error.ts';
+import { CacheErrorCode } from './cache-error-code.enum.ts';
 
 /** A cache call exceeded its maximum time. */
 export class CacheTimeoutError extends CacheError {

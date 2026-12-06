@@ -1,10 +1,10 @@
 import { parseArgs } from 'node:util';
-import { GeneratorError, GeneratorErrorReason } from './generator-error.js';
-import type { GeneratorOutput } from './generator-output.js';
-import type { GeneratorSmoke } from './generator-smoke.js';
-import type { ModuleGenerator } from './module-generator.js';
-import type { ServiceGenerator } from './service-generator.js';
-import type { SkeletonVerifier } from './skeleton-verifier.js';
+import { GeneratorError, GeneratorErrorReason } from './generator-error.ts';
+import type { GeneratorOutput } from './generator-output.ts';
+import type { GeneratorSmoke } from './generator-smoke.ts';
+import type { ModuleGenerator } from './module-generator.ts';
+import type { ServiceGenerator } from './service-generator.ts';
+import type { SkeletonVerifier } from './skeleton-verifier.ts';
 
 /** Command line exit code. */
 export enum GeneratorExitCode {

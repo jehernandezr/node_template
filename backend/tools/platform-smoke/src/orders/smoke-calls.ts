@@ -1,7 +1,7 @@
 import { Compensation, defineCall } from '@contracts/platform';
 import { z } from 'zod';
-import { SmokeErrorCode } from './smoke-error-code.enum.js';
-import { SmokeCallId } from './smoke-call-id.enum.js';
+import { SmokeErrorCode } from './smoke-error-code.enum.ts';
+import { SmokeCallId } from './smoke-call-id.enum.ts';
 
 /** Internal calls the welcome saga calls. Each one has its handler in `SmokeStockHandlers`. */
 export class SmokeCalls {

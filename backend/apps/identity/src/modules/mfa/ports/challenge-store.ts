@@ -1,4 +1,4 @@
-import type { MfaChallengeRecord } from '../domain/mfa-challenge.js';
+import type { MfaChallengeRecord } from '../domain/mfa-challenge.ts';
 
 /**
  * MFA challenges with atomic attempts and single use: two replicas cannot count the same attempt twice

@@ -1,5 +1,5 @@
 import { defineErrorCatalog, ErrorSpecs } from '@contracts/platform';
-import { BloomErrorCode } from './bloom-error-code.enum.js';
+import { BloomErrorCode } from './bloom-error-code.enum.ts';
 
 /** Catalog of the `@platform/bloom` codes; none reaches the client. */
 export const bloomErrorCatalog = defineErrorCatalog(BloomErrorCode, {

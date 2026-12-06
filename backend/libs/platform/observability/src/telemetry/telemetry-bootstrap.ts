@@ -25,21 +25,21 @@ import {
   UuidV7IdGenerator,
   SystemClock,
 } from '@platform/kernel';
-import { TelemetryOptionsReader } from '../config/telemetry-options.reader.js';
-import { NoopMetrics } from '../metrics/noop-metrics.js';
-import { OtelMetrics } from '../metrics/otel-metrics.js';
-import type { MetricsPort } from '../metrics/metrics.port.js';
-import { ExternalTraceparentPropagator } from '../propagation/external-traceparent-propagator.js';
-import { TraceContextCodec } from '../propagation/trace-context-codec.js';
-import { ExternalTraceIdSpanProcessor } from './external-trace-id-span-processor.js';
-import { InstrumentationFactory } from './instrumentation-factory.js';
-import { OtlpHeadersReader } from './otlp-headers-reader.js';
-import { OtlpPath } from './otlp-path.enum.js';
-import { OtlpUrl } from './otlp-url.js';
-import { TelemetryHandle } from './telemetry-handle.js';
-import { TelemetryInstrumentation } from './telemetry-instrumentation.enum.js';
-import type { TelemetryOptions } from './telemetry-options.js';
-import { UuidV7TraceIdGenerator } from './uuid-v7-trace-id-generator.js';
+import { TelemetryOptionsReader } from '../config/telemetry-options.reader.ts';
+import { NoopMetrics } from '../metrics/noop-metrics.ts';
+import { OtelMetrics } from '../metrics/otel-metrics.ts';
+import type { MetricsPort } from '../metrics/metrics.port.ts';
+import { ExternalTraceparentPropagator } from '../propagation/external-traceparent-propagator.ts';
+import { TraceContextCodec } from '../propagation/trace-context-codec.ts';
+import { ExternalTraceIdSpanProcessor } from './external-trace-id-span-processor.ts';
+import { InstrumentationFactory } from './instrumentation-factory.ts';
+import { OtlpHeadersReader } from './otlp-headers-reader.ts';
+import { OtlpPath } from './otlp-path.enum.ts';
+import { OtlpUrl } from './otlp-url.ts';
+import { TelemetryHandle } from './telemetry-handle.ts';
+import { TelemetryInstrumentation } from './telemetry-instrumentation.enum.ts';
+import type { TelemetryOptions } from './telemetry-options.ts';
+import { UuidV7TraceIdGenerator } from './uuid-v7-trace-id-generator.ts';
 
 /**
  * Starts OpenTelemetry (ADR 0004, ADR 0046): traces, metrics and logs over OTLP HTTP, straight to OpenObserve in AWS

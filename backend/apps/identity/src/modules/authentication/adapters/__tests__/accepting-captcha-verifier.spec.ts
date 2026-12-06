@@ -1,6 +1,6 @@
-import { RecordingCaptchaVerifier } from '../../__tests__/utils/index.js';
-import type { CaptchaVerifier } from '../../ports/captcha-verifier.js';
-import { AcceptingCaptchaVerifier } from '../accepting-captcha-verifier.js';
+import { RecordingCaptchaVerifier } from '../../__tests__/utils/index.ts';
+import type { CaptchaVerifier } from '../../ports/captcha-verifier.ts';
+import { AcceptingCaptchaVerifier } from '../accepting-captcha-verifier.ts';
 
 const IP = '203.0.113.30';
 

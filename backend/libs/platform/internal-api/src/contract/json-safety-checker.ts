@@ -1,6 +1,6 @@
-import { InternalApiError } from '../errors/internal-api-error.js';
-import { InternalApiErrorCode } from '../errors/internal-api-error-code.enum.js';
-import type { CallSchemas } from './call-schemas.js';
+import { InternalApiError } from '../errors/internal-api-error.ts';
+import { InternalApiErrorCode } from '../errors/internal-api-error-code.enum.ts';
+import type { CallSchemas } from './call-schemas.ts';
 
 /**
  * Checks that the schemas of a call survive JSON transport.

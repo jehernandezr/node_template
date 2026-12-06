@@ -1,5 +1,5 @@
 import type { FixedClock } from '@platform/kernel/test-utils';
-import type { RateLimitResult } from '../../rate-limit-result.js';
+import type { RateLimitResult } from '../../rate-limit-result.ts';
 
 /** A step of the sequence: advance the clock and request `cost` units. */
 export interface SlidingWindowStep {

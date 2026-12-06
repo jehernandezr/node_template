@@ -1,4 +1,4 @@
-import { InvalidCronExpressionError } from '../errors/invalid-cron-expression.error.js';
+import { InvalidCronExpressionError } from '../errors/invalid-cron-expression.error.ts';
 
 const DIGITS = /^\d+$/;
 

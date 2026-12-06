@@ -1,4 +1,4 @@
-import type { ApiKeyEnvironment } from './api-key-environment.enum.js';
+import type { ApiKeyEnvironment } from './api-key-environment.enum.ts';
 
 /** An API key split into its parts. */
 export interface ParsedApiKey {

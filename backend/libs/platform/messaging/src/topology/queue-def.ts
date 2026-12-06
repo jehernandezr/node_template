@@ -1,7 +1,7 @@
 import { BackoffStrategy, RetryPolicy } from '@platform/primitives';
-import { MessagingError } from '../errors/messaging-error.js';
-import type { TopicDef } from './topic-def.js';
-import { MessagingErrorCode } from '../errors/messaging-error-code.enum.js';
+import { MessagingError } from '../errors/messaging-error.ts';
+import type { TopicDef } from './topic-def.ts';
+import { MessagingErrorCode } from '../errors/messaging-error-code.enum.ts';
 
 /** Subscription of a queue to a topic. An empty type list delivers all types. */
 export interface Subscription {

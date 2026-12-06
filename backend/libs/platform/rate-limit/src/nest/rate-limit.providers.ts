@@ -1,24 +1,24 @@
 import type { Provider } from '@nestjs/common';
 import { Clock } from '@platform/kernel';
 import type { LoggerPort, MetricsPort } from '@platform/observability';
-import { DegradingRateLimiter } from '../degrading-rate-limiter.js';
-import { InMemoryRateLimiter } from '../in-memory-rate-limiter.js';
-import { ObservabilityRateLimitDegradationReporter } from '../observability-rate-limit-degradation-reporter.js';
-import { RateLimitDegradationReporter } from '../rate-limit-degradation-reporter.js';
-import { RateLimiter } from '../rate-limiter.js';
-import { StrictRateLimiter } from '../strict-rate-limiter.js';
-import { IpRateLimitKeyResolver } from './ip-rate-limit-key-resolver.js';
-import { RateLimitKeyResolver } from './rate-limit-key-resolver.js';
+import { DegradingRateLimiter } from '../degrading-rate-limiter.ts';
+import { InMemoryRateLimiter } from '../in-memory-rate-limiter.ts';
+import { ObservabilityRateLimitDegradationReporter } from '../observability-rate-limit-degradation-reporter.ts';
+import { RateLimitDegradationReporter } from '../rate-limit-degradation-reporter.ts';
+import { RateLimiter } from '../rate-limiter.ts';
+import { StrictRateLimiter } from '../strict-rate-limiter.ts';
+import { IpRateLimitKeyResolver } from './ip-rate-limit-key-resolver.ts';
+import { RateLimitKeyResolver } from './rate-limit-key-resolver.ts';
 import type {
   RateLimitModuleExtras,
   RateLimitModuleOptions,
-} from './rate-limit-module-options.js';
+} from './rate-limit-module-options.ts';
 import {
   RATE_LIMIT_LOGGER,
   RATE_LIMIT_METRICS,
   RATE_LIMIT_OPTIONS,
-} from './rate-limit-tokens.js';
-import { RateLimitGuard } from './rate-limit.guard.js';
+} from './rate-limit-tokens.ts';
+import { RateLimitGuard } from './rate-limit.guard.ts';
 
 /** Providers of the rate limit module. */
 export class RateLimitProviders {

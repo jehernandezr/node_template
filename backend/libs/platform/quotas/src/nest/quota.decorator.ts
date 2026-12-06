@@ -1,7 +1,7 @@
 import { applyDecorators, SetMetadata, UseGuards } from '@nestjs/common';
 import type { UsageMetric } from '@contracts/billing';
-import { QUOTA_METRIC } from './quota-metadata.js';
-import { QuotaGuard } from './quota.guard.js';
+import { QUOTA_METRIC } from './quota-metadata.ts';
+import { QuotaGuard } from './quota.guard.ts';
 
 /** Writes the `@Quota` metadata. */
 export class QuotaDecorator {

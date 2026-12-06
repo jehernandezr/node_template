@@ -1,2 +1,2 @@
-export { MfaFacade } from './application/mfa.facade.js';
-export type { StartPendingInput } from './domain/start-pending-input.js';
+export { MfaFacade } from './application/mfa.facade.ts';
+export type { StartPendingInput } from './domain/start-pending-input.ts';

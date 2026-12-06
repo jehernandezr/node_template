@@ -1,10 +1,10 @@
 import { Injectable } from '@nestjs/common';
-import { EphemeralStore } from '../../../shared/ephemeral/ephemeral-store.js';
-import { IdentityCacheKey } from '../../../shared/enums/identity-cache-key.enum.js';
+import { EphemeralStore } from '../../../shared/ephemeral/ephemeral-store.ts';
+import { IdentityCacheKey } from '../../../shared/enums/identity-cache-key.enum.ts';
 import {
   ApiKeyUsageBuffer,
   type ApiKeyUsage,
-} from '../ports/api-key-usage-buffer.js';
+} from '../ports/api-key-usage-buffer.ts';
 
 /** A Valkey map with one field per key: each use overwrites the previous one, so the map does not grow with traffic. */
 @Injectable()

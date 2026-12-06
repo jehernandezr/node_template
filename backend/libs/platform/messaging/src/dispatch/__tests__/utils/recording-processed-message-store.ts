@@ -1,5 +1,5 @@
 import { ClaimRequest } from '@platform/kernel';
-import { InMemoryProcessedMessageStore } from '../../../__tests__/utils/in-memory-processed-message-store.js';
+import { InMemoryProcessedMessageStore } from '../../../__tests__/utils/in-memory-processed-message-store.ts';
 
 /** What the store checks to know whether an operation runs inside the delivery context. */
 export interface DeliveryContextProbe {

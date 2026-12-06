@@ -1,4 +1,4 @@
-import type { TenantPlacement } from './model/tenant-placement.js';
+import type { TenantPlacement } from './model/tenant-placement.ts';
 
 /** Request to place a new tenant. */
 export interface PlacementRequest {

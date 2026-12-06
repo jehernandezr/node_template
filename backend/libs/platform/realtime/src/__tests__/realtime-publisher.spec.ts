@@ -1,12 +1,12 @@
 import { SystemClock } from '@platform/kernel';
 import { SilentLogger } from '@platform/messaging/test-utils';
-import { InMemoryPresenceTracker } from '../presence/in-memory-presence-tracker.js';
-import { RealtimePublisher } from '../realtime-publisher.js';
-import { InMemoryRealtimeStream } from '../stream/in-memory-realtime-stream.js';
+import { InMemoryPresenceTracker } from '../presence/in-memory-presence-tracker.ts';
+import { RealtimePublisher } from '../realtime-publisher.ts';
+import { InMemoryRealtimeStream } from '../stream/in-memory-realtime-stream.ts';
 import {
   UnavailablePresenceTracker,
   UnavailableRealtimeStream,
-} from './utils/index.js';
+} from './utils/index.ts';
 
 describe('RealtimePublisher', () => {
   it('appends the frame to the user stream', async () => {

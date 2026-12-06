@@ -3,9 +3,9 @@ import type { INestApplication } from '@nestjs/common';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { AppConfig } from '@platform/config';
 import { InternalHeader } from '@platform/internal-api';
-import { ClientAddress } from '../client-address.js';
-import { HttpConfig } from '../http.config.js';
-import { SecurityHeaders } from '../security-headers.js';
+import { ClientAddress } from '../client-address.ts';
+import { HttpConfig } from '../http.config.ts';
+import { SecurityHeaders } from '../security-headers.ts';
 
 /** The part of the Express application whose `request` prototype every request inherits from. */
 interface ExpressInstance {

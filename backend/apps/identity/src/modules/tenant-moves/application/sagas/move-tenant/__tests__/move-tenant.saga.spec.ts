@@ -12,8 +12,8 @@ import {
   SagaEngineKit,
 } from '@platform/saga/test-utils';
 import { TenantMoveErrorCode } from '@platform/tenant-move';
-import { RecordingParticipants } from '../../../../../../__tests__/utils/index.js';
-import { MoveTenantSaga, type MoveTenantState } from '../move-tenant.saga.js';
+import { RecordingParticipants } from '../../../../../../__tests__/utils/index.ts';
+import { MoveTenantSaga, type MoveTenantState } from '../move-tenant.saga.ts';
 
 const LEASE_EXPIRED_MS = 30_001;
 const SAGA_ID = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f11';

@@ -1,11 +1,11 @@
 import type { ConfigEnv } from '@platform/config';
 import type { SchedulingMode } from '@platform/scheduling';
-import type { HttpApplicationConfigurer } from '../../nest/bootstrap/http-application-configurer.js';
-import type { TerminationTarget } from '../../nest/bootstrap/termination-target.js';
-import type { ServiceDefinition } from '../../service-definition.js';
-import type { IdentityStub } from './identity-stub.js';
-import type { ServiceTestServers } from './service-test-servers.js';
-import type { TestServer } from './test-server.js';
+import type { HttpApplicationConfigurer } from '../../nest/bootstrap/http-application-configurer.ts';
+import type { TerminationTarget } from '../../nest/bootstrap/termination-target.ts';
+import type { ServiceDefinition } from '../../service-definition.ts';
+import type { IdentityStub } from './identity-stub.ts';
+import type { ServiceTestServers } from './service-test-servers.ts';
+import type { TestServer } from './test-server.ts';
 
 /** What a service's test app is made of. */
 export interface ServiceTestAppOptions {

@@ -20,8 +20,8 @@ import { ContainerRuntime } from '@platform/kernel/test-utils';
 import { DispatchOutcome, MessageDispatcher } from '@platform/messaging';
 import { EnvelopeBuilder } from '@platform/messaging/test-utils';
 import type { HttpTestClient } from '@platform/http/test-utils';
-import { IdentityEmailTemplate } from '../shared/enums/identity-email-template.enum.js';
-import { TenantAccessSetup } from '../modules/access/application/tenant-access-setup.js';
+import { IdentityEmailTemplate } from '../shared/enums/identity-email-template.enum.ts';
+import { TenantAccessSetup } from '../modules/access/application/tenant-access-setup.ts';
 import {
   AccessTokenClaimsReader,
   DeviceKey,
@@ -31,7 +31,7 @@ import {
   SoftwareAuthenticator,
   TestIds,
   type SessionTokensBody,
-} from './utils/index.js';
+} from './utils/index.ts';
 
 const runtime = new ContainerRuntime(process.env);
 

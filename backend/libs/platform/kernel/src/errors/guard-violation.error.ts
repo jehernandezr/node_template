@@ -1,6 +1,6 @@
-import { FailureKind } from './failure-kind.js';
-import { KernelErrorCode } from './kernel-error-code.enum.js';
-import { PlatformError } from './platform-error.js';
+import { FailureKind } from './failure-kind.ts';
+import { KernelErrorCode } from './kernel-error-code.enum.ts';
+import { PlatformError } from './platform-error.ts';
 
 /**
  * An argument does not meet the expected range or type. It is the default failure

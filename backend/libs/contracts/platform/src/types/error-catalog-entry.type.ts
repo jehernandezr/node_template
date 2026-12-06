@@ -1,5 +1,5 @@
-import type { ErrorAudience } from '../enums/error-audience.enum.js';
-import type { ProblemDetailKey } from '../enums/problem-detail-key.enum.js';
+import type { ErrorAudience } from '../enums/error-audience.enum.ts';
+import type { ProblemDetailKey } from '../enums/problem-detail-key.enum.ts';
 
 /**
  * Error catalog entry: HTTP status, whether the client can retry,

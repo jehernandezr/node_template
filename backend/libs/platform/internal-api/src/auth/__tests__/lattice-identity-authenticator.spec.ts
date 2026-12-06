@@ -1,7 +1,7 @@
-import { InternalApiErrorCode } from '../../errors/internal-api-error-code.enum.js';
-import { InternalHeader } from '../../transport/internal-header.enum.js';
-import { LatticeIdentityAuthenticator } from '../lattice-identity-authenticator.js';
-import type { SignableRequest } from '../signable-request.js';
+import { InternalApiErrorCode } from '../../errors/internal-api-error-code.enum.ts';
+import { InternalHeader } from '../../transport/internal-header.enum.ts';
+import { LatticeIdentityAuthenticator } from '../lattice-identity-authenticator.ts';
+import type { SignableRequest } from '../signable-request.ts';
 
 const ACCOUNT = '123456789012';
 

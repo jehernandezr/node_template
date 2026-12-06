@@ -5,13 +5,13 @@ import {
   type Type,
 } from '@nestjs/common';
 import { DiscoveryService, MetadataScanner, Reflector } from '@nestjs/core';
-import { ErrorCatalogRegistry } from '../error-catalog-registry.js';
-import { HttpRouteRegistry } from '../http-route-registry.js';
-import type { HttpModuleOptions } from './http-module-options.js';
-import { HTTP_OPTIONS } from './http.tokens.js';
-import type { EndpointMetadata } from './endpoint-metadata.js';
-import { HttpMetadataKey } from './http-metadata-key.enum.js';
-import type { ResourceMetadata } from './resource-metadata.js';
+import { ErrorCatalogRegistry } from '../error-catalog-registry.ts';
+import { HttpRouteRegistry } from '../http-route-registry.ts';
+import type { HttpModuleOptions } from './http-module-options.ts';
+import { HTTP_OPTIONS } from './http.tokens.ts';
+import type { EndpointMetadata } from './endpoint-metadata.ts';
+import { HttpMetadataKey } from './http-metadata-key.enum.ts';
+import type { ResourceMetadata } from './resource-metadata.ts';
 
 /**
  * Registers each handler with `@Endpoint` in the route registry and checks, at startup, that the

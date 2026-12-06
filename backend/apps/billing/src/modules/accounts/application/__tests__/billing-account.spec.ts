@@ -1,8 +1,8 @@
 import { BillingErrorCode, SubscriptionStatus } from '@contracts/billing';
-import { InvoicesFacade } from '../../../invoices/index.js';
-import { SubscriptionsHarness } from '../../../../__tests__/utils/subscriptions-harness.js';
-import { CloseBillingAccountUseCase } from '../close-billing-account.use-case.js';
-import { OpenBillingAccountUseCase } from '../open-billing-account.use-case.js';
+import { InvoicesFacade } from '../../../invoices/index.ts';
+import { SubscriptionsHarness } from '../../../../__tests__/utils/subscriptions-harness.ts';
+import { CloseBillingAccountUseCase } from '../close-billing-account.use-case.ts';
+import { OpenBillingAccountUseCase } from '../open-billing-account.use-case.ts';
 
 const TENANT = SubscriptionsHarness.TENANT;
 

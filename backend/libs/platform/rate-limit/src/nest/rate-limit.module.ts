@@ -2,8 +2,8 @@ import { Module, type DynamicModule } from '@nestjs/common';
 import type {
   RateLimitModuleExtras,
   RateLimitModuleOptions,
-} from './rate-limit-module-options.js';
-import { RateLimitConfigurableModule } from './rate-limit.module-definition.js';
+} from './rate-limit-module-options.ts';
+import { RateLimitConfigurableModule } from './rate-limit.module-definition.ts';
 
 /** Rate limit module: the limiter, the guard and the key resolver. */
 @Module({})

@@ -6,9 +6,9 @@ import {
   DeployedServiceHost,
   PlainDataStores,
 } from '@platform/service/test-utils';
-import { PaymentProviderKind } from '../shared/enums/payment-provider-kind.enum.js';
-import { billingConfigSchema } from '../billing.config.js';
-import { billingService } from '../billing.service.js';
+import { PaymentProviderKind } from '../shared/enums/payment-provider-kind.enum.ts';
+import { billingConfigSchema } from '../billing.config.ts';
+import { billingService } from '../billing.service.ts';
 
 const deployed = (environment: DeployEnvironment): ConfigEnv =>
   DeployedServiceEnvironment.of('billing', environment, {});

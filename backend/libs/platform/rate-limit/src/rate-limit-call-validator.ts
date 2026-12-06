@@ -1,7 +1,7 @@
 import { InvalidArgumentError } from '@platform/primitives';
-import { RateLimitArgumentGuard } from './errors/rate-limit-argument-guard.js';
-import { RateLimitLimits } from './rate-limit-limits.js';
-import { RateLimitRule } from './rate-limit-rule.js';
+import { RateLimitArgumentGuard } from './errors/rate-limit-argument-guard.ts';
+import { RateLimitLimits } from './rate-limit-limits.ts';
+import { RateLimitRule } from './rate-limit-rule.ts';
 
 /** Validates a call to a `RateLimiter` before counting anything. */
 export class RateLimitCallValidator {

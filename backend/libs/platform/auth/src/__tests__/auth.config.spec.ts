@@ -1,4 +1,4 @@
-import { authConfigSchema } from '../auth.config.js';
+import { authConfigSchema } from '../auth.config.ts';
 
 describe('authConfigSchema', () => {
   it.each([

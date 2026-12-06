@@ -1,7 +1,7 @@
-import { ShardingError } from './errors/sharding-error.js';
-import { ShardingErrorCode } from './errors/sharding-error-code.enum.js';
-import type { ShardingStrategy } from './sharding-strategy.js';
-import { ShardStrategy } from './model/shard-strategy.enum.js';
+import { ShardingError } from './errors/sharding-error.ts';
+import { ShardingErrorCode } from './errors/sharding-error-code.enum.ts';
+import type { ShardingStrategy } from './sharding-strategy.ts';
+import { ShardStrategy } from './model/shard-strategy.enum.ts';
 
 /** Upper bound (inclusive) of a key range and the shard that serves it. */
 export interface RangeBoundary {

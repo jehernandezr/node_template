@@ -1,12 +1,12 @@
 import { PrimitivesGuard } from '@platform/primitives';
-import type { DegradingRateLimiterOptions } from './degrading-rate-limiter-options.js';
-import type { RateLimitDegradationReporter } from './rate-limit-degradation-reporter.js';
-import type { RateLimitDegradedListener } from './rate-limit-degraded-listener.js';
-import { RateLimitOperation } from './rate-limit-operation.enum.js';
-import type { RateLimitResult } from './rate-limit-result.js';
-import type { RateLimitRule } from './rate-limit-rule.js';
-import { RateLimitCallValidator } from './rate-limit-call-validator.js';
-import { RateLimiter } from './rate-limiter.js';
+import type { DegradingRateLimiterOptions } from './degrading-rate-limiter-options.ts';
+import type { RateLimitDegradationReporter } from './rate-limit-degradation-reporter.ts';
+import type { RateLimitDegradedListener } from './rate-limit-degraded-listener.ts';
+import { RateLimitOperation } from './rate-limit-operation.enum.ts';
+import type { RateLimitResult } from './rate-limit-result.ts';
+import type { RateLimitRule } from './rate-limit-rule.ts';
+import { RateLimitCallValidator } from './rate-limit-call-validator.ts';
+import { RateLimiter } from './rate-limiter.ts';
 
 /**
  * {@link RateLimiter} that uses the shared limiter and, if it fails, a

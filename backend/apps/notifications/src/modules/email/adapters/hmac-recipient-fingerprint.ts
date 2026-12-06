@@ -1,7 +1,7 @@
 import { createHmac } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
-import { NotificationsSettings } from '../../../notifications.settings.js';
-import { RecipientFingerprint } from '../ports/recipient-fingerprint.js';
+import { NotificationsSettings } from '../../../notifications.settings.ts';
+import { RecipientFingerprint } from '../ports/recipient-fingerprint.ts';
 
 /** HMAC-SHA256 of the normalized address with the service's pepper, in hexadecimal. */
 @Injectable()

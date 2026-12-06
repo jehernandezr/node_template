@@ -6,9 +6,9 @@ import {
 import type { InternalClient } from '@platform/internal-api';
 import type { Clock, IdGenerator } from '@platform/kernel';
 import { CallOutcomeKind } from '@platform/primitives';
-import { BillingUnavailableError } from './billing-unavailable.error.js';
-import type { QuotaCheck } from './quota-check.js';
-import { QuotaChecker } from './quota-checker.js';
+import { BillingUnavailableError } from './billing-unavailable.error.ts';
+import type { QuotaCheck } from './quota-check.ts';
+import { QuotaChecker } from './quota-checker.ts';
 
 interface CachedUsage {
   readonly limit: number;

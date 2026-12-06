@@ -1,1 +1,1 @@
-export * from './billing.routes.js';
+export * from './billing.routes.ts';

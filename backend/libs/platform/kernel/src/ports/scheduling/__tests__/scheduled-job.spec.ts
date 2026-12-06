@@ -1,6 +1,6 @@
-import { JobScheduleKind } from '../job-schedule.js';
-import type { JobSchedule } from '../job-schedule.js';
-import { ScheduledJob } from '../scheduled-job.js';
+import { JobScheduleKind } from '../job-schedule.ts';
+import type { JobSchedule } from '../job-schedule.ts';
+import { ScheduledJob } from '../scheduled-job.ts';
 
 class SampleJob extends ScheduledJob {
   readonly name = 'sample';

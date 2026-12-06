@@ -1,5 +1,5 @@
 import { Currency, PlanPeriodicity, UsageMetric } from '@contracts/billing';
-import { Plan, type PlanState } from '../plan.js';
+import { Plan, type PlanState } from '../plan.ts';
 
 const plan = (state: Partial<PlanState> = {}): Plan =>
   Plan.of({

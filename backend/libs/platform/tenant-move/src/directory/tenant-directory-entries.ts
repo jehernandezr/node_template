@@ -13,10 +13,10 @@ import {
   type ShardRouter,
   type TenantPlacement,
 } from '@platform/sharding';
-import { TenantMoveErrorCode } from '../errors/tenant-move-error-code.enum.js';
-import { TenantMoveError } from '../errors/tenant-move.error.js';
-import type { TenantDataPresence } from './tenant-data-presence.js';
-import type { TenantShardGroups } from './tenant-shard-groups.js';
+import { TenantMoveErrorCode } from '../errors/tenant-move-error-code.enum.ts';
+import { TenantMoveError } from '../errors/tenant-move.error.ts';
+import type { TenantDataPresence } from './tenant-data-presence.ts';
+import type { TenantShardGroups } from './tenant-shard-groups.ts';
 
 /**
  * A tenant row in the shard directory of a service that follows the placement identity chose. `place`

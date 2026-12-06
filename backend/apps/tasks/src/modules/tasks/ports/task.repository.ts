@@ -1,7 +1,7 @@
 import type { UserRef } from '@contracts/platform';
-import type { TaskChangesRequest } from '../domain/task-changes-request.js';
-import type { TaskPageRequest } from '../domain/task-page-request.js';
-import type { Task } from '../domain/task.js';
+import type { TaskChangesRequest } from '../domain/task-changes-request.ts';
+import type { TaskPageRequest } from '../domain/task-page-request.ts';
+import type { Task } from '../domain/task.ts';
 
 /** Tasks of the tenant of the request context. */
 export abstract class TaskRepository {

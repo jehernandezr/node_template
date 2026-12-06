@@ -1,13 +1,13 @@
 import { PolicyName } from '@platform/resilience';
-import type { CachePort } from './cache-port.js';
-import { CallerWait } from './caller-wait.js';
-import { FlightOutcomeKind } from './flight-outcome-kind.enum.js';
-import type { CallerWaitOptions } from './caller-wait-options.js';
-import type { CacheErrorReporter } from './cache-error-reporter.js';
-import { CacheCorruptEntryError } from './errors/cache-corrupt-entry.error.js';
-import { CacheValueTooLargeError } from './errors/cache-value-too-large.error.js';
-import { SingleFlight } from './single-flight.js';
-import { TtlJitter } from './ttl-jitter.js';
+import type { CachePort } from './cache-port.ts';
+import { CallerWait } from './caller-wait.ts';
+import { FlightOutcomeKind } from './flight-outcome-kind.enum.ts';
+import type { CallerWaitOptions } from './caller-wait-options.ts';
+import type { CacheErrorReporter } from './cache-error-reporter.ts';
+import { CacheCorruptEntryError } from './errors/cache-corrupt-entry.error.ts';
+import { CacheValueTooLargeError } from './errors/cache-value-too-large.error.ts';
+import { SingleFlight } from './single-flight.ts';
+import { TtlJitter } from './ttl-jitter.ts';
 import type {
   CacheAsideCollaborators,
   CacheAsideOptions,
@@ -15,8 +15,8 @@ import type {
   CacheResilience,
   CacheTransactions,
   GetOrLoadOptions,
-} from './cache-aside-options.js';
-import type { VersionedKeyspace } from './versioned-keyspace.js';
+} from './cache-aside-options.ts';
+import type { VersionedKeyspace } from './versioned-keyspace.ts';
 
 /** What the leader of a shared flight delivers: the raw text or the already loaded value. */
 type FlightOutcome<T> =

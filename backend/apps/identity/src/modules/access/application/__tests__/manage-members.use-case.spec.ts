@@ -8,22 +8,22 @@ import { InMemoryAuthState } from '@platform/auth/test-utils';
 import { FlagEvaluator, InMemoryFlagStore } from '@platform/flags';
 import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { InMemoryTransactionManager } from '@platform/messaging/test-utils';
-import { RecordingMessageBus } from '../../../../__tests__/utils/index.js';
+import { RecordingMessageBus } from '../../../../__tests__/utils/index.ts';
 import {
   InMemoryTenantsFacade,
   PlanEntitlementsProvider,
-} from '../../../tenants/__tests__/utils/index.js';
+} from '../../../tenants/__tests__/utils/index.ts';
 import {
   InMemoryTenantAccessRepository,
   InMemoryUserAccessRepository,
-} from '../../__tests__/utils/index.js';
-import { SystemRolePermissions } from '../../../../shared/constants/system-roles.constants.js';
-import { AccessResolver } from '../access-resolver.js';
-import { AccessVersionPublisher } from '../access-version-publisher.js';
-import { ActorPermissions } from '../actor-permissions.js';
-import { GrantCeiling } from '../grant-ceiling.js';
-import { ManageMembersUseCase } from '../manage-members.use-case.js';
-import { TenantAccessSetup } from '../tenant-access-setup.js';
+} from '../../__tests__/utils/index.ts';
+import { SystemRolePermissions } from '../../../../shared/constants/system-roles.constants.ts';
+import { AccessResolver } from '../access-resolver.ts';
+import { AccessVersionPublisher } from '../access-version-publisher.ts';
+import { ActorPermissions } from '../actor-permissions.ts';
+import { GrantCeiling } from '../grant-ceiling.ts';
+import { ManageMembersUseCase } from '../manage-members.use-case.ts';
+import { TenantAccessSetup } from '../tenant-access-setup.ts';
 
 const TENANT = '01930000-0000-7000-8000-0000000000aa';
 const ANA = { userId: 'user-ana', homeTenantId: TENANT };

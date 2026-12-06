@@ -1,5 +1,5 @@
 import { FailureKind } from '@platform/kernel';
-import type { FailureRule } from './failure-rule.js';
+import type { FailureRule } from './failure-rule.ts';
 
 /** Properties of an error that the classifier knows how to read. */
 interface ErrorLike {

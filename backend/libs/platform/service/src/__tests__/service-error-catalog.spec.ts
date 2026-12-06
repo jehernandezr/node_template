@@ -1,7 +1,7 @@
-import { InvalidServiceDefinitionError } from '../errors/invalid-service-definition.error.js';
-import { serviceErrorCatalog } from '../errors/service-error-catalog.js';
-import { ServiceErrorCode } from '../errors/service-error-code.enum.js';
-import { ServiceShutdownTimeoutError } from '../errors/service-shutdown-timeout.error.js';
+import { InvalidServiceDefinitionError } from '../errors/invalid-service-definition.error.ts';
+import { serviceErrorCatalog } from '../errors/service-error-catalog.ts';
+import { ServiceErrorCode } from '../errors/service-error-code.enum.ts';
+import { ServiceShutdownTimeoutError } from '../errors/service-shutdown-timeout.error.ts';
 
 describe('serviceErrorCatalog', () => {
   it.each(Object.values(ServiceErrorCode))('has an entry for %s', (code) => {

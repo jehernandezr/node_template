@@ -1,5 +1,5 @@
 import type { ServiceContract } from '@contracts/platform';
-import { ExportError } from './export-error.js';
+import { ExportError } from './export-error.ts';
 
 /**
  * Checks that identifiers that travel between services are not repeated

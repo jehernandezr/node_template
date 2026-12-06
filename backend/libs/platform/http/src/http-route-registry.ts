@@ -1,5 +1,5 @@
 import { AccessKind, type ServiceContract } from '@contracts/platform';
-import type { RegisteredEndpoint } from './registered-endpoint.js';
+import type { RegisteredEndpoint } from './registered-endpoint.ts';
 
 /** Routes served by a handler, indexed by method and path and by contract id. */
 export class HttpRouteRegistry {

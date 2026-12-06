@@ -1,5 +1,5 @@
 import { MigrationPhase } from '@platform/persistence';
-import { MigrationSourceScanner } from '../migration-source-scanner.js';
+import { MigrationSourceScanner } from '../migration-source-scanner.ts';
 
 describe('MigrationSourceScanner', () => {
   const scanner = new MigrationSourceScanner();

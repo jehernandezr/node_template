@@ -1,3 +1,3 @@
-export * from './reports-test-app.js';
-export * from './peer-history-stub.js';
-export { reportsService } from '../../reports.service.js';
+export * from './reports-test-app.ts';
+export * from './peer-history-stub.ts';
+export { reportsService } from '../../reports.service.ts';

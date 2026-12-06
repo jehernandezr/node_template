@@ -4,7 +4,7 @@ import {
   type PasswordResetRequest,
 } from '@contracts/identity';
 import { Subscribe } from '@platform/messaging/nest';
-import { SendPasswordResetUseCase } from '../application/send-password-reset.use-case.js';
+import { SendPasswordResetUseCase } from '../application/send-password-reset.use-case.ts';
 
 /**
  * Queue `identity-password-resets`: the password reset requests identity sends to itself. A redelivery may send

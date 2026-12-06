@@ -1,5 +1,5 @@
 import { type Clock, SystemClock, TransactionManager } from '@platform/kernel';
-import type { MessageEnvelope } from '../../envelope/message-envelope.js';
+import type { MessageEnvelope } from '../../envelope/message-envelope.ts';
 import {
   type ClaimOutboxRequest,
   type OutboxAppend,
@@ -7,9 +7,9 @@ import {
   type PurgeOutboxOptions,
   type OutboxRecord,
   OutboxStatus,
-} from '../../outbox/outbox.js';
-import { type OutboxStore } from '../../outbox/outbox-store.js';
-import { type OutboxWriter } from '../../outbox/outbox-writer.js';
+} from '../../outbox/outbox.ts';
+import { type OutboxStore } from '../../outbox/outbox-store.ts';
+import { type OutboxWriter } from '../../outbox/outbox-writer.ts';
 
 /** Options of {@link InMemoryOutboxStore.add}. */
 export interface AddOutboxOptions {

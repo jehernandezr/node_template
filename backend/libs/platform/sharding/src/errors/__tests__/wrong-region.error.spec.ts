@@ -1,6 +1,6 @@
-import { ShardingError } from '../sharding-error.js';
-import { ShardingErrorCode } from '../sharding-error-code.enum.js';
-import { WrongRegionError } from '../wrong-region.error.js';
+import { ShardingError } from '../sharding-error.ts';
+import { ShardingErrorCode } from '../sharding-error-code.enum.ts';
+import { WrongRegionError } from '../wrong-region.error.ts';
 
 describe('WrongRegionError', () => {
   describe('when created for a region', () => {

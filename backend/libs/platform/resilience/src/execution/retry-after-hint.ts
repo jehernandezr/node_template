@@ -1,6 +1,6 @@
 import type { Clock } from '@platform/kernel';
 import { FailureClassifier, RetryAfterParser } from '@platform/primitives';
-import { RetryAfterHeader } from './retry-after-header.enum.js';
+import { RetryAfterHeader } from './retry-after-header.enum.ts';
 
 /**
  * Reads the wait that the server suggests in an error: a numeric `retryAfterMs`

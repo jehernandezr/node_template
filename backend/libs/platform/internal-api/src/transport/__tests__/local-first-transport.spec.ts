@@ -1,7 +1,7 @@
 import { CallOutcome, type CallOutcome as Outcome } from '@platform/primitives';
-import type { CallMeta } from '../call-meta.js';
-import { LocalFirstTransport } from '../local-first-transport.js';
-import { Transport } from '../transport.js';
+import type { CallMeta } from '../call-meta.ts';
+import { LocalFirstTransport } from '../local-first-transport.ts';
+import { Transport } from '../transport.ts';
 
 /** Transport that responds with its name, to see which way each call went out. */
 class NamedTransport extends Transport {

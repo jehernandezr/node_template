@@ -1,5 +1,5 @@
 import { defineErrorCatalog, ErrorSpecs } from '@contracts/platform';
-import { CriteriaErrorCode } from './criteria-error-code.enum.js';
+import { CriteriaErrorCode } from './criteria-error-code.enum.ts';
 
 /**
  * Catalog of the `@platform/criteria` codes. Repeats the HTTP status and audience the central catalog

@@ -3,10 +3,10 @@ import type {
   CallMetadata,
   CallResolver,
 } from '@platform/internal-api';
-import type { CompiledSaga } from './compiled-saga.js';
-import type { CompiledStep } from './compiled-step.js';
-import type { SagaDefinitionIssue } from './saga-definition-issue.js';
-import { SagaDefinitionIssueCode } from './saga-definition-issue-code.enum.js';
+import type { CompiledSaga } from './compiled-saga.ts';
+import type { CompiledStep } from './compiled-step.ts';
+import type { SagaDefinitionIssue } from './saga-definition-issue.ts';
+import { SagaDefinitionIssueCode } from './saga-definition-issue-code.enum.ts';
 
 /**
  * Checks the compiled sagas against the contracts:

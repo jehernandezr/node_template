@@ -5,13 +5,13 @@ import {
   type FinalOutcome,
 } from '@platform/primitives';
 import { ClaimState, type ClaimResult } from '@platform/kernel';
-import { CompensationKey } from '../contract/compensation-key.js';
-import { InternalApiReason } from '../contract/internal-api-reason.enum.js';
-import { InternalApiErrorCode } from '../errors/internal-api-error-code.enum.js';
-import type { ClaimedCall } from './claimed-call.js';
-import { GateDecisionKind, type GateDecision } from './gate-decision.js';
-import type { IdempotencyGateOptions } from './idempotency-gate-options.js';
-import type { ProcessedCallStore } from './processed-call-store.js';
+import { CompensationKey } from '../contract/compensation-key.ts';
+import { InternalApiReason } from '../contract/internal-api-reason.enum.ts';
+import { InternalApiErrorCode } from '../errors/internal-api-error-code.enum.ts';
+import type { ClaimedCall } from './claimed-call.ts';
+import { GateDecisionKind, type GateDecision } from './gate-decision.ts';
+import type { IdempotencyGateOptions } from './idempotency-gate-options.ts';
+import type { ProcessedCallStore } from './processed-call-store.ts';
 
 /** Claim, complete and release of the idempotency key of a call on top of the `ProcessedCallStore`. */
 export class IdempotencyGate {

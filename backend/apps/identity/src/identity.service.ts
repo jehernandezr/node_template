@@ -8,26 +8,26 @@ import {
   SignedInternalHttp,
   type ServiceDefinition,
 } from '@platform/service';
-import { IdentityServiceModule } from './identity-service.module.js';
-import { IDENTITY_CALLEES } from './shared/constants/identity-callees.constants.js';
+import { IdentityServiceModule } from './identity-service.module.ts';
+import { IDENTITY_CALLEES } from './shared/constants/identity-callees.constants.ts';
 import {
   identityConfigSchema,
   type IdentityConfig,
-} from './identity.config.js';
-import { AccessModule } from './modules/access/access.module.js';
-import { ApiKeysModule } from './modules/api-keys/api-keys.module.js';
-import { AuthenticationModule } from './modules/authentication/authentication.module.js';
-import { DevicesModule } from './modules/devices/devices.module.js';
-import { InvitationsModule } from './modules/invitations/invitations.module.js';
-import { MfaModule } from './modules/mfa/mfa.module.js';
-import { PasskeysModule } from './modules/passkeys/passkeys.module.js';
-import { PasswordsModule } from './modules/passwords/passwords.module.js';
-import { SagasModule } from './modules/sagas/sagas.module.js';
-import { SessionsModule } from './modules/sessions/sessions.module.js';
-import { TenantMovesModule } from './modules/tenant-moves/tenant-moves.module.js';
-import { TenantsModule } from './modules/tenants/tenants.module.js';
-import { UsersModule } from './modules/users/users.module.js';
-import { IDENTITY_ERROR_CATALOGS } from './shared/constants/identity-error-catalogs.constants.js';
+} from './identity.config.ts';
+import { AccessModule } from './modules/access/access.module.ts';
+import { ApiKeysModule } from './modules/api-keys/api-keys.module.ts';
+import { AuthenticationModule } from './modules/authentication/authentication.module.ts';
+import { DevicesModule } from './modules/devices/devices.module.ts';
+import { InvitationsModule } from './modules/invitations/invitations.module.ts';
+import { MfaModule } from './modules/mfa/mfa.module.ts';
+import { PasskeysModule } from './modules/passkeys/passkeys.module.ts';
+import { PasswordsModule } from './modules/passwords/passwords.module.ts';
+import { SagasModule } from './modules/sagas/sagas.module.ts';
+import { SessionsModule } from './modules/sessions/sessions.module.ts';
+import { TenantMovesModule } from './modules/tenant-moves/tenant-moves.module.ts';
+import { TenantsModule } from './modules/tenants/tenants.module.ts';
+import { UsersModule } from './modules/users/users.module.ts';
+import { IDENTITY_ERROR_CATALOGS } from './shared/constants/identity-error-catalogs.constants.ts';
 // generated:modules:imports
 
 /** Identity definition consumed by `ServiceBootstrap`, `ServiceMigrator` and the tests. */

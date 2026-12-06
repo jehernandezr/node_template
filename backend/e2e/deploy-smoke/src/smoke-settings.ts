@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { MailboxKind } from './mailbox-kind.enum.js';
+import { MailboxKind } from './mailbox-kind.enum.ts';
 
 /**
  * Where the run reads its emails: Mailpit locally, the SQS queue an SES receipt rule feeds in AWS, or the emails

@@ -1,5 +1,5 @@
 import { PlatformError } from '@platform/kernel';
-import { ServiceErrorCode } from './service-error-code.enum.js';
+import { ServiceErrorCode } from './service-error-code.enum.ts';
 
 /** The service shutdown exceeded the grace period. */
 export class ServiceShutdownTimeoutError extends PlatformError {

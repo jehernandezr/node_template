@@ -1,5 +1,5 @@
-import { NonJsonValueError } from '../../errors/non-json-value.error.js';
-import { CanonicalJson } from '../canonical-json.js';
+import { NonJsonValueError } from '../../errors/non-json-value.error.ts';
+import { CanonicalJson } from '../canonical-json.ts';
 
 describe('CanonicalJson', () => {
   it('sorts keys at every level and drops undefined properties', () => {

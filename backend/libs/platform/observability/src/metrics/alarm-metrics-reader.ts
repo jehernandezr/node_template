@@ -4,10 +4,10 @@ import {
   type ConfigEnv,
 } from '@platform/config';
 import type { Clock } from '@platform/kernel';
-import { telemetryConfigSchema } from '../config/telemetry.config.js';
-import type { AlarmMetricsPort } from './alarm-metrics.port.js';
-import { EmbeddedAlarmMetrics } from './embedded-alarm-metrics.js';
-import { NoopAlarmMetrics } from './noop-alarm-metrics.js';
+import { telemetryConfigSchema } from '../config/telemetry.config.ts';
+import type { AlarmMetricsPort } from './alarm-metrics.port.ts';
+import { EmbeddedAlarmMetrics } from './embedded-alarm-metrics.ts';
+import { NoopAlarmMetrics } from './noop-alarm-metrics.ts';
 
 /** Builds the alarm counters of a service from `ALARM_METRICS_ENABLED` and `SERVICE_NAME`. */
 export class AlarmMetricsReader {

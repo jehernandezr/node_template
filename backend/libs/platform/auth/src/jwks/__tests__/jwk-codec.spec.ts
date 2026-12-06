@@ -1,6 +1,6 @@
 import { generateKeyPairSync } from 'node:crypto';
-import { AuthErrorCode } from '../../errors/auth-error-code.enum.js';
-import { JwkCodec } from '../jwk-codec.js';
+import { AuthErrorCode } from '../../errors/auth-error-code.enum.ts';
+import { JwkCodec } from '../jwk-codec.ts';
 
 const ec = generateKeyPairSync('ec', { namedCurve: 'P-256' });
 const validJwk = {

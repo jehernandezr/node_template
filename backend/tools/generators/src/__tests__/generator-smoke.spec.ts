@@ -1,9 +1,9 @@
-import { GeneratorSmoke } from '../generator-smoke.js';
+import { GeneratorSmoke } from '../generator-smoke.ts';
 import {
   InMemoryFileSystem,
   InMemoryWorkspaceCopier,
   RecordingCommandRunner,
-} from './utils/index.js';
+} from './utils/index.ts';
 
 const COPY = InMemoryWorkspaceCopier.ROOT;
 

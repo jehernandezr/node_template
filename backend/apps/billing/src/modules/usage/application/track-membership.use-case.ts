@@ -4,7 +4,7 @@ import {
   type MembershipChangedPayload,
 } from '@contracts/identity';
 import { TransactionManager } from '@platform/kernel';
-import { MemberRoster } from '../ports/member-roster.js';
+import { MemberRoster } from '../ports/member-roster.ts';
 
 /** Keeps the tenant's member list: today's count is the user usage (see `LocalUsageFacade`). */
 @Injectable()

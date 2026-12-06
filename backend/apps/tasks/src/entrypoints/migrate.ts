@@ -1,7 +1,7 @@
-import './instrumentation.js';
+import './instrumentation.ts';
 import { MigrationTarget } from '@platform/service';
 import { ServiceMigrator } from '@platform/service/nest';
-import { tasksService } from '../tasks.service.js';
+import { tasksService } from '../tasks.service.ts';
 
 const requested = process.argv[2] ?? MigrationTarget.All;
 const target = Object.values(MigrationTarget).find(

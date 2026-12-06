@@ -1,10 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import { IdentityErrorCode } from '@contracts/identity';
 import { ShardingError, ShardingErrorCode } from '@platform/sharding';
-import { IdentityError } from '../../../shared/errors/identity.error.js';
-import type { TenantSnapshot } from '../domain/tenant-snapshot.js';
-import { TenantRepository } from '../ports/tenant.repository.js';
-import { TenantSummaryView } from './tenant-summary-view.js';
+import { IdentityError } from '../../../shared/errors/identity.error.ts';
+import type { TenantSnapshot } from '../domain/tenant-snapshot.ts';
+import { TenantRepository } from '../ports/tenant.repository.ts';
+import { TenantSummaryView } from './tenant-summary-view.ts';
 
 /** Reads tenants from their shard. */
 @Injectable()

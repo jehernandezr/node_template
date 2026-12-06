@@ -13,9 +13,9 @@ import {
   IdentityTestApp,
   ShardedUsers,
   type SessionTokensBody,
-} from '../../../__tests__/utils/index.js';
-import { RevokeSessionsUseCase } from '../application/revoke-sessions.use-case.js';
-import { SessionToken } from '../domain/session-token.js';
+} from '../../../__tests__/utils/index.ts';
+import { RevokeSessionsUseCase } from '../application/revoke-sessions.use-case.ts';
+import { SessionToken } from '../domain/session-token.ts';
 
 const runtime = new ContainerRuntime(process.env);
 

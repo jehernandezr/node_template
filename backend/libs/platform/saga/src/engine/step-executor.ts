@@ -1,23 +1,23 @@
 import type { Clock } from '@platform/kernel';
 import type { LoggerPort } from '@platform/observability';
-import type { CompiledSaga } from '../definition/compiled-saga.js';
-import type { CompiledStep } from '../definition/compiled-step.js';
-import { SagaError } from '../errors/saga-error.js';
-import { SagaErrorCode } from '../errors/saga-error-code.enum.js';
-import { ErrorDetail } from '../model/error-detail.js';
-import type { SagaInstance } from '../model/saga-instance.js';
-import { SagaPayload } from '../model/saga-payload.js';
-import { SagaStatus } from '../model/saga-status.enum.js';
-import { SagaEventKind } from '../model/saga-event-kind.enum.js';
-import { StepDirection } from '../model/step-direction.enum.js';
-import type { StepLog } from '../model/step-log.js';
-import { StepStatus } from '../model/step-status.enum.js';
+import type { CompiledSaga } from '../definition/compiled-saga.ts';
+import type { CompiledStep } from '../definition/compiled-step.ts';
+import { SagaError } from '../errors/saga-error.ts';
+import { SagaErrorCode } from '../errors/saga-error-code.enum.ts';
+import { ErrorDetail } from '../model/error-detail.ts';
+import type { SagaInstance } from '../model/saga-instance.ts';
+import { SagaPayload } from '../model/saga-payload.ts';
+import { SagaStatus } from '../model/saga-status.enum.ts';
+import { SagaEventKind } from '../model/saga-event-kind.enum.ts';
+import { StepDirection } from '../model/step-direction.enum.ts';
+import type { StepLog } from '../model/step-log.ts';
+import { StepStatus } from '../model/step-status.enum.ts';
 import { CallOutcomeKind } from '@platform/primitives';
-import type { SagaEventPublisher } from './saga-event-publisher.js';
-import type { SagaRun } from './saga-run.js';
-import type { SagaSettings } from './saga-settings.js';
-import type { StepCaller } from './step-caller.js';
-import { type StepAttempt, StepCallResult } from './step-attempt.js';
+import type { SagaEventPublisher } from './saga-event-publisher.ts';
+import type { SagaRun } from './saga-run.ts';
+import type { SagaSettings } from './saga-settings.ts';
+import type { StepCaller } from './step-caller.ts';
+import { type StepAttempt, StepCallResult } from './step-attempt.ts';
 
 /** Collaborators of `StepExecutor`. */
 export interface StepExecutorDeps {

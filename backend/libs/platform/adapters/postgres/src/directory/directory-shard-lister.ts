@@ -1,5 +1,5 @@
 import { ShardLister, type ShardLocation } from '@platform/persistence';
-import type { TypeOrmDirectoryStore } from '../stores/typeorm-directory-store.js';
+import type { TypeOrmDirectoryStore } from '../stores/typeorm-directory-store.ts';
 
 /** Lists the service's logical shards with their instance from the catalog directory. */
 export class DirectoryShardLister extends ShardLister {

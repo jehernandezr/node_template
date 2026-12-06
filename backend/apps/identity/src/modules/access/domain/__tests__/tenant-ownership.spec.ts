@@ -1,7 +1,7 @@
 import { IdentityErrorCode, TenantRole } from '@contracts/identity';
-import type { Group } from '../group.js';
-import type { Membership } from '../membership.js';
-import { TenantOwnership } from '../tenant-ownership.js';
+import type { Group } from '../group.ts';
+import type { Membership } from '../membership.ts';
+import { TenantOwnership } from '../tenant-ownership.ts';
 
 const OWNERS = 'group-owners';
 const MEMBERS = 'group-members';

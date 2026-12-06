@@ -1,6 +1,6 @@
-import { Subscribe } from '../subscribe.decorator.js';
-import { SubscribeMetadata } from '../subscribe-metadata.js';
-import { UserRegisteredV1 } from './utils/index.js';
+import { Subscribe } from '../subscribe.decorator.ts';
+import { SubscribeMetadata } from '../subscribe-metadata.ts';
+import { UserRegisteredV1 } from './utils/index.ts';
 
 class DecoratedConsumer {
   @Subscribe(UserRegisteredV1)

@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import type { InboundEmail, SesInboxQueue } from '@platform/adapters-aws';
-import { Mailbox, type MailMatcher, type MailMessage } from './mailbox.js';
+import { Mailbox, type MailMatcher, type MailMessage } from './mailbox.ts';
 
 /**
  * The mailbox of an AWS environment: an SES receipt rule for the smoke domain publishes each email to SNS, which

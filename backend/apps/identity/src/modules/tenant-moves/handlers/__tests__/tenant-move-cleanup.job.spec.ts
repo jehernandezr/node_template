@@ -18,13 +18,13 @@ import {
   TenantMoveErrorCode,
   tenantMoveConfigSchema,
 } from '@platform/tenant-move';
-import { RecordingLogger } from '../../../alerts/__tests__/utils/index.js';
-import { TenantMoveStatus } from '../../domain/tenant-move-status.enum.js';
-import { InMemoryTenantMoveLog } from '../../__tests__/utils/index.js';
-import { CleanUpTenantMovesUseCase } from '../../application/clean-up-tenant-moves.use-case.js';
-import { TenantMoveCleanupJob } from '../tenant-move-cleanup.job.js';
-import { TenantMoveParticipants } from '../../application/sagas/move-tenant/tenant-move-participants.js';
-import { TenantMoveOptions } from '../../application/tenant-move-options.js';
+import { RecordingLogger } from '../../../alerts/__tests__/utils/index.ts';
+import { TenantMoveStatus } from '../../domain/tenant-move-status.enum.ts';
+import { InMemoryTenantMoveLog } from '../../__tests__/utils/index.ts';
+import { CleanUpTenantMovesUseCase } from '../../application/clean-up-tenant-moves.use-case.ts';
+import { TenantMoveCleanupJob } from '../tenant-move-cleanup.job.ts';
+import { TenantMoveParticipants } from '../../application/sagas/move-tenant/tenant-move-participants.ts';
+import { TenantMoveOptions } from '../../application/tenant-move-options.ts';
 
 const NOW = new Date('2026-11-24T10:00:00.000Z');
 const OLD_MOVE = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f01';

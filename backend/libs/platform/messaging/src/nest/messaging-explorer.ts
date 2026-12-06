@@ -1,8 +1,8 @@
 import { Injectable, type OnApplicationBootstrap } from '@nestjs/common';
 import { DiscoveryService, MetadataScanner } from '@nestjs/core';
-import type { MessageEnvelope } from '../envelope/message-envelope.js';
-import { MessageDispatcher } from '../dispatch/message-dispatcher.js';
-import { SubscribeMetadata } from './subscribe-metadata.js';
+import type { MessageEnvelope } from '../envelope/message-envelope.ts';
+import { MessageDispatcher } from '../dispatch/message-dispatcher.ts';
+import { SubscribeMetadata } from './subscribe-metadata.ts';
 
 /**
  * Discovers the methods decorated with `@Subscribe` across all providers and

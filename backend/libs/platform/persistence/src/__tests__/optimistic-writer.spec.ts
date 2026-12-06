@@ -1,8 +1,8 @@
 import { PlatformErrorCode } from '@contracts/platform';
-import { OptimisticWriter } from '../optimistic-writer.js';
-import { ProbeEntity } from './utils/probe.entity.js';
-import { StubDataSource } from './utils/stub-data-source.js';
-import type { StubQueryRunner } from './utils/stub-query-runner.js';
+import { OptimisticWriter } from '../optimistic-writer.ts';
+import { ProbeEntity } from './utils/probe.entity.ts';
+import { StubDataSource } from './utils/stub-data-source.ts';
+import type { StubQueryRunner } from './utils/stub-query-runner.ts';
 
 /** A new `StubQueryRunner` from the test `DataSource`, with its manager. */
 async function newRunner(): Promise<StubQueryRunner> {

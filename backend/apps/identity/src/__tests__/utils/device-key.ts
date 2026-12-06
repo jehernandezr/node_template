@@ -5,7 +5,7 @@ import {
   type KeyObject,
 } from 'node:crypto';
 import type { DeviceSignatureFields } from '@contracts/identity';
-import { DeviceSignedMessage } from '../../modules/devices/domain/device-signed-message.js';
+import { DeviceSignedMessage } from '../../modules/devices/domain/device-signed-message.ts';
 
 /** P-256 key of a test device, like the one the app keeps in its secure enclave. */
 export class DeviceKey {

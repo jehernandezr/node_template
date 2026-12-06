@@ -6,9 +6,9 @@ import type {
 import type { UserRef } from '@contracts/platform';
 import { IdGenerator } from '@platform/kernel';
 import { RepositoryKit, UserShardRepository } from '@platform/persistence';
-import { NotificationPreferences } from '../domain/notification-preferences.js';
-import { PreferencesRepository } from '../ports/preferences.repository.js';
-import { NotificationPreferencesEntity } from './entities/notification-preferences.entity.js';
+import { NotificationPreferences } from '../domain/notification-preferences.ts';
+import { PreferencesRepository } from '../ports/preferences.repository.ts';
+import { NotificationPreferencesEntity } from './entities/notification-preferences.entity.ts';
 
 /** `PreferencesRepository` over `notification_preferences` in the user's shard. */
 @Injectable()

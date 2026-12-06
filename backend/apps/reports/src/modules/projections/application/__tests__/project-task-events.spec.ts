@@ -4,8 +4,8 @@ import {
   SilentLogger,
 } from '@platform/messaging/test-utils';
 import { TenantTestContext } from '@platform/persistence/test-utils';
-import { InMemoryTaskProjection } from '../../__tests__/utils/index.js';
-import { ProjectTaskEventsUseCase } from '../project-task-events.use-case.js';
+import { InMemoryTaskProjection } from '../../__tests__/utils/index.ts';
+import { ProjectTaskEventsUseCase } from '../project-task-events.use-case.ts';
 
 const TENANT = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a01';
 const OTHER = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a02';

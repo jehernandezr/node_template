@@ -1,5 +1,5 @@
-import { __nameCamel__Contract } from '../contract.js';
-import { __Name__Call } from '../enums/identifiers.enum.js';
+import { __nameCamel__Contract } from '../contract.ts';
+import { __Name__Call } from '../enums/identifiers.enum.ts';
 
 describe('__nameCamel__Contract', () => {
   it('declares every __Name__Call value exactly once', () => {

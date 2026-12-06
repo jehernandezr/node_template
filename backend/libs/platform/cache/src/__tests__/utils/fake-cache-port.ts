@@ -1,5 +1,5 @@
 import { FixedClock } from '@platform/kernel/test-utils';
-import { CachePort } from '../../cache-port.js';
+import { CachePort } from '../../cache-port.ts';
 
 interface Stored {
   readonly value: string;

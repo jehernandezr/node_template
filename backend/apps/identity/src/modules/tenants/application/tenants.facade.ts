@@ -1,4 +1,4 @@
-import type { TenantSnapshot } from '../domain/tenant-snapshot.js';
+import type { TenantSnapshot } from '../domain/tenant-snapshot.ts';
 
 /** Reads tenants, checks that one is active and relocates one for the other modules. */
 export abstract class TenantsFacade {

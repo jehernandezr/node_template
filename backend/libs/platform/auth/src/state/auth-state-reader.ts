@@ -1,7 +1,7 @@
-import type { AccessGrant } from '../access/access-grant.js';
-import type { ApiKeyPrincipal } from '../api-keys/api-key-principal.js';
-import type { Epoch } from './epoch.js';
-import type { PermissionVersion } from './permission-version.js';
+import type { AccessGrant } from '../access/access-grant.ts';
+import type { ApiKeyPrincipal } from '../api-keys/api-key-principal.ts';
+import type { Epoch } from './epoch.ts';
+import type { PermissionVersion } from './permission-version.ts';
 
 /**
  * Reads the shared `auth:*` state. It is the port services see;

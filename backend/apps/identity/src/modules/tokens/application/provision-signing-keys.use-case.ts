@@ -1,6 +1,6 @@
 import { type SecretInitialization, SecretInitializer } from '@platform/config';
 import type { UseCase } from '@platform/kernel';
-import { SigningKeySetGenerator } from '../ports/signing-key-set-generator.js';
+import { SigningKeySetGenerator } from '../ports/signing-key-set-generator.ts';
 
 /**
  * Fills the empty signing-key secret of a new environment with a fresh key set. A secret that already holds keys is

@@ -9,7 +9,7 @@ import {
 import { TasksEventsTopic, TaskUpdatedEvent } from '@contracts/tasks';
 import { BillingEventsTopic, InvoiceIssuedEvent } from '@contracts/billing';
 import { ReportsEventsTopic, RunCompletedEvent } from '@contracts/reports';
-import { NotificationsQueue } from '../enums/identifiers.enum.js';
+import { NotificationsQueue } from '../enums/identifiers.enum.ts';
 
 /**
  * Translates events from other services into notifications: security alerts,

@@ -9,13 +9,13 @@ import {
 } from '@contracts/identity';
 import type { UserActor } from '@platform/auth';
 import { Clock } from '@platform/kernel';
-import { IdentityError } from '../../../shared/errors/identity.error.js';
-import { PendingPurpose } from '../../../shared/enums/pending-purpose.enum.js';
-import type { ClientInfo } from '../../../shared/types/client-info.type.js';
-import { SessionsFacade } from '../../sessions/index.js';
-import { PendingAuthenticationStore } from '../ports/pending-authentication-store.js';
-import { ChallengeVerifier } from './challenge-verifier.js';
-import { StartPendingMfaUseCase } from './start-pending-mfa.use-case.js';
+import { IdentityError } from '../../../shared/errors/identity.error.ts';
+import { PendingPurpose } from '../../../shared/enums/pending-purpose.enum.ts';
+import type { ClientInfo } from '../../../shared/types/client-info.type.ts';
+import { SessionsFacade } from '../../sessions/index.ts';
+import { PendingAuthenticationStore } from '../ports/pending-authentication-store.ts';
+import { ChallengeVerifier } from './challenge-verifier.ts';
+import { StartPendingMfaUseCase } from './start-pending-mfa.use-case.ts';
 
 /**
  * Additional step of an open session for sensitive operations. Verifying it raises the session's last MFA

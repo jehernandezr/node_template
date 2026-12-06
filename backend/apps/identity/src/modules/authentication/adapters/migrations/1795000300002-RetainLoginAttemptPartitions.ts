@@ -3,7 +3,7 @@ import {
   registerPartitionedTableSql,
 } from '@platform/persistence';
 import type { MigrationInterface, QueryRunner } from 'typeorm';
-import { TypeOrmLoginAttemptPartitions } from '../typeorm-login-attempt-partitions.js';
+import { TypeOrmLoginAttemptPartitions } from '../typeorm-login-attempt-partitions.ts';
 
 /**
  * Registers `login_attempts` with retention for the platform partition functions, which refuse any table that is

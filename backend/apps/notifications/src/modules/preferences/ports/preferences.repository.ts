@@ -1,5 +1,5 @@
 import type { UserRef } from '@contracts/platform';
-import type { NotificationPreferences } from '../domain/notification-preferences.js';
+import type { NotificationPreferences } from '../domain/notification-preferences.ts';
 
 /** Preferences of one user, routed to the shard of that user with `forUser`. */
 export abstract class PreferencesRepository {

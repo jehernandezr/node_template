@@ -1,9 +1,9 @@
 import { SignInStatus } from '@contracts/identity';
 import { ClientChannel, HttpExchange, type ClientInfo } from '@platform/http';
-import { StaticAppConfig } from '../../../__tests__/utils/index.js';
-import { IdentitySettings } from '../../../identity.settings.js';
-import { SessionDelivery } from '../session-delivery.js';
-import { SignInResponses } from '../../utils/sign-in-responses.js';
+import { StaticAppConfig } from '../../../__tests__/utils/index.ts';
+import { IdentitySettings } from '../../../identity.settings.ts';
+import { SessionDelivery } from '../session-delivery.ts';
+import { SignInResponses } from '../../utils/sign-in-responses.ts';
 
 /** HTTP exchange that records the cookies it would set on the response. */
 class RecordingExchange extends HttpExchange {

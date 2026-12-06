@@ -5,37 +5,37 @@ import { MetricsPort } from '@platform/observability';
 import { ResilienceModule } from '@platform/resilience/nest';
 import { JobRunner, SchedulingMode } from '@platform/scheduling';
 import { SchedulingModule } from '@platform/scheduling/nest';
-import { MessageBus } from '../../bus/message-bus.js';
-import { OutboxMessageBus } from '../../bus/outbox-message-bus.js';
+import { MessageBus } from '../../bus/message-bus.ts';
+import { OutboxMessageBus } from '../../bus/outbox-message-bus.ts';
 import {
   EnvelopeBuilder,
   InMemoryOutboxStore,
   InMemoryProcessedMessageStore,
   RecordingEnvelopePublisher,
   SilentLogger,
-} from '../../__tests__/utils/index.js';
-import { DispatchOutcome } from '../../dispatch/dispatch-outcome.enum.js';
-import { MessageDispatcher } from '../../dispatch/message-dispatcher.js';
-import { MessagingErrorCode } from '../../errors/messaging-error-code.enum.js';
-import { MessagingJob } from '../../jobs/messaging-job.enum.js';
-import { OutboxRelay } from '../../outbox/outbox-relay.js';
-import { QueueDef } from '../../topology/queue-def.js';
-import { Route } from '../../topology/route.js';
-import { TopicDef } from '../../topology/topic-def.js';
-import { Topology } from '../../topology/topology.js';
-import { MessagingModule } from '../messaging.module.js';
+} from '../../__tests__/utils/index.ts';
+import { DispatchOutcome } from '../../dispatch/dispatch-outcome.enum.ts';
+import { MessageDispatcher } from '../../dispatch/message-dispatcher.ts';
+import { MessagingErrorCode } from '../../errors/messaging-error-code.enum.ts';
+import { MessagingJob } from '../../jobs/messaging-job.enum.ts';
+import { OutboxRelay } from '../../outbox/outbox-relay.ts';
+import { QueueDef } from '../../topology/queue-def.ts';
+import { Route } from '../../topology/route.ts';
+import { TopicDef } from '../../topology/topic-def.ts';
+import { Topology } from '../../topology/topology.ts';
+import { MessagingModule } from '../messaging.module.ts';
 import type {
   MessagingModuleExtras,
   MessagingModuleOptions,
-} from '../messaging-module-options.js';
-import { AcceptAnyTenantVerifier } from '../../dispatch/accept-any-tenant-verifier.js';
+} from '../messaging-module-options.ts';
+import { AcceptAnyTenantVerifier } from '../../dispatch/accept-any-tenant-verifier.ts';
 import {
   RecordingDeliveryContext,
   RecordingUserConsumer,
   RejectingTenantVerifier,
   TestPlatformModule,
   UserRegisteredV1,
-} from './utils/index.js';
+} from './utils/index.ts';
 
 const events = new TopicDef('user-events');
 const topology = new Topology({

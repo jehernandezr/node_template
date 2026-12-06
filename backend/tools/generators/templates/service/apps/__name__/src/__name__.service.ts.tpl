@@ -5,13 +5,13 @@ import {
   SignedInternalHttp,
   type ServiceDefinition,
 } from '@platform/service';
-import { __Name__ServiceModule } from './__name__-service.module.js';
-import { __NAME___CALLEES } from './shared/constants/__name__-callees.constants.js';
+import { __Name__ServiceModule } from './__name__-service.module.ts';
+import { __NAME___CALLEES } from './shared/constants/__name__-callees.constants.ts';
 import {
   __nameCamel__ConfigSchema,
   type __Name__Config,
-} from './__name__.config.js';
-import { __NAME___ERROR_CATALOGS } from './shared/constants/__name__-error-catalogs.constants.js';
+} from './__name__.config.ts';
+import { __NAME___ERROR_CATALOGS } from './shared/constants/__name__-error-catalogs.constants.ts';
 // generated:modules:imports
 
 /** __name__ definition consumed by `ServiceBootstrap`, `ServiceMigrator` and the tests. */

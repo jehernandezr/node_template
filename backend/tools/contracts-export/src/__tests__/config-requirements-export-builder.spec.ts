@@ -1,10 +1,10 @@
 import { z } from 'zod';
 import { ConfigSection } from '@platform/config';
-import { ConfigRequirementsExportBuilder } from '../config-requirements-export-builder.js';
+import { ConfigRequirementsExportBuilder } from '../config-requirements-export-builder.ts';
 import {
   CONFIG_REQUIREMENTS_FORMAT_VERSION,
   ConfigRequirement,
-} from '../export-constants.js';
+} from '../export-constants.ts';
 
 const section = new ConfigSection(
   'shared',

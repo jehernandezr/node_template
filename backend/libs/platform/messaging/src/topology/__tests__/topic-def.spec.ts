@@ -1,4 +1,4 @@
-import { TopicDef } from '../topic-def.js';
+import { TopicDef } from '../topic-def.ts';
 
 describe('TopicDef', () => {
   it('is a standard topic with the given name by default', () => {

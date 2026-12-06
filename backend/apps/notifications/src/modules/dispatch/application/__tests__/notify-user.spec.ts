@@ -3,11 +3,11 @@ import {
   NotificationsEvent,
   NotificationType,
 } from '@contracts/notifications';
-import { DerivedIds } from '../../../../shared/utils/derived-ids.js';
-import { PushOutcome } from '../../../push/index.js';
-import { DeliveryStatus } from '../../domain/delivery.js';
-import { DeliveryRetrySchedule } from '../../domain/delivery-retry-schedule.js';
-import { DispatchHarness } from '../../__tests__/utils/index.js';
+import { DerivedIds } from '../../../../shared/utils/derived-ids.ts';
+import { PushOutcome } from '../../../push/index.ts';
+import { DeliveryStatus } from '../../domain/delivery.ts';
+import { DeliveryRetrySchedule } from '../../domain/delivery-retry-schedule.ts';
+import { DispatchHarness } from '../../__tests__/utils/index.ts';
 
 const ONE_DAY_MS = 24 * 60 * 60_000;
 

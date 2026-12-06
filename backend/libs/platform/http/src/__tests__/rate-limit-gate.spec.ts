@@ -2,11 +2,11 @@ import { type Actor } from '@platform/auth';
 import { ActorType } from '@platform/observability';
 import { SystemClock } from '@platform/kernel';
 import { InMemoryRateLimiter, RateLimitRule } from '@platform/rate-limit';
-import { RateLimitGate } from '../rate-limit-gate.js';
-import { RateLimitTierRules } from '../rate-limit-tier-rules.js';
-import { RateLimitTier } from '../rate-limit-tier.enum.js';
-import type { ClientInfo } from '../client-info.js';
-import { ClientChannel } from '../client-channel.enum.js';
+import { RateLimitGate } from '../rate-limit-gate.ts';
+import { RateLimitTierRules } from '../rate-limit-tier-rules.ts';
+import { RateLimitTier } from '../rate-limit-tier.enum.ts';
+import type { ClientInfo } from '../client-info.ts';
+import { ClientChannel } from '../client-channel.enum.ts';
 
 const client: ClientInfo = { ip: '203.0.113.7', channel: ClientChannel.Web };
 

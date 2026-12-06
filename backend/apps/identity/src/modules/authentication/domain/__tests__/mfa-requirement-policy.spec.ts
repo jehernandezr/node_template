@@ -1,4 +1,4 @@
-import { MfaRequirementPolicy } from '../mfa-requirement-policy.js';
+import { MfaRequirementPolicy } from '../mfa-requirement-policy.ts';
 
 describe('MfaRequirementPolicy', () => {
   const policy = new MfaRequirementPolicy();

@@ -1,1 +1,1 @@
-export * from './platform-error-catalog.js';
+export * from './platform-error-catalog.ts';

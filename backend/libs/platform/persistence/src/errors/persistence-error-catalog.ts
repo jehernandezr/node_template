@@ -1,5 +1,5 @@
 import { defineErrorCatalog, ErrorSpecs } from '@contracts/platform';
-import { PersistenceErrorCode } from './persistence-error-code.enum.js';
+import { PersistenceErrorCode } from './persistence-error-code.enum.ts';
 
 /** Catalog of the `@platform/persistence` codes. None of them reaches the client. */
 export const persistenceErrorCatalog = defineErrorCatalog(

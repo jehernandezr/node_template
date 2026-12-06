@@ -1,4 +1,4 @@
-import { SigningKeySetGenerator } from '../../ports/signing-key-set-generator.js';
+import { SigningKeySetGenerator } from '../../ports/signing-key-set-generator.ts';
 
 /** Returns the same key set text every time. */
 export class FixedSigningKeySetGenerator extends SigningKeySetGenerator {

@@ -1,4 +1,4 @@
-import type { ActorType } from './actor-type.enum.js';
+import type { ActorType } from './actor-type.enum.ts';
 
 /** Data a request, message or job context is opened with. */
 export interface RequestContextInit {

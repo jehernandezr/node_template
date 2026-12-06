@@ -4,8 +4,8 @@ import type {
   UserAccess,
 } from '@contracts/identity';
 import type { Actor } from '@platform/auth';
-import type { UserRef } from '../../../shared/types/user-ref.type.js';
-import type { UserTenant } from '../domain/user-tenant.js';
+import type { UserRef } from '../../../shared/types/user-ref.type.ts';
+import type { UserTenant } from '../domain/user-tenant.ts';
 
 /** Memberships, permissions and tenant access setup that the other identity modules read and change. */
 export abstract class AccessFacade {

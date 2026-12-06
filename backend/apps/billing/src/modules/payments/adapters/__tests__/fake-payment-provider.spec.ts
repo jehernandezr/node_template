@@ -1,7 +1,7 @@
 import { Currency } from '@contracts/billing';
-import { FakePaymentOutcome } from '../../../../shared/enums/fake-payment-outcome.enum.js';
-import { PaymentStatus } from '../../domain/payment-status.enum.js';
-import { FakePaymentProvider } from '../fake-payment-provider.js';
+import { FakePaymentOutcome } from '../../../../shared/enums/fake-payment-outcome.enum.ts';
+import { PaymentStatus } from '../../domain/payment-status.enum.ts';
+import { FakePaymentProvider } from '../fake-payment-provider.ts';
 
 const request = {
   tenantId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a01',

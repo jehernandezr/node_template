@@ -8,9 +8,9 @@ import {
 import { AuthStateWriter } from '@platform/auth';
 import { Clock, TransactionManager } from '@platform/kernel';
 import { MessageBus } from '@platform/messaging';
-import { SessionRepository } from '../ports/session.repository.js';
-import { IdentitySettings } from '../../../identity.settings.js';
-import { Session } from '../domain/session.js';
+import { SessionRepository } from '../ports/session.repository.ts';
+import { IdentitySettings } from '../../../identity.settings.ts';
+import { Session } from '../domain/session.ts';
 
 /**
  * Revokes a session inside the open transaction: it marks the row, publishes `SessionRevoked` and

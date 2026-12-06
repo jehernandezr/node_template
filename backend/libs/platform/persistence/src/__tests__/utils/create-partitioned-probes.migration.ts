@@ -1,6 +1,6 @@
 import type { MigrationInterface, QueryRunner } from 'typeorm';
-import { PartitionBy, PartitionInterval } from '../../enums.js';
-import { createPartitionedTableSql } from '../../migrations/schema-helpers.js';
+import { PartitionBy, PartitionInterval } from '../../enums.ts';
+import { createPartitionedTableSql } from '../../migrations/schema-helpers.ts';
 
 /**
  * Creates two monthly partitioned tables, each with a partition of January 2020: `expiring_probes`, registered with

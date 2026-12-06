@@ -4,7 +4,7 @@ import type {
   NestApplicationOptions,
 } from '@nestjs/common';
 import type { AbstractHttpAdapter } from '@nestjs/core';
-import { NestServiceApplicationFactory } from '../../nest-service-application-factory.js';
+import { NestServiceApplicationFactory } from '../../nest-service-application-factory.ts';
 
 /**
  * The application factory the services use, keeping each HTTP application it creates so a test can close them: a

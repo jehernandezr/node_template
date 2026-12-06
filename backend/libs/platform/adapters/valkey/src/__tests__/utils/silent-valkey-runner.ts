@@ -1,4 +1,4 @@
-import type { ValkeyCommandRunner } from '../../valkey-command-runner.js';
+import type { ValkeyCommandRunner } from '../../valkey-command-runner.ts';
 
 /** A server that accepts every command and never answers, as a stalled connection does. */
 export class SilentValkeyRunner implements ValkeyCommandRunner {

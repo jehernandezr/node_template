@@ -2,10 +2,10 @@ import { FixedClock } from '@platform/kernel/test-utils';
 import {
   EnvelopeBuilder,
   InMemoryOutboxStore,
-} from '../../__tests__/utils/index.js';
-import { OutboxStatus, type OutboxLease } from '../../outbox/outbox.js';
-import { OutboxRetentionJob } from '../outbox-retention-job.js';
-import { MessagingJob } from '../messaging-job.enum.js';
+} from '../../__tests__/utils/index.ts';
+import { OutboxStatus, type OutboxLease } from '../../outbox/outbox.ts';
+import { OutboxRetentionJob } from '../outbox-retention-job.ts';
+import { MessagingJob } from '../messaging-job.enum.ts';
 
 const T0 = new Date('2026-01-01T00:00:00.000Z');
 const OLD = new Date(T0.getTime() - 5_000);

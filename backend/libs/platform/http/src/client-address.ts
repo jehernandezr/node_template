@@ -1,5 +1,5 @@
 import { isIP } from 'node:net';
-import { HttpHeader } from './http-header.enum.js';
+import { HttpHeader } from './http-header.enum.ts';
 
 /** What `ClientAddress` reads of a request: its headers and the address of its socket. */
 export interface ClientAddressSource {

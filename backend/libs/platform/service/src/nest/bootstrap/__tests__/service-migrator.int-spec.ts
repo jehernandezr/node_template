@@ -1,15 +1,15 @@
 import { ContainerRuntime } from '@platform/kernel/test-utils';
 import { ShardRegistrationOutcome } from '@platform/sharding';
-import { MigrationTarget } from '../../../migration-target.enum.js';
+import { MigrationTarget } from '../../../migration-target.enum.ts';
 import {
   ServiceDefinitionBuilder,
   ServicePostgresServer,
   ServiceDatabases,
-} from '../../../__tests__/utils/index.js';
-import { ServiceMigrator } from '../service-migrator.js';
-import { CatalogProbeMigration1900000000001 } from './utils/catalog-probe-migration.js';
-import { ShardBlockerMigration1900000000003 } from './utils/shard-blocker-migration.js';
-import { ShardProbeMigration1900000000002 } from './utils/shard-probe-migration.js';
+} from '../../../__tests__/utils/index.ts';
+import { ServiceMigrator } from '../service-migrator.ts';
+import { CatalogProbeMigration1900000000001 } from './utils/catalog-probe-migration.ts';
+import { ShardBlockerMigration1900000000003 } from './utils/shard-blocker-migration.ts';
+import { ShardProbeMigration1900000000002 } from './utils/shard-probe-migration.ts';
 
 jest.setTimeout(180_000);
 

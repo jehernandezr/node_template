@@ -1,9 +1,9 @@
 import { Test, type TestingModule } from '@nestjs/testing';
-import { PlatformRuntimeModule } from '../platform-runtime.module.js';
-import { ServiceHostModule } from '../service-host.module.js';
-import { ServiceOverridesModule } from '../service-overrides.module.js';
-import { ServiceDefinitionBuilder } from '../../../__tests__/utils/index.js';
-import { ImportedModules, OverrideToken } from './utils/index.js';
+import { PlatformRuntimeModule } from '../platform-runtime.module.ts';
+import { ServiceHostModule } from '../service-host.module.ts';
+import { ServiceOverridesModule } from '../service-overrides.module.ts';
+import { ServiceDefinitionBuilder } from '../../../__tests__/utils/index.ts';
+import { ImportedModules, OverrideToken } from './utils/index.ts';
 
 describe('ServiceHostModule', () => {
   describe('forService', () => {

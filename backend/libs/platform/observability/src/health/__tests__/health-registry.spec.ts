@@ -1,10 +1,10 @@
 import { GuardViolationError, HealthState } from '@platform/kernel';
-import { ObservabilityErrorCode } from '../../errors/observability-error-code.enum.js';
-import { HealthRegistry } from '../health-registry.js';
-import { FailingHealthCheck } from './utils/failing-health-check.js';
-import { HangingHealthCheck } from './utils/hanging-health-check.js';
-import { SignalRecordingHealthCheck } from './utils/signal-recording-health-check.js';
-import { StaticHealthCheck } from './utils/static-health-check.js';
+import { ObservabilityErrorCode } from '../../errors/observability-error-code.enum.ts';
+import { HealthRegistry } from '../health-registry.ts';
+import { FailingHealthCheck } from './utils/failing-health-check.ts';
+import { HangingHealthCheck } from './utils/hanging-health-check.ts';
+import { SignalRecordingHealthCheck } from './utils/signal-recording-health-check.ts';
+import { StaticHealthCheck } from './utils/static-health-check.ts';
 
 describe('HealthRegistry', () => {
   describe('checkAll', () => {

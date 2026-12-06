@@ -11,7 +11,7 @@ import {
   HttpMethod,
   type ServiceContract,
 } from '@contracts/platform';
-import { GlobalUniquenessChecker } from '../global-uniqueness-checker.js';
+import { GlobalUniquenessChecker } from '../global-uniqueness-checker.ts';
 
 const Item = z.strictObject({ itemId: z.string() });
 

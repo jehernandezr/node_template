@@ -1,1 +1,1 @@
-export * from './task.routes.js';
+export * from './task.routes.ts';

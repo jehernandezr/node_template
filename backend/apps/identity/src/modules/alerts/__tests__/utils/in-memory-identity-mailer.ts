@@ -1,5 +1,5 @@
-import { IdentityMailer } from '../../ports/identity-mailer.js';
-import type { OutgoingEmail } from '../../domain/outgoing-email.js';
+import { IdentityMailer } from '../../ports/identity-mailer.ts';
+import type { OutgoingEmail } from '../../domain/outgoing-email.ts';
 
 /** In-memory identity mailer: stores each send and exposes the last one; it can fail the next send. */
 export class InMemoryIdentityMailer extends IdentityMailer {

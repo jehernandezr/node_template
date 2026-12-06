@@ -4,8 +4,8 @@ import {
   HttpMethod,
   PlatformErrorCode,
 } from '@contracts/platform';
-import { MfaRules } from '../constants/identity.constants.js';
-import { IdentityErrorCode, IdentityRoute } from '../enums/identifiers.enum.js';
+import { MfaRules } from '../constants/identity.constants.ts';
+import { IdentityErrorCode, IdentityRoute } from '../enums/identifiers.enum.ts';
 import {
   MfaRecoveryConfirmRequestSchema,
   MfaRecoveryStartedSchema,
@@ -13,9 +13,9 @@ import {
   RecoveryCodesSchema,
   TotpConfirmRequestSchema,
   TotpEnrollmentSchema,
-} from '../schemas/mfa.schema.js';
-import { SignInResponseSchema } from '../schemas/auth.schema.js';
-import { SessionGuardErrors } from './session-guard.errors.js';
+} from '../schemas/mfa.schema.ts';
+import { SignInResponseSchema } from '../schemas/auth.schema.ts';
+import { SessionGuardErrors } from './session-guard.errors.ts';
 
 const stepUp = Access.authenticated({
   mfaMaxAgeMinutes: MfaRules.stepUpMaxAgeMinutes,

@@ -1,4 +1,4 @@
-import { ApiGatewayResponseMapper } from '../api-gateway-response-mapper.js';
+import { ApiGatewayResponseMapper } from '../api-gateway-response-mapper.ts';
 
 describe('ApiGatewayResponseMapper', () => {
   const mapper = new ApiGatewayResponseMapper();

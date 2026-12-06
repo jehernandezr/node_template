@@ -1,8 +1,8 @@
 import { FixedClock } from '@platform/kernel/test-utils';
 import { CallOutcome } from '@platform/primitives';
-import { InternalApiErrorCode } from '../../errors/internal-api-error-code.enum.js';
-import { BoundMethodHandler } from '../bound-method-handler.js';
-import { DecoratedHandlers } from './utils/decorated-handlers.js';
+import { InternalApiErrorCode } from '../../errors/internal-api-error-code.enum.ts';
+import { BoundMethodHandler } from '../bound-method-handler.ts';
+import { DecoratedHandlers } from './utils/decorated-handlers.ts';
 
 describe('BoundMethodHandler', () => {
   it('handle, decorated method, runs it with its own instance as this', async () => {

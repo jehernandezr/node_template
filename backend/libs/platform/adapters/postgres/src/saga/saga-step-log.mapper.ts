@@ -1,5 +1,5 @@
 import type { StepDirection, StepLogEntry, StepStatus } from '@platform/saga';
-import { SagaStepLogEntity } from './saga-step-log.entity.js';
+import { SagaStepLogEntity } from './saga-step-log.entity.ts';
 
 /** Converts between the log entry and its row. Undefined `input` and `output` are stored as `null`. */
 export class SagaStepLogMapper {

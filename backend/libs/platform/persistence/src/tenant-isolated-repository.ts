@@ -1,12 +1,12 @@
 import type { EntityManager, EntityTarget } from 'typeorm';
-import type { AuditedEntity } from './entities/audited-entity.js';
-import { SessionSetting } from './enums.js';
-import { PersistenceError } from './errors/persistence-error.js';
-import { PersistenceErrorCode } from './errors/persistence-error-code.enum.js';
-import { ManagerIntent } from './model/manager-intent.enum.js';
-import type { ShardTarget } from './model/shard-target.js';
-import type { RepositoryKit } from './repository-kit.js';
-import { ShardTargets } from './shard-targets.js';
+import type { AuditedEntity } from './entities/audited-entity.ts';
+import { SessionSetting } from './enums.ts';
+import { PersistenceError } from './errors/persistence-error.ts';
+import { PersistenceErrorCode } from './errors/persistence-error-code.enum.ts';
+import { ManagerIntent } from './model/manager-intent.enum.ts';
+import type { ShardTarget } from './model/shard-target.ts';
+import type { RepositoryKit } from './repository-kit.ts';
+import { ShardTargets } from './shard-targets.ts';
 
 /** The tenant a tenant repository works on and the target its queries route by. */
 interface TenantRouting {

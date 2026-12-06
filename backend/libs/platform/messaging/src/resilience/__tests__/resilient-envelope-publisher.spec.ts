@@ -8,12 +8,12 @@ import { FixedClock } from '@platform/kernel/test-utils';
 import {
   EnvelopeBuilder,
   RecordingEnvelopePublisher,
-} from '../../__tests__/utils/index.js';
-import { MessagingErrorCode } from '../../errors/messaging-error-code.enum.js';
-import type { OutboundTarget } from '../../outbox/outbox.js';
-import { TargetKind } from '../../topology/target-kind.enum.js';
-import { ResilientEnvelopePublisher } from '../resilient-envelope-publisher.js';
-import { MessagingPolicies } from '../messaging-policies.js';
+} from '../../__tests__/utils/index.ts';
+import { MessagingErrorCode } from '../../errors/messaging-error-code.enum.ts';
+import type { OutboundTarget } from '../../outbox/outbox.ts';
+import { TargetKind } from '../../topology/target-kind.enum.ts';
+import { ResilientEnvelopePublisher } from '../resilient-envelope-publisher.ts';
+import { MessagingPolicies } from '../messaging-policies.ts';
 
 const TOPIC: OutboundTarget = {
   kind: TargetKind.Topic,

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { IdSchema, TimestampSchema } from '@contracts/platform';
-import { IdentityLimits } from '../constants/identity.constants.js';
+import { IdentityLimits } from '../constants/identity.constants.ts';
 import type {
   ApprovalContext,
   DeviceApproval,
@@ -11,7 +11,7 @@ import type {
   PushTokenRequest,
   RemoveDeviceRequest,
   UntrustDeviceRequest,
-} from '../types/device.type.js';
+} from '../types/device.type.ts';
 
 const BASE64URL = /^[A-Za-z0-9_-]+$/;
 

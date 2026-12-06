@@ -1,13 +1,13 @@
 import { Injectable } from '@nestjs/common';
 import { SearchIndex, type SearchHit } from '@platform/search';
-import { TasksSearchCollection } from '../../../shared/enums/tasks-search-collection.enum.js';
-import { TaskRepository } from '../ports/task.repository.js';
+import { TasksSearchCollection } from '../../../shared/enums/tasks-search-collection.enum.ts';
+import { TaskRepository } from '../ports/task.repository.ts';
 import {
   TaskSearch,
   type TaskSearchQuery,
   type TaskSearchResult,
-} from '../ports/task-search.js';
-import type { Task } from '../domain/task.js';
+} from '../ports/task-search.ts';
+import type { Task } from '../domain/task.ts';
 
 /**
  * `TaskSearch` over `@platform/search`: indexes title and description, and builds the page with the current

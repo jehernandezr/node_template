@@ -1,6 +1,6 @@
 import { IdentityErrorCode } from '@contracts/identity';
 import { generateKeyPairSync, sign } from 'node:crypto';
-import { NodeDeviceSignatureVerifier } from '../node-device-signature-verifier.js';
+import { NodeDeviceSignatureVerifier } from '../node-device-signature-verifier.ts';
 
 describe('NodeDeviceSignatureVerifier', () => {
   const verifier = new NodeDeviceSignatureVerifier();

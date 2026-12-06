@@ -3,10 +3,10 @@ import {
   type ShardRouter,
   type TenantWriteWaiter,
 } from '@platform/sharding';
-import type { ShardHandle } from './model/shard-handle.js';
-import type { ShardRequest } from './model/shard-request.js';
-import type { ShardDataSources } from './shard-data-sources.js';
-import { ShardTargets } from './shard-targets.js';
+import type { ShardHandle } from './model/shard-handle.ts';
+import type { ShardRequest } from './model/shard-request.ts';
+import type { ShardDataSources } from './shard-data-sources.ts';
+import { ShardTargets } from './shard-targets.ts';
 
 /**
  * Turns a `ShardTarget` into the `DataSource` of its shard through `ShardRouter`. It reads no context: the caller

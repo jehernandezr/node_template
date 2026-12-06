@@ -1,4 +1,4 @@
-import type { AlarmDimension, AlarmMetric } from './alarm-metric.enum.js';
+import type { AlarmDimension, AlarmMetric } from './alarm-metric.enum.ts';
 
 /** Counts the events that the CloudWatch alarms of a service watch. */
 export abstract class AlarmMetricsPort {

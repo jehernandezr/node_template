@@ -1,5 +1,5 @@
-import { HttpLimits } from './http-limits.js';
-import { HttpProblemError } from './http-problem.error.js';
+import { HttpLimits } from './http-limits.ts';
+import { HttpProblemError } from './http-problem.error.ts';
 
 /** Reads a JSON body with a size cap. Any failure comes out as a request error. */
 export class JsonBodyReader {

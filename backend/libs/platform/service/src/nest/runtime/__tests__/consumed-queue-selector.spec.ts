@@ -1,8 +1,8 @@
 import { defineQueue, defineTopic } from '@contracts/platform';
 import { AwsMessagingNames } from '@platform/adapters-aws';
-import { InvalidServiceDefinitionError } from '../../../errors/invalid-service-definition.error.js';
-import { ConsumedQueueSelector } from '../consumed-queue-selector.js';
-import { RuntimeProbeRecorded } from './utils/index.js';
+import { InvalidServiceDefinitionError } from '../../../errors/invalid-service-definition.error.ts';
+import { ConsumedQueueSelector } from '../consumed-queue-selector.ts';
+import { RuntimeProbeRecorded } from './utils/index.ts';
 
 describe('ConsumedQueueSelector', () => {
   const topic = defineTopic({

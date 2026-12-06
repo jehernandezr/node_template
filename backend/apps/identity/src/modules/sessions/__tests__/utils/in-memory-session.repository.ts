@@ -1,6 +1,6 @@
 import type { TransactionManager } from '@platform/kernel';
-import { SessionRepository } from '../../ports/session.repository.js';
-import { Session } from '../../domain/session.js';
+import { SessionRepository } from '../../ports/session.repository.ts';
+import { Session } from '../../domain/session.ts';
 
 /**
  * Sessions kept in memory as snapshots. `findForUpdate` takes the row as `FOR UPDATE` does: a second transaction

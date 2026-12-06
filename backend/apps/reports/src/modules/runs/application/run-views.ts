@@ -1,11 +1,11 @@
 import type { UserRef } from '@contracts/platform';
-import { ReportsDefaults } from '../../../shared/constants/reports-defaults.constants.js';
+import { ReportsDefaults } from '../../../shared/constants/reports-defaults.constants.ts';
 import type {
   ReportResult,
   ReportRunDetail,
   ReportRunSummary,
 } from '@contracts/reports';
-import type { ReportRunState } from '../domain/report-run.js';
+import type { ReportRunState } from '../domain/report-run.ts';
 
 /** The run as the contract publishes it. Pure utility. */
 export class RunViews {

@@ -6,8 +6,8 @@ import {
   type ReportRow,
 } from '@contracts/reports';
 import { TaskStatus } from '@contracts/tasks';
-import { ProjectionsFacade } from '../../projections/index.js';
-import { ReportDefinition } from './report-definition.js';
+import { ProjectionsFacade } from '../../projections/index.ts';
+import { ReportDefinition } from './report-definition.ts';
 
 /** The tasks created in the range that are still current, by status. Statuses with no tasks count zero. */
 @Injectable()

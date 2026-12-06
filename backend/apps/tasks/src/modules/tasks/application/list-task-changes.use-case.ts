@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import type { ListTaskChangesInput, TaskChangePage } from '@contracts/tasks';
-import { TasksDefaults } from '../../../shared/constants/tasks-defaults.constants.js';
-import { TaskRepository } from '../ports/task.repository.js';
-import { TaskCursors } from './task-cursors.js';
-import { TaskViews } from './task-views.js';
+import { TasksDefaults } from '../../../shared/constants/tasks-defaults.constants.ts';
+import { TaskRepository } from '../ports/task.repository.ts';
+import { TaskCursors } from './task-cursors.ts';
+import { TaskViews } from './task-views.ts';
 
 /** A tenant's tasks changed since an instant, deleted ones included, for whoever builds projections. */
 @Injectable()

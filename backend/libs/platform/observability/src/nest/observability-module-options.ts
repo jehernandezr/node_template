@@ -1,4 +1,4 @@
-import type { TelemetryHandle } from '../telemetry/telemetry-handle.js';
+import type { TelemetryHandle } from '../telemetry/telemetry-handle.ts';
 
 export interface ObservabilityModuleOptions {
   /**

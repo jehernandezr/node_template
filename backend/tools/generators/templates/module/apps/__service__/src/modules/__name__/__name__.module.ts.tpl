@@ -1,8 +1,8 @@
 import { Module } from '@nestjs/common';
-import { __Name__Facade } from './application/__name__.facade.js';
-import { Local__Name__Facade } from './application/local-__name__.facade.js';
-import { __Name__TenantMoveManifest } from './adapters/__name__-tenant-move.manifest.js';
-import { __nameCamel__ModuleShardMigrations } from './adapters/migrations/index.js';
+import { __Name__Facade } from './application/__name__.facade.ts';
+import { Local__Name__Facade } from './application/local-__name__.facade.ts';
+import { __Name__TenantMoveManifest } from './adapters/__name__-tenant-move.manifest.ts';
+import { __nameCamel__ModuleShardMigrations } from './adapters/migrations/index.ts';
 
 /** __name__ module: exposes its facade to the other modules of the service. */
 @Module({

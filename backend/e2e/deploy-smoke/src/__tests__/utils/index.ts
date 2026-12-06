@@ -2,4 +2,4 @@ export {
   LocalApi,
   type LocalHandler,
   type ReceivedRequest,
-} from './local-api.js';
+} from './local-api.ts';

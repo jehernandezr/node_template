@@ -1,17 +1,17 @@
 import { TenantId } from '@platform/kernel';
-import { ShardingError } from '../errors/sharding-error.js';
-import { ShardingErrorCode } from '../errors/sharding-error-code.enum.js';
-import { ShardingGuard } from '../errors/sharding-guard.js';
-import { DirectoryChangeApplier } from './directory-change-applier.js';
-import { InstanceResolver } from './instance-resolver.js';
-import { InvalidationLog } from './invalidation-log.js';
-import { PlacementCache } from './placement-cache.js';
-import { PlacementInvalidator } from './placement-invalidator.js';
-import { PlacementLoader } from './placement-loader.js';
-import { RoutingKeyNormalizer } from './routing-key-normalizer.js';
-import { SHARD_ROUTER_DEFAULTS } from './shard-router-defaults.js';
-import type { ShardRouterOptions } from './shard-router-options.js';
-import type { ShardRouterParts } from './shard-router-parts.js';
+import { ShardingError } from '../errors/sharding-error.ts';
+import { ShardingErrorCode } from '../errors/sharding-error-code.enum.ts';
+import { ShardingGuard } from '../errors/sharding-guard.ts';
+import { DirectoryChangeApplier } from './directory-change-applier.ts';
+import { InstanceResolver } from './instance-resolver.ts';
+import { InvalidationLog } from './invalidation-log.ts';
+import { PlacementCache } from './placement-cache.ts';
+import { PlacementInvalidator } from './placement-invalidator.ts';
+import { PlacementLoader } from './placement-loader.ts';
+import { RoutingKeyNormalizer } from './routing-key-normalizer.ts';
+import { SHARD_ROUTER_DEFAULTS } from './shard-router-defaults.ts';
+import type { ShardRouterOptions } from './shard-router-options.ts';
+import type { ShardRouterParts } from './shard-router-parts.ts';
 
 /** Validates the `ShardRouter` options and builds its parts with the cross dependencies already wired. */
 export class ShardRouterAssembler {

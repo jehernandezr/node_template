@@ -43,16 +43,16 @@ import {
 import { TenantStatus } from '@platform/sharding';
 import { TenantDirectoryRehearsal } from '@platform/tenant-move/test-utils';
 import { TenantMoveErrorCode } from '@platform/tenant-move';
-import { CloseInvoicePeriodsJob } from '../modules/invoices/handlers/close-invoice-periods.job.js';
-import { IssueInvoiceUseCase } from '../modules/invoices/application/issue-invoice.use-case.js';
-import { SettleInvoiceUseCase } from '../modules/invoices/application/settle-invoice.use-case.js';
-import { RendezvousInvoiceRepository } from '../modules/invoices/__tests__/utils/index.js';
-import { InvoiceRepository } from '../modules/invoices/ports/invoice.repository.js';
-import { SubscriptionsFacade } from '../modules/subscriptions/index.js';
-import { ChangePlanUseCase } from '../modules/subscriptions/application/change-plan.use-case.js';
-import { SubscriptionRepository } from '../modules/subscriptions/ports/subscription.repository.js';
-import { AdvanceDunningJob } from '../modules/subscriptions/handlers/advance-dunning.job.js';
-import { BillingTestApp } from './utils/index.js';
+import { CloseInvoicePeriodsJob } from '../modules/invoices/handlers/close-invoice-periods.job.ts';
+import { IssueInvoiceUseCase } from '../modules/invoices/application/issue-invoice.use-case.ts';
+import { SettleInvoiceUseCase } from '../modules/invoices/application/settle-invoice.use-case.ts';
+import { RendezvousInvoiceRepository } from '../modules/invoices/__tests__/utils/index.ts';
+import { InvoiceRepository } from '../modules/invoices/ports/invoice.repository.ts';
+import { SubscriptionsFacade } from '../modules/subscriptions/index.ts';
+import { ChangePlanUseCase } from '../modules/subscriptions/application/change-plan.use-case.ts';
+import { SubscriptionRepository } from '../modules/subscriptions/ports/subscription.repository.ts';
+import { AdvanceDunningJob } from '../modules/subscriptions/handlers/advance-dunning.job.ts';
+import { BillingTestApp } from './utils/index.ts';
 
 const OWNER = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9b01';
 const TENANT_A = BillingTestApp.TENANT_A;

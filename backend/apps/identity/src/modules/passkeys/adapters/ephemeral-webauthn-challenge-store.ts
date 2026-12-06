@@ -1,13 +1,13 @@
 import { Injectable } from '@nestjs/common';
 import { z } from 'zod';
-import { EphemeralStore } from '../../../shared/ephemeral/ephemeral-store.js';
-import { IdentityDefaults } from '../../../shared/constants/identity-defaults.constants.js';
-import { IdentityCacheKey } from '../../../shared/enums/identity-cache-key.enum.js';
+import { EphemeralStore } from '../../../shared/ephemeral/ephemeral-store.ts';
+import { IdentityDefaults } from '../../../shared/constants/identity-defaults.constants.ts';
+import { IdentityCacheKey } from '../../../shared/enums/identity-cache-key.enum.ts';
 import {
   WebAuthnPurpose,
   type WebAuthnChallenge,
-} from '../domain/webauthn-challenge.js';
-import { WebAuthnChallengeStore } from '../ports/webauthn-challenge-store.js';
+} from '../domain/webauthn-challenge.ts';
+import { WebAuthnChallengeStore } from '../ports/webauthn-challenge-store.ts';
 
 const ChallengeSchema = z.object({
   id: z.string(),

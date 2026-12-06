@@ -1,17 +1,17 @@
-import { BloomMath } from './bloom-math.js';
-import { BloomHashScheme } from './bloom-hash-scheme.enum.js';
-import { BloomSizing } from './bloom-sizing.js';
+import { BloomMath } from './bloom-math.ts';
+import { BloomHashScheme } from './bloom-hash-scheme.enum.ts';
+import { BloomSizing } from './bloom-sizing.ts';
 import type {
   BloomFilterOptions,
   CreateBloomFilterOptions,
-} from './bloom-filter-options.js';
+} from './bloom-filter-options.ts';
 import {
   BLOOM_FORMAT_VERSION,
   type SerializedBloomFilter,
-} from './serialized-bloom-filter.js';
-import { BloomGuard } from './errors/bloom-guard.js';
-import { CorruptedDataError } from './errors/corrupted-data.error.js';
-import { IncompatibleFiltersError } from './errors/incompatible-filters.error.js';
+} from './serialized-bloom-filter.ts';
+import { BloomGuard } from './errors/bloom-guard.ts';
+import { CorruptedDataError } from './errors/corrupted-data.error.ts';
+import { IncompatibleFiltersError } from './errors/incompatible-filters.error.ts';
 
 /**
  * Space-efficient probabilistic set. `mightContain` answers "definitely not"

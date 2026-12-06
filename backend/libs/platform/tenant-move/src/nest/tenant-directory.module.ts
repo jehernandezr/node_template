@@ -9,15 +9,15 @@ import {
 import {
   TenantMoveConfig,
   type TenantMoveSettings,
-} from '../config/tenant-move.config.js';
-import { ManifestTenantDataPresence } from '../directory/manifest-tenant-data-presence.js';
-import { MergedTenantMoveManifest } from '../manifest/merged-tenant-move-manifest.js';
-import { TenantDataPresence } from '../directory/tenant-data-presence.js';
-import { TenantDirectoryEntries } from '../directory/tenant-directory-entries.js';
-import { TenantShardGroups } from '../directory/tenant-shard-groups.js';
-import { TenantMoveTargets } from '../targets/tenant-move-targets.js';
-import type { TenantDirectoryFeatureOptions } from './tenant-directory-feature-options.js';
-import { TenantDirectoryCallsFactory } from './tenant-directory-calls.factory.js';
+} from '../config/tenant-move.config.ts';
+import { ManifestTenantDataPresence } from '../directory/manifest-tenant-data-presence.ts';
+import { MergedTenantMoveManifest } from '../manifest/merged-tenant-move-manifest.ts';
+import { TenantDataPresence } from '../directory/tenant-data-presence.ts';
+import { TenantDirectoryEntries } from '../directory/tenant-directory-entries.ts';
+import { TenantShardGroups } from '../directory/tenant-shard-groups.ts';
+import { TenantMoveTargets } from '../targets/tenant-move-targets.ts';
+import type { TenantDirectoryFeatureOptions } from './tenant-directory-feature-options.ts';
+import { TenantDirectoryCallsFactory } from './tenant-directory-calls.factory.ts';
 
 /**
  * Registers the calls identity uses to place a tenant in a service's shard directory. Requires

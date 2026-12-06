@@ -1,6 +1,6 @@
 import { OutboxStatus, type OutboxRecord } from '@platform/messaging';
 import { PersistenceError, PersistenceErrorCode } from '@platform/persistence';
-import type { OutboxEntity } from '../entities/outbox.entity.js';
+import type { OutboxEntity } from '../entities/outbox.entity.ts';
 
 /** Converts an `outbox` row into the port's `OutboxRecord`: null fields are left absent. */
 export class OutboxRecordMapper {

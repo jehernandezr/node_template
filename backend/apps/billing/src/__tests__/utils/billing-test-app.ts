@@ -9,10 +9,10 @@ import {
   type StubMember,
 } from '@platform/service/test-utils';
 import { SchedulingMode } from '@platform/scheduling';
-import { billingService } from '../../billing.service.js';
-import { SeedPlansUseCase } from '../../modules/plans/application/seed-plans.use-case.js';
-import { FakePaymentOutcome } from '../../shared/enums/fake-payment-outcome.enum.js';
-import { DemoPlanCatalog } from './demo-plan-catalog.js';
+import { billingService } from '../../billing.service.ts';
+import { SeedPlansUseCase } from '../../modules/plans/application/seed-plans.use-case.ts';
+import { FakePaymentOutcome } from '../../shared/enums/fake-payment-outcome.enum.ts';
+import { DemoPlanCatalog } from './demo-plan-catalog.ts';
 
 /**
  * Full billing on real PostgreSQL and Valkey, with the demo plan catalog seeded and tenants placed on both shards. The fake

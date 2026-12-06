@@ -2,8 +2,8 @@ import { ContainerRuntime } from '@platform/kernel/test-utils';
 import {
   IdentityTestApp,
   ShardedUsers,
-} from '../../../__tests__/utils/index.js';
-import { SweepReservedLookupsJob } from '../handlers/sweep-reserved-lookups.job.js';
+} from '../../../__tests__/utils/index.ts';
+import { SweepReservedLookupsJob } from '../handlers/sweep-reserved-lookups.job.ts';
 
 const runtime = new ContainerRuntime(process.env);
 

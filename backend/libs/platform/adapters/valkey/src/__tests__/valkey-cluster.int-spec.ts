@@ -32,30 +32,30 @@ import {
   runRoutingCacheContract,
   runTenantWriteGateContract,
 } from '@platform/sharding/test-utils';
-import { ValkeyAuthRevocationFeed } from '../auth/valkey-auth-revocation-feed.js';
-import { ValkeyAuthStateReader } from '../auth/valkey-auth-state-reader.js';
-import { ValkeyAuthStateWriter } from '../auth/valkey-auth-state-writer.js';
-import { ValkeyUsageCounterStore } from '../metering/valkey-usage-counter-store.js';
-import { ValkeyPresenceTracker } from '../realtime/valkey-presence-tracker.js';
-import { ValkeyRealtimeStream } from '../realtime/valkey-realtime-stream.js';
-import type { ValkeyAuthRequest } from '../valkey-auth-request.js';
-import { ValkeyAuthTokenProvider } from '../valkey-auth-token-provider.js';
-import { ValkeyBloomFilter } from '../valkey-bloom-filter.js';
-import { ValkeyCache } from '../valkey-cache.js';
-import { ValkeyClientFactory } from '../valkey-client-factory.js';
-import { ValkeyHealthIndicator } from '../valkey-health-indicator.js';
-import { ValkeyJobLock } from '../valkey-job-lock.js';
-import { ValkeyKeyspace } from '../valkey-keyspace.js';
-import { ValkeyRateLimiter } from '../valkey-rate-limiter.js';
-import { ValkeyRoutingCache } from '../valkey-routing-cache.js';
-import { ValkeyShardDirectoryChannel } from '../valkey-shard-directory-channel.js';
-import { ValkeyWriteGate } from '../valkey-write-gate.js';
-import { valkeyConfigSchema } from '../valkey.config.js';
-import { ValkeyAuthMode } from '../valkey-auth-mode.enum.js';
-import { ValkeyCircuit } from '../valkey-circuit.js';
-import { ValkeyCommandExecutor } from '../valkey-command-executor.js';
-import { ValkeyErrorTranslator } from '../valkey-error-translator.js';
-import type { ValkeySubscriberSource } from '../valkey-subscriber-source.js';
+import { ValkeyAuthRevocationFeed } from '../auth/valkey-auth-revocation-feed.ts';
+import { ValkeyAuthStateReader } from '../auth/valkey-auth-state-reader.ts';
+import { ValkeyAuthStateWriter } from '../auth/valkey-auth-state-writer.ts';
+import { ValkeyUsageCounterStore } from '../metering/valkey-usage-counter-store.ts';
+import { ValkeyPresenceTracker } from '../realtime/valkey-presence-tracker.ts';
+import { ValkeyRealtimeStream } from '../realtime/valkey-realtime-stream.ts';
+import type { ValkeyAuthRequest } from '../valkey-auth-request.ts';
+import { ValkeyAuthTokenProvider } from '../valkey-auth-token-provider.ts';
+import { ValkeyBloomFilter } from '../valkey-bloom-filter.ts';
+import { ValkeyCache } from '../valkey-cache.ts';
+import { ValkeyClientFactory } from '../valkey-client-factory.ts';
+import { ValkeyHealthIndicator } from '../valkey-health-indicator.ts';
+import { ValkeyJobLock } from '../valkey-job-lock.ts';
+import { ValkeyKeyspace } from '../valkey-keyspace.ts';
+import { ValkeyRateLimiter } from '../valkey-rate-limiter.ts';
+import { ValkeyRoutingCache } from '../valkey-routing-cache.ts';
+import { ValkeyShardDirectoryChannel } from '../valkey-shard-directory-channel.ts';
+import { ValkeyWriteGate } from '../valkey-write-gate.ts';
+import { valkeyConfigSchema } from '../valkey.config.ts';
+import { ValkeyAuthMode } from '../valkey-auth-mode.enum.ts';
+import { ValkeyCircuit } from '../valkey-circuit.ts';
+import { ValkeyCommandExecutor } from '../valkey-command-executor.ts';
+import { ValkeyErrorTranslator } from '../valkey-error-translator.ts';
+import type { ValkeySubscriberSource } from '../valkey-subscriber-source.ts';
 import {
   PlainTextConnectionResolver,
   PollUntil,
@@ -63,7 +63,7 @@ import {
   ServerClock,
   ValkeyClusterTestServer,
   ValkeyClusterUser,
-} from './utils/index.js';
+} from './utils/index.ts';
 
 jest.setTimeout(120_000);
 

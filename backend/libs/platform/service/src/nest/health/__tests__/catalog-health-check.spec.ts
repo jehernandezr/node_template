@@ -1,12 +1,12 @@
 import { HealthState } from '@platform/kernel';
-import { CatalogHealthCheck } from '../catalog-health-check.js';
-import { HealthProbeQuery } from '../health-probe-query.enum.js';
+import { CatalogHealthCheck } from '../catalog-health-check.ts';
+import { HealthProbeQuery } from '../health-probe-query.enum.ts';
 import {
   ConnectionFailedError,
   FakeCatalogDataSource,
   FakeDataSource,
   ProbeErrorName,
-} from './utils/index.js';
+} from './utils/index.ts';
 
 describe('CatalogHealthCheck', () => {
   describe('when the catalog answers the probe', () => {

@@ -3,7 +3,7 @@ import type {
   FieldError,
   ProblemDetails,
   ProblemDetailsDetails,
-} from '../types/problem-details.type.js';
+} from '../types/problem-details.type.ts';
 
 /** Error of a field within `ProblemDetails.errors`. */
 export const FieldErrorSchema = z

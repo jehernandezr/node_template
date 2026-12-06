@@ -5,18 +5,18 @@ import { Clock, IdGenerator } from '@platform/kernel';
 import { LoggerPort } from '@platform/observability';
 import { AppConfig } from '@platform/config';
 import { ConfigModule } from '@platform/config/nest';
-import { AuthStateStreamRevocations } from '../auth/auth-state-stream-revocations.js';
-import { InMemoryPresenceTracker } from '../presence/in-memory-presence-tracker.js';
-import { PresenceTracker } from '../presence/presence-tracker.js';
-import { RealtimeComponents } from '../realtime-components.js';
-import { RealtimeConfig, type RealtimeSettings } from '../realtime.config.js';
-import { RealtimePublisher } from '../realtime-publisher.js';
-import { RealtimeConnections } from '../session/realtime-connections.js';
-import { InMemoryRealtimeStream } from '../stream/in-memory-realtime-stream.js';
-import { RealtimeStream } from '../stream/realtime-stream.js';
-import type { RealtimeModuleOptions } from './realtime-module-options.js';
-import { RealtimeLifecycle } from './realtime-lifecycle.js';
-import { RealtimeTransports } from './realtime-transports.js';
+import { AuthStateStreamRevocations } from '../auth/auth-state-stream-revocations.ts';
+import { InMemoryPresenceTracker } from '../presence/in-memory-presence-tracker.ts';
+import { PresenceTracker } from '../presence/presence-tracker.ts';
+import { RealtimeComponents } from '../realtime-components.ts';
+import { RealtimeConfig, type RealtimeSettings } from '../realtime.config.ts';
+import { RealtimePublisher } from '../realtime-publisher.ts';
+import { RealtimeConnections } from '../session/realtime-connections.ts';
+import { InMemoryRealtimeStream } from '../stream/in-memory-realtime-stream.ts';
+import { RealtimeStream } from '../stream/realtime-stream.ts';
+import type { RealtimeModuleOptions } from './realtime-module-options.ts';
+import { RealtimeLifecycle } from './realtime-lifecycle.ts';
+import { RealtimeTransports } from './realtime-transports.ts';
 
 /**
  * Realtime for a service: `RealtimePublisher` for whoever decides what to send and, with `serveConnections`,

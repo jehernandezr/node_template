@@ -10,16 +10,16 @@ import {
 } from '@platform/messaging';
 import { ErrorDescriptor } from '@platform/kernel';
 import type { LoggerPort } from '@platform/observability';
-import type { AwsErrorTranslator } from './aws-error-translator.js';
-import type { AwsMessagingNames } from './aws-messaging-names.js';
-import { AwsOperation } from './aws-operation.enum.js';
-import { DeliveryAction } from './delivery-action.enum.js';
-import type { DeliveryReport } from './delivery-report.js';
-import { SqsConsumerConfig } from './sqs-consumer-config.js';
-import type { SqsDeadLetterRedriver } from './sqs-dead-letter-redriver.js';
-import type { SqsDelivery } from './sqs-delivery.js';
-import type { SqsVisibilityExtender } from './sqs-visibility-extender.js';
-import type { SqsVisibilityLease } from './sqs-visibility-lease.js';
+import type { AwsErrorTranslator } from './aws-error-translator.ts';
+import type { AwsMessagingNames } from './aws-messaging-names.ts';
+import { AwsOperation } from './aws-operation.enum.ts';
+import { DeliveryAction } from './delivery-action.enum.ts';
+import type { DeliveryReport } from './delivery-report.ts';
+import { SqsConsumerConfig } from './sqs-consumer-config.ts';
+import type { SqsDeadLetterRedriver } from './sqs-dead-letter-redriver.ts';
+import type { SqsDelivery } from './sqs-delivery.ts';
+import type { SqsVisibilityExtender } from './sqs-visibility-extender.ts';
+import type { SqsVisibilityLease } from './sqs-visibility-lease.ts';
 
 /**
  * Dispatches a batch of deliveries from an SQS queue with the `MessageDispatcher` and

@@ -12,9 +12,9 @@ import {
 import type { HandlerResult } from '@platform/internal-api';
 import { InternalHandler } from '@platform/internal-api/nest';
 import { CallOutcome } from '@platform/primitives';
-import { LocalInvoicesFacade } from '../application/local-invoices.facade.js';
-import { RecordPaymentNoticeUseCase } from '../application/record-payment-notice.use-case.js';
-import type { InvoiceState } from '../domain/invoice.js';
+import { LocalInvoicesFacade } from '../application/local-invoices.facade.ts';
+import { RecordPaymentNoticeUseCase } from '../application/record-payment-notice.use-case.ts';
+import type { InvoiceState } from '../domain/invoice.ts';
 
 /**
  * The result of a charge that the provider reports later, as its webhook would, and the invoice history

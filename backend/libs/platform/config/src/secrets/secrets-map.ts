@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import { ConfigValidationError } from '../errors/config-validation.error.js';
-import type { SecretReference } from './secret-reference.js';
+import { ConfigValidationError } from '../errors/config-validation.error.ts';
+import type { SecretReference } from './secret-reference.ts';
 
 /**
  * The `SECRETS_MAP` variable: a JSON object from variable name to the secret that holds its value. Each value is a

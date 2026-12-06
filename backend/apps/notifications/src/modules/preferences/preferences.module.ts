@@ -1,13 +1,13 @@
 import { Module } from '@nestjs/common';
 import { PersistenceModule } from '@platform/persistence/nest';
-import { preferencesShardMigrations } from './adapters/migrations/index.js';
-import { PreferencesTenantMoveManifest } from './adapters/preferences-tenant-move.manifest.js';
-import { ManagePreferencesUseCase } from './application/manage-preferences.use-case.js';
-import { PreferencesFacade } from './application/preferences.facade.js';
-import { PreferencesRepository } from './ports/preferences.repository.js';
-import { NotificationPreferencesEntity } from './adapters/entities/notification-preferences.entity.js';
-import { TypeOrmPreferencesRepository } from './adapters/typeorm-preferences.repository.js';
-import { PreferencesController } from './handlers/preferences.controller.js';
+import { preferencesShardMigrations } from './adapters/migrations/index.ts';
+import { PreferencesTenantMoveManifest } from './adapters/preferences-tenant-move.manifest.ts';
+import { ManagePreferencesUseCase } from './application/manage-preferences.use-case.ts';
+import { PreferencesFacade } from './application/preferences.facade.ts';
+import { PreferencesRepository } from './ports/preferences.repository.ts';
+import { NotificationPreferencesEntity } from './adapters/entities/notification-preferences.entity.ts';
+import { TypeOrmPreferencesRepository } from './adapters/typeorm-preferences.repository.ts';
+import { PreferencesController } from './handlers/preferences.controller.ts';
 
 /** Per-user notification preferences. */
 @Module({

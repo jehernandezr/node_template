@@ -4,9 +4,9 @@ import {
   type CallOutcome as Outcome,
   type CallOutcomeFactory,
 } from '@platform/primitives';
-import { InternalApiReason } from '../contract/internal-api-reason.enum.js';
-import type { CallErrorContext } from './call-error-context.js';
-import { RetryableOutcomeError } from './retryable-outcome.error.js';
+import { InternalApiReason } from '../contract/internal-api-reason.enum.ts';
+import type { CallErrorContext } from './call-error-context.ts';
+import { RetryableOutcomeError } from './retryable-outcome.error.ts';
 
 /** Converts what `ResilienceRegistry.execute` throws into the `CallOutcome` of the call. */
 export class CallErrorTranslator {

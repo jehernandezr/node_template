@@ -1,8 +1,8 @@
 import { createCipheriv, createHash, randomBytes } from 'node:crypto';
 import { Secret } from '@platform/config';
-import { StaticAppConfig } from '../../../../__tests__/utils/index.js';
-import { IdentitySettings } from '../../../../identity.settings.js';
-import { AesGcmSecretBox } from '../aes-gcm-secret-box.js';
+import { StaticAppConfig } from '../../../../__tests__/utils/index.ts';
+import { IdentitySettings } from '../../../../identity.settings.ts';
+import { AesGcmSecretBox } from '../aes-gcm-secret-box.ts';
 
 const DATA_KEY = 'spec'.repeat(8);
 const ANA = '01941f29-7c00-7000-8000-0000000000a1';

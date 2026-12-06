@@ -1,6 +1,6 @@
-import { IdentityMailerKind } from '../../../../shared/enums/identity-mailer-kind.enum.js';
-import { IdentityMailerSelector } from '../identity-mailer-selector.js';
-import { MemoryIdentityMailer } from '../memory-identity-mailer.js';
+import { IdentityMailerKind } from '../../../../shared/enums/identity-mailer-kind.enum.ts';
+import { IdentityMailerSelector } from '../identity-mailer-selector.ts';
+import { MemoryIdentityMailer } from '../memory-identity-mailer.ts';
 
 class SelectorFixture {
   readonly memory = new MemoryIdentityMailer();

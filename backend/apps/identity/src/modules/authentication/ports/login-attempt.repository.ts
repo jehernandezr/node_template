@@ -1,5 +1,5 @@
 import type { UserRef } from '@contracts/platform';
-import type { LoginAttempt } from '../domain/login-attempt.js';
+import type { LoginAttempt } from '../domain/login-attempt.ts';
 
 /** Log of sign-in attempts, in the user shard. */
 export abstract class LoginAttemptRepository {

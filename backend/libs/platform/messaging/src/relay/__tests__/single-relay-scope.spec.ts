@@ -1,4 +1,4 @@
-import { SingleRelayScope } from '../single-relay-scope.js';
+import { SingleRelayScope } from '../single-relay-scope.ts';
 
 describe('SingleRelayScope', () => {
   it('runs the body once, without a partition context', async () => {

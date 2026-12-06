@@ -4,10 +4,10 @@ import type {
   SignInResponse,
   StepUpResult,
 } from '@contracts/identity';
-import type { PendingPurpose } from '../../../shared/enums/pending-purpose.enum.js';
-import type { PendingAuthentication } from '../../../shared/types/pending-authentication.type.js';
-import type { UserRef } from '../../../shared/types/user-ref.type.js';
-import type { StartPendingInput } from '../domain/start-pending-input.js';
+import type { PendingPurpose } from '../../../shared/enums/pending-purpose.enum.ts';
+import type { PendingAuthentication } from '../../../shared/types/pending-authentication.type.ts';
+import type { UserRef } from '../../../shared/types/user-ref.type.ts';
+import type { StartPendingInput } from '../domain/start-pending-input.ts';
 
 /** Starts and completes the second factor challenges of sign-in and step-up for the other modules. */
 export abstract class MfaFacade {

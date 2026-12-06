@@ -1,7 +1,7 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { HttpAdapterHost } from '@nestjs/core';
 import { InternalHeader, LatticeEntries } from '@platform/internal-api';
-import { LatticeTargetServer } from '../lattice-target-server.js';
+import { LatticeTargetServer } from '../lattice-target-server.ts';
 
 const IDENTITY =
   'Principal=arn:aws:sts::123456789012:assumed-role/nt-dev-tasks-api-task/s1; Type=AWS_IAM';

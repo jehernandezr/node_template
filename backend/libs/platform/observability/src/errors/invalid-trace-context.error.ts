@@ -1,5 +1,5 @@
 import { FailureKind, PlatformError } from '@platform/kernel';
-import { ObservabilityErrorCode } from './observability-error-code.enum.js';
+import { ObservabilityErrorCode } from './observability-error-code.enum.ts';
 
 /** A trace id or a `traceparent` does not meet the W3C format. The message does not repeat the received value. */
 export class InvalidTraceContextError extends PlatformError {

@@ -7,10 +7,10 @@ import {
 } from '@platform/internal-api';
 import type { Clock } from '@platform/kernel';
 import { SignatureV4 } from '@smithy/signature-v4';
-import type { AwsCredentialsProvider } from '../aws-credentials-provider.js';
-import { NodeSha256 } from './node-sha256.js';
-import { SigV4Service } from './sigv4-service.enum.js';
-import type { SigV4SignerSettings } from './sigv4-signer-settings.js';
+import type { AwsCredentialsProvider } from '../aws-credentials-provider.ts';
+import { NodeSha256 } from './node-sha256.ts';
+import { SigV4Service } from './sigv4-service.enum.ts';
+import type { SigV4SignerSettings } from './sigv4-signer-settings.ts';
 
 /**
  * Signs internal calls with AWS Signature V4 and the credentials of the service

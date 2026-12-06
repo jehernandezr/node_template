@@ -1,5 +1,5 @@
 import type { Page } from '@contracts/platform';
-import type { InvitationStatus } from '../enums/tenant.enum.js';
+import type { InvitationStatus } from '../enums/tenant.enum.ts';
 
 /** Pending, accepted, revoked or expired invitation. */
 export interface InvitationSummary {

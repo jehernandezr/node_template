@@ -1,11 +1,11 @@
-import type { TenantPlacement } from '../model/tenant-placement.js';
-import { TenantStatus } from '../model/tenant-status.enum.js';
-import { SharedRecordKind } from './shared-record-kind.enum.js';
+import type { TenantPlacement } from '../model/tenant-placement.ts';
+import { TenantStatus } from '../model/tenant-status.enum.ts';
+import { SharedRecordKind } from './shared-record-kind.enum.ts';
 import type {
   SharedPlacementEntry,
   SharedRecord,
   SharedTombstone,
-} from './shared-record.js';
+} from './shared-record.ts';
 
 /**
  * Serializes and validates what `ShardRouter` stores in the shared cache, and

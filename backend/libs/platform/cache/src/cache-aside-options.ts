@@ -1,10 +1,10 @@
 import type { TransactionManager } from '@platform/kernel';
 import type { Deadline } from '@platform/primitives';
 import type { ResilienceRegistry } from '@platform/resilience';
-import type { CacheErrorReporter } from './cache-error-reporter.js';
-import type { CallerWait } from './caller-wait.js';
-import type { SingleFlight } from './single-flight.js';
-import type { TtlJitter } from './ttl-jitter.js';
+import type { CacheErrorReporter } from './cache-error-reporter.ts';
+import type { CallerWait } from './caller-wait.ts';
+import type { SingleFlight } from './single-flight.ts';
+import type { TtlJitter } from './ttl-jitter.ts';
 
 /**
  * What `CacheAside` needs from `@platform/resilience`: running a call

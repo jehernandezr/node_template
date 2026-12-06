@@ -4,17 +4,17 @@ import { EnvelopeFactory } from '@platform/messaging';
 import { CacheModule } from '@platform/cache/nest';
 import { PersistenceModule } from '@platform/persistence/nest';
 import { SagaModule } from '@platform/saga/nest';
-import { ChangeSmokeOrderStatus } from './change-smoke-order-status.js';
-import { RegisterSmokeOrder } from './register-smoke-order.js';
-import { SmokeCacheNamespace } from './smoke-cache-namespace.enum.js';
-import { SmokeOrderCache } from './smoke-order-cache.js';
-import { SmokeOrderConsumer } from './smoke-order-consumer.js';
-import { SmokeOrderEntity } from './smoke-order.entity.js';
-import { SmokeOrderLedger } from './smoke-order-ledger.js';
-import { SmokeOrderMapper } from './smoke-order.mapper.js';
-import { SmokeOrderRepository } from './smoke-order.repository.js';
-import { SmokeStockHandlers } from './smoke-stock-handlers.js';
-import { SmokeWelcomeSaga } from './smoke-welcome-saga.js';
+import { ChangeSmokeOrderStatus } from './change-smoke-order-status.ts';
+import { RegisterSmokeOrder } from './register-smoke-order.ts';
+import { SmokeCacheNamespace } from './smoke-cache-namespace.enum.ts';
+import { SmokeOrderCache } from './smoke-order-cache.ts';
+import { SmokeOrderConsumer } from './smoke-order-consumer.ts';
+import { SmokeOrderEntity } from './smoke-order.entity.ts';
+import { SmokeOrderLedger } from './smoke-order-ledger.ts';
+import { SmokeOrderMapper } from './smoke-order.mapper.ts';
+import { SmokeOrderRepository } from './smoke-order.repository.ts';
+import { SmokeStockHandlers } from './smoke-stock-handlers.ts';
+import { SmokeWelcomeSaga } from './smoke-welcome-saga.ts';
 
 /** Business module of the test: its per-tenant table, its cache, its saga and its pieces. */
 @Module({

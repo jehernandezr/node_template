@@ -1,10 +1,10 @@
 import { Compensation, defineCall } from '@contracts/platform';
 import { CallResolver } from '@platform/internal-api';
 import { z } from 'zod';
-import { SagaError } from '../../errors/saga-error.js';
-import { SagaErrorCode } from '../../errors/saga-error-code.enum.js';
-import { StepStatus } from '../../model/step-status.enum.js';
-import { SagaFlow } from '../saga-flow.js';
+import { SagaError } from '../../errors/saga-error.ts';
+import { SagaErrorCode } from '../../errors/saga-error-code.enum.ts';
+import { StepStatus } from '../../model/step-status.enum.ts';
+import { SagaFlow } from '../saga-flow.ts';
 
 const CREATE_A = defineCall({
   id: 'a.item.create.v1',

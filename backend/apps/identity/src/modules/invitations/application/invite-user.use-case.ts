@@ -2,19 +2,19 @@ import { Injectable } from '@nestjs/common';
 import type { InvitationSummary, InviteUserRequest } from '@contracts/identity';
 import { ActorGuards, type Actor } from '@platform/auth';
 import { Clock, IdGenerator, TransactionManager } from '@platform/kernel';
-import { SecretGenerator } from '../../../shared/security/secret-generator.js';
-import { SecretHasher } from '../../../shared/security/secret-hasher.js';
-import { IdentityDefaults } from '../../../shared/constants/identity-defaults.constants.js';
-import { IdentityEmailTemplate } from '../../../shared/enums/identity-email-template.enum.js';
-import { normalizeEmail } from '../../../shared/utils/email-normalization.js';
-import { AccessFacade } from '../../access/index.js';
-import { IdentityMailer } from '../../alerts/index.js';
-import { TenantsFacade } from '../../tenants/index.js';
-import { InvitationRepository } from '../ports/invitation.repository.js';
-import { InvitationToken } from '../domain/invitation-token.js';
-import { Invitation } from '../domain/invitation.js';
-import { InvitationView } from './invitation-view.js';
-import { IdentityError } from '../../../shared/errors/identity.error.js';
+import { SecretGenerator } from '../../../shared/security/secret-generator.ts';
+import { SecretHasher } from '../../../shared/security/secret-hasher.ts';
+import { IdentityDefaults } from '../../../shared/constants/identity-defaults.constants.ts';
+import { IdentityEmailTemplate } from '../../../shared/enums/identity-email-template.enum.ts';
+import { normalizeEmail } from '../../../shared/utils/email-normalization.ts';
+import { AccessFacade } from '../../access/index.ts';
+import { IdentityMailer } from '../../alerts/index.ts';
+import { TenantsFacade } from '../../tenants/index.ts';
+import { InvitationRepository } from '../ports/invitation.repository.ts';
+import { InvitationToken } from '../domain/invitation-token.ts';
+import { Invitation } from '../domain/invitation.ts';
+import { InvitationView } from './invitation-view.ts';
+import { IdentityError } from '../../../shared/errors/identity.error.ts';
 
 /**
  * Invites an email to the tenant with some groups and sends it the link with the token. The groups cannot grant

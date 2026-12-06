@@ -1,6 +1,6 @@
 import { getMetadataArgsStorage, type QueryRunner } from 'typeorm';
-import { InvoiceLineEntity } from '../../entities/invoice-line.entity.js';
-import { invoiceShardMigrations } from '../index.js';
+import { InvoiceLineEntity } from '../../entities/invoice-line.entity.ts';
+import { invoiceShardMigrations } from '../index.ts';
 
 /** Query runner that only records the SQL a migration sends. */
 class RecordingQueryRunner {

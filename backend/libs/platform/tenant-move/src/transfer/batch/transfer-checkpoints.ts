@@ -1,5 +1,5 @@
 import type { DataSource, QueryRunner } from 'typeorm';
-import type { TableChecksum } from './table-checksum.js';
+import type { TableChecksum } from './table-checksum.ts';
 
 /** What a previous call left done of a table's verification. */
 export interface TableCheckpoint {

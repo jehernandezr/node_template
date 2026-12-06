@@ -1,7 +1,7 @@
 import { Injectable, type OnModuleInit } from '@nestjs/common';
 import { HealthRegistry } from '@platform/observability';
-import { CatalogHealthCheck } from './catalog-health-check.js';
-import { ShardsHealthCheck } from './shards-health-check.js';
+import { CatalogHealthCheck } from './catalog-health-check.ts';
+import { ShardsHealthCheck } from './shards-health-check.ts';
 
 /** Registers the database checks in `HealthRegistry` when the module starts. */
 @Injectable()

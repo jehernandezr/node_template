@@ -1,9 +1,9 @@
 import { Module } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
-import { IdGenerator } from '../../ids/id-generator.js';
-import { RandomSource } from '../../random/random-source.js';
-import { Clock } from '../../time/clock.js';
-import { KernelModule } from '../kernel.module.js';
+import { IdGenerator } from '../../ids/id-generator.ts';
+import { RandomSource } from '../../random/random-source.ts';
+import { Clock } from '../../time/clock.ts';
+import { KernelModule } from '../kernel.module.ts';
 
 /** A module that imports nothing: it only sees the kernel because the kernel is global. */
 @Module({})

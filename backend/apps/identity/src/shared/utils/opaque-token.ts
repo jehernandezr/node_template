@@ -1,4 +1,4 @@
-import { decodeBase64Url, encodeBase64Url } from './base64url.js';
+import { decodeBase64Url, encodeBase64Url } from './base64url.ts';
 
 const SEPARATOR = '_';
 

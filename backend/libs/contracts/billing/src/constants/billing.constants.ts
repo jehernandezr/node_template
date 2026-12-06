@@ -1,4 +1,4 @@
-import { UsageAggregationKind } from '../enums/billing.enum.js';
+import { UsageAggregationKind } from '../enums/billing.enum.ts';
 
 /** Limits of the billing fields. Every text and every list in the contract is bounded by one of these values. */
 export const BillingLimits = {

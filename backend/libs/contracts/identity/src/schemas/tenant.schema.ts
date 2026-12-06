@@ -1,12 +1,12 @@
 import { z } from 'zod';
 import { IdSchema, pageOf, TimestampSchema } from '@contracts/platform';
-import { IdentityLimits } from '../constants/identity.constants.js';
+import { IdentityLimits } from '../constants/identity.constants.ts';
 import {
   MembershipChangeKind,
   TenantKind,
   TenantLifecycle,
   TenantRole,
-} from '../enums/tenant.enum.js';
+} from '../enums/tenant.enum.ts';
 import type {
   CreateTenantInput,
   CreateTenantRequest,
@@ -18,7 +18,7 @@ import type {
   TenantRefInput,
   TenantSummary,
   UpdateTenantRequest,
-} from '../types/tenant.type.js';
+} from '../types/tenant.type.ts';
 
 export const TenantRoleSchema = z
   .enum(TenantRole)

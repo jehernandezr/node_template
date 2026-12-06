@@ -1,5 +1,5 @@
-import type { JsonObject } from '../json.type.js';
-import { OpenApiBuilder } from '../open-api-builder.js';
+import type { JsonObject } from '../json.type.ts';
+import { OpenApiBuilder } from '../open-api-builder.ts';
 
 const contract: JsonObject = {
   formatVersion: 2,

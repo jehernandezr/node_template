@@ -2,11 +2,11 @@ import { Global, Module } from '@nestjs/common';
 import { Clock } from '@platform/kernel';
 import { ConfigModule } from '@platform/config/nest';
 import { RealtimeConfig, type RealtimeSettings } from '@platform/realtime';
-import { ValkeyPresenceTracker } from '../realtime/valkey-presence-tracker.js';
-import { ValkeyRealtimeStream } from '../realtime/valkey-realtime-stream.js';
-import { ValkeyCommandExecutor } from '../valkey-command-executor.js';
-import { ValkeyKeyspace } from '../valkey-keyspace.js';
-import { ValkeySubscriberSource } from '../valkey-subscriber-source.js';
+import { ValkeyPresenceTracker } from '../realtime/valkey-presence-tracker.ts';
+import { ValkeyRealtimeStream } from '../realtime/valkey-realtime-stream.ts';
+import { ValkeyCommandExecutor } from '../valkey-command-executor.ts';
+import { ValkeyKeyspace } from '../valkey-keyspace.ts';
+import { ValkeySubscriberSource } from '../valkey-subscriber-source.ts';
 
 /**
  * Realtime stream and presence on the `ValkeyModule` client. It is separate so only the service

@@ -1,7 +1,7 @@
 import { identityContract, IdentityErrorCode } from '@contracts/identity';
 import { ErrorCatalog, platformErrorCatalog } from '@contracts/platform';
 import { authErrorCatalog } from '@platform/auth';
-import { IDENTITY_ERROR_CATALOGS } from '../identity-error-catalogs.constants.js';
+import { IDENTITY_ERROR_CATALOGS } from '../identity-error-catalogs.constants.ts';
 
 describe('IDENTITY_ERROR_CATALOGS', () => {
   const registerAll = (): ErrorCatalog => {

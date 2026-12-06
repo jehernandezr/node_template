@@ -9,32 +9,32 @@ import {
   type TenantMoveSettings,
 } from '@platform/tenant-move';
 import { TenantMoveModule } from '@platform/tenant-move/nest';
-import { TenantMoveOptions } from './application/tenant-move-options.js';
-import { FinishTenantMoveUseCase } from './application/finish-tenant-move.use-case.js';
-import { IdentityTenantMoveListener } from './handlers/identity-tenant-move.listener.js';
-import { MoveTenantSaga } from './application/sagas/move-tenant/move-tenant.saga.js';
-import { StartTenantMoveUseCase } from './application/start-tenant-move.use-case.js';
-import { CleanUpTenantMovesUseCase } from './application/clean-up-tenant-moves.use-case.js';
-import { TenantMoveCleanupJob } from './handlers/tenant-move-cleanup.job.js';
-import { TenantMovesCoreModule } from './tenant-moves-core.module.js';
-import { TenantMovesInternalHandler } from './handlers/tenant-moves.internal.js';
+import { TenantMoveOptions } from './application/tenant-move-options.ts';
+import { FinishTenantMoveUseCase } from './application/finish-tenant-move.use-case.ts';
+import { IdentityTenantMoveListener } from './handlers/identity-tenant-move.listener.ts';
+import { MoveTenantSaga } from './application/sagas/move-tenant/move-tenant.saga.ts';
+import { StartTenantMoveUseCase } from './application/start-tenant-move.use-case.ts';
+import { CleanUpTenantMovesUseCase } from './application/clean-up-tenant-moves.use-case.ts';
+import { TenantMoveCleanupJob } from './handlers/tenant-move-cleanup.job.ts';
+import { TenantMovesCoreModule } from './tenant-moves-core.module.ts';
+import { TenantMovesInternalHandler } from './handlers/tenant-moves.internal.ts';
 
-import { AccessModule } from '../access/access.module.js';
-import { ApiKeysModule } from '../api-keys/api-keys.module.js';
-import { AuthenticationModule } from '../authentication/authentication.module.js';
-import { DevicesModule } from '../devices/devices.module.js';
-import { InvitationsModule } from '../invitations/invitations.module.js';
-import { MfaModule } from '../mfa/mfa.module.js';
-import { PasskeysModule } from '../passkeys/passkeys.module.js';
-import { PasswordsModule } from '../passwords/passwords.module.js';
-import { SessionsModule } from '../sessions/sessions.module.js';
-import { TenantsModule } from '../tenants/tenants.module.js';
-import { UsersModule } from '../users/users.module.js';
-import { PasskeysCoreModule } from '../passkeys/passkeys-core.module.js';
-import { SagasModule } from '../sagas/sagas.module.js';
-import { TenantsCoreModule } from '../tenants/tenants-core.module.js';
-import { UsersCoreModule } from '../users/users-core.module.js';
-import { tenantMovesCatalogMigrations } from './adapters/migrations/index.js';
+import { AccessModule } from '../access/access.module.ts';
+import { ApiKeysModule } from '../api-keys/api-keys.module.ts';
+import { AuthenticationModule } from '../authentication/authentication.module.ts';
+import { DevicesModule } from '../devices/devices.module.ts';
+import { InvitationsModule } from '../invitations/invitations.module.ts';
+import { MfaModule } from '../mfa/mfa.module.ts';
+import { PasskeysModule } from '../passkeys/passkeys.module.ts';
+import { PasswordsModule } from '../passwords/passwords.module.ts';
+import { SessionsModule } from '../sessions/sessions.module.ts';
+import { TenantsModule } from '../tenants/tenants.module.ts';
+import { UsersModule } from '../users/users.module.ts';
+import { PasskeysCoreModule } from '../passkeys/passkeys-core.module.ts';
+import { SagasModule } from '../sagas/sagas.module.ts';
+import { TenantsCoreModule } from '../tenants/tenants-core.module.ts';
+import { UsersCoreModule } from '../users/users-core.module.ts';
+import { tenantMovesCatalogMigrations } from './adapters/migrations/index.ts';
 // generated:modules:imports
 
 /** The manifests of identity's modules in copy order: `users` first, because the tables of its users hang off it. */

@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import type { Entitlements } from '@contracts/billing';
-import { SubscriptionsFacade } from '../../subscriptions/index.js';
+import { SubscriptionsFacade } from '../../subscriptions/index.ts';
 
 /** Reads the plan features and quotas a tenant is entitled to now. */
 @Injectable()

@@ -1,9 +1,9 @@
 import { Module, type DynamicModule, type Provider } from '@nestjs/common';
 import { ConfigModule } from '@platform/config/nest';
-import { EmbeddingProvider } from '../embedding-provider.js';
-import { SearchIndexFactory } from '../search-index-factory.js';
-import { SearchConfig, type SearchSettings } from '../search.config.js';
-import type { SearchModuleOptions } from './search-module-options.js';
+import { EmbeddingProvider } from '../embedding-provider.ts';
+import { SearchIndexFactory } from '../search-index-factory.ts';
+import { SearchConfig, type SearchSettings } from '../search.config.ts';
+import type { SearchModuleOptions } from './search-module-options.ts';
 
 /**
  * Global search configuration and `SearchIndexFactory`. Each business module provides the `SearchIndex` with

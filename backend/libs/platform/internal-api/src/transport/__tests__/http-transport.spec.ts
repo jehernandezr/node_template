@@ -4,16 +4,16 @@ import {
   CallOutcomeKind,
   RetryAfterParser,
 } from '@platform/primitives';
-import { HmacInternalCallAuthenticator } from '../../auth/hmac-internal-call-authenticator.js';
-import { RecordingRequestSigner } from '../../__tests__/utils/index.js';
-import { HmacSigner } from '../../signing/hmac-signer.js';
-import { InternalApiErrorCode } from '../../errors/internal-api-error-code.enum.js';
-import { HttpOutcomeReader } from '../http-outcome-reader.js';
-import { HttpTransport } from '../http-transport.js';
-import { InternalApiRoute } from '../internal-api-route.js';
-import { InternalHeader } from '../internal-header.enum.js';
-import { ServiceBaseUrls } from '../service-base-urls.js';
-import { FakeFetcher } from './utils/fake-fetcher.js';
+import { HmacInternalCallAuthenticator } from '../../auth/hmac-internal-call-authenticator.ts';
+import { RecordingRequestSigner } from '../../__tests__/utils/index.ts';
+import { HmacSigner } from '../../signing/hmac-signer.ts';
+import { InternalApiErrorCode } from '../../errors/internal-api-error-code.enum.ts';
+import { HttpOutcomeReader } from '../http-outcome-reader.ts';
+import { HttpTransport } from '../http-transport.ts';
+import { InternalApiRoute } from '../internal-api-route.ts';
+import { InternalHeader } from '../internal-header.enum.ts';
+import { ServiceBaseUrls } from '../service-base-urls.ts';
+import { FakeFetcher } from './utils/fake-fetcher.ts';
 
 const SECRET = 'test-secret-of-the-http-transport';
 const CALL_ID = 'billing.invoices.create.v1';

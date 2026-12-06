@@ -1,4 +1,4 @@
-import { CookieParser } from '../../cookies/cookie-parser.js';
+import { CookieParser } from '../../cookies/cookie-parser.ts';
 
 describe('CookieParser', () => {
   it('reads name and value pairs separated by semicolons', () => {

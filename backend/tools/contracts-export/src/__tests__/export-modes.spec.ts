@@ -1,6 +1,6 @@
-import { CheckMode } from '../check-mode.js';
-import { WriteMode } from '../write-mode.js';
-import { InMemoryFileSystem } from './utils/in-memory-file-system.js';
+import { CheckMode } from '../check-mode.ts';
+import { WriteMode } from '../write-mode.ts';
+import { InMemoryFileSystem } from './utils/in-memory-file-system.ts';
 
 const UP_TO_DATE = 'Generated files up to date.';
 

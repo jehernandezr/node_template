@@ -5,7 +5,7 @@ import type {
   ReportGranularity,
   ReportRunStatus,
   ReportType,
-} from '../enums/reports.enum.js';
+} from '../enums/reports.enum.ts';
 
 /** Parameters of a report: calendar date range and granularity. */
 export interface ReportParams {

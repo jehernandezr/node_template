@@ -1,4 +1,4 @@
-import type { Id } from './ids/id.js';
+import type { Id } from './ids/id.ts';
 
 /** Object with identity: two entities are equal if they have the same `id`. */
 export abstract class Entity<TId extends Id = Id> {

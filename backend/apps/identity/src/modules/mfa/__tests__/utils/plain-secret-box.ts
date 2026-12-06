@@ -1,4 +1,4 @@
-import { SecretBox } from '../../ports/secret-box.js';
+import { SecretBox } from '../../ports/secret-box.ts';
 
 /** `SecretBox` that keeps the secret as base64 after its owner: the tests only need to read back what they stored. */
 export class PlainSecretBox extends SecretBox {

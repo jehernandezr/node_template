@@ -1,5 +1,5 @@
 import type { ServiceContract } from '@contracts/platform';
-import { ContractRegistry } from '../../contract-registry.js';
+import { ContractRegistry } from '../../contract-registry.ts';
 
 /** Registry with a fixed list of contracts, to test without discovering folders. */
 export class StaticContractRegistry extends ContractRegistry {

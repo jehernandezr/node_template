@@ -1,7 +1,7 @@
 import { PrimitivesErrorCode } from '@platform/primitives';
-import { RateLimitCallValidator } from '../rate-limit-call-validator.js';
-import { RateLimitLimits } from '../rate-limit-limits.js';
-import type { RateLimitRule } from '../rate-limit-rule.js';
+import { RateLimitCallValidator } from '../rate-limit-call-validator.ts';
+import { RateLimitLimits } from '../rate-limit-limits.ts';
+import type { RateLimitRule } from '../rate-limit-rule.ts';
 
 const VALID: RateLimitRule = {
   name: 'login.by-ip',

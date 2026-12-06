@@ -3,9 +3,9 @@ import type { TenantDirectoryEntry } from '@contracts/platform';
 import { InternalClient } from '@platform/internal-api';
 import { IdGenerator } from '@platform/kernel';
 import { CallOutcomeKind } from '@platform/primitives';
-import { FollowerDirectoryUnavailableError } from '../../../shared/errors/follower-directory-unavailable.error.js';
-import { TenantDirectoryFollowers } from '../application/sagas/tenant-onboarding/tenant-directory-followers.js';
-import { FollowerDirectories } from '../ports/follower-directories.js';
+import { FollowerDirectoryUnavailableError } from '../../../shared/errors/follower-directory-unavailable.error.ts';
+import { TenantDirectoryFollowers } from '../application/sagas/tenant-onboarding/tenant-directory-followers.ts';
+import { FollowerDirectories } from '../ports/follower-directories.ts';
 
 /** Places the tenant in each service's directory through its internal call, one after another. */
 @Injectable()

@@ -1,13 +1,13 @@
 import { defineCommand, defineEvent } from '@contracts/platform';
 import { BackoffStrategy, RetryPolicy } from '@platform/primitives';
 import { z } from 'zod';
-import { MessageKind } from '../../contracts/message-contract.js';
-import { QueueDef } from '../queue-def.js';
-import { Route } from '../route.js';
-import { TargetKind } from '../target-kind.enum.js';
-import { TopicDef } from '../topic-def.js';
-import { TopologyError } from '../../errors/topology.error.js';
-import { Topology, TopologyIssueKind, TopologySeverity } from '../topology.js';
+import { MessageKind } from '../../contracts/message-contract.ts';
+import { QueueDef } from '../queue-def.ts';
+import { Route } from '../route.ts';
+import { TargetKind } from '../target-kind.enum.ts';
+import { TopicDef } from '../topic-def.ts';
+import { TopologyError } from '../../errors/topology.error.ts';
+import { Topology, TopologyIssueKind, TopologySeverity } from '../topology.ts';
 
 const TaskUpdated = defineEvent({
   type: 'tasks.task.updated.v1',

@@ -16,16 +16,16 @@ import {
   ServiceDefinitionBuilder,
   ServiceTestApp,
   ServiceTestServers,
-} from '../../../__tests__/utils/index.js';
-import { HttpApplicationConfigurer } from '../../bootstrap/http-application-configurer.js';
-import { HealthRoute } from '../../health/health-route.enum.js';
+} from '../../../__tests__/utils/index.ts';
+import { HttpApplicationConfigurer } from '../../bootstrap/http-application-configurer.ts';
+import { HealthRoute } from '../../health/health-route.enum.ts';
 import {
   OutageProbeCache,
   OutageProbeJob,
   OutageProbeJobName,
   OutageProbeRootModule,
   runtimeProbeContract,
-} from './utils/index.js';
+} from './utils/index.ts';
 
 jest.setTimeout(240_000);
 

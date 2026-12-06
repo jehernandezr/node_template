@@ -1,5 +1,5 @@
 import type { TenantDirectoryCalls } from '@contracts/platform';
-import type { TenantMoveManifest } from '../manifest/tenant-move-manifest.js';
+import type { TenantMoveManifest } from '../manifest/tenant-move-manifest.ts';
 
 /** What each service that follows the identity placement passes to `TenantDirectoryModule.forFeature`. */
 export interface TenantDirectoryFeatureOptions {

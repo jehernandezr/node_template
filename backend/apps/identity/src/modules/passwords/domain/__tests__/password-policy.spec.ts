@@ -1,4 +1,4 @@
-import { PasswordPolicy, PasswordPolicyViolation } from '../password-policy.js';
+import { PasswordPolicy, PasswordPolicyViolation } from '../password-policy.ts';
 
 describe('PasswordPolicy', () => {
   const policy = new PasswordPolicy();

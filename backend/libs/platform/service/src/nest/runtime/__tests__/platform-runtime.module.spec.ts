@@ -18,8 +18,8 @@ import {
   SqsDeliveryProcessor,
   SqsLambdaHandler,
 } from '@platform/adapters-aws';
-import { PlacedTenantVerifier } from '../../../messaging/placed-tenant-verifier.js';
-import { TenantDeliveryContext } from '../../../messaging/tenant-delivery-context.js';
+import { PlacedTenantVerifier } from '../../../messaging/placed-tenant-verifier.ts';
+import { TenantDeliveryContext } from '../../../messaging/tenant-delivery-context.ts';
 import { AppConfig } from '@platform/config';
 import { ValkeyAuthMode } from '@platform/adapters-valkey';
 import {
@@ -35,17 +35,17 @@ import { MessagingModule } from '@platform/messaging/nest';
 import { InternalApiModule } from '@platform/internal-api/nest';
 import { SagaModule } from '@platform/saga/nest';
 import { RecordingEnvelopePublisher } from '@platform/messaging/test-utils';
-import { ServiceInternalTransport } from '../../../service-internal-api.js';
-import { UseCaseRunner } from '../../../use-case-runner.js';
+import { ServiceInternalTransport } from '../../../service-internal-api.ts';
+import { UseCaseRunner } from '../../../use-case-runner.ts';
 import {
   regionsConfigSchema,
   ServiceRegions,
-} from '../../../regions/regions.config.js';
+} from '../../../regions/regions.config.ts';
 import {
   TenantWritesConfig,
   tenantWritesConfigSchema,
-} from '../../../regions/tenant-writes.config.js';
-import { InvalidServiceDefinitionError } from '../../../errors/invalid-service-definition.error.js';
+} from '../../../regions/tenant-writes.config.ts';
+import { InvalidServiceDefinitionError } from '../../../errors/invalid-service-definition.error.ts';
 import { ValkeyWriteGate } from '@platform/adapters-valkey';
 import { TenantWriteGate } from '@platform/sharding';
 import {
@@ -53,12 +53,12 @@ import {
   type ShardingModuleOptions,
 } from '@platform/sharding/nest';
 import type { Provider } from '@nestjs/common';
-import { ServiceDefinitionBuilder } from '../../../__tests__/utils/index.js';
-import { HealthModule } from '../../health/health.module.js';
-import { QueueConsumption } from '../queue-consumption.enum.js';
+import { ServiceDefinitionBuilder } from '../../../__tests__/utils/index.ts';
+import { HealthModule } from '../../health/health.module.ts';
+import { QueueConsumption } from '../queue-consumption.enum.ts';
 import { KernelModule } from '@platform/kernel/nest';
-import { PlatformRuntimeModule } from '../platform-runtime.module.js';
-import { ImportedModules, RuntimeProbeRecorded } from './utils/index.js';
+import { PlatformRuntimeModule } from '../platform-runtime.module.ts';
+import { ImportedModules, RuntimeProbeRecorded } from './utils/index.ts';
 
 describe('PlatformRuntimeModule', () => {
   describe('forService', () => {

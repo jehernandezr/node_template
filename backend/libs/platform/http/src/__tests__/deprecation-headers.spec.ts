@@ -1,5 +1,5 @@
 import { Access, defineRoute, HttpMethod } from '@contracts/platform';
-import { DeprecationHeaders } from '../deprecation-headers.js';
+import { DeprecationHeaders } from '../deprecation-headers.ts';
 
 const plain = defineRoute({
   id: 'demo.plain.get',

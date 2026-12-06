@@ -1,4 +1,4 @@
-import type { SagaCallContext } from './saga-call-context.js';
+import type { SagaCallContext } from './saga-call-context.ts';
 
 /** Data with which `SagaInstance.start` creates a new instance. */
 export interface StartSagaInstance {

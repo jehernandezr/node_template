@@ -1,6 +1,6 @@
 import { defineTopic } from '@contracts/platform';
-import { ReportsTopic } from '../enums/identifiers.enum.js';
-import { RunCompletedEvent } from './reports.events.js';
+import { ReportsTopic } from '../enums/identifiers.enum.ts';
+import { RunCompletedEvent } from './reports.events.ts';
 
 /** Topic of the reports events. Consumed by notifications. */
 export const ReportsEventsTopic = defineTopic({

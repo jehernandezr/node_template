@@ -1,4 +1,4 @@
-import type { AccessGrant } from './access-grant.js';
+import type { AccessGrant } from './access-grant.ts';
 
 /** Delivers the `AccessGrant` of a user in a tenant. */
 export abstract class AccessResolver {

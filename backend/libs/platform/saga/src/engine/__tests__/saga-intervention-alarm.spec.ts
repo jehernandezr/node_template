@@ -1,9 +1,9 @@
 import { AlarmMetric } from '@platform/observability';
 import { RecordingAlarmMetrics } from '@platform/observability/test-utils';
-import { SagaInstanceBuilder } from '../../__tests__/utils/saga-instance-builder.js';
-import { SagaEventKind } from '../../model/saga-event-kind.enum.js';
-import { SagaEventPublisher } from '../saga-event-publisher.js';
-import { SagaInterventionAlarm } from '../saga-intervention-alarm.js';
+import { SagaInstanceBuilder } from '../../__tests__/utils/saga-instance-builder.ts';
+import { SagaEventKind } from '../../model/saga-event-kind.enum.ts';
+import { SagaEventPublisher } from '../saga-event-publisher.ts';
+import { SagaInterventionAlarm } from '../saga-intervention-alarm.ts';
 
 describe('SagaInterventionAlarm', () => {
   const instance = SagaInstanceBuilder.aSaga().build();

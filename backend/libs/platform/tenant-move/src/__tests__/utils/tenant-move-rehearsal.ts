@@ -10,8 +10,8 @@ import {
 import { platformSagaShardMigrations } from '@platform/adapters-postgres';
 import { TenantWriteFence, type MigrationClass } from '@platform/persistence';
 import { SagaStatus } from '@platform/saga';
-import { ManifestRowWriter } from './manifest-row-writer.js';
-import { PendingRounds } from './pending-rounds.js';
+import { ManifestRowWriter } from './manifest-row-writer.ts';
+import { PendingRounds } from './pending-rounds.ts';
 import { ShardedTestDatabase } from '@platform/persistence/test-utils';
 import {
   DirectoryWriteGate,
@@ -20,25 +20,25 @@ import {
 } from '@platform/sharding';
 import { PlacementBuilder } from '@platform/sharding/test-utils';
 import type { DataSource } from 'typeorm';
-import { ShardTenantMoveFence } from '../../fence/shard-tenant-move-fence.js';
-import { PooledShardConnections } from '../../transfer/typeorm/pooled-shard-connections.js';
-import { OpenSagaActivity } from '../../activity/open-saga-activity.js';
-import { TenantMoveShards } from '../../application/tenant-move-shards.js';
-import { TenantMoves } from '../../application/tenant-moves.js';
-import { MergedTenantMoveManifest } from '../../manifest/merged-tenant-move-manifest.js';
-import { PlatformTenantMoveManifest } from '../../manifest/platform-tenant-move-manifest.js';
-import type { TenantMoveManifest } from '../../manifest/tenant-move-manifest.js';
-import { TenantMoveTargets } from '../../targets/tenant-move-targets.js';
-import { BatchTenantDataTransfer } from '../../transfer/batch/batch-tenant-data-transfer.js';
-import type { BatchTransferOptions } from '../../transfer/batch/batch-transfer-options.js';
-import type { TableChecksum } from '../../transfer/batch/table-checksum.js';
-import { TableCopier } from '../../transfer/batch/table-copier.js';
-import type { TenantDataTransfer } from '../../transfer/tenant-data-transfer.js';
-import { TableShapeReader } from '../../transfer/batch/table-shape-reader.js';
-import { TenantRowFilter } from '../../transfer/batch/tenant-row-filter.js';
-import { TenantSession } from '../../transfer/batch/tenant-session.js';
-import { ManifestRowSeeder, type FixedColumns } from './manifest-row-seeder.js';
-import { RehearsalTransferOptions } from './rehearsal-transfer-options.js';
+import { ShardTenantMoveFence } from '../../fence/shard-tenant-move-fence.ts';
+import { PooledShardConnections } from '../../transfer/typeorm/pooled-shard-connections.ts';
+import { OpenSagaActivity } from '../../activity/open-saga-activity.ts';
+import { TenantMoveShards } from '../../application/tenant-move-shards.ts';
+import { TenantMoves } from '../../application/tenant-moves.ts';
+import { MergedTenantMoveManifest } from '../../manifest/merged-tenant-move-manifest.ts';
+import { PlatformTenantMoveManifest } from '../../manifest/platform-tenant-move-manifest.ts';
+import type { TenantMoveManifest } from '../../manifest/tenant-move-manifest.ts';
+import { TenantMoveTargets } from '../../targets/tenant-move-targets.ts';
+import { BatchTenantDataTransfer } from '../../transfer/batch/batch-tenant-data-transfer.ts';
+import type { BatchTransferOptions } from '../../transfer/batch/batch-transfer-options.ts';
+import type { TableChecksum } from '../../transfer/batch/table-checksum.ts';
+import { TableCopier } from '../../transfer/batch/table-copier.ts';
+import type { TenantDataTransfer } from '../../transfer/tenant-data-transfer.ts';
+import { TableShapeReader } from '../../transfer/batch/table-shape-reader.ts';
+import { TenantRowFilter } from '../../transfer/batch/tenant-row-filter.ts';
+import { TenantSession } from '../../transfer/batch/tenant-session.ts';
+import { ManifestRowSeeder, type FixedColumns } from './manifest-row-seeder.ts';
+import { RehearsalTransferOptions } from './rehearsal-transfer-options.ts';
 
 /** The two rehearsal shards. */
 export enum RehearsalShard {

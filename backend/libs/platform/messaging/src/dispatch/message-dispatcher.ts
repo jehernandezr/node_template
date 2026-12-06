@@ -1,28 +1,28 @@
-import { MessageKind } from '../contracts/message-contract.js';
+import { MessageKind } from '../contracts/message-contract.ts';
 import type {
   MessageDefinition,
   MessageOutput,
-} from '../contracts/message-contract.js';
-import { EnvelopeParser } from '../envelope/envelope-parser.js';
-import { EnvelopeValidator } from '../envelope/envelope-validator.js';
-import type { MessageEnvelope } from '../envelope/message-envelope.js';
-import { MessagingError } from '../errors/messaging-error.js';
-import { MessagingErrorCode } from '../errors/messaging-error-code.enum.js';
-import { MessagingGuard } from '../errors/messaging-guard.js';
-import { ClaimGuard } from './claim-guard.js';
-import { DeliveryClassifier } from './delivery-classifier.js';
-import { DeliveryExecution } from './delivery-execution.js';
-import { DispatchOutcome } from './dispatch-outcome.enum.js';
-import type { DispatchOptions } from './dispatch-options.js';
-import type { DispatchResult } from './dispatch-result.js';
-import { HandlerRegistry, type Registration } from './handler-registry.js';
+} from '../contracts/message-contract.ts';
+import { EnvelopeParser } from '../envelope/envelope-parser.ts';
+import { EnvelopeValidator } from '../envelope/envelope-validator.ts';
+import type { MessageEnvelope } from '../envelope/message-envelope.ts';
+import { MessagingError } from '../errors/messaging-error.ts';
+import { MessagingErrorCode } from '../errors/messaging-error-code.enum.ts';
+import { MessagingGuard } from '../errors/messaging-guard.ts';
+import { ClaimGuard } from './claim-guard.ts';
+import { DeliveryClassifier } from './delivery-classifier.ts';
+import { DeliveryExecution } from './delivery-execution.ts';
+import { DispatchOutcome } from './dispatch-outcome.enum.ts';
+import type { DispatchOptions } from './dispatch-options.ts';
+import type { DispatchResult } from './dispatch-result.ts';
+import { HandlerRegistry, type Registration } from './handler-registry.ts';
 import type {
   MessageDispatcherOptions,
   MessageDispatcherParts,
-} from './message-dispatcher-options.js';
-import type { MessageHandler } from './message-handler.js';
-import type { TenantGate } from './tenant-gate.js';
-import { TenantGateFactory } from './tenant-gate.factory.js';
+} from './message-dispatcher-options.ts';
+import type { MessageHandler } from './message-handler.ts';
+import type { TenantGate } from './tenant-gate.ts';
+import { TenantGateFactory } from './tenant-gate.factory.ts';
 
 /**
  * Validates and dispatches raw deliveries to their handlers: size and envelope,

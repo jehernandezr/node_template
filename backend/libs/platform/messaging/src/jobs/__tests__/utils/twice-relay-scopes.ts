@@ -1,4 +1,4 @@
-import { RelayScopes } from '../../../relay/relay-scopes.js';
+import { RelayScopes } from '../../../relay/relay-scopes.ts';
 
 /** Partition traversals that run the body twice, to test that a second pass does not duplicate. */
 export class TwiceRelayScopes extends RelayScopes {

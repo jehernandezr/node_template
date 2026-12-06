@@ -1,4 +1,4 @@
-import { TenantVerifier } from './tenant-verifier.js';
+import { TenantVerifier } from './tenant-verifier.ts';
 
 /**
  * Accepts any tenant. It is an explicit decision of the service: without a

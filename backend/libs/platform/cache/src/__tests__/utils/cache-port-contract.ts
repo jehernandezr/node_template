@@ -1,5 +1,5 @@
 import { FixedClock } from '@platform/kernel/test-utils';
-import type { CachePortHarness } from './cache-port-harness.js';
+import type { CachePortHarness } from './cache-port-harness.ts';
 
 /**
  * `CachePort` contract test: the in-memory double and the real

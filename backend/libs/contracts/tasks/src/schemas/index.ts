@@ -1,2 +1,2 @@
-export * from './event.schema.js';
-export * from './task.schema.js';
+export * from './event.schema.ts';
+export * from './task.schema.ts';

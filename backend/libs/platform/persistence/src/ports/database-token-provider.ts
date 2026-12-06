@@ -1,4 +1,4 @@
-import type { DatabaseTokenRequest } from '../model/database-token-request.js';
+import type { DatabaseTokenRequest } from '../model/database-token-request.ts';
 
 /**
  * Gives the password a new PostgreSQL connection presents. The pool asks on every connection it opens, so a token

@@ -3,8 +3,8 @@ import type {
   TenantMoveVerification,
 } from '@contracts/platform';
 import type { ShardLocation } from '@platform/persistence';
-import type { TenantTransfer } from './tenant-transfer.js';
-import type { TransferBudget } from './transfer-budget.js';
+import type { TenantTransfer } from './tenant-transfer.ts';
+import type { TransferBudget } from './transfer-budget.ts';
 
 /**
  * Copies a tenant's data from its source shard to the target one, according to the service manifest. Each method

@@ -2,11 +2,11 @@ import {
   FakePubSubBroker,
   RecordingErrorListener,
   ValkeyExecutors,
-} from '../../__tests__/utils/index.js';
-import { ValkeyCommand } from '../../valkey-command.enum.js';
-import { ValkeyErrorCode } from '../../valkey-error-code.enum.js';
-import { ValkeySubscriberSource } from '../../valkey-subscriber-source.js';
-import { ValkeyAuthRevocationFeed } from '../valkey-auth-revocation-feed.js';
+} from '../../__tests__/utils/index.ts';
+import { ValkeyCommand } from '../../valkey-command.enum.ts';
+import { ValkeyErrorCode } from '../../valkey-error-code.enum.ts';
+import { ValkeySubscriberSource } from '../../valkey-subscriber-source.ts';
+import { ValkeyAuthRevocationFeed } from '../valkey-auth-revocation-feed.ts';
 
 const CHANNEL = 'auth:revocations';
 

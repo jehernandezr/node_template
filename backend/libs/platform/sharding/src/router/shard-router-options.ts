@@ -1,9 +1,9 @@
 import type { Clock } from '@platform/kernel';
-import type { Region } from '../model/region.js';
-import type { ShardingStrategy } from '../sharding-strategy.js';
-import type { DirectoryStore } from '../ports/directory-store.js';
-import type { RoutingCache } from '../ports/routing-cache.js';
-import type { ShardDirectoryChangePublisher } from '../ports/shard-directory-change-publisher.js';
+import type { Region } from '../model/region.ts';
+import type { ShardingStrategy } from '../sharding-strategy.ts';
+import type { DirectoryStore } from '../ports/directory-store.ts';
+import type { RoutingCache } from '../ports/routing-cache.ts';
+import type { ShardDirectoryChangePublisher } from '../ports/shard-directory-change-publisher.ts';
 
 /** Options of `ShardRouter`. */
 export interface ShardRouterOptions {

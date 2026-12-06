@@ -1,7 +1,7 @@
-import { ErrorAudience } from '../../enums/error-audience.enum.js';
-import { PlatformErrorCode } from '../../enums/platform-error-code.enum.js';
-import { ERROR_CODE_PATTERN, messageKeyFor } from '../../kit/error-catalog.js';
-import { platformErrorCatalog } from '../platform-error-catalog.js';
+import { ErrorAudience } from '../../enums/error-audience.enum.ts';
+import { PlatformErrorCode } from '../../enums/platform-error-code.enum.ts';
+import { ERROR_CODE_PATTERN, messageKeyFor } from '../../kit/error-catalog.ts';
+import { platformErrorCatalog } from '../platform-error-catalog.ts';
 
 describe('platformErrorCatalog', () => {
   const values = Object.values(PlatformErrorCode);

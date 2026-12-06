@@ -1,6 +1,6 @@
 import type { FieldError } from '@contracts/platform';
 import { CallOutcome, type BusinessErrorOutcome } from '@platform/primitives';
-import { CallMetadata } from './call-metadata.js';
+import { CallMetadata } from './call-metadata.ts';
 
 /**
  * Input that breaks the contract: business error

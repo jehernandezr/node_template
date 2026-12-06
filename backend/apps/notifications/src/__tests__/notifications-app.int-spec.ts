@@ -25,18 +25,18 @@ import { TenantStatus } from '@platform/sharding';
 import { TenantDirectoryRehearsal } from '@platform/tenant-move/test-utils';
 import { TenantMoveErrorCode } from '@platform/tenant-move';
 import { SseTestClient } from '@platform/realtime/test-utils';
-import { RetryDeliveriesJob } from '../modules/dispatch/handlers/retry-deliveries.job.js';
-import { DeliveryStatus } from '../modules/dispatch/domain/delivery.js';
-import { DeliveryRepository } from '../modules/dispatch/ports/delivery.repository.js';
-import { SendEmailUseCase } from '../modules/email/application/send-email.use-case.js';
+import { RetryDeliveriesJob } from '../modules/dispatch/handlers/retry-deliveries.job.ts';
+import { DeliveryStatus } from '../modules/dispatch/domain/delivery.ts';
+import { DeliveryRepository } from '../modules/dispatch/ports/delivery.repository.ts';
+import { SendEmailUseCase } from '../modules/email/application/send-email.use-case.ts';
 import {
   EmailLedger,
   EmailReservationKind,
   EmailStatus,
-} from '../modules/email/ports/email-ledger.js';
-import { PurgeReadNotificationsJob } from '../modules/inbox/handlers/purge-read-notifications.job.js';
-import { PurgeErasedUsersJob } from '../modules/privacy/handlers/purge-erased-users.job.js';
-import { NotificationsTestApp } from './utils/index.js';
+} from '../modules/email/ports/email-ledger.ts';
+import { PurgeReadNotificationsJob } from '../modules/inbox/handlers/purge-read-notifications.job.ts';
+import { PurgeErasedUsersJob } from '../modules/privacy/handlers/purge-erased-users.job.ts';
+import { NotificationsTestApp } from './utils/index.ts';
 
 const ANA = {
   userId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9b01',

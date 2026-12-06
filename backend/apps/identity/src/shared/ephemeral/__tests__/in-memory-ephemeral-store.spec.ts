@@ -2,7 +2,7 @@ import { FixedClock } from '@platform/kernel/test-utils';
 import {
   InMemoryEphemeralStore,
   runEphemeralStoreContract,
-} from '../../../__tests__/utils/index.js';
+} from '../../../__tests__/utils/index.ts';
 
 runEphemeralStoreContract('InMemoryEphemeralStore', async () => {
   const clock = new FixedClock(new Date('2026-11-16T10:00:00.000Z'));

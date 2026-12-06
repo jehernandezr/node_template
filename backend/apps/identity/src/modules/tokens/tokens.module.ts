@@ -1,11 +1,11 @@
 import { Module } from '@nestjs/common';
-import { GetJwksUseCase } from './application/get-jwks.use-case.js';
-import { IssueAccessTokenUseCase } from './application/issue-access-token.use-case.js';
-import { LocalTokensFacade } from './application/local-tokens.facade.js';
-import { TokensFacade } from './application/tokens.facade.js';
-import { TokensController } from './handlers/tokens.controller.js';
+import { GetJwksUseCase } from './application/get-jwks.use-case.ts';
+import { IssueAccessTokenUseCase } from './application/issue-access-token.use-case.ts';
+import { LocalTokensFacade } from './application/local-tokens.facade.ts';
+import { TokensFacade } from './application/tokens.facade.ts';
+import { TokensController } from './handlers/tokens.controller.ts';
 
-import { AccessCoreModule } from '../access/access-core.module.js';
+import { AccessCoreModule } from '../access/access-core.module.ts';
 
 /**
  * Signing keys, JWKS and access token issuance. `SigningKeyProvider` is provided by `IdentityAuthSupportModule`,

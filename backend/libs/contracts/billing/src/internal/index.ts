@@ -1,1 +1,1 @@
-export * from './billing.calls.js';
+export * from './billing.calls.ts';

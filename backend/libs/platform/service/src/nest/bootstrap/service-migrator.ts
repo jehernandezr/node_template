@@ -5,15 +5,15 @@ import {
   type MigrationReport,
   type ShardLister,
 } from '@platform/persistence';
-import { MigrationTarget } from '../../migration-target.enum.js';
-import type { ServiceDefinition } from '../../service-definition.js';
-import { ServiceDefinitionValidator } from '../../service-definition-validator.js';
-import type { ServiceMigrationReport } from '../../service-migration-report.js';
-import { ShardRegistrar } from '../../shards/shard-registrar.js';
-import { ApplicationContextFactory } from './application-context-factory.js';
-import { MigrationHostModule } from './migration-host.module.js';
-import { NestApplicationContextFactory } from './nest-application-context-factory.js';
-import type { ServiceMigratorOptions } from './service-migrator-options.js';
+import { MigrationTarget } from '../../migration-target.enum.ts';
+import type { ServiceDefinition } from '../../service-definition.ts';
+import { ServiceDefinitionValidator } from '../../service-definition-validator.ts';
+import type { ServiceMigrationReport } from '../../service-migration-report.ts';
+import { ShardRegistrar } from '../../shards/shard-registrar.ts';
+import { ApplicationContextFactory } from './application-context-factory.ts';
+import { MigrationHostModule } from './migration-host.module.ts';
+import { NestApplicationContextFactory } from './nest-application-context-factory.ts';
+import type { ServiceMigratorOptions } from './service-migrator-options.ts';
 
 /**
  * Migrates the databases of a service with `ShardedMigrationRunner`. The service's `migrate` binary

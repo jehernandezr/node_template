@@ -1,15 +1,15 @@
 import 'reflect-metadata';
 import { Test, type TestingModule } from '@nestjs/testing';
-import { CallMetadata } from '../../contract/call-metadata.js';
-import { InternalApiReason } from '../../contract/internal-api-reason.enum.js';
-import { HmacSigner } from '../../signing/hmac-signer.js';
-import { InternalClient } from '../../client/internal-client.js';
-import { InternalApiController } from '../internal-api.controller.js';
-import { InternalApiModule } from '../internal-api.module.js';
-import { InternalTransportKind } from '../internal-transport-kind.enum.js';
-import { HttpOutcomeReader } from '../../transport/http-outcome-reader.js';
-import { HttpTransport } from '../../transport/http-transport.js';
-import { ServiceBaseUrls } from '../../transport/service-base-urls.js';
+import { CallMetadata } from '../../contract/call-metadata.ts';
+import { InternalApiReason } from '../../contract/internal-api-reason.enum.ts';
+import { HmacSigner } from '../../signing/hmac-signer.ts';
+import { InternalClient } from '../../client/internal-client.ts';
+import { InternalApiController } from '../internal-api.controller.ts';
+import { InternalApiModule } from '../internal-api.module.ts';
+import { InternalTransportKind } from '../internal-transport-kind.enum.ts';
+import { HttpOutcomeReader } from '../../transport/http-outcome-reader.ts';
+import { HttpTransport } from '../../transport/http-transport.ts';
+import { ServiceBaseUrls } from '../../transport/service-base-urls.ts';
 import {
   CallOutcome,
   CallOutcomeKind,
@@ -18,11 +18,11 @@ import {
 import { FixedClock } from '@platform/kernel/test-utils';
 import { SystemClock } from '@platform/kernel';
 import { randomBytes } from 'node:crypto';
-import { InMemoryProcessedCallStore } from '../../__tests__/utils/index.js';
-import { InternalApiPlatformTestingModule } from './utils/internal-api-platform-testing.module.js';
-import { E2eCalls } from './utils/e2e-calls.js';
-import { GreeterHandlers } from './utils/greeter-handlers.js';
-import { NodeHttpTestServer } from './utils/node-http-test-server.js';
+import { InMemoryProcessedCallStore } from '../../__tests__/utils/index.ts';
+import { InternalApiPlatformTestingModule } from './utils/internal-api-platform-testing.module.ts';
+import { E2eCalls } from './utils/e2e-calls.ts';
+import { GreeterHandlers } from './utils/greeter-handlers.ts';
+import { NodeHttpTestServer } from './utils/node-http-test-server.ts';
 
 const SECRET = randomBytes(32).toString('hex');
 const PREVIOUS_SECRET = randomBytes(32).toString('hex');

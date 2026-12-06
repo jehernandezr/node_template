@@ -1,5 +1,5 @@
 import type { ShardLocation } from '@platform/persistence';
-import type { TransferBudget } from './transfer-budget.js';
+import type { TransferBudget } from './transfer-budget.ts';
 
 /** An ongoing move within a service: the tenant, its source shard and its target shard. */
 export interface TenantTransfer {

@@ -1,5 +1,5 @@
-import { SagaErrorCode } from '../saga-error-code.enum.js';
-import { sagaErrorCatalog } from '../saga-error-catalog.js';
+import { SagaErrorCode } from '../saga-error-code.enum.ts';
+import { sagaErrorCatalog } from '../saga-error-catalog.ts';
 
 /** Stable text of each code, which the front and clients already know. */
 const EXPECTED_CODES: Record<SagaErrorCode, string> = {

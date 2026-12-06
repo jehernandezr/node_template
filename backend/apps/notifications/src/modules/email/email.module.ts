@@ -1,21 +1,21 @@
 import { Module } from '@nestjs/common';
 import { PersistenceModule } from '@platform/persistence/nest';
-import { emailCatalogMigrations } from './adapters/migrations/index.js';
-import { EmailFacade } from './application/email.facade.js';
-import { SendEmailUseCase } from './application/send-email.use-case.js';
-import { EmailLedger } from './ports/email-ledger.js';
-import { LedgerRetryWait } from './ports/ledger-retry-wait.js';
-import { RecipientFingerprint } from './ports/recipient-fingerprint.js';
-import { EmailTemplates } from './domain/templates/email-templates.js';
-import { BackoffLedgerRetryWait } from './adapters/backoff-ledger-retry-wait.js';
-import { HmacRecipientFingerprint } from './adapters/hmac-recipient-fingerprint.js';
-import { EmailMessageEntity } from './adapters/entities/email-message.entity.js';
-import { EmailSuppressionEntity } from './adapters/entities/email-suppression.entity.js';
-import { TypeOrmEmailLedger } from './adapters/typeorm-email-ledger.js';
-import { EmailInternalHandler } from './handlers/email.internal.js';
-import { EmailSenderLifecycle } from './adapters/email-sender.lifecycle.js';
-import { EmailSenderProviders } from './adapters/email-sender.provider.js';
-import { NotificationsSettings } from '../../notifications.settings.js';
+import { emailCatalogMigrations } from './adapters/migrations/index.ts';
+import { EmailFacade } from './application/email.facade.ts';
+import { SendEmailUseCase } from './application/send-email.use-case.ts';
+import { EmailLedger } from './ports/email-ledger.ts';
+import { LedgerRetryWait } from './ports/ledger-retry-wait.ts';
+import { RecipientFingerprint } from './ports/recipient-fingerprint.ts';
+import { EmailTemplates } from './domain/templates/email-templates.ts';
+import { BackoffLedgerRetryWait } from './adapters/backoff-ledger-retry-wait.ts';
+import { HmacRecipientFingerprint } from './adapters/hmac-recipient-fingerprint.ts';
+import { EmailMessageEntity } from './adapters/entities/email-message.entity.ts';
+import { EmailSuppressionEntity } from './adapters/entities/email-suppression.entity.ts';
+import { TypeOrmEmailLedger } from './adapters/typeorm-email-ledger.ts';
+import { EmailInternalHandler } from './handlers/email.internal.ts';
+import { EmailSenderLifecycle } from './adapters/email-sender.lifecycle.ts';
+import { EmailSenderProviders } from './adapters/email-sender.provider.ts';
+import { NotificationsSettings } from '../../notifications.settings.ts';
 
 /** Transactional and notification email through the provider of `NOTIFICATIONS_EMAIL_SENDER`. */
 @Module({

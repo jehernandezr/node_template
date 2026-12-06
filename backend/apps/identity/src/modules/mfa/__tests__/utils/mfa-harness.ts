@@ -12,35 +12,35 @@ import { ClientChannel } from '@platform/http';
 import {
   InMemoryEphemeralStore,
   StaticAppConfig,
-} from '../../../../__tests__/utils/index.js';
-import { IdentitySettings } from '../../../../identity.settings.js';
-import { HmacSecretHasher } from '../../../../shared/security/hmac-secret-hasher.js';
-import { SecretGenerator } from '../../../../shared/security/secret-generator.js';
-import { PendingPurpose } from '../../../../shared/enums/pending-purpose.enum.js';
-import type { UserRef } from '../../../../shared/types/user-ref.type.js';
-import { DeploymentRegion } from '../../../../shared/sign-in/deployment-region.js';
+} from '../../../../__tests__/utils/index.ts';
+import { IdentitySettings } from '../../../../identity.settings.ts';
+import { HmacSecretHasher } from '../../../../shared/security/hmac-secret-hasher.ts';
+import { SecretGenerator } from '../../../../shared/security/secret-generator.ts';
+import { PendingPurpose } from '../../../../shared/enums/pending-purpose.enum.ts';
+import type { UserRef } from '../../../../shared/types/user-ref.type.ts';
+import { DeploymentRegion } from '../../../../shared/sign-in/deployment-region.ts';
 import {
   InMemoryIdentityMailer,
   InMemorySecurityAlerts,
-} from '../../../alerts/__tests__/utils/index.js';
-import { InMemoryDevicesFacade } from '../../../devices/__tests__/utils/index.js';
-import { InMemoryPasskeysFacade } from '../../../passkeys/__tests__/utils/index.js';
-import { InMemorySessionsFacade } from '../../../sessions/__tests__/utils/index.js';
-import { InMemoryUsersFacade } from '../../../users/__tests__/utils/index.js';
-import { ChallengeVerifier } from '../../application/challenge-verifier.js';
-import { UserFailureCap } from '../../application/user-failure-cap.js';
-import { MfaMethodCatalog } from '../../application/mfa-method-catalog.js';
-import { MfaRecoveryUseCase } from '../../application/mfa-recovery.use-case.js';
-import { RequestMfaChallengeUseCase } from '../../application/request-mfa-challenge.use-case.js';
-import { StartPendingMfaUseCase } from '../../application/start-pending-mfa.use-case.js';
-import { StepUpUseCase } from '../../application/step-up.use-case.js';
-import { VerifyMfaUseCase } from '../../application/verify-mfa.use-case.js';
-import { EphemeralChallengeStore } from '../../adapters/ephemeral-challenge-store.js';
-import { EphemeralPendingAuthenticationStore } from '../../adapters/ephemeral-pending-authentication-store.js';
-import type { MfaFactorRepository } from '../../ports/mfa-factor-repository.js';
-import { RecordingLogger } from '../../../alerts/__tests__/utils/index.js';
-import { InMemoryMfaFactors } from './in-memory-mfa-factors.js';
-import { PlainSecretBox } from './plain-secret-box.js';
+} from '../../../alerts/__tests__/utils/index.ts';
+import { InMemoryDevicesFacade } from '../../../devices/__tests__/utils/index.ts';
+import { InMemoryPasskeysFacade } from '../../../passkeys/__tests__/utils/index.ts';
+import { InMemorySessionsFacade } from '../../../sessions/__tests__/utils/index.ts';
+import { InMemoryUsersFacade } from '../../../users/__tests__/utils/index.ts';
+import { ChallengeVerifier } from '../../application/challenge-verifier.ts';
+import { UserFailureCap } from '../../application/user-failure-cap.ts';
+import { MfaMethodCatalog } from '../../application/mfa-method-catalog.ts';
+import { MfaRecoveryUseCase } from '../../application/mfa-recovery.use-case.ts';
+import { RequestMfaChallengeUseCase } from '../../application/request-mfa-challenge.use-case.ts';
+import { StartPendingMfaUseCase } from '../../application/start-pending-mfa.use-case.ts';
+import { StepUpUseCase } from '../../application/step-up.use-case.ts';
+import { VerifyMfaUseCase } from '../../application/verify-mfa.use-case.ts';
+import { EphemeralChallengeStore } from '../../adapters/ephemeral-challenge-store.ts';
+import { EphemeralPendingAuthenticationStore } from '../../adapters/ephemeral-pending-authentication-store.ts';
+import type { MfaFactorRepository } from '../../ports/mfa-factor-repository.ts';
+import { RecordingLogger } from '../../../alerts/__tests__/utils/index.ts';
+import { InMemoryMfaFactors } from './in-memory-mfa-factors.ts';
+import { PlainSecretBox } from './plain-secret-box.ts';
 
 /**
  * The second factor use cases of one user over the real pending and challenge stores on an in-memory ephemeral

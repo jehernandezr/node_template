@@ -1,8 +1,8 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { identityContract } from '@contracts/identity';
-import { SystemRolePermissions } from '../shared/constants/system-roles.constants.js';
-import { AccessMatrix } from './utils/index.js';
+import { SystemRolePermissions } from '../shared/constants/system-roles.constants.ts';
+import { AccessMatrix } from './utils/index.ts';
 
 /** The document lives with the repository docs, outside the project. */
 const DOCUMENT = join(

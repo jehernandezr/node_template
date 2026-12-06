@@ -1,6 +1,6 @@
-import type { ExportReport } from './artifact.type.js';
-import { ExportMode } from './export-mode.js';
-import type { FileSystem } from './file-system.js';
+import type { ExportReport } from './artifact.type.ts';
+import { ExportMode } from './export-mode.ts';
+import type { FileSystem } from './file-system.ts';
 
 const UP_TO_DATE = 'Generated files up to date.';
 const DRIFT_HEADER =

@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import type { BillingAccountResult } from '@contracts/billing';
-import { SubscriptionsFacade } from '../../subscriptions/index.js';
+import { SubscriptionsFacade } from '../../subscriptions/index.ts';
 
 /** Opens the billing account of a new tenant at signup: its trial subscription. */
 @Injectable()

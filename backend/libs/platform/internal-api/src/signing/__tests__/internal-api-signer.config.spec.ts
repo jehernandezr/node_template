@@ -1,5 +1,5 @@
-import { InternalApiSignerKind } from '../internal-api-signer-kind.enum.js';
-import { internalApiSignerConfigSchema } from '../internal-api-signer.config.js';
+import { InternalApiSignerKind } from '../internal-api-signer-kind.enum.ts';
+import { internalApiSignerConfigSchema } from '../internal-api-signer.config.ts';
 
 describe('internalApiSignerConfigSchema', () => {
   it('defaults INTERNAL_API_SIGNER to HMAC', () => {

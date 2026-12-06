@@ -1,25 +1,25 @@
 import { z } from 'zod';
-import { AccessKind } from '../../enums/access-kind.enum.js';
-import { Compensation } from '../../enums/compensation.enum.js';
-import { ErrorAudience } from '../../enums/error-audience.enum.js';
-import { HttpMethod } from '../../enums/http-method.enum.js';
-import { EmptySchema } from '../../schemas/empty.schema.js';
-import { IdSchema } from '../../schemas/id.schema.js';
-import { Access } from '../access.js';
-import { ContractDefinitionError } from '../contract-definition-error.js';
-import { MessageKind } from '../../enums/message-kind.enum.js';
-import { QueryValueKind } from '../../enums/query-value-kind.enum.js';
-import { defineCommand } from '../define-command.js';
-import { defineEvent } from '../define-event.js';
+import { AccessKind } from '../../enums/access-kind.enum.ts';
+import { Compensation } from '../../enums/compensation.enum.ts';
+import { ErrorAudience } from '../../enums/error-audience.enum.ts';
+import { HttpMethod } from '../../enums/http-method.enum.ts';
+import { EmptySchema } from '../../schemas/empty.schema.ts';
+import { IdSchema } from '../../schemas/id.schema.ts';
+import { Access } from '../access.ts';
+import { ContractDefinitionError } from '../contract-definition-error.ts';
+import { MessageKind } from '../../enums/message-kind.enum.ts';
+import { QueryValueKind } from '../../enums/query-value-kind.enum.ts';
+import { defineCommand } from '../define-command.ts';
+import { defineEvent } from '../define-event.ts';
 import {
   defineQueue,
   defineTopic,
   deliveredTypes,
-} from '../define-messaging.js';
-import { defineCall } from '../define-call.js';
-import { defineRoute, usesQuery } from '../define-route.js';
-import { defineServiceContract } from '../define-service-contract.js';
-import { defineErrorCatalog } from '../error-catalog.js';
+} from '../define-messaging.ts';
+import { defineCall } from '../define-call.ts';
+import { defineRoute, usesQuery } from '../define-route.ts';
+import { defineServiceContract } from '../define-service-contract.ts';
+import { defineErrorCatalog } from '../error-catalog.ts';
 
 const ItemRequest = z.strictObject({ itemId: IdSchema, name: z.string() });
 

@@ -1,8 +1,8 @@
 import type { DataSource } from 'typeorm';
-import type { DatabaseSettings } from './config/database.config.js';
-import { DatabaseKind } from './model/database-kind.enum.js';
-import type { DataSourceFactory } from './ports/data-source-factory.js';
-import type { InstanceEndpointResolver } from './ports/instance-endpoint-resolver.js';
+import type { DatabaseSettings } from './config/database.config.ts';
+import { DatabaseKind } from './model/database-kind.enum.ts';
+import type { DataSourceFactory } from './ports/data-source-factory.ts';
+import type { InstanceEndpointResolver } from './ports/instance-endpoint-resolver.ts';
 
 /** The `DataSource` of the global catalog (directory and reference tables). Created on first use. */
 export class CatalogDataSource {

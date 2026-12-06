@@ -1,5 +1,5 @@
-import { ShardingErrorCode } from '../sharding-error-code.enum.js';
-import { ShardingGuard } from '../sharding-guard.js';
+import { ShardingErrorCode } from '../sharding-error-code.enum.ts';
+import { ShardingGuard } from '../sharding-guard.ts';
 
 describe('ShardingGuard', () => {
   describe('when an option is not positive', () => {

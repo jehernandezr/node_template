@@ -1,6 +1,6 @@
-import type { RepositoryKit } from '../../repository-kit.js';
-import { UserShardRepository } from '../../user-shard-repository.js';
-import { SESSION_PROBE_SQL, type SessionProbe } from './session-probe.js';
+import type { RepositoryKit } from '../../repository-kit.ts';
+import { UserShardRepository } from '../../user-shard-repository.ts';
+import { SESSION_PROBE_SQL, type SessionProbe } from './session-probe.ts';
 
 /** User repository that reports where its statements land. */
 export class SessionProbeUsers extends UserShardRepository {

@@ -1,8 +1,8 @@
-import { ConsistentHashRing } from './consistent-hash-ring.js';
-import { ShardingError } from './errors/sharding-error.js';
-import { ShardingErrorCode } from './errors/sharding-error-code.enum.js';
-import { LruMap } from './lru-map.js';
-import { ShardStrategy } from './model/shard-strategy.enum.js';
+import { ConsistentHashRing } from './consistent-hash-ring.ts';
+import { ShardingError } from './errors/sharding-error.ts';
+import { ShardingErrorCode } from './errors/sharding-error-code.enum.ts';
+import { LruMap } from './lru-map.ts';
+import { ShardStrategy } from './model/shard-strategy.enum.ts';
 
 /** Picks the logical shard of a key within a tenant's shard group. */
 export interface ShardingStrategy {

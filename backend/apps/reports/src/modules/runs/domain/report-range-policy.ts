@@ -4,7 +4,7 @@ import {
   ReportsLimits,
   type ReportParams,
 } from '@contracts/reports';
-import { ReportsError } from '../../../shared/errors/reports.error.js';
+import { ReportsError } from '../../../shared/errors/reports.error.ts';
 
 /** A report's range goes forward and does not exceed `ReportsLimits.maxRangeDays`. Pure utility. */
 export class ReportRangePolicy {

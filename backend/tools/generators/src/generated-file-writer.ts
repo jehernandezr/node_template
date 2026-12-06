@@ -1,7 +1,7 @@
 import { join } from 'node:path';
-import type { FileSystem } from './file-system.js';
-import type { Formatter } from './formatter.js';
-import { GeneratorError, GeneratorErrorReason } from './generator-error.js';
+import type { FileSystem } from './file-system.ts';
+import type { Formatter } from './formatter.ts';
+import { GeneratorError, GeneratorErrorReason } from './generator-error.ts';
 
 /** A file ready to write: its path relative to `backend/` and its text. */
 export interface GeneratedFile {

@@ -5,8 +5,8 @@ import {
   type JobContext,
   type JobSchedule,
 } from '@platform/kernel';
-import { BillingJob } from '../../../shared/enums/billing-job.enum.js';
-import { CloseInvoicePeriodsUseCase } from '../application/close-invoice-periods.use-case.js';
+import { BillingJob } from '../../../shared/enums/billing-job.enum.ts';
+import { CloseInvoicePeriodsUseCase } from '../application/close-invoice-periods.use-case.ts';
 
 /**
  * Runs the closing of expired periods and the collection of due invoices at a fixed minute of every hour in UTC,

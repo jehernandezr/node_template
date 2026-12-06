@@ -1,10 +1,10 @@
 import type { Cluster } from 'iovalkey';
-import type { ValkeyClusterReadiness } from './valkey-cluster-readiness.js';
-import { ValkeyCommand } from './valkey-command.enum.js';
+import type { ValkeyClusterReadiness } from './valkey-cluster-readiness.ts';
+import { ValkeyCommand } from './valkey-command.enum.ts';
 import type {
   ValkeyMessageListener,
   ValkeySubscriberClient,
-} from './valkey-subscriber-connection.js';
+} from './valkey-subscriber-connection.ts';
 
 /**
  * The subscriber connection over a cluster client. A subscription sent while the client reconnects waits for it to

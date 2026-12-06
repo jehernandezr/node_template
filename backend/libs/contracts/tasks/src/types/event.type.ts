@@ -1,5 +1,5 @@
 import type { UserRef } from '@contracts/platform';
-import type { TaskField, TaskStatus } from '../enums/tasks.enum.js';
+import type { TaskField, TaskStatus } from '../enums/tasks.enum.ts';
 
 /** A task was created. */
 export interface TaskCreatedPayload {

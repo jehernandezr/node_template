@@ -1,4 +1,4 @@
-import type { ReceivedFrame } from './received-frame.js';
+import type { ReceivedFrame } from './received-frame.ts';
 
 /** What a transport test sees of a connected client, whether SSE or Socket.IO. */
 export interface RealtimeClient {

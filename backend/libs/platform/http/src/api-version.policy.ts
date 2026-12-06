@@ -1,5 +1,5 @@
-import { HttpLimits } from './http-limits.js';
-import { HttpProblemError } from './http-problem.error.js';
+import { HttpLimits } from './http-limits.ts';
+import { HttpProblemError } from './http-problem.error.ts';
 
 /** Resolves the API version of a request: `Api-Version` with date format and a supported version. */
 export class ApiVersionPolicy {

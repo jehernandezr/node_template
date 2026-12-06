@@ -1,13 +1,13 @@
 import { Access, defineRoute, HttpMethod } from '@contracts/platform';
-import { MfaRules } from '../constants/identity.constants.js';
-import { IdentityErrorCode, IdentityRoute } from '../enums/identifiers.enum.js';
+import { MfaRules } from '../constants/identity.constants.ts';
+import { IdentityErrorCode, IdentityRoute } from '../enums/identifiers.enum.ts';
 import {
   EmailChangeConfirmRequestSchema,
   EmailChangeRequestSchema,
   UpdateProfileRequestSchema,
   UserProfileSchema,
-} from '../schemas/user.schema.js';
-import { SessionGuardErrors } from './session-guard.errors.js';
+} from '../schemas/user.schema.ts';
+import { SessionGuardErrors } from './session-guard.errors.ts';
 
 /** `GET /v1/me`: profile of the authenticated user. */
 export const GetProfileRoute = defineRoute({

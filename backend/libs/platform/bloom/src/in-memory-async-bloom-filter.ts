@@ -1,6 +1,6 @@
-import { BloomFilter } from './bloom-filter.js';
-import type { BloomRebuildSource } from './bloom-rebuild-source.js';
-import { RebuildableBloomFilter } from './rebuildable-bloom-filter.js';
+import { BloomFilter } from './bloom-filter.ts';
+import type { BloomRebuildSource } from './bloom-rebuild-source.ts';
+import { RebuildableBloomFilter } from './rebuildable-bloom-filter.ts';
 
 /** `AsyncBloomFilter` backed by a local `BloomFilter`. */
 export class InMemoryAsyncBloomFilter extends RebuildableBloomFilter {

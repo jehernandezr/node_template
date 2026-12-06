@@ -1,7 +1,7 @@
 import type { RepositoryKit } from '@platform/persistence';
-import { SmokeOrder } from '../../orders/smoke-order.js';
-import { SmokeOrderMapper } from '../../orders/smoke-order.mapper.js';
-import { SmokeOrderRepository } from '../../orders/smoke-order.repository.js';
+import { SmokeOrder } from '../../orders/smoke-order.ts';
+import { SmokeOrderMapper } from '../../orders/smoke-order.mapper.ts';
+import { SmokeOrderRepository } from '../../orders/smoke-order.repository.ts';
 
 /** In-memory repository for unit tests: stores aggregates without touching a database. */
 export class FakeSmokeOrderRepository extends SmokeOrderRepository {

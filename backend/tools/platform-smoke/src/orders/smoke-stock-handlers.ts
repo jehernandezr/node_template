@@ -2,8 +2,8 @@ import { Injectable } from '@nestjs/common';
 import { type HandlerResult } from '@platform/internal-api';
 import { InternalHandler } from '@platform/internal-api/nest';
 import { CallOutcome } from '@platform/primitives';
-import { SmokeErrorCode } from './smoke-error-code.enum.js';
-import { SmokeCalls } from './smoke-calls.js';
+import { SmokeErrorCode } from './smoke-error-code.enum.ts';
+import { SmokeCalls } from './smoke-calls.ts';
 
 /** Handlers of the saga's internal calls. They keep the reservations record to observe it. */
 @Injectable()

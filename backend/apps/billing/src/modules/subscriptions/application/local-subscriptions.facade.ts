@@ -1,19 +1,19 @@
 import { Injectable } from '@nestjs/common';
 import { BillingErrorCode } from '@contracts/billing';
-import { BillingError } from '../../../shared/errors/billing.error.js';
-import { PlansFacade } from '../../plans/index.js';
-import type { Entitlements } from '../domain/entitlements.js';
-import { SubscriptionMaintenance } from '../ports/subscription-maintenance.js';
-import { SubscriptionRepository } from '../ports/subscription.repository.js';
-import { CloseSubscriptionPeriodUseCase } from './close-subscription-period.use-case.js';
+import { BillingError } from '../../../shared/errors/billing.error.ts';
+import { PlansFacade } from '../../plans/index.ts';
+import type { Entitlements } from '../domain/entitlements.ts';
+import { SubscriptionMaintenance } from '../ports/subscription-maintenance.ts';
+import { SubscriptionRepository } from '../ports/subscription.repository.ts';
+import { CloseSubscriptionPeriodUseCase } from './close-subscription-period.use-case.ts';
 import type {
   ClosedSubscriptionPeriod,
   CurrentSubscription,
-} from './current-subscription.js';
-import { EntitlementsOf } from './entitlements-of.js';
-import { OpenSubscriptionUseCase } from './open-subscription.use-case.js';
-import { SubscriptionStanding } from './subscription-standing.js';
-import { SubscriptionsFacade } from './subscriptions.facade.js';
+} from './current-subscription.ts';
+import { EntitlementsOf } from './entitlements-of.ts';
+import { OpenSubscriptionUseCase } from './open-subscription.use-case.ts';
+import { SubscriptionStanding } from './subscription-standing.ts';
+import { SubscriptionsFacade } from './subscriptions.facade.ts';
 
 /** Lets accounts, entitlements and invoices open, read, lock, close and settle the subscription of a tenant on its shard. */
 @Injectable()

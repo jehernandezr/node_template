@@ -17,9 +17,9 @@ import {
   type RemoveDeviceRequest,
   type UntrustDeviceRequest,
 } from '@contracts/identity';
-import { IdentityResource } from '../../../shared/enums/identity-resource.enum.js';
-import { DeviceApprovalsUseCase } from '../application/device-approvals.use-case.js';
-import { ManageMyDevicesUseCase } from '../application/manage-my-devices.use-case.js';
+import { IdentityResource } from '../../../shared/enums/identity-resource.enum.ts';
+import { DeviceApprovalsUseCase } from '../application/device-approvals.use-case.ts';
+import { ManageMyDevicesUseCase } from '../application/manage-my-devices.use-case.ts';
 
 /** HTTP routes of the user's devices and of the sign-in approvals a device answers. */
 @Resource(IdentityResource.Devices)

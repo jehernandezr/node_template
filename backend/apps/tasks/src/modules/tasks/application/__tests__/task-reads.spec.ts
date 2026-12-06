@@ -1,5 +1,5 @@
 import { TaskStatus, TasksErrorCode } from '@contracts/tasks';
-import { TasksHarness } from '../../__tests__/utils/index.js';
+import { TasksHarness } from '../../__tests__/utils/index.ts';
 
 describe('task reads', () => {
   describe('ListTasksUseCase', () => {

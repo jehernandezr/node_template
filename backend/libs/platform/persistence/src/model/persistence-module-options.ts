@@ -1,4 +1,4 @@
-import type { DatabaseSetDefinition } from './database-set-definition.js';
+import type { DatabaseSetDefinition } from './database-set-definition.ts';
 
 /** Options of `PersistenceModule.forRoot` that can come from the configuration. */
 export interface PersistenceModuleOptions {

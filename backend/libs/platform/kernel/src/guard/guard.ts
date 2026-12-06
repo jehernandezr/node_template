@@ -1,4 +1,4 @@
-import { GuardViolationError } from '../errors/guard-violation.error.js';
+import { GuardViolationError } from '../errors/guard-violation.error.ts';
 
 /** Which argument failed and what was expected of it. */
 export interface GuardViolation {

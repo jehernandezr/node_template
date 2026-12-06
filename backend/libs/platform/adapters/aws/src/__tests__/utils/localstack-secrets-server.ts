@@ -9,8 +9,8 @@ import {
   type StartedTestContainer,
   Wait,
 } from 'testcontainers';
-import type { AwsClientSettings } from '../../aws-client-factory.js';
-import { AWS_TEST_SETTINGS } from './aws-test-settings.js';
+import type { AwsClientSettings } from '../../aws-client-factory.ts';
+import { AWS_TEST_SETTINGS } from './aws-test-settings.ts';
 
 /**
  * Secrets Manager on a LocalStack container of its own, for the tests that read or write secrets. The SDK takes the

@@ -1,5 +1,5 @@
 import { FailureKind, PlatformError } from '@platform/kernel';
-import { PrimitivesErrorCode } from './primitives-error-code.enum.js';
+import { PrimitivesErrorCode } from './primitives-error-code.enum.ts';
 
 /**
  * The value cannot be represented as canonical JSON. `path` points to the

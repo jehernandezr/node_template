@@ -1,7 +1,7 @@
 import type { Abstract, Type } from '@nestjs/common';
 import type { LoggerPort, MetricsPort } from '@platform/observability';
-import type { RateLimiter } from '../rate-limiter.js';
-import type { RateLimitKeyResolver } from './rate-limit-key-resolver.js';
+import type { RateLimiter } from '../rate-limiter.ts';
+import type { RateLimitKeyResolver } from './rate-limit-key-resolver.ts';
 
 /** Options of `RateLimitModule.forRoot`. */
 export interface RateLimitModuleOptions {

@@ -1,4 +1,4 @@
-import type { ShardFailure } from './shard-failure.js';
+import type { ShardFailure } from './shard-failure.ts';
 
 /** Result of traversing several shards. */
 export interface AcrossShardsResult<T> {

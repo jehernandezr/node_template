@@ -1,21 +1,21 @@
 import { Module } from '@nestjs/common';
-import { ChangePasswordUseCase } from './application/change-password.use-case.js';
-import { ConfirmPasswordResetUseCase } from './application/confirm-password-reset.use-case.js';
-import { PurgePasswordResetsJob } from './handlers/purge-password-resets.job.js';
-import { PurgePasswordResetsUseCase } from './application/purge-password-resets.use-case.js';
-import { RequestPasswordResetUseCase } from './application/request-password-reset.use-case.js';
-import { SendPasswordResetUseCase } from './application/send-password-reset.use-case.js';
-import { PasswordResetTokens } from './application/password-reset-tokens.js';
-import { PasswordResetsConsumer } from './handlers/password-resets.consumer.js';
-import { PasswordsController } from './handlers/passwords.controller.js';
+import { ChangePasswordUseCase } from './application/change-password.use-case.ts';
+import { ConfirmPasswordResetUseCase } from './application/confirm-password-reset.use-case.ts';
+import { PurgePasswordResetsJob } from './handlers/purge-password-resets.job.ts';
+import { PurgePasswordResetsUseCase } from './application/purge-password-resets.use-case.ts';
+import { RequestPasswordResetUseCase } from './application/request-password-reset.use-case.ts';
+import { SendPasswordResetUseCase } from './application/send-password-reset.use-case.ts';
+import { PasswordResetTokens } from './application/password-reset-tokens.ts';
+import { PasswordResetsConsumer } from './handlers/password-resets.consumer.ts';
+import { PasswordsController } from './handlers/passwords.controller.ts';
 
-import { PasswordsCoreModule } from './passwords-core.module.js';
-import { AlertsModule } from '../alerts/alerts.module.js';
-import { MfaModule } from '../mfa/mfa.module.js';
-import { SessionsModule } from '../sessions/sessions.module.js';
-import { UsersCoreModule } from '../users/users-core.module.js';
-import { passwordsShardMigrations } from './adapters/migrations/index.js';
-import { PasswordsTenantMoveManifest } from './adapters/passwords-tenant-move.manifest.js';
+import { PasswordsCoreModule } from './passwords-core.module.ts';
+import { AlertsModule } from '../alerts/alerts.module.ts';
+import { MfaModule } from '../mfa/mfa.module.ts';
+import { SessionsModule } from '../sessions/sessions.module.ts';
+import { UsersCoreModule } from '../users/users-core.module.ts';
+import { passwordsShardMigrations } from './adapters/migrations/index.ts';
+import { PasswordsTenantMoveManifest } from './adapters/passwords-tenant-move.manifest.ts';
 
 /** Passwords: hash, policy, change and reset. */
 @Module({

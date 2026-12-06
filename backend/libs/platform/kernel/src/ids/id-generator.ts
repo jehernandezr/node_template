@@ -1,4 +1,4 @@
-import type { Id } from './id.js';
+import type { Id } from './id.ts';
 
 /** Port for generating identifiers. */
 export abstract class IdGenerator {

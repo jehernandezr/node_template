@@ -4,11 +4,11 @@ import { In } from 'typeorm';
 import {
   OPEN_PAYMENT_STATUSES,
   type PaymentAttempt,
-} from '../domain/payment-attempt.js';
-import { PaymentAttempts } from '../ports/payment-attempts.js';
-import type { PaymentResult } from '../ports/payment-provider.js';
-import { PaymentStatus } from '../domain/payment-status.enum.js';
-import { PaymentAttemptEntity } from './entities/payment-attempt.entity.js';
+} from '../domain/payment-attempt.ts';
+import { PaymentAttempts } from '../ports/payment-attempts.ts';
+import type { PaymentResult } from '../ports/payment-provider.ts';
+import { PaymentStatus } from '../domain/payment-status.enum.ts';
+import { PaymentAttemptEntity } from './entities/payment-attempt.entity.ts';
 
 /** `PaymentAttempts` over `payment_attempts` of the tenant shard. */
 @Injectable()

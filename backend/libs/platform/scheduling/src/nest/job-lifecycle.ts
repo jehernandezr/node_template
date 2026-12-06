@@ -2,10 +2,10 @@ import { Inject, Injectable } from '@nestjs/common';
 import type { OnApplicationBootstrap, OnModuleDestroy } from '@nestjs/common';
 import { DiscoveryService } from '@nestjs/core';
 import { ScheduledJob } from '@platform/kernel';
-import { JobRunner } from '../job-runner.js';
-import { SchedulingMode } from '../scheduling-mode.enum.js';
-import { SCHEDULING_OPTIONS } from './scheduling.module-definition.js';
-import type { SchedulingModuleOptions } from './scheduling-module-options.js';
+import { JobRunner } from '../job-runner.ts';
+import { SchedulingMode } from '../scheduling-mode.enum.ts';
+import { SCHEDULING_OPTIONS } from './scheduling.module-definition.ts';
+import type { SchedulingModuleOptions } from './scheduling-module-options.ts';
 
 /**
  * Registers in the `JobRunner` all the providers that are `ScheduledJob`, without

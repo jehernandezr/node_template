@@ -1,15 +1,15 @@
 import { SystemClock } from '@platform/kernel';
 import { InvalidParametersError } from '@platform/bloom';
 import { SequentialIdGenerator } from '@platform/kernel/test-utils';
-import { ValkeyBloomFilter } from '../valkey-bloom-filter.js';
-import { ValkeyBloomFilterFactory } from '../valkey-bloom-filter-factory.js';
-import { ValkeyCommandExecutor } from '../valkey-command-executor.js';
-import { ValkeyErrorTranslator } from '../valkey-error-translator.js';
-import { ValkeyCircuit } from '../valkey-circuit.js';
-import { ValkeyKeyspace } from '../valkey-keyspace.js';
-import { ValkeyUnexpectedReplyError } from '../valkey-unexpected-reply.error.js';
-import { BloomKeys } from '../bloom-keys.js';
-import { ScriptedValkeyRunner } from './utils/index.js';
+import { ValkeyBloomFilter } from '../valkey-bloom-filter.ts';
+import { ValkeyBloomFilterFactory } from '../valkey-bloom-filter-factory.ts';
+import { ValkeyCommandExecutor } from '../valkey-command-executor.ts';
+import { ValkeyErrorTranslator } from '../valkey-error-translator.ts';
+import { ValkeyCircuit } from '../valkey-circuit.ts';
+import { ValkeyKeyspace } from '../valkey-keyspace.ts';
+import { ValkeyUnexpectedReplyError } from '../valkey-unexpected-reply.error.ts';
+import { BloomKeys } from '../bloom-keys.ts';
+import { ScriptedValkeyRunner } from './utils/index.ts';
 
 const keyspace = new ValkeyKeyspace('svc');
 const KEY = 'svc:bloom:{emails}';

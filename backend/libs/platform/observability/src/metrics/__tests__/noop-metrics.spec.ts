@@ -1,5 +1,5 @@
-import type { MetricsPort } from '../metrics.port.js';
-import { NoopMetrics } from '../noop-metrics.js';
+import type { MetricsPort } from '../metrics.port.ts';
+import { NoopMetrics } from '../noop-metrics.ts';
 
 describe('NoopMetrics', () => {
   it('accepts every call without effect', () => {

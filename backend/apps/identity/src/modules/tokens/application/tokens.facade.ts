@@ -1,5 +1,5 @@
-import type { AccessTokenInput } from '../domain/access-token-input.js';
-import type { IssuedAccessToken } from './issue-access-token.use-case.js';
+import type { AccessTokenInput } from '../domain/access-token-input.ts';
+import type { IssuedAccessToken } from './issue-access-token.use-case.ts';
 
 /** Issues the access tokens of a session for the modules that open or refresh one. */
 export abstract class TokensFacade {

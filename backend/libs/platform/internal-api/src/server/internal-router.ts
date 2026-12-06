@@ -11,19 +11,19 @@ import {
   type Tracing,
 } from '@platform/observability';
 import { CallOutcome } from '@platform/primitives';
-import type { ContractRegistry } from '../contract/contract-registry.js';
-import type { CallResolver } from '../contract/call-resolver.js';
-import { InternalApiReason } from '../contract/internal-api-reason.enum.js';
-import { InternalApiError } from '../errors/internal-api-error.js';
-import { InternalApiErrorCode } from '../errors/internal-api-error-code.enum.js';
-import type { CallMeta } from '../transport/call-meta.js';
+import type { ContractRegistry } from '../contract/contract-registry.ts';
+import type { CallResolver } from '../contract/call-resolver.ts';
+import { InternalApiReason } from '../contract/internal-api-reason.enum.ts';
+import { InternalApiError } from '../errors/internal-api-error.ts';
+import { InternalApiErrorCode } from '../errors/internal-api-error-code.enum.ts';
+import type { CallMeta } from '../transport/call-meta.ts';
 import {
   InternalApiRpcSystem,
   InternalApiSpanAttribute,
-} from './internal-api-span-attribute.enum.js';
-import type { CallDispatcher } from './call-dispatcher.js';
-import type { CallHandler } from './call-handler.js';
-import { CallRoute } from './call-route.js';
+} from './internal-api-span-attribute.enum.ts';
+import type { CallDispatcher } from './call-dispatcher.ts';
+import type { CallHandler } from './call-handler.ts';
+import { CallRoute } from './call-route.ts';
 
 /**
  * Server side of the internal API: table of calls with their handler.

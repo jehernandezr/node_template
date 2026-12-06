@@ -1,5 +1,5 @@
-import type { MessageDispatcherOptions } from './message-dispatcher-options.js';
-import { TenantGate } from './tenant-gate.js';
+import type { MessageDispatcherOptions } from './message-dispatcher-options.ts';
+import { TenantGate } from './tenant-gate.ts';
 
 /** Builds the tenant gate of a dispatcher from the tenant rules of its options. */
 export class TenantGateFactory {

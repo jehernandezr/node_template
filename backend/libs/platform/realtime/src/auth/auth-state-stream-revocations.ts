@@ -1,6 +1,6 @@
 import { AuthStateReader } from '@platform/auth';
-import type { StreamPrincipal } from './stream-principal.js';
-import { StreamRevocations } from './stream-revocations.js';
+import type { StreamPrincipal } from './stream-principal.ts';
+import { StreamRevocations } from './stream-revocations.ts';
 
 /** `StreamRevocations` over the tenant epoch in identity's shared authentication state. */
 export class AuthStateStreamRevocations extends StreamRevocations {

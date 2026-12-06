@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
-import { NonJsonValueError } from '../../errors/non-json-value.error.js';
-import { PrimitivesErrorCode } from '../../errors/primitives-error-code.enum.js';
-import { CanonicalJson } from '../canonical-json.js';
+import { NonJsonValueError } from '../../errors/non-json-value.error.ts';
+import { PrimitivesErrorCode } from '../../errors/primitives-error-code.enum.ts';
+import { CanonicalJson } from '../canonical-json.ts';
 
 describe('CanonicalJson legacy cases', () => {
   it('serializes primitives like JSON', () => {

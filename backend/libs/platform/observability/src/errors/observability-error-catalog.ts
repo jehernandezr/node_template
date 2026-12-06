@@ -1,5 +1,5 @@
 import { defineErrorCatalog, ErrorSpecs } from '@contracts/platform';
-import { ObservabilityErrorCode } from './observability-error-code.enum.js';
+import { ObservabilityErrorCode } from './observability-error-code.enum.ts';
 
 /** Catalog of the `@platform/observability` codes; none reaches the client. */
 export const observabilityErrorCatalog = defineErrorCatalog(

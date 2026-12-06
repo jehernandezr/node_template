@@ -1,7 +1,7 @@
 import { PlatformErrorCode } from '@contracts/platform';
 import { IdentityErrorCode } from '@contracts/identity';
 import { FailureKind, PlatformError } from '@platform/kernel';
-import { AuthErrorCode } from './auth-error-code.enum.js';
+import { AuthErrorCode } from './auth-error-code.enum.ts';
 
 /** Codes with which an authentication is rejected. */
 export type AuthenticationErrorCode =

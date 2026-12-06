@@ -1,8 +1,8 @@
 import { runInternalRequestSignerContract } from '@platform/internal-api/test-utils';
 import { FixedClock } from '@platform/kernel/test-utils';
-import { StaticCredentialsProvider } from '../../__tests__/utils/index.js';
-import { SigV4Signer } from '../sigv4-signer.js';
-import { SigV4Service } from '../sigv4-service.enum.js';
+import { StaticCredentialsProvider } from '../../__tests__/utils/index.ts';
+import { SigV4Signer } from '../sigv4-signer.ts';
+import { SigV4Service } from '../sigv4-service.enum.ts';
 
 runInternalRequestSignerContract(async () => {
   const clock = new FixedClock(new Date('2026-01-01T00:00:00.000Z'));

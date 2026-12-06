@@ -1,5 +1,5 @@
 import type { InvoiceStatus } from '@contracts/billing';
-import type { Invoice } from '../domain/invoice.js';
+import type { Invoice } from '../domain/invoice.ts';
 
 /** A page of invoices, newest to oldest. */
 export interface InvoicePageRequest {

@@ -4,7 +4,7 @@ import {
   HttpMethod,
   PlatformErrorCode,
 } from '@contracts/platform';
-import { IdentityErrorCode, IdentityRoute } from '../enums/identifiers.enum.js';
+import { IdentityErrorCode, IdentityRoute } from '../enums/identifiers.enum.ts';
 import {
   DenyDeviceApprovalRequestSchema,
   DeviceApprovalsSchema,
@@ -12,8 +12,8 @@ import {
   PushTokenRequestSchema,
   RemoveDeviceRequestSchema,
   UntrustDeviceRequestSchema,
-} from '../schemas/device.schema.js';
-import { SessionGuardErrors } from './session-guard.errors.js';
+} from '../schemas/device.schema.ts';
+import { SessionGuardErrors } from './session-guard.errors.ts';
 
 /** `DELETE /v1/me/devices/{deviceId}`: removes a device from the account. */
 export const RemoveDeviceRoute = defineRoute({

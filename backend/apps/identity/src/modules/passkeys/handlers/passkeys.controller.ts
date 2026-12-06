@@ -36,10 +36,10 @@ import {
   type SignInResponse,
   type StepUpResult,
 } from '@contracts/identity';
-import { IdentityResource } from '../../../shared/enums/identity-resource.enum.js';
-import { SessionDelivery } from '../../../shared/sign-in/session-delivery.js';
-import { ManagePasskeysUseCase } from '../application/manage-passkeys.use-case.js';
-import { PasskeyAuthenticationUseCase } from '../application/passkey-authentication.use-case.js';
+import { IdentityResource } from '../../../shared/enums/identity-resource.enum.ts';
+import { SessionDelivery } from '../../../shared/sign-in/session-delivery.ts';
+import { ManagePasskeysUseCase } from '../application/manage-passkeys.use-case.ts';
+import { PasskeyAuthenticationUseCase } from '../application/passkey-authentication.use-case.ts';
 
 /** HTTP edge of passkeys: sign-in, second factor, step-up and the user's passkey list. */
 @Resource(IdentityResource.Passkeys)

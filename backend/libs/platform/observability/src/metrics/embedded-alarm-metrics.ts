@@ -1,6 +1,6 @@
 import type { Clock } from '@platform/kernel';
-import type { AlarmDimension, AlarmMetric } from './alarm-metric.enum.js';
-import { AlarmMetricsPort } from './alarm-metrics.port.js';
+import type { AlarmDimension, AlarmMetric } from './alarm-metric.enum.ts';
+import { AlarmMetricsPort } from './alarm-metrics.port.ts';
 
 /**
  * Writes each count as one CloudWatch embedded metric format line on stdout, which Fargate and Lambda send to

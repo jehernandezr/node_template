@@ -1,6 +1,6 @@
 import { PersistenceErrorCode } from '@platform/persistence';
 import { PlacementBuilder } from '@platform/sharding/test-utils';
-import { PlacementValidator } from '../stores/placement.validator.js';
+import { PlacementValidator } from '../stores/placement.validator.ts';
 
 describe('PlacementValidator', () => {
   describe('when the placement is valid', () => {

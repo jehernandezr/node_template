@@ -1,11 +1,11 @@
 import { PlatformErrorCode } from '@contracts/platform';
 import { FailureKind } from '@platform/kernel';
 import { FixedClock } from '@platform/kernel/test-utils';
-import { ValkeyCircuit } from '../valkey-circuit.js';
-import { ValkeyCommand } from '../valkey-command.enum.js';
-import { ValkeyCommandExecutor } from '../valkey-command-executor.js';
-import { ValkeyErrorTranslator } from '../valkey-error-translator.js';
-import { ValkeyUnavailableError } from '../valkey-unavailable.error.js';
+import { ValkeyCircuit } from '../valkey-circuit.ts';
+import { ValkeyCommand } from '../valkey-command.enum.ts';
+import { ValkeyCommandExecutor } from '../valkey-command-executor.ts';
+import { ValkeyErrorTranslator } from '../valkey-error-translator.ts';
+import { ValkeyUnavailableError } from '../valkey-unavailable.error.ts';
 import {
   RecordingCircuitListener,
   RecordingErrorListener,
@@ -13,7 +13,7 @@ import {
   ScriptedValkeyRunner,
   SilentValkeyRunner,
   ThrowingCircuitListener,
-} from './utils/index.js';
+} from './utils/index.ts';
 
 const OPTIONS = {
   deadlineMs: 20,

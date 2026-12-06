@@ -1,8 +1,8 @@
 import type { ConfigEnv } from '@platform/config';
-import type { ServiceHostOptions } from '../runtime/service-host-options.js';
-import type { ServiceApplicationFactory } from './service-application-factory.js';
-import type { TerminationTarget } from './termination-target.js';
-import type { ServiceHttpOptions } from './service-http-options.js';
+import type { ServiceHostOptions } from '../runtime/service-host-options.ts';
+import type { ServiceApplicationFactory } from './service-application-factory.ts';
+import type { TerminationTarget } from './termination-target.ts';
+import type { ServiceHttpOptions } from './service-http-options.ts';
 
 /** Options of `ServiceBootstrap.http`, `ServiceBootstrap.worker` and `ServiceBootstrap.task`; the entry point decides whether queues are polled. */
 export interface ServiceBootstrapOptions extends Omit<

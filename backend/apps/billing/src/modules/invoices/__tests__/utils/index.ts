@@ -1,6 +1,6 @@
-export { RendezvousInvoiceRepository } from './rendezvous-invoice-repository.js';
-export { InMemoryInvoices } from './in-memory-invoices.js';
-export { ScriptedPayments } from './scripted-payments.js';
-export { SequentialInvoiceNumbering } from './sequential-invoice-numbering.js';
-export { TenantInvoiceMaintenance } from './tenant-invoice-maintenance.js';
-export { InvoicesHarness } from './invoices-harness.js';
+export { RendezvousInvoiceRepository } from './rendezvous-invoice-repository.ts';
+export { InMemoryInvoices } from './in-memory-invoices.ts';
+export { ScriptedPayments } from './scripted-payments.ts';
+export { SequentialInvoiceNumbering } from './sequential-invoice-numbering.ts';
+export { TenantInvoiceMaintenance } from './tenant-invoice-maintenance.ts';
+export { InvoicesHarness } from './invoices-harness.ts';

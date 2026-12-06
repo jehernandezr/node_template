@@ -1,5 +1,5 @@
 import type { Page } from '@contracts/platform';
-import type { DeviceSignatureFields } from './device.type.js';
+import type { DeviceSignatureFields } from './device.type.ts';
 
 /**
  * WebAuthn options in base64url. The client hands them as they are to the

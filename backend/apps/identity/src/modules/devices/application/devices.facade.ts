@@ -1,9 +1,9 @@
 import type { DeviceApproval } from '@contracts/identity';
-import type { UserRef } from '../../../shared/types/user-ref.type.js';
-import type { DeviceProof } from '../domain/device-proof.js';
-import type { DeviceRecognition } from '../domain/device-recognition.js';
-import type { DeviceSnapshot } from '../domain/device-snapshot.js';
-import type { RegisterDeviceInput } from '../domain/register-device-input.js';
+import type { UserRef } from '../../../shared/types/user-ref.type.ts';
+import type { DeviceProof } from '../domain/device-proof.ts';
+import type { DeviceRecognition } from '../domain/device-recognition.ts';
+import type { DeviceSnapshot } from '../domain/device-snapshot.ts';
+import type { RegisterDeviceInput } from '../domain/register-device-input.ts';
 
 /** Recognizes, registers and retires the devices of a user and queues their approval for the sign-in flows. */
 export abstract class DevicesFacade {

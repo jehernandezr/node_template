@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import type { UsageOverview } from '@contracts/billing';
-import { SubscriptionsFacade } from '../../subscriptions/index.js';
-import { PeriodUsage } from './period-usage.js';
+import { SubscriptionsFacade } from '../../subscriptions/index.ts';
+import { PeriodUsage } from './period-usage.ts';
 
 /** Reads the usage of a tenant's current period against the limits of its plan. */
 @Injectable()

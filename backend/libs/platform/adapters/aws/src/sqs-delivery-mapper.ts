@@ -1,6 +1,6 @@
 import type { Message } from '@aws-sdk/client-sqs';
-import type { SqsDelivery } from './sqs-delivery.js';
-import type { SqsLambdaRecord } from './sqs-lambda-event.js';
+import type { SqsDelivery } from './sqs-delivery.ts';
+import type { SqsLambdaRecord } from './sqs-lambda-event.ts';
 
 /** Converts what SQS delivers (Lambda or `ReceiveMessage`) into a {@link SqsDelivery}. */
 export class SqsDeliveryMapper {

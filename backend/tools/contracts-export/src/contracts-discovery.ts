@@ -1,9 +1,9 @@
 import type { ServiceContract } from '@contracts/platform';
-import { ContractRegistry } from './contract-registry.js';
-import { ExportError } from './export-error.js';
-import type { ExportPaths } from './export-paths.js';
-import type { FileSystem } from './file-system.js';
-import type { ModuleLoader } from './module-loader.js';
+import { ContractRegistry } from './contract-registry.ts';
+import { ExportError } from './export-error.ts';
+import type { ExportPaths } from './export-paths.ts';
+import type { FileSystem } from './file-system.ts';
+import type { ModuleLoader } from './module-loader.ts';
 
 /** Keys every contract must have as an object, besides `service` and `description`. */
 const CONTRACT_MAPS = [

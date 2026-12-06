@@ -1,10 +1,10 @@
-import { SagaDefinition } from '../../definition/saga-definition.js';
-import { SagaErrorCode } from '../../errors/saga-error-code.enum.js';
-import { SagaError } from '../../errors/saga-error.js';
-import { FakeParticipant } from '../../__tests__/utils/fake-participant.js';
-import { SagaEngineKit } from '../../__tests__/utils/saga-engine-kit.js';
-import { ThreeStepSaga } from '../../__tests__/utils/sample-sagas.js';
-import { SagaStatus } from '../../model/saga-status.enum.js';
+import { SagaDefinition } from '../../definition/saga-definition.ts';
+import { SagaErrorCode } from '../../errors/saga-error-code.enum.ts';
+import { SagaError } from '../../errors/saga-error.ts';
+import { FakeParticipant } from '../../__tests__/utils/fake-participant.ts';
+import { SagaEngineKit } from '../../__tests__/utils/saga-engine-kit.ts';
+import { ThreeStepSaga } from '../../__tests__/utils/sample-sagas.ts';
+import { SagaStatus } from '../../model/saga-status.enum.ts';
 
 class NotRegisteredSaga extends SagaDefinition<object> {
   readonly type = 'not-registered';

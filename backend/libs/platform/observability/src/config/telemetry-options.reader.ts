@@ -4,11 +4,11 @@ import {
   type ConfigEnv,
   type ServiceSettings,
 } from '@platform/config';
-import type { TelemetryOptions } from '../telemetry/telemetry-options.js';
+import type { TelemetryOptions } from '../telemetry/telemetry-options.ts';
 import {
   telemetryConfigSchema,
   type TelemetrySettings,
-} from './telemetry.config.js';
+} from './telemetry.config.ts';
 
 /** Builds `TelemetryOptions` from the configuration sections. */
 export class TelemetryOptionsReader {

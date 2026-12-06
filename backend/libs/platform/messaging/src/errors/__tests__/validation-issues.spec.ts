@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { ValidationIssues } from '../validation-issues.js';
+import { ValidationIssues } from '../validation-issues.ts';
 
 describe('ValidationIssues', () => {
   it('names each issue by its path and code and leaves out the input', () => {

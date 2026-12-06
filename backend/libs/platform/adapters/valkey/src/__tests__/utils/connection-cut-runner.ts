@@ -1,6 +1,6 @@
 import type { Valkey } from 'iovalkey';
-import type { ValkeyArgument } from '../../valkey-argument.js';
-import type { ValkeyCommandRunner } from '../../valkey-command-runner.js';
+import type { ValkeyArgument } from '../../valkey-argument.ts';
+import type { ValkeyCommandRunner } from '../../valkey-command-runner.ts';
 
 /**
  * Sends commands through a real connection and cuts that connection right after the first command answers, as a

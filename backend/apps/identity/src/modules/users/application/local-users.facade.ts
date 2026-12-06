@@ -1,10 +1,10 @@
 import { Injectable } from '@nestjs/common';
-import type { UserRef } from '../../../shared/types/user-ref.type.js';
-import type { UserSnapshot } from '../domain/user-snapshot.js';
-import { SetLastTenantUseCase } from './set-last-tenant.use-case.js';
-import { UserDirectory } from '../ports/user-directory.js';
-import { UserReader } from './user-reader.js';
-import { UsersFacade } from './users.facade.js';
+import type { UserRef } from '../../../shared/types/user-ref.type.ts';
+import type { UserSnapshot } from '../domain/user-snapshot.ts';
+import { SetLastTenantUseCase } from './set-last-tenant.use-case.ts';
+import { UserDirectory } from '../ports/user-directory.ts';
+import { UserReader } from './user-reader.ts';
+import { UsersFacade } from './users.facade.ts';
 
 /** Lets sign-in, registration and tenant moves find and relocate users, and remember their last tenant. */
 @Injectable()

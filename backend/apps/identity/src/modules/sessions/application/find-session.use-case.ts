@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
-import { SessionState } from '../domain/session.js';
-import { SessionRef } from '../domain/session-ref.js';
-import { SessionRepository } from '../ports/session.repository.js';
+import { SessionState } from '../domain/session.ts';
+import { SessionRef } from '../domain/session-ref.ts';
+import { SessionRepository } from '../ports/session.repository.ts';
 
 /** Reads a session, for example to return its last MFA. */
 @Injectable()

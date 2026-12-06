@@ -5,16 +5,16 @@ import {
   StaleClaimError,
   type CallOutcomeFactory,
 } from '@platform/primitives';
-import { InternalApiReason } from '../contract/internal-api-reason.enum.js';
-import type { CallMeta } from '../transport/call-meta.js';
-import type { ClaimedCall } from './claimed-call.js';
-import { HandlerOutcomeChecker } from './handler-outcome-checker.js';
-import type { HandlerResult } from './handler-result.js';
-import type { IdempotencyGate } from './idempotency-gate.js';
-import type { CallRoute } from './call-route.js';
-import { UnitProgress } from './unit-progress.js';
-import { UnitRollbackError } from './unit-rollback.error.js';
-import { UnitStage } from './unit-stage.enum.js';
+import { InternalApiReason } from '../contract/internal-api-reason.enum.ts';
+import type { CallMeta } from '../transport/call-meta.ts';
+import type { ClaimedCall } from './claimed-call.ts';
+import { HandlerOutcomeChecker } from './handler-outcome-checker.ts';
+import type { HandlerResult } from './handler-result.ts';
+import type { IdempotencyGate } from './idempotency-gate.ts';
+import type { CallRoute } from './call-route.ts';
+import { UnitProgress } from './unit-progress.ts';
+import { UnitRollbackError } from './unit-rollback.error.ts';
+import { UnitStage } from './unit-stage.enum.ts';
 
 /**
  * Runs the handler of a call with the key already claimed and stores its

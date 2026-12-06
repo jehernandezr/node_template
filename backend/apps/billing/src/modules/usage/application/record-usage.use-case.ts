@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import type { RecordUsagePayload } from '@contracts/billing';
 import { IdGenerator, TransactionManager } from '@platform/kernel';
-import { UsageLedger } from '../ports/usage-ledger.js';
+import { UsageLedger } from '../ports/usage-ledger.ts';
 
 /**
  * Applies a usage batch from another service in one transaction: each record counts only once by its key,

@@ -1,9 +1,9 @@
 import { ShardingGuard, RoutingCache } from '@platform/sharding';
-import { LuaScript } from './lua-script.js';
-import { ValkeyCommand } from './valkey-command.enum.js';
-import type { ValkeyCommandExecutor } from './valkey-command-executor.js';
-import type { ValkeyKeyspace } from './valkey-keyspace.js';
-import { ValkeyRoutingField } from './valkey-routing-field.enum.js';
+import { LuaScript } from './lua-script.ts';
+import { ValkeyCommand } from './valkey-command.enum.ts';
+import type { ValkeyCommandExecutor } from './valkey-command-executor.ts';
+import type { ValkeyKeyspace } from './valkey-keyspace.ts';
+import { ValkeyRoutingField } from './valkey-routing-field.enum.ts';
 
 /**
  * `RoutingCache` of `ShardRouter` on Valkey. Each entry is a hash with the

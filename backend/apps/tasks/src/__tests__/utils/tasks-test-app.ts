@@ -8,7 +8,7 @@ import {
   ServiceTestServers,
   type StubMember,
 } from '@platform/service/test-utils';
-import { tasksService } from '../../tasks.service.js';
+import { tasksService } from '../../tasks.service.ts';
 
 /**
  * Full tasks over real PostgreSQL with pgvector and Valkey: migrates the catalog and both shards, places a tenant in

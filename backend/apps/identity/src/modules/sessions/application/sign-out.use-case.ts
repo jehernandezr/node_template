@@ -1,11 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import { RevocationReason } from '@contracts/identity';
 import { Clock, TransactionManager, UseCase } from '@platform/kernel';
-import { SessionRepository } from '../ports/session.repository.js';
-import { SessionToken } from '../domain/session-token.js';
-import { GenerationMatch } from '../domain/session.js';
-import { SessionRevoker } from './session-revoker.js';
-import { SessionTokenIssuer } from './session-token-issuer.js';
+import { SessionRepository } from '../ports/session.repository.ts';
+import { SessionToken } from '../domain/session-token.ts';
+import { GenerationMatch } from '../domain/session.ts';
+import { SessionRevoker } from './session-revoker.ts';
+import { SessionTokenIssuer } from './session-token-issuer.ts';
 
 /**
  * Closes the session token's session. It is idempotent: a malformed token, one from a session that does not exist or

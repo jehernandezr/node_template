@@ -1,5 +1,5 @@
-import { MigrationRange } from '../shared/constants/migration-ranges.constants.js';
-import { identityService } from '../identity.service.js';
+import { MigrationRange } from '../shared/constants/migration-ranges.constants.ts';
+import { identityService } from '../identity.service.ts';
 
 describe('identity migrations', () => {
   it.each([

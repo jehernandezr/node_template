@@ -7,8 +7,8 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { AppBundler } from '../app-bundler.js';
-import { DecoratorMetadataPlugin } from '../decorator-metadata-plugin.js';
+import { AppBundler } from '../app-bundler.ts';
+import { DecoratorMetadataPlugin } from '../decorator-metadata-plugin.ts';
 
 function write(root: string, path: string, content: string): void {
   const file = join(root, path);
@@ -41,7 +41,7 @@ describe('AppBundler', () => {
       'backend/apps/probe/src/main.ts',
       [
         "import { Greeter } from '@probe/lib';",
-        "import { helper } from './helper.js';",
+        "import { helper } from './helper.ts';",
         'function Injectable(): ClassDecorator { return () => undefined; }',
         '@Injectable()',
         'export class Service { constructor(readonly greeter: Greeter) {} }',

@@ -1,5 +1,5 @@
-import { ReportResultStoreKind } from '../../../shared/enums/report-result-store-kind.enum.js';
-import type { ReportResultStore } from '../ports/report-result-store.js';
+import { ReportResultStoreKind } from '../../../shared/enums/report-result-store-kind.enum.ts';
+import type { ReportResultStore } from '../ports/report-result-store.ts';
 
 /** Picks the `ReportResultStore` that `REPORTS_RESULT_STORE` asks for among the stores the module built. */
 export class ReportResultStoreSelector {

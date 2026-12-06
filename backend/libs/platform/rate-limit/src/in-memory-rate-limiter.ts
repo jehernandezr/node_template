@@ -1,13 +1,13 @@
 import { type Clock } from '@platform/kernel';
-import { RateLimitArgumentGuard } from './errors/rate-limit-argument-guard.js';
-import type { InMemoryRateLimiterOptions } from './in-memory-rate-limiter-options.js';
-import type { RateLimitResult } from './rate-limit-result.js';
-import type { RateLimitRule } from './rate-limit-rule.js';
-import { RateLimitCallValidator } from './rate-limit-call-validator.js';
-import { RateLimiter } from './rate-limiter.js';
-import { SlidingWindow } from './sliding-window.js';
-import type { WindowCounts } from './window-counts.js';
-import type { WindowPosition } from './window-position.js';
+import { RateLimitArgumentGuard } from './errors/rate-limit-argument-guard.ts';
+import type { InMemoryRateLimiterOptions } from './in-memory-rate-limiter-options.ts';
+import type { RateLimitResult } from './rate-limit-result.ts';
+import type { RateLimitRule } from './rate-limit-rule.ts';
+import { RateLimitCallValidator } from './rate-limit-call-validator.ts';
+import { RateLimiter } from './rate-limiter.ts';
+import { SlidingWindow } from './sliding-window.ts';
+import type { WindowCounts } from './window-counts.ts';
+import type { WindowPosition } from './window-position.ts';
 
 /** Counters of a key: window index and counts. */
 interface Entry {

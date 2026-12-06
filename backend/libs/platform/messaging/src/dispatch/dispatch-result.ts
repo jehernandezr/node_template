@@ -1,4 +1,4 @@
-import type { DispatchOutcome } from './dispatch-outcome.enum.js';
+import type { DispatchOutcome } from './dispatch-outcome.enum.ts';
 
 /** Result of {@link MessageDispatcher.dispatch}. */
 export type DispatchResult =

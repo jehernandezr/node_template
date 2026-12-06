@@ -4,10 +4,10 @@ import {
   TenantMaintenanceSession,
   TenantWriteFence,
 } from '@platform/persistence';
-import { DeliveryStatus, type Delivery } from '../domain/delivery.js';
-import { FailedDeliveries } from '../ports/failed-deliveries.js';
-import { DeliveryRowMapper } from './delivery-row.mapper.js';
-import { DeliveryEntity } from './entities/delivery.entity.js';
+import { DeliveryStatus, type Delivery } from '../domain/delivery.ts';
+import { FailedDeliveries } from '../ports/failed-deliveries.ts';
+import { DeliveryRowMapper } from './delivery-row.mapper.ts';
+import { DeliveryEntity } from './entities/delivery.entity.ts';
 
 /**
  * Pending or failed deliveries of each shard whose next attempt is due, excluding those of tenants already

@@ -1,10 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import type { PlatformRole } from '@contracts/identity';
 import { RepositoryKit, UserShardRepository } from '@platform/persistence';
-import { UserAccessRepository } from '../ports/user-access.repository.js';
-import type { UserTenant } from '../domain/user-tenant.js';
-import { PlatformRoleAssignmentEntity } from './entities/platform-role-assignment.entity.js';
-import { UserTenantEntity } from './entities/user-tenant.entity.js';
+import { UserAccessRepository } from '../ports/user-access.repository.ts';
+import type { UserTenant } from '../domain/user-tenant.ts';
+import { PlatformRoleAssignmentEntity } from './entities/platform-role-assignment.entity.ts';
+import { UserTenantEntity } from './entities/user-tenant.entity.ts';
 
 /** `UserAccessRepository` over `user_tenants` and `platform_role_assignments` of the user shard. */
 @Injectable()

@@ -1,7 +1,7 @@
 import { FixedClock } from '@platform/kernel/test-utils';
-import { LineCollector } from '../../logging/__tests__/utils/line-collector.js';
-import { AlarmDimension, AlarmMetric } from '../alarm-metric.enum.js';
-import { EmbeddedAlarmMetrics } from '../embedded-alarm-metrics.js';
+import { LineCollector } from '../../logging/__tests__/utils/line-collector.ts';
+import { AlarmDimension, AlarmMetric } from '../alarm-metric.enum.ts';
+import { EmbeddedAlarmMetrics } from '../embedded-alarm-metrics.ts';
 
 describe('EmbeddedAlarmMetrics', () => {
   it('writes one embedded metric format line per count, in the Platform namespace with the Service dimension', () => {

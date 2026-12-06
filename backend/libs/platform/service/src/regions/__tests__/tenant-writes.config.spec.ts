@@ -1,5 +1,5 @@
-import { TenantWriteGateKind } from '../tenant-write-gate-kind.enum.js';
-import { tenantWritesConfigSchema } from '../tenant-writes.config.js';
+import { TenantWriteGateKind } from '../tenant-write-gate-kind.enum.ts';
+import { tenantWritesConfigSchema } from '../tenant-writes.config.ts';
 
 describe('tenantWritesConfigSchema', () => {
   it('closes the gate in the directory and lets a write wait 5 s unless told otherwise', () => {

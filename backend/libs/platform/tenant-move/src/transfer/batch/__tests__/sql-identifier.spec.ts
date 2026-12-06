@@ -1,5 +1,5 @@
-import { TenantMoveErrorCode } from '../../../errors/tenant-move-error-code.enum.js';
-import { SqlIdentifier } from '../sql-identifier.js';
+import { TenantMoveErrorCode } from '../../../errors/tenant-move-error-code.enum.ts';
+import { SqlIdentifier } from '../sql-identifier.ts';
 
 describe('SqlIdentifier', () => {
   it('quotes a table with or without its schema', () => {

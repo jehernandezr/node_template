@@ -1,10 +1,10 @@
-import { FakePaymentOutcome } from '../../../shared/enums/fake-payment-outcome.enum.js';
+import { FakePaymentOutcome } from '../../../shared/enums/fake-payment-outcome.enum.ts';
 import {
   PaymentProvider,
   type PaymentResult,
   type ProviderCharge,
-} from '../ports/payment-provider.js';
-import { PaymentStatus } from '../domain/payment-status.enum.js';
+} from '../ports/payment-provider.ts';
+import { PaymentStatus } from '../domain/payment-status.enum.ts';
 
 /**
  * Template charge provider: always responds with what `BILLING_FAKE_PAYMENT_OUTCOME` says. Its answer is derived from

@@ -1,7 +1,7 @@
 import { SystemClock } from '@platform/kernel';
 import { FixedClock } from '@platform/kernel/test-utils';
 import { Deadline, PrimitivesErrorCode } from '@platform/primitives';
-import { CallerWait } from '../caller-wait.js';
+import { CallerWait } from '../caller-wait.ts';
 
 describe('CallerWait', () => {
   afterEach(() => {

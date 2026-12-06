@@ -1,6 +1,6 @@
-import { NotificationEmailKey } from './notification-email-key.enum.js';
-import type { EmailCopy } from './email-copy.js';
-import { EmailTemplate } from './email-template.js';
+import { NotificationEmailKey } from './notification-email-key.enum.ts';
+import type { EmailCopy } from './email-copy.ts';
+import { EmailTemplate } from './email-template.ts';
 
 /** A notification's email: the same title and text as the inbox, already in the user's language. */
 export class NotificationTemplate extends EmailTemplate {

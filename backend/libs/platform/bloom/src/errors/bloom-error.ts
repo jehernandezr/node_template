@@ -1,5 +1,5 @@
 import { FailureKind, PlatformError } from '@platform/kernel';
-import type { BloomErrorCode } from './bloom-error-code.enum.js';
+import type { BloomErrorCode } from './bloom-error-code.enum.ts';
 
 /**
  * Base of the `@platform/bloom` errors. Each subclass picks its failure

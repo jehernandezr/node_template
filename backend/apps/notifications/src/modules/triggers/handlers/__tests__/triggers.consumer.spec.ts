@@ -5,11 +5,11 @@ import {
 } from '@contracts/identity';
 import { NotificationsEvent, NotificationType } from '@contracts/notifications';
 import { DispatchOutcome, type MessageDispatcher } from '@platform/messaging';
-import { DispatchHarness } from '../../../dispatch/__tests__/utils/index.js';
-import { TenantMembers } from '../../ports/tenant-members.js';
-import { TriggerNotificationsUseCase } from '../../application/trigger-notifications.use-case.js';
-import { TriggersConsumer } from '../triggers.consumer.js';
-import { ConsumerDispatcher, PlacedTenants } from './utils/index.js';
+import { DispatchHarness } from '../../../dispatch/__tests__/utils/index.ts';
+import { TenantMembers } from '../../ports/tenant-members.ts';
+import { TriggerNotificationsUseCase } from '../../application/trigger-notifications.use-case.ts';
+import { TriggersConsumer } from '../triggers.consumer.ts';
+import { ConsumerDispatcher, PlacedTenants } from './utils/index.ts';
 
 class NoMembers extends TenantMembers {
   override async withPermission() {

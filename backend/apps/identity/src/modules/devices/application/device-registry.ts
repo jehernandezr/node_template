@@ -6,18 +6,18 @@ import {
 } from '@contracts/identity';
 import { Clock, IdGenerator, TransactionManager } from '@platform/kernel';
 import { MessageBus } from '@platform/messaging';
-import type { UserRef } from '../../../shared/types/user-ref.type.js';
-import { SecurityAlerts } from '../../alerts/index.js';
-import { DeviceApprovalStore } from '../ports/device-approval-store.js';
-import type { DeviceProof } from '../domain/device-proof.js';
-import type { DeviceRecognition } from '../domain/device-recognition.js';
-import { DeviceRepository } from '../ports/device.repository.js';
-import { DeviceSignatureVerifier } from '../ports/device-signature-verifier.js';
-import type { DeviceSnapshot } from '../domain/device-snapshot.js';
-import { Device, type DeviceState } from '../domain/device.js';
-import type { RegisterDeviceInput } from '../domain/register-device-input.js';
-import { PushNotifier } from '../ports/push-notifier.js';
-import { SignedDeviceRequest } from './signed-device-request.js';
+import type { UserRef } from '../../../shared/types/user-ref.type.ts';
+import { SecurityAlerts } from '../../alerts/index.ts';
+import { DeviceApprovalStore } from '../ports/device-approval-store.ts';
+import type { DeviceProof } from '../domain/device-proof.ts';
+import type { DeviceRecognition } from '../domain/device-recognition.ts';
+import { DeviceRepository } from '../ports/device.repository.ts';
+import { DeviceSignatureVerifier } from '../ports/device-signature-verifier.ts';
+import type { DeviceSnapshot } from '../domain/device-snapshot.ts';
+import { Device, type DeviceState } from '../domain/device.ts';
+import type { RegisterDeviceInput } from '../domain/register-device-input.ts';
+import { PushNotifier } from '../ports/push-notifier.ts';
+import { SignedDeviceRequest } from './signed-device-request.ts';
 
 /** Recognizes, registers and reads the devices of a user, and queues approvals for them. */
 @Injectable()

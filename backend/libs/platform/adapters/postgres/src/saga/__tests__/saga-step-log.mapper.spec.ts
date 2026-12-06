@@ -1,6 +1,6 @@
 import { StepDirection, StepStatus } from '@platform/saga';
 import { SagaInstanceBuilder } from '@platform/saga/test-utils';
-import { SagaStepLogMapper } from '../saga-step-log.mapper.js';
+import { SagaStepLogMapper } from '../saga-step-log.mapper.ts';
 
 const ID = SagaInstanceBuilder.DEFAULT_ID;
 const LATER = new Date('2026-01-02T03:04:05.000Z');

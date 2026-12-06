@@ -1,5 +1,5 @@
 import { format, resolveConfig } from 'prettier';
-import { ArtifactRenderer } from './artifact-renderer.js';
+import { ArtifactRenderer } from './artifact-renderer.ts';
 
 /**
  * Formats with the repository prettier configuration, so the generated output

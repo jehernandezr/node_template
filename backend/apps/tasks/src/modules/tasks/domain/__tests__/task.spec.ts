@@ -1,5 +1,5 @@
 import { TaskField, TaskStatus, TasksErrorCode } from '@contracts/tasks';
-import { Task } from '../task.js';
+import { Task } from '../task.ts';
 
 const NOW = new Date('2026-11-20T10:00:00.000Z');
 const LATER = new Date('2026-11-20T11:00:00.000Z');

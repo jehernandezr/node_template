@@ -1,4 +1,4 @@
-import type { SagaInstance } from '../model/saga-instance.js';
+import type { SagaInstance } from '../model/saga-instance.ts';
 
 /**
  * Runs the work of a saga in the context of the partition where it lives. With

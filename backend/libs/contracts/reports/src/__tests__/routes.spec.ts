@@ -10,15 +10,15 @@ import {
   Permission,
   SessionGuardErrors,
 } from '@contracts/identity';
-import { reportsContract } from '../contract.js';
-import { ReportsErrorCode, ReportsRoute } from '../enums/identifiers.enum.js';
+import { reportsContract } from '../contract.ts';
+import { ReportsErrorCode, ReportsRoute } from '../enums/identifiers.enum.ts';
 import {
   ReportFormat,
   ReportGranularity,
   ReportRunStatus,
   ReportType,
-} from '../enums/reports.enum.js';
-import { Ids, Result, RunSummary, UuidV4 } from './utils/fixtures.js';
+} from '../enums/reports.enum.ts';
+import { Ids, Result, RunSummary, UuidV4 } from './utils/fixtures.ts';
 
 const guard = [...SessionGuardErrors, PlatformErrorCode.AccessFlagDisabled];
 

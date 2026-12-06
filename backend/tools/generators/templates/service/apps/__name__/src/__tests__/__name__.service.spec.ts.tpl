@@ -1,5 +1,5 @@
 import { ServiceDefinitionValidator } from '@platform/service';
-import { __nameCamel__Service } from '../__name__.service.js';
+import { __nameCamel__Service } from '../__name__.service.ts';
 
 describe('__nameCamel__Service', () => {
   it('is a valid service definition for its contract', () => {

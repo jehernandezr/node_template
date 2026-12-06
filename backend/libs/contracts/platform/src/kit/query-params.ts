@@ -1,5 +1,5 @@
-import type { QueryValueKind } from '../enums/query-value-kind.enum.js';
-import { QueryParamsCodec } from './query-params-codec.js';
+import type { QueryValueKind } from '../enums/query-value-kind.enum.ts';
+import { QueryParamsCodec } from './query-params-codec.ts';
 
 /** Request field that travels in the query, with its type in the contract. */
 export interface QueryParam {

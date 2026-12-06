@@ -1,5 +1,5 @@
 import type { MigrationInterface, QueryRunner } from 'typeorm';
-import { PlatformSchemaSql } from './platform-schema-sql.js';
+import { PlatformSchemaSql } from './platform-schema-sql.ts';
 
 /** Partition functions limited to registered tables and kept from `PUBLIC`. See `PlatformSchemaSql`. */
 export class PlatformPartitionGuard1794600000004 implements MigrationInterface {

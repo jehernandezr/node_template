@@ -9,10 +9,10 @@ import type { EntityManager } from 'typeorm';
 import {
   ReportRunRepository,
   type ReportRunPageRequest,
-} from '../ports/report-run.repository.js';
-import type { ReportRun } from '../domain/report-run.js';
-import { ReportRunEntity } from './entities/report-run.entity.js';
-import { ReportRunMapper } from './report-run.mapper.js';
+} from '../ports/report-run.repository.ts';
+import type { ReportRun } from '../domain/report-run.ts';
+import { ReportRunEntity } from './entities/report-run.entity.ts';
+import { ReportRunMapper } from './report-run.mapper.ts';
 
 /** `ReportRunRepository` over `report_runs` in the tenant's shard. */
 @Injectable()

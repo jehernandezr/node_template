@@ -1,13 +1,13 @@
-import { ObservabilityRateLimitDegradationReporter } from '../observability-rate-limit-degradation-reporter.js';
-import { RateLimitMetricAttribute } from '../rate-limit-metric-attribute.enum.js';
-import { RateLimitMetricName } from '../rate-limit-metric-name.enum.js';
-import { RateLimitOperation } from '../rate-limit-operation.enum.js';
-import type { RateLimitRule } from '../rate-limit-rule.js';
+import { ObservabilityRateLimitDegradationReporter } from '../observability-rate-limit-degradation-reporter.ts';
+import { RateLimitMetricAttribute } from '../rate-limit-metric-attribute.enum.ts';
+import { RateLimitMetricName } from '../rate-limit-metric-name.enum.ts';
+import { RateLimitOperation } from '../rate-limit-operation.enum.ts';
+import type { RateLimitRule } from '../rate-limit-rule.ts';
 import {
   RecordedLogLevel,
   RecordingLogger,
   RecordingMetricsPort,
-} from './utils/index.js';
+} from './utils/index.ts';
 
 const RULE: RateLimitRule = { name: 'observed', limit: 5, windowMs: 1000 };
 

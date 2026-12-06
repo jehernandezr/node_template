@@ -1,7 +1,7 @@
 import { SecretInitialization } from '@platform/config';
 import { InMemorySecretInitializer } from '@platform/config/test-utils';
-import { FixedSigningKeySetGenerator } from '../../__tests__/utils/fixed-signing-key-set-generator.js';
-import { ProvisionSigningKeysUseCase } from '../provision-signing-keys.use-case.js';
+import { FixedSigningKeySetGenerator } from '../../__tests__/utils/fixed-signing-key-set-generator.ts';
+import { ProvisionSigningKeysUseCase } from '../provision-signing-keys.use-case.ts';
 
 const SECRET_ID =
   'arn:aws:secretsmanager:us-east-1:123456789012:secret:nt-dev/identity/signing-keys-AbCdEf';

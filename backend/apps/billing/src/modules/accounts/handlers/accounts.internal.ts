@@ -10,8 +10,8 @@ import {
 import type { HandlerResult } from '@platform/internal-api';
 import { InternalHandler } from '@platform/internal-api/nest';
 import { CallOutcome } from '@platform/primitives';
-import { CloseBillingAccountUseCase } from '../application/close-billing-account.use-case.js';
-import { OpenBillingAccountUseCase } from '../application/open-billing-account.use-case.js';
+import { CloseBillingAccountUseCase } from '../application/close-billing-account.use-case.ts';
+import { OpenBillingAccountUseCase } from '../application/open-billing-account.use-case.ts';
 
 /**
  * Opening and closing of the billing account, the billing steps in the tenant signup saga.

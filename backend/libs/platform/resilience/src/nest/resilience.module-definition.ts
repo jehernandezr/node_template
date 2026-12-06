@@ -1,11 +1,11 @@
 import { ConfigurableModuleBuilder } from '@nestjs/common';
-import { ResilienceRegistry } from '../resilience-registry.js';
+import { ResilienceRegistry } from '../resilience-registry.ts';
 import type {
   ResilienceModuleExtras,
   ResilienceModuleOptions,
-} from './resilience-module-options.js';
-import { ResilienceProviders } from './resilience.providers.js';
-import { RESILIENCE_OPTIONS } from './resilience-tokens.js';
+} from './resilience-module-options.ts';
+import { ResilienceProviders } from './resilience.providers.ts';
+import { RESILIENCE_OPTIONS } from './resilience-tokens.ts';
 
 export const { ConfigurableModuleClass: ResilienceConfigurableModule } =
   new ConfigurableModuleBuilder<ResilienceModuleOptions>({

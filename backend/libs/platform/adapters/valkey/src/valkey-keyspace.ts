@@ -1,5 +1,5 @@
 import { ConfigValidationError } from '@platform/config';
-import type { ValkeySettings } from './valkey.config.js';
+import type { ValkeySettings } from './valkey.config.ts';
 
 /**
  * First segment of every key and channel a service touches. On AWS each

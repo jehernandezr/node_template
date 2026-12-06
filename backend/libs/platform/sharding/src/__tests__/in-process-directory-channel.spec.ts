@@ -1,8 +1,8 @@
-import type { ShardDirectoryChanged } from '../model/shard-directory-changed.js';
-import { ShardDirectoryChangeKind } from '../model/shard-directory-change-kind.enum.js';
-import { ShardingEvent } from '../model/sharding-event.enum.js';
-import { InProcessDirectoryChannel } from '../in-process-directory-channel.js';
-import { TestTenants } from './utils/index.js';
+import type { ShardDirectoryChanged } from '../model/shard-directory-changed.ts';
+import { ShardDirectoryChangeKind } from '../model/shard-directory-change-kind.enum.ts';
+import { ShardingEvent } from '../model/sharding-event.enum.ts';
+import { InProcessDirectoryChannel } from '../in-process-directory-channel.ts';
+import { TestTenants } from './utils/index.ts';
 
 const placementChange: ShardDirectoryChanged = {
   type: ShardingEvent.ShardDirectoryChanged,

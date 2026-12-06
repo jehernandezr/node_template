@@ -2,8 +2,8 @@ import { Injectable } from '@nestjs/common';
 import type { EraseUserResult } from '@contracts/identity';
 import { Clock } from '@platform/kernel';
 import { UserErasures } from '@platform/persistence';
-import { SessionsFacade } from '../../sessions/index.js';
-import { UserReader } from './user-reader.js';
+import { SessionsFacade } from '../../sessions/index.ts';
+import { UserReader } from './user-reader.ts';
 
 /**
  * Last step of `DeleteAccount`: marks the user erased and revokes its sessions. The account is already suspended by the

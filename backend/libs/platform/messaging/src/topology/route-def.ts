@@ -1,10 +1,10 @@
 import type {
   MessageDefinition,
   MessageKind,
-} from '../contracts/message-contract.js';
-import type { QueueDef } from './queue-def.js';
-import type { TargetKind } from './target-kind.enum.js';
-import type { TopicDef } from './topic-def.js';
+} from '../contracts/message-contract.ts';
+import type { QueueDef } from './queue-def.ts';
+import type { TargetKind } from './target-kind.enum.ts';
+import type { TopicDef } from './topic-def.ts';
 
 /** Binds a message type to its destination. */
 export class RouteDef {

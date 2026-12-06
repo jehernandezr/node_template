@@ -1,14 +1,14 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { Pagination } from '@contracts/platform';
-import { CriteriaError } from './errors/criteria-error.js';
-import { CriteriaErrorCode } from './errors/criteria-error-code.enum.js';
+import { CriteriaError } from './errors/criteria-error.ts';
+import { CriteriaErrorCode } from './errors/criteria-error-code.enum.ts';
 import {
   MAX_CURSOR_LENGTH,
   MAX_CURSOR_TEXT_LENGTH,
   MAX_CURSOR_VALUES,
   type Cursor,
   type CursorValue,
-} from './cursor.js';
+} from './cursor.ts';
 
 /**
  * Encodes and decodes pagination cursors as an opaque base64url token. `CriteriaModule` builds it without a secret,

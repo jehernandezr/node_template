@@ -7,7 +7,7 @@ import {
   type TokensRevokedPayload,
 } from '@contracts/identity';
 import { Subscribe } from '@platform/messaging/nest';
-import { RealtimeFacade } from '../../realtime/index.js';
+import { RealtimeFacade } from '../../realtime/index.ts';
 
 /**
  * `notifications-realtime-control` queue: closes the real-time connections of what identity revokes. The

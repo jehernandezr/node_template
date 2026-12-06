@@ -6,7 +6,7 @@ import {
   ReportsEvent,
   ReportType,
 } from '@contracts/reports';
-import { RunsHarness } from '../../__tests__/utils/index.js';
+import { RunsHarness } from '../../__tests__/utils/index.ts';
 
 const REQUEST = {
   type: ReportType.TasksByStatus,

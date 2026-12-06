@@ -1,4 +1,4 @@
-import type { RealtimeHost } from './realtime-host.js';
+import type { RealtimeHost } from './realtime-host.ts';
 
 /** A realtime transport mounted on the process's HTTP server. */
 export abstract class RealtimeTransport {

@@ -6,7 +6,7 @@ import {
   type ReportParams,
   type ReportType,
 } from '@contracts/reports';
-import { ReportsError } from '../../../shared/errors/reports.error.js';
+import { ReportsError } from '../../../shared/errors/reports.error.ts';
 
 /** Full state of a report run, as stored. */
 export interface ReportRunState {

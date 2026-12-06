@@ -1,4 +1,4 @@
-import { SystemClock } from '../system-clock.js';
+import { SystemClock } from '../system-clock.ts';
 
 describe('SystemClock', () => {
   it('returns the current time', () => {

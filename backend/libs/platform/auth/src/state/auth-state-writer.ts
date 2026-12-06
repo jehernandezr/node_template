@@ -1,7 +1,7 @@
 import type { RevocationReason } from '@contracts/identity';
-import type { AccessGrant } from '../access/access-grant.js';
-import type { ApiKeyPrincipal } from '../api-keys/api-key-principal.js';
-import type { Epoch } from './epoch.js';
+import type { AccessGrant } from '../access/access-grant.ts';
+import type { ApiKeyPrincipal } from '../api-keys/api-key-principal.ts';
+import type { Epoch } from './epoch.ts';
 
 /** Writes of the shared `auth:*` state. Only identity uses it. */
 export abstract class AuthStateWriter {

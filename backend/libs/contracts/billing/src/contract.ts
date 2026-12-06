@@ -6,7 +6,7 @@ import {
 import {
   BillingLimits,
   UsageAggregation,
-} from './constants/billing.constants.js';
+} from './constants/billing.constants.ts';
 import {
   Currency,
   InvoiceLineKind,
@@ -15,7 +15,7 @@ import {
   SubscriptionStatus,
   UsageAggregationKind,
   UsageMetric,
-} from './enums/billing.enum.js';
+} from './enums/billing.enum.ts';
 import {
   BillingCommand,
   BillingErrorCode,
@@ -24,8 +24,8 @@ import {
   BillingQueue,
   BillingRoute,
   BillingTopic,
-} from './enums/identifiers.enum.js';
-import { billingErrorCatalog } from './errors/billing-error-catalog.js';
+} from './enums/identifiers.enum.ts';
+import { billingErrorCatalog } from './errors/billing-error-catalog.ts';
 import {
   BillingEventsTopic,
   EntitlementsChangedEvent,
@@ -38,7 +38,7 @@ import {
   SubscriptionReactivatedEvent,
   SubscriptionSuspendedEvent,
   UsageQueue,
-} from './events/index.js';
+} from './events/index.ts';
 import {
   ChangePlanRoute,
   GetInvoiceRoute,
@@ -46,7 +46,7 @@ import {
   GetUsageRoute,
   ListInvoicesRoute,
   ListPlansRoute,
-} from './http/billing.routes.js';
+} from './http/billing.routes.ts';
 import {
   CheckQuotaCall,
   CloseAccountCall,
@@ -55,8 +55,8 @@ import {
   MarkInvoiceFailedCall,
   MarkInvoicePaidCall,
   OpenAccountCall,
-} from './internal/billing.calls.js';
-import * as schemas from './schemas/index.js';
+} from './internal/billing.calls.ts';
+import * as schemas from './schemas/index.ts';
 
 /** The billing tenant move calls, with their exact type to register and call them. */
 export const BillingTenantMoveCalls = defineTenantMoveCalls('billing');

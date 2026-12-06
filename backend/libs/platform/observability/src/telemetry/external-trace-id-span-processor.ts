@@ -1,7 +1,7 @@
 import { trace, type Context } from '@opentelemetry/api';
 import type { Span, SpanProcessor } from '@opentelemetry/sdk-trace';
-import { ExternalTraceparentPropagator } from '../propagation/external-traceparent-propagator.js';
-import { SpanAttribute } from '../tracing/span-attribute.enum.js';
+import { ExternalTraceparentPropagator } from '../propagation/external-traceparent-propagator.ts';
+import { SpanAttribute } from '../tracing/span-attribute.enum.ts';
 
 /**
  * Adds `platform.external_trace_id` to the root span when the request carried

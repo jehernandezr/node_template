@@ -1,8 +1,8 @@
 import { UserStatus } from '@contracts/identity';
-import { InMemoryUsersFacade } from '../../../users/__tests__/utils/index.js';
-import { InMemoryTenantAccessRepository } from '../../__tests__/utils/index.js';
-import type { Membership } from '../../domain/membership.js';
-import { ListMembersUseCase } from '../list-members.use-case.js';
+import { InMemoryUsersFacade } from '../../../users/__tests__/utils/index.ts';
+import { InMemoryTenantAccessRepository } from '../../__tests__/utils/index.ts';
+import type { Membership } from '../../domain/membership.ts';
+import { ListMembersUseCase } from '../list-members.use-case.ts';
 
 /** Tenant access that refuses to load every membership: a page must read only its own rows. */
 class PageOnlyTenantAccess extends InMemoryTenantAccessRepository {

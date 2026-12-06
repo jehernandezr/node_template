@@ -1,2 +1,2 @@
-export * from './search.module.js';
-export * from './search-module-options.js';
+export * from './search.module.ts';
+export * from './search-module-options.ts';

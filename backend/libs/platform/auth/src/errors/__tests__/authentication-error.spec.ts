@@ -1,8 +1,8 @@
 import { PlatformErrorCode } from '@contracts/platform';
 import { IdentityErrorCode } from '@contracts/identity';
 import { FailureKind, PlatformError } from '@platform/kernel';
-import { AuthenticationError } from '../authentication.error.js';
-import { AuthErrorCode } from '../auth-error-code.enum.js';
+import { AuthenticationError } from '../authentication.error.ts';
+import { AuthErrorCode } from '../auth-error-code.enum.ts';
 
 describe('AuthenticationError', () => {
   describe('constructors', () => {

@@ -5,8 +5,8 @@ import {
   TraceFlags,
   type Context,
 } from '@opentelemetry/api';
-import type { Tracing } from '../tracing/tracing.js';
-import { TraceContextCodec } from './trace-context-codec.js';
+import type { Tracing } from '../tracing/tracing.ts';
+import { TraceContextCodec } from './trace-context-codec.ts';
 
 /**
  * Continues the trace of a trusted `traceparent` (bus message attributes, saga

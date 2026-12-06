@@ -7,13 +7,13 @@ import {
   ServiceTestApp,
 } from '@platform/service/test-utils';
 import type { RunningService } from '@platform/service/nest';
-import { identityService } from '../../identity.service.js';
-import { MemoryIdentityMailer } from '../../modules/alerts/index.js';
-import { SeedRegionTenantsUseCase } from '../../modules/tenants/index.js';
-import type { IdentityEntry } from './identity-entry.js';
-import { IdentityTestServers } from './identity-test-servers.js';
-import { PeerServicesStub } from './peer-services-stub.js';
-import { ShardProbe } from './shard-probe.js';
+import { identityService } from '../../identity.service.ts';
+import { MemoryIdentityMailer } from '../../modules/alerts/index.ts';
+import { SeedRegionTenantsUseCase } from '../../modules/tenants/index.ts';
+import type { IdentityEntry } from './identity-entry.ts';
+import { IdentityTestServers } from './identity-test-servers.ts';
+import { PeerServicesStub } from './peer-services-stub.ts';
+import { ShardProbe } from './shard-probe.ts';
 
 /**
  * Full identity on real PostgreSQL and Valkey: migrates the catalog and both shards, seeds the region's tenants and

@@ -20,9 +20,9 @@ import type {
   EntityTarget,
   QueryDeepPartialEntity,
 } from 'typeorm';
-import type { ClaimRecordEntity } from '../entities/claim-record.entity.js';
-import type { ClaimRecordManagers } from '../model/claim-record-managers.js';
-import type { ClaimTableOptions } from '../model/claim-table-options.js';
+import type { ClaimRecordEntity } from '../entities/claim-record.entity.ts';
+import type { ClaimRecordManagers } from '../model/claim-record-managers.ts';
+import type { ClaimTableOptions } from '../model/claim-table-options.ts';
 
 /** Row returned by the `INSERT ... ON CONFLICT` of `claim`. Raw SQL returns the column names as they are. */
 interface ClaimedRow {

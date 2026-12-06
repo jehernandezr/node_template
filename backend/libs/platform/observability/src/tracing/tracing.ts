@@ -8,10 +8,10 @@ import {
   type Tracer,
 } from '@opentelemetry/api';
 import { ErrorDescriptor } from '@platform/kernel';
-import type { ActiveSpanIds } from '../context/active-span-ids.js';
-import type { Redactor } from '../redaction/redactor.js';
-import { SpanAttribute } from './span-attribute.enum.js';
-import type { WithSpanOptions } from './with-span-options.js';
+import type { ActiveSpanIds } from '../context/active-span-ids.ts';
+import type { Redactor } from '../redaction/redactor.ts';
+import { SpanAttribute } from './span-attribute.enum.ts';
+import type { WithSpanOptions } from './with-span-options.ts';
 
 /** Platform's own spans over an injectable `Tracer`. A no-op without a registered SDK. */
 export class Tracing {

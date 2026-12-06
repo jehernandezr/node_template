@@ -1,4 +1,4 @@
-import type { Recipient } from '../domain/recipient.js';
+import type { Recipient } from '../domain/recipient.ts';
 
 /** A user's contact data, according to identity. */
 export abstract class RecipientDirectory {

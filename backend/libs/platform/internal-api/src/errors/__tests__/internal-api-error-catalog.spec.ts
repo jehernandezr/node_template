@@ -1,7 +1,7 @@
 import { ERROR_CODE_PATTERN } from '@contracts/platform';
 import { ErrorCode } from '@platform/kernel';
-import { internalApiErrorCatalog } from '../internal-api-error-catalog.js';
-import { InternalApiErrorCode } from '../internal-api-error-code.enum.js';
+import { internalApiErrorCatalog } from '../internal-api-error-catalog.ts';
+import { InternalApiErrorCode } from '../internal-api-error-code.enum.ts';
 
 describe('internal-api error catalog', () => {
   it.each(Object.values(InternalApiErrorCode))(

@@ -1,1 +1,1 @@
-export * from './billing.constants.js';
+export * from './billing.constants.ts';

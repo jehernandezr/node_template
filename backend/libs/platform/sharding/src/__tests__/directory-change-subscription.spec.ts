@@ -1,17 +1,17 @@
-import { ConsistentHashStrategy } from '../sharding-strategy.js';
+import { ConsistentHashStrategy } from '../sharding-strategy.ts';
 import { FixedClock } from '@platform/kernel/test-utils';
-import { DirectoryChangeSubscription } from '../directory-change-subscription.js';
-import { InProcessDirectoryChannel } from '../in-process-directory-channel.js';
-import { ShardAccess } from '../model/shard-access.enum.js';
-import { ShardDirectoryChangeKind } from '../model/shard-directory-change-kind.enum.js';
-import { ShardKey } from '../model/shard-key.enum.js';
-import { ShardingEvent } from '../model/sharding-event.enum.js';
-import { ShardRouter } from '../shard-router.js';
+import { DirectoryChangeSubscription } from '../directory-change-subscription.ts';
+import { InProcessDirectoryChannel } from '../in-process-directory-channel.ts';
+import { ShardAccess } from '../model/shard-access.enum.ts';
+import { ShardDirectoryChangeKind } from '../model/shard-directory-change-kind.enum.ts';
+import { ShardKey } from '../model/shard-key.enum.ts';
+import { ShardingEvent } from '../model/sharding-event.enum.ts';
+import { ShardRouter } from '../shard-router.ts';
 import {
   CountingDirectoryStore,
   PlacementBuilder,
   TestTenants,
-} from './utils/index.js';
+} from './utils/index.ts';
 
 const REQUEST = {
   tenantId: TestTenants.One,

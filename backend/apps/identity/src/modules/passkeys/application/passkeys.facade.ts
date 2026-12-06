@@ -1,4 +1,4 @@
-import type { UserRef } from '../../../shared/types/user-ref.type.js';
+import type { UserRef } from '../../../shared/types/user-ref.type.ts';
 
 /** Tells whether a user has passkeys, forgets them on erasure and follows a home tenant relocation. */
 export abstract class PasskeysFacade {

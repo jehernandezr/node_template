@@ -1,12 +1,12 @@
-import { AsyncBloomFilter } from './async-bloom-filter.js';
-import { BloomMath } from './bloom-math.js';
+import { AsyncBloomFilter } from './async-bloom-filter.ts';
+import { BloomMath } from './bloom-math.ts';
 import type {
   BloomRebuildSource,
   BloomRebuildSourceFactory,
-} from './bloom-rebuild-source.js';
-import { BloomSizing } from './bloom-sizing.js';
-import { InvalidParametersError } from './errors/invalid-parameters.error.js';
-import { RebuildableBloomFilter } from './rebuildable-bloom-filter.js';
+} from './bloom-rebuild-source.ts';
+import { BloomSizing } from './bloom-sizing.ts';
+import { InvalidParametersError } from './errors/invalid-parameters.error.ts';
+import { RebuildableBloomFilter } from './rebuildable-bloom-filter.ts';
 
 /**
  * A logical filter split into several filters by a hash of the item. Each item lives in a single

@@ -1,11 +1,11 @@
 import { MessageKind, validateContract } from '@contracts/platform';
 import { z } from 'zod';
-import { identityContract } from '../contract.js';
-import { IdentityEvent, IdentityQueue } from '../enums/identifiers.enum.js';
-import { AccessProjectionQueue } from '../events/identity.queues.js';
-import { IdentityEventsTopic } from '../events/identity.topics.js';
-import { MembershipChangedEvent } from '../events/access.events.js';
-import { ValidPayloads } from './utils/examples.js';
+import { identityContract } from '../contract.ts';
+import { IdentityEvent, IdentityQueue } from '../enums/identifiers.enum.ts';
+import { AccessProjectionQueue } from '../events/identity.queues.ts';
+import { IdentityEventsTopic } from '../events/identity.topics.ts';
+import { MembershipChangedEvent } from '../events/access.events.ts';
+import { ValidPayloads } from './utils/examples.ts';
 
 const events = Object.values(identityContract.events);
 const forbiddenPayloadFields = ['code', 'secret', 'token'];

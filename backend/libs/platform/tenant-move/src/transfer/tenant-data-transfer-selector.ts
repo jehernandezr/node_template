@@ -1,15 +1,15 @@
 import type { Clock } from '@platform/kernel';
-import type { TenantMoveSettings } from '../config/tenant-move.config.js';
-import { TenantMoveStrategy } from '../config/tenant-move-strategy.enum.js';
-import { MergedTenantMoveManifest } from '../manifest/merged-tenant-move-manifest.js';
-import { PlatformTenantMoveManifest } from '../manifest/platform-tenant-move-manifest.js';
+import type { TenantMoveSettings } from '../config/tenant-move.config.ts';
+import { TenantMoveStrategy } from '../config/tenant-move-strategy.enum.ts';
+import { MergedTenantMoveManifest } from '../manifest/merged-tenant-move-manifest.ts';
+import { PlatformTenantMoveManifest } from '../manifest/platform-tenant-move-manifest.ts';
 import type { DatabaseTokenProvider } from '@platform/persistence';
-import type { TenantMoveManifest } from '../manifest/tenant-move-manifest.js';
-import { BatchTenantDataTransfer } from './batch/batch-tenant-data-transfer.js';
-import { CompositeTenantDataTransfer } from './composite-tenant-data-transfer.js';
-import { LogicalReplicationTransfer } from './logical/logical-replication-transfer.js';
-import type { ShardConnections } from './typeorm/shard-connections.js';
-import type { TenantDataTransfer } from './tenant-data-transfer.js';
+import type { TenantMoveManifest } from '../manifest/tenant-move-manifest.ts';
+import { BatchTenantDataTransfer } from './batch/batch-tenant-data-transfer.ts';
+import { CompositeTenantDataTransfer } from './composite-tenant-data-transfer.ts';
+import { LogicalReplicationTransfer } from './logical/logical-replication-transfer.ts';
+import type { ShardConnections } from './typeorm/shard-connections.ts';
+import type { TenantDataTransfer } from './tenant-data-transfer.ts';
 
 /**
  * Chooses the copy strategy from `TENANT_MOVE_STRATEGY` and adds the platform tables to the service manifest.

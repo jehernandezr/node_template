@@ -1,16 +1,16 @@
-import { ArtifactWriter } from './artifact-writer.js';
-import type { ArtifactRenderer } from './artifact-renderer.js';
-import { CheckMode } from './check-mode.js';
-import type { ContractExporter } from './contract-exporter.js';
+import { ArtifactWriter } from './artifact-writer.ts';
+import type { ArtifactRenderer } from './artifact-renderer.ts';
+import { CheckMode } from './check-mode.ts';
+import type { ContractExporter } from './contract-exporter.ts';
 import {
   ExitCode,
   ExportCommandName,
   ExportScope,
-} from './export-constants.js';
-import type { ExportMode } from './export-mode.js';
-import type { FileSystem } from './file-system.js';
-import type { Output } from './output.js';
-import { WriteMode } from './write-mode.js';
+} from './export-constants.ts';
+import type { ExportMode } from './export-mode.ts';
+import type { FileSystem } from './file-system.ts';
+import type { Output } from './output.ts';
+import { WriteMode } from './write-mode.ts';
 
 const USAGE =
   'Usage: contracts-export <export|check|topology-export|topology-check|openapi|compat --base=<revision>>';

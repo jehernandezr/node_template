@@ -1,10 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import { Clock, DurationMs } from '@platform/kernel';
 import { UserErasures } from '@platform/persistence';
-import { NotificationsSettings } from '../../../notifications.settings.js';
-import { DispatchFacade } from '../../dispatch/index.js';
-import { InboxFacade } from '../../inbox/index.js';
-import { PreferencesFacade } from '../../preferences/index.js';
+import { NotificationsSettings } from '../../../notifications.settings.ts';
+import { DispatchFacade } from '../../dispatch/index.ts';
+import { InboxFacade } from '../../inbox/index.ts';
+import { PreferencesFacade } from '../../preferences/index.ts';
 
 /**
  * Deletes for good the notification data of the users whose grace period ended: their deliveries, inbox and

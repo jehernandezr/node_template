@@ -1,13 +1,13 @@
 import { defineQueue } from '@contracts/platform';
-import { IdentityQueue } from '../enums/identifiers.enum.js';
+import { IdentityQueue } from '../enums/identifiers.enum.ts';
 import {
   MembershipChangedEvent,
   PermissionsChangedEvent,
-} from './access.events.js';
-import { BillingEventsReference } from './billing.references.js';
-import { SendPasswordResetCommand } from './identity.commands.js';
-import { IdentityEventsTopic } from './identity.topics.js';
-import { SessionRevokedEvent, TokensRevokedEvent } from './identity.events.js';
+} from './access.events.ts';
+import { BillingEventsReference } from './billing.references.ts';
+import { SendPasswordResetCommand } from './identity.commands.ts';
+import { IdentityEventsTopic } from './identity.topics.ts';
+import { SessionRevokedEvent, TokensRevokedEvent } from './identity.events.ts';
 
 /**
  * Access projection: keeps the permissions per user and tenant that the other

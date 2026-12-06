@@ -1,15 +1,15 @@
-import { ShardingGuard } from '../errors/sharding-guard.js';
-import { ShardingEvent } from '../model/sharding-event.enum.js';
-import { ShardDirectoryChangeKind } from '../model/shard-directory-change-kind.enum.js';
-import type { ShardDirectoryChanged } from '../model/shard-directory-changed.js';
-import type { ShardDirectoryChangePublisher } from '../ports/shard-directory-change-publisher.js';
-import type { InstanceResolver } from './instance-resolver.js';
-import type { InvalidateOptions } from './invalidate-options.js';
-import type { InvalidationLog } from './invalidation-log.js';
-import type { PlacementCache } from './placement-cache.js';
-import { PlacementCodec } from './placement-codec.js';
-import type { RoutingKeyNormalizer } from './routing-key-normalizer.js';
-import { SharedRecordKind } from './shared-record-kind.enum.js';
+import { ShardingGuard } from '../errors/sharding-guard.ts';
+import { ShardingEvent } from '../model/sharding-event.enum.ts';
+import { ShardDirectoryChangeKind } from '../model/shard-directory-change-kind.enum.ts';
+import type { ShardDirectoryChanged } from '../model/shard-directory-changed.ts';
+import type { ShardDirectoryChangePublisher } from '../ports/shard-directory-change-publisher.ts';
+import type { InstanceResolver } from './instance-resolver.ts';
+import type { InvalidateOptions } from './invalidate-options.ts';
+import type { InvalidationLog } from './invalidation-log.ts';
+import type { PlacementCache } from './placement-cache.ts';
+import { PlacementCodec } from './placement-codec.ts';
+import type { RoutingKeyNormalizer } from './routing-key-normalizer.ts';
+import { SharedRecordKind } from './shared-record-kind.enum.ts';
 
 /** Invalidates a tenant placement at every level and notifies the other processes. */
 export class PlacementInvalidator {

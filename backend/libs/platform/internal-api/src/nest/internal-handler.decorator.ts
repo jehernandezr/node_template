@@ -1,4 +1,4 @@
-import { InternalHandlerMetadata } from './internal-handler.metadata.js';
+import { InternalHandlerMetadata } from './internal-handler.metadata.ts';
 
 /**
  * Declares that a provider method handles a call. The method

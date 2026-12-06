@@ -1,5 +1,5 @@
-import { SagaEventKind } from '../model/saga-event-kind.enum.js';
-import { SagaStatus } from '../model/saga-status.enum.js';
+import { SagaEventKind } from '../model/saga-event-kind.enum.ts';
+import { SagaStatus } from '../model/saga-status.enum.ts';
 
 /** Event that announces each state the saga reaches. */
 export class SagaEventKinds {

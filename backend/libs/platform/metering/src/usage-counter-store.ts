@@ -1,4 +1,4 @@
-import type { UsageWindow } from './usage-count.js';
+import type { UsageWindow } from './usage-count.ts';
 
 /** Usage counters per window, shared by all instances of the service. */
 export abstract class UsageCounterStore {

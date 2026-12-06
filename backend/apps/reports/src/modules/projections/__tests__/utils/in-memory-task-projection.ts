@@ -2,12 +2,12 @@ import type { TenantTestContext } from '@platform/persistence/test-utils';
 import type {
   ActivityPoint,
   StatusCount,
-} from '../../domain/projection-points.js';
-import type { ReportRange } from '../../domain/report-range.js';
+} from '../../domain/projection-points.ts';
+import type { ReportRange } from '../../domain/report-range.ts';
 import {
   TaskProjection,
   type TaskProjectionChange,
-} from '../../ports/task-projection.js';
+} from '../../ports/task-projection.ts';
 
 /** A projected task as the table keeps it. */
 export interface ProjectedTask extends Omit<TaskProjectionChange, 'done'> {

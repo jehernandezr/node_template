@@ -1,4 +1,4 @@
-import type { ServiceAccountActor } from '../actor/actor.js';
+import type { ServiceAccountActor } from '../actor/actor.ts';
 
 /** Authenticates a raw API key. */
 export abstract class ApiKeyAuthenticator {

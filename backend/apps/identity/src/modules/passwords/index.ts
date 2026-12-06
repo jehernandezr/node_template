@@ -1,1 +1,1 @@
-export { PasswordsFacade } from './application/passwords.facade.js';
+export { PasswordsFacade } from './application/passwords.facade.ts';

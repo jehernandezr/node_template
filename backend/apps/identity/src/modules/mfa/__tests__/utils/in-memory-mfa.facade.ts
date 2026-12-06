@@ -1,6 +1,6 @@
 import { FixedClock } from '@platform/kernel/test-utils';
 import { InMemoryRateLimiter, StrictRateLimiter } from '@platform/rate-limit';
-import type { UserRef } from '../../../../shared/types/user-ref.type.js';
+import type { UserRef } from '../../../../shared/types/user-ref.type.ts';
 import {
   MfaFactor,
   SignInStatus,
@@ -9,12 +9,12 @@ import {
   type SignInResponse,
   type StepUpResult,
 } from '@contracts/identity';
-import type { PendingPurpose } from '../../../../shared/enums/pending-purpose.enum.js';
-import type { PendingAuthentication } from '../../../../shared/types/pending-authentication.type.js';
-import { MfaFacade } from '../../application/mfa.facade.js';
-import { RecordingLogger } from '../../../alerts/__tests__/utils/index.js';
-import { UserFailureCap } from '../../application/user-failure-cap.js';
-import type { StartPendingInput } from '../../domain/start-pending-input.js';
+import type { PendingPurpose } from '../../../../shared/enums/pending-purpose.enum.ts';
+import type { PendingAuthentication } from '../../../../shared/types/pending-authentication.type.ts';
+import { MfaFacade } from '../../application/mfa.facade.ts';
+import { RecordingLogger } from '../../../alerts/__tests__/utils/index.ts';
+import { UserFailureCap } from '../../application/user-failure-cap.ts';
+import type { StartPendingInput } from '../../domain/start-pending-input.ts';
 
 /** Pending authentications in memory. The `mfaToken`s are `mfa-1`, `mfa-2`, ... */
 export class InMemoryMfaFacade extends MfaFacade {

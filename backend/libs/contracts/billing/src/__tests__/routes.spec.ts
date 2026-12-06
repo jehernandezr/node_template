@@ -6,10 +6,10 @@ import {
   validateContract,
 } from '@contracts/platform';
 import { Permission, SessionGuardErrors } from '@contracts/identity';
-import { billingContract } from '../contract.js';
-import { BillingErrorCode, BillingRoute } from '../enums/identifiers.enum.js';
-import { InvoiceStatus, UsageMetric } from '../enums/billing.enum.js';
-import { Ids, Invoice, Subscription, UuidV4 } from './utils/fixtures.js';
+import { billingContract } from '../contract.ts';
+import { BillingErrorCode, BillingRoute } from '../enums/identifiers.enum.ts';
+import { InvoiceStatus, UsageMetric } from '../enums/billing.enum.ts';
+import { Ids, Invoice, Subscription, UuidV4 } from './utils/fixtures.ts';
 
 const cases = [
   {

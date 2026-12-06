@@ -1,5 +1,5 @@
-import { TenantVerifier } from '../../dispatch/tenant-verifier.js';
-import type { MessageEnvelope } from '../../envelope/message-envelope.js';
+import { TenantVerifier } from '../../dispatch/tenant-verifier.ts';
+import type { MessageEnvelope } from '../../envelope/message-envelope.ts';
 
 /** Test tenant verifier whose decision comes from a function. */
 export class FunctionTenantVerifier extends TenantVerifier {

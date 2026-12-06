@@ -273,7 +273,7 @@ class NoOwnTestServerRule {
  */
 class NoModuleInIndexRule {
   static INDEX = /\/modules\/[^/]+\/index\.ts$/;
-  static NEST_MODULE = /\.module\.js$/;
+  static NEST_MODULE = /\.module\.ts$/;
 
   meta = {
     type: 'problem',
@@ -285,7 +285,7 @@ class NoModuleInIndexRule {
   };
 
   /**
-   * Reports each re-export of a `*.module.js` file from a module `index.ts`.
+   * Reports each re-export of a `*.module.ts` file from a module `index.ts`.
    * @param {import('eslint').Rule.RuleContext} context Lint context.
    * @returns {import('eslint').Rule.RuleListener} The visitors.
    */
@@ -611,6 +611,84 @@ class NoShardScopeRule {
   }
 }
 
+/**
+ * Rejects a relative import that does not name its `.ts` file: Node 24 runs TypeScript by stripping types and resolves
+ * only the specifier as written, so `./task.js` and `./task` do not name the file. Covers static imports, re-exports,
+ * dynamic `import()`, `require` and `jest.mock`.
+ */
+class RelativeImportTsExtensionRule {
+  static RELATIVE = /^\.{1,2}\//;
+  static TS_FILE = /\.ts$/;
+  static CALLEES = new Set(['require']);
+  static JEST_CALLS = new Set(['mock', 'requireActual', 'unmock', 'doMock']);
+
+  meta = {
+    type: 'problem',
+    schema: [],
+    messages: {
+      extension:
+        'A relative import names its `.ts` file: write `{{fixed}}` instead of `{{specifier}}`.',
+    },
+  };
+
+  /**
+   * The specifier with `.js` replaced by `.ts`, or `.ts` added when it has no extension.
+   * @param {string} specifier The relative specifier as written.
+   * @returns {string} The specifier that names the `.ts` file.
+   */
+  static fixed(specifier) {
+    return specifier.endsWith('.js')
+      ? `${specifier.slice(0, -3)}.ts`
+      : `${specifier}.ts`;
+  }
+
+  /**
+   * Reports each relative specifier that does not end in `.ts`.
+   * @param {import('eslint').Rule.RuleContext} context Lint context.
+   * @returns {import('eslint').Rule.RuleListener} The visitors.
+   */
+  create(context) {
+    const check = (source) => {
+      const specifier = source?.type === 'Literal' ? source.value : undefined;
+      if (
+        typeof specifier !== 'string' ||
+        !RelativeImportTsExtensionRule.RELATIVE.test(specifier) ||
+        RelativeImportTsExtensionRule.TS_FILE.test(specifier)
+      ) {
+        return;
+      }
+      context.report({
+        node: source,
+        messageId: 'extension',
+        data: {
+          specifier,
+          fixed: RelativeImportTsExtensionRule.fixed(specifier),
+        },
+      });
+    };
+    const fromSource = (node) => check(node.source);
+    return {
+      ImportDeclaration: fromSource,
+      ExportNamedDeclaration: fromSource,
+      ExportAllDeclaration: fromSource,
+      ImportExpression: fromSource,
+      CallExpression(node) {
+        const callee = node.callee;
+        const required =
+          callee.type === 'Identifier' &&
+          RelativeImportTsExtensionRule.CALLEES.has(callee.name);
+        const mocked =
+          callee.type === 'MemberExpression' &&
+          callee.object.type === 'Identifier' &&
+          callee.object.name === 'jest' &&
+          callee.property.type === 'Identifier' &&
+          RelativeImportTsExtensionRule.JEST_CALLS.has(callee.property.name);
+        if (required || mocked) check(node.arguments[0]);
+      },
+    };
+  }
+}
+
 const baseline = GuardBaseline.load();
 
 /** ESLint plugin with the guards of the backend. */
@@ -626,6 +704,7 @@ const guardsPlugin = {
     'no-raw-query': new NoRawQueryRule(),
     'no-local-duration': new NoLocalDurationRule(),
     'no-shard-scope': new NoShardScopeRule(baseline),
+    'relative-import-ts-extension': new RelativeImportTsExtensionRule(),
   },
 };
 

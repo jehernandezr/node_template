@@ -10,10 +10,10 @@ import { CallHandler, type HandlerResult } from '@platform/internal-api';
 import { InProcessInternalApi } from '@platform/internal-api/test-utils';
 import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { CallOutcome } from '@platform/primitives';
-import { IdentityEmailTemplate } from '../../../../shared/enums/identity-email-template.enum.js';
-import { NotificationsUnavailableError } from '../../../../shared/errors/notifications-unavailable.error.js';
-import { RecordingLogger } from '../../__tests__/utils/index.js';
-import { NotificationsIdentityMailer } from '../notifications-identity-mailer.js';
+import { IdentityEmailTemplate } from '../../../../shared/enums/identity-email-template.enum.ts';
+import { NotificationsUnavailableError } from '../../../../shared/errors/notifications-unavailable.error.ts';
+import { RecordingLogger } from '../../__tests__/utils/index.ts';
+import { NotificationsIdentityMailer } from '../notifications-identity-mailer.ts';
 
 /**
  * Fake notifications: stores each requested email, discards those addressed to a suppressed address and

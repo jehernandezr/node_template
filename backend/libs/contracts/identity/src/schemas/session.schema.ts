@@ -1,17 +1,17 @@
 import { z } from 'zod';
 import { IdSchema, pageOf, TimestampSchema } from '@contracts/platform';
-import { IdentityLimits } from '../constants/identity.constants.js';
+import { IdentityLimits } from '../constants/identity.constants.ts';
 import {
   FeatureFlag,
   Permission,
   PlanFeature,
   PlatformRole,
-} from '../enums/access.enum.js';
+} from '../enums/access.enum.ts';
 import {
   ClientPlatform,
   RevocationReason,
   RevocationScope,
-} from '../enums/auth.enum.js';
+} from '../enums/auth.enum.ts';
 import type {
   DevicePage,
   DeviceSummary,
@@ -25,7 +25,7 @@ import type {
   SessionSummary,
   TokensRevokedPayload,
   UserAccess,
-} from '../types/session.type.js';
+} from '../types/session.type.ts';
 
 export const PermissionSchema = z
   .enum(Permission)

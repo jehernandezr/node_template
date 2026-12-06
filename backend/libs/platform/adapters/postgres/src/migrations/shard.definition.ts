@@ -2,7 +2,7 @@ import type { DatabaseSetDefinition } from '@platform/persistence';
 import {
   platformShardEntities,
   platformShardMigrations,
-} from '../platform-database-sets.js';
+} from '../platform-database-sets.ts';
 
 /** Definition the `migration-generate` CLI reads to generate the migrations of the platform shard tables. */
 const definition: DatabaseSetDefinition = {

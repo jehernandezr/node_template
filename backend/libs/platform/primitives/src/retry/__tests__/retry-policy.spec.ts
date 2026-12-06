@@ -1,6 +1,6 @@
-import { InvalidArgumentError } from '../../errors/invalid-argument.error.js';
-import { BackoffStrategy } from '../backoff-strategy.enum.js';
-import { RetryPolicy } from '../retry-policy.js';
+import { InvalidArgumentError } from '../../errors/invalid-argument.error.ts';
+import { BackoffStrategy } from '../backoff-strategy.enum.ts';
+import { RetryPolicy } from '../retry-policy.ts';
 
 describe('RetryPolicy', () => {
   it('keeps its values and defaults the factor to 2', () => {

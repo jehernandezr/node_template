@@ -1,5 +1,5 @@
 import { ConfigValidationError } from '@platform/config';
-import { ValkeyKeyspace } from '../valkey-keyspace.js';
+import { ValkeyKeyspace } from '../valkey-keyspace.ts';
 
 describe('ValkeyKeyspace', () => {
   it('joins the parts under the prefix', () => {

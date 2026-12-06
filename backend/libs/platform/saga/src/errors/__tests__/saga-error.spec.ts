@@ -1,7 +1,7 @@
 import { FailureKind, PlatformError } from '@platform/kernel';
 import { FailureClassifier } from '@platform/primitives';
-import { SagaError } from '../saga-error.js';
-import { SagaErrorCode } from '../saga-error-code.enum.js';
+import { SagaError } from '../saga-error.ts';
+import { SagaErrorCode } from '../saga-error-code.enum.ts';
 
 describe('SagaError', () => {
   it('extends PlatformError and keeps its code', () => {

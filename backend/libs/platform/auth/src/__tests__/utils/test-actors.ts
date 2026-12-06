@@ -5,7 +5,7 @@ import {
   SystemRandomSource,
 } from '@platform/kernel';
 import { ActorType } from '@platform/observability';
-import type { ServiceAccountActor, UserActor } from '../../actor/actor.js';
+import type { ServiceAccountActor, UserActor } from '../../actor/actor.ts';
 
 /** Authenticated actors of a tenant for the guard and interceptor tests, with new ids. */
 export class TestActors {

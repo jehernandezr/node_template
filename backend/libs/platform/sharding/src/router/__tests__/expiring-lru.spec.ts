@@ -1,5 +1,5 @@
 import { FixedClock } from '@platform/kernel/test-utils';
-import { ExpiringLru } from '../expiring-lru.js';
+import { ExpiringLru } from '../expiring-lru.ts';
 
 const START = new Date(1_000);
 

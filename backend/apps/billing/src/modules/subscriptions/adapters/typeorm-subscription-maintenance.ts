@@ -6,8 +6,8 @@ import {
   TenantWriteFence,
 } from '@platform/persistence';
 import type { EntityManager } from 'typeorm';
-import { SubscriptionMaintenance } from '../ports/subscription-maintenance.js';
-import { SubscriptionEntity } from './entities/subscription.entity.js';
+import { SubscriptionMaintenance } from '../ports/subscription-maintenance.ts';
+import { SubscriptionEntity } from './entities/subscription.entity.ts';
 
 /**
  * `subscriptions` queries across all shards, in cross-tenant maintenance transactions, excluding tenants

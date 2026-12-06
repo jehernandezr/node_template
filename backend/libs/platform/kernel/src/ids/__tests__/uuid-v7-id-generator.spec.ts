@@ -1,7 +1,7 @@
-import { SystemClock } from '../../time/system-clock.js';
-import { SystemRandomSource } from '../../random/system-random-source.js';
-import { FixedClock } from '../../__tests__/utils/fixed-clock.js';
-import { UuidV7IdGenerator } from '../uuid-v7-id-generator.js';
+import { SystemClock } from '../../time/system-clock.ts';
+import { SystemRandomSource } from '../../random/system-random-source.ts';
+import { FixedClock } from '../../__tests__/utils/fixed-clock.ts';
+import { UuidV7IdGenerator } from '../uuid-v7-id-generator.ts';
 
 describe('UuidV7IdGenerator', () => {
   it('generates distinct UUIDv7 ids', () => {

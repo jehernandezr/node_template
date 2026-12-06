@@ -1,7 +1,7 @@
-import { ShardingErrorCode } from '../errors/sharding-error-code.enum.js';
-import { DirectoryWriteResult } from '../model/directory-write-result.enum.js';
-import { InMemoryDirectoryStore } from './utils/in-memory-directory-store.js';
-import { PlacementBuilder, runDirectoryStoreContract } from './utils/index.js';
+import { ShardingErrorCode } from '../errors/sharding-error-code.enum.ts';
+import { DirectoryWriteResult } from '../model/directory-write-result.enum.ts';
+import { InMemoryDirectoryStore } from './utils/in-memory-directory-store.ts';
+import { PlacementBuilder, runDirectoryStoreContract } from './utils/index.ts';
 
 runDirectoryStoreContract('InMemoryDirectoryStore', async () => {
   const store = new InMemoryDirectoryStore();

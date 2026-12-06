@@ -7,18 +7,18 @@ import {
 import type { LoggerPort } from '@platform/observability';
 import { ShardAccess, TransactionShardGuard } from '@platform/sharding';
 import type { EntityManager, QueryRunner } from 'typeorm';
-import type { PersistenceContextProvider } from './context/persistence-context-provider.js';
-import { PersistenceError } from './errors/persistence-error.js';
-import { PersistenceErrorCode } from './errors/persistence-error-code.enum.js';
-import { PersistenceErrorTranslator } from './errors/persistence-error-translator.js';
-import { SessionSetting } from './enums.js';
-import { ManagerIntent } from './model/manager-intent.enum.js';
-import type { ShardTarget } from './model/shard-target.js';
-import type { TransactionSession } from './model/transaction-session.js';
-import type { ShardResolver } from './shard-resolver.js';
-import { ShardTargets } from './shard-targets.js';
-import type { TenantWriteFence } from './tenant-write-fence.js';
-import { TypeOrmUnitOfWork } from './typeorm-unit-of-work.js';
+import type { PersistenceContextProvider } from './context/persistence-context-provider.ts';
+import { PersistenceError } from './errors/persistence-error.ts';
+import { PersistenceErrorCode } from './errors/persistence-error-code.enum.ts';
+import { PersistenceErrorTranslator } from './errors/persistence-error-translator.ts';
+import { SessionSetting } from './enums.ts';
+import { ManagerIntent } from './model/manager-intent.enum.ts';
+import type { ShardTarget } from './model/shard-target.ts';
+import type { TransactionSession } from './model/transaction-session.ts';
+import type { ShardResolver } from './shard-resolver.ts';
+import { ShardTargets } from './shard-targets.ts';
+import type { TenantWriteFence } from './tenant-write-fence.ts';
+import { TypeOrmUnitOfWork } from './typeorm-unit-of-work.ts';
 
 /**
  * Implements the kernel `TransactionManager` port with a `QueryRunner` on one shard. A transaction opens nothing until

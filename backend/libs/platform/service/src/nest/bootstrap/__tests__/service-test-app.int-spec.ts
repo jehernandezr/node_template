@@ -3,13 +3,13 @@ import {
   ServiceDefinitionBuilder,
   ServiceTestApp,
   ServiceTestServers,
-} from '../../../__tests__/utils/index.js';
-import { HealthRoute } from '../../health/health-route.enum.js';
+} from '../../../__tests__/utils/index.ts';
+import { HealthRoute } from '../../health/health-route.enum.ts';
 import {
   RuntimeProbeRootModule,
   runtimeProbeContract,
-} from '../../runtime/__tests__/utils/index.js';
-import { HttpApplicationConfigurer } from '../http-application-configurer.js';
+} from '../../runtime/__tests__/utils/index.ts';
+import { HttpApplicationConfigurer } from '../http-application-configurer.ts';
 
 jest.setTimeout(240_000);
 

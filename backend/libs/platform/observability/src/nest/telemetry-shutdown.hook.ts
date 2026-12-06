@@ -1,6 +1,6 @@
 import { Inject, Injectable, type OnApplicationShutdown } from '@nestjs/common';
-import { TelemetryHandle } from '../telemetry/telemetry-handle.js';
-import { TELEMETRY } from './observability.tokens.js';
+import { TelemetryHandle } from '../telemetry/telemetry-handle.ts';
+import { TELEMETRY } from './observability.tokens.ts';
 
 /** Flushes and shuts down telemetry when the application closes (`OnApplicationShutdown`, the last step). */
 @Injectable()

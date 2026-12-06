@@ -1,13 +1,13 @@
 import type { Abstract, Provider, Type } from '@nestjs/common';
-import { InternalClient } from '../client/internal-client.js';
-import { ContractRegistry } from '../contract/contract-registry.js';
-import { InternalRouter } from '../server/internal-router.js';
-import { LatticeEntries } from '../server/lattice-entries.js';
-import { Transport } from '../transport/transport.js';
-import { InternalApiClientProviders } from './internal-api-client.providers.js';
-import { InternalApiContractProviders } from './internal-api-contract.providers.js';
-import type { ResolvedInternalApiExtras } from './internal-api-module-options.js';
-import { InternalApiServerProviders } from './internal-api-server.providers.js';
+import { InternalClient } from '../client/internal-client.ts';
+import { ContractRegistry } from '../contract/contract-registry.ts';
+import { InternalRouter } from '../server/internal-router.ts';
+import { LatticeEntries } from '../server/lattice-entries.ts';
+import { Transport } from '../transport/transport.ts';
+import { InternalApiClientProviders } from './internal-api-client.providers.ts';
+import { InternalApiContractProviders } from './internal-api-contract.providers.ts';
+import type { ResolvedInternalApiExtras } from './internal-api-module-options.ts';
+import { InternalApiServerProviders } from './internal-api-server.providers.ts';
 
 /** Providers of the internal API module and what it exports. */
 export class InternalApiProviders {

@@ -1,31 +1,31 @@
 import { Module, type DynamicModule, type Provider } from '@nestjs/common';
 import type { OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { Clock } from '@platform/kernel';
-import { DirectoryChangeSubscription } from '../directory-change-subscription.js';
-import { ShardingError } from '../errors/sharding-error.js';
-import { ShardingErrorCode } from '../errors/sharding-error-code.enum.js';
-import { InProcessDirectoryChannel } from '../in-process-directory-channel.js';
-import { NullRoutingCache } from '../null-routing-cache.js';
-import { DirectoryStore } from '../ports/directory-store.js';
-import { DirectoryWriter } from '../ports/directory-writer.js';
-import { TenantWriteGate } from '../ports/tenant-write-gate.js';
-import { DirectoryWriteGate } from '../write-gate/directory-write-gate.js';
-import { PlacementTransition } from '../write-gate/placement-transition.js';
-import { TenantWriteWaiter } from '../write-gate/tenant-write-waiter.js';
-import type { TenantWriteWaiterOptions } from '../write-gate/tenant-write-waiter-options.js';
-import { RoutingCache } from '../ports/routing-cache.js';
-import { ShardDirectoryChannel } from '../ports/shard-directory-channel.js';
-import { ShardRouter } from '../shard-router.js';
-import { ConsistentHashStrategy } from '../sharding-strategy.js';
+import { DirectoryChangeSubscription } from '../directory-change-subscription.ts';
+import { ShardingError } from '../errors/sharding-error.ts';
+import { ShardingErrorCode } from '../errors/sharding-error-code.enum.ts';
+import { InProcessDirectoryChannel } from '../in-process-directory-channel.ts';
+import { NullRoutingCache } from '../null-routing-cache.ts';
+import { DirectoryStore } from '../ports/directory-store.ts';
+import { DirectoryWriter } from '../ports/directory-writer.ts';
+import { TenantWriteGate } from '../ports/tenant-write-gate.ts';
+import { DirectoryWriteGate } from '../write-gate/directory-write-gate.ts';
+import { PlacementTransition } from '../write-gate/placement-transition.ts';
+import { TenantWriteWaiter } from '../write-gate/tenant-write-waiter.ts';
+import type { TenantWriteWaiterOptions } from '../write-gate/tenant-write-waiter-options.ts';
+import { RoutingCache } from '../ports/routing-cache.ts';
+import { ShardDirectoryChannel } from '../ports/shard-directory-channel.ts';
+import { ShardRouter } from '../shard-router.ts';
+import { ConsistentHashStrategy } from '../sharding-strategy.ts';
 import {
   SHARDING_OPTIONS,
   ShardingModuleClass,
   type ShardingModuleAsyncOptions,
-} from './sharding.module-definition.js';
+} from './sharding.module-definition.ts';
 import type {
   ShardingModuleExtras,
   ShardingModuleOptions,
-} from './sharding-module-options.js';
+} from './sharding-module-options.ts';
 
 /**
  * Connects the change channel, the router and the directory. Provides `ShardRouter` and

@@ -1,5 +1,5 @@
 import type { TaskStatus } from '@contracts/tasks';
-import type { Task } from '../domain/task.js';
+import type { Task } from '../domain/task.ts';
 
 /** Text search over the tasks of the scope's tenant, from position `offset` of the ranking. */
 export interface TaskSearchQuery {

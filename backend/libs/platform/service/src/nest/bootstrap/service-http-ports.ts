@@ -1,5 +1,5 @@
 import type { ConfigEnv } from '@platform/config';
-import type { ServiceHttpOptions } from './service-http-options.js';
+import type { ServiceHttpOptions } from './service-http-options.ts';
 
 /** The ports an HTTP process listens on, read from its environment: `PORT` and, where Lattice reaches it, `LATTICE_PORT`. */
 export class ServiceHttpPorts {

@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { IdSchema, pageOf, TimestampSchema } from '@contracts/platform';
-import { IdentityLimits } from '../constants/identity.constants.js';
-import { Permission } from '../enums/access.enum.js';
+import { IdentityLimits } from '../constants/identity.constants.ts';
+import { Permission } from '../enums/access.enum.ts';
 import type {
   CreateGroupRequest,
   CreateRoleRequest,
@@ -18,8 +18,8 @@ import type {
   SetMemberGroupsRequest,
   UpdateGroupRequest,
   UpdateRoleRequest,
-} from '../types/access.type.js';
-import { TenantRoleSchema } from './tenant.schema.js';
+} from '../types/access.type.ts';
+import { TenantRoleSchema } from './tenant.schema.ts';
 
 const GroupIdsSchema = z.array(IdSchema).max(IdentityLimits.maxGroupsPerMember);
 

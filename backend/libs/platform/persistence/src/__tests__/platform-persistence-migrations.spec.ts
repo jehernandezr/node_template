@@ -1,10 +1,10 @@
-import { PlatformAuditLog1794600000002 } from '../migrations/platform-audit-log.migration.js';
-import { PlatformFunctions1794600000001 } from '../migrations/platform-functions.migration.js';
-import { PlatformOwnerMaintenance1794600000003 } from '../migrations/platform-owner-maintenance.migration.js';
-import { PlatformPartitionGuard1794600000004 } from '../migrations/platform-partition-guard.migration.js';
-import { PlatformPersistenceMigrations } from '../migrations/platform-persistence-migrations.js';
-import { PlatformSchemaSql } from '../migrations/platform-schema-sql.js';
-import { StubDataSource } from './utils/stub-data-source.js';
+import { PlatformAuditLog1794600000002 } from '../migrations/platform-audit-log.migration.ts';
+import { PlatformFunctions1794600000001 } from '../migrations/platform-functions.migration.ts';
+import { PlatformOwnerMaintenance1794600000003 } from '../migrations/platform-owner-maintenance.migration.ts';
+import { PlatformPartitionGuard1794600000004 } from '../migrations/platform-partition-guard.migration.ts';
+import { PlatformPersistenceMigrations } from '../migrations/platform-persistence-migrations.ts';
+import { PlatformSchemaSql } from '../migrations/platform-schema-sql.ts';
+import { StubDataSource } from './utils/stub-data-source.ts';
 
 /** Statements as recorded by `StubQueryRunner.calls`, without parameters. */
 function recorded(statements: readonly string[]): string[] {

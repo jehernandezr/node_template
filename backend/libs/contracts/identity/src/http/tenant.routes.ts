@@ -5,16 +5,16 @@ import {
   PageQuerySchema,
   PlatformErrorCode,
 } from '@contracts/platform';
-import { IdentityErrorCode, IdentityRoute } from '../enums/identifiers.enum.js';
-import { Permission } from '../enums/access.enum.js';
-import { TenantCreationSchema } from '../schemas/orchestration.schema.js';
+import { IdentityErrorCode, IdentityRoute } from '../enums/identifiers.enum.ts';
+import { Permission } from '../enums/access.enum.ts';
+import { TenantCreationSchema } from '../schemas/orchestration.schema.ts';
 import {
   CreateTenantRequestSchema,
   MyTenantPageSchema,
   TenantSummarySchema,
   UpdateTenantRequestSchema,
-} from '../schemas/tenant.schema.js';
-import { SessionGuardErrors } from './session-guard.errors.js';
+} from '../schemas/tenant.schema.ts';
+import { SessionGuardErrors } from './session-guard.errors.ts';
 
 /**
  * `POST /v1/tenants`: creates a tenant and makes the user its owner. The tenant is

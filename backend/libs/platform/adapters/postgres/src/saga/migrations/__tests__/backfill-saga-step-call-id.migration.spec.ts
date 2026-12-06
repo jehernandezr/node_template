@@ -1,7 +1,7 @@
 import { SessionSetting } from '@platform/persistence';
 import type { QueryRunner } from 'typeorm';
-import { platformSagaShardMigrations } from '../../platform-saga-shard-entities.js';
-import { BackfillSagaStepCallId1795000000004 } from '../1795000000004-backfill-saga-step-call-id.migration.js';
+import { platformSagaShardMigrations } from '../../platform-saga-shard-entities.ts';
+import { BackfillSagaStepCallId1795000000004 } from '../1795000000004-backfill-saga-step-call-id.migration.ts';
 
 /** Records each statement and answers the batch updates with the given row counts, in order. */
 class BatchRunner {

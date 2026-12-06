@@ -1,8 +1,8 @@
 import { Module } from '@nestjs/common';
 import { PersistenceModule } from '@platform/persistence/nest';
-import { TenantMoveLog } from './ports/tenant-move-log.js';
-import { TenantMoveEntity } from './adapters/entities/tenant-move.entity.js';
-import { TypeOrmTenantMoveLog } from './adapters/typeorm-tenant-move-log.js';
+import { TenantMoveLog } from './ports/tenant-move-log.ts';
+import { TenantMoveEntity } from './adapters/entities/tenant-move.entity.ts';
+import { TypeOrmTenantMoveLog } from './adapters/typeorm-tenant-move-log.ts';
 
 /** The log of identity's tenant moves, shared by the move calls, their listener and the `MoveTenant` saga steps. */
 @Module({

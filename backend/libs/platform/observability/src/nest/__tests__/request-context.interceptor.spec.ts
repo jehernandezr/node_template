@@ -6,14 +6,14 @@ import {
   FixedRandomSource,
   SequentialIdGenerator,
 } from '@platform/kernel/test-utils';
-import type { RequestContextData } from '../../context/request-context-data.js';
-import { RequestContextStore } from '../../context/request-context-store.js';
-import { DebugSampler } from '../../logging/debug-sampler.js';
-import { Redactor } from '../../redaction/redactor.js';
-import { TraceContextCodec } from '../../propagation/trace-context-codec.js';
-import { Tracing } from '../../tracing/tracing.js';
-import { RequestContextInterceptor } from '../request-context.interceptor.js';
-import { RecordingCallHandler } from './utils/recording-call-handler.js';
+import type { RequestContextData } from '../../context/request-context-data.ts';
+import { RequestContextStore } from '../../context/request-context-store.ts';
+import { DebugSampler } from '../../logging/debug-sampler.ts';
+import { Redactor } from '../../redaction/redactor.ts';
+import { TraceContextCodec } from '../../propagation/trace-context-codec.ts';
+import { Tracing } from '../../tracing/tracing.ts';
+import { RequestContextInterceptor } from '../request-context.interceptor.ts';
+import { RecordingCallHandler } from './utils/recording-call-handler.ts';
 
 describe('RequestContextInterceptor', () => {
   const store = new RequestContextStore(new Tracing(new Redactor()));

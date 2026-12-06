@@ -1,7 +1,7 @@
-import { SagaDefinition } from '../../../definition/saga-definition.js';
-import type { SagaFlow } from '../../../definition/saga-flow.js';
-import { SEND, STEP_A } from './sample-calls.js';
-import type { SampleState } from './sample-state.js';
+import { SagaDefinition } from '../../../definition/saga-definition.ts';
+import type { SagaFlow } from '../../../definition/saga-flow.ts';
+import { SEND, STEP_A } from './sample-calls.ts';
+import type { SampleState } from './sample-state.ts';
 
 /** A compensable step before the pivot and a send that can no longer be undone. */
 export class PivotSaga extends SagaDefinition<SampleState> {

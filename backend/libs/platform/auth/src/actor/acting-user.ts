@@ -1,7 +1,7 @@
 import type { UserRef } from '@contracts/platform';
-import { AuthenticationError } from '../errors/authentication.error.js';
-import type { Actor, UserActor } from './actor.js';
-import { ActorGuards } from './actor-guards.js';
+import { AuthenticationError } from '../errors/authentication.error.ts';
+import type { Actor, UserActor } from './actor.ts';
+import { ActorGuards } from './actor-guards.ts';
 
 /** The person behind a route that only makes sense with a user session: an API key or the system has none. */
 export class ActingUser {

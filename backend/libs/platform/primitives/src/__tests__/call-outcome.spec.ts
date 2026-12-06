@@ -4,9 +4,9 @@ import {
   CallOutcomeKind,
   isFinalOutcome,
   isSuccess,
-} from '../call-outcome.js';
-import { CallOutcomeFactory } from '../call-outcome-factory.js';
-import { FailureClassifier } from '../failure/failure-classifier.js';
+} from '../call-outcome.ts';
+import { CallOutcomeFactory } from '../call-outcome-factory.ts';
+import { FailureClassifier } from '../failure/failure-classifier.ts';
 
 class OutOfStockError extends DomainError {
   override readonly code = 'SALES.STOCK.OUT_OF_STOCK';

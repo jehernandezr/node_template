@@ -1,6 +1,6 @@
 import { FailureKind } from '@platform/kernel';
-import { MessagingError } from '../messaging-error.js';
-import { MessagingErrorCode } from '../messaging-error-code.enum.js';
+import { MessagingError } from '../messaging-error.ts';
+import { MessagingErrorCode } from '../messaging-error-code.enum.ts';
 
 describe('MessagingError', () => {
   it('carries the stable code it was built with', () => {

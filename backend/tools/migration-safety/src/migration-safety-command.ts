@@ -1,5 +1,5 @@
-import type { MigrationFiles } from './migration-files.js';
-import type { MigrationSafetyCheck } from './migration-safety-check.js';
+import type { MigrationFiles } from './migration-files.ts';
+import type { MigrationSafetyCheck } from './migration-safety-check.ts';
 
 /** Exit codes of the command. */
 export enum MigrationSafetyExit {

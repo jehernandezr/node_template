@@ -1,14 +1,14 @@
 import 'reflect-metadata';
 import { Test } from '@nestjs/testing';
 import { CallOutcomeKind, FailureClassifier } from '@platform/primitives';
-import { InMemoryProcessedCallStore } from '../../__tests__/utils/index.js';
-import { InternalRouter } from '../../server/internal-router.js';
-import { InternalApiModule } from '../internal-api.module.js';
-import { InternalTransportKind } from '../internal-transport-kind.enum.js';
-import { E2eCalls } from './utils/e2e-calls.js';
-import { FailoverHandlers } from './utils/failover-handlers.js';
-import { InternalApiPlatformTestingModule } from './utils/internal-api-platform-testing.module.js';
-import { SqlStateFailureRule } from './utils/sql-state-failure-rule.js';
+import { InMemoryProcessedCallStore } from '../../__tests__/utils/index.ts';
+import { InternalRouter } from '../../server/internal-router.ts';
+import { InternalApiModule } from '../internal-api.module.ts';
+import { InternalTransportKind } from '../internal-transport-kind.enum.ts';
+import { E2eCalls } from './utils/e2e-calls.ts';
+import { FailoverHandlers } from './utils/failover-handlers.ts';
+import { InternalApiPlatformTestingModule } from './utils/internal-api-platform-testing.module.ts';
+import { SqlStateFailureRule } from './utils/sql-state-failure-rule.ts';
 
 async function greetDuringFailover(
   failures: FailureClassifier,

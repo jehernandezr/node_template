@@ -1,8 +1,8 @@
-import { BloomFilterAssembler } from '../bloom-filter-assembler.js';
-import { BloomDefinitionResolver } from '../bloom-definition-resolver.js';
-import { InMemoryBloomFilterFactory } from '../in-memory-bloom-filter-factory.js';
-import { InMemoryAsyncBloomFilter } from '../in-memory-async-bloom-filter.js';
-import { PartitionedBloomFilter } from '../partitioned-bloom-filter.js';
+import { BloomFilterAssembler } from '../bloom-filter-assembler.ts';
+import { BloomDefinitionResolver } from '../bloom-definition-resolver.ts';
+import { InMemoryBloomFilterFactory } from '../in-memory-bloom-filter-factory.ts';
+import { InMemoryAsyncBloomFilter } from '../in-memory-async-bloom-filter.ts';
+import { PartitionedBloomFilter } from '../partitioned-bloom-filter.ts';
 
 const definition = BloomDefinitionResolver.resolve({
   name: 'users.emails',

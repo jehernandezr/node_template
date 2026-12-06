@@ -1,10 +1,10 @@
-import { PartitionBy, PartitionInterval } from '../enums.js';
-import { PersistenceError } from '../errors/persistence-error.js';
-import { PlatformSchemaSql } from './platform-schema-sql.js';
+import { PartitionBy, PartitionInterval } from '../enums.ts';
+import { PersistenceError } from '../errors/persistence-error.ts';
+import { PlatformSchemaSql } from './platform-schema-sql.ts';
 import {
   auditedOptionsOf,
   type EntityClass,
-} from '../metadata/entity-metadata.js';
+} from '../metadata/entity-metadata.ts';
 
 /** How a table is partitioned. */
 export interface PartitionedOptions {

@@ -33,13 +33,13 @@ import {
   type UpdateGroupRequest,
   type UpdateRoleRequest,
 } from '@contracts/identity';
-import { IdentityResource } from '../../../shared/enums/identity-resource.enum.js';
-import { ActorPermissions } from '../application/actor-permissions.js';
-import { GetSessionAccessUseCase } from '../application/get-session-access.use-case.js';
-import { ListMembersUseCase } from '../application/list-members.use-case.js';
-import { ManageGroupsUseCase } from '../application/manage-groups.use-case.js';
-import { ManageMembersUseCase } from '../application/manage-members.use-case.js';
-import { ManageRolesUseCase } from '../application/manage-roles.use-case.js';
+import { IdentityResource } from '../../../shared/enums/identity-resource.enum.ts';
+import { ActorPermissions } from '../application/actor-permissions.ts';
+import { GetSessionAccessUseCase } from '../application/get-session-access.use-case.ts';
+import { ListMembersUseCase } from '../application/list-members.use-case.ts';
+import { ManageGroupsUseCase } from '../application/manage-groups.use-case.ts';
+import { ManageMembersUseCase } from '../application/manage-members.use-case.ts';
+import { ManageRolesUseCase } from '../application/manage-roles.use-case.ts';
 
 /** HTTP edge of the access of the active tenant: the session access, members, groups and roles. */
 @Resource(IdentityResource.Access)

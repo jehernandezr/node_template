@@ -1,7 +1,7 @@
 import { FailureClassifier } from '@platform/primitives';
 import { FailureKind } from '@platform/kernel';
-import { ResilienceErrorCode } from '../resilience-error-code.enum.js';
-import { UnknownPolicyError } from '../unknown-policy.error.js';
+import { ResilienceErrorCode } from '../resilience-error-code.enum.ts';
+import { UnknownPolicyError } from '../unknown-policy.error.ts';
 
 describe('UnknownPolicyError', () => {
   it('is a non-retryable protocol violation that names the policy', () => {

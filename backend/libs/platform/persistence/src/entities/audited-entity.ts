@@ -1,5 +1,5 @@
 import { Column } from 'typeorm';
-import { VersionedEntity } from './versioned-entity.js';
+import { VersionedEntity } from './versioned-entity.ts';
 
 /**
  * Tenant entity: adds the tenant that owns the row and who created it and last changed it.

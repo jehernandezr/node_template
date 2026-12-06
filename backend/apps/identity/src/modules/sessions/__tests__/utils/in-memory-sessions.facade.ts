@@ -7,11 +7,11 @@ import type {
 } from '@contracts/identity';
 import { Clock, IdGenerator } from '@platform/kernel';
 import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
-import type { UserRef } from '../../../../shared/types/user-ref.type.js';
-import { SessionsFacade } from '../../application/sessions.facade.js';
-import type { CreateSessionInput } from '../../domain/create-session-input.js';
-import type { IssuedSession } from '../../domain/issued-session.js';
-import type { SessionRef } from '../../domain/session-ref.js';
+import type { UserRef } from '../../../../shared/types/user-ref.type.ts';
+import { SessionsFacade } from '../../application/sessions.facade.ts';
+import type { CreateSessionInput } from '../../domain/create-session-input.ts';
+import type { IssuedSession } from '../../domain/issued-session.ts';
+import type { SessionRef } from '../../domain/session-ref.ts';
 
 const ACCESS_TTL_MS = 600_000;
 const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;

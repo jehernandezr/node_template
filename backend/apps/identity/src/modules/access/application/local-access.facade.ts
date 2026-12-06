@@ -5,16 +5,16 @@ import type {
   UserAccess,
 } from '@contracts/identity';
 import type { Actor } from '@platform/auth';
-import type { UserRef } from '../../../shared/types/user-ref.type.js';
-import { MemberTombstones } from '../ports/member-tombstones.js';
-import type { UserTenant } from '../domain/user-tenant.js';
-import { AccessFacade } from './access.facade.js';
-import { RefreshTenantAccessUseCase } from './refresh-tenant-access.use-case.js';
-import { AccessResolver } from './access-resolver.js';
-import { AccessVersionPublisher } from './access-version-publisher.js';
-import { GrantCeiling } from './grant-ceiling.js';
-import { ManageMembersUseCase } from './manage-members.use-case.js';
-import { TenantAccessSetup } from './tenant-access-setup.js';
+import type { UserRef } from '../../../shared/types/user-ref.type.ts';
+import { MemberTombstones } from '../ports/member-tombstones.ts';
+import type { UserTenant } from '../domain/user-tenant.ts';
+import { AccessFacade } from './access.facade.ts';
+import { RefreshTenantAccessUseCase } from './refresh-tenant-access.use-case.ts';
+import { AccessResolver } from './access-resolver.ts';
+import { AccessVersionPublisher } from './access-version-publisher.ts';
+import { GrantCeiling } from './grant-ceiling.ts';
+import { ManageMembersUseCase } from './manage-members.use-case.ts';
+import { TenantAccessSetup } from './tenant-access-setup.ts';
 
 /** `AccessFacade` inside the process. */
 @Injectable()

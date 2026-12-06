@@ -1,5 +1,5 @@
 import type { AbstractHttpAdapter } from '@nestjs/core';
-import type { HttpApplicationConfigurer } from './http-application-configurer.js';
+import type { HttpApplicationConfigurer } from './http-application-configurer.ts';
 
 /** How the HTTP process listens. */
 export interface ServiceHttpOptions {

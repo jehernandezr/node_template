@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import type { UsageMetric } from '@contracts/billing';
-import type { CurrentSubscription } from '../../subscriptions/index.js';
-import { UsageFacade, type UsageLevel } from '../../usage/index.js';
+import type { CurrentSubscription } from '../../subscriptions/index.ts';
+import { UsageFacade, type UsageLevel } from '../../usage/index.ts';
 
 /** How much a tenant has used in the period of its current subscription. */
 @Injectable()

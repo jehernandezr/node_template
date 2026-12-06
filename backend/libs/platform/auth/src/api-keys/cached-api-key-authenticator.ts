@@ -1,12 +1,12 @@
 import { ActorType } from '@platform/observability';
 import type { Clock } from '@platform/kernel';
-import type { ServiceAccountActor } from '../actor/actor.js';
-import { AuthenticationError } from '../errors/authentication.error.js';
-import type { AuthStateReader } from '../state/auth-state-reader.js';
-import type { ApiKeyPrincipal } from './api-key-principal.js';
-import { ApiKeyAuthenticator } from './api-key-authenticator.js';
-import { ApiKeyFormat } from './api-key-format.js';
-import type { ApiKeyResolver } from './api-key-resolver.js';
+import type { ServiceAccountActor } from '../actor/actor.ts';
+import { AuthenticationError } from '../errors/authentication.error.ts';
+import type { AuthStateReader } from '../state/auth-state-reader.ts';
+import type { ApiKeyPrincipal } from './api-key-principal.ts';
+import { ApiKeyAuthenticator } from './api-key-authenticator.ts';
+import { ApiKeyFormat } from './api-key-format.ts';
+import type { ApiKeyResolver } from './api-key-resolver.ts';
 
 /**
  * Authenticates with the shared copy `auth:apikey:{prefix}` and, if it is not there, with

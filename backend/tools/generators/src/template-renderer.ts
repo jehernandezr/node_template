@@ -1,5 +1,5 @@
-import { ServiceName } from '../../../infra/scripts/service-name.js';
-import type { NameForms } from './name-forms.js';
+import { ServiceName } from '../../../infra/scripts/service-name.ts';
+import type { NameForms } from './name-forms.ts';
 
 /**
  * Replaces in a template the forms of a name and, in module templates, the service name. `__service_name__` is the

@@ -6,8 +6,8 @@ import {
   envNumber,
 } from '@platform/config';
 import { z } from 'zod';
-import { RealtimeAuthKind } from './realtime-auth-kind.enum.js';
-import { RealtimeTransportKind } from './realtime-transport-kind.enum.js';
+import { RealtimeAuthKind } from './realtime-auth-kind.enum.ts';
+import { RealtimeTransportKind } from './realtime-transport-kind.enum.ts';
 
 export const realtimeConfigSchema = z.object({
   REALTIME_TRANSPORTS: envList()

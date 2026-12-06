@@ -1,5 +1,5 @@
-import { SchedulingErrorCode } from '../../errors/scheduling-error-code.enum.js';
-import { CronExpression } from '../cron-expression.js';
+import { SchedulingErrorCode } from '../../errors/scheduling-error-code.enum.ts';
+import { CronExpression } from '../cron-expression.ts';
 
 const at = (iso: string): Date => new Date(iso);
 

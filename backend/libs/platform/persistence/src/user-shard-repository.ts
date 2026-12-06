@@ -1,12 +1,12 @@
 import type { UserRef } from '@contracts/platform';
 import type { EntityManager, EntityTarget } from 'typeorm';
-import type { VersionedEntity } from './entities/versioned-entity.js';
-import { PersistenceError } from './errors/persistence-error.js';
-import { PersistenceErrorCode } from './errors/persistence-error-code.enum.js';
-import { ManagerIntent } from './model/manager-intent.enum.js';
-import type { ShardTarget } from './model/shard-target.js';
-import type { RepositoryKit } from './repository-kit.js';
-import { ShardTargets } from './shard-targets.js';
+import type { VersionedEntity } from './entities/versioned-entity.ts';
+import { PersistenceError } from './errors/persistence-error.ts';
+import { PersistenceErrorCode } from './errors/persistence-error-code.enum.ts';
+import { ManagerIntent } from './model/manager-intent.enum.ts';
+import type { ShardTarget } from './model/shard-target.ts';
+import type { RepositoryKit } from './repository-kit.ts';
+import { ShardTargets } from './shard-targets.ts';
 
 /**
  * Base of the repositories of user data, which has no tenant column, so it does not use `TenantIsolatedRepository`.

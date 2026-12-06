@@ -12,8 +12,8 @@ import { ConfigModule } from '@platform/config/nest';
 import { ObservabilityModule } from '@platform/observability/nest';
 import { RateLimitModule } from '@platform/rate-limit/nest';
 import type { ServiceContract, ErrorCatalogEntry } from '@contracts/platform';
-import { HttpModule } from '../../http.module.js';
-import { AuthDoublesModule } from './auth-doubles.module.js';
+import { HttpModule } from '../../http.module.ts';
+import { AuthDoublesModule } from './auth-doubles.module.ts';
 
 /** Root module of the test app: configuration, observability, auth with doubles and the HTTP entry. */
 @Module({})

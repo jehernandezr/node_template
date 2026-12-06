@@ -22,14 +22,14 @@ import { AuthModuleRules } from '@platform/auth/nest';
 import { ContainerRuntime } from '@platform/kernel/test-utils';
 import { CallOutcomeKind } from '@platform/primitives';
 import type { HttpTestClient } from '@platform/http/test-utils';
-import { IdentityTestApp } from './utils/index.js';
-import { IdentityEmailTemplate } from '../shared/enums/identity-email-template.enum.js';
-import { TenantAccessSetup } from '../modules/access/application/tenant-access-setup.js';
+import { IdentityTestApp } from './utils/index.ts';
+import { IdentityEmailTemplate } from '../shared/enums/identity-email-template.enum.ts';
+import { TenantAccessSetup } from '../modules/access/application/tenant-access-setup.ts';
 import {
   IdentityJourney,
   TestIds,
   type SessionTokensBody,
-} from './utils/index.js';
+} from './utils/index.ts';
 
 const runtime = new ContainerRuntime(process.env);
 /**

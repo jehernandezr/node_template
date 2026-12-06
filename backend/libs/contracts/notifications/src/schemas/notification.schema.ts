@@ -5,11 +5,11 @@ import {
   TimestampSchema,
   UserRefSchema,
 } from '@contracts/platform';
-import { NotificationsLimits } from '../constants/notifications.constants.js';
+import { NotificationsLimits } from '../constants/notifications.constants.ts';
 import {
   EmailTemplate,
   TemplateParameter,
-} from '../enums/notifications.enum.js';
+} from '../enums/notifications.enum.ts';
 import type {
   AppNotification,
   EraseNotificationsUserInput,
@@ -26,11 +26,11 @@ import type {
   SendEmailResult,
   TemplateParameterValue,
   UnreadCount,
-} from '../types/notification.type.js';
+} from '../types/notification.type.ts';
 import {
   NotificationChannelSchema,
   NotificationTypeSchema,
-} from './event.schema.js';
+} from './event.schema.ts';
 
 const TitleSchema = z.string().min(1).max(NotificationsLimits.titleMaxLength);
 

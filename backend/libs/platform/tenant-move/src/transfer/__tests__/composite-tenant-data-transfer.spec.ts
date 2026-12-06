@@ -4,11 +4,11 @@ import type {
 } from '@contracts/platform';
 import { FixedClock } from '@platform/kernel/test-utils';
 import type { ShardLocation } from '@platform/persistence';
-import { TenantMoveErrorCode } from '../../errors/tenant-move-error-code.enum.js';
-import { CompositeTenantDataTransfer } from '../composite-tenant-data-transfer.js';
-import { TenantDataTransfer } from '../tenant-data-transfer.js';
-import type { TenantTransfer } from '../tenant-transfer.js';
-import type { TransferBudget } from '../transfer-budget.js';
+import { TenantMoveErrorCode } from '../../errors/tenant-move-error-code.enum.ts';
+import { CompositeTenantDataTransfer } from '../composite-tenant-data-transfer.ts';
+import { TenantDataTransfer } from '../tenant-data-transfer.ts';
+import type { TenantTransfer } from '../tenant-transfer.ts';
+import type { TransferBudget } from '../transfer-budget.ts';
 
 /** A single-table copy that records each step requested of it, with the given progress and verification. */
 class ScriptedTransfer extends TenantDataTransfer {

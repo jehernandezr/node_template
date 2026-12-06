@@ -1,5 +1,5 @@
-import type { MetricAttributes } from '../../metrics/metric-attributes.js';
-import { MetricsPort } from '../../metrics/metrics.port.js';
+import type { MetricAttributes } from '../../metrics/metric-attributes.ts';
+import { MetricsPort } from '../../metrics/metrics.port.ts';
 
 /** Instrument kind of a measurement. */
 export enum MeasurementType {

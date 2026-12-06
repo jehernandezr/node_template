@@ -4,25 +4,25 @@ import {
   defineTenantDirectoryCalls,
   defineTenantMoveCalls,
 } from '@contracts/platform';
-import { TasksLimits } from './constants/tasks.constants.js';
+import { TasksLimits } from './constants/tasks.constants.ts';
 import {
   TasksErrorCode,
   TasksEvent,
   TasksCall,
   TasksRoute,
   TasksTopic,
-} from './enums/identifiers.enum.js';
-import { TaskField, TaskStatus } from './enums/tasks.enum.js';
-import { tasksErrorCatalog } from './errors/tasks-error-catalog.js';
+} from './enums/identifiers.enum.ts';
+import { TaskField, TaskStatus } from './enums/tasks.enum.ts';
+import { tasksErrorCatalog } from './errors/tasks-error-catalog.ts';
 import {
   TaskCreatedEvent,
   TaskDeletedEvent,
   TasksEventsTopic,
   TaskUpdatedEvent,
-} from './events/index.js';
-import * as http from './http/index.js';
-import * as internal from './internal/index.js';
-import * as schemas from './schemas/index.js';
+} from './events/index.ts';
+import * as http from './http/index.ts';
+import * as internal from './internal/index.ts';
+import * as schemas from './schemas/index.ts';
 
 /** The tenant move calls of tasks, with their exact type to register and call them. */
 export const TasksTenantMoveCalls = defineTenantMoveCalls('tasks');

@@ -1,1 +1,1 @@
-export { InMemoryDevicesFacade } from './in-memory-devices.facade.js';
+export { InMemoryDevicesFacade } from './in-memory-devices.facade.ts';

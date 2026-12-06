@@ -1,7 +1,7 @@
 import { generateKeyPairSync } from 'node:crypto';
-import { SigningKeyRing } from '../signing-key-ring.js';
-import { SigningKeyState } from '../../domain/signing-key-state.enum.js';
-import type { SigningKey } from '../signing-key.js';
+import { SigningKeyRing } from '../signing-key-ring.ts';
+import { SigningKeyState } from '../../domain/signing-key-state.enum.ts';
+import type { SigningKey } from '../signing-key.ts';
 
 function aKey(kid: string, state: SigningKeyState): SigningKey {
   const pair = generateKeyPairSync('ec', { namedCurve: 'P-256' });

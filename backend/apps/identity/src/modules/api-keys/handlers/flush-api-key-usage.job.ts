@@ -4,8 +4,8 @@ import {
   ScheduledJob,
   type JobSchedule,
 } from '@platform/kernel';
-import { IdentityJob } from '../../../shared/enums/identity-job.enum.js';
-import { FlushApiKeyUsageUseCase } from '../application/flush-api-key-usage.use-case.js';
+import { IdentityJob } from '../../../shared/enums/identity-job.enum.ts';
+import { FlushApiKeyUsageUseCase } from '../application/flush-api-key-usage.use-case.ts';
 
 /** Runs the flush of the API key usage buffer every minute, on one replica at a time. */
 @Injectable()

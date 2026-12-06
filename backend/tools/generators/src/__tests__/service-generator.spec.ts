@@ -1,5 +1,5 @@
-import { GeneratorErrorReason } from '../generator-error.js';
-import { GeneratorWorkspace } from './utils/index.js';
+import { GeneratorErrorReason } from '../generator-error.ts';
+import { GeneratorWorkspace } from './utils/index.ts';
 
 describe('ServiceGenerator', () => {
   it('creates the app, its contract and the dev tfvars of its two stacks with the name of the service', async () => {

@@ -1,5 +1,5 @@
 import type { UserRef } from '@contracts/platform';
-import type { TaskChanges } from '../domain/task-changes.js';
+import type { TaskChanges } from '../domain/task-changes.ts';
 
 /** Change to a task, with the version the client read if it wants to avoid overwriting another change. */
 export interface UpdateTaskInput {

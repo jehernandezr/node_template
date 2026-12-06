@@ -1,7 +1,7 @@
 import type {
   ShardDirectoryChangeHandler,
   ShardDirectoryChanged,
-} from '../model/shard-directory-changed.js';
+} from '../model/shard-directory-changed.ts';
 
 /**
  * Directory change channel: publishes and subscribes. It is the token through which

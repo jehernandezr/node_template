@@ -1,5 +1,5 @@
-import type { SagaInstance } from '../model/saga-instance.js';
-import type { StepLogEntry } from '../model/step-log-entry.js';
+import type { SagaInstance } from '../model/saga-instance.ts';
+import type { StepLogEntry } from '../model/step-log-entry.ts';
 
 /** Write that the store accepts only if the version and the lease token still match. */
 export interface FencedWrite {

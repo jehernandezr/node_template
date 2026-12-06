@@ -1,6 +1,6 @@
 import { ConfigSection, envList, envNumber } from '@platform/config';
 import { z } from 'zod';
-import { LogLevel } from '../logging/log-level.enum.js';
+import { LogLevel } from '../logging/log-level.enum.ts';
 
 export const loggingConfigSchema = z.object({
   LOG_LEVEL: z.enum(LogLevel).default(LogLevel.Info),

@@ -1,4 +1,4 @@
-import { SmokeOrderStatus } from './smoke-order-status.enum.js';
+import { SmokeOrderStatus } from './smoke-order-status.enum.ts';
 
 /** Order aggregate. `version` is 0 while it has not been saved. */
 export class SmokeOrder {

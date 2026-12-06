@@ -2,11 +2,11 @@ import { platformShardMigrations } from '@platform/adapters-postgres';
 import { ContainerRuntime } from '@platform/kernel/test-utils';
 import { MergedTenantMoveManifest } from '@platform/tenant-move';
 import { TenantMoveRehearsal } from '@platform/tenant-move/test-utils';
-import { billingService } from '../billing.service.js';
-import { InvoicesModule } from '../modules/invoices/invoices.module.js';
-import { PaymentsModule } from '../modules/payments/payments.module.js';
-import { SubscriptionsModule } from '../modules/subscriptions/subscriptions.module.js';
-import { UsageModule } from '../modules/usage/usage.module.js';
+import { billingService } from '../billing.service.ts';
+import { InvoicesModule } from '../modules/invoices/invoices.module.ts';
+import { PaymentsModule } from '../modules/payments/payments.module.ts';
+import { SubscriptionsModule } from '../modules/subscriptions/subscriptions.module.ts';
+import { UsageModule } from '../modules/usage/usage.module.ts';
 
 /** One row per table: the subscription and the sequences are unique per tenant. */
 const ROWS_PER_TABLE = 1;

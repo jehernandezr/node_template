@@ -1,8 +1,8 @@
 import { ClientPlatform, IdentityLimits } from '@contracts/identity';
 import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
-import { DeviceRepository } from '../../ports/device.repository.js';
-import { Device, type DeviceState } from '../../domain/device.js';
-import { ListPushTargetsUseCase } from '../list-push-targets.use-case.js';
+import { DeviceRepository } from '../../ports/device.repository.ts';
+import { Device, type DeviceState } from '../../domain/device.ts';
+import { ListPushTargetsUseCase } from '../list-push-targets.use-case.ts';
 
 /** Returns the devices it receives; writes are not used. */
 class ListedDevices extends DeviceRepository {

@@ -1,9 +1,9 @@
 import { defineEvent } from '@contracts/platform';
-import { IdentityEvent } from '../enums/identifiers.enum.js';
+import { IdentityEvent } from '../enums/identifiers.enum.ts';
 import {
   ApiKeyCreatedPayloadSchema,
   ApiKeyRevokedPayloadSchema,
-} from '../schemas/event.schema.js';
+} from '../schemas/event.schema.ts';
 
 export const ApiKeyCreatedEvent = defineEvent({
   type: IdentityEvent.ApiKeyCreated,

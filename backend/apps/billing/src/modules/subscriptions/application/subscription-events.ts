@@ -7,9 +7,9 @@ import {
 import { MessageBus } from '@platform/messaging';
 import { Injectable } from '@nestjs/common';
 import { Clock } from '@platform/kernel';
-import type { Plan } from '../../plans/index.js';
-import type { Subscription } from '../domain/subscription.js';
-import { EntitlementsOf } from './entitlements-of.js';
+import type { Plan } from '../../plans/index.ts';
+import type { Subscription } from '../domain/subscription.ts';
+import { EntitlementsOf } from './entitlements-of.ts';
 
 /** The integration events of a subscription, published through the outbox of the open transaction. */
 @Injectable()

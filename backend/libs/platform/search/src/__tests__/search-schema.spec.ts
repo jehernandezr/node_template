@@ -1,5 +1,5 @@
-import { SearchLanguage } from '../search-language.enum.js';
-import { SearchSchema } from '../search-schema.js';
+import { SearchLanguage } from '../search-language.enum.ts';
+import { SearchSchema } from '../search-schema.ts';
 
 describe('SearchSchema', () => {
   it('generates the text vector with the requested language', () => {

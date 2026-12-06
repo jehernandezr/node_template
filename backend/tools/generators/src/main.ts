@@ -1,18 +1,18 @@
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ConsoleOutput } from './console-output.js';
-import { GeneratedFileWriter } from './generated-file-writer.js';
-import { GeneratorCommand, GeneratorExitCode } from './generator-command.js';
-import { GeneratorSmoke } from './generator-smoke.js';
-import { ModuleGenerator } from './module-generator.js';
-import { NodeCommandRunner } from './node-command-runner.js';
-import { NodeFileSystem } from './node-file-system.js';
-import { NodeWorkspaceCopier } from './node-workspace-copier.js';
-import { PrettierFormatter } from './prettier-formatter.js';
-import { ServiceGenerator } from './service-generator.js';
-import { SkeletonVerifier } from './skeleton-verifier.js';
-import { TemplateRenderer } from './template-renderer.js';
-import { TemplateSource } from './template-source.js';
+import { ConsoleOutput } from './console-output.ts';
+import { GeneratedFileWriter } from './generated-file-writer.ts';
+import { GeneratorCommand, GeneratorExitCode } from './generator-command.ts';
+import { GeneratorSmoke } from './generator-smoke.ts';
+import { ModuleGenerator } from './module-generator.ts';
+import { NodeCommandRunner } from './node-command-runner.ts';
+import { NodeFileSystem } from './node-file-system.ts';
+import { NodeWorkspaceCopier } from './node-workspace-copier.ts';
+import { PrettierFormatter } from './prettier-formatter.ts';
+import { ServiceGenerator } from './service-generator.ts';
+import { SkeletonVerifier } from './skeleton-verifier.ts';
+import { TemplateRenderer } from './template-renderer.ts';
+import { TemplateSource } from './template-source.ts';
 
 /** Command line entry point: assembles the pieces over the disk and runs the subcommand. */
 async function main(args: readonly string[]): Promise<GeneratorExitCode> {

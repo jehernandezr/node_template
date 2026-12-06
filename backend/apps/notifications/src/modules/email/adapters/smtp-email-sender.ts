@@ -1,9 +1,9 @@
 import type { IdGenerator } from '@platform/kernel';
 import type { Clock } from '@platform/kernel';
-import { EmailSender } from '../ports/email-sender.js';
-import type { OutgoingEmail } from '../domain/outgoing-email.js';
-import { MimeMessage } from './mime-message.js';
-import { SmtpSession } from './smtp-session.js';
+import { EmailSender } from '../ports/email-sender.ts';
+import type { OutgoingEmail } from '../domain/outgoing-email.ts';
+import { MimeMessage } from './mime-message.ts';
+import { SmtpSession } from './smtp-session.ts';
 
 /** Destination SMTP server. */
 export interface SmtpEndpoint {

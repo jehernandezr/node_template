@@ -1,9 +1,9 @@
 import type { Clock } from '@platform/kernel';
-import { ShardingError } from '../errors/sharding-error.js';
-import { ShardingErrorCode } from '../errors/sharding-error-code.enum.js';
-import type { DirectoryStore } from '../ports/directory-store.js';
-import { ExpiringLru } from './expiring-lru.js';
-import { InvalidationLog } from './invalidation-log.js';
+import { ShardingError } from '../errors/sharding-error.ts';
+import { ShardingErrorCode } from '../errors/sharding-error-code.enum.ts';
+import type { DirectoryStore } from '../ports/directory-store.ts';
+import { ExpiringLru } from './expiring-lru.ts';
+import { InvalidationLog } from './invalidation-log.ts';
 
 /** Resolves the physical instance of a logical shard, with an in-process cache and an invalidation log. */
 export class InstanceResolver {

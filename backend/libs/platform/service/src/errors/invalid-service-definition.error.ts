@@ -1,5 +1,5 @@
 import { PlatformError } from '@platform/kernel';
-import { ServiceErrorCode } from './service-error-code.enum.js';
+import { ServiceErrorCode } from './service-error-code.enum.ts';
 
 /** The `ServiceDefinition` has an empty field or contradicts its contract. */
 export class InvalidServiceDefinitionError extends PlatformError {

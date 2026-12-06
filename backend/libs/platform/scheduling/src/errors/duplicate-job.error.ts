@@ -1,5 +1,5 @@
 import { PlatformError } from '@platform/kernel';
-import { SchedulingErrorCode } from './scheduling-error-code.enum.js';
+import { SchedulingErrorCode } from './scheduling-error-code.enum.ts';
 
 /** A job with the same name was registered twice. */
 export class DuplicateJobError extends PlatformError {

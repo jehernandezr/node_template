@@ -1,5 +1,5 @@
-import { DestructiveQueryRunnerMethod } from './destructive-query-runner-method.enum.js';
-import { DestructiveStatement } from './destructive-statement.enum.js';
+import { DestructiveQueryRunnerMethod } from './destructive-query-runner-method.enum.ts';
+import { DestructiveStatement } from './destructive-statement.enum.ts';
 
 /**
  * Finds the destructive statements in an SQL text (drops of tables, columns, schemas, types, views, functions,

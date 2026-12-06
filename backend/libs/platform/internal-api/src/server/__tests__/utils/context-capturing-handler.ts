@@ -4,9 +4,9 @@ import type {
   RequestContextStore,
 } from '@platform/observability';
 import type { CallOutcome } from '@platform/primitives';
-import type { CallOutputOf } from '../../../contract/call-io.type.js';
-import type { HandlerResult } from '../../handler-result.js';
-import { CallHandler } from '../../call-handler.js';
+import type { CallOutputOf } from '../../../contract/call-io.type.ts';
+import type { HandlerResult } from '../../handler-result.ts';
+import { CallHandler } from '../../call-handler.ts';
 
 /** Handler that stores the request context it runs in. */
 export class ContextCapturingHandler<

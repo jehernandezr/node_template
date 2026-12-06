@@ -1,7 +1,7 @@
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { NodeMigrationFiles } from '../node-migration-files.js';
+import { NodeMigrationFiles } from '../node-migration-files.ts';
 
 describe('NodeMigrationFiles', () => {
   let root: string;

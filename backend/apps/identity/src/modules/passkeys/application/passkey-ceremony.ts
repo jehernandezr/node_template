@@ -1,18 +1,18 @@
 import { Injectable } from '@nestjs/common';
 import { IdentityErrorCode, type PasskeyOptions } from '@contracts/identity';
 import { Clock, IdGenerator, TransactionManager } from '@platform/kernel';
-import { SecretGenerator } from '../../../shared/security/secret-generator.js';
-import { IdentityError } from '../../../shared/errors/identity.error.js';
-import { decodeBase64Url } from '../../../shared/utils/base64url.js';
-import type { UserRef } from '../../../shared/types/user-ref.type.js';
-import type { Passkey } from '../domain/passkey.js';
-import { PasskeyRepository } from '../ports/passkey.repository.js';
+import { SecretGenerator } from '../../../shared/security/secret-generator.ts';
+import { IdentityError } from '../../../shared/errors/identity.error.ts';
+import { decodeBase64Url } from '../../../shared/utils/base64url.ts';
+import type { UserRef } from '../../../shared/types/user-ref.type.ts';
+import type { Passkey } from '../domain/passkey.ts';
+import { PasskeyRepository } from '../ports/passkey.repository.ts';
 import type {
   WebAuthnChallenge,
   WebAuthnPurpose,
-} from '../domain/webauthn-challenge.js';
-import { WebAuthnChallengeStore } from '../ports/webauthn-challenge-store.js';
-import { WebAuthnVerifier } from '../ports/webauthn-verifier.js';
+} from '../domain/webauthn-challenge.ts';
+import { WebAuthnChallengeStore } from '../ports/webauthn-challenge-store.ts';
+import { WebAuthnVerifier } from '../ports/webauthn-verifier.ts';
 
 /**
  * The common steps of a WebAuthn ceremony: issue a challenge, read the browser's response

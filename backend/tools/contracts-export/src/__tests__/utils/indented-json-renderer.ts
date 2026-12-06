@@ -1,4 +1,4 @@
-import { ArtifactRenderer } from '../../artifact-renderer.js';
+import { ArtifactRenderer } from '../../artifact-renderer.ts';
 
 /** Deterministic renderer for tests: prettier does not run inside jest. */
 export class IndentedJsonRenderer extends ArtifactRenderer {

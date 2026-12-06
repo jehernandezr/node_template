@@ -7,10 +7,10 @@ import {
   type TextMapSetter,
 } from '@opentelemetry/api';
 import { W3CTraceContextPropagator } from '@opentelemetry/core';
-import { SpanAttribute } from '../tracing/span-attribute.enum.js';
-import { IncomingTraceparentPolicy } from './incoming-traceparent-policy.enum.js';
-import type { ExternalTraceparentPropagatorOptions } from './external-traceparent-propagator-options.js';
-import { TraceContextCodec } from './trace-context-codec.js';
+import { SpanAttribute } from '../tracing/span-attribute.enum.ts';
+import { IncomingTraceparentPolicy } from './incoming-traceparent-policy.enum.ts';
+import type { ExternalTraceparentPropagatorOptions } from './external-traceparent-propagator-options.ts';
+import { TraceContextCodec } from './trace-context-codec.ts';
 
 /**
  * W3C propagator that does not adopt the trace of an external client. With the

@@ -1,5 +1,5 @@
-import { CallResolver } from '../../contract/call-resolver.js';
-import { JsonSafetyChecker } from '../../contract/json-safety-checker.js';
+import { CallResolver } from '../../contract/call-resolver.ts';
+import { JsonSafetyChecker } from '../../contract/json-safety-checker.ts';
 import { defineCall, type CallDefinition } from '@contracts/platform';
 import { context as otelContext } from '@opentelemetry/api';
 import { AsyncLocalStorageContextManager } from '@opentelemetry/context-async-hooks';
@@ -11,13 +11,13 @@ import {
 import { CallOutcome } from '@platform/primitives';
 import { Redactor, TraceContextCodec, Tracing } from '@platform/observability';
 import { z } from 'zod';
-import { ContractRegistry } from '../../contract/contract-registry.js';
-import { InternalApiReason } from '../../contract/internal-api-reason.enum.js';
-import { InternalApiErrorCode } from '../../errors/internal-api-error-code.enum.js';
-import { InternalApiSpanAttribute } from '../internal-api-span-attribute.enum.js';
-import { TraceCapturingHandler } from './utils/trace-capturing-handler.js';
-import { ScriptedHandler } from './utils/scripted-handler.js';
-import { ServerHarness } from './utils/server-harness.js';
+import { ContractRegistry } from '../../contract/contract-registry.ts';
+import { InternalApiReason } from '../../contract/internal-api-reason.enum.ts';
+import { InternalApiErrorCode } from '../../errors/internal-api-error-code.enum.ts';
+import { InternalApiSpanAttribute } from '../internal-api-span-attribute.enum.ts';
+import { TraceCapturingHandler } from './utils/trace-capturing-handler.ts';
+import { ScriptedHandler } from './utils/scripted-handler.ts';
+import { ServerHarness } from './utils/server-harness.ts';
 
 const REGISTRY_COLLABORATORS = {
   resolver: new CallResolver(),

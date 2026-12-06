@@ -1,6 +1,6 @@
 import { FixedClock } from '@platform/kernel/test-utils';
-import { InMemoryRoutingCache } from './utils/in-memory-routing-cache.js';
-import { runRoutingCacheContract } from './utils/index.js';
+import { InMemoryRoutingCache } from './utils/in-memory-routing-cache.ts';
+import { runRoutingCacheContract } from './utils/index.ts';
 
 runRoutingCacheContract('InMemoryRoutingCache', async () => {
   const clock = new FixedClock();

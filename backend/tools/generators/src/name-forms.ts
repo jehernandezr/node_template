@@ -1,4 +1,4 @@
-import { GeneratorError, GeneratorErrorReason } from './generator-error.js';
+import { GeneratorError, GeneratorErrorReason } from './generator-error.ts';
 
 /** The forms of a kebab-case name that the templates use. */
 export class NameForms {

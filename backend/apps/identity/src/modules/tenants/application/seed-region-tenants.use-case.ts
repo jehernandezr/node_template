@@ -1,12 +1,12 @@
 import { Injectable } from '@nestjs/common';
 import { TenantKind } from '@contracts/identity';
-import { IdentitySettings } from '../../../identity.settings.js';
-import { FollowerDirectories } from '../ports/follower-directories.js';
-import { TenantPlacement } from '../ports/tenant-placement.js';
-import { ChangeTenantStatusUseCase } from './change-tenant-status.use-case.js';
-import { ProvisionTenantUseCase } from './provision-tenant.use-case.js';
-import { TenantDirectoryEntryFactory } from './tenant-directory-entry.factory.js';
-import { TenantReader } from './tenant-reader.js';
+import { IdentitySettings } from '../../../identity.settings.ts';
+import { FollowerDirectories } from '../ports/follower-directories.ts';
+import { TenantPlacement } from '../ports/tenant-placement.ts';
+import { ChangeTenantStatusUseCase } from './change-tenant-status.use-case.ts';
+import { ProvisionTenantUseCase } from './provision-tenant.use-case.ts';
+import { TenantDirectoryEntryFactory } from './tenant-directory-entry.factory.ts';
+import { TenantReader } from './tenant-reader.ts';
 
 /**
  * Seeds the region's two fixed tenants: the platform one and the shared customer one, where those who

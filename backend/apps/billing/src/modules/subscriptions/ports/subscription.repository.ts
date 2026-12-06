@@ -1,4 +1,4 @@
-import type { Subscription } from '../domain/subscription.js';
+import type { Subscription } from '../domain/subscription.ts';
 
 /** The subscription of the tenant of the request context. There is at most one per tenant. */
 export abstract class SubscriptionRepository {

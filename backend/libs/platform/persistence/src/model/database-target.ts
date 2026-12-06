@@ -1,4 +1,4 @@
-import type { DatabaseKind } from './database-kind.enum.js';
+import type { DatabaseKind } from './database-kind.enum.ts';
 
 /** A logical database on a physical instance: what identifies a `DataSource`. */
 export interface DatabaseTarget {

@@ -1,5 +1,5 @@
 import type { MigrationClass } from '@platform/persistence';
-import { CreateTenantMoves1795001300000 } from './1795001300000-CreateTenantMoves.js';
+import { CreateTenantMoves1795001300000 } from './1795001300000-CreateTenantMoves.ts';
 
 export const tenantMovesCatalogMigrations: readonly MigrationClass[] = [
   CreateTenantMoves1795001300000,

@@ -1,5 +1,5 @@
-import { PersistenceContextProvider } from '../../context/persistence-context-provider.js';
-import type { PersistenceContext } from '../../context/persistence-context.js';
+import { PersistenceContextProvider } from '../../context/persistence-context-provider.ts';
+import type { PersistenceContext } from '../../context/persistence-context.ts';
 
 /** Persistence context that the test sets by hand with `set`. Starts empty, as outside a request. */
 export class FixedPersistenceContextProvider extends PersistenceContextProvider {

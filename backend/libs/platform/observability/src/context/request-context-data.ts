@@ -1,4 +1,4 @@
-import type { ActorType } from './actor-type.enum.js';
+import type { ActorType } from './actor-type.enum.ts';
 
 /** Current context. Trace ids are always W3C 32/16 hex. */
 export interface RequestContextData {

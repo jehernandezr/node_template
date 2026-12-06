@@ -1,6 +1,6 @@
 import { FailureKind, type PlatformErrorOptions } from '@platform/kernel';
-import { MessagingError } from './messaging-error.js';
-import { MessagingErrorCode } from './messaging-error-code.enum.js';
+import { MessagingError } from './messaging-error.ts';
+import { MessagingErrorCode } from './messaging-error-code.enum.ts';
 
 /** Failure that retrying does not fix. Goes straight to the dead-letter queue. */
 export class PermanentMessageError extends MessagingError {

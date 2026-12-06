@@ -1,6 +1,6 @@
 import type { ApiKeySummary, ServiceAccountSummary } from '@contracts/identity';
-import type { ApiKey } from '../domain/api-key.js';
-import type { ServiceAccount } from '../domain/service-account.js';
+import type { ApiKey } from '../domain/api-key.ts';
+import type { ServiceAccount } from '../domain/service-account.ts';
 
 /** What the service accounts and API keys contract responds. */
 export class ApiKeyViews {

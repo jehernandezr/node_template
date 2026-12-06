@@ -1,8 +1,8 @@
 import type {
   AlarmDimension,
   AlarmMetric,
-} from '../../metrics/alarm-metric.enum.js';
-import { AlarmMetricsPort } from '../../metrics/alarm-metrics.port.js';
+} from '../../metrics/alarm-metric.enum.ts';
+import { AlarmMetricsPort } from '../../metrics/alarm-metrics.port.ts';
 
 /** Alarm counters that keep every count in order, for tests. */
 export class RecordingAlarmMetrics extends AlarmMetricsPort {

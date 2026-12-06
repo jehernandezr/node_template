@@ -2,32 +2,32 @@ import type { Abstract, Provider, Type } from '@nestjs/common';
 import { BloomFilter, InMemoryAsyncBloomFilter } from '@platform/bloom';
 import { ConfigValidationError } from '@platform/config';
 import { Clock } from '@platform/kernel';
-import { AccessEvaluator } from '../access/access-evaluator.js';
-import { AccessGrantSource } from '../access/access-grant-source.js';
-import { AccessResolver } from '../access/access-resolver.js';
-import { CachedAccessResolver } from '../access/cached-access-resolver.js';
-import { ApiKeyAuthenticator } from '../api-keys/api-key-authenticator.js';
-import { ApiKeyResolver } from '../api-keys/api-key-resolver.js';
-import { CachedApiKeyAuthenticator } from '../api-keys/cached-api-key-authenticator.js';
-import { RejectingApiKeyResolver } from '../api-keys/rejecting-api-key-resolver.js';
-import { type AuthSettings, AuthConfig } from '../auth.config.js';
-import { HttpJwksFetcher } from '../jwks/http-jwks-fetcher.js';
-import { JwksFetcher } from '../jwks/jwks-fetcher.js';
-import { JwksKeySource } from '../jwks/jwks-key-source.js';
-import { RemoteJwksKeySource } from '../jwks/remote-jwks-key-source.js';
-import { AuthRevocationFeed } from '../state/auth-revocation-feed.js';
-import { AuthStateReader } from '../state/auth-state-reader.js';
-import { CachedAuthStateReader } from '../state/cached-auth-state-reader.js';
-import { RevokedSessionRegistry } from '../state/revoked-session-registry.js';
-import { RevokedSessionsRebuildJob } from '../jobs/revoked-sessions-rebuild-job.js';
-import { AccessTokenVerifier } from '../verifier/access-token-verifier.js';
+import { AccessEvaluator } from '../access/access-evaluator.ts';
+import { AccessGrantSource } from '../access/access-grant-source.ts';
+import { AccessResolver } from '../access/access-resolver.ts';
+import { CachedAccessResolver } from '../access/cached-access-resolver.ts';
+import { ApiKeyAuthenticator } from '../api-keys/api-key-authenticator.ts';
+import { ApiKeyResolver } from '../api-keys/api-key-resolver.ts';
+import { CachedApiKeyAuthenticator } from '../api-keys/cached-api-key-authenticator.ts';
+import { RejectingApiKeyResolver } from '../api-keys/rejecting-api-key-resolver.ts';
+import { type AuthSettings, AuthConfig } from '../auth.config.ts';
+import { HttpJwksFetcher } from '../jwks/http-jwks-fetcher.ts';
+import { JwksFetcher } from '../jwks/jwks-fetcher.ts';
+import { JwksKeySource } from '../jwks/jwks-key-source.ts';
+import { RemoteJwksKeySource } from '../jwks/remote-jwks-key-source.ts';
+import { AuthRevocationFeed } from '../state/auth-revocation-feed.ts';
+import { AuthStateReader } from '../state/auth-state-reader.ts';
+import { CachedAuthStateReader } from '../state/cached-auth-state-reader.ts';
+import { RevokedSessionRegistry } from '../state/revoked-session-registry.ts';
+import { RevokedSessionsRebuildJob } from '../jobs/revoked-sessions-rebuild-job.ts';
+import { AccessTokenVerifier } from '../verifier/access-token-verifier.ts';
 import type {
   AuthModuleExtras,
   AuthModuleOptions,
-} from './auth-module-options.js';
-import { AuthModuleRules } from './auth-module-rules.js';
-import { AuthStateLifecycle } from './auth-state.lifecycle.js';
-import { AUTH_OPTIONS, AUTH_STATE_SOURCE } from './auth.tokens.js';
+} from './auth-module-options.ts';
+import { AuthModuleRules } from './auth-module-rules.ts';
+import { AuthStateLifecycle } from './auth-state.lifecycle.ts';
+import { AUTH_OPTIONS, AUTH_STATE_SOURCE } from './auth.tokens.ts';
 
 /**
  * Providers of `AuthModule`. All are built with `useFactory` because the library

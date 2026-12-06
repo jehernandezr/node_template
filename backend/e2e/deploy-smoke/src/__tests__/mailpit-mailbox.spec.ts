@@ -1,7 +1,7 @@
 import type { ServerResponse } from 'node:http';
-import { MailpitMailbox } from '../mailpit-mailbox.js';
-import { PollingWait } from '../polling-wait.js';
-import { LocalApi, type ReceivedRequest } from './utils/index.js';
+import { MailpitMailbox } from '../mailpit-mailbox.ts';
+import { PollingWait } from '../polling-wait.ts';
+import { LocalApi, type ReceivedRequest } from './utils/index.ts';
 
 interface StoredEmail {
   readonly id: string;

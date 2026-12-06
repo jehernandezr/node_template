@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { IdSchema, pageOf, TimestampSchema } from '@contracts/platform';
-import { IdentityLimits } from '../constants/identity.constants.js';
+import { IdentityLimits } from '../constants/identity.constants.ts';
 import type {
   PasskeyMfaOptionsRequest,
   PasskeyMfaVerifyRequest,
@@ -12,12 +12,12 @@ import type {
   PasskeySummary,
   RegisterPasskeyRequest,
   RemovePasskeyRequest,
-} from '../types/passkey.type.js';
-import { MfaTokenFieldSchema } from './auth.schema.js';
+} from '../types/passkey.type.ts';
+import { MfaTokenFieldSchema } from './auth.schema.ts';
 import {
   DevicePublicKeyFieldSchema,
   DeviceSignatureSchema,
-} from './device.schema.js';
+} from './device.schema.ts';
 
 const BASE64URL = /^[A-Za-z0-9_-]+$/;
 

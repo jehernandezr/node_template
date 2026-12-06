@@ -1,5 +1,5 @@
-import { InvalidMoneyError } from '../invalid-money.error.js';
-import { Money } from '../money.js';
+import { InvalidMoneyError } from '../invalid-money.error.ts';
+import { Money } from '../money.ts';
 
 describe('Money', () => {
   it('creates a value and compares by value', () => {

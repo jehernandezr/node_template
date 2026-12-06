@@ -5,21 +5,21 @@ import type {
 import type { Clock } from '@platform/kernel';
 import { TimerScheduler } from '@platform/primitives';
 import { QueryFailedError, type DataSource, type EntityManager } from 'typeorm';
-import { TenantMoveErrorCode } from '../../errors/tenant-move-error-code.enum.js';
-import { TenantMoveError } from '../../errors/tenant-move.error.js';
-import { TenantMoveSelectorKind } from '../../manifest/tenant-move-selector-kind.enum.js';
-import type { TenantMoveManifest } from '../../manifest/tenant-move-manifest.js';
-import { SqlIdentifier } from '../batch/sql-identifier.js';
-import { TenantDataTransfer } from '../tenant-data-transfer.js';
+import { TenantMoveErrorCode } from '../../errors/tenant-move-error-code.enum.ts';
+import { TenantMoveError } from '../../errors/tenant-move.error.ts';
+import { TenantMoveSelectorKind } from '../../manifest/tenant-move-selector-kind.enum.ts';
+import type { TenantMoveManifest } from '../../manifest/tenant-move-manifest.ts';
+import { SqlIdentifier } from '../batch/sql-identifier.ts';
+import { TenantDataTransfer } from '../tenant-data-transfer.ts';
 import type {
   DatabaseTokenProvider,
   ShardLocation,
 } from '@platform/persistence';
-import type { ShardConnections } from '../typeorm/shard-connections.js';
-import type { TenantTransfer } from '../tenant-transfer.js';
-import { TransferBudget } from '../transfer-budget.js';
-import type { LogicalReplicationOptions } from './logical-replication-options.js';
-import { ReplicationNames } from './replication-names.js';
+import type { ShardConnections } from '../typeorm/shard-connections.ts';
+import type { TenantTransfer } from '../tenant-transfer.ts';
+import { TransferBudget } from '../transfer-budget.ts';
+import type { LogicalReplicationOptions } from './logical-replication-options.ts';
+import { ReplicationNames } from './replication-names.ts';
 
 /** The connection data of a Postgres `DataSource`, with or without replicas. */
 interface ConnectionFields {

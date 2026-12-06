@@ -1,10 +1,10 @@
 import { defineEvent } from '@contracts/platform';
-import { IdentityEvent } from '../enums/identifiers.enum.js';
+import { IdentityEvent } from '../enums/identifiers.enum.ts';
 import {
   TenantCreatedPayloadSchema,
   TenantReactivatedPayloadSchema,
   TenantSuspendedPayloadSchema,
-} from '../schemas/event.schema.js';
+} from '../schemas/event.schema.ts';
 
 export const TenantCreatedEvent = defineEvent({
   type: IdentityEvent.TenantCreated,

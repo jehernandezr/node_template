@@ -1,4 +1,4 @@
-import { RecordingProcessedCallStore } from './recording-processed-call-store.js';
+import { RecordingProcessedCallStore } from './recording-processed-call-store.ts';
 
 /** In-memory store that signals every time someone renews a lease, to wait for the renewal without sleeping. */
 export class RenewalSignalingStore extends RecordingProcessedCallStore {

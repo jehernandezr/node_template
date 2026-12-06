@@ -1,5 +1,5 @@
-import { CountingLoader } from './utils/counting-loader.js';
-import { AsideHarness } from './utils/aside-harness.js';
+import { CountingLoader } from './utils/counting-loader.ts';
+import { AsideHarness } from './utils/aside-harness.ts';
 
 const ORDERS = ['t1', 'orders'];
 const PARAMS = { page: 1 };

@@ -1,8 +1,8 @@
 import type { ErrorCatalogEntry, ServiceContract } from '@contracts/platform';
 import type { ServiceSettings } from '@platform/config';
 import type { z } from 'zod';
-import type { ServiceInternalApi } from './service-internal-api.js';
-import type { ServiceMigrations } from './service-migrations.js';
+import type { ServiceInternalApi } from './service-internal-api.ts';
+import type { ServiceMigrations } from './service-migrations.ts';
 
 /** Class of the service business root module. It is its own type so the core does not import NestJS. */
 export type ServiceModuleClass = abstract new (...args: never[]) => object;

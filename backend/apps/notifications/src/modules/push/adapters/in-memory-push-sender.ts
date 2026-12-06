@@ -1,6 +1,6 @@
 import type { PushTarget } from '@contracts/identity';
-import type { PushMessage } from '../domain/push-message.js';
-import { PushSender } from '../ports/push-sender.js';
+import type { PushMessage } from '../domain/push-message.ts';
+import { PushSender } from '../ports/push-sender.ts';
 
 /** A push sent in memory mode. */
 export interface SentPush {

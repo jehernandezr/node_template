@@ -1,7 +1,7 @@
-import { CacheInvalidArgumentError } from '../errors/cache-invalid-argument.error.js';
-import { CacheLookupResult } from '../cache-lookup-result.enum.js';
-import { CacheMetrics } from '../cache-metrics.js';
-import { RecordingMetricsPort } from './utils/recording-metrics-port.js';
+import { CacheInvalidArgumentError } from '../errors/cache-invalid-argument.error.ts';
+import { CacheLookupResult } from '../cache-lookup-result.enum.ts';
+import { CacheMetrics } from '../cache-metrics.ts';
+import { RecordingMetricsPort } from './utils/recording-metrics-port.ts';
 
 describe('CacheMetrics', () => {
   it('counts a coded error with its name, code and cache', () => {

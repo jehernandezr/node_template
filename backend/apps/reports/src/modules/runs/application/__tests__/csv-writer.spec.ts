@@ -1,4 +1,4 @@
-import { CsvWriter } from '../csv-writer.js';
+import { CsvWriter } from '../csv-writer.ts';
 
 describe('CsvWriter', () => {
   it('joins cells with commas and lines with CRLF', () => {

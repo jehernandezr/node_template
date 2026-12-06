@@ -15,12 +15,12 @@ import {
 import { MessagingModule } from '@platform/messaging/nest';
 import { RequestContextStore, TenantContext } from '@platform/observability';
 import { ShardRouter } from '@platform/sharding';
-import { PlacedTenantVerifier } from '../../messaging/placed-tenant-verifier.js';
-import { TenantDeliveryContext } from '../../messaging/tenant-delivery-context.js';
-import type { ServiceDefinition } from '../../service-definition.js';
-import { ConsumedQueueSelector } from './consumed-queue-selector.js';
-import type { RuntimeAdapters } from './platform-runtime-options.js';
-import { QueueConsumption } from './queue-consumption.enum.js';
+import { PlacedTenantVerifier } from '../../messaging/placed-tenant-verifier.ts';
+import { TenantDeliveryContext } from '../../messaging/tenant-delivery-context.ts';
+import type { ServiceDefinition } from '../../service-definition.ts';
+import { ConsumedQueueSelector } from './consumed-queue-selector.ts';
+import type { RuntimeAdapters } from './platform-runtime-options.ts';
+import { QueueConsumption } from './queue-consumption.enum.ts';
 
 /**
  * The messaging of a service: the outbox and its relay over the topology of its own and its peers' contracts, the SQS

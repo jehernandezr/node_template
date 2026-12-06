@@ -1,9 +1,9 @@
 import { HmacSigner, InternalApiSignerKind } from '@platform/internal-api';
 import { FixedClock } from '@platform/kernel/test-utils';
-import { SigV4Signer } from '../sigv4-signer.js';
-import { SigV4Service } from '../sigv4-service.enum.js';
-import { InternalRequestSignerSelector } from '../internal-request-signer-selector.js';
-import { StaticCredentialsProvider } from '../../__tests__/utils/index.js';
+import { SigV4Signer } from '../sigv4-signer.ts';
+import { SigV4Service } from '../sigv4-service.enum.ts';
+import { InternalRequestSignerSelector } from '../internal-request-signer-selector.ts';
+import { StaticCredentialsProvider } from '../../__tests__/utils/index.ts';
 
 describe('InternalRequestSignerSelector', () => {
   const dependencies = {

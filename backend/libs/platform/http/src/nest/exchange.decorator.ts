@@ -1,8 +1,8 @@
 import { createParamDecorator, type ExecutionContext } from '@nestjs/common';
-import type { HttpExchange } from '../http-exchange.js';
-import type { HttpResponseView } from '../http-response-view.js';
-import { ExpressHttpExchange } from './express-http-exchange.js';
-import type { PipelineRequest } from './pipeline-request.js';
+import type { HttpExchange } from '../http-exchange.ts';
+import type { HttpResponseView } from '../http-response-view.ts';
+import { ExpressHttpExchange } from './express-http-exchange.ts';
+import type { PipelineRequest } from './pipeline-request.ts';
 
 /** Builds the `HttpExchange` of the current request. */
 export class ExchangeFactory {

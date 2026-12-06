@@ -3,8 +3,8 @@ import {
   type ReportDownload,
   type ReportResult,
 } from '@contracts/reports';
-import type { ReportRunState } from '../domain/report-run.js';
-import { CsvWriter } from './csv-writer.js';
+import type { ReportRunState } from '../domain/report-run.ts';
+import { CsvWriter } from './csv-writer.ts';
 
 /** The download file of a ready run, in its format. Pure utility. */
 export class ReportFiles {

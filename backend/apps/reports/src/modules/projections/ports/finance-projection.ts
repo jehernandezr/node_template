@@ -6,8 +6,8 @@ import type {
 import type {
   DeliveryPoint,
   InvoicePoint,
-} from '../domain/projection-points.js';
-import type { BucketedRange } from '../domain/report-range.js';
+} from '../domain/projection-points.ts';
+import type { BucketedRange } from '../domain/report-range.ts';
 
 /** What is known about an invoice from its events; what an event does not carry does not erase what is already known. */
 export interface InvoiceProjectionChange {

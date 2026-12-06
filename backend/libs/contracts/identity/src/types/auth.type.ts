@@ -1,11 +1,11 @@
-import type { PlatformRole } from '../enums/access.enum.js';
+import type { PlatformRole } from '../enums/access.enum.ts';
 import type {
   AuthMethodReference,
   MfaFactor,
   SignInStatus,
   TokenAudience,
-} from '../enums/auth.enum.js';
-import type { DeviceSignatureFields } from './device.type.js';
+} from '../enums/auth.enum.ts';
+import type { DeviceSignatureFields } from './device.type.ts';
 
 /**
  * Email and password. `device` is the proof that the request comes from a registered device: its ES256

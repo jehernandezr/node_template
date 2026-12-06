@@ -5,8 +5,8 @@ import {
   type ReportParams,
   type ReportRow,
 } from '@contracts/reports';
-import { ProjectionsFacade } from '../../projections/index.js';
-import { ReportDefinition } from './report-definition.js';
+import { ProjectionsFacade } from '../../projections/index.ts';
+import { ReportDefinition } from './report-definition.ts';
 
 /** Tasks created and completed per period. */
 @Injectable()

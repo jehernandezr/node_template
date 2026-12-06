@@ -1,5 +1,5 @@
-import { DeployEnvironment } from '../enums/deploy-environment.enum.js';
-import { DeployedServiceEnvironment } from './utils/index.js';
+import { DeployEnvironment } from '../enums/deploy-environment.enum.ts';
+import { DeployedServiceEnvironment } from './utils/index.ts';
 
 describe('DeployedServiceEnvironment', () => {
   it('reads the environment variables of a service with the environment and service name the stack adds', () => {

@@ -1,4 +1,4 @@
-import { ConsoleOutput } from '../console-output.js';
+import { ConsoleOutput } from '../console-output.ts';
 
 /** Console that keeps each line it receives, by stream. */
 class RecordingConsole {

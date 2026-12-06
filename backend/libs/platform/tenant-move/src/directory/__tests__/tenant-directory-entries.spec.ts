@@ -10,11 +10,11 @@ import {
   InMemoryDirectoryStore,
   PlacementBuilder,
 } from '@platform/sharding/test-utils';
-import { TenantMoveErrorCode } from '../../errors/tenant-move-error-code.enum.js';
-import { TenantMoveTargets } from '../../targets/tenant-move-targets.js';
-import { TenantDataPresence } from '../tenant-data-presence.js';
-import { TenantDirectoryEntries } from '../tenant-directory-entries.js';
-import { TenantShardGroups } from '../tenant-shard-groups.js';
+import { TenantMoveErrorCode } from '../../errors/tenant-move-error-code.enum.ts';
+import { TenantMoveTargets } from '../../targets/tenant-move-targets.ts';
+import { TenantDataPresence } from '../tenant-data-presence.ts';
+import { TenantDirectoryEntries } from '../tenant-directory-entries.ts';
+import { TenantShardGroups } from '../tenant-shard-groups.ts';
 
 const TENANT = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a05';
 const NEIGHBOUR = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a06';

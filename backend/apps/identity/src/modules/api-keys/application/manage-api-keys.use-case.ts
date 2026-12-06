@@ -23,16 +23,16 @@ import {
   DurationMs,
 } from '@platform/kernel';
 import { MessageBus } from '@platform/messaging';
-import { IdentitySettings } from '../../../identity.settings.js';
-import { SecretGenerator } from '../../../shared/security/secret-generator.js';
-import { IdentityDefaults } from '../../../shared/constants/identity-defaults.constants.js';
-import { IdentityError } from '../../../shared/errors/identity.error.js';
-import { ApiKeyDirectory } from '../ports/api-key-directory.js';
-import { ApiKeyRepository } from '../ports/api-key.repository.js';
-import { ApiKeySecretHasher } from '../ports/api-key-secret-hasher.js';
-import { ApiKey } from '../domain/api-key.js';
-import { ApiKeyViews } from './api-key-views.js';
-import { GrantablePermissions } from './grantable-permissions.js';
+import { IdentitySettings } from '../../../identity.settings.ts';
+import { SecretGenerator } from '../../../shared/security/secret-generator.ts';
+import { IdentityDefaults } from '../../../shared/constants/identity-defaults.constants.ts';
+import { IdentityError } from '../../../shared/errors/identity.error.ts';
+import { ApiKeyDirectory } from '../ports/api-key-directory.ts';
+import { ApiKeyRepository } from '../ports/api-key.repository.ts';
+import { ApiKeySecretHasher } from '../ports/api-key-secret-hasher.ts';
+import { ApiKey } from '../domain/api-key.ts';
+import { ApiKeyViews } from './api-key-views.ts';
+import { GrantablePermissions } from './grantable-permissions.ts';
 
 /** Data of a new key: the account, the environment and its restrictions. */
 interface NewKey {

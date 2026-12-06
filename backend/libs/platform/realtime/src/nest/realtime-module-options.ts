@@ -1,7 +1,7 @@
 import type { Type } from '@nestjs/common';
 import type { AppConfig } from '@platform/config';
-import type { PresenceTracker } from '../presence/presence-tracker.js';
-import type { RealtimeStream } from '../stream/realtime-stream.js';
+import type { PresenceTracker } from '../presence/presence-tracker.ts';
+import type { RealtimeStream } from '../stream/realtime-stream.ts';
 
 export interface RealtimeModuleOptions {
   /** `GET` route of the SSE stream, for example `/v1/notifications/stream`. */

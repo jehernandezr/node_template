@@ -1,6 +1,6 @@
 import type { JobLease } from '@platform/kernel';
 import { FixedClock, FixedRandomSource } from '@platform/kernel/test-utils';
-import { InProcessJobLock } from '../in-process-job-lock.js';
+import { InProcessJobLock } from '../in-process-job-lock.ts';
 
 const TTL_MS = 1_000;
 

@@ -1,4 +1,4 @@
-import type { OutgoingEmail } from '../domain/outgoing-email.js';
+import type { OutgoingEmail } from '../domain/outgoing-email.ts';
 
 /** Provider that delivers the emails. */
 export abstract class EmailSender {

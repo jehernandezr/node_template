@@ -1,6 +1,6 @@
 import { join } from 'node:path';
-import type { FileSystem } from './file-system.js';
-import { TemplateRenderer } from './template-renderer.js';
+import type { FileSystem } from './file-system.ts';
+import { TemplateRenderer } from './template-renderer.ts';
 
 /** A template file: its path relative to the template folder and its text. */
 export interface TemplateFile {

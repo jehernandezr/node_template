@@ -1,9 +1,9 @@
 import { Module, type DynamicModule } from '@nestjs/common';
 import { ConfigModule } from '@platform/config/nest';
-import { FlagEvaluator } from '../flag-evaluator.js';
-import { FlagStore } from '../flag-store.js';
-import { FlagStoreSelector } from '../flag-store-selector.js';
-import { FlagsConfig, type FlagsSettings } from '../flags.config.js';
+import { FlagEvaluator } from '../flag-evaluator.ts';
+import { FlagStore } from '../flag-store.ts';
+import { FlagStoreSelector } from '../flag-store-selector.ts';
+import { FlagsConfig, type FlagsSettings } from '../flags.config.ts';
 
 /** `FlagStore` according to `FLAGS_STORE` and `FlagEvaluator`, global for the service. */
 @Module({})

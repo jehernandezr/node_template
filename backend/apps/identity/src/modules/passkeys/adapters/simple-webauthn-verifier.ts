@@ -8,13 +8,13 @@ import {
   type RegistrationResponseJSON,
 } from '@simplewebauthn/server';
 import { z } from 'zod';
-import { IdentitySettings } from '../../../identity.settings.js';
-import type { Passkey } from '../domain/passkey.js';
+import { IdentitySettings } from '../../../identity.settings.ts';
+import type { Passkey } from '../domain/passkey.ts';
 import {
   WebAuthnVerifier,
   type VerifiedAssertion,
   type VerifiedRegistration,
-} from '../ports/webauthn-verifier.js';
+} from '../ports/webauthn-verifier.ts';
 
 const CredentialSchema = z.looseObject({
   id: z.string().min(1).max(1024),

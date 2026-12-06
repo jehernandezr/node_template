@@ -1,5 +1,5 @@
 import { defineErrorCatalog, ErrorSpecs } from '@contracts/platform';
-import { ResilienceErrorCode } from './resilience-error-code.enum.js';
+import { ResilienceErrorCode } from './resilience-error-code.enum.ts';
 
 /** Catalog of the `@platform/resilience` codes. */
 export const resilienceErrorCatalog = defineErrorCatalog(ResilienceErrorCode, {

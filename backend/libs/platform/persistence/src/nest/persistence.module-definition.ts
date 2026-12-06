@@ -2,7 +2,7 @@ import {
   ConfigurableModuleBuilder,
   type ConfigurableModuleAsyncOptions,
 } from '@nestjs/common';
-import type { PersistenceModuleOptions } from '../model/persistence-module-options.js';
+import type { PersistenceModuleOptions } from '../model/persistence-module-options.ts';
 
 /** Options of `PersistenceModule.forRootAsync`, without the adapters. */
 export type PersistenceModuleAsyncOptions =

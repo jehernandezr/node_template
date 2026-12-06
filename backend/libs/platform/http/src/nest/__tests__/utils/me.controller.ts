@@ -1,15 +1,15 @@
 import type { Actor } from '@platform/auth';
 import { RequestContextStore } from '@platform/observability';
-import { CurrentActor } from '../../current-actor.decorator.js';
-import { Endpoint } from '../../endpoint.decorator.js';
-import { RateLimitTier } from '../../../rate-limit-tier.enum.js';
-import { Resource } from '../../resource.decorator.js';
+import { CurrentActor } from '../../current-actor.decorator.ts';
+import { Endpoint } from '../../endpoint.decorator.ts';
+import { RateLimitTier } from '../../../rate-limit-tier.enum.ts';
+import { Resource } from '../../resource.decorator.ts';
 import {
   DangerousRoute,
   GetMeRoute,
   ReadSecretRoute,
-} from './demo-contract.js';
-import { DemoResource } from './demo-resource.enum.js';
+} from './demo-contract.ts';
+import { DemoResource } from './demo-resource.enum.ts';
 
 /** Routes of the authenticated user. */
 @Resource(DemoResource.Me)

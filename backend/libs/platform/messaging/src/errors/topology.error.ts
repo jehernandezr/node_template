@@ -1,6 +1,6 @@
-import type { TopologyIssue } from '../topology/topology.js';
-import { MessagingError } from './messaging-error.js';
-import { MessagingErrorCode } from './messaging-error-code.enum.js';
+import type { TopologyIssue } from '../topology/topology.ts';
+import { MessagingError } from './messaging-error.ts';
+import { MessagingErrorCode } from './messaging-error-code.enum.ts';
 
 /** Thrown by `Topology.assertValid` with every error-level problem found. */
 export class TopologyError extends MessagingError {

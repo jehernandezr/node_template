@@ -4,8 +4,8 @@ import {
   HttpMethod,
   PlatformErrorCode,
 } from '@contracts/platform';
-import { IdentityRoute } from '../enums/identifiers.enum.js';
-import { JwksSchema } from '../schemas/jwks.schema.js';
+import { IdentityRoute } from '../enums/identifiers.enum.ts';
+import { JwksSchema } from '../schemas/jwks.schema.ts';
 
 /** `GET /v1/auth/jwks`: public keys to verify access tokens without calling identity. */
 export const GetJwksRoute = defineRoute({

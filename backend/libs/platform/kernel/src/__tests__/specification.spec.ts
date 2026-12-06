@@ -1,4 +1,4 @@
-import { Specification } from '../specification.js';
+import { Specification } from '../specification.ts';
 
 interface Invoice {
   readonly amountMinor: number;

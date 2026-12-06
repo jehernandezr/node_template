@@ -1,12 +1,12 @@
 import { AwsErrorTranslator, SesEmailClient } from '@platform/adapters-aws';
 import { FakeSesClient } from '@platform/adapters-aws/test-utils';
 import { ConfigValidationError } from '@platform/config';
-import { EmailSenderKind } from '../../../../shared/enums/email-sender-kind.enum.js';
-import { RecordingSmtpEmailSenderFactory } from '../../__tests__/utils/index.js';
-import { EmailSenderSelector } from '../email-sender-selector.js';
-import { InMemoryEmailSender } from '../in-memory-email-sender.js';
-import { SesEmailSender } from '../ses-email-sender.js';
-import { SmtpEmailSender } from '../smtp-email-sender.js';
+import { EmailSenderKind } from '../../../../shared/enums/email-sender-kind.enum.ts';
+import { RecordingSmtpEmailSenderFactory } from '../../__tests__/utils/index.ts';
+import { EmailSenderSelector } from '../email-sender-selector.ts';
+import { InMemoryEmailSender } from '../in-memory-email-sender.ts';
+import { SesEmailSender } from '../ses-email-sender.ts';
+import { SmtpEmailSender } from '../smtp-email-sender.ts';
 
 class SelectionFixture {
   readonly smtp = new RecordingSmtpEmailSenderFactory();

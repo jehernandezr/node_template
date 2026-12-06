@@ -1,4 +1,4 @@
-import type { IsolationLevel } from './isolation-level.js';
+import type { IsolationLevel } from './isolation-level.ts';
 
 /** Options of `TransactionManager.runInTransaction`. */
 export interface TransactionOptions {

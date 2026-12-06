@@ -1,1 +1,1 @@
-export { runUsageCounterStoreContract } from './usage-counter-store-contract.js';
+export { runUsageCounterStoreContract } from './usage-counter-store-contract.ts';

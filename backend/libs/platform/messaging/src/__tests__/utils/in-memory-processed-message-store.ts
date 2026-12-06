@@ -16,7 +16,7 @@ import {
 import {
   ProcessedMessageStore,
   type ProcessedMessage,
-} from '../../dispatch/processed-message-store.js';
+} from '../../dispatch/processed-message-store.ts';
 
 type StoredClaim =
   | {

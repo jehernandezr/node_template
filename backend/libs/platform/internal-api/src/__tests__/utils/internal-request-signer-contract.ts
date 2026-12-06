@@ -1,7 +1,7 @@
 import type { FixedClock } from '@platform/kernel/test-utils';
-import type { SignableRequest } from '../../auth/signable-request.js';
-import type { InternalRequestSigner } from '../../signing/internal-request-signer.js';
-import { InternalHeader } from '../../transport/internal-header.enum.js';
+import type { SignableRequest } from '../../auth/signable-request.ts';
+import type { InternalRequestSigner } from '../../signing/internal-request-signer.ts';
+import { InternalHeader } from '../../transport/internal-header.enum.ts';
 
 /** Signer under test and the clock that controls its instants. */
 export interface SignerContractSubject {

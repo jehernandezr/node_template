@@ -1,10 +1,10 @@
 import { ConfigurableModuleBuilder } from '@nestjs/common';
-import { BLOOM_OPTIONS } from './bloom-tokens.js';
-import { BloomProviders } from './bloom.providers.js';
+import { BLOOM_OPTIONS } from './bloom-tokens.ts';
+import { BloomProviders } from './bloom.providers.ts';
 import type {
   BloomModuleExtras,
   BloomModuleOptions,
-} from './bloom-module-options.js';
+} from './bloom-module-options.ts';
 
 export const { ConfigurableModuleClass: BloomConfigurableModule } =
   new ConfigurableModuleBuilder<BloomModuleOptions>({

@@ -4,9 +4,9 @@ import {
   type CallOutcome as Outcome,
   type RetryAfterParser,
 } from '@platform/primitives';
-import { InternalApiErrorCode } from '../errors/internal-api-error-code.enum.js';
-import { InternalApiReason } from '../contract/internal-api-reason.enum.js';
-import { InternalHeader } from './internal-header.enum.js';
+import { InternalApiErrorCode } from '../errors/internal-api-error-code.enum.ts';
+import { InternalApiReason } from '../contract/internal-api-reason.enum.ts';
+import { InternalHeader } from './internal-header.enum.ts';
 
 /** Converts the HTTP response of an internal call into a `CallOutcome`. */
 export class HttpOutcomeReader {

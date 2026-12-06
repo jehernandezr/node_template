@@ -1,18 +1,18 @@
 import type { CallDefinition } from '@contracts/platform';
 import { validateContract } from '@contracts/platform';
 import { CallOutcome, Deadline } from '@platform/primitives';
-import type { ContractRegistry } from '../contract/contract-registry.js';
-import { IdempotencyKeyPolicy } from '../contract/idempotency-key-policy.js';
-import { InputViolation } from '../contract/input-violation.js';
-import { InternalApiReason } from '../contract/internal-api-reason.enum.js';
-import { CallTenant } from '../contract/call-tenant.js';
-import type { CallInputOf, CallOutputOf } from '../contract/call-io.type.js';
-import type { CallDescriptor } from '../contract/call-descriptor.js';
-import { InternalApiError } from '../errors/internal-api-error.js';
-import { InternalApiErrorCode } from '../errors/internal-api-error-code.enum.js';
-import { CallAttempt } from './call-attempt.js';
-import type { CallOptions } from './call-options.js';
-import type { InternalClientCollaborators } from './internal-client-collaborators.js';
+import type { ContractRegistry } from '../contract/contract-registry.ts';
+import { IdempotencyKeyPolicy } from '../contract/idempotency-key-policy.ts';
+import { InputViolation } from '../contract/input-violation.ts';
+import { InternalApiReason } from '../contract/internal-api-reason.enum.ts';
+import { CallTenant } from '../contract/call-tenant.ts';
+import type { CallInputOf, CallOutputOf } from '../contract/call-io.type.ts';
+import type { CallDescriptor } from '../contract/call-descriptor.ts';
+import { InternalApiError } from '../errors/internal-api-error.ts';
+import { InternalApiErrorCode } from '../errors/internal-api-error-code.enum.ts';
+import { CallAttempt } from './call-attempt.ts';
+import type { CallOptions } from './call-options.ts';
+import type { InternalClientCollaborators } from './internal-client-collaborators.ts';
 
 /**
  * Typed client for internal calls. It validates before sending and leaves

@@ -2,13 +2,13 @@ import type { Clock } from '@platform/kernel';
 import { SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { SilentLogger } from '@platform/messaging/test-utils';
 import { TenantTestContext } from '@platform/persistence/test-utils';
-import { ChargeInvoiceUseCase } from '../../modules/payments/application/charge-invoice.use-case.js';
-import { LocalPaymentsFacade } from '../../modules/payments/application/local-payments.facade.js';
-import { RecordPaymentResultUseCase } from '../../modules/payments/application/record-payment-result.use-case.js';
-import type { PaymentProvider } from '../../modules/payments/ports/payment-provider.js';
-import { NonePaymentProvider } from '../../modules/payments/adapters/none-payment-provider.js';
-import { ApprovingPaymentProvider } from './approving-payment-provider.js';
-import { InMemoryPaymentAttempts } from './in-memory-payment-attempts.js';
+import { ChargeInvoiceUseCase } from '../../modules/payments/application/charge-invoice.use-case.ts';
+import { LocalPaymentsFacade } from '../../modules/payments/application/local-payments.facade.ts';
+import { RecordPaymentResultUseCase } from '../../modules/payments/application/record-payment-result.use-case.ts';
+import type { PaymentProvider } from '../../modules/payments/ports/payment-provider.ts';
+import { NonePaymentProvider } from '../../modules/payments/adapters/none-payment-provider.ts';
+import { ApprovingPaymentProvider } from './approving-payment-provider.ts';
+import { InMemoryPaymentAttempts } from './in-memory-payment-attempts.ts';
 
 /** The payments module over an approving provider and attempts kept in memory, as the other modules see it. */
 export class PaymentsHarness {

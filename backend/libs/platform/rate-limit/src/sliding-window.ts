@@ -1,7 +1,7 @@
-import type { RateLimitResult } from './rate-limit-result.js';
-import type { RateLimitRule } from './rate-limit-rule.js';
-import type { WindowCounts } from './window-counts.js';
-import type { WindowPosition } from './window-position.js';
+import type { RateLimitResult } from './rate-limit-result.ts';
+import type { RateLimitRule } from './rate-limit-rule.ts';
+import type { WindowCounts } from './window-counts.ts';
+import type { WindowPosition } from './window-position.ts';
 
 /**
  * Sliding window arithmetic. Everything is static and stateless.

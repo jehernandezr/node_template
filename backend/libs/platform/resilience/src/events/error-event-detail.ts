@@ -1,5 +1,5 @@
 import { ErrorDescriptor } from '@platform/kernel';
-import type { ResilienceEventDetail } from './resilience-event.js';
+import type { ResilienceEventDetail } from './resilience-event.ts';
 
 /** Extracts from the error only the fields that are safe to log. */
 export class ErrorEventDetail {

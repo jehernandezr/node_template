@@ -1,8 +1,8 @@
-import { ConfigFlagStore } from './config-flag-store.js';
-import type { FlagStore } from './flag-store.js';
-import { FlagStoreKind } from './flag-store-kind.enum.js';
-import type { FlagsSettings } from './flags.config.js';
-import { InMemoryFlagStore } from './in-memory-flag-store.js';
+import { ConfigFlagStore } from './config-flag-store.ts';
+import type { FlagStore } from './flag-store.ts';
+import { FlagStoreKind } from './flag-store-kind.enum.ts';
+import type { FlagsSettings } from './flags.config.ts';
+import { InMemoryFlagStore } from './in-memory-flag-store.ts';
 
 /** Builds the `FlagStore` requested by `FLAGS_STORE`, seeded with the rules from `FEATURE_FLAGS`. */
 export class FlagStoreSelector {

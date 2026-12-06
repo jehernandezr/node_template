@@ -1,9 +1,9 @@
 import { defineEvent } from '@contracts/platform';
-import { IdentityEvent } from '../enums/identifiers.enum.js';
+import { IdentityEvent } from '../enums/identifiers.enum.ts';
 import {
   SessionRevokedPayloadSchema,
   TokensRevokedPayloadSchema,
-} from '../schemas/session.schema.js';
+} from '../schemas/session.schema.ts';
 
 export const SessionRevokedEvent = defineEvent({
   type: IdentityEvent.SessionRevoked,

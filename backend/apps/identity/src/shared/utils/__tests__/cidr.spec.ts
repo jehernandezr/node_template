@@ -1,4 +1,4 @@
-import { isIpInAnyCidr, isIpInCidr } from '../cidr.js';
+import { isIpInAnyCidr, isIpInCidr } from '../cidr.ts';
 
 describe('CIDR matching', () => {
   it('matches IPv4 addresses inside the block', () => {

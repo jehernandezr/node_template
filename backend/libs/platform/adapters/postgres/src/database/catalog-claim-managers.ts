@@ -1,7 +1,7 @@
 import { ManagerIntent } from '@platform/persistence';
 import type { EntityManager } from 'typeorm';
-import type { ClaimRecordManagers } from '../model/claim-record-managers.js';
-import type { CatalogEntityManagers } from './catalog-entity-managers.js';
+import type { ClaimRecordManagers } from '../model/claim-record-managers.ts';
+import type { CatalogEntityManagers } from './catalog-entity-managers.ts';
 
 /**
  * Moves a claims table to the global catalog. Used by every service: the shard of

@@ -3,7 +3,7 @@ import {
   ledgerContract,
   reportsContract,
   tasksContract,
-} from './test-contracts.js';
+} from './test-contracts.ts';
 
 /** Test topology, built with the contracts in `test-contracts.ts`. */
 export class TestTopology {

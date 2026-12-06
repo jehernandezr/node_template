@@ -6,20 +6,20 @@ import {
 import { AccessKind, type RouteDefinition } from '@contracts/platform';
 import { ActorGuards, type Actor } from '@platform/auth';
 import { Clock } from '@platform/kernel';
-import { ApiVersionPolicy } from '../api-version.policy.js';
-import type { EndpointCall } from '../endpoint-call.js';
-import { AuthMethod } from '../auth-method.enum.js';
-import { DeprecationHeaders } from '../deprecation-headers.js';
-import { EndpointAuthorizer } from '../endpoint-authorizer.js';
-import type { EndpointOptions, ResourceOptions } from '../endpoint-options.js';
-import { HttpHeader } from '../http-header.enum.js';
-import { HttpProblemError } from '../http-problem.error.js';
-import { RateLimitGate } from '../rate-limit-gate.js';
-import { RateLimitTier } from '../rate-limit-tier.enum.js';
-import { RequestAuthenticator } from '../request-authenticator.js';
-import { HttpEndpointReader } from './http-endpoint.reader.js';
-import { HttpRequestKey } from './http-metadata-key.enum.js';
-import type { PipelineRequest } from './pipeline-request.js';
+import { ApiVersionPolicy } from '../api-version.policy.ts';
+import type { EndpointCall } from '../endpoint-call.ts';
+import { AuthMethod } from '../auth-method.enum.ts';
+import { DeprecationHeaders } from '../deprecation-headers.ts';
+import { EndpointAuthorizer } from '../endpoint-authorizer.ts';
+import type { EndpointOptions, ResourceOptions } from '../endpoint-options.ts';
+import { HttpHeader } from '../http-header.enum.ts';
+import { HttpProblemError } from '../http-problem.error.ts';
+import { RateLimitGate } from '../rate-limit-gate.ts';
+import { RateLimitTier } from '../rate-limit-tier.enum.ts';
+import { RequestAuthenticator } from '../request-authenticator.ts';
+import { HttpEndpointReader } from './http-endpoint.reader.ts';
+import { HttpRequestKey } from './http-metadata-key.enum.ts';
+import type { PipelineRequest } from './pipeline-request.ts';
 
 /**
  * Authenticates, applies the tenant, the rate limit and access, checks the sunset and the API

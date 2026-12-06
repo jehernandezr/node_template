@@ -9,13 +9,13 @@ import { DiscoveryModule } from '@nestjs/core';
 import { ConfigModule } from '@platform/config/nest';
 import { ServiceConfig } from '@platform/config';
 import { RequestContextMiddleware } from '@platform/observability/nest';
-import { HttpConfig } from '../http.config.js';
-import type { HttpModuleOptions } from './http-module-options.js';
-import { HttpProviders } from './http.providers.js';
-import { HTTP_OPTIONS } from './http.tokens.js';
-import { JsonBodyPolicyMiddleware } from './json-body-policy.middleware.js';
-import { OriginPolicyMiddleware } from './origin-policy.middleware.js';
-import { SecurityHeadersMiddleware } from './security-headers.middleware.js';
+import { HttpConfig } from '../http.config.ts';
+import type { HttpModuleOptions } from './http-module-options.ts';
+import { HttpProviders } from './http.providers.ts';
+import { HTTP_OPTIONS } from './http.tokens.ts';
+import { JsonBodyPolicyMiddleware } from './json-body-policy.middleware.ts';
+import { OriginPolicyMiddleware } from './origin-policy.middleware.ts';
+import { SecurityHeadersMiddleware } from './security-headers.middleware.ts';
 
 /**
  * HTTP entry of a service on NestJS: middlewares, guard, interceptors, pipe and filter

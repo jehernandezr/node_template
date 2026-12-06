@@ -1,6 +1,6 @@
 import type { Abstract, Type } from '@nestjs/common';
-import type { ValkeyAuthTokenProvider } from '../valkey-auth-token-provider.js';
-import type { ValkeyRuntimeOptions } from '../valkey-runtime-options.js';
+import type { ValkeyAuthTokenProvider } from '../valkey-auth-token-provider.ts';
+import type { ValkeyRuntimeOptions } from '../valkey-runtime-options.ts';
 
 /** Options of `ValkeyModule`: what comes from the runtime and not from the environment. */
 export type ValkeyModuleOptions = ValkeyRuntimeOptions;

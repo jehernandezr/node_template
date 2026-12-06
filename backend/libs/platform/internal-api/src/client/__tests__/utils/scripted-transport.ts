@@ -1,6 +1,6 @@
 import type { CallOutcome } from '@platform/primitives';
-import type { CallMeta } from '../../../transport/call-meta.js';
-import { Transport } from '../../../transport/transport.js';
+import type { CallMeta } from '../../../transport/call-meta.ts';
+import { Transport } from '../../../transport/transport.ts';
 
 /** Script step: produces the result of an attempt from its metadata. */
 type ScriptedStep = (meta: CallMeta) => Promise<CallOutcome<unknown>>;

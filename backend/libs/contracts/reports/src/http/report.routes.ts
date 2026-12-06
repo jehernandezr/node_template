@@ -9,7 +9,7 @@ import {
   Permission,
   SessionGuardErrors,
 } from '@contracts/identity';
-import { ReportsErrorCode, ReportsRoute } from '../enums/identifiers.enum.js';
+import { ReportsErrorCode, ReportsRoute } from '../enums/identifiers.enum.ts';
 import {
   CreateReportRunRequestSchema,
   DownloadReportRunRequestSchema,
@@ -20,7 +20,7 @@ import {
   ReportRunCreatedSchema,
   ReportRunDetailSchema,
   ReportRunPageSchema,
-} from '../schemas/report.schema.js';
+} from '../schemas/report.schema.ts';
 
 const guard = [...SessionGuardErrors, PlatformErrorCode.AccessFlagDisabled];
 

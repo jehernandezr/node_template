@@ -1,6 +1,6 @@
 import { FixedClock } from '@platform/kernel/test-utils';
-import { InvalidArgumentError } from '../../errors/invalid-argument.error.js';
-import { RetryAfterParser } from '../retry-after-parser.js';
+import { InvalidArgumentError } from '../../errors/invalid-argument.error.ts';
+import { RetryAfterParser } from '../retry-after-parser.ts';
 
 describe('RetryAfterParser', () => {
   const clock = new FixedClock(new Date('2025-01-01T00:00:00.000Z'));

@@ -1,6 +1,6 @@
 import type { QueryRunner } from 'typeorm';
-import { platformSagaShardMigrations } from '../../platform-saga-shard-entities.js';
-import { AddSagaStepCallId1795000000003 } from '../1795000000003-add-saga-step-call-id.migration.js';
+import { platformSagaShardMigrations } from '../../platform-saga-shard-entities.ts';
+import { AddSagaStepCallId1795000000003 } from '../1795000000003-add-saga-step-call-id.migration.ts';
 
 /** Records the statements a migration sends. */
 class RecordingRunner {

@@ -1,6 +1,6 @@
-import { LogField } from './log-field.enum.js';
-import { LogSink } from './log-sink.js';
-import type { LogRecord } from './log-record.js';
+import { LogField } from './log-field.enum.ts';
+import { LogSink } from './log-sink.ts';
+import type { LogRecord } from './log-record.ts';
 
 /**
  * One JSON line per log. It is the destination when telemetry is off

@@ -1,5 +1,5 @@
-import { ConfigRegistry } from '../config-registry.js';
-import { ConfigSection } from '../config-section.js';
+import { ConfigRegistry } from '../config-registry.ts';
+import { ConfigSection } from '../config-section.ts';
 import { z } from 'zod';
 
 const COUNTS = new ConfigSection('counts', z.object({ LIMIT: z.number() }));

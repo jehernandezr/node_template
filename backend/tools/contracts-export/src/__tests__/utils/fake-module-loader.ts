@@ -1,4 +1,4 @@
-import { ModuleLoader } from '../../module-loader.js';
+import { ModuleLoader } from '../../module-loader.ts';
 
 /** Loader that returns modules prepared by the test, indexed by path. */
 export class FakeModuleLoader extends ModuleLoader {

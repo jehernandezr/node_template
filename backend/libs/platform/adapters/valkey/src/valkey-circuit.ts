@@ -6,9 +6,9 @@ import {
   CircuitState,
   ConsecutiveCircuitBreaker,
 } from '@platform/resilience';
-import type { ValkeyCircuitListener } from './valkey-circuit-listener.js';
-import type { ValkeyCircuitOptions } from './valkey-circuit-options.js';
-import { ValkeyUnavailableError } from './valkey-unavailable.error.js';
+import type { ValkeyCircuitListener } from './valkey-circuit-listener.ts';
+import type { ValkeyCircuitOptions } from './valkey-circuit-options.ts';
+import { ValkeyUnavailableError } from './valkey-unavailable.error.ts';
 
 /**
  * Bounds every Valkey command with a deadline and a circuit breaker shared by all the adapters of a client, so an

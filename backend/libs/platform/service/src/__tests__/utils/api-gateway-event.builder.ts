@@ -1,4 +1,4 @@
-import type { ApiGatewayHttpEvent } from '../../lambda/api-gateway-http-event.js';
+import type { ApiGatewayHttpEvent } from '../../lambda/api-gateway-http-event.ts';
 
 /** Builds an API Gateway event with payload format 2.0; each `with*` changes a field. */
 export class ApiGatewayEventBuilder {

@@ -1,8 +1,8 @@
-import { Id } from '../ids/id.js';
-import * as kernel from '../index.js';
-import { FixedClock } from './utils/fixed-clock.js';
-import * as testing from './utils/index.js';
-import { SequentialIdGenerator } from './utils/sequential-id-generator.js';
+import { Id } from '../ids/id.ts';
+import * as kernel from '../index.ts';
+import { FixedClock } from './utils/fixed-clock.ts';
+import * as testing from './utils/index.ts';
+import { SequentialIdGenerator } from './utils/sequential-id-generator.ts';
 
 describe('testing entry point', () => {
   it('exports the helpers only from @platform/kernel/test-utils', () => {

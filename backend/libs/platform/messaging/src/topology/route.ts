@@ -1,9 +1,9 @@
 import type {
   CommandDefinition,
   EventDefinition,
-} from '../contracts/message-contract.js';
-import { CommandRouteBuilder } from './command-route-builder.js';
-import { EventRouteBuilder } from './event-route-builder.js';
+} from '../contracts/message-contract.ts';
+import { CommandRouteBuilder } from './command-route-builder.ts';
+import { EventRouteBuilder } from './event-route-builder.ts';
 
 /**
  * Builds routes inside the library. Services get theirs from the

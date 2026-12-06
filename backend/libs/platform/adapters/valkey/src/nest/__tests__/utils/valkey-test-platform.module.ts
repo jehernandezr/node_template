@@ -1,8 +1,8 @@
 import { Global, Module, type DynamicModule } from '@nestjs/common';
 import { ConfigModule } from '@platform/config/nest';
 import { HealthRegistry, LoggerPort } from '@platform/observability';
-import type { RecordingLogger } from '../../../__tests__/utils/recording-logger.js';
-import { StaticTokenProvider } from '../../../__tests__/utils/static-token-provider.js';
+import type { RecordingLogger } from '../../../__tests__/utils/recording-logger.ts';
+import { StaticTokenProvider } from '../../../__tests__/utils/static-token-provider.ts';
 
 /**
  * What a real application provides around the adapter: configuration,

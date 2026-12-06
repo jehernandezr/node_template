@@ -6,8 +6,8 @@ import {
   RetryPolicy,
   TimerScheduler,
 } from '@platform/primitives';
-import { SendEmailUseCase } from '../application/send-email.use-case.js';
-import { LedgerRetryWait } from '../ports/ledger-retry-wait.js';
+import { SendEmailUseCase } from '../application/send-email.use-case.ts';
+import { LedgerRetryWait } from '../ports/ledger-retry-wait.ts';
 
 /** Exponential wait with equal jitter between ledger tries: half a second to the first retry, one to the second. */
 @Injectable()

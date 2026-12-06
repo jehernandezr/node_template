@@ -1,4 +1,4 @@
-import type { SecretInitialization } from '../secrets/secret-initialization.enum.js';
+import type { SecretInitialization } from '../secrets/secret-initialization.enum.ts';
 
 /** Writes the first value of a secret that was created empty, and never replaces a value it already has. */
 export abstract class SecretInitializer {

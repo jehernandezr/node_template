@@ -1,8 +1,8 @@
 import { platformShardMigrations } from '@platform/adapters-postgres';
 import { ContainerRuntime } from '@platform/kernel/test-utils';
 import { TenantMoveRehearsal } from '@platform/tenant-move/test-utils';
-import { taskModuleShardMigrations as tasksShardMigrations } from '../migrations/index.js';
-import { TasksTenantMoveManifest } from '../tasks-tenant-move.manifest.js';
+import { taskModuleShardMigrations as tasksShardMigrations } from '../migrations/index.ts';
+import { TasksTenantMoveManifest } from '../tasks-tenant-move.manifest.ts';
 
 const runtime = new ContainerRuntime(process.env);
 

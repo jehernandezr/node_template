@@ -19,7 +19,7 @@ import {
   HttpMethod,
   type RouteDefinition,
 } from '@contracts/platform';
-import { EndpointAuthorizer } from '../endpoint-authorizer.js';
+import { EndpointAuthorizer } from '../endpoint-authorizer.ts';
 
 class CountingResolver extends AccessResolver {
   calls = 0;

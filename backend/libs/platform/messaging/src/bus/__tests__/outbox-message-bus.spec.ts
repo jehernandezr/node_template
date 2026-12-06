@@ -14,19 +14,19 @@ import {
   EnvelopeBuilder,
   InMemoryOutboxStore,
   InMemoryTransactionManager,
-} from '../../__tests__/utils/index.js';
+} from '../../__tests__/utils/index.ts';
 import type {
   OutboundTarget,
   PublishOutboxOptions,
-} from '../../outbox/outbox.js';
-import { OutboxStatus } from '../../outbox/outbox.js';
-import { OutboxRelay } from '../../outbox/outbox-relay.js';
-import { topologyFromContracts } from '../../topology/contract-topology.js';
-import { TargetKind } from '../../topology/target-kind.enum.js';
-import { OutboxMessageBus } from '../outbox-message-bus.js';
-import { MessagingErrorCode } from '../../errors/messaging-error-code.enum.js';
-import { type EnvelopePublisher } from '../../outbox/envelope-publisher.js';
-import { CommitCounter } from './utils/commit-counter.js';
+} from '../../outbox/outbox.ts';
+import { OutboxStatus } from '../../outbox/outbox.ts';
+import { OutboxRelay } from '../../outbox/outbox-relay.ts';
+import { topologyFromContracts } from '../../topology/contract-topology.ts';
+import { TargetKind } from '../../topology/target-kind.enum.ts';
+import { OutboxMessageBus } from '../outbox-message-bus.ts';
+import { MessagingErrorCode } from '../../errors/messaging-error-code.enum.ts';
+import { type EnvelopePublisher } from '../../outbox/envelope-publisher.ts';
+import { CommitCounter } from './utils/commit-counter.ts';
 
 const OrderPlaced = defineEvent({
   type: 'orders.order.placed.v1',

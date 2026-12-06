@@ -1,7 +1,7 @@
 import { ConfigSection, envJson } from '@platform/config';
 import { z } from 'zod';
-import type { FlagRule } from './flag-rule.js';
-import { FlagStoreKind } from './flag-store-kind.enum.js';
+import type { FlagRule } from './flag-rule.ts';
+import { FlagStoreKind } from './flag-store-kind.enum.ts';
 
 const MAX_PERCENT = 100;
 

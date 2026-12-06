@@ -1,6 +1,6 @@
-import { TenantMoveErrorCode } from '../../errors/tenant-move-error-code.enum.js';
-import { TenantMoveTargets } from '../../targets/tenant-move-targets.js';
-import { TenantShardGroups } from '../tenant-shard-groups.js';
+import { TenantMoveErrorCode } from '../../errors/tenant-move-error-code.enum.ts';
+import { TenantMoveTargets } from '../../targets/tenant-move-targets.ts';
+import { TenantShardGroups } from '../tenant-shard-groups.ts';
 
 const groups = new TenantShardGroups(
   'tasks',

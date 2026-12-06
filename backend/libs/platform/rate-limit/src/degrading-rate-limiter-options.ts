@@ -1,6 +1,6 @@
-import type { RateLimitDegradationReporter } from './rate-limit-degradation-reporter.js';
-import type { RateLimitDegradedListener } from './rate-limit-degraded-listener.js';
-import type { RateLimiter } from './rate-limiter.js';
+import type { RateLimitDegradationReporter } from './rate-limit-degradation-reporter.ts';
+import type { RateLimitDegradedListener } from './rate-limit-degraded-listener.ts';
+import type { RateLimiter } from './rate-limiter.ts';
 
 /** Options of {@link DegradingRateLimiter}. */
 export interface DegradingRateLimiterOptions {

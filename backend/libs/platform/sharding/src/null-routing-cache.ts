@@ -1,4 +1,4 @@
-import { RoutingCache } from './ports/routing-cache.js';
+import { RoutingCache } from './ports/routing-cache.ts';
 
 /**
  * Shared cache that stores nothing: every read is a miss and no

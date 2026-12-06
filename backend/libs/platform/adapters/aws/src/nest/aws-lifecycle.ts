@@ -1,8 +1,8 @@
 import { Inject, Injectable, type OnModuleDestroy } from '@nestjs/common';
 import type { SNSClient } from '@aws-sdk/client-sns';
 import type { SQSClient } from '@aws-sdk/client-sqs';
-import { SesEmailClient } from '../ses/ses-email-client.js';
-import { SNS_CLIENT, SQS_CLIENT } from './aws.tokens.js';
+import { SesEmailClient } from '../ses/ses-email-client.ts';
+import { SNS_CLIENT, SQS_CLIENT } from './aws.tokens.ts';
 
 /**
  * Closes the SDK clients on shutdown. Queue consumption lives in

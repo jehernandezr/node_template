@@ -6,11 +6,11 @@ import type {
   ServiceAccountStatus,
 } from '@contracts/identity';
 import { RepositoryKit, TenantIsolatedRepository } from '@platform/persistence';
-import { ApiKeyRepository } from '../ports/api-key.repository.js';
-import { ApiKey } from '../domain/api-key.js';
-import type { ServiceAccount } from '../domain/service-account.js';
-import { ApiKeyEntity } from './entities/api-key.entity.js';
-import { ServiceAccountEntity } from './entities/service-account.entity.js';
+import { ApiKeyRepository } from '../ports/api-key.repository.ts';
+import { ApiKey } from '../domain/api-key.ts';
+import type { ServiceAccount } from '../domain/service-account.ts';
+import { ApiKeyEntity } from './entities/api-key.entity.ts';
+import { ServiceAccountEntity } from './entities/service-account.entity.ts';
 
 /** `ApiKeyRepository` over `service_accounts` and `api_keys` of the tenant shard. */
 @Injectable()

@@ -1,10 +1,10 @@
 import type { ConfigEnv } from '@platform/config';
 import { TestDatabaseServer } from '@platform/persistence/test-utils';
 import type { MigrationClass } from '@platform/persistence';
-import type { PostgresConnection } from './postgres-connection.js';
-import type { ProbeDatabase } from './probe-database.js';
-import { ServiceDatabases } from './service-databases.js';
-import type { ServicePostgresServer } from './service-postgres-server.js';
+import type { PostgresConnection } from './postgres-connection.ts';
+import type { ProbeDatabase } from './probe-database.ts';
+import { ServiceDatabases } from './service-databases.ts';
+import type { ServicePostgresServer } from './service-postgres-server.ts';
 
 /**
  * The catalog and the two shards of a service on the shared test server, owned by the service's own role without

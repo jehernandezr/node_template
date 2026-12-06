@@ -2,10 +2,10 @@ import { SystemClock } from '@platform/kernel';
 import { FixedClock } from '@platform/kernel/test-utils';
 import { Deadline, PrimitivesErrorCode } from '@platform/primitives';
 import { CircuitOpenError } from '@platform/resilience';
-import { CacheAside } from '../cache-aside.js';
-import { CacheErrorCode } from '../errors/cache-error-code.enum.js';
-import { AsideHarness } from './utils/aside-harness.js';
-import { CountingLoader } from './utils/counting-loader.js';
+import { CacheAside } from '../cache-aside.ts';
+import { CacheErrorCode } from '../errors/cache-error-code.enum.ts';
+import { AsideHarness } from './utils/aside-harness.ts';
+import { CountingLoader } from './utils/counting-loader.ts';
 
 const ORDERS = ['t1', 'orders'];
 const PARAMS = { page: 1 };

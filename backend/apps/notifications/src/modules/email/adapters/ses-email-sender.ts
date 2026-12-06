@@ -1,6 +1,6 @@
 import type { SesEmailClient } from '@platform/adapters-aws';
-import { EmailSender } from '../ports/email-sender.js';
-import type { OutgoingEmail } from '../domain/outgoing-email.js';
+import { EmailSender } from '../ports/email-sender.ts';
+import type { OutgoingEmail } from '../domain/outgoing-email.ts';
 
 /** Email through SES on AWS. The client belongs to `AwsModule`, which closes it on shutdown. */
 export class SesEmailSender extends EmailSender {

@@ -1,4 +1,4 @@
-import type { MessageDefinition } from '../contracts/message-contract.js';
+import type { MessageDefinition } from '../contracts/message-contract.ts';
 
 /** Metadata that `@Subscribe` leaves on a method and that `MessagingExplorer` reads. */
 export class SubscribeMetadata {

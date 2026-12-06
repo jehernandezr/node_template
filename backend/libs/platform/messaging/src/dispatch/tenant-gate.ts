@@ -1,8 +1,8 @@
-import type { MessageEnvelope } from '../envelope/message-envelope.js';
-import { MessagingError } from '../errors/messaging-error.js';
-import { MessagingErrorCode } from '../errors/messaging-error-code.enum.js';
-import type { DispatchOptions } from './dispatch-options.js';
-import type { TenantVerifier } from './tenant-verifier.js';
+import type { MessageEnvelope } from '../envelope/message-envelope.ts';
+import { MessagingError } from '../errors/messaging-error.ts';
+import { MessagingErrorCode } from '../errors/messaging-error-code.enum.ts';
+import type { DispatchOptions } from './dispatch-options.ts';
+import type { TenantVerifier } from './tenant-verifier.ts';
 
 /** Checks the envelope tenant against the expected one and against the verifier. */
 export class TenantGate {

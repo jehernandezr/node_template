@@ -1,7 +1,7 @@
 import { InvalidParametersError } from '@platform/bloom';
 import { SequentialIdGenerator } from '@platform/kernel/test-utils';
-import { BloomKeys } from '../bloom-keys.js';
-import { ValkeyKeyspace } from '../valkey-keyspace.js';
+import { BloomKeys } from '../bloom-keys.ts';
+import { ValkeyKeyspace } from '../valkey-keyspace.ts';
 
 const keyspace = new ValkeyKeyspace('svc');
 

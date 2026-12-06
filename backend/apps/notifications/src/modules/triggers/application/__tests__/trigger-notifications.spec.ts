@@ -3,10 +3,10 @@ import { ReportRunStatus, ReportType } from '@contracts/reports';
 import { NotificationType, TemplateParameter } from '@contracts/notifications';
 import { TaskField, TaskStatus } from '@contracts/tasks';
 import type { UserRef } from '@contracts/platform';
-import { DispatchFacade, type NotifyInput } from '../../../dispatch/index.js';
-import { StaticRecipients } from '../../../dispatch/__tests__/utils/index.js';
-import { TenantMembers } from '../../ports/tenant-members.js';
-import { TriggerNotificationsUseCase } from '../trigger-notifications.use-case.js';
+import { DispatchFacade, type NotifyInput } from '../../../dispatch/index.ts';
+import { StaticRecipients } from '../../../dispatch/__tests__/utils/index.ts';
+import { TenantMembers } from '../../ports/tenant-members.ts';
+import { TriggerNotificationsUseCase } from '../trigger-notifications.use-case.ts';
 
 const TENANT = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a01';
 const MESSAGE = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9e01';

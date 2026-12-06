@@ -1,5 +1,5 @@
 import type { MigrationInterface, QueryRunner } from 'typeorm';
-import { PlatformSchemaSql } from './platform-schema-sql.js';
+import { PlatformSchemaSql } from './platform-schema-sql.ts';
 
 /** Partition maintenance with the rights of the table owner, for the app role. See `PlatformSchemaSql`. */
 export class PlatformOwnerMaintenance1794600000003 implements MigrationInterface {

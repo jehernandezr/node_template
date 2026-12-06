@@ -4,13 +4,13 @@ import type {
   TraceContextRestorer,
 } from '@platform/observability';
 import type { ResilienceRegistry } from '@platform/resilience';
-import type { ContractRegistry } from '../contract/contract-registry.js';
-import type { CallResolver } from '../contract/call-resolver.js';
-import type { PayloadLimit } from '../contract/payload-limit.js';
-import type { Transport } from '../transport/transport.js';
-import type { CallErrorTranslator } from './call-error-translator.js';
-import type { ClientOutcomeChecker } from './client-outcome-checker.js';
-import type { CallPolicyResolver } from './call-policy-resolver.js';
+import type { ContractRegistry } from '../contract/contract-registry.ts';
+import type { CallResolver } from '../contract/call-resolver.ts';
+import type { PayloadLimit } from '../contract/payload-limit.ts';
+import type { Transport } from '../transport/transport.ts';
+import type { CallErrorTranslator } from './call-error-translator.ts';
+import type { ClientOutcomeChecker } from './client-outcome-checker.ts';
+import type { CallPolicyResolver } from './call-policy-resolver.ts';
 
 /** Collaborators of the `InternalClient`. */
 export interface InternalClientCollaborators {

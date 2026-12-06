@@ -19,13 +19,13 @@ import {
   IdentityTestApp,
   ShardedUsers,
   TestIds,
-} from '../../../__tests__/utils/index.js';
-import { SystemRolePermissions } from '../../../shared/constants/system-roles.constants.js';
-import type { UserRef } from '../../../shared/types/user-ref.type.js';
-import { AccessFacade } from '../application/access.facade.js';
-import { ManageMembersUseCase } from '../application/manage-members.use-case.js';
-import { TenantAccessSetup } from '../application/tenant-access-setup.js';
-import { TenantAccessRepository } from '../ports/tenant-access.repository.js';
+} from '../../../__tests__/utils/index.ts';
+import { SystemRolePermissions } from '../../../shared/constants/system-roles.constants.ts';
+import type { UserRef } from '../../../shared/types/user-ref.type.ts';
+import { AccessFacade } from '../application/access.facade.ts';
+import { ManageMembersUseCase } from '../application/manage-members.use-case.ts';
+import { TenantAccessSetup } from '../application/tenant-access-setup.ts';
+import { TenantAccessRepository } from '../ports/tenant-access.repository.ts';
 
 const runtime = new ContainerRuntime(process.env);
 

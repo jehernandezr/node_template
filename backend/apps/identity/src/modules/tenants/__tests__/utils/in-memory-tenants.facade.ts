@@ -1,6 +1,6 @@
 import { TenantLifecycle } from '@contracts/identity';
-import { TenantsFacade } from '../../application/tenants.facade.js';
-import type { TenantSnapshot } from '../../domain/tenant-snapshot.js';
+import { TenantsFacade } from '../../application/tenants.facade.ts';
+import type { TenantSnapshot } from '../../domain/tenant-snapshot.ts';
 
 /** In-memory tenants. */
 export class InMemoryTenantsFacade extends TenantsFacade {

@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { Subscribe } from '../../subscribe.decorator.js';
-import { UserRegisteredV1 } from './user-registered.contract.js';
+import { Subscribe } from '../../subscribe.decorator.ts';
+import { UserRegisteredV1 } from './user-registered.contract.ts';
 
 /** Second consumer of the same contract, to test the handler conflict. */
 @Injectable()

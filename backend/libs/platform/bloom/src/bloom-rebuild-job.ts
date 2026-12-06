@@ -4,13 +4,13 @@ import {
   type CronJobSchedule,
   type JobContext,
 } from '@platform/kernel';
-import type { AsyncBloomFilter } from './async-bloom-filter.js';
-import type { ResolvedBloomFilterDefinition } from './bloom-filter-definition.js';
-import type { BloomRebuildSourceProvider } from './bloom-rebuild-source-provider.js';
-import { BloomJob } from './bloom-job.enum.js';
-import { InvalidParametersError } from './errors/invalid-parameters.error.js';
-import { PartitionedBloomFilter } from './partitioned-bloom-filter.js';
-import { RebuildableBloomFilter } from './rebuildable-bloom-filter.js';
+import type { AsyncBloomFilter } from './async-bloom-filter.ts';
+import type { ResolvedBloomFilterDefinition } from './bloom-filter-definition.ts';
+import type { BloomRebuildSourceProvider } from './bloom-rebuild-source-provider.ts';
+import { BloomJob } from './bloom-job.enum.ts';
+import { InvalidParametersError } from './errors/invalid-parameters.error.ts';
+import { PartitionedBloomFilter } from './partitioned-bloom-filter.ts';
+import { RebuildableBloomFilter } from './rebuildable-bloom-filter.ts';
 
 /**
  * Job that rebuilds a filter from its source of truth. It is exclusive: only one process in the cluster

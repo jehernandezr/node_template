@@ -3,8 +3,8 @@ import {
   InvoiceLineKind,
   InvoiceStatus,
 } from '@contracts/billing';
-import { CatalogPlans } from '../../../../__tests__/utils/catalog-plans.js';
-import { InvoicesHarness } from '../../__tests__/utils/index.js';
+import { CatalogPlans } from '../../../../__tests__/utils/catalog-plans.ts';
+import { InvoicesHarness } from '../../__tests__/utils/index.ts';
 
 const TENANT = InvoicesHarness.TENANT;
 const TODAY = '2026-12-01';

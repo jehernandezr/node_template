@@ -1,4 +1,4 @@
-import { FileSystem } from '../../file-system.js';
+import { FileSystem } from '../../file-system.ts';
 
 /** In-memory disk to test the export without touching files. */
 export class InMemoryFileSystem extends FileSystem {

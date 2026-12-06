@@ -1,5 +1,5 @@
-import { ClientChannel } from '../client-channel.enum.js';
-import { ClientChannelResolver } from '../client-channel-resolver.js';
+import { ClientChannel } from '../client-channel.enum.ts';
+import { ClientChannelResolver } from '../client-channel-resolver.ts';
 
 describe('ClientChannelResolver', () => {
   it('is web by default', () => {

@@ -1,25 +1,25 @@
 import { defineTopic } from '@contracts/platform';
-import { IdentityTopic } from '../enums/identifiers.enum.js';
-import { ApiKeyCreatedEvent, ApiKeyRevokedEvent } from './api-key.events.js';
-import { DeviceRegisteredEvent, DeviceRemovedEvent } from './device.events.js';
+import { IdentityTopic } from '../enums/identifiers.enum.ts';
+import { ApiKeyCreatedEvent, ApiKeyRevokedEvent } from './api-key.events.ts';
+import { DeviceRegisteredEvent, DeviceRemovedEvent } from './device.events.ts';
 import {
   MembershipChangedEvent,
   PermissionsChangedEvent,
-} from './access.events.js';
-import { SecurityAlertRaisedEvent } from './security.events.js';
-import { SessionRevokedEvent, TokensRevokedEvent } from './identity.events.js';
+} from './access.events.ts';
+import { SecurityAlertRaisedEvent } from './security.events.ts';
+import { SessionRevokedEvent, TokensRevokedEvent } from './identity.events.ts';
 import {
   TenantCreatedEvent,
   TenantReactivatedEvent,
   TenantSuspendedEvent,
-} from './tenant.events.js';
+} from './tenant.events.ts';
 import {
   UserEmailChangedEvent,
   UserErasedEvent,
   UserReactivatedEvent,
   UserRegisteredEvent,
   UserSuspendedEvent,
-} from './user.events.js';
+} from './user.events.ts';
 
 /** Topic of the identity events. Consumed by the real-time gateway and the services with a token cache. */
 export const IdentityEventsTopic = defineTopic({

@@ -1,4 +1,4 @@
-import type { BloomParameters } from './bloom-parameters.js';
+import type { BloomParameters } from './bloom-parameters.ts';
 
 /** `BloomFilter` constructor options. */
 export interface BloomFilterOptions extends BloomParameters {

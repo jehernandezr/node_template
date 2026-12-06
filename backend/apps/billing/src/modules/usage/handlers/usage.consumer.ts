@@ -8,8 +8,8 @@ import {
   type MembershipChangedPayload,
 } from '@contracts/identity';
 import { Subscribe } from '@platform/messaging/nest';
-import { RecordUsageUseCase } from '../application/record-usage.use-case.js';
-import { TrackMembershipUseCase } from '../application/track-membership.use-case.js';
+import { RecordUsageUseCase } from '../application/record-usage.use-case.ts';
+import { TrackMembershipUseCase } from '../application/track-membership.use-case.ts';
 
 /** Queues `billing-usage` (usage batches from the services) and `billing-identity` (membership changes). */
 @Injectable()

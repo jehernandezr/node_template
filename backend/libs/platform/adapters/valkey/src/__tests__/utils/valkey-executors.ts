@@ -1,8 +1,8 @@
 import { SystemClock } from '@platform/kernel';
-import { ValkeyCommandExecutor } from '../../valkey-command-executor.js';
-import type { ValkeyCommandRunner } from '../../valkey-command-runner.js';
-import { ValkeyErrorTranslator } from '../../valkey-error-translator.js';
-import { ValkeyCircuit } from '../../valkey-circuit.js';
+import { ValkeyCommandExecutor } from '../../valkey-command-executor.ts';
+import type { ValkeyCommandRunner } from '../../valkey-command-runner.ts';
+import { ValkeyErrorTranslator } from '../../valkey-error-translator.ts';
+import { ValkeyCircuit } from '../../valkey-circuit.ts';
 
 /** Builds the command executor the adapters receive. */
 export class ValkeyExecutors {

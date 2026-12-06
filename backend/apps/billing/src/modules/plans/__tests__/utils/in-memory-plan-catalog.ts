@@ -1,5 +1,5 @@
-import { PlanCatalog } from '../../ports/plan-catalog.js';
-import { Plan, type PlanState } from '../../domain/plan.js';
+import { PlanCatalog } from '../../ports/plan-catalog.ts';
+import { Plan, type PlanState } from '../../domain/plan.ts';
 
 /** In-memory `PlanCatalog` keyed by code, as the unique code of the table. */
 export class InMemoryPlanCatalog extends PlanCatalog {

@@ -1,18 +1,18 @@
 import { Module } from '@nestjs/common';
-import { ManagePasskeysUseCase } from './application/manage-passkeys.use-case.js';
-import { PasskeyAuthenticationUseCase } from './application/passkey-authentication.use-case.js';
-import { PasskeysController } from './handlers/passkeys.controller.js';
+import { ManagePasskeysUseCase } from './application/manage-passkeys.use-case.ts';
+import { PasskeyAuthenticationUseCase } from './application/passkey-authentication.use-case.ts';
+import { PasskeysController } from './handlers/passkeys.controller.ts';
 
-import { PasskeysCoreModule } from './passkeys-core.module.js';
-import { DevicesCoreModule } from '../devices/devices-core.module.js';
-import { MfaModule } from '../mfa/mfa.module.js';
-import { SessionsModule } from '../sessions/sessions.module.js';
-import { UsersCoreModule } from '../users/users-core.module.js';
+import { PasskeysCoreModule } from './passkeys-core.module.ts';
+import { DevicesCoreModule } from '../devices/devices-core.module.ts';
+import { MfaModule } from '../mfa/mfa.module.ts';
+import { SessionsModule } from '../sessions/sessions.module.ts';
+import { UsersCoreModule } from '../users/users-core.module.ts';
 import {
   passkeysShardMigrations,
   passkeysCatalogMigrations,
-} from './adapters/migrations/index.js';
-import { PasskeysTenantMoveManifest } from './adapters/passkeys-tenant-move.manifest.js';
+} from './adapters/migrations/index.ts';
+import { PasskeysTenantMoveManifest } from './adapters/passkeys-tenant-move.manifest.ts';
 
 /** WebAuthn: registration, passwordless sign-in, second factor and step-up. */
 @Module({

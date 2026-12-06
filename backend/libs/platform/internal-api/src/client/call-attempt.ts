@@ -1,12 +1,12 @@
 import type { ResilienceAttempt } from '@platform/resilience';
 import type { TraceContextRestorer } from '@platform/observability';
 import { CallOutcomeKind, type CallOutcome } from '@platform/primitives';
-import type { CallDescriptor } from '../contract/call-descriptor.js';
-import type { CallMeta } from '../transport/call-meta.js';
-import type { Transport } from '../transport/transport.js';
-import type { CallOptions } from './call-options.js';
-import type { ClientOutcomeChecker } from './client-outcome-checker.js';
-import { RetryableOutcomeError } from './retryable-outcome.error.js';
+import type { CallDescriptor } from '../contract/call-descriptor.ts';
+import type { CallMeta } from '../transport/call-meta.ts';
+import type { Transport } from '../transport/transport.ts';
+import type { CallOptions } from './call-options.ts';
+import type { ClientOutcomeChecker } from './client-outcome-checker.ts';
+import { RetryableOutcomeError } from './retryable-outcome.error.ts';
 
 /**
  * One attempt of a call: builds the `CallMeta` and sends it through the transport.

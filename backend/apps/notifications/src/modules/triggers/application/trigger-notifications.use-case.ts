@@ -9,9 +9,9 @@ import { NotificationType, TemplateParameter } from '@contracts/notifications';
 import type { UserRef } from '@contracts/platform';
 import type { RunCompletedPayload } from '@contracts/reports';
 import type { TaskUpdatedPayload } from '@contracts/tasks';
-import { DispatchFacade, RecipientDirectory } from '../../dispatch/index.js';
-import { DerivedIds } from '../../../shared/utils/derived-ids.js';
-import { TenantMembers } from '../ports/tenant-members.js';
+import { DispatchFacade, RecipientDirectory } from '../../dispatch/index.ts';
+import { DerivedIds } from '../../../shared/utils/derived-ids.ts';
+import { TenantMembers } from '../ports/tenant-members.ts';
 
 /**
  * Translates events from other services into notices. Each notice id comes from the message id and the

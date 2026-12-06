@@ -1,7 +1,7 @@
 import { FixedClock } from '@platform/kernel/test-utils';
-import type { AwsCredentials } from '../aws-credentials.js';
-import { ElastiCacheIamAuthTokenProvider } from '../elasticache-iam-auth-token-provider.js';
-import { StaticCredentialsProvider } from './utils/static-credentials-provider.js';
+import type { AwsCredentials } from '../aws-credentials.ts';
+import { ElastiCacheIamAuthTokenProvider } from '../elasticache-iam-auth-token-provider.ts';
+import { StaticCredentialsProvider } from './utils/static-credentials-provider.ts';
 
 const credentials: AwsCredentials = {
   accessKeyId: 'test-access-key',

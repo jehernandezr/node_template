@@ -1,4 +1,4 @@
-import { LogSink, type LogRecord } from '../../index.js';
+import { LogSink, type LogRecord } from '../../index.ts';
 
 /** Stores logs in memory, for tests. */
 export class MemoryLogSink extends LogSink {

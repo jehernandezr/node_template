@@ -1,6 +1,6 @@
 import { ConfigSection } from '@platform/config';
 import { z } from 'zod';
-import { SigV4Service } from './sigv4-service.enum.js';
+import { SigV4Service } from './sigv4-service.enum.ts';
 
 /**
  * Variables of the SigV4 signature of internal calls. The region is the one in

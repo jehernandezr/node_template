@@ -1,1 +1,1 @@
-export * from './reports-error-catalog.js';
+export * from './reports-error-catalog.ts';

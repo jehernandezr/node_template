@@ -6,8 +6,8 @@ import {
   DeployedServiceHost,
   PlainDataStores,
 } from '@platform/service/test-utils';
-import { tasksConfigSchema } from '../tasks.config.js';
-import { tasksService } from '../tasks.service.js';
+import { tasksConfigSchema } from '../tasks.config.ts';
+import { tasksService } from '../tasks.service.ts';
 
 const deployed = (environment: DeployEnvironment): ConfigEnv =>
   DeployedServiceEnvironment.of('tasks', environment, {});

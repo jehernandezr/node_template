@@ -3,12 +3,12 @@ import {
   SubscriptionStatus,
   UsageMetric,
 } from '@contracts/billing';
-import { CatalogPlans } from '../../../../__tests__/utils/catalog-plans.js';
-import { SubscriptionsHarness } from '../../../../__tests__/utils/subscriptions-harness.js';
-import { PeriodUsage } from '../period-usage.js';
-import { CheckQuotaUseCase } from '../check-quota.use-case.js';
-import { GetEntitlementsUseCase } from '../get-entitlements.use-case.js';
-import { GetUsageOverviewUseCase } from '../get-usage-overview.use-case.js';
+import { CatalogPlans } from '../../../../__tests__/utils/catalog-plans.ts';
+import { SubscriptionsHarness } from '../../../../__tests__/utils/subscriptions-harness.ts';
+import { PeriodUsage } from '../period-usage.ts';
+import { CheckQuotaUseCase } from '../check-quota.use-case.ts';
+import { GetEntitlementsUseCase } from '../get-entitlements.use-case.ts';
+import { GetUsageOverviewUseCase } from '../get-usage-overview.use-case.ts';
 
 const TENANT = SubscriptionsHarness.TENANT;
 

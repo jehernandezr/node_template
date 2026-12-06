@@ -4,8 +4,8 @@ import {
   ScheduledJob,
   type JobSchedule,
 } from '@platform/kernel';
-import { IdentityJob } from '../../../shared/enums/identity-job.enum.js';
-import { RotateLoginAttemptPartitionsUseCase } from '../application/rotate-login-attempt-partitions.use-case.js';
+import { IdentityJob } from '../../../shared/enums/identity-job.enum.ts';
+import { RotateLoginAttemptPartitionsUseCase } from '../application/rotate-login-attempt-partitions.use-case.ts';
 
 /**
  * Rotates the partitions of `login_attempts` daily: partitions are created months in advance, so a missed day does

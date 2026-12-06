@@ -1,8 +1,8 @@
 import { z } from 'zod';
-import { PlatformErrorCode as C } from '../../enums/platform-error-code.enum.js';
-import { IdSchema } from '../../schemas/id.schema.js';
-import { MoneyAmountSchema } from '../../schemas/money.schema.js';
-import { fieldErrorsFromZod, validateContract } from '../field-errors.js';
+import { PlatformErrorCode as C } from '../../enums/platform-error-code.enum.ts';
+import { IdSchema } from '../../schemas/id.schema.ts';
+import { MoneyAmountSchema } from '../../schemas/money.schema.ts';
+import { fieldErrorsFromZod, validateContract } from '../field-errors.ts';
 
 const Request = z.strictObject({
   id: IdSchema,

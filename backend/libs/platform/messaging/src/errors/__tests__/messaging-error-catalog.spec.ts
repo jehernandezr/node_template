@@ -1,6 +1,6 @@
 import { ErrorAudience } from '@contracts/platform';
-import { messagingErrorCatalog } from '../messaging-error-catalog.js';
-import { MessagingErrorCode } from '../messaging-error-code.enum.js';
+import { messagingErrorCatalog } from '../messaging-error-catalog.ts';
+import { MessagingErrorCode } from '../messaging-error-code.enum.ts';
 
 describe('messagingErrorCatalog', () => {
   describe('when it is read', () => {

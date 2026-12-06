@@ -4,8 +4,8 @@ import {
   PlanPeriodicity,
   SubscriptionStatus,
 } from '@contracts/billing';
-import { BillingPeriod } from '../billing-period.js';
-import { Subscription, type SubscribedPlan } from '../subscription.js';
+import { BillingPeriod } from '../billing-period.ts';
+import { Subscription, type SubscribedPlan } from '../subscription.ts';
 
 const START = {
   id: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9c10',

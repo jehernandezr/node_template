@@ -1,15 +1,15 @@
 import { Injectable } from '@nestjs/common';
 import { z } from 'zod';
-import { EphemeralStore } from '../../../shared/ephemeral/ephemeral-store.js';
-import { SecretGenerator } from '../../../shared/security/secret-generator.js';
-import { SecretHasher } from '../../../shared/security/secret-hasher.js';
-import { IdentityDefaults } from '../../../shared/constants/identity-defaults.constants.js';
-import { IdentityCacheKey } from '../../../shared/enums/identity-cache-key.enum.js';
+import { EphemeralStore } from '../../../shared/ephemeral/ephemeral-store.ts';
+import { SecretGenerator } from '../../../shared/security/secret-generator.ts';
+import { SecretHasher } from '../../../shared/security/secret-hasher.ts';
+import { IdentityDefaults } from '../../../shared/constants/identity-defaults.constants.ts';
+import { IdentityCacheKey } from '../../../shared/enums/identity-cache-key.enum.ts';
 import {
   EmailProofStore,
   type EmailProofPurpose,
-} from '../ports/email-proof-store.js';
-import type { PendingEmailProof } from '../domain/pending-email-proof.js';
+} from '../ports/email-proof-store.ts';
+import type { PendingEmailProof } from '../domain/pending-email-proof.ts';
 
 const ProofSchema = z.object({
   userId: z.string(),

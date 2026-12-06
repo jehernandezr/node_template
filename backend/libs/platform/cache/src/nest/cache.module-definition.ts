@@ -1,10 +1,10 @@
 import { ConfigurableModuleBuilder } from '@nestjs/common';
-import { CACHE_OPTIONS } from './cache-tokens.js';
-import { CacheProviders } from './cache.providers.js';
+import { CACHE_OPTIONS } from './cache-tokens.ts';
+import { CacheProviders } from './cache.providers.ts';
 import type {
   CacheModuleExtras,
   CacheModuleOptions,
-} from './cache-module-options.js';
+} from './cache-module-options.ts';
 
 export const { ConfigurableModuleClass: CacheConfigurableModule } =
   new ConfigurableModuleBuilder<CacheModuleOptions>({

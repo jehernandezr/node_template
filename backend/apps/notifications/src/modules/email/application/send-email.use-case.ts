@@ -1,22 +1,22 @@
 import { Injectable } from '@nestjs/common';
 import { LoggerPort, RequestContextStore } from '@platform/observability';
-import { NotificationsSettings } from '../../../notifications.settings.js';
+import { NotificationsSettings } from '../../../notifications.settings.ts';
 import {
   EmailLedger,
   EmailReservationKind,
   EmailStatus,
   type EmailRecord,
-} from '../ports/email-ledger.js';
-import { EmailInProgressError } from '../domain/email-in-progress.error.js';
-import { RecipientSuppressedError } from '../domain/recipient-suppressed.error.js';
-import { TemplateUnknownError } from '../domain/template-unknown.error.js';
-import { EmailSender } from '../ports/email-sender.js';
-import { LedgerRetryWait } from '../ports/ledger-retry-wait.js';
-import { RecipientFingerprint } from '../ports/recipient-fingerprint.js';
-import type { RenderedEmail } from '../domain/rendered-email.js';
-import { EmailTemplates } from '../domain/templates/email-templates.js';
-import { EmailFacade } from './email.facade.js';
-import type { EmailRequest } from './email-request.js';
+} from '../ports/email-ledger.ts';
+import { EmailInProgressError } from '../domain/email-in-progress.error.ts';
+import { RecipientSuppressedError } from '../domain/recipient-suppressed.error.ts';
+import { TemplateUnknownError } from '../domain/template-unknown.error.ts';
+import { EmailSender } from '../ports/email-sender.ts';
+import { LedgerRetryWait } from '../ports/ledger-retry-wait.ts';
+import { RecipientFingerprint } from '../ports/recipient-fingerprint.ts';
+import type { RenderedEmail } from '../domain/rendered-email.ts';
+import { EmailTemplates } from '../domain/templates/email-templates.ts';
+import { EmailFacade } from './email.facade.ts';
+import type { EmailRequest } from './email-request.ts';
 
 /**
  * Renders and sends an email once per `messageId` while the ledger answers. The `messageId` is reserved in the ledger

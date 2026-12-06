@@ -244,7 +244,7 @@ const allowServiceNameImport = (files) => ({
         enforceBuildableLibDependency: true,
         allow: [
           '^.*/eslint(\\.base)?\\.config\\.[cm]?[jt]s$',
-          '^(\\.\\./)+infra/scripts/service-name\\.js$',
+          '^(\\.\\./)+infra/scripts/service-name\\.ts$',
         ],
         depConstraints,
       },
@@ -320,6 +320,7 @@ export default [
       'guards/no-raw-query': 'error',
       'guards/no-local-duration': 'error',
       'guards/no-shard-scope': 'error',
+      'guards/relative-import-ts-extension': 'error',
     },
   },
   {

@@ -1,7 +1,7 @@
 import { FailureKind } from '@platform/kernel';
-import { MessagingError } from '../messaging-error.js';
-import { MessagingErrorCode } from '../messaging-error-code.enum.js';
-import { PermanentMessageError } from '../permanent-message.error.js';
+import { MessagingError } from '../messaging-error.ts';
+import { MessagingErrorCode } from '../messaging-error-code.enum.ts';
+import { PermanentMessageError } from '../permanent-message.error.ts';
 
 describe('PermanentMessageError', () => {
   it('carries the PermanentError code', () => {

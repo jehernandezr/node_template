@@ -8,8 +8,8 @@ import {
 import {
   ReportDefinition,
   ReportDefinitionRegistry,
-} from '../../../catalog/index.js';
-import { ReportsError } from '../../../../shared/errors/reports.error.js';
+} from '../../../catalog/index.ts';
+import { ReportsError } from '../../../../shared/errors/reports.error.ts';
 
 /** Report of tasks by status whose rows the test sets. */
 export class FixedTasksReport extends ReportDefinition {

@@ -2,12 +2,12 @@ import {
   TenantIsolatedRepository,
   type RepositoryKit,
 } from '@platform/persistence';
-import { SearchIndex } from '../search-index.js';
-import type { SearchDocument } from '../search-document.js';
-import type { SearchHit } from '../search-hit.js';
-import type { SearchLanguage } from '../search-language.enum.js';
-import type { SearchQuery } from '../search-query.js';
-import { SearchSchema } from '../search-schema.js';
+import { SearchIndex } from '../search-index.ts';
+import type { SearchDocument } from '../search-document.ts';
+import type { SearchHit } from '../search-hit.ts';
+import type { SearchLanguage } from '../search-language.enum.ts';
+import type { SearchQuery } from '../search-query.ts';
+import { SearchSchema } from '../search-schema.ts';
 
 interface HitRow {
   readonly id: string;

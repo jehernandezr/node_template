@@ -1,6 +1,6 @@
 import { Global, Module } from '@nestjs/common';
-import { CursorCodec } from '../cursor-codec.js';
-import { IdCursor } from '../id-cursor.js';
+import { CursorCodec } from '../cursor-codec.ts';
+import { IdCursor } from '../id-cursor.ts';
 
 /**
  * The pagination cursors of the process: one `CursorCodec` and the `IdCursor` built on it, injected wherever a page

@@ -1,4 +1,4 @@
-import { GeneratorError, GeneratorErrorReason } from './generator-error.js';
+import { GeneratorError, GeneratorErrorReason } from './generator-error.ts';
 
 /**
  * A file with `// generated:<name>` markers: new lines are inserted right before each marker of a name, with its

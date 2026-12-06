@@ -1,7 +1,7 @@
 import { FixedClock } from '@platform/kernel/test-utils';
-import { ShardingErrorCode } from '../../errors/sharding-error-code.enum.js';
-import { CountingDirectoryStore } from '../../__tests__/utils/index.js';
-import { InstanceResolver } from '../instance-resolver.js';
+import { ShardingErrorCode } from '../../errors/sharding-error-code.enum.ts';
+import { CountingDirectoryStore } from '../../__tests__/utils/index.ts';
+import { InstanceResolver } from '../instance-resolver.ts';
 
 const LOCAL_TTL_MS = 60_000;
 

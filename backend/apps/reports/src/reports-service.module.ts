@@ -13,10 +13,10 @@ import {
   TenantDirectoryModule,
   TenantMoveModule,
 } from '@platform/tenant-move/nest';
-import { REPORTS_ERROR_CATALOGS } from './shared/constants/reports-error-catalogs.constants.js';
-import { CatalogModule } from './modules/catalog/catalog.module.js';
-import { ProjectionsModule } from './modules/projections/projections.module.js';
-import { RunsModule } from './modules/runs/runs.module.js';
+import { REPORTS_ERROR_CATALOGS } from './shared/constants/reports-error-catalogs.constants.ts';
+import { CatalogModule } from './modules/catalog/catalog.module.ts';
+import { ProjectionsModule } from './modules/projections/projections.module.ts';
+import { RunsModule } from './modules/runs/runs.module.ts';
 // generated:modules:imports
 
 /** Root module of reports: the catalog, the projections of other services' events and the report runs over the platform runtime. */

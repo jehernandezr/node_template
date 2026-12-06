@@ -1,9 +1,9 @@
 import { createHmac } from 'node:crypto';
-import { ApiKeyDirectory } from '../../ports/api-key-directory.js';
-import { ApiKeyRepository } from '../../ports/api-key.repository.js';
-import { ApiKeySecretHasher } from '../../ports/api-key-secret-hasher.js';
-import type { ApiKey } from '../../domain/api-key.js';
-import type { ServiceAccount } from '../../domain/service-account.js';
+import { ApiKeyDirectory } from '../../ports/api-key-directory.ts';
+import { ApiKeyRepository } from '../../ports/api-key.repository.ts';
+import { ApiKeySecretHasher } from '../../ports/api-key-secret-hasher.ts';
+import type { ApiKey } from '../../domain/api-key.ts';
+import type { ServiceAccount } from '../../domain/service-account.ts';
 
 /** Service accounts and keys of all tenants in memory; the tenant is not filtered. */
 export class InMemoryApiKeyRepository extends ApiKeyRepository {

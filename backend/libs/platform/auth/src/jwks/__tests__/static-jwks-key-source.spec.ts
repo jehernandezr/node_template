@@ -1,5 +1,5 @@
-import { TestKeyPair } from '../../__tests__/utils/test-key-pair.js';
-import { StaticJwksKeySource } from '../static-jwks-key-source.js';
+import { TestKeyPair } from '../../__tests__/utils/test-key-pair.ts';
+import { StaticJwksKeySource } from '../static-jwks-key-source.ts';
 
 describe('StaticJwksKeySource', () => {
   const pair = TestKeyPair.generate('k1');

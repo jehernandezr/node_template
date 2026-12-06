@@ -3,8 +3,8 @@ import { AcrossShards } from '@platform/persistence';
 import {
   LoginAttemptRetention,
   type LoginAttemptRetentionReport,
-} from '../ports/login-attempt-retention.js';
-import { TypeOrmLoginAttemptPartitions } from './typeorm-login-attempt-partitions.js';
+} from '../ports/login-attempt-retention.ts';
+import { TypeOrmLoginAttemptPartitions } from './typeorm-login-attempt-partitions.ts';
 
 /** Walks the service shards and maintains the `login_attempts` partitions on each one. */
 @Injectable()

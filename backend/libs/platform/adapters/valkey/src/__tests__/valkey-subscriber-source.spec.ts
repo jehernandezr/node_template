@@ -1,6 +1,6 @@
-import { ValkeySubscriberSource } from '../valkey-subscriber-source.js';
-import type { ValkeyConnectionOpener } from '../valkey-subscriber-connection.js';
-import { FakePubSubBroker } from './utils/index.js';
+import { ValkeySubscriberSource } from '../valkey-subscriber-source.ts';
+import type { ValkeyConnectionOpener } from '../valkey-subscriber-connection.ts';
+import { FakePubSubBroker } from './utils/index.ts';
 
 describe('ValkeySubscriberSource', () => {
   it('opens no connection until it is asked for one', async () => {

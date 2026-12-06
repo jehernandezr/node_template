@@ -1,6 +1,6 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
-import { ShardingError } from './errors/sharding-error.js';
-import { ShardingErrorCode } from './errors/sharding-error-code.enum.js';
+import { ShardingError } from './errors/sharding-error.ts';
+import { ShardingErrorCode } from './errors/sharding-error-code.enum.ts';
 
 /**
  * Ensures a transaction touches a single logical shard.

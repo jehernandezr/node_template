@@ -1,4 +1,4 @@
-import { NodeSha256 } from '../node-sha256.js';
+import { NodeSha256 } from '../node-sha256.ts';
 
 /** Digests `data` with `hasher` and returns the result in hexadecimal. */
 async function hexOf(hasher: NodeSha256): Promise<string> {

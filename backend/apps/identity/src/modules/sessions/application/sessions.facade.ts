@@ -5,10 +5,10 @@ import type {
   SessionTokens,
   TokensRevokedPayload,
 } from '@contracts/identity';
-import type { UserRef } from '../../../shared/types/user-ref.type.js';
-import type { CreateSessionInput } from '../domain/create-session-input.js';
-import type { IssuedSession } from '../domain/issued-session.js';
-import type { SessionRef } from '../domain/session-ref.js';
+import type { UserRef } from '../../../shared/types/user-ref.type.ts';
+import type { CreateSessionInput } from '../domain/create-session-input.ts';
+import type { IssuedSession } from '../domain/issued-session.ts';
+import type { SessionRef } from '../domain/session-ref.ts';
 
 /** Opens and revokes sessions, records their second factor and replays revocations for the other modules. */
 export abstract class SessionsFacade {

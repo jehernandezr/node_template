@@ -2,7 +2,7 @@ import { existsSync, lstatSync } from 'node:fs';
 import { mkdir, mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative } from 'node:path';
-import { NodeWorkspaceCopier } from '../node-workspace-copier.js';
+import { NodeWorkspaceCopier } from '../node-workspace-copier.ts';
 
 const WORKSPACE_FILES = [
   'nx.json',

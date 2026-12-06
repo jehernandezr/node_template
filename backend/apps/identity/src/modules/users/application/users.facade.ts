@@ -1,5 +1,5 @@
-import type { UserRef } from '../../../shared/types/user-ref.type.js';
-import type { UserSnapshot } from '../domain/user-snapshot.js';
+import type { UserRef } from '../../../shared/types/user-ref.type.ts';
+import type { UserSnapshot } from '../domain/user-snapshot.ts';
 
 /** Looks users up and records their last and home tenant for the other modules. */
 export abstract class UsersFacade {

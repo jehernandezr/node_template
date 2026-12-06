@@ -1,12 +1,12 @@
 import { z } from 'zod';
 import { IdSchema, TimestampSchema, UserRefSchema } from '@contracts/platform';
-import { TasksLimits } from '../constants/tasks.constants.js';
-import { TaskField, TaskStatus } from '../enums/tasks.enum.js';
+import { TasksLimits } from '../constants/tasks.constants.ts';
+import { TaskField, TaskStatus } from '../enums/tasks.enum.ts';
 import type {
   TaskCreatedPayload,
   TaskDeletedPayload,
   TaskUpdatedPayload,
-} from '../types/event.type.js';
+} from '../types/event.type.ts';
 
 export const TaskStatusSchema = z
   .enum(TaskStatus)

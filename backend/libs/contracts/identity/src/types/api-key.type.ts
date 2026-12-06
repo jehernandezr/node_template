@@ -1,10 +1,10 @@
 import type { Page } from '@contracts/platform';
-import type { Permission } from '../enums/access.enum.js';
+import type { Permission } from '../enums/access.enum.ts';
 import type {
   ApiKeyEnvironment,
   ApiKeyStatus,
   ServiceAccountStatus,
-} from '../enums/api-key.enum.js';
+} from '../enums/api-key.enum.ts';
 
 /** Non-human tenant identity that uses API keys. */
 export interface ServiceAccountSummary {

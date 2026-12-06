@@ -1,4 +1,4 @@
-import type { SourceTree } from './source-tree.js';
+import type { SourceTree } from './source-tree.ts';
 
 /** Opens the `backend/` tree at a revision of the repository. */
 export abstract class RevisionTrees {

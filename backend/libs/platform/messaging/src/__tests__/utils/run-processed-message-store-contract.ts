@@ -1,9 +1,9 @@
 import type { FixedClock } from '@platform/kernel/test-utils';
 import { Deadline, StaleClaimError } from '@platform/primitives';
 import { ClaimState, type ClaimRequest } from '@platform/kernel';
-import { ProcessedMessageKey } from '../../dispatch/processed-message-key.js';
-import { AcquiredClaim } from './acquired-claim.js';
-import type { ProcessedMessageStore } from '../../dispatch/processed-message-store.js';
+import { ProcessedMessageKey } from '../../dispatch/processed-message-key.ts';
+import { AcquiredClaim } from './acquired-claim.ts';
+import type { ProcessedMessageStore } from '../../dispatch/processed-message-store.ts';
 
 /** Environment of one run of the processed messages contract. */
 export interface ProcessedMessageStoreContractEnv {

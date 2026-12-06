@@ -5,10 +5,10 @@ import {
   SubscriptionSuspendedEvent,
 } from '@contracts/billing';
 import { SilentLogger } from '@platform/messaging/test-utils';
-import { SubscriptionMaintenance } from '../../ports/subscription-maintenance.js';
-import { SubscriptionsHarness } from '../../../../__tests__/utils/subscriptions-harness.js';
-import { AdvanceDunningUseCase } from '../../application/advance-dunning.use-case.js';
-import { AdvanceDunningJob } from '../advance-dunning.job.js';
+import { SubscriptionMaintenance } from '../../ports/subscription-maintenance.ts';
+import { SubscriptionsHarness } from '../../../../__tests__/utils/subscriptions-harness.ts';
+import { AdvanceDunningUseCase } from '../../application/advance-dunning.use-case.ts';
+import { AdvanceDunningJob } from '../advance-dunning.job.ts';
 
 const TENANT = SubscriptionsHarness.TENANT;
 

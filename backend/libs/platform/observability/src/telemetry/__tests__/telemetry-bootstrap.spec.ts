@@ -13,21 +13,21 @@ import {
   FixedRandomSource,
   SequentialIdGenerator,
 } from '@platform/kernel/test-utils';
-import { MemoryLogSink } from '../../__tests__/utils/memory-log-sink.js';
-import { LogField } from '../../logging/log-field.enum.js';
-import { LogLevel } from '../../logging/log-level.enum.js';
-import { OtlpLogSink } from '../../logging/otlp-log-sink.js';
-import { StructuredLogger } from '../../logging/structured-logger.js';
-import { NoopMetrics } from '../../metrics/noop-metrics.js';
-import { PlatformMetric } from '../../metrics/platform-metric.enum.js';
-import { RequestContextStore } from '../../context/request-context-store.js';
-import { Redactor } from '../../redaction/redactor.js';
-import { SpanAttribute } from '../../tracing/span-attribute.enum.js';
-import { Tracing } from '../../tracing/tracing.js';
-import { TraceContextCodec } from '../../propagation/trace-context-codec.js';
-import { TelemetryBootstrap } from '../telemetry-bootstrap.js';
-import { TestMetricReader } from '../../__tests__/utils/test-metric-reader.js';
-import { PaymentDeclinedError } from './utils/payment-declined.error.js';
+import { MemoryLogSink } from '../../__tests__/utils/memory-log-sink.ts';
+import { LogField } from '../../logging/log-field.enum.ts';
+import { LogLevel } from '../../logging/log-level.enum.ts';
+import { OtlpLogSink } from '../../logging/otlp-log-sink.ts';
+import { StructuredLogger } from '../../logging/structured-logger.ts';
+import { NoopMetrics } from '../../metrics/noop-metrics.ts';
+import { PlatformMetric } from '../../metrics/platform-metric.enum.ts';
+import { RequestContextStore } from '../../context/request-context-store.ts';
+import { Redactor } from '../../redaction/redactor.ts';
+import { SpanAttribute } from '../../tracing/span-attribute.enum.ts';
+import { Tracing } from '../../tracing/tracing.ts';
+import { TraceContextCodec } from '../../propagation/trace-context-codec.ts';
+import { TelemetryBootstrap } from '../telemetry-bootstrap.ts';
+import { TestMetricReader } from '../../__tests__/utils/test-metric-reader.ts';
+import { PaymentDeclinedError } from './utils/payment-declined.error.ts';
 import { InMemorySpanExporter } from '@opentelemetry/sdk-trace';
 
 const EXTERNAL_TRACE = '4bf92f3577b34da6a3ce929d0e0e4736';

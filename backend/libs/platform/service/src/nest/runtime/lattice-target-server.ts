@@ -8,7 +8,7 @@ import {
 import { Injectable, type OnModuleDestroy } from '@nestjs/common';
 import { HttpAdapterHost } from '@nestjs/core';
 import { LatticeEntries } from '@platform/internal-api';
-import type { ServiceAddress } from '../bootstrap/running-service.js';
+import type { ServiceAddress } from '../bootstrap/running-service.ts';
 
 /**
  * The listener of the Lattice target port: a second HTTP server over the same application, which only VPC Lattice

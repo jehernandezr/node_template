@@ -7,10 +7,10 @@ import {
   type ChangePlanRequest,
   type Subscription,
 } from '@contracts/billing';
-import { BillingResource } from '../../../shared/enums/billing-resource.enum.js';
-import { ChangePlanUseCase } from '../application/change-plan.use-case.js';
-import { SubscriptionViews } from '../application/subscription-views.js';
-import { SubscriptionsFacade } from '../application/subscriptions.facade.js';
+import { BillingResource } from '../../../shared/enums/billing-resource.enum.ts';
+import { ChangePlanUseCase } from '../application/change-plan.use-case.ts';
+import { SubscriptionViews } from '../application/subscription-views.ts';
+import { SubscriptionsFacade } from '../application/subscriptions.facade.ts';
 
 /** HTTP routes of the subscription of the actor's tenant. */
 @Resource(BillingResource.Subscription)

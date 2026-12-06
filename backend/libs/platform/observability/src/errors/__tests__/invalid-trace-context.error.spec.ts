@@ -1,6 +1,6 @@
 import { FailureKind, PlatformError } from '@platform/kernel';
-import { InvalidTraceContextError } from '../invalid-trace-context.error.js';
-import { ObservabilityErrorCode } from '../observability-error-code.enum.js';
+import { InvalidTraceContextError } from '../invalid-trace-context.error.ts';
+import { ObservabilityErrorCode } from '../observability-error-code.enum.ts';
 
 describe('InvalidTraceContextError', () => {
   it('carries the invalid trace context code and protocol failure kind', () => {

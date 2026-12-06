@@ -1,9 +1,9 @@
 import type { Clock } from '@platform/kernel';
 import { TimerScheduler } from '@platform/primitives';
-import { ShardingError } from '../errors/sharding-error.js';
-import { ShardingErrorCode } from '../errors/sharding-error-code.enum.js';
-import type { TenantWriteGate } from '../ports/tenant-write-gate.js';
-import type { TenantWriteWaiterOptions } from './tenant-write-waiter-options.js';
+import { ShardingError } from '../errors/sharding-error.ts';
+import { ShardingErrorCode } from '../errors/sharding-error-code.enum.ts';
+import type { TenantWriteGate } from '../ports/tenant-write-gate.ts';
+import type { TenantWriteWaiterOptions } from './tenant-write-waiter-options.ts';
 
 /** Makes a write wait while its tenant gate is closed, with a cap. */
 export class TenantWriteWaiter {

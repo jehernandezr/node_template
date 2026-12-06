@@ -1,5 +1,5 @@
-import { RateLimitTierRules } from '../rate-limit-tier-rules.js';
-import { RateLimitTier } from '../rate-limit-tier.enum.js';
+import { RateLimitTierRules } from '../rate-limit-tier-rules.ts';
+import { RateLimitTier } from '../rate-limit-tier.enum.ts';
 
 describe('RateLimitTierRules', () => {
   const rules = new RateLimitTierRules();

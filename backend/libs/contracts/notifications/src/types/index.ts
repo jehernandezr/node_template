@@ -1,2 +1,2 @@
-export * from './event.type.js';
-export * from './notification.type.js';
+export * from './event.type.ts';
+export * from './notification.type.ts';

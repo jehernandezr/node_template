@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { TransactionManager } from '@platform/kernel';
-import { PlansFacade } from '../../plans/index.js';
-import { SubscriptionRepository } from '../ports/subscription.repository.js';
-import type { ClosedSubscriptionPeriod } from './current-subscription.js';
+import { PlansFacade } from '../../plans/index.ts';
+import { SubscriptionRepository } from '../ports/subscription.repository.ts';
+import type { ClosedSubscriptionPeriod } from './current-subscription.ts';
 
 /**
  * Moves the subscription to the next period and returns what its invoice must charge. The subscription is locked

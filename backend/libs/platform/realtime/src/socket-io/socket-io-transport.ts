@@ -1,12 +1,12 @@
 import type { IncomingMessage } from 'node:http';
 import { Server, type Socket } from 'socket.io';
-import { StreamAuthenticator } from '../auth/stream-authenticator.js';
-import { StreamRejection } from '../auth/stream-rejection.js';
-import type { StreamPrincipal } from '../auth/stream-principal.js';
-import type { RealtimeHost } from '../realtime-host.js';
-import { RealtimeTransport } from '../realtime-transport.js';
-import { RealtimeConnections } from '../session/realtime-connections.js';
-import { SocketSink } from './socket-sink.js';
+import { StreamAuthenticator } from '../auth/stream-authenticator.ts';
+import { StreamRejection } from '../auth/stream-rejection.ts';
+import type { StreamPrincipal } from '../auth/stream-principal.ts';
+import type { RealtimeHost } from '../realtime-host.ts';
+import { RealtimeTransport } from '../realtime-transport.ts';
+import { RealtimeConnections } from '../session/realtime-connections.ts';
+import { SocketSink } from './socket-sink.ts';
 
 /** Where Socket.IO is mounted and who can open it from the browser. */
 export interface SocketIoTransportOptions {

@@ -7,10 +7,10 @@ import { FixedClock } from '@platform/kernel/test-utils';
 import {
   CountingCredentialsProvider,
   StaticCredentialsProvider,
-} from '../../__tests__/utils/index.js';
-import { SigV4Service } from '../sigv4-service.enum.js';
-import { SigV4Signer } from '../sigv4-signer.js';
-import type { AwsCredentialsProvider } from '../../aws-credentials-provider.js';
+} from '../../__tests__/utils/index.ts';
+import { SigV4Service } from '../sigv4-service.enum.ts';
+import { SigV4Signer } from '../sigv4-signer.ts';
+import type { AwsCredentialsProvider } from '../../aws-credentials-provider.ts';
 
 const ACCESS_KEY_ID = 'test-access-key-id';
 const SECRET_ACCESS_KEY = 'test-secret-access-key';

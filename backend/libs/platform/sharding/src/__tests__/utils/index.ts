@@ -1,19 +1,19 @@
-export { CountingDirectoryStore } from './counting-directory-store.js';
-export { Deferred } from './deferred.js';
-export { FailingRoutingCache } from './failing-routing-cache.js';
-export { InMemoryDirectoryStore } from './in-memory-directory-store.js';
-export { InMemoryRoutingCache } from './in-memory-routing-cache.js';
-export { PlacementBuilder } from './placement-builder.js';
+export { CountingDirectoryStore } from './counting-directory-store.ts';
+export { Deferred } from './deferred.ts';
+export { FailingRoutingCache } from './failing-routing-cache.ts';
+export { InMemoryDirectoryStore } from './in-memory-directory-store.ts';
+export { InMemoryRoutingCache } from './in-memory-routing-cache.ts';
+export { PlacementBuilder } from './placement-builder.ts';
 export {
   runDirectoryStoreContract,
   type DirectoryContractSubject,
-} from './run-directory-store-contract.js';
+} from './run-directory-store-contract.ts';
 export {
   runRoutingCacheContract,
   type RoutingCacheContractSubject,
-} from './run-routing-cache-contract.js';
+} from './run-routing-cache-contract.ts';
 export {
   runTenantWriteGateContract,
   type TenantWriteGateContractSubject,
-} from './run-tenant-write-gate-contract.js';
-export { TestMoves, TestTenants } from './test-tenants.js';
+} from './run-tenant-write-gate-contract.ts';
+export { TestMoves, TestTenants } from './test-tenants.ts';

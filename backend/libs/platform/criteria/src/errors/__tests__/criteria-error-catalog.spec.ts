@@ -1,6 +1,6 @@
 import { ErrorAudience, platformErrorCatalog } from '@contracts/platform';
-import { criteriaErrorCatalog } from '../criteria-error-catalog.js';
-import { CriteriaErrorCode } from '../criteria-error-code.enum.js';
+import { criteriaErrorCatalog } from '../criteria-error-catalog.ts';
+import { CriteriaErrorCode } from '../criteria-error-code.enum.ts';
 
 describe('criteriaErrorCatalog', () => {
   describe('when it is read', () => {

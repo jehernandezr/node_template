@@ -1,14 +1,14 @@
 import type { DynamicModule, NestApplicationOptions } from '@nestjs/common';
-import type { ServiceDefinition } from '../../service-definition.js';
-import { ServiceDefinitionValidator } from '../../service-definition-validator.js';
-import { LatticeTargetServer } from '../runtime/lattice-target-server.js';
-import { QueueConsumption } from '../runtime/queue-consumption.enum.js';
-import { ServiceHostModule } from '../runtime/service-host.module.js';
-import { NestServiceApplicationFactory } from './nest-service-application-factory.js';
-import { ProcessTermination } from './process-termination.js';
-import { RunningService, type ServiceAddress } from './running-service.js';
-import type { ServiceApplicationFactory } from './service-application-factory.js';
-import type { ServiceBootstrapOptions } from './service-bootstrap-options.js';
+import type { ServiceDefinition } from '../../service-definition.ts';
+import { ServiceDefinitionValidator } from '../../service-definition-validator.ts';
+import { LatticeTargetServer } from '../runtime/lattice-target-server.ts';
+import { QueueConsumption } from '../runtime/queue-consumption.enum.ts';
+import { ServiceHostModule } from '../runtime/service-host.module.ts';
+import { NestServiceApplicationFactory } from './nest-service-application-factory.ts';
+import { ProcessTermination } from './process-termination.ts';
+import { RunningService, type ServiceAddress } from './running-service.ts';
+import type { ServiceApplicationFactory } from './service-application-factory.ts';
+import type { ServiceBootstrapOptions } from './service-bootstrap-options.ts';
 
 /**
  * Startup of a service process. `main.ts` calls `http`, `worker.ts` calls `worker`, a one-off entry calls `task` and

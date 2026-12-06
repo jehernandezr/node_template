@@ -1,12 +1,12 @@
 import type { Abstract, Type } from '@nestjs/common';
-import type { DirectoryStore } from '../ports/directory-store.js';
-import type { DirectoryWriter } from '../ports/directory-writer.js';
-import type { RoutingCache } from '../ports/routing-cache.js';
-import type { ShardDirectoryChannel } from '../ports/shard-directory-channel.js';
-import type { ShardRouterOptions } from '../router/shard-router-options.js';
-import type { ShardingStrategy } from '../sharding-strategy.js';
-import type { TenantWriteGate } from '../ports/tenant-write-gate.js';
-import type { TenantWriteWaiterOptions } from '../write-gate/tenant-write-waiter-options.js';
+import type { DirectoryStore } from '../ports/directory-store.ts';
+import type { DirectoryWriter } from '../ports/directory-writer.ts';
+import type { RoutingCache } from '../ports/routing-cache.ts';
+import type { ShardDirectoryChannel } from '../ports/shard-directory-channel.ts';
+import type { ShardRouterOptions } from '../router/shard-router-options.ts';
+import type { ShardingStrategy } from '../sharding-strategy.ts';
+import type { TenantWriteGate } from '../ports/tenant-write-gate.ts';
+import type { TenantWriteWaiterOptions } from '../write-gate/tenant-write-waiter-options.ts';
 
 /** `ShardRouter` settings the service can change; the module wires the rest. */
 export type ShardRouterTuning = Omit<

@@ -9,11 +9,11 @@ import {
   IdSchema,
   platformContract,
 } from '@contracts/platform';
-import { GlobalUniquenessChecker } from '../global-uniqueness-checker.js';
-import type { JsonObject } from '../json.type.js';
-import { SchemaExportBuilder } from '../schema-export-builder.js';
-import { SchemaOwnership } from '../schema-ownership.js';
-import { ContractFixtures } from './utils/contract-fixtures.js';
+import { GlobalUniquenessChecker } from '../global-uniqueness-checker.ts';
+import type { JsonObject } from '../json.type.ts';
+import { SchemaExportBuilder } from '../schema-export-builder.ts';
+import { SchemaOwnership } from '../schema-ownership.ts';
+import { ContractFixtures } from './utils/contract-fixtures.ts';
 
 type Obj = Record<string, unknown>;
 

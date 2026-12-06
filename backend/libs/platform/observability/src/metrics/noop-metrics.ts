@@ -1,4 +1,4 @@
-import { MetricsPort } from './metrics.port.js';
+import { MetricsPort } from './metrics.port.ts';
 
 /** Discards everything. It is the port when telemetry is off. */
 export class NoopMetrics extends MetricsPort {

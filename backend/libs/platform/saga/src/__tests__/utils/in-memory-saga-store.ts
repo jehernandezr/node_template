@@ -1,16 +1,16 @@
-import { SagaError } from '../../errors/saga-error.js';
-import { SagaErrorCode } from '../../errors/saga-error-code.enum.js';
-import { SagaInstance } from '../../model/saga-instance.js';
-import type { SagaInstanceProps } from '../../model/saga-instance-props.js';
-import { SagaPayload } from '../../model/saga-payload.js';
-import { SagaStatus } from '../../model/saga-status.enum.js';
-import { StepDirection } from '../../model/step-direction.enum.js';
-import type { StepLogEntry } from '../../model/step-log-entry.js';
-import { StepStatus } from '../../model/step-status.enum.js';
-import type { DispatchWrite } from '../../store/dispatch-write.js';
-import type { FencedWrite } from '../../store/fenced-write.js';
-import type { SagaPurge } from '../../store/saga-purge.js';
-import { SagaStore } from '../../store/saga-store.js';
+import { SagaError } from '../../errors/saga-error.ts';
+import { SagaErrorCode } from '../../errors/saga-error-code.enum.ts';
+import { SagaInstance } from '../../model/saga-instance.ts';
+import type { SagaInstanceProps } from '../../model/saga-instance-props.ts';
+import { SagaPayload } from '../../model/saga-payload.ts';
+import { SagaStatus } from '../../model/saga-status.enum.ts';
+import { StepDirection } from '../../model/step-direction.enum.ts';
+import type { StepLogEntry } from '../../model/step-log-entry.ts';
+import { StepStatus } from '../../model/step-status.enum.ts';
+import type { DispatchWrite } from '../../store/dispatch-write.ts';
+import type { FencedWrite } from '../../store/fenced-write.ts';
+import type { SagaPurge } from '../../store/saga-purge.ts';
+import { SagaStore } from '../../store/saga-store.ts';
 
 /** In-memory `SagaStore`. Every read and write goes through a JSON copy, as in a real database. */
 export class InMemorySagaStore extends SagaStore {

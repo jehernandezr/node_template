@@ -5,11 +5,11 @@ import {
   trace,
   TraceFlags,
 } from '@opentelemetry/api';
-import { ExternalTraceparentPropagator } from '../external-traceparent-propagator.js';
-import { IncomingTraceparentPolicy } from '../incoming-traceparent-policy.enum.js';
-import { TraceContextRestorer } from '../trace-context-restorer.js';
-import { Tracing } from '../../tracing/tracing.js';
-import { Redactor } from '../../redaction/redactor.js';
+import { ExternalTraceparentPropagator } from '../external-traceparent-propagator.ts';
+import { IncomingTraceparentPolicy } from '../incoming-traceparent-policy.enum.ts';
+import { TraceContextRestorer } from '../trace-context-restorer.ts';
+import { Tracing } from '../../tracing/tracing.ts';
+import { Redactor } from '../../redaction/redactor.ts';
 
 const EXTERNAL_TRACE = '4bf92f3577b34da6a3ce929d0e0e4736';
 const EXTERNAL_SPAN = '00f067aa0ba902b7';

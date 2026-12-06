@@ -1,14 +1,14 @@
 import type { DeviceApproval } from '@contracts/identity';
 import { IdGenerator } from '@platform/kernel';
 import { SequentialIdGenerator } from '@platform/kernel/test-utils';
-import type { UserRef } from '../../../../shared/types/user-ref.type.js';
-import { DevicesFacade } from '../../application/devices.facade.js';
-import type { DeviceProof } from '../../domain/device-proof.js';
-import type { DeviceRecognition } from '../../domain/device-recognition.js';
-import { DeviceSignedMessage } from '../../domain/device-signed-message.js';
-import type { DeviceSnapshot } from '../../domain/device-snapshot.js';
-import type { RegisterDeviceInput } from '../../domain/register-device-input.js';
-import { NodeDeviceSignatureVerifier } from '../../adapters/node-device-signature-verifier.js';
+import type { UserRef } from '../../../../shared/types/user-ref.type.ts';
+import { DevicesFacade } from '../../application/devices.facade.ts';
+import type { DeviceProof } from '../../domain/device-proof.ts';
+import type { DeviceRecognition } from '../../domain/device-recognition.ts';
+import { DeviceSignedMessage } from '../../domain/device-signed-message.ts';
+import type { DeviceSnapshot } from '../../domain/device-snapshot.ts';
+import type { RegisterDeviceInput } from '../../domain/register-device-input.ts';
+import { NodeDeviceSignatureVerifier } from '../../adapters/node-device-signature-verifier.ts';
 
 /**
  * Devices in memory. The public id is `dv1_<user>_<home tenant>_<device>`, as in the real one, and a sign-in

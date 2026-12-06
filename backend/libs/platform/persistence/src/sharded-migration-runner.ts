@@ -1,9 +1,9 @@
 import type { DataSource } from 'typeorm';
-import type { CatalogDataSource } from './catalog-data-source.js';
-import type { MigrationReport } from './model/migration-report.js';
-import type { ShardLocation } from './model/shard-location.js';
-import type { ShardLister } from './ports/shard-lister.js';
-import type { ShardDataSources } from './shard-data-sources.js';
+import type { CatalogDataSource } from './catalog-data-source.ts';
+import type { MigrationReport } from './model/migration-report.ts';
+import type { ShardLocation } from './model/shard-location.ts';
+import type { ShardLister } from './ports/shard-lister.ts';
+import type { ShardDataSources } from './shard-data-sources.ts';
 
 /**
  * Runs the pending migrations of the catalog and of each logical shard, each database under

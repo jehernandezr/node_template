@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
-import { Mailbox, type MailMatcher, type MailMessage } from './mailbox.js';
-import { PollingWait } from './polling-wait.js';
+import { Mailbox, type MailMatcher, type MailMessage } from './mailbox.ts';
+import { PollingWait } from './polling-wait.ts';
 
 /** The local mailbox: Mailpit, read through its HTTP API, which keeps every email the stack sends. */
 export class MailpitMailbox extends Mailbox {

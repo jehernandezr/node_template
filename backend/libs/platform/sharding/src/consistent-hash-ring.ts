@@ -1,6 +1,6 @@
 import { Hashes } from '@platform/primitives';
-import { ShardingError } from './errors/sharding-error.js';
-import { ShardingErrorCode } from './errors/sharding-error-code.enum.js';
+import { ShardingError } from './errors/sharding-error.ts';
+import { ShardingErrorCode } from './errors/sharding-error-code.enum.ts';
 
 /**
  * Position on the ring. FNV-1a alone clusters sequential suffixes (`nodo#0`, `nodo#1`, ...),

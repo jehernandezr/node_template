@@ -1,20 +1,20 @@
 import { Module, type DynamicModule } from '@nestjs/common';
 import { DiscoveryModule } from '@nestjs/core';
 import { ResilienceModule } from '@platform/resilience/nest';
-import { ExternalApiPolicy } from '../client/external-api-policy.js';
-import { InternalApiError } from '../errors/internal-api-error.js';
-import { InternalApiErrorCode } from '../errors/internal-api-error-code.enum.js';
-import { InternalApiController } from './internal-api.controller.js';
+import { ExternalApiPolicy } from '../client/external-api-policy.ts';
+import { InternalApiError } from '../errors/internal-api-error.ts';
+import { InternalApiErrorCode } from '../errors/internal-api-error-code.enum.ts';
+import { InternalApiController } from './internal-api.controller.ts';
 import {
   InternalApiModuleClass,
   type InternalApiModuleAsyncOptions,
-} from './internal-api.module-definition.js';
-import { InternalApiProviders } from './internal-api.providers.js';
+} from './internal-api.module-definition.ts';
+import { InternalApiProviders } from './internal-api.providers.ts';
 import type {
   InternalApiModuleExtras,
   InternalApiModuleOptions,
-} from './internal-api-module-options.js';
-import { InternalTransportKind } from './internal-transport-kind.enum.js';
+} from './internal-api-module-options.ts';
+import { InternalTransportKind } from './internal-transport-kind.enum.ts';
 
 /**
  * Wiring of the internal API: client, router, transport, incoming

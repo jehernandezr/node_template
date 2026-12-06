@@ -4,8 +4,8 @@ import {
   PlanFeature,
   PlatformRole,
 } from '@contracts/identity';
-import { ApiKeyEnvironment } from '../../api-keys/api-key-environment.enum.js';
-import { AuthStateSchemas } from '../auth-state-schemas.js';
+import { ApiKeyEnvironment } from '../../api-keys/api-key-environment.enum.ts';
+import { AuthStateSchemas } from '../auth-state-schemas.ts';
 
 const GRANT = {
   permissions: [Permission.TasksRead, Permission.BillingWrite],

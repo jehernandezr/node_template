@@ -1,8 +1,8 @@
 import { DurationMs } from '@platform/kernel';
 import { FixedClock } from '@platform/kernel/test-utils';
-import { InMemoryEphemeralStore } from '../../../../__tests__/utils/index.js';
-import { LockoutRules } from '../../../../shared/constants/lockout.constants.js';
-import { TestLoginLockout } from '../../__tests__/utils/index.js';
+import { InMemoryEphemeralStore } from '../../../../__tests__/utils/index.ts';
+import { LockoutRules } from '../../../../shared/constants/lockout.constants.ts';
+import { TestLoginLockout } from '../../__tests__/utils/index.ts';
 
 const IP = '203.0.113.10';
 

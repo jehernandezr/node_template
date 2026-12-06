@@ -1,6 +1,6 @@
 import type { z } from 'zod';
-import { QueryValueKind } from '../enums/query-value-kind.enum.js';
-import type { QueryParam, RawQueryValue } from './query-params.js';
+import { QueryValueKind } from '../enums/query-value-kind.enum.ts';
+import type { QueryParam, RawQueryValue } from './query-params.ts';
 
 /** zod wrappers that do not change the type of the value in the query. */
 const TRANSPARENT = new Set(['optional', 'default', 'prefault', 'readonly']);

@@ -1,4 +1,4 @@
-import type { PendingEmailProof } from '../domain/pending-email-proof.js';
+import type { PendingEmailProof } from '../domain/pending-email-proof.ts';
 
 /** What a token was sent by email for. */
 export enum EmailProofPurpose {

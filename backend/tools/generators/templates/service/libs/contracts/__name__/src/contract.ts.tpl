@@ -3,7 +3,7 @@ import {
   defineTenantDirectoryCalls,
   defineTenantMoveCalls,
 } from '@contracts/platform';
-import { __Name__Call } from './enums/identifiers.enum.js';
+import { __Name__Call } from './enums/identifiers.enum.ts';
 
 /** The tenant move calls of __name__, with their exact type to register and call them. */
 export const __Name__TenantMoveCalls = defineTenantMoveCalls('__name__');

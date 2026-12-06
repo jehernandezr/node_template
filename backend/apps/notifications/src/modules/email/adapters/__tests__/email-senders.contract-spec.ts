@@ -1,8 +1,8 @@
 import { AwsErrorTranslator, SesEmailClient } from '@platform/adapters-aws';
 import { FakeSesClient } from '@platform/adapters-aws/test-utils';
-import { runEmailSenderContract } from '../../__tests__/utils/index.js';
-import { InMemoryEmailSender } from '../in-memory-email-sender.js';
-import { SesEmailSender } from '../ses-email-sender.js';
+import { runEmailSenderContract } from '../../__tests__/utils/index.ts';
+import { InMemoryEmailSender } from '../in-memory-email-sender.ts';
+import { SesEmailSender } from '../ses-email-sender.ts';
 
 runEmailSenderContract('InMemoryEmailSender', () => {
   const sender = new InMemoryEmailSender();

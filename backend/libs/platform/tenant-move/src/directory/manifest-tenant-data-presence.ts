@@ -1,11 +1,11 @@
 import type { ShardDataSources } from '@platform/persistence';
 import type { DirectoryStore, TenantPlacement } from '@platform/sharding';
 import type { DataSource } from 'typeorm';
-import type { TenantMoveManifest } from '../manifest/tenant-move-manifest.js';
-import { SqlIdentifier } from '../transfer/batch/sql-identifier.js';
-import { TenantRowFilter } from '../transfer/batch/tenant-row-filter.js';
-import { TenantSession } from '../transfer/batch/tenant-session.js';
-import { TenantDataPresence } from './tenant-data-presence.js';
+import type { TenantMoveManifest } from '../manifest/tenant-move-manifest.ts';
+import { SqlIdentifier } from '../transfer/batch/sql-identifier.ts';
+import { TenantRowFilter } from '../transfer/batch/tenant-row-filter.ts';
+import { TenantSession } from '../transfer/batch/tenant-session.ts';
+import { TenantDataPresence } from './tenant-data-presence.ts';
 
 /**
  * Looks for tenant rows in the service manifest tables, shard by shard of its placement. Only the

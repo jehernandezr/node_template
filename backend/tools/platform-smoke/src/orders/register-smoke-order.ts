@@ -2,11 +2,11 @@ import { Injectable } from '@nestjs/common';
 import { Clock, IdGenerator, TransactionManager } from '@platform/kernel';
 import { OutboxWriter } from '@platform/messaging';
 import { EnvelopeFactory } from '@platform/messaging';
-import { SmokeService } from '../smoke-service.enum.js';
-import { SmokeOrder } from './smoke-order.js';
-import { SmokeOrderCreated } from './smoke-order-events.js';
-import { SmokeOrderRepository } from './smoke-order.repository.js';
-import { SmokeOrderStatus } from './smoke-order-status.enum.js';
+import { SmokeService } from '../smoke-service.enum.ts';
+import { SmokeOrder } from './smoke-order.ts';
+import { SmokeOrderCreated } from './smoke-order-events.ts';
+import { SmokeOrderRepository } from './smoke-order.repository.ts';
+import { SmokeOrderStatus } from './smoke-order-status.enum.ts';
 
 /** Data to register an order: the owning tenant and the customer. */
 export interface RegisterSmokeOrderInput {

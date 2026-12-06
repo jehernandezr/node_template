@@ -1,4 +1,4 @@
-import type { ValkeyArgument } from './valkey-argument.js';
+import type { ValkeyArgument } from './valkey-argument.ts';
 
 /**
  * What the adapters use from a Valkey client: a generic call to

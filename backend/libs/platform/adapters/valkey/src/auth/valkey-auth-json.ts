@@ -1,6 +1,6 @@
 import type { z } from 'zod';
-import { ValkeyCommand } from '../valkey-command.enum.js';
-import { ValkeyUnexpectedReplyError } from '../valkey-unexpected-reply.error.js';
+import { ValkeyCommand } from '../valkey-command.enum.ts';
+import { ValkeyUnexpectedReplyError } from '../valkey-unexpected-reply.error.ts';
 
 /** Reads and writes the JSON values of `auth:*` with the shape set by `AuthStateSchemas`. */
 export class ValkeyAuthJson {

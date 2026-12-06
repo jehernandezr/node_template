@@ -5,11 +5,11 @@ import {
   type UserProfile,
 } from '@contracts/identity';
 import { TransactionManager } from '@platform/kernel';
-import { IdentityError } from '../../../shared/errors/identity.error.js';
-import type { UserRef } from '../../../shared/types/user-ref.type.js';
-import { UserRepository } from '../ports/user.repository.js';
-import { UserProfileView } from './user-profile-view.js';
-import { UserReader } from './user-reader.js';
+import { IdentityError } from '../../../shared/errors/identity.error.ts';
+import type { UserRef } from '../../../shared/types/user-ref.type.ts';
+import { UserRepository } from '../ports/user.repository.ts';
+import { UserProfileView } from './user-profile-view.ts';
+import { UserReader } from './user-reader.ts';
 
 /** Changes the user's display name or language. */
 @Injectable()

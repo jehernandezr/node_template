@@ -1,6 +1,6 @@
 import { ConfigSection } from '@platform/config';
 import { z } from 'zod';
-import { InternalApiSignerKind } from './internal-api-signer-kind.enum.js';
+import { InternalApiSignerKind } from './internal-api-signer-kind.enum.ts';
 
 /** Variable that chooses the signer of a service's internal calls. */
 export const internalApiSignerConfigSchema = z.object({

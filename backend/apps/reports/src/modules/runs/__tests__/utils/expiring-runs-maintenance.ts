@@ -2,8 +2,8 @@ import {
   ReportRunMaintenance,
   type StalledRun,
   type TenantRun,
-} from '../../ports/report-run-maintenance.js';
-import type { InMemoryResults } from './in-memory-results.js';
+} from '../../ports/report-run-maintenance.ts';
+import type { InMemoryResults } from './in-memory-results.ts';
 
 /** Maintenance whose runs expire once, and which finds again those whose result is still stored. */
 export class ExpiringRunsMaintenance extends ReportRunMaintenance {

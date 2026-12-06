@@ -5,10 +5,10 @@ import {
   type ErrorCatalogEntry,
 } from '@contracts/platform';
 import { PlatformError } from '@platform/kernel';
-import { HttpProblemError } from './http-problem.error.js';
-import { HttpHeader } from './http-header.enum.js';
-import type { ProblemResponse } from './problem-response.js';
-import type { ErrorCatalogRegistry } from './error-catalog-registry.js';
+import { HttpProblemError } from './http-problem.error.ts';
+import { HttpHeader } from './http-header.enum.ts';
+import type { ProblemResponse } from './problem-response.ts';
+import type { ErrorCatalogRegistry } from './error-catalog-registry.ts';
 
 /**
  * Converts any request error into Problem Details. Only the catalog title comes out: never

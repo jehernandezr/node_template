@@ -4,9 +4,9 @@ import type {
   TaskDeletedPayload,
   TaskUpdatedPayload,
 } from '@contracts/tasks';
-import type { TaskChangeSet } from '../domain/task-change-set.js';
-import type { Task } from '../domain/task.js';
-import { TaskViews } from './task-views.js';
+import type { TaskChangeSet } from '../domain/task-change-set.ts';
+import type { Task } from '../domain/task.ts';
+import { TaskViews } from './task-views.ts';
 
 /** A task's integration events, built from its already saved state. Pure utility. */
 export class TaskEvents {

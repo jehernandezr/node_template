@@ -1,6 +1,6 @@
 import { DurationMs } from '@platform/kernel';
-import { InvalidCronExpressionError } from '../errors/invalid-cron-expression.error.js';
-import { CronField } from './cron-field.js';
+import { InvalidCronExpressionError } from '../errors/invalid-cron-expression.error.ts';
+import { CronField } from './cron-field.ts';
 
 const SEARCH_YEARS = 5;
 const SUNDAY = 0;

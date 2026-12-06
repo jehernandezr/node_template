@@ -1,4 +1,4 @@
-import type { ResourceOptions } from '../endpoint-options.js';
+import type { ResourceOptions } from '../endpoint-options.ts';
 
 /** Metadata that `@Resource` stores on the controller class. */
 export interface ResourceMetadata {

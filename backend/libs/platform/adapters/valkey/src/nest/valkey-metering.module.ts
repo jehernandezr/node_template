@@ -1,7 +1,7 @@
 import { Global, Module } from '@nestjs/common';
-import { ValkeyUsageCounterStore } from '../metering/valkey-usage-counter-store.js';
-import { ValkeyCommandExecutor } from '../valkey-command-executor.js';
-import { ValkeyKeyspace } from '../valkey-keyspace.js';
+import { ValkeyUsageCounterStore } from '../metering/valkey-usage-counter-store.ts';
+import { ValkeyCommandExecutor } from '../valkey-command-executor.ts';
+import { ValkeyKeyspace } from '../valkey-keyspace.ts';
 
 /**
  * Usage counters on the `ValkeyModule` client, for `MeteringModule.forRoot({ counters })`. It is

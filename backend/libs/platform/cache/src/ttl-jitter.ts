@@ -1,6 +1,6 @@
 import type { RandomSource } from '@platform/kernel';
-import { CacheInvalidArgumentError } from './errors/cache-invalid-argument.error.js';
-import { CacheGuard } from './errors/cache-guard.js';
+import { CacheInvalidArgumentError } from './errors/cache-invalid-argument.error.ts';
+import { CacheGuard } from './errors/cache-guard.ts';
 
 /**
  * Spreads expirations randomly around their base, so many

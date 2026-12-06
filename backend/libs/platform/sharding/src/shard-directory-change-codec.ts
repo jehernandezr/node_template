@@ -1,6 +1,6 @@
-import { ShardDirectoryChangeKind } from './model/shard-directory-change-kind.enum.js';
-import type { ShardDirectoryChanged } from './model/shard-directory-changed.js';
-import { ShardingEvent } from './model/sharding-event.enum.js';
+import { ShardDirectoryChangeKind } from './model/shard-directory-change-kind.enum.ts';
+import type { ShardDirectoryChanged } from './model/shard-directory-changed.ts';
+import { ShardingEvent } from './model/sharding-event.enum.ts';
 
 /** Serializes and validates directory changes that travel over a text channel (Valkey pub/sub, a queue). */
 export class ShardDirectoryChangeCodec {

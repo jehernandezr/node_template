@@ -8,9 +8,9 @@ import { InProcessInternalApi } from '@platform/internal-api/test-utils';
 import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { CallOutcome } from '@platform/primitives';
 import { TenantMoveErrorCode } from '@platform/tenant-move';
-import { FollowerDirectoryUnavailableError } from '../../../../shared/errors/follower-directory-unavailable.error.js';
-import { TenantDirectoryFollowers } from '../../application/sagas/tenant-onboarding/tenant-directory-followers.js';
-import { InternalFollowerDirectories } from '../internal-follower-directories.js';
+import { FollowerDirectoryUnavailableError } from '../../../../shared/errors/follower-directory-unavailable.error.ts';
+import { TenantDirectoryFollowers } from '../../application/sagas/tenant-onboarding/tenant-directory-followers.ts';
+import { InternalFollowerDirectories } from '../internal-follower-directories.ts';
 
 const ENTRY: TenantDirectoryEntry = {
   tenantId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a05',

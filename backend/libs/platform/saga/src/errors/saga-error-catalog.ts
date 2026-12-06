@@ -1,5 +1,5 @@
 import { defineErrorCatalog, ErrorSpecs } from '@contracts/platform';
-import { SagaErrorCode } from './saga-error-code.enum.js';
+import { SagaErrorCode } from './saga-error-code.enum.ts';
 
 /**
  * Catalog of the `@platform/saga` codes. The codes are internal: the

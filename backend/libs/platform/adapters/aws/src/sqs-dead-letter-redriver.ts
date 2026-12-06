@@ -1,13 +1,13 @@
 import { SendMessageCommand, type SQSClient } from '@aws-sdk/client-sqs';
 import type { QueueDef } from '@platform/messaging';
 import type { LoggerPort } from '@platform/observability';
-import type { AwsErrorTranslator } from './aws-error-translator.js';
-import type { AwsMessagingNames } from './aws-messaging-names.js';
-import { AwsOperation } from './aws-operation.enum.js';
-import { DeadLetterAttribute } from './dead-letter-attribute.enum.js';
-import type { DeadLetterResult } from './delivery-report.js';
-import { SqsConsumerConfig } from './sqs-consumer-config.js';
-import type { SqsDelivery } from './sqs-delivery.js';
+import type { AwsErrorTranslator } from './aws-error-translator.ts';
+import type { AwsMessagingNames } from './aws-messaging-names.ts';
+import { AwsOperation } from './aws-operation.enum.ts';
+import { DeadLetterAttribute } from './dead-letter-attribute.enum.ts';
+import type { DeadLetterResult } from './delivery-report.ts';
+import { SqsConsumerConfig } from './sqs-consumer-config.ts';
+import type { SqsDelivery } from './sqs-delivery.ts';
 
 /**
  * Copies to the queue's DLQ a message the dispatcher declared lost

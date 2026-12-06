@@ -1,4 +1,4 @@
-import { PayloadLimit } from '../payload-limit.js';
+import { PayloadLimit } from '../payload-limit.ts';
 
 describe('PayloadLimit', () => {
   it('measures the UTF-8 bytes of the JSON text', () => {

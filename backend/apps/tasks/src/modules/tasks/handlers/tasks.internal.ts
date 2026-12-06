@@ -13,9 +13,9 @@ import {
 import type { HandlerResult } from '@platform/internal-api';
 import { InternalHandler } from '@platform/internal-api/nest';
 import { CallOutcome } from '@platform/primitives';
-import { EraseUserFromTasksUseCase } from '../application/erase-user-from-tasks.use-case.js';
-import { ListTaskChangesUseCase } from '../application/list-task-changes.use-case.js';
-import { RestoreUserInTasksUseCase } from '../application/restore-user-in-tasks.use-case.js';
+import { EraseUserFromTasksUseCase } from '../application/erase-user-from-tasks.use-case.ts';
+import { ListTaskChangesUseCase } from '../application/list-task-changes.use-case.ts';
+import { RestoreUserInTasksUseCase } from '../application/restore-user-in-tasks.use-case.ts';
 
 /** Internal calls of tasks: erasing and restoring a user for the account deletion saga and the change feed for reports. */
 @Injectable()

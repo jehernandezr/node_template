@@ -1,7 +1,7 @@
 import type { Abstract, Type } from '@nestjs/common';
 import type { JobLock } from '@platform/kernel';
 import type { LoggerPort, MetricsPort } from '@platform/observability';
-import type { SchedulingMode } from '../scheduling-mode.enum.js';
+import type { SchedulingMode } from '../scheduling-mode.enum.ts';
 
 /**
  * `SchedulingModule` options that can come from configuration, so

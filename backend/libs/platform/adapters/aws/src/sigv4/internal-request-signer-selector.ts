@@ -4,9 +4,9 @@ import {
   type InternalRequestSigner,
 } from '@platform/internal-api';
 import type { Clock } from '@platform/kernel';
-import type { AwsCredentialsProvider } from '../aws-credentials-provider.js';
-import { SigV4Signer } from './sigv4-signer.js';
-import type { SigV4SignerSettings } from './sigv4-signer-settings.js';
+import type { AwsCredentialsProvider } from '../aws-credentials-provider.ts';
+import { SigV4Signer } from './sigv4-signer.ts';
+import type { SigV4SignerSettings } from './sigv4-signer-settings.ts';
 
 /** What is needed to build any of the signers. */
 export interface InternalRequestSignerDependencies {

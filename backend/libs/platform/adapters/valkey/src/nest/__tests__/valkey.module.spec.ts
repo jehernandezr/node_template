@@ -6,24 +6,24 @@ import { ConfigValidationError } from '@platform/config';
 import { HealthRegistry } from '@platform/observability';
 import { HealthState, JobLock } from '@platform/kernel';
 import type { Valkey } from 'iovalkey';
-import { ValkeyAuthRevocationFeed } from '../../auth/valkey-auth-revocation-feed.js';
-import { ValkeyAuthStateReader } from '../../auth/valkey-auth-state-reader.js';
-import { ValkeyAuthStateWriter } from '../../auth/valkey-auth-state-writer.js';
-import { ValkeyAuthMode } from '../../valkey-auth-mode.enum.js';
-import { ValkeyBloomFilterFactory } from '../../valkey-bloom-filter-factory.js';
-import { ValkeyCache } from '../../valkey-cache.js';
-import { ValkeyCircuit } from '../../valkey-circuit.js';
-import { ValkeyCommand } from '../../valkey-command.enum.js';
-import { ValkeyCommandExecutor } from '../../valkey-command-executor.js';
-import { ValkeyErrorCode } from '../../valkey-error-code.enum.js';
-import { ValkeyErrorTranslator } from '../../valkey-error-translator.js';
-import { ValkeyHealthIndicator } from '../../valkey-health-indicator.js';
-import { ValkeyJobLock } from '../../valkey-job-lock.js';
-import { ValkeyKeyspace } from '../../valkey-keyspace.js';
-import { ValkeyRateLimiter } from '../../valkey-rate-limiter.js';
-import { ValkeyRoutingCache } from '../../valkey-routing-cache.js';
-import { ValkeyShardDirectoryChannel } from '../../valkey-shard-directory-channel.js';
-import { ValkeySubscriberSource } from '../../valkey-subscriber-source.js';
+import { ValkeyAuthRevocationFeed } from '../../auth/valkey-auth-revocation-feed.ts';
+import { ValkeyAuthStateReader } from '../../auth/valkey-auth-state-reader.ts';
+import { ValkeyAuthStateWriter } from '../../auth/valkey-auth-state-writer.ts';
+import { ValkeyAuthMode } from '../../valkey-auth-mode.enum.ts';
+import { ValkeyBloomFilterFactory } from '../../valkey-bloom-filter-factory.ts';
+import { ValkeyCache } from '../../valkey-cache.ts';
+import { ValkeyCircuit } from '../../valkey-circuit.ts';
+import { ValkeyCommand } from '../../valkey-command.enum.ts';
+import { ValkeyCommandExecutor } from '../../valkey-command-executor.ts';
+import { ValkeyErrorCode } from '../../valkey-error-code.enum.ts';
+import { ValkeyErrorTranslator } from '../../valkey-error-translator.ts';
+import { ValkeyHealthIndicator } from '../../valkey-health-indicator.ts';
+import { ValkeyJobLock } from '../../valkey-job-lock.ts';
+import { ValkeyKeyspace } from '../../valkey-keyspace.ts';
+import { ValkeyRateLimiter } from '../../valkey-rate-limiter.ts';
+import { ValkeyRoutingCache } from '../../valkey-routing-cache.ts';
+import { ValkeyShardDirectoryChannel } from '../../valkey-shard-directory-channel.ts';
+import { ValkeySubscriberSource } from '../../valkey-subscriber-source.ts';
 import {
   FakePubSubBroker,
   FakeValkeyClient,
@@ -31,14 +31,14 @@ import {
   RecordingLogger,
   StaticTokenProvider,
   ThrowingCircuitListener,
-} from '../../__tests__/utils/index.js';
+} from '../../__tests__/utils/index.ts';
 import { AuthModule } from '@platform/auth/nest';
 import { FakeAccessGrantSource } from '@platform/auth/test-utils';
-import { ValkeyModule } from '../valkey.module.js';
-import { VALKEY_CLIENT } from '../valkey.tokens.js';
-import { AuthSourcesTestModule } from './utils/auth-sources-test.module.js';
-import { EmptyJwksKeySource } from './utils/empty-jwks-key-source.js';
-import { ValkeyTestPlatformModule } from './utils/valkey-test-platform.module.js';
+import { ValkeyModule } from '../valkey.module.ts';
+import { VALKEY_CLIENT } from '../valkey.tokens.ts';
+import { AuthSourcesTestModule } from './utils/auth-sources-test.module.ts';
+import { EmptyJwksKeySource } from './utils/empty-jwks-key-source.ts';
+import { ValkeyTestPlatformModule } from './utils/valkey-test-platform.module.ts';
 
 describe('ValkeyModule', () => {
   let logger: RecordingLogger;

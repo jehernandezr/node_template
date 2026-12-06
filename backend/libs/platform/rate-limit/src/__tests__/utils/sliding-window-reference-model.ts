@@ -1,8 +1,8 @@
 import type { FixedClock } from '@platform/kernel/test-utils';
-import type { RateLimitResult } from '../../rate-limit-result.js';
-import type { RateLimitRule } from '../../rate-limit-rule.js';
-import { SlidingWindow } from '../../sliding-window.js';
-import type { WindowCounts } from '../../window-counts.js';
+import type { RateLimitResult } from '../../rate-limit-result.ts';
+import type { RateLimitRule } from '../../rate-limit-rule.ts';
+import { SlidingWindow } from '../../sliding-window.ts';
+import type { WindowCounts } from '../../window-counts.ts';
 
 /** State of the key in its current fixed window. */
 interface ModelState {

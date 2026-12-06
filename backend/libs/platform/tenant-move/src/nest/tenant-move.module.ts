@@ -13,27 +13,27 @@ import {
   ShardRouter,
   TenantWriteGate,
 } from '@platform/sharding';
-import { OpenSagaActivity } from '../activity/open-saga-activity.js';
-import { TenantMoveActivity } from '../application/tenant-move-activity.js';
-import { TenantMoveFence } from '../application/tenant-move-fence.js';
-import { TenantMoveListener } from '../application/tenant-move-listener.js';
-import { ShardTenantMoveFence } from '../fence/shard-tenant-move-fence.js';
-import { TenantSession } from '../transfer/batch/tenant-session.js';
-import { PooledShardConnections } from '../transfer/typeorm/pooled-shard-connections.js';
-import { ShardConnections } from '../transfer/typeorm/shard-connections.js';
-import { TenantMoveShards } from '../application/tenant-move-shards.js';
-import { TenantMoves } from '../application/tenant-moves.js';
+import { OpenSagaActivity } from '../activity/open-saga-activity.ts';
+import { TenantMoveActivity } from '../application/tenant-move-activity.ts';
+import { TenantMoveFence } from '../application/tenant-move-fence.ts';
+import { TenantMoveListener } from '../application/tenant-move-listener.ts';
+import { ShardTenantMoveFence } from '../fence/shard-tenant-move-fence.ts';
+import { TenantSession } from '../transfer/batch/tenant-session.ts';
+import { PooledShardConnections } from '../transfer/typeorm/pooled-shard-connections.ts';
+import { ShardConnections } from '../transfer/typeorm/shard-connections.ts';
+import { TenantMoveShards } from '../application/tenant-move-shards.ts';
+import { TenantMoves } from '../application/tenant-moves.ts';
 import {
   TenantMoveConfig,
   type TenantMoveSettings,
-} from '../config/tenant-move.config.js';
-import { MergedTenantMoveManifest } from '../manifest/merged-tenant-move-manifest.js';
-import { TenantMoveManifest } from '../manifest/tenant-move-manifest.js';
-import { TenantMoveTargets } from '../targets/tenant-move-targets.js';
-import { TenantDataTransfer } from '../transfer/tenant-data-transfer.js';
-import { TenantDataTransferSelector } from '../transfer/tenant-data-transfer-selector.js';
-import type { TenantMoveFeatureOptions } from './tenant-move-feature-options.js';
-import { TenantMoveCallsFactory } from './tenant-move-calls.factory.js';
+} from '../config/tenant-move.config.ts';
+import { MergedTenantMoveManifest } from '../manifest/merged-tenant-move-manifest.ts';
+import { TenantMoveManifest } from '../manifest/tenant-move-manifest.ts';
+import { TenantMoveTargets } from '../targets/tenant-move-targets.ts';
+import { TenantDataTransfer } from '../transfer/tenant-data-transfer.ts';
+import { TenantDataTransferSelector } from '../transfer/tenant-data-transfer-selector.ts';
+import type { TenantMoveFeatureOptions } from './tenant-move-feature-options.ts';
+import { TenantMoveCallsFactory } from './tenant-move-calls.factory.ts';
 
 /**
  * Registers the move calls of a service over its manifest. Requires the platform persistence and

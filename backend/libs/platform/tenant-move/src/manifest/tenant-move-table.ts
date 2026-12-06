@@ -1,4 +1,4 @@
-import type { TenantMoveSelectorKind } from './tenant-move-selector-kind.enum.js';
+import type { TenantMoveSelectorKind } from './tenant-move-selector-kind.enum.ts';
 
 /** Rows of a table with its own tenant column. */
 export interface TenantColumnSelector {

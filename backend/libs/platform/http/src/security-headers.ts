@@ -1,5 +1,5 @@
-import { HttpHeader } from './http-header.enum.js';
-import { HttpLimits } from './http-limits.js';
+import { HttpHeader } from './http-header.enum.ts';
+import { HttpLimits } from './http-limits.ts';
 
 /** Security headers of every response. Auth routes are also never cached. */
 export class SecurityHeaders {

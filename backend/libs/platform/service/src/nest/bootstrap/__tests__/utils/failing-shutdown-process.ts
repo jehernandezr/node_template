@@ -1,4 +1,4 @@
-import { ProcessTermination } from '../../process-termination.js';
+import { ProcessTermination } from '../../process-termination.ts';
 
 /**
  * Child process of the termination test: its shutdown always fails with the message of its first argument, and it

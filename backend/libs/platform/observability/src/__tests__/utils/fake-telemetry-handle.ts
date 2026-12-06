@@ -1,5 +1,5 @@
-import { NoopMetrics } from '../../metrics/noop-metrics.js';
-import { TelemetryHandle } from '../../telemetry/telemetry-handle.js';
+import { NoopMetrics } from '../../metrics/noop-metrics.ts';
+import { TelemetryHandle } from '../../telemetry/telemetry-handle.ts';
 
 /** SDK-less telemetry that counts shutdowns and flushes and keeps the export headers it is given, for tests. */
 export class FakeTelemetryHandle extends TelemetryHandle {

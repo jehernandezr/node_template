@@ -1,1 +1,1 @@
-export * from './report.routes.js';
+export * from './report.routes.ts';

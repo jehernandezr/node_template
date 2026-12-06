@@ -1,13 +1,13 @@
 import { Injectable } from '@nestjs/common';
 import { UserStatus } from '@contracts/identity';
 import { UseCase } from '@platform/kernel';
-import { IdentityEmailTemplate } from '../../../shared/enums/identity-email-template.enum.js';
-import { IdentityMailer } from '../../alerts/index.js';
+import { IdentityEmailTemplate } from '../../../shared/enums/identity-email-template.enum.ts';
+import { IdentityMailer } from '../../alerts/index.ts';
 import {
   EmailProofPurpose,
   EmailProofStore,
-} from '../ports/email-proof-store.js';
-import { UserReader } from './user-reader.js';
+} from '../ports/email-proof-store.ts';
+import { UserReader } from './user-reader.ts';
 
 /** Sends another verification email. Responds the same whether or not the account exists. */
 @Injectable()

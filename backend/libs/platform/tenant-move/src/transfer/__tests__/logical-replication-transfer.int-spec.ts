@@ -1,7 +1,7 @@
 /**
  * @isolated-server Logical replication creates publications, subscriptions and replication slots on its server.
  */
-import { AssignedShardConnections } from '../../__tests__/utils/assigned-shard-connections.js';
+import { AssignedShardConnections } from '../../__tests__/utils/assigned-shard-connections.ts';
 import {
   SystemClock,
   UuidV7IdGenerator,
@@ -13,16 +13,16 @@ import {
   TestDatabaseServer,
 } from '@platform/persistence/test-utils';
 import type { DataSource } from 'typeorm';
-import { TenantMoveErrorCode } from '../../errors/tenant-move-error-code.enum.js';
+import { TenantMoveErrorCode } from '../../errors/tenant-move-error-code.enum.ts';
 import {
   LedgerManifest,
   LedgersOnlyManifest,
   TransferTestDatabases,
-} from '../../__tests__/utils/index.js';
-import { BatchTenantDataTransfer } from '../batch/batch-tenant-data-transfer.js';
-import { LogicalReplicationTransfer } from '../logical/logical-replication-transfer.js';
-import { ReplicationNames } from '../logical/replication-names.js';
-import type { TenantTransfer } from '../tenant-transfer.js';
+} from '../../__tests__/utils/index.ts';
+import { BatchTenantDataTransfer } from '../batch/batch-tenant-data-transfer.ts';
+import { LogicalReplicationTransfer } from '../logical/logical-replication-transfer.ts';
+import { ReplicationNames } from '../logical/replication-names.ts';
+import type { TenantTransfer } from '../tenant-transfer.ts';
 
 const ids = new UuidV7IdGenerator(new SystemClock(), new SystemRandomSource());
 const newId = (): string => ids.next().toString();

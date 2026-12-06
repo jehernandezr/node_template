@@ -1,6 +1,6 @@
 import type { CallResolver } from '@platform/internal-api';
-import type { CompiledSaga } from './compiled-saga.js';
-import { SagaFlow } from './saga-flow.js';
+import type { CompiledSaga } from './compiled-saga.ts';
+import { SagaFlow } from './saga-flow.ts';
 
 /**
  * Base class of a saga. Subclasses declare a unique `type` and describe

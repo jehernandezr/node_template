@@ -1,7 +1,7 @@
-import { InternalApiError } from '../errors/internal-api-error.js';
-import { InternalApiErrorCode } from '../errors/internal-api-error-code.enum.js';
-import type { InternalCaller } from './internal-caller.js';
-import { InternalCallAuthenticator } from './internal-call-authenticator.js';
+import { InternalApiError } from '../errors/internal-api-error.ts';
+import { InternalApiErrorCode } from '../errors/internal-api-error-code.enum.ts';
+import type { InternalCaller } from './internal-caller.ts';
+import { InternalCallAuthenticator } from './internal-call-authenticator.ts';
 
 /**
  * Authenticator that rejects every call. The module uses it when it does not receive

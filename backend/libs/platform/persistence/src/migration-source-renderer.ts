@@ -1,4 +1,4 @@
-import type { MigrationStatement } from './model/migration-statement.js';
+import type { MigrationStatement } from './model/migration-statement.ts';
 
 /**
  * Writes the TypeScript code of a TypeORM migration with `up` and `down`. It is separate from

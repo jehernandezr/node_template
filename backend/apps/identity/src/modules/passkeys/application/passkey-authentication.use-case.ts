@@ -13,21 +13,21 @@ import {
   type StepUpResult,
 } from '@contracts/identity';
 import { Clock } from '@platform/kernel';
-import { DeploymentRegion } from '../../../shared/sign-in/deployment-region.js';
-import { PendingPurpose } from '../../../shared/enums/pending-purpose.enum.js';
-import { IdentityError } from '../../../shared/errors/identity.error.js';
-import { SignInResponses } from '../../../shared/utils/sign-in-responses.js';
-import type { ClientInfo } from '../../../shared/types/client-info.type.js';
-import type { PendingAuthentication } from '../../../shared/types/pending-authentication.type.js';
-import type { UserRef } from '../../../shared/types/user-ref.type.js';
-import { DevicesFacade, type DeviceProof } from '../../devices/index.js';
-import { MfaFacade } from '../../mfa/index.js';
-import { SessionsFacade } from '../../sessions/index.js';
-import { UsersFacade } from '../../users/index.js';
-import { PasskeyDirectory } from '../ports/passkey-directory.js';
-import { WebAuthnPurpose } from '../domain/webauthn-challenge.js';
-import { WebAuthnVerifier } from '../ports/webauthn-verifier.js';
-import { PasskeyCeremony } from './passkey-ceremony.js';
+import { DeploymentRegion } from '../../../shared/sign-in/deployment-region.ts';
+import { PendingPurpose } from '../../../shared/enums/pending-purpose.enum.ts';
+import { IdentityError } from '../../../shared/errors/identity.error.ts';
+import { SignInResponses } from '../../../shared/utils/sign-in-responses.ts';
+import type { ClientInfo } from '../../../shared/types/client-info.type.ts';
+import type { PendingAuthentication } from '../../../shared/types/pending-authentication.type.ts';
+import type { UserRef } from '../../../shared/types/user-ref.type.ts';
+import { DevicesFacade, type DeviceProof } from '../../devices/index.ts';
+import { MfaFacade } from '../../mfa/index.ts';
+import { SessionsFacade } from '../../sessions/index.ts';
+import { UsersFacade } from '../../users/index.ts';
+import { PasskeyDirectory } from '../ports/passkey-directory.ts';
+import { WebAuthnPurpose } from '../domain/webauthn-challenge.ts';
+import { WebAuthnVerifier } from '../ports/webauthn-verifier.ts';
+import { PasskeyCeremony } from './passkey-ceremony.ts';
 
 /**
  * Passkeys as a way in: passwordless sign-in, second factor of a pending sign-in and step-up. A passkey with

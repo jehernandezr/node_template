@@ -35,25 +35,25 @@ import {
   RecordingCacheErrorReporter,
   runCachePortContract,
 } from '@platform/cache/test-utils';
-import { ValkeyAuthTokenProvider } from '../valkey-auth-token-provider.js';
-import { ValkeyBloomFilter } from '../valkey-bloom-filter.js';
-import { ValkeyCache } from '../valkey-cache.js';
-import { ValkeyClientFactory } from '../valkey-client-factory.js';
-import { ValkeyHealthIndicator } from '../valkey-health-indicator.js';
-import { ValkeyJobLock } from '../valkey-job-lock.js';
-import { ValkeyKeyspace } from '../valkey-keyspace.js';
-import { ValkeyRoutingCache } from '../valkey-routing-cache.js';
-import { ValkeyShardDirectoryChannel } from '../valkey-shard-directory-channel.js';
-import { ValkeySubscriberSource } from '../valkey-subscriber-source.js';
-import { ValkeyAuthMode } from '../valkey-auth-mode.enum.js';
-import { valkeyConfigSchema } from '../valkey.config.js';
+import { ValkeyAuthTokenProvider } from '../valkey-auth-token-provider.ts';
+import { ValkeyBloomFilter } from '../valkey-bloom-filter.ts';
+import { ValkeyCache } from '../valkey-cache.ts';
+import { ValkeyClientFactory } from '../valkey-client-factory.ts';
+import { ValkeyHealthIndicator } from '../valkey-health-indicator.ts';
+import { ValkeyJobLock } from '../valkey-job-lock.ts';
+import { ValkeyKeyspace } from '../valkey-keyspace.ts';
+import { ValkeyRoutingCache } from '../valkey-routing-cache.ts';
+import { ValkeyShardDirectoryChannel } from '../valkey-shard-directory-channel.ts';
+import { ValkeySubscriberSource } from '../valkey-subscriber-source.ts';
+import { ValkeyAuthMode } from '../valkey-auth-mode.enum.ts';
+import { valkeyConfigSchema } from '../valkey.config.ts';
 import {
   PlainTextConnectionResolver,
   PollUntil,
   ServerClock,
   ValkeyExecutors,
   ValkeyTestServer,
-} from './utils/index.js';
+} from './utils/index.ts';
 
 jest.setTimeout(60_000);
 

@@ -1,5 +1,5 @@
-export { LockoutPolicy } from './domain/lockout-policy.js';
-export { LoginLockout } from './application/login-lockout.js';
-export type { FailureOutcome } from './domain/failure-outcome.js';
-export { LockoutKeys } from './application/lockout-keys.js';
-export { LoginAttemptHistory } from './application/login-attempt-history.js';
+export { LockoutPolicy } from './domain/lockout-policy.ts';
+export { LoginLockout } from './application/login-lockout.ts';
+export type { FailureOutcome } from './domain/failure-outcome.ts';
+export { LockoutKeys } from './application/lockout-keys.ts';
+export { LoginAttemptHistory } from './application/login-attempt-history.ts';

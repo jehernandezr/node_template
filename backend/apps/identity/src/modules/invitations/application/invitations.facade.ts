@@ -1,5 +1,5 @@
-import type { UserRef } from '../../../shared/types/user-ref.type.js';
-import type { InvitationPreview } from '../domain/invitation-preview.js';
+import type { UserRef } from '../../../shared/types/user-ref.type.ts';
+import type { InvitationPreview } from '../domain/invitation-preview.ts';
 
 /** Lets registration preview an invitation, accept it for a new user and check that its tenant has room. */
 export abstract class InvitationsFacade {

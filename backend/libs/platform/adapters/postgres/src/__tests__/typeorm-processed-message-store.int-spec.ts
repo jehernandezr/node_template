@@ -12,12 +12,12 @@ import {
 import { ManagerIntent } from '@platform/persistence';
 import { Deadline } from '@platform/primitives';
 import { runProcessedMessageStoreContract } from '@platform/messaging/test-utils';
-import { OutboxEntity } from '../entities/outbox.entity.js';
-import { ProcessedMessageEntity } from '../entities/processed-message.entity.js';
-import { ClaimTable } from '../stores/claim-table.js';
-import { TypeOrmProcessedMessageStore } from '../stores/typeorm-processed-message-store.js';
-import type { PlatformEntityManagers } from '../database/platform-entity-managers.js';
-import { PlatformTestDatabase } from './utils/index.js';
+import { OutboxEntity } from '../entities/outbox.entity.ts';
+import { ProcessedMessageEntity } from '../entities/processed-message.entity.ts';
+import { ClaimTable } from '../stores/claim-table.ts';
+import { TypeOrmProcessedMessageStore } from '../stores/typeorm-processed-message-store.ts';
+import type { PlatformEntityManagers } from '../database/platform-entity-managers.ts';
+import { PlatformTestDatabase } from './utils/index.ts';
 
 jest.setTimeout(180_000);
 

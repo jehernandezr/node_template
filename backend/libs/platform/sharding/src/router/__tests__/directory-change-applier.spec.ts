@@ -1,19 +1,19 @@
 import { FixedClock } from '@platform/kernel/test-utils';
 import { TenantId } from '@platform/kernel';
-import { ShardingErrorCode } from '../../errors/sharding-error-code.enum.js';
-import { ShardDirectoryChangeKind } from '../../model/shard-directory-change-kind.enum.js';
-import type { ShardDirectoryChanged } from '../../model/shard-directory-changed.js';
-import { ShardingEvent } from '../../model/sharding-event.enum.js';
+import { ShardingErrorCode } from '../../errors/sharding-error-code.enum.ts';
+import { ShardDirectoryChangeKind } from '../../model/shard-directory-change-kind.enum.ts';
+import type { ShardDirectoryChanged } from '../../model/shard-directory-changed.ts';
+import { ShardingEvent } from '../../model/sharding-event.enum.ts';
 import {
   InMemoryDirectoryStore,
   PlacementBuilder,
   TestTenants,
-} from '../../__tests__/utils/index.js';
-import { DirectoryChangeApplier } from '../directory-change-applier.js';
-import { InstanceResolver } from '../instance-resolver.js';
-import { InvalidationLog } from '../invalidation-log.js';
-import { PlacementCache } from '../placement-cache.js';
-import { RoutingKeyNormalizer } from '../routing-key-normalizer.js';
+} from '../../__tests__/utils/index.ts';
+import { DirectoryChangeApplier } from '../directory-change-applier.ts';
+import { InstanceResolver } from '../instance-resolver.ts';
+import { InvalidationLog } from '../invalidation-log.ts';
+import { PlacementCache } from '../placement-cache.ts';
+import { RoutingKeyNormalizer } from '../routing-key-normalizer.ts';
 
 const LOCAL_TTL_MS = 60_000;
 const ID = TestTenants.One;

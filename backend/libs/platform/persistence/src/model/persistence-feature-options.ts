@@ -1,4 +1,4 @@
-import type { EntityClass } from '../metadata/entity-metadata.js';
+import type { EntityClass } from '../metadata/entity-metadata.ts';
 
 /** Module with per-shard data; its repository bases decide the key. */
 export interface ShardedFeatureOptions {

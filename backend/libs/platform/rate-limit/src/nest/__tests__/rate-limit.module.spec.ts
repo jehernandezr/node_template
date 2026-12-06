@@ -1,16 +1,16 @@
 import { KernelModule } from '@platform/kernel/nest';
 import 'reflect-metadata';
 import { Test } from '@nestjs/testing';
-import { RateLimitMetricName } from '../../rate-limit-metric-name.enum.js';
-import { InMemoryRateLimiter } from '../../in-memory-rate-limiter.js';
-import { RateLimiter } from '../../rate-limiter.js';
-import { StrictRateLimiter } from '../../strict-rate-limiter.js';
-import { RateLimitModule } from '../rate-limit.module.js';
+import { RateLimitMetricName } from '../../rate-limit-metric-name.enum.ts';
+import { InMemoryRateLimiter } from '../../in-memory-rate-limiter.ts';
+import { RateLimiter } from '../../rate-limiter.ts';
+import { StrictRateLimiter } from '../../strict-rate-limiter.ts';
+import { RateLimitModule } from '../rate-limit.module.ts';
 import {
   FakeRateLimiter,
   RecordingMetricsPort,
-} from '../../__tests__/utils/index.js';
-import { RateLimitTestModule } from './utils/rate-limit-test.module.js';
+} from '../../__tests__/utils/index.ts';
+import { RateLimitTestModule } from './utils/rate-limit-test.module.ts';
 
 const RULE = { name: 'module', limit: 4, windowMs: 60_000 };
 const START = new Date('2025-01-01T00:00:00.000Z');

@@ -1,10 +1,10 @@
 import { DurationMs } from '@platform/kernel';
 import type { RandomSource } from '@platform/kernel';
 import { Backoff, BackoffStrategy, RetryPolicy } from '@platform/primitives';
-import { SagaError } from '../errors/saga-error.js';
-import { SagaErrorCode } from '../errors/saga-error-code.enum.js';
-import type { SuspendPolicy } from '../model/suspend-policy.js';
-import type { SagaSettingsInput } from './saga-settings-input.js';
+import { SagaError } from '../errors/saga-error.ts';
+import { SagaErrorCode } from '../errors/saga-error-code.enum.ts';
+import type { SuspendPolicy } from '../model/suspend-policy.ts';
+import type { SagaSettingsInput } from './saga-settings-input.ts';
 
 /**
  * Engine configuration with its defaults. The wait between

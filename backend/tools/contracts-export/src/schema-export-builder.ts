@@ -11,11 +11,11 @@ import {
   EXPORT_DIR,
   EXPORT_FORMAT_VERSION,
   JSON_SCHEMA_DIALECT,
-} from './export-constants.js';
-import { ExportError } from './export-error.js';
-import type { GlobalUniquenessChecker } from './global-uniqueness-checker.js';
-import type { Json, JsonObject } from './json.type.js';
-import type { SchemaOwner, SchemaOwnership } from './schema-ownership.js';
+} from './export-constants.ts';
+import { ExportError } from './export-error.ts';
+import type { GlobalUniquenessChecker } from './global-uniqueness-checker.ts';
+import type { Json, JsonObject } from './json.type.ts';
+import type { SchemaOwner, SchemaOwnership } from './schema-ownership.ts';
 
 /** What each section of a service's `contract.json` needs. */
 interface ServiceExportContext {

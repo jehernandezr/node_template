@@ -1,4 +1,4 @@
-import type { TenantPlacement } from '../model/tenant-placement.js';
+import type { TenantPlacement } from '../model/tenant-placement.ts';
 
 /**
  * Source of truth for tenant placements and for the instances of the

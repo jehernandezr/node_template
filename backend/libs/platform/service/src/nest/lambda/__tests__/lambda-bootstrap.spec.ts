@@ -12,20 +12,20 @@ import {
   RecordingAlarmMetrics,
 } from '@platform/observability/test-utils';
 import { SchedulingMode } from '@platform/scheduling';
-import { ApiGatewayEventBuilder } from '../../../__tests__/utils/api-gateway-event.builder.js';
-import { LatticeEventBuilder } from '../../../__tests__/utils/lattice-event.builder.js';
-import { ServiceDefinitionBuilder } from '../../../__tests__/utils/service-definition.builder.js';
-import { AddressedLatticeTarget } from '../../bootstrap/__tests__/utils/addressed-lattice-target.js';
-import { BootstrapStep } from '../../bootstrap/__tests__/utils/bootstrap-step.enum.js';
-import { LatticeTargetServer } from '../../runtime/lattice-target-server.js';
-import { FakeNestApplication } from '../../bootstrap/__tests__/utils/fake-nest-application.js';
-import { ModuleTree } from '../../bootstrap/__tests__/utils/module-tree.js';
-import { RecordingApplicationFactory } from '../../bootstrap/__tests__/utils/recording-application-factory.js';
-import { RecordingHttpConfigurer } from '../../bootstrap/__tests__/utils/recording-http-configurer.js';
-import { InvalidServiceDefinitionError } from '../../../errors/invalid-service-definition.error.js';
-import { LambdaBootstrap } from '../lambda-bootstrap.js';
-import { ReportQueueHandler } from './utils/report-queue-handler.js';
-import { StalledTelemetryHandle } from './utils/stalled-telemetry-handle.js';
+import { ApiGatewayEventBuilder } from '../../../__tests__/utils/api-gateway-event.builder.ts';
+import { LatticeEventBuilder } from '../../../__tests__/utils/lattice-event.builder.ts';
+import { ServiceDefinitionBuilder } from '../../../__tests__/utils/service-definition.builder.ts';
+import { AddressedLatticeTarget } from '../../bootstrap/__tests__/utils/addressed-lattice-target.ts';
+import { BootstrapStep } from '../../bootstrap/__tests__/utils/bootstrap-step.enum.ts';
+import { LatticeTargetServer } from '../../runtime/lattice-target-server.ts';
+import { FakeNestApplication } from '../../bootstrap/__tests__/utils/fake-nest-application.ts';
+import { ModuleTree } from '../../bootstrap/__tests__/utils/module-tree.ts';
+import { RecordingApplicationFactory } from '../../bootstrap/__tests__/utils/recording-application-factory.ts';
+import { RecordingHttpConfigurer } from '../../bootstrap/__tests__/utils/recording-http-configurer.ts';
+import { InvalidServiceDefinitionError } from '../../../errors/invalid-service-definition.error.ts';
+import { LambdaBootstrap } from '../lambda-bootstrap.ts';
+import { ReportQueueHandler } from './utils/report-queue-handler.ts';
+import { StalledTelemetryHandle } from './utils/stalled-telemetry-handle.ts';
 
 describe('LambdaBootstrap', () => {
   const definition = ServiceDefinitionBuilder.aDefinition('billing').build();

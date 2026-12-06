@@ -1,10 +1,10 @@
 import { inspect } from 'node:util';
 import { z } from 'zod';
-import { ConfigLoader } from '../config-loader.js';
-import { ConfigValidationError } from '../errors/config-validation.error.js';
-import { ConfigErrorCode } from '../errors/config-error-code.enum.js';
+import { ConfigLoader } from '../config-loader.ts';
+import { ConfigValidationError } from '../errors/config-validation.error.ts';
+import { ConfigErrorCode } from '../errors/config-error-code.enum.ts';
 import { PlatformError } from '@platform/kernel';
-import { Secret, SECRET_PLACEHOLDER, secret } from '../secret.js';
+import { Secret, SECRET_PLACEHOLDER, secret } from '../secret.ts';
 
 const RAW = 'p4ss-w0rd-raw-value';
 

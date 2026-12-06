@@ -4,7 +4,7 @@ import {
   type RepositoryKit,
 } from '@platform/persistence';
 import { ShardedTestDatabase } from '@platform/persistence/test-utils';
-import { CreateSearchDocuments1794800000001 } from './create-search-documents.migration.js';
+import { CreateSearchDocuments1794800000001 } from './create-search-documents.migration.ts';
 
 /** Two shards with pgvector and `search_documents`, and a helper to run in a tenant's shard. */
 export class SearchTestDatabase {

@@ -3,24 +3,24 @@ import { defineEvent } from '@contracts/platform';
 import { z } from 'zod';
 import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { BackoffStrategy, RetryPolicy } from '@platform/primitives';
-import { QueueDef } from '../../topology/queue-def.js';
-import { Route } from '../../topology/route.js';
-import { TopicDef } from '../../topology/topic-def.js';
-import { Topology } from '../../topology/topology.js';
+import { QueueDef } from '../../topology/queue-def.ts';
+import { Route } from '../../topology/route.ts';
+import { TopicDef } from '../../topology/topic-def.ts';
+import { Topology } from '../../topology/topology.ts';
 import {
   OutboxStatus,
   type OutboundTarget,
   type PublishOutboxOptions,
-} from '../outbox.js';
-import { OutboxRelay, type OutboxRelayOptions } from '../outbox-relay.js';
-import { MessagingErrorCode } from '../../errors/messaging-error-code.enum.js';
-import { type EnvelopePublisher } from '../envelope-publisher.js';
-import type { MessageEnvelope } from '../../envelope/message-envelope.js';
+} from '../outbox.ts';
+import { OutboxRelay, type OutboxRelayOptions } from '../outbox-relay.ts';
+import { MessagingErrorCode } from '../../errors/messaging-error-code.enum.ts';
+import { type EnvelopePublisher } from '../envelope-publisher.ts';
+import type { MessageEnvelope } from '../../envelope/message-envelope.ts';
 import {
   EnvelopeBuilder,
   RecordingEnvelopePublisher,
-} from '../../__tests__/utils/index.js';
-import { RecordingOutboxStore } from './utils/recording-outbox-store.js';
+} from '../../__tests__/utils/index.ts';
+import { RecordingOutboxStore } from './utils/recording-outbox-store.ts';
 
 const events = new TopicDef('orders-events');
 

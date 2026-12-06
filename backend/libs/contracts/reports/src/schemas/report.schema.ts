@@ -8,8 +8,8 @@ import {
   TimestampSchema,
   UserRefSchema,
 } from '@contracts/platform';
-import { ReportsLimits } from '../constants/reports.constants.js';
-import { ReportColumnKind } from '../enums/reports.enum.js';
+import { ReportsLimits } from '../constants/reports.constants.ts';
+import { ReportColumnKind } from '../enums/reports.enum.ts';
 import type {
   CreateReportRunRequest,
   DownloadReportRunRequest,
@@ -30,13 +30,13 @@ import type {
   ReportRunDetail,
   ReportRunPage,
   ReportRunSummary,
-} from '../types/report.type.js';
+} from '../types/report.type.ts';
 import {
   ReportFormatSchema,
   ReportGranularitySchema,
   ReportRunStatusSchema,
   ReportTypeSchema,
-} from './event.schema.js';
+} from './event.schema.ts';
 
 export const ReportColumnKindSchema = z
   .enum(ReportColumnKind)

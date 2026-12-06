@@ -1,11 +1,11 @@
 import type { EntityClass, MigrationClass } from '@platform/persistence';
-import { SagaInstanceEntity } from './saga-instance.entity.js';
-import { SagaStepLogEntity } from './saga-step-log.entity.js';
-import { CreateSagaSchema1795000000001 } from './migrations/1795000000001-create-saga-schema.migration.js';
-import { EnableSagaRowSecurity1795000000002 } from './migrations/1795000000002-enable-saga-row-security.migration.js';
-import { AddSagaStepCallId1795000000003 } from './migrations/1795000000003-add-saga-step-call-id.migration.js';
-import { BackfillSagaStepCallId1795000000004 } from './migrations/1795000000004-backfill-saga-step-call-id.migration.js';
-import { ContractSagaStepCallId1795000000005 } from './migrations/1795000000005-contract-saga-step-call-id.migration.js';
+import { SagaInstanceEntity } from './saga-instance.entity.ts';
+import { SagaStepLogEntity } from './saga-step-log.entity.ts';
+import { CreateSagaSchema1795000000001 } from './migrations/1795000000001-create-saga-schema.migration.ts';
+import { EnableSagaRowSecurity1795000000002 } from './migrations/1795000000002-enable-saga-row-security.migration.ts';
+import { AddSagaStepCallId1795000000003 } from './migrations/1795000000003-add-saga-step-call-id.migration.ts';
+import { BackfillSagaStepCallId1795000000004 } from './migrations/1795000000004-backfill-saga-step-call-id.migration.ts';
+import { ContractSagaStepCallId1795000000005 } from './migrations/1795000000005-contract-saga-step-call-id.migration.ts';
 
 /** Saga log entities, which the app adds to those of `platformShardEntities`. */
 export const platformSagaShardEntities: readonly EntityClass[] = [

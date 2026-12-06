@@ -1,4 +1,4 @@
-import { AssignedShardConnections } from '../../__tests__/utils/assigned-shard-connections.js';
+import { AssignedShardConnections } from '../../__tests__/utils/assigned-shard-connections.ts';
 import {
   SystemClock,
   UuidV7IdGenerator,
@@ -7,7 +7,7 @@ import {
 import { ContainerRuntime } from '@platform/kernel/test-utils';
 import { TenantWriteFence } from '@platform/persistence';
 import type { DataSource } from 'typeorm';
-import { TenantMoveErrorCode } from '../../errors/tenant-move-error-code.enum.js';
+import { TenantMoveErrorCode } from '../../errors/tenant-move-error-code.enum.ts';
 import {
   LedgerManifest,
   LedgerWithAttemptsManifest,
@@ -17,9 +17,9 @@ import {
   RecordingBudget,
   TickingClock,
   TransferTestDatabases,
-} from '../../__tests__/utils/index.js';
-import { BatchTenantDataTransfer } from '../batch/batch-tenant-data-transfer.js';
-import type { TenantTransfer } from '../tenant-transfer.js';
+} from '../../__tests__/utils/index.ts';
+import { BatchTenantDataTransfer } from '../batch/batch-tenant-data-transfer.ts';
+import type { TenantTransfer } from '../tenant-transfer.ts';
 
 const ids = new UuidV7IdGenerator(new SystemClock(), new SystemRandomSource());
 const newId = (): string => ids.next().toString();

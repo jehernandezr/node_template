@@ -1,8 +1,8 @@
 import { SeverityNumber } from '@opentelemetry/api';
-import { LogField } from '../log-field.enum.js';
-import { LogLevel } from '../log-level.enum.js';
-import { OtlpLogSink } from '../otlp-log-sink.js';
-import { FakeOtelLogger } from './utils/fake-otel-logger.js';
+import { LogField } from '../log-field.enum.ts';
+import { LogLevel } from '../log-level.enum.ts';
+import { OtlpLogSink } from '../otlp-log-sink.ts';
+import { FakeOtelLogger } from './utils/fake-otel-logger.ts';
 
 const TIMESTAMP = new Date('2026-01-02T03:04:05.000Z');
 

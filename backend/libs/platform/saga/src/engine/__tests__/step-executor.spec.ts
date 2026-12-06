@@ -1,7 +1,7 @@
 import { CallOutcome } from '@platform/primitives';
-import { SagaErrorCode } from '../../errors/saga-error-code.enum.js';
-import { FakeParticipant } from '../../__tests__/utils/fake-participant.js';
-import { SagaEngineKit } from '../../__tests__/utils/saga-engine-kit.js';
+import { SagaErrorCode } from '../../errors/saga-error-code.enum.ts';
+import { FakeParticipant } from '../../__tests__/utils/fake-participant.ts';
+import { SagaEngineKit } from '../../__tests__/utils/saga-engine-kit.ts';
 import {
   BigIntInputSaga,
   CyclicInputSaga,
@@ -12,14 +12,14 @@ import {
   ThrowingInputSaga,
   ThrowingSaga,
   VolatileSaga,
-} from '../../__tests__/utils/sample-sagas.js';
-import { SagaEventKind } from '../../model/saga-event-kind.enum.js';
-import { SagaStatus } from '../../model/saga-status.enum.js';
-import { StepStatus } from '../../model/step-status.enum.js';
-import { StepDirection } from '../../model/step-direction.enum.js';
-import type { SagaSettingsInput } from '../saga-settings-input.js';
-import type { SagaDefinition } from '../../definition/saga-definition.js';
-import { SagaSettings } from '../saga-settings.js';
+} from '../../__tests__/utils/sample-sagas.ts';
+import { SagaEventKind } from '../../model/saga-event-kind.enum.ts';
+import { SagaStatus } from '../../model/saga-status.enum.ts';
+import { StepStatus } from '../../model/step-status.enum.ts';
+import { StepDirection } from '../../model/step-direction.enum.ts';
+import type { SagaSettingsInput } from '../saga-settings-input.ts';
+import type { SagaDefinition } from '../../definition/saga-definition.ts';
+import { SagaSettings } from '../saga-settings.ts';
 import { FixedRandomSource } from '@platform/kernel/test-utils';
 import { FailureKind, PlatformError } from '@platform/kernel';
 

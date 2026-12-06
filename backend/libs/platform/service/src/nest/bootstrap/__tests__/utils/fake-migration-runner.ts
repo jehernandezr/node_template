@@ -1,5 +1,5 @@
 import type { MigrationReport, ShardLocation } from '@platform/persistence';
-import { MigrationRunnerCall } from './migration-runner-call.enum.js';
+import { MigrationRunnerCall } from './migration-runner-call.enum.ts';
 
 /** Call that `FakeMigrationRunner` received, with the shard when there is one. */
 export interface RecordedMigrationCall {

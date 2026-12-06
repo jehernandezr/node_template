@@ -8,12 +8,12 @@ import { SessionGuardErrors } from '@contracts/identity';
 import {
   NotificationsErrorCode,
   NotificationsRoute,
-} from '../enums/identifiers.enum.js';
+} from '../enums/identifiers.enum.ts';
 import {
   MarkNotificationReadRequestSchema,
   NotificationPageSchema,
   UnreadCountSchema,
-} from '../schemas/notification.schema.js';
+} from '../schemas/notification.schema.ts';
 
 const guard = SessionGuardErrors;
 

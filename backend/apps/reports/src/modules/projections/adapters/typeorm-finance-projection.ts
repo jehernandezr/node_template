@@ -10,12 +10,12 @@ import {
   FinanceProjection,
   type DeliveryProjectionChange,
   type InvoiceProjectionChange,
-} from '../ports/finance-projection.js';
+} from '../ports/finance-projection.ts';
 import type {
   DeliveryPoint,
   InvoicePoint,
-} from '../domain/projection-points.js';
-import type { BucketedRange } from '../domain/report-range.js';
+} from '../domain/projection-points.ts';
+import type { BucketedRange } from '../domain/report-range.ts';
 
 /**
  * `FinanceProjection` over `proj_invoices` and `proj_deliveries`. The invoice stores the progress of its status

@@ -1,4 +1,4 @@
-import type { ResilienceEventKind } from './resilience-event-kind.enum.js';
+import type { ResilienceEventKind } from './resilience-event-kind.enum.ts';
 
 /** Primitive data that accompanies an event. Never includes the raw error. */
 export interface ResilienceEventDetail {

@@ -1,5 +1,5 @@
-import { HttpLimits } from '../http-limits.js';
-import { CookieParser } from './cookie-parser.js';
+import { HttpLimits } from '../http-limits.ts';
+import { CookieParser } from './cookie-parser.ts';
 
 /** Web channel session cookie: `__Host-session`, no `Domain`, with `Secure` and `SameSite=Strict`. */
 export class SessionCookie {

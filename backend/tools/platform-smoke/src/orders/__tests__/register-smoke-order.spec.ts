@@ -4,11 +4,11 @@ import {
   InMemoryOutboxStore,
   InMemoryTransactionManager,
 } from '@platform/messaging/test-utils';
-import { FakeSmokeOrderRepository } from '../../__tests__/utils/fake-smoke-order-repository.js';
-import { RegisterSmokeOrder } from '../register-smoke-order.js';
-import { SmokeOrderCreated } from '../smoke-order-events.js';
-import { SmokeOrderStatus } from '../smoke-order-status.enum.js';
-import { SmokeService } from '../../smoke-service.enum.js';
+import { FakeSmokeOrderRepository } from '../../__tests__/utils/fake-smoke-order-repository.ts';
+import { RegisterSmokeOrder } from '../register-smoke-order.ts';
+import { SmokeOrderCreated } from '../smoke-order-events.ts';
+import { SmokeOrderStatus } from '../smoke-order-status.enum.ts';
+import { SmokeService } from '../../smoke-service.enum.ts';
 
 const TENANT = '0193f1c2-0000-7000-8000-0000000000a1';
 

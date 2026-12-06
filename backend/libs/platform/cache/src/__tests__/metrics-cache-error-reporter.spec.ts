@@ -1,6 +1,6 @@
-import { CacheMetrics } from '../cache-metrics.js';
-import { MetricsCacheErrorReporter } from '../metrics-cache-error-reporter.js';
-import { RecordingMetricsPort } from './utils/recording-metrics-port.js';
+import { CacheMetrics } from '../cache-metrics.ts';
+import { MetricsCacheErrorReporter } from '../metrics-cache-error-reporter.ts';
+import { RecordingMetricsPort } from './utils/recording-metrics-port.ts';
 
 describe('MetricsCacheErrorReporter', () => {
   it('counts each reported failure under the cache name', () => {

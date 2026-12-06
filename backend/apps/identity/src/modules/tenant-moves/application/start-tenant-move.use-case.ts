@@ -3,15 +3,15 @@ import { IdentityErrorCode, IdentitySaga } from '@contracts/identity';
 import { Clock, IdGenerator, TenantId } from '@platform/kernel';
 import { ServiceRegions } from '@platform/service';
 import { TenantMoveTargets } from '@platform/tenant-move';
-import { IdentitySettings } from '../../../identity.settings.js';
-import { TenantMoveOptions } from './tenant-move-options.js';
-import { IdentityError } from '../../../shared/errors/identity.error.js';
-import { IdentitySagas } from '../../sagas/index.js';
-import { TenantsFacade } from '../../tenants/index.js';
-import { TenantMoveLog } from '../ports/tenant-move-log.js';
-import { TenantMovePolicy } from '../domain/tenant-move-policy.js';
-import { TenantMoveStatus } from '../domain/tenant-move-status.enum.js';
-import { MoveTenantSaga } from './sagas/move-tenant/move-tenant.saga.js';
+import { IdentitySettings } from '../../../identity.settings.ts';
+import { TenantMoveOptions } from './tenant-move-options.ts';
+import { IdentityError } from '../../../shared/errors/identity.error.ts';
+import { IdentitySagas } from '../../sagas/index.ts';
+import { TenantsFacade } from '../../tenants/index.ts';
+import { TenantMoveLog } from '../ports/tenant-move-log.ts';
+import { TenantMovePolicy } from '../domain/tenant-move-policy.ts';
+import { TenantMoveStatus } from '../domain/tenant-move-status.enum.ts';
+import { MoveTenantSaga } from './sagas/move-tenant/move-tenant.saga.ts';
 
 /** What the requester of a move asks for: the tenant and the target shard group. */
 export interface TenantMoveRequest {

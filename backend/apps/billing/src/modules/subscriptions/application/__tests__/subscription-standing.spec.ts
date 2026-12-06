@@ -5,7 +5,7 @@ import {
   SubscriptionStatus,
   SubscriptionSuspendedEvent,
 } from '@contracts/billing';
-import { SubscriptionsHarness } from '../../../../__tests__/utils/subscriptions-harness.js';
+import { SubscriptionsHarness } from '../../../../__tests__/utils/subscriptions-harness.ts';
 
 const TENANT = SubscriptionsHarness.TENANT;
 

@@ -8,8 +8,8 @@ import { PrimitivesErrorCode } from '@platform/primitives';
 import {
   ScriptedValkeyRunner,
   ValkeyExecutors,
-} from '../../__tests__/utils/index.js';
-import { ValkeyAuthStateWriter } from '../valkey-auth-state-writer.js';
+} from '../../__tests__/utils/index.ts';
+import { ValkeyAuthStateWriter } from '../valkey-auth-state-writer.ts';
 
 const NOW = new Date('2026-01-15T12:00:00.000Z');
 const NOW_MS = NOW.getTime();

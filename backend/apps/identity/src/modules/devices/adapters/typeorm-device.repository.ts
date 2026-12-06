@@ -2,9 +2,9 @@ import { Injectable } from '@nestjs/common';
 import type { ClientPlatform } from '@contracts/identity';
 import { RepositoryKit, UserShardRepository } from '@platform/persistence';
 import { IsNull } from 'typeorm';
-import { Device } from '../domain/device.js';
-import { DeviceRepository } from '../ports/device.repository.js';
-import { DeviceEntity } from './entities/device.entity.js';
+import { Device } from '../domain/device.ts';
+import { DeviceRepository } from '../ports/device.repository.ts';
+import { DeviceEntity } from './entities/device.entity.ts';
 
 /** `DeviceRepository` over `devices` in the user's shard. */
 @Injectable()

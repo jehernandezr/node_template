@@ -1,9 +1,9 @@
 import { GetQueueUrlCommand } from '@aws-sdk/client-sqs';
 import { MessagingErrorCode } from '@platform/messaging';
-import { AwsErrorTranslator } from '../aws-error-translator.js';
-import { AwsMessagingNames } from '../aws-messaging-names.js';
-import { FakeSqsClient } from './utils/fake-sqs-client.js';
-import { AWS_TEST_SETTINGS } from './utils/aws-test-settings.js';
+import { AwsErrorTranslator } from '../aws-error-translator.ts';
+import { AwsMessagingNames } from '../aws-messaging-names.ts';
+import { FakeSqsClient } from './utils/fake-sqs-client.ts';
+import { AWS_TEST_SETTINGS } from './utils/aws-test-settings.ts';
 
 describe('AwsMessagingNames', () => {
   it('builds the physical names that Terraform creates', () => {

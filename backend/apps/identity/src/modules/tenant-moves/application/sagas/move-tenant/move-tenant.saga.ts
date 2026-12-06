@@ -2,7 +2,7 @@ import { FinishTenantMoveCall, IdentitySaga } from '@contracts/identity';
 import type { TenantMoveRef } from '@contracts/platform';
 import { SagaDefinition, type SagaFlow } from '@platform/saga';
 import { TenantMoveErrorCode } from '@platform/tenant-move';
-import { TenantMoveParticipants } from './tenant-move-participants.js';
+import { TenantMoveParticipants } from './tenant-move-participants.ts';
 
 /** What the move saga carries from step to step: the same `TenantMoveRef` for each service. */
 export type MoveTenantState = TenantMoveRef;

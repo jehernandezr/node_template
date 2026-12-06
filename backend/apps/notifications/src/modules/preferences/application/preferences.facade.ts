@@ -1,5 +1,5 @@
 import type { UserRef } from '@contracts/platform';
-import type { NotificationPreferences } from '../domain/notification-preferences.js';
+import type { NotificationPreferences } from '../domain/notification-preferences.ts';
 
 /** What the other notifications modules ask of the preferences. */
 export abstract class PreferencesFacade {

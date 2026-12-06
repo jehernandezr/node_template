@@ -13,14 +13,14 @@ import {
 } from '@platform/messaging';
 import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { z } from 'zod';
-import { SnsSqsMessageBus } from '../sns-sqs-message-bus.js';
+import { SnsSqsMessageBus } from '../sns-sqs-message-bus.ts';
 import {
   GenerateReport,
   LedgerPosted,
   ledgerContract,
   reportsContract,
   tasksContract,
-} from './utils/test-contracts.js';
+} from './utils/test-contracts.ts';
 
 const Unrouted = defineCommand({
   type: 'unrouted.report.unrouted.v1',

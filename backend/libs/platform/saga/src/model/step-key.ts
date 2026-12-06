@@ -1,5 +1,5 @@
 import { CompensationKey, StepKeyDirection } from '@platform/internal-api';
-import { StepDirection } from './step-direction.enum.js';
+import { StepDirection } from './step-direction.enum.ts';
 
 /** Idempotency key of a saga step. */
 export class StepKey {

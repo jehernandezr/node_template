@@ -8,7 +8,7 @@ import {
   UserErasures,
 } from '@platform/persistence';
 import { In, LessThan, type EntityManager } from 'typeorm';
-import { UserErasureEntity } from '../entities/user-erasure.entity.js';
+import { UserErasureEntity } from '../entities/user-erasure.entity.ts';
 
 /**
  * `UserErasures` over the `user_erasures` table of every shard. Marking and unmarking run in a maintenance session on

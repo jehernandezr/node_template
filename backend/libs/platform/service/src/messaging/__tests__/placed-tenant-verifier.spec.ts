@@ -11,7 +11,7 @@ import {
   PlacementBuilder,
   TestTenants,
 } from '@platform/sharding/test-utils';
-import { PlacedTenantVerifier } from '../placed-tenant-verifier.js';
+import { PlacedTenantVerifier } from '../placed-tenant-verifier.ts';
 
 /** Directory that fails as a down database would. */
 class UnavailableDirectoryStore extends InMemoryDirectoryStore {

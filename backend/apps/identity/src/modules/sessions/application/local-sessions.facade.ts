@@ -6,16 +6,16 @@ import {
   SessionTokens,
   TokensRevokedPayload,
 } from '@contracts/identity';
-import { UserRef } from '../../../shared/types/user-ref.type.js';
-import { CreateSessionInput } from '../domain/create-session-input.js';
-import { IssuedSession } from '../domain/issued-session.js';
-import { SessionRef } from '../domain/session-ref.js';
-import { CreateSessionUseCase } from './create-session.use-case.js';
-import { FindSessionUseCase } from './find-session.use-case.js';
-import { MarkMfaVerifiedUseCase } from './mark-mfa-verified.use-case.js';
-import { RevocationReplay } from './revocation-replay.js';
-import { RevokeSessionsUseCase } from './revoke-sessions.use-case.js';
-import { SessionsFacade } from './sessions.facade.js';
+import { UserRef } from '../../../shared/types/user-ref.type.ts';
+import { CreateSessionInput } from '../domain/create-session-input.ts';
+import { IssuedSession } from '../domain/issued-session.ts';
+import { SessionRef } from '../domain/session-ref.ts';
+import { CreateSessionUseCase } from './create-session.use-case.ts';
+import { FindSessionUseCase } from './find-session.use-case.ts';
+import { MarkMfaVerifiedUseCase } from './mark-mfa-verified.use-case.ts';
+import { RevocationReplay } from './revocation-replay.ts';
+import { RevokeSessionsUseCase } from './revoke-sessions.use-case.ts';
+import { SessionsFacade } from './sessions.facade.ts';
 
 /** `SessionsFacade` inside the process. */
 @Injectable()

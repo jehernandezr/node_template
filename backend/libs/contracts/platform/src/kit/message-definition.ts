@@ -1,6 +1,6 @@
 import type { z } from 'zod';
-import type { MessageKind } from '../enums/message-kind.enum.js';
-import { ContractDefinitionError } from './contract-definition-error.js';
+import type { MessageKind } from '../enums/message-kind.enum.ts';
+import { ContractDefinitionError } from './contract-definition-error.ts';
 
 /**
  * Asynchronous message declared in a contract: event or command.

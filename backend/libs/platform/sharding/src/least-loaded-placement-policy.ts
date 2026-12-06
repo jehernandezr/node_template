@@ -1,12 +1,12 @@
-import { ShardingError } from './errors/sharding-error.js';
-import { ShardingErrorCode } from './errors/sharding-error-code.enum.js';
-import type { TenantPlacement } from './model/tenant-placement.js';
-import { TenantStatus } from './model/tenant-status.enum.js';
+import { ShardingError } from './errors/sharding-error.ts';
+import { ShardingErrorCode } from './errors/sharding-error-code.enum.ts';
+import type { TenantPlacement } from './model/tenant-placement.ts';
+import { TenantStatus } from './model/tenant-status.enum.ts';
 import {
   ShardPlacementPolicy,
   type AvailableShard,
   type PlacementRequest,
-} from './placement-policy.js';
+} from './placement-policy.ts';
 
 /**
  * Places tenants on the region shard with the fewest tenants (load = tenants per shard).

@@ -1,5 +1,5 @@
 import type { CallOutcome } from '@platform/primitives';
-import type { CallMeta } from './call-meta.js';
+import type { CallMeta } from './call-meta.ts';
 
 /**
  * Port that carries a call to the server. The input is transmitted

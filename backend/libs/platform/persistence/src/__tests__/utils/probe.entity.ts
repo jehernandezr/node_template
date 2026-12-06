@@ -1,6 +1,6 @@
 import { Column, Entity, Index } from 'typeorm';
-import { AuditedEntity } from '../../entities/audited-entity.js';
-import { Audited } from '../../metadata/entity-metadata.js';
+import { AuditedEntity } from '../../entities/audited-entity.ts';
+import { Audited } from '../../metadata/entity-metadata.ts';
 
 /** Sample tenant entity for the repository, transaction and migration tests. */
 @Audited()

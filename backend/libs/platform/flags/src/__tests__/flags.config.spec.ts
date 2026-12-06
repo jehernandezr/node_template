@@ -1,5 +1,5 @@
-import { FlagStoreKind } from '../flag-store-kind.enum.js';
-import { flagsConfigSchema } from '../flags.config.js';
+import { FlagStoreKind } from '../flag-store-kind.enum.ts';
+import { flagsConfigSchema } from '../flags.config.ts';
 
 describe('flagsConfigSchema', () => {
   it('defaults to the configuration store with no flags', () => {

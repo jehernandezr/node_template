@@ -1,5 +1,5 @@
-import { TenantMoveErrorCode } from '../../errors/tenant-move-error-code.enum.js';
-import { TenantMoveError } from '../../errors/tenant-move.error.js';
+import { TenantMoveErrorCode } from '../../errors/tenant-move-error-code.enum.ts';
+import { TenantMoveError } from '../../errors/tenant-move.error.ts';
 
 /** Table and column names that go inside the SQL: only simple PostgreSQL identifiers. */
 export class SqlIdentifier {

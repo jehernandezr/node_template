@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
-import { ApiKeyEnvironment } from './api-key-environment.enum.js';
-import type { ParsedApiKey } from './parsed-api-key.js';
+import { ApiKeyEnvironment } from './api-key-environment.enum.ts';
+import type { ParsedApiKey } from './parsed-api-key.ts';
 
 /**
  * Format `sk_<live|test>_<prefix>_<secret>`: the prefix is 8 to 16

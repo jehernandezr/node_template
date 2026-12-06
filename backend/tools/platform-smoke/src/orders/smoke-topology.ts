@@ -4,8 +4,8 @@ import {
   defineTopic,
 } from '@contracts/platform';
 import { topologyFromContracts } from '@platform/messaging';
-import { SmokeOrderCreated } from './smoke-order-events.js';
-import { SmokeQueue } from './smoke-queue.enum.js';
+import { SmokeOrderCreated } from './smoke-order-events.ts';
+import { SmokeQueue } from './smoke-queue.enum.ts';
 
 const ordersTopic = defineTopic({
   name: 'smoke-orders-events',

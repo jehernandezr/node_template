@@ -1,7 +1,7 @@
 import type { QueueDefinition } from '@contracts/platform';
 import { AwsMessagingNames } from '@platform/adapters-aws';
 import type { ConfigEnv } from '@platform/config';
-import { InvalidServiceDefinitionError } from '../../errors/invalid-service-definition.error.js';
+import { InvalidServiceDefinitionError } from '../../errors/invalid-service-definition.error.ts';
 
 /** Environment variables that decide which queues a worker polls. */
 enum ConsumedQueueVariable {

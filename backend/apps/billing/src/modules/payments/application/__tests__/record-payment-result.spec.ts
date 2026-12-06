@@ -2,11 +2,11 @@ import { SilentLogger } from '@platform/messaging/test-utils';
 import { TenantTestContext } from '@platform/persistence/test-utils';
 import { BillingErrorCode } from '@contracts/billing';
 import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
-import type { PaymentAttempt } from '../../domain/payment-attempt.js';
-import { PaymentStatus } from '../../domain/payment-status.enum.js';
-import { InMemoryPaymentAttempts } from '../../../../__tests__/utils/in-memory-payment-attempts.js';
-import type { PaymentNotice } from '../payments.facade.js';
-import { RecordPaymentResultUseCase } from '../record-payment-result.use-case.js';
+import type { PaymentAttempt } from '../../domain/payment-attempt.ts';
+import { PaymentStatus } from '../../domain/payment-status.enum.ts';
+import { InMemoryPaymentAttempts } from '../../../../__tests__/utils/in-memory-payment-attempts.ts';
+import type { PaymentNotice } from '../payments.facade.ts';
+import { RecordPaymentResultUseCase } from '../record-payment-result.use-case.ts';
 
 const TENANT = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a01';
 const OTHER_TENANT = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a02';

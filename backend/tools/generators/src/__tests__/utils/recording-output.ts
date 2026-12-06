@@ -1,4 +1,4 @@
-import { GeneratorOutput } from '../../generator-output.js';
+import { GeneratorOutput } from '../../generator-output.ts';
 
 export class RecordingOutput extends GeneratorOutput {
   readonly infos: string[] = [];

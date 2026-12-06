@@ -4,7 +4,7 @@ import { AwsModule } from '@platform/adapters-aws/nest';
 import { ValkeyAuthMode } from '@platform/adapters-valkey';
 import { ValkeyModule } from '@platform/adapters-valkey/nest';
 import type { ConfigEnv } from '@platform/config';
-import type { RuntimeAdapters } from './platform-runtime-options.js';
+import type { RuntimeAdapters } from './platform-runtime-options.ts';
 
 /** Environment variables the adapter modules read while they are composed. */
 enum AdapterVariable {

@@ -1,6 +1,6 @@
 import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
-import { EnvelopeFactory } from '../envelope-factory.js';
-import type { CreateEnvelopeInput } from '../create-envelope-input.js';
+import { EnvelopeFactory } from '../envelope-factory.ts';
+import type { CreateEnvelopeInput } from '../create-envelope-input.ts';
 
 const NOW = new Date('2026-01-02T03:04:05.000Z');
 const traceparent = '00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01';

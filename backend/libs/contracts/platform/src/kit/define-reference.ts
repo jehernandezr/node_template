@@ -1,9 +1,9 @@
 import { z } from 'zod';
-import type { CommandDefinition } from './define-command.js';
-import { defineCommand } from './define-command.js';
-import { defineEvent } from './define-event.js';
-import type { TopicDefinition } from './define-messaging.js';
-import { defineTopic } from './define-messaging.js';
+import type { CommandDefinition } from './define-command.ts';
+import { defineCommand } from './define-command.ts';
+import { defineEvent } from './define-event.ts';
+import type { TopicDefinition } from './define-messaging.ts';
+import { defineTopic } from './define-messaging.ts';
 
 export interface TopicReferenceSpec {
   /** Name of the owning service's topic. */

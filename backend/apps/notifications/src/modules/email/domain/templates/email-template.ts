@@ -1,8 +1,8 @@
 import { TemplateParameter } from '@contracts/notifications';
-import { TemplateParameterMissingError } from '../template-parameter-missing.error.js';
-import { HtmlText } from '../html-text.js';
-import type { RenderedEmail } from '../rendered-email.js';
-import type { EmailCopy } from './email-copy.js';
+import { TemplateParameterMissingError } from '../template-parameter-missing.error.ts';
+import { HtmlText } from '../html-text.ts';
+import type { RenderedEmail } from '../rendered-email.ts';
+import type { EmailCopy } from './email-copy.ts';
 
 /**
  * Email template: texts per language with values in braces, and a single HTML and plain text build for

@@ -1,1 +1,1 @@
-export * from './notifications.constants.js';
+export * from './notifications.constants.ts';

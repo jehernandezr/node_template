@@ -12,13 +12,13 @@ import {
   type TenantPlacement,
 } from '@platform/sharding';
 import type { EntityManager } from 'typeorm';
-import type { CatalogEntityManagers } from '../database/catalog-entity-managers.js';
-import { ShardDirectoryEntity } from '../entities/shard-directory.entity.js';
-import { ShardInstanceEntity } from '../entities/shard-instance.entity.js';
-import { ShardLockEntity } from '../entities/shard-lock.entity.js';
-import type { TypeOrmDirectoryStoreOptions } from '../model/typeorm-directory-store-options.js';
-import { PlacementMapper } from './placement.mapper.js';
-import { PlacementValidator } from './placement.validator.js';
+import type { CatalogEntityManagers } from '../database/catalog-entity-managers.ts';
+import { ShardDirectoryEntity } from '../entities/shard-directory.entity.ts';
+import { ShardInstanceEntity } from '../entities/shard-instance.entity.ts';
+import { ShardLockEntity } from '../entities/shard-lock.entity.ts';
+import type { TypeOrmDirectoryStoreOptions } from '../model/typeorm-directory-store-options.ts';
+import { PlacementMapper } from './placement.mapper.ts';
+import { PlacementValidator } from './placement.validator.ts';
 
 /**
  * TypeORM adapter of the `DirectoryStore` and `DirectoryWriter` of `@platform/sharding`, on the catalog tables

@@ -1,5 +1,5 @@
-import type { ApiKey } from '../domain/api-key.js';
-import type { ServiceAccount } from '../domain/service-account.js';
+import type { ApiKey } from '../domain/api-key.ts';
+import type { ServiceAccount } from '../domain/service-account.ts';
 
 /** Service accounts and API keys in the tenant shard. */
 export abstract class ApiKeyRepository {

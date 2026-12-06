@@ -1,7 +1,7 @@
 import { Currency } from '@contracts/billing';
-import type { PaymentProvider } from '../../ports/payment-provider.js';
-import { PaymentStatus } from '../../domain/payment-status.enum.js';
-import { NonePaymentProvider } from '../none-payment-provider.js';
+import type { PaymentProvider } from '../../ports/payment-provider.ts';
+import { PaymentStatus } from '../../domain/payment-status.enum.ts';
+import { NonePaymentProvider } from '../none-payment-provider.ts';
 
 const ATTEMPT = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a11';
 

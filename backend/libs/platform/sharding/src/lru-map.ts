@@ -1,4 +1,4 @@
-import { ShardingGuard } from './errors/sharding-guard.js';
+import { ShardingGuard } from './errors/sharding-guard.ts';
 
 /**
  * Map with a maximum number of entries. Reading with `get` or writing marks the entry

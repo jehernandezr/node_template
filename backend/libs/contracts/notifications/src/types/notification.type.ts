@@ -4,7 +4,7 @@ import type {
   NotificationChannel,
   NotificationType,
   TemplateParameter,
-} from '../enums/notifications.enum.js';
+} from '../enums/notifications.enum.ts';
 
 /** Notification in a user's inbox. The server generates the text in the user's language. */
 export interface AppNotification {

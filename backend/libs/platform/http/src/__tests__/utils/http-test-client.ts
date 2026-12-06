@@ -1,5 +1,5 @@
-import type { HttpTestRequest } from './http-test-request.js';
-import type { HttpTestResponse } from './http-test-response.js';
+import type { HttpTestRequest } from './http-test-request.ts';
+import type { HttpTestResponse } from './http-test-response.ts';
 
 /** Test client over native `fetch`: no supertest, against an app listening on a free port. */
 export class HttpTestClient {

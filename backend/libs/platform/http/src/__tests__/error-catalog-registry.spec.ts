@@ -9,7 +9,7 @@ import {
   type RouteDefinition,
 } from '@contracts/platform';
 import { authErrorCatalog } from '@platform/auth';
-import { ErrorCatalogRegistry } from '../error-catalog-registry.js';
+import { ErrorCatalogRegistry } from '../error-catalog-registry.ts';
 
 enum ServiceCode {
   Taken = 'DEMO.ITEM.TAKEN',

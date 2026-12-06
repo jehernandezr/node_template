@@ -10,8 +10,8 @@ import {
 } from '@platform/persistence';
 import { TestDatabaseServer } from '@platform/persistence/test-utils';
 import { DataSource } from 'typeorm';
-import { LedgerSchema } from './ledger-schema.js';
-import { ServerPasswordTokens } from './server-password-tokens.js';
+import { LedgerSchema } from './ledger-schema.ts';
+import { ServerPasswordTokens } from './server-password-tokens.ts';
 
 /**
  * Pairs of databases, source and target, with the test tables, on the PostgreSQL the Jest run shares, which runs

@@ -15,7 +15,7 @@ describe('process entry point', () => {
         main,
       );
 
-    expect(firstImport?.[0]).toContain("'./instrumentation.js'");
+    expect(firstImport?.[0]).toContain("'./instrumentation.ts'");
   });
 
   it('enables the shutdown hooks', () => {

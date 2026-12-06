@@ -5,21 +5,21 @@ import {
   validateContract,
 } from '@contracts/platform';
 import { SessionGuardErrors } from '@contracts/identity';
-import { notificationsContract } from '../contract.js';
+import { notificationsContract } from '../contract.ts';
 import {
   NotificationsErrorCode,
   NotificationsRoute,
-} from '../enums/identifiers.enum.js';
+} from '../enums/identifiers.enum.ts';
 import {
   NotificationChannel,
   NotificationType,
-} from '../enums/notifications.enum.js';
-import { MarkAllReadRoute, MarkReadRoute } from '../http/inbox.routes.js';
+} from '../enums/notifications.enum.ts';
+import { MarkAllReadRoute, MarkReadRoute } from '../http/inbox.routes.ts';
 import {
   GetPreferencesRoute,
   SavePreferencesRoute,
-} from '../http/preferences.routes.js';
-import { NotificationPreferencesSchema } from '../schemas/notification.schema.js';
+} from '../http/preferences.routes.ts';
+import { NotificationPreferencesSchema } from '../schemas/notification.schema.ts';
 
 const validPreferences = {
   enabled: [

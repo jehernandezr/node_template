@@ -1,4 +1,4 @@
-import { PushSender } from '../ports/push-sender.js';
+import { PushSender } from '../ports/push-sender.ts';
 
 /**
  * Sender of the environments without a push provider (`NOTIFICATIONS_PUSH_SENDER=none`): it delivers nothing, so each

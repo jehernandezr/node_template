@@ -7,18 +7,18 @@ import {
 } from '@contracts/platform';
 import { SqsConsumerModule } from '@platform/adapters-aws/nest';
 import { z } from 'zod';
-import { InvalidServiceDefinitionError } from '../../../errors/invalid-service-definition.error.js';
-import { ServiceDefinitionBuilder } from '../../../__tests__/utils/service-definition.builder.js';
-import { LatticeTargetServer } from '../../runtime/lattice-target-server.js';
-import { ServiceHostModule } from '../../runtime/service-host.module.js';
-import { ServiceBootstrap } from '../service-bootstrap.js';
-import { AddressedLatticeTarget } from './utils/addressed-lattice-target.js';
-import { BootstrapStep } from './utils/bootstrap-step.enum.js';
-import { FakeNestApplication } from './utils/fake-nest-application.js';
-import { ModuleTree } from './utils/module-tree.js';
-import { RecordingApplicationFactory } from './utils/recording-application-factory.js';
-import { RecordingHttpConfigurer } from './utils/recording-http-configurer.js';
-import { RecordingTerminationTarget } from './utils/recording-termination-target.js';
+import { InvalidServiceDefinitionError } from '../../../errors/invalid-service-definition.error.ts';
+import { ServiceDefinitionBuilder } from '../../../__tests__/utils/service-definition.builder.ts';
+import { LatticeTargetServer } from '../../runtime/lattice-target-server.ts';
+import { ServiceHostModule } from '../../runtime/service-host.module.ts';
+import { ServiceBootstrap } from '../service-bootstrap.ts';
+import { AddressedLatticeTarget } from './utils/addressed-lattice-target.ts';
+import { BootstrapStep } from './utils/bootstrap-step.enum.ts';
+import { FakeNestApplication } from './utils/fake-nest-application.ts';
+import { ModuleTree } from './utils/module-tree.ts';
+import { RecordingApplicationFactory } from './utils/recording-application-factory.ts';
+import { RecordingHttpConfigurer } from './utils/recording-http-configurer.ts';
+import { RecordingTerminationTarget } from './utils/recording-termination-target.ts';
 
 const ProbeRecorded = defineEvent({
   type: 'identity.probe.recorded.v1',

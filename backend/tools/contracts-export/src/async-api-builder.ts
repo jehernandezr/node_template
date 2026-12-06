@@ -7,11 +7,11 @@ import {
   ASYNCAPI_VERSION,
   CONTRACT_EXPORT_FILE,
   EXPORT_DIR,
-} from './export-constants.js';
-import { ExportError } from './export-error.js';
-import type { JsonObject } from './json.type.js';
-import type { SchemaOwnership } from './schema-ownership.js';
-import type { TopologyBuilder } from './topology-builder.js';
+} from './export-constants.ts';
+import { ExportError } from './export-error.ts';
+import type { JsonObject } from './json.type.ts';
+import type { SchemaOwnership } from './schema-ownership.ts';
+import type { TopologyBuilder } from './topology-builder.ts';
 
 /** Action of an AsyncAPI call: the service publishes or receives. */
 enum AsyncApiAction {

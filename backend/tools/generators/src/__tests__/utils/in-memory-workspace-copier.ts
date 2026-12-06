@@ -1,5 +1,5 @@
-import { WorkspaceCopier } from '../../workspace-copier.js';
-import type { InMemoryFileSystem } from './in-memory-file-system.js';
+import { WorkspaceCopier } from '../../workspace-copier.ts';
+import type { InMemoryFileSystem } from './in-memory-file-system.ts';
 
 /** An in-memory copy of the workspace with the two shared files the smoke test edits. */
 export class InMemoryWorkspaceCopier extends WorkspaceCopier {

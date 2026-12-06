@@ -2,8 +2,8 @@ import { createHash } from 'node:crypto';
 import { SharedTestServers } from '@platform/kernel/test-utils';
 import type { SharedPostgres } from '@platform/kernel/test-utils';
 import { DataSource } from 'typeorm';
-import type { MigrationClass } from '../../model/database-set-definition.js';
-import type { PostgresTestServers } from './postgres-test-servers.js';
+import type { MigrationClass } from '../../model/database-set-definition.ts';
+import type { PostgresTestServers } from './postgres-test-servers.ts';
 
 /**
  * Databases on the PostgreSQL the Jest run shares, or on an `IsolatedPostgresServer`. Suites run one at a time on it, so each one drops and creates

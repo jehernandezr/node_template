@@ -1,4 +1,4 @@
-import { ValkeyAuthTokenProvider } from '../../valkey-auth-token-provider.js';
+import { ValkeyAuthTokenProvider } from '../../valkey-auth-token-provider.ts';
 
 /** Hands out the password of a test user as its token, so a test server authenticates the IAM path of the client. */
 export class PasswordTokenProvider extends ValkeyAuthTokenProvider {
