@@ -1,6 +1,5 @@
 import { Module } from '@nestjs/common';
 import { PersistenceModule } from '@platform/persistence/nest';
-import { ShardKey } from '@platform/sharding';
 import { LocalUsageFacade } from './application/local-usage.facade.js';
 import { RecordUsageUseCase } from './application/use-cases/record-usage.use-case.js';
 import { TrackMembershipUseCase } from './application/use-cases/track-membership.use-case.js';
@@ -21,7 +20,6 @@ import { UsageTenantMoveManifest } from './adapters/persistence/usage-tenant-mov
   imports: [
     PersistenceModule.forFeature({
       entities: [UsageRecordEntity, UsageTotalEntity, BillingMemberEntity],
-      sharding: { key: ShardKey.Tenant },
     }),
   ],
   providers: [

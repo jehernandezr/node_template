@@ -1,4 +1,3 @@
-import { UnroutedShardScopes } from '@platform/persistence/test-utils';
 import { IdentityCommand } from '@contracts/identity';
 import { InMemoryTransactionManager } from '@platform/messaging/test-utils';
 import {
@@ -17,7 +16,6 @@ class RequestHarness {
     new IdentitySettings(
       new StaticAppConfig({ IDENTITY_DEFAULT_TENANT_ID: DEFAULT_TENANT }),
     ),
-    UnroutedShardScopes.create(),
     new InMemoryTransactionManager(),
     this.bus,
   );

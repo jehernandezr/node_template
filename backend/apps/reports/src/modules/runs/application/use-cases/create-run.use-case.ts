@@ -1,5 +1,4 @@
 import { ActingMember } from '@platform/auth';
-import { ShardScopes } from '@platform/persistence';
 import { Injectable } from '@nestjs/common';
 import { PlatformErrorCode } from '@contracts/platform';
 import {
@@ -29,7 +28,6 @@ export class CreateRunUseCase {
     private readonly registry: ReportDefinitionRegistry,
     private readonly entitlements: ReportEntitlements,
     private readonly bus: MessageBus,
-    private readonly shard: ShardScopes,
     private readonly transactions: TransactionManager,
     private readonly ids: IdGenerator,
     private readonly clock: Clock,
@@ -58,17 +56,15 @@ export class CreateRunUseCase {
       requestedBy: member.ref,
       now: this.clock.now(),
     });
-    return this.shard.inTenantShard(member.tenantId, () =>
-      this.transactions.runInTransaction(async () => {
-        await this.runs.insert(run);
-        await this.bus.send(
-          ExecuteRunCommand,
-          { tenantId: member.tenantId, runId: run.snapshot().id },
-          { tenantId: member.tenantId },
-        );
-        return { runId: run.snapshot().id };
-      }),
-    );
+    return this.transactions.runInTransaction(async () => {
+      await this.runs.insert(run);
+      await this.bus.send(
+        ExecuteRunCommand,
+        { tenantId: member.tenantId, runId: run.snapshot().id },
+        { tenantId: member.tenantId },
+      );
+      return { runId: run.snapshot().id };
+    });
   }
 
   private async assertFormatIncluded(

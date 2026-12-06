@@ -4,7 +4,6 @@ import {
   ShardedTestDatabase,
 } from '@platform/persistence/test-utils';
 import { PersistenceFeature, ReplicaRunners } from '@platform/persistence';
-import { ShardKey } from '@platform/sharding';
 import { CatalogEntityManagers } from '../../database/catalog-entity-managers.js';
 import { PlatformEntityManagers } from '../../database/platform-entity-managers.js';
 import { ShardBinding } from '../../database/shard-binding.js';
@@ -49,7 +48,7 @@ export class PlatformTestDatabase {
     },
   });
   readonly binding = new ShardBinding();
-  readonly feature = new PersistenceFeature({ key: ShardKey.Tenant });
+  readonly feature = new PersistenceFeature({});
   /** Resolves the shard by the context tenant, as in production. */
   managers!: PlatformEntityManagers;
   catalogManagers!: CatalogEntityManagers;
@@ -63,7 +62,7 @@ export class PlatformTestDatabase {
       this.db.transactions,
       this.binding,
       this.db.acrossShards,
-      this.feature,
+      this.db.kitFor(this.feature).context,
     );
     this.catalogManagers = new CatalogEntityManagers(
       this.db.catalog,
@@ -86,7 +85,7 @@ export class PlatformTestDatabase {
       this.db.transactions,
       this.binding,
       this.db.acrossShards,
-      this.feature,
+      this.db.kitFor(this.feature).context,
       {
         location: {
           logicalShard: shard,

@@ -1,7 +1,6 @@
 import { createHash } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
-import { CatalogDataSource } from '@platform/persistence';
-import { CatalogTableRepository } from '../../../../shared/persistence/catalog-table-repository.js';
+import { CatalogDataSource, CatalogRepository } from '@platform/persistence';
 import type { UserRef } from '../../../../shared/types/user-ref.type.js';
 import { PasskeyDirectory } from '../../domain/ports/passkey-directory.js';
 import { PasskeyLookupEntity } from './entities/passkey-lookup.entity.js';
@@ -9,7 +8,7 @@ import { PasskeyLookupEntity } from './entities/passkey-lookup.entity.js';
 /** `PasskeyDirectory` over `passkey_lookup` in the catalog, under the SHA-256 of the credential id. */
 @Injectable()
 export class TypeOrmPasskeyDirectory
-  extends CatalogTableRepository
+  extends CatalogRepository
   implements PasskeyDirectory
 {
   constructor(catalog: CatalogDataSource) {

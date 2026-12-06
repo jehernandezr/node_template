@@ -1,6 +1,5 @@
 import { Module } from '@nestjs/common';
 import { PersistenceModule } from '@platform/persistence/nest';
-import { ShardKey } from '@platform/sharding';
 import { ChargeInvoiceUseCase } from './application/use-cases/charge-invoice.use-case.js';
 import { LocalPaymentsFacade } from './application/local-payments.facade.js';
 import { PaymentsFacade } from './application/payments.facade.js';
@@ -19,7 +18,6 @@ import { PaymentsTenantMoveManifest } from './adapters/persistence/payments-tena
   imports: [
     PersistenceModule.forFeature({
       entities: [PaymentAttemptEntity],
-      sharding: { key: ShardKey.Tenant },
     }),
   ],
   providers: [

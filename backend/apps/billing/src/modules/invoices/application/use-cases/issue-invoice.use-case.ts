@@ -1,4 +1,3 @@
-import { ShardScopes } from '@platform/persistence';
 import { Injectable } from '@nestjs/common';
 import { InvoiceIssuedEvent } from '@contracts/billing';
 import { Clock, IdGenerator, TransactionManager } from '@platform/kernel';
@@ -26,7 +25,6 @@ export class IssueInvoiceUseCase {
     private readonly subscriptions: SubscriptionsFacade,
     private readonly usage: UsageFacade,
     private readonly bus: MessageBus,
-    private readonly shard: ShardScopes,
     private readonly transactions: TransactionManager,
     private readonly ids: IdGenerator,
     private readonly clock: Clock,
@@ -42,45 +40,43 @@ export class IssueInvoiceUseCase {
    * @returns The issued invoice, or `undefined` when nothing was due or the period was a trial.
    */
   execute(tenantId: string, today: string): Promise<InvoiceState | undefined> {
-    return this.shard.inTenantShard(tenantId, () =>
-      this.transactions.runInTransaction(async () => {
-        const closed = await this.subscriptions.closePeriod(tenantId, today);
-        if (closed === undefined) {
-          return undefined;
-        }
-        const plan = closed.plan.snapshot();
-        const invoice = Invoice.issue({
-          id: this.ids.next().toString(),
-          number: await this.nextNumber(),
-          periodStart: closed.start,
-          periodEnd: closed.end,
-          currency: plan.currency,
-          lines: InvoiceComposer.lines({
-            start: closed.start,
-            end: closed.end,
-            plan,
-            prorationMinor: closed.prorationMinor,
-            usage: await this.usage.levels(tenantId, closed.start, closed.end),
-          }),
-          now: this.clock.now(),
-        });
-        await this.invoices.insert(invoice);
-        const state = invoice.snapshot();
-        await this.bus.publish(
-          InvoiceIssuedEvent,
-          {
-            tenantId,
-            invoiceId: state.id,
-            number: state.number,
-            period: { start: state.periodStart, end: state.periodEnd },
-            total: { amountMinor: state.totalMinor, currency: state.currency },
-            issuedAt: state.issuedAt.toISOString(),
-          },
-          { tenantId },
-        );
-        return state;
-      }),
-    );
+    return this.transactions.runInTransaction(async () => {
+      const closed = await this.subscriptions.closePeriod(tenantId, today);
+      if (closed === undefined) {
+        return undefined;
+      }
+      const plan = closed.plan.snapshot();
+      const invoice = Invoice.issue({
+        id: this.ids.next().toString(),
+        number: await this.nextNumber(),
+        periodStart: closed.start,
+        periodEnd: closed.end,
+        currency: plan.currency,
+        lines: InvoiceComposer.lines({
+          start: closed.start,
+          end: closed.end,
+          plan,
+          prorationMinor: closed.prorationMinor,
+          usage: await this.usage.levels(tenantId, closed.start, closed.end),
+        }),
+        now: this.clock.now(),
+      });
+      await this.invoices.insert(invoice);
+      const state = invoice.snapshot();
+      await this.bus.publish(
+        InvoiceIssuedEvent,
+        {
+          tenantId,
+          invoiceId: state.id,
+          number: state.number,
+          period: { start: state.periodStart, end: state.periodEnd },
+          total: { amountMinor: state.totalMinor, currency: state.currency },
+          issuedAt: state.issuedAt.toISOString(),
+        },
+        { tenantId },
+      );
+      return state;
+    });
   }
 
   private async nextNumber(): Promise<string> {

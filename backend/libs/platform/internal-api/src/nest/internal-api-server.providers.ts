@@ -6,6 +6,8 @@ import {
 } from '@platform/kernel';
 import {
   LoggerPort,
+  RequestContextStore,
+  TenantContext,
   TraceContextRestorer,
   Tracing,
 } from '@platform/observability';
@@ -116,6 +118,7 @@ export class InternalApiServerProviders {
           outcomes: CallOutcomeFactory,
           store: ProcessedOperationStore,
           logger: LoggerPort | undefined,
+          context: RequestContextStore,
         ) =>
           new OperationDispatcher(
             payload,
@@ -125,6 +128,7 @@ export class InternalApiServerProviders {
             outcomes,
             new ClaimKeeper(store, clock, {}, logger),
             new CompensationTombstones(store),
+            new TenantContext(context),
           ),
         inject: [
           PayloadLimit,
@@ -134,6 +138,7 @@ export class InternalApiServerProviders {
           CallOutcomeFactory,
           ProcessedOperationStore,
           InternalApiOptionalDependency.LOGGER,
+          RequestContextStore,
         ],
       },
       {

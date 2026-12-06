@@ -1,4 +1,3 @@
-import { ShardScopes } from '@platform/persistence';
 import { Injectable } from '@nestjs/common';
 import {
   IdentityErrorCode,
@@ -27,7 +26,6 @@ export class ChangeTenantStatusUseCase {
     private readonly directory: TenantDirectory,
     private readonly access: AccessFacade,
     private readonly state: AuthStateWriter,
-    private readonly scopes: ShardScopes,
     private readonly transactions: TransactionManager,
     private readonly bus: MessageBus,
     private readonly clock: Clock,
@@ -42,7 +40,7 @@ export class ChangeTenantStatusUseCase {
   activate(tenantId: string): Promise<TenantOperationResult> {
     return this.change(tenantId, async (tenant) => {
       if (tenant.activate()) {
-        await this.tenants.update(tenant);
+        await this.tenants.forTenant(tenantId).update(tenant);
       }
     });
   }
@@ -57,7 +55,7 @@ export class ChangeTenantStatusUseCase {
     const now = this.clock.now();
     const result = await this.change(tenantId, async (tenant) => {
       if (tenant.suspend()) {
-        await this.tenants.update(tenant);
+        await this.tenants.forTenant(tenantId).update(tenant);
         await this.bus.publish(
           TenantSuspendedEvent,
           { tenantId, suspendedAt: now.toISOString() },
@@ -82,7 +80,7 @@ export class ChangeTenantStatusUseCase {
     const now = this.clock.now();
     const result = await this.change(tenantId, async (tenant) => {
       if (tenant.reactivate()) {
-        await this.tenants.update(tenant);
+        await this.tenants.forTenant(tenantId).update(tenant);
         await this.bus.publish(
           TenantReactivatedEvent,
           { tenantId, reactivatedAt: now.toISOString() },
@@ -106,9 +104,7 @@ export class ChangeTenantStatusUseCase {
    * @returns Its status before the discard, or `Deleting` if it no longer exists.
    */
   async discard(tenantId: string): Promise<TenantOperationResult> {
-    const tenant = await this.scopes.inTenantShard(tenantId, () =>
-      this.tenants.find(tenantId),
-    );
+    const tenant = await this.tenants.forTenant(tenantId).find(tenantId);
     if (tenant === undefined) {
       return { tenantId, status: TenantLifecycle.Deleting };
     }
@@ -117,8 +113,8 @@ export class ChangeTenantStatusUseCase {
       return { tenantId, status: state.status };
     }
     await this.access.discardTenant(tenantId);
-    await this.scopes.inTenantShard(tenantId, () =>
-      this.transactions.runInTransaction(() => this.tenants.delete(tenantId)),
+    await this.transactions.runInTransaction(() =>
+      this.tenants.forTenant(tenantId).delete(tenantId),
     );
     await this.directory.release(state.slug, tenantId);
     return { tenantId, status: state.status };
@@ -128,16 +124,14 @@ export class ChangeTenantStatusUseCase {
     tenantId: string,
     apply: (tenant: Tenant) => Promise<void>,
   ): Promise<TenantOperationResult> {
-    return this.scopes.inTenantShard(tenantId, () =>
-      this.transactions.runInTransaction(async () => {
-        const tenant = await this.tenants.find(tenantId);
-        if (tenant === undefined) {
-          throw new IdentityError(IdentityErrorCode.TenantNotFound);
-        }
-        await apply(tenant);
-        return { tenantId, status: tenant.snapshot().status };
-      }),
-    );
+    return this.transactions.runInTransaction(async () => {
+      const tenant = await this.tenants.forTenant(tenantId).find(tenantId);
+      if (tenant === undefined) {
+        throw new IdentityError(IdentityErrorCode.TenantNotFound);
+      }
+      await apply(tenant);
+      return { tenantId, status: tenant.snapshot().status };
+    });
   }
 
   private seconds(now: Date): number {

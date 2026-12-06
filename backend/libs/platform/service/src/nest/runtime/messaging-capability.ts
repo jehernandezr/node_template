@@ -13,11 +13,10 @@ import {
   type Topology,
 } from '@platform/messaging';
 import { MessagingModule } from '@platform/messaging/nest';
-import { RequestContextStore } from '@platform/observability';
-import { ShardScope } from '@platform/persistence';
+import { RequestContextStore, TenantContext } from '@platform/observability';
 import { ShardRouter } from '@platform/sharding';
 import { PlacedTenantVerifier } from '../../messaging/placed-tenant-verifier.js';
-import { TenantShardDeliveryContext } from '../../messaging/tenant-shard-delivery-context.js';
+import { TenantDeliveryContext } from '../../messaging/tenant-delivery-context.js';
 import type { ServiceDefinition } from '../../service-definition.js';
 import { ConsumedQueueSelector } from './consumed-queue-selector.js';
 import type { RuntimeAdapters } from './platform-runtime-options.js';
@@ -25,7 +24,8 @@ import { QueueConsumption } from './queue-consumption.enum.js';
 
 /**
  * The messaging of a service: the outbox and its relay over the topology of its own and its peers' contracts, the SQS
- * consumers of its queues and, with `requireScope`, the tenant checks of each delivery.
+ * consumers of its queues, the tenant of each delivery in the request context and the check that the directory places
+ * that tenant.
  */
 export class MessagingCapability {
   /** The routes of the service's contract and of the contracts of its peers. */
@@ -51,20 +51,15 @@ export class MessagingCapability {
   }
 
   /**
-   * `MessagingModule`, which injects the publisher by its type. With `requireScope` each delivery runs in the shard of
-   * its envelope's tenant (the `processed_messages` claim lives there) and only tenants the directory places are
-   * accepted. Without a publisher the relay is not registered.
+   * `MessagingModule`, which injects the publisher by its type. Each delivery runs with its envelope's tenant in the
+   * request context, so the `processed_messages` claim and the handler route to that tenant's shard, and only tenants
+   * the directory places are accepted. Without a publisher the relay is not registered.
    * @returns The module.
    */
   module(): DynamicModule {
-    const scoped = this.scoped()
-      ? {
-          tenantVerifier: PlacedTenantVerifier,
-          deliveryContext: TenantShardDeliveryContext,
-        }
-      : {};
     return MessagingModule.forRoot({
-      ...scoped,
+      tenantVerifier: PlacedTenantVerifier,
+      deliveryContext: TenantDeliveryContext,
       source: this.definition.name,
       consumer: this.definition.name,
       topology: this.topology,
@@ -125,27 +120,23 @@ export class MessagingCapability {
   }
 
   /**
-   * With `requireScope`, the tenant verifier and the delivery context, built with factories.
-   * @returns The providers, none for a service without `requireScope`.
+   * The delivery context and the tenant verifier, built with factories.
+   * @returns The providers.
    */
   deliveryProviders(): Array<Provider & { provide: Type<unknown> }> {
-    if (!this.scoped()) return [];
+    const context: Provider & { provide: Type<unknown> } = {
+      provide: TenantDeliveryContext,
+      useFactory: (store: RequestContextStore) =>
+        new TenantDeliveryContext(new TenantContext(store)),
+      inject: [RequestContextStore],
+    };
     return [
       {
         provide: PlacedTenantVerifier,
         useFactory: (router: ShardRouter) => new PlacedTenantVerifier(router),
         inject: [ShardRouter],
       },
-      {
-        provide: TenantShardDeliveryContext,
-        useFactory: (scope: ShardScope, context: RequestContextStore) =>
-          new TenantShardDeliveryContext(scope, context),
-        inject: [ShardScope, RequestContextStore],
-      },
+      context,
     ];
-  }
-
-  private scoped(): boolean {
-    return this.definition.sharding?.requireScope === true;
   }
 }

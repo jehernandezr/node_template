@@ -3,7 +3,8 @@ import { readFileSync } from 'node:fs';
 /**
  * Guards for review findings that kept coming back: Jest mocks instead of class doubles, collaborators built with
  * `new` outside the composition root, `@Global()` modules outside the platform, test harnesses that start their
- * own database server, and module `index.ts` files that export a Nest module. A rule that could not be fixed
+ * own database server, module `index.ts` files that export a Nest module, and shard scopes opened by a service. A
+ * rule that could not be fixed
  * everywhere at once lists its remaining files in `eslint.baseline.json`; the list may only shrink.
  */
 class GuardBaseline {
@@ -549,6 +550,67 @@ class NoLocalDurationRule {
   }
 }
 
+/**
+ * Rejects shard scopes outside the platform libraries (ADR 0052): the entry sets the tenant once and the repository
+ * bases route by themselves, so a use case never opens a shard. Tests are not checked.
+ */
+class NoShardScopeRule {
+  static PLATFORM = /\/libs\/platform\//;
+  static TESTS = [/\/__tests__\//, /\.(int-|e2e-|contract-)?spec\.ts$/];
+  static NAMES = new Set([
+    'ShardScopes',
+    'ShardScope',
+    'inTenantShard',
+    'inUserShard',
+    'TenantContext',
+  ]);
+
+  /**
+   * @param {GuardBaseline} baseline Files still allowed to break the rule.
+   */
+  constructor(baseline) {
+    this.baseline = baseline;
+    this.meta = {
+      type: 'problem',
+      schema: [],
+      messages: {
+        scope:
+          '`{{name}}` opens a shard outside the platform: the entry sets the tenant, repositories route by the context tenant, and another tenant or a user goes through `forTenant` or `forUser` on the port.',
+      },
+    };
+  }
+
+  /**
+   * Reports each identifier that names a shard scope or the tenant context opener, once per import.
+   * @param {import('eslint').Rule.RuleContext} context Lint context.
+   * @returns {import('eslint').Rule.RuleListener} The visitors.
+   */
+  create(context) {
+    const file = context.filename.replaceAll('\\', '/');
+    if (
+      NoShardScopeRule.PLATFORM.test(file) ||
+      NoShardScopeRule.TESTS.some((pattern) => pattern.test(file)) ||
+      this.baseline.allows('no-shard-scope', file)
+    ) {
+      return {};
+    }
+    return {
+      Identifier(node) {
+        if (!NoShardScopeRule.NAMES.has(node.name)) return;
+        const parent = node.parent;
+        if (
+          parent?.type === 'ImportSpecifier' &&
+          parent.local === node &&
+          parent.imported !== node
+        ) {
+          return;
+        }
+        context.report({ node, messageId: 'scope', data: { name: node.name } });
+      },
+    };
+  }
+}
+
 const baseline = GuardBaseline.load();
 
 /** ESLint plugin with the guards of the backend. */
@@ -563,6 +625,7 @@ const guardsPlugin = {
     'no-bare-interval': new NoBareIntervalRule(),
     'no-raw-query': new NoRawQueryRule(),
     'no-local-duration': new NoLocalDurationRule(),
+    'no-shard-scope': new NoShardScopeRule(baseline),
   },
 };
 

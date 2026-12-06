@@ -25,7 +25,7 @@ The ORM is TypeORM on PostgreSQL. Use its capabilities (entities, `DataSource`, 
 
 ## Repositories and mappers
 
-- The domain declares the port (`TaskRepository`). Infrastructure implements it with `TypeOrmTaskRepository`, which extends `TenantIsolatedRepository` (the only repository base, [ADR 0037](../../../docs/adr/0037-composition-shared-platform-pieces-and-domain-events.md)) and maps with a `TaskMapper`. Each query filters by `this.tenantId()`, the tenant of the `ShardScope` the use case opened with `ShardScopes.inTenantShard`; without it the repository fails closed. User data without a tenant column uses identity's `UserShardRepository` pattern inside `ShardScopes.inUserShard`. <!-- id: backend-persistence-typeorm.9 -->
+- The domain declares the port (`TaskRepository`). Infrastructure implements it with `TypeOrmTaskRepository`, which extends `TenantIsolatedRepository` (the only repository base, [ADR 0037](../../../docs/adr/0037-composition-shared-platform-pieces-and-domain-events.md)) and maps with a `TaskMapper`. Each query filters by `this.tenantId()`, the tenant of the request context the entry opened or the one `forTenant(tenantId)` pinned; without it the repository fails closed with `PLATFORM.PERSISTENCE.TENANT_REQUIRED`. User data without a tenant column extends `UserShardRepository` and is reached with `forUser(ref)` (`PLATFORM.PERSISTENCE.USER_REQUIRED` without it); catalog indexes extend `CatalogRepository`. All three bases live in `@platform/persistence` ([ADR 0052](../../../docs/adr/0052-generic-shard-routing-in-the-repository-layer.md)). <!-- id: backend-persistence-typeorm.9 -->
 - Pages are keyset pages written by the repository. The cursor comes from the injected `IdCursor`, or from a cursor class of the service built on the injected `CursorCodec`. <!-- id: backend-persistence-typeorm.10 -->
 - Saving is per whole aggregate. The mapper rebuilds with `User.rehydrate(...)`, never with the public constructor or with `Object.assign`. <!-- id: backend-persistence-typeorm.11 -->
 - The repository gets the `EntityManager` of the current transaction from `@platform/persistence`. It never opens connections or a `QueryRunner` on its own, nor uses the global `dataSource.manager` inside a transaction (it would step outside it). <!-- id: backend-persistence-typeorm.12 -->
@@ -39,7 +39,7 @@ Example in `references/examples.md`, section "Repositories and mappers".
 
 - The use case opens it with the `TransactionManager` port (Unit of Work). One use case is one transaction. The outbox is written in the same one. <!-- id: backend-persistence-typeorm.16 -->
 - Inside the transaction, only the database: no HTTP calls, SNS, email or waits. External effects go in `afterCommit`. <!-- id: backend-persistence-typeorm.17 -->
-- Transactions do not cross shards (`PLATFORM.SHARDING.CROSS_SHARD_TX`). <!-- id: backend-persistence-typeorm.18 -->
+- Transactions do not cross shards (`PLATFORM.SHARDING.CROSS_SHARD_TX`). A transaction binds to the shard of its first statement; one that runs no statement commits nothing and still runs its hooks. <!-- id: backend-persistence-typeorm.18 -->
 - Default concurrency: optimistic locking with `@VersionColumn`. An `UPDATE ... WHERE version = $n` that affects no rows throws a retryable `ConcurrencyConflictError`. <!-- id: backend-persistence-typeorm.19 -->
 - Pessimistic locking (`FOR UPDATE`, `SKIP LOCKED` for queues) only where conflict is expected and frequent, such as balances or batch consumption. <!-- id: backend-persistence-typeorm.20 -->
 - Details on isolation, retries and examples in `references/transactions-and-concurrency.md`. <!-- id: backend-persistence-typeorm.21 -->
@@ -59,9 +59,10 @@ Example in `references/examples.md`, section "Repositories and mappers".
 ## Sharding
 
 - There is one `DataSource` per logical shard and one for the catalog. Routing picks the `DataSource` by tenant or user (ADR 0010 and 0023). <!-- id: backend-persistence-typeorm.31 -->
-- Every query declares its key (`ShardKey`). Without a key it fails with `PLATFORM.SHARDING.KEY_MISSING`. <!-- id: backend-persistence-typeorm.32 -->
+- Every query has a `ShardTarget`, a tenant or a user, which the repository base derives: the context tenant, a `forTenant` pin or a `forUser` pin. There is never a default shard: without a target it fails with a coded `PlatformError`, and an anonymous flow names the configured default tenant. <!-- id: backend-persistence-typeorm.32 -->
 - Reads go to the replica except inside a transaction or when you need to read what was just committed (`readPrimary`). <!-- id: backend-persistence-typeorm.33 -->
 - A cross-shard query is explicit, with a concurrency limit and a possibly partial result. <!-- id: backend-persistence-typeorm.34 -->
+- A use case never opens a shard: `TenantContext` belongs to `backend/libs/platform`. The entry sets the tenant (HTTP, message delivery, internal call, saga), a job runs its per-tenant items with `TenantFanOut.each`, and another tenant or a user goes through `forTenant` or `forUser` on the port. The `no-shard-scope` guard enforces it with no exceptions. <!-- id: backend-persistence-typeorm.35 -->
 
 ## Before integrating
 
@@ -76,7 +77,7 @@ Example in `references/examples.md`, section "Repositories and mappers".
 
 ## Current decision
 
-Persistence is TypeORM with `@platform/persistence` ([ADR 0024](../../../docs/adr/0024-typeorm-persistence-sharding-persistent-sagas.md)), which replaces the custom layer over `pg` from ADR 0009. The platform provides shard routing, the single-shard transaction (`ShardScope`, error `CROSS_SHARD_TX`), replica reads and migrations per shard and catalog; the service writes entities, mappers, repositories that extend `TenantIsolatedRepository` and migrations. The platform tables (outbox, processed messages, idempotency, shard directory and saga log) live in `@platform/adapters-postgres`.
+Persistence is TypeORM with `@platform/persistence` ([ADR 0024](../../../docs/adr/0024-typeorm-persistence-sharding-persistent-sagas.md)), which replaces the custom layer over `pg` from ADR 0009. The platform provides shard routing by `ShardTarget`, the lazy single-shard transaction (error `CROSS_SHARD_TX`), replica reads and migrations per shard and catalog; the service writes entities, mappers, repositories that extend `TenantIsolatedRepository`, `UserShardRepository` or `CatalogRepository`, and migrations. The entry sets the tenant once and no use case opens a shard ([ADR 0052](../../../docs/adr/0052-generic-shard-routing-in-the-repository-layer.md)). The platform tables (outbox, processed messages, idempotency, shard directory and saga log) live in `@platform/adapters-postgres` and join the bound transaction.
 
 Repository integration tests use Testcontainers with `ContainerRuntime` and `INTEGRATION_TESTS=require` in CI (see `backend-testing`).
 

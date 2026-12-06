@@ -1,4 +1,3 @@
-import { ShardScopes } from '@platform/persistence';
 import { Injectable } from '@nestjs/common';
 import { TransactionManager } from '@platform/kernel';
 import type { UserRef } from '../../../shared/types/user-ref.type.js';
@@ -14,7 +13,6 @@ export class LocalPasskeysFacade extends PasskeysFacade {
     private readonly ceremony: PasskeyCeremony,
     private readonly passkeys: PasskeyRepository,
     private readonly directory: PasskeyDirectory,
-    private readonly scopes: ShardScopes,
     private readonly transactions: TransactionManager,
   ) {
     super();
@@ -26,15 +24,13 @@ export class LocalPasskeysFacade extends PasskeysFacade {
 
   /** Deletes the shard's ones first and then the index: a retry finds them while any remain. */
   override async forget(user: UserRef): Promise<void> {
-    const removed = await this.scopes.inUserShard(user, () =>
-      this.transactions.runInTransaction(async () => {
-        const passkeys = await this.passkeys.list(user.userId);
-        for (const passkey of passkeys) {
-          await this.passkeys.delete(user.userId, passkey.id);
-        }
-        return passkeys;
-      }),
-    );
+    const removed = await this.transactions.runInTransaction(async () => {
+      const passkeys = await this.passkeys.forUser(user).list(user.userId);
+      for (const passkey of passkeys) {
+        await this.passkeys.forUser(user).delete(user.userId, passkey.id);
+      }
+      return passkeys;
+    });
     for (const passkey of removed) {
       await this.directory.remove(passkey.credentialId);
     }

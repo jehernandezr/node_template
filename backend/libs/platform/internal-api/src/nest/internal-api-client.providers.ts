@@ -1,6 +1,9 @@
 import type { Provider } from '@nestjs/common';
 import { Clock } from '@platform/kernel';
-import { TraceContextRestorer } from '@platform/observability';
+import {
+  RequestContextStore,
+  TraceContextRestorer,
+} from '@platform/observability';
 import { CallOutcomeFactory, RetryAfterParser } from '@platform/primitives';
 import { ResilienceRegistry } from '@platform/resilience';
 import { HmacSigner } from '../signing/hmac-signer.js';
@@ -77,6 +80,7 @@ export class InternalApiClientProviders {
           clock: Clock,
           payload: PayloadLimit,
           registry: ContractRegistry,
+          context: RequestContextStore,
         ) =>
           new InternalClient({
             transport,
@@ -86,6 +90,7 @@ export class InternalApiClientProviders {
             translator,
             checker,
             restorer,
+            context,
             clock: clock,
             payload,
             registry,
@@ -101,6 +106,7 @@ export class InternalApiClientProviders {
           Clock,
           PayloadLimit,
           ContractRegistry,
+          RequestContextStore,
         ],
       },
     ];

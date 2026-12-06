@@ -1,4 +1,3 @@
-import { ShardScopes } from '@platform/persistence';
 import { Injectable } from '@nestjs/common';
 import { SubscriptionStatus } from '@contracts/billing';
 import { Clock, TransactionManager, DurationMs } from '@platform/kernel';
@@ -21,7 +20,6 @@ export class SubscriptionStanding {
     private readonly subscriptions: SubscriptionRepository,
     private readonly plans: PlansFacade,
     private readonly events: SubscriptionEvents,
-    private readonly shard: ShardScopes,
     private readonly transactions: TransactionManager,
     private readonly clock: Clock,
     settings: BillingSettings,
@@ -93,14 +91,12 @@ export class SubscriptionStanding {
     tenantId: string,
     apply: (subscription: Subscription) => Promise<void>,
   ): Promise<void> {
-    return this.shard.inTenantShard(tenantId, () =>
-      this.transactions.runInTransaction(async () => {
-        await this.subscriptions.lock();
-        const subscription = await this.subscriptions.find();
-        if (subscription !== undefined) {
-          await apply(subscription);
-        }
-      }),
-    );
+    return this.transactions.runInTransaction(async () => {
+      await this.subscriptions.lock();
+      const subscription = await this.subscriptions.find();
+      if (subscription !== undefined) {
+        await apply(subscription);
+      }
+    });
   }
 }

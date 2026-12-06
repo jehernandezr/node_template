@@ -1,4 +1,3 @@
-import { ShardScopes } from '@platform/persistence';
 import { Injectable } from '@nestjs/common';
 import { UserRegisteredEvent } from '@contracts/identity';
 import { Clock, IdGenerator, TransactionManager } from '@platform/kernel';
@@ -26,7 +25,6 @@ export class UserRegistrar {
     private readonly directory: UserDirectory,
     private readonly fingerprints: EmailFingerprinter,
     private readonly passwords: PasswordsFacade,
-    private readonly scopes: ShardScopes,
     private readonly transactions: TransactionManager,
     private readonly bus: MessageBus,
     private readonly ids: IdGenerator,
@@ -74,21 +72,19 @@ export class UserRegistrar {
       user.verifyEmail(verifiedAt);
     }
     try {
-      await this.scopes.inUserShard(ref, () =>
-        this.transactions.runInTransaction(async () => {
-          await this.users.insert(user);
-          await this.passwords.setInitial(ref, input.password);
-          await this.bus.publish(
-            UserRegisteredEvent,
-            {
-              userId: ref.userId,
-              homeTenantId: ref.homeTenantId,
-              registeredAt: now.toISOString(),
-            },
-            { tenantId: ref.homeTenantId },
-          );
-        }),
-      );
+      await this.transactions.runInTransaction(async () => {
+        await this.users.forUser(ref).insert(user);
+        await this.passwords.setInitial(ref, input.password);
+        await this.bus.publish(
+          UserRegisteredEvent,
+          {
+            userId: ref.userId,
+            homeTenantId: ref.homeTenantId,
+            registeredAt: now.toISOString(),
+          },
+          { tenantId: ref.homeTenantId },
+        );
+      });
     } catch (error) {
       await this.directory.release(fingerprint, ref.userId);
       throw error;

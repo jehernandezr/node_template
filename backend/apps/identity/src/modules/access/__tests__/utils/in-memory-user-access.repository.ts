@@ -4,6 +4,10 @@ import type { UserTenant } from '../../domain/user-tenant.js';
 
 /** In-memory `user_tenants` projection and platform roles. */
 export class InMemoryUserAccessRepository extends UserAccessRepository {
+  override forUser(): this {
+    return this;
+  }
+
   private readonly tenants = new Map<string, UserTenant>();
   private readonly roles = new Map<string, PlatformRole[]>();
 

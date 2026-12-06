@@ -1,4 +1,3 @@
-import { ShardScopes } from '@platform/persistence';
 import { Injectable } from '@nestjs/common';
 import type { MemberPage } from '@contracts/identity';
 import { Pagination, type PageQuery } from '@contracts/platform';
@@ -19,7 +18,6 @@ export class ListMembersQuery {
   constructor(
     private readonly tenantAccess: TenantAccessRepository,
     private readonly users: UsersFacade,
-    private readonly scopes: ShardScopes,
   ) {}
 
   /**
@@ -36,8 +34,9 @@ export class ListMembersQuery {
     ) {
       return { items: [], nextCursor: null };
     }
-    const read = await this.scopes.inTenantShard(tenantId, () =>
-      this.tenantAccess.listMembershipsAfter(page.after, limit + 1),
+    const read = await this.tenantAccess.listMembershipsAfter(
+      page.after,
+      limit + 1,
     );
     const memberships = read.slice(0, limit);
     const last = memberships.at(-1);

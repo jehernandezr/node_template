@@ -1,7 +1,15 @@
+import type { UserRef } from '@contracts/platform';
 import type { Session } from '../session.js';
 
-/** Sessions of a user, in the user shard. The use case opens the `ShardScope`. */
+/** Sessions of a user, in the user shard, which `forUser` names. */
 export abstract class SessionRepository {
+  /**
+   * A view of the repository on one user's data, in the shard of their home tenant.
+   * @param user User and their home tenant.
+   * @returns The view.
+   */
+  abstract forUser(user: UserRef): SessionRepository;
+
   /**
    * Stores a session that was just opened, in the shard of its user.
    * @param session Session to store.

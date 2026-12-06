@@ -1,4 +1,3 @@
-import { ShardScopes } from '@platform/persistence';
 import { Injectable } from '@nestjs/common';
 import { TransactionManager } from '@platform/kernel';
 import type { UserRef } from '../../../../shared/types/user-ref.type.js';
@@ -9,7 +8,6 @@ import { UserRepository } from '../../domain/ports/user.repository.js';
 export class SetLastTenantUseCase {
   constructor(
     private readonly users: UserRepository,
-    private readonly scopes: ShardScopes,
     private readonly transactions: TransactionManager,
   ) {}
 
@@ -19,15 +17,13 @@ export class SetLastTenantUseCase {
    * @param tenantId Last tenant.
    */
   async execute(ref: UserRef, tenantId: string): Promise<void> {
-    await this.scopes.inUserShard(ref, () =>
-      this.transactions.runInTransaction(async () => {
-        const user = await this.users.find(ref.userId);
-        if (user === undefined || user.snapshot().lastTenantId === tenantId) {
-          return;
-        }
-        user.setLastTenant(tenantId);
-        await this.users.update(user);
-      }),
-    );
+    await this.transactions.runInTransaction(async () => {
+      const user = await this.users.forUser(ref).find(ref.userId);
+      if (user === undefined || user.snapshot().lastTenantId === tenantId) {
+        return;
+      }
+      user.setLastTenant(tenantId);
+      await this.users.forUser(ref).update(user);
+    });
   }
 }

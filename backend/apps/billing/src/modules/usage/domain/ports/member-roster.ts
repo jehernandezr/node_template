@@ -1,4 +1,4 @@
-/** The billable members of the tenant of the open `ShardScope`, according to identity's membership changes. */
+/** The billable members of the tenant of the request context, according to identity's membership changes. */
 export abstract class MemberRoster {
   /**
    * Counts a user as a member of the tenant in scope.

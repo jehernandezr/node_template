@@ -1,6 +1,5 @@
 import { Module } from '@nestjs/common';
 import { PersistenceModule } from '@platform/persistence/nest';
-import { ShardKey } from '@platform/sharding';
 import { DeviceRegistry } from './application/device-registry.js';
 import { DevicesFacade } from './application/devices.facade.js';
 import { LocalDevicesFacade } from './application/local-devices.facade.js';
@@ -24,7 +23,6 @@ import { AlertsModule } from '../alerts/alerts.module.js';
     AlertsModule,
     PersistenceModule.forFeature({
       entities: [DeviceEntity],
-      sharding: { key: ShardKey.User },
     }),
   ],
   providers: [

@@ -36,14 +36,11 @@ export class ApiKeysController {
 
   /**
    * Lists the service accounts of the tenant.
-   * @param actor Caller.
    * @returns The service accounts.
    */
   @Endpoint(ListServiceAccountsRoute)
-  listServiceAccounts(
-    @CurrentActor() actor: Actor | undefined,
-  ): Promise<ServiceAccountPage> {
-    return this.accounts.list(ActingMember.of(actor).tenantId);
+  listServiceAccounts(): Promise<ServiceAccountPage> {
+    return this.accounts.list();
   }
 
   /**

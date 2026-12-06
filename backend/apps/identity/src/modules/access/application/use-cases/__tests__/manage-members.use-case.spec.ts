@@ -1,4 +1,3 @@
-import { UnroutedShardScopes } from '@platform/persistence/test-utils';
 import {
   IdentityErrorCode,
   IdentityEvent,
@@ -42,7 +41,6 @@ class TenantWithTwoOwners {
   private readonly setup: TenantAccessSetup;
 
   constructor() {
-    const scopes = UnroutedShardScopes.create();
     const transactions = new InMemoryTransactionManager();
     const userAccess = new InMemoryUserAccessRepository();
     const versions = new AccessVersionPublisher(
@@ -55,7 +53,6 @@ class TenantWithTwoOwners {
       this.tenantAccess,
       userAccess,
       versions,
-      scopes,
       transactions,
       this.bus,
       new SequentialIdGenerator(),
@@ -66,19 +63,13 @@ class TenantWithTwoOwners {
       userAccess,
       new InMemoryTenantsFacade(),
       new PlanEntitlementsProvider(),
-      scopes,
       new FlagEvaluator(new InMemoryFlagStore()),
     );
     this.members = new ManageMembersUseCase(
       this.tenantAccess,
       this.setup,
-      new GrantCeiling(
-        new ActorPermissions(resolver),
-        this.tenantAccess,
-        scopes,
-      ),
+      new GrantCeiling(new ActorPermissions(resolver), this.tenantAccess),
       versions,
-      scopes,
       transactions,
       this.bus,
       this.clock,

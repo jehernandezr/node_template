@@ -8,7 +8,7 @@ export interface InvoicePageRequest {
   readonly limit: number;
 }
 
-/** Invoices of the tenant of the open `ShardScope`. */
+/** Invoices of the tenant of the request context. */
 export abstract class InvoiceRepository {
   /**
    * Stores a new invoice with its lines.

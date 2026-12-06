@@ -1,4 +1,4 @@
-import { ShardScopes } from '@platform/persistence';
+import type { UserRef } from '@contracts/platform';
 import { Injectable } from '@nestjs/common';
 import {
   AuthMethodReference,
@@ -54,7 +54,6 @@ export class MfaRecoveryUseCase {
     private readonly alerts: SecurityAlerts,
     private readonly generator: SecretGenerator,
     private readonly hasher: SecretHasher,
-    private readonly scopes: ShardScopes,
     private readonly transactions: TransactionManager,
     private readonly ids: IdGenerator,
     private readonly settings: IdentitySettings,
@@ -76,27 +75,27 @@ export class MfaRecoveryUseCase {
     const token = this.generator
       .bytes(MfaRecoveryUseCase.TOKEN_BYTES)
       .toString('base64url');
-    const started = await this.scopes.inUserShard(pending.user, () =>
-      this.transactions.runInTransaction(async () => {
-        await this.factors.lockRecoveries(pending.user.userId);
-        const open = await this.openRecovery(pending.user.userId, now);
-        if (open !== undefined) {
-          return { availableAt: open.availableAt, created: false };
-        }
-        const available = new Date(
-          now.getTime() + (await this.waitFor(pending.user.userId, now)),
-        );
-        await this.factors.insertRecovery({
-          id,
-          userId: pending.user.userId,
-          tokenHash: this.hasher.digest(token),
-          requestedAt: now,
-          availableAt: available,
-          status: MfaRecoveryStatus.Pending,
-        });
-        return { availableAt: available, created: true };
-      }),
-    );
+    const started = await this.transactions.runInTransaction(async () => {
+      await this.factors
+        .forUser(pending.user)
+        .lockRecoveries(pending.user.userId);
+      const open = await this.openRecovery(pending.user, now);
+      if (open !== undefined) {
+        return { availableAt: open.availableAt, created: false };
+      }
+      const available = new Date(
+        now.getTime() + (await this.waitFor(pending.user, now)),
+      );
+      await this.factors.forUser(pending.user).insertRecovery({
+        id,
+        userId: pending.user.userId,
+        tokenHash: this.hasher.digest(token),
+        requestedAt: now,
+        availableAt: available,
+        status: MfaRecoveryStatus.Pending,
+      });
+      return { availableAt: available, created: true };
+    });
     if (started.created) {
       await this.sendLink(pending, id, token, started.availableAt);
       await this.alerts.raise({
@@ -120,40 +119,42 @@ export class MfaRecoveryUseCase {
   async confirm(request: MfaRecoveryConfirmRequest): Promise<SignInResponse> {
     const pending = await this.signInPending(request.mfaToken);
     const now = this.clock.now();
-    const status = await this.scopes.inUserShard(pending.user, () =>
-      this.transactions.runInTransaction(async () => {
-        const recovery = await this.factors.findRecoveryByToken(
+    const status = await this.transactions.runInTransaction(async () => {
+      const recovery = await this.factors
+        .forUser(pending.user)
+        .findRecoveryByToken(
           pending.user.userId,
           this.hasher.digest(request.token),
         );
-        if (
-          recovery === undefined ||
-          recovery.status !== MfaRecoveryStatus.Pending
-        ) {
-          throw new IdentityError(IdentityErrorCode.MfaTokenInvalid);
-        }
-        if (now.getTime() < recovery.availableAt.getTime()) {
-          throw IdentityError.retryAfter(
-            IdentityErrorCode.MfaRecoveryNotReady,
-            recovery.availableAt.getTime() - now.getTime(),
-          );
-        }
-        const next =
-          now.getTime() >
-          recovery.availableAt.getTime() +
-            IdentityDefaults.mfaRecoveryConfirmWindowMs
-            ? MfaRecoveryStatus.Expired
-            : MfaRecoveryStatus.Completed;
-        if (
-          next === MfaRecoveryStatus.Completed &&
-          (await this.pendings.consume(request.mfaToken)) === undefined
-        ) {
-          throw new IdentityError(IdentityErrorCode.MfaTokenInvalid);
-        }
-        await this.factors.updateRecovery({ ...recovery, status: next });
-        return next;
-      }),
-    );
+      if (
+        recovery === undefined ||
+        recovery.status !== MfaRecoveryStatus.Pending
+      ) {
+        throw new IdentityError(IdentityErrorCode.MfaTokenInvalid);
+      }
+      if (now.getTime() < recovery.availableAt.getTime()) {
+        throw IdentityError.retryAfter(
+          IdentityErrorCode.MfaRecoveryNotReady,
+          recovery.availableAt.getTime() - now.getTime(),
+        );
+      }
+      const next =
+        now.getTime() >
+        recovery.availableAt.getTime() +
+          IdentityDefaults.mfaRecoveryConfirmWindowMs
+          ? MfaRecoveryStatus.Expired
+          : MfaRecoveryStatus.Completed;
+      if (
+        next === MfaRecoveryStatus.Completed &&
+        (await this.pendings.consume(request.mfaToken)) === undefined
+      ) {
+        throw new IdentityError(IdentityErrorCode.MfaTokenInvalid);
+      }
+      await this.factors
+        .forUser(pending.user)
+        .updateRecovery({ ...recovery, status: next });
+      return next;
+    });
     if (status !== MfaRecoveryStatus.Completed) {
       throw new IdentityError(IdentityErrorCode.MfaTokenInvalid);
     }
@@ -184,18 +185,19 @@ export class MfaRecoveryUseCase {
         variables: { token, availableAt: availableAt.toISOString() },
       });
     } catch (error) {
-      await this.scopes.inUserShard(pending.user, () =>
-        this.factors.deleteRecovery(pending.user.userId, id),
-      );
+      await this.factors
+        .forUser(pending.user)
+        .deleteRecovery(pending.user.userId, id);
       throw error;
     }
   }
 
   private async openRecovery(
-    userId: string,
+    user: UserRef,
     now: Date,
   ): Promise<MfaRecovery | undefined> {
-    const recovery = await this.factors.findPendingRecovery(userId);
+    const factors = this.factors.forUser(user);
+    const recovery = await factors.findPendingRecovery(user.userId);
     if (recovery === undefined) {
       return undefined;
     }
@@ -206,20 +208,23 @@ export class MfaRecoveryUseCase {
     ) {
       return recovery;
     }
-    await this.factors.updateRecovery({
+    await factors.updateRecovery({
       ...recovery,
       status: MfaRecoveryStatus.Expired,
     });
     return undefined;
   }
 
-  private async waitFor(userId: string, now: Date): Promise<number> {
-    const recent = await this.factors.countRecoveriesSince(
-      userId,
-      new Date(
-        now.getTime() - IdentityDefaults.mfaRecoveryWindowDays * DurationMs.Day,
-      ),
-    );
+  private async waitFor(user: UserRef, now: Date): Promise<number> {
+    const recent = await this.factors
+      .forUser(user)
+      .countRecoveriesSince(
+        user.userId,
+        new Date(
+          now.getTime() -
+            IdentityDefaults.mfaRecoveryWindowDays * DurationMs.Day,
+        ),
+      );
     return (
       this.settings.values.MFA_RECOVERY_BASE_HOURS *
       DurationMs.Hour *

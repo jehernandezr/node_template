@@ -1,6 +1,5 @@
 import { Module } from '@nestjs/common';
 import { PersistenceModule } from '@platform/persistence/nest';
-import { ShardKey } from '@platform/sharding';
 import { LocalUsersFacade } from './application/local-users.facade.js';
 import { SetLastTenantUseCase } from './application/use-cases/set-last-tenant.use-case.js';
 import { UserReader } from './application/user-reader.js';
@@ -24,7 +23,6 @@ import { PasswordsCoreModule } from '../passwords/passwords-core.module.js';
     PasswordsCoreModule,
     PersistenceModule.forFeature({
       entities: [UserEntity],
-      sharding: { key: ShardKey.User },
     }),
     PersistenceModule.forFeature({
       entities: [IdentityLookupEntity],

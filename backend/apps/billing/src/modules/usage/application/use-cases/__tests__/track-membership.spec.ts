@@ -4,7 +4,6 @@ import {
   type MembershipChangedPayload,
 } from '@contracts/identity';
 import { InMemoryTransactionManager } from '@platform/messaging/test-utils';
-import { UnroutedShardScopes } from '@platform/persistence/test-utils';
 import {
   InMemoryMemberRoster,
   InMemoryUsageLedger,
@@ -18,10 +17,8 @@ const LUIS = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9b02';
 
 class MembershipHarness {
   private readonly roster = new InMemoryMemberRoster();
-  private readonly shard = UnroutedShardScopes.create();
   private readonly tracker = new TrackMembershipUseCase(
     this.roster,
-    this.shard,
     new InMemoryTransactionManager(),
   );
 
@@ -40,7 +37,6 @@ class MembershipHarness {
     const levels = await new LocalUsageFacade(
       new InMemoryUsageLedger(),
       this.roster,
-      this.shard,
     ).levels(TENANT, '2026-11-01', '2026-11-30');
     return levels.find((level) => level.metric === UsageMetric.Users)?.used;
   }

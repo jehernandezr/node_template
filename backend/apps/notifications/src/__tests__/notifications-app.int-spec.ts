@@ -1,4 +1,3 @@
-import { ShardScopes } from '@platform/persistence';
 import {
   EmailTemplate,
   EraseNotificationsUserDataOperation,
@@ -499,8 +498,10 @@ new ContainerRuntime(process.env).describeIfAvailable(
       const ref = { userId: ANA.userId, homeTenantId: ANA.tenantId };
       const id = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f72';
       const save = (status: DeliveryStatus, attempts: number) =>
-        app.get(ShardScopes).inUserShard(ref, () =>
-          app.get(DeliveryRepository).save({
+        app
+          .get(DeliveryRepository)
+          .forUser(ref)
+          .save({
             id,
             notificationId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f73',
             userId: ref.userId,
@@ -512,8 +513,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
             title: 'Factura',
             body: 'Tu factura está lista',
             locale: 'es',
-          }),
-        );
+          });
 
       await Promise.all([
         save(DeliveryStatus.Pending, 0),
@@ -545,10 +545,9 @@ new ContainerRuntime(process.env).describeIfAvailable(
         locale: 'en',
       };
 
-      const stored = await app.get(ShardScopes).inUserShard(ref, async () => {
-        await app.get(DeliveryRepository).save(skipped);
-        return app.get(DeliveryRepository).ofNotification(notificationId);
-      });
+      const deliveries = app.get(DeliveryRepository).forUser(ref);
+      await deliveries.save(skipped);
+      const stored = await deliveries.ofNotification(notificationId);
 
       expect(stored).toEqual([
         expect.objectContaining({

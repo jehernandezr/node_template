@@ -3,7 +3,6 @@ import { identityContract } from '@contracts/identity';
 import { notificationsContract } from '@contracts/notifications';
 import { reportsContract } from '@contracts/reports';
 import { tasksContract } from '@contracts/tasks';
-import { ShardKey } from '@platform/sharding';
 import {
   ServiceInternalTransport,
   SignedInternalHttp,
@@ -40,7 +39,6 @@ export const reportsService: ServiceDefinition<ReportsConfig> = {
       ],
     },
   },
-  sharding: { defaultKey: ShardKey.Tenant, requireScope: true },
   internalApi: {
     transport: ServiceInternalTransport.Http,
     http: (config, context) =>

@@ -3,6 +3,13 @@ import type { Invitation } from '../invitation.js';
 /** Invitations in the tenant's shard. */
 export abstract class InvitationRepository {
   /**
+   * A view of the repository on another tenant's data, for flows that act on a tenant other than the caller's.
+   * @param tenantId Tenant of the view.
+   * @returns The view.
+   */
+  abstract forTenant(tenantId: string): InvitationRepository;
+
+  /**
    * Stores a new invitation.
    * @param invitation Invitation to store.
    */

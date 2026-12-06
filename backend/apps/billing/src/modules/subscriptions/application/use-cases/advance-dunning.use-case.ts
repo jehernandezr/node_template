@@ -1,6 +1,6 @@
+import { TenantFanOut } from '@platform/persistence';
 import { Injectable } from '@nestjs/common';
 import type { JobContext } from '@platform/kernel';
-import { LoggerPort } from '@platform/observability';
 import { SubscriptionMaintenance } from '../../domain/ports/subscription-maintenance.js';
 import { SubscriptionStanding } from '../subscription-standing.js';
 
@@ -13,7 +13,7 @@ export class AdvanceDunningUseCase {
   constructor(
     private readonly maintenance: SubscriptionMaintenance,
     private readonly standing: SubscriptionStanding,
-    private readonly logger: LoggerPort,
+    private readonly fanOut: TenantFanOut,
   ) {}
 
   /**
@@ -22,19 +22,14 @@ export class AdvanceDunningUseCase {
    * @throws AbortError if the signal fires in the middle of the run.
    */
   async execute(context?: JobContext): Promise<void> {
-    for (const tenantId of await this.maintenance.pastDueBefore(
-      this.standing.overdueCutoff(),
-    )) {
-      context?.signal.throwIfAborted();
-      try {
+    await this.fanOut.each(
+      await this.maintenance.pastDueBefore(this.standing.overdueCutoff()),
+      (tenantId) => tenantId,
+      async (tenantId) => {
         await this.standing.suspendIfOverdue(tenantId);
-      } catch (error) {
-        this.logger.error('overdue subscription not suspended', {
-          tenantId,
-          error,
-        });
-        context?.itemFailed?.();
-      }
-    }
+      },
+      context,
+      { message: 'overdue subscription not suspended' },
+    );
   }
 }

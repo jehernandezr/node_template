@@ -1,12 +1,14 @@
 import { PersistenceErrorCode } from '../errors/persistence-error-code.enum.js';
 import type { DataSource, QueryRunner, ReplicationMode } from 'typeorm';
 import { IsolationLevel } from '@platform/kernel';
-import { ShardKey, ShardingErrorCode } from '@platform/sharding';
+import { ShardingErrorCode } from '@platform/sharding';
 import { DataSourceFactory } from '../ports/data-source-factory.js';
 import type { DatabaseTarget } from '../model/database-target.js';
-import { PersistenceFeature } from '../persistence-feature.js';
+import { ManagerIntent } from '../model/manager-intent.enum.js';
+import type { ShardTarget } from '../model/shard-target.js';
 import { ShardDataSources } from '../shard-data-sources.js';
 import { ShardResolver } from '../shard-resolver.js';
+import { ShardTargets } from '../shard-targets.js';
 import { TypeOrmTransactionManager } from '../typeorm-transaction-manager.js';
 import { StubDataSource } from './utils/stub-data-source.js';
 import { StubQueryRunner } from './utils/stub-query-runner.js';
@@ -17,6 +19,8 @@ const TENANT_B = StubShardedLayer.TENANT_B;
 const SHARD_A = StubShardedLayer.SHARD_A;
 const SHARD_B = StubShardedLayer.SHARD_B;
 const TRACE_ID = '0193f1c2000070008000000000000001';
+const TARGET_A = ShardTargets.tenant(TENANT_A);
+const TARGET_B = ShardTargets.tenant(TENANT_B);
 
 /** `DataSource` that makes the commit, or the release, of each runner it creates fail. */
 class CommitFailingDataSource extends StubDataSource {
@@ -54,7 +58,7 @@ class CommitFailingFactory extends DataSourceFactory {
   }
 }
 
-/** The four session variables that the layer sets when opening each transaction of the `asTenant` context. */
+/** The four session variables the layer sets when a statement binds a transaction in the `asTenant` context. */
 function sessionCalls(tenantId: string): string[] {
   return [
     `query SELECT set_config($1, $2, true) ${JSON.stringify(['app.actor_id', 'stub-actor'])}`,
@@ -71,19 +75,83 @@ function runnerCallsOf(
   return layer.dataSource(shard).runners[0].calls;
 }
 
+function failingTransactions(
+  layer: StubShardedLayer,
+  factory: CommitFailingFactory,
+): TypeOrmTransactionManager {
+  return new TypeOrmTransactionManager(
+    new ShardResolver(
+      layer.router,
+      new ShardDataSources(factory, layer.endpoints, layer.clock, {
+        idleTtlMs: 60_000,
+      }),
+    ),
+    layer.context,
+    layer.logger,
+  );
+}
+
 describe('TypeOrmTransactionManager', () => {
   let layer: StubShardedLayer;
+
+  const write = async (
+    target: ShardTarget = TARGET_A,
+    transactions = layer.transactions,
+  ): Promise<void> => {
+    await transactions.managerFor(target, ManagerIntent.Write);
+  };
 
   beforeEach(() => {
     layer = new StubShardedLayer();
     layer.asTenant(TENANT_A);
   });
 
-  describe('when a transaction completes', () => {
-    it('opens, sets the session, commits and releases, in that order', async () => {
-      const result = await layer.transactions.runInTransaction(() =>
-        Promise.resolve('done'),
-      );
+  describe('when a transaction runs no statement', () => {
+    it('opens no connection, returns the result and runs the commit hooks', async () => {
+      const events: string[] = [];
+
+      const result = await layer.transactions.runInTransaction((uow) => {
+        uow.afterCommit(() => {
+          events.push('committed');
+        });
+        return Promise.resolve('done');
+      });
+
+      expect(result).toBe('done');
+      expect(events).toEqual(['committed']);
+      expect(layer.factory.created).toHaveLength(0);
+    });
+
+    it('needs no tenant in the context', async () => {
+      layer.context.set({});
+
+      await expect(
+        layer.transactions.runInTransaction(() => Promise.resolve('done')),
+      ).resolves.toBe('done');
+    });
+
+    it('runs the rollback hooks when the body throws', async () => {
+      const events: string[] = [];
+
+      await expect(
+        layer.transactions.runInTransaction(async (uow) => {
+          uow.afterRollback(() => {
+            events.push('rollback');
+          });
+          throw new Error('body failed');
+        }),
+      ).rejects.toThrow('body failed');
+
+      expect(events).toEqual(['rollback']);
+    });
+  });
+
+  describe('when the first statement runs', () => {
+    it('binds to its shard: opens, sets the session, commits and releases, in that order', async () => {
+      const result = await layer.transactions.runInTransaction(async () => {
+        await write();
+        return 'done';
+      });
 
       expect(result).toBe('done');
       expect(runnerCallsOf(layer, SHARD_A)).toEqual([
@@ -94,14 +162,47 @@ describe('TypeOrmTransactionManager', () => {
         'release',
       ]);
     });
+
+    it('sets the target tenant in the session, not the context tenant', async () => {
+      await layer.transactions.runInTransaction(() => write(TARGET_B));
+
+      expect(runnerCallsOf(layer, SHARD_B)).toEqual([
+        'connect',
+        'begin',
+        ...sessionCalls(TENANT_B),
+        'commit',
+        'release',
+      ]);
+    });
+
+    it('sets no tenant in the session of a user target', async () => {
+      await layer.transactions.runInTransaction(() =>
+        write(ShardTargets.user({ userId: 'user-1', homeTenantId: TENANT_B })),
+      );
+
+      expect(runnerCallsOf(layer, SHARD_B)).toContain(
+        `query SELECT set_config($1, $2, true) ${JSON.stringify(['app.tenant_id', ''])}`,
+      );
+    });
+
+    it('opens one session for statements that start at the same time', async () => {
+      await layer.transactions.runInTransaction(async () => {
+        await Promise.all([write(), write(), write()]);
+      });
+
+      expect(layer.dataSource(SHARD_A).runners).toHaveLength(1);
+    });
   });
 
-  describe('when the body throws', () => {
+  describe('when the body throws after a statement', () => {
     it('rolls back, releases and rethrows the same error object', async () => {
       const error = new Error('body failed');
 
       await expect(
-        layer.transactions.runInTransaction(() => Promise.reject(error)),
+        layer.transactions.runInTransaction(async () => {
+          await write();
+          throw error;
+        }),
       ).rejects.toBe(error);
 
       expect(runnerCallsOf(layer, SHARD_A)).toEqual([
@@ -117,32 +218,13 @@ describe('TypeOrmTransactionManager', () => {
   describe('when the commit fails', () => {
     it('reports a QueryFailed persistence error and rolls back', async () => {
       const factory = new CommitFailingFactory();
-      const sources = new ShardDataSources(
-        factory,
-        layer.endpoints,
-        layer.clock,
-        {
-          idleTtlMs: 60_000,
-        },
-      );
-      const resolver = new ShardResolver(
-        layer.router,
-        sources,
-        layer.scope,
-        layer.context,
-        {
-          requireScope: false,
-        },
-      );
-      const transactions = new TypeOrmTransactionManager(
-        resolver,
-        new PersistenceFeature({ key: ShardKey.Tenant }),
-        layer.context,
-        layer.logger,
-      );
+      const transactions = failingTransactions(layer, factory);
 
       await expect(
-        transactions.runInTransaction(() => Promise.resolve('never returned')),
+        transactions.runInTransaction(async () => {
+          await write(TARGET_A, transactions);
+          return 'never returned';
+        }),
       ).rejects.toMatchObject({
         code: PersistenceErrorCode.QueryFailed,
       });
@@ -161,28 +243,16 @@ describe('TypeOrmTransactionManager', () => {
   describe('when returning the connection fails after the commit', () => {
     it('logs it and still returns the committed result and runs the commit hooks', async () => {
       const factory = new CommitFailingFactory('release');
-      const transactions = new TypeOrmTransactionManager(
-        new ShardResolver(
-          layer.router,
-          new ShardDataSources(factory, layer.endpoints, layer.clock, {
-            idleTtlMs: 60_000,
-          }),
-          layer.scope,
-          layer.context,
-          { requireScope: false },
-        ),
-        new PersistenceFeature({ key: ShardKey.Tenant }),
-        layer.context,
-        layer.logger,
-      );
+      const transactions = failingTransactions(layer, factory);
       const events: string[] = [];
 
       await expect(
-        transactions.runInTransaction((uow) => {
+        transactions.runInTransaction(async (uow) => {
           uow.afterCommit(() => {
             events.push('committed');
           });
-          return Promise.resolve('committed result');
+          await write(TARGET_A, transactions);
+          return 'committed result';
         }),
       ).resolves.toBe('committed result');
 
@@ -201,15 +271,15 @@ describe('TypeOrmTransactionManager', () => {
     it('runs afterCommit hooks only after a commit', async () => {
       const events: string[] = [];
 
-      await layer.transactions.runInTransaction(() => {
+      await layer.transactions.runInTransaction(async () => {
         layer.transactions.afterCommit(() => {
           events.push('commit');
         });
         layer.transactions.afterCommit(() => {
           events.push('commit again');
         });
+        await write();
         events.push('body');
-        return Promise.resolve();
       });
 
       expect(events).toEqual(['body', 'commit', 'commit again']);
@@ -226,6 +296,7 @@ describe('TypeOrmTransactionManager', () => {
           uow.afterRollback(() => {
             events.push('rollback');
           });
+          await write();
           throw new Error('body failed');
         }),
       ).rejects.toThrow('body failed');
@@ -298,9 +369,10 @@ describe('TypeOrmTransactionManager', () => {
 
       await layer.transactions.runInTransaction(async (outer) => {
         seen.push(outer);
-        await layer.transactions.runInTransaction((inner) => {
+        await write();
+        await layer.transactions.runInTransaction(async (inner) => {
           seen.push(inner);
-          return Promise.resolve();
+          await write();
         });
       });
 
@@ -316,37 +388,35 @@ describe('TypeOrmTransactionManager', () => {
     });
   });
 
-  describe('when a nested transaction runs inside a scope of another shard', () => {
-    it('rejects with CROSS_SHARD_TX', async () => {
+  describe('when a statement targets another shard', () => {
+    it('rejects with CROSS_SHARD_TX and rolls back the bound shard', async () => {
       await expect(
-        layer.transactions.runInTransaction(() =>
-          layer.scope.run(
-            { tenantId: TENANT_B, keyKind: ShardKey.Tenant },
-            () =>
-              layer.transactions.runInTransaction(() => Promise.resolve('x')),
-          ),
-        ),
+        layer.transactions.runInTransaction(async () => {
+          await write(TARGET_A);
+          await write(TARGET_B);
+        }),
       ).rejects.toMatchObject({
         code: ShardingErrorCode.CrossShardTransaction,
       });
+
+      expect(runnerCallsOf(layer, SHARD_A).slice(-2)).toEqual([
+        'rollback',
+        'release',
+      ]);
     });
   });
 
-  describe('when two transactions run in parallel under different scopes', () => {
+  describe('when two transactions run in parallel on different targets', () => {
     it('keeps each one on its own shard', async () => {
       const [databaseA, databaseB] = await Promise.all([
-        layer.scope.run({ tenantId: TENANT_A, keyKind: ShardKey.Tenant }, () =>
-          layer.transactions.runInTransaction(async (uow) => {
-            await Promise.resolve();
-            return uow.database;
-          }),
-        ),
-        layer.scope.run({ tenantId: TENANT_B, keyKind: ShardKey.Tenant }, () =>
-          layer.transactions.runInTransaction(async (uow) => {
-            await Promise.resolve();
-            return uow.database;
-          }),
-        ),
+        layer.transactions.runInTransaction(async (uow) => {
+          await write(TARGET_A);
+          return uow.database;
+        }),
+        layer.transactions.runInTransaction(async (uow) => {
+          await write(TARGET_B);
+          return uow.database;
+        }),
       ]);
 
       expect([databaseA, databaseB]).toEqual([SHARD_A, SHARD_B]);
@@ -355,7 +425,7 @@ describe('TypeOrmTransactionManager', () => {
 
   describe('when the isolation level is Serializable', () => {
     it('begins with that level', async () => {
-      await layer.transactions.runInTransaction(() => Promise.resolve(), {
+      await layer.transactions.runInTransaction(() => write(), {
         isolation: IsolationLevel.Serializable,
       });
 
@@ -364,8 +434,8 @@ describe('TypeOrmTransactionManager', () => {
   });
 
   describe('when the transaction is read only', () => {
-    it('sets the transaction read only and routes to a read shard', async () => {
-      await layer.transactions.runInTransaction(() => Promise.resolve(), {
+    it('sets the transaction read only', async () => {
+      await layer.transactions.runInTransaction(() => write(), {
         readOnly: true,
       });
 
@@ -377,7 +447,7 @@ describe('TypeOrmTransactionManager', () => {
 
   describe('when a statement timeout is given', () => {
     it('sets the statement_timeout for the transaction', async () => {
-      await layer.transactions.runInTransaction(() => Promise.resolve(), {
+      await layer.transactions.runInTransaction(() => write(), {
         statementTimeoutMs: 5_000,
       });
 
@@ -387,27 +457,27 @@ describe('TypeOrmTransactionManager', () => {
     });
   });
 
-  describe('when the context has no tenant', () => {
-    it('rejects with KEY_MISSING before opening anything', async () => {
-      layer.context.set({});
-
-      await expect(
-        layer.transactions.runInTransaction(() => Promise.resolve()),
-      ).rejects.toMatchObject({ code: ShardingErrorCode.KeyMissing });
-      expect(layer.factory.created).toHaveLength(0);
+  describe('when a statement asks for the session outside a transaction', () => {
+    it('rejects with TRANSACTION_REQUIRED', async () => {
+      await expect(write()).rejects.toMatchObject({
+        code: PersistenceErrorCode.TransactionRequired,
+      });
     });
   });
 
-  it('exposes the open unit of work only while the body runs', async () => {
+  it('exposes the open unit of work only while the body runs, bound once a statement ran', async () => {
     let inside: unknown;
+    const databases: string[] = [];
 
-    await layer.transactions.runInTransaction((uow) => {
+    await layer.transactions.runInTransaction(async (uow) => {
       inside = layer.transactions.current();
-      expect(uow.database).toBe(SHARD_A);
-      return Promise.resolve();
+      databases.push(uow.database);
+      await write();
+      databases.push(uow.database);
     });
 
     expect(inside).toBeDefined();
+    expect(databases).toEqual(['', SHARD_A]);
     expect(layer.transactions.isInTransaction()).toBe(false);
   });
 });

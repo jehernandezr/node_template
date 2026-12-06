@@ -1,4 +1,3 @@
-import { ShardScopes } from '@platform/persistence';
 import { Injectable } from '@nestjs/common';
 import { TaskCreatedEvent, type Task as TaskView } from '@contracts/tasks';
 import { Clock, IdGenerator, TransactionManager } from '@platform/kernel';
@@ -17,7 +16,6 @@ export class CreateTaskUseCase {
     private readonly tasks: TaskRepository,
     private readonly search: TaskSearch,
     private readonly bus: MessageBus,
-    private readonly shard: ShardScopes,
     private readonly transactions: TransactionManager,
     private readonly ids: IdGenerator,
     private readonly clock: Clock,
@@ -29,25 +27,23 @@ export class CreateTaskUseCase {
    * @returns The created task.
    */
   execute(command: CreateTaskCommand): Promise<TaskView> {
-    return this.shard.inTenantShard(command.tenantId, () =>
-      this.transactions.runInTransaction(async () => {
-        const task = await this.tasks.insert(
-          Task.create({
-            id: this.ids.next().toString(),
-            title: command.title,
-            description: command.description ?? '',
-            createdBy: command.actor,
-            now: this.clock.now(),
-          }),
-        );
-        await this.search.index(task);
-        await this.bus.publish(
-          TaskCreatedEvent,
-          TaskEvents.created(command.tenantId, task),
-          { tenantId: command.tenantId, groupId: task.id },
-        );
-        return TaskViews.of(task);
-      }),
-    );
+    return this.transactions.runInTransaction(async () => {
+      const task = await this.tasks.insert(
+        Task.create({
+          id: this.ids.next().toString(),
+          title: command.title,
+          description: command.description ?? '',
+          createdBy: command.actor,
+          now: this.clock.now(),
+        }),
+      );
+      await this.search.index(task);
+      await this.bus.publish(
+        TaskCreatedEvent,
+        TaskEvents.created(command.tenantId, task),
+        { tenantId: command.tenantId, groupId: task.id },
+      );
+      return TaskViews.of(task);
+    });
   }
 }

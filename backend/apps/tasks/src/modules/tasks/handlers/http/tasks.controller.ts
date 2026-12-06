@@ -38,31 +38,23 @@ export class TasksController {
   /**
    * Lists or searches the tasks of the actor's tenant.
    * @param input Filters, search text, cursor and page size.
-   * @param actor Signed-in actor; its tenant is read.
    * @returns One page of tasks.
    */
   @Endpoint(ListTasksRoute)
   @Quota(UsageMetric.ApiCalls)
-  list(
-    @Input() input: ListTasksRequest,
-    @CurrentActor() actor: Actor | undefined,
-  ): Promise<TaskPage> {
-    return this.listTasks.execute(ActingMember.of(actor).tenantId, input);
+  list(@Input() input: ListTasksRequest): Promise<TaskPage> {
+    return this.listTasks.execute(input);
   }
 
   /**
    * Reads one task of the actor's tenant.
    * @param input Task id.
-   * @param actor Signed-in actor.
    * @returns The task.
    */
   @Endpoint(GetTaskRoute)
   @Quota(UsageMetric.ApiCalls)
-  get(
-    @Input() input: GetTaskRequest,
-    @CurrentActor() actor: Actor | undefined,
-  ): Promise<Task> {
-    return this.getTask.execute(ActingMember.of(actor).tenantId, input.taskId);
+  get(@Input() input: GetTaskRequest): Promise<Task> {
+    return this.getTask.execute(input.taskId);
   }
 
   /**

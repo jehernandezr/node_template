@@ -1,4 +1,3 @@
-import { ShardScopes } from '@platform/persistence';
 import { Injectable } from '@nestjs/common';
 import {
   IdentityErrorCode,
@@ -38,7 +37,6 @@ export class ChallengeVerifier {
     private readonly hasher: SecretHasher,
     private readonly alerts: SecurityAlerts,
     private readonly failures: UserFailureCap,
-    private readonly scopes: ShardScopes,
     private readonly transactions: TransactionManager,
     private readonly clock: Clock,
   ) {}
@@ -100,30 +98,32 @@ export class ChallengeVerifier {
     code: string,
   ): Promise<boolean> {
     const user = pending.user;
-    return this.scopes.inUserShard(user, () =>
-      this.transactions.runInTransaction(async () => {
-        if (method === MfaFactor.RecoveryCode) {
-          return this.factors.useRecoveryCode(
+    return this.transactions.runInTransaction(async () => {
+      if (method === MfaFactor.RecoveryCode) {
+        return this.factors
+          .forUser(user)
+          .useRecoveryCode(
             user.userId,
             this.hasher.digest(code.trim().toUpperCase()),
             this.clock.now(),
           );
-        }
-        const factor = await this.factors.findTotp(user.userId);
-        if (factor?.confirmedAt === undefined) {
-          return false;
-        }
-        const step = this.totp.match(
-          this.box.open(factor.encryptedSecret, user.userId),
-          code,
-          this.clock.now().getTime(),
-        );
-        if (step === undefined || step <= factor.lastUsedStep) {
-          return false;
-        }
-        await this.factors.saveTotp({ ...factor, lastUsedStep: step });
-        return true;
-      }),
-    );
+      }
+      const factor = await this.factors.forUser(user).findTotp(user.userId);
+      if (factor?.confirmedAt === undefined) {
+        return false;
+      }
+      const step = this.totp.match(
+        this.box.open(factor.encryptedSecret, user.userId),
+        code,
+        this.clock.now().getTime(),
+      );
+      if (step === undefined || step <= factor.lastUsedStep) {
+        return false;
+      }
+      await this.factors
+        .forUser(user)
+        .saveTotp({ ...factor, lastUsedStep: step });
+      return true;
+    });
   }
 }

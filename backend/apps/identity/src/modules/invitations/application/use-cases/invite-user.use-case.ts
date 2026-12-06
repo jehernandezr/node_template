@@ -1,4 +1,3 @@
-import { ShardScopes } from '@platform/persistence';
 import { Injectable } from '@nestjs/common';
 import type { InvitationSummary, InviteUserRequest } from '@contracts/identity';
 import { ActorGuards, type Actor } from '@platform/auth';
@@ -32,7 +31,6 @@ export class InviteUserUseCase {
     private readonly mailer: IdentityMailer,
     private readonly generator: SecretGenerator,
     private readonly hasher: SecretHasher,
-    private readonly scopes: ShardScopes,
     private readonly transactions: TransactionManager,
     private readonly ids: IdGenerator,
     private readonly clock: Clock,
@@ -68,10 +66,8 @@ export class InviteUserUseCase {
       tokenHash: this.hasher.digest(token.secret),
       expiresAt: new Date(now.getTime() + IdentityDefaults.invitationTtlMs),
     });
-    await this.scopes.inTenantShard(tenantId, () =>
-      this.transactions.runInTransaction(() =>
-        this.invitations.insert(invitation),
-      ),
+    await this.transactions.runInTransaction(() =>
+      this.invitations.insert(invitation),
     );
     await this.mailer.send({
       template: IdentityEmailTemplate.TenantInvitation,

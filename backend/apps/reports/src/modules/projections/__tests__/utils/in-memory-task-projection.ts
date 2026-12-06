@@ -1,4 +1,4 @@
-import type { ShardScope } from '@platform/persistence';
+import type { TenantTestContext } from '@platform/persistence/test-utils';
 import type {
   ActivityPoint,
   StatusCount,
@@ -21,7 +21,7 @@ export interface ProjectedTask extends Omit<TaskProjectionChange, 'done'> {
 export class InMemoryTaskProjection extends TaskProjection {
   private readonly rows = new Map<string, ProjectedTask>();
 
-  constructor(private readonly scope: ShardScope) {
+  constructor(private readonly tenant: TenantTestContext) {
     super();
   }
 
@@ -86,10 +86,6 @@ export class InMemoryTaskProjection extends TaskProjection {
   }
 
   private tenantId(): string {
-    const tenantId = this.scope.current()?.tenantId;
-    if (tenantId === undefined) {
-      throw new Error('the projection is only used inside a tenant scope');
-    }
-    return tenantId;
+    return this.tenant.tenantId();
   }
 }

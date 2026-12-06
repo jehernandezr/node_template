@@ -4,7 +4,6 @@ import {
   type RepositoryKit,
 } from '@platform/persistence';
 import { ShardedTestDatabase } from '@platform/persistence/test-utils';
-import { ShardKey } from '@platform/sharding';
 import { CreateSearchDocuments1794800000001 } from './create-search-documents.migration.js';
 
 /** Two shards with pgvector and `search_documents`, and a helper to run in a tenant's shard. */
@@ -33,15 +32,11 @@ export class SearchTestDatabase {
   }
 
   kit(): RepositoryKit {
-    return this.db.kitFor(
-      new PersistenceFeature({ key: ShardKey.Tenant, entities: [] }),
-    );
+    return this.db.kitFor(new PersistenceFeature({ entities: [] }));
   }
 
   inTenant<T>(tenantId: string, fn: () => Promise<T>): Promise<T> {
-    return this.db.runAs(tenantId, () =>
-      this.db.scope.run({ tenantId, keyKind: ShardKey.Tenant }, fn),
-    );
+    return this.db.runAs(tenantId, fn);
   }
 
   inTransaction<T>(tenantId: string, fn: () => Promise<T>): Promise<T> {

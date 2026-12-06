@@ -22,11 +22,8 @@ export class TasksByStatusReport extends ReportDefinition {
     super();
   }
 
-  override async rows(
-    tenantId: string,
-    params: ReportParams,
-  ): Promise<ReportRow[]> {
-    const counts = await this.projections.taskStatusCounts(tenantId, params);
+  override async rows(params: ReportParams): Promise<ReportRow[]> {
+    const counts = await this.projections.taskStatusCounts(params);
     return Object.values(TaskStatus).map((status) => ({
       cells: [
         status,

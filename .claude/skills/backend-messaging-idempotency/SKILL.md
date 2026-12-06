@@ -34,7 +34,7 @@ ADR 0007 (typed messaging, CloudEvents), ADR 0008 (sagas), ADR 0023 (idempotency
 
 - A `handlers/events/` class with a `@Subscribe(Contract)` method. `MessagingExplorer` registers it in `MessageDispatcher`, which validates envelope and schema; an invalid message goes to the DLQ without retry. <!-- id: backend-messaging-idempotency.12 -->
 - `MessageDispatcher` handles idempotency with a claim from the `IdempotencyStore` (`ProcessedMessageStore`), key `(consumer, message id)`: `ClaimState.Acquired`, `InProgress` (left for redelivery) or `Completed` (acknowledged without running). `complete` runs in the handler transaction (`runInContext`); `release` if it fails. The consumer does not record ids by hand. <!-- id: backend-messaging-idempotency.13 -->
-- Service with `requireScope`: `PlatformRuntimeModule` registers `PlacedTenantVerifier` (an envelope without a tenant or with a tenant not placed in the region goes to the DLQ) and `TenantShardDeliveryContext` (opens `ShardScope` and the tenant context around claim, handler and `complete`, without a transaction). Effects and `complete` are not committed together: the consumer must be idempotent by its input. Without shards, `processed_messages` is committed with the effects. <!-- id: backend-messaging-idempotency.14 -->
+- Every service gets `TenantDeliveryContext` from `PlatformRuntimeModule`: it opens the envelope's tenant and actor in the request context around claim, handler and `complete`, without a transaction, so the claim and the handler's repositories route to that tenant. It also registers `PlacedTenantVerifier`: an envelope without a tenant or with a tenant not placed in the region goes to the DLQ. Effects and `complete` are not committed together: the consumer must be idempotent by its input. <!-- id: backend-messaging-idempotency.14 -->
 - Order is not guaranteed: use the event version or timestamp to discard the stale one. <!-- id: backend-messaging-idempotency.15 -->
 - `Permanent` to the DLQ; `Transient` with the platform `base * 2^attempt + jitter`. Every DLQ has an alert and a reprocessing procedure. <!-- id: backend-messaging-idempotency.16 -->
 - Bounded concurrency per consumer; visibility exceeds the maximum processing time. <!-- id: backend-messaging-idempotency.17 -->
@@ -45,7 +45,7 @@ ADR 0007 (typed messaging, CloudEvents), ADR 0008 (sagas), ADR 0023 (idempotency
 
 - An operation that modifies data and may be retried carries a key: `Idempotency-Key` in HTTP, `sagaId:step:direction` in the internal API. <!-- id: backend-messaging-idempotency.20 -->
 - `IdempotencyGate` does `claim`, `complete` and `release` on `ProcessedOperationStore`; `UnitOfWorkRunner` commits handler and `complete` together. Same key and input: stored result. Same key and different input: 409 or 422. <!-- id: backend-messaging-idempotency.21 -->
-- With `requireScope` (ADR 0023): the key lives in `CatalogIdempotencyStore` and the handler opens its own transactions (`HandlerUnitOfWork.Handler`). Each operation is idempotent by its input and has an integration test that invokes it with two keys and checks effects and outbox. <!-- id: backend-messaging-idempotency.22 -->
+- The internal API key lives in `CatalogIdempotencyStore` and the handler opens its own transactions (`HandlerUnitOfWork.Handler`). Each operation is idempotent by its input and has an integration test that invokes it with two keys and checks effects and outbox. <!-- id: backend-messaging-idempotency.22 -->
 - Naturally idempotent operations (state `PUT`, delete if it exists) carry no key. <!-- id: backend-messaging-idempotency.23 -->
 - Keys expire (24 hours); `ProcessedOperationRetentionJob` cleans them up. <!-- id: backend-messaging-idempotency.24 -->
 
@@ -67,7 +67,7 @@ ADR 0007 (typed messaging, CloudEvents), ADR 0008 (sagas), ADR 0023 (idempotency
 
 - Domain and event mapper: unit tests. <!-- id: backend-messaging-idempotency.33 -->
 - Outbox and consumer: integration with PostgreSQL and LocalStack. Required: duplicate, out of order, invalid to DLQ, database failure midway. <!-- id: backend-messaging-idempotency.34 -->
-- With `requireScope`: consumer through `MessageDispatcher` with the real outbox envelope (claim on the tenant shard, `Duplicate` redelivery), and each internal operation with two keys. <!-- id: backend-messaging-idempotency.35 -->
+- Consumer through `MessageDispatcher` with the real outbox envelope (claim on the tenant shard, `Duplicate` redelivery), and each internal operation with two keys. <!-- id: backend-messaging-idempotency.35 -->
 - Contract: the published schema is validated against the consumer's. <!-- id: backend-messaging-idempotency.36 -->
 - Doubles from `@platform/messaging/test-utils` (`InMemoryBus`, `InMemoryOutboxStore`, `InMemoryProcessedMessageStore`), which pass `runOutboxStoreContract` and `runProcessedMessageStoreContract`. <!-- id: backend-messaging-idempotency.37 -->
 

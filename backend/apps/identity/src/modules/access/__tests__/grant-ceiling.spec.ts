@@ -1,4 +1,3 @@
-import { UnroutedShardScopes } from '@platform/persistence/test-utils';
 import { FlagEvaluator, InMemoryFlagStore } from '@platform/flags';
 import { Permission, TenantRole } from '@contracts/identity';
 import { PlatformErrorCode } from '@contracts/platform';
@@ -43,7 +42,6 @@ const ADMIN_PERMISSIONS = SystemRolePermissions[TenantRole.Admin];
 
 describe('GrantCeiling', () => {
   const tenantAccess = new InMemoryTenantAccessRepository();
-  const scopes = UnroutedShardScopes.create();
   const transactions = new InMemoryTransactionManager();
   const bus = new UnreachableMessageBus();
   const clock = new FixedClock();
@@ -54,13 +52,11 @@ describe('GrantCeiling', () => {
     userAccess,
     new InMemoryTenantsFacade(),
     new PlanEntitlementsProvider(),
-    scopes,
     new FlagEvaluator(new InMemoryFlagStore()),
   );
   const ceiling = new GrantCeiling(
     new ActorPermissions(resolver),
     tenantAccess,
-    scopes,
   );
   const versions = new AccessVersionPublisher(
     bus,
@@ -72,7 +68,6 @@ describe('GrantCeiling', () => {
     tenantAccess,
     userAccess,
     versions,
-    scopes,
     transactions,
     bus,
     ids,
@@ -83,7 +78,6 @@ describe('GrantCeiling', () => {
     setup,
     ceiling,
     versions,
-    scopes,
     transactions,
     bus,
     clock,
@@ -92,7 +86,6 @@ describe('GrantCeiling', () => {
     tenantAccess,
     versions,
     ceiling,
-    scopes,
     transactions,
     ids,
   );
@@ -100,7 +93,6 @@ describe('GrantCeiling', () => {
     tenantAccess,
     versions,
     ceiling,
-    scopes,
     transactions,
     ids,
   );

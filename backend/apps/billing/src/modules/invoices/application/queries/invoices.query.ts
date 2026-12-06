@@ -1,5 +1,4 @@
 import { IdCursor } from '@platform/criteria';
-import { ShardScopes } from '@platform/persistence';
 import { Injectable } from '@nestjs/common';
 import {
   BillingErrorCode,
@@ -24,7 +23,6 @@ import { InvoiceViews } from '../invoice-views.js';
 export class InvoicesQuery extends InvoicesFacade {
   constructor(
     private readonly invoices: InvoiceRepository,
-    private readonly shard: ShardScopes,
     private readonly cursors: IdCursor,
   ) {
     super();
@@ -67,40 +65,36 @@ export class InvoicesQuery extends InvoicesFacade {
    * @returns The invoice view.
    * @throws BillingError `BILLING.INVOICE.NOT_FOUND` if the invoice does not belong to the tenant.
    */
-  get(tenantId: string, invoiceId: string): Promise<Invoice> {
-    return this.shard.inTenantShard(tenantId, async () => {
-      const invoice = await this.invoices.find(invoiceId);
-      if (invoice === undefined) {
-        throw new BillingError(BillingErrorCode.InvoiceNotFound);
-      }
-      return InvoiceViews.detail(invoice.snapshot());
-    });
+  async get(tenantId: string, invoiceId: string): Promise<Invoice> {
+    const invoice = await this.invoices.find(invoiceId);
+    if (invoice === undefined) {
+      throw new BillingError(BillingErrorCode.InvoiceNotFound);
+    }
+    return InvoiceViews.detail(invoice.snapshot());
   }
 
-  override hasInvoices(tenantId: string): Promise<boolean> {
-    return this.shard.inTenantShard(tenantId, () => this.invoices.any());
+  override async hasInvoices(): Promise<boolean> {
+    return this.invoices.any();
   }
 
-  private page(
+  private async page(
     tenantId: string,
     request: ListInvoicesRequest,
   ): Promise<{ items: InvoiceState[]; nextCursor: string | null }> {
     const limit = request.limit ?? BillingDefaults.pageSize;
-    return this.shard.inTenantShard(tenantId, async () => {
-      const page = await this.invoices.page({
-        status: request.status,
-        afterId: this.cursors.idOf(request.after),
-        limit: limit + 1,
-      });
-      const items = page.slice(0, limit).map((invoice) => invoice.snapshot());
-      const last = items.at(-1);
-      return {
-        items,
-        nextCursor:
-          page.length > limit && last !== undefined
-            ? this.cursors.after(last.id)
-            : null,
-      };
+    const page = await this.invoices.page({
+      status: request.status,
+      afterId: this.cursors.idOf(request.after),
+      limit: limit + 1,
     });
+    const items = page.slice(0, limit).map((invoice) => invoice.snapshot());
+    const last = items.at(-1);
+    return {
+      items,
+      nextCursor:
+        page.length > limit && last !== undefined
+          ? this.cursors.after(last.id)
+          : null,
+    };
   }
 }

@@ -1,4 +1,3 @@
-import { ShardScopes } from '@platform/persistence';
 import { Injectable } from '@nestjs/common';
 import { IdentityErrorCode } from '@contracts/identity';
 import { Clock, TransactionManager, UseCase } from '@platform/kernel';
@@ -15,7 +14,6 @@ export class ConfirmEmailVerificationUseCase implements UseCase<string, void> {
   constructor(
     private readonly proofs: EmailProofStore,
     private readonly users: UserRepository,
-    private readonly scopes: ShardScopes,
     private readonly transactions: TransactionManager,
     private readonly clock: Clock,
   ) {}
@@ -28,18 +26,14 @@ export class ConfirmEmailVerificationUseCase implements UseCase<string, void> {
     if (proof === undefined) {
       throw new IdentityError(IdentityErrorCode.UserEmailVerificationInvalid);
     }
-    await this.scopes.inUserShard(proof, () =>
-      this.transactions.runInTransaction(async () => {
-        const user = await this.users.find(proof.userId);
-        if (user === undefined || user.snapshot().email !== proof.email) {
-          throw new IdentityError(
-            IdentityErrorCode.UserEmailVerificationInvalid,
-          );
-        }
-        if (user.verifyEmail(this.clock.now())) {
-          await this.users.update(user);
-        }
-      }),
-    );
+    await this.transactions.runInTransaction(async () => {
+      const user = await this.users.forUser(proof).find(proof.userId);
+      if (user === undefined || user.snapshot().email !== proof.email) {
+        throw new IdentityError(IdentityErrorCode.UserEmailVerificationInvalid);
+      }
+      if (user.verifyEmail(this.clock.now())) {
+        await this.users.forUser(proof).update(user);
+      }
+    });
   }
 }

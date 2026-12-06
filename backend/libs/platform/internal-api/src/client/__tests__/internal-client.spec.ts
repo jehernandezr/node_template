@@ -47,6 +47,19 @@ const Charge = defineOperation({
   description: 'Charges once.',
 });
 
+const TENANT_A = '0193f1c2-0000-7000-8000-0000000000a1';
+const TENANT_B = '0193f1c2-0000-7000-8000-0000000000b2';
+
+const Assign = defineOperation({
+  id: 'billing.seats.assign.v1',
+  input: z.object({ tenantId: z.string(), seats: z.number() }),
+  output: z.object({ id: z.string() }),
+  idempotent: true,
+  mutating: false,
+  timeoutMs: 1000,
+  description: 'Assigns seats to a tenant.',
+});
+
 const Unregistered = defineOperation({
   id: 'billing.refunds.create.v1',
   input: z.object({ id: z.string() }),
@@ -355,5 +368,56 @@ describe('InternalClient', () => {
 
       expect(harness.client.contracts).toBe(registry);
     });
+  });
+});
+
+describe('InternalClient tenant of the call', () => {
+  it('stamps the tenant of the ambient request on a call that names none', async () => {
+    const harness = new InternalClientHarness();
+    harness.transport.thenReturn(ok);
+
+    await harness.context.run({ tenantId: TENANT_A }, () =>
+      harness.client.call(Create, { amount: 1 }, options),
+    );
+
+    expect(harness.transport.metas[0]).toMatchObject({ tenantId: TENANT_A });
+  });
+
+  it('stamps the tenant the input names before the ambient one, so the server sees no mismatch', async () => {
+    const harness = new InternalClientHarness();
+    harness.transport.thenReturn(ok);
+
+    await harness.context.run({ tenantId: TENANT_A }, () =>
+      harness.client.call(Assign, { tenantId: TENANT_B, seats: 2 }, options),
+    );
+
+    expect(harness.transport.metas[0]).toMatchObject({ tenantId: TENANT_B });
+  });
+
+  it('keeps the tenant the caller passes', async () => {
+    const harness = new InternalClientHarness();
+    harness.transport.thenReturn(ok);
+
+    await harness.context.run({ tenantId: TENANT_A }, () =>
+      harness.client.call(
+        Create,
+        { amount: 1 },
+        {
+          ...options,
+          tenantId: TENANT_B,
+        },
+      ),
+    );
+
+    expect(harness.transport.metas[0]).toMatchObject({ tenantId: TENANT_B });
+  });
+
+  it('sends no tenant outside a request when neither the caller nor the input names one', async () => {
+    const harness = new InternalClientHarness();
+    harness.transport.thenReturn(ok);
+
+    await harness.client.call(Create, { amount: 1 }, options);
+
+    expect(harness.transport.metas[0]?.tenantId).toBeUndefined();
   });
 });

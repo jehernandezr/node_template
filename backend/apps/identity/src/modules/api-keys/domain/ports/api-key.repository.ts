@@ -4,6 +4,13 @@ import type { ServiceAccount } from '../service-account.js';
 /** Service accounts and API keys in the tenant shard. */
 export abstract class ApiKeyRepository {
   /**
+   * A view of the repository on another tenant's data, for flows that act on a tenant other than the caller's.
+   * @param tenantId Tenant of the view.
+   * @returns The view.
+   */
+  abstract forTenant(tenantId: string): ApiKeyRepository;
+
+  /**
    * Lists the service accounts of the tenant in scope.
    * @returns The service accounts.
    */

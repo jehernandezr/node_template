@@ -1,6 +1,5 @@
 import { Module } from '@nestjs/common';
 import { PersistenceModule } from '@platform/persistence/nest';
-import { ShardKey } from '@platform/sharding';
 import { LocalPasskeysFacade } from './application/local-passkeys.facade.js';
 import { PasskeyCeremony } from './application/passkey-ceremony.js';
 import { PasskeysFacade } from './application/passkeys.facade.js';
@@ -22,7 +21,6 @@ import { SimpleWebAuthnVerifier } from './adapters/webauthn/simple-webauthn-veri
   imports: [
     PersistenceModule.forFeature({
       entities: [PasskeyEntity],
-      sharding: { key: ShardKey.User },
     }),
     PersistenceModule.forFeature({
       entities: [PasskeyLookupEntity],

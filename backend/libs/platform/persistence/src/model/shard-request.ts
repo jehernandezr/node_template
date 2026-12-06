@@ -1,10 +1,8 @@
 import type { ShardAccess } from '@platform/sharding';
-import type { PersistenceFeature } from '../persistence-feature.js';
+import type { ShardTarget } from './shard-target.js';
 
-/** What is to be resolved: the module's sharding declaration and the access intent. */
+/** What is to be resolved: the target and the access intent. */
 export interface ShardRequest {
-  readonly feature: PersistenceFeature;
-  /** Entity, criteria or request that the module's `ShardKeyResolver` reads with `ShardKey.Custom`. */
-  readonly source?: unknown;
+  readonly target: ShardTarget;
   readonly access: ShardAccess;
 }

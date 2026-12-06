@@ -4,7 +4,7 @@ import type { SmokeOrder } from './smoke-order.js';
 import { SmokeOrderEntity } from './smoke-order.entity.js';
 import { SmokeOrderMapper } from './smoke-order.mapper.js';
 
-/** Orders of the tenant of the open `ShardScope`, on its assigned shard. */
+/** Orders of the tenant of the request context, or the one `forTenant` names, on its assigned shard. */
 @Injectable()
 export class SmokeOrderRepository extends TenantIsolatedRepository {
   constructor(

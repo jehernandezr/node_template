@@ -2,7 +2,6 @@ import { Module } from '@nestjs/common';
 import { PersistenceModule } from '@platform/persistence/nest';
 import { RepositoryKit } from '@platform/persistence';
 import { SearchIndex, SearchIndexFactory } from '@platform/search';
-import { ShardKey } from '@platform/sharding';
 import { CreateTaskUseCase } from './application/use-cases/create-task.use-case.js';
 import { DeleteTaskUseCase } from './application/use-cases/delete-task.use-case.js';
 import { GetTaskQuery } from './application/queries/get-task.query.js';
@@ -31,7 +30,6 @@ import { TasksTenantMoveManifest } from './adapters/persistence/tasks-tenant-mov
   imports: [
     PersistenceModule.forFeature({
       entities: [TaskEntity],
-      sharding: { key: ShardKey.Tenant },
     }),
   ],
   controllers: [TasksController],

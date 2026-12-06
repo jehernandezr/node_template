@@ -1,4 +1,3 @@
-import { ShardScopes } from '@platform/persistence';
 import { Injectable } from '@nestjs/common';
 import {
   ApiKeyStatus,
@@ -24,7 +23,6 @@ export class ManageServiceAccountsUseCase {
     private readonly repository: ApiKeyRepository,
     private readonly grantable: GrantablePermissions,
     private readonly state: AuthStateWriter,
-    private readonly scopes: ShardScopes,
     private readonly transactions: TransactionManager,
     private readonly ids: IdGenerator,
     private readonly clock: Clock,
@@ -32,13 +30,10 @@ export class ManageServiceAccountsUseCase {
 
   /**
    * Reads every machine identity an administrator manages, with its status.
-   * @param tenantId Tenant to read.
    * @returns Its service accounts.
    */
-  async list(tenantId: string): Promise<ServiceAccountPage> {
-    const accounts = await this.scopes.inTenantShard(tenantId, () =>
-      this.repository.listServiceAccounts(),
-    );
+  async list(): Promise<ServiceAccountPage> {
+    const accounts = await this.repository.listServiceAccounts();
     return {
       items: accounts.map((account) => ApiKeyViews.account(account)),
       nextCursor: null,
@@ -69,10 +64,8 @@ export class ManageServiceAccountsUseCase {
         : { pinnedApiVersion: request.pinnedApiVersion }),
       createdAt: this.clock.now(),
     };
-    await this.scopes.inTenantShard(tenantId, () =>
-      this.transactions.runInTransaction(() =>
-        this.repository.insertServiceAccount(account),
-      ),
+    await this.transactions.runInTransaction(() =>
+      this.repository.insertServiceAccount(account),
     );
     return ApiKeyViews.account(account);
   }
@@ -144,20 +137,18 @@ export class ManageServiceAccountsUseCase {
     serviceAccountId: string,
     apply: (account: ServiceAccount) => Promise<ServiceAccount>,
   ): Promise<{ account: ServiceAccount; prefixes: readonly string[] }> {
-    return this.scopes.inTenantShard(tenantId, () =>
-      this.transactions.runInTransaction(async () => {
-        const account =
-          await this.repository.findServiceAccount(serviceAccountId);
-        if (account === undefined) {
-          throw IdentityError.notFound();
-        }
-        const next = await apply(account);
-        const keys = await this.repository.listKeys(serviceAccountId);
-        return {
-          account: next,
-          prefixes: keys.map((key) => key.snapshot().prefix),
-        };
-      }),
-    );
+    return this.transactions.runInTransaction(async () => {
+      const account =
+        await this.repository.findServiceAccount(serviceAccountId);
+      if (account === undefined) {
+        throw IdentityError.notFound();
+      }
+      const next = await apply(account);
+      const keys = await this.repository.listKeys(serviceAccountId);
+      return {
+        account: next,
+        prefixes: keys.map((key) => key.snapshot().prefix),
+      };
+    });
   }
 }

@@ -5,6 +5,13 @@ import type { Role } from '../role.js';
 /** Memberships, groups, roles and permission version of a tenant, in the tenant shard. */
 export abstract class TenantAccessRepository {
   /**
+   * A view of the repository on another tenant's data, for flows that act on a tenant other than the caller's.
+   * @param tenantId Tenant of the view.
+   * @returns The view.
+   */
+  abstract forTenant(tenantId: string): TenantAccessRepository;
+
+  /**
    * Reads the current membership of a user.
    * @param userId Member.
    * @returns The membership, or `undefined` if the user is not a member.

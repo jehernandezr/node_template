@@ -4,10 +4,7 @@ import {
   AwsCredentialsProvider,
   type AwsSettings,
 } from '@platform/adapters-aws';
-import {
-  CatalogIdempotencyStore,
-  TypeOrmIdempotencyStore,
-} from '@platform/adapters-postgres';
+import { CatalogIdempotencyStore } from '@platform/adapters-postgres';
 import { AppConfig } from '@platform/config';
 import { ConfigModule } from '@platform/config/nest';
 import {
@@ -88,26 +85,18 @@ export class InternalApiCapability {
   }
 
   /**
-   * With `requireScope` the shard of an internal operation is decided by its handler from the input (for example
-   * the user and their home tenant), so the idempotency key cannot live in a shard that is not yet
-   * known: it goes to the catalog and the handler opens its own transactions within its `ShardScope`.
+   * The shard of an internal operation is the tenant its entry opens, so the idempotency key cannot live in a shard
+   * that is not yet known: it goes to the catalog and the handler opens its own transactions.
    */
   private idempotency(): {
-    processedStore: typeof TypeOrmIdempotencyStore;
-    purgeableStore: typeof TypeOrmIdempotencyStore;
+    processedStore: typeof CatalogIdempotencyStore;
+    purgeableStore: typeof CatalogIdempotencyStore;
     unitOfWork: HandlerUnitOfWork;
   } {
-    if (this.definition.sharding?.requireScope === true) {
-      return {
-        processedStore: CatalogIdempotencyStore,
-        purgeableStore: CatalogIdempotencyStore,
-        unitOfWork: HandlerUnitOfWork.Handler,
-      };
-    }
     return {
-      processedStore: TypeOrmIdempotencyStore,
-      purgeableStore: TypeOrmIdempotencyStore,
-      unitOfWork: HandlerUnitOfWork.Shared,
+      processedStore: CatalogIdempotencyStore,
+      purgeableStore: CatalogIdempotencyStore,
+      unitOfWork: HandlerUnitOfWork.Handler,
     };
   }
 }

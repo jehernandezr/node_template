@@ -11,8 +11,6 @@ import {
 } from '@platform/kernel';
 import type { MessageBus } from '@platform/messaging';
 import type { LoggerPort, RequestContextStore } from '@platform/observability';
-import type { ShardScope } from '@platform/persistence';
-import { ShardKey } from '@platform/sharding';
 import { MeteringJob } from './metering-job.enum.js';
 import type { UsageCount, UsageWindow } from './usage-count.js';
 import type { UsageCounterStore } from './usage-counter-store.js';
@@ -26,7 +24,6 @@ export interface UsageFlushJobCollaborators {
   readonly windows: UsageWindowClock;
   readonly bus: MessageBus;
   readonly transactions: TransactionManager;
-  readonly scope: ShardScope;
   readonly context: RequestContextStore;
   readonly logger: LoggerPort;
 }
@@ -81,18 +78,16 @@ export class UsageFlushJob extends ScheduledJob {
     windowStart: Date,
     counts: readonly UsageCount[],
   ): Promise<void> {
-    const { bus, context, scope, transactions } = this.collaborators;
+    const { bus, context, transactions } = this.collaborators;
     const records = counts.map((count) => this.recordOf(count, windowStart));
     return context.run({ tenantId }, () =>
-      scope.run({ tenantId, keyKind: ShardKey.Tenant }, () =>
-        transactions.runInTransaction(async () => {
-          await bus.send(
-            RecordUsageCommand,
-            { tenantId, records },
-            { tenantId, groupId: tenantId },
-          );
-        }),
-      ),
+      transactions.runInTransaction(async () => {
+        await bus.send(
+          RecordUsageCommand,
+          { tenantId, records },
+          { tenantId, groupId: tenantId },
+        );
+      }),
     );
   }
 

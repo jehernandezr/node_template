@@ -1,16 +1,13 @@
 import type { ShardRouter } from '@platform/sharding';
-import { ShardKey } from '@platform/sharding';
 import { FixedClock } from '@platform/kernel/test-utils';
 import { InMemoryMetrics } from '@platform/observability/test-utils';
 import type { EntityManager } from 'typeorm';
 import type { PersistenceContextProvider } from '../../context/persistence-context-provider.js';
 import { EntityManagerProvider } from '../../entity-manager-provider.js';
 import type { ManagerRequest } from '../../model/manager-request.js';
-import { PersistenceFeature } from '../../persistence-feature.js';
 import { ReplicaRunners } from '../../replica-runners.js';
 import { ShardDataSources } from '../../shard-data-sources.js';
 import { ShardResolver } from '../../shard-resolver.js';
-import type { ShardScope } from '../../shard-scope.js';
 import { TypeOrmTransactionManager } from '../../typeorm-transaction-manager.js';
 import { FakeDataSourceFactory } from './fake-data-source-factory.js';
 import { FakeInstanceEndpointResolver } from './fake-instance-endpoint-resolver.js';
@@ -29,11 +26,10 @@ export class FakeEntityManagerProvider extends EntityManagerProvider {
 
   constructor(
     context: PersistenceContextProvider,
-    scope: ShardScope,
     router: ShardRouter,
     dataSource: StubDataSource,
   ) {
-    super(...FakeEntityManagerProvider.wiringFor(context, scope, router));
+    super(...FakeEntityManagerProvider.wiringFor(context, router));
     this.dataSource = dataSource;
     dataSource.createQueryRunner();
     this.runnerInstance = dataSource.runners[dataSource.runners.length - 1];
@@ -54,7 +50,6 @@ export class FakeEntityManagerProvider extends EntityManagerProvider {
 
   private static wiringFor(
     context: PersistenceContextProvider,
-    scope: ShardScope,
     router: ShardRouter,
   ): [ShardResolver, TypeOrmTransactionManager, ReplicaRunners] {
     const sources = new ShardDataSources(
@@ -63,12 +58,9 @@ export class FakeEntityManagerProvider extends EntityManagerProvider {
       new FixedClock(),
       { idleTtlMs: 60_000 },
     );
-    const resolver = new ShardResolver(router, sources, scope, context, {
-      requireScope: false,
-    });
+    const resolver = new ShardResolver(router, sources);
     const transactions = new TypeOrmTransactionManager(
       resolver,
-      new PersistenceFeature({ key: ShardKey.Tenant }),
       context,
       new RecordingLogger(),
     );

@@ -1,7 +1,6 @@
-import { ShardScopes } from '@platform/persistence';
+import { TenantFanOut } from '@platform/persistence';
 import { Injectable } from '@nestjs/common';
 import { Clock, DurationMs, type JobContext } from '@platform/kernel';
-import { LoggerPort } from '@platform/observability';
 import { ReportsDefaults } from '../../../../shared/constants/reports-defaults.constants.js';
 import { ReportResultStore } from '../../domain/ports/report-result-store.js';
 import { ReportRunMaintenance } from '../../domain/ports/report-run-maintenance.js';
@@ -19,10 +18,9 @@ export class ExpireRunsUseCase {
   constructor(
     private readonly maintenance: ReportRunMaintenance,
     private readonly results: ReportResultStore,
-    private readonly shard: ShardScopes,
+    private readonly fanOut: TenantFanOut,
     private readonly executeRun: ExecuteRunUseCase,
     private readonly clock: Clock,
-    private readonly logger: LoggerPort,
   ) {}
 
   /**
@@ -38,21 +36,16 @@ export class ExpireRunsUseCase {
   private async expireResults(context?: JobContext): Promise<void> {
     const pending = await this.maintenance.pendingDiscards();
     const expired = await this.maintenance.expireBefore(this.clock.now());
-    for (const { tenantId, runId } of [...pending, ...expired]) {
-      context?.signal.throwIfAborted();
-      try {
-        await this.shard.inTenantShard(tenantId, () =>
-          this.results.discard(runId),
-        );
-      } catch (error) {
-        this.logger.error('expired report result not discarded', {
-          tenantId,
-          runId,
-          error,
-        });
-        context?.itemFailed?.();
-      }
-    }
+    await this.fanOut.each(
+      [...pending, ...expired],
+      (run) => run.tenantId,
+      (run) => this.results.discard(run.runId),
+      context,
+      {
+        message: 'expired report result not discarded',
+        detailsOf: (run) => ({ runId: run.runId }),
+      },
+    );
   }
 
   private async failStalledRuns(context?: JobContext): Promise<void> {
@@ -60,22 +53,17 @@ export class ExpireRunsUseCase {
       this.clock.now().getTime() -
         ReportsDefaults.runDeadlineMinutes * DurationMs.Minute,
     );
-    for (const {
-      tenantId,
-      runId,
-      version,
-    } of await this.maintenance.stalledBefore(cutoff)) {
-      context?.signal.throwIfAborted();
-      try {
-        await this.executeRun.abandon(tenantId, runId, version);
-      } catch (error) {
-        this.logger.error('stalled report run not failed', {
-          tenantId,
-          runId,
-          error,
-        });
-        context?.itemFailed?.();
-      }
-    }
+    await this.fanOut.each(
+      await this.maintenance.stalledBefore(cutoff),
+      (run) => run.tenantId,
+      async (run) => {
+        await this.executeRun.abandon(run.tenantId, run.runId, run.version);
+      },
+      context,
+      {
+        message: 'stalled report run not failed',
+        detailsOf: (run) => ({ runId: run.runId }),
+      },
+    );
   }
 }

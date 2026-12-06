@@ -1,20 +1,48 @@
-import type { TransactionHook, UnitOfWork } from '@platform/kernel';
-import type { EntityManager, QueryRunner } from 'typeorm';
+import type {
+  TransactionHook,
+  TransactionOptions,
+  UnitOfWork,
+} from '@platform/kernel';
+import type { TransactionSession } from './model/transaction-session.js';
 
 /**
- * A transaction open on a shard: its `QueryRunner`, its `EntityManager`, the pending effects and the tenant it was
- * admitted for through the relocation barrier, if any.
+ * A transaction that binds to one shard on its first statement: its options, its session once bound and the pending
+ * effects.
  */
 export class TypeOrmUnitOfWork implements UnitOfWork {
   private readonly commitHooks: TransactionHook[] = [];
   private readonly rollbackHooks: TransactionHook[] = [];
+  private binding: Promise<TransactionSession> | undefined;
+  private bound: TransactionSession | undefined;
 
-  constructor(
-    readonly database: string,
-    readonly manager: EntityManager,
-    readonly queryRunner: QueryRunner,
-    readonly admittedTenant?: string,
-  ) {}
+  /**
+   * @param options Isolation, read-only intent and statement timeout the session opens with.
+   */
+  constructor(readonly options: TransactionOptions = {}) {}
+
+  /** Logical shard of the session, empty until the first statement binds the transaction. */
+  get database(): string {
+    return this.bound?.shard ?? '';
+  }
+
+  /** The session of the first statement, or `undefined` before it. */
+  get session(): TransactionSession | undefined {
+    return this.bound;
+  }
+
+  /**
+   * Binds the transaction once. The first call opens the session with `open`; every later call, a concurrent one
+   * too, gets that same session or that same failure.
+   * @param open Opens the session of the first statement.
+   * @returns The session.
+   */
+  bind(open: () => Promise<TransactionSession>): Promise<TransactionSession> {
+    this.binding ??= open().then((session) => {
+      this.bound = session;
+      return session;
+    });
+    return this.binding;
+  }
 
   /**
    * Queues an effect to run once the transaction commits.

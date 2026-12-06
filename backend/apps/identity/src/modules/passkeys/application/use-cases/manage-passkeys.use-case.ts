@@ -1,4 +1,3 @@
-import { ShardScopes } from '@platform/persistence';
 import { Injectable } from '@nestjs/common';
 import type {
   PasskeyOptions,
@@ -27,7 +26,6 @@ export class ManagePasskeysUseCase {
     private readonly directory: PasskeyDirectory,
     private readonly webauthn: WebAuthnVerifier,
     private readonly users: UsersFacade,
-    private readonly scopes: ShardScopes,
     private readonly transactions: TransactionManager,
     private readonly ids: IdGenerator,
     private readonly clock: Clock,
@@ -96,8 +94,8 @@ export class ManagePasskeysUseCase {
       user,
       this.settings.values.IDENTITY_REGION,
     );
-    await this.scopes.inUserShard(user, () =>
-      this.transactions.runInTransaction(() => this.passkeys.insert(passkey)),
+    await this.transactions.runInTransaction(() =>
+      this.passkeys.forUser(user).insert(passkey),
     );
     return ManagePasskeysUseCase.summary(passkey);
   }
@@ -121,10 +119,8 @@ export class ManagePasskeysUseCase {
    * @param passkeyId Passkey to remove.
    */
   async remove(user: UserRef, passkeyId: string): Promise<void> {
-    const removed = await this.scopes.inUserShard(user, () =>
-      this.transactions.runInTransaction(() =>
-        this.passkeys.delete(user.userId, passkeyId),
-      ),
+    const removed = await this.transactions.runInTransaction(() =>
+      this.passkeys.forUser(user).delete(user.userId, passkeyId),
     );
     if (removed === undefined) {
       throw IdentityError.notFound();

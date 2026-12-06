@@ -1,6 +1,5 @@
 import { Module } from '@nestjs/common';
 import { PersistenceModule } from '@platform/persistence/nest';
-import { ShardKey } from '@platform/sharding';
 import { ChallengeVerifier } from './application/challenge-verifier.js';
 import { LocalMfaFacade } from './application/local-mfa.facade.js';
 import { ManageMfaFactorsUseCase } from './application/use-cases/manage-mfa-factors.use-case.js';
@@ -43,7 +42,6 @@ import { MfaTenantMoveManifest } from './adapters/persistence/mfa-tenant-move.ma
     UsersCoreModule,
     PersistenceModule.forFeature({
       entities: [TotpFactorEntity, RecoveryCodeEntity, MfaRecoveryEntity],
-      sharding: { key: ShardKey.User },
     }),
   ],
   controllers: [MfaController],

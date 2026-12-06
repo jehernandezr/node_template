@@ -1,8 +1,15 @@
 import type { UserRef } from '@contracts/platform';
 import type { NotificationState } from '../notification.js';
 
-/** Inbox of the user of the open `ShardScope`. */
+/** The inbox of one user, routed to the shard of that user with `forUser`. */
 export abstract class InboxRepository {
+  /**
+   * A view of the repository on one user's data, in the shard of their home tenant.
+   * @param user User and their home tenant.
+   * @returns The view.
+   */
+  abstract forUser(user: UserRef): InboxRepository;
+
   /**
    * Adds the notification if its id was not present; returns the one stored with that id. The row stores the home
    * tenant of `owner` so it moves with it.

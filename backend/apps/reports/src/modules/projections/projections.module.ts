@@ -1,6 +1,5 @@
 import { Module } from '@nestjs/common';
 import { PersistenceModule } from '@platform/persistence/nest';
-import { ShardKey } from '@platform/sharding';
 import { BackfillProjectionsUseCase } from './application/use-cases/backfill-projections.use-case.js';
 import { BackfillProjectionsJob } from './handlers/jobs/backfill-projections.job.js';
 import { LocalProjectionsFacade } from './application/local-projections.facade.js';
@@ -37,7 +36,6 @@ import { ProjectionsTenantMoveManifest } from './adapters/persistence/projection
         ProjectedDeliveryEntity,
         ProjectionBackfillEntity,
       ],
-      sharding: { key: ShardKey.Tenant },
     }),
   ],
   providers: [

@@ -1,6 +1,6 @@
 import type { Subscription } from '../subscription.js';
 
-/** The subscription of the tenant of the open `ShardScope`. There is at most one per tenant. */
+/** The subscription of the tenant of the request context. There is at most one per tenant. */
 export abstract class SubscriptionRepository {
   /**
    * Reads the subscription of the tenant in scope.

@@ -1,6 +1,5 @@
 import { Module } from '@nestjs/common';
 import { PersistenceModule } from '@platform/persistence/nest';
-import { ShardKey } from '@platform/sharding';
 import { CreateSessionUseCase } from './application/use-cases/create-session.use-case.js';
 import { FindSessionQuery } from './application/queries/find-session.query.js';
 import { ListMySessionsQuery } from './application/queries/list-my-sessions.query.js';
@@ -37,7 +36,6 @@ import { SessionsTenantMoveManifest } from './adapters/persistence/sessions-tena
     UsersCoreModule,
     PersistenceModule.forFeature({
       entities: [SessionEntity],
-      sharding: { key: ShardKey.User },
     }),
   ],
   controllers: [SessionsController],

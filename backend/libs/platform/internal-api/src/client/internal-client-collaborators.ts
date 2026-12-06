@@ -1,5 +1,8 @@
 import type { Clock } from '@platform/kernel';
-import type { TraceContextRestorer } from '@platform/observability';
+import type {
+  RequestContextStore,
+  TraceContextRestorer,
+} from '@platform/observability';
 import type { ResilienceRegistry } from '@platform/resilience';
 import type { ContractRegistry } from '../contract/contract-registry.js';
 import type { OperationResolver } from '../contract/operation-resolver.js';
@@ -18,6 +21,8 @@ export interface InternalClientCollaborators {
   readonly translator: CallErrorTranslator;
   readonly checker: ClientOutcomeChecker;
   readonly restorer: TraceContextRestorer;
+  /** Ambient request, whose tenant is stamped on a call that names none. */
+  readonly context: RequestContextStore;
   readonly clock: Clock;
   readonly payload: PayloadLimit;
   /**

@@ -1,4 +1,3 @@
-import { ShardScopes } from '@platform/persistence';
 import { Injectable } from '@nestjs/common';
 import {
   type TaskCreatedPayload,
@@ -17,7 +16,6 @@ import { TaskCompletion } from '../../domain/task-completion.js';
 export class ProjectTaskEventsUseCase {
   constructor(
     private readonly projection: TaskProjection,
-    private readonly shard: ShardScopes,
     private readonly transactions: TransactionManager,
   ) {}
 
@@ -67,13 +65,11 @@ export class ProjectTaskEventsUseCase {
     tenantId: string,
     change: Omit<TaskProjectionChange, 'done'>,
   ): Promise<void> {
-    return this.shard.inTenantShard(tenantId, () =>
-      this.transactions.runInTransaction(() =>
-        this.projection.apply({
-          ...change,
-          done: TaskCompletion.isDone(change.status),
-        }),
-      ),
+    return this.transactions.runInTransaction(() =>
+      this.projection.apply({
+        ...change,
+        done: TaskCompletion.isDone(change.status),
+      }),
     );
   }
 }

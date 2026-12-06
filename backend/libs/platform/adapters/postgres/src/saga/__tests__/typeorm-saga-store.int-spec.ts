@@ -1,5 +1,5 @@
 import { ContainerRuntime } from '@platform/kernel/test-utils';
-import { PersistenceError, PersistenceErrorCode } from '@platform/persistence';
+import { TenantContext } from '@platform/observability';
 import { ShardedTestDatabase } from '@platform/persistence/test-utils';
 import {
   SagaError,
@@ -32,6 +32,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
     const saga = new SagaTestDatabase();
     const db = saga.db;
     let store: TypeOrmSagaStore;
+    const scopes = new ShardedSagaScopes(new TenantContext(db.requests));
     const inA = <T>(body: () => Promise<T>): Promise<T> =>
       db.runAs(ShardedTestDatabase.TENANT_A, body);
     const inB = <T>(body: () => Promise<T>): Promise<T> =>
@@ -240,14 +241,12 @@ new ContainerRuntime(process.env).describeIfAvailable(
           })
           .build();
 
-        const found = await new ShardedSagaScopes(db.scope).run(instance, () =>
-          store.get(ID_B),
-        );
+        const found = await scopes.run(instance, () => store.get(ID_B));
 
         expect(found?.id).toBe(ID_B);
       });
 
-      it('(g) create with a TENANT_B instance inside TENANT_A throws PersistenceTenantMismatch', async () => {
+      it('(g) create with a TENANT_B instance inside TENANT_A writes it on the B shard, where forTenant reads it', async () => {
         const foreign = SagaInstanceBuilder.aSaga()
           .with({
             id: ID_C,
@@ -255,14 +254,14 @@ new ContainerRuntime(process.env).describeIfAvailable(
           })
           .build();
 
-        const error = await inA(() => store.create(foreign)).catch(
-          (e: unknown) => e,
+        await inA(() => store.create(foreign));
+        const found = await inA(() =>
+          store.forTenant(ShardedTestDatabase.TENANT_B).get(ID_C),
         );
 
-        expect(error).toBeInstanceOf(PersistenceError);
-        expect((error as PersistenceError).code).toBe(
-          PersistenceErrorCode.TenantMismatch,
-        );
+        expect(await rowsOn(ShardedTestDatabase.SHARD_B, ID_C)).toBe(1);
+        expect(await rowsOn(ShardedTestDatabase.SHARD_A, ID_C)).toBe(0);
+        expect(found?.id).toBe(ID_C);
       });
 
       it('(h) a TENANT_B saga without context shows up as recoverable with its tenant and is read with ShardedSagaScopes', async () => {
@@ -282,9 +281,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
         if (candidate === undefined) {
           throw new Error('the B saga is not recoverable');
         }
-        const found = await new ShardedSagaScopes(db.scope).run(candidate, () =>
-          store.get(ID_B),
-        );
+        const found = await scopes.run(candidate, () => store.get(ID_B));
         expect(found).not.toBeNull();
         expect(found?.context).toBeNull();
       });

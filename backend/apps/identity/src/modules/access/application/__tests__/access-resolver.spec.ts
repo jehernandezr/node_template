@@ -1,4 +1,3 @@
-import { UnroutedShardScopes } from '@platform/persistence/test-utils';
 import { FeatureFlag, TenantKind, TenantLifecycle } from '@contracts/identity';
 import { FlagEvaluator, InMemoryFlagStore } from '@platform/flags';
 import {
@@ -29,7 +28,6 @@ describe('AccessResolver', () => {
       status: TenantLifecycle.Active,
     }),
     new PlanEntitlementsProvider(),
-    UnroutedShardScopes.create(),
     new FlagEvaluator(flags),
   );
 

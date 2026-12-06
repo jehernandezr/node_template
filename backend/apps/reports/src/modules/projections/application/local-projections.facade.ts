@@ -1,4 +1,3 @@
-import { ShardScopes } from '@platform/persistence';
 import { Injectable } from '@nestjs/common';
 import { FinanceProjection } from '../domain/ports/finance-projection.js';
 import type {
@@ -17,42 +16,31 @@ export class LocalProjectionsFacade extends ProjectionsFacade {
   constructor(
     private readonly tasks: TaskProjection,
     private readonly finance: FinanceProjection,
-    private readonly shard: ShardScopes,
   ) {
     super();
   }
 
   override taskStatusCounts(
-    tenantId: string,
     range: ReportRange,
   ): Promise<readonly StatusCount[]> {
-    return this.shard.inTenantShard(tenantId, () =>
-      this.tasks.statusCounts(range),
-    );
+    return this.tasks.statusCounts(range);
   }
 
   override taskActivity(
-    tenantId: string,
     range: BucketedRange,
   ): Promise<readonly ActivityPoint[]> {
-    return this.shard.inTenantShard(tenantId, () => this.tasks.activity(range));
+    return this.tasks.activity(range);
   }
 
   override invoiceSummary(
-    tenantId: string,
     range: BucketedRange,
   ): Promise<readonly InvoicePoint[]> {
-    return this.shard.inTenantShard(tenantId, () =>
-      this.finance.invoices(range),
-    );
+    return this.finance.invoices(range);
   }
 
   override deliverySummary(
-    tenantId: string,
     range: BucketedRange,
   ): Promise<readonly DeliveryPoint[]> {
-    return this.shard.inTenantShard(tenantId, () =>
-      this.finance.deliveries(range),
-    );
+    return this.finance.deliveries(range);
   }
 }

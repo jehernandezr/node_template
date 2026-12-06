@@ -1,6 +1,6 @@
 # 0037. Composition, shared platform pieces and domain events
 
-- Status: Accepted
+- Status: Accepted, amended by [ADR 0052](0052-generic-shard-routing-in-the-repository-layer.md) (no use case opens a shard: `ShardScopes` goes away, `TenantIsolatedRepository` reads the context tenant, and `UserShardRepository` and `CatalogRepository` live in `@platform/persistence`)
 - Date: 2026-11-25
 - Revision: 2026-11-30 (cursors are not signed; [2026-11-29 verdict](../audits/2026-11-29-architecture-verdict.md), I-12; its test comes with [correction cycle C9](../plan/f12-infra-and-deployment.md#correction-cycles-2026-11-29-verdict))
 - Related: [ADR 0024](0024-typeorm-persistence-sharding-persistent-sagas.md), [ADR 0025](0025-nestjs-layer-per-sub-entry-abstract-ports.md), [ADR 0033](0033-generators-and-openapi.md)

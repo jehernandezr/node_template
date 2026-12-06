@@ -24,11 +24,8 @@ export class NotificationsDeliveryReport extends ReportDefinition {
     super();
   }
 
-  override async rows(
-    tenantId: string,
-    params: ReportParams,
-  ): Promise<ReportRow[]> {
-    const points = await this.projections.deliverySummary(tenantId, params);
+  override async rows(params: ReportParams): Promise<ReportRow[]> {
+    const points = await this.projections.deliverySummary(params);
     return points.map((point) => ({
       cells: [
         point.period,

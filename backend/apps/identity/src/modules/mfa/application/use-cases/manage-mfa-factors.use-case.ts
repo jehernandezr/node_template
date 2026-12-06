@@ -1,4 +1,3 @@
-import { ShardScopes } from '@platform/persistence';
 import { Injectable } from '@nestjs/common';
 import {
   IdentityErrorCode,
@@ -34,7 +33,6 @@ export class ManageMfaFactorsUseCase {
     private readonly generator: SecretGenerator,
     private readonly hasher: SecretHasher,
     private readonly alerts: SecurityAlerts,
-    private readonly scopes: ShardScopes,
     private readonly transactions: TransactionManager,
     private readonly settings: IdentitySettings,
     private readonly clock: Clock,
@@ -50,11 +48,11 @@ export class ManageMfaFactorsUseCase {
       ManageMfaFactorsUseCase.TOTP_SECRET_BYTES,
     );
     await this.inUserTransaction(ref, async () => {
-      const existing = await this.factors.findTotp(ref.userId);
+      const existing = await this.factors.forUser(ref).findTotp(ref.userId);
       if (existing?.confirmedAt !== undefined) {
         throw new IdentityError(IdentityErrorCode.MfaFactorAlreadyEnrolled);
       }
-      await this.factors.saveTotp({
+      await this.factors.forUser(ref).saveTotp({
         userId: ref.userId,
         encryptedSecret: this.box.seal(secret, ref.userId),
         lastUsedStep: 0,
@@ -82,7 +80,7 @@ export class ManageMfaFactorsUseCase {
   async confirmTotp(ref: UserRef, code: string): Promise<RecoveryCodes> {
     const codes = this.newRecoveryCodes();
     await this.inUserTransaction(ref, async () => {
-      const factor = await this.factors.findTotp(ref.userId);
+      const factor = await this.factors.forUser(ref).findTotp(ref.userId);
       if (factor === undefined) {
         throw new IdentityError(IdentityErrorCode.MfaFactorNotEnrolled);
       }
@@ -97,12 +95,12 @@ export class ManageMfaFactorsUseCase {
       if (step === undefined) {
         throw new IdentityError(IdentityErrorCode.MfaCodeInvalid);
       }
-      await this.factors.saveTotp({
+      await this.factors.forUser(ref).saveTotp({
         ...factor,
         confirmedAt: this.clock.now(),
         lastUsedStep: step,
       });
-      await this.factors.replaceRecoveryCodes(
+      await this.factors.forUser(ref).replaceRecoveryCodes(
         ref.userId,
         codes.map((recovery) => this.hasher.digest(recovery)),
       );
@@ -116,11 +114,11 @@ export class ManageMfaFactorsUseCase {
    */
   async removeTotp(ref: UserRef): Promise<void> {
     await this.inUserTransaction(ref, async () => {
-      const factor = await this.factors.findTotp(ref.userId);
+      const factor = await this.factors.forUser(ref).findTotp(ref.userId);
       if (factor?.confirmedAt === undefined) {
         throw new IdentityError(IdentityErrorCode.MfaFactorNotEnrolled);
       }
-      await this.factors.deleteTotp(ref.userId);
+      await this.factors.forUser(ref).deleteTotp(ref.userId);
     });
     await this.alerts.raise({
       type: SecurityAlertType.MfaFactorRemoved,
@@ -136,7 +134,7 @@ export class ManageMfaFactorsUseCase {
   async regenerateRecoveryCodes(ref: UserRef): Promise<RecoveryCodes> {
     const codes = this.newRecoveryCodes();
     await this.inUserTransaction(ref, () =>
-      this.factors.replaceRecoveryCodes(
+      this.factors.forUser(ref).replaceRecoveryCodes(
         ref.userId,
         codes.map((recovery) => this.hasher.digest(recovery)),
       ),
@@ -154,8 +152,6 @@ export class ManageMfaFactorsUseCase {
   }
 
   private inUserTransaction<T>(ref: UserRef, fn: () => Promise<T>): Promise<T> {
-    return this.scopes.inUserShard(ref, () =>
-      this.transactions.runInTransaction(fn),
-    );
+    return this.transactions.runInTransaction(fn);
   }
 }

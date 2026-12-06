@@ -8,9 +8,13 @@ import {
   AcrossShards,
   CatalogDataSource,
   EntityManagerProvider,
+  PersistenceContextProvider,
   TypeOrmTransactionManager,
 } from '@platform/persistence';
-import { RecordingLogger } from '@platform/persistence/test-utils';
+import {
+  FixedPersistenceContextProvider,
+  RecordingLogger,
+} from '@platform/persistence/test-utils';
 import { PostgresPlatformModule } from '../postgres-platform.module.js';
 import { DirectoryShardLister } from '../../directory/directory-shard-lister.js';
 import { PlatformEntityManagers } from '../../database/platform-entity-managers.js';
@@ -50,6 +54,10 @@ describe('PostgresPlatformModule', () => {
           useValue: new UnusedCollaborator('TypeOrmTransactionManager'),
         },
         { provide: AcrossShards, useValue: acrossShards },
+        {
+          provide: PersistenceContextProvider,
+          useValue: new FixedPersistenceContextProvider(),
+        },
         { provide: CatalogDataSource, useValue: catalog },
         { provide: Clock, useValue: new FixedClock() },
         { provide: IdGenerator, useValue: new SequentialIdGenerator() },
@@ -60,6 +68,7 @@ describe('PostgresPlatformModule', () => {
         EntityManagerProvider,
         TypeOrmTransactionManager,
         AcrossShards,
+        PersistenceContextProvider,
         CatalogDataSource,
         Clock,
         IdGenerator,

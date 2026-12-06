@@ -1,4 +1,3 @@
-import { UnroutedShardScopes } from '@platform/persistence/test-utils';
 import { ClientPlatform, IdentityLimits } from '@contracts/identity';
 import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { DeviceRepository } from '../../../domain/ports/device.repository.js';
@@ -7,6 +6,10 @@ import { ListPushTargetsQuery } from '../list-push-targets.query.js';
 
 /** Returns the devices it receives; writes are not used. */
 class ListedDevices extends DeviceRepository {
+  override forUser(): this {
+    return this;
+  }
+
   constructor(private readonly devices: readonly Device[]) {
     super();
   }
@@ -49,11 +52,7 @@ describe('ListPushTargets', () => {
       ...overrides,
     });
   const useCase = (devices: readonly Device[]): ListPushTargetsQuery =>
-    new ListPushTargetsQuery(
-      new ListedDevices(devices),
-      UnroutedShardScopes.create(),
-      new FixedClock(now),
-    );
+    new ListPushTargetsQuery(new ListedDevices(devices), new FixedClock(now));
 
   it('returns the trusted devices that saved a push destination', async () => {
     const phone = device({ pushToken: destination('ios') });

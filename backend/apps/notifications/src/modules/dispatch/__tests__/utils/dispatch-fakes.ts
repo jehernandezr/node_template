@@ -124,6 +124,10 @@ export class RecordingRealtime extends RealtimeFacade {
 }
 
 export class InMemoryDeliveries extends DeliveryRepository {
+  override forUser(): this {
+    return this;
+  }
+
   readonly byId = new Map<string, Delivery>();
   locks = 0;
   /** Reads of a notification that still find nothing, as a concurrent call sees them before the first one commits. */

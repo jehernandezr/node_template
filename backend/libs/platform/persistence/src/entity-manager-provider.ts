@@ -1,5 +1,5 @@
 import type { EntityManager } from 'typeorm';
-import { ShardAccess, TransactionShardGuard } from '@platform/sharding';
+import { ShardAccess } from '@platform/sharding';
 import type { ManagerRequest } from './model/manager-request.js';
 import { ManagerIntent } from './model/manager-intent.enum.js';
 import type { ReplicaRunners } from './replica-runners.js';
@@ -14,7 +14,7 @@ import type { TypeOrmTransactionManager } from './typeorm-transaction-manager.js
  */
 export class EntityManagerProvider {
   /**
-   * @param resolver Resolves the shard of a request.
+   * @param resolver Resolves the shard of a target.
    * @param transactions The transaction of the current call, if any.
    * @param replicas Opens the runner of a replica read, or of the primary when the replica is down.
    */
@@ -25,9 +25,10 @@ export class EntityManagerProvider {
   ) {}
 
   /**
-   * Runs `fn` with the manager and releases any `QueryRunner` it opened.
-   * Inside a transaction its session is always used, even if the request is ReadPrimary.
-   * @param request Shard key and intent.
+   * Runs `fn` with the manager of the request's target and releases any `QueryRunner` it opened.
+   * Inside a transaction its session is always used, even if the request is ReadPrimary; the first statement binds
+   * the transaction to the target's shard.
+   * @param request Target and intent.
    * @param fn Work with the manager.
    * @returns What `fn` returns.
    * @throws ShardingError `CrossShardTransaction` if there is an open transaction on another shard.
@@ -36,23 +37,20 @@ export class EntityManagerProvider {
     request: ManagerRequest,
     fn: (manager: EntityManager) => Promise<T>,
   ): Promise<T> {
+    const { target } = request;
+    if (this.transactions.isInTransaction()) {
+      return fn(await this.transactions.managerFor(target, request.intent));
+    }
     if (request.intent === ManagerIntent.Write) {
-      return this.transactions.runInTransaction((uow) => fn(uow.manager), {
-        feature: request.feature,
-        source: request.source,
-      });
+      return this.transactions.runInTransaction(async () =>
+        fn(await this.transactions.managerFor(target, ManagerIntent.Write)),
+      );
     }
 
     const handle = await this.resolver.resolve({
-      feature: request.feature,
-      source: request.source,
+      target,
       access: ShardAccess.Read,
     });
-    const uow = this.transactions.current();
-    if (uow !== undefined) {
-      TransactionShardGuard.current()?.touch(handle.resolved.logicalShard);
-      return fn(uow.manager);
-    }
 
     const qr =
       request.intent === ManagerIntent.Read

@@ -1,8 +1,15 @@
 import type { UserRef } from '@contracts/platform';
 import type { NotificationPreferences } from '../notification-preferences.js';
 
-/** Preferences of the user of the open `ShardScope`. */
+/** Preferences of one user, routed to the shard of that user with `forUser`. */
 export abstract class PreferencesRepository {
+  /**
+   * A view of the repository on one user's data, in the shard of their home tenant.
+   * @param user User and their home tenant.
+   * @returns The view.
+   */
+  abstract forUser(user: UserRef): PreferencesRepository;
+
   /**
    * Reads the preferences of a user.
    * @param userId Owner of the preferences.

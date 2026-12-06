@@ -1,4 +1,3 @@
-import { ShardScopes } from '@platform/persistence';
 import { Injectable } from '@nestjs/common';
 import {
   IdentityErrorCode,
@@ -30,7 +29,6 @@ export class ConfirmPasswordResetUseCase {
     private readonly users: UsersFacade,
     private readonly sessions: SessionsFacade,
     private readonly alerts: SecurityAlerts,
-    private readonly scopes: ShardScopes,
     private readonly transactions: TransactionManager,
   ) {}
 
@@ -46,20 +44,18 @@ export class ConfirmPasswordResetUseCase {
     if (ref === undefined) {
       throw new IdentityError(IdentityErrorCode.PasswordResetInvalid);
     }
-    await this.scopes.inUserShard(ref, () =>
-      this.transactions.runInTransaction(async () => {
-        if (!(await this.resets.redeem(request.token))) {
-          throw new IdentityError(IdentityErrorCode.PasswordResetInvalid);
-        }
-        const user = await this.users.getByRef(ref);
-        await this.acceptance.assert(request.newPassword, user.email);
-        await this.verifier.store(ref, request.newPassword);
-        await this.sessions.revokeUserSessions(
-          ref,
-          RevocationReason.PasswordChanged,
-        );
-      }),
-    );
+    await this.transactions.runInTransaction(async () => {
+      if (!(await this.resets.redeem(request.token))) {
+        throw new IdentityError(IdentityErrorCode.PasswordResetInvalid);
+      }
+      const user = await this.users.getByRef(ref);
+      await this.acceptance.assert(request.newPassword, user.email);
+      await this.verifier.store(ref, request.newPassword);
+      await this.sessions.revokeUserSessions(
+        ref,
+        RevocationReason.PasswordChanged,
+      );
+    });
     await this.alerts.raise({
       type: SecurityAlertType.PasswordRecovered,
       user: ref,

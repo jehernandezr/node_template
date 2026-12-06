@@ -1,16 +1,55 @@
-import { StubDataSource } from './utils/stub-data-source.js';
+import type { TransactionSession } from '../model/transaction-session.js';
 import { TypeOrmUnitOfWork } from '../typeorm-unit-of-work.js';
+import { StubDataSource } from './utils/stub-data-source.js';
 
-function buildUnitOfWork(): TypeOrmUnitOfWork {
-  const dataSource = new StubDataSource('svc_shard_a');
-  const queryRunner = dataSource.createQueryRunner();
-  return new TypeOrmUnitOfWork('svc_shard_a', queryRunner.manager, queryRunner);
+/** Opens a stub session on one shard and counts how many times it was asked to. */
+class CountingSessionOpener {
+  opened = 0;
+
+  /**
+   * Opens a session on `svc_shard_a`.
+   * @returns The session.
+   */
+  open(): Promise<TransactionSession> {
+    this.opened += 1;
+    const dataSource = new StubDataSource('svc_shard_a');
+    return Promise.resolve({
+      shard: 'svc_shard_a',
+      runner: dataSource.createQueryRunner(),
+    });
+  }
 }
 
 describe('TypeOrmUnitOfWork', () => {
+  describe('before its first statement', () => {
+    it('has no session and no database', () => {
+      const uow = new TypeOrmUnitOfWork();
+
+      expect(uow.session).toBeUndefined();
+      expect(uow.database).toBe('');
+    });
+  });
+
+  describe('when statements bind it at the same time', () => {
+    it('opens one session and hands it to all of them', async () => {
+      const uow = new TypeOrmUnitOfWork();
+      const opener = new CountingSessionOpener();
+
+      const sessions = await Promise.all([
+        uow.bind(() => opener.open()),
+        uow.bind(() => opener.open()),
+      ]);
+
+      expect(opener.opened).toBe(1);
+      expect(sessions[1]).toBe(sessions[0]);
+      expect(uow.session).toBe(sessions[0]);
+      expect(uow.database).toBe('svc_shard_a');
+    });
+  });
+
   describe('when commit hooks are registered', () => {
     it('hands them out in registration order and then empties the list', () => {
-      const uow = buildUnitOfWork();
+      const uow = new TypeOrmUnitOfWork();
       const events: string[] = [];
       uow.afterCommit(() => {
         events.push('first');
@@ -29,7 +68,7 @@ describe('TypeOrmUnitOfWork', () => {
 
   describe('when rollback hooks are registered', () => {
     it('hands them out in registration order and then empties the list', () => {
-      const uow = buildUnitOfWork();
+      const uow = new TypeOrmUnitOfWork();
       const events: string[] = [];
       uow.afterRollback(() => {
         events.push('first');
@@ -46,7 +85,7 @@ describe('TypeOrmUnitOfWork', () => {
     });
 
     it('keeps commit hooks apart from rollback hooks', () => {
-      const uow = buildUnitOfWork();
+      const uow = new TypeOrmUnitOfWork();
       uow.afterCommit(() => undefined);
 
       expect(uow.takeRollbackHooks()).toEqual([]);

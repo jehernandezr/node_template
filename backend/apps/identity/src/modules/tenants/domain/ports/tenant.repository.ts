@@ -3,6 +3,13 @@ import type { Tenant } from '../tenant.js';
 /** Tenants in the tenant's shard. */
 export abstract class TenantRepository {
   /**
+   * A view of the repository on another tenant's data, for flows that act on a tenant other than the caller's.
+   * @param tenantId Tenant of the view.
+   * @returns The view.
+   */
+  abstract forTenant(tenantId: string): TenantRepository;
+
+  /**
    * Stores a new tenant.
    * @param tenant Tenant to store.
    */

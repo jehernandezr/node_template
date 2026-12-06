@@ -3,6 +3,10 @@ import { PasswordResetRepository } from '../../domain/ports/password-reset.repos
 
 /** In-memory recoveries, indexed by id. */
 export class InMemoryPasswordResetRepository extends PasswordResetRepository {
+  override forUser(): this {
+    return this;
+  }
+
   readonly rows = new Map<string, PasswordReset>();
 
   override async insert(reset: PasswordReset): Promise<void> {

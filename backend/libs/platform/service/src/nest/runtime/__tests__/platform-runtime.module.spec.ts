@@ -2,10 +2,7 @@ import { ConsistentHashStrategy } from '@platform/sharding';
 import { SystemClock } from '@platform/kernel';
 import { FailureClassifier } from '@platform/primitives';
 import type { FactoryProvider } from '@nestjs/common';
-import {
-  CatalogIdempotencyStore,
-  TypeOrmIdempotencyStore,
-} from '@platform/adapters-postgres';
+import { CatalogIdempotencyStore } from '@platform/adapters-postgres';
 import { ProcessedOperationStore } from '@platform/internal-api';
 import { DeliveryContext, TenantVerifier } from '@platform/messaging';
 import {
@@ -13,20 +10,16 @@ import {
   RequestContextStore,
   Tracing,
 } from '@platform/observability';
-import { ShardKey, ShardRouter } from '@platform/sharding';
+import { ShardRouter } from '@platform/sharding';
 import { InMemoryDirectoryStore } from '@platform/sharding/test-utils';
-import {
-  DatabaseAuth,
-  DatabaseTokenProvider,
-  ShardScope,
-} from '@platform/persistence';
+import { DatabaseAuth, DatabaseTokenProvider } from '@platform/persistence';
 import {
   RdsIamDatabaseTokenProvider,
   SqsDeliveryProcessor,
   SqsLambdaHandler,
 } from '@platform/adapters-aws';
 import { PlacedTenantVerifier } from '../../../messaging/placed-tenant-verifier.js';
-import { TenantShardDeliveryContext } from '../../../messaging/tenant-shard-delivery-context.js';
+import { TenantDeliveryContext } from '../../../messaging/tenant-delivery-context.js';
 import { AppConfig } from '@platform/config';
 import { ValkeyAuthMode } from '@platform/adapters-valkey';
 import {
@@ -70,7 +63,7 @@ import { ImportedModules, RuntimeProbeRecorded } from './utils/index.js';
 describe('PlatformRuntimeModule', () => {
   describe('forService', () => {
     describe('when no adapter is enabled', () => {
-      it('is global, exports only the failure classifier, the use case runner and the regions, and starts with the kernel', () => {
+      it('is global, exports only the failure classifier, the use case runner, the regions, the tenant verifier and the delivery context, and starts with the kernel', () => {
         const definition = ServiceDefinitionBuilder.aDefinition().build();
 
         const dynamic = PlatformRuntimeModule.forService(definition, {
@@ -83,6 +76,8 @@ describe('PlatformRuntimeModule', () => {
           FailureClassifier,
           UseCaseRunner,
           ServiceRegions,
+          PlacedTenantVerifier,
+          TenantDeliveryContext,
         ]);
         expect(ImportedModules.of(dynamic)[0]).toBe(KernelModule);
       });
@@ -331,11 +326,9 @@ describe('PlatformRuntimeModule', () => {
       });
     });
 
-    describe('when the service requires a ShardScope', () => {
+    describe('for any service', () => {
       it('keeps the idempotency keys of its internal API in the catalog', () => {
-        const definition = ServiceDefinitionBuilder.aDefinition()
-          .with({ sharding: { defaultKey: ShardKey.User, requireScope: true } })
-          .build();
+        const definition = ServiceDefinitionBuilder.aDefinition().build();
 
         const internalApi = ImportedModules.find(
           PlatformRuntimeModule.forService(definition, {
@@ -351,10 +344,8 @@ describe('PlatformRuntimeModule', () => {
         });
       });
 
-      it('delivers each message in the shard of the tenant of its envelope', async () => {
-        const definition = ServiceDefinitionBuilder.aDefinition()
-          .with({ sharding: { defaultKey: ShardKey.User, requireScope: true } })
-          .build();
+      it('delivers each message with the tenant of its envelope and checks that the directory places it', async () => {
+        const definition = ServiceDefinitionBuilder.aDefinition().build();
 
         const dynamic = PlatformRuntimeModule.forService(definition, {
           env: {},
@@ -371,8 +362,7 @@ describe('PlatformRuntimeModule', () => {
         });
         const built = [
           factoryOf(PlacedTenantVerifier)?.(router),
-          factoryOf(TenantShardDeliveryContext)?.(
-            new ShardScope(router),
+          factoryOf(TenantDeliveryContext)?.(
             new RequestContextStore(new Tracing(new Redactor())),
           ),
         ];
@@ -382,50 +372,17 @@ describe('PlatformRuntimeModule', () => {
             { provide: TenantVerifier, useExisting: PlacedTenantVerifier },
             {
               provide: DeliveryContext,
-              useExisting: TenantShardDeliveryContext,
+              useExisting: TenantDeliveryContext,
             },
           ]),
         );
         expect(dynamic.exports).toEqual(
-          expect.arrayContaining([
-            PlacedTenantVerifier,
-            TenantShardDeliveryContext,
-          ]),
+          expect.arrayContaining([PlacedTenantVerifier, TenantDeliveryContext]),
         );
         expect(built).toEqual([
           expect.any(PlacedTenantVerifier),
-          expect.any(TenantShardDeliveryContext),
+          expect.any(TenantDeliveryContext),
         ]);
-      });
-
-      it('keeps the delivery of a service without shards as it was', () => {
-        const dynamic = PlatformRuntimeModule.forService(
-          ServiceDefinitionBuilder.aDefinition().build(),
-          { env: {}, adapters: { valkey: false, aws: false } },
-        );
-
-        expect(
-          ImportedModules.find(dynamic, MessagingModule)?.providers,
-        ).not.toContainEqual(
-          expect.objectContaining({ provide: DeliveryContext }),
-        );
-      });
-
-      it('keeps them in the shards when the service does not require one', () => {
-        const definition = ServiceDefinitionBuilder.aDefinition().build();
-
-        const internalApi = ImportedModules.find(
-          PlatformRuntimeModule.forService(definition, {
-            env: {},
-            adapters: { valkey: false, aws: false },
-          }),
-          InternalApiModule,
-        );
-
-        expect(internalApi?.providers).toContainEqual({
-          provide: ProcessedOperationStore,
-          useExisting: TypeOrmIdempotencyStore,
-        });
       });
     });
 
@@ -445,7 +402,7 @@ describe('PlatformRuntimeModule', () => {
     });
 
     describe('when there is no publisher and AWS is disabled', () => {
-      it('exports only the failure classifier, the use case runner and the regions', () => {
+      it('exports only the failure classifier, the use case runner, the regions, the tenant verifier and the delivery context', () => {
         const definition = ServiceDefinitionBuilder.aDefinition().build();
 
         const dynamic = PlatformRuntimeModule.forService(definition, {
@@ -457,6 +414,8 @@ describe('PlatformRuntimeModule', () => {
           FailureClassifier,
           UseCaseRunner,
           ServiceRegions,
+          PlacedTenantVerifier,
+          TenantDeliveryContext,
         ]);
       });
     });

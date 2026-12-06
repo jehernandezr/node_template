@@ -1,4 +1,3 @@
-import { UnroutedShardScopes } from '@platform/persistence/test-utils';
 import { IdentityErrorCode, TenantRole } from '@contracts/identity';
 import { InMemoryAuthState } from '@platform/auth/test-utils';
 import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
@@ -35,7 +34,6 @@ class TenantWithSoleOwner {
         transactions,
         this.clock,
       ),
-      UnroutedShardScopes.create(),
       transactions,
       bus,
       new SequentialIdGenerator(),

@@ -9,7 +9,6 @@ import type { UserActor } from '@platform/auth';
 import { TestActors } from '@platform/auth/test-utils';
 import { FixedClock } from '@platform/kernel/test-utils';
 import { InMemoryTransactionManager } from '@platform/messaging/test-utils';
-import { UnroutedShardScopes } from '@platform/persistence/test-utils';
 import { InMemorySecurityAlerts } from '../../../../alerts/__tests__/utils/index.js';
 import { InMemoryMfaFacade } from '../../../../mfa/__tests__/utils/index.js';
 import { InMemorySessionsFacade } from '../../../../sessions/__tests__/utils/index.js';
@@ -59,20 +58,13 @@ class ChangeHarness {
     displayName: 'Ana',
     locale: 'es',
   });
-  private readonly scopes = UnroutedShardScopes.create();
   readonly change = new ChangePasswordUseCase(
-    new PasswordVerifier(
-      this.credentials,
-      this.hasher,
-      this.scopes,
-      this.clock,
-    ),
+    new PasswordVerifier(this.credentials, this.hasher, this.clock),
     new PasswordAcceptance(new ListedBreachedPasswords()),
     this.mfa,
     this.users,
     this.sessions,
     this.alerts,
-    this.scopes,
     new InMemoryTransactionManager(),
   );
   readonly actor: UserActor = {

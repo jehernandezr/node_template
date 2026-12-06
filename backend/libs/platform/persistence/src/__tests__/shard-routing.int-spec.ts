@@ -1,4 +1,4 @@
-import { ShardAccess, ShardKey, ShardingErrorCode } from '@platform/sharding';
+import { ShardingErrorCode } from '@platform/sharding';
 import { ContainerRuntime } from '@platform/kernel/test-utils';
 import { PersistenceFeature } from '../persistence-feature.js';
 import { ProbeDatabaseSets } from './utils/probe-database-sets.js';
@@ -43,7 +43,7 @@ runtime.describeIfAvailable('shard routing over PostgreSQL', () => {
     await db.start();
     await db.migrate();
     repo = new ProbeRepository(
-      db.kitFor(new PersistenceFeature({ key: ShardKey.Tenant })),
+      db.kitFor(new PersistenceFeature({})),
       new ProbeMapper(),
     );
   });
@@ -76,28 +76,42 @@ runtime.describeIfAvailable('shard routing over PostgreSQL', () => {
     expect(await countIn(SHARD_A, OTHER_PROBE_ID)).toBe(0);
   });
 
-  it('rejects a read of another tenant inside a transaction with CROSS_SHARD_TX', async () => {
+  it('rejects a read of another tenant inside a transaction bound to the context tenant with CROSS_SHARD_TX', async () => {
     await expect(
       db.runAs(TENANT_A, () =>
-        db.transactions.runInTransaction(() =>
-          db.scope.run({ tenantId: TENANT_B, keyKind: ShardKey.Tenant }, () =>
-            repo.findById(PROBE_ID),
-          ),
-        ),
+        db.transactions.runInTransaction(async () => {
+          await db.managerFor(TENANT_A);
+          return repo.forTenant(TENANT_B).findById(PROBE_ID);
+        }),
       ),
     ).rejects.toMatchObject({ code: ShardingErrorCode.CrossShardTransaction });
   });
 
-  it('rejects a write to another tenant inside a transaction with CROSS_SHARD_TX', async () => {
+  it('rejects a write to another tenant inside a transaction bound to the context tenant with CROSS_SHARD_TX', async () => {
     await expect(
       db.runAs(TENANT_A, () =>
-        db.transactions.runInTransaction(() =>
-          db.scope.run({ tenantId: TENANT_B, keyKind: ShardKey.Tenant }, () =>
-            repo.save(new Probe(OTHER_PROBE_ID, 'gamma', 3, 0)),
-          ),
-        ),
+        db.transactions.runInTransaction(async () => {
+          await db.managerFor(TENANT_A);
+          return repo
+            .forTenant(TENANT_B)
+            .save(new Probe(OTHER_PROBE_ID, 'gamma', 3, 0));
+        }),
       ),
     ).rejects.toMatchObject({ code: ShardingErrorCode.CrossShardTransaction });
+  });
+
+  it('binds a transaction to the target of its first statement and sets that tenant in the session', async () => {
+    const sessionTenant = await db.runAs(TENANT_A, () =>
+      db.transactions.runInTransaction(async (uow) => {
+        const manager = await db.managerFor(TENANT_B);
+        const rows: { tenant: string }[] = await manager.query(
+          "SELECT current_setting('app.tenant_id') AS tenant",
+        );
+        return { tenant: rows[0].tenant, shard: uow.database };
+      }),
+    );
+
+    expect(sessionTenant).toEqual({ tenant: TENANT_B, shard: SHARD_B });
   });
 
   it('runs afterCommit hooks only after a commit', async () => {
@@ -137,31 +151,5 @@ runtime.describeIfAvailable('shard routing over PostgreSQL', () => {
     );
 
     expect(rows[0].count).toBeGreaterThan(0);
-  });
-
-  describe('when a scope is required', () => {
-    it('rejects a resolution without a scope with KEY_MISSING', async () => {
-      const strict = new ShardedTestDatabase({
-        shard: ProbeDatabaseSets.shard,
-        catalog: ProbeDatabaseSets.catalog,
-        requireScope: true,
-        namespace: 'strict',
-      });
-      await strict.start();
-      try {
-        await strict.migrate();
-
-        await expect(
-          strict.runAs(TENANT_A, () =>
-            strict.resolver.resolve({
-              feature: new PersistenceFeature({ key: ShardKey.Tenant }),
-              access: ShardAccess.Read,
-            }),
-          ),
-        ).rejects.toMatchObject({ code: ShardingErrorCode.KeyMissing });
-      } finally {
-        await strict.stop();
-      }
-    });
   });
 });

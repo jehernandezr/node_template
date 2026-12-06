@@ -1,5 +1,5 @@
-import type { ShardScope } from '@platform/persistence';
-import { UnroutedShardScopes } from '@platform/persistence/test-utils';
+import { SilentLogger } from '@platform/messaging/test-utils';
+import { TenantTestContext } from '@platform/persistence/test-utils';
 import { Currency } from '@contracts/billing';
 import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { PaymentStatus } from '../../../domain/payment-status.enum.js';
@@ -22,24 +22,25 @@ const REQUEST = {
 class ChargeHarness {
   readonly clock = new FixedClock(new Date('2026-12-01T00:05:00.000Z'));
   readonly provider = new ApprovingPaymentProvider();
-  readonly shards = new UnroutedShardScopes();
+  readonly tenant = new TenantTestContext(new SilentLogger());
   readonly attempts: InMemoryPaymentAttempts;
   private readonly ids = new SequentialIdGenerator();
 
   constructor(
-    attemptsOf: (scope: ShardScope) => InMemoryPaymentAttempts = (scope) =>
-      new InMemoryPaymentAttempts(scope),
+    attemptsOf: (tenant: TenantTestContext) => InMemoryPaymentAttempts = (
+      tenant,
+    ) => new InMemoryPaymentAttempts(tenant),
   ) {
-    this.attempts = attemptsOf(this.shards.scope);
+    this.attempts = attemptsOf(this.tenant);
   }
 
   /**
-   * Runs `fn` in the shard of the tenant of the request, as the use case does.
+   * Runs `fn` with the tenant of the request, as the use case does.
    * @param fn Work on the attempts.
    * @returns What `fn` returns.
    */
   inTenant<T>(fn: () => Promise<T>): Promise<T> {
-    return this.shards.scopes.inTenantShard(REQUEST.tenantId, fn);
+    return this.tenant.run(REQUEST.tenantId, fn);
   }
 
   /**
@@ -47,12 +48,13 @@ class ChargeHarness {
    * @returns The use case of that replica.
    */
   replica(): ChargeInvoiceUseCase {
-    return new ChargeInvoiceUseCase(
-      this.provider,
-      this.attempts,
-      this.shards.scopes,
-      this.ids,
-      this.clock,
+    return this.tenant.delivered(
+      new ChargeInvoiceUseCase(
+        this.provider,
+        this.attempts,
+        this.ids,
+        this.clock,
+      ),
     );
   }
 }
@@ -61,7 +63,7 @@ describe('ChargeInvoiceUseCase', () => {
   describe('when the process dies between charging and recording the answer', () => {
     it('asks the provider about the open attempt on the next run instead of charging again', async () => {
       const harness = new ChargeHarness(
-        (scope) => new CrashingAfterChargeAttempts(scope),
+        (tenant) => new CrashingAfterChargeAttempts(tenant),
       );
       await expect(harness.replica().execute(REQUEST)).rejects.toThrow(
         'process died',
@@ -76,7 +78,7 @@ describe('ChargeInvoiceUseCase', () => {
 
     it('leaves an attempt that is still in flight to the run that asked for it', async () => {
       const harness = new ChargeHarness(
-        (scope) => new CrashingAfterChargeAttempts(scope),
+        (tenant) => new CrashingAfterChargeAttempts(tenant),
       );
       await harness
         .replica()

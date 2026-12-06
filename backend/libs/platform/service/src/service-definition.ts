@@ -3,7 +3,6 @@ import type { ServiceSettings } from '@platform/config';
 import type { z } from 'zod';
 import type { ServiceInternalApi } from './service-internal-api.js';
 import type { ServiceMigrations } from './service-migrations.js';
-import type { ServiceSharding } from './service-sharding.js';
 
 /** Class of the service business root module. It is its own type so the core does not import NestJS. */
 export type ServiceModuleClass = abstract new (...args: never[]) => object;
@@ -26,8 +25,6 @@ export interface ServiceDefinition<
   /** Contracts of other services this one talks to (commands it sends, events it consumes, operations it calls). */
   readonly peerContracts?: readonly ServiceContract[];
   readonly migrations: ServiceMigrations;
-  /** Without a value: tenant key and `requireScope` off. */
-  readonly sharding?: ServiceSharding;
   /** Without a value: in-process internal API. */
   readonly internalApi?: ServiceInternalApi;
   /** Error catalogs of the service; the HTTP filter consumes them together with those of the libraries. */

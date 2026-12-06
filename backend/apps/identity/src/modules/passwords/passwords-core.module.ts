@@ -1,7 +1,6 @@
 import { Module } from '@nestjs/common';
 import { BloomModule } from '@platform/bloom/nest';
 import { PersistenceModule } from '@platform/persistence/nest';
-import { ShardKey } from '@platform/sharding';
 import { LocalPasswordsFacade } from './application/local-passwords.facade.js';
 import { PasswordAcceptance } from './application/password-acceptance.js';
 import { PasswordVerifier } from './application/password-verifier.js';
@@ -28,7 +27,6 @@ import { BloomFilterName } from '../../shared/enums/bloom-filter-name.enum.js';
   imports: [
     PersistenceModule.forFeature({
       entities: [PasswordCredentialEntity, PasswordResetEntity],
-      sharding: { key: ShardKey.User },
     }),
     BloomModule.forFeature({
       definition: {

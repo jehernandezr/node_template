@@ -1,4 +1,3 @@
-import { ShardScopes } from '@platform/persistence';
 import { Injectable } from '@nestjs/common';
 import {
   IdentityErrorCode,
@@ -17,7 +16,6 @@ import { UserReader } from '../user-reader.js';
 export class UpdateMyProfileUseCase {
   constructor(
     private readonly users: UserRepository,
-    private readonly scopes: ShardScopes,
     private readonly transactions: TransactionManager,
   ) {}
 
@@ -31,17 +29,15 @@ export class UpdateMyProfileUseCase {
     ref: UserRef,
     changes: UpdateProfileRequest,
   ): Promise<UserProfile> {
-    const user = await this.scopes.inUserShard(ref, () =>
-      this.transactions.runInTransaction(async () => {
-        const found = await this.users.find(ref.userId);
-        if (found === undefined) {
-          throw new IdentityError(IdentityErrorCode.UserNotFound);
-        }
-        found.updateProfile(changes);
-        await this.users.update(found);
-        return found;
-      }),
-    );
+    const user = await this.transactions.runInTransaction(async () => {
+      const found = await this.users.forUser(ref).find(ref.userId);
+      if (found === undefined) {
+        throw new IdentityError(IdentityErrorCode.UserNotFound);
+      }
+      found.updateProfile(changes);
+      await this.users.forUser(ref).update(found);
+      return found;
+    });
     return UserProfileView.of(UserReader.snapshotOf(user.snapshot()));
   }
 }

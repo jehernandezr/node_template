@@ -1,4 +1,3 @@
-import { ShardScopes } from '@platform/persistence';
 import { isDeepStrictEqual } from 'node:util';
 import { Injectable } from '@nestjs/common';
 import {
@@ -47,7 +46,6 @@ export class AuthenticateApiKeyUseCase {
     private readonly lockoutKeys: LockoutKeys,
     private readonly usage: ApiKeyUsageBuffer,
     private readonly state: AuthStateWriter,
-    private readonly scopes: ShardScopes,
     private readonly clock: Clock,
   ) {}
 
@@ -126,49 +124,49 @@ export class AuthenticateApiKeyUseCase {
       throw new IdentityError(IdentityErrorCode.ApiKeyInvalid);
     }
     const now = this.clock.now();
-    return this.scopes.inTenantShard(tenantId, async () => {
-      const key = await this.repository.findKeyByPrefix(prefix);
-      if (
-        key === undefined ||
-        !this.hasher.matches(secretSha256, key.snapshot().secretHmac)
-      ) {
-        throw new IdentityError(IdentityErrorCode.ApiKeyInvalid);
-      }
-      const state = key.snapshot();
-      if (key.isExpired(now)) {
-        throw new IdentityError(IdentityErrorCode.ApiKeyExpired);
-      }
-      if (!key.isUsable(now)) {
-        throw new IdentityError(IdentityErrorCode.ApiKeyInvalid);
-      }
-      if (
-        state.allowedCidrs.length > 0 &&
-        (clientIp === undefined || !isIpInAnyCidr(clientIp, state.allowedCidrs))
-      ) {
-        throw new IdentityError(IdentityErrorCode.ApiKeyIpNotAllowed);
-      }
-      const account = await this.repository.findServiceAccount(
-        state.serviceAccountId,
-      );
-      if (
-        account === undefined ||
-        account.status !== ServiceAccountStatus.Active
-      ) {
-        throw new IdentityError(IdentityErrorCode.ServiceAccountDisabled);
-      }
-      return {
-        key,
-        principal: {
-          apiKeyId: state.id,
-          serviceAccountId: account.id,
-          tenantId,
-          permissions: [...account.permissions],
-          environment: state.environment,
-          expiresAt: state.expiresAt?.toISOString() ?? null,
-          pinnedApiVersion: account.pinnedApiVersion ?? null,
-        },
-      };
-    });
+    const key = await this.repository
+      .forTenant(tenantId)
+      .findKeyByPrefix(prefix);
+    if (
+      key === undefined ||
+      !this.hasher.matches(secretSha256, key.snapshot().secretHmac)
+    ) {
+      throw new IdentityError(IdentityErrorCode.ApiKeyInvalid);
+    }
+    const state = key.snapshot();
+    if (key.isExpired(now)) {
+      throw new IdentityError(IdentityErrorCode.ApiKeyExpired);
+    }
+    if (!key.isUsable(now)) {
+      throw new IdentityError(IdentityErrorCode.ApiKeyInvalid);
+    }
+    if (
+      state.allowedCidrs.length > 0 &&
+      (clientIp === undefined || !isIpInAnyCidr(clientIp, state.allowedCidrs))
+    ) {
+      throw new IdentityError(IdentityErrorCode.ApiKeyIpNotAllowed);
+    }
+    const account = await this.repository
+      .forTenant(tenantId)
+      .findServiceAccount(state.serviceAccountId);
+    if (
+      account === undefined ||
+      account.status !== ServiceAccountStatus.Active
+    ) {
+      throw new IdentityError(IdentityErrorCode.ServiceAccountDisabled);
+    }
+    return {
+      key,
+      principal: {
+        apiKeyId: state.id,
+        serviceAccountId: account.id,
+        tenantId,
+        permissions: [...account.permissions],
+        environment: state.environment,
+        expiresAt: state.expiresAt?.toISOString() ?? null,
+        pinnedApiVersion: account.pinnedApiVersion ?? null,
+      },
+    };
   }
 
   /**

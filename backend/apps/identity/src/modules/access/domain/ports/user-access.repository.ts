@@ -1,8 +1,16 @@
+import type { UserRef } from '@contracts/platform';
 import type { PlatformRole } from '@contracts/identity';
 import type { UserTenant } from '../user-tenant.js';
 
 /** Access data that lives in the user shard. */
 export abstract class UserAccessRepository {
+  /**
+   * A view of the repository on one user's data, in the shard of their home tenant.
+   * @param user User and their home tenant.
+   * @returns The view.
+   */
+  abstract forUser(user: UserRef): UserAccessRepository;
+
   /**
    * Lists the tenants projected for a user.
    * @param userId User.

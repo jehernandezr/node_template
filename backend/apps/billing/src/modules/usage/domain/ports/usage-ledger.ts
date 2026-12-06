@@ -15,7 +15,7 @@ export interface UsageLevel {
   readonly used: number;
 }
 
-/** Usage of the tenant of the open `ShardScope`: records by key and totals per day. */
+/** Usage of the tenant of the request context: records by key and totals per day. */
 export abstract class UsageLedger {
   /**
    * Stores the record if its key is new. Returns `false` if it was already recorded.

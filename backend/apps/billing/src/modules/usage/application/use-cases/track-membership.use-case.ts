@@ -1,4 +1,3 @@
-import { ShardScopes } from '@platform/persistence';
 import { Injectable } from '@nestjs/common';
 import {
   MembershipChangeKind,
@@ -12,7 +11,6 @@ import { MemberRoster } from '../../domain/ports/member-roster.js';
 export class TrackMembershipUseCase {
   constructor(
     private readonly roster: MemberRoster,
-    private readonly shard: ShardScopes,
     private readonly transactions: TransactionManager,
   ) {}
 
@@ -24,14 +22,12 @@ export class TrackMembershipUseCase {
     if (change.kind === MembershipChangeKind.GroupsChanged) {
       return Promise.resolve();
     }
-    return this.shard.inTenantShard(change.tenantId, () =>
-      this.transactions.runInTransaction(async () => {
-        if (change.kind === MembershipChangeKind.Added) {
-          await this.roster.join(change.userId);
-        } else {
-          await this.roster.leave(change.userId);
-        }
-      }),
-    );
+    return this.transactions.runInTransaction(async () => {
+      if (change.kind === MembershipChangeKind.Added) {
+        await this.roster.join(change.userId);
+      } else {
+        await this.roster.leave(change.userId);
+      }
+    });
   }
 }

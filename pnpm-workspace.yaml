@@ -12,10 +12,12 @@ nodeLinker: hoisted
 # 7.30.2 is a patch of the same major version. Remove when nx upgrades it.
 overrides:
   undici: 7.30.2
-  # cross-spawn 7.0.6 has GHSA-ghv9-86vm-4v8m; 7.1.0 fixes it.
-  'cross-spawn@<7.1.0': 7.1.0
-  # minimatch 10 has GHSA-c859-jr93-m5j4; only 11.0.8 fixes it. test-exclude and other tooling bring it in.
-  'minimatch@>=10 <11.0.8': 11.0.8
+  # cross-spawn 7.1.0 has GHSA-w3gc-668g-rf8f; 7.1.1 fixes it.
+  'cross-spawn@<7.1.1': 7.1.1
+  # minimatch 10 and 11.0.8 have GHSA-c859-jr93-m5j4 and GHSA-3924-r96c-gp9w; 11.0.10 fixes both.
+  'minimatch@>=10 <11.0.10': 11.0.10
+  # engine.io 6.6.12 has GHSA-c8pq-854x-25q2; 6.6.13 fixes it.
+  'engine.io@>=6 <6.6.13': 6.6.13
   # ws 8.21 has GHSA-37g9-w4hg-h9qr; 8.23.0 fixes it.
   'ws@>=8 <8.23.0': 8.23.0
   # glob 10 and 13 (GHSA-3g3m-2fjr-6pw4) is only fixed in the next major version.

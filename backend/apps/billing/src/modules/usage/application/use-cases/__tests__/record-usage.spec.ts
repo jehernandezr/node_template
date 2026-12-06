@@ -1,7 +1,6 @@
 import { UsageMetric, type RecordUsagePayload } from '@contracts/billing';
 import { SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { InMemoryTransactionManager } from '@platform/messaging/test-utils';
-import { UnroutedShardScopes } from '@platform/persistence/test-utils';
 import {
   InMemoryMemberRoster,
   InMemoryUsageLedger,
@@ -13,23 +12,21 @@ const TENANT = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a01';
 
 class UsageHarness {
   readonly ledger = new InMemoryUsageLedger();
-  private readonly shard = UnroutedShardScopes.create();
 
   record(): RecordUsageUseCase {
     return new RecordUsageUseCase(
       this.ledger,
-      this.shard,
       new InMemoryTransactionManager(),
       new SequentialIdGenerator(),
     );
   }
 
   levels(from: string, to: string) {
-    return new LocalUsageFacade(
-      this.ledger,
-      new InMemoryMemberRoster(),
-      this.shard,
-    ).levels(TENANT, from, to);
+    return new LocalUsageFacade(this.ledger, new InMemoryMemberRoster()).levels(
+      TENANT,
+      from,
+      to,
+    );
   }
 }
 

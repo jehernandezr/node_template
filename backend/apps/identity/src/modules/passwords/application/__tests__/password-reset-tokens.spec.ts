@@ -1,4 +1,3 @@
-import { UnroutedShardScopes } from '@platform/persistence/test-utils';
 import { SystemRandomSource } from '@platform/kernel';
 import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { SecretGenerator } from '../../../../shared/security/secret-generator.js';
@@ -20,7 +19,6 @@ class TokensHarness {
     this.repository,
     new SecretGenerator(new SystemRandomSource()),
     new HmacSecretHasher(['test', 'secret', 'key'].join('-')),
-    UnroutedShardScopes.create(),
     new SequentialIdGenerator(),
     this.clock,
   );

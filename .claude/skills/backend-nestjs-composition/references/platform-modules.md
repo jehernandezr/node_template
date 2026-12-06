@@ -12,7 +12,7 @@ What each module provides and which lifecycle hooks it implements.
 - `ShardingModule`: provides: `ShardRouter`, `DirectoryChangeSubscription`; hooks: `OnModuleInit`, `OnModuleDestroy`
 - `MessagingModule`: provides: `OutboxWriter`, `MessageBus`, `MessageDispatcher`, `OutboxRelay`, `MessagingExplorer`, jobs; hooks: `OnApplicationBootstrap` (consumer registration)
 - `InternalApiModule`: provides: `InternalClient`, `InternalRouter`, `Transport`, `InternalApiController`, jobs; hooks: `OnApplicationBootstrap` (`assertComplete`)
-- `PersistenceModule`: provides: `TransactionManager`, `EntityManagerProvider`, `ShardResolver`, `ShardScope`, `AcrossShards`; hooks: `OnModuleDestroy` (closes the `DataSource` instances)
+- `PersistenceModule`: provides: `TransactionManager`, `EntityManagerProvider`, `ShardResolver`, `AcrossShards`, `TenantFanOut`; hooks: `OnModuleDestroy` (closes the `DataSource` instances)
 - `PostgresPlatformModule`: provides: `TypeOrmOutboxStore`, `TypeOrmProcessedMessageStore`, `TypeOrmIdempotencyStore`, `TypeOrmDirectoryStore`
 - `SagaModule`: provides: `Sagas`, `SagaEngine`, `SagaRecoveryJob`, `SagaRetentionJob`; `forFeature([definitions])`
 - `AwsModule`: provides: `SNS_CLIENT`, `SQS_CLIENT`, `SnsSqsMessageBus`, `SnsSqsEnvelopePublisher`, `AwsMessagingNames`, `AwsErrorTranslator`; hooks: `OnModuleDestroy`

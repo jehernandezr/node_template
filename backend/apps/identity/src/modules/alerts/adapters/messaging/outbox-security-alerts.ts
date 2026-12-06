@@ -1,4 +1,3 @@
-import { ShardScopes } from '@platform/persistence';
 import { Injectable } from '@nestjs/common';
 import { SecurityAlertRaisedEvent } from '@contracts/identity';
 import { Clock, IdGenerator, TransactionManager } from '@platform/kernel';
@@ -14,7 +13,6 @@ import { SecurityAlerts } from '../../domain/ports/security-alerts.js';
 export class OutboxSecurityAlerts extends SecurityAlerts {
   constructor(
     private readonly bus: MessageBus,
-    private readonly scopes: ShardScopes,
     private readonly transactions: TransactionManager,
     private readonly ids: IdGenerator,
     private readonly clock: Clock,
@@ -26,19 +24,17 @@ export class OutboxSecurityAlerts extends SecurityAlerts {
    * Published outside a tenant request (at sign-in, for example): the envelope tenant is the user's home tenant, which is where the alert consumers locate them.
    */
   override async raise(alert: SecurityAlert): Promise<void> {
-    await this.scopes.inUserShard(alert.user, () =>
-      this.transactions.runInTransaction(async () => {
-        await this.bus.publish(
-          SecurityAlertRaisedEvent,
-          {
-            alertId: this.ids.next().toString(),
-            userId: alert.user.userId,
-            type: alert.type,
-            raisedAt: this.clock.now().toISOString(),
-          },
-          { tenantId: alert.user.homeTenantId },
-        );
-      }),
-    );
+    await this.transactions.runInTransaction(async () => {
+      await this.bus.publish(
+        SecurityAlertRaisedEvent,
+        {
+          alertId: this.ids.next().toString(),
+          userId: alert.user.userId,
+          type: alert.type,
+          raisedAt: this.clock.now().toISOString(),
+        },
+        { tenantId: alert.user.homeTenantId },
+      );
+    });
   }
 }

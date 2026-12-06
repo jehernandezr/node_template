@@ -7,7 +7,6 @@ import {
 import { SystemRandomSource } from '@platform/kernel';
 import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { InMemoryTransactionManager } from '@platform/messaging/test-utils';
-import { UnroutedShardScopes } from '@platform/persistence/test-utils';
 import { HmacSecretHasher } from '../../../../../shared/security/hmac-secret-hasher.js';
 import { SecretGenerator } from '../../../../../shared/security/secret-generator.js';
 import { InMemorySecurityAlerts } from '../../../../alerts/__tests__/utils/index.js';
@@ -45,12 +44,10 @@ class ConfirmHarness {
     displayName: 'Ana',
     locale: 'es',
   });
-  private readonly scopes = UnroutedShardScopes.create();
   readonly tokens = new PasswordResetTokens(
     new InMemoryPasswordResetRepository(),
     new SecretGenerator(new SystemRandomSource()),
     new HmacSecretHasher(['test', 'reset', 'pepper'].join('-')),
-    this.scopes,
     new SequentialIdGenerator(),
     this.clock,
   );
@@ -59,14 +56,12 @@ class ConfirmHarness {
     new PasswordVerifier(
       this.credentials,
       new ReversiblePasswordHasher(),
-      this.scopes,
       this.clock,
     ),
     new PasswordAcceptance(new ListedBreachedPasswords(BREACHED)),
     this.users,
     this.sessions,
     this.alerts,
-    this.scopes,
     new InMemoryTransactionManager(),
   );
 }

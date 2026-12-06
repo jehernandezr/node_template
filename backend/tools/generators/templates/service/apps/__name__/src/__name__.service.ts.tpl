@@ -1,6 +1,5 @@
 import { identityContract } from '@contracts/identity';
 import { __nameCamel__Contract } from '@contracts/__name__';
-import { ShardKey } from '@platform/sharding';
 import {
   ServiceInternalTransport,
   SignedInternalHttp,
@@ -31,7 +30,6 @@ export const __nameCamel__Service: ServiceDefinition<__Name__Config> = {
       ],
     },
   },
-  sharding: { defaultKey: ShardKey.Tenant, requireScope: true },
   internalApi: {
     transport: ServiceInternalTransport.Http,
     http: (config, context) =>

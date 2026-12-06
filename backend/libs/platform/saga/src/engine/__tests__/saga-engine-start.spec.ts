@@ -1,7 +1,13 @@
 import { SequentialIdGenerator } from '@platform/kernel/test-utils';
+import {
+  Redactor,
+  RequestContextStore,
+  Tracing,
+} from '@platform/observability';
 import { CallOutcome } from '@platform/primitives';
 import { InMemoryTransactionManager } from '../../__tests__/utils/in-memory-transaction-manager.js';
 import { FakeParticipant } from '../../__tests__/utils/fake-participant.js';
+import { ContextRecordingSagaStore } from '../../__tests__/utils/context-recording-saga-store.js';
 import { InMemorySagaStore } from '../../__tests__/utils/in-memory-saga-store.js';
 import { SagaEngineKit } from '../../__tests__/utils/saga-engine-kit.js';
 import {
@@ -281,5 +287,44 @@ describe('SagaEngine.start', () => {
       expect(result.id).toBe(expected.next().toString());
       expect(store.tokens[0]).toBe(`node-a:${expected.next().toString()}`);
     });
+  });
+});
+
+describe('SagaEngine.start tenant', () => {
+  const TENANT_A = '0193f1c2-0000-7000-8000-0000000000a1';
+  const TENANT_B = '0193f1c2-0000-7000-8000-0000000000b2';
+
+  it('creates the instance with the tenant of its context in the request context, not the request tenant', async () => {
+    const requestContext = new RequestContextStore(new Tracing(new Redactor()));
+    const store = new ContextRecordingSagaStore(requestContext);
+    const kit = new SagaEngineKit({
+      invoker: new FakeParticipant(),
+      definitions: [new ThreeStepSaga()],
+      store,
+      requestContext,
+    });
+
+    await requestContext.run({ tenantId: TENANT_A }, () =>
+      kit.sagas.start(ThreeStepSaga, {}, { context: { tenantId: TENANT_B } }),
+    );
+
+    expect(store.createdIn).toEqual([TENANT_B]);
+  });
+
+  it('creates the instance in the request tenant when its context names none', async () => {
+    const requestContext = new RequestContextStore(new Tracing(new Redactor()));
+    const store = new ContextRecordingSagaStore(requestContext);
+    const kit = new SagaEngineKit({
+      invoker: new FakeParticipant(),
+      definitions: [new ThreeStepSaga()],
+      store,
+      requestContext,
+    });
+
+    await requestContext.run({ tenantId: TENANT_A }, () =>
+      kit.sagas.start(ThreeStepSaga, {}),
+    );
+
+    expect(store.createdIn).toEqual([TENANT_A]);
   });
 });

@@ -43,14 +43,11 @@ export class InvitationsController {
 
   /**
    * Lists the invitations of the active tenant.
-   * @param actor Caller.
    * @returns The invitations.
    */
   @Endpoint(ListInvitationsRoute)
-  listInvitations(
-    @CurrentActor() actor: Actor | undefined,
-  ): Promise<InvitationPage> {
-    return this.manage.list(ActingMember.of(actor).tenantId);
+  listInvitations(): Promise<InvitationPage> {
+    return this.manage.list();
   }
 
   /**

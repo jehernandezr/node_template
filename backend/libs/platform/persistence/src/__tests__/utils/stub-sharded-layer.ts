@@ -3,7 +3,7 @@ import { SystemClock } from '@platform/kernel';
 import { ActorType } from '@platform/observability';
 import { InMemoryMetrics } from '@platform/observability/test-utils';
 import { FixedClock } from '@platform/kernel/test-utils';
-import { ShardKey, ShardRouter } from '@platform/sharding';
+import { ShardRouter } from '@platform/sharding';
 import {
   InMemoryDirectoryStore,
   PlacementBuilder,
@@ -12,9 +12,7 @@ import {
 import { TenantStatus } from '@platform/sharding';
 import { ShardDataSources } from '../../shard-data-sources.js';
 import { ShardResolver } from '../../shard-resolver.js';
-import { ShardScope } from '../../shard-scope.js';
 import { EntityManagerProvider } from '../../entity-manager-provider.js';
-import { PersistenceFeature } from '../../persistence-feature.js';
 import { ReplicaRunners } from '../../replica-runners.js';
 import { TypeOrmTransactionManager } from '../../typeorm-transaction-manager.js';
 import { FakeDataSourceFactory } from './fake-data-source-factory.js';
@@ -41,14 +39,13 @@ export class StubShardedLayer {
   readonly factory = new FakeDataSourceFactory([ProbeEntity]);
   readonly endpoints = new FakeInstanceEndpointResolver();
   readonly sources: ShardDataSources;
-  readonly scope: ShardScope;
   readonly context = new FixedPersistenceContextProvider();
   readonly resolver: ShardResolver;
   readonly logger = new RecordingLogger();
   readonly transactions: TypeOrmTransactionManager;
   readonly provider: EntityManagerProvider;
 
-  constructor(requireScope = false) {
+  constructor() {
     this.directory.setPlacement(
       PlacementBuilder.aPlacement()
         .withTenantId(StubShardedLayer.TENANT_A)
@@ -87,19 +84,9 @@ export class StubShardedLayer {
         idleTtlMs: 60_000,
       },
     );
-    this.scope = new ShardScope(this.router);
-    this.resolver = new ShardResolver(
-      this.router,
-      this.sources,
-      this.scope,
-      this.context,
-      {
-        requireScope,
-      },
-    );
+    this.resolver = new ShardResolver(this.router, this.sources);
     this.transactions = new TypeOrmTransactionManager(
       this.resolver,
-      new PersistenceFeature({ key: ShardKey.Tenant }),
       this.context,
       this.logger,
     );

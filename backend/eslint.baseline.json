@@ -9,5 +9,6 @@
     "apps/identity/src/shared/auth/identity-auth-support.module.ts",
     "tools/platform-smoke/src/smoke-tenancy.module.ts",
     "tools/platform-smoke/src/smoke-failures.module.ts"
-  ]
+  ],
+  "no-shard-scope": []
 }

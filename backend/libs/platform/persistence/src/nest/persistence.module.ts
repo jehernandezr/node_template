@@ -5,8 +5,9 @@ import {
   LoggerPort,
   MetricsPort,
   RequestContextStore,
+  TenantContext,
 } from '@platform/observability';
-import { ShardKey, ShardRouter, TenantWriteWaiter } from '@platform/sharding';
+import { ShardRouter, TenantWriteWaiter } from '@platform/sharding';
 import { AcrossShards } from '../across-shards.js';
 import { CatalogDataSource } from '../catalog-data-source.js';
 import { ConfigInstanceEndpointResolver } from '../config-instance-endpoint-resolver.js';
@@ -36,9 +37,8 @@ import { ShardLister } from '../ports/shard-lister.js';
 import { RepositoryKit } from '../repository-kit.js';
 import { ShardDataSources } from '../shard-data-sources.js';
 import { ShardResolver } from '../shard-resolver.js';
-import { ShardScope } from '../shard-scope.js';
-import { ShardScopes } from '../shard-scopes.js';
 import { ShardedMigrationRunner } from '../sharded-migration-runner.js';
+import { TenantFanOut } from '../tenant-fan-out.js';
 import { TenantMaintenanceSession } from '../tenant-maintenance-session.js';
 import { TenantWriteFence } from '../tenant-write-fence.js';
 import { TypeOrmTransactionManager } from '../typeorm-transaction-manager.js';
@@ -55,7 +55,7 @@ const DEFAULT_IDLE_TTL_MS = 300_000;
 
 /**
  * Builds persistence on TypeORM: per-shard and catalog `DataSource`s, routing, single-shard
- * transactions, `EntityManagerProvider`, `AcrossShards` and `ShardedMigrationRunner`. It is global because it is
+ * transactions, `EntityManagerProvider`, `AcrossShards`, `TenantFanOut` and `ShardedMigrationRunner`. It is global because it is
  * registered once at the root; each business module declares its key with `forFeature`.
  *
  * Requires in the context: `ConfigModule.forRoot` (`AppConfig`), `ObservabilityModule` (`RequestContextStore`,
@@ -101,10 +101,7 @@ export class PersistenceModule extends PersistenceModuleClass {
       provide: PersistenceFeature,
       useFactory: (registry: EntityRegistry) => {
         registry.register(DatabaseKind.Shard, options.entities);
-        return new PersistenceFeature({
-          ...options.sharding,
-          entities: options.entities,
-        });
+        return new PersistenceFeature({ entities: options.entities });
       },
       inject: [EntityRegistry],
     };
@@ -115,14 +112,12 @@ export class PersistenceModule extends PersistenceModuleClass {
         entities: EntityManagerProvider,
         writer: OptimisticWriter,
         context: PersistenceContextProvider,
-        scope: ShardScope,
-      ) => new RepositoryKit(feature, entities, writer, context, scope),
+      ) => new RepositoryKit(feature, entities, writer, context),
       inject: [
         PersistenceFeature,
         EntityManagerProvider,
         OptimisticWriter,
         PersistenceContextProvider,
-        ShardScope,
       ],
     };
     return {
@@ -159,8 +154,6 @@ export class PersistenceModule extends PersistenceModuleClass {
         TransactionManager,
         TypeOrmTransactionManager,
         ShardResolver,
-        ShardScope,
-        ShardScopes,
         ShardDataSources,
         CatalogDataSource,
         EntityManagerProvider,
@@ -171,6 +164,7 @@ export class PersistenceModule extends PersistenceModuleClass {
         EntityRegistry,
         TenantWriteFence,
         TenantMaintenanceSession,
+        TenantFanOut,
         DatabaseTokenProvider,
         ShardLister,
       ],
@@ -272,18 +266,13 @@ export class PersistenceModule extends PersistenceModuleClass {
         ) => new CatalogDataSource(factory, endpoints, databaseSettings),
         inject: [DataSourceFactory, InstanceEndpointResolver, settings],
       },
-      {
-        provide: ShardScope,
-        useFactory: (router: ShardRouter) => new ShardScope(router),
-        inject: [ShardRouter],
-      },
-      {
-        provide: ShardScopes,
-        useFactory: (scope: ShardScope, context: RequestContextStore) =>
-          new ShardScopes(scope, context),
-        inject: [ShardScope, RequestContextStore],
-      },
       TenantWriteFence,
+      {
+        provide: TenantFanOut,
+        useFactory: (store: RequestContextStore, logger: LoggerPort) =>
+          new TenantFanOut(new TenantContext(store), logger),
+        inject: [RequestContextStore, LoggerPort],
+      },
       {
         provide: TenantMaintenanceSession,
         useFactory: (fence: TenantWriteFence) =>
@@ -295,24 +284,17 @@ export class PersistenceModule extends PersistenceModuleClass {
         useFactory: (
           router: ShardRouter,
           sources: ShardDataSources,
-          scope: ShardScope,
-          context: PersistenceContextProvider,
           options: PersistenceModuleOptions,
           waiter: TenantWriteWaiter | undefined,
         ) =>
           new ShardResolver(
             router,
             sources,
-            scope,
-            context,
-            { requireScope: options.requireScope ?? false },
             options.tenantMoves === true ? waiter : undefined,
           ),
         inject: [
           ShardRouter,
           ShardDataSources,
-          ShardScope,
-          PersistenceContextProvider,
           PERSISTENCE_OPTIONS,
           { token: TenantWriteWaiter, optional: true },
         ],
@@ -328,11 +310,6 @@ export class PersistenceModule extends PersistenceModuleClass {
         ) =>
           new TypeOrmTransactionManager(
             resolver,
-            new PersistenceFeature({
-              key: options.defaultSharding?.key ?? ShardKey.Tenant,
-              strategy: options.defaultSharding?.strategy,
-              keyResolver: options.defaultSharding?.keyResolver,
-            }),
             context,
             logger,
             options.tenantMoves === true ? fence : undefined,

@@ -1,4 +1,3 @@
-import { ShardScopes } from '@platform/persistence';
 import { Injectable } from '@nestjs/common';
 import {
   IdentityErrorCode,
@@ -24,20 +23,16 @@ export class ManageRolesUseCase {
     private readonly tenantAccess: TenantAccessRepository,
     private readonly versions: AccessVersionPublisher,
     private readonly ceiling: GrantCeiling,
-    private readonly scopes: ShardScopes,
     private readonly transactions: TransactionManager,
     private readonly ids: IdGenerator,
   ) {}
 
   /**
    * Reads every role with the permissions it grants, for the administration screens.
-   * @param tenantId Tenant to read.
    * @returns Its roles with their permissions.
    */
-  async list(tenantId: string): Promise<RolePage> {
-    const roles = await this.scopes.inTenantShard(tenantId, () =>
-      this.tenantAccess.listRoles(),
-    );
+  async list(): Promise<RolePage> {
+    const roles = await this.tenantAccess.listRoles();
     return { items: roles.map((role) => this.summary(role)), nextCursor: null };
   }
 
@@ -147,12 +142,10 @@ export class ManageRolesUseCase {
     tenantId: string,
     fn: (roles: readonly Role[]) => Promise<T>,
   ): Promise<T> {
-    return this.scopes.inTenantShard(tenantId, () =>
-      this.transactions.runInTransaction(async () => {
-        await this.tenantAccess.lockForChanges();
-        return fn(await this.tenantAccess.listRoles());
-      }),
-    );
+    return this.transactions.runInTransaction(async () => {
+      await this.tenantAccess.lockForChanges();
+      return fn(await this.tenantAccess.listRoles());
+    });
   }
 
   private editable(roles: readonly Role[], roleId: string): Role {

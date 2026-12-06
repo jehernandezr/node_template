@@ -1,4 +1,3 @@
-import { ShardScopes } from '@platform/persistence';
 import { Injectable } from '@nestjs/common';
 import {
   IdentityErrorCode,
@@ -40,7 +39,6 @@ export class ProvisionTenantUseCase {
     private readonly placement: TenantPlacement,
     private readonly access: AccessFacade,
     private readonly users: UsersFacade,
-    private readonly scopes: ShardScopes,
     private readonly transactions: TransactionManager,
     private readonly bus: MessageBus,
     private readonly clock: Clock,
@@ -63,36 +61,36 @@ export class ProvisionTenantUseCase {
       input.region,
       input.kind === TenantKind.SharedCustomers,
     );
-    const tenant = await this.scopes.inTenantShard(input.tenantId, () =>
-      this.transactions.runInTransaction(async () => {
-        const existing = await this.tenants.find(input.tenantId);
-        if (existing !== undefined) {
-          return existing;
-        }
-        const created = Tenant.provision({
-          id: input.tenantId,
+    const tenant = await this.transactions.runInTransaction(async () => {
+      const existing = await this.tenants
+        .forTenant(input.tenantId)
+        .find(input.tenantId);
+      if (existing !== undefined) {
+        return existing;
+      }
+      const created = Tenant.provision({
+        id: input.tenantId,
+        slug: input.slug,
+        name: input.name,
+        region: input.region,
+        kind: input.kind,
+      });
+      await this.tenants.forTenant(input.tenantId).insert(created);
+      await this.access.setupTenant(input.tenantId, owner);
+      await this.bus.publish(
+        TenantCreatedEvent,
+        {
+          tenantId: input.tenantId,
           slug: input.slug,
-          name: input.name,
-          region: input.region,
           kind: input.kind,
-        });
-        await this.tenants.insert(created);
-        await this.access.setupTenant(input.tenantId, owner);
-        await this.bus.publish(
-          TenantCreatedEvent,
-          {
-            tenantId: input.tenantId,
-            slug: input.slug,
-            kind: input.kind,
-            region: input.region,
-            ...(owner === undefined ? {} : { ownerUserId: owner.userId }),
-            createdAt: this.clock.now().toISOString(),
-          },
-          { tenantId: input.tenantId },
-        );
-        return created;
-      }),
-    );
+          region: input.region,
+          ...(owner === undefined ? {} : { ownerUserId: owner.userId }),
+          createdAt: this.clock.now().toISOString(),
+        },
+        { tenantId: input.tenantId },
+      );
+      return created;
+    });
     if (owner !== undefined) {
       await this.access.projectMembership(input.tenantId, owner);
     }

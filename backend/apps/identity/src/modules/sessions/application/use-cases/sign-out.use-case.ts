@@ -1,4 +1,3 @@
-import { ShardScopes } from '@platform/persistence';
 import { Injectable } from '@nestjs/common';
 import { RevocationReason } from '@contracts/identity';
 import { Clock, TransactionManager, UseCase } from '@platform/kernel';
@@ -18,7 +17,6 @@ export class SignOutUseCase implements UseCase<string | undefined, void> {
     private readonly sessions: SessionRepository,
     private readonly issuer: SessionTokenIssuer,
     private readonly revoker: SessionRevoker,
-    private readonly scopes: ShardScopes,
     private readonly transactions: TransactionManager,
     private readonly clock: Clock,
   ) {}
@@ -29,21 +27,21 @@ export class SignOutUseCase implements UseCase<string | undefined, void> {
       return;
     }
     const ref = { userId: token.userId, homeTenantId: token.homeTenantId };
-    await this.scopes.inUserShard(ref, () =>
-      this.transactions.runInTransaction(async () => {
-        const session = await this.sessions.find(token.userId, token.sessionId);
-        const genuine =
-          session !== undefined &&
-          session.classify(
-            token.generation,
-            (generation) =>
-              this.issuer.matches(session, generation, token.secret),
-            this.clock.now(),
-          ) !== GenerationMatch.Unknown;
-        if (session !== undefined && genuine) {
-          await this.revoker.revoke(session, RevocationReason.Logout);
-        }
-      }),
-    );
+    await this.transactions.runInTransaction(async () => {
+      const session = await this.sessions
+        .forUser(ref)
+        .find(token.userId, token.sessionId);
+      const genuine =
+        session !== undefined &&
+        session.classify(
+          token.generation,
+          (generation) =>
+            this.issuer.matches(session, generation, token.secret),
+          this.clock.now(),
+        ) !== GenerationMatch.Unknown;
+      if (session !== undefined && genuine) {
+        await this.revoker.revoke(session, RevocationReason.Logout);
+      }
+    });
   }
 }

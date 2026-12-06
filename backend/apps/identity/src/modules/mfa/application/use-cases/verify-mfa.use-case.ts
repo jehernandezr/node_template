@@ -1,4 +1,3 @@
-import { ShardScopes } from '@platform/persistence';
 import { Injectable } from '@nestjs/common';
 import {
   AuthMethodReference,
@@ -35,7 +34,6 @@ export class VerifyMfaUseCase {
     private readonly devices: DevicesFacade,
     private readonly sessions: SessionsFacade,
     private readonly factors: MfaFactorRepository,
-    private readonly scopes: ShardScopes,
     private readonly deployment: DeploymentRegion,
     private readonly clock: Clock,
   ) {}
@@ -77,9 +75,9 @@ export class VerifyMfaUseCase {
     if (pending === undefined || pending.purpose !== PendingPurpose.SignIn) {
       throw new IdentityError(IdentityErrorCode.MfaTokenInvalid);
     }
-    await this.scopes.inUserShard(pending.user, () =>
-      this.factors.cancelPendingRecoveries(pending.user.userId),
-    );
+    await this.factors
+      .forUser(pending.user)
+      .cancelPendingRecoveries(pending.user.userId);
     return this.open(pending, methods, devicePublicKey);
   }
 

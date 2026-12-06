@@ -1,6 +1,5 @@
 import { Module } from '@nestjs/common';
 import { PersistenceModule } from '@platform/persistence/nest';
-import { ShardKey } from '@platform/sharding';
 import { ApiKeysFacade } from './application/api-keys.facade.js';
 import { AuthenticateApiKeyUseCase } from './application/use-cases/authenticate-api-key.use-case.js';
 import { LocalApiKeysFacade } from './application/local-api-keys.facade.js';
@@ -44,7 +43,6 @@ import { ApiKeysTenantMoveManifest } from './adapters/persistence/api-keys-tenan
     TenantsCoreModule,
     PersistenceModule.forFeature({
       entities: [ServiceAccountEntity, ApiKeyEntity],
-      sharding: { key: ShardKey.Tenant },
     }),
     PersistenceModule.forFeature({
       entities: [ApiKeyLookupEntity],

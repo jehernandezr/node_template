@@ -18,7 +18,7 @@ export interface TaskSearchResult {
   readonly nextOffset?: number;
 }
 
-/** Search index of the tasks of the tenant of the open `ShardScope`. */
+/** Search index of the tasks of the tenant of the request context. */
 export abstract class TaskSearch {
   /**
    * Adds or refreshes a task in the search index.

@@ -1,7 +1,15 @@
+import type { UserRef } from '@contracts/platform';
 import type { Device } from '../device.js';
 
 /** Devices in the user shard. */
 export abstract class DeviceRepository {
+  /**
+   * A view of the repository on one user's data, in the shard of their home tenant.
+   * @param user User and their home tenant.
+   * @returns The view.
+   */
+  abstract forUser(user: UserRef): DeviceRepository;
+
   /**
    * Stores a new device.
    * @param device Device to store.

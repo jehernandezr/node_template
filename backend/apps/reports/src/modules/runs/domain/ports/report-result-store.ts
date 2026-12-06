@@ -1,6 +1,6 @@
 import type { ReportResult } from '@contracts/reports';
 
-/** Where the result of each run of the tenant of the open `ShardScope` lives, until it expires. */
+/** Where the result of each run of the tenant of the request context lives, until it expires. */
 export abstract class ReportResultStore {
   /**
    * Stores the result of a run.

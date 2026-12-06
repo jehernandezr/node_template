@@ -1,6 +1,7 @@
 import type { Clock, IdGenerator, TransactionManager } from '@platform/kernel';
 import type {
   RequestContextStore,
+  TenantContext,
   TraceContextRestorer,
 } from '@platform/observability';
 import type { SagaRegistry } from '../definition/saga-registry.js';
@@ -35,6 +36,8 @@ export interface SagaEngineDeps {
   readonly restorer: TraceContextRestorer;
   /** Without it, the calls' context is only what `StartOptions` passes. */
   readonly requestContext?: RequestContextStore;
+  /** With it, a saga is created and run with its tenant in the request context, which the store routes by. */
+  readonly tenants?: TenantContext;
   /** With it, a saga started inside an open transaction runs after the commit. */
   readonly transactions?: TransactionManager;
 }
@@ -65,6 +68,8 @@ export class SagaEngine {
    * without a log to compensate them. The transaction manager awaits that hook, so the caller's transaction returns
    * only once the saga pauses or finishes. If the transaction rolls back, the saga does not exist.
    * If the run fails after the commit, the lease expires and `SagaRecoveryJob` resumes it.
+   * The instance is written and run with the tenant of its context in the request context, so it lives on that tenant's
+   * shard even when another tenant's request starts it.
    * @param type Saga type.
    * @param initialState Initial state.
    * @param options Idempotency key, context and deadline.
@@ -76,11 +81,33 @@ export class SagaEngine {
     initialState: unknown,
     options: StartOptions = {},
   ): Promise<SagaInstance> {
-    const { store, leases, clock, ids } = this.deps;
     this.deps.registry.get(type);
     SagaPayload.assertSerializable(initialState);
     const context = this.contextOf(options);
     SagaPayload.assertSerializable(context);
+    return this.inTenantOf(context, () =>
+      this.create(type, initialState, options, context),
+    );
+  }
+
+  /**
+   * Continues a saga from its log. @throws SagaError `NotFound`, `LeaseNotAcquired`, `LeaseLost`.
+   * @param sagaId Saga to resume.
+   * @returns The instance after the run.
+   */
+  async resume(sagaId: string): Promise<SagaInstance> {
+    const run = this.deps.leases.newRun(sagaId);
+    await this.deps.leases.acquire(run);
+    return this.execute(run);
+  }
+
+  private async create(
+    type: string,
+    initialState: unknown,
+    options: StartOptions,
+    context: SagaCallContext,
+  ): Promise<SagaInstance> {
+    const { store, leases, clock, ids } = this.deps;
     const digest = SagaPayload.digest(initialState);
     const key = options.idempotencyKey ?? null;
     if (key !== null) {
@@ -122,22 +149,29 @@ export class SagaEngine {
     const transactions = this.deps.transactions;
     if (transactions?.isInTransaction() === true) {
       transactions.afterCommit(async () => {
-        await this.execute(run);
+        await this.inTenantOf(context, () => this.execute(run));
       });
       return instance;
     }
     return this.execute(run);
   }
 
-  /**
-   * Continues a saga from its log. @throws SagaError `NotFound`, `LeaseNotAcquired`, `LeaseLost`.
-   * @param sagaId Saga to resume.
-   * @returns The instance after the run.
-   */
-  async resume(sagaId: string): Promise<SagaInstance> {
-    const run = this.deps.leases.newRun(sagaId);
-    await this.deps.leases.acquire(run);
-    return this.execute(run);
+  /** Runs `fn` with the saga's tenant, and its actor, in the request context; without either it runs as it is. */
+  private inTenantOf<T>(
+    context: SagaCallContext,
+    fn: () => Promise<T>,
+  ): Promise<T> {
+    const { tenants } = this.deps;
+    if (tenants === undefined || context.tenantId === undefined) {
+      return fn();
+    }
+    return tenants.run(
+      {
+        tenantId: context.tenantId,
+        ...(context.actorId === undefined ? {} : { actorId: context.actorId }),
+      },
+      fn,
+    );
   }
 
   /**

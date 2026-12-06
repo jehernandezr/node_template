@@ -1,13 +1,12 @@
 import { Injectable } from '@nestjs/common';
-import { CatalogDataSource } from '@platform/persistence';
-import { CatalogTableRepository } from '../../../../shared/persistence/catalog-table-repository.js';
+import { CatalogDataSource, CatalogRepository } from '@platform/persistence';
 import { ApiKeyDirectory } from '../../domain/ports/api-key-directory.js';
 import { ApiKeyLookupEntity } from './entities/api-key-lookup.entity.js';
 
 /** `ApiKeyDirectory` over `api_key_lookup` in the catalog. */
 @Injectable()
 export class TypeOrmApiKeyDirectory
-  extends CatalogTableRepository
+  extends CatalogRepository
   implements ApiKeyDirectory
 {
   constructor(catalog: CatalogDataSource) {

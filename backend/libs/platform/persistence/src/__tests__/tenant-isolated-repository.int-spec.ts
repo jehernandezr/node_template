@@ -1,5 +1,4 @@
 import { ContainerRuntime } from '@platform/kernel/test-utils';
-import { ShardKey } from '@platform/sharding';
 import type { EntityManager } from 'typeorm';
 import { PersistenceErrorCode } from '../errors/persistence-error-code.enum.js';
 import { PersistenceFeature } from '../persistence-feature.js';
@@ -71,23 +70,13 @@ new ContainerRuntime(process.env).describeIfAvailable(
     let repository: SessionProbeRepository;
 
     const inTenantA = <T>(fn: () => Promise<T>): Promise<T> =>
-      db.runAs(ShardedTestDatabase.TENANT_A, () =>
-        db.scope.run(
-          { tenantId: ShardedTestDatabase.TENANT_A, keyKind: ShardKey.Tenant },
-          fn,
-        ),
-      );
+      db.runAs(ShardedTestDatabase.TENANT_A, fn);
 
     beforeAll(async () => {
       await db.start();
       await db.migrate();
       repository = new SessionProbeRepository(
-        db.kitFor(
-          new PersistenceFeature({
-            key: ShardKey.Tenant,
-            entities: [ProbeEntity],
-          }),
-        ),
+        db.kitFor(new PersistenceFeature({ entities: [ProbeEntity] })),
       );
     });
 
@@ -137,11 +126,9 @@ new ContainerRuntime(process.env).describeIfAvailable(
       });
     });
 
-    it('fails without a tenant scope', async () => {
+    it('fails without a tenant in the context, a scope or a pin', async () => {
       await expect(
-        db.runAs(ShardedTestDatabase.TENANT_A, () =>
-          repository.countOnRead('0193f1c2-0000-7000-8000-0000000000e3'),
-        ),
+        repository.countOnRead('0193f1c2-0000-7000-8000-0000000000e3'),
       ).rejects.toMatchObject({ code: PersistenceErrorCode.TenantRequired });
     });
   },

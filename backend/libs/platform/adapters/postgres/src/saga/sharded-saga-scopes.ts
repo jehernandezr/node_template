@@ -1,20 +1,16 @@
-import {
-  PersistenceError,
-  ShardScope,
-  PersistenceErrorCode,
-} from '@platform/persistence';
-import { ShardKey } from '@platform/sharding';
+import type { TenantContext } from '@platform/observability';
+import { PersistenceError, PersistenceErrorCode } from '@platform/persistence';
 import { SagaScopes, type SagaInstance } from '@platform/saga';
 
-/** Runs the work of a saga on its tenant shard with a `ShardScope` of `ShardKey.Tenant`. */
+/** Runs the work of a saga with its tenant in the request context, which the store and its steps route by. */
 export class ShardedSagaScopes extends SagaScopes {
-  constructor(private readonly scope: ShardScope) {
+  constructor(private readonly tenants: TenantContext) {
     super();
   }
 
   /**
-   * Pins the shard of the instance tenant while `body` runs. This way a
-   * recovery, which has no request, reaches the same shard where the saga lives.
+   * Opens the instance tenant while `body` runs. This way a recovery, which has no request, reaches the same shard
+   * where the saga lives.
    * @throws PersistenceError `PersistenceTenantRequired` if the instance has no tenant.
    */
   override async run<T>(
@@ -28,6 +24,6 @@ export class ShardedSagaScopes extends SagaScopes {
         'The saga has no tenant to route it',
       );
     }
-    return this.scope.run({ tenantId, keyKind: ShardKey.Tenant }, body);
+    return this.tenants.run({ tenantId }, body);
   }
 }

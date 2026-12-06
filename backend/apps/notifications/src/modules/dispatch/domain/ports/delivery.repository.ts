@@ -1,7 +1,15 @@
+import type { UserRef } from '@contracts/platform';
 import type { Delivery } from '../delivery.js';
 
-/** Deliveries of the notifications of the user of the open `ShardScope`. */
+/** Deliveries of the notifications of one user, routed to the shard of that user with `forUser`. */
 export abstract class DeliveryRepository {
+  /**
+   * A view of the repository on one user's data, in the shard of their home tenant.
+   * @param user User and their home tenant.
+   * @returns The view.
+   */
+  abstract forUser(user: UserRef): DeliveryRepository;
+
   /**
    * Saves or replaces the delivery by its id.
    * @param delivery Delivery to store.

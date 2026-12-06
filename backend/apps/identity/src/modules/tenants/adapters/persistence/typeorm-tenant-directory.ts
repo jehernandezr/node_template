@@ -1,13 +1,12 @@
 import { Injectable } from '@nestjs/common';
-import { CatalogDataSource } from '@platform/persistence';
-import { CatalogTableRepository } from '../../../../shared/persistence/catalog-table-repository.js';
+import { CatalogDataSource, CatalogRepository } from '@platform/persistence';
 import { TenantDirectory } from '../../domain/ports/tenant-directory.js';
 import { TenantLookupEntity } from './entities/tenant-lookup.entity.js';
 
 /** `TenantDirectory` over `tenant_lookup` in the catalog. */
 @Injectable()
 export class TypeOrmTenantDirectory
-  extends CatalogTableRepository
+  extends CatalogRepository
   implements TenantDirectory
 {
   constructor(catalog: CatalogDataSource) {

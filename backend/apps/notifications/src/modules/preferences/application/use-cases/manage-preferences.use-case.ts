@@ -1,4 +1,3 @@
-import { ShardScopes } from '@platform/persistence';
 import { Injectable } from '@nestjs/common';
 import type { NotificationPreferences as PreferencesView } from '@contracts/notifications';
 import type { UserRef } from '@contracts/platform';
@@ -17,17 +16,12 @@ export class ManagePreferencesUseCase extends PreferencesFacade {
     timezone: NotificationsDefaults.timezone,
   };
 
-  constructor(
-    private readonly preferences: PreferencesRepository,
-    private readonly shard: ShardScopes,
-  ) {
+  constructor(private readonly preferences: PreferencesRepository) {
     super();
   }
 
   override async get(user: UserRef): Promise<NotificationPreferences> {
-    const saved = await this.shard.inUserShard(user, () =>
-      this.preferences.find(user.userId),
-    );
+    const saved = await this.preferences.forUser(user).find(user.userId);
     return (
       saved ?? NotificationPreferences.of(ManagePreferencesUseCase.DEFAULTS)
     );
@@ -41,14 +35,10 @@ export class ManagePreferencesUseCase extends PreferencesFacade {
    */
   async save(user: UserRef, view: PreferencesView): Promise<void> {
     const preferences = NotificationPreferences.of(view);
-    await this.shard.inUserShard(user, () =>
-      this.preferences.save(user, preferences),
-    );
+    await this.preferences.forUser(user).save(user, preferences);
   }
 
   override erase(user: UserRef): Promise<number> {
-    return this.shard.inUserShard(user, () =>
-      this.preferences.erase(user.userId),
-    );
+    return this.preferences.forUser(user).erase(user.userId);
   }
 }

@@ -1,6 +1,5 @@
 import { Module } from '@nestjs/common';
 import { PersistenceModule } from '@platform/persistence/nest';
-import { ShardKey } from '@platform/sharding';
 import { AcceptInvitationUseCase } from './application/use-cases/accept-invitation.use-case.js';
 import { InvitationsFacade } from './application/invitations.facade.js';
 import { InviteUserUseCase } from './application/use-cases/invite-user.use-case.js';
@@ -29,7 +28,6 @@ import { InvitationsTenantMoveManifest } from './adapters/persistence/invitation
     UsersCoreModule,
     PersistenceModule.forFeature({
       entities: [InvitationEntity],
-      sharding: { key: ShardKey.Tenant },
     }),
   ],
   controllers: [InvitationsController],

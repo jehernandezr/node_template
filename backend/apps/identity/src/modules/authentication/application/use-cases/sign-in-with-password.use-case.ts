@@ -1,4 +1,3 @@
-import { ShardScopes } from '@platform/persistence';
 import { Injectable } from '@nestjs/common';
 import {
   AuthMethodReference,
@@ -62,7 +61,6 @@ export class SignInWithPasswordUseCase {
     private readonly lockout: LoginLockout,
     private readonly attempts: LoginAttemptRepository,
     private readonly keys: LockoutKeys,
-    private readonly scopes: ShardScopes,
     private readonly context: RequestContextStore,
     private readonly ids: IdGenerator,
     private readonly clock: Clock,
@@ -212,22 +210,21 @@ export class SignInWithPasswordUseCase {
     reason?: LoginAttemptReason,
   ): Promise<void> {
     const traceId = this.context.current()?.traceId;
-    const write = () =>
-      this.attempts.record({
-        id: this.ids.next().toString(),
-        userId: ref?.userId ?? null,
-        result,
-        ...(reason === undefined ? {} : { reason }),
-        ip: client.ip,
-        ...(traceId === undefined ? {} : { traceId }),
-        attemptedAt: this.clock.now(),
-      });
-    await (ref === undefined
-      ? this.scopes.inTenantShard(
-          this.settings.values.IDENTITY_DEFAULT_TENANT_ID,
-          write,
-        )
-      : this.scopes.inUserShard(ref, write));
+    const attempts =
+      ref === undefined
+        ? this.attempts.forAnonymous(
+            this.settings.values.IDENTITY_DEFAULT_TENANT_ID,
+          )
+        : this.attempts.forUser(ref);
+    await attempts.record({
+      id: this.ids.next().toString(),
+      userId: ref?.userId ?? null,
+      result,
+      ...(reason === undefined ? {} : { reason }),
+      ip: client.ip,
+      ...(traceId === undefined ? {} : { traceId }),
+      attemptedAt: this.clock.now(),
+    });
   }
 
   private static proofOf(request: SignInRequest): DeviceProof | undefined {

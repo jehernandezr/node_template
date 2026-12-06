@@ -1,6 +1,5 @@
 import { Module } from '@nestjs/common';
 import { PersistenceModule } from '@platform/persistence/nest';
-import { ShardKey } from '@platform/sharding';
 import { LocalTenantsFacade } from './application/local-tenants.facade.js';
 import { RelocateTenantUseCase } from './application/use-cases/relocate-tenant.use-case.js';
 import { TenantReader } from './application/tenant-reader.js';
@@ -21,7 +20,6 @@ import { TypeOrmTenantRepository } from './adapters/persistence/typeorm-tenant.r
   imports: [
     PersistenceModule.forFeature({
       entities: [TenantEntity],
-      sharding: { key: ShardKey.Tenant },
     }),
     PersistenceModule.forFeature({
       entities: [TenantLookupEntity],

@@ -24,8 +24,8 @@ interface OutboxChange {
 /**
  * TypeORM adapter of `OutboxStore` and `OutboxWriter` of `@platform/messaging`, on the shard `outbox` table.
  *
- * - `append` inserts in the open transaction, so the record commits or rolls back with the business change. It is
- *   idempotent by envelope id.
+ * - `append` inserts in the open transaction, so the record commits or rolls back with the business change; outside
+ *   one, it goes to the shard of the envelope's tenant. It is idempotent by envelope id.
  * - `claimPending` runs in a short transaction: it picks the due rows in a single query, with a single `LIMIT`
  *   and `FOR UPDATE SKIP LOCKED` (several relays do not step on each other), and sets the lease with its fencing token. It respects FIFO
  *   by `groupId`.
@@ -43,28 +43,31 @@ export class TypeOrmOutboxStore implements OutboxStore, OutboxWriter {
    * TypeORM types JSON deeply and does not accept `unknown`; the value is stored as is in `jsonb`.
    */
   async append(record: OutboxAppend): Promise<void> {
-    await this.managers.run(ManagerIntent.Write, (manager) =>
-      manager
-        .createQueryBuilder()
-        .insert()
-        .into(OutboxEntity)
-        .values({
-          id: record.envelope.id,
-          envelope: record.envelope as never,
-          status: OutboxStatus.Pending,
-          attempts: 0,
-          nextAttemptAt: record.createdAt,
-          createdAt: record.createdAt,
-          updatedAt: record.createdAt,
-          groupId: record.groupId ?? null,
-          delayMs: record.delayMs ?? null,
-          lastError: null,
-          leaseOwner: null,
-          leaseToken: null,
-          leaseExpiresAt: null,
-        })
-        .orIgnore()
-        .execute(),
+    await this.managers.run(
+      ManagerIntent.Write,
+      (manager) =>
+        manager
+          .createQueryBuilder()
+          .insert()
+          .into(OutboxEntity)
+          .values({
+            id: record.envelope.id,
+            envelope: record.envelope as never,
+            status: OutboxStatus.Pending,
+            attempts: 0,
+            nextAttemptAt: record.createdAt,
+            createdAt: record.createdAt,
+            updatedAt: record.createdAt,
+            groupId: record.groupId ?? null,
+            delayMs: record.delayMs ?? null,
+            lastError: null,
+            leaseOwner: null,
+            leaseToken: null,
+            leaseExpiresAt: null,
+          })
+          .orIgnore()
+          .execute(),
+      record.envelope.tenantid,
     );
   }
 

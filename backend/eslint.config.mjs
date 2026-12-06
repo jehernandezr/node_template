@@ -319,6 +319,7 @@ export default [
       'guards/no-bare-interval': 'error',
       'guards/no-raw-query': 'error',
       'guards/no-local-duration': 'error',
+      'guards/no-shard-scope': 'error',
     },
   },
   {

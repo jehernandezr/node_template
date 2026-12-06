@@ -1,4 +1,3 @@
-import { ShardScopes } from '@platform/persistence';
 import { Injectable } from '@nestjs/common';
 import type {
   AppNotification,
@@ -24,7 +23,6 @@ export class ManageInboxUseCase extends InboxFacade {
   constructor(
     private readonly inbox: InboxRepository,
     private readonly realtime: RealtimeFacade,
-    private readonly shard: ShardScopes,
     private readonly clock: Clock,
     private readonly cursors: IdCursor,
   ) {
@@ -35,9 +33,7 @@ export class ManageInboxUseCase extends InboxFacade {
     user: UserRef,
     notification: NotificationState,
   ): Promise<AppNotification> {
-    const stored = await this.shard.inUserShard(user, () =>
-      this.inbox.add(user, notification),
-    );
+    const stored = await this.inbox.forUser(user).add(user, notification);
     return NotificationViews.of(stored);
   }
 
@@ -47,27 +43,25 @@ export class ManageInboxUseCase extends InboxFacade {
    * @param query Cursor and page size.
    * @returns One page of notifications.
    */
-  list(user: UserRef, query: PageQuery): Promise<NotificationPage> {
+  async list(user: UserRef, query: PageQuery): Promise<NotificationPage> {
     const limit = query.limit ?? NotificationsDefaults.pageSize;
     const beforeId = this.cursors.idOf(query.after);
-    return this.shard.inUserShard(user, async () => {
-      const page = await this.inbox.page(user.userId, beforeId, limit + 1);
-      const items = page.slice(0, limit);
-      const last = items.at(-1);
-      return {
-        items: items.map((state) => NotificationViews.of(state)),
-        nextCursor:
-          page.length > limit && last !== undefined
-            ? this.cursors.after(last.id)
-            : null,
-      };
-    });
+    const page = await this.inbox
+      .forUser(user)
+      .page(user.userId, beforeId, limit + 1);
+    const items = page.slice(0, limit);
+    const last = items.at(-1);
+    return {
+      items: items.map((state) => NotificationViews.of(state)),
+      nextCursor:
+        page.length > limit && last !== undefined
+          ? this.cursors.after(last.id)
+          : null,
+    };
   }
 
   override unreadCount(user: UserRef): Promise<number> {
-    return this.shard.inUserShard(user, () =>
-      this.inbox.unreadCount(user.userId),
-    );
+    return this.inbox.forUser(user).unreadCount(user.userId);
   }
 
   /**
@@ -77,18 +71,13 @@ export class ManageInboxUseCase extends InboxFacade {
    * @throws NotificationNotFoundError if it is not in the user's inbox.
    */
   async markRead(user: UserRef, notificationId: string): Promise<void> {
-    const unread = await this.shard.inUserShard(user, async () => {
-      if (
-        !(await this.inbox.markRead(
-          user.userId,
-          notificationId,
-          this.clock.now(),
-        ))
-      ) {
-        throw new NotificationNotFoundError();
-      }
-      return this.inbox.unreadCount(user.userId);
-    });
+    const inbox = this.inbox.forUser(user);
+    if (
+      !(await inbox.markRead(user.userId, notificationId, this.clock.now()))
+    ) {
+      throw new NotificationNotFoundError();
+    }
+    const unread = await inbox.unreadCount(user.userId);
     await this.realtime.unreadCount(user, unread);
   }
 
@@ -97,13 +86,11 @@ export class ManageInboxUseCase extends InboxFacade {
    * @param user Owner of the inbox.
    */
   async markAllRead(user: UserRef): Promise<void> {
-    await this.shard.inUserShard(user, () =>
-      this.inbox.markAllRead(user.userId, this.clock.now()),
-    );
+    await this.inbox.forUser(user).markAllRead(user.userId, this.clock.now());
     await this.realtime.unreadCount(user, 0);
   }
 
   override erase(user: UserRef): Promise<number> {
-    return this.shard.inUserShard(user, () => this.inbox.erase(user.userId));
+    return this.inbox.forUser(user).erase(user.userId);
   }
 }

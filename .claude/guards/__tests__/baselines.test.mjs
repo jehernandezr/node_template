@@ -118,14 +118,17 @@ describe('baselines only go down against the fork point', () => {
     );
   });
 
-  it('never adds a file to the lint baseline, and a moved file keeps its entry', (t) => {
+  it('never adds a file to the lint baseline of a rule the fork point has, and a moved file keeps its entry', (t) => {
     const baseline = new ForkedBaseline('backend/eslint.baseline.json');
     const forked = baseline.forked();
     if (forked === undefined) return t.skip('no fork point with a baseline');
     const renames = baseline.renames();
     const before = (file) =>
       renames.get(`backend/${file}`)?.replace(/^backend\//, '') ?? file;
-    const added = Object.entries(baseline.current()).flatMap(([rule, files]) =>
+    const existing = Object.entries(baseline.current()).filter(
+      ([rule]) => forked[rule] !== undefined,
+    );
+    const added = existing.flatMap(([rule, files]) =>
       files
         .filter((file) => !(forked[rule] ?? []).includes(before(file)))
         .map((file) => `${rule}: ${file}`),

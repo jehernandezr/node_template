@@ -1,11 +1,11 @@
-import type { CatalogDataSource } from '@platform/persistence';
 import type { EntityManager } from 'typeorm';
+import type { CatalogDataSource } from './catalog-data-source.js';
 
 /**
- * Base for the repositories of identity's indexes in the global catalog (emails, credentials,
- * slugs, prefixes). They are tables without their own id or version, read and written in the catalog database.
+ * Base for the repositories of a service's indexes in its catalog (emails, credentials, slugs, prefixes): tables
+ * read and written in the catalog database, outside any shard.
  */
-export abstract class CatalogTableRepository {
+export abstract class CatalogRepository {
   protected constructor(private readonly catalog: CatalogDataSource) {}
 
   /** Reads from the primary: an index is queried right after it is written. */
@@ -21,6 +21,7 @@ export abstract class CatalogTableRepository {
     }
   }
 
+  /** Writes in a transaction of its own on the catalog. */
   protected async write<T>(
     fn: (manager: EntityManager) => Promise<T>,
   ): Promise<T> {

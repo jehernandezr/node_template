@@ -1,4 +1,3 @@
-import { ShardScopes } from '@platform/persistence';
 import { Injectable } from '@nestjs/common';
 import {
   IdentityErrorCode,
@@ -42,7 +41,6 @@ export class EraseUserUseCase {
     private readonly passkeys: PasskeysFacade,
     private readonly devices: DevicesFacade,
     private readonly access: AccessFacade,
-    private readonly scopes: ShardScopes,
     private readonly transactions: TransactionManager,
     private readonly bus: MessageBus,
     private readonly clock: Clock,
@@ -74,26 +72,24 @@ export class EraseUserUseCase {
   }
 
   private erase(ref: UserRef, now: Date): Promise<void> {
-    return this.scopes.inUserShard(ref, () =>
-      this.transactions.runInTransaction(async () => {
-        const user = await this.users.find(ref.userId);
-        if (user === undefined) {
-          throw new IdentityError(IdentityErrorCode.UserNotFound);
-        }
-        if (!user.erase()) {
-          return;
-        }
-        await this.users.update(user);
-        await this.bus.publish(
-          UserErasedEvent,
-          {
-            userId: ref.userId,
-            homeTenantId: ref.homeTenantId,
-            erasedAt: now.toISOString(),
-          },
-          { tenantId: ref.homeTenantId },
-        );
-      }),
-    );
+    return this.transactions.runInTransaction(async () => {
+      const user = await this.users.forUser(ref).find(ref.userId);
+      if (user === undefined) {
+        throw new IdentityError(IdentityErrorCode.UserNotFound);
+      }
+      if (!user.erase()) {
+        return;
+      }
+      await this.users.forUser(ref).update(user);
+      await this.bus.publish(
+        UserErasedEvent,
+        {
+          userId: ref.userId,
+          homeTenantId: ref.homeTenantId,
+          erasedAt: now.toISOString(),
+        },
+        { tenantId: ref.homeTenantId },
+      );
+    });
   }
 }

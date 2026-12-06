@@ -1,4 +1,3 @@
-import { ShardScopes } from '@platform/persistence';
 import { Injectable } from '@nestjs/common';
 import { SessionPage } from '@contracts/identity';
 import { UseCase } from '@platform/kernel';
@@ -11,15 +10,12 @@ import { SessionRepository } from '../../domain/ports/session.repository.js';
 export class ListMySessionsQuery implements UseCase<UserActor, SessionPage> {
   constructor(
     private readonly sessions: SessionRepository,
-    private readonly scopes: ShardScopes,
     private readonly clock: Clock,
   ) {}
 
   async execute(actor: UserActor): Promise<SessionPage> {
     const ref = { userId: actor.userId, homeTenantId: actor.homeTenantId };
-    const sessions = await this.scopes.inUserShard(ref, () =>
-      this.sessions.listActive(actor.userId),
-    );
+    const sessions = await this.sessions.forUser(ref).listActive(actor.userId);
     const now = this.clock.now();
     const items = sessions
       .filter((session) => !session.isExpired(now))

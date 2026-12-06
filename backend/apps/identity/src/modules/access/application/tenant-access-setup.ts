@@ -1,4 +1,3 @@
-import { ShardScopes } from '@platform/persistence';
 import { Injectable } from '@nestjs/common';
 import { UsageMetric } from '@contracts/billing';
 import {
@@ -39,7 +38,6 @@ export class TenantAccessSetup {
     private readonly tenantAccess: TenantAccessRepository,
     private readonly userAccess: UserAccessRepository,
     private readonly versions: AccessVersionPublisher,
-    private readonly scopes: ShardScopes,
     private readonly transactions: TransactionManager,
     private readonly bus: MessageBus,
     private readonly ids: IdGenerator,
@@ -53,32 +51,30 @@ export class TenantAccessSetup {
    * @param owner Owner of the tenant, if any.
    */
   async setup(tenantId: string, owner?: UserRef): Promise<void> {
-    await this.scopes.inTenantShard(tenantId, async () => {
-      if ((await this.tenantAccess.listGroups()).length > 0) {
-        return;
-      }
-      for (const role of Object.values(TenantRole)) {
-        const roleId = this.ids.next().toString();
-        await this.tenantAccess.insertRole({
-          id: roleId,
-          tenantId,
-          name: TenantAccessSetup.SYSTEM_NAMES[role],
-          systemRole: role,
-          permissions: SystemRolePermissions[role],
-        });
-        await this.tenantAccess.insertGroup({
-          id: this.ids.next().toString(),
-          tenantId,
-          name: TenantAccessSetup.SYSTEM_NAMES[role],
-          systemRole: role,
-          roleIds: [roleId],
-        });
-      }
-      await this.tenantAccess.bumpTenantVersion();
-      if (owner !== undefined) {
-        await this.insertMember(tenantId, owner, [TenantRole.Owner]);
-      }
-    });
+    if ((await this.tenantAccess.forTenant(tenantId).listGroups()).length > 0) {
+      return;
+    }
+    for (const role of Object.values(TenantRole)) {
+      const roleId = this.ids.next().toString();
+      await this.tenantAccess.forTenant(tenantId).insertRole({
+        id: roleId,
+        tenantId,
+        name: TenantAccessSetup.SYSTEM_NAMES[role],
+        systemRole: role,
+        permissions: SystemRolePermissions[role],
+      });
+      await this.tenantAccess.forTenant(tenantId).insertGroup({
+        id: this.ids.next().toString(),
+        tenantId,
+        name: TenantAccessSetup.SYSTEM_NAMES[role],
+        systemRole: role,
+        roleIds: [roleId],
+      });
+    }
+    await this.tenantAccess.forTenant(tenantId).bumpTenantVersion();
+    if (owner !== undefined) {
+      await this.insertMember(tenantId, owner, [TenantRole.Owner]);
+    }
   }
 
   /**
@@ -99,36 +95,38 @@ export class TenantAccessSetup {
     groupIds: readonly string[],
     seatLimit?: number,
   ): Promise<void> {
-    await this.scopes.inTenantShard(tenantId, () =>
-      this.transactions.runInTransaction(async () => {
-        await this.tenantAccess.lockForChanges();
-        if (
-          (await this.tenantAccess.findMembership(ref.userId)) !== undefined
-        ) {
-          return;
-        }
-        const memberships = await this.tenantAccess.listMemberships();
-        if (seatLimit !== undefined && memberships.length >= seatLimit) {
-          throw new QuotaExceededError(
-            UsageMetric.Users,
-            seatLimit,
-            memberships.length,
-          );
-        }
-        const groups = await this.tenantAccess.listGroups();
-        const chosen =
-          groupIds.length > 0
-            ? groupIds
-            : groups
-                .filter((group) => group.systemRole === TenantRole.Member)
-                .map((group) => group.id);
-        if (chosen.some((id) => !groups.some((group) => group.id === id))) {
-          throw new IdentityError(IdentityErrorCode.InvitationInvalid);
-        }
-        new TenantOwnership(groups).assertCanJoin(chosen, memberships);
-        await this.saveMembership(tenantId, ref, chosen);
-      }),
-    );
+    await this.transactions.runInTransaction(async () => {
+      await this.tenantAccess.forTenant(tenantId).lockForChanges();
+      if (
+        (await this.tenantAccess
+          .forTenant(tenantId)
+          .findMembership(ref.userId)) !== undefined
+      ) {
+        return;
+      }
+      const memberships = await this.tenantAccess
+        .forTenant(tenantId)
+        .listMemberships();
+      if (seatLimit !== undefined && memberships.length >= seatLimit) {
+        throw new QuotaExceededError(
+          UsageMetric.Users,
+          seatLimit,
+          memberships.length,
+        );
+      }
+      const groups = await this.tenantAccess.forTenant(tenantId).listGroups();
+      const chosen =
+        groupIds.length > 0
+          ? groupIds
+          : groups
+              .filter((group) => group.systemRole === TenantRole.Member)
+              .map((group) => group.id);
+      if (chosen.some((id) => !groups.some((group) => group.id === id))) {
+        throw new IdentityError(IdentityErrorCode.InvitationInvalid);
+      }
+      new TenantOwnership(groups).assertCanJoin(chosen, memberships);
+      await this.saveMembership(tenantId, ref, chosen);
+    });
     await this.project(tenantId, ref);
   }
 
@@ -139,18 +137,19 @@ export class TenantAccessSetup {
    * @param ref Member.
    */
   async project(tenantId: string, ref: UserRef): Promise<void> {
-    const membership = await this.scopes.inTenantShard(tenantId, () =>
-      this.tenantAccess.findMembership(ref.userId),
-    );
-    await this.scopes.inUserShard(ref, () =>
-      membership === undefined
-        ? this.userAccess.removeTenant(ref.userId, tenantId)
-        : this.userAccess.projectTenant({
-            userId: ref.userId,
-            tenantId,
-            joinedAt: membership.joinedAt,
-          }),
-    );
+    const membership = await this.tenantAccess
+      .forTenant(tenantId)
+      .findMembership(ref.userId);
+    const userAccess = this.userAccess.forUser(ref);
+    if (membership === undefined) {
+      await userAccess.removeTenant(ref.userId, tenantId);
+      return;
+    }
+    await userAccess.projectTenant({
+      userId: ref.userId,
+      tenantId,
+      joinedAt: membership.joinedAt,
+    });
   }
 
   /**
@@ -159,17 +158,19 @@ export class TenantAccessSetup {
    * @param tenantId Discarded tenant.
    */
   async discard(tenantId: string): Promise<void> {
-    const memberships = await this.scopes.inTenantShard(tenantId, () =>
-      this.tenantAccess.listMemberships(),
-    );
+    const memberships = await this.tenantAccess
+      .forTenant(tenantId)
+      .listMemberships();
     for (const membership of memberships) {
-      await this.scopes.inUserShard(
-        { userId: membership.userId, homeTenantId: membership.homeTenantId },
-        () => this.userAccess.removeTenant(membership.userId, tenantId),
-      );
+      await this.userAccess
+        .forUser({
+          userId: membership.userId,
+          homeTenantId: membership.homeTenantId,
+        })
+        .removeTenant(membership.userId, tenantId);
     }
-    await this.scopes.inTenantShard(tenantId, () =>
-      this.transactions.runInTransaction(() => this.tenantAccess.purgeTenant()),
+    await this.transactions.runInTransaction(() =>
+      this.tenantAccess.forTenant(tenantId).purgeTenant(),
     );
   }
 
@@ -178,7 +179,7 @@ export class TenantAccessSetup {
     ref: UserRef,
     roles: readonly TenantRole[],
   ): Promise<void> {
-    const groups = await this.tenantAccess.listGroups();
+    const groups = await this.tenantAccess.forTenant(tenantId).listGroups();
     await this.saveMembership(
       tenantId,
       ref,
@@ -196,7 +197,9 @@ export class TenantAccessSetup {
     ref: UserRef,
     groupIds: readonly string[],
   ): Promise<Membership> {
-    const removedVersion = await this.tenantAccess.removedVersion(ref.userId);
+    const removedVersion = await this.tenantAccess
+      .forTenant(tenantId)
+      .removedVersion(ref.userId);
     const membership: Membership = {
       id: this.ids.next().toString(),
       tenantId,
@@ -207,7 +210,7 @@ export class TenantAccessSetup {
       joinedAt: this.clock.now(),
       leavingSince: null,
     };
-    await this.tenantAccess.insertMembership(membership);
+    await this.tenantAccess.forTenant(tenantId).insertMembership(membership);
     await this.bus.publish(
       MembershipChangedEvent,
       {
@@ -223,7 +226,7 @@ export class TenantAccessSetup {
       await this.versions.memberChanged(
         tenantId,
         ref.userId,
-        await this.tenantAccess.tenantVersion(),
+        await this.tenantAccess.forTenant(tenantId).tenantVersion(),
         membership.permissionVersion,
       );
     }

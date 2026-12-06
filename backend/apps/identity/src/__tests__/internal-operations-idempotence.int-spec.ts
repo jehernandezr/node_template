@@ -43,8 +43,8 @@ interface OperationCase {
 }
 
 /**
- * Prepares tenants and users for the internal operations and inspects their effects from outside. With
- * `requireScope` the idempotency key lives in the catalog and the result is not committed with the effects,
+ * Prepares tenants and users for the internal operations and inspects their effects from outside. The
+ * idempotency key lives in the catalog and the result is not committed with the effects,
  * so each operation must be idempotent by its input: two different keys with the same input
  * (or a crash between the effect and the key record) cannot duplicate anything.
  */

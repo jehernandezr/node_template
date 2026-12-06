@@ -1,4 +1,3 @@
-import { UnroutedShardScopes } from '@platform/persistence/test-utils';
 import { SagaStatus } from '@platform/saga';
 import { SagaEngineKit } from '@platform/saga/test-utils';
 import { SequentialIdGenerator } from '@platform/kernel/test-utils';
@@ -46,12 +45,7 @@ class AccountDeletionFixture {
     definitions: [new DeleteAccountSaga()],
   });
   readonly start = new StartAccountDeletionUseCase(
-    new IdentitySagas(
-      this.kit.sagas,
-      this.kit.store,
-      this.directory,
-      UnroutedShardScopes.create(),
-    ),
+    new IdentitySagas(this.kit.sagas, this.kit.store, this.directory),
     this.access,
     new SequentialIdGenerator(),
   );

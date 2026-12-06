@@ -1,4 +1,3 @@
-import { ShardScopes } from '@platform/persistence';
 import { Injectable } from '@nestjs/common';
 import type { InvitationPage } from '@contracts/identity';
 import { Clock, TransactionManager } from '@platform/kernel';
@@ -11,20 +10,16 @@ import { IdentityError } from '../../../../shared/errors/identity.error.js';
 export class ManageInvitationsUseCase {
   constructor(
     private readonly invitations: InvitationRepository,
-    private readonly scopes: ShardScopes,
     private readonly transactions: TransactionManager,
     private readonly clock: Clock,
   ) {}
 
   /**
    * Reads every invitation an administrator follows up on, whatever its status.
-   * @param tenantId Tenant to read.
    * @returns Its invitations with their status.
    */
-  async list(tenantId: string): Promise<InvitationPage> {
-    const invitations = await this.scopes.inTenantShard(tenantId, () =>
-      this.invitations.list(),
-    );
+  async list(): Promise<InvitationPage> {
+    const invitations = await this.invitations.list();
     const now = this.clock.now();
     return {
       items: invitations.map((invitation) =>
@@ -40,16 +35,14 @@ export class ManageInvitationsUseCase {
    * @param invitationId Invitation to revoke.
    */
   async revoke(tenantId: string, invitationId: string): Promise<void> {
-    await this.scopes.inTenantShard(tenantId, () =>
-      this.transactions.runInTransaction(async () => {
-        const invitation = await this.invitations.find(invitationId);
-        if (invitation === undefined) {
-          throw IdentityError.notFound();
-        }
-        if (invitation.revoke(this.clock.now())) {
-          await this.invitations.update(invitation);
-        }
-      }),
-    );
+    await this.transactions.runInTransaction(async () => {
+      const invitation = await this.invitations.find(invitationId);
+      if (invitation === undefined) {
+        throw IdentityError.notFound();
+      }
+      if (invitation.revoke(this.clock.now())) {
+        await this.invitations.update(invitation);
+      }
+    });
   }
 }

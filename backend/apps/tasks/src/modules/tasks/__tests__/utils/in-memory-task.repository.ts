@@ -1,15 +1,16 @@
-import { OptimisticLockError, type ShardScope } from '@platform/persistence';
+import type { RequestContextStore } from '@platform/observability';
+import { OptimisticLockError } from '@platform/persistence';
 import type { TaskChangesRequest } from '../../domain/task-changes-request.js';
 import type { TaskPageRequest } from '../../domain/task-page-request.js';
 import { TaskRepository } from '../../domain/ports/task.repository.js';
 import { Task } from '../../domain/task.js';
 import type { TaskState } from '../../domain/task-state.js';
 
-/** In-memory tasks separated by the `ShardScope` tenant, with optimistic versioning like the database. */
+/** In-memory tasks separated by the request context tenant, as the repository bases route them, with optimistic versioning like the database. */
 export class InMemoryTaskRepository extends TaskRepository {
   private readonly rows = new Map<string, TaskState & { tenantId: string }>();
 
-  constructor(private readonly scope: ShardScope) {
+  constructor(private readonly context: RequestContextStore) {
     super();
   }
 
@@ -105,9 +106,9 @@ export class InMemoryTaskRepository extends TaskRepository {
   }
 
   private tenant(): string {
-    const tenantId = this.scope.current()?.tenantId;
+    const tenantId = this.context.current()?.tenantId;
     if (tenantId === undefined) {
-      throw new Error('a tenant ShardScope is required');
+      throw new Error('a tenant in the request context is required');
     }
     return tenantId;
   }

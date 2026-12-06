@@ -11,7 +11,7 @@ import {
   InMemoryTransactionManager,
   RecordingMessageBus,
 } from '@platform/messaging/test-utils';
-import { UnroutedShardScopes } from '@platform/persistence/test-utils';
+import { TenantTestContext } from '@platform/persistence/test-utils';
 import { FailureClassifier } from '@platform/primitives';
 import { ReportsSettings } from '../../../../reports.settings.js';
 import { CreateRunUseCase } from '../../application/use-cases/create-run.use-case.js';
@@ -50,7 +50,7 @@ export class RunsHarness {
   readonly bus = new RecordingMessageBus(this.transactions);
   readonly member = ActingMember.of(TestActors.user(RunsHarness.TENANT));
   readonly logger = new RecordingLogger();
-  private readonly shard = UnroutedShardScopes.create();
+  private readonly tenant = new TenantTestContext(this.logger);
   private readonly ids = new SequentialIdGenerator();
   private readonly settings: ReportsSettings;
 
@@ -72,7 +72,6 @@ export class RunsHarness {
       this.definitions,
       this.entitlements,
       this.bus,
-      this.shard,
       this.transactions,
       this.ids,
       this.clock,
@@ -81,26 +80,17 @@ export class RunsHarness {
 
   /** The query that lists the tenant's runs. */
   listRuns(): ListRunsQuery {
-    return new ListRunsQuery(
-      this.runs,
-      this.shard,
-      new IdCursor(new CursorCodec()),
-    );
+    return new ListRunsQuery(this.runs, new IdCursor(new CursorCodec()));
   }
 
   /** The query that reads one run. */
   getRun(): GetRunQuery {
-    return new GetRunQuery(this.runs, this.results, this.shard);
+    return new GetRunQuery(this.runs, this.results);
   }
 
   /** The query that reads the file of a ready run. */
   downloadRun(): DownloadRunQuery {
-    return new DownloadRunQuery(
-      this.runs,
-      this.results,
-      this.shard,
-      this.clock,
-    );
+    return new DownloadRunQuery(this.runs, this.results, this.clock);
   }
 
   /** The use case that computes a queued run. */
@@ -110,7 +100,6 @@ export class RunsHarness {
       this.results,
       this.definitions,
       this.bus,
-      this.shard,
       this.transactions,
       this.clock,
       new FailureClassifier(),
@@ -128,10 +117,9 @@ export class RunsHarness {
     return new ExpireRunsUseCase(
       maintenance,
       this.results,
-      this.shard,
+      this.tenant.fanOut,
       this.execute(),
       this.clock,
-      this.logger,
     );
   }
 }

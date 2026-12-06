@@ -1,4 +1,3 @@
-import { ShardScopes } from '@platform/persistence';
 import { Injectable } from '@nestjs/common';
 import {
   FeatureFlag,
@@ -26,7 +25,6 @@ export class AccessResolver {
     private readonly userAccess: UserAccessRepository,
     private readonly tenants: TenantsFacade,
     private readonly entitlements: EntitlementsProvider,
-    private readonly scopes: ShardScopes,
     private readonly flags: FlagEvaluator,
   ) {}
 
@@ -38,27 +36,24 @@ export class AccessResolver {
    * @throws IdentityError `IDENTITY.TENANT.NOT_MEMBER` if the user is not a member of the tenant.
    */
   async resolve(userId: string, tenantId: string): Promise<UserAccess> {
-    const access = await this.scopes.inTenantShard(tenantId, async () => {
-      const membership = await this.tenantAccess.findMembership(userId);
-      if (membership === undefined) {
-        throw new IdentityError(IdentityErrorCode.TenantNotMember);
-      }
-      const effective = this.calculator.calculate(
-        membership,
-        await this.tenantAccess.listGroups(),
-        await this.tenantAccess.listRoles(),
-      );
-      return {
-        ...effective,
-        homeTenantId: membership.homeTenantId,
-        version: `${await this.tenantAccess.tenantVersion()}.${membership.permissionVersion}`,
-      };
-    });
-    const tenant = await this.tenants.get(tenantId);
-    const platformRoles = await this.scopes.inUserShard(
-      { userId, homeTenantId: access.homeTenantId },
-      () => this.userAccess.platformRoles(userId),
+    const tenantAccess = this.tenantAccess.forTenant(tenantId);
+    const membership = await tenantAccess.findMembership(userId);
+    if (membership === undefined) {
+      throw new IdentityError(IdentityErrorCode.TenantNotMember);
+    }
+    const effective = this.calculator.calculate(
+      membership,
+      await tenantAccess.listGroups(),
+      await tenantAccess.listRoles(),
     );
+    const access = {
+      ...effective,
+      version: `${await tenantAccess.tenantVersion()}.${membership.permissionVersion}`,
+    };
+    const tenant = await this.tenants.get(tenantId);
+    const platformRoles = await this.userAccess
+      .forUser({ userId, homeTenantId: membership.homeTenantId })
+      .platformRoles(userId);
     return {
       permissions: [...access.permissions],
       roles: [...access.roles],
@@ -87,9 +82,9 @@ export class AccessResolver {
    * @returns Whether the membership exists.
    */
   async isMember(userId: string, tenantId: string): Promise<boolean> {
-    const membership = await this.scopes.inTenantShard(tenantId, () =>
-      this.tenantAccess.findMembership(userId),
-    );
+    const membership = await this.tenantAccess
+      .forTenant(tenantId)
+      .findMembership(userId);
     return membership !== undefined;
   }
 
@@ -120,26 +115,25 @@ export class AccessResolver {
     ref: UserRef,
     tenantId: string,
   ): Promise<boolean> {
-    const platformRoles = await this.scopes.inUserShard(ref, () =>
-      this.userAccess.platformRoles(ref.userId),
-    );
+    const platformRoles = await this.userAccess
+      .forUser(ref)
+      .platformRoles(ref.userId);
     if (platformRoles.length > 0) {
       return true;
     }
-    return this.scopes.inTenantShard(tenantId, async () => {
-      const membership = await this.tenantAccess.findMembership(ref.userId);
-      if (membership === undefined) {
-        return false;
-      }
-      const { permissions } = this.calculator.calculate(
-        membership,
-        await this.tenantAccess.listGroups(),
-        await this.tenantAccess.listRoles(),
-      );
-      return permissions.some((permission) =>
-        AdministrativePermissions.includes(permission),
-      );
-    });
+    const tenantAccess = this.tenantAccess.forTenant(tenantId);
+    const membership = await tenantAccess.findMembership(ref.userId);
+    if (membership === undefined) {
+      return false;
+    }
+    const { permissions } = this.calculator.calculate(
+      membership,
+      await tenantAccess.listGroups(),
+      await tenantAccess.listRoles(),
+    );
+    return permissions.some((permission) =>
+      AdministrativePermissions.includes(permission),
+    );
   }
 
   /**
@@ -148,20 +142,19 @@ export class AccessResolver {
    * @param userId User.
    * @returns Its permissions, or none if the user is not a member.
    */
-  memberPermissions(
+  async memberPermissions(
     tenantId: string,
     userId: string,
   ): Promise<readonly Permission[]> {
-    return this.scopes.inTenantShard(tenantId, async () => {
-      const membership = await this.tenantAccess.findMembership(userId);
-      return membership === undefined
-        ? []
-        : this.calculator.calculate(
-            membership,
-            await this.tenantAccess.listGroups(),
-            await this.tenantAccess.listRoles(),
-          ).permissions;
-    });
+    const tenantAccess = this.tenantAccess.forTenant(tenantId);
+    const membership = await tenantAccess.findMembership(userId);
+    return membership === undefined
+      ? []
+      : this.calculator.calculate(
+          membership,
+          await tenantAccess.listGroups(),
+          await tenantAccess.listRoles(),
+        ).permissions;
   }
 
   /**
@@ -170,8 +163,6 @@ export class AccessResolver {
    * @returns The projected memberships.
    */
   tenantsOf(ref: UserRef): Promise<readonly UserTenant[]> {
-    return this.scopes.inUserShard(ref, () =>
-      this.userAccess.listTenants(ref.userId),
-    );
+    return this.userAccess.forUser(ref).listTenants(ref.userId);
   }
 }

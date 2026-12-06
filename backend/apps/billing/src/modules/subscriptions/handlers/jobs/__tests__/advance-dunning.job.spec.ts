@@ -1,3 +1,4 @@
+import { TenantTestContext } from '@platform/persistence/test-utils';
 import { DurationMs } from '@platform/kernel';
 import {
   SubscriptionStatus,
@@ -43,7 +44,7 @@ describe('AdvanceDunningJob', () => {
       new AdvanceDunningUseCase(
         maintenance,
         harness.standing(),
-        new SilentLogger(),
+        new TenantTestContext(new SilentLogger()).fanOut,
       ),
     ).run();
 
@@ -70,7 +71,7 @@ describe('AdvanceDunningJob', () => {
       new AdvanceDunningUseCase(
         new PastDueTenants([TENANT]),
         harness.standing(),
-        new SilentLogger(),
+        new TenantTestContext(new SilentLogger()).fanOut,
       ),
     );
 

@@ -1,4 +1,3 @@
-import { ShardScopes } from '@platform/persistence';
 import { Injectable } from '@nestjs/common';
 import {
   IdentityErrorCode,
@@ -23,30 +22,26 @@ export class ManageGroupsUseCase {
     private readonly tenantAccess: TenantAccessRepository,
     private readonly versions: AccessVersionPublisher,
     private readonly ceiling: GrantCeiling,
-    private readonly scopes: ShardScopes,
     private readonly transactions: TransactionManager,
     private readonly ids: IdGenerator,
   ) {}
 
   /**
    * Reads every group with the roles it grants, for the administration screens.
-   * @param tenantId Tenant to read.
    * @returns Its groups with their roles.
    */
-  async list(tenantId: string): Promise<GroupPage> {
-    return this.scopes.inTenantShard(tenantId, async () => {
-      const memberships = await this.tenantAccess.listMemberships();
-      const groups = await this.tenantAccess.listGroups();
-      return {
-        items: groups.map((group) =>
-          this.summary(
-            group,
-            memberships.filter((m) => m.groupIds.includes(group.id)).length,
-          ),
+  async list(): Promise<GroupPage> {
+    const memberships = await this.tenantAccess.listMemberships();
+    const groups = await this.tenantAccess.listGroups();
+    return {
+      items: groups.map((group) =>
+        this.summary(
+          group,
+          memberships.filter((m) => m.groupIds.includes(group.id)).length,
         ),
-        nextCursor: null,
-      };
-    });
+      ),
+      nextCursor: null,
+    };
   }
 
   /**
@@ -161,12 +156,10 @@ export class ManageGroupsUseCase {
     tenantId: string,
     fn: (groups: readonly Group[]) => Promise<T>,
   ): Promise<T> {
-    return this.scopes.inTenantShard(tenantId, () =>
-      this.transactions.runInTransaction(async () => {
-        await this.tenantAccess.lockForChanges();
-        return fn(await this.tenantAccess.listGroups());
-      }),
-    );
+    return this.transactions.runInTransaction(async () => {
+      await this.tenantAccess.lockForChanges();
+      return fn(await this.tenantAccess.listGroups());
+    });
   }
 
   private editable(groups: readonly Group[], groupId: string): Group {

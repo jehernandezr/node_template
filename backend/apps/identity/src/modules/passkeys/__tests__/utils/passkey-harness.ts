@@ -9,7 +9,6 @@ import { ClientChannel } from '@platform/http';
 import { SystemRandomSource } from '@platform/kernel';
 import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { InMemoryTransactionManager } from '@platform/messaging/test-utils';
-import { UnroutedShardScopes } from '@platform/persistence/test-utils';
 import { regionsConfigSchema, ServiceRegions } from '@platform/service';
 import {
   DeviceKey,
@@ -67,7 +66,6 @@ export class PasskeyHarness {
     this.passkeys,
     this.webauthn,
     new SecretGenerator(new SystemRandomSource()),
-    UnroutedShardScopes.create(),
     new InMemoryTransactionManager(),
     this.ids,
     this.clock,

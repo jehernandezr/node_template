@@ -1,4 +1,3 @@
-import { ShardScopes } from '@platform/persistence';
 import { Injectable } from '@nestjs/common';
 import { Clock, IdGenerator, TransactionManager } from '@platform/kernel';
 import { BillingSettings } from '../../../../billing.settings.js';
@@ -19,7 +18,6 @@ export class OpenSubscriptionUseCase {
     private readonly subscriptions: SubscriptionRepository,
     private readonly plans: PlansFacade,
     private readonly events: SubscriptionEvents,
-    private readonly shard: ShardScopes,
     private readonly transactions: TransactionManager,
     private readonly ids: IdGenerator,
     private readonly clock: Clock,
@@ -33,28 +31,26 @@ export class OpenSubscriptionUseCase {
    * @throws BillingError `BILLING.PLAN.NOT_AVAILABLE` if the trial plan is not in the catalog.
    */
   execute(tenantId: string): Promise<CurrentSubscription> {
-    return this.shard.inTenantShard(tenantId, () =>
-      this.transactions.runInTransaction(async () => {
-        const existing = await this.subscriptions.find();
-        if (existing !== undefined) {
-          return {
-            subscription: existing.snapshot(),
-            plan: await this.plans.require(existing.snapshot().planId),
-          };
-        }
-        const plan = await this.plans.requireCode(
-          this.settings.values.BILLING_TRIAL_PLAN,
-        );
-        const subscription = Subscription.open({
-          id: this.ids.next().toString(),
-          plan: plan.snapshot(),
-          today: BillingPeriod.dateOf(this.clock.now()),
-          trialDays: this.settings.values.BILLING_TRIAL_DAYS,
-        });
-        await this.subscriptions.insert(subscription);
-        await this.events.planChanged(tenantId, subscription, null, plan);
-        return { subscription: subscription.snapshot(), plan };
-      }),
-    );
+    return this.transactions.runInTransaction(async () => {
+      const existing = await this.subscriptions.find();
+      if (existing !== undefined) {
+        return {
+          subscription: existing.snapshot(),
+          plan: await this.plans.require(existing.snapshot().planId),
+        };
+      }
+      const plan = await this.plans.requireCode(
+        this.settings.values.BILLING_TRIAL_PLAN,
+      );
+      const subscription = Subscription.open({
+        id: this.ids.next().toString(),
+        plan: plan.snapshot(),
+        today: BillingPeriod.dateOf(this.clock.now()),
+        trialDays: this.settings.values.BILLING_TRIAL_DAYS,
+      });
+      await this.subscriptions.insert(subscription);
+      await this.events.planChanged(tenantId, subscription, null, plan);
+      return { subscription: subscription.snapshot(), plan };
+    });
   }
 }

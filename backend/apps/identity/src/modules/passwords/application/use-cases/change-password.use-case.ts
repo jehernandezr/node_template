@@ -1,5 +1,4 @@
 import { ActingUser } from '@platform/auth';
-import { ShardScopes } from '@platform/persistence';
 import { Injectable } from '@nestjs/common';
 import {
   IdentityErrorCode,
@@ -31,7 +30,6 @@ export class ChangePasswordUseCase {
     private readonly users: UsersFacade,
     private readonly sessions: SessionsFacade,
     private readonly alerts: SecurityAlerts,
-    private readonly scopes: ShardScopes,
     private readonly transactions: TransactionManager,
   ) {}
 
@@ -55,10 +53,8 @@ export class ChangePasswordUseCase {
     }
     const user = await this.users.getByRef(ref);
     await this.acceptance.assert(request.newPassword, user.email);
-    await this.scopes.inUserShard(ref, () =>
-      this.transactions.runInTransaction(() =>
-        this.verifier.store(ref, request.newPassword),
-      ),
+    await this.transactions.runInTransaction(() =>
+      this.verifier.store(ref, request.newPassword),
     );
     await this.sessions.revokeUserSessions(
       ref,

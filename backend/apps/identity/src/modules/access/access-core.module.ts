@@ -1,6 +1,5 @@
 import { Module } from '@nestjs/common';
 import { PersistenceModule } from '@platform/persistence/nest';
-import { ShardKey } from '@platform/sharding';
 import { AccessFacade } from './application/access.facade.js';
 import { RefreshTenantAccessUseCase } from './application/use-cases/refresh-tenant-access.use-case.js';
 import { AccessResolver } from './application/access-resolver.js';
@@ -39,7 +38,6 @@ import { TenantsCoreModule } from '../tenants/tenants-core.module.js';
         UserTenantEntity,
         PlatformRoleAssignmentEntity,
       ],
-      sharding: { key: ShardKey.Tenant },
     }),
   ],
   providers: [

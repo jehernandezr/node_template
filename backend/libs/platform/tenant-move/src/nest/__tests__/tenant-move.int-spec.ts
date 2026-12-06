@@ -248,9 +248,7 @@ runtime.describeIfAvailable(
     );
 
     it('answers a call repeated with the same idempotency key after the move with the stored result, without writing the row again', async () => {
-      const ledger = new TwoRegionLedger(regionA, regionB, 'directory', {
-        requireScope: false,
-      });
+      const ledger = new TwoRegionLedger(regionA, regionB, 'directory');
       deployment = ledger;
       const tenant = newId();
       const { inA } = await ledger.deploy([tenant]);

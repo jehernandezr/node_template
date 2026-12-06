@@ -7,6 +7,10 @@ import type { ServiceAccount } from '../../domain/service-account.js';
 
 /** Service accounts and keys of all tenants in memory; the tenant is not filtered. */
 export class InMemoryApiKeyRepository extends ApiKeyRepository {
+  override forTenant(): this {
+    return this;
+  }
+
   readonly accounts = new Map<string, ServiceAccount>();
   readonly keys = new Map<string, ApiKey>();
   readonly touched = new Map<string, Date>();

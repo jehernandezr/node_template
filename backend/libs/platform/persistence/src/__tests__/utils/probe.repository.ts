@@ -3,6 +3,7 @@ import type { RepositoryKit } from '../../repository-kit.js';
 import { ProbeEntity } from './probe.entity.js';
 import type { ProbeMapper } from './probe.mapper.js';
 import type { Probe } from './probe.js';
+import { SESSION_PROBE_SQL, type SessionProbe } from './session-probe.js';
 
 /** Sample repository: the minimum a service writes on top of `TenantIsolatedRepository`. */
 export class ProbeRepository extends TenantIsolatedRepository {
@@ -13,7 +14,7 @@ export class ProbeRepository extends TenantIsolatedRepository {
     super(kit);
   }
 
-  /** The probe of the scope tenant, or `null` if it does not exist or was soft deleted. */
+  /** The probe of the repository tenant, or `null` if it does not exist or was soft deleted. */
   async findById(id: string): Promise<Probe | null> {
     const tenantId = this.tenantId();
     const entity = await this.read((manager) =>
@@ -22,7 +23,7 @@ export class ProbeRepository extends TenantIsolatedRepository {
     return entity === null ? null : this.mapper.toDomain(entity);
   }
 
-  /** The probe of the scope tenant with that name, or `null`. */
+  /** The probe of the repository tenant with that name, or `null`. */
   async findByName(name: string): Promise<Probe | null> {
     const tenantId = this.tenantId();
     const entity = await this.read((manager) =>
@@ -49,11 +50,22 @@ export class ProbeRepository extends TenantIsolatedRepository {
     return this.mapper.toDomain(saved);
   }
 
-  /** Soft deletes the probe of the scope tenant. Does nothing if it does not exist. */
+  /** Soft deletes the probe of the repository tenant. Does nothing if it does not exist. */
   async remove(id: string): Promise<void> {
     const tenantId = this.tenantId();
     await this.write((manager) =>
       manager.softDelete(ProbeEntity, { id, tenantId }),
     );
+  }
+
+  /**
+   * Runs a write statement and reads where it ran.
+   * @returns The database and the session tenant.
+   */
+  async where(): Promise<SessionProbe> {
+    const rows: SessionProbe[] = await this.write((manager) =>
+      manager.query(SESSION_PROBE_SQL),
+    );
+    return rows[0];
   }
 }

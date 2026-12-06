@@ -1,4 +1,3 @@
-import { ShardScopes } from '@platform/persistence';
 import { Injectable } from '@nestjs/common';
 import { Clock, ErrorDescriptor, type JobContext } from '@platform/kernel';
 import { LoggerPort } from '@platform/observability';
@@ -22,7 +21,6 @@ export class RetryDeliveriesUseCase {
     private readonly recipients: RecipientDirectory,
     private readonly deliverer: ChannelDeliverer,
     private readonly deliveries: DeliveryRepository,
-    private readonly shard: ShardScopes,
     private readonly clock: Clock,
     private readonly logger: LoggerPort,
   ) {}
@@ -59,6 +57,6 @@ export class RetryDeliveriesUseCase {
       recipient === undefined
         ? { ...delivery, status: DeliveryStatus.Abandoned }
         : await this.deliverer.deliver(delivery, recipient);
-    await this.shard.inUserShard(ref, () => this.deliveries.save(result));
+    await this.deliveries.forUser(ref).save(result);
   }
 }

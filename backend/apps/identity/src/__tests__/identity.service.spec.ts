@@ -33,10 +33,6 @@ describe('identityService', () => {
     expect(identityService.name).toBe(identityContract.service);
   });
 
-  it('requires a shard scope for every operation', () => {
-    expect(identityService.sharding?.requireScope).toBe(true);
-  });
-
   it('takes the internal API secret from the configuration', () => {
     const config = identityConfigSchema.parse(IdentityTestEnvironment.build());
 

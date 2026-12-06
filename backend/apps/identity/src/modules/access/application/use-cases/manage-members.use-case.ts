@@ -1,4 +1,3 @@
-import { ShardScopes } from '@platform/persistence';
 import { Injectable } from '@nestjs/common';
 import {
   MembershipChangeKind,
@@ -31,7 +30,6 @@ export class ManageMembersUseCase {
     private readonly setup: TenantAccessSetup,
     private readonly ceiling: GrantCeiling,
     private readonly versions: AccessVersionPublisher,
-    private readonly scopes: ShardScopes,
     private readonly transactions: TransactionManager,
     private readonly bus: MessageBus,
     private readonly clock: Clock,
@@ -59,7 +57,7 @@ export class ManageMembersUseCase {
         new TenantOwnership(groups).assertOwnerRemains(
           membership,
           [],
-          await this.tenantAccess.listMemberships(),
+          await this.tenantAccess.forTenant(tenantId).listMemberships(),
         );
         await this.deleteMembership(tenantId, membership);
         return membership;
@@ -83,18 +81,22 @@ export class ManageMembersUseCase {
    */
   async reserveDeparture(tenantId: string, userId: string): Promise<boolean> {
     return this.underLock(tenantId, async () => {
-      const membership = await this.tenantAccess.findMembership(userId);
+      const membership = await this.tenantAccess
+        .forTenant(tenantId)
+        .findMembership(userId);
       if (membership === undefined) {
         return false;
       }
-      new TenantOwnership(await this.tenantAccess.listGroups()).assertCanLeave(
+      new TenantOwnership(
+        await this.tenantAccess.forTenant(tenantId).listGroups(),
+      ).assertCanLeave(
         membership,
-        await this.tenantAccess.listMemberships(),
+        await this.tenantAccess.forTenant(tenantId).listMemberships(),
       );
       if (membership.leavingSince !== null) {
         return false;
       }
-      await this.tenantAccess.updateMembership({
+      await this.tenantAccess.forTenant(tenantId).updateMembership({
         ...membership,
         leavingSince: this.clock.now(),
       });
@@ -110,9 +112,11 @@ export class ManageMembersUseCase {
    */
   async cancelDeparture(tenantId: string, userId: string): Promise<void> {
     await this.underLock(tenantId, async () => {
-      const membership = await this.tenantAccess.findMembership(userId);
+      const membership = await this.tenantAccess
+        .forTenant(tenantId)
+        .findMembership(userId);
       if (membership !== undefined && membership.leavingSince !== null) {
-        await this.tenantAccess.updateMembership({
+        await this.tenantAccess.forTenant(tenantId).updateMembership({
           ...membership,
           leavingSince: null,
         });
@@ -130,13 +134,18 @@ export class ManageMembersUseCase {
    */
   async removeErased(tenantId: string, ref: UserRef): Promise<void> {
     await this.underLock(tenantId, async () => {
-      const membership = await this.tenantAccess.findMembership(ref.userId);
+      const membership = await this.tenantAccess
+        .forTenant(tenantId)
+        .findMembership(ref.userId);
       if (membership !== undefined) {
         new TenantOwnership(
-          await this.tenantAccess.listGroups(),
-        ).assertCanLeave(membership, await this.tenantAccess.listMemberships());
+          await this.tenantAccess.forTenant(tenantId).listGroups(),
+        ).assertCanLeave(
+          membership,
+          await this.tenantAccess.forTenant(tenantId).listMemberships(),
+        );
       }
-      await this.tenantAccess.purgeMembership(ref.userId);
+      await this.tenantAccess.forTenant(tenantId).purgeMembership(ref.userId);
       if (membership !== undefined) {
         await this.announceRemoval(tenantId, membership);
       }
@@ -166,14 +175,14 @@ export class ManageMembersUseCase {
       new TenantOwnership(groups).assertOwnerRemains(
         membership,
         groupIds,
-        await this.tenantAccess.listMemberships(),
+        await this.tenantAccess.forTenant(tenantId).listMemberships(),
       );
       const next = {
         ...membership,
         groupIds: [...new Set(groupIds)],
         permissionVersion: membership.permissionVersion + 1,
       };
-      await this.tenantAccess.updateMembership(next);
+      await this.tenantAccess.forTenant(tenantId).updateMembership(next);
       await this.publishMembership(
         tenantId,
         userId,
@@ -183,7 +192,7 @@ export class ManageMembersUseCase {
       await this.versions.memberChanged(
         tenantId,
         userId,
-        await this.tenantAccess.tenantVersion(),
+        await this.tenantAccess.forTenant(tenantId).tenantVersion(),
         next.permissionVersion,
       );
       return next;
@@ -200,35 +209,34 @@ export class ManageMembersUseCase {
     ) => Promise<T>,
   ): Promise<T> {
     return this.underLock(tenantId, async () => {
-      const membership = await this.tenantAccess.findMembership(userId);
+      const membership = await this.tenantAccess
+        .forTenant(tenantId)
+        .findMembership(userId);
       if (membership === undefined) {
         throw IdentityError.notFound();
       }
       return apply(
         membership,
-        await this.tenantAccess.listGroups(),
-        await this.tenantAccess.listRoles(),
+        await this.tenantAccess.forTenant(tenantId).listGroups(),
+        await this.tenantAccess.forTenant(tenantId).listRoles(),
       );
     });
   }
 
   private underLock<T>(tenantId: string, fn: () => Promise<T>): Promise<T> {
-    return this.scopes.inTenantShard(tenantId, () =>
-      this.transactions.runInTransaction(async () => {
-        await this.tenantAccess.lockForChanges();
-        return fn();
-      }),
-    );
+    return this.transactions.runInTransaction(async () => {
+      await this.tenantAccess.forTenant(tenantId).lockForChanges();
+      return fn();
+    });
   }
 
   private async deleteMembership(
     tenantId: string,
     membership: Membership,
   ): Promise<void> {
-    await this.tenantAccess.removeMembership(
-      membership.userId,
-      membership.permissionVersion + 1,
-    );
+    await this.tenantAccess
+      .forTenant(tenantId)
+      .removeMembership(membership.userId, membership.permissionVersion + 1);
     await this.announceRemoval(tenantId, membership);
   }
 
@@ -245,7 +253,7 @@ export class ManageMembersUseCase {
     await this.versions.memberChanged(
       tenantId,
       membership.userId,
-      await this.tenantAccess.tenantVersion(),
+      await this.tenantAccess.forTenant(tenantId).tenantVersion(),
       membership.permissionVersion + 1,
     );
   }

@@ -4,6 +4,8 @@ import type { ClaimKeeperOptions } from '../../claim-keeper-options.js';
 import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
 import {
   Redactor,
+  RequestContextStore,
+  TenantContext,
   TraceContextRestorer,
   Tracing,
 } from '@platform/observability';
@@ -52,10 +54,12 @@ export class ServerHarness {
   readonly restorer: TraceContextRestorer;
   readonly dispatcher: OperationDispatcher;
   readonly router: InternalRouter;
+  readonly context: RequestContextStore;
 
   constructor(options: ServerHarnessOptions = {}) {
     this.tracing = options.tracing ?? new Tracing(new Redactor());
     this.restorer = new TraceContextRestorer(this.tracing);
+    this.context = new RequestContextStore(this.tracing);
     this.clock =
       options.clock ?? new FixedClock(new Date('2026-01-01T00:00:00.000Z'));
     this.store =
@@ -88,6 +92,7 @@ export class ServerHarness {
       this.outcomes,
       new ClaimKeeper(this.store, this.clock, options.keeper ?? {}),
       new CompensationTombstones(this.store),
+      new TenantContext(this.context),
     );
     this.router = new InternalRouter(
       this.resolver,

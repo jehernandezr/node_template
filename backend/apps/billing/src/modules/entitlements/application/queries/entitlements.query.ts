@@ -35,7 +35,7 @@ export class EntitlementsQuery {
    * @throws BillingError `BILLING.SUBSCRIPTION.NOT_FOUND` if the tenant has no subscription.
    */
   async snapshot(tenantId: string): Promise<Entitlements> {
-    const entitlements = await this.subscriptions.entitlements(tenantId);
+    const entitlements = await this.subscriptions.entitlements();
     return {
       tenantId,
       status: entitlements.status,
@@ -57,7 +57,7 @@ export class EntitlementsQuery {
     metric: UsageMetric,
     requested = 1,
   ): Promise<QuotaCheck> {
-    const current = await this.subscriptions.current(tenantId);
+    const current = await this.subscriptions.current();
     const used = EntitlementsQuery.usedOf(
       await this.levelsOf(tenantId, current),
       metric,
@@ -80,7 +80,7 @@ export class EntitlementsQuery {
    * @throws BillingError `BILLING.SUBSCRIPTION.NOT_FOUND` if the tenant has no subscription.
    */
   async overview(tenantId: string): Promise<UsageOverview> {
-    const current = await this.subscriptions.current(tenantId);
+    const current = await this.subscriptions.current();
     const levels = await this.levelsOf(tenantId, current);
     return {
       items: current.plan.snapshot().quotas.map((quota) => ({

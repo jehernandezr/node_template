@@ -1,4 +1,3 @@
-import { ShardScopes } from '@platform/persistence';
 import { Injectable } from '@nestjs/common';
 import { Clock, IdGenerator, UseCase } from '@platform/kernel';
 import {
@@ -30,7 +29,6 @@ export class CreateSessionUseCase implements UseCase<
     private readonly users: UsersFacade,
     private readonly access: AccessFacade,
     private readonly tenants: TenantsFacade,
-    private readonly scopes: ShardScopes,
     private readonly ids: IdGenerator,
     private readonly clock: Clock,
     private readonly settings: IdentitySettings,
@@ -71,9 +69,7 @@ export class CreateSessionUseCase implements UseCase<
         ? {}
         : { userAgent: input.client.userAgent }),
     });
-    await this.scopes.inUserShard(input.user, () =>
-      this.sessions.insert(session),
-    );
+    await this.sessions.forUser(input.user).insert(session);
     await this.users.setLastTenant(input.user, tenantId);
     const access = await this.issuer.accessToken(session);
     return {

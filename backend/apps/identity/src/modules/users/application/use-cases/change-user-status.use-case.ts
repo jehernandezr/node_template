@@ -1,4 +1,3 @@
-import { ShardScopes } from '@platform/persistence';
 import { Injectable } from '@nestjs/common';
 import {
   IdentityErrorCode,
@@ -30,7 +29,6 @@ export class ChangeUserStatusUseCase {
     private readonly sessions: SessionsFacade,
     private readonly access: AccessFacade,
     private readonly state: AuthStateWriter,
-    private readonly scopes: ShardScopes,
     private readonly transactions: TransactionManager,
     private readonly bus: MessageBus,
     private readonly clock: Clock,
@@ -48,7 +46,7 @@ export class ChangeUserStatusUseCase {
     const now = this.clock.now();
     const result = await this.inTransaction(ref, async (user) => {
       if (user.suspend()) {
-        await this.users.update(user);
+        await this.users.forUser(ref).update(user);
         await this.bus.publish(
           UserSuspendedEvent,
           {
@@ -81,7 +79,7 @@ export class ChangeUserStatusUseCase {
     const now = this.clock.now();
     const result = await this.inTransaction(ref, async (user) => {
       if (user.reactivate()) {
-        await this.users.update(user);
+        await this.users.forUser(ref).update(user);
         await this.bus.publish(
           UserReactivatedEvent,
           { userId, reactivatedAt: now.toISOString() },
@@ -104,15 +102,13 @@ export class ChangeUserStatusUseCase {
       user: NonNullable<Awaited<ReturnType<UserRepository['find']>>>,
     ) => Promise<T>,
   ): Promise<T> {
-    return this.scopes.inUserShard(ref, () =>
-      this.transactions.runInTransaction(async () => {
-        const user = await this.users.find(ref.userId);
-        if (user === undefined) {
-          throw new IdentityError(IdentityErrorCode.UserNotFound);
-        }
-        return fn(user);
-      }),
-    );
+    return this.transactions.runInTransaction(async () => {
+      const user = await this.users.forUser(ref).find(ref.userId);
+      if (user === undefined) {
+        throw new IdentityError(IdentityErrorCode.UserNotFound);
+      }
+      return fn(user);
+    });
   }
 
   private seconds(now: Date): number {

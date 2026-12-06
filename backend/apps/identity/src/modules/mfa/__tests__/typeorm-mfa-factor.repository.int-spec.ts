@@ -5,14 +5,8 @@ import {
   SequentialIdGenerator,
 } from '@platform/kernel/test-utils';
 import { AuthMethodReference } from '@contracts/identity';
-import {
-  Redactor,
-  RequestContextStore,
-  Tracing,
-} from '@platform/observability';
-import { PersistenceFeature, ShardScopes } from '@platform/persistence';
+import { PersistenceFeature } from '@platform/persistence';
 import { ShardedTestDatabase } from '@platform/persistence/test-utils';
-import { ShardKey } from '@platform/sharding';
 import { PlacementBuilder } from '@platform/sharding/test-utils';
 import { IdentityEmailTemplate } from '../../../shared/enums/identity-email-template.enum.js';
 import { MfaRecoveryStatus, type MfaRecovery } from '../domain/mfa-recovery.js';
@@ -54,17 +48,11 @@ new ContainerRuntime(process.env).describeIfAvailable(
     });
     let repository: TypeOrmMfaFactorRepository;
 
-    const inUserShard = <T>(userId: string, fn: () => Promise<T>): Promise<T> =>
-      database.runAs(ShardedTestDatabase.TENANT_A, () =>
-        database.scope.run(
-          {
-            tenantId: ShardedTestDatabase.TENANT_A,
-            keyKind: ShardKey.User,
-            keyValue: userId,
-          },
-          fn,
-        ),
-      );
+    const forUser = (userId: string): TypeOrmMfaFactorRepository =>
+      repository.forUser({
+        userId,
+        homeTenantId: ShardedTestDatabase.TENANT_A,
+      });
 
     beforeAll(async () => {
       await database.start();
@@ -76,9 +64,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
           .build(),
       );
       repository = new TypeOrmMfaFactorRepository(
-        database.kitFor(
-          new PersistenceFeature({ key: ShardKey.User, entities }),
-        ),
+        database.kitFor(new PersistenceFeature({ entities })),
         new SequentialIdGenerator(),
       );
     });
@@ -89,18 +75,11 @@ new ContainerRuntime(process.env).describeIfAvailable(
 
     it('creates one recovery and sends one link when two starts of a user race, through the recovery lock', async () => {
       const harness = new MfaHarness();
-      const scopes = new ShardScopes(
-        database.scope,
-        new RequestContextStore(new Tracing(new Redactor())),
-      );
       const recovery = harness.recoveryOver(
         new GatedMfaFactorRepository(
-          database.kitFor(
-            new PersistenceFeature({ key: ShardKey.User, entities }),
-          ),
+          database.kitFor(new PersistenceFeature({ entities })),
           new SequentialIdGenerator(),
         ),
-        scopes,
         database.transactions,
       );
       const tokens = [
@@ -120,12 +99,9 @@ new ContainerRuntime(process.env).describeIfAvailable(
       ).toHaveLength(1);
       await expect(
         database.runAs(ShardedTestDatabase.TENANT_A, () =>
-          scopes.inUserShard(MfaHarness.USER, () =>
-            repository.countRecoveriesSince(
-              MfaHarness.USER.userId,
-              new Date(0),
-            ),
-          ),
+          repository
+            .forUser(MfaHarness.USER)
+            .countRecoveriesSince(MfaHarness.USER.userId, new Date(0)),
         ),
       ).resolves.toBe(1);
     });
@@ -133,19 +109,23 @@ new ContainerRuntime(process.env).describeIfAvailable(
     it('deletes a recovery so it neither blocks a new one nor counts toward the next wait', async () => {
       const userId = '0193f1c2-7c3a-7d2e-9a41-5b6c7d8e9b05';
       const discarded = recoveryOf(userId);
-      await inUserShard(userId, () => repository.insertRecovery(discarded));
+      await database.runAs(ShardedTestDatabase.TENANT_A, () =>
+        forUser(userId).insertRecovery(discarded),
+      );
 
-      await inUserShard(userId, () =>
-        repository.deleteRecovery(userId, discarded.id),
+      await database.runAs(ShardedTestDatabase.TENANT_A, () =>
+        forUser(userId).deleteRecovery(userId, discarded.id),
       );
 
       await expect(
-        inUserShard(userId, () =>
-          repository.countRecoveriesSince(userId, new Date(0)),
+        database.runAs(ShardedTestDatabase.TENANT_A, () =>
+          forUser(userId).countRecoveriesSince(userId, new Date(0)),
         ),
       ).resolves.toBe(0);
       await expect(
-        inUserShard(userId, () => repository.findPendingRecovery(userId)),
+        database.runAs(ShardedTestDatabase.TENANT_A, () =>
+          forUser(userId).findPendingRecovery(userId),
+        ),
       ).resolves.toBeUndefined();
     });
   },

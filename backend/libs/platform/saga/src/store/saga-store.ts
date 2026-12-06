@@ -13,6 +13,13 @@ export abstract class SagaStore {
   static readonly DEFAULT_PURGE_LIMIT = 500;
 
   /**
+   * A view of the store on one tenant's sagas, for reads outside that tenant's context.
+   * @param tenantId Tenant of the view.
+   * @returns The view.
+   */
+  abstract forTenant(tenantId: string): SagaStore;
+
+  /**
    * Inserts a new instance. @throws SagaError `DuplicateSaga` if the id or the idempotency key already exist.
    * @param instance New instance.
    */

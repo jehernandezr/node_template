@@ -3,7 +3,6 @@ import { APP_INTERCEPTOR } from '@nestjs/core';
 import { Clock, TransactionManager } from '@platform/kernel';
 import { MessageBus } from '@platform/messaging';
 import { LoggerPort, RequestContextStore } from '@platform/observability';
-import { ShardScope } from '@platform/persistence';
 import { BufferedUsageRecorder } from '../buffered-usage-recorder.js';
 import { InMemoryUsageCounterStore } from '../in-memory-usage-counter-store.js';
 import { UsageCounterStore } from '../usage-counter-store.js';
@@ -51,7 +50,6 @@ export class MeteringModule {
             windows: UsageWindowClock,
             bus: MessageBus,
             transactions: TransactionManager,
-            scope: ShardScope,
             context: RequestContextStore,
             logger: LoggerPort,
           ) =>
@@ -61,7 +59,6 @@ export class MeteringModule {
               windows,
               bus,
               transactions,
-              scope,
               context,
               logger,
             }),
@@ -70,7 +67,6 @@ export class MeteringModule {
             UsageWindowClock,
             MessageBus,
             TransactionManager,
-            ShardScope,
             RequestContextStore,
             LoggerPort,
           ],
