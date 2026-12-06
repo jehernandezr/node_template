@@ -43,7 +43,6 @@ export interface TypeOrmSagaStoreDeps {
 /** Log columns that a new attempt replaces in the upsert. */
 const STEP_OVERWRITE_COLUMNS: readonly string[] = [
   'call_id',
-  'operation_id',
   'status',
   'idempotency_key',
   'input',

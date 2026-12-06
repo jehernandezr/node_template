@@ -48,16 +48,13 @@ describe('SagaStepLogMapper', () => {
     expect(back.errorCode).toBe('PLATFORM.SAGA.UNCERTAIN_OUTCOME');
   });
 
-  it('writes the call id to both columns while the rename is migrating and reads call_id first', () => {
+  it('writes the call id only to call_id and reads it from there', () => {
     const entry = SagaInstanceBuilder.aStep(ID, 0);
 
     const row = mapper.toPersistence(entry);
-    row.previousCallId = 'stale';
 
-    expect(mapper.toPersistence(entry)).toMatchObject({
-      callId: entry.callId,
-      previousCallId: entry.callId,
-    });
+    expect(row.callId).toBe(entry.callId);
+    expect(row.previousCallId).toBeUndefined();
     expect(mapper.toDomain(row).callId).toBe(entry.callId);
   });
 });

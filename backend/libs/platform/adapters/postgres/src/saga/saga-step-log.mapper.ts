@@ -14,7 +14,6 @@ export class SagaStepLogMapper {
     row.stepIndex = entry.stepIndex;
     row.direction = entry.direction;
     row.callId = entry.callId;
-    row.previousCallId = entry.callId;
     row.status = entry.status;
     row.idempotencyKey = entry.idempotencyKey;
     row.input = entry.input === undefined ? null : entry.input;
@@ -35,7 +34,7 @@ export class SagaStepLogMapper {
     return {
       sagaId: entity.sagaId,
       stepIndex: entity.stepIndex,
-      callId: entity.callId ?? entity.previousCallId ?? '',
+      callId: entity.callId ?? '',
       direction: entity.direction as StepDirection,
       status: entity.status as StepStatus,
       idempotencyKey: entity.idempotencyKey,
