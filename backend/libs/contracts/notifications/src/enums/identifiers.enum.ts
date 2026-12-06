@@ -24,6 +24,7 @@ export enum NotificationsCall {
   SendMessage = 'notifications.messages.send.v1',
   NotifyUser = 'notifications.users.notify.v1',
   EraseUserData = 'notifications.user-data.erase.v1',
+  RestoreUserData = 'notifications.user-data.restore.v1',
   TenantMoveSync = 'notifications.tenant-move.sync.v1',
   TenantMoveFinalize = 'notifications.tenant-move.finalize.v1',
   TenantMoveAbort = 'notifications.tenant-move.abort.v1',

@@ -1,6 +1,7 @@
 import {
   EmailTemplate,
   EraseNotificationsUserDataCall,
+  RestoreNotificationsUserDataCall,
   NotificationChannel,
   NotificationFrameType,
   NotificationsErrorCode,
@@ -14,6 +15,7 @@ import { IdentityEvent, RevocationScope } from '@contracts/identity';
 import { ContainerRuntime } from '@platform/kernel/test-utils';
 import { DispatchOutcome, MessageDispatcher } from '@platform/messaging';
 import { EnvelopeBuilder, Eventually } from '@platform/messaging/test-utils';
+import { UserErasures } from '@platform/persistence';
 import { CallOutcomeKind } from '@platform/primitives';
 import {
   ProvisionedService,
@@ -33,6 +35,7 @@ import {
   EmailStatus,
 } from '../modules/email/domain/ports/email-ledger.js';
 import { PurgeReadNotificationsJob } from '../modules/inbox/handlers/purge-read-notifications.job.js';
+import { PurgeErasedUsersJob } from '../modules/privacy/handlers/purge-erased-users.job.js';
 import { NotificationsTestApp } from './utils/index.js';
 
 const ANA = {
@@ -380,22 +383,38 @@ new ContainerRuntime(process.env).describeIfAvailable(
       );
     });
 
-    it('erases every notification row of a user and repeats without error', async () => {
+    it('sends nothing to an erased user, notifies it again on restore and deletes its rows after the grace period', async () => {
+      const user = { userId: ANA.userId, homeTenantId: ANA.tenantId };
       await notify(ANA, 'F-0200');
 
       const first = await app
         .internal()
-        .invoke(EraseNotificationsUserDataCall, {
-          user: { userId: ANA.userId, homeTenantId: ANA.tenantId },
-        });
+        .invoke(EraseNotificationsUserDataCall, { user });
       const again = await app
         .internal()
-        .invoke(EraseNotificationsUserDataCall, {
-          user: { userId: ANA.userId, homeTenantId: ANA.tenantId },
-        });
+        .invoke(EraseNotificationsUserDataCall, { user });
+      await notify(ANA, 'F-0201');
 
-      expect(first).toMatchObject({ kind: CallOutcomeKind.Success });
-      expect(again).toMatchObject({ value: { affectedRows: 0 } });
+      expect(first).toMatchObject({
+        kind: CallOutcomeKind.Success,
+        value: { userId: ANA.userId },
+      });
+      expect(again).toEqual(first);
+      await expect(
+        rowsIn(
+          0,
+          `SELECT title FROM notifications WHERE user_id = '${ANA.userId}' AND body LIKE '%F-0201%'`,
+        ),
+      ).resolves.toEqual([]);
+
+      await expect(
+        app.internal().invoke(RestoreNotificationsUserDataCall, { user }),
+      ).resolves.toMatchObject({ value: { restored: true } });
+      await app
+        .get(UserErasures)
+        .mark(user, new Date('2020-01-01T00:00:00.000Z'));
+      await app.get(PurgeErasedUsersJob).run();
+
       await expect(
         rowsIn(
           0,
@@ -406,6 +425,12 @@ new ContainerRuntime(process.env).describeIfAvailable(
         rowsIn(
           0,
           `SELECT 1 FROM notification_deliveries WHERE user_id = '${ANA.userId}'`,
+        ),
+      ).resolves.toEqual([]);
+      await expect(
+        rowsIn(
+          0,
+          `SELECT 1 FROM user_erasures WHERE user_id = '${ANA.userId}'`,
         ),
       ).resolves.toEqual([]);
     });

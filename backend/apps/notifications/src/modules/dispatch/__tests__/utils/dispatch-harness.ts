@@ -1,3 +1,4 @@
+import { InMemoryUserErasures } from '@platform/persistence/test-utils';
 import { NotificationType, TemplateParameter } from '@contracts/notifications';
 import type { UserRef } from '@contracts/platform';
 import { FixedClock } from '@platform/kernel/test-utils';
@@ -75,6 +76,7 @@ export class DispatchHarness {
     this.push,
     this.clock,
   );
+  readonly erasures = new InMemoryUserErasures();
   readonly notifyUser = new NotifyUserUseCase(
     this.recipients,
     this.preferences,
@@ -85,6 +87,7 @@ export class DispatchHarness {
     this.bus,
     this.transactions,
     this.clock,
+    this.erasures,
   );
   readonly facade = new LocalDispatchFacade(
     this.notifyUser,

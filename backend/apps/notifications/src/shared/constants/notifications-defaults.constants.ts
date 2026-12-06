@@ -1,6 +1,7 @@
 /** notifications default values. */
 export const NotificationsDefaults = {
   inboxRetentionDays: 90,
+  erasureGraceDays: 7,
   pageSize: 20,
   /** Attempts of an email or push delivery before giving it up as lost. */
   maxDeliveryAttempts: 5,

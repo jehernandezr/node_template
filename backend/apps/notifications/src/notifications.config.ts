@@ -49,6 +49,10 @@ export const notificationsConfigSchema = serviceConfigSchema
     NOTIFICATIONS_INBOX_RETENTION_DAYS: envNumber({ min: 1 }).default(
       NotificationsDefaults.inboxRetentionDays,
     ),
+    /** Days an erased user stays restorable before the purge deletes its notifications, preferences and deliveries. */
+    NOTIFICATIONS_ERASURE_GRACE_DAYS: envNumber({ min: 1 }).default(
+      NotificationsDefaults.erasureGraceDays,
+    ),
   })
   .superRefine((config, ctx) => {
     EMAIL_SENDER.check(

@@ -17,3 +17,4 @@ export { FakeDataSourceFactory } from './fake-data-source-factory.js';
 export { FakeInstanceEndpointResolver } from './fake-instance-endpoint-resolver.js';
 export { RecordingLogger } from './recording-logger.js';
 export { FixedPersistenceContextProvider } from './fixed-persistence-context-provider.js';
+export { InMemoryUserErasures } from './in-memory-user-erasures.js';
