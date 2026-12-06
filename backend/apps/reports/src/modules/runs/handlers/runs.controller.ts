@@ -17,18 +17,18 @@ import {
 } from '@contracts/reports';
 import { ReportsResource } from '../../../shared/enums/reports-resource.enum.js';
 import { CreateRunUseCase } from '../application/use-cases/create-run.use-case.js';
-import { DownloadRunQuery } from '../application/queries/download-run.query.js';
-import { GetRunQuery } from '../application/queries/get-run.query.js';
-import { ListRunsQuery } from '../application/queries/list-runs.query.js';
+import { DownloadRunUseCase } from '../application/use-cases/download-run.use-case.js';
+import { GetRunUseCase } from '../application/use-cases/get-run.use-case.js';
+import { ListRunsUseCase } from '../application/use-cases/list-runs.use-case.js';
 
 /** HTTP routes of the report runs of the actor's tenant. */
 @Resource(ReportsResource.Runs)
 export class RunsController {
   constructor(
     private readonly createRun: CreateRunUseCase,
-    private readonly listRuns: ListRunsQuery,
-    private readonly getRun: GetRunQuery,
-    private readonly downloadRun: DownloadRunQuery,
+    private readonly listRuns: ListRunsUseCase,
+    private readonly getRun: GetRunUseCase,
+    private readonly downloadRun: DownloadRunUseCase,
   ) {}
 
   /**

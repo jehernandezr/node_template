@@ -11,7 +11,7 @@ import { CreateSessionInput } from '../domain/create-session-input.js';
 import { IssuedSession } from '../domain/issued-session.js';
 import { SessionRef } from '../domain/session-ref.js';
 import { CreateSessionUseCase } from './use-cases/create-session.use-case.js';
-import { FindSessionQuery } from './queries/find-session.query.js';
+import { FindSessionUseCase } from './use-cases/find-session.use-case.js';
 import { MarkMfaVerifiedUseCase } from './use-cases/mark-mfa-verified.use-case.js';
 import { RevocationReplay } from './revocation-replay.js';
 import { RevokeSessionsUseCase } from './use-cases/revoke-sessions.use-case.js';
@@ -24,7 +24,7 @@ export class LocalSessionsFacade extends SessionsFacade {
     private readonly create: CreateSessionUseCase,
     private readonly revoke: RevokeSessionsUseCase,
     private readonly mfa: MarkMfaVerifiedUseCase,
-    private readonly find: FindSessionQuery,
+    private readonly find: FindSessionUseCase,
     private readonly replay: RevocationReplay,
   ) {
     super();

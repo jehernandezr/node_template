@@ -7,12 +7,12 @@ import {
   type ListPushTargetsInput,
   type PushTargets,
 } from '@contracts/identity';
-import { ListPushTargetsQuery } from '../application/queries/list-push-targets.query.js';
+import { ListPushTargetsUseCase } from '../application/use-cases/list-push-targets.use-case.js';
 
 /** Internal operation notifications calls to find the push targets of a user. */
 @Injectable()
 export class DevicesInternalHandler {
-  constructor(private readonly pushTargets: ListPushTargetsQuery) {}
+  constructor(private readonly pushTargets: ListPushTargetsUseCase) {}
 
   /**
    * Internal operation that lists the push targets of a user.

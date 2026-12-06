@@ -1,0 +1,20 @@
+import { Injectable } from '@nestjs/common';
+import { Jwks } from '@contracts/identity';
+import { JwkCodec } from '@platform/auth';
+import { UseCase } from '@platform/kernel';
+import { SigningKeyProvider } from '../signing-key-provider.js';
+
+/** The JWKS with the active and verification public keys. */
+@Injectable()
+export class GetJwksUseCase implements UseCase<void, Jwks> {
+  constructor(private readonly keys: SigningKeyProvider) {}
+
+  async execute(): Promise<Jwks> {
+    return {
+      keys: this.keys
+        .ring()
+        .published()
+        .map((key) => ({ ...JwkCodec.toPublicJwk(key.publicKey, key.kid) })),
+    };
+  }
+}

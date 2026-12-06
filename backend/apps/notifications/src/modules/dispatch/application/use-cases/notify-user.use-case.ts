@@ -23,7 +23,7 @@ import {
 import type { Recipient } from '../../domain/recipient.js';
 import { RecipientDirectory } from '../../domain/ports/recipient-directory.js';
 import { ChannelDeliverer } from '../channel-deliverer.js';
-import type { NotifyCommand } from './notify.command.js';
+import type { NotifyInput } from './notify.input.js';
 
 /** What the transaction of a notification stored: its notification, or none when it was stored before. */
 interface StoredNotification {
@@ -56,69 +56,67 @@ export class NotifyUserUseCase {
 
   /**
    * Notifies the user and returns the channels it went out through; empty if the user no longer exists.
-   * @param command User, type, parameters and idempotency id.
+   * @param input User, type, parameters and idempotency id.
    * @returns The channels used.
    */
-  async notify(
-    command: NotifyCommand,
-  ): Promise<readonly NotificationChannel[]> {
+  async notify(input: NotifyInput): Promise<readonly NotificationChannel[]> {
     const previous = await this.deliveries
-      .forUser(command.user)
-      .ofNotification(command.notificationId);
+      .forUser(input.user)
+      .ofNotification(input.notificationId);
     if (previous.length > 0) {
       return previous.map((delivery) => delivery.channel);
     }
-    const recipient = await this.recipients.find(command.user.userId);
+    const recipient = await this.recipients.find(input.user.userId);
     if (recipient === undefined) {
       return [];
     }
     const now = this.clock.now();
     const channels = this.policy.channels({
-      type: command.type,
-      preferences: await this.preferences.get(command.user),
+      type: input.type,
+      preferences: await this.preferences.get(input.user),
       now,
-      online: await this.realtime.isOnline(command.user),
+      online: await this.realtime.isOnline(input.user),
     });
     const text = NotificationTexts.of(
-      command.type,
+      input.type,
       recipient.locale,
-      command.parameters,
+      input.parameters,
     );
     const pending = channels.map((channel) =>
-      this.deliveryOf(command, channel, text, recipient.locale, now),
+      this.deliveryOf(input, channel, text, recipient.locale, now),
     );
     const stored: StoredNotification = await this.transactions.runInTransaction(
       async () => {
         await this.deliveries
-          .forUser(command.user)
-          .lockNotification(command.notificationId);
+          .forUser(input.user)
+          .lockNotification(input.notificationId);
         const earlier = await this.deliveries
-          .forUser(command.user)
-          .ofNotification(command.notificationId);
+          .forUser(input.user)
+          .ofNotification(input.notificationId);
         if (earlier.length > 0) {
           return { channels: earlier.map((delivery) => delivery.channel) };
         }
-        const notification = await this.inbox.add(command.user, {
-          id: command.notificationId,
-          userId: command.user.userId,
-          type: command.type,
+        const notification = await this.inbox.add(input.user, {
+          id: input.notificationId,
+          userId: input.user.userId,
+          type: input.type,
           ...text,
           locale: recipient.locale,
           createdAt: now,
         });
         for (const delivery of pending) {
-          await this.deliveries.forUser(command.user).add(delivery);
+          await this.deliveries.forUser(input.user).add(delivery);
         }
         await this.bus.publish(
           NotificationCreatedEvent,
           {
-            notificationId: command.notificationId,
-            tenantId: command.tenantId,
-            type: command.type,
+            notificationId: input.notificationId,
+            tenantId: input.tenantId,
+            type: input.type,
             channels: [...channels],
             createdAt: now.toISOString(),
           },
-          { tenantId: command.tenantId },
+          { tenantId: input.tenantId },
         );
         return { channels, notification };
       },
@@ -128,10 +126,10 @@ export class NotifyUserUseCase {
       return stored.channels;
     }
     try {
-      await this.realtime.notification(command.user, notification);
+      await this.realtime.notification(input.user, notification);
       await this.realtime.unreadCount(
-        command.user,
-        await this.inbox.unreadCount(command.user),
+        input.user,
+        await this.inbox.unreadCount(input.user),
       );
     } finally {
       await this.sendOutOfApp(pending, recipient);
@@ -140,7 +138,7 @@ export class NotifyUserUseCase {
   }
 
   private deliveryOf(
-    command: NotifyCommand,
+    input: NotifyInput,
     channel: NotificationChannel,
     text: NotificationText,
     locale: string,
@@ -149,10 +147,10 @@ export class NotifyUserUseCase {
     return {
       ...text,
       locale,
-      id: DerivedIds.derive(command.notificationId, channel),
-      notificationId: command.notificationId,
-      userId: command.user.userId,
-      homeTenantId: command.user.homeTenantId,
+      id: DerivedIds.derive(input.notificationId, channel),
+      notificationId: input.notificationId,
+      userId: input.user.userId,
+      homeTenantId: input.user.homeTenantId,
       channel,
       status:
         channel === NotificationChannel.InApp

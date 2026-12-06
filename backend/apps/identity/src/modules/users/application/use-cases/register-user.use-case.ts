@@ -11,7 +11,7 @@ import {
   EmailProofPurpose,
   EmailProofStore,
 } from '../../domain/ports/email-proof-store.js';
-import type { SignUpCommand } from '../../domain/sign-up-command.js';
+import type { RegisterUserInput } from './register-user.input.js';
 import type { UserRef } from '../../../../shared/types/user-ref.type.js';
 import type { InvitationPreview } from '../../../invitations/index.js';
 import { UserReader } from '../user-reader.js';
@@ -26,7 +26,7 @@ import { UserRegistrar } from '../user-registrar.js';
  * the retry with the same invitation accepts it for that account instead of responding that the email already exists.
  */
 @Injectable()
-export class RegisterUserUseCase implements UseCase<SignUpCommand, void> {
+export class RegisterUserUseCase implements UseCase<RegisterUserInput, void> {
   constructor(
     private readonly registrar: UserRegistrar,
     private readonly reader: UserReader,
@@ -39,13 +39,13 @@ export class RegisterUserUseCase implements UseCase<SignUpCommand, void> {
     private readonly settings: IdentitySettings,
   ) {}
 
-  async execute(command: SignUpCommand): Promise<void> {
-    const email = normalizeEmail(command.email);
-    await this.passwords.assertAcceptable(command.password, email);
+  async execute(input: RegisterUserInput): Promise<void> {
+    const email = normalizeEmail(input.email);
+    await this.passwords.assertAcceptable(input.password, email);
     const invitation =
-      command.invitationToken === undefined
+      input.invitationToken === undefined
         ? undefined
-        : await this.invitations.preview(command.invitationToken);
+        : await this.invitations.preview(input.invitationToken);
     const invited = invitation !== undefined && invitation.email === email;
     if (invited) {
       await this.invitations.assertRoomForNewUser(invitation);
@@ -54,16 +54,13 @@ export class RegisterUserUseCase implements UseCase<SignUpCommand, void> {
       ? invitation.tenantId
       : this.settings.values.IDENTITY_DEFAULT_TENANT_ID;
     const ref = await this.registrar.register(
-      { ...command, email, homeTenantId },
+      { ...input, email, homeTenantId },
       invited ? this.clock.now() : undefined,
     );
     if (ref === undefined && invited) {
       const pending = await this.accountLeftByInvitation(email, invitation);
-      if (pending !== undefined && command.invitationToken !== undefined) {
-        await this.invitations.acceptForNewUser(
-          command.invitationToken,
-          pending,
-        );
+      if (pending !== undefined && input.invitationToken !== undefined) {
+        await this.invitations.acceptForNewUser(input.invitationToken, pending);
         return;
       }
     }
@@ -71,13 +68,13 @@ export class RegisterUserUseCase implements UseCase<SignUpCommand, void> {
       await this.mailer.send({
         template: IdentityEmailTemplate.EmailAlreadyRegistered,
         to: email,
-        locale: command.locale,
+        locale: input.locale,
         variables: {},
       });
       return;
     }
-    if (invited && command.invitationToken !== undefined) {
-      await this.invitations.acceptForNewUser(command.invitationToken, ref);
+    if (invited && input.invitationToken !== undefined) {
+      await this.invitations.acceptForNewUser(input.invitationToken, ref);
       return;
     }
     await this.access.addMember(homeTenantId, ref, []);
@@ -88,7 +85,7 @@ export class RegisterUserUseCase implements UseCase<SignUpCommand, void> {
     await this.mailer.send({
       template: IdentityEmailTemplate.EmailVerification,
       to: email,
-      locale: command.locale,
+      locale: input.locale,
       variables: { token },
     });
   }

@@ -10,12 +10,16 @@ import {
 import type { HandlerResult } from '@platform/internal-api';
 import { InternalHandler } from '@platform/internal-api/nest';
 import { CallOutcome } from '@platform/primitives';
-import { EntitlementsQuery } from '../application/queries/entitlements.query.js';
+import { CheckQuotaUseCase } from '../application/use-cases/check-quota.use-case.js';
+import { GetEntitlementsUseCase } from '../application/use-cases/get-entitlements.use-case.js';
 
 /** Entitlement and quota reads requested by identity and the services that enforce quotas. */
 @Injectable()
 export class EntitlementsInternalHandler {
-  constructor(private readonly queries: EntitlementsQuery) {}
+  constructor(
+    private readonly entitlements: GetEntitlementsUseCase,
+    private readonly quotas: CheckQuotaUseCase,
+  ) {}
 
   /**
    * Internal operation that returns the entitlements of a tenant.
@@ -27,7 +31,9 @@ export class EntitlementsInternalHandler {
     input: GetEntitlementsInput,
   ): Promise<HandlerResult<Entitlements>> {
     return {
-      outcome: CallOutcome.success(await this.queries.snapshot(input.tenantId)),
+      outcome: CallOutcome.success(
+        await this.entitlements.execute(input.tenantId),
+      ),
     };
   }
 
@@ -40,7 +46,11 @@ export class EntitlementsInternalHandler {
   async checkQuota(input: CheckQuotaInput): Promise<HandlerResult<QuotaCheck>> {
     return {
       outcome: CallOutcome.success(
-        await this.queries.check(input.tenantId, input.metric, input.requested),
+        await this.quotas.execute(
+          input.tenantId,
+          input.metric,
+          input.requested,
+        ),
       ),
     };
   }

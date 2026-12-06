@@ -1,8 +1,8 @@
 import { Module } from '@nestjs/common';
 import { PersistenceModule } from '@platform/persistence/nest';
 import { CreateSessionUseCase } from './application/use-cases/create-session.use-case.js';
-import { FindSessionQuery } from './application/queries/find-session.query.js';
-import { ListMySessionsQuery } from './application/queries/list-my-sessions.query.js';
+import { FindSessionUseCase } from './application/use-cases/find-session.use-case.js';
+import { ListMySessionsUseCase } from './application/use-cases/list-my-sessions.use-case.js';
 import { LocalSessionsFacade } from './application/local-sessions.facade.js';
 import { MarkMfaVerifiedUseCase } from './application/use-cases/mark-mfa-verified.use-case.js';
 import { RefreshSessionUseCase } from './application/use-cases/refresh-session.use-case.js';
@@ -46,8 +46,8 @@ import { SessionsTenantMoveManifest } from './adapters/persistence/sessions-tena
     CreateSessionUseCase,
     RefreshSessionUseCase,
     SignOutUseCase,
-    ListMySessionsQuery,
-    FindSessionQuery,
+    ListMySessionsUseCase,
+    FindSessionUseCase,
     RevokeSessionsUseCase,
     SwitchTenantUseCase,
     MarkMfaVerifiedUseCase,

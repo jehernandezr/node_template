@@ -14,14 +14,14 @@ import {
 } from '@platform/observability';
 import { CreateTaskUseCase } from '../../application/use-cases/create-task.use-case.js';
 import { DeleteTaskUseCase } from '../../application/use-cases/delete-task.use-case.js';
-import { GetTaskQuery } from '../../application/queries/get-task.query.js';
-import { ListTaskChangesQuery } from '../../application/queries/list-task-changes.query.js';
-import { ListTasksQuery } from '../../application/queries/list-tasks.query.js';
+import { GetTaskUseCase } from '../../application/use-cases/get-task.use-case.js';
+import { ListTaskChangesUseCase } from '../../application/use-cases/list-task-changes.use-case.js';
+import { ListTasksUseCase } from '../../application/use-cases/list-tasks.use-case.js';
 import { UpdateTaskUseCase } from '../../application/use-cases/update-task.use-case.js';
 import { TaskCursors } from '../../application/task-cursors.js';
-import type { CreateTaskCommand } from '../../application/use-cases/create-task.command.js';
-import type { DeleteTaskCommand } from '../../application/use-cases/delete-task.command.js';
-import type { UpdateTaskCommand } from '../../application/use-cases/update-task.command.js';
+import type { CreateTaskInput } from '../../application/use-cases/create-task.input.js';
+import type { DeleteTaskInput } from '../../application/use-cases/delete-task.input.js';
+import type { UpdateTaskInput } from '../../application/use-cases/update-task.input.js';
 import { InMemoryTaskRepository } from './in-memory-task.repository.js';
 import { InMemoryTaskSearch } from './in-memory-task-search.js';
 
@@ -76,32 +76,32 @@ export class TasksHarness {
     this.transactions,
     this.clock,
   );
-  private readonly getTask = new GetTaskQuery(this.tasks);
-  private readonly listTasks = new ListTasksQuery(
+  private readonly getTask = new GetTaskUseCase(this.tasks);
+  private readonly listTasks = new ListTasksUseCase(
     this.tasks,
     this.search,
     this.cursors,
   );
-  private readonly listChanges = new ListTaskChangesQuery(
+  private readonly listChanges = new ListTaskChangesUseCase(
     this.tasks,
     this.cursors,
   );
 
   /** Creates a task, in the command's tenant as the HTTP entry opens it. */
   readonly create = {
-    execute: (command: CreateTaskCommand) =>
+    execute: (command: CreateTaskInput) =>
       this.inTenant(command.tenantId, () => this.createTask.execute(command)),
   };
 
   /** Updates a task, in the command's tenant as the HTTP entry opens it. */
   readonly update = {
-    execute: (command: UpdateTaskCommand) =>
+    execute: (command: UpdateTaskInput) =>
       this.inTenant(command.tenantId, () => this.updateTask.execute(command)),
   };
 
   /** Deletes a task, in the command's tenant as the HTTP entry opens it. */
   readonly remove = {
-    execute: (command: DeleteTaskCommand) =>
+    execute: (command: DeleteTaskInput) =>
       this.inTenant(command.tenantId, () => this.deleteTask.execute(command)),
   };
 

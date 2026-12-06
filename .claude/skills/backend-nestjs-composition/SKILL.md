@@ -79,7 +79,7 @@ Catalog of each module (what it provides and its hooks) in `references/platform-
 - It contains no business rules. If a condition decides business behavior, it goes in the aggregate or in a domain service. <!-- id: backend-nestjs-composition.23 -->
 - A use case does not call another use case. If two share a step, it is an application service or an event. <!-- id: backend-nestjs-composition.24 -->
 - The command is an immutable data class in `application/`, separate from the HTTP DTO. The controller translates one into the other. <!-- id: backend-nestjs-composition.25 -->
-- Queries (reads) have their own `*Query` class and handler, and do not open a write transaction. <!-- id: backend-nestjs-composition.26 -->
+- A read is a use case like any other (`GetTaskUseCase`) and does not open a write transaction. <!-- id: backend-nestjs-composition.26 -->
 - The use case opens the transaction with `TransactionManager.runInTransaction`. Never the controller. <!-- id: backend-nestjs-composition.27 -->
 
 Example in `references/examples.md`, section "Use cases and commands".

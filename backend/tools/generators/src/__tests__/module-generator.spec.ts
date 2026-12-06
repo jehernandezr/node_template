@@ -21,7 +21,6 @@ describe('ModuleGenerator', () => {
           `${MODULE_ROOT}/stock-items.module.ts`,
           `${MODULE_ROOT}/domain/ports/.gitkeep`,
           `${MODULE_ROOT}/application/use-cases/.gitkeep`,
-          `${MODULE_ROOT}/application/queries/.gitkeep`,
           `${MODULE_ROOT}/application/stock-items.facade.ts`,
           `${MODULE_ROOT}/adapters/persistence/entities/.gitkeep`,
           `${MODULE_ROOT}/adapters/persistence/mappers/.gitkeep`,

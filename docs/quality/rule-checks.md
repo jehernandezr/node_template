@@ -10,7 +10,7 @@ Retired ids: none.
 
 The number of `review only` rows only falls. `rule-checks.test.mjs` fails when it differs from the ceiling below, so a row that becomes `review only` needs a check first, and a row that gets a check lowers the ceiling in the same change; `baselines.test.mjs` fails when the ceiling rises above the one of the fork point.
 
-Review-only ceiling: 500.
+Review-only ceiling: 499.
 
 Where the checks run:
 
@@ -71,7 +71,7 @@ Where the checks run:
 | `backend-code.6`  | Exported functions only where `check-structure.mjs` allows them (see `backend-structure`).                                                               | `check-structure.mjs` (exported functions)                                                                                            |
 | `backend-code.7`  | Time and ids are injected (`Clock`, `IdGenerator`). Never `Date.now()`, `new Date()` or `randomUUID()` in …                                              | review only                                                                                                                           |
 | `backend-code.8`  | `domain/`: aggregates, value objects, events, errors and ports. Depends only on `@platform/kernel`.                                                      | lint `no-restricted-imports` (domain); `check-structure.mjs`                                                                          |
-| `backend-code.9`  | `application/`: `use-cases/` (one use case per class with `execute`, its command next to it), `queries/`, `sagas/<saga>/`, and …                         | review only                                                                                                                           |
+| `backend-code.9`  | `application/`: `use-cases/` (one use case per class with `execute`, reads included, its `*.input.ts` next to it), …                                     | `check-structure.mjs`                                                                                                                 |
 | `backend-code.10` | `adapters/`: the implementations of the ports (TypeORM repositories with their entities, migrations and mappers, HTTP clients, …                         | review only                                                                                                                           |
 | `backend-code.11` | `handlers/`: who calls the module, one file each with no sub-folders: `*.controller.ts`, `*.internal.ts`, …                                              | `check-structure.mjs`                                                                                                                 |
 | `backend-code.12` | A module does not import another module's internals: it uses its facade or its …                                                                         | lint `@nx/enforce-module-boundaries`                                                                                                  |
@@ -223,7 +223,7 @@ Where the checks run:
 | `backend-nestjs-composition.23` | It contains no business rules. If a condition decides business behavior, it goes in …                                                      | review only                      |
 | `backend-nestjs-composition.24` | A use case does not call another use case. If two share a step, …                                                                          | review only                      |
 | `backend-nestjs-composition.25` | The command is an immutable data class in `application/`, separate from the HTTP DTO. …                                                    | review only                      |
-| `backend-nestjs-composition.26` | Queries (reads) have their own `*Query` class and handler, and do not open a …                                                             | review only                      |
+| `backend-nestjs-composition.26` | A read is a use case like any other (`GetTaskUseCase`) and does not open a …                                                               | review only                      |
 | `backend-nestjs-composition.27` | The use case opens the transaction with `TransactionManager.runInTransaction`. Never the controller.                                       | review only                      |
 | `backend-nestjs-composition.28` | Thin: they validate input with the contract zod schema, build the command, call the …                                                      | review only                      |
 | `backend-nestjs-composition.29` | Validation uses a platform `ZodValidationPipe` with the schema from `@contracts/<service>`. The schema is not …                            | review only                      |

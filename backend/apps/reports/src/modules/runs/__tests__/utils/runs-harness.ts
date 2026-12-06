@@ -16,9 +16,9 @@ import { FailureClassifier } from '@platform/primitives';
 import { ReportsSettings } from '../../../../reports.settings.js';
 import { CreateRunUseCase } from '../../application/use-cases/create-run.use-case.js';
 import { ExecuteRunUseCase } from '../../application/use-cases/execute-run.use-case.js';
-import { DownloadRunQuery } from '../../application/queries/download-run.query.js';
-import { GetRunQuery } from '../../application/queries/get-run.query.js';
-import { ListRunsQuery } from '../../application/queries/list-runs.query.js';
+import { DownloadRunUseCase } from '../../application/use-cases/download-run.use-case.js';
+import { GetRunUseCase } from '../../application/use-cases/get-run.use-case.js';
+import { ListRunsUseCase } from '../../application/use-cases/list-runs.use-case.js';
 import { ReportEntitlements } from '../../domain/ports/report-entitlements.js';
 import { FixedDefinitions } from './fixed-definitions.js';
 import { InMemoryResults } from './in-memory-results.js';
@@ -79,18 +79,18 @@ export class RunsHarness {
   }
 
   /** The query that lists the tenant's runs. */
-  listRuns(): ListRunsQuery {
-    return new ListRunsQuery(this.runs, new IdCursor(new CursorCodec()));
+  listRuns(): ListRunsUseCase {
+    return new ListRunsUseCase(this.runs, new IdCursor(new CursorCodec()));
   }
 
   /** The query that reads one run. */
-  getRun(): GetRunQuery {
-    return new GetRunQuery(this.runs, this.results);
+  getRun(): GetRunUseCase {
+    return new GetRunUseCase(this.runs, this.results);
   }
 
   /** The query that reads the file of a ready run. */
-  downloadRun(): DownloadRunQuery {
-    return new DownloadRunQuery(this.runs, this.results, this.clock);
+  downloadRun(): DownloadRunUseCase {
+    return new DownloadRunUseCase(this.runs, this.results, this.clock);
   }
 
   /** The use case that computes a queued run. */

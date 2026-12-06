@@ -32,8 +32,7 @@ apps/<service>/src/
 modules/<module>/
   domain/            the model, its errors, and ports/ with what the module needs from outside
   application/
-    use-cases/       a use case per file, its command next to it
-    queries/         a query per file
+    use-cases/       a use case per file, reads included, its *.input.ts next to it
     sagas/<saga>/    a saga definition and its participants
                      classes several use cases share (cursors, views, event publishers) sit at the root
   adapters/          the classes that implement a port, by technology: persistence/, search/, ...
@@ -44,7 +43,7 @@ modules/<module>/
   index.ts           only when another module needs it: exports its facade and nothing else
 ```
 
-- An adapter is the implementation of a port. A handler is not an adapter: it does not implement a port, it calls a use case or a query.
+- An adapter is the implementation of a port. A handler is not an adapter: it does not implement a port, it calls a use case.
 - A handler decides nothing. A job that holds logic moves the logic into a use case.
 - `handlers/` has no sub-folders, only `__tests__/`; `check-structure.mjs` rejects a sub-folder and a file without a handler suffix.
 - A module that only receives calls for the data of another module is a handler of that module, not a module.

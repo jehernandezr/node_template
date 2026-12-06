@@ -5,7 +5,7 @@ import { MessageBus } from '@platform/messaging';
 import { TaskRepository } from '../../domain/ports/task.repository.js';
 import { TaskSearch } from '../../domain/ports/task-search.js';
 import { TasksError } from '../../domain/tasks.error.js';
-import type { UpdateTaskCommand } from './update-task.command.js';
+import type { UpdateTaskInput } from './update-task.input.js';
 import { TaskEvents } from '../task-events.js';
 import { TaskViews } from '../task-views.js';
 
@@ -25,30 +25,30 @@ export class UpdateTaskUseCase {
 
   /**
    * Applies the requested changes to a task and publishes `TaskUpdated` when a field changed.
-   * @param command Tenant, actor, task id, expected version and changes.
+   * @param input Tenant, actor, task id, expected version and changes.
    * @returns The task after the change.
    * @throws TasksError `TASKS.TASK.NOT_FOUND` or `TASKS.TASK.VERSION_CONFLICT`.
    */
-  execute(command: UpdateTaskCommand): Promise<TaskView> {
+  execute(input: UpdateTaskInput): Promise<TaskView> {
     return this.transactions.runInTransaction(async () => {
-      const task = await this.tasks.find(command.taskId);
+      const task = await this.tasks.find(input.taskId);
       if (task === undefined) {
         throw TasksError.notFound();
       }
       const change = task.change(
-        command.changes,
-        command.expectedVersion,
+        input.changes,
+        input.expectedVersion,
         this.clock.now(),
       );
       if (change === undefined) {
         return TaskViews.of(task);
       }
-      const saved = await this.tasks.update(task, command.actor);
+      const saved = await this.tasks.update(task, input.actor);
       await this.search.index(saved);
       await this.bus.publish(
         TaskUpdatedEvent,
-        TaskEvents.updated(command.tenantId, saved, change, command.actor),
-        { tenantId: command.tenantId, groupId: saved.id },
+        TaskEvents.updated(input.tenantId, saved, change, input.actor),
+        { tenantId: input.tenantId, groupId: saved.id },
       );
       return TaskViews.of(saved);
     });

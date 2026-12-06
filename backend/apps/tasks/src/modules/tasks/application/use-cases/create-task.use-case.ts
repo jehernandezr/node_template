@@ -5,7 +5,7 @@ import { MessageBus } from '@platform/messaging';
 import { TaskRepository } from '../../domain/ports/task.repository.js';
 import { TaskSearch } from '../../domain/ports/task-search.js';
 import { Task } from '../../domain/task.js';
-import type { CreateTaskCommand } from './create-task.command.js';
+import type { CreateTaskInput } from './create-task.input.js';
 import { TaskEvents } from '../task-events.js';
 import { TaskViews } from '../task-views.js';
 
@@ -23,25 +23,25 @@ export class CreateTaskUseCase {
 
   /**
    * Creates a task in the actor's tenant, indexes it and publishes `TaskCreated`.
-   * @param command Tenant, author and task fields.
+   * @param input Tenant, author and task fields.
    * @returns The created task.
    */
-  execute(command: CreateTaskCommand): Promise<TaskView> {
+  execute(input: CreateTaskInput): Promise<TaskView> {
     return this.transactions.runInTransaction(async () => {
       const task = await this.tasks.insert(
         Task.create({
           id: this.ids.next().toString(),
-          title: command.title,
-          description: command.description ?? '',
-          createdBy: command.actor,
+          title: input.title,
+          description: input.description ?? '',
+          createdBy: input.actor,
           now: this.clock.now(),
         }),
       );
       await this.search.index(task);
       await this.bus.publish(
         TaskCreatedEvent,
-        TaskEvents.created(command.tenantId, task),
-        { tenantId: command.tenantId, groupId: task.id },
+        TaskEvents.created(input.tenantId, task),
+        { tenantId: input.tenantId, groupId: task.id },
       );
       return TaskViews.of(task);
     });

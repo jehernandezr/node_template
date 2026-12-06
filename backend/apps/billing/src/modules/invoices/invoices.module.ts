@@ -3,7 +3,7 @@ import { PersistenceModule } from '@platform/persistence/nest';
 import { CollectInvoiceUseCase } from './application/use-cases/collect-invoice.use-case.js';
 import { CloseInvoicePeriodsJob } from './handlers/close-invoice-periods.job.js';
 import { CloseInvoicePeriodsUseCase } from './application/use-cases/close-invoice-periods.use-case.js';
-import { InvoicesQuery } from './application/queries/invoices.query.js';
+import { LocalInvoicesFacade } from './application/local-invoices.facade.js';
 import { InvoicesFacade } from './application/invoices.facade.js';
 import { IssueInvoiceUseCase } from './application/use-cases/issue-invoice.use-case.js';
 import { RecordPaymentNoticeUseCase } from './application/use-cases/record-payment-notice.use-case.js';
@@ -48,8 +48,8 @@ import { InvoicesTenantMoveManifest } from './adapters/persistence/invoices-tena
     CollectInvoiceUseCase,
     CloseInvoicePeriodsUseCase,
     CloseInvoicePeriodsJob,
-    InvoicesQuery,
-    { provide: InvoicesFacade, useExisting: InvoicesQuery },
+    LocalInvoicesFacade,
+    { provide: InvoicesFacade, useExisting: LocalInvoicesFacade },
     InvoicesInternalHandler,
   ],
   exports: [InvoicesFacade],

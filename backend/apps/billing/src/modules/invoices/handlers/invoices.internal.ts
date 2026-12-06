@@ -12,7 +12,7 @@ import {
 import type { HandlerResult } from '@platform/internal-api';
 import { InternalHandler } from '@platform/internal-api/nest';
 import { CallOutcome } from '@platform/primitives';
-import { InvoicesQuery } from '../application/queries/invoices.query.js';
+import { LocalInvoicesFacade } from '../application/local-invoices.facade.js';
 import { RecordPaymentNoticeUseCase } from '../application/use-cases/record-payment-notice.use-case.js';
 import type { InvoiceState } from '../domain/invoice.js';
 
@@ -24,7 +24,7 @@ import type { InvoiceState } from '../domain/invoice.js';
 export class InvoicesInternalHandler {
   constructor(
     private readonly notices: RecordPaymentNoticeUseCase,
-    private readonly queries: InvoicesQuery,
+    private readonly invoices: LocalInvoicesFacade,
   ) {}
 
   /**
@@ -37,7 +37,7 @@ export class InvoicesInternalHandler {
     input: ListInvoiceChangesInput,
   ): Promise<HandlerResult<InvoiceChangePage>> {
     return {
-      outcome: CallOutcome.success(await this.queries.changes(input)),
+      outcome: CallOutcome.success(await this.invoices.changes(input)),
     };
   }
 
