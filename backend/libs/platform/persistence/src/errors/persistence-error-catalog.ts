@@ -50,5 +50,10 @@ export const persistenceErrorCatalog = defineErrorCatalog(
       true,
       'The process is shutting down and already closed its shard connections; another process can serve.',
     ),
+    [PersistenceErrorCode.ShardsUnavailable]: ErrorSpecs.internal(
+      503,
+      true,
+      'A maintenance pass that must reach every shard could not reach some of them.',
+    ),
   },
 );

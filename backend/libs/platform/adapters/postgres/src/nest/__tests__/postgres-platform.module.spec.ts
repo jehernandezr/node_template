@@ -6,6 +6,8 @@ import { LoggerPort, MetricsPort } from '@platform/observability';
 import { InMemoryMetrics } from '@platform/observability/test-utils';
 import {
   AcrossShards,
+  TenantMaintenanceSession,
+  TenantWriteFence,
   CatalogDataSource,
   EntityManagerProvider,
   PersistenceContextProvider,
@@ -55,6 +57,10 @@ describe('PostgresPlatformModule', () => {
         },
         { provide: AcrossShards, useValue: acrossShards },
         {
+          provide: TenantMaintenanceSession,
+          useValue: new TenantMaintenanceSession(new TenantWriteFence()),
+        },
+        {
           provide: PersistenceContextProvider,
           useValue: new FixedPersistenceContextProvider(),
         },
@@ -68,6 +74,7 @@ describe('PostgresPlatformModule', () => {
         EntityManagerProvider,
         TypeOrmTransactionManager,
         AcrossShards,
+        TenantMaintenanceSession,
         PersistenceContextProvider,
         CatalogDataSource,
         Clock,
