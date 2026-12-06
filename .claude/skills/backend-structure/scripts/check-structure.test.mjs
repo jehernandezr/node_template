@@ -150,6 +150,20 @@ describe('check-structure.mjs', () => {
 
       assert.equal(repo.check().status, 0);
     });
+
+    it('rejects an integration suite in backend/e2e', () => {
+      repo.write(
+        'backend/e2e/platform-flow/src/__tests__/onboarding.int-spec.ts',
+      );
+
+      const { status, output } = repo.check();
+
+      assert.equal(status, 1);
+      assert.match(
+        output,
+        /onboarding\.int-spec\.ts: backend\/e2e\/ holds complete flows only/,
+      );
+    });
   });
 
   describe('options files', () => {

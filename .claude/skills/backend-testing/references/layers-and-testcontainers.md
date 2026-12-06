@@ -154,4 +154,4 @@ describe('OrderRepository', () => {
 
 ## E2E
 
-A few critical flows (sign-up, login, a saga flow) against the packaged app in `backend/dist/<app>` and docker-compose. Each flow creates its own tenant. They do not duplicate what component tests already cover.
+One complete business flow of many steps, start to finish, across every service it touches. `backend/e2e/platform-flow` runs the five services in one process on Testcontainers and walks a tenant from onboarding to its move; `backend/e2e/deploy-smoke` drives the deployed stack, or the service images on compose, only through the public API, from sign-up onwards. Each run creates its own tenant or account. A part of a flow, even across two services, is integration (`*.int-spec.ts`), not end to end.

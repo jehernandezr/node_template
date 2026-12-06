@@ -15,7 +15,7 @@ Test by layer, at the lowest cost that gives confidence. The pattern is a honeyc
 - `src/<folder>/__tests__/<file>.spec.ts` for unit tests and `<file>.int-spec.ts` for integration. See `backend-structure`. <!-- id: backend-testing.1 -->
 - Contract of a port: the shared test `run<Port>Contract(factory)` lives in `src/__tests__/utils/`, is exposed through `@platform/<lib>/test-utils` and is called, from their own `.spec.ts` or `.int-spec.ts`, by the in-memory double and the real adapter. zod schema tests are plain `.spec.ts` files. <!-- id: backend-testing.2 -->
 - Integration tests end in `.int-spec.ts`. A `*.integration.spec.ts` file would run as a unit test, and `check-structure.mjs` and the lint reject it. <!-- id: backend-testing.3 -->
-- A whole app over HTTP, with real PostgreSQL and Valkey: `backend/apps/<app>/src/__tests__/<flow>.int-spec.ts`. That is integration. The only end-to-end suite is the flow across services in `backend/e2e/platform-flow`. <!-- id: backend-testing.4 -->
+- A suite is named by how much of a flow it covers. End to end walks one complete business flow of many steps, start to finish, across every service it touches: `backend/e2e/platform-flow` (the services in one process) and `backend/e2e/deploy-smoke` (the deployed stack through its public API). Integration covers a part of a flow: one app over HTTP with real PostgreSQL and Valkey and the other services as stubs, in `backend/apps/<app>/src/__tests__/<flow>.int-spec.ts`, or a sub-process across two services. <!-- id: backend-testing.4 -->
 - Shared utilities in `__tests__/utils/` (of the folder or, if several use them, of `src/__tests__/utils/`). They are exposed to other libraries with the `@platform/<lib>/test-utils` alias. Never a separate `testing/` folder. A port's doubles are not exported from the public `index.ts`: they are exposed only through `@platform/<lib>/test-utils`. <!-- id: backend-testing.5 -->
 
 ## Tests are code too
@@ -37,7 +37,7 @@ The rules of `backend-code` apply to tests and their utilities:
 - Contract: what it tests: the zod schema accepts valid input and rejects invalid input; producer and consumer match; with: Jest <!-- id: backend-testing.15 -->
 - Component: what it tests: a full NestJS module over HTTP; with: `@nestjs/testing` and supertest, real database; doubles: only external services <!-- id: backend-testing.16 -->
 - Service: what it tests: a whole service over HTTP, its internal API and its consumers; with: the service's test app, which composes `ServiceTestApp` from `@platform/service/test-utils` (databases, identity stub, peer stubs, migrations, tenant placement); doubles: only the other services <!-- id: backend-testing.17 -->
-- E2E: what it tests: a few critical flows with the packaged app; with: docker-compose <!-- id: backend-testing.18 -->
+- E2E: what it tests: one complete business flow of many steps, start to finish, across the services it touches; with: the services in one process (`platform-flow`) or the deployed stack through its public API (`deploy-smoke`) <!-- id: backend-testing.18 -->
 
 Details and recipes in `references/layers-and-testcontainers.md`.
 
