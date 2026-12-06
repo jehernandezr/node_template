@@ -40,6 +40,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
       erasures = new TypeOrmUserErasures(
         platform.db.acrossShards,
         new TenantMaintenanceSession(new TenantWriteFence()),
+        platform.db.provider,
       );
     });
 
@@ -61,6 +62,11 @@ new ContainerRuntime(process.env).describeIfAvailable(
       await expect(marksIn(PlatformTestDatabase.SHARD_B)).resolves.toEqual([
         ANA.userId,
       ]);
+    });
+
+    it('tells whether a user is marked, in the shard of its home tenant', async () => {
+      await expect(erasures.isErased(ANA)).resolves.toBe(true);
+      await expect(erasures.isErased(BETO)).resolves.toBe(false);
     });
 
     it('tells which users of a read are marked, in the shard of that read', async () => {

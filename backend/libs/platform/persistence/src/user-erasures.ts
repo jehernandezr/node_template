@@ -25,6 +25,13 @@ export abstract class UserErasures {
   abstract unmark(userId: string): Promise<boolean>;
 
   /**
+   * Whether the user is marked, read in the shard of its home tenant.
+   * @param user User to check.
+   * @returns `true` while the user is hidden.
+   */
+  abstract isErased(user: UserRef): Promise<boolean>;
+
+  /**
    * The users among `userIds` that are marked, read in the shard of `manager`.
    * @param manager Manager of the current read or transaction.
    * @param userIds Users to check.

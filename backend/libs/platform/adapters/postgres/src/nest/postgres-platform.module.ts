@@ -92,8 +92,9 @@ export class PostgresPlatformModule extends PostgresPlatformModuleClass {
         useFactory: (
           shards: AcrossShards,
           maintenance: TenantMaintenanceSession,
-        ) => new TypeOrmUserErasures(shards, maintenance),
-        inject: [AcrossShards, TenantMaintenanceSession],
+          managers: EntityManagerProvider,
+        ) => new TypeOrmUserErasures(shards, maintenance, managers),
+        inject: [AcrossShards, TenantMaintenanceSession, EntityManagerProvider],
       },
       {
         provide: PlatformEntityManagers,

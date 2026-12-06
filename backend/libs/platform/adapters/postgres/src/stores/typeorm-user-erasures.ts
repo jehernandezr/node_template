@@ -1,6 +1,9 @@
 import type { UserRef } from '@contracts/platform';
 import {
   AcrossShards,
+  EntityManagerProvider,
+  ManagerIntent,
+  ShardTargets,
   TenantMaintenanceSession,
   UserErasures,
 } from '@platform/persistence';
@@ -15,8 +18,17 @@ export class TypeOrmUserErasures extends UserErasures {
   constructor(
     private readonly shards: AcrossShards,
     private readonly maintenance: TenantMaintenanceSession,
+    private readonly managers: EntityManagerProvider,
   ) {
     super();
+  }
+
+  override async isErased(user: UserRef): Promise<boolean> {
+    return this.managers.run(
+      { target: ShardTargets.user(user), intent: ManagerIntent.Read },
+      async (manager) =>
+        (await manager.countBy(UserErasureEntity, { userId: user.userId })) > 0,
+    );
   }
 
   override async mark(user: UserRef, at: Date): Promise<Date> {
