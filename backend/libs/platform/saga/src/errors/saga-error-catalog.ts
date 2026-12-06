@@ -91,4 +91,9 @@ export const sagaErrorCatalog = defineErrorCatalog(SagaErrorCode, {
     false,
     'The saga exceeded its maximum deadline.',
   ),
+  [SagaErrorCode.RetriesExhausted]: ErrorSpecs.internal(
+    503,
+    false,
+    'A step before the pivot kept failing past its retry limits, so the saga was undone.',
+  ),
 });

@@ -369,12 +369,12 @@ export class SagaInstance {
     detail: string | null,
     now: Date,
     policy: SuspendPolicy,
+    notAfter: Date | null = null,
   ): SagaInstance {
     const attempts = this.data.attempts + 1;
     const since = this.data.suspendedSince ?? now;
-    const exhausted =
-      attempts > policy.maxSuspendAttempts ||
-      now.getTime() - since.getTime() >= policy.maxSuspendAgeMs;
+    const exhausted = this.suspensionExhausted(now, policy);
+    const retryAt = now.getTime() + policy.backoff(attempts);
     return this.next(
       {
         status: exhausted
@@ -384,11 +384,30 @@ export class SagaInstance {
         suspendedSince: since,
         nextAttemptAt: exhausted
           ? null
-          : new Date(now.getTime() + policy.backoff(attempts)),
+          : new Date(
+              notAfter === null
+                ? retryAt
+                : Math.min(retryAt, notAfter.getTime()),
+            ),
         lastErrorCode: code,
         lastErrorDetail: detail,
       },
       now,
+    );
+  }
+
+  /**
+   * Whether one more suspension would pass the limits of `policy`: its number of attempts or the age of the
+   * suspension that is running.
+   * @param now Current instant.
+   * @param policy Suspend policy.
+   * @returns `true` when the next suspension gives up.
+   */
+  suspensionExhausted(now: Date, policy: SuspendPolicy): boolean {
+    const since = this.data.suspendedSince ?? now;
+    return (
+      this.data.attempts + 1 > policy.maxSuspendAttempts ||
+      now.getTime() - since.getTime() >= policy.maxSuspendAgeMs
     );
   }
 
