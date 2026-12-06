@@ -2,12 +2,12 @@ import { Injectable } from '@nestjs/common';
 import { TaskUpdatedEvent, type Task as TaskView } from '@contracts/tasks';
 import { Clock, TransactionManager } from '@platform/kernel';
 import { MessageBus } from '@platform/messaging';
-import { TaskRepository } from '../ports/task.repository.js';
-import { TaskSearch } from '../ports/task-search.js';
-import { TasksError } from '../domain/tasks.error.js';
-import type { UpdateTaskInput } from './update-task.input.js';
-import { TaskEvents } from './task-events.js';
-import { TaskViews } from './task-views.js';
+import { TaskRepository } from '../ports/task.repository.ts';
+import { TaskSearch } from '../ports/task-search.ts';
+import { TasksError } from '../domain/tasks.error.ts';
+import type { UpdateTaskInput } from './update-task.input.ts';
+import { TaskEvents } from './task-events.ts';
+import { TaskViews } from './task-views.ts';
 
 /**
  * Changes a task. A request that changes no value returns the task as is, with no new version or

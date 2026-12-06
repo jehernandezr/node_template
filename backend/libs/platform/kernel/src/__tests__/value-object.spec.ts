@@ -1,4 +1,4 @@
-import { ValueObject } from '../value-object.js';
+import { ValueObject } from '../value-object.ts';
 
 class Money extends ValueObject<{
   amount: number;

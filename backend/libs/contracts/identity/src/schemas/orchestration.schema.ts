@@ -7,10 +7,10 @@ import {
   TimestampSchema,
   UserRefSchema,
 } from '@contracts/platform';
-import { IdentityLimits } from '../constants/identity.constants.js';
-import { Permission } from '../enums/access.enum.js';
-import { ClientPlatform } from '../enums/auth.enum.js';
-import { IdentitySaga, IdentitySagaStatus } from '../enums/identifiers.enum.js';
+import { IdentityLimits } from '../constants/identity.constants.ts';
+import { Permission } from '../enums/access.enum.ts';
+import { ClientPlatform } from '../enums/auth.enum.ts';
+import { IdentitySaga, IdentitySagaStatus } from '../enums/identifiers.enum.ts';
 import type {
   AccountDeletionStarted,
   EraseUserInput,
@@ -26,7 +26,7 @@ import type {
   TenantCreation,
   UserErasedPayload,
   UserRefPage,
-} from '../types/orchestration.type.js';
+} from '../types/orchestration.type.ts';
 
 export const IdentitySagaSchema = z
   .enum(IdentitySaga)

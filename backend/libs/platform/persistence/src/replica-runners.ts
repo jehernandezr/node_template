@@ -3,7 +3,7 @@ import type { LoggerPort, MetricsPort } from '@platform/observability';
 import {
   PersistenceMetric,
   PersistenceMetricAttribute,
-} from './persistence-metric.enum.js';
+} from './persistence-metric.enum.ts';
 
 /**
  * Opens the runner of a read outside a transaction on a replica, or on the primary when the replica refuses the

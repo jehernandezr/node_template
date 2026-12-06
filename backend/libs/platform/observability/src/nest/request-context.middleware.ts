@@ -1,11 +1,11 @@
 import { Injectable, type NestMiddleware } from '@nestjs/common';
-import { RequestContextStore } from '../context/request-context-store.js';
-import { DebugSampler } from '../logging/debug-sampler.js';
-import { TraceContextCodec } from '../propagation/trace-context-codec.js';
+import { RequestContextStore } from '../context/request-context-store.ts';
+import { DebugSampler } from '../logging/debug-sampler.ts';
+import { TraceContextCodec } from '../propagation/trace-context-codec.ts';
 import type {
   RequestContextHttpRequest,
   RequestContextHttpResponse,
-} from './request-context.http.js';
+} from './request-context.http.ts';
 
 /**
  * Opens the `RequestContext` of each HTTP request: its own UUIDv7 `traceId` (or the

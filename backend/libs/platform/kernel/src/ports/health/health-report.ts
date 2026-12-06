@@ -1,4 +1,4 @@
-import type { HealthState } from './health-state.enum.js';
+import type { HealthState } from './health-state.enum.ts';
 
 export interface HealthReport {
   readonly state: HealthState;

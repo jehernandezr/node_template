@@ -7,9 +7,9 @@ import {
   serviceConfigSchema,
 } from '@platform/config';
 import { internalHttpConfigSchema } from '@platform/service';
-import { NotificationsDefaults } from './shared/constants/notifications-defaults.constants.js';
-import { EmailSenderKind } from './shared/enums/email-sender-kind.enum.js';
-import { PushSenderKind } from './shared/enums/push-sender-kind.enum.js';
+import { NotificationsDefaults } from './shared/constants/notifications-defaults.constants.ts';
+import { EmailSenderKind } from './shared/enums/email-sender-kind.enum.ts';
+import { PushSenderKind } from './shared/enums/push-sender-kind.enum.ts';
 
 /** Outside `local`, email goes out through SES only: `smtp` neither authenticates nor encrypts (ADR 0046). */
 const EMAIL_SENDER = new EnvironmentAllowance<EmailSenderKind>(

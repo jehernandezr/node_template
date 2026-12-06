@@ -1,5 +1,5 @@
 import type { Provider } from '@nestjs/common';
-import type { PlatformRuntimeOptions } from './platform-runtime-options.js';
+import type { PlatformRuntimeOptions } from './platform-runtime-options.ts';
 
 /** Options of `ServiceHostModule.forService`. */
 export interface ServiceHostOptions extends PlatformRuntimeOptions {

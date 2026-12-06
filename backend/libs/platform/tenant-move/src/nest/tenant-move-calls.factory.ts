@@ -8,7 +8,7 @@ import type {
 import type { HandlerResult } from '@platform/internal-api';
 import { InternalHandler } from '@platform/internal-api/nest';
 import { CallOutcome } from '@platform/primitives';
-import type { TenantMoves } from '../application/tenant-moves.js';
+import type { TenantMoves } from '../application/tenant-moves.ts';
 
 /** Handlers of the five move calls of a service. */
 export interface TenantMoveInternalHandler {

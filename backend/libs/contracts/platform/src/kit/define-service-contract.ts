@@ -1,11 +1,11 @@
 import type { z } from 'zod';
-import type { ErrorCatalogEntry } from '../types/error-catalog-entry.type.js';
-import type { CommandDefinition } from './define-command.js';
-import type { EventDefinition } from './define-event.js';
-import type { QueueDefinition, TopicDefinition } from './define-messaging.js';
-import type { CallDefinition } from './define-call.js';
-import type { RouteDefinition } from './define-route.js';
-import { ServiceContractValidator } from './service-contract-validator.js';
+import type { ErrorCatalogEntry } from '../types/error-catalog-entry.type.ts';
+import type { CommandDefinition } from './define-command.ts';
+import type { EventDefinition } from './define-event.ts';
+import type { QueueDefinition, TopicDefinition } from './define-messaging.ts';
+import type { CallDefinition } from './define-call.ts';
+import type { RouteDefinition } from './define-route.ts';
+import { ServiceContractValidator } from './service-contract-validator.ts';
 
 /** Value allowed in an exported constant. */
 export type ConstantValue =

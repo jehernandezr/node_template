@@ -6,7 +6,7 @@ import {
 import { AuthModule } from '@platform/auth/nest';
 import { InternalClient } from '@platform/internal-api';
 import { IdGenerator } from '@platform/kernel';
-import { InternalAccessGrantSource } from '../../auth/internal-access-grant-source.js';
+import { InternalAccessGrantSource } from '../../auth/internal-access-grant-source.ts';
 
 /** Access source through the identity internal API, global so that `AuthModule` finds it. */
 @Global()

@@ -7,7 +7,7 @@ import {
 import {
   NotificationPolicy,
   NotificationsLimits,
-} from './constants/notifications.constants.js';
+} from './constants/notifications.constants.ts';
 import {
   NotificationsErrorCode,
   NotificationsEvent,
@@ -15,24 +15,24 @@ import {
   NotificationsQueue,
   NotificationsRoute,
   NotificationsTopic,
-} from './enums/identifiers.enum.js';
+} from './enums/identifiers.enum.ts';
 import {
   EmailTemplate,
   NotificationChannel,
   NotificationFrameType,
   NotificationType,
   TemplateParameter,
-} from './enums/notifications.enum.js';
-import { notificationsErrorCatalog } from './errors/notifications-error-catalog.js';
+} from './enums/notifications.enum.ts';
+import { notificationsErrorCatalog } from './errors/notifications-error-catalog.ts';
 import {
   NotificationCreatedEvent,
   NotificationsEventsTopic,
   RealtimeControlQueue,
   TriggersQueue,
-} from './events/index.js';
-import * as http from './http/index.js';
-import * as internal from './internal/index.js';
-import * as schemas from './schemas/index.js';
+} from './events/index.ts';
+import * as http from './http/index.ts';
+import * as internal from './internal/index.ts';
+import * as schemas from './schemas/index.ts';
 
 /** The tenant move calls of notifications, with their exact type to register and call them. */
 export const NotificationsTenantMoveCalls =

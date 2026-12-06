@@ -1,8 +1,8 @@
 import { PersistenceErrorCode } from '@platform/persistence';
 import { OutboxStatus } from '@platform/messaging';
 import { EnvelopeBuilder } from '@platform/messaging/test-utils';
-import { OutboxEntity } from '../entities/outbox.entity.js';
-import { OutboxRecordMapper } from '../stores/outbox-record.mapper.js';
+import { OutboxEntity } from '../entities/outbox.entity.ts';
+import { OutboxRecordMapper } from '../stores/outbox-record.mapper.ts';
 
 const CREATED_AT = new Date('2026-01-01T00:00:00.000Z');
 const NEXT_AT = new Date('2026-01-01T00:05:00.000Z');

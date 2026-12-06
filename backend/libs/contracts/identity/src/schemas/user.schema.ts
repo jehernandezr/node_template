@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { IdSchema, TimestampSchema } from '@contracts/platform';
-import { IdentityLimits } from '../constants/identity.constants.js';
-import { SecurityAlertType, UserStatus } from '../enums/user.enum.js';
+import { IdentityLimits } from '../constants/identity.constants.ts';
+import { SecurityAlertType, UserStatus } from '../enums/user.enum.ts';
 import type {
   EmailChangeConfirmRequest,
   EmailChangeRequest,
@@ -14,7 +14,7 @@ import type {
   UpdateProfileRequest,
   UserCallResult,
   UserProfile,
-} from '../types/user.type.js';
+} from '../types/user.type.ts';
 
 /**
  * Password in the request. The policy (minimum length, leaked passwords)

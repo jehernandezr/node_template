@@ -1,7 +1,7 @@
 import { ValkeyConfig } from '@platform/adapters-valkey';
 import { DeployEnvironment } from '@platform/config';
 import { DatabaseConfig } from '@platform/persistence';
-import { PlainDataStores, ServiceDefinitionBuilder } from './utils/index.js';
+import { PlainDataStores, ServiceDefinitionBuilder } from './utils/index.ts';
 
 describe('PlainDataStores', () => {
   const definition = ServiceDefinitionBuilder.aDefinition().build();

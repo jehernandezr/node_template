@@ -15,10 +15,10 @@ import {
 import { TenantStatus } from '@platform/sharding';
 import { TenantDirectoryRehearsal } from '@platform/tenant-move/test-utils';
 import { TenantMoveErrorCode } from '@platform/tenant-move';
-import { PurgeDeletedTasksJob } from '../modules/tasks/handlers/purge-deleted-tasks.job.js';
-import { PurgeErasedAuthorsJob } from '../modules/tasks/handlers/purge-erased-authors.job.js';
-import { TasksDefaults } from '../shared/constants/tasks-defaults.constants.js';
-import { TasksTestApp } from './utils/index.js';
+import { PurgeDeletedTasksJob } from '../modules/tasks/handlers/purge-deleted-tasks.job.ts';
+import { PurgeErasedAuthorsJob } from '../modules/tasks/handlers/purge-erased-authors.job.ts';
+import { TasksDefaults } from '../shared/constants/tasks-defaults.constants.ts';
+import { TasksTestApp } from './utils/index.ts';
 
 const ANA = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9b01';
 const BEA = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9b02';

@@ -1,8 +1,8 @@
-import type { BillingConfig } from '../../../billing.config.js';
-import { PaymentProviderKind } from '../../../shared/enums/payment-provider-kind.enum.js';
-import type { PaymentProvider } from '../ports/payment-provider.js';
-import { FakePaymentProvider } from './fake-payment-provider.js';
-import { NonePaymentProvider } from './none-payment-provider.js';
+import type { BillingConfig } from '../../../billing.config.ts';
+import { PaymentProviderKind } from '../../../shared/enums/payment-provider-kind.enum.ts';
+import type { PaymentProvider } from '../ports/payment-provider.ts';
+import { FakePaymentProvider } from './fake-payment-provider.ts';
+import { NonePaymentProvider } from './none-payment-provider.ts';
 
 /** Builds the charge provider that `BILLING_PAYMENT_PROVIDER` asks for. */
 export class PaymentProviderSelector {

@@ -1,6 +1,6 @@
-import { SmokeOrder } from '../smoke-order.js';
-import { SmokeOrderMapper } from '../smoke-order.mapper.js';
-import { SmokeOrderStatus } from '../smoke-order-status.enum.js';
+import { SmokeOrder } from '../smoke-order.ts';
+import { SmokeOrderMapper } from '../smoke-order.mapper.ts';
+import { SmokeOrderStatus } from '../smoke-order-status.enum.ts';
 
 describe('SmokeOrderMapper', () => {
   const mapper = new SmokeOrderMapper();

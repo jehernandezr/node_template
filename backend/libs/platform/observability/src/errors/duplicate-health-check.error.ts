@@ -1,5 +1,5 @@
 import { FailureKind, PlatformError } from '@platform/kernel';
-import { ObservabilityErrorCode } from './observability-error-code.enum.js';
+import { ObservabilityErrorCode } from './observability-error-code.enum.ts';
 
 /** A dependency with the same name was registered twice in the `HealthRegistry`. */
 export class DuplicateHealthCheckError extends PlatformError {

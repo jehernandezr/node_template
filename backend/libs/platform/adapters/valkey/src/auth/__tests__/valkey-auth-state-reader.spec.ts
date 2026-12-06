@@ -1,13 +1,13 @@
 import { PlatformErrorCode } from '@contracts/platform';
 import { FixedClock } from '@platform/kernel/test-utils';
-import { AsyncBatches } from './utils/async-batches.js';
-import { ValkeyCommand } from '../../valkey-command.enum.js';
-import { ValkeyErrorCode } from '../../valkey-error-code.enum.js';
+import { AsyncBatches } from './utils/async-batches.ts';
+import { ValkeyCommand } from '../../valkey-command.enum.ts';
+import { ValkeyErrorCode } from '../../valkey-error-code.enum.ts';
 import {
   ScriptedValkeyRunner,
   ValkeyExecutors,
-} from '../../__tests__/utils/index.js';
-import { ValkeyAuthStateReader } from '../valkey-auth-state-reader.js';
+} from '../../__tests__/utils/index.ts';
+import { ValkeyAuthStateReader } from '../valkey-auth-state-reader.ts';
 
 const NOW = new Date('2026-01-15T12:00:00.000Z');
 const NOW_MS = NOW.getTime();

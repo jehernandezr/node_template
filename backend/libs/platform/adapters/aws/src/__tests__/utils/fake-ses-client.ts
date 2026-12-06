@@ -3,12 +3,12 @@ import {
   SendEmailCommand,
   type SendEmailCommandInput,
 } from '@aws-sdk/client-sesv2';
-import { FakeSnsClient } from './fake-sns-client.js';
+import { FakeSnsClient } from './fake-sns-client.ts';
 import {
   SdkResponderTable,
   type SdkCommand,
   type SdkCommandClass,
-} from './sdk-responder-table.js';
+} from './sdk-responder-table.ts';
 
 /** Fake `SESv2Client`: stores each sent email and responds with what was registered, or its own `MessageId`. */
 export class FakeSesClient extends SESv2Client {

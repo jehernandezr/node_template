@@ -1,5 +1,5 @@
 import { FailureKind, PlatformError } from '@platform/kernel';
-import { ResilienceErrorCode } from './resilience-error-code.enum.js';
+import { ResilienceErrorCode } from './resilience-error-code.enum.ts';
 
 /** Options of {@link ResilienceError}. */
 export interface ResilienceErrorOptions {

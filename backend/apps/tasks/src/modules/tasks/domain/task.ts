@@ -1,9 +1,9 @@
 import { TaskField, TaskStatus } from '@contracts/tasks';
 import type { UserRef } from '@contracts/platform';
-import type { TaskChangeSet } from './task-change-set.js';
-import type { TaskChanges } from './task-changes.js';
-import type { TaskState } from './task-state.js';
-import { TasksError } from './tasks.error.js';
+import type { TaskChangeSet } from './task-change-set.ts';
+import type { TaskChanges } from './task-changes.ts';
+import type { TaskState } from './task-state.ts';
+import { TasksError } from './tasks.error.ts';
 
 /** Creation of a task: it always starts open. */
 export interface NewTask {

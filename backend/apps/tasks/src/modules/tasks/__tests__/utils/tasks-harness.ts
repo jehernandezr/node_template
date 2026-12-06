@@ -12,18 +12,18 @@ import {
   TenantContext,
   Tracing,
 } from '@platform/observability';
-import { CreateTaskUseCase } from '../../application/create-task.use-case.js';
-import { DeleteTaskUseCase } from '../../application/delete-task.use-case.js';
-import { GetTaskUseCase } from '../../application/get-task.use-case.js';
-import { ListTaskChangesUseCase } from '../../application/list-task-changes.use-case.js';
-import { ListTasksUseCase } from '../../application/list-tasks.use-case.js';
-import { UpdateTaskUseCase } from '../../application/update-task.use-case.js';
-import { TaskCursors } from '../../application/task-cursors.js';
-import type { CreateTaskInput } from '../../application/create-task.input.js';
-import type { DeleteTaskInput } from '../../application/delete-task.input.js';
-import type { UpdateTaskInput } from '../../application/update-task.input.js';
-import { InMemoryTaskRepository } from './in-memory-task.repository.js';
-import { InMemoryTaskSearch } from './in-memory-task-search.js';
+import { CreateTaskUseCase } from '../../application/create-task.use-case.ts';
+import { DeleteTaskUseCase } from '../../application/delete-task.use-case.ts';
+import { GetTaskUseCase } from '../../application/get-task.use-case.ts';
+import { ListTaskChangesUseCase } from '../../application/list-task-changes.use-case.ts';
+import { ListTasksUseCase } from '../../application/list-tasks.use-case.ts';
+import { UpdateTaskUseCase } from '../../application/update-task.use-case.ts';
+import { TaskCursors } from '../../application/task-cursors.ts';
+import type { CreateTaskInput } from '../../application/create-task.input.ts';
+import type { DeleteTaskInput } from '../../application/delete-task.input.ts';
+import type { UpdateTaskInput } from '../../application/update-task.input.ts';
+import { InMemoryTaskRepository } from './in-memory-task.repository.ts';
+import { InMemoryTaskSearch } from './in-memory-task-search.ts';
 
 /** The task use cases built over in-memory fakes, with a deterministic clock and ids. */
 export class TasksHarness {

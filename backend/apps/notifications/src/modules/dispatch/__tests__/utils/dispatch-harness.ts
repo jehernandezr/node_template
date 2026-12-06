@@ -6,16 +6,16 @@ import {
   InMemoryTransactionManager,
   RecordingMessageBus,
 } from '@platform/messaging/test-utils';
-import { ChannelDeliverer } from '../../application/channel-deliverer.js';
-import type { NotifyInput } from '../../application/notify.input.js';
-import { EraseUserDeliveriesUseCase } from '../../application/erase-user-deliveries.use-case.js';
-import { LocalDispatchFacade } from '../../application/local-dispatch.facade.js';
-import { NotifyUserUseCase } from '../../application/notify-user.use-case.js';
-import { RetryDeliveriesJob } from '../../handlers/retry-deliveries.job.js';
-import { RetryDeliveriesUseCase } from '../../application/retry-deliveries.use-case.js';
-import { DeliveryStatus } from '../../domain/delivery.js';
-import { FailedDeliveries } from '../../ports/failed-deliveries.js';
-import type { Delivery } from '../../domain/delivery.js';
+import { ChannelDeliverer } from '../../application/channel-deliverer.ts';
+import type { NotifyInput } from '../../application/notify.input.ts';
+import { EraseUserDeliveriesUseCase } from '../../application/erase-user-deliveries.use-case.ts';
+import { LocalDispatchFacade } from '../../application/local-dispatch.facade.ts';
+import { NotifyUserUseCase } from '../../application/notify-user.use-case.ts';
+import { RetryDeliveriesJob } from '../../handlers/retry-deliveries.job.ts';
+import { RetryDeliveriesUseCase } from '../../application/retry-deliveries.use-case.ts';
+import { DeliveryStatus } from '../../domain/delivery.ts';
+import { FailedDeliveries } from '../../ports/failed-deliveries.ts';
+import type { Delivery } from '../../domain/delivery.ts';
 import {
   FixedPreferences,
   InMemoryDeliveries,
@@ -24,8 +24,8 @@ import {
   RecordingPush,
   RecordingRealtime,
   StaticRecipients,
-} from './dispatch-fakes.js';
-import { RecordingLogger } from './recording-logger.js';
+} from './dispatch-fakes.ts';
+import { RecordingLogger } from './recording-logger.ts';
 
 /** The pending or failed in-memory deliveries whose next attempt is due, as the job would see them. */
 class InMemoryFailedDeliveries extends FailedDeliveries {

@@ -1,5 +1,5 @@
 import type { EntityManager } from 'typeorm';
-import type { CatalogDataSource } from './catalog-data-source.js';
+import type { CatalogDataSource } from './catalog-data-source.ts';
 
 /**
  * Base for the repositories of a service's indexes in its catalog (emails, credentials, slugs, prefixes): tables

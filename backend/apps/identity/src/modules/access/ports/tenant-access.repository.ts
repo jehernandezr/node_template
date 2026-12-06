@@ -1,6 +1,6 @@
-import type { Group } from '../domain/group.js';
-import type { Membership } from '../domain/membership.js';
-import type { Role } from '../domain/role.js';
+import type { Group } from '../domain/group.ts';
+import type { Membership } from '../domain/membership.ts';
+import type { Role } from '../domain/role.ts';
 
 /** Memberships, groups, roles and permission version of a tenant, in the tenant shard. */
 export abstract class TenantAccessRepository {

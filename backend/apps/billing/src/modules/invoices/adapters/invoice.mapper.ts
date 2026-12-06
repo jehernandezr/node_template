@@ -1,9 +1,9 @@
 import { Money } from '@platform/kernel';
 import type { Currency, InvoiceStatus } from '@contracts/billing';
-import { Invoice } from '../domain/invoice.js';
-import type { InvoiceLineEntity } from './entities/invoice-line.entity.js';
-import { InvoiceEntity } from './entities/invoice.entity.js';
-import { InvoiceLineRows } from './invoice-line-rows.js';
+import { Invoice } from '../domain/invoice.ts';
+import type { InvoiceLineEntity } from './entities/invoice-line.entity.ts';
+import { InvoiceEntity } from './entities/invoice.entity.ts';
+import { InvoiceLineRows } from './invoice-line-rows.ts';
 
 /** Rows of `invoices` and `invoice_lines` and the `Invoice` aggregate, in both directions. Pure utility. */
 export class InvoiceMapper {

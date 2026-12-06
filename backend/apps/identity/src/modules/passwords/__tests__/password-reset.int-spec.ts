@@ -5,10 +5,10 @@ import {
   IdentityTestApp,
   QueuedCommands,
   ShardedUsers,
-} from '../../../__tests__/utils/index.js';
-import { IdentityEmailTemplate } from '../../../shared/enums/identity-email-template.enum.js';
-import { PurgePasswordResetsJob } from '../handlers/purge-password-resets.job.js';
-import { PasswordResetToken } from '../domain/password-reset-token.js';
+} from '../../../__tests__/utils/index.ts';
+import { IdentityEmailTemplate } from '../../../shared/enums/identity-email-template.enum.ts';
+import { PurgePasswordResetsJob } from '../handlers/purge-password-resets.job.ts';
+import { PasswordResetToken } from '../domain/password-reset-token.ts';
 
 const runtime = new ContainerRuntime(process.env);
 

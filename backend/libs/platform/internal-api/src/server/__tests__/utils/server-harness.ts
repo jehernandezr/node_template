@@ -1,6 +1,6 @@
-import { ClaimKeeper } from '../../claim-keeper.js';
-import { CompensationTombstones } from '../../compensation-tombstones.js';
-import type { ClaimKeeperOptions } from '../../claim-keeper-options.js';
+import { ClaimKeeper } from '../../claim-keeper.ts';
+import { CompensationTombstones } from '../../compensation-tombstones.ts';
+import type { ClaimKeeperOptions } from '../../claim-keeper-options.ts';
 import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
 import {
   Redactor,
@@ -11,16 +11,16 @@ import {
 } from '@platform/observability';
 import { CallOutcomeFactory, FailureClassifier } from '@platform/primitives';
 import type { TransactionManager } from '@platform/kernel';
-import type { CallMeta } from '../../../transport/call-meta.js';
-import { CallResolver } from '../../../contract/call-resolver.js';
-import { PayloadLimit } from '../../../contract/payload-limit.js';
-import { HandlerOutcomeChecker } from '../../handler-outcome-checker.js';
-import { IdempotencyGate } from '../../idempotency-gate.js';
-import { InternalRouter } from '../../internal-router.js';
-import { CallDispatcher } from '../../call-dispatcher.js';
-import type { ProcessedCallStore } from '../../processed-call-store.js';
-import { UnitOfWorkRunner } from '../../unit-of-work-runner.js';
-import { RecordingProcessedCallStore } from './recording-processed-call-store.js';
+import type { CallMeta } from '../../../transport/call-meta.ts';
+import { CallResolver } from '../../../contract/call-resolver.ts';
+import { PayloadLimit } from '../../../contract/payload-limit.ts';
+import { HandlerOutcomeChecker } from '../../handler-outcome-checker.ts';
+import { IdempotencyGate } from '../../idempotency-gate.ts';
+import { InternalRouter } from '../../internal-router.ts';
+import { CallDispatcher } from '../../call-dispatcher.ts';
+import type { ProcessedCallStore } from '../../processed-call-store.ts';
+import { UnitOfWorkRunner } from '../../unit-of-work-runner.ts';
+import { RecordingProcessedCallStore } from './recording-processed-call-store.ts';
 
 /** Options of the server harness. */
 export interface ServerHarnessOptions {

@@ -1,6 +1,6 @@
 import type { NotificationChannel } from '@contracts/notifications';
-import type { Delivery, DeliveryStatus } from '../domain/delivery.js';
-import type { DeliveryEntity } from './entities/delivery.entity.js';
+import type { Delivery, DeliveryStatus } from '../domain/delivery.ts';
+import type { DeliveryEntity } from './entities/delivery.entity.ts';
 
 /** Maps a `notification_deliveries` row to a `Delivery`. Pure utility. */
 export class DeliveryRowMapper {

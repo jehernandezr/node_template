@@ -5,9 +5,9 @@ import {
   UsageMetric,
 } from '@contracts/billing';
 import { InvalidMoneyError } from '@platform/kernel';
-import { InvoiceLineEntity } from '../entities/invoice-line.entity.js';
-import { InvoiceEntity } from '../entities/invoice.entity.js';
-import { InvoiceMapper } from '../invoice.mapper.js';
+import { InvoiceLineEntity } from '../entities/invoice-line.entity.ts';
+import { InvoiceEntity } from '../entities/invoice.entity.ts';
+import { InvoiceMapper } from '../invoice.mapper.ts';
 
 const rowWithTotal = (totalMinor: string): InvoiceEntity =>
   Object.assign(new InvoiceEntity(), {

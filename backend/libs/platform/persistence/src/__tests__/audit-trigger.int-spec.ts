@@ -1,11 +1,11 @@
 import { ContainerRuntime } from '@platform/kernel/test-utils';
-import { PersistenceFeature } from '../persistence-feature.js';
-import { ProbeDatabaseSets } from './utils/probe-database-sets.js';
-import { Probe } from './utils/probe.js';
-import { ProbeEntity } from './utils/probe.entity.js';
-import { ProbeMapper } from './utils/probe.mapper.js';
-import { ProbeRepository } from './utils/probe.repository.js';
-import { ShardedTestDatabase } from './utils/sharded-test-database.js';
+import { PersistenceFeature } from '../persistence-feature.ts';
+import { ProbeDatabaseSets } from './utils/probe-database-sets.ts';
+import { Probe } from './utils/probe.ts';
+import { ProbeEntity } from './utils/probe.entity.ts';
+import { ProbeMapper } from './utils/probe.mapper.ts';
+import { ProbeRepository } from './utils/probe.repository.ts';
+import { ShardedTestDatabase } from './utils/sharded-test-database.ts';
 
 jest.setTimeout(180_000);
 

@@ -1,7 +1,7 @@
 import { FixedClock } from '@platform/kernel/test-utils';
-import { TenantMoveStatus } from '../../domain/tenant-move-status.enum.js';
-import { InMemoryTenantMoveLog } from '../../__tests__/utils/index.js';
-import { FinishTenantMoveUseCase } from '../finish-tenant-move.use-case.js';
+import { TenantMoveStatus } from '../../domain/tenant-move-status.enum.ts';
+import { InMemoryTenantMoveLog } from '../../__tests__/utils/index.ts';
+import { FinishTenantMoveUseCase } from '../finish-tenant-move.use-case.ts';
 
 const MOVE = {
   moveId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f12',

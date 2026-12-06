@@ -1,11 +1,11 @@
-import { EnvelopeBuilder } from './envelope-builder.js';
-import type { MessageEnvelope } from '../../envelope/message-envelope.js';
+import { EnvelopeBuilder } from './envelope-builder.ts';
+import type { MessageEnvelope } from '../../envelope/message-envelope.ts';
 import {
   type OutboxLease,
   type OutboxRecord,
   OutboxStatus,
-} from '../../outbox/outbox.js';
-import type { OutboxStore } from '../../outbox/outbox-store.js';
+} from '../../outbox/outbox.ts';
+import type { OutboxStore } from '../../outbox/outbox-store.ts';
 
 /** Environment of one run of the outbox contract. */
 export interface OutboxStoreContractEnv {

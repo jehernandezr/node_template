@@ -4,7 +4,7 @@ import {
   defineEvent,
 } from '@contracts/platform';
 import { z } from 'zod';
-import { MessageKind } from '../message-contract.js';
+import { MessageKind } from '../message-contract.ts';
 
 const TaskUpdated = defineEvent({
   type: 'tasks.task.updated.v1',

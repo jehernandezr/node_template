@@ -1,10 +1,10 @@
 import { DomainError, FailureKind, PlatformError } from '@platform/kernel';
-import { CallOutcomeKind, isFinalOutcome } from '../call-outcome.js';
-import { CallOutcomeFactory } from '../call-outcome-factory.js';
-import { DeadlineExceededError } from '../errors/deadline-exceeded.error.js';
-import { NonJsonValueError } from '../errors/non-json-value.error.js';
-import { FailureClassifier } from '../failure/failure-classifier.js';
-import { FailureRule } from '../failure/failure-rule.js';
+import { CallOutcomeKind, isFinalOutcome } from '../call-outcome.ts';
+import { CallOutcomeFactory } from '../call-outcome-factory.ts';
+import { DeadlineExceededError } from '../errors/deadline-exceeded.error.ts';
+import { NonJsonValueError } from '../errors/non-json-value.error.ts';
+import { FailureClassifier } from '../failure/failure-classifier.ts';
+import { FailureRule } from '../failure/failure-rule.ts';
 
 class OutOfStockError extends DomainError {
   override readonly code = 'SALES.STOCK.OUT_OF_STOCK';

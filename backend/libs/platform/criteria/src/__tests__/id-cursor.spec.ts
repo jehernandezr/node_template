@@ -1,6 +1,6 @@
-import { CriteriaErrorCode } from '../errors/criteria-error-code.enum.js';
-import { CursorCodec } from '../cursor-codec.js';
-import { IdCursor } from '../id-cursor.js';
+import { CriteriaErrorCode } from '../errors/criteria-error-code.enum.ts';
+import { CursorCodec } from '../cursor-codec.ts';
+import { IdCursor } from '../id-cursor.ts';
 
 const ID = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a01';
 

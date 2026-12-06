@@ -1,8 +1,8 @@
 import { Compensation, defineCall } from '@contracts/platform';
 import { CallOutcome } from '@platform/primitives';
 import { z } from 'zod';
-import type { HandlerResult } from '../../handler-result.js';
-import { CallHandler } from '../../call-handler.js';
+import type { HandlerResult } from '../../handler-result.ts';
+import { CallHandler } from '../../call-handler.ts';
 
 /** A saga step that reserves stock and its compensation. */
 export class StockCalls {

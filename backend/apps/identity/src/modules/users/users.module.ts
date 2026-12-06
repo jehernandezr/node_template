@@ -1,42 +1,42 @@
 import { Module } from '@nestjs/common';
 import { SagaModule } from '@platform/saga/nest';
-import { ChangeUserStatusUseCase } from './application/change-user-status.use-case.js';
-import { ConfirmEmailChangeUseCase } from './application/confirm-email-change.use-case.js';
-import { ConfirmEmailVerificationUseCase } from './application/confirm-email-verification.use-case.js';
-import { DeleteAccountSaga } from './application/sagas/delete-account/delete-account.saga.js';
-import { EraseUserUseCase } from './application/erase-user.use-case.js';
-import { PurgeErasedUsersUseCase } from './application/purge-erased-users.use-case.js';
-import { PurgeUserUseCase } from './application/purge-user.use-case.js';
-import { RestoreUserUseCase } from './application/restore-user.use-case.js';
-import { PurgeErasedUsersJob } from './handlers/purge-erased-users.job.js';
-import { RegisterUserUseCase } from './application/register-user.use-case.js';
-import { RequestEmailChangeUseCase } from './application/request-email-change.use-case.js';
-import { ResendEmailVerificationUseCase } from './application/resend-email-verification.use-case.js';
-import { StartAccountDeletionUseCase } from './application/start-account-deletion.use-case.js';
-import { SweepReservedLookupsJob } from './handlers/sweep-reserved-lookups.job.js';
-import { SweepReservedLookupsUseCase } from './application/sweep-reserved-lookups.use-case.js';
-import { UpdateMyProfileUseCase } from './application/update-my-profile.use-case.js';
-import { EmailProofStore } from './ports/email-proof-store.js';
-import { EphemeralEmailProofStore } from './adapters/ephemeral-email-proof-store.js';
-import { UsersController } from './handlers/users.controller.js';
-import { UsersInternalHandler } from './handlers/users.internal.js';
+import { ChangeUserStatusUseCase } from './application/change-user-status.use-case.ts';
+import { ConfirmEmailChangeUseCase } from './application/confirm-email-change.use-case.ts';
+import { ConfirmEmailVerificationUseCase } from './application/confirm-email-verification.use-case.ts';
+import { DeleteAccountSaga } from './application/sagas/delete-account/delete-account.saga.ts';
+import { EraseUserUseCase } from './application/erase-user.use-case.ts';
+import { PurgeErasedUsersUseCase } from './application/purge-erased-users.use-case.ts';
+import { PurgeUserUseCase } from './application/purge-user.use-case.ts';
+import { RestoreUserUseCase } from './application/restore-user.use-case.ts';
+import { PurgeErasedUsersJob } from './handlers/purge-erased-users.job.ts';
+import { RegisterUserUseCase } from './application/register-user.use-case.ts';
+import { RequestEmailChangeUseCase } from './application/request-email-change.use-case.ts';
+import { ResendEmailVerificationUseCase } from './application/resend-email-verification.use-case.ts';
+import { StartAccountDeletionUseCase } from './application/start-account-deletion.use-case.ts';
+import { SweepReservedLookupsJob } from './handlers/sweep-reserved-lookups.job.ts';
+import { SweepReservedLookupsUseCase } from './application/sweep-reserved-lookups.use-case.ts';
+import { UpdateMyProfileUseCase } from './application/update-my-profile.use-case.ts';
+import { EmailProofStore } from './ports/email-proof-store.ts';
+import { EphemeralEmailProofStore } from './adapters/ephemeral-email-proof-store.ts';
+import { UsersController } from './handlers/users.controller.ts';
+import { UsersInternalHandler } from './handlers/users.internal.ts';
 
-import { UsersCoreModule } from './users-core.module.js';
-import { AccessCoreModule } from '../access/access-core.module.js';
-import { AlertsModule } from '../alerts/alerts.module.js';
-import { AuthenticationModule } from '../authentication/authentication.module.js';
-import { DevicesCoreModule } from '../devices/devices-core.module.js';
-import { InvitationsModule } from '../invitations/invitations.module.js';
-import { MfaModule } from '../mfa/mfa.module.js';
-import { PasskeysCoreModule } from '../passkeys/passkeys-core.module.js';
-import { PasswordsCoreModule } from '../passwords/passwords-core.module.js';
-import { SagasModule } from '../sagas/sagas.module.js';
-import { SessionsModule } from '../sessions/sessions.module.js';
+import { UsersCoreModule } from './users-core.module.ts';
+import { AccessCoreModule } from '../access/access-core.module.ts';
+import { AlertsModule } from '../alerts/alerts.module.ts';
+import { AuthenticationModule } from '../authentication/authentication.module.ts';
+import { DevicesCoreModule } from '../devices/devices-core.module.ts';
+import { InvitationsModule } from '../invitations/invitations.module.ts';
+import { MfaModule } from '../mfa/mfa.module.ts';
+import { PasskeysCoreModule } from '../passkeys/passkeys-core.module.ts';
+import { PasswordsCoreModule } from '../passwords/passwords-core.module.ts';
+import { SagasModule } from '../sagas/sagas.module.ts';
+import { SessionsModule } from '../sessions/sessions.module.ts';
 import {
   usersShardMigrations,
   usersCatalogMigrations,
-} from './adapters/migrations/index.js';
-import { UsersTenantMoveManifest } from './adapters/users-tenant-move.manifest.js';
+} from './adapters/migrations/index.ts';
+import { UsersTenantMoveManifest } from './adapters/users-tenant-move.manifest.ts';
 
 /** Users, registration, email verification and change, profile, suspension and account deletion. */
 @Module({

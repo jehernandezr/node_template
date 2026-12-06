@@ -1,14 +1,14 @@
 import { HealthState } from '@platform/kernel';
 import type { ShardLocation } from '@platform/persistence';
 import { StaticShardLister } from '@platform/persistence/test-utils';
-import { ShardsHealthCheck } from '../shards-health-check.js';
-import { HealthProbeQuery } from '../health-probe-query.enum.js';
+import { ShardsHealthCheck } from '../shards-health-check.ts';
+import { HealthProbeQuery } from '../health-probe-query.enum.ts';
 import {
   ConnectionFailedError,
   FakeDataSource,
   FakeShardDataSources,
   ProbeErrorName,
-} from './utils/index.js';
+} from './utils/index.ts';
 
 const SHARD_A: ShardLocation = {
   logicalShard: 'svc_shard_0',

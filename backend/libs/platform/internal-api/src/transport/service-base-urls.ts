@@ -1,6 +1,6 @@
-import { CallMetadata } from '../contract/call-metadata.js';
-import { InternalApiError } from '../errors/internal-api-error.js';
-import { InternalApiErrorCode } from '../errors/internal-api-error-code.enum.js';
+import { CallMetadata } from '../contract/call-metadata.ts';
+import { InternalApiError } from '../errors/internal-api-error.ts';
+import { InternalApiErrorCode } from '../errors/internal-api-error-code.enum.ts';
 
 /**
  * Base URL of each service this process calls over HTTP. The service

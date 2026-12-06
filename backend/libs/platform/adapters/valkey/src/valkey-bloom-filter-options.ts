@@ -1,5 +1,5 @@
 import type { IdGenerator } from '@platform/kernel';
-import type { ValkeyKeyspace } from './valkey-keyspace.js';
+import type { ValkeyKeyspace } from './valkey-keyspace.ts';
 
 /** Options of `ValkeyBloomFilter`. */
 export interface ValkeyBloomFilterOptions {

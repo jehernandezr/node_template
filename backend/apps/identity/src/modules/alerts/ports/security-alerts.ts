@@ -1,4 +1,4 @@
-import type { SecurityAlert } from '../domain/security-alert.js';
+import type { SecurityAlert } from '../domain/security-alert.ts';
 
 /** Raises security alerts. The adapter publishes them as `identity.security-alert.raised.v1`. */
 export abstract class SecurityAlerts {

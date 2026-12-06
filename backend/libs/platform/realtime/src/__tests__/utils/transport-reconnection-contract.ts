@@ -1,8 +1,8 @@
 import { Eventually } from '@platform/messaging/test-utils';
-import type { PresenceTracker } from '../../presence/presence-tracker.js';
-import type { RealtimePublisher } from '../../realtime-publisher.js';
-import type { RealtimeClientOpener } from './realtime-client.js';
-import { RealtimeTestAuth } from './realtime-test-auth.js';
+import type { PresenceTracker } from '../../presence/presence-tracker.ts';
+import type { RealtimePublisher } from '../../realtime-publisher.ts';
+import type { RealtimeClientOpener } from './realtime-client.ts';
+import { RealtimeTestAuth } from './realtime-test-auth.ts';
 
 /** What the test needs from a running setup: where to connect and how to publish. */
 export interface MountedTransports {

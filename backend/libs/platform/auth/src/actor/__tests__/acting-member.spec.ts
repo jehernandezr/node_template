@@ -1,9 +1,9 @@
 import { AuthMethodReference, TokenAudience } from '@contracts/identity';
 import { PlatformErrorCode } from '@contracts/platform';
 import { ActorType } from '@platform/observability';
-import type { ServiceAccountActor, UserActor } from '../actor.js';
-import { ActingMember } from '../acting-member.js';
-import { ActingUser } from '../acting-user.js';
+import type { ServiceAccountActor, UserActor } from '../actor.ts';
+import { ActingMember } from '../acting-member.ts';
+import { ActingUser } from '../acting-user.ts';
 
 const USER_ID = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f01';
 const ACTIVE_TENANT = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f02';

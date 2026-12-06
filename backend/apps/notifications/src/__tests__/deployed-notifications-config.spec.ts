@@ -7,10 +7,10 @@ import {
   DeployedServiceHost,
   PlainDataStores,
 } from '@platform/service/test-utils';
-import { EmailSenderKind } from '../shared/enums/email-sender-kind.enum.js';
-import { PushSenderKind } from '../shared/enums/push-sender-kind.enum.js';
-import { notificationsConfigSchema } from '../notifications.config.js';
-import { notificationsService } from '../notifications.service.js';
+import { EmailSenderKind } from '../shared/enums/email-sender-kind.enum.ts';
+import { PushSenderKind } from '../shared/enums/push-sender-kind.enum.ts';
+import { notificationsConfigSchema } from '../notifications.config.ts';
+import { notificationsService } from '../notifications.service.ts';
 
 const samples: ConfigEnv = {
   NOTIFICATIONS_EMAIL_PEPPER: randomBytes(32).toString('base64url'),

@@ -1,9 +1,9 @@
 import type { Abstract, Type } from '@nestjs/common';
-import type { AccessGrantSource } from '../access/access-grant-source.js';
-import type { ApiKeyResolver } from '../api-keys/api-key-resolver.js';
-import type { JwksKeySource } from '../jwks/jwks-key-source.js';
-import type { AuthRevocationFeed } from '../state/auth-revocation-feed.js';
-import type { AuthStateReader } from '../state/auth-state-reader.js';
+import type { AccessGrantSource } from '../access/access-grant-source.ts';
+import type { ApiKeyResolver } from '../api-keys/api-key-resolver.ts';
+import type { JwksKeySource } from '../jwks/jwks-key-source.ts';
+import type { AuthRevocationFeed } from '../state/auth-revocation-feed.ts';
+import type { AuthStateReader } from '../state/auth-state-reader.ts';
 
 /** Options of `AuthModule`: what is tuned without changing adapters. */
 export interface AuthModuleOptions {

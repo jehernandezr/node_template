@@ -1,9 +1,9 @@
 import { join } from 'node:path';
 import { FixedClock } from '@platform/kernel/test-utils';
-import type { MigrationGenerateRequest } from '../../model/migration-generate-request.js';
-import { MigrationGenerator } from '../../migration-generator.js';
-import { MigrationSourceRenderer } from '../../migration-source-renderer.js';
-import { MigrationGenerateCommand } from '../migration-generate-command.js';
+import type { MigrationGenerateRequest } from '../../model/migration-generate-request.ts';
+import { MigrationGenerator } from '../../migration-generator.ts';
+import { MigrationSourceRenderer } from '../../migration-source-renderer.ts';
+import { MigrationGenerateCommand } from '../migration-generate-command.ts';
 
 const PROBE_DEFINITION = join(
   __dirname,

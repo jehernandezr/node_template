@@ -1,9 +1,9 @@
 import { join } from 'node:path';
 import type { z } from 'zod';
-import { ConfigRequirementsExportBuilder } from '../config-requirements-export-builder.js';
-import { DEPLOYED_CONFIG_SECTIONS } from '../deployed-config-sections.js';
-import { ConfigRequirement } from '../export-constants.js';
-import { PlatformConfigSections } from './utils/platform-config-sections.js';
+import { ConfigRequirementsExportBuilder } from '../config-requirements-export-builder.ts';
+import { DEPLOYED_CONFIG_SECTIONS } from '../deployed-config-sections.ts';
+import { ConfigRequirement } from '../export-constants.ts';
+import { PlatformConfigSections } from './utils/platform-config-sections.ts';
 
 const PLATFORM_ROOT = join(
   __dirname,

@@ -1,10 +1,10 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { StreamAuthenticator } from '../auth/stream-authenticator.js';
-import { StreamRejection } from '../auth/stream-rejection.js';
-import type { RealtimeHost } from '../realtime-host.js';
-import { RealtimeTransport } from '../realtime-transport.js';
-import { RealtimeConnections } from '../session/realtime-connections.js';
-import { SseResponseSink } from './sse-response-sink.js';
+import { StreamAuthenticator } from '../auth/stream-authenticator.ts';
+import { StreamRejection } from '../auth/stream-rejection.ts';
+import type { RealtimeHost } from '../realtime-host.ts';
+import { RealtimeTransport } from '../realtime-transport.ts';
+import { RealtimeConnections } from '../session/realtime-connections.ts';
+import { SseResponseSink } from './sse-response-sink.ts';
 
 /**
  * `GET <path>` as `text/event-stream`. Resumes from `Last-Event-ID`, which the browser sends only when

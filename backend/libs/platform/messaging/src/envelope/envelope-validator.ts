@@ -1,9 +1,9 @@
-import { MessagingError } from '../errors/messaging-error.js';
-import { MessagingErrorCode } from '../errors/messaging-error-code.enum.js';
-import { EnvelopeLimits } from './envelope-limits.js';
-import type { MessageEnvelope } from './message-envelope.js';
-import { messageEnvelopeSchema } from './message-envelope.schema.js';
-import { ValidationIssues } from '../errors/validation-issues.js';
+import { MessagingError } from '../errors/messaging-error.ts';
+import { MessagingErrorCode } from '../errors/messaging-error-code.enum.ts';
+import { EnvelopeLimits } from './envelope-limits.ts';
+import type { MessageEnvelope } from './message-envelope.ts';
+import { messageEnvelopeSchema } from './message-envelope.schema.ts';
+import { ValidationIssues } from '../errors/validation-issues.ts';
 
 /** Validates the envelope against its schema and its size limits. */
 export class EnvelopeValidator {

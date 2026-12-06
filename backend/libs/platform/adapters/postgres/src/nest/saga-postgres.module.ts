@@ -11,11 +11,11 @@ import {
   TenantMaintenanceSession,
 } from '@platform/persistence';
 import { PersistenceModule } from '@platform/persistence/nest';
-import { ShardedSagaScopes } from '../saga/sharded-saga-scopes.js';
-import { platformSagaShardEntities } from '../saga/platform-saga-shard-entities.js';
-import { SagaInstanceMapper } from '../saga/saga-instance.mapper.js';
-import { SagaStepLogMapper } from '../saga/saga-step-log.mapper.js';
-import { TypeOrmSagaStore } from '../saga/typeorm-saga-store.js';
+import { ShardedSagaScopes } from '../saga/sharded-saga-scopes.ts';
+import { platformSagaShardEntities } from '../saga/platform-saga-shard-entities.ts';
+import { SagaInstanceMapper } from '../saga/saga-instance.mapper.ts';
+import { SagaStepLogMapper } from '../saga/saga-step-log.mapper.ts';
+import { TypeOrmSagaStore } from '../saga/typeorm-saga-store.ts';
 
 /**
  * Postgres saga store for `SagaModule`: declares the log tables

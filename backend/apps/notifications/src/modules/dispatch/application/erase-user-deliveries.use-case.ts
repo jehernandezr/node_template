@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import type { UserRef } from '@contracts/platform';
-import { DeliveryRepository } from '../ports/delivery.repository.js';
+import { DeliveryRepository } from '../ports/delivery.repository.ts';
 
 /** Deletes a user's deliveries in their shard, as part of the erasure of their data. */
 @Injectable()

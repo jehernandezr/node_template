@@ -6,9 +6,9 @@ import {
   platformContract,
   type ServiceContract,
 } from '@contracts/platform';
-import { GlobalUniquenessChecker } from '../global-uniqueness-checker.js';
-import { TopologyBuilder } from '../topology-builder.js';
-import { ContractFixtures } from './utils/contract-fixtures.js';
+import { GlobalUniquenessChecker } from '../global-uniqueness-checker.ts';
+import { TopologyBuilder } from '../topology-builder.ts';
+import { ContractFixtures } from './utils/contract-fixtures.ts';
 
 type Obj = Record<string, unknown>;
 

@@ -7,10 +7,10 @@ import {
 import { AuthStateWriter } from '@platform/auth';
 import { Clock, TransactionManager, DurationMs } from '@platform/kernel';
 import { MessageBus } from '@platform/messaging';
-import { UserRef } from '../../../shared/types/user-ref.type.js';
-import { Session } from '../domain/session.js';
-import { SessionRepository } from '../ports/session.repository.js';
-import { SessionRevoker } from './session-revoker.js';
+import { UserRef } from '../../../shared/types/user-ref.type.ts';
+import { Session } from '../domain/session.ts';
+import { SessionRepository } from '../ports/session.repository.ts';
+import { SessionRevoker } from './session-revoker.ts';
 
 /** Which sessions of a user are revoked. */
 export interface RevokeSessionsInput {

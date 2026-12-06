@@ -1,5 +1,5 @@
-import { ConfigValidationError } from '../../errors/config-validation.error.js';
-import { SecretsMap } from '../secrets-map.js';
+import { ConfigValidationError } from '../../errors/config-validation.error.ts';
+import { SecretsMap } from '../secrets-map.ts';
 
 const ARN =
   'arn:aws:secretsmanager:us-east-1:123456789012:secret:nt-dev/identity/data-key-AbCdEf';

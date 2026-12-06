@@ -1,5 +1,5 @@
 import { Permission } from '@contracts/identity';
-import { EffectiveAccessCalculator } from '../effective-access-calculator.js';
+import { EffectiveAccessCalculator } from '../effective-access-calculator.ts';
 
 describe('EffectiveAccessCalculator', () => {
   it('joins the permissions of the roles of the groups of the member, once each', () => {

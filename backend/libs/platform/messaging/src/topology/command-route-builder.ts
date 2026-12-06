@@ -1,10 +1,10 @@
 import {
   type CommandDefinition,
   MessageKind,
-} from '../contracts/message-contract.js';
-import type { QueueDef } from './queue-def.js';
-import { RouteDef } from './route-def.js';
-import { TargetKind } from './target-kind.enum.js';
+} from '../contracts/message-contract.ts';
+import type { QueueDef } from './queue-def.ts';
+import { RouteDef } from './route-def.ts';
+import { TargetKind } from './target-kind.enum.ts';
 
 /** Second step of `Route.command(...)`. */
 export class CommandRouteBuilder {

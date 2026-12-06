@@ -1,4 +1,4 @@
-import { CacheErrorReporter } from '../../cache-error-reporter.js';
+import { CacheErrorReporter } from '../../cache-error-reporter.ts';
 
 /** Test reporter that stores each reported failure. */
 export class RecordingCacheErrorReporter extends CacheErrorReporter {

@@ -1,5 +1,5 @@
 import { PlatformError } from '@platform/kernel';
-import { SchedulingErrorCode } from './scheduling-error-code.enum.js';
+import { SchedulingErrorCode } from './scheduling-error-code.enum.ts';
 
 /** The schedule of a job is not valid: non-positive interval or jitter out of range. */
 export class InvalidJobScheduleError extends PlatformError {

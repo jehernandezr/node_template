@@ -1,8 +1,8 @@
 import type { Clock } from '@platform/kernel';
 import { SignatureV4 } from '@smithy/signature-v4';
-import type { AwsCredentials } from './aws-credentials.js';
-import type { AwsCredentialsProvider } from './aws-credentials-provider.js';
-import { NodeSha256 } from './sigv4/node-sha256.js';
+import type { AwsCredentials } from './aws-credentials.ts';
+import type { AwsCredentialsProvider } from './aws-credentials-provider.ts';
+import { NodeSha256 } from './sigv4/node-sha256.ts';
 
 /**
  * Identity that signs the token. `ValkeyModule` builds it from its own

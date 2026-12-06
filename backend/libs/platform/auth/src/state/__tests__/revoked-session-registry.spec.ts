@@ -1,6 +1,6 @@
 import { BloomFilter, InMemoryAsyncBloomFilter } from '@platform/bloom';
-import { GatedRebuildSource } from './utils/gated-rebuild-source.js';
-import { RevokedSessionRegistry } from '../revoked-session-registry.js';
+import { GatedRebuildSource } from './utils/gated-rebuild-source.ts';
+import { RevokedSessionRegistry } from '../revoked-session-registry.ts';
 
 function registry(): RevokedSessionRegistry {
   return new RevokedSessionRegistry(

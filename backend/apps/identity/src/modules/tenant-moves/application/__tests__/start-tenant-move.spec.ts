@@ -13,19 +13,19 @@ import {
   TenantMoveTargets,
   tenantMoveConfigSchema,
 } from '@platform/tenant-move';
-import { IdentitySettings } from '../../../../identity.settings.js';
-import { TenantMoveOptions } from '../tenant-move-options.js';
+import { IdentitySettings } from '../../../../identity.settings.ts';
+import { TenantMoveOptions } from '../tenant-move-options.ts';
 import {
   RecordingParticipants,
   StaticAppConfig,
-} from '../../../../__tests__/utils/index.js';
-import { IdentitySagas } from '../../../sagas/index.js';
-import { InMemorySagaDirectory } from '../../../sagas/__tests__/utils/index.js';
-import { InMemoryTenantsFacade } from '../../../tenants/__tests__/utils/index.js';
-import { TenantMoveStatus } from '../../domain/tenant-move-status.enum.js';
-import { InMemoryTenantMoveLog } from '../../__tests__/utils/index.js';
-import { MoveTenantSaga } from '../sagas/move-tenant/move-tenant.saga.js';
-import { StartTenantMoveUseCase } from '../start-tenant-move.use-case.js';
+} from '../../../../__tests__/utils/index.ts';
+import { IdentitySagas } from '../../../sagas/index.ts';
+import { InMemorySagaDirectory } from '../../../sagas/__tests__/utils/index.ts';
+import { InMemoryTenantsFacade } from '../../../tenants/__tests__/utils/index.ts';
+import { TenantMoveStatus } from '../../domain/tenant-move-status.enum.ts';
+import { InMemoryTenantMoveLog } from '../../__tests__/utils/index.ts';
+import { MoveTenantSaga } from '../sagas/move-tenant/move-tenant.saga.ts';
+import { StartTenantMoveUseCase } from '../start-tenant-move.use-case.ts';
 
 const PLATFORM = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a00';
 const ACME = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a05';

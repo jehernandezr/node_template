@@ -1,9 +1,9 @@
 import { IdCursor } from '@platform/criteria';
 import { Injectable } from '@nestjs/common';
 import type { ListReportRunsRequest, ReportRunPage } from '@contracts/reports';
-import { ReportsDefaults } from '../../../shared/constants/reports-defaults.constants.js';
-import { ReportRunRepository } from '../ports/report-run.repository.js';
-import { RunViews } from './run-views.js';
+import { ReportsDefaults } from '../../../shared/constants/reports-defaults.constants.ts';
+import { ReportRunRepository } from '../ports/report-run.repository.ts';
+import { RunViews } from './run-views.ts';
 
 /** The runs of a tenant, newest first, by pages. */
 @Injectable()

@@ -3,8 +3,8 @@ import type {
   NotificationPreferences as PreferencesView,
   NotificationType,
 } from '@contracts/notifications';
-import { InvalidQuietHoursError } from './invalid-quiet-hours.error.js';
-import { QuietHours } from './quiet-hours.js';
+import { InvalidQuietHoursError } from './invalid-quiet-hours.error.ts';
+import { QuietHours } from './quiet-hours.ts';
 
 /**
  * Which channels the user wants for each notification type and when they do not want to be disturbed. A type

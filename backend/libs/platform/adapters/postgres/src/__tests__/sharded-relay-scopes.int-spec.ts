@@ -2,10 +2,10 @@ import { PersistenceErrorCode } from '@platform/persistence';
 import { ContainerRuntime, FixedClock } from '@platform/kernel/test-utils';
 import { OutboxStatus } from '@platform/messaging';
 import { EnvelopeBuilder } from '@platform/messaging/test-utils';
-import { ShardedRelayScopes } from '../relay/sharded-relay-scopes.js';
-import { OutboxClaimQuery } from '../stores/outbox-claim-query.js';
-import { TypeOrmOutboxStore } from '../stores/typeorm-outbox-store.js';
-import { PlatformTestDatabase } from './utils/index.js';
+import { ShardedRelayScopes } from '../relay/sharded-relay-scopes.ts';
+import { OutboxClaimQuery } from '../stores/outbox-claim-query.ts';
+import { TypeOrmOutboxStore } from '../stores/typeorm-outbox-store.ts';
+import { PlatformTestDatabase } from './utils/index.ts';
 
 jest.setTimeout(180_000);
 

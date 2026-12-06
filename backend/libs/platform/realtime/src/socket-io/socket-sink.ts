@@ -1,6 +1,6 @@
 import type { Socket } from 'socket.io';
-import type { FrameSink } from '../session/frame-sink.js';
-import type { StoredFrame } from '../stream/realtime-frame.js';
+import type { FrameSink } from '../session/frame-sink.ts';
+import type { StoredFrame } from '../stream/realtime-frame.ts';
 
 /**
  * Emits each frame as an event with its id, which the client sends back in `auth.lastEventId` when reconnecting. The

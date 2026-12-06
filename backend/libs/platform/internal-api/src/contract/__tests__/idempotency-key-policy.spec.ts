@@ -1,4 +1,4 @@
-import { IdempotencyKeyPolicy } from '../idempotency-key-policy.js';
+import { IdempotencyKeyPolicy } from '../idempotency-key-policy.ts';
 
 describe('IdempotencyKeyPolicy', () => {
   describe('storeKey', () => {

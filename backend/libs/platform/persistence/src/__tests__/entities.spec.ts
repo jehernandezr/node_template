@@ -1,6 +1,6 @@
-import { StubDataSource } from './utils/stub-data-source.js';
-import { ProbeEntity } from './utils/probe.entity.js';
-import { auditedOptionsOf } from '../metadata/entity-metadata.js';
+import { StubDataSource } from './utils/stub-data-source.ts';
+import { ProbeEntity } from './utils/probe.entity.ts';
+import { auditedOptionsOf } from '../metadata/entity-metadata.ts';
 
 describe('versioned and audited entities', () => {
   let metadata: ReturnType<StubDataSource['getMetadata']>;

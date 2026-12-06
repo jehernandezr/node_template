@@ -1,4 +1,4 @@
-import { BreachedPasswordList } from '../../ports/breached-password-list.js';
+import { BreachedPasswordList } from '../../ports/breached-password-list.ts';
 
 /** Breached password list with the passwords the test gives it. */
 export class ListedBreachedPasswords extends BreachedPasswordList {

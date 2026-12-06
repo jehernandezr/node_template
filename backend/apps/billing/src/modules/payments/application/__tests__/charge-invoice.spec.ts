@@ -2,13 +2,13 @@ import { SilentLogger } from '@platform/messaging/test-utils';
 import { TenantTestContext } from '@platform/persistence/test-utils';
 import { Currency } from '@contracts/billing';
 import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
-import { PaymentStatus } from '../../domain/payment-status.enum.js';
-import { ApprovingPaymentProvider } from '../../../../__tests__/utils/approving-payment-provider.js';
+import { PaymentStatus } from '../../domain/payment-status.enum.ts';
+import { ApprovingPaymentProvider } from '../../../../__tests__/utils/approving-payment-provider.ts';
 import {
   CrashingAfterChargeAttempts,
   InMemoryPaymentAttempts,
-} from '../../../../__tests__/utils/in-memory-payment-attempts.js';
-import { ChargeInvoiceUseCase } from '../charge-invoice.use-case.js';
+} from '../../../../__tests__/utils/in-memory-payment-attempts.ts';
+import { ChargeInvoiceUseCase } from '../charge-invoice.use-case.ts';
 
 const REQUEST = {
   tenantId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a01',

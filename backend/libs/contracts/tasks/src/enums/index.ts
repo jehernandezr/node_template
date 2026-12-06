@@ -1,2 +1,2 @@
-export * from './identifiers.enum.js';
-export * from './tasks.enum.js';
+export * from './identifiers.enum.ts';
+export * from './tasks.enum.ts';

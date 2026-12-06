@@ -1,15 +1,15 @@
-import { ConsistentHashStrategy } from '../../sharding-strategy.js';
+import { ConsistentHashStrategy } from '../../sharding-strategy.ts';
 import { SystemClock } from '@platform/kernel';
-import { DirectoryWriteResult } from '../../model/directory-write-result.enum.js';
-import type { TenantPlacement } from '../../model/tenant-placement.js';
-import { ShardingErrorCode } from '../../errors/sharding-error-code.enum.js';
-import { ShardRouter } from '../../shard-router.js';
+import { DirectoryWriteResult } from '../../model/directory-write-result.enum.ts';
+import type { TenantPlacement } from '../../model/tenant-placement.ts';
+import { ShardingErrorCode } from '../../errors/sharding-error-code.enum.ts';
+import { ShardRouter } from '../../shard-router.ts';
 import {
   InMemoryDirectoryStore,
   PlacementBuilder,
   TestTenants,
-} from '../../__tests__/utils/index.js';
-import { PlacementTransition } from '../placement-transition.js';
+} from '../../__tests__/utils/index.ts';
+import { PlacementTransition } from '../placement-transition.ts';
 
 /** Directory in which another writer wins the first conditional write. */
 class RacingDirectoryStore extends InMemoryDirectoryStore {

@@ -9,11 +9,11 @@ import {
   type WindowCounts,
   type WindowPosition,
 } from '@platform/rate-limit';
-import { LuaScript } from './lua-script.js';
-import { ValkeyCommand } from './valkey-command.enum.js';
-import type { ValkeyCommandExecutor } from './valkey-command-executor.js';
-import type { ValkeyKeyspace } from './valkey-keyspace.js';
-import { ValkeyUnexpectedReplyError } from './valkey-unexpected-reply.error.js';
+import { LuaScript } from './lua-script.ts';
+import { ValkeyCommand } from './valkey-command.enum.ts';
+import type { ValkeyCommandExecutor } from './valkey-command-executor.ts';
+import type { ValkeyKeyspace } from './valkey-keyspace.ts';
+import { ValkeyUnexpectedReplyError } from './valkey-unexpected-reply.error.ts';
 
 /**
  * `RateLimiter` shared by all instances of a service, on

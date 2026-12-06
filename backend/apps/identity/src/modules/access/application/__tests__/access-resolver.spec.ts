@@ -3,12 +3,12 @@ import { FlagEvaluator, InMemoryFlagStore } from '@platform/flags';
 import {
   InMemoryTenantsFacade,
   PlanEntitlementsProvider,
-} from '../../../tenants/__tests__/utils/index.js';
+} from '../../../tenants/__tests__/utils/index.ts';
 import {
   InMemoryTenantAccessRepository,
   InMemoryUserAccessRepository,
-} from '../../__tests__/utils/index.js';
-import { AccessResolver } from '../access-resolver.js';
+} from '../../__tests__/utils/index.ts';
+import { AccessResolver } from '../access-resolver.ts';
 
 const TENANT = 'tenant-acme';
 const USER = 'user-ana';

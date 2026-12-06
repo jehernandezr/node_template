@@ -11,8 +11,8 @@ import {
 import type { PageQuery } from '@contracts/platform';
 import type { Actor } from '@platform/auth';
 import { CurrentActor, Endpoint, Input, Resource } from '@platform/http/nest';
-import { NotificationsResource } from '../../../shared/enums/notifications-resource.enum.js';
-import { ManageInboxUseCase } from '../application/manage-inbox.use-case.js';
+import { NotificationsResource } from '../../../shared/enums/notifications-resource.enum.ts';
+import { ManageInboxUseCase } from '../application/manage-inbox.use-case.ts';
 
 /** HTTP routes of the inbox of the signed-in user. */
 @Resource(NotificationsResource.Inbox)

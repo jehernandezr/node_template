@@ -1,5 +1,5 @@
-import type { DatabaseTokenRequest } from '../../model/database-token-request.js';
-import { DatabaseTokenProvider } from '../../ports/database-token-provider.js';
+import type { DatabaseTokenRequest } from '../../model/database-token-request.ts';
+import { DatabaseTokenProvider } from '../../ports/database-token-provider.ts';
 
 /**
  * Signer double: records every request and answers with the password it was given, or with a numbered token when it

@@ -6,16 +6,16 @@ import type {
   RegisterPasskeyRequest,
 } from '@contracts/identity';
 import { Clock, IdGenerator, TransactionManager } from '@platform/kernel';
-import { IdentitySettings } from '../../../identity.settings.js';
-import type { UserRef } from '../../../shared/types/user-ref.type.js';
-import { UsersFacade } from '../../users/index.js';
-import type { Passkey } from '../domain/passkey.js';
-import { PasskeyDirectory } from '../ports/passkey-directory.js';
-import { PasskeyRepository } from '../ports/passkey.repository.js';
-import { WebAuthnPurpose } from '../domain/webauthn-challenge.js';
-import { WebAuthnVerifier } from '../ports/webauthn-verifier.js';
-import { PasskeyCeremony } from './passkey-ceremony.js';
-import { IdentityError } from '../../../shared/errors/identity.error.js';
+import { IdentitySettings } from '../../../identity.settings.ts';
+import type { UserRef } from '../../../shared/types/user-ref.type.ts';
+import { UsersFacade } from '../../users/index.ts';
+import type { Passkey } from '../domain/passkey.ts';
+import { PasskeyDirectory } from '../ports/passkey-directory.ts';
+import { PasskeyRepository } from '../ports/passkey.repository.ts';
+import { WebAuthnPurpose } from '../domain/webauthn-challenge.ts';
+import { WebAuthnVerifier } from '../ports/webauthn-verifier.ts';
+import { PasskeyCeremony } from './passkey-ceremony.ts';
+import { IdentityError } from '../../../shared/errors/identity.error.ts';
 
 /** Registration, listing and removal of the user's passkeys. */
 @Injectable()

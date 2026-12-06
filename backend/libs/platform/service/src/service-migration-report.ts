@@ -1,6 +1,6 @@
 import type { MigrationReport } from '@platform/persistence';
 import type { ShardRegistration } from '@platform/sharding';
-import type { MigrationTarget } from './migration-target.enum.js';
+import type { MigrationTarget } from './migration-target.enum.ts';
 
 /**
  * Result of `ServiceMigrator.run`: one entry per migrated database, in the order they were migrated, and the shards

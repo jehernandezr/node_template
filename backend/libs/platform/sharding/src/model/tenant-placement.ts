@@ -1,4 +1,4 @@
-import type { TenantStatus } from './tenant-status.enum.js';
+import type { TenantStatus } from './tenant-status.enum.ts';
 
 /** Where a tenant lives: its region and the logical shards assigned to it. */
 export interface TenantPlacement {

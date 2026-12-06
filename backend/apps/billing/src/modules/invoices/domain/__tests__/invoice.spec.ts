@@ -4,8 +4,8 @@ import {
   InvoiceLineKind,
   InvoiceStatus,
 } from '@contracts/billing';
-import { CollectionRetrySchedule } from '../collection-retry-schedule.js';
-import { Invoice } from '../invoice.js';
+import { CollectionRetrySchedule } from '../collection-retry-schedule.ts';
+import { Invoice } from '../invoice.ts';
 
 const ISSUED_AT = new Date('2026-12-01T00:00:00.000Z');
 const RETRIES = new CollectionRetrySchedule([1, 3]);

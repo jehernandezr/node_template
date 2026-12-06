@@ -1,4 +1,4 @@
-import type { SagaDefinitionIssueCode } from './saga-definition-issue-code.enum.js';
+import type { SagaDefinitionIssueCode } from './saga-definition-issue-code.enum.ts';
 
 /** Issue found in a saga definition. */
 export interface SagaDefinitionIssue {

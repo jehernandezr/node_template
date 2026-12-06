@@ -1,11 +1,11 @@
 import { Compensation, defineCall } from '@contracts/platform';
-import { ReportsCall } from '../enums/identifiers.enum.js';
+import { ReportsCall } from '../enums/identifiers.enum.ts';
 import {
   EraseReportsUserInputSchema,
   EraseReportsUserResultSchema,
   RestoreReportsUserInputSchema,
   RestoreReportsUserResultSchema,
-} from '../schemas/report.schema.js';
+} from '../schemas/report.schema.ts';
 
 /**
  * Hides a user as requester of the runs: the runs show the erased requester from now on, and the purge job replaces

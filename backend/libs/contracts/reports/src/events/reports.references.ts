@@ -1,5 +1,5 @@
 import { defineTopicReference } from '@contracts/platform';
-import { NotificationsReference } from '../enums/identifiers.enum.js';
+import { NotificationsReference } from '../enums/identifiers.enum.ts';
 
 /**
  * Notifications topic with the messages reports counts. It is referenced by

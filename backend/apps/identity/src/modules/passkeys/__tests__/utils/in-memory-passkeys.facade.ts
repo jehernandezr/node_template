@@ -1,5 +1,5 @@
-import type { UserRef } from '../../../../shared/types/user-ref.type.js';
-import { PasskeysFacade } from '../../application/passkeys.facade.js';
+import type { UserRef } from '../../../../shared/types/user-ref.type.ts';
+import { PasskeysFacade } from '../../application/passkeys.facade.ts';
 
 /** In-memory passkeys: only remembers which users have any and which region they were moved to. */
 export class InMemoryPasskeysFacade extends PasskeysFacade {

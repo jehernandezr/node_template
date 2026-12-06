@@ -2,8 +2,8 @@ import { Injectable } from '@nestjs/common';
 import { Clock, DurationMs } from '@platform/kernel';
 import { LoggerPort } from '@platform/observability';
 import { UserErasures } from '@platform/persistence';
-import { IdentitySettings } from '../../../identity.settings.js';
-import { PurgeUserUseCase } from './purge-user.use-case.js';
+import { IdentitySettings } from '../../../identity.settings.ts';
+import { PurgeUserUseCase } from './purge-user.use-case.ts';
 
 /**
  * Deletes for good the users whose grace period ended, one by one, and then takes their mark away. A user restored

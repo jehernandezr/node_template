@@ -1,4 +1,4 @@
-import type { StoredFrame } from '../stream/realtime-frame.js';
+import type { StoredFrame } from '../stream/realtime-frame.ts';
 
 /** `text/event-stream` format: the id allows resuming with `Last-Event-ID`. Pure utility. */
 export class SseFrameEncoder {

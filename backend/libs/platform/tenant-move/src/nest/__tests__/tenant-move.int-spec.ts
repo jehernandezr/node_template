@@ -16,8 +16,8 @@ import {
 import { ContainerRuntime } from '@platform/kernel/test-utils';
 import { CallOutcomeKind } from '@platform/primitives';
 import { ShardRouter, TenantStatus } from '@platform/sharding';
-import { TenantMoveErrorCode } from '../../errors/tenant-move-error-code.enum.js';
-import { TenantMoves } from '../../application/tenant-moves.js';
+import { TenantMoveErrorCode } from '../../errors/tenant-move-error-code.enum.ts';
+import { TenantMoves } from '../../application/tenant-moves.ts';
 import {
   LedgerCredited,
   LedgerGroup,
@@ -28,7 +28,7 @@ import {
   ServiceLedgerWriter,
   TwoRegionLedger,
   type AckedLedger,
-} from './utils/index.js';
+} from './utils/index.ts';
 
 const ids = new UuidV7IdGenerator(new SystemClock(), new SystemRandomSource());
 const newId = (): string => ids.next().toString();

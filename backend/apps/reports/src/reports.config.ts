@@ -1,8 +1,8 @@
 import { z } from 'zod';
 import { envNumber, serviceConfigSchema } from '@platform/config';
 import { internalHttpConfigSchema } from '@platform/service';
-import { ReportsDefaults } from './shared/constants/reports-defaults.constants.js';
-import { ReportResultStoreKind } from './shared/enums/report-result-store-kind.enum.js';
+import { ReportsDefaults } from './shared/constants/reports-defaults.constants.ts';
+import { ReportResultStoreKind } from './shared/enums/report-result-store-kind.enum.ts';
 
 /** reports configuration. */
 export const reportsConfigSchema = serviceConfigSchema.extend({

@@ -1,7 +1,7 @@
 import type { CallDefinition } from '@contracts/platform';
-import type { HandlerInputOf, CallOutputOf } from '../contract/call-io.type.js';
-import type { CallMeta } from '../transport/call-meta.js';
-import type { HandlerResult } from './handler-result.js';
+import type { HandlerInputOf, CallOutputOf } from '../contract/call-io.type.ts';
+import type { CallMeta } from '../transport/call-meta.ts';
+import type { HandlerResult } from './handler-result.ts';
 
 /**
  * Handler of a call. It returns a `HandlerResult` or throws: a thrown

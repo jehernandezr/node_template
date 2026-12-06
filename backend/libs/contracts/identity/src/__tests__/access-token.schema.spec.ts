@@ -1,4 +1,4 @@
-import { AccessTokenClaimsSchema } from '../schemas/access-token.schema.js';
+import { AccessTokenClaimsSchema } from '../schemas/access-token.schema.ts';
 
 const validClaims = {
   iss: 'https://identity.test',

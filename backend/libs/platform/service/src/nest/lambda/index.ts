@@ -1,2 +1,2 @@
-export * from './lambda-bootstrap.js';
-export * from './lambda-bootstrap-options.js';
+export * from './lambda-bootstrap.ts';
+export * from './lambda-bootstrap-options.ts';

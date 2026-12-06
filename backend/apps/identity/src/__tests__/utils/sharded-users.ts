@@ -2,16 +2,16 @@ import { createHash } from 'node:crypto';
 import { Clock, IdGenerator, TransactionManager } from '@platform/kernel';
 import { SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { MessageBus } from '@platform/messaging';
-import { IdentitySettings } from '../../identity.settings.js';
-import type { UserRef } from '../../shared/types/user-ref.type.js';
-import { AccessFacade } from '../../modules/access/index.js';
-import { PasswordsFacade } from '../../modules/passwords/index.js';
-import { UserRegistrar } from '../../modules/users/application/user-registrar.js';
-import { EmailFingerprinter } from '../../modules/users/ports/email-fingerprinter.js';
-import { UserDirectory } from '../../modules/users/ports/user-directory.js';
-import { UserRepository } from '../../modules/users/ports/user.repository.js';
-import type { IdentityTestApp } from './identity-test-app.js';
-import { PresetIdGenerator } from './preset-id-generator.js';
+import { IdentitySettings } from '../../identity.settings.ts';
+import type { UserRef } from '../../shared/types/user-ref.type.ts';
+import { AccessFacade } from '../../modules/access/index.ts';
+import { PasswordsFacade } from '../../modules/passwords/index.ts';
+import { UserRegistrar } from '../../modules/users/application/user-registrar.ts';
+import { EmailFingerprinter } from '../../modules/users/ports/email-fingerprinter.ts';
+import { UserDirectory } from '../../modules/users/ports/user-directory.ts';
+import { UserRepository } from '../../modules/users/ports/user.repository.ts';
+import type { IdentityTestApp } from './identity-test-app.ts';
+import { PresetIdGenerator } from './preset-id-generator.ts';
 
 /** A verified test user with their email. */
 export interface PlacedUser {

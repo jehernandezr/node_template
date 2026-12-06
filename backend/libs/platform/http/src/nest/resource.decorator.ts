@@ -1,7 +1,7 @@
 import { applyDecorators, Controller, SetMetadata } from '@nestjs/common';
-import type { ResourceOptions } from '../endpoint-options.js';
-import { HttpMetadataKey } from './http-metadata-key.enum.js';
-import type { ResourceMetadata } from './resource-metadata.js';
+import type { ResourceOptions } from '../endpoint-options.ts';
+import { HttpMetadataKey } from './http-metadata-key.enum.ts';
+import type { ResourceMetadata } from './resource-metadata.ts';
 
 /** Writes the `@Resource` metadata. */
 export class ResourceDecorator {

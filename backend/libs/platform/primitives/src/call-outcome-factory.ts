@@ -1,6 +1,6 @@
 import { DomainError, FailureKind } from '@platform/kernel';
-import { CallOutcome } from './call-outcome.js';
-import type { FailureClassifier } from './failure/failure-classifier.js';
+import { CallOutcome } from './call-outcome.ts';
+import type { FailureClassifier } from './failure/failure-classifier.ts';
 
 /**
  * Converts a thrown value into a `CallOutcome`. Receives the classifier so

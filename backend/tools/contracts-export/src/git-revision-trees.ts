@@ -1,8 +1,8 @@
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import { GitSourceTree } from './git-source-tree.js';
-import { RevisionTrees } from './revision-trees.js';
-import type { SourceTree } from './source-tree.js';
+import { GitSourceTree } from './git-source-tree.ts';
+import { RevisionTrees } from './revision-trees.ts';
+import type { SourceTree } from './source-tree.ts';
 
 const run = promisify(execFile);
 

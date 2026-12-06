@@ -3,7 +3,7 @@ import {
   NotificationPolicy,
   type NotificationType,
 } from '@contracts/notifications';
-import type { NotificationPreferences } from './notification-preferences.js';
+import type { NotificationPreferences } from './notification-preferences.ts';
 
 /** What the policy needs to know about the moment of delivery. */
 export interface DeliveryContext {

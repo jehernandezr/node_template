@@ -1,4 +1,4 @@
-import type { RegistryIssueCode } from './registry-issue-code.enum.js';
+import type { RegistryIssueCode } from './registry-issue-code.enum.ts';
 
 /** Problem that `ContractRegistry.validate()` finds. */
 export interface RegistryIssue {

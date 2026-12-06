@@ -1,11 +1,11 @@
-import { GeneratorCommand, GeneratorExitCode } from '../generator-command.js';
-import { SkeletonVerifier } from '../skeleton-verifier.js';
-import { GeneratorSmoke } from '../generator-smoke.js';
+import { GeneratorCommand, GeneratorExitCode } from '../generator-command.ts';
+import { SkeletonVerifier } from '../skeleton-verifier.ts';
+import { GeneratorSmoke } from '../generator-smoke.ts';
 import {
   GeneratorWorkspace,
   RecordingCommandRunner,
   RecordingOutput,
-} from './utils/index.js';
+} from './utils/index.ts';
 
 function commandIn(workspace: GeneratorWorkspace, output: RecordingOutput) {
   return new GeneratorCommand(

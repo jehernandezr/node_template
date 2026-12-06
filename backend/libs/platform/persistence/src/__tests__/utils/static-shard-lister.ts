@@ -1,5 +1,5 @@
-import type { ShardLocation } from '../../model/shard-location.js';
-import { ShardLister } from '../../ports/shard-lister.js';
+import type { ShardLocation } from '../../model/shard-location.ts';
+import { ShardLister } from '../../ports/shard-lister.ts';
 
 /** `ShardLister` with a fixed list of shards, for tests and for the two-shard harness. */
 export class StaticShardLister extends ShardLister {

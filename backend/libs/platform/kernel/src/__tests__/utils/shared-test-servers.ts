@@ -1,6 +1,6 @@
-import type { SharedPostgres } from './shared-postgres.js';
-import { SharedServerVariable } from './shared-server-variable.enum.js';
-import type { SharedValkey } from './shared-valkey.js';
+import type { SharedPostgres } from './shared-postgres.ts';
+import { SharedServerVariable } from './shared-server-variable.enum.ts';
+import type { SharedValkey } from './shared-valkey.ts';
 
 /**
  * Reads the PostgreSQL and the Valkey that the Jest `globalSetup` started for every integration suite of the run.

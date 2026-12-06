@@ -1,6 +1,6 @@
 import type { Server } from 'node:http';
 import type { HttpAdapterHost } from '@nestjs/core';
-import type { RealtimeHost, StreamRequestHandler } from '../realtime-host.js';
+import type { RealtimeHost, StreamRequestHandler } from '../realtime-host.ts';
 
 /** The Nest app's HTTP server as host of the transports. */
 export class NestRealtimeHost implements RealtimeHost {

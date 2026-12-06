@@ -1,4 +1,4 @@
-import type { LogLevel } from './log-level.enum.js';
+import type { LogLevel } from './log-level.enum.ts';
 
 /**
  * A log ready to write: the message and the fields are already redacted and

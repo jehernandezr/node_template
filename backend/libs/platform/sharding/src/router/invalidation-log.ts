@@ -1,4 +1,4 @@
-import { LruMap } from '../lru-map.js';
+import { LruMap } from '../lru-map.ts';
 
 /**
  * Latest invalidation sequence per key, bounded. A forgotten key

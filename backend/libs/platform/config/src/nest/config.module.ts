@@ -1,12 +1,12 @@
 import { Module, type DynamicModule } from '@nestjs/common';
-import { AppConfig } from '../app-config.js';
-import { ConfigLoader } from '../config-loader.js';
-import type { ConfigEnv } from '../config-env.js';
-import { ConfigRegistry } from '../config-registry.js';
-import type { ConfigSection } from '../config-section.js';
-import { RegistryAppConfig } from '../registry-app-config.js';
-import type { ConfigModuleOptions } from './config-module-options.js';
-import { CONFIG_ENV } from './config.tokens.js';
+import { AppConfig } from '../app-config.ts';
+import { ConfigLoader } from '../config-loader.ts';
+import type { ConfigEnv } from '../config-env.ts';
+import { ConfigRegistry } from '../config-registry.ts';
+import type { ConfigSection } from '../config-section.ts';
+import { RegistryAppConfig } from '../registry-app-config.ts';
+import type { ConfigModuleOptions } from './config-module-options.ts';
+import { CONFIG_ENV } from './config.tokens.ts';
 
 /**
  * Configuration. `forRoot` is global and provides `AppConfig`, `ConfigLoader` and

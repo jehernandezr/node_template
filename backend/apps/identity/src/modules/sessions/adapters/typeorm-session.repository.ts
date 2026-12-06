@@ -1,10 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import { RepositoryKit, UserShardRepository } from '@platform/persistence';
 import { IsNull } from 'typeorm';
-import type { Session } from '../domain/session.js';
-import { SessionRepository } from '../ports/session.repository.js';
-import { SessionEntity } from './entities/session.entity.js';
-import { SessionMapper } from './session.mapper.js';
+import type { Session } from '../domain/session.ts';
+import { SessionRepository } from '../ports/session.repository.ts';
+import { SessionEntity } from './entities/session.entity.ts';
+import { SessionMapper } from './session.mapper.ts';
 
 /** `SessionRepository` over `sessions` of the user shard. */
 @Injectable()

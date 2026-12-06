@@ -1,10 +1,10 @@
 import { Permission, TenantRole } from '@contracts/identity';
 import { SequentialIdGenerator } from '@platform/kernel/test-utils';
-import { TenantAccessRepository } from '../../ports/tenant-access.repository.js';
-import type { Group } from '../../domain/group.js';
-import type { Membership } from '../../domain/membership.js';
-import type { Role } from '../../domain/role.js';
-import { ListMembersByPermissionUseCase } from '../list-members-by-permission.use-case.js';
+import { TenantAccessRepository } from '../../ports/tenant-access.repository.ts';
+import type { Group } from '../../domain/group.ts';
+import type { Membership } from '../../domain/membership.ts';
+import type { Role } from '../../domain/role.ts';
+import { ListMembersByPermissionUseCase } from '../list-members-by-permission.use-case.ts';
 
 /** Only the reads the use case makes; the rest is never called. */
 class ReadOnlyTenantAccess extends TenantAccessRepository {

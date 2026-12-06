@@ -3,7 +3,7 @@ import type {
   TransactionOptions,
   UnitOfWork,
 } from '@platform/kernel';
-import type { TransactionSession } from './model/transaction-session.js';
+import type { TransactionSession } from './model/transaction-session.ts';
 
 /**
  * A transaction that binds to one shard on its first statement: its options, its session once bound and the pending

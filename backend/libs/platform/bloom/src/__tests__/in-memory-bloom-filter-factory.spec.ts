@@ -1,6 +1,6 @@
-import { BloomDefinitionResolver } from '../bloom-definition-resolver.js';
-import { InMemoryBloomFilterFactory } from '../in-memory-bloom-filter-factory.js';
-import { InMemoryAsyncBloomFilter } from '../in-memory-async-bloom-filter.js';
+import { BloomDefinitionResolver } from '../bloom-definition-resolver.ts';
+import { InMemoryBloomFilterFactory } from '../in-memory-bloom-filter-factory.ts';
+import { InMemoryAsyncBloomFilter } from '../in-memory-async-bloom-filter.ts';
 
 describe('InMemoryBloomFilterFactory', () => {
   it('creates an empty rebuildable in-memory filter for the definition', async () => {

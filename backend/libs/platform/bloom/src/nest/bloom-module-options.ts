@@ -1,7 +1,7 @@
 import type { ModuleMetadata, Type } from '@nestjs/common';
-import type { BloomFilterDefinition } from '../bloom-filter-definition.js';
-import type { BloomFilterFactory } from '../bloom-filter-factory.js';
-import type { BloomRebuildSourceProvider } from '../bloom-rebuild-source-provider.js';
+import type { BloomFilterDefinition } from '../bloom-filter-definition.ts';
+import type { BloomFilterFactory } from '../bloom-filter-factory.ts';
+import type { BloomRebuildSourceProvider } from '../bloom-rebuild-source-provider.ts';
 import type { Abstract } from '@nestjs/common';
 
 /** Options of `BloomModule.forRoot`. */

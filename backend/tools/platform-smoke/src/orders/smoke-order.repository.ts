@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { RepositoryKit, TenantIsolatedRepository } from '@platform/persistence';
-import type { SmokeOrder } from './smoke-order.js';
-import { SmokeOrderEntity } from './smoke-order.entity.js';
-import { SmokeOrderMapper } from './smoke-order.mapper.js';
+import type { SmokeOrder } from './smoke-order.ts';
+import { SmokeOrderEntity } from './smoke-order.entity.ts';
+import { SmokeOrderMapper } from './smoke-order.mapper.ts';
 
 /** Orders of the tenant of the request context, or the one `forTenant` names, on its assigned shard. */
 @Injectable()

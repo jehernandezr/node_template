@@ -9,36 +9,36 @@ import {
   QueryParamsCodec,
   validateContract,
 } from '@contracts/platform';
-import { identityContract } from '../contract.js';
+import { identityContract } from '../contract.ts';
 import {
   FeatureFlag,
   Permission,
   PlanFeature,
   PlatformRole,
-} from '../enums/access.enum.js';
-import { IdentityErrorCode, IdentityCall } from '../enums/identifiers.enum.js';
-import { identityErrorCatalog } from '../errors/identity-error-catalog.js';
+} from '../enums/access.enum.ts';
+import { IdentityErrorCode, IdentityCall } from '../enums/identifiers.enum.ts';
+import { identityErrorCatalog } from '../errors/identity-error-catalog.ts';
 import {
   GetSessionAccessRoute,
   RevokeSessionRoute,
   ListSessionsRoute,
-} from '../http/session.routes.js';
+} from '../http/session.routes.ts';
 import {
   RefreshSessionRoute,
   RequestMfaChallengeRoute,
   SignInRoute,
   SignOutRoute,
   VerifyMfaRoute,
-} from '../http/auth.routes.js';
-import { SessionGuardErrors } from '../http/session-guard.errors.js';
+} from '../http/auth.routes.ts';
+import { SessionGuardErrors } from '../http/session-guard.errors.ts';
 import {
   RequestStepUpChallengeRoute,
   StartStepUpRoute,
   VerifyStepUpRoute,
-} from '../http/step-up.routes.js';
-import { IdentityEventsTopic } from '../events/identity.topics.js';
-import { SessionRevokedEvent } from '../events/identity.events.js';
-import { RevokeUserSessionsCall } from '../internal/identity.calls.js';
+} from '../http/step-up.routes.ts';
+import { IdentityEventsTopic } from '../events/identity.topics.ts';
+import { SessionRevokedEvent } from '../events/identity.events.ts';
+import { RevokeUserSessionsCall } from '../internal/identity.calls.ts';
 
 describe('identity access enums', () => {
   it('keep the wire values the front already uses and add the identity ones', () => {

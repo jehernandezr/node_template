@@ -8,9 +8,9 @@ import {
 import { Secret } from '@platform/config';
 import { InternalApiSignerKind } from '@platform/internal-api';
 import { ServiceDefinitionValidator } from '@platform/service';
-import { identityConfigSchema } from '../identity.config.js';
-import { identityService } from '../identity.service.js';
-import { IdentityTestEnvironment, StaticAppConfig } from './utils/index.js';
+import { identityConfigSchema } from '../identity.config.ts';
+import { identityService } from '../identity.service.ts';
+import { IdentityTestEnvironment, StaticAppConfig } from './utils/index.ts';
 
 /** Credentials built in the test: they never leave the process. */
 class FixedCredentials extends AwsCredentialsProvider {

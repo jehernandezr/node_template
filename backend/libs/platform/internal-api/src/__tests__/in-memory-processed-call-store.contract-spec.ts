@@ -3,7 +3,7 @@ import {
   runIdempotencyStoreContract,
   type ContractOrder,
 } from '@platform/primitives/test-utils';
-import { InMemoryProcessedCallStore } from './utils/index.js';
+import { InMemoryProcessedCallStore } from './utils/index.ts';
 
 describe('InMemoryProcessedCallStore contract', () => {
   runIdempotencyStoreContract(() => {

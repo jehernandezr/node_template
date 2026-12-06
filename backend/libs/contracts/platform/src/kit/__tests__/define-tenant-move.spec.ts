@@ -1,6 +1,6 @@
-import { Compensation } from '../../enums/compensation.enum.js';
-import { defineTenantMoveCalls } from '../define-tenant-move.js';
-import { defineServiceContract } from '../define-service-contract.js';
+import { Compensation } from '../../enums/compensation.enum.ts';
+import { defineTenantMoveCalls } from '../define-tenant-move.ts';
+import { defineServiceContract } from '../define-service-contract.ts';
 
 describe('defineTenantMoveCalls', () => {
   const moves = defineTenantMoveCalls('sample');

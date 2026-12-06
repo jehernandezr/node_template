@@ -1,9 +1,9 @@
 import { z } from 'zod';
-import { HttpMethod } from '../../enums/http-method.enum.js';
-import { QueryValueKind } from '../../enums/query-value-kind.enum.js';
-import { Access } from '../access.js';
-import { defineRoute } from '../define-route.js';
-import { QueryParamsCodec } from '../query-params-codec.js';
+import { HttpMethod } from '../../enums/http-method.enum.ts';
+import { QueryValueKind } from '../../enums/query-value-kind.enum.ts';
+import { Access } from '../access.ts';
+import { defineRoute } from '../define-route.ts';
+import { QueryParamsCodec } from '../query-params-codec.ts';
 
 describe('QueryParamsCodec', () => {
   describe('decode', () => {

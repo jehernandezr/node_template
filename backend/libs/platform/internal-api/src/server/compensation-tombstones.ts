@@ -1,11 +1,11 @@
 import { ClaimState } from '@platform/kernel';
 import { CallOutcome, type Deadline } from '@platform/primitives';
-import { CompensationKey } from '../contract/compensation-key.js';
-import { IdempotencyKeyPolicy } from '../contract/idempotency-key-policy.js';
-import { InternalApiReason } from '../contract/internal-api-reason.enum.js';
-import { InternalApiErrorCode } from '../errors/internal-api-error-code.enum.js';
-import type { CallMeta } from '../transport/call-meta.js';
-import type { ProcessedCallStore } from './processed-call-store.js';
+import { CompensationKey } from '../contract/compensation-key.ts';
+import { IdempotencyKeyPolicy } from '../contract/idempotency-key-policy.ts';
+import { InternalApiReason } from '../contract/internal-api-reason.enum.ts';
+import { InternalApiErrorCode } from '../errors/internal-api-error-code.enum.ts';
+import type { CallMeta } from '../transport/call-meta.ts';
+import type { ProcessedCallStore } from './processed-call-store.ts';
 
 /**
  * Before running a saga compensation it lays a tombstone on the key of the step it undoes. If that step never arrived,

@@ -1,10 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import type { NotificationPreferences as PreferencesView } from '@contracts/notifications';
 import type { UserRef } from '@contracts/platform';
-import { NotificationsDefaults } from '../../../shared/constants/notifications-defaults.constants.js';
-import { NotificationPreferences } from '../domain/notification-preferences.js';
-import { PreferencesRepository } from '../ports/preferences.repository.js';
-import { PreferencesFacade } from './preferences.facade.js';
+import { NotificationsDefaults } from '../../../shared/constants/notifications-defaults.constants.ts';
+import { NotificationPreferences } from '../domain/notification-preferences.ts';
+import { PreferencesRepository } from '../ports/preferences.repository.ts';
+import { PreferencesFacade } from './preferences.facade.ts';
 
 /** Reads and saves the user's preferences in their shard. */
 @Injectable()

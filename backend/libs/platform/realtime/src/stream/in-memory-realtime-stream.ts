@@ -1,5 +1,5 @@
-import type { RealtimeFrame, StoredFrame } from './realtime-frame.js';
-import { RealtimeStream, type StreamUnsubscribe } from './realtime-stream.js';
+import type { RealtimeFrame, StoredFrame } from './realtime-frame.ts';
+import { RealtimeStream, type StreamUnsubscribe } from './realtime-stream.ts';
 
 /**
  * In-process stream, for a service with a single instance and without Valkey. Retains the last

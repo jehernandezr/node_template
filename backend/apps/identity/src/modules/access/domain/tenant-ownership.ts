@@ -1,7 +1,7 @@
 import { IdentityErrorCode, TenantRole } from '@contracts/identity';
-import { IdentityError } from '../../../shared/errors/identity.error.js';
-import type { Group } from './group.js';
-import type { Membership } from './membership.js';
+import { IdentityError } from '../../../shared/errors/identity.error.ts';
+import type { Group } from './group.ts';
+import type { Membership } from './membership.ts';
 
 /**
  * The rule that a tenant with members always keeps an owner. A member who is leaving (their account is being

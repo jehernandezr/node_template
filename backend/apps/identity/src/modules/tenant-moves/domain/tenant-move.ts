@@ -1,4 +1,4 @@
-import type { TenantMoveStatus } from './tenant-move-status.enum.js';
+import type { TenantMoveStatus } from './tenant-move-status.enum.ts';
 
 /** A tenant move as identity records it in the catalog. */
 export interface TenantMove {

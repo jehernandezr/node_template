@@ -1,12 +1,12 @@
-import { Compensation } from '../enums/compensation.enum.js';
-import { TenantMoveLimits } from '../constants/tenant-move.constants.js';
+import { Compensation } from '../enums/compensation.enum.ts';
+import { TenantMoveLimits } from '../constants/tenant-move.constants.ts';
 import {
   TenantMoveAckSchema,
   TenantMoveProgressSchema,
   TenantMoveRefSchema,
   TenantMoveVerificationSchema,
-} from '../schemas/tenant-move.schema.js';
-import { defineCall, type CallDefinition } from './define-call.js';
+} from '../schemas/tenant-move.schema.ts';
+import { defineCall, type CallDefinition } from './define-call.ts';
 
 /** The five move calls of a service, with the keys its contract uses. */
 export interface TenantMoveCalls {

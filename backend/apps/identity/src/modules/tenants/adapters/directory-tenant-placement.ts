@@ -8,8 +8,8 @@ import {
   TenantStatus,
   type TenantPlacement as DirectoryPlacement,
 } from '@platform/sharding';
-import type { PlacedTenant } from '../domain/placed-tenant.js';
-import { TenantPlacement } from '../ports/tenant-placement.js';
+import type { PlacedTenant } from '../domain/placed-tenant.ts';
+import { TenantPlacement } from '../ports/tenant-placement.ts';
 
 /**
  * Places tenants with the injected `TenantPlacer` over the catalog's shard directory.

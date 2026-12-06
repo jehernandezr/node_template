@@ -1,4 +1,4 @@
-import { CommandRunner, type CommandRun } from '../../command-runner.js';
+import { CommandRunner, type CommandRun } from '../../command-runner.ts';
 
 /** Records each command and responds with the code requested for call number `n`, starting at 1; otherwise 0. */
 export class RecordingCommandRunner extends CommandRunner {

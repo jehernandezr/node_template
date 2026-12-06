@@ -6,8 +6,8 @@ import {
 } from '@platform/persistence';
 import { RecordingLogger } from '@platform/persistence/test-utils';
 import type { EntityManager } from 'typeorm';
-import { CatalogClaimManagers } from '../database/catalog-claim-managers.js';
-import { CatalogEntityManagers } from '../database/catalog-entity-managers.js';
+import { CatalogClaimManagers } from '../database/catalog-claim-managers.ts';
+import { CatalogEntityManagers } from '../database/catalog-entity-managers.ts';
 
 /** Catalog that records where each call went instead of opening connections. */
 class RecordingCatalogEntityManagers extends CatalogEntityManagers {

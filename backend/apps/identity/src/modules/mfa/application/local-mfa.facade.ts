@@ -5,18 +5,18 @@ import type {
   SignInResponse,
   StepUpResult,
 } from '@contracts/identity';
-import type { PendingPurpose } from '../../../shared/enums/pending-purpose.enum.js';
-import type { PendingAuthentication } from '../../../shared/types/pending-authentication.type.js';
-import type { UserRef } from '../../../shared/types/user-ref.type.js';
-import { PendingAuthenticationStore } from '../ports/pending-authentication-store.js';
-import { StepUpUseCase } from './step-up.use-case.js';
-import { VerifyMfaUseCase } from './verify-mfa.use-case.js';
-import { ChallengeStore } from '../ports/challenge-store.js';
-import { MfaFactorRepository } from '../ports/mfa-factor-repository.js';
-import type { StartPendingInput } from '../domain/start-pending-input.js';
-import { MfaFacade } from './mfa.facade.js';
-import { StartPendingMfaUseCase } from './start-pending-mfa.use-case.js';
-import { UserFailureCap } from './user-failure-cap.js';
+import type { PendingPurpose } from '../../../shared/enums/pending-purpose.enum.ts';
+import type { PendingAuthentication } from '../../../shared/types/pending-authentication.type.ts';
+import type { UserRef } from '../../../shared/types/user-ref.type.ts';
+import { PendingAuthenticationStore } from '../ports/pending-authentication-store.ts';
+import { StepUpUseCase } from './step-up.use-case.ts';
+import { VerifyMfaUseCase } from './verify-mfa.use-case.ts';
+import { ChallengeStore } from '../ports/challenge-store.ts';
+import { MfaFactorRepository } from '../ports/mfa-factor-repository.ts';
+import type { StartPendingInput } from '../domain/start-pending-input.ts';
+import { MfaFacade } from './mfa.facade.ts';
+import { StartPendingMfaUseCase } from './start-pending-mfa.use-case.ts';
+import { UserFailureCap } from './user-failure-cap.ts';
 
 /** `MfaFacade` inside the process. */
 @Injectable()

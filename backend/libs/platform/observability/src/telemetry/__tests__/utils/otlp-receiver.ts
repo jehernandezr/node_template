@@ -1,6 +1,6 @@
 import { createServer, type IncomingHttpHeaders, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { OtlpPath } from '../../otlp-path.enum.js';
+import { OtlpPath } from '../../otlp-path.enum.ts';
 
 /** One OTLP/HTTP JSON request the receiver accepted. */
 export interface OtlpRequest {

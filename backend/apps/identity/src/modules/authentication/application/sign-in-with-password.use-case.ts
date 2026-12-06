@@ -10,28 +10,28 @@ import {
 } from '@contracts/identity';
 import { Clock, IdGenerator } from '@platform/kernel';
 import { RequestContextStore } from '@platform/observability';
-import { IdentitySettings } from '../../../identity.settings.js';
-import { DeploymentRegion } from '../../../shared/sign-in/deployment-region.js';
-import { PendingPurpose } from '../../../shared/enums/pending-purpose.enum.js';
-import { IdentityError } from '../../../shared/errors/identity.error.js';
-import { SignInResponses } from '../../../shared/utils/sign-in-responses.js';
-import type { ClientInfo } from '../../../shared/types/client-info.type.js';
-import type { UserRef } from '../../../shared/types/user-ref.type.js';
-import { AccessFacade } from '../../access/index.js';
-import { SecurityAlerts } from '../../alerts/index.js';
-import { DevicesFacade, type DeviceProof } from '../../devices/index.js';
-import { MfaFacade } from '../../mfa/index.js';
-import { PasswordsFacade } from '../../passwords/index.js';
-import { SessionsFacade } from '../../sessions/index.js';
-import { UsersFacade, type UserSnapshot } from '../../users/index.js';
-import { MfaRequirementPolicy } from '../domain/mfa-requirement-policy.js';
-import { LockoutKeys } from './lockout-keys.js';
-import { LoginLockout } from './login-lockout.js';
+import { IdentitySettings } from '../../../identity.settings.ts';
+import { DeploymentRegion } from '../../../shared/sign-in/deployment-region.ts';
+import { PendingPurpose } from '../../../shared/enums/pending-purpose.enum.ts';
+import { IdentityError } from '../../../shared/errors/identity.error.ts';
+import { SignInResponses } from '../../../shared/utils/sign-in-responses.ts';
+import type { ClientInfo } from '../../../shared/types/client-info.type.ts';
+import type { UserRef } from '../../../shared/types/user-ref.type.ts';
+import { AccessFacade } from '../../access/index.ts';
+import { SecurityAlerts } from '../../alerts/index.ts';
+import { DevicesFacade, type DeviceProof } from '../../devices/index.ts';
+import { MfaFacade } from '../../mfa/index.ts';
+import { PasswordsFacade } from '../../passwords/index.ts';
+import { SessionsFacade } from '../../sessions/index.ts';
+import { UsersFacade, type UserSnapshot } from '../../users/index.ts';
+import { MfaRequirementPolicy } from '../domain/mfa-requirement-policy.ts';
+import { LockoutKeys } from './lockout-keys.ts';
+import { LoginLockout } from './login-lockout.ts';
 import {
   LoginAttemptReason,
   LoginAttemptResult,
-} from '../domain/login-attempt.js';
-import { LoginAttemptRepository } from '../ports/login-attempt.repository.js';
+} from '../domain/login-attempt.ts';
+import { LoginAttemptRepository } from '../ports/login-attempt.repository.ts';
 
 /** Sign-in with email and password from a client. */
 export interface SignInWithPasswordInput {

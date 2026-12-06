@@ -18,11 +18,11 @@ import {
   type UserCallResult,
   type UserProfile,
 } from '@contracts/identity';
-import { ChangeUserStatusUseCase } from '../application/change-user-status.use-case.js';
-import { EraseUserUseCase } from '../application/erase-user.use-case.js';
-import { RestoreUserUseCase } from '../application/restore-user.use-case.js';
-import { UserProfileView } from '../application/user-profile-view.js';
-import { UserReader } from '../application/user-reader.js';
+import { ChangeUserStatusUseCase } from '../application/change-user-status.use-case.ts';
+import { EraseUserUseCase } from '../application/erase-user.use-case.ts';
+import { RestoreUserUseCase } from '../application/restore-user.use-case.ts';
+import { UserProfileView } from '../application/user-profile-view.ts';
+import { UserReader } from '../application/user-reader.ts';
 
 /** Internal calls of users: suspension, reactivation, profile and the deletion of the account deletion saga. */
 @Injectable()

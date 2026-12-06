@@ -1,8 +1,8 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { SagaSettings } from '@platform/saga';
-import { TenantMoveErrorCode } from '../errors/tenant-move-error-code.enum.js';
-import { PendingRounds } from './utils/pending-rounds.js';
+import { TenantMoveErrorCode } from '../errors/tenant-move-error-code.enum.ts';
+import { PendingRounds } from './utils/pending-rounds.ts';
 
 class AlwaysPendingStep {
   calls = 0;

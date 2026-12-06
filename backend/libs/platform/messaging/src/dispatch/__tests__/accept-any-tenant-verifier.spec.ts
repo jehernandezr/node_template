@@ -1,5 +1,5 @@
-import { AcceptAnyTenantVerifier } from '../accept-any-tenant-verifier.js';
-import { TenantVerifier } from '../tenant-verifier.js';
+import { AcceptAnyTenantVerifier } from '../accept-any-tenant-verifier.ts';
+import { TenantVerifier } from '../tenant-verifier.ts';
 
 describe('AcceptAnyTenantVerifier', () => {
   it('accepts any tenant', async () => {

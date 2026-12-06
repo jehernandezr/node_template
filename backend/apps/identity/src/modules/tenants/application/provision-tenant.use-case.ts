@@ -8,15 +8,15 @@ import {
 } from '@contracts/identity';
 import { Clock, TransactionManager } from '@platform/kernel';
 import { MessageBus } from '@platform/messaging';
-import { IdentityError } from '../../../shared/errors/identity.error.js';
-import type { UserRef } from '../../../shared/types/user-ref.type.js';
-import { AccessFacade } from '../../access/index.js';
-import { UsersFacade } from '../../users/index.js';
-import { TenantDirectory } from '../ports/tenant-directory.js';
-import { TenantPlacement } from '../ports/tenant-placement.js';
-import { TenantRepository } from '../ports/tenant.repository.js';
-import { Tenant } from '../domain/tenant.js';
-import { TenantSummaryView } from './tenant-summary-view.js';
+import { IdentityError } from '../../../shared/errors/identity.error.ts';
+import type { UserRef } from '../../../shared/types/user-ref.type.ts';
+import { AccessFacade } from '../../access/index.ts';
+import { UsersFacade } from '../../users/index.ts';
+import { TenantDirectory } from '../ports/tenant-directory.ts';
+import { TenantPlacement } from '../ports/tenant-placement.ts';
+import { TenantRepository } from '../ports/tenant.repository.ts';
+import { Tenant } from '../domain/tenant.ts';
+import { TenantSummaryView } from './tenant-summary-view.ts';
 
 /** Tenant creation: the owner is optional only for the tenants the region seeds. */
 export interface ProvisionTenantInput extends Omit<

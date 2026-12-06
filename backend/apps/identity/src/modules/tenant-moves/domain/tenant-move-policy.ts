@@ -1,6 +1,6 @@
 import { IdentityErrorCode, TenantKind } from '@contracts/identity';
-import { IdentityError } from '../../../shared/errors/identity.error.js';
-import type { TenantSnapshot } from '../../tenants/domain/tenant-snapshot.js';
+import { IdentityError } from '../../../shared/errors/identity.error.ts';
+import type { TenantSnapshot } from '../../tenants/domain/tenant-snapshot.ts';
 
 /** Which tenant can be moved. */
 export class TenantMovePolicy {

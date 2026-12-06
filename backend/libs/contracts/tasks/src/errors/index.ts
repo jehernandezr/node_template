@@ -1,1 +1,1 @@
-export * from './tasks-error-catalog.js';
+export * from './tasks-error-catalog.ts';

@@ -3,7 +3,7 @@ import {
   type FailureKind,
   type PlatformErrorOptions,
 } from '@platform/kernel';
-import { MessagingErrorCode } from './messaging-error-code.enum.js';
+import { MessagingErrorCode } from './messaging-error-code.enum.ts';
 
 /**
  * Base error of `@platform/messaging`, with a stable `code`. A messaging

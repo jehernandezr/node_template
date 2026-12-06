@@ -1,10 +1,10 @@
 import { PlatformErrorCode, validateContract } from '@contracts/platform';
 import type { z } from 'zod';
-import { billingContract } from '../contract.js';
+import { billingContract } from '../contract.ts';
 import {
   BillingLimits,
   UsageAggregation,
-} from '../constants/billing.constants.js';
+} from '../constants/billing.constants.ts';
 import {
   Currency,
   InvoiceLineKind,
@@ -13,8 +13,8 @@ import {
   SubscriptionStatus,
   UsageAggregationKind,
   UsageMetric,
-} from '../enums/billing.enum.js';
-import { Ids, Invoice, Plan, Price, Period } from './utils/fixtures.js';
+} from '../enums/billing.enum.ts';
+import { Ids, Invoice, Plan, Price, Period } from './utils/fixtures.ts';
 
 const schemas = billingContract.schemas as Record<string, z.ZodType>;
 

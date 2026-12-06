@@ -1,5 +1,5 @@
-import { InMemoryFlagStore } from '../in-memory-flag-store.js';
-import { runFlagStoreContract } from './utils/index.js';
+import { InMemoryFlagStore } from '../in-memory-flag-store.ts';
+import { runFlagStoreContract } from './utils/index.ts';
 
 runFlagStoreContract(
   'InMemoryFlagStore',

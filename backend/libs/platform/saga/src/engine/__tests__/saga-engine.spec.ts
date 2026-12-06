@@ -1,24 +1,24 @@
 import { CallOutcome } from '@platform/primitives';
-import { SagaErrorCode } from '../../errors/saga-error-code.enum.js';
-import { SagaError } from '../../errors/saga-error.js';
+import { SagaErrorCode } from '../../errors/saga-error-code.enum.ts';
+import { SagaError } from '../../errors/saga-error.ts';
 import {
   CrashingSagaStore,
   ProcessDied,
-} from '../../__tests__/utils/crashing-saga-store.js';
-import { FakeParticipant } from '../../__tests__/utils/fake-participant.js';
-import { InMemorySagaStore } from '../../__tests__/utils/in-memory-saga-store.js';
-import { SagaEngineKit } from '../../__tests__/utils/saga-engine-kit.js';
+} from '../../__tests__/utils/crashing-saga-store.ts';
+import { FakeParticipant } from '../../__tests__/utils/fake-participant.ts';
+import { InMemorySagaStore } from '../../__tests__/utils/in-memory-saga-store.ts';
+import { SagaEngineKit } from '../../__tests__/utils/saga-engine-kit.ts';
 import {
   PivotSaga,
   ThreeStepSaga,
   type SampleState,
-} from '../../__tests__/utils/sample-sagas.js';
-import type { SagaInstance } from '../../model/saga-instance.js';
-import { SagaEventKind } from '../../model/saga-event-kind.enum.js';
-import { SagaStatus } from '../../model/saga-status.enum.js';
-import { StepDirection } from '../../model/step-direction.enum.js';
-import { StepStatus } from '../../model/step-status.enum.js';
-import type { DispatchWrite } from '../../store/dispatch-write.js';
+} from '../../__tests__/utils/sample-sagas.ts';
+import type { SagaInstance } from '../../model/saga-instance.ts';
+import { SagaEventKind } from '../../model/saga-event-kind.enum.ts';
+import { SagaStatus } from '../../model/saga-status.enum.ts';
+import { StepDirection } from '../../model/step-direction.enum.ts';
+import { StepStatus } from '../../model/step-status.enum.ts';
+import type { DispatchWrite } from '../../store/dispatch-write.ts';
 
 /** A store that dies once, right after dispatching the compensation of the chosen step. */
 class CrashOnCompensation extends CrashingSagaStore {

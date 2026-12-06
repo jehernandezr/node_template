@@ -5,8 +5,8 @@ import {
   ScheduledJob,
   type JobSchedule,
 } from '@platform/kernel';
-import { NotificationsJob } from '../../../shared/enums/notifications-job.enum.js';
-import { PurgeReadNotificationsUseCase } from '../application/purge-read-notifications.use-case.js';
+import { NotificationsJob } from '../../../shared/enums/notifications-job.enum.ts';
+import { PurgeReadNotificationsUseCase } from '../application/purge-read-notifications.use-case.ts';
 
 /** Runs the purge of read notifications once a day, on one replica at a time. */
 @Injectable()

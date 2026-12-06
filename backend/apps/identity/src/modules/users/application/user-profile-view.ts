@@ -1,5 +1,5 @@
 import type { UserProfile } from '@contracts/identity';
-import type { UserSnapshot } from '../domain/user-snapshot.js';
+import type { UserSnapshot } from '../domain/user-snapshot.ts';
 
 /** The profile the contract returns, built from the user view. */
 export class UserProfileView {

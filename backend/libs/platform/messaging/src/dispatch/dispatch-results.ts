@@ -1,5 +1,5 @@
-import { DispatchOutcome } from './dispatch-outcome.enum.js';
-import type { DispatchResult } from './dispatch-result.js';
+import { DispatchOutcome } from './dispatch-outcome.enum.ts';
+import type { DispatchResult } from './dispatch-result.ts';
 
 /** Rules about the result of a delivery. */
 export class DispatchResults {

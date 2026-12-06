@@ -1,4 +1,4 @@
-import type { MetricAttributes } from './metric-attributes.js';
+import type { MetricAttributes } from './metric-attributes.ts';
 
 /**
  * Metrics port. Platform libraries publish through it without

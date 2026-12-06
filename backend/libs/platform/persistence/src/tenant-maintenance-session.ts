@@ -1,10 +1,10 @@
 import { ShardingError, ShardingErrorCode } from '@platform/sharding';
 import type { EntityManager } from 'typeorm';
-import { SessionSetting } from './enums.js';
-import { PersistenceErrorCode } from './errors/persistence-error-code.enum.js';
-import { PersistenceError } from './errors/persistence-error.js';
-import type { AcrossShardsResult } from './model/across-shards-result.js';
-import type { TenantWriteFence } from './tenant-write-fence.js';
+import { SessionSetting } from './enums.ts';
+import { PersistenceErrorCode } from './errors/persistence-error-code.enum.ts';
+import { PersistenceError } from './errors/persistence-error.ts';
+import type { AcrossShardsResult } from './model/across-shards-result.ts';
+import type { TenantWriteFence } from './tenant-write-fence.ts';
 
 /**
  * Maintenance transaction over a whole shard: marks the session so that the maintenance policy

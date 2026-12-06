@@ -3,8 +3,8 @@ import {
   HealthState,
   type HealthReport,
 } from '@platform/kernel';
-import { ValkeyCommand } from './valkey-command.enum.js';
-import type { ValkeyCommandExecutor } from './valkey-command-executor.js';
+import { ValkeyCommand } from './valkey-command.enum.ts';
+import type { ValkeyCommandExecutor } from './valkey-command-executor.ts';
 
 /**
  * Health of the Valkey connection: `PING` within the signal deadline. Valkey is not part of readiness: a failure

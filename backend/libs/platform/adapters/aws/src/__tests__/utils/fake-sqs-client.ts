@@ -3,7 +3,7 @@ import {
   SdkResponderTable,
   type SdkCommand,
   type SdkCommandClass,
-} from './sdk-responder-table.js';
+} from './sdk-responder-table.ts';
 
 /**
  * Fake `SQSClient`: responds with what was registered per command class and counts

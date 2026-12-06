@@ -1,4 +1,4 @@
-import type { BloomRebuildSource } from './bloom-rebuild-source.js';
+import type { BloomRebuildSource } from './bloom-rebuild-source.ts';
 
 /**
  * Provides the source of truth of a filter. Each call returns a new source, read from the

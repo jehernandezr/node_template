@@ -1,6 +1,6 @@
 import { ContainerRuntime } from '@platform/kernel/test-utils';
 import { DataSource } from 'typeorm';
-import { TestDatabaseServer } from './utils/test-database-server.js';
+import { TestDatabaseServer } from './utils/test-database-server.ts';
 
 /** Builds templates by creating one table in each, or fails halfway through, like a migration that breaks. */
 class TemplateBuild {

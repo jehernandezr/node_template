@@ -1,5 +1,5 @@
 import { PlanPeriodicity } from '@contracts/billing';
-import { BillingPeriod } from '../billing-period.js';
+import { BillingPeriod } from '../billing-period.ts';
 
 describe('BillingPeriod', () => {
   it('ends the day before the same day of the next month', () => {

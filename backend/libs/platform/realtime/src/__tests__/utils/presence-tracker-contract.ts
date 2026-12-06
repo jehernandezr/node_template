@@ -1,4 +1,4 @@
-import type { PresenceTracker } from '../../presence/presence-tracker.js';
+import type { PresenceTracker } from '../../presence/presence-tracker.ts';
 
 /** What every `PresenceTracker` fulfills. `advance` moves the clock that the adapter uses. */
 export function runPresenceTrackerContract(

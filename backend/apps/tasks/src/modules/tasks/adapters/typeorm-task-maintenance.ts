@@ -7,8 +7,8 @@ import {
   type AcrossShardsResult,
 } from '@platform/persistence';
 import type { EntityManager } from 'typeorm';
-import { TaskMaintenance } from '../ports/task-maintenance.js';
-import { TaskEntity } from './entities/task.entity.js';
+import { TaskMaintenance } from '../ports/task-maintenance.ts';
+import { TaskEntity } from './entities/task.entity.ts';
 
 /**
  * Maintenance of `tasks` in all shards, each in a maintenance transaction: these

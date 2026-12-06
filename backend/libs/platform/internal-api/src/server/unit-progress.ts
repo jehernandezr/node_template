@@ -1,5 +1,5 @@
 import type { CallOutcome, FinalOutcome } from '@platform/primitives';
-import { UnitStage } from './unit-stage.enum.js';
+import { UnitStage } from './unit-stage.enum.ts';
 
 /**
  * What the `UnitOfWorkRunner` needs to know when recovering from a failure: how

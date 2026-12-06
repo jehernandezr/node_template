@@ -1,4 +1,4 @@
-import type { FlagRule } from './flag-rule.js';
+import type { FlagRule } from './flag-rule.ts';
 
 /** Where the flag rules come from. */
 export abstract class FlagStore {

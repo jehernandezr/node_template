@@ -1,5 +1,5 @@
 import type { Clock } from '@platform/kernel';
-import { LruMap } from '../lru-map.js';
+import { LruMap } from '../lru-map.ts';
 
 interface ExpiringEntry<V> {
   readonly value: V;

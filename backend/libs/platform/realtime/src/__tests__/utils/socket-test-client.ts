@@ -1,6 +1,6 @@
 import { io, type Socket } from 'socket.io-client';
-import { SocketSink } from '../../socket-io/socket-sink.js';
-import type { ReceivedFrame } from './received-frame.js';
+import { SocketSink } from '../../socket-io/socket-sink.ts';
+import type { ReceivedFrame } from './received-frame.ts';
 
 interface EmittedFrame {
   readonly id: string;

@@ -8,12 +8,12 @@ import {
   IdSchema,
   platformContract,
 } from '@contracts/platform';
-import { ASYNCAPI_PATH } from '../export-constants.js';
-import { AsyncApiBuilder } from '../async-api-builder.js';
-import { GlobalUniquenessChecker } from '../global-uniqueness-checker.js';
-import { SchemaOwnership } from '../schema-ownership.js';
-import { TopologyBuilder } from '../topology-builder.js';
-import { ContractFixtures } from './utils/contract-fixtures.js';
+import { ASYNCAPI_PATH } from '../export-constants.ts';
+import { AsyncApiBuilder } from '../async-api-builder.ts';
+import { GlobalUniquenessChecker } from '../global-uniqueness-checker.ts';
+import { SchemaOwnership } from '../schema-ownership.ts';
+import { TopologyBuilder } from '../topology-builder.ts';
+import { ContractFixtures } from './utils/contract-fixtures.ts';
 
 type Obj = Record<string, unknown>;
 

@@ -1,10 +1,10 @@
-import { InternalApiError } from '../errors/internal-api-error.js';
-import { InternalApiErrorCode } from '../errors/internal-api-error-code.enum.js';
-import { InternalHeader } from '../transport/internal-header.enum.js';
-import type { InternalCaller } from './internal-caller.js';
-import { InternalCallAuthenticator } from './internal-call-authenticator.js';
-import type { LatticeIdentitySettings } from './lattice-identity-settings.js';
-import type { SignableRequest } from './signable-request.js';
+import { InternalApiError } from '../errors/internal-api-error.ts';
+import { InternalApiErrorCode } from '../errors/internal-api-error-code.enum.ts';
+import { InternalHeader } from '../transport/internal-header.enum.ts';
+import type { InternalCaller } from './internal-caller.ts';
+import { InternalCallAuthenticator } from './internal-call-authenticator.ts';
+import type { LatticeIdentitySettings } from './lattice-identity-settings.ts';
+import type { SignableRequest } from './signable-request.ts';
 
 /**
  * Authenticates incoming calls by the caller role that VPC Lattice verified with SigV4 and IAM and passed in

@@ -2,14 +2,14 @@ import { Injectable } from '@nestjs/common';
 import { UsageMetric } from '@contracts/billing';
 import { IdGenerator } from '@platform/kernel';
 import { RepositoryKit, TenantIsolatedRepository } from '@platform/persistence';
-import { UsageAggregations } from '../domain/usage-aggregations.js';
+import { UsageAggregations } from '../domain/usage-aggregations.ts';
 import {
   UsageLedger,
   type MeteredUsage,
   type UsageLevel,
-} from '../ports/usage-ledger.js';
-import { UsageRecordEntity } from './entities/usage-record.entity.js';
-import { UsageTotalEntity } from './entities/usage-total.entity.js';
+} from '../ports/usage-ledger.ts';
+import { UsageRecordEntity } from './entities/usage-record.entity.ts';
+import { UsageTotalEntity } from './entities/usage-total.entity.ts';
 
 /** `UsageLedger` over `usage_records` and `usage_totals` of the tenant shard. */
 @Injectable()

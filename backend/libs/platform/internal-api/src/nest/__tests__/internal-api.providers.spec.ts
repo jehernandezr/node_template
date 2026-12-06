@@ -1,22 +1,22 @@
 import 'reflect-metadata';
 import { Test } from '@nestjs/testing';
-import { Transport } from '../../transport/transport.js';
-import { InProcessTransport } from '../../transport/in-process-transport.js';
-import { LocalFirstTransport } from '../../transport/local-first-transport.js';
-import { InternalClient } from '../../client/internal-client.js';
-import { ContractRegistry } from '../../contract/contract-registry.js';
-import { InternalApiErrorCode } from '../../errors/internal-api-error-code.enum.js';
+import { Transport } from '../../transport/transport.ts';
+import { InProcessTransport } from '../../transport/in-process-transport.ts';
+import { LocalFirstTransport } from '../../transport/local-first-transport.ts';
+import { InternalClient } from '../../client/internal-client.ts';
+import { ContractRegistry } from '../../contract/contract-registry.ts';
+import { InternalApiErrorCode } from '../../errors/internal-api-error-code.enum.ts';
 import {
   InMemoryProcessedCallStore,
   RecordingRequestSigner,
-} from '../../__tests__/utils/index.js';
-import { InternalCallAuthenticator } from '../../auth/internal-call-authenticator.js';
-import { LatticeIdentityAuthenticator } from '../../auth/lattice-identity-authenticator.js';
-import { InternalRouter } from '../../server/internal-router.js';
-import { InternalApiModule } from '../internal-api.module.js';
-import { InternalTransportKind } from '../internal-transport-kind.enum.js';
-import { PublishedContracts } from '../published-contracts.js';
-import { InternalApiPlatformTestingModule } from './utils/index.js';
+} from '../../__tests__/utils/index.ts';
+import { InternalCallAuthenticator } from '../../auth/internal-call-authenticator.ts';
+import { LatticeIdentityAuthenticator } from '../../auth/lattice-identity-authenticator.ts';
+import { InternalRouter } from '../../server/internal-router.ts';
+import { InternalApiModule } from '../internal-api.module.ts';
+import { InternalTransportKind } from '../internal-transport-kind.enum.ts';
+import { PublishedContracts } from '../published-contracts.ts';
+import { InternalApiPlatformTestingModule } from './utils/index.ts';
 
 const HTTP_OPTIONS = {
   baseUrls: { billing: 'http://127.0.0.1:9' },

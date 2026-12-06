@@ -4,8 +4,8 @@ import {
   type RandomSource,
   type ScheduledJob,
 } from '@platform/kernel';
-import { CronExpression } from './cron/cron-expression.js';
-import { InvalidJobScheduleError } from './errors/invalid-job-schedule.error.js';
+import { CronExpression } from './cron/cron-expression.ts';
+import { InvalidJobScheduleError } from './errors/invalid-job-schedule.error.ts';
 
 /** Decides how long until the next run of a job according to its schedule. */
 export class JobSchedulePlanner {

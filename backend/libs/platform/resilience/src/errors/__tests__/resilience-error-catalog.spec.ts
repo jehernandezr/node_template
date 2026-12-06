@@ -1,7 +1,7 @@
 import { ERROR_CODE_PATTERN } from '@contracts/platform';
 import { ErrorCode } from '@platform/kernel';
-import { resilienceErrorCatalog } from '../resilience-error-catalog.js';
-import { ResilienceErrorCode } from '../resilience-error-code.enum.js';
+import { resilienceErrorCatalog } from '../resilience-error-catalog.ts';
+import { ResilienceErrorCode } from '../resilience-error-code.enum.ts';
 
 describe('resilience error catalog', () => {
   it.each(Object.values(ResilienceErrorCode))(

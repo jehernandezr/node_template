@@ -6,17 +6,17 @@ import {
   type LoggerPort,
   type MetricsPort,
 } from '@platform/observability';
-import { InProcessJobLock } from '../locks/in-process-job-lock.js';
-import { JobRunner } from '../job-runner.js';
-import { JobLifecycle } from './job-lifecycle.js';
+import { InProcessJobLock } from '../locks/in-process-job-lock.ts';
+import { JobRunner } from '../job-runner.ts';
+import { JobLifecycle } from './job-lifecycle.ts';
 import {
   SchedulingModuleClass,
   type SchedulingModuleAsyncOptions,
-} from './scheduling.module-definition.js';
+} from './scheduling.module-definition.ts';
 import type {
   SchedulingModuleExtras,
   SchedulingModuleOptions,
-} from './scheduling-module-options.js';
+} from './scheduling-module-options.ts';
 
 /**
  * Provides `JobRunner` and `JobLock`, and registers the `ScheduledJob`s that other

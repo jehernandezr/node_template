@@ -1,12 +1,12 @@
-import { DatabaseKind } from '../model/database-kind.enum.js';
-import { EntityRegistry } from '../entity-registry.js';
-import { PostgresDataSourceFactory } from '../postgres-data-source-factory.js';
+import { DatabaseKind } from '../model/database-kind.enum.ts';
+import { EntityRegistry } from '../entity-registry.ts';
+import { PostgresDataSourceFactory } from '../postgres-data-source-factory.ts';
 import {
   databaseConfigSchema,
   type DatabaseSettings,
-} from '../config/database.config.js';
-import { ProbeEntity } from './utils/probe.entity.js';
-import { RecordingDatabaseTokenProvider } from './utils/recording-database-token-provider.js';
+} from '../config/database.config.ts';
+import { ProbeEntity } from './utils/probe.entity.ts';
+import { RecordingDatabaseTokenProvider } from './utils/recording-database-token-provider.ts';
 
 class CatalogOnlyEntity {}
 

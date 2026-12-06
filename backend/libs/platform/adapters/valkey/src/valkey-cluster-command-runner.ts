@@ -1,8 +1,8 @@
 import { Command, type Cluster } from 'iovalkey';
-import type { ValkeyArgument } from './valkey-argument.js';
-import type { ValkeyClusterReadiness } from './valkey-cluster-readiness.js';
-import { ValkeyCommand } from './valkey-command.enum.js';
-import type { ValkeyCommandRunner } from './valkey-command-runner.js';
+import type { ValkeyArgument } from './valkey-argument.ts';
+import type { ValkeyClusterReadiness } from './valkey-cluster-readiness.ts';
+import { ValkeyCommand } from './valkey-command.enum.ts';
+import type { ValkeyCommandRunner } from './valkey-command-runner.ts';
 
 /** A command whose first argument is its only key, for module commands iovalkey has no key positions for. */
 class FirstKeyCommand extends Command {

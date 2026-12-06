@@ -1,5 +1,5 @@
-import type { FailureKind } from './failure-kind.js';
-import { PlatformError } from './platform-error.js';
+import type { FailureKind } from './failure-kind.ts';
+import { PlatformError } from './platform-error.ts';
 
 /** Additional options of a `DomainError`. */
 export interface DomainErrorOptions {

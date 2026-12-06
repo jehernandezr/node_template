@@ -1,4 +1,4 @@
-import type { JobContext } from '../../ports/scheduling/job-context.js';
+import type { JobContext } from '../../ports/scheduling/job-context.ts';
 
 /** Run contexts to call `ScheduledJob.run()` directly in a test. */
 export class JobContexts {

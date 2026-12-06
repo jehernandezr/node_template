@@ -5,15 +5,15 @@ import {
   SignedInternalHttp,
   type ServiceDefinition,
 } from '@platform/service';
-import { BillingServiceModule } from './billing-service.module.js';
-import { BILLING_CALLEES } from './shared/constants/billing-callees.constants.js';
-import { billingConfigSchema, type BillingConfig } from './billing.config.js';
-import { InvoicesModule } from './modules/invoices/invoices.module.js';
-import { PaymentsModule } from './modules/payments/payments.module.js';
-import { PlansModule } from './modules/plans/plans.module.js';
-import { SubscriptionsModule } from './modules/subscriptions/subscriptions.module.js';
-import { UsageModule } from './modules/usage/usage.module.js';
-import { BILLING_ERROR_CATALOGS } from './shared/constants/billing-error-catalogs.constants.js';
+import { BillingServiceModule } from './billing-service.module.ts';
+import { BILLING_CALLEES } from './shared/constants/billing-callees.constants.ts';
+import { billingConfigSchema, type BillingConfig } from './billing.config.ts';
+import { InvoicesModule } from './modules/invoices/invoices.module.ts';
+import { PaymentsModule } from './modules/payments/payments.module.ts';
+import { PlansModule } from './modules/plans/plans.module.ts';
+import { SubscriptionsModule } from './modules/subscriptions/subscriptions.module.ts';
+import { UsageModule } from './modules/usage/usage.module.ts';
+import { BILLING_ERROR_CATALOGS } from './shared/constants/billing-error-catalogs.constants.ts';
 // generated:modules:imports
 
 /** Billing definition consumed by `ServiceBootstrap`, `ServiceMigrator` and the tests. */

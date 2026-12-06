@@ -1,7 +1,7 @@
 import {
   encodeOpaqueToken,
   parseOpaqueToken,
-} from '../../../shared/utils/opaque-token.js';
+} from '../../../shared/utils/opaque-token.ts';
 
 /**
  * Recovery token `pr1_<user>_<home tenant>_<recovery>_<secret>`. The route leads to the

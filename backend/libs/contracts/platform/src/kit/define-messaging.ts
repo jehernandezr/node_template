@@ -1,7 +1,7 @@
-import { ContractDefinitionError } from './contract-definition-error.js';
-import type { CommandDefinition } from './define-command.js';
-import type { EventDefinition } from './define-event.js';
-import type { CallRetryPolicy } from './define-call.js';
+import { ContractDefinitionError } from './contract-definition-error.ts';
+import type { CommandDefinition } from './define-command.ts';
+import type { EventDefinition } from './define-event.ts';
+import type { CallRetryPolicy } from './define-call.ts';
 
 /**
  * Topic of a service: the broadcast point of its events. Each event of the

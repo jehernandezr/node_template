@@ -4,9 +4,9 @@ import {
   TestTenants,
   runTenantWriteGateContract,
 } from '@platform/sharding/test-utils';
-import { ValkeyKeyspace } from '../valkey-keyspace.js';
-import { ValkeyWriteGate } from '../valkey-write-gate.js';
-import { ValkeyExecutors, ValkeyTestServer } from './utils/index.js';
+import { ValkeyKeyspace } from '../valkey-keyspace.ts';
+import { ValkeyWriteGate } from '../valkey-write-gate.ts';
+import { ValkeyExecutors, ValkeyTestServer } from './utils/index.ts';
 
 const PREFIX = 'tasks';
 

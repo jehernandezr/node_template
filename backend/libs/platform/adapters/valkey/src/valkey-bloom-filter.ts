@@ -4,11 +4,11 @@ import {
   type RebuildableBloomFilter,
 } from '@platform/bloom';
 import type { IdGenerator } from '@platform/kernel';
-import { BloomKeys } from './bloom-keys.js';
-import type { ValkeyArgument } from './valkey-argument.js';
-import { ValkeyCommand } from './valkey-command.enum.js';
-import type { ValkeyCommandExecutor } from './valkey-command-executor.js';
-import type { ValkeyBloomFilterOptions } from './valkey-bloom-filter-options.js';
+import { BloomKeys } from './bloom-keys.ts';
+import type { ValkeyArgument } from './valkey-argument.ts';
+import { ValkeyCommand } from './valkey-command.enum.ts';
+import type { ValkeyCommandExecutor } from './valkey-command-executor.ts';
+import type { ValkeyBloomFilterOptions } from './valkey-bloom-filter-options.ts';
 
 /**
  * Bloom filter stored by the Valkey bloom module (`valkey-bloom`,

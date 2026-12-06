@@ -2,15 +2,15 @@ import { PlatformErrorCode } from '@contracts/platform';
 import { JobScheduleKind } from '@platform/kernel';
 import { FixedClock, FixedRandomSource } from '@platform/kernel/test-utils';
 import { LoggerPort } from '@platform/observability';
-import { SagaError } from '../../errors/saga-error.js';
-import { SagaErrorCode } from '../../errors/saga-error-code.enum.js';
-import { SagaSettings } from '../../engine/saga-settings.js';
-import { SagaInstance } from '../../model/saga-instance.js';
-import { SagaScopes } from '../../store/saga-scopes.js';
-import { SagaRecoveryJob } from '../saga-recovery-job.js';
-import { SagaJob } from '../saga-job.enum.js';
-import { InMemorySagaStore } from '../../__tests__/utils/in-memory-saga-store.js';
-import { SagaInstanceBuilder } from '../../__tests__/utils/saga-instance-builder.js';
+import { SagaError } from '../../errors/saga-error.ts';
+import { SagaErrorCode } from '../../errors/saga-error-code.enum.ts';
+import { SagaSettings } from '../../engine/saga-settings.ts';
+import { SagaInstance } from '../../model/saga-instance.ts';
+import { SagaScopes } from '../../store/saga-scopes.ts';
+import { SagaRecoveryJob } from '../saga-recovery-job.ts';
+import { SagaJob } from '../saga-job.enum.ts';
+import { InMemorySagaStore } from '../../__tests__/utils/in-memory-saga-store.ts';
+import { SagaInstanceBuilder } from '../../__tests__/utils/saga-instance-builder.ts';
 
 const NOW = SagaInstanceBuilder.NOW;
 

@@ -1,7 +1,7 @@
 import { defineServiceContract } from '@contracts/platform';
 import { serviceConfigSchema } from '@platform/config';
-import type { ServiceDefinition } from '../../service-definition.js';
-import { TestRootModule } from './test-root.module.js';
+import type { ServiceDefinition } from '../../service-definition.ts';
+import { TestRootModule } from './test-root.module.ts';
 
 /** Builds a minimal valid `ServiceDefinition`; each `with*` changes a field. */
 export class ServiceDefinitionBuilder {

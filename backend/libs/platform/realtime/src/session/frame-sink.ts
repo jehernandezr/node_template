@@ -1,4 +1,4 @@
-import type { StoredFrame } from '../stream/realtime-frame.js';
+import type { StoredFrame } from '../stream/realtime-frame.ts';
 
 /** Where a connection's frames go out: the SSE response or the socket. */
 export interface FrameSink {

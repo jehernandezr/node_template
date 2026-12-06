@@ -1,4 +1,4 @@
-import type { MigrationSource } from './migration-source.type.js';
+import type { MigrationSource } from './migration-source.type.ts';
 
 /** Where the migration source files come from, so the check can be tested without the disk. */
 export abstract class MigrationFiles {

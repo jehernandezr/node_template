@@ -1,4 +1,4 @@
-import type { IdentityEmailTemplate } from '../../../shared/enums/identity-email-template.enum.js';
+import type { IdentityEmailTemplate } from '../../../shared/enums/identity-email-template.enum.ts';
 
 /**
  * An identity transactional email: template, recipient, language and text variables. Without a language, the

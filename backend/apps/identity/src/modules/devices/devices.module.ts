@@ -1,18 +1,18 @@
 import { Module } from '@nestjs/common';
-import { DeviceApprovalsUseCase } from './application/device-approvals.use-case.js';
-import { ListPushTargetsUseCase } from './application/list-push-targets.use-case.js';
-import { ManageMyDevicesUseCase } from './application/manage-my-devices.use-case.js';
-import { DevicesController } from './handlers/devices.controller.js';
-import { DevicesInternalHandler } from './handlers/devices.internal.js';
+import { DeviceApprovalsUseCase } from './application/device-approvals.use-case.ts';
+import { ListPushTargetsUseCase } from './application/list-push-targets.use-case.ts';
+import { ManageMyDevicesUseCase } from './application/manage-my-devices.use-case.ts';
+import { DevicesController } from './handlers/devices.controller.ts';
+import { DevicesInternalHandler } from './handlers/devices.internal.ts';
 
-import { DevicesCoreModule } from './devices-core.module.js';
-import { AlertsModule } from '../alerts/alerts.module.js';
-import { AuthenticationModule } from '../authentication/authentication.module.js';
-import { MfaModule } from '../mfa/mfa.module.js';
-import { SessionsModule } from '../sessions/sessions.module.js';
-import { UsersCoreModule } from '../users/users-core.module.js';
-import { devicesShardMigrations } from './adapters/migrations/index.js';
-import { DevicesTenantMoveManifest } from './adapters/devices-tenant-move.manifest.js';
+import { DevicesCoreModule } from './devices-core.module.ts';
+import { AlertsModule } from '../alerts/alerts.module.ts';
+import { AuthenticationModule } from '../authentication/authentication.module.ts';
+import { MfaModule } from '../mfa/mfa.module.ts';
+import { SessionsModule } from '../sessions/sessions.module.ts';
+import { UsersCoreModule } from '../users/users-core.module.ts';
+import { devicesShardMigrations } from './adapters/migrations/index.ts';
+import { DevicesTenantMoveManifest } from './adapters/devices-tenant-move.manifest.ts';
 
 /** Devices, their key, their approvals and their push. */
 @Module({

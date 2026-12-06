@@ -2,8 +2,8 @@ import type { LogRecordExporter } from '@opentelemetry/sdk-logs';
 import type { IMetricReader } from '@opentelemetry/sdk-metrics';
 import type { SpanExporter } from '@opentelemetry/sdk-trace';
 import type { IdGenerator } from '@platform/kernel';
-import type { ExternalTraceparentPropagatorOptions } from '../propagation/external-traceparent-propagator-options.js';
-import type { TelemetryInstrumentation } from './telemetry-instrumentation.enum.js';
+import type { ExternalTraceparentPropagatorOptions } from '../propagation/external-traceparent-propagator-options.ts';
+import type { TelemetryInstrumentation } from './telemetry-instrumentation.enum.ts';
 
 export interface TelemetryOptions {
   readonly serviceName: string;

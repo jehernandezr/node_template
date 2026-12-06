@@ -3,13 +3,13 @@ import {
   type ConfigurableModuleAsyncOptions,
 } from '@nestjs/common';
 import { ConfigModule } from '@platform/config/nest';
-import { AuthConfig } from '../auth.config.js';
+import { AuthConfig } from '../auth.config.ts';
 import type {
   AuthModuleExtras,
   AuthModuleOptions,
-} from './auth-module-options.js';
-import { AuthProviders } from './auth.providers.js';
-import { AUTH_OPTIONS } from './auth.tokens.js';
+} from './auth-module-options.ts';
+import { AuthProviders } from './auth.providers.ts';
+import { AUTH_OPTIONS } from './auth.tokens.ts';
 
 /** Options of `AuthModule.forRootAsync`, without the adapters. */
 export type AuthModuleAsyncOptions =

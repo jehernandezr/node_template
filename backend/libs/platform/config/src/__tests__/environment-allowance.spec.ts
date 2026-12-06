@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import { DeployEnvironment } from '../enums/deploy-environment.enum.js';
-import { EnvironmentAllowance } from '../environment-allowance.js';
+import { DeployEnvironment } from '../enums/deploy-environment.enum.ts';
+import { EnvironmentAllowance } from '../environment-allowance.ts';
 
 enum Sender {
   Fake = 'fake',

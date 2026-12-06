@@ -1,6 +1,6 @@
 import type { ConfigEnv } from '@platform/config';
-import type { PostgresConnection } from './postgres-connection.js';
-import { ProbeDatabase } from './probe-database.js';
+import type { PostgresConnection } from './postgres-connection.ts';
+import { ProbeDatabase } from './probe-database.ts';
 
 /**
  * A freshly created catalog and two shards on the test server. Each test requests its own, so

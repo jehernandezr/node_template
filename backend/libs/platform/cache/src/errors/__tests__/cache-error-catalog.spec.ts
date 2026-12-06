@@ -1,7 +1,7 @@
 import { ERROR_CODE_PATTERN } from '@contracts/platform';
 import { ErrorCode } from '@platform/kernel';
-import { cacheErrorCatalog } from '../cache-error-catalog.js';
-import { CacheErrorCode } from '../cache-error-code.enum.js';
+import { cacheErrorCatalog } from '../cache-error-catalog.ts';
+import { CacheErrorCode } from '../cache-error-code.enum.ts';
 
 describe('cacheErrorCatalog', () => {
   it.each(Object.values(CacheErrorCode))(

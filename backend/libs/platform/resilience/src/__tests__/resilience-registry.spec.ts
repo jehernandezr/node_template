@@ -1,25 +1,25 @@
 import { FailureClassifier } from '@platform/primitives';
-import { ResilienceRegistryFactory } from '../resilience-registry-factory.js';
+import { ResilienceRegistryFactory } from '../resilience-registry-factory.ts';
 import { SystemClock, SystemRandomSource } from '@platform/kernel';
 import { FixedClock } from '@platform/kernel/test-utils';
 import { BackoffStrategy, RetryPolicy } from '@platform/primitives';
-import { BulkheadFullError } from '../errors/bulkhead-full.error.js';
-import { CircuitOpenError } from '../errors/circuit-open.error.js';
-import { InvalidPolicyError } from '../errors/invalid-policy.error.js';
-import { ResilienceErrorCode } from '../errors/resilience-error-code.enum.js';
-import { ResilienceTimeoutError } from '../errors/resilience-timeout.error.js';
-import { UnknownPolicyError } from '../errors/unknown-policy.error.js';
-import { ResilienceEventKind } from '../events/resilience-event-kind.enum.js';
-import { TimeoutScope } from '../errors/timeout-scope.enum.js';
-import type { ResilienceEvent } from '../events/resilience-event.js';
-import { PolicyName } from '../policy/policy-name.js';
+import { BulkheadFullError } from '../errors/bulkhead-full.error.ts';
+import { CircuitOpenError } from '../errors/circuit-open.error.ts';
+import { InvalidPolicyError } from '../errors/invalid-policy.error.ts';
+import { ResilienceErrorCode } from '../errors/resilience-error-code.enum.ts';
+import { ResilienceTimeoutError } from '../errors/resilience-timeout.error.ts';
+import { UnknownPolicyError } from '../errors/unknown-policy.error.ts';
+import { ResilienceEventKind } from '../events/resilience-event-kind.enum.ts';
+import { TimeoutScope } from '../errors/timeout-scope.enum.ts';
+import type { ResilienceEvent } from '../events/resilience-event.ts';
+import { PolicyName } from '../policy/policy-name.ts';
 import {
   Deferred,
   FlakyOperation,
   Flush,
   TestPolicies,
   UpstreamErrors,
-} from './utils/index.js';
+} from './utils/index.ts';
 
 const API = TestPolicies.API;
 

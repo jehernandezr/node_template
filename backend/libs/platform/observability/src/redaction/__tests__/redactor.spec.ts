@@ -1,7 +1,7 @@
 import { Secret } from '@platform/config';
 import { PlatformError } from '@platform/kernel';
-import { RedactionRules } from '../redaction-rules.js';
-import { Redactor } from '../redactor.js';
+import { RedactionRules } from '../redaction-rules.ts';
+import { Redactor } from '../redactor.ts';
 
 const R = '[REDACTED]';
 

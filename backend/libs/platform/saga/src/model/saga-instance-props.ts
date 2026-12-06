@@ -1,6 +1,6 @@
-import type { SagaCallContext } from './saga-call-context.js';
-import type { SagaStatus } from './saga-status.enum.js';
-import type { StepDirection } from './step-direction.enum.js';
+import type { SagaCallContext } from './saga-call-context.ts';
+import type { SagaStatus } from './saga-status.enum.ts';
+import type { StepDirection } from './step-direction.enum.ts';
 
 /** Persistent fields of a saga instance: what the `SagaStore` saves and returns. */
 export interface SagaInstanceProps {

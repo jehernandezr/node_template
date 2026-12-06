@@ -1,5 +1,5 @@
 import { Injectable, type OnModuleDestroy } from '@nestjs/common';
-import { EmailSender } from '../ports/email-sender.js';
+import { EmailSender } from '../ports/email-sender.ts';
 
 /** Closes the email provider connections on shutdown. */
 @Injectable()

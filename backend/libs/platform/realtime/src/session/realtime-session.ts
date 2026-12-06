@@ -1,11 +1,11 @@
 import type { LoggerPort } from '@platform/observability';
-import type { StreamPrincipal } from '../auth/stream-principal.js';
-import { RealtimeFrames, type StoredFrame } from '../stream/realtime-frame.js';
+import type { StreamPrincipal } from '../auth/stream-principal.ts';
+import { RealtimeFrames, type StoredFrame } from '../stream/realtime-frame.ts';
 import type {
   RealtimeStream,
   StreamUnsubscribe,
-} from '../stream/realtime-stream.js';
-import type { FrameSink } from './frame-sink.js';
+} from '../stream/realtime-stream.ts';
+import type { FrameSink } from './frame-sink.ts';
 
 /**
  * An open connection of a user. It first delivers what was missed since `lastEventId` and then each

@@ -5,19 +5,19 @@ import {
 } from '@contracts/identity';
 import { ActorType } from '@platform/observability';
 import type { Clock } from '@platform/kernel';
-import { AuthenticationError } from '../errors/authentication.error.js';
-import type { UserActor } from '../actor/actor.js';
-import type { AccessResolver } from '../access/access-resolver.js';
-import { AccessTokenFormat } from '../jwt/access-token-format.js';
-import { JwtAlgorithm } from '../jwt/jwt-algorithm.enum.js';
-import { JwtCodec } from '../jwt/jwt-codec.js';
-import type { ParsedJwt } from '../jwt/parsed-jwt.js';
-import type { JwksKeySource } from '../jwks/jwks-key-source.js';
-import type { AuthStateReader } from '../state/auth-state-reader.js';
-import type { Epoch } from '../state/epoch.js';
-import type { PermissionVersion } from '../state/permission-version.js';
-import { PermissionVersionCodec } from '../state/permission-version-codec.js';
-import type { VerifyOptions } from './verify-options.js';
+import { AuthenticationError } from '../errors/authentication.error.ts';
+import type { UserActor } from '../actor/actor.ts';
+import type { AccessResolver } from '../access/access-resolver.ts';
+import { AccessTokenFormat } from '../jwt/access-token-format.ts';
+import { JwtAlgorithm } from '../jwt/jwt-algorithm.enum.ts';
+import { JwtCodec } from '../jwt/jwt-codec.ts';
+import type { ParsedJwt } from '../jwt/parsed-jwt.ts';
+import type { JwksKeySource } from '../jwks/jwks-key-source.ts';
+import type { AuthStateReader } from '../state/auth-state-reader.ts';
+import type { Epoch } from '../state/epoch.ts';
+import type { PermissionVersion } from '../state/permission-version.ts';
+import { PermissionVersionCodec } from '../state/permission-version-codec.ts';
+import type { VerifyOptions } from './verify-options.ts';
 
 /**
  * Verifies an access token and builds the `UserActor`, without calling identity. Checks

@@ -1,14 +1,14 @@
 import { Injectable } from '@nestjs/common';
 import { BillingErrorCode } from '@contracts/billing';
 import { Clock, TransactionManager } from '@platform/kernel';
-import { BillingError } from '../../../shared/errors/billing.error.js';
-import { PlansFacade, type Plan } from '../../plans/index.js';
-import { UsageFacade } from '../../usage/index.js';
-import { BillingPeriod } from '../domain/billing-period.js';
-import { SubscriptionRepository } from '../ports/subscription.repository.js';
-import type { SubscriptionState } from '../domain/subscription.js';
-import type { CurrentSubscription } from './current-subscription.js';
-import { SubscriptionEvents } from './subscription-events.js';
+import { BillingError } from '../../../shared/errors/billing.error.ts';
+import { PlansFacade, type Plan } from '../../plans/index.ts';
+import { UsageFacade } from '../../usage/index.ts';
+import { BillingPeriod } from '../domain/billing-period.ts';
+import { SubscriptionRepository } from '../ports/subscription.repository.ts';
+import type { SubscriptionState } from '../domain/subscription.ts';
+import type { CurrentSubscription } from './current-subscription.ts';
+import { SubscriptionEvents } from './subscription-events.ts';
 
 /**
  * Changes the plan of the tenant's subscription, with proration, and publishes the change and the new entitlements.

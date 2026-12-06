@@ -1,4 +1,4 @@
-import type { Delivery } from '../domain/delivery.js';
+import type { Delivery } from '../domain/delivery.ts';
 
 /** The pending or failed deliveries of all shards. */
 export abstract class FailedDeliveries {

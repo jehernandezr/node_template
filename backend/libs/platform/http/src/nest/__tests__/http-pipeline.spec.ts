@@ -9,10 +9,10 @@ import {
   HttpMethod,
   Access,
 } from '@contracts/platform';
-import { Endpoint } from '../endpoint.decorator.js';
-import { Resource } from '../resource.decorator.js';
-import { HttpTestApp } from './utils/http-test-app.js';
-import { ViewerAddress } from '../../__tests__/utils/index.js';
+import { Endpoint } from '../endpoint.decorator.ts';
+import { Resource } from '../resource.decorator.ts';
+import { HttpTestApp } from './utils/http-test-app.ts';
+import { ViewerAddress } from '../../__tests__/utils/index.ts';
 import {
   ClientAddressController,
   demoContract,
@@ -28,7 +28,7 @@ import {
   TEST_TENANT_ID,
   TEST_USER_ID,
   UnavailableController,
-} from './utils/index.js';
+} from './utils/index.ts';
 
 const CONTROLLERS = [
   ItemsController,

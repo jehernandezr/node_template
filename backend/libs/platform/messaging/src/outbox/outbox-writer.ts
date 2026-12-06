@@ -1,4 +1,4 @@
-import type { OutboxAppend } from './outbox.js';
+import type { OutboxAppend } from './outbox.ts';
 
 /**
  * Write side of the outbox. `append` saves the record in the transaction

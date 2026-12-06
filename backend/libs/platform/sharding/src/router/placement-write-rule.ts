@@ -1,6 +1,6 @@
-import { ShardingError } from '../errors/sharding-error.js';
-import { ShardingErrorCode } from '../errors/sharding-error-code.enum.js';
-import { TenantStatus } from '../model/tenant-status.enum.js';
+import { ShardingError } from '../errors/sharding-error.ts';
+import { ShardingErrorCode } from '../errors/sharding-error-code.enum.ts';
+import { TenantStatus } from '../model/tenant-status.enum.ts';
 
 /** Decides whether a tenant's state allows writing. */
 export class PlacementWriteRule {

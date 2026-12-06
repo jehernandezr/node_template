@@ -1,12 +1,12 @@
 import { Injectable } from '@nestjs/common';
 import { Clock, IdGenerator } from '@platform/kernel';
-import { SecretGenerator } from '../../../shared/security/secret-generator.js';
-import { SecretHasher } from '../../../shared/security/secret-hasher.js';
-import { IdentityDefaults } from '../../../shared/constants/identity-defaults.constants.js';
-import type { UserRef } from '../../../shared/types/user-ref.type.js';
-import { PasswordResetToken } from '../domain/password-reset-token.js';
-import { PasswordReset } from '../domain/password-reset.js';
-import { PasswordResetRepository } from '../ports/password-reset.repository.js';
+import { SecretGenerator } from '../../../shared/security/secret-generator.ts';
+import { SecretHasher } from '../../../shared/security/secret-hasher.ts';
+import { IdentityDefaults } from '../../../shared/constants/identity-defaults.constants.ts';
+import type { UserRef } from '../../../shared/types/user-ref.type.ts';
+import { PasswordResetToken } from '../domain/password-reset-token.ts';
+import { PasswordReset } from '../domain/password-reset.ts';
+import { PasswordResetRepository } from '../ports/password-reset.repository.ts';
 
 /**
  * Issues and redeems recovery tokens. The row lives in the user's shard and the token carries the route

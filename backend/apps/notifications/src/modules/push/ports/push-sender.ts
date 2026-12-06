@@ -1,5 +1,5 @@
 import type { PushTarget } from '@contracts/identity';
-import type { PushMessage } from '../domain/push-message.js';
+import type { PushMessage } from '../domain/push-message.ts';
 
 /** Push provider for a platform (APNs, FCM, Web Push). */
 export abstract class PushSender {

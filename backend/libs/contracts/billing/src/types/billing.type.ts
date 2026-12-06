@@ -7,8 +7,8 @@ import type {
   PlanPeriodicity,
   SubscriptionStatus,
   UsageMetric,
-} from '../enums/billing.enum.js';
-import type { BillingPeriod, QuotaLimit } from './event.type.js';
+} from '../enums/billing.enum.ts';
+import type { BillingPeriod, QuotaLimit } from './event.type.ts';
 
 /** Catalog plan: price, billing interval, quotas and features. */
 export interface Plan {

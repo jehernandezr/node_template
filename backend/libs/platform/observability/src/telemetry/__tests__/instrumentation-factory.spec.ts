@@ -3,9 +3,9 @@ import { UndiciInstrumentation } from '@opentelemetry/instrumentation-undici';
 import { PgInstrumentation } from '@opentelemetry/instrumentation-pg';
 import { AwsInstrumentation } from '@opentelemetry/instrumentation-aws-sdk';
 import { NestInstrumentation } from '@opentelemetry/instrumentation-nestjs-core';
-import { IovalkeyInstrumentation } from '../iovalkey-instrumentation.js';
-import { InstrumentationFactory } from '../instrumentation-factory.js';
-import { TelemetryInstrumentation } from '../telemetry-instrumentation.enum.js';
+import { IovalkeyInstrumentation } from '../iovalkey-instrumentation.ts';
+import { InstrumentationFactory } from '../instrumentation-factory.ts';
+import { TelemetryInstrumentation } from '../telemetry-instrumentation.enum.ts';
 
 const EXPECTED_CLASSES = [
   [TelemetryInstrumentation.Http, HttpInstrumentation],

@@ -1,7 +1,7 @@
 import type { z } from 'zod';
-import { ValidationRules } from '../constants/validation.constants.js';
-import { PlatformErrorCode } from '../enums/platform-error-code.enum.js';
-import type { FieldError } from '../types/problem-details.type.js';
+import { ValidationRules } from '../constants/validation.constants.ts';
+import { PlatformErrorCode } from '../enums/platform-error-code.enum.ts';
+import type { FieldError } from '../types/problem-details.type.ts';
 
 type Issue = z.core.$ZodIssue;
 

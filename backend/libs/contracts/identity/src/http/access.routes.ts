@@ -5,9 +5,9 @@ import {
   PageQuerySchema,
   PlatformErrorCode,
 } from '@contracts/platform';
-import { MfaRules } from '../constants/identity.constants.js';
-import { Permission } from '../enums/access.enum.js';
-import { IdentityErrorCode, IdentityRoute } from '../enums/identifiers.enum.js';
+import { MfaRules } from '../constants/identity.constants.ts';
+import { Permission } from '../enums/access.enum.ts';
+import { IdentityErrorCode, IdentityRoute } from '../enums/identifiers.enum.ts';
 import {
   CreateGroupRequestSchema,
   CreateRoleRequestSchema,
@@ -23,8 +23,8 @@ import {
   SetMemberGroupsRequestSchema,
   UpdateGroupRequestSchema,
   UpdateRoleRequestSchema,
-} from '../schemas/access.schema.js';
-import { SessionGuardErrors } from './session-guard.errors.js';
+} from '../schemas/access.schema.ts';
+import { SessionGuardErrors } from './session-guard.errors.ts';
 
 const forbidden = [...SessionGuardErrors, PlatformErrorCode.AuthForbidden];
 

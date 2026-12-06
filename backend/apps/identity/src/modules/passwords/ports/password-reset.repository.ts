@@ -1,5 +1,5 @@
 import type { UserRef } from '@contracts/platform';
-import type { PasswordReset } from '../domain/password-reset.js';
+import type { PasswordReset } from '../domain/password-reset.ts';
 
 /** A user's password recoveries, in their shard, which `forUser` names. */
 export abstract class PasswordResetRepository {

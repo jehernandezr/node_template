@@ -1,6 +1,6 @@
-import type { RateLimitResult } from './rate-limit-result.js';
-import type { RateLimitRule } from './rate-limit-rule.js';
-import { RateLimiter } from './rate-limiter.js';
+import type { RateLimitResult } from './rate-limit-result.ts';
+import type { RateLimitRule } from './rate-limit-rule.ts';
+import { RateLimiter } from './rate-limiter.ts';
 
 /**
  * The shared limiter without local degradation: when the shared store fails, every call fails with it. Security

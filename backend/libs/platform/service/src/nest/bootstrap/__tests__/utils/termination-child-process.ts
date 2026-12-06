@@ -3,7 +3,7 @@ import { once } from 'node:events';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { TerminationSignal } from '../../termination-signal.enum.js';
+import { TerminationSignal } from '../../termination-signal.enum.ts';
 
 /** How a child process ended and what it wrote to stderr. */
 export interface ChildProcessEnd {

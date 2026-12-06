@@ -1,4 +1,4 @@
-import { ContractRegistry } from '../contract/contract-registry.js';
+import { ContractRegistry } from '../contract/contract-registry.ts';
 
 /**
  * Catalog of the calls this service publishes, that is, the ones it

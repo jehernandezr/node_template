@@ -1,7 +1,7 @@
-import { EnvelopeBuilder } from '../../__tests__/utils/index.js';
-import { EnvelopeLimits } from '../envelope-limits.js';
-import { EnvelopeValidator } from '../envelope-validator.js';
-import { MessagingErrorCode } from '../../errors/messaging-error-code.enum.js';
+import { EnvelopeBuilder } from '../../__tests__/utils/index.ts';
+import { EnvelopeLimits } from '../envelope-limits.ts';
+import { EnvelopeValidator } from '../envelope-validator.ts';
+import { MessagingErrorCode } from '../../errors/messaging-error-code.enum.ts';
 
 const traceparent = '00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01';
 

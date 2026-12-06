@@ -1,11 +1,11 @@
 import { FixedClock } from '@platform/kernel/test-utils';
-import { InternalApiError } from '../../errors/internal-api-error.js';
-import { RecordingLogger } from '../../__tests__/utils/recording-logger.js';
-import { InternalApiErrorCode } from '../../errors/internal-api-error-code.enum.js';
-import { InternalHeader } from '../../transport/internal-header.enum.js';
-import { HmacInternalCallAuthenticator } from '../hmac-internal-call-authenticator.js';
-import { HmacSigner } from '../../signing/hmac-signer.js';
-import type { SignableRequest } from '../signable-request.js';
+import { InternalApiError } from '../../errors/internal-api-error.ts';
+import { RecordingLogger } from '../../__tests__/utils/recording-logger.ts';
+import { InternalApiErrorCode } from '../../errors/internal-api-error-code.enum.ts';
+import { InternalHeader } from '../../transport/internal-header.enum.ts';
+import { HmacInternalCallAuthenticator } from '../hmac-internal-call-authenticator.ts';
+import { HmacSigner } from '../../signing/hmac-signer.ts';
+import type { SignableRequest } from '../signable-request.ts';
 
 const SECRET = 'test-secret-of-the-authenticator';
 const PATH = '/internal/calls/billing.invoices.create.v1';

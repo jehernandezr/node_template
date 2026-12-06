@@ -1,4 +1,4 @@
-import { ClientAddress } from '../client-address.js';
+import { ClientAddress } from '../client-address.ts';
 
 const SOCKET = { remoteAddress: '10.0.1.25' };
 

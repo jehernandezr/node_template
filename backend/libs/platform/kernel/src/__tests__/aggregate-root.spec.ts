@@ -1,7 +1,7 @@
-import { AggregateRoot } from '../aggregate-root.js';
-import type { DomainEvent } from '../domain-event.js';
-import type { Id } from '../ids/id.js';
-import { SequentialIdGenerator } from './utils/sequential-id-generator.js';
+import { AggregateRoot } from '../aggregate-root.ts';
+import type { DomainEvent } from '../domain-event.ts';
+import type { Id } from '../ids/id.ts';
+import { SequentialIdGenerator } from './utils/sequential-id-generator.ts';
 
 class Order extends AggregateRoot {
   constructor(id: Id) {

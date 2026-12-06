@@ -1,13 +1,13 @@
 import type { Provider } from '@nestjs/common';
 import { CallOutcomeFactory, FailureClassifier } from '@platform/primitives';
-import { ContractRegistry } from '../contract/contract-registry.js';
-import type { ContractRegistryOptions } from '../contract/contract-registry-options.js';
-import { JsonSafetyChecker } from '../contract/json-safety-checker.js';
-import { CallResolver } from '../contract/call-resolver.js';
-import { PayloadLimit } from '../contract/payload-limit.js';
-import type { InternalApiModuleOptions } from './internal-api-module-options.js';
-import { INTERNAL_API_OPTIONS } from './internal-api.module-definition.js';
-import { PublishedContracts } from './published-contracts.js';
+import { ContractRegistry } from '../contract/contract-registry.ts';
+import type { ContractRegistryOptions } from '../contract/contract-registry-options.ts';
+import { JsonSafetyChecker } from '../contract/json-safety-checker.ts';
+import { CallResolver } from '../contract/call-resolver.ts';
+import { PayloadLimit } from '../contract/payload-limit.ts';
+import type { InternalApiModuleOptions } from './internal-api-module-options.ts';
+import { INTERNAL_API_OPTIONS } from './internal-api.module-definition.ts';
+import { PublishedContracts } from './published-contracts.ts';
 
 /**
  * Providers of the call catalogs and of the pieces shared by client and server. The `CallOutcomeFactory`

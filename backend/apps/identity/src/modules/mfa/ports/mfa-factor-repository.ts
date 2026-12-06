@@ -1,6 +1,6 @@
 import type { UserRef } from '@contracts/platform';
-import type { MfaRecovery } from '../domain/mfa-recovery.js';
-import type { TotpFactor } from '../domain/totp-factor.js';
+import type { MfaRecovery } from '../domain/mfa-recovery.ts';
+import type { TotpFactor } from '../domain/totp-factor.ts';
 
 /** Second-factor data of a user, in their shard. */
 export abstract class MfaFactorRepository {

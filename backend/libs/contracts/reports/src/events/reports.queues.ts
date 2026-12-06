@@ -11,9 +11,9 @@ import {
   InvoiceIssuedEvent,
   InvoicePaidEvent,
 } from '@contracts/billing';
-import { ReportsQueue } from '../enums/identifiers.enum.js';
-import { ExecuteRunCommand } from './reports.commands.js';
-import { NotificationsEventsReference } from './reports.references.js';
+import { ReportsQueue } from '../enums/identifiers.enum.ts';
+import { ExecuteRunCommand } from './reports.commands.ts';
+import { NotificationsEventsReference } from './reports.references.ts';
 
 /** Pending report runs. The computation can take a while, which is why the visibility timeout is long. */
 export const RunsQueue = defineQueue({

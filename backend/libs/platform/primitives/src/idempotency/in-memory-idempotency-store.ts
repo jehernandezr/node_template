@@ -6,9 +6,9 @@ import {
   type Clock,
   type IdGenerator,
 } from '@platform/kernel';
-import { DeadlineExceededError } from '../errors/deadline-exceeded.error.js';
-import { StaleClaimError } from '../errors/stale-claim.error.js';
-import { ClaimRules } from './claim-rules.js';
+import { DeadlineExceededError } from '../errors/deadline-exceeded.error.ts';
+import { StaleClaimError } from '../errors/stale-claim.error.ts';
+import { ClaimRules } from './claim-rules.ts';
 
 type StoredRecord<R> =
   | {

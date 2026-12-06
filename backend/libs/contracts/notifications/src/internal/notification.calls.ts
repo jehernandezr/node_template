@@ -2,7 +2,7 @@ import { Compensation, defineCall } from '@contracts/platform';
 import {
   NotificationsErrorCode,
   NotificationsCall,
-} from '../enums/identifiers.enum.js';
+} from '../enums/identifiers.enum.ts';
 import {
   EraseNotificationsUserInputSchema,
   EraseNotificationsUserResultSchema,
@@ -12,7 +12,7 @@ import {
   NotifyUserResultSchema,
   SendEmailInputSchema,
   SendEmailResultSchema,
-} from '../schemas/notification.schema.js';
+} from '../schemas/notification.schema.ts';
 
 /**
  * Sends a transactional email. The one-time code travels through the internal

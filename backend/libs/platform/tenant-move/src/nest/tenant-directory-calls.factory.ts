@@ -7,7 +7,7 @@ import type {
 import type { HandlerResult } from '@platform/internal-api';
 import { InternalHandler } from '@platform/internal-api/nest';
 import { CallOutcome } from '@platform/primitives';
-import type { TenantDirectoryEntries } from '../directory/tenant-directory-entries.js';
+import type { TenantDirectoryEntries } from '../directory/tenant-directory-entries.ts';
 
 /** Handlers of the two tenant directory calls of a service. */
 export interface TenantDirectoryInternalHandler {

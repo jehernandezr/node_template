@@ -1,7 +1,7 @@
 import { PlatformErrorCode } from '@contracts/platform';
-import type { StreamAuthenticator } from '../../auth/stream-authenticator.js';
-import type { StreamCredentials } from '../../auth/stream-credentials.js';
-import { RealtimeTestAuth } from './realtime-test-auth.js';
+import type { StreamAuthenticator } from '../../auth/stream-authenticator.ts';
+import type { StreamCredentials } from '../../auth/stream-credentials.ts';
+import { RealtimeTestAuth } from './realtime-test-auth.ts';
 
 /** How each adapter carries the token in the request. */
 export type CredentialsCarrier = (token: string) => StreamCredentials;

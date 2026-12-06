@@ -1,1 +1,1 @@
-export { InvoicesFacade } from './application/invoices.facade.js';
+export { InvoicesFacade } from './application/invoices.facade.ts';

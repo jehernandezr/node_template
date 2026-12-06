@@ -6,14 +6,14 @@ import {
   type TenantCreation,
 } from '@contracts/identity';
 import { IdGenerator } from '@platform/kernel';
-import { IdentitySettings } from '../../../identity.settings.js';
-import { IdentityError } from '../../../shared/errors/identity.error.js';
-import type { UserRef } from '../../../shared/types/user-ref.type.js';
-import { IdentitySagas } from '../../sagas/index.js';
-import { TenantDirectory } from '../ports/tenant-directory.js';
-import { TenantPlacement } from '../ports/tenant-placement.js';
-import { TenantDirectoryEntryFactory } from './tenant-directory-entry.factory.js';
-import { TenantOnboardingSaga } from './sagas/tenant-onboarding/tenant-onboarding.saga.js';
+import { IdentitySettings } from '../../../identity.settings.ts';
+import { IdentityError } from '../../../shared/errors/identity.error.ts';
+import type { UserRef } from '../../../shared/types/user-ref.type.ts';
+import { IdentitySagas } from '../../sagas/index.ts';
+import { TenantDirectory } from '../ports/tenant-directory.ts';
+import { TenantPlacement } from '../ports/tenant-placement.ts';
+import { TenantDirectoryEntryFactory } from './tenant-directory-entry.factory.ts';
+import { TenantOnboardingSaga } from './sagas/tenant-onboarding/tenant-onboarding.saga.ts';
 
 /**
  * `POST /v1/tenants`: places the tenant in a shard of its region (the saga's log lives there) and starts

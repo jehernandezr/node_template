@@ -1,4 +1,4 @@
-import type { ConfigSection } from './config-section.js';
+import type { ConfigSection } from './config-section.ts';
 
 /**
  * Already validated values of each section and of the service's own schema.

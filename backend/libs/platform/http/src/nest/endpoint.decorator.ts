@@ -10,9 +10,9 @@ import {
   HttpMethod,
   type RouteDefinition,
 } from '@contracts/platform';
-import type { EndpointOptions } from '../endpoint-options.js';
-import type { EndpointMetadata } from './endpoint-metadata.js';
-import { HttpMetadataKey } from './http-metadata-key.enum.js';
+import type { EndpointOptions } from '../endpoint-options.ts';
+import type { EndpointMetadata } from './endpoint-metadata.ts';
+import { HttpMetadataKey } from './http-metadata-key.enum.ts';
 
 /** Writes the `@Endpoint` metadata. */
 export class EndpointDecorator {

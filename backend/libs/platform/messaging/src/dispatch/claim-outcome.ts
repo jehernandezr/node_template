@@ -1,4 +1,4 @@
-import type { DispatchResult } from './dispatch-result.js';
+import type { DispatchResult } from './dispatch-result.ts';
 
 /** How the attempt to take a message ended. */
 export enum ClaimOutcomeKind {

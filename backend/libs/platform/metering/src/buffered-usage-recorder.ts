@@ -1,7 +1,7 @@
 import type { UsageMetric } from '@contracts/billing';
-import type { UsageCounterStore } from './usage-counter-store.js';
-import { UsageRecorder } from './usage-recorder.js';
-import type { UsageWindowClock } from './usage-window-clock.js';
+import type { UsageCounterStore } from './usage-counter-store.ts';
+import { UsageRecorder } from './usage-recorder.ts';
+import type { UsageWindowClock } from './usage-window-clock.ts';
 
 /**
  * Adds usage to the counter of the current window. `UsageFlushJob` sends the closed windows to billing, so

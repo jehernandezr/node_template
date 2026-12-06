@@ -6,8 +6,8 @@ import {
 import {
   MailpitServer,
   runEmailSenderContract,
-} from '../../__tests__/utils/index.js';
-import { SmtpEmailSender } from '../smtp-email-sender.js';
+} from '../../__tests__/utils/index.ts';
+import { SmtpEmailSender } from '../smtp-email-sender.ts';
 
 new ContainerRuntime(process.env).describeIfAvailable(
   'SmtpEmailSender over Mailpit',

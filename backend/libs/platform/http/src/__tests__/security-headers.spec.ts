@@ -1,4 +1,4 @@
-import { SecurityHeaders } from '../security-headers.js';
+import { SecurityHeaders } from '../security-headers.ts';
 
 describe('SecurityHeaders', () => {
   it('sends the base headers on any path', () => {

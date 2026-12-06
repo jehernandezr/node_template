@@ -4,15 +4,15 @@ import { InProcessInternalApi } from '@platform/internal-api/test-utils';
 import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { CallOutcome } from '@platform/primitives';
 import { z } from 'zod';
-import { SagaDefinition } from '../../definition/saga-definition.js';
-import type { SagaFlow } from '../../definition/saga-flow.js';
-import { InternalClientInvoker } from '../internal-client-invoker.js';
+import { SagaDefinition } from '../../definition/saga-definition.ts';
+import type { SagaFlow } from '../../definition/saga-flow.ts';
+import { InternalClientInvoker } from '../internal-client-invoker.ts';
 import {
   CrashingSagaStore,
   ProcessDied,
-} from '../../__tests__/utils/crashing-saga-store.js';
-import { SagaEngineKit } from '../../__tests__/utils/saga-engine-kit.js';
-import { SagaStatus } from '../../model/saga-status.enum.js';
+} from '../../__tests__/utils/crashing-saga-store.ts';
+import { SagaEngineKit } from '../../__tests__/utils/saga-engine-kit.ts';
+import { SagaStatus } from '../../model/saga-status.enum.ts';
 
 /** Budget of these tests: one half-second attempt. */
 const FAST = {

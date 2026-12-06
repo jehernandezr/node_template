@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { TransactionManager } from '@platform/kernel';
-import { TenantAccessRepository } from '../ports/tenant-access.repository.js';
-import { AccessVersionPublisher } from './access-version-publisher.js';
+import { TenantAccessRepository } from '../ports/tenant-access.repository.ts';
+import { AccessVersionPublisher } from './access-version-publisher.ts';
 
 /**
  * Bumps the tenant's permission version when something in the access of all its members changes (the

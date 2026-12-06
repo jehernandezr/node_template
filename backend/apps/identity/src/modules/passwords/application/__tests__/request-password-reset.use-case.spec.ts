@@ -3,9 +3,9 @@ import { InMemoryTransactionManager } from '@platform/messaging/test-utils';
 import {
   RecordingMessageBus,
   StaticAppConfig,
-} from '../../../../__tests__/utils/index.js';
-import { IdentitySettings } from '../../../../identity.settings.js';
-import { RequestPasswordResetUseCase } from '../request-password-reset.use-case.js';
+} from '../../../../__tests__/utils/index.ts';
+import { IdentitySettings } from '../../../../identity.settings.ts';
+import { RequestPasswordResetUseCase } from '../request-password-reset.use-case.ts';
 
 const DEFAULT_TENANT = '01941f29-7c00-7000-8000-0000000000d0';
 

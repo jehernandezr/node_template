@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { ConfigIssues } from '../config-issues.js';
+import { ConfigIssues } from '../config-issues.ts';
 
 function issuesOf(schema: z.ZodType, input: unknown) {
   const result = schema.safeParse(input);

@@ -6,7 +6,7 @@ import {
   InvoiceStatus,
   SubscriptionStatus,
 } from '@contracts/billing';
-import { InvoicesHarness } from '../../__tests__/utils/index.js';
+import { InvoicesHarness } from '../../__tests__/utils/index.ts';
 
 const TENANT = InvoicesHarness.TENANT;
 const FIRST = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9d01';

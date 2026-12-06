@@ -9,12 +9,12 @@ import {
 import { AuthStateWriter } from '@platform/auth';
 import { Clock, TransactionManager, DurationMs } from '@platform/kernel';
 import { MessageBus } from '@platform/messaging';
-import { IdentityError } from '../../../shared/errors/identity.error.js';
-import type { UserRef } from '../../../shared/types/user-ref.type.js';
-import { AccessFacade } from '../../access/index.js';
-import { SessionsFacade } from '../../sessions/index.js';
-import { UserRepository } from '../ports/user.repository.js';
-import { UserReader } from './user-reader.js';
+import { IdentityError } from '../../../shared/errors/identity.error.ts';
+import type { UserRef } from '../../../shared/types/user-ref.type.ts';
+import { AccessFacade } from '../../access/index.ts';
+import { SessionsFacade } from '../../sessions/index.ts';
+import { UserRepository } from '../ports/user.repository.ts';
+import { UserReader } from './user-reader.ts';
 
 /**
  * Suspends and reactivates users. Each call is idempotent and the compensation of the other. The epoch

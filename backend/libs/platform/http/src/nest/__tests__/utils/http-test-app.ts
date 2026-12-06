@@ -6,11 +6,11 @@ import {
   FakeAccessGrantSource,
 } from '@platform/auth/test-utils';
 import type { INestApplication, Type } from '@nestjs/common';
-import { HttpApplicationSetup } from '../../http-application-setup.js';
-import { HttpTestClient } from '../../../__tests__/utils/index.js';
-import { HttpTestRootModule } from './http-test-root.module.js';
-import { StartedHttpTestApp } from './started-http-test-app.js';
-import { demoErrorCatalog } from './demo-contract.js';
+import { HttpApplicationSetup } from '../../http-application-setup.ts';
+import { HttpTestClient } from '../../../__tests__/utils/index.ts';
+import { HttpTestRootModule } from './http-test-root.module.ts';
+import { StartedHttpTestApp } from './started-http-test-app.ts';
+import { demoErrorCatalog } from './demo-contract.ts';
 
 /** Starts a real Nest app with the HTTP entry, listening on a free port. */
 export class HttpTestApp {

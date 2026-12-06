@@ -1,11 +1,11 @@
 import type { Clock } from '@platform/kernel';
-import { ShardingError } from '../errors/sharding-error.js';
-import { ShardingErrorCode } from '../errors/sharding-error-code.enum.js';
-import type { TenantPlacement } from '../model/tenant-placement.js';
-import type { DirectoryStore } from '../ports/directory-store.js';
-import { InvalidationLog } from './invalidation-log.js';
-import type { PlacementCache } from './placement-cache.js';
-import { SharedRecordKind } from './shared-record-kind.enum.js';
+import { ShardingError } from '../errors/sharding-error.ts';
+import { ShardingErrorCode } from '../errors/sharding-error-code.enum.ts';
+import type { TenantPlacement } from '../model/tenant-placement.ts';
+import type { DirectoryStore } from '../ports/directory-store.ts';
+import { InvalidationLog } from './invalidation-log.ts';
+import type { PlacementCache } from './placement-cache.ts';
+import { SharedRecordKind } from './shared-record-kind.enum.ts';
 
 interface InFlightLoad {
   /** Invalidation sequence when the load started. */

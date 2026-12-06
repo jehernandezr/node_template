@@ -6,22 +6,22 @@ import type {
 } from '@contracts/platform';
 import type { Clock } from '@platform/kernel';
 import type { DataSource, QueryRunner } from 'typeorm';
-import type { TenantMoveManifest } from '../../manifest/tenant-move-manifest.js';
-import { TenantDataTransfer } from '../tenant-data-transfer.js';
+import type { TenantMoveManifest } from '../../manifest/tenant-move-manifest.ts';
+import { TenantDataTransfer } from '../tenant-data-transfer.ts';
 import type { ShardLocation } from '@platform/persistence';
-import type { ConnectedTransfer } from '../typeorm/connected-transfer.js';
-import type { ShardConnections } from '../typeorm/shard-connections.js';
-import type { TenantTransfer } from '../tenant-transfer.js';
-import { TransferBudget } from '../transfer-budget.js';
-import type { BatchTransferOptions } from './batch-transfer-options.js';
-import type { RowPage } from './row-page.js';
-import { ForeignKeyRound } from './foreign-key-round.js';
-import { TableCopier } from './table-copier.js';
-import type { TableChecksum } from './table-checksum.js';
-import { TableShapeReader } from './table-shape-reader.js';
-import { TenantRowFilter } from './tenant-row-filter.js';
-import { TenantSession } from './tenant-session.js';
-import { TransferCheckpoints } from './transfer-checkpoints.js';
+import type { ConnectedTransfer } from '../typeorm/connected-transfer.ts';
+import type { ShardConnections } from '../typeorm/shard-connections.ts';
+import type { TenantTransfer } from '../tenant-transfer.ts';
+import { TransferBudget } from '../transfer-budget.ts';
+import type { BatchTransferOptions } from './batch-transfer-options.ts';
+import type { RowPage } from './row-page.ts';
+import { ForeignKeyRound } from './foreign-key-round.ts';
+import { TableCopier } from './table-copier.ts';
+import type { TableChecksum } from './table-checksum.ts';
+import { TableShapeReader } from './table-shape-reader.ts';
+import { TenantRowFilter } from './tenant-row-filter.ts';
+import { TenantSession } from './tenant-session.ts';
+import { TransferCheckpoints } from './transfer-checkpoints.ts';
 
 /**
  * Batch copy. It keeps no state between calls: the initial copy continues from the highest key the

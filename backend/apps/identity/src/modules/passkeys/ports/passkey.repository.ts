@@ -1,5 +1,5 @@
 import type { UserRef } from '@contracts/platform';
-import type { Passkey } from '../domain/passkey.js';
+import type { Passkey } from '../domain/passkey.ts';
 
 /** Passkeys in the user's shard. */
 export abstract class PasskeyRepository {

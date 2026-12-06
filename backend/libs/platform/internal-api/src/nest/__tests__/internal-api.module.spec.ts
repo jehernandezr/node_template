@@ -3,16 +3,16 @@ import { type DynamicModule } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { defineCall } from '@contracts/platform';
 import { z } from 'zod';
-import { InternalApiErrorCode } from '../../errors/internal-api-error-code.enum.js';
-import { InMemoryProcessedCallStore } from '../../__tests__/utils/index.js';
-import { ProcessedCallRetentionJob } from '../../server/processed-call-retention-job.js';
-import { InternalApiModule } from '../internal-api.module.js';
-import { InternalTransportKind } from '../internal-transport-kind.enum.js';
-import { PublishedContracts } from '../published-contracts.js';
-import { DecoratedHandlers } from './utils/decorated-handlers.js';
-import { ExplorerCalls } from './utils/explorer-calls.js';
-import { InternalApiPlatformTestingModule } from './utils/index.js';
-import { RecordingPurgeableStore } from '../../server/__tests__/utils/recording-purgeable-store.js';
+import { InternalApiErrorCode } from '../../errors/internal-api-error-code.enum.ts';
+import { InMemoryProcessedCallStore } from '../../__tests__/utils/index.ts';
+import { ProcessedCallRetentionJob } from '../../server/processed-call-retention-job.ts';
+import { InternalApiModule } from '../internal-api.module.ts';
+import { InternalTransportKind } from '../internal-transport-kind.enum.ts';
+import { PublishedContracts } from '../published-contracts.ts';
+import { DecoratedHandlers } from './utils/decorated-handlers.ts';
+import { ExplorerCalls } from './utils/explorer-calls.ts';
+import { InternalApiPlatformTestingModule } from './utils/index.ts';
+import { RecordingPurgeableStore } from '../../server/__tests__/utils/recording-purgeable-store.ts';
 
 /** Global module that exposes the purgeable store to `InternalApiModule`, which does not see the root providers. */
 const PurgeableStoreModule: DynamicModule = {

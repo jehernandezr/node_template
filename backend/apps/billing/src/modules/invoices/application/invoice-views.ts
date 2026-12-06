@@ -6,7 +6,7 @@ import {
   type InvoiceSummary,
 } from '@contracts/billing';
 import type { MoneyAmount } from '@contracts/platform';
-import type { InvoiceLineState, InvoiceState } from '../domain/invoice.js';
+import type { InvoiceLineState, InvoiceState } from '../domain/invoice.ts';
 
 /** The invoice as the contract publishes it. Pure utility. */
 export class InvoiceViews {

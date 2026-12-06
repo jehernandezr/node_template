@@ -1,5 +1,5 @@
 import { defineErrorCatalog, ErrorSpecs } from '@contracts/platform';
-import { TenantMoveErrorCode } from './tenant-move-error-code.enum.js';
+import { TenantMoveErrorCode } from './tenant-move-error-code.enum.ts';
 
 /** Catalog of `@platform/tenant-move`. No code reaches the client: an internal call returns them. */
 export const tenantMoveErrorCatalog = defineErrorCatalog(TenantMoveErrorCode, {

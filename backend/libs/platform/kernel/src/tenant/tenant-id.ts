@@ -1,5 +1,5 @@
-import { InvalidTenantIdError } from './invalid-tenant-id.error.js';
-import { ValueObject } from '../value-object.js';
+import { InvalidTenantIdError } from './invalid-tenant-id.error.ts';
+import { ValueObject } from '../value-object.ts';
 
 /**
  * Tenant identifier. A single maximum length for the whole platform:

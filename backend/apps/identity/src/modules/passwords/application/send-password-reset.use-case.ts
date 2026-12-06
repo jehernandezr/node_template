@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { UserStatus } from '@contracts/identity';
-import { IdentityEmailTemplate } from '../../../shared/enums/identity-email-template.enum.js';
-import { IdentityMailer } from '../../alerts/index.js';
-import { UsersFacade } from '../../users/index.js';
-import { PasswordResetTokens } from './password-reset-tokens.js';
+import { IdentityEmailTemplate } from '../../../shared/enums/identity-email-template.enum.ts';
+import { IdentityMailer } from '../../alerts/index.ts';
+import { UsersFacade } from '../../users/index.ts';
+import { PasswordResetTokens } from './password-reset-tokens.ts';
 
 /**
  * Answers a queued password reset request in the worker: an account that can reset its password receives a

@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { NonJsonValueError } from '../errors/non-json-value.error.js';
+import { NonJsonValueError } from '../errors/non-json-value.error.ts';
 
 /** JSON value. Canonical objects have no prototype. */
 export type CanonicalJsonValue =

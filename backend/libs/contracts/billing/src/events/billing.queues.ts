@@ -3,8 +3,8 @@ import {
   IdentityEventsTopic,
   MembershipChangedEvent,
 } from '@contracts/identity';
-import { BillingQueue } from '../enums/identifiers.enum.js';
-import { RecordUsageCommand } from './billing.commands.js';
+import { BillingQueue } from '../enums/identifiers.enum.ts';
+import { RecordUsageCommand } from './billing.commands.ts';
 
 /**
  * FIFO queue of usage records. The message group is the tenant, so the

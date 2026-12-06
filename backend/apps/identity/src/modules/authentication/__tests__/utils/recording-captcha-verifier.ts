@@ -1,4 +1,4 @@
-import { CaptchaVerifier } from '../../ports/captcha-verifier.js';
+import { CaptchaVerifier } from '../../ports/captcha-verifier.ts';
 
 /** Test `CaptchaVerifier`: approves only the given responses and records each query. */
 export class RecordingCaptchaVerifier extends CaptchaVerifier {

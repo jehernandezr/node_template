@@ -4,7 +4,7 @@ import {
   type OnApplicationBootstrap,
   type OnModuleDestroy,
 } from '@nestjs/common';
-import { SqsPoller } from '../sqs-poller.js';
+import { SqsPoller } from '../sqs-poller.ts';
 
 /**
  * Starts the poller when the application finishes starting and stops it on

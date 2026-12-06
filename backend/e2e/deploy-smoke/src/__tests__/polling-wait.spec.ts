@@ -1,4 +1,4 @@
-import { PollingWait } from '../polling-wait.js';
+import { PollingWait } from '../polling-wait.ts';
 
 describe('PollingWait', () => {
   const wait = new PollingWait(5);

@@ -1,8 +1,8 @@
 import { Money } from '@platform/kernel';
 import type { SubscriptionStatus } from '@contracts/billing';
-import { BillingPeriod } from '../domain/billing-period.js';
-import { Subscription } from '../domain/subscription.js';
-import { SubscriptionEntity } from './entities/subscription.entity.js';
+import { BillingPeriod } from '../domain/billing-period.ts';
+import { Subscription } from '../domain/subscription.ts';
+import { SubscriptionEntity } from './entities/subscription.entity.ts';
 
 /** `subscriptions` row and the `Subscription` aggregate, in both directions. Pure utility. */
 export class SubscriptionMapper {

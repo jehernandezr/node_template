@@ -1,17 +1,17 @@
 import { CallResolver } from '@platform/internal-api';
-import { SagaErrorCode } from '../../errors/saga-error-code.enum.js';
-import { SagaError } from '../../errors/saga-error.js';
+import { SagaErrorCode } from '../../errors/saga-error-code.enum.ts';
+import { SagaError } from '../../errors/saga-error.ts';
 import {
   LookupSaga,
   ThreeStepSaga,
-} from '../../__tests__/utils/sample-sagas.js';
-import { SagaInstanceBuilder } from '../../__tests__/utils/saga-instance-builder.js';
-import { SagaInstance } from '../saga-instance.js';
-import { SagaStatus } from '../saga-status.enum.js';
-import { StepDirection } from '../step-direction.enum.js';
-import { StepLog } from '../step-log.js';
-import { StepStatus } from '../step-status.enum.js';
-import type { SuspendPolicy } from '../suspend-policy.js';
+} from '../../__tests__/utils/sample-sagas.ts';
+import { SagaInstanceBuilder } from '../../__tests__/utils/saga-instance-builder.ts';
+import { SagaInstance } from '../saga-instance.ts';
+import { SagaStatus } from '../saga-status.enum.ts';
+import { StepDirection } from '../step-direction.enum.ts';
+import { StepLog } from '../step-log.ts';
+import { StepStatus } from '../step-status.enum.ts';
+import type { SuspendPolicy } from '../suspend-policy.ts';
 
 const NOW = SagaInstanceBuilder.NOW;
 const at = (offsetMs: number): Date => new Date(NOW.getTime() + offsetMs);

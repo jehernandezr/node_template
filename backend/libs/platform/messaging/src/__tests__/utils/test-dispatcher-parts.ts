@@ -5,7 +5,7 @@ import {
   Tracing,
 } from '@platform/observability';
 import { FailureClassifier } from '@platform/primitives';
-import type { MessageDispatcherParts } from '../../dispatch/message-dispatcher-options.js';
+import type { MessageDispatcherParts } from '../../dispatch/message-dispatcher-options.ts';
 
 /** Complete `MessageDispatcherParts` for tests: tracing without an SDK and a classifier without rules. */
 export class TestDispatcherParts {

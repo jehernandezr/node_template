@@ -4,8 +4,8 @@ import {
   TenantMaintenanceSession,
   TenantWriteFence,
 } from '@platform/persistence';
-import { PasswordResetRetention } from '../ports/password-reset-retention.js';
-import { PasswordResetEntity } from './entities/password-reset.entity.js';
+import { PasswordResetRetention } from '../ports/password-reset-retention.ts';
+import { PasswordResetEntity } from './entities/password-reset.entity.ts';
 
 /**
  * Walks the shards and deletes the expired recoveries in each one, except those of users whose home tenant

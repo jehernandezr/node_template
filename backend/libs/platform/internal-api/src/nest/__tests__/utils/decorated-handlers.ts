@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { CallOutcome } from '@platform/primitives';
-import { InternalHandler } from '../../internal-handler.decorator.js';
-import type { HandlerInputOf } from '../../../contract/call-io.type.js';
-import type { HandlerResult } from '../../../server/handler-result.js';
-import { ExplorerCalls } from './explorer-calls.js';
+import { InternalHandler } from '../../internal-handler.decorator.ts';
+import type { HandlerInputOf } from '../../../contract/call-io.type.ts';
+import type { HandlerResult } from '../../../server/handler-result.ts';
+import { ExplorerCalls } from './explorer-calls.ts';
 
 /** Provider with decorated methods that count their calls. */
 @Injectable()

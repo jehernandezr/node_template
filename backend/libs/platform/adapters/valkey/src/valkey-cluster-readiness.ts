@@ -1,8 +1,8 @@
 import { type Clock, FailureKind } from '@platform/kernel';
 import { TimerScheduler } from '@platform/primitives';
 import type { Cluster } from 'iovalkey';
-import { ValkeyClientStatus } from './valkey-client-status.enum.js';
-import { ValkeyUnavailableError } from './valkey-unavailable.error.js';
+import { ValkeyClientStatus } from './valkey-client-status.enum.ts';
+import { ValkeyUnavailableError } from './valkey-unavailable.error.ts';
 
 /**
  * Holds a command or a subscription of a cluster client that is not ready until the client is ready again, for at

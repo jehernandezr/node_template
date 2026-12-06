@@ -6,9 +6,9 @@ import { ShardedMigrationRunner } from '@platform/persistence';
 import { SchedulingMode } from '@platform/scheduling';
 import { ServiceHostModule } from '@platform/service/nest';
 import { PlacementBuilder } from '@platform/sharding/test-utils';
-import { LedgerService } from './ledger-service.js';
-import type { RegionServers } from './region-servers.js';
-import type { AckedLedger } from './service-ledger-writer.js';
+import { LedgerService } from './ledger-service.ts';
+import type { RegionServers } from './region-servers.ts';
+import type { AckedLedger } from './service-ledger-writer.ts';
 
 /** The target groups the test service knows. */
 export enum LedgerGroup {

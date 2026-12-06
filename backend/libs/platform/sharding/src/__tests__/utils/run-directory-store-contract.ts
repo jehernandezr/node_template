@@ -1,8 +1,8 @@
-import { DirectoryWriteResult } from '../../model/directory-write-result.enum.js';
-import type { DirectoryStore } from '../../ports/directory-store.js';
-import type { DirectoryWriter } from '../../ports/directory-writer.js';
-import { PlacementBuilder } from './placement-builder.js';
-import { TestTenants } from './test-tenants.js';
+import { DirectoryWriteResult } from '../../model/directory-write-result.enum.ts';
+import type { DirectoryStore } from '../../ports/directory-store.ts';
+import type { DirectoryWriter } from '../../ports/directory-writer.ts';
+import { PlacementBuilder } from './placement-builder.ts';
+import { TestTenants } from './test-tenants.ts';
 
 /** What the contract test needs from a directory: its two ports and how to seed an instance. */
 export interface DirectoryContractSubject {

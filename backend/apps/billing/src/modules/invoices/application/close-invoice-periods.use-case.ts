@@ -4,10 +4,10 @@ import { Clock, type JobContext } from '@platform/kernel';
 import {
   BillingPeriod,
   SubscriptionsFacade,
-} from '../../subscriptions/index.js';
-import { InvoiceMaintenance } from '../ports/invoice-maintenance.js';
-import { CollectInvoiceUseCase } from './collect-invoice.use-case.js';
-import { IssueInvoiceUseCase } from './issue-invoice.use-case.js';
+} from '../../subscriptions/index.ts';
+import { InvoiceMaintenance } from '../ports/invoice-maintenance.ts';
+import { CollectInvoiceUseCase } from './collect-invoice.use-case.ts';
+import { IssueInvoiceUseCase } from './issue-invoice.use-case.ts';
 
 /**
  * Closes expired periods (an ending trial is activated without an invoice) and then charges every invoice that is due

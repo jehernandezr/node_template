@@ -15,8 +15,8 @@ import {
   TenantDirectoryModule,
   TenantMoveModule,
 } from '@platform/tenant-move/nest';
-import { TASKS_ERROR_CATALOGS } from './shared/constants/tasks-error-catalogs.constants.js';
-import { TasksModule } from './modules/tasks/tasks.module.js';
+import { TASKS_ERROR_CATALOGS } from './shared/constants/tasks-error-catalogs.constants.ts';
+import { TasksModule } from './modules/tasks/tasks.module.ts';
 // generated:modules:imports
 
 /** Root module of tasks: the tasks of each tenant, their search and its internal calls over the platform runtime. */

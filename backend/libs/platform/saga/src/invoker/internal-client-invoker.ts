@@ -4,8 +4,8 @@ import type {
   InternalClient,
 } from '@platform/internal-api';
 import type { CallOutcome } from '@platform/primitives';
-import type { InvokeOptions } from './invoke-options.js';
-import { CallInvoker } from './call-invoker.js';
+import type { InvokeOptions } from './invoke-options.ts';
+import { CallInvoker } from './call-invoker.ts';
 
 /**
  * `CallInvoker` backed by the `InternalClient` of `@platform/internal-api`.

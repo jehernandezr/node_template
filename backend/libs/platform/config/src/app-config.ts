@@ -1,4 +1,4 @@
-import type { ConfigSection } from './config-section.js';
+import type { ConfigSection } from './config-section.ts';
 
 /**
  * Already validated, immutable configuration. It is the only read point: nobody

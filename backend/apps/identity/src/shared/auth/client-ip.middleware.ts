@@ -1,5 +1,5 @@
 import { Injectable, type NestMiddleware } from '@nestjs/common';
-import { ClientIpContext } from './client-ip-context.js';
+import { ClientIpContext } from './client-ip-context.ts';
 
 /** Opens the `ClientIpContext` of each request before it is authenticated. */
 @Injectable()

@@ -1,5 +1,5 @@
-import { MailboxKind } from '../mailbox-kind.enum.js';
-import { SmokeSettings } from '../smoke-settings.js';
+import { MailboxKind } from '../mailbox-kind.enum.ts';
+import { SmokeSettings } from '../smoke-settings.ts';
 
 describe('SmokeSettings', () => {
   const QUEUE_URL = 'https://sqs.us-east-1.amazonaws.com/000000000000/inbox';

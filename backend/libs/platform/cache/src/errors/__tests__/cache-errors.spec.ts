@@ -1,12 +1,12 @@
 import { FailureKind, PlatformError } from '@platform/kernel';
 import { FailureClassifier } from '@platform/primitives';
-import { CacheCorruptEntryError } from '../cache-corrupt-entry.error.js';
-import { CacheError } from '../cache-error.js';
-import { CacheErrorCode } from '../cache-error-code.enum.js';
-import { CacheInvalidArgumentError } from '../cache-invalid-argument.error.js';
-import { CacheKeyTooLongError } from '../cache-key-too-long.error.js';
-import { CacheTimeoutError } from '../cache-timeout.error.js';
-import { CacheValueTooLargeError } from '../cache-value-too-large.error.js';
+import { CacheCorruptEntryError } from '../cache-corrupt-entry.error.ts';
+import { CacheError } from '../cache-error.ts';
+import { CacheErrorCode } from '../cache-error-code.enum.ts';
+import { CacheInvalidArgumentError } from '../cache-invalid-argument.error.ts';
+import { CacheKeyTooLongError } from '../cache-key-too-long.error.ts';
+import { CacheTimeoutError } from '../cache-timeout.error.ts';
+import { CacheValueTooLargeError } from '../cache-value-too-large.error.ts';
 
 describe('cache errors', () => {
   it.each([

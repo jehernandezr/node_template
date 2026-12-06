@@ -1,8 +1,8 @@
 import { Compensation, type CallDefinition } from '@contracts/platform';
-import { InternalApiError } from '../errors/internal-api-error.js';
-import { InternalApiErrorCode } from '../errors/internal-api-error-code.enum.js';
-import type { CallDescriptor } from './call-descriptor.js';
-import { CallMetadata } from './call-metadata.js';
+import { InternalApiError } from '../errors/internal-api-error.ts';
+import { InternalApiErrorCode } from '../errors/internal-api-error-code.enum.ts';
+import type { CallDescriptor } from './call-descriptor.ts';
+import { CallMetadata } from './call-metadata.ts';
 
 /**
  * Resolves calls from their `defineCall` descriptor and caches the

@@ -1,6 +1,6 @@
 import type { DataSource } from 'typeorm';
-import type { DatabaseTarget } from '../model/database-target.js';
-import type { InstanceEndpoints } from '../model/instance-endpoints.js';
+import type { DatabaseTarget } from '../model/database-target.ts';
+import type { InstanceEndpoints } from '../model/instance-endpoints.ts';
 
 /** Builds the (uninitialized) `DataSource` of a logical database. It is the seam that tests replace. */
 export abstract class DataSourceFactory {

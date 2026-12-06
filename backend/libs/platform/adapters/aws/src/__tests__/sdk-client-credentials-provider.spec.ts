@@ -1,5 +1,5 @@
-import { SdkClientCredentialsProvider } from '../sdk-client-credentials-provider.js';
-import { FakeSqsClient } from './utils/fake-sqs-client.js';
+import { SdkClientCredentialsProvider } from '../sdk-client-credentials-provider.ts';
+import { FakeSqsClient } from './utils/fake-sqs-client.ts';
 
 describe('SdkClientCredentialsProvider', () => {
   it('resolves the credentials the SDK client signs with', async () => {

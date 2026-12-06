@@ -4,12 +4,12 @@ import type {
   Permission,
   PlanFeature,
   PlatformRole,
-} from '../enums/access.enum.js';
+} from '../enums/access.enum.ts';
 import type {
   ClientPlatform,
   RevocationReason,
   RevocationScope,
-} from '../enums/auth.enum.js';
+} from '../enums/auth.enum.ts';
 
 /** Active user session on a device. */
 export interface SessionSummary {

@@ -2,7 +2,7 @@ import type {
   CommandRoute,
   ContractSnapshot,
   TopologyQueue,
-} from './contract-snapshot.type.js';
+} from './contract-snapshot.type.ts';
 
 /**
  * Services deploy in any order, so a version leaves a contract only once nothing uses it: an event type that a queue

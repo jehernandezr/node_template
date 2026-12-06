@@ -1,13 +1,13 @@
 import { TokenAudience } from '@contracts/identity';
 import { FixedClock } from '@platform/kernel/test-utils';
-import { AccessTokenBuilder } from '../../../__tests__/utils/access-token-builder.js';
-import { InMemoryAuthState } from '../../../__tests__/utils/in-memory-auth-state.js';
-import { TestKeyPair } from '../../../__tests__/utils/test-key-pair.js';
-import type { UserActor } from '../../../actor/actor.js';
-import type { JwksKeySource } from '../../../jwks/jwks-key-source.js';
-import { AccessTokenVerifier } from '../../access-token-verifier.js';
-import { FailingAuthStateReader } from './failing-auth-state-reader.js';
-import { StubAccessResolver } from './stub-access-resolver.js';
+import { AccessTokenBuilder } from '../../../__tests__/utils/access-token-builder.ts';
+import { InMemoryAuthState } from '../../../__tests__/utils/in-memory-auth-state.ts';
+import { TestKeyPair } from '../../../__tests__/utils/test-key-pair.ts';
+import type { UserActor } from '../../../actor/actor.ts';
+import type { JwksKeySource } from '../../../jwks/jwks-key-source.ts';
+import { AccessTokenVerifier } from '../../access-token-verifier.ts';
+import { FailingAuthStateReader } from './failing-auth-state-reader.ts';
+import { StubAccessResolver } from './stub-access-resolver.ts';
 
 /** Options of `VerifierHarness.create`. */
 export interface VerifierHarnessOptions {

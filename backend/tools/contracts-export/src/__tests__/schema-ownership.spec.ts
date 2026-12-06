@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { defineServiceContract } from '@contracts/platform';
-import { ExportError } from '../export-error.js';
-import { SchemaOwnership } from '../schema-ownership.js';
+import { ExportError } from '../export-error.ts';
+import { SchemaOwnership } from '../schema-ownership.ts';
 
 describe('SchemaOwnership', () => {
   describe('of', () => {

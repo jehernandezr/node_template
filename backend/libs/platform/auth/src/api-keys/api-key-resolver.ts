@@ -1,4 +1,4 @@
-import type { ApiKeyPrincipal } from './api-key-principal.js';
+import type { ApiKeyPrincipal } from './api-key-principal.ts';
 
 /**
  * Source of truth for API keys: identity implements it in process and the

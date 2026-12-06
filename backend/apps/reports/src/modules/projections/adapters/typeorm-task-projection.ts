@@ -5,12 +5,12 @@ import { RepositoryKit, TenantIsolatedRepository } from '@platform/persistence';
 import type {
   ActivityPoint,
   StatusCount,
-} from '../domain/projection-points.js';
-import type { BucketedRange, ReportRange } from '../domain/report-range.js';
+} from '../domain/projection-points.ts';
+import type { BucketedRange, ReportRange } from '../domain/report-range.ts';
 import {
   TaskProjection,
   type TaskProjectionChange,
-} from '../ports/task-projection.js';
+} from '../ports/task-projection.ts';
 
 /**
  * `TaskProjection` over `proj_tasks`. Each column is decided by the version: the status and the completion date

@@ -1,5 +1,5 @@
-import { SecretSource } from '../../ports/secret-source.js';
-import type { SecretReference } from '../../secrets/secret-reference.js';
+import { SecretSource } from '../../ports/secret-source.ts';
+import type { SecretReference } from '../../secrets/secret-reference.ts';
 
 /** Secret store in memory: values by secret ARN, as plain text or as a JSON object with keys. */
 export class InMemorySecretSource extends SecretSource {

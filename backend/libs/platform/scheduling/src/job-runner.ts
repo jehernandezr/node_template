@@ -10,10 +10,10 @@ import type {
   MetricsPort,
 } from '@platform/observability';
 import { TimerScheduler } from '@platform/primitives';
-import { DuplicateJobError } from './errors/duplicate-job.error.js';
-import { UnknownJobError } from './errors/unknown-job.error.js';
-import { JobExecution } from './job-execution.js';
-import { JobSchedulePlanner } from './job-schedule-planner.js';
+import { DuplicateJobError } from './errors/duplicate-job.error.ts';
+import { UnknownJobError } from './errors/unknown-job.error.ts';
+import { JobExecution } from './job-execution.ts';
+import { JobSchedulePlanner } from './job-schedule-planner.ts';
 
 interface JobEntry {
   readonly job: ScheduledJob;

@@ -1,5 +1,5 @@
-import type { DirectoryWriteResult } from '../model/directory-write-result.enum.js';
-import type { TenantPlacement } from '../model/tenant-placement.js';
+import type { DirectoryWriteResult } from '../model/directory-write-result.enum.ts';
+import type { TenantPlacement } from '../model/tenant-placement.ts';
 
 /**
  * Write side of the directory, used by the sign-up and move sagas.

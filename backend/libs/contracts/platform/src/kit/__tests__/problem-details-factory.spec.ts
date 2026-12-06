@@ -1,10 +1,10 @@
-import { ErrorAudience } from '../../enums/error-audience.enum.js';
-import { PlatformErrorCode } from '../../enums/platform-error-code.enum.js';
-import { platformErrorCatalog } from '../../errors/platform-error-catalog.js';
-import { ProblemDetailsSchema } from '../../schemas/problem-details.schema.js';
-import type { ErrorCatalogEntry } from '../../types/error-catalog-entry.type.js';
-import { defineErrorCatalog, ErrorSpecs } from '../error-catalog.js';
-import { ProblemDetailsFactory } from '../problem-details-factory.js';
+import { ErrorAudience } from '../../enums/error-audience.enum.ts';
+import { PlatformErrorCode } from '../../enums/platform-error-code.enum.ts';
+import { platformErrorCatalog } from '../../errors/platform-error-catalog.ts';
+import { ProblemDetailsSchema } from '../../schemas/problem-details.schema.ts';
+import type { ErrorCatalogEntry } from '../../types/error-catalog-entry.type.ts';
+import { defineErrorCatalog, ErrorSpecs } from '../error-catalog.ts';
+import { ProblemDetailsFactory } from '../problem-details-factory.ts';
 
 const typeBaseUrl = 'https://docs.example.com';
 

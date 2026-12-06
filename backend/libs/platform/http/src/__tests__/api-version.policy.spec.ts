@@ -1,6 +1,6 @@
-import { ApiVersionPolicy } from '../api-version.policy.js';
-import { HttpLimits } from '../http-limits.js';
-import { VersionTransformer } from '../version-transformer.js';
+import { ApiVersionPolicy } from '../api-version.policy.ts';
+import { HttpLimits } from '../http-limits.ts';
+import { VersionTransformer } from '../version-transformer.ts';
 
 const NEXT = '2027-01-01';
 

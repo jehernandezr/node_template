@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { IdGenerator } from '@platform/kernel';
 import { RepositoryKit, TenantIsolatedRepository } from '@platform/persistence';
-import { InvoiceNumbering } from '../ports/invoice-numbering.js';
+import { InvoiceNumbering } from '../ports/invoice-numbering.ts';
 
 /**
  * Sequence in `invoice_sequences` with a single `INSERT ... ON CONFLICT ... RETURNING`: the row lock

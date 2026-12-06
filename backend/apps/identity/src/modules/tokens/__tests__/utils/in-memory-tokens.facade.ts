@@ -1,7 +1,7 @@
 import { Clock } from '@platform/kernel';
 import { FixedClock } from '@platform/kernel/test-utils';
-import { TokensFacade } from '../../application/tokens.facade.js';
-import type { AccessTokenInput } from '../../domain/access-token-input.js';
+import { TokensFacade } from '../../application/tokens.facade.ts';
+import type { AccessTokenInput } from '../../domain/access-token-input.ts';
 
 const ACCESS_TTL_MS = 600_000;
 

@@ -4,7 +4,7 @@ import {
   ProvisionedService,
   ServicePostgresServer,
 } from '@platform/service/test-utils';
-import { PlatformService } from './platform-service.enum.js';
+import { PlatformService } from './platform-service.enum.ts';
 
 /**
  * One PostgreSQL and one Valkey for the five services, as in an environment: each service with its catalog, its two

@@ -2,9 +2,9 @@ import {
   FixedRandomSource,
   SequentialIdGenerator,
 } from '@platform/kernel/test-utils';
-import { ObservabilityErrorCode } from '../../errors/observability-error-code.enum.js';
-import { InvalidTraceContextError } from '../../errors/invalid-trace-context.error.js';
-import { TraceContextCodec } from '../trace-context-codec.js';
+import { ObservabilityErrorCode } from '../../errors/observability-error-code.enum.ts';
+import { InvalidTraceContextError } from '../../errors/invalid-trace-context.error.ts';
+import { TraceContextCodec } from '../trace-context-codec.ts';
 
 const HEX = '0193f1c27a4b7c3d8e5f0123456789ab';
 const UUID = '0193f1c2-7a4b-7c3d-8e5f-0123456789ab';

@@ -1,4 +1,4 @@
-import { AuthStateKey } from '../auth-state-key.js';
+import { AuthStateKey } from '../auth-state-key.ts';
 
 describe('AuthStateKey', () => {
   it.each([

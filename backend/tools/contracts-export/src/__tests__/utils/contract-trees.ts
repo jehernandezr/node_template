@@ -1,6 +1,6 @@
-import type { JsonObject } from '../../json.type.js';
-import { WorkingSourceTree } from '../../working-source-tree.js';
-import { InMemoryFileSystem } from './in-memory-file-system.js';
+import type { JsonObject } from '../../json.type.ts';
+import { WorkingSourceTree } from '../../working-source-tree.ts';
+import { InMemoryFileSystem } from './in-memory-file-system.ts';
 
 /** Exported contracts and a topology of one version, as an in-memory `backend/` tree. */
 export class ContractTrees {

@@ -1,11 +1,11 @@
 import type { UserRef } from '@contracts/platform';
 import { ShardKey, type RoutingKey } from '@platform/sharding';
-import { ShardTargetKind } from './model/shard-target-kind.enum.js';
+import { ShardTargetKind } from './model/shard-target-kind.enum.ts';
 import type {
   ShardTarget,
   TenantShardTarget,
   UserShardTarget,
-} from './model/shard-target.js';
+} from './model/shard-target.ts';
 
 /** Builds `ShardTarget`s and reads what routing and the session need from them. */
 export class ShardTargets {

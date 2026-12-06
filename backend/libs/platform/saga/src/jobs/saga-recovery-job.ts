@@ -7,15 +7,15 @@ import {
   type JobSchedule,
 } from '@platform/kernel';
 import type { LoggerPort } from '@platform/observability';
-import type { SagaEngine } from '../engine/saga-engine.js';
-import type { SagaSettings } from '../engine/saga-settings.js';
-import { ErrorDetail } from '../model/error-detail.js';
-import type { SagaScopes } from '../store/saga-scopes.js';
-import type { SagaStore } from '../store/saga-store.js';
-import { SagaError } from '../errors/saga-error.js';
-import { SagaErrorCode } from '../errors/saga-error-code.enum.js';
-import type { RecoveryFailure, RecoveryReport } from './recovery-report.js';
-import { SagaJob } from './saga-job.enum.js';
+import type { SagaEngine } from '../engine/saga-engine.ts';
+import type { SagaSettings } from '../engine/saga-settings.ts';
+import { ErrorDetail } from '../model/error-detail.ts';
+import type { SagaScopes } from '../store/saga-scopes.ts';
+import type { SagaStore } from '../store/saga-store.ts';
+import { SagaError } from '../errors/saga-error.ts';
+import { SagaErrorCode } from '../errors/saga-error-code.enum.ts';
+import type { RecoveryFailure, RecoveryReport } from './recovery-report.ts';
+import { SagaJob } from './saga-job.enum.ts';
 
 /** Collaborators of `SagaRecoveryJob`. */
 export interface SagaRecoveryJobDeps {

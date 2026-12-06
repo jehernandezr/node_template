@@ -1,10 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import { TransactionManager } from '@platform/kernel';
-import type { UserRef } from '../../../shared/types/user-ref.type.js';
-import { PasskeyDirectory } from '../ports/passkey-directory.js';
-import { PasskeyRepository } from '../ports/passkey.repository.js';
-import { PasskeyCeremony } from './passkey-ceremony.js';
-import { PasskeysFacade } from './passkeys.facade.js';
+import type { UserRef } from '../../../shared/types/user-ref.type.ts';
+import { PasskeyDirectory } from '../ports/passkey-directory.ts';
+import { PasskeyRepository } from '../ports/passkey.repository.ts';
+import { PasskeyCeremony } from './passkey-ceremony.ts';
+import { PasskeysFacade } from './passkeys.facade.ts';
 
 /** Tells the second factor whether a user has passkeys, and erases or relocates them with the account and its tenant. */
 @Injectable()

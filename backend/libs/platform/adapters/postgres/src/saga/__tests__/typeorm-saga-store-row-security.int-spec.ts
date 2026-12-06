@@ -5,8 +5,8 @@ import {
   runSagaStoreContract,
   SagaInstanceBuilder,
 } from '@platform/saga/test-utils';
-import type { TypeOrmSagaStore } from '../typeorm-saga-store.js';
-import { SagaTestDatabase } from './utils/saga-test-database.js';
+import type { TypeOrmSagaStore } from '../typeorm-saga-store.ts';
+import { SagaTestDatabase } from './utils/saga-test-database.ts';
 
 jest.setTimeout(180_000);
 

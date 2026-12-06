@@ -1,10 +1,10 @@
 import { type Clock } from '@platform/kernel';
-import { InMemoryOutboxStore } from '../../../__tests__/utils/in-memory-outbox-store.js';
+import { InMemoryOutboxStore } from '../../../__tests__/utils/in-memory-outbox-store.ts';
 import type {
   ClaimOutboxRequest,
   OutboxLease,
   OutboxRecord,
-} from '../../outbox.js';
+} from '../../outbox.ts';
 
 /**
  * In-memory store that keeps each claim request and can reject the

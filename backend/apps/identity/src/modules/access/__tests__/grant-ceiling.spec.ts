@@ -2,28 +2,28 @@ import { FlagEvaluator, InMemoryFlagStore } from '@platform/flags';
 import { Permission, TenantRole } from '@contracts/identity';
 import { PlatformErrorCode } from '@contracts/platform';
 import { InMemoryAuthState } from '@platform/auth/test-utils';
-import { IdentityError } from '../../../shared/errors/identity.error.js';
+import { IdentityError } from '../../../shared/errors/identity.error.ts';
 import { MessageBus, type MessageEnvelope } from '@platform/messaging';
 import { InMemoryTransactionManager } from '@platform/messaging/test-utils';
 import { ActorType } from '@platform/observability';
 import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
-import { SystemRolePermissions } from '../../../shared/constants/system-roles.constants.js';
+import { SystemRolePermissions } from '../../../shared/constants/system-roles.constants.ts';
 import {
   InMemoryTenantsFacade,
   PlanEntitlementsProvider,
-} from '../../tenants/__tests__/utils/index.js';
+} from '../../tenants/__tests__/utils/index.ts';
 import {
   InMemoryTenantAccessRepository,
   InMemoryUserAccessRepository,
-} from './utils/index.js';
-import { AccessResolver } from '../application/access-resolver.js';
-import { AccessVersionPublisher } from '../application/access-version-publisher.js';
-import { ActorPermissions } from '../application/actor-permissions.js';
-import { GrantCeiling } from '../application/grant-ceiling.js';
-import { ManageGroupsUseCase } from '../application/manage-groups.use-case.js';
-import { ManageMembersUseCase } from '../application/manage-members.use-case.js';
-import { ManageRolesUseCase } from '../application/manage-roles.use-case.js';
-import { TenantAccessSetup } from '../application/tenant-access-setup.js';
+} from './utils/index.ts';
+import { AccessResolver } from '../application/access-resolver.ts';
+import { AccessVersionPublisher } from '../application/access-version-publisher.ts';
+import { ActorPermissions } from '../application/actor-permissions.ts';
+import { GrantCeiling } from '../application/grant-ceiling.ts';
+import { ManageGroupsUseCase } from '../application/manage-groups.use-case.ts';
+import { ManageMembersUseCase } from '../application/manage-members.use-case.ts';
+import { ManageRolesUseCase } from '../application/manage-roles.use-case.ts';
+import { TenantAccessSetup } from '../application/tenant-access-setup.ts';
 
 /** The tests only cover rejections: if anything gets to publish, the rejection did not happen. */
 class UnreachableMessageBus extends MessageBus {

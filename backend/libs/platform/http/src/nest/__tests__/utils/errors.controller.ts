@@ -1,14 +1,14 @@
-import { Endpoint } from '../../endpoint.decorator.js';
-import { RateLimitTier } from '../../../rate-limit-tier.enum.js';
-import { Resource } from '../../resource.decorator.js';
-import { DemoConflictError } from './demo-conflict.error.js';
+import { Endpoint } from '../../endpoint.decorator.ts';
+import { RateLimitTier } from '../../../rate-limit-tier.enum.ts';
+import { Resource } from '../../resource.decorator.ts';
+import { DemoConflictError } from './demo-conflict.error.ts';
 import {
   BadOutputRoute,
   BoomRoute,
   ConflictRoute,
   SlowRoute,
-} from './demo-contract.js';
-import { DemoResource } from './demo-resource.enum.js';
+} from './demo-contract.ts';
+import { DemoResource } from './demo-resource.enum.ts';
 
 /** Routes that fail on purpose, to test the error filter and the time cap. */
 @Resource(DemoResource.Errors)

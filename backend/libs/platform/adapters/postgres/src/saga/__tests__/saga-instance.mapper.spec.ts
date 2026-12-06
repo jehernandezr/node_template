@@ -1,7 +1,7 @@
 import { SagaStatus, StepDirection } from '@platform/saga';
 import { SagaInstanceBuilder } from '@platform/saga/test-utils';
-import { SagaInstanceEntity } from '../saga-instance.entity.js';
-import { SagaInstanceMapper } from '../saga-instance.mapper.js';
+import { SagaInstanceEntity } from '../saga-instance.entity.ts';
+import { SagaInstanceMapper } from '../saga-instance.mapper.ts';
 
 const TENANT = '0193f1c2-0000-7000-8000-0000000000a1';
 const LATER = new Date('2026-01-02T03:04:05.000Z');

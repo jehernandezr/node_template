@@ -5,10 +5,10 @@ import {
   type SQSClient,
 } from '@aws-sdk/client-sqs';
 import type { Clock } from '@platform/kernel';
-import type { AwsErrorTranslator } from '../aws-error-translator.js';
-import { AwsOperation } from '../aws-operation.enum.js';
-import type { InboundEmail } from './inbound-email.js';
-import { SesReceivedNotification } from './ses-received-notification.js';
+import type { AwsErrorTranslator } from '../aws-error-translator.ts';
+import { AwsOperation } from '../aws-operation.enum.ts';
+import type { InboundEmail } from './inbound-email.ts';
+import { SesReceivedNotification } from './ses-received-notification.ts';
 
 /**
  * Reads the emails an SES receipt rule publishes to SNS and SNS delivers to an SQS queue. Takes the first email

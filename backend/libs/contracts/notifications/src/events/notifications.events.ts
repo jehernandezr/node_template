@@ -1,6 +1,6 @@
 import { defineEvent } from '@contracts/platform';
-import { NotificationsEvent } from '../enums/identifiers.enum.js';
-import { NotificationCreatedPayloadSchema } from '../schemas/event.schema.js';
+import { NotificationsEvent } from '../enums/identifiers.enum.ts';
+import { NotificationCreatedPayloadSchema } from '../schemas/event.schema.ts';
 
 export const NotificationCreatedEvent = defineEvent({
   type: NotificationsEvent.NotificationCreated,

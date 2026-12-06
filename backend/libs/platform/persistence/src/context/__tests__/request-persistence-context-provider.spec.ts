@@ -4,7 +4,7 @@ import {
   Redactor,
   Tracing,
 } from '@platform/observability';
-import { RequestPersistenceContextProvider } from '../request-persistence-context-provider.js';
+import { RequestPersistenceContextProvider } from '../request-persistence-context-provider.ts';
 
 const TENANT_ID = '01941f29-7c00-7000-8000-000000000001';
 const USER_ID = 'user-1';

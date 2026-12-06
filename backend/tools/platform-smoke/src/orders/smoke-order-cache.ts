@@ -1,9 +1,9 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { CacheAside } from '@platform/cache';
 import { cacheAsideToken } from '@platform/cache/nest';
-import { SmokeCacheNamespace } from './smoke-cache-namespace.enum.js';
-import { SmokeOrderRepository } from './smoke-order.repository.js';
-import type { SmokeOrderView } from './smoke-order-view.js';
+import { SmokeCacheNamespace } from './smoke-cache-namespace.enum.ts';
+import { SmokeOrderRepository } from './smoke-order.repository.ts';
+import type { SmokeOrderView } from './smoke-order-view.ts';
 
 /** Cached order reads: keys go under the tenant, so invalidating one does not touch another. */
 @Injectable()

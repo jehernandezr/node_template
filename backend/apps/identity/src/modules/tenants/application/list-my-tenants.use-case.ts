@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import type { MyTenantPage, MyTenantSummary } from '@contracts/identity';
-import type { UserRef } from '../../../shared/types/user-ref.type.js';
-import { AccessFacade, type UserTenant } from '../../access/index.js';
-import { TenantReader } from './tenant-reader.js';
+import type { UserRef } from '../../../shared/types/user-ref.type.ts';
+import { AccessFacade, type UserTenant } from '../../access/index.ts';
+import { TenantReader } from './tenant-reader.ts';
 
 /**
  * The tenants of the user, from their `user_tenants` projection, with the data of each tenant. A projection

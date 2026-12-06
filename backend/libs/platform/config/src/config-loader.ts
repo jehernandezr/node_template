@@ -1,8 +1,8 @@
 import type { z } from 'zod';
-import type { ConfigEnv } from './config-env.js';
-import type { ConfigSection } from './config-section.js';
-import { ConfigIssues } from './config-issues.js';
-import { ConfigValidationError } from './errors/config-validation.error.js';
+import type { ConfigEnv } from './config-env.ts';
+import type { ConfigSection } from './config-section.ts';
+import { ConfigIssues } from './config-issues.ts';
+import { ConfigValidationError } from './errors/config-validation.error.ts';
 
 /**
  * Validates an environment against a schema. An empty variable (`LOG_LEVEL=`) counts

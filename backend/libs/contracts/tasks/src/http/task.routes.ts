@@ -6,7 +6,7 @@ import {
 } from '@contracts/platform';
 import { BillingErrorCode } from '@contracts/billing';
 import { Permission, SessionGuardErrors } from '@contracts/identity';
-import { TasksErrorCode, TasksRoute } from '../enums/identifiers.enum.js';
+import { TasksErrorCode, TasksRoute } from '../enums/identifiers.enum.ts';
 import {
   CreateTaskRequestSchema,
   DeleteTaskRequestSchema,
@@ -15,7 +15,7 @@ import {
   TaskPageSchema,
   TaskSchema,
   UpdateTaskRequestSchema,
-} from '../schemas/task.schema.js';
+} from '../schemas/task.schema.ts';
 
 /** The task routes are the integration ones: a service account consumes its call quota. */
 const integrationErrors = [

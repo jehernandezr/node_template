@@ -1,9 +1,9 @@
 import { IdentityErrorCode } from '@contracts/identity';
 import { FixedClock } from '@platform/kernel/test-utils';
 import { InMemoryRateLimiter, StrictRateLimiter } from '@platform/rate-limit';
-import { LockoutRules } from '../../../../shared/constants/lockout.constants.js';
-import { RecordingLogger } from '../../../alerts/__tests__/utils/index.js';
-import { UserFailureCap } from '../user-failure-cap.js';
+import { LockoutRules } from '../../../../shared/constants/lockout.constants.ts';
+import { RecordingLogger } from '../../../alerts/__tests__/utils/index.ts';
+import { UserFailureCap } from '../user-failure-cap.ts';
 
 const USER = '01941f29-7c00-7000-8000-000000000021';
 const ALLOWED_FAILURES = LockoutRules.mfa.maxFailures;

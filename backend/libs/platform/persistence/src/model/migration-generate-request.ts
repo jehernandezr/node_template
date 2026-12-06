@@ -1,5 +1,5 @@
-import type { DatabaseSetDefinition } from './database-set-definition.js';
-import type { DatabaseEndpoint } from './database-endpoint.js';
+import type { DatabaseSetDefinition } from './database-set-definition.ts';
+import type { DatabaseEndpoint } from './database-endpoint.ts';
 
 /** Data to generate a migration by comparing the entities with a temporary database. */
 export interface MigrationGenerateRequest {

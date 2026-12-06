@@ -14,9 +14,9 @@ import {
   serviceConfigSchema,
 } from '@platform/config';
 import { internalHttpConfigSchema } from '@platform/service';
-import { BillingDefaults } from './shared/constants/billing-defaults.constants.js';
-import { FakePaymentOutcome } from './shared/enums/fake-payment-outcome.enum.js';
-import { PaymentProviderKind } from './shared/enums/payment-provider-kind.enum.js';
+import { BillingDefaults } from './shared/constants/billing-defaults.constants.ts';
+import { FakePaymentOutcome } from './shared/enums/fake-payment-outcome.enum.ts';
+import { PaymentProviderKind } from './shared/enums/payment-provider-kind.enum.ts';
 
 /** `dev` may still use the fake provider; `staging` and `prod` never charge until a real provider lands (ADR 0046). */
 const PAYMENT_PROVIDER = new EnvironmentAllowance<PaymentProviderKind>(

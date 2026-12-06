@@ -1,10 +1,10 @@
 import type { RepositoryKit } from '@platform/persistence';
-import type { EmbeddingProvider } from './embedding-provider.js';
-import { PostgresHybridSearch } from './postgres/postgres-hybrid-search.js';
-import { PostgresTextSearch } from './postgres/postgres-text-search.js';
-import type { SearchIndex } from './search-index.js';
-import { SearchMode } from './search-mode.enum.js';
-import type { SearchSettings } from './search.config.js';
+import type { EmbeddingProvider } from './embedding-provider.ts';
+import { PostgresHybridSearch } from './postgres/postgres-hybrid-search.ts';
+import { PostgresTextSearch } from './postgres/postgres-text-search.ts';
+import type { SearchIndex } from './search-index.ts';
+import { SearchMode } from './search-mode.enum.ts';
+import type { SearchSettings } from './search.config.ts';
 
 /**
  * Builds a module's `SearchIndex` with its `RepositoryKit`, in the `SEARCH_MODE` mode. Hybrid mode

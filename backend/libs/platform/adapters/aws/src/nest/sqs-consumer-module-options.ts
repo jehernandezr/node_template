@@ -1,5 +1,5 @@
 import type { Topology } from '@platform/messaging';
-import type { SqsConsumerSettings } from '../sqs-consumer-config.js';
+import type { SqsConsumerSettings } from '../sqs-consumer-config.ts';
 
 /** Options of `SqsConsumerModule`: the queue the service consumes. */
 export interface SqsConsumerModuleOptions {

@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { Clock } from '@platform/kernel';
-import { PasswordResetRetention } from '../ports/password-reset-retention.js';
+import { PasswordResetRetention } from '../ports/password-reset-retention.ts';
 
 /**
  * Deletes expired password recoveries. They are kept for a few days after expiring to allow investigating

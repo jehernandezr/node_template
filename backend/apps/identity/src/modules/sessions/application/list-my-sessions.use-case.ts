@@ -3,7 +3,7 @@ import { SessionPage } from '@contracts/identity';
 import { UseCase } from '@platform/kernel';
 import { UserActor } from '@platform/auth';
 import { Clock } from '@platform/kernel';
-import { SessionRepository } from '../ports/session.repository.js';
+import { SessionRepository } from '../ports/session.repository.ts';
 
 /** The user's active sessions, the current one first. One page is enough: a user has few. */
 @Injectable()

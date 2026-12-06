@@ -3,8 +3,8 @@ import type {
   EventDefinition,
   MessageInput,
   MessageOutput,
-} from '../contracts/message-contract.js';
-import type { MessageEnvelope } from '../envelope/message-envelope.js';
+} from '../contracts/message-contract.ts';
+import type { MessageEnvelope } from '../envelope/message-envelope.ts';
 
 /** Optional attributes copied to the envelope. */
 export interface PublishOptions {

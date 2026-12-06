@@ -1,8 +1,8 @@
-import './instrumentation.js';
-import { telemetry } from './instrumentation.js';
+import './instrumentation.ts';
+import { telemetry } from './instrumentation.ts';
 import { HttpApplicationSetup } from '@platform/http/nest';
 import { LambdaBootstrap } from '@platform/service/nest';
-import { identityService } from '../identity.service.js';
+import { identityService } from '../identity.service.ts';
 
 /** Identity API on Lambda: `api.runtime = "lambda"` in the service tfvars uses this handler. */
 export const handler = LambdaBootstrap.http(identityService, {

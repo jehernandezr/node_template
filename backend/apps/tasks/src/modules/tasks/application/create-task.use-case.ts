@@ -2,12 +2,12 @@ import { Injectable } from '@nestjs/common';
 import { TaskCreatedEvent, type Task as TaskView } from '@contracts/tasks';
 import { Clock, IdGenerator, TransactionManager } from '@platform/kernel';
 import { MessageBus } from '@platform/messaging';
-import { TaskRepository } from '../ports/task.repository.js';
-import { TaskSearch } from '../ports/task-search.js';
-import { Task } from '../domain/task.js';
-import type { CreateTaskInput } from './create-task.input.js';
-import { TaskEvents } from './task-events.js';
-import { TaskViews } from './task-views.js';
+import { TaskRepository } from '../ports/task.repository.ts';
+import { TaskSearch } from '../ports/task-search.ts';
+import { Task } from '../domain/task.ts';
+import type { CreateTaskInput } from './create-task.input.ts';
+import { TaskEvents } from './task-events.ts';
+import { TaskViews } from './task-views.ts';
 
 /** Creates an open task, indexes it and publishes `tasks.task.created.v1`, all in one transaction. */
 @Injectable()

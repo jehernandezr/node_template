@@ -1,8 +1,8 @@
 import { Endpoint, Resource } from '@platform/http/nest';
 import { ListPlansRoute, type PlanCatalog } from '@contracts/billing';
-import { BillingResource } from '../../../shared/enums/billing-resource.enum.js';
-import { PlansFacade } from '../application/plans.facade.js';
-import { PlanViews } from '../application/plan-views.js';
+import { BillingResource } from '../../../shared/enums/billing-resource.enum.ts';
+import { PlansFacade } from '../application/plans.facade.ts';
+import { PlanViews } from '../application/plan-views.ts';
 
 /** HTTP routes of the plan catalog. */
 @Resource(BillingResource.Plans)

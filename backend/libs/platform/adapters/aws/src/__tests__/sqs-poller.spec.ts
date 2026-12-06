@@ -11,21 +11,21 @@ import {
   Eventually,
   InMemoryProcessedMessageStore,
 } from '@platform/messaging/test-utils';
-import { AwsErrorTranslator } from '../aws-error-translator.js';
-import { AwsMessagingNames } from '../aws-messaging-names.js';
-import { SqsConsumerConfig } from '../sqs-consumer-config.js';
-import { SqsDeadLetterRedriver } from '../sqs-dead-letter-redriver.js';
-import { SqsDeliveryProcessor } from '../sqs-delivery-processor.js';
-import { SqsVisibilityExtender } from '../sqs-visibility-extender.js';
-import { SqsPoller } from '../sqs-poller.js';
+import { AwsErrorTranslator } from '../aws-error-translator.ts';
+import { AwsMessagingNames } from '../aws-messaging-names.ts';
+import { SqsConsumerConfig } from '../sqs-consumer-config.ts';
+import { SqsDeadLetterRedriver } from '../sqs-dead-letter-redriver.ts';
+import { SqsDeliveryProcessor } from '../sqs-delivery-processor.ts';
+import { SqsVisibilityExtender } from '../sqs-visibility-extender.ts';
+import { SqsPoller } from '../sqs-poller.ts';
 import type { LoggerPort } from '@platform/observability';
-import { AWS_TEST_SETTINGS } from './utils/aws-test-settings.js';
-import { EnvelopeBody } from './utils/envelope-body.js';
-import { FakeSqsClient } from './utils/fake-sqs-client.js';
-import { RecordingLogger } from './utils/recording-logger.js';
-import { ThrowingLogger } from './utils/throwing-logger.js';
-import { GenerateReport } from './utils/test-contracts.js';
-import { TestTopology } from './utils/test-topology.js';
+import { AWS_TEST_SETTINGS } from './utils/aws-test-settings.ts';
+import { EnvelopeBody } from './utils/envelope-body.ts';
+import { FakeSqsClient } from './utils/fake-sqs-client.ts';
+import { RecordingLogger } from './utils/recording-logger.ts';
+import { ThrowingLogger } from './utils/throwing-logger.ts';
+import { GenerateReport } from './utils/test-contracts.ts';
+import { TestTopology } from './utils/test-topology.ts';
 
 const bodies = new EnvelopeBody();
 

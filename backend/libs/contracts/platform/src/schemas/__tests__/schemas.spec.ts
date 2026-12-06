@@ -1,10 +1,10 @@
 import { z } from 'zod';
-import { Pagination } from '../../constants/pagination.constants.js';
-import { platformContract } from '../../contract.js';
-import { EmptySchema } from '../empty.schema.js';
-import { IdSchema } from '../id.schema.js';
-import { MoneyAmountSchema } from '../money.schema.js';
-import { CursorSchema, PageQuerySchema, pageOf } from '../pagination.schema.js';
+import { Pagination } from '../../constants/pagination.constants.ts';
+import { platformContract } from '../../contract.ts';
+import { EmptySchema } from '../empty.schema.ts';
+import { IdSchema } from '../id.schema.ts';
+import { MoneyAmountSchema } from '../money.schema.ts';
+import { CursorSchema, PageQuerySchema, pageOf } from '../pagination.schema.ts';
 
 describe('platform schemas', () => {
   it('accepts only UUIDv7 identifiers', () => {

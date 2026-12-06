@@ -1,4 +1,4 @@
-import { SessionSetting } from '../enums.js';
+import { SessionSetting } from '../enums.ts';
 
 /**
  * RLS of tenant tables: with `app.tenant_id` only the rows of that tenant are visible and writable. It is the

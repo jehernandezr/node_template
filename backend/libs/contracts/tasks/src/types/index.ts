@@ -1,2 +1,2 @@
-export * from './event.type.js';
-export * from './task.type.js';
+export * from './event.type.ts';
+export * from './task.type.ts';

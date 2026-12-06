@@ -4,8 +4,8 @@ import {
   TenantWriteFence,
 } from '@platform/persistence';
 import { ShardedTestDatabase } from '@platform/persistence/test-utils';
-import { TypeOrmUserErasures } from '../stores/typeorm-user-erasures.js';
-import { PlatformTestDatabase } from './utils/platform-test-database.js';
+import { TypeOrmUserErasures } from '../stores/typeorm-user-erasures.ts';
+import { PlatformTestDatabase } from './utils/platform-test-database.ts';
 
 jest.setTimeout(180_000);
 

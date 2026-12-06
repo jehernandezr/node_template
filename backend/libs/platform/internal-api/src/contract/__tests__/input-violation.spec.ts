@@ -1,5 +1,5 @@
-import { InputViolation } from '../input-violation.js';
-import { CallMetadata } from '../call-metadata.js';
+import { InputViolation } from '../input-violation.ts';
+import { CallMetadata } from '../call-metadata.ts';
 
 describe('InputViolation', () => {
   it('builds a business error with the field errors', () => {

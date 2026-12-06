@@ -1,9 +1,9 @@
 import type { DataSource } from 'typeorm';
-import type { DatabaseTarget } from '../../model/database-target.js';
-import type { InstanceEndpoints } from '../../model/instance-endpoints.js';
-import { DataSourceFactory } from '../../ports/data-source-factory.js';
-import type { EntityClass } from '../../metadata/entity-metadata.js';
-import { StubDataSource } from './stub-data-source.js';
+import type { DatabaseTarget } from '../../model/database-target.ts';
+import type { InstanceEndpoints } from '../../model/instance-endpoints.ts';
+import { DataSourceFactory } from '../../ports/data-source-factory.ts';
+import type { EntityClass } from '../../metadata/entity-metadata.ts';
+import { StubDataSource } from './stub-data-source.ts';
 
 /** `StubDataSource` whose `initialize` rejects: simulates a database that is down on first use. */
 class FailingStubDataSource extends StubDataSource {

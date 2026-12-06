@@ -1,6 +1,6 @@
 import type { FailureKind } from '@platform/kernel';
 import { FailureRule } from '@platform/primitives';
-import { PostgresFailureClassifier } from './postgres-failure-classifier.js';
+import { PostgresFailureClassifier } from './postgres-failure-classifier.ts';
 
 /**
  * `FailureClassifier` rule for Postgres driver errors: a transient SQLSTATE (serialization, deadlock,

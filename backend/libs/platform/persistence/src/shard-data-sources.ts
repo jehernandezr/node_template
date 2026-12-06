@@ -1,13 +1,13 @@
 import type { Clock } from '@platform/kernel';
 import type { DataSource } from 'typeorm';
 import type { PostgresDriver } from 'typeorm/driver/postgres/PostgresDriver.js';
-import { PersistenceErrorCode } from './errors/persistence-error-code.enum.js';
-import { PersistenceError } from './errors/persistence-error.js';
-import { DatabaseKind } from './model/database-kind.enum.js';
-import type { ShardDataSourcesOptions } from './model/shard-data-sources-options.js';
-import type { ShardLocation } from './model/shard-location.js';
-import type { DataSourceFactory } from './ports/data-source-factory.js';
-import type { InstanceEndpointResolver } from './ports/instance-endpoint-resolver.js';
+import { PersistenceErrorCode } from './errors/persistence-error-code.enum.ts';
+import { PersistenceError } from './errors/persistence-error.ts';
+import { DatabaseKind } from './model/database-kind.enum.ts';
+import type { ShardDataSourcesOptions } from './model/shard-data-sources-options.ts';
+import type { ShardLocation } from './model/shard-location.ts';
+import type { DataSourceFactory } from './ports/data-source-factory.ts';
+import type { InstanceEndpointResolver } from './ports/instance-endpoint-resolver.ts';
 
 /** A logical shard with its `DataSource`, its instance and the instant of its last use. */
 interface Entry {

@@ -1,6 +1,6 @@
 import type { Clock } from '@platform/kernel';
 import type { Valkey } from 'iovalkey';
-import type { ValkeyTokenAuth } from './valkey-token-auth.js';
+import type { ValkeyTokenAuth } from './valkey-token-auth.ts';
 
 /**
  * The IAM tokens of a cluster client. A token is checked only on `AUTH` and accepted for 15 minutes. Every connection

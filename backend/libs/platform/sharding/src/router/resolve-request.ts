@@ -1,6 +1,6 @@
 import type { Deadline } from '@platform/primitives';
-import type { ShardAccess } from '../model/shard-access.enum.js';
-import type { ShardKey } from '../model/shard-key.enum.js';
+import type { ShardAccess } from '../model/shard-access.enum.ts';
+import type { ShardKey } from '../model/shard-key.enum.ts';
 
 /** Input of `ShardRouter.resolve`. */
 export interface ResolveRequest {

@@ -6,12 +6,12 @@ import { In, type EntityManager } from 'typeorm';
 import {
   InvoiceRepository,
   type InvoicePageRequest,
-} from '../ports/invoice.repository.js';
-import type { Invoice } from '../domain/invoice.js';
-import { InvoiceLineEntity } from './entities/invoice-line.entity.js';
-import { InvoiceEntity } from './entities/invoice.entity.js';
-import { InvoiceLineRows } from './invoice-line-rows.js';
-import { InvoiceMapper } from './invoice.mapper.js';
+} from '../ports/invoice.repository.ts';
+import type { Invoice } from '../domain/invoice.ts';
+import { InvoiceLineEntity } from './entities/invoice-line.entity.ts';
+import { InvoiceEntity } from './entities/invoice.entity.ts';
+import { InvoiceLineRows } from './invoice-line-rows.ts';
+import { InvoiceMapper } from './invoice.mapper.ts';
 
 /** `InvoiceRepository` over `invoices` and `invoice_lines` of the tenant shard. Lines do not change. */
 @Injectable()

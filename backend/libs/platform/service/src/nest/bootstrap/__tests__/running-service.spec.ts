@@ -1,13 +1,13 @@
 import { NestFactory } from '@nestjs/core';
 import type { INestApplicationContext } from '@nestjs/common';
-import { ServiceErrorCode } from '../../../errors/service-error-code.enum.js';
-import { ProcessTermination } from '../process-termination.js';
-import { RunningService } from '../running-service.js';
-import { RecordingTerminationTarget } from './utils/recording-termination-target.js';
+import { ServiceErrorCode } from '../../../errors/service-error-code.enum.ts';
+import { ProcessTermination } from '../process-termination.ts';
+import { RunningService } from '../running-service.ts';
+import { RecordingTerminationTarget } from './utils/recording-termination-target.ts';
 import {
   ShutdownProbe,
   ShutdownProbeModule,
-} from './utils/shutdown-probe.module.js';
+} from './utils/shutdown-probe.module.ts';
 
 describe('RunningService', () => {
   let app: INestApplicationContext;

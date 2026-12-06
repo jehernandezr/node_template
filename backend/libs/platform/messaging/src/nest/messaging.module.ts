@@ -1,23 +1,23 @@
 import { Module, type DynamicModule } from '@nestjs/common';
 import { DiscoveryModule } from '@nestjs/core';
 import { ResilienceModule } from '@platform/resilience/nest';
-import { MessageBus } from '../bus/message-bus.js';
-import { MessageDispatcher } from '../dispatch/message-dispatcher.js';
-import { MessagingError } from '../errors/messaging-error.js';
-import { MessagingErrorCode } from '../errors/messaging-error-code.enum.js';
-import { OutboxRelay } from '../outbox/outbox-relay.js';
-import { OutboxWriter } from '../outbox/outbox-writer.js';
-import { MessagingPolicies } from '../resilience/messaging-policies.js';
+import { MessageBus } from '../bus/message-bus.ts';
+import { MessageDispatcher } from '../dispatch/message-dispatcher.ts';
+import { MessagingError } from '../errors/messaging-error.ts';
+import { MessagingErrorCode } from '../errors/messaging-error-code.enum.ts';
+import { OutboxRelay } from '../outbox/outbox-relay.ts';
+import { OutboxWriter } from '../outbox/outbox-writer.ts';
+import { MessagingPolicies } from '../resilience/messaging-policies.ts';
 import type {
   MessagingModuleExtras,
   MessagingModuleOptions,
-} from './messaging-module-options.js';
-import { MessagingRelayProviders } from './messaging-relay.providers.js';
-import { MessagingProviders } from './messaging.providers.js';
+} from './messaging-module-options.ts';
+import { MessagingRelayProviders } from './messaging-relay.providers.ts';
+import { MessagingProviders } from './messaging.providers.ts';
 import {
   MessagingModuleClass,
   type MessagingModuleAsyncOptions,
-} from './messaging.module-definition.js';
+} from './messaging.module-definition.ts';
 
 /**
  * Messaging wiring. Provides `MessageBus` (the outbox one, unless the

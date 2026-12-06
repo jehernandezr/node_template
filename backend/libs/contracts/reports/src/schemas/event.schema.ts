@@ -5,11 +5,11 @@ import {
   ReportGranularity,
   ReportRunStatus,
   ReportType,
-} from '../enums/reports.enum.js';
+} from '../enums/reports.enum.ts';
 import type {
   ExecuteRunPayload,
   RunCompletedPayload,
-} from '../types/event.type.js';
+} from '../types/event.type.ts';
 
 export const ReportTypeSchema = z
   .enum(ReportType)

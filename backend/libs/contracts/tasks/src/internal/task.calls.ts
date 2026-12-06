@@ -1,5 +1,5 @@
 import { Compensation, defineCall } from '@contracts/platform';
-import { TasksCall } from '../enums/identifiers.enum.js';
+import { TasksCall } from '../enums/identifiers.enum.ts';
 import {
   EraseTasksUserInputSchema,
   EraseTasksUserResultSchema,
@@ -7,7 +7,7 @@ import {
   RestoreTasksUserInputSchema,
   RestoreTasksUserResultSchema,
   TaskChangePageSchema,
-} from '../schemas/task.schema.js';
+} from '../schemas/task.schema.ts';
 
 /** Paginates the task changes of a tenant by update date. */
 export const ListTaskChangesCall = defineCall({

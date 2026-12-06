@@ -1,6 +1,6 @@
 import { CanonicalJson, NonJsonValueError } from '@platform/primitives';
-import { SagaError } from '../errors/saga-error.js';
-import { SagaErrorCode } from '../errors/saga-error-code.enum.js';
+import { SagaError } from '../errors/saga-error.ts';
+import { SagaErrorCode } from '../errors/saga-error-code.enum.ts';
 
 /** Rules on the values the saga saves: state, and step input and output. */
 export class SagaPayload {

@@ -1,4 +1,4 @@
-import type { StreamPrincipal } from './stream-principal.js';
+import type { StreamPrincipal } from './stream-principal.ts';
 
 /**
  * Revocations that an open connection does not receive through its stream. Those of a session or a user arrive

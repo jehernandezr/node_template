@@ -1,6 +1,6 @@
 import { IdentityErrorCode } from '@contracts/identity';
 import { PlatformErrorCode } from '@contracts/platform';
-import { HttpProblemError } from '../http-problem.error.js';
+import { HttpProblemError } from '../http-problem.error.ts';
 
 describe('HttpProblemError', () => {
   it.each([

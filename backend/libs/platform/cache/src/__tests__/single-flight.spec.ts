@@ -1,8 +1,8 @@
 import { SystemClock } from '@platform/kernel';
 import { FixedClock } from '@platform/kernel/test-utils';
-import { CallerWait } from '../caller-wait.js';
-import { CacheErrorCode } from '../errors/cache-error-code.enum.js';
-import { SingleFlight } from '../single-flight.js';
+import { CallerWait } from '../caller-wait.ts';
+import { CacheErrorCode } from '../errors/cache-error-code.enum.ts';
+import { SingleFlight } from '../single-flight.ts';
 import { Deadline, PrimitivesErrorCode } from '@platform/primitives';
 
 describe('SingleFlight', () => {

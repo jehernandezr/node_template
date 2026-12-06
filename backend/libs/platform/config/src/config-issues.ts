@@ -1,5 +1,5 @@
 import type { z } from 'zod';
-import type { ConfigIssue } from './config-issue.js';
+import type { ConfigIssue } from './config-issue.ts';
 
 /** Converts zod issues into `ConfigIssue`. */
 export class ConfigIssues {

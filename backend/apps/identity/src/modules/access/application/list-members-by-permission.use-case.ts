@@ -4,8 +4,8 @@ import type {
   ListMembersByPermissionInput,
   UserRefPage,
 } from '@contracts/identity';
-import { TenantAccessRepository } from '../ports/tenant-access.repository.js';
-import { EffectiveAccessCalculator } from '../domain/effective-access-calculator.js';
+import { TenantAccessRepository } from '../ports/tenant-access.repository.ts';
+import { EffectiveAccessCalculator } from '../domain/effective-access-calculator.ts';
 
 /**
  * Members of a tenant that have a permission, ordered by user id. The cursor is the last id of

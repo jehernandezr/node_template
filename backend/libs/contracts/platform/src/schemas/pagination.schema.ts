@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import { Pagination } from '../constants/pagination.constants.js';
-import type { Page, PageQuery } from '../types/pagination.type.js';
+import { Pagination } from '../constants/pagination.constants.ts';
+import type { Page, PageQuery } from '../types/pagination.type.ts';
 
 /** Opaque base64url cursor, with bounded length. */
 export const CursorSchema = z

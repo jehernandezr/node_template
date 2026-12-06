@@ -5,11 +5,11 @@ import {
   type ReportResult,
 } from '@contracts/reports';
 import { Clock } from '@platform/kernel';
-import { ReportsError } from '../../../shared/errors/reports.error.js';
-import { ReportResultStore } from '../ports/report-result-store.js';
-import { ReportRunRepository } from '../ports/report-run.repository.js';
-import type { ReportRun } from '../domain/report-run.js';
-import { ReportFiles } from './report-files.js';
+import { ReportsError } from '../../../shared/errors/reports.error.ts';
+import { ReportResultStore } from '../ports/report-result-store.ts';
+import { ReportRunRepository } from '../ports/report-run.repository.ts';
+import type { ReportRun } from '../domain/report-run.ts';
+import { ReportFiles } from './report-files.ts';
 
 /** The file of a ready run of a tenant, in the format it was asked in. */
 @Injectable()

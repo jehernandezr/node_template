@@ -6,12 +6,12 @@ import {
   pageOf,
   TimestampSchema,
 } from '@contracts/platform';
-import { IdentityLimits } from '../constants/identity.constants.js';
+import { IdentityLimits } from '../constants/identity.constants.ts';
 import {
   ApiKeyEnvironment,
   ApiKeyStatus,
   ServiceAccountStatus,
-} from '../enums/api-key.enum.js';
+} from '../enums/api-key.enum.ts';
 import type {
   ApiKeyPage,
   ApiKeyPrincipal,
@@ -27,8 +27,8 @@ import type {
   ServiceAccountPage,
   ServiceAccountSummary,
   UpdateServiceAccountRequest,
-} from '../types/api-key.type.js';
-import { PermissionSchema } from './session.schema.js';
+} from '../types/api-key.type.ts';
+import { PermissionSchema } from './session.schema.ts';
 
 export const ApiKeyEnvironmentSchema = z
   .enum(ApiKeyEnvironment)

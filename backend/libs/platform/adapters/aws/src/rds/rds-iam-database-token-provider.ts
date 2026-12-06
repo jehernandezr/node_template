@@ -4,8 +4,8 @@ import {
   type DatabaseTokenRequest,
 } from '@platform/persistence';
 import { SignatureV4 } from '@smithy/signature-v4';
-import type { AwsCredentialsProvider } from '../aws-credentials-provider.js';
-import { NodeSha256 } from '../sigv4/node-sha256.js';
+import type { AwsCredentialsProvider } from '../aws-credentials-provider.ts';
+import { NodeSha256 } from '../sigv4/node-sha256.ts';
 
 /**
  * RDS signer: the password of each connection is an IAM authentication token for RDS Proxy or a replica (ADR 0041).

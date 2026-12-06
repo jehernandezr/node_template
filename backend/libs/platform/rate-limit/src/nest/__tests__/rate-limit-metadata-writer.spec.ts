@@ -3,7 +3,7 @@ import {
   InvalidArgumentError,
   PrimitivesErrorCode,
 } from '@platform/primitives';
-import { RateLimitMetadataWriter } from '../rate-limit.metadata.js';
+import { RateLimitMetadataWriter } from '../rate-limit.metadata.ts';
 
 describe('RateLimitMetadataWriter', () => {
   it('returns a decorator for a valid rule and cost', () => {

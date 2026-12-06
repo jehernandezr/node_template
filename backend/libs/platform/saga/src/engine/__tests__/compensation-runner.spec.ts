@@ -1,16 +1,16 @@
 import { CallOutcome } from '@platform/primitives';
-import { SagaErrorCode } from '../../errors/saga-error-code.enum.js';
-import { FakeParticipant } from '../../__tests__/utils/fake-participant.js';
-import { SagaEngineKit } from '../../__tests__/utils/saga-engine-kit.js';
+import { SagaErrorCode } from '../../errors/saga-error-code.enum.ts';
+import { FakeParticipant } from '../../__tests__/utils/fake-participant.ts';
+import { SagaEngineKit } from '../../__tests__/utils/saga-engine-kit.ts';
 import {
   CompensationInputSaga,
   LookupSaga,
   ThreeStepSaga,
   VolatileSaga,
-} from '../../__tests__/utils/sample-sagas.js';
-import { SagaEventKind } from '../../model/saga-event-kind.enum.js';
-import { SagaStatus } from '../../model/saga-status.enum.js';
-import type { SagaDefinition } from '../../definition/saga-definition.js';
+} from '../../__tests__/utils/sample-sagas.ts';
+import { SagaEventKind } from '../../model/saga-event-kind.enum.ts';
+import { SagaStatus } from '../../model/saga-status.enum.ts';
+import type { SagaDefinition } from '../../definition/saga-definition.ts';
 
 function setup(definitions: SagaDefinition<unknown>[] = [new ThreeStepSaga()]) {
   const participant = new FakeParticipant();

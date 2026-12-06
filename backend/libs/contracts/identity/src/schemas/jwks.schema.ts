@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import { IdentityLimits } from '../constants/identity.constants.js';
-import type { Jwk, Jwks } from '../types/jwks.type.js';
+import { IdentityLimits } from '../constants/identity.constants.ts';
+import type { Jwk, Jwks } from '../types/jwks.type.ts';
 
 const JwkFieldSchema = z.string().min(1).max(IdentityLimits.jwkFieldMaxLength);
 

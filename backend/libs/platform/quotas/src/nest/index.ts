@@ -1,3 +1,3 @@
-export * from './quota.decorator.js';
-export * from './quota.guard.js';
-export * from './quotas.module.js';
+export * from './quota.decorator.ts';
+export * from './quota.guard.ts';
+export * from './quotas.module.ts';

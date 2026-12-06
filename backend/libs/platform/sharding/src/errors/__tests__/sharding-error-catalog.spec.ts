@@ -1,6 +1,6 @@
 import { ErrorAudience } from '@contracts/platform';
-import { shardingErrorCatalog } from '../sharding-error-catalog.js';
-import { ShardingErrorCode } from '../sharding-error-code.enum.js';
+import { shardingErrorCatalog } from '../sharding-error-catalog.ts';
+import { ShardingErrorCode } from '../sharding-error-code.enum.ts';
 
 describe('shardingErrorCatalog', () => {
   describe('when it is read', () => {

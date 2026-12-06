@@ -1,7 +1,7 @@
-import { ConfigFlagStore } from '../config-flag-store.js';
-import { FlagStoreKind } from '../flag-store-kind.enum.js';
-import { FlagStoreSelector } from '../flag-store-selector.js';
-import { InMemoryFlagStore } from '../in-memory-flag-store.js';
+import { ConfigFlagStore } from '../config-flag-store.ts';
+import { FlagStoreKind } from '../flag-store-kind.enum.ts';
+import { FlagStoreSelector } from '../flag-store-selector.ts';
+import { InMemoryFlagStore } from '../in-memory-flag-store.ts';
 
 const rules = [{ flag: 'new_reports', enabled: true, rolloutPercent: 10 }];
 

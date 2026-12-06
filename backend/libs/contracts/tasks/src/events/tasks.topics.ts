@@ -1,10 +1,10 @@
 import { defineTopic } from '@contracts/platform';
-import { TasksTopic } from '../enums/identifiers.enum.js';
+import { TasksTopic } from '../enums/identifiers.enum.ts';
 import {
   TaskCreatedEvent,
   TaskDeletedEvent,
   TaskUpdatedEvent,
-} from './tasks.events.js';
+} from './tasks.events.ts';
 
 /** Topic of the tasks events. Consumed by notifications and reports, each in its own queue. */
 export const TasksEventsTopic = defineTopic({

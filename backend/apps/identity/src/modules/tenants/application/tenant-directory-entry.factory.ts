@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import type { TenantDirectoryEntry } from '@contracts/platform';
 import { TenantShardGroups } from '@platform/tenant-move';
-import type { PlacedTenant } from '../domain/placed-tenant.js';
+import type { PlacedTenant } from '../domain/placed-tenant.ts';
 
 /** What the other services record about a tenant: its region and the shard groups identity chose. */
 @Injectable()

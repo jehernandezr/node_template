@@ -1,13 +1,13 @@
 import { validateContract } from '@contracts/platform';
 import { z } from 'zod';
-import { identityContract } from '../contract.js';
+import { identityContract } from '../contract.ts';
 import {
   PasskeyOptionsSchema,
   UserAccessSchema,
   SessionAccessSchema,
-} from '../schemas/index.js';
-import { Ids, UuidV4 } from './utils/fixtures.js';
-import { ValidRequests } from './utils/examples.js';
+} from '../schemas/index.ts';
+import { Ids, UuidV4 } from './utils/fixtures.ts';
+import { ValidRequests } from './utils/examples.ts';
 
 const schemas = identityContract.schemas as Record<string, z.ZodType>;
 

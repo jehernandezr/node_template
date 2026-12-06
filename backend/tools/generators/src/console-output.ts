@@ -1,4 +1,4 @@
-import { GeneratorOutput } from './generator-output.js';
+import { GeneratorOutput } from './generator-output.ts';
 
 /** Writes the generator messages to the process console. */
 export class ConsoleOutput extends GeneratorOutput {

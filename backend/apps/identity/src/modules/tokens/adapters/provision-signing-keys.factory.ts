@@ -1,6 +1,6 @@
 import { SecretsManagerSecretInitializer } from '@platform/adapters-aws';
-import { ProvisionSigningKeysUseCase } from '../application/provision-signing-keys.use-case.js';
-import { Es256SigningKeySetGenerator } from './es256-signing-key-set-generator.js';
+import { ProvisionSigningKeysUseCase } from '../application/provision-signing-keys.use-case.ts';
+import { Es256SigningKeySetGenerator } from './es256-signing-key-set-generator.ts';
 
 /** The Secrets Manager client the secret initializer writes through. */
 type SecretsManagerClient = ConstructorParameters<

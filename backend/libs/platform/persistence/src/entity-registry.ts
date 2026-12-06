@@ -1,5 +1,5 @@
-import { DatabaseKind } from './model/database-kind.enum.js';
-import type { EntityClass } from './metadata/entity-metadata.js';
+import { DatabaseKind } from './model/database-kind.enum.ts';
+import type { EntityClass } from './metadata/entity-metadata.ts';
 
 /**
  * Entities that modules declare in `PersistenceModule.forFeature`. They are read when each

@@ -4,9 +4,9 @@ import type {
 } from '@contracts/platform';
 import type { Clock } from '@platform/kernel';
 import type { ShardLocation } from '@platform/persistence';
-import { TenantDataTransfer } from './tenant-data-transfer.js';
-import type { TenantTransfer } from './tenant-transfer.js';
-import { TransferBudget } from './transfer-budget.js';
+import { TenantDataTransfer } from './tenant-data-transfer.ts';
+import type { TenantTransfer } from './tenant-transfer.ts';
+import { TransferBudget } from './transfer-budget.ts';
 
 /**
  * Several copies of the same move over different tables, one after another: logical replication for the service

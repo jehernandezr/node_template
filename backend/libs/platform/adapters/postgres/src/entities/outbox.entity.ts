@@ -8,8 +8,8 @@ import {
   Index,
   PrimaryColumn,
 } from 'typeorm';
-import { BigintNumberTransformer } from './bigint-number.transformer.js';
-import { EnumSql } from './enum-sql.js';
+import { BigintNumberTransformer } from './bigint-number.transformer.ts';
+import { EnumSql } from './enum-sql.ts';
 
 const OPEN = `"status" IN (${EnumSql.list([OutboxStatus.Pending, OutboxStatus.Failed])})`;
 const CLOSED = `"status" IN (${EnumSql.list([OutboxStatus.Published, OutboxStatus.Dead])})`;

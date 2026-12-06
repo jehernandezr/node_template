@@ -7,10 +7,10 @@ import {
   type ShardRouter,
   type TenantPlacement,
 } from '@platform/sharding';
-import { TenantMoveErrorCode } from '../errors/tenant-move-error-code.enum.js';
-import { TenantMoveError } from '../errors/tenant-move.error.js';
-import type { TenantMoveTarget } from '../targets/tenant-move-target.js';
-import type { TenantMoveTargets } from '../targets/tenant-move-targets.js';
+import { TenantMoveErrorCode } from '../errors/tenant-move-error-code.enum.ts';
+import { TenantMoveError } from '../errors/tenant-move.error.ts';
+import type { TenantMoveTarget } from '../targets/tenant-move-target.ts';
+import type { TenantMoveTargets } from '../targets/tenant-move-targets.ts';
 
 /** The source shard of a tenant and its target shard. */
 export class TenantMoveShards {

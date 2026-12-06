@@ -1,5 +1,5 @@
 import { ConfigLoader, ConfigValidationError } from '@platform/config';
-import { httpConfigSchema } from '../http.config.js';
+import { httpConfigSchema } from '../http.config.ts';
 
 describe('httpConfigSchema', () => {
   const issuesOf = (WEB_ORIGINS: string): readonly string[] => {

@@ -1,10 +1,10 @@
 import { z } from 'zod';
 import { IdSchema } from '@contracts/platform';
-import { AccessTokenRules } from '../constants/identity.constants.js';
-import { PlatformRole } from '../enums/access.enum.js';
-import { TokenAudience } from '../enums/auth.enum.js';
-import { AuthMethodReferenceSchema } from './auth.schema.js';
-import type { AccessTokenClaims } from '../types/auth.type.js';
+import { AccessTokenRules } from '../constants/identity.constants.ts';
+import { PlatformRole } from '../enums/access.enum.ts';
+import { TokenAudience } from '../enums/auth.enum.ts';
+import { AuthMethodReferenceSchema } from './auth.schema.ts';
+import type { AccessTokenClaims } from '../types/auth.type.ts';
 
 const EpochSecondsSchema = z.number().int().positive();
 

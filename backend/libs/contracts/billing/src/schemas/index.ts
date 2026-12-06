@@ -1,2 +1,2 @@
-export * from './event.schema.js';
-export * from './billing.schema.js';
+export * from './event.schema.ts';
+export * from './billing.schema.ts';

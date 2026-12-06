@@ -1,9 +1,9 @@
 import type {
   RealtimeClient,
   RealtimeClientOpener,
-} from './realtime-client.js';
-import { SocketTestClient } from './socket-test-client.js';
-import { SseTestClient } from './sse-test-client.js';
+} from './realtime-client.ts';
+import { SocketTestClient } from './socket-test-client.ts';
+import { SseTestClient } from './sse-test-client.ts';
 
 /** How a client of each transport is opened in the reconnection tests. */
 export class RealtimeClients {

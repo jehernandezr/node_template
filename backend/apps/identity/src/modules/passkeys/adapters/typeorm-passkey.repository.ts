@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { RepositoryKit, UserShardRepository } from '@platform/persistence';
-import type { Passkey } from '../domain/passkey.js';
-import { PasskeyRepository } from '../ports/passkey.repository.js';
-import { PasskeyEntity } from './entities/passkey.entity.js';
+import type { Passkey } from '../domain/passkey.ts';
+import { PasskeyRepository } from '../ports/passkey.repository.ts';
+import { PasskeyEntity } from './entities/passkey.entity.ts';
 
 /** `PasskeyRepository` over `passkeys` in the user's shard. */
 @Injectable()

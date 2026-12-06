@@ -1,13 +1,13 @@
 import { Module } from '@nestjs/common';
-import { NotificationsSettings } from '../../notifications.settings.js';
-import { EraseUserNotificationsUseCase } from './application/erase-user-notifications.use-case.js';
-import { PurgeErasedUsersUseCase } from './application/purge-erased-users.use-case.js';
-import { RestoreUserNotificationsUseCase } from './application/restore-user-notifications.use-case.js';
-import { PrivacyInternalHandler } from './handlers/privacy.internal.js';
-import { PurgeErasedUsersJob } from './handlers/purge-erased-users.job.js';
-import { DispatchModule } from '../dispatch/dispatch.module.js';
-import { InboxModule } from '../inbox/inbox.module.js';
-import { PreferencesModule } from '../preferences/preferences.module.js';
+import { NotificationsSettings } from '../../notifications.settings.ts';
+import { EraseUserNotificationsUseCase } from './application/erase-user-notifications.use-case.ts';
+import { PurgeErasedUsersUseCase } from './application/purge-erased-users.use-case.ts';
+import { RestoreUserNotificationsUseCase } from './application/restore-user-notifications.use-case.ts';
+import { PrivacyInternalHandler } from './handlers/privacy.internal.ts';
+import { PurgeErasedUsersJob } from './handlers/purge-erased-users.job.ts';
+import { DispatchModule } from '../dispatch/dispatch.module.ts';
+import { InboxModule } from '../inbox/inbox.module.ts';
+import { PreferencesModule } from '../preferences/preferences.module.ts';
 
 /** Calls over all of a user's data. */
 @Module({

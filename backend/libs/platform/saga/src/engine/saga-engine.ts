@@ -4,24 +4,24 @@ import type {
   TenantContext,
   TraceContextRestorer,
 } from '@platform/observability';
-import type { SagaRegistry } from '../definition/saga-registry.js';
-import { SagaError } from '../errors/saga-error.js';
-import { SagaErrorCode } from '../errors/saga-error-code.enum.js';
-import type { SagaCallContext } from '../model/saga-call-context.js';
-import type { SagaEventListener } from '../model/saga-event.js';
-import { SagaInstance } from '../model/saga-instance.js';
-import { SagaPayload } from '../model/saga-payload.js';
-import { SagaStatus } from '../model/saga-status.enum.js';
-import { StepDirection } from '../model/step-direction.enum.js';
-import { StepLog } from '../model/step-log.js';
-import type { SagaStore } from '../store/saga-store.js';
-import type { CompensationRunner } from './compensation-runner.js';
-import type { LeaseKeeper } from './lease-keeper.js';
-import type { SagaEventPublisher } from './saga-event-publisher.js';
-import { SagaEventKinds } from './saga-event-kinds.js';
-import type { SagaRun } from './saga-run.js';
-import type { StartOptions } from './start-options.js';
-import type { StepExecutor } from './step-executor.js';
+import type { SagaRegistry } from '../definition/saga-registry.ts';
+import { SagaError } from '../errors/saga-error.ts';
+import { SagaErrorCode } from '../errors/saga-error-code.enum.ts';
+import type { SagaCallContext } from '../model/saga-call-context.ts';
+import type { SagaEventListener } from '../model/saga-event.ts';
+import { SagaInstance } from '../model/saga-instance.ts';
+import { SagaPayload } from '../model/saga-payload.ts';
+import { SagaStatus } from '../model/saga-status.enum.ts';
+import { StepDirection } from '../model/step-direction.enum.ts';
+import { StepLog } from '../model/step-log.ts';
+import type { SagaStore } from '../store/saga-store.ts';
+import type { CompensationRunner } from './compensation-runner.ts';
+import type { LeaseKeeper } from './lease-keeper.ts';
+import type { SagaEventPublisher } from './saga-event-publisher.ts';
+import { SagaEventKinds } from './saga-event-kinds.ts';
+import type { SagaRun } from './saga-run.ts';
+import type { StartOptions } from './start-options.ts';
+import type { StepExecutor } from './step-executor.ts';
 
 /** Collaborators of `SagaEngine`. */
 export interface SagaEngineDeps {

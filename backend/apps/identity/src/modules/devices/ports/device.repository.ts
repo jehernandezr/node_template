@@ -1,5 +1,5 @@
 import type { UserRef } from '@contracts/platform';
-import type { Device } from '../domain/device.js';
+import type { Device } from '../domain/device.ts';
 
 /** Devices in the user shard. */
 export abstract class DeviceRepository {

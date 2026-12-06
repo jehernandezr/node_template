@@ -3,7 +3,7 @@ import type { AddressInfo } from 'node:net';
 import type {
   RealtimeHost,
   StreamRequestHandler,
-} from '../../realtime-host.js';
+} from '../../realtime-host.ts';
 
 /** Minimal HTTP server on a free port that serves the `GET` routes the transports register. */
 export class TestRealtimeHost implements RealtimeHost {

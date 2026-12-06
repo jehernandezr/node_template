@@ -1,10 +1,10 @@
 import type { OnApplicationBootstrap } from '@nestjs/common';
 import { Injectable } from '@nestjs/common';
 import { DiscoveryService, MetadataScanner } from '@nestjs/core';
-import { InternalRouter } from '../server/internal-router.js';
-import { BoundMethodHandler } from './bound-method-handler.js';
-import { InternalHandlerMetadata } from './internal-handler.metadata.js';
-import { PublishedContracts } from './published-contracts.js';
+import { InternalRouter } from '../server/internal-router.ts';
+import { BoundMethodHandler } from './bound-method-handler.ts';
+import { InternalHandlerMetadata } from './internal-handler.metadata.ts';
+import { PublishedContracts } from './published-contracts.ts';
 
 /**
  * Registers in the router the methods decorated with `@InternalHandler` from all

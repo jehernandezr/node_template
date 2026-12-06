@@ -1,9 +1,9 @@
 import { DurationMs } from '@platform/kernel';
 import { BillingErrorCode, SubscriptionStatus } from '@contracts/billing';
 import type { Currency, PlanPeriodicity } from '@contracts/billing';
-import { BillingError } from '../../../shared/errors/billing.error.js';
-import { BillingPeriod } from './billing-period.js';
-import { ProrationCalculator } from './proration-calculator.js';
+import { BillingError } from '../../../shared/errors/billing.error.ts';
+import { BillingPeriod } from './billing-period.ts';
+import { ProrationCalculator } from './proration-calculator.ts';
 
 /** What the subscription needs from a plan: its price per period and how it is charged. */
 export interface SubscribedPlan {

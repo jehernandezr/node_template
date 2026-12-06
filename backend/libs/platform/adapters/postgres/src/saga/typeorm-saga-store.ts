@@ -24,10 +24,10 @@ import {
   type StepLogEntry,
 } from '@platform/saga';
 import type { EntityManager, QueryDeepPartialEntity } from 'typeorm';
-import { SagaInstanceEntity } from './saga-instance.entity.js';
-import type { SagaInstanceMapper } from './saga-instance.mapper.js';
-import { SagaStepLogEntity } from './saga-step-log.entity.js';
-import type { SagaStepLogMapper } from './saga-step-log.mapper.js';
+import { SagaInstanceEntity } from './saga-instance.entity.ts';
+import type { SagaInstanceMapper } from './saga-instance.mapper.ts';
+import { SagaStepLogEntity } from './saga-step-log.entity.ts';
+import type { SagaStepLogMapper } from './saga-step-log.mapper.ts';
 
 /** Collaborators of `TypeOrmSagaStore`. */
 export interface TypeOrmSagaStoreDeps {

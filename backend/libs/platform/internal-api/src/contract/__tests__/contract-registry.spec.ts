@@ -1,15 +1,15 @@
-import { CallResolver } from '../../contract/call-resolver.js';
-import { JsonSafetyChecker } from '../../contract/json-safety-checker.js';
+import { CallResolver } from '../../contract/call-resolver.ts';
+import { JsonSafetyChecker } from '../../contract/json-safety-checker.ts';
 import {
   Compensation,
   defineCall,
   type CallDefinition,
 } from '@contracts/platform';
 import { z } from 'zod';
-import { InternalApiError } from '../../errors/internal-api-error.js';
-import { InternalApiErrorCode } from '../../errors/internal-api-error-code.enum.js';
-import { ContractRegistry } from '../contract-registry.js';
-import { RegistryIssueCode } from '../registry-issue-code.enum.js';
+import { InternalApiError } from '../../errors/internal-api-error.ts';
+import { InternalApiErrorCode } from '../../errors/internal-api-error-code.enum.ts';
+import { ContractRegistry } from '../contract-registry.ts';
+import { RegistryIssueCode } from '../registry-issue-code.enum.ts';
 
 const REGISTRY_COLLABORATORS = {
   resolver: new CallResolver(),

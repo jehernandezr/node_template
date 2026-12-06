@@ -1,14 +1,14 @@
 import { DataSource } from 'typeorm';
 import type { PostgresDriver } from 'typeorm/driver/postgres/PostgresDriver.js';
-import type { DatabaseSettings } from './config/database.config.js';
-import type { EntityRegistry } from './entity-registry.js';
-import { DatabaseKind } from './model/database-kind.enum.js';
-import type { DatabaseSetDefinition } from './model/database-set-definition.js';
-import type { DatabaseTarget } from './model/database-target.js';
-import type { DatabaseEndpoint } from './model/database-endpoint.js';
-import type { InstanceEndpoints } from './model/instance-endpoints.js';
-import { DataSourceFactory } from './ports/data-source-factory.js';
-import type { DatabaseTokenProvider } from './ports/database-token-provider.js';
+import type { DatabaseSettings } from './config/database.config.ts';
+import type { EntityRegistry } from './entity-registry.ts';
+import { DatabaseKind } from './model/database-kind.enum.ts';
+import type { DatabaseSetDefinition } from './model/database-set-definition.ts';
+import type { DatabaseTarget } from './model/database-target.ts';
+import type { DatabaseEndpoint } from './model/database-endpoint.ts';
+import type { InstanceEndpoints } from './model/instance-endpoints.ts';
+import { DataSourceFactory } from './ports/data-source-factory.ts';
+import type { DatabaseTokenProvider } from './ports/database-token-provider.ts';
 
 type DriverClientClass = new (config: object) => object;
 

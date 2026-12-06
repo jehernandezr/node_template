@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { RepositoryKit, UserShardRepository } from '@platform/persistence';
-import type { User } from '../domain/user.js';
-import { UserRepository } from '../ports/user.repository.js';
-import { UserEntity } from './entities/user.entity.js';
-import { UserMapper } from './user.mapper.js';
+import type { User } from '../domain/user.ts';
+import { UserRepository } from '../ports/user.repository.ts';
+import { UserEntity } from './entities/user.entity.ts';
+import { UserMapper } from './user.mapper.ts';
 
 /** `UserRepository` over `users` in the user's shard. */
 @Injectable()

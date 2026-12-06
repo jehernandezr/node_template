@@ -1,6 +1,6 @@
 import { FailureKind } from '@platform/kernel';
 import { QueryFailedError } from 'typeorm';
-import { PlatformFailureClassifier } from '../platform-failure-classifier.js';
+import { PlatformFailureClassifier } from '../platform-failure-classifier.ts';
 
 const queryFailed = (sqlState: string): QueryFailedError =>
   new QueryFailedError(

@@ -1,6 +1,6 @@
 import { defineEvent } from '@contracts/platform';
-import { ReportsEvent } from '../enums/identifiers.enum.js';
-import { RunCompletedPayloadSchema } from '../schemas/event.schema.js';
+import { ReportsEvent } from '../enums/identifiers.enum.ts';
+import { RunCompletedPayloadSchema } from '../schemas/event.schema.ts';
 
 export const RunCompletedEvent = defineEvent({
   type: ReportsEvent.RunCompleted,

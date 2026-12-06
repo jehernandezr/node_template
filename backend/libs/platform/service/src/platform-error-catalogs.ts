@@ -10,7 +10,7 @@ import { resilienceErrorCatalog } from '@platform/resilience';
 import { sagaErrorCatalog } from '@platform/saga';
 import { schedulingErrorCatalog } from '@platform/scheduling';
 import { shardingErrorCatalog } from '@platform/sharding';
-import { serviceErrorCatalog } from './errors/service-error-catalog.js';
+import { serviceErrorCatalog } from './errors/service-error-catalog.ts';
 
 /** Catalogs of the libraries that run in every service; each service adds those of its contract. */
 export const PLATFORM_LIBRARY_ERROR_CATALOGS: readonly (readonly ErrorCatalogEntry[])[] =

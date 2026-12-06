@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import type { UserRef } from '../types/user-ref.type.js';
-import { IdSchema } from './id.schema.js';
+import type { UserRef } from '../types/user-ref.type.ts';
+import { IdSchema } from './id.schema.ts';
 
 /** User and the tenant where their data lives. */
 export const UserRefSchema = z

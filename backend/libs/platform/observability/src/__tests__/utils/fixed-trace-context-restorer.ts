@@ -1,4 +1,4 @@
-import { Redactor, TraceContextRestorer, Tracing } from '../../index.js';
+import { Redactor, TraceContextRestorer, Tracing } from '../../index.ts';
 
 /** Restorer whose active `traceparent` is fixed by the test instead of read from the active span. */
 export class FixedTraceContextRestorer extends TraceContextRestorer {

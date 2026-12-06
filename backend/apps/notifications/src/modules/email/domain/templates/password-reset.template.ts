@@ -2,8 +2,8 @@ import {
   EmailTemplate as EmailTemplateKey,
   TemplateParameter,
 } from '@contracts/notifications';
-import type { EmailCopy } from './email-copy.js';
-import { EmailTemplate } from './email-template.js';
+import type { EmailCopy } from './email-copy.ts';
+import { EmailTemplate } from './email-template.ts';
 
 /** Email with the password reset link. */
 export class PasswordResetTemplate extends EmailTemplate {

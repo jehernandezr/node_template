@@ -1,5 +1,5 @@
-import type { FlagRule } from './flag-rule.js';
-import { FlagStore } from './flag-store.js';
+import type { FlagRule } from './flag-rule.ts';
+import { FlagStore } from './flag-store.ts';
 
 /** Fixed rules that come validated from the environment configuration (`FEATURE_FLAGS`). */
 export class ConfigFlagStore extends FlagStore {

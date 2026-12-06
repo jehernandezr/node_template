@@ -1,7 +1,7 @@
-import { PersistenceErrorCode } from '../errors/persistence-error-code.enum.js';
+import { PersistenceErrorCode } from '../errors/persistence-error-code.enum.ts';
 import { FixedClock } from '@platform/kernel/test-utils';
-import { MigrationGenerator } from '../migration-generator.js';
-import { MigrationSourceRenderer } from '../migration-source-renderer.js';
+import { MigrationGenerator } from '../migration-generator.ts';
+import { MigrationSourceRenderer } from '../migration-source-renderer.ts';
 
 describe('MigrationGenerator', () => {
   const generator = new MigrationGenerator(

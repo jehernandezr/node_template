@@ -1,6 +1,6 @@
-import { EnvelopeLimits } from './envelope-limits.js';
-import type { EnvelopeValidator } from './envelope-validator.js';
-import type { MessageEnvelope } from './message-envelope.js';
+import { EnvelopeLimits } from './envelope-limits.ts';
+import type { EnvelopeValidator } from './envelope-validator.ts';
+import type { MessageEnvelope } from './message-envelope.ts';
 
 /**
  * Turns a raw delivery into a validated envelope. Accepts JSON as text

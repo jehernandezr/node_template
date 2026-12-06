@@ -1,6 +1,6 @@
-import { InternalApiErrorCode } from '../../errors/internal-api-error-code.enum.js';
-import { CallMetaReader } from '../call-meta-reader.js';
-import { InternalHeader } from '../internal-header.enum.js';
+import { InternalApiErrorCode } from '../../errors/internal-api-error-code.enum.ts';
+import { CallMetaReader } from '../call-meta-reader.ts';
+import { InternalHeader } from '../internal-header.enum.ts';
 
 describe('CallMetaReader', () => {
   describe('normalize', () => {

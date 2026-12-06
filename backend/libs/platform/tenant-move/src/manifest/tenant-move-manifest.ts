@@ -1,4 +1,4 @@
-import type { TenantMoveTable } from './tenant-move-table.js';
+import type { TenantMoveTable } from './tenant-move-table.ts';
 
 /**
  * What a service declares to move a tenant: its shard tables in dependency order, parents

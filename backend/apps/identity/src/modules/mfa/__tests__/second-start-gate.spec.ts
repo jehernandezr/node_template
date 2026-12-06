@@ -1,4 +1,4 @@
-import { SecondStartGate } from './utils/second-start-gate.js';
+import { SecondStartGate } from './utils/second-start-gate.ts';
 
 describe('SecondStartGate', () => {
   const settled = async (promise: Promise<void>): Promise<boolean> => {

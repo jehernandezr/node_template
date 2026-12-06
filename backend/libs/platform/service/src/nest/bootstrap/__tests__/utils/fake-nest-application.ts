@@ -1,5 +1,5 @@
 import type { INestApplication } from '@nestjs/common';
-import { BootstrapStep } from './bootstrap-step.enum.js';
+import { BootstrapStep } from './bootstrap-step.enum.ts';
 
 /** Address that `FakeNestApplication` was asked to listen on. */
 export interface ListenRequest {

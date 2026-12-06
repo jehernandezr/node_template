@@ -1,8 +1,8 @@
 import { ErrorDescriptor } from '@platform/kernel';
 import type { LoggerPort } from '@platform/observability';
-import { PresenceTracker } from './presence/presence-tracker.js';
-import type { RealtimeFrame } from './stream/realtime-frame.js';
-import { RealtimeStream } from './stream/realtime-stream.js';
+import { PresenceTracker } from './presence/presence-tracker.ts';
+import type { RealtimeFrame } from './stream/realtime-frame.ts';
+import { RealtimeStream } from './stream/realtime-stream.ts';
 
 /**
  * Entry point of the service that decides what to send: writes to the user's stream and answers whether they have an

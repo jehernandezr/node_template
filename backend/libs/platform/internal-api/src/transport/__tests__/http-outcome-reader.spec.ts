@@ -4,9 +4,9 @@ import {
   CallOutcomeKind,
   RetryAfterParser,
 } from '@platform/primitives';
-import { InternalApiErrorCode } from '../../errors/internal-api-error-code.enum.js';
-import { InternalApiReason } from '../../contract/internal-api-reason.enum.js';
-import { HttpOutcomeReader } from '../http-outcome-reader.js';
+import { InternalApiErrorCode } from '../../errors/internal-api-error-code.enum.ts';
+import { InternalApiReason } from '../../contract/internal-api-reason.enum.ts';
+import { HttpOutcomeReader } from '../http-outcome-reader.ts';
 
 function jsonResponse(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {

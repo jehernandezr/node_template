@@ -1,6 +1,6 @@
-import type { EntityMapper } from '../../model/entity-mapper.js';
-import { ProbeEntity } from './probe.entity.js';
-import { Probe } from './probe.js';
+import type { EntityMapper } from '../../model/entity-mapper.ts';
+import { ProbeEntity } from './probe.entity.ts';
+import { Probe } from './probe.ts';
 
 /** Sample mapper: a `Probe` without a version (0) is inserted; with a version, it is updated. */
 export class ProbeMapper implements EntityMapper<Probe, ProbeEntity> {

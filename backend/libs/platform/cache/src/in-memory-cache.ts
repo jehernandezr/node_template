@@ -1,6 +1,6 @@
 import { type Clock } from '@platform/kernel';
-import { CachePort } from './cache-port.js';
-import type { InMemoryCacheOptions } from './in-memory-cache-options.js';
+import { CachePort } from './cache-port.ts';
+import type { InMemoryCacheOptions } from './in-memory-cache-options.ts';
 
 interface Entry {
   readonly value: string;

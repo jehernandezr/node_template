@@ -1,5 +1,5 @@
-import { DefaultPolicies } from '../default-policies.js';
-import { PolicyName } from '../policy-name.js';
+import { DefaultPolicies } from '../default-policies.ts';
+import { PolicyName } from '../policy-name.ts';
 
 describe('DefaultPolicies', () => {
   it('registers only the cache and database policies', () => {

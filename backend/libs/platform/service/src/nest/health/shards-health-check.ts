@@ -4,8 +4,8 @@ import {
   type HealthReport,
 } from '@platform/kernel';
 import { ShardDataSources, ShardLister } from '@platform/persistence';
-import { HealthCheckName } from './health-check-name.enum.js';
-import { HealthProbeQuery } from './health-probe-query.enum.js';
+import { HealthCheckName } from './health-check-name.enum.ts';
+import { HealthProbeQuery } from './health-probe-query.enum.ts';
 
 /**
  * Checks that each logical shard in the directory responds. With no shards it is also `Up`: there is

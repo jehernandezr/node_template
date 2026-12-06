@@ -4,12 +4,12 @@ import type {
   StreamUnsubscribe,
 } from '@platform/realtime';
 import { RealtimeStream } from '@platform/realtime';
-import { LuaScript } from '../lua-script.js';
-import { ValkeyCommand } from '../valkey-command.enum.js';
-import type { ValkeyCommandExecutor } from '../valkey-command-executor.js';
-import type { ValkeyKeyspace } from '../valkey-keyspace.js';
-import type { ValkeySubscriberSource } from '../valkey-subscriber-source.js';
-import { ValkeyUnexpectedReplyError } from '../valkey-unexpected-reply.error.js';
+import { LuaScript } from '../lua-script.ts';
+import { ValkeyCommand } from '../valkey-command.enum.ts';
+import type { ValkeyCommandExecutor } from '../valkey-command-executor.ts';
+import type { ValkeyKeyspace } from '../valkey-keyspace.ts';
+import type { ValkeySubscriberSource } from '../valkey-subscriber-source.ts';
+import { ValkeyUnexpectedReplyError } from '../valkey-unexpected-reply.error.ts';
 
 /** Retention of each channel's stream. */
 export interface ValkeyRealtimeStreamOptions {

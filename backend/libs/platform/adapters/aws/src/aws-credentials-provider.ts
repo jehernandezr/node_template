@@ -1,4 +1,4 @@
-import type { AwsCredentials } from './aws-credentials.js';
+import type { AwsCredentials } from './aws-credentials.ts';
 
 /** Returns current credentials. Requested on every signature, because temporary ones rotate. */
 export abstract class AwsCredentialsProvider {

@@ -2,4 +2,4 @@ export {
   StartTenantMoveUseCase,
   type TenantMoveLaunch,
   type TenantMoveRequest,
-} from './application/start-tenant-move.use-case.js';
+} from './application/start-tenant-move.use-case.ts';

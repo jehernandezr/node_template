@@ -1,5 +1,5 @@
 import { spawn } from 'node:child_process';
-import { CommandRunner, type CommandRun } from './command-runner.js';
+import { CommandRunner, type CommandRun } from './command-runner.ts';
 
 /** Runs the command with the output on the console of whoever launched it. */
 export class NodeCommandRunner extends CommandRunner {

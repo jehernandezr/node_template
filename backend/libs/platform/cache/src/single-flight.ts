@@ -1,8 +1,8 @@
-import { CallerWait } from './caller-wait.js';
-import type { CallerWaitOptions } from './caller-wait-options.js';
-import { CacheKeyTooLongError } from './errors/cache-key-too-long.error.js';
-import { CacheGuard } from './errors/cache-guard.js';
-import type { SingleFlightOptions } from './single-flight-options.js';
+import { CallerWait } from './caller-wait.ts';
+import type { CallerWaitOptions } from './caller-wait-options.ts';
+import { CacheKeyTooLongError } from './errors/cache-key-too-long.error.ts';
+import { CacheGuard } from './errors/cache-guard.ts';
+import type { SingleFlightOptions } from './single-flight-options.ts';
 
 /**
  * Joins concurrent executions that share a key: while one is in

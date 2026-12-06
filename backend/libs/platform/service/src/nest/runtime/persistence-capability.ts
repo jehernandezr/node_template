@@ -14,20 +14,20 @@ import type { ConfigEnv } from '@platform/config';
 import { ConfigModule } from '@platform/config/nest';
 import { PersistenceModule } from '@platform/persistence/nest';
 import { ShardingModule } from '@platform/sharding/nest';
-import { InvalidServiceDefinitionError } from '../../errors/invalid-service-definition.error.js';
+import { InvalidServiceDefinitionError } from '../../errors/invalid-service-definition.error.ts';
 import {
   RegionsConfig,
   type RegionsSettings,
-} from '../../regions/regions.config.js';
-import { TenantWriteGateKind } from '../../regions/tenant-write-gate-kind.enum.js';
+} from '../../regions/regions.config.ts';
+import { TenantWriteGateKind } from '../../regions/tenant-write-gate-kind.enum.ts';
 import {
   TenantWritesConfig,
   tenantWritesConfigSchema,
   type TenantWritesSettings,
-} from '../../regions/tenant-writes.config.js';
-import type { ServiceDefinition } from '../../service-definition.js';
-import { ServiceDatabaseSets } from '../../service-database-sets.js';
-import type { RuntimeAdapters } from './platform-runtime-options.js';
+} from '../../regions/tenant-writes.config.ts';
+import type { ServiceDefinition } from '../../service-definition.ts';
+import { ServiceDatabaseSets } from '../../service-database-sets.ts';
+import type { RuntimeAdapters } from './platform-runtime-options.ts';
 
 /**
  * The databases of a service: the sharded persistence over its catalog and shard sets, the platform tables of

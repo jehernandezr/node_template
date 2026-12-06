@@ -8,15 +8,15 @@ import { AuthMethodReference } from '@contracts/identity';
 import { PersistenceFeature } from '@platform/persistence';
 import { ShardedTestDatabase } from '@platform/persistence/test-utils';
 import { PlacementBuilder } from '@platform/sharding/test-utils';
-import { IdentityEmailTemplate } from '../../../shared/enums/identity-email-template.enum.js';
-import { MfaRecoveryStatus, type MfaRecovery } from '../domain/mfa-recovery.js';
-import { MfaRecoveryEntity } from '../adapters/entities/mfa-recovery.entity.js';
-import { RecoveryCodeEntity } from '../adapters/entities/recovery-code.entity.js';
-import { TotpFactorEntity } from '../adapters/entities/totp-factor.entity.js';
-import { mfaShardMigrations } from '../adapters/migrations/index.js';
-import { TypeOrmMfaFactorRepository } from '../adapters/typeorm-mfa-factor.repository.js';
-import { GatedMfaFactorRepository } from './utils/gated-mfa-factor-repository.js';
-import { MfaHarness } from './utils/index.js';
+import { IdentityEmailTemplate } from '../../../shared/enums/identity-email-template.enum.ts';
+import { MfaRecoveryStatus, type MfaRecovery } from '../domain/mfa-recovery.ts';
+import { MfaRecoveryEntity } from '../adapters/entities/mfa-recovery.entity.ts';
+import { RecoveryCodeEntity } from '../adapters/entities/recovery-code.entity.ts';
+import { TotpFactorEntity } from '../adapters/entities/totp-factor.entity.ts';
+import { mfaShardMigrations } from '../adapters/migrations/index.ts';
+import { TypeOrmMfaFactorRepository } from '../adapters/typeorm-mfa-factor.repository.ts';
+import { GatedMfaFactorRepository } from './utils/gated-mfa-factor-repository.ts';
+import { MfaHarness } from './utils/index.ts';
 
 const NOW = new Date('2026-11-30T10:00:00.000Z');
 

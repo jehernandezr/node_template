@@ -1,8 +1,8 @@
 import { FixedRandomSource } from '@platform/kernel/test-utils';
-import { InvalidArgumentError } from '../../errors/invalid-argument.error.js';
-import { Backoff } from '../backoff.js';
-import { BackoffStrategy } from '../backoff-strategy.enum.js';
-import { RetryPolicy } from '../retry-policy.js';
+import { InvalidArgumentError } from '../../errors/invalid-argument.error.ts';
+import { Backoff } from '../backoff.ts';
+import { BackoffStrategy } from '../backoff-strategy.enum.ts';
+import { RetryPolicy } from '../retry-policy.ts';
 
 function backoff(
   strategy: BackoffStrategy,

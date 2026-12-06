@@ -1,3 +1,3 @@
-export * from './deployed-service-environment.js';
-export { InMemorySecretSource } from './in-memory-secret-source.js';
-export { InMemorySecretInitializer } from './in-memory-secret-initializer.js';
+export * from './deployed-service-environment.ts';
+export { InMemorySecretSource } from './in-memory-secret-source.ts';
+export { InMemorySecretInitializer } from './in-memory-secret-initializer.ts';

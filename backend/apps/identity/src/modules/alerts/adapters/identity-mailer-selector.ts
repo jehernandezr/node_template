@@ -1,5 +1,5 @@
-import { IdentityMailerKind } from '../../../shared/enums/identity-mailer-kind.enum.js';
-import type { IdentityMailer } from '../ports/identity-mailer.js';
+import { IdentityMailerKind } from '../../../shared/enums/identity-mailer-kind.enum.ts';
+import type { IdentityMailer } from '../ports/identity-mailer.ts';
 
 /** Picks the mailer that `IDENTITY_MAILER` asks for among the ones the module built. */
 export class IdentityMailerSelector {

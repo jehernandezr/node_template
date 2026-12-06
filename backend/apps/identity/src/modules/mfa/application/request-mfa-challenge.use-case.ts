@@ -7,17 +7,17 @@ import {
   type MfaChallengeRequest,
 } from '@contracts/identity';
 import { Clock, IdGenerator, DurationMs } from '@platform/kernel';
-import { SecretGenerator } from '../../../shared/security/secret-generator.js';
-import { SecretHasher } from '../../../shared/security/secret-hasher.js';
-import { IdentityEmailTemplate } from '../../../shared/enums/identity-email-template.enum.js';
-import { IdentityError } from '../../../shared/errors/identity.error.js';
-import type { PendingPurpose } from '../../../shared/enums/pending-purpose.enum.js';
-import type { PendingAuthentication } from '../../../shared/types/pending-authentication.type.js';
-import { IdentityMailer } from '../../alerts/index.js';
-import { DevicesFacade } from '../../devices/index.js';
-import { UsersFacade } from '../../users/index.js';
-import { ChallengeStore } from '../ports/challenge-store.js';
-import { PendingAuthenticationStore } from '../ports/pending-authentication-store.js';
+import { SecretGenerator } from '../../../shared/security/secret-generator.ts';
+import { SecretHasher } from '../../../shared/security/secret-hasher.ts';
+import { IdentityEmailTemplate } from '../../../shared/enums/identity-email-template.enum.ts';
+import { IdentityError } from '../../../shared/errors/identity.error.ts';
+import type { PendingPurpose } from '../../../shared/enums/pending-purpose.enum.ts';
+import type { PendingAuthentication } from '../../../shared/types/pending-authentication.type.ts';
+import { IdentityMailer } from '../../alerts/index.ts';
+import { DevicesFacade } from '../../devices/index.ts';
+import { UsersFacade } from '../../users/index.ts';
+import { ChallengeStore } from '../ports/challenge-store.ts';
+import { PendingAuthenticationStore } from '../ports/pending-authentication-store.ts';
 
 /**
  * Creates a challenge for a pending authentication with one of the offered methods. The device code

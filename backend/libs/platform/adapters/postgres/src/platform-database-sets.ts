@@ -1,27 +1,27 @@
-import { UserErasureEntity } from './entities/user-erasure.entity.js';
-import { CreateUserErasures1794800001007 } from './migrations/shard/1794800001007-CreateUserErasures.js';
+import { UserErasureEntity } from './entities/user-erasure.entity.ts';
+import { CreateUserErasures1794800001007 } from './migrations/shard/1794800001007-CreateUserErasures.ts';
 import {
   PlatformPersistenceMigrations,
   type EntityClass,
   type MigrationClass,
 } from '@platform/persistence';
-import { CreatePlatformCatalogTables1794800001101 } from './migrations/catalog/1794800001101-CreatePlatformCatalogTables.js';
-import { CreateCatalogIdempotencyKeys1794800001102 } from './migrations/catalog/1794800001102-CreateCatalogIdempotencyKeys.js';
-import { AddCatalogIdempotencyKeyTenant1794800001103 } from './migrations/catalog/1794800001103-AddCatalogIdempotencyKeyTenant.js';
-import { CreatePlatformShardTables1794800001001 } from './migrations/shard/1794800001001-CreatePlatformShardTables.js';
-import { CreateTenantWriteFences1794800001002 } from './migrations/shard/1794800001002-CreateTenantWriteFences.js';
-import { CreateTenantMoveCheckpoints1794800001003 } from './migrations/shard/1794800001003-CreateTenantMoveCheckpoints.js';
-import { AddIdempotencyKeyTenant1794800001004 } from './migrations/shard/1794800001004-AddIdempotencyKeyTenant.js';
-import { AddProcessedMessageTenant1794800001005 } from './migrations/shard/1794800001005-AddProcessedMessageTenant.js';
-import { AddTenantMoveCheckpointPruning1794800001006 } from './migrations/shard/1794800001006-AddTenantMoveCheckpointPruning.js';
-import { IdempotencyKeyEntity } from './entities/idempotency-key.entity.js';
-import { OutboxEntity } from './entities/outbox.entity.js';
-import { ProcessedMessageEntity } from './entities/processed-message.entity.js';
-import { ShardDirectoryEntity } from './entities/shard-directory.entity.js';
-import { ShardInstanceEntity } from './entities/shard-instance.entity.js';
-import { ShardLockEntity } from './entities/shard-lock.entity.js';
-import { TenantMoveCheckpointEntity } from './entities/tenant-move-checkpoint.entity.js';
-import { TenantWriteFenceEntity } from './entities/tenant-write-fence.entity.js';
+import { CreatePlatformCatalogTables1794800001101 } from './migrations/catalog/1794800001101-CreatePlatformCatalogTables.ts';
+import { CreateCatalogIdempotencyKeys1794800001102 } from './migrations/catalog/1794800001102-CreateCatalogIdempotencyKeys.ts';
+import { AddCatalogIdempotencyKeyTenant1794800001103 } from './migrations/catalog/1794800001103-AddCatalogIdempotencyKeyTenant.ts';
+import { CreatePlatformShardTables1794800001001 } from './migrations/shard/1794800001001-CreatePlatformShardTables.ts';
+import { CreateTenantWriteFences1794800001002 } from './migrations/shard/1794800001002-CreateTenantWriteFences.ts';
+import { CreateTenantMoveCheckpoints1794800001003 } from './migrations/shard/1794800001003-CreateTenantMoveCheckpoints.ts';
+import { AddIdempotencyKeyTenant1794800001004 } from './migrations/shard/1794800001004-AddIdempotencyKeyTenant.ts';
+import { AddProcessedMessageTenant1794800001005 } from './migrations/shard/1794800001005-AddProcessedMessageTenant.ts';
+import { AddTenantMoveCheckpointPruning1794800001006 } from './migrations/shard/1794800001006-AddTenantMoveCheckpointPruning.ts';
+import { IdempotencyKeyEntity } from './entities/idempotency-key.entity.ts';
+import { OutboxEntity } from './entities/outbox.entity.ts';
+import { ProcessedMessageEntity } from './entities/processed-message.entity.ts';
+import { ShardDirectoryEntity } from './entities/shard-directory.entity.ts';
+import { ShardInstanceEntity } from './entities/shard-instance.entity.ts';
+import { ShardLockEntity } from './entities/shard-lock.entity.ts';
+import { TenantMoveCheckpointEntity } from './entities/tenant-move-checkpoint.entity.ts';
+import { TenantWriteFenceEntity } from './entities/tenant-write-fence.entity.ts';
 
 /** Entities of the platform tables that live in each shard database. The app adds them to its own. */
 export const platformShardEntities: readonly EntityClass[] = [

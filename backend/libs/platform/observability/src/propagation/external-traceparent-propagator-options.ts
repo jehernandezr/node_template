@@ -1,5 +1,5 @@
 import type { TextMapGetter } from '@opentelemetry/api';
-import type { IncomingTraceparentPolicy } from './incoming-traceparent-policy.enum.js';
+import type { IncomingTraceparentPolicy } from './incoming-traceparent-policy.enum.ts';
 
 export interface ExternalTraceparentPropagatorOptions {
   /** Defaults to `IncomingTraceparentPolicy.External`. */

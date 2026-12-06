@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { GitRevisionTrees } from '../git-revision-trees.js';
+import { GitRevisionTrees } from '../git-revision-trees.ts';
 
 describe('GitRevisionTrees', () => {
   let repository: string;

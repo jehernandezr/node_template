@@ -6,13 +6,13 @@ import {
   TenantContext,
   Tracing,
 } from '@platform/observability';
-import { Task } from '../../domain/task.js';
+import { Task } from '../../domain/task.ts';
 import {
   InMemorySearchIndex,
   InMemoryTaskRepository,
   TasksHarness,
-} from '../../__tests__/utils/index.js';
-import { PlatformTaskSearch } from '../platform-task-search.js';
+} from '../../__tests__/utils/index.ts';
+import { PlatformTaskSearch } from '../platform-task-search.ts';
 
 const NOW = new Date('2026-11-20T10:00:00.000Z');
 const PAGE = 2;

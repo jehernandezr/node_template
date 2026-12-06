@@ -1,7 +1,7 @@
-import { PersistenceErrorCode } from '../../errors/persistence-error-code.enum.js';
-import { PersistenceError } from '../../errors/persistence-error.js';
-import type { InstanceEndpoints } from '../../model/instance-endpoints.js';
-import { InstanceEndpointResolver } from '../../ports/instance-endpoint-resolver.js';
+import { PersistenceErrorCode } from '../../errors/persistence-error-code.enum.ts';
+import { PersistenceError } from '../../errors/persistence-error.ts';
+import type { InstanceEndpoints } from '../../model/instance-endpoints.ts';
+import { InstanceEndpointResolver } from '../../ports/instance-endpoint-resolver.ts';
 
 /** Resolves each instance to the endpoints the test gives it. */
 export class FixedInstanceEndpointResolver extends InstanceEndpointResolver {

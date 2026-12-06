@@ -1,7 +1,7 @@
-import { AppCalleesDiscovery } from '../app-callees-discovery.js';
-import { ExportPaths } from '../export-paths.js';
-import { FakeModuleLoader } from './utils/fake-module-loader.js';
-import { InMemoryFileSystem } from './utils/in-memory-file-system.js';
+import { AppCalleesDiscovery } from '../app-callees-discovery.ts';
+import { ExportPaths } from '../export-paths.ts';
+import { FakeModuleLoader } from './utils/fake-module-loader.ts';
+import { InMemoryFileSystem } from './utils/in-memory-file-system.ts';
 
 const paths = new ExportPaths('/backend');
 const billingCallees = paths.calleesOf('billing');

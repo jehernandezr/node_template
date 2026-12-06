@@ -1,6 +1,6 @@
-import type { CallDescriptor } from './call-descriptor.js';
-import type { CallMetadata } from './call-metadata.js';
-import type { CallSchemas } from './call-schemas.js';
+import type { CallDescriptor } from './call-descriptor.ts';
+import type { CallMetadata } from './call-metadata.ts';
+import type { CallSchemas } from './call-schemas.ts';
 
 /** Registered call with its metadata and schemas. */
 export interface RegisteredContract {

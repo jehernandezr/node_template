@@ -1,5 +1,5 @@
-import type { ResolvedBloomFilterDefinition } from './bloom-filter-definition.js';
-import type { RebuildableBloomFilter } from './rebuildable-bloom-filter.js';
+import type { ResolvedBloomFilterDefinition } from './bloom-filter-definition.ts';
+import type { RebuildableBloomFilter } from './rebuildable-bloom-filter.ts';
 
 /** Creates the empty filter for a definition. Each backend provides its factory. */
 export abstract class BloomFilterFactory {

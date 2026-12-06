@@ -1,5 +1,5 @@
 import { defineErrorCatalog, ErrorSpecs } from '@contracts/platform';
-import { RateLimitErrorCode } from './rate-limit-error-code.enum.js';
+import { RateLimitErrorCode } from './rate-limit-error-code.enum.ts';
 
 /** Catalog of the `@platform/rate-limit` codes. */
 export const rateLimitErrorCatalog = defineErrorCatalog(RateLimitErrorCode, {

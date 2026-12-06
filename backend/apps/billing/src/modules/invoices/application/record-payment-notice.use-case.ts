@@ -6,16 +6,16 @@ import {
   AlarmMetricsPort,
   LoggerPort,
 } from '@platform/observability';
-import { BillingError } from '../../../shared/errors/billing.error.js';
+import { BillingError } from '../../../shared/errors/billing.error.ts';
 import {
   PaymentsFacade,
   PaymentStatus,
   type PaymentNotice,
-} from '../../payments/index.js';
-import { SubscriptionsFacade } from '../../subscriptions/index.js';
-import { InvoiceRepository } from '../ports/invoice.repository.js';
-import type { Invoice, InvoiceState } from '../domain/invoice.js';
-import { SettleInvoiceUseCase } from './settle-invoice.use-case.js';
+} from '../../payments/index.ts';
+import { SubscriptionsFacade } from '../../subscriptions/index.ts';
+import { InvoiceRepository } from '../ports/invoice.repository.ts';
+import type { Invoice, InvoiceState } from '../domain/invoice.ts';
+import { SettleInvoiceUseCase } from './settle-invoice.use-case.ts';
 
 /** A payment the provider confirms after it was requested. */
 export interface PaidNotice {

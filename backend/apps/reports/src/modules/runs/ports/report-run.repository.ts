@@ -1,5 +1,5 @@
 import type { ReportRunStatus, ReportType } from '@contracts/reports';
-import type { ReportRun } from '../domain/report-run.js';
+import type { ReportRun } from '../domain/report-run.ts';
 
 /** A page of runs, from newest to oldest. */
 export interface ReportRunPageRequest {

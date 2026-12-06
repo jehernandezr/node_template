@@ -1,4 +1,4 @@
-import { Output } from './output.js';
+import { Output } from './output.ts';
 
 /** Writes the export messages to the process console, or to the console the caller passes. */
 export class ConsoleOutput extends Output {

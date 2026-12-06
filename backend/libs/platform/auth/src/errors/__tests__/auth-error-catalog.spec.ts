@@ -1,9 +1,9 @@
 import { ErrorAudience } from '@contracts/platform';
 import { ErrorCode, FailureKind } from '@platform/kernel';
-import { authErrorCatalog } from '../auth-error-catalog.js';
-import { AuthErrorCode } from '../auth-error-code.enum.js';
-import { InvalidKeyError } from '../invalid-key.error.js';
-import { JwksUnavailableError } from '../jwks-unavailable.error.js';
+import { authErrorCatalog } from '../auth-error-catalog.ts';
+import { AuthErrorCode } from '../auth-error-code.enum.ts';
+import { InvalidKeyError } from '../invalid-key.error.ts';
+import { JwksUnavailableError } from '../jwks-unavailable.error.ts';
 
 describe('authErrorCatalog', () => {
   it('has one entry for every AuthErrorCode', () => {

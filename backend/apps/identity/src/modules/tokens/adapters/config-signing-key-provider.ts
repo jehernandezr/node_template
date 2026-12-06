@@ -1,9 +1,9 @@
 import { createPrivateKey, createPublicKey } from 'node:crypto';
 import { z } from 'zod';
-import { SigningKeyProvider } from '../application/signing-key-provider.js';
-import { SigningKeyRing } from '../application/signing-key-ring.js';
-import { SigningKeyState } from '../domain/signing-key-state.enum.js';
-import type { SigningKey } from '../application/signing-key.js';
+import { SigningKeyProvider } from '../application/signing-key-provider.ts';
+import { SigningKeyRing } from '../application/signing-key-ring.ts';
+import { SigningKeyState } from '../domain/signing-key-state.enum.ts';
+import type { SigningKey } from '../application/signing-key.ts';
 
 const PrivateJwkSchema = z.looseObject({
   kty: z.literal('EC'),

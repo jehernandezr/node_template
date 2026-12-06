@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { AppConfig, RootSettings } from '@platform/config';
-import type { IdentityConfig } from './identity.config.js';
+import type { IdentityConfig } from './identity.config.ts';
 
 /** Identity's validated, typed configuration, to inject into use cases and adapters instead of `AppConfig`. */
 @Injectable()

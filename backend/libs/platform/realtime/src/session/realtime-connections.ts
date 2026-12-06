@@ -1,12 +1,12 @@
 import type { Clock, IdGenerator } from '@platform/kernel';
 import type { LoggerPort } from '@platform/observability';
-import type { StreamPrincipal } from '../auth/stream-principal.js';
-import type { StreamRevocations } from '../auth/stream-revocations.js';
-import type { PresenceTracker } from '../presence/presence-tracker.js';
-import type { RealtimeStream } from '../stream/realtime-stream.js';
-import type { FrameSink } from './frame-sink.js';
-import { RealtimeConnection } from './realtime-connection.js';
-import { RealtimeSession } from './realtime-session.js';
+import type { StreamPrincipal } from '../auth/stream-principal.ts';
+import type { StreamRevocations } from '../auth/stream-revocations.ts';
+import type { PresenceTracker } from '../presence/presence-tracker.ts';
+import type { RealtimeStream } from '../stream/realtime-stream.ts';
+import type { FrameSink } from './frame-sink.ts';
+import { RealtimeConnection } from './realtime-connection.ts';
+import { RealtimeSession } from './realtime-session.ts';
 
 /** Opens the transports' connections and closes them all on shutdown. */
 export class RealtimeConnections {

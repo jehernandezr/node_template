@@ -1,11 +1,11 @@
 import { DataSource, type QueryRunner, type ReplicationMode } from 'typeorm';
 import type { PostgresDriver } from 'typeorm/driver/postgres/PostgresDriver.js';
 import { InMemoryMetrics } from '@platform/observability/test-utils';
-import { PersistenceMetric } from '../persistence-metric.enum.js';
-import { ReplicaRunners } from '../replica-runners.js';
-import { ConnectedPgClient } from './utils/connected-pg-client.js';
-import { RecordingLogger } from './utils/recording-logger.js';
-import { StubDataSource } from './utils/stub-data-source.js';
+import { PersistenceMetric } from '../persistence-metric.enum.ts';
+import { ReplicaRunners } from '../replica-runners.ts';
+import { ConnectedPgClient } from './utils/connected-pg-client.ts';
+import { RecordingLogger } from './utils/recording-logger.ts';
+import { StubDataSource } from './utils/stub-data-source.ts';
 
 /** `DataSource` whose replica connect fails with the given error; it records the mode of each runner. */
 class FailingReplicaDataSource extends StubDataSource {

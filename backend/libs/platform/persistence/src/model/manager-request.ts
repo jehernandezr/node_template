@@ -1,5 +1,5 @@
-import type { ManagerIntent } from './manager-intent.enum.js';
-import type { ShardTarget } from './shard-target.js';
+import type { ManagerIntent } from './manager-intent.enum.ts';
+import type { ShardTarget } from './shard-target.ts';
 
 /** What a repository requests from `EntityManagerProvider.run`: the target and the intent. */
 export interface ManagerRequest {

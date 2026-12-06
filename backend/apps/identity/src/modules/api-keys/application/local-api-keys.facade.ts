@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { ServiceAccountStatus, type Permission } from '@contracts/identity';
-import { ApiKeyDirectory } from '../ports/api-key-directory.js';
-import { ApiKeyRepository } from '../ports/api-key.repository.js';
-import { ApiKeysFacade } from './api-keys.facade.js';
+import { ApiKeyDirectory } from '../ports/api-key-directory.ts';
+import { ApiKeyRepository } from '../ports/api-key.repository.ts';
+import { ApiKeysFacade } from './api-keys.facade.ts';
 
 /** `ApiKeysFacade` inside the process. */
 @Injectable()

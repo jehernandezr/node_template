@@ -8,22 +8,22 @@ import {
 } from '@contracts/identity';
 import { ApiKeyFormat } from '@platform/auth';
 import { FixedClock } from '@platform/kernel/test-utils';
-import { InMemoryEphemeralStore } from '../../../__tests__/utils/index.js';
-import { LockoutRules } from '../../../shared/constants/lockout.constants.js';
-import { TestLoginLockout } from '../../authentication/__tests__/utils/index.js';
-import { InMemoryTenantsFacade } from '../../tenants/__tests__/utils/index.js';
+import { InMemoryEphemeralStore } from '../../../__tests__/utils/index.ts';
+import { LockoutRules } from '../../../shared/constants/lockout.constants.ts';
+import { TestLoginLockout } from '../../authentication/__tests__/utils/index.ts';
+import { InMemoryTenantsFacade } from '../../tenants/__tests__/utils/index.ts';
 import {
   InMemoryApiKeyDirectory,
   InMemoryApiKeyRepository,
   InterleavingAuthState,
   TestApiKeySecretHasher,
-} from './utils/index.js';
-import { ApiKey } from '../domain/api-key.js';
-import type { ServiceAccount } from '../domain/service-account.js';
-import { EphemeralApiKeyUsageBuffer } from '../adapters/ephemeral-api-key-usage-buffer.js';
-import { AuthenticateApiKeyUseCase } from '../application/authenticate-api-key.use-case.js';
-import { FlushApiKeyUsageJob } from '../handlers/flush-api-key-usage.job.js';
-import { FlushApiKeyUsageUseCase } from '../application/flush-api-key-usage.use-case.js';
+} from './utils/index.ts';
+import { ApiKey } from '../domain/api-key.ts';
+import type { ServiceAccount } from '../domain/service-account.ts';
+import { EphemeralApiKeyUsageBuffer } from '../adapters/ephemeral-api-key-usage-buffer.ts';
+import { AuthenticateApiKeyUseCase } from '../application/authenticate-api-key.use-case.ts';
+import { FlushApiKeyUsageJob } from '../handlers/flush-api-key-usage.job.ts';
+import { FlushApiKeyUsageUseCase } from '../application/flush-api-key-usage.use-case.ts';
 
 const TENANT = 'tenant-acme';
 const PREFIX = 'ABCDEFGHJKLM';

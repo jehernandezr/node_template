@@ -3,8 +3,8 @@ import type {
   ClientPlatform,
   RevocationReason,
 } from '@contracts/identity';
-import { Session } from '../domain/session.js';
-import { SessionEntity } from './entities/session.entity.js';
+import { Session } from '../domain/session.ts';
+import { SessionEntity } from './entities/session.entity.ts';
 
 /** Converts between `Session` and its row. */
 export class SessionMapper {

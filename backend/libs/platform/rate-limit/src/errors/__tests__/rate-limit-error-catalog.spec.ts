@@ -1,8 +1,8 @@
 import { ERROR_CODE_PATTERN } from '@contracts/platform';
 import { ErrorCode, FailureKind } from '@platform/kernel';
-import { RateLimitErrorCode } from '../rate-limit-error-code.enum.js';
-import { rateLimitErrorCatalog } from '../rate-limit-error-catalog.js';
-import { RateLimitExceededError } from '../rate-limit-exceeded.error.js';
+import { RateLimitErrorCode } from '../rate-limit-error-code.enum.ts';
+import { rateLimitErrorCatalog } from '../rate-limit-error-catalog.ts';
+import { RateLimitExceededError } from '../rate-limit-exceeded.error.ts';
 import { FailureClassifier } from '@platform/primitives';
 
 describe('rate-limit error catalog', () => {

@@ -1,9 +1,9 @@
 import { ConfigValidationError } from '@platform/config';
 import { FixedClock } from '@platform/kernel/test-utils';
-import { AlarmMetric } from '../alarm-metric.enum.js';
-import { AlarmMetricsReader } from '../alarm-metrics-reader.js';
-import { EmbeddedAlarmMetrics } from '../embedded-alarm-metrics.js';
-import { NoopAlarmMetrics } from '../noop-alarm-metrics.js';
+import { AlarmMetric } from '../alarm-metric.enum.ts';
+import { AlarmMetricsReader } from '../alarm-metrics-reader.ts';
+import { EmbeddedAlarmMetrics } from '../embedded-alarm-metrics.ts';
+import { NoopAlarmMetrics } from '../noop-alarm-metrics.ts';
 
 describe('AlarmMetricsReader', () => {
   const reader = new AlarmMetricsReader(new FixedClock());

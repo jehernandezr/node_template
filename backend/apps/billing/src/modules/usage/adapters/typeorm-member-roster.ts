@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { IdGenerator } from '@platform/kernel';
 import { RepositoryKit, TenantIsolatedRepository } from '@platform/persistence';
-import { MemberRoster } from '../ports/member-roster.js';
-import { BillingMemberEntity } from './entities/billing-member.entity.js';
+import { MemberRoster } from '../ports/member-roster.ts';
+import { BillingMemberEntity } from './entities/billing-member.entity.ts';
 
 /** `MemberRoster` over `billing_members` of the tenant shard. Joining or leaving twice changes nothing. */
 @Injectable()

@@ -8,7 +8,7 @@ import {
   ErrorSpecs,
 } from '@contracts/platform';
 import { Permission } from '@contracts/identity';
-import { DemoErrorCode } from './demo-error-code.enum.js';
+import { DemoErrorCode } from './demo-error-code.enum.ts';
 
 export const demoErrorCatalog = defineErrorCatalog(DemoErrorCode, {
   [DemoErrorCode.ItemConflict]: ErrorSpecs.pub(

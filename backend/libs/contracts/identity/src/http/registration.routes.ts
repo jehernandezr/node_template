@@ -8,12 +8,12 @@ import {
   BillingReference,
   IdentityErrorCode,
   IdentityRoute,
-} from '../enums/identifiers.enum.js';
+} from '../enums/identifiers.enum.ts';
 import {
   EmailVerificationConfirmRequestSchema,
   EmailVerificationRequestSchema,
   SignUpRequestSchema,
-} from '../schemas/user.schema.js';
+} from '../schemas/user.schema.ts';
 
 /** `POST /v1/auth/sign-up`: user registration. The response does not reveal whether the email already exists. */
 export const SignUpRoute = defineRoute({

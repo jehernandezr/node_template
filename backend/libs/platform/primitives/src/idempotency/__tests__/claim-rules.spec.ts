@@ -1,5 +1,5 @@
-import { InvalidArgumentError } from '../../errors/invalid-argument.error.js';
-import { ClaimRules } from '../claim-rules.js';
+import { InvalidArgumentError } from '../../errors/invalid-argument.error.ts';
+import { ClaimRules } from '../claim-rules.ts';
 
 describe('ClaimRules.computeLeaseUntil', () => {
   it('adds the default margin to the deadline', () => {

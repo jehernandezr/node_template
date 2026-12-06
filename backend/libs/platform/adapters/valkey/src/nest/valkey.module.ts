@@ -2,11 +2,11 @@ import { Module, type DynamicModule } from '@nestjs/common';
 import type {
   ValkeyModuleExtras,
   ValkeyModuleOptions,
-} from './valkey-module-options.js';
+} from './valkey-module-options.ts';
 import {
   ValkeyModuleClass,
   type ValkeyModuleAsyncOptions,
-} from './valkey.module-definition.js';
+} from './valkey.module-definition.ts';
 
 /**
  * Wiring of the Valkey adapter: client, command executor, key

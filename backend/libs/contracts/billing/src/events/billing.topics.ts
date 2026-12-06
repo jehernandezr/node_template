@@ -1,5 +1,5 @@
 import { defineTopic } from '@contracts/platform';
-import { BillingTopic } from '../enums/identifiers.enum.js';
+import { BillingTopic } from '../enums/identifiers.enum.ts';
 import {
   EntitlementsChangedEvent,
   InvoiceFailedEvent,
@@ -8,7 +8,7 @@ import {
   SubscriptionChangedEvent,
   SubscriptionReactivatedEvent,
   SubscriptionSuspendedEvent,
-} from './billing.events.js';
+} from './billing.events.ts';
 
 /** Topic of the billing events. Consumed by identity, notifications and reports, each in its own queue. */
 export const BillingEventsTopic = defineTopic({

@@ -7,8 +7,8 @@ import {
   TimestampSchema,
   UserRefSchema,
 } from '@contracts/platform';
-import { TasksLimits } from '../constants/tasks.constants.js';
-import { TaskStatusSchema } from './event.schema.js';
+import { TasksLimits } from '../constants/tasks.constants.ts';
+import { TaskStatusSchema } from './event.schema.ts';
 import type {
   CreateTaskRequest,
   DeleteTaskRequest,
@@ -24,7 +24,7 @@ import type {
   TaskChangePage,
   TaskPage,
   UpdateTaskRequest,
-} from '../types/task.type.js';
+} from '../types/task.type.ts';
 
 const TitleSchema = z.string().min(1).max(TasksLimits.titleMax);
 

@@ -1,6 +1,6 @@
 import { Compensation } from '@contracts/platform';
 import { BackoffStrategy } from '@platform/primitives';
-import { CallMetadata } from '../call-metadata.js';
+import { CallMetadata } from '../call-metadata.ts';
 
 function metadataOf(
   overrides: Partial<ConstructorParameters<typeof CallMetadata>[0]> = {},

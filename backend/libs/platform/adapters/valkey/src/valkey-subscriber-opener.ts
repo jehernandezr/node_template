@@ -1,8 +1,8 @@
-import type { ValkeyClientFactory } from './valkey-client-factory.js';
+import type { ValkeyClientFactory } from './valkey-client-factory.ts';
 import type {
   ValkeyConnectionOpener,
   ValkeySubscriberClient,
-} from './valkey-subscriber-connection.js';
+} from './valkey-subscriber-connection.ts';
 
 /** Opens each pub/sub subscriber connection through `ValkeyClientFactory`, on a client of its own. */
 export class ValkeySubscriberOpener implements ValkeyConnectionOpener {

@@ -1,10 +1,10 @@
 import { Injectable, type NestMiddleware } from '@nestjs/common';
-import { HttpHeader } from '../http-header.enum.js';
-import { HttpLimits } from '../http-limits.js';
-import { HttpProblemError } from '../http-problem.error.js';
-import { JsonBodyReader } from '../json-body-reader.js';
-import type { HttpResponseView } from '../http-response-view.js';
-import type { PipelineRequest } from './pipeline-request.js';
+import { HttpHeader } from '../http-header.enum.ts';
+import { HttpLimits } from '../http-limits.ts';
+import { HttpProblemError } from '../http-problem.error.ts';
+import { JsonBodyReader } from '../json-body-reader.ts';
+import type { HttpResponseView } from '../http-response-view.ts';
+import type { PipelineRequest } from './pipeline-request.ts';
 
 /** Request with its body as a stream, before reading it. */
 interface StreamingRequest extends PipelineRequest, AsyncIterable<Uint8Array> {

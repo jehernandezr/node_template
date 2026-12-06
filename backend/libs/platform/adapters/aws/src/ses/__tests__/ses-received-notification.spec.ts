@@ -1,6 +1,6 @@
-import { SesContentEncoding } from '../ses-content-encoding.enum.js';
-import { SesReceivedNotification } from '../ses-received-notification.js';
-import { SesInboxMessages } from '../../__tests__/utils/index.js';
+import { SesContentEncoding } from '../ses-content-encoding.enum.ts';
+import { SesReceivedNotification } from '../ses-received-notification.ts';
+import { SesInboxMessages } from '../../__tests__/utils/index.ts';
 
 describe('SesReceivedNotification', () => {
   const email = {

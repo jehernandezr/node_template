@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { InternalApiAuthKind } from './internal-api-auth-kind.enum.js';
+import { InternalApiAuthKind } from './internal-api-auth-kind.enum.ts';
 
 const CallersSchema = z.string().transform((raw) =>
   raw

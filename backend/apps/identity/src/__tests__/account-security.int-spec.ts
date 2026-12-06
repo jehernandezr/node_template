@@ -5,8 +5,8 @@ import {
 } from '@contracts/identity';
 import { ContainerRuntime } from '@platform/kernel/test-utils';
 import type { HttpTestClient } from '@platform/http/test-utils';
-import { IdentityTestApp } from './utils/index.js';
-import { IdentityEmailTemplate } from '../shared/enums/identity-email-template.enum.js';
+import { IdentityTestApp } from './utils/index.ts';
+import { IdentityEmailTemplate } from '../shared/enums/identity-email-template.enum.ts';
 import {
   AccessTokenClaimsReader,
   IdentityJourney,
@@ -14,7 +14,7 @@ import {
   RuntimeTestValue,
   TotpCodes,
   type SessionTokensBody,
-} from './utils/index.js';
+} from './utils/index.ts';
 
 const runtime = new ContainerRuntime(process.env);
 const UNKNOWN_PROOF = RuntimeTestValue.hyphenated(

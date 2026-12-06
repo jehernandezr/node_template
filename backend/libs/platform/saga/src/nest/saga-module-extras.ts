@@ -1,8 +1,8 @@
 import type { Abstract, Type } from '@nestjs/common';
 import type { RandomSource } from '@platform/kernel';
-import type { CallInvoker } from '../invoker/call-invoker.js';
-import type { SagaScopes } from '../store/saga-scopes.js';
-import type { SagaStore } from '../store/saga-store.js';
+import type { CallInvoker } from '../invoker/call-invoker.ts';
+import type { SagaScopes } from '../store/saga-scopes.ts';
+import type { SagaStore } from '../store/saga-store.ts';
 
 /**
  * Adapters of `SagaModule`. They are passed as a type, not as an instance, and are fixed

@@ -1,5 +1,5 @@
-import { GeneratorErrorReason } from '../generator-error.js';
-import { GeneratorWorkspace } from './utils/index.js';
+import { GeneratorErrorReason } from '../generator-error.ts';
+import { GeneratorWorkspace } from './utils/index.ts';
 
 const MODULE_ROOT = 'apps/inventory/src/modules/stock-items';
 
@@ -42,7 +42,7 @@ describe('ModuleGenerator', () => {
     await workspace.modules.generate('inventory', 'stock-items');
 
     await expect(workspace.file(`${MODULE_ROOT}/index.ts`)).resolves.toBe(
-      "export { StockItemsFacade } from './application/stock-items.facade.js';\n",
+      "export { StockItemsFacade } from './application/stock-items.facade.ts';\n",
     );
   });
 
@@ -68,7 +68,7 @@ describe('ModuleGenerator', () => {
       'apps/inventory/src/inventory.service.ts',
     );
     const moduleImport =
-      "import { StockItemsModule } from './modules/stock-items/stock-items.module.js';\n// generated:modules:imports";
+      "import { StockItemsModule } from './modules/stock-items/stock-items.module.ts';\n// generated:modules:imports";
     expect(root).toContain(moduleImport);
     expect(root).toContain('    StockItemsModule,\n    // generated:modules\n');
     expect(
@@ -135,7 +135,7 @@ describe('ModuleGenerator', () => {
         'apps/inventory/src/modules/tenant-moves/tenant-moves.module.ts',
       ),
     ).resolves.toContain(
-      "import { StockItemsModule } from '../stock-items/stock-items.module.js';\n// generated:modules:imports",
+      "import { StockItemsModule } from '../stock-items/stock-items.module.ts';\n// generated:modules:imports",
     );
     await expect(
       workspace.file(

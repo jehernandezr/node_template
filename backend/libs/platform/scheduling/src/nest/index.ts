@@ -1,3 +1,3 @@
-export * from './scheduling-module-options.js';
-export type { SchedulingModuleAsyncOptions } from './scheduling.module-definition.js';
-export * from './scheduling.module.js';
+export * from './scheduling-module-options.ts';
+export type { SchedulingModuleAsyncOptions } from './scheduling.module-definition.ts';
+export * from './scheduling.module.ts';

@@ -9,8 +9,8 @@ import {
   ProcessDied,
   SagaEngineKit,
 } from '@platform/saga/test-utils';
-import { RecordingParticipants } from '../../../../../../__tests__/utils/index.js';
-import { DeleteAccountSaga } from '../delete-account.saga.js';
+import { RecordingParticipants } from '../../../../../../__tests__/utils/index.ts';
+import { DeleteAccountSaga } from '../delete-account.saga.ts';
 
 const LEASE_EXPIRED_MS = 30_001;
 const SAGA_ID = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f02';

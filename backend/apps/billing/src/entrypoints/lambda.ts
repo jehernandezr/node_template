@@ -1,8 +1,8 @@
-import './instrumentation.js';
-import { telemetry } from './instrumentation.js';
+import './instrumentation.ts';
+import { telemetry } from './instrumentation.ts';
 import { HttpApplicationSetup } from '@platform/http/nest';
 import { LambdaBootstrap } from '@platform/service/nest';
-import { billingService } from '../billing.service.js';
+import { billingService } from '../billing.service.ts';
 
 /** Billing API on Lambda: `api.runtime = "lambda"` in the service tfvars uses this handler. */
 export const handler = LambdaBootstrap.http(billingService, {

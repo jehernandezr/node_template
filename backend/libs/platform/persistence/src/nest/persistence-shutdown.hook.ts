@@ -1,6 +1,6 @@
 import { Injectable, type OnModuleDestroy } from '@nestjs/common';
-import { CatalogDataSource } from '../catalog-data-source.js';
-import { ShardDataSources } from '../shard-data-sources.js';
+import { CatalogDataSource } from '../catalog-data-source.ts';
+import { ShardDataSources } from '../shard-data-sources.ts';
 
 /**
  * Closes all `DataSource`s when the process shuts down. It goes in `onModuleDestroy`: work producers

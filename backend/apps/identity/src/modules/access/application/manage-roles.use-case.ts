@@ -7,11 +7,11 @@ import {
   type UpdateRoleRequest,
 } from '@contracts/identity';
 import { IdGenerator, TransactionManager } from '@platform/kernel';
-import { IdentityError } from '../../../shared/errors/identity.error.js';
-import { TenantAccessRepository } from '../ports/tenant-access.repository.js';
-import type { Role } from '../domain/role.js';
-import { AccessVersionPublisher } from './access-version-publisher.js';
-import { GrantCeiling } from './grant-ceiling.js';
+import { IdentityError } from '../../../shared/errors/identity.error.ts';
+import { TenantAccessRepository } from '../ports/tenant-access.repository.ts';
+import type { Role } from '../domain/role.ts';
+import { AccessVersionPublisher } from './access-version-publisher.ts';
+import { GrantCeiling } from './grant-ceiling.ts';
 
 /**
  * Tenant roles. System roles are not edited or deleted, and a role cannot grant a permission that

@@ -1,8 +1,8 @@
-import { EnvelopeBuilder } from '../../__tests__/utils/index.js';
-import { EnvelopeLimits } from '../envelope-limits.js';
-import { EnvelopeParser } from '../envelope-parser.js';
-import { EnvelopeValidator } from '../envelope-validator.js';
-import { MessagingErrorCode } from '../../errors/messaging-error-code.enum.js';
+import { EnvelopeBuilder } from '../../__tests__/utils/index.ts';
+import { EnvelopeLimits } from '../envelope-limits.ts';
+import { EnvelopeParser } from '../envelope-parser.ts';
+import { EnvelopeValidator } from '../envelope-validator.ts';
+import { MessagingErrorCode } from '../../errors/messaging-error-code.enum.ts';
 
 const oversizedData = 'x'.repeat(EnvelopeLimits.MAX_BYTES);
 

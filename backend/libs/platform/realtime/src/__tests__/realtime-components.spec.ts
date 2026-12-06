@@ -1,12 +1,12 @@
-import { BearerStreamAuthenticator } from '../auth/bearer-stream-authenticator.js';
-import { RealtimeAuthKind } from '../realtime-auth-kind.enum.js';
-import { RealtimeComponents } from '../realtime-components.js';
-import { realtimeConfigSchema } from '../realtime.config.js';
-import { RealtimeTransportKind } from '../realtime-transport-kind.enum.js';
-import { SocketIoTransport } from '../socket-io/socket-io-transport.js';
-import { SseTransport } from '../sse/sse-transport.js';
-import type { RealtimeConnections } from '../session/realtime-connections.js';
-import { RealtimeTestAuth } from './utils/index.js';
+import { BearerStreamAuthenticator } from '../auth/bearer-stream-authenticator.ts';
+import { RealtimeAuthKind } from '../realtime-auth-kind.enum.ts';
+import { RealtimeComponents } from '../realtime-components.ts';
+import { realtimeConfigSchema } from '../realtime.config.ts';
+import { RealtimeTransportKind } from '../realtime-transport-kind.enum.ts';
+import { SocketIoTransport } from '../socket-io/socket-io-transport.ts';
+import { SseTransport } from '../sse/sse-transport.ts';
+import type { RealtimeConnections } from '../session/realtime-connections.ts';
+import { RealtimeTestAuth } from './utils/index.ts';
 
 const endpoints = {
   ssePath: '/v1/notifications/stream',

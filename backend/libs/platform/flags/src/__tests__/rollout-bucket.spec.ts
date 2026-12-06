@@ -1,4 +1,4 @@
-import { RolloutBucket } from '../rollout-bucket.js';
+import { RolloutBucket } from '../rollout-bucket.ts';
 
 const USER = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f01';
 

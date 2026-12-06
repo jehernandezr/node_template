@@ -1,6 +1,6 @@
 import type { IdGenerator, RandomSource } from '@platform/kernel';
-import { InvalidTraceContextError } from '../errors/invalid-trace-context.error.js';
-import type { TraceparentFields } from './traceparent-fields.js';
+import { InvalidTraceContextError } from '../errors/invalid-trace-context.error.ts';
+import type { TraceparentFields } from './traceparent-fields.ts';
 
 /**
  * Relation between the platform `traceId` (UUIDv7, ADR 0003) and the

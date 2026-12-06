@@ -1,10 +1,10 @@
 import { Injectable } from '@nestjs/common';
-import { LockoutRules } from '../../../shared/constants/lockout.constants.js';
-import { AttemptCounters } from '../ports/attempt-counters.js';
-import type { FailureOutcome } from '../domain/failure-outcome.js';
-import { LockoutPolicy } from '../domain/lockout-policy.js';
-import { LockoutStore } from '../ports/lockout-store.js';
-import { LockoutKeys } from './lockout-keys.js';
+import { LockoutRules } from '../../../shared/constants/lockout.constants.ts';
+import { AttemptCounters } from '../ports/attempt-counters.ts';
+import type { FailureOutcome } from '../domain/failure-outcome.ts';
+import { LockoutPolicy } from '../domain/lockout-policy.ts';
+import { LockoutStore } from '../ports/lockout-store.ts';
+import { LockoutKeys } from './lockout-keys.ts';
 
 /**
  * Lockout for failed attempts of an account (or of an API key, which counts as one) from an IP: counts

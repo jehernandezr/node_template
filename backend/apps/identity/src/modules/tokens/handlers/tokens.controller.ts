@@ -1,8 +1,8 @@
 import { Endpoint, Exchange, Resource } from '@platform/http/nest';
 import type { HttpExchange } from '@platform/http';
 import { GetJwksRoute, type Jwks } from '@contracts/identity';
-import { IdentityResource } from '../../../shared/enums/identity-resource.enum.js';
-import { GetJwksUseCase } from '../application/get-jwks.use-case.js';
+import { IdentityResource } from '../../../shared/enums/identity-resource.enum.ts';
+import { GetJwksUseCase } from '../application/get-jwks.use-case.ts';
 
 /** HTTP route of the public signing keys. */
 @Resource(IdentityResource.Tokens)

@@ -1,14 +1,14 @@
-export { BigIntInputSaga } from './sample-sagas/bigint-input-saga.js';
-export { CyclicInputSaga } from './sample-sagas/cyclic-input-saga.js';
-export { ThrowingInputSaga } from './sample-sagas/throwing-input-saga.js';
-export { CompensationInputSaga } from './sample-sagas/compensation-input-saga.js';
-export { DateStateSaga } from './sample-sagas/date-state-saga.js';
-export { LookupSaga } from './sample-sagas/lookup-saga.js';
-export { PivotSaga } from './sample-sagas/pivot-saga.js';
-export { ProgressSaga } from './sample-sagas/progress-saga.js';
-export { ThreeStepSaga } from './sample-sagas/three-step-saga.js';
-export { ThrowingSaga } from './sample-sagas/throwing-saga.js';
-export { VolatileSaga } from './sample-sagas/volatile-saga.js';
+export { BigIntInputSaga } from './sample-sagas/bigint-input-saga.ts';
+export { CyclicInputSaga } from './sample-sagas/cyclic-input-saga.ts';
+export { ThrowingInputSaga } from './sample-sagas/throwing-input-saga.ts';
+export { CompensationInputSaga } from './sample-sagas/compensation-input-saga.ts';
+export { DateStateSaga } from './sample-sagas/date-state-saga.ts';
+export { LookupSaga } from './sample-sagas/lookup-saga.ts';
+export { PivotSaga } from './sample-sagas/pivot-saga.ts';
+export { ProgressSaga } from './sample-sagas/progress-saga.ts';
+export { ThreeStepSaga } from './sample-sagas/three-step-saga.ts';
+export { ThrowingSaga } from './sample-sagas/throwing-saga.ts';
+export { VolatileSaga } from './sample-sagas/volatile-saga.ts';
 export {
   SEND,
   STEP_A,
@@ -16,5 +16,5 @@ export {
   STEP_C,
   LOOKUP,
   LOOSE_A,
-} from './sample-sagas/sample-calls.js';
-export type { SampleState } from './sample-sagas/sample-state.js';
+} from './sample-sagas/sample-calls.ts';
+export type { SampleState } from './sample-sagas/sample-state.ts';

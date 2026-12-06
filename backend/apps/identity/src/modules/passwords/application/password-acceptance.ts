@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { IdentityErrorCode } from '@contracts/identity';
-import { IdentityError } from '../../../shared/errors/identity.error.js';
-import { BreachedPasswordList } from '../ports/breached-password-list.js';
-import { PasswordPolicy } from '../domain/password-policy.js';
+import { IdentityError } from '../../../shared/errors/identity.error.ts';
+import { BreachedPasswordList } from '../ports/breached-password-list.ts';
+import { PasswordPolicy } from '../domain/password-policy.ts';
 
 /** Checks a new password against the policy and the breached list. */
 @Injectable()

@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import type { SessionAccess } from '@contracts/identity';
 import type { UserActor } from '@platform/auth';
-import { SessionsFacade } from '../../sessions/index.js';
-import { AccessResolver } from './access-resolver.js';
+import { SessionsFacade } from '../../sessions/index.ts';
+import { AccessResolver } from './access-resolver.ts';
 
 /** The access of the current session, to fill the front-end session. */
 @Injectable()

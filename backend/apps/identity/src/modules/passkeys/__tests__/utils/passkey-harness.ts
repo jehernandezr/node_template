@@ -15,23 +15,23 @@ import {
   InMemoryEphemeralStore,
   type SoftwareAuthenticator,
   StaticAppConfig,
-} from '../../../../__tests__/utils/index.js';
-import { IdentitySettings } from '../../../../identity.settings.js';
-import { SecretGenerator } from '../../../../shared/security/secret-generator.js';
-import type { PendingPurpose } from '../../../../shared/enums/pending-purpose.enum.js';
-import { DeploymentRegion } from '../../../../shared/sign-in/deployment-region.js';
-import { InMemoryDevicesFacade } from '../../../devices/__tests__/utils/index.js';
-import { InMemoryMfaFacade } from '../../../mfa/__tests__/utils/index.js';
-import { InMemorySessionsFacade } from '../../../sessions/__tests__/utils/index.js';
-import { InMemoryUsersFacade } from '../../../users/__tests__/utils/index.js';
-import { PasskeyAuthenticationUseCase } from '../../application/passkey-authentication.use-case.js';
-import { PasskeyCeremony } from '../../application/passkey-ceremony.js';
-import { EphemeralWebAuthnChallengeStore } from '../../adapters/ephemeral-webauthn-challenge-store.js';
-import { SimpleWebAuthnVerifier } from '../../adapters/simple-webauthn-verifier.js';
+} from '../../../../__tests__/utils/index.ts';
+import { IdentitySettings } from '../../../../identity.settings.ts';
+import { SecretGenerator } from '../../../../shared/security/secret-generator.ts';
+import type { PendingPurpose } from '../../../../shared/enums/pending-purpose.enum.ts';
+import { DeploymentRegion } from '../../../../shared/sign-in/deployment-region.ts';
+import { InMemoryDevicesFacade } from '../../../devices/__tests__/utils/index.ts';
+import { InMemoryMfaFacade } from '../../../mfa/__tests__/utils/index.ts';
+import { InMemorySessionsFacade } from '../../../sessions/__tests__/utils/index.ts';
+import { InMemoryUsersFacade } from '../../../users/__tests__/utils/index.ts';
+import { PasskeyAuthenticationUseCase } from '../../application/passkey-authentication.use-case.ts';
+import { PasskeyCeremony } from '../../application/passkey-ceremony.ts';
+import { EphemeralWebAuthnChallengeStore } from '../../adapters/ephemeral-webauthn-challenge-store.ts';
+import { SimpleWebAuthnVerifier } from '../../adapters/simple-webauthn-verifier.ts';
 import {
   InMemoryPasskeyDirectory,
   InMemoryPasskeyRepository,
-} from './in-memory-passkey-store.js';
+} from './in-memory-passkey-store.ts';
 
 export const ANA = {
   userId: '01941f29-7c00-7000-8000-000000000021',

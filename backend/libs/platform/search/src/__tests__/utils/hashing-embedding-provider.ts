@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
-import { EmbeddingProvider } from '../../embedding-provider.js';
-import { SearchSchema } from '../../search-schema.js';
+import { EmbeddingProvider } from '../../embedding-provider.ts';
+import { SearchSchema } from '../../search-schema.ts';
 
 /**
  * Deterministic embeddings without a model: each word adds ±1 to a component chosen by its hash and the

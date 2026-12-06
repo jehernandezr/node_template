@@ -1,5 +1,5 @@
 import { Compensation, defineCall } from '@contracts/platform';
-import { BillingErrorCode, BillingCall } from '../enums/identifiers.enum.js';
+import { BillingErrorCode, BillingCall } from '../enums/identifiers.enum.ts';
 import {
   BillingAccountClosedSchema,
   BillingAccountResultSchema,
@@ -14,7 +14,7 @@ import {
   MarkInvoicePaidInputSchema,
   OpenBillingAccountInputSchema,
   QuotaCheckSchema,
-} from '../schemas/billing.schema.js';
+} from '../schemas/billing.schema.ts';
 
 /**
  * Opens the billing account of a new tenant. Its reversal is closing the

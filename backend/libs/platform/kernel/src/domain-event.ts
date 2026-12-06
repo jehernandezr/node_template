@@ -1,4 +1,4 @@
-import type { Id } from './ids/id.js';
+import type { Id } from './ids/id.ts';
 
 /** Fact that happened in the domain, emitted by an aggregate. */
 export interface DomainEvent<TType extends string = string> {

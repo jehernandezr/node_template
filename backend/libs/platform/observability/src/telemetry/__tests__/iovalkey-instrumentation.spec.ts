@@ -3,8 +3,8 @@ import {
   SimpleSpanProcessor,
   TracerProvider,
 } from '@opentelemetry/sdk-trace';
-import { IovalkeyInstrumentation } from '../iovalkey-instrumentation.js';
-import { FakeValkey } from './utils/fake-valkey.js';
+import { IovalkeyInstrumentation } from '../iovalkey-instrumentation.ts';
+import { FakeValkey } from './utils/fake-valkey.ts';
 
 describe('IovalkeyInstrumentation', () => {
   it('hooks the iovalkey module and traces each command by name only', async () => {

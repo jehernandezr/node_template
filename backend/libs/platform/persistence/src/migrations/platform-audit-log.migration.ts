@@ -1,5 +1,5 @@
 import type { MigrationInterface, QueryRunner } from 'typeorm';
-import { PlatformSchemaSql } from './platform-schema-sql.js';
+import { PlatformSchemaSql } from './platform-schema-sql.ts';
 
 /** `audit_log` of each shard: partitioned by month, inserts only. See `PlatformSchemaSql`. */
 export class PlatformAuditLog1794600000002 implements MigrationInterface {

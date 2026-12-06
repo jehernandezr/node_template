@@ -7,8 +7,8 @@ import {
   type TypeOrmTransactionManager,
 } from '@platform/persistence';
 import type { EntityManager } from 'typeorm';
-import { PlatformEntityManagers } from '../../database/platform-entity-managers.js';
-import type { ShardBinding } from '../../database/shard-binding.js';
+import { PlatformEntityManagers } from '../../database/platform-entity-managers.ts';
+import type { ShardBinding } from '../../database/shard-binding.ts';
 
 /**
  * `PlatformEntityManagers` pinned to a shard: each call runs with that shard as the fixed shard, without a tenant or

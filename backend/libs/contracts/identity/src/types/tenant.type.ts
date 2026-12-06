@@ -1,5 +1,5 @@
 import type { Page } from '@contracts/platform';
-import type { TenantKind, TenantLifecycle } from '../enums/tenant.enum.js';
+import type { TenantKind, TenantLifecycle } from '../enums/tenant.enum.ts';
 
 /**
  * Tenant visible to its members. `status` is the tenant lifecycle and

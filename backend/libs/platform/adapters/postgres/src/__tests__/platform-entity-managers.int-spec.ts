@@ -8,8 +8,8 @@ import {
 import { ShardedTestDatabase } from '@platform/persistence/test-utils';
 import { ShardingErrorCode } from '@platform/sharding';
 import type { EntityManager } from 'typeorm';
-import { OutboxEntity } from '../entities/outbox.entity.js';
-import { PlatformTestDatabase } from './utils/index.js';
+import { OutboxEntity } from '../entities/outbox.entity.ts';
+import { PlatformTestDatabase } from './utils/index.ts';
 
 jest.setTimeout(180_000);
 

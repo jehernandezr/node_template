@@ -1,5 +1,5 @@
 import { pathToFileURL } from 'node:url';
-import { ModuleLoader } from './module-loader.js';
+import { ModuleLoader } from './module-loader.ts';
 
 /** `ModuleLoader` with Node dynamic imports. */
 export class NodeModuleLoader extends ModuleLoader {

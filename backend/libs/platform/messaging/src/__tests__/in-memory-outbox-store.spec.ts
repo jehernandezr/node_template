@@ -1,8 +1,8 @@
 import { FixedClock } from '@platform/kernel/test-utils';
-import { InMemoryOutboxStore } from './utils/in-memory-outbox-store.js';
-import { type OutboxLease, OutboxStatus } from '../outbox/outbox.js';
-import { EnvelopeBuilder } from './utils/envelope-builder.js';
-import { runOutboxStoreContract } from './utils/run-outbox-store-contract.js';
+import { InMemoryOutboxStore } from './utils/in-memory-outbox-store.ts';
+import { type OutboxLease, OutboxStatus } from '../outbox/outbox.ts';
+import { EnvelopeBuilder } from './utils/envelope-builder.ts';
+import { runOutboxStoreContract } from './utils/run-outbox-store-contract.ts';
 
 describe('InMemoryOutboxStore', () => {
   const t0 = new Date('2026-01-01T00:00:00.000Z');

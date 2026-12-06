@@ -11,17 +11,17 @@ import {
   CanonicalJson,
 } from '@platform/primitives';
 import { z } from 'zod';
-import { InternalApiReason } from '../../contract/internal-api-reason.enum.js';
-import { CallMetadata } from '../../contract/call-metadata.js';
-import { InternalApiErrorCode } from '../../errors/internal-api-error-code.enum.js';
-import type { CallMeta } from '../../transport/call-meta.js';
-import type { CallHandler } from '../call-handler.js';
-import { CallRoute } from '../call-route.js';
-import { ContextCapturingHandler } from './utils/context-capturing-handler.js';
-import { ScriptedHandler } from './utils/scripted-handler.js';
-import { RecordingProcessedCallStore } from './utils/recording-processed-call-store.js';
-import { RenewalSignalingStore } from './utils/renewal-signaling-store.js';
-import { ServerHarness } from './utils/server-harness.js';
+import { InternalApiReason } from '../../contract/internal-api-reason.enum.ts';
+import { CallMetadata } from '../../contract/call-metadata.ts';
+import { InternalApiErrorCode } from '../../errors/internal-api-error-code.enum.ts';
+import type { CallMeta } from '../../transport/call-meta.ts';
+import type { CallHandler } from '../call-handler.ts';
+import { CallRoute } from '../call-route.ts';
+import { ContextCapturingHandler } from './utils/context-capturing-handler.ts';
+import { ScriptedHandler } from './utils/scripted-handler.ts';
+import { RecordingProcessedCallStore } from './utils/recording-processed-call-store.ts';
+import { RenewalSignalingStore } from './utils/renewal-signaling-store.ts';
+import { ServerHarness } from './utils/server-harness.ts';
 
 const Reserve = defineCall({
   id: 'stock.reserve.v1',

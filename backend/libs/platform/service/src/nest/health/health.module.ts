@@ -1,10 +1,10 @@
 import { Module } from '@nestjs/common';
 import { CatalogDataSource, ShardDataSources } from '@platform/persistence';
 import { DirectoryShardLister } from '@platform/adapters-postgres';
-import { CatalogHealthCheck } from './catalog-health-check.js';
-import { HealthEndpoints } from './health-endpoints.controller.js';
-import { HealthRegistrar } from './health-registrar.js';
-import { ShardsHealthCheck } from './shards-health-check.js';
+import { CatalogHealthCheck } from './catalog-health-check.ts';
+import { HealthEndpoints } from './health-endpoints.controller.ts';
+import { HealthRegistrar } from './health-registrar.ts';
+import { ShardsHealthCheck } from './shards-health-check.ts';
 
 /**
  * Service health. `HealthRegistry` comes from `ObservabilityModule`; `CatalogDataSource` and

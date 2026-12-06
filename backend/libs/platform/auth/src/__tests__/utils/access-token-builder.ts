@@ -1,9 +1,9 @@
 import type { AccessTokenClaims } from '@contracts/identity';
 import { AuthMethodReference, TokenAudience } from '@contracts/identity';
-import { AccessTokenFormat } from '../../jwt/access-token-format.js';
-import { JwtAlgorithm } from '../../jwt/jwt-algorithm.enum.js';
-import { JwtCodec } from '../../jwt/jwt-codec.js';
-import type { TestKeyPair } from './test-key-pair.js';
+import { AccessTokenFormat } from '../../jwt/access-token-format.ts';
+import { JwtAlgorithm } from '../../jwt/jwt-algorithm.enum.ts';
+import { JwtCodec } from '../../jwt/jwt-codec.ts';
+import type { TestKeyPair } from './test-key-pair.ts';
 
 /**
  * Builds signed access tokens for the tests. The defaults form a

@@ -6,23 +6,23 @@ import {
   RevokedSessionRegistry,
   type Epoch,
 } from '@platform/auth';
-import { AsyncBatches } from './utils/async-batches.js';
+import { AsyncBatches } from './utils/async-batches.ts';
 import { runAuthStateContract } from '@platform/auth/test-utils';
 import { BloomFilter, InMemoryAsyncBloomFilter } from '@platform/bloom';
 import { SystemClock } from '@platform/kernel';
 import { ContainerRuntime, FixedClock } from '@platform/kernel/test-utils';
-import { AuthValkeyUsers } from './utils/auth-valkey-users.js';
-import { UserConnectionOpener } from './utils/user-connection-opener.js';
+import { AuthValkeyUsers } from './utils/auth-valkey-users.ts';
+import { UserConnectionOpener } from './utils/user-connection-opener.ts';
 import {
   ConnectionCutRunner,
   PollUntil,
   ValkeyExecutors,
   ValkeyTestServer,
-} from '../../__tests__/utils/index.js';
-import { ValkeyAuthRevocationFeed } from '../valkey-auth-revocation-feed.js';
-import { ValkeyAuthStateReader } from '../valkey-auth-state-reader.js';
-import { ValkeyAuthStateWriter } from '../valkey-auth-state-writer.js';
-import { ValkeySubscriberSource } from '../../valkey-subscriber-source.js';
+} from '../../__tests__/utils/index.ts';
+import { ValkeyAuthRevocationFeed } from '../valkey-auth-revocation-feed.ts';
+import { ValkeyAuthStateReader } from '../valkey-auth-state-reader.ts';
+import { ValkeyAuthStateWriter } from '../valkey-auth-state-writer.ts';
+import { ValkeySubscriberSource } from '../../valkey-subscriber-source.ts';
 
 jest.setTimeout(60_000);
 

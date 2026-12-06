@@ -1,7 +1,7 @@
-import { EnvelopeBuilder } from '../../__tests__/utils/index.js';
-import { TenantGate } from '../tenant-gate.js';
-import type { TenantVerifier } from '../tenant-verifier.js';
-import { RecordingTenantVerifier } from './utils/index.js';
+import { EnvelopeBuilder } from '../../__tests__/utils/index.ts';
+import { TenantGate } from '../tenant-gate.ts';
+import type { TenantVerifier } from '../tenant-verifier.ts';
+import { RecordingTenantVerifier } from './utils/index.ts';
 
 const TENANT_A = 'tenant-a';
 const TENANT_B = 'tenant-b';

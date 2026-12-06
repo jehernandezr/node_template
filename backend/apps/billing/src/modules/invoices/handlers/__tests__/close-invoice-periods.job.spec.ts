@@ -4,11 +4,11 @@ import {
   PaymentStatus,
   type ChargeRequest,
   type PaymentResult,
-} from '../../../payments/index.js';
+} from '../../../payments/index.ts';
 import {
   InvoicesHarness,
   ScriptedPayments,
-} from '../../__tests__/utils/index.js';
+} from '../../__tests__/utils/index.ts';
 
 const BROKEN = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9d01';
 const HEALTHY = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9d02';

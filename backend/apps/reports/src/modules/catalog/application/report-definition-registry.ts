@@ -1,5 +1,5 @@
 import type { ReportType } from '@contracts/reports';
-import type { ReportDefinition } from './report-definition.js';
+import type { ReportDefinition } from './report-definition.ts';
 
 /** The report types the service offers. */
 export abstract class ReportDefinitionRegistry {

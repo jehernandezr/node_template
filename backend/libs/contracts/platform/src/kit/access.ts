@@ -1,5 +1,5 @@
-import { AccessKind } from '../enums/access-kind.enum.js';
-import type { AccessRequirement } from '../types/access-requirement.type.js';
+import { AccessKind } from '../enums/access-kind.enum.ts';
+import type { AccessRequirement } from '../types/access-requirement.type.ts';
 
 /** Options of an authenticated route. */
 export interface AuthenticatedAccessOptions {

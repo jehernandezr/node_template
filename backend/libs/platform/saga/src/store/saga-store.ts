@@ -1,8 +1,8 @@
-import type { SagaInstance } from '../model/saga-instance.js';
-import type { StepLogEntry } from '../model/step-log-entry.js';
-import type { DispatchWrite } from './dispatch-write.js';
-import type { FencedWrite } from './fenced-write.js';
-import type { SagaPurge } from './saga-purge.js';
+import type { SagaInstance } from '../model/saga-instance.ts';
+import type { StepLogEntry } from '../model/step-log-entry.ts';
+import type { DispatchWrite } from './dispatch-write.ts';
+import type { FencedWrite } from './fenced-write.ts';
+import type { SagaPurge } from './saga-purge.ts';
 
 /**
  * Port that persists the saga instances and their step journal. Every

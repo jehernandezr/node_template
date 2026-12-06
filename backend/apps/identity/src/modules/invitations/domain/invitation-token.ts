@@ -1,7 +1,7 @@
 import {
   encodeOpaqueToken,
   parseOpaqueToken,
-} from '../../../shared/utils/opaque-token.js';
+} from '../../../shared/utils/opaque-token.ts';
 
 /** Token `iv1_<tenant>_<secret>`: the route leads to the tenant's shard without querying the catalog. */
 export class InvitationToken {

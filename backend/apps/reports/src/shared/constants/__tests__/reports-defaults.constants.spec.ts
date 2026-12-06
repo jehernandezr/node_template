@@ -1,7 +1,7 @@
 import { ReportsQueue } from '@contracts/reports';
 import { topologyFromContracts } from '@platform/messaging';
-import { reportsService } from '../../../reports.service.js';
-import { ReportsDefaults } from '../reports-defaults.constants.js';
+import { reportsService } from '../../../reports.service.ts';
+import { ReportsDefaults } from '../reports-defaults.constants.ts';
 
 describe('ReportsDefaults', () => {
   it('gives a run longer than the gap between two attempts of its command before failing it', () => {

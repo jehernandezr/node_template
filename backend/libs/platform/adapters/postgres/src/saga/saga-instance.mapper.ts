@@ -3,7 +3,7 @@ import {
   type SagaStatus,
   type StepDirection,
 } from '@platform/saga';
-import { SagaInstanceEntity } from './saga-instance.entity.js';
+import { SagaInstanceEntity } from './saga-instance.entity.ts';
 
 /** Converts between the saga instance and its row, with `tenantId` as the tenant that owns the shard. */
 export class SagaInstanceMapper {

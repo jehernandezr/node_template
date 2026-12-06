@@ -6,8 +6,8 @@ import {
   TenantContext,
   Tracing,
 } from '@platform/observability';
-import { TenantFanOut } from '../tenant-fan-out.js';
-import { RecordingLogger } from './utils/recording-logger.js';
+import { TenantFanOut } from '../tenant-fan-out.ts';
+import { RecordingLogger } from './utils/recording-logger.ts';
 
 const TENANT_A = '0193f1c2-0000-7000-8000-0000000000a1';
 const TENANT_B = '0193f1c2-0000-7000-8000-0000000000b2';

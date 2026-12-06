@@ -1,5 +1,5 @@
-import type { ApiKeyPrincipal } from '../../api-keys/api-key-principal.js';
-import { ApiKeyResolver } from '../../api-keys/api-key-resolver.js';
+import type { ApiKeyPrincipal } from '../../api-keys/api-key-principal.ts';
+import { ApiKeyResolver } from '../../api-keys/api-key-resolver.ts';
 
 /** Test API key resolver: returns the principal set per prefix and hash, and counts the calls. */
 export class FakeApiKeyResolver extends ApiKeyResolver {

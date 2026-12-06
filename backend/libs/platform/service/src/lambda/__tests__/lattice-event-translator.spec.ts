@@ -1,7 +1,7 @@
 import { InternalHeader } from '@platform/internal-api';
-import { LatticeEventBuilder } from '../../__tests__/utils/lattice-event.builder.js';
-import { ApiGatewayEventBuilder } from '../../__tests__/utils/api-gateway-event.builder.js';
-import { LatticeEventTranslator } from '../lattice-event-translator.js';
+import { LatticeEventBuilder } from '../../__tests__/utils/lattice-event.builder.ts';
+import { ApiGatewayEventBuilder } from '../../__tests__/utils/api-gateway-event.builder.ts';
+import { LatticeEventTranslator } from '../lattice-event-translator.ts';
 
 const CALL = 'identity.access.check.v1';
 

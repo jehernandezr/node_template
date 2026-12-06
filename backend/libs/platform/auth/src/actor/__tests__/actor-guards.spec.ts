@@ -5,8 +5,8 @@ import type {
   ServiceAccountActor,
   SystemActor,
   UserActor,
-} from '../actor.js';
-import { ActorGuards } from '../actor-guards.js';
+} from '../actor.ts';
+import { ActorGuards } from '../actor-guards.ts';
 
 /** `jti` of the test access token. */
 const JTI = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f05';

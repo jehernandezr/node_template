@@ -1,5 +1,5 @@
 import type { UserRef } from '@contracts/platform';
-import type { Session } from '../domain/session.js';
+import type { Session } from '../domain/session.ts';
 
 /** Sessions of a user, in the user shard, which `forUser` names. */
 export abstract class SessionRepository {

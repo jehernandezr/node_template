@@ -1,6 +1,6 @@
 import { FailureKind, PlatformError } from '@platform/kernel';
-import { DuplicateHealthCheckError } from '../duplicate-health-check.error.js';
-import { ObservabilityErrorCode } from '../observability-error-code.enum.js';
+import { DuplicateHealthCheckError } from '../duplicate-health-check.error.ts';
+import { ObservabilityErrorCode } from '../observability-error-code.enum.ts';
 
 describe('DuplicateHealthCheckError', () => {
   it('carries the duplicate health check code and protocol failure kind', () => {

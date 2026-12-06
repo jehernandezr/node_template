@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { TenantDirectory } from '../ports/tenant-directory.js';
+import { TenantDirectory } from '../ports/tenant-directory.ts';
 
 /**
  * Points the catalog's slug index to the new region of a moved tenant. The tenant's row already arrives with

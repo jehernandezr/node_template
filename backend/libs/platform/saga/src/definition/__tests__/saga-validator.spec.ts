@@ -9,11 +9,11 @@ import {
   CallResolver,
 } from '@platform/internal-api';
 import { z } from 'zod';
-import { SagaDefinition } from '../saga-definition.js';
-import type { CompiledSaga } from '../compiled-saga.js';
-import type { SagaFlow } from '../saga-flow.js';
-import { SagaDefinitionIssueCode } from '../saga-definition-issue-code.enum.js';
-import { SagaValidator } from '../saga-validator.js';
+import { SagaDefinition } from '../saga-definition.ts';
+import type { CompiledSaga } from '../compiled-saga.ts';
+import type { SagaFlow } from '../saga-flow.ts';
+import { SagaDefinitionIssueCode } from '../saga-definition-issue-code.enum.ts';
+import { SagaValidator } from '../saga-validator.ts';
 
 const REGISTRY_COLLABORATORS = {
   resolver: new CallResolver(),

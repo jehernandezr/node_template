@@ -1,13 +1,13 @@
 import { timingSafeEqual } from 'node:crypto';
 import type { Clock } from '@platform/kernel';
 import type { LoggerPort } from '@platform/observability';
-import { InternalApiError } from '../errors/internal-api-error.js';
-import { InternalApiErrorCode } from '../errors/internal-api-error-code.enum.js';
-import { InternalHeader } from '../transport/internal-header.enum.js';
-import { HmacSignatureCalculator } from './hmac-signature-calculator.js';
-import type { InternalCaller } from './internal-caller.js';
-import { InternalCallAuthenticator } from './internal-call-authenticator.js';
-import type { SignableRequest } from './signable-request.js';
+import { InternalApiError } from '../errors/internal-api-error.ts';
+import { InternalApiErrorCode } from '../errors/internal-api-error-code.enum.ts';
+import { InternalHeader } from '../transport/internal-header.enum.ts';
+import { HmacSignatureCalculator } from './hmac-signature-calculator.ts';
+import type { InternalCaller } from './internal-caller.ts';
+import { InternalCallAuthenticator } from './internal-call-authenticator.ts';
+import type { SignableRequest } from './signable-request.ts';
 
 /**
  * Authenticates incoming calls signed with `HmacSigner`. The

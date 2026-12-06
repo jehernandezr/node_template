@@ -1,6 +1,6 @@
 import { FailureKind } from '@platform/kernel';
-import { CacheError } from './cache-error.js';
-import { CacheErrorCode } from './cache-error-code.enum.js';
+import { CacheError } from './cache-error.ts';
+import { CacheErrorCode } from './cache-error-code.enum.ts';
 
 /** The serialized value exceeds the allowed size and is not stored. */
 export class CacheValueTooLargeError extends CacheError {

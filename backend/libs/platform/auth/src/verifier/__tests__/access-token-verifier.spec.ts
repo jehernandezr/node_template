@@ -7,13 +7,13 @@ import {
 } from '@contracts/identity';
 import { PlatformErrorCode } from '@contracts/platform';
 import { ActorType } from '@platform/observability';
-import type { AccessGrant } from '../../access/access-grant.js';
-import { AuthErrorCode } from '../../errors/auth-error-code.enum.js';
-import { AccessTokenBuilder } from '../../__tests__/utils/access-token-builder.js';
-import { TestKeyPair } from '../../__tests__/utils/test-key-pair.js';
-import { JwksKeySource } from '../../jwks/jwks-key-source.js';
-import { AccessTokenFormat } from '../../jwt/access-token-format.js';
-import { VerifierHarness } from './utils/verifier-harness.js';
+import type { AccessGrant } from '../../access/access-grant.ts';
+import { AuthErrorCode } from '../../errors/auth-error-code.enum.ts';
+import { AccessTokenBuilder } from '../../__tests__/utils/access-token-builder.ts';
+import { TestKeyPair } from '../../__tests__/utils/test-key-pair.ts';
+import { JwksKeySource } from '../../jwks/jwks-key-source.ts';
+import { AccessTokenFormat } from '../../jwt/access-token-format.ts';
+import { VerifierHarness } from './utils/verifier-harness.ts';
 
 const USER_ID = VerifierHarness.USER_ID;
 const TENANT_ID = VerifierHarness.TENANT_ID;

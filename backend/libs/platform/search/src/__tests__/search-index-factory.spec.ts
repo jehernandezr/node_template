@@ -2,13 +2,13 @@ import {
   PersistenceErrorCode,
   type RepositoryKit,
 } from '@platform/persistence';
-import { EmbeddingProvider } from '../embedding-provider.js';
-import { PostgresHybridSearch } from '../postgres/postgres-hybrid-search.js';
-import { PostgresTextSearch } from '../postgres/postgres-text-search.js';
-import { SearchIndexFactory } from '../search-index-factory.js';
-import { SearchLanguage } from '../search-language.enum.js';
-import { SearchMode } from '../search-mode.enum.js';
-import { HashingEmbeddingProvider } from './utils/index.js';
+import { EmbeddingProvider } from '../embedding-provider.ts';
+import { PostgresHybridSearch } from '../postgres/postgres-hybrid-search.ts';
+import { PostgresTextSearch } from '../postgres/postgres-text-search.ts';
+import { SearchIndexFactory } from '../search-index-factory.ts';
+import { SearchLanguage } from '../search-language.enum.ts';
+import { SearchMode } from '../search-mode.enum.ts';
+import { HashingEmbeddingProvider } from './utils/index.ts';
 
 /** An embedding provider whose vectors are shorter than the stored ones. */
 class ShortEmbeddingProvider extends EmbeddingProvider {

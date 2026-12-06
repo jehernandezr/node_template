@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { envNumber, serviceConfigSchema } from '@platform/config';
 import { internalHttpConfigSchema } from '@platform/service';
-import { TasksDefaults } from './shared/constants/tasks-defaults.constants.js';
+import { TasksDefaults } from './shared/constants/tasks-defaults.constants.ts';
 
 /** tasks configuration. The libraries read their own (database, Valkey, auth, search) by their section. */
 export const tasksConfigSchema = serviceConfigSchema.extend({

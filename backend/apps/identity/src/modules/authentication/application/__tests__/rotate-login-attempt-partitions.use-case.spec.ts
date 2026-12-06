@@ -3,8 +3,8 @@ import { FixedClock } from '@platform/kernel/test-utils';
 import {
   LoginAttemptRetention,
   type LoginAttemptRetentionReport,
-} from '../../ports/login-attempt-retention.js';
-import { RotateLoginAttemptPartitionsUseCase } from '../rotate-login-attempt-partitions.use-case.js';
+} from '../../ports/login-attempt-retention.ts';
+import { RotateLoginAttemptPartitionsUseCase } from '../rotate-login-attempt-partitions.use-case.ts';
 
 class FixedRetention extends LoginAttemptRetention {
   readonly calls: Date[] = [];

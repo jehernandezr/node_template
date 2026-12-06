@@ -5,8 +5,8 @@ import {
   BackfillProgress,
   type Backfill,
   type BackfillSource,
-} from '../ports/backfill-progress.js';
-import { ProjectionBackfillEntity } from './entities/projection-backfill.entity.js';
+} from '../ports/backfill-progress.ts';
+import { ProjectionBackfillEntity } from './entities/projection-backfill.entity.ts';
 
 /** `BackfillProgress` over `proj_backfills` in the tenant's shard, one row per source. */
 @Injectable()

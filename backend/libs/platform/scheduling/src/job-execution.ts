@@ -14,12 +14,12 @@ import {
   type MetricsPort,
 } from '@platform/observability';
 import { Deadline, TimerScheduler } from '@platform/primitives';
-import { JobLeaseLostError } from './errors/job-lease-lost.error.js';
+import { JobLeaseLostError } from './errors/job-lease-lost.error.ts';
 import {
   JobRunResult,
   SchedulingMetric,
   SchedulingMetricAttribute,
-} from './scheduling-metric.enum.js';
+} from './scheduling-metric.enum.ts';
 
 /** Signals that end a run from outside: the runner aborts the job first and stops waiting for it later. */
 export interface JobExecutionSignals {

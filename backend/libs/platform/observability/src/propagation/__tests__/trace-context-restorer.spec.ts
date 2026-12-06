@@ -1,8 +1,8 @@
 import { context, ROOT_CONTEXT, trace, TraceFlags } from '@opentelemetry/api';
 import { StackContextManager } from '@opentelemetry/sdk-trace';
-import { Redactor } from '../../redaction/redactor.js';
-import { Tracing } from '../../tracing/tracing.js';
-import { TraceContextRestorer } from '../trace-context-restorer.js';
+import { Redactor } from '../../redaction/redactor.ts';
+import { Tracing } from '../../tracing/tracing.ts';
+import { TraceContextRestorer } from '../trace-context-restorer.ts';
 
 const EXTERNAL_TRACE = '4bf92f3577b34da6a3ce929d0e0e4736';
 const EXTERNAL_SPAN = '00f067aa0ba902b7';

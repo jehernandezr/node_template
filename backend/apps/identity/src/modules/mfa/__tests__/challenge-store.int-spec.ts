@@ -6,8 +6,8 @@ import {
   ShardedUsers,
   TestIds,
   TotpCodes,
-} from '../../../__tests__/utils/index.js';
-import { ChallengeStore } from '../ports/challenge-store.js';
+} from '../../../__tests__/utils/index.ts';
+import { ChallengeStore } from '../ports/challenge-store.ts';
 
 const runtime = new ContainerRuntime(process.env);
 

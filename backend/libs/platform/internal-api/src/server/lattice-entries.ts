@@ -1,5 +1,5 @@
 import type { IncomingHttpHeaders } from 'node:http';
-import { InternalHeader } from '../transport/internal-header.enum.js';
+import { InternalHeader } from '../transport/internal-header.enum.ts';
 
 /** The part of an incoming request that `LatticeEntries` reads: its headers, which it may change. */
 interface EnteringRequest {

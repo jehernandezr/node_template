@@ -1,6 +1,6 @@
-import { DomainError } from '../domain-error.js';
-import { InvalidIdError } from '../invalid-id.error.js';
-import { KernelErrorCode } from '../kernel-error-code.enum.js';
+import { DomainError } from '../domain-error.ts';
+import { InvalidIdError } from '../invalid-id.error.ts';
+import { KernelErrorCode } from '../kernel-error-code.enum.ts';
 
 describe('InvalidIdError', () => {
   it('is a domain error that does not leak the received value', () => {

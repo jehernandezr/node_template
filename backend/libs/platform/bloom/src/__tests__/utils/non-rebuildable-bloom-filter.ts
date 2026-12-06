@@ -1,5 +1,5 @@
-import { AsyncBloomFilter } from '../../async-bloom-filter.js';
-import { BloomFilter } from '../../bloom-filter.js';
+import { AsyncBloomFilter } from '../../async-bloom-filter.ts';
+import { BloomFilter } from '../../bloom-filter.ts';
 
 /** Async filter without `rebuild`: it cannot be rebuilt. */
 export class NonRebuildableBloomFilter extends AsyncBloomFilter {

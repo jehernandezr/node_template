@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import type { Permission } from '@contracts/identity';
 import { ActorGuards, type Actor } from '@platform/auth';
-import { AccessResolver } from './access-resolver.js';
+import { AccessResolver } from './access-resolver.ts';
 
 /** The permissions the editor has, so they cannot grant more than their own. */
 @Injectable()

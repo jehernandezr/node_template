@@ -1,11 +1,11 @@
 import { Compensation, defineCall } from '@contracts/platform';
-import { IdentityErrorCode, IdentityCall } from '../enums/identifiers.enum.js';
+import { IdentityErrorCode, IdentityCall } from '../enums/identifiers.enum.ts';
 import {
   GetUserAccessInputSchema,
   RevokedSessionsSchema,
   RevokeUserSessionsInputSchema,
   UserAccessSchema,
-} from '../schemas/session.schema.js';
+} from '../schemas/session.schema.ts';
 
 /** Revokes all of a user's sessions. Used by backoffice and the security sagas. */
 export const RevokeUserSessionsCall = defineCall({

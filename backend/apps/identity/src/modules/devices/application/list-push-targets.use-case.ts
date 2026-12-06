@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { IdentityLimits, type PushTargets } from '@contracts/identity';
 import { Clock } from '@platform/kernel';
-import type { UserRef } from '../../../shared/types/user-ref.type.js';
-import { DeviceRepository } from '../ports/device.repository.js';
+import type { UserRef } from '../../../shared/types/user-ref.type.ts';
+import { DeviceRepository } from '../ports/device.repository.ts';
 
 /**
  * Devices a push can be sent to: current, trusted and with a token. An untrusted device

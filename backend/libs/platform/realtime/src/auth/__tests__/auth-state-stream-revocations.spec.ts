@@ -1,6 +1,6 @@
 import { InMemoryAuthState } from '@platform/auth/test-utils';
-import { RealtimeTestAuth } from '../../__tests__/utils/index.js';
-import { AuthStateStreamRevocations } from '../auth-state-stream-revocations.js';
+import { RealtimeTestAuth } from '../../__tests__/utils/index.ts';
+import { AuthStateStreamRevocations } from '../auth-state-stream-revocations.ts';
 
 const principal = {
   userId: RealtimeTestAuth.USER_ID,

@@ -1,11 +1,11 @@
 import type { Clock, RandomSource } from '@platform/kernel';
 import type { Tracing, TraceContextRestorer } from '@platform/observability';
 import type { FailureClassifier } from '@platform/primitives';
-import type { MessageEnvelope } from '../envelope/message-envelope.js';
-import type { Topology } from '../topology/topology.js';
-import type { PermanenceCheck } from './delivery-classifier.js';
-import type { ProcessedMessageStore } from './processed-message-store.js';
-import type { TenantVerifier } from './tenant-verifier.js';
+import type { MessageEnvelope } from '../envelope/message-envelope.ts';
+import type { Topology } from '../topology/topology.ts';
+import type { PermanenceCheck } from './delivery-classifier.ts';
+import type { ProcessedMessageStore } from './processed-message-store.ts';
+import type { TenantVerifier } from './tenant-verifier.ts';
 
 /** Dependencies and rules of the dispatcher. */
 export interface MessageDispatcherOptions {

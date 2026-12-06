@@ -1,5 +1,5 @@
-import type { InstanceEndpoints } from '../../model/instance-endpoints.js';
-import { InstanceEndpointResolver } from '../../ports/instance-endpoint-resolver.js';
+import type { InstanceEndpoints } from '../../model/instance-endpoints.ts';
+import { InstanceEndpointResolver } from '../../ports/instance-endpoint-resolver.ts';
 
 /** Resolves any instance to a primary with its same name as host, without replicas. Records each query. */
 export class FakeInstanceEndpointResolver extends InstanceEndpointResolver {

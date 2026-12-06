@@ -1,4 +1,4 @@
-import type { LatticeHttpEvent } from '../../lambda/lattice-http-event.js';
+import type { LatticeHttpEvent } from '../../lambda/lattice-http-event.ts';
 
 const SERVICE_ARN =
   'arn:aws:vpc-lattice:us-east-1:123456789012:service/svc-0a40eebed65f8d69c';

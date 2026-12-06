@@ -1,5 +1,5 @@
-import { RoutingCache } from '../../ports/routing-cache.js';
-import { InMemoryRoutingCache } from './in-memory-routing-cache.js';
+import { RoutingCache } from '../../ports/routing-cache.ts';
+import { InMemoryRoutingCache } from './in-memory-routing-cache.ts';
 
 /** Shared cache that delegates to an in-memory one and can fail at will, to test the fallback to the directory. */
 export class FailingRoutingCache extends RoutingCache {

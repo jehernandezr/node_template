@@ -1,8 +1,8 @@
 import {
   InvoiceMaintenance,
   type TenantInvoice,
-} from '../../ports/invoice-maintenance.js';
-import type { InMemoryInvoices } from './in-memory-invoices.js';
+} from '../../ports/invoice-maintenance.ts';
+import type { InMemoryInvoices } from './in-memory-invoices.ts';
 
 /** `InvoiceMaintenance` over the invoices of the one tenant the in-memory repository keeps. */
 export class TenantInvoiceMaintenance extends InvoiceMaintenance {

@@ -1,10 +1,10 @@
 import { IdGenerator } from '@platform/kernel';
 import { CanonicalJson } from '@platform/primitives';
-import type { CachePort } from './cache-port.js';
-import { CacheInvalidArgumentError } from './errors/cache-invalid-argument.error.js';
-import { CacheKeyTooLongError } from './errors/cache-key-too-long.error.js';
-import { CacheGuard } from './errors/cache-guard.js';
-import type { VersionedKeyspaceOptions } from './versioned-keyspace-options.js';
+import type { CachePort } from './cache-port.ts';
+import { CacheInvalidArgumentError } from './errors/cache-invalid-argument.error.ts';
+import { CacheKeyTooLongError } from './errors/cache-key-too-long.error.ts';
+import { CacheGuard } from './errors/cache-guard.ts';
+import type { VersionedKeyspaceOptions } from './versioned-keyspace-options.ts';
 
 /**
  * Builds cache keys that carry a version token per namespace.

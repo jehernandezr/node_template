@@ -1,7 +1,7 @@
 import { BackoffStrategy, RetryPolicy } from '@platform/primitives';
-import { MessagingErrorCode } from '../../errors/messaging-error-code.enum.js';
-import { DEFAULT_RETRY_POLICY, QueueDef } from '../queue-def.js';
-import { TopicDef } from '../topic-def.js';
+import { MessagingErrorCode } from '../../errors/messaging-error-code.enum.ts';
+import { DEFAULT_RETRY_POLICY, QueueDef } from '../queue-def.ts';
+import { TopicDef } from '../topic-def.ts';
 
 describe('QueueDef', () => {
   describe('when it is declared', () => {

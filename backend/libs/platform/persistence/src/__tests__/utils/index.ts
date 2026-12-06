@@ -1,20 +1,20 @@
-export { ProbeDatabaseSets } from './probe-database-sets.js';
-export { ProbeEntity } from './probe.entity.js';
-export { ProbeMapper } from './probe.mapper.js';
-export { ProbeRepository } from './probe.repository.js';
-export { Probe } from './probe.js';
-export { StaticShardLister } from './static-shard-lister.js';
+export { ProbeDatabaseSets } from './probe-database-sets.ts';
+export { ProbeEntity } from './probe.entity.ts';
+export { ProbeMapper } from './probe.mapper.ts';
+export { ProbeRepository } from './probe.repository.ts';
+export { Probe } from './probe.ts';
+export { StaticShardLister } from './static-shard-lister.ts';
 export {
   ShardedTestDatabase,
   type ShardedTestDatabaseOptions,
-} from './sharded-test-database.js';
-export { TenantTestContext } from './tenant-test-context.js';
-export { TestDatabaseServer } from './test-database-server.js';
-export { IsolatedPostgresServer } from './isolated-postgres-server.js';
-export type { PostgresTestServers } from './postgres-test-servers.js';
-export { RecordingDatabaseTokenProvider } from './recording-database-token-provider.js';
-export { FakeDataSourceFactory } from './fake-data-source-factory.js';
-export { FakeInstanceEndpointResolver } from './fake-instance-endpoint-resolver.js';
-export { RecordingLogger } from './recording-logger.js';
-export { FixedPersistenceContextProvider } from './fixed-persistence-context-provider.js';
-export { InMemoryUserErasures } from './in-memory-user-erasures.js';
+} from './sharded-test-database.ts';
+export { TenantTestContext } from './tenant-test-context.ts';
+export { TestDatabaseServer } from './test-database-server.ts';
+export { IsolatedPostgresServer } from './isolated-postgres-server.ts';
+export type { PostgresTestServers } from './postgres-test-servers.ts';
+export { RecordingDatabaseTokenProvider } from './recording-database-token-provider.ts';
+export { FakeDataSourceFactory } from './fake-data-source-factory.ts';
+export { FakeInstanceEndpointResolver } from './fake-instance-endpoint-resolver.ts';
+export { RecordingLogger } from './recording-logger.ts';
+export { FixedPersistenceContextProvider } from './fixed-persistence-context-provider.ts';
+export { InMemoryUserErasures } from './in-memory-user-erasures.ts';

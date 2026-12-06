@@ -4,14 +4,14 @@ import {
   HttpMethod,
   PlatformErrorCode,
 } from '@contracts/platform';
-import { MfaRules } from '../constants/identity.constants.js';
-import { IdentityErrorCode, IdentityRoute } from '../enums/identifiers.enum.js';
+import { MfaRules } from '../constants/identity.constants.ts';
+import { IdentityErrorCode, IdentityRoute } from '../enums/identifiers.enum.ts';
 import {
   AccountDeletionStartedSchema,
   GetSagaRequestSchema,
   SagaSummarySchema,
-} from '../schemas/orchestration.schema.js';
-import { SessionGuardErrors } from './session-guard.errors.js';
+} from '../schemas/orchestration.schema.ts';
+import { SessionGuardErrors } from './session-guard.errors.ts';
 
 /**
  * `POST /v1/me/deletion`: starts the deletion of the account. Requires a recent MFA, and the last owner of a

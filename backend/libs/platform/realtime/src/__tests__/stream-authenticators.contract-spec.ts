@@ -1,5 +1,5 @@
-import { BearerStreamAuthenticator } from '../auth/bearer-stream-authenticator.js';
-import { runStreamAuthenticatorContract } from './utils/index.js';
+import { BearerStreamAuthenticator } from '../auth/bearer-stream-authenticator.ts';
+import { runStreamAuthenticatorContract } from './utils/index.ts';
 
 runStreamAuthenticatorContract(
   'BearerStreamAuthenticator',

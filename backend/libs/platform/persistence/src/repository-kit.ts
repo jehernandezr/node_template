@@ -1,7 +1,7 @@
-import type { EntityManagerProvider } from './entity-manager-provider.js';
-import type { OptimisticWriter } from './optimistic-writer.js';
-import type { PersistenceContextProvider } from './context/persistence-context-provider.js';
-import type { PersistenceFeature } from './persistence-feature.js';
+import type { EntityManagerProvider } from './entity-manager-provider.ts';
+import type { OptimisticWriter } from './optimistic-writer.ts';
+import type { PersistenceContextProvider } from './context/persistence-context-provider.ts';
+import type { PersistenceFeature } from './persistence-feature.ts';
 
 /**
  * What a module repository needs besides its mapper. `PersistenceModule.forFeature`

@@ -1,5 +1,5 @@
-import type { ErrorCatalogEntry } from './error-catalog-entry.type.js';
-import type { FieldError } from './problem-details.type.js';
+import type { ErrorCatalogEntry } from './error-catalog-entry.type.ts';
+import type { FieldError } from './problem-details.type.ts';
 
 /** Data of an error response that does not come from the catalog. */
 export interface ProblemDetailsInput {

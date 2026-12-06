@@ -1,4 +1,4 @@
-import type { Clock } from '../../time/clock.js';
+import type { Clock } from '../../time/clock.ts';
 
 /** Test clock with a fixed time that can be changed and advanced. */
 export class FixedClock implements Clock {

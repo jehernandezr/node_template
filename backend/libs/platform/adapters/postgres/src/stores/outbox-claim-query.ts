@@ -5,9 +5,9 @@ import {
   type OutboxRecord,
 } from '@platform/messaging';
 import { In, type EntityManager } from 'typeorm';
-import { OutboxEntity } from '../entities/outbox.entity.js';
-import { EnumSql } from '../entities/enum-sql.js';
-import { OutboxRecordMapper } from './outbox-record.mapper.js';
+import { OutboxEntity } from '../entities/outbox.entity.ts';
+import { EnumSql } from '../entities/enum-sql.ts';
+import { OutboxRecordMapper } from './outbox-record.mapper.ts';
 
 interface OutboxCandidateRow {
   readonly id: string;

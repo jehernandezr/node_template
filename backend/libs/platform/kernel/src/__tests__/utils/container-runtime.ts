@@ -1,8 +1,8 @@
-import { ContainerProbe } from './container-probe.js';
-import { DockerCliProbe } from './docker-cli-probe.js';
-import { IntegrationMode } from './integration-mode.js';
-import { JestSuiteApi } from './jest-suite-api.js';
-import type { SuiteApi } from './suite-api.js';
+import { ContainerProbe } from './container-probe.ts';
+import { DockerCliProbe } from './docker-cli-probe.ts';
+import { IntegrationMode } from './integration-mode.ts';
+import { JestSuiteApi } from './jest-suite-api.ts';
+import type { SuiteApi } from './suite-api.ts';
 
 /**
  * Decides whether the tests that need containers run. A single variable,

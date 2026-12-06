@@ -1,10 +1,10 @@
 import { FixedClock } from '@platform/kernel/test-utils';
-import { InMemoryRateLimiter } from '../in-memory-rate-limiter.js';
-import type { RateLimitRule } from '../rate-limit-rule.js';
+import { InMemoryRateLimiter } from '../in-memory-rate-limiter.ts';
+import type { RateLimitRule } from '../rate-limit-rule.ts';
 import {
   SlidingWindowReferenceModel,
   SlidingWindowScenario,
-} from './utils/index.js';
+} from './utils/index.ts';
 
 const RULE: RateLimitRule = { name: 'equivalence', limit: 3, windowMs: 1000 };
 const KEY = 'user';

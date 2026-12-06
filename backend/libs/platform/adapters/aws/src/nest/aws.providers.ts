@@ -4,20 +4,20 @@ import type { SESv2Client } from '@aws-sdk/client-sesv2';
 import type { SQSClient } from '@aws-sdk/client-sqs';
 import { Clock, IdGenerator } from '@platform/kernel';
 import { TraceContextRestorer } from '@platform/observability';
-import { AwsClientFactory } from '../aws-client-factory.js';
-import { AwsErrorTranslator } from '../aws-error-translator.js';
-import { AwsMessagingNames } from '../aws-messaging-names.js';
-import { type AwsSettings, AwsConfig } from '../aws.config.js';
-import { AwsCredentialsProvider } from '../aws-credentials-provider.js';
-import { ElastiCacheIamAuthTokenProvider } from '../elasticache-iam-auth-token-provider.js';
-import { RdsIamDatabaseTokenProvider } from '../rds/rds-iam-database-token-provider.js';
-import { SdkClientCredentialsProvider } from '../sdk-client-credentials-provider.js';
-import { SesEmailClient } from '../ses/ses-email-client.js';
-import { SnsSqsEnvelopePublisher } from '../sns-sqs-envelope-publisher.js';
-import { SnsSqsMessageBus } from '../sns-sqs-message-bus.js';
-import type { AwsModuleOptions } from './aws-module-options.js';
-import { AwsLifecycle } from './aws-lifecycle.js';
-import { SES_CLIENT, SNS_CLIENT, SQS_CLIENT } from './aws.tokens.js';
+import { AwsClientFactory } from '../aws-client-factory.ts';
+import { AwsErrorTranslator } from '../aws-error-translator.ts';
+import { AwsMessagingNames } from '../aws-messaging-names.ts';
+import { type AwsSettings, AwsConfig } from '../aws.config.ts';
+import { AwsCredentialsProvider } from '../aws-credentials-provider.ts';
+import { ElastiCacheIamAuthTokenProvider } from '../elasticache-iam-auth-token-provider.ts';
+import { RdsIamDatabaseTokenProvider } from '../rds/rds-iam-database-token-provider.ts';
+import { SdkClientCredentialsProvider } from '../sdk-client-credentials-provider.ts';
+import { SesEmailClient } from '../ses/ses-email-client.ts';
+import { SnsSqsEnvelopePublisher } from '../sns-sqs-envelope-publisher.ts';
+import { SnsSqsMessageBus } from '../sns-sqs-message-bus.ts';
+import type { AwsModuleOptions } from './aws-module-options.ts';
+import { AwsLifecycle } from './aws-lifecycle.ts';
+import { SES_CLIENT, SNS_CLIENT, SQS_CLIENT } from './aws.tokens.ts';
 
 /**
  * Providers of `AwsModule`. All are built with `useFactory` because the core

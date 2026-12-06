@@ -1,5 +1,5 @@
-import { BloomRebuildSourceProvider } from '../../bloom-rebuild-source-provider.js';
-import type { BloomRebuildSource } from '../../bloom-rebuild-source.js';
+import { BloomRebuildSourceProvider } from '../../bloom-rebuild-source-provider.ts';
+import type { BloomRebuildSource } from '../../bloom-rebuild-source.ts';
 
 /**
  * Test source. No required arguments so Nest can instantiate it as a provider: that is why it

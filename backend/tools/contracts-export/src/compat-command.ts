@@ -1,9 +1,9 @@
-import type { ContractCompatibility } from './contract-compatibility.js';
-import type { ContractSnapshotLoader } from './contract-snapshot-loader.js';
-import { ExitCode } from './export-constants.js';
-import type { Output } from './output.js';
-import type { RevisionTrees } from './revision-trees.js';
-import type { SourceTree } from './source-tree.js';
+import type { ContractCompatibility } from './contract-compatibility.ts';
+import type { ContractSnapshotLoader } from './contract-snapshot-loader.ts';
+import { ExitCode } from './export-constants.ts';
+import type { Output } from './output.ts';
+import type { RevisionTrees } from './revision-trees.ts';
+import type { SourceTree } from './source-tree.ts';
 
 const BASE_OPTION = '--base=';
 const USAGE = 'Usage: contracts-export compat --base=<git revision>';

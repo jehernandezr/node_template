@@ -1,19 +1,19 @@
-import { ConsistentHashStrategy } from '../../sharding-strategy.js';
+import { ConsistentHashStrategy } from '../../sharding-strategy.ts';
 import { SystemClock } from '@platform/kernel';
-import { InProcessDirectoryChannel } from '../../in-process-directory-channel.js';
-import { ShardAccess } from '../../model/shard-access.enum.js';
-import { ShardKey } from '../../model/shard-key.enum.js';
-import { ShardingErrorCode } from '../../errors/sharding-error-code.enum.js';
-import { TenantStatus } from '../../model/tenant-status.enum.js';
-import { ShardRouter } from '../../shard-router.js';
+import { InProcessDirectoryChannel } from '../../in-process-directory-channel.ts';
+import { ShardAccess } from '../../model/shard-access.enum.ts';
+import { ShardKey } from '../../model/shard-key.enum.ts';
+import { ShardingErrorCode } from '../../errors/sharding-error-code.enum.ts';
+import { TenantStatus } from '../../model/tenant-status.enum.ts';
+import { ShardRouter } from '../../shard-router.ts';
 import {
   InMemoryDirectoryStore,
   PlacementBuilder,
   TestTenants,
   runTenantWriteGateContract,
-} from '../../__tests__/utils/index.js';
-import { DirectoryWriteGate } from '../directory-write-gate.js';
-import { PlacementTransition } from '../placement-transition.js';
+} from '../../__tests__/utils/index.ts';
+import { DirectoryWriteGate } from '../directory-write-gate.ts';
+import { PlacementTransition } from '../placement-transition.ts';
 
 function directoryWithTwoTenants(): InMemoryDirectoryStore {
   const directory = new InMemoryDirectoryStore();

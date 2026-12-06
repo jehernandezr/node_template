@@ -1,7 +1,7 @@
 import { createPublicKey, generateKeyPairSync, sign } from 'node:crypto';
 import type { KeyObject } from 'node:crypto';
 import { PlatformErrorCode } from '@contracts/platform';
-import { JwtCodec } from '../jwt-codec.js';
+import { JwtCodec } from '../jwt-codec.ts';
 
 const RFC_7515_JWK = {
   kty: 'EC',

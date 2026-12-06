@@ -4,10 +4,10 @@ import {
   type CallDefinition,
 } from '@contracts/platform';
 import { z } from 'zod';
-import { InternalApiError } from '../../errors/internal-api-error.js';
-import { InternalApiErrorCode } from '../../errors/internal-api-error-code.enum.js';
-import { CallMetadata } from '../call-metadata.js';
-import { CallResolver } from '../call-resolver.js';
+import { InternalApiError } from '../../errors/internal-api-error.ts';
+import { InternalApiErrorCode } from '../../errors/internal-api-error-code.enum.ts';
+import { CallMetadata } from '../call-metadata.ts';
+import { CallResolver } from '../call-resolver.ts';
 
 const Reserve = defineCall({
   id: 'billing.reserve.v1',

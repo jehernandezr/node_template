@@ -1,4 +1,4 @@
-import type { StepStatus } from '../model/step-status.enum.js';
+import type { StepStatus } from '../model/step-status.enum.ts';
 
 /** Input of a forward step, as the compensation input builders see it. */
 export interface ForwardEntry {

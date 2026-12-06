@@ -1,10 +1,10 @@
 import { TenantWriteFence } from '@platform/persistence';
 import { ShardingError } from '@platform/sharding';
 import type { DataSource } from 'typeorm';
-import type { TenantMoveManifest } from '../../manifest/tenant-move-manifest.js';
-import { SqlIdentifier } from '../../transfer/batch/sql-identifier.js';
-import type { TenantRowFilter } from '../../transfer/batch/tenant-row-filter.js';
-import type { ManifestRowSeeder } from './manifest-row-seeder.js';
+import type { TenantMoveManifest } from '../../manifest/tenant-move-manifest.ts';
+import { SqlIdentifier } from '../../transfer/batch/sql-identifier.ts';
+import type { TenantRowFilter } from '../../transfer/batch/tenant-row-filter.ts';
+import type { ManifestRowSeeder } from './manifest-row-seeder.ts';
 
 /**
  * Writes a tenant's rows in every manifest table as a service would while the tenant moves: each write goes through

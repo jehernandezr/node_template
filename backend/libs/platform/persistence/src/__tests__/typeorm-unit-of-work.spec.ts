@@ -1,6 +1,6 @@
-import type { TransactionSession } from '../model/transaction-session.js';
-import { TypeOrmUnitOfWork } from '../typeorm-unit-of-work.js';
-import { StubDataSource } from './utils/stub-data-source.js';
+import type { TransactionSession } from '../model/transaction-session.ts';
+import { TypeOrmUnitOfWork } from '../typeorm-unit-of-work.ts';
+import { StubDataSource } from './utils/stub-data-source.ts';
 
 /** Opens a stub session on one shard and counts how many times it was asked to. */
 class CountingSessionOpener {

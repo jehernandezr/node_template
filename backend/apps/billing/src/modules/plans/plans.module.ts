@@ -1,15 +1,15 @@
 import { Module } from '@nestjs/common';
 import { PersistenceModule } from '@platform/persistence/nest';
-import { BillingSettings } from '../../billing.settings.js';
-import { LocalPlansFacade } from './application/local-plans.facade.js';
-import { PlansFacade } from './application/plans.facade.js';
-import { SeedPlansUseCase } from './application/seed-plans.use-case.js';
-import { PlanCatalog } from './ports/plan-catalog.js';
-import { PlanQuotaEntity } from './adapters/entities/plan-quota.entity.js';
-import { PlanEntity } from './adapters/entities/plan.entity.js';
-import { TypeOrmPlanCatalog } from './adapters/typeorm-plan-catalog.js';
-import { PlansController } from './handlers/plans.controller.js';
-import { planCatalogMigrations } from './adapters/migrations/index.js';
+import { BillingSettings } from '../../billing.settings.ts';
+import { LocalPlansFacade } from './application/local-plans.facade.ts';
+import { PlansFacade } from './application/plans.facade.ts';
+import { SeedPlansUseCase } from './application/seed-plans.use-case.ts';
+import { PlanCatalog } from './ports/plan-catalog.ts';
+import { PlanQuotaEntity } from './adapters/entities/plan-quota.entity.ts';
+import { PlanEntity } from './adapters/entities/plan.entity.ts';
+import { TypeOrmPlanCatalog } from './adapters/typeorm-plan-catalog.ts';
+import { PlansController } from './handlers/plans.controller.ts';
+import { planCatalogMigrations } from './adapters/migrations/index.ts';
 
 /** Plan catalog and its seed. */
 @Module({

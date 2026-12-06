@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { Clock } from '@platform/kernel';
 import { PersistenceError, PersistenceErrorCode } from '@platform/persistence';
-import { LoginAttemptRetention } from '../ports/login-attempt-retention.js';
+import { LoginAttemptRetention } from '../ports/login-attempt-retention.ts';
 
 /**
  * Creates the monthly partitions of `login_attempts` before they are needed and drops those older than 12

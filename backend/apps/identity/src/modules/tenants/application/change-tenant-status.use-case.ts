@@ -9,11 +9,11 @@ import {
 import { AuthStateWriter } from '@platform/auth';
 import { Clock, TransactionManager, DurationMs } from '@platform/kernel';
 import { MessageBus } from '@platform/messaging';
-import { IdentityError } from '../../../shared/errors/identity.error.js';
-import { AccessFacade } from '../../access/index.js';
-import { TenantDirectory } from '../ports/tenant-directory.js';
-import { TenantRepository } from '../ports/tenant.repository.js';
-import type { Tenant } from '../domain/tenant.js';
+import { IdentityError } from '../../../shared/errors/identity.error.ts';
+import { AccessFacade } from '../../access/index.ts';
+import { TenantDirectory } from '../ports/tenant-directory.ts';
+import { TenantRepository } from '../ports/tenant.repository.ts';
+import type { Tenant } from '../domain/tenant.ts';
 
 /**
  * Activates, suspends, reactivates and discards tenants. Suspending writes `auth:epoch:tenant:{id}` with

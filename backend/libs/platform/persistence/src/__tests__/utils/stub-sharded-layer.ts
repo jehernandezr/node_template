@@ -10,17 +10,17 @@ import {
   TestTenants,
 } from '@platform/sharding/test-utils';
 import { TenantStatus } from '@platform/sharding';
-import { ShardDataSources } from '../../shard-data-sources.js';
-import { ShardResolver } from '../../shard-resolver.js';
-import { EntityManagerProvider } from '../../entity-manager-provider.js';
-import { ReplicaRunners } from '../../replica-runners.js';
-import { TypeOrmTransactionManager } from '../../typeorm-transaction-manager.js';
-import { FakeDataSourceFactory } from './fake-data-source-factory.js';
-import { FakeInstanceEndpointResolver } from './fake-instance-endpoint-resolver.js';
-import { FixedPersistenceContextProvider } from './fixed-persistence-context-provider.js';
-import { RecordingLogger } from './recording-logger.js';
-import type { StubDataSource } from './stub-data-source.js';
-import { ProbeEntity } from './probe.entity.js';
+import { ShardDataSources } from '../../shard-data-sources.ts';
+import { ShardResolver } from '../../shard-resolver.ts';
+import { EntityManagerProvider } from '../../entity-manager-provider.ts';
+import { ReplicaRunners } from '../../replica-runners.ts';
+import { TypeOrmTransactionManager } from '../../typeorm-transaction-manager.ts';
+import { FakeDataSourceFactory } from './fake-data-source-factory.ts';
+import { FakeInstanceEndpointResolver } from './fake-instance-endpoint-resolver.ts';
+import { FixedPersistenceContextProvider } from './fixed-persistence-context-provider.ts';
+import { RecordingLogger } from './recording-logger.ts';
+import type { StubDataSource } from './stub-data-source.ts';
+import { ProbeEntity } from './probe.entity.ts';
 
 /**
  * Sharding layer wired by hand over `DataSource`s without a database: two tenants in two logical shards

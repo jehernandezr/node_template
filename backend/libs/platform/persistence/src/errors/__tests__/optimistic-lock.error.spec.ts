@@ -1,7 +1,7 @@
 import { PlatformErrorCode, platformErrorCatalog } from '@contracts/platform';
 import { FailureKind } from '@platform/kernel';
 import { FailureClassifier } from '@platform/primitives';
-import { OptimisticLockError } from '../optimistic-lock.error.js';
+import { OptimisticLockError } from '../optimistic-lock.error.ts';
 
 describe('OptimisticLockError', () => {
   it('reports a version mismatch with the catalogued 409 code', () => {

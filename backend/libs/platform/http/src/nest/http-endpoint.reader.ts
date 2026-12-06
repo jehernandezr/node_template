@@ -1,8 +1,8 @@
 import { Injectable, type ExecutionContext } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import type { EndpointMetadata } from './endpoint-metadata.js';
-import { HttpMetadataKey } from './http-metadata-key.enum.js';
-import type { ResourceMetadata } from './resource-metadata.js';
+import type { EndpointMetadata } from './endpoint-metadata.ts';
+import { HttpMetadataKey } from './http-metadata-key.enum.ts';
+import type { ResourceMetadata } from './resource-metadata.ts';
 
 /** Reads the `@Endpoint` and `@Resource` metadata of the current handler. */
 @Injectable()

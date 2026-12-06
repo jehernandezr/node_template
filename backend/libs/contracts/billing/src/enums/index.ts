@@ -1,2 +1,2 @@
-export * from './billing.enum.js';
-export * from './identifiers.enum.js';
+export * from './billing.enum.ts';
+export * from './identifiers.enum.ts';

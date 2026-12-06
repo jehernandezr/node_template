@@ -1,1 +1,1 @@
-export * from './kernel.module.js';
+export * from './kernel.module.ts';

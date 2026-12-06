@@ -1,4 +1,4 @@
-import { RelayScopes } from './relay-scopes.js';
+import { RelayScopes } from './relay-scopes.ts';
 
 /** A single database: `body` runs once, without a partition context. */
 export class SingleRelayScope extends RelayScopes {

@@ -1,8 +1,8 @@
 import { createPublicKey, verify, type KeyObject } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
 import { IdentityErrorCode } from '@contracts/identity';
-import { IdentityError } from '../../../shared/errors/identity.error.js';
-import { DeviceSignatureVerifier } from '../ports/device-signature-verifier.js';
+import { IdentityError } from '../../../shared/errors/identity.error.ts';
+import { DeviceSignatureVerifier } from '../ports/device-signature-verifier.ts';
 
 /** ES256 with `node:crypto`. Accepts the signature in IEEE P1363 (64 bytes) or in DER, as the SDKs deliver it. */
 @Injectable()

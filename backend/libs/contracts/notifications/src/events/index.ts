@@ -1,3 +1,3 @@
-export * from './notifications.events.js';
-export * from './notifications.queues.js';
-export * from './notifications.topics.js';
+export * from './notifications.events.ts';
+export * from './notifications.queues.ts';
+export * from './notifications.topics.ts';

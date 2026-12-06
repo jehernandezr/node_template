@@ -1,5 +1,5 @@
-import type { FlagRule } from '../../flag-rule.js';
-import type { FlagStore } from '../../flag-store.js';
+import type { FlagRule } from '../../flag-rule.ts';
+import type { FlagStore } from '../../flag-store.ts';
 
 /** Creates the adapter under test with the rules the environment would give it. */
 export type FlagStoreFactory = (rules: readonly FlagRule[]) => FlagStore;

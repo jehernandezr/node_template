@@ -9,12 +9,12 @@ import { validateContract } from '@contracts/platform';
 import { AppConfig, DeployEnvironment, ServiceConfig } from '@platform/config';
 import { LoggerPort, MetricsPort } from '@platform/observability';
 import { map, type Observable } from 'rxjs';
-import { HttpMetric } from '../http-metric.enum.js';
-import { ContractOutputMode } from './contract-output-mode.enum.js';
-import type { HttpModuleOptions } from './http-module-options.js';
-import { HttpRequestKey } from './http-metadata-key.enum.js';
-import type { PipelineRequest } from './pipeline-request.js';
-import { HTTP_OPTIONS } from './http.tokens.js';
+import { HttpMetric } from '../http-metric.enum.ts';
+import { ContractOutputMode } from './contract-output-mode.enum.ts';
+import type { HttpModuleOptions } from './http-module-options.ts';
+import { HttpRequestKey } from './http-metadata-key.enum.ts';
+import type { PipelineRequest } from './pipeline-request.ts';
+import { HTTP_OPTIONS } from './http.tokens.ts';
 
 /**
  * Validates the response against the route's schema. The deployed environment (`DEPLOY_ENVIRONMENT`) decides what a

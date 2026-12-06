@@ -1,4 +1,4 @@
-import type { TenantMove } from '../domain/tenant-move.js';
+import type { TenantMove } from '../domain/tenant-move.ts';
 
 /** Tenant move log in the catalog. */
 export abstract class TenantMoveLog {

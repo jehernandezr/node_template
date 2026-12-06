@@ -1,4 +1,4 @@
-import type { ClientChannel } from './client-channel.enum.js';
+import type { ClientChannel } from './client-channel.enum.ts';
 
 /** What the server knows about the client of a request. */
 export interface ClientInfo {

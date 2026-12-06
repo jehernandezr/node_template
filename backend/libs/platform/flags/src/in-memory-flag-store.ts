@@ -1,5 +1,5 @@
-import type { FlagRule } from './flag-rule.js';
-import { FlagStore } from './flag-store.js';
+import type { FlagRule } from './flag-rule.ts';
+import { FlagStore } from './flag-store.ts';
 
 /** Rules changed live within the process, without restarting. A new rule replaces the one for its flag. */
 export class InMemoryFlagStore extends FlagStore {

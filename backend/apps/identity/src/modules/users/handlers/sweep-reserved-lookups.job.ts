@@ -4,8 +4,8 @@ import {
   ScheduledJob,
   type JobSchedule,
 } from '@platform/kernel';
-import { IdentityJob } from '../../../shared/enums/identity-job.enum.js';
-import { SweepReservedLookupsUseCase } from '../application/sweep-reserved-lookups.use-case.js';
+import { IdentityJob } from '../../../shared/enums/identity-job.enum.ts';
+import { SweepReservedLookupsUseCase } from '../application/sweep-reserved-lookups.use-case.ts';
 
 /** Runs the sweep of orphan `identity_lookup` reservations every 15 minutes, on one replica at a time. */
 @Injectable()

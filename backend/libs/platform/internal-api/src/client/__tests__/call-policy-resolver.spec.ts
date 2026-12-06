@@ -3,9 +3,9 @@ import { ResilienceRegistryFactory } from '@platform/resilience';
 import { SystemClock, SystemRandomSource } from '@platform/kernel';
 import { defineCall } from '@contracts/platform';
 import { z } from 'zod';
-import { CallResolver } from '../../contract/call-resolver.js';
-import { ExternalApiPolicy } from '../external-api-policy.js';
-import { CallPolicyResolver } from '../call-policy-resolver.js';
+import { CallResolver } from '../../contract/call-resolver.ts';
+import { ExternalApiPolicy } from '../external-api-policy.ts';
+import { CallPolicyResolver } from '../call-policy-resolver.ts';
 
 const resolver = new CallResolver();
 

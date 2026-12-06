@@ -9,8 +9,8 @@ import {
   type InvoicePage,
   type ListInvoicesRequest,
 } from '@contracts/billing';
-import { BillingResource } from '../../../shared/enums/billing-resource.enum.js';
-import { LocalInvoicesFacade } from '../application/local-invoices.facade.js';
+import { BillingResource } from '../../../shared/enums/billing-resource.enum.ts';
+import { LocalInvoicesFacade } from '../application/local-invoices.facade.ts';
 
 /** HTTP routes of the invoices of the actor's tenant. */
 @Resource(BillingResource.Invoices)

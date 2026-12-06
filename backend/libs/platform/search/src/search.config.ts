@@ -1,7 +1,7 @@
 import { ConfigSection } from '@platform/config';
 import { z } from 'zod';
-import { SearchLanguage } from './search-language.enum.js';
-import { SearchMode } from './search-mode.enum.js';
+import { SearchLanguage } from './search-language.enum.ts';
+import { SearchMode } from './search-mode.enum.ts';
 
 /** `SEARCH_LANGUAGE` must be the same one the migration used to create `search_documents`. */
 export const searchConfigSchema = z.object({

@@ -3,7 +3,7 @@ import {
   type TransactionHook,
   type UnitOfWork,
 } from '@platform/kernel';
-import { NoopUnitOfWork } from './noop-unit-of-work.js';
+import { NoopUnitOfWork } from './noop-unit-of-work.ts';
 
 /** Transactions without a database: counts how many times they were opened and runs `fn` immediately. */
 export class CountingTransactionManager extends TransactionManager {

@@ -1,6 +1,6 @@
 import type { IdentityCommand } from '@contracts/identity';
 import { MessageDispatcher } from '@platform/messaging';
-import type { IdentityTestApp } from './identity-test-app.js';
+import type { IdentityTestApp } from './identity-test-app.ts';
 
 /** The commands identity queued for itself in its outboxes, delivered to its dispatcher as the worker would. */
 export class QueuedCommands {

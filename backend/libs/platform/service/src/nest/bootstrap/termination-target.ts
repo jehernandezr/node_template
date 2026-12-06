@@ -1,4 +1,4 @@
-import type { TerminationSignal } from './termination-signal.enum.js';
+import type { TerminationSignal } from './termination-signal.enum.ts';
 
 /**
  * What `ProcessTermination` uses of the process: the signal listeners, the ways the process ends and the stderr a

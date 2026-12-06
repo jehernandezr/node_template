@@ -4,8 +4,8 @@ import type {
   INestApplicationContext,
 } from '@nestjs/common';
 import type { AbstractHttpAdapter } from '@nestjs/core';
-import { ServiceApplicationFactory } from '../../service-application-factory.js';
-import type { FakeNestApplication } from './fake-nest-application.js';
+import { ServiceApplicationFactory } from '../../service-application-factory.ts';
+import type { FakeNestApplication } from './fake-nest-application.ts';
 
 /** What `RecordingApplicationFactory` was asked to create. */
 export interface ApplicationRequest {

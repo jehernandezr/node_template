@@ -1,7 +1,7 @@
 import { ErrorAudience } from '@contracts/platform';
-import { tenantMoveErrorCatalog } from '../tenant-move-error-catalog.js';
-import { TenantMoveErrorCode } from '../tenant-move-error-code.enum.js';
-import { TenantMoveError } from '../tenant-move.error.js';
+import { tenantMoveErrorCatalog } from '../tenant-move-error-catalog.ts';
+import { TenantMoveErrorCode } from '../tenant-move-error-code.enum.ts';
+import { TenantMoveError } from '../tenant-move.error.ts';
 
 describe('tenantMoveErrorCatalog', () => {
   it('describes every code of the library, none of them for the client', () => {

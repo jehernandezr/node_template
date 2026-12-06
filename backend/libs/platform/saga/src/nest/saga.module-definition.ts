@@ -2,7 +2,7 @@ import {
   ConfigurableModuleBuilder,
   type ConfigurableModuleAsyncOptions,
 } from '@nestjs/common';
-import type { SagaModuleOptions } from './saga-module-options.js';
+import type { SagaModuleOptions } from './saga-module-options.ts';
 
 /** Options of `SagaModule.forRootAsync`, without the adapters. */
 export type SagaModuleAsyncOptions =

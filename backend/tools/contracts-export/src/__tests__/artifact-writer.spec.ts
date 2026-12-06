@@ -1,6 +1,6 @@
-import { ArtifactWriter } from '../artifact-writer.js';
-import { RecordingExportMode } from './utils/recording-export-mode.js';
-import { IndentedJsonRenderer } from './utils/indented-json-renderer.js';
+import { ArtifactWriter } from '../artifact-writer.ts';
+import { RecordingExportMode } from './utils/recording-export-mode.ts';
+import { IndentedJsonRenderer } from './utils/indented-json-renderer.ts';
 
 describe('ArtifactWriter', () => {
   describe('write', () => {

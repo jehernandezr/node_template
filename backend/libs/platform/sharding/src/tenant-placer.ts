@@ -1,12 +1,12 @@
-import { ShardingGuard } from './errors/sharding-guard.js';
-import { DirectoryWriteResult } from './model/directory-write-result.enum.js';
-import type { TenantPlacement } from './model/tenant-placement.js';
+import { ShardingGuard } from './errors/sharding-guard.ts';
+import { DirectoryWriteResult } from './model/directory-write-result.enum.ts';
+import type { TenantPlacement } from './model/tenant-placement.ts';
 import type {
   AvailableShard,
   PlacementRequest,
   ShardPlacementPolicy,
-} from './placement-policy.js';
-import type { DirectoryWriter } from './ports/directory-writer.js';
+} from './placement-policy.ts';
+import type { DirectoryWriter } from './ports/directory-writer.ts';
 
 /** Result of {@link TenantPlacer.place}. */
 export type TenantPlacementResult =

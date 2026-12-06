@@ -1,5 +1,5 @@
-import { ShardingErrorCode } from '../errors/sharding-error-code.enum.js';
-import { LruMap } from '../lru-map.js';
+import { ShardingErrorCode } from '../errors/sharding-error-code.enum.ts';
+import { LruMap } from '../lru-map.ts';
 
 describe('LruMap', () => {
   it('evicts the least recently written entry past the limit', () => {

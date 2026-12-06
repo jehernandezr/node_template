@@ -14,21 +14,21 @@ import {
   TransactionManager,
   DurationMs,
 } from '@platform/kernel';
-import { IdentitySettings } from '../../../identity.settings.js';
-import { SecretGenerator } from '../../../shared/security/secret-generator.js';
-import { SecretHasher } from '../../../shared/security/secret-hasher.js';
-import { IdentityDefaults } from '../../../shared/constants/identity-defaults.constants.js';
-import { IdentityEmailTemplate } from '../../../shared/enums/identity-email-template.enum.js';
-import { PendingPurpose } from '../../../shared/enums/pending-purpose.enum.js';
-import { IdentityError } from '../../../shared/errors/identity.error.js';
-import type { PendingAuthentication } from '../../../shared/types/pending-authentication.type.js';
-import { IdentityMailer, SecurityAlerts } from '../../alerts/index.js';
-import { DevicesFacade } from '../../devices/index.js';
-import { UsersFacade } from '../../users/index.js';
-import { MfaFactorRepository } from '../ports/mfa-factor-repository.js';
-import { MfaRecoveryStatus, type MfaRecovery } from '../domain/mfa-recovery.js';
-import { PendingAuthenticationStore } from '../ports/pending-authentication-store.js';
-import { VerifyMfaUseCase } from './verify-mfa.use-case.js';
+import { IdentitySettings } from '../../../identity.settings.ts';
+import { SecretGenerator } from '../../../shared/security/secret-generator.ts';
+import { SecretHasher } from '../../../shared/security/secret-hasher.ts';
+import { IdentityDefaults } from '../../../shared/constants/identity-defaults.constants.ts';
+import { IdentityEmailTemplate } from '../../../shared/enums/identity-email-template.enum.ts';
+import { PendingPurpose } from '../../../shared/enums/pending-purpose.enum.ts';
+import { IdentityError } from '../../../shared/errors/identity.error.ts';
+import type { PendingAuthentication } from '../../../shared/types/pending-authentication.type.ts';
+import { IdentityMailer, SecurityAlerts } from '../../alerts/index.ts';
+import { DevicesFacade } from '../../devices/index.ts';
+import { UsersFacade } from '../../users/index.ts';
+import { MfaFactorRepository } from '../ports/mfa-factor-repository.ts';
+import { MfaRecoveryStatus, type MfaRecovery } from '../domain/mfa-recovery.ts';
+import { PendingAuthenticationStore } from '../ports/pending-authentication-store.ts';
+import { VerifyMfaUseCase } from './verify-mfa.use-case.ts';
 
 /**
  * Recovery of the second factor without a device. It starts from a sign-in that asked for MFA, emails a

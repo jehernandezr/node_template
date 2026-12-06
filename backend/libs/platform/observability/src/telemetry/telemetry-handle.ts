@@ -1,4 +1,4 @@
-import type { MetricsPort } from '../metrics/metrics.port.js';
+import type { MetricsPort } from '../metrics/metrics.port.ts';
 
 /** What the rest of the platform sees of the started telemetry. */
 export abstract class TelemetryHandle {

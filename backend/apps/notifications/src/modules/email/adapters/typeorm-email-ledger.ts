@@ -11,9 +11,9 @@ import {
   EmailStatus,
   type EmailRecord,
   type EmailReservation,
-} from '../ports/email-ledger.js';
-import { EmailMessageEntity } from './entities/email-message.entity.js';
-import { EmailSuppressionEntity } from './entities/email-suppression.entity.js';
+} from '../ports/email-ledger.ts';
+import { EmailMessageEntity } from './entities/email-message.entity.ts';
+import { EmailSuppressionEntity } from './entities/email-suppression.entity.ts';
 
 /** `EmailLedger` over the catalog's `email_messages` and `email_suppressions`, always on the primary. */
 @Injectable()

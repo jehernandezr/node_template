@@ -1,8 +1,8 @@
 import { ContainerRuntime } from '@platform/kernel/test-utils';
 import { runUsageCounterStoreContract } from '@platform/metering/test-utils';
-import { ValkeyUsageCounterStore } from '../metering/valkey-usage-counter-store.js';
-import { ValkeyKeyspace } from '../valkey-keyspace.js';
-import { ValkeyExecutors, ValkeyTestServer } from './utils/index.js';
+import { ValkeyUsageCounterStore } from '../metering/valkey-usage-counter-store.ts';
+import { ValkeyKeyspace } from '../valkey-keyspace.ts';
+import { ValkeyExecutors, ValkeyTestServer } from './utils/index.ts';
 
 const PREFIX = 'tasks';
 

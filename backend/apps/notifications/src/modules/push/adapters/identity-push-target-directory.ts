@@ -4,8 +4,8 @@ import type { UserRef } from '@contracts/platform';
 import { InternalClient } from '@platform/internal-api';
 import { IdGenerator } from '@platform/kernel';
 import { CallOutcomeKind } from '@platform/primitives';
-import { PushTargetDirectory } from '../ports/push-target-directory.js';
-import { IdentityUnavailableError } from '../../../shared/errors/identity-unavailable.error.js';
+import { PushTargetDirectory } from '../ports/push-target-directory.ts';
+import { IdentityUnavailableError } from '../../../shared/errors/identity-unavailable.error.ts';
 
 /** Push-enabled devices through the `identity.devices.list-push-targets.v1` call. */
 @Injectable()

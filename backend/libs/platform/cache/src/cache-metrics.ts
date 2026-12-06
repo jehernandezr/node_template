@@ -1,8 +1,8 @@
 import { ErrorDescriptor } from '@platform/kernel';
 import type { MetricsPort } from '@platform/observability';
-import type { CacheLookupResult } from './cache-lookup-result.enum.js';
-import { CacheMetricAttribute } from './cache-metric-attribute.enum.js';
-import { CacheMetricName } from './cache-metric-name.enum.js';
+import type { CacheLookupResult } from './cache-lookup-result.enum.ts';
+import { CacheMetricAttribute } from './cache-metric-attribute.enum.ts';
+import { CacheMetricName } from './cache-metric-name.enum.ts';
 
 /** Publishes the `@platform/cache` metrics through the metrics port. */
 export class CacheMetrics {

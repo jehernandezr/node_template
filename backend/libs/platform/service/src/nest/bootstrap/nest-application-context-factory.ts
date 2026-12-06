@@ -4,7 +4,7 @@ import type {
   NestApplicationOptions,
 } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
-import { ApplicationContextFactory } from './application-context-factory.js';
+import { ApplicationContextFactory } from './application-context-factory.ts';
 
 /** `ApplicationContextFactory` over `NestFactory`, the one the services use. */
 export class NestApplicationContextFactory extends ApplicationContextFactory {

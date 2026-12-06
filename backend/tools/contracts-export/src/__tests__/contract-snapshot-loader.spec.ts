@@ -1,7 +1,7 @@
-import { ContractSnapshotLoader } from '../contract-snapshot-loader.js';
-import { WorkingSourceTree } from '../working-source-tree.js';
-import { ContractTrees } from './utils/contract-trees.js';
-import { InMemoryFileSystem } from './utils/in-memory-file-system.js';
+import { ContractSnapshotLoader } from '../contract-snapshot-loader.ts';
+import { WorkingSourceTree } from '../working-source-tree.ts';
+import { ContractTrees } from './utils/contract-trees.ts';
+import { InMemoryFileSystem } from './utils/in-memory-file-system.ts';
 
 describe('ContractSnapshotLoader', () => {
   const loader = new ContractSnapshotLoader();

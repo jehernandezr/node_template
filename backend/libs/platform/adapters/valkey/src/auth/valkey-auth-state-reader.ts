@@ -8,10 +8,10 @@ import {
   type Epoch,
   type PermissionVersion,
 } from '@platform/auth';
-import { ValkeyCommand } from '../valkey-command.enum.js';
-import type { ValkeyCommandExecutor } from '../valkey-command-executor.js';
-import { ValkeyUnexpectedReplyError } from '../valkey-unexpected-reply.error.js';
-import { ValkeyAuthJson } from './valkey-auth-json.js';
+import { ValkeyCommand } from '../valkey-command.enum.ts';
+import type { ValkeyCommandExecutor } from '../valkey-command-executor.ts';
+import { ValkeyUnexpectedReplyError } from '../valkey-unexpected-reply.error.ts';
+import { ValkeyAuthJson } from './valkey-auth-json.ts';
 
 /** A member of `auth:revoked-index` with its expiry as epoch ms. */
 interface ScanMember {

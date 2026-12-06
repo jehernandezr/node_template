@@ -1,17 +1,17 @@
 import { Module, type DynamicModule } from '@nestjs/common';
-import type { AsyncBloomFilter } from '../async-bloom-filter.js';
-import { BloomDefinitionResolver } from '../bloom-definition-resolver.js';
-import { BloomFilterAssembler } from '../bloom-filter-assembler.js';
-import { BloomRebuildJob } from '../bloom-rebuild-job.js';
-import type { BloomRebuildSourceProvider } from '../bloom-rebuild-source-provider.js';
-import type { BloomFeatureOptions } from './bloom-module-options.js';
-import { BloomConfigurableModule } from './bloom.module-definition.js';
-import { BloomFeatureModule } from './bloom-feature.module.js';
-import { bloomFilterToken, bloomRebuildJobToken } from './bloom-tokens.js';
+import type { AsyncBloomFilter } from '../async-bloom-filter.ts';
+import { BloomDefinitionResolver } from '../bloom-definition-resolver.ts';
+import { BloomFilterAssembler } from '../bloom-filter-assembler.ts';
+import { BloomRebuildJob } from '../bloom-rebuild-job.ts';
+import type { BloomRebuildSourceProvider } from '../bloom-rebuild-source-provider.ts';
+import type { BloomFeatureOptions } from './bloom-module-options.ts';
+import { BloomConfigurableModule } from './bloom.module-definition.ts';
+import { BloomFeatureModule } from './bloom-feature.module.ts';
+import { bloomFilterToken, bloomRebuildJobToken } from './bloom-tokens.ts';
 import type {
   BloomModuleOptions,
   BloomModuleExtras,
-} from './bloom-module-options.js';
+} from './bloom-module-options.ts';
 
 /**
  * Application Bloom filters. `forRoot` registers the factory and the assembler (global by default);

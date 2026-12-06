@@ -1,9 +1,9 @@
 import { HttpAdapterHost } from '@nestjs/core';
 import type { AbstractHttpAdapter } from '@nestjs/core';
-import type { RealtimeHost } from '../../realtime-host.js';
-import { RealtimeTransport } from '../../realtime-transport.js';
-import { RealtimeLifecycle } from '../realtime-lifecycle.js';
-import { RealtimeTransports } from '../realtime-transports.js';
+import type { RealtimeHost } from '../../realtime-host.ts';
+import { RealtimeTransport } from '../../realtime-transport.ts';
+import { RealtimeLifecycle } from '../realtime-lifecycle.ts';
+import { RealtimeTransports } from '../realtime-transports.ts';
 
 /** A transport that records where it was mounted. */
 class RecordingTransport extends RealtimeTransport {

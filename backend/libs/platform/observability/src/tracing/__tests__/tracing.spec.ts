@@ -6,9 +6,9 @@ import {
   TracerProvider,
 } from '@opentelemetry/sdk-trace';
 import { PlatformError } from '@platform/kernel';
-import { Redactor } from '../../redaction/redactor.js';
-import { SpanAttribute } from '../span-attribute.enum.js';
-import { Tracing } from '../tracing.js';
+import { Redactor } from '../../redaction/redactor.ts';
+import { SpanAttribute } from '../span-attribute.enum.ts';
+import { Tracing } from '../tracing.ts';
 
 class PaymentDeclinedError extends PlatformError {
   readonly code = 'BILLING.PAYMENT.DECLINED';

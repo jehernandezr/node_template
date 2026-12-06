@@ -1,5 +1,5 @@
 import { trace } from '@opentelemetry/api';
-import { TelemetryBootstrap } from '../../telemetry-bootstrap.js';
+import { TelemetryBootstrap } from '../../telemetry-bootstrap.ts';
 
 /**
  * Child process of the export tests: it starts the telemetry from its own environment, sends root spans to the OTLP

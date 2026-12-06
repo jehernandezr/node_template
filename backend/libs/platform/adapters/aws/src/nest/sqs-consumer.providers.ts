@@ -7,17 +7,17 @@ import {
   MessagingErrorCode,
 } from '@platform/messaging';
 import { LoggerPort } from '@platform/observability';
-import { AwsErrorTranslator } from '../aws-error-translator.js';
-import { AwsMessagingNames } from '../aws-messaging-names.js';
-import { SqsConsumerConfig } from '../sqs-consumer-config.js';
-import { SqsDeadLetterRedriver } from '../sqs-dead-letter-redriver.js';
-import { SqsDeliveryProcessor } from '../sqs-delivery-processor.js';
-import { SqsLambdaHandler } from '../sqs-lambda-handler.js';
-import { SqsPoller } from '../sqs-poller.js';
-import { SqsVisibilityExtender } from '../sqs-visibility-extender.js';
-import { SqsConsumerLifecycle } from './sqs-consumer-lifecycle.js';
-import { SqsConsumerModuleOptions } from './sqs-consumer-module-options.js';
-import { SQS_CLIENT } from './aws.tokens.js';
+import { AwsErrorTranslator } from '../aws-error-translator.ts';
+import { AwsMessagingNames } from '../aws-messaging-names.ts';
+import { SqsConsumerConfig } from '../sqs-consumer-config.ts';
+import { SqsDeadLetterRedriver } from '../sqs-dead-letter-redriver.ts';
+import { SqsDeliveryProcessor } from '../sqs-delivery-processor.ts';
+import { SqsLambdaHandler } from '../sqs-lambda-handler.ts';
+import { SqsPoller } from '../sqs-poller.ts';
+import { SqsVisibilityExtender } from '../sqs-visibility-extender.ts';
+import { SqsConsumerLifecycle } from './sqs-consumer-lifecycle.ts';
+import { SqsConsumerModuleOptions } from './sqs-consumer-module-options.ts';
+import { SQS_CLIENT } from './aws.tokens.ts';
 
 /**
  * Providers of `SqsConsumerModule` for a topology queue. They are built

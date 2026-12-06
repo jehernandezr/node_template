@@ -8,14 +8,14 @@ import {
 import { FixedClock, FixedRandomSource } from '@platform/kernel/test-utils';
 import { AlarmDimension, AlarmMetric } from '@platform/observability';
 import { RecordingAlarmMetrics } from '@platform/observability/test-utils';
-import { SchedulingErrorCode } from '../errors/scheduling-error-code.enum.js';
-import { InProcessJobLock } from '../locks/in-process-job-lock.js';
-import { JobRunner } from '../job-runner.js';
+import { SchedulingErrorCode } from '../errors/scheduling-error-code.enum.ts';
+import { InProcessJobLock } from '../locks/in-process-job-lock.ts';
+import { JobRunner } from '../job-runner.ts';
 import {
   JobRunResult,
   SchedulingMetric,
   SchedulingMetricAttribute,
-} from '../scheduling-metric.enum.js';
+} from '../scheduling-metric.enum.ts';
 import {
   Eventually,
   FakeLogLevel,
@@ -23,7 +23,7 @@ import {
   RecordingJob,
   RecordingJobBehavior,
   RecordingMetrics,
-} from './utils/index.js';
+} from './utils/index.ts';
 
 const START = new Date('2026-11-14T10:00:00.000Z');
 const HUNG_JOB = RecordingJobBehavior.HangUntilAborted;

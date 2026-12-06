@@ -25,17 +25,17 @@ import {
   TestRealtimeHost,
   type MountedTransports,
 } from '@platform/realtime/test-utils';
-import { ValkeyAuthStateReader } from '../auth/valkey-auth-state-reader.js';
-import { ValkeyPresenceTracker } from '../realtime/valkey-presence-tracker.js';
-import { ValkeyRealtimeStream } from '../realtime/valkey-realtime-stream.js';
-import { ValkeyKeyspace } from '../valkey-keyspace.js';
-import { ValkeySubscriberSource } from '../valkey-subscriber-source.js';
+import { ValkeyAuthStateReader } from '../auth/valkey-auth-state-reader.ts';
+import { ValkeyPresenceTracker } from '../realtime/valkey-presence-tracker.ts';
+import { ValkeyRealtimeStream } from '../realtime/valkey-realtime-stream.ts';
+import { ValkeyKeyspace } from '../valkey-keyspace.ts';
+import { ValkeySubscriberSource } from '../valkey-subscriber-source.ts';
 import {
   PollUntil,
   ValkeyExecutors,
   ValkeyOutage,
   ValkeyTestServer,
-} from './utils/index.js';
+} from './utils/index.ts';
 
 const PREFIX = 'notifications';
 const SSE_PATH = '/v1/notifications/stream';

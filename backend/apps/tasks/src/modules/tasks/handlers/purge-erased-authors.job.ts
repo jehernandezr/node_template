@@ -5,8 +5,8 @@ import {
   ScheduledJob,
   type JobSchedule,
 } from '@platform/kernel';
-import { TasksJob } from '../../../shared/enums/tasks-job.enum.js';
-import { PurgeErasedAuthorsUseCase } from '../application/purge-erased-authors.use-case.js';
+import { TasksJob } from '../../../shared/enums/tasks-job.enum.ts';
+import { PurgeErasedAuthorsUseCase } from '../application/purge-erased-authors.use-case.ts';
 
 /** Daily anonymization of the authors erased more than `TASKS_ERASURE_GRACE_DAYS` ago. */
 @Injectable()

@@ -1,7 +1,7 @@
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
-import { SharedServerVariable } from './utils/shared-server-variable.enum.js';
-import { SharedTestServers } from './utils/shared-test-servers.js';
+import { SharedServerVariable } from './utils/shared-server-variable.enum.ts';
+import { SharedTestServers } from './utils/shared-test-servers.ts';
 
 const published = {
   [SharedServerVariable.PostgresHost]: 'localhost',

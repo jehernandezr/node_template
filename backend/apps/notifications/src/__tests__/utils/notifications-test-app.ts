@@ -9,9 +9,9 @@ import {
   ServiceTestServers,
   type StubMember,
 } from '@platform/service/test-utils';
-import { MailpitServer } from '../../modules/email/__tests__/utils/index.js';
-import { notificationsService } from '../../notifications.service.js';
-import { EmailSenderKind } from '../../shared/enums/email-sender-kind.enum.js';
+import { MailpitServer } from '../../modules/email/__tests__/utils/index.ts';
+import { notificationsService } from '../../notifications.service.ts';
+import { EmailSenderKind } from '../../shared/enums/email-sender-kind.enum.ts';
 
 /**
  * Full notifications on real PostgreSQL and Valkey, with Mailpit as the mail server and identity's internal API answered

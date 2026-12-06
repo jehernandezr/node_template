@@ -9,15 +9,15 @@ import { Deadline } from '@platform/primitives';
 import { type Clock, ErrorDescriptor } from '@platform/kernel';
 import type { QueueDef } from '@platform/messaging';
 import type { LoggerPort } from '@platform/observability';
-import type { AwsErrorTranslator } from './aws-error-translator.js';
-import type { AwsMessagingNames } from './aws-messaging-names.js';
-import { AwsOperation } from './aws-operation.enum.js';
-import { DeliveryAction } from './delivery-action.enum.js';
-import type { PollReport } from './delivery-report.js';
-import { SqsConsumerConfig } from './sqs-consumer-config.js';
-import { SqsDeliveryMapper } from './sqs-delivery-mapper.js';
-import type { SqsDelivery } from './sqs-delivery.js';
-import type { SqsDeliveryProcessor } from './sqs-delivery-processor.js';
+import type { AwsErrorTranslator } from './aws-error-translator.ts';
+import type { AwsMessagingNames } from './aws-messaging-names.ts';
+import { AwsOperation } from './aws-operation.enum.ts';
+import { DeliveryAction } from './delivery-action.enum.ts';
+import type { PollReport } from './delivery-report.ts';
+import { SqsConsumerConfig } from './sqs-consumer-config.ts';
+import { SqsDeliveryMapper } from './sqs-delivery-mapper.ts';
+import type { SqsDelivery } from './sqs-delivery.ts';
+import type { SqsDeliveryProcessor } from './sqs-delivery-processor.ts';
 
 /**
  * Consumes an SQS queue with long polling (service mode, Fargate). A FIFO queue is received one message at a time:

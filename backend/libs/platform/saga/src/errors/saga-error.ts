@@ -1,5 +1,5 @@
 import { PlatformError, type PlatformErrorOptions } from '@platform/kernel';
-import { SagaErrorCode } from './saga-error-code.enum.js';
+import { SagaErrorCode } from './saga-error-code.enum.ts';
 
 /** Codes that indicate another run got in the way: retrying later may work. */
 const CONTENTION: ReadonlySet<SagaErrorCode> = new Set([

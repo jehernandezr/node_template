@@ -1,6 +1,6 @@
-import { RateLimitDegradationReporter } from '../../rate-limit-degradation-reporter.js';
-import type { RateLimitOperation } from '../../rate-limit-operation.enum.js';
-import type { RateLimitRule } from '../../rate-limit-rule.js';
+import { RateLimitDegradationReporter } from '../../rate-limit-degradation-reporter.ts';
+import type { RateLimitOperation } from '../../rate-limit-operation.enum.ts';
+import type { RateLimitRule } from '../../rate-limit-rule.ts';
 
 /** A failure received by {@link RecordingDegradationReporter}. */
 export interface RecordedDegradation {

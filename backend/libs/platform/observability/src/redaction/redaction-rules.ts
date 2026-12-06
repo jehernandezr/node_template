@@ -1,4 +1,4 @@
-import type { RedactionWordLists } from './redaction-word-lists.js';
+import type { RedactionWordLists } from './redaction-word-lists.ts';
 
 /**
  * Redaction rules: the word lists of `RedactionWordLists`. The defaults cover

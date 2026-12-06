@@ -6,13 +6,13 @@ import {
   type PlacementTransition,
   type ShardRouter,
 } from '@platform/sharding';
-import { TenantMoveErrorCode } from '../../errors/tenant-move-error-code.enum.js';
-import type { TenantMoveTargets } from '../../targets/tenant-move-targets.js';
-import type { TenantDataTransfer } from '../../transfer/tenant-data-transfer.js';
-import type { TenantMoveActivity } from '../tenant-move-activity.js';
-import type { TenantMoveFence } from '../tenant-move-fence.js';
-import { TenantMoveShards } from '../tenant-move-shards.js';
-import { TenantMoves } from '../tenant-moves.js';
+import { TenantMoveErrorCode } from '../../errors/tenant-move-error-code.enum.ts';
+import type { TenantMoveTargets } from '../../targets/tenant-move-targets.ts';
+import type { TenantDataTransfer } from '../../transfer/tenant-data-transfer.ts';
+import type { TenantMoveActivity } from '../tenant-move-activity.ts';
+import type { TenantMoveFence } from '../tenant-move-fence.ts';
+import { TenantMoveShards } from '../tenant-move-shards.ts';
+import { TenantMoves } from '../tenant-moves.ts';
 
 const MOVE: TenantMoveRef = {
   moveId: '01941f29-7c00-7000-8000-0000000000a2',

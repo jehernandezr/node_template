@@ -1,8 +1,8 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
-import { TraceContextCodec } from '../propagation/trace-context-codec.js';
-import { Tracing } from '../tracing/tracing.js';
-import type { RequestContextData } from './request-context-data.js';
-import type { RequestContextInit } from './request-context-init.js';
+import { TraceContextCodec } from '../propagation/trace-context-codec.ts';
+import { Tracing } from '../tracing/tracing.ts';
+import type { RequestContextData } from './request-context-data.ts';
+import type { RequestContextInit } from './request-context-init.ts';
 
 /**
  * Business context of each request, message or job: tenant, actor, region,

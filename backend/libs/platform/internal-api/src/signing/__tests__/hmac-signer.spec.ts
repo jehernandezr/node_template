@@ -1,7 +1,7 @@
 import { FixedClock } from '@platform/kernel/test-utils';
-import { InternalHeader } from '../../transport/internal-header.enum.js';
-import type { SignableRequest } from '../../auth/signable-request.js';
-import { HmacSigner } from '../hmac-signer.js';
+import { InternalHeader } from '../../transport/internal-header.enum.ts';
+import type { SignableRequest } from '../../auth/signable-request.ts';
+import { HmacSigner } from '../hmac-signer.ts';
 
 const SECRET = 'test-secret-of-the-signer';
 

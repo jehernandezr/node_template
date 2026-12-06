@@ -7,23 +7,23 @@ import {
 } from '@nestjs/common';
 import { Test, type TestingModule } from '@nestjs/testing';
 import { JobScheduleKind, JobLock, type JobLease } from '@platform/kernel';
-import { JobRunner } from '../../job-runner.js';
-import { InProcessJobLock } from '../../locks/in-process-job-lock.js';
-import { SchedulingMode } from '../../scheduling-mode.enum.js';
+import { JobRunner } from '../../job-runner.ts';
+import { InProcessJobLock } from '../../locks/in-process-job-lock.ts';
+import { SchedulingMode } from '../../scheduling-mode.enum.ts';
 import {
   JobRunResult,
   SchedulingMetric,
   SchedulingMetricAttribute,
-} from '../../scheduling-metric.enum.js';
-import { SchedulingModule } from '../scheduling.module.js';
+} from '../../scheduling-metric.enum.ts';
+import { SchedulingModule } from '../scheduling.module.ts';
 import {
   Eventually,
   FakeLogger,
   RecordingJob,
   RecordingJobBehavior,
   RecordingMetrics,
-} from '../../__tests__/utils/index.js';
-import { TestObservabilityModule } from './utils/test-observability.module.js';
+} from '../../__tests__/utils/index.ts';
+import { TestObservabilityModule } from './utils/test-observability.module.ts';
 
 class TestJobLock extends JobLock {
   override async tryAcquire(name: string): Promise<JobLease | undefined> {

@@ -1,5 +1,5 @@
-import type { SearchIndex } from '../../search-index.js';
-import { SearchTestDatabase } from './search-test-database.js';
+import type { SearchIndex } from '../../search-index.ts';
+import { SearchTestDatabase } from './search-test-database.ts';
 
 const ids = {
   invoice: '0193f1c2-0000-7000-8000-000000000101',

@@ -6,14 +6,14 @@ import {
   type UserAccess,
 } from '@contracts/identity';
 import { FlagEvaluator, type FlagContext } from '@platform/flags';
-import { AdministrativePermissions } from '../../../shared/constants/system-roles.constants.js';
-import { IdentityError } from '../../../shared/errors/identity.error.js';
-import type { UserRef } from '../../../shared/types/user-ref.type.js';
-import { EntitlementsProvider, TenantsFacade } from '../../tenants/index.js';
-import { TenantAccessRepository } from '../ports/tenant-access.repository.js';
-import { UserAccessRepository } from '../ports/user-access.repository.js';
-import { EffectiveAccessCalculator } from '../domain/effective-access-calculator.js';
-import type { UserTenant } from '../domain/user-tenant.js';
+import { AdministrativePermissions } from '../../../shared/constants/system-roles.constants.ts';
+import { IdentityError } from '../../../shared/errors/identity.error.ts';
+import type { UserRef } from '../../../shared/types/user-ref.type.ts';
+import { EntitlementsProvider, TenantsFacade } from '../../tenants/index.ts';
+import { TenantAccessRepository } from '../ports/tenant-access.repository.ts';
+import { UserAccessRepository } from '../ports/user-access.repository.ts';
+import { EffectiveAccessCalculator } from '../domain/effective-access-calculator.ts';
+import type { UserTenant } from '../domain/user-tenant.ts';
 
 /** Computes the effective access and answers the membership questions of the other modules. */
 @Injectable()

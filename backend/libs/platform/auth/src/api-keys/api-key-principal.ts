@@ -1,5 +1,5 @@
 import type { Permission } from '@contracts/identity';
-import type { ApiKeyEnvironment } from './api-key-environment.enum.js';
+import type { ApiKeyEnvironment } from './api-key-environment.enum.ts';
 
 /** Whom a valid API key represents. Instants are epoch in seconds. */
 export interface ApiKeyPrincipal {

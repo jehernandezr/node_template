@@ -1,5 +1,5 @@
-import type { ValkeyConnectionOptions } from './valkey-connection-options.js';
-import type { ValkeyTokenAuth } from './valkey-token-auth.js';
+import type { ValkeyConnectionOptions } from './valkey-connection-options.ts';
+import type { ValkeyTokenAuth } from './valkey-token-auth.ts';
 
 /** Connection data resolved from the configuration. */
 export interface ValkeyConnectionSettings {

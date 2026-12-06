@@ -1,6 +1,6 @@
-import { TenantMoveLog } from '../../ports/tenant-move-log.js';
-import type { TenantMove } from '../../domain/tenant-move.js';
-import { TenantMoveStatus } from '../../domain/tenant-move-status.enum.js';
+import { TenantMoveLog } from '../../ports/tenant-move-log.ts';
+import type { TenantMove } from '../../domain/tenant-move.ts';
+import { TenantMoveStatus } from '../../domain/tenant-move-status.enum.ts';
 
 /** In-memory move log, with the same rule as the unique index: one move in progress per tenant. */
 export class InMemoryTenantMoveLog extends TenantMoveLog {

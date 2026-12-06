@@ -1,18 +1,18 @@
 import { randomUUID } from 'node:crypto';
 import type { RouteRequest } from '@contracts/platform';
-import { AuthMethod } from '../../../auth-method.enum.js';
-import { RateLimitTier } from '../../../rate-limit-tier.enum.js';
-import { Endpoint } from '../../endpoint.decorator.js';
-import { Input } from '../../input.decorator.js';
-import { Resource } from '../../resource.decorator.js';
+import { AuthMethod } from '../../../auth-method.enum.ts';
+import { RateLimitTier } from '../../../rate-limit-tier.enum.ts';
+import { Endpoint } from '../../endpoint.decorator.ts';
+import { Input } from '../../input.decorator.ts';
+import { Resource } from '../../resource.decorator.ts';
 import {
   ApiKeyItemsRoute,
   CreateItemRoute,
   GoneItemsRoute,
   ListItemsRoute,
   OldItemsRoute,
-} from './demo-contract.js';
-import { DemoResource } from './demo-resource.enum.js';
+} from './demo-contract.ts';
+import { DemoResource } from './demo-resource.enum.ts';
 
 /** Item routes, with and without deprecation. */
 @Resource(DemoResource.Items)

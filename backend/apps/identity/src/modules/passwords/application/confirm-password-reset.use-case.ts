@@ -6,13 +6,13 @@ import {
   type PasswordResetConfirmRequest,
 } from '@contracts/identity';
 import { TransactionManager } from '@platform/kernel';
-import { IdentityError } from '../../../shared/errors/identity.error.js';
-import { SecurityAlerts } from '../../alerts/index.js';
-import { SessionsFacade } from '../../sessions/index.js';
-import { UsersFacade } from '../../users/index.js';
-import { PasswordAcceptance } from './password-acceptance.js';
-import { PasswordResetTokens } from './password-reset-tokens.js';
-import { PasswordVerifier } from './password-verifier.js';
+import { IdentityError } from '../../../shared/errors/identity.error.ts';
+import { SecurityAlerts } from '../../alerts/index.ts';
+import { SessionsFacade } from '../../sessions/index.ts';
+import { UsersFacade } from '../../users/index.ts';
+import { PasswordAcceptance } from './password-acceptance.ts';
+import { PasswordResetTokens } from './password-reset-tokens.ts';
+import { PasswordVerifier } from './password-verifier.ts';
 
 /**
  * Resets the password with the emailed token and closes every session. Redeeming the token, storing the new

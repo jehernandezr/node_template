@@ -1,4 +1,4 @@
-import { normalizeEmail } from '../email-normalization.js';
+import { normalizeEmail } from '../email-normalization.ts';
 
 describe('normalizeEmail', () => {
   it('trims and lowercases the address', () => {

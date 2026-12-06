@@ -1,8 +1,8 @@
 import { sign, verify } from 'node:crypto';
 import type { KeyObject } from 'node:crypto';
-import { AuthenticationError } from '../errors/authentication.error.js';
-import type { AccessTokenHeader } from './access-token-header.js';
-import type { ParsedJwt } from './parsed-jwt.js';
+import { AuthenticationError } from '../errors/authentication.error.ts';
+import type { AccessTokenHeader } from './access-token-header.ts';
+import type { ParsedJwt } from './parsed-jwt.ts';
 
 /** Encodes, splits and signs compact JWTs with ES256 on `node:crypto`. Pure stateless utility. */
 export class JwtCodec {

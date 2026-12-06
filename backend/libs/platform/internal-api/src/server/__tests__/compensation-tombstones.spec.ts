@@ -1,13 +1,13 @@
 import { CallOutcome } from '@platform/primitives';
-import { InternalApiReason } from '../../contract/internal-api-reason.enum.js';
-import { InternalApiErrorCode } from '../../errors/internal-api-error-code.enum.js';
-import { ServerHarness } from './utils/server-harness.js';
+import { InternalApiReason } from '../../contract/internal-api-reason.enum.ts';
+import { InternalApiErrorCode } from '../../errors/internal-api-error-code.enum.ts';
+import { ServerHarness } from './utils/server-harness.ts';
 import {
   ReleaseHandler,
   ReserveHandler,
   StockLedger,
   StockCalls,
-} from './utils/stock-ledger.js';
+} from './utils/stock-ledger.ts';
 
 const { Reserve, Release } = StockCalls;
 const FORWARD = 'saga-1:0:forward';

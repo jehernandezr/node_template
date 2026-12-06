@@ -1,7 +1,7 @@
 import { FailureKind, PlatformError } from '@platform/kernel';
 import { FailureRule } from '@platform/primitives';
-import { ValkeyCommandError } from './valkey-command.error.js';
-import { ValkeyUnavailableError } from './valkey-unavailable.error.js';
+import { ValkeyCommandError } from './valkey-command.error.ts';
+import { ValkeyUnavailableError } from './valkey-unavailable.error.ts';
 
 /**
  * Translates iovalkey client errors. As a `FailureRule` it tells the

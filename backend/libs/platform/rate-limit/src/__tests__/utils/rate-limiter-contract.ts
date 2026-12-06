@@ -1,8 +1,8 @@
 import { FixedClock } from '@platform/kernel/test-utils';
 import { InvalidArgumentError } from '@platform/primitives';
-import type { RateLimitResult } from '../../rate-limit-result.js';
-import type { RateLimitRule } from '../../rate-limit-rule.js';
-import type { RateLimiter } from '../../rate-limiter.js';
+import type { RateLimitResult } from '../../rate-limit-result.ts';
+import type { RateLimitRule } from '../../rate-limit-rule.ts';
+import type { RateLimiter } from '../../rate-limiter.ts';
 
 const START = new Date('2025-01-01T00:00:00.000Z');
 const KEY = 'k';

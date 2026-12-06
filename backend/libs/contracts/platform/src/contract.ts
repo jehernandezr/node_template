@@ -1,35 +1,35 @@
-import { CalendarDateFormat } from './constants/calendar-date.constants.js';
-import { IdentifierFormat } from './constants/identifier.constants.js';
-import { MoneyLimits } from './constants/money.constants.js';
-import { Pagination } from './constants/pagination.constants.js';
-import { TenantDirectoryLimits } from './constants/tenant-directory.constants.js';
-import { TenantMoveLimits } from './constants/tenant-move.constants.js';
-import { ValidationRules } from './constants/validation.constants.js';
-import { AccessKind } from './enums/access-kind.enum.js';
-import { ErrorAudience } from './enums/error-audience.enum.js';
-import { HttpMethod } from './enums/http-method.enum.js';
-import { MessageKind } from './enums/message-kind.enum.js';
-import { PlatformErrorCode } from './enums/platform-error-code.enum.js';
-import { QueryValueKind } from './enums/query-value-kind.enum.js';
-import { platformErrorCatalog } from './errors/platform-error-catalog.js';
-import { defineServiceContract } from './kit/define-service-contract.js';
-import { CalendarDateSchema } from './schemas/calendar-date.schema.js';
-import { EmptySchema } from './schemas/empty.schema.js';
-import { IdSchema } from './schemas/id.schema.js';
-import { TimestampSchema } from './schemas/timestamp.schema.js';
+import { CalendarDateFormat } from './constants/calendar-date.constants.ts';
+import { IdentifierFormat } from './constants/identifier.constants.ts';
+import { MoneyLimits } from './constants/money.constants.ts';
+import { Pagination } from './constants/pagination.constants.ts';
+import { TenantDirectoryLimits } from './constants/tenant-directory.constants.ts';
+import { TenantMoveLimits } from './constants/tenant-move.constants.ts';
+import { ValidationRules } from './constants/validation.constants.ts';
+import { AccessKind } from './enums/access-kind.enum.ts';
+import { ErrorAudience } from './enums/error-audience.enum.ts';
+import { HttpMethod } from './enums/http-method.enum.ts';
+import { MessageKind } from './enums/message-kind.enum.ts';
+import { PlatformErrorCode } from './enums/platform-error-code.enum.ts';
+import { QueryValueKind } from './enums/query-value-kind.enum.ts';
+import { platformErrorCatalog } from './errors/platform-error-catalog.ts';
+import { defineServiceContract } from './kit/define-service-contract.ts';
+import { CalendarDateSchema } from './schemas/calendar-date.schema.ts';
+import { EmptySchema } from './schemas/empty.schema.ts';
+import { IdSchema } from './schemas/id.schema.ts';
+import { TimestampSchema } from './schemas/timestamp.schema.ts';
 import {
   CurrencyCodeSchema,
   MoneyAmountSchema,
-} from './schemas/money.schema.js';
+} from './schemas/money.schema.ts';
 import {
   CursorSchema,
   PageLimitSchema,
   PageQuerySchema,
-} from './schemas/pagination.schema.js';
+} from './schemas/pagination.schema.ts';
 import {
   FieldErrorSchema,
   ProblemDetailsSchema,
-} from './schemas/problem-details.schema.js';
+} from './schemas/problem-details.schema.ts';
 import {
   TenantMoveAckSchema,
   TenantMoveProgressSchema,
@@ -37,13 +37,13 @@ import {
   TenantMoveTableCheckSchema,
   TenantMoveTableProgressSchema,
   TenantMoveVerificationSchema,
-} from './schemas/tenant-move.schema.js';
+} from './schemas/tenant-move.schema.ts';
 import {
   TenantDirectoryAckSchema,
   TenantDirectoryEntrySchema,
   TenantDirectoryRefSchema,
-} from './schemas/tenant-directory.schema.js';
-import { UserRefSchema } from './schemas/user-ref.schema.js';
+} from './schemas/tenant-directory.schema.ts';
+import { UserRefSchema } from './schemas/user-ref.schema.ts';
 
 /** Cross-cutting pieces used by every contract and client. */
 export const platformContract = defineServiceContract({

@@ -5,7 +5,7 @@ import {
   TenantContext,
   Tracing,
 } from '@platform/observability';
-import { TenantFanOut } from '../../tenant-fan-out.js';
+import { TenantFanOut } from '../../tenant-fan-out.ts';
 
 /**
  * The request context a test opens tenants in, as the entries do, with the `TenantFanOut` of jobs over it. Fakes of

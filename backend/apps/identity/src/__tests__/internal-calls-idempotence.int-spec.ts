@@ -21,7 +21,7 @@ import {
   IdentityTestApp,
   ShardedUsers,
   TestIds,
-} from './utils/index.js';
+} from './utils/index.ts';
 
 const runtime = new ContainerRuntime(process.env);
 

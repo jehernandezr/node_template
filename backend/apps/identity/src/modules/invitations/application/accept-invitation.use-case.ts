@@ -3,16 +3,16 @@ import { UsageMetric } from '@contracts/billing';
 import { IdentityErrorCode, type Permission } from '@contracts/identity';
 import { Clock, TransactionManager } from '@platform/kernel';
 import { QuotaChecker, QuotaExceededError } from '@platform/quotas';
-import { SecretHasher } from '../../../shared/security/secret-hasher.js';
-import { IdentityError } from '../../../shared/errors/identity.error.js';
-import type { UserRef } from '../../../shared/types/user-ref.type.js';
-import { AccessFacade } from '../../access/index.js';
-import { ApiKeysFacade } from '../../api-keys/index.js';
-import { UsersFacade } from '../../users/index.js';
-import type { InvitationPreview } from '../domain/invitation-preview.js';
-import { InvitationRepository } from '../ports/invitation.repository.js';
-import { InvitationToken } from '../domain/invitation-token.js';
-import type { Invitation } from '../domain/invitation.js';
+import { SecretHasher } from '../../../shared/security/secret-hasher.ts';
+import { IdentityError } from '../../../shared/errors/identity.error.ts';
+import type { UserRef } from '../../../shared/types/user-ref.type.ts';
+import { AccessFacade } from '../../access/index.ts';
+import { ApiKeysFacade } from '../../api-keys/index.ts';
+import { UsersFacade } from '../../users/index.ts';
+import type { InvitationPreview } from '../domain/invitation-preview.ts';
+import { InvitationRepository } from '../ports/invitation.repository.ts';
+import { InvitationToken } from '../domain/invitation-token.ts';
+import type { Invitation } from '../domain/invitation.ts';
 
 /**
  * Accepts invitations. Accepting requires a verified email equal to the invited one, an inviter who can

@@ -3,7 +3,7 @@ import {
   DeployEnvironment,
   type ConfigEnv,
 } from '@platform/config';
-import type { RuntimeAdapters } from './platform-runtime-options.js';
+import type { RuntimeAdapters } from './platform-runtime-options.ts';
 
 /** Environment variables that decide which infrastructure adapters are registered. */
 enum RuntimeAdapterVariable {

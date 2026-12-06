@@ -1,6 +1,6 @@
-import { ConfigValidationError } from '../../errors/config-validation.error.js';
-import { InMemorySecretSource } from '../../__tests__/utils/in-memory-secret-source.js';
-import { EnvironmentSecretResolver } from '../environment-secret-resolver.js';
+import { ConfigValidationError } from '../../errors/config-validation.error.ts';
+import { InMemorySecretSource } from '../../__tests__/utils/in-memory-secret-source.ts';
+import { EnvironmentSecretResolver } from '../environment-secret-resolver.ts';
 
 const PEPPER_ARN =
   'arn:aws:secretsmanager:us-east-1:123456789012:secret:nt-dev/identity/email-pepper-AbCdEf';

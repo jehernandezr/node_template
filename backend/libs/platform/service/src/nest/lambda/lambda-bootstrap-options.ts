@@ -1,6 +1,6 @@
 import type { SecretSource } from '@platform/config';
 import type { AlarmMetricsPort } from '@platform/observability';
-import type { ServiceBootstrapOptions } from '../bootstrap/service-bootstrap-options.js';
+import type { ServiceBootstrapOptions } from '../bootstrap/service-bootstrap-options.ts';
 
 /** Options of `LambdaBootstrap.http`. */
 export interface LambdaBootstrapOptions extends ServiceBootstrapOptions {

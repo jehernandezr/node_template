@@ -4,11 +4,11 @@ import {
   type ExecutionContext,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { RateLimitExceededError } from '../errors/rate-limit-exceeded.error.js';
-import { RateLimiter } from '../rate-limiter.js';
-import { RateLimitKeyResolver } from './rate-limit-key-resolver.js';
-import type { RateLimitMetadata } from './rate-limit.metadata.js';
-import { RATE_LIMIT_METADATA } from './rate-limit-tokens.js';
+import { RateLimitExceededError } from '../errors/rate-limit-exceeded.error.ts';
+import { RateLimiter } from '../rate-limiter.ts';
+import { RateLimitKeyResolver } from './rate-limit-key-resolver.ts';
+import type { RateLimitMetadata } from './rate-limit.metadata.ts';
+import { RATE_LIMIT_METADATA } from './rate-limit-tokens.ts';
 
 /** Applies the `@RateLimit` rule to the route. Routes without a rule pass. */
 @Injectable()

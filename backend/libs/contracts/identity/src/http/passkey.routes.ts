@@ -5,12 +5,12 @@ import {
   PageQuerySchema,
   PlatformErrorCode,
 } from '@contracts/platform';
-import { MfaRules } from '../constants/identity.constants.js';
-import { IdentityErrorCode, IdentityRoute } from '../enums/identifiers.enum.js';
+import { MfaRules } from '../constants/identity.constants.ts';
+import { IdentityErrorCode, IdentityRoute } from '../enums/identifiers.enum.ts';
 import {
   SignInResponseSchema,
   StepUpResultSchema,
-} from '../schemas/auth.schema.js';
+} from '../schemas/auth.schema.ts';
 import {
   PasskeyMfaOptionsRequestSchema,
   PasskeyMfaVerifyRequestSchema,
@@ -22,8 +22,8 @@ import {
   PasskeySummarySchema,
   RegisterPasskeyRequestSchema,
   RemovePasskeyRequestSchema,
-} from '../schemas/passkey.schema.js';
-import { SessionGuardErrors } from './session-guard.errors.js';
+} from '../schemas/passkey.schema.ts';
+import { SessionGuardErrors } from './session-guard.errors.ts';
 
 /** `POST /v1/auth/passkeys/options`: options to sign in with a passkey. */
 export const PasskeySignInOptionsRoute = defineRoute({

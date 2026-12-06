@@ -1,10 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import type { NotificationChannel } from '@contracts/notifications';
 import type { UserRef } from '@contracts/platform';
-import { DispatchFacade } from './dispatch.facade.js';
-import { EraseUserDeliveriesUseCase } from './erase-user-deliveries.use-case.js';
-import type { NotifyInput } from './notify.input.js';
-import { NotifyUserUseCase } from './notify-user.use-case.js';
+import { DispatchFacade } from './dispatch.facade.ts';
+import { EraseUserDeliveriesUseCase } from './erase-user-deliveries.use-case.ts';
+import type { NotifyInput } from './notify.input.ts';
+import { NotifyUserUseCase } from './notify-user.use-case.ts';
 
 /** Sends notices to users and erases their deliveries for the other modules of the process. */
 @Injectable()

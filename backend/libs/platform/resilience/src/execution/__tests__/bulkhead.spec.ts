@@ -1,5 +1,5 @@
-import { Bulkhead } from '../bulkhead.js';
-import { Deferred, Flush } from '../../__tests__/utils/index.js';
+import { Bulkhead } from '../bulkhead.ts';
+import { Deferred, Flush } from '../../__tests__/utils/index.ts';
 
 function bulkhead(
   limit: number,

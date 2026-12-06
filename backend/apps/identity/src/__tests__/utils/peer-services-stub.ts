@@ -29,8 +29,8 @@ import {
 } from '@contracts/tasks';
 import { InternalApiRoute } from '@platform/internal-api';
 import { CallOutcome } from '@platform/primitives';
-import { TenantDirectoryFollowers } from '../../modules/tenants/index.js';
-import { ErasureHold } from './erasure-hold.js';
+import { TenantDirectoryFollowers } from '../../modules/tenants/index.ts';
+import { ErasureHold } from './erasure-hold.ts';
 
 /** What the plan of a tenant allows of a metric and what it already used. */
 export interface StubQuota {

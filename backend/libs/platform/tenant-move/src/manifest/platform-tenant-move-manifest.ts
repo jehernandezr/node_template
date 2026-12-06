@@ -1,6 +1,6 @@
-import { TenantMoveManifest } from './tenant-move-manifest.js';
-import { TenantMoveSelectorKind } from './tenant-move-selector-kind.enum.js';
-import type { TenantMoveTable } from './tenant-move-table.js';
+import { TenantMoveManifest } from './tenant-move-manifest.ts';
+import { TenantMoveSelectorKind } from './tenant-move-selector-kind.enum.ts';
+import type { TenantMoveTable } from './tenant-move-table.ts';
 
 /**
  * The platform tables with tenant data that live on every shard of every service and travel with the tenant:

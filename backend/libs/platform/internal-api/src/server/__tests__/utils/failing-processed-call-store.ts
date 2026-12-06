@@ -1,8 +1,8 @@
 import type { Clock, IdGenerator } from '@platform/kernel';
 import type { FinalOutcome } from '@platform/primitives';
 import { ClaimRequest, ClaimResult } from '@platform/kernel';
-import { ProcessedCallStore } from '../../processed-call-store.js';
-import { RecordingProcessedCallStore } from './recording-processed-call-store.js';
+import { ProcessedCallStore } from '../../processed-call-store.ts';
+import { RecordingProcessedCallStore } from './recording-processed-call-store.ts';
 
 /** Store that fails in the programmed method and delegates the rest to memory. */
 export class FailingProcessedCallStore extends ProcessedCallStore {

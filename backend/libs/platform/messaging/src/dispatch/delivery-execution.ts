@@ -1,19 +1,19 @@
 import { context, SpanKind } from '@opentelemetry/api';
 import type { TraceContextRestorer, Tracing } from '@platform/observability';
-import { MessagingOperationType } from './messaging-operation-type.enum.js';
-import { MessagingSpanAttribute } from './messaging-span-attribute.enum.js';
-import type { MessageEnvelope } from '../envelope/message-envelope.js';
-import type { ClaimGuard } from './claim-guard.js';
+import { MessagingOperationType } from './messaging-operation-type.enum.ts';
+import { MessagingSpanAttribute } from './messaging-span-attribute.enum.ts';
+import type { MessageEnvelope } from '../envelope/message-envelope.ts';
+import type { ClaimGuard } from './claim-guard.ts';
 import {
   ClaimOutcomeKind,
   type AcquiredMessageClaim,
-} from './claim-outcome.js';
-import type { DeliveryClassifier } from './delivery-classifier.js';
-import type { DispatchOptions } from './dispatch-options.js';
-import type { DispatchResult } from './dispatch-result.js';
-import { DispatchOutcome } from './dispatch-outcome.enum.js';
-import type { MessageDispatcherOptions } from './message-dispatcher-options.js';
-import type { PreparedDelivery } from './handler-registry.js';
+} from './claim-outcome.ts';
+import type { DeliveryClassifier } from './delivery-classifier.ts';
+import type { DispatchOptions } from './dispatch-options.ts';
+import type { DispatchResult } from './dispatch-result.ts';
+import { DispatchOutcome } from './dispatch-outcome.enum.ts';
+import type { MessageDispatcherOptions } from './message-dispatcher-options.ts';
+import type { PreparedDelivery } from './handler-registry.ts';
 
 /** How far the execution got, to decide what an error means. */
 enum Stage {

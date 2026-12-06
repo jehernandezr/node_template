@@ -1,4 +1,4 @@
-import { Clock } from './clock.js';
+import { Clock } from './clock.ts';
 
 /** `Clock` over the process time, for production code. */
 export class SystemClock extends Clock {

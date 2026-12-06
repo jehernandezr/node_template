@@ -5,8 +5,8 @@ import {
   ScheduledJob,
   type JobSchedule,
 } from '@platform/kernel';
-import { TasksJob } from '../../../shared/enums/tasks-job.enum.js';
-import { PurgeDeletedTasksUseCase } from '../application/purge-deleted-tasks.use-case.js';
+import { TasksJob } from '../../../shared/enums/tasks-job.enum.ts';
+import { PurgeDeletedTasksUseCase } from '../application/purge-deleted-tasks.use-case.ts';
 
 /** Runs the purge of deleted tasks once a day, on one replica at a time. */
 @Injectable()

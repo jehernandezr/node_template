@@ -4,8 +4,8 @@ import { OutboxStatus } from '@platform/messaging';
 import { ManagerIntent } from '@platform/persistence';
 import { ShardedTestDatabase } from '@platform/persistence/test-utils';
 import type { DataSource } from 'typeorm';
-import { OutboxEntity } from '../entities/outbox.entity.js';
-import { PlatformTestDatabase } from './utils/platform-test-database.js';
+import { OutboxEntity } from '../entities/outbox.entity.ts';
+import { PlatformTestDatabase } from './utils/platform-test-database.ts';
 
 jest.setTimeout(180_000);
 

@@ -20,20 +20,20 @@ import {
 import { SagaStatus, Sagas } from '@platform/saga';
 import { TenantStatus, type TenantPlacement } from '@platform/sharding';
 import { Test, type TestingModule } from '@nestjs/testing';
-import { ChangeSmokeOrderStatus } from '../orders/change-smoke-order-status.js';
-import { RegisterSmokeOrder } from '../orders/register-smoke-order.js';
-import { SmokeOrderCache } from '../orders/smoke-order-cache.js';
-import { SmokeOrderLedger } from '../orders/smoke-order-ledger.js';
-import { SmokeOrderStatus } from '../orders/smoke-order-status.enum.js';
-import { SmokeStockHandlers } from '../orders/smoke-stock-handlers.js';
-import { SmokeWelcomeSaga } from '../orders/smoke-welcome-saga.js';
-import { SmokeAppModule } from '../smoke-app.module.js';
+import { ChangeSmokeOrderStatus } from '../orders/change-smoke-order-status.ts';
+import { RegisterSmokeOrder } from '../orders/register-smoke-order.ts';
+import { SmokeOrderCache } from '../orders/smoke-order-cache.ts';
+import { SmokeOrderLedger } from '../orders/smoke-order-ledger.ts';
+import { SmokeOrderStatus } from '../orders/smoke-order-status.enum.ts';
+import { SmokeStockHandlers } from '../orders/smoke-stock-handlers.ts';
+import { SmokeWelcomeSaga } from '../orders/smoke-welcome-saga.ts';
+import { SmokeAppModule } from '../smoke-app.module.ts';
 import {
   FakeSnsClient,
   FakeSqsClient,
   SmokeInfrastructure,
   SmokeTenantContext,
-} from './utils/index.js';
+} from './utils/index.ts';
 
 jest.setTimeout(120_000);
 

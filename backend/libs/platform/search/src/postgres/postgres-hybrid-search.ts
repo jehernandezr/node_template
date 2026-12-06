@@ -1,12 +1,12 @@
 import { PersistenceError, type RepositoryKit } from '@platform/persistence';
-import type { EmbeddingProvider } from '../embedding-provider.js';
-import type { SearchLanguage } from '../search-language.enum.js';
-import type { SearchQuery } from '../search-query.js';
-import { SearchSchema } from '../search-schema.js';
+import type { EmbeddingProvider } from '../embedding-provider.ts';
+import type { SearchLanguage } from '../search-language.enum.ts';
+import type { SearchQuery } from '../search-query.ts';
+import { SearchSchema } from '../search-schema.ts';
 import {
   PostgresSearchIndex,
   type RankingSql,
-} from './postgres-search-index.js';
+} from './postgres-search-index.ts';
 
 /**
  * Full text and semantic neighbors (pgvector cosine distance) combined by reciprocal rank

@@ -1,7 +1,7 @@
-import type { FlagContext } from './flag-context.js';
-import type { FlagRule } from './flag-rule.js';
-import { FlagStore } from './flag-store.js';
-import { RolloutBucket } from './rollout-bucket.js';
+import type { FlagContext } from './flag-context.ts';
+import type { FlagRule } from './flag-rule.ts';
+import { FlagStore } from './flag-store.ts';
+import { RolloutBucket } from './rollout-bucket.ts';
 
 /** Decides which flags are on for a context. */
 export class FlagEvaluator {

@@ -1,5 +1,5 @@
-import { ResilienceErrorCode } from '../../errors/resilience-error-code.enum.js';
-import { PolicyName } from '../policy-name.js';
+import { ResilienceErrorCode } from '../../errors/resilience-error-code.enum.ts';
+import { PolicyName } from '../policy-name.ts';
 
 describe('PolicyName', () => {
   it.each(['cache', 'payments', 'external.api-v2', 'a_b', '0x1'])(

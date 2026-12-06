@@ -8,19 +8,19 @@ import {
   InMemoryTransactionManager,
   RecordingMessageBus,
 } from '@platform/messaging/test-utils';
-import { BillingSettings } from '../../billing.settings.js';
-import { BillingPeriod } from '../../modules/subscriptions/domain/billing-period.js';
-import { Subscription } from '../../modules/subscriptions/domain/subscription.js';
-import { ChangePlanUseCase } from '../../modules/subscriptions/application/change-plan.use-case.js';
-import { CloseSubscriptionPeriodUseCase } from '../../modules/subscriptions/application/close-subscription-period.use-case.js';
-import { LocalSubscriptionsFacade } from '../../modules/subscriptions/application/local-subscriptions.facade.js';
-import { OpenSubscriptionUseCase } from '../../modules/subscriptions/application/open-subscription.use-case.js';
-import { SubscriptionEvents } from '../../modules/subscriptions/application/subscription-events.js';
-import { SubscriptionStanding } from '../../modules/subscriptions/application/subscription-standing.js';
-import { CatalogPlans } from './catalog-plans.js';
-import { FixedUsage } from './fixed-usage.js';
-import { InMemorySubscriptions } from './in-memory-subscriptions.js';
-import { SingleTenantMaintenance } from './single-tenant-maintenance.js';
+import { BillingSettings } from '../../billing.settings.ts';
+import { BillingPeriod } from '../../modules/subscriptions/domain/billing-period.ts';
+import { Subscription } from '../../modules/subscriptions/domain/subscription.ts';
+import { ChangePlanUseCase } from '../../modules/subscriptions/application/change-plan.use-case.ts';
+import { CloseSubscriptionPeriodUseCase } from '../../modules/subscriptions/application/close-subscription-period.use-case.ts';
+import { LocalSubscriptionsFacade } from '../../modules/subscriptions/application/local-subscriptions.facade.ts';
+import { OpenSubscriptionUseCase } from '../../modules/subscriptions/application/open-subscription.use-case.ts';
+import { SubscriptionEvents } from '../../modules/subscriptions/application/subscription-events.ts';
+import { SubscriptionStanding } from '../../modules/subscriptions/application/subscription-standing.ts';
+import { CatalogPlans } from './catalog-plans.ts';
+import { FixedUsage } from './fixed-usage.ts';
+import { InMemorySubscriptions } from './in-memory-subscriptions.ts';
+import { SingleTenantMaintenance } from './single-tenant-maintenance.ts';
 
 /** The subscription use cases of one tenant over doubles: a fixed clock, a plan catalog and a recording bus. */
 export class SubscriptionsHarness {

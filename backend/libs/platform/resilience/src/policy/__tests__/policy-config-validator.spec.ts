@@ -1,7 +1,7 @@
 import { BackoffStrategy, RetryPolicy } from '@platform/primitives';
-import { ResilienceErrorCode } from '../../errors/resilience-error-code.enum.js';
-import { PolicyConfigValidator } from '../policy-config-validator.js';
-import type { ResiliencePolicyConfig } from '../resilience-policy-config.js';
+import { ResilienceErrorCode } from '../../errors/resilience-error-code.enum.ts';
+import { PolicyConfigValidator } from '../policy-config-validator.ts';
+import type { ResiliencePolicyConfig } from '../resilience-policy-config.ts';
 
 const VALID: ResiliencePolicyConfig = {
   timeoutMs: 100,

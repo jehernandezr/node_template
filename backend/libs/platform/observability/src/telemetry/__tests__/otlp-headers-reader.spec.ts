@@ -1,4 +1,4 @@
-import { OtlpHeadersReader } from '../otlp-headers-reader.js';
+import { OtlpHeadersReader } from '../otlp-headers-reader.ts';
 
 describe('OtlpHeadersReader', () => {
   const reader = new OtlpHeadersReader();

@@ -2,14 +2,14 @@ import {
   FixedRandomSource,
   SequentialIdGenerator,
 } from '@platform/kernel/test-utils';
-import type { RequestContextData } from '../../context/request-context-data.js';
-import { RequestContextStore } from '../../context/request-context-store.js';
-import { DebugSampler } from '../../logging/debug-sampler.js';
-import { Redactor } from '../../redaction/redactor.js';
-import { TraceContextCodec } from '../../propagation/trace-context-codec.js';
-import { Tracing } from '../../tracing/tracing.js';
-import { RequestContextMiddleware } from '../request-context.middleware.js';
-import { RecordingResponse } from './utils/recording-response.js';
+import type { RequestContextData } from '../../context/request-context-data.ts';
+import { RequestContextStore } from '../../context/request-context-store.ts';
+import { DebugSampler } from '../../logging/debug-sampler.ts';
+import { Redactor } from '../../redaction/redactor.ts';
+import { TraceContextCodec } from '../../propagation/trace-context-codec.ts';
+import { Tracing } from '../../tracing/tracing.ts';
+import { RequestContextMiddleware } from '../request-context.middleware.ts';
+import { RecordingResponse } from './utils/recording-response.ts';
 
 const EXTERNAL_TRACE = '4bf92f3577b34da6a3ce929d0e0e4736';
 const EXTERNAL_SPAN = '00f067aa0ba902b7';

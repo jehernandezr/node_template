@@ -1,7 +1,7 @@
 import type { RandomSource } from '@platform/kernel';
-import { PrimitivesGuard } from '../errors/primitives-guard.js';
-import { BackoffStrategy } from './backoff-strategy.enum.js';
-import type { RetryPolicy } from './retry-policy.js';
+import { PrimitivesGuard } from '../errors/primitives-guard.ts';
+import { BackoffStrategy } from './backoff-strategy.enum.ts';
+import type { RetryPolicy } from './retry-policy.ts';
 
 /** Computes the wait before each retry according to a `RetryPolicy`. */
 export class Backoff {

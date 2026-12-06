@@ -1,5 +1,5 @@
-import type { AccessGrant } from '../../access/access-grant.js';
-import { AccessGrantSource } from '../../access/access-grant-source.js';
+import type { AccessGrant } from '../../access/access-grant.ts';
+import { AccessGrantSource } from '../../access/access-grant-source.ts';
 
 /** Test grant source: returns the grant set per user and counts the calls. */
 export class FakeAccessGrantSource extends AccessGrantSource {

@@ -1,13 +1,13 @@
 import { Global, Module } from '@nestjs/common';
 import { AuthStateWriter } from '@platform/auth';
 import { ValkeyAuthStateWriter } from '@platform/adapters-valkey';
-import { IdentitySettings } from '../../identity.settings.js';
+import { IdentitySettings } from '../../identity.settings.ts';
 import {
   ConfigSigningKeyProvider,
   SigningKeyJwksSource,
   SigningKeyProvider,
-} from '../../modules/tokens/index.js';
-import { ClientIpContext } from './client-ip-context.js';
+} from '../../modules/tokens/index.ts';
+import { ClientIpContext } from './client-ip-context.ts';
 
 /**
  * Identity infrastructure that `AuthModule` and the business modules share: the `auth:*` writer, the signing keys

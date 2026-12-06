@@ -1,5 +1,5 @@
-import type { TenantPlacement } from '../model/tenant-placement.js';
-import type { SharedRecordKind } from './shared-record-kind.enum.js';
+import type { TenantPlacement } from '../model/tenant-placement.ts';
+import type { SharedRecordKind } from './shared-record-kind.enum.ts';
 
 /** A placement as stored in the shared cache, with the instant from which it is no longer trusted. */
 export interface SharedPlacementEntry {

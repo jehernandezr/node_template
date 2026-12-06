@@ -1,7 +1,7 @@
 import { PlatformError, FailureKind } from '@platform/kernel';
-import { PersistenceErrorCode } from './persistence-error-code.enum.js';
-import type { PersistenceErrorOptions } from './persistence-error-options.js';
-import { PostgresFailureClassifier } from './postgres-failure-classifier.js';
+import { PersistenceErrorCode } from './persistence-error-code.enum.ts';
+import type { PersistenceErrorOptions } from './persistence-error-options.ts';
+import { PostgresFailureClassifier } from './postgres-failure-classifier.ts';
 
 /**
  * Persistence layer error. `failureKind` and `retryable` come from the code,

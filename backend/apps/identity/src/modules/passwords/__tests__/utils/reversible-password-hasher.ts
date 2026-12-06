@@ -1,4 +1,4 @@
-import { PasswordHasher } from '../../ports/password-hasher.js';
+import { PasswordHasher } from '../../ports/password-hasher.ts';
 
 /** Hasher whose hash is the password with a prefix, so a test can read which password was stored. */
 export class ReversiblePasswordHasher extends PasswordHasher {

@@ -2,12 +2,12 @@ import { defineCall } from '@contracts/platform';
 import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { CallOutcome } from '@platform/primitives';
 import { z } from 'zod';
-import type { HandlerResult } from '../server/handler-result.js';
-import { CallHandler } from '../server/call-handler.js';
+import type { HandlerResult } from '../server/handler-result.ts';
+import { CallHandler } from '../server/call-handler.ts';
 import {
   InProcessInternalApi,
   RecordingTransactionManager,
-} from './utils/index.js';
+} from './utils/index.ts';
 
 const OpenAccount = defineCall({
   id: 'ledger.accounts.open.v1',

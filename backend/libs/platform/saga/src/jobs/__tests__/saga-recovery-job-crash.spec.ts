@@ -1,16 +1,16 @@
 import { CallOutcome } from '@platform/primitives';
-import { AmbientSagaScopes } from '../../store/ambient-saga-scopes.js';
-import { SagaStatus } from '../../model/saga-status.enum.js';
-import { StepDirection } from '../../model/step-direction.enum.js';
-import { StepStatus } from '../../model/step-status.enum.js';
+import { AmbientSagaScopes } from '../../store/ambient-saga-scopes.ts';
+import { SagaStatus } from '../../model/saga-status.enum.ts';
+import { StepDirection } from '../../model/step-direction.enum.ts';
+import { StepStatus } from '../../model/step-status.enum.ts';
 import {
   CrashingSagaStore,
   FakeParticipant,
   ProcessDied,
   SagaEngineKit,
   ThreeStepSaga,
-} from '../../__tests__/utils/index.js';
-import { SagaRecoveryJob } from '../saga-recovery-job.js';
+} from '../../__tests__/utils/index.ts';
+import { SagaRecoveryJob } from '../saga-recovery-job.ts';
 
 /** Beyond the default 30 s lease: the crashed process no longer renews it. */
 const LEASE_EXPIRED_MS = 30_001;

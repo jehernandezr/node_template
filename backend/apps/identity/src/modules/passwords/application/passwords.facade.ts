@@ -1,4 +1,4 @@
-import type { UserRef } from '../../../shared/types/user-ref.type.js';
+import type { UserRef } from '../../../shared/types/user-ref.type.ts';
 
 /** Password checks and credential setup that sign-in, registration and account erasure use from `passwords`. */
 export abstract class PasswordsFacade {

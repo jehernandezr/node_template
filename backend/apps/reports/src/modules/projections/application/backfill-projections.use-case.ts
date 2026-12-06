@@ -2,19 +2,19 @@ import { TenantFanOut } from '@platform/persistence';
 import { Injectable } from '@nestjs/common';
 import { TransactionManager, type JobContext } from '@platform/kernel';
 import { LoggerPort } from '@platform/observability';
-import { ReportsDefaults } from '../../../shared/constants/reports-defaults.constants.js';
+import { ReportsDefaults } from '../../../shared/constants/reports-defaults.constants.ts';
 import {
   BackfillProgress,
   BackfillSource,
   type Backfill,
-} from '../ports/backfill-progress.js';
-import { FinanceProjection } from '../ports/finance-projection.js';
-import { InvoiceProgress } from '../domain/invoice-progress.js';
-import { InvoiceHistory } from '../ports/invoice-history.js';
-import { ReportTenants } from '../ports/report-tenants.js';
-import { TaskHistory } from '../ports/task-history.js';
-import { TaskProjection } from '../ports/task-projection.js';
-import { TaskCompletion } from '../domain/task-completion.js';
+} from '../ports/backfill-progress.ts';
+import { FinanceProjection } from '../ports/finance-projection.ts';
+import { InvoiceProgress } from '../domain/invoice-progress.ts';
+import { InvoiceHistory } from '../ports/invoice-history.ts';
+import { ReportTenants } from '../ports/report-tenants.ts';
+import { TaskHistory } from '../ports/task-history.ts';
+import { TaskProjection } from '../ports/task-projection.ts';
+import { TaskCompletion } from '../domain/task-completion.ts';
 
 /**
  * Backfills the task and invoice projections of the tenants that existed before reports, paging through

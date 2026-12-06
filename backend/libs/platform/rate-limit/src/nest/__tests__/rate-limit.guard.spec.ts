@@ -1,11 +1,11 @@
 import { KernelModule } from '@platform/kernel/nest';
 import 'reflect-metadata';
 import { Test } from '@nestjs/testing';
-import { RateLimitErrorCode } from '../../errors/rate-limit-error-code.enum.js';
-import { RateLimit } from '../rate-limit.metadata.js';
-import { RateLimitGuard } from '../rate-limit.guard.js';
-import { RateLimitModule } from '../rate-limit.module.js';
-import { FakeHttpExecutionContext } from './utils/fake-http-execution-context.js';
+import { RateLimitErrorCode } from '../../errors/rate-limit-error-code.enum.ts';
+import { RateLimit } from '../rate-limit.metadata.ts';
+import { RateLimitGuard } from '../rate-limit.guard.ts';
+import { RateLimitModule } from '../rate-limit.module.ts';
+import { FakeHttpExecutionContext } from './utils/fake-http-execution-context.ts';
 
 const START = new Date('2025-01-01T00:00:00.000Z');
 

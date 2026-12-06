@@ -1,9 +1,9 @@
-import { DestructiveSqlDetector } from './destructive-sql-detector.js';
-import { MigrationSafetyCheck } from './migration-safety-check.js';
-import { MigrationSafetyCommand } from './migration-safety-command.js';
-import { MigrationSourceScanner } from './migration-source-scanner.js';
-import { NodeMigrationFiles } from './node-migration-files.js';
-import { ReviewedTightenings } from './reviewed-tightenings.js';
+import { DestructiveSqlDetector } from './destructive-sql-detector.ts';
+import { MigrationSafetyCheck } from './migration-safety-check.ts';
+import { MigrationSafetyCommand } from './migration-safety-command.ts';
+import { MigrationSourceScanner } from './migration-source-scanner.ts';
+import { NodeMigrationFiles } from './node-migration-files.ts';
+import { ReviewedTightenings } from './reviewed-tightenings.ts';
 
 const command = new MigrationSafetyCommand(
   new NodeMigrationFiles(),

@@ -1,5 +1,5 @@
 import type { Page, UserRef } from '@contracts/platform';
-import type { TaskStatus } from '../enums/tasks.enum.js';
+import type { TaskStatus } from '../enums/tasks.enum.ts';
 
 /** Task of the organization. Its owner is the tenant, not whoever creates it. */
 export interface Task {

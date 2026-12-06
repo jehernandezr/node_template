@@ -1,6 +1,6 @@
-import { DeployEnvironment } from './enums/deploy-environment.enum.js';
-import { NodeEnv } from './enums/node-env.enum.js';
-import { ConfigValidationError } from './errors/config-validation.error.js';
+import { DeployEnvironment } from './enums/deploy-environment.enum.ts';
+import { NodeEnv } from './enums/node-env.enum.ts';
+import { ConfigValidationError } from './errors/config-validation.error.ts';
 
 /** The variables that tell a built artifact from a development process and name its environment. */
 enum BuiltArtifactVariable {

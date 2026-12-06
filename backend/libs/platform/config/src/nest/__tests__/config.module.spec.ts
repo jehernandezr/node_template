@@ -1,14 +1,14 @@
 import { Module } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { z } from 'zod';
-import { AppConfig } from '../../app-config.js';
-import { ConfigSection } from '../../config-section.js';
-import { ConfigErrorCode } from '../../errors/config-error-code.enum.js';
-import { envBoolean, envNumber } from '../../env.js';
-import { DeployEnvironment } from '../../enums/deploy-environment.enum.js';
-import { NodeEnv } from '../../enums/node-env.enum.js';
-import { ServiceConfig } from '../../sections/service.config.js';
-import { ConfigModule } from '../config.module.js';
+import { AppConfig } from '../../app-config.ts';
+import { ConfigSection } from '../../config-section.ts';
+import { ConfigErrorCode } from '../../errors/config-error-code.enum.ts';
+import { envBoolean, envNumber } from '../../env.ts';
+import { DeployEnvironment } from '../../enums/deploy-environment.enum.ts';
+import { NodeEnv } from '../../enums/node-env.enum.ts';
+import { ServiceConfig } from '../../sections/service.config.ts';
+import { ConfigModule } from '../config.module.ts';
 
 const BILLING = new ConfigSection(
   'billing',

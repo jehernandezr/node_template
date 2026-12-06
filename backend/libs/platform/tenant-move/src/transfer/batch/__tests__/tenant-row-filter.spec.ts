@@ -1,8 +1,8 @@
-import { TenantMoveErrorCode } from '../../../errors/tenant-move-error-code.enum.js';
-import { TenantMoveManifest } from '../../../manifest/tenant-move-manifest.js';
-import { TenantMoveSelectorKind } from '../../../manifest/tenant-move-selector-kind.enum.js';
-import type { TenantMoveTable } from '../../../manifest/tenant-move-table.js';
-import { TenantRowFilter } from '../tenant-row-filter.js';
+import { TenantMoveErrorCode } from '../../../errors/tenant-move-error-code.enum.ts';
+import { TenantMoveManifest } from '../../../manifest/tenant-move-manifest.ts';
+import { TenantMoveSelectorKind } from '../../../manifest/tenant-move-selector-kind.enum.ts';
+import type { TenantMoveTable } from '../../../manifest/tenant-move-table.ts';
+import { TenantRowFilter } from '../tenant-row-filter.ts';
 
 class FixedManifest extends TenantMoveManifest {
   constructor(private readonly entries: readonly TenantMoveTable[]) {

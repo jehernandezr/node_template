@@ -1,5 +1,5 @@
-import type { AwsCredentials } from '../../aws-credentials.js';
-import { AwsCredentialsProvider } from '../../aws-credentials-provider.js';
+import type { AwsCredentials } from '../../aws-credentials.ts';
+import { AwsCredentialsProvider } from '../../aws-credentials-provider.ts';
 
 /** Always returns the same credentials, without querying the SDK chain. */
 export class StaticCredentialsProvider extends AwsCredentialsProvider {

@@ -1,6 +1,6 @@
 import type { CatalogDataSource } from '@platform/persistence';
 import type { DataSource } from 'typeorm';
-import type { FakeDataSource } from './fake-data-source.js';
+import type { FakeDataSource } from './fake-data-source.ts';
 
 /** Test catalog that always hands out the same test `DataSource` and counts the requests. */
 export class FakeCatalogDataSource {

@@ -1,4 +1,4 @@
-import type { AccessGrant } from './access-grant.js';
+import type { AccessGrant } from './access-grant.ts';
 
 /**
  * Source of truth for access: identity implements it in process with its

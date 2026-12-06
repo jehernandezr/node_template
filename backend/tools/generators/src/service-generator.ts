@@ -1,8 +1,8 @@
-import { ServiceName } from '../../../infra/scripts/service-name.js';
-import type { GeneratedFileWriter } from './generated-file-writer.js';
-import { NameForms } from './name-forms.js';
-import type { TemplateRenderer } from './template-renderer.js';
-import type { TemplateFile, TemplateSource } from './template-source.js';
+import { ServiceName } from '../../../infra/scripts/service-name.ts';
+import type { GeneratedFileWriter } from './generated-file-writer.ts';
+import { NameForms } from './name-forms.ts';
+import type { TemplateRenderer } from './template-renderer.ts';
+import type { TemplateFile, TemplateSource } from './template-source.ts';
 
 /**
  * Creates a service with the same structure as the others: the app, its contract with the move calls and the `dev`

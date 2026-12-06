@@ -1,4 +1,4 @@
-import type { PersistenceContext } from './persistence-context.js';
+import type { PersistenceContext } from './persistence-context.ts';
 
 /** Source of the request context. It is called on every statement, so it must be cheap. */
 export abstract class PersistenceContextProvider {

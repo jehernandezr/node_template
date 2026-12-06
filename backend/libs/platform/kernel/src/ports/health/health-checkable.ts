@@ -1,4 +1,4 @@
-import type { HealthReport } from './health-report.js';
+import type { HealthReport } from './health-report.ts';
 
 /** Dependency whose state can be queried, such as a database or cache client. */
 export abstract class HealthCheckable {

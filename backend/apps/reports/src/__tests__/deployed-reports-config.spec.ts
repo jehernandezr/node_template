@@ -6,8 +6,8 @@ import {
   DeployedServiceHost,
   PlainDataStores,
 } from '@platform/service/test-utils';
-import { reportsConfigSchema } from '../reports.config.js';
-import { reportsService } from '../reports.service.js';
+import { reportsConfigSchema } from '../reports.config.ts';
+import { reportsService } from '../reports.service.ts';
 
 const deployed = (environment: DeployEnvironment): ConfigEnv =>
   DeployedServiceEnvironment.of('reports', environment, {});

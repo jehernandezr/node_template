@@ -1,4 +1,4 @@
-import type { RoutingCache } from '../../ports/routing-cache.js';
+import type { RoutingCache } from '../../ports/routing-cache.ts';
 
 /** What the contract test needs from a shared cache: the port and how to advance time. */
 export interface RoutingCacheContractSubject {

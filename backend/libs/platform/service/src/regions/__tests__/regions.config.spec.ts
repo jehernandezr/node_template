@@ -1,4 +1,4 @@
-import { regionsConfigSchema, ServiceRegions } from '../regions.config.js';
+import { regionsConfigSchema, ServiceRegions } from '../regions.config.ts';
 
 const REGIONS = JSON.stringify([
   {

@@ -1,11 +1,11 @@
 import { UserStatus } from '@contracts/identity';
 import { IdGenerator } from '@platform/kernel';
 import { SequentialIdGenerator } from '@platform/kernel/test-utils';
-import type { UserRef } from '../../../../shared/types/user-ref.type.js';
-import { normalizeEmail } from '../../../../shared/utils/email-normalization.js';
-import { UsersFacade } from '../../application/users.facade.js';
-import type { RegisterUserInput } from '../../domain/register-user-input.js';
-import type { UserSnapshot } from '../../domain/user-snapshot.js';
+import type { UserRef } from '../../../../shared/types/user-ref.type.ts';
+import { normalizeEmail } from '../../../../shared/utils/email-normalization.ts';
+import { UsersFacade } from '../../application/users.facade.ts';
+import type { RegisterUserInput } from '../../domain/register-user-input.ts';
+import type { UserSnapshot } from '../../domain/user-snapshot.ts';
 
 /** In-memory users. Stores normalized emails, like the real adapter. */
 export class InMemoryUsersFacade extends UsersFacade {

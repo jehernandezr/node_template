@@ -1,5 +1,5 @@
 import type { UserRef } from '@contracts/platform';
-import type { Delivery } from '../domain/delivery.js';
+import type { Delivery } from '../domain/delivery.ts';
 
 /** Deliveries of the notifications of one user, routed to the shard of that user with `forUser`. */
 export abstract class DeliveryRepository {

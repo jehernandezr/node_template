@@ -4,12 +4,12 @@ import {
   SesInboxQueue,
 } from '@platform/adapters-aws';
 import { SystemClock } from '@platform/kernel';
-import type { Mailbox } from './mailbox.js';
-import { MailboxKind } from './mailbox-kind.enum.js';
-import { MailpitMailbox } from './mailpit-mailbox.js';
-import { MotoSesMailbox } from './moto-ses-mailbox.js';
-import { SesInboxMailbox } from './ses-inbox-mailbox.js';
-import type { SmokeSettings } from './smoke-settings.js';
+import type { Mailbox } from './mailbox.ts';
+import { MailboxKind } from './mailbox-kind.enum.ts';
+import { MailpitMailbox } from './mailpit-mailbox.ts';
+import { MotoSesMailbox } from './moto-ses-mailbox.ts';
+import { SesInboxMailbox } from './ses-inbox-mailbox.ts';
+import type { SmokeSettings } from './smoke-settings.ts';
 
 /** Opens the mailbox the settings name. Whoever opens it closes it. */
 export class MailboxFactory {

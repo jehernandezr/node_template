@@ -1,6 +1,6 @@
 import { FailureKind } from '@platform/kernel';
-import { BloomError } from './bloom-error.js';
-import { BloomErrorCode } from './bloom-error-code.enum.js';
+import { BloomError } from './bloom-error.ts';
+import { BloomErrorCode } from './bloom-error-code.enum.ts';
 
 /** A size, a rate, a name or a definition is out of range. */
 export class InvalidParametersError extends BloomError {

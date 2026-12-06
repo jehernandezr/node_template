@@ -1,15 +1,15 @@
 import { BadRequestException, UnauthorizedException } from '@nestjs/common';
 import { FixedClock } from '@platform/kernel/test-utils';
 import { CallOutcome } from '@platform/primitives';
-import { HmacInternalCallAuthenticator } from '../../auth/hmac-internal-call-authenticator.js';
-import { LatticeIdentityAuthenticator } from '../../auth/lattice-identity-authenticator.js';
-import { LatticeEntries } from '../../server/lattice-entries.js';
-import { HmacSigner } from '../../signing/hmac-signer.js';
-import { CallMetaReader } from '../../transport/call-meta-reader.js';
-import { InternalApiRoute } from '../../transport/internal-api-route.js';
-import { InternalHeader } from '../../transport/internal-header.enum.js';
-import { InternalApiController } from '../internal-api.controller.js';
-import { StubInternalRouter } from './utils/stub-internal-router.js';
+import { HmacInternalCallAuthenticator } from '../../auth/hmac-internal-call-authenticator.ts';
+import { LatticeIdentityAuthenticator } from '../../auth/lattice-identity-authenticator.ts';
+import { LatticeEntries } from '../../server/lattice-entries.ts';
+import { HmacSigner } from '../../signing/hmac-signer.ts';
+import { CallMetaReader } from '../../transport/call-meta-reader.ts';
+import { InternalApiRoute } from '../../transport/internal-api-route.ts';
+import { InternalHeader } from '../../transport/internal-header.enum.ts';
+import { InternalApiController } from '../internal-api.controller.ts';
+import { StubInternalRouter } from './utils/stub-internal-router.ts';
 
 const SECRET = 'test-secret-of-the-controller';
 const CALL_ID = 'billing.invoices.create.v1';

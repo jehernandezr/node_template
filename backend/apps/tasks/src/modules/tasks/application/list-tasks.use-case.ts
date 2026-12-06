@@ -4,13 +4,13 @@ import {
   type ListTasksRequest,
   type TaskPage,
 } from '@contracts/tasks';
-import { TasksDefaults } from '../../../shared/constants/tasks-defaults.constants.js';
-import { TaskRepository } from '../ports/task.repository.js';
-import { TaskSearch } from '../ports/task-search.js';
-import { TasksError } from '../domain/tasks.error.js';
-import type { Task } from '../domain/task.js';
-import { TaskCursors } from './task-cursors.js';
-import { TaskViews } from './task-views.js';
+import { TasksDefaults } from '../../../shared/constants/tasks-defaults.constants.ts';
+import { TaskRepository } from '../ports/task.repository.ts';
+import { TaskSearch } from '../ports/task-search.ts';
+import { TasksError } from '../domain/tasks.error.ts';
+import type { Task } from '../domain/task.ts';
+import { TaskCursors } from './task-cursors.ts';
+import { TaskViews } from './task-views.ts';
 
 /** Lists the tenant's tasks, from newest to oldest, or searches them by text if `q` is present. */
 @Injectable()

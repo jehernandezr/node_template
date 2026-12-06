@@ -1,5 +1,5 @@
 import type { Type } from '@nestjs/common';
-import type { UsageCounterStore } from '../usage-counter-store.js';
+import type { UsageCounterStore } from '../usage-counter-store.ts';
 
 /** Options of `MeteringModule.forRoot`. */
 export interface MeteringModuleOptions {

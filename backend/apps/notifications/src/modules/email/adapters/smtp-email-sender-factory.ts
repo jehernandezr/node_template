@@ -1,5 +1,5 @@
 import type { Clock, IdGenerator } from '@platform/kernel';
-import { SmtpEmailSender, type SmtpEndpoint } from './smtp-email-sender.js';
+import { SmtpEmailSender, type SmtpEndpoint } from './smtp-email-sender.ts';
 
 /** Creates the SMTP sender of an endpoint with the service's ids and clock. */
 export class SmtpEmailSenderFactory {

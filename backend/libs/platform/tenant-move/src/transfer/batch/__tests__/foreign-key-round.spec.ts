@@ -1,8 +1,8 @@
 import { PostgresSqlState } from '@platform/persistence';
 import { QueryFailedError } from 'typeorm';
-import { TenantMoveErrorCode } from '../../../errors/tenant-move-error-code.enum.js';
-import { TenantMoveError } from '../../../errors/tenant-move.error.js';
-import { ForeignKeyRound } from '../foreign-key-round.js';
+import { TenantMoveErrorCode } from '../../../errors/tenant-move-error-code.enum.ts';
+import { TenantMoveError } from '../../../errors/tenant-move.error.ts';
+import { ForeignKeyRound } from '../foreign-key-round.ts';
 
 class SqlStateError extends Error {
   constructor(readonly code: string) {

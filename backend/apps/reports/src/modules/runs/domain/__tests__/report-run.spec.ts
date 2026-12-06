@@ -6,7 +6,7 @@ import {
   ReportsErrorCode,
   ReportType,
 } from '@contracts/reports';
-import { ReportRun } from '../report-run.js';
+import { ReportRun } from '../report-run.ts';
 
 const NOW = new Date('2026-11-20T10:00:00.000Z');
 

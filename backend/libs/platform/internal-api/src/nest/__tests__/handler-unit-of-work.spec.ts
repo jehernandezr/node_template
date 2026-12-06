@@ -3,17 +3,17 @@ import { Global, Module } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { TransactionManager } from '@platform/kernel';
 import { CallOutcome } from '@platform/primitives';
-import { InternalClient } from '../../client/internal-client.js';
+import { InternalClient } from '../../client/internal-client.ts';
 import {
   InMemoryProcessedCallStore,
   RecordingTransactionManager,
-} from '../../__tests__/utils/index.js';
-import { HandlerUnitOfWork } from '../handler-unit-of-work.enum.js';
-import { InternalApiModule } from '../internal-api.module.js';
-import { InternalTransportKind } from '../internal-transport-kind.enum.js';
-import { InternalApiPlatformTestingModule } from './utils/internal-api-platform-testing.module.js';
-import { E2eCalls } from './utils/e2e-calls.js';
-import { GreeterHandlers } from './utils/greeter-handlers.js';
+} from '../../__tests__/utils/index.ts';
+import { HandlerUnitOfWork } from '../handler-unit-of-work.enum.ts';
+import { InternalApiModule } from '../internal-api.module.ts';
+import { InternalTransportKind } from '../internal-transport-kind.enum.ts';
+import { InternalApiPlatformTestingModule } from './utils/internal-api-platform-testing.module.ts';
+import { E2eCalls } from './utils/e2e-calls.ts';
+import { GreeterHandlers } from './utils/greeter-handlers.ts';
 
 const transactions = new RecordingTransactionManager();
 

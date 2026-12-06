@@ -3,13 +3,13 @@ import {
   AuthStateKey,
   type RevocationHandler,
 } from '@platform/auth';
-import { ValkeyCommand } from '../valkey-command.enum.js';
+import { ValkeyCommand } from '../valkey-command.enum.ts';
 import type {
   ValkeyMessageListener,
   ValkeySubscriberConnection,
-} from '../valkey-subscriber-connection.js';
-import type { ValkeySubscriberSource } from '../valkey-subscriber-source.js';
-import { ValkeyUnexpectedReplyError } from '../valkey-unexpected-reply.error.js';
+} from '../valkey-subscriber-connection.ts';
+import type { ValkeySubscriberSource } from '../valkey-subscriber-source.ts';
+import { ValkeyUnexpectedReplyError } from '../valkey-unexpected-reply.error.ts';
 
 /**
  * `AuthRevocationFeed` on the `auth:revocations` channel, with the same pattern as

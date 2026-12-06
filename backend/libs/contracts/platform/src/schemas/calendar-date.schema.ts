@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { CalendarDateFormat } from '../constants/calendar-date.constants.js';
+import { CalendarDateFormat } from '../constants/calendar-date.constants.ts';
 
 /** Calendar date `YYYY-MM-DD`, without time or zone. */
 export const CalendarDateSchema = z

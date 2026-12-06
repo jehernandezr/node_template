@@ -1,5 +1,5 @@
-import type { RoutingCache } from '../ports/routing-cache.js';
-import { NullRoutingCache } from '../null-routing-cache.js';
+import type { RoutingCache } from '../ports/routing-cache.ts';
+import { NullRoutingCache } from '../null-routing-cache.ts';
 
 describe('NullRoutingCache', () => {
   describe('when reading and writing', () => {

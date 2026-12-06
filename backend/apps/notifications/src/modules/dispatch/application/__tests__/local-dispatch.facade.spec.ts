@@ -1,4 +1,4 @@
-import { DispatchHarness } from '../../__tests__/utils/index.js';
+import { DispatchHarness } from '../../__tests__/utils/index.ts';
 
 describe('LocalDispatchFacade', () => {
   it('notifies through the use case and returns its channels', async () => {

@@ -1,10 +1,10 @@
 import { defineCommand, defineEvent } from '@contracts/platform';
 import { z } from 'zod';
-import { MessageKind } from '../../contracts/message-contract.js';
-import { QueueDef } from '../queue-def.js';
-import { Route } from '../route.js';
-import { TargetKind } from '../target-kind.enum.js';
-import { TopicDef } from '../topic-def.js';
+import { MessageKind } from '../../contracts/message-contract.ts';
+import { QueueDef } from '../queue-def.ts';
+import { Route } from '../route.ts';
+import { TargetKind } from '../target-kind.enum.ts';
+import { TopicDef } from '../topic-def.ts';
 
 const TaskUpdated = defineEvent({
   type: 'tasks.task.updated.v1',

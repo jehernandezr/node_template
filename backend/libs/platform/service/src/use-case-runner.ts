@@ -1,10 +1,10 @@
 import { ErrorDescriptor } from '@platform/kernel';
 import type { Clock, TransactionManager, UseCase } from '@platform/kernel';
 import type { MetricsPort, Tracing } from '@platform/observability';
-import { ServiceMetric } from './service-metric.enum.js';
-import { ServiceMetricAttribute } from './service-metric-attribute.enum.js';
-import type { UseCaseRunOptions } from './use-case-run-options.js';
-import { UseCaseOutcome } from './use-case-outcome.enum.js';
+import { ServiceMetric } from './service-metric.enum.ts';
+import { ServiceMetricAttribute } from './service-metric-attribute.enum.ts';
+import type { UseCaseRunOptions } from './use-case-run-options.ts';
+import { UseCaseOutcome } from './use-case-outcome.enum.ts';
 
 /**
  * Runs use cases with a span, latency and error metrics and, if requested, inside

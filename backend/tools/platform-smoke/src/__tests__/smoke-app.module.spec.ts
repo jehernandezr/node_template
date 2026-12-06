@@ -15,10 +15,10 @@ import { RateLimitModule } from '@platform/rate-limit/nest';
 import { MessagingModule } from '@platform/messaging/nest';
 import { InternalApiModule } from '@platform/internal-api/nest';
 import { SagaModule } from '@platform/saga/nest';
-import { SmokeAppModule } from '../smoke-app.module.js';
-import { SmokeOrdersModule } from '../orders/smoke-orders.module.js';
-import { SmokeFailuresModule } from '../smoke-failures.module.js';
-import { SmokeTenancyModule } from '../smoke-tenancy.module.js';
+import { SmokeAppModule } from '../smoke-app.module.ts';
+import { SmokeOrdersModule } from '../orders/smoke-orders.module.ts';
+import { SmokeFailuresModule } from '../smoke-failures.module.ts';
+import { SmokeTenancyModule } from '../smoke-tenancy.module.ts';
 import { KernelModule } from '@platform/kernel/nest';
 
 /** Modules of the reference composition, in import order. */

@@ -1,8 +1,8 @@
 import type { Clock } from '@platform/kernel';
-import { DeadlineExceededError } from './errors/deadline-exceeded.error.js';
-import { InvalidArgumentError } from './errors/invalid-argument.error.js';
-import { PrimitivesGuard } from './errors/primitives-guard.js';
-import { TimerScheduler } from './waiting/timer-scheduler.js';
+import { DeadlineExceededError } from './errors/deadline-exceeded.error.ts';
+import { InvalidArgumentError } from './errors/invalid-argument.error.ts';
+import { PrimitivesGuard } from './errors/primitives-guard.ts';
+import { TimerScheduler } from './waiting/timer-scheduler.ts';
 
 /**
  * Deadline instant of an operation, in absolute epoch milliseconds. Being

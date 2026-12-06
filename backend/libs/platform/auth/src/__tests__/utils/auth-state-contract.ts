@@ -5,12 +5,12 @@ import {
   PlatformRole,
   RevocationReason,
 } from '@contracts/identity';
-import type { AccessGrant } from '../../access/access-grant.js';
-import { ApiKeyEnvironment } from '../../api-keys/api-key-environment.enum.js';
-import type { ApiKeyPrincipal } from '../../api-keys/api-key-principal.js';
-import type { AuthRevocationFeed } from '../../state/auth-revocation-feed.js';
-import type { AuthStateReader } from '../../state/auth-state-reader.js';
-import type { AuthStateWriter } from '../../state/auth-state-writer.js';
+import type { AccessGrant } from '../../access/access-grant.ts';
+import { ApiKeyEnvironment } from '../../api-keys/api-key-environment.enum.ts';
+import type { ApiKeyPrincipal } from '../../api-keys/api-key-principal.ts';
+import type { AuthRevocationFeed } from '../../state/auth-revocation-feed.ts';
+import type { AuthStateReader } from '../../state/auth-state-reader.ts';
+import type { AuthStateWriter } from '../../state/auth-state-writer.ts';
 
 /** Reader, writer and revocation feed that share the same state. */
 export interface AuthStateHarness {

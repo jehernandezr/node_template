@@ -1,6 +1,6 @@
 import { EventEmitter } from 'node:events';
-import { TerminationSignal } from '../../termination-signal.enum.js';
-import type { TerminationTarget } from '../../termination-target.js';
+import { TerminationSignal } from '../../termination-signal.enum.ts';
+import type { TerminationTarget } from '../../termination-target.ts';
 
 /**
  * Process double for `ProcessTermination`: the test delivers the signals, as Node does by emitting them, and how the

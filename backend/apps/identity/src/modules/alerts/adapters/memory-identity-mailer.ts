@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
-import type { IdentityEmailTemplate } from '../../../shared/enums/identity-email-template.enum.js';
-import { IdentityMailer } from '../ports/identity-mailer.js';
-import type { OutgoingEmail } from '../domain/outgoing-email.js';
+import type { IdentityEmailTemplate } from '../../../shared/enums/identity-email-template.enum.ts';
+import { IdentityMailer } from '../ports/identity-mailer.ts';
+import type { OutgoingEmail } from '../domain/outgoing-email.ts';
 
 /**
  * In-memory mailer (`IDENTITY_MAILER=memory`): keeps the latest sends so the end-to-end tests

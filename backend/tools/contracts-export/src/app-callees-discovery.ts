@@ -1,8 +1,8 @@
-import { ExportError } from './export-error.js';
-import type { ExportPaths } from './export-paths.js';
-import type { FileSystem } from './file-system.js';
-import type { ModuleLoader } from './module-loader.js';
-import { ServiceCalleesSource } from './service-callees-source.js';
+import { ExportError } from './export-error.ts';
+import type { ExportPaths } from './export-paths.ts';
+import type { FileSystem } from './file-system.ts';
+import type { ModuleLoader } from './module-loader.ts';
+import { ServiceCalleesSource } from './service-callees-source.ts';
 
 /**
  * Reads the callees of each service from `apps/<service>/src/shared/constants/<service>-callees.constants.ts`, the

@@ -1,4 +1,4 @@
-import { BearerTokenReader } from '../bearer-token-reader.js';
+import { BearerTokenReader } from '../bearer-token-reader.ts';
 
 describe('BearerTokenReader', () => {
   it('reads the token of a bearer header in any case', () => {

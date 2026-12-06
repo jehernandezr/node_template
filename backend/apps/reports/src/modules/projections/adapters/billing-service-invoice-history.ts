@@ -4,8 +4,8 @@ import type { Page } from '@contracts/platform';
 import { InternalClient } from '@platform/internal-api';
 import { IdGenerator } from '@platform/kernel';
 import { CallOutcomeKind } from '@platform/primitives';
-import { PeerUnavailableError } from '../../../shared/errors/peer-unavailable.error.js';
-import { InvoiceHistory } from '../ports/invoice-history.js';
+import { PeerUnavailableError } from '../../../shared/errors/peer-unavailable.error.ts';
+import { InvoiceHistory } from '../ports/invoice-history.ts';
 
 /** Invoices through the `billing.invoices.list-changes.v1` call. */
 @Injectable()

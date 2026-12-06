@@ -1,5 +1,5 @@
-import { InMemoryAuthState } from './utils/in-memory-auth-state.js';
-import { runAuthStateContract } from './utils/auth-state-contract.js';
+import { InMemoryAuthState } from './utils/in-memory-auth-state.ts';
+import { runAuthStateContract } from './utils/auth-state-contract.ts';
 
 runAuthStateContract('InMemoryAuthState', () => {
   const state = new InMemoryAuthState();

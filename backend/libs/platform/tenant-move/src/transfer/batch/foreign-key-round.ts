@@ -2,8 +2,8 @@ import {
   PostgresFailureClassifier,
   PostgresSqlState,
 } from '@platform/persistence';
-import { TenantMoveErrorCode } from '../../errors/tenant-move-error-code.enum.js';
-import { TenantMoveError } from '../../errors/tenant-move.error.js';
+import { TenantMoveErrorCode } from '../../errors/tenant-move-error-code.enum.ts';
+import { TenantMoveError } from '../../errors/tenant-move.error.ts';
 
 /**
  * A copy round in which a foreign key that fails on the target means a child row written on the source after

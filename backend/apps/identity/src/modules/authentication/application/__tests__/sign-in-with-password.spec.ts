@@ -19,26 +19,26 @@ import {
   DeviceKey,
   InMemoryEphemeralStore,
   StaticAppConfig,
-} from '../../../../__tests__/utils/index.js';
-import { IdentitySettings } from '../../../../identity.settings.js';
-import { LockoutRules } from '../../../../shared/constants/lockout.constants.js';
-import { DeploymentRegion } from '../../../../shared/sign-in/deployment-region.js';
-import { InMemoryAccessFacade } from '../../../access/__tests__/utils/index.js';
-import { InMemorySecurityAlerts } from '../../../alerts/__tests__/utils/index.js';
-import { InMemoryDevicesFacade } from '../../../devices/__tests__/utils/index.js';
-import { InMemoryMfaFacade } from '../../../mfa/__tests__/utils/index.js';
-import { InMemoryPasswordsFacade } from '../../../passwords/__tests__/utils/index.js';
-import { InMemorySessionsFacade } from '../../../sessions/__tests__/utils/index.js';
-import { InMemoryUsersFacade } from '../../../users/__tests__/utils/index.js';
+} from '../../../../__tests__/utils/index.ts';
+import { IdentitySettings } from '../../../../identity.settings.ts';
+import { LockoutRules } from '../../../../shared/constants/lockout.constants.ts';
+import { DeploymentRegion } from '../../../../shared/sign-in/deployment-region.ts';
+import { InMemoryAccessFacade } from '../../../access/__tests__/utils/index.ts';
+import { InMemorySecurityAlerts } from '../../../alerts/__tests__/utils/index.ts';
+import { InMemoryDevicesFacade } from '../../../devices/__tests__/utils/index.ts';
+import { InMemoryMfaFacade } from '../../../mfa/__tests__/utils/index.ts';
+import { InMemoryPasswordsFacade } from '../../../passwords/__tests__/utils/index.ts';
+import { InMemorySessionsFacade } from '../../../sessions/__tests__/utils/index.ts';
+import { InMemoryUsersFacade } from '../../../users/__tests__/utils/index.ts';
 import {
   InMemoryLoginAttempts,
   TestLoginLockout,
-} from '../../__tests__/utils/index.js';
+} from '../../__tests__/utils/index.ts';
 import {
   LoginAttemptReason,
   LoginAttemptResult,
-} from '../../domain/login-attempt.js';
-import { SignInWithPasswordUseCase } from '../sign-in-with-password.use-case.js';
+} from '../../domain/login-attempt.ts';
+import { SignInWithPasswordUseCase } from '../sign-in-with-password.use-case.ts';
 
 const ANA = {
   userId: '01941f29-7c00-7000-8000-000000000021',

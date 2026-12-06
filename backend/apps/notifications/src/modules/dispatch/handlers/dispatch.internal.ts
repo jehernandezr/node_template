@@ -7,7 +7,7 @@ import {
 import type { HandlerResult } from '@platform/internal-api';
 import { InternalHandler } from '@platform/internal-api/nest';
 import { CallOutcome } from '@platform/primitives';
-import { DispatchFacade } from '../application/dispatch.facade.js';
+import { DispatchFacade } from '../application/dispatch.facade.ts';
 
 /** Notification requested by another service, for example the welcome step of a saga. */
 @Injectable()

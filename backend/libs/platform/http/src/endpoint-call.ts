@@ -1,6 +1,6 @@
 import type { Actor } from '@platform/auth';
 import type { RouteDefinition } from '@contracts/platform';
-import type { EndpointOptions, ResourceOptions } from './endpoint-options.js';
+import type { EndpointOptions, ResourceOptions } from './endpoint-options.ts';
 
 /** Result of `EndpointGuard` for a request: the route served and who makes it. */
 export interface EndpointCall {

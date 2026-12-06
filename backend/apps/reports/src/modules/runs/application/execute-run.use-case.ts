@@ -1,4 +1,4 @@
-import { RunViews } from './run-views.js';
+import { RunViews } from './run-views.ts';
 import { Injectable } from '@nestjs/common';
 import {
   ReportsErrorCode,
@@ -11,11 +11,11 @@ import { Clock, TransactionManager, DurationMs } from '@platform/kernel';
 import { MessageBus } from '@platform/messaging';
 import { LoggerPort } from '@platform/observability';
 import { FailureClassifier } from '@platform/primitives';
-import { ReportsSettings } from '../../../reports.settings.js';
-import { ReportDefinitionRegistry } from '../../catalog/index.js';
-import { ReportResultStore } from '../ports/report-result-store.js';
-import { ReportRunRepository } from '../ports/report-run.repository.js';
-import type { ReportRun } from '../domain/report-run.js';
+import { ReportsSettings } from '../../../reports.settings.ts';
+import { ReportDefinitionRegistry } from '../../catalog/index.ts';
+import { ReportResultStore } from '../ports/report-result-store.ts';
+import { ReportRunRepository } from '../ports/report-run.repository.ts';
+import type { ReportRun } from '../domain/report-run.ts';
 
 /**
  * Computes a run in the worker and stores the result in `ReportResultStore`, or marks it failed if it

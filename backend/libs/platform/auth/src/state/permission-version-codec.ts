@@ -1,4 +1,4 @@
-import type { PermissionVersion } from './permission-version.js';
+import type { PermissionVersion } from './permission-version.ts';
 
 /** Converts between `PermissionVersion` and the `"<tenant>.<user>"` text of the `pv` claim. Pure utility. */
 export class PermissionVersionCodec {

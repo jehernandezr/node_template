@@ -1,18 +1,18 @@
 import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { Deadline } from '@platform/primitives';
 import { ClaimState } from '@platform/kernel';
-import { EnvelopeBuilder } from '../../__tests__/utils/index.js';
-import { MessagingErrorCode } from '../../errors/messaging-error-code.enum.js';
-import { MessagingGuard } from '../../errors/messaging-guard.js';
-import { ClaimGuard } from '../claim-guard.js';
-import { type ClaimOutcome, ClaimOutcomeKind } from '../claim-outcome.js';
-import { DispatchOutcome } from '../dispatch-outcome.enum.js';
-import { ProcessedMessageKey } from '../processed-message-key.js';
+import { EnvelopeBuilder } from '../../__tests__/utils/index.ts';
+import { MessagingErrorCode } from '../../errors/messaging-error-code.enum.ts';
+import { MessagingGuard } from '../../errors/messaging-guard.ts';
+import { ClaimGuard } from '../claim-guard.ts';
+import { type ClaimOutcome, ClaimOutcomeKind } from '../claim-outcome.ts';
+import { DispatchOutcome } from '../dispatch-outcome.enum.ts';
+import { ProcessedMessageKey } from '../processed-message-key.ts';
 import {
   FailingProcessedMessageStore,
   RecordingProcessedMessageStore,
   StoreOperation,
-} from './utils/index.js';
+} from './utils/index.ts';
 
 type AcquiredOutcome = Extract<
   ClaimOutcome,

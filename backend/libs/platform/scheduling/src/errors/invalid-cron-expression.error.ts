@@ -1,5 +1,5 @@
 import { PlatformError } from '@platform/kernel';
-import { SchedulingErrorCode } from './scheduling-error-code.enum.js';
+import { SchedulingErrorCode } from './scheduling-error-code.enum.ts';
 
 /** A cron expression does not have 5 or 6 valid fields or has no future date. */
 export class InvalidCronExpressionError extends PlatformError {

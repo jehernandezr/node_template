@@ -5,8 +5,8 @@ import {
   GLOBAL_MODULE_METADATA,
   MODULE_METADATA,
 } from '@nestjs/common/constants.js';
-import { IdentityServiceModule } from '../identity-service.module.js';
-import { AlertsModule } from '../modules/alerts/alerts.module.js';
+import { IdentityServiceModule } from '../identity-service.module.ts';
+import { AlertsModule } from '../modules/alerts/alerts.module.ts';
 
 /** A business module found in `modules/<name>/<file>.module.ts`. */
 interface BusinessModule {

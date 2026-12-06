@@ -1,9 +1,9 @@
-import { SystemClock } from '../../time/system-clock.js';
-import { SystemRandomSource } from '../../random/system-random-source.js';
-import { UuidV7IdGenerator } from '../uuid-v7-id-generator.js';
-import { Id } from '../id.js';
-import { KernelErrorCode } from '../../errors/kernel-error-code.enum.js';
-import { InvalidIdError } from '../../errors/invalid-id.error.js';
+import { SystemClock } from '../../time/system-clock.ts';
+import { SystemRandomSource } from '../../random/system-random-source.ts';
+import { UuidV7IdGenerator } from '../uuid-v7-id-generator.ts';
+import { Id } from '../id.ts';
+import { KernelErrorCode } from '../../errors/kernel-error-code.enum.ts';
+import { InvalidIdError } from '../../errors/invalid-id.error.ts';
 
 const generator = new UuidV7IdGenerator(
   new SystemClock(),

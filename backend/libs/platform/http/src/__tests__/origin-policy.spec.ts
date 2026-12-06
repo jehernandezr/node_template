@@ -1,4 +1,4 @@
-import { OriginPolicy } from '../origin-policy.js';
+import { OriginPolicy } from '../origin-policy.ts';
 
 describe('OriginPolicy', () => {
   const policy = new OriginPolicy([

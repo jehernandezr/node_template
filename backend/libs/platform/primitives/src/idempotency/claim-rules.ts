@@ -1,5 +1,5 @@
 import type { ClaimRequest } from '@platform/kernel';
-import { PrimitivesGuard } from '../errors/primitives-guard.js';
+import { PrimitivesGuard } from '../errors/primitives-guard.ts';
 
 /** Common rules for idempotency claims that adapters apply before touching storage. */
 export class ClaimRules {

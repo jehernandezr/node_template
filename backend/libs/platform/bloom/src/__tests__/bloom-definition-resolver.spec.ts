@@ -1,6 +1,6 @@
-import { BloomDefinitionResolver } from '../bloom-definition-resolver.js';
-import { BloomSizing } from '../bloom-sizing.js';
-import { BloomErrorCode } from '../errors/bloom-error-code.enum.js';
+import { BloomDefinitionResolver } from '../bloom-definition-resolver.ts';
+import { BloomSizing } from '../bloom-sizing.ts';
+import { BloomErrorCode } from '../errors/bloom-error-code.enum.ts';
 
 const valid = {
   name: 'users.emails',

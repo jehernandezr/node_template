@@ -4,13 +4,13 @@ import {
 } from '@nestjs/common';
 import { ConfigModule } from '@platform/config/nest';
 import { ServiceConfig } from '@platform/config';
-import { ValkeyConfig } from '../valkey.config.js';
+import { ValkeyConfig } from '../valkey.config.ts';
 import type {
   ValkeyModuleExtras,
   ValkeyModuleOptions,
-} from './valkey-module-options.js';
-import { ValkeyProviders } from './valkey.providers.js';
-import { VALKEY_MODULE_OPTIONS } from './valkey.tokens.js';
+} from './valkey-module-options.ts';
+import { ValkeyProviders } from './valkey.providers.ts';
+import { VALKEY_MODULE_OPTIONS } from './valkey.tokens.ts';
 
 /** Options of `ValkeyModule.forRootAsync`, without the adapters. */
 export type ValkeyModuleAsyncOptions =

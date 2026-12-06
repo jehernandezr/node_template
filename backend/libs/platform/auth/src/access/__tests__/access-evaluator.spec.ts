@@ -13,10 +13,10 @@ import type {
   ServiceAccountActor,
   SystemActor,
   UserActor,
-} from '../../actor/actor.js';
-import type { AccessGrant } from '../access-grant.js';
-import { AccessEvaluator } from '../access-evaluator.js';
-import { AccessOutcome } from '../access-outcome.enum.js';
+} from '../../actor/actor.ts';
+import type { AccessGrant } from '../access-grant.ts';
+import { AccessEvaluator } from '../access-evaluator.ts';
+import { AccessOutcome } from '../access-outcome.enum.ts';
 import type { AccessRequirement } from '@contracts/platform';
 
 /** `jti` of the test access token. */

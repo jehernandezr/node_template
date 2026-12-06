@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { SendPasswordResetCommand } from '@contracts/identity';
 import { TransactionManager } from '@platform/kernel';
 import { MessageBus } from '@platform/messaging';
-import { IdentitySettings } from '../../../identity.settings.js';
+import { IdentitySettings } from '../../../identity.settings.ts';
 
 /**
  * `POST /v1/auth/password-resets`: queues the request through the outbox of the default tenant shard and

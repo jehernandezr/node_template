@@ -1,5 +1,5 @@
-import { SecurityAlerts } from '../../ports/security-alerts.js';
-import type { SecurityAlert } from '../../domain/security-alert.js';
+import { SecurityAlerts } from '../../ports/security-alerts.ts';
+import type { SecurityAlert } from '../../domain/security-alert.ts';
 
 /** In-memory security alerts. */
 export class InMemorySecurityAlerts extends SecurityAlerts {

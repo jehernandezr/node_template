@@ -1,17 +1,17 @@
 import { Module } from '@nestjs/common';
 import { PersistenceModule } from '@platform/persistence/nest';
-import { ChargeInvoiceUseCase } from './application/charge-invoice.use-case.js';
-import { LocalPaymentsFacade } from './application/local-payments.facade.js';
-import { PaymentsFacade } from './application/payments.facade.js';
-import { RecordPaymentResultUseCase } from './application/record-payment-result.use-case.js';
-import { PaymentAttempts } from './ports/payment-attempts.js';
-import { PaymentProvider } from './ports/payment-provider.js';
-import { PaymentProviderSelector } from './adapters/payment-provider-selector.js';
-import { PaymentAttemptEntity } from './adapters/entities/payment-attempt.entity.js';
-import { TypeOrmPaymentAttempts } from './adapters/typeorm-payment-attempts.js';
-import { BillingSettings } from '../../billing.settings.js';
-import { paymentShardMigrations } from './adapters/migrations/index.js';
-import { PaymentsTenantMoveManifest } from './adapters/payments-tenant-move.manifest.js';
+import { ChargeInvoiceUseCase } from './application/charge-invoice.use-case.ts';
+import { LocalPaymentsFacade } from './application/local-payments.facade.ts';
+import { PaymentsFacade } from './application/payments.facade.ts';
+import { RecordPaymentResultUseCase } from './application/record-payment-result.use-case.ts';
+import { PaymentAttempts } from './ports/payment-attempts.ts';
+import { PaymentProvider } from './ports/payment-provider.ts';
+import { PaymentProviderSelector } from './adapters/payment-provider-selector.ts';
+import { PaymentAttemptEntity } from './adapters/entities/payment-attempt.entity.ts';
+import { TypeOrmPaymentAttempts } from './adapters/typeorm-payment-attempts.ts';
+import { BillingSettings } from '../../billing.settings.ts';
+import { paymentShardMigrations } from './adapters/migrations/index.ts';
+import { PaymentsTenantMoveManifest } from './adapters/payments-tenant-move.manifest.ts';
 
 /** Invoice charging with the `BILLING_PAYMENT_PROVIDER` provider and its log. */
 @Module({

@@ -1,20 +1,20 @@
 import { KernelModule } from '@platform/kernel/nest';
 import { Global, Module } from '@nestjs/common';
 import { Test, type TestingModule } from '@nestjs/testing';
-import { InProcessDirectoryChannel } from '../../in-process-directory-channel.js';
-import { ShardAccess } from '../../model/shard-access.enum.js';
-import { ShardDirectoryChangeKind } from '../../model/shard-directory-change-kind.enum.js';
-import { ShardKey } from '../../model/shard-key.enum.js';
-import { ShardingEvent } from '../../model/sharding-event.enum.js';
-import { ShardRouter } from '../../shard-router.js';
-import { ShardingErrorCode } from '../../errors/sharding-error-code.enum.js';
-import { ShardingModule } from '../sharding.module.js';
+import { InProcessDirectoryChannel } from '../../in-process-directory-channel.ts';
+import { ShardAccess } from '../../model/shard-access.enum.ts';
+import { ShardDirectoryChangeKind } from '../../model/shard-directory-change-kind.enum.ts';
+import { ShardKey } from '../../model/shard-key.enum.ts';
+import { ShardingEvent } from '../../model/sharding-event.enum.ts';
+import { ShardRouter } from '../../shard-router.ts';
+import { ShardingErrorCode } from '../../errors/sharding-error-code.enum.ts';
+import { ShardingModule } from '../sharding.module.ts';
 import {
   CountingDirectoryStore,
   InMemoryRoutingCache,
   PlacementBuilder,
   TestTenants,
-} from '../../__tests__/utils/index.js';
+} from '../../__tests__/utils/index.ts';
 
 class RouterConsumer {}
 

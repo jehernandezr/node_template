@@ -1,4 +1,4 @@
-import { IdentityErrorCode } from '../enums/identifiers.enum.js';
+import { IdentityErrorCode } from '../enums/identifiers.enum.ts';
 
 /**
  * Codes with which the guard rejects an access token on any authenticated

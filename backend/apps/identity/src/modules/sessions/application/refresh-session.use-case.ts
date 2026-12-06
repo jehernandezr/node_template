@@ -8,17 +8,17 @@ import {
 import { AuthenticationError } from '@platform/auth';
 import { Clock, TransactionManager, UseCase } from '@platform/kernel';
 import { ShardingError, ShardingErrorCode } from '@platform/sharding';
-import { IdentityDefaults } from '../../../shared/constants/identity-defaults.constants.js';
-import { IdentityError } from '../../../shared/errors/identity.error.js';
-import type { UserRef } from '../../../shared/types/user-ref.type.js';
-import { TenantsFacade } from '../../tenants/index.js';
-import { UsersFacade } from '../../users/index.js';
-import { GenerationMatch, Session } from '../domain/session.js';
-import { SessionRepository } from '../ports/session.repository.js';
-import { IdentitySettings } from '../../../identity.settings.js';
-import { SessionToken } from '../domain/session-token.js';
-import { SessionRevoker } from './session-revoker.js';
-import { SessionTokenIssuer } from './session-token-issuer.js';
+import { IdentityDefaults } from '../../../shared/constants/identity-defaults.constants.ts';
+import { IdentityError } from '../../../shared/errors/identity.error.ts';
+import type { UserRef } from '../../../shared/types/user-ref.type.ts';
+import { TenantsFacade } from '../../tenants/index.ts';
+import { UsersFacade } from '../../users/index.ts';
+import { GenerationMatch, Session } from '../domain/session.ts';
+import { SessionRepository } from '../ports/session.repository.ts';
+import { IdentitySettings } from '../../../identity.settings.ts';
+import { SessionToken } from '../domain/session-token.ts';
+import { SessionRevoker } from './session-revoker.ts';
+import { SessionTokenIssuer } from './session-token-issuer.ts';
 
 /** Result of the refresh transaction: the session token to hand out, or that the token was reused. */
 interface RefreshOutcome {

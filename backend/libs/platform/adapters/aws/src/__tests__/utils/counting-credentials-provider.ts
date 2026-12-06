@@ -1,5 +1,5 @@
-import type { AwsCredentials } from '../../aws-credentials.js';
-import { AwsCredentialsProvider } from '../../aws-credentials-provider.js';
+import type { AwsCredentials } from '../../aws-credentials.ts';
+import { AwsCredentialsProvider } from '../../aws-credentials-provider.ts';
 
 /** Returns the given credentials and counts how many times they were requested. */
 export class CountingCredentialsProvider extends AwsCredentialsProvider {

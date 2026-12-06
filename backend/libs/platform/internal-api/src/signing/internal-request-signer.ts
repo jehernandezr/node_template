@@ -1,4 +1,4 @@
-import type { SignableRequest } from '../auth/signable-request.js';
+import type { SignableRequest } from '../auth/signable-request.ts';
 
 /**
  * Port that signs an outgoing service-to-service call. `HmacSigner` and the

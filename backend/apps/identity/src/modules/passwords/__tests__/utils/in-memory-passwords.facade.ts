@@ -1,6 +1,6 @@
-import { constantTimeEquals } from '../../../../shared/utils/constant-time.js';
-import type { UserRef } from '../../../../shared/types/user-ref.type.js';
-import { PasswordsFacade } from '../../application/passwords.facade.js';
+import { constantTimeEquals } from '../../../../shared/utils/constant-time.ts';
+import type { UserRef } from '../../../../shared/types/user-ref.type.ts';
+import { PasswordsFacade } from '../../application/passwords.facade.ts';
 
 /** Passwords in memory, in the clear: for tests only. */
 export class InMemoryPasswordsFacade extends PasswordsFacade {

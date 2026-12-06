@@ -1,4 +1,4 @@
-import { TimerScheduler } from '../timer-scheduler.js';
+import { TimerScheduler } from '../timer-scheduler.ts';
 
 /** Counts how many times a timer fired. */
 class Firings {

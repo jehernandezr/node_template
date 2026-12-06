@@ -7,7 +7,7 @@ import {
   ReportType,
 } from '@contracts/reports';
 import { PlatformErrorCode } from '@contracts/platform';
-import { RunsHarness } from '../../__tests__/utils/index.js';
+import { RunsHarness } from '../../__tests__/utils/index.ts';
 
 const REQUEST = {
   type: ReportType.TasksByStatus,

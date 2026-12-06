@@ -1,6 +1,6 @@
-import { Entity } from '../entity.js';
-import { Id } from '../ids/id.js';
-import { SequentialIdGenerator } from './utils/sequential-id-generator.js';
+import { Entity } from '../entity.ts';
+import { Id } from '../ids/id.ts';
+import { SequentialIdGenerator } from './utils/sequential-id-generator.ts';
 
 class User extends Entity {
   constructor(id: Id) {

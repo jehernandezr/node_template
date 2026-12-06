@@ -11,8 +11,8 @@ import { TransactionManager } from '@platform/kernel';
 import {
   FinanceProjection,
   type InvoiceProjectionChange,
-} from '../ports/finance-projection.js';
-import { InvoiceProgress } from '../domain/invoice-progress.js';
+} from '../ports/finance-projection.ts';
+import { InvoiceProgress } from '../domain/invoice-progress.ts';
 
 /** Brings billing and notifications events into the projections of their tenant's shard. */
 @Injectable()

@@ -1,4 +1,4 @@
-import type { TransactionHook } from './transaction-hook.js';
+import type { TransactionHook } from './transaction-hook.ts';
 
 /**
  * Unit of work: an open transaction on a logical database. It does not expose

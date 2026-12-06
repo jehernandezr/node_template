@@ -1,5 +1,5 @@
 import type { UserRef } from '@contracts/platform';
-import type { ReportRunStatus, ReportType } from '../enums/reports.enum.js';
+import type { ReportRunStatus, ReportType } from '../enums/reports.enum.ts';
 
 /** A report run finished (ready or failed). */
 export interface RunCompletedPayload {

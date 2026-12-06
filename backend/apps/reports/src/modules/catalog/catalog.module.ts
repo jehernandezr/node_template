@@ -1,12 +1,12 @@
 import { Module } from '@nestjs/common';
-import { InvoicesSummaryReport } from './application/invoices-summary.report.js';
-import { NotificationsDeliveryReport } from './application/notifications-delivery.report.js';
-import { TasksActivityReport } from './application/tasks-activity.report.js';
-import { TasksByStatusReport } from './application/tasks-by-status.report.js';
-import { ReportCatalog } from './application/report-catalog.js';
-import { ReportDefinitionRegistry } from './application/report-definition-registry.js';
-import { CatalogController } from './handlers/catalog.controller.js';
-import { ProjectionsModule } from '../projections/projections.module.js';
+import { InvoicesSummaryReport } from './application/invoices-summary.report.ts';
+import { NotificationsDeliveryReport } from './application/notifications-delivery.report.ts';
+import { TasksActivityReport } from './application/tasks-activity.report.ts';
+import { TasksByStatusReport } from './application/tasks-by-status.report.ts';
+import { ReportCatalog } from './application/report-catalog.ts';
+import { ReportDefinitionRegistry } from './application/report-definition-registry.ts';
+import { CatalogController } from './handlers/catalog.controller.ts';
+import { ProjectionsModule } from '../projections/projections.module.ts';
 
 /** The report types and their public catalog. */
 @Module({

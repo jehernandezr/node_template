@@ -3,20 +3,20 @@ import { IdentityEvent } from '@contracts/identity';
 import { TasksEvent } from '@contracts/tasks';
 import { BillingEvent, RecordUsageCommand } from '@contracts/billing';
 import { ReportsEvent } from '@contracts/reports';
-import { notificationsContract } from '../contract.js';
-import { NotificationsQueue } from '../enums/identifiers.enum.js';
+import { notificationsContract } from '../contract.ts';
+import { NotificationsQueue } from '../enums/identifiers.enum.ts';
 import {
   NotificationCreatedEvent,
   NotificationsEventsTopic,
   RealtimeControlQueue,
   TriggersQueue,
-} from '../events/index.js';
-import { NotificationCreatedPayloadSchema } from '../schemas/event.schema.js';
+} from '../events/index.ts';
+import { NotificationCreatedPayloadSchema } from '../schemas/event.schema.ts';
 import {
   NotificationChannel,
   NotificationType,
-} from '../enums/notifications.enum.js';
-import { Ids, Now } from './utils/fixtures.js';
+} from '../enums/notifications.enum.ts';
+import { Ids, Now } from './utils/fixtures.ts';
 
 describe('notifications events and queues', () => {
   it('publishes only the created notification on its topic', () => {

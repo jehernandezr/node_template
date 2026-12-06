@@ -1,5 +1,5 @@
 import type { UserRef } from '@contracts/platform';
-import type { NotificationState } from '../domain/notification.js';
+import type { NotificationState } from '../domain/notification.ts';
 
 /** The inbox of one user, routed to the shard of that user with `forUser`. */
 export abstract class InboxRepository {

@@ -1,10 +1,10 @@
 import type { z } from 'zod';
-import { HttpMethod } from '../enums/http-method.enum.js';
-import { EmptySchema } from '../schemas/empty.schema.js';
-import type { AccessRequirement } from '../types/access-requirement.type.js';
-import { ContractDefinitionError } from './contract-definition-error.js';
-import { ERROR_CODE_PATTERN } from './error-catalog.js';
-import { queryParamsOf, type QueryParam } from './query-params.js';
+import { HttpMethod } from '../enums/http-method.enum.ts';
+import { EmptySchema } from '../schemas/empty.schema.ts';
+import type { AccessRequirement } from '../types/access-requirement.type.ts';
+import { ContractDefinitionError } from './contract-definition-error.ts';
+import { ERROR_CODE_PATTERN } from './error-catalog.ts';
+import { queryParamsOf, type QueryParam } from './query-params.ts';
 
 /** Request schema of a route: always an object. */
 export type RouteRequestSchema = z.ZodObject;

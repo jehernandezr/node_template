@@ -1,13 +1,13 @@
 import { Injectable } from '@nestjs/common';
-import { IdentityEmailTemplate } from '../../../shared/enums/identity-email-template.enum.js';
-import { normalizeEmail } from '../../../shared/utils/email-normalization.js';
-import type { UserRef } from '../../../shared/types/user-ref.type.js';
-import { IdentityMailer } from '../../alerts/index.js';
+import { IdentityEmailTemplate } from '../../../shared/enums/identity-email-template.enum.ts';
+import { normalizeEmail } from '../../../shared/utils/email-normalization.ts';
+import type { UserRef } from '../../../shared/types/user-ref.type.ts';
+import { IdentityMailer } from '../../alerts/index.ts';
 import {
   EmailProofPurpose,
   EmailProofStore,
-} from '../ports/email-proof-store.js';
-import { UserReader } from './user-reader.js';
+} from '../ports/email-proof-store.ts';
+import { UserReader } from './user-reader.ts';
 
 /**
  * Sends a token to the new address to confirm the change. If the address already belongs to another account,

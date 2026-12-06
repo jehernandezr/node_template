@@ -1,7 +1,7 @@
 import { MigrationPhase } from '@platform/persistence';
 import type { QueryRunner } from 'typeorm';
-import { platformSagaShardMigrations } from '../../platform-saga-shard-entities.js';
-import { ContractSagaStepCallId1795000000005 } from '../1795000000005-contract-saga-step-call-id.migration.js';
+import { platformSagaShardMigrations } from '../../platform-saga-shard-entities.ts';
+import { ContractSagaStepCallId1795000000005 } from '../1795000000005-contract-saga-step-call-id.migration.ts';
 
 /** Records the statements a migration sends. */
 class RecordingRunner {

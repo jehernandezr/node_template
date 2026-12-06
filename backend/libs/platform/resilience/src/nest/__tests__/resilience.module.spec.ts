@@ -3,17 +3,17 @@ import 'reflect-metadata';
 import { Injectable } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { BackoffStrategy, RetryPolicy } from '@platform/primitives';
-import { ResilienceErrorCode } from '../../errors/resilience-error-code.enum.js';
-import { ResilienceEventKind } from '../../events/resilience-event-kind.enum.js';
-import type { ResilienceEvent } from '../../events/resilience-event.js';
-import { PolicyName } from '../../policy/policy-name.js';
-import { ResilienceRegistry } from '../../resilience-registry.js';
-import { ResilienceModule } from '../resilience.module.js';
+import { ResilienceErrorCode } from '../../errors/resilience-error-code.enum.ts';
+import { ResilienceEventKind } from '../../events/resilience-event-kind.enum.ts';
+import type { ResilienceEvent } from '../../events/resilience-event.ts';
+import { PolicyName } from '../../policy/policy-name.ts';
+import { ResilienceRegistry } from '../../resilience-registry.ts';
+import { ResilienceModule } from '../resilience.module.ts';
 import {
   FlakyOperation,
   RecordingMetricsPort,
-} from '../../__tests__/utils/index.js';
-import { RecordingMetricsModule } from './utils/recording-metrics.module.js';
+} from '../../__tests__/utils/index.ts';
+import { RecordingMetricsModule } from './utils/recording-metrics.module.ts';
 
 const PAYMENTS = PolicyName.of('payments');
 const PAYMENTS_POLICY = {

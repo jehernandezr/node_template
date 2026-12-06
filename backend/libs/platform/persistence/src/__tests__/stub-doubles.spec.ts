@@ -1,4 +1,4 @@
-import { StubDataSource } from './utils/stub-data-source.js';
+import { StubDataSource } from './utils/stub-data-source.ts';
 
 describe('StubDataSource and StubQueryRunner', () => {
   it('runs a transaction on the stub runner', async () => {

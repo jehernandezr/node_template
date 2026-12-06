@@ -2,7 +2,7 @@ import type {
   ValkeyConnectionOpener,
   ValkeySubscriberClient,
   ValkeySubscriberConnection,
-} from './valkey-subscriber-connection.js';
+} from './valkey-subscriber-connection.ts';
 
 /**
  * Provides the dedicated pub/sub subscriber connection and opens it the first

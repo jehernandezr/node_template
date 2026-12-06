@@ -1,15 +1,15 @@
 import type { Provider } from '@nestjs/common';
 import { Clock, RandomSource } from '@platform/kernel';
 import { FailureClassifier } from '@platform/primitives';
-import { ResilienceMetricsListener } from '../events/resilience-metrics-listener.js';
+import { ResilienceMetricsListener } from '../events/resilience-metrics-listener.ts';
 import type { MetricsPort } from '@platform/observability';
-import { ResilienceRegistry } from '../resilience-registry.js';
-import { ResilienceRegistryFactory } from '../resilience-registry-factory.js';
-import { RESILIENCE_METRICS, RESILIENCE_OPTIONS } from './resilience-tokens.js';
+import { ResilienceRegistry } from '../resilience-registry.ts';
+import { ResilienceRegistryFactory } from '../resilience-registry-factory.ts';
+import { RESILIENCE_METRICS, RESILIENCE_OPTIONS } from './resilience-tokens.ts';
 import type {
   ResilienceModuleExtras,
   ResilienceModuleOptions,
-} from './resilience-module-options.js';
+} from './resilience-module-options.ts';
 
 /** Providers of the resilience module. */
 export class ResilienceProviders {

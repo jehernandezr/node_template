@@ -1,6 +1,6 @@
 import { DatabaseAuth, DatabaseConfigKeys } from '@platform/persistence/config';
-import { DatabaseConfigExportBuilder } from '../database-config-export-builder.js';
-import { DATABASE_CONFIG_FORMAT_VERSION } from '../export-constants.js';
+import { DatabaseConfigExportBuilder } from '../database-config-export-builder.ts';
+import { DATABASE_CONFIG_FORMAT_VERSION } from '../export-constants.ts';
 
 describe('DatabaseConfigExportBuilder', () => {
   it('writes the keys of each database authentication', () => {

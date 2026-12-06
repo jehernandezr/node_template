@@ -1,6 +1,6 @@
 import type { SecretsManagerClient } from '@aws-sdk/client-secrets-manager';
 import { ConfigErrorCode } from '@platform/config';
-import { SecretsManagerSecretSource } from '../secrets-manager-secret-source.js';
+import { SecretsManagerSecretSource } from '../secrets-manager-secret-source.ts';
 
 const SECRET_ID = 'arn:aws:secretsmanager:us-east-1:000000000000:secret:app';
 

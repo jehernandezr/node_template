@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { PlanFeature, TenantKind } from '@contracts/identity';
-import { EntitlementsProvider } from '../ports/entitlements-provider.js';
-import type { TenantSnapshot } from '../domain/tenant-snapshot.js';
+import { EntitlementsProvider } from '../ports/entitlements-provider.ts';
+import type { TenantSnapshot } from '../domain/tenant-snapshot.ts';
 
 /**
  * The plan features billing reported for the tenant. A tenant without a billing account (those

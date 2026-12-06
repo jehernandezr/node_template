@@ -1,2 +1,2 @@
-export * from './realtime.module.js';
-export * from './realtime-module-options.js';
+export * from './realtime.module.ts';
+export * from './realtime-module-options.ts';

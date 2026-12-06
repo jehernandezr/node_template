@@ -1,5 +1,5 @@
 import type { DispatchOutcome, DispatchResult } from '@platform/messaging';
-import type { DeliveryAction } from './delivery-action.enum.js';
+import type { DeliveryAction } from './delivery-action.enum.ts';
 
 /** Result of a delivery. `result` is missing if it was not dispatched (stopped FIFO). */
 export interface DeliveryReport {

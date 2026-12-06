@@ -1,5 +1,5 @@
-import { SseStream } from '../sse-stream.js';
-import { LocalApi } from './utils/index.js';
+import { SseStream } from '../sse-stream.ts';
+import { LocalApi } from './utils/index.ts';
 
 describe('SseStream', () => {
   const api = new LocalApi((_, response) => {

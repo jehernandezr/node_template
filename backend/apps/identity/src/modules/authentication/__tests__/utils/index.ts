@@ -1,3 +1,3 @@
-export { TestLoginLockout } from './test-login-lockout.js';
-export { RecordingCaptchaVerifier } from './recording-captcha-verifier.js';
-export { InMemoryLoginAttempts } from './in-memory-login-attempts.js';
+export { TestLoginLockout } from './test-login-lockout.ts';
+export { RecordingCaptchaVerifier } from './recording-captcha-verifier.ts';
+export { InMemoryLoginAttempts } from './in-memory-login-attempts.ts';

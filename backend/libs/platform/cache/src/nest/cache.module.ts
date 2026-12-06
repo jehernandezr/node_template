@@ -1,24 +1,24 @@
 import { Module, type DynamicModule } from '@nestjs/common';
 import { ResilienceRegistry } from '@platform/resilience';
 import { TransactionManager, IdGenerator } from '@platform/kernel';
-import { CachePort } from '../cache-port.js';
-import { CallerWait } from '../caller-wait.js';
-import { CacheAside } from '../cache-aside.js';
-import { CacheMetrics } from '../cache-metrics.js';
-import { MetricsCacheErrorReporter } from '../metrics-cache-error-reporter.js';
-import { NoTransactionScope } from '../no-transaction-scope.js';
-import { NoopCacheErrorReporter } from '../noop-cache-error-reporter.js';
-import { SingleFlight } from '../single-flight.js';
-import { TtlJitter } from '../ttl-jitter.js';
-import { VersionedKeyspace } from '../versioned-keyspace.js';
-import { CacheConfigurableModule } from './cache.module-definition.js';
-import { CacheFeatureModule } from './cache-feature.module.js';
-import { cacheAsideToken } from './cache-tokens.js';
+import { CachePort } from '../cache-port.ts';
+import { CallerWait } from '../caller-wait.ts';
+import { CacheAside } from '../cache-aside.ts';
+import { CacheMetrics } from '../cache-metrics.ts';
+import { MetricsCacheErrorReporter } from '../metrics-cache-error-reporter.ts';
+import { NoTransactionScope } from '../no-transaction-scope.ts';
+import { NoopCacheErrorReporter } from '../noop-cache-error-reporter.ts';
+import { SingleFlight } from '../single-flight.ts';
+import { TtlJitter } from '../ttl-jitter.ts';
+import { VersionedKeyspace } from '../versioned-keyspace.ts';
+import { CacheConfigurableModule } from './cache.module-definition.ts';
+import { CacheFeatureModule } from './cache-feature.module.ts';
+import { cacheAsideToken } from './cache-tokens.ts';
 import type {
   CacheFeatureOptions,
   CacheModuleExtras,
   CacheModuleOptions,
-} from './cache-module-options.js';
+} from './cache-module-options.ts';
 
 /**
  * Application cache. `forRoot` registers the port and its collaborators

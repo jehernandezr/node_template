@@ -1,6 +1,6 @@
 import { Currency, PlanPeriodicity, UsageMetric } from '@contracts/billing';
 import { PlanFeature } from '@contracts/identity';
-import type { PlanState } from '../../modules/plans/domain/plan.js';
+import type { PlanState } from '../../modules/plans/domain/plan.ts';
 
 /** The template's demo catalog, as a deployment passes it to billing in `BILLING_PLAN_CATALOG`. */
 export class DemoPlanCatalog {

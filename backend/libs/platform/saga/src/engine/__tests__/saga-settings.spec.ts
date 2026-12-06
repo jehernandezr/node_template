@@ -1,7 +1,7 @@
 import { FixedRandomSource } from '@platform/kernel/test-utils';
-import { SagaErrorCode } from '../../errors/saga-error-code.enum.js';
-import { SagaError } from '../../errors/saga-error.js';
-import { SagaSettings } from '../saga-settings.js';
+import { SagaErrorCode } from '../../errors/saga-error-code.enum.ts';
+import { SagaError } from '../../errors/saga-error.ts';
+import { SagaSettings } from '../saga-settings.ts';
 
 describe('SagaSettings', () => {
   it('uses the default values when none are given', () => {

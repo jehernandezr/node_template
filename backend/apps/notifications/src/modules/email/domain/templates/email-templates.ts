@@ -1,12 +1,12 @@
-import { EmailAlreadyRegisteredTemplate } from './email-already-registered.template.js';
-import { EmailChangeTemplate } from './email-change.template.js';
-import type { EmailTemplate } from './email-template.js';
-import { InvitationTemplate } from './invitation.template.js';
-import { MfaCodeTemplate } from './mfa-code.template.js';
-import { MfaRecoveryTemplate } from './mfa-recovery.template.js';
-import { NotificationTemplate } from './notification.template.js';
-import { PasswordResetTemplate } from './password-reset.template.js';
-import { VerifyEmailTemplate } from './verify-email.template.js';
+import { EmailAlreadyRegisteredTemplate } from './email-already-registered.template.ts';
+import { EmailChangeTemplate } from './email-change.template.ts';
+import type { EmailTemplate } from './email-template.ts';
+import { InvitationTemplate } from './invitation.template.ts';
+import { MfaCodeTemplate } from './mfa-code.template.ts';
+import { MfaRecoveryTemplate } from './mfa-recovery.template.ts';
+import { NotificationTemplate } from './notification.template.ts';
+import { PasswordResetTemplate } from './password-reset.template.ts';
+import { VerifyEmailTemplate } from './verify-email.template.ts';
 
 /** The templates notifications knows how to build, by their key. */
 export class EmailTemplates {

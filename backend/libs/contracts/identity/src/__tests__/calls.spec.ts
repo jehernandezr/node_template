@@ -1,6 +1,6 @@
 import { Compensation } from '@contracts/platform';
-import { identityContract } from '../contract.js';
-import { IdentityCall } from '../enums/identifiers.enum.js';
+import { identityContract } from '../contract.ts';
+import { IdentityCall } from '../enums/identifiers.enum.ts';
 
 const calls = Object.values(identityContract.calls);
 

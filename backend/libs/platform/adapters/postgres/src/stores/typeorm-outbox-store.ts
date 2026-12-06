@@ -10,10 +10,10 @@ import {
   type PurgeOutboxOptions,
 } from '@platform/messaging';
 import { ManagerIntent } from '@platform/persistence';
-import type { PlatformEntityManagers } from '../database/platform-entity-managers.js';
-import { OutboxEntity } from '../entities/outbox.entity.js';
-import type { OutboxClaimQuery } from './outbox-claim-query.js';
-import { OutboxRecordMapper } from './outbox-record.mapper.js';
+import type { PlatformEntityManagers } from '../database/platform-entity-managers.ts';
+import { OutboxEntity } from '../entities/outbox.entity.ts';
+import type { OutboxClaimQuery } from './outbox-claim-query.ts';
+import { OutboxRecordMapper } from './outbox-record.mapper.ts';
 
 interface OutboxChange {
   readonly status: OutboxStatus;

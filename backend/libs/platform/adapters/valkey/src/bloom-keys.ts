@@ -1,7 +1,7 @@
 import { InvalidParametersError } from '@platform/bloom';
 import type { IdGenerator } from '@platform/kernel';
-import { LuaScript } from './lua-script.js';
-import type { ValkeyKeyspace } from './valkey-keyspace.js';
+import { LuaScript } from './lua-script.ts';
+import type { ValkeyKeyspace } from './valkey-keyspace.ts';
 
 /** Keys, batches and scripts of the Bloom filters in Valkey. */
 export class BloomKeys {

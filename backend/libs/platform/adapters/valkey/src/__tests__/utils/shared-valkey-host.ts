@@ -1,5 +1,5 @@
 import { SharedTestServers } from '@platform/kernel/test-utils';
-import { ValkeyTestHost } from './valkey-test-host.js';
+import { ValkeyTestHost } from './valkey-test-host.ts';
 
 /** The Valkey the Jest `globalSetup` started for the whole run; it outlives every suite. */
 export class SharedValkeyHost extends ValkeyTestHost {

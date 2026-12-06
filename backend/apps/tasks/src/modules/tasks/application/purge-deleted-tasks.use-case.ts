@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { Clock, DurationMs } from '@platform/kernel';
-import { TasksSettings } from '../../../tasks.settings.js';
-import { TaskMaintenance } from '../ports/task-maintenance.js';
+import { TasksSettings } from '../../../tasks.settings.ts';
+import { TaskMaintenance } from '../ports/task-maintenance.ts';
 
 /** Permanently removes the tasks deleted more than `TASKS_DELETED_RETENTION_DAYS` ago. */
 @Injectable()

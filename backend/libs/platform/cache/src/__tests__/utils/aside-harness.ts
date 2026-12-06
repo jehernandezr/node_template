@@ -4,15 +4,15 @@ import {
   SequentialIdGenerator,
 } from '@platform/kernel/test-utils';
 import { SystemClock } from '@platform/kernel';
-import { CacheAside } from '../../cache-aside.js';
-import { CallerWait } from '../../caller-wait.js';
-import { SingleFlight } from '../../single-flight.js';
-import { TtlJitter } from '../../ttl-jitter.js';
-import { VersionedKeyspace } from '../../versioned-keyspace.js';
-import { FakeCachePort } from './fake-cache-port.js';
-import { FakeResilience } from './fake-resilience.js';
-import { FakeTransactionManager } from './fake-transaction-manager.js';
-import { RecordingCacheErrorReporter } from './recording-cache-error-reporter.js';
+import { CacheAside } from '../../cache-aside.ts';
+import { CallerWait } from '../../caller-wait.ts';
+import { SingleFlight } from '../../single-flight.ts';
+import { TtlJitter } from '../../ttl-jitter.ts';
+import { VersionedKeyspace } from '../../versioned-keyspace.ts';
+import { FakeCachePort } from './fake-cache-port.ts';
+import { FakeResilience } from './fake-resilience.ts';
+import { FakeTransactionManager } from './fake-transaction-manager.ts';
+import { RecordingCacheErrorReporter } from './recording-cache-error-reporter.ts';
 
 /** `CacheAside` test doubles with a fixed clock, sequential tokens and non-random jitter. */
 export class AsideHarness {

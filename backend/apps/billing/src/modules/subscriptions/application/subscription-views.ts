@@ -1,6 +1,6 @@
 import type { Subscription as SubscriptionView } from '@contracts/billing';
-import { PlanViews } from '../../plans/index.js';
-import type { CurrentSubscription } from './current-subscription.js';
+import { PlanViews } from '../../plans/index.ts';
+import type { CurrentSubscription } from './current-subscription.ts';
 
 /** The subscription as the contract publishes it. Pure utility. */
 export class SubscriptionViews {

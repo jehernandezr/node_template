@@ -1,10 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import type { UserRef } from '@contracts/platform';
-import type { PushMessage } from '../domain/push-message.js';
-import { PushOutcome } from '../domain/push-outcome.enum.js';
-import { PushSender } from '../ports/push-sender.js';
-import { PushTargetDirectory } from '../ports/push-target-directory.js';
-import { PushFacade } from './push.facade.js';
+import type { PushMessage } from '../domain/push-message.ts';
+import { PushOutcome } from '../domain/push-outcome.enum.ts';
+import { PushSender } from '../ports/push-sender.ts';
+import { PushTargetDirectory } from '../ports/push-target-directory.ts';
+import { PushFacade } from './push.facade.ts';
 
 /** Sends the push to all of the user's registered devices. */
 @Injectable()

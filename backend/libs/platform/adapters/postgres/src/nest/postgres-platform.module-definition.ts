@@ -2,7 +2,7 @@ import {
   ConfigurableModuleBuilder,
   type ConfigurableModuleAsyncOptions,
 } from '@nestjs/common';
-import type { PostgresPlatformModuleOptions } from '../model/postgres-platform-module-options.js';
+import type { PostgresPlatformModuleOptions } from '../model/postgres-platform-module-options.ts';
 
 /** Options of `PostgresPlatformModule.forRootAsync`. */
 export type PostgresPlatformModuleAsyncOptions =

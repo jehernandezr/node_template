@@ -1,7 +1,7 @@
 import { createHmac } from 'node:crypto';
 import { CanonicalJson } from '@platform/primitives';
-import { InternalHeader } from '../transport/internal-header.enum.js';
-import type { SignableRequest } from './signable-request.js';
+import { InternalHeader } from '../transport/internal-header.enum.ts';
+import type { SignableRequest } from './signable-request.ts';
 
 /**
  * Computes the HMAC-SHA256 signature of a call. The signer and the authenticator

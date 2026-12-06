@@ -8,12 +8,12 @@ import {
   SignedInternalHttp,
   type ServiceDefinition,
 } from '@platform/service';
-import { ReportsServiceModule } from './reports-service.module.js';
-import { REPORTS_CALLEES } from './shared/constants/reports-callees.constants.js';
-import { reportsConfigSchema, type ReportsConfig } from './reports.config.js';
-import { ProjectionsModule } from './modules/projections/projections.module.js';
-import { RunsModule } from './modules/runs/runs.module.js';
-import { REPORTS_ERROR_CATALOGS } from './shared/constants/reports-error-catalogs.constants.js';
+import { ReportsServiceModule } from './reports-service.module.ts';
+import { REPORTS_CALLEES } from './shared/constants/reports-callees.constants.ts';
+import { reportsConfigSchema, type ReportsConfig } from './reports.config.ts';
+import { ProjectionsModule } from './modules/projections/projections.module.ts';
+import { RunsModule } from './modules/runs/runs.module.ts';
+import { REPORTS_ERROR_CATALOGS } from './shared/constants/reports-error-catalogs.constants.ts';
 // generated:modules:imports
 
 /** reports definition consumed by `ServiceBootstrap`, `ServiceMigrator` and the tests. */

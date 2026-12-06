@@ -1,4 +1,4 @@
-import { FileSystem } from '../../file-system.js';
+import { FileSystem } from '../../file-system.ts';
 
 /** In-memory disk: what the generators write stays here to be inspected. */
 export class InMemoryFileSystem extends FileSystem {

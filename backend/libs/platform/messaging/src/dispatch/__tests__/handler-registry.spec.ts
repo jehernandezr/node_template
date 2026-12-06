@@ -1,9 +1,9 @@
 import { defineEvent } from '@contracts/platform';
 import { z } from 'zod';
-import { EnvelopeBuilder } from '../../__tests__/utils/index.js';
-import { MessagingErrorCode } from '../../errors/messaging-error-code.enum.js';
-import { HandlerRegistry, type PreparedDelivery } from '../handler-registry.js';
-import { RecordingMessageHandler } from './utils/index.js';
+import { EnvelopeBuilder } from '../../__tests__/utils/index.ts';
+import { MessagingErrorCode } from '../../errors/messaging-error-code.enum.ts';
+import { HandlerRegistry, type PreparedDelivery } from '../handler-registry.ts';
+import { RecordingMessageHandler } from './utils/index.ts';
 
 const TaskUpdated = defineEvent({
   type: 'tasks.task.updated.v1',

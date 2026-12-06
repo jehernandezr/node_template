@@ -4,7 +4,7 @@ import {
   ReportGranularity,
   ReportRunStatus,
   ReportType,
-} from '../../enums/reports.enum.js';
+} from '../../enums/reports.enum.ts';
 
 /** Fixed UUIDv7 identifiers so tests are reproducible. */
 export const Ids = {

@@ -15,19 +15,19 @@ import {
   CallOutcomeKind,
   type CallOutcome as Outcome,
 } from '@platform/primitives';
-import type { InternalCaller } from '../auth/internal-caller.js';
-import type { SignableRequest } from '../auth/signable-request.js';
-import { InternalCallAuthenticator } from '../auth/internal-call-authenticator.js';
-import { InternalApiError } from '../errors/internal-api-error.js';
-import { InternalApiErrorCode } from '../errors/internal-api-error-code.enum.js';
-import { InternalRouter } from '../server/internal-router.js';
-import { LatticeEntries } from '../server/lattice-entries.js';
-import type { CallMeta } from '../transport/call-meta.js';
-import { CallMetaReader } from '../transport/call-meta-reader.js';
-import { InternalHeader } from '../transport/internal-header.enum.js';
-import { InternalApiRoute } from '../transport/internal-api-route.js';
-import type { InternalRequest } from '../transport/internal-request.js';
-import type { InternalResponse } from '../transport/internal-response.js';
+import type { InternalCaller } from '../auth/internal-caller.ts';
+import type { SignableRequest } from '../auth/signable-request.ts';
+import { InternalCallAuthenticator } from '../auth/internal-call-authenticator.ts';
+import { InternalApiError } from '../errors/internal-api-error.ts';
+import { InternalApiErrorCode } from '../errors/internal-api-error-code.enum.ts';
+import { InternalRouter } from '../server/internal-router.ts';
+import { LatticeEntries } from '../server/lattice-entries.ts';
+import type { CallMeta } from '../transport/call-meta.ts';
+import { CallMetaReader } from '../transport/call-meta-reader.ts';
+import { InternalHeader } from '../transport/internal-header.enum.ts';
+import { InternalApiRoute } from '../transport/internal-api-route.ts';
+import type { InternalRequest } from '../transport/internal-request.ts';
+import type { InternalResponse } from '../transport/internal-response.ts';
 
 /**
  * HTTP edge of service-to-service calls. It does not go through the user

@@ -13,8 +13,8 @@ import {
   TraceContextRestorer,
   Tracing,
 } from '@platform/observability';
-import { AWS_TEST_SETTINGS } from '../../../__tests__/utils/aws-test-settings.js';
-import { TestTopology } from '../../../__tests__/utils/test-topology.js';
+import { AWS_TEST_SETTINGS } from '../../../__tests__/utils/aws-test-settings.ts';
+import { TestTopology } from '../../../__tests__/utils/test-topology.ts';
 
 /**
  * What a real application provides around the adapter: configuration,

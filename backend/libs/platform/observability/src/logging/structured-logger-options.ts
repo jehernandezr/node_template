@@ -1,9 +1,9 @@
 import type { Clock } from '@platform/kernel';
-import type { RequestContextStore } from '../context/request-context-store.js';
-import type { Redactor } from '../redaction/redactor.js';
-import type { Tracing } from '../tracing/tracing.js';
-import type { LogLevel } from './log-level.enum.js';
-import type { LogSink } from './log-sink.js';
+import type { RequestContextStore } from '../context/request-context-store.ts';
+import type { Redactor } from '../redaction/redactor.ts';
+import type { Tracing } from '../tracing/tracing.ts';
+import type { LogLevel } from './log-level.enum.ts';
+import type { LogSink } from './log-sink.ts';
 
 export interface StructuredLoggerOptions {
   readonly service: string;

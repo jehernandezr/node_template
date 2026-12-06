@@ -1,4 +1,4 @@
-import { LockoutRules } from '../../../shared/constants/lockout.constants.js';
+import { LockoutRules } from '../../../shared/constants/lockout.constants.ts';
 
 /**
  * Lockout rules for failed attempts: exponential backoff per origin (account and IP), protected mode per

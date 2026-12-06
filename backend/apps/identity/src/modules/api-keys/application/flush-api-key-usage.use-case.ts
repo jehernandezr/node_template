@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { ApiKeyRepository } from '../ports/api-key.repository.js';
-import { ApiKeyUsageBuffer } from '../ports/api-key-usage-buffer.js';
+import { ApiKeyRepository } from '../ports/api-key.repository.ts';
+import { ApiKeyUsageBuffer } from '../ports/api-key-usage-buffer.ts';
 
 /** Flushes to each shard the last use of the API keys accumulated in the buffer. */
 @Injectable()

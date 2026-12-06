@@ -1,10 +1,10 @@
 import { FixedClock } from '@platform/kernel/test-utils';
-import { InMemoryPresenceTracker } from '../presence/in-memory-presence-tracker.js';
-import { InMemoryRealtimeStream } from '../stream/in-memory-realtime-stream.js';
+import { InMemoryPresenceTracker } from '../presence/in-memory-presence-tracker.ts';
+import { InMemoryRealtimeStream } from '../stream/in-memory-realtime-stream.ts';
 import {
   runPresenceTrackerContract,
   runRealtimeStreamContract,
-} from './utils/index.js';
+} from './utils/index.ts';
 
 runRealtimeStreamContract(
   'InMemoryRealtimeStream',

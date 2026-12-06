@@ -1,9 +1,9 @@
-import { ShardingError } from '../errors/sharding-error.js';
-import { ShardingErrorCode } from '../errors/sharding-error-code.enum.js';
-import { TenantStatus } from '../model/tenant-status.enum.js';
-import { TenantWriteGate } from '../ports/tenant-write-gate.js';
-import type { ShardRouter } from '../shard-router.js';
-import type { PlacementTransition } from './placement-transition.js';
+import { ShardingError } from '../errors/sharding-error.ts';
+import { ShardingErrorCode } from '../errors/sharding-error-code.enum.ts';
+import { TenantStatus } from '../model/tenant-status.enum.ts';
+import { TenantWriteGate } from '../ports/tenant-write-gate.ts';
+import type { ShardRouter } from '../shard-router.ts';
+import type { PlacementTransition } from './placement-transition.ts';
 
 /**
  * Gate in the shard directory: closing it means leaving the placement in `Migrating`. Processes learn about it

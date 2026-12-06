@@ -15,24 +15,24 @@ import {
   RetryPolicy,
 } from '@platform/primitives';
 import { ClaimState } from '@platform/kernel';
-import { EnvelopeBuilder } from '../../__tests__/utils/index.js';
-import { MessagingGuard } from '../../errors/messaging-guard.js';
-import { PermanentMessageError } from '../../errors/permanent-message.error.js';
-import { ClaimGuard } from '../claim-guard.js';
-import { DeliveryClassifier } from '../delivery-classifier.js';
-import { DeliveryExecution } from '../delivery-execution.js';
-import { DispatchOutcome } from '../dispatch-outcome.enum.js';
-import type { DispatchOptions } from '../dispatch-options.js';
-import type { PreparedDelivery } from '../handler-registry.js';
-import type { ProcessedMessageStore } from '../processed-message-store.js';
-import { ProcessedMessageKey } from '../processed-message-key.js';
+import { EnvelopeBuilder } from '../../__tests__/utils/index.ts';
+import { MessagingGuard } from '../../errors/messaging-guard.ts';
+import { PermanentMessageError } from '../../errors/permanent-message.error.ts';
+import { ClaimGuard } from '../claim-guard.ts';
+import { DeliveryClassifier } from '../delivery-classifier.ts';
+import { DeliveryExecution } from '../delivery-execution.ts';
+import { DispatchOutcome } from '../dispatch-outcome.enum.ts';
+import type { DispatchOptions } from '../dispatch-options.ts';
+import type { PreparedDelivery } from '../handler-registry.ts';
+import type { ProcessedMessageStore } from '../processed-message-store.ts';
+import { ProcessedMessageKey } from '../processed-message-key.ts';
 import {
   FailingProcessedMessageStore,
   RecordingMessageHandler,
   RecordingProcessedMessageStore,
   RecordingRunInContext,
   StoreOperation,
-} from './utils/index.js';
+} from './utils/index.ts';
 
 const CONSUMER = 'notifications';
 const KEY = ProcessedMessageKey.of(CONSUMER, 'msg-1');

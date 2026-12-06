@@ -7,21 +7,21 @@ import { SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { SilentLogger } from '@platform/messaging/test-utils';
 import { TenantTestContext } from '@platform/persistence/test-utils';
 import { RecordingAlarmMetrics } from '@platform/observability/test-utils';
-import { CatalogPlans } from '../../../../__tests__/utils/catalog-plans.js';
-import { PaymentsHarness } from '../../../../__tests__/utils/payments-harness.js';
-import { SubscriptionsHarness } from '../../../../__tests__/utils/subscriptions-harness.js';
-import type { PaymentsFacade, PaymentStatus } from '../../../payments/index.js';
-import { CloseInvoicePeriodsJob } from '../../handlers/close-invoice-periods.job.js';
-import { CloseInvoicePeriodsUseCase } from '../../application/close-invoice-periods.use-case.js';
-import { CollectInvoiceUseCase } from '../../application/collect-invoice.use-case.js';
-import { IssueInvoiceUseCase } from '../../application/issue-invoice.use-case.js';
-import { RecordPaymentNoticeUseCase } from '../../application/record-payment-notice.use-case.js';
-import { SettleInvoiceUseCase } from '../../application/settle-invoice.use-case.js';
-import { Invoice } from '../../domain/invoice.js';
-import { InMemoryInvoices } from './in-memory-invoices.js';
-import { ScriptedPayments } from './scripted-payments.js';
-import { SequentialInvoiceNumbering } from './sequential-invoice-numbering.js';
-import { TenantInvoiceMaintenance } from './tenant-invoice-maintenance.js';
+import { CatalogPlans } from '../../../../__tests__/utils/catalog-plans.ts';
+import { PaymentsHarness } from '../../../../__tests__/utils/payments-harness.ts';
+import { SubscriptionsHarness } from '../../../../__tests__/utils/subscriptions-harness.ts';
+import type { PaymentsFacade, PaymentStatus } from '../../../payments/index.ts';
+import { CloseInvoicePeriodsJob } from '../../handlers/close-invoice-periods.job.ts';
+import { CloseInvoicePeriodsUseCase } from '../../application/close-invoice-periods.use-case.ts';
+import { CollectInvoiceUseCase } from '../../application/collect-invoice.use-case.ts';
+import { IssueInvoiceUseCase } from '../../application/issue-invoice.use-case.ts';
+import { RecordPaymentNoticeUseCase } from '../../application/record-payment-notice.use-case.ts';
+import { SettleInvoiceUseCase } from '../../application/settle-invoice.use-case.ts';
+import { Invoice } from '../../domain/invoice.ts';
+import { InMemoryInvoices } from './in-memory-invoices.ts';
+import { ScriptedPayments } from './scripted-payments.ts';
+import { SequentialInvoiceNumbering } from './sequential-invoice-numbering.ts';
+import { TenantInvoiceMaintenance } from './tenant-invoice-maintenance.ts';
 
 /**
  * The invoice use cases of one tenant over in-memory repositories, with the real subscriptions module behind them, so

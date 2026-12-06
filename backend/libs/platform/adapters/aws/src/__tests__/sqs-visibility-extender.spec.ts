@@ -4,14 +4,14 @@ import {
 } from '@aws-sdk/client-sqs';
 import { SystemClock } from '@platform/kernel';
 import { LogLevel } from '@platform/observability';
-import { AwsErrorTranslator } from '../aws-error-translator.js';
-import { AwsMessagingNames } from '../aws-messaging-names.js';
-import type { SqsDelivery } from '../sqs-delivery.js';
-import { SqsVisibilityExtender } from '../sqs-visibility-extender.js';
-import { AWS_TEST_SETTINGS } from './utils/aws-test-settings.js';
-import { FakeSqsClient } from './utils/fake-sqs-client.js';
-import { RecordingLogger } from './utils/recording-logger.js';
-import { TestTopology } from './utils/test-topology.js';
+import { AwsErrorTranslator } from '../aws-error-translator.ts';
+import { AwsMessagingNames } from '../aws-messaging-names.ts';
+import type { SqsDelivery } from '../sqs-delivery.ts';
+import { SqsVisibilityExtender } from '../sqs-visibility-extender.ts';
+import { AWS_TEST_SETTINGS } from './utils/aws-test-settings.ts';
+import { FakeSqsClient } from './utils/fake-sqs-client.ts';
+import { RecordingLogger } from './utils/recording-logger.ts';
+import { TestTopology } from './utils/test-topology.ts';
 
 const QUEUE = TestTopology.queue('reports-work');
 const BEAT_MS = (QUEUE.visibilityTimeoutSeconds * 1_000) / 2;

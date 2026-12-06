@@ -1,16 +1,16 @@
 import type { TransactionManager } from '@platform/kernel';
-import { MessageBus, type PublishOptions } from '../../bus/message-bus.js';
+import { MessageBus, type PublishOptions } from '../../bus/message-bus.ts';
 import type {
   CommandDefinition,
   EventDefinition,
   MessageDefinition,
   MessageInput,
   MessageOutput,
-} from '../../contracts/message-contract.js';
-import type { MessageEnvelope } from '../../envelope/message-envelope.js';
-import { MessagingError } from '../../errors/messaging-error.js';
-import { MessagingErrorCode } from '../../errors/messaging-error-code.enum.js';
-import { ValidationIssues } from '../../errors/validation-issues.js';
+} from '../../contracts/message-contract.ts';
+import type { MessageEnvelope } from '../../envelope/message-envelope.ts';
+import { MessagingError } from '../../errors/messaging-error.ts';
+import { MessagingErrorCode } from '../../errors/messaging-error-code.enum.ts';
+import { ValidationIssues } from '../../errors/validation-issues.ts';
 
 /** A message the use case left in the outbox. */
 export interface RecordedMessage {

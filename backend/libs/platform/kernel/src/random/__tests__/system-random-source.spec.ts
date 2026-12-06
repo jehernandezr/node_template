@@ -1,4 +1,4 @@
-import { SystemRandomSource } from '../system-random-source.js';
+import { SystemRandomSource } from '../system-random-source.ts';
 
 describe('SystemRandomSource', () => {
   const random = new SystemRandomSource();

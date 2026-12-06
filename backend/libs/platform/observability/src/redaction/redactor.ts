@@ -1,4 +1,4 @@
-import { RedactionRules } from './redaction-rules.js';
+import { RedactionRules } from './redaction-rules.ts';
 
 /**
  * Hides sensitive values in objects, errors and text before logging them.

@@ -1,15 +1,15 @@
 import { z } from 'zod';
 import { IdSchema, pageOf, TimestampSchema } from '@contracts/platform';
-import { IdentityLimits } from '../constants/identity.constants.js';
-import { InvitationStatus } from '../enums/tenant.enum.js';
+import { IdentityLimits } from '../constants/identity.constants.ts';
+import { InvitationStatus } from '../enums/tenant.enum.ts';
 import type {
   AcceptInvitationRequest,
   InvitationPage,
   InvitationSummary,
   InviteUserRequest,
   RevokeInvitationRequest,
-} from '../types/invitation.type.js';
-import { ActionTokenFieldSchema, EmailFieldSchema } from './user.schema.js';
+} from '../types/invitation.type.ts';
+import { ActionTokenFieldSchema, EmailFieldSchema } from './user.schema.ts';
 
 export const InvitationStatusSchema = z
   .enum(InvitationStatus)

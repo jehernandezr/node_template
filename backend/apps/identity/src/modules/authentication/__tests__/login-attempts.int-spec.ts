@@ -3,10 +3,10 @@ import { ContainerRuntime } from '@platform/kernel/test-utils';
 import {
   IdentityTestApp,
   ShardedUsers,
-} from '../../../__tests__/utils/index.js';
+} from '../../../__tests__/utils/index.ts';
 import { DataSource } from 'typeorm';
-import { RotateLoginAttemptPartitionsJob } from '../handlers/rotate-login-attempt-partitions.job.js';
-import { TypeOrmLoginAttemptPartitions } from '../adapters/typeorm-login-attempt-partitions.js';
+import { RotateLoginAttemptPartitionsJob } from '../handlers/rotate-login-attempt-partitions.job.ts';
+import { TypeOrmLoginAttemptPartitions } from '../adapters/typeorm-login-attempt-partitions.ts';
 
 const runtime = new ContainerRuntime(process.env);
 

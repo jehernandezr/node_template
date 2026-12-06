@@ -1,9 +1,9 @@
-import { ShardingError } from '../../errors/sharding-error.js';
-import { ShardingErrorCode } from '../../errors/sharding-error-code.enum.js';
-import { DirectoryWriteResult } from '../../model/directory-write-result.enum.js';
-import type { TenantPlacement } from '../../model/tenant-placement.js';
-import { DirectoryStore } from '../../ports/directory-store.js';
-import { DirectoryWriter } from '../../ports/directory-writer.js';
+import { ShardingError } from '../../errors/sharding-error.ts';
+import { ShardingErrorCode } from '../../errors/sharding-error-code.enum.ts';
+import { DirectoryWriteResult } from '../../model/directory-write-result.enum.ts';
+import type { TenantPlacement } from '../../model/tenant-placement.ts';
+import { DirectoryStore } from '../../ports/directory-store.ts';
+import { DirectoryWriter } from '../../ports/directory-writer.ts';
 
 /**
  * In-memory directory that implements {@link DirectoryStore} and {@link DirectoryWriter}, meant for

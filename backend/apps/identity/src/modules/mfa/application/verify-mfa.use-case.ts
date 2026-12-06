@@ -6,20 +6,20 @@ import {
   type SignInResponse,
 } from '@contracts/identity';
 import { Clock } from '@platform/kernel';
-import { DeploymentRegion } from '../../../shared/sign-in/deployment-region.js';
-import { IdentityError } from '../../../shared/errors/identity.error.js';
-import { PendingPurpose } from '../../../shared/enums/pending-purpose.enum.js';
-import type { PendingAuthentication } from '../../../shared/types/pending-authentication.type.js';
+import { DeploymentRegion } from '../../../shared/sign-in/deployment-region.ts';
+import { IdentityError } from '../../../shared/errors/identity.error.ts';
+import { PendingPurpose } from '../../../shared/enums/pending-purpose.enum.ts';
+import type { PendingAuthentication } from '../../../shared/types/pending-authentication.type.ts';
 import {
   deviceNameFrom,
   platformFromUserAgent,
-} from '../../../shared/utils/client-platform.js';
-import { SignInResponses } from '../../../shared/utils/sign-in-responses.js';
-import { DevicesFacade } from '../../devices/index.js';
-import { SessionsFacade } from '../../sessions/index.js';
-import { MfaFactorRepository } from '../ports/mfa-factor-repository.js';
-import { PendingAuthenticationStore } from '../ports/pending-authentication-store.js';
-import { ChallengeVerifier } from './challenge-verifier.js';
+} from '../../../shared/utils/client-platform.ts';
+import { SignInResponses } from '../../../shared/utils/sign-in-responses.ts';
+import { DevicesFacade } from '../../devices/index.ts';
+import { SessionsFacade } from '../../sessions/index.ts';
+import { MfaFactorRepository } from '../ports/mfa-factor-repository.ts';
+import { PendingAuthenticationStore } from '../ports/pending-authentication-store.ts';
+import { ChallengeVerifier } from './challenge-verifier.ts';
 
 /**
  * Verifies the second factor of a sign-in and opens the session. With `devicePublicKey` it registers the

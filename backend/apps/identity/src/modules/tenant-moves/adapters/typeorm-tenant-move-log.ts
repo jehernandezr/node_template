@@ -1,10 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import { CatalogDataSource, CatalogRepository } from '@platform/persistence';
 import { LessThan } from 'typeorm';
-import type { TenantMove } from '../domain/tenant-move.js';
-import { TenantMoveLog } from '../ports/tenant-move-log.js';
-import { TenantMoveStatus } from '../domain/tenant-move-status.enum.js';
-import { TenantMoveEntity } from './entities/tenant-move.entity.js';
+import type { TenantMove } from '../domain/tenant-move.ts';
+import { TenantMoveLog } from '../ports/tenant-move-log.ts';
+import { TenantMoveStatus } from '../domain/tenant-move-status.enum.ts';
+import { TenantMoveEntity } from './entities/tenant-move.entity.ts';
 
 /** `TenantMoveLog` over `tenant_moves` in the catalog. Each stage change only advances from the previous one. */
 @Injectable()

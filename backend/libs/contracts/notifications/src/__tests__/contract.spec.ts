@@ -6,14 +6,14 @@ import {
   PlatformErrorCode,
 } from '@contracts/platform';
 import { z } from 'zod';
-import { notificationsContract } from '../contract.js';
+import { notificationsContract } from '../contract.ts';
 import {
   NotificationsErrorCode,
   NotificationsEvent,
   NotificationsCall,
   NotificationsRoute,
-} from '../enums/identifiers.enum.js';
-import { notificationsErrorCatalog } from '../errors/notifications-error-catalog.js';
+} from '../enums/identifiers.enum.ts';
+import { notificationsErrorCatalog } from '../errors/notifications-error-catalog.ts';
 
 const routes = Object.values(notificationsContract.routes);
 const calls = Object.values(notificationsContract.calls);

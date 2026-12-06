@@ -1,12 +1,12 @@
 import { Migration } from 'typeorm';
-import { CatalogDataSource } from '../catalog-data-source.js';
-import { ShardDataSources } from '../shard-data-sources.js';
-import { ShardedMigrationRunner } from '../sharded-migration-runner.js';
-import { FakeDataSourceFactory } from './utils/fake-data-source-factory.js';
-import { FakeInstanceEndpointResolver } from './utils/fake-instance-endpoint-resolver.js';
+import { CatalogDataSource } from '../catalog-data-source.ts';
+import { ShardDataSources } from '../shard-data-sources.ts';
+import { ShardedMigrationRunner } from '../sharded-migration-runner.ts';
+import { FakeDataSourceFactory } from './utils/fake-data-source-factory.ts';
+import { FakeInstanceEndpointResolver } from './utils/fake-instance-endpoint-resolver.ts';
 import { FixedClock } from '@platform/kernel/test-utils';
-import { StaticShardLister } from './utils/static-shard-lister.js';
-import { StubDataSource } from './utils/stub-data-source.js';
+import { StaticShardLister } from './utils/static-shard-lister.ts';
+import { StubDataSource } from './utils/stub-data-source.ts';
 
 const INSTANCE = 'test-instance';
 const LOCK_KEY = 7_948_310_215_002;

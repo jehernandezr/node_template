@@ -1,6 +1,6 @@
-import type { ValkeyConnectionOptions } from '../../valkey-connection-options.js';
-import { ValkeyConnectionResolver } from '../../valkey-connection-resolver.js';
-import type { ValkeyConnectionSettings } from '../../valkey-connection-settings.js';
+import type { ValkeyConnectionOptions } from '../../valkey-connection-options.ts';
+import { ValkeyConnectionResolver } from '../../valkey-connection-resolver.ts';
+import type { ValkeyConnectionSettings } from '../../valkey-connection-settings.ts';
 
 /**
  * Resolves the configuration as the service does and then turns TLS off, so an IAM mode, which the configuration only

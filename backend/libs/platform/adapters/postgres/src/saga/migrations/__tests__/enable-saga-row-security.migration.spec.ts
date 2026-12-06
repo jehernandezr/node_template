@@ -1,7 +1,7 @@
 import { MigrationPhase } from '@platform/persistence';
 import type { QueryRunner } from 'typeorm';
-import { platformSagaShardMigrations } from '../../platform-saga-shard-entities.js';
-import { EnableSagaRowSecurity1795000000002 } from '../1795000000002-enable-saga-row-security.migration.js';
+import { platformSagaShardMigrations } from '../../platform-saga-shard-entities.ts';
+import { EnableSagaRowSecurity1795000000002 } from '../1795000000002-enable-saga-row-security.migration.ts';
 
 /** Records the statements a migration sends. */
 class RecordingRunner {

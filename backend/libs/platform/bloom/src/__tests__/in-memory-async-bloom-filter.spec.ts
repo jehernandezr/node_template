@@ -1,8 +1,8 @@
-import { BloomFilter } from '../bloom-filter.js';
-import { InMemoryAsyncBloomFilter } from '../in-memory-async-bloom-filter.js';
-import { RebuildableBloomFilter } from '../rebuildable-bloom-filter.js';
-import { BloomFixtures } from './utils/bloom-fixtures.js';
-import { FakeRebuildSourceProvider } from './utils/fake-rebuild-source-provider.js';
+import { BloomFilter } from '../bloom-filter.ts';
+import { InMemoryAsyncBloomFilter } from '../in-memory-async-bloom-filter.ts';
+import { RebuildableBloomFilter } from '../rebuildable-bloom-filter.ts';
+import { BloomFixtures } from './utils/bloom-fixtures.ts';
+import { FakeRebuildSourceProvider } from './utils/fake-rebuild-source-provider.ts';
 
 const newFilter = (): InMemoryAsyncBloomFilter =>
   new InMemoryAsyncBloomFilter(BloomFilter.create({ expectedItems: 1_000 }));

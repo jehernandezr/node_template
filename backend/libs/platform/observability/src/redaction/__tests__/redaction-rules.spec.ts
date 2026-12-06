@@ -1,4 +1,4 @@
-import { RedactionRules } from '../redaction-rules.js';
+import { RedactionRules } from '../redaction-rules.ts';
 
 describe('RedactionRules', () => {
   describe('defaults', () => {

@@ -2,16 +2,16 @@ import { Injectable } from '@nestjs/common';
 import { UserRegisteredEvent } from '@contracts/identity';
 import { Clock, IdGenerator, TransactionManager } from '@platform/kernel';
 import { MessageBus } from '@platform/messaging';
-import { IdentitySettings } from '../../../identity.settings.js';
-import { normalizeEmail } from '../../../shared/utils/email-normalization.js';
-import type { UserRef } from '../../../shared/types/user-ref.type.js';
-import { PasswordsFacade } from '../../passwords/index.js';
-import { EmailFingerprinter } from '../ports/email-fingerprinter.js';
-import { LookupStatus } from '../domain/lookup-status.enum.js';
-import type { RegisterUserInput } from '../domain/register-user-input.js';
-import { UserDirectory } from '../ports/user-directory.js';
-import { UserRepository } from '../ports/user.repository.js';
-import { User } from '../domain/user.js';
+import { IdentitySettings } from '../../../identity.settings.ts';
+import { normalizeEmail } from '../../../shared/utils/email-normalization.ts';
+import type { UserRef } from '../../../shared/types/user-ref.type.ts';
+import { PasswordsFacade } from '../../passwords/index.ts';
+import { EmailFingerprinter } from '../ports/email-fingerprinter.ts';
+import { LookupStatus } from '../domain/lookup-status.enum.ts';
+import type { RegisterUserInput } from '../domain/register-user-input.ts';
+import { UserDirectory } from '../ports/user-directory.ts';
+import { UserRepository } from '../ports/user.repository.ts';
+import { User } from '../domain/user.ts';
 
 /**
  * Creates a user across the catalog and their shard, which do not share a transaction: reserves the email in the

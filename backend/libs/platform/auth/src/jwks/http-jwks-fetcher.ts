@@ -1,5 +1,5 @@
-import { JwksFetcher } from './jwks-fetcher.js';
-import { JwksUnavailableError } from '../errors/jwks-unavailable.error.js';
+import { JwksFetcher } from './jwks-fetcher.ts';
+import { JwksUnavailableError } from '../errors/jwks-unavailable.error.ts';
 
 /** `JwksFetcher` on `fetch` with a maximum time per request. */
 export class HttpJwksFetcher extends JwksFetcher {

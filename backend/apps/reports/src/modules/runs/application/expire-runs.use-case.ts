@@ -1,10 +1,10 @@
 import { TenantFanOut } from '@platform/persistence';
 import { Injectable } from '@nestjs/common';
 import { Clock, DurationMs, type JobContext } from '@platform/kernel';
-import { ReportsDefaults } from '../../../shared/constants/reports-defaults.constants.js';
-import { ReportResultStore } from '../ports/report-result-store.js';
-import { ReportRunMaintenance } from '../ports/report-run-maintenance.js';
-import { ExecuteRunUseCase } from './execute-run.use-case.js';
+import { ReportsDefaults } from '../../../shared/constants/reports-defaults.constants.ts';
+import { ReportResultStore } from '../ports/report-result-store.ts';
+import { ReportRunMaintenance } from '../ports/report-run-maintenance.ts';
+import { ExecuteRunUseCase } from './execute-run.use-case.ts';
 
 /**
  * Marks as expired the runs whose result passed `REPORTS_RESULT_TTL_DAYS` and deletes that result, and fails with

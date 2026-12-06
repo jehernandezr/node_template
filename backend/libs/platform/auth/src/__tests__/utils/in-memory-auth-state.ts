@@ -1,12 +1,12 @@
 import type { RevocationReason } from '@contracts/identity';
-import type { AccessGrant } from '../../access/access-grant.js';
-import type { ApiKeyPrincipal } from '../../api-keys/api-key-principal.js';
-import { AuthRevocationFeed } from '../../state/auth-revocation-feed.js';
-import { AuthStateReader } from '../../state/auth-state-reader.js';
-import { AuthStateWriter } from '../../state/auth-state-writer.js';
-import type { Epoch } from '../../state/epoch.js';
-import type { PermissionVersion } from '../../state/permission-version.js';
-import type { RevocationHandler } from '../../state/revocation-handler.js';
+import type { AccessGrant } from '../../access/access-grant.ts';
+import type { ApiKeyPrincipal } from '../../api-keys/api-key-principal.ts';
+import { AuthRevocationFeed } from '../../state/auth-revocation-feed.ts';
+import { AuthStateReader } from '../../state/auth-state-reader.ts';
+import { AuthStateWriter } from '../../state/auth-state-writer.ts';
+import type { Epoch } from '../../state/epoch.ts';
+import type { PermissionVersion } from '../../state/permission-version.ts';
+import type { RevocationHandler } from '../../state/revocation-handler.ts';
 
 /**
  * Authentication state in memory: reader, writer and revocation feed in a

@@ -1,5 +1,5 @@
 import { defineErrorCatalog, ErrorSpecs } from '@contracts/platform';
-import { InternalApiErrorCode } from './internal-api-error-code.enum.js';
+import { InternalApiErrorCode } from './internal-api-error-code.enum.ts';
 
 /** Catalog of the `@platform/internal-api` codes; none of them reaches the client. */
 export const internalApiErrorCatalog = defineErrorCatalog(

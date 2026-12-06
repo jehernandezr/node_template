@@ -1,6 +1,6 @@
 import { defineCommand } from '@contracts/platform';
-import { IdentityCommand } from '../enums/identifiers.enum.js';
-import { PasswordResetRequestSchema } from '../schemas/password.schema.js';
+import { IdentityCommand } from '../enums/identifiers.enum.ts';
+import { PasswordResetRequestSchema } from '../schemas/password.schema.ts';
 
 /**
  * Identity sends it to itself through the outbox for every password reset request, whether or not the email

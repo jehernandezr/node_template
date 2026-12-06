@@ -1,5 +1,5 @@
 import { UserStatus } from '@contracts/identity';
-import { User } from '../user.js';
+import { User } from '../user.ts';
 
 const NOW = new Date('2026-11-16T10:00:00.000Z');
 

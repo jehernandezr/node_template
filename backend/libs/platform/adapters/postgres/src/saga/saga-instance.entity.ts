@@ -1,7 +1,7 @@
 import { TimestampTransformer } from '@platform/persistence';
 import type { SagaCallContext } from '@platform/saga';
 import { Check, Column, Entity, Index, PrimaryColumn } from 'typeorm';
-import { SagaSqlValues } from './saga-sql-values.js';
+import { SagaSqlValues } from './saga-sql-values.ts';
 
 /**
  * Row of `saga.instances`: the instance of a saga in its tenant shard.

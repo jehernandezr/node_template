@@ -1,5 +1,5 @@
-import { TenantMoveErrorCode } from '../../errors/tenant-move-error-code.enum.js';
-import { TenantMoveTargets } from '../tenant-move-targets.js';
+import { TenantMoveErrorCode } from '../../errors/tenant-move-error-code.enum.ts';
+import { TenantMoveTargets } from '../tenant-move-targets.ts';
 
 const targets = new TenantMoveTargets({
   'sa-group-1': { region: 'sa-east-1', shard: 'tasks_shard_b0' },

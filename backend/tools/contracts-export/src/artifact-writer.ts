@@ -1,6 +1,6 @@
-import type { Artifact, ExportReport } from './artifact.type.js';
-import type { ArtifactRenderer } from './artifact-renderer.js';
-import type { ExportMode } from './export-mode.js';
+import type { Artifact, ExportReport } from './artifact.type.ts';
+import type { ArtifactRenderer } from './artifact-renderer.ts';
+import type { ExportMode } from './export-mode.ts';
 
 /** Formats each artifact and hands it to the mode, which decides whether to write or compare it. */
 export class ArtifactWriter {

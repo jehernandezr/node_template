@@ -1,5 +1,5 @@
 import type { z } from 'zod';
-import type { DeployEnvironment } from './enums/deploy-environment.enum.js';
+import type { DeployEnvironment } from './enums/deploy-environment.enum.ts';
 
 /**
  * The values one configuration variable may take in each deployed environment, so a fake or development adapter

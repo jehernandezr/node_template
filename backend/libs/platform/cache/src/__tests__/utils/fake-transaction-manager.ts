@@ -1,5 +1,5 @@
 import { TransactionManager, type TransactionHook } from '@platform/kernel';
-import { FakeUnitOfWork } from './fake-unit-of-work.js';
+import { FakeUnitOfWork } from './fake-unit-of-work.ts';
 
 /**
  * Test transaction manager. An open transaction is a stack of

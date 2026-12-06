@@ -1,4 +1,4 @@
-import type { ShardedRelayScopesOptions } from './sharded-relay-scopes-options.js';
+import type { ShardedRelayScopesOptions } from './sharded-relay-scopes-options.ts';
 
 /** Options of `PostgresPlatformModule.forRoot`. */
 export interface PostgresPlatformModuleOptions {

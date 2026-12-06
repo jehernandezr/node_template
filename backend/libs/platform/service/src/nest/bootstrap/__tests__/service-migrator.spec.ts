@@ -1,18 +1,18 @@
 import { StaticShardLister } from '@platform/persistence/test-utils';
 import { ShardRegistrationOutcome } from '@platform/sharding';
-import { ServiceErrorCode } from '../../../errors/service-error-code.enum.js';
-import { MigrationTarget } from '../../../migration-target.enum.js';
+import { ServiceErrorCode } from '../../../errors/service-error-code.enum.ts';
+import { MigrationTarget } from '../../../migration-target.enum.ts';
 import {
   InMemoryShardRegistry,
   RecordingLogger,
   ServiceDefinitionBuilder,
-} from '../../../__tests__/utils/index.js';
-import { ShardRegistrar } from '../../../shards/shard-registrar.js';
-import { ServiceMigrator } from '../service-migrator.js';
-import { FixedContextFactory } from './utils/fixed-context-factory.js';
-import { FakeMigrationApp } from './utils/fake-migration-app.js';
-import { FakeMigrationRunner } from './utils/fake-migration-runner.js';
-import { MigrationRunnerCall } from './utils/migration-runner-call.enum.js';
+} from '../../../__tests__/utils/index.ts';
+import { ShardRegistrar } from '../../../shards/shard-registrar.ts';
+import { ServiceMigrator } from '../service-migrator.ts';
+import { FixedContextFactory } from './utils/fixed-context-factory.ts';
+import { FakeMigrationApp } from './utils/fake-migration-app.ts';
+import { FakeMigrationRunner } from './utils/fake-migration-runner.ts';
+import { MigrationRunnerCall } from './utils/migration-runner-call.enum.ts';
 
 const CATALOG_REPORT = { database: 'catalog', applied: ['CatalogProbe'] };
 const SHARD_LOCATIONS = [

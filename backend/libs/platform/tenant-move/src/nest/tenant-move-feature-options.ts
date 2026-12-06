@@ -1,7 +1,7 @@
 import type { ModuleMetadata, Type } from '@nestjs/common';
 import type { TenantMoveCalls } from '@contracts/platform';
-import type { TenantMoveListener } from '../application/tenant-move-listener.js';
-import type { TenantMoveManifest } from '../manifest/tenant-move-manifest.js';
+import type { TenantMoveListener } from '../application/tenant-move-listener.ts';
+import type { TenantMoveManifest } from '../manifest/tenant-move-manifest.ts';
 
 /** What each service passes to `TenantMoveModule.forFeature`. */
 export interface TenantMoveFeatureOptions {

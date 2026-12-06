@@ -1,8 +1,8 @@
-import { AppConfig } from './app-config.js';
-import type { ConfigLoader } from './config-loader.js';
-import type { ConfigRegistry } from './config-registry.js';
-import type { ConfigSection } from './config-section.js';
-import { ConfigValidationError } from './errors/config-validation.error.js';
+import { AppConfig } from './app-config.ts';
+import type { ConfigLoader } from './config-loader.ts';
+import type { ConfigRegistry } from './config-registry.ts';
+import type { ConfigSection } from './config-section.ts';
+import { ConfigValidationError } from './errors/config-validation.error.ts';
 
 /**
  * `AppConfig` over the registry. A section nobody has loaded yet is validated

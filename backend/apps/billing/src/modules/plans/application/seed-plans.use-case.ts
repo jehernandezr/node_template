@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { IdGenerator } from '@platform/kernel';
-import { BillingSettings } from '../../../billing.settings.js';
-import { PlanCatalog } from '../ports/plan-catalog.js';
-import type { Plan } from '../domain/plan.js';
+import { BillingSettings } from '../../../billing.settings.ts';
+import { PlanCatalog } from '../ports/plan-catalog.ts';
+import type { Plan } from '../domain/plan.ts';
 
 /** Restores the plans of `BILLING_PLAN_CATALOG` by their code. Repeating it duplicates nothing. */
 @Injectable()

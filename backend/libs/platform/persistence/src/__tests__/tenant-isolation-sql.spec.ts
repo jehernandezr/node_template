@@ -1,4 +1,4 @@
-import { TenantIsolationSql } from '../migrations/tenant-isolation-sql.js';
+import { TenantIsolationSql } from '../migrations/tenant-isolation-sql.ts';
 
 describe('TenantIsolationSql', () => {
   it('forces a policy that compares tenant_id with the session tenant', () => {

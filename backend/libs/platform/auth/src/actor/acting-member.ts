@@ -1,7 +1,7 @@
 import type { UserRef } from '@contracts/platform';
-import { AuthenticationError } from '../errors/authentication.error.js';
-import type { Actor } from './actor.js';
-import { ActorGuards } from './actor-guards.js';
+import { AuthenticationError } from '../errors/authentication.error.ts';
+import type { Actor } from './actor.ts';
+import { ActorGuards } from './actor-guards.ts';
 
 /**
  * Who acts on a tenant's data and in which tenant: a person with their session's active tenant, or a service account

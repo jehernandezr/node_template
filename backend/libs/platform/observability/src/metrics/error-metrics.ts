@@ -1,6 +1,6 @@
-import { PlatformMetric } from './platform-metric.enum.js';
-import { ErrorMetricAttributes } from './error-metric-attributes.js';
-import type { MetricsPort } from './metrics.port.js';
+import { PlatformMetric } from './platform-metric.enum.ts';
+import { ErrorMetricAttributes } from './error-metric-attributes.ts';
+import type { MetricsPort } from './metrics.port.ts';
 
 /** Counts an error by its code, to alert by code and not only by rate. */
 export class ErrorMetrics {

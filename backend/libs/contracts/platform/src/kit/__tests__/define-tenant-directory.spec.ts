@@ -1,6 +1,6 @@
-import { Compensation } from '../../enums/compensation.enum.js';
-import { defineServiceContract } from '../define-service-contract.js';
-import { defineTenantDirectoryCalls } from '../define-tenant-directory.js';
+import { Compensation } from '../../enums/compensation.enum.ts';
+import { defineServiceContract } from '../define-service-contract.ts';
+import { defineTenantDirectoryCalls } from '../define-tenant-directory.ts';
 
 describe('defineTenantDirectoryCalls', () => {
   const directory = defineTenantDirectoryCalls('sample');

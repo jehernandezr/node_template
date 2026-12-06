@@ -4,7 +4,7 @@ import {
   ScheduledJob,
   type JobSchedule,
 } from '@platform/kernel';
-import { OutageProbeJobName } from './outage-probe-job-name.enum.js';
+import { OutageProbeJobName } from './outage-probe-job-name.enum.ts';
 
 /** An exclusive job that counts its runs, so a test sees whether the lock let it run. */
 @Injectable()

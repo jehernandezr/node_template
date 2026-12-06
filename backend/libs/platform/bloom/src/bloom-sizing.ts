@@ -1,6 +1,6 @@
-import { BloomGuard } from './errors/bloom-guard.js';
-import { InvalidParametersError } from './errors/invalid-parameters.error.js';
-import type { BloomParameters } from './bloom-parameters.js';
+import { BloomGuard } from './errors/bloom-guard.ts';
+import { InvalidParametersError } from './errors/invalid-parameters.error.ts';
+import type { BloomParameters } from './bloom-parameters.ts';
 
 /** Filter sizing: bits, hash functions and partitions for a false positive rate. */
 export class BloomSizing {

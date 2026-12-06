@@ -1,5 +1,5 @@
 import type { LoggerPort } from '@platform/observability';
-import { RecordedLogLevel } from './recorded-log-level.enum.js';
+import { RecordedLogLevel } from './recorded-log-level.enum.ts';
 
 /** A log entry received by {@link RecordingLogger}. */
 export interface RecordedLogEntry {

@@ -1,8 +1,8 @@
 import { SagaStatus } from '@platform/saga';
 import type { ShardLocation } from '@platform/persistence';
-import type { TenantSession } from '../transfer/batch/tenant-session.js';
-import type { ShardConnections } from '../transfer/typeorm/shard-connections.js';
-import { TenantMoveActivity } from '../application/tenant-move-activity.js';
+import type { TenantSession } from '../transfer/batch/tenant-session.ts';
+import type { ShardConnections } from '../transfer/typeorm/shard-connections.ts';
+import { TenantMoveActivity } from '../application/tenant-move-activity.ts';
 
 /**
  * The tenant sagas that are still running, waiting for a retry or compensating on the shard. Their log travels with the

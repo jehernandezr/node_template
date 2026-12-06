@@ -13,16 +13,16 @@ import {
   ServiceDatabases,
   ServiceDefinitionBuilder,
   ServicePostgresServer,
-} from '../../../__tests__/utils/index.js';
-import { UseCaseRunner } from '../../../use-case-runner.js';
-import { HealthCheckName, HealthEndpoints } from '../../health/index.js';
-import { ServiceHostModule } from '../service-host.module.js';
+} from '../../../__tests__/utils/index.ts';
+import { UseCaseRunner } from '../../../use-case-runner.ts';
+import { HealthCheckName, HealthEndpoints } from '../../health/index.ts';
+import { ServiceHostModule } from '../service-host.module.ts';
 import {
   ProbeRequest,
   RuntimeProbeRecorded,
   RuntimeProbeRootModule,
   runtimeProbeContract,
-} from './utils/index.js';
+} from './utils/index.ts';
 
 jest.setTimeout(180_000);
 

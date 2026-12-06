@@ -1,5 +1,5 @@
-import { DeliveryContext } from '../../../dispatch/delivery-context.js';
-import type { MessageEnvelope } from '../../../envelope/message-envelope.js';
+import { DeliveryContext } from '../../../dispatch/delivery-context.ts';
+import type { MessageEnvelope } from '../../../envelope/message-envelope.ts';
 
 /** Test delivery context: records the tenant of each envelope it wraps. */
 export class RecordingDeliveryContext extends DeliveryContext {

@@ -4,7 +4,7 @@ import {
   TenantMoveAckSchema,
   TenantMoveRefSchema,
 } from '@contracts/platform';
-import { IdentityErrorCode, IdentityCall } from '../enums/identifiers.enum.js';
+import { IdentityErrorCode, IdentityCall } from '../enums/identifiers.enum.ts';
 import {
   EraseUserInputSchema,
   EraseUserResultSchema,
@@ -14,11 +14,11 @@ import {
   ListPushTargetsInputSchema,
   PushTargetsSchema,
   UserRefPageSchema,
-} from '../schemas/orchestration.schema.js';
+} from '../schemas/orchestration.schema.ts';
 import {
   TenantCallResultSchema,
   TenantRefInputSchema,
-} from '../schemas/tenant.schema.js';
+} from '../schemas/tenant.schema.ts';
 
 /** Activates a tenant that finished provisioning. It comes after the saga pivot: it is idempotent and is not reverted. */
 export const ActivateTenantCall = defineCall({

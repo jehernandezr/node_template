@@ -5,7 +5,7 @@ import {
   PlatformErrorCode,
 } from '@contracts/platform';
 import { Permission, SessionGuardErrors } from '@contracts/identity';
-import { BillingErrorCode, BillingRoute } from '../enums/identifiers.enum.js';
+import { BillingErrorCode, BillingRoute } from '../enums/identifiers.enum.ts';
 import {
   ChangePlanRequestSchema,
   GetInvoiceRequestSchema,
@@ -15,7 +15,7 @@ import {
   PlanCatalogSchema,
   SubscriptionSchema,
   UsageOverviewSchema,
-} from '../schemas/billing.schema.js';
+} from '../schemas/billing.schema.ts';
 
 /** `GET /v1/billing/subscription`: current subscription of the tenant. */
 export const GetSubscriptionRoute = defineRoute({

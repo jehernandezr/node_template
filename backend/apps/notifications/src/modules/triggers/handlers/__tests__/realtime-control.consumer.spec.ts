@@ -5,9 +5,9 @@ import {
   TokensRevokedEvent,
 } from '@contracts/identity';
 import { DispatchOutcome, type MessageDispatcher } from '@platform/messaging';
-import { RecordingRealtime } from '../../../dispatch/__tests__/utils/index.js';
-import { RealtimeControlConsumer } from '../realtime-control.consumer.js';
-import { ConsumerDispatcher, PlacedTenants } from './utils/index.js';
+import { RecordingRealtime } from '../../../dispatch/__tests__/utils/index.ts';
+import { RealtimeControlConsumer } from '../realtime-control.consumer.ts';
+import { ConsumerDispatcher, PlacedTenants } from './utils/index.ts';
 
 const USER = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9b01';
 const HOME_TENANT = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a01';

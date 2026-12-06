@@ -4,8 +4,8 @@ import {
   ShardedMigrationRunner,
   type ShardLister,
 } from '@platform/persistence';
-import { ShardRegistrar } from '../../../../shards/shard-registrar.js';
-import type { FakeMigrationRunner } from './fake-migration-runner.js';
+import { ShardRegistrar } from '../../../../shards/shard-registrar.ts';
+import type { FakeMigrationRunner } from './fake-migration-runner.ts';
 
 /** Test migration context: resolves the runner, the shard lister and the shard registrar, and counts the closes. */
 export class FakeMigrationApp {

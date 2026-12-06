@@ -1,6 +1,6 @@
 import { Id, InvalidIdError } from '@platform/kernel';
-import { IdTransformer } from '../transformers/id-transformer.js';
-import { TimestampTransformer } from '../transformers/timestamp-transformer.js';
+import { IdTransformer } from '../transformers/id-transformer.ts';
+import { TimestampTransformer } from '../transformers/timestamp-transformer.ts';
 
 const UUID_V7 = '0193f1c2-0000-7000-8000-0000000000c3';
 const UUID_V4 = '3f2504e0-4f89-41d3-9a0c-0305e82c3301';

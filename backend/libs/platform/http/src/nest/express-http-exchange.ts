@@ -1,10 +1,10 @@
-import { HttpExchange } from '../http-exchange.js';
-import type { ClientInfo } from '../client-info.js';
-import { HttpHeader } from '../http-header.enum.js';
-import type { HttpResponseView } from '../http-response-view.js';
-import { SessionCookie } from '../cookies/session-cookie.js';
-import { HttpRequestKey } from './http-metadata-key.enum.js';
-import type { PipelineRequest } from './pipeline-request.js';
+import { HttpExchange } from '../http-exchange.ts';
+import type { ClientInfo } from '../client-info.ts';
+import { HttpHeader } from '../http-header.enum.ts';
+import type { HttpResponseView } from '../http-response-view.ts';
+import { SessionCookie } from '../cookies/session-cookie.ts';
+import { HttpRequestKey } from './http-metadata-key.enum.ts';
+import type { PipelineRequest } from './pipeline-request.ts';
 
 /**
  * `HttpExchange` over the Express request and response. `client` comes from what

@@ -1,12 +1,12 @@
 import { HttpStatus, ServiceUnavailableException } from '@nestjs/common';
 import { HealthState } from '@platform/kernel';
 import { HealthRegistry } from '@platform/observability';
-import { HealthEndpoints } from '../health-endpoints.controller.js';
+import { HealthEndpoints } from '../health-endpoints.controller.ts';
 import {
   ConnectionFailedError,
   ProbeErrorName,
   StubHealthCheck,
-} from './utils/index.js';
+} from './utils/index.ts';
 
 describe('HealthEndpoints', () => {
   describe('live', () => {

@@ -10,8 +10,8 @@ import {
   PlacementBuilder,
   runDirectoryStoreContract,
 } from '@platform/sharding/test-utils';
-import { TypeOrmDirectoryStore } from '../stores/typeorm-directory-store.js';
-import { PlatformTestDatabase } from './utils/index.js';
+import { TypeOrmDirectoryStore } from '../stores/typeorm-directory-store.ts';
+import { PlatformTestDatabase } from './utils/index.ts';
 
 jest.setTimeout(180_000);
 

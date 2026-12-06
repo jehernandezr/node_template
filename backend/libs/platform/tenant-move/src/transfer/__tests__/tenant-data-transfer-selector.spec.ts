@@ -1,21 +1,21 @@
 import { Secret } from '@platform/config';
 import { FixedClock } from '@platform/kernel/test-utils';
 import { PasswordDatabaseTokenProvider } from '@platform/persistence';
-import { tenantMoveConfigSchema } from '../../config/tenant-move.config.js';
-import { TenantMoveStrategy } from '../../config/tenant-move-strategy.enum.js';
-import { TenantMoveErrorCode } from '../../errors/tenant-move-error-code.enum.js';
+import { tenantMoveConfigSchema } from '../../config/tenant-move.config.ts';
+import { TenantMoveStrategy } from '../../config/tenant-move-strategy.enum.ts';
+import { TenantMoveErrorCode } from '../../errors/tenant-move-error-code.enum.ts';
 import {
   LedgerManifest,
   LedgersOnlyManifest,
   AssignedShardConnections,
-} from '../../__tests__/utils/index.js';
-import { MergedTenantMoveManifest } from '../../manifest/merged-tenant-move-manifest.js';
-import { PlatformTenantMoveManifest } from '../../manifest/platform-tenant-move-manifest.js';
-import { BatchTenantDataTransfer } from '../batch/batch-tenant-data-transfer.js';
-import { CompositeTenantDataTransfer } from '../composite-tenant-data-transfer.js';
-import { LogicalReplicationTransfer } from '../logical/logical-replication-transfer.js';
-import { TenantDataTransferSelector } from '../tenant-data-transfer-selector.js';
-import { TransferBudget } from '../transfer-budget.js';
+} from '../../__tests__/utils/index.ts';
+import { MergedTenantMoveManifest } from '../../manifest/merged-tenant-move-manifest.ts';
+import { PlatformTenantMoveManifest } from '../../manifest/platform-tenant-move-manifest.ts';
+import { BatchTenantDataTransfer } from '../batch/batch-tenant-data-transfer.ts';
+import { CompositeTenantDataTransfer } from '../composite-tenant-data-transfer.ts';
+import { LogicalReplicationTransfer } from '../logical/logical-replication-transfer.ts';
+import { TenantDataTransferSelector } from '../tenant-data-transfer-selector.ts';
+import { TransferBudget } from '../transfer-budget.ts';
 
 const settingsFor = (strategy: TenantMoveStrategy) =>
   tenantMoveConfigSchema.parse({ TENANT_MOVE_STRATEGY: strategy });

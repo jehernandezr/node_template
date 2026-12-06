@@ -1,11 +1,11 @@
 import { SystemClock } from '@platform/kernel';
 import { FixedRandomSource } from '@platform/kernel/test-utils';
-import { ValkeyCommandExecutor } from '../valkey-command-executor.js';
-import { ValkeyErrorTranslator } from '../valkey-error-translator.js';
-import { ValkeyCircuit } from '../valkey-circuit.js';
-import { ValkeyJobLock } from '../valkey-job-lock.js';
-import { ValkeyKeyspace } from '../valkey-keyspace.js';
-import { ScriptedValkeyRunner } from './utils/index.js';
+import { ValkeyCommandExecutor } from '../valkey-command-executor.ts';
+import { ValkeyErrorTranslator } from '../valkey-error-translator.ts';
+import { ValkeyCircuit } from '../valkey-circuit.ts';
+import { ValkeyJobLock } from '../valkey-job-lock.ts';
+import { ValkeyKeyspace } from '../valkey-keyspace.ts';
+import { ScriptedValkeyRunner } from './utils/index.ts';
 
 function lockOver(runner: ScriptedValkeyRunner): ValkeyJobLock {
   return new ValkeyJobLock(

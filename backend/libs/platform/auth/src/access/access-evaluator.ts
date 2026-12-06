@@ -1,11 +1,11 @@
 import { AccessKind, type AccessRequirement } from '@contracts/platform';
 import { AuthMethodReference } from '@contracts/identity';
-import type { Actor } from '../actor/actor.js';
-import { ActorGuards } from '../actor/actor-guards.js';
-import type { AccessDecision } from './access-decision.js';
-import type { AccessEvaluation } from './access-evaluation.js';
-import type { AccessGrant } from './access-grant.js';
-import { AccessOutcome } from './access-outcome.enum.js';
+import type { Actor } from '../actor/actor.ts';
+import { ActorGuards } from '../actor/actor-guards.ts';
+import type { AccessDecision } from './access-decision.ts';
+import type { AccessEvaluation } from './access-evaluation.ts';
+import type { AccessGrant } from './access-grant.ts';
+import { AccessOutcome } from './access-outcome.enum.ts';
 
 /**
  * Applies the `AccessRequirement` of a route to an actor, without state and without I/O.

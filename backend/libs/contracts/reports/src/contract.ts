@@ -4,7 +4,7 @@ import {
   defineTenantDirectoryCalls,
   defineTenantMoveCalls,
 } from '@contracts/platform';
-import { ReportsLimits } from './constants/reports.constants.js';
+import { ReportsLimits } from './constants/reports.constants.ts';
 import {
   ReportsCommand,
   ReportsErrorCode,
@@ -13,15 +13,15 @@ import {
   ReportsQueue,
   ReportsRoute,
   ReportsTopic,
-} from './enums/identifiers.enum.js';
+} from './enums/identifiers.enum.ts';
 import {
   ReportColumnKind,
   ReportFormat,
   ReportGranularity,
   ReportRunStatus,
   ReportType,
-} from './enums/reports.enum.js';
-import { reportsErrorCatalog } from './errors/reports-error-catalog.js';
+} from './enums/reports.enum.ts';
+import { reportsErrorCatalog } from './errors/reports-error-catalog.ts';
 import {
   ExecuteRunCommand,
   FinanceProjectionsQueue,
@@ -29,19 +29,19 @@ import {
   ReportsEventsTopic,
   RunCompletedEvent,
   RunsQueue,
-} from './events/index.js';
+} from './events/index.ts';
 import {
   EraseReportsUserDataCall,
   RestoreReportsUserDataCall,
-} from './internal/report.calls.js';
+} from './internal/report.calls.ts';
 import {
   CreateRunRoute,
   DownloadRunRoute,
   GetRunRoute,
   ListCatalogRoute,
   ListRunsRoute,
-} from './http/report.routes.js';
-import * as schemas from './schemas/index.js';
+} from './http/report.routes.ts';
+import * as schemas from './schemas/index.ts';
 
 /** The tenant move calls of reports, with their exact type to register and call them. */
 export const ReportsTenantMoveCalls = defineTenantMoveCalls('reports');

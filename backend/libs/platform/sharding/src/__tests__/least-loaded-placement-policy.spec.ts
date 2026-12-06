@@ -1,8 +1,8 @@
-import { ShardingErrorCode } from '../errors/sharding-error-code.enum.js';
-import { LeastLoadedPlacementPolicy } from '../least-loaded-placement-policy.js';
-import { TenantStatus } from '../model/tenant-status.enum.js';
-import type { AvailableShard } from '../placement-policy.js';
-import { PlacementBuilder, TestTenants } from './utils/index.js';
+import { ShardingErrorCode } from '../errors/sharding-error-code.enum.ts';
+import { LeastLoadedPlacementPolicy } from '../least-loaded-placement-policy.ts';
+import { TenantStatus } from '../model/tenant-status.enum.ts';
+import type { AvailableShard } from '../placement-policy.ts';
+import { PlacementBuilder, TestTenants } from './utils/index.ts';
 
 const EU_1 = 'eu-1';
 const EU_2 = 'eu-2';

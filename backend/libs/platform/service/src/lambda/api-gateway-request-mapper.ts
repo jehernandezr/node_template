@@ -1,8 +1,8 @@
 import { InternalHeader } from '@platform/internal-api';
-import { ApiGatewayHeader } from './api-gateway-header.enum.js';
-import type { ApiGatewayHttpEvent } from './api-gateway-http-event.js';
-import { ApiGatewayMethod } from './api-gateway-method.enum.js';
-import { LatticeIdentityForwarding } from './lattice-identity-forwarding.enum.js';
+import { ApiGatewayHeader } from './api-gateway-header.enum.ts';
+import type { ApiGatewayHttpEvent } from './api-gateway-http-event.ts';
+import { ApiGatewayMethod } from './api-gateway-method.enum.ts';
+import { LatticeIdentityForwarding } from './lattice-identity-forwarding.enum.ts';
 
 /**
  * Translates an API Gateway event into a `fetch` request. The

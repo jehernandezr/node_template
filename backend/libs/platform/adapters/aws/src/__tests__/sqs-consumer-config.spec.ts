@@ -2,7 +2,7 @@ import { MessagingErrorCode } from '@platform/messaging';
 import {
   SqsConsumerConfig,
   type SqsConsumerSettings,
-} from '../sqs-consumer-config.js';
+} from '../sqs-consumer-config.ts';
 
 describe('SqsConsumerConfig', () => {
   it('uses the defaults when nothing is set', () => {

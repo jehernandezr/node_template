@@ -1,9 +1,9 @@
-import { SagaErrorCode } from '../../errors/saga-error-code.enum.js';
-import { SagaStatus } from '../../model/saga-status.enum.js';
-import { StepDirection } from '../../model/step-direction.enum.js';
-import { StepStatus } from '../../model/step-status.enum.js';
-import { SagaInstanceBuilder } from './saga-instance-builder.js';
-import type { SagaStoreHarness } from './saga-store-harness.js';
+import { SagaErrorCode } from '../../errors/saga-error-code.enum.ts';
+import { SagaStatus } from '../../model/saga-status.enum.ts';
+import { StepDirection } from '../../model/step-direction.enum.ts';
+import { StepStatus } from '../../model/step-status.enum.ts';
+import { SagaInstanceBuilder } from './saga-instance-builder.ts';
+import type { SagaStoreHarness } from './saga-store-harness.ts';
 
 const NOW = SagaInstanceBuilder.NOW;
 const at = (offsetMs: number): Date => new Date(NOW.getTime() + offsetMs);

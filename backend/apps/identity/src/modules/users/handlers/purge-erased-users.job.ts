@@ -5,8 +5,8 @@ import {
   ScheduledJob,
   type JobSchedule,
 } from '@platform/kernel';
-import { IdentityJob } from '../../../shared/enums/identity-job.enum.js';
-import { PurgeErasedUsersUseCase } from '../application/purge-erased-users.use-case.js';
+import { IdentityJob } from '../../../shared/enums/identity-job.enum.ts';
+import { PurgeErasedUsersUseCase } from '../application/purge-erased-users.use-case.ts';
 
 /** Daily deletion of the personal data of the users erased more than `IDENTITY_ERASURE_GRACE_DAYS` ago. */
 @Injectable()

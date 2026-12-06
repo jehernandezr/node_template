@@ -1,7 +1,7 @@
 import { AuthStateSchemas } from '@platform/auth';
-import { ValkeyCommand } from '../../valkey-command.enum.js';
-import { ValkeyErrorCode } from '../../valkey-error-code.enum.js';
-import { ValkeyAuthJson } from '../valkey-auth-json.js';
+import { ValkeyCommand } from '../../valkey-command.enum.ts';
+import { ValkeyErrorCode } from '../../valkey-error-code.enum.ts';
+import { ValkeyAuthJson } from '../valkey-auth-json.ts';
 
 describe('ValkeyAuthJson', () => {
   describe('round trip', () => {

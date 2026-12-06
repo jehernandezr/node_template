@@ -1,5 +1,5 @@
 import { PlatformError } from '@platform/kernel';
-import { ErrorDetail } from '../error-detail.js';
+import { ErrorDetail } from '../error-detail.ts';
 
 class SoldOutError extends PlatformError {
   override readonly code = 'SHOP.SOLD_OUT';

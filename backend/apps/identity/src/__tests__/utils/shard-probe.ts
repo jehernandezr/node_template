@@ -1,7 +1,7 @@
 import { TenantIsolationCoverage } from '@platform/service/test-utils';
 import { ShardAccess, ShardKey, type ShardRouter } from '@platform/sharding';
-import type { UserRef } from '../../shared/types/user-ref.type.js';
-import type { IdentityTestServers } from './identity-test-servers.js';
+import type { UserRef } from '../../shared/types/user-ref.type.ts';
+import type { IdentityTestServers } from './identity-test-servers.ts';
 
 /**
  * Inspects the databases from outside the app: on which shard the router places a user or a tenant and on which

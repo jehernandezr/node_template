@@ -1,4 +1,4 @@
-import { SmokeStockHandlers } from '../smoke-stock-handlers.js';
+import { SmokeStockHandlers } from '../smoke-stock-handlers.ts';
 import { CallOutcomeKind } from '@platform/primitives';
 
 describe('SmokeStockHandlers', () => {

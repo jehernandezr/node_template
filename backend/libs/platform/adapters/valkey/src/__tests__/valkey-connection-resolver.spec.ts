@@ -1,8 +1,8 @@
 import { ConfigValidationError, DeployEnvironment } from '@platform/config';
-import { ValkeyAuthMode } from '../valkey-auth-mode.enum.js';
-import { ValkeyConnectionResolver } from '../valkey-connection-resolver.js';
-import { valkeyConfigSchema } from '../valkey.config.js';
-import { StaticTokenProvider } from './utils/index.js';
+import { ValkeyAuthMode } from '../valkey-auth-mode.enum.ts';
+import { ValkeyConnectionResolver } from '../valkey-connection-resolver.ts';
+import { valkeyConfigSchema } from '../valkey.config.ts';
+import { StaticTokenProvider } from './utils/index.ts';
 
 const resolver = new ValkeyConnectionResolver();
 const parse = (env: Record<string, string>) => valkeyConfigSchema.parse(env);

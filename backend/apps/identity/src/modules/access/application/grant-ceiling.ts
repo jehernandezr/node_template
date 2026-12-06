@@ -1,12 +1,12 @@
 import { Injectable } from '@nestjs/common';
 import type { Permission } from '@contracts/identity';
 import type { Actor } from '@platform/auth';
-import { TenantAccessRepository } from '../ports/tenant-access.repository.js';
-import { EffectiveAccessCalculator } from '../domain/effective-access-calculator.js';
-import type { Group } from '../domain/group.js';
-import type { Role } from '../domain/role.js';
-import { ActorPermissions } from './actor-permissions.js';
-import { IdentityError } from '../../../shared/errors/identity.error.js';
+import { TenantAccessRepository } from '../ports/tenant-access.repository.ts';
+import { EffectiveAccessCalculator } from '../domain/effective-access-calculator.ts';
+import type { Group } from '../domain/group.ts';
+import type { Role } from '../domain/role.ts';
+import { ActorPermissions } from './actor-permissions.ts';
+import { IdentityError } from '../../../shared/errors/identity.error.ts';
 
 /**
  * Nobody grants or removes a permission they lack: not with a role, nor by putting a role in a group, nor

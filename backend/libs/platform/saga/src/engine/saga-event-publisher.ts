@@ -1,8 +1,8 @@
 import type { LoggerPort } from '@platform/observability';
-import type { SagaEvent } from '../model/saga-event.js';
-import type { SagaEventKind } from '../model/saga-event-kind.enum.js';
-import type { SagaEventListener } from '../model/saga-event.js';
-import type { SagaInstance } from '../model/saga-instance.js';
+import type { SagaEvent } from '../model/saga-event.ts';
+import type { SagaEventKind } from '../model/saga-event-kind.enum.ts';
+import type { SagaEventListener } from '../model/saga-event.ts';
+import type { SagaInstance } from '../model/saga-instance.ts';
 
 /**
  * Emits the engine's events in process. They go out after the transition is

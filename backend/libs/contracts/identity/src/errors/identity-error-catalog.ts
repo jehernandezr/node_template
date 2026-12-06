@@ -1,5 +1,5 @@
 import { defineErrorCatalog, ErrorAudience } from '@contracts/platform';
-import { IdentityErrorCode as C } from '../enums/identifiers.enum.js';
+import { IdentityErrorCode as C } from '../enums/identifiers.enum.ts';
 
 /** Catalog of the identity codes. */
 export const identityErrorCatalog = defineErrorCatalog(C, {

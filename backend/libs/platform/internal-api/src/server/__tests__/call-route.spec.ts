@@ -1,10 +1,10 @@
 import { Compensation, defineCall } from '@contracts/platform';
 import { z } from 'zod';
-import { CallResolver } from '../../contract/call-resolver.js';
-import { CallMetadata } from '../../contract/call-metadata.js';
-import { CallRoute } from '../call-route.js';
-import { ScriptedHandler } from './utils/scripted-handler.js';
-import { ServerHarness } from './utils/server-harness.js';
+import { CallResolver } from '../../contract/call-resolver.ts';
+import { CallMetadata } from '../../contract/call-metadata.ts';
+import { CallRoute } from '../call-route.ts';
+import { ScriptedHandler } from './utils/scripted-handler.ts';
+import { ServerHarness } from './utils/server-harness.ts';
 
 const Reserve = defineCall({
   id: 'stock.reserve.v1',

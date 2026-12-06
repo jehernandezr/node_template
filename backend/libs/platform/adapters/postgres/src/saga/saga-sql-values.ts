@@ -1,5 +1,5 @@
 import { SagaStatus, StepDirection, StepStatus } from '@platform/saga';
-import { EnumSql } from '../entities/enum-sql.js';
+import { EnumSql } from '../entities/enum-sql.ts';
 
 /** SQL lists of the saga statuses, for the `CHECK` of their columns and the partial indexes. */
 export class SagaSqlValues {

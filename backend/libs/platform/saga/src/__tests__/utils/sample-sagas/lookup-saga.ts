@@ -1,7 +1,7 @@
-import { SagaDefinition } from '../../../definition/saga-definition.js';
-import type { SagaFlow } from '../../../definition/saga-flow.js';
-import { LOOKUP, STEP_A, STEP_C } from './sample-calls.js';
-import type { SampleState } from './sample-state.js';
+import { SagaDefinition } from '../../../definition/saga-definition.ts';
+import type { SagaFlow } from '../../../definition/saga-flow.ts';
+import { LOOKUP, STEP_A, STEP_C } from './sample-calls.ts';
+import type { SampleState } from './sample-state.ts';
 
 /** A read-only step between two writes: when undoing, it is skipped. */
 export class LookupSaga extends SagaDefinition<SampleState> {

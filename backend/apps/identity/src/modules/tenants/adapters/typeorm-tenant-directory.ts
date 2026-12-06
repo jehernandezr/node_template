@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { CatalogDataSource, CatalogRepository } from '@platform/persistence';
-import { TenantDirectory } from '../ports/tenant-directory.js';
-import { TenantLookupEntity } from './entities/tenant-lookup.entity.js';
+import { TenantDirectory } from '../ports/tenant-directory.ts';
+import { TenantLookupEntity } from './entities/tenant-lookup.entity.ts';
 
 /** `TenantDirectory` over `tenant_lookup` in the catalog. */
 @Injectable()

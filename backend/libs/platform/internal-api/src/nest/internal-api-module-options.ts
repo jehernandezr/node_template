@@ -3,10 +3,10 @@ import type { CallDefinition } from '@contracts/platform';
 import type { PurgeableStore } from '@platform/kernel';
 import type { FinalOutcome } from '@platform/primitives';
 import { IdempotencyStore } from '@platform/kernel';
-import type { InternalCallAuthenticator } from '../auth/internal-call-authenticator.js';
-import type { InternalRequestSigner } from '../signing/internal-request-signer.js';
-import type { HandlerUnitOfWork } from './handler-unit-of-work.enum.js';
-import type { InternalTransportKind } from './internal-transport-kind.enum.js';
+import type { InternalCallAuthenticator } from '../auth/internal-call-authenticator.ts';
+import type { InternalRequestSigner } from '../signing/internal-request-signer.ts';
+import type { HandlerUnitOfWork } from './handler-unit-of-work.enum.ts';
+import type { InternalTransportKind } from './internal-transport-kind.enum.ts';
 
 /** How other services are reached over HTTP and how calls are signed and verified. */
 export interface InternalApiHttpOptions {

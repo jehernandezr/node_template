@@ -15,16 +15,16 @@ import {
   InMemoryTransactionManager,
   RecordingEnvelopePublisher,
   SilentLogger,
-} from '../../__tests__/utils/index.js';
-import { OutboxMessageBus } from '../../bus/outbox-message-bus.js';
-import { OutboxRelay } from '../../outbox/outbox-relay.js';
-import { QueueDef } from '../../topology/queue-def.js';
-import { Route } from '../../topology/route.js';
-import { TopicDef } from '../../topology/topic-def.js';
-import { Topology } from '../../topology/topology.js';
-import { SingleRelayScope } from '../../relay/single-relay-scope.js';
-import { MessagingJob } from '../messaging-job.enum.js';
-import { OutboxRelayJob } from '../outbox-relay-job.js';
+} from '../../__tests__/utils/index.ts';
+import { OutboxMessageBus } from '../../bus/outbox-message-bus.ts';
+import { OutboxRelay } from '../../outbox/outbox-relay.ts';
+import { QueueDef } from '../../topology/queue-def.ts';
+import { Route } from '../../topology/route.ts';
+import { TopicDef } from '../../topology/topic-def.ts';
+import { Topology } from '../../topology/topology.ts';
+import { SingleRelayScope } from '../../relay/single-relay-scope.ts';
+import { MessagingJob } from '../messaging-job.enum.ts';
+import { OutboxRelayJob } from '../outbox-relay-job.ts';
 
 const events = new TopicDef('user-events');
 

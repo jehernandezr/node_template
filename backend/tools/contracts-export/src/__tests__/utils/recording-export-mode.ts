@@ -1,5 +1,5 @@
-import type { ExportReport } from '../../artifact.type.js';
-import { ExportMode } from '../../export-mode.js';
+import type { ExportReport } from '../../artifact.type.ts';
+import { ExportMode } from '../../export-mode.ts';
 
 /** Mode that only stores each call, in order, to check what it received. */
 export class RecordingExportMode extends ExportMode {

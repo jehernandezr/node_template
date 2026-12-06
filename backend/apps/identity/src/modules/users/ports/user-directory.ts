@@ -1,4 +1,4 @@
-import type { UserLookup } from '../domain/user-lookup.js';
+import type { UserLookup } from '../domain/user-lookup.ts';
 
 /** Global index of emails in the catalog (`identity_lookup`): one email per platform. */
 export abstract class UserDirectory {

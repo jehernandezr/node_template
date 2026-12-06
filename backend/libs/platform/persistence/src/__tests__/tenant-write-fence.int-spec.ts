@@ -2,16 +2,16 @@ import { ContainerRuntime } from '@platform/kernel/test-utils';
 import { ShardingErrorCode } from '@platform/sharding';
 import { PlacementBuilder } from '@platform/sharding/test-utils';
 import type { DataSource } from 'typeorm';
-import { PersistenceFeature } from '../persistence-feature.js';
-import { TenantMaintenanceSession } from '../tenant-maintenance-session.js';
-import { TenantWriteFence } from '../tenant-write-fence.js';
-import { ClosableWriteGate } from './utils/closable-write-gate.js';
-import { CreateTenantWriteFences1794700000002 } from './utils/create-tenant-write-fences.migration.js';
-import { ProbeDatabaseSets } from './utils/probe-database-sets.js';
-import { Probe } from './utils/probe.js';
-import { ProbeMapper } from './utils/probe.mapper.js';
-import { ProbeRepository } from './utils/probe.repository.js';
-import { ShardedTestDatabase } from './utils/sharded-test-database.js';
+import { PersistenceFeature } from '../persistence-feature.ts';
+import { TenantMaintenanceSession } from '../tenant-maintenance-session.ts';
+import { TenantWriteFence } from '../tenant-write-fence.ts';
+import { ClosableWriteGate } from './utils/closable-write-gate.ts';
+import { CreateTenantWriteFences1794700000002 } from './utils/create-tenant-write-fences.migration.ts';
+import { ProbeDatabaseSets } from './utils/probe-database-sets.ts';
+import { Probe } from './utils/probe.ts';
+import { ProbeMapper } from './utils/probe.mapper.ts';
+import { ProbeRepository } from './utils/probe.repository.ts';
+import { ShardedTestDatabase } from './utils/sharded-test-database.ts';
 
 jest.setTimeout(180_000);
 

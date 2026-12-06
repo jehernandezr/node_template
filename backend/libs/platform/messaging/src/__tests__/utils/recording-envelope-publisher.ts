@@ -1,11 +1,11 @@
-import { MessagingError } from '../../errors/messaging-error.js';
-import { MessagingErrorCode } from '../../errors/messaging-error-code.enum.js';
-import type { MessageEnvelope } from '../../envelope/message-envelope.js';
-import { EnvelopePublisher } from '../../outbox/envelope-publisher.js';
+import { MessagingError } from '../../errors/messaging-error.ts';
+import { MessagingErrorCode } from '../../errors/messaging-error-code.enum.ts';
+import type { MessageEnvelope } from '../../envelope/message-envelope.ts';
+import { EnvelopePublisher } from '../../outbox/envelope-publisher.ts';
 import type {
   OutboundTarget,
   PublishOutboxOptions,
-} from '../../outbox/outbox.js';
+} from '../../outbox/outbox.ts';
 
 /** A publication accepted by {@link RecordingEnvelopePublisher}. */
 export interface PublishedEnvelope {

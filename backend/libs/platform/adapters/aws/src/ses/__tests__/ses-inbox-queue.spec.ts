@@ -5,13 +5,13 @@ import {
 } from '@aws-sdk/client-sqs';
 import { FixedClock } from '@platform/kernel/test-utils';
 import { MessagingError, MessagingErrorCode } from '@platform/messaging';
-import { AwsErrorTranslator } from '../../aws-error-translator.js';
+import { AwsErrorTranslator } from '../../aws-error-translator.ts';
 import {
   FakeSqsClient,
   SesInboxMessages,
-} from '../../__tests__/utils/index.js';
-import type { InboundEmail } from '../inbound-email.js';
-import { SesInboxQueue } from '../ses-inbox-queue.js';
+} from '../../__tests__/utils/index.ts';
+import type { InboundEmail } from '../inbound-email.ts';
+import { SesInboxQueue } from '../ses-inbox-queue.ts';
 
 const QUEUE_URL = 'https://sqs.us-east-1.amazonaws.com/000000000000/inbox';
 

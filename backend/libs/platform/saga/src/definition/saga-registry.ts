@@ -1,10 +1,10 @@
 import type { ContractRegistry, CallResolver } from '@platform/internal-api';
-import { SagaError } from '../errors/saga-error.js';
-import { SagaErrorCode } from '../errors/saga-error-code.enum.js';
-import type { CompiledSaga } from './compiled-saga.js';
-import type { SagaDefinition } from './saga-definition.js';
-import { SagaDefinitionIssueCode } from './saga-definition-issue-code.enum.js';
-import { SagaValidator } from './saga-validator.js';
+import { SagaError } from '../errors/saga-error.ts';
+import { SagaErrorCode } from '../errors/saga-error-code.enum.ts';
+import type { CompiledSaga } from './compiled-saga.ts';
+import type { SagaDefinition } from './saga-definition.ts';
+import { SagaDefinitionIssueCode } from './saga-definition-issue-code.enum.ts';
+import { SagaValidator } from './saga-validator.ts';
 
 /** What the registry compiles and validates with. */
 export interface SagaRegistryOptions {

@@ -1,13 +1,13 @@
 import { PlatformErrorCode } from '@contracts/platform';
 import { ActorType } from '@platform/observability';
 import { FixedClock } from '@platform/kernel/test-utils';
-import { ApiKeyEnvironment } from '../api-key-environment.enum.js';
-import { ApiKeyFormat } from '../api-key-format.js';
-import type { ApiKeyPrincipal } from '../api-key-principal.js';
-import { ApiKeyResolver } from '../api-key-resolver.js';
-import { CachedApiKeyAuthenticator } from '../cached-api-key-authenticator.js';
-import { FakeApiKeyResolver } from '../../__tests__/utils/fake-api-key-resolver.js';
-import { InMemoryAuthState } from '../../__tests__/utils/in-memory-auth-state.js';
+import { ApiKeyEnvironment } from '../api-key-environment.enum.ts';
+import { ApiKeyFormat } from '../api-key-format.ts';
+import type { ApiKeyPrincipal } from '../api-key-principal.ts';
+import { ApiKeyResolver } from '../api-key-resolver.ts';
+import { CachedApiKeyAuthenticator } from '../cached-api-key-authenticator.ts';
+import { FakeApiKeyResolver } from '../../__tests__/utils/fake-api-key-resolver.ts';
+import { InMemoryAuthState } from '../../__tests__/utils/in-memory-auth-state.ts';
 
 const PREFIX = 'abcdefgh';
 const SECRET = 'a'.repeat(32);

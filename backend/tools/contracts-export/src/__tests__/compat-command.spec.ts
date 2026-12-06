@@ -1,11 +1,11 @@
-import { CompatCommand } from '../compat-command.js';
-import { ContractCompatibility } from '../contract-compatibility.js';
-import { ContractSnapshotLoader } from '../contract-snapshot-loader.js';
-import { ExitCode } from '../export-constants.js';
-import { RevisionTrees } from '../revision-trees.js';
-import type { SourceTree } from '../source-tree.js';
-import { ContractTrees } from './utils/contract-trees.js';
-import { RecordingOutput } from './utils/recording-output.js';
+import { CompatCommand } from '../compat-command.ts';
+import { ContractCompatibility } from '../contract-compatibility.ts';
+import { ContractSnapshotLoader } from '../contract-snapshot-loader.ts';
+import { ExitCode } from '../export-constants.ts';
+import { RevisionTrees } from '../revision-trees.ts';
+import type { SourceTree } from '../source-tree.ts';
+import { ContractTrees } from './utils/contract-trees.ts';
+import { RecordingOutput } from './utils/recording-output.ts';
 
 const UPDATED = 'tasks.task.updated.v1';
 const TOPOLOGY = {

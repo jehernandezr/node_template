@@ -1,11 +1,11 @@
 import type { RepositoryKit } from '@platform/persistence';
-import type { SearchLanguage } from '../search-language.enum.js';
-import type { SearchQuery } from '../search-query.js';
-import { SearchSchema } from '../search-schema.js';
+import type { SearchLanguage } from '../search-language.enum.ts';
+import type { SearchQuery } from '../search-query.ts';
+import { SearchSchema } from '../search-schema.ts';
 import {
   PostgresSearchIndex,
   type RankingSql,
-} from './postgres-search-index.js';
+} from './postgres-search-index.ts';
 
 /**
  * Full-text search with `websearch_to_tsquery`: accepts quoted phrases, `or` and `-word`.

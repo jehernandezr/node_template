@@ -1,12 +1,12 @@
 import { Compensation, defineCall } from '@contracts/platform';
-import { IdentityErrorCode, IdentityCall } from '../enums/identifiers.enum.js';
+import { IdentityErrorCode, IdentityCall } from '../enums/identifiers.enum.ts';
 import {
   CreateTenantInputSchema,
   SuspendTenantInputSchema,
   TenantCallResultSchema,
   TenantRefInputSchema,
   TenantSummarySchema,
-} from '../schemas/tenant.schema.js';
+} from '../schemas/tenant.schema.ts';
 
 /**
  * Creates a tenant in provisioning. Its reversal discards it, so the

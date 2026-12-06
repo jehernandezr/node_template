@@ -1,7 +1,7 @@
-import { SagaInstanceBuilder } from '../../__tests__/utils/saga-instance-builder.js';
-import { StepDirection } from '../step-direction.enum.js';
-import { StepLog } from '../step-log.js';
-import { StepStatus } from '../step-status.enum.js';
+import { SagaInstanceBuilder } from '../../__tests__/utils/saga-instance-builder.ts';
+import { StepDirection } from '../step-direction.enum.ts';
+import { StepLog } from '../step-log.ts';
+import { StepStatus } from '../step-status.enum.ts';
 
 const SAGA_ID = SagaInstanceBuilder.DEFAULT_ID;
 

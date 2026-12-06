@@ -5,13 +5,13 @@ import {
   type Type,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { ContractInputPipe } from './contract-input.pipe.js';
-import type { EndpointMetadata } from './endpoint-metadata.js';
-import { ExpressHttpExchange } from './express-http-exchange.js';
-import { HttpMetadataKey } from './http-metadata-key.enum.js';
-import type { HttpResponseView } from '../http-response-view.js';
-import type { PipelineRequest } from './pipeline-request.js';
-import type { RawEndpointInput } from './raw-endpoint-input.js';
+import { ContractInputPipe } from './contract-input.pipe.ts';
+import type { EndpointMetadata } from './endpoint-metadata.ts';
+import { ExpressHttpExchange } from './express-http-exchange.ts';
+import { HttpMetadataKey } from './http-metadata-key.enum.ts';
+import type { HttpResponseView } from '../http-response-view.ts';
+import type { PipelineRequest } from './pipeline-request.ts';
+import type { RawEndpointInput } from './raw-endpoint-input.ts';
 
 /** Builds the `RawEndpointInput` of the current request. */
 export class RawEndpointInputFactory {

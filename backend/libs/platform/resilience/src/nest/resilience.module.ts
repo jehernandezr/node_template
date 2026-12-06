@@ -1,13 +1,13 @@
 import { Module, type DynamicModule } from '@nestjs/common';
-import { ResilienceRegistry } from '../resilience-registry.js';
+import { ResilienceRegistry } from '../resilience-registry.ts';
 import {
   type ResilienceFeatureOptions,
   type ResilienceModuleExtras,
   type ResilienceModuleOptions,
-} from './resilience-module-options.js';
-import { ResilienceConfigurableModule } from './resilience.module-definition.js';
-import { ResilienceFeatureModule } from './resilience-feature.module.js';
-import { policyRegistrationToken } from './resilience-tokens.js';
+} from './resilience-module-options.ts';
+import { ResilienceConfigurableModule } from './resilience.module-definition.ts';
+import { ResilienceFeatureModule } from './resilience-feature.module.ts';
+import { policyRegistrationToken } from './resilience-tokens.ts';
 
 /** NestJS resilience module: provides one `ResilienceRegistry` per application. */
 @Module({})

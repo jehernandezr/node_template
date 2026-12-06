@@ -1,4 +1,4 @@
-import { NotificationType } from '../enums/notifications.enum.js';
+import { NotificationType } from '../enums/notifications.enum.ts';
 
 /** Field limits of notifications. Every text and every list in the contract is bounded by one of these values. */
 export const NotificationsLimits = {

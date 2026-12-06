@@ -1,8 +1,8 @@
-import type { DatabaseSettings } from './config/database.config.js';
-import { PersistenceError } from './errors/persistence-error.js';
-import { PersistenceErrorCode } from './errors/persistence-error-code.enum.js';
-import type { InstanceEndpoints } from './model/instance-endpoints.js';
-import { InstanceEndpointResolver } from './ports/instance-endpoint-resolver.js';
+import type { DatabaseSettings } from './config/database.config.ts';
+import { PersistenceError } from './errors/persistence-error.ts';
+import { PersistenceErrorCode } from './errors/persistence-error-code.enum.ts';
+import type { InstanceEndpoints } from './model/instance-endpoints.ts';
+import { InstanceEndpointResolver } from './ports/instance-endpoint-resolver.ts';
 
 /** Resolves instances with the `DB_INSTANCES` map from the configuration. */
 export class ConfigInstanceEndpointResolver extends InstanceEndpointResolver {

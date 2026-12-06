@@ -1,5 +1,5 @@
 import type { InvitationSummary } from '@contracts/identity';
-import type { Invitation } from '../domain/invitation.js';
+import type { Invitation } from '../domain/invitation.ts';
 
 /** The invitation that the contract returns. */
 export class InvitationView {

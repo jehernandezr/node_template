@@ -1,13 +1,13 @@
 import { validateContract } from '@contracts/platform';
 import type { z } from 'zod';
-import { reportsContract } from '../contract.js';
-import { ReportsLimits } from '../constants/reports.constants.js';
+import { reportsContract } from '../contract.ts';
+import { ReportsLimits } from '../constants/reports.constants.ts';
 import {
   ReportColumnKind,
   ReportFormat,
   ReportGranularity,
   ReportType,
-} from '../enums/reports.enum.js';
+} from '../enums/reports.enum.ts';
 import {
   Ids,
   Params,
@@ -15,7 +15,7 @@ import {
   Result,
   RunSummary,
   UuidV4,
-} from './utils/fixtures.js';
+} from './utils/fixtures.ts';
 
 const schemas = reportsContract.schemas as Record<string, z.ZodType>;
 

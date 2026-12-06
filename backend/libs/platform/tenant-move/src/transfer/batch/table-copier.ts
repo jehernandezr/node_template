@@ -1,12 +1,12 @@
 import type { QueryRunner } from 'typeorm';
-import { KeyComparison } from './key-comparison.enum.js';
-import type { KeyRange } from './key-range.js';
-import type { RowPage } from './row-page.js';
-import { SortDirection } from './sort-direction.enum.js';
-import { SqlIdentifier } from './sql-identifier.js';
-import type { TableChecksum } from './table-checksum.js';
-import type { TableShape } from './table-shape.js';
-import type { TenantRowFilter } from './tenant-row-filter.js';
+import { KeyComparison } from './key-comparison.enum.ts';
+import type { KeyRange } from './key-range.ts';
+import type { RowPage } from './row-page.ts';
+import { SortDirection } from './sort-direction.enum.ts';
+import { SqlIdentifier } from './sql-identifier.ts';
+import type { TableChecksum } from './table-checksum.ts';
+import type { TableShape } from './table-shape.ts';
+import type { TenantRowFilter } from './tenant-row-filter.ts';
 
 interface PageRow {
   readonly row: string;

@@ -1,8 +1,8 @@
 import type { MigrationClass } from '@platform/persistence';
-import { CreateTenants1795000800000 } from './1795000800000-CreateTenants.js';
-import { CreateTenantLookup1795000800001 } from './1795000800001-CreateTenantLookup.js';
-import { EnableTenantsTenantIsolation1795000800002 } from './1795000800002-EnableTenantsTenantIsolation.js';
-import { AddTenantPlanFeatures1795000800003 } from './1795000800003-AddTenantPlanFeatures.js';
+import { CreateTenants1795000800000 } from './1795000800000-CreateTenants.ts';
+import { CreateTenantLookup1795000800001 } from './1795000800001-CreateTenantLookup.ts';
+import { EnableTenantsTenantIsolation1795000800002 } from './1795000800002-EnableTenantsTenantIsolation.ts';
+import { AddTenantPlanFeatures1795000800003 } from './1795000800003-AddTenantPlanFeatures.ts';
 
 export const tenantsShardMigrations: readonly MigrationClass[] = [
   CreateTenants1795000800000,

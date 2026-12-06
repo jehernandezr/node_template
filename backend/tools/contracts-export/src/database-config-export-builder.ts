@@ -1,6 +1,6 @@
 import { DatabaseAuth, DatabaseConfigKeys } from '@platform/persistence/config';
-import { DATABASE_CONFIG_FORMAT_VERSION } from './export-constants.js';
-import type { JsonObject } from './json.type.js';
+import { DATABASE_CONFIG_FORMAT_VERSION } from './export-constants.ts';
+import type { JsonObject } from './json.type.ts';
 
 /**
  * Builds `database-config.json`: the variables of `databaseConfigSchema` a deployment sets for each `DB_AUTH`. The

@@ -2,11 +2,11 @@ import { Injectable } from '@nestjs/common';
 import { TaskDeletedEvent } from '@contracts/tasks';
 import { Clock, TransactionManager } from '@platform/kernel';
 import { MessageBus } from '@platform/messaging';
-import { TaskRepository } from '../ports/task.repository.js';
-import { TaskSearch } from '../ports/task-search.js';
-import { TasksError } from '../domain/tasks.error.js';
-import type { DeleteTaskInput } from './delete-task.input.js';
-import { TaskEvents } from './task-events.js';
+import { TaskRepository } from '../ports/task.repository.ts';
+import { TaskSearch } from '../ports/task-search.ts';
+import { TasksError } from '../domain/tasks.error.ts';
+import type { DeleteTaskInput } from './delete-task.input.ts';
+import { TaskEvents } from './task-events.ts';
 
 /** Soft delete: the task leaves the list and the search, and the job removes it later. */
 @Injectable()

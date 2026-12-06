@@ -1,5 +1,5 @@
-import { DomainError } from '../domain-error.js';
-import { PlatformError } from '../platform-error.js';
+import { DomainError } from '../domain-error.ts';
+import { PlatformError } from '../platform-error.ts';
 
 class NotEnoughStockError extends DomainError {
   override readonly code = 'SALES.STOCK.NOT_ENOUGH';

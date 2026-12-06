@@ -7,11 +7,11 @@ import {
 } from '@contracts/billing';
 import { TransactionManager } from '@platform/kernel';
 import { MessageBus } from '@platform/messaging';
-import { BillingError } from '../../../shared/errors/billing.error.js';
-import { SubscriptionsFacade } from '../../subscriptions/index.js';
-import { CollectionRetrySchedule } from '../domain/collection-retry-schedule.js';
-import { InvoiceRepository } from '../ports/invoice.repository.js';
-import type { Invoice, InvoiceState } from '../domain/invoice.js';
+import { BillingError } from '../../../shared/errors/billing.error.ts';
+import { SubscriptionsFacade } from '../../subscriptions/index.ts';
+import { CollectionRetrySchedule } from '../domain/collection-retry-schedule.ts';
+import { InvoiceRepository } from '../ports/invoice.repository.ts';
+import type { Invoice, InvoiceState } from '../domain/invoice.ts';
 
 /**
  * Applies the result of a charge to the invoice and the subscription: a payment settles it and reactivates a past-due

@@ -5,9 +5,9 @@ import {
   type JobSchedule,
   DurationMs,
 } from '@platform/kernel';
-import type { SagaSettings } from '../engine/saga-settings.js';
-import type { SagaStore } from '../store/saga-store.js';
-import { SagaJob } from './saga-job.enum.js';
+import type { SagaSettings } from '../engine/saga-settings.ts';
+import type { SagaStore } from '../store/saga-store.ts';
+import { SagaJob } from './saga-job.enum.ts';
 
 /** Deletes the sagas that finished successfully more than `settings.retentionMs` ago. */
 export class SagaRetentionJob extends ScheduledJob {

@@ -1,8 +1,8 @@
 import { Compensation, validateContract } from '@contracts/platform';
-import { billingContract } from '../contract.js';
-import { BillingCall } from '../enums/identifiers.enum.js';
-import { Currency, InvoiceStatus, UsageMetric } from '../enums/billing.enum.js';
-import { Ids, Now, UuidV4 } from './utils/fixtures.js';
+import { billingContract } from '../contract.ts';
+import { BillingCall } from '../enums/identifiers.enum.ts';
+import { Currency, InvoiceStatus, UsageMetric } from '../enums/billing.enum.ts';
+import { Ids, Now, UuidV4 } from './utils/fixtures.ts';
 
 const calls = Object.values(billingContract.calls);
 

@@ -1,4 +1,4 @@
-import { MigrationSourceRenderer } from '../migration-source-renderer.js';
+import { MigrationSourceRenderer } from '../migration-source-renderer.ts';
 
 const HEADER = [
   "import type { MigrationInterface, QueryRunner } from 'typeorm';",

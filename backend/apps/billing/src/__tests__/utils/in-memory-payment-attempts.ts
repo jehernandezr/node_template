@@ -2,10 +2,10 @@ import type { TenantTestContext } from '@platform/persistence/test-utils';
 import {
   OPEN_PAYMENT_STATUSES,
   type PaymentAttempt,
-} from '../../modules/payments/domain/payment-attempt.js';
-import { PaymentAttempts } from '../../modules/payments/ports/payment-attempts.js';
-import type { PaymentResult } from '../../modules/payments/ports/payment-provider.js';
-import { PaymentStatus } from '../../modules/payments/domain/payment-status.enum.js';
+} from '../../modules/payments/domain/payment-attempt.ts';
+import { PaymentAttempts } from '../../modules/payments/ports/payment-attempts.ts';
+import type { PaymentResult } from '../../modules/payments/ports/payment-provider.ts';
+import { PaymentStatus } from '../../modules/payments/domain/payment-status.enum.ts';
 
 /** A row of the table: the attempt and the tenant it belongs to. */
 interface TenantRow {

@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { Clock, DurationMs } from '@platform/kernel';
 import { UserErasures } from '@platform/persistence';
-import { TasksDefaults } from '../../../shared/constants/tasks-defaults.constants.js';
-import { TasksSettings } from '../../../tasks.settings.js';
-import { TaskMaintenance } from '../ports/task-maintenance.js';
+import { TasksDefaults } from '../../../shared/constants/tasks-defaults.constants.ts';
+import { TasksSettings } from '../../../tasks.settings.ts';
+import { TaskMaintenance } from '../ports/task-maintenance.ts';
 
 /**
  * Erases for good the authors whose grace period ended: replaces them with the erased author in every task of every

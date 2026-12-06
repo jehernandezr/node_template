@@ -1,12 +1,12 @@
 import { defineCall } from '@contracts/platform';
-import { IdentityErrorCode, IdentityCall } from '../enums/identifiers.enum.js';
+import { IdentityErrorCode, IdentityCall } from '../enums/identifiers.enum.ts';
 import {
   GetUserProfileInputSchema,
   ReactivateUserInputSchema,
   SuspendUserInputSchema,
   UserCallResultSchema,
   UserProfileSchema,
-} from '../schemas/user.schema.js';
+} from '../schemas/user.schema.ts';
 
 /**
  * Suspends a user. Its reversal reactivates the account; the call is

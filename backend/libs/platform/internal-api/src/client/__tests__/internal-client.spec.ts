@@ -1,14 +1,14 @@
-import { CallResolver } from '../../contract/call-resolver.js';
-import { JsonSafetyChecker } from '../../contract/json-safety-checker.js';
+import { CallResolver } from '../../contract/call-resolver.ts';
+import { JsonSafetyChecker } from '../../contract/json-safety-checker.ts';
 import { defineCall } from '@contracts/platform';
 import { FixedClock } from '@platform/kernel/test-utils';
 import { CallOutcome, CallOutcomeKind, Deadline } from '@platform/primitives';
 import { z } from 'zod';
-import { ContractRegistry } from '../../contract/contract-registry.js';
-import { InternalApiReason } from '../../contract/internal-api-reason.enum.js';
-import { CallMetadata } from '../../contract/call-metadata.js';
-import { InternalApiErrorCode } from '../../errors/internal-api-error-code.enum.js';
-import { InternalClientHarness } from './utils/internal-client-harness.js';
+import { ContractRegistry } from '../../contract/contract-registry.ts';
+import { InternalApiReason } from '../../contract/internal-api-reason.enum.ts';
+import { CallMetadata } from '../../contract/call-metadata.ts';
+import { InternalApiErrorCode } from '../../errors/internal-api-error-code.enum.ts';
+import { InternalClientHarness } from './utils/internal-client-harness.ts';
 
 const REGISTRY_COLLABORATORS = {
   resolver: new CallResolver(),

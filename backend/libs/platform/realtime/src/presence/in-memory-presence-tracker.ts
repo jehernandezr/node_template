@@ -1,5 +1,5 @@
 import type { Clock } from '@platform/kernel';
-import { PresenceTracker } from './presence-tracker.js';
+import { PresenceTracker } from './presence-tracker.ts';
 
 /** In-process presence, for a single instance without Valkey. */
 export class InMemoryPresenceTracker extends PresenceTracker {

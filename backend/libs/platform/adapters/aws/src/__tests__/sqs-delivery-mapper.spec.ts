@@ -1,5 +1,5 @@
-import { SqsDeliveryMapper } from '../sqs-delivery-mapper.js';
-import type { SqsLambdaRecord } from '../sqs-lambda-event.js';
+import { SqsDeliveryMapper } from '../sqs-delivery-mapper.ts';
+import type { SqsLambdaRecord } from '../sqs-lambda-event.ts';
 
 describe('SqsDeliveryMapper', () => {
   it.each([

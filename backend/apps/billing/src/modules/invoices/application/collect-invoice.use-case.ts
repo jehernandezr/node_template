@@ -1,10 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import { Clock } from '@platform/kernel';
 import { LoggerPort } from '@platform/observability';
-import { PaymentsFacade, PaymentStatus } from '../../payments/index.js';
-import { InvoiceRepository } from '../ports/invoice.repository.js';
-import type { InvoiceState } from '../domain/invoice.js';
-import { SettleInvoiceUseCase } from './settle-invoice.use-case.js';
+import { PaymentsFacade, PaymentStatus } from '../../payments/index.ts';
+import { InvoiceRepository } from '../ports/invoice.repository.ts';
+import type { InvoiceState } from '../domain/invoice.ts';
+import { SettleInvoiceUseCase } from './settle-invoice.use-case.ts';
 
 /**
  * Charges an invoice that is due for collection (newly issued or with an overdue retry) and applies the result. Each

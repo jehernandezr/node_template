@@ -1,4 +1,4 @@
-import type { MessageEnvelope } from '../../../envelope/message-envelope.js';
+import type { MessageEnvelope } from '../../../envelope/message-envelope.ts';
 
 /** Test execution context that records when it enters and exits, and tells whether a delivery is inside. */
 export class RecordingRunInContext {

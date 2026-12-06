@@ -1,12 +1,12 @@
 import type { CallOutcome } from '@platform/primitives';
-import type { InternalRequestSigner } from '../signing/internal-request-signer.js';
-import type { CallMeta } from './call-meta.js';
-import type { HttpOutcomeReader } from './http-outcome-reader.js';
-import { InternalApiRoute } from './internal-api-route.js';
-import { InternalHeader } from './internal-header.enum.js';
-import type { InternalRequest } from './internal-request.js';
-import type { ServiceBaseUrls } from './service-base-urls.js';
-import { Transport } from './transport.js';
+import type { InternalRequestSigner } from '../signing/internal-request-signer.ts';
+import type { CallMeta } from './call-meta.ts';
+import type { HttpOutcomeReader } from './http-outcome-reader.ts';
+import { InternalApiRoute } from './internal-api-route.ts';
+import { InternalHeader } from './internal-header.enum.ts';
+import type { InternalRequest } from './internal-request.ts';
+import type { ServiceBaseUrls } from './service-base-urls.ts';
+import { Transport } from './transport.ts';
 
 /**
  * HTTP transport between services. It makes a single attempt: retries, timeouts

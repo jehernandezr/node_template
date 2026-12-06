@@ -1,11 +1,11 @@
 import { DomainError, FailureKind, PlatformError } from '@platform/kernel';
 import { FixedClock } from '@platform/kernel/test-utils';
-import { DeadlineExceededError } from '../../errors/deadline-exceeded.error.js';
-import { InvalidArgumentError } from '../../errors/invalid-argument.error.js';
-import { NonJsonValueError } from '../../errors/non-json-value.error.js';
-import { StaleClaimError } from '../../errors/stale-claim.error.js';
-import { FailureClassifier } from '../failure-classifier.js';
-import { RetryAfterParser } from '../retry-after-parser.js';
+import { DeadlineExceededError } from '../../errors/deadline-exceeded.error.ts';
+import { InvalidArgumentError } from '../../errors/invalid-argument.error.ts';
+import { NonJsonValueError } from '../../errors/non-json-value.error.ts';
+import { StaleClaimError } from '../../errors/stale-claim.error.ts';
+import { FailureClassifier } from '../failure-classifier.ts';
+import { RetryAfterParser } from '../retry-after-parser.ts';
 
 const classifier = new FailureClassifier();
 

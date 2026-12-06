@@ -12,7 +12,7 @@ import {
   type ApiKeyPrincipal,
 } from '@platform/auth';
 import type { AccessTokenClaims, Permission } from '@contracts/identity';
-import { HttpTestClient } from '../../../__tests__/utils/index.js';
+import { HttpTestClient } from '../../../__tests__/utils/index.ts';
 
 export const TEST_USER_ID = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a01';
 export const TEST_TENANT_ID = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a02';

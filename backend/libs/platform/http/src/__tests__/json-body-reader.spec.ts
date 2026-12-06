@@ -1,4 +1,4 @@
-import { JsonBodyReader } from '../json-body-reader.js';
+import { JsonBodyReader } from '../json-body-reader.ts';
 
 async function* chunksOf(
   ...parts: (Uint8Array | string)[]

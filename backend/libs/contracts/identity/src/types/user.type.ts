@@ -1,4 +1,4 @@
-import type { UserStatus } from '../enums/user.enum.js';
+import type { UserStatus } from '../enums/user.enum.ts';
 
 /** Creation of a user. The language travels as a BCP 47 tag. */
 export interface SignUpRequest {

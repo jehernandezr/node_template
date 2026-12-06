@@ -2,36 +2,36 @@ import { AppConfig, ServiceConfig } from '@platform/config';
 import { ConfigModule } from '@platform/config/nest';
 import { Clock, IdGenerator, RandomSource } from '@platform/kernel';
 import { Global, Module, type DynamicModule } from '@nestjs/common';
-import { RequestContextStore } from '../context/request-context-store.js';
-import { LoggingConfig } from '../config/logging.config.js';
-import { TelemetryConfig } from '../config/telemetry.config.js';
-import { TelemetryOptionsReader } from '../config/telemetry-options.reader.js';
-import { DebugSampler } from '../logging/debug-sampler.js';
-import { LoggerPort } from '../logging/logger.port.js';
-import { OtlpLogSink } from '../logging/otlp-log-sink.js';
-import { LogSink } from '../logging/log-sink.js';
-import { StdoutLogSink } from '../logging/stdout-log-sink.js';
-import { StructuredLogger } from '../logging/structured-logger.js';
-import { AlarmMetricsPort } from '../metrics/alarm-metrics.port.js';
-import { AlarmMetricsReader } from '../metrics/alarm-metrics-reader.js';
-import { ErrorMetrics } from '../metrics/error-metrics.js';
-import { MetricsPort } from '../metrics/metrics.port.js';
-import { HealthRegistry } from '../health/health-registry.js';
-import { Redactor } from '../redaction/redactor.js';
-import { TraceContextCodec } from '../propagation/trace-context-codec.js';
-import { TraceContextRestorer } from '../propagation/trace-context-restorer.js';
-import { TelemetryBootstrap } from '../telemetry/telemetry-bootstrap.js';
-import type { TelemetryHandle } from '../telemetry/telemetry-handle.js';
-import { Tracing } from '../tracing/tracing.js';
-import type { ObservabilityModuleOptions } from './observability-module-options.js';
+import { RequestContextStore } from '../context/request-context-store.ts';
+import { LoggingConfig } from '../config/logging.config.ts';
+import { TelemetryConfig } from '../config/telemetry.config.ts';
+import { TelemetryOptionsReader } from '../config/telemetry-options.reader.ts';
+import { DebugSampler } from '../logging/debug-sampler.ts';
+import { LoggerPort } from '../logging/logger.port.ts';
+import { OtlpLogSink } from '../logging/otlp-log-sink.ts';
+import { LogSink } from '../logging/log-sink.ts';
+import { StdoutLogSink } from '../logging/stdout-log-sink.ts';
+import { StructuredLogger } from '../logging/structured-logger.ts';
+import { AlarmMetricsPort } from '../metrics/alarm-metrics.port.ts';
+import { AlarmMetricsReader } from '../metrics/alarm-metrics-reader.ts';
+import { ErrorMetrics } from '../metrics/error-metrics.ts';
+import { MetricsPort } from '../metrics/metrics.port.ts';
+import { HealthRegistry } from '../health/health-registry.ts';
+import { Redactor } from '../redaction/redactor.ts';
+import { TraceContextCodec } from '../propagation/trace-context-codec.ts';
+import { TraceContextRestorer } from '../propagation/trace-context-restorer.ts';
+import { TelemetryBootstrap } from '../telemetry/telemetry-bootstrap.ts';
+import type { TelemetryHandle } from '../telemetry/telemetry-handle.ts';
+import { Tracing } from '../tracing/tracing.ts';
+import type { ObservabilityModuleOptions } from './observability-module-options.ts';
 import {
   ObservabilityModuleClass,
   OBSERVABILITY_OPTIONS,
-} from './observability.module-definition.js';
-import { TELEMETRY } from './observability.tokens.js';
-import { RequestContextInterceptor } from './request-context.interceptor.js';
-import { RequestContextMiddleware } from './request-context.middleware.js';
-import { TelemetryShutdownHook } from './telemetry-shutdown.hook.js';
+} from './observability.module-definition.ts';
+import { TELEMETRY } from './observability.tokens.ts';
+import { RequestContextInterceptor } from './request-context.interceptor.ts';
+import { RequestContextMiddleware } from './request-context.middleware.ts';
+import { TelemetryShutdownHook } from './telemetry-shutdown.hook.ts';
 
 /**
  * Observability wiring. Provides `LoggerPort`, `MetricsPort`, `AlarmMetricsPort`, `ErrorMetrics`,

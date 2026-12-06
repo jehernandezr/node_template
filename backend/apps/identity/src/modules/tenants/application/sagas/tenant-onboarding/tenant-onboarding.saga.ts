@@ -12,8 +12,8 @@ import {
 } from '@contracts/notifications';
 import type { TenantDirectoryEntry } from '@contracts/platform';
 import { SagaDefinition, type SagaFlow } from '@platform/saga';
-import type { UserRef } from '../../../../../shared/types/user-ref.type.js';
-import { TenantDirectoryFollowers } from './tenant-directory-followers.js';
+import type { UserRef } from '../../../../../shared/types/user-ref.type.ts';
+import { TenantDirectoryFollowers } from './tenant-directory-followers.ts';
 
 /** What the creation saga needs to create, bill, activate and welcome. */
 export interface TenantOnboardingState {

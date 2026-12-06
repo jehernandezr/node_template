@@ -8,14 +8,14 @@ import {
   pageOf,
   TimestampSchema,
 } from '@contracts/platform';
-import { BillingLimits } from '../constants/billing.constants.js';
+import { BillingLimits } from '../constants/billing.constants.ts';
 import {
   Currency,
   InvoiceLineKind,
   InvoiceStatus,
   PlanPeriodicity,
   SubscriptionStatus,
-} from '../enums/billing.enum.js';
+} from '../enums/billing.enum.ts';
 import type {
   BillingAccountClosed,
   BillingAccountResult,
@@ -46,12 +46,12 @@ import type {
   Subscription,
   UsageInvoiceLine,
   UsageOverview,
-} from '../types/billing.type.js';
+} from '../types/billing.type.ts';
 import {
   BillingPeriodSchema,
   QuotaLimitSchema,
   UsageMetricSchema,
-} from './event.schema.js';
+} from './event.schema.ts';
 
 export const SubscriptionStatusSchema = z
   .enum(SubscriptionStatus)

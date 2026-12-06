@@ -1,6 +1,6 @@
 import type { Page } from '@contracts/platform';
-import type { Permission } from '../enums/access.enum.js';
-import type { MembershipChangeKind, TenantRole } from '../enums/tenant.enum.js';
+import type { Permission } from '../enums/access.enum.ts';
+import type { MembershipChangeKind, TenantRole } from '../enums/tenant.enum.ts';
 
 /** Tenant member with its groups. */
 export interface MemberSummary {

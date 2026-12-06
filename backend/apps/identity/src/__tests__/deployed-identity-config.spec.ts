@@ -7,10 +7,10 @@ import {
   PlainDataStores,
 } from '@platform/service/test-utils';
 import { regionsConfigSchema } from '@platform/service';
-import { IdentityTestEnvironment } from './utils/index.js';
-import { IdentityMailerKind } from '../shared/enums/identity-mailer-kind.enum.js';
-import { identityConfigSchema } from '../identity.config.js';
-import { identityService } from '../identity.service.js';
+import { IdentityTestEnvironment } from './utils/index.ts';
+import { IdentityMailerKind } from '../shared/enums/identity-mailer-kind.enum.ts';
+import { identityConfigSchema } from '../identity.config.ts';
+import { identityService } from '../identity.service.ts';
 
 const deployed = (environment: DeployEnvironment): ConfigEnv =>
   IdentityTestEnvironment.build(

@@ -1,18 +1,18 @@
 import { KernelModule } from '@platform/kernel/nest';
 import 'reflect-metadata';
 import { Test } from '@nestjs/testing';
-import { CountingLoader } from '../../__tests__/utils/counting-loader.js';
-import { FakeCachePort } from '../../__tests__/utils/fake-cache-port.js';
-import { RecordingMetricsPort } from '../../__tests__/utils/recording-metrics-port.js';
-import { CachePort } from '../../cache-port.js';
-import { CacheAside } from '../../cache-aside.js';
-import { InMemoryCache } from '../../in-memory-cache.js';
-import { SingleFlight } from '../../single-flight.js';
-import { CacheModule } from '../cache.module.js';
-import { cacheAsideToken } from '../cache-tokens.js';
-import { CacheTestModule } from './utils/cache-test.module.js';
-import { EventLoop } from './utils/event-loop.js';
-import { ResilienceTestModule } from './utils/resilience-test.module.js';
+import { CountingLoader } from '../../__tests__/utils/counting-loader.ts';
+import { FakeCachePort } from '../../__tests__/utils/fake-cache-port.ts';
+import { RecordingMetricsPort } from '../../__tests__/utils/recording-metrics-port.ts';
+import { CachePort } from '../../cache-port.ts';
+import { CacheAside } from '../../cache-aside.ts';
+import { InMemoryCache } from '../../in-memory-cache.ts';
+import { SingleFlight } from '../../single-flight.ts';
+import { CacheModule } from '../cache.module.ts';
+import { cacheAsideToken } from '../cache-tokens.ts';
+import { CacheTestModule } from './utils/cache-test.module.ts';
+import { EventLoop } from './utils/event-loop.ts';
+import { ResilienceTestModule } from './utils/resilience-test.module.ts';
 
 const TENANT_ORDERS = ['t1', 'orders'];
 

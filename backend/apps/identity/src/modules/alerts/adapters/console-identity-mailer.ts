@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { LoggerPort } from '@platform/observability';
-import { IdentityMailer } from '../ports/identity-mailer.js';
-import type { OutgoingEmail } from '../domain/outgoing-email.js';
+import { IdentityMailer } from '../ports/identity-mailer.ts';
+import type { OutgoingEmail } from '../domain/outgoing-email.ts';
 
 /**
  * Development mailer (`IDENTITY_MAILER=console`): writes the send to the log so the link or code can be copied.

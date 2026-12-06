@@ -1,5 +1,5 @@
 import { FailureKind, PlatformError } from '@platform/kernel';
-import { ShardingErrorCode } from './sharding-error-code.enum.js';
+import { ShardingErrorCode } from './sharding-error-code.enum.ts';
 
 /**
  * How each code fails. Only `TenantMigrating` is transient: the move saga

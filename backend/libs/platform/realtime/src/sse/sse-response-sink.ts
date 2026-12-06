@@ -1,7 +1,7 @@
 import type { ServerResponse } from 'node:http';
-import type { FrameSink } from '../session/frame-sink.js';
-import type { StoredFrame } from '../stream/realtime-frame.js';
-import { SseFrameEncoder } from './sse-frame-encoder.js';
+import type { FrameSink } from '../session/frame-sink.ts';
+import type { StoredFrame } from '../stream/realtime-frame.ts';
+import { SseFrameEncoder } from './sse-frame-encoder.ts';
 
 /** Writes the frames to the SSE response. The response starts once the connection is already listening to the stream. */
 export class SseResponseSink implements FrameSink {

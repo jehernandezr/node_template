@@ -1,4 +1,4 @@
-import { AwsClientFactory } from '../aws-client-factory.js';
+import { AwsClientFactory } from '../aws-client-factory.ts';
 
 describe('AwsClientFactory', () => {
   const factory = new AwsClientFactory();

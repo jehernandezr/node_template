@@ -41,7 +41,7 @@ import {
   PlatformApp,
   PlatformEnvironment,
   PlatformService,
-} from './utils/index.js';
+} from './utils/index.ts';
 
 /** A table the move must carry to the target shard, with the column that ties it to the tenant or the member. */
 interface MovedTable {

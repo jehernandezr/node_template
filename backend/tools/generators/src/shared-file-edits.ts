@@ -1,5 +1,5 @@
-import { GeneratorError, GeneratorErrorReason } from './generator-error.js';
-import type { NameForms } from './name-forms.js';
+import { GeneratorError, GeneratorErrorReason } from './generator-error.ts';
+import type { NameForms } from './name-forms.ts';
 
 /**
  * The shared file lines the service generator asks to add by hand and without which the service

@@ -1,8 +1,8 @@
 import { z } from 'zod';
-import { AppConfigSchemaDiscovery } from '../app-config-schema-discovery.js';
-import { ExportPaths } from '../export-paths.js';
-import { FakeModuleLoader } from './utils/fake-module-loader.js';
-import { InMemoryFileSystem } from './utils/in-memory-file-system.js';
+import { AppConfigSchemaDiscovery } from '../app-config-schema-discovery.ts';
+import { ExportPaths } from '../export-paths.ts';
+import { FakeModuleLoader } from './utils/fake-module-loader.ts';
+import { InMemoryFileSystem } from './utils/in-memory-file-system.ts';
 
 const paths = new ExportPaths('/backend');
 const billingDefinition = paths.serviceDefinitionOf('billing');

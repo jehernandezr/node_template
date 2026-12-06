@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { TenantMoveLimits } from '../constants/tenant-move.constants.js';
+import { TenantMoveLimits } from '../constants/tenant-move.constants.ts';
 import type {
   TenantMoveAck,
   TenantMoveProgress,
@@ -7,8 +7,8 @@ import type {
   TenantMoveTableCheck,
   TenantMoveTableProgress,
   TenantMoveVerification,
-} from '../types/tenant-move.type.js';
-import { IdSchema } from './id.schema.js';
+} from '../types/tenant-move.type.ts';
+import { IdSchema } from './id.schema.ts';
 
 const TargetFieldSchema = z
   .string()

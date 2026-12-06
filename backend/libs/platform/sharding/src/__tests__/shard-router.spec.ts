@@ -1,26 +1,26 @@
 import { TenantId, SystemClock } from '@platform/kernel';
 import { FixedClock } from '@platform/kernel/test-utils';
 import { Deadline, DeadlineExceededError } from '@platform/primitives';
-import { ShardingErrorCode } from '../errors/sharding-error-code.enum.js';
-import { WrongRegionError } from '../errors/wrong-region.error.js';
-import { InProcessDirectoryChannel } from '../in-process-directory-channel.js';
-import { ShardDirectoryChangeKind } from '../model/shard-directory-change-kind.enum.js';
-import { ShardAccess } from '../model/shard-access.enum.js';
-import { ShardKey } from '../model/shard-key.enum.js';
-import { ShardingEvent } from '../model/sharding-event.enum.js';
-import { TenantStatus } from '../model/tenant-status.enum.js';
-import { AsyncCall } from '../router/__tests__/utils/async-call.js';
-import type { ResolveRequest } from '../router/resolve-request.js';
-import type { ShardRouterOptions } from '../router/shard-router-options.js';
-import { ShardRouter } from '../shard-router.js';
-import { ConsistentHashStrategy } from '../sharding-strategy.js';
+import { ShardingErrorCode } from '../errors/sharding-error-code.enum.ts';
+import { WrongRegionError } from '../errors/wrong-region.error.ts';
+import { InProcessDirectoryChannel } from '../in-process-directory-channel.ts';
+import { ShardDirectoryChangeKind } from '../model/shard-directory-change-kind.enum.ts';
+import { ShardAccess } from '../model/shard-access.enum.ts';
+import { ShardKey } from '../model/shard-key.enum.ts';
+import { ShardingEvent } from '../model/sharding-event.enum.ts';
+import { TenantStatus } from '../model/tenant-status.enum.ts';
+import { AsyncCall } from '../router/__tests__/utils/async-call.ts';
+import type { ResolveRequest } from '../router/resolve-request.ts';
+import type { ShardRouterOptions } from '../router/shard-router-options.ts';
+import { ShardRouter } from '../shard-router.ts';
+import { ConsistentHashStrategy } from '../sharding-strategy.ts';
 import {
   CountingDirectoryStore,
   FailingRoutingCache,
   InMemoryRoutingCache,
   PlacementBuilder,
   TestTenants,
-} from './utils/index.js';
+} from './utils/index.ts';
 
 const LOCAL_TTL_MS = 60_000;
 

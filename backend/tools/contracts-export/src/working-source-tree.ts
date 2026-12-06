@@ -1,6 +1,6 @@
 import { join } from 'node:path';
-import type { FileSystem } from './file-system.js';
-import { SourceTree } from './source-tree.js';
+import type { FileSystem } from './file-system.ts';
+import { SourceTree } from './source-tree.ts';
 
 /** The `backend/` tree as it is on disk. */
 export class WorkingSourceTree extends SourceTree {

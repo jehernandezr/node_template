@@ -7,7 +7,7 @@ import {
   platformShardMigrations,
 } from '@platform/adapters-postgres';
 import type { DatabaseSetDefinition } from '@platform/persistence';
-import type { ServiceMigrations } from './service-migrations.js';
+import type { ServiceMigrations } from './service-migrations.ts';
 
 /**
  * Adds the platform table entities and migrations to the service ones, including the saga

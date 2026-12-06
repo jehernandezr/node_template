@@ -1,6 +1,6 @@
-import { SagaErrorCode } from '../../errors/saga-error-code.enum.js';
-import { SagaError } from '../../errors/saga-error.js';
-import { SagaPayload } from '../saga-payload.js';
+import { SagaErrorCode } from '../../errors/saga-error-code.enum.ts';
+import { SagaError } from '../../errors/saga-error.ts';
+import { SagaPayload } from '../saga-payload.ts';
 
 function codeOf(action: () => void): SagaErrorCode | undefined {
   try {

@@ -1,6 +1,6 @@
 import type { INestApplicationContext } from '@nestjs/common';
-import { ServiceShutdownTimeoutError } from '../../errors/service-shutdown-timeout.error.js';
-import type { ProcessTermination } from './process-termination.js';
+import { ServiceShutdownTimeoutError } from '../../errors/service-shutdown-timeout.error.ts';
+import type { ProcessTermination } from './process-termination.ts';
 
 /** Address an HTTP process listens on. */
 export interface ServiceAddress {

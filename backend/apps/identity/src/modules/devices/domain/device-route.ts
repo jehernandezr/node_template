@@ -1,4 +1,4 @@
-import type { UserRef } from '../../../shared/types/user-ref.type.js';
+import type { UserRef } from '../../../shared/types/user-ref.type.ts';
 
 /**
  * Public id of a device, `dv1_<user>_<home tenant>_<device>`: with it a request without a

@@ -6,12 +6,12 @@ import type { Clock } from '@platform/kernel';
 import type { QueueDef } from '@platform/messaging';
 import type { LoggerPort } from '@platform/observability';
 import { Deadline } from '@platform/primitives';
-import type { AwsErrorTranslator } from './aws-error-translator.js';
-import type { AwsMessagingNames } from './aws-messaging-names.js';
-import { AwsOperation } from './aws-operation.enum.js';
-import { SqsConsumerConfig } from './sqs-consumer-config.js';
-import type { SqsDelivery } from './sqs-delivery.js';
-import { SqsVisibilityLease } from './sqs-visibility-lease.js';
+import type { AwsErrorTranslator } from './aws-error-translator.ts';
+import type { AwsMessagingNames } from './aws-messaging-names.ts';
+import { AwsOperation } from './aws-operation.enum.ts';
+import { SqsConsumerConfig } from './sqs-consumer-config.ts';
+import type { SqsDelivery } from './sqs-delivery.ts';
+import { SqsVisibilityLease } from './sqs-visibility-lease.ts';
 
 /**
  * Keeps the deliveries of a batch invisible while the batch is processed: every half of the queue's visibility

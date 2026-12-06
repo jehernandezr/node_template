@@ -1,5 +1,5 @@
 import { UserStatus } from '@contracts/identity';
-import { User } from '../user.js';
+import { User } from '../user.ts';
 
 const ana = () =>
   User.rehydrate({

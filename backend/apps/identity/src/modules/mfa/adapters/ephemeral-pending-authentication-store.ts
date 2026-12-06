@@ -2,14 +2,14 @@ import { Injectable } from '@nestjs/common';
 import { z } from 'zod';
 import { AuthMethodReference, MfaFactor } from '@contracts/identity';
 import { ClientChannel } from '@platform/http';
-import { EphemeralStore } from '../../../shared/ephemeral/ephemeral-store.js';
-import { SecretGenerator } from '../../../shared/security/secret-generator.js';
-import { SecretHasher } from '../../../shared/security/secret-hasher.js';
-import { IdentityDefaults } from '../../../shared/constants/identity-defaults.constants.js';
-import { IdentityCacheKey } from '../../../shared/enums/identity-cache-key.enum.js';
-import { PendingPurpose } from '../../../shared/enums/pending-purpose.enum.js';
-import type { PendingAuthentication } from '../../../shared/types/pending-authentication.type.js';
-import { PendingAuthenticationStore } from '../ports/pending-authentication-store.js';
+import { EphemeralStore } from '../../../shared/ephemeral/ephemeral-store.ts';
+import { SecretGenerator } from '../../../shared/security/secret-generator.ts';
+import { SecretHasher } from '../../../shared/security/secret-hasher.ts';
+import { IdentityDefaults } from '../../../shared/constants/identity-defaults.constants.ts';
+import { IdentityCacheKey } from '../../../shared/enums/identity-cache-key.enum.ts';
+import { PendingPurpose } from '../../../shared/enums/pending-purpose.enum.ts';
+import type { PendingAuthentication } from '../../../shared/types/pending-authentication.type.ts';
+import { PendingAuthenticationStore } from '../ports/pending-authentication-store.ts';
 
 const PendingSchema = z.object({
   id: z.string(),

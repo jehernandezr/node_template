@@ -1,9 +1,9 @@
 import { Global, Module } from '@nestjs/common';
 import { InternalClient } from '@platform/internal-api';
 import { Clock, IdGenerator } from '@platform/kernel';
-import { BillingQuotaChecker } from '../billing-quota-checker.js';
-import { QuotaChecker } from '../quota-checker.js';
-import { QuotaGuard } from './quota.guard.js';
+import { BillingQuotaChecker } from '../billing-quota-checker.ts';
+import { QuotaChecker } from '../quota-checker.ts';
+import { QuotaGuard } from './quota.guard.ts';
 
 /**
  * Quotas against billing for `@Quota` and for the use cases that check a limit before writing.

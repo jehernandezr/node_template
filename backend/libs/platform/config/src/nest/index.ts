@@ -1,3 +1,3 @@
-export * from './config-module-options.js';
-export * from './config.module.js';
-export * from './config.tokens.js';
+export * from './config-module-options.ts';
+export * from './config.module.ts';
+export * from './config.tokens.ts';

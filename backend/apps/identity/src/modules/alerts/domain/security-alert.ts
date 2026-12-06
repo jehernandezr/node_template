@@ -1,5 +1,5 @@
 import type { SecurityAlertType } from '@contracts/identity';
-import type { UserRef } from '../../../shared/types/user-ref.type.js';
+import type { UserRef } from '../../../shared/types/user-ref.type.ts';
 
 /** Security alert for a user. It carries no codes or secrets. */
 export interface SecurityAlert {

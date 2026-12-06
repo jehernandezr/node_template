@@ -1,7 +1,7 @@
-import type { GeneratedFileWriter } from './generated-file-writer.js';
-import { NameForms } from './name-forms.js';
-import { ServiceGenerator } from './service-generator.js';
-import type { TemplateSource } from './template-source.js';
+import type { GeneratedFileWriter } from './generated-file-writer.ts';
+import { NameForms } from './name-forms.ts';
+import { ServiceGenerator } from './service-generator.ts';
+import type { TemplateSource } from './template-source.ts';
 
 /**
  * Checks that the service template does not drift from the reference service: it generates it with the tasks name and

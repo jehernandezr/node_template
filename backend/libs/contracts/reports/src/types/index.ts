@@ -1,2 +1,2 @@
-export * from './event.type.js';
-export * from './report.type.js';
+export * from './event.type.ts';
+export * from './report.type.ts';

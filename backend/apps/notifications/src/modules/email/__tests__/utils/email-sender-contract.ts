@@ -1,4 +1,4 @@
-import type { EmailSender } from '../../ports/email-sender.js';
+import type { EmailSender } from '../../ports/email-sender.ts';
 
 /** An email as the destination receives it, read from the provider's side. */
 export interface ReceivedEmail {

@@ -20,16 +20,16 @@ import {
   type UserProfile,
   type AccountDeletionStarted,
 } from '@contracts/identity';
-import { IdentityResource } from '../../../shared/enums/identity-resource.enum.js';
-import { ConfirmEmailChangeUseCase } from '../application/confirm-email-change.use-case.js';
-import { ConfirmEmailVerificationUseCase } from '../application/confirm-email-verification.use-case.js';
-import { RegisterUserUseCase } from '../application/register-user.use-case.js';
-import { RequestEmailChangeUseCase } from '../application/request-email-change.use-case.js';
-import { ResendEmailVerificationUseCase } from '../application/resend-email-verification.use-case.js';
-import { StartAccountDeletionUseCase } from '../application/start-account-deletion.use-case.js';
-import { UpdateMyProfileUseCase } from '../application/update-my-profile.use-case.js';
-import { UserProfileView } from '../application/user-profile-view.js';
-import { UserReader } from '../application/user-reader.js';
+import { IdentityResource } from '../../../shared/enums/identity-resource.enum.ts';
+import { ConfirmEmailChangeUseCase } from '../application/confirm-email-change.use-case.ts';
+import { ConfirmEmailVerificationUseCase } from '../application/confirm-email-verification.use-case.ts';
+import { RegisterUserUseCase } from '../application/register-user.use-case.ts';
+import { RequestEmailChangeUseCase } from '../application/request-email-change.use-case.ts';
+import { ResendEmailVerificationUseCase } from '../application/resend-email-verification.use-case.ts';
+import { StartAccountDeletionUseCase } from '../application/start-account-deletion.use-case.ts';
+import { UpdateMyProfileUseCase } from '../application/update-my-profile.use-case.ts';
+import { UserProfileView } from '../application/user-profile-view.ts';
+import { UserReader } from '../application/user-reader.ts';
 
 /** HTTP edge of accounts: sign-up, email verification, profile, email change and account deletion. */
 @Resource(IdentityResource.Users)

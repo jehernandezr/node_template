@@ -3,8 +3,8 @@ import type {
   DeliveryPoint,
   InvoicePoint,
   StatusCount,
-} from '../domain/projection-points.js';
-import type { BucketedRange, ReportRange } from '../domain/report-range.js';
+} from '../domain/projection-points.ts';
+import type { BucketedRange, ReportRange } from '../domain/report-range.ts';
 
 /** What `projections` offers the reports: aggregates over the projections of the tenant's shard. */
 export abstract class ProjectionsFacade {

@@ -5,7 +5,7 @@ import {
 } from '@contracts/notifications';
 import type { UserRef } from '@contracts/platform';
 import { RealtimeFrames, RealtimePublisher } from '@platform/realtime';
-import { RealtimeFacade } from './realtime.facade.js';
+import { RealtimeFacade } from './realtime.facade.ts';
 
 /** `RealtimeFacade` over each user's real-time stream, read by the transports wherever they run. */
 @Injectable()

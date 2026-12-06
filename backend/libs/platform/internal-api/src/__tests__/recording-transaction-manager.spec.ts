@@ -1,4 +1,4 @@
-import { RecordingTransactionManager } from './utils/index.js';
+import { RecordingTransactionManager } from './utils/index.ts';
 
 describe('RecordingTransactionManager', () => {
   it('counts a commit when the work resolves', async () => {

@@ -4,17 +4,17 @@ import {
   ShardingEvent,
   type ShardDirectoryChanged,
 } from '@platform/sharding';
-import { ValkeyCommandExecutor } from '../valkey-command-executor.js';
-import { ValkeyErrorTranslator } from '../valkey-error-translator.js';
-import { ValkeyCircuit } from '../valkey-circuit.js';
-import { ValkeyKeyspace } from '../valkey-keyspace.js';
-import { ValkeyShardDirectoryChannel } from '../valkey-shard-directory-channel.js';
-import { ValkeySubscriberSource } from '../valkey-subscriber-source.js';
+import { ValkeyCommandExecutor } from '../valkey-command-executor.ts';
+import { ValkeyErrorTranslator } from '../valkey-error-translator.ts';
+import { ValkeyCircuit } from '../valkey-circuit.ts';
+import { ValkeyKeyspace } from '../valkey-keyspace.ts';
+import { ValkeyShardDirectoryChannel } from '../valkey-shard-directory-channel.ts';
+import { ValkeySubscriberSource } from '../valkey-subscriber-source.ts';
 import {
   FakePubSubBroker,
   RecordingChangeHandler,
   RecordingErrorListener,
-} from './utils/index.js';
+} from './utils/index.ts';
 
 const CHANNEL = 'orders:sharding:directory-changed';
 

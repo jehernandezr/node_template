@@ -1,7 +1,7 @@
-import { DatabaseKind } from '../model/database-kind.enum.js';
-import { CatalogDataSource } from '../catalog-data-source.js';
-import { FakeDataSourceFactory } from './utils/fake-data-source-factory.js';
-import { FakeInstanceEndpointResolver } from './utils/fake-instance-endpoint-resolver.js';
+import { DatabaseKind } from '../model/database-kind.enum.ts';
+import { CatalogDataSource } from '../catalog-data-source.ts';
+import { FakeDataSourceFactory } from './utils/fake-data-source-factory.ts';
+import { FakeInstanceEndpointResolver } from './utils/fake-instance-endpoint-resolver.ts';
 
 const SETTINGS = {
   DB_CATALOG_NAME: 'svc_catalog',

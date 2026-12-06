@@ -7,8 +7,8 @@ import {
 import type { HandlerResult } from '@platform/internal-api';
 import { InternalHandler } from '@platform/internal-api/nest';
 import { CallOutcome } from '@platform/primitives';
-import { NotificationsDefaults } from '../../../shared/constants/notifications-defaults.constants.js';
-import { EmailFacade } from '../application/email.facade.js';
+import { NotificationsDefaults } from '../../../shared/constants/notifications-defaults.constants.ts';
+import { EmailFacade } from '../application/email.facade.ts';
 
 /** Transactional email requested by another service: the code travels through here and never through the bus. */
 @Injectable()

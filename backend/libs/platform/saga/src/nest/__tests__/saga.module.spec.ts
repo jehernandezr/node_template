@@ -15,26 +15,26 @@ import {
 import { RecordingAlarmMetrics } from '@platform/observability/test-utils';
 import { FailureClassifier } from '@platform/primitives';
 import { z } from 'zod';
-import { SagaDefinition } from '../../definition/saga-definition.js';
-import type { SagaFlow } from '../../definition/saga-flow.js';
-import { SagaEngine } from '../../engine/saga-engine.js';
-import { SagaEventPublisher } from '../../engine/saga-event-publisher.js';
-import { SagaSettings } from '../../engine/saga-settings.js';
-import { Sagas } from '../../engine/sagas.js';
-import { SagaError } from '../../errors/saga-error.js';
-import { SagaErrorCode } from '../../errors/saga-error-code.enum.js';
+import { SagaDefinition } from '../../definition/saga-definition.ts';
+import type { SagaFlow } from '../../definition/saga-flow.ts';
+import { SagaEngine } from '../../engine/saga-engine.ts';
+import { SagaEventPublisher } from '../../engine/saga-event-publisher.ts';
+import { SagaSettings } from '../../engine/saga-settings.ts';
+import { Sagas } from '../../engine/sagas.ts';
+import { SagaError } from '../../errors/saga-error.ts';
+import { SagaErrorCode } from '../../errors/saga-error-code.enum.ts';
 import {
   FakeParticipant,
   InMemorySagaStore,
   RecordingLogger,
   ThreeStepSaga,
-} from '../../__tests__/utils/index.js';
-import { SagaRecoveryJob } from '../../jobs/saga-recovery-job.js';
-import { SagaRetentionJob } from '../../jobs/saga-retention-job.js';
-import { SagaEventKind } from '../../model/saga-event-kind.enum.js';
-import { SagaStatus } from '../../model/saga-status.enum.js';
-import { SagaInstanceBuilder } from '../../__tests__/utils/saga-instance-builder.js';
-import { SagaModule } from '../saga.module.js';
+} from '../../__tests__/utils/index.ts';
+import { SagaRecoveryJob } from '../../jobs/saga-recovery-job.ts';
+import { SagaRetentionJob } from '../../jobs/saga-retention-job.ts';
+import { SagaEventKind } from '../../model/saga-event-kind.enum.ts';
+import { SagaStatus } from '../../model/saga-status.enum.ts';
+import { SagaInstanceBuilder } from '../../__tests__/utils/saga-instance-builder.ts';
+import { SagaModule } from '../saga.module.ts';
 
 /** Randomness with a fixed value that the test can recognize. */
 class FixedRandom extends FixedRandomSource {

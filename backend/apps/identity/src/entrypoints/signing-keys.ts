@@ -1,5 +1,5 @@
 import { AwsClientFactory } from '@platform/adapters-aws';
-import { SigningKeysTask } from '../modules/tokens/index.js';
+import { SigningKeysTask } from '../modules/tokens/index.ts';
 
 /**
  * Fills the empty signing-key secret of identity: a deployment step after the first `service-base` apply and before

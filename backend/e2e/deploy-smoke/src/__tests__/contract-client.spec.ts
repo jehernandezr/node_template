@@ -5,8 +5,8 @@ import {
   ListTasksRoute,
   TaskStatus,
 } from '@contracts/tasks';
-import { ContractClient } from '../contract-client.js';
-import { LocalApi } from './utils/index.js';
+import { ContractClient } from '../contract-client.ts';
+import { LocalApi } from './utils/index.ts';
 
 describe('ContractClient', () => {
   const TASK_ID = '018f0000-0000-7000-8000-000000000001';

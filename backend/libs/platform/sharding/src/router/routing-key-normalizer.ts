@@ -1,8 +1,8 @@
 import { TenantId } from '@platform/kernel';
-import { ShardingError } from '../errors/sharding-error.js';
-import { ShardingErrorCode } from '../errors/sharding-error-code.enum.js';
-import { ShardingGuard } from '../errors/sharding-guard.js';
-import type { ShardKey } from '../model/shard-key.enum.js';
+import { ShardingError } from '../errors/sharding-error.ts';
+import { ShardingErrorCode } from '../errors/sharding-error-code.enum.ts';
+import { ShardingGuard } from '../errors/sharding-guard.ts';
+import type { ShardKey } from '../model/shard-key.enum.ts';
 
 /** Validates and lowercases tenant ids and routing keys. */
 export class RoutingKeyNormalizer {

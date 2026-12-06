@@ -1,4 +1,4 @@
-import { DeviceRoute } from '../device-route.js';
+import { DeviceRoute } from '../device-route.ts';
 
 const USER = '01941f29-7c00-7000-8000-000000000001';
 const TENANT = '01941f29-7c00-7000-8000-000000000002';

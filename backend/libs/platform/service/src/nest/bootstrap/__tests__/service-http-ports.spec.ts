@@ -1,4 +1,4 @@
-import { ServiceHttpPorts } from '../service-http-ports.js';
+import { ServiceHttpPorts } from '../service-http-ports.ts';
 
 describe('ServiceHttpPorts', () => {
   it('listens on port 3000 without a Lattice port by default', () => {

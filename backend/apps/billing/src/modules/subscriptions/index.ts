@@ -1,7 +1,7 @@
-export { SubscriptionsFacade } from './application/subscriptions.facade.js';
+export { SubscriptionsFacade } from './application/subscriptions.facade.ts';
 export type {
   ClosedSubscriptionPeriod,
   CurrentSubscription,
-} from './application/current-subscription.js';
-export { BillingPeriod } from './domain/billing-period.js';
-export type { Entitlements } from './domain/entitlements.js';
+} from './application/current-subscription.ts';
+export { BillingPeriod } from './domain/billing-period.ts';
+export type { Entitlements } from './domain/entitlements.ts';

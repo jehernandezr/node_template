@@ -1,15 +1,15 @@
 import { SystemClock } from '@platform/kernel';
 import { FixedClock } from '@platform/kernel/test-utils';
 import { InvalidArgumentError } from '@platform/primitives';
-import { DegradingRateLimiter } from '../degrading-rate-limiter.js';
-import { InMemoryRateLimiter } from '../in-memory-rate-limiter.js';
-import { NoopRateLimitDegradationReporter } from '../noop-rate-limit-degradation-reporter.js';
-import { RateLimitOperation } from '../rate-limit-operation.enum.js';
-import type { RateLimitRule } from '../rate-limit-rule.js';
+import { DegradingRateLimiter } from '../degrading-rate-limiter.ts';
+import { InMemoryRateLimiter } from '../in-memory-rate-limiter.ts';
+import { NoopRateLimitDegradationReporter } from '../noop-rate-limit-degradation-reporter.ts';
+import { RateLimitOperation } from '../rate-limit-operation.enum.ts';
+import type { RateLimitRule } from '../rate-limit-rule.ts';
 import {
   FakeRateLimiter,
   RecordingDegradationReporter,
-} from './utils/index.js';
+} from './utils/index.ts';
 
 const RULE: RateLimitRule = { name: 'degrade', limit: 4, windowMs: 1000 };
 const START = new Date('2025-01-01T00:00:00.000Z');

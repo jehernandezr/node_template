@@ -7,7 +7,7 @@ import {
 import { PersistenceErrorCode } from '@platform/persistence';
 import { ShardedTestDatabase } from '@platform/persistence/test-utils';
 import { SagaInstanceBuilder } from '@platform/saga/test-utils';
-import { ShardedSagaScopes } from '../sharded-saga-scopes.js';
+import { ShardedSagaScopes } from '../sharded-saga-scopes.ts';
 
 /** Saga scopes over their own request context, which the test reads. */
 class ScopesHarness {

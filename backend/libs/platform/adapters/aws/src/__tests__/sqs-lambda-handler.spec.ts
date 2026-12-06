@@ -11,24 +11,24 @@ import {
   PermanentMessageError,
 } from '@platform/messaging';
 import { InMemoryProcessedMessageStore } from '@platform/messaging/test-utils';
-import { AwsErrorTranslator } from '../aws-error-translator.js';
-import { AwsMessagingNames } from '../aws-messaging-names.js';
-import { DeadLetterAttribute } from '../dead-letter-attribute.enum.js';
-import { SqsDeadLetterRedriver } from '../sqs-dead-letter-redriver.js';
-import { SqsDeliveryProcessor } from '../sqs-delivery-processor.js';
-import { SqsVisibilityExtender } from '../sqs-visibility-extender.js';
-import { SqsLambdaHandler } from '../sqs-lambda-handler.js';
-import type { SqsLambdaRecord } from '../sqs-lambda-event.js';
-import { AWS_TEST_SETTINGS } from './utils/aws-test-settings.js';
-import { EnvelopeBody } from './utils/envelope-body.js';
-import { FakeSqsClient } from './utils/fake-sqs-client.js';
-import { RecordingLogger } from './utils/recording-logger.js';
+import { AwsErrorTranslator } from '../aws-error-translator.ts';
+import { AwsMessagingNames } from '../aws-messaging-names.ts';
+import { DeadLetterAttribute } from '../dead-letter-attribute.enum.ts';
+import { SqsDeadLetterRedriver } from '../sqs-dead-letter-redriver.ts';
+import { SqsDeliveryProcessor } from '../sqs-delivery-processor.ts';
+import { SqsVisibilityExtender } from '../sqs-visibility-extender.ts';
+import { SqsLambdaHandler } from '../sqs-lambda-handler.ts';
+import type { SqsLambdaRecord } from '../sqs-lambda-event.ts';
+import { AWS_TEST_SETTINGS } from './utils/aws-test-settings.ts';
+import { EnvelopeBody } from './utils/envelope-body.ts';
+import { FakeSqsClient } from './utils/fake-sqs-client.ts';
+import { RecordingLogger } from './utils/recording-logger.ts';
 import {
   GenerateReport,
   LedgerPosted,
   TaskClosed,
-} from './utils/test-contracts.js';
-import { TestTopology } from './utils/test-topology.js';
+} from './utils/test-contracts.ts';
+import { TestTopology } from './utils/test-topology.ts';
 
 const transient = () =>
   Object.assign(new Error('database down'), { retryable: true });

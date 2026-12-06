@@ -7,23 +7,23 @@ import { FixedClock, FixedRandomSource } from '@platform/kernel/test-utils';
 import { BackoffStrategy, RetryPolicy } from '@platform/primitives';
 import { defineEvent } from '@contracts/platform';
 import { z } from 'zod';
-import { QueueDef } from '../../topology/queue-def.js';
-import { Route } from '../../topology/route.js';
-import { TopicDef } from '../../topology/topic-def.js';
-import { Topology } from '../../topology/topology.js';
-import type { OutboxLease } from '../outbox.js';
-import { OutboxStatus } from '../outbox.js';
+import { QueueDef } from '../../topology/queue-def.ts';
+import { Route } from '../../topology/route.ts';
+import { TopicDef } from '../../topology/topic-def.ts';
+import { Topology } from '../../topology/topology.ts';
+import type { OutboxLease } from '../outbox.ts';
+import { OutboxStatus } from '../outbox.ts';
 import {
   EnvelopeBuilder,
   InMemoryOutboxStore,
   RecordingEnvelopePublisher,
-} from '../../__tests__/utils/index.js';
+} from '../../__tests__/utils/index.ts';
 import { CircuitOpenError } from '@platform/resilience';
-import { OutboxRelay, type OutboxRelayOptions } from '../outbox-relay.js';
-import { EnvelopeLimits } from '../../envelope/envelope-limits.js';
-import type { MessageEnvelope } from '../../envelope/message-envelope.js';
-import { MessagingErrorCode } from '../../errors/messaging-error-code.enum.js';
-import type { OutboundTarget, PublishOutboxOptions } from '../outbox.js';
+import { OutboxRelay, type OutboxRelayOptions } from '../outbox-relay.ts';
+import { EnvelopeLimits } from '../../envelope/envelope-limits.ts';
+import type { MessageEnvelope } from '../../envelope/message-envelope.ts';
+import { MessagingErrorCode } from '../../errors/messaging-error-code.enum.ts';
+import type { OutboundTarget, PublishOutboxOptions } from '../outbox.ts';
 
 const events = new TopicDef('tasks-events');
 

@@ -7,9 +7,9 @@ import {
   type ConfigEnv,
 } from '@platform/config';
 import { ConfigModule } from '@platform/config/nest';
-import { IdentityTestEnvironment } from './utils/index.js';
-import { identityConfigSchema } from '../identity.config.js';
-import { IdentityMailerKind } from '../shared/enums/identity-mailer-kind.enum.js';
+import { IdentityTestEnvironment } from './utils/index.ts';
+import { identityConfigSchema } from '../identity.config.ts';
+import { IdentityMailerKind } from '../shared/enums/identity-mailer-kind.enum.ts';
 
 const parseIssues = (env: ConfigEnv): string[] => {
   const result = identityConfigSchema.safeParse(env);

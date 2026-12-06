@@ -1,5 +1,5 @@
 import { createHash, createHmac } from 'node:crypto';
-import type { AwsCredentials } from '../../aws-credentials.js';
+import type { AwsCredentials } from '../../aws-credentials.ts';
 
 /**
  * Recomputes the SigV4 signature of a presigned token from the signature process of the AWS documentation, written

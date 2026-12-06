@@ -1,4 +1,4 @@
-import type { MessageEnvelope } from '../envelope/message-envelope.js';
+import type { MessageEnvelope } from '../envelope/message-envelope.ts';
 
 /**
  * Decides whether the envelope tenant is legitimate for this consumer, for example

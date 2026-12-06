@@ -1,5 +1,5 @@
-import { DomainError } from '../domain-error.js';
-import { ErrorDescriptor } from '../error-descriptor.js';
+import { DomainError } from '../domain-error.ts';
+import { ErrorDescriptor } from '../error-descriptor.ts';
 
 class SampleError extends DomainError {
   override readonly code = 'PLATFORM.TEST.SAMPLE';

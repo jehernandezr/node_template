@@ -13,15 +13,15 @@ import {
   TenantDirectoryModule,
   TenantMoveModule,
 } from '@platform/tenant-move/nest';
-import { NOTIFICATIONS_ERROR_CATALOGS } from './shared/constants/notifications-error-catalogs.constants.js';
-import { DispatchModule } from './modules/dispatch/dispatch.module.js';
-import { EmailModule } from './modules/email/email.module.js';
-import { InboxModule } from './modules/inbox/inbox.module.js';
-import { PreferencesModule } from './modules/preferences/preferences.module.js';
-import { PrivacyModule } from './modules/privacy/privacy.module.js';
-import { PushModule } from './modules/push/push.module.js';
-import { NotificationsRealtimeModule } from './modules/realtime/notifications-realtime.module.js';
-import { TriggersModule } from './modules/triggers/triggers.module.js';
+import { NOTIFICATIONS_ERROR_CATALOGS } from './shared/constants/notifications-error-catalogs.constants.ts';
+import { DispatchModule } from './modules/dispatch/dispatch.module.ts';
+import { EmailModule } from './modules/email/email.module.ts';
+import { InboxModule } from './modules/inbox/inbox.module.ts';
+import { PreferencesModule } from './modules/preferences/preferences.module.ts';
+import { PrivacyModule } from './modules/privacy/privacy.module.ts';
+import { PushModule } from './modules/push/push.module.ts';
+import { NotificationsRealtimeModule } from './modules/realtime/notifications-realtime.module.ts';
+import { TriggersModule } from './modules/triggers/triggers.module.ts';
 // generated:modules:imports
 
 /** Root module of notifications: dispatch, email, push, inbox, preferences, real-time fan-out and the event triggers. */

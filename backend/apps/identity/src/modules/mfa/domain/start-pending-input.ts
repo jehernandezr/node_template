@@ -1,7 +1,7 @@
 import type { AuthMethodReference } from '@contracts/identity';
-import type { PendingPurpose } from '../../../shared/enums/pending-purpose.enum.js';
-import type { ClientInfo } from '../../../shared/types/client-info.type.js';
-import type { UserRef } from '../../../shared/types/user-ref.type.js';
+import type { PendingPurpose } from '../../../shared/enums/pending-purpose.enum.ts';
+import type { ClientInfo } from '../../../shared/types/client-info.type.ts';
+import type { UserRef } from '../../../shared/types/user-ref.type.ts';
 
 /** Data with which `MfaFacade.startPending` opens a pending authentication. */
 export interface StartPendingInput {

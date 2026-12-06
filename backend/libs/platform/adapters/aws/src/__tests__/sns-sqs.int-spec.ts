@@ -24,27 +24,27 @@ import {
   type StartedTestContainer,
   Wait,
 } from 'testcontainers';
-import { AwsErrorTranslator } from '../aws-error-translator.js';
-import { AwsMessagingNames } from '../aws-messaging-names.js';
-import { DeadLetterAttribute } from '../dead-letter-attribute.enum.js';
-import { SnsSqsEnvelopePublisher } from '../sns-sqs-envelope-publisher.js';
-import { SnsSqsMessageBus } from '../sns-sqs-message-bus.js';
-import { SqsConsumerConfig } from '../sqs-consumer-config.js';
-import { SqsDeadLetterRedriver } from '../sqs-dead-letter-redriver.js';
-import { SqsDeliveryProcessor } from '../sqs-delivery-processor.js';
-import { SqsVisibilityExtender } from '../sqs-visibility-extender.js';
-import { SqsPoller } from '../sqs-poller.js';
-import { LocalStackProvisioner } from './utils/localstack-provisioner.js';
-import { PollUntil } from './utils/poll-until.js';
-import { RecordingLogger } from './utils/recording-logger.js';
+import { AwsErrorTranslator } from '../aws-error-translator.ts';
+import { AwsMessagingNames } from '../aws-messaging-names.ts';
+import { DeadLetterAttribute } from '../dead-letter-attribute.enum.ts';
+import { SnsSqsEnvelopePublisher } from '../sns-sqs-envelope-publisher.ts';
+import { SnsSqsMessageBus } from '../sns-sqs-message-bus.ts';
+import { SqsConsumerConfig } from '../sqs-consumer-config.ts';
+import { SqsDeadLetterRedriver } from '../sqs-dead-letter-redriver.ts';
+import { SqsDeliveryProcessor } from '../sqs-delivery-processor.ts';
+import { SqsVisibilityExtender } from '../sqs-visibility-extender.ts';
+import { SqsPoller } from '../sqs-poller.ts';
+import { LocalStackProvisioner } from './utils/localstack-provisioner.ts';
+import { PollUntil } from './utils/poll-until.ts';
+import { RecordingLogger } from './utils/recording-logger.ts';
 import {
   GenerateReport,
   LedgerPosted,
   RenderReport,
   TaskClosed,
   TaskReopened,
-} from './utils/test-contracts.js';
-import { TestTopology } from './utils/test-topology.js';
+} from './utils/test-contracts.ts';
+import { TestTopology } from './utils/test-topology.ts';
 
 jest.setTimeout(180_000);
 

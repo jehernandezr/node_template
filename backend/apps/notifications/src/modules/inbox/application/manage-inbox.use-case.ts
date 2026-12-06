@@ -6,13 +6,13 @@ import type {
 import type { PageQuery, UserRef } from '@contracts/platform';
 import { IdCursor } from '@platform/criteria';
 import { Clock } from '@platform/kernel';
-import { NotificationsDefaults } from '../../../shared/constants/notifications-defaults.constants.js';
-import { RealtimeFacade } from '../../realtime/index.js';
-import { InboxRepository } from '../ports/inbox.repository.js';
-import { NotificationNotFoundError } from '../domain/notification-not-found.error.js';
-import type { NotificationState } from '../domain/notification.js';
-import { NotificationViews } from '../domain/notification-views.js';
-import { InboxFacade } from './inbox.facade.js';
+import { NotificationsDefaults } from '../../../shared/constants/notifications-defaults.constants.ts';
+import { RealtimeFacade } from '../../realtime/index.ts';
+import { InboxRepository } from '../ports/inbox.repository.ts';
+import { NotificationNotFoundError } from '../domain/notification-not-found.error.ts';
+import type { NotificationState } from '../domain/notification.ts';
+import { NotificationViews } from '../domain/notification-views.ts';
+import { InboxFacade } from './inbox.facade.ts';
 
 /**
  * The user's inbox in their shard. Every read that changes the unread count publishes it over real time

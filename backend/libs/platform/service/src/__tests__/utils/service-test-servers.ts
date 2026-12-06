@@ -1,10 +1,10 @@
 import type { ConfigEnv } from '@platform/config';
 import type { MigrationClass } from '@platform/persistence';
 import { ValkeyTestServer } from '@platform/adapters-valkey/test-utils';
-import type { PostgresConnection } from './postgres-connection.js';
-import type { ProbeDatabase } from './probe-database.js';
-import { ProvisionedService } from './provisioned-service.js';
-import { ServicePostgresServer } from './service-postgres-server.js';
+import type { PostgresConnection } from './postgres-connection.ts';
+import type { ProbeDatabase } from './probe-database.ts';
+import { ProvisionedService } from './provisioned-service.ts';
+import { ServicePostgresServer } from './service-postgres-server.ts';
 
 /** The shared PostgreSQL and Valkey for a service's integration tests, with its databases and its own role. */
 export class ServiceTestServers {

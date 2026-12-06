@@ -1,7 +1,7 @@
 import type { Permission } from '@contracts/identity';
-import type { Group } from './group.js';
-import type { Membership } from './membership.js';
-import type { Role } from './role.js';
+import type { Group } from './group.ts';
+import type { Membership } from './membership.ts';
+import type { Role } from './role.ts';
 
 /** Effective permissions and roles of a member. */
 export interface EffectiveAccess {

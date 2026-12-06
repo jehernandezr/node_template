@@ -1,5 +1,5 @@
-import { PrimitivesErrorCode } from '../primitives-error-code.enum.js';
-import { PrimitivesGuard } from '../primitives-guard.js';
+import { PrimitivesErrorCode } from '../primitives-error-code.enum.ts';
+import { PrimitivesGuard } from '../primitives-guard.ts';
 
 describe('PrimitivesGuard', () => {
   it('returns the validated value', () => {

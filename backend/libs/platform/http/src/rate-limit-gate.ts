@@ -1,9 +1,9 @@
 import { ActorGuards, type Actor } from '@platform/auth';
 import { RateLimiter } from '@platform/rate-limit';
-import type { ClientInfo } from './client-info.js';
-import { HttpProblemError } from './http-problem.error.js';
-import { RateLimitTier } from './rate-limit-tier.enum.js';
-import type { RateLimitTierRules } from './rate-limit-tier-rules.js';
+import type { ClientInfo } from './client-info.ts';
+import { HttpProblemError } from './http-problem.error.ts';
+import { RateLimitTier } from './rate-limit-tier.enum.ts';
+import type { RateLimitTierRules } from './rate-limit-tier-rules.ts';
 
 /** Counts each request against the limit of its tier. */
 export class RateLimitGate {

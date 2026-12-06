@@ -1,5 +1,5 @@
-import type { MessageEnvelope } from '../envelope/message-envelope.js';
-import type { TargetKind } from '../topology/target-kind.enum.js';
+import type { MessageEnvelope } from '../envelope/message-envelope.ts';
+import type { TargetKind } from '../topology/target-kind.enum.ts';
 
 /** Delivery status of an outbox record. */
 export enum OutboxStatus {

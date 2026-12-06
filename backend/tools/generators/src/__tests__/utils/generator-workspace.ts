@@ -1,16 +1,16 @@
 import { join } from 'node:path';
-import { GeneratedFileWriter } from '../../generated-file-writer.js';
-import { GeneratorSmoke } from '../../generator-smoke.js';
-import { ModuleGenerator } from '../../module-generator.js';
-import { NodeFileSystem } from '../../node-file-system.js';
-import { ServiceGenerator } from '../../service-generator.js';
-import { SkeletonVerifier } from '../../skeleton-verifier.js';
-import { TemplateRenderer } from '../../template-renderer.js';
-import { TemplateSource } from '../../template-source.js';
-import { InMemoryFileSystem } from './in-memory-file-system.js';
-import { InMemoryWorkspaceCopier } from './in-memory-workspace-copier.js';
-import { RecordingCommandRunner } from './recording-command-runner.js';
-import { UnchangedFormatter } from './unchanged-formatter.js';
+import { GeneratedFileWriter } from '../../generated-file-writer.ts';
+import { GeneratorSmoke } from '../../generator-smoke.ts';
+import { ModuleGenerator } from '../../module-generator.ts';
+import { NodeFileSystem } from '../../node-file-system.ts';
+import { ServiceGenerator } from '../../service-generator.ts';
+import { SkeletonVerifier } from '../../skeleton-verifier.ts';
+import { TemplateRenderer } from '../../template-renderer.ts';
+import { TemplateSource } from '../../template-source.ts';
+import { InMemoryFileSystem } from './in-memory-file-system.ts';
+import { InMemoryWorkspaceCopier } from './in-memory-workspace-copier.ts';
+import { RecordingCommandRunner } from './recording-command-runner.ts';
+import { UnchangedFormatter } from './unchanged-formatter.ts';
 
 /**
  * The generators with the real repository templates and an in-memory `backend/`, where they write. This way the

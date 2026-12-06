@@ -1,8 +1,8 @@
-import type { AsyncBloomFilter } from './async-bloom-filter.js';
-import type { ResolvedBloomFilterDefinition } from './bloom-filter-definition.js';
-import type { BloomFilterFactory } from './bloom-filter-factory.js';
-import { BloomSizing } from './bloom-sizing.js';
-import { PartitionedBloomFilter } from './partitioned-bloom-filter.js';
+import type { AsyncBloomFilter } from './async-bloom-filter.ts';
+import type { ResolvedBloomFilterDefinition } from './bloom-filter-definition.ts';
+import type { BloomFilterFactory } from './bloom-filter-factory.ts';
+import { BloomSizing } from './bloom-sizing.ts';
+import { PartitionedBloomFilter } from './partitioned-bloom-filter.ts';
 
 /**
  * Builds the filter for a definition: a single one when it fits in `maxBitsPerPartition`, or a

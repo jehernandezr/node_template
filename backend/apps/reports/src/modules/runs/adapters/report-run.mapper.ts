@@ -4,8 +4,8 @@ import type {
   ReportRunStatus,
   ReportType,
 } from '@contracts/reports';
-import { ReportRun } from '../domain/report-run.js';
-import { ReportRunEntity } from './entities/report-run.entity.js';
+import { ReportRun } from '../domain/report-run.ts';
+import { ReportRunEntity } from './entities/report-run.entity.ts';
 
 /**
  * `report_runs` row and `ReportRun` aggregate, in both directions, without the `result` column, which belongs to

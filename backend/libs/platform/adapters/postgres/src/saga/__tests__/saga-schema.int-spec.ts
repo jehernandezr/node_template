@@ -4,8 +4,8 @@ import { DataSource } from 'typeorm';
 import {
   platformSagaShardEntities,
   platformSagaShardMigrations,
-} from '../platform-saga-shard-entities.js';
-import { SagaTestDatabase } from './utils/saga-test-database.js';
+} from '../platform-saga-shard-entities.ts';
+import { SagaTestDatabase } from './utils/saga-test-database.ts';
 
 jest.setTimeout(180_000);
 

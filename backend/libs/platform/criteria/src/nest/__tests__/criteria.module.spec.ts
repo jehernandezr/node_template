@@ -1,7 +1,7 @@
 import { Test } from '@nestjs/testing';
-import { CursorCodec } from '../../cursor-codec.js';
-import { IdCursor } from '../../id-cursor.js';
-import { CriteriaModule } from '../criteria.module.js';
+import { CursorCodec } from '../../cursor-codec.ts';
+import { IdCursor } from '../../id-cursor.ts';
+import { CriteriaModule } from '../criteria.module.ts';
 
 describe('CriteriaModule', () => {
   it('provides one codec and an IdCursor that reads what it writes', async () => {

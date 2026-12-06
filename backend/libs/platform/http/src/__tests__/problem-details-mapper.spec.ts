@@ -6,9 +6,9 @@ import {
   ErrorSpecs,
 } from '@contracts/platform';
 import { PlatformError } from '@platform/kernel';
-import { ErrorCatalogRegistry } from '../error-catalog-registry.js';
-import { HttpProblemError } from '../http-problem.error.js';
-import { ProblemDetailsMapper } from '../problem-details-mapper.js';
+import { ErrorCatalogRegistry } from '../error-catalog-registry.ts';
+import { HttpProblemError } from '../http-problem.error.ts';
+import { ProblemDetailsMapper } from '../problem-details-mapper.ts';
 
 enum InternalCode {
   Hidden = 'DEMO.SECRET.HIDDEN',

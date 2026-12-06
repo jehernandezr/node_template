@@ -1,7 +1,7 @@
 import { SystemClock } from '@platform/kernel';
 import { FixedClock } from '@platform/kernel/test-utils';
-import { runCachePortContract } from './utils/index.js';
-import { InMemoryCache } from '../in-memory-cache.js';
+import { runCachePortContract } from './utils/index.ts';
+import { InMemoryCache } from '../in-memory-cache.ts';
 
 runCachePortContract('InMemoryCache', (clock) => ({
   cache: new InMemoryCache({ clock }),

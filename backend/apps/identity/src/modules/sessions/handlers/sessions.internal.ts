@@ -8,9 +8,9 @@ import {
   type RevokedSessions,
   type RevokeUserSessionsInput,
 } from '@contracts/identity';
-import { IdentityError } from '../../../shared/errors/identity.error.js';
-import { UsersFacade } from '../../users/index.js';
-import { RevokeSessionsUseCase } from '../application/revoke-sessions.use-case.js';
+import { IdentityError } from '../../../shared/errors/identity.error.ts';
+import { UsersFacade } from '../../users/index.ts';
+import { RevokeSessionsUseCase } from '../application/revoke-sessions.use-case.ts';
 
 /** Internal call other services call to revoke every session of a user. */
 @Injectable()

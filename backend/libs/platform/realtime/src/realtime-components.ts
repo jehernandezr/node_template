@@ -1,13 +1,13 @@
 import { AccessTokenVerifier } from '@platform/auth';
-import { BearerStreamAuthenticator } from './auth/bearer-stream-authenticator.js';
-import type { StreamAuthenticator } from './auth/stream-authenticator.js';
-import { RealtimeAuthKind } from './realtime-auth-kind.enum.js';
-import type { RealtimeSettings } from './realtime.config.js';
-import type { RealtimeTransport } from './realtime-transport.js';
-import { RealtimeTransportKind } from './realtime-transport-kind.enum.js';
-import type { RealtimeConnections } from './session/realtime-connections.js';
-import { SocketIoTransport } from './socket-io/socket-io-transport.js';
-import { SseTransport } from './sse/sse-transport.js';
+import { BearerStreamAuthenticator } from './auth/bearer-stream-authenticator.ts';
+import type { StreamAuthenticator } from './auth/stream-authenticator.ts';
+import { RealtimeAuthKind } from './realtime-auth-kind.enum.ts';
+import type { RealtimeSettings } from './realtime.config.ts';
+import type { RealtimeTransport } from './realtime-transport.ts';
+import { RealtimeTransportKind } from './realtime-transport-kind.enum.ts';
+import type { RealtimeConnections } from './session/realtime-connections.ts';
+import { SocketIoTransport } from './socket-io/socket-io-transport.ts';
+import { SseTransport } from './sse/sse-transport.ts';
 
 /** Where each transport serves. */
 export interface RealtimeEndpoints {

@@ -2,15 +2,15 @@ import 'reflect-metadata';
 import { Test } from '@nestjs/testing';
 import { Clock } from '@platform/kernel';
 import { CallOutcome } from '@platform/primitives';
-import { InternalApiErrorCode } from '../../errors/internal-api-error-code.enum.js';
-import { InMemoryProcessedCallStore } from '../../__tests__/utils/index.js';
-import { InternalRouter } from '../../server/internal-router.js';
-import { InternalApiModule } from '../internal-api.module.js';
-import { InternalTransportKind } from '../internal-transport-kind.enum.js';
-import { DecoratedHandlers } from './utils/decorated-handlers.js';
-import { DuplicateHandlers } from './utils/duplicate-handlers.js';
-import { ExplorerCalls } from './utils/explorer-calls.js';
-import { InternalApiPlatformTestingModule } from './utils/index.js';
+import { InternalApiErrorCode } from '../../errors/internal-api-error-code.enum.ts';
+import { InMemoryProcessedCallStore } from '../../__tests__/utils/index.ts';
+import { InternalRouter } from '../../server/internal-router.ts';
+import { InternalApiModule } from '../internal-api.module.ts';
+import { InternalTransportKind } from '../internal-transport-kind.enum.ts';
+import { DecoratedHandlers } from './utils/decorated-handlers.ts';
+import { DuplicateHandlers } from './utils/duplicate-handlers.ts';
+import { ExplorerCalls } from './utils/explorer-calls.ts';
+import { InternalApiPlatformTestingModule } from './utils/index.ts';
 
 describe('InternalHandlerExplorer', () => {
   it('init, decorated methods, registers them without a manual register', async () => {

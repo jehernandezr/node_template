@@ -1,4 +1,4 @@
-import type { JobLease } from './job-lease.js';
+import type { JobLease } from './job-lease.ts';
 
 /** Mutual exclusion between processes for `exclusive` jobs. */
 export abstract class JobLock {

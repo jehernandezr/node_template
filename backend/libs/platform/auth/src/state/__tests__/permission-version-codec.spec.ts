@@ -1,4 +1,4 @@
-import { PermissionVersionCodec } from '../permission-version-codec.js';
+import { PermissionVersionCodec } from '../permission-version-codec.ts';
 
 describe('PermissionVersionCodec', () => {
   it('formats the tenant and user versions as the pv claim', () => {

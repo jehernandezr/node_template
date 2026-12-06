@@ -1,12 +1,12 @@
 import { Injectable } from '@nestjs/common';
 import { NotificationChannel } from '@contracts/notifications';
 import { Clock } from '@platform/kernel';
-import { NotificationsDefaults } from '../../../shared/constants/notifications-defaults.constants.js';
-import { EmailFacade, NotificationEmailKey } from '../../email/index.js';
-import { PushFacade, PushOutcome } from '../../push/index.js';
-import { DeliveryStatus, type Delivery } from '../domain/delivery.js';
-import { DeliveryRetrySchedule } from '../domain/delivery-retry-schedule.js';
-import type { Recipient } from '../domain/recipient.js';
+import { NotificationsDefaults } from '../../../shared/constants/notifications-defaults.constants.ts';
+import { EmailFacade, NotificationEmailKey } from '../../email/index.ts';
+import { PushFacade, PushOutcome } from '../../push/index.ts';
+import { DeliveryStatus, type Delivery } from '../domain/delivery.ts';
+import { DeliveryRetrySchedule } from '../domain/delivery-retry-schedule.ts';
+import type { Recipient } from '../domain/recipient.ts';
 
 /**
  * Delivers a notification by email or push and returns the delivery with its result. A failure stays in the

@@ -1,5 +1,5 @@
-import type { RateLimitOperation } from './rate-limit-operation.enum.js';
-import type { RateLimitRule } from './rate-limit-rule.js';
+import type { RateLimitOperation } from './rate-limit-operation.enum.ts';
+import type { RateLimitRule } from './rate-limit-rule.ts';
 
 /** Notice that the shared limiter failed and the local one responded. */
 export type RateLimitDegradedListener = (

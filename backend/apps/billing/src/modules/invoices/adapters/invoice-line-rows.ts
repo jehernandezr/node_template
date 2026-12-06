@@ -1,8 +1,8 @@
 import { Money } from '@platform/kernel';
 import { InvoiceLineKind, UsageMetric } from '@contracts/billing';
-import type { InvoiceLineState } from '../domain/invoice.js';
-import { InvoiceLineEntity } from './entities/invoice-line.entity.js';
-import { LegacyInvoiceLineKind } from './legacy-invoice-line-kind.enum.js';
+import type { InvoiceLineState } from '../domain/invoice.ts';
+import { InvoiceLineEntity } from './entities/invoice-line.entity.ts';
+import { LegacyInvoiceLineKind } from './legacy-invoice-line-kind.enum.ts';
 
 /** Columns of an `invoice_lines` row that hold the line itself. */
 export type InvoiceLineColumns = Pick<

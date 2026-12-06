@@ -20,14 +20,14 @@ import { SchedulingMode } from '@platform/scheduling';
 import { MigrationTarget, type ServiceDefinition } from '@platform/service';
 import { ServiceBootstrap, ServiceMigrator } from '@platform/service/nest';
 import type { ProvisionedService } from '@platform/service/test-utils';
-import { BusEnvelopePublisher } from './bus-envelope-publisher.js';
-import { FreePorts } from './free-ports.js';
-import { IdentityHttpEntry } from './identity-http-entry.js';
-import { PlatformBus } from './platform-bus.js';
-import { PlatformEnvironment } from './platform-environment.js';
-import { PlatformNode } from './platform-node.js';
-import { PlatformServers } from './platform-servers.js';
-import { PlatformService } from './platform-service.enum.js';
+import { BusEnvelopePublisher } from './bus-envelope-publisher.ts';
+import { FreePorts } from './free-ports.ts';
+import { IdentityHttpEntry } from './identity-http-entry.ts';
+import { PlatformBus } from './platform-bus.ts';
+import { PlatformEnvironment } from './platform-environment.ts';
+import { PlatformNode } from './platform-node.ts';
+import { PlatformServers } from './platform-servers.ts';
+import { PlatformService } from './platform-service.enum.ts';
 
 /**
  * The five services in one process, over a real PostgreSQL and Valkey, joined by an in-memory bus instead of

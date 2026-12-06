@@ -1,10 +1,10 @@
 import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { Deadline, StaleClaimError } from '@platform/primitives';
 import { ClaimState } from '@platform/kernel';
-import { ProcessedMessageKey } from '../dispatch/processed-message-key.js';
-import { AcquiredClaim } from './utils/acquired-claim.js';
-import { InMemoryProcessedMessageStore } from './utils/in-memory-processed-message-store.js';
-import { runProcessedMessageStoreContract } from './utils/run-processed-message-store-contract.js';
+import { ProcessedMessageKey } from '../dispatch/processed-message-key.ts';
+import { AcquiredClaim } from './utils/acquired-claim.ts';
+import { InMemoryProcessedMessageStore } from './utils/in-memory-processed-message-store.ts';
+import { runProcessedMessageStoreContract } from './utils/run-processed-message-store-contract.ts';
 
 describe('InMemoryProcessedMessageStore', () => {
   function setup() {

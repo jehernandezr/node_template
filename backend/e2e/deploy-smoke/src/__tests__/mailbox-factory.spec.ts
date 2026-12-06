@@ -1,9 +1,9 @@
-import { MailboxFactory } from '../mailbox-factory.js';
-import { MailboxKind } from '../mailbox-kind.enum.js';
-import { MailpitMailbox } from '../mailpit-mailbox.js';
-import { MotoSesMailbox } from '../moto-ses-mailbox.js';
-import { SesInboxMailbox } from '../ses-inbox-mailbox.js';
-import { SmokeSettings } from '../smoke-settings.js';
+import { MailboxFactory } from '../mailbox-factory.ts';
+import { MailboxKind } from '../mailbox-kind.enum.ts';
+import { MailpitMailbox } from '../mailpit-mailbox.ts';
+import { MotoSesMailbox } from '../moto-ses-mailbox.ts';
+import { SesInboxMailbox } from '../ses-inbox-mailbox.ts';
+import { SmokeSettings } from '../smoke-settings.ts';
 
 describe('MailboxFactory', () => {
   const base = {

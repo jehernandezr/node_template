@@ -1,4 +1,4 @@
-import type { MessageEnvelope } from '../envelope/message-envelope.js';
+import type { MessageEnvelope } from '../envelope/message-envelope.ts';
 
 /**
  * Opens the context in which a delivery runs: the idempotency claim, the handler and the `complete`. A

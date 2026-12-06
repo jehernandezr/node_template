@@ -1,6 +1,6 @@
 import { FailureKind } from '@platform/kernel';
-import { PersistenceError } from '../persistence-error.js';
-import { PersistenceErrorCode } from '../persistence-error-code.enum.js';
+import { PersistenceError } from '../persistence-error.ts';
+import { PersistenceErrorCode } from '../persistence-error-code.enum.ts';
 
 describe('PersistenceError', () => {
   it('fixes the failure kind by code', () => {

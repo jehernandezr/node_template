@@ -1,7 +1,7 @@
 import { ConsistentHashStrategy } from '@platform/sharding';
 import { InMemoryMetrics } from '@platform/observability/test-utils';
 import type { SharedPostgres } from '@platform/kernel/test-utils';
-import { PersistenceErrorCode } from '../../errors/persistence-error-code.enum.js';
+import { PersistenceErrorCode } from '../../errors/persistence-error-code.enum.ts';
 import { DeployEnvironment, Secret } from '@platform/config';
 import { SystemClock } from '@platform/kernel';
 import {
@@ -19,34 +19,34 @@ import {
   InMemoryDirectoryStore,
   PlacementBuilder,
 } from '@platform/sharding/test-utils';
-import { AcrossShards } from '../../across-shards.js';
-import { CatalogDataSource } from '../../catalog-data-source.js';
-import type { DatabaseSettings } from '../../config/database.config.js';
-import { RequestPersistenceContextProvider } from '../../context/request-persistence-context-provider.js';
-import { PersistenceError } from '../../errors/persistence-error.js';
-import { EntityManagerProvider } from '../../entity-manager-provider.js';
-import { EntityRegistry } from '../../entity-registry.js';
-import { ManagerIntent } from '../../model/manager-intent.enum.js';
-import { ShardTargets } from '../../shard-targets.js';
-import { DatabaseAuth } from '../../model/database-auth.enum.js';
-import type { DatabaseSetDefinition } from '../../model/database-set-definition.js';
-import type { InstanceEndpoints } from '../../model/instance-endpoints.js';
-import { OptimisticWriter } from '../../optimistic-writer.js';
-import { PasswordDatabaseTokenProvider } from '../../password-database-token-provider.js';
-import type { PersistenceFeature } from '../../persistence-feature.js';
-import { PostgresDataSourceFactory } from '../../postgres-data-source-factory.js';
-import { InstanceEndpointResolver } from '../../ports/instance-endpoint-resolver.js';
-import { RepositoryKit } from '../../repository-kit.js';
-import { ReplicaRunners } from '../../replica-runners.js';
-import { ShardDataSources } from '../../shard-data-sources.js';
-import { ShardResolver } from '../../shard-resolver.js';
-import { ShardedMigrationRunner } from '../../sharded-migration-runner.js';
-import type { TenantWriteFence } from '../../tenant-write-fence.js';
-import { TypeOrmTransactionManager } from '../../typeorm-transaction-manager.js';
+import { AcrossShards } from '../../across-shards.ts';
+import { CatalogDataSource } from '../../catalog-data-source.ts';
+import type { DatabaseSettings } from '../../config/database.config.ts';
+import { RequestPersistenceContextProvider } from '../../context/request-persistence-context-provider.ts';
+import { PersistenceError } from '../../errors/persistence-error.ts';
+import { EntityManagerProvider } from '../../entity-manager-provider.ts';
+import { EntityRegistry } from '../../entity-registry.ts';
+import { ManagerIntent } from '../../model/manager-intent.enum.ts';
+import { ShardTargets } from '../../shard-targets.ts';
+import { DatabaseAuth } from '../../model/database-auth.enum.ts';
+import type { DatabaseSetDefinition } from '../../model/database-set-definition.ts';
+import type { InstanceEndpoints } from '../../model/instance-endpoints.ts';
+import { OptimisticWriter } from '../../optimistic-writer.ts';
+import { PasswordDatabaseTokenProvider } from '../../password-database-token-provider.ts';
+import type { PersistenceFeature } from '../../persistence-feature.ts';
+import { PostgresDataSourceFactory } from '../../postgres-data-source-factory.ts';
+import { InstanceEndpointResolver } from '../../ports/instance-endpoint-resolver.ts';
+import { RepositoryKit } from '../../repository-kit.ts';
+import { ReplicaRunners } from '../../replica-runners.ts';
+import { ShardDataSources } from '../../shard-data-sources.ts';
+import { ShardResolver } from '../../shard-resolver.ts';
+import { ShardedMigrationRunner } from '../../sharded-migration-runner.ts';
+import type { TenantWriteFence } from '../../tenant-write-fence.ts';
+import { TypeOrmTransactionManager } from '../../typeorm-transaction-manager.ts';
 import type { EntityManager } from 'typeorm';
-import { StaticShardLister } from './static-shard-lister.js';
-import { RecordingLogger } from './recording-logger.js';
-import { TestDatabaseServer } from './test-database-server.js';
+import { StaticShardLister } from './static-shard-lister.ts';
+import { RecordingLogger } from './recording-logger.ts';
+import { TestDatabaseServer } from './test-database-server.ts';
 
 /** Options of {@link ShardedTestDatabase}. */
 export interface ShardedTestDatabaseOptions {

@@ -1,8 +1,8 @@
 import { randomBytes } from 'node:crypto';
 import { DeployEnvironment, type ConfigEnv } from '@platform/config';
-import { EmailSenderKind } from '../shared/enums/email-sender-kind.enum.js';
-import { PushSenderKind } from '../shared/enums/push-sender-kind.enum.js';
-import { notificationsConfigSchema } from '../notifications.config.js';
+import { EmailSenderKind } from '../shared/enums/email-sender-kind.enum.ts';
+import { PushSenderKind } from '../shared/enums/push-sender-kind.enum.ts';
+import { notificationsConfigSchema } from '../notifications.config.ts';
 
 const environment = (values: ConfigEnv): ConfigEnv => ({
   SERVICE_NAME: 'notifications',

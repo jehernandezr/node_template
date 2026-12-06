@@ -1,4 +1,4 @@
-import { AlarmMetricsPort } from './alarm-metrics.port.js';
+import { AlarmMetricsPort } from './alarm-metrics.port.ts';
 
 /** Alarm counters that go nowhere: the default outside AWS, where no CloudWatch alarm reads them. */
 export class NoopAlarmMetrics extends AlarmMetricsPort {

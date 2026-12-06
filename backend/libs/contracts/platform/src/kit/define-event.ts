@@ -1,10 +1,10 @@
 import type { z } from 'zod';
-import { MessageKind } from '../enums/message-kind.enum.js';
+import { MessageKind } from '../enums/message-kind.enum.ts';
 import {
   defineMessage,
   type MessageDefinition,
   type MessageSpec,
-} from './message-definition.js';
+} from './message-definition.ts';
 
 /** Event published by a service (CloudEvents): a fact that already happened. */
 export type EventDefinition<P extends z.ZodType = z.ZodType> =

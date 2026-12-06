@@ -1,6 +1,6 @@
-import { SagaPostgresModule } from '../saga-postgres.module.js';
-import { ShardedSagaScopes } from '../../saga/sharded-saga-scopes.js';
-import { TypeOrmSagaStore } from '../../saga/typeorm-saga-store.js';
+import { SagaPostgresModule } from '../saga-postgres.module.ts';
+import { ShardedSagaScopes } from '../../saga/sharded-saga-scopes.ts';
+import { TypeOrmSagaStore } from '../../saga/typeorm-saga-store.ts';
 
 describe('SagaPostgresModule', () => {
   it('exports the store and the saga scopes', () => {

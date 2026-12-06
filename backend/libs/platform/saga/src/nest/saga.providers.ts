@@ -15,27 +15,27 @@ import {
   Tracing,
 } from '@platform/observability';
 import { CallOutcomeFactory, FailureClassifier } from '@platform/primitives';
-import { CompensationRunner } from '../engine/compensation-runner.js';
-import { LeaseKeeper } from '../engine/lease-keeper.js';
-import { SagaEngine } from '../engine/saga-engine.js';
-import { SagaEventPublisher } from '../engine/saga-event-publisher.js';
-import { SagaInterventionAlarm } from '../engine/saga-intervention-alarm.js';
-import { SagaSettings } from '../engine/saga-settings.js';
-import { Sagas } from '../engine/sagas.js';
-import { StepCaller } from '../engine/step-caller.js';
-import { StepExecutor } from '../engine/step-executor.js';
-import { SagaRegistry } from '../definition/saga-registry.js';
-import { InternalClientInvoker } from '../invoker/internal-client-invoker.js';
-import { CallInvoker } from '../invoker/call-invoker.js';
-import { SagaRecoveryJob } from '../jobs/saga-recovery-job.js';
-import { SagaRetentionJob } from '../jobs/saga-retention-job.js';
-import { AmbientSagaScopes } from '../store/ambient-saga-scopes.js';
-import { SagaScopes } from '../store/saga-scopes.js';
-import { SagaStore } from '../store/saga-store.js';
-import { SagaBootstrap } from './saga-bootstrap.js';
-import type { SagaModuleExtras } from './saga-module-extras.js';
-import type { SagaModuleOptions } from './saga-module-options.js';
-import { SAGA_MODULE_OPTIONS } from './saga.module-definition.js';
+import { CompensationRunner } from '../engine/compensation-runner.ts';
+import { LeaseKeeper } from '../engine/lease-keeper.ts';
+import { SagaEngine } from '../engine/saga-engine.ts';
+import { SagaEventPublisher } from '../engine/saga-event-publisher.ts';
+import { SagaInterventionAlarm } from '../engine/saga-intervention-alarm.ts';
+import { SagaSettings } from '../engine/saga-settings.ts';
+import { Sagas } from '../engine/sagas.ts';
+import { StepCaller } from '../engine/step-caller.ts';
+import { StepExecutor } from '../engine/step-executor.ts';
+import { SagaRegistry } from '../definition/saga-registry.ts';
+import { InternalClientInvoker } from '../invoker/internal-client-invoker.ts';
+import { CallInvoker } from '../invoker/call-invoker.ts';
+import { SagaRecoveryJob } from '../jobs/saga-recovery-job.ts';
+import { SagaRetentionJob } from '../jobs/saga-retention-job.ts';
+import { AmbientSagaScopes } from '../store/ambient-saga-scopes.ts';
+import { SagaScopes } from '../store/saga-scopes.ts';
+import { SagaStore } from '../store/saga-store.ts';
+import { SagaBootstrap } from './saga-bootstrap.ts';
+import type { SagaModuleExtras } from './saga-module-extras.ts';
+import type { SagaModuleOptions } from './saga-module-options.ts';
+import { SAGA_MODULE_OPTIONS } from './saga.module-definition.ts';
 
 /**
  * Providers of `SagaModule`. Optional dependencies are requested with

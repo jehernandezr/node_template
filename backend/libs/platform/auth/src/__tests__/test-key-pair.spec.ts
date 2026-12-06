@@ -1,4 +1,4 @@
-import { TestKeyPair } from './utils/test-key-pair.js';
+import { TestKeyPair } from './utils/test-key-pair.ts';
 
 describe('TestKeyPair', () => {
   it('generates a different key on every call', () => {

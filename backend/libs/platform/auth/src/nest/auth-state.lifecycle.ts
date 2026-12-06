@@ -7,9 +7,9 @@ import {
 } from '@nestjs/common';
 import { Clock, ErrorDescriptor } from '@platform/kernel';
 import { LoggerPort } from '@platform/observability';
-import { RevokedSessionsRebuildJob } from '../jobs/revoked-sessions-rebuild-job.js';
-import { AuthRevocationFeed } from '../state/auth-revocation-feed.js';
-import { RevokedSessionRegistry } from '../state/revoked-session-registry.js';
+import { RevokedSessionsRebuildJob } from '../jobs/revoked-sessions-rebuild-job.ts';
+import { AuthRevocationFeed } from '../state/auth-revocation-feed.ts';
+import { RevokedSessionRegistry } from '../state/revoked-session-registry.ts';
 
 /**
  * Gets the revoked sessions Bloom filter ready at startup. First it subscribes to the

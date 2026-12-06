@@ -1,4 +1,4 @@
-import type { EntityClass } from './metadata/entity-metadata.js';
+import type { EntityClass } from './metadata/entity-metadata.ts';
 
 /** Data to build a {@link PersistenceFeature}. */
 export interface PersistenceFeatureInit {

@@ -1,1 +1,1 @@
-export * from './billing-error-catalog.js';
+export * from './billing-error-catalog.ts';

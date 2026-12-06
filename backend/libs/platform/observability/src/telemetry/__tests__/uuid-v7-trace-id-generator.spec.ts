@@ -2,8 +2,8 @@ import {
   FixedRandomSource,
   SequentialIdGenerator,
 } from '@platform/kernel/test-utils';
-import { TraceContextCodec } from '../../propagation/trace-context-codec.js';
-import { UuidV7TraceIdGenerator } from '../uuid-v7-trace-id-generator.js';
+import { TraceContextCodec } from '../../propagation/trace-context-codec.ts';
+import { UuidV7TraceIdGenerator } from '../uuid-v7-trace-id-generator.ts';
 
 describe('UuidV7TraceIdGenerator', () => {
   const generator = () =>

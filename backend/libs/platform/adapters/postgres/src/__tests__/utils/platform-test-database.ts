@@ -4,16 +4,16 @@ import {
   ShardedTestDatabase,
 } from '@platform/persistence/test-utils';
 import { PersistenceFeature, ReplicaRunners } from '@platform/persistence';
-import { CatalogEntityManagers } from '../../database/catalog-entity-managers.js';
-import { PlatformEntityManagers } from '../../database/platform-entity-managers.js';
-import { ShardBinding } from '../../database/shard-binding.js';
+import { CatalogEntityManagers } from '../../database/catalog-entity-managers.ts';
+import { PlatformEntityManagers } from '../../database/platform-entity-managers.ts';
+import { ShardBinding } from '../../database/shard-binding.ts';
 import {
   platformCatalogEntities,
   platformCatalogMigrations,
   platformShardEntities,
   platformShardMigrations,
-} from '../../platform-database-sets.js';
-import { PinnedPlatformEntityManagers } from './pinned-platform-entity-managers.js';
+} from '../../platform-database-sets.ts';
+import { PinnedPlatformEntityManagers } from './pinned-platform-entity-managers.ts';
 
 /**
  * A real PostgreSQL with two shards and a catalog, with the migrations of the platform tables already applied

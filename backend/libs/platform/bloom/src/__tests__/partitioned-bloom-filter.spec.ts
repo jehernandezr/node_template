@@ -1,10 +1,10 @@
-import { BloomMath } from '../bloom-math.js';
-import { BloomSizing } from '../bloom-sizing.js';
-import { BloomErrorCode } from '../errors/bloom-error-code.enum.js';
-import { PartitionedBloomFilter } from '../partitioned-bloom-filter.js';
-import { BloomFixtures } from './utils/bloom-fixtures.js';
-import { FakeRebuildSourceProvider } from './utils/fake-rebuild-source-provider.js';
-import { NonRebuildableBloomFilter } from './utils/non-rebuildable-bloom-filter.js';
+import { BloomMath } from '../bloom-math.ts';
+import { BloomSizing } from '../bloom-sizing.ts';
+import { BloomErrorCode } from '../errors/bloom-error-code.enum.ts';
+import { PartitionedBloomFilter } from '../partitioned-bloom-filter.ts';
+import { BloomFixtures } from './utils/bloom-fixtures.ts';
+import { FakeRebuildSourceProvider } from './utils/fake-rebuild-source-provider.ts';
+import { NonRebuildableBloomFilter } from './utils/non-rebuildable-bloom-filter.ts';
 
 describe('PartitionedBloomFilter', () => {
   it('finds every added item, with no false negatives', async () => {

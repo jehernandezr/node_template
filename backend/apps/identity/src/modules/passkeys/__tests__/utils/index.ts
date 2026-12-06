@@ -1,12 +1,12 @@
-export { InMemoryPasskeysFacade } from './in-memory-passkeys.facade.js';
+export { InMemoryPasskeysFacade } from './in-memory-passkeys.facade.ts';
 export {
   InMemoryPasskeyDirectory,
   InMemoryPasskeyRepository,
-} from './in-memory-passkey-store.js';
+} from './in-memory-passkey-store.ts';
 export {
   ANA,
   CLIENT,
   DEVICE,
   ORIGIN,
   PasskeyHarness,
-} from './passkey-harness.js';
+} from './passkey-harness.ts';

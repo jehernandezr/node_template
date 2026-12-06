@@ -1,14 +1,14 @@
 import { context, trace, TraceFlags } from '@opentelemetry/api';
 import { StackContextManager } from '@opentelemetry/sdk-trace';
 import { FixedClock } from '@platform/kernel/test-utils';
-import { ActorType } from '../../context/actor-type.enum.js';
-import { RequestContextStore } from '../../context/request-context-store.js';
-import { Redactor } from '../../redaction/redactor.js';
-import { Tracing } from '../../tracing/tracing.js';
-import { LogLevel } from '../log-level.enum.js';
-import { StructuredLogger } from '../structured-logger.js';
-import { MemoryLogSink } from '../../__tests__/utils/memory-log-sink.js';
-import type { StructuredLoggerOptions } from '../structured-logger-options.js';
+import { ActorType } from '../../context/actor-type.enum.ts';
+import { RequestContextStore } from '../../context/request-context-store.ts';
+import { Redactor } from '../../redaction/redactor.ts';
+import { Tracing } from '../../tracing/tracing.ts';
+import { LogLevel } from '../log-level.enum.ts';
+import { StructuredLogger } from '../structured-logger.ts';
+import { MemoryLogSink } from '../../__tests__/utils/memory-log-sink.ts';
+import type { StructuredLoggerOptions } from '../structured-logger-options.ts';
 
 const FIXED_DATE = new Date('2026-01-02T03:04:05.000Z');
 const TRACE_ID = '0af7651916cd43dd8448eb211c80319c';

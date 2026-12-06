@@ -7,8 +7,8 @@ import { EraseNotificationsUserDataCall } from '@contracts/notifications';
 import { EraseReportsUserDataCall } from '@contracts/reports';
 import { EraseTasksUserDataCall } from '@contracts/tasks';
 import { SagaDefinition, type SagaFlow } from '@platform/saga';
-import { UserSuspensionReason } from '../../../../../shared/enums/user-suspension-reason.enum.js';
-import type { UserRef } from '../../../../../shared/types/user-ref.type.js';
+import { UserSuspensionReason } from '../../../../../shared/enums/user-suspension-reason.enum.ts';
+import type { UserRef } from '../../../../../shared/types/user-ref.type.ts';
 
 /** The user that requested deleting their account. */
 export interface DeleteAccountState {

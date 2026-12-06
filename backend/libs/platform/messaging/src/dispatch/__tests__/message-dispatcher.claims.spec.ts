@@ -1,26 +1,26 @@
-import { TestDispatcherParts } from '../../__tests__/utils/index.js';
+import { TestDispatcherParts } from '../../__tests__/utils/index.ts';
 import { defineEvent } from '@contracts/platform';
 import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { Deadline, BackoffStrategy, RetryPolicy } from '@platform/primitives';
 import { ClaimState, SystemRandomSource, SystemClock } from '@platform/kernel';
 import { z } from 'zod';
-import { QueueDef } from '../../topology/queue-def.js';
-import { Route } from '../../topology/route.js';
-import { TopicDef } from '../../topology/topic-def.js';
-import { Topology } from '../../topology/topology.js';
-import { ClaimGuard } from '../claim-guard.js';
-import { MessageDispatcher } from '../message-dispatcher.js';
-import { MessagingErrorCode } from '../../errors/messaging-error-code.enum.js';
-import { EnvelopeBuilder } from '../../__tests__/utils/index.js';
-import { DispatchOutcome } from '../dispatch-outcome.enum.js';
-import { DispatchResults } from '../dispatch-results.js';
-import { ProcessedMessageKey } from '../processed-message-key.js';
+import { QueueDef } from '../../topology/queue-def.ts';
+import { Route } from '../../topology/route.ts';
+import { TopicDef } from '../../topology/topic-def.ts';
+import { Topology } from '../../topology/topology.ts';
+import { ClaimGuard } from '../claim-guard.ts';
+import { MessageDispatcher } from '../message-dispatcher.ts';
+import { MessagingErrorCode } from '../../errors/messaging-error-code.enum.ts';
+import { EnvelopeBuilder } from '../../__tests__/utils/index.ts';
+import { DispatchOutcome } from '../dispatch-outcome.enum.ts';
+import { DispatchResults } from '../dispatch-results.ts';
+import { ProcessedMessageKey } from '../processed-message-key.ts';
 import {
   FailingProcessedMessageStore,
   RecordingMessageHandler,
   RecordingProcessedMessageStore,
   StoreOperation,
-} from './utils/index.js';
+} from './utils/index.ts';
 
 const TaskUpdated = defineEvent({
   type: 'tasks.task.updated.v1',

@@ -1,6 +1,6 @@
-import type { ResilienceErrorOptions } from './resilience-error.js';
-import { ResilienceError } from './resilience-error.js';
-import { ResilienceErrorCode } from './resilience-error-code.enum.js';
+import type { ResilienceErrorOptions } from './resilience-error.ts';
+import { ResilienceError } from './resilience-error.ts';
+import { ResilienceErrorCode } from './resilience-error-code.enum.ts';
 
 /** The dependency's circuit is open; the call did not run. */
 export class CircuitOpenError extends ResilienceError {

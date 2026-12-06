@@ -5,7 +5,7 @@ import {
   envJson,
   envList,
   envNumber,
-} from '../env.js';
+} from '../env.ts';
 
 describe('envBoolean', () => {
   const schema = envBoolean();

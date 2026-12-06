@@ -1,4 +1,4 @@
-import type { ShardRegistrationOutcome } from './shard-registration-outcome.enum.js';
+import type { ShardRegistrationOutcome } from './shard-registration-outcome.enum.ts';
 
 /** Result of registering one logical shard on the instance its deployment declares. */
 export interface ShardRegistration {

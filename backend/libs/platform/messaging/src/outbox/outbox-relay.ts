@@ -6,14 +6,14 @@ import {
 } from '@platform/kernel';
 import { Backoff, type RetryPolicy } from '@platform/primitives';
 import { ResilienceErrorCode } from '@platform/resilience';
-import { MessagingGuard } from '../errors/messaging-guard.js';
-import { EnvelopeValidator } from '../envelope/envelope-validator.js';
-import type { Topology } from '../topology/topology.js';
-import type { OutboundTarget, OutboxLease, OutboxRecord } from './outbox.js';
-import { EnvelopeLimits } from '../envelope/envelope-limits.js';
-import { type EnvelopePublisher } from './envelope-publisher.js';
-import { type OutboxStore } from './outbox-store.js';
-import { ValidationIssues } from '../errors/validation-issues.js';
+import { MessagingGuard } from '../errors/messaging-guard.ts';
+import { EnvelopeValidator } from '../envelope/envelope-validator.ts';
+import type { Topology } from '../topology/topology.ts';
+import type { OutboundTarget, OutboxLease, OutboxRecord } from './outbox.ts';
+import { EnvelopeLimits } from '../envelope/envelope-limits.ts';
+import { type EnvelopePublisher } from './envelope-publisher.ts';
+import { type OutboxStore } from './outbox-store.ts';
+import { ValidationIssues } from '../errors/validation-issues.ts';
 
 /** Dependencies and settings of the relay. */
 export interface OutboxRelayOptions {

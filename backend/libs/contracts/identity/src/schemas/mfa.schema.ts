@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { TimestampSchema } from '@contracts/platform';
-import { IdentityLimits } from '../constants/identity.constants.js';
+import { IdentityLimits } from '../constants/identity.constants.ts';
 import type {
   MfaRecoveryConfirmRequest,
   MfaRecoveryStarted,
@@ -8,10 +8,10 @@ import type {
   RecoveryCodes,
   TotpConfirmRequest,
   TotpEnrollment,
-} from '../types/mfa.type.js';
-import { MfaTokenFieldSchema } from './auth.schema.js';
-import { DevicePublicKeyFieldSchema } from './device.schema.js';
-import { ActionTokenFieldSchema } from './user.schema.js';
+} from '../types/mfa.type.ts';
+import { MfaTokenFieldSchema } from './auth.schema.ts';
+import { DevicePublicKeyFieldSchema } from './device.schema.ts';
+import { ActionTokenFieldSchema } from './user.schema.ts';
 
 export const TotpEnrollmentSchema = z
   .object({

@@ -1,4 +1,4 @@
-import { Hashes } from '../hashes.js';
+import { Hashes } from '../hashes.ts';
 
 describe('Hashes', () => {
   it.each([

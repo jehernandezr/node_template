@@ -14,10 +14,10 @@ import {
   runIdempotencyStoreContract,
   type ContractOrder,
 } from '@platform/primitives/test-utils';
-import { IdempotencyKeyEntity } from '../entities/idempotency-key.entity.js';
-import { ClaimTable } from '../stores/claim-table.js';
-import { TypeOrmIdempotencyStore } from '../stores/typeorm-idempotency-store.js';
-import { PlatformTestDatabase } from './utils/index.js';
+import { IdempotencyKeyEntity } from '../entities/idempotency-key.entity.ts';
+import { ClaimTable } from '../stores/claim-table.ts';
+import { TypeOrmIdempotencyStore } from '../stores/typeorm-idempotency-store.ts';
+import { PlatformTestDatabase } from './utils/index.ts';
 
 jest.setTimeout(180_000);
 

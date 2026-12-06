@@ -1,4 +1,4 @@
-import type { TenantStatus } from './tenant-status.enum.js';
+import type { TenantStatus } from './tenant-status.enum.ts';
 
 /** Result of routing a request to a physical instance. */
 export interface ResolvedShard {

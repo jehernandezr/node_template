@@ -3,22 +3,22 @@ import type {
   NotificationPreferences as PreferencesView,
 } from '@contracts/notifications';
 import type { UserRef } from '@contracts/platform';
-import type { EmailFacade, EmailRequest } from '../../../email/index.js';
-import { InboxFacade, type NotificationState } from '../../../inbox/index.js';
+import type { EmailFacade, EmailRequest } from '../../../email/index.ts';
+import { InboxFacade, type NotificationState } from '../../../inbox/index.ts';
 import {
   NotificationPreferences,
   PreferencesFacade,
-} from '../../../preferences/index.js';
+} from '../../../preferences/index.ts';
 import {
   PushOutcome,
   type PushFacade,
   type PushMessage,
-} from '../../../push/index.js';
-import { RealtimeFacade } from '../../../realtime/index.js';
-import type { Delivery } from '../../domain/delivery.js';
-import { DeliveryRepository } from '../../ports/delivery.repository.js';
-import type { Recipient } from '../../domain/recipient.js';
-import { RecipientDirectory } from '../../ports/recipient-directory.js';
+} from '../../../push/index.ts';
+import { RealtimeFacade } from '../../../realtime/index.ts';
+import type { Delivery } from '../../domain/delivery.ts';
+import { DeliveryRepository } from '../../ports/delivery.repository.ts';
+import type { Recipient } from '../../domain/recipient.ts';
+import { RecipientDirectory } from '../../ports/recipient-directory.ts';
 
 /** Fixed preferences per user; without them, no configured type and no quiet hours. */
 export class FixedPreferences extends PreferencesFacade {

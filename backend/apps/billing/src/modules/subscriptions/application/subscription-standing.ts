@@ -1,12 +1,12 @@
 import { Injectable } from '@nestjs/common';
 import { SubscriptionStatus } from '@contracts/billing';
 import { Clock, TransactionManager, DurationMs } from '@platform/kernel';
-import { BillingSettings } from '../../../billing.settings.js';
-import { PlansFacade } from '../../plans/index.js';
-import { BillingPeriod } from '../domain/billing-period.js';
-import { SubscriptionRepository } from '../ports/subscription.repository.js';
-import type { Subscription } from '../domain/subscription.js';
-import { SubscriptionEvents } from './subscription-events.js';
+import { BillingSettings } from '../../../billing.settings.ts';
+import { PlansFacade } from '../../plans/index.ts';
+import { BillingPeriod } from '../domain/billing-period.ts';
+import { SubscriptionRepository } from '../ports/subscription.repository.ts';
+import type { Subscription } from '../domain/subscription.ts';
+import { SubscriptionEvents } from './subscription-events.ts';
 
 /**
  * Delinquency cycle: a failed charge, suspension when the grace period ends, and reactivation by a payment. Every write

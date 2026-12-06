@@ -1,5 +1,5 @@
 import { defineErrorCatalog, ErrorSpecs } from '@contracts/platform';
-import { SchedulingErrorCode } from './scheduling-error-code.enum.js';
+import { SchedulingErrorCode } from './scheduling-error-code.enum.ts';
 
 /** Catalog of the `@platform/scheduling` codes; none of them reaches the client. */
 export const schedulingErrorCatalog = defineErrorCatalog(SchedulingErrorCode, {

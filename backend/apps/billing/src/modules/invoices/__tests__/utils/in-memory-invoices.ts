@@ -2,8 +2,8 @@ import type { InvoiceStatus } from '@contracts/billing';
 import {
   InvoiceRepository,
   type InvoicePageRequest,
-} from '../../ports/invoice.repository.js';
-import { Invoice } from '../../domain/invoice.js';
+} from '../../ports/invoice.repository.ts';
+import { Invoice } from '../../domain/invoice.ts';
 
 /** Invoices of one tenant kept in memory as snapshots, so a change is only seen once saved. */
 export class InMemoryInvoices extends InvoiceRepository {

@@ -1,6 +1,6 @@
-import { GuardViolationError } from '../../errors/guard-violation.error.js';
-import { KernelErrorCode } from '../../errors/kernel-error-code.enum.js';
-import { Guard } from '../guard.js';
+import { GuardViolationError } from '../../errors/guard-violation.error.ts';
+import { KernelErrorCode } from '../../errors/kernel-error-code.enum.ts';
+import { Guard } from '../guard.ts';
 
 class CustomError extends Error {}
 

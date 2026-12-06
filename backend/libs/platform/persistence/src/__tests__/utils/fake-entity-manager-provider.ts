@@ -2,18 +2,18 @@ import type { ShardRouter } from '@platform/sharding';
 import { FixedClock } from '@platform/kernel/test-utils';
 import { InMemoryMetrics } from '@platform/observability/test-utils';
 import type { EntityManager } from 'typeorm';
-import type { PersistenceContextProvider } from '../../context/persistence-context-provider.js';
-import { EntityManagerProvider } from '../../entity-manager-provider.js';
-import type { ManagerRequest } from '../../model/manager-request.js';
-import { ReplicaRunners } from '../../replica-runners.js';
-import { ShardDataSources } from '../../shard-data-sources.js';
-import { ShardResolver } from '../../shard-resolver.js';
-import { TypeOrmTransactionManager } from '../../typeorm-transaction-manager.js';
-import { FakeDataSourceFactory } from './fake-data-source-factory.js';
-import { FakeInstanceEndpointResolver } from './fake-instance-endpoint-resolver.js';
-import { RecordingLogger } from './recording-logger.js';
-import type { StubDataSource } from './stub-data-source.js';
-import type { StubQueryRunner } from './stub-query-runner.js';
+import type { PersistenceContextProvider } from '../../context/persistence-context-provider.ts';
+import { EntityManagerProvider } from '../../entity-manager-provider.ts';
+import type { ManagerRequest } from '../../model/manager-request.ts';
+import { ReplicaRunners } from '../../replica-runners.ts';
+import { ShardDataSources } from '../../shard-data-sources.ts';
+import { ShardResolver } from '../../shard-resolver.ts';
+import { TypeOrmTransactionManager } from '../../typeorm-transaction-manager.ts';
+import { FakeDataSourceFactory } from './fake-data-source-factory.ts';
+import { FakeInstanceEndpointResolver } from './fake-instance-endpoint-resolver.ts';
+import { RecordingLogger } from './recording-logger.ts';
+import type { StubDataSource } from './stub-data-source.ts';
+import type { StubQueryRunner } from './stub-query-runner.ts';
 
 /**
  * `EntityManagerProvider` without a database: resolution and transactions are real, but `run` provides

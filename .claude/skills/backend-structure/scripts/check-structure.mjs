@@ -515,8 +515,8 @@ class BackendStructureCheck {
       .filter((module) => module.startsWith('.'))
       .filter((module) => {
         const target = join(dirname(file), module);
-        const index = /(^|\/)index\.js$/.test(target)
-          ? target.replace(/\.js$/, '.ts')
+        const index = /(^|\/)index\.ts$/.test(target)
+          ? target
           : join(target, 'index.ts');
         const full = join(this.root, index);
         return (

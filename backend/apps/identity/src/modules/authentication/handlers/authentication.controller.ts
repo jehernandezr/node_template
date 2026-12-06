@@ -5,9 +5,9 @@ import {
   type SignInRequest,
   type SignInResponse,
 } from '@contracts/identity';
-import { IdentityResource } from '../../../shared/enums/identity-resource.enum.js';
-import { SessionDelivery } from '../../../shared/sign-in/session-delivery.js';
-import { SignInWithPasswordUseCase } from '../application/sign-in-with-password.use-case.js';
+import { IdentityResource } from '../../../shared/enums/identity-resource.enum.ts';
+import { SessionDelivery } from '../../../shared/sign-in/session-delivery.ts';
+import { SignInWithPasswordUseCase } from '../application/sign-in-with-password.use-case.ts';
 
 /** HTTP route of password sign-in. */
 @Resource(IdentityResource.Authentication)

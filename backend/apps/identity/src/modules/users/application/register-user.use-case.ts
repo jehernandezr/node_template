@@ -1,21 +1,21 @@
 import { Injectable } from '@nestjs/common';
 import { Clock, Id, UseCase } from '@platform/kernel';
-import { IdentitySettings } from '../../../identity.settings.js';
-import { IdentityEmailTemplate } from '../../../shared/enums/identity-email-template.enum.js';
-import { normalizeEmail } from '../../../shared/utils/email-normalization.js';
-import { IdentityMailer } from '../../alerts/index.js';
-import { AccessFacade } from '../../access/index.js';
-import { InvitationsFacade } from '../../invitations/index.js';
-import { PasswordsFacade } from '../../passwords/index.js';
+import { IdentitySettings } from '../../../identity.settings.ts';
+import { IdentityEmailTemplate } from '../../../shared/enums/identity-email-template.enum.ts';
+import { normalizeEmail } from '../../../shared/utils/email-normalization.ts';
+import { IdentityMailer } from '../../alerts/index.ts';
+import { AccessFacade } from '../../access/index.ts';
+import { InvitationsFacade } from '../../invitations/index.ts';
+import { PasswordsFacade } from '../../passwords/index.ts';
 import {
   EmailProofPurpose,
   EmailProofStore,
-} from '../ports/email-proof-store.js';
-import type { RegisterUserInput } from './register-user.input.js';
-import type { UserRef } from '../../../shared/types/user-ref.type.js';
-import type { InvitationPreview } from '../../invitations/index.js';
-import { UserReader } from './user-reader.js';
-import { UserRegistrar } from './user-registrar.js';
+} from '../ports/email-proof-store.ts';
+import type { RegisterUserInput } from './register-user.input.ts';
+import type { UserRef } from '../../../shared/types/user-ref.type.ts';
+import type { InvitationPreview } from '../../invitations/index.ts';
+import { UserReader } from './user-reader.ts';
+import { UserRegistrar } from './user-registrar.ts';
 
 /**
  * Registration from the public route. Responds the same whether or not the email exists: if it already has an account, the

@@ -1,6 +1,6 @@
 import type { UserRef } from '@contracts/platform';
 import type { PlatformRole } from '@contracts/identity';
-import type { UserTenant } from '../domain/user-tenant.js';
+import type { UserTenant } from '../domain/user-tenant.ts';
 
 /** Access data that lives in the user shard. */
 export abstract class UserAccessRepository {

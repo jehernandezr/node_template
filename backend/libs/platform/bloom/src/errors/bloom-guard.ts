@@ -1,5 +1,5 @@
 import { Guard } from '@platform/kernel';
-import { InvalidParametersError } from './invalid-parameters.error.js';
+import { InvalidParametersError } from './invalid-parameters.error.ts';
 
 /** Argument validations of `@platform/bloom`. */
 export class BloomGuard {

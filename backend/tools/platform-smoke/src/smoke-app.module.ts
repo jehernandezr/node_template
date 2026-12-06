@@ -48,17 +48,17 @@ import {
   InternalTransportKind,
 } from '@platform/internal-api/nest';
 import { SagaModule } from '@platform/saga/nest';
-import { SmokeOrdersModule } from './orders/smoke-orders.module.js';
-import { SmokeCalls } from './orders/smoke-calls.js';
-import { SmokeQueue } from './orders/smoke-queue.enum.js';
-import { SmokeTopology } from './orders/smoke-topology.js';
-import { SmokeTenantVerifier } from './orders/smoke-tenant-verifier.js';
-import { SmokeOrderEntity } from './orders/smoke-order.entity.js';
-import { CreateSmokeOrdersMigration } from './orders/create-smoke-orders.migration.js';
-import { SmokeService } from './smoke-service.enum.js';
-import { SmokeFailuresModule } from './smoke-failures.module.js';
-import { SmokeTenancyModule } from './smoke-tenancy.module.js';
-import type { SmokeEnvironment } from './smoke-environment.js';
+import { SmokeOrdersModule } from './orders/smoke-orders.module.ts';
+import { SmokeCalls } from './orders/smoke-calls.ts';
+import { SmokeQueue } from './orders/smoke-queue.enum.ts';
+import { SmokeTopology } from './orders/smoke-topology.ts';
+import { SmokeTenantVerifier } from './orders/smoke-tenant-verifier.ts';
+import { SmokeOrderEntity } from './orders/smoke-order.entity.ts';
+import { CreateSmokeOrdersMigration } from './orders/create-smoke-orders.migration.ts';
+import { SmokeService } from './smoke-service.enum.ts';
+import { SmokeFailuresModule } from './smoke-failures.module.ts';
+import { SmokeTenancyModule } from './smoke-tenancy.module.ts';
+import type { SmokeEnvironment } from './smoke-environment.ts';
 
 /**
  * Reference composition of a service: the `AppModule` from the wiring guide with all the library

@@ -1,4 +1,4 @@
-import type { Plan, PlanState } from '../domain/plan.js';
+import type { Plan, PlanState } from '../domain/plan.ts';
 
 /** Plan catalog, shared by all tenants. */
 export abstract class PlanCatalog {

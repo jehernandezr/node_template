@@ -1,4 +1,4 @@
-import type { UserRef } from '../../../shared/types/user-ref.type.js';
+import type { UserRef } from '../../../shared/types/user-ref.type.ts';
 
 /** Global credential index (`passkey_lookup`): passwordless sign-in reaches the shard through them. */
 export abstract class PasskeyDirectory {

@@ -1,11 +1,11 @@
 import { z } from 'zod';
 import { IdSchema, TimestampSchema } from '@contracts/platform';
-import { NotificationsLimits } from '../constants/notifications.constants.js';
+import { NotificationsLimits } from '../constants/notifications.constants.ts';
 import {
   NotificationChannel,
   NotificationType,
-} from '../enums/notifications.enum.js';
-import type { NotificationCreatedPayload } from '../types/event.type.js';
+} from '../enums/notifications.enum.ts';
+import type { NotificationCreatedPayload } from '../types/event.type.ts';
 
 export const NotificationTypeSchema = z
   .enum(NotificationType)

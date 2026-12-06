@@ -2,8 +2,8 @@ import {
   EmailTemplate as EmailTemplateKey,
   TemplateParameter,
 } from '@contracts/notifications';
-import type { EmailCopy } from './email-copy.js';
-import { EmailTemplate } from './email-template.js';
+import type { EmailCopy } from './email-copy.ts';
+import { EmailTemplate } from './email-template.ts';
 
 /** Email that invites someone to a tenant with its acceptance link. */
 export class InvitationTemplate extends EmailTemplate {

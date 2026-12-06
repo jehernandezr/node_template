@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import type { UseCase } from '@platform/kernel';
-import type { UserRef } from '../../../shared/types/user-ref.type.js';
-import { UsersFacade } from '../../users/index.js';
-import { LockoutKeys } from './lockout-keys.js';
-import { LoginLockout } from './login-lockout.js';
+import type { UserRef } from '../../../shared/types/user-ref.type.ts';
+import { UsersFacade } from '../../users/index.ts';
+import { LockoutKeys } from './lockout-keys.ts';
+import { LoginLockout } from './login-lockout.ts';
 
 /**
  * Unlocks an account: removes the lockout of all its origins, protected mode and its counted failures.

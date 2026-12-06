@@ -1,7 +1,7 @@
 import type { CallHandler } from '@nestjs/common';
 import { of, type Observable } from 'rxjs';
-import type { RequestContextData } from '../../../context/request-context-data.js';
-import type { RequestContextStore } from '../../../context/request-context-store.js';
+import type { RequestContextData } from '../../../context/request-context-data.ts';
+import type { RequestContextStore } from '../../../context/request-context-store.ts';
 
 /** Handler that emits the request context current at the time of the call. */
 export class RecordingCallHandler implements CallHandler {

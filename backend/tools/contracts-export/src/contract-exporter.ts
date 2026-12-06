@@ -1,15 +1,15 @@
-import type { ArtifactWriter } from './artifact-writer.js';
-import type { Artifact, ExportReport } from './artifact.type.js';
-import type { AsyncApiBuilder } from './async-api-builder.js';
-import type { ConfigRequirementsExport } from './config-requirements-export.js';
-import type { OpenApiBuilder } from './open-api-builder.js';
-import type { ContractRegistry } from './contract-registry.js';
-import type { DatabaseConfigExportBuilder } from './database-config-export-builder.js';
-import { ExportScope } from './export-constants.js';
-import type { ExportPaths } from './export-paths.js';
-import type { SchemaExportBuilder } from './schema-export-builder.js';
-import type { ServiceCalleesSource } from './service-callees-source.js';
-import type { TopologyBuilder } from './topology-builder.js';
+import type { ArtifactWriter } from './artifact-writer.ts';
+import type { Artifact, ExportReport } from './artifact.type.ts';
+import type { AsyncApiBuilder } from './async-api-builder.ts';
+import type { ConfigRequirementsExport } from './config-requirements-export.ts';
+import type { OpenApiBuilder } from './open-api-builder.ts';
+import type { ContractRegistry } from './contract-registry.ts';
+import type { DatabaseConfigExportBuilder } from './database-config-export-builder.ts';
+import { ExportScope } from './export-constants.ts';
+import type { ExportPaths } from './export-paths.ts';
+import type { SchemaExportBuilder } from './schema-export-builder.ts';
+import type { ServiceCalleesSource } from './service-callees-source.ts';
+import type { TopologyBuilder } from './topology-builder.ts';
 
 /**
  * Orchestrates the export: loads the contracts and the callees of each application, builds the artifacts for the requested scope and hands them to the

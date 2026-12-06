@@ -1,5 +1,5 @@
-import type { StreamCredentials } from './stream-credentials.js';
-import type { StreamPrincipal } from './stream-principal.js';
+import type { StreamCredentials } from './stream-credentials.ts';
+import type { StreamPrincipal } from './stream-principal.ts';
 
 /** Authenticates a realtime connection. */
 export abstract class StreamAuthenticator {

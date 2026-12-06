@@ -1,11 +1,11 @@
 import type { Clock } from '@platform/kernel';
-import type { TenantPlacement } from '../model/tenant-placement.js';
-import type { RoutingCache } from '../ports/routing-cache.js';
-import { LruMap } from '../lru-map.js';
-import { ExpiringLru } from './expiring-lru.js';
-import { PlacementCodec } from './placement-codec.js';
-import type { SharedRecord } from './shared-record.js';
-import { SharedRecordKind } from './shared-record-kind.enum.js';
+import type { TenantPlacement } from '../model/tenant-placement.ts';
+import type { RoutingCache } from '../ports/routing-cache.ts';
+import { LruMap } from '../lru-map.ts';
+import { ExpiringLru } from './expiring-lru.ts';
+import { PlacementCodec } from './placement-codec.ts';
+import type { SharedRecord } from './shared-record.ts';
+import { SharedRecordKind } from './shared-record-kind.enum.ts';
 
 /** Parameters of {@link PlacementCache}. */
 export interface PlacementCacheSettings {

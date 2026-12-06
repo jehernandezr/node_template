@@ -1,20 +1,20 @@
 import { FixedTraceContextRestorer } from '@platform/observability/test-utils';
-import { TestDispatcherParts } from './utils/index.js';
+import { TestDispatcherParts } from './utils/index.ts';
 import { SystemRandomSource, SystemClock } from '@platform/kernel';
 import { defineCommand, defineEvent } from '@contracts/platform';
 import { SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { BackoffStrategy, RetryPolicy } from '@platform/primitives';
 import { z } from 'zod';
-import { MessageDispatcher } from '../dispatch/message-dispatcher.js';
-import { QueueDef } from '../topology/queue-def.js';
-import { Route } from '../topology/route.js';
-import { TopicDef } from '../topology/topic-def.js';
-import { TargetKind } from '../topology/target-kind.enum.js';
-import { Topology } from '../topology/topology.js';
-import { InMemoryBus } from './utils/in-memory-bus.js';
-import { MessagingErrorCode } from '../errors/messaging-error-code.enum.js';
-import { EnvelopeLimits } from '../envelope/envelope-limits.js';
-import { InMemoryProcessedMessageStore } from './utils/in-memory-processed-message-store.js';
+import { MessageDispatcher } from '../dispatch/message-dispatcher.ts';
+import { QueueDef } from '../topology/queue-def.ts';
+import { Route } from '../topology/route.ts';
+import { TopicDef } from '../topology/topic-def.ts';
+import { TargetKind } from '../topology/target-kind.enum.ts';
+import { Topology } from '../topology/topology.ts';
+import { InMemoryBus } from './utils/in-memory-bus.ts';
+import { MessagingErrorCode } from '../errors/messaging-error-code.enum.ts';
+import { EnvelopeLimits } from '../envelope/envelope-limits.ts';
+import { InMemoryProcessedMessageStore } from './utils/in-memory-processed-message-store.ts';
 
 const TaskCreated = defineEvent({
   type: 'tasks.task.created.v1',

@@ -1,6 +1,6 @@
 import type { PlatformRole } from '@contracts/identity';
-import { UserAccessRepository } from '../../ports/user-access.repository.js';
-import type { UserTenant } from '../../domain/user-tenant.js';
+import { UserAccessRepository } from '../../ports/user-access.repository.ts';
+import type { UserTenant } from '../../domain/user-tenant.ts';
 
 /** In-memory `user_tenants` projection and platform roles. */
 export class InMemoryUserAccessRepository extends UserAccessRepository {

@@ -1,4 +1,4 @@
-import type { Tenant } from '../domain/tenant.js';
+import type { Tenant } from '../domain/tenant.ts';
 
 /** Tenants in the tenant's shard. */
 export abstract class TenantRepository {

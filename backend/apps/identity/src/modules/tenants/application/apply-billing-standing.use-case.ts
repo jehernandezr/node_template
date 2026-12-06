@@ -1,10 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import { IdentityErrorCode, type PlanFeature } from '@contracts/identity';
 import { TransactionManager } from '@platform/kernel';
-import { IdentityError } from '../../../shared/errors/identity.error.js';
-import { AccessFacade } from '../../access/index.js';
-import { TenantRepository } from '../ports/tenant.repository.js';
-import { ChangeTenantStatusUseCase } from './change-tenant-status.use-case.js';
+import { IdentityError } from '../../../shared/errors/identity.error.ts';
+import { AccessFacade } from '../../access/index.ts';
+import { TenantRepository } from '../ports/tenant.repository.ts';
+import { ChangeTenantStatusUseCase } from './change-tenant-status.use-case.ts';
 
 /**
  * What billing decides about a tenant that changes its access: suspension for delinquency, reactivation after

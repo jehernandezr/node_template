@@ -1,11 +1,11 @@
 import { z } from 'zod';
 import { IdSchema, TimestampSchema } from '@contracts/platform';
-import { IdentityLimits } from '../constants/identity.constants.js';
+import { IdentityLimits } from '../constants/identity.constants.ts';
 import {
   AuthMethodReference,
   MfaFactor,
   SignInStatus,
-} from '../enums/auth.enum.js';
+} from '../enums/auth.enum.ts';
 import type {
   MfaChallenge,
   MfaChallengeRequest,
@@ -17,8 +17,8 @@ import type {
   SignInResponse,
   StepUpResult,
   StepUpVerifyRequest,
-} from '../types/auth.type.js';
-import { DeviceSignatureSchema } from './device.schema.js';
+} from '../types/auth.type.ts';
+import { DeviceSignatureSchema } from './device.schema.ts';
 
 const BASE64URL = /^[A-Za-z0-9_-]+$/;
 

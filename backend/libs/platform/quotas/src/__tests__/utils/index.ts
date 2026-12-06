@@ -1,1 +1,1 @@
-export { InMemoryQuotaChecker } from './in-memory-quota-checker.js';
+export { InMemoryQuotaChecker } from './in-memory-quota-checker.ts';

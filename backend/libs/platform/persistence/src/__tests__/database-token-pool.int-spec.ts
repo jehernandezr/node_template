@@ -1,11 +1,11 @@
 import { ContainerRuntime } from '@platform/kernel/test-utils';
 import type { DataSource, QueryRunner } from 'typeorm';
-import { databaseConfigSchema } from '../config/database.config.js';
-import { EntityRegistry } from '../entity-registry.js';
-import { DatabaseKind } from '../model/database-kind.enum.js';
-import { PostgresDataSourceFactory } from '../postgres-data-source-factory.js';
-import { RecordingDatabaseTokenProvider } from './utils/recording-database-token-provider.js';
-import { TestDatabaseServer } from './utils/test-database-server.js';
+import { databaseConfigSchema } from '../config/database.config.ts';
+import { EntityRegistry } from '../entity-registry.ts';
+import { DatabaseKind } from '../model/database-kind.enum.ts';
+import { PostgresDataSourceFactory } from '../postgres-data-source-factory.ts';
+import { RecordingDatabaseTokenProvider } from './utils/recording-database-token-provider.ts';
+import { TestDatabaseServer } from './utils/test-database-server.ts';
 
 const runtime = new ContainerRuntime(process.env);
 

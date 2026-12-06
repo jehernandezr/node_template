@@ -1,4 +1,4 @@
-import type { ShardRegistration } from '../model/shard-registration.js';
+import type { ShardRegistration } from '../model/shard-registration.ts';
 
 /**
  * Registers the logical shards of a service in its directory (`shard_instances`). It only inserts: a stored row is

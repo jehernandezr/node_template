@@ -1,11 +1,11 @@
 import { Test } from '@nestjs/testing';
 import type { RepositoryKit } from '@platform/persistence';
 import { ConfigModule } from '@platform/config/nest';
-import { PostgresHybridSearch } from '../../postgres/postgres-hybrid-search.js';
-import { SearchIndexFactory } from '../../search-index-factory.js';
-import { SearchMode } from '../../search-mode.enum.js';
-import { HashingEmbeddingProvider } from '../../__tests__/utils/index.js';
-import { SearchModule } from '../search.module.js';
+import { PostgresHybridSearch } from '../../postgres/postgres-hybrid-search.ts';
+import { SearchIndexFactory } from '../../search-index-factory.ts';
+import { SearchMode } from '../../search-mode.enum.ts';
+import { HashingEmbeddingProvider } from '../../__tests__/utils/index.ts';
+import { SearchModule } from '../search.module.ts';
 
 describe('SearchModule', () => {
   it('wires the embedding provider into the hybrid index', async () => {

@@ -1,8 +1,8 @@
 import { MigrationPhase } from '@platform/persistence';
-import type { DestructiveSqlDetector } from './destructive-sql-detector.js';
-import type { MigrationSource } from './migration-source.type.js';
-import type { MigrationSourceScanner } from './migration-source-scanner.js';
-import type { ReviewedTightenings } from './reviewed-tightenings.js';
+import type { DestructiveSqlDetector } from './destructive-sql-detector.ts';
+import type { MigrationSource } from './migration-source.type.ts';
+import type { MigrationSourceScanner } from './migration-source-scanner.ts';
+import type { ReviewedTightenings } from './reviewed-tightenings.ts';
 
 /**
  * Expand and contract for migrations: a destructive statement, or a tightening of a table that already exists, in

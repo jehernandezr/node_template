@@ -1,4 +1,4 @@
-import { MimePlainText } from '../mime-plain-text.js';
+import { MimePlainText } from '../mime-plain-text.ts';
 
 const crlf = (lines: readonly string[]): string => lines.join('\r\n');
 

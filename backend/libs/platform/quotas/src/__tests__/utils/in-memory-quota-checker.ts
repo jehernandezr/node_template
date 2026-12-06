@@ -1,6 +1,6 @@
 import type { UsageMetric } from '@contracts/billing';
-import type { QuotaCheck } from '../../quota-check.js';
-import { QuotaChecker } from '../../quota-checker.js';
+import type { QuotaCheck } from '../../quota-check.ts';
+import { QuotaChecker } from '../../quota-checker.ts';
 
 /** Quotas set by the test, per tenant and metric; with no limit set, everything fits. */
 export class InMemoryQuotaChecker extends QuotaChecker {

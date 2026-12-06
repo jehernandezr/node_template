@@ -1,5 +1,5 @@
 import type { Deadline } from '@platform/primitives';
-import type { SagaCallContext } from '../model/saga-call-context.js';
+import type { SagaCallContext } from '../model/saga-call-context.ts';
 
 /** Per-call values that the engine hands to the invoker. */
 export interface InvokeOptions {

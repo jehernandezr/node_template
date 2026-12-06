@@ -1,5 +1,5 @@
 import { FailureKind, PlatformError } from '@platform/kernel';
-import { AuthErrorCode } from './auth-error-code.enum.js';
+import { AuthErrorCode } from './auth-error-code.enum.ts';
 
 /** The issuer JWKS could not be downloaded or interpreted. It is transient: the next attempt may succeed. */
 export class JwksUnavailableError extends PlatformError {

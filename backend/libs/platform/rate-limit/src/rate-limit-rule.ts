@@ -1,5 +1,5 @@
-import { RateLimitArgumentGuard } from './errors/rate-limit-argument-guard.js';
-import { RateLimitLimits } from './rate-limit-limits.js';
+import { RateLimitArgumentGuard } from './errors/rate-limit-argument-guard.ts';
+import { RateLimitLimits } from './rate-limit-limits.ts';
 
 /**
  * Limit of `limit` units per sliding window of `windowMs`. The name and

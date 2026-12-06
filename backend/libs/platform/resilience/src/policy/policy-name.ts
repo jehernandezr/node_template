@@ -1,4 +1,4 @@
-import { ResilienceGuard } from '../errors/resilience-guard.js';
+import { ResilienceGuard } from '../errors/resilience-guard.ts';
 
 /**
  * Name of a resilience policy. A value object instead of a

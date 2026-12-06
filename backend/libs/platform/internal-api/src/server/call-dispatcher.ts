@@ -9,19 +9,19 @@ import {
   TimerScheduler,
   type CallOutcomeFactory,
 } from '@platform/primitives';
-import { IdempotencyKeyPolicy } from '../contract/idempotency-key-policy.js';
-import { InputViolation } from '../contract/input-violation.js';
-import { InternalApiReason } from '../contract/internal-api-reason.enum.js';
-import { CallTenant } from '../contract/call-tenant.js';
-import type { PayloadLimit } from '../contract/payload-limit.js';
-import { InternalApiErrorCode } from '../errors/internal-api-error-code.enum.js';
-import type { CallMeta } from '../transport/call-meta.js';
-import type { ClaimKeeper } from './claim-keeper.js';
-import type { CompensationTombstones } from './compensation-tombstones.js';
-import { GateDecisionKind } from './gate-decision.js';
-import type { IdempotencyGate } from './idempotency-gate.js';
-import type { CallRoute } from './call-route.js';
-import type { UnitOfWorkRunner } from './unit-of-work-runner.js';
+import { IdempotencyKeyPolicy } from '../contract/idempotency-key-policy.ts';
+import { InputViolation } from '../contract/input-violation.ts';
+import { InternalApiReason } from '../contract/internal-api-reason.enum.ts';
+import { CallTenant } from '../contract/call-tenant.ts';
+import type { PayloadLimit } from '../contract/payload-limit.ts';
+import { InternalApiErrorCode } from '../errors/internal-api-error-code.enum.ts';
+import type { CallMeta } from '../transport/call-meta.ts';
+import type { ClaimKeeper } from './claim-keeper.ts';
+import type { CompensationTombstones } from './compensation-tombstones.ts';
+import { GateDecisionKind } from './gate-decision.ts';
+import type { IdempotencyGate } from './idempotency-gate.ts';
+import type { CallRoute } from './call-route.ts';
+import type { UnitOfWorkRunner } from './unit-of-work-runner.ts';
 
 /**
  * Validates an incoming call against the contract, opens the tenant it names as the ambient tenant and takes it to its

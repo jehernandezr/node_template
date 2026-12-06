@@ -1,4 +1,4 @@
-import { DerivedIds } from '../derived-ids.js';
+import { DerivedIds } from '../derived-ids.ts';
 
 const SOURCE = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9e01';
 

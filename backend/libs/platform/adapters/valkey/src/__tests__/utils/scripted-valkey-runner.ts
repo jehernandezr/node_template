@@ -1,5 +1,5 @@
-import type { ValkeyArgument } from '../../valkey-argument.js';
-import type { ValkeyCommandRunner } from '../../valkey-command-runner.js';
+import type { ValkeyArgument } from '../../valkey-argument.ts';
+import type { ValkeyCommandRunner } from '../../valkey-command-runner.ts';
 
 /** A sent command: name and arguments. */
 export type RecordedCommand = readonly [string, ValkeyArgument[]];

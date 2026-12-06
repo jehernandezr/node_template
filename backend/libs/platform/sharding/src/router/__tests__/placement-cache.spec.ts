@@ -4,10 +4,10 @@ import {
   InMemoryRoutingCache,
   PlacementBuilder,
   TestTenants,
-} from '../../__tests__/utils/index.js';
-import type { RoutingCache } from '../../ports/routing-cache.js';
-import { PlacementCache } from '../placement-cache.js';
-import { SharedRecordKind } from '../shared-record-kind.enum.js';
+} from '../../__tests__/utils/index.ts';
+import type { RoutingCache } from '../../ports/routing-cache.ts';
+import { PlacementCache } from '../placement-cache.ts';
+import { SharedRecordKind } from '../shared-record-kind.enum.ts';
 
 const LOCAL_TTL_MS = 60_000;
 const SHARED_TTL_MS = 300_000;

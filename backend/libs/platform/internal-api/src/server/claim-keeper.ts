@@ -1,9 +1,9 @@
 import type { Clock } from '@platform/kernel';
 import type { LoggerPort } from '@platform/observability';
 import { TimerScheduler } from '@platform/primitives';
-import type { ClaimedCall } from './claimed-call.js';
-import type { ClaimKeeperOptions } from './claim-keeper-options.js';
-import type { ProcessedCallStore } from './processed-call-store.js';
+import type { ClaimedCall } from './claimed-call.ts';
+import type { ClaimKeeperOptions } from './claim-keeper-options.ts';
+import type { ProcessedCallStore } from './processed-call-store.ts';
 
 /**
  * Keeps the idempotency key alive while its handler runs: renews the lease every `renewEveryMs`. This way another

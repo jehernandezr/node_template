@@ -1,6 +1,6 @@
 import { DomainError, FailureKind, PlatformError } from '@platform/kernel';
-import { FailureClassifier } from '../failure-classifier.js';
-import type { FailureRule } from '../failure-rule.js';
+import { FailureClassifier } from '../failure-classifier.ts';
+import type { FailureRule } from '../failure-rule.ts';
 
 class OutOfStockError extends DomainError {
   override readonly code = 'SALES.STOCK.OUT_OF_STOCK';

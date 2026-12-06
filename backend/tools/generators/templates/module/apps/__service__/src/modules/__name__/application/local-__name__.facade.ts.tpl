@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { __Name__Facade } from './__name__.facade.js';
+import { __Name__Facade } from './__name__.facade.ts';
 
 /** What other modules of the service may ask of __name__, answered in the same process. */
 @Injectable()

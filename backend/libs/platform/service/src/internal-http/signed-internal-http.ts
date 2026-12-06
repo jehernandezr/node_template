@@ -10,8 +10,8 @@ import {
 import type {
   ServiceInternalHttpContext,
   ServiceInternalHttpSettings,
-} from '../service-internal-api.js';
-import type { InternalHttpConfig } from './internal-http.config.js';
+} from '../service-internal-api.ts';
+import type { InternalHttpConfig } from './internal-http.config.ts';
 
 /**
  * HTTP transport of a service's internal API. Incoming calls are authenticated as `INTERNAL_API_AUTH` says: with the

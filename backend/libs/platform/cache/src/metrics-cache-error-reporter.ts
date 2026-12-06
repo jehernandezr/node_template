@@ -1,5 +1,5 @@
-import { CacheErrorReporter } from './cache-error-reporter.js';
-import type { CacheMetrics } from './cache-metrics.js';
+import { CacheErrorReporter } from './cache-error-reporter.ts';
+import type { CacheMetrics } from './cache-metrics.ts';
 
 /** Reports each absorbed failure as a metric, with the cache name as an attribute. */
 export class MetricsCacheErrorReporter extends CacheErrorReporter {

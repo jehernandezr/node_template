@@ -1,7 +1,7 @@
-import { RecordingLogger } from '../../__tests__/utils/recording-logger.js';
-import { SagaInstanceBuilder } from '../../__tests__/utils/saga-instance-builder.js';
-import { SagaEventPublisher } from '../saga-event-publisher.js';
-import { SagaEventKind } from '../../model/saga-event-kind.enum.js';
+import { RecordingLogger } from '../../__tests__/utils/recording-logger.ts';
+import { SagaInstanceBuilder } from '../../__tests__/utils/saga-instance-builder.ts';
+import { SagaEventPublisher } from '../saga-event-publisher.ts';
+import { SagaEventKind } from '../../model/saga-event-kind.enum.ts';
 
 describe('SagaEventPublisher', () => {
   const instance = SagaInstanceBuilder.aSaga()

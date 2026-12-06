@@ -1,12 +1,12 @@
 import { defineEvent } from '@contracts/platform';
-import { IdentityEvent } from '../enums/identifiers.enum.js';
-import { UserErasedPayloadSchema } from '../schemas/orchestration.schema.js';
+import { IdentityEvent } from '../enums/identifiers.enum.ts';
+import { UserErasedPayloadSchema } from '../schemas/orchestration.schema.ts';
 import {
   UserEmailChangedPayloadSchema,
   UserReactivatedPayloadSchema,
   UserRegisteredPayloadSchema,
   UserSuspendedPayloadSchema,
-} from '../schemas/event.schema.js';
+} from '../schemas/event.schema.ts';
 
 export const UserRegisteredEvent = defineEvent({
   type: IdentityEvent.UserRegistered,

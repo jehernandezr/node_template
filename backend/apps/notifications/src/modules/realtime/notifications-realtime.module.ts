@@ -5,8 +5,8 @@ import {
 } from '@platform/adapters-valkey';
 import { ValkeyRealtimeModule } from '@platform/adapters-valkey/nest';
 import { RealtimeModule } from '@platform/realtime/nest';
-import { RealtimeFacade } from './application/realtime.facade.js';
-import { StreamRealtimeFacade } from './application/stream-realtime.facade.js';
+import { RealtimeFacade } from './application/realtime.facade.ts';
+import { StreamRealtimeFacade } from './application/stream-realtime.facade.ts';
 
 /** Streaming routes: SSE outside the contract, like `/health`, and the Socket.IO namespace. */
 export const NotificationsStreamEndpoints = {

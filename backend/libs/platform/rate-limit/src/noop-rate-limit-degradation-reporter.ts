@@ -1,4 +1,4 @@
-import { RateLimitDegradationReporter } from './rate-limit-degradation-reporter.js';
+import { RateLimitDegradationReporter } from './rate-limit-degradation-reporter.ts';
 
 /** Reporter that discards failures. It is the default value. */
 export class NoopRateLimitDegradationReporter extends RateLimitDegradationReporter {

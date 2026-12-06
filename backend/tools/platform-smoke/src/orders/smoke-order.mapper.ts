@@ -1,8 +1,8 @@
 import type { EntityMapper } from '@platform/persistence';
 import { Injectable } from '@nestjs/common';
-import { SmokeOrder } from './smoke-order.js';
-import { SmokeOrderEntity } from './smoke-order.entity.js';
-import { SmokeOrderStatus } from './smoke-order-status.enum.js';
+import { SmokeOrder } from './smoke-order.ts';
+import { SmokeOrderEntity } from './smoke-order.entity.ts';
+import { SmokeOrderStatus } from './smoke-order-status.enum.ts';
 
 /** Translates between the aggregate and the row. A version without a value inserts; with a value, it updates. */
 @Injectable()

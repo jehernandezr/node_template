@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { DestructiveSqlDetector } from '../destructive-sql-detector.js';
-import { DestructiveStatement } from '../destructive-statement.enum.js';
+import { DestructiveSqlDetector } from '../destructive-sql-detector.ts';
+import { DestructiveStatement } from '../destructive-statement.enum.ts';
 
 const GUIDE = join(
   __dirname,

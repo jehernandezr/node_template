@@ -1,5 +1,5 @@
-import { BulkheadFullError } from '../bulkhead-full.error.js';
-import { ResilienceErrorCode } from '../resilience-error-code.enum.js';
+import { BulkheadFullError } from '../bulkhead-full.error.ts';
+import { ResilienceErrorCode } from '../resilience-error-code.enum.ts';
 
 describe('BulkheadFullError', () => {
   it('reports a transient, retryable full bulkhead', () => {

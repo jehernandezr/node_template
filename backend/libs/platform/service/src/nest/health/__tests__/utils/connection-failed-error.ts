@@ -1,4 +1,4 @@
-import { ProbeErrorName } from './probe-error-name.enum.js';
+import { ProbeErrorName } from './probe-error-name.enum.ts';
 
 /** Simulated connection error. Its message carries connection data, which must never appear in the health report. */
 export class ConnectionFailedError extends Error {

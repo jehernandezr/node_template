@@ -1,2 +1,2 @@
-export * from './identifiers.enum.js';
-export * from './notifications.enum.js';
+export * from './identifiers.enum.ts';
+export * from './notifications.enum.ts';

@@ -1,5 +1,5 @@
-import { InternalApiErrorCode } from '../../errors/internal-api-error-code.enum.js';
-import { ServiceBaseUrls } from '../service-base-urls.js';
+import { InternalApiErrorCode } from '../../errors/internal-api-error-code.enum.ts';
+import { ServiceBaseUrls } from '../service-base-urls.ts';
 
 describe('ServiceBaseUrls', () => {
   describe('urlFor', () => {

@@ -1,6 +1,6 @@
 import type { UserRef } from '@contracts/platform';
-import type { PushMessage } from '../domain/push-message.js';
-import type { PushOutcome } from '../domain/push-outcome.enum.js';
+import type { PushMessage } from '../domain/push-message.ts';
+import type { PushOutcome } from '../domain/push-outcome.enum.ts';
 
 /** Push for the other modules. */
 export abstract class PushFacade {

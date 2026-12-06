@@ -1,11 +1,11 @@
-import { PersistenceErrorCode } from '../errors/persistence-error-code.enum.js';
-import type { ShardTarget } from '../model/shard-target.js';
-import { OptimisticWriter } from '../optimistic-writer.js';
-import { PersistenceFeature } from '../persistence-feature.js';
-import { RepositoryKit } from '../repository-kit.js';
-import { ShardTargets } from '../shard-targets.js';
-import { UserShardRepository } from '../user-shard-repository.js';
-import { StubShardedLayer } from './utils/stub-sharded-layer.js';
+import { PersistenceErrorCode } from '../errors/persistence-error-code.enum.ts';
+import type { ShardTarget } from '../model/shard-target.ts';
+import { OptimisticWriter } from '../optimistic-writer.ts';
+import { PersistenceFeature } from '../persistence-feature.ts';
+import { RepositoryKit } from '../repository-kit.ts';
+import { ShardTargets } from '../shard-targets.ts';
+import { UserShardRepository } from '../user-shard-repository.ts';
+import { StubShardedLayer } from './utils/stub-sharded-layer.ts';
 
 const TENANT_A = StubShardedLayer.TENANT_A;
 const TENANT_B = StubShardedLayer.TENANT_B;

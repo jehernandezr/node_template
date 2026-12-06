@@ -1,6 +1,6 @@
 import type { AccessRequirement } from '@contracts/platform';
-import type { Actor } from '../actor/actor.js';
-import type { AccessGrant } from './access-grant.js';
+import type { Actor } from '../actor/actor.ts';
+import type { AccessGrant } from './access-grant.ts';
 
 /** Input of `AccessEvaluator.evaluate`. */
 export interface AccessEvaluation {

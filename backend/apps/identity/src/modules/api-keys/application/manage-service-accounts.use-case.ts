@@ -10,11 +10,11 @@ import {
 import type { Actor } from '@platform/auth';
 import { AuthStateWriter } from '@platform/auth';
 import { Clock, IdGenerator, TransactionManager } from '@platform/kernel';
-import { ApiKeyRepository } from '../ports/api-key.repository.js';
-import type { ServiceAccount } from '../domain/service-account.js';
-import { ApiKeyViews } from './api-key-views.js';
-import { GrantablePermissions } from './grantable-permissions.js';
-import { IdentityError } from '../../../shared/errors/identity.error.js';
+import { ApiKeyRepository } from '../ports/api-key.repository.ts';
+import type { ServiceAccount } from '../domain/service-account.ts';
+import { ApiKeyViews } from './api-key-views.ts';
+import { GrantablePermissions } from './grantable-permissions.ts';
+import { IdentityError } from '../../../shared/errors/identity.error.ts';
 
 /** The tenant's service accounts. Disabling one revokes its keys in the same step. */
 @Injectable()

@@ -5,11 +5,11 @@ import { HttpRequestKey } from '@platform/http/nest';
 import { FixedClock } from '@platform/kernel/test-utils';
 import { SilentLogger } from '@platform/messaging/test-utils';
 import { lastValueFrom, of } from 'rxjs';
-import { BufferedUsageRecorder } from '../../buffered-usage-recorder.js';
-import { InMemoryUsageCounterStore } from '../../in-memory-usage-counter-store.js';
-import { UsageCounterStore } from '../../usage-counter-store.js';
-import { UsageWindowClock } from '../../usage-window-clock.js';
-import { ApiCallMeteringInterceptor } from '../api-call-metering.interceptor.js';
+import { BufferedUsageRecorder } from '../../buffered-usage-recorder.ts';
+import { InMemoryUsageCounterStore } from '../../in-memory-usage-counter-store.ts';
+import { UsageCounterStore } from '../../usage-counter-store.ts';
+import { UsageWindowClock } from '../../usage-window-clock.ts';
+import { ApiCallMeteringInterceptor } from '../api-call-metering.interceptor.ts';
 
 const TENANT = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a01';
 const serviceAccount = TestActors.serviceAccount(TENANT);

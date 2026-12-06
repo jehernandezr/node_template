@@ -6,15 +6,15 @@ import {
   PlatformErrorCode,
 } from '@contracts/platform';
 import { z } from 'zod';
-import { billingContract } from '../contract.js';
+import { billingContract } from '../contract.ts';
 import {
   BillingCommand,
   BillingErrorCode,
   BillingEvent,
   BillingCall,
   BillingRoute,
-} from '../enums/identifiers.enum.js';
-import { billingErrorCatalog } from '../errors/billing-error-catalog.js';
+} from '../enums/identifiers.enum.ts';
+import { billingErrorCatalog } from '../errors/billing-error-catalog.ts';
 
 const routes = Object.values(billingContract.routes);
 const calls = Object.values(billingContract.calls);

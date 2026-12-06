@@ -1,4 +1,4 @@
-import type { OutgoingEmail } from '../domain/outgoing-email.js';
+import type { OutgoingEmail } from '../domain/outgoing-email.ts';
 
 /**
  * `multipart/alternative` MIME message with text and HTML in base64: this way no line starts with a dot or

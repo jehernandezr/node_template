@@ -1,5 +1,5 @@
-import { SmokeService } from '../../smoke-service.enum.js';
-import type { SmokeEnvironment } from '../../smoke-environment.js';
+import { SmokeService } from '../../smoke-service.enum.ts';
+import type { SmokeEnvironment } from '../../smoke-environment.ts';
 import { ValkeyTestServer } from '@platform/adapters-valkey/test-utils';
 import type { SharedPostgres } from '@platform/kernel/test-utils';
 import { TestDatabaseServer } from '@platform/persistence/test-utils';

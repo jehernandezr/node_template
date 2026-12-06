@@ -15,8 +15,8 @@ import {
   ClosingApplicationFactory,
   LatticeEventBuilder,
 } from '@platform/service/test-utils';
-import { identityService } from '../identity.service.js';
-import { IdentityTestApp } from './utils/index.js';
+import { identityService } from '../identity.service.ts';
+import { IdentityTestApp } from './utils/index.ts';
 
 const runtime = new ContainerRuntime(process.env);
 

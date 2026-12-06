@@ -1,5 +1,5 @@
-import type { ShardDirectoryChangeSubscriber } from './ports/shard-directory-change-subscriber.js';
-import type { ShardRouter } from './shard-router.js';
+import type { ShardDirectoryChangeSubscriber } from './ports/shard-directory-change-subscriber.ts';
+import type { ShardRouter } from './shard-router.ts';
 
 /**
  * Keeps a `ShardRouter` subscribed to the directory change channel:

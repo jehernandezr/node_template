@@ -1,4 +1,4 @@
-import { BloomMath } from '../bloom-math.js';
+import { BloomMath } from '../bloom-math.ts';
 
 describe('BloomMath.murmur3', () => {
   it('matches the reference vectors', () => {

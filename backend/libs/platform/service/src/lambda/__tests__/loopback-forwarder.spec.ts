@@ -1,9 +1,9 @@
 import { createServer, type IncomingMessage, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { ApiGatewayEventBuilder } from '../../__tests__/utils/api-gateway-event.builder.js';
-import { ApiGatewayRequestMapper } from '../api-gateway-request-mapper.js';
-import { ApiGatewayResponseMapper } from '../api-gateway-response-mapper.js';
-import { LoopbackForwarder } from '../loopback-forwarder.js';
+import { ApiGatewayEventBuilder } from '../../__tests__/utils/api-gateway-event.builder.ts';
+import { ApiGatewayRequestMapper } from '../api-gateway-request-mapper.ts';
+import { ApiGatewayResponseMapper } from '../api-gateway-response-mapper.ts';
+import { LoopbackForwarder } from '../loopback-forwarder.ts';
 
 /** What the test server returns: what it received, as JSON. */
 interface Echo {

@@ -12,7 +12,7 @@ import { CallHandler, type HandlerResult } from '@platform/internal-api';
 import { InProcessInternalApi } from '@platform/internal-api/test-utils';
 import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { CallOutcome } from '@platform/primitives';
-import { InternalAccessGrantSource } from '../internal-access-grant-source.js';
+import { InternalAccessGrantSource } from '../internal-access-grant-source.ts';
 
 const TENANT = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f02';
 const MEMBER = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f01';

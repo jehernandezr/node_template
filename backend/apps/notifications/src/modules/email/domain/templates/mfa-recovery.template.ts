@@ -1,6 +1,6 @@
 import { EmailTemplate as EmailTemplateKey } from '@contracts/notifications';
-import type { EmailCopy } from './email-copy.js';
-import { EmailTemplate } from './email-template.js';
+import type { EmailCopy } from './email-copy.ts';
+import { EmailTemplate } from './email-template.ts';
 
 /** Email that confirms the recovery of the second factor. */
 export class MfaRecoveryTemplate extends EmailTemplate {

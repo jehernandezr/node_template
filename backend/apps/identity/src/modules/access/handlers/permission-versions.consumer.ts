@@ -4,7 +4,7 @@ import {
   type PermissionsChangedPayload,
 } from '@contracts/identity';
 import { Subscribe } from '@platform/messaging/nest';
-import { AccessFacade } from '../application/access.facade.js';
+import { AccessFacade } from '../application/access.facade.ts';
 
 /**
  * Replays the permission versions of identity into the shared auth state (queue `identity-auth-state`). The use

@@ -4,8 +4,8 @@ import {
   type QuotaCheck,
   type UsageMetric,
 } from '@contracts/billing';
-import { SubscriptionsFacade } from '../../subscriptions/index.js';
-import { PeriodUsage } from './period-usage.js';
+import { SubscriptionsFacade } from '../../subscriptions/index.ts';
+import { PeriodUsage } from './period-usage.ts';
 
 /**
  * Checks whether a tenant may consume more units of a metric in its current period. A metric the plan does not limit

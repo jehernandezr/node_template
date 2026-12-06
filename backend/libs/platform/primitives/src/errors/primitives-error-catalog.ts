@@ -1,5 +1,5 @@
 import { defineErrorCatalog, ErrorSpecs } from '@contracts/platform';
-import { PrimitivesErrorCode } from './primitives-error-code.enum.js';
+import { PrimitivesErrorCode } from './primitives-error-code.enum.ts';
 
 /** Catalog of the `@platform/primitives` codes; none of them reaches the client. */
 export const primitivesErrorCatalog = defineErrorCatalog(PrimitivesErrorCode, {

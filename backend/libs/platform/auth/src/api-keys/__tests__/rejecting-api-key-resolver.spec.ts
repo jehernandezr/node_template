@@ -1,5 +1,5 @@
-import type { ApiKeyResolver } from '../api-key-resolver.js';
-import { RejectingApiKeyResolver } from '../rejecting-api-key-resolver.js';
+import type { ApiKeyResolver } from '../api-key-resolver.ts';
+import { RejectingApiKeyResolver } from '../rejecting-api-key-resolver.ts';
 
 describe('RejectingApiKeyResolver', () => {
   it('resolves every key to undefined', async () => {

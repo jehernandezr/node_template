@@ -4,7 +4,7 @@ import {
   DeadlineExceededError,
   TimerScheduler,
 } from '@platform/primitives';
-import type { CallerWaitOptions } from './caller-wait-options.js';
+import type { CallerWaitOptions } from './caller-wait-options.ts';
 
 /**
  * A caller's wait on work that may be shared. The work

@@ -1,4 +1,4 @@
-import { HttpHeader } from '../../http-header.enum.js';
+import { HttpHeader } from '../../http-header.enum.ts';
 
 /** The `CloudFront-Viewer-Address` header CloudFront adds in front of a deployed service, for a test client. */
 export class ViewerAddress {

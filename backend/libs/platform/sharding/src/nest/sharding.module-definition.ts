@@ -2,7 +2,7 @@ import {
   ConfigurableModuleBuilder,
   type ConfigurableModuleAsyncOptions,
 } from '@nestjs/common';
-import type { ShardingModuleOptions } from './sharding-module-options.js';
+import type { ShardingModuleOptions } from './sharding-module-options.ts';
 
 /** Options of `ShardingModule.forRootAsync`, without the adapters. */
 export type ShardingModuleAsyncOptions =

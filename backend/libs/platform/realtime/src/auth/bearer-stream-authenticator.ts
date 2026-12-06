@@ -1,6 +1,6 @@
 import { AccessTokenVerifier, AuthenticationError } from '@platform/auth';
-import { AccessTokenStreamAuthenticator } from './access-token-stream-authenticator.js';
-import type { StreamCredentials } from './stream-credentials.js';
+import { AccessTokenStreamAuthenticator } from './access-token-stream-authenticator.ts';
+import type { StreamCredentials } from './stream-credentials.ts';
 
 /** Access token in `Authorization: Bearer`: used by the native app and the front's SSE client. */
 export class BearerStreamAuthenticator extends AccessTokenStreamAuthenticator {

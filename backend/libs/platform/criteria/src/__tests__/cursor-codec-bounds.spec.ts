@@ -1,14 +1,14 @@
 import { CursorSchema, Pagination, pageOf } from '@contracts/platform';
 import { PlatformError } from '@platform/kernel';
 import { z } from 'zod';
-import { CursorCodec } from '../cursor-codec.js';
+import { CursorCodec } from '../cursor-codec.ts';
 import {
   MAX_CURSOR_LENGTH,
   MAX_CURSOR_TEXT_LENGTH,
   MAX_CURSOR_VALUES,
-} from '../cursor.js';
-import { CriteriaErrorCode } from '../errors/criteria-error-code.enum.js';
-import { CriteriaError } from '../errors/criteria-error.js';
+} from '../cursor.ts';
+import { CriteriaErrorCode } from '../errors/criteria-error-code.enum.ts';
+import { CriteriaError } from '../errors/criteria-error.ts';
 
 function b64(value: unknown): string {
   return Buffer.from(JSON.stringify(value), 'utf8').toString('base64url');

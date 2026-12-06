@@ -1,5 +1,5 @@
-import { OPENAPI_VERSION } from './export-constants.js';
-import type { Json, JsonObject } from './json.type.js';
+import { OPENAPI_VERSION } from './export-constants.ts';
+import type { Json, JsonObject } from './json.type.ts';
 
 /** A route as it appears in `contract.json`. */
 interface ExportedRoute {

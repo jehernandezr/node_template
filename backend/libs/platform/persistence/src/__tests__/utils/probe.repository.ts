@@ -1,9 +1,9 @@
-import { TenantIsolatedRepository } from '../../tenant-isolated-repository.js';
-import type { RepositoryKit } from '../../repository-kit.js';
-import { ProbeEntity } from './probe.entity.js';
-import type { ProbeMapper } from './probe.mapper.js';
-import type { Probe } from './probe.js';
-import { SESSION_PROBE_SQL, type SessionProbe } from './session-probe.js';
+import { TenantIsolatedRepository } from '../../tenant-isolated-repository.ts';
+import type { RepositoryKit } from '../../repository-kit.ts';
+import { ProbeEntity } from './probe.entity.ts';
+import type { ProbeMapper } from './probe.mapper.ts';
+import type { Probe } from './probe.ts';
+import { SESSION_PROBE_SQL, type SessionProbe } from './session-probe.ts';
 
 /** Sample repository: the minimum a service writes on top of `TenantIsolatedRepository`. */
 export class ProbeRepository extends TenantIsolatedRepository {

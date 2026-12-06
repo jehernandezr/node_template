@@ -1,5 +1,5 @@
 import type { INestApplicationContext } from '@nestjs/common';
-import { ApplicationContextFactory } from '../../application-context-factory.js';
+import { ApplicationContextFactory } from '../../application-context-factory.ts';
 
 /** Hands out the same test context on every request and counts how many it was asked for. */
 export class FixedContextFactory extends ApplicationContextFactory {

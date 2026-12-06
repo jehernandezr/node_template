@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto';
-import { MailedCode } from '../mailed-code.js';
-import { MailedCodeKind } from '../mailed-code-kind.enum.js';
+import { MailedCode } from '../mailed-code.ts';
+import { MailedCodeKind } from '../mailed-code-kind.enum.ts';
 
 describe('MailedCode', () => {
   const token = `${randomBytes(32).toString('base64url')}-_`;

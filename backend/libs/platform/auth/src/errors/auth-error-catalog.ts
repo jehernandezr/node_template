@@ -1,5 +1,5 @@
 import { defineErrorCatalog, ErrorSpecs } from '@contracts/platform';
-import { AuthErrorCode } from './auth-error-code.enum.js';
+import { AuthErrorCode } from './auth-error-code.enum.ts';
 
 /** Catalog of the `@platform/auth` codes. */
 export const authErrorCatalog = defineErrorCatalog(AuthErrorCode, {

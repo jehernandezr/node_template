@@ -1,25 +1,25 @@
 import { Compensation, validateContract } from '@contracts/platform';
-import { notificationsContract } from '../contract.js';
+import { notificationsContract } from '../contract.ts';
 import {
   NotificationsErrorCode,
   NotificationsCall,
-} from '../enums/identifiers.enum.js';
+} from '../enums/identifiers.enum.ts';
 import {
   EmailTemplate,
   NotificationType,
   TemplateParameter,
-} from '../enums/notifications.enum.js';
+} from '../enums/notifications.enum.ts';
 import {
   EraseNotificationsUserDataCall,
   RestoreNotificationsUserDataCall,
   NotifyUserCall,
   SendEmailCall,
-} from '../internal/notification.calls.js';
+} from '../internal/notification.calls.ts';
 import {
   NotifyUserInputSchema,
   SendEmailInputSchema,
-} from '../schemas/notification.schema.js';
-import { Ids, UuidV4 } from './utils/fixtures.js';
+} from '../schemas/notification.schema.ts';
+import { Ids, UuidV4 } from './utils/fixtures.ts';
 
 const calls = Object.values(notificationsContract.calls);
 const byId = new Map(calls.map((op) => [op.id, op]));

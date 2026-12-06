@@ -8,48 +8,48 @@ import {
   TenantContext,
 } from '@platform/observability';
 import { ShardRouter, TenantWriteWaiter } from '@platform/sharding';
-import { AcrossShards } from '../across-shards.js';
-import { CatalogDataSource } from '../catalog-data-source.js';
-import { ConfigInstanceEndpointResolver } from '../config-instance-endpoint-resolver.js';
+import { AcrossShards } from '../across-shards.ts';
+import { CatalogDataSource } from '../catalog-data-source.ts';
+import { ConfigInstanceEndpointResolver } from '../config-instance-endpoint-resolver.ts';
 import {
   DatabaseConfig,
   type DatabaseSettings,
-} from '../config/database.config.js';
-import { PersistenceContextProvider } from '../context/persistence-context-provider.js';
-import { RequestPersistenceContextProvider } from '../context/request-persistence-context-provider.js';
-import { EntityManagerProvider } from '../entity-manager-provider.js';
-import { ReplicaRunners } from '../replica-runners.js';
-import { EntityRegistry } from '../entity-registry.js';
-import { DatabaseAuth } from '../model/database-auth.enum.js';
-import { DatabaseKind } from '../model/database-kind.enum.js';
-import type { PersistenceFeatureOptions } from '../model/persistence-feature-options.js';
-import type { PersistenceModuleOptions } from '../model/persistence-module-options.js';
-import { OptimisticWriter } from '../optimistic-writer.js';
-import { PersistenceError } from '../errors/persistence-error.js';
-import { PersistenceErrorCode } from '../errors/persistence-error-code.enum.js';
-import { PasswordDatabaseTokenProvider } from '../password-database-token-provider.js';
-import { PersistenceFeature } from '../persistence-feature.js';
-import { PostgresDataSourceFactory } from '../postgres-data-source-factory.js';
-import { DataSourceFactory } from '../ports/data-source-factory.js';
-import { DatabaseTokenProvider } from '../ports/database-token-provider.js';
-import { InstanceEndpointResolver } from '../ports/instance-endpoint-resolver.js';
-import { ShardLister } from '../ports/shard-lister.js';
-import { RepositoryKit } from '../repository-kit.js';
-import { ShardDataSources } from '../shard-data-sources.js';
-import { ShardResolver } from '../shard-resolver.js';
-import { ShardedMigrationRunner } from '../sharded-migration-runner.js';
-import { TenantFanOut } from '../tenant-fan-out.js';
-import { TenantMaintenanceSession } from '../tenant-maintenance-session.js';
-import { TenantWriteFence } from '../tenant-write-fence.js';
-import { TypeOrmTransactionManager } from '../typeorm-transaction-manager.js';
-import type { PersistenceModuleExtras } from './persistence-module-extras.js';
+} from '../config/database.config.ts';
+import { PersistenceContextProvider } from '../context/persistence-context-provider.ts';
+import { RequestPersistenceContextProvider } from '../context/request-persistence-context-provider.ts';
+import { EntityManagerProvider } from '../entity-manager-provider.ts';
+import { ReplicaRunners } from '../replica-runners.ts';
+import { EntityRegistry } from '../entity-registry.ts';
+import { DatabaseAuth } from '../model/database-auth.enum.ts';
+import { DatabaseKind } from '../model/database-kind.enum.ts';
+import type { PersistenceFeatureOptions } from '../model/persistence-feature-options.ts';
+import type { PersistenceModuleOptions } from '../model/persistence-module-options.ts';
+import { OptimisticWriter } from '../optimistic-writer.ts';
+import { PersistenceError } from '../errors/persistence-error.ts';
+import { PersistenceErrorCode } from '../errors/persistence-error-code.enum.ts';
+import { PasswordDatabaseTokenProvider } from '../password-database-token-provider.ts';
+import { PersistenceFeature } from '../persistence-feature.ts';
+import { PostgresDataSourceFactory } from '../postgres-data-source-factory.ts';
+import { DataSourceFactory } from '../ports/data-source-factory.ts';
+import { DatabaseTokenProvider } from '../ports/database-token-provider.ts';
+import { InstanceEndpointResolver } from '../ports/instance-endpoint-resolver.ts';
+import { ShardLister } from '../ports/shard-lister.ts';
+import { RepositoryKit } from '../repository-kit.ts';
+import { ShardDataSources } from '../shard-data-sources.ts';
+import { ShardResolver } from '../shard-resolver.ts';
+import { ShardedMigrationRunner } from '../sharded-migration-runner.ts';
+import { TenantFanOut } from '../tenant-fan-out.ts';
+import { TenantMaintenanceSession } from '../tenant-maintenance-session.ts';
+import { TenantWriteFence } from '../tenant-write-fence.ts';
+import { TypeOrmTransactionManager } from '../typeorm-transaction-manager.ts';
+import type { PersistenceModuleExtras } from './persistence-module-extras.ts';
 import {
   PERSISTENCE_OPTIONS,
   PersistenceModuleClass,
   type PersistenceModuleAsyncOptions,
-} from './persistence.module-definition.js';
-import { PersistenceShutdownHook } from './persistence-shutdown.hook.js';
-import { PERSISTENCE_CATALOG_FEATURE } from './persistence.tokens.js';
+} from './persistence.module-definition.ts';
+import { PersistenceShutdownHook } from './persistence-shutdown.hook.ts';
+import { PERSISTENCE_CATALOG_FEATURE } from './persistence.tokens.ts';
 
 const DEFAULT_IDLE_TTL_MS = 300_000;
 

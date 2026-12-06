@@ -4,9 +4,9 @@ import {
   type ResolvedBloomFilterDefinition,
 } from '@platform/bloom';
 import type { IdGenerator } from '@platform/kernel';
-import { ValkeyBloomFilter } from './valkey-bloom-filter.js';
-import type { ValkeyCommandExecutor } from './valkey-command-executor.js';
-import type { ValkeyKeyspace } from './valkey-keyspace.js';
+import { ValkeyBloomFilter } from './valkey-bloom-filter.ts';
+import type { ValkeyCommandExecutor } from './valkey-command-executor.ts';
+import type { ValkeyKeyspace } from './valkey-keyspace.ts';
 
 /** Creates the `ValkeyBloomFilter` of each definition. `BloomModule` receives it as `factory`. */
 export class ValkeyBloomFilterFactory extends BloomFilterFactory {

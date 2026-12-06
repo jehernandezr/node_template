@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { CacheModule } from '@platform/cache/nest';
-import { OutageProbeCache } from './outage-probe-cache.enum.js';
-import { OutageProbeJob } from './outage-probe-job.js';
+import { OutageProbeCache } from './outage-probe-cache.enum.ts';
+import { OutageProbeJob } from './outage-probe-job.ts';
 
 /** Business module of the outage probe: one cache namespace and one exclusive job, both on Valkey. */
 @Module({

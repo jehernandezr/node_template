@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { Valkey } from 'iovalkey';
-import { SharedValkeyHost } from './shared-valkey-host.js';
-import type { ValkeyTestHost } from './valkey-test-host.js';
+import { SharedValkeyHost } from './shared-valkey-host.ts';
+import type { ValkeyTestHost } from './valkey-test-host.ts';
 
 /**
  * Real Valkey with the bloom module: by default the one the Jest run shares. Suites run one at a time on it and Jest

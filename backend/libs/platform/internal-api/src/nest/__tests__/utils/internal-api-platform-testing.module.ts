@@ -15,7 +15,7 @@ import {
 } from '@platform/observability';
 import { FailureClassifier } from '@platform/primitives';
 import { ResilienceModule } from '@platform/resilience/nest';
-import { InMemoryProcessedCallStore } from '../../../__tests__/utils/in-memory-processed-call-store.js';
+import { InMemoryProcessedCallStore } from '../../../__tests__/utils/in-memory-processed-call-store.ts';
 
 /**
  * What `InternalApiModule` expects from the service, without real configuration or

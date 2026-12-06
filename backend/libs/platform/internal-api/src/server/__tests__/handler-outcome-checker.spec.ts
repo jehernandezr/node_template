@@ -1,14 +1,14 @@
 import { defineCall } from '@contracts/platform';
 import { CallOutcome } from '@platform/primitives';
 import { z } from 'zod';
-import { InternalApiReason } from '../../contract/internal-api-reason.enum.js';
-import { CallResolver } from '../../contract/call-resolver.js';
-import { PayloadLimit } from '../../contract/payload-limit.js';
-import { InternalApiErrorCode } from '../../errors/internal-api-error-code.enum.js';
-import { HandlerOutcomeChecker } from '../handler-outcome-checker.js';
-import { CallRoute } from '../call-route.js';
-import { ScriptedHandler } from './utils/scripted-handler.js';
-import { ServerHarness } from './utils/server-harness.js';
+import { InternalApiReason } from '../../contract/internal-api-reason.enum.ts';
+import { CallResolver } from '../../contract/call-resolver.ts';
+import { PayloadLimit } from '../../contract/payload-limit.ts';
+import { InternalApiErrorCode } from '../../errors/internal-api-error-code.enum.ts';
+import { HandlerOutcomeChecker } from '../handler-outcome-checker.ts';
+import { CallRoute } from '../call-route.ts';
+import { ScriptedHandler } from './utils/scripted-handler.ts';
+import { ServerHarness } from './utils/server-harness.ts';
 
 const Reserve = defineCall({
   id: 'stock.reserve.v1',

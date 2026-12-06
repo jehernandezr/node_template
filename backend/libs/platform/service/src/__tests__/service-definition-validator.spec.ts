@@ -1,9 +1,9 @@
-import { InvalidServiceDefinitionError } from '../errors/invalid-service-definition.error.js';
-import { ServiceErrorCode } from '../errors/service-error-code.enum.js';
-import type { ServiceDefinition } from '../service-definition.js';
-import { ServiceDefinitionValidator } from '../service-definition-validator.js';
-import { ServiceInternalTransport } from '../service-internal-api.js';
-import { ServiceDefinitionBuilder } from './utils/service-definition.builder.js';
+import { InvalidServiceDefinitionError } from '../errors/invalid-service-definition.error.ts';
+import { ServiceErrorCode } from '../errors/service-error-code.enum.ts';
+import type { ServiceDefinition } from '../service-definition.ts';
+import { ServiceDefinitionValidator } from '../service-definition-validator.ts';
+import { ServiceInternalTransport } from '../service-internal-api.ts';
+import { ServiceDefinitionBuilder } from './utils/service-definition.builder.ts';
 
 describe('ServiceDefinitionValidator', () => {
   const validator = new ServiceDefinitionValidator();

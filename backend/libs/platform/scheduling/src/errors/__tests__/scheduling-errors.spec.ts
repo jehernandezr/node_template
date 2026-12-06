@@ -1,10 +1,10 @@
-import { SchedulingErrorCode } from '../scheduling-error-code.enum.js';
-import { schedulingErrorCatalog } from '../scheduling-error-catalog.js';
-import { DuplicateJobError } from '../duplicate-job.error.js';
-import { InvalidCronExpressionError } from '../invalid-cron-expression.error.js';
-import { InvalidJobScheduleError } from '../invalid-job-schedule.error.js';
-import { JobLeaseLostError } from '../job-lease-lost.error.js';
-import { UnknownJobError } from '../unknown-job.error.js';
+import { SchedulingErrorCode } from '../scheduling-error-code.enum.ts';
+import { schedulingErrorCatalog } from '../scheduling-error-catalog.ts';
+import { DuplicateJobError } from '../duplicate-job.error.ts';
+import { InvalidCronExpressionError } from '../invalid-cron-expression.error.ts';
+import { InvalidJobScheduleError } from '../invalid-job-schedule.error.ts';
+import { JobLeaseLostError } from '../job-lease-lost.error.ts';
+import { UnknownJobError } from '../unknown-job.error.ts';
 
 describe('Scheduling errors', () => {
   describe('when an error is created', () => {

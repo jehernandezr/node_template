@@ -3,16 +3,16 @@ import { Clock, IdGenerator, UseCase } from '@platform/kernel';
 import {
   deviceNameFrom,
   platformFromUserAgent,
-} from '../../../shared/utils/client-platform.js';
-import { AccessFacade } from '../../access/index.js';
-import { TenantsFacade } from '../../tenants/index.js';
-import { UsersFacade } from '../../users/index.js';
-import { CreateSessionInput } from '../domain/create-session-input.js';
-import { IssuedSession } from '../domain/issued-session.js';
-import { SessionRepository } from '../ports/session.repository.js';
-import { IdentitySettings } from '../../../identity.settings.js';
-import { Session } from '../domain/session.js';
-import { SessionTokenIssuer } from './session-token-issuer.js';
+} from '../../../shared/utils/client-platform.ts';
+import { AccessFacade } from '../../access/index.ts';
+import { TenantsFacade } from '../../tenants/index.ts';
+import { UsersFacade } from '../../users/index.ts';
+import { CreateSessionInput } from '../domain/create-session-input.ts';
+import { IssuedSession } from '../domain/issued-session.ts';
+import { SessionRepository } from '../ports/session.repository.ts';
+import { IdentitySettings } from '../../../identity.settings.ts';
+import { Session } from '../domain/session.ts';
+import { SessionTokenIssuer } from './session-token-issuer.ts';
 
 /**
  * Opens a session in the requested tenant, in the last one the user used if they are still a member, or in their

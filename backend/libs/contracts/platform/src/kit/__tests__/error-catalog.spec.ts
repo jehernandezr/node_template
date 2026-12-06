@@ -1,12 +1,12 @@
-import { ErrorAudience } from '../../enums/error-audience.enum.js';
-import { PlatformErrorCode } from '../../enums/platform-error-code.enum.js';
-import { platformErrorCatalog } from '../../errors/platform-error-catalog.js';
-import type { ErrorCatalogEntry } from '../../types/error-catalog-entry.type.js';
+import { ErrorAudience } from '../../enums/error-audience.enum.ts';
+import { PlatformErrorCode } from '../../enums/platform-error-code.enum.ts';
+import { platformErrorCatalog } from '../../errors/platform-error-catalog.ts';
+import type { ErrorCatalogEntry } from '../../types/error-catalog-entry.type.ts';
 import {
   defineErrorCatalog,
   ErrorCatalog,
   messageKeyFor,
-} from '../error-catalog.js';
+} from '../error-catalog.ts';
 
 const sample = (code: string): ErrorCatalogEntry => ({
   code,

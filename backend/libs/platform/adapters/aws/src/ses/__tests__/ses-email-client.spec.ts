@@ -1,8 +1,8 @@
 import { SendEmailCommand } from '@aws-sdk/client-sesv2';
 import { MessagingErrorCode } from '@platform/messaging';
-import { AwsErrorTranslator } from '../../aws-error-translator.js';
-import { FakeSesClient } from '../../__tests__/utils/index.js';
-import { SesEmailClient } from '../ses-email-client.js';
+import { AwsErrorTranslator } from '../../aws-error-translator.ts';
+import { FakeSesClient } from '../../__tests__/utils/index.ts';
+import { SesEmailClient } from '../ses-email-client.ts';
 
 const email = {
   from: 'no-reply@example.com',

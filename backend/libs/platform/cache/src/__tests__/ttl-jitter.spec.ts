@@ -1,6 +1,6 @@
 import { FixedRandomSource } from '@platform/kernel/test-utils';
-import { CacheErrorCode } from '../errors/cache-error-code.enum.js';
-import { TtlJitter } from '../ttl-jitter.js';
+import { CacheErrorCode } from '../errors/cache-error-code.enum.ts';
+import { TtlJitter } from '../ttl-jitter.ts';
 
 describe('TtlJitter', () => {
   it.each([

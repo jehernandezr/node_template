@@ -1,5 +1,5 @@
 import { FailureKind, PlatformError } from '@platform/kernel';
-import { AuthErrorCode } from './auth-error-code.enum.js';
+import { AuthErrorCode } from './auth-error-code.enum.ts';
 
 /** A JWK is not a usable EC P-256 public key. It is configuration data; retrying does not fix it. */
 export class InvalidKeyError extends PlatformError {

@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { TransactionManager } from '@platform/kernel';
-import { SmokeOrderCache } from './smoke-order-cache.js';
-import { SmokeOrderRepository } from './smoke-order.repository.js';
-import type { SmokeOrderStatus } from './smoke-order-status.enum.js';
+import { SmokeOrderCache } from './smoke-order-cache.ts';
+import { SmokeOrderRepository } from './smoke-order.repository.ts';
+import type { SmokeOrderStatus } from './smoke-order-status.enum.ts';
 
 /**
  * Changes the status of an order. The cache entry is invalidated only after the commit: a reader that

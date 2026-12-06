@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { AppConfig, RootSettings } from '@platform/config';
-import type { NotificationsConfig } from './notifications.config.js';
+import type { NotificationsConfig } from './notifications.config.ts';
 
 /** Notifications's validated, typed configuration, to inject into use cases and adapters instead of `AppConfig`. */
 @Injectable()

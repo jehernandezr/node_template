@@ -1,4 +1,4 @@
-import { SearchLanguage } from './search-language.enum.js';
+import { SearchLanguage } from './search-language.enum.ts';
 
 /**
  * `search_documents` table shared by both index modes. The vector is stored even when the mode is

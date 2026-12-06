@@ -8,10 +8,10 @@ import {
   type Epoch,
   type RevocationReason,
 } from '@platform/auth';
-import { LuaScript } from '../lua-script.js';
-import { ValkeyCommand } from '../valkey-command.enum.js';
-import type { ValkeyCommandExecutor } from '../valkey-command-executor.js';
-import { ValkeyAuthJson } from './valkey-auth-json.js';
+import { LuaScript } from '../lua-script.ts';
+import { ValkeyCommand } from '../valkey-command.enum.ts';
+import type { ValkeyCommandExecutor } from '../valkey-command-executor.ts';
+import { ValkeyAuthJson } from './valkey-auth-json.ts';
 
 /**
  * `AuthStateWriter` over the `auth:*` keys of Valkey. Only identity uses it: its

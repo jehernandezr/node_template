@@ -1,5 +1,5 @@
-import { Id } from '../../ids/id.js';
-import type { IdGenerator } from '../../ids/id-generator.js';
+import { Id } from '../../ids/id.ts';
+import type { IdGenerator } from '../../ids/id-generator.ts';
 
 /**
  * Deterministic generator for tests. It produces valid, distinct UUIDv7s:

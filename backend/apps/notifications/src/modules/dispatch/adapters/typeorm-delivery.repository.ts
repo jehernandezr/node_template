@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { RepositoryKit, UserShardRepository } from '@platform/persistence';
-import type { Delivery } from '../domain/delivery.js';
-import { DeliveryRepository } from '../ports/delivery.repository.js';
-import { DeliveryRowMapper } from './delivery-row.mapper.js';
-import { DeliveryEntity } from './entities/delivery.entity.js';
+import type { Delivery } from '../domain/delivery.ts';
+import { DeliveryRepository } from '../ports/delivery.repository.ts';
+import { DeliveryRowMapper } from './delivery-row.mapper.ts';
+import { DeliveryEntity } from './entities/delivery.entity.ts';
 
 /** `DeliveryRepository` over `notification_deliveries` in the user's shard. */
 @Injectable()

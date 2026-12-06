@@ -1,5 +1,5 @@
-import type { MailMatcher, MailMessage } from './mailbox.js';
-import { MailedCodeKind } from './mailed-code-kind.enum.js';
+import type { MailMatcher, MailMessage } from './mailbox.ts';
+import { MailedCodeKind } from './mailed-code-kind.enum.ts';
 
 /**
  * Reads the one-time code of an identity email in English, as the notifications templates render it: the email

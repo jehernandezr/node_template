@@ -1,5 +1,5 @@
 import { ConfigLoader, ConfigValidationError } from '@platform/config';
-import { TelemetryConfig } from '../telemetry.config.js';
+import { TelemetryConfig } from '../telemetry.config.ts';
 
 const load = (env: Readonly<Record<string, string | undefined>>) =>
   new ConfigLoader(env).loadSection(TelemetryConfig);

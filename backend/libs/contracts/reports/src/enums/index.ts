@@ -1,2 +1,2 @@
-export * from './identifiers.enum.js';
-export * from './reports.enum.js';
+export * from './identifiers.enum.ts';
+export * from './reports.enum.ts';

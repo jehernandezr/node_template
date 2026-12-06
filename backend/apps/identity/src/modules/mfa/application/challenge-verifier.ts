@@ -7,16 +7,16 @@ import {
   type AuthMethodReference,
 } from '@contracts/identity';
 import { Clock, TransactionManager } from '@platform/kernel';
-import { SecretHasher } from '../../../shared/security/secret-hasher.js';
-import { IdentityError } from '../../../shared/errors/identity.error.js';
-import type { PendingAuthentication } from '../../../shared/types/pending-authentication.type.js';
-import { SecurityAlerts } from '../../alerts/index.js';
-import { ChallengeStore } from '../ports/challenge-store.js';
-import { MfaFactorRepository } from '../ports/mfa-factor-repository.js';
-import { SecretBox } from '../ports/secret-box.js';
-import { TotpAlgorithm } from './totp-algorithm.js';
-import { MfaMethodCatalog } from './mfa-method-catalog.js';
-import { UserFailureCap } from './user-failure-cap.js';
+import { SecretHasher } from '../../../shared/security/secret-hasher.ts';
+import { IdentityError } from '../../../shared/errors/identity.error.ts';
+import type { PendingAuthentication } from '../../../shared/types/pending-authentication.type.ts';
+import { SecurityAlerts } from '../../alerts/index.ts';
+import { ChallengeStore } from '../ports/challenge-store.ts';
+import { MfaFactorRepository } from '../ports/mfa-factor-repository.ts';
+import { SecretBox } from '../ports/secret-box.ts';
+import { TotpAlgorithm } from './totp-algorithm.ts';
+import { MfaMethodCatalog } from './mfa-method-catalog.ts';
+import { UserFailureCap } from './user-failure-cap.ts';
 
 /**
  * Verifies the code of a challenge: five attempts at most per challenge, a single use, and a per-user cap on

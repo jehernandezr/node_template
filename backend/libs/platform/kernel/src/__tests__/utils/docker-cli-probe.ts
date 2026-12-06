@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { ContainerProbe } from './container-probe.js';
+import { ContainerProbe } from './container-probe.ts';
 
 /**
  * Queries the daemon with `docker info`. It is synchronous because Jest decides at

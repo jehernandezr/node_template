@@ -7,20 +7,20 @@ import {
   Wait,
   type StartedTestContainer,
 } from 'testcontainers';
-import { ValkeyAuthMode } from '../../valkey-auth-mode.enum.js';
-import { ValkeyClientFactory } from '../../valkey-client-factory.js';
-import type { ValkeyClient } from '../../valkey-client.js';
-import { ValkeyCommandExecutor } from '../../valkey-command-executor.js';
-import { ValkeyCircuit } from '../../valkey-circuit.js';
-import { ValkeyErrorTranslator } from '../../valkey-error-translator.js';
-import { ValkeySubscriberSource } from '../../valkey-subscriber-source.js';
-import { valkeyConfigSchema } from '../../valkey.config.js';
-import { DeferredCommandRunner } from './deferred-command-runner.js';
-import { FreePorts } from './free-ports.js';
-import { PasswordTokenProvider } from './password-token-provider.js';
-import { PlainTextConnectionResolver } from './plain-text-connection-resolver.js';
-import { PollUntil } from './poll-until.js';
-import { ValkeyClusterUser } from './valkey-cluster-user.enum.js';
+import { ValkeyAuthMode } from '../../valkey-auth-mode.enum.ts';
+import { ValkeyClientFactory } from '../../valkey-client-factory.ts';
+import type { ValkeyClient } from '../../valkey-client.ts';
+import { ValkeyCommandExecutor } from '../../valkey-command-executor.ts';
+import { ValkeyCircuit } from '../../valkey-circuit.ts';
+import { ValkeyErrorTranslator } from '../../valkey-error-translator.ts';
+import { ValkeySubscriberSource } from '../../valkey-subscriber-source.ts';
+import { valkeyConfigSchema } from '../../valkey.config.ts';
+import { DeferredCommandRunner } from './deferred-command-runner.ts';
+import { FreePorts } from './free-ports.ts';
+import { PasswordTokenProvider } from './password-token-provider.ts';
+import { PlainTextConnectionResolver } from './plain-text-connection-resolver.ts';
+import { PollUntil } from './poll-until.ts';
+import { ValkeyClusterUser } from './valkey-cluster-user.enum.ts';
 
 /**
  * A three-node Valkey cluster with the Bloom module in one container, every slot on one of three primaries and no

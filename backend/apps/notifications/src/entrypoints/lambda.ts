@@ -1,8 +1,8 @@
-import './instrumentation.js';
-import { telemetry } from './instrumentation.js';
+import './instrumentation.ts';
+import { telemetry } from './instrumentation.ts';
 import { HttpApplicationSetup } from '@platform/http/nest';
 import { LambdaBootstrap } from '@platform/service/nest';
-import { notificationsService } from '../notifications.service.js';
+import { notificationsService } from '../notifications.service.ts';
 
 /** Notifications API on Lambda: `api.runtime = "lambda"` in the service's tfvars uses this handler. */
 export const handler = LambdaBootstrap.http(notificationsService, {

@@ -1,5 +1,5 @@
 import { SystemClock } from '@platform/kernel';
-import { TransferBudget } from '../../transfer/transfer-budget.js';
+import { TransferBudget } from '../../transfer/transfer-budget.ts';
 
 /** A generous call budget that records the table of each batch it is asked about, to count the batches per table. */
 export class RecordingBudget extends TransferBudget {

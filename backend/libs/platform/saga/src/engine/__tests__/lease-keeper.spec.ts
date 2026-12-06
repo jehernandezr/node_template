@@ -4,13 +4,13 @@ import {
   SequentialIdGenerator,
 } from '@platform/kernel/test-utils';
 import { Deadline } from '@platform/primitives';
-import { SagaErrorCode } from '../../errors/saga-error-code.enum.js';
-import { SagaError } from '../../errors/saga-error.js';
-import { InMemorySagaStore } from '../../__tests__/utils/in-memory-saga-store.js';
-import { RecordingLogger } from '../../__tests__/utils/recording-logger.js';
-import { SagaInstanceBuilder } from '../../__tests__/utils/saga-instance-builder.js';
-import { LeaseKeeper } from '../lease-keeper.js';
-import { SagaSettings } from '../saga-settings.js';
+import { SagaErrorCode } from '../../errors/saga-error-code.enum.ts';
+import { SagaError } from '../../errors/saga-error.ts';
+import { InMemorySagaStore } from '../../__tests__/utils/in-memory-saga-store.ts';
+import { RecordingLogger } from '../../__tests__/utils/recording-logger.ts';
+import { SagaInstanceBuilder } from '../../__tests__/utils/saga-instance-builder.ts';
+import { LeaseKeeper } from '../lease-keeper.ts';
+import { SagaSettings } from '../saga-settings.ts';
 
 /** Store whose lease release fails, like a database that is down. */
 class BrokenReleaseStore extends InMemorySagaStore {

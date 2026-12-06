@@ -11,7 +11,7 @@ import {
 } from '@platform/persistence';
 import { ShardingError, ShardingErrorCode } from '@platform/sharding';
 import type { DataSource, EntityManager } from 'typeorm';
-import type { ShardBinding } from './shard-binding.js';
+import type { ShardBinding } from './shard-binding.ts';
 
 /**
  * Gives the platform stores (outbox, processed messages, idempotency) the `EntityManager` of their shard. Their rows go

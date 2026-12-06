@@ -1,5 +1,5 @@
-import { SchedulingErrorCode } from '../../errors/scheduling-error-code.enum.js';
-import { CronField } from '../cron-field.js';
+import { SchedulingErrorCode } from '../../errors/scheduling-error-code.enum.ts';
+import { CronField } from '../cron-field.ts';
 
 const parse = (text: string, min: number, max: number): CronField =>
   CronField.parse(text, min, max, 'test', text);

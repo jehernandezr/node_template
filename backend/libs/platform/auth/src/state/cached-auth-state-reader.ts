@@ -1,13 +1,13 @@
 import type { Clock } from '@platform/kernel';
-import type { AccessGrant } from '../access/access-grant.js';
-import type { ApiKeyPrincipal } from '../api-keys/api-key-principal.js';
-import { AuthenticationError } from '../errors/authentication.error.js';
-import { AuthStateReader } from './auth-state-reader.js';
-import type { CachedAuthStateOptions } from './cached-auth-state-options.js';
-import type { Epoch } from './epoch.js';
-import type { PermissionVersion } from './permission-version.js';
-import type { RevokedSessionRegistry } from './revoked-session-registry.js';
-import { TtlLruCache } from './ttl-lru-cache.js';
+import type { AccessGrant } from '../access/access-grant.ts';
+import type { ApiKeyPrincipal } from '../api-keys/api-key-principal.ts';
+import { AuthenticationError } from '../errors/authentication.error.ts';
+import { AuthStateReader } from './auth-state-reader.ts';
+import type { CachedAuthStateOptions } from './cached-auth-state-options.ts';
+import type { Epoch } from './epoch.ts';
+import type { PermissionVersion } from './permission-version.ts';
+import type { RevokedSessionRegistry } from './revoked-session-registry.ts';
+import { TtlLruCache } from './ttl-lru-cache.ts';
 
 /**
  * `AuthStateReader` used by the verifiers. Wraps the Valkey reader

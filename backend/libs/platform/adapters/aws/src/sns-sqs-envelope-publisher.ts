@@ -9,9 +9,9 @@ import {
   type PublishOutboxOptions,
   TargetKind,
 } from '@platform/messaging';
-import type { AwsErrorTranslator } from './aws-error-translator.js';
-import type { AwsMessagingNames } from './aws-messaging-names.js';
-import { AwsOperation } from './aws-operation.enum.js';
+import type { AwsErrorTranslator } from './aws-error-translator.ts';
+import type { AwsMessagingNames } from './aws-messaging-names.ts';
+import { AwsOperation } from './aws-operation.enum.ts';
 
 /**
  * Publishes an already validated envelope on SNS (events) or SQS (commands). The body

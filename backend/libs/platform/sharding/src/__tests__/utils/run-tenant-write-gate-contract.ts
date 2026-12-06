@@ -1,5 +1,5 @@
-import type { TenantWriteGate } from '../../ports/tenant-write-gate.js';
-import { TestMoves, TestTenants } from './test-tenants.js';
+import type { TenantWriteGate } from '../../ports/tenant-write-gate.ts';
+import { TestMoves, TestTenants } from './test-tenants.ts';
 
 /** What the contract test needs from each gate adapter. */
 export interface TenantWriteGateContractSubject {

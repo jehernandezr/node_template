@@ -5,8 +5,8 @@ import type {
 } from '@contracts/identity';
 import { AuthStateWriter } from '@platform/auth';
 import { Clock, DurationMs } from '@platform/kernel';
-import { IdentitySettings } from '../../../identity.settings.js';
-import { SessionRevoker } from './session-revoker.js';
+import { IdentitySettings } from '../../../identity.settings.ts';
+import { SessionRevoker } from './session-revoker.ts';
 
 /**
  * Writes again into the shared auth state the revocations identity already published through its outbox.

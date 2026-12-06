@@ -1,11 +1,11 @@
 import { Clock } from '@platform/kernel';
 import { InMemoryRateLimiter, StrictRateLimiter } from '@platform/rate-limit';
-import { EphemeralStore } from '../../../../shared/ephemeral/ephemeral-store.js';
-import { HmacSecretHasher } from '../../../../shared/security/hmac-secret-hasher.js';
-import { LockoutKeys } from '../../application/lockout-keys.js';
-import { LoginLockout } from '../../application/login-lockout.js';
-import { EphemeralLockoutStore } from '../../adapters/ephemeral-lockout-store.js';
-import { RateLimiterAttemptCounters } from '../../adapters/rate-limiter-attempt-counters.js';
+import { EphemeralStore } from '../../../../shared/ephemeral/ephemeral-store.ts';
+import { HmacSecretHasher } from '../../../../shared/security/hmac-secret-hasher.ts';
+import { LockoutKeys } from '../../application/lockout-keys.ts';
+import { LoginLockout } from '../../application/login-lockout.ts';
+import { EphemeralLockoutStore } from '../../adapters/ephemeral-lockout-store.ts';
+import { RateLimiterAttemptCounters } from '../../adapters/rate-limiter-attempt-counters.ts';
 
 /**
  * The real lockout over in-memory doubles: counters in an `InMemoryRateLimiter` and lockouts in the

@@ -1,4 +1,4 @@
-import { NoTransactionScope } from '../no-transaction-scope.js';
+import { NoTransactionScope } from '../no-transaction-scope.ts';
 
 describe('NoTransactionScope', () => {
   it('never reports a transaction', () => {

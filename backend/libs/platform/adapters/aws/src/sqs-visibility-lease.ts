@@ -1,4 +1,4 @@
-import type { SqsDelivery } from './sqs-delivery.js';
+import type { SqsDelivery } from './sqs-delivery.ts';
 
 /**
  * The deliveries of one batch that `SqsVisibilityExtender` keeps invisible: those the processor has not settled yet.

@@ -3,9 +3,9 @@ import {
   BillingErrorCode,
   type BillingAccountClosed,
 } from '@contracts/billing';
-import { BillingError } from '../../../shared/errors/billing.error.js';
-import { InvoicesFacade } from '../../invoices/index.js';
-import { SubscriptionsFacade } from '../../subscriptions/index.js';
+import { BillingError } from '../../../shared/errors/billing.error.ts';
+import { InvoicesFacade } from '../../invoices/index.ts';
+import { SubscriptionsFacade } from '../../subscriptions/index.ts';
 
 /** Closes the billing account of a tenant whose creation is compensated, only if it was never invoiced. */
 @Injectable()

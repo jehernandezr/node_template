@@ -1,7 +1,7 @@
 import type { Abstract, Type } from '@nestjs/common';
-import type { DatabaseTokenProvider } from '../ports/database-token-provider.js';
-import type { InstanceEndpointResolver } from '../ports/instance-endpoint-resolver.js';
-import type { ShardLister } from '../ports/shard-lister.js';
+import type { DatabaseTokenProvider } from '../ports/database-token-provider.ts';
+import type { InstanceEndpointResolver } from '../ports/instance-endpoint-resolver.ts';
+import type { ShardLister } from '../ports/shard-lister.ts';
 
 /**
  * Adapters of `PersistenceModule`. They are passed as a type, not as an instance, and are fixed when composing the

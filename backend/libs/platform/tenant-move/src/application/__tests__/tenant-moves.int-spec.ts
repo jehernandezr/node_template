@@ -7,7 +7,7 @@ import {
 import { ContainerRuntime } from '@platform/kernel/test-utils';
 import { SagaStatus } from '@platform/saga';
 import { TenantStatus } from '@platform/sharding';
-import { TenantMoveErrorCode } from '../../errors/tenant-move-error-code.enum.js';
+import { TenantMoveErrorCode } from '../../errors/tenant-move-error-code.enum.ts';
 import {
   ForeignKeyRaceTransfer,
   LedgerManifest,
@@ -15,8 +15,8 @@ import {
   RehearsalShard,
   RehearsalTransferOptions,
   TenantMoveRehearsal,
-} from '../../__tests__/utils/index.js';
-import { LedgerShardMigration1900000000030 } from '../../nest/__tests__/utils/index.js';
+} from '../../__tests__/utils/index.ts';
+import { LedgerShardMigration1900000000030 } from '../../nest/__tests__/utils/index.ts';
 
 const ids = new UuidV7IdGenerator(new SystemClock(), new SystemRandomSource());
 const newId = (): string => ids.next().toString();

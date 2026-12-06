@@ -1,11 +1,11 @@
-import { TenantDirectoryLimits } from '../constants/tenant-directory.constants.js';
-import { Compensation } from '../enums/compensation.enum.js';
+import { TenantDirectoryLimits } from '../constants/tenant-directory.constants.ts';
+import { Compensation } from '../enums/compensation.enum.ts';
 import {
   TenantDirectoryAckSchema,
   TenantDirectoryEntrySchema,
   TenantDirectoryRefSchema,
-} from '../schemas/tenant-directory.schema.js';
-import { defineCall, type CallDefinition } from './define-call.js';
+} from '../schemas/tenant-directory.schema.ts';
+import { defineCall, type CallDefinition } from './define-call.ts';
 
 /** The two tenant directory calls of a service, with the keys its contract uses. */
 export interface TenantDirectoryCalls {

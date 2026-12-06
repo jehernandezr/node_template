@@ -1,10 +1,10 @@
 import {
   type EventDefinition,
   MessageKind,
-} from '../contracts/message-contract.js';
-import { RouteDef } from './route-def.js';
-import { TargetKind } from './target-kind.enum.js';
-import type { TopicDef } from './topic-def.js';
+} from '../contracts/message-contract.ts';
+import { RouteDef } from './route-def.ts';
+import { TargetKind } from './target-kind.enum.ts';
+import type { TopicDef } from './topic-def.ts';
 
 /** Second step of `Route.event(...)`. */
 export class EventRouteBuilder {

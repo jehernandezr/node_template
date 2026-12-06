@@ -1,3 +1,3 @@
-export { EmailFacade } from './application/email.facade.js';
-export type { EmailRequest } from './application/email-request.js';
-export { NotificationEmailKey } from './domain/templates/notification-email-key.enum.js';
+export { EmailFacade } from './application/email.facade.ts';
+export type { EmailRequest } from './application/email-request.ts';
+export { NotificationEmailKey } from './domain/templates/notification-email-key.enum.ts';

@@ -1,7 +1,7 @@
-import { PrimitivesErrorCode } from '../errors/primitives-error-code.enum.js';
+import { PrimitivesErrorCode } from '../errors/primitives-error-code.enum.ts';
 import { FixedClock } from '@platform/kernel/test-utils';
-import { Deadline } from '../deadline.js';
-import { DeadlineExceededError, InvalidArgumentError } from '../index.js';
+import { Deadline } from '../deadline.ts';
+import { DeadlineExceededError, InvalidArgumentError } from '../index.ts';
 
 const START = new Date('2026-11-12T10:00:00.000Z');
 

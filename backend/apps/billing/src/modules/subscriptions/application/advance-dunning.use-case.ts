@@ -1,8 +1,8 @@
 import { TenantFanOut } from '@platform/persistence';
 import { Injectable } from '@nestjs/common';
 import type { JobContext } from '@platform/kernel';
-import { SubscriptionMaintenance } from '../ports/subscription-maintenance.js';
-import { SubscriptionStanding } from './subscription-standing.js';
+import { SubscriptionMaintenance } from '../ports/subscription-maintenance.ts';
+import { SubscriptionStanding } from './subscription-standing.ts';
 
 /**
  * Suspends past-due subscriptions that exhausted `BILLING_GRACE_DAYS`. A failing tenant does not stop the others: it

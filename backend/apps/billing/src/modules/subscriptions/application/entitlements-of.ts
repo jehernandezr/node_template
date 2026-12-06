@@ -1,6 +1,6 @@
-import type { Plan } from '../../plans/index.js';
-import type { Entitlements } from '../domain/entitlements.js';
-import type { Subscription } from '../domain/subscription.js';
+import type { Plan } from '../../plans/index.ts';
+import type { Entitlements } from '../domain/entitlements.ts';
+import type { Subscription } from '../domain/subscription.ts';
 
 /** The features and quotas a subscription grants with its plan. Pure utility. */
 export class EntitlementsOf {

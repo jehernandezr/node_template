@@ -1,5 +1,5 @@
-import { ApiGatewayHeader } from './api-gateway-header.enum.js';
-import type { ApiGatewayHttpResponse } from './api-gateway-http-response.js';
+import { ApiGatewayHeader } from './api-gateway-header.enum.ts';
+import type { ApiGatewayHttpResponse } from './api-gateway-http-response.ts';
 
 /**
  * Translates the `fetch` response into the API Gateway shape. Textual content travels as

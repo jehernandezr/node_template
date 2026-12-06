@@ -1,5 +1,5 @@
-import { PersistenceErrorCode } from '../errors/persistence-error-code.enum.js';
-import { ConfigInstanceEndpointResolver } from '../config-instance-endpoint-resolver.js';
+import { PersistenceErrorCode } from '../errors/persistence-error-code.enum.ts';
+import { ConfigInstanceEndpointResolver } from '../config-instance-endpoint-resolver.ts';
 
 const INSTANCES = {
   'db-1': {

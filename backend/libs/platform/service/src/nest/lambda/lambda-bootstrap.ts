@@ -13,21 +13,21 @@ import {
 import { SystemClock } from '@platform/kernel';
 import { AlarmMetric, AlarmMetricsReader } from '@platform/observability';
 import { SchedulingMode } from '@platform/scheduling';
-import { ApiGatewayRequestMapper } from '../../lambda/api-gateway-request-mapper.js';
-import { ApiGatewayResponseMapper } from '../../lambda/api-gateway-response-mapper.js';
-import type { ApiGatewayHttpEvent } from '../../lambda/api-gateway-http-event.js';
-import type { ApiGatewayHttpResponse } from '../../lambda/api-gateway-http-response.js';
-import type { LambdaHttpHandler } from '../../lambda/lambda-http-handler.js';
-import type { LambdaSqsHandler } from '../../lambda/lambda-sqs-handler.js';
-import { LatticeEventTranslator } from '../../lambda/lattice-event-translator.js';
-import { LatticeIdentityForwarding } from '../../lambda/lattice-identity-forwarding.enum.js';
-import type { LatticeHttpEvent } from '../../lambda/lattice-http-event.js';
-import type { LatticeHttpResponse } from '../../lambda/lattice-http-response.js';
-import { LoopbackForwarder } from '../../lambda/loopback-forwarder.js';
-import type { ServiceDefinition } from '../../service-definition.js';
-import type { ServiceAddress } from '../bootstrap/running-service.js';
-import { ServiceBootstrap } from '../bootstrap/service-bootstrap.js';
-import type { LambdaBootstrapOptions } from './lambda-bootstrap-options.js';
+import { ApiGatewayRequestMapper } from '../../lambda/api-gateway-request-mapper.ts';
+import { ApiGatewayResponseMapper } from '../../lambda/api-gateway-response-mapper.ts';
+import type { ApiGatewayHttpEvent } from '../../lambda/api-gateway-http-event.ts';
+import type { ApiGatewayHttpResponse } from '../../lambda/api-gateway-http-response.ts';
+import type { LambdaHttpHandler } from '../../lambda/lambda-http-handler.ts';
+import type { LambdaSqsHandler } from '../../lambda/lambda-sqs-handler.ts';
+import { LatticeEventTranslator } from '../../lambda/lattice-event-translator.ts';
+import { LatticeIdentityForwarding } from '../../lambda/lattice-identity-forwarding.enum.ts';
+import type { LatticeHttpEvent } from '../../lambda/lattice-http-event.ts';
+import type { LatticeHttpResponse } from '../../lambda/lattice-http-response.ts';
+import { LoopbackForwarder } from '../../lambda/loopback-forwarder.ts';
+import type { ServiceDefinition } from '../../service-definition.ts';
+import type { ServiceAddress } from '../bootstrap/running-service.ts';
+import { ServiceBootstrap } from '../bootstrap/service-bootstrap.ts';
+import type { LambdaBootstrapOptions } from './lambda-bootstrap-options.ts';
 
 /**
  * Startup of a service as a Lambda function. The service is the same HTTP process

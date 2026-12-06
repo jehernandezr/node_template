@@ -1,3 +1,3 @@
-export { PreferencesFacade } from './application/preferences.facade.js';
-export { DeliveryPolicy } from './domain/delivery-policy.js';
-export { NotificationPreferences } from './domain/notification-preferences.js';
+export { PreferencesFacade } from './application/preferences.facade.ts';
+export { DeliveryPolicy } from './domain/delivery-policy.ts';
+export { NotificationPreferences } from './domain/notification-preferences.ts';

@@ -1,5 +1,5 @@
-import { ResilienceError } from './resilience-error.js';
-import { ResilienceErrorCode } from './resilience-error-code.enum.js';
+import { ResilienceError } from './resilience-error.ts';
+import { ResilienceErrorCode } from './resilience-error-code.enum.ts';
 
 /** There is no policy registered with that name. */
 export class UnknownPolicyError extends ResilienceError {

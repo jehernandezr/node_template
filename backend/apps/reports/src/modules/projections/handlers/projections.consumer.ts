@@ -20,8 +20,8 @@ import {
   type TaskUpdatedPayload,
 } from '@contracts/tasks';
 import { Subscribe } from '@platform/messaging/nest';
-import { ProjectFinanceEventsUseCase } from '../application/project-finance-events.use-case.js';
-import { ProjectTaskEventsUseCase } from '../application/project-task-events.use-case.js';
+import { ProjectFinanceEventsUseCase } from '../application/project-finance-events.use-case.ts';
+import { ProjectTaskEventsUseCase } from '../application/project-task-events.use-case.ts';
 
 /** Queues `reports-projections` (tasks) and `reports-finance-projections` (invoices and notifications). */
 @Injectable()

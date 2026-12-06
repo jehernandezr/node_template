@@ -1,5 +1,5 @@
-import type { JobContext } from './job-context.js';
-import type { JobSchedule } from './job-schedule.js';
+import type { JobContext } from './job-context.ts';
+import type { JobSchedule } from './job-schedule.ts';
 
 /**
  * Periodic work of a library or a service. It is run by the

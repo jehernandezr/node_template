@@ -7,7 +7,7 @@ import {
   type TokensRevokedPayload,
 } from '@contracts/identity';
 import { Subscribe } from '@platform/messaging/nest';
-import { SessionsFacade } from '../application/sessions.facade.js';
+import { SessionsFacade } from '../application/sessions.facade.ts';
 
 /**
  * Replays the session revocations of identity into the shared auth state (queue `identity-auth-state`). The use

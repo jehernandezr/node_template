@@ -1,8 +1,8 @@
 import { z } from 'zod';
-import { ConfigRequirementsExport } from '../config-requirements-export.js';
-import { ConfigRequirementsExportBuilder } from '../config-requirements-export-builder.js';
-import { ConfigRequirement } from '../export-constants.js';
-import { StaticConfigSource } from './utils/static-config-source.js';
+import { ConfigRequirementsExport } from '../config-requirements-export.ts';
+import { ConfigRequirementsExportBuilder } from '../config-requirements-export-builder.ts';
+import { ConfigRequirement } from '../export-constants.ts';
+import { StaticConfigSource } from './utils/static-config-source.ts';
 
 describe('ConfigRequirementsExport', () => {
   describe('build', () => {

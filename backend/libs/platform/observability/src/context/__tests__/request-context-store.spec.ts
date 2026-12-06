@@ -1,9 +1,9 @@
 import { context, trace, TraceFlags } from '@opentelemetry/api';
 import { StackContextManager } from '@opentelemetry/sdk-trace';
-import { ActorType } from '../actor-type.enum.js';
-import { Redactor } from '../../redaction/redactor.js';
-import { Tracing } from '../../tracing/tracing.js';
-import { RequestContextStore } from '../request-context-store.js';
+import { ActorType } from '../actor-type.enum.ts';
+import { Redactor } from '../../redaction/redactor.ts';
+import { Tracing } from '../../tracing/tracing.ts';
+import { RequestContextStore } from '../request-context-store.ts';
 
 const TRACE_ID = '0193f1c27a4b7c3d8e5f0123456789ab';
 const SPAN_ID = 'b7ad6b7169203331';

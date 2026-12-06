@@ -4,9 +4,9 @@ import {
   type OnModuleInit,
 } from '@nestjs/common';
 import { HttpAdapterHost } from '@nestjs/core';
-import type { RealtimeTransport } from '../realtime-transport.js';
-import { NestRealtimeHost } from './nest-realtime-host.js';
-import { RealtimeTransports } from './realtime-transports.js';
+import type { RealtimeTransport } from '../realtime-transport.ts';
+import { NestRealtimeHost } from './nest-realtime-host.ts';
+import { RealtimeTransports } from './realtime-transports.ts';
 
 /**
  * Mounts the transports when the modules initialize: the HTTP server already exists and Nest has not yet registered its

@@ -1,4 +1,4 @@
-import type { SagaCallContext } from '../model/saga-call-context.js';
+import type { SagaCallContext } from '../model/saga-call-context.ts';
 
 /** Options of `SagaEngine.start` and `Sagas.start`. */
 export interface StartOptions {

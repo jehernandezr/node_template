@@ -1,5 +1,5 @@
 import { PlatformError } from '@platform/kernel';
-import { PrimitivesErrorCode } from './primitives-error-code.enum.js';
+import { PrimitivesErrorCode } from './primitives-error-code.enum.ts';
 
 /**
  * The token of an idempotency claim is no longer the current one: another attempt took

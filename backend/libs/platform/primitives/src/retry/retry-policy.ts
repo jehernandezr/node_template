@@ -1,6 +1,6 @@
-import { InvalidArgumentError } from '../errors/invalid-argument.error.js';
-import { PrimitivesGuard } from '../errors/primitives-guard.js';
-import { BackoffStrategy } from './backoff-strategy.enum.js';
+import { InvalidArgumentError } from '../errors/invalid-argument.error.ts';
+import { PrimitivesGuard } from '../errors/primitives-guard.ts';
+import { BackoffStrategy } from './backoff-strategy.enum.ts';
 
 /**
  * Single retry policy of the platform: how many attempts and how the wait

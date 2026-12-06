@@ -1,8 +1,8 @@
 import { FailureKind } from '@platform/kernel';
 import { FailureClassifier } from '@platform/primitives';
-import { OptimisticLockError } from '../optimistic-lock.error.js';
-import { PersistenceErrorCode } from '../persistence-error-code.enum.js';
-import { PersistenceErrorTranslator } from '../persistence-error-translator.js';
+import { OptimisticLockError } from '../optimistic-lock.error.ts';
+import { PersistenceErrorCode } from '../persistence-error-code.enum.ts';
+import { PersistenceErrorTranslator } from '../persistence-error-translator.ts';
 
 const classifier = new FailureClassifier();
 

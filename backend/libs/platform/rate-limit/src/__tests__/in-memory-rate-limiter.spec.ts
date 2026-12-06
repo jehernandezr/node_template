@@ -1,9 +1,9 @@
 import { SystemClock } from '@platform/kernel';
 import { FixedClock } from '@platform/kernel/test-utils';
 import { InvalidArgumentError } from '@platform/primitives';
-import { InMemoryRateLimiter } from '../in-memory-rate-limiter.js';
-import type { RateLimitRule } from '../rate-limit-rule.js';
-import { runRateLimiterContract } from './utils/index.js';
+import { InMemoryRateLimiter } from '../in-memory-rate-limiter.ts';
+import type { RateLimitRule } from '../rate-limit-rule.ts';
+import { runRateLimiterContract } from './utils/index.ts';
 
 const RULE: RateLimitRule = { name: 'evict', limit: 1, windowMs: 1000 };
 const START = new Date('2025-01-01T00:00:00.000Z');

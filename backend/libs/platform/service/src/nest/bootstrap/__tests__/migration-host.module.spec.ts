@@ -4,13 +4,13 @@ import { TelemetryBootstrap } from '@platform/observability/setup';
 import { DatabaseAuth, DatabaseTokenProvider } from '@platform/persistence';
 import { PersistenceModule } from '@platform/persistence/nest';
 import { PostgresPlatformModule } from '@platform/adapters-postgres/nest';
-import { InvalidServiceDefinitionError } from '../../../errors/invalid-service-definition.error.js';
-import { ServiceDefinitionBuilder } from '../../../__tests__/utils/index.js';
-import { ImportedModules } from '../../runtime/__tests__/utils/index.js';
+import { InvalidServiceDefinitionError } from '../../../errors/invalid-service-definition.error.ts';
+import { ServiceDefinitionBuilder } from '../../../__tests__/utils/index.ts';
+import { ImportedModules } from '../../runtime/__tests__/utils/index.ts';
 import { ShardInstanceRegistry } from '@platform/sharding';
 import { TypeOrmDirectoryStore } from '@platform/adapters-postgres';
-import { ShardRegistrar } from '../../../shards/shard-registrar.js';
-import { MigrationHostModule } from '../migration-host.module.js';
+import { ShardRegistrar } from '../../../shards/shard-registrar.ts';
+import { MigrationHostModule } from '../migration-host.module.ts';
 
 describe('MigrationHostModule', () => {
   const definition = ServiceDefinitionBuilder.aDefinition().build();

@@ -1,5 +1,5 @@
 import type { z } from 'zod';
-import { DeployEnvironment } from './enums/deploy-environment.enum.js';
+import { DeployEnvironment } from './enums/deploy-environment.enum.ts';
 
 /**
  * A boolean configuration variable that every deployed environment must turn on, such as TLS to a data store. Only

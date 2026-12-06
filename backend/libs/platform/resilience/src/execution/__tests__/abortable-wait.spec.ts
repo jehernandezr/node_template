@@ -1,5 +1,5 @@
-import { AbortableWait } from '../abortable-wait.js';
-import { Deferred, Flush } from '../../__tests__/utils/index.js';
+import { AbortableWait } from '../abortable-wait.ts';
+import { Deferred, Flush } from '../../__tests__/utils/index.ts';
 
 describe('AbortableWait', () => {
   afterEach(() => {

@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import { DeployedFlag } from '../deployed-flag.js';
-import { DeployEnvironment } from '../enums/deploy-environment.enum.js';
+import { DeployedFlag } from '../deployed-flag.ts';
+import { DeployEnvironment } from '../enums/deploy-environment.enum.ts';
 
 const flag = new DeployedFlag('STORE_TLS');
 

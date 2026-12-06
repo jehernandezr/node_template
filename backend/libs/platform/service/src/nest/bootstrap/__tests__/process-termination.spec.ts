@@ -1,7 +1,7 @@
-import { ProcessTermination } from '../process-termination.js';
-import { TerminationSignal } from '../termination-signal.enum.js';
-import { RecordingTerminationTarget } from './utils/recording-termination-target.js';
-import { TerminationChildProcess } from './utils/termination-child-process.js';
+import { ProcessTermination } from '../process-termination.ts';
+import { TerminationSignal } from '../termination-signal.enum.ts';
+import { RecordingTerminationTarget } from './utils/recording-termination-target.ts';
+import { TerminationChildProcess } from './utils/termination-child-process.ts';
 
 describe('ProcessTermination', () => {
   let target: RecordingTerminationTarget;

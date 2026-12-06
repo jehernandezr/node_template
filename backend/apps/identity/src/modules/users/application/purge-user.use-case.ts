@@ -6,18 +6,18 @@ import {
 } from '@contracts/identity';
 import { Clock, TransactionManager } from '@platform/kernel';
 import { MessageBus } from '@platform/messaging';
-import { IdentityError } from '../../../shared/errors/identity.error.js';
-import type { UserRef } from '../../../shared/types/user-ref.type.js';
-import { AccessFacade } from '../../access/index.js';
-import { LoginAttemptHistory } from '../../authentication/index.js';
-import { DevicesFacade } from '../../devices/index.js';
-import { MfaFacade } from '../../mfa/index.js';
-import { PasskeysFacade } from '../../passkeys/index.js';
-import { PasswordsFacade } from '../../passwords/index.js';
-import { SessionsFacade } from '../../sessions/index.js';
-import { UserDirectory } from '../ports/user-directory.js';
-import { UserRepository } from '../ports/user.repository.js';
-import { UserReader } from './user-reader.js';
+import { IdentityError } from '../../../shared/errors/identity.error.ts';
+import type { UserRef } from '../../../shared/types/user-ref.type.ts';
+import { AccessFacade } from '../../access/index.ts';
+import { LoginAttemptHistory } from '../../authentication/index.ts';
+import { DevicesFacade } from '../../devices/index.ts';
+import { MfaFacade } from '../../mfa/index.ts';
+import { PasskeysFacade } from '../../passkeys/index.ts';
+import { PasswordsFacade } from '../../passwords/index.ts';
+import { SessionsFacade } from '../../sessions/index.ts';
+import { UserDirectory } from '../ports/user-directory.ts';
+import { UserRepository } from '../ports/user.repository.ts';
+import { UserReader } from './user-reader.ts';
 
 /**
  * Deletes for good an erased user once its grace period ended (`PurgeErasedUsersUseCase`): it first removes the user

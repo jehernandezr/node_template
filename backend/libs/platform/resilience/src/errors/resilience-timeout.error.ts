@@ -1,7 +1,7 @@
-import type { ResilienceErrorOptions } from './resilience-error.js';
-import { ResilienceError } from './resilience-error.js';
-import { ResilienceErrorCode } from './resilience-error-code.enum.js';
-import { TimeoutScope } from './timeout-scope.enum.js';
+import type { ResilienceErrorOptions } from './resilience-error.ts';
+import { ResilienceError } from './resilience-error.ts';
+import { ResilienceErrorCode } from './resilience-error-code.enum.ts';
+import { TimeoutScope } from './timeout-scope.enum.ts';
 
 /** An attempt or the whole call ran out of time. */
 export class ResilienceTimeoutError extends ResilienceError {

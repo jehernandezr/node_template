@@ -1,11 +1,11 @@
 import { AuthMethodReference, ClientPlatform } from '@contracts/identity';
 import { SystemRandomSource, DurationMs } from '@platform/kernel';
-import { SecretGenerator } from '../../../../shared/security/secret-generator.js';
-import { HmacSecretHasher } from '../../../../shared/security/hmac-secret-hasher.js';
-import { InMemoryTokensFacade } from '../../../tokens/__tests__/utils/index.js';
-import { Session } from '../../domain/session.js';
-import { SessionToken } from '../../domain/session-token.js';
-import { SessionTokenIssuer } from '../session-token-issuer.js';
+import { SecretGenerator } from '../../../../shared/security/secret-generator.ts';
+import { HmacSecretHasher } from '../../../../shared/security/hmac-secret-hasher.ts';
+import { InMemoryTokensFacade } from '../../../tokens/__tests__/utils/index.ts';
+import { Session } from '../../domain/session.ts';
+import { SessionToken } from '../../domain/session-token.ts';
+import { SessionTokenIssuer } from '../session-token-issuer.ts';
 
 const START = new Date('2026-11-16T10:00:00.000Z');
 

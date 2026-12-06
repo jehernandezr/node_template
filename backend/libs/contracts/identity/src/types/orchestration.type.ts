@@ -1,10 +1,10 @@
 import type { Page, UserRef } from '@contracts/platform';
-import type { ClientPlatform } from '../enums/auth.enum.js';
-import type { Permission } from '../enums/access.enum.js';
+import type { ClientPlatform } from '../enums/auth.enum.ts';
+import type { Permission } from '../enums/access.enum.ts';
 import type {
   IdentitySaga,
   IdentitySagaStatus,
-} from '../enums/identifiers.enum.js';
+} from '../enums/identifiers.enum.ts';
 
 /** 202 response of `POST /v1/tenants`: the tenant is provisioned in a saga. */
 export interface TenantCreation {

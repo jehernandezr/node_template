@@ -1,19 +1,19 @@
-import { ShardingError } from './errors/sharding-error.js';
-import { ShardingErrorCode } from './errors/sharding-error-code.enum.js';
-import { WrongRegionError } from './errors/wrong-region.error.js';
-import { ShardAccess } from './model/shard-access.enum.js';
-import { ShardKey } from './model/shard-key.enum.js';
-import type { ResolvedShard } from './model/resolved-shard.js';
-import type { ShardDirectoryChanged } from './model/shard-directory-changed.js';
-import type { TenantPlacement } from './model/tenant-placement.js';
-import type { ShardDirectoryChangeSubscriber } from './ports/shard-directory-change-subscriber.js';
-import type { InvalidateOptions } from './router/invalidate-options.js';
-import { LookupBudget } from './router/lookup-budget.js';
-import type { ResolveRequest } from './router/resolve-request.js';
-import { ShardRouterAssembler } from './router/shard-router-assembler.js';
-import type { ShardRouterOptions } from './router/shard-router-options.js';
-import type { ShardRouterParts } from './router/shard-router-parts.js';
-import { PlacementWriteRule } from './router/placement-write-rule.js';
+import { ShardingError } from './errors/sharding-error.ts';
+import { ShardingErrorCode } from './errors/sharding-error-code.enum.ts';
+import { WrongRegionError } from './errors/wrong-region.error.ts';
+import { ShardAccess } from './model/shard-access.enum.ts';
+import { ShardKey } from './model/shard-key.enum.ts';
+import type { ResolvedShard } from './model/resolved-shard.ts';
+import type { ShardDirectoryChanged } from './model/shard-directory-changed.ts';
+import type { TenantPlacement } from './model/tenant-placement.ts';
+import type { ShardDirectoryChangeSubscriber } from './ports/shard-directory-change-subscriber.ts';
+import type { InvalidateOptions } from './router/invalidate-options.ts';
+import { LookupBudget } from './router/lookup-budget.ts';
+import type { ResolveRequest } from './router/resolve-request.ts';
+import { ShardRouterAssembler } from './router/shard-router-assembler.ts';
+import type { ShardRouterOptions } from './router/shard-router-options.ts';
+import type { ShardRouterParts } from './router/shard-router-parts.ts';
+import { PlacementWriteRule } from './router/placement-write-rule.ts';
 
 /**
  * Routes a request to its physical instance: tenant, region, shard group,

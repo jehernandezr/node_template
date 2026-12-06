@@ -6,15 +6,15 @@ import {
   PlatformErrorCode,
 } from '@contracts/platform';
 import { z } from 'zod';
-import { reportsContract } from '../contract.js';
+import { reportsContract } from '../contract.ts';
 import {
   ReportsCommand,
   ReportsErrorCode,
   ReportsEvent,
   ReportsCall,
   ReportsRoute,
-} from '../enums/identifiers.enum.js';
-import { reportsErrorCatalog } from '../errors/reports-error-catalog.js';
+} from '../enums/identifiers.enum.ts';
+import { reportsErrorCatalog } from '../errors/reports-error-catalog.ts';
 
 const routes = Object.values(reportsContract.routes);
 const calls = Object.values(reportsContract.calls);

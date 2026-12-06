@@ -1,5 +1,5 @@
-import { SigningKeyState } from '../domain/signing-key-state.enum.js';
-import type { SigningKey } from './signing-key.js';
+import { SigningKeyState } from '../domain/signing-key-state.enum.ts';
+import type { SigningKey } from './signing-key.ts';
 
 /** Current signing keys: signs with the active one and publishes the active one and the verification ones. */
 export class SigningKeyRing {

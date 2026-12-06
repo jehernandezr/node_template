@@ -6,17 +6,17 @@ import {
   type TotpEnrollment,
 } from '@contracts/identity';
 import { Clock, TransactionManager } from '@platform/kernel';
-import { IdentitySettings } from '../../../identity.settings.js';
-import { SecretGenerator } from '../../../shared/security/secret-generator.js';
-import { SecretHasher } from '../../../shared/security/secret-hasher.js';
-import { IdentityError } from '../../../shared/errors/identity.error.js';
-import { encodeBase32 } from '../../../shared/utils/base32.js';
-import type { UserRef } from '../../../shared/types/user-ref.type.js';
-import { SecurityAlerts } from '../../alerts/index.js';
-import { UsersFacade } from '../../users/index.js';
-import { MfaFactorRepository } from '../ports/mfa-factor-repository.js';
-import { SecretBox } from '../ports/secret-box.js';
-import { TotpAlgorithm } from './totp-algorithm.js';
+import { IdentitySettings } from '../../../identity.settings.ts';
+import { SecretGenerator } from '../../../shared/security/secret-generator.ts';
+import { SecretHasher } from '../../../shared/security/secret-hasher.ts';
+import { IdentityError } from '../../../shared/errors/identity.error.ts';
+import { encodeBase32 } from '../../../shared/utils/base32.ts';
+import type { UserRef } from '../../../shared/types/user-ref.type.ts';
+import { SecurityAlerts } from '../../alerts/index.ts';
+import { UsersFacade } from '../../users/index.ts';
+import { MfaFactorRepository } from '../ports/mfa-factor-repository.ts';
+import { SecretBox } from '../ports/secret-box.ts';
+import { TotpAlgorithm } from './totp-algorithm.ts';
 
 /** The user's TOTP and recovery codes. Enabling, removing and regenerating require step-up on the route. */
 @Injectable()

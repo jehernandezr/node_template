@@ -1,6 +1,6 @@
 import { cp, mkdir, mkdtemp, rm, symlink } from 'node:fs/promises';
 import { basename, join } from 'node:path';
-import { WorkspaceCopier } from './workspace-copier.js';
+import { WorkspaceCopier } from './workspace-copier.ts';
 
 /**
  * Copies what Nx needs to run the backend projects into the workspace's gitignored `tmp/` folder: the root files,

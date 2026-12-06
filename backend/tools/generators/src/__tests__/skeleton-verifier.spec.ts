@@ -1,5 +1,5 @@
-import { SkeletonVerifier } from '../skeleton-verifier.js';
-import { GeneratorWorkspace } from './utils/index.js';
+import { SkeletonVerifier } from '../skeleton-verifier.ts';
+import { GeneratorWorkspace } from './utils/index.ts';
 
 describe('SkeletonVerifier', () => {
   it('finds the startup and configuration files of tasks identical to the service template', async () => {

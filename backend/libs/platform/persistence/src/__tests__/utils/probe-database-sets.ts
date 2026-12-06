@@ -1,7 +1,7 @@
-import type { DatabaseSetDefinition } from '../../model/database-set-definition.js';
-import { PlatformPersistenceMigrations } from '../../migrations/platform-persistence-migrations.js';
-import { CreateProbes1794700000001 } from './create-probes.migration.js';
-import { ProbeEntity } from './probe.entity.js';
+import type { DatabaseSetDefinition } from '../../model/database-set-definition.ts';
+import { PlatformPersistenceMigrations } from '../../migrations/platform-persistence-migrations.ts';
+import { CreateProbes1794700000001 } from './create-probes.migration.ts';
+import { ProbeEntity } from './probe.entity.ts';
 
 /** Sets of entities and migrations ready for `ShardedTestDatabase`. */
 export class ProbeDatabaseSets {

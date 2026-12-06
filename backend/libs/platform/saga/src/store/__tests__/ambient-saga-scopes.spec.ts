@@ -1,5 +1,5 @@
-import { AmbientSagaScopes } from '../ambient-saga-scopes.js';
-import { SagaInstanceBuilder } from '../../__tests__/utils/saga-instance-builder.js';
+import { AmbientSagaScopes } from '../ambient-saga-scopes.ts';
+import { SagaInstanceBuilder } from '../../__tests__/utils/saga-instance-builder.ts';
 
 describe('AmbientSagaScopes', () => {
   it('run returns what body returns', async () => {

@@ -13,9 +13,9 @@ import {
   InternalTransportKind,
 } from '@platform/internal-api/nest';
 import { Clock } from '@platform/kernel';
-import type { ServiceDefinition } from '../../service-definition.js';
-import { ServiceInternalTransport } from '../../service-internal-api.js';
-import type { RuntimeAdapters } from './platform-runtime-options.js';
+import type { ServiceDefinition } from '../../service-definition.ts';
+import { ServiceInternalTransport } from '../../service-internal-api.ts';
+import type { RuntimeAdapters } from './platform-runtime-options.ts';
 
 /**
  * The internal API of a service: the calls it serves and those of its peers it calls, in process or over HTTP

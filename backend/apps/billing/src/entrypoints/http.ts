@@ -1,8 +1,8 @@
-import './instrumentation.js';
-import { telemetry } from './instrumentation.js';
+import './instrumentation.ts';
+import { telemetry } from './instrumentation.ts';
 import { HttpApplicationSetup } from '@platform/http/nest';
 import { ServiceBootstrap, ServiceHttpPorts } from '@platform/service/nest';
-import { billingService } from '../billing.service.js';
+import { billingService } from '../billing.service.ts';
 
 await ServiceBootstrap.http(billingService, {
   env: process.env,

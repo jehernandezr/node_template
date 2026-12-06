@@ -1,16 +1,16 @@
 import { FixedClock } from '@platform/kernel/test-utils';
-import { ShardingErrorCode } from '../../errors/sharding-error-code.enum.js';
+import { ShardingErrorCode } from '../../errors/sharding-error-code.enum.ts';
 import {
   CountingDirectoryStore,
   InMemoryRoutingCache,
   PlacementBuilder,
   TestTenants,
-} from '../../__tests__/utils/index.js';
-import type { RoutingCache } from '../../ports/routing-cache.js';
-import { InvalidationLog } from '../invalidation-log.js';
-import { PlacementCache } from '../placement-cache.js';
-import { PlacementCodec } from '../placement-codec.js';
-import { PlacementLoader } from '../placement-loader.js';
+} from '../../__tests__/utils/index.ts';
+import type { RoutingCache } from '../../ports/routing-cache.ts';
+import { InvalidationLog } from '../invalidation-log.ts';
+import { PlacementCache } from '../placement-cache.ts';
+import { PlacementCodec } from '../placement-codec.ts';
+import { PlacementLoader } from '../placement-loader.ts';
 
 const LOCAL_TTL_MS = 60_000;
 const SHARED_TTL_MS = 300_000;

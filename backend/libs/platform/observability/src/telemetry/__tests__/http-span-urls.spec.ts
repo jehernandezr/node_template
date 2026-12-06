@@ -1,4 +1,4 @@
-import { HttpSpanUrls } from '../http-span-urls.js';
+import { HttpSpanUrls } from '../http-span-urls.ts';
 
 describe('HttpSpanUrls', () => {
   const urls = new HttpSpanUrls();

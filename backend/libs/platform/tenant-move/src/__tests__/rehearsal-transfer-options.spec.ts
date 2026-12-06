@@ -1,5 +1,5 @@
-import { tenantMoveConfigSchema } from '../config/tenant-move.config.js';
-import { RehearsalTransferOptions } from './utils/rehearsal-transfer-options.js';
+import { tenantMoveConfigSchema } from '../config/tenant-move.config.ts';
+import { RehearsalTransferOptions } from './utils/rehearsal-transfer-options.ts';
 
 describe('RehearsalTransferOptions', () => {
   const serviceBatch = tenantMoveConfigSchema.parse({}).TENANT_MOVE_BATCH_SIZE;

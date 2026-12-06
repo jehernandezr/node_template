@@ -4,14 +4,14 @@ import {
   HttpMethod,
   PlatformErrorCode,
 } from '@contracts/platform';
-import { IdentityErrorCode, IdentityRoute } from '../enums/identifiers.enum.js';
-import { MfaRules } from '../constants/identity.constants.js';
+import { IdentityErrorCode, IdentityRoute } from '../enums/identifiers.enum.ts';
+import { MfaRules } from '../constants/identity.constants.ts';
 import {
   ChangePasswordRequestSchema,
   PasswordResetConfirmRequestSchema,
   PasswordResetRequestSchema,
-} from '../schemas/password.schema.js';
-import { SessionGuardErrors } from './session-guard.errors.js';
+} from '../schemas/password.schema.ts';
+import { SessionGuardErrors } from './session-guard.errors.ts';
 
 /**
  * `POST /v1/me/password`: changes the password. Requires a recent MFA because

@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
-import { EphemeralStore } from '../../../shared/ephemeral/ephemeral-store.js';
-import { IdentityCacheKey } from '../../../shared/enums/identity-cache-key.enum.js';
-import { LockoutStore } from '../ports/lockout-store.js';
+import { EphemeralStore } from '../../../shared/ephemeral/ephemeral-store.ts';
+import { IdentityCacheKey } from '../../../shared/enums/identity-cache-key.enum.ts';
+import { LockoutStore } from '../ports/lockout-store.ts';
 
 /** Lockouts in Valkey with atomic increments and self-expiring keys. */
 @Injectable()

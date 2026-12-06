@@ -3,8 +3,8 @@ import {
   SubscriptionChangedEvent,
   SubscriptionStatus,
 } from '@contracts/billing';
-import { CatalogPlans } from '../../../../__tests__/utils/catalog-plans.js';
-import { SubscriptionsHarness } from '../../../../__tests__/utils/subscriptions-harness.js';
+import { CatalogPlans } from '../../../../__tests__/utils/catalog-plans.ts';
+import { SubscriptionsHarness } from '../../../../__tests__/utils/subscriptions-harness.ts';
 
 const TENANT = SubscriptionsHarness.TENANT;
 

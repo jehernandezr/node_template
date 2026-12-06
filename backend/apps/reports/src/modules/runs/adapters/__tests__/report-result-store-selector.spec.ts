@@ -1,7 +1,7 @@
 import type { ReportResult } from '@contracts/reports';
-import { ReportResultStoreKind } from '../../../../shared/enums/report-result-store-kind.enum.js';
-import { ReportResultStore } from '../../ports/report-result-store.js';
-import { ReportResultStoreSelector } from '../report-result-store-selector.js';
+import { ReportResultStoreKind } from '../../../../shared/enums/report-result-store-kind.enum.ts';
+import { ReportResultStore } from '../../ports/report-result-store.ts';
+import { ReportResultStoreSelector } from '../report-result-store-selector.ts';
 
 class MapResultStore extends ReportResultStore {
   private readonly results = new Map<string, ReportResult>();

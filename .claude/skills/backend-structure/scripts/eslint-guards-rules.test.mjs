@@ -39,6 +39,7 @@ class GuardRulesHarness {
               'guards/no-raw-query': 'error',
               'guards/no-local-duration': 'error',
               'guards/no-shard-scope': 'error',
+              'guards/relative-import-ts-extension': 'error',
             },
           },
         ],
@@ -188,7 +189,7 @@ describe('guards/no-module-in-index', () => {
     assert.deepEqual(
       harness.reported(
         INDEX,
-        "export { PushModule } from './push.module.js';\nexport * from './other.module.js';\n",
+        "export { PushModule } from './push.module.ts';\nexport * from './other.module.ts';\n",
       ),
       ['guards/no-module-in-index', 'guards/no-module-in-index'],
     );
@@ -198,14 +199,14 @@ describe('guards/no-module-in-index', () => {
     assert.deepEqual(
       harness.reported(
         INDEX,
-        "export { PushFacade } from './application/push.facade.js';\nexport type { PushMessage } from './domain/push-message.js';\n",
+        "export { PushFacade } from './application/push.facade.ts';\nexport type { PushMessage } from './domain/push-message.ts';\n",
       ),
       [],
     );
     assert.deepEqual(
       harness.reported(
         'backend/apps/notifications/src/modules/push/push.module.ts',
-        "export { PushCoreModule } from './push-core.module.js';\n",
+        "export { PushCoreModule } from './push-core.module.ts';\n",
       ),
       [],
     );
@@ -483,6 +484,49 @@ describe('guards/no-shard-scope', () => {
       harness.reported(
         USE_CASE,
         'export class CloseTask {\n  run(id: string) {\n    return this.tasks.forTenant(id).close(id);\n  }\n}\n',
+      ),
+      [],
+    );
+  });
+});
+
+describe('guards/relative-import-ts-extension', () => {
+  const FILE =
+    'backend/apps/tasks/src/modules/tasks/application/create-task.use-case.ts';
+
+  it('rejects a relative import ending in .js or with no extension', () => {
+    assert.deepEqual(
+      harness.reported(
+        FILE,
+        "import { Task } from '../domain/task.js';\nimport { TaskRepository } from '../ports/task.repository';\nexport * from './view.js';\nconst lazy = import('./lazy.js');\n",
+      ),
+      [
+        'guards/relative-import-ts-extension',
+        'guards/relative-import-ts-extension',
+        'guards/relative-import-ts-extension',
+        'guards/relative-import-ts-extension',
+      ],
+    );
+  });
+
+  it('rejects require and jest.mock with a relative path without .ts', () => {
+    assert.deepEqual(
+      harness.reported(
+        'backend/apps/tasks/src/modules/tasks/application/__tests__/x.spec.ts',
+        "const helper = require('./helper.js');\njest.requireActual('./real');\n",
+      ),
+      [
+        'guards/relative-import-ts-extension',
+        'guards/relative-import-ts-extension',
+      ],
+    );
+  });
+
+  it('accepts relative imports that name the .ts file and package imports', () => {
+    assert.deepEqual(
+      harness.reported(
+        FILE,
+        "import { Task } from '../domain/task.ts';\nimport { z } from 'zod';\nimport { Clock } from '@platform/kernel';\nexport type { View } from './view.ts';\n",
       ),
       [],
     );

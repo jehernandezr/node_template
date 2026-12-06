@@ -1,6 +1,6 @@
-import { InvalidServiceDefinitionError } from './errors/invalid-service-definition.error.js';
-import type { ServiceDefinition } from './service-definition.js';
-import { ServiceInternalTransport } from './service-internal-api.js';
+import { InvalidServiceDefinitionError } from './errors/invalid-service-definition.error.ts';
+import type { ServiceDefinition } from './service-definition.ts';
+import { ServiceInternalTransport } from './service-internal-api.ts';
 
 /** Checks that a `ServiceDefinition` is consistent before building anything with it. */
 export class ServiceDefinitionValidator {

@@ -1,6 +1,6 @@
 import type { SQSClient } from '@aws-sdk/client-sqs';
-import type { AwsCredentials } from './aws-credentials.js';
-import { AwsCredentialsProvider } from './aws-credentials-provider.js';
+import type { AwsCredentials } from './aws-credentials.ts';
+import { AwsCredentialsProvider } from './aws-credentials-provider.ts';
 
 /**
  * Credentials from the SDK default chain, taken from an already created

@@ -1,5 +1,5 @@
 import { SystemClock, type Clock } from '@platform/kernel';
-import { RoutingCache } from '../../ports/routing-cache.js';
+import { RoutingCache } from '../../ports/routing-cache.ts';
 
 interface StoredValue {
   readonly value: string;

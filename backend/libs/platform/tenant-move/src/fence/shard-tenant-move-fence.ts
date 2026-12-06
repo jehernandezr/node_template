@@ -1,6 +1,6 @@
 import type { ShardLocation, TenantWriteFence } from '@platform/persistence';
-import { TenantMoveFence } from '../application/tenant-move-fence.js';
-import type { ShardConnections } from '../transfer/typeorm/shard-connections.js';
+import { TenantMoveFence } from '../application/tenant-move-fence.ts';
+import type { ShardConnections } from '../transfer/typeorm/shard-connections.ts';
 
 /** `TenantMoveFence` over the persistence write fence of each shard. */
 export class ShardTenantMoveFence extends TenantMoveFence {

@@ -4,10 +4,10 @@ import {
   type JobSchedule,
 } from '@platform/kernel';
 import type { LoggerPort, MetricsPort } from '@platform/observability';
-import { OutboxMetric } from '../outbox/outbox-metric.enum.js';
-import { OutboxRelay, type RelayReport } from '../outbox/outbox-relay.js';
-import { RelayScopes } from '../relay/relay-scopes.js';
-import { MessagingJob } from './messaging-job.enum.js';
+import { OutboxMetric } from '../outbox/outbox-metric.enum.ts';
+import { OutboxRelay, type RelayReport } from '../outbox/outbox-relay.ts';
+import { RelayScopes } from '../relay/relay-scopes.ts';
+import { MessagingJob } from './messaging-job.enum.ts';
 
 /**
  * Publishes the outbox: one relay pass for each partition that

@@ -4,13 +4,13 @@ import type {
   TopicDefinition,
 } from '@contracts/platform';
 import { BackoffStrategy, RetryPolicy } from '@platform/primitives';
-import { MessagingError } from '../errors/messaging-error.js';
-import { QueueDef } from './queue-def.js';
-import { Route } from './route.js';
-import type { RouteDef } from './route-def.js';
-import { TopicDef } from './topic-def.js';
-import { Topology } from './topology.js';
-import { MessagingErrorCode } from '../errors/messaging-error-code.enum.js';
+import { MessagingError } from '../errors/messaging-error.ts';
+import { QueueDef } from './queue-def.ts';
+import { Route } from './route.ts';
+import type { RouteDef } from './route-def.ts';
+import { TopicDef } from './topic-def.ts';
+import { Topology } from './topology.ts';
+import { MessagingErrorCode } from '../errors/messaging-error-code.enum.ts';
 
 /** Translates a contract queue into its topology definition. */
 function queueDefOf(

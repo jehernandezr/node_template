@@ -1,4 +1,4 @@
-import type { MessageEnvelope } from '../../../envelope/message-envelope.js';
+import type { MessageEnvelope } from '../../../envelope/message-envelope.ts';
 
 /** A recorded call of the handler. */
 export interface HandlerCall {

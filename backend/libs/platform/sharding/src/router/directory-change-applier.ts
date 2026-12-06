@@ -1,12 +1,12 @@
-import { ShardingError } from '../errors/sharding-error.js';
-import { ShardingErrorCode } from '../errors/sharding-error-code.enum.js';
-import { ShardingGuard } from '../errors/sharding-guard.js';
-import { ShardDirectoryChangeKind } from '../model/shard-directory-change-kind.enum.js';
-import type { ShardDirectoryChanged } from '../model/shard-directory-changed.js';
-import type { InstanceResolver } from './instance-resolver.js';
-import type { InvalidationLog } from './invalidation-log.js';
-import type { PlacementCache } from './placement-cache.js';
-import type { RoutingKeyNormalizer } from './routing-key-normalizer.js';
+import { ShardingError } from '../errors/sharding-error.ts';
+import { ShardingErrorCode } from '../errors/sharding-error-code.enum.ts';
+import { ShardingGuard } from '../errors/sharding-guard.ts';
+import { ShardDirectoryChangeKind } from '../model/shard-directory-change-kind.enum.ts';
+import type { ShardDirectoryChanged } from '../model/shard-directory-changed.ts';
+import type { InstanceResolver } from './instance-resolver.ts';
+import type { InvalidationLog } from './invalidation-log.ts';
+import type { PlacementCache } from './placement-cache.ts';
+import type { RoutingKeyNormalizer } from './routing-key-normalizer.ts';
 
 /** Applies in this process a directory change published by another one. */
 export class DirectoryChangeApplier {

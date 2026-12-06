@@ -1,6 +1,6 @@
-import type { ForwardEntry } from '../definition/forward-entry.js';
-import type { StepDirection } from './step-direction.enum.js';
-import type { StepLogEntry } from './step-log-entry.js';
+import type { ForwardEntry } from '../definition/forward-entry.ts';
+import type { StepDirection } from './step-direction.enum.ts';
+import type { StepLogEntry } from './step-log-entry.ts';
 
 /** Read-only step journal of a saga. */
 export class StepLog {

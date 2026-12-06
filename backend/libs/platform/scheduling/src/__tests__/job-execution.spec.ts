@@ -1,12 +1,12 @@
 import { FixedClock, FixedRandomSource } from '@platform/kernel/test-utils';
 import { DeadlineExceededError } from '@platform/primitives';
-import { SchedulingErrorCode } from '../errors/scheduling-error-code.enum.js';
-import { JobExecution, type JobExecutionSignals } from '../job-execution.js';
+import { SchedulingErrorCode } from '../errors/scheduling-error-code.enum.ts';
+import { JobExecution, type JobExecutionSignals } from '../job-execution.ts';
 import {
   JobRunResult,
   SchedulingMetric,
   SchedulingMetricAttribute,
-} from '../scheduling-metric.enum.js';
+} from '../scheduling-metric.enum.ts';
 import {
   Eventually,
   FakeLogLevel,
@@ -15,7 +15,7 @@ import {
   RecordingJob,
   RecordingJobBehavior,
   RecordingMetrics,
-} from './utils/index.js';
+} from './utils/index.ts';
 
 const START = new Date('2026-11-14T10:00:00.000Z');
 const HEX = /^[0-9a-f]+$/;

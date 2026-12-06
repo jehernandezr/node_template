@@ -1,11 +1,11 @@
 import type { Clock } from '@platform/kernel';
-import { AuthenticationError } from '../errors/authentication.error.js';
-import type { AuthStateReader } from '../state/auth-state-reader.js';
-import { TtlLruCache } from '../state/ttl-lru-cache.js';
-import type { AccessGrant } from './access-grant.js';
-import type { AccessGrantSource } from './access-grant-source.js';
-import { AccessResolver } from './access-resolver.js';
-import type { CachedAccessOptions } from './cached-access-options.js';
+import { AuthenticationError } from '../errors/authentication.error.ts';
+import type { AuthStateReader } from '../state/auth-state-reader.ts';
+import { TtlLruCache } from '../state/ttl-lru-cache.ts';
+import type { AccessGrant } from './access-grant.ts';
+import type { AccessGrantSource } from './access-grant-source.ts';
+import { AccessResolver } from './access-resolver.ts';
+import type { CachedAccessOptions } from './cached-access-options.ts';
 
 /**
  * Reads the grant from the shared copy `auth:access:{tid}:{uid}` and, if it is missing or

@@ -5,21 +5,21 @@ import {
   validateContract,
 } from '@contracts/platform';
 import { Permission, SessionGuardErrors } from '@contracts/identity';
-import { TaskStatus } from '../enums/tasks.enum.js';
-import { TasksErrorCode } from '../enums/identifiers.enum.js';
+import { TaskStatus } from '../enums/tasks.enum.ts';
+import { TasksErrorCode } from '../enums/identifiers.enum.ts';
 import {
   CreateTaskRoute,
   DeleteTaskRoute,
   GetTaskRoute,
   ListTasksRoute,
   UpdateTaskRoute,
-} from '../http/task.routes.js';
+} from '../http/task.routes.ts';
 import {
   CreateTaskRequestSchema,
   TaskSchema,
   UpdateTaskRequestSchema,
-} from '../schemas/task.schema.js';
-import { Ids, Now, UuidV4 } from './utils/fixtures.js';
+} from '../schemas/task.schema.ts';
+import { Ids, Now, UuidV4 } from './utils/fixtures.ts';
 
 const validTask = {
   id: Ids.item,

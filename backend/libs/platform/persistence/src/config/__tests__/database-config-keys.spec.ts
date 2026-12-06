@@ -1,6 +1,6 @@
-import { DatabaseAuth } from '../../model/database-auth.enum.js';
-import { DatabaseConfigKeys } from '../database-config-keys.js';
-import { databaseConfigSchema } from '../database.config.js';
+import { DatabaseAuth } from '../../model/database-auth.enum.ts';
+import { DatabaseConfigKeys } from '../database-config-keys.ts';
+import { databaseConfigSchema } from '../database.config.ts';
 
 describe('DatabaseConfigKeys', () => {
   it('lists every DB_ key of the schema for password authentication', () => {

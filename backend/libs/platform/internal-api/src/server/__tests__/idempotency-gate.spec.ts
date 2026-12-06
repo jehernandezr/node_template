@@ -8,12 +8,12 @@ import {
   FailureClassifier,
   StaleClaimError,
 } from '@platform/primitives';
-import { InternalApiReason } from '../../contract/internal-api-reason.enum.js';
-import { InternalApiErrorCode } from '../../errors/internal-api-error-code.enum.js';
-import { GateDecisionKind, type GateDecision } from '../gate-decision.js';
-import { IdempotencyGate } from '../idempotency-gate.js';
-import { FailingProcessedCallStore } from './utils/failing-processed-call-store.js';
-import { RecordingProcessedCallStore } from './utils/recording-processed-call-store.js';
+import { InternalApiReason } from '../../contract/internal-api-reason.enum.ts';
+import { InternalApiErrorCode } from '../../errors/internal-api-error-code.enum.ts';
+import { GateDecisionKind, type GateDecision } from '../gate-decision.ts';
+import { IdempotencyGate } from '../idempotency-gate.ts';
+import { FailingProcessedCallStore } from './utils/failing-processed-call-store.ts';
+import { RecordingProcessedCallStore } from './utils/recording-processed-call-store.ts';
 
 const START = new Date('2026-01-01T00:00:00.000Z');
 

@@ -1,4 +1,4 @@
-import type { ValkeyCircuitOptions } from './valkey-circuit-options.js';
+import type { ValkeyCircuitOptions } from './valkey-circuit-options.ts';
 
 /** Connection values that come from the runtime and not from the environment. */
 export interface ValkeyRuntimeOptions {

@@ -1,6 +1,6 @@
-import { ShardingError } from '../errors/sharding-error.js';
-import { ShardingErrorCode } from '../errors/sharding-error-code.enum.js';
-import { TransactionShardGuard } from '../transaction-shard-guard.js';
+import { ShardingError } from '../errors/sharding-error.ts';
+import { ShardingErrorCode } from '../errors/sharding-error-code.enum.ts';
+import { TransactionShardGuard } from '../transaction-shard-guard.ts';
 
 describe('TransactionShardGuard', () => {
   it('allows touching the same shard repeatedly', () => {

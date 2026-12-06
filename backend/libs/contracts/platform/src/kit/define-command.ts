@@ -1,10 +1,10 @@
 import type { z } from 'zod';
-import { MessageKind } from '../enums/message-kind.enum.js';
+import { MessageKind } from '../enums/message-kind.enum.ts';
 import {
   defineMessage,
   type MessageDefinition,
   type MessageSpec,
-} from './message-definition.js';
+} from './message-definition.ts';
 
 /**
  * Command: work request to a specific service. Declared by the service that

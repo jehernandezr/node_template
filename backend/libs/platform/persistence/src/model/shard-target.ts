@@ -1,5 +1,5 @@
 import type { UserRef } from '@contracts/platform';
-import type { ShardTargetKind } from './shard-target-kind.enum.js';
+import type { ShardTargetKind } from './shard-target-kind.enum.ts';
 
 /** The data of one tenant: routed by the tenant and filtered by it. */
 export interface TenantShardTarget {

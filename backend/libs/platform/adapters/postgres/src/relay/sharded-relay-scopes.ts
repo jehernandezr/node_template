@@ -4,8 +4,8 @@ import {
   PersistenceError,
   PersistenceErrorCode,
 } from '@platform/persistence';
-import type { ShardBinding } from '../database/shard-binding.js';
-import type { ShardedRelayScopesOptions } from '../model/sharded-relay-scopes-options.js';
+import type { ShardBinding } from '../database/shard-binding.ts';
+import type { ShardedRelayScopesOptions } from '../model/sharded-relay-scopes-options.ts';
 
 /**
  * Runs one relay pass per logical shard of the service: visits the shards with `AcrossShards` and, in each one,

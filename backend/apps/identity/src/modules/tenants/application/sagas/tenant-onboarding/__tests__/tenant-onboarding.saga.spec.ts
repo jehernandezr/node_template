@@ -21,11 +21,11 @@ import {
   ProcessDied,
   SagaEngineKit,
 } from '@platform/saga/test-utils';
-import { RecordingParticipants } from '../../../../../../__tests__/utils/index.js';
+import { RecordingParticipants } from '../../../../../../__tests__/utils/index.ts';
 import {
   TenantOnboardingSaga,
   type TenantOnboardingState,
-} from '../tenant-onboarding.saga.js';
+} from '../tenant-onboarding.saga.ts';
 
 const LEASE_EXPIRED_MS = 30_001;
 /** Index of the step that opens the account: it comes after creating the tenant and placing it in the four directories. */

@@ -1,1 +1,1 @@
-export * from './flag-store-contract.js';
+export * from './flag-store-contract.ts';

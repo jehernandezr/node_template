@@ -9,12 +9,12 @@ import {
 } from '@contracts/reports';
 import { Clock, IdGenerator, TransactionManager } from '@platform/kernel';
 import { MessageBus } from '@platform/messaging';
-import { ReportsError } from '../../../shared/errors/reports.error.js';
-import { ReportDefinitionRegistry } from '../../catalog/index.js';
-import { ReportEntitlements } from '../ports/report-entitlements.js';
-import { ReportRangePolicy } from '../domain/report-range-policy.js';
-import { ReportRunRepository } from '../ports/report-run.repository.js';
-import { ReportRun } from '../domain/report-run.js';
+import { ReportsError } from '../../../shared/errors/reports.error.ts';
+import { ReportDefinitionRegistry } from '../../catalog/index.ts';
+import { ReportEntitlements } from '../ports/report-entitlements.ts';
+import { ReportRangePolicy } from '../domain/report-range-policy.ts';
+import { ReportRunRepository } from '../ports/report-run.repository.ts';
+import { ReportRun } from '../domain/report-run.ts';
 
 /**
  * Queues the run and sends `reports.run.execute.v1` through the outbox in the same transaction: the

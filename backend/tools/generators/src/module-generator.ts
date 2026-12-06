@@ -1,9 +1,9 @@
-import type { GeneratedFileWriter } from './generated-file-writer.js';
-import { GeneratorError, GeneratorErrorReason } from './generator-error.js';
-import { MarkedFile } from './marked-file.js';
-import { NameForms } from './name-forms.js';
-import type { TemplateRenderer } from './template-renderer.js';
-import type { TemplateSource } from './template-source.js';
+import type { GeneratedFileWriter } from './generated-file-writer.ts';
+import { GeneratorError, GeneratorErrorReason } from './generator-error.ts';
+import { MarkedFile } from './marked-file.ts';
+import { NameForms } from './name-forms.ts';
+import type { TemplateRenderer } from './template-renderer.ts';
+import type { TemplateSource } from './template-source.ts';
 
 /**
  * Adds a module to a generated service: its layers, its facade with a fake, its migrations block and, at the
@@ -135,7 +135,7 @@ export class ModuleGenerator {
   }
 
   private static importOf(module: NameForms, modulesDir: string): string {
-    return `import { ${module.pascal}Module } from '${modulesDir}/${module.kebab}/${module.kebab}.module.js';`;
+    return `import { ${module.pascal}Module } from '${modulesDir}/${module.kebab}/${module.kebab}.module.ts';`;
   }
 
   /** `1797000100000` as `1_797_000_100_000`, the way blocks are written by hand. */

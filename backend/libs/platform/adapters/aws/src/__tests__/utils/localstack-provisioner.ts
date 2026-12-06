@@ -9,7 +9,7 @@ import {
   type SQSClient,
 } from '@aws-sdk/client-sqs';
 import type { TopologyDocument } from '@platform/messaging';
-import type { AwsMessagingNames } from '../../aws-messaging-names.js';
+import type { AwsMessagingNames } from '../../aws-messaging-names.ts';
 
 /**
  * Creates in LocalStack the same as the Terraform `messaging` module from

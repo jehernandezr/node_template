@@ -1,15 +1,15 @@
-import { PersistenceErrorCode } from '../errors/persistence-error-code.enum.js';
+import { PersistenceErrorCode } from '../errors/persistence-error-code.enum.ts';
 import { SystemClock, type TransactionManager } from '@platform/kernel';
 import { ShardingErrorCode } from '@platform/sharding';
-import { AcrossShards } from '../across-shards.js';
-import { PersistenceError } from '../errors/persistence-error.js';
-import type { ShardLocation } from '../model/shard-location.js';
-import { ShardDataSources } from '../shard-data-sources.js';
-import { FakeDataSourceFactory } from './utils/fake-data-source-factory.js';
-import { FakeInstanceEndpointResolver } from './utils/fake-instance-endpoint-resolver.js';
-import { FakeTransactionManager } from './utils/fake-transaction-manager.js';
-import { RecordingLogger } from './utils/recording-logger.js';
-import { StaticShardLister } from './utils/static-shard-lister.js';
+import { AcrossShards } from '../across-shards.ts';
+import { PersistenceError } from '../errors/persistence-error.ts';
+import type { ShardLocation } from '../model/shard-location.ts';
+import { ShardDataSources } from '../shard-data-sources.ts';
+import { FakeDataSourceFactory } from './utils/fake-data-source-factory.ts';
+import { FakeInstanceEndpointResolver } from './utils/fake-instance-endpoint-resolver.ts';
+import { FakeTransactionManager } from './utils/fake-transaction-manager.ts';
+import { RecordingLogger } from './utils/recording-logger.ts';
+import { StaticShardLister } from './utils/static-shard-lister.ts';
 
 const SHARDS: readonly ShardLocation[] = [
   { logicalShard: 'svc_shard_1', instance: 'instance-1' },

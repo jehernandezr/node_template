@@ -1,7 +1,7 @@
 import { FailureClassifier } from '@platform/primitives';
-import { ResilienceErrorCode } from '../resilience-error-code.enum.js';
-import { ResilienceTimeoutError } from '../resilience-timeout.error.js';
-import { TimeoutScope } from '../timeout-scope.enum.js';
+import { ResilienceErrorCode } from '../resilience-error-code.enum.ts';
+import { ResilienceTimeoutError } from '../resilience-timeout.error.ts';
+import { TimeoutScope } from '../timeout-scope.enum.ts';
 import { FailureKind } from '@platform/kernel';
 
 describe('ResilienceTimeoutError', () => {

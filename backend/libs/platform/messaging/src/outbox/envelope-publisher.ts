@@ -1,5 +1,5 @@
-import type { MessageEnvelope } from '../envelope/message-envelope.js';
-import type { OutboundTarget, PublishOutboxOptions } from './outbox.js';
+import type { MessageEnvelope } from '../envelope/message-envelope.ts';
+import type { OutboundTarget, PublishOutboxOptions } from './outbox.ts';
 
 /** Port that sends an envelope to a topic or a queue. */
 export abstract class EnvelopePublisher {

@@ -1,1 +1,1 @@
-export * from './identity.constants.js';
+export * from './identity.constants.ts';

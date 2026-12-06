@@ -3,17 +3,17 @@ import {
   ServiceDefinitionBuilder,
   ServiceTestApp,
   ServiceTestServers,
-} from '../../../__tests__/utils/index.js';
-import { HealthRoute } from '../../health/health-route.enum.js';
-import { runtimeProbeContract } from '../../runtime/__tests__/utils/index.js';
-import { HttpApplicationConfigurer } from '../http-application-configurer.js';
-import { TerminationSignal } from '../termination-signal.enum.js';
-import { RecordingTerminationTarget } from './utils/recording-termination-target.js';
+} from '../../../__tests__/utils/index.ts';
+import { HealthRoute } from '../../health/health-route.enum.ts';
+import { runtimeProbeContract } from '../../runtime/__tests__/utils/index.ts';
+import { HttpApplicationConfigurer } from '../http-application-configurer.ts';
+import { TerminationSignal } from '../termination-signal.enum.ts';
+import { RecordingTerminationTarget } from './utils/recording-termination-target.ts';
 import {
   SlowRequestGate,
   SlowRequestModule,
   SlowRequestRoute,
-} from './utils/slow-request.module.js';
+} from './utils/slow-request.module.ts';
 
 jest.setTimeout(240_000);
 

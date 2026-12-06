@@ -1,8 +1,8 @@
 import type { MetricsPort } from '@platform/observability';
-import type { ResilienceRegistry } from '../resilience-registry.js';
-import type { ResilienceEvent } from './resilience-event.js';
-import { ResilienceMetricAttribute } from './resilience-metric-attribute.enum.js';
-import { ResilienceMetricName } from './resilience-metric-name.enum.js';
+import type { ResilienceRegistry } from '../resilience-registry.ts';
+import type { ResilienceEvent } from './resilience-event.ts';
+import { ResilienceMetricAttribute } from './resilience-metric-attribute.enum.ts';
+import { ResilienceMetricName } from './resilience-metric-name.enum.ts';
 
 /** Translates the resilience events into metrics of the platform port. */
 export class ResilienceMetricsListener {

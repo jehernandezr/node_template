@@ -1,27 +1,27 @@
 import { FixedClock } from '@platform/kernel/test-utils';
 import { TenantId } from '@platform/kernel';
-import { ShardingErrorCode } from '../../errors/sharding-error-code.enum.js';
-import { ShardDirectoryChangeKind } from '../../model/shard-directory-change-kind.enum.js';
-import type { ShardDirectoryChanged } from '../../model/shard-directory-changed.js';
-import { ShardingEvent } from '../../model/sharding-event.enum.js';
+import { ShardingErrorCode } from '../../errors/sharding-error-code.enum.ts';
+import { ShardDirectoryChangeKind } from '../../model/shard-directory-change-kind.enum.ts';
+import type { ShardDirectoryChanged } from '../../model/shard-directory-changed.ts';
+import { ShardingEvent } from '../../model/sharding-event.enum.ts';
 import {
   InMemoryDirectoryStore,
   InMemoryRoutingCache,
   PlacementBuilder,
   TestTenants,
-} from '../../__tests__/utils/index.js';
-import { InProcessDirectoryChannel } from '../../in-process-directory-channel.js';
-import { ShardDirectoryChangePublisher } from '../../ports/shard-directory-change-publisher.js';
-import type { RoutingCache } from '../../ports/routing-cache.js';
-import { InstanceResolver } from '../instance-resolver.js';
-import type { InvalidateOptions } from '../invalidate-options.js';
-import { InvalidationLog } from '../invalidation-log.js';
-import { PlacementCache } from '../placement-cache.js';
-import { PlacementCodec } from '../placement-codec.js';
-import { PlacementInvalidator } from '../placement-invalidator.js';
-import { RoutingKeyNormalizer } from '../routing-key-normalizer.js';
-import { SharedRecordKind } from '../shared-record-kind.enum.js';
-import { AsyncCall } from './utils/async-call.js';
+} from '../../__tests__/utils/index.ts';
+import { InProcessDirectoryChannel } from '../../in-process-directory-channel.ts';
+import { ShardDirectoryChangePublisher } from '../../ports/shard-directory-change-publisher.ts';
+import type { RoutingCache } from '../../ports/routing-cache.ts';
+import { InstanceResolver } from '../instance-resolver.ts';
+import type { InvalidateOptions } from '../invalidate-options.ts';
+import { InvalidationLog } from '../invalidation-log.ts';
+import { PlacementCache } from '../placement-cache.ts';
+import { PlacementCodec } from '../placement-codec.ts';
+import { PlacementInvalidator } from '../placement-invalidator.ts';
+import { RoutingKeyNormalizer } from '../routing-key-normalizer.ts';
+import { SharedRecordKind } from '../shared-record-kind.enum.ts';
+import { AsyncCall } from './utils/async-call.ts';
 
 const LOCAL_TTL_MS = 60_000;
 const SHARED_TTL_MS = 300_000;

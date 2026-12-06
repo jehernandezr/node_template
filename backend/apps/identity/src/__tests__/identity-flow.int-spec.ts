@@ -1,13 +1,13 @@
 import { PlatformErrorCode } from '@contracts/platform';
 import { IdentityErrorCode } from '@contracts/identity';
 import { ContainerRuntime } from '@platform/kernel/test-utils';
-import { IdentityTestApp } from './utils/index.js';
-import { IdentityEmailTemplate } from '../shared/enums/identity-email-template.enum.js';
+import { IdentityTestApp } from './utils/index.ts';
+import { IdentityEmailTemplate } from '../shared/enums/identity-email-template.enum.ts';
 import {
   AccessTokenClaimsReader,
   IdentityJourney,
   type SessionTokensBody,
-} from './utils/index.js';
+} from './utils/index.ts';
 
 const runtime = new ContainerRuntime(process.env);
 

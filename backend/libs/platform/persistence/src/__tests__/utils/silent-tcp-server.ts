@@ -1,5 +1,5 @@
 import { createServer, type Server, type Socket } from 'node:net';
-import type { DatabaseEndpoint } from '../../model/database-endpoint.js';
+import type { DatabaseEndpoint } from '../../model/database-endpoint.ts';
 
 /**
  * TCP server on the loopback that accepts connections and never answers, like a database node behind a firewall

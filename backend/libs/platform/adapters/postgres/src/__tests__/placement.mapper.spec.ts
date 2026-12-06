@@ -1,7 +1,7 @@
 import { PersistenceErrorCode } from '@platform/persistence';
 import { TenantStatus } from '@platform/sharding';
-import { ShardDirectoryEntity } from '../entities/shard-directory.entity.js';
-import { PlacementMapper } from '../stores/placement.mapper.js';
+import { ShardDirectoryEntity } from '../entities/shard-directory.entity.ts';
+import { PlacementMapper } from '../stores/placement.mapper.ts';
 
 function aRow(
   overrides: Partial<Record<keyof ShardDirectoryEntity, unknown>> = {},

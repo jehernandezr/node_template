@@ -6,8 +6,8 @@ import { FlagStore, InMemoryFlagStore } from '@platform/flags';
 import { JobLock, SystemClock, SystemRandomSource } from '@platform/kernel';
 import { InProcessJobLock } from '@platform/scheduling';
 import { RoutingCache } from '@platform/sharding';
-import { LocalOnlyAdapters } from '../local-only-adapters.js';
-import { SharedRoutingCache } from './utils/index.js';
+import { LocalOnlyAdapters } from '../local-only-adapters.ts';
+import { SharedRoutingCache } from './utils/index.ts';
 
 const checkOf = async (
   environment: DeployEnvironment,

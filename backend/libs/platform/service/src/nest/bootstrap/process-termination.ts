@@ -1,6 +1,6 @@
 import { inspect } from 'node:util';
-import { TerminationSignal } from './termination-signal.enum.js';
-import type { TerminationTarget } from './termination-target.js';
+import { TerminationSignal } from './termination-signal.enum.ts';
+import type { TerminationTarget } from './termination-target.ts';
 
 /**
  * Stops a service when its process receives SIGTERM or SIGINT. The shutdown is the bounded one of

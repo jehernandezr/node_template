@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import { MoneyLimits } from '../constants/money.constants.js';
-import type { MoneyAmount } from '../types/money.type.js';
+import { MoneyLimits } from '../constants/money.constants.ts';
+import type { MoneyAmount } from '../types/money.type.ts';
 
 /** ISO 4217 currency code. */
 export const CurrencyCodeSchema = z

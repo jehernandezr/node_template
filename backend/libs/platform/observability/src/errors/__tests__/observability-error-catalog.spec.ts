@@ -1,6 +1,6 @@
 import { ErrorCode } from '@platform/kernel';
-import { observabilityErrorCatalog } from '../observability-error-catalog.js';
-import { ObservabilityErrorCode } from '../observability-error-code.enum.js';
+import { observabilityErrorCatalog } from '../observability-error-catalog.ts';
+import { ObservabilityErrorCode } from '../observability-error-code.enum.ts';
 
 describe('observabilityErrorCatalog', () => {
   it.each(Object.values(ObservabilityErrorCode))(

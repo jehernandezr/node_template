@@ -1,6 +1,6 @@
 import { ExpressAdapter } from '@nestjs/platform-express';
-import { NestServiceApplicationFactory } from '../nest-service-application-factory.js';
-import { EmptyHostModule } from './utils/empty-host-module.js';
+import { NestServiceApplicationFactory } from '../nest-service-application-factory.ts';
+import { EmptyHostModule } from './utils/empty-host-module.ts';
 
 describe('NestServiceApplicationFactory', () => {
   const factory = new NestServiceApplicationFactory();

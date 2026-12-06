@@ -6,8 +6,8 @@ import {
   envNumber,
 } from '@platform/config';
 import { z } from 'zod';
-import { ValkeyAuthMode } from './valkey-auth-mode.enum.js';
-import { ValkeyKeyspace } from './valkey-keyspace.js';
+import { ValkeyAuthMode } from './valkey-auth-mode.enum.ts';
+import { ValkeyKeyspace } from './valkey-keyspace.ts';
 
 /** The serverless cache refuses a connection without TLS, so only `local` may turn it off. */
 const TLS = new DeployedFlag('VALKEY_TLS');

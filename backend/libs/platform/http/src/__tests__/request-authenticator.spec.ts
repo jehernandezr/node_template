@@ -13,8 +13,8 @@ import {
 } from '@platform/auth';
 import { SystemClock } from '@platform/kernel';
 import { TokenAudience } from '@contracts/identity';
-import { AuthMethod } from '../auth-method.enum.js';
-import { RequestAuthenticator } from '../request-authenticator.js';
+import { AuthMethod } from '../auth-method.enum.ts';
+import { RequestAuthenticator } from '../request-authenticator.ts';
 
 class NoGrants extends AccessResolver {
   override async resolve(): Promise<AccessGrant> {

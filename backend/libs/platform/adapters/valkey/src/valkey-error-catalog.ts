@@ -1,5 +1,5 @@
 import { defineErrorCatalog, ErrorSpecs } from '@contracts/platform';
-import { ValkeyErrorCode } from './valkey-error-code.enum.js';
+import { ValkeyErrorCode } from './valkey-error-code.enum.ts';
 
 /** Catalog of the `@platform/adapters-valkey` codes; none reaches the client. */
 export const valkeyErrorCatalog = defineErrorCatalog(ValkeyErrorCode, {

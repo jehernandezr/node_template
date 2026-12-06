@@ -1,7 +1,7 @@
 import { ConfigSection, envNumber } from '@platform/config';
 import { DatabaseAuth } from '@platform/persistence';
 import { z } from 'zod';
-import { TenantMoveStrategy } from './tenant-move-strategy.enum.js';
+import { TenantMoveStrategy } from './tenant-move-strategy.enum.ts';
 
 const targetSchema = z.object({
   region: z.string().trim().min(1),

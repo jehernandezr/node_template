@@ -1,7 +1,7 @@
 import type { InvoiceStatus } from '@contracts/billing';
-import { InvoiceRepository } from '../../ports/invoice.repository.js';
-import type { InvoicePageRequest } from '../../ports/invoice.repository.js';
-import type { Invoice } from '../../domain/invoice.js';
+import { InvoiceRepository } from '../../ports/invoice.repository.ts';
+import type { InvoicePageRequest } from '../../ports/invoice.repository.ts';
+import type { Invoice } from '../../domain/invoice.ts';
 
 /**
  * Real `InvoiceRepository` that, in `any`, makes each transaction wait until `parties` arrive or

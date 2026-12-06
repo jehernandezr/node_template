@@ -1,4 +1,4 @@
-import { MemberRoster } from '../../ports/member-roster.js';
+import { MemberRoster } from '../../ports/member-roster.ts';
 
 /** In-memory `MemberRoster`: a user counts once however many times it joins. */
 export class InMemoryMemberRoster extends MemberRoster {

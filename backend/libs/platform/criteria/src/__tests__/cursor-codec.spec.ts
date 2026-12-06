@@ -1,6 +1,6 @@
-import { CursorCodec } from '../cursor-codec.js';
-import { CriteriaErrorCode } from '../errors/criteria-error-code.enum.js';
-import { CriteriaError } from '../errors/criteria-error.js';
+import { CursorCodec } from '../cursor-codec.ts';
+import { CriteriaErrorCode } from '../errors/criteria-error-code.enum.ts';
+import { CriteriaError } from '../errors/criteria-error.ts';
 
 function expectCode(fn: () => unknown, code: CriteriaErrorCode): void {
   let caught: unknown;

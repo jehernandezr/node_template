@@ -6,13 +6,13 @@ import {
   AccessTokenRules,
   IdentityLimits,
   MfaRules,
-} from './constants/identity.constants.js';
+} from './constants/identity.constants.ts';
 import {
   FeatureFlag,
   Permission,
   PlanFeature,
   PlatformRole,
-} from './enums/access.enum.js';
+} from './enums/access.enum.ts';
 import {
   AuthMethodReference,
   TokenAudience,
@@ -21,12 +21,12 @@ import {
   RevocationReason,
   RevocationScope,
   SignInStatus,
-} from './enums/auth.enum.js';
+} from './enums/auth.enum.ts';
 import {
   ApiKeyEnvironment,
   ApiKeyStatus,
   ServiceAccountStatus,
-} from './enums/api-key.enum.js';
+} from './enums/api-key.enum.ts';
 import {
   IdentityCommand,
   IdentityErrorCode,
@@ -37,16 +37,16 @@ import {
   IdentitySaga,
   IdentitySagaStatus,
   IdentityTopic,
-} from './enums/identifiers.enum.js';
+} from './enums/identifiers.enum.ts';
 import {
   InvitationStatus,
   MembershipChangeKind,
   TenantKind,
   TenantLifecycle,
   TenantRole,
-} from './enums/tenant.enum.js';
-import { SecurityAlertType, UserStatus } from './enums/user.enum.js';
-import { identityErrorCatalog } from './errors/identity-error-catalog.js';
+} from './enums/tenant.enum.ts';
+import { SecurityAlertType, UserStatus } from './enums/user.enum.ts';
+import { identityErrorCatalog } from './errors/identity-error-catalog.ts';
 import {
   AccessProjectionQueue,
   AuthStateQueue,
@@ -72,7 +72,7 @@ import {
   UserReactivatedEvent,
   UserRegisteredEvent,
   UserSuspendedEvent,
-} from './events/index.js';
+} from './events/index.ts';
 import {
   AcceptInvitationRoute,
   ChangePasswordRoute,
@@ -150,7 +150,7 @@ import {
   UpdateTenantRoute,
   VerifyMfaRoute,
   VerifyStepUpRoute,
-} from './http/index.js';
+} from './http/index.ts';
 import {
   ActivateTenantCall,
   AuthenticateApiKeyCall,
@@ -168,8 +168,8 @@ import {
   RevokeUserSessionsCall,
   SuspendTenantCall,
   SuspendUserCall,
-} from './internal/index.js';
-import * as schemas from './schemas/index.js';
+} from './internal/index.ts';
+import * as schemas from './schemas/index.ts';
 
 /** The tenant move calls of identity, with their exact type to register and call them. */
 export const IdentityTenantMoveCalls = defineTenantMoveCalls('identity');

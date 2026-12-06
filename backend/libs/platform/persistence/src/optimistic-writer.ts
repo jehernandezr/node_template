@@ -5,8 +5,8 @@ import {
   type EntityTarget,
   type QueryDeepPartialEntity,
 } from 'typeorm';
-import { OptimisticLockError } from './errors/optimistic-lock.error.js';
-import type { VersionedEntity } from './entities/versioned-entity.js';
+import { OptimisticLockError } from './errors/optimistic-lock.error.ts';
+import type { VersionedEntity } from './entities/versioned-entity.ts';
 
 /**
  * Updates a row only if its version is still the one that was read. `TenantIsolatedRepository` and the

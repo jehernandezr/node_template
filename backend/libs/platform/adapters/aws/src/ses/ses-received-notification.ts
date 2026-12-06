@@ -1,8 +1,8 @@
 import { z } from 'zod';
-import type { InboundEmail } from './inbound-email.js';
-import { MimePlainText } from './mime-plain-text.js';
-import { SesContentEncoding } from './ses-content-encoding.enum.js';
-import { SesNotificationType } from './ses-notification-type.enum.js';
+import type { InboundEmail } from './inbound-email.ts';
+import { MimePlainText } from './mime-plain-text.ts';
+import { SesContentEncoding } from './ses-content-encoding.enum.ts';
+import { SesNotificationType } from './ses-notification-type.enum.ts';
 
 /**
  * Reads the SES notification of a received email from an SQS message body: the SNS envelope when the

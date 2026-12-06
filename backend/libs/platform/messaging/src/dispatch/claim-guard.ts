@@ -1,17 +1,17 @@
 import { ClaimState, type Clock, type Guard } from '@platform/kernel';
 import { CanonicalJson, Deadline } from '@platform/primitives';
-import type { MessageEnvelope } from '../envelope/message-envelope.js';
-import { MessagingError } from '../errors/messaging-error.js';
-import { MessagingErrorCode } from '../errors/messaging-error-code.enum.js';
+import type { MessageEnvelope } from '../envelope/message-envelope.ts';
+import { MessagingError } from '../errors/messaging-error.ts';
+import { MessagingErrorCode } from '../errors/messaging-error-code.enum.ts';
 import {
   type AcquiredMessageClaim,
   ClaimOutcomeKind,
   type ClaimOutcome,
-} from './claim-outcome.js';
-import { DispatchOutcome } from './dispatch-outcome.enum.js';
-import type { DispatchOptions } from './dispatch-options.js';
-import { ProcessedMessageKey } from './processed-message-key.js';
-import type { ProcessedMessageStore } from './processed-message-store.js';
+} from './claim-outcome.ts';
+import { DispatchOutcome } from './dispatch-outcome.enum.ts';
+import type { DispatchOptions } from './dispatch-options.ts';
+import { ProcessedMessageKey } from './processed-message-key.ts';
+import type { ProcessedMessageStore } from './processed-message-store.ts';
 
 /** Lease settings that {@link ClaimGuard} requests from the store. */
 export interface ClaimGuardConfig {

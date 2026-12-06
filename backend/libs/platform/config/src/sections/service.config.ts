@@ -1,8 +1,8 @@
 import { z } from 'zod';
-import { BuiltArtifactEnvironment } from '../built-artifact-environment.js';
-import { ConfigSection } from '../config-section.js';
-import { DeployEnvironment } from '../enums/deploy-environment.enum.js';
-import { NodeEnv } from '../enums/node-env.enum.js';
+import { BuiltArtifactEnvironment } from '../built-artifact-environment.ts';
+import { ConfigSection } from '../config-section.ts';
+import { DeployEnvironment } from '../enums/deploy-environment.enum.ts';
+import { NodeEnv } from '../enums/node-env.enum.ts';
 
 /**
  * Service identity. It is cloud-agnostic: what is specific to AWS or

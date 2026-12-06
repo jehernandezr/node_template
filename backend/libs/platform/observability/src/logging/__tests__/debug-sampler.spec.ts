@@ -1,5 +1,5 @@
 import { FixedRandomSource } from '@platform/kernel/test-utils';
-import { DebugSampler } from '../debug-sampler.js';
+import { DebugSampler } from '../debug-sampler.ts';
 
 describe('DebugSampler', () => {
   it.each([

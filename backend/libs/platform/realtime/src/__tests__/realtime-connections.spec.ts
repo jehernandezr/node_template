@@ -4,21 +4,21 @@ import { SystemClock } from '@platform/kernel';
 import { SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { Eventually, SilentLogger } from '@platform/messaging/test-utils';
 import { io } from 'socket.io-client';
-import { AuthStateStreamRevocations } from '../auth/auth-state-stream-revocations.js';
-import { BearerStreamAuthenticator } from '../auth/bearer-stream-authenticator.js';
-import { StreamRevocations } from '../auth/stream-revocations.js';
-import { InMemoryPresenceTracker } from '../presence/in-memory-presence-tracker.js';
-import { realtimeConfigSchema } from '../realtime.config.js';
-import { RealtimeConnections } from '../session/realtime-connections.js';
-import { SocketIoTransport } from '../socket-io/socket-io-transport.js';
-import { SseTransport } from '../sse/sse-transport.js';
-import { InMemoryRealtimeStream } from '../stream/in-memory-realtime-stream.js';
-import type { StreamUnsubscribe } from '../stream/realtime-stream.js';
+import { AuthStateStreamRevocations } from '../auth/auth-state-stream-revocations.ts';
+import { BearerStreamAuthenticator } from '../auth/bearer-stream-authenticator.ts';
+import { StreamRevocations } from '../auth/stream-revocations.ts';
+import { InMemoryPresenceTracker } from '../presence/in-memory-presence-tracker.ts';
+import { realtimeConfigSchema } from '../realtime.config.ts';
+import { RealtimeConnections } from '../session/realtime-connections.ts';
+import { SocketIoTransport } from '../socket-io/socket-io-transport.ts';
+import { SseTransport } from '../sse/sse-transport.ts';
+import { InMemoryRealtimeStream } from '../stream/in-memory-realtime-stream.ts';
+import type { StreamUnsubscribe } from '../stream/realtime-stream.ts';
 import {
   RealtimeTestAuth,
   RecordingSink,
   TestRealtimeHost,
-} from './utils/index.js';
+} from './utils/index.ts';
 
 const HEARTBEAT_MS = 60_000;
 const SHORT_HEARTBEAT_MS = 20;

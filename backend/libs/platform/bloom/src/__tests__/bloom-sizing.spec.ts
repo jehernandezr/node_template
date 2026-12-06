@@ -1,5 +1,5 @@
-import { BloomSizing } from '../bloom-sizing.js';
-import { BloomErrorCode } from '../errors/bloom-error-code.enum.js';
+import { BloomSizing } from '../bloom-sizing.ts';
+import { BloomErrorCode } from '../errors/bloom-error-code.enum.ts';
 
 describe('BloomSizing', () => {
   it('computes the classic sizing for 1 000 000 items at 1 %', () => {

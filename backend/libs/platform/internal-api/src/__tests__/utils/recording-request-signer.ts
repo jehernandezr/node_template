@@ -1,5 +1,5 @@
-import type { SignableRequest } from '../../auth/signable-request.js';
-import { InternalRequestSigner } from '../../signing/internal-request-signer.js';
+import type { SignableRequest } from '../../auth/signable-request.ts';
+import { InternalRequestSigner } from '../../signing/internal-request-signer.ts';
 
 /** Test signer: records every request it receives and returns a fixed header. */
 export class RecordingRequestSigner extends InternalRequestSigner {

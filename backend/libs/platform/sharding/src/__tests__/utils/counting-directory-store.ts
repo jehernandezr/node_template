@@ -1,5 +1,5 @@
-import type { TenantPlacement } from '../../model/tenant-placement.js';
-import { InMemoryDirectoryStore } from './in-memory-directory-store.js';
+import type { TenantPlacement } from '../../model/tenant-placement.ts';
+import { InMemoryDirectoryStore } from './in-memory-directory-store.ts';
 
 /**
  * In-memory directory that counts its reads and can hold back the response of

@@ -1,2 +1,2 @@
-export * from './tasks-test-app.js';
-export { tasksService } from '../../tasks.service.js';
+export * from './tasks-test-app.ts';
+export { tasksService } from '../../tasks.service.ts';

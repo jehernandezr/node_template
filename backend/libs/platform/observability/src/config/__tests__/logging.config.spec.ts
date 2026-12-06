@@ -1,6 +1,6 @@
 import { ConfigLoader, ConfigValidationError } from '@platform/config';
-import { LogLevel } from '../../logging/log-level.enum.js';
-import { LoggingConfig } from '../logging.config.js';
+import { LogLevel } from '../../logging/log-level.enum.ts';
+import { LoggingConfig } from '../logging.config.ts';
 
 const load = (env: Readonly<Record<string, string | undefined>>) =>
   new ConfigLoader(env).loadSection(LoggingConfig);

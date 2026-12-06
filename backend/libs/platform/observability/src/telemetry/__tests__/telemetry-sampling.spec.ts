@@ -1,5 +1,5 @@
-import { RootSpanExport } from './utils/root-span-export.js';
-import { OtlpReceiver } from './utils/otlp-receiver.js';
+import { RootSpanExport } from './utils/root-span-export.ts';
+import { OtlpReceiver } from './utils/otlp-receiver.ts';
 
 const ROOT_SPANS = 200;
 const CHILD_TIMEOUT_MS = 60_000;

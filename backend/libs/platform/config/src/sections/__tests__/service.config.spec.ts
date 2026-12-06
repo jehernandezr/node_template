@@ -1,8 +1,8 @@
-import { ConfigLoader } from '../../config-loader.js';
-import { ConfigValidationError } from '../../errors/config-validation.error.js';
-import { DeployEnvironment } from '../../enums/deploy-environment.enum.js';
-import { NodeEnv } from '../../enums/node-env.enum.js';
-import { ServiceConfig } from '../service.config.js';
+import { ConfigLoader } from '../../config-loader.ts';
+import { ConfigValidationError } from '../../errors/config-validation.error.ts';
+import { DeployEnvironment } from '../../enums/deploy-environment.enum.ts';
+import { NodeEnv } from '../../enums/node-env.enum.ts';
+import { ServiceConfig } from '../service.config.ts';
 
 describe('ServiceConfig', () => {
   const load = (env: Readonly<Record<string, string | undefined>>) =>

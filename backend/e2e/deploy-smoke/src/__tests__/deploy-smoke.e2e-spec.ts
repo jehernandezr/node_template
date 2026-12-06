@@ -20,15 +20,15 @@ import {
   NotificationType,
 } from '@contracts/notifications';
 import { CreateTaskRoute, GetTaskRoute, TaskStatus } from '@contracts/tasks';
-import { ContractClient } from '../contract-client.js';
-import { MailboxFactory } from '../mailbox-factory.js';
-import { MailedCode } from '../mailed-code.js';
-import { MailedCodeKind } from '../mailed-code-kind.enum.js';
-import { NewDevice } from '../new-device.js';
-import { PollingWait } from '../polling-wait.js';
-import { SmokeSettings } from '../smoke-settings.js';
-import type { SseEvent } from '../sse-frame-parser.js';
-import { SseStream } from '../sse-stream.js';
+import { ContractClient } from '../contract-client.ts';
+import { MailboxFactory } from '../mailbox-factory.ts';
+import { MailedCode } from '../mailed-code.ts';
+import { MailedCodeKind } from '../mailed-code-kind.enum.ts';
+import { NewDevice } from '../new-device.ts';
+import { PollingWait } from '../polling-wait.ts';
+import { SmokeSettings } from '../smoke-settings.ts';
+import type { SseEvent } from '../sse-frame-parser.ts';
+import { SseStream } from '../sse-stream.ts';
 
 describe('deploy smoke over the public API, in order, as an account it signs up', () => {
   const MAIL_TIMEOUT_MS = 90_000;

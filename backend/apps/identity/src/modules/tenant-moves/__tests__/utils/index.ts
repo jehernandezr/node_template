@@ -1,1 +1,1 @@
-export { InMemoryTenantMoveLog } from './in-memory-tenant-move-log.js';
+export { InMemoryTenantMoveLog } from './in-memory-tenant-move-log.ts';

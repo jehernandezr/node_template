@@ -1,4 +1,4 @@
-import type { InstanceEndpoints } from '../model/instance-endpoints.js';
+import type { InstanceEndpoints } from '../model/instance-endpoints.ts';
 
 /** Translates the name of a physical instance, as provided by the directory, into its nodes. */
 export abstract class InstanceEndpointResolver {

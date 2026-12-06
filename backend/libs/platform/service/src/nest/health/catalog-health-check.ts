@@ -4,8 +4,8 @@ import {
   type HealthReport,
 } from '@platform/kernel';
 import { CatalogDataSource } from '@platform/persistence';
-import { HealthCheckName } from './health-check-name.enum.js';
-import { HealthProbeQuery } from './health-probe-query.enum.js';
+import { HealthCheckName } from './health-check-name.enum.ts';
+import { HealthProbeQuery } from './health-probe-query.enum.ts';
 
 /**
  * Checks that the catalog responds. Errors are not caught: `HealthRegistry` turns them into

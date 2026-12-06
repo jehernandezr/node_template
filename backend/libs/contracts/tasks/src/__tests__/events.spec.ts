@@ -1,19 +1,19 @@
 import { MessageKind, validateContract } from '@contracts/platform';
 import { RecordUsageCommand } from '@contracts/billing';
-import { tasksContract } from '../contract.js';
-import { TaskField, TaskStatus } from '../enums/tasks.enum.js';
-import { TasksEvent } from '../enums/identifiers.enum.js';
+import { tasksContract } from '../contract.ts';
+import { TaskField, TaskStatus } from '../enums/tasks.enum.ts';
+import { TasksEvent } from '../enums/identifiers.enum.ts';
 import {
   TaskCreatedEvent,
   TaskDeletedEvent,
   TasksEventsTopic,
   TaskUpdatedEvent,
-} from '../events/index.js';
+} from '../events/index.ts';
 import {
   TaskCreatedPayloadSchema,
   TaskUpdatedPayloadSchema,
-} from '../schemas/event.schema.js';
-import { Ids, Now } from './utils/fixtures.js';
+} from '../schemas/event.schema.ts';
+import { Ids, Now } from './utils/fixtures.ts';
 
 const events = Object.values(tasksContract.events);
 

@@ -1,6 +1,6 @@
-import { TenantStatus } from '../../model/tenant-status.enum.js';
-import type { TenantPlacement } from '../../model/tenant-placement.js';
-import { TestTenants } from './test-tenants.js';
+import { TenantStatus } from '../../model/tenant-status.enum.ts';
+import type { TenantPlacement } from '../../model/tenant-placement.ts';
+import { TestTenants } from './test-tenants.ts';
 
 /** Builds a valid `TenantPlacement`; each test changes only what matters to it. */
 export class PlacementBuilder {

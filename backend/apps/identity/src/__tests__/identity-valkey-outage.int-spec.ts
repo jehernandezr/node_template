@@ -7,25 +7,25 @@ import { Clock, HealthState, TransactionManager } from '@platform/kernel';
 import { ContainerRuntime } from '@platform/kernel/test-utils';
 import { LoggerPort } from '@platform/observability';
 import { StrictRateLimiter } from '@platform/rate-limit';
-import { SecurityAlerts } from '../modules/alerts/index.js';
-import { AttemptCounters } from '../modules/authentication/ports/attempt-counters.js';
-import { ChallengeVerifier } from '../modules/mfa/application/challenge-verifier.js';
-import { UserFailureCap } from '../modules/mfa/application/user-failure-cap.js';
-import { MfaMethodCatalog } from '../modules/mfa/application/mfa-method-catalog.js';
-import { MfaFactorRepository } from '../modules/mfa/ports/mfa-factor-repository.js';
-import { SecretBox } from '../modules/mfa/ports/secret-box.js';
-import { EphemeralChallengeStore } from '../modules/mfa/adapters/ephemeral-challenge-store.js';
-import { BreachedPasswordList } from '../modules/passwords/ports/breached-password-list.js';
-import { SecretHasher } from '../shared/security/secret-hasher.js';
-import { PendingPurpose } from '../shared/enums/pending-purpose.enum.js';
-import type { PendingAuthentication } from '../shared/types/pending-authentication.type.js';
+import { SecurityAlerts } from '../modules/alerts/index.ts';
+import { AttemptCounters } from '../modules/authentication/ports/attempt-counters.ts';
+import { ChallengeVerifier } from '../modules/mfa/application/challenge-verifier.ts';
+import { UserFailureCap } from '../modules/mfa/application/user-failure-cap.ts';
+import { MfaMethodCatalog } from '../modules/mfa/application/mfa-method-catalog.ts';
+import { MfaFactorRepository } from '../modules/mfa/ports/mfa-factor-repository.ts';
+import { SecretBox } from '../modules/mfa/ports/secret-box.ts';
+import { EphemeralChallengeStore } from '../modules/mfa/adapters/ephemeral-challenge-store.ts';
+import { BreachedPasswordList } from '../modules/passwords/ports/breached-password-list.ts';
+import { SecretHasher } from '../shared/security/secret-hasher.ts';
+import { PendingPurpose } from '../shared/enums/pending-purpose.enum.ts';
+import type { PendingAuthentication } from '../shared/types/pending-authentication.type.ts';
 import {
   IdentityJourney,
   IdentityTestApp,
   InMemoryEphemeralStore,
   TestIds,
   type SessionTokensBody,
-} from './utils/index.js';
+} from './utils/index.ts';
 
 interface ReadySummary {
   readonly checks: Readonly<Record<string, { readonly state: HealthState }>>;

@@ -5,8 +5,8 @@ import {
   type JobSchedule,
   DurationMs,
 } from '@platform/kernel';
-import { OutboxStore } from '../outbox/outbox-store.js';
-import { MessagingJob } from './messaging-job.enum.js';
+import { OutboxStore } from '../outbox/outbox-store.ts';
+import { MessagingJob } from './messaging-job.enum.ts';
 
 /** Deletes from the outbox the records published more than `retentionMs` ago. Runs every hour. */
 export class OutboxRetentionJob extends ScheduledJob {

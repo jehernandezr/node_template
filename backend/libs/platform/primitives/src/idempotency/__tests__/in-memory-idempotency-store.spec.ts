@@ -1,20 +1,20 @@
-import { PrimitivesErrorCode } from '../../errors/primitives-error-code.enum.js';
+import { PrimitivesErrorCode } from '../../errors/primitives-error-code.enum.ts';
 import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
-import { CallOutcome, type FinalOutcome } from '../../call-outcome.js';
-import { Deadline } from '../../deadline.js';
+import { CallOutcome, type FinalOutcome } from '../../call-outcome.ts';
+import { Deadline } from '../../deadline.ts';
 import {
   DeadlineExceededError,
   InvalidArgumentError,
   StaleClaimError,
-} from '../../index.js';
+} from '../../index.ts';
 import {
   ClaimState,
   type AcquiredClaim,
   type ClaimRequest,
   type ClaimResult,
 } from '@platform/kernel';
-import { ClaimRules } from '../claim-rules.js';
-import { InMemoryIdempotencyStore } from '../in-memory-idempotency-store.js';
+import { ClaimRules } from '../claim-rules.ts';
+import { InMemoryIdempotencyStore } from '../in-memory-idempotency-store.ts';
 
 type Result = FinalOutcome<{ readonly orderId: string }>;
 

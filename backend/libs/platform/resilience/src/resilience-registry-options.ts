@@ -1,8 +1,8 @@
 import type { Clock, RandomSource } from '@platform/kernel';
 import type { FailureClassifier } from '@platform/primitives';
-import type { PolicyExecutor } from './execution/policy-executor.js';
-import type { ResilienceEventBus } from './events/resilience-event-bus.js';
-import type { PolicyRegistry } from './policy/policy-registry.js';
+import type { PolicyExecutor } from './execution/policy-executor.ts';
+import type { ResilienceEventBus } from './events/resilience-event-bus.ts';
+import type { PolicyRegistry } from './policy/policy-registry.ts';
 
 /** Collaborators of {@link ResilienceRegistry}. The three share the same event bus. */
 export interface ResilienceRegistryParts {

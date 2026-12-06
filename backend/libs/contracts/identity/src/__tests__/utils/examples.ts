@@ -1,4 +1,4 @@
-import { Ids, DeviceProof, Now } from './fixtures.js';
+import { Ids, DeviceProof, Now } from './fixtures.ts';
 
 /** Test WebAuthn credential: `{"id":"abc"}` in base64url. */
 const CREDENTIAL_JSON = Buffer.from('{"id":"abc"}').toString('base64url');

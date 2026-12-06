@@ -1,6 +1,6 @@
 import type { ConfigEnv } from '@platform/config';
 import { ServiceTestServers } from '@platform/service/test-utils';
-import { IdentityTestEnvironment } from './identity-test-environment.js';
+import { IdentityTestEnvironment } from './identity-test-environment.ts';
 
 /** Real PostgreSQL and Valkey for identity, with their test configuration. */
 export class IdentityTestServers extends ServiceTestServers {

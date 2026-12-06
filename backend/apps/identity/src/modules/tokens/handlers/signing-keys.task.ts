@@ -4,8 +4,8 @@ import {
   ConfigLoader,
   type SecretInitialization,
 } from '@platform/config';
-import { signingKeysTaskConfigSchema } from '../signing-keys-task.config.js';
-import { ProvisionSigningKeysFactory } from '../adapters/provision-signing-keys.factory.js';
+import { signingKeysTaskConfigSchema } from '../signing-keys-task.config.ts';
+import { ProvisionSigningKeysFactory } from '../adapters/provision-signing-keys.factory.ts';
 
 /**
  * The `signing-keys` one-off task: fills the empty identity signing-key secret of an environment and leaves a filled

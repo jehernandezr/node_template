@@ -1,4 +1,4 @@
-import { PaymentStatus } from './payment-status.enum.js';
+import { PaymentStatus } from './payment-status.enum.ts';
 
 /** An invoice charge attempt, recorded before requesting it from the provider. */
 export interface PaymentAttempt {

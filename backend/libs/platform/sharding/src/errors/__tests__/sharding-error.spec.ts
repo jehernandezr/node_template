@@ -1,6 +1,6 @@
 import { FailureKind, PlatformError } from '@platform/kernel';
-import { ShardingError } from '../sharding-error.js';
-import { ShardingErrorCode } from '../sharding-error-code.enum.js';
+import { ShardingError } from '../sharding-error.ts';
+import { ShardingErrorCode } from '../sharding-error-code.enum.ts';
 
 describe('ShardingError', () => {
   describe('when classifying each code', () => {

@@ -18,13 +18,13 @@ import {
   type SessionTokens,
   type SwitchTenantRequest,
 } from '@contracts/identity';
-import { IdentityResource } from '../../../shared/enums/identity-resource.enum.js';
-import { sessionTokenFrom } from '../../../shared/utils/session-token-source.js';
-import { ListMySessionsUseCase } from '../application/list-my-sessions.use-case.js';
-import { RefreshSessionUseCase } from '../application/refresh-session.use-case.js';
-import { RevokeSessionsUseCase } from '../application/revoke-sessions.use-case.js';
-import { SignOutUseCase } from '../application/sign-out.use-case.js';
-import { SwitchTenantUseCase } from '../application/switch-tenant.use-case.js';
+import { IdentityResource } from '../../../shared/enums/identity-resource.enum.ts';
+import { sessionTokenFrom } from '../../../shared/utils/session-token-source.ts';
+import { ListMySessionsUseCase } from '../application/list-my-sessions.use-case.ts';
+import { RefreshSessionUseCase } from '../application/refresh-session.use-case.ts';
+import { RevokeSessionsUseCase } from '../application/revoke-sessions.use-case.ts';
+import { SignOutUseCase } from '../application/sign-out.use-case.ts';
+import { SwitchTenantUseCase } from '../application/switch-tenant.use-case.ts';
 
 /** HTTP routes of the user's sessions: refresh, sign-out, listing, revocation and tenant switch. */
 @Resource(IdentityResource.Sessions)

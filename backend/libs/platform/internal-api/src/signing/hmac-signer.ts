@@ -1,8 +1,8 @@
 import type { Clock } from '@platform/kernel';
-import { InternalHeader } from '../transport/internal-header.enum.js';
-import { HmacSignatureCalculator } from '../auth/hmac-signature-calculator.js';
-import type { SignableRequest } from '../auth/signable-request.js';
-import { InternalRequestSigner } from './internal-request-signer.js';
+import { InternalHeader } from '../transport/internal-header.enum.ts';
+import { HmacSignatureCalculator } from '../auth/hmac-signature-calculator.ts';
+import type { SignableRequest } from '../auth/signable-request.ts';
+import { InternalRequestSigner } from './internal-request-signer.ts';
 
 /** Signs outgoing calls with HMAC-SHA256 and a secret shared between services, and names the format version it signed. */
 export class HmacSigner extends InternalRequestSigner {

@@ -13,14 +13,14 @@ import {
   TenantDirectoryModule,
   TenantMoveModule,
 } from '@platform/tenant-move/nest';
-import { BILLING_ERROR_CATALOGS } from './shared/constants/billing-error-catalogs.constants.js';
-import { AccountsModule } from './modules/accounts/accounts.module.js';
-import { EntitlementsModule } from './modules/entitlements/entitlements.module.js';
-import { InvoicesModule } from './modules/invoices/invoices.module.js';
-import { PaymentsModule } from './modules/payments/payments.module.js';
-import { PlansModule } from './modules/plans/plans.module.js';
-import { SubscriptionsModule } from './modules/subscriptions/subscriptions.module.js';
-import { UsageModule } from './modules/usage/usage.module.js';
+import { BILLING_ERROR_CATALOGS } from './shared/constants/billing-error-catalogs.constants.ts';
+import { AccountsModule } from './modules/accounts/accounts.module.ts';
+import { EntitlementsModule } from './modules/entitlements/entitlements.module.ts';
+import { InvoicesModule } from './modules/invoices/invoices.module.ts';
+import { PaymentsModule } from './modules/payments/payments.module.ts';
+import { PlansModule } from './modules/plans/plans.module.ts';
+import { SubscriptionsModule } from './modules/subscriptions/subscriptions.module.ts';
+import { UsageModule } from './modules/usage/usage.module.ts';
 // generated:modules:imports
 
 /** Root module of billing: plans, subscriptions, usage, invoices, payments and entitlements over the platform runtime. */

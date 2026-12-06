@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto';
-import { encodeOpaqueToken, parseOpaqueToken } from '../opaque-token.js';
+import { encodeOpaqueToken, parseOpaqueToken } from '../opaque-token.ts';
 
 describe('opaque token', () => {
   it('round-trips the route and the secret', () => {

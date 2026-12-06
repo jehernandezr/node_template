@@ -1,9 +1,9 @@
 import { z } from 'zod';
-import { ConfigLoader } from '../config-loader.js';
-import { ConfigRegistry } from '../config-registry.js';
-import { RegistryAppConfig } from '../registry-app-config.js';
-import type { AppConfig } from '../app-config.js';
-import { RootSettings } from '../root-settings.js';
+import { ConfigLoader } from '../config-loader.ts';
+import { ConfigRegistry } from '../config-registry.ts';
+import { RegistryAppConfig } from '../registry-app-config.ts';
+import type { AppConfig } from '../app-config.ts';
+import { RootSettings } from '../root-settings.ts';
 
 const schema = z.object({ RETENTION_DAYS: z.coerce.number().int() });
 

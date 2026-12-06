@@ -1,7 +1,7 @@
 import {
   encodeOpaqueToken,
   parseOpaqueToken,
-} from '../../../shared/utils/opaque-token.js';
+} from '../../../shared/utils/opaque-token.ts';
 
 /**
  * Opaque session token `st1_<user>_<home tenant>_<session>_<generation>_<secret>`. The route leads to the

@@ -1,5 +1,5 @@
-import type { CallMetadata } from './call-metadata.js';
-import type { CallSchemas } from './call-schemas.js';
+import type { CallMetadata } from './call-metadata.ts';
+import type { CallSchemas } from './call-schemas.ts';
 
 /** Call resolved from its `defineCall` descriptor. */
 export interface CallDescriptor extends CallSchemas {

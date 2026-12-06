@@ -1,6 +1,6 @@
 import { EmailTemplate as EmailTemplateKey } from '@contracts/notifications';
-import type { EmailCopy } from './email-copy.js';
-import { EmailTemplate } from './email-template.js';
+import type { EmailCopy } from './email-copy.ts';
+import { EmailTemplate } from './email-template.ts';
 
 /** Email with a one-time code for the second factor. */
 export class MfaCodeTemplate extends EmailTemplate {

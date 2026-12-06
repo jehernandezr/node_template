@@ -1,6 +1,6 @@
 import type { ContractRegistry } from '@platform/internal-api';
 import type { CallOutcome } from '@platform/primitives';
-import type { InvokeOptions } from './invoke-options.js';
+import type { InvokeOptions } from './invoke-options.ts';
 
 /**
  * Port that calls a call of another service. Retries within

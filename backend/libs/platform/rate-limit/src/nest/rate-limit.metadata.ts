@@ -1,8 +1,8 @@
 import { SetMetadata, type CustomDecorator } from '@nestjs/common';
-import { RateLimitCallValidator } from '../rate-limit-call-validator.js';
-import { RateLimitRule } from '../rate-limit-rule.js';
-import { RATE_LIMIT_METADATA } from './rate-limit-tokens.js';
-import { RateLimitKey } from './rate-limit-key.enum.js';
+import { RateLimitCallValidator } from '../rate-limit-call-validator.ts';
+import { RateLimitRule } from '../rate-limit-rule.ts';
+import { RATE_LIMIT_METADATA } from './rate-limit-tokens.ts';
+import { RateLimitKey } from './rate-limit-key.enum.ts';
 
 /** Metadata that the decorator stores on each route. */
 export interface RateLimitMetadata {

@@ -9,10 +9,10 @@ import {
 } from '@contracts/platform';
 import { BackoffStrategy } from '@platform/primitives';
 import { z } from 'zod';
-import { MessageKind } from '../../contracts/message-contract.js';
-import { topologyFromContracts } from '../contract-topology.js';
-import { TargetKind } from '../target-kind.enum.js';
-import { MessagingErrorCode } from '../../errors/messaging-error-code.enum.js';
+import { MessageKind } from '../../contracts/message-contract.ts';
+import { topologyFromContracts } from '../contract-topology.ts';
+import { TargetKind } from '../target-kind.enum.ts';
+import { MessagingErrorCode } from '../../errors/messaging-error-code.enum.ts';
 
 const TaskCreated = defineEvent({
   type: 'tasks.task.created.v1',

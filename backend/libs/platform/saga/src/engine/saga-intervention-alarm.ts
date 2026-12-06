@@ -1,7 +1,7 @@
 import { AlarmMetric, type AlarmMetricsPort } from '@platform/observability';
-import type { SagaEvent } from '../model/saga-event.js';
-import { SagaEventKind } from '../model/saga-event-kind.enum.js';
-import type { SagaEventPublisher } from './saga-event-publisher.js';
+import type { SagaEvent } from '../model/saga-event.ts';
+import { SagaEventKind } from '../model/saga-event-kind.enum.ts';
+import type { SagaEventPublisher } from './saga-event-publisher.ts';
 
 /**
  * Counts every saga that stops for a person, in `RequiresIntervention` or `CompensationFailed`, in the alarm counter

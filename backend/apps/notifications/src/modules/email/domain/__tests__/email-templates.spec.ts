@@ -3,8 +3,8 @@ import {
   NotificationsErrorCode,
   TemplateParameter,
 } from '@contracts/notifications';
-import { EmailTemplates } from '../templates/email-templates.js';
-import { NotificationEmailKey } from '../templates/notification-email-key.enum.js';
+import { EmailTemplates } from '../templates/email-templates.ts';
+import { NotificationEmailKey } from '../templates/notification-email-key.enum.ts';
 
 const templates = new EmailTemplates();
 

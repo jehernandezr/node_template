@@ -2,10 +2,10 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { Clock } from '@platform/kernel';
 import { DataSource } from 'typeorm';
-import { PersistenceError } from './errors/persistence-error.js';
-import type { MigrationStatement } from './model/migration-statement.js';
-import type { MigrationGenerateRequest } from './model/migration-generate-request.js';
-import type { MigrationSourceRenderer } from './migration-source-renderer.js';
+import { PersistenceError } from './errors/persistence-error.ts';
+import type { MigrationStatement } from './model/migration-statement.ts';
+import type { MigrationGenerateRequest } from './model/migration-generate-request.ts';
+import type { MigrationSourceRenderer } from './migration-source-renderer.ts';
 
 /**
  * Generates a TypeORM migration: creates a temporary database, applies the existing migrations to it,

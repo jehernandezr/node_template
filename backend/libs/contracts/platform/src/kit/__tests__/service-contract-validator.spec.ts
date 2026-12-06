@@ -1,17 +1,17 @@
 import { z } from 'zod';
-import { Compensation } from '../../enums/compensation.enum.js';
-import { ErrorAudience } from '../../enums/error-audience.enum.js';
-import { HttpMethod } from '../../enums/http-method.enum.js';
-import { Access } from '../access.js';
-import { ContractDefinitionError } from '../contract-definition-error.js';
-import { defineCommand } from '../define-command.js';
-import { defineEvent } from '../define-event.js';
-import { defineQueue, defineTopic } from '../define-messaging.js';
-import { defineCall } from '../define-call.js';
-import { defineRoute } from '../define-route.js';
-import type { ServiceContract } from '../define-service-contract.js';
-import { defineErrorCatalog } from '../error-catalog.js';
-import { ServiceContractValidator } from '../service-contract-validator.js';
+import { Compensation } from '../../enums/compensation.enum.ts';
+import { ErrorAudience } from '../../enums/error-audience.enum.ts';
+import { HttpMethod } from '../../enums/http-method.enum.ts';
+import { Access } from '../access.ts';
+import { ContractDefinitionError } from '../contract-definition-error.ts';
+import { defineCommand } from '../define-command.ts';
+import { defineEvent } from '../define-event.ts';
+import { defineQueue, defineTopic } from '../define-messaging.ts';
+import { defineCall } from '../define-call.ts';
+import { defineRoute } from '../define-route.ts';
+import type { ServiceContract } from '../define-service-contract.ts';
+import { defineErrorCatalog } from '../error-catalog.ts';
+import { ServiceContractValidator } from '../service-contract-validator.ts';
 
 enum DemoError {
   Locked = 'DEMO.ITEMS.LOCKED',

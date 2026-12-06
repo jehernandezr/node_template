@@ -1,10 +1,10 @@
 import { SecretInitialization, type SecretReference } from '@platform/config';
 import { ContainerRuntime } from '@platform/kernel/test-utils';
-import { AwsClientFactory } from '../../aws-client-factory.js';
-import { LocalStackSecretsServer } from '../../__tests__/utils/localstack-secrets-server.js';
-import { StaleDescribeSecretsManagerClient } from '../../__tests__/utils/stale-describe-secrets-manager-client.js';
-import { SecretsManagerSecretInitializer } from '../secrets-manager-secret-initializer.js';
-import { SecretsManagerSecretSource } from '../secrets-manager-secret-source.js';
+import { AwsClientFactory } from '../../aws-client-factory.ts';
+import { LocalStackSecretsServer } from '../../__tests__/utils/localstack-secrets-server.ts';
+import { StaleDescribeSecretsManagerClient } from '../../__tests__/utils/stale-describe-secrets-manager-client.ts';
+import { SecretsManagerSecretInitializer } from '../secrets-manager-secret-initializer.ts';
+import { SecretsManagerSecretSource } from '../secrets-manager-secret-source.ts';
 
 const runtime = new ContainerRuntime(process.env);
 

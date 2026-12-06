@@ -1,5 +1,5 @@
 import type { Plan as PlanView } from '@contracts/billing';
-import type { Plan } from '../domain/plan.js';
+import type { Plan } from '../domain/plan.ts';
 
 /** The plan as the contract publishes it. Pure utility. */
 export class PlanViews {

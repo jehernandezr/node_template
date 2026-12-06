@@ -1,5 +1,5 @@
-import { TenantVerifier } from '../../tenant-verifier.js';
-import type { MessageEnvelope } from '../../../envelope/message-envelope.js';
+import { TenantVerifier } from '../../tenant-verifier.ts';
+import type { MessageEnvelope } from '../../../envelope/message-envelope.ts';
 
 /** A query received by the verifier. */
 export interface TenantVerification {

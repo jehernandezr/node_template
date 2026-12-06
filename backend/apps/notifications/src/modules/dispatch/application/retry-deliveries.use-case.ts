@@ -1,11 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import { Clock, ErrorDescriptor, type JobContext } from '@platform/kernel';
 import { LoggerPort } from '@platform/observability';
-import { DeliveryRepository } from '../ports/delivery.repository.js';
-import { DeliveryStatus, type Delivery } from '../domain/delivery.js';
-import { FailedDeliveries } from '../ports/failed-deliveries.js';
-import { RecipientDirectory } from '../ports/recipient-directory.js';
-import { ChannelDeliverer } from './channel-deliverer.js';
+import { DeliveryRepository } from '../ports/delivery.repository.ts';
+import { DeliveryStatus, type Delivery } from '../domain/delivery.ts';
+import { FailedDeliveries } from '../ports/failed-deliveries.ts';
+import { RecipientDirectory } from '../ports/recipient-directory.ts';
+import { ChannelDeliverer } from './channel-deliverer.ts';
 
 /**
  * Retries the email and push deliveries whose next attempt is due, one batch per run. Each delivery is retried on its

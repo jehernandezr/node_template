@@ -1,5 +1,5 @@
 import { FixedRandomSource } from '@platform/kernel/test-utils';
-import { BackoffLedgerRetryWait } from '../backoff-ledger-retry-wait.js';
+import { BackoffLedgerRetryWait } from '../backoff-ledger-retry-wait.ts';
 
 class WaitProbe {
   resolved = false;

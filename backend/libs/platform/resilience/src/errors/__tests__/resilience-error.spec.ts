@@ -1,7 +1,7 @@
 import { FailureKind } from '@platform/kernel';
 import { FailureClassifier } from '@platform/primitives';
-import { ResilienceError } from '../resilience-error.js';
-import { ResilienceErrorCode } from '../resilience-error-code.enum.js';
+import { ResilienceError } from '../resilience-error.ts';
+import { ResilienceErrorCode } from '../resilience-error-code.enum.ts';
 
 describe('ResilienceError', () => {
   it.each([

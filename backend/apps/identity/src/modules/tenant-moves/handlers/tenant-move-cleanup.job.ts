@@ -5,8 +5,8 @@ import {
   type JobContext,
   type JobSchedule,
 } from '@platform/kernel';
-import { IdentityJob } from '../../../shared/enums/identity-job.enum.js';
-import { CleanUpTenantMovesUseCase } from '../application/clean-up-tenant-moves.use-case.js';
+import { IdentityJob } from '../../../shared/enums/identity-job.enum.ts';
+import { CleanUpTenantMovesUseCase } from '../application/clean-up-tenant-moves.use-case.ts';
 
 /** Runs the cleanup of the sources of finished tenant moves every hour, on one replica at a time. */
 @Injectable()

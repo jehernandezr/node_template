@@ -66,7 +66,7 @@ When creating files, folders, libraries or apps, load `backend-structure`; when 
 - `strict`. `eslint-disable` only with a reason. <!-- id: backend-code.29 -->
 - `readonly` on properties, `ReadonlyArray` on public inputs and outputs. <!-- id: backend-code.30 -->
 - Mutually exclusive states as a union discriminated by an enum, not two optionals. <!-- id: backend-code.31 -->
-- Relative imports with `.js` (`nodenext`), `import type`, native modules with `node:`. <!-- id: backend-code.32 -->
+- Relative imports with `.ts` (ADR 0053), `import type`, native modules with `node:`. <!-- id: backend-code.32 -->
 - `async/await`, no floating promises, `return await` inside `try`. Only `Error` is thrown. <!-- id: backend-code.33 -->
 
 ## Review rules

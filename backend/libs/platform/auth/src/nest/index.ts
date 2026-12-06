@@ -1,5 +1,5 @@
-export * from './auth-module-options.js';
-export * from './auth-module-rules.js';
-export * from './auth.module.js';
-export type { AuthModuleAsyncOptions } from './auth.module-definition.js';
-export * from './auth.tokens.js';
+export * from './auth-module-options.ts';
+export * from './auth-module-rules.ts';
+export * from './auth.module.ts';
+export type { AuthModuleAsyncOptions } from './auth.module-definition.ts';
+export * from './auth.tokens.ts';

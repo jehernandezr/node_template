@@ -1,7 +1,7 @@
 import type { AuthMethodReference, MfaFactor } from '@contracts/identity';
-import type { PendingPurpose } from '../enums/pending-purpose.enum.js';
-import type { ClientInfo } from './client-info.type.js';
-import type { UserRef } from './user-ref.type.js';
+import type { PendingPurpose } from '../enums/pending-purpose.enum.ts';
+import type { ClientInfo } from './client-info.type.ts';
+import type { UserRef } from './user-ref.type.ts';
 
 /** Half-done authentication: waits for a second factor. Lives 10 minutes in Valkey. */
 export interface PendingAuthentication {

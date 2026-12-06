@@ -1,7 +1,7 @@
-import type { ClientInfo } from '../client-info.js';
-import type { EndpointCall } from '../endpoint-call.js';
-import type { HttpRequestView } from '../http-request-view.js';
-import { HttpRequestKey } from './http-metadata-key.enum.js';
+import type { ClientInfo } from '../client-info.ts';
+import type { EndpointCall } from '../endpoint-call.ts';
+import type { HttpRequestView } from '../http-request-view.ts';
+import { HttpRequestKey } from './http-metadata-key.enum.ts';
 
 /**
  * The request as seen by the middlewares, the guard, the interceptors and the decorators: the minimal

@@ -1,5 +1,5 @@
-import { BillingPeriod } from '../billing-period.js';
-import { ProrationCalculator } from '../proration-calculator.js';
+import { BillingPeriod } from '../billing-period.ts';
+import { ProrationCalculator } from '../proration-calculator.ts';
 
 const NOVEMBER = BillingPeriod.of('2026-11-01', '2026-11-30');
 

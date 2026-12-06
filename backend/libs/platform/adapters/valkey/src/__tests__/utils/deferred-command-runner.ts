@@ -1,5 +1,5 @@
-import type { ValkeyArgument } from '../../valkey-argument.js';
-import type { ValkeyCommandRunner } from '../../valkey-command-runner.js';
+import type { ValkeyArgument } from '../../valkey-argument.ts';
+import type { ValkeyCommandRunner } from '../../valkey-command-runner.ts';
 
 /** A command runner that the client factory is still opening, for a test that needs its executor synchronously. */
 export class DeferredCommandRunner implements ValkeyCommandRunner {

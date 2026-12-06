@@ -1,5 +1,5 @@
 import { request, type ClientRequest, type IncomingMessage } from 'node:http';
-import type { ReceivedFrame } from './received-frame.js';
+import type { ReceivedFrame } from './received-frame.ts';
 
 /** Test SSE client: opens the stream, stores each event and notifies when the server closes it. */
 export class SseTestClient {

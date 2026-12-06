@@ -13,16 +13,16 @@ import { ObservabilityModule } from '@platform/observability/nest';
 import { PersistenceModule } from '@platform/persistence/nest';
 import { ShardInstanceRegistry } from '@platform/sharding';
 import { ShardingModule } from '@platform/sharding/nest';
-import type { ServiceDefinition } from '../../service-definition.js';
-import { ServiceDatabaseSets } from '../../service-database-sets.js';
+import type { ServiceDefinition } from '../../service-definition.ts';
+import { ServiceDatabaseSets } from '../../service-database-sets.ts';
 import {
   ShardDeclarationConfig,
   type ShardDeclarationSettings,
-} from '../../shards/shard-declaration.config.js';
-import { ShardRegistrar } from '../../shards/shard-registrar.js';
+} from '../../shards/shard-declaration.config.ts';
+import { ShardRegistrar } from '../../shards/shard-registrar.ts';
 import { KernelModule } from '@platform/kernel/nest';
-import { DatabaseIamAuth } from '../runtime/database-iam-auth.js';
-import { RuntimeAdapterSelector } from '../runtime/runtime-adapter-selector.js';
+import { DatabaseIamAuth } from '../runtime/database-iam-auth.ts';
+import { RuntimeAdapterSelector } from '../runtime/runtime-adapter-selector.ts';
 
 /**
  * Root module of the migrator. It only sets up the databases: there is no Valkey, messaging or jobs, because

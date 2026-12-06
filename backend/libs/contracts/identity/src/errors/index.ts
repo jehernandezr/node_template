@@ -1,1 +1,1 @@
-export * from './identity-error-catalog.js';
+export * from './identity-error-catalog.ts';

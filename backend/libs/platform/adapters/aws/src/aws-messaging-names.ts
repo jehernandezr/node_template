@@ -1,8 +1,8 @@
 import { GetQueueUrlCommand, type SQSClient } from '@aws-sdk/client-sqs';
 import { DEAD_LETTER_SUFFIX } from '@contracts/platform';
-import type { AwsErrorTranslator } from './aws-error-translator.js';
-import { AwsOperation } from './aws-operation.enum.js';
-import type { AwsSettings } from './aws.config.js';
+import type { AwsErrorTranslator } from './aws-error-translator.ts';
+import { AwsOperation } from './aws-operation.enum.ts';
+import type { AwsSettings } from './aws.config.ts';
 
 /** What `AwsMessagingNames` reads from the configuration. */
 export type AwsNamingSettings = Pick<

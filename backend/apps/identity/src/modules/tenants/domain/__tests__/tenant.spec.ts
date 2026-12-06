@@ -1,5 +1,5 @@
 import { PlanFeature, TenantKind, TenantLifecycle } from '@contracts/identity';
-import { Tenant } from '../tenant.js';
+import { Tenant } from '../tenant.ts';
 
 function aTenant(): Tenant {
   return Tenant.provision({

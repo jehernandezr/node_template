@@ -7,8 +7,8 @@ import { Reflector } from '@nestjs/core';
 import type { UsageMetric } from '@contracts/billing';
 import { ActorGuards } from '@platform/auth';
 import { HttpRequestKey, type PipelineRequest } from '@platform/http/nest';
-import { QuotaChecker } from '../quota-checker.js';
-import { QUOTA_METRIC } from './quota-metadata.js';
+import { QuotaChecker } from '../quota-checker.ts';
+import { QUOTA_METRIC } from './quota-metadata.ts';
 
 /**
  * Rejects with `BILLING.QUOTA.EXCEEDED` the call of a service account whose tenant exhausted the route's

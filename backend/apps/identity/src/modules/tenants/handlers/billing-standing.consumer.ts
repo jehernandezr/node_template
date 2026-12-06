@@ -8,7 +8,7 @@ import {
   type SubscriptionSuspendedPayload,
 } from '@contracts/billing';
 import { Subscribe } from '@platform/messaging/nest';
-import { ApplyBillingStandingUseCase } from '../application/apply-billing-standing.use-case.js';
+import { ApplyBillingStandingUseCase } from '../application/apply-billing-standing.use-case.ts';
 
 /**
  * Queue `identity-billing`: delinquency suspends the tenant, a payment reactivates it and a plan change

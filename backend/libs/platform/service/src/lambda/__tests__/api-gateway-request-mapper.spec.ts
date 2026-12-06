@@ -1,6 +1,6 @@
-import { ApiGatewayEventBuilder } from '../../__tests__/utils/api-gateway-event.builder.js';
-import { ApiGatewayRequestMapper } from '../api-gateway-request-mapper.js';
-import { LatticeIdentityForwarding } from '../lattice-identity-forwarding.enum.js';
+import { ApiGatewayEventBuilder } from '../../__tests__/utils/api-gateway-event.builder.ts';
+import { ApiGatewayRequestMapper } from '../api-gateway-request-mapper.ts';
+import { LatticeIdentityForwarding } from '../lattice-identity-forwarding.enum.ts';
 
 const BASE_URL = 'https://billing.internal.example.test/';
 

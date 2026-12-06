@@ -1,5 +1,5 @@
 import { FailureKind, PlatformError } from '@platform/kernel';
-import { ValkeyErrorCode } from './valkey-error-code.enum.js';
+import { ValkeyErrorCode } from './valkey-error-code.enum.ts';
 
 /** The server replied with a shape the adapter does not expect: another server, a missing module or a key of another type. */
 export class ValkeyUnexpectedReplyError extends PlatformError {

@@ -1,7 +1,7 @@
 import { Endpoint, Resource } from '@platform/http/nest';
 import { ListCatalogRoute, type ReportCatalog } from '@contracts/reports';
-import { ReportsResource } from '../../../shared/enums/reports-resource.enum.js';
-import { ReportDefinitionRegistry } from '../application/report-definition-registry.js';
+import { ReportsResource } from '../../../shared/enums/reports-resource.enum.ts';
+import { ReportDefinitionRegistry } from '../application/report-definition-registry.ts';
 
 /** HTTP routes of the report catalog. */
 @Resource(ReportsResource.Catalog)

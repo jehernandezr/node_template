@@ -1,19 +1,19 @@
 import { ClientPlatform, SecurityAlertType } from '@contracts/identity';
 import { SystemClock } from '@platform/kernel';
 import { SequentialIdGenerator } from '@platform/kernel/test-utils';
-import { DeviceKey } from '../../../__tests__/utils/index.js';
-import { InMemoryEphemeralStore } from '../../../__tests__/utils/index.js';
-import { InMemorySecurityAlerts } from '../../alerts/__tests__/utils/index.js';
-import { TestLoginLockout } from '../../authentication/__tests__/utils/index.js';
-import { InMemoryMfaFacade } from '../../mfa/__tests__/utils/index.js';
-import { InMemoryUsersFacade } from '../../users/__tests__/utils/index.js';
-import { DeviceRepository } from '../ports/device.repository.js';
-import { DeviceRoute } from '../domain/device-route.js';
-import { Device } from '../domain/device.js';
-import { EphemeralDeviceApprovalStore } from '../adapters/ephemeral-device-approval-store.js';
-import { NodeDeviceSignatureVerifier } from '../adapters/node-device-signature-verifier.js';
-import { DeviceApprovalsUseCase } from '../application/device-approvals.use-case.js';
-import { SignedDeviceRequest } from '../application/signed-device-request.js';
+import { DeviceKey } from '../../../__tests__/utils/index.ts';
+import { InMemoryEphemeralStore } from '../../../__tests__/utils/index.ts';
+import { InMemorySecurityAlerts } from '../../alerts/__tests__/utils/index.ts';
+import { TestLoginLockout } from '../../authentication/__tests__/utils/index.ts';
+import { InMemoryMfaFacade } from '../../mfa/__tests__/utils/index.ts';
+import { InMemoryUsersFacade } from '../../users/__tests__/utils/index.ts';
+import { DeviceRepository } from '../ports/device.repository.ts';
+import { DeviceRoute } from '../domain/device-route.ts';
+import { Device } from '../domain/device.ts';
+import { EphemeralDeviceApprovalStore } from '../adapters/ephemeral-device-approval-store.ts';
+import { NodeDeviceSignatureVerifier } from '../adapters/node-device-signature-verifier.ts';
+import { DeviceApprovalsUseCase } from '../application/device-approvals.use-case.ts';
+import { SignedDeviceRequest } from '../application/signed-device-request.ts';
 
 /** In-memory devices, separated by user only through the key. */
 class InMemoryDeviceRepository extends DeviceRepository {

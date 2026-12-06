@@ -2,14 +2,14 @@ import { MESSAGING_NAME_PATTERN } from '@contracts/platform';
 import {
   type MessageDefinition,
   MessageKind,
-} from '../contracts/message-contract.js';
-import type { QueueDef } from './queue-def.js';
-import type { RouteDef } from './route-def.js';
-import { TargetKind } from './target-kind.enum.js';
-import type { TopicDef } from './topic-def.js';
-import { MessagingError } from '../errors/messaging-error.js';
-import { MessagingErrorCode } from '../errors/messaging-error-code.enum.js';
-import { TopologyError } from '../errors/topology.error.js';
+} from '../contracts/message-contract.ts';
+import type { QueueDef } from './queue-def.ts';
+import type { RouteDef } from './route-def.ts';
+import { TargetKind } from './target-kind.enum.ts';
+import type { TopicDef } from './topic-def.ts';
+import { MessagingError } from '../errors/messaging-error.ts';
+import { MessagingErrorCode } from '../errors/messaging-error-code.enum.ts';
+import { TopologyError } from '../errors/topology.error.ts';
 
 /** Upper limit of a retry wait (12 h), same as the SQS limits. */
 export const MAX_RETRY_DELAY_MS = 12 * 60 * 60 * 1000;

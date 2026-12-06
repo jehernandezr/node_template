@@ -4,16 +4,16 @@ import { ContainerRuntime } from '@platform/kernel/test-utils';
 import { HealthState } from '@platform/kernel';
 import { HealthRegistry } from '@platform/observability';
 import type { Valkey } from 'iovalkey';
-import { ValkeyCache } from '../../valkey-cache.js';
-import { ValkeyJobLock } from '../../valkey-job-lock.js';
+import { ValkeyCache } from '../../valkey-cache.ts';
+import { ValkeyJobLock } from '../../valkey-job-lock.ts';
 import {
   PollUntil,
   RecordingLogger,
   ValkeyTestServer,
-} from '../../__tests__/utils/index.js';
-import { ValkeyModule } from '../valkey.module.js';
-import { VALKEY_CLIENT } from '../valkey.tokens.js';
-import { ValkeyTestPlatformModule } from './utils/valkey-test-platform.module.js';
+} from '../../__tests__/utils/index.ts';
+import { ValkeyModule } from '../valkey.module.ts';
+import { VALKEY_CLIENT } from '../valkey.tokens.ts';
+import { ValkeyTestPlatformModule } from './utils/valkey-test-platform.module.ts';
 
 jest.setTimeout(60_000);
 

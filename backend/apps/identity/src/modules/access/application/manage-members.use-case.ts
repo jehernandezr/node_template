@@ -6,16 +6,16 @@ import {
 } from '@contracts/identity';
 import { Clock, TransactionManager } from '@platform/kernel';
 import { MessageBus } from '@platform/messaging';
-import { IdentityError } from '../../../shared/errors/identity.error.js';
-import type { UserRef } from '../../../shared/types/user-ref.type.js';
-import { TenantAccessRepository } from '../ports/tenant-access.repository.js';
-import type { Group } from '../domain/group.js';
-import type { Membership } from '../domain/membership.js';
-import type { Role } from '../domain/role.js';
-import { TenantOwnership } from '../domain/tenant-ownership.js';
-import { AccessVersionPublisher } from './access-version-publisher.js';
-import { GrantCeiling } from './grant-ceiling.js';
-import { TenantAccessSetup } from './tenant-access-setup.js';
+import { IdentityError } from '../../../shared/errors/identity.error.ts';
+import type { UserRef } from '../../../shared/types/user-ref.type.ts';
+import { TenantAccessRepository } from '../ports/tenant-access.repository.ts';
+import type { Group } from '../domain/group.ts';
+import type { Membership } from '../domain/membership.ts';
+import type { Role } from '../domain/role.ts';
+import { TenantOwnership } from '../domain/tenant-ownership.ts';
+import { AccessVersionPublisher } from './access-version-publisher.ts';
+import { GrantCeiling } from './grant-ceiling.ts';
+import { TenantAccessSetup } from './tenant-access-setup.ts';
 
 /**
  * Members of the tenant: remove them, change their groups and let them leave when their account is deleted. A

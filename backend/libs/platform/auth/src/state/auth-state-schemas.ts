@@ -5,7 +5,7 @@ import {
   PlatformRoleSchema,
 } from '@contracts/identity';
 import { z } from 'zod';
-import { ApiKeyEnvironment } from '../api-keys/api-key-environment.enum.js';
+import { ApiKeyEnvironment } from '../api-keys/api-key-environment.enum.ts';
 
 /**
  * Shape in which epochs, grants and API key principals are stored in Valkey.

@@ -1,14 +1,14 @@
 import { z } from 'zod';
-import { ConfigErrorCode } from '../errors/config-error-code.enum.js';
-import { ConfigValidationError } from '../errors/config-validation.error.js';
-import { ConfigLoader } from '../config-loader.js';
-import { ConfigRegistry } from '../config-registry.js';
-import { ConfigSection } from '../config-section.js';
-import { envBoolean, envNumber } from '../env.js';
-import { RegistryAppConfig } from '../registry-app-config.js';
-import { ServiceConfig } from '../sections/service.config.js';
-import { DeployEnvironment } from '../enums/deploy-environment.enum.js';
-import { NodeEnv } from '../enums/node-env.enum.js';
+import { ConfigErrorCode } from '../errors/config-error-code.enum.ts';
+import { ConfigValidationError } from '../errors/config-validation.error.ts';
+import { ConfigLoader } from '../config-loader.ts';
+import { ConfigRegistry } from '../config-registry.ts';
+import { ConfigSection } from '../config-section.ts';
+import { envBoolean, envNumber } from '../env.ts';
+import { RegistryAppConfig } from '../registry-app-config.ts';
+import { ServiceConfig } from '../sections/service.config.ts';
+import { DeployEnvironment } from '../enums/deploy-environment.enum.ts';
+import { NodeEnv } from '../enums/node-env.enum.ts';
 
 const BILLING = new ConfigSection(
   'billing',

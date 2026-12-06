@@ -1510,7 +1510,7 @@ It runs on every PR, every push to `main` and on Mondays at 06:00 UTC:
 
 **Code standards**
 
-- TypeScript with `strict: true` and ESM with `module: nodenext` (`backend/tsconfig.base.json`). Relative imports end in `.js`.
+- TypeScript with `strict: true` and ESM with `module: nodenext` (`backend/tsconfig.base.json`). Relative imports name their `.ts` file (`allowImportingTsExtensions`, `rewriteRelativeImportExtensions`; guard `guards/relative-import-ts-extension`, [ADR 0053](adr/0053-relative-imports-name-the-ts-file.md)).
 - ESLint with flat config (`backend/eslint.config.mjs`) and the `@nx/enforce-module-boundaries` rule.
 - Prettier with the configuration in `.prettierrc` at the root. Dart is formatted with `dart format` and analyzed with `flutter analyze`.
 

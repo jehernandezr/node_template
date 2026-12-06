@@ -1,4 +1,4 @@
-import { JwksFetcher } from '../../jwks-fetcher.js';
+import { JwksFetcher } from '../../jwks-fetcher.ts';
 
 /** Scripted downloads: each `fetch` takes the next reply from the queue; an `Error` is thrown. */
 export class ScriptedJwksFetcher extends JwksFetcher {

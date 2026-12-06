@@ -1,12 +1,12 @@
 import { FailureClassifier } from '@platform/primitives';
-import { ResilienceRegistryFactory } from '../../resilience-registry-factory.js';
+import { ResilienceRegistryFactory } from '../../resilience-registry-factory.ts';
 import { SystemClock } from '@platform/kernel';
 import { FixedRandomSource } from '@platform/kernel/test-utils';
 import { BackoffStrategy, RetryPolicy } from '@platform/primitives';
-import { PolicyName } from '../../policy/policy-name.js';
-import type { ResiliencePolicyConfig } from '../../policy/resilience-policy-config.js';
-import { ResilienceRegistry } from '../../resilience-registry.js';
-import type { ResilienceRegistryOptions } from '../../resilience-registry-options.js';
+import { PolicyName } from '../../policy/policy-name.ts';
+import type { ResiliencePolicyConfig } from '../../policy/resilience-policy-config.ts';
+import { ResilienceRegistry } from '../../resilience-registry.ts';
+import type { ResilienceRegistryOptions } from '../../resilience-registry-options.ts';
 
 /** Policies and registries that the tests use. */
 export class TestPolicies {
