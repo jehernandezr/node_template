@@ -5,7 +5,7 @@ import { MessageBus } from '@platform/messaging';
 import { TaskRepository } from '../../domain/ports/task.repository.js';
 import { TaskSearch } from '../../domain/ports/task-search.js';
 import { TasksError } from '../../domain/tasks.error.js';
-import type { DeleteTaskCommand } from './delete-task.command.js';
+import type { DeleteTaskInput } from './delete-task.input.js';
 import { TaskEvents } from '../task-events.js';
 
 /** Soft delete: the task leaves the list and the search, and the job removes it later. */
@@ -21,22 +21,22 @@ export class DeleteTaskUseCase {
 
   /**
    * Soft deletes a task, removes it from the search index and publishes `TaskDeleted`.
-   * @param command Tenant, actor and task id.
+   * @param input Tenant, actor and task id.
    * @throws TasksError `TASKS.TASK.NOT_FOUND` if it does not exist or was already deleted.
    */
-  execute(command: DeleteTaskCommand): Promise<void> {
+  execute(input: DeleteTaskInput): Promise<void> {
     return this.transactions.runInTransaction(async () => {
-      const task = await this.tasks.find(command.taskId);
+      const task = await this.tasks.find(input.taskId);
       if (task === undefined) {
         throw TasksError.notFound();
       }
       task.delete(this.clock.now());
-      const saved = await this.tasks.remove(task, command.actor);
+      const saved = await this.tasks.remove(task, input.actor);
       await this.search.remove(saved.id);
       await this.bus.publish(
         TaskDeletedEvent,
-        TaskEvents.deleted(command.tenantId, saved, command.actor),
-        { tenantId: command.tenantId, groupId: saved.id },
+        TaskEvents.deleted(input.tenantId, saved, input.actor),
+        { tenantId: input.tenantId, groupId: saved.id },
       );
     });
   }

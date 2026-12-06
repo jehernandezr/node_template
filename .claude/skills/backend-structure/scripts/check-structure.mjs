@@ -112,12 +112,9 @@ class BackendStructureCheck {
   /** A handler file sits directly in handlers/ and its suffix says its kind (ADR 0051). */
   static HANDLER_FILE =
     /^[\w-]+\.(controller|internal|consumer|listener|job|task)\.ts$/;
-  static APPLICATION_FOLDERS = new Set([
-    'use-cases',
-    'queries',
-    'sagas',
-    '__tests__',
-  ]);
+  static APPLICATION_FOLDERS = new Set(['use-cases', 'sagas', '__tests__']);
+  /** A use case, reading or writing, and the input it receives (ADR 0051). */
+  static USE_CASE_FILE = /^[\w-]+\.(use-case|input)\.ts$/;
   /** Every exported class of a source, abstract or not. */
   static EXPORTED_CLASS =
     /^export\s+(?:default\s+)?(?:abstract\s+)?class\s+(\w+)/gm;
@@ -301,7 +298,18 @@ class BackendStructureCheck {
     ) {
       this.add(
         file,
-        `application/${sub}/ is not an application folder: use use-cases/, queries/ or sagas/<saga>/ (ADR 0051)`,
+        `application/${sub}/ is not an application folder: use use-cases/ or sagas/<saga>/ (ADR 0051)`,
+      );
+    }
+    if (
+      layer === 'application' &&
+      sub === 'use-cases' &&
+      parts.length === 5 &&
+      !BackendStructureCheck.USE_CASE_FILE.test(parts[4])
+    ) {
+      this.add(
+        file,
+        'use-cases/ holds *.use-case.ts and its *.input.ts, reads included (ADR 0051)',
       );
     }
   }

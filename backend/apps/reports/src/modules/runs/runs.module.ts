@@ -5,9 +5,9 @@ import { EraseRequesterUseCase } from './application/use-cases/erase-requester.u
 import { ExecuteRunUseCase } from './application/use-cases/execute-run.use-case.js';
 import { ExpireRunsUseCase } from './application/use-cases/expire-runs.use-case.js';
 import { ExpireRunsJob } from './handlers/expire-runs.job.js';
-import { DownloadRunQuery } from './application/queries/download-run.query.js';
-import { GetRunQuery } from './application/queries/get-run.query.js';
-import { ListRunsQuery } from './application/queries/list-runs.query.js';
+import { DownloadRunUseCase } from './application/use-cases/download-run.use-case.js';
+import { GetRunUseCase } from './application/use-cases/get-run.use-case.js';
+import { ListRunsUseCase } from './application/use-cases/list-runs.use-case.js';
 import { ReportEntitlements } from './domain/ports/report-entitlements.js';
 import { ReportResultStore } from './domain/ports/report-result-store.js';
 import { ReportRunMaintenance } from './domain/ports/report-run-maintenance.js';
@@ -54,9 +54,9 @@ import { RunsTenantMoveManifest } from './adapters/persistence/runs-tenant-move.
     { provide: ReportEntitlements, useClass: GrantReportEntitlements },
     CreateRunUseCase,
     ExecuteRunUseCase,
-    ListRunsQuery,
-    GetRunQuery,
-    DownloadRunQuery,
+    ListRunsUseCase,
+    GetRunUseCase,
+    DownloadRunUseCase,
     ExpireRunsUseCase,
     ExpireRunsJob,
     EraseRequesterUseCase,

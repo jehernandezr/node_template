@@ -11,14 +11,14 @@ import type { HandlerResult } from '@platform/internal-api';
 import { InternalHandler } from '@platform/internal-api/nest';
 import { CallOutcome } from '@platform/primitives';
 import { EraseUserFromTasksUseCase } from '../application/use-cases/erase-user-from-tasks.use-case.js';
-import { ListTaskChangesQuery } from '../application/queries/list-task-changes.query.js';
+import { ListTaskChangesUseCase } from '../application/use-cases/list-task-changes.use-case.js';
 
 /** Internal operations of tasks: erasing a user for the account deletion saga and the change feed for reports. */
 @Injectable()
 export class TasksInternalHandler {
   constructor(
     private readonly eraseUser: EraseUserFromTasksUseCase,
-    private readonly changes: ListTaskChangesQuery,
+    private readonly changes: ListTaskChangesUseCase,
   ) {}
 
   /**

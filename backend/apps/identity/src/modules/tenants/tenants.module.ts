@@ -12,7 +12,7 @@ import {
 } from '@platform/tenant-move';
 import { ApplyBillingStandingUseCase } from './application/use-cases/apply-billing-standing.use-case.js';
 import { ChangeTenantStatusUseCase } from './application/use-cases/change-tenant-status.use-case.js';
-import { ListMyTenantsQuery } from './application/queries/list-my-tenants.query.js';
+import { ListMyTenantsUseCase } from './application/use-cases/list-my-tenants.use-case.js';
 import { ProvisionTenantUseCase } from './application/use-cases/provision-tenant.use-case.js';
 import { SeedRegionTenantsUseCase } from './application/use-cases/seed-region-tenants.use-case.js';
 import { StartTenantOnboardingUseCase } from './application/use-cases/start-tenant-onboarding.use-case.js';
@@ -74,7 +74,7 @@ import { TenantsTenantMoveManifest } from './adapters/persistence/tenants-tenant
     ChangeTenantStatusUseCase,
     ApplyBillingStandingUseCase,
     UpdateTenantUseCase,
-    ListMyTenantsQuery,
+    ListMyTenantsUseCase,
     SeedRegionTenantsUseCase,
     StartTenantOnboardingUseCase,
     TenantsInternalHandler,

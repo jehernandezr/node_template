@@ -4,7 +4,7 @@ describe('LocalDispatchFacade', () => {
   it('notifies through the use case and returns its channels', async () => {
     const harness = new DispatchHarness();
 
-    const channels = await harness.facade.notify(harness.command());
+    const channels = await harness.facade.notify(harness.input());
 
     expect(channels.length).toBeGreaterThan(0);
     expect(harness.inbox.stored.size).toBe(1);
@@ -12,7 +12,7 @@ describe('LocalDispatchFacade', () => {
 
   it('erases the deliveries of the user and counts them', async () => {
     const harness = new DispatchHarness();
-    await harness.facade.notify(harness.command());
+    await harness.facade.notify(harness.input());
     const before = harness.deliveries.all().length;
 
     const erased = await harness.facade.eraseUser(DispatchHarness.ANA);
@@ -23,7 +23,7 @@ describe('LocalDispatchFacade', () => {
 
   it('erases nothing when repeated', async () => {
     const harness = new DispatchHarness();
-    await harness.facade.notify(harness.command());
+    await harness.facade.notify(harness.input());
     await harness.facade.eraseUser(DispatchHarness.ANA);
 
     await expect(harness.facade.eraseUser(DispatchHarness.ANA)).resolves.toBe(

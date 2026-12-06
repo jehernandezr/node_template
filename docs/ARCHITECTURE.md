@@ -105,12 +105,12 @@ backend/apps/<service>/src/
     <module>.module.ts            binds each port to its adapter; declares its migrations and tenant move manifest
     index.ts                      only if another module needs it: the facade
     domain/                       model, errors; ports/ with the abstract ports
-    application/                  use-cases/ (with their commands), queries/, sagas/<saga>/
+    application/                  use-cases/ (reads included, with their inputs), sagas/<saga>/
     adapters/                     implementations of the ports: persistence/{entities,migrations,mappers}, search/, ...
     handlers/                     who calls the module, one file each: *.controller, *.internal, *.consumer, *.job
 ```
 
-The layout is fixed by [ADR 0051](adr/0051-service-and-module-layout.md). An adapter implements a port; a handler does not, it calls a use case or a query and decides nothing. `entrypoints/<name>.ts` is bundled into `backend/dist/<service>/<name>.mjs`.
+The layout is fixed by [ADR 0051](adr/0051-service-and-module-layout.md). An adapter implements a port; a handler does not, it calls a use case and decides nothing. `entrypoints/<name>.ts` is bundled into `backend/dist/<service>/<name>.mjs`.
 
 **Dependency rules**
 

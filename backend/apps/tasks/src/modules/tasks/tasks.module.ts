@@ -4,9 +4,9 @@ import { RepositoryKit } from '@platform/persistence';
 import { SearchIndex, SearchIndexFactory } from '@platform/search';
 import { CreateTaskUseCase } from './application/use-cases/create-task.use-case.js';
 import { DeleteTaskUseCase } from './application/use-cases/delete-task.use-case.js';
-import { GetTaskQuery } from './application/queries/get-task.query.js';
-import { ListTaskChangesQuery } from './application/queries/list-task-changes.query.js';
-import { ListTasksQuery } from './application/queries/list-tasks.query.js';
+import { GetTaskUseCase } from './application/use-cases/get-task.use-case.js';
+import { ListTaskChangesUseCase } from './application/use-cases/list-task-changes.use-case.js';
+import { ListTasksUseCase } from './application/use-cases/list-tasks.use-case.js';
 import { TaskCursors } from './application/task-cursors.js';
 import { PurgeDeletedTasksJob } from './handlers/purge-deleted-tasks.job.js';
 import { UpdateTaskUseCase } from './application/use-cases/update-task.use-case.js';
@@ -45,12 +45,12 @@ import { TasksTenantMoveManifest } from './adapters/persistence/tasks-tenant-mov
     },
     { provide: TaskSearch, useClass: PlatformTaskSearch },
     TaskCursors,
-    ListTasksQuery,
-    GetTaskQuery,
+    ListTasksUseCase,
+    GetTaskUseCase,
     CreateTaskUseCase,
     UpdateTaskUseCase,
     DeleteTaskUseCase,
-    ListTaskChangesQuery,
+    ListTaskChangesUseCase,
     PurgeDeletedTasksJob,
     EraseUserFromTasksUseCase,
     PurgeDeletedTasksUseCase,

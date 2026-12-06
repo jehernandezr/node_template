@@ -34,7 +34,7 @@ import {
 import { LoginAttemptRepository } from '../../domain/ports/login-attempt.repository.js';
 
 /** Sign-in with email and password from a client. */
-export interface SignInCommand {
+export interface SignInWithPasswordInput {
   readonly request: SignInRequest;
   readonly client: ClientInfo;
 }
@@ -70,13 +70,13 @@ export class SignInWithPasswordUseCase {
 
   /**
    * Signs a user in with their password.
-   * @param command The request and the client that sends it.
+   * @param input The request and the client that sends it.
    * @returns The open session, or the pending second factor.
    * @throws IdentityError `IDENTITY.AUTH.INVALID_CREDENTIALS`, with `Retry-After` while locked.
    * @throws IdentityError `IDENTITY.USER.SUSPENDED` or `IDENTITY.AUTH.EMAIL_NOT_VERIFIED` for those accounts.
    */
-  async execute(command: SignInCommand): Promise<SignInResponse> {
-    const { request, client } = command;
+  async execute(input: SignInWithPasswordInput): Promise<SignInResponse> {
+    const { request, client } = input;
     const account = this.keys.account(request.email);
     const locked = await this.lockout.remainingLockMs(account, client.ip);
     if (locked !== undefined) {

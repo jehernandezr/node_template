@@ -14,7 +14,7 @@ import {
   type UpdateTenantRequest,
 } from '@contracts/identity';
 import { IdentityResource } from '../../../shared/enums/identity-resource.enum.js';
-import { ListMyTenantsQuery } from '../application/queries/list-my-tenants.query.js';
+import { ListMyTenantsUseCase } from '../application/use-cases/list-my-tenants.use-case.js';
 import { StartTenantOnboardingUseCase } from '../application/use-cases/start-tenant-onboarding.use-case.js';
 import { TenantReader } from '../application/tenant-reader.js';
 import { TenantSummaryView } from '../application/tenant-summary-view.js';
@@ -26,7 +26,7 @@ export class TenantsController {
   constructor(
     private readonly reader: TenantReader,
     private readonly update: UpdateTenantUseCase,
-    private readonly mine: ListMyTenantsQuery,
+    private readonly mine: ListMyTenantsUseCase,
     private readonly onboarding: StartTenantOnboardingUseCase,
   ) {}
 

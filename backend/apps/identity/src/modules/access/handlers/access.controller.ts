@@ -35,8 +35,8 @@ import {
 } from '@contracts/identity';
 import { IdentityResource } from '../../../shared/enums/identity-resource.enum.js';
 import { ActorPermissions } from '../application/actor-permissions.js';
-import { GetSessionAccessQuery } from '../application/queries/get-session-access.query.js';
-import { ListMembersQuery } from '../application/queries/list-members.query.js';
+import { GetSessionAccessUseCase } from '../application/use-cases/get-session-access.use-case.js';
+import { ListMembersUseCase } from '../application/use-cases/list-members.use-case.js';
 import { ManageGroupsUseCase } from '../application/use-cases/manage-groups.use-case.js';
 import { ManageMembersUseCase } from '../application/use-cases/manage-members.use-case.js';
 import { ManageRolesUseCase } from '../application/use-cases/manage-roles.use-case.js';
@@ -45,8 +45,8 @@ import { ManageRolesUseCase } from '../application/use-cases/manage-roles.use-ca
 @Resource(IdentityResource.Access)
 export class AccessController {
   constructor(
-    private readonly sessionAccess: GetSessionAccessQuery,
-    private readonly listing: ListMembersQuery,
+    private readonly sessionAccess: GetSessionAccessUseCase,
+    private readonly listing: ListMembersUseCase,
     private readonly members: ManageMembersUseCase,
     private readonly groups: ManageGroupsUseCase,
     private readonly roles: ManageRolesUseCase,

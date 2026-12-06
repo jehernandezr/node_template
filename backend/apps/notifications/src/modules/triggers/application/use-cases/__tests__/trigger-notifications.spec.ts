@@ -5,7 +5,7 @@ import { TaskField, TaskStatus } from '@contracts/tasks';
 import type { UserRef } from '@contracts/platform';
 import {
   DispatchFacade,
-  type NotifyCommand,
+  type NotifyInput,
 } from '../../../../dispatch/index.js';
 import { StaticRecipients } from '../../../../dispatch/__tests__/utils/index.js';
 import { TenantMembers } from '../../../domain/ports/tenant-members.js';
@@ -23,10 +23,10 @@ const BEA: UserRef = {
 };
 
 class RecordingDispatch extends DispatchFacade {
-  readonly commands: NotifyCommand[] = [];
+  readonly inputs: NotifyInput[] = [];
 
-  override async notify(command: NotifyCommand) {
-    this.commands.push(command);
+  override async notify(input: NotifyInput) {
+    this.inputs.push(input);
     return [];
   }
 
@@ -78,7 +78,7 @@ describe('TriggerNotificationsUseCase', () => {
 
     await triggers.taskUpdated(MESSAGE, taskUpdated(BEA));
 
-    expect(dispatch.commands).toEqual([
+    expect(dispatch.inputs).toEqual([
       expect.objectContaining({
         user: ANA,
         type: NotificationType.TaskUpdated,
@@ -91,7 +91,7 @@ describe('TriggerNotificationsUseCase', () => {
 
     await triggers.taskUpdated(MESSAGE, taskUpdated(ANA));
 
-    expect(dispatch.commands).toEqual([]);
+    expect(dispatch.inputs).toEqual([]);
   });
 
   it('tells every billing member about an issued invoice with its number', async () => {
@@ -106,12 +106,9 @@ describe('TriggerNotificationsUseCase', () => {
       issuedAt: '2026-11-20T10:00:00.000Z',
     });
 
-    expect(dispatch.commands.map((command) => command.user)).toEqual([
-      ANA,
-      BEA,
-    ]);
+    expect(dispatch.inputs.map((input) => input.user)).toEqual([ANA, BEA]);
     expect(
-      dispatch.commands[0]?.parameters.get(TemplateParameter.Reference),
+      dispatch.inputs[0]?.parameters.get(TemplateParameter.Reference),
     ).toBe('F-0042');
   });
 });
@@ -128,7 +125,7 @@ describe('TriggerNotificationsUseCase account activity', () => {
       changedAt: '2026-11-20T10:00:00.000Z',
     });
 
-    expect(dispatch.commands).toEqual([
+    expect(dispatch.inputs).toEqual([
       expect.objectContaining({
         user: ANA,
         type: NotificationType.AccountActivity,
@@ -148,7 +145,7 @@ describe('TriggerNotificationsUseCase account activity', () => {
       completedAt: '2026-11-20T10:00:00.000Z',
     });
 
-    expect(dispatch.commands).toEqual([
+    expect(dispatch.inputs).toEqual([
       expect.objectContaining({
         user: BEA,
         type: NotificationType.AccountActivity,
@@ -167,6 +164,6 @@ describe('TriggerNotificationsUseCase account activity', () => {
       changedAt: '2026-11-20T10:00:00.000Z',
     });
 
-    expect(dispatch.commands).toEqual([]);
+    expect(dispatch.inputs).toEqual([]);
   });
 });

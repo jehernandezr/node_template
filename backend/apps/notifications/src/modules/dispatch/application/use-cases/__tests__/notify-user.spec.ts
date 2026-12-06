@@ -21,7 +21,7 @@ describe('NotifyUserUseCase', () => {
     it('stores the notification, announces it in real time and sends it by email and push', async () => {
       const harness = new DispatchHarness();
 
-      const channels = await harness.notifyUser.notify(harness.command());
+      const channels = await harness.notifyUser.notify(harness.input());
 
       expect(channels).toEqual([
         NotificationChannel.InApp,
@@ -60,7 +60,7 @@ describe('NotifyUserUseCase', () => {
     const harness = new DispatchHarness();
     harness.push.outcome = PushOutcome.Skipped;
 
-    await harness.notifyUser.notify(harness.command());
+    await harness.notifyUser.notify(harness.input());
     harness.clock.advance(ONE_DAY_MS);
     await harness.retry.run();
 
@@ -82,7 +82,7 @@ describe('NotifyUserUseCase', () => {
     const harness = new DispatchHarness();
     harness.realtime.online = true;
 
-    const channels = await harness.notifyUser.notify(harness.command());
+    const channels = await harness.notifyUser.notify(harness.input());
 
     expect(channels).not.toContain(NotificationChannel.Push);
     expect(harness.push.sent).toEqual([]);
@@ -98,7 +98,7 @@ describe('NotifyUserUseCase', () => {
     });
 
     const channels = await harness.notifyUser.notify(
-      harness.command({ type: NotificationType.SecurityAlert }),
+      harness.input({ type: NotificationType.SecurityAlert }),
     );
 
     expect(channels).toEqual(Object.values(NotificationChannel));
@@ -106,9 +106,9 @@ describe('NotifyUserUseCase', () => {
 
   it('delivers the same notification only once when it is repeated', async () => {
     const harness = new DispatchHarness();
-    const first = await harness.notifyUser.notify(harness.command());
+    const first = await harness.notifyUser.notify(harness.input());
 
-    const again = await harness.notifyUser.notify(harness.command());
+    const again = await harness.notifyUser.notify(harness.input());
 
     expect(again).toEqual(first);
     expect(harness.email.sent).toHaveLength(1);
@@ -117,10 +117,10 @@ describe('NotifyUserUseCase', () => {
 
   it('sends nothing for a repeat that read no deliveries before the first call stored them', async () => {
     const harness = new DispatchHarness();
-    const first = await harness.notifyUser.notify(harness.command());
+    const first = await harness.notifyUser.notify(harness.input());
     harness.deliveries.staleReads = 1;
 
-    const again = await harness.notifyUser.notify(harness.command());
+    const again = await harness.notifyUser.notify(harness.input());
 
     expect(again).toEqual(first);
     expect(harness.deliveries.locks).toBe(2);
@@ -131,9 +131,9 @@ describe('NotifyUserUseCase', () => {
 
   it('derives the id of each delivery from its notification and channel', async () => {
     const harness = new DispatchHarness();
-    const command = harness.command();
+    const input = harness.input();
 
-    await harness.notifyUser.notify(command);
+    await harness.notifyUser.notify(input);
 
     expect(
       harness.deliveries
@@ -144,7 +144,7 @@ describe('NotifyUserUseCase', () => {
         .all()
         .map((delivery) => [
           delivery.channel,
-          DerivedIds.derive(command.notificationId, delivery.channel),
+          DerivedIds.derive(input.notificationId, delivery.channel),
         ]),
     );
     expect(harness.deliveries.all()).toHaveLength(3);
@@ -154,7 +154,7 @@ describe('NotifyUserUseCase', () => {
     const harness = new DispatchHarness();
 
     const channels = await harness.notifyUser.notify(
-      harness.command({
+      harness.input({
         user: {
           userId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9b99',
           homeTenantId: DispatchHarness.TENANT,
@@ -171,7 +171,7 @@ describe('NotifyUserUseCase', () => {
     const unavailable = new Error('stream unavailable');
     harness.realtime.failure = unavailable;
 
-    await expect(harness.notifyUser.notify(harness.command())).rejects.toBe(
+    await expect(harness.notifyUser.notify(harness.input())).rejects.toBe(
       unavailable,
     );
 
@@ -183,7 +183,7 @@ describe('NotifyUserUseCase', () => {
     it('leaves the delivery failed and the retry job sends it once its wait is over', async () => {
       const harness = new DispatchHarness();
       harness.email.failures = 1;
-      await harness.notifyUser.notify(harness.command());
+      await harness.notifyUser.notify(harness.input());
       const failed = emailDelivery(harness);
 
       await harness.retry.run();
@@ -218,10 +218,10 @@ describe('NotifyUserUseCase', () => {
         displayName: 'Bea',
       });
       harness.email.failures = 2;
-      await harness.notifyUser.notify(harness.command());
+      await harness.notifyUser.notify(harness.input());
       harness.clock.advance(1_000);
       await harness.notifyUser.notify(
-        harness.command({
+        harness.input({
           notificationId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9d02',
           user: bea,
         }),
@@ -254,7 +254,7 @@ describe('NotifyUserUseCase', () => {
     it('waits twice as long after each failed retry', async () => {
       const harness = new DispatchHarness();
       harness.email.failures = 2;
-      await harness.notifyUser.notify(harness.command());
+      await harness.notifyUser.notify(harness.input());
       harness.clock.advance(2 * DeliveryRetrySchedule.FIRST_RETRY_MS);
       await harness.retry.run();
 
@@ -274,7 +274,7 @@ describe('NotifyUserUseCase', () => {
     it('abandons the delivery after the last attempt', async () => {
       const harness = new DispatchHarness();
       harness.email.failures = 5;
-      await harness.notifyUser.notify(harness.command());
+      await harness.notifyUser.notify(harness.input());
 
       for (let run = 0; run < 5; run += 1) {
         harness.clock.advance(ONE_DAY_MS);

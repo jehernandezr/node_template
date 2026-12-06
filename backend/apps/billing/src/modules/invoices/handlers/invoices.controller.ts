@@ -10,12 +10,12 @@ import {
   type ListInvoicesRequest,
 } from '@contracts/billing';
 import { BillingResource } from '../../../shared/enums/billing-resource.enum.js';
-import { InvoicesQuery } from '../application/queries/invoices.query.js';
+import { LocalInvoicesFacade } from '../application/local-invoices.facade.js';
 
 /** HTTP routes of the invoices of the actor's tenant. */
 @Resource(BillingResource.Invoices)
 export class InvoicesController {
-  constructor(private readonly queries: InvoicesQuery) {}
+  constructor(private readonly invoices: LocalInvoicesFacade) {}
 
   /**
    * Lists the invoices of the actor's tenant.
@@ -28,7 +28,7 @@ export class InvoicesController {
     @Input() input: ListInvoicesRequest,
     @CurrentActor() actor: Actor | undefined,
   ): Promise<InvoicePage> {
-    return this.queries.list(ActingMember.of(actor).tenantId, input);
+    return this.invoices.list(ActingMember.of(actor).tenantId, input);
   }
 
   /**
@@ -42,6 +42,6 @@ export class InvoicesController {
     @Input() input: GetInvoiceRequest,
     @CurrentActor() actor: Actor | undefined,
   ): Promise<Invoice> {
-    return this.queries.get(ActingMember.of(actor).tenantId, input.invoiceId);
+    return this.invoices.get(ActingMember.of(actor).tenantId, input.invoiceId);
   }
 }

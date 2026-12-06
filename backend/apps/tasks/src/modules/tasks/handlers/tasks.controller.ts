@@ -20,16 +20,16 @@ import {
 import { TasksResource } from '../../../shared/enums/tasks-resource.enum.js';
 import { CreateTaskUseCase } from '../application/use-cases/create-task.use-case.js';
 import { DeleteTaskUseCase } from '../application/use-cases/delete-task.use-case.js';
-import { GetTaskQuery } from '../application/queries/get-task.query.js';
-import { ListTasksQuery } from '../application/queries/list-tasks.query.js';
+import { GetTaskUseCase } from '../application/use-cases/get-task.use-case.js';
+import { ListTasksUseCase } from '../application/use-cases/list-tasks.use-case.js';
 import { UpdateTaskUseCase } from '../application/use-cases/update-task.use-case.js';
 
 /** HTTP routes of the tasks of the actor's tenant. */
 @Resource(TasksResource.Tasks)
 export class TasksController {
   constructor(
-    private readonly listTasks: ListTasksQuery,
-    private readonly getTask: GetTaskQuery,
+    private readonly listTasks: ListTasksUseCase,
+    private readonly getTask: GetTaskUseCase,
     private readonly createTask: CreateTaskUseCase,
     private readonly updateTask: UpdateTaskUseCase,
     private readonly deleteTask: DeleteTaskUseCase,

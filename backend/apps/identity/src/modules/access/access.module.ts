@@ -1,8 +1,8 @@
 import { Module } from '@nestjs/common';
-import { GetSessionAccessQuery } from './application/queries/get-session-access.query.js';
-import { ListMembersByPermissionQuery } from './application/queries/list-members-by-permission.query.js';
+import { GetSessionAccessUseCase } from './application/use-cases/get-session-access.use-case.js';
+import { ListMembersByPermissionUseCase } from './application/use-cases/list-members-by-permission.use-case.js';
 import { ManageGroupsUseCase } from './application/use-cases/manage-groups.use-case.js';
-import { ListMembersQuery } from './application/queries/list-members.query.js';
+import { ListMembersUseCase } from './application/use-cases/list-members.use-case.js';
 import { ManageRolesUseCase } from './application/use-cases/manage-roles.use-case.js';
 import { AccessController } from './handlers/access.controller.js';
 import { AccessInternalHandler } from './handlers/access.internal.js';
@@ -20,11 +20,11 @@ import { AccessTenantMoveManifest } from './adapters/persistence/access-tenant-m
   imports: [AccessCoreModule, SessionsModule, UsersCoreModule],
   controllers: [AccessController],
   providers: [
-    GetSessionAccessQuery,
-    ListMembersQuery,
+    GetSessionAccessUseCase,
+    ListMembersUseCase,
     ManageGroupsUseCase,
     ManageRolesUseCase,
-    ListMembersByPermissionQuery,
+    ListMembersByPermissionUseCase,
     AccessInternalHandler,
     AccessProjectionConsumer,
     PermissionVersionsConsumer,

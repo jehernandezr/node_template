@@ -6,7 +6,7 @@ import {
   RecordingMessageBus,
 } from '@platform/messaging/test-utils';
 import { ChannelDeliverer } from '../../application/channel-deliverer.js';
-import type { NotifyCommand } from '../../application/use-cases/notify.command.js';
+import type { NotifyInput } from '../../application/use-cases/notify.input.js';
 import { EraseUserDeliveriesUseCase } from '../../application/use-cases/erase-user-deliveries.use-case.js';
 import { LocalDispatchFacade } from '../../application/local-dispatch.facade.js';
 import { NotifyUserUseCase } from '../../application/use-cases/notify-user.use-case.js';
@@ -101,7 +101,7 @@ export class DispatchHarness {
     ),
   );
 
-  command(overrides: Partial<NotifyCommand> = {}): NotifyCommand {
+  input(overrides: Partial<NotifyInput> = {}): NotifyInput {
     return {
       notificationId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9d01',
       user: DispatchHarness.ANA,

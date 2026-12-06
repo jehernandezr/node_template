@@ -578,6 +578,27 @@ describe('check-structure.mjs', () => {
       );
     });
 
+    it('rejects a queries folder in application/', () => {
+      repo.write(
+        `${MODULE}/application/queries/get-task.query.ts`,
+        'export class GetTaskQuery {}\n',
+      );
+
+      assert.match(
+        repo.check().output,
+        /application\/queries\/ is not an application folder/,
+      );
+    });
+
+    it('rejects a use-cases file that is not a use case or its input', () => {
+      repo.write(
+        `${MODULE}/application/use-cases/create-task.command.ts`,
+        'export interface CreateTaskCommand {}\n',
+      );
+
+      assert.match(repo.check().output, /use-cases\/ holds \*\.use-case\.ts/);
+    });
+
     it('accepts an internal call handler in its .internal.ts file', () => {
       repo.write(
         `${MODULE}/handlers/tasks.internal.ts`,

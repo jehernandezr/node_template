@@ -15,7 +15,7 @@ backend/apps/tasks/src/
         ├── tasks.module.ts       # the Nest module; binds each port to its adapter
         ├── index.ts              # only if another module needs it: the facade
         ├── domain/               # model, errors; ports/ with the abstract ports
-        ├── application/          # use-cases/ (with their commands), queries/, sagas/<saga>/
+        ├── application/          # use-cases/ (reads included, with their inputs), sagas/<saga>/
         ├── adapters/             # implementations of the ports: persistence/, search/, email/...
         └── handlers/             # who calls the module: http/, internal/, events/, jobs/
 ```
