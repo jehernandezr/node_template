@@ -1,4 +1,7 @@
 import type { Task as TaskView, TaskChange } from '@contracts/tasks';
+import type { UserRef } from '@contracts/platform';
+import { TasksDefaults } from '../../../shared/constants/tasks-defaults.constants.js';
+import type { TaskState } from '../domain/task-state.js';
 import type { Task } from '../domain/task.js';
 
 /** How a task goes out through the contract. Pure utility. */
@@ -18,8 +21,19 @@ export class TaskViews {
       version: state.version ?? 1,
       createdAt: state.createdAt.toISOString(),
       updatedAt: state.updatedAt.toISOString(),
-      createdBy: state.createdBy,
+      createdBy: TaskViews.authorOf(state),
     };
+  }
+
+  /**
+   * The author as the task shows it: the erased author while the real one is hidden.
+   * @param state Task state.
+   * @returns The author to show.
+   */
+  static authorOf(state: TaskState): UserRef {
+    return state.authorErased === true
+      ? { ...TasksDefaults.erasedAuthor }
+      : state.createdBy;
   }
 
   /**

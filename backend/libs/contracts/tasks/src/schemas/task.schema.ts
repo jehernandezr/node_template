@@ -14,6 +14,8 @@ import type {
   DeleteTaskRequest,
   EraseTasksUserInput,
   EraseTasksUserResult,
+  RestoreTasksUserInput,
+  RestoreTasksUserResult,
   GetTaskRequest,
   ListTaskChangesInput,
   ListTasksRequest,
@@ -115,7 +117,19 @@ export const EraseTasksUserInputSchema = z
   ) satisfies z.ZodType<EraseTasksUserInput>;
 
 export const EraseTasksUserResultSchema = z
-  .object({ userId: IdSchema, affectedRows: z.int().min(0) })
+  .object({ userId: IdSchema, erasedAt: TimestampSchema })
   .describe(
-    'Task rows anonymized for a user.',
+    'Since when the user is hidden in the tasks, until the purge anonymizes it.',
   ) satisfies z.ZodType<EraseTasksUserResult>;
+
+export const RestoreTasksUserInputSchema = z
+  .strictObject({ user: UserRefSchema })
+  .describe(
+    'Erased user to show again in the tasks before the purge.',
+  ) satisfies z.ZodType<RestoreTasksUserInput>;
+
+export const RestoreTasksUserResultSchema = z
+  .object({ userId: IdSchema, restored: z.boolean() })
+  .describe(
+    'Whether the user was still hidden in the tasks.',
+  ) satisfies z.ZodType<RestoreTasksUserResult>;

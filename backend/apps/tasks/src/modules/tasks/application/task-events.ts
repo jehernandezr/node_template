@@ -6,6 +6,7 @@ import type {
 } from '@contracts/tasks';
 import type { TaskChangeSet } from '../domain/task-change-set.js';
 import type { Task } from '../domain/task.js';
+import { TaskViews } from './task-views.js';
 
 /** A task's integration events, built from its already saved state. Pure utility. */
 export class TaskEvents {
@@ -22,7 +23,7 @@ export class TaskEvents {
       taskId: state.id,
       status: state.status,
       version: state.version ?? 1,
-      createdBy: state.createdBy,
+      createdBy: TaskViews.authorOf(state),
       createdAt: state.createdAt.toISOString(),
     };
   }
@@ -50,7 +51,7 @@ export class TaskEvents {
       statusAfter: change.statusAfter,
       version: state.version ?? 1,
       actor,
-      createdBy: state.createdBy,
+      createdBy: TaskViews.authorOf(state),
       updatedAt: state.updatedAt.toISOString(),
     };
   }

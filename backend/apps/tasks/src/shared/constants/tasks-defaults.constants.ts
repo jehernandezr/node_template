@@ -1,6 +1,7 @@
 /** tasks default values. */
 export const TasksDefaults = {
   deletedRetentionDays: 30,
+  erasureGraceDays: 7,
   pageSize: 20,
   /**
    * Author left on a deleted user's tasks. It is a valid UUIDv7 that the `IdGenerator` never emits

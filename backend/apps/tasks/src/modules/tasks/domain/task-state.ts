@@ -8,6 +8,8 @@ export interface TaskState {
   readonly description: string;
   readonly status: TaskStatus;
   readonly createdBy: UserRef;
+  /** The author was erased and stays hidden until the purge anonymizes it. */
+  readonly authorErased?: boolean;
   readonly createdAt: Date;
   readonly updatedAt: Date;
   readonly deletedAt?: Date;

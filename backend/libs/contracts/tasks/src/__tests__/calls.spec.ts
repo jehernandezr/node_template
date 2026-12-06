@@ -36,11 +36,13 @@ describe('tasks internal calls', () => {
     expect(list?.compensatedBy).toBeUndefined();
   });
 
-  it('marks the user erasure as uncompensated with a reason', () => {
+  it('compensates the user erasure with the restore, which is not compensated itself', () => {
     const erase = byId.get(TasksCall.EraseUserData);
     expect(erase).toBe(EraseTasksUserDataCall);
-    expect(erase?.compensatedBy).toBe(Compensation.None);
-    expect(erase?.compensationReason?.trim().length).toBeGreaterThan(0);
+    expect(erase?.compensatedBy).toBe(TasksCall.RestoreUserData);
+    const restore = byId.get(TasksCall.RestoreUserData);
+    expect(restore?.compensatedBy).toBe(Compensation.None);
+    expect(restore?.compensationReason?.trim().length).toBeGreaterThan(0);
   });
 
   it('compensates the tenant move sync and finalize with the abort', () => {

@@ -70,8 +70,19 @@ export interface EraseTasksUserInput {
   user: UserRef;
 }
 
-/** Result of anonymizing the user in the tasks. */
+/** Result of erasing the user in the tasks: since when the user is hidden until the purge anonymizes it. */
 export interface EraseTasksUserResult {
   userId: string;
-  affectedRows: number;
+  erasedAt: string;
+}
+
+/** Input of the call that shows an erased user again before the purge. */
+export interface RestoreTasksUserInput {
+  user: UserRef;
+}
+
+/** Result of showing an erased user again: whether it was still hidden. */
+export interface RestoreTasksUserResult {
+  userId: string;
+  restored: boolean;
 }

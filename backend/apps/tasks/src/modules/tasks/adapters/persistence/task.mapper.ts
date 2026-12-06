@@ -8,9 +8,10 @@ export class TaskMapper {
   /**
    * Rebuilds a task from its row.
    * @param row Stored row.
+   * @param authorErased Whether its author is marked erased.
    * @returns The domain task.
    */
-  static toDomain(row: TaskEntity): Task {
+  static toDomain(row: TaskEntity, authorErased = false): Task {
     return Task.rehydrate({
       id: row.id,
       title: row.title,
@@ -20,6 +21,7 @@ export class TaskMapper {
         userId: row.createdBy ?? '',
         homeTenantId: row.createdByHomeTenantId,
       },
+      ...(authorErased ? { authorErased } : {}),
       createdAt: row.createdAt ?? new Date(0),
       updatedAt: row.updatedAt ?? new Date(0),
       ...(row.deletedAt === null || row.deletedAt === undefined
