@@ -1,5 +1,5 @@
 import { ContainerRuntime } from '@platform/kernel/test-utils';
-import { ShardingErrorCode, ShardKey } from '@platform/sharding';
+import { ShardingErrorCode } from '@platform/sharding';
 import { PlacementBuilder } from '@platform/sharding/test-utils';
 import type { DataSource } from 'typeorm';
 import { PersistenceFeature } from '../persistence-feature.js';
@@ -103,7 +103,7 @@ runtime.describeIfAvailable('TenantWriteFence over PostgreSQL', () => {
     await db.start();
     await db.migrate();
     repo = new ProbeRepository(
-      db.kitFor(new PersistenceFeature({ key: ShardKey.Tenant })),
+      db.kitFor(new PersistenceFeature({})),
       new ProbeMapper(),
     );
   });

@@ -4,7 +4,6 @@ import { EnvelopeFactory } from '@platform/messaging';
 import { CacheModule } from '@platform/cache/nest';
 import { PersistenceModule } from '@platform/persistence/nest';
 import { SagaModule } from '@platform/saga/nest';
-import { ShardKey } from '@platform/sharding';
 import { ChangeSmokeOrderStatus } from './change-smoke-order-status.js';
 import { RegisterSmokeOrder } from './register-smoke-order.js';
 import { SmokeCacheNamespace } from './smoke-cache-namespace.enum.js';
@@ -22,7 +21,6 @@ import { SmokeWelcomeSaga } from './smoke-welcome-saga.js';
   imports: [
     PersistenceModule.forFeature({
       entities: [SmokeOrderEntity],
-      sharding: { key: ShardKey.Tenant },
     }),
     CacheModule.forFeature({ namespace: SmokeCacheNamespace.Orders }),
     SagaModule.forFeature([SmokeWelcomeSaga]),

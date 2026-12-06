@@ -4,7 +4,6 @@ import { InMemoryMetrics } from '@platform/observability/test-utils';
 import type { EntityManager } from 'typeorm';
 import type { PersistenceContextProvider } from '../../context/persistence-context-provider.js';
 import { EntityManagerProvider } from '../../entity-manager-provider.js';
-import { FeatureShardTargets } from '../../feature-shard-targets.js';
 import type { ManagerRequest } from '../../model/manager-request.js';
 import { ReplicaRunners } from '../../replica-runners.js';
 import { ShardDataSources } from '../../shard-data-sources.js';
@@ -52,19 +51,13 @@ export class FakeEntityManagerProvider extends EntityManagerProvider {
   private static wiringFor(
     context: PersistenceContextProvider,
     router: ShardRouter,
-  ): [
-    ShardResolver,
-    TypeOrmTransactionManager,
-    ReplicaRunners,
-    FeatureShardTargets,
-  ] {
+  ): [ShardResolver, TypeOrmTransactionManager, ReplicaRunners] {
     const sources = new ShardDataSources(
       new FakeDataSourceFactory(),
       new FakeInstanceEndpointResolver(),
       new FixedClock(),
       { idleTtlMs: 60_000 },
     );
-    const features = new FeatureShardTargets(context);
     const resolver = new ShardResolver(router, sources);
     const transactions = new TypeOrmTransactionManager(
       resolver,
@@ -75,7 +68,6 @@ export class FakeEntityManagerProvider extends EntityManagerProvider {
       resolver,
       transactions,
       new ReplicaRunners(new InMemoryMetrics(), new RecordingLogger()),
-      features,
     ];
   }
 }

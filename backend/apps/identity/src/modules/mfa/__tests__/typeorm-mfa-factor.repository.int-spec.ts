@@ -6,7 +6,6 @@ import {
 } from '@platform/kernel/test-utils';
 import { AuthMethodReference } from '@contracts/identity';
 import { PersistenceFeature } from '@platform/persistence';
-import { ShardKey } from '@platform/sharding';
 import { ShardedTestDatabase } from '@platform/persistence/test-utils';
 import { PlacementBuilder } from '@platform/sharding/test-utils';
 import { IdentityEmailTemplate } from '../../../shared/enums/identity-email-template.enum.js';
@@ -65,9 +64,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
           .build(),
       );
       repository = new TypeOrmMfaFactorRepository(
-        database.kitFor(
-          new PersistenceFeature({ key: ShardKey.User, entities }),
-        ),
+        database.kitFor(new PersistenceFeature({ entities })),
         new SequentialIdGenerator(),
       );
     });
@@ -80,9 +77,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
       const harness = new MfaHarness();
       const recovery = harness.recoveryOver(
         new GatedMfaFactorRepository(
-          database.kitFor(
-            new PersistenceFeature({ key: ShardKey.User, entities }),
-          ),
+          database.kitFor(new PersistenceFeature({ entities })),
           new SequentialIdGenerator(),
         ),
         database.transactions,

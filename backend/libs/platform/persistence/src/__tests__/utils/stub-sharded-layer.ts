@@ -13,7 +13,6 @@ import { TenantStatus } from '@platform/sharding';
 import { ShardDataSources } from '../../shard-data-sources.js';
 import { ShardResolver } from '../../shard-resolver.js';
 import { EntityManagerProvider } from '../../entity-manager-provider.js';
-import { FeatureShardTargets } from '../../feature-shard-targets.js';
 import { ReplicaRunners } from '../../replica-runners.js';
 import { TypeOrmTransactionManager } from '../../typeorm-transaction-manager.js';
 import { FakeDataSourceFactory } from './fake-data-source-factory.js';
@@ -41,7 +40,6 @@ export class StubShardedLayer {
   readonly endpoints = new FakeInstanceEndpointResolver();
   readonly sources: ShardDataSources;
   readonly context = new FixedPersistenceContextProvider();
-  readonly features: FeatureShardTargets;
   readonly resolver: ShardResolver;
   readonly logger = new RecordingLogger();
   readonly transactions: TypeOrmTransactionManager;
@@ -86,7 +84,6 @@ export class StubShardedLayer {
         idleTtlMs: 60_000,
       },
     );
-    this.features = new FeatureShardTargets(this.context);
     this.resolver = new ShardResolver(this.router, this.sources);
     this.transactions = new TypeOrmTransactionManager(
       this.resolver,
@@ -97,7 +94,6 @@ export class StubShardedLayer {
       this.resolver,
       this.transactions,
       new ReplicaRunners(new InMemoryMetrics(), this.logger),
-      this.features,
     );
   }
 

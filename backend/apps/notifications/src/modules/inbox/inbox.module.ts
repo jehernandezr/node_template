@@ -2,7 +2,6 @@ import { Module } from '@nestjs/common';
 import { PersistenceModule } from '@platform/persistence/nest';
 import { inboxShardMigrations } from './adapters/persistence/migrations/index.js';
 import { InboxTenantMoveManifest } from './adapters/persistence/inbox-tenant-move.manifest.js';
-import { ShardKey } from '@platform/sharding';
 import { InboxFacade } from './application/inbox.facade.js';
 import { ManageInboxUseCase } from './application/use-cases/manage-inbox.use-case.js';
 import { PurgeReadNotificationsJob } from './handlers/jobs/purge-read-notifications.job.js';
@@ -22,7 +21,6 @@ import { NotificationsRealtimeModule } from '../realtime/notifications-realtime.
     NotificationsRealtimeModule,
     PersistenceModule.forFeature({
       entities: [NotificationEntity],
-      sharding: { key: ShardKey.User },
     }),
   ],
   controllers: [InboxController],

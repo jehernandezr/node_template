@@ -1,6 +1,5 @@
 import { Module } from '@nestjs/common';
 import { PersistenceModule } from '@platform/persistence/nest';
-import { ShardKey } from '@platform/sharding';
 import { CreateRunUseCase } from './application/use-cases/create-run.use-case.js';
 import { EraseRequesterUseCase } from './application/use-cases/erase-requester.use-case.js';
 import { ExecuteRunUseCase } from './application/use-cases/execute-run.use-case.js';
@@ -33,7 +32,6 @@ import { RunsTenantMoveManifest } from './adapters/persistence/runs-tenant-move.
     CatalogModule,
     PersistenceModule.forFeature({
       entities: [ReportRunEntity],
-      sharding: { key: ShardKey.Tenant },
     }),
   ],
   controllers: [RunsController],

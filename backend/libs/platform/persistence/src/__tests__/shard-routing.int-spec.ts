@@ -1,4 +1,4 @@
-import { ShardKey, ShardingErrorCode } from '@platform/sharding';
+import { ShardingErrorCode } from '@platform/sharding';
 import { ContainerRuntime } from '@platform/kernel/test-utils';
 import { PersistenceFeature } from '../persistence-feature.js';
 import { ProbeDatabaseSets } from './utils/probe-database-sets.js';
@@ -43,7 +43,7 @@ runtime.describeIfAvailable('shard routing over PostgreSQL', () => {
     await db.start();
     await db.migrate();
     repo = new ProbeRepository(
-      db.kitFor(new PersistenceFeature({ key: ShardKey.Tenant })),
+      db.kitFor(new PersistenceFeature({})),
       new ProbeMapper(),
     );
   });

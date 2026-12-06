@@ -1,4 +1,3 @@
-import { ShardKey } from '@platform/sharding';
 import { PersistenceErrorCode } from '../errors/persistence-error-code.enum.js';
 import type { ShardTarget } from '../model/shard-target.js';
 import { OptimisticWriter } from '../optimistic-writer.js';
@@ -39,7 +38,7 @@ class ProbeUsers extends UserShardRepository {
 function usersOver(layer: StubShardedLayer): ProbeUsers {
   return new ProbeUsers(
     new RepositoryKit(
-      new PersistenceFeature({ key: ShardKey.User }),
+      new PersistenceFeature({}),
       layer.provider,
       new OptimisticWriter(),
       layer.context,

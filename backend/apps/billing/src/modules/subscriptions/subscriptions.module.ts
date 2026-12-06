@@ -1,6 +1,5 @@
 import { Module } from '@nestjs/common';
 import { PersistenceModule } from '@platform/persistence/nest';
-import { ShardKey } from '@platform/sharding';
 import { AdvanceDunningJob } from './handlers/jobs/advance-dunning.job.js';
 import { AdvanceDunningUseCase } from './application/use-cases/advance-dunning.use-case.js';
 import { ChangePlanUseCase } from './application/use-cases/change-plan.use-case.js';
@@ -29,7 +28,6 @@ import { SubscriptionsTenantMoveManifest } from './adapters/persistence/subscrip
     UsageModule,
     PersistenceModule.forFeature({
       entities: [SubscriptionEntity],
-      sharding: { key: ShardKey.Tenant },
     }),
   ],
   controllers: [SubscriptionsController],

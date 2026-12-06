@@ -1,5 +1,5 @@
 import { ContainerRuntime } from '@platform/kernel/test-utils';
-import { ShardingErrorCode, ShardKey } from '@platform/sharding';
+import { ShardingErrorCode } from '@platform/sharding';
 import { PersistenceErrorCode } from '../errors/persistence-error-code.enum.js';
 import { PersistenceFeature } from '../persistence-feature.js';
 import { ProbeDatabaseSets } from './utils/probe-database-sets.js';
@@ -33,12 +33,10 @@ new ContainerRuntime(process.env).describeIfAvailable(
       await db.start();
       await db.migrate();
       probes = new ProbeRepository(
-        db.kitFor(new PersistenceFeature({ key: ShardKey.Tenant })),
+        db.kitFor(new PersistenceFeature({})),
         new ProbeMapper(),
       );
-      users = new SessionProbeUsers(
-        db.kitFor(new PersistenceFeature({ key: ShardKey.User })),
-      );
+      users = new SessionProbeUsers(db.kitFor(new PersistenceFeature({})));
       await db.runAs(TENANT_A, () =>
         probes.save(new Probe(PROBE_A, 'shared name', 1, 0)),
       );

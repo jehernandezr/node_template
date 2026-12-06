@@ -4,7 +4,6 @@ import {
   TenantWriteFence,
 } from '@platform/persistence';
 import { ShardedTestDatabase } from '@platform/persistence/test-utils';
-import { ShardKey } from '@platform/sharding';
 import { platformShardMigrations } from '../../../platform-database-sets.js';
 import {
   platformSagaShardEntities,
@@ -44,7 +43,6 @@ export class SagaTestDatabase {
         : {}),
     });
     this.feature = new PersistenceFeature({
-      key: ShardKey.Tenant,
       entities: [...platformSagaShardEntities],
     });
   }

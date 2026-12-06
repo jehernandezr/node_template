@@ -425,7 +425,7 @@ export class SessionsController {
 
 Use cases run inside a `UseCaseRunner` with chainable behaviors (transaction, auditing, metrics, retries). Those behaviors apply the same whether the use case is invoked over HTTP, through the internal API, from a queue or over WebSocket.
 
-The database connection is defined in the module and stays outside the endpoint: `PersistenceModule.forFeature({ entities: [TaskEntity], sharding: { key: ShardKey.Tenant } })`.
+The database connection is defined in the module and stays outside the endpoint: `PersistenceModule.forFeature({ entities: [TaskEntity] })`; the repository base decides the shard key.
 
 **Access matrix.** CI generates the list of every endpoint with its authentication and permissions. A public endpoint shows up flagged and requires approval in the PR.
 
@@ -453,12 +453,7 @@ TypeORM is the ORM, and `backend/libs/platform/persistence` wraps it and adds wh
 
 ```ts
 @Module({
-  imports: [
-    PersistenceModule.forFeature({
-      entities: [UserEntity],
-      sharding: { key: ShardKey.User },
-    }),
-  ],
+  imports: [PersistenceModule.forFeature({ entities: [UserEntity] })],
   providers: [
     UserMapper,
     { provide: UserRepository, useClass: TypeOrmUserRepository },
@@ -503,13 +498,13 @@ User data has no tenant column, so its repositories extend `UserShardRepository`
 | `CatalogRepository`         | Base of the catalog index repositories, read on the primary                                                                                                                                |
 | `TenantFanOut`              | Runs a job's items each in its own tenant, with an abort check and each failed item logged and reported                                                                                    |
 | `RepositoryKit`             | What a repository needs besides its mapper: the module's declaration, the manager provider, the optimistic writer and the context. `forFeature` builds it                                  |
-| `PersistenceFeature`        | A module's already validated sharding declaration (`ShardKey`, strategy) with its entities. `forFeature` creates it                                                                        |
+| `PersistenceFeature`        | The entities a module registers on the shards. `forFeature` creates it                                                                                                                     |
 | `OptimisticWriter`          | `UPDATE` that only applies if the version is still current. If no row changes it throws `OptimisticLockError`                                                                              |
 | `ShardLister`               | Port that lists the service's logical shards with their instance. The directory implements it and `forRoot` requires it                                                                    |
 | `MigrationGenerator`        | Generates a migration by comparing the entities with a temporary database to which the existing migrations are applied                                                                     |
 | `AcrossShards`              | Walks several shards for reports and maintenance, with a deadline and bounded concurrency                                                                                                  |
 | `ShardedMigrationRunner`    | Runs the migrations of each logical shard and of the catalog, each one under `pg_advisory_lock`                                                                                            |
-| `PersistenceModule`         | `forRoot(config)` sets everything up with defaults, and `forFeature({ entities, sharding })` registers a module's repositories with its key                                                |
+| `PersistenceModule`         | `forRoot(config)` sets everything up with defaults, and `forFeature({ entities })` registers a module's entities and repository kit                                                        |
 
 **Entities and migrations**
 

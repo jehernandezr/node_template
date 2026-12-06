@@ -1,6 +1,5 @@
 import { Module } from '@nestjs/common';
 import { PersistenceModule } from '@platform/persistence/nest';
-import { ShardKey } from '@platform/sharding';
 import { CollectInvoiceUseCase } from './application/use-cases/collect-invoice.use-case.js';
 import { CloseInvoicePeriodsJob } from './handlers/jobs/close-invoice-periods.job.js';
 import { CloseInvoicePeriodsUseCase } from './application/use-cases/close-invoice-periods.use-case.js';
@@ -35,7 +34,6 @@ import { InvoicesTenantMoveManifest } from './adapters/persistence/invoices-tena
     UsageModule,
     PersistenceModule.forFeature({
       entities: [InvoiceEntity, InvoiceLineEntity, InvoiceSequenceEntity],
-      sharding: { key: ShardKey.Tenant },
     }),
   ],
   controllers: [InvoicesController],

@@ -1,6 +1,5 @@
 import { Module } from '@nestjs/common';
 import { PersistenceModule } from '@platform/persistence/nest';
-import { ShardKey } from '@platform/sharding';
 import { LockoutKeys } from './application/lockout-keys.js';
 import { LoginAttemptHistory } from './application/login-attempt-history.js';
 import { RotateLoginAttemptPartitionsJob } from './handlers/jobs/rotate-login-attempt-partitions.job.js';
@@ -46,7 +45,6 @@ import { AuthenticationTenantMoveManifest } from './adapters/persistence/authent
     UsersCoreModule,
     PersistenceModule.forFeature({
       entities: [LoginAttemptEntity],
-      sharding: { key: ShardKey.User },
     }),
   ],
   controllers: [AuthenticationController],

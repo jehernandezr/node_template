@@ -11,7 +11,6 @@ import {
   TenantMaintenanceSession,
 } from '@platform/persistence';
 import { PersistenceModule } from '@platform/persistence/nest';
-import { ShardKey } from '@platform/sharding';
 import { ShardedSagaScopes } from '../saga/sharded-saga-scopes.js';
 import { platformSagaShardEntities } from '../saga/platform-saga-shard-entities.js';
 import { SagaInstanceMapper } from '../saga/saga-instance.mapper.js';
@@ -35,7 +34,6 @@ import { TypeOrmSagaStore } from '../saga/typeorm-saga-store.js';
   imports: [
     PersistenceModule.forFeature({
       entities: [...platformSagaShardEntities],
-      sharding: { key: ShardKey.Tenant },
     }),
   ],
   providers: [

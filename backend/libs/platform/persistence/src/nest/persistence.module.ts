@@ -18,7 +18,6 @@ import {
 import { PersistenceContextProvider } from '../context/persistence-context-provider.js';
 import { RequestPersistenceContextProvider } from '../context/request-persistence-context-provider.js';
 import { EntityManagerProvider } from '../entity-manager-provider.js';
-import { FeatureShardTargets } from '../feature-shard-targets.js';
 import { ReplicaRunners } from '../replica-runners.js';
 import { EntityRegistry } from '../entity-registry.js';
 import { DatabaseAuth } from '../model/database-auth.enum.js';
@@ -102,10 +101,7 @@ export class PersistenceModule extends PersistenceModuleClass {
       provide: PersistenceFeature,
       useFactory: (registry: EntityRegistry) => {
         registry.register(DatabaseKind.Shard, options.entities);
-        return new PersistenceFeature({
-          ...options.sharding,
-          entities: options.entities,
-        });
+        return new PersistenceFeature({ entities: options.entities });
       },
       inject: [EntityRegistry],
     };
@@ -158,7 +154,6 @@ export class PersistenceModule extends PersistenceModuleClass {
         TransactionManager,
         TypeOrmTransactionManager,
         ShardResolver,
-        FeatureShardTargets,
         ShardDataSources,
         CatalogDataSource,
         EntityManagerProvider,
@@ -305,12 +300,6 @@ export class PersistenceModule extends PersistenceModuleClass {
         ],
       },
       {
-        provide: FeatureShardTargets,
-        useFactory: (context: PersistenceContextProvider) =>
-          new FeatureShardTargets(context),
-        inject: [PersistenceContextProvider],
-      },
-      {
         provide: TypeOrmTransactionManager,
         useFactory: (
           resolver: ShardResolver,
@@ -341,20 +330,17 @@ export class PersistenceModule extends PersistenceModuleClass {
           transactions: TypeOrmTransactionManager,
           logger: LoggerPort,
           metrics: MetricsPort,
-          features: FeatureShardTargets,
         ) =>
           new EntityManagerProvider(
             resolver,
             transactions,
             new ReplicaRunners(metrics, logger),
-            features,
           ),
         inject: [
           ShardResolver,
           TypeOrmTransactionManager,
           LoggerPort,
           MetricsPort,
-          FeatureShardTargets,
         ],
       },
       {

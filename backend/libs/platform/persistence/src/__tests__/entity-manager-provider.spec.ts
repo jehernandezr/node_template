@@ -1,13 +1,12 @@
 import { ShardTargets } from '../shard-targets.js';
 import type { DataSource, QueryRunner, ReplicationMode } from 'typeorm';
 import { InMemoryMetrics } from '@platform/observability/test-utils';
-import { ShardKey, ShardingErrorCode } from '@platform/sharding';
+import { ShardingErrorCode } from '@platform/sharding';
 import { DataSourceFactory } from '../ports/data-source-factory.js';
 import type { DatabaseTarget } from '../model/database-target.js';
 import { ManagerIntent } from '../model/manager-intent.enum.js';
 import { PersistenceMetric } from '../persistence-metric.enum.js';
 import { ReplicaRunners } from '../replica-runners.js';
-import { PersistenceFeature } from '../persistence-feature.js';
 import { EntityManagerProvider } from '../entity-manager-provider.js';
 import { ShardDataSources } from '../shard-data-sources.js';
 import { ShardResolver } from '../shard-resolver.js';
@@ -15,7 +14,7 @@ import { TypeOrmTransactionManager } from '../typeorm-transaction-manager.js';
 import { StubDataSource } from './utils/stub-data-source.js';
 import { StubShardedLayer } from './utils/stub-sharded-layer.js';
 
-const FEATURE = new PersistenceFeature({ key: ShardKey.Tenant });
+const TARGET = ShardTargets.tenant(StubShardedLayer.TENANT_A);
 const TENANT_B = StubShardedLayer.TENANT_B;
 
 /** `DataSource` that records the mode of each `QueryRunner` it creates. */
@@ -82,7 +81,6 @@ function buildProvider(
       resolver,
       transactions,
       new ReplicaRunners(metrics, layer.logger),
-      layer.features,
     ),
     transactions,
     factory,
@@ -102,7 +100,7 @@ describe('EntityManagerProvider', () => {
       const { provider, factory } = buildProvider(layer);
 
       const result = await provider.run(
-        { feature: FEATURE, intent: ManagerIntent.Read },
+        { target: TARGET, intent: ManagerIntent.Read },
         () => Promise.resolve('rows'),
       );
 
@@ -121,7 +119,7 @@ describe('EntityManagerProvider', () => {
       const { provider, factory } = buildProvider(layer, true, metrics);
 
       const result = await provider.run(
-        { feature: FEATURE, intent: ManagerIntent.Read },
+        { target: TARGET, intent: ManagerIntent.Read },
         () => Promise.resolve('rows'),
       );
 
@@ -139,7 +137,7 @@ describe('EntityManagerProvider', () => {
       const { provider, factory } = buildProvider(layer);
 
       await provider.run(
-        { feature: FEATURE, intent: ManagerIntent.ReadPrimary },
+        { target: TARGET, intent: ManagerIntent.ReadPrimary },
         () => Promise.resolve(),
       );
 
@@ -151,9 +149,8 @@ describe('EntityManagerProvider', () => {
     it('opens a transaction on the shard', async () => {
       const { provider, factory } = buildProvider(layer);
 
-      await provider.run(
-        { feature: FEATURE, intent: ManagerIntent.Write },
-        () => Promise.resolve(),
+      await provider.run({ target: TARGET, intent: ManagerIntent.Write }, () =>
+        Promise.resolve(),
       );
 
       expect(factory.created[0].runners[0].calls).toContain('begin');
@@ -166,7 +163,7 @@ describe('EntityManagerProvider', () => {
 
       const sameManager = await transactions.runInTransaction(async (uow) => {
         const manager = await provider.run(
-          { feature: FEATURE, intent: ManagerIntent.Read },
+          { target: TARGET, intent: ManagerIntent.Read },
           (found) => Promise.resolve(found),
         );
         return manager === uow.session?.runner.manager;
@@ -177,14 +174,14 @@ describe('EntityManagerProvider', () => {
     });
   });
 
-  describe('for a read with a scope of another tenant inside a transaction bound to the context tenant', () => {
+  describe('for a read of another tenant inside a transaction bound to the first tenant', () => {
     it('rejects with CROSS_SHARD_TX', async () => {
       const { provider, transactions } = buildProvider(layer);
 
       await expect(
         transactions.runInTransaction(async () => {
           await provider.run(
-            { feature: FEATURE, intent: ManagerIntent.Read },
+            { target: TARGET, intent: ManagerIntent.Read },
             () => Promise.resolve(),
           );
           await provider.run(

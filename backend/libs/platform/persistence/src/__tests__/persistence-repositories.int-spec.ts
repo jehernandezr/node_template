@@ -1,6 +1,5 @@
 import { PlatformErrorCode } from '@contracts/platform';
 import { ContainerRuntime } from '@platform/kernel/test-utils';
-import { ShardKey } from '@platform/sharding';
 import { PersistenceFeature } from '../persistence-feature.js';
 import { ProbeDatabaseSets } from './utils/probe-database-sets.js';
 import { Probe } from './utils/probe.js';
@@ -34,10 +33,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
       shard: ProbeDatabaseSets.shard,
       catalog: ProbeDatabaseSets.catalog,
     });
-    const feature = new PersistenceFeature({
-      key: ShardKey.Tenant,
-      entities: [ProbeEntity],
-    });
+    const feature = new PersistenceFeature({ entities: [ProbeEntity] });
     let repository: PrimaryProbeRepository;
 
     beforeAll(async () => {

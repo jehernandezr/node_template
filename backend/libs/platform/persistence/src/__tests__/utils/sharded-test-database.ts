@@ -28,7 +28,6 @@ import { EntityManagerProvider } from '../../entity-manager-provider.js';
 import { EntityRegistry } from '../../entity-registry.js';
 import { ManagerIntent } from '../../model/manager-intent.enum.js';
 import { ShardTargets } from '../../shard-targets.js';
-import { FeatureShardTargets } from '../../feature-shard-targets.js';
 import { DatabaseAuth } from '../../model/database-auth.enum.js';
 import type { DatabaseSetDefinition } from '../../model/database-set-definition.js';
 import type { InstanceEndpoints } from '../../model/instance-endpoints.js';
@@ -117,7 +116,6 @@ export class ShardedTestDatabase {
   router!: ShardRouter;
   sources!: ShardDataSources;
   catalog!: CatalogDataSource;
-  features!: FeatureShardTargets;
   resolver!: ShardResolver;
   transactions!: TypeOrmTransactionManager;
   provider!: EntityManagerProvider;
@@ -341,7 +339,6 @@ export class ShardedTestDatabase {
       idleTtlMs: 300_000,
     });
     this.catalog = new CatalogDataSource(factory, endpoints, settings);
-    this.features = new FeatureShardTargets(this.contextProvider);
     this.resolver = new ShardResolver(
       this.router,
       this.sources,
@@ -362,7 +359,6 @@ export class ShardedTestDatabase {
       this.resolver,
       this.transactions,
       new ReplicaRunners(new InMemoryMetrics(), new RecordingLogger()),
-      this.features,
     );
     this.writer = new OptimisticWriter();
     this.lister = new StaticShardLister([

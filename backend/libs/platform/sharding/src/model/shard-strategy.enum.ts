@@ -1,6 +1,5 @@
 /**
- * Declarative routing strategy of a module, as in
- * `PersistenceModule.forFeature({ sharding: { strategy: ShardStrategy.Directory, key: ShardKey.User } })`.
+ * Routing strategy of a logical shard group; the directory assigns the group and `ShardRouter` applies it.
  */
 export enum ShardStrategy {
   /**

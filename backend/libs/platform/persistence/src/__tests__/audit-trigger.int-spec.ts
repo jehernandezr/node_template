@@ -1,5 +1,4 @@
 import { ContainerRuntime } from '@platform/kernel/test-utils';
-import { ShardKey } from '@platform/sharding';
 import { PersistenceFeature } from '../persistence-feature.js';
 import { ProbeDatabaseSets } from './utils/probe-database-sets.js';
 import { Probe } from './utils/probe.js';
@@ -26,12 +25,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
       await db.start();
       await db.migrate();
       repository = new ProbeRepository(
-        db.kitFor(
-          new PersistenceFeature({
-            key: ShardKey.Tenant,
-            entities: [ProbeEntity],
-          }),
-        ),
+        db.kitFor(new PersistenceFeature({ entities: [ProbeEntity] })),
         new ProbeMapper(),
       );
     });

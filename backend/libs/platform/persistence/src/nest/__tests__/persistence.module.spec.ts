@@ -15,7 +15,7 @@ import {
   Redactor,
   Tracing,
 } from '@platform/observability';
-import { ShardKey, ShardRouter, ShardingErrorCode } from '@platform/sharding';
+import { ShardRouter } from '@platform/sharding';
 import { InMemoryDirectoryStore } from '@platform/sharding/test-utils';
 import { Column, Entity } from 'typeorm';
 import { AcrossShards } from '../../across-shards.js';
@@ -25,10 +25,8 @@ import { VersionedEntity } from '../../entities/versioned-entity.js';
 import { EntityManagerProvider } from '../../entity-manager-provider.js';
 import { EntityRegistry } from '../../entity-registry.js';
 import { DatabaseKind } from '../../model/database-kind.enum.js';
-import { ManagerIntent } from '../../model/manager-intent.enum.js';
 import { DatabaseTokenProvider } from '../../ports/database-token-provider.js';
 import { PasswordDatabaseTokenProvider } from '../../password-database-token-provider.js';
-import { PersistenceFeature } from '../../persistence-feature.js';
 import { InstanceEndpointResolver } from '../../ports/instance-endpoint-resolver.js';
 import { RepositoryKit } from '../../repository-kit.js';
 import { ShardDataSources } from '../../shard-data-sources.js';
@@ -319,18 +317,9 @@ describe('PersistenceModule', () => {
       expect(moduleRef.get(InstanceEndpointResolver, { strict: false })).toBe(
         moduleRef.get(SpecEndpoints),
       );
-      await expect(
-        moduleRef.get(EntityManagerProvider, { strict: false }).run(
-          {
-            feature: new PersistenceFeature({ key: ShardKey.Tenant }),
-            intent: ManagerIntent.Read,
-          },
-          () => Promise.resolve(undefined),
-        ),
-      ).rejects.toMatchObject({
-        code: ShardingErrorCode.KeyMissing,
-        details: { keyKind: ShardKey.Tenant },
-      });
+      expect(
+        moduleRef.get(EntityManagerProvider, { strict: false }),
+      ).toBeInstanceOf(EntityManagerProvider);
     });
   });
 
@@ -364,12 +353,11 @@ describe('PersistenceModule', () => {
   });
 
   describe('forFeature', () => {
-    it('gives each module its own feature declaration and entities', async () => {
+    it('gives each module its own entities', async () => {
       @Module({
         imports: [
           PersistenceModule.forFeature({
             entities: [ProbeEntity],
-            sharding: { key: ShardKey.Tenant },
           }),
         ],
         providers: [TenantFeatureConsumer],
@@ -380,7 +368,6 @@ describe('PersistenceModule', () => {
         imports: [
           PersistenceModule.forFeature({
             entities: [SpecUserEntity],
-            sharding: { key: ShardKey.User },
           }),
         ],
         providers: [UserFeatureConsumer],
@@ -400,9 +387,7 @@ describe('PersistenceModule', () => {
 
       const tenant = moduleRef.get(TenantFeatureConsumer).kit.feature;
       const user = moduleRef.get(UserFeatureConsumer).kit.feature;
-      expect(tenant.sharding.options.key).toBe(ShardKey.Tenant);
       expect(tenant.entities).toEqual([ProbeEntity]);
-      expect(user.sharding.options.key).toBe(ShardKey.User);
       expect(user.entities).toEqual([SpecUserEntity]);
     });
 
@@ -411,7 +396,6 @@ describe('PersistenceModule', () => {
         imports: [
           PersistenceModule.forFeature({
             entities: [SpecUserEntity],
-            sharding: { key: ShardKey.User },
           }),
         ],
       })
@@ -431,7 +415,6 @@ describe('PersistenceModule', () => {
         imports: [
           PersistenceModule.forFeature({
             entities: [ProbeEntity],
-            sharding: { key: ShardKey.Tenant },
           }),
         ],
       })

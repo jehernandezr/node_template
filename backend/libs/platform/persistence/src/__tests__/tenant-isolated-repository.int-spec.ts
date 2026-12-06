@@ -1,5 +1,4 @@
 import { ContainerRuntime } from '@platform/kernel/test-utils';
-import { ShardKey } from '@platform/sharding';
 import type { EntityManager } from 'typeorm';
 import { PersistenceErrorCode } from '../errors/persistence-error-code.enum.js';
 import { PersistenceFeature } from '../persistence-feature.js';
@@ -77,12 +76,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
       await db.start();
       await db.migrate();
       repository = new SessionProbeRepository(
-        db.kitFor(
-          new PersistenceFeature({
-            key: ShardKey.Tenant,
-            entities: [ProbeEntity],
-          }),
-        ),
+        db.kitFor(new PersistenceFeature({ entities: [ProbeEntity] })),
       );
     });
 

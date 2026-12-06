@@ -2,7 +2,6 @@ import { Module } from '@nestjs/common';
 import { PersistenceModule } from '@platform/persistence/nest';
 import { dispatchShardMigrations } from './adapters/persistence/migrations/index.js';
 import { DispatchTenantMoveManifest } from './adapters/persistence/dispatch-tenant-move.manifest.js';
-import { ShardKey } from '@platform/sharding';
 import { ChannelDeliverer } from './application/channel-deliverer.js';
 import { DispatchFacade } from './application/dispatch.facade.js';
 import { EraseUserDeliveriesUseCase } from './application/use-cases/erase-user-deliveries.use-case.js';
@@ -34,7 +33,6 @@ import { NotificationsRealtimeModule } from '../realtime/notifications-realtime.
     NotificationsRealtimeModule,
     PersistenceModule.forFeature({
       entities: [DeliveryEntity],
-      sharding: { key: ShardKey.User },
     }),
   ],
   providers: [

@@ -1,4 +1,3 @@
-import { ShardKey } from '@platform/sharding';
 import { PersistenceErrorCode } from '../errors/persistence-error-code.enum.js';
 import { OptimisticWriter } from '../optimistic-writer.js';
 import { PersistenceFeature } from '../persistence-feature.js';
@@ -27,7 +26,7 @@ class ProbeRows extends TenantIsolatedRepository {
 function rowsOver(layer: StubShardedLayer): ProbeRows {
   return new ProbeRows(
     new RepositoryKit(
-      new PersistenceFeature({ key: ShardKey.Tenant }),
+      new PersistenceFeature({}),
       layer.provider,
       new OptimisticWriter(),
       layer.context,

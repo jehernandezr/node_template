@@ -13,7 +13,6 @@ export * from './catalog-data-source.js';
 export * from './catalog-repository.js';
 export * from './config-instance-endpoint-resolver.js';
 export * from './entity-manager-provider.js';
-export * from './feature-shard-targets.js';
 export * from './persistence-metric.enum.js';
 export * from './replica-runners.js';
 export * from './entity-registry.js';
