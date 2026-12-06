@@ -991,20 +991,17 @@ final class EraseReportsUserInput {
   int get hashCode => contractHash([user]);
 }
 
-/// Reports rows that stopped storing the user.
+/// Since when the requester is hidden in reports, until the purge replaces it.
 @immutable
 final class EraseReportsUserResult {
-  const EraseReportsUserResult({
-    required this.userId,
-    required this.affectedRows,
-  });
+  const EraseReportsUserResult({required this.userId, required this.erasedAt});
 
   /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
   factory EraseReportsUserResult.fromJson(Map<String, dynamic> json) {
     try {
       return EraseReportsUserResult(
         userId: json['userId'] as String,
-        affectedRows: (json['affectedRows'] as num).toInt(),
+        erasedAt: DateTime.parse(json['erasedAt'] as String),
       );
     } on TypeError catch (error) {
       throw FormatException('Invalid EraseReportsUserResult: $error', json);
@@ -1013,12 +1010,12 @@ final class EraseReportsUserResult {
 
   final String userId;
 
-  final int affectedRows;
+  final DateTime erasedAt;
 
   /// JSON of the object; omits null optional fields.
   Map<String, dynamic> toJson() => <String, dynamic>{
     'userId': userId,
-    'affectedRows': affectedRows,
+    'erasedAt': erasedAt.toUtc().toIso8601String(),
   };
 
   /// Same as [toJson], for use as a constant tear-off.
@@ -1030,8 +1027,87 @@ final class EraseReportsUserResult {
       identical(this, other) ||
       other is EraseReportsUserResult &&
           contractEquals(userId, other.userId) &&
-          contractEquals(affectedRows, other.affectedRows);
+          contractEquals(erasedAt, other.erasedAt);
 
   @override
-  int get hashCode => contractHash([userId, affectedRows]);
+  int get hashCode => contractHash([userId, erasedAt]);
+}
+
+/// Erased requester to show again in reports before the purge.
+@immutable
+final class RestoreReportsUserInput {
+  const RestoreReportsUserInput({required this.user});
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory RestoreReportsUserInput.fromJson(Map<String, dynamic> json) {
+    try {
+      return RestoreReportsUserInput(
+        user: UserRef.fromJson(json['user'] as Map<String, dynamic>),
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid RestoreReportsUserInput: $error', json);
+    }
+  }
+
+  final UserRef user;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{'user': user.toJson()};
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(RestoreReportsUserInput value) =>
+      value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is RestoreReportsUserInput && contractEquals(user, other.user);
+
+  @override
+  int get hashCode => contractHash([user]);
+}
+
+/// Whether the requester was still hidden in reports.
+@immutable
+final class RestoreReportsUserResult {
+  const RestoreReportsUserResult({
+    required this.userId,
+    required this.restored,
+  });
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory RestoreReportsUserResult.fromJson(Map<String, dynamic> json) {
+    try {
+      return RestoreReportsUserResult(
+        userId: json['userId'] as String,
+        restored: json['restored'] as bool,
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid RestoreReportsUserResult: $error', json);
+    }
+  }
+
+  final String userId;
+
+  final bool restored;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'userId': userId,
+    'restored': restored,
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(RestoreReportsUserResult value) =>
+      value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is RestoreReportsUserResult &&
+          contractEquals(userId, other.userId) &&
+          contractEquals(restored, other.restored);
+
+  @override
+  int get hashCode => contractHash([userId, restored]);
 }

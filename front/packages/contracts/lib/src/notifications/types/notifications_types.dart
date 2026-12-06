@@ -683,12 +683,12 @@ final class EraseNotificationsUserInput {
   int get hashCode => contractHash([user]);
 }
 
-/// Notification rows deleted for a user.
+/// Since when nothing is sent to the user, until the purge deletes its notification data.
 @immutable
 final class EraseNotificationsUserResult {
   const EraseNotificationsUserResult({
     required this.userId,
-    required this.affectedRows,
+    required this.erasedAt,
   });
 
   /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
@@ -696,7 +696,7 @@ final class EraseNotificationsUserResult {
     try {
       return EraseNotificationsUserResult(
         userId: json['userId'] as String,
-        affectedRows: (json['affectedRows'] as num).toInt(),
+        erasedAt: DateTime.parse(json['erasedAt'] as String),
       );
     } on TypeError catch (error) {
       throw FormatException(
@@ -708,12 +708,12 @@ final class EraseNotificationsUserResult {
 
   final String userId;
 
-  final int affectedRows;
+  final DateTime erasedAt;
 
   /// JSON of the object; omits null optional fields.
   Map<String, dynamic> toJson() => <String, dynamic>{
     'userId': userId,
-    'affectedRows': affectedRows,
+    'erasedAt': erasedAt.toUtc().toIso8601String(),
   };
 
   /// Same as [toJson], for use as a constant tear-off.
@@ -725,8 +725,94 @@ final class EraseNotificationsUserResult {
       identical(this, other) ||
       other is EraseNotificationsUserResult &&
           contractEquals(userId, other.userId) &&
-          contractEquals(affectedRows, other.affectedRows);
+          contractEquals(erasedAt, other.erasedAt);
 
   @override
-  int get hashCode => contractHash([userId, affectedRows]);
+  int get hashCode => contractHash([userId, erasedAt]);
+}
+
+/// Erased user whose erase is undone before the purge.
+@immutable
+final class RestoreNotificationsUserInput {
+  const RestoreNotificationsUserInput({required this.user});
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory RestoreNotificationsUserInput.fromJson(Map<String, dynamic> json) {
+    try {
+      return RestoreNotificationsUserInput(
+        user: UserRef.fromJson(json['user'] as Map<String, dynamic>),
+      );
+    } on TypeError catch (error) {
+      throw FormatException(
+        'Invalid RestoreNotificationsUserInput: $error',
+        json,
+      );
+    }
+  }
+
+  final UserRef user;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{'user': user.toJson()};
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(RestoreNotificationsUserInput value) =>
+      value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is RestoreNotificationsUserInput &&
+          contractEquals(user, other.user);
+
+  @override
+  int get hashCode => contractHash([user]);
+}
+
+/// Whether the user was still erased in notifications.
+@immutable
+final class RestoreNotificationsUserResult {
+  const RestoreNotificationsUserResult({
+    required this.userId,
+    required this.restored,
+  });
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory RestoreNotificationsUserResult.fromJson(Map<String, dynamic> json) {
+    try {
+      return RestoreNotificationsUserResult(
+        userId: json['userId'] as String,
+        restored: json['restored'] as bool,
+      );
+    } on TypeError catch (error) {
+      throw FormatException(
+        'Invalid RestoreNotificationsUserResult: $error',
+        json,
+      );
+    }
+  }
+
+  final String userId;
+
+  final bool restored;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'userId': userId,
+    'restored': restored,
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(RestoreNotificationsUserResult value) =>
+      value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is RestoreNotificationsUserResult &&
+          contractEquals(userId, other.userId) &&
+          contractEquals(restored, other.restored);
+
+  @override
+  int get hashCode => contractHash([userId, restored]);
 }

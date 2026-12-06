@@ -144,6 +144,7 @@ enum TasksRoute {
 enum TasksCall {
   listChanges('tasks.tasks.list-changes.v1'),
   eraseUserData('tasks.user-data.erase.v1'),
+  restoreUserData('tasks.user-data.restore.v1'),
   tenantMoveSync('tasks.tenant-move.sync.v1'),
   tenantMoveFinalize('tasks.tenant-move.finalize.v1'),
   tenantMoveAbort('tasks.tenant-move.abort.v1'),

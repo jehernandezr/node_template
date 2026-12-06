@@ -983,6 +983,7 @@ enum IdentityCall {
   authenticateApiKey('identity.api-keys.authenticate.v1'),
   activateTenant('identity.tenants.activate.v1'),
   eraseUser('identity.users.erase.v1'),
+  restoreUser('identity.users.restore.v1'),
   listPushTargets('identity.devices.list-push-targets.v1'),
   listMembersByPermission('identity.members.list-by-permission.v1'),
   tenantMoveSync('identity.tenant-move.sync.v1'),

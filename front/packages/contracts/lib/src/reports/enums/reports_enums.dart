@@ -238,6 +238,7 @@ enum ReportsRoute {
 /// so a new backend value is ignored instead of breaking.
 enum ReportsCall {
   eraseUserData('reports.user-data.erase.v1'),
+  restoreUserData('reports.user-data.restore.v1'),
   tenantMoveSync('reports.tenant-move.sync.v1'),
   tenantMoveFinalize('reports.tenant-move.finalize.v1'),
   tenantMoveAbort('reports.tenant-move.abort.v1'),

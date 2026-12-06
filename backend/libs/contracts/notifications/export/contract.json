@@ -102,6 +102,10 @@
           "value": "notifications.user-data.erase.v1"
         },
         {
+          "name": "RestoreUserData",
+          "value": "notifications.user-data.restore.v1"
+        },
+        {
           "name": "TenantMoveSync",
           "value": "notifications.tenant-move.sync.v1"
         },
@@ -425,14 +429,32 @@
       "type": "object",
       "properties": {
         "userId": { "$ref": "../../platform/export/contract.json#/schemas/Id" },
-        "affectedRows": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 9007199254740991
+        "erasedAt": {
+          "$ref": "../../platform/export/contract.json#/schemas/Timestamp"
         }
       },
-      "required": ["userId", "affectedRows"],
-      "description": "Notification rows deleted for a user."
+      "required": ["userId", "erasedAt"],
+      "description": "Since when nothing is sent to the user, until the purge deletes its notification data."
+    },
+    "RestoreNotificationsUserInput": {
+      "type": "object",
+      "properties": {
+        "user": {
+          "$ref": "../../platform/export/contract.json#/schemas/UserRef"
+        }
+      },
+      "required": ["user"],
+      "additionalProperties": false,
+      "description": "Erased user whose erase is undone before the purge."
+    },
+    "RestoreNotificationsUserResult": {
+      "type": "object",
+      "properties": {
+        "userId": { "$ref": "../../platform/export/contract.json#/schemas/Id" },
+        "restored": { "type": "boolean" }
+      },
+      "required": ["userId", "restored"],
+      "description": "Whether the user was still erased in notifications."
     }
   },
   "routes": [
@@ -630,11 +652,24 @@
       "output": { "$ref": "#/schemas/EraseNotificationsUserResult" },
       "idempotent": true,
       "mutating": true,
-      "compensatedBy": "none",
-      "compensationReason": "Erasing the user data is irreversible and runs after the saga pivot.",
+      "compensatedBy": "notifications.user-data.restore.v1",
       "errors": [],
       "timeoutMs": 6000,
-      "description": "Deletes the notifications, preferences and deliveries of a user."
+      "description": "Stops sending to the user until the purge deletes its notifications, preferences and deliveries."
+    },
+    {
+      "name": "restoreUserData",
+      "id": "notifications.user-data.restore.v1",
+      "version": 1,
+      "input": { "$ref": "#/schemas/RestoreNotificationsUserInput" },
+      "output": { "$ref": "#/schemas/RestoreNotificationsUserResult" },
+      "idempotent": true,
+      "mutating": true,
+      "compensatedBy": "none",
+      "compensationReason": "Only runs as the compensation of the erase: it undoes the erase and there is nothing left to undo.",
+      "errors": [],
+      "timeoutMs": 6000,
+      "description": "Undoes the erase of a user before the purge."
     },
     {
       "name": "tenantMoveSync",

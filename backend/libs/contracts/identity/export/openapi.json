@@ -5875,6 +5875,28 @@
         "required": ["userId", "erasedAt"],
         "description": "Result of erasing a user."
       },
+      "RestoreUserInput": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          }
+        },
+        "required": ["userId"],
+        "additionalProperties": false,
+        "description": "User whose erase is undone before the purge."
+      },
+      "RestoreUserResult": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "$ref": "../../platform/export/openapi.json#/components/schemas/Id"
+          },
+          "restored": { "type": "boolean" }
+        },
+        "required": ["userId", "restored"],
+        "description": "Whether the user was still erased."
+      },
       "ListPushTargetsInput": {
         "type": "object",
         "properties": {
