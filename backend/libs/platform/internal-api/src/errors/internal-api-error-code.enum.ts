@@ -28,6 +28,4 @@ export enum InternalApiErrorCode {
   InvalidConfiguration = 'PLATFORM.INTERNAL_API.INVALID_CONFIGURATION',
   /** No base URL is configured for the service that owns the operation. */
   UnknownService = 'PLATFORM.INTERNAL_API.UNKNOWN_SERVICE',
-  /** The input names a tenant at its top level and the call metadata names another one. */
-  TenantMismatch = 'PLATFORM.INTERNAL_API.TENANT_MISMATCH',
 }

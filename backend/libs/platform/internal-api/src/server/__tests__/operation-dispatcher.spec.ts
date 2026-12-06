@@ -489,22 +489,16 @@ describe('OperationDispatcher tenant of the call', () => {
     expect(handler.seen).toBeUndefined();
   });
 
-  it('rejects an input tenant that differs from the metadata tenant without running or claiming', async () => {
+  it('runs the handler with the input tenant when the caller calls from another tenant', async () => {
     const harness = new ServerHarness();
     const handler = new ContextCapturingHandler(harness.context, success());
 
-    const outcome = await harness.dispatcher.dispatch(
+    await harness.dispatcher.dispatch(
       routeFor(harness, handler, Assign),
       { tenantId: TENANT_B, sku: 'A' },
       harness.meta('k', { tenantId: TENANT_A }),
     );
 
-    expect(outcome).toEqual(
-      CallOutcome.protocolViolation(
-        InternalApiReason.TenantMismatch,
-        InternalApiErrorCode.TenantMismatch,
-      ),
-    );
-    expect(handler.seen).toBeUndefined();
+    expect(handler.seen).toMatchObject({ tenantId: TENANT_B });
   });
 });

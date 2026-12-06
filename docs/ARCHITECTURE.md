@@ -580,7 +580,7 @@ await this.sessions.forUser(ref).revokeAll(ref.userId);
 
 For a user target, the router first locates the group of the user's home tenant and then picks the logical shard with consistent hashing over the user. This way a shared tenant with millions of customers is spread across several shards without creating a hot shard.
 
-**Entries.** HTTP sets the tenant and the actor from the token. A message delivery opens the envelope's tenant and actor. An internal call opens the validated `input.tenantId`, else `meta.tenantId`; both present and different is `PLATFORM.INTERNAL_API.TENANT_MISMATCH`. A saga runs in its instance's tenant. A job runs each per-tenant item with `TenantFanOut.each`. These openers are platform code over `TenantContext`; the lint rule `guards/no-shard-scope` keeps shard scopes out of the services.
+**Entries.** HTTP sets the tenant and the actor from the token. A message delivery opens the envelope's tenant and actor. An internal call opens the validated `input.tenantId`, else `meta.tenantId`; the metadata tenant is the caller's, so an operator saga can act on the tenant its input names. A saga runs in its instance's tenant. A job runs each per-tenant item with `TenantFanOut.each`. These openers are platform code over `TenantContext`; the lint rule `guards/no-shard-scope` keeps shard scopes out of the services.
 
 **Global indexes.** Queries that arrive without the key use an index in identity's catalog. Login by email queries `identity_lookup`, which stores the HMAC of the email with the `userId`, the region and the shard: routing data, with no personal data in clear text.
 

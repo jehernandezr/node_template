@@ -23,7 +23,7 @@ Every service sets `requireScope`, so the tenant the entry already put in `Reque
 - Entry openers, platform only, run `TenantContext` over `RequestContextStore.run`:
   - HTTP is unchanged.
   - Message delivery opens the envelope's tenant and actor; `TenantDeliveryContext` is registered for every service.
-  - The internal API dispatcher opens the validated `input.tenantId`, else `meta.tenantId`, with the actor of `meta`. Both present and different is the `PLATFORM.INTERNAL_API.TENANT_MISMATCH` protocol violation. The client stamps `meta.tenantId` from its options, else the input's `tenantId`, else the context.
+  - The internal API dispatcher opens the validated `input.tenantId`, else `meta.tenantId`, with the actor of `meta`. `meta.tenantId` is the caller's tenant and namespaces its idempotency key, so an operator saga running in the platform tenant acts on the tenant its input names. The client stamps `meta.tenantId` from its options, else the input's `tenantId`, else the context.
   - `ShardedSagaScopes` runs the saga in its tenant's context, and `SagaEngine.start` writes in the tenant of `options.context`.
   - Jobs run per-tenant items with `TenantFanOut.each(items, tenantOf, fn, job)`: an abort check, each item in its tenant, and a failed item logged and reported with `itemFailed`.
 - No known tenant or user is a coded `PlatformError`, never a default shard. An anonymous flow names the configured default tenant.

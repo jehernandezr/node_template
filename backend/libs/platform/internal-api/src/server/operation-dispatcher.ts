@@ -47,8 +47,8 @@ export class OperationDispatcher {
    * 1. `rawInput` exceeds the cap: `protocol-violation` `payload-too-large`.
    * 2. Invalid key or tenant (`IdempotencyKeyPolicy.isValid`): `protocol-violation` `invalid-idempotency-key`.
    * 3. Input that breaks the contract: `InputViolation.outcome` (not stored).
-   * 4. A top-level `tenantId` of the input that differs from `meta.tenantId`: `protocol-violation` `tenant-mismatch`.
-   *    Otherwise the rest runs with that tenant, else `meta.tenantId`, and the actor of `meta` in the request context.
+   * 4. The rest runs in the request context with the input's top-level `tenantId`, else `meta.tenantId`, and the actor
+   *    of `meta`. `meta.tenantId` is the caller's tenant and namespaces its key, so an operator flow may act on another.
    * 5. Deadline (`Deadline.at(meta.deadline, clock)`) and hash (`CanonicalJson.digest` of the parsed
    *    input); if they throw, `outcomes.fromError`. Expired deadline: `transient-failure` `deadline-exceeded`.
    * 6. Store key (`IdempotencyKeyPolicy.storeKey`) that does not fit: `protocol-violation` `invalid-idempotency-key`.
@@ -86,18 +86,7 @@ export class OperationDispatcher {
     if (!validation.ok) {
       return InputViolation.outcome(route.descriptor.id, validation.errors);
     }
-    const inputTenant = OperationTenant.of(validation.value);
-    if (
-      inputTenant !== undefined &&
-      meta.tenantId !== undefined &&
-      inputTenant !== meta.tenantId
-    ) {
-      return CallOutcome.protocolViolation(
-        InternalApiReason.TenantMismatch,
-        InternalApiErrorCode.TenantMismatch,
-      );
-    }
-    const tenantId = inputTenant ?? meta.tenantId;
+    const tenantId = OperationTenant.of(validation.value) ?? meta.tenantId;
     const admit = (): Promise<CallOutcome<unknown>> =>
       this.admit(route, validation.value, meta, forwards);
     return tenantId === undefined
