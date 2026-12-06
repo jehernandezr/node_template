@@ -34,7 +34,7 @@ export class SagaStepLogMapper {
     return {
       sagaId: entity.sagaId,
       stepIndex: entity.stepIndex,
-      callId: entity.callId ?? '',
+      callId: entity.callId,
       direction: entity.direction as StepDirection,
       status: entity.status as StepStatus,
       idempotencyKey: entity.idempotencyKey,

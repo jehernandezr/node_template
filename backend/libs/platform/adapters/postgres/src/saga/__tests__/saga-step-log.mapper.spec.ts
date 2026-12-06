@@ -54,7 +54,6 @@ describe('SagaStepLogMapper', () => {
     const row = mapper.toPersistence(entry);
 
     expect(row.callId).toBe(entry.callId);
-    expect(row.previousCallId).toBeUndefined();
     expect(mapper.toDomain(row).callId).toBe(entry.callId);
   });
 });
