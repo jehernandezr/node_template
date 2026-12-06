@@ -1,17 +1,9 @@
 # Accepted advisories with their reason. Each one expires: after the date, OSV-Scanner fails
 # again and we check whether a compatible fixed version exists.
 
-# minimatch 10.x: denial of service with an attacker-controlled pattern. It only arrives
-# as a development dependency (Nx and Jest's test-exclude), with patterns from the
-# repository itself. The fix is minimatch 11, which Nx 24 does not declare.
+# glob 7.2.3: GHSA-c6wh-w8c3-cv3g. Only test-exclude 6 (Jest coverage) brings it in, with
+# patterns from the repository; the fix is a later major that test-exclude 6 does not declare.
 [[IgnoredVulns]]
-id = "GHSA-g3hv-75wg-m249"
+id = "GHSA-c6wh-w8c3-cv3g"
 ignoreUntil = 2027-02-15
-reason = "Development dependency of Nx and test-exclude; the patterns come from the repository."
-
-# deepmerge 4.3.1: prototype pollution when merging attacker objects. Only jest-config
-# uses it, to merge the repository configuration. There is no fixed version.
-[[IgnoredVulns]]
-id = "GHSA-gcqx-w48m-w2h4"
-ignoreUntil = 2027-02-15
-reason = "Only jest-config uses it, with the repository configuration; there is no fixed version."
+reason = "Development dependency of Jest's test-exclude; the patterns come from the repository."
