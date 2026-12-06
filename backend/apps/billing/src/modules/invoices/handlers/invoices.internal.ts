@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import {
-  ListInvoiceChangesOperation,
-  MarkInvoiceFailedOperation,
-  MarkInvoicePaidOperation,
+  ListInvoiceChangesCall,
+  MarkInvoiceFailedCall,
+  MarkInvoicePaidCall,
   type InvoiceChangePage,
   type InvoiceStateResult,
   type ListInvoiceChangesInput,
@@ -32,7 +32,7 @@ export class InvoicesInternalHandler {
    * @param input Tenant, page size and cursor.
    * @returns The page and the cursor of the next one.
    */
-  @InternalHandler(ListInvoiceChangesOperation)
+  @InternalHandler(ListInvoiceChangesCall)
   async listChanges(
     input: ListInvoiceChangesInput,
   ): Promise<HandlerResult<InvoiceChangePage>> {
@@ -48,7 +48,7 @@ export class InvoicesInternalHandler {
    * @throws BillingError `BILLING.INVOICE.NOT_FOUND`, `BILLING.INVOICE.INVALID_STATE` or
    *   `BILLING.INVOICE.AMOUNT_MISMATCH`.
    */
-  @InternalHandler(MarkInvoicePaidOperation)
+  @InternalHandler(MarkInvoicePaidCall)
   async markPaid(
     input: MarkInvoicePaidInput,
   ): Promise<HandlerResult<InvoiceStateResult>> {
@@ -72,7 +72,7 @@ export class InvoicesInternalHandler {
    * @returns The invoice state.
    * @throws BillingError `BILLING.INVOICE.NOT_FOUND` or `BILLING.INVOICE.INVALID_STATE`.
    */
-  @InternalHandler(MarkInvoiceFailedOperation)
+  @InternalHandler(MarkInvoiceFailedCall)
   async markFailed(
     input: MarkInvoiceFailedInput,
   ): Promise<HandlerResult<InvoiceStateResult>> {

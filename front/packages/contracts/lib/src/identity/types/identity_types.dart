@@ -1846,18 +1846,18 @@ final class ReactivateUserInput {
 
 /// Result of suspending or reactivating a user.
 @immutable
-final class UserOperationResult {
-  const UserOperationResult({required this.userId, required this.status});
+final class UserCallResult {
+  const UserCallResult({required this.userId, required this.status});
 
   /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
-  factory UserOperationResult.fromJson(Map<String, dynamic> json) {
+  factory UserCallResult.fromJson(Map<String, dynamic> json) {
     try {
-      return UserOperationResult(
+      return UserCallResult(
         userId: json['userId'] as String,
         status: decodeEnum(json['status'], UserStatus.tryParse, 'UserStatus'),
       );
     } on TypeError catch (error) {
-      throw FormatException('Invalid UserOperationResult: $error', json);
+      throw FormatException('Invalid UserCallResult: $error', json);
     }
   }
 
@@ -1872,13 +1872,12 @@ final class UserOperationResult {
   };
 
   /// Same as [toJson], for use as a constant tear-off.
-  static Map<String, dynamic> encode(UserOperationResult value) =>
-      value.toJson();
+  static Map<String, dynamic> encode(UserCallResult value) => value.toJson();
 
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      other is UserOperationResult &&
+      other is UserCallResult &&
           contractEquals(userId, other.userId) &&
           contractEquals(status, other.status);
 
@@ -3412,15 +3411,15 @@ final class SwitchTenantRequest {
   int get hashCode => contractHash([tenantId]);
 }
 
-/// Result of an operation on the lifecycle of a tenant.
+/// Result of a call on the lifecycle of a tenant.
 @immutable
-final class TenantOperationResult {
-  const TenantOperationResult({required this.tenantId, required this.status});
+final class TenantCallResult {
+  const TenantCallResult({required this.tenantId, required this.status});
 
   /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
-  factory TenantOperationResult.fromJson(Map<String, dynamic> json) {
+  factory TenantCallResult.fromJson(Map<String, dynamic> json) {
     try {
-      return TenantOperationResult(
+      return TenantCallResult(
         tenantId: json['tenantId'] as String,
         status: decodeEnum(
           json['status'],
@@ -3429,7 +3428,7 @@ final class TenantOperationResult {
         ),
       );
     } on TypeError catch (error) {
-      throw FormatException('Invalid TenantOperationResult: $error', json);
+      throw FormatException('Invalid TenantCallResult: $error', json);
     }
   }
 
@@ -3444,13 +3443,12 @@ final class TenantOperationResult {
   };
 
   /// Same as [toJson], for use as a constant tear-off.
-  static Map<String, dynamic> encode(TenantOperationResult value) =>
-      value.toJson();
+  static Map<String, dynamic> encode(TenantCallResult value) => value.toJson();
 
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      other is TenantOperationResult &&
+      other is TenantCallResult &&
           contractEquals(tenantId, other.tenantId) &&
           contractEquals(status, other.status);
 

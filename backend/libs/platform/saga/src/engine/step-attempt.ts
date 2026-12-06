@@ -4,11 +4,11 @@ import type { SagaInstance } from '../model/saga-instance.js';
 import type { StepDirection } from '../model/step-direction.enum.js';
 import type { StepLogEntry } from '../model/step-log-entry.js';
 
-/** The attempt of a step about to be dispatched: which step, in which direction and against which operation. */
+/** The attempt of a step about to be dispatched: which step, in which direction and against which call. */
 export interface StepTarget {
   readonly step: CompiledStep<unknown>;
   readonly direction: StepDirection;
-  readonly operationId: string;
+  readonly callId: string;
   /** Input of a previous attempt in this direction, if any. */
   readonly entry: StepLogEntry | undefined;
   /** Builds the input of a first attempt. Retries reuse the stored one. */

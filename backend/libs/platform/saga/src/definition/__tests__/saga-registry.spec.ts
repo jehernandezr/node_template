@@ -1,5 +1,5 @@
-import { Compensation, defineOperation } from '@contracts/platform';
-import { OperationResolver } from '@platform/internal-api';
+import { Compensation, defineCall } from '@contracts/platform';
+import { CallResolver } from '@platform/internal-api';
 import { z } from 'zod';
 import { SagaError } from '../../errors/saga-error.js';
 import { SagaErrorCode } from '../../errors/saga-error-code.enum.js';
@@ -8,7 +8,7 @@ import type { SagaFlow } from '../saga-flow.js';
 import { SagaDefinitionIssueCode } from '../saga-definition-issue-code.enum.js';
 import { SagaRegistry } from '../saga-registry.js';
 
-const CREATE = defineOperation({
+const CREATE = defineCall({
   id: 'a.item.create.v1',
   input: z.object({ name: z.string() }),
   output: z.object({ id: z.string() }),
@@ -16,7 +16,7 @@ const CREATE = defineOperation({
   compensatedBy: 'a.item.remove.v1',
   description: 'Creates an a.',
 });
-const REMOVE = defineOperation({
+const REMOVE = defineCall({
   id: 'a.item.remove.v1',
   input: z.object({ id: z.string() }),
   output: z.object({ removed: z.boolean() }),
@@ -25,7 +25,7 @@ const REMOVE = defineOperation({
   compensationReason: 'Removing is not undone.',
   description: 'Removes an a.',
 });
-const SEND = defineOperation({
+const SEND = defineCall({
   id: 'post.item.send.v1',
   input: z.unknown(),
   output: z.unknown(),
@@ -34,7 +34,7 @@ const SEND = defineOperation({
   compensationReason: 'A sent post cannot be recalled.',
   description: 'Sends a post.',
 });
-const UNDOABLE = defineOperation({
+const UNDOABLE = defineCall({
   id: 'a.item.create-final.v1',
   input: z.unknown(),
   output: z.unknown(),
@@ -91,7 +91,7 @@ function errorOf(fn: () => unknown): SagaError | undefined {
   return undefined;
 }
 
-const resolver = new OperationResolver();
+const resolver = new CallResolver();
 
 function registry(): SagaRegistry {
   return new SagaRegistry({ resolver, maxStepDurationMs: 25_000 });

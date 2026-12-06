@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import type {
   TenantMoveAck,
-  TenantMoveOperations,
+  TenantMoveCalls,
   TenantMoveRef,
 } from '@contracts/platform';
 import { InternalClient } from '@platform/internal-api';
@@ -95,20 +95,15 @@ export class CleanUpTenantMovesUseCase {
     };
     const pending: string[] = [];
     for (const service of TenantMoveParticipants.ALL) {
-      const operation = service.tenantMoveCleanup;
+      const call = service.tenantMoveCleanup;
       const sliceEndsAt = Math.min(
         runEndsAt,
         this.nowMs() + CleanUpTenantMovesUseCase.SERVICE_SLICE_MS,
       );
-      const outcome = await this.untilFinished(
-        operation,
-        ref,
-        sliceEndsAt,
-        signal,
-      );
+      const outcome = await this.untilFinished(call, ref, sliceEndsAt, signal);
       if (outcome.kind !== CallOutcomeKind.Success) {
         pending.push(
-          `${operation.id}: ${CleanUpTenantMovesUseCase.describe(outcome)}`,
+          `${call.id}: ${CleanUpTenantMovesUseCase.describe(outcome)}`,
         );
       }
     }
@@ -120,17 +115,17 @@ export class CleanUpTenantMovesUseCase {
    * time left in its slice and the attempt cap has not been reached.
    */
   private async untilFinished(
-    operation: TenantMoveOperations['tenantMoveCleanup'],
+    call: TenantMoveCalls['tenantMoveCleanup'],
     ref: TenantMoveRef,
     sliceEndsAt: number,
     signal: AbortSignal,
   ): Promise<CallOutcome<TenantMoveAck>> {
-    const call = () =>
-      this.client.call(operation, ref, {
+    const send = () =>
+      this.client.call(call, ref, {
         idempotencyKey: this.ids.next().toString(),
         signal,
       });
-    let outcome = await call();
+    let outcome = await send();
     for (
       let attempt = 1;
       attempt < this.settings.values.TENANT_MOVE_CLEANUP_MAX_ATTEMPTS &&
@@ -143,7 +138,7 @@ export class CleanUpTenantMovesUseCase {
       if (signal.aborted) {
         break;
       }
-      outcome = await call();
+      outcome = await send();
     }
     return outcome;
   }

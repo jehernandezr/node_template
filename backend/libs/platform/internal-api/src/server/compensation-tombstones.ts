@@ -5,7 +5,7 @@ import { IdempotencyKeyPolicy } from '../contract/idempotency-key-policy.js';
 import { InternalApiReason } from '../contract/internal-api-reason.enum.js';
 import { InternalApiErrorCode } from '../errors/internal-api-error-code.enum.js';
 import type { CallMeta } from '../transport/call-meta.js';
-import type { ProcessedOperationStore } from './processed-operation-store.js';
+import type { ProcessedCallStore } from './processed-call-store.js';
 
 /**
  * Before running a saga compensation it lays a tombstone on the key of the step it undoes. If that step never arrived,
@@ -14,10 +14,10 @@ import type { ProcessedOperationStore } from './processed-operation-store.js';
  * the step already finished, the compensation runs as usual.
  */
 export class CompensationTombstones {
-  constructor(private readonly store: ProcessedOperationStore) {}
+  constructor(private readonly store: ProcessedCallStore) {}
 
   /**
-   * Lays the tombstone on the key of each `forwards` operation that the compensation of `meta` undoes. Returns the
+   * Lays the tombstone on the key of each `forwards` call that the compensation of `meta` undoes. Returns the
    * result to respond with if the compensation has to wait, or `undefined` if it can run.
    * @param forwards Forward keys the compensation undoes.
    * @param meta Call metadata.
@@ -33,10 +33,10 @@ export class CompensationTombstones {
     if (forwardKey === undefined) {
       return undefined;
     }
-    for (const operationId of forwards) {
+    for (const callId of forwards) {
       const key = IdempotencyKeyPolicy.storeKey({
         tenantId: meta.tenantId,
-        operationId,
+        callId,
         idempotencyKey: forwardKey,
       });
       if (!IdempotencyKeyPolicy.fitsStore(key)) {

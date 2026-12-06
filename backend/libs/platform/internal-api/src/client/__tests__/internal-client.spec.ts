@@ -1,17 +1,17 @@
-import { OperationResolver } from '../../contract/operation-resolver.js';
+import { CallResolver } from '../../contract/call-resolver.js';
 import { JsonSafetyChecker } from '../../contract/json-safety-checker.js';
-import { defineOperation } from '@contracts/platform';
+import { defineCall } from '@contracts/platform';
 import { FixedClock } from '@platform/kernel/test-utils';
 import { CallOutcome, CallOutcomeKind, Deadline } from '@platform/primitives';
 import { z } from 'zod';
 import { ContractRegistry } from '../../contract/contract-registry.js';
 import { InternalApiReason } from '../../contract/internal-api-reason.enum.js';
-import { OperationMetadata } from '../../contract/operation-metadata.js';
+import { CallMetadata } from '../../contract/call-metadata.js';
 import { InternalApiErrorCode } from '../../errors/internal-api-error-code.enum.js';
 import { InternalClientHarness } from './utils/internal-client-harness.js';
 
 const REGISTRY_COLLABORATORS = {
-  resolver: new OperationResolver(),
+  resolver: new CallResolver(),
   jsonSafety: new JsonSafetyChecker(),
 };
 
@@ -21,7 +21,7 @@ const transient = CallOutcome.transientFailure('busy');
 const uncertain = CallOutcome.uncertain('http-502');
 const options = { idempotencyKey: 'key-1' };
 
-const Create = defineOperation({
+const Create = defineCall({
   id: 'billing.invoices.create.v1',
   input: z.object({
     amount: z.number().positive(),
@@ -36,7 +36,7 @@ const Create = defineOperation({
   description: 'Creates an invoice.',
 });
 
-const Charge = defineOperation({
+const Charge = defineCall({
   id: 'billing.charges.create.v1',
   input: z.object({ amount: z.number() }),
   output: z.object({ id: z.string() }),
@@ -50,7 +50,7 @@ const Charge = defineOperation({
 const TENANT_A = '0193f1c2-0000-7000-8000-0000000000a1';
 const TENANT_B = '0193f1c2-0000-7000-8000-0000000000b2';
 
-const Assign = defineOperation({
+const Assign = defineCall({
   id: 'billing.seats.assign.v1',
   input: z.object({ tenantId: z.string(), seats: z.number() }),
   output: z.object({ id: z.string() }),
@@ -60,7 +60,7 @@ const Assign = defineOperation({
   description: 'Assigns seats to a tenant.',
 });
 
-const Unregistered = defineOperation({
+const Unregistered = defineCall({
   id: 'billing.refunds.create.v1',
   input: z.object({ id: z.string() }),
   output: z.object({ id: z.string() }),
@@ -95,7 +95,7 @@ describe('InternalClient', () => {
         harness.client.call(Create, { amount: -1 }, options),
       ).resolves.toMatchObject({
         kind: CallOutcomeKind.BusinessError,
-        code: OperationMetadata.INVALID_INPUT_CODE,
+        code: CallMetadata.INVALID_INPUT_CODE,
         details: { fieldErrors: expect.any(Array) },
       });
       expect(harness.transport.calls).toBe(0);
@@ -183,7 +183,7 @@ describe('InternalClient', () => {
   });
 
   describe('call with retries', () => {
-    it('retries a transient failure of an idempotent operation and returns the second attempt', async () => {
+    it('retries a transient failure of an idempotent call and returns the second attempt', async () => {
       const harness = new InternalClientHarness();
       harness.transport.thenReturn(transient).thenReturn(ok);
 
@@ -193,7 +193,7 @@ describe('InternalClient', () => {
       expect(harness.transport.calls).toBe(2);
     });
 
-    it('attempts a transient failure of a non-idempotent operation once', async () => {
+    it('attempts a transient failure of a non-idempotent call once', async () => {
       const harness = new InternalClientHarness();
       harness.transport.thenReturn(transient);
 
@@ -203,7 +203,7 @@ describe('InternalClient', () => {
       expect(harness.transport.calls).toBe(1);
     });
 
-    it('retries an uncertain outcome of an idempotent operation', async () => {
+    it('retries an uncertain outcome of an idempotent call', async () => {
       const harness = new InternalClientHarness();
       harness.transport.thenReturn(uncertain).thenReturn(ok);
 
@@ -213,7 +213,7 @@ describe('InternalClient', () => {
       expect(harness.transport.calls).toBe(2);
     });
 
-    it('does not retry an uncertain outcome of a non-idempotent operation', async () => {
+    it('does not retry an uncertain outcome of a non-idempotent call', async () => {
       const harness = new InternalClientHarness();
       harness.transport.thenReturn(uncertain);
 
@@ -307,7 +307,7 @@ describe('InternalClient', () => {
   });
 
   describe('catalogue', () => {
-    it('rejects an operation that is not in the catalogue', async () => {
+    it('rejects a call that is not in the catalogue', async () => {
       const registry = new ContractRegistry(REGISTRY_COLLABORATORS);
       registry.register(Create);
       const harness = new InternalClientHarness({ registry });
@@ -316,12 +316,12 @@ describe('InternalClient', () => {
         harness.client.call(Unregistered, { id: 'x' }, options),
       ).resolves.toMatchObject({
         kind: CallOutcomeKind.ProtocolViolation,
-        code: InternalApiErrorCode.UnknownOperation,
+        code: InternalApiErrorCode.UnknownCall,
       });
       expect(harness.transport.calls).toBe(0);
     });
 
-    it('calls a registered operation by id', async () => {
+    it('calls a registered call by id', async () => {
       const registry = new ContractRegistry(REGISTRY_COLLABORATORS);
       registry.register(Create);
       const harness = new InternalClientHarness({ registry });
@@ -333,21 +333,21 @@ describe('InternalClient', () => {
       expect(harness.transport.calls).toBe(1);
     });
 
-    it('answers unknown operation by id when there is no catalogue', async () => {
+    it('answers unknown call by id when there is no catalogue', async () => {
       const harness = new InternalClientHarness();
 
       await expect(
         harness.client.callById(Create.id, { amount: 2 }, options),
       ).resolves.toEqual(
         CallOutcome.protocolViolation(
-          InternalApiReason.UnknownOperation,
-          InternalApiErrorCode.UnknownOperation,
+          InternalApiReason.UnknownCall,
+          InternalApiErrorCode.UnknownCall,
         ),
       );
       expect(harness.transport.calls).toBe(0);
     });
 
-    it('answers unknown operation by id when the id is not in the catalogue', async () => {
+    it('answers unknown call by id when the id is not in the catalogue', async () => {
       const registry = new ContractRegistry(REGISTRY_COLLABORATORS);
       registry.register(Create);
       const harness = new InternalClientHarness({ registry });
@@ -356,8 +356,8 @@ describe('InternalClient', () => {
         harness.client.callById('billing.nope.v1', {}, options),
       ).resolves.toEqual(
         CallOutcome.protocolViolation(
-          InternalApiReason.UnknownOperation,
-          InternalApiErrorCode.UnknownOperation,
+          InternalApiReason.UnknownCall,
+          InternalApiErrorCode.UnknownCall,
         ),
       );
     });

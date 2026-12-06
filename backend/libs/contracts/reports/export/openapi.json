@@ -9,7 +9,7 @@
   "paths": {
     "/v1/reports": {
       "get": {
-        "operationId": "reports.catalog.list",
+        "callId": "reports.catalog.list",
         "description": "Lists the report types, with their formats and granularities.",
         "parameters": [],
         "responses": {
@@ -47,7 +47,7 @@
     },
     "/v1/reports/runs": {
       "post": {
-        "operationId": "reports.run.create",
+        "callId": "reports.run.create",
         "description": "Creates a report run. Responds 202 with its id.",
         "parameters": [],
         "responses": {
@@ -97,7 +97,7 @@
         "x-permissions": ["reports:write"]
       },
       "get": {
-        "operationId": "reports.run.list",
+        "callId": "reports.run.list",
         "description": "Lists the report runs, with filters and pagination.",
         "parameters": [
           {
@@ -161,7 +161,7 @@
     },
     "/v1/reports/runs/{runId}": {
       "get": {
-        "operationId": "reports.run.get",
+        "callId": "reports.run.get",
         "description": "Gets a report run and its result.",
         "parameters": [
           {
@@ -207,7 +207,7 @@
     },
     "/v1/reports/runs/{runId}/download": {
       "get": {
-        "operationId": "reports.run.download",
+        "callId": "reports.run.download",
         "description": "Downloads the result of a ready run in its format.",
         "parameters": [
           {

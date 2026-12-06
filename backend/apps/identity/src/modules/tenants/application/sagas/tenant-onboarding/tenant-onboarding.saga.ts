@@ -1,13 +1,13 @@
-import { OpenAccountOperation } from '@contracts/billing';
+import { OpenAccountCall } from '@contracts/billing';
 import {
-  ActivateTenantOperation,
-  CreateTenantOperation,
+  ActivateTenantCall,
+  CreateTenantCall,
   IdentitySaga,
   TenantKind,
 } from '@contracts/identity';
 import {
   NotificationType,
-  NotifyUserOperation,
+  NotifyUserCall,
   TemplateParameter,
 } from '@contracts/notifications';
 import type { TenantDirectoryEntry } from '@contracts/platform';
@@ -39,7 +39,7 @@ export class TenantOnboardingSaga extends SagaDefinition<TenantOnboardingState> 
 
   protected override define(flow: SagaFlow<TenantOnboardingState>): void {
     flow
-      .step(CreateTenantOperation)
+      .step(CreateTenantCall)
       .input((state) => ({
         tenantId: state.tenantId,
         slug: state.slug,
@@ -56,16 +56,16 @@ export class TenantOnboardingSaga extends SagaDefinition<TenantOnboardingState> 
         .compensationInput((state) => ({ tenantId: state.tenantId }));
     }
     flow
-      .step(OpenAccountOperation)
+      .step(OpenAccountCall)
       .input((state) => ({
         tenantId: state.tenantId,
         ownerUserId: state.owner.userId,
       }))
       .compensationInput((state) => ({ tenantId: state.tenantId }))
       .pivot()
-      .step(ActivateTenantOperation)
+      .step(ActivateTenantCall)
       .input((state) => ({ tenantId: state.tenantId }))
-      .step(NotifyUserOperation)
+      .step(NotifyUserCall)
       .input((state) => ({
         notificationId: state.welcomeId,
         user: state.owner,

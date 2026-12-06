@@ -11,9 +11,9 @@ import { InternalRequestSigner } from '../signing/internal-request-signer.js';
 import { CallErrorTranslator } from '../client/call-error-translator.js';
 import { ClientOutcomeChecker } from '../client/client-outcome-checker.js';
 import { InternalClient } from '../client/internal-client.js';
-import { OperationPolicyResolver } from '../client/operation-policy-resolver.js';
+import { CallPolicyResolver } from '../client/call-policy-resolver.js';
 import { ContractRegistry } from '../contract/contract-registry.js';
-import { OperationResolver } from '../contract/operation-resolver.js';
+import { CallResolver } from '../contract/call-resolver.js';
 import { PayloadLimit } from '../contract/payload-limit.js';
 import { InternalApiError } from '../errors/internal-api-error.js';
 import { InternalApiErrorCode } from '../errors/internal-api-error-code.enum.js';
@@ -34,7 +34,7 @@ import { InternalTransportKind } from './internal-transport-kind.enum.js';
 /** Client-side providers: the `InternalClient` and the transport the service chose. */
 export class InternalApiClientProviders {
   /**
-   * Provides the `InternalClient` over the chosen transport, with the resilience policy of each operation.
+   * Provides the `InternalClient` over the chosen transport, with the resilience policy of each call.
    * @param transport In-process or HTTP.
    * @returns The providers.
    */
@@ -50,9 +50,9 @@ export class InternalApiClientProviders {
   private static client(): Provider[] {
     return [
       {
-        provide: OperationPolicyResolver,
+        provide: CallPolicyResolver,
         useFactory: (resilience: ResilienceRegistry) =>
-          new OperationPolicyResolver(resilience),
+          new CallPolicyResolver(resilience),
         inject: [ResilienceRegistry],
       },
       {
@@ -72,8 +72,8 @@ export class InternalApiClientProviders {
         useFactory: (
           transport: Transport,
           resilience: ResilienceRegistry,
-          resolver: OperationResolver,
-          policies: OperationPolicyResolver,
+          resolver: CallResolver,
+          policies: CallPolicyResolver,
           translator: CallErrorTranslator,
           checker: ClientOutcomeChecker,
           restorer: TraceContextRestorer,
@@ -98,8 +98,8 @@ export class InternalApiClientProviders {
         inject: [
           Transport,
           ResilienceRegistry,
-          OperationResolver,
-          OperationPolicyResolver,
+          CallResolver,
+          CallPolicyResolver,
           CallErrorTranslator,
           ClientOutcomeChecker,
           TraceContextRestorer,
@@ -128,7 +128,7 @@ export class InternalApiClientProviders {
   }
 
   /**
-   * Own operations go through the process router and the rest over HTTP. Without the `http` options the
+   * Own calls go through the process router and the rest over HTTP. Without the `http` options the
    * transport cannot sign or reach anyone: startup fails.
    */
   private static http(): Provider[] {
@@ -168,7 +168,7 @@ export class InternalApiClientProviders {
           remote: HttpTransport,
         ) =>
           new LocalFirstTransport(
-            new Set(options.operations.map((operation) => operation.id)),
+            new Set(options.calls.map((call) => call.id)),
             local,
             remote,
           ),

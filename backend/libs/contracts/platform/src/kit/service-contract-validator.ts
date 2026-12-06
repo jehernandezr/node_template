@@ -14,13 +14,13 @@ enum PlacementKind {
 /**
  * Checks the local consistency of a contract: names, identifiers that are unique
  * and belong to the service itself, a complete catalog for each error enum, the
- * reverse of each operation and the placement of each event and command on a
+ * reverse of each call and the placement of each event and command on a
  * topic or queue of the service. Throws `ContractDefinitionError` at the first
  * violation.
  */
 export class ServiceContractValidator {
   /**
-   * Checks the contract's routes, operations and error codes before it is used.
+   * Checks the contract's routes, calls and error codes before it is used.
    * @param contract Service contract.
    */
   validate(contract: ServiceContract): void {
@@ -52,7 +52,7 @@ export class ServiceContractValidator {
       ['constant', contract.constants, TYPE_NAME],
       ['schema', contract.schemas, TYPE_NAME],
       ['route', contract.routes, MEMBER_NAME],
-      ['operation', contract.operations, MEMBER_NAME],
+      ['call', contract.calls, MEMBER_NAME],
       ['event', contract.events, MEMBER_NAME],
       ['command', contract.commands, MEMBER_NAME],
       ['topic', contract.topics, MEMBER_NAME],
@@ -71,7 +71,7 @@ export class ServiceContractValidator {
     const { service } = contract;
     const routes = Object.values(contract.routes);
     const routeIds = routes.map((r) => r.id);
-    const operationIds = Object.values(contract.operations).map((o) => o.id);
+    const callIds = Object.values(contract.calls).map((o) => o.id);
     const eventTypes = Object.values(contract.events).map((e) => e.type);
     const commandTypes = Object.values(contract.commands).map((c) => c.type);
     this.checkUnique(service, 'route id', routeIds);
@@ -80,12 +80,12 @@ export class ServiceContractValidator {
       'method and path',
       routes.map((r) => `${r.method} ${r.path}`),
     );
-    this.checkUnique(service, 'operation id', operationIds);
+    this.checkUnique(service, 'call id', callIds);
     this.checkUnique(service, 'message type', [...eventTypes, ...commandTypes]);
 
     const idPrefix = `${service}.`;
     this.checkPrefix(service, 'route', routeIds, idPrefix);
-    this.checkPrefix(service, 'operation', operationIds, idPrefix);
+    this.checkPrefix(service, 'call', callIds, idPrefix);
     this.checkPrefix(service, 'event', eventTypes, idPrefix);
     this.checkPrefix(service, 'command', commandTypes, idPrefix);
     this.checkPrefix(
@@ -179,13 +179,13 @@ export class ServiceContractValidator {
   }
 
   /**
-   * Checks the reverse of each operation: `compensatedBy` is `Compensation.None`
-   * or the id of another operation of the same contract that modifies data and is
+   * Checks the reverse of each call: `compensatedBy` is `Compensation.None`
+   * or the id of another call of the same contract that modifies data and is
    * idempotent, because a saga may repeat it.
    */
   private checkCompensations(contract: ServiceContract): void {
     const byId = new Map(
-      Object.values(contract.operations).map((op) => [op.id, op]),
+      Object.values(contract.calls).map((op) => [op.id, op]),
     );
     for (const op of byId.values()) {
       const target = op.compensatedBy;
@@ -194,7 +194,7 @@ export class ServiceContractValidator {
       if (!reverse) {
         this.fail(
           contract.service,
-          `operation ${op.id} is compensated by ${target}, which is not in the contract`,
+          `call ${op.id} is compensated by ${target}, which is not in the contract`,
         );
       }
       if (!reverse.mutating) {

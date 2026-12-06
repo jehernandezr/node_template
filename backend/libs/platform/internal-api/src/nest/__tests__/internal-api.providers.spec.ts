@@ -7,7 +7,7 @@ import { InternalClient } from '../../client/internal-client.js';
 import { ContractRegistry } from '../../contract/contract-registry.js';
 import { InternalApiErrorCode } from '../../errors/internal-api-error-code.enum.js';
 import {
-  InMemoryProcessedOperationStore,
+  InMemoryProcessedCallStore,
   RecordingRequestSigner,
 } from '../../__tests__/utils/index.js';
 import { InternalCallAuthenticator } from '../../auth/internal-call-authenticator.js';
@@ -30,8 +30,8 @@ describe('InternalApiModule wiring', () => {
         InternalApiPlatformTestingModule,
         InternalApiModule.forRoot({
           transport: InternalTransportKind.InProcess,
-          processedStore: InMemoryProcessedOperationStore,
-          operations: [],
+          processedStore: InMemoryProcessedCallStore,
+          calls: [],
         }),
       ],
     }).compile();
@@ -42,14 +42,14 @@ describe('InternalApiModule wiring', () => {
     expect(ref.get(ContractRegistry)).not.toBe(ref.get(PublishedContracts));
   });
 
-  it('uses the HTTP transport for other services and the local router for its own operations when the service asks for it', async () => {
+  it('uses the HTTP transport for other services and the local router for its own calls when the service asks for it', async () => {
     const ref = await Test.createTestingModule({
       imports: [
         InternalApiPlatformTestingModule,
         InternalApiModule.forRoot({
           transport: InternalTransportKind.Http,
-          processedStore: InMemoryProcessedOperationStore,
-          operations: [],
+          processedStore: InMemoryProcessedCallStore,
+          calls: [],
           http: HTTP_OPTIONS,
         }),
       ],
@@ -61,8 +61,8 @@ describe('InternalApiModule wiring', () => {
   it('refuses to compose the module without a transport or a store', () => {
     expect(() =>
       InternalApiModule.forRoot({
-        operations: [],
-        processedStore: InMemoryProcessedOperationStore,
+        calls: [],
+        processedStore: InMemoryProcessedCallStore,
       }),
     ).toThrow(
       expect.objectContaining({
@@ -78,8 +78,8 @@ describe('InternalApiModule wiring', () => {
           InternalApiPlatformTestingModule,
           InternalApiModule.forRoot({
             transport: InternalTransportKind.Http,
-            processedStore: InMemoryProcessedOperationStore,
-            operations: [],
+            processedStore: InMemoryProcessedCallStore,
+            calls: [],
           }),
         ],
       }).compile(),
@@ -98,8 +98,8 @@ describe('InternalApiModule wiring', () => {
         InternalApiPlatformTestingModule,
         InternalApiModule.forRoot({
           transport: InternalTransportKind.Http,
-          processedStore: InMemoryProcessedOperationStore,
-          operations: [],
+          processedStore: InMemoryProcessedCallStore,
+          calls: [],
           http: {
             baseUrls: HTTP_OPTIONS.baseUrls,
             authenticator,
@@ -121,8 +121,8 @@ describe('InternalApiModule wiring', () => {
           InternalApiPlatformTestingModule,
           InternalApiModule.forRoot({
             transport: InternalTransportKind.Http,
-            processedStore: InMemoryProcessedOperationStore,
-            operations: [],
+            processedStore: InMemoryProcessedCallStore,
+            calls: [],
             http: {
               baseUrls: HTTP_OPTIONS.baseUrls,
               signer: new RecordingRequestSigner(),

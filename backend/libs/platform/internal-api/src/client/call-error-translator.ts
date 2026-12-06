@@ -20,7 +20,7 @@ export class CallErrorTranslator {
    * - `ResilienceTimeoutError` with `Total` scope: `uncertain` `timeout` if `started`; otherwise, `transient-failure` `deadline-exceeded`.
    * - Anything else: `outcomes.fromError(error)`.
    * @param error Failure of the attempt.
-   * @param context Operation, signal and deadline.
+   * @param context Call, signal and deadline.
    * @returns The outcome.
    */
   translate(error: unknown, context: CallErrorContext): Outcome<unknown> {

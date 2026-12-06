@@ -1,5 +1,5 @@
 import { KernelModule } from '@platform/kernel/nest';
-import { Compensation, defineOperation } from '@contracts/platform';
+import { Compensation, defineCall } from '@contracts/platform';
 import { Global, Injectable, Module, type DynamicModule } from '@nestjs/common';
 import { Test, type TestingModule } from '@nestjs/testing';
 import { RandomSource, SystemRandomSource } from '@platform/kernel';
@@ -97,7 +97,7 @@ class BrokenSaga extends SagaDefinition<unknown> {
   protected override define(flow: SagaFlow<unknown>): void {
     flow
       .step(
-        defineOperation({
+        defineCall({
           id: 'y.create.v1',
           input: z.unknown(),
           output: z.unknown(),
@@ -108,7 +108,7 @@ class BrokenSaga extends SagaDefinition<unknown> {
         }),
       )
       .step(
-        defineOperation({
+        defineCall({
           id: 'z.create.v1',
           input: z.unknown(),
           output: z.unknown(),

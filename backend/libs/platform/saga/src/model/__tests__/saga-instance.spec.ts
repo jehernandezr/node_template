@@ -1,4 +1,4 @@
-import { OperationResolver } from '@platform/internal-api';
+import { CallResolver } from '@platform/internal-api';
 import { SagaErrorCode } from '../../errors/saga-error-code.enum.js';
 import { SagaError } from '../../errors/saga-error.js';
 import {
@@ -15,7 +15,7 @@ import type { SuspendPolicy } from '../suspend-policy.js';
 
 const NOW = SagaInstanceBuilder.NOW;
 const at = (offsetMs: number): Date => new Date(NOW.getTime() + offsetMs);
-const resolver = new OperationResolver();
+const resolver = new CallResolver();
 const SAGA_ID = SagaInstanceBuilder.DEFAULT_ID;
 
 const POLICY: SuspendPolicy = {

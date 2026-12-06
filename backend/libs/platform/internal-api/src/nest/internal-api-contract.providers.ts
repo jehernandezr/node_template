@@ -3,14 +3,14 @@ import { CallOutcomeFactory, FailureClassifier } from '@platform/primitives';
 import { ContractRegistry } from '../contract/contract-registry.js';
 import type { ContractRegistryOptions } from '../contract/contract-registry-options.js';
 import { JsonSafetyChecker } from '../contract/json-safety-checker.js';
-import { OperationResolver } from '../contract/operation-resolver.js';
+import { CallResolver } from '../contract/call-resolver.js';
 import { PayloadLimit } from '../contract/payload-limit.js';
 import type { InternalApiModuleOptions } from './internal-api-module-options.js';
 import { INTERNAL_API_OPTIONS } from './internal-api.module-definition.js';
 import { PublishedContracts } from './published-contracts.js';
 
 /**
- * Providers of the operation catalogs and of the pieces shared by client and server. The `CallOutcomeFactory`
+ * Providers of the call catalogs and of the pieces shared by client and server. The `CallOutcomeFactory`
  * uses the service's required `FailureClassifier`, with the rules of its adapters: without them a transient
  * database error would be permanent and the server would respond `protocol-violation`.
  */
@@ -21,7 +21,7 @@ export class InternalApiContractProviders {
    */
   static build(): Provider[] {
     return [
-      { provide: OperationResolver, useFactory: () => new OperationResolver() },
+      { provide: CallResolver, useFactory: () => new CallResolver() },
       { provide: JsonSafetyChecker, useFactory: () => new JsonSafetyChecker() },
       {
         provide: CallOutcomeFactory,
@@ -39,7 +39,7 @@ export class InternalApiContractProviders {
         provide: ContractRegistry,
         useFactory: (
           options: InternalApiModuleOptions,
-          resolver: OperationResolver,
+          resolver: CallResolver,
           jsonSafety: JsonSafetyChecker,
         ) =>
           InternalApiContractProviders.registryOf(
@@ -47,15 +47,15 @@ export class InternalApiContractProviders {
               { resolver, jsonSafety },
               InternalApiContractProviders.registryOptions(options),
             ),
-            [...options.operations, ...(options.remoteOperations ?? [])],
+            [...options.calls, ...(options.remoteCalls ?? [])],
           ),
-        inject: [INTERNAL_API_OPTIONS, OperationResolver, JsonSafetyChecker],
+        inject: [INTERNAL_API_OPTIONS, CallResolver, JsonSafetyChecker],
       },
       {
         provide: PublishedContracts,
         useFactory: (
           options: InternalApiModuleOptions,
-          resolver: OperationResolver,
+          resolver: CallResolver,
           jsonSafety: JsonSafetyChecker,
         ) =>
           InternalApiContractProviders.registryOf(
@@ -63,9 +63,9 @@ export class InternalApiContractProviders {
               { resolver, jsonSafety },
               InternalApiContractProviders.registryOptions(options),
             ),
-            options.operations,
+            options.calls,
           ),
-        inject: [INTERNAL_API_OPTIONS, OperationResolver, JsonSafetyChecker],
+        inject: [INTERNAL_API_OPTIONS, CallResolver, JsonSafetyChecker],
       },
     ];
   }
@@ -81,9 +81,9 @@ export class InternalApiContractProviders {
   /** An invalid registry makes the service startup fail. */
   private static registryOf<R extends ContractRegistry>(
     registry: R,
-    operations: InternalApiModuleOptions['operations'],
+    calls: InternalApiModuleOptions['calls'],
   ): R {
-    registry.register(...operations);
+    registry.register(...calls);
     registry.assertValid();
     return registry;
   }

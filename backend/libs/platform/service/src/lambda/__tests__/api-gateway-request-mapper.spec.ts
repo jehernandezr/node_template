@@ -32,7 +32,7 @@ describe('ApiGatewayRequestMapper', () => {
     'drops the Lattice identity header of %s, in any case',
     (_entry, aRequest) => {
       const { init } = mapper.toRequest(
-        aRequest('POST', '/internal/operations/tasks.tasks.get.v1')
+        aRequest('POST', '/internal/calls/tasks.tasks.get.v1')
           .withHeaders({
             'x-amzn-lattice-identity': 'Principal=forged',
             'X-Amzn-Lattice-Identity': 'Principal=forged',

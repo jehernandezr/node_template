@@ -1,6 +1,6 @@
 # Internal routing (ADR 0040): one VPC Lattice service network per environment, associated with the VPC, and one
 # Lattice service per service of the environment. Each service stack adds the listener rule for
-# /internal/operations/*, its target group and the auth policy that names its callers. Lattice verifies the SigV4
+# /internal/calls/*, its target group and the auth policy that names its callers. Lattice verifies the SigV4
 # signature of every call with IAM: the network policy admits only principals of this account, and each service
 # policy only the roles of its callers.
 

@@ -15,7 +15,7 @@ export const ReportsDefaults = {
   runDeadlineMinutes: 60,
   /** Task changes per page when backfilling a tenant's projections. */
   backfillPageSize: Pagination.maxLimit,
-  /** Pages one run backfills per tenant: each call fits in the budget of an internal operation. */
+  /** Pages one run backfills per tenant: each call fits in the budget of an internal call. */
   backfillPagesPerRun: 10,
   /**
    * Who remains as requester of a deleted user's runs: a valid UUIDv7 that the

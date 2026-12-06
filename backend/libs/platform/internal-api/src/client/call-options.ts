@@ -12,9 +12,9 @@ export interface CallOptions {
   readonly actorId?: string;
   /**
    * Budget for the whole call, retries included. Each attempt receives
-   * the operation time trimmed to what remains, and the remaining time
+   * the call time trimmed to what remains, and the remaining time
    * travels to the server as `CallMeta.deadline`. By default, all attempts
-   * plus the longest waits (`OperationMetadata.callBudgetMs`).
+   * plus the longest waits (`CallMetadata.callBudgetMs`).
    */
   readonly deadline?: Deadline;
   /**

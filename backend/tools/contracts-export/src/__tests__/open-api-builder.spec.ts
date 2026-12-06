@@ -64,9 +64,9 @@ describe('OpenApiBuilder', () => {
     expect(document.info.title).toBe('tasks');
   });
 
-  it('turns query parameters, permissions and the success response of a route into its operation', () => {
+  it('turns query parameters, permissions and the success response of a route into its call', () => {
     expect(document.paths['/v1/tasks']?.['get']).toMatchObject({
-      operationId: 'tasks.task.list',
+      callId: 'tasks.task.list',
       parameters: [
         {
           name: 'status',
@@ -94,9 +94,9 @@ describe('OpenApiBuilder', () => {
   });
 
   it('gives a public route with a body and no response its path parameter, its body and no security', () => {
-    const operation = document.paths['/v1/tasks/{taskId}']?.['delete'];
+    const call = document.paths['/v1/tasks/{taskId}']?.['delete'];
 
-    expect(operation).toMatchObject({
+    expect(call).toMatchObject({
       parameters: [{ name: 'taskId', in: 'path', required: true }],
       requestBody: {
         content: {
@@ -107,7 +107,7 @@ describe('OpenApiBuilder', () => {
       },
       responses: { '204': { description: 'No content.' } },
     });
-    expect(operation).not.toHaveProperty('security');
+    expect(call).not.toHaveProperty('security');
   });
 
   it('points the references to its own components and to the OpenAPI of the other contracts', () => {

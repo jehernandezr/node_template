@@ -5,7 +5,7 @@ import type { TemplateRenderer } from './template-renderer.js';
 import type { TemplateFile, TemplateSource } from './template-source.js';
 
 /**
- * Creates a service with the same structure as the others: the app, its contract with the move operations and the `dev`
+ * Creates a service with the same structure as the others: the app, its contract with the move calls and the `dev`
  * tfvars of its `service-base` and `service` stacks. Returns the lines that must be added by hand to the shared files.
  */
 export class ServiceGenerator {
@@ -60,8 +60,8 @@ export class ServiceGenerator {
       `backend/infra/terraform/environments/dev/platform/terraform.tfvars: "${kebab}" in services, for its VPC Lattice service`,
       `backend/.env.example: DB_CATALOG_NAME=${serviceName}_catalog to run ${kebab} locally`,
       `backend/tools/contracts-export/project.json (implicitDependencies): "contracts-${kebab}", then nx run contracts-export:export`,
-      `backend/apps/identity/src/modules/tenant-moves/application/tenant-move-participants.ts: ${forms.pascal}TenantMoveOperations in ALL, so the MoveTenant saga moves its data`,
-      `backend/apps/identity/src/modules/tenants/application/tenant-directory-followers.ts: ${forms.pascal}TenantDirectoryOperations in ALL, so registering a tenant also places it in ${kebab}`,
+      `backend/apps/identity/src/modules/tenant-moves/application/tenant-move-participants.ts: ${forms.pascal}TenantMoveCalls in ALL, so the MoveTenant saga moves its data`,
+      `backend/apps/identity/src/modules/tenants/application/tenant-directory-followers.ts: ${forms.pascal}TenantDirectoryCalls in ALL, so registering a tenant also places it in ${kebab}`,
     ];
   }
 }

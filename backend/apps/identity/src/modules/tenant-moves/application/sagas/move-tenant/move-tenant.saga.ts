@@ -1,4 +1,4 @@
-import { FinishTenantMoveOperation, IdentitySaga } from '@contracts/identity';
+import { FinishTenantMoveCall, IdentitySaga } from '@contracts/identity';
 import type { TenantMoveRef } from '@contracts/platform';
 import { SagaDefinition, type SagaFlow } from '@platform/saga';
 import { TenantMoveErrorCode } from '@platform/tenant-move';
@@ -40,7 +40,7 @@ export class MoveTenantSaga extends SagaDefinition<MoveTenantState> {
     for (const service of participants) {
       flow.step(service.tenantMoveSwitch).input(MoveTenantSaga.ref);
     }
-    flow.step(FinishTenantMoveOperation).input(MoveTenantSaga.ref);
+    flow.step(FinishTenantMoveCall).input(MoveTenantSaga.ref);
   }
 
   private static ref(state: MoveTenantState): TenantMoveRef {

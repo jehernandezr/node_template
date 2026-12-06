@@ -16,7 +16,7 @@ interface ExportedContract {
   readonly service: string;
   readonly events?: readonly { readonly type: string }[];
   readonly commands?: readonly { readonly type: string }[];
-  readonly operations?: readonly { readonly id: string }[];
+  readonly calls?: readonly { readonly id: string }[];
 }
 
 interface ExportedTopology {
@@ -100,7 +100,7 @@ export class ContractSnapshotLoader {
       service: contract.service,
       events: (contract.events ?? []).map((event) => event.type),
       commands: (contract.commands ?? []).map((command) => command.type),
-      operations: (contract.operations ?? []).map((operation) => operation.id),
+      calls: (contract.calls ?? []).map((call) => call.id),
     };
   }
 }

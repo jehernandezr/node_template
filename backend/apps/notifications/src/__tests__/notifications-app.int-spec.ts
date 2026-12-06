@@ -1,13 +1,13 @@
 import {
   EmailTemplate,
-  EraseNotificationsUserDataOperation,
+  EraseNotificationsUserDataCall,
   NotificationChannel,
   NotificationFrameType,
   NotificationsErrorCode,
-  NotificationsTenantDirectoryOperations,
+  NotificationsTenantDirectoryCalls,
   NotificationType,
-  NotifyUserOperation,
-  SendEmailOperation,
+  NotifyUserCall,
+  SendEmailCall,
   TemplateParameter,
 } from '@contracts/notifications';
 import { IdentityEvent, RevocationScope } from '@contracts/identity';
@@ -68,7 +68,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
       reference: string,
     ) => {
       notificationSeq += 1;
-      return app.internal().invoke(NotifyUserOperation, {
+      return app.internal().invoke(NotifyUserCall, {
         notificationId: `0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9d${String(notificationSeq).padStart(2, '0')}`,
         user: { userId: member.userId, homeTenantId: member.tenantId },
         tenantId: member.tenantId,
@@ -219,8 +219,8 @@ new ContainerRuntime(process.env).describeIfAvailable(
         parameters: [{ name: TemplateParameter.Code, value: '482913' }],
       };
 
-      const first = await app.internal().invoke(SendEmailOperation, input);
-      const again = await app.internal().invoke(SendEmailOperation, input);
+      const first = await app.internal().invoke(SendEmailCall, input);
+      const again = await app.internal().invoke(SendEmailCall, input);
       await app.mailpit.waitForMailTo('codigo@example.com', 10_000);
 
       expect([first, again]).toEqual([
@@ -252,11 +252,11 @@ new ContainerRuntime(process.env).describeIfAvailable(
       };
 
       await Promise.allSettled([
-        app.internal().invoke(SendEmailOperation, input),
-        app.internal().invoke(SendEmailOperation, input),
+        app.internal().invoke(SendEmailCall, input),
+        app.internal().invoke(SendEmailCall, input),
       ]);
       await app.mailpit.waitForMailTo('double@example.com', 10_000);
-      const retried = await app.internal().invoke(SendEmailOperation, input);
+      const retried = await app.internal().invoke(SendEmailCall, input);
 
       expect(retried).toEqual({
         kind: CallOutcomeKind.Success,
@@ -281,8 +281,8 @@ new ContainerRuntime(process.env).describeIfAvailable(
       };
 
       const outcomes = await Promise.all([
-        app.internal().invoke(NotifyUserOperation, input),
-        app.internal().invoke(NotifyUserOperation, input),
+        app.internal().invoke(NotifyUserCall, input),
+        app.internal().invoke(NotifyUserCall, input),
       ]);
       await app.mailpit.waitForMailTo(BEA.email, 10_000);
 
@@ -385,12 +385,12 @@ new ContainerRuntime(process.env).describeIfAvailable(
 
       const first = await app
         .internal()
-        .invoke(EraseNotificationsUserDataOperation, {
+        .invoke(EraseNotificationsUserDataCall, {
           user: { userId: ANA.userId, homeTenantId: ANA.tenantId },
         });
       const again = await app
         .internal()
-        .invoke(EraseNotificationsUserDataOperation, {
+        .invoke(EraseNotificationsUserDataCall, {
           user: { userId: ANA.userId, homeTenantId: ANA.tenantId },
         });
 
@@ -559,7 +559,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
 
     it('places a tenant onboarded by identity in the shard of its group once and takes it out when the onboarding is undone', async () => {
       const rehearsal = new TenantDirectoryRehearsal(
-        NotificationsTenantDirectoryOperations,
+        NotificationsTenantDirectoryCalls,
         app.internal(),
         app.servers,
       );

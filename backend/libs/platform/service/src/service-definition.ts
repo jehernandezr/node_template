@@ -22,7 +22,7 @@ export interface ServiceDefinition<
   /** Root module with the business modules. It does not register platform modules. */
   readonly rootModule: ServiceModuleClass;
   readonly contract: ServiceContract;
-  /** Contracts of other services this one talks to (commands it sends, events it consumes, operations it calls). */
+  /** Contracts of other services this one talks to (commands it sends, events it consumes, calls it calls). */
   readonly peerContracts?: readonly ServiceContract[];
   readonly migrations: ServiceMigrations;
   /** Without a value: in-process internal API. */

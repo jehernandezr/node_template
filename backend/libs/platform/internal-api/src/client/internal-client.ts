@@ -1,16 +1,13 @@
-import type { OperationDefinition } from '@contracts/platform';
+import type { CallDefinition } from '@contracts/platform';
 import { validateContract } from '@contracts/platform';
 import { CallOutcome, Deadline } from '@platform/primitives';
 import type { ContractRegistry } from '../contract/contract-registry.js';
 import { IdempotencyKeyPolicy } from '../contract/idempotency-key-policy.js';
 import { InputViolation } from '../contract/input-violation.js';
 import { InternalApiReason } from '../contract/internal-api-reason.enum.js';
-import { OperationTenant } from '../contract/operation-tenant.js';
-import type {
-  CallInputOf,
-  OperationOutputOf,
-} from '../contract/operation-io.type.js';
-import type { OperationDescriptor } from '../contract/operation-descriptor.js';
+import { CallTenant } from '../contract/call-tenant.js';
+import type { CallInputOf, CallOutputOf } from '../contract/call-io.type.js';
+import type { CallDescriptor } from '../contract/call-descriptor.js';
 import { InternalApiError } from '../errors/internal-api-error.js';
 import { InternalApiErrorCode } from '../errors/internal-api-error-code.enum.js';
 import { CallAttempt } from './call-attempt.js';
@@ -18,7 +15,7 @@ import type { CallOptions } from './call-options.js';
 import type { InternalClientCollaborators } from './internal-client-collaborators.js';
 
 /**
- * Typed client for internal operations. It validates before sending and leaves
+ * Typed client for internal calls. It validates before sending and leaves
  * retries, timeouts and the breaker to the `ResilienceRegistry`. It never throws
  * for contract problems: every result is a `CallOutcome`.
  * - Invalid input: business error `PLATFORM.VALIDATION.INVALID_INPUT` with
@@ -28,68 +25,68 @@ import type { InternalClientCollaborators } from './internal-client-collaborator
  * - Declared business error: `business-error`, never retried.
  * - Transport exceptions: classified with `FailureClassifier`.
  * - Expired or cancelled attempt: `uncertain`.
- * An idempotent operation retries `transient-failure` and `uncertain` within
+ * An idempotent call retries `transient-failure` and `uncertain` within
  * the deadline; the server deduplicates by idempotency key.
  */
 export class InternalClient {
   constructor(private readonly collaborators: InternalClientCollaborators) {}
 
-  /** Catalog of the operations this client can call, if it was given one. */
+  /** Catalog of the calls this client can call, if it was given one. */
   get contracts(): ContractRegistry | undefined {
     return this.collaborators.registry;
   }
 
   /**
-   * Calls an operation declared with `defineOperation`. An operation that
-   * does not resolve (`InvalidOperation`) or is not in the catalog
-   * (`UnknownOperation`) does not throw: the `InternalApiError` goes through
+   * Calls a call declared with `defineCall`. A call that
+   * does not resolve (`InvalidCall`) or is not in the catalog
+   * (`UnknownCall`) does not throw: the `InternalApiError` goes through
    * `translator.translate(error, { started: false })`, which converts it into
    * `protocol-violation` with its code.
-   * The translator converts the contract error into its result; its output does not have the operation type.
-   * The output already went through `descriptor.output`, so its shape matches the operation's.
-   * @param operation Operation contract.
-   * @param input Operation input.
+   * The translator converts the contract error into its result; its output does not have the call type.
+   * The output already went through `descriptor.output`, so its shape matches the call's.
+   * @param call Call contract.
+   * @param input Call input.
    * @param options Idempotency key, tenant and deadline.
    * @returns The outcome.
    */
-  async call<S extends OperationDefinition>(
-    operation: S,
+  async call<S extends CallDefinition>(
+    call: S,
     input: CallInputOf<S>,
     options: CallOptions,
-  ): Promise<CallOutcome<OperationOutputOf<S>>> {
-    let descriptor: OperationDescriptor;
+  ): Promise<CallOutcome<CallOutputOf<S>>> {
+    let descriptor: CallDescriptor;
     try {
-      descriptor = this.descriptorFor(operation);
+      descriptor = this.descriptorFor(call);
     } catch (error) {
       return this.collaborators.translator.translate(error, {
         started: false,
-      }) as CallOutcome<OperationOutputOf<S>>;
+      }) as CallOutcome<CallOutputOf<S>>;
     }
     return (await this.callDescriptor(
       descriptor,
       input,
       options,
-    )) as CallOutcome<OperationOutputOf<S>>;
+    )) as CallOutcome<CallOutputOf<S>>;
   }
 
   /**
-   * Calls a registered operation by its id. Used by generic callers such as the saga engine.
-   * @param operationId Operation id.
-   * @param input Operation input.
+   * Calls a registered call by its id. Used by generic callers such as the saga engine.
+   * @param callId Call id.
+   * @param input Call input.
    * @param options Idempotency key, tenant and deadline.
    * @returns The outcome.
    */
   callById(
-    operationId: string,
+    callId: string,
     input: unknown,
     options: CallOptions,
   ): Promise<CallOutcome<unknown>> {
-    const registered = this.collaborators.registry?.get(operationId);
+    const registered = this.collaborators.registry?.get(callId);
     if (registered === undefined) {
       return Promise.resolve(
         CallOutcome.protocolViolation(
-          InternalApiReason.UnknownOperation,
-          InternalApiErrorCode.UnknownOperation,
+          InternalApiReason.UnknownCall,
+          InternalApiErrorCode.UnknownCall,
         ),
       );
     }
@@ -104,13 +101,13 @@ export class InternalClient {
   private stamped(input: unknown, options: CallOptions): CallOptions {
     const tenantId =
       options.tenantId ??
-      OperationTenant.of(input) ??
+      CallTenant.of(input) ??
       this.collaborators.context.current()?.tenantId;
     return tenantId === undefined ? options : { ...options, tenantId };
   }
 
-  private descriptorFor(operation: OperationDefinition): OperationDescriptor {
-    const descriptor = this.collaborators.resolver.resolve(operation);
+  private descriptorFor(call: CallDefinition): CallDescriptor {
+    const descriptor = this.collaborators.resolver.resolve(call);
     const registry = this.collaborators.registry;
     if (registry === undefined) {
       return descriptor;
@@ -118,18 +115,18 @@ export class InternalClient {
     const registered = registry.get(descriptor.id);
     if (registered === undefined) {
       throw new InternalApiError(
-        InternalApiErrorCode.UnknownOperation,
-        `Operation "${descriptor.id}" is not in the client catalogue`,
+        InternalApiErrorCode.UnknownCall,
+        `Call "${descriptor.id}" is not in the client catalogue`,
       );
     }
     return registered.descriptor;
   }
 
   /**
-   * The breaker is per service that owns the operation; the registry decides the retry with `idempotent`.
+   * The breaker is per service that owns the call; the registry decides the retry with `idempotent`.
    */
   private async callDescriptor(
-    descriptor: OperationDescriptor,
+    descriptor: CallDescriptor,
     input: unknown,
     requested: CallOptions,
   ): Promise<CallOutcome<unknown>> {

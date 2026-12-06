@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import {
-  NotifyUserOperation,
+  NotifyUserCall,
   type NotifyUserInput,
   type NotifyUserResult,
 } from '@contracts/notifications';
@@ -15,11 +15,11 @@ export class DispatchInternalHandler {
   constructor(private readonly dispatch: DispatchFacade) {}
 
   /**
-   * Internal operation that notifies a user through the channels its preferences allow.
+   * Internal call that notifies a user through the channels its preferences allow.
    * @param input User, type, parameters and idempotency id.
    * @returns The channels used.
    */
-  @InternalHandler(NotifyUserOperation)
+  @InternalHandler(NotifyUserCall)
   async notify(
     input: NotifyUserInput,
   ): Promise<HandlerResult<NotifyUserResult>> {

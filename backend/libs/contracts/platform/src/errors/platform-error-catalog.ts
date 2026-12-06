@@ -111,7 +111,7 @@ export const platformErrorCatalog = defineErrorCatalog(C, {
   [C.AccessFeatureNotIncluded]: pub(
     403,
     false,
-    'The tenant plan does not include the feature the operation requires.',
+    'The tenant plan does not include the feature the call requires.',
   ),
   [C.AccessFlagDisabled]: pub(
     404,
@@ -177,17 +177,13 @@ export const platformErrorCatalog = defineErrorCatalog(C, {
   [C.ResilienceCircuitOpen]: pub(
     503,
     true,
-    'A service the operation depends on is not available right now.',
+    'A service the call depends on is not available right now.',
   ),
-  [C.ResilienceTimeout]: pub(
-    504,
-    true,
-    'The operation took longer than allowed.',
-  ),
+  [C.ResilienceTimeout]: pub(504, true, 'The call took longer than allowed.'),
   [C.ResilienceBulkheadFull]: pub(
     503,
     true,
-    'There are too many operations in progress. Try again in a few moments.',
+    'There are too many calls in progress. Try again in a few moments.',
   ),
   [C.ResilienceOverloaded]: pub(
     503,

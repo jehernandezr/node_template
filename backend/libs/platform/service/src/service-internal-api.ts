@@ -6,7 +6,7 @@ import type {
   InternalRequestSigner,
 } from '@platform/internal-api';
 
-/** How an internal call reaches the owner of the operation. */
+/** How an internal call reaches the owner of the call. */
 export enum ServiceInternalTransport {
   /** Straight to the router of the same process: local mode and test mode. */
   InProcess = 'in-process',

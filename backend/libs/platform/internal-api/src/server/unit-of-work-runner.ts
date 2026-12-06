@@ -7,11 +7,11 @@ import {
 } from '@platform/primitives';
 import { InternalApiReason } from '../contract/internal-api-reason.enum.js';
 import type { CallMeta } from '../transport/call-meta.js';
-import type { ClaimedOperation } from './claimed-operation.js';
+import type { ClaimedCall } from './claimed-call.js';
 import { HandlerOutcomeChecker } from './handler-outcome-checker.js';
 import type { HandlerResult } from './handler-result.js';
 import type { IdempotencyGate } from './idempotency-gate.js';
-import type { OperationRoute } from './operation-route.js';
+import type { CallRoute } from './call-route.js';
 import { UnitProgress } from './unit-progress.js';
 import { UnitRollbackError } from './unit-rollback.error.js';
 import { UnitStage } from './unit-stage.enum.js';
@@ -45,15 +45,15 @@ export class UnitOfWorkRunner {
    * - `complete` failed with `StaleClaimError`: `transient-failure` `stale-claim` with
    *   a transaction, `uncertain` `stale-claim` without one;
    * - the commit failed: `uncertain` `commit-failed`.
-   * @param route Operation route.
-   * @param claimed Claimed operation.
+   * @param route Call route.
+   * @param claimed Claimed call.
    * @param input Validated input.
    * @param meta Call metadata.
    * @returns The outcome.
    */
   async run(
-    route: OperationRoute,
-    claimed: ClaimedOperation,
+    route: CallRoute,
+    claimed: ClaimedCall,
     input: unknown,
     meta: CallMeta,
   ): Promise<CallOutcome<unknown>> {
@@ -74,8 +74,8 @@ export class UnitOfWorkRunner {
    * Without `TransactionManager` there is nothing to roll back: the result follows the normal path.
    */
   private async runAndStore(
-    route: OperationRoute,
-    claimed: ClaimedOperation,
+    route: CallRoute,
+    claimed: ClaimedCall,
     input: unknown,
     meta: CallMeta,
     progress: UnitProgress,
@@ -118,8 +118,8 @@ export class UnitOfWorkRunner {
    * The commit failed: the effects and the result may or may not be stored.
    */
   private async recover(
-    route: OperationRoute,
-    claimed: ClaimedOperation,
+    route: CallRoute,
+    claimed: ClaimedCall,
     progress: UnitProgress,
     error: unknown,
   ): Promise<CallOutcome<unknown>> {
@@ -164,8 +164,8 @@ export class UnitOfWorkRunner {
    * this way a retry repeats it without running the handler again.
    */
   private async storeAlone(
-    route: OperationRoute,
-    claimed: ClaimedOperation,
+    route: CallRoute,
+    claimed: ClaimedCall,
     thrown: CallOutcome<unknown>,
   ): Promise<CallOutcome<unknown>> {
     const outcome = this.checker.check(route, thrown);

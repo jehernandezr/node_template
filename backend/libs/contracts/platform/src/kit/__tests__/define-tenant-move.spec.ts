@@ -1,11 +1,11 @@
 import { Compensation } from '../../enums/compensation.enum.js';
-import { defineTenantMoveOperations } from '../define-tenant-move.js';
+import { defineTenantMoveCalls } from '../define-tenant-move.js';
 import { defineServiceContract } from '../define-service-contract.js';
 
-describe('defineTenantMoveOperations', () => {
-  const moves = defineTenantMoveOperations('sample');
+describe('defineTenantMoveCalls', () => {
+  const moves = defineTenantMoveCalls('sample');
 
-  it('names the five operations after the service', () => {
+  it('names the five calls after the service', () => {
     expect(moves.tenantMoveSync.id).toBe('sample.tenant-move.sync.v1');
     expect(moves.tenantMoveFinalize.id).toBe('sample.tenant-move.finalize.v1');
     expect(moves.tenantMoveAbort.id).toBe('sample.tenant-move.abort.v1');
@@ -28,7 +28,7 @@ describe('defineTenantMoveOperations', () => {
     }
   });
 
-  it('makes every operation idempotent so a saga can repeat it', () => {
+  it('makes every call idempotent so a saga can repeat it', () => {
     for (const op of Object.values(moves)) {
       expect(op.idempotent).toBe(true);
       expect(op.timeoutMs).toBeGreaterThan(0);
@@ -39,9 +39,9 @@ describe('defineTenantMoveOperations', () => {
     const contract = defineServiceContract({
       service: 'sample',
       description: 'Test service.',
-      operations: { ...moves },
+      calls: { ...moves },
     });
-    expect(Object.keys(contract.operations)).toEqual([
+    expect(Object.keys(contract.calls)).toEqual([
       'tenantMoveSync',
       'tenantMoveFinalize',
       'tenantMoveAbort',

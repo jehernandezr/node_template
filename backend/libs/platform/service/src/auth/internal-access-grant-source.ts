@@ -1,4 +1,4 @@
-import { GetUserAccessOperation } from '@contracts/identity';
+import { GetUserAccessCall } from '@contracts/identity';
 import {
   AccessGrantSource,
   AuthenticationError,
@@ -20,7 +20,7 @@ export class InternalAccessGrantSource extends AccessGrantSource {
   /** @throws AuthenticationError `stateUnavailable` if identity does not respond with the access. */
   override async fetch(tenantId: string, userId: string): Promise<AccessGrant> {
     const outcome = await this.client.call(
-      GetUserAccessOperation,
+      GetUserAccessCall,
       { tenantId, userId },
       { idempotencyKey: this.ids.next().toString(), tenantId },
     );

@@ -3,16 +3,16 @@ import { InternalHandler } from '@platform/internal-api/nest';
 import type { HandlerResult } from '@platform/internal-api';
 import { CallOutcome } from '@platform/primitives';
 import {
-  SuspendUserOperation,
-  ReactivateUserOperation,
-  GetUserProfileOperation,
-  EraseUserOperation,
+  SuspendUserCall,
+  ReactivateUserCall,
+  GetUserProfileCall,
+  EraseUserCall,
   type EraseUserInput,
   type EraseUserResult,
   type GetUserProfileInput,
   type ReactivateUserInput,
   type SuspendUserInput,
-  type UserOperationResult,
+  type UserCallResult,
   type UserProfile,
 } from '@contracts/identity';
 import { ChangeUserStatusUseCase } from '../application/use-cases/change-user-status.use-case.js';
@@ -20,7 +20,7 @@ import { EraseUserUseCase } from '../application/use-cases/erase-user.use-case.j
 import { UserProfileView } from '../application/user-profile-view.js';
 import { UserReader } from '../application/user-reader.js';
 
-/** Internal operations of users: suspension, reactivation, profile and the deletion of the account deletion saga. */
+/** Internal calls of users: suspension, reactivation, profile and the deletion of the account deletion saga. */
 @Injectable()
 export class UsersInternalHandler {
   constructor(
@@ -30,14 +30,14 @@ export class UsersInternalHandler {
   ) {}
 
   /**
-   * Internal operation that suspends a user and revokes its sessions.
+   * Internal call that suspends a user and revokes its sessions.
    * @param input User and reason.
    * @returns The outcome.
    */
-  @InternalHandler(SuspendUserOperation)
+  @InternalHandler(SuspendUserCall)
   async suspendUser(
     input: SuspendUserInput,
-  ): Promise<HandlerResult<UserOperationResult>> {
+  ): Promise<HandlerResult<UserCallResult>> {
     return {
       outcome: CallOutcome.success(
         await this.status.suspend(input.userId, input.reason),
@@ -46,14 +46,14 @@ export class UsersInternalHandler {
   }
 
   /**
-   * Internal operation that reactivates a suspended user.
+   * Internal call that reactivates a suspended user.
    * @param input User to reactivate.
    * @returns The outcome.
    */
-  @InternalHandler(ReactivateUserOperation)
+  @InternalHandler(ReactivateUserCall)
   async reactivateUser(
     input: ReactivateUserInput,
-  ): Promise<HandlerResult<UserOperationResult>> {
+  ): Promise<HandlerResult<UserCallResult>> {
     return {
       outcome: CallOutcome.success(await this.status.reactivate(input.userId)),
     };
@@ -64,7 +64,7 @@ export class UsersInternalHandler {
    * @param input User to read.
    * @returns The profile.
    */
-  @InternalHandler(GetUserProfileOperation)
+  @InternalHandler(GetUserProfileCall)
   async getUserProfile(
     input: GetUserProfileInput,
   ): Promise<HandlerResult<UserProfile>> {
@@ -77,11 +77,11 @@ export class UsersInternalHandler {
   }
 
   /**
-   * Internal operation that erases a user's personal data.
+   * Internal call that erases a user's personal data.
    * @param input User to erase.
    * @returns The outcome.
    */
-  @InternalHandler(EraseUserOperation)
+  @InternalHandler(EraseUserCall)
   async eraseUser(
     input: EraseUserInput,
   ): Promise<HandlerResult<EraseUserResult>> {

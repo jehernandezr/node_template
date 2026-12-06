@@ -98,7 +98,7 @@ export interface ReportDownload {
   content: string;
 }
 
-/** Input of the internal operation that deletes a user's data in reports. */
+/** Input of the internal call that deletes a user's data in reports. */
 export interface EraseReportsUserInput {
   user: UserRef;
 }

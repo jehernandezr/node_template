@@ -1,16 +1,16 @@
 import {
-  ActivateTenantOperation,
-  CreateTenantOperation,
+  ActivateTenantCall,
+  CreateTenantCall,
   IdentityErrorCode,
   IdentityEvent,
   IdentityRoute,
   MfaFactor,
   Permission,
-  ReactivateTenantOperation,
+  ReactivateTenantCall,
   RevocationReason,
   RevocationScope,
   SignInStatus,
-  SuspendTenantOperation,
+  SuspendTenantCall,
   TenantKind,
   TenantRole,
 } from '@contracts/identity';
@@ -69,7 +69,7 @@ runtime.describeIfAvailable('identity security over HTTP', () => {
     slug: string,
   ): Promise<{ tenantId: string; client: HttpTestClient }> => {
     const tenantId = TestIds.next();
-    await app.internal().invoke(CreateTenantOperation, {
+    await app.internal().invoke(CreateTenantCall, {
       tenantId,
       slug,
       name: slug,
@@ -77,7 +77,7 @@ runtime.describeIfAvailable('identity security over HTTP', () => {
       kind: TenantKind.Organization,
       ownerUserId: IdentityJourney.userIdFrom(session.accessToken),
     });
-    await app.internal().invoke(ActivateTenantOperation, { tenantId });
+    await app.internal().invoke(ActivateTenantCall, { tenantId });
     return { tenantId, client: await switchTo(owner, session, tenantId) };
   };
 
@@ -406,9 +406,9 @@ runtime.describeIfAvailable('identity security over HTTP', () => {
       const signedIn = await rosa.signInFromDevice(deviceId);
       const session = (signedIn.body as { tokens: SessionTokensBody }).tokens;
       const { tenantId } = await organizationOf(rosa, session, 'refresh');
-      await app.internal().invoke(SuspendTenantOperation, { tenantId });
+      await app.internal().invoke(SuspendTenantCall, { tenantId });
       const refused = await refresh(session.sessionToken);
-      await app.internal().invoke(ReactivateTenantOperation, { tenantId });
+      await app.internal().invoke(ReactivateTenantCall, { tenantId });
 
       const again = await refresh(session.sessionToken);
 

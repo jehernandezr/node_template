@@ -14,7 +14,7 @@ describe('ContractSnapshotLoader', () => {
             service: 'billing',
             events: [{ type: 'billing.invoice.paid.v1' }],
             commands: [{ type: 'billing.usage.record.v1' }],
-            operations: [{ id: 'billing.plan.get.v1' }],
+            calls: [{ id: 'billing.plan.get.v1' }],
           },
           { service: 'tasks' },
         ],
@@ -70,9 +70,9 @@ describe('ContractSnapshotLoader', () => {
         service: 'billing',
         events: ['billing.invoice.paid.v1'],
         commands: ['billing.usage.record.v1'],
-        operations: ['billing.plan.get.v1'],
+        calls: ['billing.plan.get.v1'],
       },
-      { service: 'tasks', events: [], commands: [], operations: [] },
+      { service: 'tasks', events: [], commands: [], calls: [] },
     ]);
     expect(snapshot.queues).toEqual([
       {

@@ -215,11 +215,11 @@ enum NotificationsRoute {
   }
 }
 
-/// Enum `NotificationsOperation` of the `notifications` contract.
+/// Enum `NotificationsCall` of the `notifications` contract.
 ///
 /// [tryParse] returns null for values this client does not know,
 /// so a new backend value is ignored instead of breaking.
-enum NotificationsOperation {
+enum NotificationsCall {
   sendMessage('notifications.messages.send.v1'),
   notifyUser('notifications.users.notify.v1'),
   eraseUserData('notifications.user-data.erase.v1'),
@@ -231,13 +231,13 @@ enum NotificationsOperation {
   tenantDirectoryPlace('notifications.tenant-directory.place.v1'),
   tenantDirectoryRemove('notifications.tenant-directory.remove.v1');
 
-  const NotificationsOperation(this.wireCode);
+  const NotificationsCall(this.wireCode);
 
   /// Value used by the backend.
   final String wireCode;
 
   /// Value whose `wireCode` is [code], or null if unknown.
-  static NotificationsOperation? tryParse(String code) {
+  static NotificationsCall? tryParse(String code) {
     for (final value in values) {
       if (value.wireCode == code) return value;
     }

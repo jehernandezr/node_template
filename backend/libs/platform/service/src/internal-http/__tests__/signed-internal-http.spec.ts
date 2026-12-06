@@ -118,7 +118,7 @@ describe('SignedInternalHttp', () => {
     await expect(
       settings.authenticator?.authenticate({
         method: 'POST',
-        path: '/internal/operations/identity.access.check.v1',
+        path: '/internal/calls/identity.access.check.v1',
         body: {},
         headers: {
           'x-amzn-lattice-identity':

@@ -1,15 +1,15 @@
 import { RecordUsageCommand } from '@contracts/billing';
 import {
   defineServiceContract,
-  defineTenantDirectoryOperations,
-  defineTenantMoveOperations,
+  defineTenantDirectoryCalls,
+  defineTenantMoveCalls,
 } from '@contracts/platform';
 import { ReportsLimits } from './constants/reports.constants.js';
 import {
   ReportsCommand,
   ReportsErrorCode,
   ReportsEvent,
-  ReportsOperation,
+  ReportsCall,
   ReportsQueue,
   ReportsRoute,
   ReportsTopic,
@@ -30,7 +30,7 @@ import {
   RunCompletedEvent,
   RunsQueue,
 } from './events/index.js';
-import { EraseReportsUserDataOperation } from './internal/report.operations.js';
+import { EraseReportsUserDataCall } from './internal/report.calls.js';
 import {
   CreateRunRoute,
   DownloadRunRoute,
@@ -40,13 +40,12 @@ import {
 } from './http/report.routes.js';
 import * as schemas from './schemas/index.js';
 
-/** The tenant move operations of reports, with their exact type to register and call them. */
-export const ReportsTenantMoveOperations =
-  defineTenantMoveOperations('reports');
+/** The tenant move calls of reports, with their exact type to register and call them. */
+export const ReportsTenantMoveCalls = defineTenantMoveCalls('reports');
 
-/** The tenant directory operations of reports, with their exact type to register and call them. */
-export const ReportsTenantDirectoryOperations =
-  defineTenantDirectoryOperations('reports');
+/** The tenant directory calls of reports, with their exact type to register and call them. */
+export const ReportsTenantDirectoryCalls =
+  defineTenantDirectoryCalls('reports');
 
 /** Contract of the reports service: report catalog, runs and event-driven projections. */
 export const reportsContract = defineServiceContract({
@@ -61,7 +60,7 @@ export const reportsContract = defineServiceContract({
     ReportColumnKind,
     ReportsErrorCode,
     ReportsRoute,
-    ReportsOperation,
+    ReportsCall,
     ReportsEvent,
     ReportsCommand,
     ReportsTopic,
@@ -101,16 +100,15 @@ export const reportsContract = defineServiceContract({
     getRun: GetRunRoute,
     downloadRun: DownloadRunRoute,
   },
-  operations: {
-    eraseUserData: EraseReportsUserDataOperation,
-    tenantMoveSync: ReportsTenantMoveOperations.tenantMoveSync,
-    tenantMoveFinalize: ReportsTenantMoveOperations.tenantMoveFinalize,
-    tenantMoveAbort: ReportsTenantMoveOperations.tenantMoveAbort,
-    tenantMoveSwitch: ReportsTenantMoveOperations.tenantMoveSwitch,
-    tenantMoveCleanup: ReportsTenantMoveOperations.tenantMoveCleanup,
-    tenantDirectoryPlace: ReportsTenantDirectoryOperations.tenantDirectoryPlace,
-    tenantDirectoryRemove:
-      ReportsTenantDirectoryOperations.tenantDirectoryRemove,
+  calls: {
+    eraseUserData: EraseReportsUserDataCall,
+    tenantMoveSync: ReportsTenantMoveCalls.tenantMoveSync,
+    tenantMoveFinalize: ReportsTenantMoveCalls.tenantMoveFinalize,
+    tenantMoveAbort: ReportsTenantMoveCalls.tenantMoveAbort,
+    tenantMoveSwitch: ReportsTenantMoveCalls.tenantMoveSwitch,
+    tenantMoveCleanup: ReportsTenantMoveCalls.tenantMoveCleanup,
+    tenantDirectoryPlace: ReportsTenantDirectoryCalls.tenantDirectoryPlace,
+    tenantDirectoryRemove: ReportsTenantDirectoryCalls.tenantDirectoryRemove,
   },
   events: { runCompleted: RunCompletedEvent },
   commands: { executeRun: ExecuteRunCommand },

@@ -3,8 +3,8 @@ export enum StepStatus {
   /** Written before the call; the result is not known yet. */
   Dispatched = 'dispatched',
   Succeeded = 'succeeded',
-  /** Definitive business error: the operation was not applied. */
+  /** Definitive business error: the call was not applied. */
   Failed = 'failed',
-  /** Transient failure, unknown result or protocol violation: the operation may have applied. */
+  /** Transient failure, unknown result or protocol violation: the call may have applied. */
   Uncertain = 'uncertain',
 }

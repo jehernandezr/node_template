@@ -33,7 +33,7 @@ export class SagaStepLogEntity {
     name: 'operation_id',
     nullable: false,
   })
-  operationId!: string;
+  callId!: string;
 
   @Column({ type: 'varchar', length: 16, name: 'status', nullable: false })
   status!: string;

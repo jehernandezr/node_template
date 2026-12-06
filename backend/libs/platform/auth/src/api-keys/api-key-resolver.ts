@@ -2,7 +2,7 @@ import type { ApiKeyPrincipal } from './api-key-principal.js';
 
 /**
  * Source of truth for API keys: identity implements it in process and the
- * other services with the internal operation `identity.api-keys.authenticate.v1`.
+ * other services with the internal call `identity.api-keys.authenticate.v1`.
  */
 export abstract class ApiKeyResolver {
   /**

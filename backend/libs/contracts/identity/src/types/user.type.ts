@@ -50,24 +50,24 @@ export interface EmailChangeConfirmRequest {
   token: string;
 }
 
-/** Input of the internal operation that suspends a user. */
+/** Input of the internal call that suspends a user. */
 export interface SuspendUserInput {
   userId: string;
   reason?: string;
 }
 
-/** Input of the internal operation that reactivates a user. */
+/** Input of the internal call that reactivates a user. */
 export interface ReactivateUserInput {
   userId: string;
 }
 
 /** Result of suspending or reactivating a user. */
-export interface UserOperationResult {
+export interface UserCallResult {
   userId: string;
   status: UserStatus;
 }
 
-/** Input of the internal operation that reads a user's profile. */
+/** Input of the internal call that reads a user's profile. */
 export interface GetUserProfileInput {
   userId: string;
 }

@@ -32,7 +32,7 @@ export * from './errors/saga-error-catalog.js';
 export * from './errors/saga-error-code.enum.js';
 export * from './invoker/internal-client-invoker.js';
 export * from './invoker/invoke-options.js';
-export * from './invoker/operation-invoker.js';
+export * from './invoker/call-invoker.js';
 export * from './jobs/recovery-report.js';
 export * from './jobs/saga-job.enum.js';
 export * from './jobs/saga-recovery-job.js';

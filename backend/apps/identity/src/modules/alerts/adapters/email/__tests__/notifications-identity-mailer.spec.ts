@@ -1,12 +1,12 @@
 import {
   EmailTemplate,
   NotificationsErrorCode,
-  SendEmailOperation,
+  SendEmailCall,
   TemplateParameter,
   type SendEmailInput,
   type SendEmailResult,
 } from '@contracts/notifications';
-import { OperationHandler, type HandlerResult } from '@platform/internal-api';
+import { CallHandler, type HandlerResult } from '@platform/internal-api';
 import { InProcessInternalApi } from '@platform/internal-api/test-utils';
 import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { CallOutcome } from '@platform/primitives';
@@ -19,9 +19,7 @@ import { NotificationsIdentityMailer } from '../notifications-identity-mailer.js
  * Fake notifications: stores each requested email, discards those addressed to a suppressed address and
  * fails for those with a template it does not know.
  */
-class RecordingSendEmailHandler extends OperationHandler<
-  typeof SendEmailOperation
-> {
+class RecordingSendEmailHandler extends CallHandler<typeof SendEmailCall> {
   static readonly SUPPRESSED = 'bounces@example.com';
   static readonly BROKEN = 'roto@example.com';
   readonly received: SendEmailInput[] = [];
@@ -53,11 +51,11 @@ const setup = () => {
   const api = new InProcessInternalApi({
     clock: new FixedClock(),
     ids,
-    operations: [SendEmailOperation],
+    calls: [SendEmailCall],
   });
   const notifications = new RecordingSendEmailHandler();
   const logger = new RecordingLogger();
-  api.router.register(SendEmailOperation, notifications);
+  api.router.register(SendEmailCall, notifications);
   return {
     notifications,
     logger,

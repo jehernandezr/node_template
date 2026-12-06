@@ -2,7 +2,7 @@ import {
   billingContract,
   BillingErrorCode,
   BillingRoute,
-  OpenAccountOperation,
+  OpenAccountCall,
   type InvoicePage,
   type PlanCatalog,
 } from '@contracts/billing';
@@ -37,7 +37,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
       owner = await app.clientOf({ userId: OWNER, tenantId: TENANT });
       await app
         .internal()
-        .invoke(OpenAccountOperation, { tenantId: TENANT, ownerUserId: OWNER });
+        .invoke(OpenAccountCall, { tenantId: TENANT, ownerUserId: OWNER });
       await app.rowsOf(
         TENANT,
         `UPDATE subscriptions SET status = 'active', period_start = '2026-01-01', period_end = '2026-01-31'`,

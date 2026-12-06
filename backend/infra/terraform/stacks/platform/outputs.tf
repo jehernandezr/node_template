@@ -105,7 +105,7 @@ output "internal_service_urls" {
 }
 
 output "internal_services" {
-  description = "VPC Lattice service of each service: id, arn and the listener its stack adds the /internal/operations/* rule to. Empty without compute."
+  description = "VPC Lattice service of each service: id, arn and the listener its stack adds the /internal/calls/* rule to. Empty without compute."
   value = {
     for service, lattice in aws_vpclattice_service.internal : service => {
       id          = lattice.id

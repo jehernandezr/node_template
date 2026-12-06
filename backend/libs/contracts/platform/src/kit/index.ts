@@ -3,7 +3,7 @@ export * from './contract-definition-error.js';
 export * from './define-command.js';
 export * from './define-event.js';
 export * from './define-messaging.js';
-export * from './define-operation.js';
+export * from './define-call.js';
 export * from './define-reference.js';
 export * from './define-route.js';
 export * from './define-service-contract.js';

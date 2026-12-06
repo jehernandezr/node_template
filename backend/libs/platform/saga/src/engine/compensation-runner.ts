@@ -44,7 +44,7 @@ export class CompensationRunner {
    * @param compiled Compiled saga.
    * @param steps Step log.
    * @returns The instance after compensating.
-   * @throws SagaError `InvalidState` if the step has no compensation operation or no forward input.
+   * @throws SagaError `InvalidState` if the step has no compensation call or no forward input.
    */
   async run(
     run: SagaRun,
@@ -62,8 +62,8 @@ export class CompensationRunner {
     }
     const forward = steps.find(index, StepDirection.Forward);
     const entry = steps.find(index, StepDirection.Compensate);
-    const operationId = step.compensationOperationId;
-    if (operationId === null || forward === undefined) {
+    const callId = step.compensationCallId;
+    if (callId === null || forward === undefined) {
       throw new SagaError(
         SagaErrorCode.InvalidState,
         `Step ${index} of saga ${run.sagaId} cannot be compensated`,
@@ -72,7 +72,7 @@ export class CompensationRunner {
     const call = await this.deps.caller.call(run, instance, {
       step,
       direction: StepDirection.Compensate,
-      operationId,
+      callId,
       entry,
       buildInput: (state) =>
         step.compensationInput(state, StepLog.forwardEntryOf(forward)),

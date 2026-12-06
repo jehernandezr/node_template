@@ -2,10 +2,10 @@ import { Injectable, Module } from '@nestjs/common';
 import {
   Compensation,
   defineEvent,
-  defineOperation,
+  defineCall,
   defineServiceContract,
-  defineTenantDirectoryOperations,
-  defineTenantMoveOperations,
+  defineTenantDirectoryCalls,
+  defineTenantMoveCalls,
   IdSchema,
 } from '@contracts/platform';
 import type { HandlerResult } from '@platform/internal-api';
@@ -30,19 +30,18 @@ import { TenantDirectoryModule } from '../../tenant-directory.module.js';
 import { TenantMoveModule } from '../../tenant-move.module.js';
 import { LedgerShardMigration1900000000030 } from './ledger-shard-migration.js';
 
-export const LedgerTenantMoveOperations = defineTenantMoveOperations('ledger');
+export const LedgerTenantMoveCalls = defineTenantMoveCalls('ledger');
 
-export const LedgerTenantDirectoryOperations =
-  defineTenantDirectoryOperations('ledger');
+export const LedgerTenantDirectoryCalls = defineTenantDirectoryCalls('ledger');
 
 /** Opens a ledger with a new id on each run: repeating it without idempotency would leave two rows. */
-export const OpenLedgerOperation = defineOperation({
+export const OpenLedgerCall = defineCall({
   id: 'ledger.ledgers.open.v1',
   input: z.object({ name: z.string().min(1) }),
   output: z.object({ id: IdSchema }),
   idempotent: true,
   compensatedBy: Compensation.None,
-  compensationReason: 'Test service operation, outside any saga.',
+  compensationReason: 'Test service call, outside any saga.',
   timeoutMs: 3_000,
   description: 'Opens a ledger for the calling tenant.',
 });
@@ -60,10 +59,10 @@ export const LedgerCredited = defineEvent({
 export const ledgerContract = defineServiceContract({
   service: 'ledger',
   description: 'Test service with tenant data that is moved.',
-  operations: {
-    ...LedgerTenantMoveOperations,
-    ...LedgerTenantDirectoryOperations,
-    openLedger: OpenLedgerOperation,
+  calls: {
+    ...LedgerTenantMoveCalls,
+    ...LedgerTenantDirectoryCalls,
+    openLedger: OpenLedgerCall,
   },
 });
 
@@ -97,7 +96,7 @@ export class LedgerStatements {
   }
 }
 
-/** The handler of the operation that opens ledgers, in the transaction the internal API opens for the call. */
+/** The handler of the call that opens ledgers, in the transaction the internal API opens for the call. */
 @Injectable()
 export class LedgerOpenings {
   constructor(
@@ -105,7 +104,7 @@ export class LedgerOpenings {
     private readonly ids: IdGenerator,
   ) {}
 
-  @InternalHandler(OpenLedgerOperation)
+  @InternalHandler(OpenLedgerCall)
   async open(input: {
     readonly name: string;
   }): Promise<HandlerResult<{ id: string }>> {
@@ -136,18 +135,18 @@ export class LedgerCredits {
 }
 
 /**
- * The business of the test service: its move and directory operations, the one that opens ledgers and the credits
+ * The business of the test service: its move and directory calls, the one that opens ledgers and the credits
  * consumer.
  */
 @Module({
   imports: [
     TenantMoveModule.forFeature({
-      operations: LedgerTenantMoveOperations,
+      calls: LedgerTenantMoveCalls,
       manifests: [new LedgerManifest()],
     }),
     TenantDirectoryModule.forFeature({
       service: ledgerContract.service,
-      operations: LedgerTenantDirectoryOperations,
+      calls: LedgerTenantDirectoryCalls,
       manifests: [new LedgerManifest()],
     }),
   ],

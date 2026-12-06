@@ -1,9 +1,9 @@
 import type {
   TenantDirectoryAck,
   TenantDirectoryEntry,
-  TenantDirectoryOperations,
+  TenantDirectoryCalls,
 } from '@contracts/platform';
-import { OperationHandler, type HandlerResult } from '@platform/internal-api';
+import { CallHandler, type HandlerResult } from '@platform/internal-api';
 import { InProcessInternalApi } from '@platform/internal-api/test-utils';
 import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { CallOutcome } from '@platform/primitives';
@@ -20,8 +20,8 @@ const ENTRY: TenantDirectoryEntry = {
 };
 
 /** A service's directory: records what it receives, or rejects it if the test asks for it. */
-class RecordingDirectory extends OperationHandler<
-  TenantDirectoryOperations['tenantDirectoryPlace']
+class RecordingDirectory extends CallHandler<
+  TenantDirectoryCalls['tenantDirectoryPlace']
 > {
   readonly received: TenantDirectoryEntry[] = [];
   refuses = false;
@@ -41,20 +41,20 @@ class RecordingDirectory extends OperationHandler<
 
 const setup = () => {
   const ids = new SequentialIdGenerator();
-  const operations = TenantDirectoryFollowers.ALL.map(
+  const calls = TenantDirectoryFollowers.ALL.map(
     (follower) => follower.tenantDirectoryPlace,
   );
   const api = new InProcessInternalApi({
     clock: new FixedClock(),
     ids,
-    operations: TenantDirectoryFollowers.ALL.flatMap((follower) => [
+    calls: TenantDirectoryFollowers.ALL.flatMap((follower) => [
       follower.tenantDirectoryPlace,
       follower.tenantDirectoryRemove,
     ]),
   });
-  const directories = operations.map((operation) => {
+  const directories = calls.map((call) => {
     const directory = new RecordingDirectory();
-    api.router.register(operation, directory);
+    api.router.register(call, directory);
     return directory;
   });
   return {

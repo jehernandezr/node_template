@@ -1,11 +1,11 @@
 import { Compensation } from '../../enums/compensation.enum.js';
 import { defineServiceContract } from '../define-service-contract.js';
-import { defineTenantDirectoryOperations } from '../define-tenant-directory.js';
+import { defineTenantDirectoryCalls } from '../define-tenant-directory.js';
 
-describe('defineTenantDirectoryOperations', () => {
-  const directory = defineTenantDirectoryOperations('sample');
+describe('defineTenantDirectoryCalls', () => {
+  const directory = defineTenantDirectoryCalls('sample');
 
-  it('names the two operations after the service', () => {
+  it('names the two calls after the service', () => {
     expect(directory.tenantDirectoryPlace.id).toBe(
       'sample.tenant-directory.place.v1',
     );
@@ -26,7 +26,7 @@ describe('defineTenantDirectoryOperations', () => {
     ).toBeGreaterThan(0);
   });
 
-  it('makes both operations idempotent so a saga can repeat them', () => {
+  it('makes both calls idempotent so a saga can repeat them', () => {
     for (const op of Object.values(directory)) {
       expect(op.idempotent).toBe(true);
       expect(op.timeoutMs).toBeGreaterThan(0);
@@ -54,9 +54,9 @@ describe('defineTenantDirectoryOperations', () => {
     const contract = defineServiceContract({
       service: 'sample',
       description: 'Test service.',
-      operations: { ...directory },
+      calls: { ...directory },
     });
-    expect(Object.keys(contract.operations)).toEqual([
+    expect(Object.keys(contract.calls)).toEqual([
       'tenantDirectoryPlace',
       'tenantDirectoryRemove',
     ]);

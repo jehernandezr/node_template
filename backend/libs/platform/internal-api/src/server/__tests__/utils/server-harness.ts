@@ -12,15 +12,15 @@ import {
 import { CallOutcomeFactory, FailureClassifier } from '@platform/primitives';
 import type { TransactionManager } from '@platform/kernel';
 import type { CallMeta } from '../../../transport/call-meta.js';
-import { OperationResolver } from '../../../contract/operation-resolver.js';
+import { CallResolver } from '../../../contract/call-resolver.js';
 import { PayloadLimit } from '../../../contract/payload-limit.js';
 import { HandlerOutcomeChecker } from '../../handler-outcome-checker.js';
 import { IdempotencyGate } from '../../idempotency-gate.js';
 import { InternalRouter } from '../../internal-router.js';
-import { OperationDispatcher } from '../../operation-dispatcher.js';
-import type { ProcessedOperationStore } from '../../processed-operation-store.js';
+import { CallDispatcher } from '../../call-dispatcher.js';
+import type { ProcessedCallStore } from '../../processed-call-store.js';
 import { UnitOfWorkRunner } from '../../unit-of-work-runner.js';
-import { RecordingProcessedOperationStore } from './recording-processed-operation-store.js';
+import { RecordingProcessedCallStore } from './recording-processed-call-store.js';
 
 /** Options of the server harness. */
 export interface ServerHarnessOptions {
@@ -29,7 +29,7 @@ export interface ServerHarnessOptions {
   readonly leaseMarginMs?: number;
   readonly minLeaseMs?: number;
   readonly maxPayloadBytes?: number;
-  readonly store?: ProcessedOperationStore;
+  readonly store?: ProcessedCallStore;
   readonly tracing?: Tracing;
   readonly keeper?: ClaimKeeperOptions;
 }
@@ -43,16 +43,16 @@ export class ServerHarness {
   static readonly OUT_OF_STOCK = 'STOCK.RESERVE.OUT_OF_STOCK';
 
   readonly clock: FixedClock;
-  readonly store: ProcessedOperationStore;
+  readonly store: ProcessedCallStore;
   readonly outcomes = new CallOutcomeFactory(new FailureClassifier());
   readonly payload: PayloadLimit;
   readonly gate: IdempotencyGate;
   readonly checker: HandlerOutcomeChecker;
   readonly runner: UnitOfWorkRunner;
-  readonly resolver = new OperationResolver();
+  readonly resolver = new CallResolver();
   readonly tracing: Tracing;
   readonly restorer: TraceContextRestorer;
-  readonly dispatcher: OperationDispatcher;
+  readonly dispatcher: CallDispatcher;
   readonly router: InternalRouter;
   readonly context: RequestContextStore;
 
@@ -64,10 +64,7 @@ export class ServerHarness {
       options.clock ?? new FixedClock(new Date('2026-01-01T00:00:00.000Z'));
     this.store =
       options.store ??
-      new RecordingProcessedOperationStore(
-        this.clock,
-        new SequentialIdGenerator(),
-      );
+      new RecordingProcessedCallStore(this.clock, new SequentialIdGenerator());
     this.payload = new PayloadLimit(options.maxPayloadBytes);
     this.gate = new IdempotencyGate(this.store, this.outcomes, {
       ...(options.leaseMarginMs !== undefined && {
@@ -84,7 +81,7 @@ export class ServerHarness {
       this.outcomes,
       options.transactions,
     );
-    this.dispatcher = new OperationDispatcher(
+    this.dispatcher = new CallDispatcher(
       this.payload,
       this.gate,
       this.runner,

@@ -1,7 +1,7 @@
 import { ContractDefinitionError } from './contract-definition-error.js';
 import type { CommandDefinition } from './define-command.js';
 import type { EventDefinition } from './define-event.js';
-import type { OperationRetryPolicy } from './define-operation.js';
+import type { CallRetryPolicy } from './define-call.js';
 
 /**
  * Topic of a service: the broadcast point of its events. Each event of the
@@ -37,7 +37,7 @@ export interface QueueSubscriptionSpec {
 }
 
 /** Retry policy of a queue: total deliveries and exponential backoff. */
-export type QueueRetryPolicy = OperationRetryPolicy;
+export type QueueRetryPolicy = CallRetryPolicy;
 
 /** Destination queue for messages that fail all their attempts. */
 export interface DeadLetterPolicy {

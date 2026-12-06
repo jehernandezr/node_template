@@ -6,11 +6,11 @@ import {
 } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import {
-  GetUserAccessOperation,
-  GetUserProfileOperation,
+  GetUserAccessCall,
+  GetUserProfileCall,
   IdentityErrorCode,
-  ListMembersByPermissionOperation,
-  ListPushTargetsOperation,
+  ListMembersByPermissionCall,
+  ListPushTargetsCall,
   TokenAudience,
   UserStatus,
   type FeatureFlag,
@@ -49,7 +49,7 @@ export interface StubMember {
 /**
  * Fake identity for the services that depend on it: publishes the JWKS, signs tokens with that key,
  * writes the shared state to Valkey with the admin connection (only identity can write
- * `auth:*`) and answers over HTTP the internal read operations that the services request. It does not verify
+ * `auth:*`) and answers over HTTP the internal read calls that the services request. It does not verify
  * the signature of the calls: what is under test is the calling service.
  */
 export class IdentityStub {
@@ -145,19 +145,19 @@ export class IdentityStub {
       String(input['userId'] ?? (input['user'] as UserRef | undefined)?.userId),
     );
     switch (path) {
-      case InternalApiRoute.pathOf(GetUserProfileOperation.id):
+      case InternalApiRoute.pathOf(GetUserProfileCall.id):
         return member === undefined
           ? CallOutcome.businessError(IdentityErrorCode.UserNotFound)
           : CallOutcome.success(this.profileOf(member));
-      case InternalApiRoute.pathOf(GetUserAccessOperation.id):
+      case InternalApiRoute.pathOf(GetUserAccessCall.id):
         return member === undefined
           ? CallOutcome.businessError(IdentityErrorCode.UserNotFound)
           : CallOutcome.success({ ...this.grantOf(member), roles: [] });
-      case InternalApiRoute.pathOf(ListPushTargetsOperation.id):
+      case InternalApiRoute.pathOf(ListPushTargetsCall.id):
         return CallOutcome.success({
           targets: [...(member?.pushTargets ?? [])],
         });
-      case InternalApiRoute.pathOf(ListMembersByPermissionOperation.id):
+      case InternalApiRoute.pathOf(ListMembersByPermissionCall.id):
         return CallOutcome.success({
           items: [...this.members.values()]
             .filter(

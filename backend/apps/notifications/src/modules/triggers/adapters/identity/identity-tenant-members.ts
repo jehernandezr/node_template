@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import {
-  ListMembersByPermissionOperation,
+  ListMembersByPermissionCall,
   type Permission,
 } from '@contracts/identity';
 import type { UserRef } from '@contracts/platform';
@@ -10,7 +10,7 @@ import { CallOutcomeKind } from '@platform/primitives';
 import { IdentityUnavailableError } from '../../../../shared/errors/identity-unavailable.error.js';
 import { TenantMembers } from '../../domain/ports/tenant-members.js';
 
-/** Members through the paginated `identity.members.list-by-permission.v1` operation. */
+/** Members through the paginated `identity.members.list-by-permission.v1` call. */
 @Injectable()
 export class IdentityTenantMembers extends TenantMembers {
   constructor(
@@ -29,13 +29,13 @@ export class IdentityTenantMembers extends TenantMembers {
     let after: string | undefined;
     do {
       const outcome = await this.client.call(
-        ListMembersByPermissionOperation,
+        ListMembersByPermissionCall,
         { tenantId, permission, ...(after === undefined ? {} : { after }) },
         { idempotencyKey: this.ids.next().toString(), tenantId },
       );
       if (outcome.kind !== CallOutcomeKind.Success) {
         throw new IdentityUnavailableError(
-          ListMembersByPermissionOperation.id,
+          ListMembersByPermissionCall.id,
           outcome.kind,
         );
       }

@@ -1,5 +1,5 @@
-import { Compensation, defineOperation } from '@contracts/platform';
-import { OperationResolver } from '@platform/internal-api';
+import { Compensation, defineCall } from '@contracts/platform';
+import { CallResolver } from '@platform/internal-api';
 import { z } from 'zod';
 import { SagaError } from '../../errors/saga-error.js';
 import { SagaErrorCode } from '../../errors/saga-error-code.enum.js';
@@ -7,7 +7,7 @@ import { StepStatus } from '../../model/step-status.enum.js';
 import { SagaDefinition } from '../saga-definition.js';
 import type { SagaFlow } from '../saga-flow.js';
 
-const CREATE_A = defineOperation({
+const CREATE_A = defineCall({
   id: 'a.item.create.v1',
   input: z.object({ name: z.string() }),
   output: z.object({ id: z.string() }),
@@ -15,7 +15,7 @@ const CREATE_A = defineOperation({
   compensatedBy: 'a.item.remove.v1',
   description: 'Creates an a.',
 });
-const CREATE_B = defineOperation({
+const CREATE_B = defineCall({
   id: 'b.item.create.v1',
   input: z.unknown(),
   output: z.unknown(),
@@ -23,7 +23,7 @@ const CREATE_B = defineOperation({
   compensatedBy: 'b.item.remove.v1',
   description: 'Creates a b.',
 });
-const SEND = defineOperation({
+const SEND = defineCall({
   id: 'post.item.send.v1',
   input: z.unknown(),
   output: z.unknown(),
@@ -65,19 +65,19 @@ class ValidSaga extends SagaDefinition<State> {
 }
 
 describe('SagaDefinition.build', () => {
-  const resolver = new OperationResolver();
+  const resolver = new CallResolver();
 
   it('compiles the saga with its type, the pivot and the compensations', () => {
     const compiled = new ValidSaga().build(resolver);
 
     expect(compiled.type).toBe('valid');
     expect(compiled.pivotIndex).toBe(2);
-    expect(compiled.steps.map((s) => s.operationId)).toEqual([
+    expect(compiled.steps.map((s) => s.callId)).toEqual([
       'a.item.create.v1',
       'b.item.create.v1',
       'post.item.send.v1',
     ]);
-    expect(compiled.steps.map((s) => s.compensationOperationId)).toEqual([
+    expect(compiled.steps.map((s) => s.compensationCallId)).toEqual([
       'a.item.remove.v1',
       'b.item.remove.v1',
       null,
@@ -123,7 +123,7 @@ describe('SagaDefinition.build', () => {
   });
 
   it('rejects a step before the pivot without compensation with MissingCompensation', () => {
-    const UNDOABLE = defineOperation({
+    const UNDOABLE = defineCall({
       id: 'a.item.create-final.v1',
       input: z.unknown(),
       output: z.unknown(),

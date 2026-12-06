@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { FinishTenantMoveOperation } from '@contracts/identity';
+import { FinishTenantMoveCall } from '@contracts/identity';
 import type { TenantMoveAck, TenantMoveRef } from '@contracts/platform';
 import type { HandlerResult } from '@platform/internal-api';
 import { InternalHandler } from '@platform/internal-api/nest';
@@ -12,11 +12,11 @@ export class TenantMovesInternalHandler {
   constructor(private readonly finishMove: FinishTenantMoveUseCase) {}
 
   /**
-   * Internal operation the move saga calls when the tenant was switched.
+   * Internal call the move saga calls when the tenant was switched.
    * @param input Tenant and move.
    * @returns The acknowledgment.
    */
-  @InternalHandler(FinishTenantMoveOperation)
+  @InternalHandler(FinishTenantMoveCall)
   async finish(input: TenantMoveRef): Promise<HandlerResult<TenantMoveAck>> {
     return {
       outcome: CallOutcome.success(await this.finishMove.execute(input)),

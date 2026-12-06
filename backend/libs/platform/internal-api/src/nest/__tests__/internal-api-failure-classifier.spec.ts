@@ -1,11 +1,11 @@
 import 'reflect-metadata';
 import { Test } from '@nestjs/testing';
 import { CallOutcomeKind, FailureClassifier } from '@platform/primitives';
-import { InMemoryProcessedOperationStore } from '../../__tests__/utils/index.js';
+import { InMemoryProcessedCallStore } from '../../__tests__/utils/index.js';
 import { InternalRouter } from '../../server/internal-router.js';
 import { InternalApiModule } from '../internal-api.module.js';
 import { InternalTransportKind } from '../internal-transport-kind.enum.js';
-import { E2eOperations } from './utils/e2e-operations.js';
+import { E2eCalls } from './utils/e2e-calls.js';
 import { FailoverHandlers } from './utils/failover-handlers.js';
 import { InternalApiPlatformTestingModule } from './utils/internal-api-platform-testing.module.js';
 import { SqlStateFailureRule } from './utils/sql-state-failure-rule.js';
@@ -18,8 +18,8 @@ async function greetDuringFailover(
       InternalApiPlatformTestingModule,
       InternalApiModule.forRoot({
         transport: InternalTransportKind.InProcess,
-        processedStore: InMemoryProcessedOperationStore,
-        operations: [E2eOperations.Greet],
+        processedStore: InMemoryProcessedCallStore,
+        calls: [E2eCalls.Greet],
       }),
     ],
     providers: [FailoverHandlers],
@@ -30,7 +30,7 @@ async function greetDuringFailover(
   await ref.init();
   try {
     return await ref.get(InternalRouter).handle(
-      E2eOperations.Greet.id,
+      E2eCalls.Greet.id,
       { name: 'Ana' },
       {
         idempotencyKey: 'failover-1',

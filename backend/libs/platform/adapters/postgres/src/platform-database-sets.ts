@@ -32,7 +32,7 @@ export const platformShardEntities: readonly EntityClass[] = [
 
 /**
  * Entities of the platform tables that live in the global catalog. `idempotency_keys` is also
- * here, since the internal operations of a service choose their shard from the tenant their entry opens.
+ * here, since the internal calls of a service choose their shard from the tenant their entry opens.
  */
 export const platformCatalogEntities: readonly EntityClass[] = [
   ShardDirectoryEntity,

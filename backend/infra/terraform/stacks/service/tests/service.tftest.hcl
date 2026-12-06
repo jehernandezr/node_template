@@ -892,7 +892,7 @@ run "route_prefixes_never_expose_the_internal_api" {
   command = plan
 
   variables {
-    api = { route_prefixes = ["/v1/identity", "/internal/operations"] }
+    api = { route_prefixes = ["/v1/identity", "/internal/calls"] }
   }
 
   expect_failures = [var.api]
@@ -1007,9 +1007,9 @@ run "a_fargate_api_joins_its_lattice_service_for_internal_calls" {
     condition = (
       aws_vpclattice_listener_rule.internal_api[0].service_identifier == "svc-0identity" &&
       aws_vpclattice_listener_rule.internal_api[0].listener_identifier == "listener-0identity" &&
-      aws_vpclattice_listener_rule.internal_api[0].match[0].http_match[0].path_match[0].match[0].prefix == "/internal/operations/"
+      aws_vpclattice_listener_rule.internal_api[0].match[0].http_match[0].path_match[0].match[0].prefix == "/internal/calls/"
     )
-    error_message = "The rule on the listener of its own Lattice service forwards /internal/operations/* only."
+    error_message = "The rule on the listener of its own Lattice service forwards /internal/calls/* only."
   }
 
   assert {

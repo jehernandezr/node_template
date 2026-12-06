@@ -17,24 +17,22 @@ import { TenantDirectoryEntries } from '../directory/tenant-directory-entries.js
 import { TenantShardGroups } from '../directory/tenant-shard-groups.js';
 import { TenantMoveTargets } from '../targets/tenant-move-targets.js';
 import type { TenantDirectoryFeatureOptions } from './tenant-directory-feature-options.js';
-import { TenantDirectoryOperationsFactory } from './tenant-directory-operations.factory.js';
+import { TenantDirectoryCallsFactory } from './tenant-directory-calls.factory.js';
 
 /**
- * Registers the operations identity uses to place a tenant in a service's shard directory. Requires
+ * Registers the calls identity uses to place a tenant in a service's shard directory. Requires
  * the platform sharding (`ShardRouter`, `DirectoryStore` and `DirectoryWriter`) and `ShardDataSources` in the context,
  * which the `@platform/service` runtime mounts as globals.
  */
 @Module({})
 export class TenantDirectoryModule {
   /**
-   * Registers the directory operations of a service.
+   * Registers the directory calls of a service.
    * @param options Contracts and shard groups.
    * @returns The module.
    */
   static forFeature(options: TenantDirectoryFeatureOptions): DynamicModule {
-    const operations = TenantDirectoryOperationsFactory.create(
-      options.operations,
-    );
+    const calls = TenantDirectoryCallsFactory.create(options.calls);
     return {
       module: TenantDirectoryModule,
       imports: [ConfigModule.forFeature(TenantMoveConfig)],
@@ -83,9 +81,8 @@ export class TenantDirectoryModule {
           ],
         },
         {
-          provide: operations,
-          useFactory: (entries: TenantDirectoryEntries) =>
-            new operations(entries),
+          provide: calls,
+          useFactory: (entries: TenantDirectoryEntries) => new calls(entries),
           inject: [TenantDirectoryEntries],
         },
       ],

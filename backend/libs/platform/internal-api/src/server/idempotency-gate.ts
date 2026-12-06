@@ -8,15 +8,15 @@ import { ClaimState, type ClaimResult } from '@platform/kernel';
 import { CompensationKey } from '../contract/compensation-key.js';
 import { InternalApiReason } from '../contract/internal-api-reason.enum.js';
 import { InternalApiErrorCode } from '../errors/internal-api-error-code.enum.js';
-import type { ClaimedOperation } from './claimed-operation.js';
+import type { ClaimedCall } from './claimed-call.js';
 import { GateDecisionKind, type GateDecision } from './gate-decision.js';
 import type { IdempotencyGateOptions } from './idempotency-gate-options.js';
-import type { ProcessedOperationStore } from './processed-operation-store.js';
+import type { ProcessedCallStore } from './processed-call-store.js';
 
-/** Claim, complete and release of the idempotency key of a call on top of the `ProcessedOperationStore`. */
+/** Claim, complete and release of the idempotency key of a call on top of the `ProcessedCallStore`. */
 export class IdempotencyGate {
   constructor(
-    private readonly store: ProcessedOperationStore,
+    private readonly store: ProcessedCallStore,
     private readonly outcomes: CallOutcomeFactory,
     private readonly options: IdempotencyGateOptions = {},
   ) {}
@@ -102,11 +102,11 @@ export class IdempotencyGate {
   /**
    * Stores the final result with the token. Propagates `StaleClaimError` if another
    * attempt took the key.
-   * @param claimed Claimed operation.
+   * @param claimed Claimed call.
    * @param outcome Final outcome.
    */
   complete(
-    claimed: ClaimedOperation,
+    claimed: ClaimedCall,
     outcome: FinalOutcome<unknown>,
   ): Promise<void> {
     return this.store.complete(claimed.key, claimed.claimToken, outcome);
@@ -116,9 +116,9 @@ export class IdempotencyGate {
    * Releases the claim. A stale token means another attempt owns the
    * key: it never throws, because the result of this call is already decided.
    * The lease expires on its own: failing here does not change the response already decided.
-   * @param claimed Claimed operation.
+   * @param claimed Claimed call.
    */
-  async release(claimed: ClaimedOperation): Promise<void> {
+  async release(claimed: ClaimedCall): Promise<void> {
     try {
       await this.store.release(claimed.key, claimed.claimToken);
     } catch {}

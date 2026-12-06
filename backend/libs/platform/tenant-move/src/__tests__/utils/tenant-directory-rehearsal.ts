@@ -1,4 +1,4 @@
-import type { TenantDirectoryOperations } from '@contracts/platform';
+import type { TenantDirectoryCalls } from '@contracts/platform';
 import {
   UuidV7IdGenerator,
   SystemClock,
@@ -7,7 +7,7 @@ import {
 import type { CallOutcome } from '@platform/primitives';
 import {
   ProvisionedService,
-  type InternalOperationsClient,
+  type InternalCallsClient,
   type ServiceTestServers,
 } from '@platform/service/test-utils';
 
@@ -30,7 +30,7 @@ export interface TenantDirectoryReport {
 }
 
 /**
- * Calls the tenant directory operations of a running service, as the sign-up saga does: places a new
+ * Calls the tenant directory calls of a running service, as the sign-up saga does: places a new
  * tenant twice in the second group and removes it twice, like a repeated compensation.
  */
 export class TenantDirectoryRehearsal {
@@ -40,8 +40,8 @@ export class TenantDirectoryRehearsal {
   );
 
   constructor(
-    private readonly operations: TenantDirectoryOperations,
-    private readonly internal: InternalOperationsClient,
+    private readonly calls: TenantDirectoryCalls,
+    private readonly internal: InternalCallsClient,
     private readonly servers: ServiceTestServers,
   ) {}
 
@@ -58,8 +58,8 @@ export class TenantDirectoryRehearsal {
       groups: [ProvisionedService.GROUPS[1]],
       dedicated: false,
     };
-    const place = this.operations.tenantDirectoryPlace;
-    const remove = this.operations.tenantDirectoryRemove;
+    const place = this.calls.tenantDirectoryPlace;
+    const remove = this.calls.tenantDirectoryRemove;
     const placements = [
       await this.internal.invoke(place, entry, tenantId),
       await this.internal.invoke(place, entry, tenantId),

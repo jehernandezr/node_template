@@ -4,8 +4,8 @@ import {
   PlatformErrorCode,
 } from '@contracts/platform';
 import {
-  ActivateTenantOperation,
-  CreateTenantOperation,
+  ActivateTenantCall,
+  CreateTenantCall,
   identityContract,
   IdentityErrorCode,
   TenantKind,
@@ -86,7 +86,7 @@ runtime.describeIfAvailable('identity access matrix', () => {
     );
     withoutMfa = (recognized.body as { tokens: SessionTokensBody }).tokens;
     const tenantId = TestIds.next();
-    await app.internal().invoke(CreateTenantOperation, {
+    await app.internal().invoke(CreateTenantCall, {
       tenantId,
       slug: 'matrix',
       name: 'Matrix',
@@ -94,7 +94,7 @@ runtime.describeIfAvailable('identity access matrix', () => {
       kind: TenantKind.Organization,
       ownerUserId: IdentityJourney.userIdFrom(withMfa.accessToken),
     });
-    await app.internal().invoke(ActivateTenantOperation, { tenantId });
+    await app.internal().invoke(ActivateTenantCall, { tenantId });
     const switched = await member
       .bearer(withoutMfa.accessToken)
       .post('/v1/me/tenant-switch', { body: { tenantId } });

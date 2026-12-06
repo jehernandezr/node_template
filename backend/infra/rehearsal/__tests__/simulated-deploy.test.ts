@@ -1028,7 +1028,7 @@ describe('SimulatedDeploy', () => {
     assert.ok(
       probes.some((line) =>
         line.endsWith(
-          'http://nt-emulator-gateway:8080/internal/operations/tasks.tasks.list-changes.v1',
+          'http://nt-emulator-gateway:8080/internal/calls/tasks.tasks.list-changes.v1',
         ),
       ),
     );
@@ -1037,7 +1037,7 @@ describe('SimulatedDeploy', () => {
         (line) =>
           line.includes('Host: abc123.lambda-url.us-east-1.localstack:4566') &&
           line.endsWith(
-            'http://localstack:4566/internal/operations/tasks.tasks.list-changes.v1',
+            'http://localstack:4566/internal/calls/tasks.tasks.list-changes.v1',
           ),
       ),
     );
@@ -1045,7 +1045,7 @@ describe('SimulatedDeploy', () => {
       assert.ok(
         probes.some((line) =>
           line.endsWith(
-            `http://${service}:3000/internal/operations/tasks.tasks.list-changes.v1`,
+            `http://${service}:3000/internal/calls/tasks.tasks.list-changes.v1`,
           ),
         ),
         service,
@@ -1204,7 +1204,7 @@ describe('SimulatedDeploy', () => {
       assert.ok(
         probes.some((line) =>
           line.endsWith(
-            `http://tasks-lattice:${port}/internal/operations/tasks.tasks.list-changes.v1`,
+            `http://tasks-lattice:${port}/internal/calls/tasks.tasks.list-changes.v1`,
           ),
         ),
         String(port),

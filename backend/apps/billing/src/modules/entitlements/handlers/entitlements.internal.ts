@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import {
-  CheckQuotaOperation,
-  GetEntitlementsOperation,
+  CheckQuotaCall,
+  GetEntitlementsCall,
   type CheckQuotaInput,
   type Entitlements,
   type GetEntitlementsInput,
@@ -22,11 +22,11 @@ export class EntitlementsInternalHandler {
   ) {}
 
   /**
-   * Internal operation that returns the entitlements of a tenant.
+   * Internal call that returns the entitlements of a tenant.
    * @param input Tenant to read.
    * @returns The entitlements, or the business error.
    */
-  @InternalHandler(GetEntitlementsOperation)
+  @InternalHandler(GetEntitlementsCall)
   async getEntitlements(
     input: GetEntitlementsInput,
   ): Promise<HandlerResult<Entitlements>> {
@@ -38,11 +38,11 @@ export class EntitlementsInternalHandler {
   }
 
   /**
-   * Internal operation that checks a quota before consuming it.
+   * Internal call that checks a quota before consuming it.
    * @param input Tenant, metric and requested units.
    * @returns The quota check, or the business error.
    */
-  @InternalHandler(CheckQuotaOperation)
+  @InternalHandler(CheckQuotaCall)
   async checkQuota(input: CheckQuotaInput): Promise<HandlerResult<QuotaCheck>> {
     return {
       outcome: CallOutcome.success(

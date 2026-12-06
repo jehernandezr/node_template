@@ -5,7 +5,7 @@ import { PlatformError } from '@platform/kernel';
 export class NotificationsUnavailableError extends PlatformError {
   readonly code = PlatformErrorCode.InternalUnexpected;
 
-  constructor(operationId: string, outcome: string) {
-    super(`${operationId} answered ${outcome}`, { retryable: true });
+  constructor(callId: string, outcome: string) {
+    super(`${callId} answered ${outcome}`, { retryable: true });
   }
 }

@@ -1,6 +1,6 @@
 import {
   IdentityErrorCode,
-  IdentityOperation,
+  IdentityCall,
   TenantKind,
   TenantLifecycle,
 } from '@contracts/identity';
@@ -103,7 +103,7 @@ describe('StartTenantMove', () => {
       targetRegion: 'sa-east-1',
       sagaId: launch.sagaId,
     });
-    expect(participants.inputOf(IdentityOperation.TenantMoveSync)).toEqual({
+    expect(participants.inputOf(IdentityCall.TenantMoveSync)).toEqual({
       moveId: launch.moveId,
       tenantId: ACME,
       targetGroup: 'sa-group-1',
@@ -120,15 +120,15 @@ describe('StartTenantMove', () => {
     });
 
     expect(log.find(launch.moveId)?.tenantId).toBe(ACME);
-    expect(
-      participants.inputOf(IdentityOperation.TenantMoveSync),
-    ).toMatchObject({ tenantId: ACME });
+    expect(participants.inputOf(IdentityCall.TenantMoveSync)).toMatchObject({
+      tenantId: ACME,
+    });
   });
 
   it('refuses a second concurrent move of the tenant, whatever case it names the tenant in', async () => {
     const participants = new RecordingParticipants();
     participants.answer(
-      IdentityOperation.TenantMoveSync,
+      IdentityCall.TenantMoveSync,
       CallOutcome.transientFailure('round pending'),
     );
     const { start } = setup(participants);
@@ -173,7 +173,7 @@ describe('StartTenantMove', () => {
   it('refuses a second move while the first one is still waiting to retry', async () => {
     const participants = new RecordingParticipants();
     participants.answer(
-      IdentityOperation.TenantMoveSync,
+      IdentityCall.TenantMoveSync,
       CallOutcome.transientFailure('round pending'),
     );
     const { start } = setup(participants);

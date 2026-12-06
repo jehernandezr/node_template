@@ -6,45 +6,40 @@ import {
   TenantMoveRefSchema,
   TenantMoveVerificationSchema,
 } from '../schemas/tenant-move.schema.js';
-import {
-  defineOperation,
-  type OperationDefinition,
-} from './define-operation.js';
+import { defineCall, type CallDefinition } from './define-call.js';
 
-/** The five move operations of a service, with the keys its contract uses. */
-export interface TenantMoveOperations {
-  readonly tenantMoveSync: OperationDefinition<
+/** The five move calls of a service, with the keys its contract uses. */
+export interface TenantMoveCalls {
+  readonly tenantMoveSync: CallDefinition<
     typeof TenantMoveRefSchema,
     typeof TenantMoveProgressSchema
   >;
-  readonly tenantMoveFinalize: OperationDefinition<
+  readonly tenantMoveFinalize: CallDefinition<
     typeof TenantMoveRefSchema,
     typeof TenantMoveVerificationSchema
   >;
-  readonly tenantMoveAbort: OperationDefinition<
+  readonly tenantMoveAbort: CallDefinition<
     typeof TenantMoveRefSchema,
     typeof TenantMoveAckSchema
   >;
-  readonly tenantMoveSwitch: OperationDefinition<
+  readonly tenantMoveSwitch: CallDefinition<
     typeof TenantMoveRefSchema,
     typeof TenantMoveAckSchema
   >;
-  readonly tenantMoveCleanup: OperationDefinition<
+  readonly tenantMoveCleanup: CallDefinition<
     typeof TenantMoveRefSchema,
     typeof TenantMoveAckSchema
   >;
 }
 
 /**
- * Declares the `<service>.tenant-move.{sync,finalize,abort,switch,cleanup}.v1` operations
+ * Declares the `<service>.tenant-move.{sync,finalize,abort,switch,cleanup}.v1` calls
  * that `@platform/tenant-move` registers in each service. The ids are built from the
- * service name and the `<S>Operation` enum of each contract must repeat them.
+ * service name and the `<S>Call` enum of each contract must repeat them.
  */
-export function defineTenantMoveOperations(
-  service: string,
-): TenantMoveOperations {
+export function defineTenantMoveCalls(service: string): TenantMoveCalls {
   const id = (step: string) => `${service}.tenant-move.${step}.v1`;
-  const tenantMoveAbort = defineOperation({
+  const tenantMoveAbort = defineCall({
     id: id('abort'),
     input: TenantMoveRefSchema,
     output: TenantMoveAckSchema,
@@ -56,7 +51,7 @@ export function defineTenantMoveOperations(
     description: `Cancels the move of a tenant and discards what was copied from ${service} to the target.`,
   });
   return {
-    tenantMoveSync: defineOperation({
+    tenantMoveSync: defineCall({
       id: id('sync'),
       input: TenantMoveRefSchema,
       output: TenantMoveProgressSchema,
@@ -65,7 +60,7 @@ export function defineTenantMoveOperations(
       timeoutMs: TenantMoveLimits.syncTimeoutMs,
       description: `Copies a batch of the tenant data in ${service} to the target while writes continue; the saga repeats until the round completes.`,
     }),
-    tenantMoveFinalize: defineOperation({
+    tenantMoveFinalize: defineCall({
       id: id('finalize'),
       input: TenantMoveRefSchema,
       output: TenantMoveVerificationSchema,
@@ -75,7 +70,7 @@ export function defineTenantMoveOperations(
       description: `Copies the last round of ${service} with the tenant frozen and verifies counts and sums.`,
     }),
     tenantMoveAbort,
-    tenantMoveSwitch: defineOperation({
+    tenantMoveSwitch: defineCall({
       id: id('switch'),
       input: TenantMoveRefSchema,
       output: TenantMoveAckSchema,
@@ -86,7 +81,7 @@ export function defineTenantMoveOperations(
       timeoutMs: TenantMoveLimits.switchTimeoutMs,
       description: `Points ${service} to the target of the moved tenant and reopens its writes.`,
     }),
-    tenantMoveCleanup: defineOperation({
+    tenantMoveCleanup: defineCall({
       id: id('cleanup'),
       input: TenantMoveRefSchema,
       output: TenantMoveAckSchema,

@@ -1,10 +1,10 @@
-import { OperationMetadata } from '../contract/operation-metadata.js';
+import { CallMetadata } from '../contract/call-metadata.js';
 import { InternalApiError } from '../errors/internal-api-error.js';
 import { InternalApiErrorCode } from '../errors/internal-api-error-code.enum.js';
 
 /**
  * Base URL of each service this process calls over HTTP. The service
- * that owns an operation is the first segment of its id.
+ * that owns a call is the first segment of its id.
  */
 export class ServiceBaseUrls {
   private readonly urls = new Map<string, string>();
@@ -20,13 +20,13 @@ export class ServiceBaseUrls {
   }
 
   /**
-   * Returns the base URL, without a trailing slash, of the service that owns `operationId`.
-   * @param operationId Operation id.
+   * Returns the base URL, without a trailing slash, of the service that owns `callId`.
+   * @param callId Call id.
    * @returns The base URL.
    * @throws InternalApiError `UnknownService` if there is no URL for that service.
    */
-  urlFor(operationId: string): string {
-    const service = OperationMetadata.serviceOf(operationId);
+  urlFor(callId: string): string {
+    const service = CallMetadata.serviceOf(callId);
     const url = this.urls.get(service);
     if (url === undefined) {
       throw new InternalApiError(

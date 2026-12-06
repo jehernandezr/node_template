@@ -1,12 +1,12 @@
 import {
   Compensation,
-  defineOperation,
-  type OperationDefinition,
+  defineCall,
+  type CallDefinition,
 } from '@contracts/platform';
 import {
   ContractRegistry,
   JsonSafetyChecker,
-  OperationResolver,
+  CallResolver,
 } from '@platform/internal-api';
 import { z } from 'zod';
 import { SagaDefinition } from '../saga-definition.js';
@@ -16,7 +16,7 @@ import { SagaDefinitionIssueCode } from '../saga-definition-issue-code.enum.js';
 import { SagaValidator } from '../saga-validator.js';
 
 const REGISTRY_COLLABORATORS = {
-  resolver: new OperationResolver(),
+  resolver: new CallResolver(),
   jsonSafety: new JsonSafetyChecker(),
 };
 
@@ -25,7 +25,7 @@ const FAST = {
   retry: { maxAttempts: 2, baseMs: 10, maxMs: 100 },
 } as const;
 
-const CREATE = defineOperation({
+const CREATE = defineCall({
   id: 'a.item.create.v1',
   input: z.object({ name: z.string() }),
   output: z.object({ id: z.string() }),
@@ -34,7 +34,7 @@ const CREATE = defineOperation({
   description: 'Creates an a.',
   ...FAST,
 });
-const REMOVE = defineOperation({
+const REMOVE = defineCall({
   id: 'a.item.remove.v1',
   input: z.object({ id: z.string() }),
   output: z.object({ removed: z.boolean() }),
@@ -44,7 +44,7 @@ const REMOVE = defineOperation({
   description: 'Removes an a.',
   ...FAST,
 });
-const SEND = defineOperation({
+const SEND = defineCall({
   id: 'post.item.send.v1',
   input: z.unknown(),
   output: z.unknown(),
@@ -63,15 +63,15 @@ class FlowSaga extends SagaDefinition<unknown> {
   }
 }
 
-const resolver = new OperationResolver();
+const resolver = new CallResolver();
 
 /** Compiles the flow's saga with its test contracts. */
 function compiled(): CompiledSaga<unknown>[] {
   return [new FlowSaga().build(resolver)];
 }
 
-/** Registry with the given operations; the rest do not exist for the validator. */
-function registryWith(...definitions: OperationDefinition[]): ContractRegistry {
+/** Registry with the given calls; the rest do not exist for the validator. */
+function registryWith(...definitions: CallDefinition[]): ContractRegistry {
   const registry = new ContractRegistry(REGISTRY_COLLABORATORS);
   registry.register(...definitions);
   return registry;
@@ -98,7 +98,7 @@ describe('SagaValidator', () => {
     expect(validator.validate(compiled())).toEqual([]);
   });
 
-  it('reports an operation that is not registered', () => {
+  it('reports a call that is not registered', () => {
     const validator = new SagaValidator(
       resolver,
       10_000,
@@ -107,15 +107,13 @@ describe('SagaValidator', () => {
 
     const issues = validator.validate(compiled());
 
-    expect(codesOf(issues)).toContain(
-      SagaDefinitionIssueCode.UnregisteredOperation,
-    );
-    expect(issues[0]?.operationId).toBe('a.item.create.v1');
+    expect(codesOf(issues)).toContain(SagaDefinitionIssueCode.UnregisteredCall);
+    expect(issues[0]?.callId).toBe('a.item.create.v1');
     expect(issues[0]?.stepIndex).toBe(0);
   });
 
   it('reports a compensation that differs from the contract compensatedBy', () => {
-    const CreateOther = defineOperation({
+    const CreateOther = defineCall({
       id: 'a.item.create.v1',
       input: z.object({ name: z.string() }),
       output: z.object({ id: z.string() }),
@@ -137,7 +135,7 @@ describe('SagaValidator', () => {
   });
 
   it('reports a mutating step before the pivot whose contract declares no compensation', () => {
-    const CreateFinal = defineOperation({
+    const CreateFinal = defineCall({
       id: 'a.item.create.v1',
       input: z.object({ name: z.string() }),
       output: z.object({ id: z.string() }),
@@ -160,7 +158,7 @@ describe('SagaValidator', () => {
   });
 
   it('reports a step after the pivot that the contract does not mark idempotent', () => {
-    const SendOnce = defineOperation({
+    const SendOnce = defineCall({
       id: 'post.item.send.v1',
       input: z.unknown(),
       output: z.unknown(),
@@ -183,7 +181,7 @@ describe('SagaValidator', () => {
   });
 
   it('reports a registered compensation that is not idempotent', () => {
-    const RemoveOnce = defineOperation({
+    const RemoveOnce = defineCall({
       id: 'a.item.remove.v1',
       input: z.object({ id: z.string() }),
       output: z.object({ removed: z.boolean() }),

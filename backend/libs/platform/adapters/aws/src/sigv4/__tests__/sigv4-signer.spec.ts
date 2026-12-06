@@ -15,7 +15,7 @@ import type { AwsCredentialsProvider } from '../../aws-credentials-provider.js';
 const ACCESS_KEY_ID = 'test-access-key-id';
 const SECRET_ACCESS_KEY = 'test-secret-access-key';
 const BASE_URL = 'https://svc.internal.example.test';
-const PATH = '/internal/operations/billing.invoices.create.v1';
+const PATH = '/internal/calls/billing.invoices.create.v1';
 
 function request(overrides: Partial<SignableRequest> = {}): SignableRequest {
   return {
@@ -212,7 +212,7 @@ describe('SigV4Signer', () => {
 
     expect(headers).toEqual({
       authorization:
-        'AWS4-HMAC-SHA256 Credential=test-access-key-id/20260101/us-east-1/execute-api/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date;x-tenant-id, Signature=fafb1e0651e5c2be75ca3de00d94d52516fb491ed2fc43ca211fe8d97e23f517',
+        'AWS4-HMAC-SHA256 Credential=test-access-key-id/20260101/us-east-1/execute-api/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date;x-tenant-id, Signature=ae81c8aef69bdc804a503f534dcf262a96e4dd4610f64e88b4fdffaf958308cd',
       'x-amz-date': '20260101T000000Z',
       'x-amz-content-sha256':
         'ab7f9035150e4b6a5b4d13f6e76e6f53f31090ad15ecd82798a659af2ebcb4b9',

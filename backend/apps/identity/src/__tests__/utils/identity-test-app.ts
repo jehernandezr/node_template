@@ -3,7 +3,7 @@ import type { ConfigEnv } from '@platform/config';
 import { ViewerAddress, type HttpTestClient } from '@platform/http/test-utils';
 import { ShardRouter } from '@platform/sharding';
 import {
-  InternalOperationsClient,
+  InternalCallsClient,
   ServiceTestApp,
 } from '@platform/service/test-utils';
 import type { RunningService } from '@platform/service/nest';
@@ -73,7 +73,7 @@ export class IdentityTestApp implements IdentityEntry {
   }
 
   /** Signed client for this app's internal API. */
-  internal(): InternalOperationsClient {
+  internal(): InternalCallsClient {
     return this.app.internal();
   }
 

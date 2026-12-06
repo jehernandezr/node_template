@@ -1,6 +1,6 @@
 import {
   BillingErrorCode,
-  CheckQuotaOperation,
+  CheckQuotaCall,
   type UsageMetric,
 } from '@contracts/billing';
 import type { InternalClient } from '@platform/internal-api';
@@ -19,7 +19,7 @@ interface CachedUsage {
 }
 
 /**
- * Quotas through the `billing.quotas.check.v1` operation. Keeps the limit and usage of each tenant and metric
+ * Quotas through the `billing.quotas.check.v1` call. Keeps the limit and usage of each tenant and metric
  * for `ttlMs` in the process, so the result can lag billing by up to that time; the requested amount is
  * compared here against what is stored. An `allowed: false` from billing with plenty of room is a blocked subscription and is
  * respected. A tenant without a subscription (the ones the platform seeds) has no quota.
@@ -72,7 +72,7 @@ export class BillingQuotaChecker extends QuotaChecker {
     }
     this.cache.delete(key);
     const outcome = await this.client.call(
-      CheckQuotaOperation,
+      CheckQuotaCall,
       { tenantId, metric },
       { idempotencyKey: this.ids.next().toString() },
     );
@@ -83,7 +83,7 @@ export class BillingQuotaChecker extends QuotaChecker {
       return undefined;
     }
     if (outcome.kind !== CallOutcomeKind.Success) {
-      throw new BillingUnavailableError(CheckQuotaOperation.id, outcome.kind);
+      throw new BillingUnavailableError(CheckQuotaCall.id, outcome.kind);
     }
     const fresh = {
       limit: outcome.value.limit,

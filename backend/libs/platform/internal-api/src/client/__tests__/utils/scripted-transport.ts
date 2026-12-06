@@ -49,7 +49,7 @@ export class ScriptedTransport extends Transport {
   }
 
   override invoke(
-    _operationId: string,
+    _callId: string,
     input: unknown,
     meta: CallMeta,
   ): Promise<CallOutcome<unknown>> {

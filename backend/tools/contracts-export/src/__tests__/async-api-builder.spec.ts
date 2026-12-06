@@ -48,13 +48,13 @@ describe('AsyncApiBuilder', () => {
     });
 
     it('declares who sends and who receives each queue', () => {
-      const operations = doc['operations'] as Obj;
+      const calls = doc['calls'] as Obj;
 
-      expect(operations['reports-commands.send']).toMatchObject({
+      expect(calls['reports-commands.send']).toMatchObject({
         action: 'send',
         'x-producers': ['tasks'],
       });
-      expect(operations['notifications-tasks-events.receive']).toMatchObject({
+      expect(calls['notifications-tasks-events.receive']).toMatchObject({
         action: 'receive',
         'x-consumer': 'notifications',
         messages: [
@@ -69,7 +69,7 @@ describe('AsyncApiBuilder', () => {
   describe('build (messaging details)', () => {
     const doc = builder.build(ContractFixtures.ordersMessaging());
     const channels = doc['channels'] as Record<string, Obj>;
-    const operations = doc['operations'] as Record<string, Obj>;
+    const calls = doc['calls'] as Record<string, Obj>;
     const messages = (doc['components'] as Obj)['messages'] as Record<
       string,
       Obj
@@ -98,34 +98,32 @@ describe('AsyncApiBuilder', () => {
         'orders.order.shipped.v1',
         'audit.entry.logged.v1',
       ]);
-      expect(operations['reporting-events.receive']?.['messages']).toHaveLength(
-        3,
-      );
+      expect(calls['reporting-events.receive']?.['messages']).toHaveLength(3);
     });
 
-    it('publishes each topic as a send operation of its owner', () => {
-      expect(operations['orders-events.publish']).toMatchObject({
+    it('publishes each topic as a send call of its owner', () => {
+      expect(calls['orders-events.publish']).toMatchObject({
         action: 'send',
         channel: { $ref: '#/channels/orders-events' },
         'x-producers': ['orders'],
       });
-      expect(operations['orders-events.publish']?.['messages']).toHaveLength(2);
+      expect(calls['orders-events.publish']?.['messages']).toHaveLength(2);
     });
 
     it('lists the sorted, deduplicated senders of the queue commands', () => {
-      expect(operations['payments-commands.send']?.['x-producers']).toEqual([
+      expect(calls['payments-commands.send']?.['x-producers']).toEqual([
         'audit',
         'orders',
       ]);
     });
 
-    it('keeps the send operation of a queue nobody sends to, with no producers', () => {
-      expect(operations['payments-unused.send']?.['x-producers']).toEqual([]);
+    it('keeps the send call of a queue nobody sends to, with no producers', () => {
+      expect(calls['payments-unused.send']?.['x-producers']).toEqual([]);
     });
 
-    it('omits the send operation of a queue that only receives events', () => {
-      expect(Object.keys(operations)).not.toContain('reporting-events.send');
-      expect(Object.keys(operations)).toContain('reporting-events.receive');
+    it('omits the send call of a queue that only receives events', () => {
+      expect(Object.keys(calls)).not.toContain('reporting-events.send');
+      expect(Object.keys(calls)).toContain('reporting-events.receive');
     });
 
     it('describes each message with its kind, version and owner', () => {

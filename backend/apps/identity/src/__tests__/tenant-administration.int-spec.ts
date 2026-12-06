@@ -1,18 +1,18 @@
 import { UsageMetric } from '@contracts/billing';
 import {
-  ActivateTenantOperation,
+  ActivateTenantCall,
   BillingReference,
-  AuthenticateApiKeyOperation,
-  CreateTenantOperation,
-  DiscardTenantOperation,
-  GetUserAccessOperation,
-  ListMembersByPermissionOperation,
+  AuthenticateApiKeyCall,
+  CreateTenantCall,
+  DiscardTenantCall,
+  GetUserAccessCall,
+  ListMembersByPermissionCall,
   Permission,
-  ReactivateTenantOperation,
-  ReactivateUserOperation,
-  RevokeUserSessionsOperation,
-  SuspendTenantOperation,
-  SuspendUserOperation,
+  ReactivateTenantCall,
+  ReactivateUserCall,
+  RevokeUserSessionsCall,
+  SuspendTenantCall,
+  SuspendUserCall,
   TenantKind,
   TenantRole,
   IdentityErrorCode,
@@ -68,8 +68,8 @@ runtime.describeIfAvailable('tenant administration over HTTP', () => {
     await app.stop();
   });
 
-  it('creates and activates an organization through the internal operations', async () => {
-    const created = await app.internal().invoke(CreateTenantOperation, {
+  it('creates and activates an organization through the internal calls', async () => {
+    const created = await app.internal().invoke(CreateTenantCall, {
       tenantId,
       slug: 'acme',
       name: 'Acme',
@@ -77,7 +77,7 @@ runtime.describeIfAvailable('tenant administration over HTTP', () => {
       kind: TenantKind.Organization,
       ownerUserId: ownerId,
     });
-    const taken = await app.internal().invoke(CreateTenantOperation, {
+    const taken = await app.internal().invoke(CreateTenantCall, {
       tenantId: TestIds.next(),
       slug: 'acme',
       name: 'Another Acme',
@@ -87,7 +87,7 @@ runtime.describeIfAvailable('tenant administration over HTTP', () => {
     });
     const activated = await app
       .internal()
-      .invoke(ActivateTenantOperation, { tenantId });
+      .invoke(ActivateTenantCall, { tenantId });
 
     expect(created).toEqual(
       expect.objectContaining({ kind: CallOutcomeKind.Success }),
@@ -487,19 +487,17 @@ runtime.describeIfAvailable('tenant administration over HTTP', () => {
     const fromOutside = await withKey('198.51.100.9').get('/v1/tenant/members');
     const withoutIp = await app
       .internal()
-      .invoke(AuthenticateApiKeyOperation, { apiKey: secret });
-    const authenticated = await app
-      .internal()
-      .invoke(AuthenticateApiKeyOperation, {
-        apiKey: secret,
-        clientIp: '203.0.113.9',
-      });
-    const wrongIp = await app.internal().invoke(AuthenticateApiKeyOperation, {
+      .invoke(AuthenticateApiKeyCall, { apiKey: secret });
+    const authenticated = await app.internal().invoke(AuthenticateApiKeyCall, {
+      apiKey: secret,
+      clientIp: '203.0.113.9',
+    });
+    const wrongIp = await app.internal().invoke(AuthenticateApiKeyCall, {
       apiKey: secret,
       clientIp: '198.51.100.9',
     });
     const rotated = await owner.post(`/v1/tenant/api-keys/${apiKey.id}/rotate`);
-    const graced = await app.internal().invoke(AuthenticateApiKeyOperation, {
+    const graced = await app.internal().invoke(AuthenticateApiKeyCall, {
       apiKey: secret,
       clientIp: '203.0.113.9',
     });
@@ -509,14 +507,14 @@ runtime.describeIfAvailable('tenant administration over HTTP', () => {
     const revoked = await owner.delete(`/v1/tenant/api-keys/${apiKey.id}`);
     const afterRevoke = await app
       .internal()
-      .invoke(AuthenticateApiKeyOperation, { apiKey: secret });
+      .invoke(AuthenticateApiKeyCall, { apiKey: secret });
     const disabled = await owner.delete(
       `/v1/tenant/service-accounts/${accountId}`,
     );
     const newSecret = (rotated.body as { secret: string }).secret;
     const afterDisable = await app
       .internal()
-      .invoke(AuthenticateApiKeyOperation, { apiKey: newSecret });
+      .invoke(AuthenticateApiKeyCall, { apiKey: newSecret });
     const accounts = await owner.get('/v1/tenant/service-accounts');
 
     expect(ungrantable.body).toMatchObject({
@@ -553,41 +551,39 @@ runtime.describeIfAvailable('tenant administration over HTTP', () => {
     });
   });
 
-  it('suspends and reactivates the tenant and its users through the internal operations', async () => {
+  it('suspends and reactivates the tenant and its users through the internal calls', async () => {
     const access = await app
       .internal()
-      .invoke(GetUserAccessOperation, { userId: ownerId, tenantId });
-    const managers = await app
-      .internal()
-      .invoke(ListMembersByPermissionOperation, {
-        tenantId,
-        permission: Permission.IdentityTenantManage,
-        limit: 1,
-      });
+      .invoke(GetUserAccessCall, { userId: ownerId, tenantId });
+    const managers = await app.internal().invoke(ListMembersByPermissionCall, {
+      tenantId,
+      permission: Permission.IdentityTenantManage,
+      limit: 1,
+    });
     const suspended = await app
       .internal()
-      .invoke(SuspendTenantOperation, { tenantId });
+      .invoke(SuspendTenantCall, { tenantId });
     await new Promise((resolve) =>
       setTimeout(resolve, AuthModuleRules.DEFAULT_CACHE_TTL_MS + 500),
     );
     const blocked = await owner.get('/v1/me/access');
     const reactivated = await app
       .internal()
-      .invoke(ReactivateTenantOperation, { tenantId });
-    const user = await app.internal().invoke(SuspendUserOperation, {
+      .invoke(ReactivateTenantCall, { tenantId });
+    const user = await app.internal().invoke(SuspendUserCall, {
       userId: ownerId,
       reason: 'review',
     });
     const signIn = await olga.signIn();
     const back = await app
       .internal()
-      .invoke(ReactivateUserOperation, { userId: ownerId });
-    const revoked = await app.internal().invoke(RevokeUserSessionsOperation, {
+      .invoke(ReactivateUserCall, { userId: ownerId });
+    const revoked = await app.internal().invoke(RevokeUserSessionsCall, {
       userId: ownerId,
       reason: 'admin_action',
     });
     const spare = TestIds.next();
-    await app.internal().invoke(CreateTenantOperation, {
+    await app.internal().invoke(CreateTenantCall, {
       tenantId: spare,
       slug: 'spare',
       name: 'Spare',
@@ -597,7 +593,7 @@ runtime.describeIfAvailable('tenant administration over HTTP', () => {
     });
     const discarded = await app
       .internal()
-      .invoke(DiscardTenantOperation, { tenantId: spare });
+      .invoke(DiscardTenantCall, { tenantId: spare });
 
     expect(access).toMatchObject({
       value: {

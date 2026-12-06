@@ -74,11 +74,11 @@ describe('CallErrorTranslator', () => {
     ],
     [
       'a domain error of the internal API',
-      new InternalApiError(InternalApiErrorCode.UnknownOperation, 'Unknown'),
+      new InternalApiError(InternalApiErrorCode.UnknownCall, 'Unknown'),
       { started: false },
       CallOutcome.protocolViolation(
-        InternalApiErrorCode.UnknownOperation,
-        InternalApiErrorCode.UnknownOperation,
+        InternalApiErrorCode.UnknownCall,
+        InternalApiErrorCode.UnknownCall,
       ),
     ],
   ])('translates %s', (_label, error, context, expected) => {

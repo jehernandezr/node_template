@@ -48,7 +48,7 @@ export const tenantMoveConfigSchema = z
       .default(TenantMoveStrategy.Batch),
     /** Rows per read and write batch. */
     TENANT_MOVE_BATCH_SIZE: envNumber({ min: 1, max: 10_000 }).default(500),
-    /** Working time of a call; stays under the 6 s deadline of each move operation. */
+    /** Working time of a call; stays under the 6 s deadline of each move call. */
     TENANT_MOVE_CALL_BUDGET_MS: envNumber({ min: 100, max: 5_000 }).default(
       4_000,
     ),

@@ -1,7 +1,7 @@
 import { defineErrorCatalog, ErrorSpecs } from '@contracts/platform';
 import { TenantMoveErrorCode } from './tenant-move-error-code.enum.js';
 
-/** Catalog of `@platform/tenant-move`. No code reaches the client: an internal operation returns them. */
+/** Catalog of `@platform/tenant-move`. No code reaches the client: an internal call returns them. */
 export const tenantMoveErrorCatalog = defineErrorCatalog(TenantMoveErrorCode, {
   [TenantMoveErrorCode.UnknownTarget]: ErrorSpecs.internal(
     400,

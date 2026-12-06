@@ -1,5 +1,5 @@
-/** Identifiers of the internal operations of __name__. */
-export enum __Name__Operation {
+/** Identifiers of the internal calls of __name__. */
+export enum __Name__Call {
   TenantMoveSync = '__name__.tenant-move.sync.v1',
   TenantMoveFinalize = '__name__.tenant-move.finalize.v1',
   TenantMoveAbort = '__name__.tenant-move.abort.v1',

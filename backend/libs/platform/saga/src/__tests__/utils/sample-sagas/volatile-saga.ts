@@ -1,6 +1,6 @@
 import { SagaDefinition } from '../../../definition/saga-definition.js';
 import type { SagaFlow } from '../../../definition/saga-flow.js';
-import { STEP_A, STEP_B, STEP_C } from './sample-operations.js';
+import { STEP_A, STEP_B, STEP_C } from './sample-calls.js';
 import type { SampleState } from './sample-state.js';
 
 /**

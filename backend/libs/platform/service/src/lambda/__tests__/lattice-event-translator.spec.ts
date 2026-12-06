@@ -3,14 +3,14 @@ import { LatticeEventBuilder } from '../../__tests__/utils/lattice-event.builder
 import { ApiGatewayEventBuilder } from '../../__tests__/utils/api-gateway-event.builder.js';
 import { LatticeEventTranslator } from '../lattice-event-translator.js';
 
-const OPERATION = 'identity.access.check.v1';
+const CALL = 'identity.access.check.v1';
 
 describe('LatticeEventTranslator', () => {
   const translator = new LatticeEventTranslator();
 
   it('tells a Lattice event from an API Gateway one', () => {
     expect(
-      translator.accepts(LatticeEventBuilder.anInternalCall(OPERATION).build()),
+      translator.accepts(LatticeEventBuilder.anInternalCall(CALL).build()),
     ).toBe(true);
     expect(translator.accepts(ApiGatewayEventBuilder.aRequest().build())).toBe(
       false,
@@ -18,13 +18,13 @@ describe('LatticeEventTranslator', () => {
   });
 
   it.each([
-    [`/internal/operations/${OPERATION}`, true],
+    [`/internal/calls/${CALL}`, true],
     ['/v1/tasks', false],
-    ['/internal/operations', false],
-    ['/internal/operationsx/a', false],
-    ['/internal/operations/../../v1/tasks', false],
-    ['/internal/operations/%2e%2e/%2E%2e/v1/tasks', false],
-    ['/internal/operations/./x', true],
+    ['/internal/calls', false],
+    ['/internal/callsx/a', false],
+    ['/internal/calls/../../v1/tasks', false],
+    ['/internal/calls/%2e%2e/%2E%2e/v1/tasks', false],
+    ['/internal/calls/./x', true],
   ])('treats %s as an internal call: %s', (path, internal) => {
     expect(
       translator.isInternalCall(
@@ -38,15 +38,15 @@ describe('LatticeEventTranslator', () => {
       translator.toApiGatewayEvent(
         LatticeEventBuilder.aRequest(
           'POST',
-          `/internal/operations/x/%2e%2e/${OPERATION}`,
+          `/internal/calls/x/%2e%2e/${CALL}`,
         ).build(),
       ).rawPath,
-    ).toBe(`/internal/operations/${OPERATION}`);
+    ).toBe(`/internal/calls/${CALL}`);
   });
 
   it('keeps the method, path, body and joins repeated header values', () => {
     const event = translator.toApiGatewayEvent(
-      LatticeEventBuilder.anInternalCall(OPERATION)
+      LatticeEventBuilder.anInternalCall(CALL)
         .withHeaders({
           'Content-Type': ['application/json'],
           accept: ['a', 'b'],
@@ -56,7 +56,7 @@ describe('LatticeEventTranslator', () => {
     );
 
     expect(event).toMatchObject({
-      rawPath: `/internal/operations/${OPERATION}`,
+      rawPath: `/internal/calls/${CALL}`,
       rawQueryString: '',
       requestContext: { http: { method: 'POST' } },
       body: 'eyJhIjoxfQ==',
@@ -67,18 +67,18 @@ describe('LatticeEventTranslator', () => {
 
   it('drops the query the path carries and builds it from the query parameters', () => {
     const event = translator.toApiGatewayEvent(
-      LatticeEventBuilder.aRequest('POST', '/internal/operations/x?a=1')
+      LatticeEventBuilder.aRequest('POST', '/internal/calls/x?a=1')
         .withQuery({ a: ['1'] })
         .build(),
     );
 
-    expect(event.rawPath).toBe('/internal/operations/x');
+    expect(event.rawPath).toBe('/internal/calls/x');
     expect(event.rawQueryString).toBe('a=1');
   });
 
   it('builds the query string from every value of each parameter', () => {
     const event = translator.toApiGatewayEvent(
-      LatticeEventBuilder.aRequest('GET', '/internal/operations/x')
+      LatticeEventBuilder.aRequest('GET', '/internal/calls/x')
         .withQuery({ a: ['1', '2'], b: ['x y'] })
         .build(),
     );
@@ -88,7 +88,7 @@ describe('LatticeEventTranslator', () => {
 
   it('passes the authenticated caller as the identity header', () => {
     const event = translator.toApiGatewayEvent(
-      LatticeEventBuilder.anInternalCall(OPERATION)
+      LatticeEventBuilder.anInternalCall(CALL)
         .fromRole('nt-dev-tasks-api-task')
         .build(),
     );
@@ -100,7 +100,7 @@ describe('LatticeEventTranslator', () => {
 
   it('passes an sts caller principal as it arrived', () => {
     const event = translator.toApiGatewayEvent(
-      LatticeEventBuilder.anInternalCall(OPERATION)
+      LatticeEventBuilder.anInternalCall(CALL)
         .fromStsSession('nt-dev-tasks-api-task')
         .build(),
     );
@@ -112,7 +112,7 @@ describe('LatticeEventTranslator', () => {
 
   it('drops an identity header the request carried itself', () => {
     const event = translator.toApiGatewayEvent(
-      LatticeEventBuilder.anInternalCall(OPERATION)
+      LatticeEventBuilder.anInternalCall(CALL)
         .withHeaders({
           [InternalHeader.LatticeIdentity]: [
             'Principal=arn:aws:sts::123456789012:assumed-role/forged/s',

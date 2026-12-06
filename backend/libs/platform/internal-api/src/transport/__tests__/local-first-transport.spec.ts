@@ -9,8 +9,8 @@ class NamedTransport extends Transport {
     super();
   }
 
-  override async invoke(operationId: string): Promise<Outcome<unknown>> {
-    return CallOutcome.success({ via: this.name, operationId });
+  override async invoke(callId: string): Promise<Outcome<unknown>> {
+    return CallOutcome.success({ via: this.name, callId });
   }
 }
 
@@ -26,24 +26,24 @@ describe('LocalFirstTransport', () => {
     new NamedTransport('remote'),
   );
 
-  it('calls an operation of the service itself through the local router', async () => {
+  it('calls a call of the service itself through the local router', async () => {
     await expect(
       transport.invoke('identity.tenants.create.v1', {}, meta),
     ).resolves.toEqual(
       CallOutcome.success({
         via: 'local',
-        operationId: 'identity.tenants.create.v1',
+        callId: 'identity.tenants.create.v1',
       }),
     );
   });
 
-  it('calls an operation of another service through the network', async () => {
+  it('calls a call of another service through the network', async () => {
     await expect(
       transport.invoke('billing.accounts.open.v1', {}, meta),
     ).resolves.toEqual(
       CallOutcome.success({
         via: 'remote',
-        operationId: 'billing.accounts.open.v1',
+        callId: 'billing.accounts.open.v1',
       }),
     );
   });

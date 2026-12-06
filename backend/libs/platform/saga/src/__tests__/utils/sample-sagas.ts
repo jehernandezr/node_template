@@ -16,5 +16,5 @@ export {
   STEP_C,
   LOOKUP,
   LOOSE_A,
-} from './sample-sagas/sample-operations.js';
+} from './sample-sagas/sample-calls.js';
 export type { SampleState } from './sample-sagas/sample-state.js';

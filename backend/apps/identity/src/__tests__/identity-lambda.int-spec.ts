@@ -8,7 +8,7 @@ import {
 } from '@platform/kernel/test-utils';
 import { CallOutcomeKind } from '@platform/primitives';
 import { LambdaBootstrap, ServiceBootstrap } from '@platform/service/nest';
-import { IdentityErrorCode, IdentityOperation } from '@contracts/identity';
+import { IdentityErrorCode, IdentityCall } from '@contracts/identity';
 import { InternalHeader } from '@platform/internal-api';
 import {
   ApiGatewayEventBuilder,
@@ -90,7 +90,7 @@ runtime.describeIfAvailable('identity on Lambda', () => {
 
   describe('with VPC Lattice events', () => {
     const internalCall = (roleName: string) =>
-      LatticeEventBuilder.anInternalCall(IdentityOperation.GetUserProfile)
+      LatticeEventBuilder.anInternalCall(IdentityCall.GetUserProfile)
         .fromRole(roleName)
         .withHeaders({
           'content-type': ['application/json'],
@@ -161,10 +161,7 @@ runtime.describeIfAvailable('identity on Lambda', () => {
         const handler = await latticeHandler();
 
         const response = await handler(
-          aRequest(
-            'POST',
-            `/internal/operations/${IdentityOperation.GetUserProfile}`,
-          )
+          aRequest('POST', `/internal/calls/${IdentityCall.GetUserProfile}`)
             .withHeaders(forgedHeaders())
             .withBody(forgedBody())
             .build(),
@@ -199,7 +196,7 @@ runtime.describeIfAvailable('identity on Lambda', () => {
       };
       const call = (address: { host: string; port: number } | undefined) =>
         fetch(
-          `http://${address?.host}:${address?.port}/internal/operations/${IdentityOperation.GetUserProfile}`,
+          `http://${address?.host}:${address?.port}/internal/calls/${IdentityCall.GetUserProfile}`,
           { method: 'POST', headers: forgedHeaders(), body: forgedBody() },
         );
 

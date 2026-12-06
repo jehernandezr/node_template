@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { IdentityTenantMoveOperations } from '@contracts/identity';
+import { IdentityTenantMoveCalls } from '@contracts/identity';
 import { ConfigModule } from '@platform/config/nest';
 import { SagaModule } from '@platform/saga/nest';
 import {
@@ -55,7 +55,7 @@ const IDENTITY_TENANT_MOVE_MANIFESTS: readonly TenantMoveManifest[] = [
 
 /**
  * Tenant moves: the `MoveTenant` saga, its log, the source cleanup and identity's move
- * operations. The listener of those operations lives in `TenantMoveModule`, which imports the modules it needs.
+ * calls. The listener of those calls lives in `TenantMoveModule`, which imports the modules it needs.
  */
 @Module({
   imports: [
@@ -65,7 +65,7 @@ const IDENTITY_TENANT_MOVE_MANIFESTS: readonly TenantMoveManifest[] = [
     ConfigModule.forFeature(TenantMoveConfig),
     SagaModule.forFeature([MoveTenantSaga]),
     TenantMoveModule.forFeature({
-      operations: IdentityTenantMoveOperations,
+      calls: IdentityTenantMoveCalls,
       manifests: IDENTITY_TENANT_MOVE_MANIFESTS,
       listener: IdentityTenantMoveListener,
       imports: [

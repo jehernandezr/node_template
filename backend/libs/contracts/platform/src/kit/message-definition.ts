@@ -64,7 +64,7 @@ export function defineMessage<K extends MessageKind, P extends z.ZodType>(
   });
 }
 
-/** Owning service of a message or operation: the first segment of the id. */
+/** Owning service of a message or call: the first segment of the id. */
 export function serviceOfId(id: string): string {
   return id.slice(0, id.indexOf('.'));
 }

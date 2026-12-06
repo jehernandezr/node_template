@@ -5,8 +5,8 @@ import { PlatformError } from '@platform/kernel';
 export class ShardsUnavailableError extends PlatformError {
   readonly code = PlatformErrorCode.InternalUnexpected;
 
-  constructor(operation: string, shards: readonly string[]) {
-    super(`${operation} did not reach the shards ${shards.join(', ')}`, {
+  constructor(call: string, shards: readonly string[]) {
+    super(`${call} did not reach the shards ${shards.join(', ')}`, {
       retryable: true,
     });
   }

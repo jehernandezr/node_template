@@ -26,7 +26,7 @@ In `front/microfrontends/reports`:
 
 - `.gitignore`, `analysis_options.yaml`, `l10n.yaml` and `README.md`.
 - `pubspec.yaml` (`mf_reports`, with exact versions) and `lib/mf_reports.dart`, with `reportsManifest`: the list route, the child detail route and the `ReportsAccess.read` access rule.
-- `lib/src/shared/`: `constants/reports_paths.dart` (`reportsId`, `reportsMenuLabel` and `ReportsPaths`), `constants/reports_access.dart` (`ReportsAccess.read = AccessRule.authenticated()`) and `constants/reports_demo.dart`; `enums/reports_operation.dart`; `types/reports_item.dart` and `types/reports_not_found_exception.dart`.
+- `lib/src/shared/`: `constants/reports_paths.dart` (`reportsId`, `reportsMenuLabel` and `ReportsPaths`), `constants/reports_access.dart` (`ReportsAccess.read = AccessRule.authenticated()`) and `constants/reports_demo.dart`; `enums/reports_call.dart`; `types/reports_item.dart` and `types/reports_not_found_exception.dart`.
 - `lib/src/data/`: `reports_repository.dart` (the port), `fake_reports_repository.dart` with `DemoBehavior`, and `reports_data.dart` with `RepositoryBinding.demoOnly`.
 - `lib/src/screens/`: `reports_list_controller.dart` and `reports_detail_controller.dart` with `AsyncLoader`; `reports_list_screen.dart` and `reports_detail_screen.dart` with `ControllerBuilder`; `reports_screens.dart` with the static `ReportsScreens` and `DeferredLocalizations`; `screens.dart`.
 - `lib/src/l10n/app_es.arb` and `app_en.arb`, and `test/` with `utils/reports_test_app.dart` (`ReportsTestApp`), `utils/scripted_reports_repository.dart`, `manifest_test.dart`, and tests for `data/`, `screens/` and `l10n/`.

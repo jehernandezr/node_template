@@ -1,7 +1,7 @@
 import {
   defineServiceContract,
-  defineTenantDirectoryOperations,
-  defineTenantMoveOperations,
+  defineTenantDirectoryCalls,
+  defineTenantMoveCalls,
 } from '@contracts/platform';
 import {
   BillingLimits,
@@ -20,7 +20,7 @@ import {
   BillingCommand,
   BillingErrorCode,
   BillingEvent,
-  BillingOperation,
+  BillingCall,
   BillingQueue,
   BillingRoute,
   BillingTopic,
@@ -48,23 +48,22 @@ import {
   ListPlansRoute,
 } from './http/billing.routes.js';
 import {
-  CheckQuotaOperation,
-  CloseAccountOperation,
-  GetEntitlementsOperation,
-  ListInvoiceChangesOperation,
-  MarkInvoiceFailedOperation,
-  MarkInvoicePaidOperation,
-  OpenAccountOperation,
-} from './internal/billing.operations.js';
+  CheckQuotaCall,
+  CloseAccountCall,
+  GetEntitlementsCall,
+  ListInvoiceChangesCall,
+  MarkInvoiceFailedCall,
+  MarkInvoicePaidCall,
+  OpenAccountCall,
+} from './internal/billing.calls.js';
 import * as schemas from './schemas/index.js';
 
-/** The billing tenant move operations, with their exact type to register and call them. */
-export const BillingTenantMoveOperations =
-  defineTenantMoveOperations('billing');
+/** The billing tenant move calls, with their exact type to register and call them. */
+export const BillingTenantMoveCalls = defineTenantMoveCalls('billing');
 
-/** The billing tenant directory operations, with their exact type to register and call them. */
-export const BillingTenantDirectoryOperations =
-  defineTenantDirectoryOperations('billing');
+/** The billing tenant directory calls, with their exact type to register and call them. */
+export const BillingTenantDirectoryCalls =
+  defineTenantDirectoryCalls('billing');
 
 /** Contract of the billing service: plans, subscriptions, usage, invoices, quotas and events. */
 export const billingContract = defineServiceContract({
@@ -81,7 +80,7 @@ export const billingContract = defineServiceContract({
     UsageAggregationKind,
     BillingErrorCode,
     BillingRoute,
-    BillingOperation,
+    BillingCall,
     BillingEvent,
     BillingCommand,
     BillingTopic,
@@ -145,22 +144,21 @@ export const billingContract = defineServiceContract({
     listInvoices: ListInvoicesRoute,
     getInvoice: GetInvoiceRoute,
   },
-  operations: {
-    openAccount: OpenAccountOperation,
-    closeAccount: CloseAccountOperation,
-    getEntitlements: GetEntitlementsOperation,
-    checkQuota: CheckQuotaOperation,
-    markInvoicePaid: MarkInvoicePaidOperation,
-    markInvoiceFailed: MarkInvoiceFailedOperation,
-    listInvoiceChanges: ListInvoiceChangesOperation,
-    tenantMoveSync: BillingTenantMoveOperations.tenantMoveSync,
-    tenantMoveFinalize: BillingTenantMoveOperations.tenantMoveFinalize,
-    tenantMoveAbort: BillingTenantMoveOperations.tenantMoveAbort,
-    tenantMoveSwitch: BillingTenantMoveOperations.tenantMoveSwitch,
-    tenantMoveCleanup: BillingTenantMoveOperations.tenantMoveCleanup,
-    tenantDirectoryPlace: BillingTenantDirectoryOperations.tenantDirectoryPlace,
-    tenantDirectoryRemove:
-      BillingTenantDirectoryOperations.tenantDirectoryRemove,
+  calls: {
+    openAccount: OpenAccountCall,
+    closeAccount: CloseAccountCall,
+    getEntitlements: GetEntitlementsCall,
+    checkQuota: CheckQuotaCall,
+    markInvoicePaid: MarkInvoicePaidCall,
+    markInvoiceFailed: MarkInvoiceFailedCall,
+    listInvoiceChanges: ListInvoiceChangesCall,
+    tenantMoveSync: BillingTenantMoveCalls.tenantMoveSync,
+    tenantMoveFinalize: BillingTenantMoveCalls.tenantMoveFinalize,
+    tenantMoveAbort: BillingTenantMoveCalls.tenantMoveAbort,
+    tenantMoveSwitch: BillingTenantMoveCalls.tenantMoveSwitch,
+    tenantMoveCleanup: BillingTenantMoveCalls.tenantMoveCleanup,
+    tenantDirectoryPlace: BillingTenantDirectoryCalls.tenantDirectoryPlace,
+    tenantDirectoryRemove: BillingTenantDirectoryCalls.tenantDirectoryRemove,
   },
   events: {
     subscriptionChanged: SubscriptionChangedEvent,

@@ -1,11 +1,11 @@
 import { InternalApiError } from '../errors/internal-api-error.js';
 import { InternalApiErrorCode } from '../errors/internal-api-error-code.enum.js';
 import type { HandlerResult } from '../server/handler-result.js';
-import { OperationHandler } from '../server/operation-handler.js';
+import { CallHandler } from '../server/call-handler.js';
 import type { CallMeta } from '../transport/call-meta.js';
 
-/** Adapts a method decorated with `@InternalHandler` to the `OperationHandler` port. */
-export class BoundMethodHandler extends OperationHandler {
+/** Adapts a method decorated with `@InternalHandler` to the `CallHandler` port. */
+export class BoundMethodHandler extends CallHandler {
   private readonly method: (
     input: unknown,
     context: CallMeta,

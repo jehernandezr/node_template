@@ -9,7 +9,7 @@ import type {
  * still subscribes to, by name or through a subscription without a filter to its topic, or a command type that a
  * service still sends, in the base topology or in the new one, stays. A topology without per-command producers falls
  * back to the producers of the command's queue.
- * Operation versions are not checked: the topology names the services each service calls, not the operations.
+ * Call versions are not checked: the topology names the services each service calls, not the calls.
  */
 export class ContractCompatibility {
   /**
@@ -23,7 +23,7 @@ export class ContractCompatibility {
       head.contracts.flatMap((contract) => [
         ...contract.events,
         ...contract.commands,
-        ...contract.operations,
+        ...contract.calls,
       ]),
     );
     const queues = this.unique([...base.queues, ...head.queues]);

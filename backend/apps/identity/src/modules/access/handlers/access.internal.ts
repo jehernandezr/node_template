@@ -3,8 +3,8 @@ import { InternalHandler } from '@platform/internal-api/nest';
 import type { HandlerResult } from '@platform/internal-api';
 import { CallOutcome } from '@platform/primitives';
 import {
-  GetUserAccessOperation,
-  ListMembersByPermissionOperation,
+  GetUserAccessCall,
+  ListMembersByPermissionCall,
   type GetUserAccessInput,
   type ListMembersByPermissionInput,
   type UserAccess,
@@ -13,7 +13,7 @@ import {
 import { AccessResolver } from '../application/access-resolver.js';
 import { ListMembersByPermissionUseCase } from '../application/use-cases/list-members-by-permission.use-case.js';
 
-/** Internal operations other services call to read a user's access and the members with a permission. */
+/** Internal calls other services call to read a user's access and the members with a permission. */
 @Injectable()
 export class AccessInternalHandler {
   constructor(
@@ -22,11 +22,11 @@ export class AccessInternalHandler {
   ) {}
 
   /**
-   * Internal operation that returns the access of a user in a tenant.
+   * Internal call that returns the access of a user in a tenant.
    * @param input User and tenant.
    * @returns The access, or the business error.
    */
-  @InternalHandler(GetUserAccessOperation)
+  @InternalHandler(GetUserAccessCall)
   async getUserAccess(
     input: GetUserAccessInput,
   ): Promise<HandlerResult<UserAccess>> {
@@ -38,11 +38,11 @@ export class AccessInternalHandler {
   }
 
   /**
-   * Internal operation that lists the members of a tenant that hold a permission.
+   * Internal call that lists the members of a tenant that hold a permission.
    * @param input Tenant, permission and cursor.
    * @returns One page of members.
    */
-  @InternalHandler(ListMembersByPermissionOperation)
+  @InternalHandler(ListMembersByPermissionCall)
   async listMembersByPermission(
     input: ListMembersByPermissionInput,
   ): Promise<HandlerResult<UserRefPage>> {

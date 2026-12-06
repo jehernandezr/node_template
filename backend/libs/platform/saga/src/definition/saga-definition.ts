@@ -1,4 +1,4 @@
-import type { OperationResolver } from '@platform/internal-api';
+import type { CallResolver } from '@platform/internal-api';
 import type { CompiledSaga } from './compiled-saga.js';
 import { SagaFlow } from './saga-flow.js';
 
@@ -16,10 +16,10 @@ export abstract class SagaDefinition<TState = unknown> {
 
   /**
    * Runs `define` and validates the result. Throws `SagaError` if it is invalid.
-   * @param resolver Resolver of the operations.
+   * @param resolver Resolver of the calls.
    * @returns The compiled saga.
    */
-  build(resolver: OperationResolver): CompiledSaga<TState> {
+  build(resolver: CallResolver): CompiledSaga<TState> {
     const flow = new SagaFlow<TState>(resolver);
     this.define(flow);
     return flow.compile(this.type);

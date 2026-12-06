@@ -1,7 +1,7 @@
-import { RecordingProcessedOperationStore } from './recording-processed-operation-store.js';
+import { RecordingProcessedCallStore } from './recording-processed-call-store.js';
 
 /** In-memory store that signals every time someone renews a lease, to wait for the renewal without sleeping. */
-export class RenewalSignalingStore extends RecordingProcessedOperationStore {
+export class RenewalSignalingStore extends RecordingProcessedCallStore {
   renewals = 0;
   private waiting: Array<() => void> = [];
 

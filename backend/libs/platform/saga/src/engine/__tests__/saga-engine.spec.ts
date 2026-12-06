@@ -39,22 +39,22 @@ class StaleRunInvoker extends FakeParticipant {
 
   constructor(
     private readonly takeOver: () => Promise<void>,
-    private readonly operationId: string,
+    private readonly callId: string,
   ) {
     super();
   }
 
   override async invoke(
-    operationId: string,
+    callId: string,
     input: unknown,
     key: string,
     options?: Parameters<FakeParticipant['invoke']>[3],
   ): Promise<CallOutcome<unknown>> {
-    if (this.armed && operationId === this.operationId) {
+    if (this.armed && callId === this.callId) {
       this.armed = false;
       await this.takeOver();
     }
-    return super.invoke(operationId, input, key, options);
+    return super.invoke(callId, input, key, options);
   }
 }
 
@@ -87,7 +87,7 @@ describe('SagaEngine', () => {
         c: 'c-3',
         bAt: '1970-01-01T00:00:00.000Z',
       });
-      expect(participant.operations()).toEqual([
+      expect(participant.callIds()).toEqual([
         'a.create.v1',
         'b.create.v1',
         'c.create.v1',
@@ -166,7 +166,7 @@ describe('SagaEngine', () => {
       await expect(
         kit.sagas.start(ThreeStepSaga, {}, { sagaId: 's1' }),
       ).rejects.toBeInstanceOf(ProcessDied);
-      expect(participant.operations()).toEqual(['a.create.v1']);
+      expect(participant.callIds()).toEqual(['a.create.v1']);
 
       kit.clock.advance(30_001);
       const resumed = await kit.engineFor('node-b').resume('s1');
@@ -242,7 +242,7 @@ describe('SagaEngine', () => {
         SagaErrorCode.LeaseNotAcquired,
       );
       expect(
-        participant.calls.filter((c) => c.operationId === 'b.create.v1'),
+        participant.calls.filter((c) => c.callId === 'b.create.v1'),
       ).toHaveLength(1);
       expect(participant.effects.get('b.create.v1')).toBe(1);
     });
@@ -293,7 +293,7 @@ describe('SagaEngine', () => {
       const steps = (await store.steps('s1')).map((entry) => ({
         stepIndex: entry.stepIndex,
         direction: entry.direction,
-        operationId: entry.operationId,
+        callId: entry.callId,
         status: entry.status,
         idempotencyKey: entry.idempotencyKey,
         input: entry.input,

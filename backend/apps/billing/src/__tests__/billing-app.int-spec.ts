@@ -2,17 +2,17 @@ import {
   BillingCommand,
   BillingErrorCode,
   BillingEvent,
-  BillingTenantDirectoryOperations,
-  CheckQuotaOperation,
-  CloseAccountOperation,
+  BillingTenantDirectoryCalls,
+  CheckQuotaCall,
+  CloseAccountCall,
   type Invoice,
   type InvoiceChangePage,
   type InvoicePage,
   InvoiceStatus,
-  ListInvoiceChangesOperation,
-  MarkInvoiceFailedOperation,
-  MarkInvoicePaidOperation,
-  OpenAccountOperation,
+  ListInvoiceChangesCall,
+  MarkInvoiceFailedCall,
+  MarkInvoicePaidCall,
+  OpenAccountCall,
   type PlanCatalog,
   type Subscription,
   SubscriptionStatus,
@@ -96,9 +96,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
     });
 
     const open = (tenantId: string) =>
-      app
-        .internal()
-        .invoke(OpenAccountOperation, { tenantId, ownerUserId: OWNER });
+      app.internal().invoke(OpenAccountCall, { tenantId, ownerUserId: OWNER });
 
     const published = (tenantId: string, type: string) =>
       app.rowsOf<{ envelope: { data: Record<string, unknown> } }>(
@@ -180,7 +178,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
       );
       const usage = (await owner.get('/v1/billing/usage'))
         .body as UsageOverview;
-      const quota = await app.internal().invoke(CheckQuotaOperation, {
+      const quota = await app.internal().invoke(CheckQuotaCall, {
         tenantId: TENANT_A,
         metric: UsageMetric.ApiCalls,
         requested: 99_961,
@@ -362,7 +360,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
         total: { amountMinor: 189_000, currency: 'COP' },
       });
 
-      const failed = await app.internal().invoke(MarkInvoiceFailedOperation, {
+      const failed = await app.internal().invoke(MarkInvoiceFailedCall, {
         tenantId: TENANT_A,
         invoiceId: invoice.id,
         failedAt: new Date().toISOString(),
@@ -372,7 +370,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
           .get(IssueInvoiceUseCase)
           .execute(TENANT_A, new Date().toISOString().slice(0, 10)),
       );
-      await app.internal().invoke(MarkInvoiceFailedOperation, {
+      await app.internal().invoke(MarkInvoiceFailedCall, {
         tenantId: TENANT_A,
         invoiceId: String(next?.id),
         failedAt: new Date().toISOString(),
@@ -410,7 +408,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
         code: BillingErrorCode.SubscriptionNotChangeable,
       });
 
-      const paid = await app.internal().invoke(MarkInvoicePaidOperation, {
+      const paid = await app.internal().invoke(MarkInvoicePaidCall, {
         tenantId: TENANT_A,
         invoiceId: invoice.id,
         paidAt: new Date().toISOString(),
@@ -419,7 +417,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
       });
       const stillOwing = (await owner.get('/v1/billing/subscription'))
         .body as Subscription;
-      await app.internal().invoke(MarkInvoicePaidOperation, {
+      await app.internal().invoke(MarkInvoicePaidCall, {
         tenantId: TENANT_A,
         invoiceId: String(next?.id),
         paidAt: new Date().toISOString(),
@@ -609,7 +607,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
           TENANT_F,
           `SELECT id FROM invoices WHERE tenant_id = '${TENANT_F}' AND status = '${InvoiceStatus.Issued}'`,
         );
-        await app.internal().invoke(MarkInvoiceFailedOperation, {
+        await app.internal().invoke(MarkInvoiceFailedCall, {
           tenantId: TENANT_F,
           invoiceId: String(invoice?.id),
           failedAt: new Date().toISOString(),
@@ -653,7 +651,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
           reference: 'gateway-9001',
         };
 
-        const short = await app.internal().invoke(MarkInvoicePaidOperation, {
+        const short = await app.internal().invoke(MarkInvoicePaidCall, {
           ...paid,
           amount: {
             amountMinor: Number(issued?.totalMinor) - 1,
@@ -664,16 +662,16 @@ new ContainerRuntime(process.env).describeIfAvailable(
           amountMinor: Number(issued?.totalMinor),
           currency: String(issued?.currency),
         };
-        const exact = await app.internal().invoke(MarkInvoicePaidOperation, {
+        const exact = await app.internal().invoke(MarkInvoicePaidCall, {
           ...paid,
           amount: total,
         });
-        await app.internal().invoke(MarkInvoicePaidOperation, {
+        await app.internal().invoke(MarkInvoicePaidCall, {
           ...paid,
           reference: 'gateway-9002',
           amount: total,
         });
-        await app.internal().invoke(MarkInvoicePaidOperation, {
+        await app.internal().invoke(MarkInvoicePaidCall, {
           ...paid,
           amount: total,
         });
@@ -711,7 +709,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
         const owed = [await issue(), await issue(), await issue()];
         await Promise.all(
           owed.map((invoice) =>
-            app.internal().invoke(MarkInvoiceFailedOperation, {
+            app.internal().invoke(MarkInvoiceFailedCall, {
               tenantId: TENANT_E,
               invoiceId: String(invoice?.id),
               failedAt: new Date().toISOString(),
@@ -725,7 +723,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
 
         await Promise.all(
           owed.map((invoice) =>
-            app.internal().invoke(MarkInvoicePaidOperation, {
+            app.internal().invoke(MarkInvoicePaidCall, {
               tenantId: TENANT_E,
               invoiceId: String(invoice?.id),
               paidAt: new Date().toISOString(),
@@ -751,7 +749,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
           );
         const owed = [await issue(), await issue()];
         for (const invoice of owed) {
-          await app.internal().invoke(MarkInvoiceFailedOperation, {
+          await app.internal().invoke(MarkInvoiceFailedCall, {
             tenantId: TENANT_E,
             invoiceId: String(invoice?.id),
             failedAt: new Date().toISOString(),
@@ -792,7 +790,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
         const owed = await inTenant(TENANT_G, () =>
           app.get(IssueInvoiceUseCase).execute(TENANT_G, today()),
         );
-        await app.internal().invoke(MarkInvoiceFailedOperation, {
+        await app.internal().invoke(MarkInvoiceFailedCall, {
           tenantId: TENANT_G,
           invoiceId: String(owed?.id),
           failedAt: new Date().toISOString(),
@@ -806,7 +804,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
           `SELECT id FROM invoices WHERE tenant_id = '${TENANT_G}'`,
         );
 
-        await app.internal().invoke(MarkInvoicePaidOperation, {
+        await app.internal().invoke(MarkInvoicePaidCall, {
           tenantId: TENANT_G,
           invoiceId: String(owed?.id),
           paidAt: new Date().toISOString(),
@@ -869,8 +867,8 @@ new ContainerRuntime(process.env).describeIfAvailable(
             reason: 'insufficient_funds',
           };
 
-          await app.internal().invoke(MarkInvoiceFailedOperation, notice);
-          await app.internal().invoke(MarkInvoiceFailedOperation, notice);
+          await app.internal().invoke(MarkInvoiceFailedCall, notice);
+          await app.internal().invoke(MarkInvoiceFailedCall, notice);
 
           await expect(failuresOf(String(invoice?.id))).resolves.toEqual([
             { failed_attempts: 1 },
@@ -901,7 +899,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
               .failed(TENANT_H, invoiceId, new Date(), 1),
           );
 
-          await app.internal().invoke(MarkInvoiceFailedOperation, {
+          await app.internal().invoke(MarkInvoiceFailedCall, {
             tenantId: TENANT_H,
             invoiceId,
             failedAt: new Date().toISOString(),
@@ -919,7 +917,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
         it('applies a late notice to the attempt it names and leaves the retry in flight to its own notice', async () => {
           const invoice = await issueToH();
           const invoiceId = String(invoice?.id);
-          await app.internal().invoke(MarkInvoiceFailedOperation, {
+          await app.internal().invoke(MarkInvoiceFailedCall, {
             tenantId: TENANT_H,
             invoiceId,
             failedAt: new Date().toISOString(),
@@ -930,14 +928,14 @@ new ContainerRuntime(process.env).describeIfAvailable(
           );
           await app.get(CloseInvoicePeriodsJob).run(JobContexts.live());
 
-          const late = await app.internal().invoke(MarkInvoiceFailedOperation, {
+          const late = await app.internal().invoke(MarkInvoiceFailedCall, {
             tenantId: TENANT_H,
             invoiceId,
             failedAt: new Date().toISOString(),
             attemptId: await attemptIdOf(invoiceId, 1),
           });
           const failuresAfterLate = await failuresOf(invoiceId);
-          const paid = await app.internal().invoke(MarkInvoicePaidOperation, {
+          const paid = await app.internal().invoke(MarkInvoicePaidCall, {
             tenantId: TENANT_H,
             invoiceId,
             attemptId: await attemptIdOf(invoiceId, 2),
@@ -968,7 +966,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
         it('refuses a late approval of a declined attempt and leaves the retry the job reserved to its own notice', async () => {
           const invoice = await issueToH();
           const invoiceId = String(invoice?.id);
-          await app.internal().invoke(MarkInvoiceFailedOperation, {
+          await app.internal().invoke(MarkInvoiceFailedCall, {
             tenantId: TENANT_H,
             invoiceId,
             failedAt: new Date().toISOString(),
@@ -983,19 +981,17 @@ new ContainerRuntime(process.env).describeIfAvailable(
             `UPDATE payment_attempts SET status = 'requested' WHERE invoice_id = '${invoiceId}' AND attempt = 2`,
           );
 
-          const refused = await app
-            .internal()
-            .invoke(MarkInvoicePaidOperation, {
-              tenantId: TENANT_H,
-              invoiceId,
-              attemptId: await attemptIdOf(invoiceId, 1),
-              paidAt: new Date().toISOString(),
-              reference: 'ref-of-first',
-              amount: {
-                amountMinor: Number(invoice?.totalMinor),
-                currency: String(invoice?.currency),
-              },
-            });
+          const refused = await app.internal().invoke(MarkInvoicePaidCall, {
+            tenantId: TENANT_H,
+            invoiceId,
+            attemptId: await attemptIdOf(invoiceId, 1),
+            paidAt: new Date().toISOString(),
+            reference: 'ref-of-first',
+            amount: {
+              amountMinor: Number(invoice?.totalMinor),
+              currency: String(invoice?.currency),
+            },
+          });
 
           expect(refused).toMatchObject({
             code: BillingErrorCode.InvoiceInvalidState,
@@ -1015,14 +1011,12 @@ new ContainerRuntime(process.env).describeIfAvailable(
         it('refuses a notice about an attempt that is not one of the invoice', async () => {
           const invoice = await issueToH();
 
-          const refused = await app
-            .internal()
-            .invoke(MarkInvoiceFailedOperation, {
-              tenantId: TENANT_H,
-              invoiceId: String(invoice?.id),
-              failedAt: new Date().toISOString(),
-              attemptId: UNKNOWN_ATTEMPT,
-            });
+          const refused = await app.internal().invoke(MarkInvoiceFailedCall, {
+            tenantId: TENANT_H,
+            invoiceId: String(invoice?.id),
+            failedAt: new Date().toISOString(),
+            attemptId: UNKNOWN_ATTEMPT,
+          });
 
           expect(refused).toMatchObject({
             code: BillingErrorCode.InvoiceNotFound,
@@ -1036,13 +1030,11 @@ new ContainerRuntime(process.env).describeIfAvailable(
 
     it('pages the invoices of a tenant, newest first, for the services that keep a copy', async () => {
       const pageOf = async (after?: string): Promise<InvoiceChangePage> => {
-        const outcome = await app
-          .internal()
-          .invoke(ListInvoiceChangesOperation, {
-            tenantId: TENANT_A,
-            limit: 1,
-            ...(after === undefined ? {} : { after }),
-          });
+        const outcome = await app.internal().invoke(ListInvoiceChangesCall, {
+          tenantId: TENANT_A,
+          limit: 1,
+          ...(after === undefined ? {} : { after }),
+        });
         expect(outcome.kind).toBe(CallOutcomeKind.Success);
         return outcome.kind === CallOutcomeKind.Success
           ? (outcome.value as InvoiceChangePage)
@@ -1062,10 +1054,10 @@ new ContainerRuntime(process.env).describeIfAvailable(
     it('refuses to close an account that was already invoiced and closes one that was not', async () => {
       const invoiced = await app
         .internal()
-        .invoke(CloseAccountOperation, { tenantId: TENANT_A });
+        .invoke(CloseAccountCall, { tenantId: TENANT_A });
       const fresh = await app
         .internal()
-        .invoke(CloseAccountOperation, { tenantId: TENANT_B });
+        .invoke(CloseAccountCall, { tenantId: TENANT_B });
 
       expect(invoiced).toMatchObject({
         kind: CallOutcomeKind.BusinessError,
@@ -1082,7 +1074,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
 
     it('places a tenant onboarded by identity in the shard of its group once and takes it out when the onboarding is undone', async () => {
       const rehearsal = new TenantDirectoryRehearsal(
-        BillingTenantDirectoryOperations,
+        BillingTenantDirectoryCalls,
         app.internal(),
         app.servers,
       );
@@ -1115,7 +1107,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
       const tenantId = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a77';
 
       const placed = await app.internal().invoke(
-        BillingTenantDirectoryOperations.tenantDirectoryPlace,
+        BillingTenantDirectoryCalls.tenantDirectoryPlace,
         {
           tenantId,
           region: ProvisionedService.REGION,
@@ -1126,7 +1118,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
       );
       const opened = await app
         .internal()
-        .invoke(OpenAccountOperation, { tenantId, ownerUserId: OWNER });
+        .invoke(OpenAccountCall, { tenantId, ownerUserId: OWNER });
 
       expect(placed.kind).toBe(CallOutcomeKind.Success);
       expect(opened).toMatchObject({

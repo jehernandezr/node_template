@@ -50,7 +50,7 @@ export class AuthenticateApiKeyUseCase {
   ) {}
 
   /**
-   * With the full key, as the internal operation receives it.
+   * With the full key, as the internal call receives it.
    * @param rawKey Full key as the client sent it.
    * @param clientIp IP of the client, when known.
    * @returns The principal of the key.

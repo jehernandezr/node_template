@@ -9,7 +9,7 @@ import { Permission, PlanFeature } from '../enums/access.enum.js';
 import {
   BillingReference,
   IdentityEvent,
-  IdentityOperation,
+  IdentityCall,
   IdentityQueue,
   IdentityRoute,
   IdentitySaga,
@@ -106,11 +106,11 @@ describe('identity lifecycle contract', () => {
   });
 
   it.each([
-    [IdentityOperation.ActivateTenant, Compensation.None],
-    [IdentityOperation.EraseUser, Compensation.None],
-    [IdentityOperation.FinishTenantMove, Compensation.None],
+    [IdentityCall.ActivateTenant, Compensation.None],
+    [IdentityCall.EraseUser, Compensation.None],
+    [IdentityCall.FinishTenantMove, Compensation.None],
   ])('declares %s as an irreversible step after the pivot', (id, reverse) => {
-    const op = Object.values(identityContract.operations).find(
+    const op = Object.values(identityContract.calls).find(
       (candidate) => candidate.id === id,
     );
     expect(op).toMatchObject({ idempotent: true, mutating: true });
@@ -119,12 +119,10 @@ describe('identity lifecycle contract', () => {
   });
 
   it('reads push targets and permission holders without compensation', () => {
-    const operations = Object.values(identityContract.operations);
-    const targets = operations.find(
-      (op) => op.id === IdentityOperation.ListPushTargets,
-    );
-    const holders = operations.find(
-      (op) => op.id === IdentityOperation.ListMembersByPermission,
+    const calls = Object.values(identityContract.calls);
+    const targets = calls.find((op) => op.id === IdentityCall.ListPushTargets);
+    const holders = calls.find(
+      (op) => op.id === IdentityCall.ListMembersByPermission,
     );
     expect(targets?.mutating).toBe(false);
     expect(holders?.mutating).toBe(false);
@@ -149,15 +147,15 @@ describe('identity lifecycle contract', () => {
     ).toBe(true);
   });
 
-  it('exposes the five tenant move operations of the service', () => {
-    const ids = Object.values(identityContract.operations).map((op) => op.id);
+  it('exposes the five tenant move calls of the service', () => {
+    const ids = Object.values(identityContract.calls).map((op) => op.id);
     expect(ids).toEqual(
       expect.arrayContaining([
-        IdentityOperation.TenantMoveSync,
-        IdentityOperation.TenantMoveFinalize,
-        IdentityOperation.TenantMoveAbort,
-        IdentityOperation.TenantMoveSwitch,
-        IdentityOperation.TenantMoveCleanup,
+        IdentityCall.TenantMoveSync,
+        IdentityCall.TenantMoveFinalize,
+        IdentityCall.TenantMoveAbort,
+        IdentityCall.TenantMoveSwitch,
+        IdentityCall.TenantMoveCleanup,
       ]),
     );
   });

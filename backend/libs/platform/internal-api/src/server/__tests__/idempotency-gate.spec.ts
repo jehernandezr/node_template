@@ -12,14 +12,14 @@ import { InternalApiReason } from '../../contract/internal-api-reason.enum.js';
 import { InternalApiErrorCode } from '../../errors/internal-api-error-code.enum.js';
 import { GateDecisionKind, type GateDecision } from '../gate-decision.js';
 import { IdempotencyGate } from '../idempotency-gate.js';
-import { FailingProcessedOperationStore } from './utils/failing-processed-operation-store.js';
-import { RecordingProcessedOperationStore } from './utils/recording-processed-operation-store.js';
+import { FailingProcessedCallStore } from './utils/failing-processed-call-store.js';
+import { RecordingProcessedCallStore } from './utils/recording-processed-call-store.js';
 
 const START = new Date('2026-01-01T00:00:00.000Z');
 
 function setup(options: { leaseMarginMs?: number; minLeaseMs?: number } = {}) {
   const clock = new FixedClock(START);
-  const store = new RecordingProcessedOperationStore(
+  const store = new RecordingProcessedCallStore(
     clock,
     new SequentialIdGenerator(),
   );
@@ -131,7 +131,7 @@ describe('IdempotencyGate', () => {
 
   it('claim, store throws, answers the outcome of the error', async () => {
     const clock = new FixedClock(START);
-    const store = new FailingProcessedOperationStore(
+    const store = new FailingProcessedCallStore(
       clock,
       new SequentialIdGenerator(),
     ).failClaim(

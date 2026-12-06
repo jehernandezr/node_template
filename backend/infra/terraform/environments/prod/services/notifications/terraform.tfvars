@@ -3,7 +3,7 @@ state_bucket = "node-template-prod-tfstate"
 
 service_name = "notifications"
 
-# API on Fargate behind the internal ALB. It also handles the transactional email operation, so it sends
+# API on Fargate behind the internal ALB. It also handles the transactional email call, so it sends
 # through SES.
 api = {
   route_prefixes    = ["/v1/notifications", "/v1/notification-preferences"]

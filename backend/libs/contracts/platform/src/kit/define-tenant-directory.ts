@@ -5,34 +5,31 @@ import {
   TenantDirectoryEntrySchema,
   TenantDirectoryRefSchema,
 } from '../schemas/tenant-directory.schema.js';
-import {
-  defineOperation,
-  type OperationDefinition,
-} from './define-operation.js';
+import { defineCall, type CallDefinition } from './define-call.js';
 
-/** The two tenant directory operations of a service, with the keys its contract uses. */
-export interface TenantDirectoryOperations {
-  readonly tenantDirectoryPlace: OperationDefinition<
+/** The two tenant directory calls of a service, with the keys its contract uses. */
+export interface TenantDirectoryCalls {
+  readonly tenantDirectoryPlace: CallDefinition<
     typeof TenantDirectoryEntrySchema,
     typeof TenantDirectoryAckSchema
   >;
-  readonly tenantDirectoryRemove: OperationDefinition<
+  readonly tenantDirectoryRemove: CallDefinition<
     typeof TenantDirectoryRefSchema,
     typeof TenantDirectoryAckSchema
   >;
 }
 
 /**
- * Declares the `<service>.tenant-directory.{place,remove}.v1` operations that `@platform/tenant-move` registers in
+ * Declares the `<service>.tenant-directory.{place,remove}.v1` calls that `@platform/tenant-move` registers in
  * each service that follows the placement identity chooses. The ids are built from the service name and the
- * `<S>Operation` enum of each contract must repeat them.
+ * `<S>Call` enum of each contract must repeat them.
  */
-export function defineTenantDirectoryOperations(
+export function defineTenantDirectoryCalls(
   service: string,
-): TenantDirectoryOperations {
+): TenantDirectoryCalls {
   const id = (step: string) => `${service}.tenant-directory.${step}.v1`;
   return {
-    tenantDirectoryPlace: defineOperation({
+    tenantDirectoryPlace: defineCall({
       id: id('place'),
       input: TenantDirectoryEntrySchema,
       output: TenantDirectoryAckSchema,
@@ -41,7 +38,7 @@ export function defineTenantDirectoryOperations(
       timeoutMs: TenantDirectoryLimits.placeTimeoutMs,
       description: `Records a new tenant in the ${service} shard directory with the region and groups identity chose; if it is already there, leaves it as is.`,
     }),
-    tenantDirectoryRemove: defineOperation({
+    tenantDirectoryRemove: defineCall({
       id: id('remove'),
       input: TenantDirectoryRefSchema,
       output: TenantDirectoryAckSchema,

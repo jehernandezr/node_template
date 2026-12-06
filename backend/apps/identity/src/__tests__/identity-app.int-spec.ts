@@ -1,8 +1,5 @@
 import { PlatformErrorCode } from '@contracts/platform';
-import {
-  GetUserProfileOperation,
-  IdentityErrorCode,
-} from '@contracts/identity';
+import { GetUserProfileCall, IdentityErrorCode } from '@contracts/identity';
 import {
   HmacSigner,
   HttpOutcomeReader,
@@ -75,7 +72,7 @@ runtime.describeIfAvailable('identity app', () => {
     });
   });
 
-  it('runs a signed internal operation up to its handler, with and without a tenant', async () => {
+  it('runs a signed internal call up to its handler, with and without a tenant', async () => {
     const env = app.env();
     const transport = transportFor(
       app.baseUrl(),
@@ -83,16 +80,12 @@ runtime.describeIfAvailable('identity app', () => {
     );
     const input = { userId: new SequentialIdGenerator().next().toString() };
 
-    const withTenant = await transport.invoke(
-      GetUserProfileOperation.id,
-      input,
-      {
-        ...meta('profile-with-tenant'),
-        tenantId: String(env['IDENTITY_DEFAULT_TENANT_ID']),
-      },
-    );
+    const withTenant = await transport.invoke(GetUserProfileCall.id, input, {
+      ...meta('profile-with-tenant'),
+      tenantId: String(env['IDENTITY_DEFAULT_TENANT_ID']),
+    });
     const withoutTenant = await transport.invoke(
-      GetUserProfileOperation.id,
+      GetUserProfileCall.id,
       input,
       meta('profile-without-tenant'),
     );
@@ -112,7 +105,7 @@ runtime.describeIfAvailable('identity app', () => {
       app.baseUrl(),
       'another-secret-of-the-identity-test',
     ).invoke(
-      GetUserProfileOperation.id,
+      GetUserProfileCall.id,
       { userId: new SequentialIdGenerator().next().toString() },
       meta('profile-forged'),
     );

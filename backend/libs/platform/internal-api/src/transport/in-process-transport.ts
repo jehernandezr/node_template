@@ -10,10 +10,10 @@ export class InProcessTransport extends Transport {
   }
 
   override invoke(
-    operationId: string,
+    callId: string,
     input: unknown,
     meta: CallMeta,
   ): Promise<CallOutcome<unknown>> {
-    return this.router.handle(operationId, input, meta);
+    return this.router.handle(callId, input, meta);
   }
 }

@@ -14,7 +14,7 @@ import {
   type RequestContextStore,
 } from '@platform/observability';
 import { CallOutcomeFactory, FailureClassifier } from '@platform/primitives';
-import { OperationResolver } from '@platform/internal-api';
+import { CallResolver } from '@platform/internal-api';
 import type { SagaDefinition } from '../../definition/saga-definition.js';
 import { SagaRegistry } from '../../definition/saga-registry.js';
 import { CompensationRunner } from '../../engine/compensation-runner.js';
@@ -26,13 +26,13 @@ import type { SagaSettingsInput } from '../../engine/saga-settings-input.js';
 import { Sagas } from '../../engine/sagas.js';
 import { StepCaller } from '../../engine/step-caller.js';
 import { StepExecutor } from '../../engine/step-executor.js';
-import type { OperationInvoker } from '../../invoker/operation-invoker.js';
+import type { CallInvoker } from '../../invoker/call-invoker.js';
 import type { SagaStore } from '../../store/saga-store.js';
 import { InMemorySagaStore } from './in-memory-saga-store.js';
 
 /** What a `SagaEngineKit` is built with. */
 export interface SagaEngineKitOptions {
-  readonly invoker: OperationInvoker;
+  readonly invoker: CallInvoker;
   readonly definitions: readonly SagaDefinition<unknown>[];
   /** Defaults to a new `InMemorySagaStore`. */
   readonly store?: SagaStore;
@@ -72,7 +72,7 @@ export class SagaEngineKit {
       options.clock ?? new FixedClock(new Date('2026-01-01T00:00:00.000Z'));
     this.settings = this.settingsFor(options.owner ?? 'node-a');
     this.registry = new SagaRegistry({
-      resolver: new OperationResolver(),
+      resolver: new CallResolver(),
       maxStepDurationMs: this.settings.maxStepDurationMs,
       contracts: options.contracts ?? options.invoker.contracts,
     });

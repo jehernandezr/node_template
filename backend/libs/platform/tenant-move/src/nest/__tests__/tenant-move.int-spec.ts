@@ -3,7 +3,7 @@
  * between two instances behind the write gate.
  */
 import type { INestApplicationContext } from '@nestjs/common';
-import type { OperationDefinition, TenantMoveRef } from '@contracts/platform';
+import type { CallDefinition, TenantMoveRef } from '@contracts/platform';
 import { InternalClient } from '@platform/internal-api';
 import { DispatchOutcome, MessageDispatcher } from '@platform/messaging';
 import { EnvelopeBuilder } from '@platform/messaging/test-utils';
@@ -21,9 +21,9 @@ import { TenantMoves } from '../../application/tenant-moves.js';
 import {
   LedgerCredited,
   LedgerGroup,
-  LedgerTenantDirectoryOperations,
-  LedgerTenantMoveOperations,
-  OpenLedgerOperation,
+  LedgerTenantDirectoryCalls,
+  LedgerTenantMoveCalls,
+  OpenLedgerCall,
   RegionServers,
   ServiceLedgerWriter,
   TwoRegionLedger,
@@ -54,24 +54,24 @@ async function untilDone<T>(step: () => Promise<T>): Promise<T> {
 }
 
 /**
- * Calls a move operation through the process internal API, like the saga, and repeats it with another key while
+ * Calls a move call through the process internal API, like the saga, and repeats it with another key while
  * it answers that the round is still in progress.
  */
 async function callUntilDone(
   app: INestApplicationContext,
-  operation: OperationDefinition,
+  call: CallDefinition,
   move: TenantMoveRef,
 ): Promise<void> {
   const client = app.get(InternalClient);
   for (;;) {
-    const outcome = await client.call(operation, move, {
+    const outcome = await client.call(call, move, {
       idempotencyKey: newId(),
     });
     if (outcome.kind === CallOutcomeKind.Success) {
       return;
     }
     if (outcome.kind !== CallOutcomeKind.TransientFailure) {
-      throw new Error(`${operation.id} answered ${JSON.stringify(outcome)}`);
+      throw new Error(`${call.id} answered ${JSON.stringify(outcome)}`);
     }
   }
 }
@@ -179,17 +179,17 @@ runtime.describeIfAvailable(
             for (const move of [toGroup, toRegion]) {
               await callUntilDone(
                 inA,
-                LedgerTenantMoveOperations.tenantMoveSync,
+                LedgerTenantMoveCalls.tenantMoveSync,
                 move,
               );
               await callUntilDone(
                 inA,
-                LedgerTenantMoveOperations.tenantMoveFinalize,
+                LedgerTenantMoveCalls.tenantMoveFinalize,
                 move,
               );
               await callUntilDone(
                 inA,
-                LedgerTenantMoveOperations.tenantMoveSwitch,
+                LedgerTenantMoveCalls.tenantMoveSwitch,
                 move,
               );
             }
@@ -226,12 +226,12 @@ runtime.describeIfAvailable(
 
           await callUntilDone(
             inA,
-            LedgerTenantMoveOperations.tenantMoveCleanup,
+            LedgerTenantMoveCalls.tenantMoveCleanup,
             toGroup,
           );
           await callUntilDone(
             inA,
-            LedgerTenantMoveOperations.tenantMoveCleanup,
+            LedgerTenantMoveCalls.tenantMoveCleanup,
             toRegion,
           );
 
@@ -263,7 +263,7 @@ runtime.describeIfAvailable(
           },
           () =>
             client.call(
-              OpenLedgerOperation,
+              OpenLedgerCall,
               { name: 'retry' },
               { idempotencyKey: 'open-ledger-1', tenantId: tenant },
             ),
@@ -372,16 +372,16 @@ runtime.describeIfAvailable(
       const undone = newId();
       const { inA } = await ledger.deploy([]);
       const client = inA.get(InternalClient);
-      const call = (operation: OperationDefinition, input: unknown) =>
-        client.call(operation, input, { idempotencyKey: newId() });
+      const call = (call: CallDefinition, input: unknown) =>
+        client.call(call, input, { idempotencyKey: newId() });
       const entryOf = (tenantId: string, group: string) => ({
         tenantId,
         region: regionA.region,
         groups: [group],
         dedicated: false,
       });
-      const place = LedgerTenantDirectoryOperations.tenantDirectoryPlace;
-      const remove = LedgerTenantDirectoryOperations.tenantDirectoryRemove;
+      const place = LedgerTenantDirectoryCalls.tenantDirectoryPlace;
+      const remove = LedgerTenantDirectoryCalls.tenantDirectoryRemove;
 
       const placed = await call(place, entryOf(tenant, LedgerGroup.A1));
       const again = await call(place, entryOf(tenant, LedgerGroup.A1));

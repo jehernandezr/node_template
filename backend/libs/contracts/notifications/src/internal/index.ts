@@ -1,1 +1,1 @@
-export * from './notification.operations.js';
+export * from './notification.calls.js';

@@ -1,4 +1,4 @@
-import { defineOperation } from '@contracts/platform';
+import { defineCall } from '@contracts/platform';
 import { DomainError, FailureKind } from '@platform/kernel';
 import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { CallOutcome, CallOutcomeKind } from '@platform/primitives';
@@ -7,12 +7,12 @@ import { InternalApiReason } from '../../contract/internal-api-reason.enum.js';
 import { InternalApiErrorCode } from '../../errors/internal-api-error-code.enum.js';
 import { RecordingTransactionManager } from '../../__tests__/utils/recording-transaction-manager.js';
 import { FailingCommitTransactionManager } from './utils/failing-commit-transaction-manager.js';
-import { FailingProcessedOperationStore } from './utils/failing-processed-operation-store.js';
+import { FailingProcessedCallStore } from './utils/failing-processed-call-store.js';
 import { OutOfStockError } from './utils/out-of-stock.error.js';
 import { ScriptedHandler } from './utils/scripted-handler.js';
 import { ServerHarness } from './utils/server-harness.js';
 
-const Reserve = defineOperation({
+const Reserve = defineCall({
   id: 'stock.reserve.v1',
   input: z.object({ sku: z.string(), qty: z.number().int().positive() }),
   output: z.object({ reservationId: z.string() }),
@@ -292,7 +292,7 @@ describe('UnitOfWorkRunner', () => {
 
     it('run, storing the result fails inside the unit of work, answers the error and frees the key', async () => {
       const clock = new FixedClock(new Date('2026-01-01T00:00:00.000Z'));
-      const store = new FailingProcessedOperationStore(
+      const store = new FailingProcessedCallStore(
         clock,
         new SequentialIdGenerator(),
       ).failComplete(outage());

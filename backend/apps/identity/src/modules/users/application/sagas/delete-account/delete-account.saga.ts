@@ -1,11 +1,11 @@
 import {
-  EraseUserOperation,
+  EraseUserCall,
   IdentitySaga,
-  SuspendUserOperation,
+  SuspendUserCall,
 } from '@contracts/identity';
-import { EraseNotificationsUserDataOperation } from '@contracts/notifications';
-import { EraseReportsUserDataOperation } from '@contracts/reports';
-import { EraseTasksUserDataOperation } from '@contracts/tasks';
+import { EraseNotificationsUserDataCall } from '@contracts/notifications';
+import { EraseReportsUserDataCall } from '@contracts/reports';
+import { EraseTasksUserDataCall } from '@contracts/tasks';
 import { SagaDefinition, type SagaFlow } from '@platform/saga';
 import { UserSuspensionReason } from '../../../../../shared/enums/user-suspension-reason.enum.js';
 import type { UserRef } from '../../../../../shared/types/user-ref.type.js';
@@ -25,20 +25,20 @@ export class DeleteAccountSaga extends SagaDefinition<DeleteAccountState> {
 
   protected override define(flow: SagaFlow<DeleteAccountState>): void {
     flow
-      .step(SuspendUserOperation)
+      .step(SuspendUserCall)
       .input((state) => ({
         userId: state.user.userId,
         reason: UserSuspensionReason.AccountDeletion,
       }))
       .compensationInput((state) => ({ userId: state.user.userId }))
       .pivot()
-      .step(EraseTasksUserDataOperation)
+      .step(EraseTasksUserDataCall)
       .input((state) => ({ user: state.user }))
-      .step(EraseNotificationsUserDataOperation)
+      .step(EraseNotificationsUserDataCall)
       .input((state) => ({ user: state.user }))
-      .step(EraseReportsUserDataOperation)
+      .step(EraseReportsUserDataCall)
       .input((state) => ({ user: state.user }))
-      .step(EraseUserOperation)
+      .step(EraseUserCall)
       .input((state) => ({ userId: state.user.userId }));
   }
 }

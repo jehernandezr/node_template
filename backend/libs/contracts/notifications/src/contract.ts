@@ -1,8 +1,8 @@
 import { RecordUsageCommand } from '@contracts/billing';
 import {
   defineServiceContract,
-  defineTenantDirectoryOperations,
-  defineTenantMoveOperations,
+  defineTenantDirectoryCalls,
+  defineTenantMoveCalls,
 } from '@contracts/platform';
 import {
   NotificationPolicy,
@@ -11,7 +11,7 @@ import {
 import {
   NotificationsErrorCode,
   NotificationsEvent,
-  NotificationsOperation,
+  NotificationsCall,
   NotificationsQueue,
   NotificationsRoute,
   NotificationsTopic,
@@ -34,13 +34,13 @@ import * as http from './http/index.js';
 import * as internal from './internal/index.js';
 import * as schemas from './schemas/index.js';
 
-/** The tenant move operations of notifications, with their exact type to register and call them. */
-export const NotificationsTenantMoveOperations =
-  defineTenantMoveOperations('notifications');
+/** The tenant move calls of notifications, with their exact type to register and call them. */
+export const NotificationsTenantMoveCalls =
+  defineTenantMoveCalls('notifications');
 
-/** The tenant directory operations of notifications, with their exact type to register and call them. */
-export const NotificationsTenantDirectoryOperations =
-  defineTenantDirectoryOperations('notifications');
+/** The tenant directory calls of notifications, with their exact type to register and call them. */
+export const NotificationsTenantDirectoryCalls =
+  defineTenantDirectoryCalls('notifications');
 
 /** Contract of the notifications service: inbox, preferences, per-channel dispatch, transactional email and real time. */
 export const notificationsContract = defineServiceContract({
@@ -55,7 +55,7 @@ export const notificationsContract = defineServiceContract({
     TemplateParameter,
     NotificationsErrorCode,
     NotificationsRoute,
-    NotificationsOperation,
+    NotificationsCall,
     NotificationsEvent,
     NotificationsTopic,
     NotificationsQueue,
@@ -89,19 +89,19 @@ export const notificationsContract = defineServiceContract({
     getPreferences: http.GetPreferencesRoute,
     savePreferences: http.SavePreferencesRoute,
   },
-  operations: {
-    sendEmail: internal.SendEmailOperation,
-    notifyUser: internal.NotifyUserOperation,
-    eraseUserData: internal.EraseNotificationsUserDataOperation,
-    tenantMoveSync: NotificationsTenantMoveOperations.tenantMoveSync,
-    tenantMoveFinalize: NotificationsTenantMoveOperations.tenantMoveFinalize,
-    tenantMoveAbort: NotificationsTenantMoveOperations.tenantMoveAbort,
-    tenantMoveSwitch: NotificationsTenantMoveOperations.tenantMoveSwitch,
-    tenantMoveCleanup: NotificationsTenantMoveOperations.tenantMoveCleanup,
+  calls: {
+    sendEmail: internal.SendEmailCall,
+    notifyUser: internal.NotifyUserCall,
+    eraseUserData: internal.EraseNotificationsUserDataCall,
+    tenantMoveSync: NotificationsTenantMoveCalls.tenantMoveSync,
+    tenantMoveFinalize: NotificationsTenantMoveCalls.tenantMoveFinalize,
+    tenantMoveAbort: NotificationsTenantMoveCalls.tenantMoveAbort,
+    tenantMoveSwitch: NotificationsTenantMoveCalls.tenantMoveSwitch,
+    tenantMoveCleanup: NotificationsTenantMoveCalls.tenantMoveCleanup,
     tenantDirectoryPlace:
-      NotificationsTenantDirectoryOperations.tenantDirectoryPlace,
+      NotificationsTenantDirectoryCalls.tenantDirectoryPlace,
     tenantDirectoryRemove:
-      NotificationsTenantDirectoryOperations.tenantDirectoryRemove,
+      NotificationsTenantDirectoryCalls.tenantDirectoryRemove,
   },
   events: { notificationCreated: NotificationCreatedEvent },
   topics: { events: NotificationsEventsTopic },

@@ -3,8 +3,8 @@ import { ValkeyUsageCounterStore } from '@platform/adapters-valkey';
 import { ValkeyMeteringModule } from '@platform/adapters-valkey/nest';
 import {
   tasksContract,
-  TasksTenantDirectoryOperations,
-  TasksTenantMoveOperations,
+  TasksTenantDirectoryCalls,
+  TasksTenantMoveCalls,
 } from '@contracts/tasks';
 import { HttpModule } from '@platform/http/nest';
 import { MeteringModule } from '@platform/metering/nest';
@@ -19,7 +19,7 @@ import { TASKS_ERROR_CATALOGS } from './shared/constants/tasks-error-catalogs.co
 import { TasksModule } from './modules/tasks/tasks.module.js';
 // generated:modules:imports
 
-/** Root module of tasks: the tasks of each tenant, their search and its internal operations over the platform runtime. */
+/** Root module of tasks: the tasks of each tenant, their search and its internal calls over the platform runtime. */
 @Module({
   imports: [
     RemoteIdentityAuthModule,
@@ -36,7 +36,7 @@ import { TasksModule } from './modules/tasks/tasks.module.js';
     QuotasModule,
     TasksModule,
     TenantMoveModule.forFeature({
-      operations: TasksTenantMoveOperations,
+      calls: TasksTenantMoveCalls,
       manifests: [
         TasksModule.tenantMoveManifest,
         // generated:modules:manifests
@@ -48,7 +48,7 @@ import { TasksModule } from './modules/tasks/tasks.module.js';
         TasksModule.tenantMoveManifest,
         // generated:modules:manifests
       ],
-      operations: TasksTenantDirectoryOperations,
+      calls: TasksTenantDirectoryCalls,
     }),
     // generated:modules
   ],

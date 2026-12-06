@@ -11,17 +11,17 @@ import {
   BillingCommand,
   BillingErrorCode,
   BillingEvent,
-  BillingOperation,
+  BillingCall,
   BillingRoute,
 } from '../enums/identifiers.enum.js';
 import { billingErrorCatalog } from '../errors/billing-error-catalog.js';
 
 const routes = Object.values(billingContract.routes);
-const operations = Object.values(billingContract.operations);
+const calls = Object.values(billingContract.calls);
 const events = Object.values(billingContract.events);
 const commands = Object.values(billingContract.commands);
 
-/** Schemas a route, operation or message can use: those of this contract and those of platform. */
+/** Schemas a route, call or message can use: those of this contract and those of platform. */
 const registered = new Set<z.ZodType>([
   ...Object.values(billingContract.schemas),
   ...Object.values(platformContract.schemas),
@@ -40,9 +40,9 @@ describe('billingContract', () => {
     );
   });
 
-  it('declares every BillingOperation value exactly once', () => {
-    expect(operations.map((op) => op.id).sort()).toEqual(
-      Object.values(BillingOperation).sort(),
+  it('declares every BillingCall value exactly once', () => {
+    expect(calls.map((op) => op.id).sort()).toEqual(
+      Object.values(BillingCall).sort(),
     );
   });
 
@@ -66,7 +66,7 @@ describe('billingContract', () => {
     },
   );
 
-  it.each(operations.map((op) => [op.id, op] as const))(
+  it.each(calls.map((op) => [op.id, op] as const))(
     'registers the input and the output of %s',
     (_id, op) => {
       expect(registered.has(op.input)).toBe(true);
@@ -80,7 +80,7 @@ describe('billingContract', () => {
     expect(registered.has(message.payload)).toBe(true);
   });
 
-  it.each([...routes, ...operations].map((item) => [item.id, item] as const))(
+  it.each([...routes, ...calls].map((item) => [item.id, item] as const))(
     'declares only known error codes in %s',
     (_id, item) => {
       for (const code of item.errors) {
@@ -89,14 +89,15 @@ describe('billingContract', () => {
     },
   );
 
-  it.each(
-    operations.filter((op) => op.mutating).map((op) => [op.id, op] as const),
-  )('declares the compensation of %s', (_id, op) => {
-    expect(op.compensatedBy).toBeDefined();
-    if (op.compensatedBy === Compensation.None) {
-      expect(op.compensationReason?.trim().length).toBeGreaterThan(0);
-    }
-  });
+  it.each(calls.filter((op) => op.mutating).map((op) => [op.id, op] as const))(
+    'declares the compensation of %s',
+    (_id, op) => {
+      expect(op.compensatedBy).toBeDefined();
+      if (op.compensatedBy === Compensation.None) {
+        expect(op.compensationReason?.trim().length).toBeGreaterThan(0);
+      }
+    },
+  );
 
   it.each(
     Object.entries(billingContract.schemas).map(

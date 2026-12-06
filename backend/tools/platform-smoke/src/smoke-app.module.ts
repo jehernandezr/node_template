@@ -49,7 +49,7 @@ import {
 } from '@platform/internal-api/nest';
 import { SagaModule } from '@platform/saga/nest';
 import { SmokeOrdersModule } from './orders/smoke-orders.module.js';
-import { SmokeOperations } from './orders/smoke-operations.js';
+import { SmokeCalls } from './orders/smoke-calls.js';
 import { SmokeQueue } from './orders/smoke-queue.enum.js';
 import { SmokeTopology } from './orders/smoke-topology.js';
 import { SmokeTenantVerifier } from './orders/smoke-tenant-verifier.js';
@@ -138,7 +138,7 @@ export class SmokeAppModule {
           queue: SmokeQueue.Orders,
         }),
         InternalApiModule.forRoot({
-          operations: SmokeOperations.all,
+          calls: SmokeCalls.all,
           transport: InternalTransportKind.InProcess,
           processedStore: TypeOrmIdempotencyStore,
         }),

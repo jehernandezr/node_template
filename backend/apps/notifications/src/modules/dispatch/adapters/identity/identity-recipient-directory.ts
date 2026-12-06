@@ -1,8 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import {
-  GetUserProfileOperation,
-  IdentityErrorCode,
-} from '@contracts/identity';
+import { GetUserProfileCall, IdentityErrorCode } from '@contracts/identity';
 import { InternalClient } from '@platform/internal-api';
 import { IdGenerator } from '@platform/kernel';
 import { CallOutcomeKind } from '@platform/primitives';
@@ -10,7 +7,7 @@ import { IdentityUnavailableError } from '../../../../shared/errors/identity-una
 import type { Recipient } from '../../domain/recipient.js';
 import { RecipientDirectory } from '../../domain/ports/recipient-directory.js';
 
-/** Contact data through the `identity.users.get-profile.v1` operation. */
+/** Contact data through the `identity.users.get-profile.v1` call. */
 @Injectable()
 export class IdentityRecipientDirectory extends RecipientDirectory {
   constructor(
@@ -23,7 +20,7 @@ export class IdentityRecipientDirectory extends RecipientDirectory {
   /** @throws IdentityUnavailableError if identity does not respond. */
   override async find(userId: string): Promise<Recipient | undefined> {
     const outcome = await this.client.call(
-      GetUserProfileOperation,
+      GetUserProfileCall,
       { userId },
       { idempotencyKey: this.ids.next().toString() },
     );
@@ -34,10 +31,7 @@ export class IdentityRecipientDirectory extends RecipientDirectory {
       return undefined;
     }
     if (outcome.kind !== CallOutcomeKind.Success) {
-      throw new IdentityUnavailableError(
-        GetUserProfileOperation.id,
-        outcome.kind,
-      );
+      throw new IdentityUnavailableError(GetUserProfileCall.id, outcome.kind);
     }
     const profile = outcome.value;
     return {

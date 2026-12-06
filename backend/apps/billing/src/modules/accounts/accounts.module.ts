@@ -5,7 +5,7 @@ import { AccountsInternalHandler } from './handlers/accounts.internal.js';
 import { InvoicesModule } from '../invoices/invoices.module.js';
 import { SubscriptionsModule } from '../subscriptions/subscriptions.module.js';
 
-/** The billing account operations called by the tenant signup saga. */
+/** The billing account calls called by the tenant signup saga. */
 @Module({
   imports: [InvoicesModule, SubscriptionsModule],
   providers: [

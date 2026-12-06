@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import {
-  __Name__TenantDirectoryOperations,
-  __Name__TenantMoveOperations,
+  __Name__TenantDirectoryCalls,
+  __Name__TenantMoveCalls,
   __nameCamel__Contract,
 } from '@contracts/__name__';
 import { HttpModule } from '@platform/http/nest';
@@ -22,7 +22,7 @@ import { __NAME___ERROR_CATALOGS } from './shared/constants/__name__-error-catal
       catalogs: __NAME___ERROR_CATALOGS,
     }),
     TenantMoveModule.forFeature({
-      operations: __Name__TenantMoveOperations,
+      calls: __Name__TenantMoveCalls,
       manifests: [
         // generated:modules:manifests
       ],
@@ -32,7 +32,7 @@ import { __NAME___ERROR_CATALOGS } from './shared/constants/__name__-error-catal
       manifests: [
         // generated:modules:manifests
       ],
-      operations: __Name__TenantDirectoryOperations,
+      calls: __Name__TenantDirectoryCalls,
     }),
     // generated:modules
   ],

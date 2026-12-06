@@ -1,7 +1,7 @@
 import { FailureClassifier } from '@platform/primitives';
 import { ResilienceRegistryFactory } from '@platform/resilience';
 import { SystemClock, SystemRandomSource } from '@platform/kernel';
-import { OperationMetadata } from '../../contract/operation-metadata.js';
+import { CallMetadata } from '../../contract/call-metadata.js';
 import { ExternalApiPolicy } from '../external-api-policy.js';
 
 describe('ExternalApiPolicy', () => {
@@ -9,16 +9,16 @@ describe('ExternalApiPolicy', () => {
     expect(ExternalApiPolicy.NAME.value).toBe('external-api');
   });
 
-  it('uses the default attempt timeout and retry policy of the operations', () => {
+  it('uses the default attempt timeout and retry policy of the calls', () => {
     expect(ExternalApiPolicy.CONFIG.timeoutMs).toBe(
-      OperationMetadata.DEFAULT_TIMEOUT_MS,
+      CallMetadata.DEFAULT_TIMEOUT_MS,
     );
     expect(ExternalApiPolicy.CONFIG.retry?.policy).toBe(
-      OperationMetadata.DEFAULT_RETRY_POLICY,
+      CallMetadata.DEFAULT_RETRY_POLICY,
     );
   });
 
-  it('registers and executes an operation in a resilience registry', async () => {
+  it('registers and executes a call in a resilience registry', async () => {
     const registry = new ResilienceRegistryFactory().create(
       {},
       {

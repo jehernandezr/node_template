@@ -9,7 +9,7 @@
   "paths": {
     "/v1/tasks": {
       "get": {
-        "operationId": "tasks.task.list",
+        "callId": "tasks.task.list",
         "description": "Lists the tasks of the active tenant or searches them by text.",
         "parameters": [
           {
@@ -72,7 +72,7 @@
         "x-permissions": ["tasks:read"]
       },
       "post": {
-        "operationId": "tasks.task.create",
+        "callId": "tasks.task.create",
         "description": "Creates a task in the active tenant.",
         "parameters": [],
         "responses": {
@@ -119,7 +119,7 @@
     },
     "/v1/tasks/{taskId}": {
       "get": {
-        "operationId": "tasks.task.get",
+        "callId": "tasks.task.get",
         "description": "Returns a task of the active tenant.",
         "parameters": [
           {
@@ -163,7 +163,7 @@
         "x-permissions": ["tasks:read"]
       },
       "patch": {
-        "operationId": "tasks.task.update",
+        "callId": "tasks.task.update",
         "description": "Changes fields of a task. With expectedVersion, rejects the change if the task was modified before.",
         "parameters": [
           {
@@ -217,7 +217,7 @@
         "x-permissions": ["tasks:write"]
       },
       "delete": {
-        "operationId": "tasks.task.delete",
+        "callId": "tasks.task.delete",
         "description": "Soft deletes a task.",
         "parameters": [
           {

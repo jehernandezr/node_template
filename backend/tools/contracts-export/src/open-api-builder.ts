@@ -50,7 +50,7 @@ export class OpenApiBuilder {
     for (const route of routes) {
       paths[route.path] = {
         ...paths[route.path],
-        [route.method.toLowerCase()]: this.operation(route),
+        [route.method.toLowerCase()]: this.call(route),
       };
     }
     return {
@@ -75,9 +75,9 @@ export class OpenApiBuilder {
     };
   }
 
-  private operation(route: ExportedRoute): JsonObject {
-    const operation: JsonObject = {
-      operationId: route.id,
+  private call(route: ExportedRoute): JsonObject {
+    const call: JsonObject = {
+      callId: route.id,
       description: route.description,
       parameters: [
         ...route.pathParams.map((name) => ({
@@ -107,16 +107,16 @@ export class OpenApiBuilder {
       'x-error-codes': [...route.errors],
     };
     if (route.requestLocation === 'body' && route.request !== null) {
-      operation['requestBody'] = {
+      call['requestBody'] = {
         required: true,
         content: { [MediaType.Json]: { schema: this.rewrite(route.request) } },
       };
     }
     if (route.access.kind !== 'public') {
-      operation['security'] = [{ [OpenApiBuilder.BEARER]: [] }];
-      operation['x-permissions'] = [...(route.access.permissions ?? [])];
+      call['security'] = [{ [OpenApiBuilder.BEARER]: [] }];
+      call['x-permissions'] = [...(route.access.permissions ?? [])];
     }
-    return operation;
+    return call;
   }
 
   private success(route: ExportedRoute): JsonObject {

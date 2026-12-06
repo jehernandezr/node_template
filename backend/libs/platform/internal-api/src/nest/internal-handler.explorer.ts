@@ -8,8 +8,8 @@ import { PublishedContracts } from './published-contracts.js';
 
 /**
  * Registers in the router the methods decorated with `@InternalHandler` from all
- * providers and checks that each published operation has its own, so a
- * service with an operation without a handler does not start.
+ * providers and checks that each published call has its own, so a
+ * service with a call without a handler does not start.
  */
 @Injectable()
 export class InternalHandlerExplorer implements OnApplicationBootstrap {
@@ -23,10 +23,10 @@ export class InternalHandlerExplorer implements OnApplicationBootstrap {
   /**
    * Walks `discovery.getProviders()`; for each instance with a prototype it walks the methods
    * (`scanner.getAllMethodNames`) and, for each one with `InternalHandlerMetadata.read(...)`,
-   * calls `router.register(operation, new BoundMethodHandler(instance, name))`. At the end
+   * calls `router.register(call, new BoundMethodHandler(instance, name))`. At the end
    * `router.assertComplete(published)`.
    * The same provider can appear under several tokens (for example, with `useExisting`).
-   * @throws InternalApiError `MissingHandler` or `DuplicateOperation`; it makes startup fail.
+   * @throws InternalApiError `MissingHandler` or `DuplicateCall`; it makes startup fail.
    */
   onApplicationBootstrap(): void {
     const seen = new Set<object>();
@@ -47,12 +47,12 @@ export class InternalHandlerExplorer implements OnApplicationBootstrap {
       for (const methodName of this.scanner.getAllMethodNames(
         prototype as object,
       )) {
-        const operation = InternalHandlerMetadata.read(
+        const call = InternalHandlerMetadata.read(
           (instance as Record<string, unknown>)[methodName],
         );
-        if (operation !== undefined) {
+        if (call !== undefined) {
           this.router.register(
-            operation,
+            call,
             new BoundMethodHandler(instance, methodName),
           );
         }

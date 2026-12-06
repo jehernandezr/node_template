@@ -1,4 +1,4 @@
-/** The versioned messages and operations one service's `contract.json` declares. */
+/** The versioned messages and calls one service's `contract.json` declares. */
 export interface ContractVersions {
   /** Service that owns the contract. */
   readonly service: string;
@@ -6,8 +6,8 @@ export interface ContractVersions {
   readonly events: readonly string[];
   /** Command types, such as `billing.usage.record.v1`. */
   readonly commands: readonly string[];
-  /** Internal operation ids, such as `tasks.user-data.erase.v1`. */
-  readonly operations: readonly string[];
+  /** Internal call ids, such as `tasks.user-data.erase.v1`. */
+  readonly calls: readonly string[];
 }
 
 /** A subscription of a queue to a topic. */

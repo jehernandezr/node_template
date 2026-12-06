@@ -1,11 +1,11 @@
 import { CallOutcome, type CallOutcome as Outcome } from '@platform/primitives';
-import { OperationResolver } from '../../../contract/operation-resolver.js';
+import { CallResolver } from '../../../contract/call-resolver.js';
 import { InternalRouter } from '../../../server/internal-router.js';
 import type { CallMeta } from '../../../transport/call-meta.js';
 
 /** Call received by the test router. */
 export interface RouterCall {
-  readonly operationId: string;
+  readonly callId: string;
   readonly input: unknown;
   readonly meta: CallMeta;
 }
@@ -17,7 +17,7 @@ export class StubInternalRouter extends InternalRouter {
 
   constructor() {
     super(
-      new OperationResolver(),
+      new CallResolver(),
       undefined as never,
       undefined as never,
       undefined as never,
@@ -30,11 +30,11 @@ export class StubInternalRouter extends InternalRouter {
   }
 
   override handle(
-    operationId: string,
+    callId: string,
     rawInput: unknown,
     meta: CallMeta,
   ): Promise<Outcome<unknown>> {
-    this.calls.push({ operationId, input: rawInput, meta });
+    this.calls.push({ callId, input: rawInput, meta });
     return Promise.resolve(this.result);
   }
 }

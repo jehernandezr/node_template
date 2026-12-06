@@ -1,14 +1,14 @@
 import { RecordUsageCommand } from '@contracts/billing';
 import {
   defineServiceContract,
-  defineTenantDirectoryOperations,
-  defineTenantMoveOperations,
+  defineTenantDirectoryCalls,
+  defineTenantMoveCalls,
 } from '@contracts/platform';
 import { TasksLimits } from './constants/tasks.constants.js';
 import {
   TasksErrorCode,
   TasksEvent,
-  TasksOperation,
+  TasksCall,
   TasksRoute,
   TasksTopic,
 } from './enums/identifiers.enum.js';
@@ -24,12 +24,11 @@ import * as http from './http/index.js';
 import * as internal from './internal/index.js';
 import * as schemas from './schemas/index.js';
 
-/** The tenant move operations of tasks, with their exact type to register and call them. */
-export const TasksTenantMoveOperations = defineTenantMoveOperations('tasks');
+/** The tenant move calls of tasks, with their exact type to register and call them. */
+export const TasksTenantMoveCalls = defineTenantMoveCalls('tasks');
 
-/** The tenant directory operations of tasks, with their exact type to register and call them. */
-export const TasksTenantDirectoryOperations =
-  defineTenantDirectoryOperations('tasks');
+/** The tenant directory calls of tasks, with their exact type to register and call them. */
+export const TasksTenantDirectoryCalls = defineTenantDirectoryCalls('tasks');
 
 /** Contract of the tasks service: tenant tasks, search and events. */
 export const tasksContract = defineServiceContract({
@@ -41,7 +40,7 @@ export const tasksContract = defineServiceContract({
     TaskField,
     TasksErrorCode,
     TasksRoute,
-    TasksOperation,
+    TasksCall,
     TasksEvent,
     TasksTopic,
   },
@@ -72,16 +71,16 @@ export const tasksContract = defineServiceContract({
     updateTask: http.UpdateTaskRoute,
     deleteTask: http.DeleteTaskRoute,
   },
-  operations: {
-    listChanges: internal.ListTaskChangesOperation,
-    eraseUserData: internal.EraseTasksUserDataOperation,
-    tenantMoveSync: TasksTenantMoveOperations.tenantMoveSync,
-    tenantMoveFinalize: TasksTenantMoveOperations.tenantMoveFinalize,
-    tenantMoveAbort: TasksTenantMoveOperations.tenantMoveAbort,
-    tenantMoveSwitch: TasksTenantMoveOperations.tenantMoveSwitch,
-    tenantMoveCleanup: TasksTenantMoveOperations.tenantMoveCleanup,
-    tenantDirectoryPlace: TasksTenantDirectoryOperations.tenantDirectoryPlace,
-    tenantDirectoryRemove: TasksTenantDirectoryOperations.tenantDirectoryRemove,
+  calls: {
+    listChanges: internal.ListTaskChangesCall,
+    eraseUserData: internal.EraseTasksUserDataCall,
+    tenantMoveSync: TasksTenantMoveCalls.tenantMoveSync,
+    tenantMoveFinalize: TasksTenantMoveCalls.tenantMoveFinalize,
+    tenantMoveAbort: TasksTenantMoveCalls.tenantMoveAbort,
+    tenantMoveSwitch: TasksTenantMoveCalls.tenantMoveSwitch,
+    tenantMoveCleanup: TasksTenantMoveCalls.tenantMoveCleanup,
+    tenantDirectoryPlace: TasksTenantDirectoryCalls.tenantDirectoryPlace,
+    tenantDirectoryRemove: TasksTenantDirectoryCalls.tenantDirectoryRemove,
   },
   events: {
     taskCreated: TaskCreatedEvent,

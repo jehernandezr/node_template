@@ -1,6 +1,6 @@
 import 'reflect-metadata';
 import { Test, type TestingModule } from '@nestjs/testing';
-import { OperationMetadata } from '../../contract/operation-metadata.js';
+import { CallMetadata } from '../../contract/call-metadata.js';
 import { InternalApiReason } from '../../contract/internal-api-reason.enum.js';
 import { HmacSigner } from '../../signing/hmac-signer.js';
 import { InternalClient } from '../../client/internal-client.js';
@@ -18,9 +18,9 @@ import {
 import { FixedClock } from '@platform/kernel/test-utils';
 import { SystemClock } from '@platform/kernel';
 import { randomBytes } from 'node:crypto';
-import { InMemoryProcessedOperationStore } from '../../__tests__/utils/index.js';
+import { InMemoryProcessedCallStore } from '../../__tests__/utils/index.js';
 import { InternalApiPlatformTestingModule } from './utils/internal-api-platform-testing.module.js';
-import { E2eOperations } from './utils/e2e-operations.js';
+import { E2eCalls } from './utils/e2e-calls.js';
 import { GreeterHandlers } from './utils/greeter-handlers.js';
 import { NodeHttpTestServer } from './utils/node-http-test-server.js';
 
@@ -60,8 +60,8 @@ describe('Internal API end to end over HTTP', () => {
         InternalApiPlatformTestingModule,
         InternalApiModule.forRoot({
           transport: InternalTransportKind.InProcess,
-          processedStore: InMemoryProcessedOperationStore,
-          operations: [E2eOperations.Greet, E2eOperations.Flaky],
+          processedStore: InMemoryProcessedCallStore,
+          calls: [E2eCalls.Greet, E2eCalls.Flaky],
           http: {
             baseUrls: {},
             secret: SECRET,
@@ -81,9 +81,9 @@ describe('Internal API end to end over HTTP', () => {
         InternalApiPlatformTestingModule,
         InternalApiModule.forRoot({
           transport: InternalTransportKind.Http,
-          processedStore: InMemoryProcessedOperationStore,
-          operations: [],
-          remoteOperations: [E2eOperations.Greet, E2eOperations.Flaky],
+          processedStore: InMemoryProcessedCallStore,
+          calls: [],
+          remoteCalls: [E2eCalls.Greet, E2eCalls.Flaky],
           http: { baseUrls: { greeter: serverUrl }, secret: SECRET },
         }),
       ],
@@ -98,9 +98,9 @@ describe('Internal API end to end over HTTP', () => {
     await serverRef.close();
   });
 
-  it('calls a remote operation and carries the call metadata to the handler', async () => {
+  it('calls a remote call and carries the call metadata to the handler', async () => {
     const outcome = await client.call(
-      E2eOperations.Greet,
+      E2eCalls.Greet,
       { name: 'Ana' },
       {
         idempotencyKey: 'greet-ana-1',
@@ -123,14 +123,14 @@ describe('Internal API end to end over HTTP', () => {
     const before = handlers.greetCalls;
 
     const outcome = await client.callById(
-      E2eOperations.Greet.id,
+      E2eCalls.Greet.id,
       { name: 5 },
       { idempotencyKey: 'greet-invalid-1' },
     );
 
     expect(outcome).toMatchObject({
       kind: CallOutcomeKind.BusinessError,
-      code: OperationMetadata.INVALID_INPUT_CODE,
+      code: CallMetadata.INVALID_INPUT_CODE,
     });
     expect(handlers.greetCalls).toBe(before);
   });
@@ -144,7 +144,7 @@ describe('Internal API end to end over HTTP', () => {
     );
 
     const outcome = await transport.invoke(
-      E2eOperations.Greet.id,
+      E2eCalls.Greet.id,
       { name: 'Ana' },
       {
         idempotencyKey: 'greet-previous-secret-1',
@@ -165,7 +165,7 @@ describe('Internal API end to end over HTTP', () => {
     );
 
     const outcome = await transport.invoke(
-      E2eOperations.Greet.id,
+      E2eCalls.Greet.id,
       { name: 'Ana' },
       {
         idempotencyKey: 'greet-forged-1',
@@ -191,7 +191,7 @@ describe('Internal API end to end over HTTP', () => {
       );
 
       const outcome = await transport.invoke(
-        E2eOperations.Greet.id,
+        E2eCalls.Greet.id,
         { name: 'Ana' },
         {
           idempotencyKey: `skew-${skewMs}`,
@@ -203,9 +203,9 @@ describe('Internal API end to end over HTTP', () => {
     },
   );
 
-  it('retries a transient failure of an idempotent remote operation until it succeeds', async () => {
+  it('retries a transient failure of an idempotent remote call until it succeeds', async () => {
     const outcome = await client.call(
-      E2eOperations.Flaky,
+      E2eCalls.Flaky,
       {},
       { idempotencyKey: 'flaky-1' },
     );
@@ -218,16 +218,8 @@ describe('Internal API end to end over HTTP', () => {
     const before = handlers.greetCalls;
     const options = { idempotencyKey: 'bea-1' };
 
-    const first = await client.call(
-      E2eOperations.Greet,
-      { name: 'Bea' },
-      options,
-    );
-    const second = await client.call(
-      E2eOperations.Greet,
-      { name: 'Bea' },
-      options,
-    );
+    const first = await client.call(E2eCalls.Greet, { name: 'Bea' }, options);
+    const second = await client.call(E2eCalls.Greet, { name: 'Bea' }, options);
 
     expect(second).toEqual(first);
     expect(handlers.greetCalls).toBe(before + 1);

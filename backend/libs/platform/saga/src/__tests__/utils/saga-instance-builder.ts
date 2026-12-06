@@ -49,7 +49,7 @@ export class SagaInstanceBuilder {
     return {
       sagaId,
       stepIndex,
-      operationId: `svc.step${stepIndex}.v1`,
+      callId: `svc.step${stepIndex}.v1`,
       direction,
       status: StepStatus.Dispatched,
       idempotencyKey: StepKey.of(sagaId, stepIndex, direction),

@@ -1,12 +1,12 @@
-import { Compensation, defineOperation } from '@contracts/platform';
+import { Compensation, defineCall } from '@contracts/platform';
 import { CallOutcome } from '@platform/primitives';
 import { z } from 'zod';
 import type { HandlerResult } from '../../handler-result.js';
-import { OperationHandler } from '../../operation-handler.js';
+import { CallHandler } from '../../call-handler.js';
 
 /** A saga step that reserves stock and its compensation. */
-export class StockOperations {
-  static readonly Reserve = defineOperation({
+export class StockCalls {
+  static readonly Reserve = defineCall({
     id: 'stock.reserve.v1',
     input: z.object({ sku: z.string() }),
     output: z.object({ reservationId: z.string() }),
@@ -15,7 +15,7 @@ export class StockOperations {
     description: 'Reserves stock.',
   });
 
-  static readonly Release = defineOperation({
+  static readonly Release = defineCall({
     id: 'stock.release.v1',
     input: z.object({ reservationId: z.string() }),
     output: z.object({ released: z.boolean() }),
@@ -32,9 +32,7 @@ export class StockLedger {
 }
 
 /** Reserves stock; with `gate`, waits before applying the effect, like a slow handler. */
-export class ReserveHandler extends OperationHandler<
-  typeof StockOperations.Reserve
-> {
+export class ReserveHandler extends CallHandler<typeof StockCalls.Reserve> {
   calls = 0;
 
   constructor(
@@ -56,9 +54,7 @@ export class ReserveHandler extends OperationHandler<
 }
 
 /** Releases the reservation left by the forward step, if any. */
-export class ReleaseHandler extends OperationHandler<
-  typeof StockOperations.Release
-> {
+export class ReleaseHandler extends CallHandler<typeof StockCalls.Release> {
   constructor(private readonly ledger: StockLedger) {
     super();
   }

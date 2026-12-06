@@ -1,7 +1,7 @@
-import { BillingEvent, BillingOperation } from '@contracts/billing';
+import { BillingEvent, BillingCall } from '@contracts/billing';
 import {
-  ActivateTenantOperation,
-  CreateTenantOperation,
+  ActivateTenantCall,
+  CreateTenantCall,
   IdentityErrorCode,
   IdentityEvent,
   IdentitySagaStatus,
@@ -13,9 +13,9 @@ import {
   UserStatus,
   type TenantCreation,
 } from '@contracts/identity';
-import { NotificationsOperation } from '@contracts/notifications';
-import { ReportsOperation } from '@contracts/reports';
-import { TasksOperation } from '@contracts/tasks';
+import { NotificationsCall } from '@contracts/notifications';
+import { ReportsCall } from '@contracts/reports';
+import { TasksCall } from '@contracts/tasks';
 import { ContainerRuntime } from '@platform/kernel/test-utils';
 import { DispatchOutcome, MessageDispatcher } from '@platform/messaging';
 import { EnvelopeBuilder } from '@platform/messaging/test-utils';
@@ -106,8 +106,8 @@ new ContainerRuntime(process.env).describeIfAvailable('identity sagas', () => {
     ]);
     expect(peers.received).toEqual(
       expect.arrayContaining([
-        BillingOperation.OpenAccount,
-        NotificationsOperation.NotifyUser,
+        BillingCall.OpenAccount,
+        NotificationsCall.NotifyUser,
       ]),
     );
     for (const follower of TenantDirectoryFollowers.ALL) {
@@ -261,9 +261,9 @@ new ContainerRuntime(process.env).describeIfAvailable('identity sagas', () => {
     ).resolves.toEqual([]);
     expect(peers.received).toEqual(
       expect.arrayContaining([
-        TasksOperation.EraseUserData,
-        NotificationsOperation.EraseUserData,
-        ReportsOperation.EraseUserData,
+        TasksCall.EraseUserData,
+        NotificationsCall.EraseUserData,
+        ReportsCall.EraseUserData,
       ]),
     );
     await expect(
@@ -297,7 +297,7 @@ new ContainerRuntime(process.env).describeIfAvailable('identity sagas', () => {
     const second = await users.register('second.removals@example.com');
     const member = await users.register('member.removals@example.com');
     const tenantId = TestIds.next();
-    await app.internal().invoke(CreateTenantOperation, {
+    await app.internal().invoke(CreateTenantCall, {
       tenantId,
       slug: 'two-removals',
       name: 'two-removals',
@@ -305,7 +305,7 @@ new ContainerRuntime(process.env).describeIfAvailable('identity sagas', () => {
       kind: TenantKind.Organization,
       ownerUserId: first.userId,
     });
-    await app.internal().invoke(ActivateTenantOperation, { tenantId });
+    await app.internal().invoke(ActivateTenantCall, { tenantId });
     const probe = app.shards();
     const shard = await probe.shardOfTenant(tenantId);
     const [owners] = await probe.rowsIn<{ id: string }>(

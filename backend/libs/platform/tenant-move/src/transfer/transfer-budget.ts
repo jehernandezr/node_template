@@ -2,7 +2,7 @@ import type { Clock } from '@platform/kernel';
 import { TenantMoveErrorCode } from '../errors/tenant-move-error-code.enum.js';
 import { TenantMoveError } from '../errors/tenant-move.error.js';
 
-/** The working time of a move call, kept under the operation's deadline. */
+/** The working time of a move call, kept under the call's deadline. */
 export class TransferBudget {
   private readonly endsAt: number;
 

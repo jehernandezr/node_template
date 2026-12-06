@@ -53,7 +53,7 @@ When a private key is exposed:
 1. Generate a new key as in step 1 of the planned rotation, with `status: 'active'`.
 2. In the same secret change, mark the compromised key as `retired` and deploy identity. The JWKS stops publishing it and new tokens are issued with the new key.
 3. Restart the other services, or wait 5 minutes, so their JWKS cache stops accepting the retired `kid`. Meanwhile, a token signed with that key still verifies on a replica with the old cache.
-4. If there are signs of forged tokens, also revoke by epoch: the internal operation `identity.sessions.revoke-for-user.v1` for the affected users, or suspending the tenant; both reject every token issued before the moment of revocation.
+4. If there are signs of forged tokens, also revoke by epoch: the internal call `identity.sessions.revoke-for-user.v1` for the affected users, or suspending the tenant; both reject every token issued before the moment of revocation.
 
 Clients do not lose their session: the session token is opaque and does not depend on the signing key, so the next refresh issues an access token with the new key.
 

@@ -1,6 +1,6 @@
 import { SagaDefinition } from '../../../definition/saga-definition.js';
 import type { SagaFlow } from '../../../definition/saga-flow.js';
-import { SEND, STEP_A } from './sample-operations.js';
+import { SEND, STEP_A } from './sample-calls.js';
 import type { SampleState } from './sample-state.js';
 
 /** A compensable step before the pivot and a send that can no longer be undone. */

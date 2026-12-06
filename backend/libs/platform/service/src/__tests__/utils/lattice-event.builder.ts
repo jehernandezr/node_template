@@ -31,15 +31,12 @@ export class LatticeEventBuilder {
   }
 
   /**
-   * Starts a POST to an internal operation.
-   * @param operationId Operation id.
+   * Starts a POST to an internal call.
+   * @param callId Call id.
    * @returns The builder.
    */
-  static anInternalCall(operationId: string): LatticeEventBuilder {
-    return new LatticeEventBuilder(
-      'POST',
-      `/internal/operations/${operationId}`,
-    );
+  static anInternalCall(callId: string): LatticeEventBuilder {
+    return new LatticeEventBuilder('POST', `/internal/calls/${callId}`);
   }
 
   /**

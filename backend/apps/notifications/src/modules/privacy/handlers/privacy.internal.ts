@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import {
-  EraseNotificationsUserDataOperation,
+  EraseNotificationsUserDataCall,
   type EraseNotificationsUserInput,
   type EraseNotificationsUserResult,
 } from '@contracts/notifications';
@@ -21,12 +21,12 @@ export class PrivacyInternalHandler {
   ) {}
 
   /**
-   * Internal operation that deletes the inbox, deliveries and preferences of a user.
+   * Internal call that deletes the inbox, deliveries and preferences of a user.
    * Repeating it changes nothing: nothing of the user remains.
    * @param input User to erase.
    * @returns How many rows were deleted.
    */
-  @InternalHandler(EraseNotificationsUserDataOperation)
+  @InternalHandler(EraseNotificationsUserDataCall)
   async eraseUserData(
     input: EraseNotificationsUserInput,
   ): Promise<HandlerResult<EraseNotificationsUserResult>> {

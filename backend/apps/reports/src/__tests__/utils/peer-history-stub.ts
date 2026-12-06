@@ -5,11 +5,8 @@ import {
   type ServerResponse,
 } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import {
-  ListInvoiceChangesOperation,
-  type InvoiceChange,
-} from '@contracts/billing';
-import { ListTaskChangesOperation, type TaskChange } from '@contracts/tasks';
+import { ListInvoiceChangesCall, type InvoiceChange } from '@contracts/billing';
+import { ListTaskChangesCall, type TaskChange } from '@contracts/tasks';
 import { InternalApiRoute } from '@platform/internal-api';
 import { CallOutcome } from '@platform/primitives';
 
@@ -78,10 +75,10 @@ export class PeerHistoryStub {
   }
 
   private outcomeOf(url: string | undefined, input: PageInput) {
-    if (url === InternalApiRoute.pathOf(ListTaskChangesOperation.id)) {
+    if (url === InternalApiRoute.pathOf(ListTaskChangesCall.id)) {
       return CallOutcome.success(this.pageOf(this.tasks, input));
     }
-    if (url === InternalApiRoute.pathOf(ListInvoiceChangesOperation.id)) {
+    if (url === InternalApiRoute.pathOf(ListInvoiceChangesCall.id)) {
       return CallOutcome.success(this.pageOf(this.invoices, input));
     }
     return CallOutcome.protocolViolation(`unknown ${url ?? ''}`);

@@ -13,7 +13,7 @@ import type { JsonObject } from './json.type.js';
 import type { SchemaOwnership } from './schema-ownership.js';
 import type { TopologyBuilder } from './topology-builder.js';
 
-/** Action of an AsyncAPI operation: the service publishes or receives. */
+/** Action of an AsyncAPI call: the service publishes or receives. */
 enum AsyncApiAction {
   Send = 'send',
   Receive = 'receive',
@@ -23,7 +23,7 @@ const CONTENT_TYPE = 'application/json';
 
 /**
  * AsyncAPI 3.0 document for messaging: one channel per topic and per queue, the
- * publish, send and receive operations of each service, and one message per
+ * publish, send and receive calls of each service, and one message per
  * event and command with its payload taken from the owner's `contract.json`.
  */
 export class AsyncApiBuilder {
@@ -41,10 +41,10 @@ export class AsyncApiBuilder {
     this.topology.build(contracts);
     const senders = this.sendersOf(contracts);
     const channels: JsonObject = {};
-    const operations: JsonObject = {};
+    const calls: JsonObject = {};
     for (const contract of contracts) {
-      this.addTopics(contract, channels, operations);
-      this.addQueues(contract, senders, channels, operations);
+      this.addTopics(contract, channels, calls);
+      this.addQueues(contract, senders, channels, calls);
     }
     return {
       $comment:
@@ -58,7 +58,7 @@ export class AsyncApiBuilder {
       },
       defaultContentType: CONTENT_TYPE,
       channels,
-      operations,
+      calls,
       components: { messages: this.messagesOf(contracts) },
     };
   }
@@ -111,11 +111,11 @@ export class AsyncApiBuilder {
     return senders;
   }
 
-  /** Channel and publish operation for each topic of the service. */
+  /** Channel and publish call for each topic of the service. */
   private addTopics(
     contract: ServiceContract,
     channels: JsonObject,
-    operations: JsonObject,
+    calls: JsonObject,
   ): void {
     const { service } = contract;
     for (const topic of Object.values(contract.topics)) {
@@ -124,7 +124,7 @@ export class AsyncApiBuilder {
         description: `${topic.fifo ? 'FIFO topic' : 'Topic'} of ${service}. ${topic.description}`,
         messages: this.messageMap(topic.events),
       };
-      operations[`${topic.name}.publish`] = {
+      calls[`${topic.name}.publish`] = {
         action: AsyncApiAction.Send,
         channel: this.channelRef(topic.name),
         summary: `${service} publishes its events.`,
@@ -135,14 +135,14 @@ export class AsyncApiBuilder {
   }
 
   /**
-   * Channel for each queue of the service with its receive operation and, if it receives
-   * commands, the send operation with the services that send them.
+   * Channel for each queue of the service with its receive call and, if it receives
+   * commands, the send call with the services that send them.
    */
   private addQueues(
     contract: ServiceContract,
     senders: ReadonlyMap<string, readonly string[]>,
     channels: JsonObject,
-    operations: JsonObject,
+    calls: JsonObject,
   ): void {
     const { service } = contract;
     for (const queue of Object.values(contract.queues)) {
@@ -152,7 +152,7 @@ export class AsyncApiBuilder {
         description: `${queue.fifo ? 'FIFO queue' : 'Queue'} of ${service}. ${queue.description}`,
         messages: this.messageMap(delivered),
       };
-      operations[`${queue.name}.receive`] = {
+      calls[`${queue.name}.receive`] = {
         action: AsyncApiAction.Receive,
         channel: this.channelRef(queue.name),
         summary: `${service} consumes the queue.`,
@@ -163,7 +163,7 @@ export class AsyncApiBuilder {
         const producers = [
           ...new Set(queue.commands.flatMap((c) => senders.get(c.type) ?? [])),
         ].sort();
-        operations[`${queue.name}.send`] = {
+        calls[`${queue.name}.send`] = {
           action: AsyncApiAction.Send,
           channel: this.channelRef(queue.name),
           summary: `Commands received by ${service}.`,

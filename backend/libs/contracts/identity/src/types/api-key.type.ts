@@ -90,7 +90,7 @@ export interface RevokeApiKeyRequest {
   apiKeyId: string;
 }
 
-/** Input of the internal operation that validates an API key. */
+/** Input of the internal call that validates an API key. */
 export interface AuthenticateApiKeyInput {
   apiKey: string;
   clientIp?: string;

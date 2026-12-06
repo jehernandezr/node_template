@@ -1,6 +1,6 @@
 import { SagaDefinition } from '../../../definition/saga-definition.js';
 import type { SagaFlow } from '../../../definition/saga-flow.js';
-import { LOOSE_A } from './sample-operations.js';
+import { LOOSE_A } from './sample-calls.js';
 import type { SampleState } from './sample-state.js';
 
 /** A step whose input cannot be stored: a bigint, which JSON does not have. */

@@ -3,7 +3,7 @@ import { ServiceBaseUrls } from '../service-base-urls.js';
 
 describe('ServiceBaseUrls', () => {
   describe('urlFor', () => {
-    it('returns the base URL of the service that owns the operation', () => {
+    it('returns the base URL of the service that owns the call', () => {
       const urls = new ServiceBaseUrls({
         billing: 'http://billing.test:3000',
         identity: 'http://identity.test:3000',
@@ -24,7 +24,7 @@ describe('ServiceBaseUrls', () => {
       );
     });
 
-    it('rejects an operation whose service has no base URL', () => {
+    it('rejects a call whose service has no base URL', () => {
       const urls = new ServiceBaseUrls({ billing: 'http://billing.test:3000' });
 
       expect(() => urls.urlFor('payments.charges.create.v1')).toThrow(

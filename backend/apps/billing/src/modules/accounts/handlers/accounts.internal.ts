@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import {
-  CloseAccountOperation,
-  OpenAccountOperation,
+  CloseAccountCall,
+  OpenAccountCall,
   type BillingAccountClosed,
   type BillingAccountResult,
   type CloseBillingAccountInput,
@@ -24,11 +24,11 @@ export class AccountsInternalHandler {
   ) {}
 
   /**
-   * Internal operation that opens the billing account of a tenant.
+   * Internal call that opens the billing account of a tenant.
    * @param input Tenant whose account opens.
    * @returns The opened account, or the business error.
    */
-  @InternalHandler(OpenAccountOperation)
+  @InternalHandler(OpenAccountCall)
   async openAccount(
     input: OpenBillingAccountInput,
   ): Promise<HandlerResult<BillingAccountResult>> {
@@ -38,11 +38,11 @@ export class AccountsInternalHandler {
   }
 
   /**
-   * Internal operation that closes the billing account of a tenant, the compensation of opening it.
+   * Internal call that closes the billing account of a tenant, the compensation of opening it.
    * @param input Tenant whose account closes.
    * @returns The closed account, or the business error.
    */
-  @InternalHandler(CloseAccountOperation)
+  @InternalHandler(CloseAccountCall)
   async closeAccount(
     input: CloseBillingAccountInput,
   ): Promise<HandlerResult<BillingAccountClosed>> {

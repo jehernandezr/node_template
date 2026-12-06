@@ -1,5 +1,5 @@
 import type { CallOutcome } from '@platform/primitives';
-import type { ClaimedOperation } from './claimed-operation.js';
+import type { ClaimedCall } from './claimed-call.js';
 
 /** What the router does after requesting the claim. */
 export enum GateDecisionKind {
@@ -12,7 +12,7 @@ export enum GateDecisionKind {
 export type GateDecision =
   | {
       readonly kind: GateDecisionKind.Proceed;
-      readonly claimed: ClaimedOperation;
+      readonly claimed: ClaimedCall;
     }
   | {
       readonly kind: GateDecisionKind.Respond;

@@ -9,7 +9,7 @@
   "paths": {
     "/v1/billing/subscription": {
       "get": {
-        "operationId": "billing.subscription.get",
+        "callId": "billing.subscription.get",
         "description": "Gets the tenant subscription with its plan.",
         "parameters": [],
         "responses": {
@@ -47,7 +47,7 @@
     },
     "/v1/billing/usage": {
       "get": {
-        "operationId": "billing.usage.get",
+        "callId": "billing.usage.get",
         "description": "Gets the current period usage of each metric with a quota.",
         "parameters": [],
         "responses": {
@@ -85,7 +85,7 @@
     },
     "/v1/billing/plans": {
       "get": {
-        "operationId": "billing.plan.list",
+        "callId": "billing.plan.list",
         "description": "Lists the catalog plans with their price and limits.",
         "parameters": [],
         "responses": {
@@ -122,7 +122,7 @@
     },
     "/v1/billing/subscription/plan": {
       "put": {
-        "operationId": "billing.subscription.change-plan",
+        "callId": "billing.subscription.change-plan",
         "description": "Changes the plan of the tenant subscription.",
         "parameters": [],
         "responses": {
@@ -172,7 +172,7 @@
     },
     "/v1/billing/invoices": {
       "get": {
-        "operationId": "billing.invoice.list",
+        "callId": "billing.invoice.list",
         "description": "Lists the tenant invoices, with filter and pagination.",
         "parameters": [
           {
@@ -229,7 +229,7 @@
     },
     "/v1/billing/invoices/{invoiceId}": {
       "get": {
-        "operationId": "billing.invoice.get",
+        "callId": "billing.invoice.get",
         "description": "Gets an invoice with its lines.",
         "parameters": [
           {
@@ -949,7 +949,7 @@
           "status": { "$ref": "#/components/schemas/InvoiceStatus" }
         },
         "required": ["invoiceId", "status"],
-        "description": "Invoice status after the operation."
+        "description": "Invoice status after the call."
       },
       "InvoiceChange": {
         "type": "object",

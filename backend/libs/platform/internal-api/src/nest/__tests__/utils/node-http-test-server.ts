@@ -63,12 +63,12 @@ export class NodeHttpTestServer {
       response.writeHead(400).end();
       return;
     }
-    const operationId = decodeURIComponent(
+    const callId = decodeURIComponent(
       url.slice(prefix.length).split('?')[0] ?? '',
     );
     try {
       const result = await this.controller.handle(
-        operationId,
+        callId,
         body,
         request.headers,
         request,

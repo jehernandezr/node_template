@@ -27,7 +27,7 @@ export class HttpTransport extends Transport {
   }
 
   /**
-   * Sends `POST {baseUrl}/internal/operations/{operationId}` (`InternalApiRoute.pathOf`) with a
+   * Sends `POST {baseUrl}/internal/calls/{callId}` (`InternalApiRoute.pathOf`) with a
    * JSON body `{ "input": input }` (`InternalRequest`) and these `InternalHeader` headers:
    * `content-type: application/json`; `traceparent`, `x-tenant-id` and `x-actor-id` only if
    * `meta` has them; `x-idempotency-key`; `x-call-deadline` (`meta.deadline`); and those returned by `signer.sign` on the
@@ -35,15 +35,15 @@ export class HttpTransport extends Transport {
    * headers. It sends with `fetcher` and `signal: meta.signal`, and hands the response to
    * `outcomeReader.read`. `fetch` errors (network down, abort) propagate: the
    * resilience registry classifies them.
-   * @throws InternalApiError `UnknownService` if there is no URL for the operation's service.
+   * @throws InternalApiError `UnknownService` if there is no URL for the call's service.
    */
   override async invoke(
-    operationId: string,
+    callId: string,
     input: unknown,
     meta: CallMeta,
   ): Promise<CallOutcome<unknown>> {
-    const base = this.baseUrls.urlFor(operationId);
-    const path = InternalApiRoute.pathOf(operationId);
+    const base = this.baseUrls.urlFor(callId);
+    const path = InternalApiRoute.pathOf(callId);
     const body: InternalRequest = { input };
     const headers: Record<string, string> = {
       [InternalHeader.IdempotencyKey]: meta.idempotencyKey,

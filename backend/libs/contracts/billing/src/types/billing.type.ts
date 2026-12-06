@@ -105,7 +105,7 @@ export interface InvoiceChange extends InvoiceSummary {
 
 export type InvoiceChangePage = Page<InvoiceChange>;
 
-/** Input of the operation that pages a tenant's invoices. */
+/** Input of the call that pages a tenant's invoices. */
 export interface ListInvoiceChangesInput {
   tenantId: string;
   limit?: number;
@@ -128,7 +128,7 @@ export interface GetInvoiceRequest {
   invoiceId: string;
 }
 
-/** Input of the internal operation that opens a tenant's billing account. */
+/** Input of the internal call that opens a tenant's billing account. */
 export interface OpenBillingAccountInput {
   tenantId: string;
   ownerUserId: string;

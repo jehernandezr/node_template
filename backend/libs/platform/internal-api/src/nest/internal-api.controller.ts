@@ -51,25 +51,25 @@ export class InternalApiController {
    * Always responds 200 with `{ outcome }`: the protocol carries the result in the body.
    * 1. Normalizes the headers with `metaReader.normalize` and replaces `x-amzn-lattice-identity` with the identity
    *    `latticeEntries` kept for the request, or removes it when the request did not enter through Lattice.
-   * 2. Authenticates a `SignableRequest` with method `POST`, path `InternalApiRoute.pathOf(operationId)`,
+   * 2. Authenticates a `SignableRequest` with method `POST`, path `InternalApiRoute.pathOf(callId)`,
    *    the received body and the normalized headers. An `InternalApiError` `Unauthenticated`
    *    goes out as `UnauthorizedException` (401), with no further detail.
    * 3. The body must be an object (`InternalRequest`); the input is `body.input`. Otherwise,
    *    `BadRequestException` (400). The same if `metaReader.read` throws `InvalidRequest`.
-   * 4. Delivers `router.handle(operationId, input, meta)`, with the caller service the authenticator established in
+   * 4. Delivers `router.handle(callId, input, meta)`, with the caller service the authenticator established in
    *    `meta`, and returns `{ outcome }` without the
    *    `cause` field of a `transient-failure` or an `uncertain`: it is an internal server error
    *    and does not leave the process.
-   * @param operationId Operation id of the path.
-   * @param body Operation input.
+   * @param callId Call id of the path.
+   * @param body Call input.
    * @param headers Call metadata and signature.
    * @param request The incoming request, the key of its Lattice entry.
    * @returns The outcome.
    */
-  @Post(':operationId')
+  @Post(':callId')
   @HttpCode(HttpStatus.OK)
   async handle(
-    @Param('operationId') operationId: string,
+    @Param('callId') callId: string,
     @Body() body: unknown,
     @Headers() headers: Record<string, string | string[] | undefined>,
     @Req() request: object,
@@ -80,7 +80,7 @@ export class InternalApiController {
     };
     const caller = await this.authenticate({
       method: InternalApiController.METHOD,
-      path: InternalApiRoute.pathOf(operationId),
+      path: InternalApiRoute.pathOf(callId),
       body,
       headers: normalized,
     });
@@ -94,7 +94,7 @@ export class InternalApiController {
         : { callerService: caller.service }),
     };
     const input = (body as InternalRequest).input;
-    const outcome = await this.router.handle(operationId, input, meta);
+    const outcome = await this.router.handle(callId, input, meta);
     return { outcome: InternalApiController.withoutCause(outcome) };
   }
 

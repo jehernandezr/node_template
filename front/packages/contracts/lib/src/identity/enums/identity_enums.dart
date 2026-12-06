@@ -564,7 +564,7 @@ enum IdentityErrorCode {
     messageKey: 'error_identity_mfa_too_many_attempts',
   ),
 
-  /// The operation requires verifying the second factor again.
+  /// The call requires verifying the second factor again.
   mfaStepUpRequired(
     'IDENTITY.MFA.STEP_UP_REQUIRED',
     httpStatus: 403,
@@ -966,11 +966,11 @@ enum IdentityRoute {
   }
 }
 
-/// Enum `IdentityOperation` of the `identity` contract.
+/// Enum `IdentityCall` of the `identity` contract.
 ///
 /// [tryParse] returns null for values this client does not know,
 /// so a new backend value is ignored instead of breaking.
-enum IdentityOperation {
+enum IdentityCall {
   revokeUserSessions('identity.sessions.revoke-for-user.v1'),
   getUserAccess('identity.users.get-access.v1'),
   suspendUser('identity.users.suspend.v1'),
@@ -992,13 +992,13 @@ enum IdentityOperation {
   tenantMoveCleanup('identity.tenant-move.cleanup.v1'),
   finishTenantMove('identity.tenant-moves.finish.v1');
 
-  const IdentityOperation(this.wireCode);
+  const IdentityCall(this.wireCode);
 
   /// Value used by the backend.
   final String wireCode;
 
   /// Value whose `wireCode` is [code], or null if unknown.
-  static IdentityOperation? tryParse(String code) {
+  static IdentityCall? tryParse(String code) {
     for (final value in values) {
       if (value.wireCode == code) return value;
     }

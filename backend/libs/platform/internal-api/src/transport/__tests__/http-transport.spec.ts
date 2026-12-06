@@ -16,9 +16,9 @@ import { ServiceBaseUrls } from '../service-base-urls.js';
 import { FakeFetcher } from './utils/fake-fetcher.js';
 
 const SECRET = 'test-secret-of-the-http-transport';
-const OPERATION_ID = 'billing.invoices.create.v1';
+const CALL_ID = 'billing.invoices.create.v1';
 const URL_TEXT =
-  'http://billing.test:3000/internal/operations/billing.invoices.create.v1';
+  'http://billing.test:3000/internal/calls/billing.invoices.create.v1';
 
 describe('HttpTransport', () => {
   const clock = new FixedClock(new Date('2026-01-01T00:00:00.000Z'));
@@ -43,11 +43,11 @@ describe('HttpTransport', () => {
     );
   }
 
-  it('posts the input to the operation route of the owning service', async () => {
+  it('posts the input to the call route of the owning service', async () => {
     const fetcher = new FakeFetcher();
     fetcher.respondWith(new Response(null, { status: 503 }));
 
-    await build(fetcher).invoke(OPERATION_ID, { amount: 3 }, meta);
+    await build(fetcher).invoke(CALL_ID, { amount: 3 }, meta);
 
     expect(fetcher.requests[0]).toMatchObject({
       url: URL_TEXT,
@@ -60,7 +60,7 @@ describe('HttpTransport', () => {
     const fetcher = new FakeFetcher();
     fetcher.respondWith(new Response(null, { status: 503 }));
 
-    await build(fetcher).invoke(OPERATION_ID, {}, meta);
+    await build(fetcher).invoke(CALL_ID, {}, meta);
 
     expect(fetcher.requests[0]?.headers).toMatchObject({
       'content-type': 'application/json',
@@ -76,7 +76,7 @@ describe('HttpTransport', () => {
     const fetcher = new FakeFetcher();
     fetcher.respondWith(new Response(null, { status: 503 }));
 
-    await build(fetcher).invoke(OPERATION_ID, {}, minimalMeta);
+    await build(fetcher).invoke(CALL_ID, {}, minimalMeta);
 
     const headers = fetcher.requests[0]?.headers ?? {};
     expect(headers).not.toHaveProperty(InternalHeader.TenantId);
@@ -88,7 +88,7 @@ describe('HttpTransport', () => {
     const fetcher = new FakeFetcher();
     fetcher.respondWith(new Response(null, { status: 503 }));
 
-    await build(fetcher).invoke(OPERATION_ID, { amount: 3 }, meta);
+    await build(fetcher).invoke(CALL_ID, { amount: 3 }, meta);
 
     const sent = fetcher.requests[0];
     const authenticator = new HmacInternalCallAuthenticator([SECRET], clock);
@@ -108,7 +108,7 @@ describe('HttpTransport', () => {
     const controller = new AbortController();
 
     await build(fetcher).invoke(
-      OPERATION_ID,
+      CALL_ID,
       {},
       {
         ...meta,
@@ -130,7 +130,7 @@ describe('HttpTransport', () => {
       ),
     );
 
-    const outcome = await build(fetcher).invoke(OPERATION_ID, {}, meta);
+    const outcome = await build(fetcher).invoke(CALL_ID, {}, meta);
 
     expect(outcome).toEqual({
       kind: CallOutcomeKind.Success,
@@ -147,9 +147,7 @@ describe('HttpTransport', () => {
       fetcher.fetch,
     );
 
-    await expect(
-      transport.invoke(OPERATION_ID, {}, meta),
-    ).rejects.toMatchObject({
+    await expect(transport.invoke(CALL_ID, {}, meta)).rejects.toMatchObject({
       code: InternalApiErrorCode.UnknownService,
     });
     expect(fetcher.requests).toHaveLength(0);
@@ -166,12 +164,12 @@ describe('HttpTransport', () => {
       fetcher.fetch,
     );
 
-    await transport.invoke(OPERATION_ID, { amount: 3 }, meta);
+    await transport.invoke(CALL_ID, { amount: 3 }, meta);
 
     expect(signer.requests[0]).toMatchObject({
       baseUrl: 'http://billing.test:3000',
       method: 'POST',
-      path: InternalApiRoute.pathOf(OPERATION_ID),
+      path: InternalApiRoute.pathOf(CALL_ID),
     });
   });
 
@@ -180,7 +178,7 @@ describe('HttpTransport', () => {
     fetcher.failWith(new TypeError('fetch failed'));
 
     await expect(
-      build(fetcher).invoke(OPERATION_ID, {}, meta),
+      build(fetcher).invoke(CALL_ID, {}, meta),
     ).rejects.toBeInstanceOf(TypeError);
   });
 });

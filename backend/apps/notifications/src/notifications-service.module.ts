@@ -3,8 +3,8 @@ import { ValkeyUsageCounterStore } from '@platform/adapters-valkey';
 import { ValkeyMeteringModule } from '@platform/adapters-valkey/nest';
 import {
   notificationsContract,
-  NotificationsTenantDirectoryOperations,
-  NotificationsTenantMoveOperations,
+  NotificationsTenantDirectoryCalls,
+  NotificationsTenantMoveCalls,
 } from '@contracts/notifications';
 import { HttpModule } from '@platform/http/nest';
 import { MeteringModule } from '@platform/metering/nest';
@@ -46,7 +46,7 @@ import { TriggersModule } from './modules/triggers/triggers.module.js';
     TriggersModule,
     PrivacyModule,
     TenantMoveModule.forFeature({
-      operations: NotificationsTenantMoveOperations,
+      calls: NotificationsTenantMoveCalls,
       manifests: [
         PreferencesModule.tenantMoveManifest,
         InboxModule.tenantMoveManifest,
@@ -62,7 +62,7 @@ import { TriggersModule } from './modules/triggers/triggers.module.js';
         DispatchModule.tenantMoveManifest,
         // generated:modules:manifests
       ],
-      operations: NotificationsTenantDirectoryOperations,
+      calls: NotificationsTenantDirectoryCalls,
     }),
     // generated:modules
   ],

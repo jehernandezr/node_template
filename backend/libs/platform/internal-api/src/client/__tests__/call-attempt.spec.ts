@@ -1,4 +1,4 @@
-import { defineOperation } from '@contracts/platform';
+import { defineCall } from '@contracts/platform';
 import { FixedClock } from '@platform/kernel/test-utils';
 import {
   Tracing,
@@ -7,14 +7,14 @@ import {
 } from '@platform/observability';
 import { CallOutcome, CallOutcomeKind, Deadline } from '@platform/primitives';
 import { z } from 'zod';
-import { OperationResolver } from '../../contract/operation-resolver.js';
+import { CallResolver } from '../../contract/call-resolver.js';
 import { CallAttempt } from '../call-attempt.js';
 import { ClientOutcomeChecker } from '../client-outcome-checker.js';
 import { PayloadLimit } from '../../contract/payload-limit.js';
 import { RetryableOutcomeError } from '../retryable-outcome.error.js';
 import { ScriptedTransport } from './utils/scripted-transport.js';
 
-const Create = defineOperation({
+const Create = defineCall({
   id: 'billing.invoices.create.v1',
   input: z.object({ amount: z.number() }),
   output: z.object({ id: z.string() }),
@@ -23,7 +23,7 @@ const Create = defineOperation({
   description: 'Creates an invoice.',
 });
 
-const descriptor = new OperationResolver().resolve(Create);
+const descriptor = new CallResolver().resolve(Create);
 const TRACEPARENT = '00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01';
 
 describe('CallAttempt', () => {
