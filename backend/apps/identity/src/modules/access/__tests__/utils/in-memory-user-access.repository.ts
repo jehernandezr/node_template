@@ -1,5 +1,5 @@
 import type { PlatformRole } from '@contracts/identity';
-import { UserAccessRepository } from '../../domain/ports/user-access.repository.js';
+import { UserAccessRepository } from '../../ports/user-access.repository.js';
 import type { UserTenant } from '../../domain/user-tenant.js';
 
 /** In-memory `user_tenants` projection and platform roles. */

@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { TransactionManager } from '@platform/kernel';
 import type { UserRef } from '../../../shared/types/user-ref.type.js';
-import { PasskeyDirectory } from '../domain/ports/passkey-directory.js';
-import { PasskeyRepository } from '../domain/ports/passkey.repository.js';
+import { PasskeyDirectory } from '../ports/passkey-directory.js';
+import { PasskeyRepository } from '../ports/passkey.repository.js';
 import { PasskeyCeremony } from './passkey-ceremony.js';
 import { PasskeysFacade } from './passkeys.facade.js';
 

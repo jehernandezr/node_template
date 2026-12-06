@@ -18,11 +18,11 @@ import {
   type UpdateTaskRequest,
 } from '@contracts/tasks';
 import { TasksResource } from '../../../shared/enums/tasks-resource.enum.js';
-import { CreateTaskUseCase } from '../application/use-cases/create-task.use-case.js';
-import { DeleteTaskUseCase } from '../application/use-cases/delete-task.use-case.js';
-import { GetTaskUseCase } from '../application/use-cases/get-task.use-case.js';
-import { ListTasksUseCase } from '../application/use-cases/list-tasks.use-case.js';
-import { UpdateTaskUseCase } from '../application/use-cases/update-task.use-case.js';
+import { CreateTaskUseCase } from '../application/create-task.use-case.js';
+import { DeleteTaskUseCase } from '../application/delete-task.use-case.js';
+import { GetTaskUseCase } from '../application/get-task.use-case.js';
+import { ListTasksUseCase } from '../application/list-tasks.use-case.js';
+import { UpdateTaskUseCase } from '../application/update-task.use-case.js';
 
 /** HTTP routes of the tasks of the actor's tenant. */
 @Resource(TasksResource.Tasks)

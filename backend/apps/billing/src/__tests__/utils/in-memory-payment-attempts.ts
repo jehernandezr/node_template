@@ -3,8 +3,8 @@ import {
   OPEN_PAYMENT_STATUSES,
   type PaymentAttempt,
 } from '../../modules/payments/domain/payment-attempt.js';
-import { PaymentAttempts } from '../../modules/payments/domain/ports/payment-attempts.js';
-import type { PaymentResult } from '../../modules/payments/domain/ports/payment-provider.js';
+import { PaymentAttempts } from '../../modules/payments/ports/payment-attempts.js';
+import type { PaymentResult } from '../../modules/payments/ports/payment-provider.js';
 import { PaymentStatus } from '../../modules/payments/domain/payment-status.enum.js';
 
 /** A row of the table: the attempt and the tenant it belongs to. */

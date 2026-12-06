@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
-import { TenantMembers } from './domain/ports/tenant-members.js';
-import { TriggerNotificationsUseCase } from './application/use-cases/trigger-notifications.use-case.js';
-import { IdentityTenantMembers } from './adapters/identity/identity-tenant-members.js';
+import { TenantMembers } from './ports/tenant-members.js';
+import { TriggerNotificationsUseCase } from './application/trigger-notifications.use-case.js';
+import { IdentityTenantMembers } from './adapters/identity-tenant-members.js';
 import { RealtimeControlConsumer } from './handlers/realtime-control.consumer.js';
 import { TriggersConsumer } from './handlers/triggers.consumer.js';
 import { DispatchModule } from '../dispatch/dispatch.module.js';

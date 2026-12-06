@@ -1,30 +1,30 @@
 import { Module } from '@nestjs/common';
 import { PersistenceModule } from '@platform/persistence/nest';
-import { CollectInvoiceUseCase } from './application/use-cases/collect-invoice.use-case.js';
+import { CollectInvoiceUseCase } from './application/collect-invoice.use-case.js';
 import { CloseInvoicePeriodsJob } from './handlers/close-invoice-periods.job.js';
-import { CloseInvoicePeriodsUseCase } from './application/use-cases/close-invoice-periods.use-case.js';
+import { CloseInvoicePeriodsUseCase } from './application/close-invoice-periods.use-case.js';
 import { LocalInvoicesFacade } from './application/local-invoices.facade.js';
 import { InvoicesFacade } from './application/invoices.facade.js';
-import { IssueInvoiceUseCase } from './application/use-cases/issue-invoice.use-case.js';
-import { RecordPaymentNoticeUseCase } from './application/use-cases/record-payment-notice.use-case.js';
-import { SettleInvoiceUseCase } from './application/use-cases/settle-invoice.use-case.js';
-import { InvoiceMaintenance } from './domain/ports/invoice-maintenance.js';
-import { InvoiceNumbering } from './domain/ports/invoice-numbering.js';
-import { InvoiceRepository } from './domain/ports/invoice.repository.js';
-import { InvoiceLineEntity } from './adapters/persistence/entities/invoice-line.entity.js';
-import { InvoiceSequenceEntity } from './adapters/persistence/entities/invoice-sequence.entity.js';
-import { InvoiceEntity } from './adapters/persistence/entities/invoice.entity.js';
-import { TypeOrmInvoiceMaintenance } from './adapters/persistence/typeorm-invoice-maintenance.js';
-import { TypeOrmInvoiceNumbering } from './adapters/persistence/typeorm-invoice-numbering.js';
-import { TypeOrmInvoiceRepository } from './adapters/persistence/typeorm-invoice.repository.js';
+import { IssueInvoiceUseCase } from './application/issue-invoice.use-case.js';
+import { RecordPaymentNoticeUseCase } from './application/record-payment-notice.use-case.js';
+import { SettleInvoiceUseCase } from './application/settle-invoice.use-case.js';
+import { InvoiceMaintenance } from './ports/invoice-maintenance.js';
+import { InvoiceNumbering } from './ports/invoice-numbering.js';
+import { InvoiceRepository } from './ports/invoice.repository.js';
+import { InvoiceLineEntity } from './adapters/entities/invoice-line.entity.js';
+import { InvoiceSequenceEntity } from './adapters/entities/invoice-sequence.entity.js';
+import { InvoiceEntity } from './adapters/entities/invoice.entity.js';
+import { TypeOrmInvoiceMaintenance } from './adapters/typeorm-invoice-maintenance.js';
+import { TypeOrmInvoiceNumbering } from './adapters/typeorm-invoice-numbering.js';
+import { TypeOrmInvoiceRepository } from './adapters/typeorm-invoice.repository.js';
 import { InvoicesController } from './handlers/invoices.controller.js';
 import { InvoicesInternalHandler } from './handlers/invoices.internal.js';
 import { BillingSettings } from '../../billing.settings.js';
 import { PaymentsModule } from '../payments/payments.module.js';
 import { SubscriptionsModule } from '../subscriptions/subscriptions.module.js';
 import { UsageModule } from '../usage/usage.module.js';
-import { invoiceShardMigrations } from './adapters/persistence/migrations/index.js';
-import { InvoicesTenantMoveManifest } from './adapters/persistence/invoices-tenant-move.manifest.js';
+import { invoiceShardMigrations } from './adapters/migrations/index.js';
+import { InvoicesTenantMoveManifest } from './adapters/invoices-tenant-move.manifest.js';
 
 /** Invoices: period closing, numbering, charging and its result. */
 @Module({

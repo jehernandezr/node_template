@@ -41,11 +41,11 @@ import {
 import { IdentityResource } from '../../../shared/enums/identity-resource.enum.js';
 import { PendingPurpose } from '../../../shared/enums/pending-purpose.enum.js';
 import { SessionDelivery } from '../../../shared/sign-in/session-delivery.js';
-import { ManageMfaFactorsUseCase } from '../application/use-cases/manage-mfa-factors.use-case.js';
-import { MfaRecoveryUseCase } from '../application/use-cases/mfa-recovery.use-case.js';
-import { RequestMfaChallengeUseCase } from '../application/use-cases/request-mfa-challenge.use-case.js';
-import { StepUpUseCase } from '../application/use-cases/step-up.use-case.js';
-import { VerifyMfaUseCase } from '../application/use-cases/verify-mfa.use-case.js';
+import { ManageMfaFactorsUseCase } from '../application/manage-mfa-factors.use-case.js';
+import { MfaRecoveryUseCase } from '../application/mfa-recovery.use-case.js';
+import { RequestMfaChallengeUseCase } from '../application/request-mfa-challenge.use-case.js';
+import { StepUpUseCase } from '../application/step-up.use-case.js';
+import { VerifyMfaUseCase } from '../application/verify-mfa.use-case.js';
 
 /** HTTP edge of the second factor: challenges, step-up, TOTP, recovery codes and recovery without a device. */
 @Resource(IdentityResource.Mfa)

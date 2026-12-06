@@ -16,9 +16,9 @@ import {
 } from '../../../push/index.js';
 import { RealtimeFacade } from '../../../realtime/index.js';
 import type { Delivery } from '../../domain/delivery.js';
-import { DeliveryRepository } from '../../domain/ports/delivery.repository.js';
+import { DeliveryRepository } from '../../ports/delivery.repository.js';
 import type { Recipient } from '../../domain/recipient.js';
-import { RecipientDirectory } from '../../domain/ports/recipient-directory.js';
+import { RecipientDirectory } from '../../ports/recipient-directory.js';
 
 /** Fixed preferences per user; without them, no configured type and no quiet hours. */
 export class FixedPreferences extends PreferencesFacade {

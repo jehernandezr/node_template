@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { BillingErrorCode } from '@contracts/billing';
 import { BillingError } from '../../../shared/errors/billing.error.js';
-import { PlanCatalog } from '../domain/ports/plan-catalog.js';
+import { PlanCatalog } from '../ports/plan-catalog.js';
 import type { Plan } from '../domain/plan.js';
 import { PlansFacade } from './plans.facade.js';
 

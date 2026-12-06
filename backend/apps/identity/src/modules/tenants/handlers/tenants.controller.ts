@@ -14,11 +14,11 @@ import {
   type UpdateTenantRequest,
 } from '@contracts/identity';
 import { IdentityResource } from '../../../shared/enums/identity-resource.enum.js';
-import { ListMyTenantsUseCase } from '../application/use-cases/list-my-tenants.use-case.js';
-import { StartTenantOnboardingUseCase } from '../application/use-cases/start-tenant-onboarding.use-case.js';
+import { ListMyTenantsUseCase } from '../application/list-my-tenants.use-case.js';
+import { StartTenantOnboardingUseCase } from '../application/start-tenant-onboarding.use-case.js';
 import { TenantReader } from '../application/tenant-reader.js';
 import { TenantSummaryView } from '../application/tenant-summary-view.js';
-import { UpdateTenantUseCase } from '../application/use-cases/update-tenant.use-case.js';
+import { UpdateTenantUseCase } from '../application/update-tenant.use-case.js';
 
 /** HTTP edge of tenants: creation, the active tenant and the caller's tenants. */
 @Resource(IdentityResource.Tenants)

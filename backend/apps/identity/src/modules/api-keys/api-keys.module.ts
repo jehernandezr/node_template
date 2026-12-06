@@ -1,25 +1,25 @@
 import { Module } from '@nestjs/common';
 import { PersistenceModule } from '@platform/persistence/nest';
 import { ApiKeysFacade } from './application/api-keys.facade.js';
-import { AuthenticateApiKeyUseCase } from './application/use-cases/authenticate-api-key.use-case.js';
+import { AuthenticateApiKeyUseCase } from './application/authenticate-api-key.use-case.js';
 import { LocalApiKeysFacade } from './application/local-api-keys.facade.js';
 import { FlushApiKeyUsageJob } from './handlers/flush-api-key-usage.job.js';
-import { FlushApiKeyUsageUseCase } from './application/use-cases/flush-api-key-usage.use-case.js';
+import { FlushApiKeyUsageUseCase } from './application/flush-api-key-usage.use-case.js';
 import { GrantablePermissions } from './application/grantable-permissions.js';
-import { ManageApiKeysUseCase } from './application/use-cases/manage-api-keys.use-case.js';
-import { ManageServiceAccountsUseCase } from './application/use-cases/manage-service-accounts.use-case.js';
-import { ApiKeyDirectory } from './domain/ports/api-key-directory.js';
-import { ApiKeyRepository } from './domain/ports/api-key.repository.js';
-import { ApiKeySecretHasher } from './domain/ports/api-key-secret-hasher.js';
-import { ApiKeyUsageBuffer } from './domain/ports/api-key-usage-buffer.js';
-import { EphemeralApiKeyUsageBuffer } from './adapters/ephemeral/ephemeral-api-key-usage-buffer.js';
-import { HmacApiKeySecretHasher } from './adapters/crypto/hmac-api-key-secret-hasher.js';
-import { IdentityApiKeyResolver } from './adapters/auth/identity-api-key-resolver.js';
-import { ApiKeyLookupEntity } from './adapters/persistence/entities/api-key-lookup.entity.js';
-import { ApiKeyEntity } from './adapters/persistence/entities/api-key.entity.js';
-import { ServiceAccountEntity } from './adapters/persistence/entities/service-account.entity.js';
-import { TypeOrmApiKeyDirectory } from './adapters/persistence/typeorm-api-key-directory.js';
-import { TypeOrmApiKeyRepository } from './adapters/persistence/typeorm-api-key.repository.js';
+import { ManageApiKeysUseCase } from './application/manage-api-keys.use-case.js';
+import { ManageServiceAccountsUseCase } from './application/manage-service-accounts.use-case.js';
+import { ApiKeyDirectory } from './ports/api-key-directory.js';
+import { ApiKeyRepository } from './ports/api-key.repository.js';
+import { ApiKeySecretHasher } from './ports/api-key-secret-hasher.js';
+import { ApiKeyUsageBuffer } from './ports/api-key-usage-buffer.js';
+import { EphemeralApiKeyUsageBuffer } from './adapters/ephemeral-api-key-usage-buffer.js';
+import { HmacApiKeySecretHasher } from './adapters/hmac-api-key-secret-hasher.js';
+import { IdentityApiKeyResolver } from './adapters/identity-api-key-resolver.js';
+import { ApiKeyLookupEntity } from './adapters/entities/api-key-lookup.entity.js';
+import { ApiKeyEntity } from './adapters/entities/api-key.entity.js';
+import { ServiceAccountEntity } from './adapters/entities/service-account.entity.js';
+import { TypeOrmApiKeyDirectory } from './adapters/typeorm-api-key-directory.js';
+import { TypeOrmApiKeyRepository } from './adapters/typeorm-api-key.repository.js';
 import { ApiKeysController } from './handlers/api-keys.controller.js';
 import { ApiKeysInternalHandler } from './handlers/api-keys.internal.js';
 
@@ -29,8 +29,8 @@ import { TenantsCoreModule } from '../tenants/tenants-core.module.js';
 import {
   apiKeysShardMigrations,
   apiKeysCatalogMigrations,
-} from './adapters/persistence/migrations/index.js';
-import { ApiKeysTenantMoveManifest } from './adapters/persistence/api-keys-tenant-move.manifest.js';
+} from './adapters/migrations/index.js';
+import { ApiKeysTenantMoveManifest } from './adapters/api-keys-tenant-move.manifest.js';
 
 /**
  * Service accounts and API keys. It exports `IdentityApiKeyResolver`, which identity's verification uses to validate

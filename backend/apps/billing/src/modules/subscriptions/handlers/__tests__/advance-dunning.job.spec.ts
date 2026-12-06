@@ -5,9 +5,9 @@ import {
   SubscriptionSuspendedEvent,
 } from '@contracts/billing';
 import { SilentLogger } from '@platform/messaging/test-utils';
-import { SubscriptionMaintenance } from '../../domain/ports/subscription-maintenance.js';
+import { SubscriptionMaintenance } from '../../ports/subscription-maintenance.js';
 import { SubscriptionsHarness } from '../../../../__tests__/utils/subscriptions-harness.js';
-import { AdvanceDunningUseCase } from '../../application/use-cases/advance-dunning.use-case.js';
+import { AdvanceDunningUseCase } from '../../application/advance-dunning.use-case.js';
 import { AdvanceDunningJob } from '../advance-dunning.job.js';
 
 const TENANT = SubscriptionsHarness.TENANT;

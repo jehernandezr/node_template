@@ -24,10 +24,10 @@ import { InMemoryDevicesFacade } from '../../../devices/__tests__/utils/index.js
 import { InMemoryMfaFacade } from '../../../mfa/__tests__/utils/index.js';
 import { InMemorySessionsFacade } from '../../../sessions/__tests__/utils/index.js';
 import { InMemoryUsersFacade } from '../../../users/__tests__/utils/index.js';
-import { PasskeyAuthenticationUseCase } from '../../application/use-cases/passkey-authentication.use-case.js';
+import { PasskeyAuthenticationUseCase } from '../../application/passkey-authentication.use-case.js';
 import { PasskeyCeremony } from '../../application/passkey-ceremony.js';
-import { EphemeralWebAuthnChallengeStore } from '../../adapters/ephemeral/ephemeral-webauthn-challenge-store.js';
-import { SimpleWebAuthnVerifier } from '../../adapters/webauthn/simple-webauthn-verifier.js';
+import { EphemeralWebAuthnChallengeStore } from '../../adapters/ephemeral-webauthn-challenge-store.js';
+import { SimpleWebAuthnVerifier } from '../../adapters/simple-webauthn-verifier.js';
 import {
   InMemoryPasskeyDirectory,
   InMemoryPasskeyRepository,

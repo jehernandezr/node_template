@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { LockoutRules } from '../../../shared/constants/lockout.constants.js';
-import { AttemptCounters } from '../domain/ports/attempt-counters.js';
+import { AttemptCounters } from '../ports/attempt-counters.js';
 import type { FailureOutcome } from '../domain/failure-outcome.js';
 import { LockoutPolicy } from '../domain/lockout-policy.js';
-import { LockoutStore } from '../domain/ports/lockout-store.js';
+import { LockoutStore } from '../ports/lockout-store.js';
 import { LockoutKeys } from './lockout-keys.js';
 
 /**

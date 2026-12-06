@@ -16,10 +16,10 @@ import {
   type ReportRunPage,
 } from '@contracts/reports';
 import { ReportsResource } from '../../../shared/enums/reports-resource.enum.js';
-import { CreateRunUseCase } from '../application/use-cases/create-run.use-case.js';
-import { DownloadRunUseCase } from '../application/use-cases/download-run.use-case.js';
-import { GetRunUseCase } from '../application/use-cases/get-run.use-case.js';
-import { ListRunsUseCase } from '../application/use-cases/list-runs.use-case.js';
+import { CreateRunUseCase } from '../application/create-run.use-case.js';
+import { DownloadRunUseCase } from '../application/download-run.use-case.js';
+import { GetRunUseCase } from '../application/get-run.use-case.js';
+import { ListRunsUseCase } from '../application/list-runs.use-case.js';
 
 /** HTTP routes of the report runs of the actor's tenant. */
 @Resource(ReportsResource.Runs)

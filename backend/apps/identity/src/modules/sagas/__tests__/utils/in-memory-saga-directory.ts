@@ -1,7 +1,4 @@
-import {
-  SagaDirectory,
-  type SagaEntry,
-} from '../../domain/ports/saga-directory.js';
+import { SagaDirectory, type SagaEntry } from '../../ports/saga-directory.js';
 
 /** In-memory saga directory: registering the same saga twice changes nothing, as in the catalog. */
 export class InMemorySagaDirectory extends SagaDirectory {

@@ -18,9 +18,9 @@ import {
   type UserCallResult,
   type UserProfile,
 } from '@contracts/identity';
-import { ChangeUserStatusUseCase } from '../application/use-cases/change-user-status.use-case.js';
-import { EraseUserUseCase } from '../application/use-cases/erase-user.use-case.js';
-import { RestoreUserUseCase } from '../application/use-cases/restore-user.use-case.js';
+import { ChangeUserStatusUseCase } from '../application/change-user-status.use-case.js';
+import { EraseUserUseCase } from '../application/erase-user.use-case.js';
+import { RestoreUserUseCase } from '../application/restore-user.use-case.js';
 import { UserProfileView } from '../application/user-profile-view.js';
 import { UserReader } from '../application/user-reader.js';
 

@@ -35,11 +35,11 @@ import {
 } from '@contracts/identity';
 import { IdentityResource } from '../../../shared/enums/identity-resource.enum.js';
 import { ActorPermissions } from '../application/actor-permissions.js';
-import { GetSessionAccessUseCase } from '../application/use-cases/get-session-access.use-case.js';
-import { ListMembersUseCase } from '../application/use-cases/list-members.use-case.js';
-import { ManageGroupsUseCase } from '../application/use-cases/manage-groups.use-case.js';
-import { ManageMembersUseCase } from '../application/use-cases/manage-members.use-case.js';
-import { ManageRolesUseCase } from '../application/use-cases/manage-roles.use-case.js';
+import { GetSessionAccessUseCase } from '../application/get-session-access.use-case.js';
+import { ListMembersUseCase } from '../application/list-members.use-case.js';
+import { ManageGroupsUseCase } from '../application/manage-groups.use-case.js';
+import { ManageMembersUseCase } from '../application/manage-members.use-case.js';
+import { ManageRolesUseCase } from '../application/manage-roles.use-case.js';
 
 /** HTTP edge of the access of the active tenant: the session access, members, groups and roles. */
 @Resource(IdentityResource.Access)

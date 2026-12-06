@@ -6,7 +6,7 @@ import {
   type JobSchedule,
 } from '@platform/kernel';
 import { NotificationsJob } from '../../../shared/enums/notifications-job.enum.js';
-import { RetryDeliveriesUseCase } from '../application/use-cases/retry-deliveries.use-case.js';
+import { RetryDeliveriesUseCase } from '../application/retry-deliveries.use-case.js';
 
 /** Runs the retry of due deliveries every minute, on one replica at a time. */
 @Injectable()

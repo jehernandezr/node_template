@@ -3,13 +3,13 @@ import { PersistenceModule } from '@platform/persistence/nest';
 import { BillingSettings } from '../../billing.settings.js';
 import { LocalPlansFacade } from './application/local-plans.facade.js';
 import { PlansFacade } from './application/plans.facade.js';
-import { SeedPlansUseCase } from './application/use-cases/seed-plans.use-case.js';
-import { PlanCatalog } from './domain/ports/plan-catalog.js';
-import { PlanQuotaEntity } from './adapters/persistence/entities/plan-quota.entity.js';
-import { PlanEntity } from './adapters/persistence/entities/plan.entity.js';
-import { TypeOrmPlanCatalog } from './adapters/persistence/typeorm-plan-catalog.js';
+import { SeedPlansUseCase } from './application/seed-plans.use-case.js';
+import { PlanCatalog } from './ports/plan-catalog.js';
+import { PlanQuotaEntity } from './adapters/entities/plan-quota.entity.js';
+import { PlanEntity } from './adapters/entities/plan.entity.js';
+import { TypeOrmPlanCatalog } from './adapters/typeorm-plan-catalog.js';
 import { PlansController } from './handlers/plans.controller.js';
-import { planCatalogMigrations } from './adapters/persistence/migrations/index.js';
+import { planCatalogMigrations } from './adapters/migrations/index.js';
 
 /** Plan catalog and its seed. */
 @Module({

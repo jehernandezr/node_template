@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
-import { GetJwksUseCase } from './application/use-cases/get-jwks.use-case.js';
-import { IssueAccessTokenUseCase } from './application/use-cases/issue-access-token.use-case.js';
+import { GetJwksUseCase } from './application/get-jwks.use-case.js';
+import { IssueAccessTokenUseCase } from './application/issue-access-token.use-case.js';
 import { LocalTokensFacade } from './application/local-tokens.facade.js';
 import { TokensFacade } from './application/tokens.facade.js';
 import { TokensController } from './handlers/tokens.controller.js';

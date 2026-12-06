@@ -1,18 +1,18 @@
 import { Module } from '@nestjs/common';
 import { PersistenceModule } from '@platform/persistence/nest';
 import { LocalUsersFacade } from './application/local-users.facade.js';
-import { SetLastTenantUseCase } from './application/use-cases/set-last-tenant.use-case.js';
+import { SetLastTenantUseCase } from './application/set-last-tenant.use-case.js';
 import { UserReader } from './application/user-reader.js';
 import { UserRegistrar } from './application/user-registrar.js';
 import { UsersFacade } from './application/users.facade.js';
-import { EmailFingerprinter } from './domain/ports/email-fingerprinter.js';
-import { UserDirectory } from './domain/ports/user-directory.js';
-import { UserRepository } from './domain/ports/user.repository.js';
-import { HmacEmailFingerprinter } from './adapters/crypto/hmac-email-fingerprinter.js';
-import { IdentityLookupEntity } from './adapters/persistence/entities/identity-lookup.entity.js';
-import { UserEntity } from './adapters/persistence/entities/user.entity.js';
-import { TypeOrmUserDirectory } from './adapters/persistence/typeorm-user-directory.js';
-import { TypeOrmUserRepository } from './adapters/persistence/typeorm-user.repository.js';
+import { EmailFingerprinter } from './ports/email-fingerprinter.js';
+import { UserDirectory } from './ports/user-directory.js';
+import { UserRepository } from './ports/user.repository.js';
+import { HmacEmailFingerprinter } from './adapters/hmac-email-fingerprinter.js';
+import { IdentityLookupEntity } from './adapters/entities/identity-lookup.entity.js';
+import { UserEntity } from './adapters/entities/user.entity.js';
+import { TypeOrmUserDirectory } from './adapters/typeorm-user-directory.js';
+import { TypeOrmUserRepository } from './adapters/typeorm-user.repository.js';
 import { PasswordsCoreModule } from '../passwords/passwords-core.module.js';
 
 /**

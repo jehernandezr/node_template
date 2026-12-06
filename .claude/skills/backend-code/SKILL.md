@@ -33,9 +33,9 @@ When creating files, folders, libraries or apps, load `backend-structure`; when 
 
 ## Hexagonal
 
-- `domain/`: aggregates, value objects, events, errors and ports. Depends only on `@platform/kernel`. <!-- id: backend-code.8 -->
-- `application/`: `use-cases/` (one use case per class with `execute`, reads included, its `*.input.ts` next to it), `sagas/<saga>/`, and the facade. Depends on `domain/`. <!-- id: backend-code.9 -->
-- `adapters/`: the implementations of the ports (TypeORM repositories with their entities, migrations and mappers, HTTP clients, queues), grouped by technology. <!-- id: backend-code.10 -->
+- `domain/` and `ports/`: aggregates, value objects, events, errors, domain services, and the ports beside them. They import each other and `@platform/kernel`, never `application/`, `adapters/` or `handlers/`; inside `domain/`, only a `*.service.ts` or `*.policy.ts` imports `ports/`. <!-- id: backend-code.8 -->
+- `application/`: flat, one use case per class with `execute` in `<x>.use-case.ts` (reads included) with its `<x>.input.ts`, the facade, and `sagas/<saga>/`. Depends on `domain/` and `ports/`. <!-- id: backend-code.9 -->
+- `adapters/`: flat implementations of the ports, named with a technology prefix and a role suffix (`typeorm-task.repository.ts`, `ses-email.sender.ts`); only `entities/`, `migrations/` and `__tests__/` as sub-folders. <!-- id: backend-code.10 -->
 - `handlers/`: who calls the module, one file each with no sub-folders: `*.controller.ts`, `*.internal.ts`, `*.consumer.ts`, `*.listener.ts`, `*.job.ts` or `*.task.ts`; each calls a use case. The NestJS module is `<module>.module.ts` at the module root. <!-- id: backend-code.11 -->
 - A module does not import another module's internals: it uses its facade or its events. <!-- id: backend-code.12 -->
 - Ports as abstract classes, small and in the domain language (`UserRepository.findByEmail`, not `findBy(filter: any)`). <!-- id: backend-code.13 -->

@@ -20,10 +20,10 @@ import {
 } from './utils/index.js';
 import { ApiKey } from '../domain/api-key.js';
 import type { ServiceAccount } from '../domain/service-account.js';
-import { EphemeralApiKeyUsageBuffer } from '../adapters/ephemeral/ephemeral-api-key-usage-buffer.js';
-import { AuthenticateApiKeyUseCase } from '../application/use-cases/authenticate-api-key.use-case.js';
+import { EphemeralApiKeyUsageBuffer } from '../adapters/ephemeral-api-key-usage-buffer.js';
+import { AuthenticateApiKeyUseCase } from '../application/authenticate-api-key.use-case.js';
 import { FlushApiKeyUsageJob } from '../handlers/flush-api-key-usage.job.js';
-import { FlushApiKeyUsageUseCase } from '../application/use-cases/flush-api-key-usage.use-case.js';
+import { FlushApiKeyUsageUseCase } from '../application/flush-api-key-usage.use-case.js';
 
 const TENANT = 'tenant-acme';
 const PREFIX = 'ABCDEFGHJKLM';

@@ -1,6 +1,6 @@
 import { FixedClock } from '@platform/kernel/test-utils';
 import { CallOutcome } from '@platform/primitives';
-import { FinishTenantMoveUseCase } from '../../application/use-cases/finish-tenant-move.use-case.js';
+import { FinishTenantMoveUseCase } from '../../application/finish-tenant-move.use-case.js';
 import { TenantMoveStatus } from '../../domain/tenant-move-status.enum.js';
 import { InMemoryTenantMoveLog } from '../../__tests__/utils/index.js';
 import { TenantMovesInternalHandler } from '../tenant-moves.internal.js';

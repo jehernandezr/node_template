@@ -6,8 +6,8 @@ import {
 import { NotificationsEvent, NotificationType } from '@contracts/notifications';
 import { DispatchOutcome, type MessageDispatcher } from '@platform/messaging';
 import { DispatchHarness } from '../../../dispatch/__tests__/utils/index.js';
-import { TenantMembers } from '../../domain/ports/tenant-members.js';
-import { TriggerNotificationsUseCase } from '../../application/use-cases/trigger-notifications.use-case.js';
+import { TenantMembers } from '../../ports/tenant-members.js';
+import { TriggerNotificationsUseCase } from '../../application/trigger-notifications.use-case.js';
 import { TriggersConsumer } from '../triggers.consumer.js';
 import { ConsumerDispatcher, PlacedTenants } from './utils/index.js';
 

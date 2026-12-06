@@ -1,6 +1,6 @@
 import type { ReportResult } from '@contracts/reports';
 import { ReportResultStoreKind } from '../../../../shared/enums/report-result-store-kind.enum.js';
-import { ReportResultStore } from '../../domain/ports/report-result-store.js';
+import { ReportResultStore } from '../../ports/report-result-store.js';
 import { ReportResultStoreSelector } from '../report-result-store-selector.js';
 
 class MapResultStore extends ReportResultStore {

@@ -5,7 +5,7 @@ import {
   type JobSchedule,
 } from '@platform/kernel';
 import { IdentityJob } from '../../../shared/enums/identity-job.enum.js';
-import { PurgePasswordResetsUseCase } from '../application/use-cases/purge-password-resets.use-case.js';
+import { PurgePasswordResetsUseCase } from '../application/purge-password-resets.use-case.js';
 
 /** Runs the purge of expired password recoveries once a day, on one replica at a time. */
 @Injectable()

@@ -13,7 +13,7 @@ import type { HandlerResult } from '@platform/internal-api';
 import { InternalHandler } from '@platform/internal-api/nest';
 import { CallOutcome } from '@platform/primitives';
 import { LocalInvoicesFacade } from '../application/local-invoices.facade.js';
-import { RecordPaymentNoticeUseCase } from '../application/use-cases/record-payment-notice.use-case.js';
+import { RecordPaymentNoticeUseCase } from '../application/record-payment-notice.use-case.js';
 import type { InvoiceState } from '../domain/invoice.js';
 
 /**

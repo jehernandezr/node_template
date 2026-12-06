@@ -8,15 +8,15 @@ import { Clock, IdGenerator, TransactionManager } from '@platform/kernel';
 import { MessageBus } from '@platform/messaging';
 import type { UserRef } from '../../../shared/types/user-ref.type.js';
 import { SecurityAlerts } from '../../alerts/index.js';
-import { DeviceApprovalStore } from '../domain/ports/device-approval-store.js';
+import { DeviceApprovalStore } from '../ports/device-approval-store.js';
 import type { DeviceProof } from '../domain/device-proof.js';
 import type { DeviceRecognition } from '../domain/device-recognition.js';
-import { DeviceRepository } from '../domain/ports/device.repository.js';
-import { DeviceSignatureVerifier } from '../domain/ports/device-signature-verifier.js';
+import { DeviceRepository } from '../ports/device.repository.js';
+import { DeviceSignatureVerifier } from '../ports/device-signature-verifier.js';
 import type { DeviceSnapshot } from '../domain/device-snapshot.js';
 import { Device, type DeviceState } from '../domain/device.js';
 import type { RegisterDeviceInput } from '../domain/register-device-input.js';
-import { PushNotifier } from '../domain/ports/push-notifier.js';
+import { PushNotifier } from '../ports/push-notifier.js';
 import { SignedDeviceRequest } from './signed-device-request.js';
 
 /** Recognizes, registers and reads the devices of a user, and queues approvals for them. */

@@ -1,7 +1,7 @@
 import type { UserRef } from '../../../../shared/types/user-ref.type.js';
 import type { Passkey } from '../../domain/passkey.js';
-import { PasskeyDirectory } from '../../domain/ports/passkey-directory.js';
-import { PasskeyRepository } from '../../domain/ports/passkey.repository.js';
+import { PasskeyDirectory } from '../../ports/passkey-directory.js';
+import { PasskeyRepository } from '../../ports/passkey.repository.js';
 
 /** Passkeys kept in memory, per user. */
 export class InMemoryPasskeyRepository extends PasskeyRepository {

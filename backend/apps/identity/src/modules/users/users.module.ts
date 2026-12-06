@@ -1,23 +1,23 @@
 import { Module } from '@nestjs/common';
 import { SagaModule } from '@platform/saga/nest';
-import { ChangeUserStatusUseCase } from './application/use-cases/change-user-status.use-case.js';
-import { ConfirmEmailChangeUseCase } from './application/use-cases/confirm-email-change.use-case.js';
-import { ConfirmEmailVerificationUseCase } from './application/use-cases/confirm-email-verification.use-case.js';
+import { ChangeUserStatusUseCase } from './application/change-user-status.use-case.js';
+import { ConfirmEmailChangeUseCase } from './application/confirm-email-change.use-case.js';
+import { ConfirmEmailVerificationUseCase } from './application/confirm-email-verification.use-case.js';
 import { DeleteAccountSaga } from './application/sagas/delete-account/delete-account.saga.js';
-import { EraseUserUseCase } from './application/use-cases/erase-user.use-case.js';
-import { PurgeErasedUsersUseCase } from './application/use-cases/purge-erased-users.use-case.js';
-import { PurgeUserUseCase } from './application/use-cases/purge-user.use-case.js';
-import { RestoreUserUseCase } from './application/use-cases/restore-user.use-case.js';
+import { EraseUserUseCase } from './application/erase-user.use-case.js';
+import { PurgeErasedUsersUseCase } from './application/purge-erased-users.use-case.js';
+import { PurgeUserUseCase } from './application/purge-user.use-case.js';
+import { RestoreUserUseCase } from './application/restore-user.use-case.js';
 import { PurgeErasedUsersJob } from './handlers/purge-erased-users.job.js';
-import { RegisterUserUseCase } from './application/use-cases/register-user.use-case.js';
-import { RequestEmailChangeUseCase } from './application/use-cases/request-email-change.use-case.js';
-import { ResendEmailVerificationUseCase } from './application/use-cases/resend-email-verification.use-case.js';
-import { StartAccountDeletionUseCase } from './application/use-cases/start-account-deletion.use-case.js';
+import { RegisterUserUseCase } from './application/register-user.use-case.js';
+import { RequestEmailChangeUseCase } from './application/request-email-change.use-case.js';
+import { ResendEmailVerificationUseCase } from './application/resend-email-verification.use-case.js';
+import { StartAccountDeletionUseCase } from './application/start-account-deletion.use-case.js';
 import { SweepReservedLookupsJob } from './handlers/sweep-reserved-lookups.job.js';
-import { SweepReservedLookupsUseCase } from './application/use-cases/sweep-reserved-lookups.use-case.js';
-import { UpdateMyProfileUseCase } from './application/use-cases/update-my-profile.use-case.js';
-import { EmailProofStore } from './domain/ports/email-proof-store.js';
-import { EphemeralEmailProofStore } from './adapters/ephemeral/ephemeral-email-proof-store.js';
+import { SweepReservedLookupsUseCase } from './application/sweep-reserved-lookups.use-case.js';
+import { UpdateMyProfileUseCase } from './application/update-my-profile.use-case.js';
+import { EmailProofStore } from './ports/email-proof-store.js';
+import { EphemeralEmailProofStore } from './adapters/ephemeral-email-proof-store.js';
 import { UsersController } from './handlers/users.controller.js';
 import { UsersInternalHandler } from './handlers/users.internal.js';
 
@@ -35,8 +35,8 @@ import { SessionsModule } from '../sessions/sessions.module.js';
 import {
   usersShardMigrations,
   usersCatalogMigrations,
-} from './adapters/persistence/migrations/index.js';
-import { UsersTenantMoveManifest } from './adapters/persistence/users-tenant-move.manifest.js';
+} from './adapters/migrations/index.js';
+import { UsersTenantMoveManifest } from './adapters/users-tenant-move.manifest.js';
 
 /** Users, registration, email verification and change, profile, suspension and account deletion. */
 @Module({

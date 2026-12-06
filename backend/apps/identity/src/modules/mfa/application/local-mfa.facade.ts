@@ -8,14 +8,14 @@ import type {
 import type { PendingPurpose } from '../../../shared/enums/pending-purpose.enum.js';
 import type { PendingAuthentication } from '../../../shared/types/pending-authentication.type.js';
 import type { UserRef } from '../../../shared/types/user-ref.type.js';
-import { PendingAuthenticationStore } from '../domain/ports/pending-authentication-store.js';
-import { StepUpUseCase } from './use-cases/step-up.use-case.js';
-import { VerifyMfaUseCase } from './use-cases/verify-mfa.use-case.js';
-import { ChallengeStore } from '../domain/ports/challenge-store.js';
-import { MfaFactorRepository } from '../domain/ports/mfa-factor-repository.js';
+import { PendingAuthenticationStore } from '../ports/pending-authentication-store.js';
+import { StepUpUseCase } from './step-up.use-case.js';
+import { VerifyMfaUseCase } from './verify-mfa.use-case.js';
+import { ChallengeStore } from '../ports/challenge-store.js';
+import { MfaFactorRepository } from '../ports/mfa-factor-repository.js';
 import type { StartPendingInput } from '../domain/start-pending-input.js';
 import { MfaFacade } from './mfa.facade.js';
-import { StartPendingMfaUseCase } from './use-cases/start-pending-mfa.use-case.js';
+import { StartPendingMfaUseCase } from './start-pending-mfa.use-case.js';
 import { UserFailureCap } from './user-failure-cap.js';
 
 /** `MfaFacade` inside the process. */

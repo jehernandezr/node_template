@@ -31,7 +31,7 @@ export const amountColumnRule = {
 export default [
   ...baseConfig,
   {
-    files: ['src/modules/*/adapters/persistence/**/*.ts'],
+    files: ['src/modules/*/adapters/**/*.ts'],
     rules: {
       'no-restricted-syntax': ['error', amountColumnRule],
     },

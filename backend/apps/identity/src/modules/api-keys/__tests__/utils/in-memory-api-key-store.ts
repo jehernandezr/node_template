@@ -1,7 +1,7 @@
 import { createHmac } from 'node:crypto';
-import { ApiKeyDirectory } from '../../domain/ports/api-key-directory.js';
-import { ApiKeyRepository } from '../../domain/ports/api-key.repository.js';
-import { ApiKeySecretHasher } from '../../domain/ports/api-key-secret-hasher.js';
+import { ApiKeyDirectory } from '../../ports/api-key-directory.js';
+import { ApiKeyRepository } from '../../ports/api-key.repository.js';
+import { ApiKeySecretHasher } from '../../ports/api-key-secret-hasher.js';
 import type { ApiKey } from '../../domain/api-key.js';
 import type { ServiceAccount } from '../../domain/service-account.js';
 

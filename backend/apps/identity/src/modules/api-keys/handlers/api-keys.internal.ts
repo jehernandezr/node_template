@@ -7,7 +7,7 @@ import {
   type ApiKeyPrincipal,
   type AuthenticateApiKeyInput,
 } from '@contracts/identity';
-import { AuthenticateApiKeyUseCase } from '../application/use-cases/authenticate-api-key.use-case.js';
+import { AuthenticateApiKeyUseCase } from '../application/authenticate-api-key.use-case.js';
 
 /** api-keys internal calls: the other services use them to validate a key. */
 @Injectable()

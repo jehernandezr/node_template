@@ -1,5 +1,5 @@
 import { PasswordReset } from '../../domain/password-reset.js';
-import { PasswordResetRepository } from '../../domain/ports/password-reset.repository.js';
+import { PasswordResetRepository } from '../../ports/password-reset.repository.js';
 
 /** In-memory recoveries, indexed by id. */
 export class InMemoryPasswordResetRepository extends PasswordResetRepository {

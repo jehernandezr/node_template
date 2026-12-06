@@ -20,11 +20,11 @@ import {
 } from '@contracts/identity';
 import { IdentityResource } from '../../../shared/enums/identity-resource.enum.js';
 import { sessionTokenFrom } from '../../../shared/utils/session-token-source.js';
-import { ListMySessionsUseCase } from '../application/use-cases/list-my-sessions.use-case.js';
-import { RefreshSessionUseCase } from '../application/use-cases/refresh-session.use-case.js';
-import { RevokeSessionsUseCase } from '../application/use-cases/revoke-sessions.use-case.js';
-import { SignOutUseCase } from '../application/use-cases/sign-out.use-case.js';
-import { SwitchTenantUseCase } from '../application/use-cases/switch-tenant.use-case.js';
+import { ListMySessionsUseCase } from '../application/list-my-sessions.use-case.js';
+import { RefreshSessionUseCase } from '../application/refresh-session.use-case.js';
+import { RevokeSessionsUseCase } from '../application/revoke-sessions.use-case.js';
+import { SignOutUseCase } from '../application/sign-out.use-case.js';
+import { SwitchTenantUseCase } from '../application/switch-tenant.use-case.js';
 
 /** HTTP routes of the user's sessions: refresh, sign-out, listing, revocation and tenant switch. */
 @Resource(IdentityResource.Sessions)

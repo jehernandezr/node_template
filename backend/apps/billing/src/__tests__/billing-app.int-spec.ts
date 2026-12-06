@@ -44,13 +44,13 @@ import { TenantStatus } from '@platform/sharding';
 import { TenantDirectoryRehearsal } from '@platform/tenant-move/test-utils';
 import { TenantMoveErrorCode } from '@platform/tenant-move';
 import { CloseInvoicePeriodsJob } from '../modules/invoices/handlers/close-invoice-periods.job.js';
-import { IssueInvoiceUseCase } from '../modules/invoices/application/use-cases/issue-invoice.use-case.js';
-import { SettleInvoiceUseCase } from '../modules/invoices/application/use-cases/settle-invoice.use-case.js';
+import { IssueInvoiceUseCase } from '../modules/invoices/application/issue-invoice.use-case.js';
+import { SettleInvoiceUseCase } from '../modules/invoices/application/settle-invoice.use-case.js';
 import { RendezvousInvoiceRepository } from '../modules/invoices/__tests__/utils/index.js';
-import { InvoiceRepository } from '../modules/invoices/domain/ports/invoice.repository.js';
+import { InvoiceRepository } from '../modules/invoices/ports/invoice.repository.js';
 import { SubscriptionsFacade } from '../modules/subscriptions/index.js';
-import { ChangePlanUseCase } from '../modules/subscriptions/application/use-cases/change-plan.use-case.js';
-import { SubscriptionRepository } from '../modules/subscriptions/domain/ports/subscription.repository.js';
+import { ChangePlanUseCase } from '../modules/subscriptions/application/change-plan.use-case.js';
+import { SubscriptionRepository } from '../modules/subscriptions/ports/subscription.repository.js';
 import { AdvanceDunningJob } from '../modules/subscriptions/handlers/advance-dunning.job.js';
 import { BillingTestApp } from './utils/index.js';
 

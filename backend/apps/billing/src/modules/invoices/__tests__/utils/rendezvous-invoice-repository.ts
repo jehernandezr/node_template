@@ -1,6 +1,6 @@
 import type { InvoiceStatus } from '@contracts/billing';
-import { InvoiceRepository } from '../../domain/ports/invoice.repository.js';
-import type { InvoicePageRequest } from '../../domain/ports/invoice.repository.js';
+import { InvoiceRepository } from '../../ports/invoice.repository.js';
+import type { InvoicePageRequest } from '../../ports/invoice.repository.js';
 import type { Invoice } from '../../domain/invoice.js';
 
 /**

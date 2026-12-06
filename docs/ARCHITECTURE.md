@@ -104,9 +104,10 @@ backend/apps/<service>/src/
   modules/<module>/
     <module>.module.ts            binds each port to its adapter; declares its migrations and tenant move manifest
     index.ts                      only if another module needs it: the facade
-    domain/                       model, errors; ports/ with the abstract ports
-    application/                  use-cases/ (reads included, with their inputs), sagas/<saga>/
-    adapters/                     implementations of the ports: persistence/{entities,migrations,mappers}, search/, ...
+    domain/                       aggregates, value objects, errors, domain services
+    ports/                        the abstract ports
+    application/                  flat: *.use-case.ts (reads included), *.input.ts, facade; sagas/<saga>/
+    adapters/                     flat implementations of the ports (typeorm-*.repository.ts, ...); entities/, migrations/
     handlers/                     who calls the module, one file each: *.controller, *.internal, *.consumer, *.job
 ```
 
@@ -116,7 +117,7 @@ The layout is fixed by [ADR 0051](adr/0051-service-and-module-layout.md). An ada
 
 - Between projects, the `@nx/enforce-module-boundaries` rule in `backend/eslint.config.mjs` rules, by tags: `type:contracts` depends only on `type:contracts`; `type:util` on `type:util` and `type:contracts`; `type:platform` on `type:platform`, `type:util` and `type:contracts`; `type:tool` on contracts, utilities and platform. `pnpm nx affected -t lint` checks it.
 - A service app (`type:app`) imports from another service only its `@contracts/<service>` package, never its internal code.
-- Inside a module, `domain` depends only on `kernel`, on the enums and types of `@contracts/*`, on the service's `shared/` folder and on the `domain/` of another module of the same service; `application` depends on `domain`; `adapters` and `handlers` depend on both. These layers are checked by the backend `check-structure.mjs`, which runs in CI.
+- Inside a module, `domain` and `ports` form the core: they import each other, `kernel`, the enums and types of `@contracts/*`, the service's `shared/` folder and the core of another module of the same service; inside `domain`, only a `*.service.ts` or `*.policy.ts` imports `ports`. `application` depends on `domain` and `ports`; `adapters` on `ports`, `domain` and `application`; `handlers` on `application` and `domain`. These layers are checked by the backend `check-structure.mjs`, which runs in CI.
 - One public class per file, and the file is that class in kebab case. `check-structure.mjs` checks the folders of a service and of its modules and this naming rule.
 - `@aws-sdk/*` only appears in `backend/libs/platform/adapters/aws` (`@platform/adapters-aws`); a `no-restricted-imports` rule blocks it everywhere else. It provides `SnsSqsEnvelopePublisher` (used by the outbox relay), `SnsSqsMessageBus`, `SqsPoller` (long polling, inside `SqsConsumerModule`, which is not global so it closes before `AwsModule`) and `SqsLambdaHandler` (Lambda with partial batch failures). Both use `SqsDeliveryProcessor`, which applies `ChangeMessageVisibility` and sends permanent failures to the DLQ. The runtime topology comes from the contracts with `topologyFromContracts`.
 - The transaction ports (`TransactionManager`, `UnitOfWork`) and the idempotency port (`IdempotencyStore`) live in `@platform/kernel`, so `messaging` and `internal-api` use the transaction without depending on `@platform/persistence`.

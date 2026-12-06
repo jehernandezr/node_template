@@ -10,8 +10,8 @@ import {
 import type { HandlerResult } from '@platform/internal-api';
 import { InternalHandler } from '@platform/internal-api/nest';
 import { CallOutcome } from '@platform/primitives';
-import { EraseRequesterUseCase } from '../application/use-cases/erase-requester.use-case.js';
-import { RestoreRequesterUseCase } from '../application/use-cases/restore-requester.use-case.js';
+import { EraseRequesterUseCase } from '../application/erase-requester.use-case.js';
+import { RestoreRequesterUseCase } from '../application/restore-requester.use-case.js';
 
 /** Erasing and restoring a user's data in reports, for the account deletion saga. */
 @Injectable()

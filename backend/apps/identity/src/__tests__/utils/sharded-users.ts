@@ -7,9 +7,9 @@ import type { UserRef } from '../../shared/types/user-ref.type.js';
 import { AccessFacade } from '../../modules/access/index.js';
 import { PasswordsFacade } from '../../modules/passwords/index.js';
 import { UserRegistrar } from '../../modules/users/application/user-registrar.js';
-import { EmailFingerprinter } from '../../modules/users/domain/ports/email-fingerprinter.js';
-import { UserDirectory } from '../../modules/users/domain/ports/user-directory.js';
-import { UserRepository } from '../../modules/users/domain/ports/user.repository.js';
+import { EmailFingerprinter } from '../../modules/users/ports/email-fingerprinter.js';
+import { UserDirectory } from '../../modules/users/ports/user-directory.js';
+import { UserRepository } from '../../modules/users/ports/user.repository.js';
 import type { IdentityTestApp } from './identity-test-app.js';
 import { PresetIdGenerator } from './preset-id-generator.js';
 

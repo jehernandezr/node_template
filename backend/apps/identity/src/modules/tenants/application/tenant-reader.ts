@@ -3,7 +3,7 @@ import { IdentityErrorCode } from '@contracts/identity';
 import { ShardingError, ShardingErrorCode } from '@platform/sharding';
 import { IdentityError } from '../../../shared/errors/identity.error.js';
 import type { TenantSnapshot } from '../domain/tenant-snapshot.js';
-import { TenantRepository } from '../domain/ports/tenant.repository.js';
+import { TenantRepository } from '../ports/tenant.repository.js';
 import { TenantSummaryView } from './tenant-summary-view.js';
 
 /** Reads tenants from their shard. */

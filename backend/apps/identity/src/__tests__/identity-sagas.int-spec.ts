@@ -23,9 +23,9 @@ import { ContainerRuntime } from '@platform/kernel/test-utils';
 import { DispatchOutcome, MessageDispatcher } from '@platform/messaging';
 import { EnvelopeBuilder } from '@platform/messaging/test-utils';
 import { TenantDirectoryFollowers } from '../modules/tenants/index.js';
-import { PurgeUserUseCase } from '../modules/users/application/use-cases/purge-user.use-case.js';
+import { PurgeUserUseCase } from '../modules/users/application/purge-user.use-case.js';
 import { PurgeErasedUsersJob } from '../modules/users/handlers/purge-erased-users.job.js';
-import { StartAccountDeletionUseCase } from '../modules/users/application/use-cases/start-account-deletion.use-case.js';
+import { StartAccountDeletionUseCase } from '../modules/users/application/start-account-deletion.use-case.js';
 import {
   IdentityJourney,
   IdentityTestApp,

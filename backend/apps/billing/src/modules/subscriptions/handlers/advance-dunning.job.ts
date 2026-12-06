@@ -6,7 +6,7 @@ import {
   type JobSchedule,
 } from '@platform/kernel';
 import { BillingJob } from '../../../shared/enums/billing-job.enum.js';
-import { AdvanceDunningUseCase } from '../application/use-cases/advance-dunning.use-case.js';
+import { AdvanceDunningUseCase } from '../application/advance-dunning.use-case.js';
 
 /** Runs the suspension of overdue subscriptions every hour, on one replica at a time. */
 @Injectable()

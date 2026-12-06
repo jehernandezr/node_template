@@ -12,11 +12,11 @@ import { PaymentsHarness } from '../../../../__tests__/utils/payments-harness.js
 import { SubscriptionsHarness } from '../../../../__tests__/utils/subscriptions-harness.js';
 import type { PaymentsFacade, PaymentStatus } from '../../../payments/index.js';
 import { CloseInvoicePeriodsJob } from '../../handlers/close-invoice-periods.job.js';
-import { CloseInvoicePeriodsUseCase } from '../../application/use-cases/close-invoice-periods.use-case.js';
-import { CollectInvoiceUseCase } from '../../application/use-cases/collect-invoice.use-case.js';
-import { IssueInvoiceUseCase } from '../../application/use-cases/issue-invoice.use-case.js';
-import { RecordPaymentNoticeUseCase } from '../../application/use-cases/record-payment-notice.use-case.js';
-import { SettleInvoiceUseCase } from '../../application/use-cases/settle-invoice.use-case.js';
+import { CloseInvoicePeriodsUseCase } from '../../application/close-invoice-periods.use-case.js';
+import { CollectInvoiceUseCase } from '../../application/collect-invoice.use-case.js';
+import { IssueInvoiceUseCase } from '../../application/issue-invoice.use-case.js';
+import { RecordPaymentNoticeUseCase } from '../../application/record-payment-notice.use-case.js';
+import { SettleInvoiceUseCase } from '../../application/settle-invoice.use-case.js';
 import { Invoice } from '../../domain/invoice.js';
 import { InMemoryInvoices } from './in-memory-invoices.js';
 import { ScriptedPayments } from './scripted-payments.js';

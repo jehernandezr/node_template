@@ -6,7 +6,7 @@ import {
 } from '../../../__tests__/utils/index.js';
 import { DataSource } from 'typeorm';
 import { RotateLoginAttemptPartitionsJob } from '../handlers/rotate-login-attempt-partitions.job.js';
-import { LoginAttemptPartitions } from '../adapters/persistence/login-attempt-partitions.js';
+import { TypeOrmLoginAttemptPartitions } from '../adapters/typeorm-login-attempt-partitions.js';
 
 const runtime = new ContainerRuntime(process.env);
 
@@ -156,7 +156,7 @@ runtime.describeIfAvailable('login attempts in monthly partitions', () => {
         source.query('DROP TABLE login_attempts_202002'),
       ).rejects.toMatchObject({ driverError: { code: '42501' } });
 
-      const dropped = await new LoginAttemptPartitions().maintain(
+      const dropped = await new TypeOrmLoginAttemptPartitions().maintain(
         source.manager,
         new Date(),
       );

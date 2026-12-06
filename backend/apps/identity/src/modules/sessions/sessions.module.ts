@@ -1,21 +1,21 @@
 import { Module } from '@nestjs/common';
 import { PersistenceModule } from '@platform/persistence/nest';
-import { CreateSessionUseCase } from './application/use-cases/create-session.use-case.js';
-import { FindSessionUseCase } from './application/use-cases/find-session.use-case.js';
-import { ListMySessionsUseCase } from './application/use-cases/list-my-sessions.use-case.js';
+import { CreateSessionUseCase } from './application/create-session.use-case.js';
+import { FindSessionUseCase } from './application/find-session.use-case.js';
+import { ListMySessionsUseCase } from './application/list-my-sessions.use-case.js';
 import { LocalSessionsFacade } from './application/local-sessions.facade.js';
-import { MarkMfaVerifiedUseCase } from './application/use-cases/mark-mfa-verified.use-case.js';
-import { RefreshSessionUseCase } from './application/use-cases/refresh-session.use-case.js';
+import { MarkMfaVerifiedUseCase } from './application/mark-mfa-verified.use-case.js';
+import { RefreshSessionUseCase } from './application/refresh-session.use-case.js';
 import { RevocationReplay } from './application/revocation-replay.js';
-import { RevokeSessionsUseCase } from './application/use-cases/revoke-sessions.use-case.js';
+import { RevokeSessionsUseCase } from './application/revoke-sessions.use-case.js';
 import { SessionRevoker } from './application/session-revoker.js';
 import { SessionTokenIssuer } from './application/session-token-issuer.js';
 import { SessionsFacade } from './application/sessions.facade.js';
-import { SignOutUseCase } from './application/use-cases/sign-out.use-case.js';
-import { SwitchTenantUseCase } from './application/use-cases/switch-tenant.use-case.js';
-import { SessionRepository } from './domain/ports/session.repository.js';
-import { SessionEntity } from './adapters/persistence/entities/session.entity.js';
-import { TypeOrmSessionRepository } from './adapters/persistence/typeorm-session.repository.js';
+import { SignOutUseCase } from './application/sign-out.use-case.js';
+import { SwitchTenantUseCase } from './application/switch-tenant.use-case.js';
+import { SessionRepository } from './ports/session.repository.js';
+import { SessionEntity } from './adapters/entities/session.entity.js';
+import { TypeOrmSessionRepository } from './adapters/typeorm-session.repository.js';
 import { SessionsController } from './handlers/sessions.controller.js';
 import { SessionsInternalHandler } from './handlers/sessions.internal.js';
 import { SessionRevocationsConsumer } from './handlers/session-revocations.consumer.js';
@@ -24,8 +24,8 @@ import { AccessCoreModule } from '../access/access-core.module.js';
 import { TenantsCoreModule } from '../tenants/tenants-core.module.js';
 import { TokensModule } from '../tokens/tokens.module.js';
 import { UsersCoreModule } from '../users/users-core.module.js';
-import { sessionsShardMigrations } from './adapters/persistence/migrations/index.js';
-import { SessionsTenantMoveManifest } from './adapters/persistence/sessions-tenant-move.manifest.js';
+import { sessionsShardMigrations } from './adapters/migrations/index.js';
+import { SessionsTenantMoveManifest } from './adapters/sessions-tenant-move.manifest.js';
 
 /** Sessions, rotation, refresh, sign-out, revocation and tenant switch. */
 @Module({

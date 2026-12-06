@@ -2,14 +2,14 @@ import { Injectable } from '@nestjs/common';
 import type {
   ChargeRequest,
   PaymentResult,
-} from '../domain/ports/payment-provider.js';
-import { ChargeInvoiceUseCase } from './use-cases/charge-invoice.use-case.js';
+} from '../ports/payment-provider.js';
+import { ChargeInvoiceUseCase } from './charge-invoice.use-case.js';
 import {
   PaymentsFacade,
   type PaymentNotice,
   type RecordedNotice,
 } from './payments.facade.js';
-import { RecordPaymentResultUseCase } from './use-cases/record-payment-result.use-case.js';
+import { RecordPaymentResultUseCase } from './record-payment-result.use-case.js';
 
 /** `PaymentsFacade` inside the billing process itself. */
 @Injectable()

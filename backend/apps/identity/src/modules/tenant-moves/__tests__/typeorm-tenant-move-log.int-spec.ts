@@ -3,9 +3,9 @@ import { ContainerRuntime } from '@platform/kernel/test-utils';
 import { ShardedTestDatabase } from '@platform/persistence/test-utils';
 import type { TenantMove } from '../domain/tenant-move.js';
 import { TenantMoveStatus } from '../domain/tenant-move-status.enum.js';
-import { TenantMoveEntity } from '../adapters/persistence/entities/tenant-move.entity.js';
-import { tenantMovesCatalogMigrations } from '../adapters/persistence/migrations/index.js';
-import { TypeOrmTenantMoveLog } from '../adapters/persistence/typeorm-tenant-move-log.js';
+import { TenantMoveEntity } from '../adapters/entities/tenant-move.entity.js';
+import { tenantMovesCatalogMigrations } from '../adapters/migrations/index.js';
+import { TypeOrmTenantMoveLog } from '../adapters/typeorm-tenant-move-log.js';
 
 const NOW = new Date('2026-11-24T10:00:00.000Z');
 const ago = (days: number): Date =>

@@ -1,8 +1,8 @@
 import { Module } from '@nestjs/common';
 import { NotificationsSettings } from '../../notifications.settings.js';
-import { EraseUserNotificationsUseCase } from './application/use-cases/erase-user-notifications.use-case.js';
-import { PurgeErasedUsersUseCase } from './application/use-cases/purge-erased-users.use-case.js';
-import { RestoreUserNotificationsUseCase } from './application/use-cases/restore-user-notifications.use-case.js';
+import { EraseUserNotificationsUseCase } from './application/erase-user-notifications.use-case.js';
+import { PurgeErasedUsersUseCase } from './application/purge-erased-users.use-case.js';
+import { RestoreUserNotificationsUseCase } from './application/restore-user-notifications.use-case.js';
 import { PrivacyInternalHandler } from './handlers/privacy.internal.js';
 import { PurgeErasedUsersJob } from './handlers/purge-erased-users.job.js';
 import { DispatchModule } from '../dispatch/dispatch.module.js';

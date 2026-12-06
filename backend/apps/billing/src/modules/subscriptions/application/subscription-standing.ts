@@ -4,7 +4,7 @@ import { Clock, TransactionManager, DurationMs } from '@platform/kernel';
 import { BillingSettings } from '../../../billing.settings.js';
 import { PlansFacade } from '../../plans/index.js';
 import { BillingPeriod } from '../domain/billing-period.js';
-import { SubscriptionRepository } from '../domain/ports/subscription.repository.js';
+import { SubscriptionRepository } from '../ports/subscription.repository.js';
 import type { Subscription } from '../domain/subscription.js';
 import { SubscriptionEvents } from './subscription-events.js';
 

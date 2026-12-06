@@ -30,12 +30,14 @@ apps/<service>/src/
 
 ```
 modules/<module>/
-  domain/            the model, its errors, and ports/ with what the module needs from outside
-  application/
-    use-cases/       a use case per file, reads included, its *.input.ts next to it
-    sagas/<saga>/    a saga definition and its participants
-                     classes several use cases share (cursors, views, event publishers) sit at the root
-  adapters/          the classes that implement a port, by technology: persistence/, search/, ...
+  domain/            aggregates, value objects, errors and domain services
+  ports/             the abstract ports: what the module needs from outside
+  application/       flat: <x>.use-case.ts (reads included), <x>.input.ts, the facade and the classes
+                     several use cases share (cursors, views, event publishers);
+                     sub-folders only sagas/<saga>/ and __tests__/
+  adapters/          flat: the classes that implement a port, a technology prefix and a role suffix
+                     (typeorm-task.repository.ts, ses-email.sender.ts);
+                     sub-folders only entities/, migrations/ and __tests__/
   handlers/          who calls the module, one file each, the suffix names the kind:
                      *.controller.ts (HTTP), *.internal.ts (internal calls, saga steps included),
                      *.consumer.ts and *.listener.ts (messages), *.job.ts (scheduled), *.task.ts (one-off)
@@ -43,6 +45,9 @@ modules/<module>/
   index.ts           only when another module needs it: exports its facade and nothing else
 ```
 
+- `domain/` and `ports/` are the core: they may import each other and neither imports `application/`, `adapters/` or `handlers/`. Inside `domain/`, only a `*.service.ts` or a `*.policy.ts` imports `ports/`.
+- `application/` imports `domain/` and `ports/`; `adapters/` imports `ports/`, `domain/` and `application/`; `handlers/` imports `application/` and `domain/`. `check-structure.mjs` enforces the folders and the core rules.
+- A request or response DTO is an interface, and its zod schema is tied to it with `satisfies z.ZodType<Dto>`.
 - An adapter is the implementation of a port. A handler is not an adapter: it does not implement a port, it calls a use case.
 - A handler decides nothing. A job that holds logic moves the logic into a use case.
 - `handlers/` has no sub-folders, only `__tests__/`; `check-structure.mjs` rejects a sub-folder and a file without a handler suffix.

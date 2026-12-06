@@ -10,11 +10,11 @@ import {
 } from '@platform/tenant-move';
 import { TenantMoveModule } from '@platform/tenant-move/nest';
 import { TenantMoveOptions } from './application/tenant-move-options.js';
-import { FinishTenantMoveUseCase } from './application/use-cases/finish-tenant-move.use-case.js';
+import { FinishTenantMoveUseCase } from './application/finish-tenant-move.use-case.js';
 import { IdentityTenantMoveListener } from './handlers/identity-tenant-move.listener.js';
 import { MoveTenantSaga } from './application/sagas/move-tenant/move-tenant.saga.js';
-import { StartTenantMoveUseCase } from './application/use-cases/start-tenant-move.use-case.js';
-import { CleanUpTenantMovesUseCase } from './application/use-cases/clean-up-tenant-moves.use-case.js';
+import { StartTenantMoveUseCase } from './application/start-tenant-move.use-case.js';
+import { CleanUpTenantMovesUseCase } from './application/clean-up-tenant-moves.use-case.js';
 import { TenantMoveCleanupJob } from './handlers/tenant-move-cleanup.job.js';
 import { TenantMovesCoreModule } from './tenant-moves-core.module.js';
 import { TenantMovesInternalHandler } from './handlers/tenant-moves.internal.js';
@@ -34,7 +34,7 @@ import { PasskeysCoreModule } from '../passkeys/passkeys-core.module.js';
 import { SagasModule } from '../sagas/sagas.module.js';
 import { TenantsCoreModule } from '../tenants/tenants-core.module.js';
 import { UsersCoreModule } from '../users/users-core.module.js';
-import { tenantMovesCatalogMigrations } from './adapters/persistence/migrations/index.js';
+import { tenantMovesCatalogMigrations } from './adapters/migrations/index.js';
 // generated:modules:imports
 
 /** The manifests of identity's modules in copy order: `users` first, because the tables of its users hang off it. */

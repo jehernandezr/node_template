@@ -6,7 +6,7 @@ import {
   type JobSchedule,
 } from '@platform/kernel';
 import { NotificationsJob } from '../../../shared/enums/notifications-job.enum.js';
-import { PurgeErasedUsersUseCase } from '../application/use-cases/purge-erased-users.use-case.js';
+import { PurgeErasedUsersUseCase } from '../application/purge-erased-users.use-case.js';
 
 /** Daily deletion of the notification data of the users erased more than `NOTIFICATIONS_ERASURE_GRACE_DAYS` ago. */
 @Injectable()

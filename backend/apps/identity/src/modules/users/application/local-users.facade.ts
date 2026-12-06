@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import type { UserRef } from '../../../shared/types/user-ref.type.js';
 import type { UserSnapshot } from '../domain/user-snapshot.js';
-import { SetLastTenantUseCase } from './use-cases/set-last-tenant.use-case.js';
-import { UserDirectory } from '../domain/ports/user-directory.js';
+import { SetLastTenantUseCase } from './set-last-tenant.use-case.js';
+import { UserDirectory } from '../ports/user-directory.js';
 import { UserReader } from './user-reader.js';
 import { UsersFacade } from './users.facade.js';
 
