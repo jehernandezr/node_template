@@ -10,6 +10,7 @@ import {
   ReplicaRunners,
   TenantMaintenanceSession,
   TypeOrmTransactionManager,
+  UserErasures,
 } from '@platform/persistence';
 import { CatalogClaimManagers } from '../database/catalog-claim-managers.js';
 import { CatalogEntityManagers } from '../database/catalog-entity-managers.js';
@@ -27,7 +28,7 @@ import { TypeOrmDirectoryStore } from '../stores/typeorm-directory-store.js';
 import { TypeOrmIdempotencyStore } from '../stores/typeorm-idempotency-store.js';
 import { TypeOrmOutboxStore } from '../stores/typeorm-outbox-store.js';
 import { TypeOrmProcessedMessageStore } from '../stores/typeorm-processed-message-store.js';
-import { UserErasures } from '../stores/user-erasures.js';
+import { TypeOrmUserErasures } from '../stores/typeorm-user-erasures.js';
 import {
   POSTGRES_PLATFORM_OPTIONS,
   PostgresPlatformModuleClass,
@@ -91,7 +92,7 @@ export class PostgresPlatformModule extends PostgresPlatformModuleClass {
         useFactory: (
           shards: AcrossShards,
           maintenance: TenantMaintenanceSession,
-        ) => new UserErasures(shards, maintenance),
+        ) => new TypeOrmUserErasures(shards, maintenance),
         inject: [AcrossShards, TenantMaintenanceSession],
       },
       {

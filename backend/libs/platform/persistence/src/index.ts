@@ -34,6 +34,7 @@ export * from './tenant-fan-out.js';
 export * from './tenant-isolated-repository.js';
 export * from './user-shard-repository.js';
 export * from './tenant-maintenance-session.js';
+export * from './user-erasures.js';
 export * from './migrations/tenant-isolation-sql.js';
 export * from './config/database.config.js';
 export * from './config/database-config-keys.js';

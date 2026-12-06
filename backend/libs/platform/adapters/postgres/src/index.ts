@@ -35,5 +35,5 @@ export * from './stores/typeorm-directory-store.js';
 export * from './stores/typeorm-idempotency-store.js';
 export * from './stores/typeorm-outbox-store.js';
 export * from './stores/typeorm-processed-message-store.js';
-export * from './stores/user-erasures.js';
+export * from './stores/typeorm-user-erasures.js';
 export * from './saga/index.js';
