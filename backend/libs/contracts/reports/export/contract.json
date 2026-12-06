@@ -72,6 +72,7 @@
     "ReportsCall": {
       "values": [
         { "name": "EraseUserData", "value": "reports.user-data.erase.v1" },
+        { "name": "RestoreUserData", "value": "reports.user-data.restore.v1" },
         { "name": "TenantMoveSync", "value": "reports.tenant-move.sync.v1" },
         {
           "name": "TenantMoveFinalize",
@@ -473,14 +474,32 @@
       "type": "object",
       "properties": {
         "userId": { "$ref": "../../platform/export/contract.json#/schemas/Id" },
-        "affectedRows": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 9007199254740991
+        "erasedAt": {
+          "$ref": "../../platform/export/contract.json#/schemas/Timestamp"
         }
       },
-      "required": ["userId", "affectedRows"],
-      "description": "Reports rows that stopped storing the user."
+      "required": ["userId", "erasedAt"],
+      "description": "Since when the requester is hidden in reports, until the purge replaces it."
+    },
+    "RestoreReportsUserInput": {
+      "type": "object",
+      "properties": {
+        "user": {
+          "$ref": "../../platform/export/contract.json#/schemas/UserRef"
+        }
+      },
+      "required": ["user"],
+      "additionalProperties": false,
+      "description": "Erased requester to show again in reports before the purge."
+    },
+    "RestoreReportsUserResult": {
+      "type": "object",
+      "properties": {
+        "userId": { "$ref": "../../platform/export/contract.json#/schemas/Id" },
+        "restored": { "type": "boolean" }
+      },
+      "required": ["userId", "restored"],
+      "description": "Whether the requester was still hidden in reports."
     }
   },
   "routes": [
@@ -650,11 +669,24 @@
       "output": { "$ref": "#/schemas/EraseReportsUserResult" },
       "idempotent": true,
       "mutating": true,
-      "compensatedBy": "none",
-      "compensationReason": "Erasing the requester is irreversible and runs after the saga pivot: it is retried until finished and is not reverted.",
+      "compensatedBy": "reports.user-data.restore.v1",
       "errors": [],
       "timeoutMs": 6000,
-      "description": "Deletes the user data in the runs and the projections."
+      "description": "Hides the user as requester of the runs until the purge replaces it."
+    },
+    {
+      "name": "restoreUserData",
+      "id": "reports.user-data.restore.v1",
+      "version": 1,
+      "input": { "$ref": "#/schemas/RestoreReportsUserInput" },
+      "output": { "$ref": "#/schemas/RestoreReportsUserResult" },
+      "idempotent": true,
+      "mutating": true,
+      "compensatedBy": "none",
+      "compensationReason": "Only runs as the compensation of the erase: it shows the requester again and there is nothing left to undo.",
+      "errors": [],
+      "timeoutMs": 6000,
+      "description": "Shows again the requester the erase hid, before the purge."
     },
     {
       "name": "tenantMoveSync",

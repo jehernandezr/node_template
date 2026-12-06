@@ -5,6 +5,7 @@ export const IdentityDefaults = {
   defaultAccessTokenTtlMs: 10 * DurationMs.Minute,
   defaultSessionIdleTtlMs: DurationMs.Day,
   defaultSessionAbsoluteTtlMs: 30 * DurationMs.Day,
+  erasureGraceDays: 7,
   /** Grace in which the session token of the previous generation does not revoke the session (two tabs refreshing at once). */
   refreshGraceMs: 5_000,
   /** How much `idleExpiresAt` is extended on each refresh. */

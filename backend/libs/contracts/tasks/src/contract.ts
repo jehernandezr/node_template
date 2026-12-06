@@ -63,6 +63,8 @@ export const tasksContract = defineServiceContract({
     ListTaskChangesInput: schemas.ListTaskChangesInputSchema,
     EraseTasksUserInput: schemas.EraseTasksUserInputSchema,
     EraseTasksUserResult: schemas.EraseTasksUserResultSchema,
+    RestoreTasksUserInput: schemas.RestoreTasksUserInputSchema,
+    RestoreTasksUserResult: schemas.RestoreTasksUserResultSchema,
   },
   routes: {
     listTasks: http.ListTasksRoute,
@@ -74,6 +76,7 @@ export const tasksContract = defineServiceContract({
   calls: {
     listChanges: internal.ListTaskChangesCall,
     eraseUserData: internal.EraseTasksUserDataCall,
+    restoreUserData: internal.RestoreTasksUserDataCall,
     tenantMoveSync: TasksTenantMoveCalls.tenantMoveSync,
     tenantMoveFinalize: TasksTenantMoveCalls.tenantMoveFinalize,
     tenantMoveAbort: TasksTenantMoveCalls.tenantMoveAbort,

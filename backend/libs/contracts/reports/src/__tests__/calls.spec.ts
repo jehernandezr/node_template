@@ -19,9 +19,15 @@ describe('reports internal calls', () => {
     },
   );
 
-  it('leaves the erasure and the abort and cleanup of a move without compensation', () => {
+  it('compensates the erasure with the restore', () => {
+    expect(reportsContract.calls.eraseUserData.compensatedBy).toBe(
+      ReportsCall.RestoreUserData,
+    );
+  });
+
+  it('leaves the restore and the abort, switch and cleanup of a move without compensation', () => {
     const uncompensated = [
-      reportsContract.calls.eraseUserData,
+      reportsContract.calls.restoreUserData,
       reportsContract.calls.tenantMoveAbort,
       reportsContract.calls.tenantMoveSwitch,
       reportsContract.calls.tenantMoveCleanup,
@@ -52,13 +58,16 @@ describe('reports internal calls', () => {
     expect(validateContract(input, { user, extra: true }).ok).toBe(false);
   });
 
-  it('accepts the erasure result with its affected rows', () => {
+  it('accepts the erasure result with its instant', () => {
     const { output } = reportsContract.calls.eraseUserData;
     expect(
-      validateContract(output, { userId: Ids.user, affectedRows: 3 }).ok,
+      validateContract(output, {
+        userId: Ids.user,
+        erasedAt: '2026-12-01T00:00:00.000Z',
+      }).ok,
     ).toBe(true);
     expect(
-      validateContract(output, { userId: Ids.user, affectedRows: -1 }).ok,
+      validateContract(output, { userId: Ids.user, erasedAt: 'yesterday' }).ok,
     ).toBe(false);
   });
 });

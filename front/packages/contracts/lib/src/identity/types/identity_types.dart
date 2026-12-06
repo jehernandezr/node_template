@@ -6475,6 +6475,78 @@ final class EraseUserResult {
   int get hashCode => contractHash([userId, erasedAt]);
 }
 
+/// User whose erase is undone before the purge.
+@immutable
+final class RestoreUserInput {
+  const RestoreUserInput({required this.userId});
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory RestoreUserInput.fromJson(Map<String, dynamic> json) {
+    try {
+      return RestoreUserInput(userId: json['userId'] as String);
+    } on TypeError catch (error) {
+      throw FormatException('Invalid RestoreUserInput: $error', json);
+    }
+  }
+
+  final String userId;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{'userId': userId};
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(RestoreUserInput value) => value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is RestoreUserInput && contractEquals(userId, other.userId);
+
+  @override
+  int get hashCode => contractHash([userId]);
+}
+
+/// Whether the user was still erased.
+@immutable
+final class RestoreUserResult {
+  const RestoreUserResult({required this.userId, required this.restored});
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory RestoreUserResult.fromJson(Map<String, dynamic> json) {
+    try {
+      return RestoreUserResult(
+        userId: json['userId'] as String,
+        restored: json['restored'] as bool,
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid RestoreUserResult: $error', json);
+    }
+  }
+
+  final String userId;
+
+  final bool restored;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'userId': userId,
+    'restored': restored,
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(RestoreUserResult value) => value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is RestoreUserResult &&
+          contractEquals(userId, other.userId) &&
+          contractEquals(restored, other.restored);
+
+  @override
+  int get hashCode => contractHash([userId, restored]);
+}
+
 /// User whose push devices are requested.
 @immutable
 final class ListPushTargetsInput {

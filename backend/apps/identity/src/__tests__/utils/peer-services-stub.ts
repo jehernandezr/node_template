@@ -15,11 +15,18 @@ import {
 } from '@contracts/billing';
 import {
   EraseNotificationsUserDataCall,
+  RestoreNotificationsUserDataCall,
   NotificationChannel,
   NotifyUserCall,
 } from '@contracts/notifications';
-import { EraseReportsUserDataCall } from '@contracts/reports';
-import { EraseTasksUserDataCall } from '@contracts/tasks';
+import {
+  EraseReportsUserDataCall,
+  RestoreReportsUserDataCall,
+} from '@contracts/reports';
+import {
+  EraseTasksUserDataCall,
+  RestoreTasksUserDataCall,
+} from '@contracts/tasks';
 import { InternalApiRoute } from '@platform/internal-api';
 import { CallOutcome } from '@platform/primitives';
 import { TenantDirectoryFollowers } from '../../modules/tenants/index.js';
@@ -184,7 +191,14 @@ export class PeerServicesStub {
       case InternalApiRoute.pathOf(EraseReportsUserDataCall.id):
         return CallOutcome.success({
           userId: input.user?.userId,
-          affectedRows: 0,
+          erasedAt: new Date().toISOString(),
+        });
+      case InternalApiRoute.pathOf(RestoreTasksUserDataCall.id):
+      case InternalApiRoute.pathOf(RestoreNotificationsUserDataCall.id):
+      case InternalApiRoute.pathOf(RestoreReportsUserDataCall.id):
+        return CallOutcome.success({
+          userId: input.user?.userId,
+          restored: true,
         });
       default:
         return CallOutcome.protocolViolation(`unexpected ${path}`);

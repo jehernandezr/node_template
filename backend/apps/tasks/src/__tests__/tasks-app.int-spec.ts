@@ -1,10 +1,12 @@
 import {
   EraseTasksUserDataCall,
+  RestoreTasksUserDataCall,
   TasksErrorCode,
   TasksEvent,
   TasksTenantDirectoryCalls,
 } from '@contracts/tasks';
 import { ContainerRuntime } from '@platform/kernel/test-utils';
+import { UserErasures } from '@platform/persistence';
 import { CallOutcomeKind } from '@platform/primitives';
 import {
   ProvisionedService,
@@ -14,6 +16,7 @@ import { TenantStatus } from '@platform/sharding';
 import { TenantDirectoryRehearsal } from '@platform/tenant-move/test-utils';
 import { TenantMoveErrorCode } from '@platform/tenant-move';
 import { PurgeDeletedTasksJob } from '../modules/tasks/handlers/purge-deleted-tasks.job.js';
+import { PurgeErasedAuthorsJob } from '../modules/tasks/handlers/purge-erased-authors.job.js';
 import { TasksDefaults } from '../shared/constants/tasks-defaults.constants.js';
 import { TasksTestApp } from './utils/index.js';
 
@@ -150,8 +153,9 @@ new ContainerRuntime(process.env).describeIfAvailable(
       ).resolves.toEqual([]);
     });
 
-    it('erases a user as author in every tenant and repeats without changing anything else', async () => {
+    it('hides an erased author in every tenant until the purge, and shows it again on restore', async () => {
       const erased = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9b09';
+      const user = { userId: erased, homeTenantId: TasksTestApp.TENANT_A };
       const inA = await createIn(
         TasksTestApp.TENANT_A,
         erased,
@@ -162,22 +166,23 @@ new ContainerRuntime(process.env).describeIfAvailable(
         erased,
         'From the person deleted in B',
       );
-      const input = {
-        user: { userId: erased, homeTenantId: TasksTestApp.TENANT_A },
-      };
-
-      const first = await app.internal().invoke(EraseTasksUserDataCall, input);
-      const again = await app.internal().invoke(EraseTasksUserDataCall, input);
-
-      expect(first).toEqual({
-        kind: CallOutcomeKind.Success,
-        value: { userId: erased, affectedRows: 2 },
-      });
-      expect(again).toMatchObject({ value: { affectedRows: 0 } });
       const client = await app.clientOf({
         userId: ANA,
         tenantId: TasksTestApp.TENANT_A,
       });
+
+      const first = await app
+        .internal()
+        .invoke(EraseTasksUserDataCall, { user });
+      const again = await app
+        .internal()
+        .invoke(EraseTasksUserDataCall, { user });
+
+      expect(first).toMatchObject({
+        kind: CallOutcomeKind.Success,
+        value: { userId: erased },
+      });
+      expect(again).toEqual(first);
       expect((await client.get(`/v1/tasks/${inA.id}`)).body).toMatchObject({
         createdBy: TasksDefaults.erasedAuthor,
       });
@@ -186,7 +191,55 @@ new ContainerRuntime(process.env).describeIfAvailable(
           shardB,
           `SELECT created_by FROM tasks WHERE id = '${inB.id}'`,
         ),
-      ).resolves.toEqual([{ created_by: TasksDefaults.erasedAuthor.userId }]);
+      ).resolves.toEqual([{ created_by: erased }]);
+
+      const restored = await app
+        .internal()
+        .invoke(RestoreTasksUserDataCall, { user });
+      const restoredAgain = await app
+        .internal()
+        .invoke(RestoreTasksUserDataCall, { user });
+
+      expect(restored).toMatchObject({ value: { restored: true } });
+      expect(restoredAgain).toMatchObject({ value: { restored: false } });
+      expect((await client.get(`/v1/tasks/${inA.id}`)).body).toMatchObject({
+        createdBy: user,
+      });
+    });
+
+    it('purges for good only the authors erased before the grace period ended', async () => {
+      const old = {
+        userId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9b0a',
+        homeTenantId: TasksTestApp.TENANT_A,
+      };
+      const recent = {
+        userId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9b0b',
+        homeTenantId: TasksTestApp.TENANT_A,
+      };
+      const byOld = await createIn(TasksTestApp.TENANT_B, old.userId, 'Old');
+      const byRecent = await createIn(
+        TasksTestApp.TENANT_B,
+        recent.userId,
+        'Recent',
+      );
+      const erasures = app.get(UserErasures);
+      await erasures.mark(old, new Date('2020-01-01T00:00:00.000Z'));
+      await erasures.mark(recent, new Date());
+
+      await app.get(PurgeErasedAuthorsJob).run();
+
+      await expect(
+        shardRows(
+          shardB,
+          `SELECT id, created_by FROM tasks WHERE id IN ('${byOld.id}', '${byRecent.id}') ORDER BY title`,
+        ),
+      ).resolves.toEqual([
+        { id: byOld.id, created_by: TasksDefaults.erasedAuthor.userId },
+        { id: byRecent.id, created_by: recent.userId },
+      ]);
+      await expect(
+        shardRows(shardB, 'SELECT user_id FROM user_erasures ORDER BY user_id'),
+      ).resolves.toEqual([{ user_id: recent.userId }]);
     });
 
     it('places a tenant onboarded by identity in the shard of its group once and takes it out when the onboarding is undone', async () => {

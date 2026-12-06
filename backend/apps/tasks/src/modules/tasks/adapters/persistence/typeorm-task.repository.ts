@@ -4,6 +4,7 @@ import {
   OptimisticLockError,
   RepositoryKit,
   TenantIsolatedRepository,
+  UserErasures,
 } from '@platform/persistence';
 import { In, IsNull, type EntityManager } from 'typeorm';
 import type { TaskChangesRequest } from '../../domain/task-changes-request.js';
@@ -19,28 +20,36 @@ export class TypeOrmTaskRepository
   extends TenantIsolatedRepository
   implements TaskRepository
 {
-  constructor(kit: RepositoryKit) {
+  constructor(
+    kit: RepositoryKit,
+    private readonly erasures: UserErasures,
+  ) {
     super(kit);
   }
 
   async find(taskId: string): Promise<Task | undefined> {
     const tenantId = this.tenantId();
-    const row = await this.readPrimary((manager) =>
-      manager.findOneBy(TaskEntity, { id: taskId, tenantId }),
+    const [task] = await this.readPrimary(async (manager) =>
+      this.tasksOf(
+        manager,
+        await manager.findBy(TaskEntity, { id: taskId, tenantId }),
+      ),
     );
-    return row === null ? undefined : TaskMapper.toDomain(row);
+    return task;
   }
 
   async findMany(taskIds: readonly string[]): Promise<readonly Task[]> {
     const tenantId = this.tenantId();
-    const rows = await this.read((manager) =>
-      manager.findBy(TaskEntity, { id: In([...taskIds]), tenantId }),
+    const tasks = await this.read(async (manager) =>
+      this.tasksOf(
+        manager,
+        await manager.findBy(TaskEntity, { id: In([...taskIds]), tenantId }),
+      ),
     );
-    const byId = new Map(rows.map((row) => [row.id, row]));
+    const byId = new Map(tasks.map((task) => [task.id, task]));
     return taskIds
       .map((id) => byId.get(id))
-      .filter((row): row is TaskEntity => row !== undefined)
-      .map((row) => TaskMapper.toDomain(row));
+      .filter((task): task is Task => task !== undefined);
   }
 
   async insert(task: Task): Promise<Task> {
@@ -85,7 +94,7 @@ export class TypeOrmTaskRepository
 
   async page(request: TaskPageRequest): Promise<readonly Task[]> {
     const tenantId = this.tenantId();
-    const rows = await this.read((manager) => {
+    const tasks = await this.read(async (manager) => {
       const query = manager
         .createQueryBuilder(TaskEntity, 'task')
         .where('task.tenantId = :tenantId', { tenantId })
@@ -97,14 +106,14 @@ export class TypeOrmTaskRepository
       if (request.afterId !== undefined) {
         query.andWhere('task.id < :afterId', { afterId: request.afterId });
       }
-      return query.getMany();
+      return this.tasksOf(manager, await query.getMany());
     });
-    return rows.map((row) => TaskMapper.toDomain(row));
+    return tasks;
   }
 
   async changes(request: TaskChangesRequest): Promise<readonly Task[]> {
     const tenantId = this.tenantId();
-    const rows = await this.read((manager) => {
+    const tasks = await this.read(async (manager) => {
       const query = manager
         .createQueryBuilder(TaskEntity, 'task')
         .withDeleted()
@@ -126,9 +135,9 @@ export class TypeOrmTaskRepository
           },
         );
       }
-      return query.getMany();
+      return this.tasksOf(manager, await query.getMany());
     });
-    return rows.map((row) => TaskMapper.toDomain(row));
+    return tasks;
   }
 
   private async reload(
@@ -141,6 +150,21 @@ export class TypeOrmTaskRepository
       where: { id, tenantId },
       withDeleted,
     });
-    return TaskMapper.toDomain(row);
+    const [task] = await this.tasksOf(manager, [row]);
+    return task ?? TaskMapper.toDomain(row);
+  }
+
+  /** Builds the tasks of `rows`, with the author hidden where it is marked erased in this shard. */
+  private async tasksOf(
+    manager: EntityManager,
+    rows: readonly TaskEntity[],
+  ): Promise<Task[]> {
+    const erased = await this.erasures.erasedAmong(
+      manager,
+      rows.map((row) => row.createdBy ?? ''),
+    );
+    return rows.map((row) =>
+      TaskMapper.toDomain(row, erased.has(row.createdBy ?? '')),
+    );
   }
 }

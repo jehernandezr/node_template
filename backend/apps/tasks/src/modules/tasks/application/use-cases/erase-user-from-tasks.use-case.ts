@@ -1,18 +1,26 @@
 import { Injectable } from '@nestjs/common';
-import { TasksDefaults } from '../../../../shared/constants/tasks-defaults.constants.js';
-import { TaskMaintenance } from '../../domain/ports/task-maintenance.js';
+import type { UserRef } from '@contracts/platform';
+import { Clock } from '@platform/kernel';
+import { UserErasures } from '@platform/persistence';
 
-/** Removes a user as author or editor from every task of every shard, leaving the erased author in its place. */
+/**
+ * Hides a user as author or editor of the tasks: from now on the tasks show the erased author, and
+ * `PurgeErasedAuthorsUseCase` anonymizes the rows once the grace period ends. `RestoreUserInTasksUseCase` undoes it
+ * before that. Repeating it keeps the first instant.
+ */
 @Injectable()
 export class EraseUserFromTasksUseCase {
-  constructor(private readonly maintenance: TaskMaintenance) {}
+  constructor(
+    private readonly erasures: UserErasures,
+    private readonly clock: Clock,
+  ) {}
 
   /**
-   * Replaces the user in every task. Repeating it changes nothing: the user no longer appears in any task.
-   * @param userId User to erase.
-   * @returns How many tasks changed.
+   * Marks the user erased in every shard.
+   * @param user User to erase.
+   * @returns Since when the user is hidden.
    */
-  execute(userId: string): Promise<number> {
-    return this.maintenance.replaceAuthor(userId, TasksDefaults.erasedAuthor);
+  execute(user: UserRef): Promise<Date> {
+    return this.erasures.mark(user, this.clock.now());
   }
 }

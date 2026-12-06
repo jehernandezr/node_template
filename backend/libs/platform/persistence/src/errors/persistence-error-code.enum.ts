@@ -9,4 +9,5 @@ export enum PersistenceErrorCode {
   CorruptRow = 'PLATFORM.PERSISTENCE.CORRUPT_ROW',
   Contention = 'PLATFORM.PERSISTENCE.CONTENTION',
   ShuttingDown = 'PLATFORM.PERSISTENCE.SHUTTING_DOWN',
+  ShardsUnavailable = 'PLATFORM.PERSISTENCE.SHARDS_UNAVAILABLE',
 }

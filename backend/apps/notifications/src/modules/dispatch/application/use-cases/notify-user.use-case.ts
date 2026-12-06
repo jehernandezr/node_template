@@ -1,3 +1,4 @@
+import { UserErasures } from '@platform/persistence';
 import { Injectable } from '@nestjs/common';
 import {
   NotificationChannel,
@@ -52,10 +53,11 @@ export class NotifyUserUseCase {
     private readonly bus: MessageBus,
     private readonly transactions: TransactionManager,
     private readonly clock: Clock,
+    private readonly erasures: UserErasures,
   ) {}
 
   /**
-   * Notifies the user and returns the channels it went out through; empty if the user no longer exists.
+   * Notifies the user and returns the channels it went out through; empty if the user no longer exists or is erased.
    * @param input User, type, parameters and idempotency id.
    * @returns The channels used.
    */
@@ -65,6 +67,9 @@ export class NotifyUserUseCase {
       .ofNotification(input.notificationId);
     if (previous.length > 0) {
       return previous.map((delivery) => delivery.channel);
+    }
+    if (await this.erasures.isErased(input.user)) {
+      return [];
     }
     const recipient = await this.recipients.find(input.user.userId);
     if (recipient === undefined) {

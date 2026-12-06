@@ -103,7 +103,19 @@ export interface EraseReportsUserInput {
   user: UserRef;
 }
 
+/** Result of erasing the user in reports: since when the requester is hidden until the purge replaces it. */
 export interface EraseReportsUserResult {
   userId: string;
-  affectedRows: number;
+  erasedAt: string;
+}
+
+/** Input of the call that shows an erased requester again before the purge. */
+export interface RestoreReportsUserInput {
+  user: UserRef;
+}
+
+/** Result of showing an erased requester again: whether it was still hidden. */
+export interface RestoreReportsUserResult {
+  userId: string;
+  restored: boolean;
 }

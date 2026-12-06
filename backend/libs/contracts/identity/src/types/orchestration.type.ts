@@ -39,8 +39,19 @@ export interface EraseUserInput {
 
 export interface EraseUserResult {
   userId: string;
-  /** Instant it was deleted. */
+  /** Since when the user is erased; the purge deletes its data once the grace period ends. */
   erasedAt: string;
+}
+
+/** Input of the call that undoes the erase of a user before the purge. */
+export interface RestoreUserInput {
+  userId: string;
+}
+
+/** Result of undoing the erase of a user: whether it was still erased. */
+export interface RestoreUserResult {
+  userId: string;
+  restored: boolean;
 }
 
 /** User whose push-enabled devices are requested. */

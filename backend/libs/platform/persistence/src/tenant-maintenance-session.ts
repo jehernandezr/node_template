@@ -1,6 +1,8 @@
 import { ShardingError, ShardingErrorCode } from '@platform/sharding';
 import type { EntityManager } from 'typeorm';
 import { SessionSetting } from './enums.js';
+import { PersistenceErrorCode } from './errors/persistence-error-code.enum.js';
+import { PersistenceError } from './errors/persistence-error.js';
 import type { AcrossShardsResult } from './model/across-shards-result.js';
 import type { TenantWriteFence } from './tenant-write-fence.js';
 
@@ -49,6 +51,24 @@ export class TenantMaintenanceSession {
       await TenantMaintenanceSession.markMaintenance(transaction);
       return fn(transaction);
     });
+  }
+
+  /**
+   * For maintenance that must reach every shard, such as marking a user erased: besides `requireEveryShard`, fails
+   * when a shard was down so the caller repeats the whole pass.
+   * @param outcome Result of the pass over the shards.
+   * @throws ShardingError `TenantMigrating` if some shard did not run because of a relocation.
+   * @throws PersistenceError `ShardsUnavailable` if some shard could not be reached.
+   */
+  static requireAllShards<T>(outcome: AcrossShardsResult<T>): void {
+    TenantMaintenanceSession.requireEveryShard(outcome);
+    if (outcome.failures.length > 0) {
+      throw new PersistenceError(
+        PersistenceErrorCode.ShardsUnavailable,
+        'A maintenance pass did not reach every shard; repeat it later',
+        { details: { shards: outcome.failures.map(({ shard }) => shard) } },
+      );
+    }
   }
 
   /**

@@ -80,6 +80,9 @@ export const notificationsContract = defineServiceContract({
     NotifyUserResult: schemas.NotifyUserResultSchema,
     EraseNotificationsUserInput: schemas.EraseNotificationsUserInputSchema,
     EraseNotificationsUserResult: schemas.EraseNotificationsUserResultSchema,
+    RestoreNotificationsUserInput: schemas.RestoreNotificationsUserInputSchema,
+    RestoreNotificationsUserResult:
+      schemas.RestoreNotificationsUserResultSchema,
   },
   routes: {
     listInbox: http.ListInboxRoute,
@@ -93,6 +96,7 @@ export const notificationsContract = defineServiceContract({
     sendEmail: internal.SendEmailCall,
     notifyUser: internal.NotifyUserCall,
     eraseUserData: internal.EraseNotificationsUserDataCall,
+    restoreUserData: internal.RestoreNotificationsUserDataCall,
     tenantMoveSync: NotificationsTenantMoveCalls.tenantMoveSync,
     tenantMoveFinalize: NotificationsTenantMoveCalls.tenantMoveFinalize,
     tenantMoveAbort: NotificationsTenantMoveCalls.tenantMoveAbort,

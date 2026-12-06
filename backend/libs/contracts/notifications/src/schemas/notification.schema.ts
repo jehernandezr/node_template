@@ -14,6 +14,8 @@ import type {
   AppNotification,
   EraseNotificationsUserInput,
   EraseNotificationsUserResult,
+  RestoreNotificationsUserInput,
+  RestoreNotificationsUserResult,
   MarkNotificationReadRequest,
   NotificationPage,
   NotificationPreferenceEntry,
@@ -179,7 +181,19 @@ export const EraseNotificationsUserInputSchema = z
   ) satisfies z.ZodType<EraseNotificationsUserInput>;
 
 export const EraseNotificationsUserResultSchema = z
-  .object({ userId: IdSchema, affectedRows: z.int().min(0) })
+  .object({ userId: IdSchema, erasedAt: TimestampSchema })
   .describe(
-    'Notification rows deleted for a user.',
+    'Since when nothing is sent to the user, until the purge deletes its notification data.',
   ) satisfies z.ZodType<EraseNotificationsUserResult>;
+
+export const RestoreNotificationsUserInputSchema = z
+  .strictObject({ user: UserRefSchema })
+  .describe(
+    'Erased user whose erase is undone before the purge.',
+  ) satisfies z.ZodType<RestoreNotificationsUserInput>;
+
+export const RestoreNotificationsUserResultSchema = z
+  .object({ userId: IdSchema, restored: z.boolean() })
+  .describe(
+    'Whether the user was still erased in notifications.',
+  ) satisfies z.ZodType<RestoreNotificationsUserResult>;

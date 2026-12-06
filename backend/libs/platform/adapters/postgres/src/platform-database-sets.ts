@@ -1,3 +1,5 @@
+import { UserErasureEntity } from './entities/user-erasure.entity.js';
+import { CreateUserErasures1794800001007 } from './migrations/shard/1794800001007-CreateUserErasures.js';
 import {
   PlatformPersistenceMigrations,
   type EntityClass,
@@ -28,6 +30,7 @@ export const platformShardEntities: readonly EntityClass[] = [
   IdempotencyKeyEntity,
   TenantWriteFenceEntity,
   TenantMoveCheckpointEntity,
+  UserErasureEntity,
 ];
 
 /**
@@ -50,6 +53,7 @@ export const platformShardMigrations: readonly MigrationClass[] = [
   AddIdempotencyKeyTenant1794800001004,
   AddProcessedMessageTenant1794800001005,
   AddTenantMoveCheckpointPruning1794800001006,
+  CreateUserErasures1794800001007,
 ];
 
 /** Migrations of the global catalog. */

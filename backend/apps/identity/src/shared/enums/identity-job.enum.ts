@@ -10,4 +10,6 @@ export enum IdentityJob {
   PurgePasswordResets = 'identity.purge-password-resets',
   /** Deletes from the source the data of moved tenants once `TENANT_MOVE_GRACE_DAYS` passes. */
   CleanUpTenantMoves = 'identity.clean-up-tenant-moves',
+  /** Deletes the personal data of the users erased more than `IDENTITY_ERASURE_GRACE_DAYS` ago. */
+  PurgeErasedUsers = 'identity.purge-erased-users',
 }

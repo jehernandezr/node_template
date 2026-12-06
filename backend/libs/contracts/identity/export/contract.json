@@ -490,6 +490,7 @@
         },
         { "name": "ActivateTenant", "value": "identity.tenants.activate.v1" },
         { "name": "EraseUser", "value": "identity.users.erase.v1" },
+        { "name": "RestoreUser", "value": "identity.users.restore.v1" },
         {
           "name": "ListPushTargets",
           "value": "identity.devices.list-push-targets.v1"
@@ -3033,6 +3034,24 @@
       "required": ["userId", "erasedAt"],
       "description": "Result of erasing a user."
     },
+    "RestoreUserInput": {
+      "type": "object",
+      "properties": {
+        "userId": { "$ref": "../../platform/export/contract.json#/schemas/Id" }
+      },
+      "required": ["userId"],
+      "additionalProperties": false,
+      "description": "User whose erase is undone before the purge."
+    },
+    "RestoreUserResult": {
+      "type": "object",
+      "properties": {
+        "userId": { "$ref": "../../platform/export/contract.json#/schemas/Id" },
+        "restored": { "type": "boolean" }
+      },
+      "required": ["userId", "restored"],
+      "description": "Whether the user was still erased."
+    },
     "ListPushTargetsInput": {
       "type": "object",
       "properties": {
@@ -5240,11 +5259,24 @@
       "output": { "$ref": "#/schemas/EraseUserResult" },
       "idempotent": true,
       "mutating": true,
-      "compensatedBy": "none",
-      "compensationReason": "Erasing personal data is irreversible and runs after the saga pivot.",
+      "compensatedBy": "identity.users.restore.v1",
       "errors": ["IDENTITY.USER.NOT_FOUND"],
       "timeoutMs": 6000,
-      "description": "Erases the personal data of a user."
+      "description": "Erases a user until the purge deletes its personal data; its sessions are revoked."
+    },
+    {
+      "name": "restoreUser",
+      "id": "identity.users.restore.v1",
+      "version": 1,
+      "input": { "$ref": "#/schemas/RestoreUserInput" },
+      "output": { "$ref": "#/schemas/RestoreUserResult" },
+      "idempotent": true,
+      "mutating": true,
+      "compensatedBy": "none",
+      "compensationReason": "Only runs as the compensation of the erase: it undoes the erase and there is nothing left to undo.",
+      "errors": [],
+      "timeoutMs": 3000,
+      "description": "Undoes the erase of a user before the purge."
     },
     {
       "name": "listPushTargets",

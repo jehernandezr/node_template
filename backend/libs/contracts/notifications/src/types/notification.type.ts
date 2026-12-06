@@ -85,8 +85,19 @@ export interface EraseNotificationsUserInput {
   user: UserRef;
 }
 
-/** Result of deleting a user's notification data. */
+/** Result of erasing a user in notifications: since when nothing is sent to it, until the purge deletes its data. */
 export interface EraseNotificationsUserResult {
   userId: string;
-  affectedRows: number;
+  erasedAt: string;
+}
+
+/** Input of the call that undoes an erase before the purge. */
+export interface RestoreNotificationsUserInput {
+  user: UserRef;
+}
+
+/** Result of undoing an erase: whether the user was still erased. */
+export interface RestoreNotificationsUserResult {
+  userId: string;
+  restored: boolean;
 }

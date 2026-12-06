@@ -17,6 +17,17 @@ const emailDelivery = (harness: DispatchHarness) =>
     .find((delivery) => delivery.channel === NotificationChannel.Email);
 
 describe('NotifyUserUseCase', () => {
+  it('sends nothing to an erased user and stores nothing for it', async () => {
+    const harness = new DispatchHarness();
+    await harness.erasures.mark(DispatchHarness.ANA, new Date());
+
+    const channels = await harness.notifyUser.notify(harness.input());
+
+    expect(channels).toEqual([]);
+    expect(harness.inbox.stored.size).toBe(0);
+    expect(harness.deliveries.all()).toEqual([]);
+  });
+
   describe('for a user without preferences', () => {
     it('stores the notification, announces it in real time and sends it by email and push', async () => {
       const harness = new DispatchHarness();

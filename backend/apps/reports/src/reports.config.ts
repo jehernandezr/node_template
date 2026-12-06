@@ -19,6 +19,10 @@ export const reportsConfigSchema = serviceConfigSchema.extend({
   REPORTS_RESULT_TTL_DAYS: envNumber({ min: 1 }).default(
     ReportsDefaults.resultTtlDays,
   ),
+  /** Days an erased requester stays hidden, and restorable, before the purge replaces it in the runs. */
+  REPORTS_ERASURE_GRACE_DAYS: envNumber({ min: 1 }).default(
+    ReportsDefaults.erasureGraceDays,
+  ),
 });
 
 export type ReportsConfig = z.output<typeof reportsConfigSchema>;

@@ -2318,36 +2318,27 @@ abstract final class EraseReportsUserResultSchema {
         PlatformErrorCode.validationRequired.code,
       );
     }
-    if (json.containsKey('affectedRows')) {
-      final value71 = json['affectedRows'];
-      if (value71 is! num ||
-          !value71.isFinite ||
-          value71 != value71.roundToDouble()) {
+    if (json.containsKey('erasedAt')) {
+      final value71 = json['erasedAt'];
+      if (value71 is! String) {
         addFieldError(
           errors,
-          joinPath(path, 'affectedRows'),
+          joinPath(path, 'erasedAt'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value71 < 0) {
+        if (!_pattern1.hasMatch(value71)) {
           addFieldError(
             errors,
-            joinPath(path, 'affectedRows'),
-            PlatformErrorCode.validationTooSmall.code,
-          );
-        }
-        if (value71 > 9007199254740991) {
-          addFieldError(
-            errors,
-            joinPath(path, 'affectedRows'),
-            PlatformErrorCode.validationTooLarge.code,
+            joinPath(path, 'erasedAt'),
+            PlatformErrorCode.validationInvalidFormat.code,
           );
         }
       }
     } else {
       addFieldError(
         errors,
-        joinPath(path, 'affectedRows'),
+        joinPath(path, 'erasedAt'),
         PlatformErrorCode.validationRequired.code,
       );
     }
@@ -2359,4 +2350,160 @@ extension EraseReportsUserResultValidation on EraseReportsUserResult {
   /// Errors in this object, or an empty list if it matches the contract.
   List<FieldError> validate() =>
       EraseReportsUserResultSchema.validate(toJson());
+}
+
+/// Validator for [RestoreReportsUserInput] generated from the contract JSON Schema.
+///
+/// Returns the same codes and field paths as the server.
+abstract final class RestoreReportsUserInputSchema {
+  /// Errors in [json], or an empty list if it matches the contract.
+  static List<FieldError> validate(Object? json, {String path = ''}) {
+    final errors = <FieldError>[];
+    check(json, path, errors);
+    return errors;
+  }
+
+  /// Errors in [json] received from the server (response or message).
+  ///
+  /// Like [validate], but accepts enum values this client does not
+  /// know inside a list (for example a new permission):
+  /// `fromJson` drops them instead of failing.
+  static List<FieldError> validateIncoming(Object? json, {String path = ''}) {
+    final errors = <FieldError>[];
+    check(json, path, errors, acceptUnknownEnums: true);
+    return errors;
+  }
+
+  /// Adds the errors in [json] under [path] to [errors].
+  ///
+  /// With [acceptUnknownEnums], an unknown enum value inside
+  /// a list is not an error.
+  static void check(
+    Object? json,
+    String path,
+    List<FieldError> errors, {
+    bool acceptUnknownEnums = false,
+  }) {
+    if (json is! Map<String, Object?>) {
+      addFieldError(errors, path, PlatformErrorCode.validationInvalidType.code);
+      return;
+    }
+    if (json.containsKey('user')) {
+      final value72 = json['user'];
+      UserRefSchema.check(
+        value72,
+        joinPath(path, 'user'),
+        errors,
+        acceptUnknownEnums: acceptUnknownEnums,
+      );
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'user'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+    for (final key in json.keys) {
+      if (!const <String>{'user'}.contains(key)) {
+        addFieldError(
+          errors,
+          joinPath(path, key),
+          PlatformErrorCode.validationUnknownField.code,
+        );
+      }
+    }
+  }
+}
+
+/// Validation of [RestoreReportsUserInput] against its contract.
+extension RestoreReportsUserInputValidation on RestoreReportsUserInput {
+  /// Errors in this object, or an empty list if it matches the contract.
+  List<FieldError> validate() =>
+      RestoreReportsUserInputSchema.validate(toJson());
+}
+
+/// Validator for [RestoreReportsUserResult] generated from the contract JSON Schema.
+///
+/// Returns the same codes and field paths as the server.
+abstract final class RestoreReportsUserResultSchema {
+  /// Errors in [json], or an empty list if it matches the contract.
+  static List<FieldError> validate(Object? json, {String path = ''}) {
+    final errors = <FieldError>[];
+    check(json, path, errors);
+    return errors;
+  }
+
+  /// Errors in [json] received from the server (response or message).
+  ///
+  /// Like [validate], but accepts enum values this client does not
+  /// know inside a list (for example a new permission):
+  /// `fromJson` drops them instead of failing.
+  static List<FieldError> validateIncoming(Object? json, {String path = ''}) {
+    final errors = <FieldError>[];
+    check(json, path, errors, acceptUnknownEnums: true);
+    return errors;
+  }
+
+  /// Adds the errors in [json] under [path] to [errors].
+  ///
+  /// With [acceptUnknownEnums], an unknown enum value inside
+  /// a list is not an error.
+  static void check(
+    Object? json,
+    String path,
+    List<FieldError> errors, {
+    bool acceptUnknownEnums = false,
+  }) {
+    if (json is! Map<String, Object?>) {
+      addFieldError(errors, path, PlatformErrorCode.validationInvalidType.code);
+      return;
+    }
+    if (json.containsKey('userId')) {
+      final value73 = json['userId'];
+      if (value73 is! String) {
+        addFieldError(
+          errors,
+          joinPath(path, 'userId'),
+          PlatformErrorCode.validationInvalidType.code,
+        );
+      } else {
+        if (!_pattern0.hasMatch(value73)) {
+          addFieldError(
+            errors,
+            joinPath(path, 'userId'),
+            PlatformErrorCode.validationInvalidFormat.code,
+          );
+        }
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'userId'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+    if (json.containsKey('restored')) {
+      final value74 = json['restored'];
+      if (value74 is! bool) {
+        addFieldError(
+          errors,
+          joinPath(path, 'restored'),
+          PlatformErrorCode.validationInvalidType.code,
+        );
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'restored'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+  }
+}
+
+/// Validation of [RestoreReportsUserResult] against its contract.
+extension RestoreReportsUserResultValidation on RestoreReportsUserResult {
+  /// Errors in this object, or an empty list if it matches the contract.
+  List<FieldError> validate() =>
+      RestoreReportsUserResultSchema.validate(toJson());
 }

@@ -10,6 +10,10 @@ export const tasksConfigSchema = serviceConfigSchema.extend({
   TASKS_DELETED_RETENTION_DAYS: envNumber({ min: 1 }).default(
     TasksDefaults.deletedRetentionDays,
   ),
+  /** Days an erased user stays hidden, and restorable, before the purge anonymizes it in the tasks. */
+  TASKS_ERASURE_GRACE_DAYS: envNumber({ min: 1 }).default(
+    TasksDefaults.erasureGraceDays,
+  ),
 });
 
 export type TasksConfig = z.output<typeof tasksConfigSchema>;

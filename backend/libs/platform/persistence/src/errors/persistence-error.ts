@@ -22,6 +22,7 @@ export class PersistenceError extends PlatformError {
     [PersistenceErrorCode.CorruptRow]: FailureKind.Permanent,
     [PersistenceErrorCode.Contention]: FailureKind.Transient,
     [PersistenceErrorCode.ShuttingDown]: FailureKind.Transient,
+    [PersistenceErrorCode.ShardsUnavailable]: FailureKind.Transient,
   };
 
   override readonly code: PersistenceErrorCode;

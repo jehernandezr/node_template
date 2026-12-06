@@ -3,20 +3,34 @@ import { ReportsCall } from '../enums/identifiers.enum.js';
 import {
   EraseReportsUserInputSchema,
   EraseReportsUserResultSchema,
+  RestoreReportsUserInputSchema,
+  RestoreReportsUserResultSchema,
 } from '../schemas/report.schema.js';
 
 /**
- * Deletes the requester from the reports runs and projections. Runs after
- * the saga pivot: it is retried until it finishes and is not reverted.
+ * Hides a user as requester of the runs: the runs show the erased requester from now on, and the purge job replaces
+ * it in the rows once the grace period ends. `RestoreReportsUserDataCall` undoes it before the purge.
  */
 export const EraseReportsUserDataCall = defineCall({
   id: ReportsCall.EraseUserData,
   input: EraseReportsUserInputSchema,
   output: EraseReportsUserResultSchema,
   idempotent: true,
+  compensatedBy: ReportsCall.RestoreUserData,
+  timeoutMs: 6_000,
+  description:
+    'Hides the user as requester of the runs until the purge replaces it.',
+});
+
+/** Shows a requester that `EraseReportsUserDataCall` hid, as long as the purge has not replaced it yet. */
+export const RestoreReportsUserDataCall = defineCall({
+  id: ReportsCall.RestoreUserData,
+  input: RestoreReportsUserInputSchema,
+  output: RestoreReportsUserResultSchema,
+  idempotent: true,
   compensatedBy: Compensation.None,
   compensationReason:
-    'Erasing the requester is irreversible and runs after the saga pivot: it is retried until finished and is not reverted.',
+    'Only runs as the compensation of the erase: it shows the requester again and there is nothing left to undo.',
   timeoutMs: 6_000,
-  description: 'Deletes the user data in the runs and the projections.',
+  description: 'Shows again the requester the erase hid, before the purge.',
 });

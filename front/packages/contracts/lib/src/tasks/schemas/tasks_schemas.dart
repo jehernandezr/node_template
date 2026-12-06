@@ -2232,36 +2232,27 @@ abstract final class EraseTasksUserResultSchema {
         PlatformErrorCode.validationRequired.code,
       );
     }
-    if (json.containsKey('affectedRows')) {
-      final value67 = json['affectedRows'];
-      if (value67 is! num ||
-          !value67.isFinite ||
-          value67 != value67.roundToDouble()) {
+    if (json.containsKey('erasedAt')) {
+      final value67 = json['erasedAt'];
+      if (value67 is! String) {
         addFieldError(
           errors,
-          joinPath(path, 'affectedRows'),
+          joinPath(path, 'erasedAt'),
           PlatformErrorCode.validationInvalidType.code,
         );
       } else {
-        if (value67 < 0) {
+        if (!_pattern1.hasMatch(value67)) {
           addFieldError(
             errors,
-            joinPath(path, 'affectedRows'),
-            PlatformErrorCode.validationTooSmall.code,
-          );
-        }
-        if (value67 > 9007199254740991) {
-          addFieldError(
-            errors,
-            joinPath(path, 'affectedRows'),
-            PlatformErrorCode.validationTooLarge.code,
+            joinPath(path, 'erasedAt'),
+            PlatformErrorCode.validationInvalidFormat.code,
           );
         }
       }
     } else {
       addFieldError(
         errors,
-        joinPath(path, 'affectedRows'),
+        joinPath(path, 'erasedAt'),
         PlatformErrorCode.validationRequired.code,
       );
     }
@@ -2272,4 +2263,159 @@ abstract final class EraseTasksUserResultSchema {
 extension EraseTasksUserResultValidation on EraseTasksUserResult {
   /// Errors in this object, or an empty list if it matches the contract.
   List<FieldError> validate() => EraseTasksUserResultSchema.validate(toJson());
+}
+
+/// Validator for [RestoreTasksUserInput] generated from the contract JSON Schema.
+///
+/// Returns the same codes and field paths as the server.
+abstract final class RestoreTasksUserInputSchema {
+  /// Errors in [json], or an empty list if it matches the contract.
+  static List<FieldError> validate(Object? json, {String path = ''}) {
+    final errors = <FieldError>[];
+    check(json, path, errors);
+    return errors;
+  }
+
+  /// Errors in [json] received from the server (response or message).
+  ///
+  /// Like [validate], but accepts enum values this client does not
+  /// know inside a list (for example a new permission):
+  /// `fromJson` drops them instead of failing.
+  static List<FieldError> validateIncoming(Object? json, {String path = ''}) {
+    final errors = <FieldError>[];
+    check(json, path, errors, acceptUnknownEnums: true);
+    return errors;
+  }
+
+  /// Adds the errors in [json] under [path] to [errors].
+  ///
+  /// With [acceptUnknownEnums], an unknown enum value inside
+  /// a list is not an error.
+  static void check(
+    Object? json,
+    String path,
+    List<FieldError> errors, {
+    bool acceptUnknownEnums = false,
+  }) {
+    if (json is! Map<String, Object?>) {
+      addFieldError(errors, path, PlatformErrorCode.validationInvalidType.code);
+      return;
+    }
+    if (json.containsKey('user')) {
+      final value68 = json['user'];
+      UserRefSchema.check(
+        value68,
+        joinPath(path, 'user'),
+        errors,
+        acceptUnknownEnums: acceptUnknownEnums,
+      );
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'user'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+    for (final key in json.keys) {
+      if (!const <String>{'user'}.contains(key)) {
+        addFieldError(
+          errors,
+          joinPath(path, key),
+          PlatformErrorCode.validationUnknownField.code,
+        );
+      }
+    }
+  }
+}
+
+/// Validation of [RestoreTasksUserInput] against its contract.
+extension RestoreTasksUserInputValidation on RestoreTasksUserInput {
+  /// Errors in this object, or an empty list if it matches the contract.
+  List<FieldError> validate() => RestoreTasksUserInputSchema.validate(toJson());
+}
+
+/// Validator for [RestoreTasksUserResult] generated from the contract JSON Schema.
+///
+/// Returns the same codes and field paths as the server.
+abstract final class RestoreTasksUserResultSchema {
+  /// Errors in [json], or an empty list if it matches the contract.
+  static List<FieldError> validate(Object? json, {String path = ''}) {
+    final errors = <FieldError>[];
+    check(json, path, errors);
+    return errors;
+  }
+
+  /// Errors in [json] received from the server (response or message).
+  ///
+  /// Like [validate], but accepts enum values this client does not
+  /// know inside a list (for example a new permission):
+  /// `fromJson` drops them instead of failing.
+  static List<FieldError> validateIncoming(Object? json, {String path = ''}) {
+    final errors = <FieldError>[];
+    check(json, path, errors, acceptUnknownEnums: true);
+    return errors;
+  }
+
+  /// Adds the errors in [json] under [path] to [errors].
+  ///
+  /// With [acceptUnknownEnums], an unknown enum value inside
+  /// a list is not an error.
+  static void check(
+    Object? json,
+    String path,
+    List<FieldError> errors, {
+    bool acceptUnknownEnums = false,
+  }) {
+    if (json is! Map<String, Object?>) {
+      addFieldError(errors, path, PlatformErrorCode.validationInvalidType.code);
+      return;
+    }
+    if (json.containsKey('userId')) {
+      final value69 = json['userId'];
+      if (value69 is! String) {
+        addFieldError(
+          errors,
+          joinPath(path, 'userId'),
+          PlatformErrorCode.validationInvalidType.code,
+        );
+      } else {
+        if (!_pattern0.hasMatch(value69)) {
+          addFieldError(
+            errors,
+            joinPath(path, 'userId'),
+            PlatformErrorCode.validationInvalidFormat.code,
+          );
+        }
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'userId'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+    if (json.containsKey('restored')) {
+      final value70 = json['restored'];
+      if (value70 is! bool) {
+        addFieldError(
+          errors,
+          joinPath(path, 'restored'),
+          PlatformErrorCode.validationInvalidType.code,
+        );
+      }
+    } else {
+      addFieldError(
+        errors,
+        joinPath(path, 'restored'),
+        PlatformErrorCode.validationRequired.code,
+      );
+    }
+  }
+}
+
+/// Validation of [RestoreTasksUserResult] against its contract.
+extension RestoreTasksUserResultValidation on RestoreTasksUserResult {
+  /// Errors in this object, or an empty list if it matches the contract.
+  List<FieldError> validate() =>
+      RestoreTasksUserResultSchema.validate(toJson());
 }

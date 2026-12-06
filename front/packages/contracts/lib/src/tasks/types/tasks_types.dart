@@ -852,20 +852,17 @@ final class EraseTasksUserInput {
   int get hashCode => contractHash([user]);
 }
 
-/// Task rows anonymized for a user.
+/// Since when the user is hidden in the tasks, until the purge anonymizes it.
 @immutable
 final class EraseTasksUserResult {
-  const EraseTasksUserResult({
-    required this.userId,
-    required this.affectedRows,
-  });
+  const EraseTasksUserResult({required this.userId, required this.erasedAt});
 
   /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
   factory EraseTasksUserResult.fromJson(Map<String, dynamic> json) {
     try {
       return EraseTasksUserResult(
         userId: json['userId'] as String,
-        affectedRows: (json['affectedRows'] as num).toInt(),
+        erasedAt: DateTime.parse(json['erasedAt'] as String),
       );
     } on TypeError catch (error) {
       throw FormatException('Invalid EraseTasksUserResult: $error', json);
@@ -874,12 +871,12 @@ final class EraseTasksUserResult {
 
   final String userId;
 
-  final int affectedRows;
+  final DateTime erasedAt;
 
   /// JSON of the object; omits null optional fields.
   Map<String, dynamic> toJson() => <String, dynamic>{
     'userId': userId,
-    'affectedRows': affectedRows,
+    'erasedAt': erasedAt.toUtc().toIso8601String(),
   };
 
   /// Same as [toJson], for use as a constant tear-off.
@@ -891,8 +888,84 @@ final class EraseTasksUserResult {
       identical(this, other) ||
       other is EraseTasksUserResult &&
           contractEquals(userId, other.userId) &&
-          contractEquals(affectedRows, other.affectedRows);
+          contractEquals(erasedAt, other.erasedAt);
 
   @override
-  int get hashCode => contractHash([userId, affectedRows]);
+  int get hashCode => contractHash([userId, erasedAt]);
+}
+
+/// Erased user to show again in the tasks before the purge.
+@immutable
+final class RestoreTasksUserInput {
+  const RestoreTasksUserInput({required this.user});
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory RestoreTasksUserInput.fromJson(Map<String, dynamic> json) {
+    try {
+      return RestoreTasksUserInput(
+        user: UserRef.fromJson(json['user'] as Map<String, dynamic>),
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid RestoreTasksUserInput: $error', json);
+    }
+  }
+
+  final UserRef user;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{'user': user.toJson()};
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(RestoreTasksUserInput value) =>
+      value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is RestoreTasksUserInput && contractEquals(user, other.user);
+
+  @override
+  int get hashCode => contractHash([user]);
+}
+
+/// Whether the user was still hidden in the tasks.
+@immutable
+final class RestoreTasksUserResult {
+  const RestoreTasksUserResult({required this.userId, required this.restored});
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory RestoreTasksUserResult.fromJson(Map<String, dynamic> json) {
+    try {
+      return RestoreTasksUserResult(
+        userId: json['userId'] as String,
+        restored: json['restored'] as bool,
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid RestoreTasksUserResult: $error', json);
+    }
+  }
+
+  final String userId;
+
+  final bool restored;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'userId': userId,
+    'restored': restored,
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(RestoreTasksUserResult value) =>
+      value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is RestoreTasksUserResult &&
+          contractEquals(userId, other.userId) &&
+          contractEquals(restored, other.restored);
+
+  @override
+  int get hashCode => contractHash([userId, restored]);
 }

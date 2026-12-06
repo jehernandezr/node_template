@@ -8,7 +8,9 @@ import {
   EntityManagerProvider,
   PersistenceContextProvider,
   ReplicaRunners,
+  TenantMaintenanceSession,
   TypeOrmTransactionManager,
+  UserErasures,
 } from '@platform/persistence';
 import { CatalogClaimManagers } from '../database/catalog-claim-managers.js';
 import { CatalogEntityManagers } from '../database/catalog-entity-managers.js';
@@ -26,6 +28,7 @@ import { TypeOrmDirectoryStore } from '../stores/typeorm-directory-store.js';
 import { TypeOrmIdempotencyStore } from '../stores/typeorm-idempotency-store.js';
 import { TypeOrmOutboxStore } from '../stores/typeorm-outbox-store.js';
 import { TypeOrmProcessedMessageStore } from '../stores/typeorm-processed-message-store.js';
+import { TypeOrmUserErasures } from '../stores/typeorm-user-erasures.js';
 import {
   POSTGRES_PLATFORM_OPTIONS,
   PostgresPlatformModuleClass,
@@ -76,6 +79,7 @@ export class PostgresPlatformModule extends PostgresPlatformModuleClass {
         TypeOrmDirectoryStore,
         DirectoryShardLister,
         ShardedRelayScopes,
+        UserErasures,
       ],
     };
   }
@@ -83,6 +87,15 @@ export class PostgresPlatformModule extends PostgresPlatformModuleClass {
   private static providers(): Provider[] {
     return [
       ShardBinding,
+      {
+        provide: UserErasures,
+        useFactory: (
+          shards: AcrossShards,
+          maintenance: TenantMaintenanceSession,
+          managers: EntityManagerProvider,
+        ) => new TypeOrmUserErasures(shards, maintenance, managers),
+        inject: [AcrossShards, TenantMaintenanceSession, EntityManagerProvider],
+      },
       {
         provide: PlatformEntityManagers,
         useFactory: (
