@@ -30,7 +30,7 @@ export class SagaStepLogEntity {
   @Column({ type: 'varchar', length: 200, name: 'call_id', nullable: true })
   callId!: string | null;
 
-  /** Previous column of the call id, written with `call_id` until the contract step drops it. */
+  /** Previous column of the call id, no longer written; the contract step drops it. */
   @Column({
     type: 'varchar',
     length: 200,
