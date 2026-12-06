@@ -4,7 +4,10 @@ import type { SagaCallContext } from '../model/saga-call-context.ts';
 export interface StartOptions {
   /** Instance id, a UUID: the Postgres store saves it as `uuid`. Defaults to a new UUIDv7. */
   readonly sagaId?: string;
-  /** Budget from the start. Once exceeded, the steps before the pivot are not dispatched and it compensates. */
+  /**
+   * Budget from the start; it can only shorten the saga's `maxLifetimeMs`. Once it passes, nothing more is dispatched
+   * forward and the saga undoes its finished steps.
+   */
   readonly deadlineMs?: number;
   /**
    * If an instance with this key already exists, it is returned instead of

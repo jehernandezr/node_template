@@ -4,7 +4,7 @@ export { ThrowingInputSaga } from './sample-sagas/throwing-input-saga.ts';
 export { CompensationInputSaga } from './sample-sagas/compensation-input-saga.ts';
 export { DateStateSaga } from './sample-sagas/date-state-saga.ts';
 export { LookupSaga } from './sample-sagas/lookup-saga.ts';
-export { PivotSaga } from './sample-sagas/pivot-saga.ts';
+export { ForwardOnlySaga } from './sample-sagas/forward-only-saga.ts';
 export { ProgressSaga } from './sample-sagas/progress-saga.ts';
 export { ThreeStepSaga } from './sample-sagas/three-step-saga.ts';
 export { ThrowingSaga } from './sample-sagas/throwing-saga.ts';

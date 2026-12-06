@@ -83,9 +83,9 @@ class OnboardingSaga extends SagaDefinition<OnboardingState> {
         s.accountId = out.accountId;
       })
       .compensationInput((s) => ({ accountId: s.accountId ?? '' }))
-      .pivot()
       .step(Notify)
-      .input((s) => ({ accountId: s.accountId ?? '' }));
+      .input((s) => ({ accountId: s.accountId ?? '' }))
+      .forwardOnly();
   }
 }
 

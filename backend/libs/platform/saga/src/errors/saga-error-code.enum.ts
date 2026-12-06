@@ -17,4 +17,5 @@ export enum SagaErrorCode {
   InputBuildFailed = 'PLATFORM.SAGA.INPUT_BUILD_FAILED',
   IdempotencyKeyConflict = 'PLATFORM.SAGA.IDEMPOTENCY_KEY_CONFLICT',
   DeadlineExceeded = 'PLATFORM.SAGA.DEADLINE_EXCEEDED',
+  RetriesExhausted = 'PLATFORM.SAGA.RETRIES_EXHAUSTED',
 }

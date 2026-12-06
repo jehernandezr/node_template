@@ -12,6 +12,11 @@ export interface SagaSettingsInput {
   readonly maxSuspendAgeMs?: number;
   /** How long a finished saga is kept before `SagaRetentionJob` deletes it, in milliseconds. */
   readonly retentionMs?: number;
+  /**
+   * How long participants keep the result of a call (`ProcessedCallRetentionJob`), in milliseconds. A saga's lifetime
+   * plus `maxSuspendAgeMs` must fit in it, so an uncertain step can still be repeated with its key.
+   */
+  readonly participantRetentionMs?: number;
   /** Sagas that `SagaRecoveryJob` resumes per pass. */
   readonly recoveryBatchSize?: number;
 }

@@ -28,7 +28,7 @@ Numbers are not reused. File names use kebab-case and are in English.
 | 0005   | [In-house authentication with sessions and JWT](0005-authentication-sessions-jwt.md)                                  | Accepted                                       |
 | 0006   | [MFA with a registered device and passkeys](0006-mfa-registered-device-passkeys.md)                                   | Accepted                                       |
 | 0007   | [Messaging with a typed topology, SNS/SQS and CloudEvents](0007-messaging-typed-topology-sns-sqs-cloudevents.md)      | Accepted                                       |
-| 0008   | [Orchestrated sagas with a persistent log](0008-orchestrated-sagas-persistent-log.md)                                 | Amended by ADR 0031                            |
+| 0008   | [Orchestrated sagas with a persistent log](0008-orchestrated-sagas-persistent-log.md)                                 | Amended by ADR 0031 and 0054                   |
 | 0009   | [RDS PostgreSQL with an in-house persistence layer](0009-rds-postgresql-in-house-persistence-layer.md)                | Superseded by ADR 0024                         |
 | 0010   | [Logical sharding by groups and residency by region](0010-logical-sharding-region-residency.md)                       | Amended by ADR 0023, 0024, 0032 and 0042       |
 | 0011   | [Real time with Socket.IO and SSE](0011-real-time-socketio-sse.md)                                                    | Amended by ADR 0028, 0034, 0045 and 0051       |
@@ -74,3 +74,4 @@ Numbers are not reused. File names use kebab-case and are in English.
 | 0051   | [Service and module layout](0051-service-and-module-layout.md)                                                        | Accepted                                       |
 | 0052   | [Generic shard routing in the repository layer](0052-generic-shard-routing-in-the-repository-layer.md)                | Accepted                                       |
 | 0053   | [Relative imports name the `.ts` file](0053-relative-imports-name-the-ts-file.md)                                     | Accepted                                       |
+| 0054   | [Every saga step is undone](0054-every-saga-step-is-undone.md)                                                        | Accepted                                       |

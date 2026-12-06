@@ -24,7 +24,7 @@ import type { TenantMoveShards } from './tenant-move-shards.ts';
  * - `sync` copies while writes continue, until it catches up with the source;
  * - `finalize` closes the gate, raises the source shard fence (which waits for writes that already
  *   got in), copies the last round and verifies;
- * - `switch`, after the pivot, readies the copy (region and fences), points the directory to the target and opens the
+ * - `switch`, forward-only, readies the copy (region and fences), points the directory to the target and opens the
  *   gate;
  * - `abort` discards the copy and opens the gate, and `cleanup`, after the grace period, deletes the source and lowers its fence.
  *

@@ -11,7 +11,7 @@ import {
 import { z } from 'zod';
 import { SagaDefinition } from '../saga-definition.ts';
 import type { CompiledSaga } from '../compiled-saga.ts';
-import type { SagaFlow } from '../saga-flow.ts';
+import { SagaFlow } from '../saga-flow.ts';
 import { SagaDefinitionIssueCode } from '../saga-definition-issue-code.enum.ts';
 import { SagaValidator } from '../saga-validator.ts';
 
@@ -59,7 +59,7 @@ class FlowSaga extends SagaDefinition<unknown> {
   readonly type = 'flow';
 
   protected override define(flow: SagaFlow<unknown>): void {
-    flow.step(CREATE).pivot().step(SEND);
+    flow.step(CREATE).step(SEND).forwardOnly();
   }
 }
 
@@ -134,7 +134,7 @@ describe('SagaValidator', () => {
     );
   });
 
-  it('reports a mutating step before the pivot whose contract declares no compensation', () => {
+  it('reports a mutating step that can be undone whose contract declares no compensation', () => {
     const CreateFinal = defineCall({
       id: 'a.item.create.v1',
       input: z.object({ name: z.string() }),
@@ -157,7 +157,7 @@ describe('SagaValidator', () => {
     );
   });
 
-  it('reports a step after the pivot that the contract does not mark idempotent', () => {
+  it('reports a forward-only step that the contract does not mark idempotent', () => {
     const SendOnce = defineCall({
       id: 'post.item.send.v1',
       input: z.unknown(),
@@ -176,7 +176,7 @@ describe('SagaValidator', () => {
     ).validate(compiled());
 
     expect(codesOf(issues)).toContain(
-      SagaDefinitionIssueCode.NotIdempotentAfterPivot,
+      SagaDefinitionIssueCode.NotIdempotentForwardOnly,
     );
   });
 
@@ -225,5 +225,29 @@ describe('SagaValidator', () => {
     expect(codesOf(issues)).toContain(
       SagaDefinitionIssueCode.StepBudgetExceeded,
     );
+  });
+
+  it('reports a saga whose lifetime does not fit in the lifetime limit', () => {
+    const issues = new SagaValidator(
+      resolver,
+      10_000,
+      registryWith(CREATE, REMOVE, SEND),
+      SagaFlow.DEFAULT_MAX_LIFETIME_MS - 1,
+    ).validate(compiled());
+
+    expect(codesOf(issues)).toEqual([
+      SagaDefinitionIssueCode.LifetimeExceedsRetention,
+    ]);
+  });
+
+  it('accepts a saga whose lifetime fits in the lifetime limit', () => {
+    const issues = new SagaValidator(
+      resolver,
+      10_000,
+      registryWith(CREATE, REMOVE, SEND),
+      SagaFlow.DEFAULT_MAX_LIFETIME_MS,
+    ).validate(compiled());
+
+    expect(issues).toEqual([]);
   });
 });

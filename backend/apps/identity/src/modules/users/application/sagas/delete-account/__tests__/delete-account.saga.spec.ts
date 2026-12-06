@@ -81,7 +81,7 @@ describe('DeleteAccountSaga', () => {
     expect(participants.callIds()).toEqual([IdentityCall.SuspendUser]);
   });
 
-  it('asks for intervention, without reactivating the user, when a service refuses to erase after the pivot', async () => {
+  it('restores the user in every service and reactivates it when a service refuses to erase', async () => {
     const participants = new RecordingParticipants();
     participants.answer(
       ReportsCall.EraseUserData,
@@ -94,8 +94,19 @@ describe('DeleteAccountSaga', () => {
       { sagaId: SAGA_ID },
     );
 
-    expect(saga.status).toBe(SagaStatus.RequiresIntervention);
-    expect(participants.callIds()).not.toContain(IdentityCall.ReactivateUser);
+    expect(saga.status).toBe(SagaStatus.Compensated);
+    expect(participants.callIds()).toEqual([
+      IdentityCall.SuspendUser,
+      TasksCall.EraseUserData,
+      NotificationsCall.EraseUserData,
+      ReportsCall.EraseUserData,
+      NotificationsCall.RestoreUserData,
+      TasksCall.RestoreUserData,
+      IdentityCall.ReactivateUser,
+    ]);
+    expect(participants.inputOf(TasksCall.RestoreUserData)).toEqual({
+      user: USER,
+    });
     expect(participants.callIds()).not.toContain(IdentityCall.EraseUser);
   });
 

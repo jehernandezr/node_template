@@ -118,7 +118,10 @@ export class SagaEngine {
     }
     const now = clock.now();
     const run = leases.newRun(options.sagaId ?? ids.next().toString());
-    const { deadlineMs } = options;
+    const lifetimeMs = Math.min(
+      this.deps.registry.get(type).maxLifetimeMs,
+      options.deadlineMs ?? Number.POSITIVE_INFINITY,
+    );
     const instance = SagaInstance.start({
       id: run.sagaId,
       type,
@@ -128,8 +131,7 @@ export class SagaEngine {
       context,
       leaseToken: run.token,
       leaseUntil: leases.leaseUntil(now),
-      deadlineAt:
-        deadlineMs === undefined ? null : new Date(now.getTime() + deadlineMs),
+      deadlineAt: new Date(now.getTime() + lifetimeMs),
       now,
     });
     try {

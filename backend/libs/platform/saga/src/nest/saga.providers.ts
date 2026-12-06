@@ -145,6 +145,7 @@ export class SagaProviders {
         new SagaRegistry({
           resolver,
           maxStepDurationMs: settings.maxStepDurationMs,
+          lifetimeLimitMs: settings.lifetimeLimitMs(),
           ...(invoker.contracts === undefined
             ? {}
             : { contracts: invoker.contracts }),

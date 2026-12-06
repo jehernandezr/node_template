@@ -90,7 +90,7 @@ class CreateOnboarding {
   }
 }
 
-/** Definition without compensation before the pivot: sealing the registry must fail. */
+/** Definition with an undoable step that has no compensation: sealing the registry must fail. */
 class BrokenSaga extends SagaDefinition<unknown> {
   readonly type = 'broken';
 

@@ -51,10 +51,10 @@ ADR 0007 (typed messaging, CloudEvents), ADR 0008 (sagas), ADR 0023 (idempotency
 
 ## Sagas
 
-- Every internal call that modifies data declares `compensatedBy` in the contract, or `Compensation.None` if it comes after the pivot. <!-- id: backend-messaging-idempotency.25 -->
-- After the pivot, `idempotent: true`. <!-- id: backend-messaging-idempotency.26 -->
+- Every internal call that modifies data declares `compensatedBy` in the contract, or `Compensation.None` with a reason when it is itself a compensation or a forward-only step. <!-- id: backend-messaging-idempotency.25 -->
+- A forward-only step (`.forwardOnly()`) is idempotent and comes only at the end of a saga. <!-- id: backend-messaging-idempotency.26 -->
 - A step is retried with the same key and the recorded input, never rebuilt. <!-- id: backend-messaging-idempotency.27 -->
-- `BusinessError` before the pivot compensates; `TransientFailure` suspends and retries. <!-- id: backend-messaging-idempotency.28 -->
+- Any failure of a step that can be undone compensates every finished step: `BusinessError`, protocol violation, retries exhausted (`RETRIES_EXHAUSTED`) or the saga deadline; `TransientFailure` suspends and retries, never later than the deadline. <!-- id: backend-messaging-idempotency.28 -->
 - Compensation is idempotent and tolerates the step never having been applied. <!-- id: backend-messaging-idempotency.29 -->
 - Log in the orchestrator's `TypeOrmSagaStore`; `SagaRecoveryJob` resumes sagas with an expired lease every 5 s. <!-- id: backend-messaging-idempotency.30 -->
 

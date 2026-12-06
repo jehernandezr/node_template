@@ -622,9 +622,9 @@ New tenants get a shard through a `ShardPlacementPolicy` during the onboarding s
 
 1. **Copy**: `sync` rounds copy the tenant's rows to the target, by batches (default) or with logical replication filtered by tenant. The source keeps serving.
 2. **Freeze**: `finalize` raises the shard fence and closes the write gate; the last round copies everything committed and verifies counts and checksums per table.
-3. **Pivot and switch**: each of the five services points its own directory to the target with `switch`, then `FinishTenantMove` marks the move as switched.
+3. **Switch** (forward-only steps): each of the five services points its own directory to the target with `switch`, then `FinishTenantMove` marks the move as switched.
 4. **Cleanup**: `TenantMoveCleanupJob` deletes the source after `TENANT_MOVE_GRACE_DAYS`, never while the source is still routed.
-5. **Rollback**: before the pivot, `abort` reopens the source; after it, another `MoveTenant` back.
+5. **Rollback**: before the switch, `abort` reopens the source; after it, another `MoveTenant` back.
 
 Moving a whole logical shard to another instance (`MoveShard`) is planned, not built.
 
@@ -1187,8 +1187,8 @@ The real saga places the tenant in tasks, notifications, reports and billing bef
 
 **Startup validations**
 
-- Steps before `pivot()` have a compensation.
-- Steps after `pivot()` are idempotent: they are retried until they complete and never trigger compensation.
+- Every step that changes data has a compensation, except the forward-only steps (`.forwardOnly()`), which come only at the end of a saga, are idempotent and are retried until they complete ([ADR 0054](adr/0054-every-saga-step-is-undone.md)).
+- The saga's `maxLifetimeMs` (one day by default) plus `maxSuspendAgeMs` fits in the time participants keep the result of a call.
 - Each referenced contract is registered and its reverse exists.
 
 **Log in the database**
@@ -1222,13 +1222,13 @@ If the process dies between step 1 and step 3, the record stays in `Dispatched`.
 | Client result      | Going forward                                                                                                                                            | During compensation                                          |
 | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
 | `Success`          | Next step                                                                                                                                                | Next compensation                                            |
-| `BusinessError`    | Before the pivot, starts compensation in reverse order. After the pivot, status `RequiresIntervention`                                                   | Status `CompensationFailed`, alert and manual intervention   |
+| `BusinessError`    | Starts compensation in reverse order. In a forward-only step, status `RequiresIntervention`                                                              | Status `CompensationFailed`, alert and manual intervention   |
 | `TransientFailure` | Status `Suspended`; recovery resumes it later. When `deadline_at` is reached, it compensates                                                             | Status `Suspended`; recovery keeps trying until it completes |
 | `Uncertain`        | Status `Suspended` with `PLATFORM.SAGA.UNCERTAIN_OUTCOME`; it is retried with the same key. When `deadline_at` is reached, it compensates from that step | Status `Suspended`; recovery keeps trying until it completes |
 
 Compensations are idempotent and tolerate the case where the original call was never applied (they respond success without doing anything). That is why a step with an uncertain outcome is compensated safely.
 
-A step has an uncertain outcome when the call exceeds `maxStepDurationMs` or ends by timeout or cancellation. If the suspension runs out (by default, more than 20 attempts or 24 hours), the saga moves to `RequiresIntervention`. The details are in [ADR 0008](adr/0008-orchestrated-sagas-persistent-log.md#uncertain-outcome).
+A step has an uncertain outcome when the call exceeds `maxStepDurationMs` or ends by timeout or cancellation. If the suspension runs out (by default, more than 20 attempts or 24 hours), the saga compensates with `PLATFORM.SAGA.RETRIES_EXHAUSTED`; a forward-only step moves to `RequiresIntervention`. The next attempt is never scheduled after `deadline_at`. The details are in [ADR 0008](adr/0008-orchestrated-sagas-persistent-log.md#uncertain-outcome).
 
 **Isolation.** While the saga runs, the resources involved stay in an intermediate domain state (for example, tenant `Provisioning`) so nobody uses them half-done.
 
@@ -1242,7 +1242,7 @@ A step has an uncertain outcome when the call exceeds `maxStepDurationMs` or end
 
 Simple flows, with no need to undo, remain as event choreography.
 
-**Current code.** `@platform/saga` provides the complete protocol (write-ahead, lease, pivot, uncertain outcome, recovery) on the `SagaStore` port, persisted by `TypeOrmSagaStore` in the shard's `saga` schema; `CrashingSagaStore` tests recovery ([persistence design, section 5](design/typeorm-persistence-and-sagas.md#5-sagas)).
+**Current code.** `@platform/saga` provides the complete protocol (write-ahead, lease, forward-only steps, uncertain outcome, recovery) on the `SagaStore` port, persisted by `TypeOrmSagaStore` in the shard's `saga` schema; `CrashingSagaStore` tests recovery ([persistence design, section 5](design/typeorm-persistence-and-sagas.md#5-sagas)).
 
 ## Shared capabilities
 
@@ -1654,15 +1654,15 @@ flowchart LR
     A1["create tenant"] --> A0["place in tasks, notifications, reports and billing"] --> A2["open billing account"] --> A3["activate tenant"] --> A4["notify the owner"]
   end
   subgraph Deletion["DeleteAccount"]
-    D1["suspend user"] --> DP(("pivot")) --> D2["delete in tasks, notifications and reports"] --> D3["delete in identity"]
+    D1["suspend user"] --> D2["erase in tasks, notifications and reports"] --> D3["erase in identity"]
   end
   subgraph Move["MoveTenant"]
-    M1["sync in all five"] --> M2["finalize in all five"] --> MP(("pivot")) --> M3["switch in all five"] --> M4["FinishMove"]
+    M1["sync in all five"] --> M2["finalize in all five"] --> M3["switch in all five (forward-only)"] --> M4["FinishMove"]
     M4 -. "after the grace period" .-> M5["TenantMoveCleanupJob"]
   end
 ```
 
-Every step of `TenantOnboarding` has a compensation: a failure deactivates the tenant, withdraws the welcome from the inbox (an email already sent stays sent), closes the billing account, removes it from the directories and discards it. In the other sagas, before the pivot each step has a compensation; after it, each step is idempotent and is repeated until it completes ([ADR 0008](adr/0008-orchestrated-sagas-persistent-log.md)).
+Every step of `TenantOnboarding` and `DeleteAccount` has a compensation: a failed onboarding deactivates the tenant, withdraws the welcome from the inbox (an email already sent stays sent), closes the billing account, removes it from the directories and discards it; a failed deletion restores the user in every service and reactivates it. Only the switch and finish of `MoveTenant` are forward-only: idempotent and repeated until they complete ([ADR 0054](adr/0054-every-saga-step-is-undone.md)).
 
 **Operation**
 

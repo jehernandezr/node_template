@@ -94,19 +94,20 @@ function codeOf(fn: () => unknown): unknown {
 describe('SagaFlow', () => {
   const resolver = new CallResolver();
 
-  it('compiles the steps, the pivot and the compensation calls', () => {
+  it('compiles the steps, the forward-only boundary and the compensation calls', () => {
     const flow = new SagaFlow<Order>(resolver);
     flow
       .step(CREATE_A)
       .input(() => ({ name: 'a' }))
       .step(CREATE_B)
-      .pivot()
-      .step(SEND);
+      .step(SEND)
+      .forwardOnly();
 
-    const compiled = flow.compile('valid');
+    const compiled = flow.compile('valid', 60_000);
 
     expect(compiled.type).toBe('valid');
-    expect(compiled.pivotIndex).toBe(2);
+    expect(compiled.forwardOnlyFrom).toBe(2);
+    expect(compiled.maxLifetimeMs).toBe(60_000);
     expect(compiled.steps.map((s) => s.callId)).toEqual([
       'a.item.create.v1',
       'b.item.create.v1',
@@ -117,7 +118,7 @@ describe('SagaFlow', () => {
       'b.item.remove.v1',
       null,
     ]);
-    expect(compiled.steps.map((s) => s.afterPivot)).toEqual([
+    expect(compiled.steps.map((s) => s.forwardOnly)).toEqual([
       false,
       false,
       true,
@@ -152,7 +153,7 @@ describe('SagaFlow', () => {
     expect(step?.input({ sku: 'x' })).toBeUndefined();
   });
 
-  it('rejects a step before the pivot without compensation', () => {
+  it('rejects a step that can be undone without compensation', () => {
     const flow = new SagaFlow<Order>(resolver);
     flow.step(UNDOABLE_A).step(CREATE_B);
 
@@ -161,11 +162,20 @@ describe('SagaFlow', () => {
     );
   });
 
-  it('accepts a step without compensation after the pivot', () => {
+  it('accepts a forward-only step without compensation', () => {
     const flow = new SagaFlow<Order>(resolver);
-    flow.step(CREATE_A).pivot().step(SEND);
+    flow.step(CREATE_A).step(SEND).forwardOnly();
 
-    expect(() => flow.compile('post-pivot')).not.toThrow();
+    expect(() => flow.compile('forward-only')).not.toThrow();
+  });
+
+  it('gives a saga one day of lifetime by default', () => {
+    const flow = new SagaFlow<Order>(resolver);
+    flow.step(CREATE_A);
+
+    expect(flow.compile('default-lifetime').maxLifetimeMs).toBe(
+      SagaFlow.DEFAULT_MAX_LIFETIME_MS,
+    );
   });
 
   it('rejects a saga with no steps', () => {
@@ -177,11 +187,11 @@ describe('SagaFlow', () => {
     );
   });
 
-  it('rejects a second pivot', () => {
+  it('rejects a step that can be undone after a forward-only step', () => {
     const flow = new SagaFlow<Order>(resolver);
+    flow.step(SEND).forwardOnly().step(CREATE_A);
 
-    expect(() => flow.step(CREATE_A).pivot().pivot()).toThrow(SagaError);
-    expect(codeOf(() => flow.step(CREATE_A).pivot())).toBe(
+    expect(codeOf(() => flow.compile('undoable-after-forward-only'))).toBe(
       SagaErrorCode.InvalidDefinition,
     );
   });
@@ -194,9 +204,9 @@ describe('SagaFlow', () => {
       .onSuccess((s, out) => {
         s.reservationId = out.reservationId;
       })
-      .pivot()
       .step(SHIP)
-      .input((s) => ({ reservationId: s.reservationId ?? '' }));
+      .input((s) => ({ reservationId: s.reservationId ?? '' }))
+      .forwardOnly();
 
     const compiled = flow.compile('order');
 
@@ -207,7 +217,7 @@ describe('SagaFlow', () => {
     expect(compiled.steps[0]?.definition).toBe(RESERVE);
   });
 
-  it('rejects a call with Compensation.None before the pivot', () => {
+  it('rejects a call with Compensation.None that is not forward-only', () => {
     const flow = new SagaFlow<Order>(resolver);
     flow.step(SHIP);
 
@@ -216,7 +226,7 @@ describe('SagaFlow', () => {
     );
   });
 
-  it('accepts a read-only call before the pivot, with nothing to compensate', () => {
+  it('accepts a read-only call that is not forward-only, with nothing to compensate', () => {
     const flow = new SagaFlow<Order>(resolver);
     flow
       .step(LOOKUP)
@@ -228,12 +238,12 @@ describe('SagaFlow', () => {
     const compiled = flow.compile('order');
 
     expect(compiled.steps[0]?.compensationCallId).toBeNull();
-    expect(compiled.steps[0]?.afterPivot).toBe(false);
+    expect(compiled.steps[0]?.forwardOnly).toBe(false);
   });
 
-  it('rejects a non-idempotent call after the pivot', () => {
+  it('rejects a forward-only call that is not idempotent', () => {
     const flow = new SagaFlow<Order>(resolver);
-    flow.step(RESERVE).pivot().step(EMAIL);
+    flow.step(RESERVE).step(EMAIL).forwardOnly();
 
     expect(codeOf(() => flow.compile('order'))).toBe(
       SagaErrorCode.InvalidDefinition,
@@ -242,7 +252,7 @@ describe('SagaFlow', () => {
 
   it('compile does not mutate the flow and can be repeated', () => {
     const flow = new SagaFlow<Order>(resolver);
-    flow.step(CREATE_A).pivot().step(SEND);
+    flow.step(CREATE_A).step(SEND).forwardOnly();
 
     const first = flow.compile('repeatable');
     const second = flow.compile('repeatable');
