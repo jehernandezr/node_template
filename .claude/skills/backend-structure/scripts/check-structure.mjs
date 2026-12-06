@@ -188,6 +188,12 @@ class BackendStructureCheck {
         'tests go in a __tests__/ folder next to the code they test',
       );
     }
+    if (/\.int-spec\.ts$/.test(file) && /^backend\/e2e\//.test(file)) {
+      this.add(
+        file,
+        'backend/e2e/ holds complete flows only: a part of a flow is an integration test (*.int-spec.ts) of its app',
+      );
+    }
     if (/\.e2e-spec\.ts$/.test(file) && !/^backend\/e2e\//.test(file)) {
       this.add(
         file,
