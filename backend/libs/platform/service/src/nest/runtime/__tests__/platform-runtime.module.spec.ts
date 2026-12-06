@@ -10,7 +10,7 @@ import {
   RequestContextStore,
   Tracing,
 } from '@platform/observability';
-import { ShardKey, ShardRouter } from '@platform/sharding';
+import { ShardRouter } from '@platform/sharding';
 import { InMemoryDirectoryStore } from '@platform/sharding/test-utils';
 import { DatabaseAuth, DatabaseTokenProvider } from '@platform/persistence';
 import {
@@ -328,9 +328,7 @@ describe('PlatformRuntimeModule', () => {
 
     describe('for any service', () => {
       it('keeps the idempotency keys of its internal API in the catalog', () => {
-        const definition = ServiceDefinitionBuilder.aDefinition()
-          .with({ sharding: { defaultKey: ShardKey.User } })
-          .build();
+        const definition = ServiceDefinitionBuilder.aDefinition().build();
 
         const internalApi = ImportedModules.find(
           PlatformRuntimeModule.forService(definition, {
@@ -347,9 +345,7 @@ describe('PlatformRuntimeModule', () => {
       });
 
       it('delivers each message with the tenant of its envelope and checks that the directory places it', async () => {
-        const definition = ServiceDefinitionBuilder.aDefinition()
-          .with({ sharding: { defaultKey: ShardKey.User } })
-          .build();
+        const definition = ServiceDefinitionBuilder.aDefinition().build();
 
         const dynamic = PlatformRuntimeModule.forService(definition, {
           env: {},

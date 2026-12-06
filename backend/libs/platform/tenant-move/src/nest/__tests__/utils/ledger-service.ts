@@ -22,7 +22,6 @@ import {
 } from '@platform/persistence';
 import { CallOutcome } from '@platform/primitives';
 import type { ServiceDefinition } from '@platform/service';
-import { ShardKey } from '@platform/sharding';
 import { ServiceDefinitionBuilder } from '@platform/service/test-utils';
 import { z } from 'zod';
 import { LedgerManifest } from '../../../__tests__/utils/index.js';
@@ -170,7 +169,6 @@ export class LedgerService {
             migrations: [LedgerShardMigration1900000000030],
           },
         },
-        sharding: { defaultKey: ShardKey.Tenant },
         errorCatalogs: [tenantMoveErrorCatalog],
       })
       .build();

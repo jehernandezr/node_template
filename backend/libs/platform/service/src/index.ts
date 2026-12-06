@@ -25,7 +25,6 @@ export * from './service-metric-attribute.enum.js';
 export * from './service-metric.enum.js';
 export * from './service-migration-report.js';
 export * from './service-migrations.js';
-export * from './service-sharding.js';
 export * from './shards/shard-declaration.config.js';
 export * from './shards/shard-registrar.js';
 export * from './use-case-outcome.enum.js';
