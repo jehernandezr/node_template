@@ -14,10 +14,10 @@ It comes with what every backend needs and is almost never done well from the st
 
 - **Strict hexagonal.** The domain knows only the kernel and the enums and types of the contracts. A use case knows nothing about TypeORM or AWS, and takes from NestJS only the `Injectable` marker ([ADR 0002](adr/0002-hexagonal-architecture-platform-agnostic.md)). Everything external comes in through ports.
 - **Platform agnostic.** Moving from AWS to another provider means rewriting adapters, never business logic.
-- **Types before strings.** Operations, events, queues, permissions, errors and jobs are named with enums. The compiler catches a rename.
-- **Explicit contracts.** Each service publishes what it exposes (operations, events, errors) with runtime validation on both sides.
+- **Types before strings.** Internal calls, events, queues, permissions, errors and jobs are named with enums. The compiler catches a rename.
+- **Explicit contracts.** Each service publishes what it exposes (calls, events, errors) with runtime validation on both sides.
 - **Everything leaves a trace.** Every request, message, saga step and table change is tied to a `traceId` and an actor.
-- **Secure by default.** Every endpoint requires authentication unless it is declared public, and every operation that changes data declares how it is reverted.
+- **Secure by default.** Every endpoint requires authentication unless it is declared public, and every internal call that changes data declares how it is reverted.
 
 ## Monorepo with Nx
 
@@ -263,7 +263,7 @@ The messaging topology, the jobs and the buckets are declared in code in an abst
 
 **Agnostic entry points**
 
-Endpoints, event handlers, jobs, internal operations and real-time messages are written once with platform decorators (`@Endpoint`, `@Subscribe`, `@ScheduledJob`, `@InternalOperation`, `@RealtimeHandler`) and call use cases. An entry adapter translates each runtime into those declarations.
+Endpoints, event handlers, jobs, internal calls and real-time messages are written once with platform decorators (`@Endpoint`, `@Subscribe`, `@ScheduledJob`, `@InternalCall`, `@RealtimeHandler`) and call use cases. An entry adapter translates each runtime into those declarations.
 
 | Runtime                      | Entry adapter                                                                             |
 | ---------------------------- | ----------------------------------------------------------------------------------------- |
@@ -385,7 +385,7 @@ Field errors use the `PLATFORM.VALIDATION.*` codes and dotted paths (`items.0.na
 **Rules**
 
 - Use cases only throw domain errors.
-- Each internal operation declares the codes it can return. The client treats an undeclared code as a protocol violation.
+- Each internal call declares the codes it can return. The client treats an undeclared code as a protocol violation.
 - The global HTTP filter is `ProblemDetailsFilter` from `@platform/http`: it translates errors with the catalog and responds `PLATFORM.INTERNAL.UNEXPECTED` with its `traceId` and no internal details on an unexpected error.
 
 ## Endpoints
@@ -874,7 +874,7 @@ MFA protects two moments: the registration of each new device, mandatory for eve
 
 - Format `sk_live_<prefix>_<secret>`. The prefix is stored in clear text to look up the key; the secret as an HMAC with a pepper. It is shown only once.
 - They belong to a tenant service account, with scoped permissions, expiration, optional allowed IPs, last use and rate limit tier.
-- Operations: create (with MFA step-up), list, rotate (the previous one stays valid for N hours) and revoke (an event that invalidates the cache in every service instantly).
+- Calls: create (with MFA step-up), list, rotate (the previous one stays valid for N hours) and revoke (an event that invalidates the cache in every service instantly).
 - Use cases receive an `Actor` (user or service account) regardless of how it authenticated.
 
 ## Multitenancy, groups and backoffice
@@ -951,12 +951,12 @@ backend/libs/contracts/
   platform/              @contracts/platform: kit, cross-cutting schemas and PLATFORM.* catalog
   <service>/             @contracts/<service>: what the service exposes
     src/
-      enums/             only enums (accesses, error codes, routes, operations, events)
+      enums/             only enums (accesses, error codes, routes, calls, events)
       constants/         constant values and `as const` objects
       types/             interfaces
       schemas/           zod schemas with `satisfies z.ZodType<Type>`
       http/              public routes the front consumes
-      internal/          internal operations between services
+      internal/          internal calls between services
       events/            published events
       errors/            the service's error catalog
       contract.ts        the service's ServiceContract
@@ -968,17 +968,17 @@ Contracts exist for `platform`, `identity`, `tasks`, `notifications`, `reports` 
 **`@contracts/platform` kit**
 
 - `defineRoute`: method, path, request and response schema, error codes and access requirement (`Access.public()` or `Access.authenticated(...)`).
-- `defineOperation`: internal operation with `id`, `input`, `output`, `idempotent`, `mutating`, `compensatedBy` (or `Compensation.None` with `compensationReason`), `errors`, `timeoutMs`, `retry` and `description`.
+- `defineCall`: internal call with `id`, `input`, `output`, `idempotent`, `mutating`, `compensatedBy` (or `Compensation.None` with `compensationReason`), `errors`, `timeoutMs`, `retry` and `description`.
 - `defineEvent`: CloudEvents type with the version at the end and the payload schema.
 - `defineErrorCatalog`: error catalog (see [Errors](#errors)).
 - `defineServiceContract`: brings together everything above and validates unique names and identifiers.
 - `validateContract` and `fieldErrorsFromZod`: translate zod issues into `FieldError` with `PLATFORM.VALIDATION.*` codes.
 
-**An operation with its declared compensation**
+**A call with its declared compensation**
 
 ```ts
-export const RevokeUserSessionsOperation = defineOperation({
-  id: IdentityOperation.RevokeUserSessions,
+export const RevokeUserSessionsCall = defineCall({
+  id: IdentityCall.RevokeUserSessions,
   input: RevokeUserSessionsInputSchema,
   output: RevokedSessionsSchema,
   idempotent: true,
@@ -991,11 +991,11 @@ export const RevokeUserSessionsOperation = defineOperation({
 });
 ```
 
-`defineOperation` rejects an operation that changes data without `compensatedBy`, a `Compensation.None` without a reason, an operation that compensates itself and error codes with an invalid format or repeated.
+`defineCall` rejects a call that changes data without `compensatedBy`, a `Compensation.None` without a reason, a call that compensates itself and error codes with an invalid format or repeated.
 
 **From TypeScript to Dart**
 
-1. `pnpm nx run contracts-export:export` writes `backend/libs/contracts/<service>/export/contract.json`: JSON Schema 2020-12 with enums, constants, schemas, routes, operations, events and errors.
+1. `pnpm nx run contracts-export:export` writes `backend/libs/contracts/<service>/export/contract.json`: JSON Schema 2020-12 with enums, constants, schemas, routes, calls, events and errors.
 2. `dart run contracts_gen` (inside `front/`) reads those JSON files and writes `front/packages/contracts/lib/src/<service>/{enums,constants,types,schemas,http}` with the header `// GENERATED, do not edit.`.
 3. `pnpm nx run contracts-export:check` and `dart run contracts_gen --check` fail if what is committed differs from what the TypeScript produces. CI runs them in the `contracts` job.
 
@@ -1005,49 +1005,49 @@ A change in `backend/libs/contracts` includes, in the same commit, the exported 
 
 Every client validates the request against the contract before going out on the network. The server always validates again: the server is the authority.
 
-- Backend: `InternalClient.call(operation, input, options)` validates the input with the operation's schema. If it is invalid, it returns `protocol-violation` with the `FieldError` list and does not call the transport. It also validates the output and the error codes when it receives them.
+- Backend: `InternalClient.call(call, input, options)` validates the input with the call's schema. If it is invalid, it returns `protocol-violation` with the `FieldError` list and does not call the transport. It also validates the output and the error codes when it receives them.
 - Front: `ApiClient` from `front/packages/api` validates the request with the generated validator. If it fails, it throws `ContractViolationException` with the same `FieldError` list as the server and does not call the `HttpTransport`. Error responses are read as `ProblemDetails` and thrown as `ApiErrorException`.
 
 **Internal API** (`@platform/internal-api`)
 
-The `defineOperation` descriptor is passed directly to the internal API pieces, without classes or decorators:
+The `defineCall` descriptor is passed directly to the internal API pieces, without classes or decorators:
 
 ```ts
-registry.register(RevokeUserSessionsOperation);
-router.register(RevokeUserSessionsOperation, handler);
-const outcome = await client.call(RevokeUserSessionsOperation, input, {
+registry.register(RevokeUserSessionsCall);
+router.register(RevokeUserSessionsCall, handler);
+const outcome = await client.call(RevokeUserSessionsCall, input, {
   idempotencyKey,
 });
 ```
 
-- `ContractRegistry` registers the operations and validates that each `compensatedBy` exists.
-- `InternalRouter` is the server side: it validates the input, applies idempotency per tenant, operation and key with a three-state claim, checks deadlines and results against the contract and dispatches to the handler.
-- `InternalClient` is the client side: it applies retries, backoff and a time budget. It only retries `idempotent: true` operations, and only on `transient-failure` or `uncertain`.
+- `ContractRegistry` registers the calls and validates that each `compensatedBy` exists.
+- `InternalRouter` is the server side: it validates the input, applies idempotency per tenant, call and key with a three-state claim, checks deadlines and results against the contract and dispatches to the handler.
+- `InternalClient` is the client side: it applies retries, backoff and a time budget. It only retries `idempotent: true` calls, and only on `transient-failure` or `uncertain`.
 - The result is always a `CallOutcome`: `success`, `business-error` (a code declared in the contract), `transient-failure`, `uncertain` or `protocol-violation`. The caller decides what to do with each case.
-- Server idempotency has two stores: `InMemoryProcessedOperationStore` for tests and `TypeOrmIdempotencyStore` from `@platform/adapters-postgres`. `InternalRouter` receives the service's `TransactionManager` and stores the result in the same transaction as the handler's effects.
+- Server idempotency has two stores: `InMemoryProcessedCallStore` for tests and `TypeOrmIdempotencyStore` from `@platform/adapters-postgres`. `InternalRouter` receives the service's `TransactionManager` and stores the result in the same transaction as the handler's effects.
 - While the handler runs, `ClaimKeeper` renews its key's lease every 2 s: another attempt with the same key responds `in-progress` and only takes it over if the owning process stopped renewing it. The handler receives in `CallMeta.signal` a signal that aborts when the attempt's deadline expires.
 - Before running a saga compensation, `CompensationTombstones` leaves a tombstone on the key of the step it undoes (`ADR 0008`): a late delivery of the step no longer applies its effect.
 - An error thrown by the handler is classified with the service's `FailureClassifier` (`PlatformFailureClassifier`, with the Postgres, AWS and Valkey rules): a database failover is `transient-failure` and the client retries.
 
-Two transports exist: `InProcessTransport` and the HTTP one, `POST /internal/operations/:operationId`, with `HttpTransport` and `InternalApiController`.
+Two transports exist: `InProcessTransport` and the HTTP one, `POST /internal/calls/:callId`, with `HttpTransport` and `InternalApiController`.
 
 **The internal edge** ([ADR 0040](adr/0040-internal-routing-and-authentication.md))
 
-| Where                  | Path                                                                                                                                             | Who the caller is                                                                                                                                                                                   |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| AWS                    | VPC Lattice, one Lattice service per service, with a listener rule for `/internal/operations/*` to an `IP` target (Fargate) or a `LAMBDA` target | SigV4 with `AWS_IAM` auth policies built from the topology `callees`. Lattice writes the caller role in `x-amzn-lattice-identity`, and `LatticeIdentityAuthenticator` maps it to the caller service |
-| Local and the emulator | HTTP between the processes                                                                                                                       | HMAC with a shared secret and its previous value, over a signed text that leaves `traceparent` out                                                                                                  |
+| Where                  | Path                                                                                                                                        | Who the caller is                                                                                                                                                                                   |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| AWS                    | VPC Lattice, one Lattice service per service, with a listener rule for `/internal/calls/*` to an `IP` target (Fargate) or a `LAMBDA` target | SigV4 with `AWS_IAM` auth policies built from the topology `callees`. Lattice writes the caller role in `x-amzn-lattice-identity`, and `LatticeIdentityAuthenticator` maps it to the caller service |
+| Local and the emulator | HTTP between the processes                                                                                                                  | HMAC with a shared secret and its previous value, over a signed text that leaves `traceparent` out                                                                                                  |
 
 - `/internal` is never on the public API: the HTTP API gets only the `route_prefixes` of each service, and a `service` stack validation rejects any prefix or pattern that could reach it.
 - The identity header is trusted only when the request came from Lattice. The Lattice translator of `LambdaBootstrap` writes it from the event, drops any copy the request carried and forwards the call to the Lattice target listener on loopback; a Fargate API has that listener on `LATTICE_PORT`. The listener records the identity in `LatticeEntries`, and `InternalApiController` reads it only from there. The API Gateway and Function URL mapper and the HTTP middleware of `HttpApplicationSetup` delete the header on every other entry.
 - The HMAC signed text starts with a format version, sent in `x-internal-signature-version`; a verifier that receives another one answers 401 and logs both.
-- Lattice enforces which service may call which service. Which operation a caller may call is not checked: that allowlist is a backlog item, built before a service that another team owns joins the network.
+- Lattice enforces which service may call which service. Which call a caller may make is not checked: that allowlist is a backlog item, built before a service that another team owns joins the network.
 
 **Contract rules**
 
-- Every operation that changes data declares its `compensatedBy`, or `Compensation.None` with a reason.
-- Every operation is idempotent by key: the server returns the stored result if the call repeats.
-- An incompatible change creates a new version of the operation or the event. The previous one coexists while anyone uses it.
+- Every call that changes data declares its `compensatedBy`, or `Compensation.None` with a reason.
+- Every call is idempotent by key: the server returns the stored result if the call repeats.
+- An incompatible change creates a new version of the call or the event. The previous one coexists while anyone uses it.
 
 ## Message bus
 
@@ -1057,7 +1057,7 @@ Two transports exist: `InProcessTransport` and the HTTP one, `POST /internal/ope
 | ------- | -------------------------------------------- | --------------------------------- | ------------------------------------------- |
 | Event   | Something happened and others care           | Topic with one queue per consumer | `TasksEvent.TaskUpdated` to `notifications` |
 | Command | Ask a specific service for work              | Queue of the owning service       | `ReportsCommand.GenerateReport`             |
-| Query   | An immediate piece of data not worth copying | Internal API                      | `TasksOperation.GetTaskSummary`             |
+| Query   | An immediate piece of data not worth copying | Internal API                      | `TasksCall.GetTaskSummary`                  |
 
 **Topology**
 
@@ -1140,7 +1140,7 @@ Messages follow CloudEvents 1.0, the CNCF specification for provider-independent
 
 ## Sagas
 
-`backend/libs/platform/saga` coordinates operations across services with a persistent log of each step. If the node running a saga goes down, another one picks it up exactly where it left off, including half-finished compensations. The saga orchestrates; each call's retries and timeouts belong to the internal API client.
+`backend/libs/platform/saga` coordinates calls across services with a persistent log of each step. If the node running a saga goes down, another one picks it up exactly where it left off, including half-finished compensations. The saga orchestrates; each call's retries and timeouts belong to the internal API client.
 
 **Definition with classes and contracts**
 
@@ -1150,24 +1150,24 @@ export class TenantOnboardingSaga extends SagaDefinition<TenantOnboardingState> 
 
   protected define(flow: SagaFlow<TenantOnboardingState>): void {
     flow
-      .step(CreateTenantOperation)
+      .step(CreateTenantCall)
       .input((s) => ({ name: s.tenantName, ownerId: s.ownerId }))
       .onSuccess((s, out) => {
         s.tenantId = out.tenantId;
       })
       .compensationInput((s) => ({ tenantId: s.tenantId! }))
-      .step(TasksTenantDirectoryPlaceOperation)
+      .step(TasksTenantDirectoryPlaceCall)
       .input((s) => ({
         tenantId: s.tenantId!,
         region: s.region,
         group: s.group,
       }))
-      .step(OpenBillingAccountOperation)
+      .step(OpenBillingAccountCall)
       .input((s) => ({ tenantId: s.tenantId!, plan: s.plan }))
       .pivot()
-      .step(ActivateTenantOperation)
+      .step(ActivateTenantCall)
       .input((s) => ({ tenantId: s.tenantId! }))
-      .step(NotifyOwnerOperation)
+      .step(NotifyOwnerCall)
       .input((s) => ({ tenantId: s.tenantId!, ownerId: s.ownerId }));
   }
 }
@@ -1176,7 +1176,7 @@ export class TenantOnboardingSaga extends SagaDefinition<TenantOnboardingState> 
 await this.sagas.start(TenantOnboardingSaga, state, { idempotencyKey });
 ```
 
-The real saga places the tenant in tasks, notifications, reports and billing before opening the billing account; the example shows one of the four placements, and the names are illustrative. Each step receives the `defineOperation` descriptor that the owning service publishes in `@contracts/<service>`. The input and output types come from its zod schemas, and the compensation comes from its `compensatedBy`, so the saga uses the reverse operations that service already declares. Renaming an operation breaks the build.
+The real saga places the tenant in tasks, notifications, reports and billing before opening the billing account; the example shows one of the four placements, and the names are illustrative. Each step receives the `defineCall` descriptor that the owning service publishes in `@contracts/<service>`. The input and output types come from its zod schemas, and the compensation comes from its `compensatedBy`, so the saga uses the reverse calls that service already declares. Renaming a call breaks the build.
 
 **Startup validations**
 
@@ -1191,7 +1191,7 @@ Each service that orchestrates stores its log in a `saga` schema inside its shar
 | Table                                 | Content                                                                                                                                                                                                   |
 | ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `saga.instances`                      | Saga type, status, `state`, current step, direction, `version`, lease, `next_attempt_at`, deadline, tenant, actor and home tenant, `traceparent`, idempotency key and reply channel                       |
-| `saga.step_log`                       | One record per step attempt: operation, direction (forward or compensation), status, key `sagaId:step:direction`, input and output (encrypted when they carry personal data), error code and dates        |
+| `saga.step_log`                       | One record per step attempt: call, direction (forward or compensation), status, key `sagaId:step:direction`, input and output (encrypted when they carry personal data), error code and dates             |
 | `identity_sagas` (identity's catalog) | Where each identity saga lives: saga id, type, tenant and requester. No payloads. The status query finds a saga by its id without walking shards ([ADR 0031](adr/0031-reports-billing-identity-sagas.md)) |
 
 `TypeOrmSagaStore` from `@platform/adapters-postgres` implements the `SagaStore` port: it stores the instance and its step in the same transaction, and each guarded write is an `UPDATE ... WHERE version = :v AND lease_token = :t`. A saga's result goes out through the outbox as an event (`SagaCompleted`, `SagaCompensated`) or through `GET /v1/sagas/{sagaId}`. A job purges finished sagas after the retention period, and a large payload is stored by reference.
@@ -1199,7 +1199,7 @@ Each service that orchestrates stores its log in a `saga` schema inside its shar
 **Protocol of each step (write-ahead)**
 
 1. In one transaction: records the step as `Dispatched` with its key `sagaId:step:direction` and advances the instance's `version`.
-2. Calls the operation with the internal API client, which applies its own retry and timeout policy.
+2. Calls the call with the internal API client, which applies its own retry and timeout policy.
 3. In another transaction: stores the result, updates the `state` and decides the next step.
 
 If the process dies between step 1 and step 3, the record stays in `Dispatched`. On resuming, the saga repeats the call with the same key. The target service returns the stored result if it had already run it, or runs it for the first time. The effect happens only once.
@@ -1219,7 +1219,7 @@ If the process dies between step 1 and step 3, the record stays in `Dispatched`.
 | `TransientFailure` | Status `Suspended`; recovery resumes it later. When `deadline_at` is reached, it compensates                                                             | Status `Suspended`; recovery keeps trying until it completes |
 | `Uncertain`        | Status `Suspended` with `PLATFORM.SAGA.UNCERTAIN_OUTCOME`; it is retried with the same key. When `deadline_at` is reached, it compensates from that step | Status `Suspended`; recovery keeps trying until it completes |
 
-Compensations are idempotent and tolerate the case where the original operation was never applied (they respond success without doing anything). That is why a step with an uncertain outcome is compensated safely.
+Compensations are idempotent and tolerate the case where the original call was never applied (they respond success without doing anything). That is why a step with an uncertain outcome is compensated safely.
 
 A step has an uncertain outcome when the call exceeds `maxStepDurationMs` or ends by timeout or cancellation. If the suspension runs out (by default, more than 20 attempts or 24 hours), the saga moves to `RequiresIntervention`. The details are in [ADR 0008](adr/0008-orchestrated-sagas-persistent-log.md#uncertain-outcome).
 
@@ -1340,14 +1340,14 @@ Security alerts go out on every channel at once. Each notification stays in the 
 
 The `billing` service computes what each tenant must pay and tracks the status of each invoice. Collection is a separate process that connects through a port and moves those statuses.
 
-| Component     | What it does                                                                                                                                                                                                                                                                                                                    |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Plans         | Versioned catalog with price, billing period, included features (`Feature`) and limits (`Quota`)                                                                                                                                                                                                                                |
-| Subscriptions | Tenant, plan, current period and status (`Trialing`, `Active`, `PastDue`, `Suspended`, `Canceled`)                                                                                                                                                                                                                              |
-| Metering      | Services publish `BillingEvent.UsageRecorded` with metric, quantity and idempotency key; `billing` aggregates per tenant and period                                                                                                                                                                                             |
-| Entitlements  | `@Endpoint({ entitlement: Feature.Webhooks })` and quota checks with a cache in Valkey; when the limit is exceeded it responds `BILLING.QUOTA.EXCEEDED`                                                                                                                                                                         |
-| Invoices      | A job closes each period and generates the invoice (`Draft`, `Issued`, `Paid`, `Failed`, `Void`) with its fixed charge and usage lines                                                                                                                                                                                          |
-| Collection    | `PaymentProvider` port and internal operations `BillingOperation.MarkInvoicePaid` and `MarkInvoiceFailed`, so the external process reports results. Until a real provider lands, `staging` and `prod` use the `none` provider, which leaves invoices `Issued` ([ADR 0046](adr/0046-providers-and-telemetry-per-environment.md)) |
+| Component     | What it does                                                                                                                                                                                                                                                                                                          |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Plans         | Versioned catalog with price, billing period, included features (`Feature`) and limits (`Quota`)                                                                                                                                                                                                                      |
+| Subscriptions | Tenant, plan, current period and status (`Trialing`, `Active`, `PastDue`, `Suspended`, `Canceled`)                                                                                                                                                                                                                    |
+| Metering      | Services publish `BillingEvent.UsageRecorded` with metric, quantity and idempotency key; `billing` aggregates per tenant and period                                                                                                                                                                                   |
+| Entitlements  | `@Endpoint({ entitlement: Feature.Webhooks })` and quota checks with a cache in Valkey; when the limit is exceeded it responds `BILLING.QUOTA.EXCEEDED`                                                                                                                                                               |
+| Invoices      | A job closes each period and generates the invoice (`Draft`, `Issued`, `Paid`, `Failed`, `Void`) with its fixed charge and usage lines                                                                                                                                                                                |
+| Collection    | `PaymentProvider` port and internal calls `BillingCall.MarkInvoicePaid` and `MarkInvoiceFailed`, so the external process reports results. Until a real provider lands, `staging` and `prod` use the `none` provider, which leaves invoices `Issued` ([ADR 0046](adr/0046-providers-and-telemetry-per-environment.md)) |
 
 - Money as integers of the smallest unit with its currency.
 - Delinquency cycle: `Failed` takes the subscription to `PastDue`; after the grace period, to `Suspended`, which publishes an event and `identity` suspends the tenant.

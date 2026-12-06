@@ -1,9 +1,9 @@
 import { InternalApiError } from '../errors/internal-api-error.js';
 import { InternalApiErrorCode } from '../errors/internal-api-error-code.enum.js';
-import type { OperationSchemas } from './operation-schemas.js';
+import type { CallSchemas } from './call-schemas.js';
 
 /**
- * Checks that the schemas of an operation survive JSON transport.
+ * Checks that the schemas of a call survive JSON transport.
  * A schema with transforms, pipes or `z.date()` would validate differently on
  * each side of the wire.
  */
@@ -21,7 +21,7 @@ export class JsonSafetyChecker {
    * @param label Name used in the error.
    * @throws InternalApiError `NonJsonSafeSchema` if the input or output schema is not safe.
    */
-  assertSafe(contract: OperationSchemas, label = 'contract'): void {
+  assertSafe(contract: CallSchemas, label = 'contract'): void {
     const sides: Array<[string, unknown]> = [
       ['input', contract.input],
       ['output', contract.output],

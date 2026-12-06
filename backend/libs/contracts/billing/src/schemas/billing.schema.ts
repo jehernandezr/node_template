@@ -327,5 +327,5 @@ export const MarkInvoiceFailedInputSchema = z
 export const InvoiceStateResultSchema = z
   .object({ invoiceId: IdSchema, status: InvoiceStatusSchema })
   .describe(
-    'Invoice status after the operation.',
+    'Invoice status after the call.',
   ) satisfies z.ZodType<InvoiceStateResult>;

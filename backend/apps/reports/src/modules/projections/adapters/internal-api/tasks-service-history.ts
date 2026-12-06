@@ -1,13 +1,13 @@
 import { Injectable } from '@nestjs/common';
 import type { Page } from '@contracts/platform';
-import { ListTaskChangesOperation, type TaskChange } from '@contracts/tasks';
+import { ListTaskChangesCall, type TaskChange } from '@contracts/tasks';
 import { InternalClient } from '@platform/internal-api';
 import { IdGenerator } from '@platform/kernel';
 import { CallOutcomeKind } from '@platform/primitives';
 import { PeerUnavailableError } from '../../../../shared/errors/peer-unavailable.error.js';
 import { TaskHistory } from '../../domain/ports/task-history.js';
 
-/** Task history through the `tasks.tasks.list-changes.v1` operation. */
+/** Task history through the `tasks.tasks.list-changes.v1` call. */
 @Injectable()
 export class TasksServiceHistory extends TaskHistory {
   constructor(
@@ -24,12 +24,12 @@ export class TasksServiceHistory extends TaskHistory {
     limit: number,
   ): Promise<Page<TaskChange>> {
     const outcome = await this.client.call(
-      ListTaskChangesOperation,
+      ListTaskChangesCall,
       { tenantId, limit, ...(after === undefined ? {} : { after }) },
       { idempotencyKey: this.ids.next().toString() },
     );
     if (outcome.kind !== CallOutcomeKind.Success) {
-      throw new PeerUnavailableError(ListTaskChangesOperation.id, outcome.kind);
+      throw new PeerUnavailableError(ListTaskChangesCall.id, outcome.kind);
     }
     return outcome.value;
   }

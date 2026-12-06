@@ -1,9 +1,9 @@
 import { SagaDefinition } from '../../../definition/saga-definition.js';
 import type { SagaFlow } from '../../../definition/saga-flow.js';
-import { STEP_A } from './sample-operations.js';
+import { STEP_A } from './sample-calls.js';
 import type { SampleState } from './sample-state.js';
 
-/** Its state rule throws after a successful operation. */
+/** Its state rule throws after a successful call. */
 export class ThrowingSaga extends SagaDefinition<SampleState> {
   readonly type = 'throwing';
 

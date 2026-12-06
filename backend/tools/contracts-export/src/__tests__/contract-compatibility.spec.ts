@@ -32,14 +32,11 @@ function snapshot(
 }
 
 function tasks(events: string[]): ContractVersions {
-  return { service: 'tasks', events, commands: [], operations: [] };
+  return { service: 'tasks', events, commands: [], calls: [] };
 }
 
-function billing(
-  commands: string[],
-  operations: string[] = [],
-): ContractVersions {
-  return { service: 'billing', events: [], commands, operations };
+function billing(commands: string[], calls: string[] = []): ContractVersions {
+  return { service: 'billing', events: [], commands, calls };
 }
 
 function subscriber(filterTypes: string[]): TopologyQueue {
@@ -230,7 +227,7 @@ describe('ContractCompatibility', () => {
     ]);
   });
 
-  it('does not check operation versions, which the topology does not reference', () => {
+  it('does not check call versions, which the topology does not reference', () => {
     expect(
       compatibility.check(
         snapshot([billing([], ['billing.plan.get.v1'])]),

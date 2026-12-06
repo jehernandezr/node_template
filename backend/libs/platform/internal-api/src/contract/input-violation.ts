@@ -1,6 +1,6 @@
 import type { FieldError } from '@contracts/platform';
 import { CallOutcome, type BusinessErrorOutcome } from '@platform/primitives';
-import { OperationMetadata } from './operation-metadata.js';
+import { CallMetadata } from './call-metadata.js';
 
 /**
  * Input that breaks the contract: business error
@@ -16,17 +16,17 @@ export interface InputViolationOutcome extends BusinessErrorOutcome {
 export class InputViolation {
   /**
    * Builds the protocol violation outcome of an input that does not match the contract.
-   * @param operationId Operation id.
+   * @param callId Call id.
    * @param fieldErrors Field errors.
    * @returns The outcome.
    */
   static outcome(
-    operationId: string,
+    callId: string,
     fieldErrors: readonly FieldError[],
   ): InputViolationOutcome {
     return {
-      ...CallOutcome.businessError(OperationMetadata.INVALID_INPUT_CODE, {
-        message: `Invalid input for "${operationId}"`,
+      ...CallOutcome.businessError(CallMetadata.INVALID_INPUT_CODE, {
+        message: `Invalid input for "${callId}"`,
       }),
       details: { fieldErrors },
     };

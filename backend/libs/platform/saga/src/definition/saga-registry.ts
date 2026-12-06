@@ -1,7 +1,4 @@
-import type {
-  ContractRegistry,
-  OperationResolver,
-} from '@platform/internal-api';
+import type { ContractRegistry, CallResolver } from '@platform/internal-api';
 import { SagaError } from '../errors/saga-error.js';
 import { SagaErrorCode } from '../errors/saga-error-code.enum.js';
 import type { CompiledSaga } from './compiled-saga.js';
@@ -11,10 +8,10 @@ import { SagaValidator } from './saga-validator.js';
 
 /** What the registry compiles and validates with. */
 export interface SagaRegistryOptions {
-  readonly resolver: OperationResolver;
-  /** Budget of each step call, against which each operation is validated. */
+  readonly resolver: CallResolver;
+  /** Budget of each step call, against which each call is validated. */
   readonly maxStepDurationMs: number;
-  /** Operations that the steps call. Without it the compensations cannot be looked up. */
+  /** Calls that the steps call. Without it the compensations cannot be looked up. */
   readonly contracts?: ContractRegistry;
 }
 

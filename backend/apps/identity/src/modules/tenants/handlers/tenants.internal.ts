@@ -3,21 +3,21 @@ import { InternalHandler } from '@platform/internal-api/nest';
 import type { HandlerResult } from '@platform/internal-api';
 import { CallOutcome } from '@platform/primitives';
 import {
-  CreateTenantOperation,
-  DiscardTenantOperation,
-  SuspendTenantOperation,
-  ReactivateTenantOperation,
-  ActivateTenantOperation,
+  CreateTenantCall,
+  DiscardTenantCall,
+  SuspendTenantCall,
+  ReactivateTenantCall,
+  ActivateTenantCall,
   type CreateTenantInput,
   type SuspendTenantInput,
-  type TenantOperationResult,
+  type TenantCallResult,
   type TenantRefInput,
   type TenantSummary,
 } from '@contracts/identity';
 import { ChangeTenantStatusUseCase } from '../application/use-cases/change-tenant-status.use-case.js';
 import { ProvisionTenantUseCase } from '../application/use-cases/provision-tenant.use-case.js';
 
-/** Internal operations the tenant sagas call to create, discard, suspend, reactivate and activate tenants. */
+/** Internal calls the tenant sagas call to create, discard, suspend, reactivate and activate tenants. */
 @Injectable()
 export class TenantsInternalHandler {
   constructor(
@@ -26,11 +26,11 @@ export class TenantsInternalHandler {
   ) {}
 
   /**
-   * Internal operation that provisions a tenant.
+   * Internal call that provisions a tenant.
    * @param input Tenant data and owner.
    * @returns The new tenant.
    */
-  @InternalHandler(CreateTenantOperation)
+  @InternalHandler(CreateTenantCall)
   async createTenant(
     input: CreateTenantInput,
   ): Promise<HandlerResult<TenantSummary>> {
@@ -40,14 +40,14 @@ export class TenantsInternalHandler {
   }
 
   /**
-   * Internal operation that discards a tenant still provisioning, the compensation of creating it.
+   * Internal call that discards a tenant still provisioning, the compensation of creating it.
    * @param input Tenant to discard.
    * @returns The outcome.
    */
-  @InternalHandler(DiscardTenantOperation)
+  @InternalHandler(DiscardTenantCall)
   async discardTenant(
     input: TenantRefInput,
-  ): Promise<HandlerResult<TenantOperationResult>> {
+  ): Promise<HandlerResult<TenantCallResult>> {
     return {
       outcome: CallOutcome.success(await this.status.discard(input.tenantId)),
     };
@@ -59,24 +59,24 @@ export class TenantsInternalHandler {
    * @param input Tenant and reason.
    * @returns The outcome.
    */
-  @InternalHandler(SuspendTenantOperation)
+  @InternalHandler(SuspendTenantCall)
   async suspendTenant(
     input: SuspendTenantInput,
-  ): Promise<HandlerResult<TenantOperationResult>> {
+  ): Promise<HandlerResult<TenantCallResult>> {
     return {
       outcome: CallOutcome.success(await this.status.suspend(input.tenantId)),
     };
   }
 
   /**
-   * Internal operation that reactivates a suspended tenant.
+   * Internal call that reactivates a suspended tenant.
    * @param input Tenant to reactivate.
    * @returns The outcome.
    */
-  @InternalHandler(ReactivateTenantOperation)
+  @InternalHandler(ReactivateTenantCall)
   async reactivateTenant(
     input: TenantRefInput,
-  ): Promise<HandlerResult<TenantOperationResult>> {
+  ): Promise<HandlerResult<TenantCallResult>> {
     return {
       outcome: CallOutcome.success(
         await this.status.reactivate(input.tenantId),
@@ -85,14 +85,14 @@ export class TenantsInternalHandler {
   }
 
   /**
-   * Internal operation that activates a provisioned tenant.
+   * Internal call that activates a provisioned tenant.
    * @param input Tenant to activate.
    * @returns The outcome.
    */
-  @InternalHandler(ActivateTenantOperation)
+  @InternalHandler(ActivateTenantCall)
   async activateTenant(
     input: TenantRefInput,
-  ): Promise<HandlerResult<TenantOperationResult>> {
+  ): Promise<HandlerResult<TenantCallResult>> {
     return {
       outcome: CallOutcome.success(await this.status.activate(input.tenantId)),
     };

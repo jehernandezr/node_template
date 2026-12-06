@@ -1,9 +1,9 @@
-import { BillingOperation } from '@contracts/billing';
-import { IdentityOperation } from '@contracts/identity';
-import { NotificationsOperation } from '@contracts/notifications';
+import { BillingCall } from '@contracts/billing';
+import { IdentityCall } from '@contracts/identity';
+import { NotificationsCall } from '@contracts/notifications';
 import { PlatformErrorCode } from '@contracts/platform';
-import { ReportsOperation } from '@contracts/reports';
-import { TasksOperation } from '@contracts/tasks';
+import { ReportsCall } from '@contracts/reports';
+import { TasksCall } from '@contracts/tasks';
 import { CallOutcome } from '@platform/primitives';
 import { AmbientSagaScopes, SagaRecoveryJob, SagaStatus } from '@platform/saga';
 import {
@@ -25,25 +25,25 @@ const MOVE: MoveTenantState = {
 };
 
 const SYNCS = [
-  IdentityOperation.TenantMoveSync,
-  TasksOperation.TenantMoveSync,
-  NotificationsOperation.TenantMoveSync,
-  ReportsOperation.TenantMoveSync,
-  BillingOperation.TenantMoveSync,
+  IdentityCall.TenantMoveSync,
+  TasksCall.TenantMoveSync,
+  NotificationsCall.TenantMoveSync,
+  ReportsCall.TenantMoveSync,
+  BillingCall.TenantMoveSync,
 ];
 const FINALIZES = [
-  IdentityOperation.TenantMoveFinalize,
-  TasksOperation.TenantMoveFinalize,
-  NotificationsOperation.TenantMoveFinalize,
-  ReportsOperation.TenantMoveFinalize,
-  BillingOperation.TenantMoveFinalize,
+  IdentityCall.TenantMoveFinalize,
+  TasksCall.TenantMoveFinalize,
+  NotificationsCall.TenantMoveFinalize,
+  ReportsCall.TenantMoveFinalize,
+  BillingCall.TenantMoveFinalize,
 ];
 const SWITCHES = [
-  IdentityOperation.TenantMoveSwitch,
-  TasksOperation.TenantMoveSwitch,
-  NotificationsOperation.TenantMoveSwitch,
-  ReportsOperation.TenantMoveSwitch,
-  BillingOperation.TenantMoveSwitch,
+  IdentityCall.TenantMoveSwitch,
+  TasksCall.TenantMoveSwitch,
+  NotificationsCall.TenantMoveSwitch,
+  ReportsCall.TenantMoveSwitch,
+  BillingCall.TenantMoveSwitch,
 ];
 
 const kitOf = (
@@ -65,21 +65,21 @@ describe('MoveTenantSaga', () => {
     });
 
     expect(saga.status).toBe(SagaStatus.Completed);
-    expect(participants.operations()).toEqual([
+    expect(participants.callIds()).toEqual([
       ...SYNCS,
       ...FINALIZES,
       ...SWITCHES,
-      IdentityOperation.FinishTenantMove,
+      IdentityCall.FinishTenantMove,
     ]);
-    for (const operation of participants.operations()) {
-      expect(participants.inputOf(operation)).toEqual(MOVE);
+    for (const call of participants.callIds()) {
+      expect(participants.inputOf(call)).toEqual(MOVE);
     }
   });
 
   it('discards the copy of every service already touched when one cannot verify its data', async () => {
     const participants = new RecordingParticipants();
     participants.answer(
-      ReportsOperation.TenantMoveFinalize,
+      ReportsCall.TenantMoveFinalize,
       CallOutcome.businessError(PlatformErrorCode.ValidationInvalidInput),
     );
 
@@ -89,26 +89,24 @@ describe('MoveTenantSaga', () => {
 
     expect(saga.status).toBe(SagaStatus.Compensated);
     const aborts = participants
-      .operations()
-      .filter((operation) => operation.endsWith('.tenant-move.abort.v1'));
+      .callIds()
+      .filter((call) => call.endsWith('.tenant-move.abort.v1'));
     expect(new Set(aborts)).toEqual(
       new Set([
-        IdentityOperation.TenantMoveAbort,
-        TasksOperation.TenantMoveAbort,
-        NotificationsOperation.TenantMoveAbort,
-        ReportsOperation.TenantMoveAbort,
-        BillingOperation.TenantMoveAbort,
+        IdentityCall.TenantMoveAbort,
+        TasksCall.TenantMoveAbort,
+        NotificationsCall.TenantMoveAbort,
+        ReportsCall.TenantMoveAbort,
+        BillingCall.TenantMoveAbort,
       ]),
     );
-    expect(participants.operations()).not.toContain(
-      IdentityOperation.TenantMoveSwitch,
-    );
+    expect(participants.callIds()).not.toContain(IdentityCall.TenantMoveSwitch);
   });
 
   it('asks for intervention instead of moving the tenant back once a service points to the target', async () => {
     const participants = new RecordingParticipants();
     participants.answer(
-      TasksOperation.TenantMoveSwitch,
+      TasksCall.TenantMoveSwitch,
       CallOutcome.businessError(PlatformErrorCode.ValidationInvalidInput),
     );
 
@@ -119,12 +117,10 @@ describe('MoveTenantSaga', () => {
     expect(saga.status).toBe(SagaStatus.RequiresIntervention);
     expect(
       participants
-        .operations()
-        .some((operation) => operation.endsWith('.tenant-move.abort.v1')),
+        .callIds()
+        .some((call) => call.endsWith('.tenant-move.abort.v1')),
     ).toBe(false);
-    expect(participants.operations()).not.toContain(
-      IdentityOperation.FinishTenantMove,
-    );
+    expect(participants.callIds()).not.toContain(IdentityCall.FinishTenantMove);
   });
 
   it('resumes after a crash in the middle of a finalize and verifies that service once', async () => {
@@ -146,8 +142,8 @@ describe('MoveTenantSaga', () => {
     }).run();
 
     expect((await kit.store.get(SAGA_ID))?.status).toBe(SagaStatus.Completed);
-    expect(participants.effectsOf(TasksOperation.TenantMoveFinalize)).toBe(1);
-    expect(participants.effectsOf(BillingOperation.TenantMoveSwitch)).toBe(1);
+    expect(participants.effectsOf(TasksCall.TenantMoveFinalize)).toBe(1);
+    expect(participants.effectsOf(BillingCall.TenantMoveSwitch)).toBe(1);
   });
 
   it('keeps calling a finalize that answers that its round goes on past the suspension cap, without freezing the tenant for good', async () => {
@@ -155,7 +151,7 @@ describe('MoveTenantSaga', () => {
     const rounds = 25;
     for (let round = 0; round < rounds; round += 1) {
       participants.answer(
-        BillingOperation.TenantMoveFinalize,
+        BillingCall.TenantMoveFinalize,
         CallOutcome.transientFailure(TenantMoveErrorCode.RoundPending),
       );
     }

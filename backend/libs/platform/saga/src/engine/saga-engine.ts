@@ -44,7 +44,7 @@ export interface SagaEngineDeps {
 
 /**
  * Engine facade: starts and resumes sagas. Each attempt persists its
- * intent before calling the operation and its result together with the next
+ * intent before calling the call and its result together with the next
  * state; every write is guarded by the lease token and the version.
  * The work of each step belongs to `StepExecutor` and `CompensationRunner`.
  */

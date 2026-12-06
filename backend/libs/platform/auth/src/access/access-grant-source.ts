@@ -2,7 +2,7 @@ import type { AccessGrant } from './access-grant.js';
 
 /**
  * Source of truth for access: identity implements it in process with its
- * `access` facade, and the other services with the internal operation `GetUserAccess`.
+ * `access` facade, and the other services with the internal call `GetUserAccess`.
  */
 export abstract class AccessGrantSource {
   /**

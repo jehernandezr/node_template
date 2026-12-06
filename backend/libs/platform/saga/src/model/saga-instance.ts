@@ -461,7 +461,7 @@ export class SagaInstance {
     from: number,
   ): number | null {
     for (let index = from; index >= 0; index--) {
-      if (compiled.steps[index]?.compensationOperationId === null) {
+      if (compiled.steps[index]?.compensationCallId === null) {
         continue;
       }
       const entry = steps.find(index, StepDirection.Forward);

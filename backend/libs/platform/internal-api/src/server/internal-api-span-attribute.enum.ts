@@ -2,7 +2,7 @@
 export enum InternalApiSpanAttribute {
   /** RPC system (OpenTelemetry semantic conventions). */
   RpcSystem = 'rpc.system',
-  /** Operation id. */
+  /** Call id. */
   RpcMethod = 'rpc.method',
   /** Service that made the call, when its identity was authenticated. */
   CallerService = 'platform.call.caller',

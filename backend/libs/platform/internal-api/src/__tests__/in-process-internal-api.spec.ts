@@ -1,15 +1,15 @@
-import { defineOperation } from '@contracts/platform';
+import { defineCall } from '@contracts/platform';
 import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { CallOutcome } from '@platform/primitives';
 import { z } from 'zod';
 import type { HandlerResult } from '../server/handler-result.js';
-import { OperationHandler } from '../server/operation-handler.js';
+import { CallHandler } from '../server/call-handler.js';
 import {
   InProcessInternalApi,
   RecordingTransactionManager,
 } from './utils/index.js';
 
-const OpenAccount = defineOperation({
+const OpenAccount = defineCall({
   id: 'ledger.accounts.open.v1',
   idempotent: true,
   mutating: false,
@@ -18,7 +18,7 @@ const OpenAccount = defineOperation({
   output: z.object({ accountId: z.string() }),
 });
 
-class OpenAccountHandler extends OperationHandler<typeof OpenAccount> {
+class OpenAccountHandler extends CallHandler<typeof OpenAccount> {
   calls = 0;
 
   constructor(private readonly commit: boolean) {
@@ -41,7 +41,7 @@ function setup(options: { commit?: boolean } = {}) {
   const api = new InProcessInternalApi({
     clock: new FixedClock(new Date('2026-11-12T10:00:00.000Z')),
     ids: new SequentialIdGenerator(),
-    operations: [OpenAccount],
+    calls: [OpenAccount],
     transactions,
   });
   const handler = new OpenAccountHandler(options.commit ?? true);

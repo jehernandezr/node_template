@@ -1,12 +1,12 @@
 import {
   BillingErrorCode,
-  CheckQuotaOperation,
+  CheckQuotaCall,
   UsageMetric,
   type CheckQuotaInput,
   type QuotaCheck as BillingQuotaCheck,
 } from '@contracts/billing';
 import { PlatformErrorCode } from '@contracts/platform';
-import { OperationHandler, type HandlerResult } from '@platform/internal-api';
+import { CallHandler, type HandlerResult } from '@platform/internal-api';
 import { InProcessInternalApi } from '@platform/internal-api/test-utils';
 import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { CallOutcome } from '@platform/primitives';
@@ -20,7 +20,7 @@ const OTHER = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a04';
 const THIRD = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a05';
 
 /** Fake billing: a limit of 100 calls and the usage the test sets. */
-class QuotaLedger extends OperationHandler<typeof CheckQuotaOperation> {
+class QuotaLedger extends CallHandler<typeof CheckQuotaCall> {
   used = 0;
   answered = 0;
   suspended = false;
@@ -56,10 +56,10 @@ const setup = (maxEntries?: number) => {
   const api = new InProcessInternalApi({
     clock,
     ids,
-    operations: [CheckQuotaOperation],
+    calls: [CheckQuotaCall],
   });
   const billing = new QuotaLedger();
-  api.router.register(CheckQuotaOperation, billing);
+  api.router.register(CheckQuotaCall, billing);
   return {
     billing,
     clock,

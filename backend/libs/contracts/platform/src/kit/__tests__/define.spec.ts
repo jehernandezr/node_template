@@ -16,7 +16,7 @@ import {
   defineTopic,
   deliveredTypes,
 } from '../define-messaging.js';
-import { defineOperation } from '../define-operation.js';
+import { defineCall } from '../define-call.js';
 import { defineRoute, usesQuery } from '../define-route.js';
 import { defineServiceContract } from '../define-service-contract.js';
 import { defineErrorCatalog } from '../error-catalog.js';
@@ -215,7 +215,7 @@ describe('defineRoute', () => {
   });
 });
 
-describe('defineOperation', () => {
+describe('defineCall', () => {
   const base = {
     id: 'sample.items.create.v1',
     input: ItemRequest,
@@ -224,8 +224,8 @@ describe('defineOperation', () => {
     description: 'Creates an item.',
   };
 
-  it('accepts a compensated mutating operation with OperationOptions fields', () => {
-    const op = defineOperation({
+  it('accepts a compensated mutating call with CallOptions fields', () => {
+    const op = defineCall({
       ...base,
       compensatedBy: 'sample.items.delete.v1',
       errors: ['SAMPLE.ITEMS.LOCKED'],
@@ -244,52 +244,50 @@ describe('defineOperation', () => {
     expect(op).not.toHaveProperty('compensationReason');
   });
 
-  it('accepts Compensation.None with a reason and read-only operations', () => {
+  it('accepts Compensation.None with a reason and read-only calls', () => {
     expect(
-      defineOperation({
+      defineCall({
         ...base,
         compensatedBy: Compensation.None,
         compensationReason: 'Irreversible by design.',
       }).compensatedBy,
     ).toBe('none');
-    const read = defineOperation({ ...base, mutating: false });
+    const read = defineCall({ ...base, mutating: false });
     expect(read.mutating).toBe(false);
     expect(read).not.toHaveProperty('compensatedBy');
   });
 
   it('rejects missing compensations and bad metadata', () => {
-    expect(() => defineOperation({ ...base } as never)).toThrow(
-      /compensatedBy/,
-    );
+    expect(() => defineCall({ ...base } as never)).toThrow(/compensatedBy/);
     expect(() =>
-      defineOperation({
+      defineCall({
         ...base,
         compensatedBy: Compensation.None,
         compensationReason: ' ',
       }),
     ).toThrow(/compensationReason/);
-    expect(() => defineOperation({ ...base, compensatedBy: base.id })).toThrow(
+    expect(() => defineCall({ ...base, compensatedBy: base.id })).toThrow(
       /compensate itself/,
     );
     expect(() =>
-      defineOperation({
+      defineCall({
         ...base,
         mutating: false,
         compensatedBy: 'x.y',
       } as never),
     ).toThrow(/read-only/);
     expect(() =>
-      defineOperation({ ...base, mutating: false, timeoutMs: 0 }),
+      defineCall({ ...base, mutating: false, timeoutMs: 0 }),
     ).toThrow(/timeoutMs/);
-    expect(() =>
-      defineOperation({ ...base, mutating: false, id: 'Bad' }),
-    ).toThrow(ContractDefinitionError);
+    expect(() => defineCall({ ...base, mutating: false, id: 'Bad' })).toThrow(
+      ContractDefinitionError,
+    );
   });
 
   it.each(['sample.items.create', 'sample.v1', 'sample.items.create.v0'])(
     'requires a versioned id, not %s',
     (id) => {
-      expect(() => defineOperation({ ...base, mutating: false, id })).toThrow(
+      expect(() => defineCall({ ...base, mutating: false, id })).toThrow(
         /\.vN/,
       );
     },
@@ -297,7 +295,7 @@ describe('defineOperation', () => {
 
   it('takes the version from the id suffix', () => {
     expect(
-      defineOperation({ ...base, mutating: false, id: 'sample.items.get.v3' })
+      defineCall({ ...base, mutating: false, id: 'sample.items.get.v3' })
         .version,
     ).toBe(3);
   });
@@ -488,7 +486,7 @@ describe('defineServiceContract', () => {
 
   describe('compensations', () => {
     const op = (id: string, extra: object) =>
-      defineOperation({
+      defineCall({
         id,
         input: ItemRequest,
         output: EmptySchema,
@@ -503,7 +501,7 @@ describe('defineServiceContract', () => {
       defineServiceContract({
         service: 'sample',
         description: 'x',
-        operations: release
+        calls: release
           ? { reserve, release: op('sample.credits.release.v1', release) }
           : { reserve },
       });
@@ -594,8 +592,8 @@ describe('defineServiceContract', () => {
       defineServiceContract({
         service: 'sample',
         description: 'x',
-        operations: {
-          get: defineOperation({
+        calls: {
+          get: defineCall({
             id: 'other.items.get.v1',
             input: ItemRequest,
             output: EmptySchema,

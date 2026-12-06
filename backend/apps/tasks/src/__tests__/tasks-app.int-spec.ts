@@ -1,8 +1,8 @@
 import {
-  EraseTasksUserDataOperation,
+  EraseTasksUserDataCall,
   TasksErrorCode,
   TasksEvent,
-  TasksTenantDirectoryOperations,
+  TasksTenantDirectoryCalls,
 } from '@contracts/tasks';
 import { ContainerRuntime } from '@platform/kernel/test-utils';
 import { CallOutcomeKind } from '@platform/primitives';
@@ -166,12 +166,8 @@ new ContainerRuntime(process.env).describeIfAvailable(
         user: { userId: erased, homeTenantId: TasksTestApp.TENANT_A },
       };
 
-      const first = await app
-        .internal()
-        .invoke(EraseTasksUserDataOperation, input);
-      const again = await app
-        .internal()
-        .invoke(EraseTasksUserDataOperation, input);
+      const first = await app.internal().invoke(EraseTasksUserDataCall, input);
+      const again = await app.internal().invoke(EraseTasksUserDataCall, input);
 
       expect(first).toEqual({
         kind: CallOutcomeKind.Success,
@@ -195,7 +191,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
 
     it('places a tenant onboarded by identity in the shard of its group once and takes it out when the onboarding is undone', async () => {
       const rehearsal = new TenantDirectoryRehearsal(
-        TasksTenantDirectoryOperations,
+        TasksTenantDirectoryCalls,
         app.internal(),
         app.servers,
       );

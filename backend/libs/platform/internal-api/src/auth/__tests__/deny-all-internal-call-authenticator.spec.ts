@@ -10,7 +10,7 @@ describe('DenyAllInternalCallAuthenticator', () => {
     await expect(
       authenticator.authenticate({
         method: 'POST',
-        path: '/internal/operations/billing.invoices.create.v1',
+        path: '/internal/calls/billing.invoices.create.v1',
         body: {},
         headers: {},
       }),

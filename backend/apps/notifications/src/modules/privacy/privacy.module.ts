@@ -4,7 +4,7 @@ import { DispatchModule } from '../dispatch/dispatch.module.js';
 import { InboxModule } from '../inbox/inbox.module.js';
 import { PreferencesModule } from '../preferences/preferences.module.js';
 
-/** Operations over all of a user's data. */
+/** Calls over all of a user's data. */
 @Module({
   imports: [DispatchModule, InboxModule, PreferencesModule],
   providers: [PrivacyInternalHandler],

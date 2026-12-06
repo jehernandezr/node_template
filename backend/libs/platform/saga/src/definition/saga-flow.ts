@@ -1,5 +1,5 @@
-import type { OperationDefinition } from '@contracts/platform';
-import type { OperationResolver } from '@platform/internal-api';
+import type { CallDefinition } from '@contracts/platform';
+import type { CallResolver } from '@platform/internal-api';
 import { SagaError } from '../errors/saga-error.js';
 import { SagaErrorCode } from '../errors/saga-error-code.enum.js';
 import type { CompiledSaga } from './compiled-saga.js';
@@ -17,19 +17,19 @@ export class SagaFlow<TState> {
   private readonly drafts: StepDraft<TState>[] = [];
   private pivotIndex: number | null = null;
 
-  constructor(private readonly resolver: OperationResolver) {}
+  constructor(private readonly resolver: CallResolver) {}
 
   /**
-   * Adds a step that calls a contract's operation. Its compensation is
+   * Adds a step that calls a contract's call. Its compensation is
    * the contract's `compensatedBy`; `Compensation.None` and read-only
-   * operations have none. The input and output types come from their schemas.
-   * @param operation Operation contract.
+   * calls have none. The input and output types come from their schemas.
+   * @param call Call contract.
    * @returns The step config.
    */
-  step<D extends OperationDefinition>(
-    operation: D,
+  step<D extends CallDefinition>(
+    call: D,
   ): StepConfig<TState, StepInputOf<D>, StepOutputOf<D>> {
-    const draft: StepDraft<TState> = { operation };
+    const draft: StepDraft<TState> = { call };
     this.drafts.push(draft);
     return new StepConfig<TState, StepInputOf<D>, StepOutputOf<D>>(this, draft);
   }
@@ -51,7 +51,7 @@ export class SagaFlow<TState> {
   /**
    * Validates the flow and freezes it into a compiled saga:
    * - a step before the pivot that changes data declares a compensation;
-   * - a step after the pivot is never compensated and its operation is
+   * - a step after the pivot is never compensated and its call is
    *   idempotent (it is retried until it completes).
    * @internal Called by `SagaDefinition.build()`.
    * @param type Saga type.
@@ -67,27 +67,27 @@ export class SagaFlow<TState> {
     const pivotIndex = this.pivotIndex ?? this.drafts.length;
     const steps = this.drafts.map((draft, index): CompiledStep<TState> => {
       const afterPivot = index >= pivotIndex;
-      const operation = draft.operation;
-      const { metadata } = this.resolver.resolve(operation);
+      const call = draft.call;
+      const { metadata } = this.resolver.resolve(call);
       const compensatedBy = metadata.compensation();
       if (!afterPivot && metadata.mutating && compensatedBy === null) {
         throw new SagaError(
           SagaErrorCode.MissingCompensation,
-          `Step ${index} (${operation.id}) of saga "${type}" runs before the pivot and has no compensation`,
+          `Step ${index} (${call.id}) of saga "${type}" runs before the pivot and has no compensation`,
         );
       }
-      if (afterPivot && !operation.idempotent) {
+      if (afterPivot && !call.idempotent) {
         throw new SagaError(
           SagaErrorCode.InvalidDefinition,
-          `Step ${index} (${operation.id}) of saga "${type}" runs after the pivot and is not idempotent`,
+          `Step ${index} (${call.id}) of saga "${type}" runs after the pivot and is not idempotent`,
         );
       }
       return {
         index,
-        operationId: operation.id,
-        compensationOperationId: afterPivot ? null : compensatedBy,
+        callId: call.id,
+        compensationCallId: afterPivot ? null : compensatedBy,
         afterPivot,
-        definition: operation,
+        definition: call,
         progressReasons: new Set(draft.progressReasons ?? []),
         input: draft.input ?? (() => undefined),
         onSuccess: draft.onSuccess ?? (() => undefined),

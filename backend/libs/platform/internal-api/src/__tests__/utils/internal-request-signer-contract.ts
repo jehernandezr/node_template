@@ -12,7 +12,7 @@ export interface SignerContractSubject {
 /**
  * Pins what any `InternalRequestSigner` must satisfy, whether HMAC or SigV4:
  * lowercase headers, a stable signature for a request, dependence on the
- * body, the identity, the operation and the instant, and no mutation
+ * body, the identity, the call and the instant, and no mutation
  * of the request.
  */
 export function runInternalRequestSignerContract(
@@ -24,7 +24,7 @@ export function runInternalRequestSignerContract(
     ): SignableRequest {
       return {
         method: 'POST',
-        path: '/internal/operations/billing.invoices.create.v1',
+        path: '/internal/calls/billing.invoices.create.v1',
         baseUrl: 'https://billing.internal.example.test',
         body: { input: { amount: 1 } },
         headers: {
@@ -99,7 +99,7 @@ export function runInternalRequestSignerContract(
       const otherMethod = await signer.sign(baseRequest({ method: 'PUT' }));
       const otherPath = await signer.sign(
         baseRequest({
-          path: '/internal/operations/billing.invoices.cancel.v1',
+          path: '/internal/calls/billing.invoices.cancel.v1',
         }),
       );
 

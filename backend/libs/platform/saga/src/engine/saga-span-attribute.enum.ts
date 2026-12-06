@@ -4,5 +4,5 @@ export enum SagaSpanAttribute {
   SagaId = 'platform.saga.id',
   StepIndex = 'platform.saga.step',
   Direction = 'platform.saga.direction',
-  Operation = 'platform.saga.operation',
+  Call = 'platform.saga.call',
 }

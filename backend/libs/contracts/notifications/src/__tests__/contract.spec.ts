@@ -10,17 +10,17 @@ import { notificationsContract } from '../contract.js';
 import {
   NotificationsErrorCode,
   NotificationsEvent,
-  NotificationsOperation,
+  NotificationsCall,
   NotificationsRoute,
 } from '../enums/identifiers.enum.js';
 import { notificationsErrorCatalog } from '../errors/notifications-error-catalog.js';
 
 const routes = Object.values(notificationsContract.routes);
-const operations = Object.values(notificationsContract.operations);
+const calls = Object.values(notificationsContract.calls);
 const events = Object.values(notificationsContract.events);
 const commands = Object.values(notificationsContract.commands);
 
-/** Schemas that a route, operation or message may use: those of this contract and those of platform. */
+/** Schemas that a route, call or message may use: those of this contract and those of platform. */
 const registered = new Set<z.ZodType>([
   ...Object.values(notificationsContract.schemas),
   ...Object.values(platformContract.schemas),
@@ -39,9 +39,9 @@ describe('notificationsContract', () => {
     );
   });
 
-  it('declares every NotificationsOperation value exactly once', () => {
-    expect(operations.map((op) => op.id).sort()).toEqual(
-      Object.values(NotificationsOperation).sort(),
+  it('declares every NotificationsCall value exactly once', () => {
+    expect(calls.map((op) => op.id).sort()).toEqual(
+      Object.values(NotificationsCall).sort(),
     );
   });
 
@@ -59,7 +59,7 @@ describe('notificationsContract', () => {
     },
   );
 
-  it.each(operations.map((op) => [op.id, op] as const))(
+  it.each(calls.map((op) => [op.id, op] as const))(
     'registers the input and the output of %s',
     (_id, op) => {
       expect(registered.has(op.input)).toBe(true);
@@ -73,7 +73,7 @@ describe('notificationsContract', () => {
     expect(registered.has(message.payload)).toBe(true);
   });
 
-  it.each([...routes, ...operations].map((item) => [item.id, item] as const))(
+  it.each([...routes, ...calls].map((item) => [item.id, item] as const))(
     'declares only known error codes in %s',
     (_id, item) => {
       for (const code of item.errors) {
@@ -82,14 +82,15 @@ describe('notificationsContract', () => {
     },
   );
 
-  it.each(
-    operations.filter((op) => op.mutating).map((op) => [op.id, op] as const),
-  )('declares the compensation of %s', (_id, op) => {
-    expect(op.compensatedBy).toBeDefined();
-    if (op.compensatedBy === Compensation.None) {
-      expect(op.compensationReason?.trim().length).toBeGreaterThan(0);
-    }
-  });
+  it.each(calls.filter((op) => op.mutating).map((op) => [op.id, op] as const))(
+    'declares the compensation of %s',
+    (_id, op) => {
+      expect(op.compensatedBy).toBeDefined();
+      if (op.compensatedBy === Compensation.None) {
+        expect(op.compensationReason?.trim().length).toBeGreaterThan(0);
+      }
+    },
+  );
 
   it.each(
     Object.entries(notificationsContract.schemas).map(

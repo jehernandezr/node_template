@@ -1,4 +1,4 @@
-import type { OperationDefinition } from '@contracts/platform';
+import type { CallDefinition } from '@contracts/platform';
 import type { ForwardEntry } from './forward-entry.js';
 import type { SagaFlow } from './saga-flow.js';
 import type { StepDraft } from './step-draft.js';
@@ -60,14 +60,14 @@ export class StepConfig<TState, TIn, TOut> {
   }
 
   /**
-   * Adds the next step, which calls a contract's operation.
-   * @param operation Operation contract.
+   * Adds the next step, which calls a contract's call.
+   * @param call Call contract.
    * @returns The next step config.
    */
-  step<D extends OperationDefinition>(
-    operation: D,
+  step<D extends CallDefinition>(
+    call: D,
   ): StepConfig<TState, StepInputOf<D>, StepOutputOf<D>> {
-    return this.flow.step(operation);
+    return this.flow.step(call);
   }
 
   /**

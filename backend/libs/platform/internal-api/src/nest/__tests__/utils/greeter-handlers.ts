@@ -3,7 +3,7 @@ import { CallOutcome } from '@platform/primitives';
 import { InternalHandler } from '../../internal-handler.decorator.js';
 import type { HandlerResult } from '../../../server/handler-result.js';
 import type { CallMeta } from '../../../transport/call-meta.js';
-import { E2eOperations } from './e2e-operations.js';
+import { E2eCalls } from './e2e-calls.js';
 
 /** Server handlers of the end-to-end flow, with public counters to verify it. */
 @Injectable()
@@ -12,7 +12,7 @@ export class GreeterHandlers {
   flakyCalls = 0;
   lastContext: CallMeta | undefined;
 
-  @InternalHandler(E2eOperations.Greet)
+  @InternalHandler(E2eCalls.Greet)
   greet(
     input: { name: string },
     context: CallMeta,
@@ -24,7 +24,7 @@ export class GreeterHandlers {
     });
   }
 
-  @InternalHandler(E2eOperations.Flaky)
+  @InternalHandler(E2eCalls.Flaky)
   flaky(): Promise<HandlerResult<{ attempts: number }>> {
     this.flakyCalls += 1;
     if (this.flakyCalls === 1) {

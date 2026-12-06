@@ -30,7 +30,7 @@ describe('CompensationRunner', () => {
     const result = await kit.sagas.start(LookupSaga, {}, { sagaId: 's1' });
 
     expect(result.status).toBe(SagaStatus.Compensated);
-    expect(participant.operations()).toEqual([
+    expect(participant.callIds()).toEqual([
       'a.create.v1',
       'a.lookup.v1',
       'c.create.v1',
@@ -79,9 +79,7 @@ describe('CompensationRunner', () => {
     const result = await kit.engineFor('node-b').resume('s1');
 
     expect(result.status).toBe(SagaStatus.Compensated);
-    const removes = participant.calls.filter(
-      (c) => c.operationId === 'b.remove.v1',
-    );
+    const removes = participant.calls.filter((c) => c.callId === 'b.remove.v1');
     expect(removes).toHaveLength(2);
     expect(removes[1]?.input).toEqual(removes[0]?.input);
     expect(saga.counts.compensations).toBe(1);

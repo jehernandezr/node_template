@@ -5,17 +5,17 @@ import type {
 } from '@platform/internal-api';
 import type { CallOutcome } from '@platform/primitives';
 import type { InvokeOptions } from './invoke-options.js';
-import { OperationInvoker } from './operation-invoker.js';
+import { CallInvoker } from './call-invoker.js';
 
 /**
- * `OperationInvoker` backed by the `InternalClient` of `@platform/internal-api`.
+ * `CallInvoker` backed by the `InternalClient` of `@platform/internal-api`.
  * Each step call carries the saved context (tenant, actor, traceparent),
  * the step `Deadline` and its abort signal, so the client validates the input
  * against the contract, retries within the budget and the server derives its
  * idempotency lease from the same deadline. Exposes the client catalog, which
  * the saga registry uses to validate sagas at startup.
  */
-export class InternalClientInvoker extends OperationInvoker {
+export class InternalClientInvoker extends CallInvoker {
   constructor(
     private readonly client: Pick<InternalClient, 'callById'> &
       Partial<Pick<InternalClient, 'contracts'>>,
@@ -28,7 +28,7 @@ export class InternalClientInvoker extends OperationInvoker {
   }
 
   override invoke(
-    operationId: string,
+    callId: string,
     input: unknown,
     idempotencyKey: string,
     options: InvokeOptions = {},
@@ -44,6 +44,6 @@ export class InternalClientInvoker extends OperationInvoker {
       ...(deadline !== undefined && { deadline }),
       ...(signal !== undefined && { signal }),
     };
-    return this.client.callById(operationId, input, call);
+    return this.client.callById(callId, input, call);
   }
 }

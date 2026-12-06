@@ -176,7 +176,7 @@ enum PlatformErrorCode {
     messageKey: 'error_platform_http_malformed_body',
   ),
 
-  /// The tenant plan does not include the feature the operation requires.
+  /// The tenant plan does not include the feature the call requires.
   accessFeatureNotIncluded(
     'PLATFORM.ACCESS.FEATURE_NOT_INCLUDED',
     httpStatus: 403,
@@ -280,7 +280,7 @@ enum PlatformErrorCode {
     messageKey: 'error_platform_criteria_invalid_limit',
   ),
 
-  /// A service the operation depends on is not available right now.
+  /// A service the call depends on is not available right now.
   resilienceCircuitOpen(
     'PLATFORM.RESILIENCE.CIRCUIT_OPEN',
     httpStatus: 503,
@@ -288,7 +288,7 @@ enum PlatformErrorCode {
     messageKey: 'error_platform_resilience_circuit_open',
   ),
 
-  /// The operation took longer than allowed.
+  /// The call took longer than allowed.
   resilienceTimeout(
     'PLATFORM.RESILIENCE.TIMEOUT',
     httpStatus: 504,
@@ -296,7 +296,7 @@ enum PlatformErrorCode {
     messageKey: 'error_platform_resilience_timeout',
   ),
 
-  /// There are too many operations in progress. Try again in a few moments.
+  /// There are too many calls in progress. Try again in a few moments.
   resilienceBulkheadFull(
     'PLATFORM.RESILIENCE.BULKHEAD_FULL',
     httpStatus: 503,

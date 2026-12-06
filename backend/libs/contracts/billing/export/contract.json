@@ -92,7 +92,7 @@
         { "name": "GetInvoice", "value": "billing.invoice.get" }
       ]
     },
-    "BillingOperation": {
+    "BillingCall": {
       "values": [
         { "name": "OpenAccount", "value": "billing.accounts.open.v1" },
         { "name": "CloseAccount", "value": "billing.accounts.close.v1" },
@@ -827,7 +827,7 @@
         "status": { "$ref": "#/schemas/InvoiceStatus" }
       },
       "required": ["invoiceId", "status"],
-      "description": "Invoice status after the operation."
+      "description": "Invoice status after the call."
     },
     "InvoiceChange": {
       "type": "object",
@@ -1059,7 +1059,7 @@
       "description": "Gets an invoice with its lines."
     }
   ],
-  "operations": [
+  "calls": [
     {
       "name": "openAccount",
       "id": "billing.accounts.open.v1",
@@ -1401,7 +1401,7 @@
         "retryable": false,
         "audience": "public",
         "messageKey": "error_billing_invoice_invalid_state",
-        "description": "The invoice is not in a state that allows the requested operation."
+        "description": "The invoice is not in a state that allows the requested call."
       },
       {
         "name": "InvoiceAmountMismatch",

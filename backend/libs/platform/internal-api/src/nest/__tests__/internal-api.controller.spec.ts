@@ -12,7 +12,7 @@ import { InternalApiController } from '../internal-api.controller.js';
 import { StubInternalRouter } from './utils/stub-internal-router.js';
 
 const SECRET = 'test-secret-of-the-controller';
-const OPERATION_ID = 'billing.invoices.create.v1';
+const CALL_ID = 'billing.invoices.create.v1';
 const DEADLINE = '1767225600000';
 
 /** Headers of a complete call, as the transport sends them. */
@@ -39,7 +39,7 @@ describe('InternalApiController', () => {
     async function signedHeaders(body: unknown, headers = baseHeaders()) {
       const signature = await signer.sign({
         method: 'POST',
-        path: InternalApiRoute.pathOf(OPERATION_ID),
+        path: InternalApiRoute.pathOf(CALL_ID),
         body,
         headers,
       });
@@ -60,11 +60,11 @@ describe('InternalApiController', () => {
     });
 
     await expect(
-      controller.handle(OPERATION_ID, body, headers, {}),
+      controller.handle(CALL_ID, body, headers, {}),
     ).resolves.toEqual({ outcome: CallOutcome.success({ id: 'i-1' }) });
     expect(router.calls).toEqual([
       {
-        operationId: OPERATION_ID,
+        callId: CALL_ID,
         input: { amount: 3 },
         meta: {
           idempotencyKey: 'key-1',
@@ -84,7 +84,7 @@ describe('InternalApiController', () => {
     const headers = await signedHeaders(body);
 
     await expect(
-      controller.handle(OPERATION_ID, body, headers, {}),
+      controller.handle(CALL_ID, body, headers, {}),
     ).rejects.toBeInstanceOf(UnauthorizedException);
     expect(router.calls).toHaveLength(0);
   });
@@ -115,7 +115,7 @@ describe('InternalApiController', () => {
           entries.admit(request);
         }
         return controller.handle(
-          OPERATION_ID,
+          CALL_ID,
           { input: {} },
           { ...request.headers },
           request,
@@ -158,12 +158,7 @@ describe('InternalApiController', () => {
     delete headers[InternalHeader.IdempotencyKey];
 
     await expect(
-      controller.handle(
-        OPERATION_ID,
-        body,
-        await signedHeaders(body, headers),
-        {},
-      ),
+      controller.handle(CALL_ID, body, await signedHeaders(body, headers), {}),
     ).rejects.toBeInstanceOf(BadRequestException);
     expect(router.calls).toHaveLength(0);
   });
@@ -173,7 +168,7 @@ describe('InternalApiController', () => {
     const body = 'text';
 
     await expect(
-      controller.handle(OPERATION_ID, body, await signedHeaders(body), {}),
+      controller.handle(CALL_ID, body, await signedHeaders(body), {}),
     ).rejects.toBeInstanceOf(BadRequestException);
   });
 
@@ -182,7 +177,7 @@ describe('InternalApiController', () => {
     const body = [1];
 
     await expect(
-      controller.handle(OPERATION_ID, body, await signedHeaders(body), {}),
+      controller.handle(CALL_ID, body, await signedHeaders(body), {}),
     ).rejects.toBeInstanceOf(BadRequestException);
   });
 
@@ -197,7 +192,7 @@ describe('InternalApiController', () => {
     );
 
     await expect(
-      controller.handle(OPERATION_ID, body, await signedHeaders(body), {}),
+      controller.handle(CALL_ID, body, await signedHeaders(body), {}),
     ).resolves.toEqual({
       outcome: CallOutcome.transientFailure('busy', { retryAfterMs: 50 }),
     });
@@ -211,7 +206,7 @@ describe('InternalApiController', () => {
     );
 
     await expect(
-      controller.handle(OPERATION_ID, body, await signedHeaders(body), {}),
+      controller.handle(CALL_ID, body, await signedHeaders(body), {}),
     ).resolves.toEqual({ outcome: CallOutcome.uncertain('timeout') });
   });
 });

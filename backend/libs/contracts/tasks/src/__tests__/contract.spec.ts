@@ -11,17 +11,17 @@ import { tasksContract } from '../contract.js';
 import {
   TasksErrorCode,
   TasksEvent,
-  TasksOperation,
+  TasksCall,
   TasksRoute,
 } from '../enums/identifiers.enum.js';
 import { tasksErrorCatalog } from '../errors/tasks-error-catalog.js';
 
 const routes = Object.values(tasksContract.routes);
-const operations = Object.values(tasksContract.operations);
+const calls = Object.values(tasksContract.calls);
 const events = Object.values(tasksContract.events);
 const commands = Object.values(tasksContract.commands);
 
-/** Schemas that a route, operation or message may use: those of this contract and those of platform. */
+/** Schemas that a route, call or message may use: those of this contract and those of platform. */
 const registered = new Set<z.ZodType>([
   ...Object.values(tasksContract.schemas),
   ...Object.values(platformContract.schemas),
@@ -41,9 +41,9 @@ describe('tasksContract', () => {
     );
   });
 
-  it('declares every TasksOperation value exactly once', () => {
-    expect(operations.map((op) => op.id).sort()).toEqual(
-      Object.values(TasksOperation).sort(),
+  it('declares every TasksCall value exactly once', () => {
+    expect(calls.map((op) => op.id).sort()).toEqual(
+      Object.values(TasksCall).sort(),
     );
   });
 
@@ -61,7 +61,7 @@ describe('tasksContract', () => {
     },
   );
 
-  it.each(operations.map((op) => [op.id, op] as const))(
+  it.each(calls.map((op) => [op.id, op] as const))(
     'registers the input and the output of %s',
     (_id, op) => {
       expect(registered.has(op.input)).toBe(true);
@@ -75,7 +75,7 @@ describe('tasksContract', () => {
     expect(registered.has(message.payload)).toBe(true);
   });
 
-  it.each([...routes, ...operations].map((item) => [item.id, item] as const))(
+  it.each([...routes, ...calls].map((item) => [item.id, item] as const))(
     'declares only known error codes in %s',
     (_id, item) => {
       for (const code of item.errors) {
@@ -84,14 +84,15 @@ describe('tasksContract', () => {
     },
   );
 
-  it.each(
-    operations.filter((op) => op.mutating).map((op) => [op.id, op] as const),
-  )('declares the compensation of %s', (_id, op) => {
-    expect(op.compensatedBy).toBeDefined();
-    if (op.compensatedBy === Compensation.None) {
-      expect(op.compensationReason?.trim().length).toBeGreaterThan(0);
-    }
-  });
+  it.each(calls.filter((op) => op.mutating).map((op) => [op.id, op] as const))(
+    'declares the compensation of %s',
+    (_id, op) => {
+      expect(op.compensatedBy).toBeDefined();
+      if (op.compensatedBy === Compensation.None) {
+        expect(op.compensationReason?.trim().length).toBeGreaterThan(0);
+      }
+    },
+  );
 
   it.each(
     Object.entries(tasksContract.schemas).map(

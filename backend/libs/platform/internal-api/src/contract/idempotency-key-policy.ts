@@ -4,7 +4,7 @@ import { CanonicalJson, ClaimRules } from '@platform/primitives';
 /** Segments that scope an idempotency key on the server. */
 export interface IdempotencyKeySegments {
   readonly tenantId?: string;
-  readonly operationId: string;
+  readonly callId: string;
   readonly idempotencyKey: string;
 }
 
@@ -17,16 +17,16 @@ export class IdempotencyKeyPolicy {
   static readonly MAX_TENANT_ID_LENGTH = TenantId.MAX_LENGTH;
 
   /**
-   * Returns the store key: the canonical JSON array `[tenantId, operationId, key]`
+   * Returns the store key: the canonical JSON array `[tenantId, callId, key]`
    * (a missing tenant is `null`). JSON escapes each segment, so
    * no value collides with another partition, unlike text joined with `|`.
-   * @param segments Tenant, operation and key.
+   * @param segments Tenant, call and key.
    * @returns The store key.
    */
   static storeKey(segments: IdempotencyKeySegments): string {
     return CanonicalJson.stringify([
       segments.tenantId ?? null,
-      segments.operationId,
+      segments.callId,
       segments.idempotencyKey,
     ]);
   }

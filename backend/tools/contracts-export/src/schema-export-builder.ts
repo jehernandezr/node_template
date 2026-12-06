@@ -65,7 +65,7 @@ export class SchemaExportBuilder {
         constants: this.constantsOf(contract),
         schemas: this.schemasOf(contract, registry),
         routes: this.routesOf(contract, context),
-        operations: this.operationsOf(contract, context),
+        calls: this.callsOf(contract, context),
         events: this.messagesOf(contract.events, 'event', context),
         commands: this.messagesOf(contract.commands, 'command', context),
         errors: this.errorsOf(contract),
@@ -176,12 +176,12 @@ export class SchemaExportBuilder {
     return access;
   }
 
-  private operationsOf(
+  private callsOf(
     contract: ServiceContract,
     context: ServiceExportContext,
   ): Json[] {
-    return Object.entries(contract.operations).map(([name, op]) => {
-      const where = `operation ${name}`;
+    return Object.entries(contract.calls).map(([name, op]) => {
+      const where = `call ${name}`;
       this.checkErrors(context, op.errors, where);
       const entry: JsonObject = {
         name,

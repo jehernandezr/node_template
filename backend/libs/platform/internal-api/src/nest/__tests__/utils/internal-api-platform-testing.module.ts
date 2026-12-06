@@ -15,13 +15,13 @@ import {
 } from '@platform/observability';
 import { FailureClassifier } from '@platform/primitives';
 import { ResilienceModule } from '@platform/resilience/nest';
-import { InMemoryProcessedOperationStore } from '../../../__tests__/utils/in-memory-processed-operation-store.js';
+import { InMemoryProcessedCallStore } from '../../../__tests__/utils/in-memory-processed-call-store.js';
 
 /**
  * What `InternalApiModule` expects from the service, without real configuration or
  * telemetry: clock, ids, traces, the request context, the failure classifier and `ResilienceRegistry`. It is imported in
  * module tests together with `InternalApiModule.forRoot`, with
- * `InMemoryProcessedOperationStore` as `processedStore`.
+ * `InMemoryProcessedCallStore` as `processedStore`.
  */
 @Global()
 @Module({
@@ -51,9 +51,9 @@ import { InMemoryProcessedOperationStore } from '../../../__tests__/utils/in-mem
     },
     { provide: FailureClassifier, useFactory: () => new FailureClassifier() },
     {
-      provide: InMemoryProcessedOperationStore,
+      provide: InMemoryProcessedCallStore,
       useFactory: (clock: Clock, ids: IdGenerator) =>
-        new InMemoryProcessedOperationStore(clock, ids),
+        new InMemoryProcessedCallStore(clock, ids),
       inject: [Clock, IdGenerator],
     },
   ],
@@ -65,7 +65,7 @@ import { InMemoryProcessedOperationStore } from '../../../__tests__/utils/in-mem
     TraceContextRestorer,
     RequestContextStore,
     FailureClassifier,
-    InMemoryProcessedOperationStore,
+    InMemoryProcessedCallStore,
   ],
 })
 export class InternalApiPlatformTestingModule {}

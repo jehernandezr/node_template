@@ -45,13 +45,13 @@ export interface RevokedSessions {
   revoked: number;
 }
 
-/** Input of the internal operation that revokes a user's sessions. */
+/** Input of the internal call that revokes a user's sessions. */
 export interface RevokeUserSessionsInput {
   userId: string;
   reason: RevocationReason;
 }
 
-/** Input of the internal operation that reads a user's access. */
+/** Input of the internal call that reads a user's access. */
 export interface GetUserAccessInput {
   userId: string;
   tenantId: string;

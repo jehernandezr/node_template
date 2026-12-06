@@ -2,9 +2,9 @@
 export enum SagaDefinitionIssueCode {
   /** Two definitions declare the same `type`. */
   TypeMismatch = 'type-mismatch',
-  /** The step's operation is not in the contract registry. */
-  UnregisteredOperation = 'unregistered-operation',
-  /** The compensation operation is not in the contract registry. */
+  /** The step's call is not in the contract registry. */
+  UnregisteredCall = 'unregistered-call',
+  /** The compensation call is not in the contract registry. */
   UnregisteredCompensation = 'unregistered-compensation',
   /** The step's compensation differs from the contract's `compensatedBy`. */
   CompensationMismatch = 'compensation-mismatch',

@@ -51,7 +51,7 @@ export interface TemplateParameterValue {
   value: string;
 }
 
-/** Input of the operation that sends a transactional email. */
+/** Input of the call that sends a transactional email. */
 export interface SendEmailInput {
   messageId: string;
   template: EmailTemplate;
@@ -65,7 +65,7 @@ export interface SendEmailResult {
   messageId: string;
 }
 
-/** Input of the operation that notifies a user through their channels. */
+/** Input of the call that notifies a user through their channels. */
 export interface NotifyUserInput {
   notificationId: string;
   user: UserRef;
@@ -80,7 +80,7 @@ export interface NotifyUserResult {
   channels: NotificationChannel[];
 }
 
-/** Input of the operation that deletes a user's notification data. */
+/** Input of the call that deletes a user's notification data. */
 export interface EraseNotificationsUserInput {
   user: UserRef;
 }

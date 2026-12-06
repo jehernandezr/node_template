@@ -1,4 +1,4 @@
-import { Compensation, type OperationDefinition } from '@contracts/platform';
+import { Compensation, type CallDefinition } from '@contracts/platform';
 import { InternalApiError } from '../errors/internal-api-error.js';
 import { InternalApiErrorCode } from '../errors/internal-api-error-code.enum.js';
 import type {
@@ -6,19 +6,19 @@ import type {
   ContractRegistryOptions,
 } from './contract-registry-options.js';
 import type { JsonSafetyChecker } from './json-safety-checker.js';
-import type { OperationResolver } from './operation-resolver.js';
+import type { CallResolver } from './call-resolver.js';
 import type { RegisteredContract } from './registered-contract.js';
 import type { RegistryIssue } from './registry-issue.js';
 import { RegistryIssueCode } from './registry-issue-code.enum.js';
 
-/** Catalog of the operations a service publishes. */
+/** Catalog of the calls a service publishes. */
 export class ContractRegistry {
   private static readonly DEFAULT_MAX_CALL_BUDGET_MS = 25_000;
 
   private readonly entries: RegisteredContract[] = [];
   private readonly byId = new Map<string, RegisteredContract>();
   private readonly maxCallBudgetMs: number;
-  private readonly resolver: OperationResolver;
+  private readonly resolver: CallResolver;
   private readonly jsonSafety: JsonSafetyChecker;
 
   /**
@@ -36,13 +36,13 @@ export class ContractRegistry {
   }
 
   /**
-   * Registers operations from their `defineOperation` descriptor.
+   * Registers calls from their `defineCall` descriptor.
    * Duplicates are accepted here and reported by `validate()`.
-   * @param definitions Operation descriptors.
-   * @throws InternalApiError `InvalidOperation` for any other value and
+   * @param definitions Call descriptors.
+   * @throws InternalApiError `InvalidCall` for any other value and
    *   `NonJsonSafeSchema` for schemas that do not survive JSON transport.
    */
-  register(...definitions: OperationDefinition[]): void {
+  register(...definitions: CallDefinition[]): void {
     for (const definition of definitions) {
       const descriptor = this.resolver.resolve(definition);
       this.jsonSafety.assertSafe(descriptor, descriptor.id);
@@ -74,8 +74,8 @@ export class ContractRegistry {
         reportedDuplicates.add(id);
         issues.push({
           code: RegistryIssueCode.DuplicateId,
-          operationId: id,
-          message: `Operation id "${id}" is registered more than once`,
+          callId: id,
+          message: `Call id "${id}" is registered more than once`,
         });
       }
       seen.add(id);
@@ -88,8 +88,8 @@ export class ContractRegistry {
         if (mutating) {
           issues.push({
             code: RegistryIssueCode.MissingCompensation,
-            operationId: id,
-            message: `Mutating operation "${id}" must declare compensatedBy`,
+            callId: id,
+            message: `Mutating call "${id}" must declare compensatedBy`,
           });
         }
       } else if (
@@ -98,8 +98,8 @@ export class ContractRegistry {
       ) {
         issues.push({
           code: RegistryIssueCode.UnknownCompensation,
-          operationId: id,
-          message: `Operation "${id}" is compensated by "${compensatedBy}", which is not registered`,
+          callId: id,
+          message: `Call "${id}" is compensated by "${compensatedBy}", which is not registered`,
         });
       }
 
@@ -107,8 +107,8 @@ export class ContractRegistry {
       if (budget > this.maxCallBudgetMs) {
         issues.push({
           code: RegistryIssueCode.CallBudgetExceeded,
-          operationId: id,
-          message: `Operation "${id}" can take ${budget} ms (attempts and backoffs), above the ${this.maxCallBudgetMs} ms budget`,
+          callId: id,
+          message: `Call "${id}" can take ${budget} ms (attempts and backoffs), above the ${this.maxCallBudgetMs} ms budget`,
         });
       }
     }
@@ -133,7 +133,7 @@ export class ContractRegistry {
 
   /**
    * Returns the first contract registered with that `id`.
-   * @param id Operation id.
+   * @param id Call id.
    * @returns The contract, or `undefined`.
    */
   get(id: string): RegisteredContract | undefined {
@@ -141,10 +141,10 @@ export class ContractRegistry {
   }
 
   /**
-   * Returns one entry per operation id.
-   * @returns The operations.
+   * Returns one entry per call id.
+   * @returns The calls.
    */
-  operations(): RegisteredContract[] {
+  calls(): RegisteredContract[] {
     return [...this.byId.values()];
   }
 
@@ -155,7 +155,7 @@ export class ContractRegistry {
     const has = (code: RegistryIssueCode): boolean =>
       issues.some((issue) => issue.code === code);
     if (has(RegistryIssueCode.DuplicateId)) {
-      return InternalApiErrorCode.DuplicateOperation;
+      return InternalApiErrorCode.DuplicateCall;
     }
     if (
       has(RegistryIssueCode.MissingCompensation) ||

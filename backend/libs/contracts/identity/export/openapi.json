@@ -9,7 +9,7 @@
   "paths": {
     "/v1/auth/sign-in": {
       "post": {
-        "operationId": "identity.auth.sign-in",
+        "callId": "identity.auth.sign-in",
         "description": "Signs in with email and password. Responds with tokens or an MFA challenge.",
         "parameters": [],
         "responses": {
@@ -48,7 +48,7 @@
     },
     "/v1/auth/mfa/challenges": {
       "post": {
-        "operationId": "identity.auth.mfa-challenge",
+        "callId": "identity.auth.mfa-challenge",
         "description": "Creates an MFA challenge for the pending login and sends the code through the chosen method.",
         "parameters": [],
         "responses": {
@@ -89,7 +89,7 @@
     },
     "/v1/auth/mfa/verify": {
       "post": {
-        "operationId": "identity.auth.mfa-verify",
+        "callId": "identity.auth.mfa-verify",
         "description": "Verifies an MFA challenge, creates the session and registers the new device.",
         "parameters": [],
         "responses": {
@@ -131,7 +131,7 @@
     },
     "/v1/auth/refresh": {
       "post": {
-        "operationId": "identity.auth.refresh",
+        "callId": "identity.auth.refresh",
         "description": "Rotates the session token (body on mobile, httpOnly cookie on web) and issues a new access token.",
         "parameters": [],
         "responses": {
@@ -175,7 +175,7 @@
     },
     "/v1/auth/sign-out": {
       "post": {
-        "operationId": "identity.auth.sign-out",
+        "callId": "identity.auth.sign-out",
         "description": "Closes the session of the session token, revokes its tokens and clears the cookie on web.",
         "parameters": [],
         "responses": {
@@ -204,7 +204,7 @@
     },
     "/v1/me/step-up": {
       "post": {
-        "operationId": "identity.step-up.start",
+        "callId": "identity.step-up.start",
         "description": "Opens the step-up of the current session and returns the methods it offers.",
         "parameters": [],
         "responses": {
@@ -252,7 +252,7 @@
     },
     "/v1/me/step-up/challenges": {
       "post": {
-        "operationId": "identity.step-up.challenge",
+        "callId": "identity.step-up.challenge",
         "description": "Creates the step-up challenge and sends the code through the chosen method.",
         "parameters": [],
         "responses": {
@@ -301,7 +301,7 @@
     },
     "/v1/me/step-up/verify": {
       "post": {
-        "operationId": "identity.step-up.verify",
+        "callId": "identity.step-up.verify",
         "description": "Verifies the step-up, updates the last MFA of the session and issues a new access token.",
         "parameters": [],
         "responses": {
@@ -351,7 +351,7 @@
     },
     "/v1/me/access": {
       "get": {
-        "operationId": "identity.me.access",
+        "callId": "identity.me.access",
         "description": "Returns user, tenant, permissions, roles, plan, flags and last MFA of the current session.",
         "parameters": [],
         "responses": {
@@ -388,7 +388,7 @@
     },
     "/v1/me/sessions": {
       "get": {
-        "operationId": "identity.sessions.list",
+        "callId": "identity.sessions.list",
         "description": "Lists the active sessions of the user, current one first.",
         "parameters": [
           {
@@ -438,7 +438,7 @@
     },
     "/v1/me/sessions/{sessionId}": {
       "delete": {
-        "operationId": "identity.sessions.revoke",
+        "callId": "identity.sessions.revoke",
         "description": "Closes a session of the user and revokes its tokens.",
         "parameters": [
           {
@@ -476,7 +476,7 @@
     },
     "/v1/me/sessions/revoke-others": {
       "post": {
-        "operationId": "identity.sessions.revoke-others",
+        "callId": "identity.sessions.revoke-others",
         "description": "Closes all sessions of the user except the current one.",
         "parameters": [],
         "responses": {
@@ -523,7 +523,7 @@
     },
     "/v1/me/devices": {
       "get": {
-        "operationId": "identity.devices.list",
+        "callId": "identity.devices.list",
         "description": "Lists the user devices with active trust.",
         "parameters": [
           {
@@ -573,7 +573,7 @@
     },
     "/v1/auth/sign-up": {
       "post": {
-        "operationId": "identity.auth.sign-up",
+        "callId": "identity.auth.sign-up",
         "description": "Registers a user and sends the verification email. Responds accepted without revealing whether the email already exists.",
         "parameters": [],
         "responses": {
@@ -608,7 +608,7 @@
     },
     "/v1/auth/email-verifications": {
       "post": {
-        "operationId": "identity.auth.email-verification-resend",
+        "callId": "identity.auth.email-verification-resend",
         "description": "Sends a new verification email. Responds accepted even if the email does not exist.",
         "parameters": [],
         "responses": {
@@ -639,7 +639,7 @@
     },
     "/v1/auth/email-verifications/confirm": {
       "post": {
-        "operationId": "identity.auth.email-verification-confirm",
+        "callId": "identity.auth.email-verification-confirm",
         "description": "Marks the user email as verified with the received token.",
         "parameters": [],
         "responses": {
@@ -673,7 +673,7 @@
     },
     "/v1/me/password": {
       "post": {
-        "operationId": "identity.me.password-change",
+        "callId": "identity.me.password-change",
         "description": "Changes the password and closes the other sessions of the user.",
         "parameters": [],
         "responses": {
@@ -716,7 +716,7 @@
     },
     "/v1/auth/password-resets": {
       "post": {
-        "operationId": "identity.auth.password-reset-request",
+        "callId": "identity.auth.password-reset-request",
         "description": "Sends the password reset email. Responds accepted even if the email does not exist.",
         "parameters": [],
         "responses": {
@@ -745,7 +745,7 @@
     },
     "/v1/auth/password-resets/confirm": {
       "post": {
-        "operationId": "identity.auth.password-reset-confirm",
+        "callId": "identity.auth.password-reset-confirm",
         "description": "Resets the password with the emailed token and closes the user sessions.",
         "parameters": [],
         "responses": {
@@ -781,7 +781,7 @@
     },
     "/v1/me": {
       "get": {
-        "operationId": "identity.me.profile",
+        "callId": "identity.me.profile",
         "description": "Returns the profile of the authenticated user.",
         "parameters": [],
         "responses": {
@@ -816,7 +816,7 @@
         "x-permissions": []
       },
       "patch": {
-        "operationId": "identity.me.profile-update",
+        "callId": "identity.me.profile-update",
         "description": "Changes the profile name or language and returns the new profile.",
         "parameters": [],
         "responses": {
@@ -861,7 +861,7 @@
     },
     "/v1/me/email-changes": {
       "post": {
-        "operationId": "identity.me.email-change",
+        "callId": "identity.me.email-change",
         "description": "Sends a token to the new address to confirm the email change.",
         "parameters": [],
         "responses": {
@@ -900,7 +900,7 @@
     },
     "/v1/me/email-changes/confirm": {
       "post": {
-        "operationId": "identity.me.email-change-confirm",
+        "callId": "identity.me.email-change-confirm",
         "description": "Applies the email change with the token sent to the new address.",
         "parameters": [],
         "responses": {
@@ -941,7 +941,7 @@
     },
     "/v1/auth/jwks": {
       "get": {
-        "operationId": "identity.auth.jwks",
+        "callId": "identity.auth.jwks",
         "description": "Returns the active public keys in JWKS format to verify access tokens.",
         "parameters": [],
         "responses": {
@@ -969,7 +969,7 @@
     },
     "/v1/me/devices/{deviceId}": {
       "delete": {
-        "operationId": "identity.devices.remove",
+        "callId": "identity.devices.remove",
         "description": "Removes a device from the account and closes its sessions.",
         "parameters": [
           {
@@ -1007,7 +1007,7 @@
     },
     "/v1/me/devices/{deviceId}/untrust": {
       "post": {
-        "operationId": "identity.devices.untrust",
+        "callId": "identity.devices.untrust",
         "description": "Removes the trust of a device without deleting its record.",
         "parameters": [
           {
@@ -1053,7 +1053,7 @@
     },
     "/v1/me/devices/current/push-token": {
       "put": {
-        "operationId": "identity.devices.push-token",
+        "callId": "identity.devices.push-token",
         "description": "Saves or replaces the push token of the current device.",
         "parameters": [],
         "responses": {
@@ -1091,7 +1091,7 @@
     },
     "/v1/auth/device-approvals/pull": {
       "post": {
-        "operationId": "identity.device-approvals.pull",
+        "callId": "identity.device-approvals.pull",
         "description": "Returns the pending approvals of the device that signs the request.",
         "parameters": [],
         "responses": {
@@ -1132,7 +1132,7 @@
     },
     "/v1/auth/device-approvals/{challengeId}/deny": {
       "post": {
-        "operationId": "identity.device-approvals.deny",
+        "callId": "identity.device-approvals.deny",
         "description": "Rejects a pending approval from the device that signs the request.",
         "parameters": [
           {
@@ -1174,7 +1174,7 @@
     },
     "/v1/me/mfa/totp": {
       "post": {
-        "operationId": "identity.mfa.totp-start",
+        "callId": "identity.mfa.totp-start",
         "description": "Creates the TOTP secret and its URI. The factor becomes active once confirmed.",
         "parameters": [],
         "responses": {
@@ -1221,7 +1221,7 @@
         "x-permissions": []
       },
       "delete": {
-        "operationId": "identity.mfa.totp-remove",
+        "callId": "identity.mfa.totp-remove",
         "description": "Removes the TOTP from the account and sends a security alert.",
         "parameters": [],
         "responses": {
@@ -1253,7 +1253,7 @@
     },
     "/v1/me/mfa/totp/confirm": {
       "post": {
-        "operationId": "identity.mfa.totp-confirm",
+        "callId": "identity.mfa.totp-confirm",
         "description": "Confirms the TOTP with the first code and returns the recovery codes.",
         "parameters": [],
         "responses": {
@@ -1301,7 +1301,7 @@
     },
     "/v1/me/mfa/recovery-codes": {
       "post": {
-        "operationId": "identity.mfa.recovery-codes",
+        "callId": "identity.mfa.recovery-codes",
         "description": "Replaces the recovery codes and returns the new ones only once.",
         "parameters": [],
         "responses": {
@@ -1350,7 +1350,7 @@
     },
     "/v1/auth/mfa/recoveries": {
       "post": {
-        "operationId": "identity.auth.mfa-recovery-start",
+        "callId": "identity.auth.mfa-recovery-start",
         "description": "Starts MFA recovery and sends the token by email. It is confirmed after the indicated wait.",
         "parameters": [],
         "responses": {
@@ -1392,7 +1392,7 @@
     },
     "/v1/auth/mfa/recoveries/confirm": {
       "post": {
-        "operationId": "identity.auth.mfa-recovery-confirm",
+        "callId": "identity.auth.mfa-recovery-confirm",
         "description": "Confirms MFA recovery, disables the previous factors and creates the session.",
         "parameters": [],
         "responses": {
@@ -1435,7 +1435,7 @@
     },
     "/v1/auth/passkeys/options": {
       "post": {
-        "operationId": "identity.auth.passkey-options",
+        "callId": "identity.auth.passkey-options",
         "description": "Creates the challenge for a passkey sign-in.",
         "parameters": [],
         "responses": {
@@ -1473,7 +1473,7 @@
     },
     "/v1/auth/passkeys/verify": {
       "post": {
-        "operationId": "identity.auth.passkey-verify",
+        "callId": "identity.auth.passkey-verify",
         "description": "Verifies the passkey response and returns tokens or an MFA challenge.",
         "parameters": [],
         "responses": {
@@ -1515,7 +1515,7 @@
     },
     "/v1/auth/mfa/passkey/options": {
       "post": {
-        "operationId": "identity.auth.mfa-passkey-options",
+        "callId": "identity.auth.mfa-passkey-options",
         "description": "Creates the passkey challenge for the second factor of a pending login.",
         "parameters": [],
         "responses": {
@@ -1556,7 +1556,7 @@
     },
     "/v1/auth/mfa/passkey/verify": {
       "post": {
-        "operationId": "identity.auth.mfa-passkey-verify",
+        "callId": "identity.auth.mfa-passkey-verify",
         "description": "Verifies the passkey as second factor and creates the session.",
         "parameters": [],
         "responses": {
@@ -1599,7 +1599,7 @@
     },
     "/v1/me/step-up/passkey/options": {
       "post": {
-        "operationId": "identity.step-up.passkey-options",
+        "callId": "identity.step-up.passkey-options",
         "description": "Creates the passkey challenge for the step-up of an open session.",
         "parameters": [],
         "responses": {
@@ -1647,7 +1647,7 @@
     },
     "/v1/me/step-up/passkey/verify": {
       "post": {
-        "operationId": "identity.step-up.passkey-verify",
+        "callId": "identity.step-up.passkey-verify",
         "description": "Verifies the step-up passkey and returns an access token with the new MFA.",
         "parameters": [],
         "responses": {
@@ -1697,7 +1697,7 @@
     },
     "/v1/me/passkeys": {
       "get": {
-        "operationId": "identity.passkeys.list",
+        "callId": "identity.passkeys.list",
         "description": "Lists the registered passkeys of the user.",
         "parameters": [
           {
@@ -1745,7 +1745,7 @@
         "x-permissions": []
       },
       "post": {
-        "operationId": "identity.passkeys.register",
+        "callId": "identity.passkeys.register",
         "description": "Registers a new passkey with the authenticator response.",
         "parameters": [],
         "responses": {
@@ -1794,7 +1794,7 @@
     },
     "/v1/me/passkeys/registration-options": {
       "post": {
-        "operationId": "identity.passkeys.registration-options",
+        "callId": "identity.passkeys.registration-options",
         "description": "Creates the challenge to register a new passkey.",
         "parameters": [],
         "responses": {
@@ -1842,7 +1842,7 @@
     },
     "/v1/me/passkeys/{passkeyId}": {
       "delete": {
-        "operationId": "identity.passkeys.remove",
+        "callId": "identity.passkeys.remove",
         "description": "Removes a passkey from the account.",
         "parameters": [
           {
@@ -1881,7 +1881,7 @@
     },
     "/v1/me/tenant-switch": {
       "post": {
-        "operationId": "identity.sessions.switch-tenant",
+        "callId": "identity.sessions.switch-tenant",
         "description": "Switches the tenant of the open session and returns tokens for the chosen tenant.",
         "parameters": [],
         "responses": {
@@ -1927,7 +1927,7 @@
     },
     "/v1/tenants": {
       "post": {
-        "operationId": "identity.tenants.create",
+        "callId": "identity.tenants.create",
         "description": "Starts provisioning a tenant and makes the authenticated user its owner.",
         "parameters": [],
         "responses": {
@@ -1973,7 +1973,7 @@
     },
     "/v1/tenant": {
       "get": {
-        "operationId": "identity.tenant.get",
+        "callId": "identity.tenant.get",
         "description": "Returns the tenant of the current session.",
         "parameters": [],
         "responses": {
@@ -2008,7 +2008,7 @@
         "x-permissions": []
       },
       "patch": {
-        "operationId": "identity.tenant.update",
+        "callId": "identity.tenant.update",
         "description": "Changes the name of the current session tenant.",
         "parameters": [],
         "responses": {
@@ -2054,7 +2054,7 @@
     },
     "/v1/me/tenants": {
       "get": {
-        "operationId": "identity.me.tenants",
+        "callId": "identity.me.tenants",
         "description": "Lists the tenants the user belongs to.",
         "parameters": [
           {
@@ -2104,7 +2104,7 @@
     },
     "/v1/tenant/members": {
       "get": {
-        "operationId": "identity.members.list",
+        "callId": "identity.members.list",
         "description": "Lists the members of the tenant with their groups, a page at a time.",
         "parameters": [
           {
@@ -2155,7 +2155,7 @@
     },
     "/v1/tenant/members/{userId}": {
       "delete": {
-        "operationId": "identity.members.remove",
+        "callId": "identity.members.remove",
         "description": "Removes a member from the tenant and revokes their sessions in it.",
         "parameters": [
           {
@@ -2196,7 +2196,7 @@
     },
     "/v1/tenant/members/{userId}/groups": {
       "put": {
-        "operationId": "identity.members.set-groups",
+        "callId": "identity.members.set-groups",
         "description": "Replaces the groups of a member of the tenant.",
         "parameters": [
           {
@@ -2246,7 +2246,7 @@
     },
     "/v1/tenant/groups": {
       "get": {
-        "operationId": "identity.groups.list",
+        "callId": "identity.groups.list",
         "description": "Lists the groups of the tenant.",
         "parameters": [
           {
@@ -2295,7 +2295,7 @@
         "x-permissions": ["identity:members:read"]
       },
       "post": {
-        "operationId": "identity.groups.create",
+        "callId": "identity.groups.create",
         "description": "Creates a group in the tenant.",
         "parameters": [],
         "responses": {
@@ -2342,7 +2342,7 @@
     },
     "/v1/tenant/groups/{groupId}": {
       "patch": {
-        "operationId": "identity.groups.update",
+        "callId": "identity.groups.update",
         "description": "Renames a group of the tenant.",
         "parameters": [
           {
@@ -2395,7 +2395,7 @@
         "x-permissions": ["identity:groups:manage"]
       },
       "delete": {
-        "operationId": "identity.groups.delete",
+        "callId": "identity.groups.delete",
         "description": "Deletes a group of the tenant and takes its members out of it.",
         "parameters": [
           {
@@ -2434,7 +2434,7 @@
     },
     "/v1/tenant/groups/{groupId}/roles": {
       "put": {
-        "operationId": "identity.groups.set-roles",
+        "callId": "identity.groups.set-roles",
         "description": "Replaces the roles of a group of the tenant.",
         "parameters": [
           {
@@ -2482,7 +2482,7 @@
     },
     "/v1/tenant/roles": {
       "get": {
-        "operationId": "identity.roles.list",
+        "callId": "identity.roles.list",
         "description": "Lists the roles of the tenant with their permissions.",
         "parameters": [
           {
@@ -2531,7 +2531,7 @@
         "x-permissions": ["identity:members:read"]
       },
       "post": {
-        "operationId": "identity.roles.create",
+        "callId": "identity.roles.create",
         "description": "Creates a custom role with its permissions.",
         "parameters": [],
         "responses": {
@@ -2579,7 +2579,7 @@
     },
     "/v1/tenant/roles/{roleId}": {
       "patch": {
-        "operationId": "identity.roles.update",
+        "callId": "identity.roles.update",
         "description": "Renames a role of the tenant or changes its permissions.",
         "parameters": [
           {
@@ -2634,7 +2634,7 @@
         "x-permissions": ["identity:roles:manage"]
       },
       "delete": {
-        "operationId": "identity.roles.delete",
+        "callId": "identity.roles.delete",
         "description": "Deletes a custom role of the tenant. System roles are not deleted.",
         "parameters": [
           {
@@ -2674,7 +2674,7 @@
     },
     "/v1/tenant/invitations": {
       "post": {
-        "operationId": "identity.invitations.create",
+        "callId": "identity.invitations.create",
         "description": "Invites an email to join the tenant in the given groups.",
         "parameters": [],
         "responses": {
@@ -2719,7 +2719,7 @@
         "x-permissions": ["identity:invitations:manage"]
       },
       "get": {
-        "operationId": "identity.invitations.list",
+        "callId": "identity.invitations.list",
         "description": "Lists the invitations of the tenant with their status.",
         "parameters": [
           {
@@ -2770,7 +2770,7 @@
     },
     "/v1/tenant/invitations/{invitationId}": {
       "delete": {
-        "operationId": "identity.invitations.revoke",
+        "callId": "identity.invitations.revoke",
         "description": "Revokes a pending invitation.",
         "parameters": [
           {
@@ -2810,7 +2810,7 @@
     },
     "/v1/invitations/accept": {
       "post": {
-        "operationId": "identity.invitations.accept",
+        "callId": "identity.invitations.accept",
         "description": "Accepts an invitation. The email of the session must be the invited one and verified, its inviter must still be able to grant its groups, and the plan of the tenant must have a seat.",
         "parameters": [],
         "responses": {
@@ -2854,7 +2854,7 @@
     },
     "/v1/tenant/service-accounts": {
       "get": {
-        "operationId": "identity.service-accounts.list",
+        "callId": "identity.service-accounts.list",
         "description": "Lists the service accounts of the tenant.",
         "parameters": [
           {
@@ -2903,7 +2903,7 @@
         "x-permissions": ["identity:service-accounts:manage"]
       },
       "post": {
-        "operationId": "identity.service-accounts.create",
+        "callId": "identity.service-accounts.create",
         "description": "Creates a service account with the given permissions.",
         "parameters": [],
         "responses": {
@@ -2955,7 +2955,7 @@
     },
     "/v1/tenant/service-accounts/{serviceAccountId}": {
       "patch": {
-        "operationId": "identity.service-accounts.update",
+        "callId": "identity.service-accounts.update",
         "description": "Changes the name or the permissions of a service account.",
         "parameters": [
           {
@@ -3013,7 +3013,7 @@
         "x-permissions": ["identity:service-accounts:manage"]
       },
       "delete": {
-        "operationId": "identity.service-accounts.delete",
+        "callId": "identity.service-accounts.delete",
         "description": "Deletes a service account and revokes its API keys.",
         "parameters": [
           {
@@ -3052,7 +3052,7 @@
     },
     "/v1/tenant/service-accounts/{serviceAccountId}/api-keys": {
       "get": {
-        "operationId": "identity.api-keys.list",
+        "callId": "identity.api-keys.list",
         "description": "Lists the API keys of a service account without their secrets.",
         "parameters": [
           {
@@ -3108,7 +3108,7 @@
         "x-permissions": ["identity:api-keys:manage"]
       },
       "post": {
-        "operationId": "identity.api-keys.create",
+        "callId": "identity.api-keys.create",
         "description": "Creates an API key whose account permissions the caller holds. The secret appears only in this response.",
         "parameters": [
           {
@@ -3165,7 +3165,7 @@
     },
     "/v1/tenant/api-keys/{apiKeyId}/rotate": {
       "post": {
-        "operationId": "identity.api-keys.rotate",
+        "callId": "identity.api-keys.rotate",
         "description": "Rotates an active API key whose account permissions the caller holds: the new one appears once and the previous one stays valid for the grace period.",
         "parameters": [
           {
@@ -3221,7 +3221,7 @@
     },
     "/v1/tenant/api-keys/{apiKeyId}": {
       "delete": {
-        "operationId": "identity.api-keys.revoke",
+        "callId": "identity.api-keys.revoke",
         "description": "Revokes an API key at once.",
         "parameters": [
           {
@@ -3260,7 +3260,7 @@
     },
     "/v1/me/deletion": {
       "post": {
-        "operationId": "identity.me.deletion",
+        "callId": "identity.me.deletion",
         "description": "Starts the deletion of the account of the authenticated user, unless they are the last owner of a tenant with other members. The saga is read with its id.",
         "parameters": [],
         "responses": {
@@ -3311,7 +3311,7 @@
     },
     "/v1/sagas/{sagaId}": {
       "get": {
-        "operationId": "identity.sagas.get",
+        "callId": "identity.sagas.get",
         "description": "Returns the status of an own saga or one of the tenant.",
         "parameters": [
           {
@@ -4192,7 +4192,7 @@
         "additionalProperties": false,
         "description": "Reactivates a suspended user."
       },
-      "UserOperationResult": {
+      "UserCallResult": {
         "type": "object",
         "properties": {
           "userId": {
@@ -4711,7 +4711,7 @@
         "additionalProperties": false,
         "description": "Tenant the open session switches to."
       },
-      "TenantOperationResult": {
+      "TenantCallResult": {
         "type": "object",
         "properties": {
           "tenantId": {
@@ -4720,7 +4720,7 @@
           "status": { "$ref": "#/components/schemas/TenantLifecycle" }
         },
         "required": ["tenantId", "status"],
-        "description": "Result of an operation on the lifecycle of a tenant."
+        "description": "Result of a call on the lifecycle of a tenant."
       },
       "CreateTenantInput": {
         "type": "object",

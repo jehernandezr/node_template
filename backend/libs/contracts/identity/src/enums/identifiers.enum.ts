@@ -126,8 +126,8 @@ export enum IdentityRoute {
   GetSaga = 'identity.sagas.get',
 }
 
-/** Ids of the internal operations of identity. */
-export enum IdentityOperation {
+/** Ids of the internal calls of identity. */
+export enum IdentityCall {
   RevokeUserSessions = 'identity.sessions.revoke-for-user.v1',
   GetUserAccess = 'identity.users.get-access.v1',
   SuspendUser = 'identity.users.suspend.v1',

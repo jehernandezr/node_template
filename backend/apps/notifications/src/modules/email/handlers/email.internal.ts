@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import {
-  SendEmailOperation,
+  SendEmailCall,
   type SendEmailInput,
   type SendEmailResult,
 } from '@contracts/notifications';
@@ -16,11 +16,11 @@ export class EmailInternalHandler {
   constructor(private readonly email: EmailFacade) {}
 
   /**
-   * Internal operation that sends a transactional email once per `messageId`.
+   * Internal call that sends a transactional email once per `messageId`.
    * @param input Template, recipient and parameters.
    * @returns The provider id, or the business error.
    */
-  @InternalHandler(SendEmailOperation)
+  @InternalHandler(SendEmailCall)
   async send(input: SendEmailInput): Promise<HandlerResult<SendEmailResult>> {
     await this.email.send({
       messageId: input.messageId,

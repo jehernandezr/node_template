@@ -3,7 +3,7 @@ import { Permission } from '@contracts/identity';
 import type { HttpTestClient } from '@platform/http/test-utils';
 import {
   IdentityStub,
-  InternalOperationsClient,
+  InternalCallsClient,
   ServiceTestApp,
   ServiceTestServers,
   type StubMember,
@@ -66,7 +66,7 @@ export class TasksTestApp {
   }
 
   /** A client of the tasks internal API. */
-  internal(): InternalOperationsClient {
+  internal(): InternalCallsClient {
     return this.app.internal();
   }
 

@@ -1,5 +1,5 @@
 import { SagaDefinition, type SagaFlow } from '@platform/saga';
-import { SmokeOperations } from './smoke-operations.js';
+import { SmokeCalls } from './smoke-calls.js';
 
 /** State of the welcome saga. `failVerify` asks for the second step to fail, to test compensation. */
 export interface SmokeWelcomeState {
@@ -13,10 +13,10 @@ export class SmokeWelcomeSaga extends SagaDefinition<SmokeWelcomeState> {
 
   protected override define(flow: SagaFlow<SmokeWelcomeState>): void {
     flow
-      .step(SmokeOperations.Reserve)
+      .step(SmokeCalls.Reserve)
       .input((state) => ({ orderId: state.orderId }))
       .compensationInput((state) => ({ orderId: state.orderId }))
-      .step(SmokeOperations.Verify)
+      .step(SmokeCalls.Verify)
       .input((state) => ({ orderId: state.orderId, fail: state.failVerify }));
   }
 }

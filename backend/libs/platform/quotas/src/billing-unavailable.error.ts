@@ -8,8 +8,8 @@ import { FailureKind, PlatformError } from '@platform/kernel';
 export class BillingUnavailableError extends PlatformError {
   readonly code = PlatformErrorCode.ResilienceCircuitOpen;
 
-  constructor(operationId: string, outcome: string) {
-    super(`${operationId} answered ${outcome}`, {
+  constructor(callId: string, outcome: string) {
+    super(`${callId} answered ${outcome}`, {
       retryable: true,
       failureKind: FailureKind.Transient,
     });

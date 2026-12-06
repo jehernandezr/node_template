@@ -1,7 +1,7 @@
 import {
-  ActivateTenantOperation,
-  AuthenticateApiKeyOperation,
-  CreateTenantOperation,
+  ActivateTenantCall,
+  AuthenticateApiKeyCall,
+  CreateTenantCall,
   IdentityErrorCode,
   Permission,
   TenantKind,
@@ -36,7 +36,7 @@ runtime.describeIfAvailable(
       const olga = new IdentityJourney(app, 'olga.keys@example.com');
       await olga.register();
       const session = await olga.signInWithEmailCode();
-      await app.internal().invoke(CreateTenantOperation, {
+      await app.internal().invoke(CreateTenantCall, {
         tenantId,
         slug: 'keys',
         name: 'Keys',
@@ -44,7 +44,7 @@ runtime.describeIfAvailable(
         kind: TenantKind.Organization,
         ownerUserId: IdentityJourney.userIdFrom(session.accessToken),
       });
-      await app.internal().invoke(ActivateTenantOperation, { tenantId });
+      await app.internal().invoke(ActivateTenantCall, { tenantId });
       const switched = await olga
         .bearer(session.accessToken)
         .post('/v1/me/tenant-switch', { body: { tenantId } });
@@ -61,7 +61,7 @@ runtime.describeIfAvailable(
       const journey = new IdentityJourney(app, user.email);
       const session = await journey.signInWithEmailCode();
       const organization = TestIds.next();
-      await app.internal().invoke(CreateTenantOperation, {
+      await app.internal().invoke(CreateTenantCall, {
         tenantId: organization,
         slug: `keys-${organization.slice(-12)}`,
         name: 'Keys',
@@ -71,7 +71,7 @@ runtime.describeIfAvailable(
       });
       await app
         .internal()
-        .invoke(ActivateTenantOperation, { tenantId: organization });
+        .invoke(ActivateTenantCall, { tenantId: organization });
       const switched = await journey
         .bearer(session.accessToken)
         .post('/v1/me/tenant-switch', { body: { tenantId: organization } });
@@ -136,7 +136,7 @@ runtime.describeIfAvailable(
           return {
             authenticated: await app
               .internal()
-              .invoke(AuthenticateApiKeyOperation, { apiKey: secret }),
+              .invoke(AuthenticateApiKeyCall, { apiKey: secret }),
             rows: await probe.shardsWith(
               `SELECT 1 FROM api_keys WHERE id = '${id}'`,
             ),
@@ -166,13 +166,13 @@ runtime.describeIfAvailable(
 
       const first = await app
         .internal()
-        .invoke(AuthenticateApiKeyOperation, { apiKey: secret });
+        .invoke(AuthenticateApiKeyCall, { apiKey: secret });
       const shared = await copyOf(secret);
       const revoked = await owner.delete(`/v1/tenant/api-keys/${id}`);
       const afterRevoke = await copyOf(secret);
       const rejected = await app
         .internal()
-        .invoke(AuthenticateApiKeyOperation, { apiKey: secret });
+        .invoke(AuthenticateApiKeyCall, { apiKey: secret });
 
       expect(first).toMatchObject({ kind: CallOutcomeKind.Success });
       expect(shared).toMatchObject({ apiKeyId: id, tenantId });
@@ -183,9 +183,7 @@ runtime.describeIfAvailable(
 
     it('writes the last use to the key when the job flushes the buffer', async () => {
       const { id, secret } = await issueKey();
-      await app
-        .internal()
-        .invoke(AuthenticateApiKeyOperation, { apiKey: secret });
+      await app.internal().invoke(AuthenticateApiKeyCall, { apiKey: secret });
 
       await app.get(FlushApiKeyUsageJob).run();
 

@@ -20,8 +20,8 @@ export enum BillingRoute {
   GetInvoice = 'billing.invoice.get',
 }
 
-/** Identifiers of the billing internal operations. */
-export enum BillingOperation {
+/** Identifiers of the billing internal calls. */
+export enum BillingCall {
   OpenAccount = 'billing.accounts.open.v1',
   CloseAccount = 'billing.accounts.close.v1',
   GetEntitlements = 'billing.entitlements.get.v1',

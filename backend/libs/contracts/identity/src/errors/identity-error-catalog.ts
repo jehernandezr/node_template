@@ -38,7 +38,7 @@ export const identityErrorCatalog = defineErrorCatalog(C, {
     httpStatus: 403,
     retryable: false,
     audience: ErrorAudience.Public,
-    description: 'The operation requires verifying the second factor again.',
+    description: 'The call requires verifying the second factor again.',
   },
   [C.MfaMethodUnavailable]: {
     httpStatus: 400,

@@ -1,7 +1,7 @@
 import type { ResilienceAttempt } from '@platform/resilience';
 import type { TraceContextRestorer } from '@platform/observability';
 import { CallOutcomeKind, type CallOutcome } from '@platform/primitives';
-import type { OperationDescriptor } from '../contract/operation-descriptor.js';
+import type { CallDescriptor } from '../contract/call-descriptor.js';
 import type { CallMeta } from '../transport/call-meta.js';
 import type { Transport } from '../transport/transport.js';
 import type { CallOptions } from './call-options.js';
@@ -20,7 +20,7 @@ export class CallAttempt {
     private readonly transport: Transport,
     private readonly checker: ClientOutcomeChecker,
     private readonly restorer: TraceContextRestorer,
-    private readonly descriptor: OperationDescriptor,
+    private readonly descriptor: CallDescriptor,
     private readonly input: unknown,
     private readonly options: CallOptions,
   ) {}

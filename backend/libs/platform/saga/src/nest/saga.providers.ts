@@ -1,5 +1,5 @@
 import type { Provider } from '@nestjs/common';
-import { OperationResolver, InternalClient } from '@platform/internal-api';
+import { CallResolver, InternalClient } from '@platform/internal-api';
 import {
   Clock,
   IdGenerator,
@@ -26,7 +26,7 @@ import { StepCaller } from '../engine/step-caller.js';
 import { StepExecutor } from '../engine/step-executor.js';
 import { SagaRegistry } from '../definition/saga-registry.js';
 import { InternalClientInvoker } from '../invoker/internal-client-invoker.js';
-import { OperationInvoker } from '../invoker/operation-invoker.js';
+import { CallInvoker } from '../invoker/call-invoker.js';
 import { SagaRecoveryJob } from '../jobs/saga-recovery-job.js';
 import { SagaRetentionJob } from '../jobs/saga-retention-job.js';
 import { AmbientSagaScopes } from '../store/ambient-saga-scopes.js';
@@ -57,7 +57,7 @@ export class SagaProviders {
       { provide: SagaStore, useExisting: store },
       ...SagaProviders.scopes(extras),
       SagaProviders.invoker(extras),
-      { provide: OperationResolver, useFactory: () => new OperationResolver() },
+      { provide: CallResolver, useFactory: () => new CallResolver() },
       SagaProviders.registry(),
       SagaProviders.leases(),
       {
@@ -125,10 +125,10 @@ export class SagaProviders {
   /** By default, the invoker on the `InternalClient` of `InternalApiModule`. */
   private static invoker(extras: SagaModuleExtras): Provider {
     if (extras.invoker !== undefined) {
-      return { provide: OperationInvoker, useExisting: extras.invoker };
+      return { provide: CallInvoker, useExisting: extras.invoker };
     }
     return {
-      provide: OperationInvoker,
+      provide: CallInvoker,
       useFactory: (client: InternalClient) => new InternalClientInvoker(client),
       inject: [InternalClient],
     };
@@ -138,9 +138,9 @@ export class SagaProviders {
     return {
       provide: SagaRegistry,
       useFactory: (
-        resolver: OperationResolver,
+        resolver: CallResolver,
         settings: SagaSettings,
-        invoker: OperationInvoker,
+        invoker: CallInvoker,
       ) =>
         new SagaRegistry({
           resolver,
@@ -149,7 +149,7 @@ export class SagaProviders {
             ? {}
             : { contracts: invoker.contracts }),
         }),
-      inject: [OperationResolver, SagaSettings, OperationInvoker],
+      inject: [CallResolver, SagaSettings, CallInvoker],
     };
   }
 
@@ -178,7 +178,7 @@ export class SagaProviders {
       provide: StepCaller,
       useFactory: (
         store: SagaStore,
-        invoker: OperationInvoker,
+        invoker: CallInvoker,
         leases: LeaseKeeper,
         settings: SagaSettings,
         clock: Clock,
@@ -200,7 +200,7 @@ export class SagaProviders {
         }),
       inject: [
         SagaStore,
-        OperationInvoker,
+        CallInvoker,
         LeaseKeeper,
         SagaSettings,
         Clock,

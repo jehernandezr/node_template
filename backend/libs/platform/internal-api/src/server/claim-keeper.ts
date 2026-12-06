@@ -1,9 +1,9 @@
 import type { Clock } from '@platform/kernel';
 import type { LoggerPort } from '@platform/observability';
 import { TimerScheduler } from '@platform/primitives';
-import type { ClaimedOperation } from './claimed-operation.js';
+import type { ClaimedCall } from './claimed-call.js';
 import type { ClaimKeeperOptions } from './claim-keeper-options.js';
-import type { ProcessedOperationStore } from './processed-operation-store.js';
+import type { ProcessedCallStore } from './processed-call-store.js';
 
 /**
  * Keeps the idempotency key alive while its handler runs: renews the lease every `renewEveryMs`. This way another
@@ -18,7 +18,7 @@ export class ClaimKeeper {
   private readonly renewedLeaseMs: number;
 
   constructor(
-    private readonly store: ProcessedOperationStore,
+    private readonly store: ProcessedCallStore,
     private readonly clock: Clock,
     options: ClaimKeeperOptions = {},
     private readonly logger?: LoggerPort,
@@ -32,14 +32,11 @@ export class ClaimKeeper {
   /**
    * Runs `work` renewing the lease of `claimed` until it finishes. When done it stops renewing and waits for the renewal
    * in flight, so none is left dangling. A failed renewal does not stop the work: the next one tries again.
-   * @param claimed Claimed operation.
+   * @param claimed Claimed call.
    * @param work Handler work.
    * @returns What `work` returns.
    */
-  async during<T>(
-    claimed: ClaimedOperation,
-    work: () => Promise<T>,
-  ): Promise<T> {
+  async during<T>(claimed: ClaimedCall, work: () => Promise<T>): Promise<T> {
     let stopped = false;
     let inFlight: Promise<void> = Promise.resolve();
     let cancel: () => void = () => undefined;
@@ -62,7 +59,7 @@ export class ClaimKeeper {
     }
   }
 
-  private async renew(claimed: ClaimedOperation): Promise<void> {
+  private async renew(claimed: ClaimedCall): Promise<void> {
     try {
       await this.store.renew(
         claimed.key,

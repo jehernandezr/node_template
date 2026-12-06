@@ -1,9 +1,9 @@
-import { OperationResolver } from '../../contract/operation-resolver.js';
+import { CallResolver } from '../../contract/call-resolver.js';
 import { JsonSafetyChecker } from '../../contract/json-safety-checker.js';
 import {
   Compensation,
-  defineOperation,
-  type OperationDefinition,
+  defineCall,
+  type CallDefinition,
 } from '@contracts/platform';
 import { z } from 'zod';
 import { InternalApiError } from '../../errors/internal-api-error.js';
@@ -12,22 +12,22 @@ import { ContractRegistry } from '../contract-registry.js';
 import { RegistryIssueCode } from '../registry-issue-code.enum.js';
 
 const REGISTRY_COLLABORATORS = {
-  resolver: new OperationResolver(),
+  resolver: new CallResolver(),
   jsonSafety: new JsonSafetyChecker(),
 };
 
 const schema = z.object({});
 
 /**
- * Descriptor built without `defineOperation`, so the registry checks can be
- * exercised on shapes that `defineOperation` would already reject.
+ * Descriptor built without `defineCall`, so the registry checks can be
+ * exercised on shapes that `defineCall` would already reject.
  */
 function op(
-  fields: Partial<OperationDefinition> & Pick<OperationDefinition, 'id'>,
-): OperationDefinition {
+  fields: Partial<CallDefinition> & Pick<CallDefinition, 'id'>,
+): CallDefinition {
   return {
     version: 1,
-    description: 'Test operation',
+    description: 'Test call',
     input: schema,
     output: schema,
     idempotent: true,
@@ -88,22 +88,22 @@ describe('ContractRegistry', () => {
     );
     expect(
       issues.find((issue) => issue.code === RegistryIssueCode.DuplicateId)
-        ?.operationId,
+        ?.callId,
     ).toBe('a.reserve.v1');
   });
 
-  it('reports a mutating operation without compensatedBy', () => {
+  it('reports a mutating call without compensatedBy', () => {
     const registry = new ContractRegistry(REGISTRY_COLLABORATORS);
     registry.register(CreateWithoutCompensation);
     expect(registry.validate()).toEqual([
       expect.objectContaining({
         code: RegistryIssueCode.MissingCompensation,
-        operationId: 'a.create.v1',
+        callId: 'a.create.v1',
       }),
     ]);
   });
 
-  it('accepts a non-mutating operation without compensatedBy', () => {
+  it('accepts a non-mutating call without compensatedBy', () => {
     const registry = new ContractRegistry(REGISTRY_COLLABORATORS);
     registry.register(Read);
     expect(registry.validate()).toEqual([]);
@@ -115,7 +115,7 @@ describe('ContractRegistry', () => {
     expect(registry.validate()).toEqual([
       expect.objectContaining({
         code: RegistryIssueCode.UnknownCompensation,
-        operationId: 'a.orphan.v1',
+        callId: 'a.orphan.v1',
       }),
     ]);
   });
@@ -126,17 +126,17 @@ describe('ContractRegistry', () => {
     expect(registry.validate()).toEqual([
       expect.objectContaining({
         code: RegistryIssueCode.CallBudgetExceeded,
-        operationId: 'a.slow.v1',
+        callId: 'a.slow.v1',
       }),
       expect.objectContaining({
         code: RegistryIssueCode.CallBudgetExceeded,
-        operationId: 'a.slow-once.v1',
+        callId: 'a.slow-once.v1',
       }),
     ]);
   });
 
   it('counts the backoffs between attempts in the call budget', () => {
-    const Tight = defineOperation({
+    const Tight = defineCall({
       id: 'a.tight.v1',
       input: z.object({}),
       output: z.object({}),
@@ -151,7 +151,7 @@ describe('ContractRegistry', () => {
     expect(registry.validate()).toEqual([
       expect.objectContaining({
         code: RegistryIssueCode.CallBudgetExceeded,
-        operationId: 'a.tight.v1',
+        callId: 'a.tight.v1',
       }),
     ]);
     expect(() => registry.assertValid()).toThrow(
@@ -175,7 +175,7 @@ describe('ContractRegistry', () => {
     expect(() => duplicates.assertValid()).toThrow(InternalApiError);
     expect(() => duplicates.assertValid()).toThrow(
       expect.objectContaining({
-        code: InternalApiErrorCode.DuplicateOperation,
+        code: InternalApiErrorCode.DuplicateCall,
       }),
     );
 
@@ -204,25 +204,25 @@ describe('ContractRegistry', () => {
     expect(registry.get('a.reserve.v1')?.contract.input).toBe(schema);
     expect(registry.get('a.reserve.v1')?.descriptor.id).toBe('a.reserve.v1');
     expect(registry.get('unknown')).toBeUndefined();
-    expect(registry.operations().map((operation) => operation.id)).toEqual([
+    expect(registry.calls().map((call) => call.id)).toEqual([
       'a.reserve.v1',
       'a.release.v1',
     ]);
   });
 
-  it('rejects something that is not a descriptor with InvalidOperation', () => {
+  it('rejects something that is not a descriptor with InvalidCall', () => {
     const registry = new ContractRegistry(REGISTRY_COLLABORATORS);
     expect(() =>
-      registry.register({ id: 'a.plain.v1' } as unknown as OperationDefinition),
+      registry.register({ id: 'a.plain.v1' } as unknown as CallDefinition),
     ).toThrow(
       expect.objectContaining({
-        code: InternalApiErrorCode.InvalidOperation,
+        code: InternalApiErrorCode.InvalidCall,
       }),
     );
   });
 
-  it('keeps the metadata of a defineOperation descriptor', () => {
-    const Revert = defineOperation({
+  it('keeps the metadata of a defineCall descriptor', () => {
+    const Revert = defineCall({
       id: 'a.revert.v1',
       input: schema,
       output: schema,
@@ -248,7 +248,7 @@ describe('ContractRegistry', () => {
   });
 
   it('reports a descriptor whose compensation is not registered', () => {
-    const Orphan = defineOperation({
+    const Orphan = defineCall({
       id: 'a.orphan.v1',
       input: schema,
       output: schema,

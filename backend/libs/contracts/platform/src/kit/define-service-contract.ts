@@ -3,7 +3,7 @@ import type { ErrorCatalogEntry } from '../types/error-catalog-entry.type.js';
 import type { CommandDefinition } from './define-command.js';
 import type { EventDefinition } from './define-event.js';
 import type { QueueDefinition, TopicDefinition } from './define-messaging.js';
-import type { OperationDefinition } from './define-operation.js';
+import type { CallDefinition } from './define-call.js';
 import type { RouteDefinition } from './define-route.js';
 import { ServiceContractValidator } from './service-contract-validator.js';
 
@@ -17,7 +17,7 @@ export type StringEnum = Readonly<Record<string, string>>;
 /**
  * Everything a service exposes: it is the input of `contracts-export`.
  * The keys of each map are the public names (types in PascalCase,
- * routes, operations, events, commands, topics and queues in camelCase).
+ * routes, calls, events, commands, topics and queues in camelCase).
  */
 export interface ServiceContract {
   /** Service name in lowercase, same as the folder in `libs/contracts`. */
@@ -27,10 +27,10 @@ export interface ServiceContract {
   readonly constants: Readonly<
     Record<string, Readonly<Record<string, ConstantValue>>>
   >;
-  /** Named schemas. Every route, operation and message uses schemas from here or from another contract. */
+  /** Named schemas. Every route, call and message uses schemas from here or from another contract. */
   readonly schemas: Readonly<Record<string, z.ZodType>>;
   readonly routes: Readonly<Record<string, RouteDefinition>>;
-  readonly operations: Readonly<Record<string, OperationDefinition>>;
+  readonly calls: Readonly<Record<string, CallDefinition>>;
   /** Events the service publishes. Each one goes in one of its `topics`. */
   readonly events: Readonly<Record<string, EventDefinition>>;
   /** Commands the service handles. Each one arrives at one of its `queues`. */
@@ -65,7 +65,7 @@ export function defineServiceContract(
     constants: spec.constants ?? {},
     schemas: spec.schemas ?? {},
     routes: spec.routes ?? {},
-    operations: spec.operations ?? {},
+    calls: spec.calls ?? {},
     events: spec.events ?? {},
     commands: spec.commands ?? {},
     topics: spec.topics ?? {},

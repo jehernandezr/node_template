@@ -5,7 +5,7 @@ import type { StepStatus } from './step-status.enum.js';
 export interface StepLogEntry {
   readonly sagaId: string;
   readonly stepIndex: number;
-  readonly operationId: string;
+  readonly callId: string;
   readonly direction: StepDirection;
   readonly status: StepStatus;
   /** `StepKey.of(sagaId, stepIndex, direction)`, the same on every attempt. */

@@ -36,7 +36,7 @@ describe('LatticeTargetServer', () => {
     const address = await server.listen(0, '127.0.0.1');
 
     const response = await fetch(
-      `http://${address.host}:${address.port}/internal/operations/x`,
+      `http://${address.host}:${address.port}/internal/calls/x`,
       {
         method: 'POST',
         headers: { [InternalHeader.LatticeIdentity]: IDENTITY },

@@ -93,7 +93,7 @@
         { "name": "SavePreferences", "value": "notifications.preferences.save" }
       ]
     },
-    "NotificationsOperation": {
+    "NotificationsCall": {
       "values": [
         { "name": "SendMessage", "value": "notifications.messages.send.v1" },
         { "name": "NotifyUser", "value": "notifications.users.notify.v1" },
@@ -589,7 +589,7 @@
       "description": "Saves the notification preferences of the user."
     }
   ],
-  "operations": [
+  "calls": [
     {
       "name": "sendEmail",
       "id": "notifications.messages.send.v1",

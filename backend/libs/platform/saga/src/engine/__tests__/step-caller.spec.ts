@@ -9,7 +9,7 @@ import { FakeParticipant } from '../../__tests__/utils/fake-participant.js';
 import { InMemorySagaStore } from '../../__tests__/utils/in-memory-saga-store.js';
 import { SagaEngineKit } from '../../__tests__/utils/saga-engine-kit.js';
 import type { InvokeOptions } from '../../invoker/invoke-options.js';
-import { OperationInvoker } from '../../invoker/operation-invoker.js';
+import { CallInvoker } from '../../invoker/call-invoker.js';
 import { ThreeStepSaga } from '../../__tests__/utils/sample-sagas.js';
 import { SagaStatus } from '../../model/saga-status.enum.js';
 import { StepStatus } from '../../model/step-status.enum.js';
@@ -57,22 +57,22 @@ class RecordingInvoker extends FakeParticipant {
   readonly deadlines: (Deadline | undefined)[] = [];
 
   override async invoke(
-    operationId: string,
+    callId: string,
     input: unknown,
     key: string,
     options?: InvokeOptions,
   ) {
     this.deadlines.push(options?.deadline);
-    return super.invoke(operationId, input, key, options);
+    return super.invoke(callId, input, key, options);
   }
 }
 
 /** Invoker that does not respond until its signal is aborted and stores that signal. */
-class HangingInvoker extends OperationInvoker {
+class HangingInvoker extends CallInvoker {
   readonly signals: AbortSignal[] = [];
 
   override invoke(
-    _operationId: string,
+    _callId: string,
     _input: unknown,
     _key: string,
     options?: InvokeOptions,
@@ -85,7 +85,7 @@ class HangingInvoker extends OperationInvoker {
 }
 
 /** Invoker that returns something that is not a call result. */
-class BrokenInvoker extends OperationInvoker {
+class BrokenInvoker extends CallInvoker {
   override invoke(): Promise<CallOutcome<unknown>> {
     return Promise.resolve({} as CallOutcome<unknown>);
   }
@@ -106,7 +106,7 @@ describe('StepCaller', () => {
       .catch((caught: unknown) => caught);
 
     expect((error as SagaError).code).toBe(SagaErrorCode.LeaseLost);
-    expect(participant.operations()).toEqual(['a.create.v1']);
+    expect(participant.callIds()).toEqual(['a.create.v1']);
     const instance = await store.get('s1');
     expect(instance?.currentStep).toBe(1);
     expect(instance?.status).toBe(SagaStatus.Running);

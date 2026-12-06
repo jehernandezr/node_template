@@ -73,7 +73,7 @@ export const MfaRules = {
   deviceCodeTtlSeconds: 180,
   /** Lifetime of the code sent by email. */
   emailCodeTtlSeconds: 300,
-  /** Maximum age of the last MFA for sensitive operations (step-up). */
+  /** Maximum age of the last MFA for sensitive calls (step-up). */
   stepUpMaxAgeMinutes: 10,
 } as const;
 

@@ -174,7 +174,7 @@ const depConstraints = [
 /**
  * Exceptions to `scope:platform` for reading a service's contracts: `@platform/auth` and its neighbors read the
  * token format and its codes from `@contracts/identity` (ADR 0022); `@platform/quotas` and
- * `@platform/metering` talk to billing through its quota operation and its usage command. The rule is declared
+ * `@platform/metering` talk to billing through its quota call and its usage command. The rule is declared
  * again in full because a later configuration replaces the options of the earlier one; only the
  * `scope:platform` restriction changes. Each library uses it with `files` paths relative to its project.
  */

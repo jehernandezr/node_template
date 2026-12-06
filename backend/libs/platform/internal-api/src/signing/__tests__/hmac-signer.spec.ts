@@ -8,7 +8,7 @@ const SECRET = 'test-secret-of-the-signer';
 function request(body: unknown): SignableRequest {
   return {
     method: 'POST',
-    path: '/internal/operations/billing.invoices.create.v1',
+    path: '/internal/calls/billing.invoices.create.v1',
     body,
     headers: { [InternalHeader.IdempotencyKey]: 'key-1' },
   };

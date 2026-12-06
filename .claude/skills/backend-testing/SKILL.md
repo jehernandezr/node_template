@@ -72,7 +72,7 @@ They are a runtime mode, not a double, so they stay in the public index: `InMemo
 
 - `InMemoryIdempotencyStore`: exposed through: `@platform/kernel/test-utils`; contract: `runIdempotencyStoreContract` <!-- id: backend-testing.35 -->
 - `InMemoryBus`, `InMemoryOutboxStore`, `InMemoryProcessedMessageStore`: exposed through: `@platform/messaging/test-utils`; contract: `runOutboxStoreContract`, `runProcessedMessageStoreContract` <!-- id: backend-testing.36 -->
-- `InMemoryProcessedOperationStore`: exposed through: `@platform/internal-api/test-utils`; contract: `runIdempotencyStoreContract` <!-- id: backend-testing.37 -->
+- `InMemoryProcessedCallStore`: exposed through: `@platform/internal-api/test-utils`; contract: `runIdempotencyStoreContract` <!-- id: backend-testing.37 -->
 - `InMemorySagaStore`: exposed through: `@platform/saga/test-utils`; contract: `runSagaStoreContract` <!-- id: backend-testing.38 -->
 - `InMemoryDirectoryStore`: exposed through: `@platform/sharding/test-utils`; contract: `runDirectoryStoreContract` <!-- id: backend-testing.39 -->
 - `InMemoryRoutingCache`: exposed through: `@platform/sharding/test-utils`; contract: `runRoutingCacheContract` <!-- id: backend-testing.40 -->

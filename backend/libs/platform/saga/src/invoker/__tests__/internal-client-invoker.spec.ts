@@ -1,5 +1,5 @@
-import { Compensation, defineOperation } from '@contracts/platform';
-import { OperationHandler, type HandlerResult } from '@platform/internal-api';
+import { Compensation, defineCall } from '@contracts/platform';
+import { CallHandler, type HandlerResult } from '@platform/internal-api';
 import { InProcessInternalApi } from '@platform/internal-api/test-utils';
 import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { CallOutcome } from '@platform/primitives';
@@ -20,7 +20,7 @@ const FAST = {
   retry: { maxAttempts: 2, baseMs: 10, maxMs: 100 },
 } as const;
 
-const CreateAccount = defineOperation({
+const CreateAccount = defineCall({
   id: 'acct.create.v1',
   input: z.object({ name: z.string().min(1) }),
   output: z.object({ accountId: z.string() }),
@@ -30,7 +30,7 @@ const CreateAccount = defineOperation({
   ...FAST,
 });
 
-const RemoveAccount = defineOperation({
+const RemoveAccount = defineCall({
   id: 'acct.remove.v1',
   input: z.object({ accountId: z.string() }),
   output: z.object({ removed: z.boolean() }),
@@ -41,7 +41,7 @@ const RemoveAccount = defineOperation({
   ...FAST,
 });
 
-const Notify = defineOperation({
+const Notify = defineCall({
   id: 'acct.notify.v1',
   input: z.object({ accountId: z.string() }),
   output: z.object({ sent: z.boolean() }),
@@ -52,7 +52,7 @@ const Notify = defineOperation({
 });
 
 /** Handler that counts its calls and always responds with success. */
-class CountingHandler extends OperationHandler {
+class CountingHandler extends CallHandler {
   calls = 0;
 
   constructor(private readonly answer: Record<string, unknown>) {
@@ -93,7 +93,7 @@ function wire() {
   const api = new InProcessInternalApi({
     clock: new FixedClock(new Date('2026-01-01T00:00:00.000Z')),
     ids: new SequentialIdGenerator(),
-    operations: [CreateAccount, RemoveAccount, Notify],
+    calls: [CreateAccount, RemoveAccount, Notify],
   });
   const created = new CountingHandler({
     accountId: 'acc-1',

@@ -7,19 +7,19 @@ import {
 import type { AddressInfo } from 'node:net';
 import {
   BillingErrorCode,
-  CheckQuotaOperation,
-  CloseAccountOperation,
-  OpenAccountOperation,
+  CheckQuotaCall,
+  CloseAccountCall,
+  OpenAccountCall,
   SubscriptionStatus,
   type UsageMetric,
 } from '@contracts/billing';
 import {
-  EraseNotificationsUserDataOperation,
+  EraseNotificationsUserDataCall,
   NotificationChannel,
-  NotifyUserOperation,
+  NotifyUserCall,
 } from '@contracts/notifications';
-import { EraseReportsUserDataOperation } from '@contracts/reports';
-import { EraseTasksUserDataOperation } from '@contracts/tasks';
+import { EraseReportsUserDataCall } from '@contracts/reports';
+import { EraseTasksUserDataCall } from '@contracts/tasks';
 import { InternalApiRoute } from '@platform/internal-api';
 import { CallOutcome } from '@platform/primitives';
 import { TenantDirectoryFollowers } from '../../modules/tenants/index.js';
@@ -40,12 +40,12 @@ type Input = Record<string, unknown> & {
 
 /**
  * Fake billing, notifications, tasks and reports for identity: they answer the saga steps, the placements in their
- * directories and the quota checks, and record every operation they receive. A tenant without a set quota has no
+ * directories and the quota checks, and record every call they receive. A tenant without a set quota has no
  * subscription.
  */
 export class PeerServicesStub {
   readonly received: string[] = [];
-  /** The tenants each directory has recorded, by the id of the operation that places them. */
+  /** The tenants each directory has recorded, by the id of the call that places them. */
   readonly placed = new Map<string, Set<string>>();
   private readonly refused = new Set<string>();
   private readonly holds = new Map<string, ErasureHold>();
@@ -143,11 +143,11 @@ export class PeerServicesStub {
     const { input } = JSON.parse(Buffer.concat(chunks).toString('utf8')) as {
       input: Input;
     };
-    const operationId = decodeURIComponent(
+    const callId = decodeURIComponent(
       (request.url ?? '').split('/').at(-1) ?? '',
     );
-    this.received.push(operationId);
-    await this.heldErasure(operationId, input)?.arrive();
+    this.received.push(callId);
+    await this.heldErasure(callId, input)?.arrive();
     response
       .writeHead(200, { 'content-type': 'application/json' })
       .end(
@@ -162,7 +162,7 @@ export class PeerServicesStub {
       return this.answerDirectory(path, directory, tenantId);
     }
     switch (path) {
-      case InternalApiRoute.pathOf(OpenAccountOperation.id):
+      case InternalApiRoute.pathOf(OpenAccountCall.id):
         return this.refused.has(String(input['ownerUserId']))
           ? CallOutcome.businessError(BillingErrorCode.PlanNotAvailable)
           : CallOutcome.success({
@@ -170,18 +170,18 @@ export class PeerServicesStub {
               subscriptionId: tenantId,
               status: SubscriptionStatus.Trialing,
             });
-      case InternalApiRoute.pathOf(CheckQuotaOperation.id):
+      case InternalApiRoute.pathOf(CheckQuotaCall.id):
         return this.quotaOf(tenantId, input);
-      case InternalApiRoute.pathOf(CloseAccountOperation.id):
+      case InternalApiRoute.pathOf(CloseAccountCall.id):
         return CallOutcome.success({ tenantId });
-      case InternalApiRoute.pathOf(NotifyUserOperation.id):
+      case InternalApiRoute.pathOf(NotifyUserCall.id):
         return CallOutcome.success({
           notificationId: input.notificationId,
           channels: [NotificationChannel.InApp],
         });
-      case InternalApiRoute.pathOf(EraseTasksUserDataOperation.id):
-      case InternalApiRoute.pathOf(EraseNotificationsUserDataOperation.id):
-      case InternalApiRoute.pathOf(EraseReportsUserDataOperation.id):
+      case InternalApiRoute.pathOf(EraseTasksUserDataCall.id):
+      case InternalApiRoute.pathOf(EraseNotificationsUserDataCall.id):
+      case InternalApiRoute.pathOf(EraseReportsUserDataCall.id):
         return CallOutcome.success({
           userId: input.user?.userId,
           affectedRows: 0,
@@ -191,11 +191,8 @@ export class PeerServicesStub {
     }
   }
 
-  private heldErasure(
-    operationId: string,
-    input: Input,
-  ): ErasureHold | undefined {
-    if (operationId !== EraseTasksUserDataOperation.id) {
+  private heldErasure(callId: string, input: Input): ErasureHold | undefined {
+    if (callId !== EraseTasksUserDataCall.id) {
       return undefined;
     }
     const hold = this.holds.get(String(input.user?.userId));
@@ -203,11 +200,11 @@ export class PeerServicesStub {
     return hold;
   }
 
-  /** The placement operation of the directory a placement or removal call goes to. */
+  /** The placement call of the directory a placement or removal call goes to. */
   private directoryOf(path: string): string | undefined {
     return TenantDirectoryFollowers.ALL.find((follower) =>
       [follower.tenantDirectoryPlace, follower.tenantDirectoryRemove].some(
-        (operation) => InternalApiRoute.pathOf(operation.id) === path,
+        (call) => InternalApiRoute.pathOf(call.id) === path,
       ),
     )?.tenantDirectoryPlace.id;
   }

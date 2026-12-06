@@ -3,12 +3,12 @@ import { ExportError } from './export-error.js';
 
 /**
  * Checks that identifiers that travel between services are not repeated
- * across contracts: route and operation ids, message types and topic and
+ * across contracts: route and call ids, message types and topic and
  * queue names. Within each contract `defineServiceContract` already validates it.
  */
 export class GlobalUniquenessChecker {
   /**
-   * Checks that error codes, operation names and event types are unique across services.
+   * Checks that error codes, call names and event types are unique across services.
    * @param contracts Contracts of every service.
    */
   check(contracts: readonly ServiceContract[]): void {
@@ -29,8 +29,8 @@ export class GlobalUniquenessChecker {
       for (const route of Object.values(contract.routes)) {
         claim('route', route.id, service);
       }
-      for (const op of Object.values(contract.operations)) {
-        claim('operation', op.id, service);
+      for (const op of Object.values(contract.calls)) {
+        claim('call', op.id, service);
       }
       for (const message of [
         ...Object.values(contract.events),

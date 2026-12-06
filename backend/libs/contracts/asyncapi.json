@@ -267,7 +267,7 @@
       }
     }
   },
-  "operations": {
+  "calls": {
     "billing-events.publish": {
       "action": "send",
       "channel": { "$ref": "#/channels/billing-events" },

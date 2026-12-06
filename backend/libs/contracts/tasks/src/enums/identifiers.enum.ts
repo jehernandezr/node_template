@@ -14,8 +14,8 @@ export enum TasksRoute {
   DeleteTask = 'tasks.task.delete',
 }
 
-/** Identifiers of the internal operations of tasks. */
-export enum TasksOperation {
+/** Identifiers of the internal calls of tasks. */
+export enum TasksCall {
   ListChanges = 'tasks.tasks.list-changes.v1',
   EraseUserData = 'tasks.user-data.erase.v1',
   TenantMoveSync = 'tasks.tenant-move.sync.v1',

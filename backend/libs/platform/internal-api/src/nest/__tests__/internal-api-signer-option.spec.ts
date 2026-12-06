@@ -32,7 +32,7 @@ describe('InternalRequestSigner provider', () => {
 
   function options(signer?: InternalRequestSigner): InternalApiModuleOptions {
     return {
-      operations: [],
+      calls: [],
       http: {
         baseUrls: {},
         secret: 'secret-of-the-signer-option',

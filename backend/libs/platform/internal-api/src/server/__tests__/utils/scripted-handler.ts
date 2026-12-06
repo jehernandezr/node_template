@@ -1,12 +1,12 @@
-import type { OperationDefinition } from '@contracts/platform';
+import type { CallDefinition } from '@contracts/platform';
 import { CallOutcome } from '@platform/primitives';
 import type { CallMeta } from '../../../transport/call-meta.js';
 import type {
   HandlerInputOf,
-  OperationOutputOf,
-} from '../../../contract/operation-io.type.js';
+  CallOutputOf,
+} from '../../../contract/call-io.type.js';
 import type { HandlerResult } from '../../handler-result.js';
-import { OperationHandler } from '../../operation-handler.js';
+import { CallHandler } from '../../call-handler.js';
 
 /** A programmed step: returns a value or throws, and can wait on a gate first. */
 interface ScriptedStep {
@@ -23,8 +23,8 @@ interface ScriptedStep {
  * result on purpose.
  */
 export class ScriptedHandler<
-  S extends OperationDefinition = OperationDefinition,
-> extends OperationHandler<S> {
+  S extends CallDefinition = CallDefinition,
+> extends CallHandler<S> {
   calls = 0;
   readonly inputs: unknown[] = [];
   readonly contexts: CallMeta[] = [];
@@ -45,7 +45,7 @@ export class ScriptedHandler<
   override async handle(
     input: HandlerInputOf<S>,
     context: CallMeta,
-  ): Promise<HandlerResult<OperationOutputOf<S>>> {
+  ): Promise<HandlerResult<CallOutputOf<S>>> {
     this.calls += 1;
     this.inputs.push(input);
     this.contexts.push(context);
@@ -58,6 +58,6 @@ export class ScriptedHandler<
       throw step.error;
     }
     const result: unknown = step?.value ?? { outcome: CallOutcome.success({}) };
-    return result as HandlerResult<OperationOutputOf<S>>;
+    return result as HandlerResult<CallOutputOf<S>>;
   }
 }

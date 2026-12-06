@@ -15,7 +15,7 @@ import { CallOutcomeFactory } from '@platform/primitives';
 import { DenyAllInternalCallAuthenticator } from '../auth/deny-all-internal-call-authenticator.js';
 import { HmacInternalCallAuthenticator } from '../auth/hmac-internal-call-authenticator.js';
 import { InternalCallAuthenticator } from '../auth/internal-call-authenticator.js';
-import { OperationResolver } from '../contract/operation-resolver.js';
+import { CallResolver } from '../contract/call-resolver.js';
 import { PayloadLimit } from '../contract/payload-limit.js';
 import { HandlerOutcomeChecker } from '../server/handler-outcome-checker.js';
 import { ClaimKeeper } from '../server/claim-keeper.js';
@@ -23,9 +23,9 @@ import { CompensationTombstones } from '../server/compensation-tombstones.js';
 import { IdempotencyGate } from '../server/idempotency-gate.js';
 import { InternalRouter } from '../server/internal-router.js';
 import { LatticeEntries } from '../server/lattice-entries.js';
-import { OperationDispatcher } from '../server/operation-dispatcher.js';
-import { ProcessedOperationRetentionJob } from '../server/processed-operation-retention-job.js';
-import { ProcessedOperationStore } from '../server/processed-operation-store.js';
+import { CallDispatcher } from '../server/call-dispatcher.js';
+import { ProcessedCallRetentionJob } from '../server/processed-call-retention-job.js';
+import { ProcessedCallStore } from '../server/processed-call-store.js';
 import { UnitOfWorkRunner } from '../server/unit-of-work-runner.js';
 import { CallMetaReader } from '../transport/call-meta-reader.js';
 import { HandlerUnitOfWork } from './handler-unit-of-work.enum.js';
@@ -49,7 +49,7 @@ export class InternalApiServerProviders {
    */
   static build(extras: ResolvedInternalApiExtras): Provider[] {
     return [
-      { provide: ProcessedOperationStore, useExisting: extras.processedStore },
+      { provide: ProcessedCallStore, useExisting: extras.processedStore },
       ...InternalApiServerProviders.pipeline(
         extras.unitOfWork ?? HandlerUnitOfWork.Shared,
       ),
@@ -63,7 +63,7 @@ export class InternalApiServerProviders {
       {
         provide: IdempotencyGate,
         useFactory: (
-          store: ProcessedOperationStore,
+          store: ProcessedCallStore,
           outcomes: CallOutcomeFactory,
           options: InternalApiModuleOptions,
         ) =>
@@ -75,11 +75,7 @@ export class InternalApiServerProviders {
               minLeaseMs: options.minLeaseMs,
             }),
           }),
-        inject: [
-          ProcessedOperationStore,
-          CallOutcomeFactory,
-          INTERNAL_API_OPTIONS,
-        ],
+        inject: [ProcessedCallStore, CallOutcomeFactory, INTERNAL_API_OPTIONS],
       },
       {
         provide: HandlerOutcomeChecker,
@@ -109,18 +105,18 @@ export class InternalApiServerProviders {
         ],
       },
       {
-        provide: OperationDispatcher,
+        provide: CallDispatcher,
         useFactory: (
           payload: PayloadLimit,
           gate: IdempotencyGate,
           runner: UnitOfWorkRunner,
           clock: Clock,
           outcomes: CallOutcomeFactory,
-          store: ProcessedOperationStore,
+          store: ProcessedCallStore,
           logger: LoggerPort | undefined,
           context: RequestContextStore,
         ) =>
-          new OperationDispatcher(
+          new CallDispatcher(
             payload,
             gate,
             runner,
@@ -136,7 +132,7 @@ export class InternalApiServerProviders {
           UnitOfWorkRunner,
           Clock,
           CallOutcomeFactory,
-          ProcessedOperationStore,
+          ProcessedCallStore,
           InternalApiOptionalDependency.LOGGER,
           RequestContextStore,
         ],
@@ -144,17 +140,12 @@ export class InternalApiServerProviders {
       {
         provide: InternalRouter,
         useFactory: (
-          resolver: OperationResolver,
-          dispatcher: OperationDispatcher,
+          resolver: CallResolver,
+          dispatcher: CallDispatcher,
           tracing: Tracing,
           restorer: TraceContextRestorer,
         ) => new InternalRouter(resolver, dispatcher, tracing, restorer),
-        inject: [
-          OperationResolver,
-          OperationDispatcher,
-          Tracing,
-          TraceContextRestorer,
-        ],
+        inject: [CallResolver, CallDispatcher, Tracing, TraceContextRestorer],
       },
       InternalHandlerExplorer,
     ];
@@ -219,17 +210,13 @@ export class InternalApiServerProviders {
     }
     return [
       {
-        provide: ProcessedOperationRetentionJob,
+        provide: ProcessedCallRetentionJob,
         useFactory: (
           purgeable: PurgeableStore,
           clock: Clock,
           options: InternalApiModuleOptions,
         ) =>
-          new ProcessedOperationRetentionJob(
-            purgeable,
-            clock,
-            options.retentionMs,
-          ),
+          new ProcessedCallRetentionJob(purgeable, clock, options.retentionMs),
         inject: [store, Clock, INTERNAL_API_OPTIONS],
       },
     ];

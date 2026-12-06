@@ -2,9 +2,9 @@ import { CallOutcome, CallOutcomeKind } from '@platform/primitives';
 import { InternalApiErrorCode } from '../errors/internal-api-error-code.enum.js';
 import { InternalApiReason } from '../contract/internal-api-reason.enum.js';
 import type { PayloadLimit } from '../contract/payload-limit.js';
-import type { OperationRoute } from './operation-route.js';
+import type { CallRoute } from './call-route.js';
 
-/** Checks the result of a handler against the contract of its operation. */
+/** Checks the result of a handler against the contract of its call. */
 export class HandlerOutcomeChecker {
   /** Result types the protocol knows; any other value comes from a badly written handler. */
   private static readonly KNOWN_KINDS: ReadonlySet<unknown> = new Set(
@@ -22,14 +22,11 @@ export class HandlerOutcomeChecker {
    * - a business error outside `route.allowedCodes`: `protocol-violation`
    *   `undeclared-error` with that code;
    * - any other result, unchanged.
-   * @param route Operation route.
+   * @param route Call route.
    * @param outcome Outcome of the handler.
    * @returns The checked outcome.
    */
-  check(
-    route: OperationRoute,
-    outcome: CallOutcome<unknown>,
-  ): CallOutcome<unknown> {
+  check(route: CallRoute, outcome: CallOutcome<unknown>): CallOutcome<unknown> {
     if (
       typeof outcome !== 'object' ||
       outcome === null ||

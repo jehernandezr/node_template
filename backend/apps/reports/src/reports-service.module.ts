@@ -3,8 +3,8 @@ import { ValkeyUsageCounterStore } from '@platform/adapters-valkey';
 import { ValkeyMeteringModule } from '@platform/adapters-valkey/nest';
 import {
   reportsContract,
-  ReportsTenantDirectoryOperations,
-  ReportsTenantMoveOperations,
+  ReportsTenantDirectoryCalls,
+  ReportsTenantMoveCalls,
 } from '@contracts/reports';
 import { HttpModule } from '@platform/http/nest';
 import { MeteringModule } from '@platform/metering/nest';
@@ -36,7 +36,7 @@ import { RunsModule } from './modules/runs/runs.module.js';
     CatalogModule,
     RunsModule,
     TenantMoveModule.forFeature({
-      operations: ReportsTenantMoveOperations,
+      calls: ReportsTenantMoveCalls,
       manifests: [
         RunsModule.tenantMoveManifest,
         ProjectionsModule.tenantMoveManifest,
@@ -50,7 +50,7 @@ import { RunsModule } from './modules/runs/runs.module.js';
         ProjectionsModule.tenantMoveManifest,
         // generated:modules:manifests
       ],
-      operations: ReportsTenantDirectoryOperations,
+      calls: ReportsTenantDirectoryCalls,
     }),
     // generated:modules
   ],

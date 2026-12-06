@@ -16,10 +16,7 @@ import {
   PlanFeature,
   PlatformRole,
 } from '../enums/access.enum.js';
-import {
-  IdentityErrorCode,
-  IdentityOperation,
-} from '../enums/identifiers.enum.js';
+import { IdentityErrorCode, IdentityCall } from '../enums/identifiers.enum.js';
 import { identityErrorCatalog } from '../errors/identity-error-catalog.js';
 import {
   GetSessionAccessRoute,
@@ -41,7 +38,7 @@ import {
 } from '../http/step-up.routes.js';
 import { IdentityEventsTopic } from '../events/identity.topics.js';
 import { SessionRevokedEvent } from '../events/identity.events.js';
-import { RevokeUserSessionsOperation } from '../internal/identity.operations.js';
+import { RevokeUserSessionsCall } from '../internal/identity.calls.js';
 
 describe('identity access enums', () => {
   it('keep the wire values the front already uses and add the identity ones', () => {
@@ -332,9 +329,7 @@ describe('identityContract', () => {
   });
 
   it.each(
-    Object.values(identityContract.operations).map(
-      (op) => [op.id, op] as const,
-    ),
+    Object.values(identityContract.calls).map((op) => [op.id, op] as const),
   )('registers the input and output of %s', (_id, op) => {
     expect(registered.has(op.input)).toBe(true);
     expect(registered.has(op.output)).toBe(true);
@@ -348,7 +343,7 @@ describe('identityContract', () => {
     expect(registered.has(payload)).toBe(true);
   });
 
-  it.each(Object.values(IdentityOperation))('versions %s', (id) => {
+  it.each(Object.values(IdentityCall))('versions %s', (id) => {
     expect(id).toMatch(/\.v1$/);
   });
 
@@ -358,8 +353,8 @@ describe('identityContract', () => {
     expect(SessionRevokedEvent.kind).toBe(MessageKind.Event);
   });
 
-  it('declares the compensation of mutating operations', () => {
-    expect(RevokeUserSessionsOperation.compensatedBy).toBe('none');
-    expect(RevokeUserSessionsOperation.compensationReason).toBeTruthy();
+  it('declares the compensation of mutating calls', () => {
+    expect(RevokeUserSessionsCall.compensatedBy).toBe('none');
+    expect(RevokeUserSessionsCall.compensationReason).toBeTruthy();
   });
 });

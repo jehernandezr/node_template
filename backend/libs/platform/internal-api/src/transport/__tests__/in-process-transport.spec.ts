@@ -3,10 +3,10 @@ import { InternalApiReason } from '../../contract/internal-api-reason.enum.js';
 import { ScriptedHandler } from '../../server/__tests__/utils/scripted-handler.js';
 import { ServerHarness } from '../../server/__tests__/utils/server-harness.js';
 import { InProcessTransport } from '../in-process-transport.js';
-import { defineOperation } from '@contracts/platform';
+import { defineCall } from '@contracts/platform';
 import { z } from 'zod';
 
-const Reserve = defineOperation({
+const Reserve = defineCall({
   id: 'stock.reserve.v1',
   input: z.object({ sku: z.string(), qty: z.number().int().positive() }),
   output: z.object({ reservationId: z.string() }),
@@ -17,7 +17,7 @@ const Reserve = defineOperation({
 });
 
 describe('InProcessTransport', () => {
-  it('invoke, registered operation, delivers the input and the call metadata and returns the handler result', async () => {
+  it('invoke, registered call, delivers the input and the call metadata and returns the handler result', async () => {
     const harness = new ServerHarness();
     const handler = new ScriptedHandler<typeof Reserve>().thenReturn({
       outcome: CallOutcome.success({ reservationId: 'r-1' }),
@@ -39,7 +39,7 @@ describe('InProcessTransport', () => {
     ]);
   });
 
-  it('invoke, unknown operation, answers unknown-operation', async () => {
+  it('invoke, unknown call, answers unknown-call', async () => {
     const harness = new ServerHarness();
     const transport = new InProcessTransport(harness.router);
 
@@ -51,7 +51,7 @@ describe('InProcessTransport', () => {
 
     expect(outcome).toMatchObject({
       kind: CallOutcomeKind.ProtocolViolation,
-      reason: InternalApiReason.UnknownOperation,
+      reason: InternalApiReason.UnknownCall,
     });
   });
 });

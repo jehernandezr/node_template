@@ -3,12 +3,12 @@ import {
   CallOutcomeKind,
   type CallOutcome as Outcome,
 } from '@platform/primitives';
-import type { OperationDescriptor } from '../contract/operation-descriptor.js';
+import type { CallDescriptor } from '../contract/call-descriptor.js';
 import { InternalApiReason } from '../contract/internal-api-reason.enum.js';
 import type { PayloadLimit } from '../contract/payload-limit.js';
 import { InternalApiErrorCode } from '../errors/internal-api-error-code.enum.js';
 
-/** Checks the result a transport delivers against the operation contract. */
+/** Checks the result a transport delivers against the call contract. */
 export class ClientOutcomeChecker {
   constructor(private readonly payload: PayloadLimit) {}
 
@@ -18,12 +18,12 @@ export class ClientOutcomeChecker {
    * - Business error outside `metadata.allowedErrorCodes()`: `protocol-violation` `undeclared-error` with that code; if allowed, unchanged.
    * - `protocol-violation`, `transient-failure` and `uncertain`: unchanged.
    * - Any other shape: `protocol-violation` `invalid-handler-result`.
-   * @param descriptor Operation descriptor.
+   * @param descriptor Call descriptor.
    * @param outcome Outcome of the transport.
    * @returns The checked outcome.
    */
   settle(
-    descriptor: OperationDescriptor,
+    descriptor: CallDescriptor,
     outcome: Outcome<unknown>,
   ): Outcome<unknown> {
     switch (outcome.kind) {
@@ -49,7 +49,7 @@ export class ClientOutcomeChecker {
   }
 
   private settleSuccess(
-    descriptor: OperationDescriptor,
+    descriptor: CallDescriptor,
     value: unknown,
   ): Outcome<unknown> {
     if (!this.payload.fits(value)) {

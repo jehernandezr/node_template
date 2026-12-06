@@ -5,7 +5,7 @@ import type { CatalogEntityManagers } from './catalog-entity-managers.js';
 
 /**
  * Moves a claims table to the global catalog. Used by every service: the shard of
- * an internal operation is decided by its handler, so the idempotency key cannot wait to know it.
+ * an internal call is decided by its handler, so the idempotency key cannot wait to know it.
  */
 export class CatalogClaimManagers implements ClaimRecordManagers {
   constructor(private readonly catalog: CatalogEntityManagers) {}

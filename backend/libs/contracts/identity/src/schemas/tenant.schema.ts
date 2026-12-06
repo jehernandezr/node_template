@@ -14,7 +14,7 @@ import type {
   MyTenantSummary,
   SuspendTenantInput,
   SwitchTenantRequest,
-  TenantOperationResult,
+  TenantCallResult,
   TenantRefInput,
   TenantSummary,
   UpdateTenantRequest,
@@ -111,11 +111,11 @@ export const SwitchTenantRequestSchema = z
     'Tenant the open session switches to.',
   ) satisfies z.ZodType<SwitchTenantRequest>;
 
-export const TenantOperationResultSchema = z
+export const TenantCallResultSchema = z
   .object({ tenantId: IdSchema, status: TenantLifecycleSchema })
   .describe(
-    'Result of an operation on the lifecycle of a tenant.',
-  ) satisfies z.ZodType<TenantOperationResult>;
+    'Result of a call on the lifecycle of a tenant.',
+  ) satisfies z.ZodType<TenantCallResult>;
 
 export const CreateTenantInputSchema = z
   .strictObject({

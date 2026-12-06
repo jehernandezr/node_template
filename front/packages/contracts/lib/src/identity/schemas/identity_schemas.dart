@@ -4992,10 +4992,10 @@ extension ReactivateUserInputValidation on ReactivateUserInput {
   List<FieldError> validate() => ReactivateUserInputSchema.validate(toJson());
 }
 
-/// Validator for [UserOperationResult] generated from the contract JSON Schema.
+/// Validator for [UserCallResult] generated from the contract JSON Schema.
 ///
 /// Returns the same codes and field paths as the server.
-abstract final class UserOperationResultSchema {
+abstract final class UserCallResultSchema {
   /// Errors in [json], or an empty list if it matches the contract.
   static List<FieldError> validate(Object? json, {String path = ''}) {
     final errors = <FieldError>[];
@@ -5077,10 +5077,10 @@ abstract final class UserOperationResultSchema {
   }
 }
 
-/// Validation of [UserOperationResult] against its contract.
-extension UserOperationResultValidation on UserOperationResult {
+/// Validation of [UserCallResult] against its contract.
+extension UserCallResultValidation on UserCallResult {
   /// Errors in this object, or an empty list if it matches the contract.
-  List<FieldError> validate() => UserOperationResultSchema.validate(toJson());
+  List<FieldError> validate() => UserCallResultSchema.validate(toJson());
 }
 
 /// Validator for [GetUserProfileInput] generated from the contract JSON Schema.
@@ -9214,10 +9214,10 @@ extension SwitchTenantRequestValidation on SwitchTenantRequest {
   List<FieldError> validate() => SwitchTenantRequestSchema.validate(toJson());
 }
 
-/// Validator for [TenantOperationResult] generated from the contract JSON Schema.
+/// Validator for [TenantCallResult] generated from the contract JSON Schema.
 ///
 /// Returns the same codes and field paths as the server.
-abstract final class TenantOperationResultSchema {
+abstract final class TenantCallResultSchema {
   /// Errors in [json], or an empty list if it matches the contract.
   static List<FieldError> validate(Object? json, {String path = ''}) {
     final errors = <FieldError>[];
@@ -9299,10 +9299,10 @@ abstract final class TenantOperationResultSchema {
   }
 }
 
-/// Validation of [TenantOperationResult] against its contract.
-extension TenantOperationResultValidation on TenantOperationResult {
+/// Validation of [TenantCallResult] against its contract.
+extension TenantCallResultValidation on TenantCallResult {
   /// Errors in this object, or an empty list if it matches the contract.
-  List<FieldError> validate() => TenantOperationResultSchema.validate(toJson());
+  List<FieldError> validate() => TenantCallResultSchema.validate(toJson());
 }
 
 /// Validator for [CreateTenantInput] generated from the contract JSON Schema.

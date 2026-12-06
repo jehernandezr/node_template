@@ -232,11 +232,11 @@ enum ReportsRoute {
   }
 }
 
-/// Enum `ReportsOperation` of the `reports` contract.
+/// Enum `ReportsCall` of the `reports` contract.
 ///
 /// [tryParse] returns null for values this client does not know,
 /// so a new backend value is ignored instead of breaking.
-enum ReportsOperation {
+enum ReportsCall {
   eraseUserData('reports.user-data.erase.v1'),
   tenantMoveSync('reports.tenant-move.sync.v1'),
   tenantMoveFinalize('reports.tenant-move.finalize.v1'),
@@ -246,13 +246,13 @@ enum ReportsOperation {
   tenantDirectoryPlace('reports.tenant-directory.place.v1'),
   tenantDirectoryRemove('reports.tenant-directory.remove.v1');
 
-  const ReportsOperation(this.wireCode);
+  const ReportsCall(this.wireCode);
 
   /// Value used by the backend.
   final String wireCode;
 
   /// Value whose `wireCode` is [code], or null if unknown.
-  static ReportsOperation? tryParse(String code) {
+  static ReportsCall? tryParse(String code) {
     for (final value in values) {
       if (value.wireCode == code) return value;
     }

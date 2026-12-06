@@ -1,7 +1,7 @@
 import type {
   ContractRegistry,
-  OperationMetadata,
-  OperationResolver,
+  CallMetadata,
+  CallResolver,
 } from '@platform/internal-api';
 import type { CompiledSaga } from './compiled-saga.js';
 import type { CompiledStep } from './compiled-step.js';
@@ -10,18 +10,18 @@ import { SagaDefinitionIssueCode } from './saga-definition-issue-code.enum.js';
 
 /**
  * Checks the compiled sagas against the contracts:
- * - every operation and every compensation is registered;
+ * - every call and every compensation is registered;
  * - each step's compensation is its contract's `compensatedBy`;
  * - the steps after the pivot and the compensations are idempotent;
- * - the default budget of each operation fits in `maxStepDurationMs`.
+ * - the default budget of each call fits in `maxStepDurationMs`.
  */
 export class SagaValidator {
   /**
-   * @param contracts Operations the engine can call. Without it only
+   * @param contracts Calls the engine can call. Without it only
    *   what the steps' contracts say is checked: the compensations cannot be looked up.
    */
   constructor(
-    private readonly resolver: OperationResolver,
+    private readonly resolver: CallResolver,
     private readonly maxStepDurationMs: number,
     private readonly contracts?: ContractRegistry,
   ) {}
@@ -44,37 +44,34 @@ export class SagaValidator {
     const issues: SagaDefinitionIssue[] = [];
     const at = (
       code: SagaDefinitionIssueCode,
-      operationId: string,
+      callId: string,
       message: string,
     ): void => {
       issues.push({
         code,
         sagaType,
         stepIndex: step.index,
-        operationId,
-        message: `Saga "${sagaType}", step ${step.index} (${operationId}): ${message}`,
+        callId,
+        message: `Saga "${sagaType}", step ${step.index} (${callId}): ${message}`,
       });
     };
-    const checkBudget = (
-      operationId: string,
-      metadata: OperationMetadata,
-    ): void => {
+    const checkBudget = (callId: string, metadata: CallMetadata): void => {
       const budget = metadata.callBudgetMs();
       if (budget > this.maxStepDurationMs) {
         at(
           SagaDefinitionIssueCode.StepBudgetExceeded,
-          operationId,
+          callId,
           `a call can take ${budget} ms (attempts and backoffs), above maxStepDurationMs (${this.maxStepDurationMs} ms)`,
         );
       }
     };
 
-    const registered = this.contracts?.get(step.operationId);
+    const registered = this.contracts?.get(step.callId);
     if (this.contracts !== undefined && registered === undefined) {
       at(
-        SagaDefinitionIssueCode.UnregisteredOperation,
-        step.operationId,
-        'the operation is not registered',
+        SagaDefinitionIssueCode.UnregisteredCall,
+        step.callId,
+        'the call is not registered',
       );
     }
     const metadata =
@@ -83,7 +80,7 @@ export class SagaValidator {
     if (step.afterPivot && !metadata.idempotent) {
       at(
         SagaDefinitionIssueCode.NotIdempotentAfterPivot,
-        step.operationId,
+        step.callId,
         'runs after the pivot and is not idempotent',
       );
     }
@@ -92,20 +89,20 @@ export class SagaValidator {
       if (metadata.mutating && expected === null) {
         at(
           SagaDefinitionIssueCode.MissingCompensation,
-          step.operationId,
+          step.callId,
           'runs before the pivot and its contract declares no compensation',
         );
-      } else if (expected !== step.compensationOperationId) {
+      } else if (expected !== step.compensationCallId) {
         at(
           SagaDefinitionIssueCode.CompensationMismatch,
-          step.operationId,
-          `is compensated by "${step.compensationOperationId}", but its contract says "${expected}"`,
+          step.callId,
+          `is compensated by "${step.compensationCallId}", but its contract says "${expected}"`,
         );
       }
     }
-    checkBudget(step.operationId, metadata);
+    checkBudget(step.callId, metadata);
 
-    const compensationId = step.compensationOperationId;
+    const compensationId = step.compensationCallId;
     if (compensationId !== null && this.contracts !== undefined) {
       const compensation = this.contracts.get(compensationId);
       if (compensation === undefined) {

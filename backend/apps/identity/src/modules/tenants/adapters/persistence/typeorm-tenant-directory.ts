@@ -14,7 +14,7 @@ export class TypeOrmTenantDirectory
   }
 
   /**
-   * The same tenant can repeat the reservation: the creation operation is idempotent.
+   * The same tenant can repeat the reservation: the creation call is idempotent.
    */
   async reserve(
     slug: string,

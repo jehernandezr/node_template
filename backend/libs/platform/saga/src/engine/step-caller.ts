@@ -13,7 +13,7 @@ import {
   DeadlineExceededError,
 } from '@platform/primitives';
 import { SagaErrorCode } from '../errors/saga-error-code.enum.js';
-import type { OperationInvoker } from '../invoker/operation-invoker.js';
+import type { CallInvoker } from '../invoker/call-invoker.js';
 import type { SagaCallContext } from '../model/saga-call-context.js';
 import type { SagaInstance } from '../model/saga-instance.js';
 import { SagaPayload } from '../model/saga-payload.js';
@@ -37,7 +37,7 @@ import {
 /** Collaborators of `StepCaller`. */
 export interface StepCallerDeps {
   readonly store: SagaStore;
-  readonly invoker: OperationInvoker;
+  readonly invoker: CallInvoker;
   readonly leases: LeaseKeeper;
   readonly settings: SagaSettings;
   readonly clock: Clock;
@@ -61,8 +61,8 @@ interface Dispatched {
 
 /**
  * Mechanics shared by forward steps and compensations: writes the
- * intent before calling (write-ahead), calls the operation through the
- * `OperationInvoker` inside a `Deadline` and a span, and performs the
+ * intent before calling (write-ahead), calls the call through the
+ * `CallInvoker` inside a `Deadline` and a span, and performs the
  * writes guarded by the lease token and the version.
  */
 export class StepCaller {
@@ -76,7 +76,7 @@ export class StepCaller {
   constructor(private readonly deps: StepCallerDeps) {}
 
   /**
-   * Dispatches one attempt of a step in either direction and calls the operation.
+   * Dispatches one attempt of a step in either direction and calls the call.
    * - A `Dispatched` entry (the process died after the dispatch) is invoked again as is.
    * - Any other recorded attempt is retried with its saved input, never a rebuilt one, with the same idempotency key.
    * - A first attempt builds its input with `target.buildInput` on a copy of the state; if it is not built or is not JSON, it writes `RequiresIntervention` with `InputBuildFailed` and returns `Halted`.
@@ -114,7 +114,7 @@ export class StepCaller {
               [SagaSpanAttribute.SagaId]: instance.id,
               [SagaSpanAttribute.StepIndex]: target.step.index,
               [SagaSpanAttribute.Direction]: target.direction,
-              [SagaSpanAttribute.Operation]: target.operationId,
+              [SagaSpanAttribute.Call]: target.callId,
             },
           },
         ),
@@ -190,7 +190,7 @@ export class StepCaller {
       ...(traceparent !== undefined && { traceparent }),
     };
     const outcome = await this.invoke(
-      target.operationId,
+      target.callId,
       dispatched.input,
       dispatched.idempotencyKey,
       deadline,
@@ -213,7 +213,7 @@ export class StepCaller {
     target: StepTarget,
     traceparent: string | undefined,
   ): Promise<Dispatched | { readonly halted: SagaInstance }> {
-    const { step, direction, operationId, entry } = target;
+    const { step, direction, callId, entry } = target;
     let input: unknown;
     if (entry === undefined) {
       const built = this.buildSerializable(() =>
@@ -246,7 +246,7 @@ export class StepCaller {
     const dispatched: StepLogEntry = {
       sagaId: instance.id,
       stepIndex: step.index,
-      operationId,
+      callId,
       direction,
       status: StepStatus.Dispatched,
       idempotencyKey: StepKey.of(instance.id, step.index, direction),
@@ -267,11 +267,11 @@ export class StepCaller {
   }
 
   /**
-   * Calls the operation within its deadline. An expired deadline is an uncertain
-   * result: the operation may have applied even though its response is no longer awaited.
+   * Calls the call within its deadline. An expired deadline is an uncertain
+   * result: the call may have applied even though its response is no longer awaited.
    */
   private async invoke(
-    operationId: string,
+    callId: string,
     input: unknown,
     idempotencyKey: string,
     deadline: Deadline,
@@ -279,7 +279,7 @@ export class StepCaller {
   ): Promise<CallOutcome<unknown>> {
     try {
       const result = await deadline.race((signal) =>
-        this.deps.invoker.invoke(operationId, input, idempotencyKey, {
+        this.deps.invoker.invoke(callId, input, idempotencyKey, {
           signal,
           deadline,
           context,

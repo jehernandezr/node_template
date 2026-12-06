@@ -48,7 +48,7 @@ export class LambdaBootstrap {
   private static readonly TELEMETRY_FLUSH_TIMEOUT_MS = 2000;
 
   /**
-   * Returns the function `handler`, for API Gateway events and for VPC Lattice events under `/internal/operations/`
+   * Returns the function `handler`, for API Gateway events and for VPC Lattice events under `/internal/calls/`
    * (any other Lattice path answers 404 without starting the service). The startup, secrets included, happens on the first
    * invocation and is retried if it fails.
    * @param definition Service definition.

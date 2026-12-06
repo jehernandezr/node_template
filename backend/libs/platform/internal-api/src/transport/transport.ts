@@ -8,14 +8,14 @@ import type { CallMeta } from './call-meta.js';
  */
 export abstract class Transport {
   /**
-   * Sends a call to the owner of the operation.
-   * @param operationId Operation id.
-   * @param input Operation input.
+   * Sends a call to the owner of the call.
+   * @param callId Call id.
+   * @param input Call input.
    * @param meta Call metadata.
    * @returns The outcome.
    */
   abstract invoke(
-    operationId: string,
+    callId: string,
     input: unknown,
     meta: CallMeta,
   ): Promise<CallOutcome<unknown>>;

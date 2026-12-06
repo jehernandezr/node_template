@@ -8,7 +8,7 @@ import { HmacSigner } from '../../signing/hmac-signer.js';
 import type { SignableRequest } from '../signable-request.js';
 
 const SECRET = 'test-secret-of-the-authenticator';
-const PATH = '/internal/operations/billing.invoices.create.v1';
+const PATH = '/internal/calls/billing.invoices.create.v1';
 const BODY = { input: { amount: 1 } };
 const START = new Date('2026-01-01T00:00:00.000Z');
 
@@ -174,7 +174,7 @@ describe('HmacInternalCallAuthenticator', () => {
       'an altered path',
       async (clock: FixedClock) =>
         signed(clock, {
-          path: '/internal/operations/billing.invoices.delete.v1',
+          path: '/internal/calls/billing.invoices.delete.v1',
         }),
     ],
     [

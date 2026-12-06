@@ -1,5 +1,5 @@
 import { InputViolation } from '../input-violation.js';
-import { OperationMetadata } from '../operation-metadata.js';
+import { CallMetadata } from '../call-metadata.js';
 
 describe('InputViolation', () => {
   it('builds a business error with the field errors', () => {
@@ -9,7 +9,7 @@ describe('InputViolation', () => {
       InputViolation.outcome('billing.reserve.v1', fieldErrors as never),
     ).toEqual({
       kind: 'business-error',
-      code: OperationMetadata.INVALID_INPUT_CODE,
+      code: CallMetadata.INVALID_INPUT_CODE,
       message: 'Invalid input for "billing.reserve.v1"',
       details: { fieldErrors },
     });

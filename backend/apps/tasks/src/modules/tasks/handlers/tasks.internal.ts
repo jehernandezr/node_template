@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import {
-  EraseTasksUserDataOperation,
-  ListTaskChangesOperation,
+  EraseTasksUserDataCall,
+  ListTaskChangesCall,
   type EraseTasksUserInput,
   type EraseTasksUserResult,
   type ListTaskChangesInput,
@@ -13,7 +13,7 @@ import { CallOutcome } from '@platform/primitives';
 import { EraseUserFromTasksUseCase } from '../application/use-cases/erase-user-from-tasks.use-case.js';
 import { ListTaskChangesUseCase } from '../application/use-cases/list-task-changes.use-case.js';
 
-/** Internal operations of tasks: erasing a user for the account deletion saga and the change feed for reports. */
+/** Internal calls of tasks: erasing a user for the account deletion saga and the change feed for reports. */
 @Injectable()
 export class TasksInternalHandler {
   constructor(
@@ -22,12 +22,12 @@ export class TasksInternalHandler {
   ) {}
 
   /**
-   * Internal operation that removes a user from every task of the shard as author or editor.
+   * Internal call that removes a user from every task of the shard as author or editor.
    * Repeating it changes nothing: the user no longer appears in any task.
    * @param input User to erase.
    * @returns How many tasks changed.
    */
-  @InternalHandler(EraseTasksUserDataOperation)
+  @InternalHandler(EraseTasksUserDataCall)
   async eraseUserData(
     input: EraseTasksUserInput,
   ): Promise<HandlerResult<EraseTasksUserResult>> {
@@ -38,11 +38,11 @@ export class TasksInternalHandler {
   }
 
   /**
-   * Internal operation that lists task changes after a cursor, for the reports projection.
+   * Internal call that lists task changes after a cursor, for the reports projection.
    * @param input Tenant, cursor and page size.
    * @returns One page of task changes.
    */
-  @InternalHandler(ListTaskChangesOperation)
+  @InternalHandler(ListTaskChangesCall)
   async listChanges(
     input: ListTaskChangesInput,
   ): Promise<HandlerResult<TaskChangePage>> {

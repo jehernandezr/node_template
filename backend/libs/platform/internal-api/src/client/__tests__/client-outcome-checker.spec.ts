@@ -1,15 +1,15 @@
-import { defineOperation } from '@contracts/platform';
+import { defineCall } from '@contracts/platform';
 import { CallOutcome } from '@platform/primitives';
 import { z } from 'zod';
 import { InternalApiReason } from '../../contract/internal-api-reason.enum.js';
-import { OperationResolver } from '../../contract/operation-resolver.js';
+import { CallResolver } from '../../contract/call-resolver.js';
 import { PayloadLimit } from '../../contract/payload-limit.js';
 import { InternalApiErrorCode } from '../../errors/internal-api-error-code.enum.js';
 import { ClientOutcomeChecker } from '../client-outcome-checker.js';
 
 const NO_FUNDS = 'BILLING.INVOICES.NO_FUNDS';
 
-const Create = defineOperation({
+const Create = defineCall({
   id: 'billing.invoices.create.v1',
   input: z.object({ amount: z.number() }),
   output: z.object({ id: z.string() }),
@@ -19,7 +19,7 @@ const Create = defineOperation({
   description: 'Creates an invoice.',
 });
 
-const descriptor = new OperationResolver().resolve(Create);
+const descriptor = new CallResolver().resolve(Create);
 
 describe('ClientOutcomeChecker', () => {
   const checker = new ClientOutcomeChecker(new PayloadLimit());

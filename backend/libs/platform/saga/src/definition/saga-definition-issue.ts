@@ -5,6 +5,6 @@ export interface SagaDefinitionIssue {
   readonly code: SagaDefinitionIssueCode;
   readonly sagaType: string;
   readonly stepIndex?: number;
-  readonly operationId?: string;
+  readonly callId?: string;
   readonly message: string;
 }

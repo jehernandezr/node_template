@@ -92,7 +92,7 @@ describe('SchemaExportBuilder', () => {
       expect(keys).not.toContain('$id');
     });
 
-    it('exports enums, constants, routes, operations, events and errors', () => {
+    it('exports enums, constants, routes, calls, events and errors', () => {
       const identity = exported.get('identity') as Obj;
 
       expect((identity['enums'] as Obj)['Permission']).toMatchObject({
@@ -123,7 +123,7 @@ describe('SchemaExportBuilder', () => {
           { name: 'after', kind: 'string', list: false },
         ],
       });
-      const ops = identity['operations'] as Obj[];
+      const ops = identity['calls'] as Obj[];
       expect(ops.find((o) => o['name'] === 'revokeUserSessions')).toMatchObject(
         {
           id: 'identity.sessions.revoke-for-user.v1',

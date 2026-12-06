@@ -39,7 +39,7 @@ export interface TransientFailureOutcome {
 
 /**
  * It is unknown whether the call applied its effects (timeout or cancellation
- * after sending). It is retried only if the operation is idempotent; otherwise,
+ * after sending). It is retried only if the call is idempotent; otherwise,
  * the state is queried or compensated.
  */
 export interface UncertainOutcome {

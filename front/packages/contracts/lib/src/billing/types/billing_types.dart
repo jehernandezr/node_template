@@ -1877,7 +1877,7 @@ final class MarkInvoiceFailedInput {
       contractHash([tenantId, invoiceId, failedAt, reason, attemptId]);
 }
 
-/// Invoice status after the operation.
+/// Invoice status after the call.
 @immutable
 final class InvoiceStateResult {
   const InvoiceStateResult({required this.invoiceId, required this.status});

@@ -1,6 +1,6 @@
-import { OperationResolver } from '../../contract/operation-resolver.js';
+import { CallResolver } from '../../contract/call-resolver.js';
 import { JsonSafetyChecker } from '../../contract/json-safety-checker.js';
-import { defineOperation, type OperationDefinition } from '@contracts/platform';
+import { defineCall, type CallDefinition } from '@contracts/platform';
 import { context as otelContext } from '@opentelemetry/api';
 import { AsyncLocalStorageContextManager } from '@opentelemetry/context-async-hooks';
 import {
@@ -20,11 +20,11 @@ import { ScriptedHandler } from './utils/scripted-handler.js';
 import { ServerHarness } from './utils/server-harness.js';
 
 const REGISTRY_COLLABORATORS = {
-  resolver: new OperationResolver(),
+  resolver: new CallResolver(),
   jsonSafety: new JsonSafetyChecker(),
 };
 
-const Reserve = defineOperation({
+const Reserve = defineCall({
   id: 'stock.reserve.v1',
   input: z.object({ sku: z.string(), qty: z.number().int().positive() }),
   output: z.object({ reservationId: z.string() }),
@@ -34,7 +34,7 @@ const Reserve = defineOperation({
   description: 'Reserves stock.',
 });
 
-const Release = defineOperation({
+const Release = defineCall({
   id: 'stock.release.v1',
   input: z.object({ reservationId: z.string() }),
   output: z.object({ released: z.boolean() }),
@@ -43,7 +43,7 @@ const Release = defineOperation({
   description: 'Releases a reservation.',
 });
 
-const Count = defineOperation({
+const Count = defineCall({
   id: 'stock.count.v1',
   input: z.object({ sku: z.string() }),
   output: z.object({ total: z.number() }),
@@ -61,7 +61,7 @@ const TRACEPARENT = `00-${TRACE_ID}-00f067aa0ba902b7-01`;
 
 describe('InternalRouter', () => {
   describe('registration', () => {
-    it('assertComplete, every registered operation has a handler, passes', () => {
+    it('assertComplete, every registered call has a handler, passes', () => {
       const harness = new ServerHarness();
       const registry = new ContractRegistry(REGISTRY_COLLABORATORS);
       registry.register(Reserve, Release);
@@ -71,7 +71,7 @@ describe('InternalRouter', () => {
       expect(() => harness.router.assertComplete(registry)).not.toThrow();
     });
 
-    it('assertComplete, operations without handler, throws MissingHandler naming only those', () => {
+    it('assertComplete, calls without handler, throws MissingHandler naming only those', () => {
       const harness = new ServerHarness();
       const registry = new ContractRegistry(REGISTRY_COLLABORATORS);
       registry.register(Reserve, Release, Count);
@@ -85,7 +85,7 @@ describe('InternalRouter', () => {
       );
     });
 
-    it('register, operation already has a handler, throws DuplicateOperation', () => {
+    it('register, call already has a handler, throws DuplicateCall', () => {
       const harness = new ServerHarness();
       harness.router.register(Count, new ScriptedHandler<typeof Count>());
 
@@ -93,35 +93,35 @@ describe('InternalRouter', () => {
         harness.router.register(Count, new ScriptedHandler<typeof Count>()),
       ).toThrow(
         expect.objectContaining({
-          code: InternalApiErrorCode.DuplicateOperation,
+          code: InternalApiErrorCode.DuplicateCall,
         }),
       );
     });
 
-    it('register, value that is not a descriptor, throws InvalidOperation', () => {
+    it('register, value that is not a descriptor, throws InvalidCall', () => {
       const harness = new ServerHarness();
-      const plain = { id: 'stock.plain.v1' } as OperationDefinition;
+      const plain = { id: 'stock.plain.v1' } as CallDefinition;
 
       expect(() =>
         harness.router.register(plain, new ScriptedHandler<typeof Reserve>()),
       ).toThrow(
         expect.objectContaining({
-          code: InternalApiErrorCode.InvalidOperation,
+          code: InternalApiErrorCode.InvalidCall,
         }),
       );
     });
   });
 
   describe('handle', () => {
-    it('handle, unknown operation, answers unknown-operation', async () => {
+    it('handle, unknown call, answers unknown-call', async () => {
       const harness = new ServerHarness();
 
       await expect(
         harness.router.handle('stock.nope.v1', {}, harness.meta('k')),
       ).resolves.toEqual(
         CallOutcome.protocolViolation(
-          InternalApiReason.UnknownOperation,
-          InternalApiErrorCode.UnknownOperation,
+          InternalApiReason.UnknownCall,
+          InternalApiErrorCode.UnknownCall,
         ),
       );
     });

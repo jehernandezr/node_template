@@ -1,4 +1,4 @@
-/** How a call reaches the service that owns the operation. */
+/** How a call reaches the service that owns the call. */
 export enum InternalTransportKind {
   /** Over signed HTTP to another process. */
   Http = 'http',

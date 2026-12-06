@@ -467,7 +467,7 @@
         { "name": "GetSaga", "value": "identity.sagas.get" }
       ]
     },
-    "IdentityOperation": {
+    "IdentityCall": {
       "values": [
         {
           "name": "RevokeUserSessions",
@@ -1452,7 +1452,7 @@
       "additionalProperties": false,
       "description": "Reactivates a suspended user."
     },
-    "UserOperationResult": {
+    "UserCallResult": {
       "type": "object",
       "properties": {
         "userId": { "$ref": "../../platform/export/contract.json#/schemas/Id" },
@@ -1957,7 +1957,7 @@
       "additionalProperties": false,
       "description": "Tenant the open session switches to."
     },
-    "TenantOperationResult": {
+    "TenantCallResult": {
       "type": "object",
       "properties": {
         "tenantId": {
@@ -1966,7 +1966,7 @@
         "status": { "$ref": "#/schemas/TenantLifecycle" }
       },
       "required": ["tenantId", "status"],
-      "description": "Result of an operation on the lifecycle of a tenant."
+      "description": "Result of a call on the lifecycle of a tenant."
     },
     "CreateTenantInput": {
       "type": "object",
@@ -5083,7 +5083,7 @@
       "description": "Returns the status of an own saga or one of the tenant."
     }
   ],
-  "operations": [
+  "calls": [
     {
       "name": "revokeUserSessions",
       "id": "identity.sessions.revoke-for-user.v1",
@@ -5114,7 +5114,7 @@
       "id": "identity.users.suspend.v1",
       "version": 1,
       "input": { "$ref": "#/schemas/SuspendUserInput" },
-      "output": { "$ref": "#/schemas/UserOperationResult" },
+      "output": { "$ref": "#/schemas/UserCallResult" },
       "idempotent": true,
       "mutating": true,
       "compensatedBy": "identity.users.reactivate.v1",
@@ -5127,7 +5127,7 @@
       "id": "identity.users.reactivate.v1",
       "version": 1,
       "input": { "$ref": "#/schemas/ReactivateUserInput" },
-      "output": { "$ref": "#/schemas/UserOperationResult" },
+      "output": { "$ref": "#/schemas/UserCallResult" },
       "idempotent": true,
       "mutating": true,
       "compensatedBy": "identity.users.suspend.v1",
@@ -5165,7 +5165,7 @@
       "id": "identity.tenants.discard.v1",
       "version": 1,
       "input": { "$ref": "#/schemas/TenantRefInput" },
-      "output": { "$ref": "#/schemas/TenantOperationResult" },
+      "output": { "$ref": "#/schemas/TenantCallResult" },
       "idempotent": true,
       "mutating": true,
       "compensatedBy": "none",
@@ -5179,7 +5179,7 @@
       "id": "identity.tenants.suspend.v1",
       "version": 1,
       "input": { "$ref": "#/schemas/SuspendTenantInput" },
-      "output": { "$ref": "#/schemas/TenantOperationResult" },
+      "output": { "$ref": "#/schemas/TenantCallResult" },
       "idempotent": true,
       "mutating": true,
       "compensatedBy": "identity.tenants.reactivate.v1",
@@ -5192,7 +5192,7 @@
       "id": "identity.tenants.reactivate.v1",
       "version": 1,
       "input": { "$ref": "#/schemas/TenantRefInput" },
-      "output": { "$ref": "#/schemas/TenantOperationResult" },
+      "output": { "$ref": "#/schemas/TenantCallResult" },
       "idempotent": true,
       "mutating": true,
       "compensatedBy": "identity.tenants.suspend.v1",
@@ -5223,7 +5223,7 @@
       "id": "identity.tenants.activate.v1",
       "version": 1,
       "input": { "$ref": "#/schemas/TenantRefInput" },
-      "output": { "$ref": "#/schemas/TenantOperationResult" },
+      "output": { "$ref": "#/schemas/TenantCallResult" },
       "idempotent": true,
       "mutating": true,
       "compensatedBy": "none",
@@ -5579,7 +5579,7 @@
         "retryable": false,
         "audience": "public",
         "messageKey": "error_identity_mfa_step_up_required",
-        "description": "The operation requires verifying the second factor again."
+        "description": "The call requires verifying the second factor again."
       },
       {
         "name": "MfaMethodUnavailable",

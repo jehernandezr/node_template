@@ -15,7 +15,7 @@ const knownErrorCodes = new Set<string>([
   BillingReference.QuotaExceeded,
 ]);
 
-/** Step-up routes: sensitive operations that require a recent MFA. */
+/** Step-up routes: sensitive calls that require a recent MFA. */
 const StepUpRouteIds = [
   IdentityRoute.ChangePassword,
   IdentityRoute.RequestEmailChange,
@@ -69,7 +69,7 @@ describe('identity routes contract', () => {
     expect(route.errors).toContain(IdentityErrorCode.MfaStepUpRequired);
   });
 
-  it('marks exactly the sensitive operations as step-up routes', () => {
+  it('marks exactly the sensitive calls as step-up routes', () => {
     const stepUp = routes
       .filter((route) => route.access.mfaMaxAgeMinutes !== undefined)
       .map((route) => route.id);

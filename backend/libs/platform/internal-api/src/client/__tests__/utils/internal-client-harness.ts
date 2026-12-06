@@ -9,12 +9,12 @@ import {
 import { CallOutcomeFactory, FailureClassifier } from '@platform/primitives';
 import { ContractRegistry } from '../../../contract/contract-registry.js';
 import { PayloadLimit } from '../../../contract/payload-limit.js';
-import { OperationResolver } from '../../../contract/operation-resolver.js';
+import { CallResolver } from '../../../contract/call-resolver.js';
 import { CallErrorTranslator } from '../../call-error-translator.js';
 import { ClientOutcomeChecker } from '../../client-outcome-checker.js';
 import { ExternalApiPolicy } from '../../external-api-policy.js';
 import { InternalClient } from '../../internal-client.js';
-import { OperationPolicyResolver } from '../../operation-policy-resolver.js';
+import { CallPolicyResolver } from '../../call-policy-resolver.js';
 import { ScriptedTransport } from './scripted-transport.js';
 
 /**
@@ -41,8 +41,8 @@ export class InternalClientHarness {
     this.client = new InternalClient({
       transport: this.transport,
       resilience: this.resilience,
-      resolver: new OperationResolver(),
-      policies: new OperationPolicyResolver(this.resilience),
+      resolver: new CallResolver(),
+      policies: new CallPolicyResolver(this.resilience),
       translator: new CallErrorTranslator(
         new CallOutcomeFactory(new FailureClassifier()),
       ),

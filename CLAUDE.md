@@ -42,7 +42,7 @@ Rules for working in this repository. Read [docs/ARCHITECTURE.md](docs/ARCHITECT
 - `@aws-sdk/*` only appears in `backend/libs/platform/adapters/aws`. <!-- id: claude.code.12 -->
 - Use enums for events, errors, permissions, queues and jobs. Never write those identifiers as string literals. <!-- id: claude.code.13 -->
 - Every new identifier is a UUIDv7 generated with the `IdGenerator` port. The two exceptions are in ADR 0003: `audit_log.id` and ids derived with `DerivedIds`. <!-- id: claude.code.14 -->
-- Every internal operation that changes data declares its compensation. <!-- id: claude.code.15 -->
+- Every internal call that changes data declares its compensation. <!-- id: claude.code.15 -->
 - Contracts are written in TypeScript with zod in `backend/libs/contracts/<service>`, with `enums`, `constants`, `types`, `schemas`, `http`, `internal` and `events` folders. <!-- id: claude.code.16 -->
 - A change in `backend/libs/contracts` requires regenerating the Dart in `front/packages/contracts` in the same change. <!-- id: claude.code.17 -->
 - Every client (backend or front) validates the request against the contract before calling over HTTP. <!-- id: claude.code.18 -->

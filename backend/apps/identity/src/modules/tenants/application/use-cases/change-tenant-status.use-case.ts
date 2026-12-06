@@ -4,7 +4,7 @@ import {
   TenantReactivatedEvent,
   TenantLifecycle,
   TenantSuspendedEvent,
-  type TenantOperationResult,
+  type TenantCallResult,
 } from '@contracts/identity';
 import { AuthStateWriter } from '@platform/auth';
 import { Clock, TransactionManager, DurationMs } from '@platform/kernel';
@@ -37,7 +37,7 @@ export class ChangeTenantStatusUseCase {
    * @returns Its resulting status.
    * @throws IdentityError `IDENTITY.TENANT.NOT_FOUND` if it does not exist.
    */
-  activate(tenantId: string): Promise<TenantOperationResult> {
+  activate(tenantId: string): Promise<TenantCallResult> {
     return this.change(tenantId, async (tenant) => {
       if (tenant.activate()) {
         await this.tenants.forTenant(tenantId).update(tenant);
@@ -51,7 +51,7 @@ export class ChangeTenantStatusUseCase {
    * @returns Its resulting status.
    * @throws IdentityError `IDENTITY.TENANT.NOT_FOUND` if it does not exist.
    */
-  async suspend(tenantId: string): Promise<TenantOperationResult> {
+  async suspend(tenantId: string): Promise<TenantCallResult> {
     const now = this.clock.now();
     const result = await this.change(tenantId, async (tenant) => {
       if (tenant.suspend()) {
@@ -76,7 +76,7 @@ export class ChangeTenantStatusUseCase {
    * @returns Its resulting status.
    * @throws IdentityError `IDENTITY.TENANT.NOT_FOUND` if it does not exist.
    */
-  async reactivate(tenantId: string): Promise<TenantOperationResult> {
+  async reactivate(tenantId: string): Promise<TenantCallResult> {
     const now = this.clock.now();
     const result = await this.change(tenantId, async (tenant) => {
       if (tenant.reactivate()) {
@@ -103,7 +103,7 @@ export class ChangeTenantStatusUseCase {
    * @param tenantId Tenant to discard.
    * @returns Its status before the discard, or `Deleting` if it no longer exists.
    */
-  async discard(tenantId: string): Promise<TenantOperationResult> {
+  async discard(tenantId: string): Promise<TenantCallResult> {
     const tenant = await this.tenants.forTenant(tenantId).find(tenantId);
     if (tenant === undefined) {
       return { tenantId, status: TenantLifecycle.Deleting };
@@ -123,7 +123,7 @@ export class ChangeTenantStatusUseCase {
   private async change(
     tenantId: string,
     apply: (tenant: Tenant) => Promise<void>,
-  ): Promise<TenantOperationResult> {
+  ): Promise<TenantCallResult> {
     return this.transactions.runInTransaction(async () => {
       const tenant = await this.tenants.forTenant(tenantId).find(tenantId);
       if (tenant === undefined) {

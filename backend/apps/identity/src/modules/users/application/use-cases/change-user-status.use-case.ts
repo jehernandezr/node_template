@@ -4,7 +4,7 @@ import {
   RevocationReason,
   UserReactivatedEvent,
   UserSuspendedEvent,
-  type UserOperationResult,
+  type UserCallResult,
 } from '@contracts/identity';
 import { AuthStateWriter } from '@platform/auth';
 import { Clock, TransactionManager, DurationMs } from '@platform/kernel';
@@ -17,7 +17,7 @@ import { UserRepository } from '../../domain/ports/user.repository.js';
 import { UserReader } from '../user-reader.js';
 
 /**
- * Suspends and reactivates users. Each operation is idempotent and the compensation of the other. The epoch
+ * Suspends and reactivates users. Each call is idempotent and the compensation of the other. The epoch
  * `auth:epoch:user:{id}` with `suspended` makes the other services reject their tokens at once. Reactivating a
  * user also cancels the tenant departures a deletion of their account had reserved.
  */
@@ -41,7 +41,7 @@ export class ChangeUserStatusUseCase {
    * @returns The user and their status.
    * @throws IdentityError `IDENTITY.USER.NOT_FOUND` if the user does not exist.
    */
-  async suspend(userId: string, reason?: string): Promise<UserOperationResult> {
+  async suspend(userId: string, reason?: string): Promise<UserCallResult> {
     const ref = await this.reader.requireRef(userId);
     const now = this.clock.now();
     const result = await this.inTransaction(ref, async (user) => {
@@ -74,7 +74,7 @@ export class ChangeUserStatusUseCase {
    * @returns The user and their status.
    * @throws IdentityError `IDENTITY.USER.NOT_FOUND` if the user does not exist.
    */
-  async reactivate(userId: string): Promise<UserOperationResult> {
+  async reactivate(userId: string): Promise<UserCallResult> {
     const ref = await this.reader.requireRef(userId);
     const now = this.clock.now();
     const result = await this.inTransaction(ref, async (user) => {

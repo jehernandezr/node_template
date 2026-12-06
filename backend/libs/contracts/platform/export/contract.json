@@ -449,7 +449,7 @@
     }
   },
   "routes": [],
-  "operations": [],
+  "calls": [],
   "events": [],
   "commands": [],
   "errors": {
@@ -650,7 +650,7 @@
         "retryable": false,
         "audience": "public",
         "messageKey": "error_platform_access_feature_not_included",
-        "description": "The tenant plan does not include the feature the operation requires."
+        "description": "The tenant plan does not include the feature the call requires."
       },
       {
         "name": "AccessFlagDisabled",
@@ -767,7 +767,7 @@
         "retryable": true,
         "audience": "public",
         "messageKey": "error_platform_resilience_circuit_open",
-        "description": "A service the operation depends on is not available right now."
+        "description": "A service the call depends on is not available right now."
       },
       {
         "name": "ResilienceTimeout",
@@ -776,7 +776,7 @@
         "retryable": true,
         "audience": "public",
         "messageKey": "error_platform_resilience_timeout",
-        "description": "The operation took longer than allowed."
+        "description": "The call took longer than allowed."
       },
       {
         "name": "ResilienceBulkheadFull",
@@ -785,7 +785,7 @@
         "retryable": true,
         "audience": "public",
         "messageKey": "error_platform_resilience_bulkhead_full",
-        "description": "There are too many operations in progress. Try again in a few moments."
+        "description": "There are too many calls in progress. Try again in a few moments."
       },
       {
         "name": "ResilienceOverloaded",

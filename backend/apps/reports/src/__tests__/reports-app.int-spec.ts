@@ -7,7 +7,7 @@ import {
 } from '@contracts/notifications';
 import { PlatformErrorCode } from '@contracts/platform';
 import {
-  EraseReportsUserDataOperation,
+  EraseReportsUserDataCall,
   type ReportDownload,
   ReportFormat,
   ReportGranularity,
@@ -17,7 +17,7 @@ import {
   ReportsCommand,
   ReportsErrorCode,
   ReportsEvent,
-  ReportsTenantDirectoryOperations,
+  ReportsTenantDirectoryCalls,
   ReportType,
 } from '@contracts/reports';
 import { TaskField, TasksEvent, TaskStatus } from '@contracts/tasks';
@@ -518,10 +518,10 @@ new ContainerRuntime(process.env).describeIfAvailable(
     it('erases the requester from the runs of every shard and repeats without error', async () => {
       const first = await app
         .internal()
-        .invoke(EraseReportsUserDataOperation, { user: author });
+        .invoke(EraseReportsUserDataCall, { user: author });
       const again = await app
         .internal()
-        .invoke(EraseReportsUserDataOperation, { user: author });
+        .invoke(EraseReportsUserDataCall, { user: author });
 
       expect(first).toMatchObject({ kind: CallOutcomeKind.Success });
       expect(again).toMatchObject({ value: { affectedRows: 0 } });
@@ -541,7 +541,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
 
     it('places a tenant onboarded by identity in the shard of its group once and takes it out when the onboarding is undone', async () => {
       const rehearsal = new TenantDirectoryRehearsal(
-        ReportsTenantDirectoryOperations,
+        ReportsTenantDirectoryCalls,
         app.internal(),
         app.servers,
       );

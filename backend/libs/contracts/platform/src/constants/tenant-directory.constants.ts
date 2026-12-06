@@ -1,4 +1,4 @@
-/** Limits and timeouts of the operations that place a tenant in a service's shard directory. */
+/** Limits and timeouts of the calls that place a tenant in a service's shard directory. */
 export const TenantDirectoryLimits = {
   /** Maximum length of the identifier of a region or a shard group. */
   fieldMaxLength: 64,

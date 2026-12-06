@@ -65,7 +65,7 @@ describe('SagaEngine.start', () => {
 
       expect(second.id).toBe(first.id);
       expect(second.status).toBe(SagaStatus.Completed);
-      expect(participant.operations()).toHaveLength(3);
+      expect(participant.callIds()).toHaveLength(3);
     });
 
     it('treats the input as the same even when the keys come in another order', async () => {
@@ -83,7 +83,7 @@ describe('SagaEngine.start', () => {
       );
 
       expect(second.id).toBe(first.id);
-      expect(participant.operations()).toHaveLength(3);
+      expect(participant.callIds()).toHaveLength(3);
     });
 
     it('rejects the same key with another input with IdempotencyKeyConflict', async () => {
@@ -103,7 +103,7 @@ describe('SagaEngine.start', () => {
           ),
         ),
       ).toBe(SagaErrorCode.IdempotencyKeyConflict);
-      expect(participant.operations()).toHaveLength(3);
+      expect(participant.callIds()).toHaveLength(3);
     });
 
     it('rejects the same key from another saga type', async () => {
@@ -168,7 +168,7 @@ describe('SagaEngine.start', () => {
       });
 
       expect((await kit.store.get(id))?.status).toBe(SagaStatus.Completed);
-      expect(participant.operations()).toHaveLength(3);
+      expect(participant.callIds()).toHaveLength(3);
     });
 
     it('runs no step if the transaction rolls back after starting', async () => {
@@ -192,7 +192,7 @@ describe('SagaEngine.start', () => {
       const result = await kit.sagas.start(ThreeStepSaga, {});
 
       expect(result.status).toBe(SagaStatus.Completed);
-      expect(participant.operations()).toHaveLength(3);
+      expect(participant.callIds()).toHaveLength(3);
     });
   });
 

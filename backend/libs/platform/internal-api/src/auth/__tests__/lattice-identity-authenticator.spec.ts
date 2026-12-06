@@ -8,7 +8,7 @@ const ACCOUNT = '123456789012';
 function from(identity: string | undefined): SignableRequest {
   return {
     method: 'POST',
-    path: '/internal/operations/identity.access.check.v1',
+    path: '/internal/calls/identity.access.check.v1',
     body: { input: {} },
     headers: { [InternalHeader.LatticeIdentity]: identity },
   };

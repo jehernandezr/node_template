@@ -1,12 +1,12 @@
-import { Compensation, defineOperation } from '@contracts/platform';
-import { OperationResolver } from '@platform/internal-api';
+import { Compensation, defineCall } from '@contracts/platform';
+import { CallResolver } from '@platform/internal-api';
 import { z } from 'zod';
 import { SagaError } from '../../errors/saga-error.js';
 import { SagaErrorCode } from '../../errors/saga-error-code.enum.js';
 import { StepStatus } from '../../model/step-status.enum.js';
 import { SagaFlow } from '../saga-flow.js';
 
-const CREATE_A = defineOperation({
+const CREATE_A = defineCall({
   id: 'a.item.create.v1',
   input: z.object({ name: z.string() }),
   output: z.object({ id: z.string() }),
@@ -14,7 +14,7 @@ const CREATE_A = defineOperation({
   compensatedBy: 'a.item.remove.v1',
   description: 'Creates an a.',
 });
-const CREATE_B = defineOperation({
+const CREATE_B = defineCall({
   id: 'b.item.create.v1',
   input: z.unknown(),
   output: z.unknown(),
@@ -22,7 +22,7 @@ const CREATE_B = defineOperation({
   compensatedBy: 'b.item.remove.v1',
   description: 'Creates a b.',
 });
-const SEND = defineOperation({
+const SEND = defineCall({
   id: 'post.item.send.v1',
   input: z.unknown(),
   output: z.unknown(),
@@ -31,7 +31,7 @@ const SEND = defineOperation({
   compensationReason: 'A sent post cannot be recalled.',
   description: 'Sends a post.',
 });
-const UNDOABLE_A = defineOperation({
+const UNDOABLE_A = defineCall({
   id: 'a.item.create-final.v1',
   input: z.unknown(),
   output: z.unknown(),
@@ -40,7 +40,7 @@ const UNDOABLE_A = defineOperation({
   compensationReason: 'Nothing undoes it.',
   description: 'Creates an a for good.',
 });
-const RESERVE = defineOperation({
+const RESERVE = defineCall({
   id: 'stock.reserve.v1',
   input: z.object({ sku: z.string() }),
   output: z.object({ reservationId: z.string() }),
@@ -48,7 +48,7 @@ const RESERVE = defineOperation({
   compensatedBy: 'stock.release.v1',
   description: 'Reserves stock.',
 });
-const LOOKUP = defineOperation({
+const LOOKUP = defineCall({
   id: 'stock.lookup.v1',
   input: z.object({ sku: z.string() }),
   output: z.object({ price: z.number() }),
@@ -56,7 +56,7 @@ const LOOKUP = defineOperation({
   mutating: false,
   description: 'Reads a price.',
 });
-const SHIP = defineOperation({
+const SHIP = defineCall({
   id: 'stock.ship.v1',
   input: z.object({ reservationId: z.string() }),
   output: z.object({ shipmentId: z.string() }),
@@ -65,7 +65,7 @@ const SHIP = defineOperation({
   compensationReason: 'A shipment cannot be recalled.',
   description: 'Ships.',
 });
-const EMAIL = defineOperation({
+const EMAIL = defineCall({
   id: 'mail.send.v1',
   input: z.object({ to: z.string() }),
   output: z.object({ sent: z.boolean() }),
@@ -92,9 +92,9 @@ function codeOf(fn: () => unknown): unknown {
 }
 
 describe('SagaFlow', () => {
-  const resolver = new OperationResolver();
+  const resolver = new CallResolver();
 
-  it('compiles the steps, the pivot and the compensation operations', () => {
+  it('compiles the steps, the pivot and the compensation calls', () => {
     const flow = new SagaFlow<Order>(resolver);
     flow
       .step(CREATE_A)
@@ -107,12 +107,12 @@ describe('SagaFlow', () => {
 
     expect(compiled.type).toBe('valid');
     expect(compiled.pivotIndex).toBe(2);
-    expect(compiled.steps.map((s) => s.operationId)).toEqual([
+    expect(compiled.steps.map((s) => s.callId)).toEqual([
       'a.item.create.v1',
       'b.item.create.v1',
       'post.item.send.v1',
     ]);
-    expect(compiled.steps.map((s) => s.compensationOperationId)).toEqual([
+    expect(compiled.steps.map((s) => s.compensationCallId)).toEqual([
       'a.item.remove.v1',
       'b.item.remove.v1',
       null,
@@ -200,14 +200,14 @@ describe('SagaFlow', () => {
 
     const compiled = flow.compile('order');
 
-    expect(compiled.steps.map((s) => s.compensationOperationId)).toEqual([
+    expect(compiled.steps.map((s) => s.compensationCallId)).toEqual([
       'stock.release.v1',
       null,
     ]);
     expect(compiled.steps[0]?.definition).toBe(RESERVE);
   });
 
-  it('rejects an operation with Compensation.None before the pivot', () => {
+  it('rejects a call with Compensation.None before the pivot', () => {
     const flow = new SagaFlow<Order>(resolver);
     flow.step(SHIP);
 
@@ -216,7 +216,7 @@ describe('SagaFlow', () => {
     );
   });
 
-  it('accepts a read-only operation before the pivot, with nothing to compensate', () => {
+  it('accepts a read-only call before the pivot, with nothing to compensate', () => {
     const flow = new SagaFlow<Order>(resolver);
     flow
       .step(LOOKUP)
@@ -227,11 +227,11 @@ describe('SagaFlow', () => {
 
     const compiled = flow.compile('order');
 
-    expect(compiled.steps[0]?.compensationOperationId).toBeNull();
+    expect(compiled.steps[0]?.compensationCallId).toBeNull();
     expect(compiled.steps[0]?.afterPivot).toBe(false);
   });
 
-  it('rejects a non-idempotent operation after the pivot', () => {
+  it('rejects a non-idempotent call after the pivot', () => {
     const flow = new SagaFlow<Order>(resolver);
     flow.step(RESERVE).pivot().step(EMAIL);
 
@@ -247,8 +247,8 @@ describe('SagaFlow', () => {
     const first = flow.compile('repeatable');
     const second = flow.compile('repeatable');
 
-    expect(second.steps.map((s) => s.operationId)).toEqual(
-      first.steps.map((s) => s.operationId),
+    expect(second.steps.map((s) => s.callId)).toEqual(
+      first.steps.map((s) => s.callId),
     );
   });
 });

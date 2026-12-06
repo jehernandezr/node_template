@@ -46,12 +46,12 @@ export interface SwitchTenantRequest {
 }
 
 /** Result of suspending, reactivating or discarding a tenant. */
-export interface TenantOperationResult {
+export interface TenantCallResult {
   tenantId: string;
   status: TenantLifecycle;
 }
 
-/** Input of the internal operation that creates a tenant in provisioning. */
+/** Input of the internal call that creates a tenant in provisioning. */
 export interface CreateTenantInput {
   tenantId: string;
   slug: string;
@@ -61,12 +61,12 @@ export interface CreateTenantInput {
   ownerUserId: string;
 }
 
-/** Input of the internal operations that only need the tenant. */
+/** Input of the internal calls that only need the tenant. */
 export interface TenantRefInput {
   tenantId: string;
 }
 
-/** Input of the internal operation that suspends a tenant. */
+/** Input of the internal call that suspends a tenant. */
 export interface SuspendTenantInput {
   tenantId: string;
   reason?: string;

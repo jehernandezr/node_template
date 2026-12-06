@@ -5,14 +5,14 @@ import { TransactionManager } from '@platform/kernel';
 import { CallOutcome } from '@platform/primitives';
 import { InternalClient } from '../../client/internal-client.js';
 import {
-  InMemoryProcessedOperationStore,
+  InMemoryProcessedCallStore,
   RecordingTransactionManager,
 } from '../../__tests__/utils/index.js';
 import { HandlerUnitOfWork } from '../handler-unit-of-work.enum.js';
 import { InternalApiModule } from '../internal-api.module.js';
 import { InternalTransportKind } from '../internal-transport-kind.enum.js';
 import { InternalApiPlatformTestingModule } from './utils/internal-api-platform-testing.module.js';
-import { E2eOperations } from './utils/e2e-operations.js';
+import { E2eCalls } from './utils/e2e-calls.js';
 import { GreeterHandlers } from './utils/greeter-handlers.js';
 
 const transactions = new RecordingTransactionManager();
@@ -32,8 +32,8 @@ async function greetWith(unitOfWork?: HandlerUnitOfWork): Promise<unknown> {
       RecordingTransactionsModule,
       InternalApiModule.forRoot({
         transport: InternalTransportKind.InProcess,
-        processedStore: InMemoryProcessedOperationStore,
-        operations: [E2eOperations.Greet],
+        processedStore: InMemoryProcessedCallStore,
+        calls: [E2eCalls.Greet],
         ...(unitOfWork === undefined ? {} : { unitOfWork }),
       }),
     ],
@@ -43,7 +43,7 @@ async function greetWith(unitOfWork?: HandlerUnitOfWork): Promise<unknown> {
   try {
     return await ref
       .get(InternalClient)
-      .call(E2eOperations.Greet, { name: 'Ana' }, { idempotencyKey: 'k-1' });
+      .call(E2eCalls.Greet, { name: 'Ana' }, { idempotencyKey: 'k-1' });
   } finally {
     await ref.close();
   }

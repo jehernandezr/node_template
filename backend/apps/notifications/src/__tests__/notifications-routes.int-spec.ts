@@ -4,7 +4,7 @@ import {
   NotificationsErrorCode,
   NotificationsRoute,
   NotificationType,
-  NotifyUserOperation,
+  NotifyUserCall,
   TemplateParameter,
 } from '@contracts/notifications';
 import type { RouteDefinition } from '@contracts/platform';
@@ -59,7 +59,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
     const notify = async (member: typeof ANA): Promise<string> => {
       sequence += 1;
       const notificationId = `0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9d${String(sequence).padStart(2, '0')}`;
-      await app.internal().invoke(NotifyUserOperation, {
+      await app.internal().invoke(NotifyUserCall, {
         notificationId,
         user: { userId: member.userId, homeTenantId: member.tenantId },
         tenantId: member.tenantId,

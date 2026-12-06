@@ -1,16 +1,16 @@
-import { defineOperation } from '@contracts/platform';
+import { defineCall } from '@contracts/platform';
 import { CallOutcome } from '@platform/primitives';
 import { z } from 'zod';
 import { InternalApiReason } from '../../contract/internal-api-reason.enum.js';
-import { OperationResolver } from '../../contract/operation-resolver.js';
+import { CallResolver } from '../../contract/call-resolver.js';
 import { PayloadLimit } from '../../contract/payload-limit.js';
 import { InternalApiErrorCode } from '../../errors/internal-api-error-code.enum.js';
 import { HandlerOutcomeChecker } from '../handler-outcome-checker.js';
-import { OperationRoute } from '../operation-route.js';
+import { CallRoute } from '../call-route.js';
 import { ScriptedHandler } from './utils/scripted-handler.js';
 import { ServerHarness } from './utils/server-harness.js';
 
-const Reserve = defineOperation({
+const Reserve = defineCall({
   id: 'stock.reserve.v1',
   input: z.object({ sku: z.string(), qty: z.number().int().positive() }),
   output: z.object({ reservationId: z.string() }),
@@ -20,8 +20,8 @@ const Reserve = defineOperation({
   description: 'Reserves stock.',
 });
 
-const route = OperationRoute.bind(
-  new OperationResolver().resolve(Reserve),
+const route = CallRoute.bind(
+  new CallResolver().resolve(Reserve),
   new ScriptedHandler(),
 );
 

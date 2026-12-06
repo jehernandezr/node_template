@@ -9,7 +9,7 @@
   "paths": {
     "/v1/notifications": {
       "get": {
-        "operationId": "notifications.inbox.list",
+        "callId": "notifications.inbox.list",
         "description": "Lists the notifications in the user inbox.",
         "parameters": [
           {
@@ -59,7 +59,7 @@
     },
     "/v1/notifications/unread-count": {
       "get": {
-        "operationId": "notifications.inbox.unread-count",
+        "callId": "notifications.inbox.unread-count",
         "description": "Counts the unread notifications in the user inbox.",
         "parameters": [],
         "responses": {
@@ -96,7 +96,7 @@
     },
     "/v1/notifications/{notificationId}/read": {
       "post": {
-        "operationId": "notifications.inbox.mark-read",
+        "callId": "notifications.inbox.mark-read",
         "description": "Marks a notification as read; repeating it does not fail.",
         "parameters": [
           {
@@ -144,7 +144,7 @@
     },
     "/v1/notifications/read-all": {
       "post": {
-        "operationId": "notifications.inbox.mark-all-read",
+        "callId": "notifications.inbox.mark-all-read",
         "description": "Marks all notifications of the user as read.",
         "parameters": [],
         "responses": {
@@ -184,7 +184,7 @@
     },
     "/v1/notification-preferences": {
       "get": {
-        "operationId": "notifications.preferences.get",
+        "callId": "notifications.preferences.get",
         "description": "Returns the notification preferences of the user.",
         "parameters": [],
         "responses": {
@@ -221,7 +221,7 @@
         "x-permissions": []
       },
       "put": {
-        "operationId": "notifications.preferences.save",
+        "callId": "notifications.preferences.save",
         "description": "Saves the notification preferences of the user.",
         "parameters": [],
         "responses": {

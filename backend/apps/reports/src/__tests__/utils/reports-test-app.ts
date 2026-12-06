@@ -8,7 +8,7 @@ import {
 } from '@platform/messaging';
 import {
   IdentityStub,
-  InternalOperationsClient,
+  InternalCallsClient,
   ServiceTestApp,
   ServiceTestServers,
   type StubMember,
@@ -78,7 +78,7 @@ export class ReportsTestApp {
   }
 
   /** A client of the reports internal API. */
-  internal(): InternalOperationsClient {
+  internal(): InternalCallsClient {
     return this.app.internal();
   }
 

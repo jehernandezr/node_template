@@ -6,10 +6,10 @@ import {
   ReleaseHandler,
   ReserveHandler,
   StockLedger,
-  StockOperations,
+  StockCalls,
 } from './utils/stock-ledger.js';
 
-const { Reserve, Release } = StockOperations;
+const { Reserve, Release } = StockCalls;
 const FORWARD = 'saga-1:0:forward';
 const COMPENSATE = 'saga-1:0:compensate';
 
@@ -19,8 +19,8 @@ function setup(gate?: Promise<void>) {
   const reserve = new ReserveHandler(ledger, gate);
   harness.router.register(Reserve, reserve);
   harness.router.register(Release, new ReleaseHandler(ledger));
-  const call = (operationId: string, input: unknown, key: string) =>
-    harness.router.handle(operationId, input, harness.meta(key));
+  const call = (callId: string, input: unknown, key: string) =>
+    harness.router.handle(callId, input, harness.meta(key));
   return { harness, ledger, reserve, call };
 }
 

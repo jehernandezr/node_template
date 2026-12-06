@@ -1,5 +1,5 @@
 import type { Type } from '@nestjs/common';
-import type { OperationDefinition } from '@contracts/platform';
+import type { CallDefinition } from '@contracts/platform';
 import type { PurgeableStore } from '@platform/kernel';
 import type { FinalOutcome } from '@platform/primitives';
 import { IdempotencyStore } from '@platform/kernel';
@@ -10,7 +10,7 @@ import type { InternalTransportKind } from './internal-transport-kind.enum.js';
 
 /** How other services are reached over HTTP and how calls are signed and verified. */
 export interface InternalApiHttpOptions {
-  /** Base URL per service name: the first segment of its operations' id. */
+  /** Base URL per service name: the first segment of its calls' id. */
   readonly baseUrls: Readonly<Record<string, string>>;
   /**
    * HMAC secret shared between services. It comes from the validated configuration, never written in the code.
@@ -38,10 +38,10 @@ export interface InternalApiHttpOptions {
  * `forRootAsync` builds them with a factory.
  */
 export interface InternalApiModuleOptions {
-  /** Operations this service publishes: each one must have a handler. */
-  readonly operations: readonly OperationDefinition[];
-  /** Operations of other services that this one calls. They are added to the client catalog. */
-  readonly remoteOperations?: readonly OperationDefinition[];
+  /** Calls this service publishes: each one must have a handler. */
+  readonly calls: readonly CallDefinition[];
+  /** Calls of other services that this one calls. They are added to the client catalog. */
+  readonly remoteCalls?: readonly CallDefinition[];
   /** Required with `InternalTransportKind.Http`, and for the controller to authenticate incoming calls. */
   readonly http?: InternalApiHttpOptions;
   /** Cap on the serialized input and output. Defaults to 256 KiB. */

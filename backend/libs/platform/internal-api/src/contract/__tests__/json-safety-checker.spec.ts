@@ -1,11 +1,11 @@
 import { z } from 'zod';
 import { InternalApiErrorCode } from '../../errors/internal-api-error-code.enum.js';
 import { JsonSafetyChecker } from '../json-safety-checker.js';
-import type { OperationSchemas } from '../operation-schemas.js';
+import type { CallSchemas } from '../call-schemas.js';
 
 const checker = new JsonSafetyChecker();
 
-function contractWith(input: z.ZodType, output: z.ZodType): OperationSchemas {
+function contractWith(input: z.ZodType, output: z.ZodType): CallSchemas {
   return { input, output };
 }
 

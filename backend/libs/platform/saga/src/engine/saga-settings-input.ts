@@ -4,7 +4,7 @@ export interface SagaSettingsInput {
   readonly owner: string;
   /** Lease duration in milliseconds. Must exceed `maxStepDurationMs`. */
   readonly leaseMs?: number;
-  /** Longest expected call to an operation, in milliseconds. */
+  /** Longest expected call to a call, in milliseconds. */
   readonly maxStepDurationMs?: number;
   /** Failed attempts in suspension before requiring intervention. */
   readonly maxSuspendAttempts?: number;

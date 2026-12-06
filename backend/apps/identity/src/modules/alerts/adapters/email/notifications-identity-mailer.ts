@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import {
   EmailTemplate,
   NotificationsErrorCode,
-  SendEmailOperation,
+  SendEmailCall,
   TemplateParameter,
 } from '@contracts/notifications';
 import { InternalClient } from '@platform/internal-api';
@@ -57,7 +57,7 @@ export class NotificationsIdentityMailer extends IdentityMailer {
     const messageId = this.ids.next().toString();
     const template = NotificationsIdentityMailer.TEMPLATES[email.template];
     const outcome = await this.client.call(
-      SendEmailOperation,
+      SendEmailCall,
       {
         messageId,
         template,
@@ -78,10 +78,7 @@ export class NotificationsIdentityMailer extends IdentityMailer {
       return;
     }
     if (outcome.kind !== CallOutcomeKind.Success) {
-      throw new NotificationsUnavailableError(
-        SendEmailOperation.id,
-        outcome.kind,
-      );
+      throw new NotificationsUnavailableError(SendEmailCall.id, outcome.kind);
     }
   }
 

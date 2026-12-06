@@ -35,7 +35,7 @@ describe('SagaRecoveryJob after the process crashes', () => {
     await expect(
       kit.sagas.start(ThreeStepSaga, {}, { sagaId: 's1' }),
     ).rejects.toBeInstanceOf(ProcessDied);
-    expect(participant.operations()).toEqual(['a.create.v1']);
+    expect(participant.callIds()).toEqual(['a.create.v1']);
     const logged = (await store.steps('s1')).find(
       (entry) =>
         entry.stepIndex === 1 && entry.direction === StepDirection.Forward,

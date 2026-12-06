@@ -648,7 +648,7 @@ export class SimulatedDeploy {
   static TRACES = 'traces';
   static FORGED_IDENTITY =
     'Principal=arn:aws:iam::000000000000:role/node-template-dev-identity-api; Type=AWS_IAM';
-  static FORGED_CALL_PATH = '/internal/operations/tasks.tasks.list-changes.v1';
+  static FORGED_CALL_PATH = '/internal/calls/tasks.tasks.list-changes.v1';
   static UNAUTHENTICATED = '401';
   static NOT_ROUTED = '404';
   static LATTICE_PROBE_SUFFIX = '-lattice';

@@ -78,7 +78,7 @@ describe('StepExecutor', () => {
       expect(resumed.lastErrorDetail).toBeNull();
       expect(
         participant.calls
-          .filter((c) => c.operationId === 'b.create.v1')
+          .filter((c) => c.callId === 'b.create.v1')
           .map((c) => c.idempotencyKey),
       ).toEqual(['s1:1:forward', 's1:1:forward']);
     });
@@ -406,7 +406,7 @@ describe('StepExecutor', () => {
       await kit.engineFor('node-b').resume('s1');
 
       const bCalls = participant.calls.filter(
-        (c) => c.operationId === 'b.create.v1',
+        (c) => c.callId === 'b.create.v1',
       );
       expect(bCalls).toHaveLength(2);
       expect(bCalls[1]?.input).toEqual(bCalls[0]?.input);

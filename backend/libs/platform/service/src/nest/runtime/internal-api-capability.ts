@@ -18,7 +18,7 @@ import { ServiceInternalTransport } from '../../service-internal-api.js';
 import type { RuntimeAdapters } from './platform-runtime-options.js';
 
 /**
- * The internal API of a service: the operations it serves and those of its peers it calls, in process or over HTTP
+ * The internal API of a service: the calls it serves and those of its peers it calls, in process or over HTTP
  * with the settings the service resolves from its configuration, signed with the AWS credentials when AWS is
  * registered.
  */
@@ -38,9 +38,9 @@ export class InternalApiCapability {
    * @returns The module.
    */
   module(): DynamicModule {
-    const operations = Object.values(this.definition.contract.operations);
-    const remoteOperations = (this.definition.peerContracts ?? []).flatMap(
-      (contract) => Object.values(contract.operations),
+    const calls = Object.values(this.definition.contract.calls);
+    const remoteCalls = (this.definition.peerContracts ?? []).flatMap(
+      (contract) => Object.values(contract.calls),
     );
     const resolveHttp = this.definition.internalApi?.http;
     const extras = {
@@ -52,8 +52,8 @@ export class InternalApiCapability {
     };
     if (resolveHttp === undefined) {
       return InternalApiModule.forRoot({
-        operations,
-        remoteOperations,
+        calls,
+        remoteCalls,
         ...extras,
       });
     }
@@ -65,8 +65,8 @@ export class InternalApiCapability {
         credentials?: AwsCredentialsProvider,
         aws?: AwsSettings,
       ) => ({
-        operations,
-        remoteOperations,
+        calls,
+        remoteCalls,
         http: resolveHttp(config, {
           clock,
           ...(credentials === undefined || aws === undefined
@@ -85,7 +85,7 @@ export class InternalApiCapability {
   }
 
   /**
-   * The shard of an internal operation is the tenant its entry opens, so the idempotency key cannot live in a shard
+   * The shard of an internal call is the tenant its entry opens, so the idempotency key cannot live in a shard
    * that is not yet known: it goes to the catalog and the handler opens its own transactions.
    */
   private idempotency(): {

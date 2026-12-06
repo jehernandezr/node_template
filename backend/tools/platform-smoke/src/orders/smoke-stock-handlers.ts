@@ -3,9 +3,9 @@ import { type HandlerResult } from '@platform/internal-api';
 import { InternalHandler } from '@platform/internal-api/nest';
 import { CallOutcome } from '@platform/primitives';
 import { SmokeErrorCode } from './smoke-error-code.enum.js';
-import { SmokeOperations } from './smoke-operations.js';
+import { SmokeCalls } from './smoke-calls.js';
 
-/** Handlers of the saga's internal operations. They keep the reservations record to observe it. */
+/** Handlers of the saga's internal calls. They keep the reservations record to observe it. */
 @Injectable()
 export class SmokeStockHandlers {
   private readonly reserved = new Set<string>();
@@ -15,7 +15,7 @@ export class SmokeStockHandlers {
    * @param input Order to reserve.
    * @returns The reservation.
    */
-  @InternalHandler(SmokeOperations.Reserve)
+  @InternalHandler(SmokeCalls.Reserve)
   reserve(input: {
     readonly orderId: string;
   }): Promise<HandlerResult<{ reserved: boolean }>> {
@@ -30,7 +30,7 @@ export class SmokeStockHandlers {
    * @param input Order to release.
    * @returns The release.
    */
-  @InternalHandler(SmokeOperations.Release)
+  @InternalHandler(SmokeCalls.Release)
   release(input: {
     readonly orderId: string;
   }): Promise<HandlerResult<{ released: boolean }>> {
@@ -45,7 +45,7 @@ export class SmokeStockHandlers {
    * @param input Order and whether to fail.
    * @returns The verification.
    */
-  @InternalHandler(SmokeOperations.Verify)
+  @InternalHandler(SmokeCalls.Verify)
   verify(input: {
     readonly orderId: string;
     readonly fail: boolean;

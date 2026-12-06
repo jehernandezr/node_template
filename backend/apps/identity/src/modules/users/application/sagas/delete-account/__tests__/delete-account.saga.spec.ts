@@ -1,7 +1,7 @@
-import { IdentityErrorCode, IdentityOperation } from '@contracts/identity';
-import { NotificationsOperation } from '@contracts/notifications';
-import { ReportsOperation } from '@contracts/reports';
-import { TasksOperation } from '@contracts/tasks';
+import { IdentityErrorCode, IdentityCall } from '@contracts/identity';
+import { NotificationsCall } from '@contracts/notifications';
+import { ReportsCall } from '@contracts/reports';
+import { TasksCall } from '@contracts/tasks';
 import { CallOutcome } from '@platform/primitives';
 import { AmbientSagaScopes, SagaRecoveryJob, SagaStatus } from '@platform/saga';
 import {
@@ -49,17 +49,17 @@ describe('DeleteAccountSaga', () => {
     );
 
     expect(saga.status).toBe(SagaStatus.Completed);
-    expect(participants.operations()).toEqual([
-      IdentityOperation.SuspendUser,
-      TasksOperation.EraseUserData,
-      NotificationsOperation.EraseUserData,
-      ReportsOperation.EraseUserData,
-      IdentityOperation.EraseUser,
+    expect(participants.callIds()).toEqual([
+      IdentityCall.SuspendUser,
+      TasksCall.EraseUserData,
+      NotificationsCall.EraseUserData,
+      ReportsCall.EraseUserData,
+      IdentityCall.EraseUser,
     ]);
-    expect(participants.inputOf(TasksOperation.EraseUserData)).toEqual({
+    expect(participants.inputOf(TasksCall.EraseUserData)).toEqual({
       user: USER,
     });
-    expect(participants.inputOf(IdentityOperation.EraseUser)).toEqual({
+    expect(participants.inputOf(IdentityCall.EraseUser)).toEqual({
       userId: USER.userId,
     });
   });
@@ -67,7 +67,7 @@ describe('DeleteAccountSaga', () => {
   it('erases nothing when the user cannot be suspended', async () => {
     const participants = new RecordingParticipants();
     participants.answer(
-      IdentityOperation.SuspendUser,
+      IdentityCall.SuspendUser,
       CallOutcome.businessError(IdentityErrorCode.UserNotFound),
     );
 
@@ -78,13 +78,13 @@ describe('DeleteAccountSaga', () => {
     );
 
     expect(saga.status).toBe(SagaStatus.Compensated);
-    expect(participants.operations()).toEqual([IdentityOperation.SuspendUser]);
+    expect(participants.callIds()).toEqual([IdentityCall.SuspendUser]);
   });
 
   it('asks for intervention, without reactivating the user, when a service refuses to erase after the pivot', async () => {
     const participants = new RecordingParticipants();
     participants.answer(
-      ReportsOperation.EraseUserData,
+      ReportsCall.EraseUserData,
       CallOutcome.businessError(IdentityErrorCode.UserNotFound),
     );
 
@@ -95,12 +95,8 @@ describe('DeleteAccountSaga', () => {
     );
 
     expect(saga.status).toBe(SagaStatus.RequiresIntervention);
-    expect(participants.operations()).not.toContain(
-      IdentityOperation.ReactivateUser,
-    );
-    expect(participants.operations()).not.toContain(
-      IdentityOperation.EraseUser,
-    );
+    expect(participants.callIds()).not.toContain(IdentityCall.ReactivateUser);
+    expect(participants.callIds()).not.toContain(IdentityCall.EraseUser);
   });
 
   it('resumes after a crash while notifications erased and finishes with each erase applied once', async () => {
@@ -117,12 +113,10 @@ describe('DeleteAccountSaga', () => {
 
     expect((await kit.store.get(SAGA_ID))?.status).toBe(SagaStatus.Completed);
     expect(
-      new Set(participants.keysOf(NotificationsOperation.EraseUserData)).size,
+      new Set(participants.keysOf(NotificationsCall.EraseUserData)).size,
     ).toBe(1);
-    expect(participants.effectsOf(NotificationsOperation.EraseUserData)).toBe(
-      1,
-    );
-    expect(participants.effectsOf(IdentityOperation.EraseUser)).toBe(1);
+    expect(participants.effectsOf(NotificationsCall.EraseUserData)).toBe(1);
+    expect(participants.effectsOf(IdentityCall.EraseUser)).toBe(1);
   });
 
   it('resumes a saga that died right after dispatching the suspension and suspends the user once', async () => {
@@ -137,7 +131,7 @@ describe('DeleteAccountSaga', () => {
     kit.clock.advance(LEASE_EXPIRED_MS);
     await recoverWith(kit);
 
-    expect(participants.effectsOf(IdentityOperation.SuspendUser)).toBe(1);
+    expect(participants.effectsOf(IdentityCall.SuspendUser)).toBe(1);
     expect((await kit.store.get(SAGA_ID))?.status).toBe(SagaStatus.Completed);
   });
 });

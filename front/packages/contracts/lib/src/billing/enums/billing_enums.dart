@@ -210,7 +210,7 @@ enum BillingErrorCode {
     messageKey: 'error_billing_invoice_not_found',
   ),
 
-  /// The invoice is not in a state that allows the requested operation.
+  /// The invoice is not in a state that allows the requested call.
   invoiceInvalidState(
     'BILLING.INVOICE.INVALID_STATE',
     httpStatus: 409,
@@ -294,11 +294,11 @@ enum BillingRoute {
   }
 }
 
-/// Enum `BillingOperation` of the `billing` contract.
+/// Enum `BillingCall` of the `billing` contract.
 ///
 /// [tryParse] returns null for values this client does not know,
 /// so a new backend value is ignored instead of breaking.
-enum BillingOperation {
+enum BillingCall {
   openAccount('billing.accounts.open.v1'),
   closeAccount('billing.accounts.close.v1'),
   getEntitlements('billing.entitlements.get.v1'),
@@ -314,13 +314,13 @@ enum BillingOperation {
   tenantDirectoryPlace('billing.tenant-directory.place.v1'),
   tenantDirectoryRemove('billing.tenant-directory.remove.v1');
 
-  const BillingOperation(this.wireCode);
+  const BillingCall(this.wireCode);
 
   /// Value used by the backend.
   final String wireCode;
 
   /// Value whose `wireCode` is [code], or null if unknown.
-  static BillingOperation? tryParse(String code) {
+  static BillingCall? tryParse(String code) {
     for (final value in values) {
       if (value.wireCode == code) return value;
     }

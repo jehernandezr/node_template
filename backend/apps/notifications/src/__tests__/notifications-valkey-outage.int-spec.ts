@@ -1,7 +1,7 @@
 import { PlatformErrorCode } from '@contracts/platform';
 import {
   NotificationType,
-  NotifyUserOperation,
+  NotifyUserCall,
   TemplateParameter,
 } from '@contracts/notifications';
 import { PollUntil, ValkeyOutage } from '@platform/adapters-valkey/test-utils';
@@ -139,7 +139,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
     });
 
     it('stores a notification in the inbox and mails it without live frames', async () => {
-      const outcome = await app.internal().invoke(NotifyUserOperation, {
+      const outcome = await app.internal().invoke(NotifyUserCall, {
         notificationId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9d71',
         user: { userId: DIEGO.userId, homeTenantId: DIEGO.tenantId },
         tenantId: DIEGO.tenantId,

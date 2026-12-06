@@ -2,7 +2,7 @@ import { FailureKind, PlatformError } from '@platform/kernel';
 import { InternalApiErrorCode } from './internal-api-error-code.enum.js';
 
 /**
- * Thrown for contract violations when defining or registering operations, and
+ * Thrown for contract violations when defining or registering calls, and
  * for invalid configuration. Calls never throw it: the client and the
  * router report contract problems as a `CallOutcome`.
  */

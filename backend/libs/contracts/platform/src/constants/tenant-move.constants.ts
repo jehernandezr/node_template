@@ -1,4 +1,4 @@
-/** Limits and timeouts of the operations that move a tenant between shards and regions. */
+/** Limits and timeouts of the calls that move a tenant between shards and regions. */
 export const TenantMoveLimits = {
   /** Maximum length of the identifier of a shard group or a region. */
   targetMaxLength: 64,

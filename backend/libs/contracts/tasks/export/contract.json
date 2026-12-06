@@ -41,7 +41,7 @@
         { "name": "DeleteTask", "value": "tasks.task.delete" }
       ]
     },
-    "TasksOperation": {
+    "TasksCall": {
       "values": [
         { "name": "ListChanges", "value": "tasks.tasks.list-changes.v1" },
         { "name": "EraseUserData", "value": "tasks.user-data.erase.v1" },
@@ -550,7 +550,7 @@
       "description": "Soft deletes a task."
     }
   ],
-  "operations": [
+  "calls": [
     {
       "name": "listChanges",
       "id": "tasks.tasks.list-changes.v1",

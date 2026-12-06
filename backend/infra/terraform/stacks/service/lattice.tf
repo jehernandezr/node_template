@@ -1,5 +1,5 @@
 # Internal routing (ADR 0040): the API joins the VPC Lattice service of the platform stack with a rule for
-# /internal/operations/* that forwards to its target group, IP for a Fargate API and LAMBDA for a Lambda API. The auth
+# /internal/calls/* that forwards to its target group, IP for a Fargate API and LAMBDA for a Lambda API. The auth
 # policy admits only the task and function roles of the services whose callees in topology.json name this one, by the
 # role name pattern <prefix>-<caller>-*, so a callee can be applied before its callers exist.
 
@@ -29,7 +29,7 @@ locals {
   }
   lattice_target_suffix = substr(sha1(jsonencode([local.lattice_target, local.lattice_target_config])), 0, 8)
 
-  internal_operations_prefix = "/internal/operations/"
+  internal_calls_prefix = "/internal/calls/"
   caller_role_patterns = [
     for caller in local.callers : "arn:${data.aws_partition.current.partition}:iam::${data.aws_caller_identity.current.account_id}:role/${var.name_prefix}-${caller}-*"
   ]
@@ -106,7 +106,7 @@ resource "aws_vpc_security_group_ingress_rule" "api_from_lattice" {
 resource "aws_vpclattice_listener_rule" "internal_api" {
   count = local.internal_api ? 1 : 0
 
-  name                = "internal-operations"
+  name                = "internal-calls"
   service_identifier  = try(local.lattice.id, "")
   listener_identifier = try(local.lattice.listener_id, "")
   priority            = 1
@@ -116,7 +116,7 @@ resource "aws_vpclattice_listener_rule" "internal_api" {
       path_match {
         case_sensitive = true
         match {
-          prefix = local.internal_operations_prefix
+          prefix = local.internal_calls_prefix
         }
       }
     }

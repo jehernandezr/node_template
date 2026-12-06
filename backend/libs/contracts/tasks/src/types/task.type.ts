@@ -57,7 +57,7 @@ export interface TaskChange extends Task {
 
 export type TaskChangePage = Page<TaskChange>;
 
-/** Input of the operation that paginates the task changes of a tenant. */
+/** Input of the call that paginates the task changes of a tenant. */
 export interface ListTaskChangesInput {
   tenantId: string;
   updatedAfter?: string;
@@ -65,7 +65,7 @@ export interface ListTaskChangesInput {
   after?: string;
 }
 
-/** Input of the operation that anonymizes the user in the tasks. */
+/** Input of the call that anonymizes the user in the tasks. */
 export interface EraseTasksUserInput {
   user: UserRef;
 }

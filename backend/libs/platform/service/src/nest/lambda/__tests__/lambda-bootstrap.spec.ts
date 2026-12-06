@@ -211,7 +211,7 @@ describe('LambdaBootstrap', () => {
       expect(received).toEqual([
         {
           method: 'POST',
-          url: '/internal/operations/billing.invoices.create.v1',
+          url: '/internal/calls/billing.invoices.create.v1',
           identity: expect.stringContaining(
             'assumed-role/nt-dev-tasks-api-task/',
           ) as unknown,
@@ -228,7 +228,7 @@ describe('LambdaBootstrap', () => {
         const handler = LambdaBootstrap.http(definition, { env, applications });
 
         await handler(
-          aRequest('POST', '/internal/operations/billing.invoices.create.v1')
+          aRequest('POST', '/internal/calls/billing.invoices.create.v1')
             .withHeaders({
               'x-amzn-lattice-identity':
                 'Principal=arn:aws:iam::123456789012:assumed-role/nt-dev-tasks-api-task/s1',
@@ -240,7 +240,7 @@ describe('LambdaBootstrap', () => {
         expect(received).toEqual([
           {
             method: 'POST',
-            url: '/internal/operations/billing.invoices.create.v1',
+            url: '/internal/calls/billing.invoices.create.v1',
           },
         ]);
       },

@@ -2,7 +2,7 @@
 export enum InternalApiReason {
   InvalidInput = 'invalid-input',
   InvalidOutput = 'invalid-output',
-  UnknownOperation = 'unknown-operation',
+  UnknownCall = 'unknown-call',
   UndeclaredError = 'undeclared-error',
   IdempotencyKeyReuse = 'idempotency-key-reuse',
   InvalidIdempotencyKey = 'invalid-idempotency-key',

@@ -1,6 +1,6 @@
 import { SagaDefinition } from '../../../definition/saga-definition.js';
 import type { SagaFlow } from '../../../definition/saga-flow.js';
-import { STEP_A, STEP_B } from './sample-operations.js';
+import { STEP_A, STEP_B } from './sample-calls.js';
 import type { SampleState } from './sample-state.js';
 
 /** Two steps; the second copies in rounds and returns `ProgressSaga.ROUND_PENDING` while it has more to do. */

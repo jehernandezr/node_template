@@ -1,12 +1,12 @@
 import { DurationMs } from '@platform/kernel';
 import type {
   TenantMoveAck,
-  TenantMoveOperations,
+  TenantMoveCalls,
   TenantMoveRef,
 } from '@contracts/platform';
 import { PlatformErrorCode } from '@contracts/platform';
 import {
-  OperationHandler,
+  CallHandler,
   type CallMeta,
   type HandlerResult,
 } from '@platform/internal-api';
@@ -45,8 +45,8 @@ const done: CleanupScript = (input) =>
  * A service's cleanup: responds according to its script and records each move it finished cleaning and each
  * idempotency key it received, which is one job attempt (the client's retries repeat the key).
  */
-class ScriptedCleanup extends OperationHandler<
-  TenantMoveOperations['tenantMoveCleanup']
+class ScriptedCleanup extends CallHandler<
+  TenantMoveCalls['tenantMoveCleanup']
 > {
   readonly cleaned: string[] = [];
   readonly keys = new Set<string>();
@@ -92,15 +92,15 @@ describe('TenantMoveCleanupJob', () => {
   ) => {
     const clock = new FixedClock(NOW);
     const ids = new SequentialIdGenerator();
-    const operations = TenantMoveParticipants.ALL.map(
+    const calls = TenantMoveParticipants.ALL.map(
       (service) => service.tenantMoveCleanup,
     );
-    const api = new InProcessInternalApi({ clock, ids, operations });
-    const handlers = operations.map((operation, index) => {
+    const api = new InProcessInternalApi({ clock, ids, calls });
+    const handlers = calls.map((call, index) => {
       const handler = new ScriptedCleanup(scripts[index] ?? done, () =>
         onCall?.(clock),
       );
-      api.router.register(operation, handler);
+      api.router.register(call, handler);
       return handler;
     });
     const log = new InMemoryTenantMoveLog();

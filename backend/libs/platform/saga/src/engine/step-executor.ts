@@ -82,7 +82,7 @@ export class StepExecutor {
     const call = await this.deps.caller.call(run, instance, {
       step,
       direction: StepDirection.Forward,
-      operationId: step.operationId,
+      callId: step.callId,
       entry,
       buildInput: (state) => step.input(state),
     });

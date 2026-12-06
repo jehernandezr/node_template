@@ -29,7 +29,7 @@ export const billingErrorCatalog = defineErrorCatalog(C, {
   [C.InvoiceInvalidState]: pub(
     409,
     false,
-    'The invoice is not in a state that allows the requested operation.',
+    'The invoice is not in a state that allows the requested call.',
   ),
   [C.InvoiceAmountMismatch]: pub(
     422,

@@ -1,8 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import {
-  ListInvoiceChangesOperation,
-  type InvoiceChange,
-} from '@contracts/billing';
+import { ListInvoiceChangesCall, type InvoiceChange } from '@contracts/billing';
 import type { Page } from '@contracts/platform';
 import { InternalClient } from '@platform/internal-api';
 import { IdGenerator } from '@platform/kernel';
@@ -10,7 +7,7 @@ import { CallOutcomeKind } from '@platform/primitives';
 import { PeerUnavailableError } from '../../../../shared/errors/peer-unavailable.error.js';
 import { InvoiceHistory } from '../../domain/ports/invoice-history.js';
 
-/** Invoices through the `billing.invoices.list-changes.v1` operation. */
+/** Invoices through the `billing.invoices.list-changes.v1` call. */
 @Injectable()
 export class BillingServiceInvoiceHistory extends InvoiceHistory {
   constructor(
@@ -27,15 +24,12 @@ export class BillingServiceInvoiceHistory extends InvoiceHistory {
     limit: number,
   ): Promise<Page<InvoiceChange>> {
     const outcome = await this.client.call(
-      ListInvoiceChangesOperation,
+      ListInvoiceChangesCall,
       { tenantId, limit, ...(after === undefined ? {} : { after }) },
       { idempotencyKey: this.ids.next().toString() },
     );
     if (outcome.kind !== CallOutcomeKind.Success) {
-      throw new PeerUnavailableError(
-        ListInvoiceChangesOperation.id,
-        outcome.kind,
-      );
+      throw new PeerUnavailableError(ListInvoiceChangesCall.id, outcome.kind);
     }
     return outcome.value;
   }

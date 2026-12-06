@@ -1,11 +1,11 @@
 import { CallOutcome } from '@platform/primitives';
-import { OperationInvoker } from '../../invoker/operation-invoker.js';
+import { CallInvoker } from '../../invoker/call-invoker.js';
 import type { InvokeOptions } from '../../invoker/invoke-options.js';
 import type { SagaCallContext } from '../../model/saga-call-context.js';
 
 /** A call received by the fake participant. */
 export interface RecordedCall {
-  readonly operationId: string;
+  readonly callId: string;
   readonly idempotencyKey: string;
   readonly input: unknown;
   readonly context: SagaCallContext | undefined;
@@ -18,14 +18,14 @@ export interface FakeParticipantOptions {
 }
 
 /**
- * Fake participant. Create operations create a resource and delete
- * operations remove it. A success is stored by idempotency key, so a
+ * Fake participant. Create calls create a resource and delete
+ * calls remove it. A success is stored by idempotency key, so a
  * repeated call returns the stored result without a second effect. Create
  * results carry a date to exercise output normalization.
  */
-export class FakeParticipant extends OperationInvoker {
+export class FakeParticipant extends CallInvoker {
   readonly calls: RecordedCall[] = [];
-  /** How many times the effect of each create operation was applied. */
+  /** How many times the effect of each create call was applied. */
   readonly effects = new Map<string, number>();
   private readonly live = new Set<string>();
   private readonly results = new Map<string, CallOutcome<unknown>>();
@@ -41,13 +41,10 @@ export class FakeParticipant extends OperationInvoker {
     this.createdAt = options.createdAt ?? new Date(0);
   }
 
-  /** Queues results for the next calls of `operationId`. An `Error` is thrown. */
-  script(
-    operationId: string,
-    ...outcomes: (CallOutcome<unknown> | Error)[]
-  ): void {
-    this.scripted.set(operationId, [
-      ...(this.scripted.get(operationId) ?? []),
+  /** Queues results for the next calls of `callId`. An `Error` is thrown. */
+  script(callId: string, ...outcomes: (CallOutcome<unknown> | Error)[]): void {
+    this.scripted.set(callId, [
+      ...(this.scripted.get(callId) ?? []),
       ...outcomes,
     ]);
   }
@@ -56,20 +53,18 @@ export class FakeParticipant extends OperationInvoker {
     return this.live.size;
   }
 
-  operations(): string[] {
-    return this.calls.map((call) => call.operationId);
+  callIds(): string[] {
+    return this.calls.map((call) => call.callId);
   }
 
   removes(): string[] {
-    return this.operations().filter((operationId) =>
-      operationId.includes('.remove.'),
-    );
+    return this.callIds().filter((callId) => callId.includes('.remove.'));
   }
 
-  /** Idempotency keys `operationId` was called with, in order of arrival. */
-  keysOf(operationId: string): string[] {
+  /** Idempotency keys `callId` was called with, in order of arrival. */
+  keysOf(callId: string): string[] {
     return this.calls
-      .filter((call) => call.operationId === operationId)
+      .filter((call) => call.callId === callId)
       .map((call) => call.idempotencyKey);
   }
 
@@ -79,13 +74,13 @@ export class FakeParticipant extends OperationInvoker {
   }
 
   override async invoke(
-    operationId: string,
+    callId: string,
     input: unknown,
     idempotencyKey: string,
     options?: InvokeOptions,
   ): Promise<CallOutcome<unknown>> {
     this.calls.push({
-      operationId,
+      callId,
       idempotencyKey,
       input,
       context: options?.context,
@@ -94,14 +89,14 @@ export class FakeParticipant extends OperationInvoker {
     if (replay !== undefined) {
       return replay;
     }
-    const scripted = this.scripted.get(operationId)?.shift();
+    const scripted = this.scripted.get(callId)?.shift();
     if (scripted instanceof Error) {
       throw scripted;
     }
     if (scripted !== undefined) {
       return scripted;
     }
-    const [name, verb] = operationId.split('.');
+    const [name, verb] = callId.split('.');
     if (verb === 'remove') {
       this.live.delete((input as { id?: string }).id ?? '');
       const result = FakeParticipant.ok();
@@ -111,7 +106,7 @@ export class FakeParticipant extends OperationInvoker {
     this.sequence += 1;
     const id = `${name}-${this.sequence}`;
     this.live.add(id);
-    this.effects.set(operationId, (this.effects.get(operationId) ?? 0) + 1);
+    this.effects.set(callId, (this.effects.get(callId) ?? 0) + 1);
     const result = FakeParticipant.ok({ id, at: this.createdAt });
     this.results.set(idempotencyKey, result);
     return result;

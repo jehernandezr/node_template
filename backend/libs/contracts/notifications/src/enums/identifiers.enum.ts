@@ -19,8 +19,8 @@ export enum NotificationsRoute {
   SavePreferences = 'notifications.preferences.save',
 }
 
-/** Identifiers of the internal operations of notifications. */
-export enum NotificationsOperation {
+/** Identifiers of the internal calls of notifications. */
+export enum NotificationsCall {
   SendMessage = 'notifications.messages.send.v1',
   NotifyUser = 'notifications.users.notify.v1',
   EraseUserData = 'notifications.user-data.erase.v1',
