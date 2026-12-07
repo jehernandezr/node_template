@@ -547,11 +547,7 @@ describe('EmulatorTerraform', () => {
       );
       assert.ok(entry.reason !== '', type);
     }
-    assert.ok(
-      terraform
-        .undeletableTypes()
-        .includes('aws_sqs_queue_redrive_allow_policy'),
-    );
+    assert.deepEqual(terraform.undeletableTypes(), []);
     assert.doesNotMatch(
       readFileSync(
         join(
@@ -1764,6 +1760,89 @@ describe('the emulator patches', () => {
       'True False 120 None',
       'True False 120 None',
       'False True EC2',
+    ]);
+  });
+
+  it('deletes an SES receipt rule from its rule set, and refuses a rule set that is not there', () => {
+    const printed = python(
+      {
+        'moto/core/responses.py': 'class EmptyResult:\n    pass',
+        'moto/ses/exceptions.py':
+          'class RuleSetDoesNotExist(Exception):\n    pass',
+        'moto/ses/models.py': [
+          'class RuleSet:',
+          '    def __init__(self):',
+          '        self.rules = [{"Name": "to-queue"}, {"Name": "other"}]',
+          'class SESBackend:',
+          '    def __init__(self):',
+          '        self.receipt_rule_set = {"inbox": RuleSet()}',
+        ].join('\n'),
+        'moto/ses/responses.py': [
+          'class EmailResponse:',
+          '    def __init__(self, backend, params):',
+          '        self.backend = backend',
+          '        self.params = params',
+          '    def _get_param(self, name):',
+          '        return self.params[name]',
+        ].join('\n'),
+      },
+      [
+        'from ses import SesReceiptRuleDeletes',
+        'SesReceiptRuleDeletes.install()',
+        'from moto.ses.exceptions import RuleSetDoesNotExist',
+        'from moto.ses.models import SESBackend',
+        'from moto.ses.responses import EmailResponse',
+        'backend = SESBackend()',
+        'result = EmailResponse(backend, {"RuleSetName": "inbox", "RuleName": "to-queue"}).delete_receipt_rule()',
+        'print(type(result).__name__, backend.receipt_rule_set["inbox"].rules)',
+        'EmailResponse(backend, {"RuleSetName": "inbox", "RuleName": "missing"}).delete_receipt_rule()',
+        'print(backend.receipt_rule_set["inbox"].rules)',
+        'try:',
+        '    EmailResponse(backend, {"RuleSetName": "gone", "RuleName": "x"}).delete_receipt_rule()',
+        'except RuleSetDoesNotExist:',
+        '    print("no rule set")',
+      ],
+    ).split('\n');
+
+    assert.deepEqual(printed, [
+      "EmptyResult [{'Name': 'other'}]",
+      "[{'Name': 'other'}]",
+      'no rule set',
+    ]);
+  });
+
+  it('removes the redrive allow policy SetQueueAttributes clears on a LocalStack queue', () => {
+    const printed = python(
+      {
+        'localstack/services/sqs/provider.py': [
+          'class Queue:',
+          '    def __init__(self):',
+          '        self.attributes = {}',
+          'class SqsProvider:',
+          '    def __init__(self):',
+          '        self.queue = Queue()',
+          '    def _resolve_queue(self, context, queue_url):',
+          '        return self.queue',
+          '    def set_queue_attributes(self, context, queue_url, attributes, **kwargs):',
+          '        self.queue.attributes.update(attributes)',
+        ].join('\n'),
+      },
+      [
+        'from sqs_redrive_allow_policy import SqsRedriveAllowPolicyClears',
+        'SqsRedriveAllowPolicyClears.install()',
+        'from localstack.services.sqs.provider import SqsProvider',
+        'provider = SqsProvider()',
+        'provider.set_queue_attributes(None, "url", {"RedriveAllowPolicy": "{\\"redrivePermission\\":\\"allowAll\\"}"})',
+        'print(sorted(provider.queue.attributes))',
+        'provider.set_queue_attributes(None, "url", {"RedriveAllowPolicy": "", "VisibilityTimeout": "30"})',
+        'print(provider.queue.attributes)',
+      ],
+      LOCALSTACK_PATCHES,
+    ).split('\n');
+
+    assert.deepEqual(printed, [
+      "['RedriveAllowPolicy']",
+      "{'VisibilityTimeout': '30'}",
     ]);
   });
 

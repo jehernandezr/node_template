@@ -367,7 +367,7 @@
     },
     "aws_sqs_queue_redrive_allow_policy": {
       "coverage": "emulated",
-      "reason": "LocalStack stores it with the dead letter queue; the destroy forgets it, since LocalStack reads a cleared policy back as empty (drift.json)."
+      "reason": "LocalStack stores it with the dead letter queue and removes it when cleared (localstack/sqs_redrive_allow_policy.py)."
     },
     "aws_subnet": {
       "coverage": "api",

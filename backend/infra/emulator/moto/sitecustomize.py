@@ -8,6 +8,7 @@ from ec2_security_group_rules import SecurityGroupRuleDescriptions
 from ecs_services import EcsServiceSettings
 from efs_backup_policies import EfsBackupPolicies
 from rds_resource_ids import UniqueDbiResourceIds
+from ses import SesReceiptRuleDeletes
 from sesv2 import (
     SesV2ConfigurationSets,
     SesV2Dkim,
@@ -23,6 +24,7 @@ for patch in (
     EfsBackupPolicies,
     SecurityGroupRuleDescriptions,
     EcsServiceSettings,
+    SesReceiptRuleDeletes,
     SesV2ConfigurationSets,
     SesV2IdentityTags,
     SesV2Dkim,

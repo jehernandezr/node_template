@@ -23,10 +23,6 @@
     "aws_lambda_function": {
       "ignore": ["vpc_config", "kms_key_arn"],
       "reason": "LocalStack does not read back the VPC configuration or the environment key of a function; the function runs on the emulator network instead."
-    },
-    "aws_sqs_queue_redrive_allow_policy": {
-      "destroy": false,
-      "reason": "LocalStack reads a cleared redrive allow policy back as an empty attribute, which the provider waits forever to see gone; the queue itself is destroyed."
     }
   }
 }
