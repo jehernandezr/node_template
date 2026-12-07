@@ -5,11 +5,13 @@ The owner's decisions for this repository, newest first, and the pending work in
 ## Pending work, in order
 
 1. Docs and agents. Leave very little documentation:
-   - the architecture document, for backend and frontend;
-   - the skills, which say how the owner likes things done;
-   - one agent that describes how to work: plan, implement, verify, review and push often.
+   - `docs/ARCHITECTURE.md`, for backend and frontend, with a unified "Operating the platform" section. Runbook content moves there only when it is still valid.
+   - `docs/decisions.md`.
+   - The skills, which say how the owner likes things done.
+   - Two agents, one for the backend and one for the frontend. Both follow the owner's way of working: pstack, units, local checks, a PR with CI green, updating `decisions.md`. Each puts the emphasis on its side.
+   - The generated tables that CI checks stay: `configuration.md`, `access-matrix.md` and `rule-checks.md`.
 
-   Delete every other old document (ADRs, plans, audits, design notes) and every other `.claude` agent and workflow, because they cost context and tokens. Before deleting, check what CI and the guards read: the generated `configuration.md`, `rule-checks.md`, the access matrix and the ADR links in skills.
+   Delete every other old document (ADRs, plans, audits, design notes, runbooks) and the other `.claude` agents and workflows, after removing the links and tests that point to them.
 
 2. One folder for the emulator and the local stacks (`infra/local`, `infra/emulator`, `infra/rehearsal`, `backend/docker-compose.yml`), without duplicated configuration.
 3. `null` over `undefined` (rule below).
@@ -29,6 +31,7 @@ Optional, only if the owner asks: Lambda or gRPC transports; repeating an uncert
 - English in the repository (code, docs, skills, commits, PRs); Spanish when talking to the owner.
 - No AI attribution in commits or PRs.
 - Do not start subagents, except at most a cheap model for mechanical work.
+- pstack stays the way of working: almost everything is solved with it.
 - Every rule and every closed finding needs a mechanical check where one is possible. The review-only ceiling in `docs/quality/rule-checks.md` only falls.
 - Each change is its own PR. It is merged only with CI green, after the local checks: typecheck, lint, unit tests, `test-int` of the affected projects and `platform-flow:e2e`.
 - Speak to the owner with a single numbered list of pending work. Never use internal labels.
