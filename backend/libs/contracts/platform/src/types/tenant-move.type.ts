@@ -8,6 +8,14 @@ export interface TenantMoveRef {
   targetRegion: string;
 }
 
+/** A move together with where the tenant lived before it, so pointing to the target can be undone. */
+export interface TenantMoveReturn extends TenantMoveRef {
+  /** Shard group the tenant lived in before the move. */
+  sourceGroup: string;
+  /** Region the tenant lived in before the move. */
+  sourceRegion: string;
+}
+
 /** Copy progress of a table. */
 export interface TenantMoveTableProgress {
   table: string;

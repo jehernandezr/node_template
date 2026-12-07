@@ -148,7 +148,9 @@ enum TasksCall {
   tenantMoveSync('tasks.tenant-move.sync.v1'),
   tenantMoveFinalize('tasks.tenant-move.finalize.v1'),
   tenantMoveAbort('tasks.tenant-move.abort.v1'),
-  tenantMoveSwitch('tasks.tenant-move.switch.v1'),
+  tenantMovePoint('tasks.tenant-move.point.v1'),
+  tenantMoveUnpoint('tasks.tenant-move.unpoint.v1'),
+  tenantMoveReopen('tasks.tenant-move.reopen.v1'),
   tenantMoveCleanup('tasks.tenant-move.cleanup.v1'),
   tenantDirectoryPlace('tasks.tenant-directory.place.v1'),
   tenantDirectoryRemove('tasks.tenant-directory.remove.v1');

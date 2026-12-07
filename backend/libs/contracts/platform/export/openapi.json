@@ -129,6 +129,27 @@
         "additionalProperties": false,
         "description": "Move of a tenant to another shard group or region."
       },
+      "TenantMoveReturn": {
+        "type": "object",
+        "properties": {
+          "moveId": { "$ref": "#/components/schemas/Id" },
+          "tenantId": { "$ref": "#/components/schemas/Id" },
+          "targetGroup": { "type": "string", "minLength": 1, "maxLength": 64 },
+          "targetRegion": { "type": "string", "minLength": 1, "maxLength": 64 },
+          "sourceGroup": { "type": "string", "minLength": 1, "maxLength": 64 },
+          "sourceRegion": { "type": "string", "minLength": 1, "maxLength": 64 }
+        },
+        "required": [
+          "moveId",
+          "tenantId",
+          "targetGroup",
+          "targetRegion",
+          "sourceGroup",
+          "sourceRegion"
+        ],
+        "additionalProperties": false,
+        "description": "Move of a tenant with the shard group and region it lived in before, to point it back."
+      },
       "TenantMoveTableProgress": {
         "type": "object",
         "properties": {

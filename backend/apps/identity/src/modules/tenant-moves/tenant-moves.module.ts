@@ -4,6 +4,7 @@ import { ConfigModule } from '@platform/config/nest';
 import { SagaModule } from '@platform/saga/nest';
 import {
   TenantMoveConfig,
+  TenantMoves,
   TenantMoveTargets,
   type TenantMoveManifest,
   type TenantMoveSettings,
@@ -18,6 +19,8 @@ import { CleanUpTenantMovesUseCase } from './application/clean-up-tenant-moves.u
 import { TenantMoveCleanupJob } from './handlers/tenant-move-cleanup.job.ts';
 import { TenantMovesCoreModule } from './tenant-moves-core.module.ts';
 import { TenantMovesInternalHandler } from './handlers/tenant-moves.internal.ts';
+import { PlatformTenantMoveOrigins } from './adapters/platform-tenant-move-origins.ts';
+import { TenantMoveOrigins } from './ports/tenant-move-origins.ts';
 
 import { AccessModule } from '../access/access.module.ts';
 import { ApiKeysModule } from '../api-keys/api-keys.module.ts';
@@ -78,6 +81,11 @@ const IDENTITY_TENANT_MOVE_MANIFESTS: readonly TenantMoveManifest[] = [
     }),
   ],
   providers: [
+    {
+      provide: TenantMoveOrigins,
+      useFactory: (moves: TenantMoves) => new PlatformTenantMoveOrigins(moves),
+      inject: [TenantMoves],
+    },
     {
       provide: TenantMoveTargets,
       useFactory: (settings: TenantMoveSettings) =>

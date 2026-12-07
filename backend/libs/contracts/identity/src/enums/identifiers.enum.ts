@@ -147,7 +147,9 @@ export enum IdentityCall {
   TenantMoveSync = 'identity.tenant-move.sync.v1',
   TenantMoveFinalize = 'identity.tenant-move.finalize.v1',
   TenantMoveAbort = 'identity.tenant-move.abort.v1',
-  TenantMoveSwitch = 'identity.tenant-move.switch.v1',
+  TenantMovePoint = 'identity.tenant-move.point.v1',
+  TenantMoveUnpoint = 'identity.tenant-move.unpoint.v1',
+  TenantMoveReopen = 'identity.tenant-move.reopen.v1',
   TenantMoveCleanup = 'identity.tenant-move.cleanup.v1',
   FinishTenantMove = 'identity.tenant-moves.finish.v1',
 }

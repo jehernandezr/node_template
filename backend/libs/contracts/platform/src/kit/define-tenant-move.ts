@@ -4,11 +4,12 @@ import {
   TenantMoveAckSchema,
   TenantMoveProgressSchema,
   TenantMoveRefSchema,
+  TenantMoveReturnSchema,
   TenantMoveVerificationSchema,
 } from '../schemas/tenant-move.schema.ts';
 import { defineCall, type CallDefinition } from './define-call.ts';
 
-/** The five move calls of a service, with the keys its contract uses. */
+/** The move calls of a service, with the keys its contract uses. */
 export interface TenantMoveCalls {
   readonly tenantMoveSync: CallDefinition<
     typeof TenantMoveRefSchema,
@@ -22,7 +23,15 @@ export interface TenantMoveCalls {
     typeof TenantMoveRefSchema,
     typeof TenantMoveAckSchema
   >;
-  readonly tenantMoveSwitch: CallDefinition<
+  readonly tenantMovePoint: CallDefinition<
+    typeof TenantMoveRefSchema,
+    typeof TenantMoveAckSchema
+  >;
+  readonly tenantMoveUnpoint: CallDefinition<
+    typeof TenantMoveReturnSchema,
+    typeof TenantMoveAckSchema
+  >;
+  readonly tenantMoveReopen: CallDefinition<
     typeof TenantMoveRefSchema,
     typeof TenantMoveAckSchema
   >;
@@ -33,7 +42,7 @@ export interface TenantMoveCalls {
 }
 
 /**
- * Declares the `<service>.tenant-move.{sync,finalize,abort,switch,cleanup}.v1` calls
+ * Declares the `<service>.tenant-move.{sync,finalize,abort,point,unpoint,reopen,cleanup}.v1` calls
  * that `@platform/tenant-move` registers in each service. The ids are built from the
  * service name and the `<S>Call` enum of each contract must repeat them.
  */
@@ -70,16 +79,36 @@ export function defineTenantMoveCalls(service: string): TenantMoveCalls {
       description: `Copies the last round of ${service} with the tenant frozen and verifies counts and sums.`,
     }),
     tenantMoveAbort,
-    tenantMoveSwitch: defineCall({
-      id: id('switch'),
+    tenantMovePoint: defineCall({
+      id: id('point'),
+      input: TenantMoveRefSchema,
+      output: TenantMoveAckSchema,
+      idempotent: true,
+      compensatedBy: id('unpoint'),
+      timeoutMs: TenantMoveLimits.pointTimeoutMs,
+      description: `Points ${service} to the target of the moved tenant while its writes stay closed.`,
+    }),
+    tenantMoveUnpoint: defineCall({
+      id: id('unpoint'),
+      input: TenantMoveReturnSchema,
+      output: TenantMoveAckSchema,
+      idempotent: true,
+      compensatedBy: Compensation.None,
+      compensationReason:
+        'Only runs as compensation of pointing to the target: the tenant points to its source again and nothing was written to the target.',
+      timeoutMs: TenantMoveLimits.pointTimeoutMs,
+      description: `Points ${service} back to the source of the moved tenant while its writes stay closed.`,
+    }),
+    tenantMoveReopen: defineCall({
+      id: id('reopen'),
       input: TenantMoveRefSchema,
       output: TenantMoveAckSchema,
       idempotent: true,
       compensatedBy: Compensation.None,
       compensationReason:
-        'A forward-only step of the move saga: the tenant already lives in the target and it is retried until completed.',
-      timeoutMs: TenantMoveLimits.switchTimeoutMs,
-      description: `Points ${service} to the target of the moved tenant and reopens its writes.`,
+        'A forward-only step of the move saga: the tenant writes to the target from then on and it is retried until completed.',
+      timeoutMs: TenantMoveLimits.reopenTimeoutMs,
+      description: `Reopens the writes of the moved tenant in ${service}, on the target.`,
     }),
     tenantMoveCleanup: defineCall({
       id: id('cleanup'),

@@ -14,8 +14,10 @@ export const TenantMoveLimits = {
   finalizeTimeoutMs: 6_000,
   /** Timeout of a cancellation call, in batches. */
   abortTimeoutMs: 6_000,
-  /** Timeout of a service's directory switch to the destination. */
-  switchTimeoutMs: 6_000,
+  /** Timeout of pointing a service's directory to the destination, or back to the source. */
+  pointTimeoutMs: 6_000,
+  /** Timeout of reopening the writes of a service on the destination. */
+  reopenTimeoutMs: 6_000,
   /** Timeout of a source cleanup call, in batches. */
   cleanupTimeoutMs: 6_000,
 } as const;

@@ -228,7 +228,9 @@ enum NotificationsCall {
   tenantMoveSync('notifications.tenant-move.sync.v1'),
   tenantMoveFinalize('notifications.tenant-move.finalize.v1'),
   tenantMoveAbort('notifications.tenant-move.abort.v1'),
-  tenantMoveSwitch('notifications.tenant-move.switch.v1'),
+  tenantMovePoint('notifications.tenant-move.point.v1'),
+  tenantMoveUnpoint('notifications.tenant-move.unpoint.v1'),
+  tenantMoveReopen('notifications.tenant-move.reopen.v1'),
   tenantMoveCleanup('notifications.tenant-move.cleanup.v1'),
   tenantDirectoryPlace('notifications.tenant-directory.place.v1'),
   tenantDirectoryRemove('notifications.tenant-directory.remove.v1');

@@ -4,6 +4,7 @@ import type {
   TenantMoveAck,
   TenantMoveProgress,
   TenantMoveRef,
+  TenantMoveReturn,
   TenantMoveTableCheck,
   TenantMoveTableProgress,
   TenantMoveVerification,
@@ -32,6 +33,13 @@ export const TenantMoveRefSchema = z
   .describe(
     'Move of a tenant to another shard group or region.',
   ) satisfies z.ZodType<TenantMoveRef>;
+
+export const TenantMoveReturnSchema = TenantMoveRefSchema.extend({
+  sourceGroup: TargetFieldSchema,
+  sourceRegion: TargetFieldSchema,
+}).describe(
+  'Move of a tenant with the shard group and region it lived in before, to point it back.',
+) satisfies z.ZodType<TenantMoveReturn>;
 
 export const TenantMoveTableProgressSchema = z
   .object({

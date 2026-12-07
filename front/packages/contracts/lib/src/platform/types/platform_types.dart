@@ -208,6 +208,81 @@ final class TenantMoveRef {
       contractHash([moveId, tenantId, targetGroup, targetRegion]);
 }
 
+/// Move of a tenant with the shard group and region it lived in before, to point it back.
+@immutable
+final class TenantMoveReturn {
+  const TenantMoveReturn({
+    required this.moveId,
+    required this.tenantId,
+    required this.targetGroup,
+    required this.targetRegion,
+    required this.sourceGroup,
+    required this.sourceRegion,
+  });
+
+  /// Reads the object from JSON. Throws [FormatException] if it does not match the type.
+  factory TenantMoveReturn.fromJson(Map<String, dynamic> json) {
+    try {
+      return TenantMoveReturn(
+        moveId: json['moveId'] as String,
+        tenantId: json['tenantId'] as String,
+        targetGroup: json['targetGroup'] as String,
+        targetRegion: json['targetRegion'] as String,
+        sourceGroup: json['sourceGroup'] as String,
+        sourceRegion: json['sourceRegion'] as String,
+      );
+    } on TypeError catch (error) {
+      throw FormatException('Invalid TenantMoveReturn: $error', json);
+    }
+  }
+
+  final String moveId;
+
+  final String tenantId;
+
+  final String targetGroup;
+
+  final String targetRegion;
+
+  final String sourceGroup;
+
+  final String sourceRegion;
+
+  /// JSON of the object; omits null optional fields.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'moveId': moveId,
+    'tenantId': tenantId,
+    'targetGroup': targetGroup,
+    'targetRegion': targetRegion,
+    'sourceGroup': sourceGroup,
+    'sourceRegion': sourceRegion,
+  };
+
+  /// Same as [toJson], for use as a constant tear-off.
+  static Map<String, dynamic> encode(TenantMoveReturn value) => value.toJson();
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is TenantMoveReturn &&
+          contractEquals(moveId, other.moveId) &&
+          contractEquals(tenantId, other.tenantId) &&
+          contractEquals(targetGroup, other.targetGroup) &&
+          contractEquals(targetRegion, other.targetRegion) &&
+          contractEquals(sourceGroup, other.sourceGroup) &&
+          contractEquals(sourceRegion, other.sourceRegion);
+
+  @override
+  int get hashCode => contractHash([
+    moveId,
+    tenantId,
+    targetGroup,
+    targetRegion,
+    sourceGroup,
+    sourceRegion,
+  ]);
+}
+
 /// Copy progress of a table.
 @immutable
 final class TenantMoveTableProgress {

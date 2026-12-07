@@ -52,7 +52,7 @@ Numbers are not reused. File names use kebab-case and are in English.
 | 0029   | [Cross-tenant maintenance with RLS and per-shard search](0029-cross-tenant-maintenance-search-per-shard.md)           | Accepted                                       |
 | 0030   | [Identity email through notifications](0030-identity-email-through-notifications.md)                                  | Amended by ADR 0040                            |
 | 0031   | [Reports, billing and identity sagas](0031-reports-billing-identity-sagas.md)                                         | Amended by ADR 0036                            |
-| 0032   | [Moving tenants and regions](0032-tenant-moves-and-regions.md)                                                        | Amended by ADR 0041 and 0042                   |
+| 0032   | [Moving tenants and regions](0032-tenant-moves-and-regions.md)                                                        | Amended by ADR 0041, 0042 and 0055             |
 | 0033   | [Service and module generators, and OpenAPI from the contracts](0033-generators-and-openapi.md)                       | Amended by ADR 0051                            |
 | 0034   | [Live front repositories, SSE and region in the client](0034-live-front-repositories-sse-region.md)                   | Accepted                                       |
 | 0035   | [End-to-end flow of the platform](0035-end-to-end-platform-flow.md)                                                   | Accepted                                       |
@@ -75,3 +75,4 @@ Numbers are not reused. File names use kebab-case and are in English.
 | 0052   | [Generic shard routing in the repository layer](0052-generic-shard-routing-in-the-repository-layer.md)                | Accepted                                       |
 | 0053   | [Relative imports name the `.ts` file](0053-relative-imports-name-the-ts-file.md)                                     | Accepted                                       |
 | 0054   | [Every saga step is undone](0054-every-saga-step-is-undone.md)                                                        | Accepted                                       |
+| 0055   | [Pointing a moved tenant is undone](0055-pointing-a-moved-tenant-is-undone.md)                                        | Accepted                                       |

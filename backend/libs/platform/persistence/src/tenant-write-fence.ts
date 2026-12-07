@@ -143,6 +143,23 @@ export class TenantWriteFence {
   }
 
   /**
+   * Undoes `markSwitched`: the relocation pointed back to this shard before reopening writes.
+   * @param dataSource Source shard.
+   * @param tenantId Moved tenant.
+   * @param moveId Relocation.
+   */
+  async unmarkSwitched(
+    dataSource: DataSource,
+    tenantId: string,
+    moveId: string,
+  ): Promise<void> {
+    await dataSource.query(
+      'UPDATE tenant_write_fences SET switched_at = NULL WHERE tenant_id = $1 AND move_id = $2',
+      [TenantWriteFence.key(tenantId), moveId],
+    );
+  }
+
+  /**
    * Returns the relocation that raised the tenant barrier on this shard, or `undefined` if there is no barrier.
    * @param dataSource Shard to read.
    * @param tenantId Tenant to check.

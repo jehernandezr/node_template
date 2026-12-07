@@ -175,7 +175,8 @@ runtime.describeIfAvailable('TenantMoves back and forth between shards', () => {
       retryable: false,
     });
     const kept = await ledgerIds(RehearsalShard.A, tenant);
-    await moves.switch(move);
+    await moves.point(move);
+    await moves.reopen(move);
     await rehearsal.cleanup(move);
 
     expect(kept).toEqual(before);
@@ -229,7 +230,8 @@ runtime.describeIfAvailable('TenantMoves back and forth between shards', () => {
       code: TenantMoveErrorCode.MoveInProgress,
       retryable: false,
     });
-    await moves.switch(back);
+    await moves.point(back);
+    await moves.reopen(back);
     await rehearsal.cleanup(away.ref);
     await rehearsal.cleanup(back);
 
@@ -253,7 +255,8 @@ runtime.describeIfAvailable('TenantMoves back and forth between shards', () => {
     });
     await untilDone(() => moves.sync(move));
     const verification = await untilDone(() => moves.finalize(move));
-    await moves.switch(move);
+    await moves.point(move);
+    await moves.reopen(move);
 
     expect(verification.verified).toBe(true);
   });
@@ -279,6 +282,45 @@ runtime.describeIfAvailable('TenantMoves back and forth between shards', () => {
     await moves.abort(move);
 
     expect(seen).toEqual({ fence: undefined, status: TenantStatus.Active });
+    await expect(ledgerIds(RehearsalShard.B, tenant)).resolves.toEqual([]);
+  });
+
+  it('points the tenant back to the source and then discards the copy when pointing to the target is undone', async () => {
+    const tenant = newId();
+    await rehearsal.seed(tenant, RehearsalShard.A);
+    const moves = rehearsal.steps();
+    const move = rehearsal.refTo(tenant, RehearsalShard.B);
+    const origin = await moves.originOf(tenant);
+    const before = await ledgerIds(RehearsalShard.A, tenant);
+    await untilDone(() => moves.sync(move));
+    await untilDone(() => moves.finalize(move));
+    await moves.point(move);
+    const pointed = await rehearsal.placement(tenant);
+
+    await moves.unpoint({
+      ...move,
+      sourceGroup: origin?.group ?? '',
+      sourceRegion: origin?.region ?? '',
+    });
+    const back = await rehearsal.placement(tenant);
+    const unswitched = await rehearsal.fence.unswitchedBy(
+      await rehearsal.shard(RehearsalShard.A),
+      tenant,
+    );
+    await moves.abort(move);
+
+    expect(origin).toEqual({
+      group: RehearsalShard.A,
+      region: rehearsal.refTo(tenant, RehearsalShard.A).targetRegion,
+    });
+    expect(pointed.shardGroup).toEqual([RehearsalShard.B]);
+    expect(back.shardGroup).toEqual([RehearsalShard.A]);
+    expect(back.status).toBe(TenantStatus.Active);
+    expect(unswitched).toBe(move.moveId);
+    await expect(
+      rehearsal.fence.raisedBy(await rehearsal.shard(RehearsalShard.A), tenant),
+    ).resolves.toBeUndefined();
+    await expect(ledgerIds(RehearsalShard.A, tenant)).resolves.toEqual(before);
     await expect(ledgerIds(RehearsalShard.B, tenant)).resolves.toEqual([]);
   });
 

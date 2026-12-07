@@ -2,6 +2,7 @@ import type {
   TenantMoveAck,
   TenantMoveProgress,
   TenantMoveRef,
+  TenantMoveReturn,
   TenantMoveVerification,
 } from '@contracts/platform';
 import type { ShardLister, ShardLocation } from '@platform/persistence';
@@ -24,8 +25,10 @@ import type { TenantMoveShards } from './tenant-move-shards.ts';
  * - `sync` copies while writes continue, until it catches up with the source;
  * - `finalize` closes the gate, raises the source shard fence (which waits for writes that already
  *   got in), copies the last round and verifies;
- * - `switch`, forward-only, readies the copy (region and fences), points the directory to the target and opens the
- *   gate;
+ * - `point` readies the copy (region and fences) and points the directory to the target while the gate stays closed;
+ *   `unpoint`, its compensation, points the directory back to the source, which is safe because nothing was written to
+ *   the target;
+ * - `reopen`, forward-only, opens the gate on the target;
  * - `abort` discards the copy and opens the gate, and `cleanup`, after the grace period, deletes the source and lowers its fence.
  *
  * The source fence stays raised until `cleanup`: a process with the old placement cached cannot write
@@ -43,6 +46,17 @@ export class TenantMoves {
     private readonly activity: TenantMoveActivity,
     private readonly listener?: TenantMoveListener,
   ) {}
+
+  /**
+   * Where the tenant lives now in this service: the group and region a move points it back to when it is undone.
+   * @param tenantId Tenant.
+   * @returns The group and region, or `undefined` if the tenant is not placed in one configured group.
+   */
+  originOf(
+    tenantId: string,
+  ): Promise<{ readonly group: string; readonly region: string } | undefined> {
+    return this.shards.originOf(tenantId);
+  }
 
   /**
    * Runs one copy round while the tenant keeps writing.
@@ -122,13 +136,13 @@ export class TenantMoves {
   }
 
   /**
-   * Before opening writes on the target: records the target region in the copy, lowers the fence a
-   * previous move may have left on the target (the tenant returns to a shard it left) and marks the source
-   * fence as pivoted. Everything is idempotent because the saga repeats the step until it completes.
+   * Points the service to the target while the gate stays closed: records the target region in the copy, lowers the
+   * fence a previous move may have left on the target (the tenant returns to a shard it left), marks the source fence
+   * as switched and points the directory to the target. Everything is idempotent because the saga repeats the step.
    * @param move Tenant and move.
    * @returns The acknowledgment.
    */
-  async switch(move: TenantMoveRef): Promise<TenantMoveAck> {
+  async point(move: TenantMoveRef): Promise<TenantMoveAck> {
     const target = this.shards.targetOf(move);
     const targetSource = await this.shards.target(move);
     await this.transfer.assignRegion(
@@ -140,20 +154,35 @@ export class TenantMoves {
     for (const shard of await this.fencedSources(move)) {
       await this.fence.markSwitched(shard, move.tenantId, move.moveId);
     }
-    await this.transition.apply(move.tenantId, (current) => {
-      const there =
-        current.region === target.region &&
-        current.shardGroup.length === 1 &&
-        current.shardGroup[0] === target.shard;
-      if (there && current.status === TenantStatus.Active) {
-        return undefined;
-      }
-      return {
-        region: target.region,
-        shardGroup: [target.shard],
-        status: TenantStatus.Active,
-      };
+    await this.placeOn(move.tenantId, target.region, target.shard);
+    return { moveId: move.moveId };
+  }
+
+  /**
+   * Undoes `point`: the directory points to the source again and its fence is no longer marked as switched, so `abort`
+   * can lower it and reopen the source. The gate is still closed, so nothing was written to the target.
+   * @param move Tenant, move and where the tenant lived before it.
+   * @returns The acknowledgment.
+   */
+  async unpoint(move: TenantMoveReturn): Promise<TenantMoveAck> {
+    const source = this.shards.targetOf({
+      ...move,
+      targetGroup: move.sourceGroup,
+      targetRegion: move.sourceRegion,
     });
+    await this.placeOn(move.tenantId, source.region, source.shard);
+    for (const shard of await this.fencedSources(move)) {
+      await this.fence.unmarkSwitched(shard, move.tenantId, move.moveId);
+    }
+    return { moveId: move.moveId };
+  }
+
+  /**
+   * Opens the gate on the target once the service points to it. Forward-only: the saga repeats it until it completes.
+   * @param move Tenant and move.
+   * @returns The acknowledgment.
+   */
+  async reopen(move: TenantMoveRef): Promise<TenantMoveAck> {
     await this.gate.open(move.tenantId, move.moveId);
     await this.listener?.switched(move);
     return { moveId: move.moveId };
@@ -238,6 +267,24 @@ export class TenantMoves {
     if (openWork > 0) {
       throw new TenantMoveError(code, message, { openWork });
     }
+  }
+
+  /** Points the directory to one shard in a region, with the tenant active; nothing changes when it already does. */
+  private async placeOn(
+    tenantId: string,
+    region: string,
+    shard: string,
+  ): Promise<void> {
+    await this.transition.apply(tenantId, (current) => {
+      const there =
+        current.region === region &&
+        current.shardGroup.length === 1 &&
+        current.shardGroup[0] === shard;
+      if (there && current.status === TenantStatus.Active) {
+        return undefined;
+      }
+      return { region, shardGroup: [shard], status: TenantStatus.Active };
+    });
   }
 
   private async transferOf(move: TenantMoveRef): Promise<TenantTransfer> {

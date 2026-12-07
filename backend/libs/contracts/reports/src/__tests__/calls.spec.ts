@@ -25,11 +25,12 @@ describe('reports internal calls', () => {
     );
   });
 
-  it('leaves the restore and the abort, switch and cleanup of a move without compensation', () => {
+  it('leaves the restore and the abort, unpoint, reopen and cleanup of a move without compensation', () => {
     const uncompensated = [
       reportsContract.calls.restoreUserData,
       reportsContract.calls.tenantMoveAbort,
-      reportsContract.calls.tenantMoveSwitch,
+      reportsContract.calls.tenantMoveUnpoint,
+      reportsContract.calls.tenantMoveReopen,
       reportsContract.calls.tenantMoveCleanup,
     ];
     for (const op of uncompensated) {
