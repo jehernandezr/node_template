@@ -25,6 +25,7 @@ Optional, only if the owner asks: Lambda or gRPC transports; repeating an uncert
 ## Working agreements
 
 - Develop everything, deploy nothing: no `terraform apply`, no real AWS deploy.
+- Nothing is deployed and no database holds data, so there is no expand/contract: a schema change edits or deletes the migrations as if the old shape never existed.
 - English in the repository (code, docs, skills, commits, PRs); Spanish when talking to the owner.
 - No AI attribution in commits or PRs.
 - Do not start subagents, except at most a cheap model for mechanical work.
@@ -42,7 +43,7 @@ Optional, only if the owner asks: Lambda or gRPC transports; repeating an uncert
 - Every saga has `maxLifetimeMs`, one day by default; a start can only shorten it. Lifetime plus the longest suspension must fit in the time participants keep a call's result.
 - Erasing a user is a soft delete: one mark per user per service, not per row, plus a purge job after a grace period. Restoring removes the mark.
 - The tenant move is one saga: `sync`, `finalize` and `point` in every service are undoable (`abort`, `unpoint`), and `reopen` and `FinishTenantMove` are forward-only. It is not split into a prepare saga and a switch saga.
-- The saga directory, the start and the status live in `@platform/saga` (`TrackedSagas`) with the `saga_directory` catalog table. Identity keeps only the status route; its old `identity_sagas` table is dropped.
+- The saga directory, the start and the status live in `@platform/saga` (`TrackedSagas`) with the `saga_directory` catalog table. Identity keeps only the status route; its old `identity_sagas` table and migrations are gone.
 
 ### Module layout (2026-12-06)
 
