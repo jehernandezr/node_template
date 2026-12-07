@@ -173,3 +173,45 @@ class CloudFrontPolicies:
             urls.url_paths[f"{{0}}/2020-05-31/{path}$"] = CloudFrontResponse.dispatch
             urls.url_paths[f"{{0}}/2020-05-31/{path}/(?P<policy_id>[^/]+)$"] = CloudFrontResponse.dispatch
             urls.url_paths[f"{{0}}/2020-05-31/{path}/(?P<policy_id>[^/]+)/config$"] = CloudFrontResponse.dispatch
+
+
+class CloudFrontDistributionReadBack:
+    """Reads a Moto CloudFront distribution back as CloudFront answers it.
+
+    Moto 5.2 gives every cache behavior forwarded values, also one that names a cache policy, which CloudFront answers
+    without them; it reports the CloudFront default certificate when the distribution names an ACM or IAM certificate;
+    and it drops the origin access control of an origin. The Terraform AWS provider then plans to remove the forwarded
+    values and the default certificate and to replace the origin. A behavior with a cache policy has no forwarded
+    values, a distribution with a certificate of its own does not use the default one, and an origin keeps its access
+    control.
+    """
+
+    @staticmethod
+    def install():
+        """Wraps the constructors of the Moto cache behavior, viewer certificate and origin."""
+        from moto.cloudfront import models
+
+        original_behavior = models.DefaultCacheBehaviour.__init__
+        original_certificate = models.ViewerCertificate.__init__
+        original_origin = models.Origin.__init__
+
+        def construct_behavior(behavior, config):
+            original_behavior(behavior, config)
+            if config.get("CachePolicyId"):
+                behavior.forwarded_values = None
+
+        def construct_certificate(certificate, config):
+            original_certificate(certificate, config)
+            if "CloudFrontDefaultCertificate" not in config and (
+                config.get("ACMCertificateArn") or config.get("IAMCertificateId")
+            ):
+                certificate.cloud_front_default_certificate = False
+                certificate.certificate_source = "acm" if config.get("ACMCertificateArn") else "iam"
+
+        def construct_origin(origin, config):
+            original_origin(origin, config)
+            origin.origin_access_control_id = config.get("OriginAccessControlId") or ""
+
+        models.DefaultCacheBehaviour.__init__ = construct_behavior
+        models.ViewerCertificate.__init__ = construct_certificate
+        models.Origin.__init__ = construct_origin

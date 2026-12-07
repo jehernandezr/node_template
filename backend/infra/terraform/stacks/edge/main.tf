@@ -145,11 +145,11 @@ module "cloudfront_waf" {
   api_origin_verify_header_value = local.origin_verify ? data.aws_secretsmanager_secret_version.origin_verify[0].secret_string : null
   api_origin_read_timeout        = 30
   realtime_origin_domain_name    = local.realtime_origin
-  logging_bucket_domain_name     = local.cloudfront_enabled ? "${aws_s3_bucket.logs[0].bucket}.s3.amazonaws.com" : null
-  waf_block_mode                 = var.waf_block_mode
-
-  depends_on              = [aws_s3_bucket_ownership_controls.logs]
-  content_security_policy = var.content_security_policy
+  # Through the ownership controls, so the distributions wait for the ACLs their logging needs; a depends_on on the
+  # module would defer its data sources to the apply and leave the managed policy ids unknown in the plan.
+  logging_bucket_domain_name = local.cloudfront_enabled ? "${aws_s3_bucket_ownership_controls.logs[0].bucket}.s3.amazonaws.com" : null
+  waf_block_mode             = var.waf_block_mode
+  content_security_policy    = var.content_security_policy
 }
 
 # --- Route 53 ----------------------------------------------------------------

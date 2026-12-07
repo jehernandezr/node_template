@@ -4,7 +4,7 @@ Python imports this module at startup because the emulator compose file puts its
 of the folder fixes one service so Moto answers as AWS does; nothing here changes the real path.
 """
 
-from cloudfront import CloudFrontPolicies
+from cloudfront import CloudFrontDistributionReadBack, CloudFrontPolicies
 from ec2_security_group_rules import SecurityGroupRuleDescriptions
 from elasticache import ElastiCacheServerless
 from ecs_services import EcsServiceSettings
@@ -29,6 +29,7 @@ for patch in (
     EfsBackupPolicies,
     SecurityGroupRuleDescriptions,
     CloudFrontPolicies,
+    CloudFrontDistributionReadBack,
     EcsServiceSettings,
     ElastiCacheServerless,
     SesReceiptRuleDeletes,
