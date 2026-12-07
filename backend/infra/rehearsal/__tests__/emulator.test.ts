@@ -1158,7 +1158,16 @@ describe('EmulatorRouter', () => {
   it('sends a service endpoints.json does not list to the fallback, never to AWS', () => {
     assert.equal(route('dynamodb', '/'), router.endpoints.fallback);
     assert.ok(config.includes(`default ${router.endpoints.fallback};`));
-    assert.ok(!config.includes('amazonaws.com'));
+    assert.deepEqual(
+      [...config.matchAll(/ \{ server ([^;]+); \}/g)].map(
+        ([, target]) => target,
+      ),
+      ['localstack:4566', 'moto:5000'],
+    );
+    assert.deepEqual(
+      [...config.matchAll(/proxy_pass ([^;]+);/g)].map(([, target]) => target),
+      ['http://$emulator$upstream_uri'],
+    );
   });
 
   it('sends an unsigned request to the emulator of S3', () => {
