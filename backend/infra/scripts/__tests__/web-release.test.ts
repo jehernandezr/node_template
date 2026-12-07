@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { afterEach, beforeEach, describe, it } from 'node:test';
@@ -237,9 +237,13 @@ describe('build-web.sh dry run', () => {
       ].join('\n'),
     );
 
-    const { status, stderr, lines } = build('plain', root);
-    assert.equal(status, 1);
-    assert.match(stderr, /no https api_base_url/);
-    assert.deepEqual(lines, []);
+    try {
+      const { status, stderr, lines } = build('plain', root);
+      assert.equal(status, 1);
+      assert.match(stderr, /no https api_base_url/);
+      assert.deepEqual(lines, []);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
   });
 });
