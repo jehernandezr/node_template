@@ -1,6 +1,6 @@
 /**
  * Shared stacks a pull request may plan against dev. edge is never one: its state holds X-Origin-Verify, which the
- * pull request plan role may not read (ADR 0043).
+ * pull request plan role may not read.
  */
 export const PrPlanStack = Object.freeze({
   global: 'global',

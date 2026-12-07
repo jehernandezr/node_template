@@ -34,7 +34,7 @@ export default [
             {
               group: ['@aws-sdk/*'],
               message:
-                '@aws-sdk/* is only imported inside backend/libs/platform/adapters/aws (ADR 0002).',
+                '@aws-sdk/* is only imported inside backend/libs/platform/adapters/aws.',
             },
             {
               group: ['pg', 'pg/*'],

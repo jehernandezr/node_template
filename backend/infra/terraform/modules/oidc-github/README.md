@@ -1,6 +1,6 @@
 # oidc-github module
 
-GitHub Actions access to the AWS account through OIDC, without long-lived keys. It creates the roles of the deployment pipeline ([ADR 0043](../../../../../docs/adr/0043-deploy-migrations-and-rollback.md)) and the permission boundary they all carry. The `global` stack wires it and owns the ECR repositories and the artifacts bucket the roles reach.
+GitHub Actions access to the AWS account through OIDC, without long-lived keys. It creates the roles of the deployment pipeline and the permission boundary they all carry. The `global` stack wires it and owns the ECR repositories and the artifacts bucket the roles reach.
 
 ## What it creates
 

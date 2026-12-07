@@ -1,5 +1,5 @@
 /**
- * Keys and channel of the shared authentication state in Valkey (ADR 0022).
+ * Keys and channel of the shared authentication state in Valkey.
  * They go without the service prefix: identity writes and everyone reads. Pure
  * stateless utility.
  */

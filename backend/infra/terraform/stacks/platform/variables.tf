@@ -72,13 +72,13 @@ variable "alb_deletion_protection" {
 # --- Observability --------------------------------------------------------------
 
 variable "internal_alb_tls" {
-  description = "Whether the internal API ALB and the OpenObserve ALB listen on HTTPS, with regional certificates this stack issues and validates by DNS. Required in staging and prod; dev keeps plain HTTP inside the VPC (ADR 0045). Null follows the environment."
+  description = "Whether the internal API ALB and the OpenObserve ALB listen on HTTPS, with regional certificates this stack issues and validates by DNS. Required in staging and prod; dev keeps plain HTTP inside the VPC. Null follows the environment."
   type        = bool
   default     = null
 
   validation {
     condition     = var.internal_alb_tls != false || !contains(["staging", "prod"], var.environment)
-    error_message = "Staging and prod carry passwords, tokens and the OpenObserve credentials over the internal ALBs: set internal_alb_tls = true (ADR 0045)."
+    error_message = "Staging and prod carry passwords, tokens and the OpenObserve credentials over the internal ALBs: set internal_alb_tls = true."
   }
 }
 
@@ -160,7 +160,7 @@ variable "force_destroy_buckets" {
 # --- Internal routing -------------------------------------------------------------
 
 variable "services" {
-  description = "Services of the environment by their contract name, one per directory under environments/<environment>/services: each gets a VPC Lattice service for its internal API (ADR 0040)."
+  description = "Services of the environment by their contract name, one per directory under environments/<environment>/services: each gets a VPC Lattice service for its internal API."
   type        = list(string)
   default     = []
 

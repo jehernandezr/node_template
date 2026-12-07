@@ -1,14 +1,14 @@
 region       = "us-east-1"
 state_bucket = "node-template-dev-tfstate"
 
-# One VPC Lattice service per directory under environments/dev/services, for its internal API (ADR 0040).
+# One VPC Lattice service per directory under environments/dev/services, for its internal API.
 services = ["billing", "identity", "notifications", "reports", "tasks"]
 
 # Alarms and costs. Optional in dev; the budget needs an alarm destination. The mailbox is not committed: the
 # deploy passes it as TF_VAR_alarm_email.
 # monthly_budget = 150
 
-# Real time (ADR 0045): the ALB behind CloudFront, its regional certificate and its origin record
+# Real time: the ALB behind CloudFront, its regional certificate and its origin record
 # realtime-us.dev.example.com are created in the environment zone of the global stack, with no value here.
 
 # Email of notifications: SES sends from the environment zone and publishes its DKIM, SPF and DMARC records there.
@@ -17,7 +17,7 @@ ses_domain = "dev.example.com"
 # Files. Not created without a value.
 # files_cors_allowed_origins    = ["https://app.dev.example.com"]
 
-# OpenObserve runs with compute (ADR 0046); its root login is observability@<domain> unless set here.
+# OpenObserve runs with compute; its root login is observability@<domain> unless set here.
 # observability_root_user_email = "observability@example.com"
 
 # Dev is disposable: allows deleting buckets, ALB and secrets immediately.

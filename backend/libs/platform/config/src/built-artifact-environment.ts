@@ -10,7 +10,7 @@ enum BuiltArtifactVariable {
 
 /**
  * A built artifact (`NODE_ENV=production`, which every image and Lambda sets) must name its `DEPLOY_ENVIRONMENT`.
- * Without it the process would run as `local` and switch every environment safeguard off (ADR 0044). A development
+ * Without it the process would run as `local` and switch every environment safeguard off. A development
  * process without the variable is still `local`.
  */
 export class BuiltArtifactEnvironment {

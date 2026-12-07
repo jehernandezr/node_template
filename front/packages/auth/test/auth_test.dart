@@ -294,7 +294,7 @@ void main() {
     expect(repo.refreshCount, 0);
   });
 
-  test('every invalidation code of ADR 0005 ends the session on refresh', () {
+  test('every invalidation code ends the session on refresh', () {
     expect(defaultInvalidationCodes, {
       IdentityErrorCode.sessionRevoked,
       IdentityErrorCode.sessionExpired,

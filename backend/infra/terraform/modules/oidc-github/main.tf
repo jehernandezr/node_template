@@ -63,7 +63,7 @@ resource "aws_iam_openid_connect_provider" "github" {
 
 resource "aws_iam_policy" "boundary" {
   name        = local.boundary_name
-  description = "Boundary of the GitHub pipeline roles and of every role they create (ADR 0043)."
+  description = "Boundary of the GitHub pipeline roles and of every role they create."
   policy      = local.boundary_policy
 
   tags = var.tags
@@ -125,7 +125,7 @@ resource "aws_iam_role_policy" "deploy" {
 
 resource "aws_iam_policy" "deploy" {
   name        = "${var.name_prefix}-github-deploy"
-  description = "What the deploy role needs to apply and destroy the stacks of ${var.name_prefix} (ADR 0043)."
+  description = "What the deploy role needs to apply and destroy the stacks of ${var.name_prefix}."
   policy      = local.deploy_stacks_policy
 
   tags = var.tags

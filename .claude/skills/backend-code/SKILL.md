@@ -62,7 +62,7 @@ When creating files, folders, libraries or apps, load `backend-structure`; when 
 - Public class: one JSDoc line with its role. Private methods without JSDoc. <!-- id: backend-code.24 -->
 - JSDoc does not narrate implementation or process (plans, waves, task IDs) or repeat the name. <!-- id: backend-code.25 -->
 - Exceptions: `// eslint-disable-next-line <rule> -- <reason>`, `// @ts-expect-error <reason>` and generated code (migrations, `export/`). <!-- id: backend-code.26 -->
-- `comments/no-inline-comments` and `comments/require-public-jsdoc` (`backend/eslint.comments.mjs`, ADR 0038) enforce these rules in `nx lint`. A method that implements or overrides a port member is marked `override` (or implements an `implements` clause member) and is documented on the port. <!-- id: backend-code.27 -->
+- `comments/no-inline-comments` and `comments/require-public-jsdoc` (`backend/eslint.comments.mjs`) enforce these rules in `nx lint`. A method that implements or overrides a port member is marked `override` (or implements an `implements` clause member) and is documented on the port. <!-- id: backend-code.27 -->
 - JSDoc, identifiers and docs in English. Spanish JSDoc in a file you touch is translated entirely to English. <!-- id: backend-code.28 -->
 
 ## TypeScript
@@ -70,7 +70,7 @@ When creating files, folders, libraries or apps, load `backend-structure`; when 
 - `strict`. `eslint-disable` only with a reason. <!-- id: backend-code.29 -->
 - `readonly` on properties, `ReadonlyArray` on public inputs and outputs. <!-- id: backend-code.30 -->
 - Mutually exclusive states as a union discriminated by an enum, not two optionals. <!-- id: backend-code.31 -->
-- Relative imports with `.ts` (ADR 0053), `import type`, native modules with `node:`. <!-- id: backend-code.32 -->
+- Relative imports with `.ts`, `import type`, native modules with `node:`. <!-- id: backend-code.32 -->
 - `async/await`, no floating promises, `return await` inside `try`. Only `Error` is thrown. <!-- id: backend-code.33 -->
 
 ## Review rules

@@ -14,7 +14,7 @@ variable "services" {
 }
 
 variable "realtime_services" {
-  description = "Services of services whose service stack runs real time: their service state holds X-Origin-Verify, so the pull request plan role may not read it (ADR 0043)."
+  description = "Services of services whose service stack runs real time: their service state holds X-Origin-Verify, so the pull request plan role may not read it."
   type        = list(string)
   default     = []
 

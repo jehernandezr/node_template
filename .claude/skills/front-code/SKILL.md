@@ -43,7 +43,7 @@ Details, signatures and examples in [references/state-and-errors.md](references/
 
 ## Microfrontends
 
-- They meet the ADR 0018 contract: a manifest with `id`, `platforms`, `modes`, `access`, `menu`, `deepLinks` and `screens` with `ScreenRoute.deferred`. <!-- id: front-code.20 -->
+- They meet the microfrontend contract: a manifest with `id`, `platforms`, `modes`, `access`, `menu`, `deepLinks` and `screens` with `ScreenRoute.deferred`. <!-- id: front-code.20 -->
 - They depend only on `front/packages`, never on another microfrontend. They communicate through shell events and routes. <!-- id: front-code.21 -->
 - Screens, data and texts go behind `deferred as`. The manifest only imports constants, enums and the lifecycle. <!-- id: front-code.22 -->
 - Each microfrontend's repository is declared with `RepositoryBinding` in `data/` and the screen requests it with `scope.repository(...)`. Fakes receive `DemoBehavior` for latency and scheduled failures. <!-- id: front-code.23 -->
@@ -69,7 +69,7 @@ Details in [references/dart3.md](references/dart3.md). Summary:
 ## Documentation with `///`
 
 - Every public method, property and class in the shared packages and in each microfrontend has `///`, complete and concise; `public_member_api_docs` fails the analysis without it. Private members need no `///`: their name is enough, and a private member that holds a non-obvious reason states it in its `///` instead of an inline comment. <!-- id: front-code.34 -->
-- There are no inline comments (`//` or `/* */`). Code explains itself through names, types and extracted methods or widgets. Exceptions: analyzer directives with their reason (`// ignore: <rule> -- <reason>` and `// ignore_for_file: <rule> -- <reason>`) and generated code, recognized by its path. A `///` documents a declaration: inside a function body or any other block of code it is an inline comment. The `inline-comment` rule of the front structure check enforces it (ADR 0038). <!-- id: front-code.35 -->
+- There are no inline comments (`//` or `/* */`). Code explains itself through names, types and extracted methods or widgets. Exceptions: analyzer directives with their reason (`// ignore: <rule> -- <reason>` and `// ignore_for_file: <rule> -- <reason>`) and generated code, recognized by its path. A `///` documents a declaration: inside a function body or any other block of code it is an inline comment. The `inline-comment` rule of the front structure check enforces it. <!-- id: front-code.35 -->
 - First line: one sentence that summarizes and ends with a period, separated from the rest by an empty `///` line. <!-- id: front-code.36 -->
 - Properties with a noun phrase (`/// Tasks of the current filter.`); booleans with "Whether" (`/// Whether another page can be appended.`); methods with a third-person verb (`/// Loads the first page.`). API comments are in English, like the rest of the code; user texts go in the ARB. <!-- id: front-code.37 -->
 - Complete means it covers each parameter, what it returns and what it throws, woven into the prose as Effective Dart asks. No `@param`, `@return` or `@throws` tags. Concise means one sentence per idea and nothing that repeats the name. <!-- id: front-code.38 -->

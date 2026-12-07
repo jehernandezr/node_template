@@ -150,7 +150,7 @@ variable "alarm_freeable_memory_bytes" {
 }
 
 variable "alarm_pinned_connections" {
-  description = "Proxy connections pinned to a client session above which the alarm fires. Transactions pin their connection (set_config and advisory locks, ADR 0041), so pools are sized for pinned connections and this alarm flags when they approach the instance limit."
+  description = "Proxy connections pinned to a client session above which the alarm fires. Transactions pin their connection (set_config and advisory locks), so pools are sized for pinned connections and this alarm flags when they approach the instance limit."
   type        = number
   default     = 100
 }
@@ -249,7 +249,7 @@ variable "tags" {
 }
 
 variable "permissions_boundary" {
-  description = "ARN of the permission boundary of the roles this module creates: the boundary of the pipeline roles, which lets the deploy role create a role only with it (ADR 0043). Null attaches none."
+  description = "ARN of the permission boundary of the roles this module creates: the boundary of the pipeline roles, which lets the deploy role create a role only with it. Null attaches none."
   type        = string
   default     = null
 }

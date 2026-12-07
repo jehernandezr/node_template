@@ -5,7 +5,7 @@ variable "vpc_cidr" {
 }
 
 variable "egress" {
-  description = "Internet egress of the private application subnets: none, single_nat (dev) or per_az_nat (prod). See ADR 0016."
+  description = "Internet egress of the private application subnets: none, single_nat (dev) or per_az_nat (prod)."
   type        = string
   default     = "per_az_nat"
 

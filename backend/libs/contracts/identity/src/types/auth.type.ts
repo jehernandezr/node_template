@@ -99,7 +99,7 @@ export interface StepUpResult {
   mfaVerifiedAt: string;
 }
 
-/** Claims of the JWT access token (ADR 0022). Instants are epoch seconds. */
+/** Claims of the JWT access token. Instants are epoch seconds. */
 export interface AccessTokenClaims {
   /** Issuer of the region. */
   iss: string;

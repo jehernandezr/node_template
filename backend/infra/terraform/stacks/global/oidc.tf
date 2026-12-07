@@ -1,4 +1,4 @@
-# GitHub Actions access to the account through OIDC, without long-lived keys (ADR 0043): the deploy role, the
+# GitHub Actions access to the account through OIDC, without long-lived keys: the deploy role, the
 # read-only plan role of the preview and, in dev, the read-only role of pull request plans.
 
 module "oidc_github" {

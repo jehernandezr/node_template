@@ -21,7 +21,7 @@
 
 ## Operation by operation
 
-`migration-safety:check` rejects, outside a `MigrationPhase.Contract` migration, each tightening of a table that `up` does not create, because it rejects rows the previous release still writes: `CREATE UNIQUE INDEX`, `ADD UNIQUE`, `ADD CHECK`, `ADD FOREIGN KEY`, `ADD PRIMARY KEY` (also a column added with an inline primary key), `ADD EXCLUDE`, `ADD COLUMN NOT NULL` without a default and `DROP DEFAULT` ([ADR 0043](../../../../docs/adr/0043-deploy-migrations-and-rollback.md)). Such a step waits for a contract migration of a later release, once no deployed release writes the old shape.
+`migration-safety:check` rejects, outside a `MigrationPhase.Contract` migration, each tightening of a table that `up` does not create, because it rejects rows the previous release still writes: `CREATE UNIQUE INDEX`, `ADD UNIQUE`, `ADD CHECK`, `ADD FOREIGN KEY`, `ADD PRIMARY KEY` (also a column added with an inline primary key), `ADD EXCLUDE`, `ADD COLUMN NOT NULL` without a default and `DROP DEFAULT`. Such a step waits for a contract migration of a later release, once no deployed release writes the old shape.
 
 - Add column: dangerous: `NOT NULL` without a default while the previous release inserts without it; safe: add it nullable or with a constant default (`ADD "rank" integer DEFAULT 0`), backfill, and in a `MigrationPhase.Contract` migration of a later release `SET NOT NULL` or `DROP DEFAULT`
 - Add index: dangerous: plain `CREATE INDEX`: it blocks writes; safe: `CREATE INDEX CONCURRENTLY` in a migration without a transaction

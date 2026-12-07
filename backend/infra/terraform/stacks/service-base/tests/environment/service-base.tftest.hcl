@@ -31,12 +31,12 @@ run "plans_with_the_environment_values" {
 
   assert {
     condition     = output.fargate_environment["DEPLOY_ENVIRONMENT"] == var.environment && !contains(keys(output.fargate_environment), "AWS_ENDPOINT_URL") && !contains(keys(output.lambda_environment), "AWS_ENDPOINT_URL") && !contains(keys(output.one_off_task.environment), "AWS_ENDPOINT_URL")
-    error_message = "A deployed service names its environment and never carries AWS_ENDPOINT_URL: only the runtime.json of the emulator sets it (ADR 0046)."
+    error_message = "A deployed service names its environment and never carries AWS_ENDPOINT_URL: only the runtime.json of the emulator sets it."
   }
 
   assert {
     condition     = output.fargate_environment["VALKEY_CLUSTER"] == "true" && output.lambda_environment["VALKEY_CLUSTER"] == "true" && output.fargate_environment["VALKEY_TLS"] == "true"
-    error_message = "Every service of the environment reaches the serverless cache through a cluster client with TLS (ADR 0050)."
+    error_message = "Every service of the environment reaches the serverless cache through a cluster client with TLS."
   }
 
   assert {
@@ -55,7 +55,7 @@ run "plans_with_the_environment_values" {
         DB_INSTANCES   = output.fargate_environment["DB_INSTANCES"]
       }) == output.fargate_environment
     )
-    error_message = "The migrate task migrates as the owner role on the primary alone, with the environment every Fargate task of the service gets otherwise (ADR 0041, ADR 0043)."
+    error_message = "The migrate task migrates as the owner role on the primary alone, with the environment every Fargate task of the service gets otherwise."
   }
 
   assert {
@@ -64,32 +64,32 @@ run "plans_with_the_environment_values" {
       alltrue([for shard, instance in jsondecode(output.migrate_task.environment["MIGRATE_SHARD_INSTANCES"]) : startswith(shard, "${var.service_name}_shard_") && instance == output.fargate_environment["DB_CATALOG_INSTANCE"]]) &&
       !contains(keys(output.fargate_environment), "MIGRATE_SHARD_INSTANCES")
     )
-    error_message = "The migrate task registers every shard of the service on the instance of its catalog, and no other process gets the declaration (ADR 0050)."
+    error_message = "The migrate task registers every shard of the service on the instance of its catalog, and no other process gets the declaration."
   }
 
   assert {
     condition     = output.one_off_task.environment == output.fargate_environment && output.one_off_task.environment["DB_USER"] == "${var.service_name}_app"
-    error_message = "The seed one-off task runs as the app role (ADR 0041)."
+    error_message = "The seed one-off task runs as the app role."
   }
 
   assert {
     condition     = (output.seed_task != null) == (var.service_name == "identity") && (output.signing_keys_task != null) == (var.service_name == "identity")
-    error_message = "Only identity gives the pipeline a seed task and a signing-keys task (ADR 0043)."
+    error_message = "Only identity gives the pipeline a seed task and a signing-keys task."
   }
 
   assert {
     condition     = alltrue([for version in values(aws_secretsmanager_secret_version.generated) : version.secret_string == null && version.secret_string_wo_version == 1])
-    error_message = "No generated secret value reaches the plan or the state: each one is written once through a write-only attribute (ADR 0041)."
+    error_message = "No generated secret value reaches the plan or the state: each one is written once through a write-only attribute."
   }
 
   assert {
     condition     = var.service_name != "identity" || sort(keys(local.fargate_secrets)) == sort(concat(["IDENTITY_API_KEY_PEPPER", "IDENTITY_DATA_KEY", "IDENTITY_DEVICE_ID_KEY", "IDENTITY_EMAIL_PEPPER", "IDENTITY_SIGNING_KEYS", "IDENTITY_TOKEN_PEPPER"], local.observability == null ? [] : ["OTEL_EXPORTER_OTLP_HEADERS"]))
-    error_message = "Identity receives every secret of its configuration from this stack (ADR 0041), and the OpenObserve headers when the platform has OpenObserve (ADR 0046)."
+    error_message = "Identity receives every secret of its configuration from this stack, and the OpenObserve headers when the platform has OpenObserve."
   }
 
   assert {
     condition     = (local.observability == null) == !contains(keys(local.fargate_secrets), "OTEL_EXPORTER_OTLP_HEADERS") && local.common_environment["ALARM_METRICS_ENABLED"] == "true" && (local.observability == null || local.common_environment["OTEL_TRACES_SAMPLER_ARG"] == local.trace_sample_ratios[var.environment])
-    error_message = "Every service exports to OpenObserve with the OTLP headers and the trace ratio of its environment, and writes its alarm counters (ADR 0046)."
+    error_message = "Every service exports to OpenObserve with the OTLP headers and the trace ratio of its environment, and writes its alarm counters."
   }
 
   assert {
@@ -118,23 +118,23 @@ run "plans_with_the_environment_values" {
       output.fargate_environment["INTERNAL_API_SIGNER"] == "sigv4" &&
       !contains(keys(local.fargate_secrets), "INTERNAL_API_SHARED_SECRET")
     )
-    error_message = "INTERNAL_API_BASE_URLS holds exactly the callees of topology.json, and internal calls use SigV4 and IAM with no shared secret (ADR 0040)."
+    error_message = "INTERNAL_API_BASE_URLS holds exactly the callees of topology.json, and internal calls use SigV4 and IAM with no shared secret."
   }
 
   assert {
     condition = alltrue([
       for key in keys(local.components) : length(local.callees) == 0 ? !contains(keys(local.policies[key]), "lattice-invoke") : sort(jsondecode(local.policies[key]["lattice-invoke"]).Statement[0].Resource) == sort([for callee in local.callees : "arn:aws:vpc-lattice:us-east-1:123456789012:service/svc-0${replace(callee, "-", "")}/*"])
     ])
-    error_message = "Every task and function role allows vpc-lattice-svcs:Invoke on the Lattice service of each callee of topology.json and of nothing else, because Lattice also needs that identity policy (ADR 0040)."
+    error_message = "Every task and function role allows vpc-lattice-svcs:Invoke on the Lattice service of each callee of topology.json and of nothing else, because Lattice also needs that identity policy."
   }
 
   assert {
     condition     = length([for key in keys(local.components) : key if startswith(key, "worker-")]) > 0
-    error_message = "Every service has a worker for the outbox relay, the jobs and saga recovery (ADR 0039)."
+    error_message = "Every service has a worker for the outbox relay, the jobs and saga recovery."
   }
 
   assert {
     condition     = var.service_name != "tasks" || (var.environment == "dev") == (var.api.runtime == "lambda")
-    error_message = "tasks runs its API on Lambda in dev and on Fargate elsewhere, so both runtimes stay in acceptance (ADR 0039)."
+    error_message = "tasks runs its API on Lambda in dev and on Fargate elsewhere, so both runtimes stay in acceptance."
   }
 }

@@ -262,7 +262,7 @@ resource "aws_security_group" "this" {
   tags = merge(var.tags, { Name = local.full_name })
 }
 
-# Outbound HTTPS through NAT or VPC endpoints (ADR 0016).
+# Outbound HTTPS through NAT or VPC endpoints.
 # trivy:ignore:AVD-AWS-0104
 resource "aws_vpc_security_group_egress_rule" "https" {
   security_group_id = aws_security_group.this.id

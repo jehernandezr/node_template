@@ -1,4 +1,4 @@
-# Deploys the platform (ADR 0043). A successful CI run on main builds the artifacts once and deploys dev; a manual
+# Deploys the platform. A successful CI run on main builds the artifacts once and deploys dev; a manual
 # run promotes a commit already deployed to the previous environment (dev to staging, staging to prod) by digest, or
 # rolls an environment back to a commit deployed there before. Every run previews every stack with the read-only plan
 # role in the unreviewed <environment>-plan GitHub environment; the deploy job then runs in the <environment> GitHub

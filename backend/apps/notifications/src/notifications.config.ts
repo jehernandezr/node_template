@@ -11,7 +11,7 @@ import { NotificationsDefaults } from './shared/constants/notifications-defaults
 import { EmailSenderKind } from './shared/enums/email-sender-kind.enum.ts';
 import { PushSenderKind } from './shared/enums/push-sender-kind.enum.ts';
 
-/** Outside `local`, email goes out through SES only: `smtp` neither authenticates nor encrypts (ADR 0046). */
+/** Outside `local`, email goes out through SES only: `smtp` neither authenticates nor encrypts. */
 const EMAIL_SENDER = new EnvironmentAllowance<EmailSenderKind>(
   'NOTIFICATIONS_EMAIL_SENDER',
   {
@@ -21,7 +21,7 @@ const EMAIL_SENDER = new EnvironmentAllowance<EmailSenderKind>(
   },
 );
 
-/** `dev` may still keep pushes in memory; `staging` and `prod` skip them until a real provider lands (ADR 0046). */
+/** `dev` may still keep pushes in memory; `staging` and `prod` skip them until a real provider lands. */
 const PUSH_SENDER = new EnvironmentAllowance<PushSenderKind>(
   'NOTIFICATIONS_PUSH_SENDER',
   {

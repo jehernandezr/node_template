@@ -19,7 +19,7 @@ export type ArtifactTarget = {
 };
 
 /**
- * The artifacts of one commit (ADR 0043): per service, the digest of its image tagged sha-<commit> and the SHA-256
+ * The artifacts of one commit: per service, the digest of its image tagged sha-<commit> and the SHA-256
  * of its Lambda package lambda/<service>/<commit>.zip. It names no account, so the same manifest checks the dev
  * artifacts and their copies in staging and prod.
  */

@@ -16,7 +16,7 @@ import {
 import { IdentityDefaults } from './shared/constants/identity-defaults.constants.ts';
 import { IdentityMailerKind } from './shared/enums/identity-mailer-kind.enum.ts';
 
-/** Outside `local`, identity sends its email through notifications only (ADR 0046). */
+/** Outside `local`, identity sends its email through notifications only. */
 const MAILER = new EnvironmentAllowance<IdentityMailerKind>('IDENTITY_MAILER', {
   [DeployEnvironment.Dev]: [IdentityMailerKind.Notifications],
   [DeployEnvironment.Staging]: [IdentityMailerKind.Notifications],

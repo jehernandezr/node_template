@@ -1,5 +1,5 @@
 /**
- * The only place in the backend where the `@aws-sdk` packages are allowed (ADR 0002).
+ * The only place in the backend where the `@aws-sdk` packages are allowed.
  */
 export * from './aws.config.ts';
 export * from './aws-client-factory.ts';

@@ -12,7 +12,7 @@ import type { ServiceAddress } from '../bootstrap/running-service.ts';
 
 /**
  * The listener of the Lattice target port: a second HTTP server over the same application, which only VPC Lattice
- * reaches (ADR 0040). It admits each request into `LatticeEntries` before the application sees it, so the caller
+ * reaches. It admits each request into `LatticeEntries` before the application sees it, so the caller
  * identity Lattice sends counts on this port alone; the public port drops the header. It belongs to the root module
  * and drains on shutdown with the public server, before the modules the requests use close.
  */

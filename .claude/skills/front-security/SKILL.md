@@ -9,7 +9,7 @@ paths:
 
 # Front security
 
-Everything that reaches a client can be recovered by whoever holds it. The UI hides what the user cannot use, but the API is the authority (ADR 0012 and 0018). This skill covers what can be seen by reading the code.
+Everything that reaches a client can be recovered by whoever holds it. The UI hides what the user cannot use, but the API is the authority. This skill covers what can be seen by reading the code.
 
 ## Rules
 

@@ -10,7 +10,7 @@ import type { TenantMoveTable } from './tenant-move-table.ts';
  *   as a duplicate on the target;
  * - `saga.instances` and `saga.step_log`: the state of the tenant sagas is still queried from its shard.
  *
- * `outbox` and `audit_log` stay on the source on purpose (ADR 0032).
+ * `outbox` and `audit_log` stay on the source on purpose.
  */
 export class PlatformTenantMoveManifest extends TenantMoveManifest {
   static readonly SAGA_INSTANCES = 'saga.instances';

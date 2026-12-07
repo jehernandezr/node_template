@@ -16,7 +16,7 @@ final class SignedOutException implements Exception {
 /// Identity codes that close the session, whether returned by a
 /// refresh or by the guard of any authenticated route.
 ///
-/// They are the ones that invalidate tokens per ADR 0005: revoked, expired or
+/// They are the ones that invalidate tokens: revoked, expired or
 /// reused session (reusing an already rotated session token revokes the whole session),
 /// access token revoked by the user or tenant epoch, and suspended user or
 /// tenant. `IDENTITY.TOKEN.STALE_PERMISSIONS` is not included: with it the

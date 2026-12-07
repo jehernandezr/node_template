@@ -1,5 +1,5 @@
 /**
- * The one-off tasks the deploy job runs with the new image, and the bundle each one starts (ADR 0043).
+ * The one-off tasks the deploy job runs with the new image, and the bundle each one starts.
  */
 export const OneOffKind = Object.freeze({
   migrate: 'migrate',

@@ -12,7 +12,7 @@ export interface ServiceHttpOptions {
   readonly configurer?: HttpApplicationConfigurer;
   /**
    * Port of the Lattice target listener, on the same host. Only VPC Lattice reaches it, and only its requests carry a
-   * caller identity the internal API trusts (ADR 0040). Without a value the process has no such listener.
+   * caller identity the internal API trusts. Without a value the process has no such listener.
    */
   readonly latticePort?: number;
 }

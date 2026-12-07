@@ -11,7 +11,7 @@ paths:
 
 # Security
 
-Context: ADR 0005 (authentication), 0006 (MFA), 0010 (sharding by tenant), 0016 (egress), 0022 (token revocation). These rules add to them.
+Authentication, MFA, sharding by tenant, egress and token revocation are described in ARCHITECTURE. These rules add to them.
 
 ## Input
 
@@ -20,15 +20,15 @@ Context: ADR 0005 (authentication), 0006 (MFA), 0010 (sharding by tenant), 0016 
 - Allowlist on input and output. An endpoint never returns a full entity: it builds the DTO field by field, so a new field does not leak by accident. <!-- id: backend-security.3 -->
 - Maximum body and payload size per route. File uploads have their MIME type and size validated and are stored outside the application server. <!-- id: backend-security.4 -->
 - No `eval`, `new Function` or `require` with a variable path. No regular expressions with catastrophic backtracking on user input (validate the length first). <!-- id: backend-security.5 -->
-- Redirects only to destinations on an allowlist. Network egress goes through the platform client with an allowlist (ADR 0016) to prevent SSRF. <!-- id: backend-security.6 -->
+- Redirects only to destinations on an allowlist. Network egress goes through the platform client with an allowlist to prevent SSRF. <!-- id: backend-security.6 -->
 
 ## Authentication
 
 - Passwords with Argon2id (or scrypt) through a `PasswordHasher` port, with the cost in configuration. Constant-time comparison. Never MD5, plain SHA or reversible encryption. <!-- id: backend-security.7 -->
 - Short-lived JWT, with `iss`, `aud`, `exp`, `rgn` and the tenant. The algorithm is fixed at verification, never taken from the token header. Keys rotate with `kid`. <!-- id: backend-security.8 -->
-- Revocation through shared state (ADR 0022). The refresh token is opaque, 256 random bits (`crypto.randomBytes`), stored as a hash and rotated on every use. <!-- id: backend-security.9 -->
+- Revocation through shared state. The refresh token is opaque, 256 random bits (`crypto.randomBytes`), stored as a hash and rotated on every use. <!-- id: backend-security.9 -->
 - Brute force: rate limit per account and per IP on login, progressive lockout and an identical response for a nonexistent user and a wrong password. <!-- id: backend-security.10 -->
-- MFA and registered devices per ADR 0006. <!-- id: backend-security.11 -->
+- MFA and registered devices as ARCHITECTURE describes them. <!-- id: backend-security.11 -->
 
 ## Authorization
 

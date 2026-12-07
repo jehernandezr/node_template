@@ -5,13 +5,13 @@ variable "cloudfront_certificate_arn" {
 }
 
 variable "web_aliases" {
-  description = "Domains of the Flutter web distribution. Null is app.<env>.<domain>, and app.<domain> in prod (ADR 0045)."
+  description = "Domains of the Flutter web distribution. Null is app.<env>.<domain>, and app.<domain> in prod."
   type        = list(string)
   default     = null
 }
 
 variable "api_aliases" {
-  description = "Domains of the API distribution. Null is api.<env>.<domain>, and api.<domain> in prod (ADR 0045)."
+  description = "Domains of the API distribution. Null is api.<env>.<domain>, and api.<domain> in prod."
   type        = list(string)
   default     = null
 }

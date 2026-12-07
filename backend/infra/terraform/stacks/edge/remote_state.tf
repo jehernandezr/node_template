@@ -27,7 +27,7 @@ locals {
   platform = merge(local.platform_defaults, data.terraform_remote_state.platform.outputs)
 }
 
-# The account's CloudFront certificate and hosted zone, from the global stack (ADR 0045). Nothing is copied by hand.
+# The account's CloudFront certificate and hosted zone, from the global stack. Nothing is copied by hand.
 data "terraform_remote_state" "global" {
   backend = "s3"
   config  = merge(local.remote_state_config, { key = "global/terraform.tfstate" })

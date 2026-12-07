@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Prints the manifest of a commit already published in the account of the role (ADR 0043), read from its ECR
+# Prints the manifest of a commit already published in the account of the role, read from its ECR
 # repositories and artifacts bucket: the digest of each image tagged sha-<commit> and the sha256 metadata of each
 # package. A rollback uses it, because the commit it returns to was deployed to that environment before. Every
 # service folder of the environment must have both artifacts.

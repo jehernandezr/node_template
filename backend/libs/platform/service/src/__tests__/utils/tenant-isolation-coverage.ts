@@ -2,7 +2,7 @@ import type { ProbeDatabase } from './probe-database.ts';
 
 /**
  * Walks the tables of a migrated shard and lists those with a `tenant_id` column that have neither forced row
- * security with a policy nor an entry in the exempt list of ADR 0029. Partitions are left out: the policy of their
+ * security with a policy nor an entry in the exempt list. Partitions are left out: the policy of their
  * parent table applies to every query through it.
  */
 export class TenantIsolationCoverage {

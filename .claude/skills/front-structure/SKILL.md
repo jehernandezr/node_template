@@ -39,7 +39,7 @@ Example in `references/examples.md`, section "Layers inside a microfrontend".
 
 - `screens/` groups by screen, not by widget type: `tasks_list_screen.dart` and `tasks_list_controller.dart` sit together. A widget used by only one screen is private to its file or a sibling of it. <!-- id: front-structure.9 -->
 - What two microfrontends need is neither copied nor imported from the other: it moves up to `front/packages` (`ui` for widgets, `utils` for pure functions, `tokens` for design). <!-- id: front-structure.10 -->
-- `check_microfrontend_boundaries` checks these boundaries in CI. If a rule gets in the way, discuss ADR 0018; do not work around it. <!-- id: front-structure.11 -->
+- `check_microfrontend_boundaries` checks these boundaries in CI. If a rule gets in the way, discuss the microfrontend contract; do not work around it. <!-- id: front-structure.11 -->
 
 ## Shared packages
 

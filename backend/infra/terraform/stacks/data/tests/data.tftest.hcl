@@ -80,7 +80,7 @@ run "one_catalog_per_service_and_one_database_per_shard" {
 
   assert {
     condition     = local.db_roles["identity"] == { owner = "identity_owner", app = "identity_app", reader = "identity_reader" }
-    error_message = "Each service has an owner, an app and a reader role (ADR 0041)."
+    error_message = "Each service has an owner, an app and a reader role."
   }
 
   assert {
@@ -151,7 +151,7 @@ run "acl_overrides_replace_the_generated_rules" {
   }
 }
 
-# Without TENANT_MOVE_TARGETS, group shard_<n> maps to <service>_shard_<n> in every service (ADR 0032), so a
+# Without TENANT_MOVE_TARGETS, group shard_<n> maps to <service>_shard_<n> in every service, so a
 # service with fewer shards than identity fails the onboarding of every tenant identity places beyond them.
 run "every_service_has_the_same_number_of_shards" {
   command = plan
@@ -313,7 +313,7 @@ run "services_reach_the_database_with_iam" {
 
   assert {
     condition     = module.rds.pinned_connections_alarm.metric_name == "DatabaseConnectionsCurrentlySessionPinned" && module.rds.pinned_connections_alarm.dimensions["ProxyName"] == "nt-dev-proxy" && module.rds.pinned_connections_alarm.threshold == 100
-    error_message = "An alarm watches the proxy connections pinned to a session (ADR 0041)."
+    error_message = "An alarm watches the proxy connections pinned to a session."
   }
 }
 
@@ -329,7 +329,7 @@ run "the_environment_alarms_cover_the_database_and_valkey" {
       "nt-dev-rds-replica-1-lag-high",
       "nt-dev-valkey-memory",
     ])
-    error_message = "The data stack alarms on RDS CPU, free storage, memory, pinned proxy connections, replica lag and Valkey memory (ADR 0046)."
+    error_message = "The data stack alarms on RDS CPU, free storage, memory, pinned proxy connections, replica lag and Valkey memory."
   }
 
   assert {

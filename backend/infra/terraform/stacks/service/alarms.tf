@@ -1,4 +1,4 @@
-# The alarm catalog of the service (ADR 0046), sent to the alarm topic of the platform stack: the 5xx rate and p99
+# The alarm catalog of the service, sent to the alarm topic of the platform stack: the 5xx rate and p99
 # latency of its API, and its sagas that stop for a person. The DLQ and oldest message age alarms of its queues come
 # from the messaging stack, which owns the queues; each Lambda function adds its own errors and async DLQ alarms.
 # A Fargate API reads the target group metrics of the internal ALB, plus its healthy target count: with no healthy

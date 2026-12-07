@@ -113,7 +113,7 @@ resource "aws_elasticache_serverless_cache" "this" {
   tags = merge(var.tags, { Name = "${var.name_prefix}-valkey" })
 }
 
-# Memory: the cache stops accepting writes when its data reaches data_storage_max_gb (ADR 0046).
+# Memory: the cache stops accepting writes when its data reaches data_storage_max_gb.
 resource "aws_cloudwatch_metric_alarm" "memory" {
   alarm_name          = "${var.name_prefix}-valkey-memory"
   alarm_description   = "Valkey of ${var.name_prefix} uses more than ${var.alarm_memory_percent}% of its ${var.cache_usage_limits.data_storage_max_gb} GB"

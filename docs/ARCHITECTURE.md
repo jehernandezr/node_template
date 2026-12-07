@@ -12,7 +12,7 @@ It comes with what every backend needs and is almost never done well from the st
 
 **Principles that guide every decision**
 
-- **Strict hexagonal.** The domain knows only the kernel and the enums and types of the contracts. A use case knows nothing about TypeORM or AWS, and takes from NestJS only the `Injectable` marker ([ADR 0002](adr/0002-hexagonal-architecture-platform-agnostic.md)). Everything external comes in through ports.
+- **Strict hexagonal.** The domain knows only the kernel and the enums and types of the contracts. A use case knows nothing about TypeORM or AWS, and takes from NestJS only the `Injectable` marker. Everything external comes in through ports.
 - **Platform agnostic.** Moving from AWS to another provider means rewriting adapters, never business logic.
 - **Types before strings.** Internal calls, events, queues, permissions, errors and jobs are named with enums. The compiler catches a rename.
 - **Explicit contracts.** Each service publishes what it exposes (calls, events, errors) with runtime validation on both sides.
@@ -21,7 +21,7 @@ It comes with what every backend needs and is almost never done well from the st
 
 ## Monorepo with Nx
 
-The repository root is minimal ([ADR 0015](adr/0015-repository-structure-and-shared-code.md)). It holds two applications, `backend/` and `front/`, Nx as orchestrator and the repository tooling. Each application owns its libraries: nothing shared between backend and front lives at the root, and the front receives the contracts generated from the backend.
+The repository root is minimal. It holds two applications, `backend/` and `front/`, Nx as orchestrator and the repository tooling. Each application owns its libraries: nothing shared between backend and front lives at the root, and the front receives the contracts generated from the backend.
 
 ```text
 backend/                       backend: all its external dependencies in backend/package.json
@@ -41,9 +41,9 @@ backend/                       backend: all its external dependencies in backend
   e2e/deploy-smoke/            HTTP smoke tests of a deployed environment (deploy-smoke:run, :local)
   tools/contracts-export/      exports the contracts to JSON (Nx project contracts-export)
   tools/app-bundler/           bundles the apps with esbuild into backend/dist/<app>/
-  tools/generators/            service and module generators (ADR 0033)
+  tools/generators/            service and module generators
   tools/platform-smoke/        smoke application of the platform libraries
-  infra/terraform/             AWS modules, stacks and environments (ADR 0020)
+  infra/terraform/             AWS modules, stacks and environments
   infra/scripts/               deploy-aws.sh, local.sh, tf-validate.ts and utilities
   infra/local/                 startup of PostgreSQL, LocalStack and the OpenTelemetry Collector
   docker-compose.yml           local stack
@@ -111,7 +111,7 @@ backend/apps/<service>/src/
     handlers/                     who calls the module, one file each: *.controller, *.internal, *.consumer, *.job
 ```
 
-The layout is fixed by [ADR 0051](adr/0051-service-and-module-layout.md). An adapter implements a port; a handler does not, it calls a use case and decides nothing. `entrypoints/<name>.ts` is bundled into `backend/dist/<service>/<name>.mjs`.
+The layout is fixed by. An adapter implements a port; a handler does not, it calls a use case and decides nothing. `entrypoints/<name>.ts` is bundled into `backend/dist/<service>/<name>.mjs`.
 
 **What goes in each layer**
 
@@ -146,7 +146,7 @@ The layout is fixed by [ADR 0051](adr/0051-service-and-module-layout.md). An ada
 
 ## Front: shells and microfrontends
 
-`front/` gathers the whole client in a Flutter pub workspace ([ADR 0012](adr/0012-front-flutter-shells-microfrontends.md)). Two shells, `web` and `mobile`, compose the same microfrontends: a domain is written once and shows up on both platforms. Nx orchestrates the workspace with its own plugin `front/tools/nx-plugin/index.cjs`.
+`front/` gathers the whole client in a Flutter pub workspace. Two shells, `web` and `mobile`, compose the same microfrontends: a domain is written once and shows up on both platforms. Nx orchestrates the workspace with its own plugin `front/tools/nx-plugin/index.cjs`.
 
 | Piece                    | What it is                                                                                                                                                                      |
 | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -170,7 +170,7 @@ Each shell registers only the microfrontends that declare its platform in the ma
 
 **Microfrontend contract**
 
-Each microfrontend exports a `MicrofrontendManifest` from `shell_core` and follows the contract in [ADR 0018](adr/0018-microfrontend-contract.md). This is the one for `tasks`, trimmed:
+Each microfrontend exports a `MicrofrontendManifest` from `shell_core` and follows the contract in. This is the one for `tasks`, trimmed:
 
 ```dart
 final MicrofrontendManifest tasksManifest = MicrofrontendManifest(
@@ -257,7 +257,7 @@ The `notifications` lifecycle ships in the initial bundle with the manifest, so 
 
 `dart run front/tools/new_microfrontend.dart reports --menu "Reportes"` creates `front/microfrontends/reports` with its manifest, its deferred screens, its demo repository and its tests, and adds the member to `front/pubspec.yaml`. It prints the lines each app needs. The manual steps and the list of what gets written are in the [front-new-microfrontend skill](../.claude/skills/front-new-microfrontend/SKILL.md).
 
-**Real data.** Each business microfrontend (tasks, notifications, billing and reports) declares `RepositoryBinding(demo:, live:)`: in demo it uses its in-memory fake and in live an `Api<Name>Repository` on top of `ApiClient` and the generated routes, which validates each request against the contract. The contract enums are re-exported from the microfrontend's `shared/enums`. Live notifications and the unread count arrive through `SseNotificationsStream`, which reads `GET /v1/notifications/stream` with the session token and resumes with `Last-Event-ID` without losing or repeating notices. On `PLATFORM.SHARDING.WRONG_REGION`, `ApiClient` repeats the request once at `details.apiBaseUrl` and keeps that base. Tests use `ScriptedTransport` from `test_utils` and need no backend ([ADR 0034](adr/0034-live-front-repositories-sse-region.md)).
+**Real data.** Each business microfrontend (tasks, notifications, billing and reports) declares `RepositoryBinding(demo:, live:)`: in demo it uses its in-memory fake and in live an `Api<Name>Repository` on top of `ApiClient` and the generated routes, which validates each request against the contract. The contract enums are re-exported from the microfrontend's `shared/enums`. Live notifications and the unread count arrive through `SseNotificationsStream`, which reads `GET /v1/notifications/stream` with the session token and resumes with `Last-Event-ID` without losing or repeating notices. On `PLATFORM.SHARDING.WRONG_REGION`, `ApiClient` repeats the request once at `details.apiBaseUrl` and keeps that base. Tests use `ScriptedTransport` from `test_utils` and need no backend.
 
 **Deployment.** The `cloudfront-waf` module creates the S3 bucket and the CloudFront distribution for the web app.
 
@@ -320,7 +320,7 @@ OpenTelemetry (OTel) is the open instrumentation standard: it produces logs, tra
 - Automatic instrumentation of HTTP, NestJS, `pg`, the Valkey client, the AWS SDK and `fetch`. Custom spans in use cases, saga steps, message handlers and jobs.
 - Logs: the `LoggerPort` writes JSON with `trace_id` and `span_id` and exports it as OTel logs, so each log opens its full trace. Fields such as `password`, `token` and `authorization` are hidden automatically, and HTTP and `fetch` spans carry no query string.
 - Metrics: latency per endpoint, errors per code, queue depth and age, retries, stalled sagas, cache hits and usage per tenant.
-- In AWS each process exports OTLP/HTTP straight to OpenObserve, in Fargate and Lambda, with no Collector; a Lambda function flushes before each invocation returns. OpenObserve admits only the VPC, and operators reach its console through ECS Exec with SSM port forwarding. Locally an OpenTelemetry Collector inside `docker-compose` receives everything and forwards it ([ADR 0046](adr/0046-providers-and-telemetry-per-environment.md)).
+- In AWS each process exports OTLP/HTTP straight to OpenObserve, in Fargate and Lambda, with no Collector; a Lambda function flushes before each invocation returns. OpenObserve admits only the VPC, and operators reach its console through ECS Exec with SSM port forwarding. Locally an OpenTelemetry Collector inside `docker-compose` receives everything and forwards it.
 - Alarms: CloudWatch alarms per service (API 5xx rate and p99 latency, sagas awaiting intervention) and per environment (DLQs, queue age, RDS and Valkey) notify the alarm topic. What CloudWatch cannot read from OpenObserve, the processes count as embedded metric lines on stdout ([runbook](runbooks/service-operations.md#alarms)).
 
 A single tool gathers logs, metrics, traces, dashboards and alerts in every environment: **OpenObserve**.
@@ -464,14 +464,14 @@ The database connection is defined in the module and stays outside the endpoint:
 
 **Generated documentation**
 
-- OpenAPI generated from `contract.json`, without `@nestjs/swagger` (decision 4 of the F4 design), with a Scalar UI ([ADR 0033](adr/0033-generators-and-openapi.md)).
+- OpenAPI generated from `contract.json`, without `@nestjs/swagger` (decision 4 of the F4 design), with a Scalar UI.
 - AsyncAPI for events and queues, generated from the topology and the contracts.
 - A portal that brings together every service, the error catalog and the access matrix. In prod it sits behind authentication.
 - The front receives the contracts generated in Dart (`front/packages/contracts`) and calls the API with `ApiClient`.
 
 ## Persistence
 
-TypeORM is the ORM, and `backend/libs/platform/persistence` wraps it and adds what is specific to the platform: picking the logical shard, reaching the physical instance, keeping a transaction on a single shard, reading from the replica and migrating every database ([ADR 0024](adr/0024-typeorm-persistence-sharding-persistent-sagas.md)). The domain sees only repository ports. The service writes entities, mappers, repositories and migrations, and routing is transparent: the entry sets the tenant once and the repository base routes each query by itself ([ADR 0052](adr/0052-generic-shard-routing-in-the-repository-layer.md)). The details are in the [persistence design](design/typeorm-persistence-and-sagas.md).
+TypeORM is the ORM, and `backend/libs/platform/persistence` wraps it and adds what is specific to the platform: picking the logical shard, reaching the physical instance, keeping a transaction on a single shard, reading from the replica and migrating every database. The domain sees only repository ports. The service writes entities, mappers, repositories and migrations, and routing is transparent: the entry sets the tenant once and the repository base routes each query by itself. The details are in the [persistence design](design/typeorm-persistence-and-sagas.md).
 
 ```ts
 @Module({
@@ -503,7 +503,7 @@ export class TypeOrmUserRepository
 const user = await this.users.forUser(ref).findById(ref.userId);
 ```
 
-User data has no tenant column, so its repositories extend `UserShardRepository` and are always reached through `forUser(ref)`; without a user they fail with `PLATFORM.PERSISTENCE.USER_REQUIRED`. Tenant tables extend `TenantIsolatedRepository` instead: each query filters by `this.tenantId()`, the tenant of the request context the entry opened or the one `forTenant(tenantId)` pinned, and RLS fails closed without it. Catalog indexes extend `CatalogRepository` ([ADR 0052](adr/0052-generic-shard-routing-in-the-repository-layer.md)).
+User data has no tenant column, so its repositories extend `UserShardRepository` and are always reached through `forUser(ref)`; without a user they fail with `PLATFORM.PERSISTENCE.USER_REQUIRED`. Tenant tables extend `TenantIsolatedRepository` instead: each query filters by `this.tenantId()`, the tenant of the request context the entry opened or the one `forTenant(tenantId)` pinned, and RLS fails closed without it. Catalog indexes extend `CatalogRepository`.
 
 **Pieces of `@platform/persistence`**
 
@@ -532,10 +532,10 @@ User data has no tenant column, so its repositories extend `UserShardRepository`
 
 - The base entities (`AuditedEntity`, `VersionedEntity`) come with a uuid `id`, auditing, version and soft delete in `timestamptz`. The `id` is a UUIDv7 generated by the app.
 - Each module's shard key is declared in `forFeature`, not in decorators on the entity.
-- Each service keeps its migrations in `migrations/shard` and `migrations/catalog`. The library provides `pnpm nx run platform-persistence:migration-generate --name=<Name> --definition=<module> --out=<folder>`, which generates the migration by comparing the entities with a temporary database. Each service will have its own target on top of that CLI. `migration-run` and `migration-revert` use the same `DataSource` objects; `migration-revert` is for local work only, and no down migration runs in a deploy ([ADR 0043](adr/0043-deploy-migrations-and-rollback.md)). `synchronize` is always off.
+- Each service keeps its migrations in `migrations/shard` and `migrations/catalog`. The library provides `pnpm nx run platform-persistence:migration-generate --name=<Name> --definition=<module> --out=<folder>`, which generates the migration by comparing the entities with a temporary database. Each service will have its own target on top of that CLI. `migration-run` and `migration-revert` use the same `DataSource` objects; `migration-revert` is for local work only, and no down migration runs in a deploy. `synchronize` is always off.
 - The platform tables (outbox, processed messages, idempotency, shard directory and saga log) bring their entities and migrations from `@platform/adapters-postgres`.
 
-**Current code.** Persistence and the platform tables run on TypeORM; the old `pg` code is gone. ADR 0009 remains superseded.
+**Current code.** Persistence and the platform tables run on TypeORM; the old `pg` code is gone.
 
 **Partitioning**
 
@@ -563,7 +563,7 @@ User data has no tenant column, so its repositories extend `UserShardRepository`
 
 ## Sharding and data routing
 
-Each query reaches its shard without the business code asking for it: the entry sets the tenant in the request context, the repository base turns it into a `ShardTarget`, the router resolves the shard and the layer picks primary or replica ([ADR 0052](adr/0052-generic-shard-routing-in-the-repository-layer.md)). The template starts with one shard and grows to N with the same code.
+Each query reaches its shard without the business code asking for it: the entry sets the tenant in the request context, the repository base turns it into a `ShardTarget`, the router resolves the shard and the layer picks primary or replica. The template starts with one shard and grows to N with the same code.
 
 | Concept           | What it is                                                                                                                                                                                                                         |
 | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -572,7 +572,7 @@ Each query reaches its shard without the business code asking for it: the entry 
 | Shard group       | The logical shards assigned to a tenant within its region: one for a small tenant, several for a large one                                                                                                                         |
 | Shard key         | The value that picks the shard within the group. Each service or entity declares its own according to how its data is queried                                                                                                      |
 | Region            | Country or region where the tenant's information lives, chosen by the tenant                                                                                                                                                       |
-| Catalog           | One database per service and region (`<service>_catalog`) with its tenant → region → group directory and logical shard → instance map; identity's also holds the global indexes ([ADR 0042](adr/0042-region-and-catalog-model.md)) |
+| Catalog           | One database per service and region (`<service>_catalog`) with its tenant → region → group directory and logical shard → instance map; identity's also holds the global indexes |
 
 The routing chain is **tenant → region → shard group → logical shard → physical instance**. Tenants and shards are independent: growing means adding logical shards to a group or moving logical shards to new instances, without touching tenants one by one.
 
@@ -637,27 +637,27 @@ New tenants get a shard through a `ShardPlacementPolicy` during the onboarding s
 
 **Transactions.** A transaction lives inside one shard and binds to it on its first statement: it resolves the target, waits for the write gate, takes the tenant's fence lock, opens `BEGIN` and sets `app.tenant_id` to the target tenant (empty for a user target). A statement for another shard in the same transaction responds `PLATFORM.SHARDING.CROSS_SHARD_TX`; that case is solved with a saga. A transaction that ran no statement commits nothing and still runs its hooks. Platform stores (outbox, processed messages, idempotency, saga log) join the bound transaction.
 
-**Migrations.** Each app's `migrate` binary uses `ShardedMigrationRunner`: it migrates the catalog and each logical shard, each one under `pg_advisory_lock`, so two tasks that start at the same time do not apply the same migration. If a shard fails, the service deployment stops; migrations are expand-only, so the shards already migrated keep serving the old code ([ADR 0043](adr/0043-deploy-migrations-and-rollback.md)).
+**Migrations.** Each app's `migrate` binary uses `ShardedMigrationRunner`: it migrates the catalog and each logical shard, each one under `pg_advisory_lock`, so two tasks that start at the same time do not apply the same migration. If a shard fails, the service deployment stops; migrations are expand-only, so the shards already migrated keep serving the old code.
 
-**Moving a tenant without downtime** (`SagaType.MoveTenant`, [ADR 0032](adr/0032-tenant-moves-and-regions.md))
+**Moving a tenant without downtime** (`SagaType.MoveTenant`)
 
 1. **Copy**: `sync` rounds copy the tenant's rows to the target, by batches (default) or with logical replication filtered by tenant. The source keeps serving.
 2. **Freeze**: `finalize` raises the shard fence and closes the write gate; the last round copies everything committed and verifies counts and checksums per table.
 3. **Point**: each of the five services points its own directory to the target with `point` while writes stay closed. `unpoint` undoes it with the group and region the tenant lived in, which identity records in the saga state at the start.
 4. **Reopen** (forward-only steps): each service opens writes on the target with `reopen`, then `FinishTenantMove` marks the move as switched.
 5. **Cleanup**: `TenantMoveCleanupJob` deletes the source after `TENANT_MOVE_GRACE_DAYS`, never while the source is still routed.
-6. **Rollback**: before `reopen`, the saga points every service back with `unpoint` and `abort` reopens the source; after it, another `MoveTenant` back ([ADR 0055](adr/0055-pointing-a-moved-tenant-is-undone.md)).
+6. **Rollback**: before `reopen`, the saga points every service back with `unpoint` and `abort` reopens the source; after it, another `MoveTenant` back.
 
 Moving a whole logical shard to another instance (`MoveShard`) is planned, not built.
 
 **Data residency by region**
 
 - Each tenant chooses a country or region when it is created; the directory stores it and the onboarding saga places it in a shard group of that region.
-- Each service has its own directory in its own catalog. Identity picks the tenant's region and shard group, and the onboarding saga records it in tasks, notifications, reports and billing with `<service>.tenant-directory.place.v1` before opening its billing account, with `<service>.tenant-directory.remove.v1` as the reverse; the identity seed does the same with the region's fixed tenants. A group is the one declared in `TENANT_MOVE_TARGETS` or, without it, the shard name without the service prefix ([ADR 0032](adr/0032-tenant-moves-and-regions.md)).
+- Each service has its own directory in its own catalog. Identity picks the tenant's region and shard group, and the onboarding saga records it in tasks, notifications, reports and billing with `<service>.tenant-directory.place.v1` before opening its billing account, with `<service>.tenant-directory.remove.v1` as the reverse; the identity seed does the same with the region's fixed tenants. A group is the one declared in `TENANT_MOVE_TARGETS` or, without it, the shard name without the service prefix.
 - Each region deploys its own stack: services, shards, Valkey, queues and file storage. The tenant's data stays in its region.
-- Sign-in answers with the tenant's region and its `apiBaseUrl` (for example `co.api.<domain>`). The JWT carries the region (`rgn`) and the client uses that URL. A request that arrives at another region answers 421 `PLATFORM.SHARDING.WRONG_REGION` with `details.apiBaseUrl`, and the client repeats it once there ([ADR 0034](adr/0034-live-front-repositories-sse-region.md)).
+- Sign-in answers with the tenant's region and its `apiBaseUrl` (for example `co.api.<domain>`). The JWT carries the region (`rgn`) and the client uses that URL. A request that arrives at another region answers 421 `PLATFORM.SHARDING.WRONG_REGION` with `details.apiBaseUrl`, and the client repeats it once there.
 - Changing region is a `MoveTenant` between regions.
-- F12 deploys one region per environment. What a second region needs (global indexes across regions, cross-region writes, revocation and bus propagation) is decided when it is added ([ADR 0042](adr/0042-region-and-catalog-model.md)).
+- F12 deploys one region per environment. What a second region needs (global indexes across regions, cross-region writes, revocation and bus propagation) is decided when it is added.
 
 **Sharding operations as code.** Shards are declared once, in `db_services` of the `data` stack, with the same count for every service, and each service lists them from its catalog. Adding a shard is a PR that the pipeline applies and migrates. Moving a tenant is an operator command (`nx run identity:tenant-move`, [runbook](runbooks/tenant-move.md)); the pipeline launches no saga.
 
@@ -781,8 +781,8 @@ Retries only apply to operations marked as idempotent, and each dependency has i
 | Fallback                                  | Responds degraded: previous cache, alternate provider or default value       | Reads, AI, feature flags         |
 | Load shedding                             | Responds 503 with `Retry-After` when load exceeds a threshold                | HTTP gateway and real time       |
 
-- **Valkey failure**: caches, routing, Bloom filters, rate limiting and flags degrade (database reads, local limits, last known value); revocation, replay, lockout and the write gate fail closed with a retryable 503. Valkey is required outside `local` ([ADR 0044](adr/0044-valkey-failure-policy.md)).
-- In-house liveness and readiness **health checks**, without `@nestjs/terminus` (F4 design, section 9); an instance without its critical dependencies leaves the load balancer. Valkey is not one of them ([ADR 0044](adr/0044-valkey-failure-policy.md)).
+- **Valkey failure**: caches, routing, Bloom filters, rate limiting and flags degrade (database reads, local limits, last known value); revocation, replay, lockout and the write gate fail closed with a retryable 503. Valkey is required outside `local`.
+- In-house liveness and readiness **health checks**, without `@nestjs/terminus` (F4 design, section 9); an instance without its critical dependencies leaves the load balancer. Valkey is not one of them.
 - **Infrastructure**: RDS and Valkey in Multi-AZ with automatic failover in staging and prod.
 - Each policy emits metrics and spans (circuit state, retries, rejections).
 - **Failure tests**: in integration, Toxiproxy injects latency and outages between the services and their dependencies.
@@ -805,7 +805,7 @@ Each filter declares its false positive rate (1 % by default) and its periodic r
 
 The `identity` service issues and controls all identity: users, sessions, devices, MFA, API keys, tenants and groups. The other services only verify, with `@platform/auth`. The technical details are in its [design](design/f4-identity.md).
 
-`backend/apps/identity` is organized in modules (`users`, `passwords`, `authentication`, `devices`, `mfa`, `passkeys`, `sessions`, `tokens`, `tenants`, `access`, `invitations`, `api-keys` and `alerts`), each with `domain`, `application`, `adapters` and `handlers`. A module only uses another through the facade in its `index.ts`. User data is routed by user within the group of their home tenant (`forUser`) and tenant data by tenant (the context tenant, or `forTenant` for another one) ([ADR 0023](adr/0023-identity-data-routing.md) and [ADR 0052](adr/0052-generic-shard-routing-in-the-repository-layer.md)). Ephemeral tokens (MFA challenges, device approvals, email proofs, password reset, WebAuthn challenges and lockout counters) live in Valkey under the service prefix. Tenant tables have RLS by `tenant_id`, and `user_tenants` is a projection that the use case writes after the commit and that the `identity.membership.changed.v1` consumer repairs. `login_attempts` is partitioned by month and a job deletes anything older than 12 months. Breached passwords are looked up in a Bloom filter (`identity.breached-passwords`) rebuilt by its job. Nobody grants or removes a permission they do not have: the rule applies to roles, groups, members and invitations. Its integration tests start the whole app over HTTP (`backend/apps/identity/src/__tests__/*.int-spec.ts`), the [access matrix](identity/access-matrix.md) is generated from the contract and key rotation follows its [runbook](runbooks/identity-key-rotation.md). Tenant onboarding through `POST /v1/tenants` runs the `TenantOnboarding` saga, account deletion runs `DeleteAccount` and moving a tenant runs `MoveTenant` ([ADR 0031](adr/0031-reports-billing-identity-sagas.md) and [ADR 0032](adr/0032-tenant-moves-and-regions.md)); the move is operated with its [runbook](runbooks/tenant-move.md).
+`backend/apps/identity` is organized in modules (`users`, `passwords`, `authentication`, `devices`, `mfa`, `passkeys`, `sessions`, `tokens`, `tenants`, `access`, `invitations`, `api-keys` and `alerts`), each with `domain`, `application`, `adapters` and `handlers`. A module only uses another through the facade in its `index.ts`. User data is routed by user within the group of their home tenant (`forUser`) and tenant data by tenant (the context tenant, or `forTenant` for another one). Ephemeral tokens (MFA challenges, device approvals, email proofs, password reset, WebAuthn challenges and lockout counters) live in Valkey under the service prefix. Tenant tables have RLS by `tenant_id`, and `user_tenants` is a projection that the use case writes after the commit and that the `identity.membership.changed.v1` consumer repairs. `login_attempts` is partitioned by month and a job deletes anything older than 12 months. Breached passwords are looked up in a Bloom filter (`identity.breached-passwords`) rebuilt by its job. Nobody grants or removes a permission they do not have: the rule applies to roles, groups, members and invitations. Its integration tests start the whole app over HTTP (`backend/apps/identity/src/__tests__/*.int-spec.ts`), the [access matrix](identity/access-matrix.md) is generated from the contract and key rotation follows its [runbook](runbooks/identity-key-rotation.md). Tenant onboarding through `POST /v1/tenants` runs the `TenantOnboarding` saga, account deletion runs `DeleteAccount` and moving a tenant runs `MoveTenant`; the move is operated with its [runbook](runbooks/tenant-move.md).
 
 **Sessions and JWT**
 
@@ -814,10 +814,10 @@ The `identity` service issues and controls all identity: users, sessions, device
 | Access token (JWT ES256) | Stateless; each service verifies it with the JWKS public key | 10 to 15 min                                                                                                                                  | Memory                                                                                              |
 | Session token (opaque)   | Points to a row in `sessions`; the database stores its hash  | Expires after 1 day without activity; each refresh while the app is in use extends the window by another day, with an absolute cap of 30 days | Web: `__Host-session` cookie, `HttpOnly`, `Secure`, `SameSite=Strict`. Mobile: Keychain or Keystore |
 
-- Header `{ alg: 'ES256', typ: 'at+jwt', kid }`. Claims: `iss`, `aud`, `sub`, `tid` (active tenant), `htid` (home tenant), `sid` (session), `did` (device), `amr` (methods used), `auth_time`, `roles`, `proles` (platform roles), `pv` (permission version of the tenant and the user), `rgn` (region), `sxp` (absolute session cap), `iat`, `exp` and `jti` ([ADR 0022](adr/0022-token-verification-shared-revocation-state.md)).
+- Header `{ alg: 'ES256', typ: 'at+jwt', kid }`. Claims: `iss`, `aud`, `sub`, `tid` (active tenant), `htid` (home tenant), `sid` (session), `did` (device), `amr` (methods used), `auth_time`, `roles`, `proles` (platform roles), `pv` (permission version of the tenant and the user), `rgn` (region), `sxp` (absolute session cap), `iat`, `exp` and `jti`.
 - Web or native channel by header: the mobile app sends `Authorization: Bearer <session token>` on refresh and logout, and `X-Session-Transport: bearer` on login and MFA verification. With that it receives the token in the body. Without those headers the channel is web and the token travels only in the cookie. An `Origin` outside the allowlist responds `PLATFORM.AUTH.ORIGIN_REJECTED`.
 - Each refresh rotates the session token. Reusing a previous one revokes the whole session.
-- Revoking a session publishes `IdentityEvent.SessionRevoked` and adds the `sid` to a list in Valkey with a TTL equal to the remaining lifetime of the access token. The revocation state lives in the `auth:*` space in Valkey: identity writes it and the other services read it (ADR 0022).
+- Revoking a session publishes `IdentityEvent.SessionRevoked` and adds the `sid` to a list in Valkey with a TTL equal to the remaining lifetime of the access token. The revocation state lives in the `auth:*` space in Valkey: identity writes it and the other services read it.
 - The signing key rotates with `kid` in the JWKS; the previous one coexists during the transition window.
 - Passwords with argon2id from `node:crypto` (Node 24.22.2, pinned in `.nvmrc`), at least 12 characters. Changing the password revokes the other sessions.
 
@@ -841,7 +841,7 @@ An access token is valid until its `exp`, so the platform invalidates it earlier
 
 **Devices**
 
-- Each registered device stores an ES256 key. Login recognizes it only with a signature by that key over the route, the device's public id, the time, a single-use nonce and the email or the WebAuthn challenge (`device: DeviceSignatureFields`). A proof that does not verify leaves the device as unknown and asks for a second factor ([ADR 0036](adr/0036-identity-security-factors-access-lifecycle.md)).
+- Each registered device stores an ES256 key. Login recognizes it only with a signature by that key over the route, the device's public id, the time, a single-use nonce and the email or the WebAuthn challenge (`device: DeviceSignatureFields`). A proof that does not verify leaves the device as unknown and asks for a second factor.
 - `devices` table: readable name ("iPhone · Safari"), platform, first and last seen, last IP, `trustedUntil`, push token.
 - `login_attempts` table: each attempt with result, reason, IP, device and `traceId`. It feeds the audit and brute force lockout. An attempt with a nonexistent email is recorded without a user on the default tenant's shard, so a failure costs the same whether or not the account exists.
 - The user sees their devices and sessions, closes remote sessions, closes all but the current one and removes trust from a device.
@@ -965,7 +965,7 @@ If an acceptance is missing, the response is `LEGAL.AGREEMENT.ACCEPTANCE_REQUIRE
 
 ## Contracts and internal API
 
-Contracts are the only way one service knows another and the front knows the backend. They are written once, in TypeScript with zod, and from them come the intermediate JSON and the front's Dart ([ADR 0015](adr/0015-repository-structure-and-shared-code.md) and [ADR 0017](adr/0017-contract-export.md)).
+Contracts are the only way one service knows another and the front knows the backend. They are written once, in TypeScript with zod, and from them come the intermediate JSON and the front's Dart.
 
 **Where they live**
 
@@ -1049,12 +1049,12 @@ const outcome = await client.call(RevokeUserSessionsCall, input, {
 - The result is always a `CallOutcome`: `success`, `business-error` (a code declared in the contract), `transient-failure`, `uncertain` or `protocol-violation`. The caller decides what to do with each case.
 - Server idempotency has two stores: `InMemoryProcessedCallStore` for tests and `TypeOrmIdempotencyStore` from `@platform/adapters-postgres`. `InternalRouter` receives the service's `TransactionManager` and stores the result in the same transaction as the handler's effects.
 - While the handler runs, `ClaimKeeper` renews its key's lease every 2 s: another attempt with the same key responds `in-progress` and only takes it over if the owning process stopped renewing it. The handler receives in `CallMeta.signal` a signal that aborts when the attempt's deadline expires.
-- Before running a saga compensation, `CompensationTombstones` leaves a tombstone on the key of the step it undoes (`ADR 0008`): a late delivery of the step no longer applies its effect.
+- Before running a saga compensation, `CompensationTombstones` leaves a tombstone on the key of the step it undoes: a late delivery of the step no longer applies its effect.
 - An error thrown by the handler is classified with the service's `FailureClassifier` (`PlatformFailureClassifier`, with the Postgres, AWS and Valkey rules): a database failover is `transient-failure` and the client retries.
 
 Two transports exist: `InProcessTransport` and the HTTP one, `POST /internal/calls/:callId`, with `HttpTransport` and `InternalApiController`.
 
-**The internal edge** ([ADR 0040](adr/0040-internal-routing-and-authentication.md))
+**The internal edge**
 
 | Where                  | Path                                                                                                                                        | Who the caller is                                                                                                                                                                                   |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -1170,7 +1170,7 @@ In short:
 1. **Define.** A `SagaDefinition` lists its steps with `flow.step(Call)`. Each step names the `defineCall` contract of the service that runs it, and the compensation comes from that contract's `compensatedBy`. Only the last steps can be `.forwardOnly()`. `maxLifetimeMs` bounds the saga (one day by default).
 2. **Start.** A use case calls `TrackedSagas.start` with the definition, the saga id, the tenant, the requester and the state. It records the saga in the catalog `saga_directory` and starts it in that tenant's shard, acting as the requester. `Sagas.start` starts a saga that nobody queries.
 3. **Run.** Each step is written as `Dispatched` before the call and stored with its result after it (write-ahead, below). The participant stores `sagaId:step:direction` and its result before answering, so a repeated call returns the same result.
-4. **Fail.** Any failure of a step that can be undone compensates every finished step in reverse order: a business error, a protocol violation, retries exhausted (`RETRIES_EXHAUSTED`) or the deadline. Forward-only steps are retried until they complete. Only a failing compensation, or a forward-only step that cannot finish, asks for a person ([ADR 0054](adr/0054-every-saga-step-is-undone.md)).
+4. **Fail.** Any failure of a step that can be undone compensates every finished step in reverse order: a business error, a protocol violation, retries exhausted (`RETRIES_EXHAUSTED`) or the deadline. Forward-only steps are retried until they complete. Only a failing compensation, or a forward-only step that cannot finish, asks for a person.
 5. **Recover.** `SagaRecoveryJob` resumes sagas whose lease expired or whose retry is due, from the log.
 6. **Query.** `TrackedSagas.view` reads the status for the requester; identity answers it on `GET /v1/sagas/{sagaId}`.
 
@@ -1218,19 +1218,19 @@ The real saga places the tenant in tasks, notifications, reports and billing bef
 
 **Startup validations**
 
-- Every step that changes data has a compensation, except the forward-only steps (`.forwardOnly()`), which come only at the end of a saga, are idempotent and are retried until they complete ([ADR 0054](adr/0054-every-saga-step-is-undone.md)).
+- Every step that changes data has a compensation, except the forward-only steps (`.forwardOnly()`), which come only at the end of a saga, are idempotent and are retried until they complete.
 - The saga's `maxLifetimeMs` (one day by default) plus `maxSuspendAgeMs` fits in the time participants keep the result of a call.
 - Each referenced contract is registered and its reverse exists.
 
 **Log in the database**
 
-Each service that orchestrates stores its log in a `saga` schema inside its shard database, with its own migrations and permissions ([ADR 0024](adr/0024-typeorm-persistence-sharding-persistent-sagas.md)). That way the saga starts in the same transaction as the local change that triggers it, and its data stays in the tenant's region. A database shared by every service would couple them and would be a single point of failure.
+Each service that orchestrates stores its log in a `saga` schema inside its shard database, with its own migrations and permissions. That way the saga starts in the same transaction as the local change that triggers it, and its data stays in the tenant's region. A database shared by every service would couple them and would be a single point of failure.
 
 | Table                                     | Content                                                                                                                                                                                                |
 | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `saga.instances`                          | Saga type, status, `state`, current step, direction, `version`, lease, `next_attempt_at`, deadline, tenant, actor and home tenant, `traceparent`, idempotency key and reply channel                    |
 | `saga.step_log`                           | One record per step attempt: call, direction (forward or compensation), status, key `sagaId:step:direction`, input and output (encrypted when they carry personal data), error code and dates          |
-| `saga_directory` (each service's catalog) | Where each tracked saga lives: saga id, type, tenant and requester. No payloads. `TrackedSagas` finds a saga by its id without walking shards ([ADR 0031](adr/0031-reports-billing-identity-sagas.md)) |
+| `saga_directory` (each service's catalog) | Where each tracked saga lives: saga id, type, tenant and requester. No payloads. `TrackedSagas` finds a saga by its id without walking shards |
 
 `TypeOrmSagaStore` from `@platform/adapters-postgres` implements the `SagaStore` port: it stores the instance and its step in the same transaction, and each guarded write is an `UPDATE ... WHERE version = :v AND lease_token = :t`. A saga's result goes out through the outbox as an event (`SagaCompleted`, `SagaCompensated`) or through `GET /v1/sagas/{sagaId}`. A job purges finished sagas after the retention period, and a large payload is stored by reference.
 
@@ -1245,7 +1245,7 @@ If the process dies between step 1 and step 3, the record stays in `Dispatched`.
 **Recovery**
 
 - Whoever runs a saga takes a lease (`lease_owner`, `lease_until` = now + 30 s) and renews it while working.
-- `SagaRecoveryJob` runs every 5 seconds ([ADR 0008](adr/0008-orchestrated-sagas-persistent-log.md), [ADR 0026](adr/0026-scheduled-jobs-scheduledjob-joblock.md)) and when each instance starts, as a `ScheduledJob` in the worker in every environment ([ADR 0039](adr/0039-runtime-matrix-per-service.md)). It walks the shards with `AcrossShards`, takes with `FOR UPDATE SKIP LOCKED` the active sagas with an expired lease or a due `next_attempt_at` and resumes them from the log. The owning service resumes it, without depending on whoever invoked it.
+- `SagaRecoveryJob` runs every 5 seconds and when each instance starts, as a `ScheduledJob` in the worker in every environment. It walks the shards with `AcrossShards`, takes with `FOR UPDATE SKIP LOCKED` the active sagas with an expired lease or a due `next_attempt_at` and resumes them from the log. The owning service resumes it, without depending on whoever invoked it.
 - Asynchronous steps (reply through a queue) stay in `WaitingReply`, correlated by the key. If the reply takes longer than the contract declares, recovery resends the command with the same key.
 
 **How it reacts to each result**
@@ -1259,7 +1259,7 @@ If the process dies between step 1 and step 3, the record stays in `Dispatched`.
 
 Compensations are idempotent and tolerate the case where the original call was never applied (they respond success without doing anything). That is why a step with an uncertain outcome is compensated safely.
 
-A step has an uncertain outcome when the call exceeds `maxStepDurationMs` or ends by timeout or cancellation. If the suspension runs out (by default, more than 20 attempts or 24 hours), the saga compensates with `PLATFORM.SAGA.RETRIES_EXHAUSTED`; a forward-only step moves to `RequiresIntervention`. The next attempt is never scheduled after `deadline_at`. The details are in [ADR 0008](adr/0008-orchestrated-sagas-persistent-log.md#uncertain-outcome).
+A step has an uncertain outcome when the call exceeds `maxStepDurationMs` or ends by timeout or cancellation. If the suspension runs out (by default, more than 20 attempts or 24 hours), the saga compensates with `PLATFORM.SAGA.RETRIES_EXHAUSTED`; a forward-only step moves to `RequiresIntervention`. The next attempt is never scheduled after `deadline_at`. The details are in.
 
 **Isolation.** While the saga runs, the resources involved stay in an intermediate domain state (for example, tenant `Provisioning`) so nobody uses them half-done.
 
@@ -1300,7 +1300,7 @@ export class PurgeLoginAttemptsJob implements JobHandler { ... }
 await this.scheduler.scheduleOnce(JobId.ExpireTrial, at, { tenantId });
 ```
 
-- Jobs are `ScheduledJob` classes run by `@platform/scheduling` inside the worker, in AWS (always-on Fargate worker, [ADR 0039](adr/0039-runtime-matrix-per-service.md)) and locally.
+- Jobs are `ScheduledJob` classes run by `@platform/scheduling` inside the worker, in AWS (always-on Fargate worker) and locally.
 - A distributed lock in Valkey prevents double runs.
 - `job_runs` table: status, duration, error and `traceId`. View and manual run in the backoffice.
 - Included jobs: future partitions, retention purge, billing period close, saga recovery, outbox sweep, deprecation notices.
@@ -1350,7 +1350,7 @@ Each record stores tenant, user, template and version, recipient, provider id, `
 
 **Real time: Socket.IO and SSE**
 
-Real time runs on Fargate behind CloudFront and its WAF ([ADR 0045](adr/0045-edge-domains-and-real-time.md)). In deployed environments the `realtime` component of `notifications` serves it: the same image as its API, deployed apart and reached only by the streaming routes ([ADR 0051](adr/0051-service-and-module-layout.md)). Two channels are fed by the same per-user Valkey stream ([ADR 0028](adr/0028-real-time-one-stream-per-user.md)):
+Real time runs on Fargate behind CloudFront and its WAF. In deployed environments the `realtime` component of `notifications` serves it: the same image as its API, deployed apart and reached only by the streaming routes. Two channels are fed by the same per-user Valkey stream:
 
 | Channel                         | Direction        | Use                                                                                                   |
 | ------------------------------- | ---------------- | ----------------------------------------------------------------------------------------------------- |
@@ -1385,7 +1385,7 @@ The `billing` service computes what each tenant must pay and tracks the status o
 | Metering      | Services publish `BillingEvent.UsageRecorded` with metric, quantity and idempotency key; `billing` aggregates per tenant and period                                                                                                                                                                                   |
 | Entitlements  | `@Endpoint({ entitlement: Feature.Webhooks })` and quota checks with a cache in Valkey; when the limit is exceeded it responds `BILLING.QUOTA.EXCEEDED`                                                                                                                                                               |
 | Invoices      | A job closes each period and generates the invoice (`Draft`, `Issued`, `Paid`, `Failed`, `Void`) with its fixed charge and usage lines                                                                                                                                                                                |
-| Collection    | `PaymentProvider` port and internal calls `BillingCall.MarkInvoicePaid` and `MarkInvoiceFailed`, so the external process reports results. Until a real provider lands, `staging` and `prod` use the `none` provider, which leaves invoices `Issued` ([ADR 0046](adr/0046-providers-and-telemetry-per-environment.md)) |
+| Collection    | `PaymentProvider` port and internal calls `BillingCall.MarkInvoicePaid` and `MarkInvoiceFailed`, so the external process reports results. Until a real provider lands, `staging` and `prod` use the `none` provider, which leaves invoices `Issued` |
 
 - Money as integers of the smallest unit with its currency.
 - Delinquency cycle: `Failed` takes the subscription to `PastDue`; after the grace period, to `Suspended`, which publishes an event and `identity` suspends the tenant.
@@ -1394,17 +1394,17 @@ The `billing` service computes what each tenant must pay and tracks the status o
 
 ## AWS infrastructure and CI/CD
 
-The infrastructure lives in `backend/infra/terraform` and is organized in reusable modules, stacks with their own state and per-environment values ([ADR 0020](adr/0020-terraform-stacks-and-runtime-per-service.md)). The details of variables, outputs and commands are in the [Terraform README](../backend/infra/terraform/README.md).
+The infrastructure lives in `backend/infra/terraform` and is organized in reusable modules, stacks with their own state and per-environment values. The details of variables, outputs and commands are in the [Terraform README](../backend/infra/terraform/README.md).
 
 | Stack                            | Resources                                                                                                                                                                                                                                                     |
 | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `global`                         | One per account, on the state bucket of `bootstrap-account.sh`: GitHub OIDC provider and roles, ECR repositories, the artifacts bucket, the environment hosted zone and the CloudFront certificate ([ADR 0042](adr/0042-region-and-catalog-model.md))         |
+| `global`                         | One per account, on the state bucket of `bootstrap-account.sh`: GitHub OIDC provider and roles, ECR repositories, the artifacts bucket, the environment hosted zone and the CloudFront certificate         |
 | `network`                        | VPC with public, private and data subnets, NAT according to `egress`, VPC endpoints and flow logs                                                                                                                                                             |
 | `platform`                       | Alarm topic and budget; ECS cluster; OpenObserve; HTTP API Gateway with its origin authorizer; internal ALB for Fargate APIs and VPC link; real-time ALB with its regional certificate and origin record; VPC Lattice service network (F12); file bucket; SES |
 | `data`                           | RDS PostgreSQL with RDS Proxy and replicas, one database per shard and one catalog per service; Valkey; client security group                                                                                                                                 |
 | `messaging`                      | Topics, queues and DLQs read from `topology.json`, and the SES events queue                                                                                                                                                                                   |
 | `edge`                           | CloudFront with WAF for the Flutter web app, the API and real time, its access logs and the DNS records                                                                                                                                                       |
-| `service-base` (one per service) | Roles, log groups, security groups, the service's secrets, its shared environment and its one-off tasks (`migrate`, and for identity `signing-keys` and `seed`), applied before `service` (F12, [ADR 0043](adr/0043-deploy-migrations-and-rollback.md))       |
+| `service-base` (one per service) | Roles, log groups, security groups, the service's secrets, its shared environment and its one-off tasks (`migrate`, and for identity `signing-keys` and `seed`), applied before `service` (F12)       |
 | `service` (one per service)      | API (Lambda or Fargate) and its routes, real time, Fargate workers, Lambda consumers, IAM derived from the topology, logs and alarms                                                                                                                          |
 
 **Stacks and environments**
@@ -1418,24 +1418,24 @@ The infrastructure lives in `backend/infra/terraform` and is organized in reusab
 **Runtime per service**
 
 - Each service's API picks `runtime = "lambda"` (HTTP API Gateway) or `"fargate"` (internal ALB behind the VPC link). In both cases it comes in through the same HTTP API, behind CloudFront and its WAF, and an authorizer requires the `X-Origin-Verify` header that only CloudFront knows. Changing runtime means changing that field and the artifact.
-- Real time (Socket.IO and SSE) always runs on Fargate behind its ALB, because HTTP API Gateway cuts off at 30 seconds. That ALB sits behind CloudFront: it admits only the CloudFront prefix list and `X-Origin-Verify` ([ADR 0045](adr/0045-edge-domains-and-real-time.md)).
-- Which component runs where (API, worker with relay and jobs, Lambda consumers, migrate task) is the runtime matrix of [ADR 0039](adr/0039-runtime-matrix-per-service.md).
+- Real time (Socket.IO and SSE) always runs on Fargate behind its ALB, because HTTP API Gateway cuts off at 30 seconds. That ALB sits behind CloudFront: it admits only the CloudFront prefix list and `X-Origin-Verify`.
+- Which component runs where (API, worker with relay and jobs, Lambda consumers, migrate task) is the runtime matrix of.
 - Messaging permissions come from `producers` and `consumer` in the exported topology: the service's `tfvars` does not repeat topics or queues.
 
 **Network and Internet egress**
 
-The `egress` variable of the `network` stack decides the egress of the private subnets ([ADR 0016](adr/0016-network-egress.md)): `none`, `single_nat` (dev) or `per_az_nat` (staging and prod). The data subnets (RDS, RDS Proxy, Valkey) have no route to the Internet and reach AWS only through VPC endpoints. Services go out only over HTTPS; the client security group of the `data` stack opens the exact egress to RDS Proxy, the replicas, Valkey and OpenObserve.
+The `egress` variable of the `network` stack decides the egress of the private subnets: `none`, `single_nat` (dev) or `per_az_nat` (staging and prod). The data subnets (RDS, RDS Proxy, Valkey) have no route to the Internet and reach AWS only through VPC endpoints. Services go out only over HTTPS; the client security group of the `data` stack opens the exact egress to RDS Proxy, the replicas, Valkey and OpenObserve.
 
 **Data**
 
-- One RDS instance per region with one database per logical shard of each service (`<service>_shard_<n>`) and one catalog per service (`<service>_catalog`, [ADR 0042](adr/0042-region-and-catalog-model.md)), the same as `backend/infra/local/postgres/init.sql`. A bootstrap Lambda inside the VPC creates roles, databases with their owner, the grants of the app and reader roles and the `vector` extension; it never deletes.
-- Apps never use the master user. Each service has three roles: `<svc>_owner` for migrations, `<svc>_app` for the runtime (no DDL, RLS always applies) and `<svc>_reader` for the replicas, with IAM authentication to RDS Proxy and the replicas ([ADR 0041](adr/0041-secrets-and-database-credentials.md)). Partition upkeep goes through `SECURITY DEFINER` platform functions that run as the owner.
+- One RDS instance per region with one database per logical shard of each service (`<service>_shard_<n>`) and one catalog per service (`<service>_catalog`), the same as `backend/infra/local/postgres/init.sql`. A bootstrap Lambda inside the VPC creates roles, databases with their owner, the grants of the app and reader roles and the `vector` extension; it never deletes.
+- Apps never use the master user. Each service has three roles: `<svc>_owner` for migrations, `<svc>_app` for the runtime (no DDL, RLS always applies) and `<svc>_reader` for the replicas, with IAM authentication to RDS Proxy and the replicas. Partition upkeep goes through `SECURITY DEFINER` platform functions that run as the owner.
 - Each service receives the `DB_*` variables of `databaseConfigSchema` with `DB_AUTH=iam`: `DB_INSTANCES` has RDS Proxy as the primary and the replicas, read directly (outside Aurora, RDS Proxy only supports the writer instance), and `DB_CATALOG_NAME` its catalog. The pool asks `DatabaseTokenProvider` for a fresh IAM token on each connection.
 - The parameter group turns on `rds.logical_replication`, which enables zero-downtime shard moves.
-- **Shard instance registration.** Each catalog maps every logical shard to the instance that holds it, in `shard_instances`. The `data` stack `db_services` declares the shards, and `service-base` passes them to the migrate task as `MIGRATE_SHARD_INSTANCES` (shard to instance). After the catalog migration and before the shard migrations, the migrate entry inserts a row for each declared shard. It only inserts: a row that names another instance is kept and logged as a warning, because moving a shard belongs to a shard move, and a second run changes no row ([ADR 0050](adr/0050-real-deploy-readiness-after-the-simulated-deploy.md)). The local smoke stacks and the simulated deploy run the same entry, and a script test rejects a write to `shard_instances` in the infrastructure files.
-- Valkey authenticates through IAM with one user per service limited to `~<service>:*`; the cache prefixes its keys with the service name. With F4, the ACL adds the shared `auth:*` space: identity writes it and the other services read it (ADR 0022).
-- **Valkey cluster mode.** The cache is ElastiCache Serverless, which serves the cluster protocol on one endpoint. Keys that one command or script touches share a slot through a hash tag (`{name}` for a Bloom filter, `{usage}` for metering). `service-base` sets `VALKEY_CLUSTER=true`, which opens an `iovalkey` cluster client seeded with the cache endpoint, with TLS and the IAM token on every node connection; `local` and the light emulator profile keep the standalone client. The adapter contracts run against a three-node cluster in `test-int`, and the simulated deploy runs the services on the cluster of the full profile ([ADR 0050](adr/0050-real-deploy-readiness-after-the-simulated-deploy.md)).
-- **TLS to the data stores.** RDS Proxy, the replicas and the cache are reached with TLS only: the parameter group sets `rds.force_ssl=1`, RDS Proxy requires TLS, and the serverless cache encrypts every connection. Outside `local` the configuration schemas reject `DB_SSL=false` and `VALKEY_TLS=false` (and a plain `redis://` URL). The image and the Lambda package carry the public RDS CA bundle, and `service-base` points `NODE_EXTRA_CA_CERTS` at it ([ADR 0046](adr/0046-providers-and-telemetry-per-environment.md)). The emulated primary, replica and Valkey cluster serve TLS with a CA of their own, and the simulated deploy requires that they refuse a connection without it ([ADR 0050](adr/0050-real-deploy-readiness-after-the-simulated-deploy.md)).
+- **Shard instance registration.** Each catalog maps every logical shard to the instance that holds it, in `shard_instances`. The `data` stack `db_services` declares the shards, and `service-base` passes them to the migrate task as `MIGRATE_SHARD_INSTANCES` (shard to instance). After the catalog migration and before the shard migrations, the migrate entry inserts a row for each declared shard. It only inserts: a row that names another instance is kept and logged as a warning, because moving a shard belongs to a shard move, and a second run changes no row. The local smoke stacks and the simulated deploy run the same entry, and a script test rejects a write to `shard_instances` in the infrastructure files.
+- Valkey authenticates through IAM with one user per service limited to `~<service>:*`; the cache prefixes its keys with the service name. With F4, the ACL adds the shared `auth:*` space: identity writes it and the other services read it.
+- **Valkey cluster mode.** The cache is ElastiCache Serverless, which serves the cluster protocol on one endpoint. Keys that one command or script touches share a slot through a hash tag (`{name}` for a Bloom filter, `{usage}` for metering). `service-base` sets `VALKEY_CLUSTER=true`, which opens an `iovalkey` cluster client seeded with the cache endpoint, with TLS and the IAM token on every node connection; `local` and the light emulator profile keep the standalone client. The adapter contracts run against a three-node cluster in `test-int`, and the simulated deploy runs the services on the cluster of the full profile.
+- **TLS to the data stores.** RDS Proxy, the replicas and the cache are reached with TLS only: the parameter group sets `rds.force_ssl=1`, RDS Proxy requires TLS, and the serverless cache encrypts every connection. Outside `local` the configuration schemas reject `DB_SSL=false` and `VALKEY_TLS=false` (and a plain `redis://` URL). The image and the Lambda package carry the public RDS CA bundle, and `service-base` points `NODE_EXTRA_CA_CERTS` at it. The emulated primary, replica and Valkey cluster serve TLS with a CA of their own, and the simulated deploy requires that they refuse a connection without it.
 - The logs of PostgreSQL and of the administration Lambdas have retention and a CMK.
 
 **Costs and alarms**
@@ -1448,7 +1448,7 @@ The `terraform` job in `ci.yml` runs when `backend/infra/**` changes: `terraform
 
 **Deployment pipeline**
 
-`deploy.yml` runs on GitHub Actions with OIDC to AWS, on top of `deploy-environment.sh` and `deploy-aws.sh` ([ADR 0043](adr/0043-deploy-migrations-and-rollback.md)): it starts after a green CI on `main`, builds one artifact per commit and promotes it by digest, previews every stack, takes one approval per environment, then plans and applies each stack in order from its own saved plan. Migrations, the signing keys and the seed run as one-off Fargate tasks from `service-base`; a rollback applies the `service` stacks of an earlier commit by digest; `deploy-smoke` runs at the end. `plan-pr.yml` plans pull requests. The runbooks are [first-deploy.md](runbooks/first-deploy.md) and [deploy-and-rollback.md](runbooks/deploy-and-rollback.md). No AWS account is deployed yet: the pipeline is tested by dry runs and by the emulator below, and it stays runnable against a real account.
+`deploy.yml` runs on GitHub Actions with OIDC to AWS, on top of `deploy-environment.sh` and `deploy-aws.sh`: it starts after a green CI on `main`, builds one artifact per commit and promotes it by digest, previews every stack, takes one approval per environment, then plans and applies each stack in order from its own saved plan. Migrations, the signing keys and the seed run as one-off Fargate tasks from `service-base`; a rollback applies the `service` stacks of an earlier commit by digest; `deploy-smoke` runs at the end. `plan-pr.yml` plans pull requests. The runbooks are [first-deploy.md](runbooks/first-deploy.md) and [deploy-and-rollback.md](runbooks/deploy-and-rollback.md). No AWS account is deployed yet: the pipeline is tested by dry runs and by the emulator below, and it stays runnable against a real account.
 
 **Deploy roles**
 
@@ -1480,7 +1480,7 @@ The `local` Terraform environment applies `platform` (files, email and alarms, w
 
 **AWS emulator and simulated deploy**
 
-The emulator stack in `backend/infra/emulator` is the tool that stands between the mocked Terraform tests and a real account ([ADR 0049](adr/0049-aws-emulator-stack-and-simulated-deploy.md), [runbook](runbooks/emulator.md)). It is one compose project, `nt-emulator`, for Docker or Podman, driven by `pnpm nx run emulator:up|down|status|reset|env`.
+The emulator stack in `backend/infra/emulator` is the tool that stands between the mocked Terraform tests and a real account (, [runbook](runbooks/emulator.md)). It is one compose project, `nt-emulator`, for Docker or Podman, driven by `pnpm nx run emulator:up|down|status|reset|env`.
 
 | Profile | Runs                                                                                                                                              | For                                                     |
 | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
@@ -1490,7 +1490,7 @@ The emulator stack in `backend/infra/emulator` is the tool that stands between t
 - LocalStack serves what the services call at run time (SQS, SNS, S3, SES, Secrets Manager, KMS, Lambda and more); Moto serves the control plane at API level (EC2, RDS, ECS, ELBv2, ElastiCache, API Gateway v2, VPC Lattice). `endpoints.json` maps each AWS service to its emulator.
 - `coverage.json` classifies every Terraform resource type as emulated, API level or skipped, and a test fails on a type in no category. `drift.json` lists what an emulator does not read back or delete. `runtime.json` lists, with a reason each, the few values that differ from `dev`.
 - `pnpm nx run emulator:simulated-deploy` deploys the `dev` values with the pipeline's own `deploy-aws.sh`, unchanged Terraform and the real `db_bootstrap` handler: every stack in order, the one-off tasks, the five services from their `service-base` outputs (the `tasks` API as a Lambda), a second plan that must change nothing, `deploy-smoke`, a traces check, a rollback by digest, a restore drill and the destroy. It runs on the Raspberry Pi with rootless Podman and on a small EC2 with Docker.
-- The emulator proves the logic and replaces nothing on the real path ([ADR 0050](adr/0050-real-deploy-readiness-after-the-simulated-deploy.md)). It does not exercise IAM policies, VPC Lattice, CloudFront and its WAF, or the GitHub approvals; [first-deploy.md](runbooks/first-deploy.md) lists what only a real account can check.
+- The emulator proves the logic and replaces nothing on the real path. It does not exercise IAM policies, VPC Lattice, CloudFront and its WAF, or the GitHub approvals; [first-deploy.md](runbooks/first-deploy.md) lists what only a real account can check.
 - The services run on the Valkey cluster.
 - The services reach PostgreSQL and Valkey over TLS, and a Lambda consumer (one queue of billing moved to it in the copy of the `dev` values, `lambdaConsumer` in `runtime.json`) must handle its messages with an empty dead-letter queue. The run fails when `coverage.json` marks a type `emulated` that no applied stack holds.
 - The run records the AWS actions of every stack that size the deploy policy.
@@ -1498,7 +1498,7 @@ The emulator stack in `backend/infra/emulator` is the tool that stands between t
 
 ## Quality and security
 
-The CI, security and tool version decisions are in [ADR 0019](adr/0019-ci-and-toolchain.md). The workflows are `.github/workflows/ci.yml` and `.github/workflows/security.yml`.
+The CI, security and tool version decisions are in. The workflows are `.github/workflows/ci.yml` and `.github/workflows/security.yml`.
 
 **CI (`ci.yml`)**
 
@@ -1547,7 +1547,7 @@ It runs on every PR, every push to `main` and on Mondays at 06:00 UTC:
 
 **Code standards**
 
-- TypeScript with `strict: true` and ESM with `module: nodenext` (`backend/tsconfig.base.json`). Relative imports name their `.ts` file (`allowImportingTsExtensions`, `rewriteRelativeImportExtensions`; guard `guards/relative-import-ts-extension`, [ADR 0053](adr/0053-relative-imports-name-the-ts-file.md)).
+- TypeScript with `strict: true` and ESM with `module: nodenext` (`backend/tsconfig.base.json`). Relative imports name their `.ts` file (`allowImportingTsExtensions`, `rewriteRelativeImportExtensions`; guard `guards/relative-import-ts-extension`).
 - ESLint with flat config (`backend/eslint.config.mjs`) and the `@nx/enforce-module-boundaries` rule.
 - Prettier with the configuration in `.prettierrc` at the root. Dart is formatted with `dart format` and analyzed with `flutter analyze`.
 
@@ -1559,8 +1559,8 @@ It runs on every PR, every push to `main` and on Mondays at 06:00 UTC:
 - Integration tests (`*.int-spec.ts`) run against real Postgres and Valkey with Testcontainers.
 
 - Each service brings integration tests that start the complete app over HTTP with real PostgreSQL and Valkey (`src/__tests__/*-routes.int-spec.ts`), and identity walks a per-route access matrix. They cover a part of a flow, so they are integration. An end-to-end suite walks one complete business flow of many steps across every service it touches: `backend/e2e/platform-flow` and `backend/e2e/deploy-smoke`.
-- `backend/e2e/platform-flow` (`pnpm nx run platform-flow:e2e`) starts the five services in one process, joined by an in-memory bus, and walks through tenant onboarding, tasks, notices, reports, invoice and tenant move, without simulating any platform step ([ADR 0035](adr/0035-end-to-end-platform-flow.md)).
-- `backend/e2e/deploy-smoke` is the HTTP-only suite each deploy outside `prod` runs against the public API: it signs up a new account and reads its emails from the SES test inbox of the `platform` stack ([ADR 0043](adr/0043-deploy-migrations-and-rollback.md)). `pnpm nx run deploy-smoke:local` runs it twice against the five service images on `backend/infra/local/smoke.compose.yml`, reading the emails from Mailpit; the CI job `local-smoke` does the same.
+- `backend/e2e/platform-flow` (`pnpm nx run platform-flow:e2e`) starts the five services in one process, joined by an in-memory bus, and walks through tenant onboarding, tasks, notices, reports, invoice and tenant move, without simulating any platform step.
+- `backend/e2e/deploy-smoke` is the HTTP-only suite each deploy outside `prod` runs against the public API: it signs up a new account and reads its emails from the SES test inbox of the `platform` stack. `pnpm nx run deploy-smoke:local` runs it twice against the five service images on `backend/infra/local/smoke.compose.yml`, reading the emails from Mailpit; the CI job `local-smoke` does the same.
 - `backend/infra/scripts` holds what a real deploy runs; `backend/infra/rehearsal` holds the artifact smoke, the local smoke, the emulator, the simulated deploy and the staging rehearsal, which the pipeline never imports (a test fails when it does).
 
 Load tests with k6 against staging are left for after F12.
@@ -1693,7 +1693,7 @@ flowchart LR
   end
 ```
 
-Every step of `TenantOnboarding` and `DeleteAccount` has a compensation: a failed onboarding deactivates the tenant, withdraws the welcome from the inbox (an email already sent stays sent), closes the billing account, removes it from the directories and discards it; a failed deletion restores the user in every service and reactivates it. Only the reopen and finish of `MoveTenant` are forward-only: idempotent and repeated until they complete ([ADR 0054](adr/0054-every-saga-step-is-undone.md)).
+Every step of `TenantOnboarding` and `DeleteAccount` has a compensation: a failed onboarding deactivates the tenant, withdraws the welcome from the inbox (an email already sent stays sent), closes the billing account, removes it from the directories and discards it; a failed deletion restores the user in every service and reactivates it. Only the reopen and finish of `MoveTenant` are forward-only: idempotent and repeated until they complete.
 
 **Operation**
 

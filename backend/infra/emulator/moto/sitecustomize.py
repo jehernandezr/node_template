@@ -1,4 +1,4 @@
-"""Gives each DB instance of the Moto server its own resource id (ADR 0049).
+"""Gives each DB instance of the Moto server its own resource id.
 
 Moto 5.2 gives every DB instance the same DbiResourceId. The Terraform AWS provider reads an instance back by that id,
 so once a second instance exists in the shared Moto account (the `dev` and `staging` primaries of the staging
