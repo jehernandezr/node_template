@@ -47,6 +47,7 @@ modules/<module>/
 
 - `domain/` and `ports/` are the core: they may import each other and neither imports `application/`, `adapters/` or `handlers/`. Inside `domain/`, only a `*.service.ts` or a `*.policy.ts` imports `ports/`.
 - `application/` imports `domain/` and `ports/`; `adapters/` imports `ports/`, `domain/` and `application/`; `handlers/` imports `application/` and `domain/`. `check-structure.mjs` enforces the folders and the core rules.
+- What goes in each layer: the domain decides what is valid and how the state changes, with no I/O and no transactions; a use case decides the order and the context (transaction, permissions, tenant, idempotency) and asks the domain to decide; HTTP, queues, SQL and providers stay in `handlers/` and `adapters/`. `check-structure.mjs` rejects infrastructure imports in `domain/` and `application/`; the full rule is in the `backend-code` skill and ARCHITECTURE.
 - A request or response DTO is an interface, and its zod schema is tied to it with `satisfies z.ZodType<Dto>`.
 - An adapter is the implementation of a port. A handler is not an adapter: it does not implement a port, it calls a use case.
 - A handler decides nothing. A job that holds logic moves the logic into a use case.

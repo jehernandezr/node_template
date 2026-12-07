@@ -31,6 +31,9 @@ class BackendStructureCheck {
   /** A module index that re-exports code of an outer layer. */
   static OUTER_LAYER_EXPORT =
     /\bfrom\s+['"]\.\/(application|adapters|handlers)\//;
+  /** Infrastructure that `application/` never imports: it reaches the outside only through ports. */
+  static INFRA_IN_APPLICATION =
+    /from\s+['"](typeorm|pg['"/]|@aws-sdk\/|iovalkey|express|@platform\/adapters-[\w-]+|@platform\/http)/;
   /** The only NestJS import of `application/`: the decorator that marks a use case as a provider. */
   static APPLICATION_NEST_IMPORT = /^\{\s*Injectable\s*,?\s*\}$/;
   /** Integration tests: the suffix is `.int-spec.ts`; `*.integration.spec.ts` would run as a unit test. */
@@ -476,6 +479,16 @@ class BackendStructureCheck {
       BackendStructureCheck.OUTER_LAYER.test(text)
     ) {
       this.add(file, 'application/ does not depend on adapters/ or handlers/');
+    }
+    if (
+      /\/modules\/[\w-]+\/application\//.test(file) &&
+      !/\/__tests__\//.test(file) &&
+      BackendStructureCheck.INFRA_IN_APPLICATION.test(text)
+    ) {
+      this.add(
+        file,
+        'application/ does not import TypeORM, pg, AWS, Valkey, Express, HTTP or platform adapters: it reaches the outside through ports',
+      );
     }
     if (/\/application\//.test(file)) {
       const nest = this.packagesOf(text).filter(
