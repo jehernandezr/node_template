@@ -1,3 +1,4 @@
+import type { SagaDirectory } from '../directory/saga-directory.ts';
 import type { Abstract, Type } from '@nestjs/common';
 import type { RandomSource } from '@platform/kernel';
 import type { CallInvoker } from '../invoker/call-invoker.ts';
@@ -23,4 +24,9 @@ export interface SagaModuleExtras {
   readonly scopes?: Type<SagaScopes> | Abstract<SagaScopes>;
   /** Source of randomness for the lease tokens and the retry wait. By default, the global one of `KernelModule`. */
   readonly random?: Type<RandomSource> | Abstract<RandomSource>;
+  /**
+   * Catalog directory of the sagas someone queries by their id, for example `TypeOrmSagaDirectory`. With it the module
+   * also provides `TrackedSagas`.
+   */
+  readonly directory?: Type<SagaDirectory> | Abstract<SagaDirectory>;
 }

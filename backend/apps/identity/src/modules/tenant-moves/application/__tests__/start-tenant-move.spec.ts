@@ -6,8 +6,11 @@ import {
 } from '@contracts/identity';
 import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { CallOutcome } from '@platform/primitives';
-import { SagaStatus } from '@platform/saga';
-import { SagaEngineKit } from '@platform/saga/test-utils';
+import { SagaStatus, TrackedSagas } from '@platform/saga';
+import {
+  InMemorySagaDirectory,
+  SagaEngineKit,
+} from '@platform/saga/test-utils';
 import { regionsConfigSchema, ServiceRegions } from '@platform/service';
 import {
   TenantMoveTargets,
@@ -19,8 +22,6 @@ import {
   RecordingParticipants,
   StaticAppConfig,
 } from '../../../../__tests__/utils/index.ts';
-import { IdentitySagas } from '../../../sagas/index.ts';
-import { InMemorySagaDirectory } from '../../../sagas/__tests__/utils/index.ts';
 import { InMemoryTenantsFacade } from '../../../tenants/__tests__/utils/index.ts';
 import { TenantMoveStatus } from '../../domain/tenant-move-status.enum.ts';
 import {
@@ -73,7 +74,7 @@ describe('StartTenantMove', () => {
         }),
       ),
       log,
-      new IdentitySagas(kit.sagas, kit.store, new InMemorySagaDirectory()),
+      new TrackedSagas(kit.sagas, kit.store, new InMemorySagaDirectory()),
       new SequentialIdGenerator(),
       new FixedClock(),
       new IdentitySettings(

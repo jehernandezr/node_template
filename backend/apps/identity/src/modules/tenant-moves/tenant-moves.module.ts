@@ -34,7 +34,6 @@ import { SessionsModule } from '../sessions/sessions.module.ts';
 import { TenantsModule } from '../tenants/tenants.module.ts';
 import { UsersModule } from '../users/users.module.ts';
 import { PasskeysCoreModule } from '../passkeys/passkeys-core.module.ts';
-import { SagasModule } from '../sagas/sagas.module.ts';
 import { TenantsCoreModule } from '../tenants/tenants-core.module.ts';
 import { UsersCoreModule } from '../users/users-core.module.ts';
 import { tenantMovesCatalogMigrations } from './adapters/migrations/index.ts';
@@ -63,7 +62,6 @@ const IDENTITY_TENANT_MOVE_MANIFESTS: readonly TenantMoveManifest[] = [
 @Module({
   imports: [
     TenantMovesCoreModule,
-    SagasModule,
     TenantsCoreModule,
     ConfigModule.forFeature(TenantMoveConfig),
     SagaModule.forFeature([MoveTenantSaga]),

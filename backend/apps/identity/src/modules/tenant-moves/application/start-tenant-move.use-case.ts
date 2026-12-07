@@ -1,12 +1,12 @@
 import { Injectable } from '@nestjs/common';
-import { IdentityErrorCode, IdentitySaga } from '@contracts/identity';
+import { TrackedSagas } from '@platform/saga';
+import { IdentityErrorCode } from '@contracts/identity';
 import { Clock, IdGenerator, TenantId } from '@platform/kernel';
 import { ServiceRegions } from '@platform/service';
 import { TenantMoveTargets } from '@platform/tenant-move';
 import { IdentitySettings } from '../../../identity.settings.ts';
 import { TenantMoveOptions } from './tenant-move-options.ts';
 import { IdentityError } from '../../../shared/errors/identity.error.ts';
-import { IdentitySagas } from '../../sagas/index.ts';
 import { TenantsFacade } from '../../tenants/index.ts';
 import { TenantMoveLog } from '../ports/tenant-move-log.ts';
 import { TenantMoveOrigins } from '../ports/tenant-move-origins.ts';
@@ -41,7 +41,7 @@ export class StartTenantMoveUseCase {
     private readonly targets: TenantMoveTargets,
     private readonly regions: ServiceRegions,
     private readonly log: TenantMoveLog,
-    private readonly sagas: IdentitySagas,
+    private readonly sagas: TrackedSagas,
     private readonly ids: IdGenerator,
     private readonly clock: Clock,
     private readonly settings: IdentitySettings,
@@ -89,7 +89,6 @@ export class StartTenantMoveUseCase {
     const platformTenantId = this.settings.values.IDENTITY_PLATFORM_TENANT_ID;
     await this.sagas.start({
       definition: MoveTenantSaga,
-      saga: IdentitySaga.MoveTenant,
       sagaId: launch.sagaId,
       tenantId: platformTenantId,
       requestedBy: platformTenantId,

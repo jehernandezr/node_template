@@ -6,6 +6,7 @@ import {
 } from '@platform/observability';
 import {
   AcrossShards,
+  CatalogDataSource,
   EntityManagerProvider,
   PersistenceContextProvider,
   TenantMaintenanceSession,
@@ -16,16 +17,21 @@ import { platformSagaShardEntities } from '../saga/platform-saga-shard-entities.
 import { SagaInstanceMapper } from '../saga/saga-instance.mapper.ts';
 import { SagaStepLogMapper } from '../saga/saga-step-log.mapper.ts';
 import { TypeOrmSagaStore } from '../saga/typeorm-saga-store.ts';
+import { TypeOrmSagaDirectory } from '../saga/typeorm-saga-directory.ts';
 
 /**
  * Postgres saga store for `SagaModule`: declares the log tables
- * in the tenant shard and provides `TypeOrmSagaStore` and
- * `ShardedSagaScopes`. It is global, like `SagaModule`. It goes before `SagaModule`:
+ * in the tenant shard and provides `TypeOrmSagaStore`, `ShardedSagaScopes` and `TypeOrmSagaDirectory`, whose table
+ * lives in the catalog. It is global, like `SagaModule`. It goes before `SagaModule`:
  *
  * ```ts
  * imports: [
  *   SagaPostgresModule,
- *   SagaModule.forRoot({ store: TypeOrmSagaStore, scopes: ShardedSagaScopes }),
+ *   SagaModule.forRoot({
+ *     store: TypeOrmSagaStore,
+ *     scopes: ShardedSagaScopes,
+ *     directory: TypeOrmSagaDirectory,
+ *   }),
  * ]
  * ```
  */
@@ -70,12 +76,18 @@ import { TypeOrmSagaStore } from '../saga/typeorm-saga-store.ts';
       ],
     },
     {
+      provide: TypeOrmSagaDirectory,
+      useFactory: (catalog: CatalogDataSource) =>
+        new TypeOrmSagaDirectory(catalog),
+      inject: [CatalogDataSource],
+    },
+    {
       provide: ShardedSagaScopes,
       useFactory: (store: RequestContextStore) =>
         new ShardedSagaScopes(new TenantContext(store)),
       inject: [RequestContextStore],
     },
   ],
-  exports: [TypeOrmSagaStore, ShardedSagaScopes],
+  exports: [TypeOrmSagaStore, ShardedSagaScopes, TypeOrmSagaDirectory],
 })
 export class SagaPostgresModule {}

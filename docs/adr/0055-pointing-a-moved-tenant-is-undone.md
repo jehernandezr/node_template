@@ -22,4 +22,4 @@ After [ADR 0054](0054-every-saga-step-is-undone.md), the `switch` step of every 
 
 - A failure while pointing, or a deadline that passes before writes reopen, puts every service back on the source and discards the copies.
 - The step list of `MoveTenant` changes, so moves in progress must finish or be compensated before this version deploys.
-- Splitting the move into a prepare saga and a switch saga is still open: with this change a single saga already undoes everything except reopening writes.
+- The move stays one saga: it undoes everything except reopening writes, so it is not split into a prepare saga and a switch saga.

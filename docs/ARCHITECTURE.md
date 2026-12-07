@@ -1140,9 +1140,18 @@ Messages follow CloudEvents 1.0, the CNCF specification for provider-independent
 - Claim-check in file storage for messages that exceed the maximum size.
 - Delayed messages: `bus.send(cmd, { delay })` uses the queue delay up to 15 min and the scheduler for longer delays.
 
-## Sagas
+## How a saga works
 
 `backend/libs/platform/saga` coordinates calls across services with a persistent log of each step. If the node running a saga goes down, another one picks it up exactly where it left off, including half-finished compensations. The saga orchestrates; each call's retries and timeouts belong to the internal API client.
+
+In short:
+
+1. **Define.** A `SagaDefinition` lists its steps with `flow.step(Call)`. Each step names the `defineCall` contract of the service that runs it, and the compensation comes from that contract's `compensatedBy`. Only the last steps can be `.forwardOnly()`. `maxLifetimeMs` bounds the saga (one day by default).
+2. **Start.** A use case calls `TrackedSagas.start` with the definition, the saga id, the tenant, the requester and the state. It records the saga in the catalog `saga_directory` and starts it in that tenant's shard, acting as the requester. `Sagas.start` starts a saga that nobody queries.
+3. **Run.** Each step is written as `Dispatched` before the call and stored with its result after it (write-ahead, below). The participant stores `sagaId:step:direction` and its result before answering, so a repeated call returns the same result.
+4. **Fail.** Any failure of a step that can be undone compensates every finished step in reverse order: a business error, a protocol violation, retries exhausted (`RETRIES_EXHAUSTED`) or the deadline. Forward-only steps are retried until they complete. Only a failing compensation, or a forward-only step that cannot finish, asks for a person ([ADR 0054](adr/0054-every-saga-step-is-undone.md)).
+5. **Recover.** `SagaRecoveryJob` resumes sagas whose lease expired or whose retry is due, from the log.
+6. **Query.** `TrackedSagas.view` reads the status for the requester; identity answers it on `GET /v1/sagas/{sagaId}`.
 
 **Definition with classes and contracts**
 
@@ -1196,11 +1205,11 @@ The real saga places the tenant in tasks, notifications, reports and billing bef
 
 Each service that orchestrates stores its log in a `saga` schema inside its shard database, with its own migrations and permissions ([ADR 0024](adr/0024-typeorm-persistence-sharding-persistent-sagas.md)). That way the saga starts in the same transaction as the local change that triggers it, and its data stays in the tenant's region. A database shared by every service would couple them and would be a single point of failure.
 
-| Table                                 | Content                                                                                                                                                                                                   |
-| ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `saga.instances`                      | Saga type, status, `state`, current step, direction, `version`, lease, `next_attempt_at`, deadline, tenant, actor and home tenant, `traceparent`, idempotency key and reply channel                       |
-| `saga.step_log`                       | One record per step attempt: call, direction (forward or compensation), status, key `sagaId:step:direction`, input and output (encrypted when they carry personal data), error code and dates             |
-| `identity_sagas` (identity's catalog) | Where each identity saga lives: saga id, type, tenant and requester. No payloads. The status query finds a saga by its id without walking shards ([ADR 0031](adr/0031-reports-billing-identity-sagas.md)) |
+| Table                                     | Content                                                                                                                                                                                                                                                       |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `saga.instances`                          | Saga type, status, `state`, current step, direction, `version`, lease, `next_attempt_at`, deadline, tenant, actor and home tenant, `traceparent`, idempotency key and reply channel                                                                           |
+| `saga.step_log`                           | One record per step attempt: call, direction (forward or compensation), status, key `sagaId:step:direction`, input and output (encrypted when they carry personal data), error code and dates                                                                 |
+| `saga_directory` (each service's catalog) | Where each tracked saga lives: saga id, type, tenant and requester. No payloads. `TrackedSagas` finds a saga by its id without walking shards; identity's former `identity_sagas` was copied into it ([ADR 0031](adr/0031-reports-billing-identity-sagas.md)) |
 
 `TypeOrmSagaStore` from `@platform/adapters-postgres` implements the `SagaStore` port: it stores the instance and its step in the same transaction, and each guarded write is an `UPDATE ... WHERE version = :v AND lease_token = :t`. A saga's result goes out through the outbox as an event (`SagaCompleted`, `SagaCompensated`) or through `GET /v1/sagas/{sagaId}`. A job purges finished sagas after the retention period, and a large payload is stored by reference.
 

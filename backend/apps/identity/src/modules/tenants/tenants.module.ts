@@ -29,7 +29,6 @@ import { TenantsInternalHandler } from './handlers/tenants.internal.ts';
 
 import { TenantsCoreModule } from './tenants-core.module.ts';
 import { AccessCoreModule } from '../access/access-core.module.ts';
-import { SagasModule } from '../sagas/sagas.module.ts';
 import { UsersCoreModule } from '../users/users-core.module.ts';
 import {
   tenantsShardMigrations,
@@ -45,7 +44,6 @@ import { TenantsTenantMoveManifest } from './adapters/tenants-tenant-move.manife
   imports: [
     TenantsCoreModule,
     AccessCoreModule,
-    SagasModule,
     UsersCoreModule,
     SagaModule.forFeature([TenantOnboardingSaga]),
     ConfigModule.forFeature(TenantMoveConfig),

@@ -1,3 +1,5 @@
+import { SagaDirectory } from '../directory/saga-directory.ts';
+import { TrackedSagas } from '../directory/tracked-sagas.ts';
 import { Module, type Type, type DynamicModule } from '@nestjs/common';
 import { SagaError } from '../errors/saga-error.ts';
 import { SagaErrorCode } from '../errors/saga-error-code.enum.ts';
@@ -110,6 +112,9 @@ export class SagaModule extends SagaModuleClass {
       imports: [...(base.imports ?? [])],
       providers: [...(base.providers ?? []), ...SagaProviders.build(extras)],
       exports: [
+        ...(extras.directory === undefined
+          ? []
+          : [SagaDirectory, TrackedSagas]),
         Sagas,
         SagaStore,
         SagaEngine,

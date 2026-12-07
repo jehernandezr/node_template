@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common';
-import { IdentitySaga, type AccountDeletionStarted } from '@contracts/identity';
+import { TrackedSagas } from '@platform/saga';
+import type { AccountDeletionStarted } from '@contracts/identity';
 import { IdGenerator } from '@platform/kernel';
 import type { UserRef } from '../../../shared/types/user-ref.type.ts';
 import { AccessFacade } from '../../access/index.ts';
-import { IdentitySagas } from '../../sagas/index.ts';
 import { DeleteAccountSaga } from './sagas/delete-account/delete-account.saga.ts';
 
 /**
@@ -16,7 +16,7 @@ import { DeleteAccountSaga } from './sagas/delete-account/delete-account.saga.ts
 @Injectable()
 export class StartAccountDeletionUseCase {
   constructor(
-    private readonly sagas: IdentitySagas,
+    private readonly sagas: TrackedSagas,
     private readonly access: AccessFacade,
     private readonly ids: IdGenerator,
   ) {}
@@ -34,7 +34,6 @@ export class StartAccountDeletionUseCase {
     try {
       await this.sagas.start({
         definition: DeleteAccountSaga,
-        saga: IdentitySaga.DeleteAccount,
         sagaId,
         tenantId: user.homeTenantId,
         requestedBy: user.userId,

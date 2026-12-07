@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
+import { TrackedSagas } from '@platform/saga';
 import {
   IdentityErrorCode,
-  IdentitySaga,
   type CreateTenantRequest,
   type TenantCreation,
 } from '@contracts/identity';
@@ -9,7 +9,6 @@ import { IdGenerator } from '@platform/kernel';
 import { IdentitySettings } from '../../../identity.settings.ts';
 import { IdentityError } from '../../../shared/errors/identity.error.ts';
 import type { UserRef } from '../../../shared/types/user-ref.type.ts';
-import { IdentitySagas } from '../../sagas/index.ts';
 import { TenantDirectory } from '../ports/tenant-directory.ts';
 import { TenantPlacement } from '../ports/tenant-placement.ts';
 import { TenantDirectoryEntryFactory } from './tenant-directory-entry.factory.ts';
@@ -28,7 +27,7 @@ export class StartTenantOnboardingUseCase {
     private readonly directory: TenantDirectory,
     private readonly placement: TenantPlacement,
     private readonly entries: TenantDirectoryEntryFactory,
-    private readonly sagas: IdentitySagas,
+    private readonly sagas: TrackedSagas,
     private readonly ids: IdGenerator,
     private readonly settings: IdentitySettings,
   ) {}
@@ -54,7 +53,6 @@ export class StartTenantOnboardingUseCase {
     const placed = await this.placement.place(tenantId, region, false);
     await this.sagas.start({
       definition: TenantOnboardingSaga,
-      saga: IdentitySaga.TenantOnboarding,
       sagaId,
       tenantId,
       requestedBy: owner.userId,

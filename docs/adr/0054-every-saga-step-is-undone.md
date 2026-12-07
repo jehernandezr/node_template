@@ -26,5 +26,5 @@ A saga had a pivot. The steps before it had a compensation. The steps after it w
 ## Consequences
 
 - `TenantOnboarding` and `DeleteAccount` are undone entirely: the tenant is deactivated and discarded, and the user is restored in every service and reactivated.
-- `MoveTenant` keeps its switch forward-only until it is split into a prepare saga and a switch saga whose pointing can be undone.
+- `MoveTenant` stays one saga; [ADR 0055](0055-pointing-a-moved-tenant-is-undone.md) makes its pointing undoable and leaves only reopening writes forward-only.
 - A step that keeps failing no longer waits for a person while the earlier steps hold their effects: the saga undoes itself and reports `RETRIES_EXHAUSTED`.
