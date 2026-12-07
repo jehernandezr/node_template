@@ -47,7 +47,7 @@ enum LocalOnlyVariable {
  * Refuses to start a process outside `local` when a platform port resolves to an adapter whose state lives in one
  * process: an in-memory store, an in-process lock or channel, or a routing cache that stores nothing. Each instance of
  * a deployed service would then see its own cache, limits, locks and presence, and three of them grow without bound
- * (ADR 0044, ADR 0046).
+ *.
  */
 export class LocalOnlyAdapters implements OnModuleInit {
   /** Each port the platform binds and the adapters of it that only `local` may use. */

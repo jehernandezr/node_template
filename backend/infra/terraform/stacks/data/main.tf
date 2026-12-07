@@ -1,6 +1,6 @@
 # Regional persistence: one shared RDS PostgreSQL instance with one database per shard
-# of each service plus its own catalog (ADR 0010, ADR 0042), RDS Proxy with IAM authentication for writes,
-# replicas read with IAM tokens, and Valkey. Each service has an owner, an app and a reader role (ADR 0041). The databases, their owners and extensions are the same ones
+# of each service plus its own catalog, RDS Proxy with IAM authentication for writes,
+# replicas read with IAM tokens, and Valkey. Each service has an owner, an app and a reader role. The databases, their owners and extensions are the same ones
 # backend/infra/local/postgres/init.sql creates locally.
 
 data "aws_partition" "current" {}
@@ -17,7 +17,7 @@ locals {
     }
   }
 
-  # Three roles per service (ADR 0041): the owner runs migrations and owns the databases, the app role runs the
+  # Three roles per service: the owner runs migrations and owns the databases, the app role runs the
   # service with DML only, and the reader reads the replicas with IAM tokens. The proxy holds the owner and app
   # passwords; clients reach it with IAM.
   db_roles = {
@@ -62,7 +62,7 @@ locals {
   }
 
   # Each service sees its own keys and channels: the cache layer prefixes the service name. Also,
-  # the shared authentication state (`auth:*`, ADR 0022) is written only by the owner service
+  # the shared authentication state (`auth:*`) is written only by the owner service
   # and the others read it (`%R~`) and subscribe to the revocations channel. The channel ACL does not
   # separate publishing from subscribing; a false notice only costs a lookup, because the verifier
   # checks each revocation against the `auth:revoked:{sid}` key, which nobody else can write.

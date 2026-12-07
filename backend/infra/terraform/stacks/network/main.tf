@@ -1,5 +1,5 @@
 # Regional network: VPC, public, private and data subnets, NAT depending on egress,
-# VPC endpoints and flow logs (ADR 0016).
+# VPC endpoints and flow logs.
 
 module "network" {
   source = "../../modules/network"

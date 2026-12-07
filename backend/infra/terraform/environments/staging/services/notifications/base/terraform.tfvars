@@ -16,7 +16,7 @@ workers = {
 }
 
 # Non-secret values.
-# The INTERNAL_API_* variables come from service-base: calls signed with SigV4 through VPC Lattice (ADR 0040).
+# The INTERNAL_API_* variables come from service-base: calls signed with SigV4 through VPC Lattice.
 environment_variables = {
   NOTIFICATIONS_EMAIL_SENDER         = "ses"
   NOTIFICATIONS_PUSH_SENDER          = "none"
@@ -26,7 +26,7 @@ environment_variables = {
   REALTIME_AUTH                      = "bearer"
 }
 
-# Secrets this stack generates once, without their values reaching the state (ADR 0041).
+# Secrets this stack generates once, without their values reaching the state.
 generated_secrets = ["NOTIFICATIONS_EMAIL_PEPPER"]
 
 # Secrets created outside this stack (variable name to ARN, with an optional JSON key).

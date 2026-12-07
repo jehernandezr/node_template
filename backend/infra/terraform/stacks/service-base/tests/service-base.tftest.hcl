@@ -693,7 +693,7 @@ run "migrate_task_has_its_own_role_and_connects_as_the_owner" {
       output.migrate_task.cluster_arn == output.one_off_task.cluster_arn &&
       output.migrate_task.subnet_ids == output.one_off_task.subnet_ids
     )
-    error_message = "The migrate task runs where the one-off task runs, with its own task and execution roles, log group and security group (ADR 0041)."
+    error_message = "The migrate task runs where the one-off task runs, with its own task and execution roles, log group and security group."
   }
 
   assert {
@@ -717,7 +717,7 @@ run "migrate_task_has_its_own_role_and_connects_as_the_owner" {
       !contains(keys(output.fargate_environment), "MIGRATE_SHARD_INSTANCES") &&
       !contains(keys(output.lambda_environment), "MIGRATE_SHARD_INSTANCES")
     )
-    error_message = "Only the migrate task gets the shards of db_services, each on the instance of DB_CATALOG_INSTANCE, to register them in the catalog directory (ADR 0050)."
+    error_message = "Only the migrate task gets the shards of db_services, each on the instance of DB_CATALOG_INSTANCE, to register them in the catalog directory."
   }
 
   assert {
@@ -885,7 +885,7 @@ run "generated_secrets_never_reach_the_plan" {
 
   assert {
     condition     = alltrue([for version in values(aws_secretsmanager_secret_version.generated) : version.secret_string == null && version.secret_string_wo == null && version.secret_string_wo_version == 1])
-    error_message = "A generated value reaches Secrets Manager through a write-only attribute, never through the plan or the state (ADR 0041)."
+    error_message = "A generated value reaches Secrets Manager through a write-only attribute, never through the plan or the state."
   }
 
   assert {
@@ -1241,7 +1241,7 @@ run "telemetry_goes_straight_to_openobserve_with_head_sampling" {
       local.common_environment["ALARM_METRICS_ENABLED"] == "true" &&
       !contains(keys(local.common_environment), "OTEL_SDK_DISABLED")
     )
-    error_message = "Each process exports OTLP/HTTP straight to OpenObserve, sampling 0.2 of the new traces in staging, and writes its alarm counters (ADR 0046)."
+    error_message = "Each process exports OTLP/HTTP straight to OpenObserve, sampling 0.2 of the new traces in staging, and writes its alarm counters."
   }
 
   assert {
@@ -1265,7 +1265,7 @@ run "head_sampling_keeps_every_trace_in_dev_and_one_in_twenty_in_prod" {
 
   assert {
     condition     = local.trace_sample_ratios["dev"] == "1" && local.trace_sample_ratios["staging"] == "0.2" && local.trace_sample_ratios["prod"] == "0.05"
-    error_message = "OTEL_TRACES_SAMPLER_ARG is 1.0 in dev, 0.2 in staging and 0.05 in prod (ADR 0046)."
+    error_message = "OTEL_TRACES_SAMPLER_ARG is 1.0 in dev, 0.2 in staging and 0.05 in prod."
   }
 
   assert {

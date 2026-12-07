@@ -22,7 +22,7 @@ export type PlanChangesDocument = { changes?: PlanChange[] };
 
 /**
  * The addresses one saved Terraform plan changes, read from `terraform show -json <plan>`, and the check that a deploy
- * plan destroys or replaces only what the preview of the same stack listed (ADR 0043).
+ * plan destroys or replaces only what the preview of the same stack listed.
  */
 export class PlanChanges {
   #changes: PlanChange[];

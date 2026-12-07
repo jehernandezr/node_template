@@ -1,5 +1,5 @@
 # Builds the Flutter web app against the API of the environment and publishes it to the environment bucket
-# (ADR 0045). A push to main only publishes dev.
+#. A push to main only publishes dev.
 name: Publish web
 
 on:

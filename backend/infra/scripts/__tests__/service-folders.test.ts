@@ -56,7 +56,7 @@ describe('service folders', () => {
       }
     });
 
-    it(`every ${environment} service_name is the snake_case form of its folder (ADR 0048)`, () => {
+    it(`every ${environment} service_name is the snake_case form of its folder`, () => {
       for (const service of folders.names()) {
         for (const declared of folders.declaredServiceNames(service)) {
           assert.equal(

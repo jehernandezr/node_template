@@ -1,6 +1,6 @@
 # component-base module
 
-What one component of a service needs before it runs: the role it runs with, its log group and its security group. The `service-base` stack creates one per component and per one-off task, so they exist before the `service` stack runs the component with `service-fargate` or `service-lambda` ([ADR 0043](../../../../../docs/adr/0043-deploy-migrations-and-rollback.md)).
+What one component of a service needs before it runs: the role it runs with, its log group and its security group. The `service-base` stack creates one per component and per one-off task, so they exist before the `service` stack runs the component with `service-fargate` or `service-lambda`.
 
 ## What it creates
 

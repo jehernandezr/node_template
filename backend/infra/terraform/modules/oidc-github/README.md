@@ -1,11 +1,11 @@
 # oidc-github module
 
-GitHub Actions access to the AWS account through OIDC, without long-lived keys. It creates the roles of the deployment pipeline ([ADR 0043](../../../../../docs/adr/0043-deploy-migrations-and-rollback.md)) and the permission boundary they all carry. The `global` stack wires it and owns the ECR repositories and the artifacts bucket the roles reach.
+GitHub Actions access to the AWS account through OIDC, without long-lived keys. It creates the roles of the deployment pipeline and the permission boundary they all carry. The `global` stack wires it and owns the ECR repositories and the artifacts bucket the roles reach.
 
 ## What it creates
 
 - OIDC provider for `token.actions.githubusercontent.com`, or reuses an existing one with `existing_provider_arn`.
-- The roles. Each trusts one subject claim built from `repo`, `context` and `job_workflow_ref`, the claims the repository's OIDC customization puts in `sub` (see [deploy-and-rollback.md](../../../../../docs/runbooks/deploy-and-rollback.md)):
+- The roles. Each trusts one subject claim built from `repo`, `context` and `job_workflow_ref`, the claims the repository's OIDC customization puts in `sub` (see [deploy-and-rollback.md](../../../../../docs/ARCHITECTURE.md#deploy-and-rollback)):
   - `<name_prefix>-github-deploy`: `environment:<github_environment>` and `deploy.yml` on `main`. Terraform state in `state_bucket` (and its KMS key through S3), push to the repositories in `ecr_repository_arns` without creating any, read and write of the artifacts bucket, read of the images and packages of `promotion_source_prefix` that a promotion copies, the deploy policy `<name_prefix>-github-deploy` and the extra policies in `deploy_policy_arns`.
   - `<name_prefix>-github-plan`: `environment:<github_environment>-plan` and `deploy.yml` on `main`. Reads the states (plans run with `-lock=false`) and gets the AWS managed `ReadOnlyAccess`; no write action. It also reads the X-Origin-Verify secrets (`<name_prefix>-*/origin-verify`) and decrypts them through Secrets Manager, because the `edge` plan and the `service` plan of a service with real time read that secret and `ReadOnlyAccess` grants neither `secretsmanager:GetSecretValue` nor `kms:Decrypt`.
   - `<name_prefix>-github-pr-plan`, only with `create_pr_plan_role`: `pull_request` and `plan-pr.yml`. Like the plan role without the origin secret, and denied the state objects of `pr_plan_denied_state_keys`, which hold X-Origin-Verify.

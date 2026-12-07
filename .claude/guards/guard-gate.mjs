@@ -5,8 +5,8 @@ import { GuardList } from './guard-list.mjs';
 export { GateStep } from './guard-list.mjs';
 
 /**
- * Runs every guard of the repository one after another, as CI does, and reports which ones failed. The `phase-cycle`
- * workflow runs it before each review, so the reviewer never receives a branch with a red guard.
+ * Runs every guard of the repository one after another, as CI does, and reports which ones failed. An agent runs it
+ * before each review, so the reviewer never receives a branch with a red guard.
  */
 export class GuardGate {
   /**

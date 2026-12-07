@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs one one-off task of a service with the new image (ADR 0043): registers its task definition from a
+# Runs one one-off task of a service with the new image: registers its task definition from a
 # service-base task output (migrate_task, one_off_task or signing_keys_task), runs it on Fargate in the private
 # subnets, waits until it stops and requires exit code 0. The migrate task runs with its own task role, as
 # <service>_owner; the deploy role never connects to the database.

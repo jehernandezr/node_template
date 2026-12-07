@@ -3,7 +3,7 @@
 -- To run it again: docker compose down -v && docker compose up -d
 --
 -- Each service has its own catalog (<service>_catalog: its shard directory, shard map and catalog tables; identity's
--- also holds the global indexes) and two logical shards, on purpose, so routing is exercised locally (ADR 0042).
+-- also holds the global indexes) and two logical shards, on purpose, so routing is exercised locally.
 -- Every database gets the extensions the data stack bootstrap creates.
 
 CREATE DATABASE identity_catalog;

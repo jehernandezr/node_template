@@ -5,7 +5,7 @@ import { guardsPlugin } from './eslint.guards.mjs';
 const awsSdkPattern = {
   group: ['@aws-sdk/*'],
   message:
-    '@aws-sdk/* is only imported inside backend/libs/platform/adapters/aws (ADR 0002).',
+    '@aws-sdk/* is only imported inside backend/libs/platform/adapters/aws.',
 };
 
 /** No infrastructure or framework enters the domain. */
@@ -33,7 +33,7 @@ const fileRule = (message, matches) => ({
 });
 
 /**
- * NestJS only enters through `src/nest/` (ADR 0025): the core of the libraries does not import `@nestjs/*`
+ * NestJS only enters through `src/nest/`: the core of the libraries does not import `@nestjs/*`
  * nor the `@platform/<lib>/nest` sub-entry of another library.
  */
 const nestImportSource = /^(@nestjs\/|@platform\/[\w-]+\/nest$)/;
@@ -90,7 +90,7 @@ const layoutPlugin = {
 };
 
 /**
- * Dependency rules between projects from ADR 0015. Per service, a service's internal code is private: from another
+ * Dependency rules between projects. Per service, a service's internal code is private: from another
  * service only its `@contracts/<service>` package is imported (`type:contracts`), so a new service adds its
  * `scope:<service>` with the same shape as `scope:identity`. The end-to-end test of the platform flow reads contracts
  * and libraries, and enters the apps through the `allowAppImports` exception.
@@ -173,7 +173,7 @@ const depConstraints = [
 
 /**
  * Exceptions to `scope:platform` for reading a service's contracts: `@platform/auth` and its neighbors read the
- * token format and its codes from `@contracts/identity` (ADR 0022); `@platform/quotas` and
+ * token format and its codes from `@contracts/identity`; `@platform/quotas` and
  * `@platform/metering` talk to billing through its quota call and its usage command. The rule is declared
  * again in full because a later configuration replaces the options of the earlier one; only the
  * `scope:platform` restriction changes. Each library uses it with `files` paths relative to its project.
@@ -232,7 +232,7 @@ const allowAppImports = (files) => ({
 
 /**
  * The service generator renders the snake_case service name with `ServiceName`, the one translation of service
- * names that the pipeline scripts also use (ADR 0048). Those scripts belong to no backend project, so Nx would read
+ * names that the pipeline scripts also use. Those scripts belong to no backend project, so Nx would read
  * the import as one of the repository root project.
  */
 const allowServiceNameImport = (files) => ({
@@ -341,7 +341,7 @@ export default [
         {
           enforceBuildableLibDependency: true,
           allow: ['^.*/eslint(\\.base)?\\.config\\.[cm]?[jt]s$'],
-          /** Dependency rules between projects from ADR 0015. */
+          /** Dependency rules between projects. */
           depConstraints,
         },
       ],

@@ -27,7 +27,7 @@ enum AuthState {
 ///
 /// Talks to identity through [AuthRepository] with the contract
 /// types: [signIn], [requestMfaChallenge] and [verifyMfa] are the three steps
-/// of login from a new device (ADR 0006).
+/// of login from a new device.
 ///
 /// A [logout] cancels everything in progress: a login, an MFA verification
 /// or a refresh that finishes afterwards does not reopen the session. Store writes and

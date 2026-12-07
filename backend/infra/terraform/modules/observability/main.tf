@@ -221,7 +221,7 @@ resource "aws_efs_access_point" "data" {
 # --- Secrets ----------------------------------------------------------------
 
 # The password is ephemeral and reaches Secrets Manager through a write-only attribute, so neither it nor the
-# OTLP headers built from it land in the state (ADR 0041). OTLP_HEADERS is the value of OTEL_EXPORTER_OTLP_HEADERS
+# OTLP headers built from it land in the state. OTLP_HEADERS is the value of OTEL_EXPORTER_OTLP_HEADERS
 # for the SDK of each service: its Authorization value is percent-encoded, as that variable requires, with %20 for
 # the space, because urlencode writes it as a plus sign.
 ephemeral "random_password" "root" {
@@ -357,7 +357,7 @@ resource "aws_iam_role_policy" "task" {
 }
 
 # ECS Exec, the only way in for operators: an SSM port forwarding session to the task reaches the console without
-# a public listener (ADR 0046).
+# a public listener.
 data "aws_iam_policy_document" "exec" {
   statement {
     sid       = "SsmMessages"
@@ -409,7 +409,7 @@ resource "aws_vpc_security_group_ingress_rule" "service_from_alb" {
   description                  = "Traffic from the ALB"
 }
 
-# Outbound HTTPS through NAT or VPC endpoints (ADR 0016).
+# Outbound HTTPS through NAT or VPC endpoints.
 # trivy:ignore:AVD-AWS-0104
 resource "aws_vpc_security_group_egress_rule" "service_https" {
   security_group_id = aws_security_group.service.id

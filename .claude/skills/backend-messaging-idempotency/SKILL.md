@@ -11,7 +11,7 @@ paths:
 
 # Messaging and idempotency
 
-ADR 0007 (typed messaging, CloudEvents), ADR 0008 (sagas), ADR 0023 (idempotency with shards). At-least-once delivery: every consumer and every call that modifies data tolerates duplicates. Code examples and the jobs table in `references/examples.md`.
+Typed messaging with CloudEvents, sagas and idempotency with shards are described in ARCHITECTURE. At-least-once delivery: every consumer and every call that modifies data tolerates duplicates. Code examples and the jobs table in `references/examples.md`.
 
 ## Publishing: outbox
 

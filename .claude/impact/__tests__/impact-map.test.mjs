@@ -162,7 +162,7 @@ describe('CoupledPaths', () => {
         .of([
           'backend/libs/contracts/billing/src/events/invoice-paid.ts',
           '.github/workflows/ci.yml',
-          'docs/adr/README.md',
+          'docs/ARCHITECTURE.md',
         ])
         .map((entry) => entry.coupled),
       ['front/packages/contracts/lib/**', 'ci-ok and branch protection'],

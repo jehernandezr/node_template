@@ -1,4 +1,4 @@
-"""Runs the database bootstrap of the data stack against the emulator PostgreSQL (ADR 0049).
+"""Runs the database bootstrap of the data stack against the emulator PostgreSQL.
 
 The bootstrap Lambda cannot run there: it reads the RDS master secret and verifies the RDS CA. This runner calls the
 same bootstrap() of backend/infra/terraform/modules/rds-postgres/lambda/db_bootstrap/handler.py with the input the

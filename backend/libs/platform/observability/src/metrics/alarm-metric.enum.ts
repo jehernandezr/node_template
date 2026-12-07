@@ -1,4 +1,4 @@
-/** Counters that CloudWatch alarms watch, written as embedded metric format lines (ADR 0046). */
+/** Counters that CloudWatch alarms watch, written as embedded metric format lines. */
 export enum AlarmMetric {
   /** A saga stopped in `RequiresIntervention` or `CompensationFailed` and waits for a person. */
   SagasAwaitingIntervention = 'SagasAwaitingIntervention',

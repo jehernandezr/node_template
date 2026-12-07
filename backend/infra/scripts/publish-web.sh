@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Uploads the built web app to the web bucket of the environment and invalidates CloudFront (ADR 0045).
+# Uploads the built web app to the web bucket of the environment and invalidates CloudFront.
 # Usage: publish-web.sh <environment>
 # Variables: NAME_PREFIX and AWS_REGION (required); WEB_BUILD_DIR, the build folder (front/apps/web/build/web by
 # default, from build-web.sh). A file whose name carries a content hash goes up immutable, every other file

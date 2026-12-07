@@ -15,7 +15,7 @@ async function main(args: readonly string[]): Promise<number> {
   }
   const folder = join(process.cwd(), projectRoot, ENTRYPOINTS);
   if (!existsSync(folder)) {
-    console.error(`${projectRoot} has no ${ENTRYPOINTS} folder (ADR 0051)`);
+    console.error(`${projectRoot} has no ${ENTRYPOINTS} folder`);
     return 2;
   }
   const entryPoints = readdirSync(folder)

@@ -200,7 +200,7 @@ run "reads_the_service_base_outputs_from_remote_state" {
 
   assert {
     condition     = output.alarm_names == sort(["nt-dev-identity-api-5xx-rate", "nt-dev-identity-api-no-healthy-targets", "nt-dev-identity-api-p99-latency", "nt-dev-identity-sagas-awaiting-intervention"])
-    error_message = "A service without functions lists only its alarm catalog (ADR 0046)."
+    error_message = "A service without functions lists only its alarm catalog."
   }
 
   assert {
@@ -342,7 +342,7 @@ run "lambda_api_with_consumer" {
       "nt-dev-identity-commands-errors",
       "nt-dev-identity-commands-async-dlq-not-empty",
     ])
-    error_message = "The service lists its alarm catalog (ADR 0046) and the alarms of each function."
+    error_message = "The service lists its alarm catalog and the alarms of each function."
   }
 
   assert {
@@ -410,7 +410,7 @@ run "a_queue_in_consumers_has_its_event_source_mapping_and_leaves_the_workers" {
 
   assert {
     condition     = module.consumer["commands"].event_source_queue_arn == "arn:aws:sqs:us-east-1:123456789012:nt-dev-identity-commands" && module.consumer["commands"].handler == "lambda.consumer"
-    error_message = "A queue in consumers reaches lambda.consumer through its event source mapping (ADR 0039)."
+    error_message = "A queue in consumers reaches lambda.consumer through its event source mapping."
   }
 
   assert {

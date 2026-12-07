@@ -128,7 +128,7 @@ export class ImpactMapBuilder {
           `- ${entry.coupled} (${entry.reason}), from ${list(entry.files)}`,
       ),
       '',
-      'Add what only reading shows: DI tokens and providers, payload shapes and consumers, outbox and saga steps, migrations and RLS, defaults, Problem Details, key TTLs, timeouts and retries, generator templates, docs and ADRs.',
+      'Add what only reading shows: DI tokens and providers, payload shapes and consumers, outbox and saga steps, migrations and RLS, defaults, Problem Details, key TTLs, timeouts and retries, generator templates and docs.',
       '',
     ].join('\n');
   }

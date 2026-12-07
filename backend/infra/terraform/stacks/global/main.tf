@@ -1,4 +1,4 @@
-# Resources unique to the account (ADR 0042): applied once per account, before any regional stack.
+# Resources unique to the account: applied once per account, before any regional stack.
 
 data "aws_partition" "current" {}
 

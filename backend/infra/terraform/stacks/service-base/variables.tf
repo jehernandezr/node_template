@@ -38,7 +38,7 @@ variable "realtime" {
 }
 
 variable "workers" {
-  description = "Fargate workers (worker.ts). Each runs the outbox relay, the jobs and saga recovery (ADR 0039). With queue it consumes only that queue and receives its QUEUE_URL; without queue it consumes nothing, for a service whose contract has no queues."
+  description = "Fargate workers (worker.ts). Each runs the outbox relay, the jobs and saga recovery. With queue it consumes only that queue and receives its QUEUE_URL; without queue it consumes nothing, for a service whose contract has no queues."
   type = map(object({
     queue        = optional(string)
     files_access = optional(bool, false)
@@ -58,7 +58,7 @@ variable "consumers" {
 }
 
 variable "one_off_task" {
-  description = "Size of the one-off Fargate tasks the pipeline registers with the new image: migrate from migrate_task, seed from one_off_task and, for identity, signing-keys from signing_keys_task (ADR 0043)."
+  description = "Size of the one-off Fargate tasks the pipeline registers with the new image: migrate from migrate_task, seed from one_off_task and, for identity, signing-keys from signing_keys_task."
   type = object({
     cpu    = optional(number, 512)
     memory = optional(number, 1024)
@@ -75,7 +75,7 @@ variable "database_access" {
 }
 
 variable "database_pool_max" {
-  description = "Connections of each pool (DB_POOL_MAX). Transactions pin their RDS Proxy connection, so size it for pinned connections (ADR 0041)."
+  description = "Connections of each pool (DB_POOL_MAX). Transactions pin their RDS Proxy connection, so size it for pinned connections."
   type        = number
   default     = 10
 }
@@ -104,7 +104,7 @@ variable "environment_variables" {
 
   validation {
     condition     = !contains(keys(var.environment_variables), "TENANT_MOVE_TARGETS")
-    error_message = "TENANT_MOVE_TARGETS stays unset in a deployed environment: each shard's group follows the naming convention (ADR 0042)."
+    error_message = "TENANT_MOVE_TARGETS stays unset in a deployed environment: each shard's group follows the naming convention."
   }
 
   validation {
@@ -114,12 +114,12 @@ variable "environment_variables" {
 
   validation {
     condition     = !contains(keys(var.environment_variables), "TRUST_PROXY_HOPS")
-    error_message = "TRUST_PROXY_HOPS is gone: the services take the client IP from CloudFront-Viewer-Address and never trust X-Forwarded-For (ADR 0045)."
+    error_message = "TRUST_PROXY_HOPS is gone: the services take the client IP from CloudFront-Viewer-Address and never trust X-Forwarded-For."
   }
 }
 
 variable "generated_secrets" {
-  description = "Variables whose value this stack generates: a random 64-character value in a Secrets Manager secret of the service, written once through a write-only attribute so it never reaches the state (ADR 0041). Every component receives them, Fargate through valueFrom and Lambda through SECRETS_MAP."
+  description = "Variables whose value this stack generates: a random 64-character value in a Secrets Manager secret of the service, written once through a write-only attribute so it never reaches the state. Every component receives them, Fargate through valueFrom and Lambda through SECRETS_MAP."
   type        = set(string)
   default     = []
 

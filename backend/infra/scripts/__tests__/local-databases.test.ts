@@ -118,7 +118,7 @@ describe('local databases', () => {
         assert.equal(
           values.shardCountOf(service),
           init.shardCountOf(service),
-          `${service} must have as many shards as every other service (ADR 0032)`,
+          `${service} must have as many shards as every other service`,
         );
       }
     });

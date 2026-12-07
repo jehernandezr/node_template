@@ -218,7 +218,7 @@ variable "listener_rule_http_headers" {
 }
 
 variable "lattice" {
-  description = "VPC Lattice target group the service registers its tasks in (ADR 0040), the ECS infrastructure role that registers them and the container port Lattice reaches, which the app reads as LATTICE_PORT and which must differ from container_port. Null registers none."
+  description = "VPC Lattice target group the service registers its tasks in, the ECS infrastructure role that registers them and the container port Lattice reaches, which the app reads as LATTICE_PORT and which must differ from container_port. Null registers none."
   type = object({
     target_group_arn        = string
     infrastructure_role_arn = string
@@ -315,7 +315,7 @@ variable "tags" {
 }
 
 variable "wait_for_steady_state" {
-  description = "Whether the apply waits until the ECS service is stable, so a deploy fails while its tasks do not start or turn healthy (ADR 0043)."
+  description = "Whether the apply waits until the ECS service is stable, so a deploy fails while its tasks do not start or turn healthy."
   type        = bool
   default     = true
 }

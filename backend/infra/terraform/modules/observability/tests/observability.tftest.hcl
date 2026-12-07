@@ -32,7 +32,7 @@ run "keeps_the_root_password_out_of_the_state" {
 
   assert {
     condition     = aws_secretsmanager_secret_version.root.secret_string == null && aws_secretsmanager_secret_version.root.secret_string_wo == null
-    error_message = "The root password and the OTLP header reach Secrets Manager through a write-only attribute, never through the state (ADR 0041)."
+    error_message = "The root password and the OTLP header reach Secrets Manager through a write-only attribute, never through the state."
   }
 
   assert {
@@ -54,7 +54,7 @@ run "is_reached_only_from_the_vpc_and_through_ecs_exec" {
 
   assert {
     condition     = aws_lb.internal[0].internal && length(aws_lb_listener_rule.shared) == 0
-    error_message = "OpenObserve sits behind its own internal ALB, with no rule on a public listener (ADR 0046)."
+    error_message = "OpenObserve sits behind its own internal ALB, with no rule on a public listener."
   }
 
   assert {

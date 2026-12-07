@@ -32,7 +32,7 @@ Pure TypeScript: it only imports `@platform/kernel`. No NestJS, TypeORM, zod, AW
 
 ## Domain events
 
-- A domain without events is allowed ([ADR 0037](../../../docs/adr/0037-composition-shared-platform-pieces-and-domain-events.md)). The rule is that a fact leaves the service through `MessageBus` from the use case, in the same transaction as the change. <!-- id: backend-domain.15 -->
+- A domain without events is allowed. The rule is that a fact leaves the service through `MessageBus` from the use case, in the same transaction as the change. <!-- id: backend-domain.15 -->
 - What leaves the service is a versioned integration event with a zod schema in `@contracts/<service>` (`events/`), translated in an application mapper (`TaskEvents.created(...)`). <!-- id: backend-domain.16 -->
 - An aggregate raises a domain event with `addDomainEvent` only when its own state decides which fact happened and the use case would otherwise repeat that decision. The use case then takes it with `pullDomainEvents()` after saving and publishes it in the same transaction (see `backend-messaging-idempotency`). <!-- id: backend-domain.17 -->
 - A domain event is a fact in past tense, typed by one enum per aggregate, with a `payload` of primitives, minimal and without sensitive data. <!-- id: backend-domain.18 -->

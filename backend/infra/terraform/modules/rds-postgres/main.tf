@@ -222,7 +222,7 @@ resource "aws_db_parameter_group" "this" {
   family      = local.parameter_group_family
   description = "PostgreSQL parameters of ${var.name_prefix}"
 
-  # Needed to move shards without downtime using logical replication (ADR 0010). Requires a reboot.
+  # Needed to move shards without downtime using logical replication. Requires a reboot.
   parameter {
     name         = "rds.logical_replication"
     value        = "1"
@@ -335,7 +335,7 @@ resource "aws_db_instance" "this" {
   parameter_group_name   = aws_db_parameter_group.this.name
   publicly_accessible    = false
 
-  # Readers log in to the replicas with IAM tokens (ADR 0041).
+  # Readers log in to the replicas with IAM tokens.
   iam_database_authentication_enabled = true
 
   multi_az                   = var.multi_az
@@ -588,7 +588,7 @@ resource "aws_secretsmanager_secret_rotation" "service" {
 
 # ---------------------------------------------------------------------------
 # RDS Proxy. Clients authenticate with IAM tokens (iam_auth REQUIRED); the proxy logs in to the database with
-# the password user secrets, not the master one, and follows their rotation by itself (ADR 0041).
+# the password user secrets, not the master one, and follows their rotation by itself.
 # ---------------------------------------------------------------------------
 
 resource "aws_iam_role" "proxy" {
@@ -746,7 +746,7 @@ resource "aws_cloudwatch_metric_alarm" "freeable_memory" {
   tags = var.tags
 }
 
-# Transactions pin their proxy connection (set_config and the fence advisory locks). That is accepted (ADR 0041):
+# Transactions pin their proxy connection (set_config and the fence advisory locks). That is accepted:
 # this alarm flags when pinned connections approach what the instance takes.
 resource "aws_cloudwatch_metric_alarm" "proxy_pinned_connections" {
   alarm_name          = "${var.name_prefix}-rds-proxy-pinned-connections-high"

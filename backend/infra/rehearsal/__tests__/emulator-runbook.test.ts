@@ -11,11 +11,7 @@ import {
 
 const ROOT = resolve(fileURLToPath(new URL('../../../..', import.meta.url)));
 const TERRAFORM_VERSION = 'backend/infra/terraform/.terraform-version';
-const runbook = readFileSync(join(ROOT, 'docs/runbooks/emulator.md'), 'utf8');
-const adr = readFileSync(
-  join(ROOT, 'docs/adr/0049-aws-emulator-stack-and-simulated-deploy.md'),
-  'utf8',
-);
+const runbook = readFileSync(join(ROOT, 'docs/ARCHITECTURE.md'), 'utf8');
 const fullProfile = readFileSync(
   join(ROOT, 'backend/infra/emulator/emulator.full.compose.yml'),
   'utf8',
@@ -108,7 +104,7 @@ describe('emulator runbook', () => {
     );
   });
 
-  it('records, in the runbook and in ADR 0049, the one worker container of a service without a Lambda consumer', () => {
+  it('records in ARCHITECTURE the one worker container of a service without a Lambda consumer', () => {
     const workers = SimulatedDeploy.workerProcesses('identity', {
       fargate_environment: { value: {} },
       components: {
@@ -125,11 +121,6 @@ describe('emulator runbook', () => {
       step(4),
       /every other service runs one worker container that polls all its queues/,
     );
-    assert.match(
-      adr,
-      /Every other service runs one worker container without `QUEUE_URL`/,
-    );
-    assert.match(adr, /So the deploy does not prove, for those services/);
   });
 
   it('sizes the service containers of the simulated deploy on the memory limits of the full profile and the EC2', () => {
@@ -153,16 +144,6 @@ describe('emulator runbook', () => {
     assert.match(ec2, /2 GB of memory and 4 GB of swap/);
     assert.ok(dataPlane + serviceContainers * runtime <= host);
     assert.ok(dataPlane + split * runtime > host);
-    assert.ok(
-      adr.includes(
-        `Running each component alone would add ${alone} containers of the 320 MiB runtime limit`,
-      ),
-    );
-    assert.ok(
-      adr.includes(
-        `Its data plane containers add up to ${dataPlane} MiB and its ${serviceContainers} service containers (${services.length} APIs, ${workerContainers} workers and the Lattice probe) to ${serviceContainers * runtime} MiB, ${dataPlane + serviceContainers * runtime} MiB in all; ${alone} more bring it to ${dataPlane + split * runtime} MiB, ${dataPlane + split * runtime - host} MiB past memory and swap together.`,
-      ),
-    );
     assert.ok(
       fullProfile.includes(
         `# Its memory limits, with the ${serviceContainers} service containers of the simulated deploy (${services.length} APIs,\n# ${workerContainers} workers and the Lattice probe) at 320 MB each, add up to ${dataPlane + serviceContainers * runtime} MB,`,

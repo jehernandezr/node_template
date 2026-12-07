@@ -4,21 +4,16 @@ The owner's decisions for this repository, newest first, and the pending work in
 
 ## Pending work, in order
 
-1. Docs and agents. Leave very little documentation:
-   - the architecture document, for backend and frontend;
-   - the skills, which say how the owner likes things done;
-   - one agent that describes how to work: plan, implement, verify, review and push often.
-
-   Delete every other old document (ADRs, plans, audits, design notes) and every other `.claude` agent and workflow, because they cost context and tokens. Before deleting, check what CI and the guards read: the generated `configuration.md`, `rule-checks.md`, the access matrix and the ADR links in skills.
-
-2. One folder for the emulator and the local stacks (`infra/local`, `infra/emulator`, `infra/rehearsal`, `backend/docker-compose.yml`), without duplicated configuration.
-3. `null` over `undefined` (rule below).
-4. Terraform:
+1. One folder for the emulator and the local stacks (`infra/local`, `infra/emulator`, `infra/rehearsal`, `backend/docker-compose.yml`), without duplicated configuration.
+2. `null` over `undefined` (rule below).
+3. Terraform:
    - each service declares its one-off tasks (its `entrypoints/`) and its secrets as data;
    - `service-base` stops naming identity;
    - a deploy step runs billing's seed;
    - `variables_common.tf` is no longer copied into 8 stacks.
-5. PaaS: a section in ARCHITECTURE.
+4. PaaS: a section in ARCHITECTURE.
+
+Open topic to talk about with the owner: the generated tables that CI checks (`docs/runbooks/configuration.md`, `docs/identity/access-matrix.md`, `docs/quality/rule-checks.md`) stay until then.
 
 Optional, only if the owner asks: Lambda or gRPC transports; repeating an uncertain step before compensating it.
 
@@ -29,11 +24,19 @@ Optional, only if the owner asks: Lambda or gRPC transports; repeating an uncert
 - English in the repository (code, docs, skills, commits, PRs); Spanish when talking to the owner.
 - No AI attribution in commits or PRs.
 - Do not start subagents, except at most a cheap model for mechanical work.
+- pstack stays the way of working: almost everything is solved with it.
+- `docs/ARCHITECTURE.md` and `docs/decisions.md` change with every change to the code. Each PR keeps them up to date, organized and readable for a human first.
 - Every rule and every closed finding needs a mechanical check where one is possible. The review-only ceiling in `docs/quality/rule-checks.md` only falls.
 - Each change is its own PR. It is merged only with CI green, after the local checks: typecheck, lint, unit tests, `test-int` of the affected projects and `platform-flow:e2e`.
 - Speak to the owner with a single numbered list of pending work. Never use internal labels.
 
 ## Decisions
+
+### Documentation and agents (2026-12-06)
+
+- The documentation is `docs/ARCHITECTURE.md` (backend, front and "Operating the platform"), `docs/decisions.md`, the skills and two agents (`backend`, `frontend`). ADRs, plans, audits, design notes, runbooks and the old squad agents and workflow are gone.
+- Both agents follow the owner's way of working with pstack; each puts the emphasis on its side.
+- Every PR keeps `docs/ARCHITECTURE.md` and `docs/decisions.md` current, organized and readable for a person first.
 
 ### Sagas (2026-12-06)
 

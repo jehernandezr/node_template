@@ -8,7 +8,7 @@ import 'user_session.dart';
 /// The runtime builds a new instance with its `servicesFactory` every time the
 /// identity changes, so nothing cached from one user can reach the next one.
 ///
-/// There is no event bus here on purpose (ADR 0018): a lifecycle emits with
+/// There is no event bus here on purpose: a lifecycle emits with
 /// `ShellContext.emit` and a screen with `MicrofrontendScope.emit`, which drop
 /// events once the identity rotates.
 final class ShellServices {

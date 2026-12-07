@@ -4,8 +4,7 @@ import { commentsPlugin } from './backend/eslint.comments.mjs';
 /**
  * Comment rules of the backend applied to the tooling of the repository: the skill scripts and hooks under `.claude`,
  * the front tools and the infrastructure scripts. Tooling scripts are read more than they are called, so their private
- * methods carry a JSDoc too. The workflow scripts under `.claude/workflows` are run by the agent harness and are not
- * part of the repository tooling. The only TypeScript here is the pipeline and rehearsal scripts under `backend/infra`,
+ * methods carry a JSDoc too. The only TypeScript here is the pipeline and rehearsal scripts under `backend/infra`,
  * which Node runs by stripping the types, and they document their public methods.
  */
 export default [

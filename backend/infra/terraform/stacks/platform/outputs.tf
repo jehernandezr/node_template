@@ -100,7 +100,7 @@ output "smoke_email_domain" {
 }
 
 output "internal_service_urls" {
-  description = "Base URL of the internal API of each service, https on its VPC Lattice name (ADR 0040). service-base builds INTERNAL_API_BASE_URLS from the entries of its callees. Empty without compute."
+  description = "Base URL of the internal API of each service, https on its VPC Lattice name. service-base builds INTERNAL_API_BASE_URLS from the entries of its callees. Empty without compute."
   value       = { for service, lattice in aws_vpclattice_service.internal : service => "https://${lattice.dns_entry[0].domain_name}" }
 }
 

@@ -1,6 +1,6 @@
 # shell_core
 
-Contracts and composition shared by the web and mobile Flutter shells. It knows no microfrontend: each manifest brings its own id, menu, events and links. The contract is ADR 0018.
+Contracts and composition shared by the web and mobile Flutter shells. It knows no microfrontend: each manifest brings its own id, menu, events and links.
 
 - `MicrofrontendManifest`: eager description of a microfrontend: `id` (`MicrofrontendId('tasks')`, also its first URL segment), platforms, access rule, flag, `modes` it can serve (`ShellMode.demo`, `ShellMode.live`), menu, screens, lifecycle and `deepLinks`. Only screens are deferred.
 - `MenuEntry`: `MenuLabel` (one text per supported language), path, order, icon and an optional `MenuBadge<E>`, the count of the latest event `E`.

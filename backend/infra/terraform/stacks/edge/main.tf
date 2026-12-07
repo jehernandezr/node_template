@@ -1,11 +1,11 @@
 # Public entry: CloudFront with WAF for the Flutter web app, the HTTP API and the real-time ALB (platform stack),
-# the access logs of both distributions and the DNS records (ADR 0045).
+# the access logs of both distributions and the DNS records.
 
 locals {
   http_api     = local.platform.http_api
   realtime_alb = local.platform.realtime_alb
 
-  # ADR 0045: app.<env>.<domain> and api.<env>.<domain>, with prod on the apex. The certificate and the zone come from
+  # app.<env>.<domain> and api.<env>.<domain>, with prod on the apex. The certificate and the zone come from
   # the global stack; the variables only override them.
   zone_name                  = var.environment == "prod" ? var.domain : "${var.environment}.${var.domain}"
   global                     = data.terraform_remote_state.global.outputs
@@ -30,7 +30,7 @@ resource "terraform_data" "edge_check" {
   lifecycle {
     precondition {
       condition     = local.cloudfront_enabled || !local.cloudfront_required
-      error_message = "Outside local the edge stack creates CloudFront, its WAF and the DNS records: apply the global stack first, so its certificate and hosted zone are in its state (ADR 0045)."
+      error_message = "Outside local the edge stack creates CloudFront, its WAF and the DNS records: apply the global stack first, so its certificate and hosted zone are in its state."
     }
   }
 }

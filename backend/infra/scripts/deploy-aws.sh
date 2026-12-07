@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Terraform per stack against AWS. The pipeline and people use it, with the same rules (ADR 0043).
+# Terraform per stack against AWS. The pipeline and people use it, with the same rules.
 #   ENV=dev deploy-aws.sh stacks                          # the shared stacks of the environment, in order
 #   ENV=dev deploy-aws.sh plan    <stack>                 # global, network, platform, data, messaging or edge
 #   ENV=dev deploy-aws.sh apply   <stack>                 # applies the saved plan of that stack and nothing else

@@ -1,4 +1,4 @@
-# Internal routing (ADR 0040): the API joins the VPC Lattice service of the platform stack with a rule for
+# Internal routing: the API joins the VPC Lattice service of the platform stack with a rule for
 # /internal/calls/* that forwards to its target group, IP for a Fargate API and LAMBDA for a Lambda API. The auth
 # policy admits only the task and function roles of the services whose callees in topology.json name this one, by the
 # role name pattern <prefix>-<caller>-*, so a callee can be applied before its callers exist.

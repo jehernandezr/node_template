@@ -7,7 +7,7 @@ import {
 
 /**
  * Opens the runner of a read outside a transaction on a replica, or on the primary when the replica refuses the
- * connection. Each fallback is counted and logged, so a replica outage costs capacity, not availability (ADR 0024).
+ * connection. Each fallback is counted and logged, so a replica outage costs capacity, not availability.
  * A replica pool that is saturated is not an outage: its checkout timeout is thrown, so the load of a busy replica never
  * moves onto the primary.
  */

@@ -154,7 +154,7 @@ run "the_web_bucket_keeps_old_release_files_until_the_lifecycle_removes_them" {
       ]).expiration[0].days == 30 && one([
       for rule in module.cloudfront_waf[0].web_bucket_lifecycle_rules : rule if rule.id == "expire-stale-release-files"
     ]).filter[0].tag[0] == { key = "web-release", value = "stale" }
-    error_message = "The objects publish-web.sh tags web-release=stale expire 30 days later (ADR 0045)."
+    error_message = "The objects publish-web.sh tags web-release=stale expire 30 days later."
   }
 
   assert {
@@ -187,7 +187,7 @@ run "reads_the_certificate_the_zone_and_the_aliases_from_the_global_stack" {
 
   assert {
     condition     = length(module.cloudfront_waf) == 1 && output.api_base_url == "https://api.dev.example.test" && toset([for record in aws_route53_record.web : record.name]) == toset(["app.dev.example.test"]) && alltrue([for record in concat(values(aws_route53_record.web), values(aws_route53_record.api)) : record.zone_id == "ZGLOBAL"])
-    error_message = "With no value set, the edge stack takes the certificate and the zone of the global stack and the aliases app.<zone> and api.<zone> (ADR 0045)."
+    error_message = "With no value set, the edge stack takes the certificate and the zone of the global stack and the aliases app.<zone> and api.<zone>."
   }
 }
 

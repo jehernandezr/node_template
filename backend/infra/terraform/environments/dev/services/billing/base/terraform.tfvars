@@ -13,7 +13,7 @@ workers = {
 
 # Non-secret values. Trial and grace days, the trial plan and the plan catalog are a business decision: the
 # service does not start without the first three, and these are the template defaults.
-# The INTERNAL_API_* variables come from service-base: calls signed with SigV4 through VPC Lattice (ADR 0040).
+# The INTERNAL_API_* variables come from service-base: calls signed with SigV4 through VPC Lattice.
 environment_variables = {
   BILLING_TRIAL_DAYS           = "14"
   BILLING_GRACE_DAYS           = "7"

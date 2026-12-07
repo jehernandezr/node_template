@@ -57,12 +57,12 @@ run "plans_with_the_environment_values" {
 
   assert {
     condition     = length(module.cloudfront_waf) == 1 && length(aws_route53_record.web) == 2 && length(aws_route53_record.api) == 2 && output.api_base_url == "https://${var.environment == "prod" ? "api.${var.domain}" : "api.${var.environment}.${var.domain}"}"
-    error_message = "The environment values plan the distributions, their WAF and the A and AAAA records of app and api, with the certificate and the zone of the global stack and no hand-set value (ADR 0045)."
+    error_message = "The environment values plan the distributions, their WAF and the A and AAAA records of app and api, with the certificate and the zone of the global stack and no hand-set value."
   }
 
   assert {
     condition     = length(aws_s3_bucket.logs) == length(module.cloudfront_waf) && (length(module.cloudfront_waf) == 0 || output.api_realtime_paths == tolist(["/v1/notifications/stream", "/socket.io/*"]))
-    error_message = "With CloudFront, both distributions log to the edge log bucket and real time goes through the API distribution (ADR 0045)."
+    error_message = "With CloudFront, both distributions log to the edge log bucket and real time goes through the API distribution."
   }
 
   assert {
@@ -72,7 +72,7 @@ run "plans_with_the_environment_values" {
 
   assert {
     condition     = length(module.cloudfront_waf) == 0 || contains([for rule in module.cloudfront_waf[0].web_bucket_lifecycle_rules : rule.id], "expire-stale-release-files")
-    error_message = "With CloudFront, the web bucket expires the files publish-web.sh tags stale (ADR 0045)."
+    error_message = "With CloudFront, the web bucket expires the files publish-web.sh tags stale."
   }
 
   assert {

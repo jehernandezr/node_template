@@ -7,12 +7,12 @@ name_prefix = "node-template-dev"
 # delegation from the apex zone in the prod account.
 domain = "example.com"
 
-# Regions of the environment by code (ADR 0042): one in F12. Each region's API answers at api_base_url and its
-# identity issues tokens with that issuer; prod drops the environment from the host (ADR 0045).
+# Regions of the environment by code: one in F12. Each region's API answers at api_base_url and its
+# identity issues tokens with that issuer; prod drops the environment from the host.
 main_region = "us"
 regions = {
   us = { aws_region = "us-east-1", api_base_url = "https://api.dev.example.com", issuer = "https://api.dev.example.com" }
 }
 
-# Origins of the web app (ADR 0045). Every service accepts browser requests only from these, as WEB_ORIGINS.
+# Origins of the web app. Every service accepts browser requests only from these, as WEB_ORIGINS.
 web_origins = ["https://app.dev.example.com"]

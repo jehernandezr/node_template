@@ -22,7 +22,7 @@ The method comes from pstack and the rules from the `backend-*` and `front-*` sk
 3. Verifiable units (`principle-sequence-verifiable-units`): each one compiles, has green tests and its own commit. A bug starts with `tdd`.
 4. `principle-prove-it-works` with the commands under "Verification".
 5. Review: `interrogate` over `main...HEAD`, then `no-comments` and `blast-radius`. In the backend, `blast-radius` is always run: the review maps what the diff affects explicitly (importers, callers, subclasses, port implementations) and implicitly (DI tokens, event names and payloads, migrations, environment variables, contracts, routes, error codes, key formats), as in [cycle 3, package C](../../../docs/plan/cycle-3-test-speed-and-guards.md#package-c-impact-review). The rules are the "Review rules" of `backend-code` or `front-code` plus those of the topic skill.
-6. Docs, ADRs, commits and PRs go through `unslop`.
+6. Docs, commits and PRs go through `unslop`.
 
 ## Verification
 
@@ -44,8 +44,7 @@ When they disagree, the repository wins:
 
 - Business logic in framework-free domain classes, not in loose functions. <!-- id: pstack-in-node-template.5 -->
 - No inline comments; a complete, concise JSDoc on every public method (`///` in Dart). Reject Comment Sicko removing that JSDoc. <!-- id: pstack-in-node-template.6 -->
-- English only in docs, ADRs, PRs, commits and JSDoc, without em dashes; from `technical-writing`, only the structure. <!-- id: pstack-in-node-template.7 -->
+- English only in docs, PRs, commits and JSDoc, without em dashes; from `technical-writing`, only the structure. <!-- id: pstack-in-node-template.7 -->
 - Conventional Commits in English, no AI attribution, never `--no-verify`; PRs follow `.github/pull_request_template.md`. <!-- id: pstack-in-node-template.8 -->
 - Port fakes as classes, without `jest.fn`. <!-- id: pstack-in-node-template.9 -->
 - Enums instead of literals and ports as abstract classes, even if `typescript-best-practices` says otherwise. <!-- id: pstack-in-node-template.10 -->
-- Inside a `.claude/workflows/phase-cycle.js` cycle, its rules win over `autonomous-run`, `autopilot-*` and `shipping`. <!-- id: pstack-in-node-template.11 -->

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds the artifacts of one service once per commit and publishes them to the dev account (ADR 0043): the ARM64
+# Builds the artifacts of one service once per commit and publishes them to the dev account: the ARM64
 # image, pushed to <ECR_PREFIX>/<service> with the immutable tag sha-<commit>, and the Lambda package, uploaded to
 # lambda/<service>/<commit>.zip with its SHA-256 as the sha256 metadata. Both come from service.Dockerfile, the
 # package from its lambda stage. An image or package already published for the commit is kept; a package whose

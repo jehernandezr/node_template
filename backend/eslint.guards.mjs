@@ -167,7 +167,7 @@ class NoNewCollaboratorRule {
   }
 }
 
-/** Rejects `@Global()` outside `libs/platform` (ADR 0037): a business module imports the modules it uses. */
+/** Rejects `@Global()` outside `libs/platform`: a business module imports the modules it uses. */
 class NoGlobalModuleRule {
   static PLATFORM = /\/libs\/platform\//;
 
@@ -215,7 +215,7 @@ class NoGlobalModuleRule {
 }
 
 /**
- * Rejects a test harness that starts its own PostgreSQL or Valkey container (ADR 0047): suites share the servers the
+ * Rejects a test harness that starts its own PostgreSQL or Valkey container: suites share the servers the
  * Jest global setup starts and create their own databases on them. Only the hosts of a test that needs servers that do
  * not see each other start one.
  */
@@ -303,7 +303,7 @@ class NoModuleInIndexRule {
 
 /**
  * Rejects a read of `NODE_ENV` outside the config library: `NODE_ENV` is `production` in every deployed environment,
- * so a safeguard or a check that depends on the environment reads `DEPLOY_ENVIRONMENT` (ADR 0046). Setting it, as a
+ * so a safeguard or a check that depends on the environment reads `DEPLOY_ENVIRONMENT`. Setting it, as a
  * key of an environment object, is not a read.
  */
 class NoNodeEnvReadRule {
@@ -364,7 +364,7 @@ class NoNodeEnvReadRule {
 }
 
 /**
- * Rejects `setInterval` in the libraries outside `TimerScheduler`: periodic work is a `ScheduledJob` (ADR 0026), and a
+ * Rejects `setInterval` in the libraries outside `TimerScheduler`: periodic work is a `ScheduledJob`, and a
  * timer that lives with one connection or one call is armed through `TimerScheduler`. It covers the global, its
  * `globalThis` and `global` forms and the `timers` module.
  */
@@ -551,7 +551,7 @@ class NoLocalDurationRule {
 }
 
 /**
- * Rejects shard scopes outside the platform libraries (ADR 0052): the entry sets the tenant once and the repository
+ * Rejects shard scopes outside the platform libraries: the entry sets the tenant once and the repository
  * bases route by themselves, so a use case never opens a shard. Tests are not checked.
  */
 class NoShardScopeRule {

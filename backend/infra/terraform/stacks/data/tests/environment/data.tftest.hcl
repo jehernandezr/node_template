@@ -52,7 +52,7 @@ run "plans_with_the_environment_values" {
 
   assert {
     condition     = module.rds.backup_retention_period == { dev = 7, staging = 14, prod = 35 }[var.environment]
-    error_message = "The instance keeps automated backups 7 days in dev, 14 in staging and 35 in prod (ADR 0043)."
+    error_message = "The instance keeps automated backups 7 days in dev, 14 in staging and 35 in prod."
   }
 
   assert {
@@ -67,7 +67,7 @@ run "plans_with_the_environment_values" {
 
   assert {
     condition     = length(module.rds.role_permissions_boundaries) == 2 && alltrue([for boundary in values(module.rds.role_permissions_boundaries) : boundary == local.pipeline_boundary_arn && endswith(boundary, "-github-boundary")])
-    error_message = "The bootstrap and proxy roles of the database carry the pipeline boundary as an argument of the role (ADR 0043)."
+    error_message = "The bootstrap and proxy roles of the database carry the pipeline boundary as an argument of the role."
   }
 
   assert {

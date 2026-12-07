@@ -96,14 +96,14 @@ class BackendStructureCheck {
   ];
   /** A file of a service: `backend/apps/<service>/src/<rest>`. */
   static APP_SOURCE = /^backend\/apps\/([\w-]+)\/src\/(.+)$/;
-  /** What a service's `src/` holds besides its four root files (ADR 0051). */
+  /** What a service's `src/` holds besides its four root files. */
   static APP_FOLDERS = new Set([
     'entrypoints',
     'shared',
     'modules',
     '__tests__',
   ]);
-  /** What a module holds besides its module file, its config sections and its index (ADR 0051). */
+  /** What a module holds besides its module file, its config sections and its index. */
   static MODULE_FOLDERS = new Set([
     'domain',
     'ports',
@@ -113,15 +113,15 @@ class BackendStructureCheck {
     '__tests__',
   ]);
   static MODULE_ROOT_FILE = /^(index|[\w-]+\.module|[\w-]+\.config)\.ts$/;
-  /** A handler file sits directly in handlers/ and its suffix says its kind (ADR 0051). */
+  /** A handler file sits directly in handlers/ and its suffix says its kind. */
   static HANDLER_FILE =
     /^[\w-]+\.(controller|internal|consumer|listener|job|task)\.ts$/;
   static APPLICATION_FOLDERS = new Set(['sagas', '__tests__']);
-  /** The only sub-folders of adapters/: everything else sits flat, named by technology and role (ADR 0051). */
+  /** The only sub-folders of adapters/: everything else sits flat, named by technology and role. */
   static ADAPTER_FOLDERS = new Set(['entities', 'migrations', '__tests__']);
-  /** The two layers of a module's core: they may import each other, and nothing outside them (ADR 0051). */
+  /** The two layers of a module's core: they may import each other, and nothing outside them. */
   static CORE_FILE = /\/modules\/[\w-]+\/(domain|ports)\//;
-  /** Inside domain/, only a domain service or policy receives ports (ADR 0051). */
+  /** Inside domain/, only a domain service or policy receives ports. */
   static PORT_USER_FILE = /\.(service|policy)\.ts$/;
   static PORT_IMPORT = /from\s+['"](\.\.\/)+ports\//;
   /** Every exported class of a source, abstract or not. */
@@ -247,7 +247,7 @@ class BackendStructureCheck {
   }
 
   /**
-   * The folders of a service and of its modules (ADR 0051): four root files and `entrypoints/`, `shared/` and
+   * The folders of a service and of its modules: four root files and `entrypoints/`, `shared/` and
    * `modules/` in `src/`; `domain/`, `application/`, `adapters/` and `handlers/` in a module, with fixed sub-folders
    * for `application/` and handler files directly in `handlers/`, named by kind.
    */
@@ -266,7 +266,7 @@ class BackendStructureCheck {
       if (!allowed.includes(parts[0])) {
         this.add(
           file,
-          `src/ of a service holds only ${allowed.join(', ')} and the entrypoints/, shared/ and modules/ folders (ADR 0051)`,
+          `src/ of a service holds only ${allowed.join(', ')} and the entrypoints/, shared/ and modules/ folders`,
         );
       }
       return;
@@ -274,7 +274,7 @@ class BackendStructureCheck {
     if (!BackendStructureCheck.APP_FOLDERS.has(parts[0])) {
       this.add(
         file,
-        `src/${parts[0]}/ is not a service folder: use entrypoints/, shared/ or modules/<module>/ (ADR 0051)`,
+        `src/${parts[0]}/ is not a service folder: use entrypoints/, shared/ or modules/<module>/`,
       );
       return;
     }
@@ -284,7 +284,7 @@ class BackendStructureCheck {
       if (!BackendStructureCheck.MODULE_ROOT_FILE.test(layer)) {
         this.add(
           file,
-          'a module root holds only its *.module.ts, its *.config.ts sections and index.ts (ADR 0051)',
+          'a module root holds only its *.module.ts, its *.config.ts sections and index.ts',
         );
       }
       return;
@@ -292,7 +292,7 @@ class BackendStructureCheck {
     if (!BackendStructureCheck.MODULE_FOLDERS.has(layer)) {
       this.add(
         file,
-        `${layer}/ is not a module layer: use domain/, ports/, application/, adapters/ or handlers/ (ADR 0051)`,
+        `${layer}/ is not a module layer: use domain/, ports/, application/, adapters/ or handlers/`,
       );
       return;
     }
@@ -303,7 +303,7 @@ class BackendStructureCheck {
     ) {
       this.add(
         file,
-        'a handler sits directly in handlers/ as *.controller.ts, *.internal.ts, *.consumer.ts, *.listener.ts, *.job.ts or *.task.ts (ADR 0051)',
+        'a handler sits directly in handlers/ as *.controller.ts, *.internal.ts, *.consumer.ts, *.listener.ts, *.job.ts or *.task.ts',
       );
     }
     if (
@@ -313,7 +313,7 @@ class BackendStructureCheck {
     ) {
       this.add(
         file,
-        `application/${sub}/ is not an application folder: use cases sit flat in application/, sagas in sagas/<saga>/ (ADR 0051)`,
+        `application/${sub}/ is not an application folder: use cases sit flat in application/, sagas in sagas/<saga>/`,
       );
     }
     if (
@@ -323,7 +323,7 @@ class BackendStructureCheck {
     ) {
       this.add(
         file,
-        `adapters/${sub}/ is not an adapter folder: adapters sit flat, named by technology and role; only entities/ and migrations/ are folders (ADR 0051)`,
+        `adapters/${sub}/ is not an adapter folder: adapters sit flat, named by technology and role; only entities/ and migrations/ are folders`,
       );
     }
   }
@@ -434,7 +434,7 @@ class BackendStructureCheck {
     ) {
       this.add(
         file,
-        'inside domain/, only a *.service.ts or *.policy.ts imports ports/: aggregates and value objects get their data passed in (ADR 0051)',
+        'inside domain/, only a *.service.ts or *.policy.ts imports ports/: aggregates and value objects get their data passed in',
       );
     }
     if (/\/domain\//.test(file) || BackendStructureCheck.CORE_FILE.test(file)) {

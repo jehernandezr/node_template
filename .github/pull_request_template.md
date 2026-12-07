@@ -13,5 +13,5 @@
 ## Checklist
 
 - [ ] Tests cover the change and pass locally.
-- [ ] `docs/ARCHITECTURE.md` or an ADR is updated, if applicable.
+- [ ] `docs/ARCHITECTURE.md` and `docs/decisions.md` are updated, if applicable.
 - [ ] Contracts are regenerated, if applicable.

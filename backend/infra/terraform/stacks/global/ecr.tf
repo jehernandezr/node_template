@@ -1,5 +1,5 @@
 # One repository per service. Tags are immutable: a commit's image is pushed once as sha-<commit> and
-# referenced by digest (ADR 0043).
+# referenced by digest.
 
 resource "aws_ecr_repository" "service" {
   for_each = toset(var.services)

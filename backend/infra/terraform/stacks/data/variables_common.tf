@@ -39,7 +39,7 @@ variable "domain" {
 }
 
 variable "main_region" {
-  description = "Code of the main region of the environment, a key of regions. Defaults to us (ADR 0042)."
+  description = "Code of the main region of the environment, a key of regions. Defaults to us."
   type        = string
   default     = "us"
 }
@@ -118,7 +118,7 @@ locals {
 }
 
 # The boundary of the pipeline roles, which the global stack creates. Every role a stack creates carries it, because
-# the boundary lets the deploy role create a role only with it (ADR 0043). LocalStack has no global stack.
+# the boundary lets the deploy role create a role only with it. LocalStack has no global stack.
 data "aws_caller_identity" "common" {}
 data "aws_partition" "common" {}
 

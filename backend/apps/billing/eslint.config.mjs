@@ -3,7 +3,7 @@ import baseConfig from '../../eslint.config.mjs';
 const awsSdk = {
   group: ['@aws-sdk/*'],
   message:
-    '@aws-sdk/* is only imported inside backend/libs/platform/adapters/aws (ADR 0002).',
+    '@aws-sdk/* is only imported inside backend/libs/platform/adapters/aws.',
 };
 
 /** A module is imported only through its index.js; its internal layers are private. */

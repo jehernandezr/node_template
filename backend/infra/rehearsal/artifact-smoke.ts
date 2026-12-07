@@ -28,7 +28,7 @@ export class Sleeper {
 
 /**
  * The deployable backend services and the entry points each bundle must hold: every app with a `migrate` entry, with
- * one bundle per file of its `src/entrypoints/` (ADR 0051).
+ * one bundle per file of its `src/entrypoints/`.
  */
 export class ServiceArtifacts {
   root: string;
@@ -339,7 +339,7 @@ export class ArtifactSmoke {
 
   /**
    * Starts the image with the environment of the service minus `DEPLOY_ENVIRONMENT`, and requires that it exits
-   * non-zero naming the variable: a built artifact never falls back to `local` and its safeguards (ADR 0044).
+   * non-zero naming the variable: a built artifact never falls back to `local` and its safeguards.
    * @param service App name.
    * @param image Image reference.
    * @param envFile Environment file of the service.
