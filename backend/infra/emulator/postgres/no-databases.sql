@@ -1,0 +1,2 @@
+-- The full profile is where Terraform deploys: the databases, their owners and extensions come from the bootstrap of
+-- the data stack, as in AWS, so this file replaces init.sql there and creates none.

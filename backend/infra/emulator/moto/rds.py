@@ -7,7 +7,8 @@ create fails and nothing could log in. In the emulator the RDS data plane is its
 
 - a primary instance and a proxy answer at the primary of the emulator and a read replica at its replica, on 5432;
 - the master user of a primary becomes a role of that PostgreSQL with the privileges RDS gives it (log in, create
-  databases and roles, administer rds_iam and rds_replication), with a generated password;
+  databases and roles, administer rds_iam and rds_replication, create in the postgres database), with a generated
+  password;
 - a managed master secret holds that user and password in the Secrets Manager of LocalStack, in the account of the
   instance, encrypted with the key it names there, as RDS stores it in Secrets Manager.
 
@@ -27,6 +28,7 @@ class EmulatorPostgres:
     """Creates and updates the master role of an instance in the emulator PostgreSQL."""
 
     PORT = 5432
+    MAINTENANCE = "postgres"
     GRANTED_ROLES = ("rds_iam", "rds_replication")
 
     def __init__(self, environ, connector):
@@ -70,6 +72,7 @@ class EmulatorPostgres:
             )
             for granted in self.GRANTED_ROLES:
                 connection.run(f"GRANT {pg8000.native.identifier(granted)} TO {role} WITH ADMIN OPTION")
+            connection.run(f"GRANT CREATE ON DATABASE {pg8000.native.identifier(self.MAINTENANCE)} TO {role}")
         finally:
             connection.close()
 

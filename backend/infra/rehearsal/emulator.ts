@@ -665,6 +665,7 @@ export class EmulatorRouter {
   static PORT = 4566;
   static DOMAIN = 'localhost.localstack.cloud';
   static CONFIG_FILE = 'aws-router.conf';
+  static TIMEOUT_SECONDS = 900;
   static SIGNING: Record<string, { name: string; path?: string }> = {
     acm: { name: 'acm' },
     apigatewayv2: { name: 'apigateway' },
@@ -756,7 +757,8 @@ export class EmulatorRouter {
   /**
    * The nginx configuration of the router, a template of the nginx image that it renders into the `http` block. It
    * resolves the emulators through the DNS of the container on every request, through `NGINX_LOCAL_RESOLVERS`, which
-   * the image sets, so a restarted LocalStack or Moto is reached at its new address.
+   * the image sets, so a restarted LocalStack or Moto is reached at its new address. A request may take as long as a
+   * synchronous Lambda invocation, 15 minutes.
    * @returns The configuration text.
    */
   config(): string {
@@ -798,6 +800,8 @@ export class EmulatorRouter {
       '    proxy_http_version 1.1;',
       '    proxy_request_buffering off;',
       '    proxy_buffering off;',
+      `    proxy_read_timeout ${EmulatorRouter.TIMEOUT_SECONDS}s;`,
+      `    proxy_send_timeout ${EmulatorRouter.TIMEOUT_SECONDS}s;`,
       '  }',
       '}',
     ].join('\n')}\n`;

@@ -1108,6 +1108,7 @@ describe('EmulatorRouter', () => {
       [...config.matchAll(/proxy_pass ([^;]+);/g)].map(([, target]) => target),
       ['http://$emulator$upstream_uri'],
     );
+    assert.match(config, /proxy_read_timeout 900s;/);
     assert.match(config, /^resolver \$\{NGINX_LOCAL_RESOLVERS\} /m);
   });
 
@@ -1943,7 +1944,7 @@ describe('the emulator patches', () => {
 
     assert.deepEqual(printed, [
       'postgres postgres-replica postgres',
-      `[('connect', 'platform', 'postgres', None), 'SELECT 1 FROM pg_roles WHERE rolname = :name', 'CREATE ROLE "platform_admin" WITH LOGIN CREATEDB CREATEROLE', 'GRANT "rds_iam" TO "platform_admin" WITH ADMIN OPTION', 'GRANT "rds_replication" TO "platform_admin" WITH ADMIN OPTION']`,
+      `[('connect', 'platform', 'postgres', None), 'SELECT 1 FROM pg_roles WHERE rolname = :name', 'CREATE ROLE "platform_admin" WITH LOGIN CREATEDB CREATEROLE', 'GRANT "rds_iam" TO "platform_admin" WITH ADMIN OPTION', 'GRANT "rds_replication" TO "platform_admin" WITH ADMIN OPTION', 'GRANT CREATE ON DATABASE "postgres" TO "platform_admin"']`,
       'platform_admin 32 alias/dev-secrets True',
       'arn:aws:kms:us-east-1:000000000002:key/dev-secrets creating active',
       "[('kms', '000000000002', 'http://localstack:4566'), ('secretsmanager', '000000000002', 'http://localstack:4566')]",
