@@ -669,17 +669,20 @@ describe('EmulatorCoverage', () => {
     assert.deepEqual(coverage.emulatedMissingFrom(new Set(emulated)), []);
   });
 
-  it('gives the WAF types their own reason: the edge stack applies without its certificate', () => {
+  it('applies CloudFront and the WAF of the edge stack in the emulator, with no override', () => {
     for (const type of [
+      'aws_cloudfront_distribution',
+      'aws_cloudfront_origin_access_control',
+      'aws_cloudfront_origin_request_policy',
+      'aws_cloudfront_response_headers_policy',
       'aws_wafv2_web_acl',
       'aws_wafv2_web_acl_logging_configuration',
     ]) {
-      assert.match(coverage.entries[type].reason, /without its certificate/);
-      assert.doesNotMatch(
-        coverage.entries[type].reason,
-        /cache, origin request/,
-      );
+      assert.equal(coverage.entries[type].coverage, 'api', type);
     }
+    assert.ok(
+      !existsSync(join(ROOT, EmulatorTerraform.OVERRIDES, 'stacks', 'edge')),
+    );
   });
 
   it('applies the data plane the services use in an emulator that serves it', () => {
@@ -2235,6 +2238,102 @@ describe('the emulator patches', () => {
       "VpcConfig(vpc_id='vpc-a1', security_group_ids=['sg-1'], subnet_ids=['subnet-a1', 'subnet-b2'])",
       'None None',
       "[('ec2', 'http://aws:4566', '000000000002')]",
+    ]);
+  });
+
+  it('serves the CloudFront policies, with the managed ones of AWS, and adds their routes', () => {
+    const printed = python(
+      {
+        'moto/core/exceptions.py':
+          'class ServiceException(Exception):\n    pass',
+        'moto/core/responses.py': [
+          'class ActionResult:',
+          '    def __init__(self, result):',
+          '        self.result = result',
+          'class EmptyResult:',
+          '    result = None',
+        ].join('\n'),
+        'moto/cloudfront/urls.py': 'url_paths = {}',
+        'moto/cloudfront/responses.py': [
+          'class Backend:',
+          '    pass',
+          'BACKEND = Backend()',
+          'class CloudFrontResponse:',
+          '    dispatch = "dispatch"',
+          '    def __init__(self, params):',
+          '        self.backend = BACKEND',
+          '        self.params = params',
+          '    def _get_param(self, name, default=None):',
+          '        return self.params.get(name, default)',
+        ].join('\n'),
+      },
+      [
+        'from cloudfront import CloudFrontPolicies',
+        'CloudFrontPolicies.install()',
+        'from moto.core.exceptions import ServiceException',
+        'from moto.cloudfront import urls',
+        'from moto.cloudfront.responses import CloudFrontResponse',
+        'call = lambda op, params: getattr(CloudFrontResponse(params), op)().result',
+        'managed = call("list_cache_policies", {"Type": "managed"})["CachePolicyList"]["Items"]',
+        'print(sorted((item["Type"], item["CachePolicy"]["CachePolicyConfig"]["Name"]) for item in managed))',
+        'print(call("get_origin_request_policy", {"Id": "b689b0a8-53d0-40ab-baf2-68738e2966ac"})["OriginRequestPolicy"]["OriginRequestPolicyConfig"]["Name"])',
+        'created = call("create_response_headers_policy", {"ResponseHeadersPolicyConfig": {"Name": "security"}})',
+        'policy_id = created["ResponseHeadersPolicy"]["Id"]',
+        'print(created["Location"].endswith("/response-headers-policy/" + policy_id), bool(created["ETag"]))',
+        'updated = call("update_response_headers_policy", {"Id": policy_id, "ResponseHeadersPolicyConfig": {"Name": "security", "Comment": "v2"}})',
+        'print(updated["ETag"] != created["ETag"], call("get_response_headers_policy_config", {"Id": policy_id})["ResponseHeadersPolicyConfig"])',
+        'print([item["Type"] for item in call("list_response_headers_policies", {})["ResponseHeadersPolicyList"]["Items"]])',
+        'call("delete_response_headers_policy", {"Id": policy_id})',
+        'try:',
+        '    call("get_response_headers_policy", {"Id": policy_id})',
+        'except ServiceException:',
+        '    print("gone")',
+        'print(len(urls.url_paths), sorted(urls.url_paths)[0])',
+      ],
+    ).split('\n');
+
+    assert.deepEqual(printed, [
+      "[('managed', 'Managed-CachingDisabled'), ('managed', 'Managed-CachingOptimized')]",
+      'Managed-AllViewerExceptHostHeader',
+      'True True',
+      "True {'Name': 'security', 'Comment': 'v2'}",
+      "['custom']",
+      'gone',
+      '9 {0}/2020-05-31/cache-policy$',
+    ]);
+  });
+
+  it('reads a CloudFront distribution back without forwarded values, default certificate or lost access control', () => {
+    const printed = python(
+      {
+        'moto/cloudfront/models.py': [
+          'class DefaultCacheBehaviour:',
+          '    def __init__(self, config):',
+          '        self.forwarded_values = {"QueryString": False}',
+          'class ViewerCertificate:',
+          '    def __init__(self, config):',
+          '        self.cloud_front_default_certificate = config.get("CloudFrontDefaultCertificate", True)',
+          '        self.certificate_source = "cloudfront"',
+          'class Origin:',
+          '    def __init__(self, origin):',
+          '        self.id = origin["Id"]',
+        ].join('\n'),
+      },
+      [
+        'from cloudfront import CloudFrontDistributionReadBack',
+        'CloudFrontDistributionReadBack.install()',
+        'from moto.cloudfront import models',
+        'print(models.DefaultCacheBehaviour({"CachePolicyId": "abc"}).forwarded_values, models.DefaultCacheBehaviour({}).forwarded_values)',
+        'acm = models.ViewerCertificate({"ACMCertificateArn": "arn:cert"})',
+        'print(acm.cloud_front_default_certificate, acm.certificate_source, models.ViewerCertificate({}).cloud_front_default_certificate)',
+        'print(repr(models.Origin({"Id": "web-s3", "OriginAccessControlId": "OAC1"}).origin_access_control_id), repr(models.Origin({"Id": "api"}).origin_access_control_id))',
+      ],
+    ).split('\n');
+
+    assert.deepEqual(printed, [
+      "None {'QueryString': False}",
+      'False acm True',
+      "'OAC1' ''",
     ]);
   });
 
