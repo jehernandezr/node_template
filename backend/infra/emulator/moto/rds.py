@@ -181,3 +181,58 @@ class RdsOnEmulatorPostgres:
         models.DBInstance.address = property(address)
         models.DBProxy.__init__ = construct_proxy
         models.MasterUserSecret = MasterUserSecret
+
+
+class RdsReadBack:
+    """Reads back what Moto stores of RDS without the fields AWS answers.
+
+    A parameter set on a parameter group keeps no Source, and the Terraform AWS provider keeps only the parameters whose
+    Source is `user`, as AWS marks the ones a user set, so it plans to set every parameter again. An instance drops the
+    Performance Insights settings it was created or modified with. The parameters a user sets are marked `user`, and the
+    instance keeps those settings, as RDS answers them.
+    """
+
+    USER = "user"
+    INSIGHTS = {
+        "EnablePerformanceInsights": "performance_insights_enabled",
+        "PerformanceInsightsKMSKeyId": "performance_insights_kms_key_id",
+        "PerformanceInsightsRetentionPeriod": "performance_insights_retention_period",
+    }
+
+    @staticmethod
+    def value(raw):
+        """Returns a query parameter as the type RDS answers: a boolean or a number when it reads as one."""
+        if raw in ("true", "false"):
+            return raw == "true"
+        if isinstance(raw, str) and raw.isdigit():
+            return int(raw)
+        return raw
+
+    @staticmethod
+    def install():
+        """Wraps the parameter update of a group and the create and modify of an instance."""
+        from moto.rds.models import DBParameterGroup
+        from moto.rds.responses import RDSResponse
+
+        original_update = DBParameterGroup.update_parameters
+
+        def update_parameters(group, new_parameters):
+            new_parameters = list(new_parameters)
+            original_update(group, new_parameters)
+            for parameter in new_parameters:
+                group.parameters[parameter["ParameterName"]].setdefault("Source", RdsReadBack.USER)
+
+        DBParameterGroup.update_parameters = update_parameters
+        for name in ("create_db_instance", "modify_db_instance"):
+            original = getattr(RDSResponse, name)
+
+            def keep_insights(response, original=original):
+                result = original(response)
+                instance = result.result["DBInstance"]
+                for parameter, attribute in RdsReadBack.INSIGHTS.items():
+                    raw = response._get_param(parameter)
+                    if raw is not None:
+                        setattr(instance, attribute, RdsReadBack.value(raw))
+                return result
+
+            setattr(RDSResponse, name, keep_insights)

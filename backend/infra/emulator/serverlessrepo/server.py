@@ -75,7 +75,6 @@ class ServerlessRepository:
     APPLICATION_TAG = "serverlessrepo:applicationId"
     VERSION_TAG = "serverlessrepo:semanticVersion"
     STACK_PREFIX = "serverlessrepo-"
-    EXPAND = "CAPABILITY_AUTO_EXPAND"
     CREDENTIAL = re.compile(r"Credential=([^/]+)/[0-9]{8}/([a-z0-9-]+)/")
     SECRET = "test"
 
@@ -154,9 +153,7 @@ class ServerlessRepository:
                 {"ParameterKey": item["name"], "ParameterValue": item["value"]}
                 for item in request.get("parameterOverrides") or []
             ],
-            Capabilities=sorted(
-                set(request.get("capabilities") or application.metadata["requiredCapabilities"]) | {self.EXPAND}
-            ),
+            Capabilities=request.get("capabilities") or application.metadata["requiredCapabilities"],
             Tags=tags,
         )
         return 201, {

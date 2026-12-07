@@ -10,12 +10,14 @@ import importlib.util
 if importlib.util.find_spec("localstack") is not None:
     from cbor_undeclared_members import CborUndeclaredMembers
     from cloudwatch_alarm_tags import CloudWatchAlarmTags
+    from lambda_vpc_config import LambdaVpcConfigs
     from secretsmanager_managed_names import SecretsManagerManagedNames
     from sqs_redrive_allow_policy import SqsRedriveAllowPolicyClears
 
     for patch in (
         CborUndeclaredMembers,
         CloudWatchAlarmTags,
+        LambdaVpcConfigs,
         SecretsManagerManagedNames,
         SqsRedriveAllowPolicyClears,
     ):

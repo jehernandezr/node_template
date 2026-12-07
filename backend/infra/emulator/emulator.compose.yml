@@ -42,6 +42,7 @@ services:
       LOCALSTACK_HOST: localstack:4566
       SQS_ENDPOINT_STRATEGY: 'off'
       PYTHONPATH: /emulator/localstack
+      EMULATOR_AWS_ENDPOINT: http://aws:4566
       PERSISTENCE: '0'
       EAGER_SERVICE_LOADING: '0'
     ports:

@@ -2070,7 +2070,7 @@ describe('the emulator patches', () => {
       "201 {'applicationId': 'arn:aws:serverlessrepo:us-east-1:297356786788:applications/SecretsManagerRDSPostgreSQLRotationSingleUser', 'changeSetId': 'arn:change-set', 'semanticVersion': '1.1.0', 'stackId': 'arn:stack'}",
       "('bucket', 'nt-emulator-serverlessrepo-000000000002')",
       "('object', 'nt-emulator-serverlessrepo-000000000002', 'SecretsManagerRDSPostgreSQLRotationSingleUser/1.1.0.zip', ['lambda_function.py'])",
-      "('change set', 'serverlessrepo-dev-db-rotation', 'CREATE', ['CAPABILITY_AUTO_EXPAND', 'CAPABILITY_IAM'], [{'ParameterKey': 'functionName', 'ParameterValue': 'dev-db-rotation'}], [{'Key': 'serverlessrepo:applicationId', 'Value': 'arn:aws:serverlessrepo:us-east-1:297356786788:applications/SecretsManagerRDSPostgreSQLRotationSingleUser'}, {'Key': 'serverlessrepo:semanticVersion', 'Value': '1.1.0'}], False)",
+      "('change set', 'serverlessrepo-dev-db-rotation', 'CREATE', ['CAPABILITY_IAM'], [{'ParameterKey': 'functionName', 'ParameterValue': 'dev-db-rotation'}], [{'Key': 'serverlessrepo:applicationId', 'Value': 'arn:aws:serverlessrepo:us-east-1:297356786788:applications/SecretsManagerRDSPostgreSQLRotationSingleUser'}, {'Key': 'serverlessrepo:semanticVersion', 'Value': '1.1.0'}], False)",
     ]);
   });
 
@@ -2138,6 +2138,103 @@ describe('the emulator patches', () => {
       `[('login', 'tasks_app', 'old'), ('ALTER USER "tasks_app" WITH PASSWORD :password', 'new'), ('login', 'tasks_app', 'new'), ('SELECT 1', None)]`,
       "{'v1': [], 'v2': ['AWSCURRENT']}",
       'new',
+    ]);
+  });
+
+  it('marks the parameters a user sets on an RDS group and keeps the Performance Insights of an instance', () => {
+    const printed = python(
+      {
+        'moto/rds/models.py': [
+          'from collections import defaultdict',
+          'class DBParameterGroup:',
+          '    def __init__(self):',
+          '        self.parameters = defaultdict(dict)',
+          '    def update_parameters(self, new_parameters):',
+          '        for new in new_parameters:',
+          '            self.parameters[new["ParameterName"]].update(new)',
+          'class DBInstance:',
+          '    pass',
+          'class MasterUserSecret:',
+          '    pass',
+          'class DBProxy:',
+          '    pass',
+        ].join('\n'),
+        'moto/rds/responses.py': [
+          'from moto.rds.models import DBInstance',
+          'class Result:',
+          '    def __init__(self, result):',
+          '        self.result = result',
+          'class RDSResponse:',
+          '    def __init__(self, params):',
+          '        self.params = params',
+          '    def _get_param(self, name):',
+          '        return self.params.get(name)',
+          '    def create_db_instance(self):',
+          '        return Result({"DBInstance": DBInstance()})',
+          '    def modify_db_instance(self):',
+          '        return Result({"DBInstance": DBInstance()})',
+        ].join('\n'),
+      },
+      [
+        'from rds import RdsReadBack',
+        'RdsReadBack.install()',
+        'from moto.rds.models import DBParameterGroup',
+        'from moto.rds.responses import RDSResponse',
+        'group = DBParameterGroup()',
+        'group.update_parameters(iter([{"ParameterName": "log_lock_waits", "ParameterValue": "1", "ApplyMethod": "immediate"}]))',
+        'print(dict(group.parameters))',
+        'for op in ("create_db_instance", "modify_db_instance"):',
+        '    instance = getattr(RDSResponse({"EnablePerformanceInsights": "true", "PerformanceInsightsKMSKeyId": "arn:key", "PerformanceInsightsRetentionPeriod": "7"}), op)().result["DBInstance"]',
+        '    print(instance.performance_insights_enabled, instance.performance_insights_kms_key_id, instance.performance_insights_retention_period)',
+        'print(hasattr(RDSResponse({}).create_db_instance().result["DBInstance"], "performance_insights_enabled"))',
+      ],
+    ).split('\n');
+
+    assert.deepEqual(printed, [
+      "{'log_lock_waits': {'ParameterName': 'log_lock_waits', 'ParameterValue': '1', 'ApplyMethod': 'immediate', 'Source': 'user'}}",
+      'True arn:key 7',
+      'True arn:key 7',
+      'False',
+    ]);
+  });
+
+  it('keeps the VPC configuration of a LocalStack function with the VPC the emulator EC2 holds', () => {
+    const printed = python(
+      {
+        'localstack/services/lambda_/provider.py': [
+          'from dataclasses import dataclass',
+          '@dataclass',
+          'class VpcConfig:',
+          '    vpc_id: str',
+          '    security_group_ids: list',
+          '    subnet_ids: list',
+          'class LambdaProvider:',
+          '    def _build_vpc_config(self, account_id, region_name, vpc_config=None):',
+          '        return None',
+        ].join('\n'),
+      },
+      [
+        'from lambda_vpc_config import LambdaVpcConfigs',
+        'calls = []',
+        'class EC2:',
+        '    def __init__(self, service, **kwargs):',
+        '        calls.append((service, kwargs["endpoint_url"], kwargs["aws_access_key_id"]))',
+        '    def describe_subnets(self, SubnetIds):',
+        '        return {"Subnets": [{"VpcId": "vpc-" + SubnetIds[0][7:]}]}',
+        'LambdaVpcConfigs.install({"EMULATOR_AWS_ENDPOINT": "http://aws:4566"}, EC2)',
+        'from localstack.services.lambda_.provider import LambdaProvider',
+        'provider = LambdaProvider()',
+        'print(provider._build_vpc_config("000000000002", "us-east-1", {"SubnetIds": ["subnet-a1", "subnet-b2"], "SecurityGroupIds": ["sg-1"]}))',
+        'print(provider._build_vpc_config("000000000002", "us-east-1", None), provider._build_vpc_config("000000000002", "us-east-1", {"SubnetIds": []}))',
+        'print(calls)',
+      ],
+      LOCALSTACK_PATCHES,
+    ).split('\n');
+
+    assert.deepEqual(printed, [
+      "VpcConfig(vpc_id='vpc-a1', security_group_ids=['sg-1'], subnet_ids=['subnet-a1', 'subnet-b2'])",
+      'None None',
+      "[('ec2', 'http://aws:4566', '000000000002')]",
     ]);
   });
 

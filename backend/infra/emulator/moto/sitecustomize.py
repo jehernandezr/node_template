@@ -8,7 +8,7 @@ from ec2_security_group_rules import SecurityGroupRuleDescriptions
 from elasticache import ElastiCacheServerless
 from ecs_services import EcsServiceSettings
 from efs_backup_policies import EfsBackupPolicies
-from rds import RdsOnEmulatorPostgres
+from rds import RdsOnEmulatorPostgres, RdsReadBack
 from rds_resource_ids import UniqueDbiResourceIds
 from ses import SesReceiptRuleDeletes
 from sesv2 import (
@@ -24,6 +24,7 @@ from vpc_lattice import VpcLatticeOperations
 for patch in (
     UniqueDbiResourceIds,
     RdsOnEmulatorPostgres,
+    RdsReadBack,
     EfsBackupPolicies,
     SecurityGroupRuleDescriptions,
     EcsServiceSettings,
