@@ -210,7 +210,8 @@
       "syncTimeoutMs": 6000,
       "finalizeTimeoutMs": 6000,
       "abortTimeoutMs": 6000,
-      "switchTimeoutMs": 6000,
+      "pointTimeoutMs": 6000,
+      "reopenTimeoutMs": 6000,
       "cleanupTimeoutMs": 6000
     },
     "TenantDirectoryLimits": {
@@ -340,6 +341,27 @@
       "required": ["moveId", "tenantId", "targetGroup", "targetRegion"],
       "additionalProperties": false,
       "description": "Move of a tenant to another shard group or region."
+    },
+    "TenantMoveReturn": {
+      "type": "object",
+      "properties": {
+        "moveId": { "$ref": "#/schemas/Id" },
+        "tenantId": { "$ref": "#/schemas/Id" },
+        "targetGroup": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "targetRegion": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "sourceGroup": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "sourceRegion": { "type": "string", "minLength": 1, "maxLength": 64 }
+      },
+      "required": [
+        "moveId",
+        "tenantId",
+        "targetGroup",
+        "targetRegion",
+        "sourceGroup",
+        "sourceRegion"
+      ],
+      "additionalProperties": false,
+      "description": "Move of a tenant with the shard group and region it lived in before, to point it back."
     },
     "TenantMoveTableProgress": {
       "type": "object",

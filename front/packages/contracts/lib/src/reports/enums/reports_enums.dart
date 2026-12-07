@@ -242,7 +242,9 @@ enum ReportsCall {
   tenantMoveSync('reports.tenant-move.sync.v1'),
   tenantMoveFinalize('reports.tenant-move.finalize.v1'),
   tenantMoveAbort('reports.tenant-move.abort.v1'),
-  tenantMoveSwitch('reports.tenant-move.switch.v1'),
+  tenantMovePoint('reports.tenant-move.point.v1'),
+  tenantMoveUnpoint('reports.tenant-move.unpoint.v1'),
+  tenantMoveReopen('reports.tenant-move.reopen.v1'),
   tenantMoveCleanup('reports.tenant-move.cleanup.v1'),
   tenantDirectoryPlace('reports.tenant-directory.place.v1'),
   tenantDirectoryRemove('reports.tenant-directory.remove.v1');

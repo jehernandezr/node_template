@@ -622,9 +622,10 @@ New tenants get a shard through a `ShardPlacementPolicy` during the onboarding s
 
 1. **Copy**: `sync` rounds copy the tenant's rows to the target, by batches (default) or with logical replication filtered by tenant. The source keeps serving.
 2. **Freeze**: `finalize` raises the shard fence and closes the write gate; the last round copies everything committed and verifies counts and checksums per table.
-3. **Switch** (forward-only steps): each of the five services points its own directory to the target with `switch`, then `FinishTenantMove` marks the move as switched.
-4. **Cleanup**: `TenantMoveCleanupJob` deletes the source after `TENANT_MOVE_GRACE_DAYS`, never while the source is still routed.
-5. **Rollback**: before the switch, `abort` reopens the source; after it, another `MoveTenant` back.
+3. **Point**: each of the five services points its own directory to the target with `point` while writes stay closed. `unpoint` undoes it with the group and region the tenant lived in, which identity records in the saga state at the start.
+4. **Reopen** (forward-only steps): each service opens writes on the target with `reopen`, then `FinishTenantMove` marks the move as switched.
+5. **Cleanup**: `TenantMoveCleanupJob` deletes the source after `TENANT_MOVE_GRACE_DAYS`, never while the source is still routed.
+6. **Rollback**: before `reopen`, the saga points every service back with `unpoint` and `abort` reopens the source; after it, another `MoveTenant` back ([ADR 0055](adr/0055-pointing-a-moved-tenant-is-undone.md)).
 
 Moving a whole logical shard to another instance (`MoveShard`) is planned, not built.
 
@@ -1657,12 +1658,12 @@ flowchart LR
     D1["suspend user"] --> D2["erase in tasks, notifications and reports"] --> D3["erase in identity"]
   end
   subgraph Move["MoveTenant"]
-    M1["sync in all five"] --> M2["finalize in all five"] --> M3["switch in all five (forward-only)"] --> M4["FinishMove"]
+    M1["sync in all five"] --> M2["finalize in all five"] --> M3["point in all five"] --> M3b["reopen in all five (forward-only)"] --> M4["FinishMove"]
     M4 -. "after the grace period" .-> M5["TenantMoveCleanupJob"]
   end
 ```
 
-Every step of `TenantOnboarding` and `DeleteAccount` has a compensation: a failed onboarding deactivates the tenant, withdraws the welcome from the inbox (an email already sent stays sent), closes the billing account, removes it from the directories and discards it; a failed deletion restores the user in every service and reactivates it. Only the switch and finish of `MoveTenant` are forward-only: idempotent and repeated until they complete ([ADR 0054](adr/0054-every-saga-step-is-undone.md)).
+Every step of `TenantOnboarding` and `DeleteAccount` has a compensation: a failed onboarding deactivates the tenant, withdraws the welcome from the inbox (an email already sent stays sent), closes the billing account, removes it from the directories and discards it; a failed deletion restores the user in every service and reactivates it. Only the reopen and finish of `MoveTenant` are forward-only: idempotent and repeated until they complete ([ADR 0054](adr/0054-every-saga-step-is-undone.md)).
 
 **Operation**
 

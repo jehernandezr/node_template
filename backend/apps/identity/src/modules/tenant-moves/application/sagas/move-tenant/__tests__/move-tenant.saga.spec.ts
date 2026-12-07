@@ -17,11 +17,16 @@ import { MoveTenantSaga, type MoveTenantState } from '../move-tenant.saga.ts';
 
 const LEASE_EXPIRED_MS = 30_001;
 const SAGA_ID = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f11';
-const MOVE: MoveTenantState = {
+const REF = {
   moveId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f12',
   tenantId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a05',
   targetGroup: 'sa-group-1',
   targetRegion: 'sa-east-1',
+};
+const MOVE: MoveTenantState = {
+  ...REF,
+  sourceGroup: 'us-group-1',
+  sourceRegion: 'us-east-1',
 };
 
 const SYNCS = [
@@ -38,12 +43,19 @@ const FINALIZES = [
   ReportsCall.TenantMoveFinalize,
   BillingCall.TenantMoveFinalize,
 ];
-const SWITCHES = [
-  IdentityCall.TenantMoveSwitch,
-  TasksCall.TenantMoveSwitch,
-  NotificationsCall.TenantMoveSwitch,
-  ReportsCall.TenantMoveSwitch,
-  BillingCall.TenantMoveSwitch,
+const POINTS = [
+  IdentityCall.TenantMovePoint,
+  TasksCall.TenantMovePoint,
+  NotificationsCall.TenantMovePoint,
+  ReportsCall.TenantMovePoint,
+  BillingCall.TenantMovePoint,
+];
+const REOPENS = [
+  IdentityCall.TenantMoveReopen,
+  TasksCall.TenantMoveReopen,
+  NotificationsCall.TenantMoveReopen,
+  ReportsCall.TenantMoveReopen,
+  BillingCall.TenantMoveReopen,
 ];
 
 const kitOf = (
@@ -57,7 +69,7 @@ const kitOf = (
   });
 
 describe('MoveTenantSaga', () => {
-  it('copies every service, freezes and verifies each one, and then points them all to the target', async () => {
+  it('copies every service, freezes and verifies each one, points them all to the target and then reopens them', async () => {
     const participants = new RecordingParticipants();
 
     const saga = await kitOf(participants).sagas.start(MoveTenantSaga, MOVE, {
@@ -68,11 +80,12 @@ describe('MoveTenantSaga', () => {
     expect(participants.callIds()).toEqual([
       ...SYNCS,
       ...FINALIZES,
-      ...SWITCHES,
+      ...POINTS,
+      ...REOPENS,
       IdentityCall.FinishTenantMove,
     ]);
     for (const call of participants.callIds()) {
-      expect(participants.inputOf(call)).toEqual(MOVE);
+      expect(participants.inputOf(call)).toEqual(REF);
     }
   });
 
@@ -100,13 +113,36 @@ describe('MoveTenantSaga', () => {
         BillingCall.TenantMoveAbort,
       ]),
     );
-    expect(participants.callIds()).not.toContain(IdentityCall.TenantMoveSwitch);
+    expect(participants.callIds()).not.toContain(IdentityCall.TenantMovePoint);
   });
 
-  it('asks for intervention instead of moving the tenant back once a service points to the target', async () => {
+  it('points every service back to the source and discards the copies when one cannot point to the target', async () => {
     const participants = new RecordingParticipants();
     participants.answer(
-      TasksCall.TenantMoveSwitch,
+      TasksCall.TenantMovePoint,
+      CallOutcome.businessError(PlatformErrorCode.ValidationInvalidInput),
+    );
+
+    const saga = await kitOf(participants).sagas.start(MoveTenantSaga, MOVE, {
+      sagaId: SAGA_ID,
+    });
+
+    expect(saga.status).toBe(SagaStatus.Compensated);
+    const undone = participants
+      .callIds()
+      .slice(SYNCS.length + FINALIZES.length + 2);
+    expect(undone[0]).toBe(IdentityCall.TenantMoveUnpoint);
+    expect(participants.inputOf(IdentityCall.TenantMoveUnpoint)).toEqual(MOVE);
+    expect(
+      new Set(undone.filter((call) => call.endsWith('.abort.v1'))).size,
+    ).toBe(5);
+    expect(participants.callIds()).not.toContain(IdentityCall.TenantMoveReopen);
+  });
+
+  it('asks for intervention instead of moving the tenant back once writes reopen on the target', async () => {
+    const participants = new RecordingParticipants();
+    participants.answer(
+      TasksCall.TenantMoveReopen,
       CallOutcome.businessError(PlatformErrorCode.ValidationInvalidInput),
     );
 
@@ -118,7 +154,11 @@ describe('MoveTenantSaga', () => {
     expect(
       participants
         .callIds()
-        .some((call) => call.endsWith('.tenant-move.abort.v1')),
+        .some(
+          (call) =>
+            call.endsWith('.tenant-move.abort.v1') ||
+            call.endsWith('.tenant-move.unpoint.v1'),
+        ),
     ).toBe(false);
     expect(participants.callIds()).not.toContain(IdentityCall.FinishTenantMove);
   });
@@ -143,7 +183,7 @@ describe('MoveTenantSaga', () => {
 
     expect((await kit.store.get(SAGA_ID))?.status).toBe(SagaStatus.Completed);
     expect(participants.effectsOf(TasksCall.TenantMoveFinalize)).toBe(1);
-    expect(participants.effectsOf(BillingCall.TenantMoveSwitch)).toBe(1);
+    expect(participants.effectsOf(BillingCall.TenantMoveReopen)).toBe(1);
   });
 
   it('keeps calling a finalize that answers that its round goes on past the suspension cap, without freezing the tenant for good', async () => {

@@ -3,6 +3,7 @@ import type {
   TenantMoveCalls,
   TenantMoveProgress,
   TenantMoveRef,
+  TenantMoveReturn,
   TenantMoveVerification,
 } from '@contracts/platform';
 import type { HandlerResult } from '@platform/internal-api';
@@ -10,14 +11,16 @@ import { InternalHandler } from '@platform/internal-api/nest';
 import { CallOutcome } from '@platform/primitives';
 import type { TenantMoves } from '../application/tenant-moves.ts';
 
-/** Handlers of the five move calls of a service. */
+/** Handlers of the move calls of a service. */
 export interface TenantMoveInternalHandler {
   sync(input: TenantMoveRef): Promise<HandlerResult<TenantMoveProgress>>;
   finalize(
     input: TenantMoveRef,
   ): Promise<HandlerResult<TenantMoveVerification>>;
   abort(input: TenantMoveRef): Promise<HandlerResult<TenantMoveAck>>;
-  switch(input: TenantMoveRef): Promise<HandlerResult<TenantMoveAck>>;
+  point(input: TenantMoveRef): Promise<HandlerResult<TenantMoveAck>>;
+  unpoint(input: TenantMoveReturn): Promise<HandlerResult<TenantMoveAck>>;
+  reopen(input: TenantMoveRef): Promise<HandlerResult<TenantMoveAck>>;
   cleanup(input: TenantMoveRef): Promise<HandlerResult<TenantMoveAck>>;
 }
 
@@ -51,8 +54,18 @@ export class TenantMoveCallsFactory {
         return { outcome: CallOutcome.success(await this.moves.abort(input)) };
       }
 
-      async switch(input: TenantMoveRef) {
-        return { outcome: CallOutcome.success(await this.moves.switch(input)) };
+      async point(input: TenantMoveRef) {
+        return { outcome: CallOutcome.success(await this.moves.point(input)) };
+      }
+
+      async unpoint(input: TenantMoveReturn) {
+        return {
+          outcome: CallOutcome.success(await this.moves.unpoint(input)),
+        };
+      }
+
+      async reopen(input: TenantMoveRef) {
+        return { outcome: CallOutcome.success(await this.moves.reopen(input)) };
       }
 
       async cleanup(input: TenantMoveRef) {
@@ -68,7 +81,9 @@ export class TenantMoveCallsFactory {
       ['sync', calls.tenantMoveSync],
       ['finalize', calls.tenantMoveFinalize],
       ['abort', calls.tenantMoveAbort],
-      ['switch', calls.tenantMoveSwitch],
+      ['point', calls.tenantMovePoint],
+      ['unpoint', calls.tenantMoveUnpoint],
+      ['reopen', calls.tenantMoveReopen],
       ['cleanup', calls.tenantMoveCleanup],
     ];
     const prototype = ServiceTenantMoveCalls.prototype;

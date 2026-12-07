@@ -103,7 +103,9 @@ export const notificationsContract = defineServiceContract({
     tenantMoveSync: NotificationsTenantMoveCalls.tenantMoveSync,
     tenantMoveFinalize: NotificationsTenantMoveCalls.tenantMoveFinalize,
     tenantMoveAbort: NotificationsTenantMoveCalls.tenantMoveAbort,
-    tenantMoveSwitch: NotificationsTenantMoveCalls.tenantMoveSwitch,
+    tenantMovePoint: NotificationsTenantMoveCalls.tenantMovePoint,
+    tenantMoveUnpoint: NotificationsTenantMoveCalls.tenantMoveUnpoint,
+    tenantMoveReopen: NotificationsTenantMoveCalls.tenantMoveReopen,
     tenantMoveCleanup: NotificationsTenantMoveCalls.tenantMoveCleanup,
     tenantDirectoryPlace:
       NotificationsTenantDirectoryCalls.tenantDirectoryPlace,

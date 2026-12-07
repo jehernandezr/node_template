@@ -329,7 +329,8 @@ export class TenantMoveRehearsal {
     const verification = await PendingRounds.untilDone(() =>
       moves.finalize(ref),
     );
-    await moves.switch(ref);
+    await moves.point(ref);
+    await moves.reopen(ref);
     return { ref, verification };
   }
 

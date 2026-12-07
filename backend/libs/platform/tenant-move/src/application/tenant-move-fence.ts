@@ -30,6 +30,18 @@ export abstract class TenantMoveFence {
   ): Promise<void>;
 
   /**
+   * Undoes `markSwitched`: the move pointed back to this shard before reopening writes. Idempotent.
+   * @param shard Source shard.
+   * @param tenantId Moved tenant.
+   * @param moveId Move that raised the fence.
+   */
+  abstract unmarkSwitched(
+    shard: ShardLocation,
+    tenantId: string,
+    moveId: string,
+  ): Promise<void>;
+
+  /**
    * The move whose fence is raised on the shard, or `undefined`.
    * @param shard Shard to read.
    * @param tenantId Tenant to check.

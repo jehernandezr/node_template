@@ -509,9 +509,14 @@
           "value": "identity.tenant-move.finalize.v1"
         },
         { "name": "TenantMoveAbort", "value": "identity.tenant-move.abort.v1" },
+        { "name": "TenantMovePoint", "value": "identity.tenant-move.point.v1" },
         {
-          "name": "TenantMoveSwitch",
-          "value": "identity.tenant-move.switch.v1"
+          "name": "TenantMoveUnpoint",
+          "value": "identity.tenant-move.unpoint.v1"
+        },
+        {
+          "name": "TenantMoveReopen",
+          "value": "identity.tenant-move.reopen.v1"
         },
         {
           "name": "TenantMoveCleanup",
@@ -5372,8 +5377,43 @@
       "description": "Cancels the move of a tenant and discards what was copied from identity to the target."
     },
     {
-      "name": "tenantMoveSwitch",
-      "id": "identity.tenant-move.switch.v1",
+      "name": "tenantMovePoint",
+      "id": "identity.tenant-move.point.v1",
+      "version": 1,
+      "input": {
+        "$ref": "../../platform/export/contract.json#/schemas/TenantMoveRef"
+      },
+      "output": {
+        "$ref": "../../platform/export/contract.json#/schemas/TenantMoveAck"
+      },
+      "idempotent": true,
+      "mutating": true,
+      "compensatedBy": "identity.tenant-move.unpoint.v1",
+      "errors": [],
+      "timeoutMs": 6000,
+      "description": "Points identity to the target of the moved tenant while its writes stay closed."
+    },
+    {
+      "name": "tenantMoveUnpoint",
+      "id": "identity.tenant-move.unpoint.v1",
+      "version": 1,
+      "input": {
+        "$ref": "../../platform/export/contract.json#/schemas/TenantMoveReturn"
+      },
+      "output": {
+        "$ref": "../../platform/export/contract.json#/schemas/TenantMoveAck"
+      },
+      "idempotent": true,
+      "mutating": true,
+      "compensatedBy": "none",
+      "compensationReason": "Only runs as compensation of pointing to the target: the tenant points to its source again and nothing was written to the target.",
+      "errors": [],
+      "timeoutMs": 6000,
+      "description": "Points identity back to the source of the moved tenant while its writes stay closed."
+    },
+    {
+      "name": "tenantMoveReopen",
+      "id": "identity.tenant-move.reopen.v1",
       "version": 1,
       "input": {
         "$ref": "../../platform/export/contract.json#/schemas/TenantMoveRef"
@@ -5384,10 +5424,10 @@
       "idempotent": true,
       "mutating": true,
       "compensatedBy": "none",
-      "compensationReason": "A forward-only step of the move saga: the tenant already lives in the target and it is retried until completed.",
+      "compensationReason": "A forward-only step of the move saga: the tenant writes to the target from then on and it is retried until completed.",
       "errors": [],
       "timeoutMs": 6000,
-      "description": "Points identity to the target of the moved tenant and reopens its writes."
+      "description": "Reopens the writes of the moved tenant in identity, on the target."
     },
     {
       "name": "tenantMoveCleanup",

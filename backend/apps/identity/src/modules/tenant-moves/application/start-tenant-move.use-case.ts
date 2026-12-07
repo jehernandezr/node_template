@@ -9,6 +9,7 @@ import { IdentityError } from '../../../shared/errors/identity.error.ts';
 import { IdentitySagas } from '../../sagas/index.ts';
 import { TenantsFacade } from '../../tenants/index.ts';
 import { TenantMoveLog } from '../ports/tenant-move-log.ts';
+import { TenantMoveOrigins } from '../ports/tenant-move-origins.ts';
 import { TenantMovePolicy } from '../domain/tenant-move-policy.ts';
 import { TenantMoveStatus } from '../domain/tenant-move-status.enum.ts';
 import { MoveTenantSaga } from './sagas/move-tenant/move-tenant.saga.ts';
@@ -45,6 +46,7 @@ export class StartTenantMoveUseCase {
     private readonly clock: Clock,
     private readonly settings: IdentitySettings,
     private readonly moveSettings: TenantMoveOptions,
+    private readonly origins: TenantMoveOrigins,
   ) {}
 
   /**
@@ -52,7 +54,8 @@ export class StartTenantMoveUseCase {
    * @param request Tenant and target.
    * @returns The move and its saga.
    * @throws IdentityError `IDENTITY.TENANT.NOT_FOUND` if the tenant does not exist.
-   * @throws IdentityError `IDENTITY.TENANT_MOVE.NOT_MOVABLE` if it is not an organization.
+   * @throws IdentityError `IDENTITY.TENANT_MOVE.NOT_MOVABLE` if it is not an organization, or it does not live in one
+   *   configured shard group, to which an undone move points it back.
    * @throws IdentityError `IDENTITY.TENANT_MOVE.UNKNOWN_TARGET` if the group is not configured or its region is not part of the
    *   deployment.
    * @throws IdentityError `IDENTITY.TENANT_MOVE.IN_PROGRESS` if the tenant already has an unfinished move.
@@ -62,6 +65,10 @@ export class StartTenantMoveUseCase {
     const tenant = await this.tenants.get(tenantId);
     TenantMovePolicy.assertMovable(tenant);
     const targetRegion = this.regionOf(request.targetGroup);
+    const origin = await this.origins.originOf(tenantId);
+    if (origin === undefined) {
+      throw new IdentityError(IdentityErrorCode.TenantMoveNotMovable);
+    }
     await this.assertNoMoveInProgress(tenantId);
 
     const launch = {
@@ -92,6 +99,8 @@ export class StartTenantMoveUseCase {
         tenantId,
         targetGroup: request.targetGroup,
         targetRegion,
+        sourceGroup: origin.group,
+        sourceRegion: origin.region,
       },
     });
     return launch;

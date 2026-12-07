@@ -33,6 +33,19 @@ export class ShardTenantMoveFence extends TenantMoveFence {
     );
   }
 
+  /** Marks the fence of the move as not switched on the shard again. */
+  override async unmarkSwitched(
+    shard: ShardLocation,
+    tenantId: string,
+    moveId: string,
+  ): Promise<void> {
+    await this.fence.unmarkSwitched(
+      await this.connections.get(shard),
+      tenantId,
+      moveId,
+    );
+  }
+
   /** The move whose fence is raised on the shard, or `undefined`. */
   override async raisedBy(
     shard: ShardLocation,

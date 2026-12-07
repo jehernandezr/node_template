@@ -189,7 +189,12 @@ runtime.describeIfAvailable(
               );
               await callUntilDone(
                 inA,
-                LedgerTenantMoveCalls.tenantMoveSwitch,
+                LedgerTenantMoveCalls.tenantMovePoint,
+                move,
+              );
+              await callUntilDone(
+                inA,
+                LedgerTenantMoveCalls.tenantMoveReopen,
                 move,
               );
             }
@@ -274,7 +279,8 @@ runtime.describeIfAvailable(
 
       await untilDone(() => moves.sync(move));
       await untilDone(() => moves.finalize(move));
-      await moves.switch(move);
+      await moves.point(move);
+      await moves.reopen(move);
       const again = await open();
 
       expect(first).toMatchObject({ kind: CallOutcomeKind.Success });
@@ -310,7 +316,8 @@ runtime.describeIfAvailable(
 
       await untilDone(() => moves.sync(move));
       await untilDone(() => moves.finalize(move));
-      await moves.switch(move);
+      await moves.point(move);
+      await moves.reopen(move);
       const after = await dispatcher.dispatch(credit, { receiveCount: 2 });
 
       expect(before).toMatchObject({ outcome: DispatchOutcome.Processed });
@@ -403,7 +410,8 @@ runtime.describeIfAvailable(
       const move = refOf(tenant, LedgerGroup.B0, regionB);
       await untilDone(() => moves.sync(move));
       await untilDone(() => moves.finalize(move));
-      await moves.switch(move);
+      await moves.point(move);
+      await moves.reopen(move);
 
       expect([placed, again, removed, removedAgain]).toEqual([
         { kind: CallOutcomeKind.Success, value: { tenantId: tenant } },

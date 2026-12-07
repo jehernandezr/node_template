@@ -23,13 +23,17 @@ import { IdentitySagas } from '../../../sagas/index.ts';
 import { InMemorySagaDirectory } from '../../../sagas/__tests__/utils/index.ts';
 import { InMemoryTenantsFacade } from '../../../tenants/__tests__/utils/index.ts';
 import { TenantMoveStatus } from '../../domain/tenant-move-status.enum.ts';
-import { InMemoryTenantMoveLog } from '../../__tests__/utils/index.ts';
+import {
+  InMemoryTenantMoveLog,
+  StaticTenantMoveOrigins,
+} from '../../__tests__/utils/index.ts';
 import { MoveTenantSaga } from '../sagas/move-tenant/move-tenant.saga.ts';
 import { StartTenantMoveUseCase } from '../start-tenant-move.use-case.ts';
 
 const PLATFORM = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a00';
 const ACME = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a05';
 const SHARED = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a06';
+const LOOSE = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a07';
 
 const tenantOf = (id: string, kind: TenantKind) => ({
   id,
@@ -50,7 +54,8 @@ describe('StartTenantMove', () => {
     const start = new StartTenantMoveUseCase(
       new InMemoryTenantsFacade()
         .add(tenantOf(ACME, TenantKind.Organization))
-        .add(tenantOf(SHARED, TenantKind.SharedCustomers)),
+        .add(tenantOf(SHARED, TenantKind.SharedCustomers))
+        .add(tenantOf(LOOSE, TenantKind.Organization)),
       new TenantMoveTargets({
         'sa-group-1': { region: 'sa-east-1', shard: 'identity_shard_b0' },
         'eu-group-1': { region: 'eu-west-1', shard: 'identity_shard_e0' },
@@ -77,6 +82,9 @@ describe('StartTenantMove', () => {
       new TenantMoveOptions(
         tenantMoveConfigSchema.parse({ TENANT_MOVE_DEADLINE_MS: '3600000' }),
       ),
+      new StaticTenantMoveOrigins()
+        .place(ACME, { group: 'us-group-1', region: 'us-east-1' })
+        .place(SHARED, { group: 'us-group-1', region: 'us-east-1' }),
     );
     return { kit, log, participants, start };
   };
@@ -147,6 +155,15 @@ describe('StartTenantMove', () => {
     expect(outcomes.find(({ status }) => status === 'rejected')).toMatchObject({
       reason: { code: IdentityErrorCode.TenantMoveInProgress },
     });
+  });
+
+  it('refuses to move a tenant that does not live in one configured shard group, so it could not point back', async () => {
+    const { log, start } = setup();
+
+    await expect(
+      start.execute({ tenantId: LOOSE, targetGroup: 'sa-group-1' }),
+    ).rejects.toMatchObject({ code: IdentityErrorCode.TenantMoveNotMovable });
+    expect(await log.runningFor(LOOSE)).toBeUndefined();
   });
 
   it('refuses to move the shared customers tenant', async () => {

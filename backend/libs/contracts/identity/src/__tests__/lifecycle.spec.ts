@@ -153,14 +153,16 @@ describe('identity lifecycle contract', () => {
     ).toBe(true);
   });
 
-  it('exposes the five tenant move calls of the service', () => {
+  it('exposes the tenant move calls of the service', () => {
     const ids = Object.values(identityContract.calls).map((op) => op.id);
     expect(ids).toEqual(
       expect.arrayContaining([
         IdentityCall.TenantMoveSync,
         IdentityCall.TenantMoveFinalize,
         IdentityCall.TenantMoveAbort,
-        IdentityCall.TenantMoveSwitch,
+        IdentityCall.TenantMovePoint,
+        IdentityCall.TenantMoveUnpoint,
+        IdentityCall.TenantMoveReopen,
         IdentityCall.TenantMoveCleanup,
       ]),
     );
