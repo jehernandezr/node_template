@@ -9,7 +9,7 @@ The owner's decisions for this repository, newest first, and the pending work in
    - `docs/decisions.md`.
    - The skills, which say how the owner likes things done.
    - Two agents, one for the backend and one for the frontend. Both follow the owner's way of working: pstack, units, local checks, a PR with CI green, updating `decisions.md`. Each puts the emphasis on its side.
-   - The generated tables that CI checks stay: `configuration.md`, `access-matrix.md` and `rule-checks.md`.
+   - The generated tables that CI checks (`configuration.md`, `access-matrix.md`, `rule-checks.md`) stay for now. Talk about them again with the owner later.
 
    Delete every other old document (ADRs, plans, audits, design notes, runbooks) and the other `.claude` agents and workflows, after removing the links and tests that point to them.
 
