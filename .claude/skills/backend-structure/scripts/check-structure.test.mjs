@@ -378,6 +378,29 @@ describe('check-structure.mjs', () => {
       assert.equal(repo.check().status, 0);
     });
 
+    it('rejects a use case that imports TypeORM or a platform adapter', () => {
+      repo.write(
+        USE_CASE,
+        "import { Injectable } from '@nestjs/common';\nimport { DataSource } from 'typeorm';\n@Injectable()\nexport class CloseTaskUseCase {}\n",
+      );
+      repo.write(
+        'backend/apps/tasks/src/modules/tasks/application/task-view.ts',
+        "import { TypeOrmOutboxStore } from '@platform/adapters-postgres';\nexport class TaskView {}\n",
+      );
+
+      const { status, output } = repo.check();
+
+      assert.equal(status, 1);
+      assert.match(
+        output,
+        /close-task\.use-case\.ts: application\/ does not import TypeORM/,
+      );
+      assert.match(
+        output,
+        /task-view\.ts: application\/ does not import TypeORM/,
+      );
+    });
+
     it('rejects a use case that imports Inject', () => {
       repo.write(
         USE_CASE,

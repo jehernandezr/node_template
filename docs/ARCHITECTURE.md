@@ -113,6 +113,27 @@ backend/apps/<service>/src/
 
 The layout is fixed by [ADR 0051](adr/0051-service-and-module-layout.md). An adapter implements a port; a handler does not, it calls a use case and decides nothing. `entrypoints/<name>.ts` is bundled into `backend/dist/<service>/<name>.mjs`.
 
+**What goes in each layer**
+
+- `domain/` holds the business rules, which stay valid without HTTP, a database or other services:
+  - aggregates and entities with their invariants and transitions (`task.close(by, now)`);
+  - value objects that validate when built and never change;
+  - domain errors and the domain events the aggregate emits;
+  - domain services (`*.service.ts`, `*.policy.ts`) for rules across aggregates or rules that need to look something up. They are the only domain files that receive a port.
+
+  The domain does no I/O, opens no transaction and does not know who calls it; time and ids come injected or as data.
+
+- `ports/` says what the core needs from outside, in the domain language (`TaskRepository.findById`, `UserErasures.mark`).
+- `application/` orchestrates:
+  - a use case (`*.use-case.ts`, one per action, with its `*.input.ts`) takes the input, opens the transaction, loads aggregates through the ports, asks the domain to decide, saves, publishes to the outbox and returns a view;
+  - facades (`*.facade.ts`) serve other modules of the same service;
+  - the views, cursors and publishers that several use cases share, and `sagas/<saga>/`, also live here.
+
+  A use case decides the order and the context (transaction, permissions, tenant, idempotency), never what is allowed.
+
+- Where a rule goes: "is this valid?" or "how does the state change?" belongs in the domain; "in what order, in which transaction, with what data from outside?" belongs in the use case. An `if` on the aggregate's state inside a use case is a rule that belongs in a method of the aggregate.
+- HTTP, queues, SQL and providers live in `handlers/` or `adapters/`, never in `domain/` or `application/`. The domain lint and `check-structure.mjs` reject infrastructure imports in both.
+
 **Dependency rules**
 
 - Between projects, the `@nx/enforce-module-boundaries` rule in `backend/eslint.config.mjs` rules, by tags: `type:contracts` depends only on `type:contracts`; `type:util` on `type:util` and `type:contracts`; `type:platform` on `type:platform`, `type:util` and `type:contracts`; `type:tool` on contracts, utilities and platform. `pnpm nx affected -t lint` checks it.
