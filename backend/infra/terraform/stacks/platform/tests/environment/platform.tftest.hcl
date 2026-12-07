@@ -43,12 +43,12 @@ run "plans_with_the_environment_values" {
 
   assert {
     condition     = length(aws_vpclattice_service.internal) == (var.compute_enabled ? length(var.services) : 0) && alltrue([for service in var.services : !var.compute_enabled || contains(keys(aws_vpclattice_service.internal), service)]) && length(aws_vpclattice_service_network.internal) == (var.compute_enabled ? 1 : 0)
-    error_message = "Every environment with compute has one VPC Lattice service network and one Lattice service per service of its catalog (ADR 0040)."
+    error_message = "Every environment with compute has one VPC Lattice service network and one Lattice service per service of its catalog."
   }
 
   assert {
     condition     = length(module.observability) == (var.compute_enabled && var.observability_enabled ? 1 : 0) && (length(module.observability) == 0 || toset(module.observability[0].alb_client_cidr_blocks) == toset(["10.10.0.0/16"]))
-    error_message = "Every environment with compute runs OpenObserve behind its internal ALB, open only to the VPC CIDR (ADR 0046)."
+    error_message = "Every environment with compute runs OpenObserve behind its internal ALB, open only to the VPC CIDR."
   }
 
   assert {
@@ -69,16 +69,16 @@ run "plans_with_the_environment_values" {
         flatten([for observability in module.observability : values(observability.role_permissions_boundaries)]),
       ) : boundary == local.pipeline_boundary_arn && endswith(boundary, "-github-boundary")
     ])
-    error_message = "Every role of the platform stack carries the pipeline boundary as an argument of the role (ADR 0043)."
+    error_message = "Every role of the platform stack carries the pipeline boundary as an argument of the role."
   }
 
   assert {
     condition     = !var.compute_enabled || ((output.api_alb.tls_server_name != null) == contains(["staging", "prod"], var.environment) && length(aws_acm_certificate_validation.internal) == (contains(["staging", "prod"], var.environment) ? 2 : 0))
-    error_message = "Staging and prod issue a certificate for the internal API ALB and the OpenObserve ALB, and API Gateway verifies the API one; dev stays on plain HTTP inside the VPC (ADR 0045)."
+    error_message = "Staging and prod issue a certificate for the internal API ALB and the OpenObserve ALB, and API Gateway verifies the API one; dev stays on plain HTTP inside the VPC."
   }
 
   assert {
     condition     = length(module.smoke_inbox) == (var.environment != "prod" && var.ses_domain != null && (var.route53_zone_id != null || var.compute_enabled) ? 1 : 0)
-    error_message = "Every environment but prod with an SES domain has the deploy smoke test inbox, and prod never has one (ADR 0043)."
+    error_message = "Every environment but prod with an SES domain has the deploy smoke test inbox, and prod never has one."
   }
 }

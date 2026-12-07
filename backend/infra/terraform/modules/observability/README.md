@@ -1,6 +1,6 @@
 # observability module
 
-Single-node OpenObserve on Fargate. It receives logs, metrics and traces over OTLP HTTP straight from the OpenTelemetry SDK of each Fargate task and Lambda function, with no Collector in between (ADR 0046).
+Single-node OpenObserve on Fargate. It receives logs, metrics and traces over OTLP HTTP straight from the OpenTelemetry SDK of each Fargate task and Lambda function, with no Collector in between.
 
 ## What it creates
 

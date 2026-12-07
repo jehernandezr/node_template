@@ -7,14 +7,14 @@ locals {
   realtime_alb_enabled = var.compute_enabled
   api_alb_enabled      = var.compute_enabled
 
-  # The real-time origin host of ADR 0045: realtime-<code>.<env>.<domain>, and realtime-<code>.<domain> in prod, in
+  # The real-time origin host: realtime-<code>.<env>.<domain>, and realtime-<code>.<domain> in prod, in
   # the environment zone the global stack creates.
   region_code    = one([for code, region in var.regions : code if region.aws_region == var.region])
   zone_name      = var.environment == "prod" ? var.domain : "${var.environment}.${var.domain}"
   realtime_host  = "realtime-${local.region_code}.${local.zone_name}"
   realtime_https = 443
 
-  # The hosts of the internal ALBs when they serve TLS (ADR 0045): API Gateway verifies the API one through the VPC
+  # The hosts of the internal ALBs when they serve TLS: API Gateway verifies the API one through the VPC
   # link, and the services export to OpenObserve at the other, whose record points at its internal ALB.
   internal_tls           = var.compute_enabled && coalesce(var.internal_alb_tls, contains(["staging", "prod"], var.environment))
   internal_api_host      = "api-internal-${local.region_code}.${local.zone_name}"
@@ -77,7 +77,7 @@ module "ecs_cluster" {
 }
 
 # OpenObserve behind its internal ALB, which admits only the VPC CIDR; operators reach the console through ECS
-# Exec with SSM port forwarding (ADR 0046). Each service exports to it directly, with no Collector.
+# Exec with SSM port forwarding. Each service exports to it directly, with no Collector.
 module "observability" {
   count  = var.compute_enabled && var.observability_enabled ? 1 : 0
   source = "../../modules/observability"
@@ -135,7 +135,7 @@ module "http_api" {
   permissions_boundary        = local.pipeline_boundary_arn
 }
 
-# Internal ALB for the APIs that run on Fargate. It always exists with compute (ADR 0039), so a service
+# Internal ALB for the APIs that run on Fargate. It always exists with compute, so a service
 # changes its API runtime without touching this stack. Only the VPC link reaches it.
 module "api_alb" {
   count  = local.api_alb_enabled ? 1 : 0

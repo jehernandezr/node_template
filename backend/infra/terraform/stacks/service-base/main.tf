@@ -1,4 +1,4 @@
-# What a service needs before it runs (ADR 0043): the roles, log groups and security groups of each of its
+# What a service needs before it runs: the roles, log groups and security groups of each of its
 # components and of its one-off task, and the environment they share. The service stack reads all of it through
 # remote state and runs the components; the pipeline runs migrate from migrate_task, seed from one_off_task and, for
 # identity, signing-keys from signing_keys_task before applying the service stack. The secrets live in secrets.tf.
@@ -17,7 +17,7 @@ locals {
   })
   component_queues = concat([for w in values(var.workers) : w.queue if w.queue != null], [for c in values(var.consumers) : c.queue])
 
-  # Internal routing (ADR 0040): the base URL of each service this one calls, from the callees of the exported
+  # Internal routing: the base URL of each service this one calls, from the callees of the exported
   # topology and the Lattice services of the platform stack, and the services allowed to call this one.
   topology_file = startswith(var.topology_file, "/") ? var.topology_file : abspath("${path.root}/${var.topology_file}")
   topology      = jsondecode(file(local.topology_file))
@@ -51,7 +51,7 @@ locals {
   valkey_user   = try(local.data.valkey.user_names[local.svc], null)
   observability = local.platform.observability
 
-  # Telemetry in AWS (ADR 0046): each process exports OTLP/HTTP straight to OpenObserve, with head sampling per
+  # Telemetry in AWS: each process exports OTLP/HTTP straight to OpenObserve, with head sampling per
   # environment; logs and metrics are not sampled. The alarm counters go to stdout as CloudWatch embedded metrics
   # whether OpenObserve exists or not. Without OpenObserve the SDK stays off instead of exporting nowhere.
   trace_sample_ratios = { local = "1", dev = "1", staging = "0.2", prod = "0.05" }
@@ -65,7 +65,7 @@ locals {
   )
   telemetry_secrets = local.observability == null ? {} : { OTEL_EXPORTER_OTLP_HEADERS = local.observability.otlp_headers_value_from }
 
-  # The region this stack serves, by its code in var.regions (ADR 0042).
+  # The region this stack serves, by its code in var.regions.
   region_codes = [for code, r in var.regions : code if r.aws_region == var.region]
   region_code  = one(local.region_codes)
   issuer       = try(var.regions[local.region_code].issuer, null)
@@ -124,7 +124,7 @@ locals {
     local.internal_api_environment,
     local.telemetry_environment,
     local.svc == "identity" ? local.identity_environment : {},
-    # The pool signs an IAM token per connection (ADR 0041): the app role writes through RDS Proxy and the reader
+    # The pool signs an IAM token per connection: the app role writes through RDS Proxy and the reader
     # role reads the replicas. The names are the keys of databaseConfigSchema (database-config.json).
     var.database_access ? {
       DB_AUTH                 = "iam"
@@ -138,7 +138,7 @@ locals {
       DB_STATEMENT_TIMEOUT_MS = tostring(var.database_statement_timeout_ms)
       DB_CONNECT_TIMEOUT_MS   = tostring(var.database_connect_timeout_ms)
       # Tenant moves copy in batches; TENANT_MOVE_TARGETS stays unset so each shard's group follows the naming
-      # convention of ADR 0032.
+      # convention of tenant moves.
       TENANT_MOVE_STRATEGY = "batch"
     } : {},
     # Serverless Valkey requires TLS and IAM authentication: the client signs a token with its role
@@ -171,10 +171,10 @@ locals {
     { NODE_EXTRA_CA_CERTS = local.rds_ca_bundle.lambda },
     length(local.fargate_secrets) == 0 ? {} : { SECRETS_MAP = jsonencode(local.fargate_secrets) },
   )
-  # Only the migrate task connects as the owner role (ADR 0041); the other one-off tasks and the components run as
+  # Only the migrate task connects as the owner role; the other one-off tasks and the components run as
   # the app role. The owner may connect only through RDS Proxy, so the migrate task gets no replica and no reader
   # role: its pools and its shard list stay on the primary. It also gets the shards of db_services, all on the one
-  # RDS instance, and registers them in the catalog directory, insert only (ADR 0050).
+  # RDS instance, and registers them in the catalog directory, insert only.
   migrate_environment = merge(
     { for name, value in local.fargate_environment : name => value if !(var.database_access && name == "DB_READER_USER") },
     var.database_access ? {
@@ -292,7 +292,7 @@ locals {
   ))
 
   # Fargate gets each secret through valueFrom; Lambda gets SECRETS_MAP with the same names and ARNs and reads them
-  # at startup (ADR 0041), the OpenObserve headers of OTEL_EXPORTER_OTLP_HEADERS included. No database secret: the
+  # at startup, the OpenObserve headers of OTEL_EXPORTER_OTLP_HEADERS included. No database secret: the
   # pool signs IAM tokens with the component role.
   fargate_secrets         = merge(var.secrets, local.stack_secrets, local.telemetry_secrets)
   fargate_execution_reads = values(local.fargate_secrets)
@@ -389,7 +389,7 @@ resource "terraform_data" "service_check" {
     }
     precondition {
       condition     = length(distinct(local.component_queues)) == length(local.component_queues)
-      error_message = "A queue has one consumer: a queue in consumers runs on Lambda and leaves the workers, and no two workers or consumers share one (ADR 0039)."
+      error_message = "A queue has one consumer: a queue in consumers runs on Lambda and leaves the workers, and no two workers or consumers share one."
     }
     precondition {
       condition     = alltrue([for q in local.component_queues : contains(keys(local.messaging.queue_arns), q)])

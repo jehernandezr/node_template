@@ -9,7 +9,7 @@ export class WebCacheControl {
 }
 
 /**
- * How a Flutter web build reaches the web bucket (ADR 0045). A file whose name carries a content hash is immutable;
+ * How a Flutter web build reaches the web bucket. A file whose name carries a content hash is immutable;
  * every other file, among them `index.html`, `flutter_bootstrap.js`, `main.dart.js` and the deferred `.part.js` files,
  * is `no-cache`, so a browser revalidates it on every load. Source maps are never published. Nothing is deleted on
  * publish: the files of earlier releases that the new one no longer has are tagged stale, and the bucket lifecycle

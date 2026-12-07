@@ -43,7 +43,7 @@ describe('ServiceGenerator', () => {
     }
   });
 
-  it('lays out src/ as ADR 0051: the definition, the root module, the config and three folders', async () => {
+  it('lays out src/ as the service layout: the definition, the root module, the config and three folders', async () => {
     const workspace = new GeneratorWorkspace();
     const src = `${GeneratorWorkspace.BACKEND}/apps/stock-items/src/`;
 

@@ -8,7 +8,7 @@ import type { AwsCredentialsProvider } from '../aws-credentials-provider.ts';
 import { NodeSha256 } from '../sigv4/node-sha256.ts';
 
 /**
- * RDS signer: the password of each connection is an IAM authentication token for RDS Proxy or a replica (ADR 0041).
+ * RDS signer: the password of each connection is an IAM authentication token for RDS Proxy or a replica.
  * The token is `GET https://<host>:<port>/?Action=connect&DBUser=<user>` presigned with SigV4 for the `rds-db`
  * service, without the scheme, and lasts 15 minutes. The pool asks on every new connection, so an expired token is
  * never presented; temporary credentials of the task or function role are resolved on every signature.

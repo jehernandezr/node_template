@@ -1,7 +1,7 @@
 # smoke-inbox module
 
 Test inbox of the deploy smoke tests: SES receives every address of a domain and hands each email to an SQS queue
-that the suite reads ([ADR 0043](../../../../../docs/adr/0043-deploy-migrations-and-rollback.md)). The platform stack
+that the suite reads. The platform stack
 creates it outside prod only.
 
 ## What it creates

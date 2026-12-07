@@ -10,7 +10,7 @@ const LIVE_DOCS = [
   'CLAUDE.md',
   'README.md',
   'CONTRIBUTING.md',
-  ...['docs', 'docs/plan', '.claude/agents'].flatMap((folder) =>
+  ...['docs', '.claude/agents'].flatMap((folder) =>
     readdirSync(join(ROOT, folder))
       .filter((name) => name.endsWith('.md'))
       .map((name) => `${folder}/${name}`),
@@ -65,7 +65,11 @@ class NxCommandList {
 describe('verification commands', () => {
   it('gives --coverage only to commands whose targets all run Jest', () => {
     const workflow = new NxCommandList(
-      readFileSync(join(ROOT, '.claude/workflows/phase-cycle.js'), 'utf8'),
+      ['backend.md', 'frontend.md']
+        .map((agent) =>
+          readFileSync(join(ROOT, '.claude/agents', agent), 'utf8'),
+        )
+        .join('\n'),
     );
     const mixed = workflow
       .commands()

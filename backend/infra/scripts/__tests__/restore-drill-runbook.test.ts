@@ -12,13 +12,12 @@ const runbook = readFileSync(
     '..',
     '..',
     'docs',
-    'runbooks',
-    'restore-drill.md',
+    'ARCHITECTURE.md',
   ),
   'utf8',
 );
 
-describe('restore drill runbook', () => {
+describe('restore drill in ARCHITECTURE', () => {
   it('gives the restored instance a managed master secret of its own before reading it', () => {
     const restore = runbook.indexOf(
       'aws rds restore-db-instance-to-point-in-time',

@@ -468,7 +468,7 @@ jobs:
         run: pnpm nx run backend-tooling:lint --skip-nx-cache
 
       # A drop, rename, column type change, SET NOT NULL or truncate in a migration's up() runs only in a class with
-      # readonly phase = MigrationPhase.Contract, released once no deployed code uses the old shape (ADR 0043).
+      # readonly phase = MigrationPhase.Contract, released once no deployed code uses the old shape.
       - name: Migration safety
         run: pnpm nx run migration-safety:check --skip-nx-cache
 
@@ -520,7 +520,7 @@ jobs:
         run: pnpm nx run contracts-export:check
 
       # An event or command version removed since the base stays while a queue of the base or new topology still
-      # consumes or sends it, because services deploy in any order (ADR 0043).
+      # consumes or sends it, because services deploy in any order.
       - name: Contract compatibility with the base
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}

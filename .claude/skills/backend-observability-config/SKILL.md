@@ -11,7 +11,7 @@ paths:
 
 # Configuration and observability
 
-References: ADR 0004 (OpenTelemetry and OpenObserve), ADR 0003 (the `traceId` is a UUIDv7).
+Observability is OpenTelemetry and OpenObserve, and the `traceId` is a UUIDv7 (see ARCHITECTURE).
 
 ## Validated configuration
 

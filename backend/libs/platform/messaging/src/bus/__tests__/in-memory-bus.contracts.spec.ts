@@ -27,7 +27,7 @@ import { InMemoryProcessedMessageStore } from '../../__tests__/utils/in-memory-p
 /**
  * Copy of `SessionRevokedEvent` from `@contracts/identity`, declared with the
  * same kit. `@platform/messaging` cannot import a service's contracts
- * (dependency rules of ADR 0015), but the bus receives the
+ * (dependency rules between projects), but the bus receives the
  * `defineEvent` descriptor as is, just as it would receive the identity one.
  */
 const SessionRevoked = defineEvent({

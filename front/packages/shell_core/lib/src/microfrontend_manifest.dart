@@ -28,7 +28,7 @@ typedef DeepLinkResolver = String? Function(
 ///
 /// Declare screens with [screens] (builders `(scope, {params})`, no
 /// `BuildContext`) and the lifecycle with [lifecycleFactory]. The contract is
-/// described in ADR 0018.
+/// described in ARCHITECTURE.
 final class MicrofrontendManifest {
   /// Creates a manifest. Every absolute path in [screens] must
   /// start with `/${id.pathSegment}`.

@@ -1,4 +1,4 @@
-/// Checks the import boundaries of a microfrontend (ADR 0015 and 0018).
+/// Checks the import boundaries of a microfrontend.
 ///
 /// - It does not depend on another microfrontend: they depend only on `front/packages`. With
 /// pub workspaces an `import 'package:mf_x/...'` compiles even if not

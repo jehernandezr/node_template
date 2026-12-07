@@ -42,7 +42,7 @@ import type { TelemetryOptions } from './telemetry-options.ts';
 import { UuidV7TraceIdGenerator } from './uuid-v7-trace-id-generator.ts';
 
 /**
- * Starts OpenTelemetry (ADR 0004, ADR 0046): traces, metrics and logs over OTLP HTTP, straight to OpenObserve in AWS
+ * Starts OpenTelemetry: traces, metrics and logs over OTLP HTTP, straight to OpenObserve in AWS
  * and to the Collector locally. It starts early, outside Nest, before importing the instrumented modules;
  * `ObservabilityModule` only shuts it down when the application closes.
  *

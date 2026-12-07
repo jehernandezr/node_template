@@ -2,7 +2,7 @@
 # Reads the outputs of the account's global stack and leaves them as ARTIFACTS_BUCKET and ECR_PREFIX.
 # Usage: read-global-outputs.sh <environment>
 # Writes to $GITHUB_ENV if it exists; outside Actions it prints them on stdout.
-# Fails if the global stack of the environment has not been applied (docs/runbooks/first-deploy.md).
+# Fails if the global stack of the environment has not been applied (docs/ARCHITECTURE.md#first-deploy-of-an-account).
 # Variables: DRY_RUN=1 prints the commands and leaves <dry-run> as the value.
 set -euo pipefail
 

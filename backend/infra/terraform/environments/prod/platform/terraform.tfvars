@@ -1,7 +1,7 @@
 region       = "us-east-1"
 state_bucket = "node-template-prod-tfstate"
 
-# One VPC Lattice service per directory under environments/prod/services, for its internal API (ADR 0040).
+# One VPC Lattice service per directory under environments/prod/services, for its internal API.
 services = ["billing", "identity", "notifications", "reports", "tasks"]
 
 # Alarms and costs: a destination is required in prod. The mailbox is not committed: the deploy passes it
@@ -9,10 +9,10 @@ services = ["billing", "identity", "notifications", "reports", "tasks"]
 # An existing SNS topic can replace it with alarm_topic_arn.
 monthly_budget = 1500
 
-# Real time (ADR 0045): the ALB behind CloudFront, its regional certificate and its origin record
+# Real time: the ALB behind CloudFront, its regional certificate and its origin record
 # realtime-us.example.com are created in the environment zone of the global stack, with no value here.
 
-# Inside the VPC (ADR 0045): the internal API ALB and the OpenObserve ALB serve HTTPS with regional certificates
+# Inside the VPC: the internal API ALB and the OpenObserve ALB serve HTTPS with regional certificates
 # for api-internal-us.<zone> and observability-us.<zone>, which this stack issues; the plan fails without it.
 internal_alb_tls = true
 
@@ -22,7 +22,7 @@ ses_domain = "example.com"
 # Files. Not created without a value.
 # files_cors_allowed_origins    = ["https://app.example.com"]
 
-# OpenObserve runs with compute (ADR 0046); its root login is observability@<domain> unless set here.
+# OpenObserve runs with compute; its root login is observability@<domain> unless set here.
 # observability_root_user_email = "observability@example.com"
 
 secret_recovery_window_days = 30

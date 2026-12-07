@@ -14,13 +14,13 @@ log() {
 }
 
 # Stops with exit 2 when one of the named variables is set outside the emulator: each replaces a step of the real
-# path (backend/infra/emulator/runtime.json, ADR 0050), so only a run outside GitHub Actions, with EMULATOR_STATE_DIR
+# path (backend/infra/emulator/runtime.json), so only a run outside GitHub Actions, with EMULATOR_STATE_DIR
 # and with AWS_ENDPOINT_URL on the emulator host may set it. A shell that holds a real session never takes a stand-in.
 require_real_path() {
   local name
   for name in "$@"; do
     if [[ -n "${!name:-}" ]] && ! on_emulator; then
-      log "$name replaces a step of the real path: only the emulator sets it (ADR 0050)"
+      log "$name replaces a step of the real path: only the emulator sets it"
       exit 2
     fi
   done

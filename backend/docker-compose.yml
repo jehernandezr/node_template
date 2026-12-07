@@ -4,7 +4,7 @@
 # Ports are published only on 127.0.0.1: nothing is exposed to the local network.
 #
 # Usage: docker compose up -d --wait  (or backend/infra/scripts/local.sh up)
-# Full guide: docs/local-development.md
+# Full guide: docs/ARCHITECTURE.md#run-it-locally
 
 name: node-template-local
 
@@ -72,7 +72,7 @@ services:
 
   localstack:
     # 4.14.0 is the last 4.x version. Dated versions (2026.x) may require
-    # LOCALSTACK_AUTH_TOKEN: check the current plan before upgrading (docs/local-development.md).
+    # LOCALSTACK_AUTH_TOKEN: check the current plan before upgrading (docs/ARCHITECTURE.md#run-it-locally).
     image: localstack/localstack:4.14.0@sha256:3ebc37595918b8accb852f8048fef2aff047d465167edd655528065b07bc364a
     environment:
       SERVICES: sqs,sns,s3,s3control,kms,scheduler,ses,secretsmanager,sts,iam,cloudwatch,logs

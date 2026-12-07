@@ -16,7 +16,7 @@ locals {
   private_cidrs = [for i in range(2) : cidrsubnet(var.vpc_cidr, 6, i + 2)]
   data_cidrs    = [for i in range(2) : cidrsubnet(var.vpc_cidr, 6, i + 4)]
 
-  # Internet egress only for the private application subnets (ADR 0016).
+  # Internet egress only for the private application subnets.
   # none: no NAT. single_nat: one NAT in the first AZ. per_az_nat: one NAT per AZ.
   nat_count = { none = 0, single_nat = 1, per_az_nat = 2 }[var.egress]
 

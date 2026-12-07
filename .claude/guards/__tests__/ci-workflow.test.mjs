@@ -295,10 +295,7 @@ describe('CI workflow', () => {
         /^ {4}if: (?!.*pull_request)/m,
         `${job} must run on pull requests`,
       );
-      for (const file of [
-        'docs/plan/f12-infra-and-deployment.md',
-        'docs/runbooks/deploy-and-rollback.md',
-      ]) {
+      for (const file of ['docs/ARCHITECTURE.md']) {
         assert.ok(named(file).includes(job), `${file} must require ${job}`);
       }
     }

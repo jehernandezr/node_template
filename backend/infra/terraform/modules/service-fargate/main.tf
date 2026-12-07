@@ -15,7 +15,7 @@ locals {
   )
 
   # The resource of the telemetry. The exporter endpoint, its headers and the sampler come from service-base:
-  # each process exports straight to OpenObserve, with no sidecar (ADR 0046).
+  # each process exports straight to OpenObserve, with no sidecar.
   otel_resource_env = {
     OTEL_SERVICE_NAME        = var.service_name
     OTEL_RESOURCE_ATTRIBUTES = "service.namespace=${var.name_prefix},deployment.environment=${var.environment}"
@@ -88,7 +88,7 @@ resource "terraform_data" "input_check" {
 
     precondition {
       condition     = var.lattice == null || try(var.lattice.container_port != var.container_port, true)
-      error_message = "lattice.container_port must differ from container_port: only the Lattice target port trusts the caller identity header (ADR 0040)."
+      error_message = "lattice.container_port must differ from container_port: only the Lattice target port trusts the caller identity header."
     }
 
     precondition {

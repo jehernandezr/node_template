@@ -3,7 +3,7 @@ import { InvalidTraceContextError } from '../errors/invalid-trace-context.error.
 import type { TraceparentFields } from './traceparent-fields.ts';
 
 /**
- * Relation between the platform `traceId` (UUIDv7, ADR 0003) and the
+ * Relation between the platform `traceId` (UUIDv7) and the
  * W3C/OpenTelemetry trace id: the 128 bits of the UUIDv7 written as 32 lowercase
  * hex are the W3C trace-id. The conversion works both ways. The formatting
  * operations are static; generation uses the injected sources.

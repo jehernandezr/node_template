@@ -15,7 +15,7 @@ workers = {
 }
 
 # Non-secret values. The JWKS URL and the WebAuthn origins and relying party come from common.tfvars (service-base).
-# The INTERNAL_API_* variables come from service-base: calls signed with SigV4 through VPC Lattice (ADR 0040).
+# The INTERNAL_API_* variables come from service-base: calls signed with SigV4 through VPC Lattice.
 environment_variables = {
   IDENTITY_DEFAULT_TENANT_ID  = "018f0000-0000-7000-8000-0000000000a1"
   IDENTITY_MAILER             = "notifications"
@@ -23,7 +23,7 @@ environment_variables = {
   WEBAUTHN_RP_NAME            = "Node template staging"
 }
 
-# Secrets this stack generates once, without their values reaching the state (ADR 0041). It also creates the
+# Secrets this stack generates once, without their values reaching the state. It also creates the
 # IDENTITY_SIGNING_KEYS container, which the signing-keys task fills.
 generated_secrets = [
   "IDENTITY_EMAIL_PEPPER",

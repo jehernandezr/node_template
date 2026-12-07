@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Checks, before any apply, that the account of the deploy role holds exactly the artifacts of the manifest
-# (ADR 0043): for each service, the image tagged sha-<commit> has the manifest digest and the package
+#: for each service, the image tagged sha-<commit> has the manifest digest and the package
 # lambda/<service>/<commit>.zip has its SHA-256. A mismatch or a missing artifact stops the deploy. For each service
 # it writes $ARTIFACTS_DIR/<service>.env with TF_VAR_image (pinned by digest) and TF_VAR_lambda_package (pinned by
 # object version), which deploy-environment.sh loads before planning the service stack.

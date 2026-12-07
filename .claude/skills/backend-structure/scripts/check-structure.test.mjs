@@ -521,7 +521,7 @@ describe('check-structure.mjs', () => {
   describe('service and module layout', () => {
     const MODULE = 'backend/apps/tasks/src/modules/tasks';
 
-    it('accepts the layout of ADR 0051', () => {
+    it('accepts the service and module layout', () => {
       repo
         .write(
           'backend/apps/tasks/src/tasks.service.ts',

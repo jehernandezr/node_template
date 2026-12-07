@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Creates the Terraform state bucket of one account, once, before its first global apply
-# (docs/runbooks/first-deploy.md). The bucket and region come from
+# (docs/ARCHITECTURE.md#first-deploy-of-an-account). The bucket and region come from
 # environments/<environment>/global/backend.tfvars. The bucket is versioned, encrypted with KMS,
 # private and TLS-only; Terraform locks the state with S3 native locking (use_lockfile), so no
 # DynamoDB table is needed. Running it again changes nothing: an existing bucket of this account is

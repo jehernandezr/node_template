@@ -6,7 +6,7 @@ locals {
 
   # The resource of the telemetry. The exporter endpoint, its headers (from SECRETS_MAP) and the sampler come from
   # service-base: the SDK in the bundle exports straight to OpenObserve and flushes before each invocation returns,
-  # with no layer (ADR 0046).
+  # with no layer.
   otel_resource_env = {
     OTEL_SERVICE_NAME        = var.function_name
     OTEL_RESOURCE_ATTRIBUTES = "service.namespace=${var.name_prefix},deployment.environment=${var.environment}"

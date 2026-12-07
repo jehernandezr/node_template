@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Deploys one environment from its saved plans, in the order of ADR 0043. The pipeline runs it; it is the only
+# Deploys one environment from its saved plans, in the pipeline order. The pipeline runs it; it is the only
 # place that orders the stacks, the one-off tasks and the checks.
 #   deploy-environment.sh <environment> preview   # plans every stack read-only and keeps <label>.changes.json in
 #                                                 # PREVIEW_DIR, for the reviewers and for the deploy job
@@ -26,7 +26,7 @@
 # (required: where preview writes and what deploy and rollback check against), PLAN_DIR, ARTIFACTS_DIR, SMOKE=0
 # skips the suite, TF_ROOT (in a rollback, the Terraform tree of the rollback commit), DRY_RUN=1 prints every write
 # (apply, one-off task, suite) instead of running it while the reads still run.
-# Steps another runtime replaces (the emulator, through backend/infra/emulator/runtime.json, ADR 0050), each refused
+# Steps another runtime replaces (the emulator, through backend/infra/emulator/runtime.json), each refused
 # without EMULATOR_STATE_DIR or inside GitHub Actions: ONE_OFF_TASK (a command with the arguments of
 # run-one-off-task.sh), SERVICE_STABLE (a command that gets the service and the file with its service-base outputs,
 # instead of the ECS stability and target health check), SMOKE_BASE_URL (the origin of the suite instead of

@@ -12,7 +12,7 @@ workers = {
 }
 
 # Non-secret values.
-# The INTERNAL_API_* variables come from service-base: calls signed with SigV4 through VPC Lattice (ADR 0040).
+# The INTERNAL_API_* variables come from service-base: calls signed with SigV4 through VPC Lattice.
 environment_variables = {
   SEARCH_MODE                  = "text"
   SEARCH_LANGUAGE              = "spanish"

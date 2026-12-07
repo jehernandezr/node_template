@@ -9,7 +9,7 @@ import {
 
 /**
  * `email_messages`, in the catalog: what went out with which template and to which hash, without body or address. It is
- * global by `messageId` because an identity email may have no tenant (ADR 0030), and it has no
+ * global by `messageId` because an identity email may have no tenant, and it has no
  * `created_by` or `updated_by` because only the service writes it.
  */
 @Entity({ name: 'email_messages' })

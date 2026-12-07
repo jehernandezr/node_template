@@ -1,10 +1,10 @@
-# Deploys the platform (ADR 0043). A successful CI run on main builds the artifacts once and deploys dev; a manual
+# Deploys the platform. A successful CI run on main builds the artifacts once and deploys dev; a manual
 # run promotes a commit already deployed to the previous environment (dev to staging, staging to prod) by digest, or
 # rolls an environment back to a commit deployed there before. Every run previews every stack with the read-only plan
 # role in the unreviewed <environment>-plan GitHub environment; the deploy job then runs in the <environment> GitHub
 # environment, whose reviewers approve after reading that preview, and plans and applies each stack from its own
 # saved plan. The service list and order come from the folders under environments/<environment>/services. In F12
-# prod runs the preview only, unless the repository variable PROD_APPLY is true. docs/runbooks/deploy-and-rollback.md
+# prod runs the preview only, unless the repository variable PROD_APPLY is true. docs/ARCHITECTURE.md#deploy-and-rollback
 # lists the GitHub environments and variables.
 name: Deploy
 

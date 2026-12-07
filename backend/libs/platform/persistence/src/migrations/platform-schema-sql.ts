@@ -148,7 +148,7 @@ $fn$`,
   ];
 
   /**
-   * Partition maintenance as the owner of the tables (ADR 0041): the service connects as its app role, which owns
+   * Partition maintenance as the owner of the tables: the service connects as its app role, which owns
    * no table and cannot create, detach or drop partitions. The partition functions run with the rights of their
    * owner, the role that ran the migrations, with a fixed `search_path`:
    * - `platform_ensure_partitions` and `platform_detach_partitions_before` become `SECURITY DEFINER`.
@@ -202,7 +202,7 @@ $fn$`,
       CASE WHEN registered.partition_step = 'month' THEN 'YYYYMM' ELSE 'YYYYMMDD' END)`;
 
   /**
-   * Limits the owner's partition functions to the tables and partitions they are meant for (ADR 0041):
+   * Limits the owner's partition functions to the tables and partitions they are meant for:
    * - `platform_partitioned_tables` lists each parent with its step and its `retention`, in steps, or none when its
    *   partitions are never detached or dropped. Migrations fill it through `registerPartitionedTableSql`. Row level
    *   security without policies hides it from every role but its owner, so the DML that the app role gets on every

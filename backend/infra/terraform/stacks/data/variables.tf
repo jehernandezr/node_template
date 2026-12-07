@@ -1,6 +1,6 @@
 variable "db_services" {
   description = <<-EOT
-    Services with a database. Each one gets three roles (ADR 0041): <service>_owner, which owns its catalog
+    Services with a database. Each one gets three roles: <service>_owner, which owns its catalog
     database (<service>_catalog) and one database per logical shard (<service>_shard_<n>); <service>_app, with DML
     only; and <service>_reader, with SELECT through IAM tokens on the replicas. The owner and app passwords are
     rotated secrets that only RDS Proxy reads. The databases are the same as in the local environment.
@@ -21,7 +21,7 @@ variable "db_services" {
 
   validation {
     condition     = length(distinct([for svc in values(var.db_services) : svc.shards])) <= 1
-    error_message = "Every service has the same number of shards: without TENANT_MOVE_TARGETS, the group shard_<n> is <service>_shard_<n> in every service (ADR 0032)."
+    error_message = "Every service has the same number of shards: without TENANT_MOVE_TARGETS, the group shard_<n> is <service>_shard_<n> in every service."
   }
 }
 
@@ -91,13 +91,13 @@ variable "db_deletion_protection" {
 }
 
 variable "db_backup_retention_period" {
-  description = "RDS backup retention in days (PITR). ADR 0043 sets 7 days in dev, 14 in staging and 35 in prod; a deployed environment never keeps less."
+  description = "RDS backup retention in days (PITR). 7 days in dev, 14 in staging and 35 in prod; a deployed environment never keeps less."
   type        = number
   default     = 7
 
   validation {
     condition     = var.db_backup_retention_period >= lookup({ dev = 7, staging = 14, prod = 35 }, var.environment, 1) && var.db_backup_retention_period <= 35
-    error_message = "db_backup_retention_period must be at least 7 days in dev, 14 in staging and 35 in prod (ADR 0043), and at most 35."
+    error_message = "db_backup_retention_period must be at least 7 days in dev, 14 in staging and 35 in prod, and at most 35."
   }
 }
 

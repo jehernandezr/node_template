@@ -32,7 +32,7 @@ export interface JobExecutionSignals {
 /**
  * One run of a job: takes the lock if it is exclusive, keeps it while the job runs, applies the maximum time and
  * measures. A run that throws, or that reports items it could not handle, adds one to `ScheduledJobFailures`
- * (ADR 0046).
+ *.
  */
 export class JobExecution {
   private static readonly RENEWALS_PER_LEASE = 3;

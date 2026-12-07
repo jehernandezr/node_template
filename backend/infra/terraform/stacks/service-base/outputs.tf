@@ -66,7 +66,7 @@ output "one_off_task" {
 }
 
 output "migrate_task" {
-  description = "What the pipeline needs to register and run the migrate task with the new image, in the shape of one_off_task. It has its own roles and log group, and its environment is the one every Fargate task of the service gets with the owner role as DB_USER (ADR 0041)."
+  description = "What the pipeline needs to register and run the migrate task with the new image, in the shape of one_off_task. It has its own roles and log group, and its environment is the one every Fargate task of the service gets with the owner role as DB_USER."
   value       = local.one_off_tasks["migrate"]
 }
 
@@ -76,6 +76,6 @@ output "signing_keys_task" {
 }
 
 output "seed_task" {
-  description = "Identity only, null otherwise: the task the pipeline runs as seed after the last service, which is one_off_task (ADR 0043)."
+  description = "Identity only, null otherwise: the task the pipeline runs as seed after the last service, which is one_off_task."
   value       = local.identity ? local.one_off_tasks["one-off"] : null
 }

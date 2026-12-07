@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Copies the artifacts of one service of a commit from the dev account into the account of the deploy role
-# (ADR 0043): the image with crane copy, by the digest the manifest records, to <ECR_PREFIX>/<service>:sha-<commit>,
+#: the image with crane copy, by the digest the manifest records, to <ECR_PREFIX>/<service>:sha-<commit>,
 # and the Lambda package with aws s3 cp, after checking its SHA-256 against the manifest. What the target already
 # holds is kept; verify-artifacts.sh then checks it before any apply. A package whose hash differs from the manifest
 # stops the promotion before anything is uploaded.
@@ -8,7 +8,7 @@
 # Variables: SOURCE_REGISTRY (the dev registry host), SOURCE_ECR_PREFIX, SOURCE_ARTIFACTS_BUCKET, ECR_PREFIX,
 # ARTIFACTS_BUCKET, AWS_REGION (required), ARTIFACTS_DIR (.artifacts), DRY_RUN=1 prints the copies and uploads.
 # CRANE, refused without EMULATOR_STATE_DIR or inside GitHub Actions, names a command that copies like crane copy
-# where the registry is not ECR (the emulator registry of backend/infra/emulator/runtime.json, ADR 0050).
+# where the registry is not ECR (the emulator registry of backend/infra/emulator/runtime.json).
 set -euo pipefail
 
 # shellcheck source=pipeline-common.sh

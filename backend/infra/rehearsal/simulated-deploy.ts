@@ -536,7 +536,7 @@ export class TerraformPluginRetry {
 }
 
 /**
- * The simulated deploy of the `dev` environment on the full profile of the emulator stack, in the order of ADR 0043:
+ * The simulated deploy of the `dev` environment on the full profile of the emulator stack, in the order of the real pipeline:
  * every Terraform stack applied with the pipeline's own `deploy-aws.sh` against the emulator, with the database
  * bootstrap handler run right after the data stack, then the five services on the emulator data plane, configured
  * from their service-base outputs, with the signing-keys, migrate and seed one-off containers. The containers stand
@@ -1693,7 +1693,7 @@ export class SimulatedDeploy {
 
   /**
    * Requires that the PostgreSQL primary, its replica and every Valkey cluster node refuse a connection without TLS
-   * and accept one with it (ADR 0050).
+   * and accept one with it.
    * @throws Error naming each data store that accepted plain text or refused TLS.
    */
   expectPlainConnectionsRefused() {
@@ -2040,7 +2040,7 @@ export class SimulatedDeploy {
 
   /**
    * Sends an internal call with a forged `x-amzn-lattice-identity` through every public entry and fails when one
-   * answers anything a handler could have sent (ADR 0040): the gateway must not route `/internal` (404), and the
+   * answers anything a handler could have sent: the gateway must not route `/internal` (404), and the
    * function URL of each Lambda API, the container port of each API and the container port of the Lattice probe must
    * refuse the call (401). The Lattice probe keeps the deployed `INTERNAL_API_AUTH=iam`, so its container port refuses
    * the call only while the header is ignored there; the same call on its Lattice target port must reach a handler,

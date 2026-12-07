@@ -16,7 +16,7 @@ Web and mobile share screens, so the layout responds to the available space, not
 - The decision is made from the available width: `Breakpoint.of(context)` (compact below 600, medium up to 1024, expanded from 1024) or `LayoutBuilder` for a container's width. Do not ask for "phone" or "tablet", nor for the platform, nor use `OrientationBuilder` high up in the tree. <!-- id: front-adaptive-layout.1 -->
 - A screen with different versions per width uses `PlatformScreen(compact:, medium:, expanded:)`. If a version is missing, it falls back to the smaller one. <!-- id: front-adaptive-layout.2 -->
 - Reading content or a form does not stretch on wide screens: `ContentColumn` from `ui` (a `Center` with a `ConstrainedBox`, `maxWidth` defaulting to `AppLayout.readingWidth`). <!-- id: front-adaptive-layout.3 -->
-- Each screen owns a single top bar through `AppPage` (ADR 0018). The shell draws the frame with `AdaptiveScaffold` and `ShellChrome`. <!-- id: front-adaptive-layout.4 -->
+- Each screen owns a single top bar through `AppPage`. The shell draws the frame with `AdaptiveScaffold` and `ShellChrome`. <!-- id: front-adaptive-layout.4 -->
 - A list that grows with the width becomes a `GridView` with `SliverGridDelegateWithMaxCrossAxisExtent`. <!-- id: front-adaptive-layout.5 -->
 - `Expanded` and `Flexible` split the space of a `Row` or `Column`. A `Text` inside a `Row` goes in `Expanded` or `Flexible` so it does not overflow. <!-- id: front-adaptive-layout.6 -->
 - A list of unknown length is `ListView.builder` or `ListView.separated`. A `Column` inside a `SingleChildScrollView` is only for short, fixed content. <!-- id: front-adaptive-layout.7 -->

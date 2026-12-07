@@ -45,7 +45,7 @@ export const databaseConfigSchema = z
     DEPLOY_ENVIRONMENT: z
       .enum(DeployEnvironment)
       .default(DeployEnvironment.Local),
-    /** `password` presents `DB_PASSWORD`; `iam` signs a fresh token per connection (ADR 0041). */
+    /** `password` presents `DB_PASSWORD`; `iam` signs a fresh token per connection. */
     DB_AUTH: z.enum(DatabaseAuth).default(DatabaseAuth.Password),
     /** User of the primary: the service's app role, or its owner role in the migrate task. */
     DB_USER: z.string().trim().min(1),

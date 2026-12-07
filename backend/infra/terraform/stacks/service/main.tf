@@ -1,6 +1,6 @@
 # The runtime of a microservice, with its own state: its API (Lambda or Fargate), and optionally realtime
 # (Fargate behind the real-time ALB, reached through CloudFront), Fargate workers and Lambda consumers. Their roles, log groups, security
-# groups and shared environment come from its service-base stack (ADR 0043), which is applied first. It reads
+# groups and shared environment come from its service-base stack, which is applied first. It reads
 # network, platform and messaging from their stacks; it does not modify them, except for the routes it adds
 # to the shared API and the rules of its listeners.
 
@@ -14,7 +14,7 @@ locals {
   uses_lambda = local.api_lambda || length(var.consumers) > 0
   uses_ecs    = local.api_fargate || var.realtime != null || length(var.workers) > 0
 
-  # Listener priority: the fixed entry of the service in listener-priorities.json (ADR 0039).
+  # Listener priority: the fixed entry of the service in listener-priorities.json.
   listener_priorities = jsondecode(file("${path.module}/../../listener-priorities.json"))
   listener_priority   = lookup(local.listener_priorities, local.svc, null)
   uses_listener       = local.api_fargate || var.realtime != null
@@ -96,7 +96,7 @@ resource "terraform_data" "service_check" {
     }
     precondition {
       condition     = length(setintersection(compact(values(local.worker_queues)), values(local.consumer_queues))) == 0
-      error_message = "A queue in consumers runs on Lambda only: no worker polls it (ADR 0039)."
+      error_message = "A queue in consumers runs on Lambda only: no worker polls it."
     }
     precondition {
       condition     = alltrue([for q in values(local.worker_queues) : q == null || contains(keys(local.messaging.queue_names), q)]) && alltrue([for q in values(local.consumer_queues) : q != null && contains(keys(local.messaging.queue_arns), q)])

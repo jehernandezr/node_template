@@ -2,7 +2,7 @@ import { MigrationPhase, SessionSetting } from '@platform/persistence';
 import type { MigrationInterface, QueryRunner } from 'typeorm';
 
 /**
- * Row security of the `saga` tables (ADR 0029): the tenant and maintenance policies on `saga.instances`, and on
+ * Row security of the `saga` tables: the tenant and maintenance policies on `saga.instances`, and on
  * `saga.step_log` a policy that shows a log entry only when its instance is visible. It is a contract step: every
  * release that runs with it reads the saga tables inside a tenant session or a maintenance session.
  */

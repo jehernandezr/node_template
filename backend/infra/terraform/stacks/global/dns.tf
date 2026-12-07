@@ -1,4 +1,4 @@
-# The environment's public hosted zone and the CloudFront certificate (ADR 0042, ADR 0045). dev and
+# The environment's public hosted zone and the CloudFront certificate. dev and
 # staging create <environment>.<domain>; the user delegates it from the apex zone with the name_servers
 # output. prod reads the apex zone, which the user creates in the prod account.
 

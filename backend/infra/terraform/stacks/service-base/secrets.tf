@@ -1,4 +1,4 @@
-# The secrets of the service (ADR 0041). This stack owns them, so they exist before the one-off tasks and the
+# The secrets of the service. This stack owns them, so they exist before the one-off tasks and the
 # runtime of the service. A generated secret is an ephemeral random value written through a write-only attribute,
 # so no value reaches the state. Identity also owns its signing-key container, filled by its signing-keys task.
 

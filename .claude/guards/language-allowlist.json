@@ -21,14 +21,6 @@
       "reason": "notification texts the user reads"
     },
     {
-      "pattern": "docs/audits/**",
-      "reason": "historical audit snapshots"
-    },
-    {
-      "pattern": "docs/plan/archive/**",
-      "reason": "archived hand-off notes"
-    },
-    {
       "pattern": ".claude/guards/spanish-detector.mjs",
       "reason": "holds the Spanish word list"
     },

@@ -34,12 +34,12 @@ run "plans_with_the_environment_values" {
 
   assert {
     condition     = contains(output.alarm_names, "${var.name_prefix}-${var.service_name}-sagas-awaiting-intervention") && (var.api == null || (contains(output.alarm_names, "${var.name_prefix}-${var.service_name}-api-5xx-rate") && contains(output.alarm_names, "${var.name_prefix}-${var.service_name}-api-p99-latency") && contains(output.alarm_names, "${var.name_prefix}-${var.service_name}-api-no-healthy-targets") == (output.api_runtime == "fargate")))
-    error_message = "Every service has the alarm catalog of ADR 0046: its sagas awaiting intervention and, with an API, its 5xx rate and p99 latency, plus no healthy targets on Fargate."
+    error_message = "Every service has the alarm catalog: its sagas awaiting intervention and, with an API, its 5xx rate and p99 latency, plus no healthy targets on Fargate."
   }
 
   assert {
     condition     = length(aws_cloudwatch_metric_alarm.counter) == length(var.alarms.counters) && alltrue([for counter in var.alarms.counters : contains(keys(aws_cloudwatch_metric_alarm.counter), counter)]) && (var.service_name != "billing" || contains(output.alarm_names, "${var.name_prefix}-billing-unexpected-payments"))
-    error_message = "Each alarm counter of the service has its alarm, and billing alarms on an approved charge on an invoice that was already paid (ADR 0031)."
+    error_message = "Each alarm counter of the service has its alarm, and billing alarms on an approved charge on an invoice that was already paid."
   }
 
   assert {
@@ -80,7 +80,7 @@ run "plans_with_the_environment_values" {
       length(aws_vpclattice_auth_policy.internal_api) == (var.api == null || length(local.callers) == 0 ? 0 : 1) &&
       alltrue([for policy in aws_vpclattice_auth_policy.internal_api : jsondecode(policy.policy).Statement[0].Condition.ArnLike["aws:PrincipalArn"] == local.caller_role_patterns])
     )
-    error_message = "The API joins its VPC Lattice service and its auth policy admits exactly the roles of its callers in topology.json (ADR 0040)."
+    error_message = "The API joins its VPC Lattice service and its auth policy admits exactly the roles of its callers in topology.json."
   }
 
   assert {
@@ -88,7 +88,7 @@ run "plans_with_the_environment_values" {
       for rule in aws_vpc_security_group_ingress_rule.api_from_lattice :
       rule.from_port == var.api.lattice_port && rule.to_port == var.api.lattice_port && var.api.lattice_port != var.api.container_port
     ]) && alltrue([for group in aws_vpclattice_target_group.internal_api : group.type != "IP" || group.config[0].port == var.api.lattice_port])
-    error_message = "A Fargate API admits Lattice only on its Lattice target port, apart from the container port the internal ALB reaches, so a public request never reaches the port that trusts the identity header (ADR 0040)."
+    error_message = "A Fargate API admits Lattice only on its Lattice target port, apart from the container port the internal ALB reaches, so a public request never reaches the port that trusts the identity header."
   }
 
   assert {
@@ -98,21 +98,21 @@ run "plans_with_the_environment_values" {
 
   assert {
     condition     = alltrue([for component in module.realtime : component.listener_rule_http_header_names == tolist(["X-Origin-Verify"])])
-    error_message = "Every real-time listener rule requires X-Origin-Verify, so only CloudFront reaches it (ADR 0045)."
+    error_message = "Every real-time listener rule requires X-Origin-Verify, so only CloudFront reaches it."
   }
 
   assert {
     condition     = length(module.worker) > 0 && alltrue([for worker in module.worker : worker.min_capacity >= 1])
-    error_message = "Every service has a worker with at least one task for the outbox relay, the jobs and saga recovery (ADR 0039)."
+    error_message = "Every service has a worker with at least one task for the outbox relay, the jobs and saga recovery."
   }
 
   assert {
     condition     = alltrue([for key, service in output.ecs_services : service.target_group_arn == null if !contains(["api", "realtime"], key)])
-    error_message = "Workers have no target group for the pipeline to check (ADR 0043)."
+    error_message = "Workers have no target group for the pipeline to check."
   }
 
   assert {
     condition     = var.service_name != "tasks" || (var.environment == "dev") == (length(module.api_lambda) == 1)
-    error_message = "tasks runs its API on Lambda in dev and on Fargate elsewhere, so both runtimes stay in acceptance (ADR 0039)."
+    error_message = "tasks runs its API on Lambda in dev and on Fargate elsewhere, so both runtimes stay in acceptance."
   }
 }

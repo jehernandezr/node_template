@@ -18,7 +18,7 @@ import { BillingDefaults } from './shared/constants/billing-defaults.constants.t
 import { FakePaymentOutcome } from './shared/enums/fake-payment-outcome.enum.ts';
 import { PaymentProviderKind } from './shared/enums/payment-provider-kind.enum.ts';
 
-/** `dev` may still use the fake provider; `staging` and `prod` never charge until a real provider lands (ADR 0046). */
+/** `dev` may still use the fake provider; `staging` and `prod` never charge until a real provider lands. */
 const PAYMENT_PROVIDER = new EnvironmentAllowance<PaymentProviderKind>(
   'BILLING_PAYMENT_PROVIDER',
   {

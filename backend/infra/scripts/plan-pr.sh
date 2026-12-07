@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Plans against dev the stacks a pull request changes (pr-plan-scope-cli.ts), read-only and without the state lock,
-# and writes their changes as Markdown for the pull request comment (ADR 0043). edge is never planned. A plan that
+# and writes their changes as Markdown for the pull request comment. edge is never planned. A plan that
 # fails, for example because the pull request plan role may not read the state of a service with real time, is
 # listed as not planned; the preview after the merge plans every stack.
 # The comment starts with the <!-- terraform-plan --> marker, by which plan-pr.yml finds and updates its own comment.

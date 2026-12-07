@@ -11,7 +11,7 @@ The full plan includes identity with MFA, multitenancy, auditing, messaging with
 - **Infrastructure:** Terraform by stacks (`network`, `platform`, `data`, `messaging`, `edge` and `service`) with a runtime chosen per service (Lambda or Fargate), `local`, `dev`, `staging` and `prod` environments, and one database per shard of each service plus the catalog. Making it deployable is [F12](docs/plan/f12-infra-and-deployment.md).
 - **AI tooling:** backend and front skills, hooks and agents in `.claude/`.
 
-The phases, their status, the execution order by waves and the decision log are in the [plan](docs/plan/README.md), the single source for the project plan.
+The owner's decisions and the pending work, in order, are in [docs/decisions.md](docs/decisions.md).
 
 ## Repository structure
 
@@ -28,11 +28,11 @@ front/          Flutter pub workspace
   microfrontends/  one package per domain
   packages/     api, auth, contracts, i18n, shell_core, shell_host, test_utils, tokens, ui, utils
   tools/        contracts_gen, Nx plugin, check_deferred_chunks.dart and check_microfrontend_boundaries.dart
-docs/           plan (plan/), architecture, ADRs, per-phase designs (design/), audits (audits/) and local development
+docs/           ARCHITECTURE.md, decisions.md and the generated tables
 .claude/        skills, hooks and agents for the AI tooling
 ```
 
-The root only holds Nx as the orchestrator (`nx.json`, `package.json`, `pnpm-workspace.yaml`) and the repository tooling (`.github/`, `.husky/`, commitlint, lint-staged, Prettier and Renovate). See [ADR 0015](docs/adr/0015-repository-structure-and-shared-code.md).
+The root only holds Nx as the orchestrator (`nx.json`, `package.json`, `pnpm-workspace.yaml`) and the repository tooling (`.github/`, `.husky/`, commitlint, lint-staged, Prettier and Renovate). See.
 
 `pnpm install` creates a single `node_modules`, at the root. Backend libraries are Nx projects without a `package.json`: they are imported through TypeScript aliases (`@platform/kernel`), their code lives directly in `src/` and their tests in the `__tests__/` folder of each code folder, with shared test utilities in `__tests__/utils/`. Only apps are compiled, with esbuild, into `backend/dist/<app>`.
 
@@ -64,16 +64,12 @@ pnpm nx run contracts-export:check                                # fails if the
 pnpm nx graph                                                     # opens the project graph
 ```
 
-The local stack starts from `backend/`; the steps are in [Local development](docs/local-development.md).
+The local stack starts from `backend/`; the steps are in [Local development](docs/ARCHITECTURE.md#run-it-locally).
 
 ## Documentation
 
-- [Plan](docs/plan/README.md): phases, status, execution order by waves and decision log, with the details for the [backend](docs/plan/backend.md) and the [front](docs/plan/front.md).
-- [Architecture](docs/ARCHITECTURE.md): principles, structure, dependency rules and how each piece is built.
-- [Architecture decisions (ADR)](docs/adr/README.md): decisions recorded during construction.
-- [Designs](docs/design/): the F4 (identity), F5 to F11 (services, business and scale) and TypeORM persistence with persistent sagas designs. They are historical; the ADRs win.
-- [Audits](docs/audits/): code quality reviews, with their findings.
-- [Runbooks](docs/runbooks/README.md): operating the services, rotating secrets and keys, and moving tenants.
-- [Local development](docs/local-development.md): environment setup, Docker stack, ports and environment variables.
+- [Architecture](docs/ARCHITECTURE.md): how the platform is built, backend and front, and how to operate it ([run it locally](docs/ARCHITECTURE.md#run-it-locally), [operating the platform](docs/ARCHITECTURE.md#operating-the-platform)).
+- [Decisions](docs/decisions.md): the owner's decisions and the pending work.
+- Skills in `.claude/skills` and the `backend` and `frontend` agents in `.claude/agents`: how the owner likes things done.
 - [Contributing](CONTRIBUTING.md): branches, commits, PR review and project rules.
 - [Guide for AI agents](CLAUDE.md): rules that coding tools follow in this repository.

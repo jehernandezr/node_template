@@ -5,7 +5,7 @@ import type { SagaEventPublisher } from './saga-event-publisher.ts';
 
 /**
  * Counts every saga that stops for a person, in `RequiresIntervention` or `CompensationFailed`, in the alarm counter
- * the service stack watches (ADR 0046). It counts from the in-process events, so a process that dies right after the
+ * the service stack watches. It counts from the in-process events, so a process that dies right after the
  * transition commits does not count it; the saga still waits in the store.
  */
 export class SagaInterventionAlarm {

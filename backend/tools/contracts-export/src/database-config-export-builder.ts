@@ -4,7 +4,7 @@ import type { JsonObject } from './json.type.ts';
 
 /**
  * Builds `database-config.json`: the variables of `databaseConfigSchema` a deployment sets for each `DB_AUTH`. The
- * `service-base` stack test reads it, so the `DB_*` keys Terraform emits match the code schema (ADR 0041).
+ * `service-base` stack test reads it, so the `DB_*` keys Terraform emits match the code schema.
  */
 export class DatabaseConfigExportBuilder {
   /**

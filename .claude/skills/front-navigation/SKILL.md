@@ -10,7 +10,7 @@ paths:
 
 # Navigation
 
-The shell (`shell_core`) already uses `go_router`. Microfrontends do not create a `GoRouter` or use `Navigator` directly: they declare `ScreenRoute.deferred` in their manifest (ADR 0018), and `ShellRouterFactory` from `shell_core` builds the router. `ShellNavigator` from the same package resolves the home page and the destination after logout.
+The shell (`shell_core`) already uses `go_router`. Microfrontends do not create a `GoRouter` or use `Navigator` directly: they declare `ScreenRoute.deferred` in their manifest, and `ShellRouterFactory` from `shell_core` builds the router. `ShellNavigator` from the same package resolves the home page and the destination after logout.
 
 ## Rules
 

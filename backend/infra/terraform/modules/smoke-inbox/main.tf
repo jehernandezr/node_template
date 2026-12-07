@@ -2,7 +2,7 @@
 # with its raw content in UTF-8, to an encrypted SNS topic, and the queue subscribed to it holds the email until the
 # suite reads it. SES sends to the domain even from the sandbox, because the domain is a verified identity.
 # SES allows one active receipt rule set per account and region, so this module owns that slot in its account: an
-# environment shares its account with no other (ADR 0043).
+# environment shares its account with no other.
 
 data "aws_caller_identity" "current" {}
 

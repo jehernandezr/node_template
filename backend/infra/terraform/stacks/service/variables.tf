@@ -36,7 +36,7 @@ variable "api" {
     service-base: on "lambda" a function with the lambda.ts adapter uses the Lambda fields; on "fargate" a
     container with main.ts behind the internal ALB and the VPC link, with the listener priority of the
     service in listener-priorities.json, uses the Fargate fields.
-    route_prefixes never reach /internal, which only the internal routing serves (ADR 0040): no /, no prefix under
+    route_prefixes never reach /internal, which only the internal routing serves: no /, no prefix under
     /internal and no wildcard before the prefix is fixed.
   EOT
   type = object({
@@ -65,17 +65,17 @@ variable "api" {
 
   validation {
     condition     = var.api == null || try(var.api.lattice_port != var.api.container_port, true)
-    error_message = "api.lattice_port must differ from api.container_port: only the Lattice target port trusts the caller identity header (ADR 0040)."
+    error_message = "api.lattice_port must differ from api.container_port: only the Lattice target port trusts the caller identity header."
   }
 
   validation {
     condition     = var.api == null || alltrue([for path in try(var.api.route_prefixes, []) : !(path == "/" || startswith(lower(regex("^[^*?]*", path)), "/internal") || (length(regex("^[^*?]*", path)) < length(path) && startswith("/internal", lower(regex("^[^*?]*", path)))))])
-    error_message = "api.route_prefixes cannot be /, start with /internal or hold a wildcard that reaches it: the internal API is never public (ADR 0040)."
+    error_message = "api.route_prefixes cannot be /, start with /internal or hold a wildcard that reaches it: the internal API is never public."
   }
 }
 
 variable "realtime" {
-  description = "Realtime gateway (Socket.IO and SSE). Always on Fargate behind the platform public ALB, with the listener priority of the service in listener-priorities.json. path_patterns are required and never reach /internal (ADR 0040); host_headers only narrow them. What it may use is set in service-base."
+  description = "Realtime gateway (Socket.IO and SSE). Always on Fargate behind the platform public ALB, with the listener priority of the service in listener-priorities.json. path_patterns are required and never reach /internal; host_headers only narrow them. What it may use is set in service-base."
   type = object({
     path_patterns      = optional(list(string), [])
     host_headers       = optional(list(string), [])
@@ -98,12 +98,12 @@ variable "realtime" {
 
   validation {
     condition     = var.realtime == null || alltrue([for path in try(var.realtime.path_patterns, []) : !(path == "/" || startswith(lower(regex("^[^*?]*", path)), "/internal") || (length(regex("^[^*?]*", path)) < length(path) && startswith("/internal", lower(regex("^[^*?]*", path)))))])
-    error_message = "realtime.path_patterns cannot be /, start with /internal or hold a wildcard that reaches it (/*, *, /in*): the internal API is never public (ADR 0040)."
+    error_message = "realtime.path_patterns cannot be /, start with /internal or hold a wildcard that reaches it (/*, *, /in*): the internal API is never public."
   }
 }
 
 variable "workers" {
-  description = "Fargate workers (worker.ts), with the same keys as in service-base. Each runs the outbox relay, the jobs and saga recovery with at least one task (ADR 0039). A worker with a queue in service-base scales on its depth; without queue it runs exactly one task."
+  description = "Fargate workers (worker.ts), with the same keys as in service-base. Each runs the outbox relay, the jobs and saga recovery with at least one task. A worker with a queue in service-base scales on its depth; without queue it runs exactly one task."
   type = map(object({
     command             = optional(list(string))
     cpu                 = optional(number, 512)
@@ -151,7 +151,7 @@ variable "topology_file" {
 }
 
 variable "alarms" {
-  description = "Thresholds of the alarm catalog of the service (ADR 0046): the share of API requests answered 5xx, in percent, the p99 latency of the API, in milliseconds, and how many five-minute periods in a row each must exceed before it alarms; and the alarm counters only this service writes (UnexpectedPayments for billing), each alarming on any count."
+  description = "Thresholds of the alarm catalog of the service: the share of API requests answered 5xx, in percent, the p99 latency of the API, in milliseconds, and how many five-minute periods in a row each must exceed before it alarms; and the alarm counters only this service writes (UnexpectedPayments for billing), each alarming on any count."
   type = object({
     error_rate_percent = optional(number, 5)
     p99_latency_ms     = optional(number, 2000)

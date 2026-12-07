@@ -1,4 +1,4 @@
-"""Creates the PostgreSQL roles and databases of the platform (ADR 0041).
+"""Creates the PostgreSQL roles and databases of the platform.
 
 Each service has an owner role that owns its databases and runs the migrations, an app role with DML only and a
 reader role that logs in with IAM tokens on the replicas.

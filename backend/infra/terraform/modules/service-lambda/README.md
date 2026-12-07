@@ -8,7 +8,7 @@ An arm64 Lambda: a consumer of an SQS queue with partial batch responses, or an 
 - SQS event source mapping with `ReportBatchItemFailures`: only the failed messages go back to the queue and, after the retries run out, go to their DLQ (defined in `messaging`). Supports `maximum_concurrency`, batching window and filters.
 - Optional reserved concurrency (`reserved_concurrent_executions`).
 - Dead-letter queue for asynchronous invocations (`dead_letter_config`), KMS-encrypted, with an alarm.
-- OpenTelemetry resource: `OTEL_SERVICE_NAME` and `OTEL_RESOURCE_ATTRIBUTES`. The SDK in the bundle exports OTLP/HTTP straight to OpenObserve and flushes before each invocation returns, with no layer (ADR 0046): the endpoint comes in `environment_variables` and the headers in `SECRETS_MAP`, both from `service-base`.
+- OpenTelemetry resource: `OTEL_SERVICE_NAME` and `OTEL_RESOURCE_ATTRIBUTES`. The SDK in the bundle exports OTLP/HTTP straight to OpenObserve and flushes before each invocation returns, with no layer: the endpoint comes in `environment_variables` and the headers in `SECRETS_MAP`, both from `service-base`.
 - A `runtime` policy on the given role with what only this runtime uses: sending to the async DLQ and, with `queue_arn`, consuming the queue and decrypting it. It is attached before the function and the event source mapping.
 - An errors alarm.
 - Optional: execution in the VPC with the `component-base` security group (`vpc_enabled`, `security_group_id`). Access to RDS Proxy, replicas, Valkey and OpenObserve comes with `additional_security_group_ids` (clients security group of the data stack).

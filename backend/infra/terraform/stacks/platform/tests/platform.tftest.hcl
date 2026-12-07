@@ -99,7 +99,7 @@ run "dev_has_the_smoke_inbox" {
 
   assert {
     condition     = length(module.smoke_inbox) == 1 && output.smoke_email_domain == "smoke-inbox.dev.example.test"
-    error_message = "Outside prod, the deploy smoke tests get a test inbox on smoke-inbox.<ses_domain> (ADR 0043)."
+    error_message = "Outside prod, the deploy smoke tests get a test inbox on smoke-inbox.<ses_domain>."
   }
 }
 
@@ -114,7 +114,7 @@ run "prod_has_no_smoke_inbox" {
 
   assert {
     condition     = length(module.smoke_inbox) == 0 && output.smoke_inbox_queue_url == null && output.smoke_email_domain == null
-    error_message = "prod never receives test mail: it has no smoke inbox (ADR 0043)."
+    error_message = "prod never receives test mail: it has no smoke inbox."
   }
 }
 
@@ -525,7 +525,7 @@ run "openobserve_admits_only_the_vpc_and_has_no_public_listener" {
 
   assert {
     condition     = length(module.observability) == 1 && module.observability[0].alb_internal
-    error_message = "With compute, OpenObserve runs behind its own internal ALB (ADR 0046)."
+    error_message = "With compute, OpenObserve runs behind its own internal ALB."
   }
 
   assert {

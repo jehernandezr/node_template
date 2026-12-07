@@ -10,7 +10,7 @@ import type { TypeOrmTransactionManager } from './typeorm-transaction-manager.ts
  * Provides the correct `EntityManager`: the one of the current transaction or, outside of one, the one of the shard
  * replica (`ManagerIntent.Read`) or of the primary (`ReadPrimary`). A write opens its transaction. A read that cannot
  * connect to a replica runs on the primary and is counted, so a replica outage costs capacity, not availability
- * (ADR 0024).
+ *.
  */
 export class EntityManagerProvider {
   /**

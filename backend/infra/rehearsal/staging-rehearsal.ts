@@ -513,7 +513,7 @@ export class EmulatedAccount extends SimulatedDeploy {
    * Runs a service as ECS would run the services its service stack registered, and checks it as the stability check
    * does: its API and one worker, each a container of the task definition of its ECS service, with the image that
    * definition pins, pulled by digest. The worker is the first ECS service, by key, that runs the worker bundle; it
-   * drops `QUEUE_URL` and polls every queue of the service, as in the simulated deploy (ADR 0049). It waits until the API answers ready, then starts the gateway once every service of
+   * drops `QUEUE_URL` and polls every queue of the service, as in the simulated deploy. It waits until the API answers ready, then starts the gateway once every service of
    * the environment runs, so the gateway resolves the containers that run now.
    * @param service App name.
    * @param baseFile File with the service-base outputs.
@@ -761,7 +761,7 @@ export class EmulatedAccount extends SimulatedDeploy {
 }
 
 /**
- * The staging rehearsal of ADR 0050, run by the simulated deploy after its `dev` deploy: the artifacts of two builds
+ * The staging rehearsal, run by the simulated deploy after its `dev` deploy: the artifacts of two builds
  * published to the emulated `dev` account, then the `staging` values deployed to a second emulated account by the
  * pipeline's own scripts, as `deploy.yml` calls them: the first `global` apply of `first-deploy.md`, the preview, the
  * promotion by digest, the deploy with `deploy-smoke`, a second preview that must change nothing, a rollback and a
@@ -1362,7 +1362,7 @@ export class StagingRehearsal {
 
   /**
    * Requires that every `staging` process runs with the `staging` environment, and that a fake payment provider in
-   * it fails the start of billing (ADR 0046).
+   * it fails the start of billing.
    * @param account The `staging` account.
    * @throws Error when a process has another environment, billing starts with the fake provider, or its start fails
    *   without the configuration error that names the provider variable for that environment.
