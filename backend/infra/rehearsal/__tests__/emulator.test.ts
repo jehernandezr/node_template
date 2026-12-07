@@ -18,6 +18,7 @@ import {
   EmulatorCertificates,
   EmulatorCoverage,
   EmulatorEndpoints,
+  EmulatorRouter,
   EmulatorStack,
   EmulatorTerraform,
   EmulatorTlsProbe,
@@ -228,7 +229,21 @@ describe('EmulatorStack', () => {
       .options.env!;
     for (const name of EmulatorStack.MEMORY_VARIABLES)
       assert.equal(env[name], '0');
-    assert.equal(env.EMULATOR_LOCALSTACK_PORT, '4566');
+    assert.equal(env.EMULATOR_AWS_PORT, '4566');
+  });
+
+  it('writes the aws router configuration before it starts the stack, and passes its path to compose', () => {
+    const commands = new FakeCommands();
+    const stack = stackWith(commands);
+
+    stack.up();
+
+    assert.equal(
+      readFileSync(stack.routerConfig(), 'utf8'),
+      new EmulatorRouter(new EmulatorEndpoints(ROOT)).config(),
+    );
+    const up = commands.calls.find((call) => call.line.includes(' up -d'))!;
+    assert.equal(up.options.env!.EMULATOR_ROUTER_CONFIG, stack.routerConfig());
   });
 
   it('generates the database password once, readable only by its owner', () => {
@@ -252,6 +267,7 @@ describe('EmulatorStack', () => {
 
     assert.equal(stack.status(), false);
     assert.deepEqual(lines, [
+      'aws: ready',
       'localstack: ready',
       'moto: not answering',
       'postgres: ready',
@@ -405,7 +421,7 @@ describe('EmulatorStack', () => {
 
     assert.equal(
       Object.keys(effective).length,
-      9,
+      10,
       Object.keys(effective).join(),
     );
     assert.ok(
@@ -1090,5 +1106,136 @@ describe('ShellAssignments', () => {
     });
 
     assert.deepEqual(printed.split('\n').slice(0, 3), Object.values(variables));
+  });
+});
+
+describe('EmulatorRouter', () => {
+  const router = new EmulatorRouter(new EmulatorEndpoints(ROOT));
+  const config = router.config();
+  const route = (signingName: string, path: string): string =>
+    router
+      .rules()
+      .find(({ pattern }) => new RegExp(pattern).test(`${signingName} ${path}`))
+      ?.emulator ?? router.endpoints.fallback;
+  const mapEntries = (variable: string): [RegExp, string][] => {
+    const block = config.split(`${variable} {`)[1].split('\n  }')[0];
+    return [...block.matchAll(/^ {4}"~(\*?)(.+)" (\S+);$/gm)].map(
+      ([, insensitive, pattern, value]) => [
+        new RegExp(pattern, insensitive === '*' ? 'i' : ''),
+        value,
+      ],
+    );
+  };
+  const signingNameOf = (authorization: string, args: string): string => {
+    for (const [pattern] of mapEntries('$aws_service')) {
+      const match = pattern.exec(`${authorization} ${args}`);
+      if (match !== null) return match.groups!.header ?? match.groups!.query;
+    }
+    return '';
+  };
+  const upstreamUri = (signingName: string, host: string, uri: string) => {
+    for (const [pattern, value] of mapEntries('$upstream_uri')) {
+      const match = pattern.exec(`${signingName}|${host}|${uri}`);
+      if (match !== null) {
+        return value
+          .replaceAll('"', '')
+          .replace('$bucket', match.groups!.bucket)
+          .replace('$rest', match.groups!.rest);
+      }
+    }
+    return uri;
+  };
+
+  it('sends each service of endpoints.json to its emulator', () => {
+    for (const [service, emulator] of Object.entries(
+      router.endpoints.endpoints,
+    )) {
+      const { name, path } = EmulatorRouter.SIGNING[service];
+      assert.equal(route(name, path ?? '/'), emulator, service);
+    }
+  });
+
+  it('sends a service endpoints.json does not list to the fallback, never to AWS', () => {
+    assert.equal(route('dynamodb', '/'), router.endpoints.fallback);
+    assert.ok(config.includes(`default ${router.endpoints.fallback};`));
+    assert.deepEqual(
+      [...config.matchAll(/ \{ server ([^;]+); \}/g)].map(
+        ([, target]) => target,
+      ),
+      ['localstack:4566', 'moto:5000'],
+    );
+    assert.deepEqual(
+      [...config.matchAll(/proxy_pass ([^;]+);/g)].map(([, target]) => target),
+      ['http://$emulator$upstream_uri'],
+    );
+  });
+
+  it('sends an unsigned request to the emulator of S3', () => {
+    assert.equal(route('', '/bucket/key'), router.endpoints.emulatorOf('s3'));
+  });
+
+  it('reads the signing name from the Authorization header and from a presigned query', () => {
+    assert.equal(
+      signingNameOf(
+        'AWS4-HMAC-SHA256 Credential=test/20261207/us-east-1/sqs/aws4_request, SignedHeaders=host, Signature=abc',
+        '',
+      ),
+      'sqs',
+    );
+    assert.equal(
+      signingNameOf(
+        '',
+        'X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=test%2F20261207%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Signature=abc',
+      ),
+      's3',
+    );
+    assert.equal(signingNameOf('', 'list-type=2'), '');
+  });
+
+  it('rewrites a virtual-hosted S3 request to path style, but not an S3 Control one', () => {
+    assert.equal(
+      upstreamUri(
+        's3',
+        'files.localhost.localstack.cloud',
+        '/report.csv?tagging',
+      ),
+      '/files/report.csv?tagging',
+    );
+    assert.equal(
+      upstreamUri(
+        's3',
+        '000000000000.localhost.localstack.cloud',
+        '/v20180820/tags/arn',
+      ),
+      '/v20180820/tags/arn',
+    );
+    assert.equal(upstreamUri('sqs', 'localhost.localstack.cloud', '/'), '/');
+  });
+
+  it('refuses a service without a signing name', () => {
+    const endpoints = new EmulatorEndpoints(ROOT);
+    endpoints.endpoints = { ...endpoints.endpoints, mystery: 'moto' };
+
+    assert.throws(
+      () => new EmulatorRouter(endpoints).rules(),
+      /no signing name for mystery/,
+    );
+  });
+
+  it('refuses one signing name for two emulators without a path', () => {
+    const endpoints = new EmulatorEndpoints(ROOT);
+    endpoints.endpoints = { ...endpoints.endpoints, sesv2: 'localstack' };
+    const signing = EmulatorRouter.SIGNING.sesv2;
+    EmulatorRouter.SIGNING.sesv2 = { name: 'ses' };
+    endpoints.endpoints.ses = 'moto';
+
+    try {
+      assert.throws(
+        () => new EmulatorRouter(endpoints).rules(),
+        /ses signs services of two emulators/,
+      );
+    } finally {
+      EmulatorRouter.SIGNING.sesv2 = signing;
+    }
   });
 });

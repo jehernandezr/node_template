@@ -505,7 +505,7 @@ describe('SimulatedDeploy', () => {
 
     assert.equal(deploy.env.AWS_ACCESS_KEY_ID, '000000000002');
     assert.equal(deploy.env.ENV, 'staging');
-    assert.equal(deploy.env.AWS_ENDPOINT_URL, 'http://127.0.0.1:4566');
+    assert.equal(deploy.env.AWS_ENDPOINT_URL, 'http://127.0.0.1:14566');
     assert.equal(deploy.env.AWS_ENDPOINT_URL_ECR, 'http://127.0.0.1:5050');
     assert.match(
       commands.lines().at(-1)!,
@@ -946,7 +946,7 @@ describe('SimulatedDeploy', () => {
       create,
     );
     const upload = commands.index(
-      `--data-binary @${join(workDir, 'lambda', 'tasks-release.zip')} http://127.0.0.1:4566/node-template-dev-artifacts/lambda/tasks/release.zip`,
+      `--data-binary @${join(workDir, 'lambda', 'tasks-release.zip')} http://127.0.0.1:14566/node-template-dev-artifacts/lambda/tasks/release.zip`,
       copy,
     );
     assert.ok(create < copy && copy < upload);

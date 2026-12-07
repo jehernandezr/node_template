@@ -1500,7 +1500,7 @@ How to run, deploy and look after the platform. The environment variables of eac
 
 ### Run it locally
 
-This guide prepares the repository to work from the root with Nx and starts the one local environment, the emulator stack: LocalStack, Moto, PostgreSQL, Valkey and OpenObserve.
+This guide prepares the repository to work from the root with Nx and starts the one local environment, the emulator stack: one AWS endpoint in front of LocalStack and Moto, PostgreSQL, Valkey and OpenObserve.
 
 #### Prerequisites
 
@@ -1587,13 +1587,12 @@ Ports are published only on `127.0.0.1`: nothing is exposed to the local network
 
 #### Services and URLs
 
-| Service     | Port  | Access                                                                                                                                                                                                                                          |
-| ----------- | ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| PostgreSQL  | 15432 | Image with pgvector. User `platform`, password from `emulator:env`. Databases: per service, its catalog (`<service>_catalog`) and two shards (`<service>_shard_0`, `<service>_shard_1`) for identity, tasks, notifications, reports and billing |
-| Valkey      | 16379 | `redis://127.0.0.1:16379`, with the Valkey modules (includes the Bloom `BF.*` commands). It has no web interface                                                                                                                                |
-| LocalStack  | 4566  | http://127.0.0.1:4566. Status: http://127.0.0.1:4566/_localstack/health                                                                                                                                                                         |
-| Moto        | 5050  | http://127.0.0.1:5050. The AWS services LocalStack Community lacks; `backend/infra/emulator/endpoints.json` says which service answers where                                                                                                    |
-| OpenObserve | 15080 | http://127.0.0.1:15080. The services send OTLP to `/api/default` with the login `emulator:env` prints                                                                                                                                           |
+| Service     | Port  | Access                                                                                                                                                                                                                                                                                             |
+| ----------- | ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| PostgreSQL  | 15432 | Image with pgvector. User `platform`, password from `emulator:env`. Databases: per service, its catalog (`<service>_catalog`) and two shards (`<service>_shard_0`, `<service>_shard_1`) for identity, tasks, notifications, reports and billing                                                    |
+| Valkey      | 16379 | `redis://127.0.0.1:16379`, with the Valkey modules (includes the Bloom `BF.*` commands). It has no web interface                                                                                                                                                                                   |
+| AWS         | 4566  | `http://localhost.localstack.cloud:4566`, the one AWS endpoint, for the services, the AWS CLI and Terraform. Its router sends each call to LocalStack (14566) or Moto (5050) by the service that signed it, never to AWS; `backend/infra/emulator/endpoints.json` says which service answers where |
+| OpenObserve | 15080 | http://127.0.0.1:15080. The services send OTLP to `/api/default` with the login `emulator:env` prints                                                                                                                                                                                              |
 
 Two shards per service are intentional: they test shard routing locally. Each service's migrations add the `saga` schema of the saga log to each of its shard databases. Each service has its own catalog with its shard directory and shard map; no service reads another's. `backend/infra/emulator/postgres/init.sql` creates them, the same layout the `data` stack creates in AWS.
 
@@ -1626,13 +1625,13 @@ The initialization script only runs when the PostgreSQL volume is empty. `pnpm n
 
 ### The AWS emulator and the simulated deploy
 
-The `nt-emulator` stack is the one local environment. It runs LocalStack Community, Moto server, PostgreSQL, Valkey, OpenObserve and, in its full profile, a streaming replica, a Valkey cluster and Lambda containers, under one compose project, for development, tests, demos and the simulated deploy. It works the same with Docker and with Podman, and it never calls an AWS account. It proves the deploy logic and replaces nothing on the real path: [first-deploy.md](#first-deploy-of-an-account) lists what only a real account checks, and [deploy-and-rollback.md](#deploy-and-rollback) and [restore-drill.md](#restore-drill) mark each step as rehearsed here or checked only in a real account.
+The `nt-emulator` stack is the one local environment. It runs one AWS endpoint in front of LocalStack Community and Moto server, PostgreSQL, Valkey, OpenObserve and, in its full profile, a streaming replica, a Valkey cluster and Lambda containers, under one compose project, for development, tests, demos and the simulated deploy. It works the same with Docker and with Podman, and it never calls an AWS account. It proves the deploy logic and replaces nothing on the real path: [first-deploy.md](#first-deploy-of-an-account) lists what only a real account checks, and [deploy-and-rollback.md](#deploy-and-rollback) and [restore-drill.md](#restore-drill) mark each step as rehearsed here or checked only in a real account.
 
 #### Before
 
 - Docker with Compose v2, or Podman with `podman compose` (Podman 5 runs `podman-compose`). `CONTAINER_ENGINE=docker` or `podman` forces one; otherwise Docker is used when its CLI answers.
 - Node 24 and `pnpm install` at the root. The full profile needs `openssl` to sign its certificates, and the simulated deploy also needs Terraform (the version in `backend/infra/terraform/.terraform-version`), `python3` (any version: it only zips the Lambda packages), the AWS CLI v2 and `curl` on the machine that runs it: the staging rehearsal runs the pipeline's own scripts, which call the AWS CLI. The database bootstrap runs in the `public.ecr.aws/lambda/python:3.13` image of its Lambda runtime, so the host Python does not matter.
-- Free ports on `127.0.0.1`: 4566 (LocalStack), 5050 (Moto), 15432 (PostgreSQL), 16379 (Valkey), and for the full profile 15433 (the replica) and 15080 (OpenObserve); the simulated deploy adds 18580 (its gateway) and 15000 (the registry that stands for ECR). `backend/infra/emulator/emulator.env` changes the first six, `--gateway-port` the gateway and `registry.port` of `backend/infra/emulator/runtime.json` the registry.
+- Free ports on `127.0.0.1`: 4566 (the AWS endpoint), 14566 (LocalStack), 5050 (Moto), 15432 (PostgreSQL), 16379 (Valkey), 15080 (OpenObserve), and for the full profile 15433 (the replica); the simulated deploy adds 18580 (its gateway) and 15000 (the registry that stands for ECR). `backend/infra/emulator/emulator.env` changes the first seven, `--gateway-port` the gateway and `registry.port` of `backend/infra/emulator/runtime.json` the registry.
 - The state folder is `~/.cache/nt-emulator` (`EMULATOR_STATE_DIR` moves it). Keep it on disk: on a host where `/tmp` is a memory-backed tmpfs, never point it there.
 - The full profile mounts the engine socket into LocalStack so it can start Lambda containers: the socket of `DOCKER_HOST` when it is a `unix://` path, else the one Podman reports, else `/var/run/docker.sock`. Use it only on a host where that is acceptable.
 
@@ -1642,7 +1641,7 @@ The stack touches only its own project: the compose project, network, volumes an
 
 | Profile           | Runs                                                                                                                                                                   | For                                                                     |
 | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| `light` (default) | LocalStack, Moto, one PostgreSQL with the databases of `backend/infra/emulator/postgres/init.sql`, a standalone Valkey and OpenObserve                                 | Development, tests and demos                                            |
+| `light` (default) | The AWS endpoint, LocalStack, Moto, one PostgreSQL with the databases of `backend/infra/emulator/postgres/init.sql`, a standalone Valkey and OpenObserve               | Development, tests and demos                                            |
 | `full`            | The light services, the primary with logical WAL and the RDS role stand-ins, a streaming replica, a three-node Valkey cluster, Lambda containers started by LocalStack | The simulated deploy, and anything that needs replicas, moves or Lambda |
 
 A command without `--profile` uses the profile last started.
@@ -1656,11 +1655,11 @@ A process reaches them with `DB_SSL=true` and `VALKEY_TLS=true`, and trusts the 
 #### Tests and demos
 
 1. Start it: `pnpm nx run emulator:up` (light) or `pnpm nx run emulator:up --profile=full`. It returns once every emulator of the profile answers.
-2. Point a process on the host at it: `pnpm nx run emulator:env` prints the AWS SDK variables (one `AWS_ENDPOINT_URL_<SERVICE>` per service and test credentials; no `AWS_ENDPOINT_URL`, because the AWS adapter would send every client to that one endpoint), `DB_*` for PostgreSQL (with the replica in the full profile), `VALKEY_URL`, the OTLP endpoint and headers of OpenObserve, and in the full profile `DB_SSL=true` and `NODE_EXTRA_CA_CERTS` at the emulator CA. For a shell: `set -a; eval "$(node backend/infra/rehearsal/emulator-cli.ts env)"; set +a`.
-3. A container joins the `nt-emulator` network and uses `http://localstack:4566`, `http://moto:5000`, `postgres:5432`, `postgres-replica:5432`, `valkey:6379`, `valkey-cluster-1:6379` (a cluster client discovers the other nodes) and `http://openobserve:5080`.
+2. Point a process on the host at it: `pnpm nx run emulator:env` prints `AWS_ENDPOINT_URL`, the one AWS endpoint, with test credentials, for the services, the AWS CLI and Terraform alike, `DB_*` for PostgreSQL (with the replica in the full profile), `VALKEY_URL`, the OTLP endpoint and headers of OpenObserve, and in the full profile `DB_SSL=true` and `NODE_EXTRA_CA_CERTS` at the emulator CA. For a shell: `set -a; eval "$(node backend/infra/rehearsal/emulator-cli.ts env)"; set +a`.
+3. A container joins the `nt-emulator` network and uses `http://aws:4566`, `postgres:5432`, `postgres-replica:5432`, `valkey:6379`, `valkey-cluster-1:6379` (a cluster client discovers the other nodes) and `http://openobserve:5080`.
 4. `pnpm nx run emulator:status` reports each emulator; `emulator:down` stops the stack and keeps its data; `emulator:reset` removes its volumes and state and starts it empty.
 
-Which AWS service answers where is in `backend/infra/emulator/endpoints.json`. The Testcontainers suites and `pnpm nx run deploy-smoke:local` do not use this stack: they start their own containers.
+Which AWS service answers where is in `backend/infra/emulator/endpoints.json`. The `aws` router of the stack reads the service from the SigV4 credential scope of each request (its `Authorization` header or a presigned query), tells SES from SES v2 and S3 from S3 Control by the path, sends an unsigned request to the emulator of S3 and any service the file does not list to Moto: no request reaches AWS. `localhost.localstack.cloud` and its subdomains resolve to `127.0.0.1` in public DNS, so the account and bucket host prefixes of S3 Control and virtual-hosted S3 reach it too; it rewrites virtual-hosted S3 to path style. `emulator:up` writes its nginx configuration from the file into the state folder. The Testcontainers suites and `pnpm nx run deploy-smoke:local` do not use this stack: they start their own containers.
 
 To exercise sharding on the full profile: the primary has `wal_level=logical`, so a tenant move by logical replication runs as on RDS, and the replica serves the reads of the reader role. The services of the simulated deploy run on the three-node Valkey cluster with `VALKEY_CLUSTER=true`, as they would on the serverless cache; the standalone Valkey serves tests and demos.
 
