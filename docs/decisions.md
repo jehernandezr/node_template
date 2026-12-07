@@ -6,10 +6,12 @@ The owner's decisions for this repository, newest first, and the pending work in
 
 1. One local environment: the emulator. It holds everything a deployed environment has (databases, caches, queues, the emulated AWS services, OpenObserve), with one set of images. Terraform is applied to it the same way as to dev, staging or prod, and controls the environment, so local works like production. Done: the emulator compose is the only development stack; `backend/docker-compose.yml`, `local.sh`, the region B databases, the Collector and the old LocalStack-only `local` Terraform values are gone.
    Done too: the emulator has one AWS endpoint, a router that sends each call to LocalStack or Moto by the service that signed it and never to AWS, so the services and Terraform reach it with `AWS_ENDPOINT_URL` alone.
+   Done too: `global`, `network`, `platform` and `messaging` deploy to the emulator with `deploy-aws.sh`, unchanged, and a second plan changes nothing; the gaps Moto had there (EFS backup policy, VPC Lattice reads and deletes, SES v2, security group rule descriptions, ECS service settings) are closed by the modules of `backend/infra/emulator/moto`, and SES v1 moved to Moto.
    Still to do:
-   1. A `local` Terraform environment with every stack, applied to the emulator with `deploy-aws.sh` and the emulator overrides, as the simulated deploy applies `dev`; the services run as the containers of the task definitions it registers. The LocalStack-only branches of the stacks (`aws_endpoint_url`, `compute_enabled`) go away.
-   2. `deploy-smoke` and the CI local smoke job run against that environment. Mail is read from the emulated SES, as the simulated deploy does: Mailpit, the SMTP sender of notifications and `backend/infra/local` (smoke compose, LocalStack init scripts, gateway config) are deleted.
-   3. Verify: emulator up, `local` applied, deploy-smoke green, CI green.
+   1. Close the gaps of `data` (RDS in Moto pointing at the emulator PostgreSQL, the bootstrap invocation, the rotation application of the Serverless Application Repository, the master secret key in Moto's KMS, ElastiCache serverless), `edge` and the service stacks in the emulator, then delete `backend/infra/emulator/terraform`, `drift.json` and the copy and override machinery of the simulated deploy, which then runs `deploy-aws.sh` on the repository tree.
+   2. A `local` Terraform environment with every stack, applied to the emulator with `deploy-aws.sh` and only the variables of `emulator:env`; the services run as the containers of the task definitions it registers. The LocalStack-only branches of the stacks (`aws_endpoint_url`, `compute_enabled`) go away.
+   3. `deploy-smoke` and the CI local smoke job run against that environment. Mail is read from the emulated SES, as the simulated deploy does: Mailpit, the SMTP sender of notifications and `backend/infra/local` (smoke compose, LocalStack init scripts, gateway config) are deleted.
+   4. Verify: emulator up, `local` applied, deploy-smoke green, CI green.
 2. `null` over `undefined` (rule below).
 3. Terraform:
    - each service declares its one-off tasks (its `entrypoints/`) and its secrets as data;

@@ -13,8 +13,10 @@ services:
     image: nginx:1.31.8-alpine@sha256:fed7e14be83cbd2661a75cdc5b872d936cf155d46c327084d30b8df19ae88d72
     ports:
       - '127.0.0.1:${EMULATOR_AWS_PORT:-4566}:4566'
+    environment:
+      NGINX_ENTRYPOINT_LOCAL_RESOLVERS: '1'
     volumes:
-      - ${EMULATOR_ROUTER_CONFIG:?written by emulator-cli.ts}:/etc/nginx/nginx.conf:ro
+      - ${EMULATOR_ROUTER_CONFIG:?written by emulator-cli.ts}:/etc/nginx/templates/aws.conf.template:ro
     depends_on: [localstack, moto]
     mem_limit: ${EMULATOR_AWS_MEMORY:-32m}
     healthcheck:
@@ -39,12 +41,14 @@ services:
       SERVICES: ${EMULATOR_LOCALSTACK_SERVICES:?set in emulator.env}
       LOCALSTACK_HOST: localstack:4566
       SQS_ENDPOINT_STRATEGY: 'off'
+      PYTHONPATH: /emulator/localstack
       PERSISTENCE: '0'
       EAGER_SERVICE_LOADING: '0'
     ports:
       - '127.0.0.1:${EMULATOR_LOCALSTACK_PORT:-14566}:4566'
     volumes:
       - localstack:/var/lib/localstack
+      - ./localstack:/emulator/localstack:ro
     mem_limit: ${EMULATOR_LOCALSTACK_MEMORY:-1g}
     healthcheck:
       test: ['CMD', 'curl', '-fs', 'http://localhost:4566/_localstack/health']
@@ -63,7 +67,7 @@ services:
     ports:
       - '127.0.0.1:${EMULATOR_MOTO_PORT:-5050}:5000'
     volumes:
-      - ./moto/sitecustomize.py:/emulator/moto/sitecustomize.py:ro
+      - ./moto:/emulator/moto:ro
     mem_limit: ${EMULATOR_MOTO_MEMORY:-512m}
     healthcheck:
       test:
