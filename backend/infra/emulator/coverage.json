@@ -78,11 +78,11 @@
     },
     "aws_db_instance": {
       "coverage": "api",
-      "reason": "Moto records the primary instance without Performance Insights (drift.json). It runs no replication, so the replica is not applied, and modules/rds-postgres/emulator_override.tf names its host and resource id. The emulator PostgreSQL primary and its streaming replica serve the databases."
+      "reason": "Moto records the instance, with its Performance Insights (moto/rds.py); its endpoint is the emulator PostgreSQL primary, and a replica's is its streaming replica. The simulated deploy still applies modules/rds-postgres/emulator_override.tf until it runs deploy-aws.sh on the repository tree."
     },
     "aws_db_parameter_group": {
       "coverage": "api",
-      "reason": "Moto records the group without its parameters (drift.json); the emulator PostgreSQL runs with its own settings."
+      "reason": "Moto records the group with its parameters marked as set by the user (moto/rds.py); the emulator PostgreSQL runs with its own settings."
     },
     "aws_db_proxy": {
       "coverage": "api",
@@ -150,7 +150,7 @@
     },
     "aws_elasticache_serverless_cache": {
       "coverage": "skipped",
-      "reason": "Moto does not implement serverless caches; the Valkey cluster of the full profile takes its place.",
+      "reason": "Moto records the cache (moto/elasticache.py) at the Valkey cluster of the full profile, which serves it. The simulated deploy still applies the override until it runs deploy-aws.sh on the repository tree, which then applies it.",
       "override": "modules/valkey/emulator_override.tf"
     },
     "aws_elasticache_user": {
@@ -159,7 +159,7 @@
     },
     "aws_elasticache_user_group": {
       "coverage": "skipped",
-      "reason": "Moto does not implement user groups.",
+      "reason": "Moto records the user group (moto/elasticache.py). The simulated deploy still applies the override until it runs deploy-aws.sh on the repository tree, which then applies it.",
       "override": "modules/valkey/emulator_override.tf"
     },
     "aws_flow_log": {
@@ -204,11 +204,11 @@
     },
     "aws_lambda_function": {
       "coverage": "emulated",
-      "reason": "LocalStack runs the function in a container of the engine in the full profile, without its VPC configuration (drift.json); the tasks API of dev serves the smoke suite through it."
+      "reason": "LocalStack runs the function in a container of the engine in the full profile, with its VPC configuration (localstack/lambda_vpc_config.py); the tasks API of dev serves the smoke suite through it."
     },
     "aws_lambda_invocation": {
       "coverage": "skipped",
-      "reason": "The bootstrap function would run inside the VPC against RDS with the RDS CA; the simulated deploy runs the same handler code against the emulator primary, with the input of emulator_outputs.tf.",
+      "reason": "LocalStack runs the bootstrap function against the emulator PostgreSQL, whose master user and secret moto/rds.py creates, over TLS verified with the emulator CA mounted as the RDS bundle. The simulated deploy still applies the override until it runs deploy-aws.sh on the repository tree, which then applies it.",
       "override": "modules/rds-postgres/emulator_override.tf"
     },
     "aws_lambda_permission": {
@@ -297,7 +297,7 @@
     },
     "aws_secretsmanager_secret_rotation": {
       "coverage": "skipped",
-      "reason": "Its rotation function comes from the Serverless Application Repository, which no emulator serves.",
+      "reason": "LocalStack invokes the rotation function of the emulator Serverless Application Repository (serverlessrepo), which rotates the password in the emulator PostgreSQL. The simulated deploy still applies the override until it runs deploy-aws.sh on the repository tree, which then applies it.",
       "override": "modules/rds-postgres/emulator_override.tf"
     },
     "aws_secretsmanager_secret_version": {
@@ -310,7 +310,7 @@
     },
     "aws_serverlessapplicationrepository_cloudformation_stack": {
       "coverage": "skipped",
-      "reason": "No emulator serves the Serverless Application Repository that provides the rotation function.",
+      "reason": "The serverlessrepo server of the emulator serves the application and creates its stack in the CloudFormation of LocalStack. The simulated deploy still applies the override until it runs deploy-aws.sh on the repository tree, which then applies it.",
       "override": "modules/rds-postgres/emulator_override.tf"
     },
     "aws_ses_active_receipt_rule_set": {
