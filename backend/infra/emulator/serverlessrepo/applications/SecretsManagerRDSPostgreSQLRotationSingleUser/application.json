@@ -1,0 +1,17 @@
+{
+  "name": "SecretsManagerRDSPostgreSQLRotationSingleUser",
+  "author": "AWS",
+  "description": "The emulator stand-in for the AWS application that rotates a PostgreSQL user secret with the single user strategy.",
+  "semanticVersion": "1.1.0",
+  "creationTime": "2026-01-01T00:00:00.000Z",
+  "requiredCapabilities": ["CAPABILITY_IAM", "CAPABILITY_RESOURCE_POLICY"],
+  "sourceCodeUrl": "https://github.com/aws-samples/aws-secrets-manager-rotation-lambdas",
+  "parameterDefinitions": [
+    { "name": "endpoint", "type": "String" },
+    { "name": "functionName", "type": "String" },
+    { "name": "kmsKeyArn", "type": "String", "defaultValue": "" },
+    { "name": "vpcSubnetIds", "type": "String", "defaultValue": "" },
+    { "name": "vpcSecurityGroupIds", "type": "String", "defaultValue": "" },
+    { "name": "excludeCharacters", "type": "String", "defaultValue": "/@\"'\\" }
+  ]
+}

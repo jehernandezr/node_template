@@ -665,12 +665,14 @@ export class EmulatorRouter {
   static PORT = 4566;
   static DOMAIN = 'localhost.localstack.cloud';
   static CONFIG_FILE = 'aws-router.conf';
+  static TIMEOUT_SECONDS = 900;
   static SIGNING: Record<string, { name: string; path?: string }> = {
     acm: { name: 'acm' },
     apigatewayv2: { name: 'apigateway' },
     appautoscaling: { name: 'application-autoscaling' },
     budgets: { name: 'budgets' },
     cloudfront: { name: 'cloudfront' },
+    cloudformation: { name: 'cloudformation' },
     cloudwatch: { name: 'monitoring' },
     ec2: { name: 'ec2' },
     ecr: { name: 'ecr' },
@@ -755,7 +757,8 @@ export class EmulatorRouter {
   /**
    * The nginx configuration of the router, a template of the nginx image that it renders into the `http` block. It
    * resolves the emulators through the DNS of the container on every request, through `NGINX_LOCAL_RESOLVERS`, which
-   * the image sets, so a restarted LocalStack or Moto is reached at its new address.
+   * the image sets, so a restarted LocalStack or Moto is reached at its new address. A request may take as long as a
+   * synchronous Lambda invocation, 15 minutes.
    * @returns The configuration text.
    */
   config(): string {
@@ -797,6 +800,8 @@ export class EmulatorRouter {
       '    proxy_http_version 1.1;',
       '    proxy_request_buffering off;',
       '    proxy_buffering off;',
+      `    proxy_read_timeout ${EmulatorRouter.TIMEOUT_SECONDS}s;`,
+      `    proxy_send_timeout ${EmulatorRouter.TIMEOUT_SECONDS}s;`,
       '  }',
       '}',
     ].join('\n')}\n`;
@@ -855,6 +860,7 @@ export class EmulatorStack {
     'EMULATOR_AWS_MEMORY',
     'EMULATOR_LOCALSTACK_MEMORY',
     'EMULATOR_MOTO_MEMORY',
+    'EMULATOR_SERVERLESSREPO_MEMORY',
     'EMULATOR_POSTGRES_MEMORY',
     'EMULATOR_POSTGRES_REPLICA_MEMORY',
     'EMULATOR_VALKEY_MEMORY',
@@ -880,6 +886,10 @@ export class EmulatorStack {
     moto: [
       'moto',
       ['curl', '-fs', '-o', '/dev/null', 'http://localhost:5000/moto-api/'],
+    ],
+    serverlessrepo: [
+      'serverlessrepo',
+      ['curl', '-s', '-o', '/dev/null', 'http://localhost:5100/'],
     ],
     postgres: ['postgres', ['pg_isready', '-h', '127.0.0.1', '-U', 'platform']],
     valkey: ['valkey', ['valkey-cli', 'ping']],
@@ -1014,6 +1024,7 @@ export class EmulatorStack {
       aws: this.settings.EMULATOR_AWS_PORT,
       localstack: this.settings.EMULATOR_LOCALSTACK_PORT,
       moto: this.settings.EMULATOR_MOTO_PORT,
+      serverlessrepo: this.settings.EMULATOR_SERVERLESSREPO_PORT,
       postgres: this.settings.EMULATOR_POSTGRES_PORT,
       valkey: this.settings.EMULATOR_VALKEY_PORT,
       openobserve: this.settings.EMULATOR_OPENOBSERVE_PORT,

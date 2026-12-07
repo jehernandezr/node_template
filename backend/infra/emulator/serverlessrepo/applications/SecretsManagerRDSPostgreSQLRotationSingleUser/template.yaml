@@ -1,0 +1,65 @@
+# The emulator stand-in for the template of SecretsManagerRDSPostgreSQLRotationSingleUser: one rotation function, the
+# permission for Secrets Manager to invoke it and its ARN as RotationLambdaARN. The repository server replaces
+# ${CodeBucket} and ${CodeKey} with where it put the code.
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Parameters:
+  endpoint:
+    Type: String
+  functionName:
+    Type: String
+  kmsKeyArn:
+    Type: String
+    Default: ''
+  vpcSubnetIds:
+    Type: String
+    Default: ''
+  vpcSecurityGroupIds:
+    Type: String
+    Default: ''
+  excludeCharacters:
+    Type: String
+    Default: "/@\"'\\"
+Conditions:
+  InVpc: !Not [!Equals [!Ref vpcSubnetIds, '']]
+Resources:
+  SecretsManagerRDSPostgreSQLRotationSingleUser:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Ref functionName
+      Handler: lambda_function.lambda_handler
+      Runtime: python3.13
+      Timeout: 30
+      CodeUri:
+        Bucket: ${CodeBucket}
+        Key: ${CodeKey}
+      Environment:
+        Variables:
+          SECRETS_MANAGER_ENDPOINT: !Ref endpoint
+          EXCLUDE_CHARACTERS: !Ref excludeCharacters
+      VpcConfig: !If
+        - InVpc
+        - SubnetIds: !Split [',', !Ref vpcSubnetIds]
+          SecurityGroupIds: !Split [',', !Ref vpcSecurityGroupIds]
+        - !Ref AWS::NoValue
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action:
+                - secretsmanager:DescribeSecret
+                - secretsmanager:GetSecretValue
+                - secretsmanager:PutSecretValue
+                - secretsmanager:UpdateSecretVersionStage
+                - secretsmanager:GetRandomPassword
+                - kms:Decrypt
+                - kms:GenerateDataKey
+              Resource: '*'
+  SecretsManagerInvoke:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !GetAtt SecretsManagerRDSPostgreSQLRotationSingleUser.Arn
+      Action: lambda:InvokeFunction
+      Principal: secretsmanager.amazonaws.com
+Outputs:
+  RotationLambdaARN:
+    Value: !GetAtt SecretsManagerRDSPostgreSQLRotationSingleUser.Arn

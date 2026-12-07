@@ -1,5 +1,5 @@
 {
-  "$comment": "Which emulator answers each AWS service, by the endpoint name of the Terraform AWS provider. The emulator stack has one AWS endpoint, the aws router, which sends each request to the emulator of the service that signed it; a service not listed here goes to the fallback, so nothing reaches AWS. LocalStack Community answers what it emulates for free, Lambda functions included; Moto server answers the rest at API level. ACM and EC2 stay in Moto because its load balancers check their certificates and subnets there; SES v1 and v2 stay together in Moto, which keeps a verification token stable across reads. emulator.env lists the same LocalStack services by their LocalStack names.",
+  "$comment": "Which emulator answers each AWS service, by the endpoint name of the Terraform AWS provider. The emulator stack has one AWS endpoint, the aws router, which sends each request to the emulator of the service that signed it; a service not listed here goes to the fallback, so nothing reaches AWS. LocalStack Community answers what it emulates for free, Lambda functions included; Moto server answers the rest at API level, and the serverlessrepo server of the emulator answers the Serverless Application Repository, which neither serves. ACM and EC2 stay in Moto because its load balancers check their certificates and subnets there; SES v1 and v2 stay together in Moto, which keeps a verification token stable across reads. emulator.env lists the same LocalStack services by their LocalStack names.",
   "emulators": {
     "localstack": {
       "service": "localstack",
@@ -8,6 +8,10 @@
     "moto": {
       "service": "moto",
       "port": 5000
+    },
+    "serverlessrepo": {
+      "service": "serverlessrepo",
+      "port": 5100
     }
   },
   "endpoints": {
@@ -15,6 +19,7 @@
     "apigatewayv2": "moto",
     "appautoscaling": "moto",
     "budgets": "moto",
+    "cloudformation": "localstack",
     "cloudfront": "moto",
     "cloudwatch": "localstack",
     "ec2": "moto",
@@ -33,7 +38,7 @@
     "s3": "localstack",
     "s3control": "localstack",
     "secretsmanager": "localstack",
-    "serverlessrepo": "moto",
+    "serverlessrepo": "serverlessrepo",
     "servicediscovery": "moto",
     "ses": "moto",
     "sesv2": "moto",
