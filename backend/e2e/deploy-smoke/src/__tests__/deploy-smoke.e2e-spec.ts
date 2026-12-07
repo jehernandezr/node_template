@@ -122,6 +122,8 @@ describe('deploy smoke over the public API, in order, as an account it signs up'
       SAGA_TIMEOUT_MS,
       `The end of saga ${created.sagaId}`,
     );
+    expect(saga).toMatchObject({ status: IdentitySagaStatus.Completed });
+
     const switched = await api.call(
       SwitchTenantRoute,
       { tenantId: created.tenantId },
@@ -129,7 +131,6 @@ describe('deploy smoke over the public API, in order, as an account it signs up'
     );
     tenantToken = switched.accessToken;
 
-    expect(saga.status).toBe(IdentitySagaStatus.Completed);
     expect(tenantToken).not.toBe('');
   });
 
