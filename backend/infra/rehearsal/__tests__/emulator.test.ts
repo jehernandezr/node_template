@@ -669,17 +669,20 @@ describe('EmulatorCoverage', () => {
     assert.deepEqual(coverage.emulatedMissingFrom(new Set(emulated)), []);
   });
 
-  it('gives the WAF types their own reason: the edge stack applies without its certificate', () => {
+  it('applies CloudFront and the WAF of the edge stack in the emulator, with no override', () => {
     for (const type of [
+      'aws_cloudfront_distribution',
+      'aws_cloudfront_origin_access_control',
+      'aws_cloudfront_origin_request_policy',
+      'aws_cloudfront_response_headers_policy',
       'aws_wafv2_web_acl',
       'aws_wafv2_web_acl_logging_configuration',
     ]) {
-      assert.match(coverage.entries[type].reason, /without its certificate/);
-      assert.doesNotMatch(
-        coverage.entries[type].reason,
-        /cache, origin request/,
-      );
+      assert.equal(coverage.entries[type].coverage, 'api', type);
     }
+    assert.ok(
+      !existsSync(join(ROOT, EmulatorTerraform.OVERRIDES, 'stacks', 'edge')),
+    );
   });
 
   it('applies the data plane the services use in an emulator that serves it', () => {

@@ -49,24 +49,20 @@
       "override": "modules/budget/emulator_override.tf"
     },
     "aws_cloudfront_distribution": {
-      "coverage": "skipped",
-      "reason": "Moto does not implement the CloudFront cache, origin request and response headers policy APIs, so the edge stack applies without CloudFront and its WAF; the emulator gateway takes their place.",
-      "override": "stacks/edge/emulator_override.tf"
+      "coverage": "api",
+      "reason": "Moto records the distribution and reads it back as CloudFront does (moto/cloudfront.py); the emulator serves no CDN, and the services are reached through the emulator gateway."
     },
     "aws_cloudfront_origin_access_control": {
-      "coverage": "skipped",
-      "reason": "Moto does not implement the CloudFront cache, origin request and response headers policy APIs, so the edge stack applies without CloudFront and its WAF; the emulator gateway takes their place.",
-      "override": "stacks/edge/emulator_override.tf"
+      "coverage": "api",
+      "reason": "Moto records the origin access control and keeps it on its origin (moto/cloudfront.py)."
     },
     "aws_cloudfront_origin_request_policy": {
-      "coverage": "skipped",
-      "reason": "Moto does not implement the CloudFront cache, origin request and response headers policy APIs, so the edge stack applies without CloudFront and its WAF; the emulator gateway takes their place.",
-      "override": "stacks/edge/emulator_override.tf"
+      "coverage": "api",
+      "reason": "Moto records the policy, with the managed ones of AWS (moto/cloudfront.py)."
     },
     "aws_cloudfront_response_headers_policy": {
-      "coverage": "skipped",
-      "reason": "Moto does not implement the CloudFront cache, origin request and response headers policy APIs, so the edge stack applies without CloudFront and its WAF; the emulator gateway takes their place.",
-      "override": "stacks/edge/emulator_override.tf"
+      "coverage": "api",
+      "reason": "Moto records the policy (moto/cloudfront.py)."
     },
     "aws_cloudwatch_log_group": {
       "coverage": "emulated",
@@ -428,14 +424,12 @@
       "override": "stacks/service/emulator_override.tf"
     },
     "aws_wafv2_web_acl": {
-      "coverage": "skipped",
-      "reason": "The WAF fronts the CloudFront distributions, and the edge stack applies as without its certificate (the CloudFront override), so it creates no web ACL; the emulator gateway takes the place of the edge. Its rules are checked only in a real account (first-deploy.md).",
-      "override": "stacks/edge/emulator_override.tf"
+      "coverage": "api",
+      "reason": "Moto records the web ACL; the emulator serves no CDN for it to filter."
     },
     "aws_wafv2_web_acl_logging_configuration": {
-      "coverage": "skipped",
-      "reason": "It exists only with the web ACL, which the edge stack does not create without its certificate (the CloudFront override).",
-      "override": "stacks/edge/emulator_override.tf"
+      "coverage": "api",
+      "reason": "Moto records the logging configuration of the web ACL."
     },
     "terraform_data": {
       "coverage": "emulated",
