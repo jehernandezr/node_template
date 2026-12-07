@@ -271,6 +271,7 @@ describe('EmulatorStack', () => {
       'aws: ready',
       'localstack: ready',
       'moto: not answering',
+      'serverlessrepo: ready',
       'postgres: ready',
       'valkey: ready',
       'openobserve: ready',
@@ -366,7 +367,7 @@ describe('EmulatorStack', () => {
 
     assert.equal(
       Object.keys(effective).length,
-      10,
+      11,
       Object.keys(effective).join(),
     );
     assert.ok(
@@ -1101,6 +1102,7 @@ describe('EmulatorRouter', () => {
     assert.deepEqual([...new Set(targets)].sort(), [
       'localstack:4566',
       'moto:5000',
+      'serverlessrepo:5100',
     ]);
     assert.deepEqual(
       [...config.matchAll(/proxy_pass ([^;]+);/g)].map(([, target]) => target),
@@ -1182,6 +1184,7 @@ describe('EmulatorRouter', () => {
 describe('the emulator patches', () => {
   const PATCHES = join(ROOT, 'backend/infra/emulator/moto');
   const LOCALSTACK_PATCHES = join(ROOT, 'backend/infra/emulator/localstack');
+  const SERVERLESSREPO = join(ROOT, 'backend/infra/emulator/serverlessrepo');
 
   const python = (
     fakes: Record<string, string>,
@@ -1231,7 +1234,10 @@ describe('the emulator patches', () => {
         compose.indexOf(`\n  ${service}:`),
         compose.indexOf(`\n  ${next}:`),
       );
-      assert.match(block, new RegExp(`PYTHONPATH: /emulator/${service}$`, 'm'));
+      assert.match(
+        block,
+        new RegExp(`PYTHONPATH: /emulator/${service}(:\\S+)?$`, 'm'),
+      );
       assert.match(
         block,
         new RegExp(`- \\./${service}:/emulator/${service}:ro$`, 'm'),
@@ -1811,6 +1817,29 @@ describe('the emulator patches', () => {
     ]);
   });
 
+  it('accepts the exclamation mark of managed secret names in LocalStack, and still refuses other characters', () => {
+    const printed = python(
+      {
+        'localstack/services/secretsmanager/provider.py': [
+          'import re',
+          'class SecretsmanagerProvider:',
+          '    @staticmethod',
+          '    def _validate_secret_id(secret_id):',
+          '        return bool(re.match(r"^[A-Za-z0-9/_+=.@-]+\\Z", secret_id))',
+        ].join('\n'),
+      },
+      [
+        'from secretsmanager_managed_names import SecretsManagerManagedNames',
+        'SecretsManagerManagedNames.install()',
+        'from localstack.services.secretsmanager.provider import SecretsmanagerProvider',
+        'print([SecretsmanagerProvider._validate_secret_id(name) for name in ("rds!db-0123abcd", "dev/tasks-db", "bad name", "bad#name")])',
+      ],
+      LOCALSTACK_PATCHES,
+    );
+
+    assert.equal(printed, '[True, True, False, False]');
+  });
+
   it('removes the redrive allow policy SetQueueAttributes clears on a LocalStack queue', () => {
     const printed = python(
       {
@@ -1843,6 +1872,271 @@ describe('the emulator patches', () => {
     assert.deepEqual(printed, [
       "['RedriveAllowPolicy']",
       "{'VisibilityTimeout': '30'}",
+    ]);
+  });
+
+  it('puts an RDS primary, its proxy and its replica on the emulator PostgreSQL, with the master secret in LocalStack', () => {
+    const printed = python(
+      {
+        'moto/rds/models.py': [
+          'class MasterUserSecret:',
+          '    pass',
+          'class DBInstance:',
+          '    def __init__(self, identifier, replica, managed, kms):',
+          '        self.db_instance_identifier = identifier',
+          '        self.is_replica = replica',
+          '        self.master_username = "platform_admin"',
+          '        self.account_id = "000000000002"',
+          '        self.region = "us-east-1"',
+          '        self.arn = "arn:aws:rds:us-east-1:000000000002:db:" + identifier',
+          '        if managed:',
+          '            self.master_user_secret = MasterUserSecret(self, kms)',
+          '    @property',
+          '    def address(self):',
+          '        return self.db_instance_identifier + ".aaaaaaaaaa.us-east-1.rds.amazonaws.com"',
+          'class DBProxy:',
+          '    def __init__(self, name):',
+          '        self.endpoint = name + ".db-proxy-x.us-east-1.rds.amazonaws.com"',
+        ].join('\n'),
+        'pg8000/native.py': [
+          'def identifier(name):',
+          "    return '\"' + name + '\"'",
+          'def literal(value):',
+          '    return "\'" + value + "\'"',
+        ].join('\n'),
+      },
+      [
+        'import json',
+        'from rds import RdsOnEmulatorPostgres',
+        'statements, clients = [], []',
+        'class Connection:',
+        '    def __init__(self, **kwargs):',
+        '        statements.append(("connect", kwargs["user"], kwargs["host"], kwargs["ssl_context"]))',
+        '    def run(self, sql, **params):',
+        '        statements.append(sql.split(" PASSWORD ")[0])',
+        '        return [] if sql.startswith("SELECT") else None',
+        '    def close(self):',
+        '        pass',
+        'class Client:',
+        '    def __init__(self, service, **kwargs):',
+        '        clients.append((service, kwargs["aws_access_key_id"], kwargs["endpoint_url"]))',
+        '        self.created = None',
+        '    def create_secret(self, **arguments):',
+        '        self.created = arguments',
+        '        return {"ARN": "arn:aws:secretsmanager:us-east-1:000000000002:secret:" + arguments["Name"]}',
+        '    def describe_key(self, KeyId):',
+        '        return {"KeyMetadata": {"Arn": "arn:aws:kms:us-east-1:000000000002:key/" + KeyId.split("/")[-1]}}',
+        'environ = {"EMULATOR_DB_HOST": "postgres", "EMULATOR_DB_REPLICA_HOST": "postgres-replica", "EMULATOR_DB_PASSWORD": "admin-password", "EMULATOR_AWS_ENDPOINT": "http://localstack:4566"}',
+        'RdsOnEmulatorPostgres.install(environ, Connection, Client)',
+        'from moto.rds import models',
+        'primary = models.DBInstance("dev-postgres", False, True, "alias/dev-secrets")',
+        'replica = models.DBInstance("dev-postgres-replica-1", True, False, None)',
+        'print(primary.address, replica.address, models.DBProxy("dev-proxy").endpoint)',
+        'print(statements)',
+        'secret = primary.master_user_secret',
+        'value = json.loads(secret.client.created["SecretString"])',
+        'print(value["username"], len(value["password"]), secret.client.created["KmsKeyId"], secret.secret_arn.startswith("arn:aws:secretsmanager:us-east-1:000000000002:secret:rds!db-"))',
+        'print(secret.kms_key_id, secret.secret_status, secret.secret_status)',
+        'print(sorted(set(clients)))',
+      ],
+    ).split('\n');
+
+    assert.deepEqual(printed, [
+      'postgres postgres-replica postgres',
+      `[('connect', 'platform', 'postgres', None), 'SELECT 1 FROM pg_roles WHERE rolname = :name', 'CREATE ROLE "platform_admin" WITH LOGIN CREATEDB CREATEROLE', 'GRANT "rds_iam" TO "platform_admin" WITH ADMIN OPTION', 'GRANT "rds_replication" TO "platform_admin" WITH ADMIN OPTION']`,
+      'platform_admin 32 alias/dev-secrets True',
+      'arn:aws:kms:us-east-1:000000000002:key/dev-secrets creating active',
+      "[('kms', '000000000002', 'http://localstack:4566'), ('secretsmanager', '000000000002', 'http://localstack:4566')]",
+    ]);
+  });
+
+  it('stores ElastiCache serverless caches at the emulator Valkey and user groups linked to their users', () => {
+    const printed = python(
+      {
+        'moto/core/responses.py': [
+          'class ActionResult:',
+          '    def __init__(self, result):',
+          '        self.result = result',
+        ].join('\n'),
+        'moto/elasticache/exceptions.py':
+          'class ElastiCacheException(Exception):\n    pass',
+        'moto/elasticache/models.py': [
+          'class User:',
+          '    def __init__(self):',
+          '        self.user_group_ids = []',
+          'class Tags:',
+          '    def __init__(self):',
+          '        self.tags = {}',
+          '    def tag_resource(self, arn, tags):',
+          '        self.tags[arn] = tags',
+          'class ElastiCacheBackend:',
+          '    def __init__(self):',
+          '        self.arn_regex = None',
+          '        self.users = {"default": User(), "app": User()}',
+          '        self.tagging_service = Tags()',
+        ].join('\n'),
+        'moto/elasticache/responses.py': [
+          'class ElastiCacheResponse:',
+          '    region = "us-east-1"',
+          '    current_account = "000000000000"',
+          '    def __init__(self, backend, params):',
+          '        self.elasticache_backend = backend',
+          '        self.params = params',
+          '    def _get_param(self, name):',
+          '        return self.params.get(name)',
+        ].join('\n'),
+      },
+      [
+        'from elasticache import ElastiCacheServerless',
+        'ElastiCacheServerless.install({"EMULATOR_CACHE_HOST": "valkey-cluster-1"})',
+        'from moto.elasticache.exceptions import ElastiCacheException',
+        'from moto.elasticache.models import ElastiCacheBackend',
+        'from moto.elasticache.responses import ElastiCacheResponse',
+        'backend = ElastiCacheBackend()',
+        'call = lambda op, params: getattr(ElastiCacheResponse(backend, params), op)().result',
+        'print(bool(backend.arn_regex.match("arn:aws:elasticache:us-east-1:000000000000:serverlesscache:dev-valkey")))',
+        'group = call("create_user_group", {"UserGroupId": "dev-valkey", "Engine": "valkey", "UserIds": ["default", "app"], "Tags": [{"Key": "Stack", "Value": "data"}]})',
+        'print(group["ARN"], backend.users["app"].user_group_ids, list(backend.tagging_service.tags))',
+        'cache = call("create_serverless_cache", {"ServerlessCacheName": "dev-valkey", "Engine": "valkey", "MajorEngineVersion": "8", "UserGroupId": "dev-valkey"})["ServerlessCache"]',
+        'print(cache["Endpoint"], cache["Status"], cache["ARN"])',
+        'call("modify_serverless_cache", {"ServerlessCacheName": "dev-valkey", "SnapshotRetentionLimit": 7})',
+        'print(call("describe_serverless_caches", {"ServerlessCacheName": "dev-valkey"})["ServerlessCaches"][0]["SnapshotRetentionLimit"])',
+        'print(call("modify_user_group", {"UserGroupId": "dev-valkey", "UserIdsToRemove": ["app"]})["UserIds"], backend.users["app"].user_group_ids)',
+        'print(call("delete_serverless_cache", {"ServerlessCacheName": "dev-valkey"})["ServerlessCache"]["Status"])',
+        'print(call("delete_user_group", {"UserGroupId": "dev-valkey"})["Status"], backend.users["default"].user_group_ids)',
+        'for op, params in (("describe_serverless_caches", {"ServerlessCacheName": "dev-valkey"}), ("describe_user_groups", {"UserGroupId": "dev-valkey"})):',
+        '    try:',
+        '        call(op, params)',
+        '    except ElastiCacheException as error:',
+        '        print(type(error).__name__)',
+      ],
+    ).split('\n');
+
+    assert.deepEqual(printed, [
+      'True',
+      "arn:aws:elasticache:us-east-1:000000000000:usergroup:dev-valkey ['dev-valkey'] ['arn:aws:elasticache:us-east-1:000000000000:usergroup:dev-valkey']",
+      "{'Address': 'valkey-cluster-1', 'Port': 6379} available arn:aws:elasticache:us-east-1:000000000000:serverlesscache:dev-valkey",
+      '7',
+      "['default'] []",
+      'deleting',
+      'deleting []',
+      'ServerlessCacheNotFoundFault',
+      'UserGroupNotFound',
+    ]);
+  });
+
+  it('serves an application of the repository and creates its change set in the caller account of LocalStack', () => {
+    const printed = python(
+      {},
+      [
+        'import io, json, zipfile',
+        'from server import ServerlessRepository',
+        'calls = []',
+        'class Client:',
+        '    def __init__(self, service, **kwargs):',
+        '        self.service = service',
+        '        self.kwargs = kwargs',
+        '    def get_caller_identity(self):',
+        '        return {"Account": self.kwargs["aws_access_key_id"]}',
+        '    def create_bucket(self, Bucket):',
+        '        calls.append(("bucket", Bucket))',
+        '    def put_object(self, Bucket, Key, Body):',
+        '        names = sorted(zipfile.ZipFile(io.BytesIO(Body)).namelist())',
+        '        calls.append(("object", Bucket, Key, [name for name in names if not name.startswith("pg8000/")][:3]))',
+        '    def describe_stacks(self):',
+        '        return {"Stacks": []}',
+        '    def create_change_set(self, **arguments):',
+        '        calls.append(("change set", arguments["StackName"], arguments["ChangeSetType"], arguments["Capabilities"], arguments["Parameters"], arguments["Tags"][-2:], "${CodeBucket}" in arguments["TemplateBody"]))',
+        '        return {"Id": "arn:change-set", "StackId": "arn:stack"}',
+        `repository = ServerlessRepository(${JSON.stringify(join(SERVERLESSREPO, 'applications'))}, [], "http://localstack:4566", Client)`,
+        'app = "arn:aws:serverlessrepo:us-east-1:297356786788:applications/SecretsManagerRDSPostgreSQLRotationSingleUser"',
+        'status, view = repository.handle("GET", "/applications/" + app.replace(":", "%3A").replace("/", "%2F"), b"", None)',
+        'print(status, view["version"]["semanticVersion"], view["version"]["requiredCapabilities"])',
+        'print(repository.handle("GET", "/applications/missing", b"", None)[0])',
+        'body = json.dumps({"stackName": "dev-db-rotation", "capabilities": ["CAPABILITY_IAM"], "parameterOverrides": [{"name": "functionName", "value": "dev-db-rotation"}]}).encode()',
+        'authorization = "AWS4-HMAC-SHA256 Credential=000000000002/20261207/us-east-1/serverlessrepo/aws4_request, SignedHeaders=host, Signature=x"',
+        'status, created = repository.handle("POST", "/applications/" + app.replace("/", "%2F") + "/changesets", body, authorization)',
+        'print(status, created)',
+        'for call in calls:',
+        '    print(call)',
+      ],
+      SERVERLESSREPO,
+    ).split('\n');
+
+    assert.deepEqual(printed, [
+      "200 1.1.0 ['CAPABILITY_IAM', 'CAPABILITY_RESOURCE_POLICY']",
+      '404',
+      "201 {'applicationId': 'arn:aws:serverlessrepo:us-east-1:297356786788:applications/SecretsManagerRDSPostgreSQLRotationSingleUser', 'changeSetId': 'arn:change-set', 'semanticVersion': '1.1.0', 'stackId': 'arn:stack'}",
+      "('bucket', 'nt-emulator-serverlessrepo-000000000002')",
+      "('object', 'nt-emulator-serverlessrepo-000000000002', 'SecretsManagerRDSPostgreSQLRotationSingleUser/1.1.0.zip', ['lambda_function.py'])",
+      "('change set', 'serverlessrepo-dev-db-rotation', 'CREATE', ['CAPABILITY_AUTO_EXPAND', 'CAPABILITY_IAM'], [{'ParameterKey': 'functionName', 'ParameterValue': 'dev-db-rotation'}], [{'Key': 'serverlessrepo:applicationId', 'Value': 'arn:aws:serverlessrepo:us-east-1:297356786788:applications/SecretsManagerRDSPostgreSQLRotationSingleUser'}, {'Key': 'serverlessrepo:semanticVersion', 'Value': '1.1.0'}], False)",
+    ]);
+  });
+
+  it('rotates a PostgreSQL user secret in the four steps of the single user strategy', () => {
+    const printed = python(
+      {
+        'boto3/__init__.py':
+          'def client(name):\n    raise AssertionError("not called")',
+        'pg8000/native.py': [
+          'def identifier(name):',
+          "    return '\"' + name + '\"'",
+          'class Connection:',
+          '    pass',
+        ].join('\n'),
+      },
+      [
+        'import json',
+        'from lambda_function import SingleUserRotation',
+        'class NotFound(Exception):',
+        '    pass',
+        'class Exceptions:',
+        '    ResourceNotFoundException = NotFound',
+        'class Secrets:',
+        '    exceptions = Exceptions',
+        '    def __init__(self):',
+        '        current = {"username": "tasks_app", "password": "old", "host": "postgres", "port": 5432, "dbname": "postgres"}',
+        '        self.versions = {"v1": {"value": current, "stages": ["AWSCURRENT"]}}',
+        '    def get_secret_value(self, SecretId, VersionStage, VersionId=None):',
+        '        for version, stored in self.versions.items():',
+        '            if VersionStage in stored["stages"] and VersionId in (None, version):',
+        '                return {"SecretString": json.dumps(stored["value"])}',
+        '        raise NotFound(VersionStage)',
+        '    def get_random_password(self, ExcludeCharacters):',
+        '        return {"RandomPassword": "new"}',
+        '    def put_secret_value(self, SecretId, ClientRequestToken, SecretString, VersionStages):',
+        '        self.versions[ClientRequestToken] = {"value": json.loads(SecretString), "stages": VersionStages}',
+        '    def describe_secret(self, SecretId):',
+        '        return {"VersionIdsToStages": {version: stored["stages"] for version, stored in self.versions.items()}}',
+        '    def update_secret_version_stage(self, SecretId, VersionStage, MoveToVersionId, RemoveFromVersionId):',
+        '        self.versions[RemoveFromVersionId]["stages"].remove(VersionStage)',
+        '        self.versions[MoveToVersionId]["stages"] = [VersionStage]',
+        'log = []',
+        'class Connection:',
+        '    def __init__(self, secret):',
+        '        log.append(("login", secret["username"], secret["password"]))',
+        '    def run(self, sql, **params):',
+        '        log.append((sql, params.get("password")))',
+        '    def close(self):',
+        '        pass',
+        'secrets = Secrets()',
+        'rotation = SingleUserRotation(secrets, Connection)',
+        'for step in ("createSecret", "createSecret", "setSecret", "testSecret", "finishSecret", "finishSecret"):',
+        '    rotation.run({"Step": step, "SecretId": "arn:secret", "ClientRequestToken": "v2"})',
+        'print(log)',
+        'print({version: stored["stages"] for version, stored in secrets.versions.items()})',
+        'print(json.loads(secrets.get_secret_value(SecretId="arn:secret", VersionStage="AWSCURRENT")["SecretString"])["password"])',
+      ],
+      join(
+        SERVERLESSREPO,
+        'applications/SecretsManagerRDSPostgreSQLRotationSingleUser/code',
+      ),
+    ).split('\n');
+
+    assert.deepEqual(printed, [
+      `[('login', 'tasks_app', 'old'), ('ALTER USER "tasks_app" WITH PASSWORD :password', 'new'), ('login', 'tasks_app', 'new'), ('SELECT 1', None)]`,
+      "{'v1': [], 'v2': ['AWSCURRENT']}",
+      'new',
     ]);
   });
 

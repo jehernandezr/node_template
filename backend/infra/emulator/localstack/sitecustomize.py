@@ -10,7 +10,13 @@ import importlib.util
 if importlib.util.find_spec("localstack") is not None:
     from cbor_undeclared_members import CborUndeclaredMembers
     from cloudwatch_alarm_tags import CloudWatchAlarmTags
+    from secretsmanager_managed_names import SecretsManagerManagedNames
     from sqs_redrive_allow_policy import SqsRedriveAllowPolicyClears
 
-    for patch in (CborUndeclaredMembers, CloudWatchAlarmTags, SqsRedriveAllowPolicyClears):
+    for patch in (
+        CborUndeclaredMembers,
+        CloudWatchAlarmTags,
+        SecretsManagerManagedNames,
+        SqsRedriveAllowPolicyClears,
+    ):
         patch.install()
