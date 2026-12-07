@@ -4,7 +4,7 @@ The owner's decisions for this repository, newest first, and the pending work in
 
 ## Pending work, in order
 
-1. One folder for the emulator and the local stacks (`infra/local`, `infra/emulator`, `infra/rehearsal`, `backend/docker-compose.yml`), without duplicated configuration.
+1. One local environment: the emulator. It holds everything a deployed environment has (databases, caches, queues, mail, observability, the emulated AWS services), with one set of images. Terraform is applied to it the same way as to dev, staging or prod, and controls the environment, so local works like production. The separate development compose (`backend/docker-compose.yml`) and the smoke stack (`backend/infra/local`) go away; the emulator is the only local stack.
 2. `null` over `undefined` (rule below).
 3. Terraform:
    - each service declares its one-off tasks (its `entrypoints/`) and its secrets as data;
@@ -31,6 +31,10 @@ Optional, only if the owner asks: Lambda or gRPC transports; repeating an uncert
 - Speak to the owner with a single numbered list of pending work. Never use internal labels.
 
 ## Decisions
+
+### Local environment (2026-12-06)
+
+- There is one local environment, the emulator, with every database, cache, queue and AWS service inside, and one set of images. Terraform deploys to it as to any other environment. Nothing else is invented for local development.
 
 ### Documentation and agents (2026-12-06)
 
