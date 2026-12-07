@@ -1,5 +1,5 @@
 {
-  "$comment": "Which emulator answers each AWS service, by the endpoint name of the Terraform AWS provider. The emulator stack has one AWS endpoint, the aws router, which sends each request to the emulator of the service that signed it; a service not listed here goes to the fallback, so nothing reaches AWS. LocalStack Community answers what it emulates for free, Lambda functions included; Moto server answers the rest at API level. ACM and EC2 stay in Moto because its load balancers check their certificates and subnets there. emulator.env lists the same LocalStack services by their LocalStack names.",
+  "$comment": "Which emulator answers each AWS service, by the endpoint name of the Terraform AWS provider. The emulator stack has one AWS endpoint, the aws router, which sends each request to the emulator of the service that signed it; a service not listed here goes to the fallback, so nothing reaches AWS. LocalStack Community answers what it emulates for free, Lambda functions included; Moto server answers the rest at API level. ACM and EC2 stay in Moto because its load balancers check their certificates and subnets there; SES v1 and v2 stay together in Moto, which keeps a verification token stable across reads. emulator.env lists the same LocalStack services by their LocalStack names.",
   "emulators": {
     "localstack": {
       "service": "localstack",
@@ -35,7 +35,7 @@
     "secretsmanager": "localstack",
     "serverlessrepo": "moto",
     "servicediscovery": "moto",
-    "ses": "localstack",
+    "ses": "moto",
     "sesv2": "moto",
     "sns": "localstack",
     "sqs": "localstack",

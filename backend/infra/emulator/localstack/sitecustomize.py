@@ -1,0 +1,16 @@
+"""Closes the gaps of LocalStack that keep the Terraform stacks from deploying to it unchanged.
+
+Python imports this module at startup because the emulator compose file puts its folder on PYTHONPATH. Each module
+of the folder fixes one behavior so LocalStack answers as AWS does; nothing here changes the real path. A Python
+process without LocalStack on its path, such as a tool LocalStack starts, skips the patches.
+"""
+
+import importlib.util
+
+if importlib.util.find_spec("localstack") is not None:
+    from cbor_undeclared_members import CborUndeclaredMembers
+    from cloudwatch_alarm_tags import CloudWatchAlarmTags
+    from sqs_redrive_allow_policy import SqsRedriveAllowPolicyClears
+
+    for patch in (CborUndeclaredMembers, CloudWatchAlarmTags, SqsRedriveAllowPolicyClears):
+        patch.install()

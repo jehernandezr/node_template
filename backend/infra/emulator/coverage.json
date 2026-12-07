@@ -74,7 +74,7 @@
     },
     "aws_cloudwatch_metric_alarm": {
       "coverage": "api",
-      "reason": "LocalStack keeps the alarm, without tags (drift.json); no metric reaches it."
+      "reason": "LocalStack keeps the alarm with its tags (localstack/cloudwatch_alarm_tags.py); no metric reaches it."
     },
     "aws_db_instance": {
       "coverage": "api",
@@ -133,9 +133,8 @@
       "reason": "Moto records the file system; nothing mounts it."
     },
     "aws_efs_backup_policy": {
-      "coverage": "skipped",
-      "reason": "Moto does not implement PutBackupPolicy.",
-      "override": "modules/observability/emulator_override.tf"
+      "coverage": "api",
+      "reason": "Moto stores the policy (moto/efs_backup_policies.py); nothing backs the file system up."
     },
     "aws_efs_file_system": {
       "coverage": "api",
@@ -315,44 +314,36 @@
       "override": "modules/rds-postgres/emulator_override.tf"
     },
     "aws_ses_active_receipt_rule_set": {
-      "coverage": "skipped",
-      "reason": "No emulator delivers received mail to a receipt rule, and these SES v1 resources only serve receiving; the inbox topic, queue, key, subscription and MX record are still applied.",
-      "override": "modules/smoke-inbox/emulator_override.tf"
+      "coverage": "api",
+      "reason": "Moto records the receipt rules; no emulator delivers received mail to them."
     },
     "aws_ses_domain_identity": {
-      "coverage": "skipped",
-      "reason": "No emulator delivers received mail to a receipt rule, and these SES v1 resources only serve receiving; the inbox topic, queue, key, subscription and MX record are still applied.",
-      "override": "modules/smoke-inbox/emulator_override.tf"
+      "coverage": "api",
+      "reason": "Moto records the identity with a verification token stable across reads; it is verified at once."
     },
     "aws_ses_receipt_rule": {
-      "coverage": "skipped",
-      "reason": "No emulator delivers received mail to a receipt rule, and these SES v1 resources only serve receiving; the inbox topic, queue, key, subscription and MX record are still applied.",
-      "override": "modules/smoke-inbox/emulator_override.tf"
+      "coverage": "api",
+      "reason": "Moto records the receipt rules; no emulator delivers received mail to them."
     },
     "aws_ses_receipt_rule_set": {
-      "coverage": "skipped",
-      "reason": "No emulator delivers received mail to a receipt rule, and these SES v1 resources only serve receiving; the inbox topic, queue, key, subscription and MX record are still applied.",
-      "override": "modules/smoke-inbox/emulator_override.tf"
+      "coverage": "api",
+      "reason": "Moto records the receipt rules; no emulator delivers received mail to them."
     },
     "aws_sesv2_configuration_set": {
-      "coverage": "skipped",
-      "reason": "Moto answers GetConfigurationSet with a body the provider cannot read.",
-      "override": "modules/ses/emulator_override.tf"
+      "coverage": "api",
+      "reason": "Moto records the configuration set (moto/sesv2.py reads it back as SES v2 does)."
     },
     "aws_sesv2_configuration_set_event_destination": {
-      "coverage": "skipped",
-      "reason": "Moto does not implement configuration set event destinations.",
-      "override": "modules/ses/emulator_override.tf"
+      "coverage": "api",
+      "reason": "Moto stores the event destinations (moto/sesv2.py); it publishes no event to them."
     },
     "aws_sesv2_email_identity": {
-      "coverage": "skipped",
-      "reason": "Moto answers CreateEmailIdentity with a body the provider cannot read; the outputs carry the identity ARN.",
-      "override": "modules/ses/emulator_override.tf"
+      "coverage": "api",
+      "reason": "Moto records the identity with its three DKIM tokens and tags (moto/sesv2.py); it is verified at once."
     },
     "aws_sesv2_email_identity_mail_from_attributes": {
-      "coverage": "skipped",
-      "reason": "Moto does not implement MAIL FROM attributes.",
-      "override": "modules/ses/emulator_override.tf"
+      "coverage": "api",
+      "reason": "Moto stores the MAIL FROM attributes (moto/sesv2.py)."
     },
     "aws_sns_topic": {
       "coverage": "emulated",
@@ -376,7 +367,7 @@
     },
     "aws_sqs_queue_redrive_allow_policy": {
       "coverage": "emulated",
-      "reason": "LocalStack stores it with the dead letter queue; the destroy forgets it, since LocalStack reads a cleared policy back as empty (drift.json)."
+      "reason": "LocalStack stores it with the dead letter queue and removes it when cleared (localstack/sqs_redrive_allow_policy.py)."
     },
     "aws_subnet": {
       "coverage": "api",
@@ -404,7 +395,7 @@
     },
     "aws_vpclattice_listener": {
       "coverage": "api",
-      "reason": "Moto records it, without a delete, so the destroy forgets it (drift.json); internal calls go straight over the emulator network with HMAC."
+      "reason": "Moto records it and deletes it (moto/vpc_lattice.py); internal calls go straight over the emulator network with HMAC."
     },
     "aws_vpclattice_listener_rule": {
       "coverage": "skipped",
@@ -413,24 +404,23 @@
     },
     "aws_vpclattice_service": {
       "coverage": "api",
-      "reason": "Moto records it, without a delete, so the destroy forgets it (drift.json); internal calls go straight over the emulator network with HMAC."
+      "reason": "Moto records it and deletes it (moto/vpc_lattice.py); internal calls go straight over the emulator network with HMAC."
     },
     "aws_vpclattice_service_network": {
       "coverage": "api",
-      "reason": "Moto records it, without a delete, so the destroy forgets it (drift.json); internal calls go straight over the emulator network with HMAC."
+      "reason": "Moto records it and deletes it (moto/vpc_lattice.py); internal calls go straight over the emulator network with HMAC."
     },
     "aws_vpclattice_service_network_service_association": {
       "coverage": "api",
-      "reason": "Moto records it, without a delete, so the destroy forgets it (drift.json); internal calls go straight over the emulator network with HMAC."
+      "reason": "Moto records it and deletes it (moto/vpc_lattice.py); internal calls go straight over the emulator network with HMAC."
     },
     "aws_vpclattice_service_network_vpc_association": {
-      "coverage": "skipped",
-      "reason": "Moto does not implement GetServiceNetworkVpcAssociation.",
-      "override": "stacks/platform/emulator_override.tf"
+      "coverage": "api",
+      "reason": "Moto records the association (moto/vpc_lattice.py reads it back and deletes it); internal calls go straight over the emulator network."
     },
     "aws_vpclattice_target_group": {
       "coverage": "api",
-      "reason": "Moto records it, without a delete, so the destroy forgets it (drift.json); internal calls go straight over the emulator network with HMAC."
+      "reason": "Moto records it and deletes it (moto/vpc_lattice.py); internal calls go straight over the emulator network with HMAC."
     },
     "aws_vpclattice_target_group_attachment": {
       "coverage": "skipped",

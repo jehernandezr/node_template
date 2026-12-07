@@ -3,6 +3,7 @@ import {
   existsSync,
   mkdirSync,
   mkdtempSync,
+  readdirSync,
   readFileSync,
   rmSync,
   statSync,
@@ -10,7 +11,7 @@ import {
 } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { after, describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import {
@@ -304,62 +305,6 @@ describe('EmulatorStack', () => {
     assert.match(full, /EMULATOR_ENGINE_SOCKET.*:\/var\/run\/docker\.sock/);
   });
 
-  it('gives each Moto DB instance its own resource id, so the provider reads back a second instance', () => {
-    const compose = readFileSync(join(ROOT, EmulatorStack.COMPOSE), 'utf8');
-    const moto = compose.slice(
-      compose.indexOf('\n  moto:'),
-      compose.indexOf('\n  postgres:'),
-    );
-    assert.match(moto, /PYTHONPATH: \/emulator\/moto$/m);
-    assert.match(
-      moto,
-      /- \.\/moto\/sitecustomize\.py:\/emulator\/moto\/sitecustomize\.py:ro$/m,
-    );
-
-    const fake = mkdtempSync(join(tmpdir(), 'nt-moto-'));
-    after(() => rmSync(fake, { recursive: true, force: true }));
-    mkdirSync(join(fake, 'moto', 'rds'), { recursive: true });
-    writeFileSync(join(fake, 'moto', '__init__.py'), '');
-    writeFileSync(join(fake, 'moto', 'rds', '__init__.py'), '');
-    writeFileSync(
-      join(fake, 'moto', 'rds', 'models.py'),
-      [
-        'class DBInstance:',
-        '    def __init__(self, backend, db_instance_identifier):',
-        '        self.db_instance_identifier = db_instance_identifier',
-        '        self.dbi_resource_id = "db-M5ENSHXFPU6XHZ4G4ZEI5QIO2U"',
-        '',
-      ].join('\n'),
-    );
-    const patch = join(ROOT, 'backend/infra/emulator/moto');
-    const ids = execFileSync(
-      'python3',
-      [
-        '-S',
-        '-B',
-        '-c',
-        [
-          'import sys',
-          `sys.path[:0] = [${JSON.stringify(fake)}, ${JSON.stringify(patch)}]`,
-          'import sitecustomize',
-          'from moto.rds.models import DBInstance',
-          'names = ["node-template-dev-postgres", "node-template-staging-postgres", "node-template-dev-postgres"]',
-          'print(" ".join(DBInstance(None, name).dbi_resource_id for name in names))',
-        ].join('\n'),
-      ],
-      { encoding: 'utf8' },
-    )
-      .trim()
-      .split(' ');
-
-    assert.equal(ids.length, 3);
-    assert.notEqual(ids[0], ids[1]);
-    assert.equal(ids[0], ids[2]);
-    for (const id of ids) {
-      assert.match(id, /^db-[0-9A-Z]{26}$/);
-    }
-  });
-
   it('starts the light profile from one file and the full profile from both, and stops every service', () => {
     const commands = new FakeCommands([
       [
@@ -529,10 +474,7 @@ describe('EmulatorEndpoints', () => {
 
     assert.equal((hcl.match(/^provider "aws" \{$/gm) ?? []).length, 2);
     assert.match(hcl, /alias = "us_east_1"/);
-    assert.equal(
-      (hcl.match(/default_tags \{\n {4}tags = \{\}\n {2}\}/g) ?? []).length,
-      2,
-    );
+    assert.doesNotMatch(hcl, /default_tags/);
     assert.match(
       hcl,
       /backend "s3" \{\n {4}endpoints {19}= \{ s3 = "http:\/\/127\.0\.0\.1:4566" \}/,
@@ -589,18 +531,13 @@ describe('EmulatorTerraform', () => {
     );
     assert.match(
       fargate,
-      /resource "aws_ecs_service" "this" \{\n {2}wait_for_steady_state = false\n {2}lifecycle \{\n {4}ignore_changes = \[desired_count, capacity_provider_strategy, enable_execute_command, health_check_grace_period_seconds, vpc_lattice_configurations\]/,
+      /resource "aws_ecs_service" "this" \{\n {2}wait_for_steady_state = false\n {2}lifecycle \{\n {4}ignore_changes = \[desired_count, vpc_lattice_configurations\]/,
     );
-    assert.match(
-      fargate,
-      /resource "aws_vpc_security_group_ingress_rule" "[a-z_]+" \{\n {2}lifecycle \{\n {4}ignore_changes = \[description, referenced_security_group_id\]/,
-    );
-    assert.match(
-      readFileSync(
+    assert.doesNotMatch(fargate, /aws_vpc_security_group_ingress_rule/);
+    assert.ok(
+      !existsSync(
         join(target, 'modules', 'valkey', EmulatorTerraform.DRIFT_OVERRIDE),
-        'utf8',
       ),
-      /resource "aws_cloudwatch_metric_alarm" "memory" \{\n {2}tags = \{\}\n\}/,
     );
     for (const [type, entry] of Object.entries(terraform.drift)) {
       assert.ok(
@@ -610,9 +547,7 @@ describe('EmulatorTerraform', () => {
       );
       assert.ok(entry.reason !== '', type);
     }
-    assert.ok(
-      terraform.undeletableTypes().includes('aws_vpclattice_target_group'),
-    );
+    assert.deepEqual(terraform.undeletableTypes(), []);
     assert.doesNotMatch(
       readFileSync(
         join(
@@ -1118,8 +1053,8 @@ describe('EmulatorRouter', () => {
       .find(({ pattern }) => new RegExp(pattern).test(`${signingName} ${path}`))
       ?.emulator ?? router.endpoints.fallback;
   const mapEntries = (variable: string): [RegExp, string][] => {
-    const block = config.split(`${variable} {`)[1].split('\n  }')[0];
-    return [...block.matchAll(/^ {4}"~(\*?)(.+)" (\S+);$/gm)].map(
+    const block = config.split(`${variable} {`)[1].split('\n}')[0];
+    return [...block.matchAll(/^ {2}"~(\*?)(.+)" (\S+);$/gm)].map(
       ([, insensitive, pattern, value]) => [
         new RegExp(pattern, insensitive === '*' ? 'i' : ''),
         value,
@@ -1157,17 +1092,21 @@ describe('EmulatorRouter', () => {
 
   it('sends a service endpoints.json does not list to the fallback, never to AWS', () => {
     assert.equal(route('dynamodb', '/'), router.endpoints.fallback);
-    assert.ok(config.includes(`default ${router.endpoints.fallback};`));
-    assert.deepEqual(
-      [...config.matchAll(/ \{ server ([^;]+); \}/g)].map(
-        ([, target]) => target,
-      ),
-      ['localstack:4566', 'moto:5000'],
+    const fallback = router.endpoints.emulators[router.endpoints.fallback];
+    assert.ok(
+      config.includes(`  default ${fallback.service}:${fallback.port};`),
     );
+    const targets = [...mapEntries('$emulator').map(([, value]) => value)];
+    targets.push(/ {2}default (\S+);/.exec(config.split('$emulator {')[1])![1]);
+    assert.deepEqual([...new Set(targets)].sort(), [
+      'localstack:4566',
+      'moto:5000',
+    ]);
     assert.deepEqual(
       [...config.matchAll(/proxy_pass ([^;]+);/g)].map(([, target]) => target),
       ['http://$emulator$upstream_uri'],
     );
+    assert.match(config, /^resolver \$\{NGINX_LOCAL_RESOLVERS\} /m);
   });
 
   it('sends an unsigned request to the emulator of S3', () => {
@@ -1237,5 +1176,750 @@ describe('EmulatorRouter', () => {
     } finally {
       EmulatorRouter.SIGNING.sesv2 = signing;
     }
+  });
+});
+
+describe('the emulator patches', () => {
+  const PATCHES = join(ROOT, 'backend/infra/emulator/moto');
+  const LOCALSTACK_PATCHES = join(ROOT, 'backend/infra/emulator/localstack');
+
+  const python = (
+    fakes: Record<string, string>,
+    script: string[],
+    patches: string = PATCHES,
+  ): string => {
+    const fake = mkdtempSync(join(tmpdir(), 'nt-moto-'));
+    try {
+      for (const [path, source] of Object.entries(fakes)) {
+        mkdirSync(join(fake, dirname(path)), { recursive: true });
+        writeFileSync(join(fake, path), source);
+      }
+      for (const path of Object.keys(fakes)) {
+        let folder = dirname(path);
+        while (folder !== '.') {
+          const init = join(fake, folder, '__init__.py');
+          if (!existsSync(init)) writeFileSync(init, '');
+          folder = dirname(folder);
+        }
+      }
+      return execFileSync(
+        'python3',
+        [
+          '-S',
+          '-B',
+          '-c',
+          [
+            'import sys',
+            `sys.path[:0] = [${JSON.stringify(fake)}, ${JSON.stringify(patches)}]`,
+            ...script,
+          ].join('\n'),
+        ],
+        { encoding: 'utf8' },
+      ).trim();
+    } finally {
+      rmSync(fake, { recursive: true, force: true });
+    }
+  };
+
+  it('mounts each patch folder on the PYTHONPATH of its emulator, and sitecustomize installs every patch in it', () => {
+    const compose = readFileSync(join(ROOT, EmulatorStack.COMPOSE), 'utf8');
+    for (const [service, next, folder] of [
+      ['moto', 'postgres', PATCHES],
+      ['localstack', 'moto', LOCALSTACK_PATCHES],
+    ]) {
+      const block = compose.slice(
+        compose.indexOf(`\n  ${service}:`),
+        compose.indexOf(`\n  ${next}:`),
+      );
+      assert.match(block, new RegExp(`PYTHONPATH: /emulator/${service}$`, 'm'));
+      assert.match(
+        block,
+        new RegExp(`- \\./${service}:/emulator/${service}:ro$`, 'm'),
+      );
+
+      const entry = readFileSync(join(folder, 'sitecustomize.py'), 'utf8');
+      const modules = readdirSync(folder)
+        .filter((name) => name.endsWith('.py') && name !== 'sitecustomize.py')
+        .map((name) => name.slice(0, -'.py'.length));
+      const installed = /for patch in \(([^)]*)\):\n\s+patch\.install\(\)/
+        .exec(entry)![1]
+        .split(',')
+        .map((name) => name.trim());
+      for (const module of modules) {
+        const imported = new RegExp(
+          `^\\s*from ${module} import (\\([^)]*\\)|.+)$`,
+          'm',
+        ).exec(entry);
+        assert.ok(imported, `${service} sitecustomize.py imports ${module}`);
+        for (const name of imported[1]
+          .replace(/[()]/g, '')
+          .split(',')
+          .map((item) => item.trim())
+          .filter((item) => item !== '')) {
+          assert.ok(
+            installed.includes(name),
+            `${service} sitecustomize.py installs ${name}`,
+          );
+        }
+      }
+    }
+  });
+
+  it('skips the LocalStack patches in a Python process without LocalStack', () => {
+    assert.equal(
+      python(
+        {},
+        ['import sitecustomize', 'print("started")'],
+        LOCALSTACK_PATCHES,
+      ),
+      'started',
+    );
+  });
+
+  it('serializes only the members a shape declares in a LocalStack CBOR response', () => {
+    const printed = python(
+      {
+        'localstack/aws/protocol/serializer.py': [
+          'class BaseCBORResponseSerializer:',
+          '    def _serialize_type_structure(self, serialized, value, shape, name=None, shape_members=None):',
+          '        members = shape_members or shape.members',
+          '        for key in value:',
+          '            members[key]',
+          '            serialized.append(key)',
+        ].join('\n'),
+      },
+      [
+        'from cbor_undeclared_members import CborUndeclaredMembers',
+        'CborUndeclaredMembers.install()',
+        'from localstack.aws.protocol.serializer import BaseCBORResponseSerializer',
+        'class Shape:',
+        '    members = {"AlarmName": None, "AlarmArn": None}',
+        'out = []',
+        'BaseCBORResponseSerializer()._serialize_type_structure(out, {"AlarmName": "a", "AlarmArn": "arn", "Tags": []}, Shape())',
+        'print(out)',
+        'out = []',
+        'BaseCBORResponseSerializer()._serialize_type_structure(out, {"Code": "x", "Extra": 1}, Shape(), shape_members={"Code": None, "Extra": None})',
+        'print(out)',
+      ],
+      LOCALSTACK_PATCHES,
+    ).split('\n');
+
+    assert.deepEqual(printed, [
+      "['AlarmName', 'AlarmArn']",
+      "['Code', 'Extra']",
+    ]);
+  });
+
+  it('tags a LocalStack CloudWatch alarm with the tags it was put with, keeping the handler markers', () => {
+    const printed = python(
+      {
+        'localstack/services/cloudwatch/provider_v2.py': [
+          'import functools',
+          'def handler(operation):',
+          '    def wrapper(fn):',
+          '        @functools.wraps(fn)',
+          '        def marker(*args, **kwargs):',
+          '            return fn(*args, **kwargs)',
+          '        marker.operation = operation',
+          '        return marker',
+          '    return wrapper',
+          'class Alarm:',
+          '    def __init__(self, request):',
+          '        self.alarm = {"AlarmName": request["AlarmName"], "AlarmArn": "arn:alarm:" + request["AlarmName"]}',
+          'class Tags:',
+          '    def __init__(self):',
+          '        self.tags = {}',
+          '    def tag_resource(self, arn, tags):',
+          '        self.tags[arn] = tags',
+          'class Store:',
+          '    def __init__(self):',
+          '        self.alarms = {}',
+          '        self.TAGS = Tags()',
+          'class CloudwatchProvider:',
+          '    def __init__(self):',
+          '        self.store = Store()',
+          '    def get_store(self, account_id, region):',
+          '        return self.store',
+          '    @handler("PutMetricAlarm")',
+          '    def put_metric_alarm(self, context, request):',
+          '        alarm = Alarm(request)',
+          '        self.store.alarms[alarm.alarm["AlarmArn"]] = alarm',
+          '    @handler("PutCompositeAlarm")',
+          '    def put_composite_alarm(self, context, request):',
+          '        alarm = Alarm(request)',
+          '        self.store.alarms[alarm.alarm["AlarmArn"]] = alarm',
+        ].join('\n'),
+      },
+      [
+        'from cloudwatch_alarm_tags import CloudWatchAlarmTags',
+        'CloudWatchAlarmTags.install()',
+        'from localstack.services.cloudwatch.provider_v2 import CloudwatchProvider',
+        'class Context:',
+        '    account_id = "000000000000"',
+        '    region = "us-east-1"',
+        'provider = CloudwatchProvider()',
+        'provider.put_metric_alarm(Context(), {"AlarmName": "dlq", "Tags": [{"Key": "Stack", "Value": "messaging"}]})',
+        'provider.put_composite_alarm(Context(), {"AlarmName": "any"})',
+        'print(provider.store.TAGS.tags)',
+        'print(CloudwatchProvider.put_metric_alarm.operation, CloudwatchProvider.put_composite_alarm.operation)',
+      ],
+      LOCALSTACK_PATCHES,
+    ).split('\n');
+
+    assert.deepEqual(printed, [
+      "{'arn:alarm:dlq': [{'Key': 'Stack', 'Value': 'messaging'}]}",
+      'PutMetricAlarm PutCompositeAlarm',
+    ]);
+  });
+
+  it('gives each Moto DB instance its own resource id, so the provider reads back a second instance', () => {
+    const ids = python(
+      {
+        'moto/rds/models.py': [
+          'class DBInstance:',
+          '    def __init__(self, backend, db_instance_identifier):',
+          '        self.db_instance_identifier = db_instance_identifier',
+          '        self.dbi_resource_id = "db-M5ENSHXFPU6XHZ4G4ZEI5QIO2U"',
+        ].join('\n'),
+      },
+      [
+        'from rds_resource_ids import UniqueDbiResourceIds',
+        'UniqueDbiResourceIds.install()',
+        'from moto.rds.models import DBInstance',
+        'names = ["node-template-dev-postgres", "node-template-staging-postgres", "node-template-dev-postgres"]',
+        'print(" ".join(DBInstance(None, name).dbi_resource_id for name in names))',
+      ],
+    ).split(' ');
+
+    assert.equal(ids.length, 3);
+    assert.notEqual(ids[0], ids[1]);
+    assert.equal(ids[0], ids[2]);
+    for (const id of ids) {
+      assert.match(id, /^db-[0-9A-Z]{26}$/);
+    }
+  });
+
+  it('stores an EFS backup policy and reads it back, ENABLED or DISABLED, as EFS does', () => {
+    const printed = python(
+      {
+        'moto/efs/models.py': [
+          'class FileSystem:',
+          '    def __init__(self, backup):',
+          '        self._backup = backup',
+          '    @property',
+          '    def backup_policy(self):',
+          '        return {"Status": "ENABLED"} if self._backup else None',
+          'class EFSBackend:',
+          '    def __init__(self):',
+          '        self.file_systems_by_id = {"fs-1": FileSystem(False), "fs-2": FileSystem(True)}',
+        ].join('\n'),
+        'moto/efs/responses.py': [
+          'class EFSResponse:',
+          '    def __init__(self, backend, params):',
+          '        self.efs_backend = backend',
+          '        self.params = params',
+          '    def _get_param(self, name):',
+          '        return self.params[name]',
+        ].join('\n'),
+      },
+      [
+        'from efs_backup_policies import EfsBackupPolicies',
+        'EfsBackupPolicies.install()',
+        'from moto.efs.models import EFSBackend',
+        'from moto.efs.responses import EFSResponse',
+        'backend = EFSBackend()',
+        'print(backend.file_systems_by_id["fs-1"].backup_policy, backend.file_systems_by_id["fs-2"].backup_policy)',
+        'put = lambda fs, status: EFSResponse(backend, {"FileSystemId": fs, "BackupPolicy": {"Status": status}}).put_backup_policy()',
+        'print(put("fs-1", "ENABLED")[0])',
+        'print(put("fs-2", "DISABLED")[0])',
+        'print(backend.file_systems_by_id["fs-1"].backup_policy, backend.file_systems_by_id["fs-2"].backup_policy)',
+      ],
+    ).split('\n');
+
+    assert.deepEqual(printed, [
+      "None {'Status': 'ENABLED'}",
+      '{"BackupPolicy": {"Status": "ENABLED"}}',
+      '{"BackupPolicy": {"Status": "DISABLED"}}',
+      "{'Status': 'ENABLED'} {'Status': 'DISABLED'}",
+    ]);
+  });
+
+  it('answers SendingEnabled of an SES v2 configuration set as a boolean, true when none was given', () => {
+    const printed = python(
+      {
+        'moto/ses/models.py': [
+          'class ConfigurationSet:',
+          '    def __init__(self, sending_options):',
+          '        self.enabled = sending_options or {}',
+          '    def to_dict_v2(self):',
+          '        return {"ConfigurationSetName": "set", "SendingOptions": {"SendingEnabled": self.enabled}}',
+        ].join('\n'),
+      },
+      [
+        'import json',
+        'from sesv2 import SesV2ConfigurationSets',
+        'SesV2ConfigurationSets.install()',
+        'from moto.ses.models import ConfigurationSet',
+        'for given in (None, {"SendingEnabled": False}, {"SendingEnabled": True}, True):',
+        '    print(json.dumps(ConfigurationSet(given).to_dict_v2()["SendingOptions"]))',
+      ],
+    ).split('\n');
+
+    assert.deepEqual(printed, [
+      '{"SendingEnabled": true}',
+      '{"SendingEnabled": false}',
+      '{"SendingEnabled": true}',
+      '{"SendingEnabled": true}',
+    ]);
+  });
+
+  it('gives an Easy DKIM domain three stable tokens and its key time in epoch seconds, as SES v2 answers them', () => {
+    const printed = python(
+      {
+        'moto/ses/models.py': [
+          'class EmailIdentity:',
+          '    def __init__(self, name, origin):',
+          '        self.email_identity = name',
+          '        self.identity_type = "EMAIL_ADDRESS" if "@" in name else "DOMAIN"',
+          '        self.dkim_attributes = {"SigningAttributesOrigin": origin}',
+          '        if origin == "AWS_SES":',
+          '            self.dkim_attributes["LastKeyGenerationTimestamp"] = "2026-12-07T15:19:27.955Z"',
+        ].join('\n'),
+      },
+      [
+        'import json',
+        'from sesv2 import SesV2Dkim',
+        'SesV2Dkim.install()',
+        'from moto.ses.models import EmailIdentity',
+        'first = EmailIdentity("dev.example.com", "AWS_SES").dkim_attributes',
+        'print(json.dumps(first))',
+        'print(EmailIdentity("dev.example.com", "AWS_SES").dkim_attributes["Tokens"] == first["Tokens"])',
+        'print(json.dumps(EmailIdentity("ops@example.com", "AWS_SES").dkim_attributes.get("Tokens")))',
+        'print(json.dumps(EmailIdentity("other.example.com", "EXTERNAL").dkim_attributes))',
+      ],
+    ).split('\n');
+    const first = JSON.parse(printed[0]);
+
+    assert.equal(first.LastKeyGenerationTimestamp, 1796656767.955);
+    assert.equal(first.Tokens.length, 3);
+    for (const token of first.Tokens) assert.match(token, /^[0-9a-f]{32}$/);
+    assert.equal(new Set(first.Tokens).size, 3);
+    assert.deepEqual(printed.slice(1), [
+      'True',
+      'null',
+      '{"SigningAttributesOrigin": "EXTERNAL"}',
+    ]);
+  });
+
+  it('stores the MAIL FROM attributes of an email identity and reports them with the identity', () => {
+    const printed = python(
+      {
+        'moto/ses/models.py': [
+          'class EmailIdentity:',
+          '    @property',
+          '    def get_response_object(self):',
+          '        return {"IdentityType": "DOMAIN"}',
+        ].join('\n'),
+        'moto/sesv2/responses.py': [
+          'class SESV2Response:',
+          '    def __init__(self, backend, path, params):',
+          '        self.sesv2_backend = backend',
+          '        self.path = path',
+          '        self.params = params',
+          '    def _get_param(self, name):',
+          '        return self.params.get(name)',
+        ].join('\n'),
+      },
+      [
+        'import json',
+        'from sesv2 import SesV2MailFrom',
+        'SesV2MailFrom.install()',
+        'from moto.ses.models import EmailIdentity',
+        'from moto.sesv2.responses import SESV2Response',
+        'identity = EmailIdentity()',
+        'class Backend:',
+        '    def get_email_identity(self, email_identity):',
+        '        assert email_identity == "dev.example.com"',
+        '        return identity',
+        'print(json.dumps(identity.get_response_object))',
+        'SESV2Response(Backend(), "/v2/email/identities/dev.example.com/mail-from", {"MailFromDomain": "mail.dev.example.com"}).put_email_identity_mail_from_attributes()',
+        'print(json.dumps(identity.get_response_object))',
+      ],
+    ).split('\n');
+
+    assert.deepEqual(printed, [
+      '{"IdentityType": "DOMAIN"}',
+      '{"IdentityType": "DOMAIN", "MailFromAttributes": {"MailFromDomain": "mail.dev.example.com", "MailFromDomainStatus": "SUCCESS", "BehaviorOnMxFailure": "USE_DEFAULT_VALUE"}}',
+    ]);
+  });
+
+  it('adds the server routes of the SES v2 operations it adds, which the catch-all route of Moto does not reach', () => {
+    const printed = python(
+      {
+        'moto/sesv2/urls.py': 'url_paths = {"{0}/v2/.*$": "dispatch"}',
+        'moto/sesv2/responses.py': [
+          'class SESV2Response:',
+          '    dispatch = "dispatch"',
+        ].join('\n'),
+      },
+      [
+        'from sesv2 import SesV2Routes',
+        'SesV2Routes.install()',
+        'from moto.sesv2 import urls',
+        'print("\\n".join(sorted(urls.url_paths)))',
+      ],
+    ).split('\n');
+
+    assert.deepEqual(printed, [
+      '{0}/v2/.*$',
+      '{0}/v2/email/configuration-sets/(?P<ConfigurationSetName>[^/]+)/event-destinations$',
+      '{0}/v2/email/configuration-sets/(?P<ConfigurationSetName>[^/]+)/event-destinations/(?P<EventDestinationName>[^/]+)$',
+      '{0}/v2/email/identities/(?P<EmailIdentity>[^/]+)/mail-from$',
+    ]);
+  });
+
+  it('stores the event destinations of an SES v2 configuration set and reads, updates and deletes them', () => {
+    const printed = python(
+      {
+        'moto/sesv2/responses.py': [
+          'class SESV2Response:',
+          '    def __init__(self, backend, path, params=None):',
+          '        self.sesv2_backend = backend',
+          '        self.path = path',
+          '        self.params = params or {}',
+          '    def _get_param(self, name):',
+          '        return self.params.get(name)',
+        ].join('\n'),
+      },
+      [
+        'import json',
+        'from sesv2 import SesV2EventDestinations',
+        'SesV2EventDestinations.install()',
+        'from moto.sesv2.responses import SESV2Response',
+        'class Backend:',
+        '    def get_configuration_set(self, configuration_set_name):',
+        '        if configuration_set_name != "tracked":',
+        '            raise LookupError(configuration_set_name)',
+        'backend = Backend()',
+        'base = "/v2/email/configuration-sets/tracked/event-destinations"',
+        'call = lambda op, path, params=None: getattr(SESV2Response(backend, path, params), op)()',
+        'sns = {"Enabled": True, "MatchingEventTypes": ["BOUNCE"], "SnsDestination": {"TopicArn": "arn:topic"}}',
+        'call("create_configuration_set_event_destination", base, {"EventDestinationName": "sns-events", "EventDestination": sns})',
+        'print(call("get_configuration_set_event_destinations", base))',
+        'call("update_configuration_set_event_destination", base + "/sns-events", {"EventDestination": {**sns, "Enabled": False}})',
+        'print(json.loads(call("get_configuration_set_event_destinations", base))["EventDestinations"][0]["Enabled"])',
+        'call("delete_configuration_set_event_destination", base + "/sns-events")',
+        'print(call("get_configuration_set_event_destinations", base))',
+        'try:',
+        '    call("get_configuration_set_event_destinations", "/v2/email/configuration-sets/missing/event-destinations")',
+        'except LookupError:',
+        '    print("missing")',
+      ],
+    ).split('\n');
+
+    assert.deepEqual(printed, [
+      '{"EventDestinations": [{"Name": "sns-events", "Enabled": true, "MatchingEventTypes": ["BOUNCE"], "SnsDestination": {"TopicArn": "arn:topic"}}]}',
+      'False',
+      '{"EventDestinations": []}',
+      'missing',
+    ]);
+  });
+
+  it('reads back the description of a security group rule whatever it names: a range, a group or a prefix list', () => {
+    const printed = python(
+      {
+        'moto/ec2/models/security_groups.py': [
+          'class SecurityGroupRule:',
+          '    def __init__(self, backend, protocol, group_id, from_port, to_port, ip_range, source_group, prefix_list_id, is_egress=True, tags=None):',
+          '        self.ip_range = ip_range or {}',
+          '        self.source_group = source_group or {}',
+          '        self.prefix_list_id = prefix_list_id["PrefixListId"] if prefix_list_id else None',
+          '    @property',
+          '    def description(self):',
+          '        return self.ip_range.get("Description")',
+        ].join('\n'),
+      },
+      [
+        'from ec2_security_group_rules import SecurityGroupRuleDescriptions',
+        'SecurityGroupRuleDescriptions.install()',
+        'from moto.ec2.models.security_groups import SecurityGroupRule',
+        'rule = lambda ip, group, prefix: SecurityGroupRule(None, "tcp", "sg-1", 443, 443, ip, group, prefix, is_egress=False)',
+        'print(rule({"CidrIp": "10.0.0.0/16", "Description": "range"}, None, None).description)',
+        'print(rule(None, {"GroupId": "sg-2", "Description": "group"}, None).description)',
+        'print(rule(None, None, {"PrefixListId": "pl-1", "Description": "prefix list"}).description)',
+        'print(rule(None, {"GroupId": "sg-2"}, None).description)',
+      ],
+    ).split('\n');
+
+    assert.deepEqual(printed, ['range', 'group', 'prefix list', 'None']);
+  });
+
+  it('leaves out the configuration set options that were not given, as SES v2 does', () => {
+    const printed = python(
+      {
+        'moto/ses/models.py': [
+          'class ConfigurationSet:',
+          '    def __init__(self, delivery):',
+          '        self.enabled = {}',
+          '        self.delivery = delivery',
+          '    def to_dict_v2(self):',
+          '        return {"ConfigurationSetName": "set", "SendingOptions": {}, "TrackingOptions": {}, "DeliveryOptions": self.delivery, "VdmOptions": {}, "Tags": []}',
+        ].join('\n'),
+      },
+      [
+        'import json',
+        'from sesv2 import SesV2ConfigurationSets',
+        'SesV2ConfigurationSets.install()',
+        'from moto.ses.models import ConfigurationSet',
+        'print(json.dumps(ConfigurationSet({"TlsPolicy": "REQUIRE"}).to_dict_v2()))',
+      ],
+    );
+
+    assert.equal(
+      printed,
+      '{"ConfigurationSetName": "set", "SendingOptions": {"SendingEnabled": true}, "DeliveryOptions": {"TlsPolicy": "REQUIRE"}, "Tags": []}',
+    );
+  });
+
+  it('keeps the tags of an email identity under the identity ARN the provider lists them by', () => {
+    const printed = python(
+      {
+        'moto/sesv2/models.py': [
+          'def get_arn(backend, service, resource):',
+          '    return f"arn:aws:{service}:us-east-1:000000000000:{resource}"',
+          'class Tagger:',
+          '    def __init__(self):',
+          '        self.tags = {}',
+          '    def tag_resource(self, arn, tags):',
+          '        self.tags[arn] = tags',
+          'class Core:',
+          '    def __init__(self):',
+          '        self.tagger = Tagger()',
+          'class SESV2Backend:',
+          '    def __init__(self):',
+          '        self.core_backend = Core()',
+          '    def create_email_identity(self, email_identity, tags, dkim_signing_attributes, configuration_set_name):',
+          '        if tags:',
+          '            self.core_backend.tagger.tag_resource(get_arn(self, "ses", f"email-identity/{email_identity}"), tags)',
+          '        return email_identity',
+        ].join('\n'),
+      },
+      [
+        'from sesv2 import SesV2IdentityTags',
+        'SesV2IdentityTags.install()',
+        'from moto.sesv2.models import SESV2Backend',
+        'backend = SESV2Backend()',
+        'backend.create_email_identity("dev.example.com", [{"Key": "Stack", "Value": "platform"}], None, None)',
+        'backend.create_email_identity("other.example.com", None, None, None)',
+        'print("\\n".join(sorted(backend.core_backend.tagger.tags)))',
+      ],
+    ).split('\n');
+
+    assert.deepEqual(printed, [
+      'arn:aws:ses:us-east-1:000000000000:email-identity/dev.example.com',
+      'arn:aws:ses:us-east-1:000000000000:identity/dev.example.com',
+    ]);
+  });
+
+  it('keeps the ECS service settings Moto drops, and reports no launch type for a capacity provider strategy', () => {
+    const printed = python(
+      {
+        'moto/ecs/responses.py': [
+          'class Service:',
+          '    def __init__(self):',
+          '        self.launch_type = "EC2"',
+          'class Result:',
+          '    def __init__(self, result):',
+          '        self.result = result',
+          'class EC2ContainerServiceResponse:',
+          '    def __init__(self, params):',
+          '        self.params = params',
+          '    def _get_param(self, name):',
+          '        return self.params.get(name)',
+          '    def create_service(self):',
+          '        return Result({"service": Service()})',
+          '    def update_service(self):',
+          '        return Result({"service": Service()})',
+        ].join('\n'),
+      },
+      [
+        'from ecs_services import EcsServiceSettings',
+        'EcsServiceSettings.install()',
+        'from moto.ecs.responses import EC2ContainerServiceResponse',
+        'strategy = [{"capacityProvider": "FARGATE_SPOT", "weight": 1}]',
+        'given = {"capacityProviderStrategy": strategy, "enableExecuteCommand": False, "healthCheckGracePeriodSeconds": 120}',
+        'for op in ("create_service", "update_service"):',
+        '    service = getattr(EC2ContainerServiceResponse(given), op)().result["service"]',
+        '    print(service.capacity_provider_strategy == strategy, service.enable_execute_command, service.health_check_grace_period_seconds, service.launch_type)',
+        'plain = EC2ContainerServiceResponse({"enableExecuteCommand": True}).create_service().result["service"]',
+        'print(hasattr(plain, "capacity_provider_strategy"), plain.enable_execute_command, plain.launch_type)',
+      ],
+    ).split('\n');
+
+    assert.deepEqual(printed, [
+      'True False 120 None',
+      'True False 120 None',
+      'False True EC2',
+    ]);
+  });
+
+  it('deletes an SES receipt rule from its rule set, and refuses a rule set that is not there', () => {
+    const printed = python(
+      {
+        'moto/core/responses.py': 'class EmptyResult:\n    pass',
+        'moto/ses/exceptions.py':
+          'class RuleSetDoesNotExist(Exception):\n    pass',
+        'moto/ses/models.py': [
+          'class RuleSet:',
+          '    def __init__(self):',
+          '        self.rules = [{"Name": "to-queue"}, {"Name": "other"}]',
+          'class SESBackend:',
+          '    def __init__(self):',
+          '        self.receipt_rule_set = {"inbox": RuleSet()}',
+        ].join('\n'),
+        'moto/ses/responses.py': [
+          'class EmailResponse:',
+          '    def __init__(self, backend, params):',
+          '        self.backend = backend',
+          '        self.params = params',
+          '    def _get_param(self, name):',
+          '        return self.params[name]',
+        ].join('\n'),
+      },
+      [
+        'from ses import SesReceiptRuleDeletes',
+        'SesReceiptRuleDeletes.install()',
+        'from moto.ses.exceptions import RuleSetDoesNotExist',
+        'from moto.ses.models import SESBackend',
+        'from moto.ses.responses import EmailResponse',
+        'backend = SESBackend()',
+        'result = EmailResponse(backend, {"RuleSetName": "inbox", "RuleName": "to-queue"}).delete_receipt_rule()',
+        'print(type(result).__name__, backend.receipt_rule_set["inbox"].rules)',
+        'EmailResponse(backend, {"RuleSetName": "inbox", "RuleName": "missing"}).delete_receipt_rule()',
+        'print(backend.receipt_rule_set["inbox"].rules)',
+        'try:',
+        '    EmailResponse(backend, {"RuleSetName": "gone", "RuleName": "x"}).delete_receipt_rule()',
+        'except RuleSetDoesNotExist:',
+        '    print("no rule set")',
+      ],
+    ).split('\n');
+
+    assert.deepEqual(printed, [
+      "EmptyResult [{'Name': 'other'}]",
+      "[{'Name': 'other'}]",
+      'no rule set',
+    ]);
+  });
+
+  it('removes the redrive allow policy SetQueueAttributes clears on a LocalStack queue', () => {
+    const printed = python(
+      {
+        'localstack/services/sqs/provider.py': [
+          'class Queue:',
+          '    def __init__(self):',
+          '        self.attributes = {}',
+          'class SqsProvider:',
+          '    def __init__(self):',
+          '        self.queue = Queue()',
+          '    def _resolve_queue(self, context, queue_url):',
+          '        return self.queue',
+          '    def set_queue_attributes(self, context, queue_url, attributes, **kwargs):',
+          '        self.queue.attributes.update(attributes)',
+        ].join('\n'),
+      },
+      [
+        'from sqs_redrive_allow_policy import SqsRedriveAllowPolicyClears',
+        'SqsRedriveAllowPolicyClears.install()',
+        'from localstack.services.sqs.provider import SqsProvider',
+        'provider = SqsProvider()',
+        'provider.set_queue_attributes(None, "url", {"RedriveAllowPolicy": "{\\"redrivePermission\\":\\"allowAll\\"}"})',
+        'print(sorted(provider.queue.attributes))',
+        'provider.set_queue_attributes(None, "url", {"RedriveAllowPolicy": "", "VisibilityTimeout": "30"})',
+        'print(provider.queue.attributes)',
+      ],
+      LOCALSTACK_PATCHES,
+    ).split('\n');
+
+    assert.deepEqual(printed, [
+      "['RedriveAllowPolicy']",
+      "{'VisibilityTimeout': '30'}",
+    ]);
+  });
+
+  it('reads back, deletes and registers targets in VPC Lattice as the API does', () => {
+    const printed = python(
+      {
+        'moto/vpclattice/exceptions.py': [
+          'class ResourceNotFoundException(Exception):',
+          '    pass',
+        ].join('\n'),
+        'moto/vpclattice/responses.py': [
+          'class Resource:',
+          '    def __init__(self, id, **fields):',
+          '        self.id = id',
+          '        self.arn = "arn:aws:vpc-lattice:us-east-1:000000000000:x/" + id',
+          '        self.name = id',
+          '        self.__dict__.update(fields)',
+          '    def to_dict(self):',
+          '        return dict(vars(self))',
+          'class Backend:',
+          '    def __init__(self):',
+          '        self.service_network_vpc_associations = {"snva-1": Resource("snva-1")}',
+          '        self.service_network_service_associations = {"snsa-1": Resource("snsa-1")}',
+          '        self.services = {"svc-1": Resource("svc-1")}',
+          '        self.service_networks = {"sn-1": Resource("sn-1")}',
+          '        self.listeners = {"listener-1": Resource("listener-1")}',
+          '        self.rules = {"rule-1": Resource("rule-1", priority=10)}',
+          '        self.target_groups = {"tg-1": Resource("tg-1")}',
+          'class VPCLatticeResponse:',
+          '    def __init__(self, backend, method, path, params=None):',
+          '        self.backend = backend',
+          '        self.path = path',
+          '        self.params = params or {}',
+          '    def _get_param(self, name):',
+          '        return self.params.get(name)',
+        ].join('\n'),
+      },
+      [
+        'import json',
+        'from vpc_lattice import VpcLatticeOperations',
+        'VpcLatticeOperations.install()',
+        'from moto.vpclattice.exceptions import ResourceNotFoundException',
+        'from moto.vpclattice.responses import Backend, VPCLatticeResponse',
+        'backend = Backend()',
+        'call = lambda op, path, params=None: getattr(VPCLatticeResponse(backend, "", path, params), op)()',
+        'print(json.loads(call("get_service_network_vpc_association", "/servicenetworkvpcassociations/snva-1"))["id"])',
+        'print(json.loads(call("delete_service_network_vpc_association", "/servicenetworkvpcassociations/snva-1"))["status"])',
+        'try:',
+        '    call("get_service_network_vpc_association", "/servicenetworkvpcassociations/snva-1")',
+        'except ResourceNotFoundException:',
+        '    print("gone")',
+        'rule = "/services/svc-1/listeners/listener-1/rules/rule-1"',
+        'print(json.loads(call("update_rule", rule, {"priority": 20}))["priority"])',
+        'print(json.loads(call("get_rule", rule))["isDefault"])',
+        'targets = [{"id": "arn:aws:lambda:us-east-1:000000000000:function:api"}]',
+        'call("register_targets", "/targetgroups/tg-1/registertargets", {"targets": targets})',
+        'print(json.loads(call("list_targets", "/targetgroups/tg-1/listtargets"))["items"][0]["status"])',
+        'call("deregister_targets", "/targetgroups/tg-1/deregistertargets", {"targets": targets})',
+        'print(len(json.loads(call("list_targets", "/targetgroups/tg-1/listtargets"))["items"]))',
+        'for op, path in (("delete_rule", rule), ("delete_listener", "/services/svc-1/listeners/listener-1"),',
+        '                 ("delete_target_group", "/targetgroups/tg-1"), ("delete_service", "/services/svc-1"),',
+        '                 ("delete_service_network_service_association", "/servicenetworkserviceassociations/snsa-1"),',
+        '                 ("delete_service_network", "/servicenetworks/sn-1")):',
+        '    call(op, path)',
+        'print(sum(len(group) for group in vars(backend).values()))',
+      ],
+    ).split('\n');
+
+    assert.deepEqual(printed, [
+      'snva-1',
+      'DELETE_IN_PROGRESS',
+      'gone',
+      '20',
+      'False',
+      'HEALTHY',
+      '0',
+      '0',
+    ]);
   });
 });
