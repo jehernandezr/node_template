@@ -5,9 +5,6 @@ import { SagaDirectoryEntity } from './saga-directory.entity.ts';
 import { CreateSagaDirectory1795000000101 } from './migrations/catalog/1795000000101-create-saga-directory.migration.ts';
 import { CreateSagaSchema1795000000001 } from './migrations/1795000000001-create-saga-schema.migration.ts';
 import { EnableSagaRowSecurity1795000000002 } from './migrations/1795000000002-enable-saga-row-security.migration.ts';
-import { AddSagaStepCallId1795000000003 } from './migrations/1795000000003-add-saga-step-call-id.migration.ts';
-import { BackfillSagaStepCallId1795000000004 } from './migrations/1795000000004-backfill-saga-step-call-id.migration.ts';
-import { ContractSagaStepCallId1795000000005 } from './migrations/1795000000005-contract-saga-step-call-id.migration.ts';
 
 /** Saga log entities, which the app adds to those of `platformShardEntities`. */
 export const platformSagaShardEntities: readonly EntityClass[] = [
@@ -23,9 +20,6 @@ export const platformSagaShardEntities: readonly EntityClass[] = [
 export const platformSagaShardMigrations: readonly MigrationClass[] = [
   CreateSagaSchema1795000000001,
   EnableSagaRowSecurity1795000000002,
-  AddSagaStepCallId1795000000003,
-  BackfillSagaStepCallId1795000000004,
-  ContractSagaStepCallId1795000000005,
 ];
 
 /** Catalog entity of the saga directory, which the app adds to those of `platformCatalogEntities`. */
