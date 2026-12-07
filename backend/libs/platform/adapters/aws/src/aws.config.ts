@@ -16,8 +16,8 @@ export const awsConfigSchema = z.object({
     .trim()
     .regex(/^[a-z]{2}(-[a-z]+)+-\d+$/, 'invalid AWS region'),
   /**
-   * Endpoint for all services, only for LocalStack (`http://localhost:4566`).
-   * Left empty in AWS. It is the same variable the SDK reads.
+   * Endpoint for all services, only locally: the one endpoint of the emulator stack
+   * (`http://localhost.localstack.cloud:4566`). Left empty in AWS. It is the same variable the SDK reads.
    */
   AWS_ENDPOINT_URL: z.url().optional(),
   /**

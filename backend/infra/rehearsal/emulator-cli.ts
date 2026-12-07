@@ -5,6 +5,7 @@ import {
   ContainerEngine,
   EmulatorCertificates,
   EmulatorEndpoints,
+  EmulatorRouter,
   EmulatorStack,
   ShellAssignments,
 } from './emulator.ts';
@@ -14,9 +15,11 @@ const USAGE = `Usage: emulator-cli.ts <up|down|status|reset|env> [--profile ligh
   down    stops it, in either profile, and keeps its volumes
   status  reports whether each emulator answers; exits 1 when one does not
   reset   removes its volumes and state and starts it again empty
-  env     prints the AWS SDK, database, Valkey and telemetry variables for a process on this host, as NAME='value' lines;
+  env     prints the AWS endpoint and test credentials, database, Valkey and telemetry variables for a process or a
+          Terraform run on this host, as NAME='value' lines;
           in the full profile the database variables use TLS and trust the emulator CA
---profile light (the default for up) runs LocalStack, Moto, one PostgreSQL, a standalone Valkey and OpenObserve; full
+--profile light (the default for up) runs the aws router (the one AWS endpoint), LocalStack, Moto, one PostgreSQL, a
+standalone Valkey and OpenObserve; full
 adds a streaming replica, a Valkey cluster and Lambda containers; its PostgreSQL and Valkey cluster serve TLS
 with a CA kept in the state folder. Without it, a command uses the profile last
 started. CONTAINER_ENGINE=docker|podman chooses the engine; EMULATOR_STATE_DIR moves the state folder.`;
@@ -120,7 +123,6 @@ export class EmulatorCli {
    */
   static hostEnvironment(stack: EmulatorStack): Record<string, string> {
     const ports = stack.ports();
-    const endpoints = new EmulatorEndpoints(EmulatorCli.ROOT);
     const replicas = stack.isFull()
       ? [
           {
@@ -138,9 +140,9 @@ export class EmulatorCli {
       : {};
     return {
       AWS_REGION: 'us-east-1',
-      ...endpoints.sdkEnvironment((emulator) =>
-        endpoints.hostUrl(emulator, ports),
-      ),
+      AWS_ENDPOINT_URL: `http://${EmulatorRouter.DOMAIN}:${ports.aws}`,
+      AWS_ACCESS_KEY_ID: EmulatorEndpoints.CREDENTIAL,
+      AWS_SECRET_ACCESS_KEY: EmulatorEndpoints.CREDENTIAL,
       DB_USER: EmulatorStack.DATABASE_USER,
       DB_PASSWORD: stack.databasePassword(),
       DB_INSTANCES: JSON.stringify({

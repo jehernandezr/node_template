@@ -4,14 +4,14 @@ import { SNSClient } from '@aws-sdk/client-sns';
 import { SQSClient } from '@aws-sdk/client-sqs';
 import type { AwsSettings } from './aws.config.ts';
 
-/** What the factory needs to point to AWS or to LocalStack. */
+/** What the factory needs to point to AWS or to the emulator. */
 export type AwsClientSettings = Pick<
   AwsSettings,
   'AWS_REGION' | 'AWS_ENDPOINT_URL'
 >;
 
 /**
- * Creates the SDK clients with the region and, locally, the LocalStack
+ * Creates the SDK clients with the region and, locally, the emulator
  * endpoint. Whoever creates them closes them with `destroy()`.
  */
 export class AwsClientFactory {

@@ -126,6 +126,7 @@ export class ContainerEngine {
 export class EmulatorEndpoints {
   emulators: Record<string, { service: string; port: number }>;
   endpoints: Record<string, string>;
+  fallback: string;
 
   static FILE = 'backend/infra/emulator/endpoints.json';
   static HOST = '127.0.0.1';
@@ -163,6 +164,7 @@ export class EmulatorEndpoints {
     );
     this.emulators = file.emulators;
     this.endpoints = file.endpoints;
+    this.fallback = file.fallback;
   }
 
   /**
@@ -651,6 +653,163 @@ export class EmulatorTlsProbe {
   }
 }
 
+/**
+ * The one AWS endpoint of the emulator stack: an nginx configuration, generated from `endpoints.json`, that sends each
+ * request to the emulator of the service whose SigV4 credential scope signed it, in the `Authorization` header or in a
+ * presigned query. A path tells apart two services that sign with one name (SES and SES v2, S3 and S3 Control). An
+ * unsigned request goes to the emulator of S3, which serves presigned objects and function URLs; a service the file
+ * does not list goes to its fallback, so no request leaves for AWS. A virtual-hosted S3 request under
+ * `localhost.localstack.cloud`, whose subdomains resolve to the loopback, is rewritten to path style, since LocalStack
+ * reads the bucket from the path.
+ */
+export class EmulatorRouter {
+  endpoints: EmulatorEndpoints;
+
+  static SERVICE = 'aws';
+  static PORT = 4566;
+  static DOMAIN = 'localhost.localstack.cloud';
+  static CONFIG_FILE = 'aws-router.conf';
+  static SIGNING: Record<string, { name: string; path?: string }> = {
+    acm: { name: 'acm' },
+    apigatewayv2: { name: 'apigateway' },
+    appautoscaling: { name: 'application-autoscaling' },
+    budgets: { name: 'budgets' },
+    cloudfront: { name: 'cloudfront' },
+    cloudwatch: { name: 'monitoring' },
+    ec2: { name: 'ec2' },
+    ecr: { name: 'ecr' },
+    ecs: { name: 'ecs' },
+    efs: { name: 'elasticfilesystem' },
+    elasticache: { name: 'elasticache' },
+    elbv2: { name: 'elasticloadbalancing' },
+    events: { name: 'events' },
+    iam: { name: 'iam' },
+    kms: { name: 'kms' },
+    lambda: { name: 'lambda' },
+    logs: { name: 'logs' },
+    rds: { name: 'rds' },
+    route53: { name: 'route53' },
+    s3: { name: 's3' },
+    s3control: { name: 's3', path: '/v20180820/' },
+    secretsmanager: { name: 'secretsmanager' },
+    serverlessrepo: { name: 'serverlessrepo' },
+    servicediscovery: { name: 'servicediscovery' },
+    ses: { name: 'ses' },
+    sesv2: { name: 'ses', path: '/v2/' },
+    sns: { name: 'sns' },
+    sqs: { name: 'sqs' },
+    ssm: { name: 'ssm' },
+    sts: { name: 'sts' },
+    vpclattice: { name: 'vpc-lattice' },
+    wafv2: { name: 'wafv2' },
+  };
+
+  /**
+   * @param endpoints Which emulator answers each service.
+   */
+  constructor(endpoints: EmulatorEndpoints) {
+    this.endpoints = endpoints;
+  }
+
+  /**
+   * The routing rules, in the order nginx tries them, each a pattern over `<signing name> <path>`: the services told
+   * apart by a path, then one rule per emulator for the names it answers, then the unsigned requests. A request no
+   * rule matches goes to the fallback.
+   * @returns Patterns with their emulator.
+   * @throws Error when a service has no signing name, or one signing name without a path goes to two emulators.
+   */
+  rules(): { pattern: string; emulator: string }[] {
+    const byPath: { pattern: string; emulator: string }[] = [];
+    const byName = new Map<string, string>();
+    for (const [service, emulator] of Object.entries(
+      this.endpoints.endpoints,
+    )) {
+      const signing = EmulatorRouter.SIGNING[service];
+      if (signing === undefined) {
+        throw new Error(`the aws router has no signing name for ${service}`);
+      }
+      if (signing.path !== undefined) {
+        byPath.push({
+          pattern: `^${signing.name} ${signing.path}`,
+          emulator,
+        });
+      } else if ((byName.get(signing.name) ?? emulator) !== emulator) {
+        throw new Error(
+          `${signing.name} signs services of two emulators without a path to tell them apart`,
+        );
+      } else {
+        byName.set(signing.name, emulator);
+      }
+    }
+    const emulators = [...new Set(byName.values())].sort();
+    return [
+      ...byPath,
+      ...emulators.map((emulator) => ({
+        pattern: `^(${[...byName]
+          .filter(([, target]) => target === emulator)
+          .map(([name]) => name)
+          .sort()
+          .join('|')}) `,
+        emulator,
+      })),
+      { pattern: '^ ', emulator: this.endpoints.emulatorOf('s3') },
+    ];
+  }
+
+  /**
+   * The nginx configuration of the router.
+   * @returns The configuration text.
+   */
+  config(): string {
+    const domain = EmulatorRouter.DOMAIN.replaceAll('.', '\\.');
+    const upstreams = Object.entries(this.endpoints.emulators)
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(
+        ([name, { service, port }]) =>
+          `  upstream ${name} { server ${service}:${port}; }`,
+      );
+    const rules = this.rules().map(
+      ({ pattern, emulator }) => `    "~${pattern}" ${emulator};`,
+    );
+    const virtualHost = `^s3\\|(?<bucket>[a-z0-9][a-z0-9.-]*)\\.${domain}\\|(?<rest>/(?!v20180820/).*)$`;
+    return `${[
+      '# Generated by backend/infra/rehearsal/emulator.ts from backend/infra/emulator/endpoints.json.',
+      'events {}',
+      'http {',
+      ...upstreams,
+      '  client_max_body_size 0;',
+      '  map "$http_authorization $args" $aws_service {',
+      '    "~*Credential=[^ ,]+/[0-9]{8}/[a-z0-9-]+/(?<header>[a-z0-9-]+)/aws4_request" $header;',
+      '    "~*X-Amz-Credential=[^&]*%2F(?<query>[a-z0-9-]+)%2Faws4_request" $query;',
+      '    default "";',
+      '  }',
+      '  map "$aws_service $uri" $emulator {',
+      ...rules,
+      `    default ${this.endpoints.fallback};`,
+      '  }',
+      '  map "$aws_service|$host|$request_uri" $upstream_uri {',
+      `    "~${virtualHost}" "/$bucket$rest";`,
+      '    default $request_uri;',
+      '  }',
+      '  map "$aws_service|$host|$request_uri" $upstream_host {',
+      `    "~${virtualHost}" "${EmulatorRouter.DOMAIN}";`,
+      '    default $http_host;',
+      '  }',
+      '  server {',
+      `    listen ${EmulatorRouter.PORT};`,
+      '    location / {',
+      '      proxy_pass http://$emulator$upstream_uri;',
+      '      proxy_set_header Host $upstream_host;',
+      '      proxy_http_version 1.1;',
+      '      proxy_request_buffering off;',
+      '      proxy_buffering off;',
+      '    }',
+      '  }',
+      '}',
+    ].join('\n')}\n`;
+  }
+}
+
 /** Variables written as POSIX shell assignments, so `eval` in a shell restores each value byte for byte. */
 export class ShellAssignments {
   /**
@@ -667,8 +826,8 @@ export class ShellAssignments {
 
 /**
  * The emulator stack of `backend/infra/emulator`, the one local environment, under one compose project of its own,
- * in one of two profiles. The light profile, for development, tests and demos, runs LocalStack, Moto, one PostgreSQL,
- * a standalone Valkey and OpenObserve. The full profile (`emulator.full.compose.yml` merged on top) mirrors the data
+ * in one of two profiles. The light profile, for development, tests and demos, runs the aws router, LocalStack, Moto,
+ * one PostgreSQL, a standalone Valkey and OpenObserve. The full profile (`emulator.full.compose.yml` merged on top) mirrors the data
  * plane of the Terraform: a PostgreSQL primary with a streaming replica, a Valkey cluster and LocalStack running
  * Lambda functions in containers of the host engine. It starts, reports, stops and resets only that project, with Docker or Podman. The database and
  * OpenObserve passwords are generated once per state folder and kept there, with the profile last started.
@@ -700,6 +859,7 @@ export class EmulatorStack {
   static DATABASE_USER = 'platform';
   static LAMBDA_CONTAINERS = 'nt-emulator-localstack-lambda';
   static MEMORY_VARIABLES = [
+    'EMULATOR_AWS_MEMORY',
     'EMULATOR_LOCALSTACK_MEMORY',
     'EMULATOR_MOTO_MEMORY',
     'EMULATOR_POSTGRES_MEMORY',
@@ -710,6 +870,16 @@ export class EmulatorStack {
   ];
   static UNLIMITED = '0';
   static LIGHT_PROBES: Record<string, [string, string[]]> = {
+    aws: [
+      'aws',
+      [
+        'wget',
+        '-q',
+        '-O',
+        '/dev/null',
+        'http://127.0.0.1:4566/_localstack/health',
+      ],
+    ],
     localstack: [
       'localstack',
       ['curl', '-fs', 'http://localhost:4566/_localstack/health'],
@@ -843,11 +1013,12 @@ export class EmulatorStack {
 
   /**
    * The ports the emulators publish on the host, by emulator.
-   * @returns `localstack`, `moto`, `postgres`, `valkey`, `openobserve`, and in the full profile
+   * @returns `aws`, `localstack`, `moto`, `postgres`, `valkey`, `openobserve`, and in the full profile
    *   `postgres-replica`.
    */
   ports(): Record<string, string> {
     return {
+      aws: this.settings.EMULATOR_AWS_PORT,
       localstack: this.settings.EMULATOR_LOCALSTACK_PORT,
       moto: this.settings.EMULATOR_MOTO_PORT,
       postgres: this.settings.EMULATOR_POSTGRES_PORT,
@@ -893,6 +1064,10 @@ export class EmulatorStack {
     mkdirSync(this.stateDir, { recursive: true });
     if (this.isFull()) this.certificates.ensure();
     writeFileSync(
+      this.routerConfig(),
+      new EmulatorRouter(new EmulatorEndpoints(this.root)).config(),
+    );
+    writeFileSync(
       join(this.stateDir, EmulatorStack.PROFILE_FILE),
       this.profile,
     );
@@ -901,6 +1076,14 @@ export class EmulatorStack {
       this.until(name, () => this.probe(['exec', '-T', service, ...probe]));
     }
     this.log(`${EmulatorStack.PROJECT} is up with the ${this.profile} profile`);
+  }
+
+  /**
+   * Where `up` writes the configuration of the aws router: in the state folder.
+   * @returns Absolute path.
+   */
+  routerConfig(): string {
+    return join(this.stateDir, EmulatorRouter.CONFIG_FILE);
   }
 
   /** Stops the stack, in either profile, and the Lambda containers LocalStack left, and keeps its volumes. */
@@ -998,6 +1181,7 @@ export class EmulatorStack {
       EMULATOR_DB_PASSWORD: this.databasePassword(),
       EMULATOR_ENGINE_SOCKET: this.engine.socket(),
       EMULATOR_TLS_DIR: this.certificates.dir,
+      EMULATOR_ROUTER_CONFIG: this.routerConfig(),
       EMULATOR_OPENOBSERVE_EMAIL: openObserve.email,
       EMULATOR_OPENOBSERVE_PASSWORD: openObserve.password,
     };

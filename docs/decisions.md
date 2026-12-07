@@ -5,6 +5,7 @@ The owner's decisions for this repository, newest first, and the pending work in
 ## Pending work, in order
 
 1. One local environment: the emulator. It holds everything a deployed environment has (databases, caches, queues, the emulated AWS services, OpenObserve), with one set of images. Terraform is applied to it the same way as to dev, staging or prod, and controls the environment, so local works like production. Done: the emulator compose is the only development stack; `backend/docker-compose.yml`, `local.sh`, the region B databases, the Collector and the old LocalStack-only `local` Terraform values are gone.
+   Done too: the emulator has one AWS endpoint, a router that sends each call to LocalStack or Moto by the service that signed it and never to AWS, so the services and Terraform reach it with `AWS_ENDPOINT_URL` alone.
    Still to do:
    1. A `local` Terraform environment with every stack, applied to the emulator with `deploy-aws.sh` and the emulator overrides, as the simulated deploy applies `dev`; the services run as the containers of the task definitions it registers. The LocalStack-only branches of the stacks (`aws_endpoint_url`, `compute_enabled`) go away.
    2. `deploy-smoke` and the CI local smoke job run against that environment. Mail is read from the emulated SES, as the simulated deploy does: Mailpit, the SMTP sender of notifications and `backend/infra/local` (smoke compose, LocalStack init scripts, gateway config) are deleted.

@@ -3,11 +3,35 @@
 # the data plane, and OpenObserve for the telemetry the services export over OTLP, as in AWS.
 # Its project name, network and volumes are its own, so it never touches other compose projects on the host. Run it
 # through backend/infra/rehearsal/emulator-cli.ts (pnpm nx run emulator:up), which works with Docker and Podman.
-# Which AWS service goes to which emulator is in endpoints.json.
+# The aws router is its one AWS endpoint, like the endpoint of an AWS account: it sends each request to LocalStack or
+# Moto by the service that signed it, as endpoints.json says, and never to AWS.
 
 name: nt-emulator
 
 services:
+  aws:
+    image: nginx:1.31.8-alpine@sha256:fed7e14be83cbd2661a75cdc5b872d936cf155d46c327084d30b8df19ae88d72
+    ports:
+      - '127.0.0.1:${EMULATOR_AWS_PORT:-4566}:4566'
+    volumes:
+      - ${EMULATOR_ROUTER_CONFIG:?written by emulator-cli.ts}:/etc/nginx/nginx.conf:ro
+    depends_on: [localstack, moto]
+    mem_limit: ${EMULATOR_AWS_MEMORY:-32m}
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'wget',
+          '-q',
+          '-O',
+          '/dev/null',
+          'http://127.0.0.1:4566/_localstack/health',
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    networks: [emulator]
+
   localstack:
     container_name: nt-emulator-localstack
     image: localstack/localstack:4.14.0@sha256:3ebc37595918b8accb852f8048fef2aff047d465167edd655528065b07bc364a
@@ -18,7 +42,7 @@ services:
       PERSISTENCE: '0'
       EAGER_SERVICE_LOADING: '0'
     ports:
-      - '127.0.0.1:${EMULATOR_LOCALSTACK_PORT:-4566}:4566'
+      - '127.0.0.1:${EMULATOR_LOCALSTACK_PORT:-14566}:4566'
     volumes:
       - localstack:/var/lib/localstack
     mem_limit: ${EMULATOR_LOCALSTACK_MEMORY:-1g}
