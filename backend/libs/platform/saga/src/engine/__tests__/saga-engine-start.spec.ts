@@ -11,7 +11,7 @@ import { ContextRecordingSagaStore } from '../../__tests__/utils/context-recordi
 import { InMemorySagaStore } from '../../__tests__/utils/in-memory-saga-store.ts';
 import { SagaEngineKit } from '../../__tests__/utils/saga-engine-kit.ts';
 import {
-  PivotSaga,
+  ForwardOnlySaga,
   ThreeStepSaga,
 } from '../../__tests__/utils/sample-sagas.ts';
 import { SagaErrorCode } from '../../errors/saga-error-code.enum.ts';
@@ -25,7 +25,7 @@ function setup(options: { transactions?: InMemoryTransactionManager } = {}) {
   const participant = new FakeParticipant();
   const kit = new SagaEngineKit({
     invoker: participant,
-    definitions: [new ThreeStepSaga(), new PivotSaga()],
+    definitions: [new ThreeStepSaga(), new ForwardOnlySaga()],
     ...(options.transactions === undefined
       ? {}
       : { transactions: options.transactions }),
@@ -111,7 +111,9 @@ describe('SagaEngine.start', () => {
       await kit.sagas.start(ThreeStepSaga, {}, { idempotencyKey: 'k1' });
 
       expect(
-        await codeOf(kit.sagas.start(PivotSaga, {}, { idempotencyKey: 'k1' })),
+        await codeOf(
+          kit.sagas.start(ForwardOnlySaga, {}, { idempotencyKey: 'k1' }),
+        ),
       ).toBe(SagaErrorCode.IdempotencyKeyConflict);
     });
 

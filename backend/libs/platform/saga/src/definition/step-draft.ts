@@ -8,4 +8,5 @@ export interface StepDraft<TState> {
   onSuccess?: (state: TState, output: unknown) => void;
   compensationInput?: (state: TState, forward: ForwardEntry) => unknown;
   progressReasons?: readonly string[];
+  forwardOnly?: boolean;
 }

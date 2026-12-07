@@ -1,4 +1,5 @@
 import type { CallDefinition } from '@contracts/platform';
+import { DurationMs } from '@platform/kernel';
 import type { CallResolver } from '@platform/internal-api';
 import { SagaError } from '../errors/saga-error.ts';
 import { SagaErrorCode } from '../errors/saga-error-code.enum.ts';
@@ -10,12 +11,14 @@ import type { StepDraft } from './step-draft.ts';
 import type { StepInputOf, StepOutputOf } from './step-types.ts';
 
 /**
- * Fluent builder used inside `SagaDefinition.define`. Steps
- * declared before `pivot()` are compensable; those declared after are not.
+ * Fluent builder used inside `SagaDefinition.define`. Every step is undone when the saga fails, except the
+ * forward-only steps (`forwardOnly()`), which can only be the last ones.
  */
 export class SagaFlow<TState> {
+  /** Default `maxLifetimeMs` of a saga: one day. */
+  static readonly DEFAULT_MAX_LIFETIME_MS = DurationMs.Day;
+
   private readonly drafts: StepDraft<TState>[] = [];
-  private pivotIndex: number | null = null;
 
   constructor(private readonly resolver: CallResolver) {}
 
@@ -35,58 +38,55 @@ export class SagaFlow<TState> {
   }
 
   /**
-   * Records the pivot boundary before the next step.
-   * @internal Called by `StepConfig.pivot()`.
-   */
-  markPivot(): void {
-    if (this.pivotIndex !== null) {
-      throw new SagaError(
-        SagaErrorCode.InvalidDefinition,
-        'pivot() can be declared only once per saga',
-      );
-    }
-    this.pivotIndex = this.drafts.length;
-  }
-
-  /**
    * Validates the flow and freezes it into a compiled saga:
-   * - a step before the pivot that changes data declares a compensation;
-   * - a step after the pivot is never compensated and its call is
-   *   idempotent (it is retried until it completes).
+   * - a step that changes data and is not forward-only declares a compensation;
+   * - a forward-only step is never compensated, its call is idempotent (it is retried until it completes) and no
+   *   undoable step follows it.
    * @internal Called by `SagaDefinition.build()`.
    * @param type Saga type.
+   * @param maxLifetimeMs Longest time the saga may run; one day by default.
    * @returns The compiled saga.
    */
-  compile(type: string): CompiledSaga<TState> {
+  compile(
+    type: string,
+    maxLifetimeMs: number = SagaFlow.DEFAULT_MAX_LIFETIME_MS,
+  ): CompiledSaga<TState> {
     if (this.drafts.length === 0) {
       throw new SagaError(
         SagaErrorCode.InvalidDefinition,
         `Saga "${type}" declares no steps`,
       );
     }
-    const pivotIndex = this.pivotIndex ?? this.drafts.length;
+    const first = this.drafts.findIndex((draft) => draft.forwardOnly === true);
+    const forwardOnlyFrom = first === -1 ? this.drafts.length : first;
     const steps = this.drafts.map((draft, index): CompiledStep<TState> => {
-      const afterPivot = index >= pivotIndex;
+      const forwardOnly = draft.forwardOnly === true;
       const call = draft.call;
       const { metadata } = this.resolver.resolve(call);
       const compensatedBy = metadata.compensation();
-      if (!afterPivot && metadata.mutating && compensatedBy === null) {
-        throw new SagaError(
-          SagaErrorCode.MissingCompensation,
-          `Step ${index} (${call.id}) of saga "${type}" runs before the pivot and has no compensation`,
-        );
-      }
-      if (afterPivot && !call.idempotent) {
+      if (index > forwardOnlyFrom && !forwardOnly) {
         throw new SagaError(
           SagaErrorCode.InvalidDefinition,
-          `Step ${index} (${call.id}) of saga "${type}" runs after the pivot and is not idempotent`,
+          `Step ${index} (${call.id}) of saga "${type}" can be undone but follows a forward-only step`,
+        );
+      }
+      if (!forwardOnly && metadata.mutating && compensatedBy === null) {
+        throw new SagaError(
+          SagaErrorCode.MissingCompensation,
+          `Step ${index} (${call.id}) of saga "${type}" changes data and has no compensation`,
+        );
+      }
+      if (forwardOnly && !call.idempotent) {
+        throw new SagaError(
+          SagaErrorCode.InvalidDefinition,
+          `Step ${index} (${call.id}) of saga "${type}" is forward-only and is not idempotent`,
         );
       }
       return {
         index,
         callId: call.id,
-        compensationCallId: afterPivot ? null : compensatedBy,
-        afterPivot,
+        compensationCallId: forwardOnly ? null : compensatedBy,
+        forwardOnly,
         definition: call,
         progressReasons: new Set(draft.progressReasons ?? []),
         input: draft.input ?? (() => undefined),
@@ -96,6 +96,6 @@ export class SagaFlow<TState> {
           ((_state: TState, forward: ForwardEntry) => forward.input),
       };
     });
-    return { type, steps, pivotIndex };
+    return { type, steps, forwardOnlyFrom, maxLifetimeMs };
   }
 }

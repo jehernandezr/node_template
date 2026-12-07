@@ -22,7 +22,7 @@ export interface IdentitySagaStart<TState> {
   readonly tenantId: string;
   readonly requestedBy: string;
   readonly state: TState;
-  /** Deadline from start: if passed before the pivot, the saga compensates. */
+  /** Deadline from start; it can only shorten the saga's lifetime. Once it passes, the saga compensates. */
   readonly deadlineMs?: number;
 }
 

@@ -74,6 +74,7 @@ export class SagaEngineKit {
     this.registry = new SagaRegistry({
       resolver: new CallResolver(),
       maxStepDurationMs: this.settings.maxStepDurationMs,
+      lifetimeLimitMs: this.settings.lifetimeLimitMs(),
       contracts: options.contracts ?? options.invoker.contracts,
     });
     this.registry.add(...options.definitions);

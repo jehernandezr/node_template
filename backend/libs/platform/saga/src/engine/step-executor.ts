@@ -30,19 +30,23 @@ export interface StepExecutorDeps {
 
 /**
  * Runs a forward attempt of the current step and writes its result.
- * Rules (the `CallOutcome` from `@platform/primitives`):
+ * Every step is undone when the saga fails, except the forward-only steps at its end. Rules (the `CallOutcome` from
+ * `@platform/primitives`):
  * - `success`: applies the output with `onSuccess` and advances (`completeStep`).
- * - `business-error`: before the pivot, compensates from the previous step; after it, requires intervention.
- * - `transient-failure` and `uncertain`: suspends and retries with the same key and input until the suspension runs out, and then requires intervention. Before the pivot, a passed saga deadline compensates including the step.
+ * - `business-error`: compensates from the previous step; in a forward-only step, requires intervention.
+ * - `transient-failure` and `uncertain`: suspends and retries with the same key and input, never later than the saga
+ *   deadline. Once the deadline passes or the suspension runs out (`RETRIES_EXHAUSTED`), it compensates including the
+ *   step. A forward-only step is retried past the deadline and requires intervention when the suspension runs out.
  * - `transient-failure` with a step progress reason (`progressOn`): repeats without spending suspensions.
- * - `protocol-violation`: before the pivot, compensates including the step; after it, requires intervention. Emits `SagaEventKind.ProtocolViolation`.
+ * - `protocol-violation`: compensates including the step; in a forward-only step, requires intervention. Emits
+ *   `SagaEventKind.ProtocolViolation`.
  */
 export class StepExecutor {
   constructor(private readonly deps: StepExecutorDeps) {}
 
   /**
    * One attempt of step `instance.currentStep`. If the saga deadline already passed
-   * and the step is before the pivot, it does not dispatch: it starts compensating (including
+   * and the step can be undone, it does not dispatch: it starts compensating (including
    * the step if its entry is `Dispatched` or `Uncertain`) with `DeadlineExceeded`.
    * Returns the written instance.
    * Nothing is dispatched after the deadline, but an uncertain step must still be undone.
@@ -63,7 +67,7 @@ export class StepExecutor {
     const step = this.stepAt(compiled, index);
     const entry = steps.find(index, StepDirection.Forward);
     const before = this.deps.clock.now();
-    if (index < compiled.pivotIndex && instance.deadlinePassed(before)) {
+    if (index < compiled.forwardOnlyFrom && instance.deadlinePassed(before)) {
       const uncertain =
         entry?.status === StepStatus.Dispatched ||
         entry?.status === StepStatus.Uncertain;
@@ -114,7 +118,7 @@ export class StepExecutor {
           outcome.code,
         );
         const next =
-          index >= compiled.pivotIndex
+          index >= compiled.forwardOnlyFrom
             ? instance.finish(
                 SagaStatus.RequiresIntervention,
                 outcome.code,
@@ -234,9 +238,9 @@ export class StepExecutor {
   }
 
   /**
-   * A failure that may or may not have applied and can be retried: suspends and
-   * retries with the same key, unless the saga deadline passed
-   * before the pivot, in which case the step is also undone.
+   * A failure that may or may not have applied and can be retried: suspends and retries with the same key, never later
+   * than the saga deadline. In a step that can be undone, a passed deadline or a suspension that runs out undoes the
+   * saga including the step; a forward-only step keeps retrying until its suspension runs out.
    */
   private async retry(
     run: SagaRun,
@@ -251,38 +255,41 @@ export class StepExecutor {
     const { dispatched, instance } = attempt;
     const index = dispatched.stepIndex;
     const uncertain = caller.finish(dispatched, StepStatus.Uncertain, code);
-    if (index < compiled.pivotIndex && instance.deadlinePassed(now)) {
+    const undoable = index < compiled.forwardOnlyFrom;
+    const policy = settings.suspendPolicy();
+    const progressed =
+      attempt.outcome.kind === CallOutcomeKind.TransientFailure &&
+      this.stepAt(compiled, index).progressReasons.has(detail);
+    const gaveUp = instance.deadlinePassed(now)
+      ? SagaErrorCode.DeadlineExceeded
+      : !progressed && instance.suspensionExhausted(now, policy)
+        ? SagaErrorCode.RetriesExhausted
+        : null;
+    if (undoable && gaveUp !== null) {
       return caller.commit(
         run,
         instance.startCompensation(
           compiled,
           steps.with(uncertain),
           index,
-          SagaErrorCode.DeadlineExceeded,
+          gaveUp,
           detail,
           now,
         ),
         uncertain,
       );
     }
-    const progressed =
-      attempt.outcome.kind === CallOutcomeKind.TransientFailure &&
-      this.stepAt(compiled, index).progressReasons.has(detail);
+    const notAfter = undoable ? instance.deadlineAt : null;
     const next = progressed
-      ? instance.continueAfterProgress(
-          code,
-          detail,
-          now,
-          settings.suspendPolicy(),
-        )
-      : instance.suspend(code, detail, now, settings.suspendPolicy());
+      ? instance.continueAfterProgress(code, detail, now, policy, notAfter)
+      : instance.suspend(code, detail, now, policy, notAfter);
     return caller.commit(run, next, uncertain);
   }
 
   /**
    * A step whose participant broke the protocol: it may have applied its effect and
-   * retrying does not fix it. Before the pivot the saga is undone including the
-   * step; after it, a person decides. In both cases an alert is emitted.
+   * retrying does not fix it. The saga is undone including the step; in a forward-only step, a person decides. In both
+   * cases an alert is emitted.
    */
   private async protocol(
     run: SagaRun,
@@ -298,7 +305,7 @@ export class StepExecutor {
     const code = SagaErrorCode.ProtocolViolation;
     const uncertain = caller.finish(dispatched, StepStatus.Uncertain, code);
     const next =
-      index < compiled.pivotIndex
+      index < compiled.forwardOnlyFrom
         ? instance.startCompensation(
             compiled,
             steps.with(uncertain),

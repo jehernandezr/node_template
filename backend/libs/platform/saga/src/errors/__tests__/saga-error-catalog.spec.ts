@@ -22,6 +22,7 @@ const EXPECTED_CODES: Record<SagaErrorCode, string> = {
   [SagaErrorCode.IdempotencyKeyConflict]:
     'PLATFORM.SAGA.IDEMPOTENCY_KEY_CONFLICT',
   [SagaErrorCode.DeadlineExceeded]: 'PLATFORM.SAGA.DEADLINE_EXCEEDED',
+  [SagaErrorCode.RetriesExhausted]: 'PLATFORM.SAGA.RETRIES_EXHAUSTED',
 };
 
 describe('sagaErrorCatalog', () => {

@@ -6,7 +6,7 @@ import {
   BigIntInputSaga,
   CyclicInputSaga,
   DateStateSaga,
-  PivotSaga,
+  ForwardOnlySaga,
   ProgressSaga,
   ThreeStepSaga,
   ThrowingInputSaga,
@@ -19,6 +19,7 @@ import { StepStatus } from '../../model/step-status.enum.ts';
 import { StepDirection } from '../../model/step-direction.enum.ts';
 import type { SagaSettingsInput } from '../saga-settings-input.ts';
 import type { SagaDefinition } from '../../definition/saga-definition.ts';
+import { SagaFlow } from '../../definition/saga-flow.ts';
 import { SagaSettings } from '../saga-settings.ts';
 import { FixedRandomSource } from '@platform/kernel/test-utils';
 import { FailureKind, PlatformError } from '@platform/kernel';
@@ -36,7 +37,7 @@ function setup(
   settings: Partial<SagaSettingsInput> = {},
   definitions: SagaDefinition<unknown>[] = [
     new ThreeStepSaga(),
-    new PivotSaga(),
+    new ForwardOnlySaga(),
   ],
 ) {
   const participant = new FakeParticipant();
@@ -132,7 +133,7 @@ describe('StepExecutor', () => {
       expect(participant.removes()).toEqual(['b.remove.v1', 'a.remove.v1']);
     });
 
-    it('dispatches no step before the pivot if the deadline had passed at start', async () => {
+    it('dispatches no step that can be undone if the deadline had passed at start', async () => {
       const { kit, participant } = setup();
 
       const result = await kit.sagas.start(
@@ -149,7 +150,7 @@ describe('StepExecutor', () => {
       expect(participant.calls).toEqual([]);
     });
 
-    it('requires intervention when the number of suspension attempts is exceeded', async () => {
+    it('undoes the saga, including the step, when the number of suspension attempts is exceeded', async () => {
       const { kit, participant } = setup({ maxSuspendAttempts: 2 });
       participant.script(
         'b.create.v1',
@@ -162,11 +163,12 @@ describe('StepExecutor', () => {
       kit.clock.advance(10_000);
       const exhausted = await kit.engineFor('node-b').resume('s1');
 
-      expect(exhausted.status).toBe(SagaStatus.RequiresIntervention);
-      expect(exhausted.nextAttemptAt).toBeNull();
+      expect(exhausted.status).toBe(SagaStatus.Compensated);
+      expect(exhausted.lastErrorCode).toBe(SagaErrorCode.RetriesExhausted);
+      expect(participant.removes()).toEqual(['b.remove.v1', 'a.remove.v1']);
     });
 
-    it('requires intervention when the suspension exceeds the maximum age', async () => {
+    it('undoes the saga when the suspension exceeds the maximum age', async () => {
       const { kit, participant } = setup({ maxSuspendAgeMs: 500 });
       participant.script(
         'b.create.v1',
@@ -178,7 +180,54 @@ describe('StepExecutor', () => {
       kit.clock.advance(1_000);
       const result = await kit.engineFor('node-b').resume('s1');
 
-      expect(result.status).toBe(SagaStatus.RequiresIntervention);
+      expect(result.status).toBe(SagaStatus.Compensated);
+      expect(result.lastErrorCode).toBe(SagaErrorCode.RetriesExhausted);
+    });
+
+    it('never schedules the next attempt of a step that can be undone after the saga deadline', async () => {
+      const { kit, participant } = setup();
+      participant.script(
+        'b.create.v1',
+        CallOutcome.transientFailure('timeout'),
+      );
+
+      const suspended = await kit.sagas.start(
+        ThreeStepSaga,
+        {},
+        { sagaId: 's1', deadlineMs: 1 },
+      );
+
+      expect(suspended.status).toBe(SagaStatus.Suspended);
+      expect(suspended.nextAttemptAt).toEqual(suspended.deadlineAt);
+    });
+
+    it('starts every saga with a deadline from its lifetime, shortened by the start options', async () => {
+      const { kit } = setup();
+
+      const lifetime = await kit.sagas.start(
+        ThreeStepSaga,
+        {},
+        { sagaId: 's1' },
+      );
+      const shorter = await kit.sagas.start(
+        ThreeStepSaga,
+        {},
+        { sagaId: 's2', deadlineMs: 1_000 },
+      );
+      const longer = await kit.sagas.start(
+        ThreeStepSaga,
+        {},
+        { sagaId: 's3', deadlineMs: 10 * SagaFlow.DEFAULT_MAX_LIFETIME_MS },
+      );
+
+      const start = lifetime.createdAt.getTime();
+      expect(lifetime.deadlineAt?.getTime()).toBe(
+        start + SagaFlow.DEFAULT_MAX_LIFETIME_MS,
+      );
+      expect(shorter.deadlineAt?.getTime()).toBe(start + 1_000);
+      expect(longer.deadlineAt?.getTime()).toBe(
+        start + SagaFlow.DEFAULT_MAX_LIFETIME_MS,
+      );
     });
   });
 
@@ -205,7 +254,7 @@ describe('StepExecutor', () => {
       expect(result.status).toBe(SagaStatus.Completed);
     });
 
-    it('compensates before the pivot a round that does not finish within the saga deadline', async () => {
+    it('compensates a round that does not finish within the saga deadline', async () => {
       const { kit, participant } = setup({}, [new ProgressSaga()]);
       participant.script(
         'b.create.v1',
@@ -243,15 +292,19 @@ describe('StepExecutor', () => {
     });
   });
 
-  describe('pivot and protocol violations', () => {
-    it('never compensates a transient failure after the pivot, even if the deadline has passed', async () => {
+  describe('forward-only steps and protocol violations', () => {
+    it('never compensates a transient failure of a forward-only step, even if the deadline has passed', async () => {
       const { kit, participant } = setup();
       participant.script(
         'post.send.v1',
         CallOutcome.transientFailure('timeout'),
         CallOutcome.transientFailure('timeout'),
       );
-      await kit.sagas.start(PivotSaga, {}, { sagaId: 's1', deadlineMs: 100 });
+      await kit.sagas.start(
+        ForwardOnlySaga,
+        {},
+        { sagaId: 's1', deadlineMs: 100 },
+      );
 
       kit.clock.advance(1_000);
       const result = await kit.engineFor('node-b').resume('s1');
@@ -261,18 +314,22 @@ describe('StepExecutor', () => {
       expect(participant.removes()).toEqual([]);
     });
 
-    it('requires intervention on a business error after the pivot and does not compensate', async () => {
+    it('requires intervention on a business error of a forward-only step and does not compensate', async () => {
       const { kit, participant } = setup();
       participant.script('post.send.v1', CallOutcome.businessError('NOPE'));
 
-      const result = await kit.sagas.start(PivotSaga, {}, { sagaId: 's1' });
+      const result = await kit.sagas.start(
+        ForwardOnlySaga,
+        {},
+        { sagaId: 's1' },
+      );
 
       expect(result.status).toBe(SagaStatus.RequiresIntervention);
       expect(result.lastErrorCode).toBe('NOPE');
       expect(participant.removes()).toEqual([]);
     });
 
-    it('compensates a protocol violation before the pivot, including the step, and emits the alert', async () => {
+    it('compensates a protocol violation, including the step, and emits the alert', async () => {
       const { kit, participant, events } = setup();
       participant.script(
         'b.create.v1',
@@ -288,11 +345,31 @@ describe('StepExecutor', () => {
       expect(events).toContain(SagaEventKind.ProtocolViolation);
     });
 
-    it('requires intervention on a protocol violation after the pivot', async () => {
+    it('requires intervention when a forward-only step runs out of retries', async () => {
+      const { kit, participant } = setup({ maxSuspendAgeMs: 500 });
+      participant.script(
+        'post.send.v1',
+        CallOutcome.transientFailure('timeout'),
+        CallOutcome.transientFailure('timeout'),
+      );
+      await kit.sagas.start(ForwardOnlySaga, {}, { sagaId: 's1' });
+
+      kit.clock.advance(1_000);
+      const result = await kit.engineFor('node-b').resume('s1');
+
+      expect(result.status).toBe(SagaStatus.RequiresIntervention);
+      expect(participant.removes()).toEqual([]);
+    });
+
+    it('requires intervention on a protocol violation of a forward-only step', async () => {
       const { kit, participant, events } = setup();
       participant.script('post.send.v1', CallOutcome.protocolViolation('bad'));
 
-      const result = await kit.sagas.start(PivotSaga, {}, { sagaId: 's1' });
+      const result = await kit.sagas.start(
+        ForwardOnlySaga,
+        {},
+        { sagaId: 's1' },
+      );
 
       expect(result.status).toBe(SagaStatus.RequiresIntervention);
       expect(result.lastErrorCode).toBe(SagaErrorCode.ProtocolViolation);

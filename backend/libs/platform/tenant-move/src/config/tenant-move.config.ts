@@ -39,8 +39,8 @@ export const tenantMoveConfigSchema = z
      */
     TENANT_MOVE_GRACE_DAYS: envNumber({ min: 1, max: 365 }).default(7),
     /**
-     * Deadline of the move saga from when it starts. If it passes before the pivot, the saga compensates and the tenant writes
-     * to the source again instead of staying frozen.
+     * Deadline of the move saga from when it starts; it can only shorten the saga's lifetime. If it passes before the
+     * forward-only switch, the saga compensates and the tenant writes to the source again instead of staying frozen.
      */
     TENANT_MOVE_DEADLINE_MS: envNumber({ min: 60_000 }).default(21_600_000),
     TENANT_MOVE_STRATEGY: z

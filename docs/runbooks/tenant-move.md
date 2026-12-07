@@ -28,9 +28,9 @@ A round that does not catch up with the source responds `PLATFORM.TENANT_MOVE.RO
 
 ## If it fails
 
-- Before the pivot, the saga compensates with `abort` on each service: it discards the copy, lowers the source barrier and opens the gate. The tenant stays where it was and the move can be launched again.
+- Before the forward-only `switch` steps, the saga compensates with `abort` on each service: it discards the copy, lowers the source barrier and opens the gate. The tenant stays where it was and the move can be launched again.
 - `PLATFORM.TENANT_MOVE.VERIFICATION_FAILED`: the target did not end up equal to the frozen source. The saga compensates; check the log for the tables that differed before repeating.
-- After the pivot, the saga repeats `switch` until it completes. If it ends up in `RequiresIntervention`, check the service whose `switch` fails: meanwhile its source stays alive and its barrier stops old writes.
+- The `switch` steps are forward-only: the saga repeats `switch` until it completes. If it ends up in `RequiresIntervention`, check the service whose `switch` fails: meanwhile its source stays alive and its barrier stops old writes.
 
 ## Cleanup
 

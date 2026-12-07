@@ -77,7 +77,7 @@ export function defineTenantMoveCalls(service: string): TenantMoveCalls {
       idempotent: true,
       compensatedBy: Compensation.None,
       compensationReason:
-        'Runs after the pivot: the tenant already lives in the target and it is retried until completed.',
+        'A forward-only step of the move saga: the tenant already lives in the target and it is retried until completed.',
       timeoutMs: TenantMoveLimits.switchTimeoutMs,
       description: `Points ${service} to the target of the moved tenant and reopens its writes.`,
     }),

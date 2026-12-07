@@ -5,7 +5,7 @@ import { SagaError } from '../../errors/saga-error.ts';
 import { SagaErrorCode } from '../../errors/saga-error-code.enum.ts';
 import { StepStatus } from '../../model/step-status.enum.ts';
 import { SagaDefinition } from '../saga-definition.ts';
-import type { SagaFlow } from '../saga-flow.ts';
+import { SagaFlow } from '../saga-flow.ts';
 
 const CREATE_A = defineCall({
   id: 'a.item.create.v1',
@@ -59,19 +59,20 @@ class ValidSaga extends SagaDefinition<State> {
       })
       .compensationInput((s) => ({ id: s.a }))
       .step(CREATE_B)
-      .pivot()
-      .step(SEND);
+      .step(SEND)
+      .forwardOnly();
   }
 }
 
 describe('SagaDefinition.build', () => {
   const resolver = new CallResolver();
 
-  it('compiles the saga with its type, the pivot and the compensations', () => {
+  it('compiles the saga with its type, its forward-only step, its lifetime and the compensations', () => {
     const compiled = new ValidSaga().build(resolver);
 
     expect(compiled.type).toBe('valid');
-    expect(compiled.pivotIndex).toBe(2);
+    expect(compiled.forwardOnlyFrom).toBe(2);
+    expect(compiled.maxLifetimeMs).toBe(SagaFlow.DEFAULT_MAX_LIFETIME_MS);
     expect(compiled.steps.map((s) => s.callId)).toEqual([
       'a.item.create.v1',
       'b.item.create.v1',
@@ -82,7 +83,7 @@ describe('SagaDefinition.build', () => {
       'b.item.remove.v1',
       null,
     ]);
-    expect(compiled.steps[2]?.afterPivot).toBe(true);
+    expect(compiled.steps[2]?.forwardOnly).toBe(true);
   });
 
   it('computes the compensation input the step declares', () => {
@@ -122,7 +123,7 @@ describe('SagaDefinition.build', () => {
     );
   });
 
-  it('rejects a step before the pivot without compensation with MissingCompensation', () => {
+  it('rejects a step that can be undone without compensation with MissingCompensation', () => {
     const UNDOABLE = defineCall({
       id: 'a.item.create-final.v1',
       input: z.unknown(),

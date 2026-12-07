@@ -6,6 +6,8 @@
 - Updated: 2026-11-14 (TypeORM store, `SagaRecoveryJob` as a `ScheduledJob` and the kernel's transaction; see [ADR 0024](0024-typeorm-persistence-sharding-persistent-sagas.md) and [ADR 0026](0026-scheduled-jobs-scheduledjob-joblock.md))
 - Updated: 2026-11-24 (sagas built: `TenantOnboarding`, `DeleteAccount` and `MoveTenant`, all orchestrated by identity; see [ADR 0031](0031-reports-billing-identity-sagas.md) and [ADR 0032](0032-tenant-moves-and-regions.md))
 
+> Amended by [ADR 0054](0054-every-saga-step-is-undone.md): there is no pivot; every step is undone on any failure except the forward-only steps at the end of a saga, an exhausted suspension compensates with `RETRIES_EXHAUSTED`, and every saga has a lifetime.
+
 ## Context
 
 Some operations span several services: signing up a tenant, deleting an account in every service and moving a tenant between shards. If the process crashes halfway, the operation cannot be left half done nor duplicate effects.

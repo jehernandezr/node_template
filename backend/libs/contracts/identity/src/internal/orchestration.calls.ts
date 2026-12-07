@@ -114,7 +114,7 @@ export const FinishTenantMoveCall = defineCall({
   idempotent: true,
   compensatedBy: Compensation.None,
   compensationReason:
-    'Runs after the saga pivot: it is retried until completed and is not reverted.',
+    'A forward-only step at the end of the move saga: it is retried until completed and is not reverted.',
   timeoutMs: 3000,
   description: 'Marks a tenant move as switched in all services.',
 });

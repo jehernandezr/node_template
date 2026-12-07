@@ -1,3 +1,4 @@
+import { ProcessedCallRetentionJob } from '@platform/internal-api';
 import { DurationMs } from '@platform/kernel';
 import type { RandomSource } from '@platform/kernel';
 import { Backoff, BackoffStrategy, RetryPolicy } from '@platform/primitives';
@@ -32,6 +33,7 @@ export class SagaSettings {
   readonly maxSuspendAttempts: number;
   readonly maxSuspendAgeMs: number;
   readonly retentionMs: number;
+  readonly participantRetentionMs: number;
   readonly recoveryBatchSize: number;
 
   private readonly backoff: Backoff;
@@ -50,6 +52,9 @@ export class SagaSettings {
     this.maxSuspendAgeMs =
       input.maxSuspendAgeMs ?? SagaSettings.DEFAULT_MAX_SUSPEND_AGE_MS;
     this.retentionMs = input.retentionMs ?? SagaSettings.DEFAULT_RETENTION_MS;
+    this.participantRetentionMs =
+      input.participantRetentionMs ??
+      ProcessedCallRetentionJob.DEFAULT_RETENTION_MS;
     this.recoveryBatchSize =
       input.recoveryBatchSize ?? SagaSettings.DEFAULT_RECOVERY_BATCH_SIZE;
     this.backoff = new Backoff(SagaSettings.BACKOFF, random);
@@ -59,6 +64,15 @@ export class SagaSettings {
         `leaseMs (${this.leaseMs}) must be greater than maxStepDurationMs (${this.maxStepDurationMs})`,
       );
     }
+  }
+
+  /**
+   * Longest `maxLifetimeMs` a saga may declare: a compensation that starts at the end of the lifetime may still be
+   * suspended `maxSuspendAgeMs`, and all of it must fit in the time participants keep the result of a call.
+   * @returns The limit in milliseconds.
+   */
+  lifetimeLimitMs(): number {
+    return this.participantRetentionMs - this.maxSuspendAgeMs;
   }
 
   /**

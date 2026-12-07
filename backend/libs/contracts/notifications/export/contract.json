@@ -778,7 +778,7 @@
       "idempotent": true,
       "mutating": true,
       "compensatedBy": "none",
-      "compensationReason": "Runs after the pivot: the tenant already lives in the target and it is retried until completed.",
+      "compensationReason": "A forward-only step of the move saga: the tenant already lives in the target and it is retried until completed.",
       "errors": [],
       "timeoutMs": 6000,
       "description": "Points notifications to the target of the moved tenant and reopens its writes."

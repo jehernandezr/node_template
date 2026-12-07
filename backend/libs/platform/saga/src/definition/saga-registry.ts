@@ -13,6 +13,8 @@ export interface SagaRegistryOptions {
   readonly maxStepDurationMs: number;
   /** Calls that the steps call. Without it the compensations cannot be looked up. */
   readonly contracts?: ContractRegistry;
+  /** Longest `maxLifetimeMs` a saga may declare (`SagaSettings.lifetimeLimitMs`). Without it, it is not checked. */
+  readonly lifetimeLimitMs?: number;
 }
 
 /**
@@ -68,6 +70,7 @@ export class SagaRegistry {
       this.options.resolver,
       this.options.maxStepDurationMs,
       this.options.contracts,
+      this.options.lifetimeLimitMs,
     ).validate([...compiled.values()]);
     if (issues.length > 0) {
       throw new SagaError(

@@ -12,18 +12,21 @@ import { SagaDefinitionIssueCode } from './saga-definition-issue-code.enum.ts';
  * Checks the compiled sagas against the contracts:
  * - every call and every compensation is registered;
  * - each step's compensation is its contract's `compensatedBy`;
- * - the steps after the pivot and the compensations are idempotent;
- * - the default budget of each call fits in `maxStepDurationMs`.
+ * - the forward-only steps and the compensations are idempotent;
+ * - the default budget of each call fits in `maxStepDurationMs`;
+ * - the saga's `maxLifetimeMs` fits in `lifetimeLimitMs`.
  */
 export class SagaValidator {
   /**
    * @param contracts Calls the engine can call. Without it only
    *   what the steps' contracts say is checked: the compensations cannot be looked up.
+   * @param lifetimeLimitMs Longest `maxLifetimeMs` a saga may declare. Without it, it is not checked.
    */
   constructor(
     private readonly resolver: CallResolver,
     private readonly maxStepDurationMs: number,
     private readonly contracts?: ContractRegistry,
+    private readonly lifetimeLimitMs?: number,
   ) {}
 
   /**
@@ -32,9 +35,24 @@ export class SagaValidator {
    * @returns The issues.
    */
   validate(sagas: readonly CompiledSaga<unknown>[]): SagaDefinitionIssue[] {
-    return sagas.flatMap((saga) =>
-      saga.steps.flatMap((step) => this.validateStep(saga.type, step)),
-    );
+    return sagas.flatMap((saga) => [
+      ...this.validateLifetime(saga),
+      ...saga.steps.flatMap((step) => this.validateStep(saga.type, step)),
+    ]);
+  }
+
+  private validateLifetime(saga: CompiledSaga<unknown>): SagaDefinitionIssue[] {
+    const limit = this.lifetimeLimitMs;
+    if (limit === undefined || saga.maxLifetimeMs <= limit) {
+      return [];
+    }
+    return [
+      {
+        code: SagaDefinitionIssueCode.LifetimeExceedsRetention,
+        sagaType: saga.type,
+        message: `Saga "${saga.type}": maxLifetimeMs (${saga.maxLifetimeMs} ms) exceeds ${limit} ms, the time participants keep a call's result minus the longest suspension`,
+      },
+    ];
   }
 
   private validateStep(
@@ -77,20 +95,20 @@ export class SagaValidator {
     const metadata =
       registered?.metadata ?? this.resolver.resolve(step.definition).metadata;
 
-    if (step.afterPivot && !metadata.idempotent) {
+    if (step.forwardOnly && !metadata.idempotent) {
       at(
-        SagaDefinitionIssueCode.NotIdempotentAfterPivot,
+        SagaDefinitionIssueCode.NotIdempotentForwardOnly,
         step.callId,
-        'runs after the pivot and is not idempotent',
+        'is forward-only and is not idempotent',
       );
     }
-    if (!step.afterPivot) {
+    if (!step.forwardOnly) {
       const expected = metadata.compensation();
       if (metadata.mutating && expected === null) {
         at(
           SagaDefinitionIssueCode.MissingCompensation,
           step.callId,
-          'runs before the pivot and its contract declares no compensation',
+          'changes data and its contract declares no compensation',
         );
       } else if (expected !== step.compensationCallId) {
         at(

@@ -9,7 +9,7 @@ import { FakeParticipant } from '../../__tests__/utils/fake-participant.ts';
 import { InMemorySagaStore } from '../../__tests__/utils/in-memory-saga-store.ts';
 import { SagaEngineKit } from '../../__tests__/utils/saga-engine-kit.ts';
 import {
-  PivotSaga,
+  ForwardOnlySaga,
   ThreeStepSaga,
   type SampleState,
 } from '../../__tests__/utils/sample-sagas.ts';
@@ -63,7 +63,7 @@ function setup(store?: InMemorySagaStore) {
   const participant = new FakeParticipant();
   const kit = new SagaEngineKit({
     invoker: participant,
-    definitions: [new ThreeStepSaga(), new PivotSaga()],
+    definitions: [new ThreeStepSaga(), new ForwardOnlySaga()],
     ...(store === undefined ? {} : { store }),
   });
   const events: SagaEventKind[] = [];

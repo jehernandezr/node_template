@@ -6,7 +6,7 @@ import type { StepInputOf, StepOutputOf } from './step-types.ts';
 
 /**
  * Configures a step. The methods return the same object, so the chain
- * continues with `.step()`, `.pivot()` or the next configuration call.
+ * continues with `.step()`, `.forwardOnly()` or the next configuration call.
  */
 export class StepConfig<TState, TIn, TOut> {
   constructor(
@@ -49,8 +49,8 @@ export class StepConfig<TState, TIn, TOut> {
 
   /**
    * `transient-failure` reasons that say the participant made progress and asks for another call, like a copy round
-   * that did not fit in its deadline. The step is repeated without spending the suspensions, which are kept for real failures; before
-   * the pivot it is bounded by the saga deadline.
+   * that did not fit in its deadline. The step is repeated without spending the suspensions, which are kept for real failures; in a step
+   * that can be undone it is bounded by the saga deadline.
    * @param reasons Progress reasons.
    * @returns The step config.
    */
@@ -71,11 +71,13 @@ export class StepConfig<TState, TIn, TOut> {
   }
 
   /**
-   * Marks the boundary: steps added afterwards are never compensated.
+   * Makes the step forward-only: it is retried until it completes and never undone, and a failure that retrying does
+   * not fix asks for intervention instead of compensating. Only the last steps of a saga can be forward-only, and
+   * their calls must be idempotent.
    * @returns The step config.
    */
-  pivot(): this {
-    this.flow.markPivot();
+  forwardOnly(): this {
+    this.draft.forwardOnly = true;
     return this;
   }
 }

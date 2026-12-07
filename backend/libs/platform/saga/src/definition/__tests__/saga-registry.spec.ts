@@ -48,7 +48,7 @@ class Good extends SagaDefinition<unknown> {
   readonly type = 'good';
 
   protected override define(flow: SagaFlow<unknown>): void {
-    flow.step(CREATE).pivot().step(SEND);
+    flow.step(CREATE).step(SEND).forwardOnly();
   }
 }
 
@@ -56,7 +56,7 @@ class Other extends SagaDefinition<unknown> {
   readonly type = 'other';
 
   protected override define(flow: SagaFlow<unknown>): void {
-    flow.step(CREATE).pivot().step(REMOVE);
+    flow.step(CREATE).step(REMOVE).forwardOnly();
   }
 }
 
@@ -70,7 +70,7 @@ class Duplicate extends SagaDefinition<unknown> {
   readonly type = 'good';
 
   protected override define(flow: SagaFlow<unknown>): void {
-    flow.step(CREATE).pivot().step(SEND);
+    flow.step(CREATE).step(SEND).forwardOnly();
   }
 }
 
@@ -112,7 +112,7 @@ describe('SagaRegistry', () => {
     sagas.add(new Good(), new Other());
 
     expect(sagas.get('good').type).toBe('good');
-    expect(sagas.get('other').pivotIndex).toBe(1);
+    expect(sagas.get('other').forwardOnlyFrom).toBe(1);
   });
 
   it('rejects a repeated type with InvalidDefinition and the TypeMismatch code', () => {
