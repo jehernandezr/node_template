@@ -4,7 +4,14 @@ The owner's decisions for this repository, newest first, and the pending work in
 
 ## Pending work, in order
 
-1. One folder for the emulator and the local stacks (`infra/local`, `infra/emulator`, `infra/rehearsal`, `backend/docker-compose.yml`), without duplicated configuration.
+1. One local environment: the emulator. It holds everything a deployed environment has (databases, caches, queues, mail, observability, the emulated AWS services), with one set of images. Terraform is applied to it the same way as to dev, staging or prod, and controls the environment, so local works like production. The separate development compose (`backend/docker-compose.yml`) and the smoke stack (`backend/infra/local`) go away; the emulator is the only local stack.
+   Plan:
+   1. Inventory what each stack holds today: development compose, smoke stack, emulator and its full profile. List every service, image, port and init script.
+   2. Make the emulator compose the single stack, with one definition per image and version, holding PostgreSQL (primary and replica), Valkey, LocalStack and Moto, Mailpit and OpenObserve with the collector. Keep the TLS and cluster pieces that mirror AWS.
+   3. Run services locally against it: `local` Terraform environment values point at the emulator, and `pnpm nx run emulator:up` plus a Terraform apply leaves an environment that works like a deployed one.
+   4. Move the smoke and simulated deploy flows to the emulator: `deploy-smoke` and the CI local smoke job run against the services Terraform deploys on it.
+   5. Delete `backend/docker-compose.yml`, `backend/infra/local` and the scripts only they used. Update every reference: scripts, tests, Nx projects, CI, Terraform `local` values and the "Operating the platform" section of ARCHITECTURE.
+   6. Verify: emulator up, Terraform apply to `local`, deploy-smoke green, CI green.
 2. `null` over `undefined` (rule below).
 3. Terraform:
    - each service declares its one-off tasks (its `entrypoints/`) and its secrets as data;
@@ -31,6 +38,10 @@ Optional, only if the owner asks: Lambda or gRPC transports; repeating an uncert
 - Speak to the owner with a single numbered list of pending work. Never use internal labels.
 
 ## Decisions
+
+### Local environment (2026-12-06)
+
+- There is one local environment, the emulator, with every database, cache, queue and AWS service inside, and one set of images. Terraform deploys to it as to any other environment. Nothing else is invented for local development.
 
 ### Documentation and agents (2026-12-06)
 
