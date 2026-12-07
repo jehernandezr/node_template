@@ -8,3 +8,4 @@ export { InMemoryTransactionManager } from './in-memory-transaction-manager.ts';
 export * from './sample-sagas.ts';
 export * from './fake-participant.ts';
 export * from './recording-logger.ts';
+export { InMemorySagaDirectory } from './in-memory-saga-directory.ts';

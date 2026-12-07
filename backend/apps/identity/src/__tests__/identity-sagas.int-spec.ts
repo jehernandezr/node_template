@@ -298,7 +298,7 @@ new ContainerRuntime(process.env).describeIfAvailable('identity sagas', () => {
     ).resolves.toEqual([]);
     await expect(
       probe.catalogRows(
-        `SELECT saga FROM identity_sagas WHERE saga_id = '${sagaId}'`,
+        `SELECT type AS saga FROM saga_directory WHERE saga_id = '${sagaId}'`,
       ),
     ).resolves.toHaveLength(1);
     await expect(

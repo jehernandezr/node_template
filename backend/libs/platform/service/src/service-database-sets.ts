@@ -1,6 +1,8 @@
 import {
   platformCatalogEntities,
   platformCatalogMigrations,
+  platformSagaCatalogEntities,
+  platformSagaCatalogMigrations,
   platformSagaShardEntities,
   platformSagaShardMigrations,
   platformShardEntities,
@@ -38,9 +40,14 @@ export class ServiceDatabaseSets {
         ],
       },
       catalog: {
-        entities: [...platformCatalogEntities, ...service.catalog.entities],
+        entities: [
+          ...platformCatalogEntities,
+          ...platformSagaCatalogEntities,
+          ...service.catalog.entities,
+        ],
         migrations: [
           ...platformCatalogMigrations,
+          ...platformSagaCatalogMigrations,
           ...service.catalog.migrations,
         ],
       },

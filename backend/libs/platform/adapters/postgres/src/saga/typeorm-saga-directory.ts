@@ -1,17 +1,17 @@
-import { Injectable } from '@nestjs/common';
-import type { IdentitySaga } from '@contracts/identity';
-import { CatalogDataSource } from '@platform/persistence';
-import { SagaDirectory, type SagaEntry } from '../ports/saga-directory.ts';
-import { SagaDirectoryEntity } from './entities/saga-directory.entity.ts';
+import { SagaDirectory, type SagaDirectoryEntry } from '@platform/saga';
+import type { CatalogDataSource } from '@platform/persistence';
+import { SagaDirectoryEntity } from './saga-directory.entity.ts';
 
-/** `SagaDirectory` over `identity_sagas` in the catalog. Registering the same saga twice changes nothing. */
-@Injectable()
+/** `SagaDirectory` over `saga_directory` in the catalog. Recording the same saga twice keeps the first entry. */
 export class TypeOrmSagaDirectory extends SagaDirectory {
+  /**
+   * @param catalog Catalog database.
+   */
   constructor(private readonly catalog: CatalogDataSource) {
     super();
   }
 
-  override async record(entry: SagaEntry): Promise<void> {
+  override async record(entry: SagaDirectoryEntry): Promise<void> {
     const dataSource = await this.catalog.get();
     await dataSource
       .createQueryBuilder()
@@ -22,7 +22,7 @@ export class TypeOrmSagaDirectory extends SagaDirectory {
       .execute();
   }
 
-  override async find(sagaId: string): Promise<SagaEntry | undefined> {
+  override async find(sagaId: string): Promise<SagaDirectoryEntry | undefined> {
     const dataSource = await this.catalog.get();
     const runner = dataSource.createQueryRunner('master');
     try {
@@ -33,7 +33,7 @@ export class TypeOrmSagaDirectory extends SagaDirectory {
         ? undefined
         : {
             sagaId: row.sagaId,
-            saga: row.saga as IdentitySaga,
+            type: row.type,
             tenantId: row.tenantId,
             requestedBy: row.requestedBy,
           };

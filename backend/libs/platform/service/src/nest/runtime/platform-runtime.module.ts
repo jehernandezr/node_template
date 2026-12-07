@@ -1,6 +1,7 @@
 import { Module, type DynamicModule, type Provider } from '@nestjs/common';
 import { ModuleRef } from '@nestjs/core';
 import {
+  TypeOrmSagaDirectory,
   TypeOrmSagaStore,
   ShardedSagaScopes,
 } from '@platform/adapters-postgres';
@@ -125,6 +126,7 @@ export class PlatformRuntimeModule {
         SagaModule.forRoot({
           store: TypeOrmSagaStore,
           scopes: ShardedSagaScopes,
+          directory: TypeOrmSagaDirectory,
         }),
         SchedulingModule.forRoot({
           mode: options.schedulingMode ?? SchedulingMode.InProcess,

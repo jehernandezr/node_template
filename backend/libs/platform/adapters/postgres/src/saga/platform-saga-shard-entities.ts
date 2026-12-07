@@ -1,6 +1,8 @@
 import type { EntityClass, MigrationClass } from '@platform/persistence';
 import { SagaInstanceEntity } from './saga-instance.entity.ts';
 import { SagaStepLogEntity } from './saga-step-log.entity.ts';
+import { SagaDirectoryEntity } from './saga-directory.entity.ts';
+import { CreateSagaDirectory1795000000101 } from './migrations/catalog/1795000000101-create-saga-directory.migration.ts';
 import { CreateSagaSchema1795000000001 } from './migrations/1795000000001-create-saga-schema.migration.ts';
 import { EnableSagaRowSecurity1795000000002 } from './migrations/1795000000002-enable-saga-row-security.migration.ts';
 import { AddSagaStepCallId1795000000003 } from './migrations/1795000000003-add-saga-step-call-id.migration.ts';
@@ -24,4 +26,14 @@ export const platformSagaShardMigrations: readonly MigrationClass[] = [
   AddSagaStepCallId1795000000003,
   BackfillSagaStepCallId1795000000004,
   ContractSagaStepCallId1795000000005,
+];
+
+/** Catalog entity of the saga directory, which the app adds to those of `platformCatalogEntities`. */
+export const platformSagaCatalogEntities: readonly EntityClass[] = [
+  SagaDirectoryEntity,
+];
+
+/** Catalog migrations of the saga directory, in the saga timestamp range. */
+export const platformSagaCatalogMigrations: readonly MigrationClass[] = [
+  CreateSagaDirectory1795000000101,
 ];

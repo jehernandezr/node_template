@@ -1,3 +1,5 @@
+import { SagaDirectory } from '../directory/saga-directory.ts';
+import { TrackedSagas } from '../directory/tracked-sagas.ts';
 import type { Provider } from '@nestjs/common';
 import { CallResolver, InternalClient } from '@platform/internal-api';
 import {
@@ -87,6 +89,25 @@ export class SagaProviders {
       SagaProviders.recovery(),
       SagaProviders.retention(),
       SagaBootstrap,
+      ...SagaProviders.tracked(extras),
+    ];
+  }
+
+  private static tracked(extras: SagaModuleExtras): Provider[] {
+    if (extras.directory === undefined) {
+      return [];
+    }
+    return [
+      { provide: SagaDirectory, useExisting: extras.directory },
+      {
+        provide: TrackedSagas,
+        useFactory: (
+          sagas: Sagas,
+          store: SagaStore,
+          directory: SagaDirectory,
+        ) => new TrackedSagas(sagas, store, directory),
+        inject: [Sagas, SagaStore, SagaDirectory],
+      },
     ];
   }
 

@@ -29,4 +29,14 @@ export class Sagas {
   ): Promise<SagaInstance> {
     return this.engine.start(this.registry.typeOf(definition), state, options);
   }
+
+  /**
+   * The type a definition class was registered with.
+   * @param definition Saga definition class.
+   * @returns The type.
+   * @throws SagaError `UnknownDefinition` if the class is not registered with `SagaModule.forFeature`.
+   */
+  typeOf<TState>(definition: SagaDefinitionClass<TState>): string {
+    return this.registry.typeOf(definition);
+  }
 }

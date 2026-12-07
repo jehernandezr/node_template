@@ -1,10 +1,11 @@
-import { SagaStatus } from '@platform/saga';
-import { SagaEngineKit } from '@platform/saga/test-utils';
+import { SagaStatus, TrackedSagas } from '@platform/saga';
+import {
+  InMemorySagaDirectory,
+  SagaEngineKit,
+} from '@platform/saga/test-utils';
 import { SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { RecordingParticipants } from '../../../../__tests__/utils/index.ts';
 import { InMemoryAccessFacade } from '../../../access/__tests__/utils/index.ts';
-import { IdentitySagas } from '../../../sagas/index.ts';
-import { InMemorySagaDirectory } from '../../../sagas/__tests__/utils/index.ts';
 import { DeleteAccountSaga } from '../sagas/delete-account/delete-account.saga.ts';
 import { StartAccountDeletionUseCase } from '../start-account-deletion.use-case.ts';
 
@@ -45,7 +46,7 @@ class AccountDeletionFixture {
     definitions: [new DeleteAccountSaga()],
   });
   readonly start = new StartAccountDeletionUseCase(
-    new IdentitySagas(this.kit.sagas, this.kit.store, this.directory),
+    new TrackedSagas(this.kit.sagas, this.kit.store, this.directory),
     this.access,
     new SequentialIdGenerator(),
   );

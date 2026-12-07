@@ -30,7 +30,6 @@ import { InvitationsModule } from '../invitations/invitations.module.ts';
 import { MfaModule } from '../mfa/mfa.module.ts';
 import { PasskeysCoreModule } from '../passkeys/passkeys-core.module.ts';
 import { PasswordsCoreModule } from '../passwords/passwords-core.module.ts';
-import { SagasModule } from '../sagas/sagas.module.ts';
 import { SessionsModule } from '../sessions/sessions.module.ts';
 import {
   usersShardMigrations,
@@ -50,7 +49,6 @@ import { UsersTenantMoveManifest } from './adapters/users-tenant-move.manifest.t
     MfaModule,
     PasskeysCoreModule,
     PasswordsCoreModule,
-    SagasModule,
     SessionsModule,
     SagaModule.forFeature([DeleteAccountSaga]),
   ],
