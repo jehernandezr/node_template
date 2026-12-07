@@ -32,6 +32,7 @@ Optional, only if the owner asks: Lambda or gRPC transports; repeating an uncert
 - No AI attribution in commits or PRs.
 - Do not start subagents, except at most a cheap model for mechanical work.
 - pstack stays the way of working: almost everything is solved with it.
+- `docs/ARCHITECTURE.md` and `docs/decisions.md` change with every change to the code. Each PR keeps them up to date, organized and readable for a human first.
 - Every rule and every closed finding needs a mechanical check where one is possible. The review-only ceiling in `docs/quality/rule-checks.md` only falls.
 - Each change is its own PR. It is merged only with CI green, after the local checks: typecheck, lint, unit tests, `test-int` of the affected projects and `platform-flow:e2e`.
 - Speak to the owner with a single numbered list of pending work. Never use internal labels.
