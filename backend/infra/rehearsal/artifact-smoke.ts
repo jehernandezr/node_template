@@ -199,8 +199,8 @@ export class SmokeEnvironment {
 
 /**
  * Builds the ARM64 image and the Lambda package of every backend service and proves they start: inside each image
- * `node migrate.mjs all` exits 0, `node http.mjs` answers `HealthRoute.Ready` against the PostgreSQL and Valkey of
- * `backend/docker-compose.yml`, and the Lambda package holds every entry point and loads its handler in the Lambda
+ * `node migrate.mjs all` exits 0, `node http.mjs` answers `HealthRoute.Ready` against the PostgreSQL and Valkey images of
+ * the emulator stack, and the Lambda package holds every entry point and loads its handler in the Lambda
  * Node.js runtime image. Node loads the RDS CA bundle of the image and of the package from the path `service-base`
  * names in `NODE_EXTRA_CA_CERTS`. It starts its
  * own network and containers, named after `prefix`, and removes them, and the images it built, when it ends.
@@ -222,7 +222,7 @@ export class ArtifactSmoke {
   images: string[];
 
   static DOCKERFILE = 'backend/infra/scripts/service.Dockerfile';
-  static COMPOSE = 'backend/docker-compose.yml';
+  static COMPOSE = 'backend/infra/emulator/emulator.compose.yml';
   static READY_PATH = '/health/ready';
   static PORT = 3000;
   static LAMBDA_TARGET = 'lambda';

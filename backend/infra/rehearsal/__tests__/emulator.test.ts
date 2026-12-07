@@ -21,6 +21,7 @@ import {
   EmulatorStack,
   EmulatorTerraform,
   EmulatorTlsProbe,
+  ShellAssignments,
 } from '../emulator.ts';
 import { SimulatedDeploy } from '../simulated-deploy.ts';
 import type {
@@ -255,6 +256,7 @@ describe('EmulatorStack', () => {
       'moto: not answering',
       'postgres: ready',
       'valkey: ready',
+      'openobserve: ready',
     ]);
   });
 
@@ -1066,5 +1068,27 @@ describe('the TLS of the full profile', () => {
       runtime.environment.NODE_EXTRA_CA_CERTS,
       EmulatorCertificates.containerCa(),
     );
+  });
+});
+
+describe('ShellAssignments', () => {
+  it('gives a shell eval every value byte for byte, JSON and quotes included', () => {
+    const variables = {
+      DB_INSTANCES:
+        '{"main":{"primary":{"host":"127.0.0.1","port":15432},"replicas":[]}}',
+      OTEL_EXPORTER_OTLP_HEADERS: 'Authorization=Basic%20cm9vdDpwYXNz',
+      QUOTED: "it's $HOME and `date`",
+    };
+    const script = [
+      ...ShellAssignments.lines(variables),
+      'printf "%s\\n" "$DB_INSTANCES" "$OTEL_EXPORTER_OTLP_HEADERS" "$QUOTED"',
+    ].join('\n');
+
+    const printed = execFileSync('bash', ['-c', `eval "$(cat)"`], {
+      input: script,
+      encoding: 'utf8',
+    });
+
+    assert.deepEqual(printed.split('\n').slice(0, 3), Object.values(variables));
   });
 });

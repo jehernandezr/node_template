@@ -651,12 +651,26 @@ export class EmulatorTlsProbe {
   }
 }
 
+/** Variables written as POSIX shell assignments, so `eval` in a shell restores each value byte for byte. */
+export class ShellAssignments {
+  /**
+   * One `NAME='value'` line per variable, with every single quote of a value closed, escaped and reopened.
+   * @param variables Values by name.
+   * @returns The lines, in the order of the variables.
+   */
+  static lines(variables: Record<string, string>): string[] {
+    return Object.entries(variables).map(
+      ([name, value]) => `${name}='${value.replaceAll("'", "'\\''")}'`,
+    );
+  }
+}
+
 /**
- * The emulator stack of `backend/infra/emulator`, under one compose project of its own, in one of two profiles. The
- * light profile, for tests and demos, runs LocalStack, Moto, one PostgreSQL and a standalone Valkey. The full profile
- * (`emulator.full.compose.yml` merged on top) mirrors the data plane of the Terraform: a PostgreSQL primary with a
- * streaming replica, a Valkey cluster, LocalStack running Lambda functions in containers of the host engine, and
- * OpenObserve. It starts, reports, stops and resets only that project, with Docker or Podman. The database and
+ * The emulator stack of `backend/infra/emulator`, the one local environment, under one compose project of its own,
+ * in one of two profiles. The light profile, for development, tests and demos, runs LocalStack, Moto, one PostgreSQL,
+ * a standalone Valkey and OpenObserve. The full profile (`emulator.full.compose.yml` merged on top) mirrors the data
+ * plane of the Terraform: a PostgreSQL primary with a streaming replica, a Valkey cluster and LocalStack running
+ * Lambda functions in containers of the host engine. It starts, reports, stops and resets only that project, with Docker or Podman. The database and
  * OpenObserve passwords are generated once per state folder and kept there, with the profile last started.
  */
 export class EmulatorStack {
@@ -706,6 +720,10 @@ export class EmulatorStack {
     ],
     postgres: ['postgres', ['pg_isready', '-h', '127.0.0.1', '-U', 'platform']],
     valkey: ['valkey', ['valkey-cli', 'ping']],
+    openobserve: [
+      'localstack',
+      ['curl', '-fs', '-o', '/dev/null', 'http://openobserve:5080/healthz'],
+    ],
   };
   static FULL_PROBES: Record<string, [string, string[]]> = {
     'postgres-replica': [
@@ -723,10 +741,6 @@ export class EmulatorStack {
         '-c',
         `valkey-cli --tls --cacert ${EmulatorCertificates.containerCa()} cluster info | grep -q "^cluster_state:ok"`,
       ],
-    ],
-    openobserve: [
-      'localstack',
-      ['curl', '-fs', '-o', '/dev/null', 'http://openobserve:5080/healthz'],
     ],
   };
   static PROBE_ATTEMPTS = 90;
@@ -829,8 +843,8 @@ export class EmulatorStack {
 
   /**
    * The ports the emulators publish on the host, by emulator.
-   * @returns `localstack`, `moto`, `postgres`, `valkey`, and in the full profile
-   *   `postgres-replica` and `openobserve`.
+   * @returns `localstack`, `moto`, `postgres`, `valkey`, `openobserve`, and in the full profile
+   *   `postgres-replica`.
    */
   ports(): Record<string, string> {
     return {
@@ -838,10 +852,10 @@ export class EmulatorStack {
       moto: this.settings.EMULATOR_MOTO_PORT,
       postgres: this.settings.EMULATOR_POSTGRES_PORT,
       valkey: this.settings.EMULATOR_VALKEY_PORT,
+      openobserve: this.settings.EMULATOR_OPENOBSERVE_PORT,
       ...(this.isFull()
         ? {
             'postgres-replica': this.settings.EMULATOR_POSTGRES_REPLICA_PORT,
-            openobserve: this.settings.EMULATOR_OPENOBSERVE_PORT,
           }
         : {}),
     };

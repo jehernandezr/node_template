@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { afterEach, beforeEach, describe, it } from 'node:test';
 import { WebCacheControl, WebRelease } from '../web-release.ts';
@@ -195,9 +197,12 @@ describe('publish-web.sh dry run', () => {
 describe('build-web.sh dry run', () => {
   const runner = new ScriptRunner();
   const terraformRoot = resolve(ScriptRunner.scriptsDir, '../terraform');
-  const build = (environment: string): ReturnType<ScriptRunner['run']> =>
+  const build = (
+    environment: string,
+    root: string = terraformRoot,
+  ): ReturnType<ScriptRunner['run']> =>
     runner.run('build-web.sh', [environment], {
-      TF_ROOT: terraformRoot,
+      TF_ROOT: root,
       HOME: process.env.HOME ?? '',
       ...(process.env.TERRAFORM_BIN === undefined
         ? {}
@@ -220,9 +225,25 @@ describe('build-web.sh dry run', () => {
   });
 
   it('refuses an environment without an https API', () => {
-    const { status, stderr, lines } = build('local');
-    assert.equal(status, 1);
-    assert.match(stderr, /no https api_base_url/);
-    assert.deepEqual(lines, []);
+    const root = mkdtempSync(join(tmpdir(), 'web-release-'));
+    mkdirSync(join(root, 'environments', 'plain'), { recursive: true });
+    writeFileSync(
+      join(root, 'environments', 'plain', 'common.tfvars'),
+      [
+        'main_region = "us"',
+        'regions = {',
+        '  us = { aws_region = "us-east-1", api_base_url = "http://localhost:3000", issuer = "http://localhost:3000" }',
+        '}',
+      ].join('\n'),
+    );
+
+    try {
+      const { status, stderr, lines } = build('plain', root);
+      assert.equal(status, 1);
+      assert.match(stderr, /no https api_base_url/);
+      assert.deepEqual(lines, []);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
   });
 });

@@ -65,7 +65,7 @@ run "one_catalog_per_service_and_one_database_per_shard" {
 
   assert {
     condition     = toset([for d in local.databases : d.name]) == toset(["identity_catalog", "identity_shard_0", "identity_shard_1", "tasks_catalog", "tasks_shard_0", "tasks_shard_1"])
-    error_message = "Each service has its own catalog and its shards, as in backend/infra/local/postgres/init.sql."
+    error_message = "Each service has its own catalog and its shards, as in backend/infra/emulator/postgres/init.sql."
   }
 
   assert {

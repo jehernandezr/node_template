@@ -2,7 +2,7 @@
 # mirrors the data plane of the Terraform instead of one database and one cache: the PostgreSQL primary stands for
 # the RDS instance and its proxy, with logical WAL for tenant moves, and a streaming replica stands for the read
 # replica; a three-node Valkey cluster serves the cluster protocol of the serverless cache; LocalStack runs Lambda
-# functions in containers of the host engine; OpenObserve receives the OTLP export. The primary, the replica and the
+# functions in containers of the host engine. The primary, the replica and the
 # cluster serve TLS only, with the certificate emulator-cli.ts creates in EMULATOR_TLS_DIR, as RDS Proxy, the
 # replicas and the serverless cache do; the Lambda containers mount its CA where NODE_EXTRA_CA_CERTS points. The
 # simulated deploy runs on it.
@@ -25,6 +25,9 @@ services:
 
   moto:
     mem_limit: ${EMULATOR_MOTO_MEMORY:-384m}
+
+  openobserve:
+    mem_limit: ${EMULATOR_OPENOBSERVE_MEMORY:-384m}
 
   valkey:
     mem_limit: ${EMULATOR_VALKEY_MEMORY:-128m}
@@ -214,23 +217,6 @@ services:
     restart: 'no'
     networks: [emulator]
 
-  openobserve:
-    container_name: nt-emulator-openobserve
-    image: public.ecr.aws/zinclabs/openobserve:v0.14.7@sha256:dbce3f9e7c96588f6bf8834f94adefe00228280b7fe7a294e9c44823665798ac
-    environment:
-      ZO_ROOT_USER_EMAIL: ${EMULATOR_OPENOBSERVE_EMAIL:?set by emulator-cli.ts}
-      ZO_ROOT_USER_PASSWORD: ${EMULATOR_OPENOBSERVE_PASSWORD:?set by emulator-cli.ts}
-      ZO_DATA_DIR: /data
-      ZO_TELEMETRY: 'false'
-    ports:
-      - '127.0.0.1:${EMULATOR_OPENOBSERVE_PORT:-15080}:5080'
-    volumes:
-      - openobserve:/data
-    mem_limit: ${EMULATOR_OPENOBSERVE_MEMORY:-384m}
-    networks: [emulator]
-
 volumes:
   postgres-replica:
     name: nt-emulator-postgres-replica
-  openobserve:
-    name: nt-emulator-openobserve

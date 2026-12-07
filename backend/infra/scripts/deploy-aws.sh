@@ -30,7 +30,7 @@ PRIVATE_DIR="$(mktemp -d)"
 trap 'rm -rf "$PRIVATE_DIR"' EXIT
 
 if [[ "$ENV" == "local" ]]; then
-  log "There is no Terraform locally: use backend/infra/scripts/local.sh"
+  log "The local environment is the emulator: pnpm nx run emulator:up"
   exit 1
 fi
 require_identifier "environment" "$ENV"
