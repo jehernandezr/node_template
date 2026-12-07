@@ -61,6 +61,7 @@ services:
       - ./postgres/primary-init.sh:/docker-entrypoint-initdb.d/20-primary-init.sh:ro
       - ./postgres/primary-entrypoint.sh:/emulator/primary-entrypoint.sh:ro
       - ./postgres/install-tls.sh:/emulator/install-tls.sh:ro
+      - ./postgres/trust-extensions.sh:/emulator/trust-extensions.sh:ro
       - ${EMULATOR_TLS_DIR:?set by emulator-cli.ts}/ca.pem:/emulator/tls/ca.pem:ro
       - ${EMULATOR_TLS_DIR:?set by emulator-cli.ts}/server.pem:/emulator/tls/server.pem:ro
       - ${EMULATOR_TLS_DIR:?set by emulator-cli.ts}/server.key:/emulator/tls/server.key:ro
