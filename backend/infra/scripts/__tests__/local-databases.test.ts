@@ -7,7 +7,7 @@ import { ScriptRunner } from './utils/script-runner.ts';
 
 const INFRA = resolve(ScriptRunner.scriptsDir, '..');
 const ENVIRONMENTS = join(INFRA, 'terraform', 'environments');
-const INIT_SQL = join(INFRA, 'local', 'postgres', 'init.sql');
+const INIT_SQL = join(INFRA, 'emulator', 'postgres', 'init.sql');
 
 /** The databases a local PostgreSQL init script creates. */
 class InitScript {

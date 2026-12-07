@@ -10,7 +10,7 @@ db_deletion_protection     = false # Allows deletion in dev.
 db_backup_retention_period = 7
 db_skip_final_snapshot     = true # No final snapshot in dev.
 
-# One catalog and one database per shard of each service, same as backend/infra/local/postgres/init.sql.
+# One catalog and one database per shard of each service, same as backend/infra/emulator/postgres/init.sql.
 db_services = {
   identity      = { shards = 2 }
   tasks         = { shards = 2 }

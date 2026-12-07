@@ -53,7 +53,7 @@ export class ServiceGenerator {
     return [
       `backend/tsconfig.base.json (paths): "@contracts/${kebab}": ["./libs/contracts/${kebab}/src/index.ts"]`,
       `backend/eslint.config.mjs (depConstraints): '${kebab}' in the list of services with its scope:${kebab}`,
-      `backend/infra/local/postgres/init.sql: CREATE DATABASE ${serviceName}_catalog, ${serviceName}_shard_0 and ${serviceName}_shard_1, each with the vector extension`,
+      `backend/infra/emulator/postgres/init.sql: CREATE DATABASE ${serviceName}_catalog, ${serviceName}_shard_0 and ${serviceName}_shard_1, each with the vector extension`,
       `backend/infra/terraform/listener-priorities.json: "${serviceName}" with a priority above every existing one`,
       `backend/infra/terraform/environments/dev/data/terraform.tfvars: ${serviceName} in db_services, with the shard count of the other services, and in valkey_services`,
       `backend/infra/terraform/environments/dev/global/terraform.tfvars: "${kebab}" in services, for its ECR repository`,

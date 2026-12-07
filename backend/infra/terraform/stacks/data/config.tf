@@ -20,7 +20,7 @@ terraform {
   backend "s3" {}
 }
 
-# No local environment: locally PostgreSQL and Valkey run in Docker (backend/docker-compose.yml).
+# No local environment: locally PostgreSQL and Valkey run in the emulator stack (backend/infra/emulator).
 provider "aws" {
   region = var.region
 

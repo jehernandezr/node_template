@@ -6,6 +6,7 @@ import {
   EmulatorCertificates,
   EmulatorEndpoints,
   EmulatorStack,
+  ShellAssignments,
 } from './emulator.ts';
 
 const USAGE = `Usage: emulator-cli.ts <up|down|status|reset|env> [--profile light|full]
@@ -13,10 +14,10 @@ const USAGE = `Usage: emulator-cli.ts <up|down|status|reset|env> [--profile ligh
   down    stops it, in either profile, and keeps its volumes
   status  reports whether each emulator answers; exits 1 when one does not
   reset   removes its volumes and state and starts it again empty
-  env     prints the AWS SDK, database, Valkey and telemetry variables for a process on this host, as NAME=value lines;
+  env     prints the AWS SDK, database, Valkey and telemetry variables for a process on this host, as NAME='value' lines;
           in the full profile the database variables use TLS and trust the emulator CA
---profile light (the default for up) runs LocalStack, Moto, one PostgreSQL and a standalone Valkey; full adds a
-streaming replica, a Valkey cluster, Lambda containers and OpenObserve; its PostgreSQL and Valkey cluster serve TLS
+--profile light (the default for up) runs LocalStack, Moto, one PostgreSQL, a standalone Valkey and OpenObserve; full
+adds a streaming replica, a Valkey cluster and Lambda containers; its PostgreSQL and Valkey cluster serve TLS
 with a CA kept in the state folder. Without it, a command uses the profile last
 started. CONTAINER_ENGINE=docker|podman chooses the engine; EMULATOR_STATE_DIR moves the state folder.`;
 
@@ -103,10 +104,10 @@ export class EmulatorCli {
       case 'status':
         return stack.status() ? 0 : 1;
       default:
-        for (const [name, value] of Object.entries(
+        for (const line of ShellAssignments.lines(
           EmulatorCli.hostEnvironment(stack),
         )) {
-          console.log(`${name}=${value}`);
+          console.log(line);
         }
         return 0;
     }
@@ -129,12 +130,6 @@ export class EmulatorCli {
         ]
       : [];
     const login = stack.openObserveLogin();
-    const telemetry: Record<string, string> = stack.isFull()
-      ? {
-          OTEL_EXPORTER_OTLP_ENDPOINT: `http://${EmulatorEndpoints.HOST}:${ports.openobserve}/api/default`,
-          OTEL_EXPORTER_OTLP_HEADERS: `Authorization=Basic%20${Buffer.from(`${login.email}:${login.password}`).toString('base64')}`,
-        }
-      : {};
     const tls: Record<string, string> = stack.isFull()
       ? {
           DB_SSL: 'true',
@@ -159,7 +154,8 @@ export class EmulatorCli {
       }),
       VALKEY_URL: `redis://${EmulatorEndpoints.HOST}:${ports.valkey}`,
       ...tls,
-      ...telemetry,
+      OTEL_EXPORTER_OTLP_ENDPOINT: `http://${EmulatorEndpoints.HOST}:${ports.openobserve}/api/default`,
+      OTEL_EXPORTER_OTLP_HEADERS: `Authorization=Basic%20${Buffer.from(`${login.email}:${login.password}`).toString('base64')}`,
     };
   }
 }

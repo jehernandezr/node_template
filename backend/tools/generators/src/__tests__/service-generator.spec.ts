@@ -81,7 +81,7 @@ describe('ServiceGenerator', () => {
       'stock_items in db_services, with the shard count of the other services, and in valkey_services',
     );
     expect(lines).toContain(
-      'backend/infra/local/postgres/init.sql: CREATE DATABASE stock_items_catalog, stock_items_shard_0 and stock_items_shard_1, each with the vector extension',
+      'backend/infra/emulator/postgres/init.sql: CREATE DATABASE stock_items_catalog, stock_items_shard_0 and stock_items_shard_1, each with the vector extension',
     );
     expect(lines).toContain(
       'backend/.env.example: DB_CATALOG_NAME=stock_items_catalog to run stock-items locally',

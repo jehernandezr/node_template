@@ -12,7 +12,6 @@ const ROOT = join(
   '..',
 );
 const INFRA = join(ROOT, 'backend', 'infra');
-const COMPOSE = join(ROOT, 'backend', 'docker-compose.yml');
 const SKIPPED = new Set(['__tests__', 'node_modules', '.terraform']);
 const SCANNED = new Set([
   '.ts',
@@ -46,7 +45,7 @@ const files = (folder: string): string[] =>
 
 describe('shard registration', () => {
   it('is left to the migrate entry: no infrastructure script or compose file writes the shard directory', () => {
-    const writers = [...files(INFRA), COMPOSE]
+    const writers = files(INFRA)
       .filter((path) => WRITE.test(readFileSync(path, 'utf8')))
       .map((path) => relative(ROOT, path));
 

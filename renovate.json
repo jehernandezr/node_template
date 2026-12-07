@@ -16,6 +16,9 @@
     "github-actions",
     "custom.regex"
   ],
+  "docker-compose": {
+    "managerFilePatterns": ["/(^|/)[^/]*compose[^/]*\\.ya?ml$/"]
+  },
   "customManagers": [
     {
       "customType": "regex",

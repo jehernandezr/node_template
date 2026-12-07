@@ -1,6 +1,6 @@
--- Local PostgreSQL initialization, for the development stack (backend/docker-compose.yml) and the local smoke stack
--- (smoke.compose.yml). It runs only when the PostgreSQL volume is empty.
--- To run it again: docker compose down -v && docker compose up -d
+-- PostgreSQL initialization of the emulator stack, the one local environment, also mounted by the local smoke stack
+-- (backend/infra/local/smoke.compose.yml). It runs only when the PostgreSQL volume is empty.
+-- To run it again: pnpm nx run emulator:reset
 --
 -- Each service has its own catalog (<service>_catalog: its shard directory, shard map and catalog tables; identity's
 -- also holds the global indexes) and two logical shards, on purpose, so routing is exercised locally.

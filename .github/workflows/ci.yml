@@ -565,7 +565,7 @@ jobs:
 
   # Builds the ARM64 image and the Lambda package of every service natively on an ARM runner and proves they
   # start: inside each image migrate.mjs exits 0 and http.mjs answers the readiness route against the PostgreSQL and
-  # Valkey of backend/docker-compose.yml, and each package loads its handler.
+  # Valkey images of the emulator stack, and each package loads its handler.
   artifact-smoke:
     name: Artifact smoke (ARM64)
     needs: changes

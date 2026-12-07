@@ -25,7 +25,7 @@ backend/infra/
 │   ├── .terraform-version   Terraform version used in CI
 │   ├── .tflint-version      tflint version used in CI
 │   └── .tflint.hcl          tflint rules (includes the AWS ruleset)
-├── scripts/                 bootstrap-account.sh, deploy-aws.sh, local.sh, tf-validate.ts, config-coverage-cli.ts, check_vendor.py and fetch-rds-ca-bundle.sh
+├── scripts/                 bootstrap-account.sh, deploy-aws.sh, tf-validate.ts, config-coverage-cli.ts, check_vendor.py and fetch-rds-ca-bundle.sh
 ├── rehearsal/               What rehearses a deploy without AWS: artifact smoke, local smoke, emulator, simulated deploy, staging rehearsal
 └── local/                   PostgreSQL init.sql, LocalStack, the OpenTelemetry Collector and the local smoke stack
 ```
@@ -51,7 +51,7 @@ Each stack has:
 | 6     | `service-base` | network, platform, data, messaging         | dev, staging, prod        |
 | 7     | `service`      | network, platform, messaging, service-base | dev, staging, prod        |
 
-`environments/<environment>/common.tfvars` sets `environment`, `name_prefix`, `domain`, `main_region`, `regions` and `web_origins` once for every stack of the environment. `deploy-aws.sh` and `local.sh` pass it before the stack's `terraform.tfvars`, which never repeats those keys (a script test checks it).
+`environments/<environment>/common.tfvars` sets `environment`, `name_prefix`, `domain`, `main_region`, `regions` and `web_origins` once for every stack of the environment. `deploy-aws.sh` passes it before the stack's `terraform.tfvars`, which never repeats those keys (a script test checks it).
 
 `regions` maps each region code to its AWS region, public API URL and token issuer, and `main_region` (`us` by default) names the main one. F12 deploys one region, `us` on `us-east-1`; change both before the first apply if needed. The `service-base` stack of a region serves the code whose `aws_region` is the stack's `region` and refuses a region that matches none.
 
@@ -126,7 +126,7 @@ Secrets: `service-base` creates each variable of `generated_secrets` as a Secret
 
 ## Data
 
-- One RDS PostgreSQL 17 instance per region. For each service in `db_services`, the bootstrap (a Lambda in the VPC) creates three roles: `<service>_owner`, which owns its catalog `<service>_catalog` and one database per shard (`<service>_shard_<n>`) and runs the migrations; `<service>_app`, with `SELECT`, `INSERT`, `UPDATE` and `DELETE` on what the owner creates and no DDL, so RLS always applies; and `<service>_reader`, with `SELECT` and `rds_iam`. Every database has the `vector` extension, same as `backend/infra/local/postgres/init.sql`. A service's catalog holds its shard directory, shard map, catalog idempotency keys and its own catalog tables; identity's also holds the global indexes and `tenant_moves`, and every catalog holds `saga_directory`. No service reads another service's catalog. Removing a database from the list does not delete it. Every service has the same number of shards: without `TENANT_MOVE_TARGETS`, group `shard_<n>` is `<service>_shard_<n>` in every service, and a `db_services` validation enforces it.
+- One RDS PostgreSQL 17 instance per region. For each service in `db_services`, the bootstrap (a Lambda in the VPC) creates three roles: `<service>_owner`, which owns its catalog `<service>_catalog` and one database per shard (`<service>_shard_<n>`) and runs the migrations; `<service>_app`, with `SELECT`, `INSERT`, `UPDATE` and `DELETE` on what the owner creates and no DDL, so RLS always applies; and `<service>_reader`, with `SELECT` and `rds_iam`. Every database has the `vector` extension, same as `backend/infra/emulator/postgres/init.sql`. A service's catalog holds its shard directory, shard map, catalog idempotency keys and its own catalog tables; identity's also holds the global indexes and `tenant_moves`, and every catalog holds `saga_directory`. No service reads another service's catalog. Removing a database from the list does not delete it. Every service has the same number of shards: without `TENANT_MOVE_TARGETS`, group `shard_<n>` is `<service>_shard_<n>` in every service, and a `db_services` validation enforces it.
 - The owner and app passwords are rotated secrets that only RDS Proxy, the rotation and the bootstrap read. Clients reach RDS Proxy with IAM authentication (`iam_auth = "REQUIRED"`), so a rotation never breaks a running service. Reads go directly to the replicas with IAM tokens: outside Aurora, RDS Proxy only supports the writer instance. The replicas have their own security group. `db_connect_arns` gives each role its `rds-db:connect` resources, which `service-base` grants: the app and reader roles to the components and the one-off task, the owner role only to the `migrate` task, which therefore gets the RDS Proxy primary without replicas or a reader role.
 - Transactions pin their proxy connection (`set_config` and the fence advisory locks). The `<prefix>-rds-proxy-pinned-connections-high` alarm watches `DatabaseConnectionsCurrentlySessionPinned` (`db_alarm_pinned_connections`).
 - The app role owns no table, so partition upkeep goes through the `SECURITY DEFINER` platform functions (`platform_ensure_partitions`, `platform_detach_partitions_before`, `platform_drop_partition`), which run as the owner.
@@ -175,15 +175,7 @@ ENV=dev backend/infra/scripts/deploy-aws.sh destroy                 # in reverse
 
 `plan` takes the state lock (waits up to `LOCK_TIMEOUT`, 5 minutes) and saves the plan in `backend/infra/terraform/.plans/<environment>/`; `apply` applies exactly that file, so the pipeline applies what was reviewed. If the state changed after the plan, Terraform rejects it and you have to plan again. Since a stack reads the outputs of the previous ones, with `all` it is best to plan and apply stack by stack in order.
 
-Local environment (Docker and LocalStack):
-
-```bash
-backend/infra/scripts/local.sh up          # containers
-backend/infra/scripts/local.sh tf apply    # platform and messaging against LocalStack
-backend/infra/scripts/local.sh reset       # deletes containers and volumes
-```
-
-On startup, LocalStack creates on its own the topics, queues, DLQs and subscriptions from `topology.json` with the `local` prefix (`MESSAGING_NAME_PREFIX`), without Terraform. The local Terraform uses the `node-template-local` prefix to avoid clashing with them.
+The local environment is the emulator stack (`pnpm nx run emulator:up`); see "Run it locally" in `docs/ARCHITECTURE.md`.
 
 Validation without AWS, same as CI:
 
@@ -215,7 +207,7 @@ pnpm nx run-many -t build --projects='tag:type:app'
 node backend/infra/rehearsal/artifact-smoke-cli.ts --services=tasks
 ```
 
-It starts its own network, PostgreSQL and Valkey (the images of `backend/docker-compose.yml`), runs `node migrate.mjs all` in each image, waits for `/health/ready` from `node http.mjs`, loads `lambda.handler` from the package, and then removes the containers, the network and the images it built. Shared settings come from `backend/infra/local/artifact-smoke.env`; secrets are generated per run.
+It starts its own network, PostgreSQL and Valkey (the images of `backend/infra/emulator/emulator.compose.yml`), runs `node migrate.mjs all` in each image, waits for `/health/ready` from `node http.mjs`, loads `lambda.handler` from the package, and then removes the containers, the network and the images it built. Shared settings come from `backend/infra/local/artifact-smoke.env`; secrets are generated per run.
 
 Local smoke. The CI job `local-smoke` runs the deploy smoke tests (`backend/e2e/deploy-smoke`) against the five images, with no AWS:
 

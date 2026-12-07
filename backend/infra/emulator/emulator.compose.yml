@@ -1,5 +1,6 @@
-# The AWS emulator stack of the template, for tests, demos and the simulated deploy: LocalStack Community for the
-# services it emulates for free, Moto server for the API-level rest, and PostgreSQL and Valkey as the data plane.
+# The one local environment of the template, for development, tests, demos and the simulated deploy: LocalStack
+# Community for the AWS services it emulates for free, Moto server for the API-level rest, PostgreSQL and Valkey as
+# the data plane, and OpenObserve for the telemetry the services export over OTLP, as in AWS.
 # Its project name, network and volumes are its own, so it never touches other compose projects on the host. Run it
 # through backend/infra/rehearsal/emulator-cli.ts (pnpm nx run emulator:up), which works with Docker and Podman.
 # Which AWS service goes to which emulator is in endpoints.json.
@@ -64,7 +65,7 @@ services:
       - '127.0.0.1:${EMULATOR_POSTGRES_PORT:-15432}:5432'
     volumes:
       - postgres:/var/lib/postgresql/data
-      - ../local/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - ./postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
     mem_limit: ${EMULATOR_POSTGRES_MEMORY:-512m}
     healthcheck:
       test: ['CMD', 'pg_isready', '-h', '127.0.0.1', '-U', 'platform']
@@ -87,6 +88,21 @@ services:
       retries: 30
     networks: [emulator]
 
+  openobserve:
+    container_name: nt-emulator-openobserve
+    image: public.ecr.aws/zinclabs/openobserve:v0.14.7@sha256:dbce3f9e7c96588f6bf8834f94adefe00228280b7fe7a294e9c44823665798ac
+    environment:
+      ZO_ROOT_USER_EMAIL: ${EMULATOR_OPENOBSERVE_EMAIL:?set by emulator-cli.ts}
+      ZO_ROOT_USER_PASSWORD: ${EMULATOR_OPENOBSERVE_PASSWORD:?set by emulator-cli.ts}
+      ZO_DATA_DIR: /data
+      ZO_TELEMETRY: 'false'
+    ports:
+      - '127.0.0.1:${EMULATOR_OPENOBSERVE_PORT:-15080}:5080'
+    volumes:
+      - openobserve:/data
+    mem_limit: ${EMULATOR_OPENOBSERVE_MEMORY:-512m}
+    networks: [emulator]
+
 networks:
   emulator:
     name: nt-emulator
@@ -98,3 +114,5 @@ volumes:
     name: nt-emulator-postgres
   valkey:
     name: nt-emulator-valkey
+  openobserve:
+    name: nt-emulator-openobserve

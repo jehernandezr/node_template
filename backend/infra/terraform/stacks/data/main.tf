@@ -1,7 +1,7 @@
 # Regional persistence: one shared RDS PostgreSQL instance with one database per shard
 # of each service plus its own catalog, RDS Proxy with IAM authentication for writes,
 # replicas read with IAM tokens, and Valkey. Each service has an owner, an app and a reader role. The databases, their owners and extensions are the same ones
-# backend/infra/local/postgres/init.sql creates locally.
+# backend/infra/emulator/postgres/init.sql creates locally.
 
 data "aws_partition" "current" {}
 

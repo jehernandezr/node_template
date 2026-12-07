@@ -44,9 +44,10 @@ backend/                       backend: all its external dependencies in backend
   tools/generators/            service and module generators
   tools/platform-smoke/        smoke application of the platform libraries
   infra/terraform/             AWS modules, stacks and environments
-  infra/scripts/               deploy-aws.sh, local.sh, tf-validate.ts and utilities
-  infra/local/                 startup of PostgreSQL, LocalStack and the OpenTelemetry Collector
-  docker-compose.yml           local stack
+  infra/scripts/               deploy-aws.sh, tf-validate.ts and utilities
+  infra/emulator/              the one local environment: LocalStack, Moto, PostgreSQL, Valkey and OpenObserve
+  infra/rehearsal/             emulator CLI, simulated deploy, staging rehearsal, artifact and local smoke
+  infra/local/                 the local smoke stack of deploy-smoke:local
 front/                         Flutter pub workspace
   apps/{web,mobile}/           shells
   microfrontends/              account, assistant, backoffice, billing, notifications, reports, tasks, verifier
@@ -1410,8 +1411,8 @@ The infrastructure lives in `backend/infra/terraform` and is organized in reusab
 
 - Each stack has its `config.tf` with an empty S3 backend, its `remote_state.tf` to read the previous ones and the same `variables_common.tf`. The values live in `environments/<environment>/<stack>/{backend.tfvars,terraform.tfvars}`; a service's, in `environments/<environment>/services/<service>/` for `service` and `environments/<environment>/services/<service>/base/` for `service-base`.
 - The deployment order is global, network, platform, data, messaging, edge and then, per service, `service-base`, its one-off tasks and `service`. Deploying a service neither plans nor applies the network, the database or the platform.
-- Environments `local` (LocalStack), `dev`, `staging` and `prod`. The key of each state is `<region>/<stack>/terraform.tfstate`, `<region>/services/<service>/terraform.tfstate` and `<region>/services/<service>/base/terraform.tfstate` for a service's two stacks, and `global/terraform.tfstate` for the `global` stack of each account: another region is another set of states with the same code.
-- `backend/infra/scripts/deploy-aws.sh` runs plan, apply or destroy per stack or per service, with `environments/<env>/common.tfvars` before the stack's own values (F12); `local.sh` starts Docker and applies the local environment.
+- Environments `dev`, `staging` and `prod`. The key of each state is `<region>/<stack>/terraform.tfstate`, `<region>/services/<service>/terraform.tfstate` and `<region>/services/<service>/base/terraform.tfstate` for a service's two stacks, and `global/terraform.tfstate` for the `global` stack of each account: another region is another set of states with the same code.
+- `backend/infra/scripts/deploy-aws.sh` runs plan, apply or destroy per stack or per service, with `environments/<env>/common.tfvars` before the stack's own values (F12).
 - Terraform `>= 1.11` and AWS provider `>= 6.0, < 7.0`. CI uses the version in `.terraform-version` and tflint the one in `.tflint-version`.
 
 **Runtime per service**
@@ -1427,7 +1428,7 @@ The `egress` variable of the `network` stack decides the egress of the private s
 
 **Data**
 
-- One RDS instance per region with one database per logical shard of each service (`<service>_shard_<n>`) and one catalog per service (`<service>_catalog`), the same as `backend/infra/local/postgres/init.sql`. A bootstrap Lambda inside the VPC creates roles, databases with their owner, the grants of the app and reader roles and the `vector` extension; it never deletes.
+- One RDS instance per region with one database per logical shard of each service (`<service>_shard_<n>`) and one catalog per service (`<service>_catalog`), the same as `backend/infra/emulator/postgres/init.sql`. A bootstrap Lambda inside the VPC creates roles, databases with their owner, the grants of the app and reader roles and the `vector` extension; it never deletes.
 - Apps never use the master user. Each service has three roles: `<svc>_owner` for migrations, `<svc>_app` for the runtime (no DDL, RLS always applies) and `<svc>_reader` for the replicas, with IAM authentication to RDS Proxy and the replicas. Partition upkeep goes through `SECURITY DEFINER` platform functions that run as the owner.
 - Each service receives the `DB_*` variables of `databaseConfigSchema` with `DB_AUTH=iam`: `DB_INSTANCES` has RDS Proxy as the primary and the replicas, read directly (outside Aurora, RDS Proxy only supports the writer instance), and `DB_CATALOG_NAME` its catalog. The pool asks `DatabaseTokenProvider` for a fresh IAM token on each connection.
 - The parameter group turns on `rds.logical_replication`, which enables zero-downtime shard moves.
@@ -1465,17 +1466,15 @@ The boundary denies a role changing its own trust or boundary, so those change f
 
 **Local development**
 
-`backend/docker-compose.yml` starts PostgreSQL with pgvector (the shards of the five services and the catalog, from `infra/local/postgres/init.sql`), Valkey with its modules (Bloom), LocalStack, Mailpit, OpenObserve and an OpenTelemetry Collector with tail sampling. Images are pinned by digest and ports are only published on `127.0.0.1`. At startup, LocalStack creates the queues, DLQs, topics and subscriptions from `topology.json` with the `local` prefix. The guide is in [Local development](local-development.md).
+There is one local environment, the emulator stack in `backend/infra/emulator`: LocalStack and Moto for the AWS services, PostgreSQL with pgvector (the catalog and two shards of each service, from `postgres/init.sql`), Valkey with its modules (Bloom) and OpenObserve, which receives the OTLP export straight from the services, as in AWS, where there is no Collector. Images are pinned by digest and ports are only published on `127.0.0.1`. The guide is in [Run it locally](#run-it-locally).
 
 Two execution modes exist:
 
 | Mode         | Adapters                                                                                        | What for                                                                       |
 | ------------ | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| `local`      | In memory, Postgres, Valkey and Mailpit                                                         | Fast everyday development, without AWS                                         |
-| `localstack` | AWS adapters against LocalStack, the local AWS simulator                                        | Testing the AWS integration before deploying                                   |
+| `local`      | In memory, Postgres and Valkey                                                                  | Fast everyday development, without AWS                                         |
+| `localstack` | AWS adapters against the emulator stack (LocalStack and Moto)                                   | Testing the AWS integration before deploying                                   |
 | emulator     | The built images against the `nt-emulator` stack, configured from the applied Terraform outputs | The simulated deploy, and demos that need replicas, a Valkey cluster or Lambda |
-
-The `local` Terraform environment applies `platform` (files, email and alarms, without compute) and `messaging` against LocalStack with the `node-template-local` prefix, to test the Terraform before AWS.
 
 **AWS emulator and simulated deploy**
 
@@ -1501,14 +1500,14 @@ How to run, deploy and look after the platform. The environment variables of eac
 
 ### Run it locally
 
-This guide prepares the repository to work from the root with Nx and starts the local infrastructure: PostgreSQL, Valkey, LocalStack, Mailpit, the OpenTelemetry Collector and OpenObserve.
+This guide prepares the repository to work from the root with Nx and starts the one local environment, the emulator stack: LocalStack, Moto, PostgreSQL, Valkey and OpenObserve.
 
 #### Prerequisites
 
 - Node 24, the version in [`.nvmrc`](../.nvmrc).
 - pnpm through Corepack. Enable Corepack once with `corepack enable`; the version comes from the `packageManager` field in [`package.json`](../package.json).
 - Flutter, the version in [`front/.flutter-version`](../front/.flutter-version).
-- Docker with Docker Compose v2.
+- Docker with Compose v2, or Podman with `podman compose`.
 - Terraform, the version in [`backend/infra/terraform/.terraform-version`](../backend/infra/terraform/.terraform-version), only for infrastructure changes.
 
 #### Prepare the repository
@@ -1577,44 +1576,41 @@ dart run ../../tools/check_deferred_chunks.dart
 
 #### Start the infrastructure
 
-The local stack lives in `backend/`:
+From the root:
 
-1. Enter the folder with `cd backend`.
-2. Copy the apps' environment variables with `cp .env.example .env`. The `.env` file is not committed to git.
-3. Start the services with `docker compose up -d`, or from the root with `backend/infra/scripts/local.sh up`, which waits until all of them are healthy.
-4. Check the status with `docker compose ps`. All services must show as `healthy`.
+1. Start the emulator stack with `pnpm nx run emulator:up`. It returns once every emulator answers.
+2. Copy the apps' environment variables with `cp backend/.env.example backend/.env`. The `.env` file is not committed to git.
+3. Export the endpoints, the generated database password and the OpenObserve login in the shell: `set -a; eval "$(node backend/infra/rehearsal/emulator-cli.ts env)"; set +a`. A variable of the environment wins over `backend/.env`.
+4. Check the status with `pnpm nx run emulator:status`.
 
-Ports are published only on `127.0.0.1`: nothing is exposed to the local network. Images are pinned by tag and digest, and Renovate updates them.
+Ports are published only on `127.0.0.1`: nothing is exposed to the local network. Images are pinned by tag and digest, and Renovate updates them. The details of the stack are in [The AWS emulator and the simulated deploy](#the-aws-emulator-and-the-simulated-deploy).
 
 #### Services and URLs
 
-| Service                 | Port          | Access                                                                                                                                                                                                                                                    |
-| ----------------------- | ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| PostgreSQL              | 5432          | Image with pgvector. Development credentials in `backend/docker-compose.yml`. Databases: per service, its catalog (`<service>_catalog`) and two shards (`<service>_shard_0`, `<service>_shard_1`) for identity, tasks, notifications, reports and billing |
-| Valkey                  | 6379          | `redis://localhost:6379`, with the Valkey modules (includes the Bloom `BF.*` commands). It has no web interface                                                                                                                                           |
-| LocalStack              | 4566          | http://localhost:4566. Status: http://localhost:4566/_localstack/health. Services: SQS, SNS, S3, Scheduler, SES and Secrets Manager                                                                                                                       |
-| Mailpit                 | 1025 and 8025 | SMTP on `localhost:1025`. Mail interface: http://localhost:8025                                                                                                                                                                                           |
-| OpenObserve             | 5080          | http://localhost:5080. Development user and password in `backend/docker-compose.yml`                                                                                                                                                                      |
-| OpenTelemetry Collector | 4317 and 4318 | OTLP gRPC and HTTP. Services send to `http://localhost:4318`. It keeps every trace with an error and `OTEL_SAMPLING_PERCENT` (10 % by default) of the rest, and forwards to OpenObserve                                                                   |
+| Service     | Port  | Access                                                                                                                                                                                                                                          |
+| ----------- | ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| PostgreSQL  | 15432 | Image with pgvector. User `platform`, password from `emulator:env`. Databases: per service, its catalog (`<service>_catalog`) and two shards (`<service>_shard_0`, `<service>_shard_1`) for identity, tasks, notifications, reports and billing |
+| Valkey      | 16379 | `redis://127.0.0.1:16379`, with the Valkey modules (includes the Bloom `BF.*` commands). It has no web interface                                                                                                                                |
+| LocalStack  | 4566  | http://127.0.0.1:4566. Status: http://127.0.0.1:4566/_localstack/health                                                                                                                                                                         |
+| Moto        | 5050  | http://127.0.0.1:5050. The AWS services LocalStack Community lacks; `backend/infra/emulator/endpoints.json` says which service answers where                                                                                                    |
+| OpenObserve | 15080 | http://127.0.0.1:15080. The services send OTLP to `/api/default` with the login `emulator:env` prints                                                                                                                                           |
 
-Two shards per service are intentional: they test shard routing locally. Each service's migrations add the `saga` schema of the saga log to each of its shard databases; identity also adds `identity_sagas` to its catalog. Each service has its own catalog with its shard directory and shard map; no service reads another's. `backend/infra/local/postgres/init.sql` creates them, the same layout the `data` stack creates in AWS.
-
-On startup, LocalStack runs `backend/infra/local/localstack/init-aws.sh`, which creates the `platform-files-local` bucket and the messaging topology from `backend/infra/terraform/topology.json` (topics, queues, DLQs and filtered subscriptions), with the `local` prefix from `MESSAGING_NAME_PREFIX`.
-
-LocalStack is pinned to a version that runs without a token. Dated versions (2026.x) may require `LOCALSTACK_AUTH_TOKEN`; before upgrading, validate that the current plan covers SQS, SNS, S3, S3 Control, KMS, Scheduler, SES, Secrets Manager, STS, IAM, CloudWatch and Logs.
+Two shards per service are intentional: they test shard routing locally. Each service's migrations add the `saga` schema of the saga log to each of its shard databases. Each service has its own catalog with its shard directory and shard map; no service reads another's. `backend/infra/emulator/postgres/init.sql` creates them, the same layout the `data` stack creates in AWS.
 
 #### Run identity
 
-With the infrastructure up and `backend/.env` copied from `backend/.env.example` (with your own keys and peppers instead of the `CHANGE_ME_...` values):
+With the emulator up, its variables exported and `backend/.env` copied from `backend/.env.example` (with your own keys and peppers instead of the `CHANGE_ME_...` values):
 
 ```sh
-pnpm nx run identity:migrate --args="--target=all"   # its catalog and then the shards its directory lists; also catalog or shards
-pnpm nx run identity:seed      # the region's fixed tenants: the platform one and the shared customer one
+pnpm nx run identity:migrate --args="--target=all"   # its catalog, registers the shards of MIGRATE_SHARD_INSTANCES, then migrates them
 pnpm nx run identity:serve     # API at http://localhost:3000
 pnpm nx run identity:worker    # outbox relay, consumers and jobs
+pnpm nx run identity:seed      # the region's fixed tenants: the platform one and the shared customer one
 ```
 
-`IDENTITY_MAILER=console` writes emails with codes and links to the log; with `memory` they stay only in the process, as in the tests. Both need `DEPLOY_ENVIRONMENT=local`: `dev`, `staging` and `prod` accept only the providers of. The identity integration tests start their own PostgreSQL and Valkey with Testcontainers and do not use this infrastructure.
+The seed places the fixed tenants in every service through their internal APIs, so it needs the other four services served too, each migrated the same way with its own `SERVICE_NAME`, `DB_CATALOG_NAME`, `VALKEY_KEY_PREFIX` and `MIGRATE_SHARD_INSTANCES`. Its telemetry reaches the OpenObserve of the emulator.
+
+`IDENTITY_MAILER=console` writes emails with codes and links to the log; with `memory` they stay only in the process, as in the tests. Both need `DEPLOY_ENVIRONMENT=local`: `dev`, `staging` and `prod` accept only the providers of a deployed environment. The identity integration tests start their own PostgreSQL and Valkey with Testcontainers and do not use this infrastructure.
 
 ##### Calls between local services
 
@@ -1624,43 +1620,13 @@ Locally, services call each other with `INTERNAL_API_AUTH=hmac` and the shared `
 
 `pnpm nx run deploy-smoke:local` builds the bundles and the image of each service, starts them on `backend/infra/local/smoke.compose.yml` (its own compose project, apart from the stack above, with the gateway on `127.0.0.1:18480`), and twice runs the seeds and the deploy smoke tests of `backend/e2e/deploy-smoke`, which sign up a new account and read its emails from the Mailpit of that stack (`127.0.0.1:18425`). It removes its containers, volumes and images when it ends. The details are in the artifacts section of `backend/infra/terraform/README.md`.
 
-#### Terraform against the local environment
+#### Reset the data
 
-The Terraform `local` environment points to LocalStack. From the root:
-
-```bash
-backend/infra/scripts/local.sh tf plan
-backend/infra/scripts/local.sh tf apply
-backend/infra/scripts/local.sh tf destroy
-```
-
-`local.sh down` stops the services and `local.sh reset` also deletes their volumes. The structure of stacks and environments is in.
-
-#### Reset the volumes
-
-The initialization scripts only run when the PostgreSQL volume is empty. To recreate everything from scratch, inside `backend/`:
-
-```bash
-docker compose down -v
-docker compose up -d
-```
-
-`down -v` deletes the data of all services.
-
-To reset only PostgreSQL:
-
-```bash
-docker compose stop postgres
-docker compose rm -f postgres
-docker volume rm node-template-local_postgres-data
-docker compose up -d postgres
-```
-
-The Compose project is called `node-template-local`, so its volumes start with that prefix. `docker volume ls` lists them.
+The initialization script only runs when the PostgreSQL volume is empty. `pnpm nx run emulator:reset` removes every volume of the stack and its state folder and starts it again empty; `emulator:down` stops it and keeps the data.
 
 ### The AWS emulator and the simulated deploy
 
-The `nt-emulator` stack runs LocalStack Community, Moto server, PostgreSQL, Valkey and, in its full profile, a streaming replica, a Valkey cluster, Lambda containers and OpenObserve, under one compose project, for tests, demos and the simulated deploy. It works the same with Docker and with Podman, and it never calls an AWS account. It proves the deploy logic and replaces nothing on the real path: [first-deploy.md](#first-deploy-of-an-account) lists what only a real account checks, and [deploy-and-rollback.md](#deploy-and-rollback) and [restore-drill.md](#restore-drill) mark each step as rehearsed here or checked only in a real account.
+The `nt-emulator` stack is the one local environment. It runs LocalStack Community, Moto server, PostgreSQL, Valkey, OpenObserve and, in its full profile, a streaming replica, a Valkey cluster and Lambda containers, under one compose project, for development, tests, demos and the simulated deploy. It works the same with Docker and with Podman, and it never calls an AWS account. It proves the deploy logic and replaces nothing on the real path: [first-deploy.md](#first-deploy-of-an-account) lists what only a real account checks, and [deploy-and-rollback.md](#deploy-and-rollback) and [restore-drill.md](#restore-drill) mark each step as rehearsed here or checked only in a real account.
 
 #### Before
 
@@ -1674,10 +1640,10 @@ The stack touches only its own project: the compose project, network, volumes an
 
 #### Profiles
 
-| Profile           | Runs                                                                                                                                                                                    | For                                                                     |
-| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| `light` (default) | LocalStack, Moto, one PostgreSQL with the databases of `backend/infra/local/postgres/init.sql`, a standalone Valkey                                                                     | Tests and demos                                                         |
-| `full`            | The light services, the primary with logical WAL and the RDS role stand-ins, a streaming replica, a three-node Valkey cluster, Lambda containers started by LocalStack, and OpenObserve | The simulated deploy, and anything that needs replicas, moves or Lambda |
+| Profile           | Runs                                                                                                                                                                   | For                                                                     |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| `light` (default) | LocalStack, Moto, one PostgreSQL with the databases of `backend/infra/emulator/postgres/init.sql`, a standalone Valkey and OpenObserve                                 | Development, tests and demos                                            |
+| `full`            | The light services, the primary with logical WAL and the RDS role stand-ins, a streaming replica, a three-node Valkey cluster, Lambda containers started by LocalStack | The simulated deploy, and anything that needs replicas, moves or Lambda |
 
 A command without `--profile` uses the profile last started.
 
@@ -1690,7 +1656,7 @@ A process reaches them with `DB_SSL=true` and `VALKEY_TLS=true`, and trusts the 
 #### Tests and demos
 
 1. Start it: `pnpm nx run emulator:up` (light) or `pnpm nx run emulator:up --profile=full`. It returns once every emulator of the profile answers.
-2. Point a process on the host at it: `pnpm nx run emulator:env` prints the AWS SDK variables (one `AWS_ENDPOINT_URL_<SERVICE>` per service and test credentials; no `AWS_ENDPOINT_URL`, because the AWS adapter would send every client to that one endpoint), `DB_*` for PostgreSQL (with the replica in the full profile), `VALKEY_URL`, and in the full profile `DB_SSL=true`, `NODE_EXTRA_CA_CERTS` at the emulator CA and the OTLP endpoint and headers of OpenObserve. For a shell: `set -a; eval "$(node backend/infra/rehearsal/emulator-cli.ts env)"; set +a`.
+2. Point a process on the host at it: `pnpm nx run emulator:env` prints the AWS SDK variables (one `AWS_ENDPOINT_URL_<SERVICE>` per service and test credentials; no `AWS_ENDPOINT_URL`, because the AWS adapter would send every client to that one endpoint), `DB_*` for PostgreSQL (with the replica in the full profile), `VALKEY_URL`, the OTLP endpoint and headers of OpenObserve, and in the full profile `DB_SSL=true` and `NODE_EXTRA_CA_CERTS` at the emulator CA. For a shell: `set -a; eval "$(node backend/infra/rehearsal/emulator-cli.ts env)"; set +a`.
 3. A container joins the `nt-emulator` network and uses `http://localstack:4566`, `http://moto:5000`, `postgres:5432`, `postgres-replica:5432`, `valkey:6379`, `valkey-cluster-1:6379` (a cluster client discovers the other nodes) and `http://openobserve:5080`.
 4. `pnpm nx run emulator:status` reports each emulator; `emulator:down` stops the stack and keeps its data; `emulator:reset` removes its volumes and state and starts it empty.
 
