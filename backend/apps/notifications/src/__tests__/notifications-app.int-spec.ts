@@ -8,6 +8,7 @@ import {
   NotificationsTenantDirectoryCalls,
   NotificationType,
   NotifyUserCall,
+  WithdrawNotificationCall,
   SendEmailCall,
   TemplateParameter,
 } from '@contracts/notifications';
@@ -551,6 +552,47 @@ new ContainerRuntime(process.env).describeIfAvailable(
           `SELECT version FROM notification_deliveries WHERE id = '${id}'`,
         ),
       ).resolves.toEqual([{ version: 2 }]);
+    });
+
+    it('withdraws a notification from the inbox and stops its email from being retried', async () => {
+      const erin = {
+        userId: '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9b09',
+        tenantId: NotificationsTestApp.TENANT_A,
+        email: 'erin@example.com',
+      };
+      await app.clientOf(erin);
+      await app.mailpit.rejectRecipients();
+      const notificationId = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f90';
+      try {
+        await app.internal().invoke(NotifyUserCall, {
+          notificationId,
+          user: { userId: erin.userId, homeTenantId: erin.tenantId },
+          tenantId: erin.tenantId,
+          type: NotificationType.InvoiceIssued,
+          parameters: [{ name: TemplateParameter.Reference, value: 'F-0900' }],
+        });
+      } finally {
+        await app.mailpit.acceptRecipients();
+      }
+
+      const withdrawn = await app.internal().invoke(WithdrawNotificationCall, {
+        notificationId,
+        user: { userId: erin.userId, homeTenantId: erin.tenantId },
+      });
+
+      expect(withdrawn).toEqual({
+        kind: CallOutcomeKind.Success,
+        value: { notificationId, withdrawn: true },
+      });
+      await expect(
+        rowsIn(0, `SELECT 1 FROM notifications WHERE id = '${notificationId}'`),
+      ).resolves.toEqual([]);
+      await expect(
+        rowsIn(
+          0,
+          `SELECT status FROM notification_deliveries WHERE notification_id = '${notificationId}' AND channel = 'email'`,
+        ),
+      ).resolves.toEqual([{ status: DeliveryStatus.Withdrawn }]);
     });
 
     it('stores a push the none sender skipped and reads it back as skipped', async () => {

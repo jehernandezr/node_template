@@ -28,6 +28,9 @@ export class CreateMfaFactors1795000500000 implements MigrationInterface {
     await queryRunner.query(
       `CREATE INDEX "mfa_recoveries_user_idx" ON "mfa_recoveries" ("user_id", "requested_at")`,
     );
+    await queryRunner.query(
+      `CREATE UNIQUE INDEX "mfa_recoveries_one_pending_key" ON "mfa_recoveries" ("user_id") WHERE "status" = 'pending'`,
+    );
   }
 
   async down(queryRunner: QueryRunner): Promise<void> {
