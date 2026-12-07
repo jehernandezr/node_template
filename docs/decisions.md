@@ -4,23 +4,21 @@ The owner's decisions for this repository, newest first, and the pending work in
 
 ## Pending work, in order
 
-1. Close sagas: merge #91 (saga directory in the platform, `TrackedSagas`, "How a saga works" in ARCHITECTURE).
-2. Drop the old `identity_sagas` table with a contract-phase migration, after #91.
-3. Docs and agents. Leave very little documentation:
+1. Docs and agents. Leave very little documentation:
    - the architecture document, for backend and frontend;
    - the skills, which say how the owner likes things done;
    - one agent that describes how to work: plan, implement, verify, review and push often.
 
    Delete every other old document (ADRs, plans, audits, design notes) and every other `.claude` agent and workflow, because they cost context and tokens. Before deleting, check what CI and the guards read: the generated `configuration.md`, `rule-checks.md`, the access matrix and the ADR links in skills.
 
-4. One folder for the emulator and the local stacks (`infra/local`, `infra/emulator`, `infra/rehearsal`, `backend/docker-compose.yml`), without duplicated configuration.
-5. `null` over `undefined` (rule below).
-6. Terraform:
+2. One folder for the emulator and the local stacks (`infra/local`, `infra/emulator`, `infra/rehearsal`, `backend/docker-compose.yml`), without duplicated configuration.
+3. `null` over `undefined` (rule below).
+4. Terraform:
    - each service declares its one-off tasks (its `entrypoints/`) and its secrets as data;
    - `service-base` stops naming identity;
    - a deploy step runs billing's seed;
    - `variables_common.tf` is no longer copied into 8 stacks.
-7. PaaS: a section in ARCHITECTURE.
+5. PaaS: a section in ARCHITECTURE.
 
 Optional, only if the owner asks: Lambda or gRPC transports; repeating an uncertain step before compensating it.
 
@@ -44,7 +42,7 @@ Optional, only if the owner asks: Lambda or gRPC transports; repeating an uncert
 - Every saga has `maxLifetimeMs`, one day by default; a start can only shorten it. Lifetime plus the longest suspension must fit in the time participants keep a call's result.
 - Erasing a user is a soft delete: one mark per user per service, not per row, plus a purge job after a grace period. Restoring removes the mark.
 - The tenant move is one saga: `sync`, `finalize` and `point` in every service are undoable (`abort`, `unpoint`), and `reopen` and `FinishTenantMove` are forward-only. It is not split into a prepare saga and a switch saga.
-- The saga directory, the start and the status live in `@platform/saga` (`TrackedSagas`) with the `saga_directory` catalog table. Identity keeps only the status route.
+- The saga directory, the start and the status live in `@platform/saga` (`TrackedSagas`) with the `saga_directory` catalog table. Identity keeps only the status route; its old `identity_sagas` table is dropped.
 
 ### Module layout (2026-12-06)
 
