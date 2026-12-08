@@ -37,6 +37,8 @@ services:
       - ${EMULATOR_TLS_DIR:?set by emulator-cli.ts}/ca.pem:/emulator/tls/ca.pem:ro
       - ${EMULATOR_TLS_DIR:?set by emulator-cli.ts}/ca.key:/emulator/tls/ca.key:ro
       - ${EMULATOR_ENGINE_SOCKET:?set by emulator-cli.ts}:/var/run/docker.sock
+    ports:
+      - '127.0.0.1:${EMULATOR_PROXY_PORT:-13128}:3128'
     mem_limit: ${EMULATOR_MOTO_MEMORY:-384m}
 
   openobserve:

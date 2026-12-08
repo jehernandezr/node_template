@@ -150,6 +150,10 @@ class LoadBalancers:
         """Tells whether a host name is the DNS name of a load balancer."""
         return self.directory.find(host) is not None
 
+    def owns(self, host):
+        """Tells whether a host name is a name AWS gives this data plane, which the DNS of the emulator answers."""
+        return self.serves(host)
+
     def ports(self):
         """Returns every port a listener listens on."""
         return self.directory.ports()

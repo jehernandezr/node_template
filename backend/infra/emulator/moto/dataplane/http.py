@@ -75,6 +75,50 @@ class HttpRequestHead:
         return ("\r\n".join(lines) + "\r\n\r\n").encode("latin-1")
 
 
+class HttpResponseHead:
+    """The status line and headers of an HTTP/1 response, which an edge may change before the client gets them."""
+
+    def __init__(self, version, status, reason, headers):
+        """Takes the status line and the headers, in order, as name and value pairs."""
+        self.version = version
+        self.status = status
+        self.reason = reason
+        self.headers = headers
+
+    @staticmethod
+    def parse(data):
+        """Parses the bytes of a response head, without its final blank line."""
+        lines = data.decode("latin-1").split("\r\n")
+        version, status, reason = (lines[0].split(" ", 2) + [""])[:3]
+        headers = []
+        for line in lines[1:]:
+            name, _, value = line.partition(":")
+            headers.append((name.strip(), value.strip()))
+        return HttpResponseHead(version, int(status), reason, headers)
+
+    def header(self, name):
+        """Returns the first value of a header, by its name in any case, or None."""
+        return next((value for key, value in self.headers if key.lower() == name.lower()), None)
+
+    def set(self, name, value, override=True):
+        """Sets a header, replacing the one the origin sent only when asked to."""
+        if self.header(name) is not None:
+            if not override:
+                return
+            self.remove(name)
+        self.headers.append((name, value))
+
+    def remove(self, name):
+        """Removes every value of a header."""
+        self.headers = [(key, value) for key, value in self.headers if key.lower() != name.lower()]
+
+    def encode(self):
+        """Returns the head as bytes, with its final blank line."""
+        lines = [f"{self.version} {self.status} {self.reason}".rstrip()]
+        lines += [f"{name}: {value}" for name, value in self.headers]
+        return ("\r\n".join(lines) + "\r\n\r\n").encode("latin-1")
+
+
 class HttpExchange:
     """Reads request bodies, answers responses and relays bytes between a client and an upstream."""
 
@@ -163,3 +207,40 @@ class HttpExchange:
                 if not data:
                     return
                 (second if item is first else first).sendall(data)
+
+    @staticmethod
+    def relay(client, upstream, request, on_head, idle=IDLE_SECONDS):
+        """Sends a request to an upstream and relays the exchange, letting `on_head` change the response head before
+        the client gets it, or keep it from the client by returning None. Returns the response head, or None when the
+        upstream closed before answering."""
+        upstream.sendall(request)
+        sockets = [client, upstream]
+        buffer = b""
+        while True:
+            ready = [item for item in sockets if isinstance(item, ssl.SSLSocket) and item.pending()]
+            if not ready:
+                ready, _, _ = select.select(sockets, [], [], idle)
+                if not ready:
+                    return None
+            for item in ready:
+                data = item.recv(HttpExchange.CHUNK)
+                if item is client:
+                    if not data:
+                        return None
+                    upstream.sendall(data)
+                    continue
+                if not data:
+                    return None
+                buffer += data
+                while b"\r\n\r\n" in buffer:
+                    head_bytes, buffer = buffer.split(b"\r\n\r\n", 1)
+                    head = HttpResponseHead.parse(head_bytes)
+                    if head.status == 100:
+                        client.sendall(head.encode())
+                        continue
+                    changed = on_head(head)
+                    if changed is None:
+                        return head
+                    client.sendall(changed.encode() + buffer)
+                    HttpExchange.splice(client, upstream, idle)
+                    return head

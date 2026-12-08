@@ -1,9 +1,11 @@
-"""Starts the data planes the Moto container serves in the full profile: the DNS of the emulator, the load balancers
-and the HTTP APIs.
+"""Starts the data planes the Moto container serves in the full profile: the DNS of the emulator, the load
+balancers, the HTTP APIs and the CloudFront distributions.
 
 The full profile mounts the key of the emulator CA in the Moto container, which then issues the certificates of the
-names it serves. The DNS answers each name a data plane serves with the address of the container, and the frontend
-listens on the ports of the data planes and hands each request to the one that serves its host.
+names it serves. The DNS answers each name a data plane serves with the address of the container and every other
+name through the Route 53 hosted zones of LocalStack, and the frontend listens on the ports of the data planes, hands
+each request to the one that serves its host, and is the HTTP proxy through which the host of the emulator reaches
+them.
 """
 
 import os
@@ -11,8 +13,10 @@ import socket
 import threading
 
 from dataplane.certificates import EmulatorCertificates
+from dataplane.distributions import Distributions, S3Origins
 from dataplane.dns import EmulatorDns
 from dataplane.frontend import Frontend
+from dataplane.hosted_zones import HostedZones
 from dataplane.http_apis import HttpApis, LambdaInvoker
 from dataplane.load_balancers import LoadBalancerDirectory, LoadBalancers
 
@@ -22,6 +26,7 @@ class DataPlanes:
 
     CA = "EMULATOR_CA_PATH"
     CA_KEY = "EMULATOR_CA_KEY_PATH"
+    PROXY_PORT = 3128
 
     @staticmethod
     def in_server():
@@ -45,16 +50,25 @@ class DataPlanes:
         if not DataPlanes.in_server() or not DataPlanes.serving(environ):
             return
         import boto3
+        from cloudfront import CloudFrontPolicies
         from moto.apigatewayv2.models import apigatewayv2_backends
+        from moto.cloudfront.models import cloudfront_backends
         from moto.elbv2.models import elbv2_backends
 
         certificates = EmulatorCertificates(
             environ.get(DataPlanes.CA, "/emulator/tls/ca.pem"), environ.get(DataPlanes.CA_KEY, "/emulator/tls/ca.key")
         )
         address = DataPlanes.address()
+        endpoint = environ.get("EMULATOR_AWS_ENDPOINT", "http://localstack:4566")
         load_balancers = LoadBalancers(LoadBalancerDirectory(elbv2_backends))
-        invoker = LambdaInvoker(environ.get("EMULATOR_AWS_ENDPOINT", "http://localstack:4566"), boto3.client)
-        frontend = Frontend([load_balancers, HttpApis(apigatewayv2_backends, load_balancers, invoker, address)], certificates)
-        dns = EmulatorDns(lambda name: address if frontend.resolve(name) else None, EmulatorDns.upstream_of())
+        apis = HttpApis(apigatewayv2_backends, load_balancers, LambdaInvoker(endpoint, boto3.client), address)
+        frontend = Frontend([load_balancers, apis], certificates, proxy_port=DataPlanes.PROXY_PORT)
+        frontend.planes.append(
+            Distributions(cloudfront_backends, S3Origins(endpoint, boto3.client), frontend.open, CloudFrontPolicies.store)
+        )
+        zones = HostedZones(endpoint, boto3.client, [environ.get("MOTO_ACCOUNT_ID", "000000000000")])
+        frontend.own_address = address
+        frontend.names = lambda name: zones.address(name, lambda found: address if frontend.resolve(found) else None)
+        dns = EmulatorDns(frontend.names, EmulatorDns.upstream_of())
         threading.Thread(target=frontend.loop, name="frontend", daemon=True).start()
         threading.Thread(target=dns.serve, name="dns", daemon=True).start()

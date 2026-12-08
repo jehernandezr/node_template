@@ -1028,7 +1028,7 @@ export class EmulatorStack {
   /**
    * The ports the emulators publish on the host, by emulator.
    * @returns `aws`, `localstack`, `moto`, `postgres`, `valkey`, `openobserve`, and in the full profile
-   *   `postgres-replica`.
+   *   `postgres-replica` and `proxy`, the HTTP proxy through which the host reaches the data planes.
    */
   ports(): Record<string, string> {
     return {
@@ -1043,6 +1043,7 @@ export class EmulatorStack {
       ...(this.isFull()
         ? {
             'postgres-replica': this.settings.EMULATOR_POSTGRES_REPLICA_PORT,
+            proxy: this.settings.EMULATOR_PROXY_PORT,
           }
         : {}),
     };
