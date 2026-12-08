@@ -18,6 +18,7 @@ services:
       LAMBDA_RUNTIME_ENVIRONMENT_TIMEOUT: '120'
       LAMBDA_REMOVE_CONTAINERS: '1'
       LAMBDA_IGNORE_ARCHITECTURE: '1'
+      EMULATOR_LAMBDA_AWS_ENDPOINT: http://aws:4566
       DOCKER_HOST: unix:///var/run/docker.sock
       LAMBDA_DOCKER_FLAGS: -v ${EMULATOR_TLS_DIR:?set by emulator-cli.ts}/ca.pem:/emulator/tls/ca.pem:ro -v ${EMULATOR_TLS_DIR:?set by emulator-cli.ts}/ca.pem:/var/task/rds-ca-bundle.pem:ro
     volumes:

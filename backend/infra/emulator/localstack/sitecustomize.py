@@ -10,6 +10,7 @@ import importlib.util
 if importlib.util.find_spec("localstack") is not None:
     from cbor_undeclared_members import CborUndeclaredMembers
     from cloudwatch_alarm_tags import CloudWatchAlarmTags
+    from lambda_aws_endpoint import LambdaAwsEndpoint
     from lambda_kms_keys import LambdaKmsKeys
     from lambda_runtime_images import LambdaRuntimeImages
     from lambda_vpc_config import LambdaVpcConfigs
@@ -19,6 +20,7 @@ if importlib.util.find_spec("localstack") is not None:
     for patch in (
         CborUndeclaredMembers,
         CloudWatchAlarmTags,
+        LambdaAwsEndpoint,
         LambdaKmsKeys,
         LambdaRuntimeImages,
         LambdaVpcConfigs,

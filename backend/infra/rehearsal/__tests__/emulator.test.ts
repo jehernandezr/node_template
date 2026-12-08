@@ -1955,6 +1955,35 @@ describe('the emulator patches', () => {
     ]);
   });
 
+  it('points the AWS SDK of each LocalStack function at the router of the emulator', () => {
+    const fakes = {
+      'localstack/services/lambda_/invocation/execution_environment.py': [
+        'class ExecutionEnvironment:',
+        '    def get_environment_variables(self):',
+        '        return {"AWS_REGION": "us-east-1", "AWS_ENDPOINT_URL": "http://172.18.0.2:4566"}',
+      ].join('\n'),
+    };
+    const script = (endpoint: string): string[] => [
+      'import os',
+      endpoint
+        ? `os.environ["EMULATOR_LAMBDA_AWS_ENDPOINT"] = "${endpoint}"`
+        : 'pass',
+      'from lambda_aws_endpoint import LambdaAwsEndpoint',
+      'LambdaAwsEndpoint.install()',
+      'from localstack.services.lambda_.invocation.execution_environment import ExecutionEnvironment',
+      'print(ExecutionEnvironment().get_environment_variables())',
+    ];
+
+    assert.equal(
+      python(fakes, script('http://aws:4566'), LOCALSTACK_PATCHES),
+      "{'AWS_REGION': 'us-east-1', 'AWS_ENDPOINT_URL': 'http://aws:4566'}",
+    );
+    assert.equal(
+      python(fakes, script(''), LOCALSTACK_PATCHES),
+      "{'AWS_REGION': 'us-east-1', 'AWS_ENDPOINT_URL': 'http://172.18.0.2:4566'}",
+    );
+  });
+
   it('starts a LocalStack function on the runtime image the engine holds, and pulls only a missing one', () => {
     const printed = python(
       {
