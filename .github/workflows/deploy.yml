@@ -333,7 +333,7 @@ jobs:
           SOURCE_ECR_PREFIX: ${{ vars.PROMOTION_SOURCE_ECR_PREFIX }}
           SOURCE_ARTIFACTS_BUCKET: ${{ vars.PROMOTION_SOURCE_ARTIFACTS_BUCKET }}
         run: |
-          registry="$(aws sts get-caller-identity --query Account --output text).dkr.ecr.$AWS_REGION.amazonaws.com"
+          registry="$(aws ecr get-authorization-token --region "$AWS_REGION" --query 'authorizationData[0].proxyEndpoint' --output text | sed -E 's#^https?://##')"
           for host in "$SOURCE_REGISTRY" "$registry"; do
             aws ecr get-login-password --region "$AWS_REGION" | crane auth login "$host" -u AWS --password-stdin
           done

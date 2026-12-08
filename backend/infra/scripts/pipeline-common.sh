@@ -32,6 +32,13 @@ on_emulator() {
     [[ "${AWS_ENDPOINT_URL:-}" =~ ^http://(127\.0\.0\.1|localhost):[0-9]+/?$ ]]
 }
 
+# The registry of the ECR of the account, as ECR answers it: the host of the proxy endpoint of its authorization
+# token, <account>.dkr.ecr.<region>.amazonaws.com in AWS.
+ecr_registry() {
+  aws ecr get-authorization-token --region "$AWS_REGION" --query 'authorizationData[0].proxyEndpoint' --output text |
+    sed -E 's#^https?://##'
+}
+
 is_dry() {
   [[ "${DRY_RUN:-0}" == "1" ]]
 }

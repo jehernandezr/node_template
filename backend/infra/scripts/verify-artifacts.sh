@@ -21,8 +21,7 @@ ARTIFACTS_DIR="${ARTIFACTS_DIR:-$REPO_ROOT/.artifacts}"
 CLI="$SCRIPTS_DIR/artifact-manifest-cli.ts"
 
 commit="$(node -e 'process.stdout.write(JSON.parse(require("node:fs").readFileSync(process.argv[1], "utf8")).commit)' "$MANIFEST")"
-account="$(aws sts get-caller-identity --query Account --output text)"
-registry="$account.dkr.ecr.$AWS_REGION.amazonaws.com"
+registry="$(ecr_registry)"
 services="$(node "$CLI" services "$MANIFEST")"
 mkdir -p "$ARTIFACTS_DIR"
 

@@ -7,6 +7,7 @@ of the folder fixes one service so Moto answers as AWS does; nothing here change
 from applicationautoscaling import ApplicationAutoScalingTags
 from budgets import BudgetSubscribers, BudgetTags
 from cloudfront import CloudFrontDistributionReadBack, CloudFrontPolicies
+from ecr import EcrOnEmulatorRegistry
 from ec2_security_group_rules import SecurityGroupRuleDescriptions
 from elasticache import ElastiCacheServerless
 from ecs_services import EcsServiceDeployments, EcsServiceSettings
@@ -33,6 +34,7 @@ for patch in (
     RdsReadBack,
     EfsBackupPolicies,
     SecurityGroupRuleDescriptions,
+    EcrOnEmulatorRegistry,
     CloudFrontPolicies,
     CloudFrontDistributionReadBack,
     EcsServiceSettings,
