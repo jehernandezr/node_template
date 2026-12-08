@@ -5,6 +5,7 @@ of the folder fixes one service so Moto answers as AWS does; nothing here change
 """
 
 from applicationautoscaling import ApplicationAutoScalingTags
+from budgets import BudgetSubscribers, BudgetTags
 from cloudfront import CloudFrontDistributionReadBack, CloudFrontPolicies
 from ec2_security_group_rules import SecurityGroupRuleDescriptions
 from elasticache import ElastiCacheServerless
@@ -26,6 +27,8 @@ from vpc_lattice import VpcLatticeOperations
 for patch in (
     UniqueDbiResourceIds,
     ApplicationAutoScalingTags,
+    BudgetSubscribers,
+    BudgetTags,
     RdsOnEmulatorPostgres,
     RdsReadBack,
     EfsBackupPolicies,

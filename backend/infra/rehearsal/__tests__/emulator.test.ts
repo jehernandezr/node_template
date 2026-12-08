@@ -2484,6 +2484,66 @@ describe('the emulator patches', () => {
     ]);
   });
 
+  it('answers the subscribers of a budget notification and the tags of a budget', () => {
+    const printed = python(
+      {
+        'moto/budgets/exceptions.py':
+          'class NotFoundException(Exception):\n    pass',
+        'moto/budgets/responses.py': [
+          'import json',
+          'class Notification:',
+          '    def __init__(self, details, subscribers):',
+          '        self.details = details',
+          '        self.subscribers = subscribers',
+          'class Budget:',
+          '    def __init__(self):',
+          '        self.notifications = [Notification({"NotificationType": "ACTUAL", "ComparisonOperator": "GREATER_THAN", "Threshold": 80.0, "ThresholdType": "PERCENTAGE"}, [{"SubscriptionType": "EMAIL", "Address": "ops@example.com"}])]',
+          'class Backend:',
+          '    def __init__(self):',
+          '        self.budgets = {"000000000000": {"dev-monthly": Budget()}}',
+          'BACKEND = Backend()',
+          'class BudgetsResponse:',
+          '    def __init__(self, params):',
+          '        self.backend = BACKEND',
+          '        self.params = params',
+          '    def _get_param(self, name):',
+          '        return self.params.get(name)',
+          '    def create_budget(self):',
+          '        return json.dumps({})',
+        ].join('\n'),
+      },
+      [
+        'import json',
+        'from budgets import BudgetSubscribers, BudgetTags',
+        'BudgetSubscribers.install()',
+        'BudgetTags.install()',
+        'from moto.budgets.exceptions import NotFoundException',
+        'from moto.budgets.responses import BudgetsResponse',
+        'call = lambda op, params: getattr(BudgetsResponse(params), op)()',
+        'where = {"AccountId": "000000000000", "BudgetName": "dev-monthly", "Notification": {"NotificationType": "ACTUAL", "ComparisonOperator": "GREATER_THAN", "Threshold": 80, "ThresholdType": "PERCENTAGE"}}',
+        'call("create_subscriber", {**where, "Subscriber": {"SubscriptionType": "SNS", "Address": "arn:topic"}})',
+        'call("update_subscriber", {**where, "OldSubscriber": {"SubscriptionType": "EMAIL", "Address": "ops@example.com"}, "NewSubscriber": {"SubscriptionType": "EMAIL", "Address": "dev@example.com"}})',
+        'call("delete_subscriber", {**where, "Subscriber": {"SubscriptionType": "SNS", "Address": "arn:topic"}})',
+        'print(call("describe_subscribers_for_notification", where))',
+        'try:',
+        '    call("describe_subscribers_for_notification", {**where, "Notification": {**where["Notification"], "Threshold": 90}})',
+        'except NotFoundException:',
+        '    print("no notification")',
+        'call("create_budget", {"AccountId": "000000000000", "Budget": {"BudgetName": "dev-monthly"}, "ResourceTags": [{"Key": "Stack", "Value": "platform"}]})',
+        'arn = "arn:aws:budgets::000000000000:budget/dev-monthly"',
+        'call("tag_resource", {"ResourceARN": arn, "ResourceTags": [{"Key": "Name", "Value": "dev"}, {"Key": "Stack", "Value": "global"}]})',
+        'call("untag_resource", {"ResourceARN": arn, "ResourceTagKeys": ["Name"]})',
+        'print(call("list_tags_for_resource", {"ResourceARN": arn}))',
+      ],
+    ).split('\n');
+
+    assert.deepEqual(printed, [
+      '{"Subscribers": [{"SubscriptionType": "EMAIL", "Address": "dev@example.com"}]}',
+      'no notification',
+      '{"ResourceTags": [{"Key": "Stack", "Value": "global"}]}',
+    ]);
+  });
+
   it('reads back, deletes and registers targets in VPC Lattice as the API does', () => {
     const printed = python(
       {
