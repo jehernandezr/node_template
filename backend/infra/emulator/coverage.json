@@ -34,19 +34,16 @@
       "reason": "Moto records the HTTP API; the emulator gateway routes the requests."
     },
     "aws_appautoscaling_policy": {
-      "coverage": "skipped",
-      "reason": "Moto does not implement ListTagsForResource for Application Auto Scaling, which the provider reads after every create.",
-      "override": "modules/service-fargate/emulator_override.tf"
+      "coverage": "api",
+      "reason": "Moto records the policy of the scalable target; the emulator does not scale the containers."
     },
     "aws_appautoscaling_target": {
-      "coverage": "skipped",
-      "reason": "Moto does not implement ListTagsForResource for Application Auto Scaling, which the provider reads after every create.",
-      "override": "modules/service-fargate/emulator_override.tf"
+      "coverage": "api",
+      "reason": "Moto records the scalable target with its tags (moto/applicationautoscaling.py); the emulator does not scale the containers."
     },
     "aws_budgets_budget": {
-      "coverage": "skipped",
-      "reason": "Moto answers DescribeSubscribersForNotification, which the provider reads after every create of a budget with notifications, with an error 500. dev declares no budget; staging and prod apply it without the emulator.",
-      "override": "modules/budget/emulator_override.tf"
+      "coverage": "api",
+      "reason": "Moto records the budget with the subscribers of its notifications and its tags (moto/budgets.py); no cost reaches it."
     },
     "aws_cloudfront_distribution": {
       "coverage": "api",
@@ -118,7 +115,7 @@
     },
     "aws_ecs_service": {
       "coverage": "api",
-      "reason": "Moto records it without its capacity provider strategy (drift.json); the simulated deploy runs the containers on the engine instead."
+      "reason": "Moto records the service with its settings and brings it to its desired count (moto/ecs_services.py); the emulator runs the containers of the tasks."
     },
     "aws_ecs_task_definition": {
       "coverage": "api",
@@ -394,9 +391,8 @@
       "reason": "Moto records it and deletes it (moto/vpc_lattice.py); internal calls go straight over the emulator network with HMAC."
     },
     "aws_vpclattice_listener_rule": {
-      "coverage": "skipped",
-      "reason": "Moto does not implement GetRule for VPC Lattice.",
-      "override": "stacks/service/emulator_override.tf"
+      "coverage": "api",
+      "reason": "Moto records the rule (moto/vpc_lattice.py); internal calls go straight over the emulator network."
     },
     "aws_vpclattice_service": {
       "coverage": "api",
@@ -419,9 +415,8 @@
       "reason": "Moto records it and deletes it (moto/vpc_lattice.py); internal calls go straight over the emulator network with HMAC."
     },
     "aws_vpclattice_target_group_attachment": {
-      "coverage": "skipped",
-      "reason": "Moto does not implement RegisterTargets for VPC Lattice.",
-      "override": "stacks/service/emulator_override.tf"
+      "coverage": "api",
+      "reason": "Moto records the target (moto/vpc_lattice.py); internal calls go straight over the emulator network."
     },
     "aws_wafv2_web_acl": {
       "coverage": "api",

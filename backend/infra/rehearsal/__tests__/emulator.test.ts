@@ -510,7 +510,7 @@ describe('EmulatorEndpoints', () => {
 });
 
 describe('EmulatorTerraform', () => {
-  it('ignores what the emulator does not read back, after the ignore_changes a resource declares', () => {
+  it('generates no drift override: the emulator reads every attribute back and deletes every resource', () => {
     const work = folder();
     const target = join(work, EmulatorTerraform.SOURCE);
     const terraform = new EmulatorTerraform({
@@ -521,58 +521,19 @@ describe('EmulatorTerraform', () => {
 
     terraform.prepare(work);
 
-    const fargate = readFileSync(
-      join(
-        target,
-        'modules',
-        'service-fargate',
-        EmulatorTerraform.DRIFT_OVERRIDE,
-      ),
-      'utf8',
-    );
-    assert.match(
-      fargate,
-      /resource "aws_ecs_service" "this" \{\n {2}wait_for_steady_state = false\n {2}lifecycle \{\n {4}ignore_changes = \[desired_count, vpc_lattice_configurations\]/,
-    );
-    assert.doesNotMatch(fargate, /aws_vpc_security_group_ingress_rule/);
-    assert.ok(
-      !existsSync(
-        join(target, 'modules', 'valkey', EmulatorTerraform.DRIFT_OVERRIDE),
-      ),
-    );
-    for (const [type, entry] of Object.entries(terraform.drift)) {
-      assert.ok(
-        (entry.ignore ?? []).length + Object.keys(entry.values ?? {}).length >
-          0 || entry.destroy === false,
-        type,
-      );
-      assert.ok(entry.reason !== '', type);
-    }
+    const overrides: string[] = [];
+    const walk = (path: string) => {
+      for (const entry of readdirSync(path, { withFileTypes: true })) {
+        const child = join(path, entry.name);
+        if (entry.isDirectory()) walk(child);
+        else if (entry.name === EmulatorTerraform.DRIFT_OVERRIDE)
+          overrides.push(child);
+      }
+    };
+    walk(target);
+    assert.deepEqual(overrides, []);
+    assert.deepEqual(terraform.drift, {});
     assert.deepEqual(terraform.undeletableTypes(), []);
-    assert.doesNotMatch(
-      readFileSync(
-        join(
-          target,
-          'modules',
-          'service-fargate',
-          EmulatorTerraform.DRIFT_OVERRIDE,
-        ),
-        'utf8',
-      ),
-      /aws_vpclattice/,
-    );
-    assert.equal(
-      existsSync(
-        join(
-          ROOT,
-          EmulatorTerraform.SOURCE,
-          'modules',
-          'service-fargate',
-          EmulatorTerraform.DRIFT_OVERRIDE,
-        ),
-      ),
-      false,
-    );
   });
 
   it('copies the tree with a provider override in each stack and the emulator overrides, leaving the source alone', () => {

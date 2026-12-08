@@ -1,12 +1,4 @@
 {
   "$comment": "What an emulator does not read back as it was written, by resource type. EmulatorTerraform writes, for every resource of the type in the work tree, an override with the values the type takes on the emulator and the attributes it adds to the ignore_changes the resource already declares, so the apply succeeds and the second plan of the simulated deploy can change nothing. AWS reads every one of them back; the emulator is the only reason each one is here. A type with destroy false cannot be deleted on the emulator: the simulated deploy removes it from the state before it destroys the stack.",
-  "resources": {
-    "aws_ecs_service": {
-      "values": {
-        "wait_for_steady_state": "false"
-      },
-      "ignore": ["vpc_lattice_configurations"],
-      "reason": "Moto does not read back the VPC Lattice configurations of a service and does not implement ListServiceDeployments, which the wait for a steady state polls; the simulated deploy waits for the containers instead."
-    }
-  }
+  "resources": {}
 }
