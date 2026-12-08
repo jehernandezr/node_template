@@ -11,6 +11,7 @@ if importlib.util.find_spec("localstack") is not None:
     from cbor_undeclared_members import CborUndeclaredMembers
     from cloudwatch_alarm_tags import CloudWatchAlarmTags
     from lambda_kms_keys import LambdaKmsKeys
+    from lambda_runtime_images import LambdaRuntimeImages
     from lambda_vpc_config import LambdaVpcConfigs
     from secretsmanager_managed_names import SecretsManagerManagedNames
     from sqs_redrive_allow_policy import SqsRedriveAllowPolicyClears
@@ -19,6 +20,7 @@ if importlib.util.find_spec("localstack") is not None:
         CborUndeclaredMembers,
         CloudWatchAlarmTags,
         LambdaKmsKeys,
+        LambdaRuntimeImages,
         LambdaVpcConfigs,
         SecretsManagerManagedNames,
         SqsRedriveAllowPolicyClears,

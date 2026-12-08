@@ -1955,6 +1955,44 @@ describe('the emulator patches', () => {
     ]);
   });
 
+  it('starts a LocalStack function on the runtime image the engine holds, and pulls only a missing one', () => {
+    const printed = python(
+      {
+        'localstack/services/lambda_/invocation/docker_runtime_executor.py': [
+          'PULLED_IMAGES = set()',
+          'PULLS = []',
+          'class Client:',
+          '    held = {"public.ecr.aws/lambda/python:3.13"}',
+          '    def inspect_image(self, image, pull=True):',
+          '        if pull or image not in self.held:',
+          '            raise LookupError(image)',
+          '        return {}',
+          'CONTAINER_CLIENT = Client()',
+          'def _ensure_runtime_image_present(image, platform):',
+          '    PULLS.append(image)',
+          '    PULLED_IMAGES.add((image, platform))',
+          'def prepare_version(image):',
+          '    _ensure_runtime_image_present(image, "linux/arm64")',
+        ].join('\n'),
+      },
+      [
+        'from lambda_runtime_images import LambdaRuntimeImages',
+        'LambdaRuntimeImages.install()',
+        'from localstack.services.lambda_.invocation import docker_runtime_executor as executor',
+        'executor.prepare_version("public.ecr.aws/lambda/python:3.13")',
+        'executor.prepare_version("public.ecr.aws/lambda/nodejs:24")',
+        'executor.prepare_version("public.ecr.aws/lambda/nodejs:24")',
+        'print(executor.PULLS, sorted(image for image, _ in executor.PULLED_IMAGES))',
+      ],
+      LOCALSTACK_PATCHES,
+    );
+
+    assert.equal(
+      printed,
+      "['public.ecr.aws/lambda/nodejs:24'] ['public.ecr.aws/lambda/nodejs:24', 'public.ecr.aws/lambda/python:3.13']",
+    );
+  });
+
   it('removes the redrive allow policy SetQueueAttributes clears on a LocalStack queue', () => {
     const printed = python(
       {
