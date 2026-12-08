@@ -8,7 +8,7 @@ from applicationautoscaling import ApplicationAutoScalingTags
 from cloudfront import CloudFrontDistributionReadBack, CloudFrontPolicies
 from ec2_security_group_rules import SecurityGroupRuleDescriptions
 from elasticache import ElastiCacheServerless
-from ecs_services import EcsServiceSettings
+from ecs_services import EcsServiceDeployments, EcsServiceSettings
 from efs_backup_policies import EfsBackupPolicies
 from rds import RdsOnEmulatorPostgres, RdsReadBack
 from rds_resource_ids import UniqueDbiResourceIds
@@ -33,6 +33,7 @@ for patch in (
     CloudFrontPolicies,
     CloudFrontDistributionReadBack,
     EcsServiceSettings,
+    EcsServiceDeployments,
     ElastiCacheServerless,
     SesReceiptRuleDeletes,
     SesV2ConfigurationSets,

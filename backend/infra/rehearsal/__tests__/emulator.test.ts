@@ -2337,6 +2337,104 @@ describe('the emulator patches', () => {
     ]);
   });
 
+  it('keeps the tags of an Application Auto Scaling target and lists, adds and removes them', () => {
+    const printed = python(
+      {
+        'moto/applicationautoscaling/responses.py': [
+          'import json',
+          'class Backend:',
+          '    pass',
+          'BACKEND = Backend()',
+          'class ApplicationAutoScalingResponse:',
+          '    def __init__(self, params):',
+          '        self.applicationautoscaling_backend = BACKEND',
+          '        self.params = params',
+          '    def _get_param(self, name):',
+          '        return self.params.get(name)',
+          '    def register_scalable_target(self):',
+          '        return json.dumps({"ScalableTargetARN": "arn:target"})',
+        ].join('\n'),
+      },
+      [
+        'from applicationautoscaling import ApplicationAutoScalingTags',
+        'ApplicationAutoScalingTags.install()',
+        'from moto.applicationautoscaling.responses import ApplicationAutoScalingResponse',
+        'call = lambda op, params: getattr(ApplicationAutoScalingResponse(params), op)()',
+        'print(call("register_scalable_target", {"Tags": {"Stack": "service"}}))',
+        'call("tag_resource", {"ResourceARN": "arn:target", "Tags": {"Name": "tasks"}})',
+        'call("untag_resource", {"ResourceARN": "arn:target", "TagKeys": ["Stack"]})',
+        'print(call("list_tags_for_resource", {"ResourceARN": "arn:target"}), call("list_tags_for_resource", {"ResourceARN": "arn:other"}))',
+      ],
+    ).split('\n');
+
+    assert.deepEqual(printed, [
+      '{"ScalableTargetARN": "arn:target"}',
+      '{"Tags": {"Name": "tasks"}} {"Tags": {}}',
+    ]);
+  });
+
+  it('brings an ECS service to its desired count and answers its deployments as SUCCESSFUL', () => {
+    const printed = python(
+      {
+        'moto/core/responses.py': [
+          'class ActionResult:',
+          '    def __init__(self, result):',
+          '        self.result = result',
+        ].join('\n'),
+        'moto/ecs/responses.py': [
+          'class Service:',
+          '    def __init__(self, name, desired):',
+          '        self.name = name',
+          '        self.arn = "arn:aws:ecs:us-east-1:000000000000:service/dev/" + name',
+          '        self.cluster_arn = "arn:aws:ecs:us-east-1:000000000000:cluster/dev"',
+          '        self.cluster_name = "dev"',
+          '        self.desired_count = desired',
+          '        self.running_count = 0',
+          '        self.pending_count = desired',
+          '        self.deployments = [{"id": "ecs-svc/42", "createdAt": "t0", "updatedAt": "t1", "rolloutState": "IN_PROGRESS", "runningCount": 0}]',
+          'class Backend:',
+          '    def __init__(self):',
+          '        self.services = {}',
+          'BACKEND = Backend()',
+          'class EC2ContainerServiceResponse:',
+          '    def __init__(self, params):',
+          '        self.ecs_backend = BACKEND',
+          '        self.params = params',
+          '    def _get_param(self, name):',
+          '        return self.params.get(name)',
+          '    def create_service(self):',
+          '        BACKEND.services["dev:" + self.params["serviceName"]] = Service(self.params["serviceName"], self.params["desiredCount"])',
+          '        return "created"',
+          '    def update_service(self):',
+          '        return "updated"',
+          '    def describe_services(self):',
+          '        return "described"',
+        ].join('\n'),
+      },
+      [
+        'from ecs_services import EcsServiceDeployments',
+        'EcsServiceDeployments.install()',
+        'from moto.ecs.responses import BACKEND, EC2ContainerServiceResponse',
+        'call = lambda op, params: getattr(EC2ContainerServiceResponse(params), op)()',
+        'call("create_service", {"serviceName": "api", "desiredCount": 2})',
+        'service = BACKEND.services["dev:api"]',
+        'print(service.running_count, service.pending_count, service.deployments[0]["rolloutState"], service.deployments[0]["runningCount"])',
+        'listed = call("list_service_deployments", {"cluster": "dev", "service": "api"}).result["serviceDeployments"]',
+        'print(listed[0]["status"], listed[0]["serviceDeploymentArn"])',
+        'described = call("describe_service_deployments", {"serviceDeploymentArns": [listed[0]["serviceDeploymentArn"]]}).result',
+        'print(described["serviceDeployments"][0]["targetServiceRevision"]["runningTaskCount"], described["failures"])',
+        'print(call("list_service_deployments", {"cluster": "dev", "service": "other"}).result)',
+      ],
+    ).split('\n');
+
+    assert.deepEqual(printed, [
+      '2 0 COMPLETED 2',
+      'SUCCESSFUL arn:aws:ecs:us-east-1:000000000000:service-deployment/dev/api/42',
+      '2 []',
+      "{'serviceDeployments': []}",
+    ]);
+  });
+
   it('reads back, deletes and registers targets in VPC Lattice as the API does', () => {
     const printed = python(
       {

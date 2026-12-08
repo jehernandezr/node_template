@@ -21,6 +21,7 @@ class EcsServiceSettings:
         "placementConstraints": "placement_constraints",
         "placementStrategy": "placement_strategy",
         "availabilityZoneRebalancing": "availability_zone_rebalancing",
+        "vpcLatticeConfigurations": "vpc_lattice_configurations",
     }
 
     @staticmethod
@@ -43,3 +44,113 @@ class EcsServiceSettings:
                 return result
 
             setattr(EC2ContainerServiceResponse, name, keep_settings)
+
+
+class EcsServiceDeployments:
+    """Brings each Moto ECS service to its desired count and answers its deployments, as the ECS control plane does.
+
+    Moto 5.2 records a service with no running task unless MOTO_ECS_SERVICE_RUNNING says how many, so its deployment
+    stays IN_PROGRESS, and it has no ListServiceDeployments or DescribeServiceDeployments; the Terraform AWS provider
+    then waits forever for the steady state of a service with `wait_for_steady_state`. A service reports its desired
+    count running and its deployment COMPLETED, and its deployments are listed and described as SUCCESSFUL. The
+    containers of the tasks themselves are run by the emulator, not by Moto.
+    """
+
+    SUCCESSFUL = "SUCCESSFUL"
+
+    @staticmethod
+    def settle(service):
+        """Brings a service and its primary deployment to the desired count."""
+        service.running_count = service.desired_count
+        service.pending_count = 0
+        for deployment in service.deployments:
+            deployment.update(
+                {
+                    "runningCount": service.desired_count,
+                    "pendingCount": 0,
+                    "desiredCount": service.desired_count,
+                    "rolloutState": "COMPLETED",
+                    "rolloutStateReason": f"ECS deployment {deployment['id']} completed.",
+                }
+            )
+
+    @staticmethod
+    def deployment(service):
+        """Returns the one service deployment of a service, SUCCESSFUL, as ECS describes it."""
+        primary = service.deployments[0] if service.deployments else {"id": "ecs-svc/0", "createdAt": None}
+        deployment_id = primary["id"].split("/")[-1]
+        return {
+            "serviceDeploymentArn": f"{service.arn.replace(':service/', ':service-deployment/')}/{deployment_id}",
+            "serviceArn": service.arn,
+            "clusterArn": service.cluster_arn,
+            "createdAt": primary.get("createdAt"),
+            "startedAt": primary.get("createdAt"),
+            "finishedAt": primary.get("updatedAt"),
+            "status": EcsServiceDeployments.SUCCESSFUL,
+            "targetServiceRevision": {
+                "arn": f"{service.arn.replace(':service/', ':service-revision/')}/{deployment_id}",
+                "requestedTaskCount": service.desired_count,
+                "runningTaskCount": service.desired_count,
+                "pendingTaskCount": 0,
+            },
+        }
+
+    @staticmethod
+    def install():
+        """Wraps the service operations of the Moto ECS response and adds the deployment ones."""
+        from moto.core.responses import ActionResult
+        from moto.ecs.responses import EC2ContainerServiceResponse
+
+        ops = EcsServiceDeployments
+
+        def services(response):
+            return [
+                service
+                for services_by_name in response.ecs_backend.services.values()
+                for service in ([services_by_name] if hasattr(services_by_name, "arn") else services_by_name.values())
+            ]
+
+        for name in ("create_service", "update_service", "describe_services"):
+            original = getattr(EC2ContainerServiceResponse, name)
+
+            def settled(response, original=original):
+                result = original(response)
+                for service in services(response):
+                    ops.settle(service)
+                return result
+
+            setattr(EC2ContainerServiceResponse, name, settled)
+
+        def matching(response):
+            wanted = response._get_param("service")
+            cluster = response._get_param("cluster") or "default"
+            return [
+                service
+                for service in services(response)
+                if wanted in (service.arn, service.name) and cluster in (service.cluster_arn, service.cluster_name)
+            ]
+
+        def list_service_deployments(response):
+            found = [ops.deployment(service) for service in matching(response)]
+            return ActionResult(
+                {
+                    "serviceDeployments": [
+                        {key: item[key] for key in ("serviceDeploymentArn", "serviceArn", "clusterArn", "createdAt", "startedAt", "finishedAt", "status")}
+                        | {"targetServiceRevisionArn": item["targetServiceRevision"]["arn"]}
+                        for item in found
+                    ]
+                }
+            )
+
+        def describe_service_deployments(response):
+            wanted = set(response._get_param("serviceDeploymentArns") or [])
+            found = [ops.deployment(service) for service in services(response)]
+            return ActionResult(
+                {
+                    "serviceDeployments": [item for item in found if item["serviceDeploymentArn"] in wanted],
+                    "failures": [],
+                }
+            )
+
+        EC2ContainerServiceResponse.list_service_deployments = list_service_deployments
+        EC2ContainerServiceResponse.describe_service_deployments = describe_service_deployments
