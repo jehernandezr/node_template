@@ -1844,6 +1844,55 @@ describe('the emulator patches', () => {
     assert.equal(printed, '[True, True, False, False]');
   });
 
+  it('keeps the KMS key of a LocalStack function and answers it with its configuration', () => {
+    const printed = python(
+      {
+        'localstack/services/lambda_/api_utils.py': [
+          'def map_config_out(version, return_qualified_arn=False):',
+          '    return {"FunctionName": version.id.function_name}',
+        ].join('\n'),
+        'localstack/services/lambda_/provider.py': [
+          'class LambdaProvider:',
+          '    def create_function(self, context, request):',
+          '        return "created"',
+          '    def update_function_configuration(self, context, request):',
+          '        return "updated"',
+          '    def delete_function(self, context, function_name, qualifier=None, **kwargs):',
+          '        return "deleted"',
+        ].join('\n'),
+      },
+      [
+        'from lambda_kms_keys import LambdaKmsKeys',
+        'LambdaKmsKeys.install()',
+        'from localstack.services.lambda_ import api_utils',
+        'from localstack.services.lambda_.provider import LambdaProvider',
+        'class Context:',
+        '    account_id = "000000000000"',
+        '    region = "us-east-1"',
+        'class Id:',
+        '    account = "000000000000"',
+        '    region = "us-east-1"',
+        '    function_name = "dev-tasks-api"',
+        'class Version:',
+        '    id = Id()',
+        'provider = LambdaProvider()',
+        'print(provider.create_function(Context(), {"FunctionName": "dev-tasks-api", "KMSKeyArn": "arn:key"}), api_utils.map_config_out(Version()))',
+        'provider.update_function_configuration(Context(), {"FunctionName": "arn:aws:lambda:us-east-1:000000000000:function:dev-tasks-api", "KMSKeyArn": ""})',
+        'print(api_utils.map_config_out(Version()))',
+        'provider.create_function(Context(), {"FunctionName": "dev-tasks-api", "KMSKeyArn": "arn:key2"})',
+        'provider.delete_function(Context(), "dev-tasks-api")',
+        'print(api_utils.map_config_out(Version()))',
+      ],
+      LOCALSTACK_PATCHES,
+    ).split('\n');
+
+    assert.deepEqual(printed, [
+      "created {'FunctionName': 'dev-tasks-api', 'KMSKeyArn': 'arn:key'}",
+      "{'FunctionName': 'dev-tasks-api'}",
+      "{'FunctionName': 'dev-tasks-api'}",
+    ]);
+  });
+
   it('removes the redrive allow policy SetQueueAttributes clears on a LocalStack queue', () => {
     const printed = python(
       {
