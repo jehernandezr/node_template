@@ -61,6 +61,13 @@ export class EmulatorCli {
   }
 
   static COMMANDS = ['up', 'down', 'status', 'reset', 'env'];
+
+  /**
+   * The hosts a client on this host reaches directly instead of through the proxy of the full profile: the AWS
+   * endpoint and the published ports of the emulator.
+   */
+  static NO_PROXY =
+    'localhost,127.0.0.1,localhost.localstack.cloud,.localhost.localstack.cloud';
   static PROFILE = '--profile';
 
   /**
@@ -117,7 +124,8 @@ export class EmulatorCli {
   }
 
   /**
-   * The variables a test, a demo or a tool on this host needs to reach the emulator stack.
+   * The variables a test, a demo or a tool on this host needs to reach the emulator stack; in the full profile also
+   * the HTTP proxy through which it reaches the data planes at the names AWS and Route 53 give them.
    * @param stack The emulator stack.
    * @returns Variables by name.
    */
@@ -132,10 +140,15 @@ export class EmulatorCli {
         ]
       : [];
     const login = stack.openObserveLogin();
+    const proxy = `http://${EmulatorEndpoints.HOST}:${ports.proxy}`;
     const tls: Record<string, string> = stack.isFull()
       ? {
           DB_SSL: 'true',
           NODE_EXTRA_CA_CERTS: stack.certificates.file(EmulatorCertificates.CA),
+          HTTPS_PROXY: proxy,
+          HTTP_PROXY: proxy,
+          NO_PROXY: EmulatorCli.NO_PROXY,
+          NODE_USE_ENV_PROXY: '1',
         }
       : {};
     return {

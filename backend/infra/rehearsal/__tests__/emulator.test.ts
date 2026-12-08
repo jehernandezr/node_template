@@ -1955,6 +1955,73 @@ describe('the emulator patches', () => {
     ]);
   });
 
+  it('points the AWS SDK of each LocalStack function at the router of the emulator', () => {
+    const fakes = {
+      'localstack/services/lambda_/invocation/execution_environment.py': [
+        'class ExecutionEnvironment:',
+        '    def get_environment_variables(self):',
+        '        return {"AWS_REGION": "us-east-1", "AWS_ENDPOINT_URL": "http://172.18.0.2:4566"}',
+      ].join('\n'),
+    };
+    const script = (endpoint: string): string[] => [
+      'import os',
+      endpoint
+        ? `os.environ["EMULATOR_LAMBDA_AWS_ENDPOINT"] = "${endpoint}"`
+        : 'pass',
+      'from lambda_aws_endpoint import LambdaAwsEndpoint',
+      'LambdaAwsEndpoint.install()',
+      'from localstack.services.lambda_.invocation.execution_environment import ExecutionEnvironment',
+      'print(ExecutionEnvironment().get_environment_variables())',
+    ];
+
+    assert.equal(
+      python(fakes, script('http://aws:4566'), LOCALSTACK_PATCHES),
+      "{'AWS_REGION': 'us-east-1', 'AWS_ENDPOINT_URL': 'http://aws:4566'}",
+    );
+    assert.equal(
+      python(fakes, script(''), LOCALSTACK_PATCHES),
+      "{'AWS_REGION': 'us-east-1', 'AWS_ENDPOINT_URL': 'http://172.18.0.2:4566'}",
+    );
+  });
+
+  it('starts a LocalStack function on the runtime image the engine holds, and pulls only a missing one', () => {
+    const printed = python(
+      {
+        'localstack/services/lambda_/invocation/docker_runtime_executor.py': [
+          'PULLED_IMAGES = set()',
+          'PULLS = []',
+          'class Client:',
+          '    held = {"public.ecr.aws/lambda/python:3.13"}',
+          '    def inspect_image(self, image, pull=True):',
+          '        if pull or image not in self.held:',
+          '            raise LookupError(image)',
+          '        return {}',
+          'CONTAINER_CLIENT = Client()',
+          'def _ensure_runtime_image_present(image, platform):',
+          '    PULLS.append(image)',
+          '    PULLED_IMAGES.add((image, platform))',
+          'def prepare_version(image):',
+          '    _ensure_runtime_image_present(image, "linux/arm64")',
+        ].join('\n'),
+      },
+      [
+        'from lambda_runtime_images import LambdaRuntimeImages',
+        'LambdaRuntimeImages.install()',
+        'from localstack.services.lambda_.invocation import docker_runtime_executor as executor',
+        'executor.prepare_version("public.ecr.aws/lambda/python:3.13")',
+        'executor.prepare_version("public.ecr.aws/lambda/nodejs:24")',
+        'executor.prepare_version("public.ecr.aws/lambda/nodejs:24")',
+        'print(executor.PULLS, sorted(image for image, _ in executor.PULLED_IMAGES))',
+      ],
+      LOCALSTACK_PATCHES,
+    );
+
+    assert.equal(
+      printed,
+      "['public.ecr.aws/lambda/nodejs:24'] ['public.ecr.aws/lambda/nodejs:24', 'public.ecr.aws/lambda/python:3.13']",
+    );
+  });
+
   it('removes the redrive allow policy SetQueueAttributes clears on a LocalStack queue', () => {
     const printed = python(
       {
@@ -3319,6 +3386,179 @@ describe('the emulator patches', () => {
       'ANY /api {}',
       '$default {}',
       'None',
+    ]);
+  });
+  it('resolves a name through the Route 53 hosted zones: aliases, CNAMEs, wildcards and the longest zone', () => {
+    const printed = python({}, [
+      'from dataplane.hosted_zones import HostedZones',
+      'calls = []',
+      'ZONES = [{"Id": "/hostedzone/Z1", "Name": "example.com."}, {"Id": "/hostedzone/Z2", "Name": "internal.example.com."}]',
+      'RECORDS = {',
+      '    "Z1": [',
+      '        {"Name": "api.example.com.", "Type": "A", "AliasTarget": {"DNSName": "d111.cloudfront.net."}},',
+      '        {"Name": "www.example.com.", "Type": "CNAME", "ResourceRecords": [{"Value": "api.example.com"}]},',
+      '        {"Name": "\\\\052.apps.example.com.", "Type": "A", "ResourceRecords": [{"Value": "10.1.2.3"}]},',
+      '        {"Name": "static.example.com.", "Type": "A", "ResourceRecords": [{"Value": "192.0.2.10"}]},',
+      '        {"Name": "example.com.", "Type": "NS", "ResourceRecords": [{"Value": "ns"}]},',
+      '    ],',
+      '    "Z2": [{"Name": "api.internal.example.com.", "Type": "A", "AliasTarget": {"DNSName": "dualstack.internal-alb-1.us-east-1.elb.amazonaws.com."}}],',
+      '}',
+      'class Paginator:',
+      '    def __init__(self, operation):',
+      '        self.operation = operation',
+      '    def paginate(self, **arguments):',
+      '        calls.append(self.operation)',
+      '        if self.operation == "list_hosted_zones":',
+      '            return [{"HostedZones": ZONES}]',
+      '        return [{"ResourceRecordSets": RECORDS[arguments["HostedZoneId"]]}]',
+      'class Client:',
+      '    def __init__(self, service, **settings):',
+      '        assert service == "route53" and settings["aws_access_key_id"] == "000000000000"',
+      '    def get_paginator(self, operation):',
+      '        return Paginator(operation)',
+      'zones = HostedZones("http://localstack:4566", Client, ["000000000000"])',
+      'served = lambda name: "10.89.3.24" if name in ("d111.cloudfront.net", "internal-alb-1.us-east-1.elb.amazonaws.com") else None',
+      'for name in ["API.example.com.", "www.example.com", "x.apps.example.com", "static.example.com", "api.internal.example.com", "other.example.com", "a.b.apps.example.com", "elsewhere.org", "d111.cloudfront.net"]:',
+      '    print(name, zones.address(name, served))',
+      'print(calls.count("list_hosted_zones"), calls.count("list_resource_record_sets"))',
+    ]).split('\n');
+
+    assert.deepEqual(printed, [
+      'API.example.com. 10.89.3.24',
+      'www.example.com 10.89.3.24',
+      'x.apps.example.com 10.1.2.3',
+      'static.example.com 192.0.2.10',
+      'api.internal.example.com 10.89.3.24',
+      'other.example.com None',
+      'a.b.apps.example.com 10.1.2.3',
+      'elsewhere.org None',
+      'd111.cloudfront.net 10.89.3.24',
+      '1 2',
+    ]);
+  });
+
+  it('serves a CloudFront distribution: behaviors, viewer protocol, S3 and custom origins, policies, error pages and the host proxy', () => {
+    const printed = python({}, [
+      'import http.client, http.server, json, socket, ssl, threading',
+      'from dataplane.distributions import Distributions',
+      'from dataplane.frontend import Frontend',
+      'class Origin(http.server.BaseHTTPRequestHandler):',
+      '    def handle_one(self):',
+      '        body = json.dumps({"path": self.path, "method": self.command, "headers": {key.lower(): value for key, value in self.headers.items()}}).encode()',
+      '        status = 404 if self.path.startswith("/api/gone") else 200',
+      '        self.send_response(status)',
+      '        self.send_header("Content-Length", str(len(body)))',
+      '        self.send_header("X-Frame-Options", "SAMEORIGIN")',
+      '        self.end_headers()',
+      '        self.wfile.write(body)',
+      '    do_GET = do_POST = handle_one',
+      '    def log_message(self, *arguments):',
+      '        pass',
+      'origin_server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Origin)',
+      'threading.Thread(target=origin_server.serve_forever, daemon=True).start()',
+      'def free():',
+      '    probe = socket.socket()',
+      '    probe.bind(("127.0.0.1", 0))',
+      '    port = probe.getsockname()[1]',
+      '    probe.close()',
+      '    return port',
+      'edge_port, proxy_port = free(), free()',
+      'class Item:',
+      '    def __init__(self, **fields):',
+      '        self.__dict__.update(fields)',
+      'def behavior(target, policy, methods, path="", request_policy=None):',
+      '    return Item(target_origin_id=target, viewer_protocol_policy=policy, allowed_methods=Item(items=methods), path_pattern=path, response_headers_policy_id="security", origin_request_policy_id=request_policy)',
+      'web = Item(id="web", domain_name="web.s3.us-east-1.amazonaws.com", origin_path="", origin_access_control_id="oac", custom_origin_config=None, custom_headers={"Items": []})',
+      'api = Item(id="api", domain_name="127.0.0.1", origin_path="", origin_access_control_id="", custom_headers={"Items": [{"HeaderName": "X-Origin-Verify", "HeaderValue": "s3cret"}]},',
+      '    custom_origin_config=Item(origin_protocol_policy="http-only", http_port=origin_server.server_address[1], https_port=443))',
+      'config = Item(Aliases={"Items": ["app.test"]}, Origins={"Items": [web, api]}, DefaultRootObject="index.html", Enabled=True,',
+      '    DefaultCacheBehavior=behavior("web", "redirect-to-https", ["GET", "HEAD"]),',
+      '    CacheBehaviors={"Items": [behavior("api", "https-only", ["GET", "HEAD", "OPTIONS", "PUT", "POST", "PATCH", "DELETE"], "/api/*", "b689b0a8-53d0-40ab-baf2-68738e2966ac")]},',
+      '    CustomErrorResponses={"Items": [{"ErrorCode": 403, "ResponsePagePath": "/index.html", "ResponseCode": 200}]})',
+      'class Backend:',
+      '    distributions = {"D1": Item(domain_name="d111.cloudfront.net", arn="arn:aws:cloudfront::000000000000:distribution/D1", distribution_config=config)}',
+      'POLICIES = {',
+      '    "response_headers": {"security": {"config": {',
+      '        "SecurityHeadersConfig": {"StrictTransportSecurity": {"AccessControlMaxAgeSec": 63072000, "IncludeSubdomains": True, "Preload": True, "Override": True}, "FrameOptions": {"FrameOption": "DENY", "Override": True}, "ContentTypeOptions": {"Override": True}},',
+      '        "CustomHeadersConfig": {"Items": [{"Header": "Permissions-Policy", "Value": "camera=()", "Override": True}]}}}},',
+      '    "origin_request": {"b689b0a8-53d0-40ab-baf2-68738e2966ac": {"config": {"HeadersConfig": {"HeaderBehavior": "allExcept", "Headers": {"Items": ["host"]}}, "CookiesConfig": {"CookieBehavior": "all"}, "QueryStringsConfig": {"QueryStringBehavior": "all"}}}},',
+      '}',
+      'class S3:',
+      '    OBJECTS = {"index.html": b"<html>home</html>", "app.js": b"js"}',
+      '    def read(self, origin, key, account, method):',
+      '        if key in self.OBJECTS:',
+      '            return 200, [("Content-Type", "text/html")], self.OBJECTS[key]',
+      '        return 403, [("Content-Type", "application/xml")], b""',
+      'class Certificates:',
+      '    def issue(self, name):',
+      '        return ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)',
+      '    context = issue',
+      'frontend = Frontend([], Certificates(), "127.0.0.1", proxy_port)',
+      'distributions = Distributions({"000000000000": {"aws": Backend()}}, S3(), frontend.open, lambda backend, kind: POLICIES[kind])',
+      'distributions.PORTS = {edge_port}',
+      'frontend.planes.append(distributions)',
+      'frontend.own_address = "127.0.0.1"',
+      'frontend.names = lambda name: "127.0.0.1" if name == "app.test" else None',
+      'frontend.reconcile()',
+      'print(frontend.resolve("D111.cloudfront.net"), frontend.resolve("app.test"), frontend.emulated("app.test"), frontend.emulated("example.org"))',
+      'def call(method, path, host="app.test", body=None):',
+      '    connection = http.client.HTTPConnection("127.0.0.1", edge_port, timeout=10)',
+      '    connection.request(method, path, body=body, headers={"Host": host, "X-Forwarded-For": "203.0.113.9", "Cookie": "a=1"})',
+      '    response = connection.getresponse()',
+      '    answer = response.status, dict((key.lower(), value) for key, value in response.getheaders()), response.read().decode()',
+      '    connection.close()',
+      '    return answer',
+      'secure = {"value": True}',
+      'original_answer = distributions.answer',
+      'distributions.answer = lambda connection, request, rest, source, port, _: original_answer(connection, request, rest, source, port, secure["value"])',
+      'secure["value"] = False',
+      'status, headers, _ = call("GET", "/?q=1")',
+      'print(status, headers["location"], headers["x-cache"], "cloudfront.net (CloudFront)" in headers["via"])',
+      'print(call("GET", "/api/users")[0])',
+      'secure["value"] = True',
+      'status, headers, body = call("GET", "/")',
+      'print(status, body, headers["strict-transport-security"], headers["x-frame-options"], headers["x-content-type-options"], headers["permissions-policy"])',
+      'print(call("GET", "/settings/profile")[::2], call("POST", "/")[0])',
+      'status, headers, body = call("POST", "/api/users?x=1", body="hi")',
+      'seen = json.loads(body)',
+      'print(status, seen["path"], seen["method"], seen["headers"]["host"], seen["headers"]["x-origin-verify"], seen["headers"]["x-forwarded-for"], seen["headers"]["cookie"], "x-amz-cf-id" in seen["headers"])',
+      'print(headers["x-frame-options"], headers["strict-transport-security"])',
+      'status, headers, body = call("GET", "/api/gone")',
+      'print(status, json.loads(body)["path"], headers["x-frame-options"])',
+      'proxy = socket.create_connection(("127.0.0.1", proxy_port))',
+      'proxy.sendall(b"CONNECT app.test:" + str(edge_port).encode() + b" HTTP/1.1\\r\\nHost: app.test\\r\\n\\r\\n")',
+      'print(proxy.recv(100).decode().strip())',
+      'proxy.sendall(b"GET /app.js HTTP/1.1\\r\\nHost: app.test\\r\\n\\r\\n")',
+      'answer = b""',
+      'while True:',
+      '    chunk = proxy.recv(4096)',
+      '    if not chunk:',
+      '        break',
+      '    answer += chunk',
+      'print(answer.split(b"\\r\\n")[0].decode(), answer.endswith(b"js"))',
+      'proxy = socket.create_connection(("127.0.0.1", proxy_port))',
+      'proxy.sendall(b"GET http://127.0.0.1:" + str(origin_server.server_address[1]).encode() + b"/direct HTTP/1.1\\r\\nHost: 127.0.0.1\\r\\n\\r\\n")',
+      'answer = b""',
+      'while True:',
+      '    chunk = proxy.recv(4096)',
+      '    if not chunk:',
+      '        break',
+      '    answer += chunk',
+      'print(json.loads(answer.split(b"\\r\\n\\r\\n", 1)[1])["path"])',
+    ]).split('\n');
+
+    assert.deepEqual(printed, [
+      'True False True False',
+      '301 https://app.test/?q=1 Miss from cloudfront True',
+      '403',
+      '200 <html>home</html> max-age=63072000; includeSubDomains; preload DENY nosniff camera=()',
+      "(200, '<html>home</html>') 403",
+      '200 /api/users?x=1 POST 127.0.0.1 s3cret 203.0.113.9, 127.0.0.1 a=1 True',
+      'DENY max-age=63072000; includeSubDomains; preload',
+      '404 /api/gone DENY',
+      'HTTP/1.1 200 Connection Established',
+      'HTTP/1.1 200 OK True',
+      '/direct',
     ]);
   });
 });

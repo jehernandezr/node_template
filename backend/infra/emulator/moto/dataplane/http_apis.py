@@ -239,6 +239,10 @@ class HttpApis:
         """Tells whether a host name is the endpoint of an HTTP API."""
         return self.find(host) is not None
 
+    def owns(self, host):
+        """Tells whether a host name is a name AWS gives this data plane, which the DNS of the emulator answers."""
+        return self.serves(host)
+
     def ports(self):
         """Returns the port of the endpoints when there is an HTTP API."""
         return {self.port} if any(True for _ in self.every_api()) else set()
