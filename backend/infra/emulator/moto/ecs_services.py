@@ -51,26 +51,29 @@ class EcsServiceDeployments:
 
     Moto 5.2 records a service with no running task unless MOTO_ECS_SERVICE_RUNNING says how many, so its deployment
     stays IN_PROGRESS, and it has no ListServiceDeployments or DescribeServiceDeployments; the Terraform AWS provider
-    then waits forever for the steady state of a service with `wait_for_steady_state`. A service reports its desired
-    count running and its deployment COMPLETED, and its deployments are listed and described as SUCCESSFUL. The
-    containers of the tasks themselves are run by the emulator, not by Moto.
+    then waits forever for the steady state of a service with `wait_for_steady_state`. A service reports as running the
+    containers the ECS agent of the emulator runs for it (ecs_agent.py), or its desired count where no agent runs, and
+    its deployment COMPLETED once they reach it; its deployments are listed and described as SUCCESSFUL.
     """
 
     SUCCESSFUL = "SUCCESSFUL"
+    RUNNING = "_emulator_running"
 
     @staticmethod
     def settle(service):
         """Brings a service and its primary deployment to the desired count."""
-        service.running_count = service.desired_count
-        service.pending_count = 0
+        running = min(getattr(service, EcsServiceDeployments.RUNNING, service.desired_count), service.desired_count)
+        completed = running >= service.desired_count
+        service.running_count = running
+        service.pending_count = service.desired_count - running
         for deployment in service.deployments:
             deployment.update(
                 {
-                    "runningCount": service.desired_count,
-                    "pendingCount": 0,
+                    "runningCount": running,
+                    "pendingCount": service.desired_count - running,
                     "desiredCount": service.desired_count,
-                    "rolloutState": "COMPLETED",
-                    "rolloutStateReason": f"ECS deployment {deployment['id']} completed.",
+                    "rolloutState": "COMPLETED" if completed else "IN_PROGRESS",
+                    "rolloutStateReason": f"ECS deployment {deployment['id']} {'completed' if completed else 'in progress'}.",
                 }
             )
 

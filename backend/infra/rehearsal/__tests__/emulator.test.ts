@@ -1173,6 +1173,77 @@ describe('EmulatorRouter', () => {
   });
 });
 
+const FAKE_ECS = {
+  'fake_ecs.py': [
+    'class Definition:',
+    '    def __init__(self, arn, containers, memory="512"):',
+    '        self.arn = arn',
+    '        self.container_definitions = containers',
+    '        self.memory = memory',
+    'class Service:',
+    '    def __init__(self, name, definition, desired):',
+    '        self.name = name',
+    '        self.arn = "arn:aws:ecs:us-east-1:000000000000:service/dev/" + name',
+    '        self.cluster_name = "dev"',
+    '        self.status = "ACTIVE"',
+    '        self.task_definition = definition',
+    '        self.desired_count = desired',
+    'class Container:',
+    '    def __init__(self):',
+    '        self.exitCode = 0',
+    '        self.last_status = "PENDING"',
+    'class Task:',
+    '    def __init__(self, id, definition, started_by=""):',
+    '        self.id = id',
+    '        self.task_arn = "arn:aws:ecs:us-east-1:000000000000:task/dev/" + id',
+    '        self.task_definition_arn = definition',
+    '        self.started_by = started_by',
+    '        self.desired_status = "RUNNING"',
+    '        self.last_status = "RUNNING"',
+    '        self.stopped_reason = ""',
+    '        self.containers = [Container()]',
+    'class Backend:',
+    '    account_id = "000000000000"',
+    '    region_name = "us-east-1"',
+    '    def __init__(self, definitions):',
+    '        self.definitions = {item.arn: item for item in definitions}',
+    '        self.services = {}',
+    '        self.tasks = {"dev": {}}',
+    '    def describe_task_definition(self, arn):',
+    '        return self.definitions[arn]',
+    'class Engine:',
+    '    def __init__(self, unpullable=()):',
+    '        self.containers_by_id = {}',
+    '        self.pulled = []',
+    '        self.unpullable = unpullable',
+    '    def containers(self, label):',
+    '        key, _, value = label.partition("=")',
+    '        return [dict(item) for item in self.containers_by_id.values() if key in item["Labels"] and (not value or item["Labels"][key] == value)]',
+    '    def pull(self, image):',
+    '        if image in self.unpullable:',
+    '            raise RuntimeError("the engine did not pull " + image)',
+    '        self.pulled.append(image)',
+    '    def run(self, name, spec):',
+    '        id = "c" + str(len(self.pulled))',
+    '        self.containers_by_id[id] = {"Id": id, "Names": ["/" + name], "State": "running", "Labels": spec["Labels"], "Spec": spec, "ExitCode": None}',
+    '        return id',
+    '    def inspect(self, id):',
+    '        item = self.containers_by_id.get(id)',
+    '        return item and {"State": {"Status": item["State"], "ExitCode": item["ExitCode"]}}',
+    '    def remove(self, id):',
+    '        self.containers_by_id.pop(id, None)',
+    '    def exit(self, name, code):',
+    '        for item in self.containers_by_id.values():',
+    '            if "/" + name in item["Names"]:',
+    '                item["State"], item["ExitCode"] = "exited", code',
+    '    def names(self):',
+    '        return sorted(item["Names"][0][1:] for item in self.containers_by_id.values())',
+    'class Secrets:',
+    '    def value(self, value_from):',
+    '        return "secret of " + value_from.split(":")[-1]',
+  ].join('\n'),
+};
+
 describe('the emulator patches', () => {
   const PATCHES = join(ROOT, 'backend/infra/emulator/moto');
   const LOCALSTACK_PATCHES = join(ROOT, 'backend/infra/emulator/localstack');
@@ -2700,5 +2771,223 @@ describe('the emulator patches', () => {
       '0',
       '0',
     ]);
+  });
+  it('runs the containers an ECS service asks for from its task definition, and replaces or removes them as it changes', () => {
+    const printed = python(FAKE_ECS, [
+      'from ecs_agent import EcsAgent',
+      'from fake_ecs import Backend, Definition, Engine, Secrets, Service',
+      'api = {"name": "api", "image": "localhost:15000/dev/api@sha256:1", "essential": True, "command": ["node", "main.js"], "environment": [{"name": "NODE_EXTRA_CA_CERTS", "value": "/var/task/ca.pem"}], "secrets": [{"name": "TOKEN", "valueFrom": "arn:aws:secretsmanager:us-east-1:000000000000:secret:token"}]}',
+      'backend = Backend([Definition("td:1", [{"name": "sidecar", "image": "side", "essential": False}, api]), Definition("td:2", [dict(api, image="localhost:15000/dev/api@sha256:2")])])',
+      'engine = Engine()',
+      'settings = {"aws_endpoint": "http://aws:4566", "network": "nt-emulator", "ca": "/host/ca.pem", "limit_memory": True}',
+      'agent = EcsAgent({"000000000000": {"us-east-1": backend}}, engine, Secrets(), settings)',
+      'backend.services["dev:api"] = Service("api", "td:1", 2)',
+      'agent.reconcile()',
+      'print(engine.names(), backend.services["dev:api"]._emulator_running)',
+      'spec = engine.containers_by_id["c1"]["Spec"]',
+      'print(spec["Image"], spec["Cmd"], spec["HostConfig"])',
+      'print(sorted(spec["Env"]))',
+      'agent.reconcile()',
+      'print(engine.pulled)',
+      'backend.services["dev:api"].task_definition = "td:2"',
+      'backend.services["dev:api"].desired_count = 1',
+      'agent.reconcile()',
+      'print(engine.names(), [item["Spec"]["Image"] for item in engine.containers_by_id.values()], backend.services["dev:api"]._emulator_running)',
+      'backend.services["dev:api"].status = "INACTIVE"',
+      'agent.reconcile()',
+      'print(engine.names())',
+    ]).split('\n');
+
+    assert.deepEqual(printed, [
+      "['nt-emulator-ecs-dev-api-0', 'nt-emulator-ecs-dev-api-1'] 2",
+      "localhost:15000/dev/api@sha256:1 ['node', 'main.js'] {'NetworkMode': 'nt-emulator', 'Binds': ['/host/ca.pem:/var/task/ca.pem:ro'], 'Memory': 536870912}",
+      "['AWS_ACCESS_KEY_ID=000000000000', 'AWS_DEFAULT_REGION=us-east-1', 'AWS_ENDPOINT_URL=http://aws:4566', 'AWS_REGION=us-east-1', 'AWS_SECRET_ACCESS_KEY=test', 'NODE_EXTRA_CA_CERTS=/var/task/ca.pem', 'TOKEN=secret of token']",
+      "['localhost:15000/dev/api@sha256:1', 'localhost:15000/dev/api@sha256:1']",
+      "['nt-emulator-ecs-dev-api-0'] ['localhost:15000/dev/api@sha256:2'] 1",
+      '[]',
+    ]);
+  });
+
+  it('runs a task of RunTask once and stops it with the exit code of its container, or the reason it could not start', () => {
+    const printed = python(FAKE_ECS, [
+      'from ecs_agent import EcsAgent',
+      'from fake_ecs import Backend, Definition, Engine, Secrets, Service, Task',
+      'backend = Backend([Definition("job:1", [{"name": "job", "image": "localhost:15000/dev/job@sha256:1"}]), Definition("job:2", [{"name": "job", "image": "missing"}])])',
+      'engine = Engine(unpullable=("missing",))',
+      'agent = EcsAgent({"000000000000": {"us-east-1": backend}}, engine, Secrets(), {"aws_endpoint": "http://aws:4566", "network": "nt-emulator"})',
+      'backend.tasks["dev"]["t1"] = Task("t1", "job:1")',
+      'backend.tasks["dev"]["t2"] = Task("t2", "job:2")',
+      'backend.tasks["dev"]["s1"] = Task("s1", "job:1", started_by="ecs-svc/1")',
+      'agent.reconcile()',
+      'print(engine.names(), "Memory" in engine.containers_by_id["c1"]["Spec"]["HostConfig"])',
+      't2 = backend.tasks["dev"]["t2"]',
+      'print(t2.last_status, t2.stopped_reason, t2.containers[0].exitCode)',
+      'agent.reconcile()',
+      'print(backend.tasks["dev"]["t1"].last_status)',
+      'engine.exit("nt-emulator-ecs-task-t1", 3)',
+      'agent.reconcile()',
+      't1 = backend.tasks["dev"]["t1"]',
+      'print(t1.last_status, t1.desired_status, t1.stopped_reason, t1.containers[0].exitCode, t1.containers[0].last_status)',
+      'agent.reconcile()',
+      'print(engine.names(), len(engine.pulled))',
+    ]).split('\n');
+
+    assert.deepEqual(printed, [
+      'ecs agent: task arn:aws:ecs:us-east-1:000000000000:task/dev/t2: the engine did not pull missing',
+      "['nt-emulator-ecs-task-t1'] False",
+      'STOPPED CannotStartContainerError: the engine did not pull missing None',
+      'RUNNING',
+      'STOPPED STOPPED Essential container in task exited 3 STOPPED',
+      '[] 1',
+    ]);
+  });
+
+  it('pulls a task image over plain HTTP, through libpod on Podman, and fails on an error the engine streams', () => {
+    const printed = python({}, [
+      'from ecs_agent import Engine',
+      'class Recorded(Engine):',
+      '    def __init__(self, podman, answer):',
+      '        super().__init__("/socket")',
+      '        self.podman_answer, self.answer, self.calls = podman, answer, []',
+      '    def call(self, method, path, body=None, version=Engine.VERSION):',
+      '        self.calls.append(version + path)',
+      '        return (self.podman_answer, None) if path == "/libpod/_ping" else (200, self.answer)',
+      'for podman in (200, 404):',
+      '    engine = Recorded(podman, \'{"status": "Pulling"}\\n{"id": "sha256:1"}\')',
+      '    engine.pull("localhost:15000/dev/api@sha256:1")',
+      '    engine.pull("localhost:15000/dev/api@sha256:1")',
+      '    print(engine.calls)',
+      'try:',
+      '    Recorded(404, \'{"status": "Pulling"}\\n{"errorDetail": {}, "error": "manifest unknown"}\').pull("image")',
+      'except RuntimeError as error:',
+      '    print("refused", "manifest unknown" in str(error))',
+      'try:',
+      '    Recorded(200, {"error": "denied"}).pull("image")',
+      'except RuntimeError as error:',
+      '    print("refused", "denied" in str(error))',
+    ]).split('\n');
+
+    assert.deepEqual(printed, [
+      "['/v4.0.0/libpod/_ping', '/v4.0.0/libpod/images/pull?reference=localhost%3A15000%2Fdev%2Fapi%40sha256%3A1&tlsVerify=false&policy=missing', '/v4.0.0/libpod/images/pull?reference=localhost%3A15000%2Fdev%2Fapi%40sha256%3A1&tlsVerify=false&policy=missing']",
+      "['/v4.0.0/libpod/_ping', '/v1.41/images/create?fromImage=localhost%3A15000%2Fdev%2Fapi%40sha256%3A1', '/v1.41/images/create?fromImage=localhost%3A15000%2Fdev%2Fapi%40sha256%3A1']",
+      'refused True',
+      'refused True',
+    ]);
+  });
+
+  it('reads the secrets of a task from Secrets Manager, with a JSON key, or Parameter Store of its account', () => {
+    const printed = python({}, [
+      'from ecs_agent import TaskSecrets',
+      'class Client:',
+      '    def __init__(self, service, **settings):',
+      '        self.service, self.settings = service, settings',
+      '    def get_secret_value(self, **arguments):',
+      '        print(self.service, self.settings["aws_access_key_id"], self.settings["region_name"], self.settings["endpoint_url"], sorted(arguments.items()))',
+      '        return {"SecretString": \'{"password": "p", "username": "u"}\'}',
+      '    def get_parameter(self, Name, WithDecryption):',
+      '        print(self.service, self.settings["aws_access_key_id"], Name, WithDecryption)',
+      '        return {"Parameter": {"Value": "v"}}',
+      'secrets = TaskSecrets("http://aws:4566", Client)',
+      'print(secrets.value("arn:aws:secretsmanager:eu-west-1:111111111111:secret:db-AbCdEf"))',
+      'print(secrets.value("arn:aws:secretsmanager:eu-west-1:111111111111:secret:db-AbCdEf:password::"))',
+      'print(secrets.value("arn:aws:secretsmanager:eu-west-1:111111111111:secret:db-AbCdEf:username:AWSPREVIOUS:"))',
+      'print(secrets.value("arn:aws:ssm:eu-west-1:111111111111:parameter/app/flag"))',
+    ]).split('\n');
+
+    assert.deepEqual(printed, [
+      "secretsmanager 111111111111 eu-west-1 http://aws:4566 [('SecretId', 'arn:aws:secretsmanager:eu-west-1:111111111111:secret:db-AbCdEf')]",
+      '{"password": "p", "username": "u"}',
+      "secretsmanager 111111111111 eu-west-1 http://aws:4566 [('SecretId', 'arn:aws:secretsmanager:eu-west-1:111111111111:secret:db-AbCdEf')]",
+      'p',
+      "secretsmanager 111111111111 eu-west-1 http://aws:4566 [('SecretId', 'arn:aws:secretsmanager:eu-west-1:111111111111:secret:db-AbCdEf'), ('VersionStage', 'AWSPREVIOUS')]",
+      'u',
+      'ssm 111111111111 /app/flag True',
+      'v',
+    ]);
+  });
+
+  it('counts the CPU and memory a container leaves to its Fargate task as zero when Moto places the task', () => {
+    const printed = python(
+      { 'moto/ecs/models.py': 'class EC2ContainerServiceBackend:\n    pass' },
+      [
+        'from ecs_task_resources import EcsTaskResources',
+        'EcsTaskResources.install()',
+        'from moto.ecs.models import EC2ContainerServiceBackend',
+        'class Definition:',
+        '    container_definitions = [{"name": "app", "portMappings": [{"containerPort": 3000}]}, {"name": "side", "cpu": 128, "memoryReservation": 64, "portMappings": [{"containerPort": 80, "hostPort": 8080}]}]',
+        'print(EC2ContainerServiceBackend._calculate_task_resource_requirements(Definition()))',
+      ],
+    );
+
+    assert.equal(
+      printed,
+      "{'CPU': 128, 'MEMORY': 64, 'PORTS': [8080], 'PORTS_UDP': []}",
+    );
+  });
+  it('starts the ECS agent only where the engine socket is mounted, and leaves the status of tasks to it', () => {
+    const printed = python(
+      {
+        'boto3.py': 'client = "boto3 client"',
+        'moto/ecs/models.py': 'ecs_backends = {}',
+        'moto/moto_api/__init__.py': [
+          'class StateManager:',
+          '    transitions = {}',
+          '    def set_transition(self, model_name, transition):',
+          '        self.transitions[model_name] = transition',
+          'state_manager = StateManager()',
+        ].join('\n'),
+      },
+      [
+        'import os, sys, tempfile, ecs_agent',
+        'from moto.moto_api import state_manager',
+        'started = []',
+        'class Thread:',
+        '    def __init__(self, target, name, daemon):',
+        '        self.target, self.name, self.daemon = target, name, daemon',
+        '    def start(self):',
+        '        started.append(self)',
+        'ecs_agent.threading.Thread = Thread',
+        'ecs_agent.EcsAgent.install({"EMULATOR_ENGINE_SOCKET_PATH": "/nowhere/docker.sock"})',
+        'print(started, state_manager.transitions)',
+        'socket = tempfile.NamedTemporaryFile()',
+        'ecs_agent.EcsAgent.install({"EMULATOR_ENGINE_SOCKET_PATH": socket.name, "EMULATOR_CA_HOST_PATH": "/host/ca.pem", "EMULATOR_LIMIT_MEMORY": "0"})',
+        'agent = started[0].target.__self__',
+        'print(started[0].name, started[0].daemon, agent.engine.path == socket.name, agent.secrets.endpoint, agent.settings)',
+        'print(state_manager.transitions["ecs::task"]["progression"], state_manager.transitions["ecs::task"]["times"] == sys.maxsize)',
+      ],
+    ).split('\n');
+
+    assert.deepEqual(printed, [
+      '[] {}',
+      "ecs-agent True True http://aws:4566 {'aws_endpoint': 'http://aws:4566', 'network': 'nt-emulator', 'ca': '/host/ca.pem', 'limit_memory': False}",
+      'manual True',
+    ]);
+  });
+
+  it('names the private DNS of every network interface from its address, whatever the DNS hostnames of its VPC', () => {
+    const printed = python(
+      {
+        'moto/ec2/utils.py': [
+          'def generate_dns_from_ip(ip):',
+          '    return "ip-" + ip.replace(".", "-") + ".ec2.internal"',
+        ].join('\n'),
+        'moto/ec2/models/elastic_network_interfaces.py': [
+          'class NetworkInterface:',
+          '    def __init__(self, address, hostnames):',
+          '        self.private_ip_address = address',
+          '        if hostnames:',
+          '            self.private_dns_name = "named by moto"',
+        ].join('\n'),
+      },
+      [
+        'from ec2_network_interfaces import NetworkInterfacePrivateDnsNames',
+        'NetworkInterfacePrivateDnsNames.install()',
+        'from moto.ec2.models.elastic_network_interfaces import NetworkInterface',
+        'print(NetworkInterface("10.9.1.7", False).private_dns_name)',
+        'print(NetworkInterface("10.9.1.8", True).private_dns_name)',
+      ],
+    ).split('\n');
+
+    assert.deepEqual(printed, ['ip-10-9-1-7.ec2.internal', 'named by moto']);
   });
 });
