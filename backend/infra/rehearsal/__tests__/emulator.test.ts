@@ -3073,7 +3073,8 @@ describe('the emulator patches', () => {
 
   it('chooses the rule of a listener by priority with the conditions of ELB, the default rule last', () => {
     const printed = python({}, [
-      'from dataplane.load_balancers import HttpRequestHead, ListenerRules',
+      'from dataplane.http import HttpRequestHead',
+      'from dataplane.load_balancers import ListenerRules',
       'class Action:',
       '    def __init__(self, name, kind="forward", order=1):',
       '        self.type, self.name, self.data = kind, name, {"Order": order}',
@@ -3112,7 +3113,7 @@ describe('the emulator patches', () => {
       "['versioned', 'api', 'verified', 'delete', 'debug', 'office', 'default']",
     );
   });
-  it('serves a load balancer: forwards by rule to its targets over HTTP and TLS, redirects and answers fixed responses', () => {
+  it('serves load balancers and HTTP APIs: rules, targets over HTTP and TLS, redirects, fixed responses, authorizers, VPC links and Lambda', () => {
     const tls = mkdtempSync(join(tmpdir(), 'nt-alb-'));
     try {
       execFileSync(
@@ -3145,7 +3146,8 @@ describe('the emulator patches', () => {
         },
         [
           'import http.client, http.server, json, os, socket, ssl, threading',
-          'from dataplane.load_balancers import LoadBalancerDirectory, LoadBalancerGateway',
+          'from dataplane.frontend import Frontend',
+          'from dataplane.load_balancers import LoadBalancerDirectory, LoadBalancers',
           'folder = os.path.join(sys.path[0], "tls")',
           'class Target(http.server.BaseHTTPRequestHandler):',
           '    def do_GET(self):',
@@ -3175,6 +3177,7 @@ describe('the emulator patches', () => {
           '        self.priority, self.is_default, self.actions = priority, path is None, [Action(action)]',
           '        self.conditions = [] if path is None else [{"Field": "path-pattern", "PathPatternConfig": {"Values": [path]}}]',
           'class Listener:',
+          '    protocol = "HTTP"',
           '    def __init__(self, port, rules):',
           '        self.port, self.rules = str(port), {str(index): rule for index, rule in enumerate(rules)}',
           'class Group:',
@@ -3203,7 +3206,34 @@ describe('the emulator patches', () => {
           '        self.names.append(name)',
           '        return self.issue(name)',
           'certificates = Certificates()',
-          'gateway = LoadBalancerGateway(LoadBalancerDirectory({"000000000000": {"us-east-1": Backend()}}), certificates, "127.0.0.1")',
+          'from dataplane.http_apis import HttpApis',
+          'class Item:',
+          '    def __init__(self, **fields):',
+          '        self.__dict__.update(fields)',
+          'invocations = []',
+          'class Invoker:',
+          '    def invoke(self, uri, event):',
+          '        invocations.append(uri.split(":")[-1].split("/")[0])',
+          '        if uri == "auth":',
+          '            return {"isAuthorized": event["identitySource"] == ["s3cret"], "context": {"via": event["routeKey"]}}',
+          '        body = {"path": event["rawPath"], "params": event.get("pathParameters"), "body": event.get("body"), "query": event.get("queryStringParameters"), "authorizer": event["requestContext"].get("authorizer"), "stage": event["requestContext"]["stage"]}',
+          '        return {"statusCode": 201, "headers": {"content-type": "application/json", "x-route": event["routeKey"]}, "cookies": ["a=1"], "body": json.dumps(body)}',
+          'apis_backend = Item(account_id="000000000000", region_name="us-east-1")',
+          'api = Item(api_id="abc123", protocol_type="HTTP", disable_execute_api_endpoint=False, backend=apis_backend, stages={"$default": Item()},',
+          '    authorizers={"az": Item(id="az", name="origin-verify", identity_source=["$request.header.X-Origin-Verify"], authorizer_uri="auth", auth_result_ttl=300, enable_simple_response=True)},',
+          '    integrations={',
+          '        "vpc": Item(id="vpc", integration_type="HTTP_PROXY", connection_type="VPC_LINK", integration_uri="l", tls_config={"serverNameToVerify": "api.internal.test"}),',
+          '        "fn": Item(id="fn", integration_type="AWS_PROXY", connection_type="INTERNET", integration_uri="arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:000000000000:function:fn/invocations", tls_config=None),',
+          '    },',
+          '    routes={',
+          '        "r1": Item(route_key="ANY /api", target="integrations/vpc", authorization_type="CUSTOM", authorizer_id="az"),',
+          '        "r2": Item(route_key="ANY /api/{proxy+}", target="integrations/vpc", authorization_type="CUSTOM", authorizer_id="az"),',
+          '        "r3": Item(route_key="POST /fn/{id}", target="integrations/fn", authorization_type="NONE", authorizer_id=None),',
+          '    })',
+          'apis_backend.apis = {"abc123": api}',
+          'load_balancers = LoadBalancers(LoadBalancerDirectory({"000000000000": {"us-east-1": Backend()}}))',
+          'apis = HttpApis({"000000000000": {"us-east-1": apis_backend}}, load_balancers, Invoker(), "10.0.0.250", port)',
+          'gateway = Frontend([load_balancers, apis], certificates, "127.0.0.1")',
           'gateway.reconcile()',
           'print(sorted(gateway.listening) == [port], gateway.resolve("ALB.test."), gateway.resolve("other.test"))',
           'def get(path, host="alb.test", secure=False):',
@@ -3226,6 +3256,26 @@ describe('the emulator patches', () => {
           'print(get("/old?x=1"))',
           'print(get("/nothing"))',
           'print(get("/api/users", host="other.test")[0], get("/empty")[0], get("/down")[0])',
+          'endpoint = "abc123.execute-api.us-east-1.amazonaws.com"',
+          'def call(method, path, headers=None, body=None):',
+          '    context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)',
+          '    context.check_hostname = False',
+          '    context.verify_mode = ssl.CERT_NONE',
+          '    connection = http.client.HTTPSConnection(endpoint, port, context=context, timeout=10)',
+          '    connection.sock = context.wrap_socket(socket.create_connection(("127.0.0.1", port)), server_hostname=endpoint)',
+          '    connection.request(method, path, body=body, headers=dict({"Host": endpoint, "X-Forwarded-For": "203.0.113.9"}, **(headers or {})))',
+          '    response = connection.getresponse()',
+          '    answer = response.status, response.getheader("Set-Cookie"), response.getheader("x-route"), response.read().decode()',
+          '    connection.close()',
+          '    return answer',
+          'print(gateway.resolve(endpoint.upper()), gateway.resolve("zzz.execute-api.us-east-1.amazonaws.com"))',
+          'through = json.loads(call("GET", "/api/users?page=2", {"X-Origin-Verify": "s3cret"})[3])',
+          'print(through["path"], through["Host"], through["X-Forwarded-For"], invocations)',
+          'call("GET", "/api", {"X-Origin-Verify": "s3cret"})',
+          'print(call("GET", "/api/users")[::3], call("GET", "/api/users", {"X-Origin-Verify": "wrong"})[::3], invocations)',
+          'status, cookie, route, body = call("POST", "/fn/42?x=1", {"Content-Type": "text/plain"}, "hi")',
+          'print(status, cookie, route, json.loads(body))',
+          'print(call("GET", "/elsewhere")[::3], invocations)',
         ],
       ).split('\n');
 
@@ -3236,9 +3286,39 @@ describe('the emulator patches', () => {
         "(302, 'https://alb.test/api/new?x=1', '')",
         "(404, None, 'nothing here')",
         '404 503 502',
+        'True False',
+        "/api/users?page=2 api.internal.test 203.0.113.9, 127.0.0.1, 10.0.0.250 ['auth']",
+        '(401, \'{"message": "Unauthorized"}\') (403, \'{"message": "Forbidden"}\') [\'auth\', \'auth\']',
+        "201 a=1 POST /fn/{id} {'path': '/fn/42', 'params': {'id': '42'}, 'body': 'hi', 'query': {'x': '1'}, 'authorizer': None, 'stage': '$default'}",
+        "(404, '{\"message\": \"Not Found\"}') ['auth', 'auth', 'fn']",
       ]);
     } finally {
       rmSync(tls, { recursive: true, force: true });
     }
+  });
+  it('chooses the route of an HTTP API as API Gateway does: literal, then variable, then greedy, a method before ANY', () => {
+    const printed = python({}, [
+      'from dataplane.http_apis import RouteKeys',
+      'class Route:',
+      '    def __init__(self, key):',
+      '        self.route_key = key',
+      'routes = [Route(key) for key in ["ANY /api/{proxy+}", "GET /api/users/{id}", "GET /api/users/me", "ANY /api/users/{id}", "ANY /api", "$default"]]',
+      'keys = RouteKeys()',
+      'for method, path in [("GET", "/api/users/me"), ("GET", "/api/users/7"), ("PUT", "/api/users/7"), ("GET", "/api/a/b/c"), ("GET", "/api"), ("GET", "/api/"), ("GET", "/other")]:',
+      '    route, found = keys.choose(routes, method, path)',
+      '    print(route.route_key, found)',
+      'print(keys.choose([Route("GET /api/{proxy+}")], "GET", "/api"))',
+    ]).split('\n');
+
+    assert.deepEqual(printed, [
+      'GET /api/users/me {}',
+      "GET /api/users/{id} {'id': '7'}",
+      "ANY /api/users/{id} {'id': '7'}",
+      "ANY /api/{proxy+} {'proxy': 'a/b/c'}",
+      'ANY /api {}',
+      'ANY /api {}',
+      '$default {}',
+      'None',
+    ]);
   });
 });
