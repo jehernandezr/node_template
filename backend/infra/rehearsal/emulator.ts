@@ -851,6 +851,7 @@ export class EmulatorStack {
   static FULL = 'full';
   static PROFILES = [EmulatorStack.LIGHT, EmulatorStack.FULL];
   static PROFILE_FILE = 'profile';
+  static REGISTRY_DROP_IN = 'nt-emulator.conf';
   static PASSWORD_FILE = 'db-password';
   static OPENOBSERVE_PASSWORD_FILE = 'openobserve-password';
   static OPENOBSERVE_EMAIL = 'root@emulator.local';
@@ -861,6 +862,7 @@ export class EmulatorStack {
     'EMULATOR_LOCALSTACK_MEMORY',
     'EMULATOR_MOTO_MEMORY',
     'EMULATOR_SERVERLESSREPO_MEMORY',
+    'EMULATOR_ECR_MEMORY',
     'EMULATOR_POSTGRES_MEMORY',
     'EMULATOR_POSTGRES_REPLICA_MEMORY',
     'EMULATOR_VALKEY_MEMORY',
@@ -886,6 +888,10 @@ export class EmulatorStack {
     moto: [
       'moto',
       ['curl', '-fs', '-o', '/dev/null', 'http://localhost:5000/moto-api/'],
+    ],
+    ecr: [
+      'ecr',
+      ['wget', '-q', '-O', '/dev/null', 'http://127.0.0.1:5000/v2/'],
     ],
     serverlessrepo: [
       'serverlessrepo',
@@ -1025,6 +1031,7 @@ export class EmulatorStack {
       localstack: this.settings.EMULATOR_LOCALSTACK_PORT,
       moto: this.settings.EMULATOR_MOTO_PORT,
       serverlessrepo: this.settings.EMULATOR_SERVERLESSREPO_PORT,
+      ecr: this.settings.EMULATOR_ECR_PORT,
       postgres: this.settings.EMULATOR_POSTGRES_PORT,
       valkey: this.settings.EMULATOR_VALKEY_PORT,
       openobserve: this.settings.EMULATOR_OPENOBSERVE_PORT,
@@ -1071,6 +1078,7 @@ export class EmulatorStack {
       this.routerConfig(),
       new EmulatorRouter(new EmulatorEndpoints(this.root)).config(),
     );
+    this.trustRegistry();
     writeFileSync(
       join(this.stateDir, EmulatorStack.PROFILE_FILE),
       this.profile,
@@ -1080,6 +1088,30 @@ export class EmulatorStack {
       this.until(name, () => this.probe(['exec', '-T', service, ...probe]));
     }
     this.log(`${EmulatorStack.PROJECT} is up with the ${this.profile} profile`);
+  }
+
+  /**
+   * Lets Podman push to and pull from the ECR registry of the emulator over plain HTTP, as Docker does for a registry
+   * on the loopback, with a drop-in of its own in the registries configuration of the user. Docker needs none.
+   */
+  trustRegistry() {
+    if (this.engine.name() !== ContainerEngine.PODMAN) return;
+    const folder = join(
+      this.env.XDG_CONFIG_HOME ?? join(homedir(), '.config'),
+      'containers',
+      'registries.conf.d',
+    );
+    mkdirSync(folder, { recursive: true });
+    writeFileSync(
+      join(folder, EmulatorStack.REGISTRY_DROP_IN),
+      [
+        '# Written by backend/infra/rehearsal/emulator.ts: the ECR registry of the emulator serves plain HTTP.',
+        '[[registry]]',
+        `location = "localhost:${this.settings.EMULATOR_ECR_PORT}"`,
+        'insecure = true',
+        '',
+      ].join('\n'),
+    );
   }
 
   /**

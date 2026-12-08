@@ -69,6 +69,11 @@ class FixtureDeploy {
     this.stubs
       .on('aws', '^s3api head-object --bucket \\S+tfstate ', '{}\n')
       .on('aws', '^sts get-caller-identity', '123456789012\n')
+      .on(
+        'aws',
+        '^ecr get-authorization-token',
+        'https://123456789012.dkr.ecr.us-east-1.amazonaws.com\n',
+      )
       .on('aws', '^ecr describe-images', `${DIGEST}\n`)
       .on('aws', '^s3api head-object .*Metadata.sha256', `${SHA256}\n`)
       .on('aws', '^s3api head-object .*VersionId', 'v1\n')

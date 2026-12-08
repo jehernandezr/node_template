@@ -96,7 +96,7 @@ const stackWith = (
     sleeper: new InstantSleeper(),
     stateDir: folder(),
     log: () => {},
-    env,
+    env: { XDG_CONFIG_HOME: folder(), ...env },
     profile,
   });
 
@@ -233,6 +233,32 @@ describe('EmulatorStack', () => {
     assert.equal(env.EMULATOR_AWS_PORT, '4566');
   });
 
+  it('lets Podman reach the ECR registry of the emulator over plain HTTP, through a drop-in of its own', () => {
+    const config = folder();
+    const podman = stackWith(new FakeCommands(), {
+      CONTAINER_ENGINE: 'podman',
+      XDG_CONFIG_HOME: config,
+    });
+    podman.up();
+    const dropIn = join(
+      config,
+      'containers',
+      'registries.conf.d',
+      EmulatorStack.REGISTRY_DROP_IN,
+    );
+    assert.match(
+      readFileSync(dropIn, 'utf8'),
+      /\[\[registry\]\]\nlocation = "localhost:15000"\ninsecure = true\n/,
+    );
+
+    const docker = folder();
+    stackWith(new FakeCommands(), {
+      CONTAINER_ENGINE: 'docker',
+      XDG_CONFIG_HOME: docker,
+    }).up();
+    assert.ok(!existsSync(join(docker, 'containers')));
+  });
+
   it('writes the aws router configuration before it starts the stack, and passes its path to compose', () => {
     const commands = new FakeCommands();
     const stack = stackWith(commands);
@@ -271,6 +297,7 @@ describe('EmulatorStack', () => {
       'aws: ready',
       'localstack: ready',
       'moto: not answering',
+      'ecr: ready',
       'serverlessrepo: ready',
       'postgres: ready',
       'valkey: ready',
@@ -367,7 +394,7 @@ describe('EmulatorStack', () => {
 
     assert.equal(
       Object.keys(effective).length,
-      11,
+      12,
       Object.keys(effective).join(),
     );
     assert.ok(
@@ -2502,6 +2529,99 @@ describe('the emulator patches', () => {
       '{"Subscribers": [{"SubscriptionType": "EMAIL", "Address": "dev@example.com"}]}',
       'no notification',
       '{"ResourceTags": [{"Key": "Stack", "Value": "global"}]}',
+    ]);
+  });
+
+  it('answers ECR at the emulator registry: its address, the images it holds and their deletes', () => {
+    const printed = python(
+      {
+        'moto/ecr/exceptions.py':
+          'class ImageAlreadyExistsException(Exception):\n    pass',
+        'moto/ecr/models.py': [
+          'class Image:',
+          '    def __init__(self, tag, manifest, digest):',
+          '        self.image_tags = [tag]',
+          '        self.manifest = manifest',
+          '        self.digest = digest',
+          '    def get_image_digest(self):',
+          '        return self.digest',
+          'class Repository:',
+          '    def __init__(self, name):',
+          '        self.name = name',
+          '        self.uri = "000000000000.dkr.ecr.us-east-1.amazonaws.com/" + name',
+          '        self.images = []',
+        ].join('\n'),
+        'moto/ecr/responses.py': [
+          'from moto.ecr.models import Image, Repository',
+          'class Result:',
+          '    def __init__(self, result):',
+          '        self.result = result',
+          'class Backend:',
+          '    def __init__(self):',
+          '        self.repositories = {"dev/tasks": Repository("dev/tasks")}',
+          '    def put_image(self, name, manifest, tag, media_type, digest):',
+          '        self.repositories[name].images.append(Image(tag, manifest, digest))',
+          'BACKEND = Backend()',
+          'class ECRResponse:',
+          '    def __init__(self, params):',
+          '        self.ecr_backend = BACKEND',
+          '        self.params = params',
+          '    def _get_param(self, name):',
+          '        return self.params.get(name)',
+          '    def list_images(self):',
+          '        return [tag for image in BACKEND.repositories["dev/tasks"].images for tag in image.image_tags]',
+          '    def describe_images(self):',
+          '        return "described"',
+          '    def batch_get_image(self):',
+          '        return "got"',
+          '    def get_authorization_token(self):',
+          '        return Result({"authorizationData": [{"proxyEndpoint": "https://000000000000.dkr.ecr.us-east-1.amazonaws.com"}]})',
+          '    def batch_delete_image(self):',
+          '        BACKEND.repositories["dev/tasks"].images = []',
+          '        return "deleted"',
+          '    def delete_repository(self):',
+          '        return "gone"',
+        ].join('\n'),
+      },
+      [
+        'import hashlib, io, json',
+        'from ecr import EcrOnEmulatorRegistry',
+        'manifest = json.dumps({"mediaType": "application/vnd.oci.image.manifest.v1+json", "layers": []}).encode()',
+        'digest = "sha256:" + hashlib.sha256(manifest).hexdigest()',
+        'calls = []',
+        'class Answer(io.BytesIO):',
+        '    def __init__(self, body):',
+        '        super().__init__(body)',
+        '        self.headers = {"Content-Type": "application/vnd.oci.image.manifest.v1+json"}',
+        '    def __enter__(self):',
+        '        return self',
+        '    def __exit__(self, *args):',
+        '        pass',
+        'def opener(request):',
+        '    calls.append((request.get_method(), request.full_url))',
+        '    if request.full_url.endswith("/tags/list"):',
+        '        return Answer(json.dumps({"tags": ["sha-1"]}).encode())',
+        '    return Answer(manifest)',
+        'EcrOnEmulatorRegistry.install({"EMULATOR_ECR_HOST": "localhost:15000", "EMULATOR_ECR_URL": "http://ecr:5000"}, opener)',
+        'from moto.ecr.models import Repository',
+        'from moto.ecr.responses import BACKEND, ECRResponse',
+        'print(Repository("dev/web").uri)',
+        'print(ECRResponse({}).get_authorization_token().result)',
+        'print(ECRResponse({"repositoryName": "dev/tasks"}).list_images(), BACKEND.repositories["dev/tasks"].images[0].get_image_digest() == digest)',
+        'ECRResponse({"repositoryName": "dev/tasks"}).describe_images()',
+        'print(len(BACKEND.repositories["dev/tasks"].images))',
+        'calls.clear()',
+        'ECRResponse({"repositoryName": "dev/tasks"}).batch_delete_image()',
+        'print([call for call in calls if call[0] == "DELETE"] == [("DELETE", "http://ecr:5000/v2/dev/tasks/manifests/" + digest)])',
+      ],
+    ).split('\n');
+
+    assert.deepEqual(printed, [
+      'localhost:15000/dev/web',
+      "{'authorizationData': [{'proxyEndpoint': 'http://localhost:15000'}]}",
+      "['sha-1'] True",
+      '1',
+      'True',
     ]);
   });
 

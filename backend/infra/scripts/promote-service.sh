@@ -35,8 +35,7 @@ commit="$(node -e 'process.stdout.write(JSON.parse(require("node:fs").readFileSy
 digest="$(manifest_field digest)"
 sha256="$(manifest_field sha256)"
 key="$(manifest_field key)"
-account="$(aws sts get-caller-identity --query Account --output text)"
-registry="$account.dkr.ecr.$AWS_REGION.amazonaws.com"
+registry="$(ecr_registry)"
 tag="sha-$commit"
 
 if ! aws ecr describe-images --repository-name "$ECR_PREFIX/$SERVICE" --image-ids "imageTag=$tag" >/dev/null 2>&1; then

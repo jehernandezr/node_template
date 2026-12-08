@@ -79,6 +79,11 @@ describe('artifact scripts dry run', () => {
   it('publish-service.sh builds, pushes and uploads once, and records the digest and the hash', () => {
     stubs
       .on('aws', '^sts get-caller-identity', '111111111111\n')
+      .on(
+        'aws',
+        '^ecr get-authorization-token',
+        'https://111111111111.dkr.ecr.us-east-1.amazonaws.com\n',
+      )
       .on('aws', '^ecr describe-images .*--query', `${DIGEST}\n`)
       .on('aws', '^ecr describe-images', '', 254)
       .on('aws', '^s3api head-object', '', 254)
@@ -122,6 +127,11 @@ describe('artifact scripts dry run', () => {
   it('publish-service.sh keeps an image already pushed for the commit', () => {
     stubs
       .on('aws', '^sts get-caller-identity', '111111111111\n')
+      .on(
+        'aws',
+        '^ecr get-authorization-token',
+        'https://111111111111.dkr.ecr.us-east-1.amazonaws.com\n',
+      )
       .on('aws', '^ecr describe-images', `${DIGEST}\n`)
       .on('aws', '^s3api head-object', `${SHA256}\n`)
       .on('sha256sum', '', `${SHA256}  x.zip\n`);
@@ -139,6 +149,11 @@ describe('artifact scripts dry run', () => {
   it('publish-service.sh stops when the commit already has another package', () => {
     stubs
       .on('aws', '^sts get-caller-identity', '111111111111\n')
+      .on(
+        'aws',
+        '^ecr get-authorization-token',
+        'https://111111111111.dkr.ecr.us-east-1.amazonaws.com\n',
+      )
       .on('aws', '^ecr describe-images', `${DIGEST}\n`)
       .on('aws', '^s3api head-object', `${'c'.repeat(64)}\n`)
       .on('sha256sum', '', `${SHA256}  x.zip\n`);
@@ -172,6 +187,11 @@ describe('artifact scripts dry run', () => {
   it('promote-service.sh copies the image by digest and the package after checking its hash', () => {
     stubs
       .on('aws', '^sts get-caller-identity', '222222222222\n')
+      .on(
+        'aws',
+        '^ecr get-authorization-token',
+        'https://222222222222.dkr.ecr.us-east-1.amazonaws.com\n',
+      )
       .on('aws', '^ecr describe-images', '', 254)
       .on('aws', '^s3api head-object', '', 254)
       .on('sha256sum', '', `${SHA256}  x.zip\n`);
@@ -207,6 +227,11 @@ describe('artifact scripts dry run', () => {
   it('promote-service.sh copies the image with the command CRANE names, where the registry is not ECR', () => {
     stubs
       .on('aws', '^sts get-caller-identity', '222222222222\n')
+      .on(
+        'aws',
+        '^ecr get-authorization-token',
+        'https://222222222222.dkr.ecr.us-east-1.amazonaws.com\n',
+      )
       .on('aws', '^ecr describe-images', '', 254)
       .on('aws', '^s3api head-object', `${SHA256}\n`);
 
@@ -233,6 +258,11 @@ describe('artifact scripts dry run', () => {
   it('promote-service.sh refuses CRANE outside the emulator and inside GitHub Actions, before any copy', () => {
     stubs
       .on('aws', '^sts get-caller-identity', '222222222222\n')
+      .on(
+        'aws',
+        '^ecr get-authorization-token',
+        'https://222222222222.dkr.ecr.us-east-1.amazonaws.com\n',
+      )
       .on('aws', '^ecr describe-images', '', 254)
       .on('aws', '^s3api head-object', `${SHA256}\n`);
     for (const runtime of [
@@ -262,6 +292,11 @@ describe('artifact scripts dry run', () => {
   it('promote-service.sh stops before the upload when the dev package does not match the manifest', () => {
     stubs
       .on('aws', '^sts get-caller-identity', '222222222222\n')
+      .on(
+        'aws',
+        '^ecr get-authorization-token',
+        'https://222222222222.dkr.ecr.us-east-1.amazonaws.com\n',
+      )
       .on('aws', '^ecr describe-images', `${DIGEST}\n`)
       .on('aws', '^s3api head-object', '', 254)
       .on('sha256sum', '', `${'d'.repeat(64)}  x.zip\n`);
@@ -280,6 +315,11 @@ describe('artifact scripts dry run', () => {
   it('verify-artifacts.sh writes the Terraform variables of each service that matches', () => {
     stubs
       .on('aws', '^sts get-caller-identity', '222222222222\n')
+      .on(
+        'aws',
+        '^ecr get-authorization-token',
+        'https://222222222222.dkr.ecr.us-east-1.amazonaws.com\n',
+      )
       .on('aws', '^ecr describe-images', `${DIGEST}\n`)
       .on('aws', '^s3api head-object .*Metadata', `${SHA256}\n`)
       .on('aws', '^s3api head-object .*VersionId', 'v3\n');
@@ -316,6 +356,11 @@ describe('artifact scripts dry run', () => {
   it('verify-artifacts.sh stops on a package whose hash differs', () => {
     stubs
       .on('aws', '^sts get-caller-identity', '222222222222\n')
+      .on(
+        'aws',
+        '^ecr get-authorization-token',
+        'https://222222222222.dkr.ecr.us-east-1.amazonaws.com\n',
+      )
       .on('aws', '^ecr describe-images', `${DIGEST}\n`)
       .on('aws', '^s3api head-object .*Metadata', `${'e'.repeat(64)}\n`);
 
@@ -333,6 +378,11 @@ describe('artifact scripts dry run', () => {
   it('verify-artifacts.sh lets a preview name the artifacts a promotion has not copied yet', () => {
     stubs
       .on('aws', '^sts get-caller-identity', '222222222222\n')
+      .on(
+        'aws',
+        '^ecr get-authorization-token',
+        'https://222222222222.dkr.ecr.us-east-1.amazonaws.com\n',
+      )
       .on('aws', '^ecr describe-images', '', 254)
       .on('aws', '^s3api head-object', '', 254);
 
@@ -351,6 +401,11 @@ describe('artifact scripts dry run', () => {
   it('verify-artifacts.sh stops on a missing image outside a preview', () => {
     stubs
       .on('aws', '^sts get-caller-identity', '222222222222\n')
+      .on(
+        'aws',
+        '^ecr get-authorization-token',
+        'https://222222222222.dkr.ecr.us-east-1.amazonaws.com\n',
+      )
       .on('aws', '^ecr describe-images', '', 254);
 
     const { status, stderr } = stubs.run(
