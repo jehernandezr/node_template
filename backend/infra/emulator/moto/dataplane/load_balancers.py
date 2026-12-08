@@ -2,11 +2,10 @@
 
 Moto 5.2 records load balancers, listeners, rules and target groups but serves no traffic. In the full profile the
 Moto container is also the node of every application load balancer, as the ELB nodes are in AWS: the DNS of the
-emulator resolves the DNS name of each load balancer to it, and it listens on the port of each listener. A request is
-served as the load balancer would serve it:
+emulator resolves the DNS name of each load balancer to it, and the frontend of the data planes listens on the port of
+each listener. A request is served as the load balancer would serve it:
 
-- the load balancer is the one whose DNS name the Host header names, and the listener its listener on that port; a
-  connection that starts a TLS handshake gets the certificate of its server name, issued by the CA of the emulator;
+- the load balancer is the one whose DNS name the Host header names, and the listener its listener on that port;
 - the rules of the listener are evaluated by priority, the default rule last, with the conditions of ELB: host header,
   path pattern, HTTP header, request method, query string and source IP, with the wildcards `*` and `?`;
 - a forward action sends the request, with the X-Forwarded headers, to a registered target of its target group, or of
@@ -18,80 +17,8 @@ import fnmatch
 import ipaddress
 import itertools
 import random
-import select
-import socket
-import ssl
-import threading
-import time
-import urllib.parse
 
-
-class HttpRequestHead:
-    """The request line and headers of an HTTP/1 request, as a load balancer reads them."""
-
-    LIMIT = 65536
-
-    def __init__(self, method, target, version, headers):
-        """Takes the request line and the headers, in order, as name and value pairs."""
-        self.method = method
-        self.target = target
-        self.version = version
-        self.headers = headers
-        parsed = urllib.parse.urlsplit(target)
-        self.path = parsed.path or "/"
-        self.query = parsed.query
-
-    @staticmethod
-    def read(connection):
-        """Reads a request head from a connection and returns it with the bytes that followed it, or None at EOF."""
-        data = b""
-        while b"\r\n\r\n" not in data:
-            chunk = connection.recv(4096)
-            if not chunk:
-                return None, b""
-            data += chunk
-            if len(data) > HttpRequestHead.LIMIT:
-                raise ValueError("request head too large")
-        head, rest = data.split(b"\r\n\r\n", 1)
-        lines = head.decode("latin-1").split("\r\n")
-        method, target, version = lines[0].split(" ", 2)
-        headers = []
-        for line in lines[1:]:
-            name, _, value = line.partition(":")
-            headers.append((name.strip(), value.strip()))
-        return HttpRequestHead(method, target, version, headers), rest
-
-    def header(self, name):
-        """Returns the first value of a header, by its name in any case, or None."""
-        return next((value for key, value in self.headers if key.lower() == name.lower()), None)
-
-    @property
-    def host(self):
-        """Returns the host the Host header names, without its port."""
-        host = (self.header("host") or "").lower()
-        if host.startswith("["):
-            return host.split("]")[0] + "]"
-        return host.split(":")[0]
-
-    @property
-    def upgrade(self):
-        """Tells whether the request asks to upgrade the connection, as a WebSocket handshake does."""
-        return "upgrade" in (self.header("connection") or "").lower() and self.header("upgrade") is not None
-
-    def query_pairs(self):
-        """Returns the query string as decoded key and value pairs."""
-        return urllib.parse.parse_qsl(self.query, keep_blank_values=True)
-
-    def encode(self, extra):
-        """Returns the head as bytes for a target, with forwarded headers and without keep-alive unless upgrading."""
-        replaced = {name.lower() for name, _ in extra}
-        if not self.upgrade:
-            replaced.add("connection")
-            extra = extra + [("Connection", "close")]
-        lines = [f"{self.method} {self.target} {self.version}"]
-        lines += [f"{name}: {value}" for name, value in self.headers if name.lower() not in replaced]
-        lines += [f"{name}: {value}" for name, value in extra]
-        return ("\r\n".join(lines) + "\r\n\r\n").encode("latin-1")
+from dataplane.http import HttpExchange
 
 
 class ListenerRules:
@@ -196,119 +123,64 @@ class LoadBalancerDirectory:
         """Returns the listener of a load balancer on a port, or None."""
         return next((item for item in balancer.listeners.values() if int(item.port) == int(port)), None)
 
+    def listener_by_arn(self, arn):
+        """Returns the backend, load balancer and listener of a listener ARN, or None."""
+        for backend, balancer in self.load_balancers():
+            listener = balancer.listeners.get(arn)
+            if listener is not None:
+                return backend, balancer, listener
+        return None
+
     @staticmethod
     def target_group(backend, arn):
         """Returns a target group of a backend by its ARN, or None."""
         return backend.target_groups.get(arn)
 
 
-class LoadBalancerGateway:
-    """Listens on the port of each listener and serves each request as its load balancer would."""
+class LoadBalancers:
+    """The data plane of the application load balancers: serves each request as its load balancer would."""
 
-    INTERVAL_SECONDS = 2
-    CONNECT_SECONDS = 5
-    IDLE_SECONDS = 60
-    TLS_HANDSHAKE = 0x16
-
-    def __init__(self, directory, certificates, address="0.0.0.0"):
-        """Takes the directory of the load balancers, the issuer of TLS certificates and the address to listen on."""
+    def __init__(self, directory):
+        """Takes the directory of the load balancers."""
         self.directory = directory
-        self.certificates = certificates
-        self.address = address
         self.rules = ListenerRules()
-        self.listening = {}
         self.turns = {}
-        self.tls = None
 
-    def resolve(self, name):
+    def serves(self, host):
         """Tells whether a host name is the DNS name of a load balancer."""
-        return self.directory.find(name) is not None
+        return self.directory.find(host) is not None
 
-    def reconcile(self):
-        """Listens on each new port of a listener."""
-        for port in sorted(self.directory.ports() - set(self.listening)):
-            server = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-            server.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-            try:
-                server.bind((self.address, port))
-            except OSError as error:
-                print(f"load balancers: cannot listen on {port}: {error}", flush=True)
-                server.close()
-                self.listening[port] = None
-                continue
-            server.listen(128)
-            self.listening[port] = server
-            threading.Thread(target=self.accept, args=(server, port), name=f"alb-{port}", daemon=True).start()
-
-    def loop(self):
-        """Opens the ports of new listeners every few seconds, logging a failed round without stopping."""
-        while True:
-            try:
-                self.reconcile()
-            except Exception as error:
-                print(f"load balancers: {error}", flush=True)
-            time.sleep(self.INTERVAL_SECONDS)
-
-    def accept(self, server, port):
-        """Accepts the connections of one port, each in its own thread."""
-        while True:
-            connection, client = server.accept()
-            threading.Thread(target=self.serve, args=(connection, client[0], port), daemon=True).start()
-
-    def secure(self, connection):
-        """Completes the TLS handshake of a connection that starts one, with the certificate of its server name."""
-        first = connection.recv(1, socket.MSG_PEEK)
-        if not first or first[0] != self.TLS_HANDSHAKE:
-            return connection, False
-        return self.server_context().wrap_socket(connection, server_side=True), True
-
-    def server_context(self):
-        """Returns the TLS context of the listeners, which presents the certificate of each server name."""
-        if self.tls is None:
-            context = self.certificates.issue("localhost")
-
-            def by_name(tls, name, _):
-                if name:
-                    tls.context = self.certificates.context(name)
-
-            context.sni_callback = by_name
-            self.tls = context
-        return self.tls
-
-    def serve(self, connection, source, port):
-        """Serves the requests of one connection."""
-        try:
-            connection.settimeout(self.IDLE_SECONDS)
-            connection, secure = self.secure(connection)
-            request, rest = HttpRequestHead.read(connection)
-            if request is not None:
-                self.answer(connection, request, rest, source, port, secure)
-        except (OSError, ValueError, ssl.SSLError):
-            pass
-        finally:
-            connection.close()
+    def ports(self):
+        """Returns every port a listener listens on."""
+        return self.directory.ports()
 
     def answer(self, connection, request, rest, source, port, secure):
-        """Answers one request with the action of its rule."""
-        found = self.directory.find(request.host)
-        listener = self.directory.listener(found[1], port) if found else None
+        """Answers one request to the DNS name of a load balancer with the action of its rule."""
+        backend, balancer = self.directory.find(request.host)
+        listener = self.directory.listener(balancer, port)
         if listener is None:
-            return self.respond(connection, 404, "text/plain", "No load balancer listens on this name and port.\n")
+            return HttpExchange.respond(connection, 404, "text/plain", "No listener of the load balancer listens on this port.\n")
+        self.answer_listener(connection, request, rest, source, port, secure, backend, listener)
+
+    def answer_listener(self, connection, request, rest, source, port, secure, backend, listener):
+        """Answers one request that reached a listener, by the action of its rule."""
         action = self.rules.terminal(listener, request, source)
         if action is None:
-            return self.respond(connection, 503, "text/plain", "No rule of the listener answers the request.\n")
+            return HttpExchange.respond(connection, 503, "text/plain", "No rule of the listener answers the request.\n")
         if action.type == "fixed-response":
             config = action.data.get("FixedResponseConfig") or {}
-            return self.respond(
-                connection, int(config.get("StatusCode", 200)), config.get("ContentType", "text/plain"), config.get("MessageBody", "")
+            return HttpExchange.respond(
+                connection,
+                int(config.get("StatusCode", 200)),
+                config.get("ContentType", "text/plain"),
+                config.get("MessageBody", ""),
             )
         if action.type == "redirect":
             return self.redirect(connection, action.data.get("RedirectConfig") or {}, request, port, secure)
-        backend = found[0]
         group = self.directory.target_group(backend, self.choose_group(action))
         target = self.next_target(group)
         if target is None:
-            return self.respond(connection, 503, "text/plain", "The target group has no registered target.\n")
+            return HttpExchange.respond(connection, 503, "text/plain", "The target group has no registered target.\n")
         self.forward(connection, request, rest, source, port, secure, group, target)
 
     @staticmethod
@@ -338,16 +210,12 @@ class LoadBalancerGateway:
 
     def forward(self, connection, request, rest, source, port, secure, group, target):
         """Sends a request to a target and relays the exchange until either side closes."""
+        https = (getattr(group, "protocol", "HTTP") or "HTTP").upper() == "HTTPS"
         try:
-            upstream = socket.create_connection((target["Id"], int(target["Port"])), timeout=self.CONNECT_SECONDS)
+            upstream = HttpExchange.connect(target["Id"], target["Port"], tls=https)
         except OSError:
-            return self.respond(connection, 502, "text/plain", "The target did not accept the connection.\n")
+            return HttpExchange.respond(connection, 502, "text/plain", "The target did not accept the connection.\n")
         try:
-            if (getattr(group, "protocol", "HTTP") or "HTTP").upper() == "HTTPS":
-                insecure = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
-                insecure.check_hostname = False
-                insecure.verify_mode = ssl.CERT_NONE
-                upstream = insecure.wrap_socket(upstream)
             forwarded = request.header("x-forwarded-for")
             upstream.sendall(
                 request.encode(
@@ -359,49 +227,12 @@ class LoadBalancerGateway:
                 )
                 + rest
             )
-            upstream.settimeout(self.IDLE_SECONDS)
-            self.splice(connection, upstream)
+            HttpExchange.splice(connection, upstream)
         finally:
             upstream.close()
 
-    def splice(self, first, second):
-        """Copies bytes both ways between two connections until one closes or both stay idle."""
-        sockets = [first, second]
-        while True:
-            ready = [item for item in sockets if isinstance(item, ssl.SSLSocket) and item.pending()]
-            if not ready:
-                ready, _, _ = select.select(sockets, [], [], self.IDLE_SECONDS)
-                if not ready:
-                    return
-            for item in ready:
-                data = item.recv(65536)
-                if not data:
-                    return
-                (second if item is first else first).sendall(data)
-
     @staticmethod
-    def respond(connection, status, content_type, body):
-        """Answers a request with a status and a body, and closes the exchange."""
-        payload = (body or "").encode("utf-8")
-        connection.sendall(
-            (
-                f"HTTP/1.1 {status} {LoadBalancerGateway.reason(status)}\r\nServer: awselb/2.0\r\n"
-                f"Content-Type: {content_type}\r\nContent-Length: {len(payload)}\r\nConnection: close\r\n\r\n"
-            ).encode("latin-1")
-            + payload
-        )
-
-    @staticmethod
-    def reason(status):
-        """Returns the reason phrase of an HTTP status."""
-        from http import HTTPStatus
-
-        try:
-            return HTTPStatus(status).phrase
-        except ValueError:
-            return "Status"
-
-    def redirect(self, connection, config, request, port, secure):
+    def redirect(connection, config, request, port, secure):
         """Answers a redirect action with its location, keeping each part it leaves as #{part}."""
         parts = {
             "protocol": "https" if secure else "http",
@@ -426,10 +257,4 @@ class LoadBalancerGateway:
         authority = host if target_port == default else f"{host}:{target_port}"
         location = f"{protocol}://{authority}/{path.lstrip('/')}" + (f"?{query}" if query else "")
         status = 301 if config.get("StatusCode", "HTTP_301") == "HTTP_301" else 302
-        payload = b""
-        connection.sendall(
-            (
-                f"HTTP/1.1 {status} {self.reason(status)}\r\nServer: awselb/2.0\r\nLocation: {location}\r\n"
-                f"Content-Length: {len(payload)}\r\nConnection: close\r\n\r\n"
-            ).encode("latin-1")
-        )
+        HttpExchange.respond(connection, status, None, b"", [("Location", location)])
