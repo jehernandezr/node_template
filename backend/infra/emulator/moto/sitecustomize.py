@@ -8,9 +8,12 @@ from applicationautoscaling import ApplicationAutoScalingTags
 from budgets import BudgetSubscribers, BudgetTags
 from cloudfront import CloudFrontDistributionReadBack, CloudFrontPolicies
 from ecr import EcrOnEmulatorRegistry
+from ec2_network_interfaces import NetworkInterfacePrivateDnsNames
 from ec2_security_group_rules import SecurityGroupRuleDescriptions
 from elasticache import ElastiCacheServerless
+from ecs_agent import EcsAgent
 from ecs_services import EcsServiceDeployments, EcsServiceSettings
+from ecs_task_resources import EcsTaskResources
 from efs_backup_policies import EfsBackupPolicies
 from rds import RdsOnEmulatorPostgres, RdsReadBack
 from rds_resource_ids import UniqueDbiResourceIds
@@ -34,11 +37,13 @@ for patch in (
     RdsReadBack,
     EfsBackupPolicies,
     SecurityGroupRuleDescriptions,
+    NetworkInterfacePrivateDnsNames,
     EcrOnEmulatorRegistry,
     CloudFrontPolicies,
     CloudFrontDistributionReadBack,
     EcsServiceSettings,
     EcsServiceDeployments,
+    EcsTaskResources,
     ElastiCacheServerless,
     SesReceiptRuleDeletes,
     SesV2ConfigurationSets,
@@ -48,5 +53,6 @@ for patch in (
     SesV2MailFrom,
     SesV2Routes,
     VpcLatticeOperations,
+    EcsAgent,
 ):
     patch.install()

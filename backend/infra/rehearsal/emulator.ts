@@ -857,6 +857,11 @@ export class EmulatorStack {
   static OPENOBSERVE_EMAIL = 'root@emulator.local';
   static DATABASE_USER = 'platform';
   static LAMBDA_CONTAINERS = 'nt-emulator-localstack-lambda';
+  static ECS_CONTAINERS = 'nt-emulator-ecs-';
+  static RUNTIME_CONTAINERS = [
+    EmulatorStack.LAMBDA_CONTAINERS,
+    EmulatorStack.ECS_CONTAINERS,
+  ];
   static MEMORY_VARIABLES = [
     'EMULATOR_AWS_MEMORY',
     'EMULATOR_LOCALSTACK_MEMORY',
@@ -1122,13 +1127,19 @@ export class EmulatorStack {
     return join(this.stateDir, EmulatorRouter.CONFIG_FILE);
   }
 
-  /** Stops the stack, in either profile, and the Lambda containers LocalStack left, and keeps its volumes. */
+  /**
+   * Stops the stack, in either profile, with the Lambda containers LocalStack left and the task containers the ECS
+   * agent runs, and keeps its volumes.
+   */
   down() {
     this.#removeLambdaContainers();
     this.compose(['down'], true);
   }
 
-  /** Stops the stack, in either profile, with the Lambda containers LocalStack left, and removes its volumes. */
+  /**
+   * Stops the stack, in either profile, with the Lambda containers LocalStack left and the task containers the ECS
+   * agent runs, and removes its volumes.
+   */
   destroy() {
     this.#removeLambdaContainers();
     this.compose(['down', '-v'], true);
@@ -1217,6 +1228,7 @@ export class EmulatorStack {
       EMULATOR_DB_PASSWORD: this.databasePassword(),
       EMULATOR_ENGINE_SOCKET: this.engine.socket(),
       EMULATOR_TLS_DIR: this.certificates.dir,
+      EMULATOR_LIMIT_MEMORY: this.engine.limitsMemory() ? '1' : '0',
       EMULATOR_ROUTER_CONFIG: this.routerConfig(),
       EMULATOR_OPENOBSERVE_EMAIL: openObserve.email,
       EMULATOR_OPENOBSERVE_PASSWORD: openObserve.password,
@@ -1309,13 +1321,17 @@ export class EmulatorStack {
   }
 
   #removeLambdaContainers() {
-    const listed = this.runner.run(
-      this.engine.name(),
-      ['ps', '-aq', '--filter', `name=${EmulatorStack.LAMBDA_CONTAINERS}`],
-      { cwd: this.root, env: this.composeEnvironment() },
-    );
-    const ids = listed.stdout.split('\n').filter((id) => id.trim() !== '');
-    if (listed.status === 0 && ids.length > 0) {
+    const ids = EmulatorStack.RUNTIME_CONTAINERS.flatMap((prefix) => {
+      const listed = this.runner.run(
+        this.engine.name(),
+        ['ps', '-aq', '--filter', `name=${prefix}`],
+        { cwd: this.root, env: this.composeEnvironment() },
+      );
+      return listed.status === 0
+        ? listed.stdout.split('\n').filter((id) => id.trim() !== '')
+        : [];
+    });
+    if (ids.length > 0) {
       this.runner.run(this.engine.name(), ['rm', '-f', ...ids], {
         cwd: this.root,
         env: this.composeEnvironment(),

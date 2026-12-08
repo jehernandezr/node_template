@@ -27,9 +27,13 @@ services:
   moto:
     environment:
       EMULATOR_DB_CA: /emulator/tls/ca.pem
+      EMULATOR_ENGINE_SOCKET_PATH: /var/run/docker.sock
+      EMULATOR_CA_HOST_PATH: ${EMULATOR_TLS_DIR:?set by emulator-cli.ts}/ca.pem
+      EMULATOR_LIMIT_MEMORY: ${EMULATOR_LIMIT_MEMORY:-1}
       EMULATOR_CACHE_HOST: valkey-cluster-1
     volumes:
       - ${EMULATOR_TLS_DIR:?set by emulator-cli.ts}/ca.pem:/emulator/tls/ca.pem:ro
+      - ${EMULATOR_ENGINE_SOCKET:?set by emulator-cli.ts}:/var/run/docker.sock
     mem_limit: ${EMULATOR_MOTO_MEMORY:-384m}
 
   openobserve:
