@@ -1176,10 +1176,11 @@ describe('EmulatorRouter', () => {
 const FAKE_ECS = {
   'fake_ecs.py': [
     'class Definition:',
-    '    def __init__(self, arn, containers, memory="512"):',
+    '    def __init__(self, arn, containers, memory="512", task_role_arn=None):',
     '        self.arn = arn',
     '        self.container_definitions = containers',
     '        self.memory = memory',
+    '        self.task_role_arn = task_role_arn',
     'class Service:',
     '    def __init__(self, name, definition, desired):',
     '        self.name = name',
@@ -1244,6 +1245,8 @@ const FAKE_ECS = {
     'class Secrets:',
     '    def value(self, value_from):',
     '        return "secret of " + value_from.split(":")[-1]',
+    '    def role(self, role_arn, region, session_name):',
+    '        return {"AWS_ACCESS_KEY_ID": "ASIA" + role_arn.split("/")[-1], "AWS_SECRET_ACCESS_KEY": "secret", "AWS_SESSION_TOKEN": session_name}',
   ].join('\n'),
 };
 
@@ -3074,6 +3077,7 @@ describe('the emulator patches', () => {
         'boto3.py': 'client = "boto3 client"',
         'moto/ecs/models.py': 'ecs_backends = {}',
         'moto/elbv2/models.py': 'elbv2_backends = {}',
+        'moto/vpclattice/models.py': 'vpclattice_backends = {}',
         'moto/moto_api/__init__.py': [
           'class StateManager:',
           '    transitions = {}',
@@ -3179,6 +3183,80 @@ describe('the emulator patches', () => {
       "{'tg/api': {'10.0.0.1': 3000, '10.0.0.2': 3000}, 'tg/admin': {'10.0.0.1': 3001, '10.0.0.2': 3001}}",
       "{'tg/api': {'10.0.0.1': 3000}, 'tg/admin': {'10.0.0.1': 3001}}",
       "{'tg/api': {}, 'tg/admin': {}} []",
+    ]);
+  });
+
+  it('gives a container a session of the task role of its task definition, and test credentials without one', () => {
+    const printed = python(FAKE_ECS, [
+      'from ecs_agent import EcsAgent',
+      'from fake_ecs import Backend, Definition, Engine, Secrets, Service',
+      'api = {"name": "api", "image": "api"}',
+      'backend = Backend([Definition("td:1", [api], task_role_arn="arn:aws:iam::000000000000:role/dev-api-task"), Definition("td:2", [api])])',
+      'engine = Engine()',
+      'agent = EcsAgent({"000000000000": {"us-east-1": backend}}, engine, Secrets(), {"aws_endpoint": "http://aws:4566", "network": "nt-emulator"})',
+      'backend.services["dev:api"] = Service("api", "td:1", 1)',
+      'backend.services["dev:job"] = Service("job", "td:2", 1)',
+      'agent.reconcile()',
+      'for item in sorted(engine.containers_by_id.values(), key=lambda item: item["Names"]):',
+      '    print(sorted(entry for entry in item["Spec"]["Env"] if entry.startswith(("AWS_ACCESS", "AWS_SECRET", "AWS_SESSION"))))',
+    ]).split('\n');
+
+    assert.deepEqual(printed, [
+      "['AWS_ACCESS_KEY_ID=ASIAdev-api-task', 'AWS_SECRET_ACCESS_KEY=secret', 'AWS_SESSION_TOKEN=ecs-task']",
+      "['AWS_ACCESS_KEY_ID=000000000000', 'AWS_SECRET_ACCESS_KEY=test']",
+    ]);
+  });
+
+  it('assumes a task role in the STS of the account of the role', () => {
+    const printed = python({}, [
+      'from ecs_agent import TaskSecrets',
+      'class Client:',
+      '    def __init__(self, service, **settings):',
+      '        self.service, self.settings = service, settings',
+      '    def assume_role(self, **arguments):',
+      '        print(self.service, self.settings["aws_access_key_id"], self.settings["region_name"], sorted(arguments.items()))',
+      '        return {"Credentials": {"AccessKeyId": "ASIA1", "SecretAccessKey": "s", "SessionToken": "t"}}',
+      'print(TaskSecrets("http://aws:4566", Client).role("arn:aws:iam::111111111111:role/dev-api-task", "eu-west-1", "ecs-task"))',
+    ]).split('\n');
+
+    assert.deepEqual(printed, [
+      "sts 111111111111 eu-west-1 [('DurationSeconds', 43200), ('RoleArn', 'arn:aws:iam::111111111111:role/dev-api-task'), ('RoleSessionName', 'ecs-task')]",
+      "{'AWS_ACCESS_KEY_ID': 'ASIA1', 'AWS_SECRET_ACCESS_KEY': 's', 'AWS_SESSION_TOKEN': 't'}",
+    ]);
+  });
+
+  it('registers each service container in the VPC Lattice target groups of its service at the port of its port mapping', () => {
+    const printed = python(FAKE_ECS, [
+      'from ecs_agent import EcsAgent, LatticeTargets',
+      'from fake_ecs import Backend, Definition, Engine, Secrets, Service',
+      'class Group:',
+      '    def __init__(self, id):',
+      '        self.id, self.arn = id, "arn:aws:vpc-lattice:us-east-1:000000000000:targetgroup/" + id',
+      'class Lattice:',
+      '    def __init__(self):',
+      '        self.target_groups = {"tg-1": Group("tg-1")}',
+      'lattice = Lattice()',
+      'api = {"name": "api", "image": "api", "portMappings": [{"name": "http", "containerPort": 3000}, {"name": "lattice", "containerPort": 3100}]}',
+      'backend = Backend([Definition("td:1", [api])])',
+      'engine = Engine()',
+      'agent = EcsAgent({"000000000000": {"us-east-1": backend}}, engine, Secrets(), {"aws_endpoint": "http://aws:4566", "network": "nt-emulator"}, None, LatticeTargets({"000000000000": {"us-east-1": lattice}}))',
+      'service = Service("api", "td:1", 2)',
+      'service.vpc_lattice_configurations = [{"roleArn": "r", "targetGroupArn": lattice.target_groups["tg-1"].arn, "portName": "lattice"}]',
+      'backend.services["dev:api"] = service',
+      'agent.reconcile()',
+      'print(sorted(lattice.target_groups["tg-1"]._targets.values(), key=lambda item: item["id"]))',
+      'service.desired_count = 1',
+      'agent.reconcile()',
+      'print(list(lattice.target_groups["tg-1"]._targets.values()))',
+      'service.status = "INACTIVE"',
+      'agent.reconcile()',
+      'print(lattice.target_groups["tg-1"]._targets)',
+    ]).split('\n');
+
+    assert.deepEqual(printed, [
+      "[{'id': '10.0.0.1', 'port': 3100}, {'id': '10.0.0.2', 'port': 3100}]",
+      "[{'id': '10.0.0.1', 'port': 3100}]",
+      '{}',
     ]);
   });
 
