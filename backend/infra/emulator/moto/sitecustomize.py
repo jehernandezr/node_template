@@ -4,10 +4,12 @@ Python imports this module at startup because the emulator compose file puts its
 of the folder fixes one service so Moto answers as AWS does; nothing here changes the real path.
 """
 
+from applicationautoscaling import ApplicationAutoScalingTags
+from budgets import BudgetSubscribers, BudgetTags
 from cloudfront import CloudFrontDistributionReadBack, CloudFrontPolicies
 from ec2_security_group_rules import SecurityGroupRuleDescriptions
 from elasticache import ElastiCacheServerless
-from ecs_services import EcsServiceSettings
+from ecs_services import EcsServiceDeployments, EcsServiceSettings
 from efs_backup_policies import EfsBackupPolicies
 from rds import RdsOnEmulatorPostgres, RdsReadBack
 from rds_resource_ids import UniqueDbiResourceIds
@@ -24,6 +26,9 @@ from vpc_lattice import VpcLatticeOperations
 
 for patch in (
     UniqueDbiResourceIds,
+    ApplicationAutoScalingTags,
+    BudgetSubscribers,
+    BudgetTags,
     RdsOnEmulatorPostgres,
     RdsReadBack,
     EfsBackupPolicies,
@@ -31,6 +36,7 @@ for patch in (
     CloudFrontPolicies,
     CloudFrontDistributionReadBack,
     EcsServiceSettings,
+    EcsServiceDeployments,
     ElastiCacheServerless,
     SesReceiptRuleDeletes,
     SesV2ConfigurationSets,

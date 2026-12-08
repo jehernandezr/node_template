@@ -510,7 +510,7 @@ describe('EmulatorEndpoints', () => {
 });
 
 describe('EmulatorTerraform', () => {
-  it('ignores what the emulator does not read back, after the ignore_changes a resource declares', () => {
+  it('generates no drift override: the emulator reads every attribute back and deletes every resource', () => {
     const work = folder();
     const target = join(work, EmulatorTerraform.SOURCE);
     const terraform = new EmulatorTerraform({
@@ -521,58 +521,19 @@ describe('EmulatorTerraform', () => {
 
     terraform.prepare(work);
 
-    const fargate = readFileSync(
-      join(
-        target,
-        'modules',
-        'service-fargate',
-        EmulatorTerraform.DRIFT_OVERRIDE,
-      ),
-      'utf8',
-    );
-    assert.match(
-      fargate,
-      /resource "aws_ecs_service" "this" \{\n {2}wait_for_steady_state = false\n {2}lifecycle \{\n {4}ignore_changes = \[desired_count, vpc_lattice_configurations\]/,
-    );
-    assert.doesNotMatch(fargate, /aws_vpc_security_group_ingress_rule/);
-    assert.ok(
-      !existsSync(
-        join(target, 'modules', 'valkey', EmulatorTerraform.DRIFT_OVERRIDE),
-      ),
-    );
-    for (const [type, entry] of Object.entries(terraform.drift)) {
-      assert.ok(
-        (entry.ignore ?? []).length + Object.keys(entry.values ?? {}).length >
-          0 || entry.destroy === false,
-        type,
-      );
-      assert.ok(entry.reason !== '', type);
-    }
+    const overrides: string[] = [];
+    const walk = (path: string) => {
+      for (const entry of readdirSync(path, { withFileTypes: true })) {
+        const child = join(path, entry.name);
+        if (entry.isDirectory()) walk(child);
+        else if (entry.name === EmulatorTerraform.DRIFT_OVERRIDE)
+          overrides.push(child);
+      }
+    };
+    walk(target);
+    assert.deepEqual(overrides, []);
+    assert.deepEqual(terraform.drift, {});
     assert.deepEqual(terraform.undeletableTypes(), []);
-    assert.doesNotMatch(
-      readFileSync(
-        join(
-          target,
-          'modules',
-          'service-fargate',
-          EmulatorTerraform.DRIFT_OVERRIDE,
-        ),
-        'utf8',
-      ),
-      /aws_vpclattice/,
-    );
-    assert.equal(
-      existsSync(
-        join(
-          ROOT,
-          EmulatorTerraform.SOURCE,
-          'modules',
-          'service-fargate',
-          EmulatorTerraform.DRIFT_OVERRIDE,
-        ),
-      ),
-      false,
-    );
   });
 
   it('copies the tree with a provider override in each stack and the emulator overrides, leaving the source alone', () => {
@@ -1844,6 +1805,55 @@ describe('the emulator patches', () => {
     assert.equal(printed, '[True, True, False, False]');
   });
 
+  it('keeps the KMS key of a LocalStack function and answers it with its configuration', () => {
+    const printed = python(
+      {
+        'localstack/services/lambda_/api_utils.py': [
+          'def map_config_out(version, return_qualified_arn=False):',
+          '    return {"FunctionName": version.id.function_name}',
+        ].join('\n'),
+        'localstack/services/lambda_/provider.py': [
+          'class LambdaProvider:',
+          '    def create_function(self, context, request):',
+          '        return "created"',
+          '    def update_function_configuration(self, context, request):',
+          '        return "updated"',
+          '    def delete_function(self, context, function_name, qualifier=None, **kwargs):',
+          '        return "deleted"',
+        ].join('\n'),
+      },
+      [
+        'from lambda_kms_keys import LambdaKmsKeys',
+        'LambdaKmsKeys.install()',
+        'from localstack.services.lambda_ import api_utils',
+        'from localstack.services.lambda_.provider import LambdaProvider',
+        'class Context:',
+        '    account_id = "000000000000"',
+        '    region = "us-east-1"',
+        'class Id:',
+        '    account = "000000000000"',
+        '    region = "us-east-1"',
+        '    function_name = "dev-tasks-api"',
+        'class Version:',
+        '    id = Id()',
+        'provider = LambdaProvider()',
+        'print(provider.create_function(Context(), {"FunctionName": "dev-tasks-api", "KMSKeyArn": "arn:key"}), api_utils.map_config_out(Version()))',
+        'provider.update_function_configuration(Context(), {"FunctionName": "arn:aws:lambda:us-east-1:000000000000:function:dev-tasks-api", "KMSKeyArn": ""})',
+        'print(api_utils.map_config_out(Version()))',
+        'provider.create_function(Context(), {"FunctionName": "dev-tasks-api", "KMSKeyArn": "arn:key2"})',
+        'provider.delete_function(Context(), "dev-tasks-api")',
+        'print(api_utils.map_config_out(Version()))',
+      ],
+      LOCALSTACK_PATCHES,
+    ).split('\n');
+
+    assert.deepEqual(printed, [
+      "created {'FunctionName': 'dev-tasks-api', 'KMSKeyArn': 'arn:key'}",
+      "{'FunctionName': 'dev-tasks-api'}",
+      "{'FunctionName': 'dev-tasks-api'}",
+    ]);
+  });
+
   it('removes the redrive allow policy SetQueueAttributes clears on a LocalStack queue', () => {
     const printed = python(
       {
@@ -2334,6 +2344,164 @@ describe('the emulator patches', () => {
       "None {'QueryString': False}",
       'False acm True',
       "'OAC1' ''",
+    ]);
+  });
+
+  it('keeps the tags of an Application Auto Scaling target and lists, adds and removes them', () => {
+    const printed = python(
+      {
+        'moto/applicationautoscaling/responses.py': [
+          'import json',
+          'class Backend:',
+          '    pass',
+          'BACKEND = Backend()',
+          'class ApplicationAutoScalingResponse:',
+          '    def __init__(self, params):',
+          '        self.applicationautoscaling_backend = BACKEND',
+          '        self.params = params',
+          '    def _get_param(self, name):',
+          '        return self.params.get(name)',
+          '    def register_scalable_target(self):',
+          '        return json.dumps({"ScalableTargetARN": "arn:target"})',
+        ].join('\n'),
+      },
+      [
+        'from applicationautoscaling import ApplicationAutoScalingTags',
+        'ApplicationAutoScalingTags.install()',
+        'from moto.applicationautoscaling.responses import ApplicationAutoScalingResponse',
+        'call = lambda op, params: getattr(ApplicationAutoScalingResponse(params), op)()',
+        'print(call("register_scalable_target", {"Tags": {"Stack": "service"}}))',
+        'call("tag_resource", {"ResourceARN": "arn:target", "Tags": {"Name": "tasks"}})',
+        'call("untag_resource", {"ResourceARN": "arn:target", "TagKeys": ["Stack"]})',
+        'print(call("list_tags_for_resource", {"ResourceARN": "arn:target"}), call("list_tags_for_resource", {"ResourceARN": "arn:other"}))',
+      ],
+    ).split('\n');
+
+    assert.deepEqual(printed, [
+      '{"ScalableTargetARN": "arn:target"}',
+      '{"Tags": {"Name": "tasks"}} {"Tags": {}}',
+    ]);
+  });
+
+  it('brings an ECS service to its desired count and answers its deployments as SUCCESSFUL', () => {
+    const printed = python(
+      {
+        'moto/core/responses.py': [
+          'class ActionResult:',
+          '    def __init__(self, result):',
+          '        self.result = result',
+        ].join('\n'),
+        'moto/ecs/responses.py': [
+          'class Service:',
+          '    def __init__(self, name, desired):',
+          '        self.name = name',
+          '        self.arn = "arn:aws:ecs:us-east-1:000000000000:service/dev/" + name',
+          '        self.cluster_arn = "arn:aws:ecs:us-east-1:000000000000:cluster/dev"',
+          '        self.cluster_name = "dev"',
+          '        self.desired_count = desired',
+          '        self.running_count = 0',
+          '        self.pending_count = desired',
+          '        self.deployments = [{"id": "ecs-svc/42", "createdAt": "t0", "updatedAt": "t1", "rolloutState": "IN_PROGRESS", "runningCount": 0}]',
+          'class Backend:',
+          '    def __init__(self):',
+          '        self.services = {}',
+          'BACKEND = Backend()',
+          'class EC2ContainerServiceResponse:',
+          '    def __init__(self, params):',
+          '        self.ecs_backend = BACKEND',
+          '        self.params = params',
+          '    def _get_param(self, name):',
+          '        return self.params.get(name)',
+          '    def create_service(self):',
+          '        BACKEND.services["dev:" + self.params["serviceName"]] = Service(self.params["serviceName"], self.params["desiredCount"])',
+          '        return "created"',
+          '    def update_service(self):',
+          '        return "updated"',
+          '    def describe_services(self):',
+          '        return "described"',
+        ].join('\n'),
+      },
+      [
+        'from ecs_services import EcsServiceDeployments',
+        'EcsServiceDeployments.install()',
+        'from moto.ecs.responses import BACKEND, EC2ContainerServiceResponse',
+        'call = lambda op, params: getattr(EC2ContainerServiceResponse(params), op)()',
+        'call("create_service", {"serviceName": "api", "desiredCount": 2})',
+        'service = BACKEND.services["dev:api"]',
+        'print(service.running_count, service.pending_count, service.deployments[0]["rolloutState"], service.deployments[0]["runningCount"])',
+        'listed = call("list_service_deployments", {"cluster": "dev", "service": "api"}).result["serviceDeployments"]',
+        'print(listed[0]["status"], listed[0]["serviceDeploymentArn"])',
+        'described = call("describe_service_deployments", {"serviceDeploymentArns": [listed[0]["serviceDeploymentArn"]]}).result',
+        'print(described["serviceDeployments"][0]["targetServiceRevision"]["runningTaskCount"], described["failures"])',
+        'print(call("list_service_deployments", {"cluster": "dev", "service": "other"}).result)',
+      ],
+    ).split('\n');
+
+    assert.deepEqual(printed, [
+      '2 0 COMPLETED 2',
+      'SUCCESSFUL arn:aws:ecs:us-east-1:000000000000:service-deployment/dev/api/42',
+      '2 []',
+      "{'serviceDeployments': []}",
+    ]);
+  });
+
+  it('answers the subscribers of a budget notification and the tags of a budget', () => {
+    const printed = python(
+      {
+        'moto/budgets/exceptions.py':
+          'class NotFoundException(Exception):\n    pass',
+        'moto/budgets/responses.py': [
+          'import json',
+          'class Notification:',
+          '    def __init__(self, details, subscribers):',
+          '        self.details = details',
+          '        self.subscribers = subscribers',
+          'class Budget:',
+          '    def __init__(self):',
+          '        self.notifications = [Notification({"NotificationType": "ACTUAL", "ComparisonOperator": "GREATER_THAN", "Threshold": 80.0, "ThresholdType": "PERCENTAGE"}, [{"SubscriptionType": "EMAIL", "Address": "ops@example.com"}])]',
+          'class Backend:',
+          '    def __init__(self):',
+          '        self.budgets = {"000000000000": {"dev-monthly": Budget()}}',
+          'BACKEND = Backend()',
+          'class BudgetsResponse:',
+          '    def __init__(self, params):',
+          '        self.backend = BACKEND',
+          '        self.params = params',
+          '    def _get_param(self, name):',
+          '        return self.params.get(name)',
+          '    def create_budget(self):',
+          '        return json.dumps({})',
+        ].join('\n'),
+      },
+      [
+        'import json',
+        'from budgets import BudgetSubscribers, BudgetTags',
+        'BudgetSubscribers.install()',
+        'BudgetTags.install()',
+        'from moto.budgets.exceptions import NotFoundException',
+        'from moto.budgets.responses import BudgetsResponse',
+        'call = lambda op, params: getattr(BudgetsResponse(params), op)()',
+        'where = {"AccountId": "000000000000", "BudgetName": "dev-monthly", "Notification": {"NotificationType": "ACTUAL", "ComparisonOperator": "GREATER_THAN", "Threshold": 80, "ThresholdType": "PERCENTAGE"}}',
+        'call("create_subscriber", {**where, "Subscriber": {"SubscriptionType": "SNS", "Address": "arn:topic"}})',
+        'call("update_subscriber", {**where, "OldSubscriber": {"SubscriptionType": "EMAIL", "Address": "ops@example.com"}, "NewSubscriber": {"SubscriptionType": "EMAIL", "Address": "dev@example.com"}})',
+        'call("delete_subscriber", {**where, "Subscriber": {"SubscriptionType": "SNS", "Address": "arn:topic"}})',
+        'print(call("describe_subscribers_for_notification", where))',
+        'try:',
+        '    call("describe_subscribers_for_notification", {**where, "Notification": {**where["Notification"], "Threshold": 90}})',
+        'except NotFoundException:',
+        '    print("no notification")',
+        'call("create_budget", {"AccountId": "000000000000", "Budget": {"BudgetName": "dev-monthly"}, "ResourceTags": [{"Key": "Stack", "Value": "platform"}]})',
+        'arn = "arn:aws:budgets::000000000000:budget/dev-monthly"',
+        'call("tag_resource", {"ResourceARN": arn, "ResourceTags": [{"Key": "Name", "Value": "dev"}, {"Key": "Stack", "Value": "global"}]})',
+        'call("untag_resource", {"ResourceARN": arn, "ResourceTagKeys": ["Name"]})',
+        'print(call("list_tags_for_resource", {"ResourceARN": arn}))',
+      ],
+    ).split('\n');
+
+    assert.deepEqual(printed, [
+      '{"Subscribers": [{"SubscriptionType": "EMAIL", "Address": "dev@example.com"}]}',
+      'no notification',
+      '{"ResourceTags": [{"Key": "Stack", "Value": "global"}]}',
     ]);
   });
 
