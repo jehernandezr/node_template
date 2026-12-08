@@ -417,11 +417,12 @@ class EcsAgent:
     def install(environ=os.environ):
         """Starts the agent in a thread of the Moto server when the engine socket is mounted, and leaves the status of
         each task to it instead of the clock of Moto, which stops a task a few DescribeTasks after it starts."""
+        from data_planes import DataPlanes
+
         path = environ.get("EMULATOR_ENGINE_SOCKET_PATH", "/var/run/docker.sock")
-        if not os.path.exists(path):
+        if not DataPlanes.in_server() or not os.path.exists(path):
             return
         import boto3
-        from data_planes import DataPlanes
         from moto.ecs.models import ecs_backends
         from moto.elbv2.models import elbv2_backends
         from moto.moto_api import state_manager

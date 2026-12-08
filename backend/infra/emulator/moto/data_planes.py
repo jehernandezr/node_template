@@ -21,6 +21,12 @@ class DataPlanes:
     CA_KEY = "EMULATOR_CA_KEY_PATH"
 
     @staticmethod
+    def in_server():
+        """Tells whether this process is the Moto server, the first process of its container, and not another Python
+        process started in the container, which imports this module too."""
+        return os.getpid() == 1
+
+    @staticmethod
     def serving(environ=os.environ):
         """Tells whether the Moto container serves the data planes: the key of the emulator CA is mounted."""
         return os.path.exists(environ.get(DataPlanes.CA_KEY, "/emulator/tls/ca.key"))
@@ -32,8 +38,8 @@ class DataPlanes:
 
     @staticmethod
     def install(environ=os.environ):
-        """Starts the DNS and the load balancers when the Moto container serves the data planes."""
-        if not DataPlanes.serving(environ):
+        """Starts the DNS and the load balancers when the Moto server serves the data planes."""
+        if not DataPlanes.in_server() or not DataPlanes.serving(environ):
             return
         from moto.elbv2.models import elbv2_backends
 

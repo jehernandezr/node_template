@@ -2927,7 +2927,7 @@ describe('the emulator patches', () => {
       "{'CPU': 128, 'MEMORY': 64, 'PORTS': [8080], 'PORTS_UDP': []}",
     );
   });
-  it('starts the ECS agent only where the engine socket is mounted, and leaves the status of tasks to it', () => {
+  it('starts the ECS agent only in the Moto server where the engine socket is mounted, and leaves the status of tasks to it', () => {
     const printed = python(
       {
         'boto3.py': 'client = "boto3 client"',
@@ -2954,6 +2954,10 @@ describe('the emulator patches', () => {
         'ecs_agent.EcsAgent.install({"EMULATOR_ENGINE_SOCKET_PATH": "/nowhere/docker.sock"})',
         'print(started, state_manager.transitions)',
         'socket = tempfile.NamedTemporaryFile()',
+        'ecs_agent.EcsAgent.install({"EMULATOR_ENGINE_SOCKET_PATH": socket.name})',
+        'print(started, state_manager.transitions)',
+        'import data_planes',
+        'data_planes.os.getpid = lambda: 1',
         'ecs_agent.EcsAgent.install({"EMULATOR_ENGINE_SOCKET_PATH": socket.name, "EMULATOR_CA_HOST_PATH": "/host/ca.pem", "EMULATOR_LIMIT_MEMORY": "0"})',
         'agent = started[0].target.__self__',
         'print(started[0].name, started[0].daemon, agent.engine.path == socket.name, agent.secrets.endpoint, agent.settings)',
@@ -2962,6 +2966,7 @@ describe('the emulator patches', () => {
     ).split('\n');
 
     assert.deepEqual(printed, [
+      '[] {}',
       '[] {}',
       "ecs-agent True True http://aws:4566 {'aws_endpoint': 'http://aws:4566', 'network': 'nt-emulator', 'ca': '/host/ca.pem', 'limit_memory': False, 'dns': None}",
       'manual True',
