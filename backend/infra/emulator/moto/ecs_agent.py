@@ -123,6 +123,11 @@ class Engine:
         status, answer = self.call("GET", f"/containers/{container}/json")
         return answer if status == 200 else None
 
+    def address(self, container, network):
+        """Returns the address of a container on a network, or None."""
+        state = self.inspect(container) or {}
+        return ((state.get("NetworkSettings") or {}).get("Networks") or {}).get(network, {}).get("IPAddress") or None
+
     def remove(self, container):
         """Stops and removes a container."""
         self.call("DELETE", f"/containers/{container}?force=true")
@@ -166,6 +171,42 @@ class TaskSecrets:
         return json.loads(secret)[key] if key else secret
 
 
+class LoadBalancerTargets:
+    """Registers the address of each service container in the target groups of its service, as ECS registers tasks."""
+
+    def __init__(self, backends):
+        """Takes the Moto ELBv2 backends, by account and region."""
+        self.backends = backends
+        self.registered = {}
+
+    def register(self, container, account, region, address, load_balancers):
+        """Registers a container at an address in the target group of each load balancer of its service, once."""
+        wanted = [
+            (item["targetGroupArn"], int(item["containerPort"]))
+            for item in load_balancers or []
+            if item.get("targetGroupArn") and item.get("containerPort")
+        ]
+        known = self.registered.get(container)
+        if known is not None and known["targets"] == wanted and known["address"] == address:
+            return
+        self.release(container)
+        backend = self.backends[account][region]
+        for arn, port in wanted:
+            backend.register_targets(arn, [{"Id": address, "Port": port}])
+        self.registered[container] = {"backend": backend, "address": address, "targets": wanted}
+
+    def release(self, container):
+        """Deregisters a container from every target group it was registered in."""
+        known = self.registered.pop(container, None)
+        if known is None:
+            return
+        for arn, port in known["targets"]:
+            try:
+                known["backend"].deregister_targets(arn, [{"Id": known["address"], "Port": port}])
+            except Exception:
+                pass
+
+
 class EcsAgent:
     """Reconciles the services and tasks of the Moto ECS with the containers of the engine."""
 
@@ -179,12 +220,14 @@ class EcsAgent:
     TASK_MODEL = "ecs::task"
     MEBIBYTE = 1024 * 1024
 
-    def __init__(self, backends, engine, secrets, settings):
-        """Takes the Moto ECS backends, the engine, the secrets reader and the settings of the emulator."""
+    def __init__(self, backends, engine, secrets, settings, targets=None):
+        """Takes the Moto ECS backends, the engine, the secrets reader, the settings of the emulator and the registry of
+        load balancer targets."""
         self.backends = backends
         self.engine = engine
         self.secrets = secrets
         self.settings = settings
+        self.targets = targets
 
     def every_backend(self):
         """Yields each ECS backend that exists, by account and region."""
@@ -218,6 +261,8 @@ class EcsAgent:
             if environment.get(name) and self.settings.get("ca")
         ]
         host = {"NetworkMode": self.settings["network"], "Binds": binds}
+        if self.settings.get("dns"):
+            host["Dns"] = [self.settings["dns"]]
         memory = container.get("memory") or definition.memory
         if memory and self.settings.get("limit_memory"):
             host["Memory"] = int(memory) * self.MEBIBYTE
@@ -263,7 +308,7 @@ class EcsAgent:
         mine = [item for item in running if item["Labels"].get(self.OWNER) == service.arn]
         for item in mine:
             if not any(f"/{name}" in item["Names"] for name in names):
-                self.engine.remove(item["Id"])
+                self.retire(item["Id"])
         for name in names:
             found = [item for item in mine if f"/{name}" in item["Names"]]
             current = next(
@@ -275,10 +320,11 @@ class EcsAgent:
                 None,
             )
             if current is not None:
+                self.register_targets(backend, service, current["Id"])
                 continue
             for item in found:
-                self.engine.remove(item["Id"])
-            self.start(
+                self.retire(item["Id"])
+            container = self.start(
                 name,
                 self.spec(
                     self.definition(backend, service.task_definition),
@@ -287,6 +333,21 @@ class EcsAgent:
                     {self.KIND: "service", self.OWNER: service.arn, self.DEFINITION: service.task_definition},
                 ),
             )
+            self.register_targets(backend, service, container)
+
+    def register_targets(self, backend, service, container):
+        """Registers a running service container in the target groups of the load balancers of its service."""
+        if self.targets is None or not getattr(service, "load_balancers", None):
+            return
+        address = self.engine.address(container, self.settings["network"])
+        if address:
+            self.targets.register(container, backend.account_id, backend.region_name, address, service.load_balancers)
+
+    def retire(self, container):
+        """Deregisters a container from its target groups, then stops and removes it."""
+        if self.targets is not None:
+            self.targets.release(container)
+        self.engine.remove(container)
 
     def reconcile_tasks(self, backend, running):
         """Runs each task started with RunTask once and stops the task with the exit code of its container."""
@@ -341,7 +402,7 @@ class EcsAgent:
             wanted |= self.reconcile_tasks(backend, running)
         for item in running:
             if not any(f"/{name}" in item["Names"] for name in wanted):
-                self.engine.remove(item["Id"])
+                self.retire(item["Id"])
 
     def loop(self):
         """Reconciles forever, every few seconds, and logs a failed round without stopping."""
@@ -360,7 +421,9 @@ class EcsAgent:
         if not os.path.exists(path):
             return
         import boto3
+        from data_planes import DataPlanes
         from moto.ecs.models import ecs_backends
+        from moto.elbv2.models import elbv2_backends
         from moto.moto_api import state_manager
 
         state_manager.set_transition(EcsAgent.TASK_MODEL, {"progression": "manual", "times": sys.maxsize})
@@ -374,6 +437,8 @@ class EcsAgent:
                 "network": environ.get("EMULATOR_NETWORK", "nt-emulator"),
                 "ca": environ.get("EMULATOR_CA_HOST_PATH", ""),
                 "limit_memory": environ.get("EMULATOR_LIMIT_MEMORY", "1") == "1",
+                "dns": DataPlanes.address() if DataPlanes.serving(environ) else None,
             },
+            LoadBalancerTargets(elbv2_backends),
         )
         threading.Thread(target=agent.loop, name="ecs-agent", daemon=True).start()

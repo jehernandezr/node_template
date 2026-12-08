@@ -1188,6 +1188,7 @@ const FAKE_ECS = {
     '        self.status = "ACTIVE"',
     '        self.task_definition = definition',
     '        self.desired_count = desired',
+    '        self.load_balancers = []',
     'class Container:',
     '    def __init__(self):',
     '        self.exitCode = 0',
@@ -1230,6 +1231,8 @@ const FAKE_ECS = {
     '    def inspect(self, id):',
     '        item = self.containers_by_id.get(id)',
     '        return item and {"State": {"Status": item["State"], "ExitCode": item["ExitCode"]}}',
+    '    def address(self, id, network):',
+    '        return "10.0.0." + id[1:] if id in self.containers_by_id and network == "nt-emulator" else None',
     '    def remove(self, id):',
     '        self.containers_by_id.pop(id, None)',
     '    def exit(self, name, code):',
@@ -2929,6 +2932,7 @@ describe('the emulator patches', () => {
       {
         'boto3.py': 'client = "boto3 client"',
         'moto/ecs/models.py': 'ecs_backends = {}',
+        'moto/elbv2/models.py': 'elbv2_backends = {}',
         'moto/moto_api/__init__.py': [
           'class StateManager:',
           '    transitions = {}',
@@ -2959,7 +2963,7 @@ describe('the emulator patches', () => {
 
     assert.deepEqual(printed, [
       '[] {}',
-      "ecs-agent True True http://aws:4566 {'aws_endpoint': 'http://aws:4566', 'network': 'nt-emulator', 'ca': '/host/ca.pem', 'limit_memory': False}",
+      "ecs-agent True True http://aws:4566 {'aws_endpoint': 'http://aws:4566', 'network': 'nt-emulator', 'ca': '/host/ca.pem', 'limit_memory': False, 'dns': None}",
       'manual True',
     ]);
   });
@@ -2989,5 +2993,247 @@ describe('the emulator patches', () => {
     ).split('\n');
 
     assert.deepEqual(printed, ['ip-10-9-1-7.ec2.internal', 'named by moto']);
+  });
+  it('registers each service container in the target groups of its service and deregisters it when it goes', () => {
+    const printed = python(FAKE_ECS, [
+      'from ecs_agent import EcsAgent, LoadBalancerTargets',
+      'from fake_ecs import Backend, Definition, Engine, Secrets, Service',
+      'class Balancers:',
+      '    def __init__(self):',
+      '        self.groups = {"tg/api": {}, "tg/admin": {}}',
+      '    def register_targets(self, arn, targets):',
+      '        for item in targets:',
+      '            self.groups[arn][item["Id"]] = item["Port"]',
+      '    def deregister_targets(self, arn, targets):',
+      '        for item in targets:',
+      '            del self.groups[arn][item["Id"]]',
+      'balancers = Balancers()',
+      'backend = Backend([Definition("td:1", [{"name": "api", "image": "api"}])])',
+      'engine = Engine()',
+      'settings = {"aws_endpoint": "http://aws:4566", "network": "nt-emulator", "dns": "10.0.0.250"}',
+      'agent = EcsAgent({"000000000000": {"us-east-1": backend}}, engine, Secrets(), settings, LoadBalancerTargets({"000000000000": {"us-east-1": balancers}}))',
+      'service = Service("api", "td:1", 2)',
+      'service.load_balancers = [{"targetGroupArn": "tg/api", "containerName": "api", "containerPort": 3000}]',
+      'backend.services["dev:api"] = service',
+      'agent.reconcile()',
+      'print(balancers.groups, engine.containers_by_id["c1"]["Spec"]["HostConfig"]["Dns"])',
+      'service.load_balancers.append({"targetGroupArn": "tg/admin", "containerName": "api", "containerPort": 3001})',
+      'agent.reconcile()',
+      'print(balancers.groups)',
+      'service.desired_count = 1',
+      'agent.reconcile()',
+      'print(balancers.groups)',
+      'service.status = "INACTIVE"',
+      'agent.reconcile()',
+      'print(balancers.groups, engine.names())',
+    ]).split('\n');
+
+    assert.deepEqual(printed, [
+      "{'tg/api': {'10.0.0.1': 3000, '10.0.0.2': 3000}, 'tg/admin': {}} ['10.0.0.250']",
+      "{'tg/api': {'10.0.0.1': 3000, '10.0.0.2': 3000}, 'tg/admin': {'10.0.0.1': 3001, '10.0.0.2': 3001}}",
+      "{'tg/api': {'10.0.0.1': 3000}, 'tg/admin': {'10.0.0.1': 3001}}",
+      "{'tg/api': {}, 'tg/admin': {}} []",
+    ]);
+  });
+
+  it('answers the DNS names of the data planes with the address of Moto and forwards every other query', () => {
+    const printed = python({}, [
+      'import struct',
+      'from dataplane.dns import EmulatorDns',
+      'def query(name, kind):',
+      '    labels = b"".join(bytes([len(part)]) + part.encode() for part in name.split("."))',
+      '    return struct.pack("!HHHHHH", 7, 0x0100, 1, 0, 0, 0) + labels + b"\\x00" + struct.pack("!HH", kind, 1)',
+      'class Forwarding(EmulatorDns):',
+      '    def forward(self, packet):',
+      '        return b"forwarded " + packet[12:20]',
+      'dns = Forwarding(lambda name: "10.89.3.24" if name.endswith(".elb.amazonaws.com") else None, "10.89.3.1")',
+      'answer = dns.handle(query("Probe-1.us-east-1.ELB.amazonaws.com", 1))',
+      'identifier, flags, questions, answers = struct.unpack("!HHHH", answer[:8])',
+      'print(identifier, hex(flags), questions, answers, ".".join(str(item) for item in answer[-4:]), struct.unpack("!I", answer[-10:-6])[0])',
+      'answer = dns.handle(query("probe-1.us-east-1.elb.amazonaws.com", 28))',
+      'print(struct.unpack("!HHHH", answer[:8])[3])',
+      'print(dns.handle(query("postgres.dns.podman", 1)))',
+      'print(dns.handle(b"\\x00\\x01"))',
+      'print(EmulatorDns.upstream_of("/dev/null"))',
+    ]).split('\n');
+
+    assert.deepEqual(printed, [
+      '7 0x8580 1 1 10.89.3.24 5',
+      '0',
+      "b'forwarded \\x08postgre'",
+      'None',
+      '127.0.0.11',
+    ]);
+  });
+
+  it('chooses the rule of a listener by priority with the conditions of ELB, the default rule last', () => {
+    const printed = python({}, [
+      'from dataplane.load_balancers import HttpRequestHead, ListenerRules',
+      'class Action:',
+      '    def __init__(self, name, kind="forward", order=1):',
+      '        self.type, self.name, self.data = kind, name, {"Order": order}',
+      'class Rule:',
+      '    def __init__(self, priority, conditions, actions, default=False):',
+      '        self.priority, self.conditions, self.actions, self.is_default = priority, conditions, actions, default',
+      'class Listener:',
+      '    def __init__(self, rules):',
+      '        self.rules = {str(index): rule for index, rule in enumerate(rules)}',
+      'listener = Listener([',
+      '    Rule("default", [], [Action("default")], True),',
+      '    Rule("30", [{"Field": "path-pattern", "PathPatternConfig": {"Values": ["/api/*"]}}], [Action("api")]),',
+      '    Rule("5", [{"Field": "host-header", "HostHeaderConfig": {"Values": ["*.Example.com"]}}, {"Field": "path-pattern", "Values": ["/api/v?/*"]}], [Action("auth", "authenticate-oidc", 1), Action("versioned", "forward", 2)]),',
+      '    Rule("10", [{"Field": "http-header", "HttpHeaderConfig": {"HttpHeaderName": "X-Origin-Verify", "Values": ["s3cr*"]}}], [Action("verified")]),',
+      '    Rule("20", [{"Field": "http-request-method", "HttpRequestMethodConfig": {"Values": ["DELETE"]}}], [Action("delete")]),',
+      '    Rule("25", [{"Field": "query-string", "QueryStringConfig": {"Values": [{"Key": "debug", "Value": "t*"}]}}], [Action("debug")]),',
+      '    Rule("28", [{"Field": "source-ip", "SourceIpConfig": {"Values": ["192.168.0.0/16"]}}], [Action("office")]),',
+      '])',
+      'def request(method, target, headers):',
+      '    return HttpRequestHead(method, target, "HTTP/1.1", headers)',
+      'rules = ListenerRules()',
+      'cases = [',
+      '    (request("GET", "/api/v1/users", [("Host", "app.example.com:443")]), "10.0.0.1"),',
+      '    (request("GET", "/api/v10/users", [("Host", "app.example.com")]), "10.0.0.1"),',
+      '    (request("GET", "/other", [("Host", "x"), ("x-origin-verify", "S3CRET")]), "10.0.0.1"),',
+      '    (request("DELETE", "/API/x", [("Host", "x")]), "10.0.0.1"),',
+      '    (request("GET", "/x?debug=true", [("Host", "x")]), "10.0.0.1"),',
+      '    (request("GET", "/x", [("Host", "x")]), "192.168.4.2"),',
+      '    (request("GET", "/x", [("Host", "x")]), "10.0.0.1"),',
+      ']',
+      'print([rules.terminal(listener, item, source).name for item, source in cases])',
+    ]);
+
+    assert.equal(
+      printed,
+      "['versioned', 'api', 'verified', 'delete', 'debug', 'office', 'default']",
+    );
+  });
+  it('serves a load balancer: forwards by rule to its targets over HTTP and TLS, redirects and answers fixed responses', () => {
+    const tls = mkdtempSync(join(tmpdir(), 'nt-alb-'));
+    try {
+      execFileSync(
+        'openssl',
+        [
+          'req',
+          '-x509',
+          '-newkey',
+          'ec',
+          '-pkeyopt',
+          'ec_paramgen_curve:prime256v1',
+          '-nodes',
+          '-keyout',
+          join(tls, 'key.pem'),
+          '-out',
+          join(tls, 'cert.pem'),
+          '-days',
+          '1',
+          '-subj',
+          '/CN=alb.test',
+          '-addext',
+          'subjectAltName=DNS:alb.test',
+        ],
+        { stdio: 'ignore' },
+      );
+      const printed = python(
+        {
+          'tls/cert.pem': readFileSync(join(tls, 'cert.pem'), 'utf8'),
+          'tls/key.pem': readFileSync(join(tls, 'key.pem'), 'utf8'),
+        },
+        [
+          'import http.client, http.server, json, os, socket, ssl, threading',
+          'from dataplane.load_balancers import LoadBalancerDirectory, LoadBalancerGateway',
+          'folder = os.path.join(sys.path[0], "tls")',
+          'class Target(http.server.BaseHTTPRequestHandler):',
+          '    def do_GET(self):',
+          '        seen = {key: self.headers[key] for key in ("Host", "X-Forwarded-For", "X-Forwarded-Proto", "X-Forwarded-Port", "Connection")}',
+          '        body = json.dumps(dict(seen, path=self.path, by=self.server.name)).encode()',
+          '        self.send_response(200)',
+          '        self.send_header("Content-Length", str(len(body)))',
+          '        self.end_headers()',
+          '        self.wfile.write(body)',
+          '    def log_message(self, *arguments):',
+          '        pass',
+          'targets = []',
+          'for name in ("one", "two"):',
+          '    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Target)',
+          '    server.name = name',
+          '    threading.Thread(target=server.serve_forever, daemon=True).start()',
+          '    targets.append(server.server_address[1])',
+          'probe = socket.socket()',
+          'probe.bind(("127.0.0.1", 0))',
+          'port = probe.getsockname()[1]',
+          'probe.close()',
+          'class Action:',
+          '    def __init__(self, data):',
+          '        self.data, self.type = data, data["Type"]',
+          'class Rule:',
+          '    def __init__(self, priority, path, action):',
+          '        self.priority, self.is_default, self.actions = priority, path is None, [Action(action)]',
+          '        self.conditions = [] if path is None else [{"Field": "path-pattern", "PathPatternConfig": {"Values": [path]}}]',
+          'class Listener:',
+          '    def __init__(self, port, rules):',
+          '        self.port, self.rules = str(port), {str(index): rule for index, rule in enumerate(rules)}',
+          'class Group:',
+          '    def __init__(self, arn, targets):',
+          '        self.arn, self.protocol = arn, "HTTP"',
+          '        self.targets = {f"127.0.0.1:{item}": {"Id": "127.0.0.1", "Port": item} for item in targets}',
+          'class Balancer:',
+          '    dns_name = "alb.test"',
+          '    listeners = {"l": Listener(port, [',
+          '        Rule("default", None, {"Type": "fixed-response", "FixedResponseConfig": {"StatusCode": "404", "ContentType": "text/plain", "MessageBody": "nothing here"}}),',
+          '        Rule("10", "/api/*", {"Type": "forward", "ForwardConfig": {"TargetGroups": [{"TargetGroupArn": "tg/api", "Weight": 1}, {"TargetGroupArn": "tg/empty", "Weight": 0}]}}),',
+          '        Rule("20", "/old", {"Type": "redirect", "RedirectConfig": {"Protocol": "HTTPS", "Port": "443", "Path": "/api/new", "StatusCode": "HTTP_302"}}),',
+          '        Rule("30", "/empty", {"Type": "forward", "TargetGroupArn": "tg/empty"}),',
+          '        Rule("40", "/down", {"Type": "forward", "TargetGroupArn": "tg/down"}),',
+          '    ])}',
+          'class Backend:',
+          '    load_balancers = {"lb": Balancer()}',
+          '    target_groups = {"tg/api": Group("tg/api", targets), "tg/empty": Group("tg/empty", []), "tg/down": Group("tg/down", [1])}',
+          'class Certificates:',
+          '    names = []',
+          '    def issue(self, name):',
+          '        context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)',
+          '        context.load_cert_chain(os.path.join(folder, "cert.pem"), os.path.join(folder, "key.pem"))',
+          '        return context',
+          '    def context(self, name):',
+          '        self.names.append(name)',
+          '        return self.issue(name)',
+          'certificates = Certificates()',
+          'gateway = LoadBalancerGateway(LoadBalancerDirectory({"000000000000": {"us-east-1": Backend()}}), certificates, "127.0.0.1")',
+          'gateway.reconcile()',
+          'print(sorted(gateway.listening) == [port], gateway.resolve("ALB.test."), gateway.resolve("other.test"))',
+          'def get(path, host="alb.test", secure=False):',
+          '    if secure:',
+          '        context = ssl.create_default_context(cafile=os.path.join(folder, "cert.pem"))',
+          '        connection = http.client.HTTPSConnection("127.0.0.1", port, context=context, timeout=10)',
+          '        connection.sock = context.wrap_socket(socket.create_connection(("127.0.0.1", port)), server_hostname=host)',
+          '    else:',
+          '        connection = http.client.HTTPConnection("127.0.0.1", port, timeout=10)',
+          '    connection.request("GET", path, headers={"Host": f"{host}:{port}", "X-Forwarded-For": "203.0.113.9"})',
+          '    response = connection.getresponse()',
+          '    body = response.read().decode()',
+          '    connection.close()',
+          '    return response.status, response.getheader("Location"), body',
+          'first = json.loads(get("/api/users?page=2")[2])',
+          'second = json.loads(get("/api/users")[2])',
+          'print(first["path"], first["Host"] == f"alb.test:{port}", first["X-Forwarded-For"], first["X-Forwarded-Proto"], first["X-Forwarded-Port"] == str(port), first["Connection"], sorted([first["by"], second["by"]]))',
+          'secure = json.loads(get("/api/me", secure=True)[2])',
+          'print(secure["X-Forwarded-Proto"], certificates.names)',
+          'print(get("/old?x=1"))',
+          'print(get("/nothing"))',
+          'print(get("/api/users", host="other.test")[0], get("/empty")[0], get("/down")[0])',
+        ],
+      ).split('\n');
+
+      assert.deepEqual(printed, [
+        'True True False',
+        "/api/users?page=2 True 203.0.113.9, 127.0.0.1 http True close ['one', 'two']",
+        "https ['alb.test']",
+        "(302, 'https://alb.test/api/new?x=1', '')",
+        "(404, None, 'nothing here')",
+        '404 503 502',
+      ]);
+    } finally {
+      rmSync(tls, { recursive: true, force: true });
+    }
   });
 });
