@@ -7,6 +7,7 @@ of the folder fixes one service so Moto answers as AWS does; nothing here change
 from applicationautoscaling import ApplicationAutoScalingTags
 from budgets import BudgetSubscribers, BudgetTags
 from cloudfront import CloudFrontDistributionReadBack, CloudFrontPolicies
+from data_planes import DataPlanes
 from ecr import EcrOnEmulatorRegistry
 from ec2_network_interfaces import NetworkInterfacePrivateDnsNames
 from ec2_security_group_rules import SecurityGroupRuleDescriptions
@@ -53,6 +54,7 @@ for patch in (
     SesV2MailFrom,
     SesV2Routes,
     VpcLatticeOperations,
+    DataPlanes,
     EcsAgent,
 ):
     patch.install()
