@@ -2,12 +2,11 @@ import { z } from 'zod';
 import { MailboxKind } from './mailbox-kind.enum.ts';
 
 /**
- * Where the run reads its emails: Mailpit locally, the SQS queue an SES receipt rule feeds in AWS, or the emails
- * Moto's SES kept on the emulator.
+ * Where the run reads its emails: Mailpit locally, or the SQS queue an SES receipt rule feeds in AWS and on the
+ * emulator.
  */
 export type MailboxSettings =
   | { readonly kind: MailboxKind.Mailpit; readonly url: URL }
-  | { readonly kind: MailboxKind.MotoSes; readonly url: URL }
   | {
       readonly kind: MailboxKind.SesSqs;
       readonly queueUrl: string;
@@ -17,7 +16,7 @@ export type MailboxSettings =
 /**
  * What the suite runs against: the public base URL of the environment (`SMOKE_BASE_URL`), the domain of the
  * addresses it signs up with (`SMOKE_EMAIL_DOMAIN`) and the mailbox that receives them (`SMOKE_MAILBOX`, with
- * `SMOKE_MAILPIT_URL`, `SMOKE_MOTO_URL`, or `SMOKE_INBOX_QUEUE_URL` and `AWS_REGION`).
+ * `SMOKE_MAILPIT_URL`, or `SMOKE_INBOX_QUEUE_URL` and `AWS_REGION`).
  */
 export class SmokeSettings {
   private static readonly HTTP_URL = z.url({ protocol: /^https?$/ });
@@ -72,15 +71,6 @@ export class SmokeSettings {
         'SMOKE_MAILPIT_URL',
         SmokeSettings.HTTP_URL,
         'the http(s) URL of Mailpit',
-      );
-      return { kind, url: new URL(url) };
-    }
-    if (kind === MailboxKind.MotoSes) {
-      const url = SmokeSettings.read(
-        env,
-        'SMOKE_MOTO_URL',
-        SmokeSettings.HTTP_URL,
-        'the http(s) URL of Moto',
       );
       return { kind, url: new URL(url) };
     }

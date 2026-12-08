@@ -30,8 +30,7 @@
 # without EMULATOR_STATE_DIR or inside GitHub Actions: ONE_OFF_TASK (a command with the arguments of
 # run-one-off-task.sh), SERVICE_STABLE (a command that gets the service and the file with its service-base outputs,
 # instead of the ECS stability and target health check), SMOKE_BASE_URL (the origin of the suite instead of
-# api_base_url of edge) and SMOKE_MOTO_URL (the suite reads the emails Moto's SES kept instead of the SQS inbox,
-# which no emulator feeds).
+# api_base_url of edge).
 set -euo pipefail
 
 # shellcheck source=pipeline-common.sh
@@ -55,7 +54,7 @@ esac
 : "${ARTIFACTS_BUCKET:?missing ARTIFACTS_BUCKET}"
 : "${AWS_REGION:?missing AWS_REGION}"
 : "${PREVIEW_DIR:?missing PREVIEW_DIR}"
-require_real_path ONE_OFF_TASK SERVICE_STABLE SMOKE_BASE_URL SMOKE_MOTO_URL
+require_real_path ONE_OFF_TASK SERVICE_STABLE SMOKE_BASE_URL
 ARTIFACTS_DIR="${ARTIFACTS_DIR:-$REPO_ROOT/.artifacts}"
 export ENV="$ENVIRONMENT" ARTIFACTS_DIR
 if ((PLAN_ONLY)); then
@@ -71,7 +70,6 @@ deploy_aws="$SCRIPTS_DIR/deploy-aws.sh"
 ONE_OFF_TASK="${ONE_OFF_TASK:-$SCRIPTS_DIR/run-one-off-task.sh}"
 SERVICE_STABLE="${SERVICE_STABLE:-wait_until_stable}"
 SMOKE_BASE_URL="${SMOKE_BASE_URL:-}"
-SMOKE_MOTO_URL="${SMOKE_MOTO_URL:-}"
 
 # $1: stack folder, $2: values folder. Prints terraform output -json of the applied stack.
 stack_outputs() {
@@ -223,18 +221,12 @@ signing_keys_missing() {
 }
 
 # Runs deploy-smoke with the test inbox of the platform stack as its mailbox; prod has no inbox and runs no suite.
-# On the emulator, SMOKE_MOTO_URL makes the suite read the emails Moto's SES kept instead.
 run_smoke() {
-  local base_url="$SMOKE_BASE_URL" queue_url email_domain mailbox
+  local base_url="$SMOKE_BASE_URL" queue_url email_domain
   stack_outputs platform platform > "$work/platform.json"
   queue_url="$(output_value "$work/platform.json" smoke_inbox_queue_url)"
   email_domain="$(output_value "$work/platform.json" smoke_email_domain)"
-  if [[ -n "$SMOKE_MOTO_URL" ]]; then
-    mailbox=(SMOKE_MAILBOX=moto-ses "SMOKE_MOTO_URL=$SMOKE_MOTO_URL")
-  else
-    mailbox=(SMOKE_MAILBOX=ses-sqs "SMOKE_INBOX_QUEUE_URL=$queue_url")
-  fi
-  if [[ (-z "$queue_url" && -z "$SMOKE_MOTO_URL") || -z "$email_domain" ]]; then
+  if [[ -z "$queue_url" || -z "$email_domain" ]]; then
     log "The platform stack of $ENVIRONMENT has no smoke inbox: the suite does not run"
     return 0
   fi
@@ -247,10 +239,10 @@ run_smoke() {
     exit 1
   fi
   if is_dry; then
-    dry_text "pnpm nx run deploy-smoke:run with SMOKE_BASE_URL=$base_url ${mailbox[*]} SMOKE_EMAIL_DOMAIN=$email_domain"
+    dry_text "pnpm nx run deploy-smoke:run with SMOKE_BASE_URL=$base_url SMOKE_MAILBOX=ses-sqs SMOKE_INBOX_QUEUE_URL=$queue_url SMOKE_EMAIL_DOMAIN=$email_domain"
     return 0
   fi
-  env SMOKE_BASE_URL="$base_url" "${mailbox[@]}" SMOKE_EMAIL_DOMAIN="$email_domain" pnpm nx run deploy-smoke:run
+  env SMOKE_BASE_URL="$base_url" SMOKE_MAILBOX=ses-sqs SMOKE_INBOX_QUEUE_URL="$queue_url" SMOKE_EMAIL_DOMAIN="$email_domain" pnpm nx run deploy-smoke:run
 }
 
 ALLOW_MISSING="$PLAN_ONLY" "$SCRIPTS_DIR/verify-artifacts.sh" "$MANIFEST"

@@ -19,6 +19,7 @@ from efs_backup_policies import EfsBackupPolicies
 from rds import RdsOnEmulatorPostgres, RdsReadBack
 from rds_resource_ids import UniqueDbiResourceIds
 from ses import SesReceiptRuleDeletes
+from ses_receiving import SesReceiving
 from sesv2 import (
     SesV2ConfigurationSets,
     SesV2Dkim,
@@ -47,6 +48,7 @@ for patch in (
     EcsTaskResources,
     ElastiCacheServerless,
     SesReceiptRuleDeletes,
+    SesReceiving,
     SesV2ConfigurationSets,
     SesV2IdentityTags,
     SesV2Dkim,

@@ -38,21 +38,6 @@ describe('SmokeSettings', () => {
     });
   });
 
-  it("reads Moto's URL for the emulator mailbox", () => {
-    expect(
-      SmokeSettings.from(
-        mailpit({
-          SMOKE_MAILBOX: MailboxKind.MotoSes,
-          SMOKE_MAILPIT_URL: undefined,
-          SMOKE_MOTO_URL: 'http://127.0.0.1:5000',
-        }),
-      ).mailbox,
-    ).toEqual({
-      kind: MailboxKind.MotoSes,
-      url: new URL('http://127.0.0.1:5000'),
-    });
-  });
-
   it('does not need the variables of the other mailbox', () => {
     expect(() =>
       SmokeSettings.from(mailpit({ AWS_REGION: undefined })),
@@ -70,7 +55,6 @@ describe('SmokeSettings', () => {
     [mailpit({ SMOKE_MAILPIT_URL: undefined }), 'SMOKE_MAILPIT_URL'],
     [sesSqs({ SMOKE_INBOX_QUEUE_URL: 'queue' }), 'SMOKE_INBOX_QUEUE_URL'],
     [sesSqs({ AWS_REGION: undefined }), 'AWS_REGION'],
-    [mailpit({ SMOKE_MAILBOX: MailboxKind.MotoSes }), 'SMOKE_MOTO_URL'],
   ])('names the invalid variable %#', (env, name) => {
     expect(() => SmokeSettings.from(env)).toThrow(
       new RegExp(`^${name} must be `),
