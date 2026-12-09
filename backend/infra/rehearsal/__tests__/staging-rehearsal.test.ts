@@ -549,7 +549,6 @@ describe('StagingRehearsal', () => {
     assert.equal(env.ENV, 'staging');
     assert.equal(env.AWS_PROFILE, undefined);
     assert.equal(env.SMOKE_BASE_URL, 'http://127.0.0.1:18580');
-    assert.match(env.SMOKE_MOTO_URL!, /^http:\/\/127\.0\.0\.1:\d+$/);
     for (const [name, swap] of Object.entries(settings.pipeline)) {
       assert.ok(env[name], name);
       if (swap.command !== undefined) {
@@ -562,7 +561,6 @@ describe('StagingRehearsal', () => {
       'SERVICE_STABLE',
       'CRANE',
       'SMOKE_BASE_URL',
-      'SMOKE_MOTO_URL',
     ];
     assert.deepEqual(Object.keys(settings.pipeline).sort(), swapped.sort());
   });

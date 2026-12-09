@@ -1883,6 +1883,80 @@ describe('the emulator patches', () => {
     ]);
   });
 
+  it('publishes the Received notification of SES to the SNS action of each rule of the active rule set that covers a recipient', () => {
+    const printed = python(
+      {
+        'boto3.py': [
+          'PUBLISHED = []',
+          'class Sns:',
+          '    def __init__(self, **options):',
+          '        self.options = options',
+          '    def publish(self, **request):',
+          '        PUBLISHED.append((self.options["aws_access_key_id"] + "/" + self.options["region_name"], self.options["endpoint_url"], request))',
+          'def client(service, **options):',
+          '    return Sns(**options)',
+        ].join('\n'),
+        'moto/ses/models.py': [
+          'class Message:',
+          '    def __init__(self, id):',
+          '        self.id = id',
+          'class RawMessage:',
+          '    def __init__(self, id, source, destinations):',
+          '        self.id, self.source, self.destinations = id, source, destinations',
+          'class RuleSet:',
+          '    def __init__(self, active, rules):',
+          '        self.is_active, self.rules = active, rules',
+          'class SESBackend:',
+          '    account_id = "123456789012"',
+          '    region_name = "us-east-1"',
+          '    def __init__(self, rule_sets):',
+          '        self.receipt_rule_set = rule_sets',
+          '    def send_email(self, source, subject, body, destinations):',
+          '        return Message("m-1")',
+          '    def send_raw_email(self, source, destinations, raw_data):',
+          '        return RawMessage("m-2", "app@mail.test", destinations)',
+        ].join('\n'),
+        'moto/sesv2/responses.py': [
+          'class SESV2Response:',
+          '    def __init__(self, backend, body):',
+          '        self.backend, self.body = backend, body',
+          '    def send_email(self):',
+          '        import json',
+          '        params = json.loads(self.body)',
+          '        simple = params["Content"]["Simple"]',
+          '        return self.backend.send_email(params["FromEmailAddress"], simple["Subject"]["Data"], simple["Body"]["Html"]["Data"], params["Destination"])',
+        ].join('\n'),
+      },
+      [
+        'import base64, json, os',
+        'os.environ["EMULATOR_AWS_ENDPOINT"] = "http://aws:4566"',
+        'from ses_receiving import SesReceiving',
+        'SesReceiving.install()',
+        'import boto3',
+        'from moto.ses.models import RuleSet, SESBackend',
+        'from moto.sesv2.responses import SESV2Response',
+        'topic = "arn:aws:sns:eu-west-1:222222222222:inbox"',
+        'rule = lambda name, enabled, recipients, encoding: {"Name": name, "Enabled": enabled, "Recipients": recipients, "Actions": [{"SNSAction": {"TopicArn": topic, "Encoding": encoding}}]}',
+        'backend = SESBackend({',
+        '    "old": RuleSet(False, [rule("any", "true", [], "UTF-8")]),',
+        '    "inbox": RuleSet(True, [rule("off", "false", ["inbox.test"], "UTF-8"), rule("to-queue", "true", ["inbox.test"], "UTF-8"), rule("sub", "true", [".inbox.test"], "Base64")]),',
+        '})',
+        'body = {"FromEmailAddress": "app@mail.test", "Destination": {"ToAddresses": ["smoke+1@inbox.test", "x@other.test"]}, "Content": {"Simple": {"Subject": {"Data": "Your code ✓"}, "Body": {"Text": {"Data": "code 123456"}, "Html": {"Data": "<b>code 123456</b>"}}}}}',
+        'SESV2Response(backend, json.dumps(body)).send_email()',
+        'backend.send_raw_email(None, ["a@eu.inbox.test", "b@nowhere.test"], "From: app@mail.test\\nTo: a@eu.inbox.test\\nSubject: raw\\n\\nhello")',
+        'for account, endpoint, request in boto3.PUBLISHED:',
+        '    note = json.loads(request["Message"])',
+        '    content = note["content"] if note["receipt"]["action"]["encoding"] == "UTF8" else base64.b64decode(note["content"]).decode()',
+        '    print(account, endpoint, request["TopicArn"] == topic, request["Subject"], note["notificationType"], note["mail"]["destination"], note["receipt"]["recipients"], note["mail"]["commonHeaders"]["subject"], note["receipt"]["action"]["encoding"], "code 123456" in content and "text/plain" in content and "text/html" in content, "hello" in content)',
+      ],
+    ).split('\n');
+
+    assert.deepEqual(printed, [
+      "222222222222/eu-west-1 http://aws:4566 True Amazon SES Email Receipt Notification Received ['smoke+1@inbox.test', 'x@other.test'] ['smoke+1@inbox.test'] Your code ✓ UTF8 True False",
+      "222222222222/eu-west-1 http://aws:4566 True Amazon SES Email Receipt Notification Received ['a@eu.inbox.test', 'b@nowhere.test'] ['a@eu.inbox.test'] raw BASE64 False True",
+    ]);
+  });
+
   it('accepts the exclamation mark of managed secret names in LocalStack, and still refuses other characters', () => {
     const printed = python(
       {

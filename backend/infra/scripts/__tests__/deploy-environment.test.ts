@@ -739,13 +739,12 @@ describe('deploy-environment.sh with the steps another runtime replaces', () => 
       ONE_OFF_TASK: replacement,
       SERVICE_STABLE: replacement,
       SMOKE_BASE_URL: 'http://127.0.0.1:18580',
-      SMOKE_MOTO_URL: 'http://127.0.0.1:18550',
     });
 
     assert.equal(status, 0, stderr);
     assert.equal(
       log.find((line) => /deploy-smoke:run/.test(line)),
-      `+ pnpm nx run deploy-smoke:run with SMOKE_BASE_URL=http://127.0.0.1:18580 SMOKE_MAILBOX=moto-ses SMOKE_MOTO_URL=http://127.0.0.1:18550 SMOKE_EMAIL_DOMAIN=${INBOX_DOMAIN}`,
+      `+ pnpm nx run deploy-smoke:run with SMOKE_BASE_URL=http://127.0.0.1:18580 SMOKE_MAILBOX=ses-sqs SMOKE_INBOX_QUEUE_URL=${INBOX_QUEUE} SMOKE_EMAIL_DOMAIN=${INBOX_DOMAIN}`,
     );
     assertInOrder(log, [
       /^> crane \S+fixture-mixed\.migrate\.json migrate fixture-dev-fixture-mixed-migrate \S+@sha256:a+$/,
@@ -767,12 +766,7 @@ describe('deploy-environment.sh with the steps another runtime replaces', () => 
   it('refuses each replacement outside the emulator, inside GitHub Actions and against a real endpoint, before any plan', () => {
     deploy.withDefaults().writePreview(deploy.allLabels());
     const replacement = join(deploy.stubs.dir, 'bin', 'crane');
-    for (const name of [
-      'ONE_OFF_TASK',
-      'SERVICE_STABLE',
-      'SMOKE_BASE_URL',
-      'SMOKE_MOTO_URL',
-    ]) {
+    for (const name of ['ONE_OFF_TASK', 'SERVICE_STABLE', 'SMOKE_BASE_URL']) {
       for (const runtime of [
         {},
         {

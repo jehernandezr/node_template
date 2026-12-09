@@ -74,6 +74,7 @@ export type StackOutputs = {
   >;
   signing_keys_task: Output<TaskOutput | null>;
   smoke_email_domain: Output<string | null>;
+  smoke_inbox_queue_url: Output<string | null>;
 };
 
 /** The content of runtime.json, without the reasons that only document it. */
@@ -597,8 +598,7 @@ export class SimulatedDeploy {
   static GATEWAY_IMAGE =
     'nginx:1.31.8-alpine@sha256:fed7e14be83cbd2661a75cdc5b872d936cf155d46c327084d30b8df19ae88d72';
   static GATEWAY_CONFIG = 'backend/infra/local/smoke-gateway.conf';
-  static MAILBOX = 'moto-ses';
-  static MAIL_SERVICE = 'sesv2';
+  static MAILBOX = 'ses-sqs';
   static DEPLOY_AWS = 'backend/infra/scripts/deploy-aws.sh';
   static PLAN_CHANGES = 'backend/infra/scripts/plan-changes-cli.ts';
   static DB_BOOTSTRAP = 'backend/infra/rehearsal/emulator_db_bootstrap.py';
@@ -1986,34 +1986,24 @@ export class SimulatedDeploy {
   }
 
   /**
-   * The settings of the deploy-smoke suite on the emulator: the gateway as its origin, the domain of the test inbox
-   * of the platform stack, and the emails Moto's SES kept as its mailbox, since no emulator runs SES receipt rules.
+   * The settings of the deploy-smoke suite on the emulator: the gateway as its origin and the test inbox of the
+   * platform stack as its mailbox, the queue its SES receipt rule feeds, as in AWS.
    * @returns The variables.
    * @throws Error when the platform stack outputs no smoke inbox.
    */
   suiteEnv(): Record<string, string> {
-    const domain = this.outputs('platform', 'platform').smoke_email_domain
-      ?.value;
-    if (!domain) {
+    const platform = this.outputs('platform', 'platform');
+    const domain = platform.smoke_email_domain?.value;
+    const queue = platform.smoke_inbox_queue_url?.value;
+    if (!domain || !queue) {
       throw new Error('the platform stack outputs no smoke inbox');
     }
     return {
       SMOKE_BASE_URL: `http://${EmulatorEndpoints.HOST}:${this.gatewayPort}`,
       SMOKE_MAILBOX: SimulatedDeploy.MAILBOX,
-      SMOKE_MOTO_URL: this.mailUrl(),
+      SMOKE_INBOX_QUEUE_URL: queue,
       SMOKE_EMAIL_DOMAIN: domain,
     };
-  }
-
-  /**
-   * The URL, from the host, of the emulator that answers the SES calls of the services and keeps what they send.
-   * @returns The URL.
-   */
-  mailUrl(): string {
-    return this.endpoints.hostUrl(
-      this.endpoints.emulatorOf(SimulatedDeploy.MAIL_SERVICE),
-      this.stack.ports(),
-    );
   }
 
   /**

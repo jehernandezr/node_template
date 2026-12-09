@@ -140,7 +140,6 @@ const baseOutputs = (
 const SERVICES = ['billing', 'identity', 'notifications', 'reports', 'tasks'];
 
 const INBOX_QUEUE = queueUrlOf('smoke-inbox');
-const MOTO_URL = 'http://127.0.0.1:5050';
 
 const platformOutputs = () => ({
   smoke_inbox_queue_url: { value: INBOX_QUEUE },
@@ -1278,7 +1277,7 @@ describe('SimulatedDeploy', () => {
     );
   });
 
-  it("gives the suite the gateway, the inbox domain of the platform stack and Moto's sent emails as its mailbox, and writes no secret", () => {
+  it('gives the suite the gateway and the test inbox of the platform stack as its mailbox, and writes no secret', () => {
     const commands = new FakeCommands();
     const { deploy } = deployWith(commands);
 
@@ -1288,9 +1287,8 @@ describe('SimulatedDeploy', () => {
       call.line.includes('jest --config'),
     )!;
     assert.equal(suite.options.env!.SMOKE_BASE_URL, 'http://127.0.0.1:18580');
-    assert.equal(suite.options.env!.SMOKE_MAILBOX, 'moto-ses');
-    assert.equal(suite.options.env!.SMOKE_MOTO_URL, MOTO_URL);
-    assert.equal(suite.options.env!.SMOKE_INBOX_QUEUE_URL, undefined);
+    assert.equal(suite.options.env!.SMOKE_MAILBOX, 'ses-sqs');
+    assert.equal(suite.options.env!.SMOKE_INBOX_QUEUE_URL, INBOX_QUEUE);
     assert.equal(
       suite.options.env!.SMOKE_EMAIL_DOMAIN,
       'smoke-inbox.dev.example.com',

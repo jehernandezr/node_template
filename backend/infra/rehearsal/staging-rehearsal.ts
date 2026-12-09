@@ -389,7 +389,6 @@ export class EmulatedAccount extends SimulatedDeploy {
   static REGION = 'us-east-1';
   static SCRIPTS = 'backend/infra/scripts';
   static SMOKE_BASE_URL = 'SMOKE_BASE_URL';
-  static SMOKE_MOTO_URL = 'SMOKE_MOTO_URL';
   static VARIABLE = /^(TF_VAR_[a-z_]+)=(.*)$/;
 
   /**
@@ -704,13 +703,12 @@ export class EmulatedAccount extends SimulatedDeploy {
 
   /**
    * The variables that replace the steps runtime.json lists under `pipeline`: a command of the repository for each
-   * step that has one, the gateway as the origin of the suite and Moto as its mailbox.
+   * step that has one, the gateway as the origin of the suite.
    * @returns Variable by name.
    */
   swaps(): Record<string, string> {
     const values: Record<string, string> = {
       [EmulatedAccount.SMOKE_BASE_URL]: `http://${EmulatorEndpoints.HOST}:${this.gatewayPort}`,
-      [EmulatedAccount.SMOKE_MOTO_URL]: this.mailUrl(),
     };
     return Object.fromEntries(
       Object.entries(this.settings.pipeline).map(([name, swap]) => [
