@@ -16,6 +16,7 @@ class EmulatorCertificates:
     """Creates and keeps one TLS server context per host name, with a certificate the emulator CA signs."""
 
     VALID_DAYS = 365
+    COMMON_NAME_LIMIT = 64
 
     def __init__(self, ca_certificate_path, ca_key_path):
         """Takes the paths of the PEM certificate and key of the emulator CA."""
@@ -45,16 +46,19 @@ class EmulatorCertificates:
             authority_key = serialization.load_pem_private_key(file.read(), password=None)
         key = ec.generate_private_key(ec.SECP256R1())
         now = datetime.datetime.now(datetime.timezone.utc)
+        fits = len(name) <= self.COMMON_NAME_LIMIT
         certificate = (
             x509.CertificateBuilder()
-            .subject_name(x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, name)]))
+            .subject_name(x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, name)] if fits else []))
             .issuer_name(authority.subject)
             .public_key(key.public_key())
             .serial_number(x509.random_serial_number())
             .not_valid_before(now - datetime.timedelta(minutes=5))
             .not_valid_after(now + datetime.timedelta(days=self.VALID_DAYS))
-            .add_extension(x509.SubjectAlternativeName([x509.DNSName(name)]), critical=False)
+            .add_extension(x509.SubjectAlternativeName([x509.DNSName(name)]), critical=not fits)
             .add_extension(x509.BasicConstraints(ca=False, path_length=None), critical=True)
+            .add_extension(x509.AuthorityKeyIdentifier.from_issuer_public_key(authority.public_key()), critical=False)
+            .add_extension(x509.SubjectKeyIdentifier.from_public_key(key.public_key()), critical=False)
             .add_extension(x509.ExtendedKeyUsage([ExtendedKeyUsageOID.SERVER_AUTH]), critical=False)
             .sign(authority_key, hashes.SHA256())
         )

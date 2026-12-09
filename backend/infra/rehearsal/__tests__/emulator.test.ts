@@ -3260,6 +3260,179 @@ describe('the emulator patches', () => {
     ]);
   });
 
+  it('checks a SigV4 signature with the secret of its key, as the AWS test suite signs get-vanilla', () => {
+    const printed = python({}, [
+      'import datetime',
+      'from dataplane.http import HttpRequestHead',
+      'from dataplane.sigv4 import SigV4Request, SigV4Verifier',
+      'authorization = "AWS4-HMAC-SHA256 Credential=AKIDEXAMPLE/20150830/us-east-1/service/aws4_request, SignedHeaders=host;x-amz-date, Signature=5fa00fa31553b73ebf1942676e86291e8372ff2a2260956d9b8aae1d763fbf31"',
+      'request = HttpRequestHead("GET", "/", "HTTP/1.1", [("Host", "example.amazonaws.com"), ("X-Amz-Date", "20150830T123600Z"), ("Authorization", authorization)])',
+      'signature = SigV4Request.parse(authorization)',
+      'secret = "wJalrXUtnFEMI/K7MDENG+bPxRfiCYEXAMPLEKEY"',
+      'now = datetime.datetime(2015, 8, 30, 12, 40, tzinfo=datetime.timezone.utc)',
+      'verifier = SigV4Verifier()',
+      'print(signature.access_key_id, signature.service, signature.signed_headers)',
+      'print(verifier.problem(request, b"", signature, secret, now))',
+      'print(verifier.problem(request, b"", signature, "another secret", now))',
+      'print(verifier.problem(request, b"", signature, secret, now + datetime.timedelta(hours=1)))',
+      'request.headers[0] = ("Host", "other.amazonaws.com")',
+      'print(verifier.problem(request, b"", signature, secret, now))',
+      'print(SigV4Request.parse("Bearer x"))',
+    ]).split('\n');
+
+    assert.deepEqual(printed, [
+      "AKIDEXAMPLE service ['host', 'x-amz-date']",
+      'None',
+      'the signature does not match',
+      'the signature is not current',
+      'the signature does not match',
+      'None',
+    ]);
+  });
+
+  it('evaluates the auth policies of the platform and service stacks as IAM does', () => {
+    const printed = python({}, [
+      'from dataplane.auth_policies import AuthPolicies',
+      'network = {"Version": "2012-10-17", "Statement": [{"Effect": "Allow", "Principal": {"AWS": ["*"]}, "Action": ["vpc-lattice-svcs:Invoke"], "Resource": ["*"], "Condition": {"StringEquals": {"aws:PrincipalAccount": ["000000000000"]}}}]}',
+      'service = {"Statement": [{"Effect": "Allow", "Principal": "*", "Action": "vpc-lattice-svcs:Invoke", "Resource": "arn:aws:vpc-lattice:us-east-1:000000000000:service/svc-1/*", "Condition": {"ArnLike": {"aws:PrincipalArn": ["arn:aws:iam::000000000000:role/dev-identity-*"]}}}]}',
+      'denied = {"Statement": [service["Statement"][0], {"Effect": "Deny", "Principal": "*", "Action": "vpc-lattice-svcs:*", "Resource": "*", "Condition": {"StringEquals": {"vpc-lattice-svcs:RequestMethod": "DELETE"}}}]}',
+      'caller = lambda role, account="000000000000", method="POST": {"aws:PrincipalArn": f"arn:aws:iam::{account}:role/{role}", "aws:PrincipalAccount": account, "vpc-lattice-svcs:RequestMethod": method}',
+      'resource = "arn:aws:vpc-lattice:us-east-1:000000000000:service/svc-1/internal/calls/x"',
+      'print(AuthPolicies.allows(network, caller("dev-identity-api-task"), "vpc-lattice-svcs:Invoke", resource), AuthPolicies.allows(network, caller("x", "111111111111"), "vpc-lattice-svcs:Invoke", resource))',
+      'print(AuthPolicies.allows(service, caller("dev-identity-api-task"), "vpc-lattice-svcs:Invoke", resource), AuthPolicies.allows(service, caller("dev-billing-api-task"), "vpc-lattice-svcs:Invoke", resource))',
+      'print(AuthPolicies.allows(service, caller("dev-identity-api-task"), "vpc-lattice-svcs:Invoke", "arn:aws:vpc-lattice:us-east-1:000000000000:service/svc-2/x"))',
+      'print(AuthPolicies.allows(denied, caller("dev-identity-api-task"), "vpc-lattice-svcs:Invoke", resource), AuthPolicies.allows(denied, caller("dev-identity-api-task", method="DELETE"), "vpc-lattice-svcs:Invoke", resource))',
+    ]).split('\n');
+
+    assert.deepEqual(printed, [
+      'True False',
+      'True False',
+      'False',
+      'True False',
+    ]);
+  });
+
+  it('serves a VPC Lattice service: refuses an unsigned or unallowed call, forwards an allowed one with its identity, and invokes a Lambda target', () => {
+    const printed = python({}, [
+      'import datetime, hashlib, hmac, json',
+      'from dataplane.http import HttpExchange, HttpRequestHead',
+      'from dataplane.lattice import LatticeServices',
+      'from dataplane.sigv4 import SigV4Verifier',
+      'class Item:',
+      '    def __init__(self, **values):',
+      '        self.__dict__.update(values)',
+      'class Dns:',
+      '    domain_name = "dev-identity-0123456789abcdef0.abc1234.vpc-lattice-svcs.us-east-1.on.aws"',
+      'service = Item(id="svc-0123456789abcdef0", arn="arn:aws:vpc-lattice:us-east-1:000000000000:service/svc-0123456789abcdef0", auth_type="AWS_IAM", dns_entry=Dns(), custom_domain_name="")',
+      'network = Item(id="sn-1", arn="arn:aws:vpc-lattice:us-east-1:000000000000:servicenetwork/sn-1", auth_type="AWS_IAM")',
+      'listener = Item(id="listener-1", arn=service.arn + "/listener/listener-1", service_identifier=service.id, port=443, default_action={"fixedResponse": {"statusCode": 404}})',
+      'ip = Item(id="tg-1", arn="arn:tg-1", type="IP", config={"port": 3100, "protocol": "HTTP"}, _targets={("10.0.0.5", 3100): {"id": "10.0.0.5", "port": 3100}})',
+      'fn = Item(id="tg-2", arn="arn:tg-2", type="LAMBDA", config={}, _targets={("f", None): {"id": "arn:aws:lambda:us-east-1:000000000000:function:dev-tasks-api"}})',
+      'rules = {"rule-1": Item(listener_identifier="listener-1", priority=1, match={"httpMatch": {"pathMatch": {"caseSensitive": True, "match": {"prefix": "/internal/calls/"}}}}, action={"forward": {"targetGroups": [{"targetGroupIdentifier": "tg-1", "weight": 100}]}}),',
+      '         "rule-2": Item(listener_identifier="listener-1", priority=2, match={"httpMatch": {"method": "GET", "pathMatch": {"match": {"exact": "/fn"}}}}, action={"forward": {"targetGroups": [{"targetGroupIdentifier": "tg-2", "weight": 100}]}})}',
+      'allow = lambda pattern: Item(policy=json.dumps({"Statement": [{"Effect": "Allow", "Principal": "*", "Action": "vpc-lattice-svcs:Invoke", "Resource": "*", "Condition": {"ArnLike": {"aws:PrincipalArn": pattern}}}]}))',
+      'backend = Item(region_name="us-east-1", services={service.id: service}, service_networks={"sn-1": network}, service_network_service_associations={"a": Item(service_network_id="sn-1", service_id=service.id)},',
+      '               listeners={"listener-1": listener}, rules=rules, target_groups={"tg-1": ip, "tg-2": fn}, auth_policies={"sn-1": allow("arn:aws:iam::000000000000:role/*"), service.id: allow("arn:aws:iam::000000000000:role/dev-billing-*")})',
+      'class Sessions:',
+      '    def session(self, key):',
+      '        roles = {"ASIABILLING": "dev-billing-api-task", "ASIATASKS": "dev-tasks-api-task"}',
+      '        role = roles.get(key)',
+      '        return role and {"arn": f"arn:aws:sts::000000000000:assumed-role/{role}/ecs-task", "roleArn": f"arn:aws:iam::000000000000:role/{role}", "accountId": "000000000000", "sessionName": "ecs-task", "secretAccessKey": "s3cret", "sessionToken": "token-" + key}',
+      'class Invoker:',
+      '    def invoke(self, uri, event):',
+      '        print("invoke", uri, event["method"], event["path"], event["headers"].get("x-amzn-lattice-identity"), event["requestContext"]["identity"]["principal"], event["requestContext"]["targetGroupArn"])',
+      '        return {"statusCode": 201, "headers": {"content-type": "text/plain"}, "body": "made", "isBase64Encoded": False}',
+      'now = datetime.datetime(2026, 12, 8, 12, 0, tzinfo=datetime.timezone.utc)',
+      'lattice = LatticeServices({"000000000000": {"us-east-1": backend}}, Sessions(), Invoker(), clock=lambda: now.timestamp())',
+      'host = Dns.domain_name',
+      'def signed(method, path, key, extra=()):',
+      '    stamp = now.strftime("%Y%m%dT%H%M%SZ")',
+      '    headers = [("Host", host), ("X-Amz-Date", stamp), ("X-Amz-Security-Token", "token-" + key), ("X-Amz-Content-Sha256", "UNSIGNED-PAYLOAD"), *extra]',
+      '    names = sorted(name.lower() for name, _ in headers)',
+      '    canonical = "\\n".join([method, path, "", "".join(f"{name}:{dict((k.lower(), v) for k, v in headers)[name]}\\n" for name in names), ";".join(names), "UNSIGNED-PAYLOAD"])',
+      '    scope = f"{stamp[:8]}/us-east-1/vpc-lattice-svcs/aws4_request"',
+      '    text = "\\n".join(["AWS4-HMAC-SHA256", stamp, scope, hashlib.sha256(canonical.encode()).hexdigest()])',
+      '    signature = hmac.new(SigV4Verifier.key("s3cret", stamp[:8], "us-east-1", "vpc-lattice-svcs"), text.encode(), hashlib.sha256).hexdigest()',
+      '    return HttpRequestHead(method, path, "HTTP/1.1", headers + [("Authorization", f"AWS4-HMAC-SHA256 Credential={key}/{scope}, SignedHeaders={\';\'.join(names)}, Signature={signature}")])',
+      'class Connection:',
+      '    def __init__(self):',
+      '        self.sent = b""',
+      '    def sendall(self, data):',
+      '        self.sent += data',
+      '    def status(self):',
+      '        return self.sent.split(b"\\r\\n")[0].decode() + " | " + self.sent.split(b"\\r\\n\\r\\n", 1)[1].decode().strip()',
+      'upstream_sent = []',
+      'class Upstream(Connection):',
+      '    def close(self):',
+      '        upstream_sent.append(self.sent.decode())',
+      'HttpExchange.connect = staticmethod(lambda host, port, tls=False, server_name=None: (print("connect", host, port, tls), Upstream())[1])',
+      'HttpExchange.splice = staticmethod(lambda first, second, idle=0: None)',
+      'def call(request, body=b""):',
+      '    connection = Connection()',
+      '    lattice.answer(connection, request, body, "10.0.0.9", 443, True)',
+      '    return connection',
+      'print(lattice.serves(host), lattice.serves("other.on.aws"), lattice.ports())',
+      'print(call(HttpRequestHead("POST", "/internal/calls/x", "HTTP/1.1", [("Host", host), ("Content-Length", "0")])).status())',
+      'print(call(signed("POST", "/internal/calls/x", "ASIATASKS")).status())',
+      'print(call(signed("POST", "/internal/calls/x", "ASIANOBODY")).status())',
+      'call(signed("POST", "/internal/calls/x", "ASIABILLING", [("x-amzn-lattice-identity", "Principal=forged"), ("Content-Length", "2")]), b"{}")',
+      'head = upstream_sent[-1]',
+      'print([line for line in head.split("\\r\\n") if line.lower().startswith("x-amzn-lattice")])',
+      'print(call(signed("GET", "/fn", "ASIABILLING")).status())',
+      'print(call(signed("GET", "/other", "ASIABILLING")).sent.split(b"\\r\\n")[0].decode())',
+      'service.auth_type = "NONE"; network.auth_type = "NONE"',
+      'call(HttpRequestHead("POST", "/internal/calls/y", "HTTP/1.1", [("Host", host), ("Content-Length", "0"), ("x-amzn-lattice-identity", "Principal=forged")]))',
+      'print([line for line in upstream_sent[-1].split("\\r\\n") if line.lower().startswith("x-amzn-lattice-identity")])',
+    ]).split('\n');
+
+    assert.deepEqual(printed, [
+      'True False {443}',
+      'HTTP/1.1 403 Forbidden | AccessDeniedException: the request is not signed',
+      'HTTP/1.1 403 Forbidden | AccessDeniedException: no auth policy of arn:aws:vpc-lattice:us-east-1:000000000000:service/svc-0123456789abcdef0 allows arn:aws:sts::000000000000:assumed-role/dev-tasks-api-task/ecs-task',
+      'HTTP/1.1 403 Forbidden | AccessDeniedException: the access key is not one STS issued',
+      'connect 10.0.0.5 3100 False',
+      "['x-amzn-lattice-target: serviceArn=arn:aws:vpc-lattice:us-east-1:000000000000:service/svc-0123456789abcdef0; serviceNetworkArn=arn:aws:vpc-lattice:us-east-1:000000000000:servicenetwork/sn-1; targetGroupArn=arn:tg-1', 'x-amzn-lattice-identity: Principal=arn:aws:sts::000000000000:assumed-role/dev-billing-api-task/ecs-task; SessionName=ecs-task; Type=AWSIAM']",
+      'invoke arn:aws:lambda:us-east-1:000000000000:function:dev-tasks-api GET /fn None arn:aws:sts::000000000000:assumed-role/dev-billing-api-task/ecs-task arn:tg-2',
+      'HTTP/1.1 201 Created | made',
+      'HTTP/1.1 404 Not Found',
+      'connect 10.0.0.5 3100 False',
+      '[]',
+    ]);
+  });
+
+  it('names each VPC Lattice service of Moto as VPC Lattice does', () => {
+    const printed = python(
+      {
+        'moto/vpclattice/models.py': [
+          'class Dns:',
+          '    def __init__(self, domain_name):',
+          '        self.domain_name = domain_name',
+          'class VPCLatticeService:',
+          '    def __init__(self, region, account_id, auth_type, certificate_arn, client_token, custom_domain_name, name, tags):',
+          '        self.id = "svc-1b2c3d4e-5f6a-7b8"',
+          '        self.custom_domain_name = custom_domain_name or ""',
+          '        self.dns_entry = Dns(custom_domain_name or f"{self.id}.{region}.vpclattice.amazonaws.com")',
+        ].join('\n'),
+      },
+      [
+        'import re',
+        'from vpc_lattice import VpcLatticeServiceNames',
+        'VpcLatticeServiceNames.install()',
+        'from moto.vpclattice.models import VPCLatticeService',
+        'service = VPCLatticeService("us-east-1", "000000000000", "AWS_IAM", None, "t", None, "dev-identity", {})',
+        'print(bool(re.fullmatch(r"svc-[0-9a-f]{17}", service.id)), service.arn == "arn:aws:vpc-lattice:us-east-1:000000000000:service/" + service.id)',
+        'print(service.dns_entry.domain_name == VpcLatticeServiceNames.domain("dev-identity", service.id, "000000000000", "us-east-1"), re.sub(r"[0-9a-f]{17}", "<id>", service.dns_entry.domain_name))',
+        'print(VPCLatticeService("us-east-1", "000000000000", "AWS_IAM", None, "t", "identity.internal.test", "dev-identity", {}).dns_entry.domain_name)',
+      ],
+    ).split('\n');
+
+    assert.deepEqual(printed, [
+      'True True',
+      'True dev-identity-<id>.0ddd4c6.vpc-lattice-svcs.us-east-1.on.aws',
+      'identity.internal.test',
+    ]);
+  });
+
   it('answers the DNS names of the data planes with the address of Moto and forwards every other query', () => {
     const printed = python({}, [
       'import struct',
