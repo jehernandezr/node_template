@@ -3233,7 +3233,7 @@ describe('the emulator patches', () => {
     ]);
   });
 
-  it('relays the public endpoints of the AWS APIs to the router, virtual-hosted S3 in path style', () => {
+  it('relays the public endpoints of the AWS APIs and of LocalStack to the router, virtual-hosted S3 in path style', () => {
     const printed = python({}, [
       'import socket, threading',
       'from dataplane.aws_endpoints import AwsEndpoints',
@@ -3249,7 +3249,7 @@ describe('the emulator patches', () => {
       '    connection.close()',
       'threading.Thread(target=router, daemon=True).start()',
       'plane = AwsEndpoints(f"http://127.0.0.1:{server.getsockname()[1]}")',
-      'for name in ("s3.us-east-1.amazonaws.com", "logs.us-east-1.amazonaws.com.", "dev-1.us-east-1.elb.amazonaws.com", "abc.execute-api.us-east-1.amazonaws.com", "example.com"):',
+      'for name in ("s3.us-east-1.amazonaws.com", "logs.us-east-1.amazonaws.com.", "dev-1.us-east-1.elb.amazonaws.com", "abc.execute-api.us-east-1.amazonaws.com", "localhost.localstack.cloud", "files.localhost.localstack.cloud", "localstack.cloud.example.com", "example.com"):',
       '    print(name, plane.owns(name))',
       'print(sorted(plane.ports()))',
       'request = HttpRequestHead("GET", "/o2_test/check.txt?x=1", "HTTP/1.1", [("Host", "logs-bucket.s3.us-east-1.amazonaws.com")])',
@@ -3266,8 +3266,11 @@ describe('the emulator patches', () => {
       'logs.us-east-1.amazonaws.com. True',
       'dev-1.us-east-1.elb.amazonaws.com False',
       'abc.execute-api.us-east-1.amazonaws.com False',
+      'localhost.localstack.cloud True',
+      'files.localhost.localstack.cloud True',
+      'localstack.cloud.example.com False',
       'example.com False',
-      '[80, 443]',
+      '[80, 443, 4566]',
       '/logs-bucket/o2_test/check.txt?x=1',
       '/bucket/key',
       'HTTP/1.1 200 OK GET /logs-bucket/o2_test/check.txt?x=1 HTTP/1.1',
@@ -3665,7 +3668,7 @@ describe('the emulator patches', () => {
       "['versioned', 'api', 'verified', 'delete', 'debug', 'office', 'default']",
     );
   });
-  it('serves load balancers and HTTP APIs: rules, targets over HTTP and TLS, redirects, fixed responses, authorizers, VPC links and Lambda', () => {
+  it('serves load balancers and HTTP APIs: rules, targets over HTTP and TLS, redirects, fixed responses, Route 53 aliases, authorizers, VPC links and Lambda', () => {
     const tls = mkdtempSync(join(tmpdir(), 'nt-alb-'));
     try {
       execFileSync(
@@ -3808,6 +3811,9 @@ describe('the emulator patches', () => {
           'print(get("/old?x=1"))',
           'print(get("/nothing"))',
           'print(get("/api/users", host="other.test")[0], get("/empty")[0], get("/down")[0])',
+          'gateway.aliases = lambda name: "alb.test" if name == "realtime.test" else None',
+          'aliased = json.loads(get("/api/users", host="realtime.test")[2])',
+          'print(aliased["Host"] == f"realtime.test:{port}", aliased["path"], get("/api/users", host="other.test")[0])',
           'endpoint = "abc123.execute-api.us-east-1.amazonaws.com"',
           'def call(method, path, headers=None, body=None):',
           '    context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)',
@@ -3838,6 +3844,7 @@ describe('the emulator patches', () => {
         "(302, 'https://alb.test/api/new?x=1', '')",
         "(404, None, 'nothing here')",
         '404 503 502',
+        'True /api/users 404',
         'True False',
         "/api/users?page=2 api.internal.test 203.0.113.9, 127.0.0.1, 10.0.0.250 ['auth']",
         '(401, \'{"message": "Unauthorized"}\') (403, \'{"message": "Forbidden"}\') [\'auth\', \'auth\']',

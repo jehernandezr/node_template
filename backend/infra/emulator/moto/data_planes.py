@@ -79,6 +79,7 @@ class DataPlanes:
         zones = HostedZones(endpoint, boto3.client, [environ.get("MOTO_ACCOUNT_ID", "000000000000")])
         frontend.own_address = address
         frontend.names = lambda name: zones.address(name, lambda found: address if frontend.resolve(found) else None)
+        frontend.aliases = lambda name: zones.address(name, lambda found: found if frontend.resolve(found) else None)
         dns = EmulatorDns(frontend.names, EmulatorDns.upstream_of())
         threading.Thread(target=frontend.loop, name="frontend", daemon=True).start()
         threading.Thread(target=dns.serve, name="dns", daemon=True).start()

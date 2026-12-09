@@ -39,7 +39,7 @@ services:
     image: localstack/localstack:4.14.0@sha256:3ebc37595918b8accb852f8048fef2aff047d465167edd655528065b07bc364a
     environment:
       SERVICES: ${EMULATOR_LOCALSTACK_SERVICES:?set in emulator.env}
-      LOCALSTACK_HOST: localstack:4566
+      LOCALSTACK_HOST: localhost.localstack.cloud:4566
       SQS_ENDPOINT_STRATEGY: 'off'
       PYTHONPATH: /emulator/localstack
       EMULATOR_AWS_ENDPOINT: http://aws:4566

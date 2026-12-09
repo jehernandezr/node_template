@@ -270,7 +270,7 @@ class Distributions:
 
     def answer(self, connection, request, rest, source, port, secure):
         """Answers one request to a distribution."""
-        backend, distribution = self.find(request.host)
+        backend, distribution = self.find(request.served_host)
         config = distribution.distribution_config
         behavior = self.behaviors.choose(config, request.path)
         request_id = uuid.uuid4().hex

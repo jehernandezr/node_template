@@ -245,7 +245,7 @@ class LatticeServices:
 
     def answer(self, connection, request, rest, source, port, secure):
         """Answers one request to the DNS name of a VPC Lattice service."""
-        backend, service = self.find(request.host)
+        backend, service = self.find(request.served_host)
         listener = self.listener(backend, service, port)
         if listener is None:
             return self.message(connection, 404, "No listener of the service is on this port.\n")

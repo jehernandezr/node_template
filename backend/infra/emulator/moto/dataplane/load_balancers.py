@@ -161,7 +161,7 @@ class LoadBalancers:
 
     def answer(self, connection, request, rest, source, port, secure):
         """Answers one request to the DNS name of a load balancer with the action of its rule."""
-        backend, balancer = self.directory.find(request.host)
+        backend, balancer = self.directory.find(request.served_host)
         listener = self.directory.listener(balancer, port)
         if listener is None:
             return HttpExchange.respond(connection, 404, "text/plain", "No listener of the load balancer listens on this port.\n")
