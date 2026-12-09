@@ -1973,6 +1973,76 @@ describe('the emulator patches', () => {
     );
   });
 
+  it('starts one environment of each on-demand LocalStack Lambda version before reporting it Active', () => {
+    const printed = python(
+      {
+        'localstack/aws/api/lambda_.py': [
+          'class State:',
+          '    Active = "Active"',
+          '    Failed = "Failed"',
+        ].join('\n'),
+        'localstack/services/lambda_/invocation/version_manager.py': [
+          'class VersionState:',
+          '    def __init__(self, state):',
+          '        self.state = state',
+          'class Environment:',
+          '    def __init__(self, fails):',
+          '        if fails:',
+          '            raise RuntimeError("startup timed out")',
+          '        self.id = "env-1"',
+          '        self.status = "READY"',
+          '    def reserve(self):',
+          '        self.status = "INVOKING"',
+          '    def release(self):',
+          '        self.status = "READY"',
+          'class Assignments:',
+          '    def __init__(self):',
+          '        self.environments = {}',
+          '    def start_environment(self, manager_id, version):',
+          '        environment = Environment(version.fails)',
+          '        self.environments.setdefault(manager_id, {})',
+          '        return environment',
+          'class Config:',
+          '    def __init__(self, provider):',
+          '        self.capacity_provider_config = provider',
+          'class Version:',
+          '    def __init__(self, provider=None, fails=False):',
+          '        self.config = Config(provider)',
+          '        self.fails = fails',
+          'class LambdaVersionManager:',
+          '    def __init__(self, version, state="Active"):',
+          '        self.id = "manager-1"',
+          '        self.function_arn = "arn:aws:lambda:us-east-1:000000000000:function:tasks-api"',
+          '        self.function_version = version',
+          '        self.assignment_service = Assignments()',
+          '        self.result = state',
+          '    def start(self):',
+          '        return VersionState(self.result)',
+        ].join('\n'),
+      },
+      [
+        'from lambda_warm_start import LambdaWarmStart',
+        'LambdaWarmStart.install()',
+        'from localstack.services.lambda_.invocation.version_manager import LambdaVersionManager, Version',
+        'def run(manager):',
+        '    state = manager.start()',
+        '    print(state.state, {key: environment.status for key, environment in manager.assignment_service.environments.get("manager-1", {}).items()})',
+        'run(LambdaVersionManager(Version()))',
+        'run(LambdaVersionManager(Version(), "Failed"))',
+        'run(LambdaVersionManager(Version(provider={"arn": "x"})))',
+        'run(LambdaVersionManager(Version(fails=True)))',
+      ],
+      LOCALSTACK_PATCHES,
+    ).split('\n');
+
+    assert.deepEqual(printed, [
+      "Active {'env-1': 'READY'}",
+      'Failed {}',
+      'Active {}',
+      'Active {}',
+    ]);
+  });
+
   it('removes the redrive allow policy SetQueueAttributes clears on a LocalStack queue', () => {
     const printed = python(
       {
