@@ -25,6 +25,7 @@ import datetime
 import http.client
 import json
 import os
+import re
 import socket
 import sys
 import threading
@@ -193,16 +194,19 @@ class ContainerLogs:
             data = text
         return [line for line in data.decode("utf-8", "replace").splitlines() if line]
 
+    STAMP = re.compile(r"^(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d)(?:\.(\d+))?(Z|[+-]\d\d:\d\d)$")
+
     @staticmethod
     def event(line):
-        """Returns the timestamp in nanoseconds and the message of a line `<RFC 3339 time> <message>`, or None."""
+        """Returns the timestamp in nanoseconds and the message of a line `<RFC 3339 time> <message>`, as Docker
+        (`...Z`, nanoseconds) and Podman (with its offset) print it, or None."""
         stamp, _, message = line.partition(" ")
-        whole, _, fraction = stamp.rstrip("Z").partition(".")
-        try:
-            moment = datetime.datetime.strptime(whole, "%Y-%m-%dT%H:%M:%S").replace(tzinfo=datetime.timezone.utc)
-        except ValueError:
+        match = ContainerLogs.STAMP.match(stamp)
+        if match is None:
             return None
-        nanoseconds = int((fraction + "000000000")[:9]) if fraction.isdigit() else 0
+        whole, fraction, zone = match.groups()
+        moment = datetime.datetime.fromisoformat(whole + ("+00:00" if zone == "Z" else zone))
+        nanoseconds = int(((fraction or "") + "000000000")[:9])
         return int(moment.timestamp()) * 1_000_000_000 + nanoseconds, message
 
     def ship(self, container, definition, account, region, task_id):
@@ -213,12 +217,16 @@ class ContainerLogs:
         if options is None or not options.get("awslogs-group"):
             return
         try:
-            last = self.shipped.get(container, 0)
-            events = []
+            last, seen = self.shipped.get(container, (0, 0))
+            events, skipped = [], 0
             for line in self.lines(self.engine.logs(container, last // 1_000_000_000)):
                 parsed = self.event(line)
-                if parsed is not None and parsed[0] > last:
-                    events.append(parsed)
+                if parsed is None or parsed[0] < last:
+                    continue
+                if parsed[0] == last and skipped < seen:
+                    skipped += 1
+                    continue
+                events.append(parsed)
             if not events:
                 return
             client = self.secrets.client("logs", account, options.get("awslogs-region") or region)
@@ -239,7 +247,9 @@ class ContainerLogs:
                         {"timestamp": stamp // 1_000_000, "message": message} for stamp, message in batch
                     ],
                 )
-            self.shipped[container] = events[-1][0]
+            newest = events[-1][0]
+            same = sum(1 for stamp, _ in events if stamp == newest)
+            self.shipped[container] = (newest, same + (seen if newest == last else 0))
         except Exception as error:
             print(f"ecs agent: logs of {container}: {error}", flush=True)
 
