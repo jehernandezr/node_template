@@ -49,6 +49,8 @@ export class EmulatorDeploy {
   ];
   static TOOLS = ['terraform', 'crane', 'docker', 'aws', 'zip'];
   static GLOBAL_STATE = 'global/terraform.tfstate';
+  static PLUGIN_CACHE = 'terraform-plugin-cache';
+  static NO_PROXY = { HTTPS_PROXY: '', HTTP_PROXY: '', NODE_USE_ENV_PROXY: '' };
   static CLEARED = [
     'AWS_PROFILE',
     'AWS_SESSION_TOKEN',
@@ -111,6 +113,7 @@ export class EmulatorDeploy {
 
   /** Runs every step of the deploy in the order of deploy.yml. */
   deploy() {
+    mkdirSync(this.variables().TF_PLUGIN_CACHE_DIR!, { recursive: true });
     this.ensureStateBucket();
     this.applyGlobalOnce();
     const outputs = this.globalOutputs();
@@ -145,7 +148,8 @@ export class EmulatorDeploy {
 
   /**
    * The variables of every script: those of this process without any AWS session or CI file, the variables of
-   * `emulator:env` and the credentials of the account of the environment.
+   * `emulator:env`, the credentials of the account of the environment and one provider plugin cache for every
+   * Terraform run.
    * @returns Variables by name.
    */
   variables(): NodeJS.ProcessEnv {
@@ -160,6 +164,9 @@ export class EmulatorDeploy {
       AWS_ACCESS_KEY_ID: this.account(),
       AWS_SECRET_ACCESS_KEY: EmulatorDeploy.SECRET,
       ARTIFACTS_DIR: join(this.workDir, 'artifacts'),
+      TF_PLUGIN_CACHE_DIR:
+        this.env.TF_PLUGIN_CACHE_DIR ||
+        join(this.workDir, '..', EmulatorDeploy.PLUGIN_CACHE),
       NX_DAEMON: 'false',
     };
   }
@@ -344,7 +351,9 @@ export class EmulatorDeploy {
   }
 
   /**
-   * Builds and publishes every service once with `publish-service.sh` and merges the artifact manifest.
+   * Builds and publishes every service once with `publish-service.sh` and merges the artifact manifest. The builds
+   * run without the proxy of the full profile, as on a CI runner: the container engine hands the proxy variables to
+   * the build containers, where the host address of the proxy is not reachable.
    * @param outputs ARTIFACTS_BUCKET and ECR_PREFIX of the global stack.
    * @returns The path of the manifest.
    */
@@ -357,6 +366,7 @@ export class EmulatorDeploy {
     for (const service of this.services()) {
       this.script('publish-service.sh', [service], {
         ...outputs,
+        ...EmulatorDeploy.NO_PROXY,
         GIT_SHA: commit,
       });
     }

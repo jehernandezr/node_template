@@ -138,7 +138,7 @@ describe('ContainerEngine', () => {
     );
   });
 
-  it('uses CONTAINER_ENGINE, then docker when it answers, then podman', () => {
+  it('uses CONTAINER_ENGINE, then docker when it answers and is not Podman, then podman', () => {
     assert.equal(
       new ContainerEngine({
         runner: new FakeCommands(),
@@ -153,6 +153,15 @@ describe('ContainerEngine', () => {
     assert.equal(
       new ContainerEngine({
         runner: new FakeCommands([['docker version', 1]]),
+        env: {},
+      }).name(),
+      'podman',
+    );
+    assert.equal(
+      new ContainerEngine({
+        runner: new FakeCommands([
+          ['docker version', 0, 'Client: Podman Engine\nVersion: 5.4.2\n'],
+        ]),
         env: {},
       }).name(),
       'podman',
@@ -2062,7 +2071,10 @@ describe('the emulator patches', () => {
           'class ElastiCacheException(Exception):\n    pass',
         'moto/elasticache/models.py': [
           'class User:',
-          '    def __init__(self):',
+          '    def __init__(self, name, access_string, passwords=None):',
+          '        self.name = name',
+          '        self.access_string = access_string',
+          '        self.passwords = passwords or []',
           '        self.user_group_ids = []',
           'class Tags:',
           '    def __init__(self):',
@@ -2072,7 +2084,7 @@ describe('the emulator patches', () => {
           'class ElastiCacheBackend:',
           '    def __init__(self):',
           '        self.arn_regex = None',
-          '        self.users = {"default": User(), "app": User()}',
+          '        self.users = {"default": User("default", "off ~* -@all"), "app": User("dev-app", "on ~app:* +@all"), "ops": User("dev-ops", "on ~* +@read", ["secret-password-1"])}',
           '        self.tagging_service = Tags()',
         ].join('\n'),
         'moto/elasticache/responses.py': [
@@ -2087,15 +2099,19 @@ describe('the emulator patches', () => {
         ].join('\n'),
       },
       [
-        'from elasticache import ElastiCacheServerless',
-        'ElastiCacheServerless.install({"EMULATOR_CACHE_HOST": "valkey-cluster-1"})',
+        'import io',
+        'from elasticache import ElastiCacheServerless, ValkeyAcl',
+        'class Acl:',
+        '    def apply(self, users, removed):',
+        '        print("acl", users, removed)',
+        'ElastiCacheServerless.install({"EMULATOR_CACHE_HOST": "valkey-cluster-1"}, Acl())',
         'from moto.elasticache.exceptions import ElastiCacheException',
         'from moto.elasticache.models import ElastiCacheBackend',
         'from moto.elasticache.responses import ElastiCacheResponse',
         'backend = ElastiCacheBackend()',
         'call = lambda op, params: getattr(ElastiCacheResponse(backend, params), op)().result',
         'print(bool(backend.arn_regex.match("arn:aws:elasticache:us-east-1:000000000000:serverlesscache:dev-valkey")))',
-        'group = call("create_user_group", {"UserGroupId": "dev-valkey", "Engine": "valkey", "UserIds": ["default", "app"], "Tags": [{"Key": "Stack", "Value": "data"}]})',
+        'group = call("create_user_group", {"UserGroupId": "dev-valkey", "Engine": "valkey", "UserIds": ["default", "app", "ops"], "Tags": [{"Key": "Stack", "Value": "data"}]})',
         'print(group["ARN"], backend.users["app"].user_group_ids, list(backend.tagging_service.tags))',
         'cache = call("create_serverless_cache", {"ServerlessCacheName": "dev-valkey", "Engine": "valkey", "MajorEngineVersion": "8", "UserGroupId": "dev-valkey"})["ServerlessCache"]',
         'print(cache["Endpoint"], cache["Status"], cache["ARN"])',
@@ -2109,19 +2125,41 @@ describe('the emulator patches', () => {
         '        call(op, params)',
         '    except ElastiCacheException as error:',
         '        print(type(error).__name__)',
+        'print(ValkeyAcl.encode("ACL", "DELUSER", "dev-app"))',
+        'print(ValkeyAcl.read(io.BytesIO(b"*2\\r\\n$2\\r\\nOK\\r\\n+PONG\\r\\n")))',
+        'try:',
+        '    ValkeyAcl.read(io.BytesIO(b"-ERR Error in ACL SETUSER modifier\\r\\n"))',
+        'except RuntimeError as error:',
+        '    print(error)',
+        'acl = ValkeyAcl("valkey-cluster-1", 6379, "/ca.pem")',
+        'acl.command = lambda host, *parts: print(host, *parts) if parts[0] == "ACL" else "a1 10.0.0.2:6379@16379,valkey-cluster-1 myself,master - 0 0 1 connected 0-5460\\nb2 10.0.0.3:6379@16379,valkey-cluster-2 master - 0 0 2 connected 5461-16383\\n"',
+        'acl.apply({"dev-app": ["nopass", "on"]}, ["dev-old"])',
       ],
     ).split('\n');
 
     assert.deepEqual(printed, [
       'True',
+      'acl {} []',
       "arn:aws:elasticache:us-east-1:000000000000:usergroup:dev-valkey ['dev-valkey'] ['arn:aws:elasticache:us-east-1:000000000000:usergroup:dev-valkey']",
+      "acl {'dev-app': ['nopass', 'on', '~app:*', '+@all'], 'dev-ops': ['>secret-password-1', 'on', '~*', '+@read']} []",
       "{'Address': 'valkey-cluster-1', 'Port': 6379} available arn:aws:elasticache:us-east-1:000000000000:serverlesscache:dev-valkey",
+      "acl {'dev-app': ['nopass', 'on', '~app:*', '+@all'], 'dev-ops': ['>secret-password-1', 'on', '~*', '+@read']} []",
       '7',
-      "['default'] []",
+      "acl {'dev-ops': ['>secret-password-1', 'on', '~*', '+@read']} ['dev-app']",
+      "['default', 'ops'] []",
+      "acl {} ['dev-ops']",
       'deleting',
+      'acl {} []',
       'deleting []',
       'ServerlessCacheNotFoundFault',
       'UserGroupNotFound',
+      "b'*3\\r\\n$3\\r\\nACL\\r\\n$7\\r\\nDELUSER\\r\\n$7\\r\\ndev-app\\r\\n'",
+      "['OK', 'PONG']",
+      'ERR Error in ACL SETUSER modifier',
+      'valkey-cluster-1 ACL SETUSER dev-app reset nopass on',
+      'valkey-cluster-1 ACL DELUSER dev-old',
+      'valkey-cluster-2 ACL SETUSER dev-app reset nopass on',
+      'valkey-cluster-2 ACL DELUSER dev-old',
     ]);
   });
 

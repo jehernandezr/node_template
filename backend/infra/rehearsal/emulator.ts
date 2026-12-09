@@ -22,6 +22,7 @@ export class ContainerEngine {
 
   static DOCKER = 'docker';
   static PODMAN = 'podman';
+  static PODMAN_ENGINE = 'Podman';
   static MEMORY_CONTROLLER = 'memory';
   static UNIX = 'unix://';
   static DOCKER_SOCKET = '/var/run/docker.sock';
@@ -37,7 +38,8 @@ export class ContainerEngine {
   }
 
   /**
-   * The engine CLI.
+   * The engine CLI: the one `CONTAINER_ENGINE` names, else `docker` when it answers and is not Podman behind a
+   * `docker` command, else `podman`.
    * @returns `docker` or `podman`.
    * @throws Error when `CONTAINER_ENGINE` names another engine.
    */
@@ -55,9 +57,11 @@ export class ContainerEngine {
       this.chosen = requested;
       return this.chosen;
     }
-    this.chosen = this.#answers(ContainerEngine.DOCKER, ['version'])
-      ? ContainerEngine.DOCKER
-      : ContainerEngine.PODMAN;
+    const docker = this.#version(ContainerEngine.DOCKER);
+    this.chosen =
+      docker !== undefined && !docker.includes(ContainerEngine.PODMAN_ENGINE)
+        ? ContainerEngine.DOCKER
+        : ContainerEngine.PODMAN;
     return this.chosen;
   }
 
@@ -107,11 +111,12 @@ export class ContainerEngine {
     return ContainerEngine.DOCKER_SOCKET;
   }
 
-  #answers(command: string, args: string[]): boolean {
+  #version(command: string): string | undefined {
     try {
-      return this.runner.run(command, args).status === 0;
+      const result = this.runner.run(command, ['version']);
+      return result.status === 0 ? result.stdout : undefined;
     } catch {
-      return false;
+      return undefined;
     }
   }
 }

@@ -51,8 +51,9 @@ const deployWith = (
   commands: FakeCommands,
   options: { environment?: string; destroy?: boolean } = {},
 ) => {
-  const workDir = mkdtempSync(join(tmpdir(), 'emulator-deploy-'));
-  folders.push(workDir);
+  const folder = mkdtempSync(join(tmpdir(), 'emulator-deploy-'));
+  folders.push(folder);
+  const workDir = join(folder, 'emulator');
   const lines: string[] = [];
   let started = 0;
   const deploy = new EmulatorDeploy({
@@ -127,6 +128,10 @@ describe('EmulatorDeploy', () => {
     assert.equal(env.ECR_PREFIX, 'node-template-dev');
     assert.equal(env.MANIFEST, join(workDir, 'artifact-manifest.json'));
     assert.equal(env.ENV, 'dev');
+    assert.equal(
+      env.TF_PLUGIN_CACHE_DIR,
+      join(workDir, '..', 'terraform-plugin-cache'),
+    );
     for (const name of ['AWS_PROFILE', 'AWS_SESSION_TOKEN', 'GITHUB_ENV']) {
       assert.equal(env[name], undefined, name);
     }
@@ -134,6 +139,7 @@ describe('EmulatorDeploy', () => {
       call.line.includes('publish-service.sh billing'),
     )!;
     assert.equal(publish.options.env!.GIT_SHA, 'abc1234');
+    assert.equal(publish.options.env!.HTTPS_PROXY, '');
   });
 
   it('creates the state bucket of a new account and keeps an applied global stack', () => {
