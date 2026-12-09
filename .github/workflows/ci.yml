@@ -684,7 +684,7 @@ jobs:
         run: python3 -B -I ../scripts/check_vendor.py modules/rds-postgres/lambda/db_bootstrap
 
       - name: shellcheck of the infrastructure scripts
-        run: shellcheck -x --source-path=SCRIPTDIR ../scripts/*.sh ../local/localstack/*.sh ../emulator/pipeline/*
+        run: shellcheck -x --source-path=SCRIPTDIR ../scripts/*.sh ../local/localstack/*.sh
 
       - name: tflint
         env:

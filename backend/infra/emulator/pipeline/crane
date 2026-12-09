@@ -1,6 +1,0 @@
-#!/usr/bin/env bash
-# Copies an image by digest through the registry that stands for ECR on the emulator, in place of crane
-# (CRANE in backend/infra/emulator/runtime.json). Usage: crane copy <source>@<digest> <target>:<tag>.
-set -euo pipefail
-
-exec node "$(cd "$(dirname "${BASH_SOURCE[0]}")/../../rehearsal" && pwd)/emulator-pipeline-cli.ts" crane "$@"

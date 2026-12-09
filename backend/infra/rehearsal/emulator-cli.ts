@@ -3,9 +3,6 @@ import { CommandRunner } from '../scripts/command-runner.ts';
 import { Sleeper } from './artifact-smoke.ts';
 import {
   ContainerEngine,
-  EmulatorCertificates,
-  EmulatorEndpoints,
-  EmulatorRouter,
   EmulatorStack,
   ShellAssignments,
 } from './emulator.ts';
@@ -62,12 +59,6 @@ export class EmulatorCli {
 
   static COMMANDS = ['up', 'down', 'status', 'reset', 'env'];
 
-  /**
-   * The hosts a client on this host reaches directly instead of through the proxy of the full profile: the AWS
-   * endpoint and the published ports of the emulator.
-   */
-  static NO_PROXY =
-    'localhost,127.0.0.1,localhost.localstack.cloud,.localhost.localstack.cloud';
   static PROFILE = '--profile';
 
   /**
@@ -114,64 +105,11 @@ export class EmulatorCli {
       case 'status':
         return stack.status() ? 0 : 1;
       default:
-        for (const line of ShellAssignments.lines(
-          EmulatorCli.hostEnvironment(stack),
-        )) {
+        for (const line of ShellAssignments.lines(stack.hostEnvironment())) {
           console.log(line);
         }
         return 0;
     }
-  }
-
-  /**
-   * The variables a test, a demo or a tool on this host needs to reach the emulator stack; in the full profile also
-   * the HTTP proxy through which it reaches the data planes at the names AWS and Route 53 give them.
-   * @param stack The emulator stack.
-   * @returns Variables by name.
-   */
-  static hostEnvironment(stack: EmulatorStack): Record<string, string> {
-    const ports = stack.ports();
-    const replicas = stack.isFull()
-      ? [
-          {
-            host: EmulatorEndpoints.HOST,
-            port: Number(ports['postgres-replica']),
-          },
-        ]
-      : [];
-    const login = stack.openObserveLogin();
-    const proxy = `http://${EmulatorEndpoints.HOST}:${ports.proxy}`;
-    const tls: Record<string, string> = stack.isFull()
-      ? {
-          DB_SSL: 'true',
-          NODE_EXTRA_CA_CERTS: stack.certificates.file(EmulatorCertificates.CA),
-          HTTPS_PROXY: proxy,
-          HTTP_PROXY: proxy,
-          NO_PROXY: EmulatorCli.NO_PROXY,
-          NODE_USE_ENV_PROXY: '1',
-        }
-      : {};
-    return {
-      AWS_REGION: 'us-east-1',
-      AWS_ENDPOINT_URL: `http://${EmulatorRouter.DOMAIN}:${ports.aws}`,
-      AWS_ACCESS_KEY_ID: EmulatorEndpoints.CREDENTIAL,
-      AWS_SECRET_ACCESS_KEY: EmulatorEndpoints.CREDENTIAL,
-      DB_USER: EmulatorStack.DATABASE_USER,
-      DB_PASSWORD: stack.databasePassword(),
-      DB_INSTANCES: JSON.stringify({
-        main: {
-          primary: {
-            host: EmulatorEndpoints.HOST,
-            port: Number(ports.postgres),
-          },
-          replicas,
-        },
-      }),
-      VALKEY_URL: `redis://${EmulatorEndpoints.HOST}:${ports.valkey}`,
-      ...tls,
-      OTEL_EXPORTER_OTLP_ENDPOINT: `http://${EmulatorEndpoints.HOST}:${ports.openobserve}/api/default`,
-      OTEL_EXPORTER_OTLP_HEADERS: `Authorization=Basic%20${Buffer.from(`${login.email}:${login.password}`).toString('base64')}`,
-    };
   }
 }
 

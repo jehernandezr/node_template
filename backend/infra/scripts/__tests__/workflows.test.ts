@@ -107,16 +107,6 @@ class Workflow {
   }
 }
 
-const REPLACEMENTS = Object.keys(
-  JSON.parse(
-    readFileSync(
-      join(ScriptRunner.scriptsDir, '..', 'emulator', 'runtime.json'),
-      'utf8',
-    ),
-  ).pipeline,
-);
-const REAL_PATH_GUARD = /^require_real_path ([A-Z_ ]+)$/m;
-
 const deploy = new Workflow('deploy.yml');
 const planPr = new Workflow('plan-pr.yml');
 const mobileRelease = new Workflow('mobile-release.yml');
@@ -190,36 +180,11 @@ describe('workflows', () => {
     }
   });
 
-  it('no workflow sets a variable that replaces a step of the real path', () => {
-    for (const workflow of Workflow.all()) {
-      const jobs = Object.values(workflow.jobs);
-      const steps = workflow.steps();
-      const set = [
-        workflow.document.env,
-        ...jobs.map((job) => job.env),
-        ...steps.map((step) => step.env),
-      ].flatMap((env) => Object.keys(env ?? {}));
-      const scripts = steps.map((step) => step.run ?? '').join('\n');
-      for (const name of REPLACEMENTS) {
-        assert.ok(!set.includes(name), `${workflow.file} sets ${name}`);
-        assert.doesNotMatch(
-          scripts,
-          new RegExp(`\\b${name}=`),
-          `${workflow.file} sets ${name}`,
-        );
-      }
-    }
-  });
-
-  it('ci.yml runs shellcheck over the pipeline scripts and the emulator replacements', () => {
+  it('ci.yml runs shellcheck over the pipeline scripts', () => {
     const ci = new Workflow('ci.yml');
     const step = ci.steps().find((item) => /^shellcheck /.test(item.run ?? ''));
     assert.ok(step, 'no step runs shellcheck');
-    for (const glob of [
-      '../scripts/*.sh',
-      '../local/localstack/*.sh',
-      '../emulator/pipeline/*',
-    ]) {
+    for (const glob of ['../scripts/*.sh', '../local/localstack/*.sh']) {
       assert.ok(
         step.run.split(/\s+/).includes(glob),
         `shellcheck misses ${glob}`,
@@ -532,26 +497,5 @@ describe('pipeline scripts', () => {
     assert.ok(closure.includes('plan-changes.ts'));
     assert.ok(!closure.includes('tfvars-values.ts'), closure.join(', '));
     assert.ok(!closure.includes('environment-mocks.ts'), closure.join(', '));
-  });
-
-  it('refuse every replacement runtime.json lists outside the emulator, each in the script that reads it', () => {
-    const guarded = ['deploy-environment.sh', 'promote-service.sh'].flatMap(
-      (script) => {
-        const text = readFileSync(
-          join(ScriptRunner.scriptsDir, script),
-          'utf8',
-        );
-        const names = REAL_PATH_GUARD.exec(text)?.[1].split(' ') ?? [];
-        for (const name of names) {
-          assert.match(
-            text,
-            new RegExp(`\\$\\{${name}:-`),
-            `${script} guards ${name} but does not read it`,
-          );
-        }
-        return names;
-      },
-    );
-    assert.deepEqual(guarded.sort(), [...REPLACEMENTS].sort());
   });
 });

@@ -1,0 +1,185 @@
+import assert from 'node:assert/strict';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { after, describe, it } from 'node:test';
+import { fileURLToPath } from 'node:url';
+import type {
+  CommandOptions,
+  CommandResult,
+} from '../../scripts/command-runner.ts';
+import { EmulatorDeploy } from '../emulator-deploy.ts';
+
+const ROOT = resolve(fileURLToPath(new URL('../../../..', import.meta.url)));
+
+/** Answers each command by the first rule its line contains, and records every call. */
+class FakeCommands {
+  rules: [string, number, string?][];
+  calls: { line: string; options: CommandOptions }[] = [];
+
+  constructor(rules: [string, number, string?][] = []) {
+    this.rules = rules;
+  }
+
+  run(
+    command: string,
+    args: string[],
+    options: CommandOptions = {},
+  ): CommandResult {
+    const line = [command, ...args].join(' ');
+    this.calls.push({ line, options });
+    const rule = this.rules.find(([pattern]) => line.includes(pattern));
+    return rule === undefined
+      ? { status: 0, stdout: '', stderr: '' }
+      : { status: rule[1], stdout: rule[2] ?? '', stderr: '' };
+  }
+
+  scripts(): string[] {
+    return this.calls
+      .map((call) => /backend\/infra\/scripts\/(\S+)(.*)$/.exec(call.line))
+      .filter((match): match is RegExpExecArray => match !== null)
+      .map((match) => `${match[1]}${match[2]}`);
+  }
+}
+
+const folders: string[] = [];
+after(() =>
+  folders.forEach((dir) => rmSync(dir, { recursive: true, force: true })),
+);
+
+const deployWith = (
+  commands: FakeCommands,
+  options: { environment?: string; destroy?: boolean } = {},
+) => {
+  const workDir = mkdtempSync(join(tmpdir(), 'emulator-deploy-'));
+  folders.push(workDir);
+  const lines: string[] = [];
+  let started = 0;
+  const deploy = new EmulatorDeploy({
+    root: ROOT,
+    environment: options.environment ?? 'dev',
+    stack: {
+      up: () => {
+        started += 1;
+      },
+      hostEnvironment: () => ({
+        AWS_ENDPOINT_URL: 'http://localhost.localstack.cloud:4566',
+        AWS_ACCESS_KEY_ID: 'test',
+        AWS_REGION: 'us-east-1',
+      }),
+    },
+    runner: commands,
+    log: (line) => lines.push(line),
+    env: {
+      PATH: '/usr/bin',
+      AWS_PROFILE: 'admin',
+      AWS_SESSION_TOKEN: 'real',
+      GITHUB_ENV: '/tmp/env',
+    },
+    workDir,
+    destroy: options.destroy ?? false,
+  });
+  return { deploy, lines, workDir, started: () => started };
+};
+
+const SERVICES = ['billing', 'identity', 'notifications', 'reports', 'tasks'];
+const GLOBAL_OUTPUTS: [string, number, string] = [
+  'read-global-outputs.sh dev',
+  0,
+  'ARTIFACTS_BUCKET=node-template-dev-artifacts\nECR_PREFIX=node-template-dev\n',
+];
+
+describe('EmulatorDeploy', () => {
+  it('runs the steps of deploy.yml on the emulator: the global stack once, the artifacts, then preview and deploy', () => {
+    const commands = new FakeCommands([
+      ['s3api head-object', 254],
+      GLOBAL_OUTPUTS,
+      ['git rev-parse HEAD', 0, 'abc1234\n'],
+      ['artifact-manifest-cli.ts merge', 0, '{"commit":"abc1234"}\n'],
+    ]);
+    const { deploy, workDir, started } = deployWith(commands);
+
+    assert.equal(deploy.run(), 0);
+
+    assert.equal(started(), 1);
+    assert.deepEqual(commands.scripts(), [
+      'deploy-aws.sh plan global',
+      'deploy-aws.sh apply global',
+      'read-global-outputs.sh dev',
+      ...SERVICES.map((service) => `publish-service.sh ${service}`),
+      `artifact-manifest-cli.ts merge abc1234 ${join(workDir, 'artifacts', 'entries')}`,
+      'deploy-environment.sh dev preview',
+      'deploy-environment.sh dev deploy',
+    ]);
+    assert.equal(
+      readFileSync(join(workDir, 'artifact-manifest.json'), 'utf8'),
+      '{"commit":"abc1234"}\n',
+    );
+    const preview = commands.calls.find((call) =>
+      call.line.endsWith('deploy-environment.sh dev preview'),
+    )!;
+    const env = preview.options.env!;
+    assert.equal(env.AWS_ACCESS_KEY_ID, '000000000000');
+    assert.equal(
+      env.AWS_ENDPOINT_URL,
+      'http://localhost.localstack.cloud:4566',
+    );
+    assert.equal(env.ECR_PREFIX, 'node-template-dev');
+    assert.equal(env.MANIFEST, join(workDir, 'artifact-manifest.json'));
+    assert.equal(env.ENV, 'dev');
+    for (const name of ['AWS_PROFILE', 'AWS_SESSION_TOKEN', 'GITHUB_ENV']) {
+      assert.equal(env[name], undefined, name);
+    }
+    const publish = commands.calls.find((call) =>
+      call.line.includes('publish-service.sh billing'),
+    )!;
+    assert.equal(publish.options.env!.GIT_SHA, 'abc1234');
+  });
+
+  it('creates the state bucket of a new account and keeps an applied global stack', () => {
+    const commands = new FakeCommands([
+      ['s3api head-bucket', 254],
+      GLOBAL_OUTPUTS,
+    ]);
+    const { deploy } = deployWith(commands, { environment: 'staging' });
+
+    deploy.ensureStateBucket();
+    deploy.applyGlobalOnce();
+
+    const lines = commands.calls.map((call) => call.line);
+    assert.ok(
+      lines.includes(
+        'aws s3api create-bucket --bucket node-template-staging-tfstate --region us-east-1',
+      ),
+    );
+    assert.ok(!commands.scripts().some((line) => line.includes('global')));
+    assert.equal(
+      commands.calls[0].options.env!.AWS_ACCESS_KEY_ID,
+      '000000000002',
+    );
+  });
+
+  it('stops before any call when a tool of the scripts is missing, and destroys every stack when asked even after a failure', () => {
+    const commands = new FakeCommands([['command -v crane', 1]]);
+    const { deploy, lines } = deployWith(commands, { destroy: true });
+
+    assert.equal(deploy.run(), 1);
+
+    assert.ok(lines.some((line) => /Put crane on the PATH/.test(line)));
+    assert.deepEqual(commands.scripts(), [
+      ...SERVICES.flatMap((service) => [
+        `deploy-aws.sh destroy service ${service}`,
+        `deploy-aws.sh destroy service-base ${service}`,
+      ]),
+      ...['edge', 'messaging', 'data', 'platform', 'network', 'global'].map(
+        (stack) => `deploy-aws.sh destroy ${stack}`,
+      ),
+    ]);
+  });
+
+  it('refuses an environment that has no emulated account', () => {
+    const { deploy } = deployWith(new FakeCommands(), { environment: 'qa' });
+
+    assert.throws(() => deploy.account(), /qa has no emulated account/);
+  });
+});

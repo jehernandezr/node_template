@@ -1,15 +1,13 @@
 import { generateKeyPairSync, randomBytes } from 'node:crypto';
 import {
-  cpSync,
   existsSync,
   mkdirSync,
   readFileSync,
-  readdirSync,
   rmSync,
   writeFileSync,
 } from 'node:fs';
 import { homedir } from 'node:os';
-import { dirname, join, relative } from 'node:path';
+import { join } from 'node:path';
 import type { CommandRunner } from '../scripts/command-runner.ts';
 import type { Sleeper } from './artifact-smoke.ts';
 
@@ -856,6 +854,12 @@ export class EmulatorStack {
   static OPENOBSERVE_PASSWORD_FILE = 'openobserve-password';
   static OPENOBSERVE_EMAIL = 'root@emulator.local';
   static DATABASE_USER = 'platform';
+  /**
+   * The hosts a client on this host reaches directly instead of through the proxy of the full profile: the AWS
+   * endpoint and the published ports of the emulator.
+   */
+  static NO_PROXY =
+    'localhost,127.0.0.1,localhost.localstack.cloud,.localhost.localstack.cloud';
   static LAMBDA_CONTAINERS = 'nt-emulator-localstack-lambda';
   static ECS_CONTAINERS = 'nt-emulator-ecs-';
   static RUNTIME_CONTAINERS = [
@@ -1070,6 +1074,56 @@ export class EmulatorStack {
       password:
         this.overrides.EMULATOR_OPENOBSERVE_PASSWORD ??
         this.#generated(EmulatorStack.OPENOBSERVE_PASSWORD_FILE),
+    };
+  }
+
+  /**
+   * The variables a test, a demo or a tool on this host needs to reach the emulator stack; in the full profile also
+   * the HTTP proxy through which it reaches the data planes at the names AWS and Route 53 give them.
+   * @returns Variables by name.
+   */
+  hostEnvironment(): Record<string, string> {
+    const ports = this.ports();
+    const replicas = this.isFull()
+      ? [
+          {
+            host: EmulatorEndpoints.HOST,
+            port: Number(ports['postgres-replica']),
+          },
+        ]
+      : [];
+    const login = this.openObserveLogin();
+    const proxy = `http://${EmulatorEndpoints.HOST}:${ports.proxy}`;
+    const tls: Record<string, string> = this.isFull()
+      ? {
+          DB_SSL: 'true',
+          NODE_EXTRA_CA_CERTS: this.certificates.file(EmulatorCertificates.CA),
+          HTTPS_PROXY: proxy,
+          HTTP_PROXY: proxy,
+          NO_PROXY: EmulatorStack.NO_PROXY,
+          NODE_USE_ENV_PROXY: '1',
+        }
+      : {};
+    return {
+      AWS_REGION: 'us-east-1',
+      AWS_ENDPOINT_URL: `http://${EmulatorRouter.DOMAIN}:${ports.aws}`,
+      AWS_ACCESS_KEY_ID: EmulatorEndpoints.CREDENTIAL,
+      AWS_SECRET_ACCESS_KEY: EmulatorEndpoints.CREDENTIAL,
+      DB_USER: EmulatorStack.DATABASE_USER,
+      DB_PASSWORD: this.databasePassword(),
+      DB_INSTANCES: JSON.stringify({
+        main: {
+          primary: {
+            host: EmulatorEndpoints.HOST,
+            port: Number(ports.postgres),
+          },
+          replicas,
+        },
+      }),
+      VALKEY_URL: `redis://${EmulatorEndpoints.HOST}:${ports.valkey}`,
+      ...tls,
+      OTEL_EXPORTER_OTLP_ENDPOINT: `http://${EmulatorEndpoints.HOST}:${ports.openobserve}/api/default`,
+      OTEL_EXPORTER_OTLP_HEADERS: `Authorization=Basic%20${Buffer.from(`${login.email}:${login.password}`).toString('base64')}`,
     };
   }
 
@@ -1338,291 +1392,5 @@ export class EmulatorStack {
         env: this.composeEnvironment(),
       });
     }
-  }
-}
-
-/**
- * A copy of `backend/infra/terraform` that applies against the emulator: each stack gets the provider override of
- * `EmulatorEndpoints`, and the overrides under `backend/infra/emulator/terraform` replace, by the same relative path,
- * what no emulator serves. The repository tree is never changed.
- */
-export class EmulatorTerraform {
-  root: string;
-  endpoints: EmulatorEndpoints;
-  ports: Record<string, string>;
-  drift: Record<
-    string,
-    {
-      reason: string;
-      destroy?: boolean;
-      ignore?: string[];
-      values?: Record<string, string>;
-    }
-  >;
-
-  static SOURCE = 'backend/infra/terraform';
-  static OVERRIDES = 'backend/infra/emulator/terraform';
-  static DRIFT = 'backend/infra/emulator/drift.json';
-  static PROVIDER_OVERRIDE = 'emulator_provider_override.tf';
-  static DRIFT_OVERRIDE = 'emulator_drift_override.tf';
-  static SKIPPED = ['.terraform'];
-  static OUTSIDE = ['.nvmrc'];
-  static TESTS = 'tests';
-  static BLOCK =
-    /^resource\s+"([a-z0-9_]+)"\s+"([a-z0-9_-]+)"\s*\{\n([\s\S]*?)^\}/gm;
-  static IGNORED = /ignore_changes\s*=\s*\[([^\]]*)\]/;
-  static ALIAS = /provider\s+"aws"\s*\{\s*alias\s*=\s*"([^"]+)"/g;
-  static REMOTE_STATE = /^\s*remote_state_config\s*=/m;
-
-  /**
-   * @param options The repository,
-   *   the endpoints and the published ports.
-   */
-  constructor(options: {
-    root: string;
-    endpoints: EmulatorEndpoints;
-    ports: Record<string, string>;
-  }) {
-    this.root = options.root;
-    this.endpoints = options.endpoints;
-    this.ports = options.ports;
-    this.drift = JSON.parse(
-      readFileSync(join(this.root, EmulatorTerraform.DRIFT), 'utf8'),
-    ).resources;
-  }
-
-  /**
-   * Writes the tree into a work folder, replacing what was there, at the same path it has in the repository, with
-   * the repository files it reads from outside itself.
-   * @param workRoot Folder that stands for the repository root; `<workRoot>/backend/infra/terraform` becomes
-   *   the `TF_ROOT` of the pipeline scripts.
-   * @returns The stacks that got a provider override.
-   */
-  prepare(workRoot: string): string[] {
-    const target = join(workRoot, EmulatorTerraform.SOURCE);
-    rmSync(target, { recursive: true, force: true });
-    mkdirSync(workRoot, { recursive: true });
-    for (const file of EmulatorTerraform.OUTSIDE) {
-      cpSync(join(this.root, file), join(workRoot, file));
-    }
-    cpSync(join(this.root, EmulatorTerraform.SOURCE), target, {
-      recursive: true,
-      filter: (path) =>
-        !EmulatorTerraform.SKIPPED.some((name) => path.endsWith(`/${name}`)),
-    });
-    const overrides = join(this.root, EmulatorTerraform.OVERRIDES);
-    for (const file of EmulatorTerraform.files(overrides)) {
-      cpSync(file, join(target, relative(overrides, file)));
-    }
-    this.writeDriftOverrides(target);
-    const stacks = readdirSync(join(target, 'stacks')).sort();
-    for (const stack of stacks) {
-      const folder = join(target, 'stacks', stack);
-      const source = readdirSync(folder)
-        .filter((name) => name.endsWith('.tf'))
-        .map((name) => readFileSync(join(folder, name), 'utf8'))
-        .join('\n');
-      writeFileSync(
-        join(folder, EmulatorTerraform.PROVIDER_OVERRIDE),
-        this.endpoints.terraformOverride({
-          aliases: [...source.matchAll(EmulatorTerraform.ALIAS)].map(
-            ([, alias]) => alias,
-          ),
-          ports: this.ports,
-          readsRemoteState: EmulatorTerraform.REMOTE_STATE.test(source),
-        }),
-      );
-    }
-    return stacks;
-  }
-
-  /**
-   * The resource types the emulator cannot delete, which a destroy has to forget from the state instead.
-   * @returns Sorted types.
-   */
-  undeletableTypes(): string[] {
-    return Object.keys(this.drift)
-      .filter((type) => this.drift[type].destroy === false)
-      .sort();
-  }
-
-  /**
-   * Writes, in each folder of the tree that declares a resource of a type in `drift.json`, an override that sets the
-   * values the type takes on the emulator and adds the attributes the emulator does not read back to the
-   * `ignore_changes` of that resource, after those it declares.
-   * @param target Folder of the copy.
-   * @returns The override files written.
-   */
-  writeDriftOverrides(target: string): string[] {
-    const blocks = new Map();
-    for (const file of EmulatorTerraform.files(target)) {
-      if (
-        !file.endsWith('.tf') ||
-        file.endsWith('_override.tf') ||
-        file.split('/').includes(EmulatorTerraform.TESTS)
-      ) {
-        continue;
-      }
-      for (const [, type, name, body] of readFileSync(file, 'utf8').matchAll(
-        EmulatorTerraform.BLOCK,
-      )) {
-        const drift = this.drift[type];
-        if (drift === undefined || drift.destroy === false) continue;
-        const declared = (EmulatorTerraform.IGNORED.exec(body)?.[1] ?? '')
-          .split(',')
-          .map((item) => item.trim())
-          .filter((item) => item !== '');
-        const ignored = [...new Set([...declared, ...(drift.ignore ?? [])])];
-        const folder = dirname(file);
-        blocks.set(folder, [
-          ...(blocks.get(folder) ?? []),
-          [
-            `resource "${type}" "${name}" {`,
-            ...Object.entries(drift.values ?? {}).map(
-              ([attribute, value]) => `  ${attribute} = ${value}`,
-            ),
-            ...((drift.ignore ?? []).length === 0
-              ? []
-              : [
-                  '  lifecycle {',
-                  `    ignore_changes = [${ignored.join(', ')}]`,
-                  '  }',
-                ]),
-            '}',
-          ].join('\n'),
-        ]);
-      }
-    }
-    return [...blocks].map(([folder, resources]) => {
-      const file = join(folder, EmulatorTerraform.DRIFT_OVERRIDE);
-      writeFileSync(
-        file,
-        `${['# Generated by backend/infra/rehearsal/emulator.ts from backend/infra/emulator/drift.json, for the emulator only.', ...resources].join('\n\n')}\n`,
-      );
-      return file;
-    });
-  }
-
-  /**
-   * Every file under a folder.
-   * @param folder Folder.
-   * @returns Absolute paths, sorted.
-   */
-  static files(folder: string): string[] {
-    return readdirSync(folder, { withFileTypes: true, recursive: true })
-      .filter((entry) => entry.isFile())
-      .map((entry) => join(entry.parentPath, entry.name))
-      .sort();
-  }
-}
-
-/**
- * The coverage list of the simulated deploy (`backend/infra/emulator/coverage.json`): every resource type the
- * Terraform stacks and modules declare, as `emulated` (applied in an emulator that also serves it at run time),
- * `api` (applied and read back at API level only, with nothing running behind it) or `skipped` (not applied, with
- * the reason and the override under `backend/infra/emulator/terraform` that removes it, as `override`).
- */
-export class EmulatorCoverage {
-  root: string;
-  entries: Record<
-    string,
-    { coverage: string; reason: string; override?: string }
-  >;
-
-  static FILE = 'backend/infra/emulator/coverage.json';
-  static CATEGORIES = ['emulated', 'api', 'skipped'];
-  static SKIPPED = 'skipped';
-  static EMULATED = 'emulated';
-  static RESOURCE = /^\s*resource\s+"([a-z0-9_]+)"\s+"([a-z0-9_-]+)"/gm;
-  static FOLDERS = ['stacks', 'modules'];
-  static TESTS = 'tests';
-
-  /**
-   * @param root Repository root.
-   */
-  constructor(root: string) {
-    this.root = root;
-    this.entries = JSON.parse(
-      readFileSync(join(root, EmulatorCoverage.FILE), 'utf8'),
-    ).resources;
-  }
-
-  /**
-   * The resource types the Terraform declares outside its tests.
-   * @returns Sorted, without repeats.
-   */
-  declaredTypes(): string[] {
-    const source = join(this.root, EmulatorTerraform.SOURCE);
-    const types = new Set<string>();
-    for (const folder of EmulatorCoverage.FOLDERS) {
-      for (const file of EmulatorTerraform.files(join(source, folder))) {
-        if (
-          !file.endsWith('.tf') ||
-          file.split('/').includes(EmulatorCoverage.TESTS)
-        ) {
-          continue;
-        }
-        for (const [, type] of readFileSync(file, 'utf8').matchAll(
-          EmulatorCoverage.RESOURCE,
-        )) {
-          types.add(type);
-        }
-      }
-    }
-    return [...types].sort();
-  }
-
-  /**
-   * What is wrong with the list: a declared type in no category, a listed type no stack declares, an unknown
-   * category, an entry without a reason, and a skipped type whose override file does not exist.
-   * @returns One line per problem; empty when the list is complete.
-   */
-  problems(): string[] {
-    const declared = this.declaredTypes();
-    const overrides = join(this.root, EmulatorTerraform.OVERRIDES);
-    return [
-      ...declared
-        .filter((type) => this.entries[type] === undefined)
-        .map((type) => `${type} is in no category`),
-      ...Object.keys(this.entries)
-        .filter((type) => !declared.includes(type))
-        .map((type) => `${type} is listed but no stack or module declares it`),
-      ...Object.entries(this.entries).flatMap(([type, entry]) => [
-        ...(EmulatorCoverage.CATEGORIES.includes(entry.coverage)
-          ? []
-          : [`${type} has the unknown category ${entry.coverage}`]),
-        ...(typeof entry.reason === 'string' && entry.reason !== ''
-          ? []
-          : [`${type} has no reason`]),
-        ...(entry.coverage === EmulatorCoverage.SKIPPED &&
-        (typeof entry.override !== 'string' ||
-          !existsSync(join(overrides, entry.override)))
-          ? [`${type} is skipped without an emulator override that removes it`]
-          : []),
-      ]),
-    ];
-  }
-
-  /**
-   * The types of one category.
-   * @param category One of `CATEGORIES`.
-   * @returns Sorted types.
-   */
-  typesIn(category: string): string[] {
-    return Object.keys(this.entries)
-      .filter((type) => this.entries[type].coverage === category)
-      .sort();
-  }
-
-  /**
-   * The types marked `emulated` that no applied state holds: the list claims the emulator serves them at run time,
-   * which nothing proves until a stack applies one.
-   * @param applied Resource types in the states of the applied stacks.
-   * @returns The missing types, sorted.
-   */
-  emulatedMissingFrom(applied: Set<string>): string[] {
-    return this.typesIn(EmulatorCoverage.EMULATED).filter(
-      (type) => !applied.has(type),
-    );
   }
 }

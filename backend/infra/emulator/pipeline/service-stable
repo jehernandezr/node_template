@@ -1,7 +1,0 @@
-#!/usr/bin/env bash
-# Runs the API and one worker of a service of the staging rehearsal from the task definitions of its service stack
-# and waits until the API answers ready, in place of the ECS stability check (SERVICE_STABLE in runtime.json).
-# Arguments: <service> <service-base outputs file>.
-set -euo pipefail
-
-exec node "$(cd "$(dirname "${BASH_SOURCE[0]}")/../../rehearsal" && pwd)/emulator-pipeline-cli.ts" service-stable "$@"

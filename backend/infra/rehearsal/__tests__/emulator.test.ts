@@ -17,15 +17,12 @@ import { fileURLToPath } from 'node:url';
 import {
   ContainerEngine,
   EmulatorCertificates,
-  EmulatorCoverage,
   EmulatorEndpoints,
   EmulatorRouter,
   EmulatorStack,
-  EmulatorTerraform,
   EmulatorTlsProbe,
   ShellAssignments,
 } from '../emulator.ts';
-import { SimulatedDeploy } from '../simulated-deploy.ts';
 import type {
   CommandOptions,
   CommandResult,
@@ -373,7 +370,7 @@ describe('EmulatorStack', () => {
     );
   });
 
-  it('keeps the full profile and the service containers of the simulated deploy within 2 GB of memory and 4 GB of swap', () => {
+  it('keeps the full profile within 3 GB of memory, leaving the rest of 6 GB to the task containers', () => {
     const limits = (file: string): Record<string, number> => {
       const found: Record<string, number> = {};
       let service: string | undefined;
@@ -390,17 +387,13 @@ describe('EmulatorStack', () => {
       ...limits(EmulatorStack.COMPOSE),
       ...limits(EmulatorStack.FULL_COMPOSE),
     };
-    const services = 10 * Number.parseInt(SimulatedDeploy.RUNTIME_MEMORY, 10);
-
     assert.equal(
       Object.keys(effective).length,
       12,
       Object.keys(effective).join(),
     );
     assert.ok(
-      Object.values(effective).reduce((sum, size) => sum + size, 0) +
-        services <=
-        6 * 1024,
+      Object.values(effective).reduce((sum, size) => sum + size, 0) <= 3 * 1024,
     );
   });
 
@@ -533,158 +526,6 @@ describe('EmulatorEndpoints', () => {
     );
 
     assert.equal(env.AWS_ACCESS_KEY_ID, '000000000002');
-  });
-});
-
-describe('EmulatorTerraform', () => {
-  it('generates no drift override: the emulator reads every attribute back and deletes every resource', () => {
-    const work = folder();
-    const target = join(work, EmulatorTerraform.SOURCE);
-    const terraform = new EmulatorTerraform({
-      root: ROOT,
-      endpoints: new EmulatorEndpoints(ROOT),
-      ports: PORTS,
-    });
-
-    terraform.prepare(work);
-
-    const overrides: string[] = [];
-    const walk = (path: string) => {
-      for (const entry of readdirSync(path, { withFileTypes: true })) {
-        const child = join(path, entry.name);
-        if (entry.isDirectory()) walk(child);
-        else if (entry.name === EmulatorTerraform.DRIFT_OVERRIDE)
-          overrides.push(child);
-      }
-    };
-    walk(target);
-    assert.deepEqual(overrides, []);
-    assert.deepEqual(terraform.drift, {});
-    assert.deepEqual(terraform.undeletableTypes(), []);
-  });
-
-  it('copies the tree with a provider override in each stack and the emulator overrides, leaving the source alone', () => {
-    const work = folder();
-    const target = join(work, EmulatorTerraform.SOURCE);
-    const terraform = new EmulatorTerraform({
-      root: ROOT,
-      endpoints: new EmulatorEndpoints(ROOT),
-      ports: PORTS,
-    });
-
-    const stacks = terraform.prepare(work);
-
-    assert.equal(
-      readFileSync(join(work, '.nvmrc'), 'utf8'),
-      readFileSync(join(ROOT, '.nvmrc'), 'utf8'),
-    );
-
-    assert.deepEqual(stacks, [
-      'data',
-      'edge',
-      'global',
-      'messaging',
-      'network',
-      'platform',
-      'service',
-      'service-base',
-    ]);
-    for (const stack of stacks) {
-      assert.ok(
-        existsSync(
-          join(target, 'stacks', stack, EmulatorTerraform.PROVIDER_OVERRIDE),
-        ),
-      );
-    }
-    assert.match(
-      readFileSync(
-        join(target, 'stacks', 'edge', EmulatorTerraform.PROVIDER_OVERRIDE),
-        'utf8',
-      ),
-      /alias = "us_east_1"/,
-    );
-    assert.doesNotMatch(
-      readFileSync(
-        join(target, 'stacks', 'global', EmulatorTerraform.PROVIDER_OVERRIDE),
-        'utf8',
-      ),
-      /remote_state_config/,
-    );
-    assert.ok(
-      existsSync(join(target, 'modules', 'valkey', 'emulator_override.tf')),
-    );
-    assert.ok(
-      !existsSync(
-        join(
-          ROOT,
-          EmulatorTerraform.SOURCE,
-          'stacks',
-          'edge',
-          EmulatorTerraform.PROVIDER_OVERRIDE,
-        ),
-      ),
-    );
-    assert.ok(
-      !existsSync(
-        join(
-          ROOT,
-          EmulatorTerraform.SOURCE,
-          'modules',
-          'valkey',
-          'emulator_override.tf',
-        ),
-      ),
-    );
-  });
-});
-
-describe('EmulatorCoverage', () => {
-  const coverage = new EmulatorCoverage(ROOT);
-
-  it('puts every resource type of the stacks and modules in exactly one category, each with its reason', () => {
-    assert.deepEqual(coverage.problems(), []);
-  });
-
-  it('names the emulated types no applied state holds', () => {
-    const emulated = coverage.typesIn(EmulatorCoverage.EMULATED);
-    const applied = new Set(
-      emulated.filter((type) => type !== 'aws_lambda_event_source_mapping'),
-    );
-
-    assert.deepEqual(coverage.emulatedMissingFrom(applied), [
-      'aws_lambda_event_source_mapping',
-    ]);
-    assert.deepEqual(coverage.emulatedMissingFrom(new Set(emulated)), []);
-  });
-
-  it('applies CloudFront and the WAF of the edge stack in the emulator, with no override', () => {
-    for (const type of [
-      'aws_cloudfront_distribution',
-      'aws_cloudfront_origin_access_control',
-      'aws_cloudfront_origin_request_policy',
-      'aws_cloudfront_response_headers_policy',
-      'aws_wafv2_web_acl',
-      'aws_wafv2_web_acl_logging_configuration',
-    ]) {
-      assert.equal(coverage.entries[type].coverage, 'api', type);
-    }
-    assert.ok(
-      !existsSync(join(ROOT, EmulatorTerraform.OVERRIDES, 'stacks', 'edge')),
-    );
-  });
-
-  it('applies the data plane the services use in an emulator that serves it', () => {
-    const emulated = coverage.typesIn('emulated');
-
-    for (const type of [
-      'aws_sqs_queue',
-      'aws_sns_topic',
-      'aws_sns_topic_subscription',
-      'aws_s3_bucket',
-      'aws_secretsmanager_secret',
-    ]) {
-      assert.ok(emulated.includes(type), type);
-    }
   });
 });
 
@@ -998,19 +839,19 @@ describe('the TLS of the full profile', () => {
   });
 
   it('mounts the CA into the Lambda containers at the path the services trust', () => {
-    const runtime = JSON.parse(
-      readFileSync(join(ROOT, 'backend/infra/emulator/runtime.json'), 'utf8'),
-    );
+    const lambdaBundle = /lambda\s*=\s*"([^"]+)"/.exec(
+      readFileSync(
+        join(ROOT, 'backend/infra/terraform/stacks/service-base/main.tf'),
+        'utf8',
+      ),
+    )![1];
 
     assert.ok(
       full.includes(
         `LAMBDA_DOCKER_FLAGS: -v \${EMULATOR_TLS_DIR:?set by emulator-cli.ts}/ca.pem:${EmulatorCertificates.containerCa()}:ro`,
       ),
     );
-    assert.equal(
-      runtime.environment.NODE_EXTRA_CA_CERTS,
-      EmulatorCertificates.containerCa(),
-    );
+    assert.ok(full.includes(`/ca.pem:${lambdaBundle}:ro`), lambdaBundle);
   });
 });
 

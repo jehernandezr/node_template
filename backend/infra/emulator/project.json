@@ -44,22 +44,10 @@
       },
       "cache": false
     },
-    "simulated-deploy": {
+    "deploy": {
       "executor": "nx:run-commands",
-      "dependsOn": [
-        {
-          "projects": [
-            "identity",
-            "tasks",
-            "notifications",
-            "reports",
-            "billing"
-          ],
-          "target": "build"
-        }
-      ],
       "options": {
-        "command": "node backend/infra/rehearsal/simulated-deploy-cli.ts",
+        "command": "node backend/infra/rehearsal/emulator-deploy-cli.ts",
         "cwd": "{workspaceRoot}"
       },
       "cache": false

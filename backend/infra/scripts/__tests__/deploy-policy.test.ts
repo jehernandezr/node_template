@@ -417,20 +417,6 @@ describe('deploy policy', () => {
     assert.ok(actions.recordedActions().size > 50);
   });
 
-  it('has a reviewed entry with a reason for every resource type the emulator skips', () => {
-    const coverage = JSON.parse(
-      readFileSync(join(ROOT, 'backend/infra/emulator/coverage.json'), 'utf8'),
-    ).resources;
-    const skipped = Object.keys(coverage).filter(
-      (type) => coverage[type].coverage === 'skipped',
-    );
-    for (const type of skipped) {
-      const entry = actions.document.reviewed[type];
-      assert.ok(entry, `no reviewed actions for ${type}`);
-      assert.ok(entry.actions.length > 0 && entry.reason.length > 0, type);
-    }
-  });
-
   it('lets the deploy role call every recorded and reviewed action within its boundary', () => {
     const identity = policies.identity();
     const missing = [...actions.all()]
