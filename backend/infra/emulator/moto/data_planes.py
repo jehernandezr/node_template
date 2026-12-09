@@ -1,5 +1,6 @@
 """Starts the data planes the Moto container serves in the full profile: the DNS of the emulator, the load
-balancers, the HTTP APIs, the VPC Lattice services and the CloudFront distributions.
+balancers, the HTTP APIs, the VPC Lattice services, the CloudFront distributions and the public endpoints of the AWS
+APIs.
 
 The full profile mounts the key of the emulator CA in the Moto container, which then issues the certificates of the
 names it serves. The DNS answers each name a data plane serves with the address of the container and every other
@@ -12,6 +13,7 @@ import os
 import socket
 import threading
 
+from dataplane.aws_endpoints import AwsEndpoints
 from dataplane.certificates import EmulatorCertificates
 from dataplane.distributions import Distributions, S3Origins
 from dataplane.dns import EmulatorDns
@@ -73,6 +75,7 @@ class DataPlanes:
         frontend.planes.append(
             Distributions(cloudfront_backends, S3Origins(endpoint, boto3.client), frontend.open, CloudFrontPolicies.store)
         )
+        frontend.planes.append(AwsEndpoints(environ.get("EMULATOR_TASK_AWS_ENDPOINT", "http://aws:4566")))
         zones = HostedZones(endpoint, boto3.client, [environ.get("MOTO_ACCOUNT_ID", "000000000000")])
         frontend.own_address = address
         frontend.names = lambda name: zones.address(name, lambda found: address if frontend.resolve(found) else None)

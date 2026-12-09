@@ -13,6 +13,7 @@ import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { after, describe, it } from 'node:test';
+import { rootCertificates } from 'node:tls';
 import { fileURLToPath } from 'node:url';
 import {
   ContainerEngine,
@@ -586,6 +587,29 @@ describe('EmulatorCertificates', () => {
     assert.match(extensions, /IP:127\.0\.0\.1/);
     assert.match(extensions, /^extendedKeyUsage=serverAuth,clientAuth$/m);
     assert.match(extensions, /^authorityKeyIdentifier=keyid,issuer$/m);
+  });
+
+  it('writes a trust bundle of the public roots and the emulator CA, the CA last', () => {
+    const stateDir = folder();
+    const certificates = new EmulatorCertificates({
+      stateDir,
+      runner: new FakeCommands(),
+    });
+    const dir = join(stateDir, EmulatorCertificates.FOLDER);
+    mkdirSync(dir, { recursive: true });
+    const ca =
+      '-----BEGIN CERTIFICATE-----\nemulator\n-----END CERTIFICATE-----';
+    writeFileSync(join(dir, EmulatorCertificates.CA), `${ca}\n`);
+
+    certificates.writeTrust();
+
+    const bundle = readFileSync(join(dir, EmulatorCertificates.TRUST), 'utf8');
+    assert.ok(bundle.startsWith(rootCertificates[0]));
+    assert.ok(bundle.endsWith(`${ca}\n`));
+    assert.equal(
+      bundle.split('-----BEGIN CERTIFICATE-----').length - 1,
+      rootCertificates.length + 1,
+    );
   });
 
   const SAN = `X509v3 Subject Alternative Name: \n    ${EmulatorCertificates.HOSTS.map((host) => `DNS:${host}`).join(', ')}, IP Address:127.0.0.1\n`;
@@ -2992,7 +3016,7 @@ describe('the emulator patches', () => {
     assert.deepEqual(printed, [
       '[] {}',
       '[] {}',
-      "ecs-agent True True http://aws:4566 {'aws_endpoint': 'http://aws:4566', 'network': 'nt-emulator', 'ca': '/host/ca.pem', 'limit_memory': False, 'dns': None}",
+      "ecs-agent True True http://aws:4566 {'aws_endpoint': 'http://aws:4566', 'network': 'nt-emulator', 'ca': '/host/ca.pem', 'trust': '', 'limit_memory': False, 'dns': None}",
       'manual True',
     ]);
   });
@@ -3136,6 +3160,92 @@ describe('the emulator patches', () => {
       "[{'id': '10.0.0.1', 'port': 3100}, {'id': '10.0.0.2', 'port': 3100}]",
       "[{'id': '10.0.0.1', 'port': 3100}]",
       '{}',
+    ]);
+  });
+
+  it('relays the public endpoints of the AWS APIs to the router, virtual-hosted S3 in path style', () => {
+    const printed = python({}, [
+      'import socket, threading',
+      'from dataplane.aws_endpoints import AwsEndpoints',
+      'from dataplane.http import HttpRequestHead',
+      'server = socket.socket()',
+      'server.bind(("127.0.0.1", 0))',
+      'server.listen(1)',
+      'received = []',
+      'def router():',
+      '    connection, _ = server.accept()',
+      '    received.append(connection.recv(4096))',
+      '    connection.sendall(b"HTTP/1.1 200 OK\\r\\nContent-Length: 2\\r\\n\\r\\nok")',
+      '    connection.close()',
+      'threading.Thread(target=router, daemon=True).start()',
+      'plane = AwsEndpoints(f"http://127.0.0.1:{server.getsockname()[1]}")',
+      'for name in ("s3.us-east-1.amazonaws.com", "logs.us-east-1.amazonaws.com.", "dev-1.us-east-1.elb.amazonaws.com", "abc.execute-api.us-east-1.amazonaws.com", "example.com"):',
+      '    print(name, plane.owns(name))',
+      'print(sorted(plane.ports()))',
+      'request = HttpRequestHead("GET", "/o2_test/check.txt?x=1", "HTTP/1.1", [("Host", "logs-bucket.s3.us-east-1.amazonaws.com")])',
+      'print(plane.path_style(request).target)',
+      'print(plane.path_style(HttpRequestHead("GET", "/bucket/key", "HTTP/1.1", [("Host", "s3.us-east-1.amazonaws.com")])).target)',
+      'client, inner = socket.socketpair()',
+      'plane.answer(inner, request, b"", "10.0.0.9", 443, True)',
+      'inner.close()',
+      'print(client.recv(4096).split(b"\\r\\n")[0].decode(), received[0].split(b"\\r\\n")[0].decode())',
+    ]).split('\n');
+
+    assert.deepEqual(printed, [
+      's3.us-east-1.amazonaws.com True',
+      'logs.us-east-1.amazonaws.com. True',
+      'dev-1.us-east-1.elb.amazonaws.com False',
+      'abc.execute-api.us-east-1.amazonaws.com False',
+      'example.com False',
+      '[80, 443]',
+      '/logs-bucket/o2_test/check.txt?x=1',
+      '/bucket/key',
+      'HTTP/1.1 200 OK GET /logs-bucket/o2_test/check.txt?x=1 HTTP/1.1',
+    ]);
+  });
+
+  it('ships the output of a container to the stream of its task once, as the awslogs driver does', () => {
+    const printed = python({}, [
+      'from ecs_agent import ContainerLogs',
+      'frame = lambda kind, text: bytes([kind, 0, 0, 0]) + len(text).to_bytes(4, "big") + text',
+      'output = frame(1, b"2026-12-08T10:00:00.500000000Z started\\n") + frame(2, b"2026-12-08T10:00:01.250000000Z failed\\n")',
+      'class Engine:',
+      '    def __init__(self):',
+      '        self.since = []',
+      '    def logs(self, container, since):',
+      '        self.since.append(since)',
+      '        return output',
+      'class Missing(Exception):',
+      '    pass',
+      'class Client:',
+      '    class exceptions:',
+      '        ResourceAlreadyExistsException = Missing',
+      '    def create_log_stream(self, **arguments):',
+      '        print("stream", arguments["logGroupName"], arguments["logStreamName"])',
+      '    def put_log_events(self, **arguments):',
+      '        print("events", [(item["timestamp"], item["message"]) for item in arguments["logEvents"]])',
+      'class Secrets:',
+      '    def client(self, service, account, region):',
+      '        print("client", service, account, region)',
+      '        return Client()',
+      'class Definition:',
+      '    container_definitions = [{"name": "app", "essential": True, "logConfiguration": {"logDriver": "awslogs", "options": {"awslogs-group": "/ecs/dev/identity-one-off", "awslogs-stream-prefix": "seed"}}}]',
+      'engine = Engine()',
+      'logs = ContainerLogs(engine, Secrets())',
+      'logs.ship("c1", Definition(), "000000000000", "us-east-1", "task-1")',
+      'logs.ship("c1", Definition(), "000000000000", "us-east-1", "task-1")',
+      'print(engine.since)',
+      'print(ContainerLogs.lines(b"plain line\\n"), ContainerLogs.event("not a time"))',
+      'print(ContainerLogs.options({"logConfiguration": {"logDriver": "json-file"}}), ContainerLogs.stream({}, "app", "task-2"))',
+    ]).split('\n');
+
+    assert.deepEqual(printed, [
+      'client logs 000000000000 us-east-1',
+      'stream /ecs/dev/identity-one-off seed/app/task-1',
+      "events [(1796724000500, 'started'), (1796724001250, 'failed')]",
+      '[0, 1796724001]',
+      "['plain line'] None",
+      'None task-2',
     ]);
   });
 

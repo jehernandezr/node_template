@@ -8,6 +8,7 @@ import {
 } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
+import { rootCertificates } from 'node:tls';
 import type { CommandRunner } from '../scripts/command-runner.ts';
 import type { Sleeper } from './artifact-smoke.ts';
 
@@ -322,6 +323,7 @@ export class EmulatorCertificates {
   static CA_KEY = 'ca.key';
   static SERVER = 'server.pem';
   static SERVER_KEY = 'server.key';
+  static TRUST = 'trust.pem';
   static REQUEST = 'server.csr';
   static EXTENSIONS = 'server.ext';
   static DAYS = '825';
@@ -370,9 +372,32 @@ export class EmulatorCertificates {
    * @throws Error when `openssl` fails.
    */
   ensure() {
-    if (this.current()) {
-      return;
+    if (!this.current()) {
+      this.create();
     }
+    this.writeTrust();
+  }
+
+  /**
+   * Writes the trust bundle of the task containers: the public roots Node trusts and the emulator CA, so a program
+   * that trusts only the bundle of its system reaches both the internet and the endpoints the emulator serves. Does
+   * nothing while there is no CA.
+   */
+  writeTrust() {
+    if (!existsSync(this.file(EmulatorCertificates.CA))) return;
+    const ca = readFileSync(this.file(EmulatorCertificates.CA), 'utf8');
+    writeFileSync(
+      this.file(EmulatorCertificates.TRUST),
+      `${[...rootCertificates, ca.trim()].join('\n')}\n`,
+      { mode: 0o644 },
+    );
+  }
+
+  /**
+   * Creates the CA and the server certificate in an empty state folder.
+   * @throws Error when `openssl` fails.
+   */
+  create() {
     rmSync(this.dir, { recursive: true, force: true });
     mkdirSync(this.dir, { recursive: true, mode: 0o700 });
     this.writeKey(EmulatorCertificates.CA_KEY, 0o600);
