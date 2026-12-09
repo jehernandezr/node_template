@@ -16,6 +16,7 @@ if importlib.util.find_spec("localstack") is not None:
     from lambda_vpc_config import LambdaVpcConfigs
     from secretsmanager_managed_names import SecretsManagerManagedNames
     from sqs_redrive_allow_policy import SqsRedriveAllowPolicyClears
+    from sts_sessions import StsSessions
 
     for patch in (
         CborUndeclaredMembers,
@@ -26,5 +27,6 @@ if importlib.util.find_spec("localstack") is not None:
         LambdaVpcConfigs,
         SecretsManagerManagedNames,
         SqsRedriveAllowPolicyClears,
+        StsSessions,
     ):
         patch.install()

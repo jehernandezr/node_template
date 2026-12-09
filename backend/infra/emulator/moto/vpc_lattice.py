@@ -7,9 +7,42 @@ VPC Lattice answers them: a delete answers DELETE_IN_PROGRESS where the API does
 read, and a registered target reads back HEALTHY.
 """
 
+import hashlib
 import json
+import secrets
 from datetime import datetime, timezone
 from urllib.parse import unquote
+
+
+class VpcLatticeServiceNames:
+    """Gives each VPC Lattice service of Moto an id and a DNS name in the format of VPC Lattice.
+
+    Moto names a service `svc-<part of a UUID>` and gives it `<id>.<region>.vpclattice.amazonaws.com`; VPC Lattice
+    gives `svc-` and 17 hexadecimal digits, and `<name>-<those digits>.<account digest>.vpc-lattice-svcs.<region>.on.aws`,
+    which is the name the internal API base URLs and the DNS of the emulator use.
+    """
+
+    @staticmethod
+    def domain(name, service_id, account_id, region):
+        """Returns the DNS name VPC Lattice gives a service."""
+        digest = hashlib.sha256(f"{account_id}:{region}".encode()).hexdigest()[:7]
+        return f"{name}-{service_id.removeprefix('svc-')}.{digest}.vpc-lattice-svcs.{region}.on.aws"
+
+    @staticmethod
+    def install():
+        """Wraps the constructor of the Moto VPC Lattice service."""
+        from moto.vpclattice.models import VPCLatticeService
+
+        original = VPCLatticeService.__init__
+
+        def create(service, region, account_id, auth_type, certificate_arn, client_token, custom_domain_name, name, tags):
+            original(service, region, account_id, auth_type, certificate_arn, client_token, custom_domain_name, name, tags)
+            service.id = "svc-" + secrets.token_hex(9)[:17]
+            service.arn = f"arn:aws:vpc-lattice:{region}:{account_id}:service/{service.id}"
+            if not custom_domain_name:
+                service.dns_entry.domain_name = VpcLatticeServiceNames.domain(name, service.id, account_id, region)
+
+        VPCLatticeService.__init__ = create
 
 
 class VpcLatticeOperations:

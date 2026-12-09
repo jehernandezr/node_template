@@ -28,7 +28,7 @@ from sesv2 import (
     SesV2MailFrom,
     SesV2Routes,
 )
-from vpc_lattice import VpcLatticeOperations
+from vpc_lattice import VpcLatticeOperations, VpcLatticeServiceNames
 
 for patch in (
     UniqueDbiResourceIds,
@@ -56,6 +56,7 @@ for patch in (
     SesV2MailFrom,
     SesV2Routes,
     VpcLatticeOperations,
+    VpcLatticeServiceNames,
     DataPlanes,
     EcsAgent,
 ):

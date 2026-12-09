@@ -11,9 +11,11 @@ engine, as the ECS agent and the Fargate data plane do:
 
 Each container runs the essential container of its task definition: the image pulled from the ECR of the emulator, its
 command, entry point, variables and secrets, the latter read from the Secrets Manager or Parameter Store of its
-account; on the emulator network, with the AWS endpoint of the emulator and test credentials of its account in place of
-the role of the task, and with the CA of the emulator where the task points Node at its trust bundle. Its memory is
-limited to that of the task definition when the engine can limit memory.
+account; on the emulator network, with the AWS endpoint of the emulator and the credentials of a session of the task
+role, assumed in the STS of the emulator as ECS assumes it (test credentials of its account when the task definition
+names no role), and with the CA of the emulator where the task points Node at its trust bundle. Its memory is limited
+to that of the task definition when the engine can limit memory. A service container is registered in the target
+groups of the load balancers and of the VPC Lattice configurations of its service, at the port of its port mapping.
 """
 
 import http.client
@@ -137,6 +139,7 @@ class TaskSecrets:
     """Reads the secrets of a container definition from the Secrets Manager or Parameter Store of its account."""
 
     CREDENTIAL = "test"
+    SESSION_SECONDS = 43200
 
     def __init__(self, endpoint, client_factory):
         """Takes the AWS endpoint of the emulator and a function that creates a boto3 client."""
@@ -169,6 +172,19 @@ class TaskSecrets:
             arguments["VersionId"] = version
         secret = self.client("secretsmanager", account, region).get_secret_value(**arguments)["SecretString"]
         return json.loads(secret)[key] if key else secret
+
+    def role(self, role_arn, region, session_name):
+        """Returns the credentials of a session of a role, assumed in the STS of its account as ECS assumes a task
+        role, as the variables of the AWS SDKs."""
+        account = role_arn.split(":")[4]
+        credentials = self.client("sts", account, region).assume_role(
+            RoleArn=role_arn, RoleSessionName=session_name, DurationSeconds=self.SESSION_SECONDS
+        )["Credentials"]
+        return {
+            "AWS_ACCESS_KEY_ID": credentials["AccessKeyId"],
+            "AWS_SECRET_ACCESS_KEY": credentials["SecretAccessKey"],
+            "AWS_SESSION_TOKEN": credentials["SessionToken"],
+        }
 
 
 class LoadBalancerTargets:
@@ -207,6 +223,68 @@ class LoadBalancerTargets:
                 pass
 
 
+class LatticeTargets:
+    """Registers the address of each service container in the VPC Lattice target groups of its service, as ECS does
+    for a service with VPC Lattice configurations."""
+
+    TARGETS = "_targets"
+
+    def __init__(self, backends):
+        """Takes the Moto VPC Lattice backends, by account and region."""
+        self.backends = backends
+        self.registered = {}
+
+    @staticmethod
+    def ports(definition):
+        """Returns the container port of each named port mapping of the essential container of a task definition."""
+        containers = definition.container_definitions
+        container = next((item for item in containers if item.get("essential", True)), containers[0])
+        return {
+            item["name"]: int(item["containerPort"])
+            for item in container.get("portMappings") or []
+            if item.get("name") and item.get("containerPort")
+        }
+
+    def group(self, backend, arn):
+        """Returns the target group of an ARN or id, or None."""
+        return next(
+            (group for group in list(backend.target_groups.values()) if arn in (group.arn, group.id)),
+            None,
+        )
+
+    def register(self, container, account, region, address, configurations, definition):
+        """Registers a container at an address in the target group of each VPC Lattice configuration, once."""
+        ports = self.ports(definition)
+        wanted = [
+            (item["targetGroupArn"], ports[item["portName"]])
+            for item in configurations or []
+            if item.get("targetGroupArn") and item.get("portName") in ports
+        ]
+        known = self.registered.get(container)
+        if known is not None and known["targets"] == wanted and known["address"] == address:
+            return
+        self.release(container)
+        backend = self.backends[account][region]
+        for arn, port in wanted:
+            group = self.group(backend, arn)
+            if group is None:
+                continue
+            targets = getattr(group, self.TARGETS, {})
+            targets[(address, port)] = {"id": address, "port": port}
+            setattr(group, self.TARGETS, targets)
+        self.registered[container] = {"backend": backend, "address": address, "targets": wanted}
+
+    def release(self, container):
+        """Deregisters a container from every target group it was registered in."""
+        known = self.registered.pop(container, None)
+        if known is None:
+            return
+        for arn, port in known["targets"]:
+            group = self.group(known["backend"], arn)
+            if group is not None:
+                getattr(group, self.TARGETS, {}).pop((known["address"], port), None)
+
+
 class EcsAgent:
     """Reconciles the services and tasks of the Moto ECS with the containers of the engine."""
 
@@ -220,14 +298,17 @@ class EcsAgent:
     TASK_MODEL = "ecs::task"
     MEBIBYTE = 1024 * 1024
 
-    def __init__(self, backends, engine, secrets, settings, targets=None):
-        """Takes the Moto ECS backends, the engine, the secrets reader, the settings of the emulator and the registry of
-        load balancer targets."""
+    SESSION = "ecs-task"
+
+    def __init__(self, backends, engine, secrets, settings, targets=None, lattice=None):
+        """Takes the Moto ECS backends, the engine, the secrets reader, the settings of the emulator and the registries
+        of load balancer and VPC Lattice targets."""
         self.backends = backends
         self.engine = engine
         self.secrets = secrets
         self.settings = settings
         self.targets = targets
+        self.lattice = lattice
 
     def every_backend(self):
         """Yields each ECS backend that exists, by account and region."""
@@ -249,10 +330,9 @@ class EcsAgent:
         environment.update(
             {
                 "AWS_ENDPOINT_URL": self.settings["aws_endpoint"],
-                "AWS_ACCESS_KEY_ID": account,
-                "AWS_SECRET_ACCESS_KEY": TaskSecrets.CREDENTIAL,
                 "AWS_REGION": region,
                 "AWS_DEFAULT_REGION": region,
+                **self.credentials(definition, account, region),
             }
         )
         binds = [
@@ -279,6 +359,14 @@ class EcsAgent:
         if container.get("workingDirectory"):
             spec["WorkingDir"] = container["workingDirectory"]
         return spec
+
+    def credentials(self, definition, account, region):
+        """Returns the credentials of a container: a session of the task role of its task definition, or test
+        credentials of its account when it has none."""
+        role = getattr(definition, "task_role_arn", None)
+        if role:
+            return self.secrets.role(role, region, self.SESSION)
+        return {"AWS_ACCESS_KEY_ID": account, "AWS_SECRET_ACCESS_KEY": TaskSecrets.CREDENTIAL}
 
     def start(self, name, spec):
         """Pulls the image of a specification and runs it under a name."""
@@ -336,17 +424,30 @@ class EcsAgent:
             self.register_targets(backend, service, container)
 
     def register_targets(self, backend, service, container):
-        """Registers a running service container in the target groups of the load balancers of its service."""
-        if self.targets is None or not getattr(service, "load_balancers", None):
+        """Registers a running service container in the target groups of the load balancers and the VPC Lattice
+        configurations of its service."""
+        balanced = self.targets is not None and getattr(service, "load_balancers", None)
+        configurations = getattr(service, "vpc_lattice_configurations", None)
+        latticed = self.lattice is not None and configurations
+        if not balanced and not latticed:
             return
         address = self.engine.address(container, self.settings["network"])
-        if address:
+        if not address:
+            return
+        if balanced:
             self.targets.register(container, backend.account_id, backend.region_name, address, service.load_balancers)
+        if latticed:
+            definition = self.definition(backend, service.task_definition)
+            self.lattice.register(
+                container, backend.account_id, backend.region_name, address, configurations, definition
+            )
 
     def retire(self, container):
         """Deregisters a container from its target groups, then stops and removes it."""
         if self.targets is not None:
             self.targets.release(container)
+        if self.lattice is not None:
+            self.lattice.release(container)
         self.engine.remove(container)
 
     def reconcile_tasks(self, backend, running):
@@ -426,6 +527,7 @@ class EcsAgent:
         from moto.ecs.models import ecs_backends
         from moto.elbv2.models import elbv2_backends
         from moto.moto_api import state_manager
+        from moto.vpclattice.models import vpclattice_backends
 
         state_manager.set_transition(EcsAgent.TASK_MODEL, {"progression": "manual", "times": sys.maxsize})
 
@@ -441,5 +543,6 @@ class EcsAgent:
                 "dns": DataPlanes.address() if DataPlanes.serving(environ) else None,
             },
             LoadBalancerTargets(elbv2_backends),
+            LatticeTargets(vpclattice_backends),
         )
         threading.Thread(target=agent.loop, name="ecs-agent", daemon=True).start()
