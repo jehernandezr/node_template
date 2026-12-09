@@ -20,6 +20,7 @@ from dataplane.hosted_zones import HostedZones
 from dataplane.http_apis import HttpApis, LambdaInvoker
 from dataplane.lattice import LatticeServices, StsSessions
 from dataplane.load_balancers import LoadBalancerDirectory, LoadBalancers
+from dataplane.target_health import TargetHealth
 
 
 class DataPlanes:
@@ -63,6 +64,8 @@ class DataPlanes:
         address = DataPlanes.address()
         endpoint = environ.get("EMULATOR_AWS_ENDPOINT", "http://localstack:4566")
         load_balancers = LoadBalancers(LoadBalancerDirectory(elbv2_backends))
+        health = TargetHealth(elbv2_backends)
+        health.install()
         invoker = LambdaInvoker(endpoint, boto3.client)
         apis = HttpApis(apigatewayv2_backends, load_balancers, invoker, address)
         lattice = LatticeServices(vpclattice_backends, StsSessions(endpoint), invoker)
@@ -76,3 +79,4 @@ class DataPlanes:
         dns = EmulatorDns(frontend.names, EmulatorDns.upstream_of())
         threading.Thread(target=frontend.loop, name="frontend", daemon=True).start()
         threading.Thread(target=dns.serve, name="dns", daemon=True).start()
+        threading.Thread(target=health.loop, name="target-health", daemon=True).start()

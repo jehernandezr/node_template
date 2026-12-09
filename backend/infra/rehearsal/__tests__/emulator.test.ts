@@ -3433,6 +3433,102 @@ describe('the emulator patches', () => {
     ]);
   });
 
+  it('checks the targets of a target group as ELB does: initial, healthy on the first pass, unhealthy past the threshold, and back', () => {
+    const printed = python(
+      {
+        'moto/elbv2/models.py': [
+          'class FakeHealthStatus:',
+          '    def __init__(self, id, port, health_port, status, reason=None, description=None):',
+          '        self.instance_id, self.port, self.status, self.reason, self.description = id, port, status, reason, description',
+          'class FakeTargetGroup:',
+          '    def __init__(self, arn, targets, **values):',
+          '        self.arn, self.targets, self.port, self.protocol, self.target_type = arn, targets, 8080, "HTTP", "ip"',
+          '        self.health_check_enabled, self.health_check_protocol, self.health_check_port, self.health_check_path = True, "HTTP", "traffic-port", "/ready"',
+          '        self.health_check_interval_seconds, self.health_check_timeout_seconds = 30, 5',
+          '        self.healthy_threshold_count, self.unhealthy_threshold_count, self.matcher = "3", "2", {"HttpCode": "200-399"}',
+          '        self.__dict__.update(values)',
+          '    def health_for(self, target, ec2_backend):',
+          '        t = self.targets[target["Id"]]',
+          '        return FakeHealthStatus(t["Id"], t["Port"], None, "healthy")',
+        ].join('\n'),
+      },
+      [
+        'from dataplane.target_health import HealthMatcher, TargetHealth',
+        'from moto.elbv2.models import FakeTargetGroup',
+        'print([HealthMatcher.accepts(m, c) for m, c in (({"HttpCode": "200"}, 200), ({"HttpCode": "200,202"}, 202), ({"HttpCode": "200-399"}, 302), ({"HttpCode": "200-399"}, 500), (None, 204))])',
+        'now = [0.0]',
+        'group = FakeTargetGroup("tg/api", {"10.0.0.1": {"Id": "10.0.0.1", "Port": 3000}})',
+        'class Backend:',
+        '    target_groups = {"tg/api": group}',
+        'health = TargetHealth({"0": {"us-east-1": Backend()}}, clock=lambda: now[0])',
+        'health.install()',
+        'answers = iter([200, 500, None, 200, 204, 200])',
+        'probes = []',
+        'health.probe = lambda g, t: (probes.append((t["Id"], t["Port"])), next(answers))[1]',
+        'state = lambda: (lambda h: (h.status, h.reason))(group.health_for({"Id": "10.0.0.1"}, None))',
+        'print(state())',
+        'seen = []',
+        'for step in range(6):',
+        '    health.round()',
+        '    seen.append(state())',
+        '    health.round()',
+        '    now[0] += 5',
+        'print(seen)',
+        'print(len(probes), probes[0], TargetHealth.shared is health, health.healthy(group, "10.0.0.1", 3000))',
+        'group.targets.clear()',
+        'health.round()',
+        'print(health.states)',
+      ],
+    ).split('\n');
+
+    assert.deepEqual(printed, [
+      '[True, True, True, False, False]',
+      "('initial', 'Elb.RegistrationInProgress')",
+      "[('healthy', None), ('healthy', None), ('unhealthy', 'Target.Timeout'), ('unhealthy', 'Target.Timeout'), ('unhealthy', 'Target.Timeout'), ('healthy', None)]",
+      "6 ('10.0.0.1', 3000) True True",
+      '{}',
+    ]);
+  });
+
+  it('counts a service container as running only while it is healthy in the target groups of its service', () => {
+    const printed = python(FAKE_ECS, [
+      'from dataplane.target_health import TargetHealth',
+      'from ecs_agent import EcsAgent, LoadBalancerTargets',
+      'from fake_ecs import Backend, Definition, Engine, Secrets, Service',
+      'class Group:',
+      '    arn = "tg/api"',
+      'class Balancers:',
+      '    target_groups = {"tg/api": Group()}',
+      '    def register_targets(self, arn, targets):',
+      '        pass',
+      '    def deregister_targets(self, arn, targets):',
+      '        pass',
+      'healthy = set()',
+      'class Checker:',
+      '    def checked(self, group):',
+      '        return True',
+      '    def healthy(self, group, address, port):',
+      '        return address in healthy',
+      'TargetHealth.shared = Checker()',
+      'backend = Backend([Definition("td:1", [{"name": "api", "image": "api"}])])',
+      'engine = Engine()',
+      'agent = EcsAgent({"000000000000": {"us-east-1": backend}}, engine, Secrets(), {"aws_endpoint": "http://aws:4566", "network": "nt-emulator"}, LoadBalancerTargets({"000000000000": {"us-east-1": Balancers()}}))',
+      'service = Service("api", "td:1", 2)',
+      'service.load_balancers = [{"targetGroupArn": "tg/api", "containerName": "api", "containerPort": 3000}]',
+      'backend.services["dev:api"] = service',
+      'agent.reconcile()',
+      'print(service._emulator_running)',
+      'healthy.add("10.0.0.1")',
+      'agent.reconcile()',
+      'print(service._emulator_running)',
+      'healthy.add("10.0.0.2")',
+      'agent.reconcile()',
+      'print(service._emulator_running)',
+    ]).split('\n');
+
+    assert.deepEqual(printed, ['0', '1', '2']);
+  });
+
   it('answers the DNS names of the data planes with the address of Moto and forwards every other query', () => {
     const printed = python({}, [
       'import struct',

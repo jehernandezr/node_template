@@ -211,6 +211,26 @@ class LoadBalancerTargets:
             backend.register_targets(arn, [{"Id": address, "Port": port}])
         self.registered[container] = {"backend": backend, "address": address, "targets": wanted}
 
+    def healthy(self, container):
+        """Tells whether a registered container is healthy in every target group of its service, as the health checks
+        of the load balancers see it; a container no group holds, or without the checks, counts as healthy."""
+        known = self.registered.get(container)
+        checker = self.checker()
+        if known is None or checker is None:
+            return True
+        for arn, port in known["targets"]:
+            group = known["backend"].target_groups.get(arn)
+            if group is not None and checker.checked(group) and not checker.healthy(group, known["address"], port):
+                return False
+        return True
+
+    @staticmethod
+    def checker():
+        """Returns the health checker of the load balancer data plane, or None when it does not run."""
+        from dataplane.target_health import TargetHealth
+
+        return TargetHealth.shared
+
     def release(self, container):
         """Deregisters a container from every target group it was registered in."""
         known = self.registered.pop(container, None)
@@ -387,7 +407,9 @@ class EcsAgent:
                 print(f"ecs agent: service {service.arn}: {error}", flush=True)
             finally:
                 service._emulator_running = sum(
-                    1 for item in self.engine.containers(f"{self.OWNER}={service.arn}") if item["State"] == "running"
+                    1
+                    for item in self.engine.containers(f"{self.OWNER}={service.arn}")
+                    if item["State"] == "running" and (self.targets is None or self.targets.healthy(item["Id"]))
                 )
         return wanted
 
