@@ -12,7 +12,6 @@ import {
   TenantMaintenanceSession,
 } from '@platform/persistence';
 import { PersistenceModule } from '@platform/persistence/nest';
-import { ShardedSagaScopes } from '../saga/sharded-saga-scopes.ts';
 import { platformSagaShardEntities } from '../saga/platform-saga-shard-entities.ts';
 import { SagaInstanceMapper } from '../saga/saga-instance.mapper.ts';
 import { SagaStepLogMapper } from '../saga/saga-step-log.mapper.ts';
@@ -21,7 +20,7 @@ import { TypeOrmSagaDirectory } from '../saga/typeorm-saga-directory.ts';
 
 /**
  * Postgres saga store for `SagaModule`: declares the log tables
- * in the tenant shard and provides `TypeOrmSagaStore`, `ShardedSagaScopes` and `TypeOrmSagaDirectory`, whose table
+ * in the tenant shard and provides `TypeOrmSagaStore` and `TypeOrmSagaDirectory`, whose table
  * lives in the catalog. It is global, like `SagaModule`. It goes before `SagaModule`:
  *
  * ```ts
@@ -29,7 +28,6 @@ import { TypeOrmSagaDirectory } from '../saga/typeorm-saga-directory.ts';
  *   SagaPostgresModule,
  *   SagaModule.forRoot({
  *     store: TypeOrmSagaStore,
- *     scopes: ShardedSagaScopes,
  *     directory: TypeOrmSagaDirectory,
  *   }),
  * ]
@@ -54,6 +52,7 @@ import { TypeOrmSagaDirectory } from '../saga/typeorm-saga-directory.ts';
         maintenance: TenantMaintenanceSession,
         instances: SagaInstanceMapper,
         steps: SagaStepLogMapper,
+        requests: RequestContextStore,
         logger?: LoggerPort,
       ) =>
         new TypeOrmSagaStore({
@@ -63,6 +62,7 @@ import { TypeOrmSagaDirectory } from '../saga/typeorm-saga-directory.ts';
           maintenance,
           instances,
           steps,
+          tenants: new TenantContext(requests),
           ...(logger === undefined ? {} : { logger }),
         }),
       inject: [
@@ -72,6 +72,7 @@ import { TypeOrmSagaDirectory } from '../saga/typeorm-saga-directory.ts';
         TenantMaintenanceSession,
         SagaInstanceMapper,
         SagaStepLogMapper,
+        RequestContextStore,
         { token: LoggerPort, optional: true },
       ],
     },
@@ -81,13 +82,7 @@ import { TypeOrmSagaDirectory } from '../saga/typeorm-saga-directory.ts';
         new TypeOrmSagaDirectory(catalog),
       inject: [CatalogDataSource],
     },
-    {
-      provide: ShardedSagaScopes,
-      useFactory: (store: RequestContextStore) =>
-        new ShardedSagaScopes(new TenantContext(store)),
-      inject: [RequestContextStore],
-    },
   ],
-  exports: [TypeOrmSagaStore, ShardedSagaScopes, TypeOrmSagaDirectory],
+  exports: [TypeOrmSagaStore, TypeOrmSagaDirectory],
 })
 export class SagaPostgresModule {}

@@ -3,7 +3,6 @@ import { ModuleRef } from '@nestjs/core';
 import {
   TypeOrmSagaDirectory,
   TypeOrmSagaStore,
-  ShardedSagaScopes,
 } from '@platform/adapters-postgres';
 import { SagaPostgresModule } from '@platform/adapters-postgres/nest';
 import {
@@ -125,7 +124,6 @@ export class PlatformRuntimeModule {
         SagaPostgresModule,
         SagaModule.forRoot({
           store: TypeOrmSagaStore,
-          scopes: ShardedSagaScopes,
           directory: TypeOrmSagaDirectory,
         }),
         SchedulingModule.forRoot({

@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { TrackedSagas } from '@platform/saga';
+import { SagaManager } from '@platform/saga';
 import {
   IdentityErrorCode,
   type CreateTenantRequest,
@@ -27,7 +27,7 @@ export class StartTenantOnboardingUseCase {
     private readonly directory: TenantDirectory,
     private readonly placement: TenantPlacement,
     private readonly entries: TenantDirectoryEntryFactory,
-    private readonly sagas: TrackedSagas,
+    private readonly sagas: SagaManager,
     private readonly ids: IdGenerator,
     private readonly settings: IdentitySettings,
   ) {}
@@ -51,8 +51,7 @@ export class StartTenantOnboardingUseCase {
       throw new IdentityError(IdentityErrorCode.TenantSlugTaken);
     }
     const placed = await this.placement.place(tenantId, region, false);
-    await this.sagas.start({
-      definition: TenantOnboardingSaga,
+    await this.sagas.start(TenantOnboardingSaga, {
       sagaId,
       tenantId,
       requestedBy: owner.userId,

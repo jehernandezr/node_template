@@ -1,10 +1,9 @@
-import { SagaInstance } from '../../model/saga-instance.ts';
-import type { SagaInstanceProps } from '../../model/saga-instance-props.ts';
-import { SagaStatus } from '../../model/saga-status.enum.ts';
-import { StepDirection } from '../../model/step-direction.enum.ts';
-import type { StepLogEntry } from '../../model/step-log-entry.ts';
-import { StepStatus } from '../../model/step-status.enum.ts';
-import { StepKey } from '../../model/step-key.ts';
+import { SagaInstance } from '../../saga-instance.ts';
+import type { SagaInstanceProps } from '../../saga-instance.ts';
+import { SagaStatus } from '../../saga.enum.ts';
+import { StepDirection } from '../../saga.enum.ts';
+import type { StepLogEntry } from '../../saga-instance.ts';
+import { StepStatus } from '../../saga.enum.ts';
 
 /** Builds test instances and log entries, with valid defaults. */
 export class SagaInstanceBuilder {
@@ -52,7 +51,7 @@ export class SagaInstanceBuilder {
       callId: `svc.step${stepIndex}.v1`,
       direction,
       status: StepStatus.Dispatched,
-      idempotencyKey: StepKey.of(sagaId, stepIndex, direction),
+      idempotencyKey: SagaInstance.stepKey(sagaId, stepIndex, direction),
       input: { step: stepIndex },
       output: undefined,
       errorCode: null,

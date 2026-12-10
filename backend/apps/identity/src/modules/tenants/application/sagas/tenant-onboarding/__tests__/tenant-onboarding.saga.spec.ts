@@ -14,7 +14,7 @@ import { ReportsCall } from '@contracts/reports';
 import { TasksCall } from '@contracts/tasks';
 import { InternalApiReason } from '@platform/internal-api';
 import { CallOutcome } from '@platform/primitives';
-import { AmbientSagaScopes, SagaRecoveryJob, SagaStatus } from '@platform/saga';
+import { SagaRecoveryJob, SagaStatus } from '@platform/saga';
 import { TenantMoveErrorCode } from '@platform/tenant-move';
 import {
   CrashingSagaStore,
@@ -77,11 +77,10 @@ describe('TenantOnboardingSaga', () => {
   it('creates the tenant, places it in every service, opens its billing account, activates it and welcomes its owner', async () => {
     const participants = new RecordingParticipants();
 
-    const saga = await kitOf(participants).sagas.start(
-      TenantOnboardingSaga,
-      STATE,
-      { sagaId: SAGA_ID },
-    );
+    const saga = await kitOf(participants).sagas.start(TenantOnboardingSaga, {
+      state: STATE,
+      sagaId: SAGA_ID,
+    });
 
     expect(saga.status).toBe(SagaStatus.Completed);
     expect(participants.callIds()).toEqual([
@@ -118,11 +117,10 @@ describe('TenantOnboardingSaga', () => {
       CallOutcome.businessError(BillingErrorCode.PlanNotAvailable),
     );
 
-    const saga = await kitOf(participants).sagas.start(
-      TenantOnboardingSaga,
-      STATE,
-      { sagaId: SAGA_ID },
-    );
+    const saga = await kitOf(participants).sagas.start(TenantOnboardingSaga, {
+      state: STATE,
+      sagaId: SAGA_ID,
+    });
 
     expect(saga.status).toBe(SagaStatus.Compensated);
     expect(participants.callIds()).toEqual([
@@ -152,11 +150,10 @@ describe('TenantOnboardingSaga', () => {
       ),
     );
 
-    const saga = await kitOf(participants).sagas.start(
-      TenantOnboardingSaga,
-      STATE,
-      { sagaId: SAGA_ID },
-    );
+    const saga = await kitOf(participants).sagas.start(TenantOnboardingSaga, {
+      state: STATE,
+      sagaId: SAGA_ID,
+    });
 
     expect(saga.status).toBe(SagaStatus.Compensated);
     expect(participants.callIds()).toEqual([
@@ -178,11 +175,10 @@ describe('TenantOnboardingSaga', () => {
       CallOutcome.businessError(IdentityErrorCode.TenantSlugTaken),
     );
 
-    const saga = await kitOf(participants).sagas.start(
-      TenantOnboardingSaga,
-      STATE,
-      { sagaId: SAGA_ID },
-    );
+    const saga = await kitOf(participants).sagas.start(TenantOnboardingSaga, {
+      state: STATE,
+      sagaId: SAGA_ID,
+    });
 
     expect(saga.status).toBe(SagaStatus.Compensated);
     expect(participants.callIds()).toEqual([IdentityCall.CreateTenant]);
@@ -195,11 +191,10 @@ describe('TenantOnboardingSaga', () => {
       CallOutcome.businessError(NotificationsErrorCode.EmailTemplateUnknown),
     );
 
-    const saga = await kitOf(participants).sagas.start(
-      TenantOnboardingSaga,
-      STATE,
-      { sagaId: SAGA_ID },
-    );
+    const saga = await kitOf(participants).sagas.start(TenantOnboardingSaga, {
+      state: STATE,
+      sagaId: SAGA_ID,
+    });
 
     expect(saga.status).toBe(SagaStatus.Compensated);
     expect(participants.callIds()).toEqual([
@@ -229,13 +224,15 @@ describe('TenantOnboardingSaga', () => {
       store.crashBeforeOutcome(OPEN_ACCOUNT_STEP);
 
       await expect(
-        kit.sagas.start(TenantOnboardingSaga, STATE, { sagaId: SAGA_ID }),
+        kit.sagas.start(TenantOnboardingSaga, {
+          state: STATE,
+          sagaId: SAGA_ID,
+        }),
       ).rejects.toBeInstanceOf(ProcessDied);
       kit.clock.advance(LEASE_EXPIRED_MS);
       await new SagaRecoveryJob({
-        engine: kit.engineFor('node-b'),
+        sagas: kit.managerFor('node-b'),
         store: kit.store,
-        scopes: new AmbientSagaScopes(),
         settings: kit.settings,
         clock: kit.clock,
       }).run();
@@ -257,13 +254,15 @@ describe('TenantOnboardingSaga', () => {
       );
 
       await expect(
-        kit.sagas.start(TenantOnboardingSaga, STATE, { sagaId: SAGA_ID }),
+        kit.sagas.start(TenantOnboardingSaga, {
+          state: STATE,
+          sagaId: SAGA_ID,
+        }),
       ).rejects.toBeInstanceOf(ProcessDied);
       kit.clock.advance(LEASE_EXPIRED_MS);
       await new SagaRecoveryJob({
-        engine: kit.engineFor('node-b'),
+        sagas: kit.managerFor('node-b'),
         store: kit.store,
-        scopes: new AmbientSagaScopes(),
         settings: kit.settings,
         clock: kit.clock,
       }).run();
@@ -289,13 +288,15 @@ describe('TenantOnboardingSaga', () => {
       store.crashAfterDispatch(OPEN_ACCOUNT_STEP - 1);
 
       await expect(
-        kit.sagas.start(TenantOnboardingSaga, STATE, { sagaId: SAGA_ID }),
+        kit.sagas.start(TenantOnboardingSaga, {
+          state: STATE,
+          sagaId: SAGA_ID,
+        }),
       ).rejects.toBeInstanceOf(ProcessDied);
       kit.clock.advance(LEASE_EXPIRED_MS);
       await new SagaRecoveryJob({
-        engine: kit.engineFor('node-b'),
+        sagas: kit.managerFor('node-b'),
         store: kit.store,
-        scopes: new AmbientSagaScopes(),
         settings: kit.settings,
         clock: kit.clock,
       }).run();
@@ -320,13 +321,15 @@ describe('TenantOnboardingSaga', () => {
       store.crashBeforeOutcome(0);
 
       await expect(
-        kit.sagas.start(TenantOnboardingSaga, STATE, { sagaId: SAGA_ID }),
+        kit.sagas.start(TenantOnboardingSaga, {
+          state: STATE,
+          sagaId: SAGA_ID,
+        }),
       ).rejects.toBeInstanceOf(ProcessDied);
       kit.clock.advance(LEASE_EXPIRED_MS);
       await new SagaRecoveryJob({
-        engine: kit.engineFor('node-b'),
+        sagas: kit.managerFor('node-b'),
         store: kit.store,
-        scopes: new AmbientSagaScopes(),
         settings: kit.settings,
         clock: kit.clock,
       }).run();
@@ -351,13 +354,15 @@ describe('TenantOnboardingSaga', () => {
       store.crashAfterDispatch(OPEN_ACCOUNT_STEP);
 
       await expect(
-        kit.sagas.start(TenantOnboardingSaga, STATE, { sagaId: SAGA_ID }),
+        kit.sagas.start(TenantOnboardingSaga, {
+          state: STATE,
+          sagaId: SAGA_ID,
+        }),
       ).rejects.toBeInstanceOf(ProcessDied);
       kit.clock.advance(LEASE_EXPIRED_MS);
       await new SagaRecoveryJob({
-        engine: kit.engineFor('node-b'),
+        sagas: kit.managerFor('node-b'),
         store: kit.store,
-        scopes: new AmbientSagaScopes(),
         settings: kit.settings,
         clock: kit.clock,
       }).run();

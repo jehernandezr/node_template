@@ -1,4 +1,4 @@
-import type { SagaStore } from '../../store/saga-store.ts';
+import type { SagaStore } from '../../saga-store.ts';
 
 /** What `runSagaStoreContract` needs to test a store. */
 export interface SagaStoreHarness {

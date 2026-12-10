@@ -6,7 +6,7 @@ import {
 } from '@contracts/identity';
 import { FixedClock, SequentialIdGenerator } from '@platform/kernel/test-utils';
 import { CallOutcome } from '@platform/primitives';
-import { SagaStatus, TrackedSagas } from '@platform/saga';
+import { SagaStatus } from '@platform/saga';
 import {
   InMemorySagaDirectory,
   SagaEngineKit,
@@ -50,6 +50,7 @@ describe('StartTenantMove', () => {
     const kit = new SagaEngineKit({
       invoker: participants,
       definitions: [new MoveTenantSaga()],
+      directory: new InMemorySagaDirectory(),
     });
     const log = new InMemoryTenantMoveLog();
     const start = new StartTenantMoveUseCase(
@@ -74,7 +75,7 @@ describe('StartTenantMove', () => {
         }),
       ),
       log,
-      new TrackedSagas(kit.sagas, kit.store, new InMemorySagaDirectory()),
+      kit.sagas,
       new SequentialIdGenerator(),
       new FixedClock(),
       new IdentitySettings(

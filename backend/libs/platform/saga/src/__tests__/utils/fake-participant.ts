@@ -1,7 +1,7 @@
 import { CallOutcome } from '@platform/primitives';
-import { CallInvoker } from '../../invoker/call-invoker.ts';
-import type { InvokeOptions } from '../../invoker/invoke-options.ts';
-import type { SagaCallContext } from '../../model/saga-call-context.ts';
+import { CallInvoker } from '../../call-invoker.ts';
+import type { InvokeOptions } from '../../call-invoker.ts';
+import type { SagaCallContext } from '../../saga-instance.ts';
 
 /** A call received by the fake participant. */
 export interface RecordedCall {

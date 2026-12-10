@@ -5,7 +5,7 @@ import { PlatformErrorCode } from '@contracts/platform';
 import { ReportsCall } from '@contracts/reports';
 import { TasksCall } from '@contracts/tasks';
 import { CallOutcome } from '@platform/primitives';
-import { AmbientSagaScopes, SagaRecoveryJob, SagaStatus } from '@platform/saga';
+import { SagaRecoveryJob, SagaStatus } from '@platform/saga';
 import {
   CrashingSagaStore,
   ProcessDied,
@@ -72,7 +72,8 @@ describe('MoveTenantSaga', () => {
   it('copies every service, freezes and verifies each one, points them all to the target and then reopens them', async () => {
     const participants = new RecordingParticipants();
 
-    const saga = await kitOf(participants).sagas.start(MoveTenantSaga, MOVE, {
+    const saga = await kitOf(participants).sagas.start(MoveTenantSaga, {
+      state: MOVE,
       sagaId: SAGA_ID,
     });
 
@@ -96,7 +97,8 @@ describe('MoveTenantSaga', () => {
       CallOutcome.businessError(PlatformErrorCode.ValidationInvalidInput),
     );
 
-    const saga = await kitOf(participants).sagas.start(MoveTenantSaga, MOVE, {
+    const saga = await kitOf(participants).sagas.start(MoveTenantSaga, {
+      state: MOVE,
       sagaId: SAGA_ID,
     });
 
@@ -123,7 +125,8 @@ describe('MoveTenantSaga', () => {
       CallOutcome.businessError(PlatformErrorCode.ValidationInvalidInput),
     );
 
-    const saga = await kitOf(participants).sagas.start(MoveTenantSaga, MOVE, {
+    const saga = await kitOf(participants).sagas.start(MoveTenantSaga, {
+      state: MOVE,
       sagaId: SAGA_ID,
     });
 
@@ -146,7 +149,8 @@ describe('MoveTenantSaga', () => {
       CallOutcome.businessError(PlatformErrorCode.ValidationInvalidInput),
     );
 
-    const saga = await kitOf(participants).sagas.start(MoveTenantSaga, MOVE, {
+    const saga = await kitOf(participants).sagas.start(MoveTenantSaga, {
+      state: MOVE,
       sagaId: SAGA_ID,
     });
 
@@ -170,13 +174,12 @@ describe('MoveTenantSaga', () => {
     store.crashBeforeOutcome(SYNCS.length + 1);
 
     await expect(
-      kit.sagas.start(MoveTenantSaga, MOVE, { sagaId: SAGA_ID }),
+      kit.sagas.start(MoveTenantSaga, { state: MOVE, sagaId: SAGA_ID }),
     ).rejects.toBeInstanceOf(ProcessDied);
     kit.clock.advance(LEASE_EXPIRED_MS);
     await new SagaRecoveryJob({
-      engine: kit.engineFor('node-b'),
+      sagas: kit.managerFor('node-b'),
       store: kit.store,
-      scopes: new AmbientSagaScopes(),
       settings: kit.settings,
       clock: kit.clock,
     }).run();
@@ -196,14 +199,15 @@ describe('MoveTenantSaga', () => {
       );
     }
     const kit = kitOf(participants);
-    let saga = await kit.sagas.start(MoveTenantSaga, MOVE, {
+    let saga = await kit.sagas.start(MoveTenantSaga, {
+      state: MOVE,
       sagaId: SAGA_ID,
     });
 
     for (let round = 0; round < rounds; round += 1) {
       expect(saga.status).toBe(SagaStatus.Suspended);
       kit.clock.advance(LEASE_EXPIRED_MS);
-      saga = await kit.engineFor('node-b').resume(SAGA_ID);
+      saga = await kit.managerFor('node-b').resume(SAGA_ID);
     }
 
     expect(saga.status).toBe(SagaStatus.Completed);

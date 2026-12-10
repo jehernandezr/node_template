@@ -1,5 +1,4 @@
 import { ContainerRuntime } from '@platform/kernel/test-utils';
-import { TenantContext } from '@platform/observability';
 import { ShardedTestDatabase } from '@platform/persistence/test-utils';
 import {
   SagaError,
@@ -12,7 +11,6 @@ import {
   runSagaStoreContract,
   SagaInstanceBuilder,
 } from '@platform/saga/test-utils';
-import { ShardedSagaScopes } from '../sharded-saga-scopes.ts';
 import type { TypeOrmSagaStore } from '../typeorm-saga-store.ts';
 import { SagaTestDatabase } from './utils/saga-test-database.ts';
 
@@ -32,7 +30,6 @@ new ContainerRuntime(process.env).describeIfAvailable(
     const saga = new SagaTestDatabase();
     const db = saga.db;
     let store: TypeOrmSagaStore;
-    const scopes = new ShardedSagaScopes(new TenantContext(db.requests));
     const inA = <T>(body: () => Promise<T>): Promise<T> =>
       db.runAs(ShardedTestDatabase.TENANT_A, body);
     const inB = <T>(body: () => Promise<T>): Promise<T> =>
@@ -230,7 +227,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
         expect(await rowsOn(ShardedTestDatabase.SHARD_B, ID_D)).toBe(0);
       });
 
-      it('(f) ShardedSagaScopes finds a B saga without runAs', async () => {
+      it('(f) runIn finds a B saga without runAs', async () => {
         await inB(() =>
           store.create(SagaInstanceBuilder.aSaga().with({ id: ID_B }).build()),
         );
@@ -241,7 +238,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
           })
           .build();
 
-        const found = await scopes.run(instance, () => store.get(ID_B));
+        const found = await store.runIn(instance, () => store.get(ID_B));
 
         expect(found?.id).toBe(ID_B);
       });
@@ -264,7 +261,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
         expect(found?.id).toBe(ID_C);
       });
 
-      it('(h) a TENANT_B saga without context shows up as recoverable with its tenant and is read with ShardedSagaScopes', async () => {
+      it('(h) a TENANT_B saga without context shows up as recoverable with its tenant and is read inside runIn', async () => {
         await inB(() =>
           store.create(
             SagaInstanceBuilder.aSaga()
@@ -281,7 +278,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
         if (candidate === undefined) {
           throw new Error('the B saga is not recoverable');
         }
-        const found = await scopes.run(candidate, () => store.get(ID_B));
+        const found = await store.runIn(candidate, () => store.get(ID_B));
         expect(found).not.toBeNull();
         expect(found?.context).toBeNull();
       });

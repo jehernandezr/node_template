@@ -5,7 +5,6 @@ export * from './saga-instance.mapper.ts';
 export * from './saga-sql-values.ts';
 export * from './saga-step-log.entity.ts';
 export * from './saga-step-log.mapper.ts';
-export * from './sharded-saga-scopes.ts';
 export * from './typeorm-saga-store.ts';
 export * from './saga-directory.entity.ts';
 export * from './typeorm-saga-directory.ts';

@@ -26,7 +26,6 @@ import {
   TypeOrmOutboxStore,
   TypeOrmProcessedMessageStore,
   TypeOrmSagaStore,
-  ShardedSagaScopes,
 } from '@platform/adapters-postgres';
 import {
   PostgresPlatformModule,
@@ -145,7 +144,6 @@ export class SmokeAppModule {
         SagaPostgresModule,
         SagaModule.forRoot({
           store: TypeOrmSagaStore,
-          scopes: ShardedSagaScopes,
         }),
         SmokeFailuresModule,
         SmokeTenancyModule,
