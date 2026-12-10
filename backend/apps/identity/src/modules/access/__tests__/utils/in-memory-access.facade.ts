@@ -115,9 +115,12 @@ export class InMemoryAccessFacade extends AccessFacade {
 
   readonly setUp: Array<{ tenantId: string; owner?: UserRef }> = [];
 
-  override async setupTenant(tenantId: string, owner?: UserRef): Promise<void> {
-    this.setUp.push(owner === undefined ? { tenantId } : { tenantId, owner });
-    if (owner !== undefined) {
+  override async setupTenant(
+    tenantId: string,
+    owner: UserRef | null,
+  ): Promise<void> {
+    this.setUp.push(owner === null ? { tenantId } : { tenantId, owner });
+    if (owner !== null) {
       this.memberships.add(keyOf(owner.userId, tenantId));
     }
   }

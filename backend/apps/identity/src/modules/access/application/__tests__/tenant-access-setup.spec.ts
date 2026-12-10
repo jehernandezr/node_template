@@ -70,7 +70,7 @@ class TenantWithSoleOwner {
    */
   async ownerLeaves(): Promise<this> {
     const ana = await this.tenantAccess.findMembership(ANA.userId);
-    if (ana !== undefined) {
+    if (ana !== null) {
       await this.tenantAccess.updateMembership({
         ...ana,
         leavingSince: this.clock.now(),
@@ -90,9 +90,7 @@ describe('TenantAccessSetup', () => {
       await expect(
         tenant.setup.addMember(TENANT, DANI, [MEMBERS]),
       ).rejects.toMatchObject({ code: IdentityErrorCode.InvitationInvalid });
-      expect(await tenant.tenantAccess.findMembership(DANI.userId)).toBe(
-        undefined,
-      );
+      expect(await tenant.tenantAccess.findMembership(DANI.userId)).toBe(null);
     });
 
     it('lets someone join as an owner while the only owner is leaving', async () => {

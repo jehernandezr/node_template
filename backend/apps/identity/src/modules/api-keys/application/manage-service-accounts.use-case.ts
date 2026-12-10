@@ -140,7 +140,7 @@ export class ManageServiceAccountsUseCase {
     return this.transactions.runInTransaction(async () => {
       const account =
         await this.repository.findServiceAccount(serviceAccountId);
-      if (account === undefined) {
+      if (account === null) {
         throw IdentityError.notFound();
       }
       const next = await apply(account);

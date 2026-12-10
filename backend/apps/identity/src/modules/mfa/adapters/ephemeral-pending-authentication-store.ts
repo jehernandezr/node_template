@@ -67,8 +67,8 @@ export class EphemeralPendingAuthenticationStore extends PendingAuthenticationSt
     return this.parse(await this.store.take(this.keyOf(mfaToken)));
   }
 
-  private parse(raw: string | undefined): PendingAuthentication | undefined {
-    if (raw === undefined) {
+  private parse(raw: string | null): PendingAuthentication | undefined {
+    if (raw === null) {
       return undefined;
     }
     const parsed = PendingSchema.safeParse(JSON.parse(raw));

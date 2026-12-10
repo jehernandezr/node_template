@@ -203,7 +203,7 @@ export class IdentityJourney {
    */
   mailTo(template: IdentityEmailTemplate): Readonly<Record<string, string>> {
     const sent = this.app.mailer().lastTo(this.email, template);
-    if (sent === undefined) {
+    if (sent === null) {
       throw new Error(`No ${template} email for ${this.email}`);
     }
     return sent.variables;

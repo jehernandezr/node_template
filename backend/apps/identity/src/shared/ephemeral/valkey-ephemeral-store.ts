@@ -34,12 +34,10 @@ export class ValkeyEphemeralStore extends EphemeralStore {
     super();
   }
 
-  override async get(key: string): Promise<string | undefined> {
-    return (
-      this.executor.optionalString(
-        ValkeyCommand.Get,
-        await this.executor.run(ValkeyCommand.Get, [this.keyOf(key)]),
-      ) ?? undefined
+  override async get(key: string): Promise<string | null> {
+    return this.executor.optionalString(
+      ValkeyCommand.Get,
+      await this.executor.run(ValkeyCommand.Get, [this.keyOf(key)]),
     );
   }
 
@@ -67,16 +65,14 @@ export class ValkeyEphemeralStore extends EphemeralStore {
     return reply === 'OK';
   }
 
-  override async take(key: string): Promise<string | undefined> {
-    return (
-      this.executor.optionalString(
-        ValkeyCommand.EvalSha,
-        await this.executor.script(
-          ValkeyEphemeralStore.TAKE,
-          [this.keyOf(key)],
-          [],
-        ),
-      ) ?? undefined
+  override async take(key: string): Promise<string | null> {
+    return this.executor.optionalString(
+      ValkeyCommand.EvalSha,
+      await this.executor.script(
+        ValkeyEphemeralStore.TAKE,
+        [this.keyOf(key)],
+        [],
+      ),
     );
   }
 
@@ -103,7 +99,7 @@ export class ValkeyEphemeralStore extends EphemeralStore {
     );
   }
 
-  override async remainingMs(key: string): Promise<number | undefined> {
+  override async remainingMs(key: string): Promise<number | null> {
     const ttl = this.executor.integer(
       ValkeyCommand.EvalSha,
       await this.executor.script(
@@ -112,7 +108,7 @@ export class ValkeyEphemeralStore extends EphemeralStore {
         [],
       ),
     );
-    return ttl < 0 ? undefined : ttl;
+    return ttl < 0 ? null : ttl;
   }
 
   override async putField(

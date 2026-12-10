@@ -19,7 +19,7 @@ export class LocalDevicesFacade extends DevicesFacade {
   /** {@inheritDoc DevicesFacade.recognize} */
   override recognize(
     ref: UserRef,
-    proof?: DeviceProof,
+    proof: DeviceProof | null,
   ): Promise<DeviceRecognition> {
     return this.registry.recognize(ref, proof);
   }

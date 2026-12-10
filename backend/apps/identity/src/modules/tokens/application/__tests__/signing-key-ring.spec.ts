@@ -18,7 +18,7 @@ describe('SigningKeyRing', () => {
 
     expect(ring.active().kid).toBe('current');
     expect(ring.published().map((key) => key.kid)).toEqual(['new', 'current']);
-    expect(ring.find('old')).toBeUndefined();
+    expect(ring.find('old')).toBeNull();
   });
 
   it('needs exactly one active key and unique kids', () => {

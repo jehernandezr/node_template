@@ -91,7 +91,7 @@ export class LocalAccessFacade extends AccessFacade {
   }
 
   /** {@inheritDoc AccessFacade.setupTenant} */
-  override setupTenant(tenantId: string, owner?: UserRef): Promise<void> {
+  override setupTenant(tenantId: string, owner: UserRef | null): Promise<void> {
     return this.setup.setup(tenantId, owner);
   }
 

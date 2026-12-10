@@ -44,9 +44,9 @@ export class DeviceRegistry {
    */
   async recognize(
     ref: UserRef,
-    proof?: DeviceProof,
+    proof: DeviceProof | null,
   ): Promise<DeviceRecognition> {
-    if (proof === undefined) {
+    if (proof === null) {
       return { recognized: false };
     }
     const signed = await this.signedRequests.check(
@@ -55,7 +55,7 @@ export class DeviceRegistry {
       proof.bound,
     );
     if (
-      signed === undefined ||
+      signed === null ||
       signed.route.user.userId !== ref.userId ||
       signed.route.user.homeTenantId !== ref.homeTenantId
     ) {

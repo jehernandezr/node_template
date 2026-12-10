@@ -63,7 +63,7 @@ export class AuthenticateApiKeyUseCase {
     return this.resolve(
       parsed.prefix,
       ApiKeyFormat.hashSecret(parsed.secret),
-      clientIp,
+      clientIp ?? null,
     );
   }
 
@@ -80,12 +80,12 @@ export class AuthenticateApiKeyUseCase {
   async resolve(
     prefix: string,
     secretSha256: string,
-    clientIp?: string,
+    clientIp: string | null,
   ): Promise<ApiKeyPrincipal> {
     const account = this.lockoutKeys.apiKey(prefix);
     const ip = clientIp ?? account;
     const locked = await this.lockout.remainingLockMs(account, ip);
-    if (locked !== undefined) {
+    if (locked !== null) {
       throw IdentityError.retryAfter(IdentityErrorCode.ApiKeyInvalid, locked);
     }
     let verified: Verified;
@@ -117,10 +117,10 @@ export class AuthenticateApiKeyUseCase {
   private async verify(
     prefix: string,
     secretSha256: string,
-    clientIp: string | undefined,
+    clientIp: string | null,
   ): Promise<Verified> {
     const tenantId = await this.directory.tenantOf(prefix);
-    if (tenantId === undefined) {
+    if (tenantId === null) {
       throw new IdentityError(IdentityErrorCode.ApiKeyInvalid);
     }
     const now = this.clock.now();
@@ -128,7 +128,7 @@ export class AuthenticateApiKeyUseCase {
       .forTenant(tenantId)
       .findKeyByPrefix(prefix);
     if (
-      key === undefined ||
+      key === null ||
       !this.hasher.matches(secretSha256, key.snapshot().secretHmac)
     ) {
       throw new IdentityError(IdentityErrorCode.ApiKeyInvalid);
@@ -142,17 +142,14 @@ export class AuthenticateApiKeyUseCase {
     }
     if (
       state.allowedCidrs.length > 0 &&
-      (clientIp === undefined || !isIpInAnyCidr(clientIp, state.allowedCidrs))
+      (clientIp === null || !isIpInAnyCidr(clientIp, state.allowedCidrs))
     ) {
       throw new IdentityError(IdentityErrorCode.ApiKeyIpNotAllowed);
     }
     const account = await this.repository
       .forTenant(tenantId)
       .findServiceAccount(state.serviceAccountId);
-    if (
-      account === undefined ||
-      account.status !== ServiceAccountStatus.Active
-    ) {
+    if (account === null || account.status !== ServiceAccountStatus.Active) {
       throw new IdentityError(IdentityErrorCode.ServiceAccountDisabled);
     }
     return {
@@ -178,10 +175,10 @@ export class AuthenticateApiKeyUseCase {
     prefix: string,
     secretSha256: string,
     verified: Verified,
-    clientIp: string | undefined,
+    clientIp: string | null,
   ): Promise<void> {
     const cached = this.copyOf(verified);
-    if (cached === undefined) {
+    if (cached === null) {
       return;
     }
     await this.state.putApiKey(prefix, secretSha256, cached);
@@ -189,12 +186,12 @@ export class AuthenticateApiKeyUseCase {
       (fresh) => this.copyOf(fresh),
       (error: unknown) => {
         if (error instanceof IdentityError) {
-          return undefined;
+          return null;
         }
         throw error;
       },
     );
-    if (current === undefined || !isDeepStrictEqual(current, cached)) {
+    if (current === null || !isDeepStrictEqual(current, cached)) {
       await this.state.dropApiKey(prefix);
     }
   }
@@ -204,13 +201,10 @@ export class AuthenticateApiKeyUseCase {
    * accepting it from there would open the key to any origin. A rotated key expires in the copy when its
    * grace period ends.
    */
-  private copyOf({
-    key,
-    principal,
-  }: Verified): CachedApiKeyPrincipal | undefined {
+  private copyOf({ key, principal }: Verified): CachedApiKeyPrincipal | null {
     const state = key.snapshot();
     if (state.allowedCidrs.length > 0) {
-      return undefined;
+      return null;
     }
     const ends = [state.expiresAt, state.validUntil]
       .filter((at): at is Date => at !== undefined)

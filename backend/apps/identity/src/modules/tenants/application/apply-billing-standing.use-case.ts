@@ -50,7 +50,7 @@ export class ApplyBillingStandingUseCase {
   ): Promise<void> {
     const applied = await this.transactions.runInTransaction(async () => {
       const tenant = await this.tenants.find(tenantId);
-      if (tenant === undefined) {
+      if (tenant === null) {
         throw new IdentityError(IdentityErrorCode.TenantNotFound);
       }
       if (!tenant.applyPlan(features, changedAt)) {

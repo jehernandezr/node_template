@@ -37,7 +37,7 @@ class IssuerHarness {
 
   tokenOf(session: Session): SessionToken {
     const token = SessionToken.parse(this.issuer.sessionToken(session));
-    if (token === undefined) {
+    if (token === null) {
       throw new Error('The issuer built a malformed session token');
     }
     return token;

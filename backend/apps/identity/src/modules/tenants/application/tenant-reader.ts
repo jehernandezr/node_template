@@ -19,7 +19,7 @@ export class TenantReader {
    */
   async get(tenantId: string): Promise<TenantSnapshot> {
     const tenant = await this.find(tenantId);
-    if (tenant === undefined) {
+    if (tenant === null) {
       throw new IdentityError(IdentityErrorCode.TenantNotFound);
     }
     return tenant;
@@ -28,20 +28,20 @@ export class TenantReader {
   /**
    * A tenant without a placement in the directory does not exist yet.
    * @param tenantId Tenant to read.
-   * @returns The tenant, or `undefined`.
+   * @returns The tenant, or `null`.
    */
-  async find(tenantId: string): Promise<TenantSnapshot | undefined> {
+  async find(tenantId: string): Promise<TenantSnapshot | null> {
     try {
       const tenant = await this.tenants.forTenant(tenantId).find(tenantId);
-      return tenant === undefined
-        ? undefined
+      return tenant === null
+        ? null
         : TenantSummaryView.snapshot(tenant.snapshot());
     } catch (error) {
       if (
         error instanceof ShardingError &&
         error.code === ShardingErrorCode.UnknownTenant
       ) {
-        return undefined;
+        return null;
       }
       throw error;
     }

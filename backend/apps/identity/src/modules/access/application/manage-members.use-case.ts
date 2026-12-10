@@ -84,7 +84,7 @@ export class ManageMembersUseCase {
       const membership = await this.tenantAccess
         .forTenant(tenantId)
         .findMembership(userId);
-      if (membership === undefined) {
+      if (membership === null) {
         return false;
       }
       new TenantOwnership(
@@ -115,7 +115,7 @@ export class ManageMembersUseCase {
       const membership = await this.tenantAccess
         .forTenant(tenantId)
         .findMembership(userId);
-      if (membership !== undefined && membership.leavingSince !== null) {
+      if (membership !== null && membership.leavingSince !== null) {
         await this.tenantAccess.forTenant(tenantId).updateMembership({
           ...membership,
           leavingSince: null,
@@ -137,7 +137,7 @@ export class ManageMembersUseCase {
       const membership = await this.tenantAccess
         .forTenant(tenantId)
         .findMembership(ref.userId);
-      if (membership !== undefined) {
+      if (membership !== null) {
         new TenantOwnership(
           await this.tenantAccess.forTenant(tenantId).listGroups(),
         ).assertCanLeave(
@@ -146,7 +146,7 @@ export class ManageMembersUseCase {
         );
       }
       await this.tenantAccess.forTenant(tenantId).purgeMembership(ref.userId);
-      if (membership !== undefined) {
+      if (membership !== null) {
         await this.announceRemoval(tenantId, membership);
       }
     });
@@ -212,7 +212,7 @@ export class ManageMembersUseCase {
       const membership = await this.tenantAccess
         .forTenant(tenantId)
         .findMembership(userId);
-      if (membership === undefined) {
+      if (membership === null) {
         throw IdentityError.notFound();
       }
       return apply(

@@ -7,21 +7,24 @@ export class InMemoryTenantMoveLog extends TenantMoveLog {
   private readonly moves = new Map<string, TenantMove>();
 
   override async start(move: TenantMove): Promise<boolean> {
-    if (this.running(move.tenantId) !== undefined) {
+    if (this.running(move.tenantId) !== null) {
       return false;
     }
     this.moves.set(move.moveId, move);
     return true;
   }
 
-  override async runningFor(tenantId: string): Promise<TenantMove | undefined> {
+  override async runningFor(tenantId: string): Promise<TenantMove | null> {
     return this.running(tenantId);
   }
 
-  private running(tenantId: string): TenantMove | undefined {
-    return [...this.moves.values()].find(
-      (move) =>
-        move.tenantId === tenantId && move.status === TenantMoveStatus.Running,
+  private running(tenantId: string): TenantMove | null {
+    return (
+      [...this.moves.values()].find(
+        (move) =>
+          move.tenantId === tenantId &&
+          move.status === TenantMoveStatus.Running,
+      ) ?? null
     );
   }
 
@@ -70,8 +73,8 @@ export class InMemoryTenantMoveLog extends TenantMoveLog {
       .slice(0, limit);
   }
 
-  find(moveId: string): TenantMove | undefined {
-    return this.moves.get(moveId);
+  find(moveId: string): TenantMove | null {
+    return this.moves.get(moveId) ?? null;
   }
 
   /** No attempt goes first, like `NULLS FIRST`. */

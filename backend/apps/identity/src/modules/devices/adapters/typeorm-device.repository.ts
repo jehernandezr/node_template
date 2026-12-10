@@ -21,11 +21,11 @@ export class TypeOrmDeviceRepository
     await this.write((manager) => manager.insert(DeviceEntity, row));
   }
 
-  async find(userId: string, deviceId: string): Promise<Device | undefined> {
+  async find(userId: string, deviceId: string): Promise<Device | null> {
     const row = await this.read((manager) =>
       manager.findOneBy(DeviceEntity, { id: deviceId, userId }),
     );
-    return row === null ? undefined : this.toDomain(row);
+    return row === null ? null : this.toDomain(row);
   }
 
   async listActive(userId: string): Promise<readonly Device[]> {

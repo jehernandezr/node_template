@@ -18,12 +18,12 @@ export class DeviceRoute {
   /**
    * Parses a device id of the form `dv1_<sub>_<htid>_<did>`.
    * @param text Device id.
-   * @returns The route, or `undefined` when malformed.
+   * @returns The route, or `null` when malformed.
    */
-  static parse(text: string): DeviceRoute | undefined {
+  static parse(text: string): DeviceRoute | null {
     const parts = text.split('_');
     if (parts.length !== 4 || parts[0] !== DeviceRoute.PREFIX) {
-      return undefined;
+      return null;
     }
     const [, userId, homeTenantId, deviceId] = parts as [
       string,
@@ -34,7 +34,7 @@ export class DeviceRoute {
     if (
       ![userId, homeTenantId, deviceId].every((id) => DeviceRoute.UUID.test(id))
     ) {
-      return undefined;
+      return null;
     }
     return new DeviceRoute({ userId, homeTenantId }, deviceId);
   }

@@ -14,9 +14,9 @@ export abstract class ApiKeyDirectory {
   /**
    * Finds the tenant of a prefix.
    * @param prefix Public prefix.
-   * @returns The tenant, or `undefined`.
+   * @returns The tenant, or `null`.
    */
-  abstract tenantOf(prefix: string): Promise<string | undefined>;
+  abstract tenantOf(prefix: string): Promise<string | null>;
   /**
    * Points the tenant's prefixes to `region` after moving it.
    * @param tenantId Moved tenant.

@@ -21,8 +21,8 @@ export class InMemoryApiKeyRepository extends ApiKeyRepository {
 
   override async findServiceAccount(
     id: string,
-  ): Promise<ServiceAccount | undefined> {
-    return this.accounts.get(id);
+  ): Promise<ServiceAccount | null> {
+    return this.accounts.get(id) ?? null;
   }
 
   override async insertServiceAccount(account: ServiceAccount): Promise<void> {
@@ -41,13 +41,14 @@ export class InMemoryApiKeyRepository extends ApiKeyRepository {
     );
   }
 
-  override async findKey(id: string): Promise<ApiKey | undefined> {
-    return this.keys.get(id);
+  override async findKey(id: string): Promise<ApiKey | null> {
+    return this.keys.get(id) ?? null;
   }
 
-  override async findKeyByPrefix(prefix: string): Promise<ApiKey | undefined> {
-    return [...this.keys.values()].find(
-      (key) => key.snapshot().prefix === prefix,
+  override async findKeyByPrefix(prefix: string): Promise<ApiKey | null> {
+    return (
+      [...this.keys.values()].find((key) => key.snapshot().prefix === prefix) ??
+      null
     );
   }
 
@@ -82,8 +83,8 @@ export class InMemoryApiKeyDirectory extends ApiKeyDirectory {
     this.entries.set(prefix, { tenantId, region });
   }
 
-  override async tenantOf(prefix: string): Promise<string | undefined> {
-    return this.entries.get(prefix)?.tenantId;
+  override async tenantOf(prefix: string): Promise<string | null> {
+    return this.entries.get(prefix)?.tenantId ?? null;
   }
 
   override async relocateTenant(

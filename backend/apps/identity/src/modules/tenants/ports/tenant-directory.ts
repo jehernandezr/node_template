@@ -30,9 +30,9 @@ export abstract class TenantDirectory {
   /**
    * The tenant's slug, if it has one reserved.
    * @param tenantId Tenant to read.
-   * @returns The slug, or `undefined`.
+   * @returns The slug, or `null`.
    */
-  abstract slugOf(tenantId: string): Promise<string | undefined>;
+  abstract slugOf(tenantId: string): Promise<string | null>;
 
   /**
    * Points the tenant's slug to its new region after a move.

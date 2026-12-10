@@ -46,7 +46,7 @@ export class SignedDeviceRequest {
     bound: readonly string[] = [],
   ): Promise<SignedDevice> {
     const signed = await this.check(action, fields, bound);
-    if (signed === undefined) {
+    if (signed === null) {
       throw new IdentityError(IdentityErrorCode.DeviceSignatureInvalid);
     }
     return signed;
@@ -57,28 +57,25 @@ export class SignedDeviceRequest {
    * @param action Route the device calls.
    * @param fields Signature fields of the request.
    * @param bound Request values the signature covers after the nonce.
-   * @returns The trusted device that signed it, or `undefined` if the proof does not hold.
+   * @returns The trusted device that signed it, or `null` if the proof does not hold.
    */
   async check(
     action: string,
     fields: DeviceSignatureFields,
     bound: readonly string[] = [],
-  ): Promise<SignedDevice | undefined> {
+  ): Promise<SignedDevice | null> {
     const route = DeviceRoute.parse(fields.deviceId);
     const skew = Math.abs(
       this.clock.now().getTime() - Date.parse(fields.timestamp),
     );
-    if (
-      route === undefined ||
-      !(skew <= IdentityDefaults.deviceSignatureSkewMs)
-    ) {
-      return undefined;
+    if (route === null || !(skew <= IdentityDefaults.deviceSignatureSkewMs)) {
+      return null;
     }
     const device = await this.devices
       .forUser(route.user)
       .find(route.user.userId, route.deviceId);
     if (
-      device === undefined ||
+      device === null ||
       !device.isTrusted(this.clock.now()) ||
       !this.signatures.verify(
         device.snapshot().publicKey,
@@ -86,10 +83,10 @@ export class SignedDeviceRequest {
         fields.signature,
       )
     ) {
-      return undefined;
+      return null;
     }
     if (!(await this.approvals.useNonce(route.deviceId, fields.nonce))) {
-      return undefined;
+      return null;
     }
     return { route, device };
   }

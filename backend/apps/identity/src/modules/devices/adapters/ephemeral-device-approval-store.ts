@@ -44,13 +44,13 @@ export class EphemeralDeviceApprovalStore extends DeviceApprovalStore {
   override async remove(
     deviceId: string,
     challengeId: string,
-  ): Promise<DeviceApproval | undefined> {
+  ): Promise<DeviceApproval | null> {
     const current = await this.read(deviceId);
     const removed = current.find(
       (approval) => approval.challengeId === challengeId,
     );
     if (removed === undefined) {
-      return undefined;
+      return null;
     }
     const remaining = current.filter((approval) => approval !== removed);
     const ttl = (await this.store.remainingMs(this.keyOf(deviceId))) ?? 0;
@@ -72,7 +72,7 @@ export class EphemeralDeviceApprovalStore extends DeviceApprovalStore {
 
   private async read(deviceId: string): Promise<DeviceApproval[]> {
     const raw = await this.store.get(this.keyOf(deviceId));
-    if (raw === undefined) {
+    if (raw === null) {
       return [];
     }
     const parsed = ApprovalsSchema.safeParse(JSON.parse(raw));

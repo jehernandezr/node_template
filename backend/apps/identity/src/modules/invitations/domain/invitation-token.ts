@@ -20,7 +20,7 @@ export class InvitationToken {
   static parse(text: string): InvitationToken | undefined {
     const parsed = parseOpaqueToken(text, InvitationToken.PREFIX, 1);
     const tenantId = parsed?.route[0];
-    return parsed === undefined || tenantId === undefined
+    return parsed === null || tenantId === undefined
       ? undefined
       : new InvitationToken(tenantId, parsed.secret);
   }

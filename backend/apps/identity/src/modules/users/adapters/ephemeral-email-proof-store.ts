@@ -50,7 +50,7 @@ export class EphemeralEmailProofStore extends EmailProofStore {
     token: string,
   ): Promise<PendingEmailProof | undefined> {
     const raw = await this.store.take(this.keyOf(purpose, token));
-    if (raw === undefined) {
+    if (raw === null) {
       return undefined;
     }
     const parsed = ProofSchema.safeParse(JSON.parse(raw));

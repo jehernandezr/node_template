@@ -18,9 +18,9 @@ export abstract class TenantRepository {
   /**
    * Reads a tenant.
    * @param tenantId Tenant to read.
-   * @returns The tenant, or `undefined`.
+   * @returns The tenant, or `null`.
    */
-  abstract find(tenantId: string): Promise<Tenant | undefined>;
+  abstract find(tenantId: string): Promise<Tenant | null>;
 
   /**
    * Saves the changes of a tenant.

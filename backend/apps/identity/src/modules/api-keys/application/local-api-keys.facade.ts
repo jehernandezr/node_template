@@ -23,12 +23,12 @@ export class LocalApiKeysFacade extends ApiKeysFacade {
   override async activeServicePermissions(
     tenantId: string,
     serviceAccountId: string,
-  ): Promise<readonly Permission[] | undefined> {
+  ): Promise<readonly Permission[] | null> {
     const account = await this.repository
       .forTenant(tenantId)
       .findServiceAccount(serviceAccountId);
     return account?.status === ServiceAccountStatus.Active
       ? account.permissions
-      : undefined;
+      : null;
   }
 }

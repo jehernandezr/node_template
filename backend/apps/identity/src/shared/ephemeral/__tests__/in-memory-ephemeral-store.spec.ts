@@ -21,7 +21,7 @@ describe('InMemoryEphemeralStore', () => {
 
     clock.advance(1_000);
 
-    await expect(store.get('a')).resolves.toBeUndefined();
+    await expect(store.get('a')).resolves.toBeNull();
     expect(store.keys()).toEqual([]);
   });
 });

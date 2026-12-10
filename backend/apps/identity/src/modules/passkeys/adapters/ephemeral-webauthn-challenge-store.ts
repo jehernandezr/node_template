@@ -36,7 +36,7 @@ export class EphemeralWebAuthnChallengeStore extends WebAuthnChallengeStore {
     challengeId: string,
   ): Promise<WebAuthnChallenge | undefined> {
     const raw = await this.store.take(this.keyOf(challengeId));
-    if (raw === undefined) {
+    if (raw === null) {
       return undefined;
     }
     const parsed = ChallengeSchema.safeParse(JSON.parse(raw));

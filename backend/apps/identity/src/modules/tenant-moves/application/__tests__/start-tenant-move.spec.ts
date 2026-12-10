@@ -165,7 +165,7 @@ describe('StartTenantMove', () => {
     await expect(
       start.execute({ tenantId: LOOSE, targetGroup: 'sa-group-1' }),
     ).rejects.toMatchObject({ code: IdentityErrorCode.TenantMoveNotMovable });
-    expect(await log.runningFor(LOOSE)).toBeUndefined();
+    expect(await log.runningFor(LOOSE)).toBeNull();
   });
 
   it('refuses to move the shared customers tenant', async () => {

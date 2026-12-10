@@ -31,7 +31,7 @@ export class PasswordResetToken {
     );
     const [userId, homeTenantId, resetId] = parsed?.route ?? [];
     if (
-      parsed === undefined ||
+      parsed === null ||
       userId === undefined ||
       homeTenantId === undefined ||
       resetId === undefined

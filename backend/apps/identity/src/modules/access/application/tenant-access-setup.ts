@@ -50,7 +50,7 @@ export class TenantAccessSetup {
    * @param tenantId New tenant.
    * @param owner Owner of the tenant, if any.
    */
-  async setup(tenantId: string, owner?: UserRef): Promise<void> {
+  async setup(tenantId: string, owner: UserRef | null): Promise<void> {
     if ((await this.tenantAccess.forTenant(tenantId).listGroups()).length > 0) {
       return;
     }
@@ -72,7 +72,7 @@ export class TenantAccessSetup {
       });
     }
     await this.tenantAccess.forTenant(tenantId).bumpTenantVersion();
-    if (owner !== undefined) {
+    if (owner !== null) {
       await this.insertMember(tenantId, owner, [TenantRole.Owner]);
     }
   }
@@ -100,7 +100,7 @@ export class TenantAccessSetup {
       if (
         (await this.tenantAccess
           .forTenant(tenantId)
-          .findMembership(ref.userId)) !== undefined
+          .findMembership(ref.userId)) !== null
       ) {
         return;
       }
@@ -141,7 +141,7 @@ export class TenantAccessSetup {
       .forTenant(tenantId)
       .findMembership(ref.userId);
     const userAccess = this.userAccess.forUser(ref);
-    if (membership === undefined) {
+    if (membership === null) {
       await userAccess.removeTenant(ref.userId, tenantId);
       return;
     }
@@ -222,7 +222,7 @@ export class TenantAccessSetup {
       },
       { tenantId },
     );
-    if (removedVersion !== undefined) {
+    if (removedVersion !== null) {
       await this.versions.memberChanged(
         tenantId,
         ref.userId,

@@ -415,7 +415,7 @@ runtime.describeIfAvailable('tenant administration over HTTP', () => {
       app
         .mailer()
         .lastTo(uma.email, IdentityEmailTemplate.EmailAlreadyRegistered),
-    ).toBeUndefined();
+    ).toBeNull();
     expect(signIn.body).toMatchObject({ status: 'mfa_required' });
     expect((members.body as { items: Array<{ email: string }> }).items).toEqual(
       expect.arrayContaining([expect.objectContaining({ email: uma.email })]),
@@ -449,7 +449,7 @@ runtime.describeIfAvailable('tenant administration over HTTP', () => {
       app
         .mailer()
         .lastTo(vera.email, IdentityEmailTemplate.EmailAlreadyRegistered),
-    ).toBeDefined();
+    ).not.toBeNull();
   });
 
   it('creates service accounts and API keys that authenticate, rotate and revoke', async () => {

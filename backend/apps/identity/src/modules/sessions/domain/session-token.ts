@@ -23,19 +23,19 @@ export class SessionToken {
   ) {}
 
   /**
-   * `undefined` if the text is not a well-formed session token: its user, home tenant and session are lower-case
+   * `null` if the text is not a well-formed session token: its user, home tenant and session are lower-case
    * UUIDs, so a forged route never reaches the shard router.
    * @param text Token text.
-   * @returns The token, or `undefined`.
+   * @returns The token, or `null`.
    */
-  static parse(text: string): SessionToken | undefined {
+  static parse(text: string): SessionToken | null {
     const parsed = parseOpaqueToken(
       text,
       SessionToken.PREFIX,
       SessionToken.ROUTE_PARTS,
     );
-    if (parsed === undefined) {
-      return undefined;
+    if (parsed === null) {
+      return null;
     }
     const [userId, homeTenantId, sessionId, generation] = parsed.route;
     if (
@@ -48,7 +48,7 @@ export class SessionToken {
         SessionToken.ID.test(part),
       )
     ) {
-      return undefined;
+      return null;
     }
     return new SessionToken(
       userId,

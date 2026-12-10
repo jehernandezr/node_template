@@ -23,11 +23,11 @@ export class TypeOrmTenantRepository
     await this.insertOwned(TenantEntity, this.toRow(tenant));
   }
 
-  async find(tenantId: string): Promise<Tenant | undefined> {
+  async find(tenantId: string): Promise<Tenant | null> {
     const row = await this.readPrimary((manager) =>
       manager.findOneBy(TenantEntity, { id: tenantId, tenantId }),
     );
-    return row === null ? undefined : this.toDomain(row);
+    return row === null ? null : this.toDomain(row);
   }
 
   async update(tenant: Tenant): Promise<void> {

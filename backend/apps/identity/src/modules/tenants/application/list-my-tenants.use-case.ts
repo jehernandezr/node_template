@@ -26,19 +26,17 @@ export class ListMyTenantsUseCase {
       memberships.map((membership) => this.itemOf(membership)),
     );
     return {
-      items: items.filter(
-        (item): item is MyTenantSummary => item !== undefined,
-      ),
+      items: items.filter((item): item is MyTenantSummary => item !== null),
       nextCursor: null,
     };
   }
 
   private async itemOf(
     membership: UserTenant,
-  ): Promise<MyTenantSummary | undefined> {
+  ): Promise<MyTenantSummary | null> {
     const tenant = await this.reader.find(membership.tenantId);
-    return tenant === undefined
-      ? undefined
+    return tenant === null
+      ? null
       : {
           id: tenant.id,
           slug: tenant.slug,

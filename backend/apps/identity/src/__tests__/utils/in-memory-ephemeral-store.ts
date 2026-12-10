@@ -20,8 +20,8 @@ export class InMemoryEphemeralStore extends EphemeralStore {
     super();
   }
 
-  override async get(key: string): Promise<string | undefined> {
-    return this.live(key)?.value;
+  override async get(key: string): Promise<string | null> {
+    return this.live(key)?.value ?? null;
   }
 
   override async set(key: string, value: string, ttlMs: number): Promise<void> {
@@ -33,17 +33,17 @@ export class InMemoryEphemeralStore extends EphemeralStore {
     value: string,
     ttlMs: number,
   ): Promise<boolean> {
-    if (this.live(key) !== undefined) {
+    if (this.live(key) !== null) {
       return false;
     }
     await this.set(key, value, ttlMs);
     return true;
   }
 
-  override async take(key: string): Promise<string | undefined> {
+  override async take(key: string): Promise<string | null> {
     const entry = this.live(key);
     this.entries.delete(key);
-    return entry?.value;
+    return entry?.value ?? null;
   }
 
   override async delete(key: string): Promise<void> {
@@ -62,7 +62,7 @@ export class InMemoryEphemeralStore extends EphemeralStore {
 
   override async extend(key: string, ttlMs: number): Promise<void> {
     const entry = this.live(key);
-    if (entry !== undefined) {
+    if (entry !== null) {
       this.entries.set(key, {
         value: entry.value,
         expiresAt: Math.max(entry.expiresAt, this.now() + ttlMs),
@@ -70,9 +70,9 @@ export class InMemoryEphemeralStore extends EphemeralStore {
     }
   }
 
-  override async remainingMs(key: string): Promise<number | undefined> {
+  override async remainingMs(key: string): Promise<number | null> {
     const entry = this.live(key);
-    return entry === undefined ? undefined : entry.expiresAt - this.now();
+    return entry === null ? null : entry.expiresAt - this.now();
   }
 
   override async putField(
@@ -104,11 +104,11 @@ export class InMemoryEphemeralStore extends EphemeralStore {
     return [...this.entries.keys()].filter((key) => this.live(key));
   }
 
-  private live(key: string): Entry | undefined {
+  private live(key: string): Entry | null {
     const entry = this.entries.get(key);
     if (entry === undefined || entry.expiresAt <= this.now()) {
       this.entries.delete(key);
-      return undefined;
+      return null;
     }
     return entry;
   }

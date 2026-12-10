@@ -24,15 +24,14 @@ export class MemoryIdentityMailer extends IdentityMailer {
    * The last email of that template to that address.
    * @param to Recipient address.
    * @param template Template sent.
-   * @returns The email, or `undefined` when none was sent.
+   * @returns The email, or `null` when none was sent.
    */
-  lastTo(
-    to: string,
-    template: IdentityEmailTemplate,
-  ): OutgoingEmail | undefined {
-    return [...this.outbox]
-      .reverse()
-      .find((email) => email.to === to && email.template === template);
+  lastTo(to: string, template: IdentityEmailTemplate): OutgoingEmail | null {
+    return (
+      [...this.outbox]
+        .reverse()
+        .find((email) => email.to === to && email.template === template) ?? null
+    );
   }
 
   /**

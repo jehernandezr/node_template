@@ -19,6 +19,6 @@ describe('DeviceRoute', () => {
     `dv1_${USER}_${TENANT}`,
     `dv1_x_${TENANT}_${DEVICE}`,
   ])('rejects %s', (text) => {
-    expect(DeviceRoute.parse(text)).toBeUndefined();
+    expect(DeviceRoute.parse(text)).toBeNull();
   });
 });

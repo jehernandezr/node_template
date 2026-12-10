@@ -152,9 +152,7 @@ describe('ManageMembers', () => {
 
       await tenant.members.removeErased(TENANT, ANA);
 
-      expect(await tenant.tenantAccess.findMembership(ANA.userId)).toBe(
-        undefined,
-      );
+      expect(await tenant.tenantAccess.findMembership(ANA.userId)).toBe(null);
       expect(tenant.bus.published).toContainEqual({
         type: IdentityEvent.MembershipChanged,
         data: expect.objectContaining({

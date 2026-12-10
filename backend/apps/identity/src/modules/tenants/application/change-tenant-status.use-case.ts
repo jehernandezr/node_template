@@ -119,7 +119,7 @@ export class ChangeTenantStatusUseCase {
    */
   async discard(tenantId: string): Promise<TenantCallResult> {
     const tenant = await this.tenants.forTenant(tenantId).find(tenantId);
-    if (tenant === undefined) {
+    if (tenant === null) {
       return { tenantId, status: TenantLifecycle.Deleting };
     }
     const state = tenant.snapshot();
@@ -140,7 +140,7 @@ export class ChangeTenantStatusUseCase {
   ): Promise<TenantCallResult> {
     return this.transactions.runInTransaction(async () => {
       const tenant = await this.tenants.forTenant(tenantId).find(tenantId);
-      if (tenant === undefined) {
+      if (tenant === null) {
         throw new IdentityError(IdentityErrorCode.TenantNotFound);
       }
       await apply(tenant);

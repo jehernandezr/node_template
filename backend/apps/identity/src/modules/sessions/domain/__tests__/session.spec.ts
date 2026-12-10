@@ -189,14 +189,14 @@ describe('SessionToken', () => {
         secret,
       );
 
-      expect(SessionToken.parse(token.format())).toBeUndefined();
+      expect(SessionToken.parse(token.format())).toBeNull();
     }
   });
 
   it.each(['st2_u_t_s_1_abc', 'st1_u_t_s_x_abc', 'st1_u_t', 'other'])(
     'rejects %s',
     (text) => {
-      expect(SessionToken.parse(text)).toBeUndefined();
+      expect(SessionToken.parse(text)).toBeNull();
     },
   );
 });

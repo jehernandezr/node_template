@@ -60,7 +60,7 @@ export class CleanUpTenantMovesUseCase {
       if (this.nowMs() >= runEndsAt || signal.aborted) {
         return;
       }
-      if ((await this.log.runningFor(move.tenantId)) !== undefined) {
+      if ((await this.log.runningFor(move.tenantId)) !== null) {
         this.logger.info('tenant move cleanup waits for a move in progress', {
           moveId: move.moveId,
           tenantId: move.tenantId,

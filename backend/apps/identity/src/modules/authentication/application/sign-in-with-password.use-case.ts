@@ -79,7 +79,7 @@ export class SignInWithPasswordUseCase {
     const { request, client } = input;
     const account = this.keys.account(request.email);
     const locked = await this.lockout.remainingLockMs(account, client.ip);
-    if (locked !== undefined) {
+    if (locked !== null) {
       throw IdentityError.retryAfter(
         IdentityErrorCode.AuthInvalidCredentials,
         locked,
@@ -107,7 +107,7 @@ export class SignInWithPasswordUseCase {
 
   private async continueWith(
     ref: UserRef,
-    proof: DeviceProof | undefined,
+    proof: DeviceProof | null,
     client: ClientInfo,
     account: string,
   ): Promise<SignInResponse> {
@@ -227,9 +227,9 @@ export class SignInWithPasswordUseCase {
     });
   }
 
-  private static proofOf(request: SignInRequest): DeviceProof | undefined {
+  private static proofOf(request: SignInRequest): DeviceProof | null {
     return request.device === undefined
-      ? undefined
+      ? null
       : {
           action: IdentityRoute.SignIn,
           signature: request.device,

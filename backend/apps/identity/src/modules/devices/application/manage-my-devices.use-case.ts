@@ -109,7 +109,7 @@ export class ManageMyDevicesUseCase {
   ): Promise<void> {
     return this.transactions.runInTransaction(async () => {
       const device = await this.devices.forUser(ref).find(ref.userId, deviceId);
-      if (device === undefined || !device.isActive()) {
+      if (device === null || !device.isActive()) {
         throw IdentityError.notFound();
       }
       await apply(device);

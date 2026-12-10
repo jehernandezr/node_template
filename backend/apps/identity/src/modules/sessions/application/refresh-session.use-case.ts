@@ -36,7 +36,7 @@ interface RefreshOutcome {
  */
 @Injectable()
 export class RefreshSessionUseCase implements UseCase<
-  string | undefined,
+  string | null,
   SessionTokens
 > {
   private static readonly UNROUTABLE: readonly string[] = [
@@ -64,9 +64,9 @@ export class RefreshSessionUseCase implements UseCase<
    * @throws IdentityError `IDENTITY.SESSION.REVOKED`, `IDENTITY.SESSION.EXPIRED`, `IDENTITY.USER.SUSPENDED`
    *   or `IDENTITY.TENANT.SUSPENDED` when the session can no longer be used.
    */
-  async execute(text: string | undefined): Promise<SessionTokens> {
-    const token = text === undefined ? undefined : SessionToken.parse(text);
-    if (token === undefined) {
+  async execute(text: string | null): Promise<SessionTokens> {
+    const token = text === null ? null : SessionToken.parse(text);
+    if (token === null) {
       throw AuthenticationError.unauthenticated('missing session token');
     }
     const ref = { userId: token.userId, homeTenantId: token.homeTenantId };

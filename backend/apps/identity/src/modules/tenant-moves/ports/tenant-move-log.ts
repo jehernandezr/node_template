@@ -12,9 +12,9 @@ export abstract class TenantMoveLog {
   /**
    * The tenant's move in progress, if any.
    * @param tenantId Tenant to check.
-   * @returns The move, or `undefined`.
+   * @returns The move, or `null`.
    */
-  abstract runningFor(tenantId: string): Promise<TenantMove | undefined>;
+  abstract runningFor(tenantId: string): Promise<TenantMove | null>;
 
   /**
    * Moves an ongoing move to `Switched`; repeating it keeps the first instant.

@@ -46,11 +46,11 @@ export class TypeOrmTenantDirectory
     );
   }
 
-  async slugOf(tenantId: string): Promise<string | undefined> {
+  async slugOf(tenantId: string): Promise<string | null> {
     const row = await this.read((manager) =>
       manager.findOneBy(TenantLookupEntity, { tenantId }),
     );
-    return row?.slug;
+    return row?.slug ?? null;
   }
 
   async relocate(tenantId: string, region: string): Promise<void> {

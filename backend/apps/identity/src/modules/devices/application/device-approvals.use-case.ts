@@ -64,7 +64,7 @@ export class DeviceApprovalsUseCase {
       route.deviceId,
       request.challengeId,
     );
-    if (denied === undefined) {
+    if (denied === null) {
       return;
     }
     await this.mfa.denyChallenge(request.challengeId);

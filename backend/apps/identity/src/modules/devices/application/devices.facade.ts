@@ -15,7 +15,7 @@ export abstract class DevicesFacade {
    */
   abstract recognize(
     ref: UserRef,
-    proof?: DeviceProof,
+    proof: DeviceProof | null,
   ): Promise<DeviceRecognition>;
 
   /**

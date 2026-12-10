@@ -18,9 +18,9 @@ export abstract class ApiKeyRepository {
   /**
    * Reads a service account.
    * @param id Service account id.
-   * @returns The account, or `undefined`.
+   * @returns The account, or `null`.
    */
-  abstract findServiceAccount(id: string): Promise<ServiceAccount | undefined>;
+  abstract findServiceAccount(id: string): Promise<ServiceAccount | null>;
   /**
    * Stores a new service account.
    * @param account Account to store.
@@ -41,15 +41,15 @@ export abstract class ApiKeyRepository {
   /**
    * Reads a key by id.
    * @param id Key id.
-   * @returns The key, or `undefined`.
+   * @returns The key, or `null`.
    */
-  abstract findKey(id: string): Promise<ApiKey | undefined>;
+  abstract findKey(id: string): Promise<ApiKey | null>;
   /**
    * Reads a key by its public prefix.
    * @param prefix Public prefix.
-   * @returns The key, or `undefined`.
+   * @returns The key, or `null`.
    */
-  abstract findKeyByPrefix(prefix: string): Promise<ApiKey | undefined>;
+  abstract findKeyByPrefix(prefix: string): Promise<ApiKey | null>;
   /**
    * Stores a new key.
    * @param key Key to store.

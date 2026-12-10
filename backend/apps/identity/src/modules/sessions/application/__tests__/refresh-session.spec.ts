@@ -226,7 +226,7 @@ describe('RefreshSession', () => {
   it('refuses a missing token', async () => {
     const harness = new RefreshHarness();
 
-    await expect(harness.refresh.execute(undefined)).rejects.toMatchObject({
+    await expect(harness.refresh.execute(null)).rejects.toMatchObject({
       code: 'PLATFORM.AUTH.UNAUTHENTICATED',
     });
   });

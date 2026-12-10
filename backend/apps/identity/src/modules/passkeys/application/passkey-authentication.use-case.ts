@@ -271,9 +271,9 @@ export class PasskeyAuthenticationUseCase {
 
   private static proofOf(
     request: PasskeySignInVerifyRequest,
-  ): DeviceProof | undefined {
+  ): DeviceProof | null {
     return request.device === undefined
-      ? undefined
+      ? null
       : {
           action: IdentityRoute.PasskeySignInVerify,
           signature: request.device,

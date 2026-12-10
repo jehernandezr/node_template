@@ -32,12 +32,12 @@ export class TypeOrmTenantAccessRepository
   }
 
   /** {@inheritDoc TenantAccessRepository.findMembership} */
-  async findMembership(userId: string): Promise<Membership | undefined> {
+  async findMembership(userId: string): Promise<Membership | null> {
     const tenantId = this.tenantId();
     const row = await this.readPrimary((manager) =>
       manager.findOneBy(TenantMemberEntity, { tenantId, userId }),
     );
-    return row === null ? undefined : this.membershipOf(row);
+    return row === null ? null : this.membershipOf(row);
   }
 
   /** {@inheritDoc TenantAccessRepository.listMemberships} */
@@ -101,7 +101,7 @@ export class TypeOrmTenantAccessRepository
   }
 
   /** {@inheritDoc TenantAccessRepository.removedVersion} */
-  async removedVersion(userId: string): Promise<number | undefined> {
+  async removedVersion(userId: string): Promise<number | null> {
     const tenantId = this.tenantId();
     const row = await this.readPrimary((manager) =>
       manager.findOne(TenantMemberEntity, {
@@ -109,7 +109,7 @@ export class TypeOrmTenantAccessRepository
         withDeleted: true,
       }),
     );
-    return row?.permissionVersion;
+    return row?.permissionVersion ?? null;
   }
 
   /** {@inheritDoc TenantAccessRepository.purgeMembership} */
