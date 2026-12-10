@@ -25,7 +25,7 @@ The owner's decisions for this repository, newest first, and the pending work in
    - each service declares its one-off tasks (its `entrypoints/`) and its secrets as data;
    - `service-base` stops naming identity (the seed services are now the `seeded_services` list, kept equal to the apps with a seed entrypoint by a guard);
    - `platform` loses `compute_enabled`, the switch of the old local environment: every environment has compute.
-4. PaaS: a section in ARCHITECTURE.
+4. PaaS. Done: the design is the "Company console (PaaS)" section of ARCHITECTURE. Still to do: build it (the `describe` and `summary` calls, `backoffice-api`, the company pages of the `backoffice` microfrontend).
 
 Open topic to talk about with the owner: the generated tables that CI checks (`docs/runbooks/configuration.md`, `docs/identity/access-matrix.md`, `docs/quality/rule-checks.md`) stay until then.
 
