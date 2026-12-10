@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {
   appendFileSync,
+  mkdirSync,
   mkdtempSync,
   readFileSync,
   rmSync,
@@ -233,6 +234,32 @@ describe('EmulatorDeploy', () => {
         (stack) => `deploy-aws.sh destroy ${stack}`,
       ),
     ]);
+  });
+
+  it('destroys a service stack with the artifacts its deploy pinned', () => {
+    const commands = new FakeCommands();
+    const { deploy, workDir } = deployWith(commands);
+    const pinned =
+      '{"s3_bucket":"dev-artifacts","s3_key":"lambda/tasks/abc.zip"}';
+    mkdirSync(join(workDir, 'artifacts'), { recursive: true });
+    writeFileSync(
+      join(workDir, 'artifacts', 'tasks.env'),
+      `TF_VAR_image='registry/tasks@sha256:1'\nTF_VAR_lambda_package='${pinned}'\n`,
+    );
+
+    deploy.destroyAll();
+
+    const env = (stack: string, service: string) =>
+      commands.calls.find((call) =>
+        call.line.endsWith(`deploy-aws.sh destroy ${stack} ${service}`),
+      )!.options.env!;
+    assert.equal(env('service', 'tasks').TF_VAR_lambda_package, pinned);
+    assert.equal(
+      env('service', 'tasks').TF_VAR_image,
+      'registry/tasks@sha256:1',
+    );
+    assert.equal(env('service-base', 'tasks').TF_VAR_lambda_package, undefined);
+    assert.equal(env('service', 'billing').TF_VAR_image, undefined);
   });
 
   it('refuses an environment that has no emulated account', () => {

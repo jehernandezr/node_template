@@ -402,6 +402,23 @@ export class EmulatorDeploy {
   }
 
   /**
+   * The artifact variables verify-artifacts.sh wrote for a service, `TF_VAR_image` and `TF_VAR_lambda_package`.
+   * @param service Service name.
+   * @returns Variables by name; none when the deploy did not get to write them.
+   */
+  artifactVariables(service: string): Record<string, string> {
+    const file = join(this.workDir, 'artifacts', `${service}.env`);
+    if (!existsSync(file)) return {};
+    return Object.fromEntries(
+      readFileSync(file, 'utf8')
+        .split('\n')
+        .map((line) => /^([A-Z_a-z]+)='(.*)'$/.exec(line.trim()))
+        .filter((match): match is RegExpExecArray => match !== null)
+        .map((match) => [match[1], match[2]]),
+    );
+  }
+
+  /**
    * The services of the environment: the folders under its services folder.
    * @returns Service names.
    */
@@ -448,15 +465,24 @@ export class EmulatorDeploy {
     return manifest;
   }
 
-  /** Destroys every stack of the environment that has a state: each service, then the shared stacks in reverse. */
+  /**
+   * Destroys every stack of the environment that has a state: each service, then the shared stacks in reverse. A
+   * service stack gets the artifacts its deploy pinned, because its plan needs them even to destroy.
+   */
   destroyAll() {
     const plans = join(this.workDir, 'plans');
     mkdirSync(plans, { recursive: true });
     const variables = { AUTO_APPROVE: '1', PLAN_DIR: plans };
     for (const service of this.services()) {
-      for (const stack of ['service', 'service-base']) {
-        this.script('deploy-aws.sh', ['destroy', stack, service], variables);
-      }
+      this.script('deploy-aws.sh', ['destroy', 'service', service], {
+        ...variables,
+        ...this.artifactVariables(service),
+      });
+      this.script(
+        'deploy-aws.sh',
+        ['destroy', 'service-base', service],
+        variables,
+      );
     }
     for (const stack of [...EmulatorDeploy.SHARED_STACKS].reverse()) {
       this.script('deploy-aws.sh', ['destroy', stack], variables);
