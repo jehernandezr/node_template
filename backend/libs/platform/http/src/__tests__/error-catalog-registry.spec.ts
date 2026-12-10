@@ -44,7 +44,7 @@ describe('ErrorCatalogRegistry', () => {
     expect(registry.get('IDENTITY.MFA.STEP_UP_REQUIRED')).toMatchObject({
       httpStatus: 403,
     });
-    expect(registry.get('AUTH.TOKEN.EXPIRED')).toBeUndefined();
+    expect(registry.get('AUTH.TOKEN.EXPIRED')).toBeNull();
   });
 
   it('registers the service catalogs', () => {
@@ -56,7 +56,7 @@ describe('ErrorCatalogRegistry', () => {
   it('accepts a library catalog repeated by the service', () => {
     const registry = new ErrorCatalogRegistry([authErrorCatalog]);
 
-    expect(registry.get(PlatformErrorCode.AuthUnauthenticated)).toBeDefined();
+    expect(registry.get(PlatformErrorCode.AuthUnauthenticated)).not.toBeNull();
   });
 
   it('rejects a service code defined twice with different definitions', () => {

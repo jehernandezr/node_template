@@ -45,21 +45,21 @@ export class ProblemDetailsFactory {
     if (instance !== undefined) problem.instance = instance;
     if (traceId !== undefined) problem.traceId = traceId;
     if (!internal && input.errors !== undefined) problem.errors = input.errors;
-    const details = internal ? undefined : this.publicDetails(input);
-    if (details !== undefined) problem.details = details;
+    const details = internal ? null : this.publicDetails(input);
+    if (details !== null) problem.details = details;
     return problem;
   }
 
   /** Only the text data the entry declares public; the rest never goes out. */
   private publicDetails(
     input: ProblemDetailsInput,
-  ): ProblemDetailsDetails | undefined {
+  ): ProblemDetailsDetails | null {
     const allowed = input.entry.publicDetails ?? [];
     const source = input.details ?? {};
     const picked = allowed.flatMap((key) => {
       const value = source[key];
       return typeof value === 'string' ? [[key, value] as const] : [];
     });
-    return picked.length === 0 ? undefined : Object.fromEntries(picked);
+    return picked.length === 0 ? null : Object.fromEntries(picked);
   }
 }

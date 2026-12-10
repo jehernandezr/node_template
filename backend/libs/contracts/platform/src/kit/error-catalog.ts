@@ -163,10 +163,10 @@ export class ErrorCatalog {
   /**
    * Reads the entry of a code.
    * @param code Error code.
-   * @returns The entry, or `undefined` when unregistered.
+   * @returns The entry, or `null` when unregistered.
    */
-  get(code: string): ErrorCatalogEntry | undefined {
-    return this.entries.get(code);
+  get(code: string): ErrorCatalogEntry | null {
+    return this.entries.get(code) ?? null;
   }
 
   /**

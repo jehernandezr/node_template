@@ -56,7 +56,7 @@ export class InMemoryMfaFactors extends MfaFactorRepository {
   /** Waits for the user's previous holder and keeps the lock until the open transaction commits or rolls back. */
   override async lockRecoveries(userId: string): Promise<void> {
     const transaction = this.transactions.current();
-    if (transaction === undefined) {
+    if (transaction === null) {
       throw new Error('lockRecoveries needs an open transaction');
     }
     const previous = this.locks.get(userId) ?? Promise.resolve();

@@ -87,7 +87,7 @@ describe('ErrorCatalog', () => {
     const catalog = new ErrorCatalog();
     catalog.register(platformErrorCatalog);
     expect(catalog.get(PlatformErrorCode.AuthForbidden)?.httpStatus).toBe(403);
-    expect(catalog.get('IDENTITY.MFA.CODE_EXPIRED')).toBeUndefined();
+    expect(catalog.get('IDENTITY.MFA.CODE_EXPIRED')).toBeNull();
     expect(catalog.all()).toHaveLength(platformErrorCatalog.length);
   });
 
@@ -165,7 +165,7 @@ describe('ErrorCatalog', () => {
     (code) => {
       const catalog = new ErrorCatalog();
       catalog.register([sample(code)]);
-      expect(catalog.get(code)).toBeDefined();
+      expect(catalog.get(code)).not.toBeNull();
     },
   );
 });

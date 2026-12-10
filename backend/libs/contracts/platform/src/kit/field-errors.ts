@@ -10,15 +10,17 @@ const LENGTH_ORIGINS = new Set(['string', 'array', 'set', 'file']);
 function valueAt(input: unknown, path: readonly PropertyKey[]): unknown {
   let current: unknown = input;
   for (const segment of path) {
-    if (current === null || typeof current !== 'object') return undefined;
-    current = (current as Record<PropertyKey, unknown>)[segment];
+    current =
+      current !== null && typeof current === 'object'
+        ? (current as Record<PropertyKey, unknown>)[segment]
+        : undefined;
   }
   return current;
 }
 
-function fieldOf(path: readonly PropertyKey[]): string | undefined {
+function fieldOf(path: readonly PropertyKey[]): string | null {
   return path.length === 0
-    ? undefined
+    ? null
     : path.map(String).join(ValidationRules.fieldPathSeparator);
 }
 
@@ -59,7 +61,9 @@ export function fieldErrorsFromZod(
     if (issue.code === 'unrecognized_keys') {
       for (const key of issue.keys) {
         errors.push({
-          field: fieldOf([...issue.path, key]),
+          field: [...issue.path, key]
+            .map(String)
+            .join(ValidationRules.fieldPathSeparator),
           code: PlatformErrorCode.ValidationUnknownField,
         });
       }
@@ -67,7 +71,7 @@ export function fieldErrorsFromZod(
     }
     const field = fieldOf(issue.path);
     const code = codeOf(issue, input);
-    errors.push(field === undefined ? { code } : { field, code });
+    errors.push(field === null ? { code } : { field, code });
   }
   return errors;
 }

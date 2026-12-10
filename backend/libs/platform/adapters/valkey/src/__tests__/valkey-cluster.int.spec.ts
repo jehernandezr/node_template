@@ -268,15 +268,15 @@ runtime.describeIfAvailable('Valkey adapters on a three-node cluster', () => {
       const results = await Promise.all(
         Array.from({ length: 12 }, () => lock().tryAcquire('race', 10_000)),
       );
-      const [lease] = results.filter((result) => result !== undefined);
-      expect(results.filter((result) => result !== undefined)).toHaveLength(1);
+      const [lease] = results.filter((result) => result !== null);
+      expect(results.filter((result) => result !== null)).toHaveLength(1);
 
       const owner = lock();
       await expect(
         owner.renew(lease ?? { name: 'race', token: '' }, 10_000),
       ).resolves.toBe(true);
       await owner.release(lease ?? { name: 'race', token: '' });
-      await expect(lock().tryAcquire('race', 10_000)).resolves.toBeDefined();
+      await expect(lock().tryAcquire('race', 10_000)).resolves.not.toBeNull();
     });
   });
 

@@ -34,7 +34,7 @@ export class InMemorySessionRepository extends SessionRepository {
     sessionId: string,
   ): Promise<Session | undefined> {
     const unitOfWork = this.transactions.current();
-    if (unitOfWork === undefined) {
+    if (unitOfWork === null) {
       throw new Error('findForUpdate runs inside a transaction');
     }
     const key = `${userId}:${sessionId}`;

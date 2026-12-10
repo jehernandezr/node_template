@@ -10,7 +10,7 @@ describe('RetryAfterHint', () => {
     expect(hint.hintMs({ retryAfterMs: 1200.2 })).toBe(1201);
   });
 
-  it.each<[string, unknown, number | undefined]>([
+  it.each<[string, unknown, number | null]>([
     [
       'seconds in a plain headers object',
       { headers: { 'retry-after': '3' } },
@@ -30,16 +30,16 @@ describe('RetryAfterHint', () => {
     [
       'a header getter returning no string',
       { headers: { get: () => 5 } },
-      undefined,
+      null,
     ],
     [
       'a header that is not a string or number',
       { headers: { 'retry-after': {} } },
-      undefined,
+      null,
     ],
-    ['no hint', new Error('plain'), undefined],
-    ['a primitive', 'text', undefined],
-    ['a null value', null, undefined],
+    ['no hint', new Error('plain'), null],
+    ['a primitive', 'text', null],
+    ['a null value', null, null],
   ])('reads %s', (_label, error, expected) => {
     expect(hint.hintMs(error)).toBe(expected);
   });
@@ -66,11 +66,11 @@ describe('RetryAfterHint', () => {
         }),
       }),
     });
-    expect(hint.hintMs(deep)).toBeUndefined();
+    expect(hint.hintMs(deep)).toBeNull();
   });
 
   it('ignores negative and non-finite numeric hints', () => {
-    expect(hint.hintMs({ retryAfterMs: -1 })).toBeUndefined();
-    expect(hint.hintMs({ retryAfterMs: Number.NaN })).toBeUndefined();
+    expect(hint.hintMs({ retryAfterMs: -1 })).toBeNull();
+    expect(hint.hintMs({ retryAfterMs: Number.NaN })).toBeNull();
   });
 });

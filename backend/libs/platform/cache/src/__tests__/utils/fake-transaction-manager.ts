@@ -12,7 +12,7 @@ export class FakeTransactionManager extends TransactionManager<FakeUnitOfWork> {
     fn: (uow: FakeUnitOfWork) => Promise<T>,
   ): Promise<T> {
     const joined = this.current();
-    if (joined !== undefined) {
+    if (joined !== null) {
       return fn(joined);
     }
     const unit = new FakeUnitOfWork();
@@ -30,17 +30,17 @@ export class FakeTransactionManager extends TransactionManager<FakeUnitOfWork> {
     return result;
   }
 
-  override current(): FakeUnitOfWork | undefined {
-    return this.open[this.open.length - 1];
+  override current(): FakeUnitOfWork | null {
+    return this.open[this.open.length - 1] ?? null;
   }
 
   override isInTransaction(): boolean {
-    return this.current() !== undefined;
+    return this.current() !== null;
   }
 
   override afterCommit(hook: TransactionHook): void {
     const unit = this.current();
-    if (unit !== undefined) {
+    if (unit !== null) {
       unit.afterCommit(hook);
       return;
     }

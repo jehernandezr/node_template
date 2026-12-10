@@ -29,7 +29,7 @@ describe('AwsErrorTranslator.classify', () => {
   });
 
   it('does not classify a plain error', () => {
-    expect(translator.classify(new Error('plain'))).toBeUndefined();
+    expect(translator.classify(new Error('plain'))).toBeNull();
   });
 });
 

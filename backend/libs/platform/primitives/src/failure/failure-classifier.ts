@@ -87,7 +87,7 @@ export class FailureClassifier {
         break;
       }
       const kind = this.explicitKind(node);
-      if (kind !== undefined) {
+      if (kind !== null) {
         return kind;
       }
       node = (node as ErrorLike).cause;
@@ -114,11 +114,11 @@ export class FailureClassifier {
     return this.classify(error) === FailureKind.Transient;
   }
 
-  /** Classification that a node declares by itself, or `undefined` if it says nothing. */
-  private explicitKind(node: object): FailureKind | undefined {
+  /** Classification that a node declares by itself, or `null` if it says nothing. */
+  private explicitKind(node: object): FailureKind | null {
     for (const rule of this.rules) {
       const ruled = rule.classify(node);
-      if (ruled !== undefined) {
+      if (ruled !== null) {
         return ruled;
       }
     }
@@ -142,19 +142,19 @@ export class FailureClassifier {
       return FailureKind.Transient;
     }
     const status = FailureClassifier.httpStatus(like);
-    if (status !== undefined && status >= 400 && status < 600) {
+    if (status !== null && status >= 400 && status < 600) {
       return FailureClassifier.TRANSIENT_STATUS.has(status)
         ? FailureKind.Transient
         : FailureKind.Permanent;
     }
-    return undefined;
+    return null;
   }
 
-  private static httpStatus(node: ErrorLike): number | undefined {
+  private static httpStatus(node: ErrorLike): number | null {
     const status =
       typeof node.status === 'number' ? node.status : node.statusCode;
     return typeof status === 'number' && Number.isInteger(status)
       ? status
-      : undefined;
+      : null;
   }
 }

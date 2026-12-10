@@ -390,39 +390,39 @@ runtime.describeIfAvailable('Valkey adapters against a real server', () => {
     it('keeps two instances from taking the same job', async () => {
       const [first, second] = [lock(), lock()];
       const winner = await first.tryAcquire('outbox-relay', 10_000);
-      expect(winner).toBeDefined();
+      expect(winner).not.toBeNull();
       await expect(
         second.tryAcquire('outbox-relay', 10_000),
-      ).resolves.toBeUndefined();
+      ).resolves.toBeNull();
       await expect(
         second.tryAcquire('retention', 10_000),
-      ).resolves.toBeDefined();
+      ).resolves.not.toBeNull();
     });
 
     it('lets exactly one of many concurrent instances take the job', async () => {
       const results = await Promise.all(
         Array.from({ length: 12 }, () => lock().tryAcquire('race', 10_000)),
       );
-      expect(results.filter((lease) => lease !== undefined)).toHaveLength(1);
+      expect(results.filter((lease) => lease !== null)).toHaveLength(1);
     });
 
     it('frees the job when its owner releases it', async () => {
       const [first, second] = [lock(), lock()];
       const lease = await first.tryAcquire('job', 10_000);
       await first.release(lease ?? { name: 'job', token: '' });
-      await expect(second.tryAcquire('job', 10_000)).resolves.toBeDefined();
+      await expect(second.tryAcquire('job', 10_000)).resolves.not.toBeNull();
     });
 
     it('never frees a lock another instance took after the lease expired', async () => {
       const [first, second] = [lock(), lock()];
       const stale = await first.tryAcquire('job', 50);
       await PollUntil.run(
-        async () => (await second.tryAcquire('job', 10_000)) !== undefined,
+        async () => (await second.tryAcquire('job', 10_000)) !== null,
       );
 
       await first.release(stale ?? { name: 'job', token: '' });
 
-      await expect(lock().tryAcquire('job', 10_000)).resolves.toBeUndefined();
+      await expect(lock().tryAcquire('job', 10_000)).resolves.toBeNull();
     });
 
     it('keeps the job for its owner while it renews the lease past the first ttl', async () => {
@@ -436,14 +436,14 @@ runtime.describeIfAvailable('Valkey adapters against a real server', () => {
       }
       await expect(
         lock().tryAcquire('renewed', 10_000),
-      ).resolves.toBeUndefined();
+      ).resolves.toBeNull();
     });
 
     it('never renews a lease that expired and another instance took', async () => {
       const [first, second] = [lock(), lock()];
       const stale = await first.tryAcquire('taken', 50);
       await PollUntil.run(
-        async () => (await second.tryAcquire('taken', 10_000)) !== undefined,
+        async () => (await second.tryAcquire('taken', 10_000)) !== null,
       );
       await expect(
         first.renew(stale ?? { name: 'taken', token: '' }, 10_000),
@@ -454,7 +454,7 @@ runtime.describeIfAvailable('Valkey adapters against a real server', () => {
       const first = lock();
       await first.tryAcquire('job', 100);
       await PollUntil.run(
-        async () => (await lock().tryAcquire('job', 10_000)) !== undefined,
+        async () => (await lock().tryAcquire('job', 10_000)) !== null,
       );
     });
   });

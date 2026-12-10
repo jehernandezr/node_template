@@ -14,7 +14,7 @@ function retryAfter(
   value: string | number | Date | null | undefined,
   maxMs: number = RetryAfterParser.DEFAULT_MAX_MS,
   nowMs: number = Date.now(),
-): number | undefined {
+): number | null {
   return new RetryAfterParser(new FixedClock(new Date(nowMs)), maxMs).parse(
     value,
   );
@@ -321,10 +321,10 @@ describe('RetryAfterParser.parse', () => {
     ['NaN', Number.NaN],
     ['Infinity', Number.POSITIVE_INFINITY],
     ['an invalid Date', new Date(Number.NaN)],
-  ])('returns undefined for %s', (_label, value) => {
+  ])('returns null for %s', (_label, value) => {
     expect(
       retryAfter(value as string | number | Date | undefined, 60_000, now),
-    ).toBeUndefined();
+    ).toBeNull();
   });
 
   it.each([-1, Number.NaN, Number.POSITIVE_INFINITY])(

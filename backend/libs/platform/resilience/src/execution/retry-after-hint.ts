@@ -12,7 +12,7 @@ export class RetryAfterHint {
 
   /**
    * Reads the wait an error asks for, such as a `Retry-After`.
-   * @returns the wait in milliseconds, bounded to `[0, maxMs]`, or `undefined`
+   * @returns the wait in milliseconds, bounded to `[0, maxMs]`, or `null`
    *   if the error does not carry a valid hint.
    * @param error Error of the call.
    * @param maxMs Largest wait accepted.
@@ -20,7 +20,7 @@ export class RetryAfterHint {
   hintMs(
     error: unknown,
     maxMs: number = RetryAfterParser.DEFAULT_MAX_MS,
-  ): number | undefined {
+  ): number | null {
     let node: unknown = error;
     for (
       let depth = 0;
@@ -28,18 +28,18 @@ export class RetryAfterHint {
       depth += 1
     ) {
       if (typeof node !== 'object' || node === null) {
-        return undefined;
+        return null;
       }
       const hint = this.readHint(node, maxMs);
-      if (hint !== undefined) {
+      if (hint !== null) {
         return hint;
       }
       node = (node as { cause?: unknown }).cause;
     }
-    return undefined;
+    return null;
   }
 
-  private readHint(node: object, maxMs: number): number | undefined {
+  private readHint(node: object, maxMs: number): number | null {
     const candidate = node as {
       retryAfterMs?: unknown;
       headers?: unknown;
@@ -56,7 +56,7 @@ export class RetryAfterHint {
       RetryAfterHint.readHeader(candidate.headers) ??
       RetryAfterHint.readHeader(candidate.response?.headers);
     return raw === undefined
-      ? undefined
+      ? null
       : new RetryAfterParser(this.clock, maxMs).parse(raw);
   }
 
