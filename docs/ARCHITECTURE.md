@@ -924,6 +924,37 @@ MFA protects two moments: the registration of each new device, mandatory for eve
 - Impersonation ("view as") with a reason, limited duration, full auditing and a notice to the user.
 - Initial views: tenants and users, sessions and devices, audit history, sagas and DLQs, billing and usage, feature flags, deprecations.
 
+## Company console (PaaS)
+
+The platform runs as a service for many companies. Each company is a tenant, and the company console is the backoffice view an operator opens to see and act on one company. Planned, not built: the pieces it reads already exist; the console, its BFF and the `describe` and `summary` calls below do not.
+
+**What a company page shows**
+
+| Panel           | What the operator sees                                                                                   | Where it comes from (exists today)                                                              |
+| --------------- | -------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Company         | Name, slug, lifecycle (`Provisioning`, `Active`, `Suspended`, `Deleting`), creation date, owners         | Identity's tenants and memberships                                                              |
+| Region          | Region code and the `apiBaseUrl` its users call                                                          | Identity's tenant directory and `REGIONS`                                                       |
+| Placement       | Per service: shard group, logical shard and physical instance; shared or dedicated                       | Each service's catalog: tenant directory and `shard_instances`                                  |
+| Services        | The services that hold the company, and whether each one routes it (a move in progress shows both sides) | The same directories, and `tenant_moves` in identity's catalog                                  |
+| Plan and usage  | Subscription, plan and period; usage per metric against each quota; open invoices                        | Billing's subscriptions, usage aggregates and invoices                                          |
+| Sagas in flight | Onboarding, moves and other sagas of the company that have not finished, with their current step         | `saga_directory` of each catalog, then `saga.instances` and `saga.step_log` on the tenant shard |
+
+**Actions**, each one an existing internal call or saga, with the operator as actor and a reason in the audit log:
+
+- Suspend, reactivate or deactivate the company (`identity.tenants.suspend.v1` and the related calls).
+- Move it to another shard group or region: the same `MoveTenant` saga that `nx run identity:tenant-move` launches today.
+- Resume or compensate a saga in `RequiresIntervention`.
+- View as a user of the company, with the rules of the backoffice.
+
+**How it is built**
+
+- The `backoffice` microfrontend gets a company list and a company page; `backoffice-api`, the planned BFF with audience `backoffice`, reads each panel from the internal API of the service that owns it. No service reads another's database.
+- Each service answers `<service>.tenant-directory.describe.v1` with the region, group, logical shard and instance it routes the tenant to, read from its own catalog. Billing answers `billing.usage.summary.v1` with the current period. Sagas are listed by tenant from `saga_directory`, which already stores the tenant of each tracked saga.
+- Reads across companies (the company list, sorting by usage or shard) use `AcrossShards` and the catalogs, never a full scan of the shards from the browser.
+- Access is for platform roles only (`SuperAdmin`, `Support`, `Finance`, `ReadOnly`), with MFA. `Finance` sees plan and usage, `Support` sees placement and sagas, and only `SuperAdmin` launches a move.
+
+**Tenancy in plain words**, as the console names it: a company lives in one region, which it chooses; inside the region its data sits in a shard group, one shared shard for a small company and several or dedicated shards for a large one; a shard is a database that lives on an instance with other shards. Moving a company changes its group or region without downtime; growing the platform adds shards or instances without touching companies one by one.
+
 ## Agreements: terms, consents and signed documents
 
 **Planned, not built.** The `backend/apps/agreements` service is generic: it handles any document that a user or a tenant must accept or sign, with versions, audiences, evidence and effects on permissions.
