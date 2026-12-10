@@ -31,18 +31,14 @@ describe.each(DeployedServiceEnvironment.ENVIRONMENTS)(
       expect(parsed.data?.NOTIFICATIONS_EMAIL_SENDER).toBe(EmailSenderKind.Ses);
     });
 
-    it.each([EmailSenderKind.Memory, EmailSenderKind.Smtp])(
-      'rejects the %s email sender',
-      (sender) => {
-        expect(
-          notificationsConfigSchema.safeParse({
-            ...deployed(environment),
-            NOTIFICATIONS_EMAIL_SENDER: sender,
-            SMTP_URL: 'smtp://localhost:1025',
-          }).success,
-        ).toBe(false);
-      },
-    );
+    it('rejects the in-memory email sender', () => {
+      expect(
+        notificationsConfigSchema.safeParse({
+          ...deployed(environment),
+          NOTIFICATIONS_EMAIL_SENDER: EmailSenderKind.Memory,
+        }).success,
+      ).toBe(false);
+    });
   },
 );
 

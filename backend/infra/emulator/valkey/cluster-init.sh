@@ -16,8 +16,8 @@ if $cli -h valkey-cluster-1 cluster info | grep -q '^cluster_state:ok'; then
   exit 0
 fi
 
-addresses=""
+set --
 for node in $nodes; do
-  addresses="$addresses $(getent hosts "$node" | cut -d' ' -f1):6379"
+  set -- "$@" "$(getent hosts "$node" | cut -d' ' -f1):6379"
 done
-$cli --cluster create $addresses --cluster-replicas 0 --cluster-yes
+$cli --cluster create "$@" --cluster-replicas 0 --cluster-yes

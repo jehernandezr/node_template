@@ -17,26 +17,6 @@
         "cwd": "{projectRoot}"
       },
       "cache": false
-    },
-    "local": {
-      "executor": "nx:run-commands",
-      "dependsOn": [
-        {
-          "projects": [
-            "identity",
-            "tasks",
-            "notifications",
-            "reports",
-            "billing"
-          ],
-          "target": "build"
-        }
-      ],
-      "options": {
-        "command": "node backend/infra/rehearsal/local-smoke-cli.ts",
-        "cwd": "{workspaceRoot}"
-      },
-      "cache": false
     }
   }
 }

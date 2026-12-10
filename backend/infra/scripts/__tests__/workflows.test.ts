@@ -180,11 +180,11 @@ describe('workflows', () => {
     }
   });
 
-  it('ci.yml runs shellcheck over the pipeline scripts', () => {
+  it('ci.yml runs shellcheck over the pipeline and emulator scripts', () => {
     const ci = new Workflow('ci.yml');
     const step = ci.steps().find((item) => /^shellcheck /.test(item.run ?? ''));
     assert.ok(step, 'no step runs shellcheck');
-    for (const glob of ['../scripts/*.sh', '../local/localstack/*.sh']) {
+    for (const glob of ['../scripts/*.sh', '../emulator/*/*.sh']) {
       assert.ok(
         step.run.split(/\s+/).includes(glob),
         `shellcheck misses ${glob}`,

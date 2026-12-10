@@ -225,7 +225,6 @@ Sources: `service-base` is the shared environment of the service or the environm
 | `SERVICE_REGION` | optional | service-base | all | dev, staging, prod |
 | `SERVICE_VERSION` | optional | schema default | - | - |
 | `SESSION_IDLE_TTL` | optional | schema default | - | - |
-| `SMTP_URL` | optional | schema default | - | - |
 | `TENANT_MOVE_MAX_WAIT_MS` | optional | schema default | - | - |
 | `TENANT_MOVE_STRATEGY` | - | service-base | all | dev, staging, prod |
 | `TENANT_WRITE_GATE` | optional | schema default | - | - |

@@ -158,8 +158,8 @@ new ContainerRuntime(process.env).describeIfAvailable(
           `SELECT 1 FROM notifications WHERE user_id = '${BEA.userId}'`,
         ),
       ).resolves.toHaveLength(1);
-      await app.mailpit.waitForMailTo(BEA.email, 10_000);
-      await expect(app.mailpit.received()).resolves.toContainEqual(
+      await app.waitForMailTo(BEA.email, 10_000);
+      expect(app.received()).toContainEqual(
         expect.objectContaining({
           from: NotificationsTestApp.FROM,
           to: BEA.email,
@@ -225,7 +225,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
 
       const first = await app.internal().invoke(SendEmailCall, input);
       const again = await app.internal().invoke(SendEmailCall, input);
-      await app.mailpit.waitForMailTo('codigo@example.com', 10_000);
+      await app.waitForMailTo('codigo@example.com', 10_000);
 
       expect([first, again]).toEqual([
         {
@@ -238,9 +238,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
         },
       ]);
       expect(
-        (await app.mailpit.received()).filter(
-          (mail) => mail.to === 'codigo@example.com',
-        ),
+        app.received().filter((mail) => mail.to === 'codigo@example.com'),
       ).toEqual([
         expect.objectContaining({ text: expect.stringContaining('482913') }),
       ]);
@@ -259,7 +257,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
         app.internal().invoke(SendEmailCall, input),
         app.internal().invoke(SendEmailCall, input),
       ]);
-      await app.mailpit.waitForMailTo('double@example.com', 10_000);
+      await app.waitForMailTo('double@example.com', 10_000);
       const retried = await app.internal().invoke(SendEmailCall, input);
 
       expect(retried).toEqual({
@@ -267,9 +265,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
         value: { messageId: input.messageId },
       });
       expect(
-        (await app.mailpit.received()).filter(
-          (mail) => mail.to === 'double@example.com',
-        ),
+        app.received().filter((mail) => mail.to === 'double@example.com'),
       ).toHaveLength(1);
     });
 
@@ -288,7 +284,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
         app.internal().invoke(NotifyUserCall, input),
         app.internal().invoke(NotifyUserCall, input),
       ]);
-      await app.mailpit.waitForMailTo(BEA.email, 10_000);
+      await app.waitForMailTo(BEA.email, 10_000);
 
       expect(outcomes).toEqual([
         expect.objectContaining({ kind: CallOutcomeKind.Success }),
@@ -305,9 +301,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
         { channel: NotificationChannel.Push, rows: 1 },
       ]);
       expect(
-        (await app.mailpit.received()).filter((mail) =>
-          mail.text.includes('F-0600'),
-        ),
+        app.received().filter((mail) => mail.text.includes('F-0600')),
       ).toHaveLength(1);
     });
 
@@ -334,15 +328,15 @@ new ContainerRuntime(process.env).describeIfAvailable(
           `SELECT status FROM notification_deliveries WHERE user_id = '${userId}' AND channel = 'email'`,
         );
       const mailedTo = async (address: string) =>
-        (await app.mailpit.received()).filter((mail) => mail.to === address);
+        app.received().filter((mail) => mail.to === address);
       const client = await app.clientOf(carl);
       await app.clientOf(dana);
-      await app.mailpit.rejectRecipients();
+      app.refuseEmails();
       try {
         await notify(carl, 'F-0300');
         await notify(dana, 'F-0301');
       } finally {
-        await app.mailpit.acceptRecipients();
+        app.acceptEmails();
       }
       await expect(emailStatus(0, carl.userId)).resolves.toEqual([
         { status: 'failed' },
@@ -369,8 +363,8 @@ new ContainerRuntime(process.env).describeIfAvailable(
       await expect(emailStatus(1, dana.userId)).resolves.toEqual([
         { status: 'sent' },
       ]);
-      await app.mailpit.waitForMailTo(carl.email, 10_000);
-      await app.mailpit.waitForMailTo(dana.email, 10_000);
+      await app.waitForMailTo(carl.email, 10_000);
+      await app.waitForMailTo(dana.email, 10_000);
       await expect(mailedTo(carl.email)).resolves.toHaveLength(1);
       await expect(mailedTo(dana.email)).resolves.toHaveLength(1);
       await expect(
@@ -561,7 +555,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
         email: 'erin@example.com',
       };
       await app.clientOf(erin);
-      await app.mailpit.rejectRecipients();
+      app.refuseEmails();
       const notificationId = '0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f90';
       try {
         await app.internal().invoke(NotifyUserCall, {
@@ -572,7 +566,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
           parameters: [{ name: TemplateParameter.Reference, value: 'F-0900' }],
         });
       } finally {
-        await app.mailpit.acceptRecipients();
+        app.acceptEmails();
       }
 
       const withdrawn = await app.internal().invoke(WithdrawNotificationCall, {

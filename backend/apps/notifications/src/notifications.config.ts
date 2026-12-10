@@ -11,7 +11,7 @@ import { NotificationsDefaults } from './shared/constants/notifications-defaults
 import { EmailSenderKind } from './shared/enums/email-sender-kind.enum.ts';
 import { PushSenderKind } from './shared/enums/push-sender-kind.enum.ts';
 
-/** Outside `local`, email goes out through SES only: `smtp` neither authenticates nor encrypts. */
+/** Outside `local`, email goes out through SES only; `memory` keeps it in the process. */
 const EMAIL_SENDER = new EnvironmentAllowance<EmailSenderKind>(
   'NOTIFICATIONS_EMAIL_SENDER',
   {
@@ -38,8 +38,6 @@ export const notificationsConfigSchema = serviceConfigSchema
     NOTIFICATIONS_EMAIL_SENDER: z
       .enum(EmailSenderKind)
       .default(EmailSenderKind.Memory),
-    /** Development SMTP server (Mailpit), `smtp://host:port`; without a port, 25. */
-    SMTP_URL: z.url().optional(),
     NOTIFICATIONS_FROM_ADDRESS: z.email(),
     /** Hash of the recipients in `email_messages` and in the suppression list: the email address is never stored. */
     NOTIFICATIONS_EMAIL_PEPPER: secret({ minLength: 32 }),
@@ -65,16 +63,6 @@ export const notificationsConfigSchema = serviceConfigSchema
       config.NOTIFICATIONS_PUSH_SENDER,
       ctx,
     );
-    if (
-      config.NOTIFICATIONS_EMAIL_SENDER === EmailSenderKind.Smtp &&
-      config.SMTP_URL === undefined
-    ) {
-      ctx.addIssue({
-        code: 'custom',
-        path: ['SMTP_URL'],
-        message: 'NOTIFICATIONS_EMAIL_SENDER=smtp requires SMTP_URL',
-      });
-    }
   });
 
 export type NotificationsConfig = z.output<typeof notificationsConfigSchema>;

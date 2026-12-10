@@ -1,5 +1,5 @@
--- PostgreSQL initialization of the emulator stack, the one local environment, also mounted by the local smoke stack
--- (backend/infra/local/smoke.compose.yml). It runs only when the PostgreSQL volume is empty.
+-- PostgreSQL initialization of the emulator stack, the one local environment. It runs only when the PostgreSQL volume
+-- is empty.
 -- To run it again: pnpm nx run emulator:reset
 --
 -- Each service has its own catalog (<service>_catalog: its shard directory, shard map and catalog tables; identity's

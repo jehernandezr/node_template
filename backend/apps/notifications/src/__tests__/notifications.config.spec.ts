@@ -30,17 +30,15 @@ const deployed = (
 });
 
 describe('notificationsConfigSchema', () => {
-  it('accepts every sender locally, smtp with its URL', () => {
-    expect(
-      issues({
-        NOTIFICATIONS_EMAIL_SENDER: EmailSenderKind.Smtp,
-        SMTP_URL: 'smtp://localhost:1025',
-        NOTIFICATIONS_PUSH_SENDER: PushSenderKind.Memory,
-      }),
-    ).toEqual([]);
-    expect(
-      issues({ NOTIFICATIONS_EMAIL_SENDER: EmailSenderKind.Smtp }),
-    ).toEqual(['SMTP_URL']);
+  it('accepts every sender locally', () => {
+    for (const sender of Object.values(EmailSenderKind)) {
+      expect(
+        issues({
+          NOTIFICATIONS_EMAIL_SENDER: sender,
+          NOTIFICATIONS_PUSH_SENDER: PushSenderKind.Memory,
+        }),
+      ).toEqual([]);
+    }
   });
 
   it.each([
@@ -48,16 +46,13 @@ describe('notificationsConfigSchema', () => {
     DeployEnvironment.Staging,
     DeployEnvironment.Prod,
   ])('sends email only through SES in %s', (deployEnvironment) => {
-    for (const sender of [EmailSenderKind.Memory, EmailSenderKind.Smtp]) {
-      expect(
-        issues(
-          deployed(deployEnvironment, {
-            NOTIFICATIONS_EMAIL_SENDER: sender,
-            SMTP_URL: 'smtp://localhost:1025',
-          }),
-        ),
-      ).toEqual(['NOTIFICATIONS_EMAIL_SENDER']);
-    }
+    expect(
+      issues(
+        deployed(deployEnvironment, {
+          NOTIFICATIONS_EMAIL_SENDER: EmailSenderKind.Memory,
+        }),
+      ),
+    ).toEqual(['NOTIFICATIONS_EMAIL_SENDER']);
     expect(issues(deployed(deployEnvironment, {}))).toEqual([]);
   });
 
