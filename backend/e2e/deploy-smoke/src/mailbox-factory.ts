@@ -28,7 +28,12 @@ export class MailboxFactory {
       return new MailpitMailbox(mailbox.url, emailDomain);
     }
     const queue = new SesInboxQueue(
-      this.clients.sqs({ AWS_REGION: mailbox.region }),
+      this.clients.sqs({
+        AWS_REGION: mailbox.region,
+        ...(mailbox.endpoint === undefined
+          ? {}
+          : { AWS_ENDPOINT_URL: mailbox.endpoint }),
+      }),
       mailbox.queueUrl,
       new SystemClock(),
       new AwsErrorTranslator(),
