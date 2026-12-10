@@ -94,10 +94,8 @@
     "apps/identity/src/modules/sessions/application/sessions.facade.ts",
     "apps/identity/src/modules/sessions/domain/session-token.ts",
     "apps/identity/src/modules/sessions/ports/session.repository.ts",
-    "apps/identity/src/modules/tenant-moves/adapters/platform-tenant-move-origins.ts",
     "apps/identity/src/modules/tenant-moves/adapters/typeorm-tenant-move-log.ts",
     "apps/identity/src/modules/tenant-moves/ports/tenant-move-log.ts",
-    "apps/identity/src/modules/tenant-moves/ports/tenant-move-origins.ts",
     "apps/identity/src/modules/tenants/adapters/typeorm-tenant-directory.ts",
     "apps/identity/src/modules/tenants/adapters/typeorm-tenant.repository.ts",
     "apps/identity/src/modules/tenants/application/list-my-tenants.use-case.ts",
@@ -156,7 +154,6 @@
     "libs/platform/adapters/aws/src/sqs-poller.ts",
     "libs/platform/adapters/postgres/src/database/shard-binding.ts",
     "libs/platform/adapters/postgres/src/entities/bigint-number.transformer.ts",
-    "libs/platform/adapters/postgres/src/saga/typeorm-saga-directory.ts",
     "libs/platform/adapters/postgres/src/saga/typeorm-saga-store.ts",
     "libs/platform/adapters/postgres/src/stores/claim-table.ts",
     "libs/platform/adapters/postgres/src/stores/typeorm-directory-store.ts",
@@ -164,7 +161,6 @@
     "libs/platform/adapters/valkey/src/auth/valkey-auth-revocation-feed.ts",
     "libs/platform/adapters/valkey/src/auth/valkey-auth-state-reader.ts",
     "libs/platform/adapters/valkey/src/realtime/valkey-realtime-stream.ts",
-    "libs/platform/adapters/valkey/src/valkey-cache.ts",
     "libs/platform/adapters/valkey/src/valkey-cluster-tokens.ts",
     "libs/platform/adapters/valkey/src/valkey-command-executor.ts",
     "libs/platform/adapters/valkey/src/valkey-connection-resolver.ts",
@@ -254,7 +250,6 @@
     "libs/platform/sharding/src/router/shard-router-parts.ts",
     "libs/platform/sharding/src/shard-directory-change-codec.ts",
     "libs/platform/sharding/src/transaction-shard-guard.ts",
-    "libs/platform/sharding/src/write-gate/placement-transition.ts",
     "tools/migration-safety/src/migration-source-scanner.ts"
   ]
 }
