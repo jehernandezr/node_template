@@ -26,6 +26,11 @@ The owner's decisions for this repository, newest first, and the pending work in
    - `service-base` stops naming identity (the seed services are now the `seeded_services` list, kept equal to the apps with a seed entrypoint by a guard);
    - `platform` loses `compute_enabled`, the switch of the old local environment: every environment has compute.
 4. PaaS. Done: the design is the "Company console (PaaS)" section of ARCHITECTURE. Still to do: build it (the `describe` and `summary` calls, `backoffice-api`, the company pages of the `backoffice` microfrontend).
+5. Queries without hand-written SQL. Today about 116 `manager.query`, `runner.query` and `dataSource.query` calls outside the tests and migrations write SQL by hand. Still to do:
+   - our own query layer over TypeORM in `@platform/persistence`, a class we own and extend, so code never calls TypeORM's raw `query` directly;
+   - its builder adds what TypeORM lacks, such as `exists` and `notExists` subqueries and the other compound conditions the repositories need, so no query is written by hand;
+   - every repository and adapter moves to the builder or the TypeORM repository API;
+   - only migrations run SQL by hand (`queryRunner.query`); a lint guard rejects `query(` anywhere else, with a baseline that only shrinks.
 
 Open topic to talk about with the owner: the generated tables that CI checks (`docs/runbooks/configuration.md`, `docs/identity/access-matrix.md`, `docs/quality/rule-checks.md`) stay until then.
 

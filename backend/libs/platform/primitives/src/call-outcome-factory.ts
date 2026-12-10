@@ -31,11 +31,12 @@ export class CallOutcomeFactory {
       case FailureKind.Cancelled:
         return CallOutcome.uncertain(reason, error);
       case FailureKind.ProtocolViolation:
-      case FailureKind.Permanent:
-        return CallOutcome.protocolViolation(
-          reason,
-          CallOutcomeFactory.textCodeOf(error),
-        );
+      case FailureKind.Permanent: {
+        const code = CallOutcomeFactory.textCodeOf(error);
+        return code === null
+          ? CallOutcome.protocolViolation(reason)
+          : CallOutcome.protocolViolation(reason, code);
+      }
     }
   }
 
@@ -55,16 +56,16 @@ export class CallOutcomeFactory {
   /** Readable reason without copying the error message, which may carry input data. */
   private static reasonOf(error: unknown): string {
     const code = CallOutcomeFactory.textCodeOf(error);
-    if (code !== undefined && code !== '') {
+    if (code !== null && code !== '') {
       return code;
     }
     const name = CallOutcomeFactory.propertyOf(error, 'name');
     return typeof name === 'string' && name !== '' ? name : typeof error;
   }
 
-  private static textCodeOf(error: unknown): string | undefined {
+  private static textCodeOf(error: unknown): string | null {
     const code = CallOutcomeFactory.propertyOf(error, 'code');
-    return typeof code === 'string' ? code : undefined;
+    return typeof code === 'string' ? code : null;
   }
 
   private static propertyOf(error: unknown, key: 'code' | 'name'): unknown {

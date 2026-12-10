@@ -21,13 +21,13 @@ export class RetryAfterParser {
   /**
    * Returns the suggested wait in milliseconds, bounded to `[0, maxMs]`. Accepts the
    * header (integer seconds or HTTP date), seconds as a number or a date.
-   * @returns `undefined` if the value is missing or cannot be parsed.
+   * @returns The wait, or `null` if the value is missing or cannot be parsed.
    * @param value Header value, seconds or date.
    */
-  parse(value: string | number | Date | null | undefined): number | undefined {
+  parse(value: string | number | Date | null | undefined): number | null {
     const delay = this.rawDelayMs(value);
-    if (delay === undefined || Number.isNaN(delay)) {
-      return undefined;
+    if (delay === null || Number.isNaN(delay)) {
+      return null;
     }
     return Math.min(this.maxMs, Math.max(0, Math.ceil(delay)));
   }
@@ -37,10 +37,10 @@ export class RetryAfterParser {
    */
   private rawDelayMs(
     value: string | number | Date | null | undefined,
-  ): number | undefined {
+  ): number | null {
     const nowMs = this.clock.now().getTime();
     if (typeof value === 'number') {
-      return Number.isFinite(value) && value >= 0 ? value * 1000 : undefined;
+      return Number.isFinite(value) && value >= 0 ? value * 1000 : null;
     }
     if (value instanceof Date) {
       return value.getTime() - nowMs;
@@ -49,16 +49,16 @@ export class RetryAfterParser {
       typeof value !== 'string' ||
       value.length > RetryAfterParser.MAX_LENGTH
     ) {
-      return undefined;
+      return null;
     }
     const trimmed = value.trim();
     if (RetryAfterParser.DELAY_SECONDS.test(trimmed)) {
       return Number(trimmed) * 1000;
     }
     if (!/^[A-Za-z]{3}/.test(trimmed)) {
-      return undefined;
+      return null;
     }
     const at = Date.parse(trimmed);
-    return Number.isNaN(at) ? undefined : at - nowMs;
+    return Number.isNaN(at) ? null : at - nowMs;
   }
 }

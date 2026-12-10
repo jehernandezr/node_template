@@ -46,7 +46,7 @@ return 0
   override async tryAcquire(
     name: string,
     ttlMs: number,
-  ): Promise<JobLease | undefined> {
+  ): Promise<JobLease | null> {
     Guard.default.nonEmpty('name', name);
     Guard.default.positiveInteger('ttlMs', ttlMs);
     const token = Buffer.from(
@@ -59,7 +59,7 @@ return 0
       'PX',
       ttlMs,
     ]);
-    return reply === 'OK' ? { name, token } : undefined;
+    return reply === 'OK' ? { name, token } : null;
   }
 
   /**

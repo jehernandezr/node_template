@@ -3,15 +3,12 @@ import type { JobLease } from './job-lease.ts';
 /** Mutual exclusion between processes for `exclusive` jobs. */
 export abstract class JobLock {
   /**
-   * Takes the lock for `ttlMs`, or returns `undefined` if another process holds it.
+   * Takes the lock for `ttlMs`, or returns `null` if another process holds it.
    * @param name Job name.
    * @param ttlMs Lease duration.
-   * @returns The lease, or `undefined`.
+   * @returns The lease, or `null`.
    */
-  abstract tryAcquire(
-    name: string,
-    ttlMs: number,
-  ): Promise<JobLease | undefined>;
+  abstract tryAcquire(name: string, ttlMs: number): Promise<JobLease | null>;
 
   /**
    * Extends a lease that is still held by `ttlMs` from now, so a run that lasts longer than the first

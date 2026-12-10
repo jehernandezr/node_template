@@ -476,7 +476,7 @@ describe('TypeOrmTransactionManager', () => {
       databases.push(uow.database);
     });
 
-    expect(inside).toBeDefined();
+    expect(inside).toBeTruthy();
     expect(databases).toEqual(['', SHARD_A]);
     expect(layer.transactions.isInTransaction()).toBe(false);
   });

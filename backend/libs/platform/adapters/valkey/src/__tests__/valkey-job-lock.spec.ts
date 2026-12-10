@@ -33,7 +33,7 @@ describe('ValkeyJobLock commands', () => {
   it('returns nothing when another process holds the lock', async () => {
     await expect(
       lockOver(new ScriptedValkeyRunner(null)).tryAcquire('job', 1_000),
-    ).resolves.toBeUndefined();
+    ).resolves.toBeNull();
   });
 
   it('releases with a script that checks the token', async () => {

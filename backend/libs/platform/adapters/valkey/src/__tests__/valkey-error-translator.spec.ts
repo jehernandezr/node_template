@@ -54,7 +54,7 @@ describe('ValkeyErrorTranslator', () => {
     expect(classifier.classify(ReplyErrors.of('ERR syntax error'))).toBe(
       FailureKind.Permanent,
     );
-    expect(translator.classify(new Error('Command timed out'))).toBeUndefined();
+    expect(translator.classify(new Error('Command timed out'))).toBeNull();
   });
 
   it('wraps a server that does not answer as unavailable and names the command, never keys or values', () => {

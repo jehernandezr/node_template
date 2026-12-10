@@ -20,8 +20,8 @@ export class CountingTransactionManager extends TransactionManager {
     return fn(new NoopUnitOfWork());
   }
 
-  override current(): UnitOfWork | undefined {
-    return undefined;
+  override current(): UnitOfWork | null {
+    return null;
   }
 
   override isInTransaction(): boolean {

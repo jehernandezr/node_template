@@ -26,11 +26,11 @@ export class InProcessJobLock extends JobLock {
   override async tryAcquire(
     name: string,
     ttlMs: number,
-  ): Promise<JobLease | undefined> {
+  ): Promise<JobLease | null> {
     const current = this.leases.get(name);
     const now = this.clock.now().getTime();
     if (current !== undefined && current.expiresAt > now) {
-      return undefined;
+      return null;
     }
     this.sequence += 1;
     const random = Buffer.from(this.random.bytes(8)).toString('hex');

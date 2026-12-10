@@ -3,7 +3,8 @@ import { readFileSync } from 'node:fs';
 /**
  * Guards for review findings that kept coming back: Jest mocks instead of class doubles, collaborators built with
  * `new` outside the composition root, `@Global()` modules outside the platform, test harnesses that start their
- * own database server, module `index.ts` files that export a Nest module, and shard scopes opened by a service. A
+ * own database server, module `index.ts` files that export a Nest module, shard scopes opened by a service, and
+ * `undefined` used as the absence of a value. A
  * rule that could not be fixed
  * everywhere at once lists its remaining files in `eslint.baseline.json`; the list may only shrink.
  */
@@ -551,6 +552,88 @@ class NoLocalDurationRule {
 }
 
 /**
+ * Rejects `undefined` as the absence of a value: a return or property type with `| undefined` and `return undefined`.
+ * A value that may not exist is `T | null`; `undefined` is only for an input a caller may omit, written `?:`.
+ * Parameters, variables and type aliases are not checked, nor are tests.
+ */
+class NoUndefinedAbsenceRule {
+  static TESTS = /(\/__tests__\/|\.spec\.ts$|\.d\.ts$)/;
+  static PROPERTIES = new Set([
+    'PropertyDefinition',
+    'TSAbstractPropertyDefinition',
+    'TSPropertySignature',
+  ]);
+
+  /**
+   * @param {GuardBaseline} baseline Files still allowed to break the rule.
+   */
+  constructor(baseline) {
+    this.baseline = baseline;
+    this.meta = {
+      type: 'problem',
+      schema: [],
+      messages: {
+        type: 'A value that may not exist is `T | null`, not `T | undefined`; `?:` is only for an input a caller may omit.',
+        return:
+          'Return `null` for a value that does not exist, not `undefined`.',
+      },
+    };
+  }
+
+  /**
+   * Reports `undefined` in a union of a return or property type, and `return undefined`.
+   * @param {import('eslint').Rule.RuleContext} context Lint context.
+   * @returns {import('eslint').Rule.RuleListener} The visitors.
+   */
+  create(context) {
+    const file = context.filename.replaceAll('\\', '/');
+    if (
+      NoUndefinedAbsenceRule.TESTS.test(file) ||
+      this.baseline.allows('no-undefined-absence', file)
+    ) {
+      return {};
+    }
+    return {
+      TSUndefinedKeyword(node) {
+        if (
+          node.parent?.type === 'TSUnionType' &&
+          NoUndefinedAbsenceRule.isResultType(node)
+        ) {
+          context.report({ node, messageId: 'type' });
+        }
+      },
+      ReturnStatement(node) {
+        const argument = node.argument;
+        if (argument?.type === 'Identifier' && argument.name === 'undefined') {
+          context.report({ node, messageId: 'return' });
+        }
+      },
+    };
+  }
+
+  /**
+   * Tells whether a type node sits in the return type of a function or in the type of a property: the nearest type
+   * annotation above it decides.
+   * @param {import('estree').Node} node Type node.
+   * @returns {boolean} `true` for a return or property type.
+   */
+  static isResultType(node) {
+    let current = node.parent;
+    while (current !== undefined && current !== null) {
+      if (current.type === 'TSTypeAnnotation') {
+        const owner = current.parent;
+        return (
+          owner?.returnType === current ||
+          NoUndefinedAbsenceRule.PROPERTIES.has(owner?.type)
+        );
+      }
+      current = current.parent;
+    }
+    return false;
+  }
+}
+
+/**
  * Rejects shard scopes outside the platform libraries: the entry sets the tenant once and the repository
  * bases route by themselves, so a use case never opens a shard. Tests are not checked.
  */
@@ -705,6 +788,7 @@ const guardsPlugin = {
     'no-local-duration': new NoLocalDurationRule(),
     'no-shard-scope': new NoShardScopeRule(baseline),
     'relative-import-ts-extension': new RelativeImportTsExtensionRule(),
+    'no-undefined-absence': new NoUndefinedAbsenceRule(baseline),
   },
 };
 

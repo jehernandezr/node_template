@@ -45,12 +45,12 @@ export class InMemoryTransactionManager extends TransactionManager {
     return result;
   }
 
-  override current(): UnitOfWork | undefined {
-    return this.storage.getStore();
+  override current(): UnitOfWork | null {
+    return this.storage.getStore() ?? null;
   }
 
   override isInTransaction(): boolean {
-    return this.current() !== undefined;
+    return this.current() !== null;
   }
 
   override afterCommit(hook: TransactionHook): void {

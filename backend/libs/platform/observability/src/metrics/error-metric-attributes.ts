@@ -20,7 +20,7 @@ export class ErrorMetricAttributes {
     const code = ErrorDescriptor.codeOf(error);
     const name = (error as { name?: unknown }).name;
     return {
-      ...(code !== undefined && {
+      ...(code !== null && {
         [MetricAttribute.ErrorCode]: code.slice(
           0,
           ErrorMetricAttributes.MAX_LABEL_LENGTH,

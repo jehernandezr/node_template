@@ -11,9 +11,9 @@ export class PostgresFailureRule extends FailureRule {
   /**
    * Classifies a driver error by its SQLSTATE.
    * @param error Error to classify.
-   * @returns The transient failure kind, or `undefined` so the other rules decide.
+   * @returns The transient failure kind, or `null` so the other rules decide.
    */
-  override classify(error: object): FailureKind | undefined {
+  override classify(error: object): FailureKind | null {
     return PostgresFailureClassifier.transientKindOf(error);
   }
 }

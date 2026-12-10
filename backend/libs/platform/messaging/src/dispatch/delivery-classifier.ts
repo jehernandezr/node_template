@@ -85,7 +85,7 @@ export class DeliveryClassifier {
         outcome: DispatchOutcome.DeadLetter,
         id,
         error: message,
-        ...(code === undefined ? {} : { code }),
+        ...(code === null ? {} : { code }),
       };
     }
     const attempt = Math.min(
@@ -97,7 +97,7 @@ export class DeliveryClassifier {
       id,
       delayMs: new Backoff(policy, this.random).delay(attempt),
       error: message,
-      ...(code === undefined ? {} : { code }),
+      ...(code === null ? {} : { code }),
     };
   }
 }

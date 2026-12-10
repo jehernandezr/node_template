@@ -21,7 +21,7 @@ export class ErrorDescriptor {
   static describe(error: unknown): ErrorDescription {
     if (error instanceof Error) {
       const code = ErrorDescriptor.codeOf(error);
-      return code === undefined
+      return code === null
         ? { name: error.name, message: error.message }
         : { name: error.name, code, message: error.message };
     }
@@ -29,15 +29,15 @@ export class ErrorDescriptor {
   }
 
   /**
-   * Returns the error `code` only if it satisfies `ErrorCode.isValid`; otherwise, `undefined`.
+   * Returns the error `code` only if it satisfies `ErrorCode.isValid`; otherwise, `null`.
    * @param error Error to read.
-   * @returns The code, or `undefined`.
+   * @returns The code, or `null`.
    */
-  static codeOf(error: unknown): string | undefined {
+  static codeOf(error: unknown): string | null {
     if (typeof error !== 'object' || error === null) {
-      return undefined;
+      return null;
     }
     const code = (error as { code?: unknown }).code;
-    return ErrorCode.isValid(code) ? code : undefined;
+    return ErrorCode.isValid(code) ? code : null;
   }
 }

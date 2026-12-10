@@ -57,7 +57,7 @@ export class HttpOutcomeReader {
       );
       return CallOutcome.transientFailure(
         `http-${response.status}`,
-        retryAfterMs === undefined ? {} : { retryAfterMs },
+        retryAfterMs === null ? {} : { retryAfterMs },
       );
     }
     if (HttpOutcomeReader.UNCERTAIN_STATUSES.has(response.status)) {

@@ -40,6 +40,7 @@ class GuardRulesHarness {
               'guards/no-local-duration': 'error',
               'guards/no-shard-scope': 'error',
               'guards/relative-import-ts-extension': 'error',
+              'guards/no-undefined-absence': 'error',
             },
           },
         ],
@@ -252,6 +253,8 @@ describe('eslint.baseline.json', () => {
       /\b(ShardScopes?|inTenantShard|inUserShard|TenantContext)\b/,
     'no-new-collaborator':
       /new [A-Z][A-Za-z0-9]*(UseCase|Repository|Facade|Service|Job|Consumer|Controller|Store|Publisher|Gateway|Handler|Client|Relay|Dispatcher|Scheduler|Fence|Gate)\(/,
+    'no-undefined-absence':
+      /\|\s*undefined\b|\bundefined\s*\||return undefined\b/,
   };
 
   it('lists only files that still break their rule, so the list can only shrink', () => {
@@ -267,6 +270,7 @@ describe('eslint.baseline.json', () => {
     assert.ok(baseline['no-global-module'].length <= 7);
     assert.ok(baseline['no-new-collaborator'].length <= 1);
     assert.ok(baseline['no-shard-scope'].length <= 100);
+    assert.ok(baseline['no-undefined-absence'].length <= 283);
   });
 });
 
@@ -527,6 +531,54 @@ describe('guards/relative-import-ts-extension', () => {
       harness.reported(
         FILE,
         "import { Task } from '../domain/task.ts';\nimport { z } from 'zod';\nimport { Clock } from '@platform/kernel';\nexport type { View } from './view.ts';\n",
+      ),
+      [],
+    );
+  });
+});
+
+describe('guards/no-undefined-absence', () => {
+  const RULE = 'guards/no-undefined-absence';
+
+  it('rejects | undefined in a return type, a promised return and a property, and return undefined', () => {
+    assert.deepEqual(
+      harness.reported(
+        CORE,
+        [
+          'export interface Found { readonly owner: string | undefined }',
+          'export class Finder {',
+          '  last: Date | undefined;',
+          '  find(id: string): string | undefined { if (id) return undefined; return id; }',
+          '  async load(): Promise<Found | undefined> { return null as never; }',
+          '}',
+        ].join('\n'),
+      ),
+      [RULE, RULE, RULE, RULE, RULE],
+    );
+  });
+
+  it('accepts null, optional inputs, parameters, variables, type aliases and callbacks of a property', () => {
+    assert.deepEqual(
+      harness.reported(
+        CORE,
+        [
+          'export type Maybe = string | undefined;',
+          'export interface Options { readonly limit?: number; readonly onEnd: (error: Error | undefined) => void }',
+          'export class Finder {',
+          '  find(id: string | undefined): string | null { const seen: string | undefined = id; return seen ?? null; }',
+          '  stop(): void { return; }',
+          '}',
+        ].join('\n'),
+      ),
+      [],
+    );
+  });
+
+  it('does not check the tests', () => {
+    assert.deepEqual(
+      harness.reported(
+        SPEC,
+        'export function f(): string | undefined { return undefined; }',
       ),
       [],
     );

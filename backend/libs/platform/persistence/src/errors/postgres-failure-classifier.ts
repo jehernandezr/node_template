@@ -40,17 +40,17 @@ export class PostgresFailureClassifier {
   }
 
   /**
-   * `Transient` if the error carries a transient SQLSTATE; `undefined` if it says nothing about that.
+   * `Transient` if the error carries a transient SQLSTATE; `null` if it says nothing about that.
    * @param error Error to check.
-   * @returns `Transient`, or `undefined`.
+   * @returns `Transient`, or `null`.
    */
-  static transientKindOf(error: unknown): FailureKind | undefined {
+  static transientKindOf(error: unknown): FailureKind | null {
     const sqlState = PostgresFailureClassifier.sqlStateOf(error);
     return sqlState !== undefined &&
       (PostgresFailureClassifier.TRANSIENT_SQLSTATES.has(sqlState) ||
         PostgresFailureClassifier.CONNECTION_SQLSTATE.test(sqlState))
       ? FailureKind.Transient
-      : undefined;
+      : null;
   }
 
   /**
