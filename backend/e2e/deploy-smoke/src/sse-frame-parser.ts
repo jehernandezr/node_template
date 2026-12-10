@@ -22,13 +22,13 @@ export class SseFrameParser {
       const block = this.buffer.slice(0, end);
       this.buffer = this.buffer.slice(end + 2);
       const event = SseFrameParser.parse(block);
-      if (event !== undefined) events.push(event);
+      if (event !== null) events.push(event);
       end = this.buffer.indexOf('\n\n');
     }
     return events;
   }
 
-  private static parse(block: string): SseEvent | undefined {
+  private static parse(block: string): SseEvent | null {
     let event = 'message';
     let id: string | undefined;
     const data: string[] = [];
@@ -37,7 +37,7 @@ export class SseFrameParser {
       if (line.startsWith('event:')) event = line.slice(6).trim();
       if (line.startsWith('data:')) data.push(line.slice(5).trimStart());
     }
-    if (data.length === 0) return undefined;
+    if (data.length === 0) return null;
     const parsed = { event, data: JSON.parse(data.join('\n')) as unknown };
     return id === undefined ? parsed : { id, ...parsed };
   }

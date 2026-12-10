@@ -5,7 +5,7 @@ import { PushSender } from '../ports/push-sender.ts';
  * push is recorded as skipped while the notification still reaches the inbox and email.
  */
 export class NonePushSender extends PushSender {
-  override async send(): Promise<undefined> {
-    return undefined;
+  override async send(): Promise<null> {
+    return null;
   }
 }

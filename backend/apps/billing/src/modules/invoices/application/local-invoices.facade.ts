@@ -67,7 +67,7 @@ export class LocalInvoicesFacade extends InvoicesFacade {
    */
   async get(tenantId: string, invoiceId: string): Promise<Invoice> {
     const invoice = await this.invoices.find(invoiceId);
-    if (invoice === undefined) {
+    if (invoice === null) {
       throw new BillingError(BillingErrorCode.InvoiceNotFound);
     }
     return InvoiceViews.detail(invoice.snapshot());

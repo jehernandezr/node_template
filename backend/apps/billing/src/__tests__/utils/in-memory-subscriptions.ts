@@ -8,12 +8,12 @@ export class InMemorySubscriptions extends SubscriptionRepository {
   /** Reads made before any lock, which a concurrent charge change could make stale. */
   unlockedReads = 0;
 
-  override async find(): Promise<Subscription | undefined> {
+  override async find(): Promise<Subscription | null> {
     if (this.locks === 0) {
       this.unlockedReads += 1;
     }
     return this.stored === undefined
-      ? undefined
+      ? null
       : Subscription.rehydrate(this.stored.snapshot());
   }
 

@@ -11,8 +11,8 @@ class MapResultStore extends ReportResultStore {
     return Promise.resolve();
   }
 
-  override load(runId: string): Promise<ReportResult | undefined> {
-    return Promise.resolve(this.results.get(runId));
+  override load(runId: string): Promise<ReportResult | null> {
+    return Promise.resolve(this.results.get(runId) ?? null);
   }
 
   override discard(runId: string): Promise<void> {

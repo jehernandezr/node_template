@@ -10,15 +10,15 @@ export abstract class PlanCatalog {
   /**
    * Reads a plan by id.
    * @param planId Plan to read.
-   * @returns The plan, or `undefined` when it does not exist.
+   * @returns The plan, or `null` when it does not exist.
    */
-  abstract find(planId: string): Promise<Plan | undefined>;
+  abstract find(planId: string): Promise<Plan | null>;
   /**
    * Reads a plan by its code.
    * @param code Code of the plan.
-   * @returns The plan, or `undefined` when no plan has it.
+   * @returns The plan, or `null` when no plan has it.
    */
-  abstract findByCode(code: string): Promise<Plan | undefined>;
+  abstract findByCode(code: string): Promise<Plan | null>;
   /**
    * Creates the plan or replaces the one with the same `code`, with its quotas. Returns the stored plan.
    * @param plan Plan without its id.

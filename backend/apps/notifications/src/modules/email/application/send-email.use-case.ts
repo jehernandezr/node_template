@@ -60,7 +60,7 @@ export class SendEmailUseCase extends EmailFacade {
       throw new RecipientSuppressedError();
     }
     const template = this.templates.find(request.template);
-    if (template === undefined) {
+    if (template === null) {
       throw new TemplateUnknownError(request.template);
     }
     const rendered = template.render(request.parameters, request.locale);

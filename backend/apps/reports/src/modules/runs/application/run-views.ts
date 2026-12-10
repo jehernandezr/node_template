@@ -36,9 +36,9 @@ export class RunViews {
    */
   static detail(
     state: ReportRunState,
-    result: ReportResult | undefined,
+    result: ReportResult | null,
   ): ReportRunDetail {
-    return { ...RunViews.summary(state), result: result ?? null };
+    return { ...RunViews.summary(state), result };
   }
 
   /**

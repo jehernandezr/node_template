@@ -9,14 +9,14 @@ export class InMemoryPlanCatalog extends PlanCatalog {
     return [...this.byCode.values()].map((state) => Plan.of(state));
   }
 
-  override async find(planId: string): Promise<Plan | undefined> {
+  override async find(planId: string): Promise<Plan | null> {
     const state = [...this.byCode.values()].find((plan) => plan.id === planId);
-    return state === undefined ? undefined : Plan.of(state);
+    return state === undefined ? null : Plan.of(state);
   }
 
-  override async findByCode(code: string): Promise<Plan | undefined> {
+  override async findByCode(code: string): Promise<Plan | null> {
     const state = this.byCode.get(code);
-    return state === undefined ? undefined : Plan.of(state);
+    return state === undefined ? null : Plan.of(state);
   }
 
   override async save(

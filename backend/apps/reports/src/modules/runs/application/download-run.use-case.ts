@@ -28,7 +28,7 @@ export class DownloadRunUseCase {
    */
   async execute(runId: string): Promise<ReportDownload> {
     const run = await this.runs.find(runId);
-    if (run === undefined) {
+    if (run === null) {
       throw new ReportsError(ReportsErrorCode.RunNotFound);
     }
     run.assertReady(this.clock.now());
@@ -39,7 +39,7 @@ export class DownloadRunUseCase {
   private async stored(run: ReportRun): Promise<ReportResult> {
     const state = run.snapshot();
     const result = await this.results.load(state.id);
-    if (result === undefined) {
+    if (result === null) {
       throw new ReportsError(ReportsErrorCode.RunNotReady, {
         status: state.status,
       });

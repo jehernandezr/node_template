@@ -15,12 +15,12 @@ export class TypeOrmSubscriptionRepository
     super(kit);
   }
 
-  async find(): Promise<Subscription | undefined> {
+  async find(): Promise<Subscription | null> {
     const tenantId = this.tenantId();
     const row = await this.readPrimary((manager) =>
       manager.findOneBy(SubscriptionEntity, { tenantId }),
     );
-    return row === null ? undefined : SubscriptionMapper.toDomain(row);
+    return row === null ? null : SubscriptionMapper.toDomain(row);
   }
 
   async lock(): Promise<void> {

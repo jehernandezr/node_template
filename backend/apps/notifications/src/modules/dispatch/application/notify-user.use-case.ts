@@ -69,7 +69,7 @@ export class NotifyUserUseCase {
       return [];
     }
     const recipient = await this.recipients.find(input.user.userId);
-    if (recipient === undefined) {
+    if (recipient === null) {
       return [];
     }
     const now = this.clock.now();

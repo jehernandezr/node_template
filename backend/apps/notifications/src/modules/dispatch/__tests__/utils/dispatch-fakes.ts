@@ -201,11 +201,11 @@ export class StaticRecipients extends RecipientDirectory {
     this.broken.add(userId);
   }
 
-  override async find(userId: string): Promise<Recipient | undefined> {
+  override async find(userId: string): Promise<Recipient | null> {
     if (this.broken.has(userId)) {
       throw new Error(`recipient ${userId} cannot be read`);
     }
-    return this.byId.get(userId);
+    return this.byId.get(userId) ?? null;
   }
 }
 

@@ -39,7 +39,7 @@ describe('CloseSubscriptionPeriodUseCase', () => {
 
     await expect(
       harness.closing().execute(TENANT, '2026-12-01'),
-    ).resolves.toBeUndefined();
+    ).resolves.toBeNull();
   });
 
   it('leaves a period that has not ended yet untouched', async () => {
@@ -48,7 +48,7 @@ describe('CloseSubscriptionPeriodUseCase', () => {
 
     await expect(
       harness.closing().execute(TENANT, '2026-11-30'),
-    ).resolves.toBeUndefined();
+    ).resolves.toBeNull();
     expect(harness.subscriptions.current()?.snapshot().period).toMatchObject({
       start: '2026-11-01',
     });
@@ -60,7 +60,7 @@ describe('CloseSubscriptionPeriodUseCase', () => {
 
     const closed = await harness.closing().execute(TENANT, '2026-11-16');
 
-    expect(closed).toBeUndefined();
+    expect(closed).toBeNull();
     expect(harness.subscriptions.current()?.snapshot().status).toBe(
       SubscriptionStatus.Active,
     );
@@ -81,7 +81,7 @@ describe('CloseSubscriptionPeriodUseCase', () => {
 
     await expect(
       harness.closing().execute(TENANT, '2026-12-01'),
-    ).resolves.toBeUndefined();
+    ).resolves.toBeNull();
   });
 
   it('finds nothing to close for a tenant without a subscription', async () => {
@@ -89,6 +89,6 @@ describe('CloseSubscriptionPeriodUseCase', () => {
 
     await expect(
       harness.closing().execute(TENANT, '2026-12-01'),
-    ).resolves.toBeUndefined();
+    ).resolves.toBeNull();
   });
 });

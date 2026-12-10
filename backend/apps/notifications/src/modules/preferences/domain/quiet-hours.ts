@@ -16,21 +16,21 @@ export class QuietHours {
    * @param start Start time, `HH:mm`.
    * @param end End time, `HH:mm`.
    * @param timezone IANA zone.
-   * @returns The quiet hours, or `undefined`.
+   * @returns The quiet hours, or `null`.
    */
   static parse(
     start: string,
     end: string,
     timezone: string,
-  ): QuietHours | undefined {
+  ): QuietHours | null {
     const startMinute = QuietHours.minuteOf(start);
     const endMinute = QuietHours.minuteOf(end);
     if (
-      startMinute === undefined ||
-      endMinute === undefined ||
+      startMinute === null ||
+      endMinute === null ||
       !QuietHours.isZone(timezone)
     ) {
-      return undefined;
+      return null;
     }
     return new QuietHours(startMinute, endMinute, timezone);
   }
@@ -62,11 +62,9 @@ export class QuietHours {
     return (hour * 60 + minute) % QuietHours.MINUTES_PER_DAY;
   }
 
-  private static minuteOf(time: string): number | undefined {
+  private static minuteOf(time: string): number | null {
     const match = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(time);
-    return match === null
-      ? undefined
-      : Number(match[1]) * 60 + Number(match[2]);
+    return match === null ? null : Number(match[1]) * 60 + Number(match[2]);
   }
 
   private static isZone(timezone: string): boolean {

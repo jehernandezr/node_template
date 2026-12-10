@@ -24,8 +24,8 @@ export class LocalPlansFacade extends PlansFacade {
     return LocalPlansFacade.found(await this.catalog.findByCode(code));
   }
 
-  private static found(plan: Plan | undefined): Plan {
-    if (plan === undefined) {
+  private static found(plan: Plan | null): Plan {
+    if (plan === null) {
       throw new BillingError(BillingErrorCode.PlanNotAvailable);
     }
     return plan;

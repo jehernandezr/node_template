@@ -27,7 +27,7 @@ export class TypeOrmTaskRepository
     super(kit);
   }
 
-  async find(taskId: string): Promise<Task | undefined> {
+  async find(taskId: string): Promise<Task | null> {
     const tenantId = this.tenantId();
     const [task] = await this.readPrimary(async (manager) =>
       this.tasksOf(
@@ -121,12 +121,12 @@ export class TypeOrmTaskRepository
         .orderBy('task.updatedAt', 'ASC')
         .addOrderBy('task.id', 'ASC')
         .take(request.limit);
-      if (request.updatedAfter !== undefined) {
+      if (request.updatedAfter !== null) {
         query.andWhere('task.updatedAt > :updatedAfter', {
           updatedAfter: request.updatedAfter,
         });
       }
-      if (request.after !== undefined) {
+      if (request.after !== null) {
         query.andWhere(
           '(task.updatedAt, task.id) > (:afterUpdatedAt, :afterId)',
           {

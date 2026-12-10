@@ -33,12 +33,12 @@ export abstract class SubscriptionsFacade {
    * Closes the expired period. `undefined` if it was not due or if it was the trial, which is not invoiced.
    * @param tenantId Tenant whose period closes.
    * @param today Closing date, `YYYY-MM-DD` in UTC.
-   * @returns What the invoice charges, or `undefined`.
+   * @returns What the invoice charges, or `null`.
    */
   abstract closePeriod(
     tenantId: string,
     today: string,
-  ): Promise<ClosedSubscriptionPeriod | undefined>;
+  ): Promise<ClosedSubscriptionPeriod | null>;
   /**
    * Lists the tenants whose period ended before `today`.
    * @param today Date, `YYYY-MM-DD` in UTC.

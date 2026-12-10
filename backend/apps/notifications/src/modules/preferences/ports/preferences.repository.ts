@@ -13,9 +13,9 @@ export abstract class PreferencesRepository {
   /**
    * Reads the preferences of a user.
    * @param userId Owner of the preferences.
-   * @returns The preferences, or `undefined` when never saved.
+   * @returns The preferences, or `null` when never saved.
    */
-  abstract find(userId: string): Promise<NotificationPreferences | undefined>;
+  abstract find(userId: string): Promise<NotificationPreferences | null>;
 
   /**
    * Saves the preferences of a user.

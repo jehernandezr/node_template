@@ -18,8 +18,8 @@ export class ApprovingPaymentProvider extends PaymentProvider {
     return result;
   }
 
-  override async find(attemptId: string): Promise<PaymentResult | undefined> {
-    return this.charged.get(attemptId);
+  override async find(attemptId: string): Promise<PaymentResult | null> {
+    return this.charged.get(attemptId) ?? null;
   }
 
   /** Distinct charges it made: what the cardholder would see. */

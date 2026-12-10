@@ -10,7 +10,7 @@ export class SseStream {
   private readonly abort = new AbortController();
   private readonly decoder = new TextDecoder();
   private parser = new SseFrameParser();
-  private reader: ReadableStreamDefaultReader<Uint8Array> | undefined;
+  private reader: ReadableStreamDefaultReader<Uint8Array> | null = null;
 
   private constructor(
     private readonly url: URL,

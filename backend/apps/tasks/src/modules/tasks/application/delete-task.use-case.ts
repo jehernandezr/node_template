@@ -27,7 +27,7 @@ export class DeleteTaskUseCase {
   execute(input: DeleteTaskInput): Promise<void> {
     return this.transactions.runInTransaction(async () => {
       const task = await this.tasks.find(input.taskId);
-      if (task === undefined) {
+      if (task === null) {
         throw TasksError.notFound();
       }
       task.delete(this.clock.now());

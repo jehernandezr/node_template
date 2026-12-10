@@ -62,7 +62,7 @@ describe('CollectInvoiceUseCase', () => {
     expect(harness.invoices.stateOf(INVOICE)).toMatchObject({
       status: InvoiceStatus.Failed,
       failedAttempts: 4,
-      nextCollectionAt: undefined,
+      nextCollectionAt: null,
     });
   });
 

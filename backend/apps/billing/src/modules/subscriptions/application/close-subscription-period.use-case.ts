@@ -21,23 +21,23 @@ export class CloseSubscriptionPeriodUseCase {
    * new period go together.
    * @param tenantId Tenant whose period closes.
    * @param today Closing date, `YYYY-MM-DD` in UTC.
-   * @returns What the invoice charges, or `undefined` when nothing was due or it was the trial.
+   * @returns What the invoice charges, or `null` when nothing was due or it was the trial.
    */
   execute(
     tenantId: string,
     today: string,
-  ): Promise<ClosedSubscriptionPeriod | undefined> {
+  ): Promise<ClosedSubscriptionPeriod | null> {
     return this.transactions.runInTransaction(async () => {
       await this.subscriptions.lock();
       const subscription = await this.subscriptions.find();
-      if (subscription === undefined || !subscription.isDueForClosing(today)) {
-        return undefined;
+      if (subscription === null || !subscription.isDueForClosing(today)) {
+        return null;
       }
       const plan = await this.plans.require(subscription.snapshot().planId);
       const closed = subscription.closePeriod(plan.snapshot());
       await this.subscriptions.update(subscription);
-      if (closed === undefined) {
-        return undefined;
+      if (closed === null) {
+        return null;
       }
       return {
         start: closed.period.start,

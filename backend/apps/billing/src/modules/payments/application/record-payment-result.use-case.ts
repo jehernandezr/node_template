@@ -38,24 +38,24 @@ export class RecordPaymentResultUseCase {
    */
   async execute(notice: PaymentNotice): Promise<RecordedNotice> {
     const repeated = await this.approvedWithReference(notice);
-    if (repeated !== undefined) {
+    if (repeated !== null) {
       return { attempt: repeated.attempt, unmatched: false };
     }
     const target = await this.targetOf(notice);
-    if (target !== undefined && OPEN_PAYMENT_STATUSES.has(target.status)) {
+    if (target !== null && OPEN_PAYMENT_STATUSES.has(target.status)) {
       await this.attempts.resolve(target.id, notice.result);
       return { attempt: target.attempt, unmatched: false };
     }
-    if (target !== undefined && notice.attemptId !== undefined) {
+    if (target !== null && notice.attemptId !== undefined) {
       return RecordPaymentResultUseCase.matching(target, notice);
     }
     if (
-      target !== undefined &&
+      target !== null &&
       RecordPaymentResultUseCase.anotherCharge(target, notice)
     ) {
       return this.recordUnmatched(notice, target.attempt + 1);
     }
-    if (target !== undefined && target.status === notice.result.status) {
+    if (target !== null && target.status === notice.result.status) {
       return { attempt: target.attempt, unmatched: false };
     }
     return this.recordUnmatched(notice, notice.nextAttempt);
@@ -63,7 +63,7 @@ export class RecordPaymentResultUseCase {
 
   private async targetOf(
     notice: PaymentNotice,
-  ): Promise<PaymentAttempt | undefined> {
+  ): Promise<PaymentAttempt | null> {
     if (notice.attemptId === undefined) {
       return this.attempts.latest(notice.invoiceId);
     }
@@ -71,7 +71,7 @@ export class RecordPaymentResultUseCase {
       notice.invoiceId,
       notice.attemptId,
     );
-    if (attempt === undefined) {
+    if (attempt === null) {
       throw new BillingError(BillingErrorCode.InvoiceNotFound, {
         attemptId: notice.attemptId,
       });
@@ -81,14 +81,14 @@ export class RecordPaymentResultUseCase {
 
   private async approvedWithReference(
     notice: PaymentNotice,
-  ): Promise<PaymentAttempt | undefined> {
+  ): Promise<PaymentAttempt | null> {
     const { status, reference } = notice.result;
     if (
       notice.attemptId !== undefined ||
       status !== PaymentStatus.Approved ||
       reference === undefined
     ) {
-      return undefined;
+      return null;
     }
     return this.attempts.findApproved(notice.invoiceId, reference);
   }
@@ -108,7 +108,7 @@ export class RecordPaymentResultUseCase {
       return { attempt, unmatched: true };
     }
     const existing = await this.attempts.find(notice.invoiceId, attempt);
-    if (existing === undefined) {
+    if (existing === null) {
       throw new BillingError(BillingErrorCode.InvoiceInvalidState, {
         attempt,
       });

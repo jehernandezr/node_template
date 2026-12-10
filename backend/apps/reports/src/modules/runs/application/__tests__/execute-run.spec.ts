@@ -142,7 +142,7 @@ describe('ExecuteRunUseCase', () => {
       const readVersion = harness.runs.stateOf(runId)?.version ?? 0;
       const pickedUp = await harness.runs.find(runId);
       pickedUp?.start();
-      if (pickedUp !== undefined) await harness.runs.update(pickedUp);
+      if (pickedUp !== null) await harness.runs.update(pickedUp);
 
       const failed = await harness
         .execute()

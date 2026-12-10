@@ -37,7 +37,7 @@ export class ChangePlanUseCase {
     return this.transactions.runInTransaction(async () => {
       await this.subscriptions.lock();
       const subscription = await this.subscriptions.find();
-      if (subscription === undefined) {
+      if (subscription === null) {
         throw new BillingError(BillingErrorCode.SubscriptionNotFound);
       }
       const current = subscription.snapshot();
@@ -74,7 +74,7 @@ export class ChangePlanUseCase {
     );
     const over = levels.find((level) => {
       const limit = to.limitOf(level.metric);
-      return limit !== undefined && level.used > limit;
+      return limit !== null && level.used > limit;
     });
     if (over !== undefined) {
       throw new BillingError(BillingErrorCode.PlanUsageExceedsLimit, {

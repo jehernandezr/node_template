@@ -31,9 +31,7 @@ export class InvoiceMapper {
         .sort((a, b) => a.position - b.position)
         .map((line) => InvoiceLineRows.toDomain(line)),
       ...(row.paidAt === null ? {} : { paidAt: row.paidAt }),
-      ...(row.nextCollectionAt === null
-        ? {}
-        : { nextCollectionAt: row.nextCollectionAt }),
+      nextCollectionAt: row.nextCollectionAt,
       ...(row.version === undefined ? {} : { version: row.version }),
     });
   }
@@ -56,7 +54,7 @@ export class InvoiceMapper {
       issuedAt: state.issuedAt,
       paidAt: state.paidAt ?? null,
       failedAttempts: state.failedAttempts,
-      nextCollectionAt: state.nextCollectionAt ?? null,
+      nextCollectionAt: state.nextCollectionAt,
       ...(state.version === undefined ? {} : { version: state.version }),
     });
   }

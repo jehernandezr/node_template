@@ -32,7 +32,7 @@ export class RendezvousInvoiceRepository extends InvoiceRepository {
   }
 
   /** Finds in the real repository. */
-  override find(invoiceId: string): Promise<Invoice | undefined> {
+  override find(invoiceId: string): Promise<Invoice | null> {
     return this.inner.find(invoiceId);
   }
 

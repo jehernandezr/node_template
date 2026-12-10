@@ -17,6 +17,6 @@ const plan = (state: Partial<PlanState> = {}): Plan =>
 describe('Plan', () => {
   it('knows the limit of the metrics it limits and none of the others', () => {
     expect(plan().limitOf(UsageMetric.Users)).toBe(25);
-    expect(plan().limitOf(UsageMetric.StorageGb)).toBeUndefined();
+    expect(plan().limitOf(UsageMetric.StorageGb)).toBeNull();
   });
 });

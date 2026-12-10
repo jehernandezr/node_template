@@ -42,7 +42,7 @@ export abstract class PaymentProvider {
   /**
    * Queries what the provider answered to an already requested attempt.
    * @param attemptId Idempotency key it was requested with.
-   * @returns The response, or `undefined` if the request never reached it.
+   * @returns The response, or `null` if the request never reached it.
    */
-  abstract find(attemptId: string): Promise<PaymentResult | undefined>;
+  abstract find(attemptId: string): Promise<PaymentResult | null>;
 }

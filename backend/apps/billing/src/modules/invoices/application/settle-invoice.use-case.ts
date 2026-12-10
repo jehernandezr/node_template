@@ -109,7 +109,7 @@ export class SettleInvoiceUseCase {
     return this.transactions.runInTransaction(async () => {
       await this.subscriptions.lock();
       const invoice = await this.invoices.find(invoiceId);
-      if (invoice === undefined) {
+      if (invoice === null) {
         throw new BillingError(BillingErrorCode.InvoiceNotFound);
       }
       await apply(invoice);

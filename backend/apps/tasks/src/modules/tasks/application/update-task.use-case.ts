@@ -32,7 +32,7 @@ export class UpdateTaskUseCase {
   execute(input: UpdateTaskInput): Promise<TaskView> {
     return this.transactions.runInTransaction(async () => {
       const task = await this.tasks.find(input.taskId);
-      if (task === undefined) {
+      if (task === null) {
         throw TasksError.notFound();
       }
       const change = task.change(
@@ -40,7 +40,7 @@ export class UpdateTaskUseCase {
         input.expectedVersion,
         this.clock.now(),
       );
-      if (change === undefined) {
+      if (change === null) {
         return TaskViews.of(task);
       }
       const saved = await this.tasks.update(task, input.actor);

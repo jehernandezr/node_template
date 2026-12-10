@@ -24,7 +24,7 @@ export class DeliverPushUseCase extends PushFacade {
     const ids = await Promise.all(
       targets.map((target) => this.sender.send(target, message)),
     );
-    return ids.length > 0 && ids.every((id) => id === undefined)
+    return ids.length > 0 && ids.every((id) => id === null)
       ? PushOutcome.Skipped
       : PushOutcome.Sent;
   }

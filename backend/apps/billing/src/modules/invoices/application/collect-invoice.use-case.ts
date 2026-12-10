@@ -28,10 +28,7 @@ export class CollectInvoiceUseCase {
    */
   async execute(tenantId: string, invoiceId: string): Promise<void> {
     const invoice = await this.invoices.find(invoiceId);
-    if (
-      invoice === undefined ||
-      !invoice.isDueForCollection(this.clock.now())
-    ) {
+    if (invoice === null || !invoice.isDueForCollection(this.clock.now())) {
       return;
     }
     const state = invoice.snapshot();

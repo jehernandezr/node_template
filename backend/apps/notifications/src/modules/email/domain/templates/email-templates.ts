@@ -30,9 +30,9 @@ export class EmailTemplates {
   /**
    * Looks a template up by its key.
    * @param key Template key.
-   * @returns The template, or `undefined` when unknown.
+   * @returns The template, or `null` when unknown.
    */
-  find(key: string): EmailTemplate | undefined {
-    return this.byKey.get(key);
+  find(key: string): EmailTemplate | null {
+    return this.byKey.get(key) ?? null;
   }
 }

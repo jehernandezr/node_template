@@ -42,44 +42,48 @@ export class InMemoryPaymentAttempts extends PaymentAttempts {
   override async find(
     invoiceId: string,
     attempt: number,
-  ): Promise<PaymentAttempt | undefined> {
-    return this.rows.get(
-      InMemoryPaymentAttempts.keyOf(this.tenantId(), invoiceId, attempt),
-    )?.attempt;
+  ): Promise<PaymentAttempt | null> {
+    return (
+      this.rows.get(
+        InMemoryPaymentAttempts.keyOf(this.tenantId(), invoiceId, attempt),
+      )?.attempt ?? null
+    );
   }
 
   override async findById(
     invoiceId: string,
     id: string,
-  ): Promise<PaymentAttempt | undefined> {
-    return this.ofTenant().find(
-      (row) => row.id === id && row.invoiceId === invoiceId,
+  ): Promise<PaymentAttempt | null> {
+    return (
+      this.ofTenant().find(
+        (row) => row.id === id && row.invoiceId === invoiceId,
+      ) ?? null
     );
   }
 
   override async findApproved(
     invoiceId: string,
     reference: string,
-  ): Promise<PaymentAttempt | undefined> {
-    return this.ofTenant()
-      .sort((left, right) => left.attempt - right.attempt)
-      .find(
-        (row) =>
-          row.invoiceId === invoiceId &&
-          row.status === PaymentStatus.Approved &&
-          row.reference === reference,
-      );
+  ): Promise<PaymentAttempt | null> {
+    return (
+      this.ofTenant()
+        .sort((left, right) => left.attempt - right.attempt)
+        .find(
+          (row) =>
+            row.invoiceId === invoiceId &&
+            row.status === PaymentStatus.Approved &&
+            row.reference === reference,
+        ) ?? null
+    );
   }
 
-  override async latest(
-    invoiceId: string,
-  ): Promise<PaymentAttempt | undefined> {
+  override async latest(invoiceId: string): Promise<PaymentAttempt | null> {
     return this.ofTenant()
       .filter((row) => row.invoiceId === invoiceId)
-      .reduce<PaymentAttempt | undefined>(
+      .reduce<PaymentAttempt | null>(
         (last, row) =>
-          last === undefined || row.attempt > last.attempt ? row : last,
-        undefined,
+          last === null || row.attempt > last.attempt ? row : last,
+        null,
       );
   }
 

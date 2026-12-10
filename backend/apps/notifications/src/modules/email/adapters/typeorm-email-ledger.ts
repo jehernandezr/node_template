@@ -22,11 +22,11 @@ export class TypeOrmEmailLedger extends EmailLedger {
     super();
   }
 
-  override async find(messageId: string): Promise<EmailRecord | undefined> {
+  override async find(messageId: string): Promise<EmailRecord | null> {
     const row = await this.run((manager) =>
       manager.findOneBy(EmailMessageEntity, { messageId }),
     );
-    return row === null ? undefined : TypeOrmEmailLedger.toRecord(row);
+    return row === null ? null : TypeOrmEmailLedger.toRecord(row);
   }
 
   /**
@@ -61,7 +61,7 @@ export class TypeOrmEmailLedger extends EmailLedger {
       return { kind: EmailReservationKind.Reserved };
     }
     const current = await this.find(entry.messageId);
-    if (current === undefined) {
+    if (current === null) {
       throw new PersistenceError(
         PersistenceErrorCode.Contention,
         'email reservation lost its row',

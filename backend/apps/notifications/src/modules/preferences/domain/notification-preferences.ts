@@ -28,21 +28,21 @@ export class NotificationPreferences {
       view.quietEnd,
       view.timezone,
     );
-    if (quietHours === undefined) {
+    if (quietHours === null) {
       throw new InvalidQuietHoursError();
     }
     return new NotificationPreferences(view, quietHours);
   }
 
   /**
-   * The channels the user chose for the type, or `undefined` if they did not configure it.
+   * The channels the user chose for the type, or `null` if they did not configure it.
    * @param type Notification type.
-   * @returns The chosen channels, or `undefined`.
+   * @returns The chosen channels, or `null`.
    */
-  channelsFor(
-    type: NotificationType,
-  ): readonly NotificationChannel[] | undefined {
-    return this.view.enabled.find((entry) => entry.type === type)?.channels;
+  channelsFor(type: NotificationType): readonly NotificationChannel[] | null {
+    return (
+      this.view.enabled.find((entry) => entry.type === type)?.channels ?? null
+    );
   }
 
   /**

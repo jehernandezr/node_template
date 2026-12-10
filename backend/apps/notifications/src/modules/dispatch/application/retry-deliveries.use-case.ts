@@ -54,7 +54,7 @@ export class RetryDeliveriesUseCase {
     };
     const recipient = await this.recipients.find(delivery.userId);
     const result =
-      recipient === undefined
+      recipient === null
         ? { ...delivery, status: DeliveryStatus.Abandoned }
         : await this.deliverer.deliver(delivery, recipient);
     await this.deliveries.forUser(ref).save(result);

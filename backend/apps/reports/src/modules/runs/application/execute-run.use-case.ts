@@ -50,7 +50,7 @@ export class ExecuteRunUseCase {
    */
   async execute(command: ExecuteRunPayload): Promise<void> {
     const pending = await this.runs.find(command.runId);
-    if (pending === undefined || !pending.isPending()) {
+    if (pending === null || !pending.isPending()) {
       return;
     }
     pending.start();
@@ -58,7 +58,7 @@ export class ExecuteRunUseCase {
       this.runs.update(pending),
     );
     const result = await this.computeOrFail(command.tenantId, run);
-    if (result === undefined) {
+    if (result === null) {
       return;
     }
     await this.transactions.runInTransaction(async () => {
@@ -82,7 +82,7 @@ export class ExecuteRunUseCase {
     return this.transactions.runInTransaction(async () => {
       const run = await this.runs.find(runId);
       if (
-        run === undefined ||
+        run === null ||
         !run.isPending() ||
         run.snapshot().version !== version
       ) {
@@ -96,7 +96,7 @@ export class ExecuteRunUseCase {
   private async computeOrFail(
     tenantId: string,
     run: ReportRun,
-  ): Promise<ReportResult | undefined> {
+  ): Promise<ReportResult | null> {
     try {
       return await this.compute(run);
     } catch (error) {
@@ -111,7 +111,7 @@ export class ExecuteRunUseCase {
       await this.transactions.runInTransaction(() =>
         this.finishFailed(tenantId, run, ReportsErrorCode.RunComputationFailed),
       );
-      return undefined;
+      return null;
     }
   }
 

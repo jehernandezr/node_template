@@ -37,9 +37,9 @@ export abstract class EmailLedger {
   /**
    * Reads an email's log entry.
    * @param messageId Message id.
-   * @returns The log entry, or `undefined` if it was never reserved.
+   * @returns The log entry, or `null` if it was never reserved.
    */
-  abstract find(messageId: string): Promise<EmailRecord | undefined>;
+  abstract find(messageId: string): Promise<EmailRecord | null>;
 
   /**
    * Reserves the `messageId` in `Sending` atomically, before sending. Takes it if it does not exist, if the previous send

@@ -4,9 +4,9 @@ import type { Subscription } from '../domain/subscription.ts';
 export abstract class SubscriptionRepository {
   /**
    * Reads the subscription of the tenant in scope.
-   * @returns The subscription, or `undefined` when there is none.
+   * @returns The subscription, or `null` when there is none.
    */
-  abstract find(): Promise<Subscription | undefined>;
+  abstract find(): Promise<Subscription | null>;
   /**
    * Takes the row with `FOR UPDATE` until the end of the open transaction: serializes the tenant's charge changes,
    * so two concurrent payments do not each decide while the other's invoice is still unpaid.
