@@ -100,7 +100,10 @@ export class TypeOrmSagaStore extends SagaStore {
    * @returns What `body` returns.
    * @throws PersistenceError `PersistenceTenantRequired` if the saga has no tenant.
    */
-  override runIn<T>(instance: SagaInstance, body: () => Promise<T>): Promise<T> {
+  override runIn<T>(
+    instance: SagaInstance,
+    body: () => Promise<T>,
+  ): Promise<T> {
     const tenantId = instance.tenantId;
     if (tenantId === null) {
       return Promise.reject(
