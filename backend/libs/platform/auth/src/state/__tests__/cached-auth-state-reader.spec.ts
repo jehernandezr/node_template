@@ -102,8 +102,8 @@ describe('CachedAuthStateReader', () => {
     it.each(READ_CASES)(
       '$name caches an absent value too',
       async ({ read, operation }) => {
-        expect(await read(reader)).toBeUndefined();
-        expect(await read(reader)).toBeUndefined();
+        expect(await read(reader)).toBeNull();
+        expect(await read(reader)).toBeNull();
 
         expect(state.count(operation)).toBe(1);
       },
