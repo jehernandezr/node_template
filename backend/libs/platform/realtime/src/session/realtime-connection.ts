@@ -18,7 +18,7 @@ export class RealtimeConnection {
   private cancelExpiry: () => void = () => undefined;
   private failedChecks = 0;
   private closing = false;
-  private onClosed: (() => void) | undefined;
+  private onClosed: (() => void) | null = null;
 
   constructor(
     readonly id: string,

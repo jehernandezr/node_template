@@ -43,7 +43,7 @@ export class SseTransport extends RealtimeTransport {
         authorization: request.headers.authorization,
       })
       .catch((error: unknown) => SseTransport.rejected(response, error));
-    if (principal === undefined) {
+    if (principal === null) {
       return;
     }
     const lastEventId = request.headers['last-event-id'];
@@ -63,9 +63,9 @@ export class SseTransport extends RealtimeTransport {
    * An invalid credential answers 401; a revocation state that cannot be checked answers 503 with `Retry-After`, so
    * the client keeps its session. A failure that is not an authentication one is a server error and goes on its way.
    */
-  private static rejected(response: ServerResponse, error: unknown): undefined {
+  private static rejected(response: ServerResponse, error: unknown): null {
     const rejection = StreamRejection.of(error);
-    if (rejection === undefined) {
+    if (rejection === null) {
       throw error;
     }
     response.writeHead(rejection.status, {
@@ -76,6 +76,6 @@ export class SseTransport extends RealtimeTransport {
         : {}),
     });
     response.end(JSON.stringify(rejection.problem()));
-    return undefined;
+    return null;
   }
 }

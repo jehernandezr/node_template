@@ -23,7 +23,7 @@ export function runRealtimeStreamContract(
       const first = await stream.append(user, { type: 'a', data: { n: 1 } });
       const second = await stream.append(user, { type: 'b', data: { n: 2 } });
 
-      const frames = await stream.readAfter(user, undefined, 10);
+      const frames = await stream.readAfter(user, null, 10);
 
       expect(frames).toEqual([
         { id: first, type: 'a', data: { n: 1 } },
@@ -52,7 +52,7 @@ export function runRealtimeStreamContract(
         closesSession: 's-1',
       });
 
-      const [frame] = await stream.readAfter(user, undefined, 1);
+      const [frame] = await stream.readAfter(user, null, 1);
 
       expect(frame?.closesSession).toBe('s-1');
     });
@@ -69,9 +69,7 @@ export function runRealtimeStreamContract(
     it('starts at the end when the client brings no id, or none for an empty channel', async () => {
       const stream = factory();
       const user = channel();
-      await expect(
-        stream.resumePoint(user, undefined),
-      ).resolves.toBeUndefined();
+      await expect(stream.resumePoint(user, undefined)).resolves.toBeNull();
       await stream.append(user, { type: 'a', data: 1 });
       const last = await stream.append(user, { type: 'b', data: 2 });
 
@@ -122,7 +120,7 @@ export function runRealtimeStreamContract(
       const [mine, theirs] = [channel(), channel()];
       await stream.append(theirs, { type: 'other', data: null });
 
-      await expect(stream.readAfter(mine, undefined, 10)).resolves.toEqual([]);
+      await expect(stream.readAfter(mine, null, 10)).resolves.toEqual([]);
     });
 
     it('notifies the subscribers of a channel until they unsubscribe', async () => {
@@ -138,9 +136,7 @@ export function runRealtimeStreamContract(
       await unsubscribe();
       await stream.append(user, { type: 'b', data: 2 });
 
-      await expect(stream.readAfter(user, undefined, 10)).resolves.toHaveLength(
-        2,
-      );
+      await expect(stream.readAfter(user, null, 10)).resolves.toHaveLength(2);
       expect(notices).toBe(1);
     });
   });

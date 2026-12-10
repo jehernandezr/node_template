@@ -21,19 +21,16 @@ export class RealtimePublisher {
    * Publishes a frame to a user's channel.
    * @param userId Recipient.
    * @param frame Frame to publish.
-   * @returns The id of the frame, or `undefined` when the stream could not take it.
+   * @returns The id of the frame, or `null` when the stream could not take it.
    */
-  async publish(
-    userId: string,
-    frame: RealtimeFrame,
-  ): Promise<string | undefined> {
+  async publish(userId: string, frame: RealtimeFrame): Promise<string | null> {
     try {
       return await this.stream.append(userId, frame);
     } catch (error) {
       this.logger.warn('Realtime frame dropped: the stream is unavailable', {
         error: ErrorDescriptor.describe(error),
       });
-      return undefined;
+      return null;
     }
   }
 

@@ -19,11 +19,11 @@ export class StreamRejection {
   /**
    * The rejection of an authentication failure.
    * @param error What the authenticator threw.
-   * @returns The rejection, or `undefined` when the error is not an authentication failure.
+   * @returns The rejection, or `null` when the error is not an authentication failure.
    */
-  static of(error: unknown): StreamRejection | undefined {
+  static of(error: unknown): StreamRejection | null {
     if (!(error instanceof AuthenticationError)) {
-      return undefined;
+      return null;
     }
     return error.retryable
       ? new StreamRejection(

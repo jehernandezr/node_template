@@ -85,20 +85,23 @@ export class ServiceRegions {
   constructor(private readonly settings: RegionsSettings) {}
 
   /**
-   * The region of this process, or `undefined` if the deployment does not declare one.
-   * @returns The region code, or `undefined`.
+   * The region of this process, or `null` if the deployment does not declare one.
+   * @returns The region code, or `null`.
    */
-  current(): string | undefined {
-    return this.settings.SERVICE_REGION;
+  current(): string | null {
+    return this.settings.SERVICE_REGION ?? null;
   }
 
   /**
-   * The token issuer of a region, or `undefined` if it is not in `REGIONS`.
+   * The token issuer of a region, or `null` if it is not in `REGIONS`.
    * @param code Region code.
-   * @returns The issuer, or `undefined`.
+   * @returns The issuer, or `null`.
    */
-  issuerOf(code: string): string | undefined {
-    return this.settings.REGIONS.find((region) => region.code === code)?.issuer;
+  issuerOf(code: string): string | null {
+    return (
+      this.settings.REGIONS.find((region) => region.code === code)?.issuer ??
+      null
+    );
   }
 
   /**
@@ -110,12 +113,14 @@ export class ServiceRegions {
   }
 
   /**
-   * The API URL of a region, or `undefined` if it is not in `REGIONS`.
+   * The API URL of a region, or `null` if it is not in `REGIONS`.
    * @param code Region code.
-   * @returns The URL, or `undefined`.
+   * @returns The URL, or `null`.
    */
-  apiBaseUrlOf(code: string): string | undefined {
-    return this.settings.REGIONS.find((region) => region.code === code)
-      ?.apiBaseUrl;
+  apiBaseUrlOf(code: string): string | null {
+    return (
+      this.settings.REGIONS.find((region) => region.code === code)
+        ?.apiBaseUrl ?? null
+    );
   }
 }

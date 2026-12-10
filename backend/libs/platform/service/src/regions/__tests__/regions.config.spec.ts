@@ -27,13 +27,13 @@ describe('regionsConfigSchema', () => {
       'sa-east-1',
     ]);
     expect(regions.apiBaseUrlOf('us-east-1')).toBe('https://us.api.test');
-    expect(regions.apiBaseUrlOf('eu-west-1')).toBeUndefined();
+    expect(regions.apiBaseUrlOf('eu-west-1')).toBeNull();
   });
 
   it('runs as a single region when nothing is declared', () => {
     const regions = new ServiceRegions(regionsConfigSchema.parse({}));
 
-    expect(regions.current()).toBeUndefined();
+    expect(regions.current()).toBeNull();
     expect(regions.all()).toEqual([]);
   });
 

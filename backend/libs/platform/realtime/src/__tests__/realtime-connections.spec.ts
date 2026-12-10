@@ -50,7 +50,7 @@ class HeldStream extends InMemoryRealtimeStream {
   override async resumePoint(
     channel: string,
     lastEventId: string | undefined,
-  ): Promise<string | undefined> {
+  ): Promise<string | null> {
     await this.held;
     return super.resumePoint(channel, lastEventId);
   }

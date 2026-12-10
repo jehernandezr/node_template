@@ -8,11 +8,9 @@ export interface LatticeHttpEvent {
   readonly path: string;
   readonly method: string;
   /** Headers with lowercase names, each with every value it arrived with. */
-  readonly headers?: Readonly<Record<string, readonly string[] | undefined>>;
+  readonly headers?: Readonly<NodeJS.Dict<readonly string[]>>;
   /** Query parameters, each with every value it arrived with. */
-  readonly queryStringParameters?: Readonly<
-    Record<string, readonly string[] | undefined>
-  >;
+  readonly queryStringParameters?: Readonly<NodeJS.Dict<readonly string[]>>;
   readonly body?: string;
   readonly isBase64Encoded?: boolean;
   readonly requestContext: {

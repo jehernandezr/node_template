@@ -151,7 +151,7 @@ describe('ServiceBootstrap', () => {
         ),
       });
 
-      expect(running.latticeAddress).toBeUndefined();
+      expect(running.latticeAddress).toBeNull();
     });
 
     it('leaves the address undefined when the server reports a string', async () => {
@@ -163,7 +163,7 @@ describe('ServiceBootstrap', () => {
         ),
       });
 
-      expect(running.address).toBeUndefined();
+      expect(running.address).toBeNull();
     });
 
     it('rejects an invalid definition without creating the application', async () => {
@@ -269,7 +269,7 @@ describe('ServiceBootstrap', () => {
       });
 
       expect(running.name).toBe('identity');
-      expect(running.address).toBeUndefined();
+      expect(running.address).toBeNull();
     });
   });
 });

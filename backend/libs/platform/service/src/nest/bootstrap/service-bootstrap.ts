@@ -44,7 +44,7 @@ export class ServiceBootstrap {
     );
     const hostname = options.http?.host ?? ServiceBootstrap.DEFAULT_HOST;
     const latticePort = options.http?.latticePort;
-    let latticeAddress: ServiceAddress | undefined;
+    let latticeAddress: ServiceAddress | null = null;
     try {
       await options.http?.configurer?.configure(app);
       await app.listen(
@@ -137,16 +137,16 @@ export class ServiceBootstrap {
       definition.name,
       app,
       options.shutdownGraceMs ?? ServiceBootstrap.DEFAULT_GRACE_MS,
-      undefined,
+      null,
       ServiceBootstrap.termination(options),
     );
   }
 
   private static termination(
     options: ServiceBootstrapOptions,
-  ): ProcessTermination | undefined {
+  ): ProcessTermination | null {
     return options.termination === null
-      ? undefined
+      ? null
       : new ProcessTermination(options.termination ?? process);
   }
 
@@ -181,13 +181,13 @@ export class ServiceBootstrap {
     });
   }
 
-  private static addressOf(server: unknown): ServiceAddress | undefined {
+  private static addressOf(server: unknown): ServiceAddress | null {
     if (!ServiceBootstrap.isAddressable(server)) {
-      return undefined;
+      return null;
     }
     const address = server.address();
     if (typeof address !== 'object' || address === null) {
-      return undefined;
+      return null;
     }
     if (
       'address' in address &&
@@ -197,7 +197,7 @@ export class ServiceBootstrap {
     ) {
       return { host: address.address, port: address.port };
     }
-    return undefined;
+    return null;
   }
 
   private static isAddressable(

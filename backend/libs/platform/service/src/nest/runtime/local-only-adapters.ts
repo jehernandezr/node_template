@@ -117,7 +117,7 @@ export class LocalOnlyAdapters implements OnModuleInit {
     try {
       return this.moduleRef.get(port, { strict: false });
     } catch {
-      return undefined;
+      return null;
     }
   }
 }

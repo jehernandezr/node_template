@@ -13,15 +13,15 @@ export interface ServiceAddress {
  * SIGINT starts the same shutdown.
  */
 export class RunningService {
-  private stopping: Promise<void> | undefined;
+  private stopping: Promise<void> | null = null;
 
   constructor(
     readonly name: string,
     readonly app: INestApplicationContext,
     private readonly graceMs: number,
-    readonly address?: ServiceAddress,
-    private readonly termination?: ProcessTermination,
-    readonly latticeAddress?: ServiceAddress,
+    readonly address: ServiceAddress | null = null,
+    private readonly termination: ProcessTermination | null = null,
+    readonly latticeAddress: ServiceAddress | null = null,
   ) {
     termination?.watch(() => this.stop());
   }
@@ -33,7 +33,7 @@ export class RunningService {
    * @throws ServiceShutdownTimeoutError if it does not finish within `graceMs`.
    */
   stop(): Promise<void> {
-    if (this.stopping === undefined) {
+    if (this.stopping === null) {
       this.stopping = this.closeWithin();
     }
     return this.stopping;

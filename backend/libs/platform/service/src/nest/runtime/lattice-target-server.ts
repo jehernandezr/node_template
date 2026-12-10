@@ -18,7 +18,7 @@ import type { ServiceAddress } from '../bootstrap/running-service.ts';
  */
 @Injectable()
 export class LatticeTargetServer implements OnModuleDestroy {
-  private server: Server | undefined;
+  private server: Server | null = null;
 
   constructor(
     private readonly host: HttpAdapterHost,
@@ -60,8 +60,8 @@ export class LatticeTargetServer implements OnModuleDestroy {
    */
   async onModuleDestroy(): Promise<void> {
     const server = this.server;
-    if (server === undefined) return;
-    this.server = undefined;
+    if (server === null) return;
+    this.server = null;
     server.closeIdleConnections();
     await new Promise<void>((resolve, reject) => {
       server.close((error) =>

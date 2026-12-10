@@ -50,7 +50,7 @@ export class ApiGatewayRequestMapper {
         method,
         headers: this.headersOf(event),
         redirect: 'manual',
-        ...(body === undefined ? {} : { body }),
+        ...(body === null ? {} : { body }),
       },
     };
   }
@@ -76,13 +76,13 @@ export class ApiGatewayRequestMapper {
   private bodyOf(
     event: ApiGatewayHttpEvent,
     method: string,
-  ): string | Buffer | undefined {
+  ): string | Buffer | null {
     if (
       ApiGatewayRequestMapper.BODYLESS_METHODS.includes(method) ||
       event.body === undefined ||
       event.body === ''
     ) {
-      return undefined;
+      return null;
     }
     return event.isBase64Encoded === true
       ? Buffer.from(event.body, 'base64')

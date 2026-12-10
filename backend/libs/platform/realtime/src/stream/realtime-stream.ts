@@ -26,7 +26,7 @@ export abstract class RealtimeStream {
    */
   abstract readAfter(
     channel: string,
-    afterId: string | undefined,
+    afterId: string | null,
     limit: number,
   ): Promise<readonly StoredFrame[]>;
 
@@ -36,12 +36,12 @@ export abstract class RealtimeStream {
    * none). A made-up or corrupt id does not replay what is retained: the API already provides what came before.
    * @param channel Channel to read.
    * @param lastEventId Last id the client received.
-   * @returns The id to read after, or `undefined`.
+   * @returns The id to read after, or `null`.
    */
   abstract resumePoint(
     channel: string,
     lastEventId: string | undefined,
-  ): Promise<string | undefined>;
+  ): Promise<string | null>;
 
   /**
    * Notifies each time the channel receives frames. The notice does not carry the frame: the listener reads it with

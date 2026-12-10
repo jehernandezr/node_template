@@ -18,7 +18,7 @@ class FlakyStream extends InMemoryRealtimeStream {
 
   override async readAfter(
     channel: string,
-    afterId: string | undefined,
+    afterId: string | null,
     limit: number,
   ): Promise<readonly StoredFrame[]> {
     if (this.down) {

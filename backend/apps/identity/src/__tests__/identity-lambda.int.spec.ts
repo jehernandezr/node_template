@@ -194,7 +194,7 @@ runtime.describeIfAvailable('identity on Lambda', () => {
           lattice: running.latticeAddress,
         };
       };
-      const call = (address: { host: string; port: number } | undefined) =>
+      const call = (address: { host: string; port: number } | null) =>
         fetch(
           `http://${address?.host}:${address?.port}/internal/calls/${IdentityCall.GetUserProfile}`,
           { method: 'POST', headers: forgedHeaders(), body: forgedBody() },
