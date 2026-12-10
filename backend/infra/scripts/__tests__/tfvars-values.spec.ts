@@ -47,7 +47,7 @@ workers = {}
 #   mail = {}
 # }
 
-compute_enabled = false
+observability_enabled = false
 `;
 
 describe('TfvarsValues', () => {
@@ -60,7 +60,7 @@ describe('TfvarsValues', () => {
       'service_name',
       'api',
       'workers',
-      'compute_enabled',
+      'observability_enabled',
     ]);
 
     assert.deepEqual(read, {
@@ -72,7 +72,7 @@ describe('TfvarsValues', () => {
         closing: '}',
       },
       workers: {},
-      compute_enabled: false,
+      observability_enabled: false,
     });
   });
 

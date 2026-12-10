@@ -13,10 +13,7 @@ locals {
   remote_state_config = { bucket = var.state_bucket, region = coalesce(var.state_region, var.region) }
 }
 
-# Without compute there is no network to read.
 data "terraform_remote_state" "network" {
-  count = var.compute_enabled ? 1 : 0
-
   backend = "s3"
   config  = merge(local.remote_state_config, { key = "${var.region}/network/terraform.tfstate" })
 }

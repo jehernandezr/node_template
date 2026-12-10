@@ -84,7 +84,7 @@ describe('EnvironmentMocks', () => {
     assert.notEqual(platform.api_alb, null);
   });
 
-  it('mocks the real-time ALB with its origin host whenever the environment has compute', () => {
+  it('mocks the real-time ALB with its origin host', () => {
     const platform = terraform.write('platform', '').platform();
 
     assert.notEqual(platform.realtime_alb, null);
@@ -135,26 +135,6 @@ describe('EnvironmentMocks', () => {
       ),
     );
     assert.notEqual(platform.lattice, null);
-  });
-
-  it('mocks no Lattice when the platform tfvars turn compute off', () => {
-    const platform = terraform
-      .write('platform', 'compute_enabled = false\nservices = ["billing"]\n')
-      .platform();
-
-    assert.equal(platform.lattice, null);
-    assert.deepEqual(platform.internal_service_urls, {});
-    assert.deepEqual(platform.internal_services, {});
-  });
-
-  it('mocks no compute when the platform tfvars turn it off', () => {
-    const platform = terraform
-      .write('platform', 'compute_enabled = false\n')
-      .platform();
-
-    assert.equal(platform.ecs_cluster, null);
-    assert.equal(platform.api_alb, null);
-    assert.equal(platform.realtime_alb, null);
   });
 
   it('derives every service access from the producers and consumer of topology.json', () => {

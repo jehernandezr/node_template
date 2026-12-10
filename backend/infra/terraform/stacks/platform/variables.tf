@@ -1,9 +1,3 @@
-variable "compute_enabled" {
-  description = "Creates the ECS cluster, OpenObserve, the HTTP API and the ALBs, and reads the network stack. false plans the stack without them."
-  type        = bool
-  default     = true
-}
-
 # --- Alarms and costs ------------------------------------------------------------
 
 variable "alarm_email" {
@@ -83,7 +77,7 @@ variable "internal_alb_tls" {
 }
 
 variable "observability_enabled" {
-  description = "Deploys OpenObserve with compute. false leaves it out, and the services start with OTEL_SDK_DISABLED."
+  description = "Deploys OpenObserve. false leaves it out, and the services start with OTEL_SDK_DISABLED."
   type        = bool
   default     = true
 }
@@ -127,7 +121,7 @@ variable "ses_dmarc_report_email" {
 }
 
 variable "route53_zone_id" {
-  description = "Route 53 zone for the SES records. Null uses the environment zone of the global stack, or, without compute (local), leaves them uncreated: publish them yourself (ses_dns_records output)."
+  description = "Route 53 zone for the SES records. Null uses the environment zone of the global stack."
   type        = string
   default     = null
 }
