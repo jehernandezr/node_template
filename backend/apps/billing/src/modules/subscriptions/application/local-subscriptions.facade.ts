@@ -39,7 +39,7 @@ export class LocalSubscriptionsFacade extends SubscriptionsFacade {
 
   override async current(): Promise<CurrentSubscription> {
     const subscription = await this.subscriptions.find();
-    if (subscription === undefined) {
+    if (subscription === null) {
       throw new BillingError(BillingErrorCode.SubscriptionNotFound);
     }
     return {
@@ -50,7 +50,7 @@ export class LocalSubscriptionsFacade extends SubscriptionsFacade {
 
   override async entitlements(): Promise<Entitlements> {
     const subscription = await this.subscriptions.find();
-    if (subscription === undefined) {
+    if (subscription === null) {
       throw new BillingError(BillingErrorCode.SubscriptionNotFound);
     }
     return EntitlementsOf.subscription(
@@ -62,7 +62,7 @@ export class LocalSubscriptionsFacade extends SubscriptionsFacade {
   override closePeriod(
     tenantId: string,
     today: string,
-  ): Promise<ClosedSubscriptionPeriod | undefined> {
+  ): Promise<ClosedSubscriptionPeriod | null> {
     return this.closing.execute(tenantId, today);
   }
 

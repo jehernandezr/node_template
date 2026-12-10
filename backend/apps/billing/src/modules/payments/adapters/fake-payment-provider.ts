@@ -20,7 +20,7 @@ export class FakePaymentProvider extends PaymentProvider {
     return this.resultFor(request.attemptId);
   }
 
-  override async find(attemptId: string): Promise<PaymentResult | undefined> {
+  override async find(attemptId: string): Promise<PaymentResult | null> {
     return this.resultFor(attemptId);
   }
 

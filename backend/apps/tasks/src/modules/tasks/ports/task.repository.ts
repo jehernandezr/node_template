@@ -6,11 +6,11 @@ import type { Task } from '../domain/task.ts';
 /** Tasks of the tenant of the request context. */
 export abstract class TaskRepository {
   /**
-   * The current task, or `undefined` if it does not exist or is deleted.
+   * The current task, or `null` if it does not exist or is deleted.
    * @param taskId Task to read.
-   * @returns The task, or `undefined`.
+   * @returns The task, or `null`.
    */
-  abstract find(taskId: string): Promise<Task | undefined>;
+  abstract find(taskId: string): Promise<Task | null>;
 
   /**
    * The current tasks with those ids, in the requested order; those that do not exist are omitted.

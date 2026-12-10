@@ -56,46 +56,46 @@ export class TypeOrmPaymentAttempts
    * Reads the invoice attempt with that number, on the primary.
    * @param invoiceId Invoice of the attempt.
    * @param attempt Attempt number.
-   * @returns The attempt, or `undefined` if it is not recorded.
+   * @returns The attempt, or `null` if it is not recorded.
    */
   async find(
     invoiceId: string,
     attempt: number,
-  ): Promise<PaymentAttempt | undefined> {
+  ): Promise<PaymentAttempt | null> {
     const tenantId = this.tenantId();
     const row = await this.readPrimary((manager) =>
       manager.findOneBy(PaymentAttemptEntity, { tenantId, invoiceId, attempt }),
     );
-    return row === null ? undefined : TypeOrmPaymentAttempts.toDomain(row);
+    return row === null ? null : TypeOrmPaymentAttempts.toDomain(row);
   }
 
   /**
    * Reads the attempt with that id if it belongs to the invoice, on the primary.
    * @param invoiceId Invoice it must belong to.
    * @param id Attempt id.
-   * @returns The attempt, or `undefined` if it does not exist or belongs to another invoice.
+   * @returns The attempt, or `null` if it does not exist or belongs to another invoice.
    */
   async findById(
     invoiceId: string,
     id: string,
-  ): Promise<PaymentAttempt | undefined> {
+  ): Promise<PaymentAttempt | null> {
     const tenantId = this.tenantId();
     const row = await this.readPrimary((manager) =>
       manager.findOneBy(PaymentAttemptEntity, { tenantId, invoiceId, id }),
     );
-    return row === null ? undefined : TypeOrmPaymentAttempts.toDomain(row);
+    return row === null ? null : TypeOrmPaymentAttempts.toDomain(row);
   }
 
   /**
    * Reads the approved invoice attempt with that reference, on the primary.
    * @param invoiceId Invoice of the attempt.
    * @param reference Provider reference of the charge.
-   * @returns The attempt, or `undefined` if no approved attempt carries it.
+   * @returns The attempt, or `null` if no approved attempt carries it.
    */
   async findApproved(
     invoiceId: string,
     reference: string,
-  ): Promise<PaymentAttempt | undefined> {
+  ): Promise<PaymentAttempt | null> {
     const tenantId = this.tenantId();
     const row = await this.readPrimary((manager) =>
       manager.findOne(PaymentAttemptEntity, {
@@ -108,15 +108,15 @@ export class TypeOrmPaymentAttempts
         order: { attempt: 'ASC' },
       }),
     );
-    return row === null ? undefined : TypeOrmPaymentAttempts.toDomain(row);
+    return row === null ? null : TypeOrmPaymentAttempts.toDomain(row);
   }
 
   /**
    * Reads the invoice attempt with the highest number, on the primary.
    * @param invoiceId Invoice of the attempts.
-   * @returns The last attempt, or `undefined` if it has none.
+   * @returns The last attempt, or `null` if it has none.
    */
-  async latest(invoiceId: string): Promise<PaymentAttempt | undefined> {
+  async latest(invoiceId: string): Promise<PaymentAttempt | null> {
     const tenantId = this.tenantId();
     const row = await this.readPrimary((manager) =>
       manager.findOne(PaymentAttemptEntity, {
@@ -124,7 +124,7 @@ export class TypeOrmPaymentAttempts
         order: { attempt: 'DESC' },
       }),
     );
-    return row === null ? undefined : TypeOrmPaymentAttempts.toDomain(row);
+    return row === null ? null : TypeOrmPaymentAttempts.toDomain(row);
   }
 
   /**

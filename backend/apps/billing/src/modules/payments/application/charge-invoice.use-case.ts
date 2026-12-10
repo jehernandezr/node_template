@@ -39,7 +39,7 @@ export class ChargeInvoiceUseCase {
       request.invoiceId,
       request.attempt,
     );
-    if (existing === undefined) {
+    if (existing === null) {
       return this.chargeNew(request);
     }
     if (existing.status !== PaymentStatus.Requested) {
@@ -72,7 +72,7 @@ export class ChargeInvoiceUseCase {
       return { status: PaymentStatus.Requested };
     }
     const answered = await this.provider.find(open.id);
-    if (answered === undefined) {
+    if (answered === null) {
       return this.send(open.id, request);
     }
     await this.resolve(request.tenantId, open.id, answered);

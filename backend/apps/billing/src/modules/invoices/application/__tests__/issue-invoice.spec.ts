@@ -43,7 +43,7 @@ describe('IssueInvoiceUseCase', () => {
 
     await expect(
       harness.issueInvoice().execute(TENANT, TODAY),
-    ).resolves.toBeUndefined();
+    ).resolves.toBeNull();
     expect(harness.invoices.all()).toHaveLength(1);
   });
 
@@ -67,7 +67,7 @@ describe('IssueInvoiceUseCase', () => {
 
     const issued = await harness.issueInvoice().execute(TENANT, '2026-12-16');
 
-    expect(issued).toBeUndefined();
+    expect(issued).toBeNull();
     expect(harness.invoices.all()).toEqual([]);
     expect(harness.bus.types()).not.toContain(InvoiceIssuedEvent.type);
   });

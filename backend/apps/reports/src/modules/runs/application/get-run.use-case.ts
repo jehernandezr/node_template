@@ -21,10 +21,10 @@ export class GetRunUseCase {
    */
   async execute(runId: string): Promise<ReportRunDetail> {
     const run = await this.runs.find(runId);
-    if (run === undefined) {
+    if (run === null) {
       throw new ReportsError(ReportsErrorCode.RunNotFound);
     }
-    const result = run.isReady() ? await this.results.load(runId) : undefined;
+    const result = run.isReady() ? await this.results.load(runId) : null;
     return RunViews.detail(run.snapshot(), result);
   }
 }

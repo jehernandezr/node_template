@@ -67,16 +67,16 @@ export class TaskCursors {
   }
 
   /**
-   * The change a changes cursor points after, or `undefined` for the first page.
+   * The change a changes cursor points after, or `null` for the first page.
    * @param cursor Cursor sent by the client.
-   * @returns The change position, or `undefined`.
+   * @returns The change position, or `null`.
    * @throws CriteriaError `InvalidValue` if the cursor is malformed.
    */
   changeOf(
     cursor: string | undefined,
-  ): { readonly updatedAt: Date; readonly id: string } | undefined {
+  ): { readonly updatedAt: Date; readonly id: string } | null {
     if (cursor === undefined) {
-      return undefined;
+      return null;
     }
     const decoded = this.codec.decode(cursor);
     const [updatedAt] = decoded.values;

@@ -22,9 +22,7 @@ export class ListTaskChangesUseCase {
     const limit = query.limit ?? TasksDefaults.pageSize;
     const changes = await this.tasks.changes({
       updatedAfter:
-        query.updatedAfter === undefined
-          ? undefined
-          : new Date(query.updatedAfter),
+        query.updatedAfter === undefined ? null : new Date(query.updatedAfter),
       after: this.cursors.changeOf(query.after),
       limit: limit + 1,
     });

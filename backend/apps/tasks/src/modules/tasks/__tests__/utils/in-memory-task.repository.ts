@@ -14,10 +14,10 @@ export class InMemoryTaskRepository extends TaskRepository {
     super();
   }
 
-  override async find(taskId: string): Promise<Task | undefined> {
+  override async find(taskId: string): Promise<Task | null> {
     const row = this.visible(taskId);
     return row === undefined || row.deletedAt !== undefined
-      ? undefined
+      ? null
       : Task.rehydrate(row);
   }
 
@@ -25,7 +25,7 @@ export class InMemoryTaskRepository extends TaskRepository {
     taskIds: readonly string[],
   ): Promise<readonly Task[]> {
     const found = await Promise.all(taskIds.map((id) => this.find(id)));
-    return found.filter((task): task is Task => task !== undefined);
+    return found.filter((task): task is Task => task !== null);
   }
 
   override async insert(task: Task): Promise<Task> {
@@ -60,14 +60,13 @@ export class InMemoryTaskRepository extends TaskRepository {
     const key = (row: TaskState): string =>
       `${row.updatedAt.toISOString()}|${row.id}`;
     const after =
-      request.after === undefined
+      request.after === null
         ? ''
         : `${request.after.updatedAt.toISOString()}|${request.after.id}`;
     return this.ofTenant()
       .filter(
         (row) =>
-          request.updatedAfter === undefined ||
-          row.updatedAt > request.updatedAfter,
+          request.updatedAfter === null || row.updatedAt > request.updatedAfter,
       )
       .filter((row) => key(row) > after)
       .sort((a, b) => key(a).localeCompare(key(b)))

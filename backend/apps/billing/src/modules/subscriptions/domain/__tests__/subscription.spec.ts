@@ -228,7 +228,7 @@ describe('Subscription', () => {
         trialDays: 14,
       });
 
-      expect(subscription.closePeriod(START)).toBeUndefined();
+      expect(subscription.closePeriod(START)).toBeNull();
       expect(subscription.snapshot()).toMatchObject({
         status: SubscriptionStatus.Active,
         period: { start: '2026-12-04' },
@@ -279,7 +279,7 @@ describe('Subscription', () => {
         SubscriptionStatus.Suspended,
       );
       expect(subscription.snapshot().status).toBe(SubscriptionStatus.Active);
-      expect(subscription.settle(START, '2026-12-03')).toBeUndefined();
+      expect(subscription.settle(START, '2026-12-03')).toBeNull();
     });
 
     it('starts a new period on the day it comes back from a suspension of months, so the months suspended are not due', () => {

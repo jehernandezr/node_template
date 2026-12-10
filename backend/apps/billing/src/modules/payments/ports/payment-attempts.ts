@@ -14,41 +14,41 @@ export abstract class PaymentAttempts {
    * Finds an attempt by its number within the invoice.
    * @param invoiceId Invoice of the attempt.
    * @param attempt Attempt number, starting at 1.
-   * @returns The attempt, or `undefined` if it was never recorded.
+   * @returns The attempt, or `null` if it was never recorded.
    */
   abstract find(
     invoiceId: string,
     attempt: number,
-  ): Promise<PaymentAttempt | undefined>;
+  ): Promise<PaymentAttempt | null>;
 
   /**
    * Finds an attempt by the id that traveled to the provider as the idempotency key.
    * @param invoiceId Invoice the attempt must belong to.
    * @param id Attempt id.
-   * @returns The attempt, or `undefined` if it does not exist or belongs to another invoice.
+   * @returns The attempt, or `null` if it does not exist or belongs to another invoice.
    */
   abstract findById(
     invoiceId: string,
     id: string,
-  ): Promise<PaymentAttempt | undefined>;
+  ): Promise<PaymentAttempt | null>;
 
   /**
    * Finds the approved attempt of the invoice that carries the provider reference of its charge.
    * @param invoiceId Invoice of the attempt.
    * @param reference Provider reference of the charge.
-   * @returns The attempt, or `undefined` if no approved attempt of the invoice carries that reference.
+   * @returns The attempt, or `null` if no approved attempt of the invoice carries that reference.
    */
   abstract findApproved(
     invoiceId: string,
     reference: string,
-  ): Promise<PaymentAttempt | undefined>;
+  ): Promise<PaymentAttempt | null>;
 
   /**
    * Returns the invoice attempt with the highest number: the only one that can still be open.
    * @param invoiceId Invoice of the attempts.
-   * @returns The last attempt, or `undefined` if the invoice was never charged.
+   * @returns The last attempt, or `null` if the invoice was never charged.
    */
-  abstract latest(invoiceId: string): Promise<PaymentAttempt | undefined>;
+  abstract latest(invoiceId: string): Promise<PaymentAttempt | null>;
 
   /**
    * Stores the response of a still open attempt (`Requested` or `Pending`); a resolved one does not change.

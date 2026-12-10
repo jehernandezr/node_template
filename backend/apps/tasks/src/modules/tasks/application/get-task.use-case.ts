@@ -17,7 +17,7 @@ export class GetTaskUseCase {
    */
   async execute(taskId: string): Promise<TaskView> {
     const task = await this.tasks.find(taskId);
-    if (task === undefined) {
+    if (task === null) {
       throw TasksError.notFound();
     }
     return TaskViews.of(task);

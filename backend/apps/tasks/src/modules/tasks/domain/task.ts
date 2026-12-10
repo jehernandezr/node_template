@@ -63,21 +63,21 @@ export class Task {
    * @param changes Fields to change.
    * @param expectedVersion Version the client read; not checked when omitted.
    * @param now Instant of the change.
-   * @returns The changed fields, or `undefined`.
+   * @returns The changed fields, or `null`.
    * @throws TasksError `TASKS.TASK.VERSION_CONFLICT` if `expectedVersion` is not the current version.
    */
   change(
     changes: TaskChanges,
     expectedVersion: number | undefined,
     now: Date,
-  ): TaskChangeSet | undefined {
+  ): TaskChangeSet | null {
     const current = this.state.version ?? 0;
     if (expectedVersion !== undefined && expectedVersion !== current) {
       throw TasksError.versionConflict(expectedVersion, current);
     }
     const changedFields = this.changedFields(changes);
     if (changedFields.length === 0) {
-      return undefined;
+      return null;
     }
     const statusBefore = this.state.status;
     this.state = {

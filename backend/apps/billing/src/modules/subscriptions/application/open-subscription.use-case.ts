@@ -33,7 +33,7 @@ export class OpenSubscriptionUseCase {
   execute(tenantId: string): Promise<CurrentSubscription> {
     return this.transactions.runInTransaction(async () => {
       const existing = await this.subscriptions.find();
-      if (existing !== undefined) {
+      if (existing !== null) {
         return {
           subscription: existing.snapshot(),
           plan: await this.plans.require(existing.snapshot().planId),

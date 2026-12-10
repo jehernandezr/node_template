@@ -18,7 +18,7 @@ export class MailedCode {
    * @returns The matcher.
    */
   static carriedBy(kind: MailedCodeKind): MailMatcher {
-    return (message) => MailedCode.find(kind, message.text) !== undefined;
+    return (message) => MailedCode.find(kind, message.text) !== null;
   }
 
   /**
@@ -30,13 +30,13 @@ export class MailedCode {
    */
   static of(kind: MailedCodeKind, message: MailMessage): string {
     const code = MailedCode.find(kind, message.text);
-    if (code === undefined) {
+    if (code === null) {
       throw new Error(`The email "${message.subject}" has no ${kind} code`);
     }
     return code;
   }
 
-  private static find(kind: MailedCodeKind, text: string): string | undefined {
-    return MailedCode.PATTERNS[kind].exec(text)?.[1];
+  private static find(kind: MailedCodeKind, text: string): string | null {
+    return MailedCode.PATTERNS[kind].exec(text)?.[1] ?? null;
   }
 }

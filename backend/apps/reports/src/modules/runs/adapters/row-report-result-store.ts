@@ -19,7 +19,7 @@ export class RowReportResultStore
     await this.writeResult(runId, { ...result });
   }
 
-  async load(runId: string): Promise<ReportResult | undefined> {
+  async load(runId: string): Promise<ReportResult | null> {
     const tenantId = this.tenantId();
     const row = await this.read((manager) =>
       manager.findOne(ReportRunEntity, {
@@ -28,7 +28,7 @@ export class RowReportResultStore
       }),
     );
     if (row === null || row.result === null) {
-      return undefined;
+      return null;
     }
     return row.result as unknown as ReportResult;
   }

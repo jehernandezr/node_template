@@ -18,9 +18,9 @@ export abstract class InvoiceRepository {
   /**
    * Reads an invoice of the tenant in scope.
    * @param invoiceId Invoice to read.
-   * @returns The invoice, or `undefined` when the tenant does not have it.
+   * @returns The invoice, or `null` when the tenant does not have it.
    */
-  abstract find(invoiceId: string): Promise<Invoice | undefined>;
+  abstract find(invoiceId: string): Promise<Invoice | null>;
   /**
    * Saves the changes of an invoice.
    * @param invoice Invoice read earlier and changed.

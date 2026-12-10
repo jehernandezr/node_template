@@ -19,9 +19,9 @@ export abstract class ReportRunRepository {
   /**
    * Reads a run of the tenant in scope.
    * @param runId Run to read.
-   * @returns The run, or `undefined`.
+   * @returns The run, or `null`.
    */
-  abstract find(runId: string): Promise<ReportRun | undefined>;
+  abstract find(runId: string): Promise<ReportRun | null>;
   /**
    * Saves the changes and returns the run with its new version.
    * @param run Run read earlier and changed.

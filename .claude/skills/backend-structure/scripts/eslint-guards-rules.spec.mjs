@@ -270,7 +270,7 @@ describe('eslint.baseline.json', () => {
     assert.ok(baseline['no-global-module'].length <= 7);
     assert.ok(baseline['no-new-collaborator'].length <= 1);
     assert.ok(baseline['no-shard-scope'].length <= 100);
-    assert.ok(baseline['no-undefined-absence'].length <= 137);
+    assert.ok(baseline['no-undefined-absence'].length <= 94);
   });
 });
 
@@ -567,6 +567,44 @@ describe('guards/no-undefined-absence', () => {
           'export class Finder {',
           '  find(id: string | undefined): string | null { const seen: string | undefined = id; return seen ?? null; }',
           '  stop(): void { return; }',
+          '}',
+        ].join('\n'),
+      ),
+      [],
+    );
+  });
+
+  it('rejects an indexed element returned as is where null marks absence', () => {
+    assert.deepEqual(
+      harness.reported(
+        CORE,
+        [
+          'export class Rows {',
+          '  constructor(private readonly rows: string[]) {}',
+          '  first(): string | null { return this.rows[0]; }',
+          '  async only(): Promise<string | null> { const [row] = this.rows; return row; }',
+          '  async read(): Promise<string | null> { return this.run(async () => (await this.all())[0]); }',
+          '  async all(): Promise<string[]> { return this.rows; }',
+          '  async run<T>(work: () => Promise<T>): Promise<T> { return work(); }',
+          '}',
+        ].join('\n'),
+      ),
+      [RULE, RULE, RULE],
+    );
+  });
+
+  it('accepts an indexed element with ?? null, and indexing where null does not mark absence', () => {
+    assert.deepEqual(
+      harness.reported(
+        CORE,
+        [
+          'export class Rows {',
+          '  constructor(private readonly rows: string[]) {}',
+          '  first(): string | null { return this.rows[0] ?? null; }',
+          '  async only(): Promise<string | null> { const [row] = this.rows; return row ?? null; }',
+          '  at(index: number): string { return this.rows[index] as string; }',
+          '  firsts(): (string | null)[] { return this.rows.map((row) => row.split(",")[0] ?? null); }',
+          '  names(): string | null { const parts = this.rows.map((row) => row[0]); return parts.join() || null; }',
           '}',
         ].join('\n'),
       ),

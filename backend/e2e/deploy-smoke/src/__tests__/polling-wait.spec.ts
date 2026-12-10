@@ -7,7 +7,7 @@ describe('PollingWait', () => {
     let calls = 0;
 
     const value = await wait.until(
-      () => Promise.resolve(++calls < 3 ? undefined : 'done'),
+      () => Promise.resolve(++calls < 3 ? null : 'done'),
       1_000,
       'The answer',
     );
@@ -18,7 +18,7 @@ describe('PollingWait', () => {
 
   it('names what it waited for when the time runs out', async () => {
     await expect(
-      wait.until(() => Promise.resolve(undefined), 20, 'The saga'),
+      wait.until(() => Promise.resolve(null), 20, 'The saga'),
     ).rejects.toThrow('The saga did not arrive within 20 ms');
   });
 });

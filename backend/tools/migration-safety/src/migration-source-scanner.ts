@@ -160,7 +160,7 @@ export class MigrationSourceScanner {
         checker,
         resolving,
       );
-      if (elements !== undefined) {
+      if (elements !== null) {
         const [separator] = node.arguments;
         return elements.join(
           separator === undefined
@@ -171,7 +171,7 @@ export class MigrationSourceScanner {
     }
     if (ts.isIdentifier(node)) {
       const mutable = this.mutableDeclarationOf(node, checker);
-      if (mutable !== undefined) {
+      if (mutable !== null) {
         return resolving.has(node)
           ? MigrationSourceScanner.SUBSTITUTION
           : this.valueAt(mutable, node, checker, new Set([...resolving, node]));
@@ -193,7 +193,7 @@ export class MigrationSourceScanner {
     node: ts.Node,
     checker: ts.TypeChecker,
     resolving: ReadonlySet<ts.Node>,
-  ): string[] | undefined {
+  ): string[] | null {
     if (ts.isParenthesizedExpression(node)) {
       return this.elementsOf(node.expression, checker, resolving);
     }
@@ -212,7 +212,7 @@ export class MigrationSourceScanner {
         );
       }
     }
-    return undefined;
+    return null;
   }
 
   private isStringMethodCall(
@@ -226,19 +226,21 @@ export class MigrationSourceScanner {
     );
   }
 
-  /** The `let` or `var` declaration a name refers to, by scope. */
+  /** The `let` or `var` declaration a name refers to, by scope, or `null`. */
   private mutableDeclarationOf(
     node: ts.Identifier,
     checker: ts.TypeChecker,
-  ): ts.VariableDeclaration | undefined {
-    return checker
-      .getSymbolAtLocation(node)
-      ?.declarations?.find(
-        (declaration): declaration is ts.VariableDeclaration =>
-          ts.isVariableDeclaration(declaration) &&
-          ts.isVariableDeclarationList(declaration.parent) &&
-          (declaration.parent.flags & ts.NodeFlags.Const) === 0,
-      );
+  ): ts.VariableDeclaration | null {
+    return (
+      checker
+        .getSymbolAtLocation(node)
+        ?.declarations?.find(
+          (declaration): declaration is ts.VariableDeclaration =>
+            ts.isVariableDeclaration(declaration) &&
+            ts.isVariableDeclarationList(declaration.parent) &&
+            (declaration.parent.flags & ts.NodeFlags.Const) === 0,
+        ) ?? null
+    );
   }
 
   /**
@@ -292,9 +294,9 @@ export class MigrationSourceScanner {
     const upSql: string[] = [];
     const upCalls: string[] = [];
     const seen = new Set<ts.Node>();
-    const follow = (nodes: readonly (ts.Node | undefined)[]): void => {
+    const follow = (nodes: readonly (ts.Node | null)[]): void => {
       for (const node of nodes) {
-        if (node !== undefined) visit(node);
+        if (node !== null) visit(node);
       }
     };
     const visit = (node: ts.Node): void => {
@@ -321,7 +323,7 @@ export class MigrationSourceScanner {
       }
       if (ts.isIdentifier(node)) {
         if (this.isDeclaredName(node)) return;
-        if (this.mutableDeclarationOf(node, checker) !== undefined) {
+        if (this.mutableDeclarationOf(node, checker) !== null) {
           upSql.push(this.textOf(node, checker));
         }
         follow(this.targetsOf(node, checker));
@@ -353,7 +355,7 @@ export class MigrationSourceScanner {
       }
       ts.forEachChild(node, visit);
     };
-    follow([up.body]);
+    follow([up.body ?? null]);
     return { upSql, upCalls };
   }
 
@@ -372,22 +374,22 @@ export class MigrationSourceScanner {
   private membersNamed(
     owner: ts.ClassLikeDeclaration,
     name: string,
-  ): (ts.Node | undefined)[] {
+  ): (ts.Node | null)[] {
     return owner.members
       .filter((member) => this.nameOf(member) === name)
       .map((member) =>
         ts.isMethodDeclaration(member) || ts.isGetAccessor(member)
-          ? member.body
+          ? (member.body ?? null)
           : ts.isPropertyDeclaration(member)
-            ? member.initializer
-            : undefined,
+            ? (member.initializer ?? null)
+            : null,
       );
   }
 
-  private nameOf(member: ts.ClassElement): string | undefined {
+  private nameOf(member: ts.ClassElement): string | null {
     return member.name !== undefined &&
       (ts.isIdentifier(member.name) || ts.isStringLiteral(member.name))
       ? member.name.text
-      : undefined;
+      : null;
   }
 }

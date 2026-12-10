@@ -53,7 +53,7 @@ export interface InvoiceState {
   /** Rejected charges of the invoice; the next charge attempt is number `failedAttempts + 1`. */
   readonly failedAttempts: number;
   /** When it is due for collection: at issue time and after each rejection per the schedule. Without a value, it is not charged automatically. */
-  readonly nextCollectionAt?: Date;
+  readonly nextCollectionAt: Date | null;
   readonly paidAt?: Date;
   readonly version?: number;
 }
@@ -129,7 +129,7 @@ export class Invoice {
     return (
       (this.state.status === InvoiceStatus.Issued ||
         this.state.status === InvoiceStatus.Failed) &&
-      next !== undefined &&
+      next !== null &&
       next.getTime() <= now.getTime()
     );
   }
@@ -169,7 +169,7 @@ export class Invoice {
       ...this.state,
       status: InvoiceStatus.Paid,
       paidAt: at,
-      nextCollectionAt: undefined,
+      nextCollectionAt: null,
     };
     return true;
   }

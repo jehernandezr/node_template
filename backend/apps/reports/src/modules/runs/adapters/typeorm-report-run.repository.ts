@@ -31,7 +31,7 @@ export class TypeOrmReportRunRepository
     return this.insertOwned(ReportRunEntity, ReportRunMapper.toRow(run));
   }
 
-  async find(runId: string): Promise<ReportRun | undefined> {
+  async find(runId: string): Promise<ReportRun | null> {
     const tenantId = this.tenantId();
     const [run] = await this.readPrimary(async (manager) =>
       this.runsOf(
@@ -39,13 +39,13 @@ export class TypeOrmReportRunRepository
         await manager.findBy(ReportRunEntity, { id: runId, tenantId }),
       ),
     );
-    return run;
+    return run ?? null;
   }
 
   async update(run: ReportRun): Promise<ReportRun> {
     await this.updateOwned(ReportRunEntity, ReportRunMapper.toRow(run));
     const saved = await this.find(run.snapshot().id);
-    if (saved === undefined) {
+    if (saved === null) {
       throw new OptimisticLockError('report_runs', run.snapshot().version ?? 0);
     }
     return saved;

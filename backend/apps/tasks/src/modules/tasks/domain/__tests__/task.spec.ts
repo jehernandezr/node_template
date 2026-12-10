@@ -61,7 +61,7 @@ describe('Task', () => {
 
       const change = task.change({ title: 'Send the invoice' }, 3, LATER);
 
-      expect(change).toBeUndefined();
+      expect(change).toBeNull();
       expect(task.snapshot().updatedAt).toEqual(NOW);
     });
 

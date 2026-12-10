@@ -10,8 +10,8 @@ export class InMemoryResults extends ReportResultStore {
     this.saved.set(runId, result);
   }
 
-  override async load(runId: string): Promise<ReportResult | undefined> {
-    return this.saved.get(runId);
+  override async load(runId: string): Promise<ReportResult | null> {
+    return this.saved.get(runId) ?? null;
   }
 
   override async discard(runId: string): Promise<void> {

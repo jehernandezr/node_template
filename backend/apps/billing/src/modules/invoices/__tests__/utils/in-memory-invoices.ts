@@ -16,11 +16,9 @@ export class InMemoryInvoices extends InvoiceRepository {
     );
   }
 
-  override async find(invoiceId: string): Promise<Invoice | undefined> {
+  override async find(invoiceId: string): Promise<Invoice | null> {
     const invoice = this.stored.get(invoiceId);
-    return invoice === undefined
-      ? undefined
-      : Invoice.rehydrate(invoice.snapshot());
+    return invoice === undefined ? null : Invoice.rehydrate(invoice.snapshot());
   }
 
   override async update(invoice: Invoice): Promise<void> {

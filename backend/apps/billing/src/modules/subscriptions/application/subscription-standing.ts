@@ -67,7 +67,7 @@ export class SubscriptionStanding {
         plan.snapshot(),
         BillingPeriod.dateOf(this.clock.now()),
       );
-      if (previous === undefined) {
+      if (previous === null) {
         return;
       }
       await this.subscriptions.update(subscription);
@@ -94,7 +94,7 @@ export class SubscriptionStanding {
     return this.transactions.runInTransaction(async () => {
       await this.subscriptions.lock();
       const subscription = await this.subscriptions.find();
-      if (subscription !== undefined) {
+      if (subscription !== null) {
         await apply(subscription);
       }
     });

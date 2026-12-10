@@ -16,12 +16,12 @@ export class InMemoryRuns extends ReportRunRepository {
     this.save(run, 1);
   }
 
-  override async find(runId: string): Promise<ReportRun | undefined> {
+  override async find(runId: string): Promise<ReportRun | null> {
     if (this.unreadable.has(runId)) {
       throw new Error(`run ${runId} cannot be read`);
     }
     const run = this.stored.get(runId);
-    return run === undefined ? undefined : ReportRun.rehydrate(run.snapshot());
+    return run === undefined ? null : ReportRun.rehydrate(run.snapshot());
   }
 
   override async update(run: ReportRun): Promise<ReportRun> {

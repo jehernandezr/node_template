@@ -172,9 +172,9 @@ export class Subscription {
    * Moves to the next period. An ending trial activates the subscription without an invoice (`undefined`); a
    * paid period returns what its invoice charges.
    * @param plan Current plan.
-   * @returns What the invoice charges, or `undefined` for a trial.
+   * @returns What the invoice charges, or `null` for a trial.
    */
-  closePeriod(plan: SubscribedPlan): ClosedPeriod | undefined {
+  closePeriod(plan: SubscribedPlan): ClosedPeriod | null {
     const closing = this.state;
     this.state = {
       ...closing,
@@ -187,7 +187,7 @@ export class Subscription {
       prorationMinor: 0,
     };
     return closing.status === SubscriptionStatus.Trialing
-      ? undefined
+      ? null
       : {
           period: closing.period,
           planId: closing.periodPlanId,
@@ -232,20 +232,20 @@ export class Subscription {
   }
 
   /**
-   * Returns to active after a payment. Returns the state it left, or `undefined` if it was already current. A past-due
+   * Returns to active after a payment. Returns the state it left, or `null` if it was already current. A past-due
    * subscription keeps its period, because it kept using the plan. A suspended one starts a new period today with the current
    * plan: the months of suspension were not used and are not charged, and neither is the period the suspension left open.
    * @param plan Current plan.
    * @param today Day of the payment.
-   * @returns The status it left, or `undefined`.
+   * @returns The status it left, or `null`.
    */
-  settle(plan: SubscribedPlan, today: string): SubscriptionStatus | undefined {
+  settle(plan: SubscribedPlan, today: string): SubscriptionStatus | null {
     const previous = this.state.status;
     if (
       previous !== SubscriptionStatus.PastDue &&
       previous !== SubscriptionStatus.Suspended
     ) {
-      return undefined;
+      return null;
     }
     const restarts = previous === SubscriptionStatus.Suspended;
     this.state = {

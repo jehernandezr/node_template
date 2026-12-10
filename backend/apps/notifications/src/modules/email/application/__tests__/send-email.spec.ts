@@ -42,7 +42,7 @@ class InMemoryLedger extends EmailLedger {
   }
 
   override async find(messageId: string) {
-    return this.records.get(messageId);
+    return this.records.get(messageId) ?? null;
   }
 
   override async reserve(

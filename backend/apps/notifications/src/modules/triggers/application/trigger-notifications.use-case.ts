@@ -36,7 +36,7 @@ export class TriggerNotificationsUseCase {
     alert: SecurityAlertRaisedPayload,
   ): Promise<void> {
     const recipient = await this.recipients.find(alert.userId);
-    if (recipient !== undefined) {
+    if (recipient !== null) {
       await this.notifyRef(
         messageId,
         recipient.ref.homeTenantId,
@@ -136,7 +136,7 @@ export class TriggerNotificationsUseCase {
     reference: string,
   ): Promise<void> {
     const recipient = await this.recipients.find(userId);
-    if (recipient !== undefined) {
+    if (recipient !== null) {
       await this.notifyRef(messageId, tenantId, recipient.ref, type, reference);
     }
   }

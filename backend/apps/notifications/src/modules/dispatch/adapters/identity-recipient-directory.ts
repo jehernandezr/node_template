@@ -18,7 +18,7 @@ export class IdentityRecipientDirectory extends RecipientDirectory {
   }
 
   /** @throws IdentityUnavailableError if identity does not respond. */
-  override async find(userId: string): Promise<Recipient | undefined> {
+  override async find(userId: string): Promise<Recipient | null> {
     const outcome = await this.client.call(
       GetUserProfileCall,
       { userId },
@@ -28,7 +28,7 @@ export class IdentityRecipientDirectory extends RecipientDirectory {
       outcome.kind === CallOutcomeKind.BusinessError &&
       outcome.code === IdentityErrorCode.UserNotFound
     ) {
-      return undefined;
+      return null;
     }
     if (outcome.kind !== CallOutcomeKind.Success) {
       throw new IdentityUnavailableError(GetUserProfileCall.id, outcome.kind);

@@ -51,11 +51,13 @@ export class Plan {
   }
 
   /**
-   * The metric limit, or `undefined` if the plan does not limit it.
+   * The metric limit, or `null` if the plan does not limit it.
    * @param metric Metric to read.
-   * @returns The limit, or `undefined` when unlimited.
+   * @returns The limit, or `null` when unlimited.
    */
-  limitOf(metric: UsageMetric): number | undefined {
-    return this.state.quotas.find((quota) => quota.metric === metric)?.limit;
+  limitOf(metric: UsageMetric): number | null {
+    return (
+      this.state.quotas.find((quota) => quota.metric === metric)?.limit ?? null
+    );
   }
 }

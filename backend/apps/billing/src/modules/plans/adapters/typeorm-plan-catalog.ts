@@ -29,17 +29,17 @@ export class TypeOrmPlanCatalog extends PlanCatalog {
     );
   }
 
-  override async find(planId: string): Promise<Plan | undefined> {
+  override async find(planId: string): Promise<Plan | null> {
     return this.run(async (manager) => {
       const rows = await manager.findBy(PlanEntity, { id: planId });
-      return (await this.withQuotas(manager, rows))[0];
+      return (await this.withQuotas(manager, rows))[0] ?? null;
     });
   }
 
-  override async findByCode(code: string): Promise<Plan | undefined> {
+  override async findByCode(code: string): Promise<Plan | null> {
     return this.run(async (manager) => {
       const rows = await manager.findBy(PlanEntity, { code });
-      return (await this.withQuotas(manager, rows))[0];
+      return (await this.withQuotas(manager, rows))[0] ?? null;
     });
   }
 

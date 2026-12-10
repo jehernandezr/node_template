@@ -310,7 +310,7 @@ new ContainerRuntime(process.env).describeIfAvailable(
           await released;
           const subscriptions = app.get(SubscriptionRepository);
           const subscription = await subscriptions.find();
-          if (subscription !== undefined) {
+          if (subscription !== null) {
             await subscriptions.update(subscription);
           }
         }),

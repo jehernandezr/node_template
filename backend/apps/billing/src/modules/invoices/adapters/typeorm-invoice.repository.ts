@@ -44,7 +44,7 @@ export class TypeOrmInvoiceRepository
     );
   }
 
-  async find(invoiceId: string): Promise<Invoice | undefined> {
+  async find(invoiceId: string): Promise<Invoice | null> {
     const tenantId = this.tenantId();
     return this.readPrimary(async (manager) => {
       const row = await manager.findOneBy(InvoiceEntity, {
@@ -52,8 +52,8 @@ export class TypeOrmInvoiceRepository
         tenantId,
       });
       return row === null
-        ? undefined
-        : (await this.withLines(manager, [row]))[0];
+        ? null
+        : ((await this.withLines(manager, [row]))[0] ?? null);
     });
   }
 

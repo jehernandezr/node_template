@@ -9,11 +9,11 @@ export abstract class ReportResultStore {
    */
   abstract save(runId: string, result: ReportResult): Promise<void>;
   /**
-   * The stored result, or `undefined` if there is none or it was already deleted.
+   * The stored result, or `null` if there is none or it was already deleted.
    * @param runId Run to read.
-   * @returns The result, or `undefined`.
+   * @returns The result, or `null`.
    */
-  abstract load(runId: string): Promise<ReportResult | undefined>;
+  abstract load(runId: string): Promise<ReportResult | null>;
   /**
    * Deletes the result of a run; nothing happens when it is gone.
    * @param runId Run whose result is deleted.

@@ -23,12 +23,12 @@ export class TypeOrmPreferencesRepository
     super(kit);
   }
 
-  async find(userId: string): Promise<NotificationPreferences | undefined> {
+  async find(userId: string): Promise<NotificationPreferences | null> {
     const row = await this.read((manager) =>
       manager.findOneBy(NotificationPreferencesEntity, { userId }),
     );
     return row === null
-      ? undefined
+      ? null
       : NotificationPreferences.of({
           enabled: row.enabled.map((entry) => ({
             type: entry.type as NotificationType,
