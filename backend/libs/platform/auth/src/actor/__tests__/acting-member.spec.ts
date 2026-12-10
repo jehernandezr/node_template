@@ -65,7 +65,7 @@ describe('ActingMember', () => {
   });
 
   it('rejects a route without an actor as unauthenticated', () => {
-    expect(() => ActingMember.of(undefined)).toThrow(
+    expect(() => ActingMember.of(null)).toThrow(
       expect.objectContaining(unauthenticated),
     );
   });
@@ -90,7 +90,7 @@ describe('ActingUser', () => {
   });
 
   it('rejects a route without an actor', () => {
-    expect(() => ActingUser.of(undefined)).toThrow(
+    expect(() => ActingUser.of(null)).toThrow(
       expect.objectContaining(unauthenticated),
     );
   });

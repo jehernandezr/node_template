@@ -82,9 +82,7 @@ export class UsersController {
    * @returns The profile.
    */
   @Endpoint(GetProfileRoute)
-  async getProfile(
-    @CurrentActor() actor: Actor | undefined,
-  ): Promise<UserProfile> {
+  async getProfile(@CurrentActor() actor: Actor | null): Promise<UserProfile> {
     const user = ActingUser.of(actor);
     return UserProfileView.of(
       await this.reader.getByRef(ActingUser.refOf(user)),
@@ -100,7 +98,7 @@ export class UsersController {
   @Endpoint(UpdateProfileRoute)
   updateProfile(
     @Input() input: UpdateProfileRequest,
-    @CurrentActor() actor: Actor | undefined,
+    @CurrentActor() actor: Actor | null,
   ): Promise<UserProfile> {
     return this.update.execute(ActingUser.refOf(ActingUser.of(actor)), input);
   }
@@ -113,7 +111,7 @@ export class UsersController {
   @Endpoint(RequestEmailChangeRoute, { rateLimit: RateLimitTier.Sensitive })
   async requestEmailChange(
     @Input() input: EmailChangeRequest,
-    @CurrentActor() actor: Actor | undefined,
+    @CurrentActor() actor: Actor | null,
   ): Promise<void> {
     await this.requestChange.execute(
       ActingUser.refOf(ActingUser.of(actor)),
@@ -129,7 +127,7 @@ export class UsersController {
   @Endpoint(ConfirmEmailChangeRoute, { rateLimit: RateLimitTier.Sensitive })
   async confirmEmailChange(
     @Input() input: EmailChangeConfirmRequest,
-    @CurrentActor() actor: Actor | undefined,
+    @CurrentActor() actor: Actor | null,
   ): Promise<void> {
     await this.confirmChange.execute(
       ActingUser.refOf(ActingUser.of(actor)),
@@ -144,7 +142,7 @@ export class UsersController {
    */
   @Endpoint(StartAccountDeletionRoute)
   startAccountDeletion(
-    @CurrentActor() actor: Actor | undefined,
+    @CurrentActor() actor: Actor | null,
   ): Promise<AccountDeletionStarted> {
     return this.accountDeletion.execute(ActingUser.refOf(ActingUser.of(actor)));
   }

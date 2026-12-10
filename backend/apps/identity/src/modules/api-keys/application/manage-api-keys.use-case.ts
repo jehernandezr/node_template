@@ -88,7 +88,7 @@ export class ManageApiKeysUseCase {
    */
   async create(
     tenantId: string,
-    actor: Actor | undefined,
+    actor: Actor | null,
     request: CreateApiKeyRequest,
   ): Promise<CreatedApiKey> {
     await this.assertGrantable(tenantId, actor, request.serviceAccountId);
@@ -113,7 +113,7 @@ export class ManageApiKeysUseCase {
    */
   async rotate(
     tenantId: string,
-    actor: Actor | undefined,
+    actor: Actor | null,
     apiKeyId: string,
   ): Promise<CreatedApiKey> {
     const current = await this.repository.findKey(apiKeyId);
@@ -189,7 +189,7 @@ export class ManageApiKeysUseCase {
 
   private async assertGrantable(
     tenantId: string,
-    actor: Actor | undefined,
+    actor: Actor | null,
     serviceAccountId: string,
   ): Promise<void> {
     const account = await this.repository.findServiceAccount(serviceAccountId);
@@ -256,11 +256,11 @@ export class ManageApiKeysUseCase {
     };
   }
 
-  private static actorIdOf(actor: Actor | undefined): string {
-    if (actor !== undefined && ActorGuards.isUser(actor)) {
+  private static actorIdOf(actor: Actor | null): string {
+    if (actor !== null && ActorGuards.isUser(actor)) {
       return actor.userId;
     }
-    return actor !== undefined && ActorGuards.isServiceAccount(actor)
+    return actor !== null && ActorGuards.isServiceAccount(actor)
       ? actor.serviceAccountId
       : '';
   }

@@ -95,11 +95,11 @@ export class InMemoryAccessFacade extends AccessFacade {
 
   override async assertCanGrantGroups(
     tenantId: string,
-    actor: Actor | undefined,
+    actor: Actor | null,
     groupIds: readonly string[],
   ): Promise<void> {
     const granted =
-      actor === undefined || ActorGuards.isSystem(actor)
+      actor === null || ActorGuards.isSystem(actor)
         ? []
         : ActorGuards.isServiceAccount(actor)
           ? actor.permissions

@@ -49,7 +49,7 @@ export class ManageServiceAccountsUseCase {
    */
   async create(
     tenantId: string,
-    actor: Actor | undefined,
+    actor: Actor | null,
     request: CreateServiceAccountRequest,
   ): Promise<ServiceAccountSummary> {
     await this.grantable.assert(actor, request.permissions);
@@ -79,7 +79,7 @@ export class ManageServiceAccountsUseCase {
    */
   async update(
     tenantId: string,
-    actor: Actor | undefined,
+    actor: Actor | null,
     request: UpdateServiceAccountRequest,
   ): Promise<ServiceAccountSummary> {
     if (request.permissions !== undefined) {

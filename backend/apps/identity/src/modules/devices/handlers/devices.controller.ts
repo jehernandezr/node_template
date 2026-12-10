@@ -35,7 +35,7 @@ export class DevicesController {
    * @returns Its devices.
    */
   @Endpoint(ListDevicesRoute)
-  listDevices(@CurrentActor() actor: Actor | undefined): Promise<DevicePage> {
+  listDevices(@CurrentActor() actor: Actor | null): Promise<DevicePage> {
     return this.mine.list(ActingUser.refOf(ActingUser.of(actor)));
   }
 
@@ -47,7 +47,7 @@ export class DevicesController {
   @Endpoint(RemoveDeviceRoute)
   async removeDevice(
     @Input() input: RemoveDeviceRequest,
-    @CurrentActor() actor: Actor | undefined,
+    @CurrentActor() actor: Actor | null,
   ): Promise<void> {
     await this.mine.remove(
       ActingUser.refOf(ActingUser.of(actor)),
@@ -63,7 +63,7 @@ export class DevicesController {
   @Endpoint(UntrustDeviceRoute)
   async untrustDevice(
     @Input() input: UntrustDeviceRequest,
-    @CurrentActor() actor: Actor | undefined,
+    @CurrentActor() actor: Actor | null,
   ): Promise<void> {
     await this.mine.untrust(
       ActingUser.refOf(ActingUser.of(actor)),
@@ -80,7 +80,7 @@ export class DevicesController {
   @Endpoint(UpdatePushTokenRoute)
   async updatePushToken(
     @Input() input: PushTokenRequest,
-    @CurrentActor() actor: Actor | undefined,
+    @CurrentActor() actor: Actor | null,
   ): Promise<void> {
     const user = ActingUser.of(actor);
     if (user.deviceId === undefined) {

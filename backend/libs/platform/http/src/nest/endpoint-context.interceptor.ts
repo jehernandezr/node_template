@@ -54,7 +54,7 @@ export class EndpointContextInterceptor implements NestInterceptor {
         externalTraceId: current.externalTraceId,
       }),
       debugSampled: current?.debugSampled ?? false,
-      ...EndpointContextInterceptor.actorFields(call.actor),
+      ...EndpointContextInterceptor.actorFields(call.actor ?? null),
     };
     return new Observable<unknown>((subscriber) =>
       this.store.run(init, () =>
@@ -144,9 +144,9 @@ export class EndpointContextInterceptor implements NestInterceptor {
   }
 
   private static actorFields(
-    actor: Actor | undefined,
+    actor: Actor | null,
   ): Omit<RequestContextInit, 'debugSampled' | 'traceId' | 'externalTraceId'> {
-    if (actor === undefined) {
+    if (actor === null) {
       return {};
     }
     if (ActorGuards.isUser(actor)) {

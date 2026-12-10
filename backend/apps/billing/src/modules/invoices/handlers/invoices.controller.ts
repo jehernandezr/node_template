@@ -26,7 +26,7 @@ export class InvoicesController {
   @Endpoint(ListInvoicesRoute)
   list(
     @Input() input: ListInvoicesRequest,
-    @CurrentActor() actor: Actor | undefined,
+    @CurrentActor() actor: Actor | null,
   ): Promise<InvoicePage> {
     return this.invoices.list(ActingMember.of(actor).tenantId, input);
   }
@@ -40,7 +40,7 @@ export class InvoicesController {
   @Endpoint(GetInvoiceRoute)
   get(
     @Input() input: GetInvoiceRequest,
-    @CurrentActor() actor: Actor | undefined,
+    @CurrentActor() actor: Actor | null,
   ): Promise<Invoice> {
     return this.invoices.get(ActingMember.of(actor).tenantId, input.invoiceId);
   }

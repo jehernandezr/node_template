@@ -38,7 +38,7 @@ export class SubscriptionsController {
   @Endpoint(ChangePlanRoute)
   async change(
     @Input() input: ChangePlanRequest,
-    @CurrentActor() actor: Actor | undefined,
+    @CurrentActor() actor: Actor | null,
   ): Promise<Subscription> {
     return SubscriptionViews.of(
       await this.changePlan.execute(

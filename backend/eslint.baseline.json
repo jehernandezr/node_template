@@ -14,7 +14,6 @@
   "no-undefined-absence": [
     "libs/platform/adapters/postgres/src/entities/bigint-number.transformer.ts",
     "libs/platform/http/src/json-body-reader.ts",
-    "libs/platform/http/src/nest/current-actor.decorator.ts",
     "libs/platform/persistence/src/transformers/id-transformer.ts",
     "libs/platform/persistence/src/transformers/timestamp-transformer.ts"
   ]

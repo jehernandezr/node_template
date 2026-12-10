@@ -20,7 +20,7 @@ The owner's decisions for this repository, newest first, and the pending work in
    Done too: the CI job `emulator-deploy` replaces the local smoke: it runs `emulator:deploy` for `dev`, which ends with `deploy-smoke` reading the test inbox queue SES receiving feeds, as in AWS. Mailpit, the SMTP sender of notifications, the `mailpit` mailbox of deploy-smoke (with `SMOKE_MAILBOX`) and `backend/infra/local` are gone.
    Still to do:
    1. Verify: emulator up, `dev` deployed with `emulator:deploy`, deploy-smoke green, CI green (the `emulator-deploy` job).
-2. `null` over `undefined` (rule below).
+2. `null` over `undefined` (rule below). Done: every library and app follows it, and `guards/no-undefined-absence` also rejects an indexed element returned as is where `null` marks absence. Its baseline keeps four files on purpose: the TypeORM transformers, which TypeORM calls with `undefined` for an omitted column, and the Express body reader, whose empty body is `undefined`.
 3. Terraform. Done: it knows no local environment: `environment` is `dev`, `staging` or `prod`, the stacks lost `aws_endpoint_url` and every LocalStack branch, and `variables_common.tf` is one file that each stack links. Still to do:
    - each service declares its one-off tasks (its `entrypoints/`) and its secrets as data;
    - `service-base` stops naming identity (the seed services are now the `seeded_services` list, kept equal to the apps with a seed entrypoint by a guard);

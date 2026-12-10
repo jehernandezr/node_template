@@ -93,7 +93,7 @@ export class MfaController {
    */
   @Endpoint(StartStepUpRoute, { rateLimit: RateLimitTier.Sensitive })
   startStepUp(
-    @CurrentActor() actor: Actor | undefined,
+    @CurrentActor() actor: Actor | null,
     @Exchange() http: HttpExchange,
   ): Promise<PendingMfa> {
     return this.stepUp.begin(ActingUser.of(actor), http.client);
@@ -108,7 +108,7 @@ export class MfaController {
   @Endpoint(RequestStepUpChallengeRoute, { rateLimit: RateLimitTier.Sensitive })
   requestStepUpChallenge(
     @Input() input: MfaChallengeRequest,
-    @CurrentActor() actor: Actor | undefined,
+    @CurrentActor() actor: Actor | null,
   ): Promise<MfaChallenge> {
     ActingUser.of(actor);
     return this.challenge.execute(input, PendingPurpose.StepUp);
@@ -123,7 +123,7 @@ export class MfaController {
   @Endpoint(VerifyStepUpRoute, { rateLimit: RateLimitTier.Sensitive })
   verifyStepUp(
     @Input() input: StepUpVerifyRequest,
-    @CurrentActor() actor: Actor | undefined,
+    @CurrentActor() actor: Actor | null,
   ): Promise<StepUpResult> {
     return this.stepUp.verify(ActingUser.of(actor), input);
   }
@@ -135,7 +135,7 @@ export class MfaController {
    */
   @Endpoint(StartTotpEnrollmentRoute)
   startTotpEnrollment(
-    @CurrentActor() actor: Actor | undefined,
+    @CurrentActor() actor: Actor | null,
   ): Promise<TotpEnrollment> {
     return this.factors.startTotp(ActingUser.refOf(ActingUser.of(actor)));
   }
@@ -149,7 +149,7 @@ export class MfaController {
   @Endpoint(ConfirmTotpEnrollmentRoute)
   confirmTotpEnrollment(
     @Input() input: TotpConfirmRequest,
-    @CurrentActor() actor: Actor | undefined,
+    @CurrentActor() actor: Actor | null,
   ): Promise<RecoveryCodes> {
     return this.factors.confirmTotp(
       ActingUser.refOf(ActingUser.of(actor)),
@@ -162,7 +162,7 @@ export class MfaController {
    * @param actor Caller.
    */
   @Endpoint(RemoveTotpRoute)
-  async removeTotp(@CurrentActor() actor: Actor | undefined): Promise<void> {
+  async removeTotp(@CurrentActor() actor: Actor | null): Promise<void> {
     await this.factors.removeTotp(ActingUser.refOf(ActingUser.of(actor)));
   }
 
@@ -173,7 +173,7 @@ export class MfaController {
    */
   @Endpoint(RegenerateRecoveryCodesRoute)
   regenerateRecoveryCodes(
-    @CurrentActor() actor: Actor | undefined,
+    @CurrentActor() actor: Actor | null,
   ): Promise<RecoveryCodes> {
     return this.factors.regenerateRecoveryCodes(
       ActingUser.refOf(ActingUser.of(actor)),

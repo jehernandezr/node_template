@@ -37,9 +37,9 @@ export class RateLimitGate {
   static keyFor(
     tier: RateLimitTier,
     client: ClientInfo,
-    actor?: Actor,
+    actor: Actor | null = null,
   ): string {
-    if (tier === RateLimitTier.Auth || actor === undefined) {
+    if (tier === RateLimitTier.Auth || actor === null) {
       return `ip:${client.ip}`;
     }
     if (ActorGuards.isUser(actor)) {

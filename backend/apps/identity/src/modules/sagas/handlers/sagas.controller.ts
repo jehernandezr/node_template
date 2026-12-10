@@ -44,7 +44,7 @@ export class SagasController {
   @Endpoint(GetSagaRoute)
   async get(
     @Input() input: GetSagaRequest,
-    @CurrentActor() actor: Actor | undefined,
+    @CurrentActor() actor: Actor | null,
   ): Promise<SagaSummary> {
     const view = await this.sagas.view(
       input.sagaId,

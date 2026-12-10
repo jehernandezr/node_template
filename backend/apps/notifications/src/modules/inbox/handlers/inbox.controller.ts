@@ -28,7 +28,7 @@ export class InboxController {
   @Endpoint(ListInboxRoute)
   list(
     @Input() input: PageQuery,
-    @CurrentActor() actor: Actor | undefined,
+    @CurrentActor() actor: Actor | null,
   ): Promise<NotificationPage> {
     return this.inbox.list(ActingUser.refOf(actor), input);
   }
@@ -39,9 +39,7 @@ export class InboxController {
    * @returns The unread count.
    */
   @Endpoint(GetUnreadCountRoute)
-  async unreadCount(
-    @CurrentActor() actor: Actor | undefined,
-  ): Promise<UnreadCount> {
+  async unreadCount(@CurrentActor() actor: Actor | null): Promise<UnreadCount> {
     return { count: await this.inbox.unreadCount(ActingUser.refOf(actor)) };
   }
 
@@ -53,7 +51,7 @@ export class InboxController {
   @Endpoint(MarkReadRoute)
   markRead(
     @Input() input: MarkNotificationReadRequest,
-    @CurrentActor() actor: Actor | undefined,
+    @CurrentActor() actor: Actor | null,
   ): Promise<void> {
     return this.inbox.markRead(ActingUser.refOf(actor), input.notificationId);
   }
@@ -63,7 +61,7 @@ export class InboxController {
    * @param actor Signed-in user.
    */
   @Endpoint(MarkAllReadRoute)
-  markAllRead(@CurrentActor() actor: Actor | undefined): Promise<void> {
+  markAllRead(@CurrentActor() actor: Actor | null): Promise<void> {
     return this.inbox.markAllRead(ActingUser.refOf(actor));
   }
 }

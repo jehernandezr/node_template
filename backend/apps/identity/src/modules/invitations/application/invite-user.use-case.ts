@@ -45,7 +45,7 @@ export class InviteUserUseCase {
    */
   async execute(
     tenantId: string,
-    actor: Actor | undefined,
+    actor: Actor | null,
     request: InviteUserRequest,
   ): Promise<InvitationSummary> {
     const invitedBy = this.inviterOf(actor);
@@ -78,11 +78,11 @@ export class InviteUserUseCase {
   }
 
   /** @throws IdentityError `PLATFORM.AUTH.FORBIDDEN` if the inviter is neither a user nor a service account. */
-  private inviterOf(actor: Actor | undefined): string {
-    if (actor !== undefined && ActorGuards.isUser(actor)) {
+  private inviterOf(actor: Actor | null): string {
+    if (actor !== null && ActorGuards.isUser(actor)) {
       return actor.userId;
     }
-    if (actor !== undefined && ActorGuards.isServiceAccount(actor)) {
+    if (actor !== null && ActorGuards.isServiceAccount(actor)) {
       return actor.serviceAccountId;
     }
     throw IdentityError.forbidden([]);

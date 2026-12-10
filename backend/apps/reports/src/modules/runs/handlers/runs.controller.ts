@@ -40,7 +40,7 @@ export class RunsController {
   @Endpoint(CreateRunRoute)
   create(
     @Input() input: CreateReportRunRequest,
-    @CurrentActor() actor: Actor | undefined,
+    @CurrentActor() actor: Actor | null,
   ): Promise<ReportRunCreated> {
     return this.createRun.execute(ActingMember.of(actor), input);
   }
