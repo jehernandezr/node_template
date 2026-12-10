@@ -35,7 +35,7 @@ export class TypeOrmTaskRepository
         await manager.findBy(TaskEntity, { id: taskId, tenantId }),
       ),
     );
-    return task;
+    return task ?? null;
   }
 
   async findMany(taskIds: readonly string[]): Promise<readonly Task[]> {

@@ -39,7 +39,7 @@ export class TypeOrmReportRunRepository
         await manager.findBy(ReportRunEntity, { id: runId, tenantId }),
       ),
     );
-    return run;
+    return run ?? null;
   }
 
   async update(run: ReportRun): Promise<ReportRun> {
