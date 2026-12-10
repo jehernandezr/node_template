@@ -161,6 +161,7 @@ export class AwsActionNames {
     ApiGatewayV2: 'apigateway',
     'Application Auto Scaling': 'application-autoscaling',
     Budgets: 'budgets',
+    CloudFormation: 'cloudformation',
     CloudFront: 'cloudfront',
     CloudWatch: 'cloudwatch',
     'CloudWatch Logs': 'logs',
@@ -187,6 +188,7 @@ export class AwsActionNames {
     'VPC Lattice': 'vpc-lattice',
     WAFV2: 'wafv2',
     ServiceDiscovery: 'servicediscovery',
+    ServerlessApplicationRepository: 'serverlessrepo',
     Scheduler: 'scheduler',
   };
 

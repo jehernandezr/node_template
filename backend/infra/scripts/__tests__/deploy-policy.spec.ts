@@ -239,6 +239,13 @@ describe('AwsActionNames', () => {
     assert.deepEqual(AwsActionNames.of('ApiGatewayV2/CreateRoute'), [
       'apigateway:POST',
     ]);
+    assert.deepEqual(AwsActionNames.of('CloudFormation/DescribeStacks'), [
+      'cloudformation:DescribeStacks',
+    ]);
+    assert.deepEqual(
+      AwsActionNames.of('ServerlessApplicationRepository/GetApplication'),
+      ['serverlessrepo:GetApplication'],
+    );
     assert.deepEqual(AwsActionNames.of('STS/GetCallerIdentity'), []);
   });
 
