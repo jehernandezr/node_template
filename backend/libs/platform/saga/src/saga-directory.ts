@@ -11,9 +11,9 @@ export abstract class SagaDirectory {
   /**
    * Reads the entry of a saga.
    * @param sagaId Saga to read.
-   * @returns The entry, or `undefined`.
+   * @returns The entry, or `null`.
    */
-  abstract find(sagaId: string): Promise<SagaDirectoryEntry | undefined>;
+  abstract find(sagaId: string): Promise<SagaDirectoryEntry | null>;
 }
 
 /** Where a tracked saga lives and who requested it. */

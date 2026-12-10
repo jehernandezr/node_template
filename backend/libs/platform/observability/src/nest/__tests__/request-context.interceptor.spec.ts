@@ -32,7 +32,7 @@ describe('RequestContextInterceptor', () => {
 
     const seen = (await firstValueFrom(
       interceptor.intercept(executionContext, handler),
-    )) as RequestContextData | undefined;
+    )) as RequestContextData | null;
 
     expect(seen?.traceId).toMatch(/^[0-9a-f]{32}$/);
   });
@@ -64,7 +64,7 @@ describe('RequestContextInterceptor', () => {
               new RecordingCallHandler(store),
             ),
           ),
-      )) as RequestContextData | undefined;
+      )) as RequestContextData | null;
 
       expect(seen).toMatchObject({
         traceId: '4bf92f3577b34da6a3ce929d0e0e4736',
@@ -83,7 +83,7 @@ describe('RequestContextInterceptor', () => {
 
       const seen = (await firstValueFrom(
         interceptor.intercept(executionContext, handler),
-      )) as RequestContextData | undefined;
+      )) as RequestContextData | null;
 
       expect(seen).toBe(outer);
     });

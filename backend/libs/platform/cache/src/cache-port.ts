@@ -5,11 +5,11 @@
  */
 export abstract class CachePort {
   /**
-   * Returns the stored value, or `undefined` if it does not exist or expired.
+   * Returns the stored value, or `null` if it does not exist or expired.
    * @param key Key to read.
-   * @returns The value, or `undefined`.
+   * @returns The value, or `null`.
    */
-  abstract get(key: string): Promise<string | undefined>;
+  abstract get(key: string): Promise<string | null>;
 
   /**
    * Stores a value. It expires after `ttlMs` milliseconds, or never if omitted.

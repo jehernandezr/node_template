@@ -48,12 +48,12 @@ export class HandlerRegistry {
   }
 
   /**
-   * Registration of the type, or `undefined` if nobody handles it.
+   * Registration of the type, or `null` if nobody handles it.
    * @param type Message type.
-   * @returns The registration, or `undefined`.
+   * @returns The registration, or `null`.
    */
-  find(type: string): Registration | undefined {
-    return this.registrations.get(type);
+  find(type: string): Registration | null {
+    return this.registrations.get(type) ?? null;
   }
 
   /** Binds the contract schema to the handler: the payload arrives already parsed. */

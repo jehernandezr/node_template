@@ -91,7 +91,7 @@ describe('TenantGate', () => {
       { receiveCount: 1, expectedTenantId: TENANT_B },
     );
 
-    expect(rejection).toBeUndefined();
+    expect(rejection).toBeNull();
   });
 
   it('lets an error from the verifier surface unchanged', async () => {

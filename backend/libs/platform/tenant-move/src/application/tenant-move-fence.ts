@@ -42,26 +42,26 @@ export abstract class TenantMoveFence {
   ): Promise<void>;
 
   /**
-   * The move whose fence is raised on the shard, or `undefined`.
+   * The move whose fence is raised on the shard, or `null`.
    * @param shard Shard to read.
    * @param tenantId Tenant to check.
-   * @returns The move id, or `undefined`.
+   * @returns The move id, or `null`.
    */
   abstract raisedBy(
     shard: ShardLocation,
     tenantId: string,
-  ): Promise<string | undefined>;
+  ): Promise<string | null>;
 
   /**
-   * The move whose fence is raised on the shard and has not pivoted yet, or `undefined`.
+   * The move whose fence is raised on the shard and has not pivoted yet, or `null`.
    * @param shard Shard to read.
    * @param tenantId Tenant to check.
-   * @returns The move id, or `undefined`.
+   * @returns The move id, or `null`.
    */
   abstract unswitchedBy(
     shard: ShardLocation,
     tenantId: string,
-  ): Promise<string | undefined>;
+  ): Promise<string | null>;
 
   /**
    * Lowers the fence if it belongs to the move.

@@ -11,7 +11,7 @@ export class InMemorySagaDirectory extends SagaDirectory {
     }
   }
 
-  override async find(sagaId: string): Promise<SagaDirectoryEntry | undefined> {
-    return this.entries.get(sagaId);
+  override async find(sagaId: string): Promise<SagaDirectoryEntry | null> {
+    return this.entries.get(sagaId) ?? null;
   }
 }

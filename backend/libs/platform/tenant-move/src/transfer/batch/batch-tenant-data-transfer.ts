@@ -279,7 +279,7 @@ export class BatchTenantDataTransfer extends TenantDataTransfer {
       copier.lastKey(runner, transfer.tenantId),
     );
     let written = 0;
-    while (upTo !== undefined) {
+    while (upTo !== null) {
       budget.check(table);
       const cursor = after;
       const page = await this.onSource(transfer, (runner) =>
@@ -291,7 +291,7 @@ export class BatchTenantDataTransfer extends TenantDataTransfer {
           upTo,
         ),
       );
-      if (page === undefined) {
+      if (page === null) {
         return written;
       }
       written += await this.onTarget(transfer, (runner) =>
@@ -315,25 +315,25 @@ export class BatchTenantDataTransfer extends TenantDataTransfer {
   ): Promise<number> {
     const since = await this.deltaStart(transfer, copier);
     const until =
-      since === undefined
-        ? undefined
+      since === null
+        ? null
         : await this.onSource(transfer, (runner) =>
             copier.latestUpdate(runner, transfer.tenantId),
           );
     const upTo = await this.onSource(transfer, (runner) =>
       copier.lastKey(runner, transfer.tenantId),
     );
-    let after: RowPage | undefined;
+    let after = null as RowPage | null;
     let written = 0;
-    while (upTo !== undefined) {
+    while (upTo !== null) {
       budget.check(table);
       const cursor = after;
-      const page = await this.onSource(transfer, (runner) =>
-        since === undefined || until === undefined
+      const page: RowPage | null = await this.onSource(transfer, (runner) =>
+        since === null || until === null
           ? copier.readAfterKey(
               runner,
               transfer.tenantId,
-              cursor?.lastKey,
+              cursor?.lastKey ?? null,
               this.options.batchSize,
               upTo,
             )
@@ -345,7 +345,7 @@ export class BatchTenantDataTransfer extends TenantDataTransfer {
               this.options.batchSize,
             ),
       );
-      if (page === undefined) {
+      if (page === null) {
         return written;
       }
       written += await this.onTarget(transfer, (runner) =>
@@ -356,19 +356,19 @@ export class BatchTenantDataTransfer extends TenantDataTransfer {
     return written;
   }
 
-  /** Start of the delta round, or `undefined` to reread the whole table. */
+  /** Start of the delta round, or `null` to reread the whole table. */
   private async deltaStart(
     transfer: ConnectedTransfer,
     copier: TableCopier,
-  ): Promise<string | undefined> {
+  ): Promise<string | null> {
     if (!copier.tracksUpdates()) {
-      return undefined;
+      return null;
     }
     const latest = await this.onTarget(transfer, (runner) =>
       copier.latestUpdate(runner, transfer.tenantId),
     );
-    if (latest === undefined) {
-      return undefined;
+    if (latest === null) {
+      return null;
     }
     return new Date(
       new Date(latest).getTime() - this.options.deltaMarginMs,
@@ -386,7 +386,7 @@ export class BatchTenantDataTransfer extends TenantDataTransfer {
     budget: TransferBudget,
     from: readonly string[] | undefined,
   ): Promise<void> {
-    let after = from;
+    let after: readonly string[] | null = from ?? null;
     for (;;) {
       budget.check(table);
       const start = after;
@@ -418,7 +418,7 @@ export class BatchTenantDataTransfer extends TenantDataTransfer {
           copier.upsert(runner, page?.rows ?? []),
         );
       }
-      if (upTo === undefined) {
+      if (upTo === null) {
         return;
       }
       after = upTo;
@@ -444,7 +444,7 @@ export class BatchTenantDataTransfer extends TenantDataTransfer {
     if (checkpoint.verified !== undefined || checkpoint.pruned === true) {
       return;
     }
-    let after = checkpoint.prunedKey;
+    let after: readonly string[] | null = checkpoint.prunedKey ?? null;
     for (;;) {
       budget.check(table);
       const cursor = after;
@@ -452,11 +452,11 @@ export class BatchTenantDataTransfer extends TenantDataTransfer {
         copier.keysIn(
           runner,
           transfer.tenantId,
-          { after: cursor, upTo: undefined },
+          { after: cursor, upTo: null },
           this.options.batchSize,
         ),
       );
-      if (keys !== undefined) {
+      if (keys !== null) {
         const present = await this.onSource(transfer, (runner) =>
           copier.existing(runner, transfer.tenantId, keys.ids),
         );
@@ -465,11 +465,11 @@ export class BatchTenantDataTransfer extends TenantDataTransfer {
           copier.deleteKeys(runner, transfer.tenantId, gone),
         );
       }
-      after = keys?.lastKey;
+      after = keys?.lastKey ?? null;
       await this.onTarget(transfer, (runner) =>
         this.checkpoints.prunedUpTo(runner, transfer.moveId, table, after),
       );
-      if (after === undefined) {
+      if (after === null) {
         return;
       }
     }

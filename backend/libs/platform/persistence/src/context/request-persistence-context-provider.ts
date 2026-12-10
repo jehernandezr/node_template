@@ -12,7 +12,7 @@ export class RequestPersistenceContextProvider extends PersistenceContextProvide
 
   override current(): PersistenceContext {
     const data = this.store.current();
-    if (data === undefined) {
+    if (data === null) {
       return RequestPersistenceContextProvider.EMPTY;
     }
     return {

@@ -24,10 +24,10 @@ describe('RequestContextMiddleware', () => {
   function runWith(
     headers: Record<string, string | string[] | undefined>,
     sampler = new DebugSampler(1, new FixedRandomSource()),
-  ): { context: RequestContextData | undefined; response: RecordingResponse } {
+  ): { context: RequestContextData | null; response: RecordingResponse } {
     const middleware = new RequestContextMiddleware(store, codec, sampler);
     const response = new RecordingResponse();
-    const captured: { context?: RequestContextData } = {};
+    const captured: { context: RequestContextData | null } = { context: null };
 
     middleware.use({ headers }, response, () => {
       captured.context = store.current();

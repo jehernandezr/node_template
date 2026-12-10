@@ -40,15 +40,15 @@ export class ExternalTraceparentPropagator implements TextMapPropagator {
   /**
    * External trace id stored in `context` (the active one by default), if any.
    * @param context Context to read.
-   * @returns The trace id, or `undefined`.
+   * @returns The trace id, or `null`.
    */
   static externalTraceIdFrom(
     context: Context = otelContext.active(),
-  ): string | undefined {
+  ): string | null {
     const value = context.getValue(
       ExternalTraceparentPropagator.EXTERNAL_TRACE_ID_KEY,
     );
-    return typeof value === 'string' ? value : undefined;
+    return typeof value === 'string' ? value : null;
   }
 
   inject(context: Context, carrier: unknown, setter: TextMapSetter): void {
@@ -81,7 +81,7 @@ export class ExternalTraceparentPropagator implements TextMapPropagator {
 
   private static firstHeader(
     value: string | string[] | undefined,
-  ): string | undefined {
-    return Array.isArray(value) ? value[0] : value;
+  ): string | null {
+    return (Array.isArray(value) ? value[0] : value) ?? null;
   }
 }

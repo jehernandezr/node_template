@@ -24,12 +24,12 @@ export class TaskCursors {
   }
 
   /**
-   * The task a list cursor points after, or `undefined` for the first page.
+   * The task a list cursor points after, or `null` for the first page.
    * @param cursor Cursor sent by the client.
-   * @returns The task id, or `undefined`.
+   * @returns The task id, or `null`.
    * @throws CriteriaError `InvalidValue` if the cursor is malformed.
    */
-  taskOf(cursor: string | undefined): string | undefined {
+  taskOf(cursor: string | undefined): string | null {
     return this.ids.idOf(cursor);
   }
 

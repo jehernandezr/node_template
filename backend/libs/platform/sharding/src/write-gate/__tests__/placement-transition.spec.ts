@@ -70,7 +70,7 @@ describe('PlacementTransition', () => {
       }),
     );
 
-    const placement = await transition.apply(TestTenants.One, () => undefined);
+    const placement = await transition.apply(TestTenants.One, () => null);
 
     expect(placement.version).toBe(1);
   });

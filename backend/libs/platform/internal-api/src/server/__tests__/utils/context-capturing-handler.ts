@@ -12,7 +12,7 @@ import { CallHandler } from '../../call-handler.ts';
 export class ContextCapturingHandler<
   S extends CallDefinition = CallDefinition,
 > extends CallHandler<S> {
-  seen: RequestContextData | undefined;
+  seen: RequestContextData | null = null;
 
   constructor(
     private readonly context: RequestContextStore,

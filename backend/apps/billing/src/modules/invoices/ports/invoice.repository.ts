@@ -4,7 +4,7 @@ import type { Invoice } from '../domain/invoice.ts';
 /** A page of invoices, newest to oldest. */
 export interface InvoicePageRequest {
   readonly status?: InvoiceStatus;
-  readonly afterId?: string;
+  readonly afterId: string | null;
   readonly limit: number;
 }
 

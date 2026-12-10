@@ -48,9 +48,7 @@ export class InMemoryTaskRepository extends TaskRepository {
       .filter(
         (row) => request.status === undefined || row.status === request.status,
       )
-      .filter(
-        (row) => request.afterId === undefined || row.id < request.afterId,
-      )
+      .filter((row) => request.afterId === null || row.id < request.afterId)
       .sort((a, b) => b.id.localeCompare(a.id))
       .slice(0, request.limit)
       .map((row) => Task.rehydrate(row));

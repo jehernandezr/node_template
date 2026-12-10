@@ -7,7 +7,7 @@ import type { RequestContextStore } from '../../../context/request-context-store
 export class RecordingCallHandler implements CallHandler {
   constructor(private readonly store: RequestContextStore) {}
 
-  handle(): Observable<RequestContextData | undefined> {
+  handle(): Observable<RequestContextData | null> {
     return of(this.store.current());
   }
 }

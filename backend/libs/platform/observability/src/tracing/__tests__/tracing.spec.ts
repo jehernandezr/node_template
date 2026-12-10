@@ -111,7 +111,7 @@ describe('Tracing', () => {
 
   describe('activeIds', () => {
     it('is undefined outside a span', () => {
-      expect(tracing.activeIds()).toBeUndefined();
+      expect(tracing.activeIds()).toBeNull();
     });
 
     it('returns the ids and sampled flag of the active span', async () => {

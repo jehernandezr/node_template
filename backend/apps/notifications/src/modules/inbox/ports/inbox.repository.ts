@@ -25,13 +25,13 @@ export abstract class InboxRepository {
   /**
    * From newest to oldest, after `beforeId`.
    * @param userId Owner of the inbox.
-   * @param beforeId Cursor; the first page when omitted.
+   * @param beforeId Cursor; `null` for the first page.
    * @param limit Page size.
    * @returns The notifications of the page.
    */
   abstract page(
     userId: string,
-    beforeId: string | undefined,
+    beforeId: string | null,
     limit: number,
   ): Promise<readonly NotificationState[]>;
 

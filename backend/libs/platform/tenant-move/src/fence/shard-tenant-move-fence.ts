@@ -46,20 +46,30 @@ export class ShardTenantMoveFence extends TenantMoveFence {
     );
   }
 
-  /** The move whose fence is raised on the shard, or `undefined`. */
+  /** The move whose fence is raised on the shard, or `null`. */
   override async raisedBy(
     shard: ShardLocation,
     tenantId: string,
-  ): Promise<string | undefined> {
-    return this.fence.raisedBy(await this.connections.get(shard), tenantId);
+  ): Promise<string | null> {
+    return (
+      (await this.fence.raisedBy(
+        await this.connections.get(shard),
+        tenantId,
+      )) ?? null
+    );
   }
 
-  /** The move whose fence is raised on the shard without pivoting, or `undefined`. */
+  /** The move whose fence is raised on the shard without pivoting, or `null`. */
   override async unswitchedBy(
     shard: ShardLocation,
     tenantId: string,
-  ): Promise<string | undefined> {
-    return this.fence.unswitchedBy(await this.connections.get(shard), tenantId);
+  ): Promise<string | null> {
+    return (
+      (await this.fence.unswitchedBy(
+        await this.connections.get(shard),
+        tenantId,
+      )) ?? null
+    );
   }
 
   /** Lets the tenant write again on the shard by removing only the fence this move raised. */

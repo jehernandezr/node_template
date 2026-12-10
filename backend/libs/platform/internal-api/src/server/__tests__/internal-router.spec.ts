@@ -255,7 +255,7 @@ describe('InternalRouter', () => {
 
       await harness.router.handle('stock.reserve.v1', input, harness.meta('k'));
 
-      expect(handler.seen).toBeUndefined();
+      expect(handler.seen).toBeNull();
     });
 
     it('handle, invalid traceparent, ignores it', async () => {
@@ -272,7 +272,7 @@ describe('InternalRouter', () => {
         harness.meta('k', { traceparent: 'garbage' }),
       );
 
-      expect(handler.seen).toBeUndefined();
+      expect(handler.seen).toBeNull();
     });
   });
 });

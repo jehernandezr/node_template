@@ -60,7 +60,7 @@ describe('TraceContextRestorer', () => {
 
   describe('current', () => {
     it('is undefined outside a span', () => {
-      expect(restorer.current()).toBeUndefined();
+      expect(restorer.current()).toBeNull();
     });
 
     it('returns the traceparent of the active span', () => {

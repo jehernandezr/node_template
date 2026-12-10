@@ -50,11 +50,11 @@ export class TenantMoves {
   /**
    * Where the tenant lives now in this service: the group and region a move points it back to when it is undone.
    * @param tenantId Tenant.
-   * @returns The group and region, or `undefined` if the tenant is not placed in one configured group.
+   * @returns The group and region, or `null` if the tenant is not placed in one configured group.
    */
   originOf(
     tenantId: string,
-  ): Promise<{ readonly group: string; readonly region: string } | undefined> {
+  ): Promise<{ readonly group: string; readonly region: string } | null> {
     return this.shards.originOf(tenantId);
   }
 
@@ -227,7 +227,7 @@ export class TenantMoves {
   private async assertNoMoveInFlight(move: TenantMoveRef): Promise<void> {
     for (const location of await this.lister.list()) {
       const inFlight = await this.fence.unswitchedBy(location, move.tenantId);
-      if (inFlight !== undefined && inFlight !== move.moveId) {
+      if (inFlight !== null && inFlight !== move.moveId) {
         throw new TenantMoveError(
           TenantMoveErrorCode.MoveInProgress,
           'Another move of the tenant has not switched yet',
@@ -281,7 +281,7 @@ export class TenantMoves {
         current.shardGroup.length === 1 &&
         current.shardGroup[0] === shard;
       if (there && current.status === TenantStatus.Active) {
-        return undefined;
+        return null;
       }
       return { region, shardGroup: [shard], status: TenantStatus.Active };
     });

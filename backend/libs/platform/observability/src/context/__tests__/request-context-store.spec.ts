@@ -59,7 +59,7 @@ describe('RequestContextStore', () => {
   });
 
   it('is undefined outside a run', () => {
-    expect(store.current()).toBeUndefined();
+    expect(store.current()).toBeNull();
   });
 
   it('is undefined inside a span when no context was opened', () => {
@@ -70,7 +70,7 @@ describe('RequestContextStore', () => {
     });
 
     context.with(trace.setSpan(context.active(), span), () => {
-      expect(store.current()).toBeUndefined();
+      expect(store.current()).toBeNull();
     });
   });
 
@@ -104,7 +104,7 @@ describe('RequestContextStore', () => {
     const other = new RequestContextStore(new Tracing(new Redactor()));
 
     store.run({ tenantId: 'only-here' }, () => {
-      expect(other.current()).toBeUndefined();
+      expect(other.current()).toBeNull();
     });
   });
 

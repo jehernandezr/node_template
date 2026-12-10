@@ -55,14 +55,14 @@ export class RetryAfterHint {
     const raw =
       RetryAfterHint.readHeader(candidate.headers) ??
       RetryAfterHint.readHeader(candidate.response?.headers);
-    return raw === undefined
+    return raw === null
       ? null
       : new RetryAfterParser(this.clock, maxMs).parse(raw);
   }
 
-  private static readHeader(headers: unknown): string | undefined {
+  private static readHeader(headers: unknown): string | null {
     if (typeof headers !== 'object' || headers === null) {
-      return undefined;
+      return null;
     }
     const getter = (headers as { get?: unknown }).get;
     if (typeof getter === 'function') {
@@ -70,13 +70,13 @@ export class RetryAfterHint {
         headers,
         RetryAfterHeader.RetryAfter,
       );
-      return typeof value === 'string' ? value : undefined;
+      return typeof value === 'string' ? value : null;
     }
     const value = (headers as Record<string, unknown>)[
       RetryAfterHeader.RetryAfter
     ];
     return typeof value === 'string' || typeof value === 'number'
       ? String(value)
-      : undefined;
+      : null;
   }
 }

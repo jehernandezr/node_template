@@ -22,7 +22,7 @@ export class DegradingRateLimiter extends RateLimiter {
   private readonly primary: RateLimiter;
   private readonly fallback: RateLimiter;
   private readonly localDivisor: number;
-  private readonly onDegraded: RateLimitDegradedListener | undefined;
+  private readonly onDegraded: RateLimitDegradedListener | null;
   private readonly reporter: RateLimitDegradationReporter;
 
   /** @throws InvalidArgumentError if `localDivisor` is not a positive integer. */
@@ -34,7 +34,7 @@ export class DegradingRateLimiter extends RateLimiter {
     );
     this.primary = options.primary;
     this.fallback = options.fallback;
-    this.onDegraded = options.onDegraded;
+    this.onDegraded = options.onDegraded ?? null;
     this.reporter = options.reporter;
   }
 

@@ -22,8 +22,8 @@ export class InternalClientInvoker extends CallInvoker {
     super();
   }
 
-  override get contracts(): ContractRegistry | undefined {
-    return this.client.contracts;
+  override get contracts(): ContractRegistry | null {
+    return this.client.contracts ?? null;
   }
 
   override invoke(

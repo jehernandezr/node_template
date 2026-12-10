@@ -22,7 +22,7 @@ export class TypeOrmSagaDirectory extends SagaDirectory {
       .execute();
   }
 
-  override async find(sagaId: string): Promise<SagaDirectoryEntry | undefined> {
+  override async find(sagaId: string): Promise<SagaDirectoryEntry | null> {
     const dataSource = await this.catalog.get();
     const runner = dataSource.createQueryRunner('master');
     try {
@@ -30,7 +30,7 @@ export class TypeOrmSagaDirectory extends SagaDirectory {
         sagaId,
       });
       return row === null
-        ? undefined
+        ? null
         : {
             sagaId: row.sagaId,
             type: row.type,

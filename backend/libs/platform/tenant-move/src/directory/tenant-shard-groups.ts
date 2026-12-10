@@ -39,7 +39,7 @@ export class TenantShardGroups {
    */
   shardOf(region: string, group: string): string {
     const target = this.targets.find(group);
-    if (target === undefined) {
+    if (target === null) {
       return `${this.prefix}${group}`;
     }
     if (target.region !== region) {

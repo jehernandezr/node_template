@@ -57,7 +57,7 @@ export class SingleFlight {
       return this.wait.wait(existing, options);
     }
     const cancelled = this.wait.cancellation(options);
-    if (cancelled !== undefined) {
+    if (cancelled !== null) {
       return Promise.reject(cancelled);
     }
     const promise = new Promise<T>((resolve) => resolve(fn()));

@@ -61,18 +61,15 @@ export class VersionedKeyspace {
   async version(namespace: readonly string[]): Promise<string> {
     const key = this.versionKey(namespace);
     const existing = await this.cache.get(key);
-    if (
-      existing !== undefined &&
-      VersionedKeyspace.TOKEN_PATTERN.test(existing)
-    ) {
+    if (existing !== null && VersionedKeyspace.TOKEN_PATTERN.test(existing)) {
       return existing;
     }
-    if (existing !== undefined) {
+    if (existing !== null) {
       return this.bump(namespace);
     }
     await this.cache.setIfAbsent(key, this.token());
     const stored = await this.cache.get(key);
-    return stored !== undefined && VersionedKeyspace.TOKEN_PATTERN.test(stored)
+    return stored !== null && VersionedKeyspace.TOKEN_PATTERN.test(stored)
       ? stored
       : this.token();
   }

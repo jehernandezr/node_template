@@ -66,7 +66,7 @@ export class StartTenantMoveUseCase {
     TenantMovePolicy.assertMovable(tenant);
     const targetRegion = this.regionOf(request.targetGroup);
     const origin = await this.origins.originOf(tenantId);
-    if (origin === undefined) {
+    if (origin === null) {
       throw new IdentityError(IdentityErrorCode.TenantMoveNotMovable);
     }
     await this.assertNoMoveInProgress(tenantId);
@@ -108,10 +108,10 @@ export class StartTenantMoveUseCase {
     const target = this.targets.find(group);
     const known = this.regions.all();
     const regionDeclared =
-      target !== undefined &&
+      target !== null &&
       (known.length === 0 ||
         known.some((region) => region.code === target.region));
-    if (target === undefined || !regionDeclared) {
+    if (target === null || !regionDeclared) {
       throw new IdentityError(IdentityErrorCode.TenantMoveUnknownTarget);
     }
     return target.region;

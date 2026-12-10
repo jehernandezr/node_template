@@ -72,7 +72,7 @@ export class TypeOrmInvoiceRepository
       if (request.status !== undefined) {
         query.andWhere('invoice.status = :status', { status: request.status });
       }
-      if (request.afterId !== undefined) {
+      if (request.afterId !== null) {
         query.andWhere('invoice.id < :afterId', { afterId: request.afterId });
       }
       return this.withLines(manager, await query.getMany());

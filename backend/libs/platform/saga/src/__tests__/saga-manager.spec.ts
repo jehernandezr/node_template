@@ -129,10 +129,10 @@ describe('SagaManager tracking', () => {
         status: SagaStatus.Completed,
         finishedAt: expect.any(Date),
       });
-      expect(theirs).toBeUndefined();
+      expect(theirs).toBeNull();
       expect(
         await tracked.view('0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f99', ANA),
-      ).toBeUndefined();
+      ).toBeNull();
     });
 
     it('counts a suspended saga as unsettled and a finished one as settled', async () => {

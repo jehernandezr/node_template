@@ -12,7 +12,7 @@ export function runCachePortContract(
   describe(`${name} as a CachePort`, () => {
     it('returns undefined for a missing key', async () => {
       const { cache } = await factory(new FixedClock());
-      await expect(cache.get('absent')).resolves.toBeUndefined();
+      await expect(cache.get('absent')).resolves.toBeNull();
     });
 
     it('stores and returns a value', async () => {
@@ -27,7 +27,7 @@ export function runCachePortContract(
       await advance(999);
       await expect(cache.get('key')).resolves.toBe('value');
       await advance(1);
-      await expect(cache.get('key')).resolves.toBeUndefined();
+      await expect(cache.get('key')).resolves.toBeNull();
     });
 
     it('keeps a value without a TTL for a long time', async () => {
@@ -56,7 +56,7 @@ export function runCachePortContract(
       const { cache } = await factory(new FixedClock());
       await cache.set('key', 'value');
       await cache.delete('key');
-      await expect(cache.get('key')).resolves.toBeUndefined();
+      await expect(cache.get('key')).resolves.toBeNull();
       await expect(cache.delete('key')).resolves.toBeUndefined();
     });
   });

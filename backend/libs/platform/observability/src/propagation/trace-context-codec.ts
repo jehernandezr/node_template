@@ -73,32 +73,32 @@ export class TraceContextCodec {
   }
 
   /**
-   * Converts a trace id (32 hex or dashed UUID, in any case) to 32 hex; `undefined` if invalid. Never throws.
+   * Converts a trace id (32 hex or dashed UUID, in any case) to 32 hex; `null` if invalid. Never throws.
    * @param value Trace id to normalize.
-   * @returns The normalized id, or `undefined`.
+   * @returns The normalized id, or `null`.
    */
-  static normalizeTraceId(value: unknown): string | undefined {
+  static normalizeTraceId(value: unknown): string | null {
     if (typeof value !== 'string') {
-      return undefined;
+      return null;
     }
     const lower = value.trim().toLowerCase();
     const compact = TraceContextCodec.UUID_PATTERN.test(lower)
       ? lower.replace(/-/g, '')
       : lower;
-    return TraceContextCodec.isTraceId(compact) ? compact : undefined;
+    return TraceContextCodec.isTraceId(compact) ? compact : null;
   }
 
   /**
    * Same as `normalizeTraceId` for 16-hex span ids.
    * @param value Span id to normalize.
-   * @returns The normalized id, or `undefined`.
+   * @returns The normalized id, or `null`.
    */
-  static normalizeSpanId(value: unknown): string | undefined {
+  static normalizeSpanId(value: unknown): string | null {
     if (typeof value !== 'string') {
-      return undefined;
+      return null;
     }
     const lower = value.trim().toLowerCase();
-    return TraceContextCodec.isSpanId(lower) ? lower : undefined;
+    return TraceContextCodec.isSpanId(lower) ? lower : null;
   }
 
   /**

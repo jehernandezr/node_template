@@ -49,13 +49,11 @@ export class TraceContextRestorer {
   }
 
   /**
-   * Returns the `traceparent` of the active span, or `undefined` if there is no valid span.
-   * @returns The header, or `undefined`.
+   * Returns the `traceparent` of the active span, or `null` if there is no valid span.
+   * @returns The header, or `null`.
    */
-  current(): string | undefined {
+  current(): string | null {
     const ids = this.tracing.activeIds();
-    return ids === undefined
-      ? undefined
-      : TraceContextCodec.formatTraceparent(ids);
+    return ids === null ? null : TraceContextCodec.formatTraceparent(ids);
   }
 }

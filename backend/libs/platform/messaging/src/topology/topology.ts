@@ -343,19 +343,19 @@ export class Topology {
   /**
    * Returns the route of a message type, if it exists.
    * @param type Message type.
-   * @returns The route, or `undefined`.
+   * @returns The route, or `null`.
    */
-  routeFor(type: string): RouteDef | undefined {
-    return this.routesByType.get(type);
+  routeFor(type: string): RouteDef | null {
+    return this.routesByType.get(type) ?? null;
   }
 
   /**
    * Returns a queue by name, if it is declared.
    * @param name Queue name.
-   * @returns The queue, or `undefined`.
+   * @returns The queue, or `null`.
    */
-  queueFor(name: string): QueueDef | undefined {
-    return this.queuesByName.get(name);
+  queueFor(name: string): QueueDef | null {
+    return this.queuesByName.get(name) ?? null;
   }
 
   /**

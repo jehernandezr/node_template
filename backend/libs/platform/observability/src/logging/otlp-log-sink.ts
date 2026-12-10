@@ -41,7 +41,7 @@ export class OtlpLogSink extends LogSink {
         continue;
       }
       const attribute = OtlpLogSink.toAttributeValue(value);
-      if (attribute !== undefined) {
+      if (attribute !== null) {
         attributes[key] = attribute;
       }
     }
@@ -57,9 +57,9 @@ export class OtlpLogSink extends LogSink {
     });
   }
 
-  private static toAttributeValue(value: unknown): AttributeValue | undefined {
+  private static toAttributeValue(value: unknown): AttributeValue | null {
     if (value === undefined || value === null) {
-      return undefined;
+      return null;
     }
     if (
       typeof value === 'string' ||

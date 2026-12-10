@@ -18,10 +18,12 @@ export class ValkeyCache extends CachePort {
     super();
   }
 
-  override async get(key: string): Promise<string | undefined> {
-    return this.executor.optionalString(
-      ValkeyCommand.Get,
-      await this.executor.run(ValkeyCommand.Get, [this.keyOf(key)]),
+  override async get(key: string): Promise<string | null> {
+    return (
+      this.executor.optionalString(
+        ValkeyCommand.Get,
+        await this.executor.run(ValkeyCommand.Get, [this.keyOf(key)]),
+      ) ?? null
     );
   }
 

@@ -65,7 +65,7 @@ export class TypeOrmReportRunRepository
       if (request.status !== undefined) {
         query.andWhere('run.status = :status', { status: request.status });
       }
-      if (request.afterId !== undefined) {
+      if (request.afterId !== null) {
         query.andWhere('run.id < :afterId', { afterId: request.afterId });
       }
       return this.runsOf(manager, await query.getMany());

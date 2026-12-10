@@ -80,7 +80,7 @@ describe('topologyFromContracts', () => {
       ['tasks-events', false],
     ]);
     const queue = topology.queueFor('reports-work');
-    expect(queue).toBeDefined();
+    expect(queue).not.toBeNull();
     expect(queue?.visibilityTimeoutSeconds).toBe(120);
     expect(queue?.retryPolicy).toMatchObject({
       maxAttempts: 3,

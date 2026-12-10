@@ -14,7 +14,7 @@ export class ExternalTraceIdSpanProcessor implements SpanProcessor {
     }
     const externalTraceId =
       ExternalTraceparentPropagator.externalTraceIdFrom(parentContext);
-    if (externalTraceId !== undefined) {
+    if (externalTraceId !== null) {
       span.setAttribute(SpanAttribute.ExternalTraceId, externalTraceId);
     }
   }

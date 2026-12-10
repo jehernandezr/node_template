@@ -45,6 +45,6 @@ runtime.describeIfAvailable('TypeOrmSagaDirectory over PostgreSQL', () => {
   it('answers undefined for a saga it never recorded', async () => {
     await expect(
       directory.find('0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9f99'),
-    ).resolves.toBeUndefined();
+    ).resolves.toBeNull();
   });
 });
