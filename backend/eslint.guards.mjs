@@ -554,6 +554,8 @@ class NoLocalDurationRule {
 /**
  * Rejects `undefined` as the absence of a value: a return or property type with `| undefined` and `return undefined`.
  * A value that may not exist is `T | null`; `undefined` is only for an input a caller may omit, written `?:`.
+ * A function typed to return `null` may not return an indexed element as is: without `noUncheckedIndexedAccess` a
+ * missing element is typed as present and comes back as `undefined`, so it needs `?? null`.
  * Parameters, variables and type aliases are not checked, nor are tests.
  */
 class NoUndefinedAbsenceRule {
@@ -562,6 +564,11 @@ class NoUndefinedAbsenceRule {
     'PropertyDefinition',
     'TSAbstractPropertyDefinition',
     'TSPropertySignature',
+  ]);
+  static FUNCTIONS = new Set([
+    'FunctionDeclaration',
+    'FunctionExpression',
+    'ArrowFunctionExpression',
   ]);
 
   /**
@@ -576,6 +583,8 @@ class NoUndefinedAbsenceRule {
         type: 'A value that may not exist is `T | null`, not `T | undefined`; `?:` is only for an input a caller may omit.',
         return:
           'Return `null` for a value that does not exist, not `undefined`.',
+        index:
+          'An indexed element may be missing and is then `undefined`: return it with `?? null`.',
       },
     };
   }
@@ -593,6 +602,19 @@ class NoUndefinedAbsenceRule {
     ) {
       return {};
     }
+    const indexed = (identifier) =>
+      NoUndefinedAbsenceRule.isPatternBound(
+        context.sourceCode.getScope(identifier),
+        identifier.name,
+      );
+    const checkIndexed = (node, argument) => {
+      if (
+        NoUndefinedAbsenceRule.returnsNull(node) &&
+        NoUndefinedAbsenceRule.isIndexed(argument, indexed)
+      ) {
+        context.report({ node: argument, messageId: 'index' });
+      }
+    };
     return {
       TSUndefinedKeyword(node) {
         if (
@@ -607,8 +629,133 @@ class NoUndefinedAbsenceRule {
         if (argument?.type === 'Identifier' && argument.name === 'undefined') {
           context.report({ node, messageId: 'return' });
         }
+        if (argument !== null && argument !== undefined) {
+          checkIndexed(node, argument);
+        }
+      },
+      ArrowFunctionExpression(node) {
+        if (node.body.type !== 'BlockStatement') {
+          checkIndexed(node.body, node.body);
+        }
       },
     };
+  }
+
+  /**
+   * Tells whether an expression hands back an indexed element as is: an element access or a name bound by an array
+   * pattern, through `await`, `as`, `!` and the branches of a conditional.
+   * @param {import('estree').Node} node Expression.
+   * @param {(identifier: import('estree').Identifier) => boolean} indexed Whether a name is bound by an array pattern.
+   * @returns {boolean} `true` if the value may be a missing element.
+   */
+  static isIndexed(node, indexed) {
+    switch (node.type) {
+      case 'AwaitExpression':
+        return NoUndefinedAbsenceRule.isIndexed(node.argument, indexed);
+      case 'TSAsExpression':
+      case 'TSNonNullExpression':
+        return NoUndefinedAbsenceRule.isIndexed(node.expression, indexed);
+      case 'ConditionalExpression':
+        return (
+          NoUndefinedAbsenceRule.isIndexed(node.consequent, indexed) ||
+          NoUndefinedAbsenceRule.isIndexed(node.alternate, indexed)
+        );
+      case 'MemberExpression':
+        return node.computed;
+      case 'Identifier':
+        return indexed(node);
+      default:
+        return false;
+    }
+  }
+
+  /**
+   * Tells whether a name, resolved from a scope outwards, is declared by an array pattern outside a `for...of` head.
+   * @param {import('eslint').Scope.Scope | null} scope Scope the name is read in.
+   * @param {string} name Name.
+   * @returns {boolean} `true` if the name holds an element taken by position.
+   */
+  static isPatternBound(scope, name) {
+    for (let current = scope; current !== null; current = current.upper) {
+      const variable = current.set.get(name);
+      if (variable !== undefined) {
+        return variable.defs.some(
+          (def) =>
+            def.type === 'Variable' &&
+            def.node.id.type === 'ArrayPattern' &&
+            def.parent?.parent?.type !== 'ForOfStatement',
+        );
+      }
+    }
+    return false;
+  }
+
+  /**
+   * Tells whether a returned value leaves a function typed to return `null`: the function that returns it, or an
+   * unannotated callback whose call that function returns.
+   * @param {import('estree').Node} node Return statement or arrow body.
+   * @returns {boolean} `true` if the value is returned where `null` marks absence.
+   */
+  static returnsNull(node) {
+    let current = node.parent;
+    while (current !== undefined && current !== null) {
+      if (NoUndefinedAbsenceRule.FUNCTIONS.has(current.type)) {
+        if (current.returnType) {
+          return NoUndefinedAbsenceRule.hasNull(current.returnType);
+        }
+        const call = current.parent;
+        const outer = call?.parent;
+        if (
+          call?.type !== 'CallExpression' ||
+          !NoUndefinedAbsenceRule.isReturned(outer)
+        ) {
+          return false;
+        }
+        current = outer;
+      }
+      current = current.parent;
+    }
+    return false;
+  }
+
+  /**
+   * Tells whether a node is what a function returns: a `return`, an `await` of one, or a concise arrow body.
+   * @param {import('estree').Node | undefined} node Node above a call.
+   * @returns {boolean} `true` if the call's result is returned.
+   */
+  static isReturned(node) {
+    if (node?.type === 'AwaitExpression') {
+      return NoUndefinedAbsenceRule.isReturned(node.parent);
+    }
+    return (
+      node?.type === 'ReturnStatement' ||
+      node?.type === 'ArrowFunctionExpression'
+    );
+  }
+
+  /**
+   * Tells whether a type annotation names `null`, directly or inside a type argument such as `Promise<T | null>`.
+   * @param {import('estree').Node} node Type annotation.
+   * @returns {boolean} `true` if `null` appears in it.
+   */
+  static hasNull(node) {
+    if (node === null || typeof node !== 'object') {
+      return false;
+    }
+    if (node.type === 'TSNullKeyword') {
+      return true;
+    }
+    for (const key of ['typeAnnotation', 'types', 'typeArguments', 'params']) {
+      const child = node[key];
+      if (
+        Array.isArray(child)
+          ? child.some((c) => NoUndefinedAbsenceRule.hasNull(c))
+          : NoUndefinedAbsenceRule.hasNull(child)
+      ) {
+        return true;
+      }
+    }
+    return false;
   }
 
   /**
