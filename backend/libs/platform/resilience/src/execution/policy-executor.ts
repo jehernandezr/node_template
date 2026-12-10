@@ -29,7 +29,7 @@ interface CallContext<T> {
   readonly isTransient: (error: unknown) => boolean;
   /** Aborted with the caller's signal or when the call's deadline expires. */
   readonly signal: AbortSignal;
-  readonly deadline?: Deadline;
+  readonly deadline: Deadline | null;
 }
 
 /**
@@ -114,10 +114,10 @@ export class PolicyExecutor {
   private callDeadline(
     config: ResiliencePolicyConfig,
     options: ResilienceCallOptions,
-  ): Deadline | undefined {
+  ): Deadline | null {
     const totalMs = options.totalTimeoutMs ?? config.totalTimeoutMs;
     const fromBudget =
-      totalMs === undefined ? undefined : Deadline.after(totalMs, this.clock);
+      totalMs === undefined ? null : Deadline.after(totalMs, this.clock);
     if (options.deadline && fromBudget) {
       return options.deadline.min(fromBudget);
     }
@@ -165,7 +165,7 @@ export class PolicyExecutor {
         }
         const delayMs = this.retryDelay(retry, attempt, error);
         if (
-          context.deadline !== undefined &&
+          context.deadline !== null &&
           delayMs >= context.deadline.remainingMs()
         ) {
           throw error;
@@ -245,7 +245,7 @@ export class PolicyExecutor {
       context.signal.addEventListener('abort', forward, { once: true });
     }
     let cancelTimer: (() => void) | undefined;
-    if (deadline === undefined || config.timeoutMs < deadline.remainingMs()) {
+    if (deadline === null || config.timeoutMs < deadline.remainingMs()) {
       cancelTimer = TimerScheduler.arm(config.timeoutMs, () => {
         this.emit(call, ResilienceEventKind.Timeout, {
           timeoutMs: config.timeoutMs,

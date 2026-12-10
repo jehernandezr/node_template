@@ -56,9 +56,7 @@ describe('ExternalTraceparentPropagator', () => {
       );
 
       expect(ctx).toBe(ROOT_CONTEXT);
-      expect(
-        ExternalTraceparentPropagator.externalTraceIdFrom(ctx),
-      ).toBeUndefined();
+      expect(ExternalTraceparentPropagator.externalTraceIdFrom(ctx)).toBeNull();
     });
   });
 
@@ -74,9 +72,7 @@ describe('ExternalTraceparentPropagator', () => {
     );
 
     expect(trace.getSpanContext(ctx)?.traceId).toBe(EXTERNAL_TRACE);
-    expect(
-      ExternalTraceparentPropagator.externalTraceIdFrom(ctx),
-    ).toBeUndefined();
+    expect(ExternalTraceparentPropagator.externalTraceIdFrom(ctx)).toBeNull();
   });
 
   it('continues the trace of a trusted carrier', () => {
@@ -123,9 +119,9 @@ describe('ExternalTraceparentPropagator', () => {
     expect(trace.getSpanContext(ctx)?.traceFlags).toBe(TraceFlags.NONE);
   });
 
-  it('returns undefined from externalTraceIdFrom for a context without the key', () => {
+  it('returns null from externalTraceIdFrom for a context without the key', () => {
     expect(
       ExternalTraceparentPropagator.externalTraceIdFrom(ROOT_CONTEXT),
-    ).toBeUndefined();
+    ).toBeNull();
   });
 });

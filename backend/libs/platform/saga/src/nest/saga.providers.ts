@@ -129,7 +129,7 @@ export class SagaProviders {
           restorer,
           resolver: new CallResolver(),
           outcomes: new CallOutcomeFactory(failures),
-          ...(invoker.contracts === undefined
+          ...(invoker.contracts === null
             ? {}
             : { contracts: invoker.contracts }),
           ...(directory === undefined ? {} : { directory }),

@@ -47,12 +47,13 @@ export class CallAttempt {
     attempt: ResilienceAttempt,
   ): Promise<CallOutcome<unknown>> {
     this.sent = true;
-    const traceparent = this.options.traceparent ?? this.restorer.current();
+    const traceparent =
+      this.options.traceparent ?? this.restorer.current() ?? null;
     const meta: CallMeta = {
       idempotencyKey: this.options.idempotencyKey,
       deadline: attempt.deadline.atMs,
       signal,
-      ...(traceparent !== undefined && { traceparent }),
+      ...(traceparent !== null && { traceparent }),
       ...(this.options.tenantId !== undefined && {
         tenantId: this.options.tenantId,
       }),

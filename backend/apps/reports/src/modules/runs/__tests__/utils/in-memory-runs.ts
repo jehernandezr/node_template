@@ -45,7 +45,7 @@ export class InMemoryRuns extends ReportRunRepository {
         (state) =>
           (request.type === undefined || state.type === request.type) &&
           (request.status === undefined || state.status === request.status) &&
-          (request.afterId === undefined || state.id < request.afterId),
+          (request.afterId === null || state.id < request.afterId),
       )
       .sort((left, right) => right.id.localeCompare(left.id))
       .slice(0, request.limit)

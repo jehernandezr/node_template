@@ -5,15 +5,17 @@ export class SubscribeMetadata {
   static readonly KEY = Symbol('platform.messaging.subscribe');
 
   /**
-   * Contract `method` subscribes to, or `undefined` if it is not decorated.
+   * Contract `method` subscribes to, or `null` if it is not decorated.
    * @param method Method to read.
-   * @returns The contract, or `undefined`.
+   * @returns The contract, or `null`.
    */
-  static contractOf(method: unknown): MessageDefinition | undefined {
+  static contractOf(method: unknown): MessageDefinition | null {
     if (typeof method !== 'function') {
-      return undefined;
+      return null;
     }
-    return Reflect.getMetadata(SubscribeMetadata.KEY, method) as
-      MessageDefinition | undefined;
+    return (
+      (Reflect.getMetadata(SubscribeMetadata.KEY, method) as
+        MessageDefinition | undefined) ?? null
+    );
   }
 }

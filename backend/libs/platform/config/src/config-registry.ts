@@ -21,12 +21,12 @@ export class ConfigRegistry {
   }
 
   /**
-   * Returns the values of `section`, or `undefined` if not loaded yet.
+   * Returns the values of `section`, or `null` if not loaded yet.
    * @param section Section to read.
-   * @returns Its values, or `undefined`.
+   * @returns Its values, or `null`.
    */
-  find<T>(section: ConfigSection<T>): T | undefined {
-    return this.sections.get(section.name) as T | undefined;
+  find<T>(section: ConfigSection<T>): T | null {
+    return (this.sections.get(section.name) as T | undefined) ?? null;
   }
 
   /**

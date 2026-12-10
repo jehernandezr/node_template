@@ -75,7 +75,7 @@ export class CronExpression {
     );
     while (candidate.getTime() <= limit) {
       const next = this.skip(candidate);
-      if (next === undefined) {
+      if (next === null) {
         return candidate;
       }
       candidate = next;
@@ -83,8 +83,8 @@ export class CronExpression {
     throw new InvalidCronExpressionError(this.source, 'has no future date');
   }
 
-  /** `undefined` if `at` matches; otherwise, the next instant that can match. */
-  private skip(at: Date): Date | undefined {
+  /** `null` if `at` matches; otherwise, the next instant that can match. */
+  private skip(at: Date): Date | null {
     const year = at.getUTCFullYear();
     const month = at.getUTCMonth();
     const day = at.getUTCDate();
@@ -105,7 +105,7 @@ export class CronExpression {
     if (!this.seconds.has(at.getUTCSeconds())) {
       return new Date(at.getTime() + DurationMs.Second);
     }
-    return undefined;
+    return null;
   }
 
   private matchesDay(at: Date): boolean {

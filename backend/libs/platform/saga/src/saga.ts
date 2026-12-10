@@ -109,8 +109,8 @@ export abstract class Saga<TState = unknown> {
    */
   readonly maxLifetimeMs: number = Saga.DEFAULT_MAX_LIFETIME_MS;
 
-  private drafts: StepDraft[] | undefined;
-  private compiled: readonly SagaStep<unknown>[] | undefined;
+  private drafts: StepDraft[] | null = null;
+  private compiled: readonly SagaStep<unknown>[] | null = null;
 
   /** Declares the steps with `this.step`. */
   protected abstract define(): void;
@@ -126,7 +126,7 @@ export abstract class Saga<TState = unknown> {
     call: D,
     options: SagaStepOptions<TState, StepInputOf<D>, StepOutputOf<D>> = {},
   ): this {
-    if (this.drafts === undefined) {
+    if (this.drafts === null) {
       throw new SagaError(
         SagaErrorCode.InvalidDefinition,
         `Saga "${this.type}" declares its steps only inside define`,
@@ -144,7 +144,7 @@ export abstract class Saga<TState = unknown> {
    * @returns The steps.
    */
   get steps(): readonly SagaStep<TState>[] {
-    if (this.compiled === undefined) {
+    if (this.compiled === null) {
       throw new SagaError(
         SagaErrorCode.InvalidConfiguration,
         `Saga "${this.type}" is not compiled`,
@@ -167,11 +167,11 @@ export abstract class Saga<TState = unknown> {
    * @throws SagaError `InvalidDefinition`, `MissingCompensation`.
    */
   compile(resolver: CallResolver): this {
-    if (this.compiled !== undefined) return this;
+    if (this.compiled !== null) return this;
     this.drafts = [];
     this.define();
     const drafts = this.drafts;
-    this.drafts = undefined;
+    this.drafts = null;
     if (drafts.length === 0) {
       throw new SagaError(
         SagaErrorCode.InvalidDefinition,

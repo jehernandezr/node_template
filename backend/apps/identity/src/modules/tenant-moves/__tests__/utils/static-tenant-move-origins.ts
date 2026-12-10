@@ -18,9 +18,7 @@ export class StaticTenantMoveOrigins extends TenantMoveOrigins {
     return this;
   }
 
-  override async originOf(
-    tenantId: string,
-  ): Promise<TenantMoveOrigin | undefined> {
-    return this.byTenant.get(tenantId);
+  override async originOf(tenantId: string): Promise<TenantMoveOrigin | null> {
+    return this.byTenant.get(tenantId) ?? null;
   }
 }

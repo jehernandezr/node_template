@@ -486,7 +486,7 @@ describe('CallDispatcher tenant of the call', () => {
       harness.meta('k'),
     );
 
-    expect(handler.seen).toBeUndefined();
+    expect(handler.seen).toBeNull();
   });
 
   it('runs the handler with the input tenant when the caller calls from another tenant', async () => {

@@ -12,8 +12,8 @@ export abstract class CallInvoker {
    * Calls this invoker can call. When present, the saga registry
    * validates the sagas' calls against them at startup.
    */
-  get contracts(): ContractRegistry | undefined {
-    return undefined;
+  get contracts(): ContractRegistry | null {
+    return null;
   }
 
   /**

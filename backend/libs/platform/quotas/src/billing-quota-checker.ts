@@ -49,7 +49,7 @@ export class BillingQuotaChecker extends QuotaChecker {
     requested = 1,
   ): Promise<QuotaCheck> {
     const usage = await this.usageOf(tenantId, metric);
-    if (usage === undefined) {
+    if (usage === null) {
       return { metric, limit: 0, used: 0, allowed: true };
     }
     return {
@@ -63,7 +63,7 @@ export class BillingQuotaChecker extends QuotaChecker {
   private async usageOf(
     tenantId: string,
     metric: UsageMetric,
-  ): Promise<CachedUsage | undefined> {
+  ): Promise<CachedUsage | null> {
     const key = `${tenantId}:${metric}`;
     const now = this.clock.now().getTime();
     const cached = this.cache.get(key);
@@ -80,7 +80,7 @@ export class BillingQuotaChecker extends QuotaChecker {
       outcome.kind === CallOutcomeKind.BusinessError &&
       outcome.code === BillingErrorCode.SubscriptionNotFound
     ) {
-      return undefined;
+      return null;
     }
     if (outcome.kind !== CallOutcomeKind.Success) {
       throw new BillingUnavailableError(CheckQuotaCall.id, outcome.kind);

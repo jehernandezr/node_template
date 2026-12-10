@@ -97,7 +97,7 @@ export class SagaEngineKit {
       restorer: new TraceContextRestorer(tracing),
       resolver: new CallResolver(),
       outcomes: new CallOutcomeFactory(new FailureClassifier()),
-      ...(contracts === undefined ? {} : { contracts }),
+      ...(contracts === null ? {} : { contracts }),
       ...(logger === undefined ? {} : { logger }),
       ...(directory === undefined ? {} : { directory }),
       ...(requestContext === undefined

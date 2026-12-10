@@ -19,7 +19,7 @@ export class RegistryAppConfig extends AppConfig {
 
   override get<T>(section: ConfigSection<T>): T {
     const found = this.registry.find(section);
-    if (found !== undefined) {
+    if (found !== null) {
       return found;
     }
     this.registry.register(section, this.loader.loadSection(section));

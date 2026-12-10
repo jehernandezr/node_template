@@ -72,8 +72,7 @@ export class StructuredLogger extends LoggerPort {
       ),
     );
     const ctx = this.options.contextStore.current();
-    const span =
-      ctx === undefined ? this.options.tracing.activeIds() : undefined;
+    const span = ctx === null ? this.options.tracing.activeIds() : null;
     const traceId = ctx?.traceId ?? span?.traceId;
     const contextFields: Record<string, unknown> = {
       [LogField.TraceId]: traceId,

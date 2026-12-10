@@ -14,12 +14,12 @@ export class IdCursor {
   }
 
   /**
-   * The id stored in a cursor, or `undefined` for the first page.
+   * The id stored in a cursor, or `null` for the first page.
    * @param cursor Cursor from the client.
-   * @returns The id, or `undefined`.
+   * @returns The id, or `null`.
    * @throws CriteriaError `InvalidValue` if the cursor is malformed or tampered with.
    */
-  idOf(cursor: string | undefined): string | undefined {
-    return cursor === undefined ? undefined : this.codec.decode(cursor).id;
+  idOf(cursor: string | undefined): string | null {
+    return cursor === undefined ? null : this.codec.decode(cursor).id;
   }
 }

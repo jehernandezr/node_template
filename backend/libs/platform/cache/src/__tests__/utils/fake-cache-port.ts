@@ -3,7 +3,7 @@ import { CachePort } from '../../cache-port.ts';
 
 interface Stored {
   readonly value: string;
-  readonly expiresAt: number | undefined;
+  readonly expiresAt: number | null;
 }
 
 /**
@@ -27,15 +27,15 @@ export class FakeCachePort extends CachePort {
     this.failure = error;
   }
 
-  /** Vuelve a responder normalmente. */
+  /** Answers normally again. */
   recover(): void {
     this.failure = undefined;
   }
 
-  override async get(key: string): Promise<string | undefined> {
+  override async get(key: string): Promise<string | null> {
     this.gets += 1;
     this.throwIfFailing();
-    return this.live(key)?.value;
+    return this.live(key)?.value ?? null;
   }
 
   override async set(
@@ -47,16 +47,16 @@ export class FakeCachePort extends CachePort {
     this.throwIfFailing();
     this.entries.set(key, {
       value,
-      expiresAt: ttlMs === undefined ? undefined : this.now() + ttlMs,
+      expiresAt: ttlMs === undefined ? null : this.now() + ttlMs,
     });
   }
 
   override async setIfAbsent(key: string, value: string): Promise<boolean> {
     this.throwIfFailing();
-    if (this.live(key) !== undefined) {
+    if (this.live(key) !== null) {
       return false;
     }
-    this.entries.set(key, { value, expiresAt: undefined });
+    this.entries.set(key, { value, expiresAt: null });
     return true;
   }
 
@@ -66,14 +66,14 @@ export class FakeCachePort extends CachePort {
     this.entries.delete(key);
   }
 
-  private live(key: string): Stored | undefined {
+  private live(key: string): Stored | null {
     const entry = this.entries.get(key);
     if (entry === undefined) {
-      return undefined;
+      return null;
     }
-    if (entry.expiresAt !== undefined && this.now() >= entry.expiresAt) {
+    if (entry.expiresAt !== null && this.now() >= entry.expiresAt) {
       this.entries.delete(key);
-      return undefined;
+      return null;
     }
     return entry;
   }

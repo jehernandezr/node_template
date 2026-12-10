@@ -5,12 +5,10 @@ import type { TenantPlacement } from '../model/tenant-placement.ts';
 import type { DirectoryWriter } from '../ports/directory-writer.ts';
 import type { ShardRouter } from '../shard-router.ts';
 
-/** What changes in a placement; `undefined` when it is already as requested. */
+/** What changes in a placement; `null` when it is already as requested. */
 export type PlacementChange = (
   current: TenantPlacement,
-) =>
-  | Partial<Pick<TenantPlacement, 'region' | 'shardGroup' | 'status'>>
-  | undefined;
+) => Partial<Pick<TenantPlacement, 'region' | 'shardGroup' | 'status'>> | null;
 
 /**
  * Changes a tenant placement with the directory conditional write: reads from the primary, writes the
@@ -51,7 +49,7 @@ export class PlacementTransition {
         );
       }
       const patch = change(current);
-      if (patch === undefined) {
+      if (patch === null) {
         return current;
       }
       const next: TenantPlacement = {

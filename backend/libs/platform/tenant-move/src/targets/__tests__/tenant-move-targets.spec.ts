@@ -23,12 +23,12 @@ describe('TenantMoveTargets', () => {
       shard: 'tasks_shard_b0',
     });
     expect(targets.find('sa-group-1')?.shard).toBe('tasks_shard_b0');
-    expect(targets.find('eu-group-1')).toBeUndefined();
+    expect(targets.find('eu-group-1')).toBeNull();
   });
 
   it('names the group of a shard only in the region of the group', () => {
     expect(targets.groupOf('sa-east-1', 'tasks_shard_b0')).toBe('sa-group-1');
-    expect(targets.groupOf('us-east-1', 'tasks_shard_b0')).toBeUndefined();
+    expect(targets.groupOf('us-east-1', 'tasks_shard_b0')).toBeNull();
   });
 
   it.each([

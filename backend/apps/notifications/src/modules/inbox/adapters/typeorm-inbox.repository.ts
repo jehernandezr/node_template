@@ -48,7 +48,7 @@ export class TypeOrmInboxRepository
 
   async page(
     userId: string,
-    beforeId: string | undefined,
+    beforeId: string | null,
     limit: number,
   ): Promise<readonly NotificationState[]> {
     const rows = await this.read((manager) => {
@@ -57,7 +57,7 @@ export class TypeOrmInboxRepository
         .where('n.userId = :userId', { userId })
         .orderBy('n.id', 'DESC')
         .take(limit);
-      if (beforeId !== undefined) {
+      if (beforeId !== null) {
         query.andWhere('n.id < :beforeId', { beforeId });
       }
       return query.getMany();

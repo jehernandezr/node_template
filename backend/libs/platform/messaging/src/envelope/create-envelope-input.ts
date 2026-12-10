@@ -4,7 +4,7 @@ export interface CreateEnvelopeInput<T> {
   readonly source: string;
   readonly data: T;
   readonly subject?: string;
-  readonly traceparent?: string;
+  readonly traceparent?: string | null;
   readonly tenantId?: string;
   readonly actorId?: string;
 }

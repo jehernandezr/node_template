@@ -140,7 +140,7 @@ export class OutboundMessageFactory {
         name: route.target.name,
         fifo: route.fifo,
       },
-      ...(groupId === undefined ? {} : { groupId }),
+      ...(groupId === null ? {} : { groupId }),
       ...(delayMs === undefined ? {} : { delayMs }),
     };
   }
@@ -156,10 +156,7 @@ export class OutboundMessageFactory {
     return route;
   }
 
-  private groupId(
-    route: RouteDef,
-    groupId: string | undefined,
-  ): string | undefined {
+  private groupId(route: RouteDef, groupId: string | undefined): string | null {
     if (groupId === undefined) {
       if (route.fifo) {
         throw new MessagingError(
@@ -167,7 +164,7 @@ export class OutboundMessageFactory {
           `"${route.type}" goes to the FIFO ${route.targetKind} "${route.target.name}" and needs a groupId`,
         );
       }
-      return undefined;
+      return null;
     }
     if (groupId.length > MAX_GROUP_ID_LENGTH || !GROUP_ID.test(groupId)) {
       throw new MessagingError(

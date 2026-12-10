@@ -35,38 +35,38 @@ export class TableCopier {
   }
 
   /**
-   * Key of the tenant's last row, or `undefined` if it has none.
+   * Key of the tenant's last row, or `null` if it has none.
    * @param runner Connection of the shard.
    * @param tenantId Tenant to read.
-   * @returns The key, or `undefined`.
+   * @returns The key, or `null`.
    */
   async lastKey(
     runner: QueryRunner,
     tenantId: string,
-  ): Promise<readonly string[] | undefined> {
+  ): Promise<readonly string[] | null> {
     const rows: PageRow[] = await runner.query(
       `SELECT ${this.keySelect()} FROM ${this.from()} WHERE ${this.where()} ORDER BY ${this.keyOrder(SortDirection.Descending)} LIMIT 1`,
       [tenantId],
     );
     const [row] = rows;
-    return row === undefined ? undefined : this.keyOf(row);
+    return row === undefined ? null : this.keyOf(row);
   }
 
   /**
    * Latest `updated_at` of the tenant rows, as text.
    * @param runner Connection of the shard.
    * @param tenantId Tenant to read.
-   * @returns The latest update, or `undefined`.
+   * @returns The latest update, or `null`.
    */
   async latestUpdate(
     runner: QueryRunner,
     tenantId: string,
-  ): Promise<string | undefined> {
+  ): Promise<string | null> {
     const rows: { latest: string | null }[] = await runner.query(
       `SELECT max(t."updated_at")::text AS latest FROM ${this.from()} WHERE ${this.where()}`,
       [tenantId],
     );
-    return rows[0]?.latest ?? undefined;
+    return rows[0]?.latest ?? null;
   }
 
   /**
@@ -75,16 +75,16 @@ export class TableCopier {
    * @param tenantId Tenant to read.
    * @param after Key to start after.
    * @param limit Page size.
-   * @param upTo Last key to read.
-   * @returns The page, or `undefined` when empty.
+   * @param upTo Last key to read, or `null` for no end.
+   * @returns The page, or `null` when empty.
    */
   async readAfterKey(
     runner: QueryRunner,
     tenantId: string,
-    after: readonly string[] | undefined,
+    after: readonly string[] | null,
     limit: number,
-    upTo?: readonly string[],
-  ): Promise<RowPage | undefined> {
+    upTo: readonly string[] | null,
+  ): Promise<RowPage | null> {
     const params: unknown[] = [tenantId];
     const cursor = this.range({ after, upTo }, params);
     params.push(limit);
@@ -97,19 +97,19 @@ export class TableCopier {
   }
 
   /**
-   * Key of the tenant row that is `position` rows after `after`, or `undefined` if there are not that many.
+   * Key of the tenant row that is `position` rows after `after`, or `null` if there are not that many.
    * @param runner Connection of the shard.
    * @param tenantId Tenant to read.
    * @param after Key to start after.
    * @param position Rows to skip.
-   * @returns The key, or `undefined` past the end.
+   * @returns The key, or `null` past the end.
    */
   async keyAt(
     runner: QueryRunner,
     tenantId: string,
-    after: readonly string[] | undefined,
+    after: readonly string[] | null,
     position: number,
-  ): Promise<readonly string[] | undefined> {
+  ): Promise<readonly string[] | null> {
     const params: unknown[] = [tenantId];
     const cursor = this.range({ after }, params);
     params.push(position - 1);
@@ -119,7 +119,7 @@ export class TableCopier {
       params,
     );
     const [row] = rows;
-    return row === undefined ? undefined : this.keyOf(row);
+    return row === undefined ? null : this.keyOf(row);
   }
 
   /**
@@ -129,15 +129,15 @@ export class TableCopier {
    * @param window Changes window.
    * @param after Page to start after.
    * @param limit Page size.
-   * @returns The page, or `undefined` when empty.
+   * @returns The page, or `null` when empty.
    */
   async readChangedSince(
     runner: QueryRunner,
     tenantId: string,
     window: { readonly since: string; readonly until: string },
-    after: RowPage | undefined,
+    after: RowPage | null,
     limit: number,
-  ): Promise<RowPage | undefined> {
+  ): Promise<RowPage | null> {
     const params: unknown[] = [tenantId, window.since, window.until];
     let cursor = '';
     if (after?.lastUpdatedAt !== undefined) {
@@ -194,17 +194,17 @@ export class TableCopier {
    * @param tenantId Tenant to read.
    * @param range Key range.
    * @param limit Page size.
-   * @returns The keys and the last one, or `undefined`.
+   * @returns The keys and the last one, or `null`.
    */
   async keysIn(
     runner: QueryRunner,
     tenantId: string,
     range: KeyRange,
     limit: number,
-  ): Promise<
-    | { readonly ids: readonly string[]; readonly lastKey: readonly string[] }
-    | undefined
-  > {
+  ): Promise<{
+    readonly ids: readonly string[];
+    readonly lastKey: readonly string[];
+  } | null> {
     const params: unknown[] = [tenantId];
     const cursor = this.range(range, params);
     params.push(limit);
@@ -215,7 +215,7 @@ export class TableCopier {
     );
     const last = rows.at(-1);
     return last === undefined
-      ? undefined
+      ? null
       : { ids: rows.map((row) => row.id), lastKey: this.keyOf(last) };
   }
 
@@ -323,10 +323,10 @@ export class TableCopier {
     );
   }
 
-  private page(rows: readonly PageRow[]): RowPage | undefined {
+  private page(rows: readonly PageRow[]): RowPage | null {
     const last = rows.at(-1);
     if (last === undefined) {
-      return undefined;
+      return null;
     }
     return {
       rows: rows.map((row) => row.row),
@@ -341,14 +341,16 @@ export class TableCopier {
 
   /** ` AND ...` conditions for the key range; appends the values to `params`. */
   private range(range: KeyRange, params: unknown[]): string {
+    const after = range.after ?? null;
+    const upTo = range.upTo ?? null;
     const lower =
-      range.after === undefined
+      after === null
         ? ''
-        : ` AND ${this.keyCompare(range.after, KeyComparison.After, params)}`;
+        : ` AND ${this.keyCompare(after, KeyComparison.After, params)}`;
     const upper =
-      range.upTo === undefined
+      upTo === null
         ? ''
-        : ` AND ${this.keyCompare(range.upTo, KeyComparison.UpTo, params)}`;
+        : ` AND ${this.keyCompare(upTo, KeyComparison.UpTo, params)}`;
     return `${lower}${upper}`;
   }
 

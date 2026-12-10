@@ -5,7 +5,7 @@ import type { ReportRun } from '../domain/report-run.ts';
 export interface ReportRunPageRequest {
   readonly type?: ReportType;
   readonly status?: ReportRunStatus;
-  readonly afterId?: string;
+  readonly afterId: string | null;
   readonly limit: number;
 }
 

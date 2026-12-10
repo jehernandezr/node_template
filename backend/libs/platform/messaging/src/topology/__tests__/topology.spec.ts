@@ -407,8 +407,8 @@ describe('Topology routing and export', () => {
       LedgerPosted,
     );
     expect(topology.queueFor('reports')?.name).toBe('reports');
-    expect(topology.queueFor('nope')).toBeUndefined();
-    expect(topology.routeFor('unknown')).toBeUndefined();
+    expect(topology.queueFor('nope')).toBeNull();
+    expect(topology.routeFor('unknown')).toBeNull();
   });
 
   it('exports the canonical JSON with stable ordering', () => {

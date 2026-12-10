@@ -58,7 +58,7 @@ interface StepTarget {
   readonly step: SagaStep<unknown>;
   readonly direction: StepDirection;
   readonly callId: string;
-  readonly entry: StepLogEntry | undefined;
+  readonly entry: StepLogEntry | null;
   readonly buildInput: (state: unknown) => unknown;
 }
 
@@ -306,7 +306,7 @@ export class SagaStepRunner {
     const step = this.stepAt(saga, index);
     const forward = instance.entry(index, StepDirection.Forward);
     const callId = step.compensationCallId;
-    if (callId === null || forward === undefined) {
+    if (callId === null || forward === null) {
       throw new SagaError(
         SagaErrorCode.InvalidState,
         `Step ${index} of saga ${run.sagaId} cannot be compensated`,
@@ -614,7 +614,7 @@ export class SagaStepRunner {
   > {
     const { step, direction, callId, entry } = target;
     let input: unknown;
-    if (entry === undefined) {
+    if (entry === null) {
       const built = this.buildJson(() =>
         target.buildInput(SagaInstance.clone(instance.state)),
       );

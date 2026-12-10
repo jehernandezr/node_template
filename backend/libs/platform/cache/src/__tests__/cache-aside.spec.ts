@@ -78,9 +78,9 @@ describe('CacheAside.getOrLoad', () => {
     const key = await harness.keyspace.key(ORDERS, PARAMS);
 
     harness.clock.advance(999);
-    await expect(harness.cache.get(key)).resolves.toBeDefined();
+    await expect(harness.cache.get(key)).resolves.not.toBeNull();
     harness.clock.advance(1);
-    await expect(harness.cache.get(key)).resolves.toBeUndefined();
+    await expect(harness.cache.get(key)).resolves.toBeNull();
   });
 
   it('keeps different params under different entries', async () => {

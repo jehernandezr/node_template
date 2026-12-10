@@ -16,6 +16,7 @@ export class EnvelopeFactory {
    * @returns The envelope.
    */
   create<T>(input: CreateEnvelopeInput<T>): MessageEnvelope<T> {
+    const traceparent = input.traceparent ?? null;
     return {
       specversion: '1.0',
       id: this.ids.next().toString(),
@@ -25,9 +26,7 @@ export class EnvelopeFactory {
       datacontenttype: 'application/json',
       data: input.data,
       ...(input.subject !== undefined ? { subject: input.subject } : {}),
-      ...(input.traceparent !== undefined
-        ? { traceparent: input.traceparent }
-        : {}),
+      ...(traceparent === null ? {} : { traceparent }),
       ...(input.tenantId !== undefined ? { tenantid: input.tenantId } : {}),
       ...(input.actorId !== undefined ? { actorid: input.actorId } : {}),
     };

@@ -21,6 +21,6 @@ describe('Subscribe', () => {
     ['a value that is not a function', 'user-registered'],
     ['an undefined value', undefined],
   ])('returns undefined for %s', (_label, value) => {
-    expect(SubscribeMetadata.contractOf(value)).toBeUndefined();
+    expect(SubscribeMetadata.contractOf(value)).toBeNull();
   });
 });

@@ -18,12 +18,12 @@ export class TenantGate {
    * verifier throws, the error propagates as is.
    * @param envelope Delivered envelope.
    * @param options Dispatch options.
-   * @returns The rejection, or `undefined`.
+   * @returns The rejection, or `null`.
    */
   async check(
     envelope: MessageEnvelope,
     options: DispatchOptions,
-  ): Promise<MessagingError | undefined> {
+  ): Promise<MessagingError | null> {
     const expected = options.expectedTenantId ?? this.expectedTenantId;
     const tenant = envelope.tenantid;
 
@@ -35,14 +35,14 @@ export class TenantGate {
     }
     if (this.verifier) {
       return (await this.verifier.verify(tenant, envelope))
-        ? undefined
+        ? null
         : new MessagingError(
             MessagingErrorCode.TenantMismatch,
             'envelope tenant was rejected by the tenant verifier',
           );
     }
     if (expected !== undefined || tenant === undefined) {
-      return undefined;
+      return null;
     }
     return new MessagingError(
       MessagingErrorCode.TenantMismatch,

@@ -41,7 +41,7 @@ export class ReportQueueHandler {
     const logger = new RecordingLogger();
     const topology = topologyFromContracts([reportsContract]);
     const queue = topology.queueFor(ReportQueueHandler.QUEUE);
-    if (queue === undefined) {
+    if (queue === null) {
       throw new Error(
         `the reports contract has no ${ReportQueueHandler.QUEUE} queue`,
       );

@@ -26,7 +26,7 @@ export class RequestContextInterceptor implements NestInterceptor {
     _context: ExecutionContext,
     next: CallHandler,
   ): Observable<unknown> {
-    if (this.store.current() !== undefined) {
+    if (this.store.current() !== null) {
       return next.handle();
     }
     return new Observable((subscriber) =>

@@ -16,7 +16,7 @@ export class TestTopology {
   /** Topology queue by its logical name; fails if the test contract does not declare it. */
   static queue(name: string): QueueDef {
     const queue = TestTopology.topology.queueFor(name);
-    if (queue === undefined) {
+    if (queue === null) {
       throw new Error(`the test topology has no queue "${name}"`);
     }
     return queue;

@@ -57,7 +57,7 @@ class ScaledTtlCache extends CachePort {
     super();
   }
 
-  override get(key: string): Promise<string | undefined> {
+  override get(key: string): Promise<string | null> {
     return this.inner.get(key);
   }
 

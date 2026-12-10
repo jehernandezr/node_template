@@ -18,8 +18,7 @@ const POLICY: SuspendPolicy = {
 };
 
 function startInput(
-  context:
-    { tenantId?: string; actorId?: string; traceparent?: string } | undefined,
+  context: { tenantId?: string; actorId?: string; traceparent?: string } | null,
 ) {
   return {
     id: SAGA_ID,
@@ -48,7 +47,7 @@ function thrownBy(action: () => unknown): SagaError | null {
 describe('SagaInstance', () => {
   describe('start', () => {
     it('starts in Running, at step 0 going forward, with version 0 and the run lease', () => {
-      const instance = SagaInstance.start(startInput(undefined));
+      const instance = SagaInstance.start(startInput(null));
 
       expect(instance.toProps()).toEqual({
         id: SAGA_ID,
@@ -427,8 +426,8 @@ describe('SagaInstance step journal', () => {
       .withSteps([forward0, forward1]);
 
     expect(log.entry(1, StepDirection.Forward)).toEqual(forward1);
-    expect(log.entry(1, StepDirection.Compensate)).toBeUndefined();
-    expect(log.entry(5, StepDirection.Forward)).toBeUndefined();
+    expect(log.entry(1, StepDirection.Compensate)).toBeNull();
+    expect(log.entry(5, StepDirection.Forward)).toBeNull();
   });
 
   it('withEntry replaces the existing entry of the same step and direction', () => {

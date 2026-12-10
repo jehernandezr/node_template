@@ -32,15 +32,15 @@ export class RequestContextStore {
 
   /**
    * Reads the context of the request, message or job in course. When the active span carries a valid trace, the warning about the received trace value no longer applies and is dropped.
-   * @returns The context, or `undefined` outside one.
+   * @returns The context, or `null` outside one.
    */
-  current(): RequestContextData | undefined {
+  current(): RequestContextData | null {
     const stored = this.storage.getStore();
     if (stored === undefined) {
-      return undefined;
+      return null;
     }
     const span = this.tracing.activeIds();
-    if (span === undefined) {
+    if (span === null) {
       return stored;
     }
     const withoutInvalidFlag = Object.fromEntries(
@@ -60,11 +60,11 @@ export class RequestContextStore {
       init.externalTraceId,
     );
     return {
-      ...(traceId !== undefined && { traceId }),
-      ...(traceId === undefined &&
+      ...(traceId !== null && { traceId }),
+      ...(traceId === null &&
         init.traceId !== undefined && { traceIdInvalid: true as const }),
-      ...(spanId !== undefined && { spanId }),
-      ...(externalTraceId !== undefined && { externalTraceId }),
+      ...(spanId !== null && { spanId }),
+      ...(externalTraceId !== null && { externalTraceId }),
       ...(init.tenantId !== undefined && { tenantId: init.tenantId }),
       ...(init.actorId !== undefined && { actorId: init.actorId }),
       ...(init.actorType !== undefined && { actorType: init.actorType }),

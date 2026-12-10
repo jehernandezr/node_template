@@ -26,9 +26,9 @@ enum Stage {
 
 interface RunState {
   stage: Stage;
-  claim: AcquiredMessageClaim | undefined;
+  claim: AcquiredMessageClaim | null;
   /** Set when the claim decided the result without running the handler. */
-  result: DispatchResult | undefined;
+  result: DispatchResult | null;
 }
 
 /**
@@ -62,8 +62,8 @@ export class DeliveryExecution {
   ): Promise<DispatchResult> {
     const state: RunState = {
       stage: Stage.Claim,
-      claim: undefined,
-      result: undefined,
+      claim: null,
+      result: null,
     };
     try {
       await context.with(this.restorer.contextFrom(envelope.traceparent), () =>
@@ -146,8 +146,8 @@ export class DeliveryExecution {
   }
 
   private async releaseHeld(state: RunState): Promise<void> {
-    if (state.claim === undefined) return;
+    if (state.claim === null) return;
     await this.claimGuard.release(state.claim);
-    state.claim = undefined;
+    state.claim = null;
   }
 }

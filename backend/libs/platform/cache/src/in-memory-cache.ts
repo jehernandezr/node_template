@@ -4,8 +4,8 @@ import type { InMemoryCacheOptions } from './in-memory-cache-options.ts';
 
 interface Entry {
   readonly value: string;
-  /** Expiration instant in clock milliseconds, or `undefined` if it never expires. */
-  readonly expiresAt: number | undefined;
+  /** Expiration instant in clock milliseconds, or `null` if it never expires. */
+  readonly expiresAt: number | null;
 }
 
 /**
@@ -21,8 +21,8 @@ export class InMemoryCache extends CachePort {
     this.clock = options.clock;
   }
 
-  override async get(key: string): Promise<string | undefined> {
-    return this.live(key)?.value;
+  override async get(key: string): Promise<string | null> {
+    return this.live(key)?.value ?? null;
   }
 
   override async set(
@@ -32,15 +32,15 @@ export class InMemoryCache extends CachePort {
   ): Promise<void> {
     this.entries.set(key, {
       value,
-      expiresAt: ttlMs === undefined ? undefined : this.now() + ttlMs,
+      expiresAt: ttlMs === undefined ? null : this.now() + ttlMs,
     });
   }
 
   override async setIfAbsent(key: string, value: string): Promise<boolean> {
-    if (this.live(key) !== undefined) {
+    if (this.live(key) !== null) {
       return false;
     }
-    this.entries.set(key, { value, expiresAt: undefined });
+    this.entries.set(key, { value, expiresAt: null });
     return true;
   }
 
@@ -49,14 +49,14 @@ export class InMemoryCache extends CachePort {
   }
 
   /** Returns the entry if it has not expired; if it has, deletes it. */
-  private live(key: string): Entry | undefined {
+  private live(key: string): Entry | null {
     const entry = this.entries.get(key);
     if (entry === undefined) {
-      return undefined;
+      return null;
     }
-    if (entry.expiresAt !== undefined && this.now() >= entry.expiresAt) {
+    if (entry.expiresAt !== null && this.now() >= entry.expiresAt) {
       this.entries.delete(key);
-      return undefined;
+      return null;
     }
     return entry;
   }

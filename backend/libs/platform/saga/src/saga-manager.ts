@@ -104,7 +104,7 @@ export class SagaManager {
   ]);
 
   private readonly pending: Saga[] = [];
-  private sagas: ReadonlyMap<string, Saga> | undefined;
+  private sagas: ReadonlyMap<string, Saga> | null = null;
   private readonly typeByClass = new Map<unknown, string>();
   private readonly listeners = new Set<SagaEventListener>();
 
@@ -123,7 +123,7 @@ export class SagaManager {
    * @throws SagaError `InvalidConfiguration` if it is already sealed.
    */
   register(...sagas: readonly Saga[]): void {
-    if (this.sagas !== undefined) {
+    if (this.sagas !== null) {
       throw new SagaError(
         SagaErrorCode.InvalidConfiguration,
         'Sagas cannot be registered after the manager was sealed',
@@ -138,7 +138,7 @@ export class SagaManager {
    * @throws SagaError `InvalidDefinition` for a repeated type or any issue; `MissingCompensation` from compilation.
    */
   seal(): void {
-    if (this.sagas !== undefined) {
+    if (this.sagas !== null) {
       return;
     }
     const { resolver, settings, contracts } = this.deps;
@@ -280,24 +280,22 @@ export class SagaManager {
    */
   async isUnsettled(sagaId: string): Promise<boolean> {
     const instance = await this.requested(sagaId);
-    return (
-      instance !== undefined && !SagaManager.SETTLED.has(instance[1].status)
-    );
+    return instance !== null && !SagaManager.SETTLED.has(instance[1].status);
   }
 
   /**
    * Reads the status of a saga for the one who requested it.
    * @param sagaId Saga to read.
    * @param requestedBy Who asks; anyone else reads nothing.
-   * @returns The view, or `undefined` if the saga does not exist or someone else requested it.
+   * @returns The view, or `null` if the saga does not exist or someone else requested it.
    */
   async view(
     sagaId: string,
     requestedBy: string,
-  ): Promise<TrackedSagaView | undefined> {
+  ): Promise<TrackedSagaView | null> {
     const found = await this.requested(sagaId);
-    if (found === undefined || found[0] !== requestedBy) {
-      return undefined;
+    if (found === null || found[0] !== requestedBy) {
+      return null;
     }
     const [, instance, type] = found;
     return {
@@ -313,17 +311,15 @@ export class SagaManager {
 
   private async requested(
     sagaId: string,
-  ): Promise<[string, SagaInstance, string] | undefined> {
-    const entry = await this.deps.directory?.find(sagaId);
-    if (entry === undefined) {
-      return undefined;
+  ): Promise<[string, SagaInstance, string] | null> {
+    const entry = (await this.deps.directory?.find(sagaId)) ?? null;
+    if (entry === null) {
+      return null;
     }
     const instance = await this.deps.store
       .forTenant(entry.tenantId)
       .get(sagaId);
-    return instance === null
-      ? undefined
-      : [entry.requestedBy, instance, entry.type];
+    return instance === null ? null : [entry.requestedBy, instance, entry.type];
   }
 
   private async create(
@@ -456,11 +452,12 @@ export class SagaManager {
     const request = this.deps.requestContext?.current();
     const tenantId = start.tenantId ?? request?.tenantId;
     const actorId = start.requestedBy ?? request?.actorId;
-    const traceparent = start.traceparent ?? this.deps.restorer.current();
+    const traceparent =
+      start.traceparent ?? this.deps.restorer.current() ?? null;
     return {
       ...(tenantId !== undefined && { tenantId }),
       ...(actorId !== undefined && { actorId }),
-      ...(traceparent !== undefined && { traceparent }),
+      ...(traceparent !== null && { traceparent }),
     };
   }
 }

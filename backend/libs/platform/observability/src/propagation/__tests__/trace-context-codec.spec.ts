@@ -79,7 +79,7 @@ describe('TraceContextCodec', () => {
       '0193f1c2-7a4b-7c3d-8e5f',
       'z'.repeat(32),
     ])('returns undefined for %p without throwing', (value) => {
-      expect(TraceContextCodec.normalizeTraceId(value)).toBeUndefined();
+      expect(TraceContextCodec.normalizeTraceId(value)).toBeNull();
     });
   });
 
@@ -91,7 +91,7 @@ describe('TraceContextCodec', () => {
     });
 
     it('returns undefined for an invalid span id', () => {
-      expect(TraceContextCodec.normalizeSpanId('nope')).toBeUndefined();
+      expect(TraceContextCodec.normalizeSpanId('nope')).toBeNull();
     });
   });
 

@@ -171,13 +171,13 @@ runtime.describeIfAvailable('Valkey adapters against a real server', () => {
       const store = cache();
       await store.set('a', 'one', 500);
       await expect(store.get('a')).resolves.toBe('one');
-      await PollUntil.run(async () => (await store.get('a')) === undefined);
+      await PollUntil.run(async () => (await store.get('a')) === null);
 
       await expect(store.setIfAbsent('b', 'first')).resolves.toBe(true);
       await expect(store.setIfAbsent('b', 'second')).resolves.toBe(false);
       await expect(store.get('b')).resolves.toBe('first');
       await store.delete('b');
-      await expect(store.get('b')).resolves.toBeUndefined();
+      await expect(store.get('b')).resolves.toBeNull();
     });
 
     it('agrees on one version token among concurrent first readers', async () => {

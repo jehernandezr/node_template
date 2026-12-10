@@ -103,7 +103,7 @@ export class TypeOrmTaskRepository
       if (request.status !== undefined) {
         query.andWhere('task.status = :status', { status: request.status });
       }
-      if (request.afterId !== undefined) {
+      if (request.afterId !== null) {
         query.andWhere('task.id < :afterId', { afterId: request.afterId });
       }
       return this.tasksOf(manager, await query.getMany());

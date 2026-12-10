@@ -25,7 +25,7 @@ describe('ValkeyCache commands', () => {
     const runner = new ScriptedValkeyRunner(null, 'OK', 'OK', null, 1, 1);
     const cache = cacheOver(runner);
 
-    await expect(cache.get('a')).resolves.toBeUndefined();
+    await expect(cache.get('a')).resolves.toBeNull();
     await cache.set('a', 'v');
     await cache.set('a', 'v', 1_499.2);
     await expect(cache.setIfAbsent('a', 'v')).resolves.toBe(false);

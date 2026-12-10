@@ -45,7 +45,7 @@ export class MessagingExplorer implements OnApplicationBootstrap {
     for (const name of this.scanner.getAllMethodNames(prototype)) {
       const method = (instance as Record<string, unknown>)[name];
       const contract = SubscribeMetadata.contractOf(method);
-      if (contract === undefined) {
+      if (contract === null) {
         continue;
       }
       const handler = method as (

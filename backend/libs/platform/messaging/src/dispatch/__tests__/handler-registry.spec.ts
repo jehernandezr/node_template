@@ -36,7 +36,7 @@ describe('HandlerRegistry', () => {
   });
 
   it('finds nothing for a type that no handler serves', () => {
-    expect(new HandlerRegistry().find('unknown.type.v1')).toBeUndefined();
+    expect(new HandlerRegistry().find('unknown.type.v1')).toBeNull();
   });
 
   it('runs the handler with the payload as the contract parsed it', async () => {

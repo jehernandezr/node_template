@@ -39,7 +39,7 @@ export class CacheAside {
   private readonly transactions: CacheTransactions;
   private readonly reporter: CacheErrorReporter;
   private readonly resilience: CacheResilience;
-  private readonly dependencyKey: string | undefined;
+  private readonly dependencyKey: string | null;
 
   constructor(
     private readonly cache: CachePort,
@@ -53,7 +53,7 @@ export class CacheAside {
     this.transactions = collaborators.transactions;
     this.reporter = collaborators.reporter;
     this.resilience = options.resilience;
-    this.dependencyKey = options.dependencyKey;
+    this.dependencyKey = options.dependencyKey ?? null;
   }
 
   /**
@@ -71,7 +71,7 @@ export class CacheAside {
       deadline: options.deadline,
     };
     const cancelled = this.wait.cancellation(wait);
-    if (cancelled !== undefined) {
+    if (cancelled !== null) {
       throw cancelled;
     }
     if (this.transactions.isInTransaction()) {
@@ -123,7 +123,7 @@ export class CacheAside {
     wait: CallerWaitOptions,
   ): Promise<T> {
     const cancelled = this.wait.cancellation(wait);
-    if (cancelled !== undefined) {
+    if (cancelled !== null) {
       return Promise.reject(cancelled);
     }
     this.reporter.report(error);
@@ -164,7 +164,7 @@ export class CacheAside {
     serialize: (envelope: CacheEnvelope<T>) => string,
   ): Promise<FlightOutcome<T>> {
     const cached = await this.readRaw(key);
-    if (cached !== undefined) {
+    if (cached !== null) {
       return { kind: FlightOutcomeKind.Raw, raw: cached };
     }
     const value = await load();
@@ -186,12 +186,12 @@ export class CacheAside {
     return { kind: FlightOutcomeKind.Raw, raw };
   }
 
-  private async readRaw(key: string): Promise<string | undefined> {
+  private async readRaw(key: string): Promise<string | null> {
     try {
       return await this.guarded(() => this.cache.get(key));
     } catch (error) {
       this.reporter.report(error);
-      return undefined;
+      return null;
     }
   }
 
@@ -218,8 +218,10 @@ export class CacheAside {
    * and the following calls fail immediately with `CircuitOpenError`.
    */
   private guarded<T>(operation: () => Promise<T>): Promise<T> {
-    return this.resilience.execute(PolicyName.Cache, operation, {
-      dependencyKey: this.dependencyKey,
-    });
+    return this.resilience.execute(
+      PolicyName.Cache,
+      operation,
+      this.dependencyKey === null ? {} : { dependencyKey: this.dependencyKey },
+    );
   }
 }

@@ -90,17 +90,12 @@ export class TransferCheckpoints {
     runner: QueryRunner,
     moveId: string,
     table: string,
-    key: readonly string[] | undefined,
+    key: readonly string[] | null,
   ): Promise<void> {
     await runner.query(
       `INSERT INTO tenant_move_checkpoints (move_id, table_name, pruned_key, pruned, updated_at) VALUES ($1, $2, $3::jsonb, $4, now())
          ON CONFLICT (move_id, table_name) DO UPDATE SET pruned_key = EXCLUDED.pruned_key, pruned = EXCLUDED.pruned, updated_at = now()`,
-      [
-        moveId,
-        table,
-        key === undefined ? null : JSON.stringify(key),
-        key === undefined,
-      ],
+      [moveId, table, key === null ? null : JSON.stringify(key), key === null],
     );
   }
 

@@ -50,7 +50,7 @@ export class SagasController {
       input.sagaId,
       ActingUser.of(actor).userId,
     );
-    if (view === undefined || !SagasController.TYPES.has(view.type)) {
+    if (view === null || !SagasController.TYPES.has(view.type)) {
       throw IdentityError.notFound();
     }
     return {

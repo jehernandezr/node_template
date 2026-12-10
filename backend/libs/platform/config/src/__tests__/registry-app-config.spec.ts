@@ -27,7 +27,7 @@ function build(env: Readonly<Record<string, string | undefined>>) {
 describe('RegistryAppConfig', () => {
   it('loads a section lazily with its defaults on the first get', () => {
     const { config, registry } = build({ SERVICE_NAME: 'orders' });
-    expect(registry.find(BILLING)).toBeUndefined();
+    expect(registry.find(BILLING)).toBeNull();
 
     const billing = config.get(BILLING);
 

@@ -38,7 +38,7 @@ describe('ConfigRegistry', () => {
   it('returns undefined for a section that was never registered', () => {
     const registry = new ConfigRegistry();
 
-    expect(registry.find(OTHER)).toBeUndefined();
+    expect(registry.find(OTHER)).toBeNull();
   });
 
   it('returns undefined for the root before setRoot', () => {

@@ -9,7 +9,7 @@ import { CallHandler } from '../../call-handler.ts';
 export class TraceCapturingHandler<
   S extends CallDefinition = CallDefinition,
 > extends CallHandler<S> {
-  seen: string | undefined = 'unset';
+  seen: string | null = 'unset';
 
   constructor(
     private readonly restorer: TraceContextRestorer,

@@ -19,27 +19,27 @@ export class TenantMoveTargets {
   }
 
   /**
-   * The target of a group, or `undefined` if it is not configured.
+   * The target of a group, or `null` if it is not configured.
    * @param group Group name.
-   * @returns The target, or `undefined`.
+   * @returns The target, or `null`.
    */
-  find(group: string): TenantMoveTarget | undefined {
-    return this.byGroup.get(group);
+  find(group: string): TenantMoveTarget | null {
+    return this.byGroup.get(group) ?? null;
   }
 
   /**
-   * The region group that leads to this service's logical shard, or `undefined` if none names it.
+   * The region group that leads to this service's logical shard, or `null` if none names it.
    * @param region Region of the shard.
    * @param shard Logical shard.
-   * @returns The group, or `undefined`.
+   * @returns The group, or `null`.
    */
-  groupOf(region: string, shard: string): string | undefined {
+  groupOf(region: string, shard: string): string | null {
     for (const target of this.byGroup.values()) {
       if (target.region === region && target.shard === shard) {
         return target.group;
       }
     }
-    return undefined;
+    return null;
   }
 
   /**
@@ -50,7 +50,7 @@ export class TenantMoveTargets {
    */
   of(move: TenantMoveRef): TenantMoveTarget {
     const target = this.find(move.targetGroup);
-    if (target === undefined || target.region !== move.targetRegion) {
+    if (target === null || target.region !== move.targetRegion) {
       throw new TenantMoveError(
         TenantMoveErrorCode.UnknownTarget,
         'The target group is not configured for this region',

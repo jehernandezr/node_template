@@ -20,7 +20,7 @@ describe('IdCursor', () => {
   });
 
   it('has no id for the first page', () => {
-    expect(new IdCursor(new CursorCodec()).idOf(undefined)).toBeUndefined();
+    expect(new IdCursor(new CursorCodec()).idOf(undefined)).toBeNull();
   });
 
   it('rejects a cursor signed with another secret', () => {

@@ -80,7 +80,7 @@ export class SagaInstance {
 
   /** Only the present fields: so the store does not save `undefined` keys and a saga without context ends up as `null`. */
   private static normalizeContext(
-    context: SagaCallContext | undefined,
+    context: SagaCallContext | null,
   ): SagaCallContext | null {
     const kept: { tenantId?: string; actorId?: string; traceparent?: string } =
       {};
@@ -208,11 +208,13 @@ export class SagaInstance {
    * The journal entry of a step in one direction, if it exists.
    * @param stepIndex Step index.
    * @param direction Direction.
-   * @returns The entry, or `undefined`.
+   * @returns The entry, or `null`.
    */
-  entry(stepIndex: number, direction: StepDirection): StepLogEntry | undefined {
-    return this.log.find(
-      (item) => item.stepIndex === stepIndex && item.direction === direction,
+  entry(stepIndex: number, direction: StepDirection): StepLogEntry | null {
+    return (
+      this.log.find(
+        (item) => item.stepIndex === stepIndex && item.direction === direction,
+      ) ?? null
     );
   }
 
@@ -697,8 +699,8 @@ export interface StartSagaInstance {
   /** Initial state already copied with `SagaInstance.clone`. */
   readonly state: unknown;
   readonly inputDigest: string;
-  /** Saved without the `undefined` fields, or `null` if it ends up empty. */
-  readonly context: SagaCallContext | undefined;
+  /** Saved without the absent fields, or `null` if it ends up empty. */
+  readonly context: SagaCallContext | null;
   /** Token of the run that starts the saga: it is born with the lease taken. */
   readonly leaseToken: string;
   readonly leaseUntil: Date;

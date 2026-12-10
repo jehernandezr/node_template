@@ -21,18 +21,18 @@ export class CallerWait {
   constructor(private readonly clock: Clock) {}
 
   /**
-   * Why the caller can no longer wait, or `undefined` while it can.
+   * Why the caller can no longer wait, or `null` while it can.
    * @param options Signal and deadline of the caller.
-   * @returns The cancellation error, or `undefined`.
+   * @returns The cancellation error, or `null`.
    */
-  cancellation(options: CallerWaitOptions): Error | undefined {
+  cancellation(options: CallerWaitOptions): Error | null {
     if (options.signal?.aborted === true) {
       return TimerScheduler.abortReason(options.signal);
     }
     if (options.deadline?.isExpired() === true) {
       return new DeadlineExceededError(options.deadline.atMs);
     }
-    return undefined;
+    return null;
   }
 
   /**
@@ -48,7 +48,7 @@ export class CallerWait {
       return work;
     }
     const cancelled = this.cancellation(options);
-    if (cancelled !== undefined) {
+    if (cancelled !== null) {
       work.catch(() => undefined);
       return Promise.reject(cancelled);
     }

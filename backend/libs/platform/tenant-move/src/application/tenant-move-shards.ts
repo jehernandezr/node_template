@@ -68,30 +68,28 @@ export class TenantMoveShards {
   /**
    * The tenant placement as the service directory stores it, bypassing the router cache.
    * @param tenantId Tenant to read.
-   * @returns The placement, or `undefined`.
+   * @returns The placement, or `null`.
    */
-  placementOf(tenantId: string): Promise<TenantPlacement | undefined> {
-    return this.directory.getPlacement(tenantId);
+  async placementOf(tenantId: string): Promise<TenantPlacement | null> {
+    return (await this.directory.getPlacement(tenantId)) ?? null;
   }
 
   /**
    * The configured group and the region the tenant lives in now, read from the service directory: where a move points
    * the tenant back to when it is undone.
    * @param tenantId Tenant.
-   * @returns The group and region, or `undefined` if the tenant is not placed in one configured group.
+   * @returns The group and region, or `null` if the tenant is not placed in one configured group.
    */
   async originOf(
     tenantId: string,
-  ): Promise<{ readonly group: string; readonly region: string } | undefined> {
+  ): Promise<{ readonly group: string; readonly region: string } | null> {
     const placement = await this.directory.getPlacement(tenantId);
     const [only, ...rest] = placement?.shardGroup ?? [];
     if (placement === undefined || only === undefined || rest.length > 0) {
-      return undefined;
+      return null;
     }
     const group = this.targets.groupOf(placement.region, only);
-    return group === undefined
-      ? undefined
-      : { group, region: placement.region };
+    return group === null ? null : { group, region: placement.region };
   }
 
   /**

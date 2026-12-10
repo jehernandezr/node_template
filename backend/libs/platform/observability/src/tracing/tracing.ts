@@ -81,13 +81,13 @@ export class Tracing {
   }
 
   /**
-   * Ids of the active span, or `undefined` if there is no valid span.
-   * @returns The ids, or `undefined`.
+   * Ids of the active span, or `null` if there is no valid span.
+   * @returns The ids, or `null`.
    */
-  activeIds(): ActiveSpanIds | undefined {
+  activeIds(): ActiveSpanIds | null {
     const spanContext = trace.getActiveSpan()?.spanContext();
     if (spanContext === undefined || !isSpanContextValid(spanContext)) {
-      return undefined;
+      return null;
     }
     return {
       traceId: spanContext.traceId,

@@ -131,7 +131,7 @@ export class MessageDispatcher {
     registration: Registration,
     options: DispatchOptions,
   ): Promise<DispatchResult> {
-    let rejection: MessagingError | undefined;
+    let rejection: MessagingError | null;
     try {
       rejection = await this.tenantGate.check(envelope, options);
     } catch (err) {
