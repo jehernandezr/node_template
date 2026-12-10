@@ -18,6 +18,6 @@ export class DeploymentRegion {
   location(): RegionLocation {
     const region = this.settings.values.IDENTITY_REGION;
     const apiBaseUrl = this.regions.apiBaseUrlOf(region);
-    return apiBaseUrl === undefined ? { region } : { region, apiBaseUrl };
+    return apiBaseUrl === null ? { region } : { region, apiBaseUrl };
   }
 }

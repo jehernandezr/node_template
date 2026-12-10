@@ -29,7 +29,7 @@ interface HandshakeAuth {
  * that is not a browser does not send `Origin` and passes.
  */
 export class SocketIoTransport extends RealtimeTransport {
-  private server: Server | undefined;
+  private server: Server | null = null;
 
   constructor(
     private readonly connections: RealtimeConnections,
@@ -74,7 +74,7 @@ export class SocketIoTransport extends RealtimeTransport {
   private static refusal(error: unknown): Error {
     const rejection = StreamRejection.of(error);
     const refused = error instanceof Error ? error : new Error(String(error));
-    if (rejection === undefined) {
+    if (rejection === null) {
       return refused;
     }
     return Object.assign(new Error(rejection.code), {

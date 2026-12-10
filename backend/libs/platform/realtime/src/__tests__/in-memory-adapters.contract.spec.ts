@@ -27,7 +27,7 @@ describe('InMemoryRealtimeStream', () => {
     await stream.append('user', { type: 'b', data: 2 });
     await stream.append('user', { type: 'c', data: 3 });
 
-    const frames = await stream.readAfter('user', undefined, 10);
+    const frames = await stream.readAfter('user', null, 10);
 
     expect(frames.map((frame) => frame.type)).toEqual(['b', 'c']);
   });

@@ -30,7 +30,7 @@ import { QueueConsumption } from './queue-consumption.enum.ts';
 export class MessagingCapability {
   /** The routes of the service's contract and of the contracts of its peers. */
   readonly topology: Topology;
-  private readonly publisher: Type<EnvelopePublisher> | undefined;
+  private readonly publisher: Type<EnvelopePublisher> | null;
 
   /**
    * @param definition Service definition.
@@ -47,7 +47,7 @@ export class MessagingCapability {
       ...(definition.peerContracts ?? []),
     ]);
     this.publisher =
-      ownPublisher ?? (adapters.aws ? SnsSqsEnvelopePublisher : undefined);
+      ownPublisher ?? (adapters.aws ? SnsSqsEnvelopePublisher : null);
   }
 
   /**
@@ -66,8 +66,8 @@ export class MessagingCapability {
       outboxStore: TypeOrmOutboxStore,
       processedStore: TypeOrmProcessedMessageStore,
       relayScopes: ShardedRelayScopes,
-      relay: this.publisher !== undefined,
-      ...(this.publisher === undefined ? {} : { publisher: this.publisher }),
+      relay: this.publisher !== null,
+      ...(this.publisher === null ? {} : { publisher: this.publisher }),
     });
   }
 

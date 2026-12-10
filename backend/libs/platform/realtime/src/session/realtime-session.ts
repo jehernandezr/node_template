@@ -18,8 +18,8 @@ export class RealtimeSession {
   /** Frames per read: bounds the memory of a reconnection that comes back after a long time. */
   private static readonly BATCH = 100;
 
-  private lastId: string | undefined;
-  private unsubscribe: StreamUnsubscribe | undefined;
+  private lastId: string | null = null;
+  private unsubscribe: StreamUnsubscribe | null = null;
   private draining: Promise<void> = Promise.resolve();
   private closed = false;
 

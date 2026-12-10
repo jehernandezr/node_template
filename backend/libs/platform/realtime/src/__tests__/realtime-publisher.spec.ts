@@ -31,7 +31,7 @@ describe('RealtimePublisher', () => {
 
     await expect(
       publisher.publish('user-1', { type: 'notification', data: {} }),
-    ).resolves.toBeUndefined();
+    ).resolves.toBeNull();
   });
 
   it('counts the user as offline when presence cannot be read', async () => {

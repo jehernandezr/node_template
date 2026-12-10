@@ -30,13 +30,13 @@ export class InMemoryRealtimeStream extends RealtimeStream {
 
   override async readAfter(
     channel: string,
-    afterId: string | undefined,
+    afterId: string | null,
     limit: number,
   ): Promise<readonly StoredFrame[]> {
-    if (afterId !== undefined && !InMemoryRealtimeStream.ID.test(afterId)) {
+    if (afterId !== null && !InMemoryRealtimeStream.ID.test(afterId)) {
       return [];
     }
-    const after = afterId === undefined ? 0 : Number(afterId);
+    const after = afterId === null ? 0 : Number(afterId);
     return (this.frames.get(channel) ?? [])
       .filter((frame) => Number(frame.id) > after)
       .slice(0, limit);
@@ -45,7 +45,7 @@ export class InMemoryRealtimeStream extends RealtimeStream {
   override async resumePoint(
     channel: string,
     lastEventId: string | undefined,
-  ): Promise<string | undefined> {
+  ): Promise<string | null> {
     const last = this.frames.get(channel)?.at(-1)?.id;
     if (
       lastEventId !== undefined &&
@@ -55,7 +55,7 @@ export class InMemoryRealtimeStream extends RealtimeStream {
     ) {
       return lastEventId;
     }
-    return last;
+    return last ?? null;
   }
 
   override async subscribe(

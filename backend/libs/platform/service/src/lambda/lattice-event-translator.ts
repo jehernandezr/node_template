@@ -56,7 +56,7 @@ export class LatticeEventTranslator {
       rawQueryString: this.queryOf(event),
       headers: {
         ...this.headersOf(event),
-        ...(identity === undefined
+        ...(identity === null
           ? {}
           : { [InternalHeader.LatticeIdentity]: identity }),
       },
@@ -122,10 +122,10 @@ export class LatticeEventTranslator {
     return query.toString();
   }
 
-  private identityOf(event: LatticeHttpEvent): string | undefined {
+  private identityOf(event: LatticeHttpEvent): string | null {
     const identity = event.requestContext.identity;
     if (identity?.principal === undefined) {
-      return undefined;
+      return null;
     }
     return [
       ['Principal', identity.principal],

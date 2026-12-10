@@ -182,7 +182,7 @@ export class LambdaBootstrap {
     });
     const address = running.address;
     const latticeAddress = running.latticeAddress;
-    if (address === undefined || latticeAddress === undefined) {
+    if (address === null || latticeAddress === null) {
       await running.stop();
       throw new Error(
         `${definition.name} did not report the loopback addresses; the function cannot forward requests`,

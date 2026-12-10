@@ -79,10 +79,10 @@ export class ConsumedQueueSelector {
     return queue;
   }
 
-  private static lastSegment(queueUrl: string): string | undefined {
+  private static lastSegment(queueUrl: string): string | null {
     if (!URL.canParse(queueUrl)) {
-      return undefined;
+      return null;
     }
-    return new URL(queueUrl).pathname.split('/').pop();
+    return new URL(queueUrl).pathname.split('/').pop() ?? null;
   }
 }

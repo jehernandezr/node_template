@@ -72,13 +72,13 @@ return id
 
   override async readAfter(
     channel: string,
-    afterId: string | undefined,
+    afterId: string | null,
     limit: number,
   ): Promise<readonly StoredFrame[]> {
-    if (afterId !== undefined && !ValkeyRealtimeStream.isStreamId(afterId)) {
+    if (afterId !== null && !ValkeyRealtimeStream.isStreamId(afterId)) {
       return [];
     }
-    const start = afterId === undefined ? '-' : `(${afterId}`;
+    const start = afterId === null ? '-' : `(${afterId}`;
     const reply = await this.executor.run(ValkeyCommand.Xrange, [
       this.streamKey(channel),
       start,
@@ -93,7 +93,7 @@ return id
   override async resumePoint(
     channel: string,
     lastEventId: string | undefined,
-  ): Promise<string | undefined> {
+  ): Promise<string | null> {
     const reply = await this.executor.run(ValkeyCommand.Xrevrange, [
       this.streamKey(channel),
       '+',
@@ -111,7 +111,7 @@ return id
     ) {
       return lastEventId;
     }
-    return last;
+    return last ?? null;
   }
 
   override async subscribe(

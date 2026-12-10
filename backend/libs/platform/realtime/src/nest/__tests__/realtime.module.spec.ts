@@ -57,7 +57,7 @@ describe('RealtimeModule', () => {
       .publish('user-ana', { type: 'notification', data: { n: 1 } });
 
     await expect(
-      moduleRef.get(RealtimeStream).readAfter('user-ana', undefined, 10),
+      moduleRef.get(RealtimeStream).readAfter('user-ana', null, 10),
     ).resolves.toMatchObject([{ type: 'notification', data: { n: 1 } }]);
     await moduleRef.close();
   });

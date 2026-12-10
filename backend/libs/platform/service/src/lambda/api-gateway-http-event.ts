@@ -10,7 +10,7 @@ export interface ApiGatewayHttpEvent {
   /** Query without the leading `?`; empty if there is none. */
   readonly rawQueryString: string;
   /** Headers with lowercase names; repeated values are joined with a comma. */
-  readonly headers?: Readonly<Record<string, string | undefined>>;
+  readonly headers?: Readonly<NodeJS.Dict<string>>;
   /** Request cookies, one per element (`name=value`). */
   readonly cookies?: readonly string[];
   readonly requestContext: {
