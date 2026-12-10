@@ -10,8 +10,8 @@ Deploys the values of one environment (dev by default) to the full profile of th
 the steps of deploy.yml: the global stack, the artifacts of every service, then deploy-environment.sh in preview and
 deploy mode, which ends with deploy-smoke. Needs terraform, crane, docker (or the Podman shim), aws and zip on the PATH.
   --destroy  destroys every stack of the environment afterwards
-  --record   records the AWS calls of every Terraform run; after a reset and with --destroy they replace recorded in
-             backend/infra/emulator/deploy-actions.json`;
+  --record   records the AWS calls of every Terraform run in recorded.json of the work folder, which the deploy
+             policy test checks; with --destroy it holds the apply and the destroy of every stack`;
 
 /** Command line of the emulator deploy: `pnpm nx run emulator:deploy`. */
 export class EmulatorDeployCli {

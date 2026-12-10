@@ -22,7 +22,7 @@ import type { EmulatorStack } from './emulator.ts';
  * runs deploy-smoke against the public API. The scripts reach the emulator through the variables of `emulator:env`
  * and the account of the environment alone, as they reach AWS through a session; nothing in them knows the emulator.
  * With `destroy`, every stack is destroyed afterwards, services first. With `record`, every Terraform run logs its AWS
- * calls, and a run that applied and destroyed every stack writes them to `recorded` of deploy-actions.json.
+ * calls, and the run writes them to `recorded.json` of the work folder for the deploy policy test.
  */
 export class EmulatorDeploy {
   root: string;
@@ -34,7 +34,6 @@ export class EmulatorDeploy {
   workDir: string;
   destroy: boolean;
   record: boolean;
-  actionsFile: string;
 
   static ACCOUNTS: Record<string, string> = {
     dev: '000000000000',
@@ -55,7 +54,6 @@ export class EmulatorDeploy {
   static SERVICE_STACKS = ['service-base', 'service'];
   static PHASES = ['apply', 'destroy'];
   static ACTION_LOG = 'terraform.log';
-  static PARTIAL_ACTIONS = 'recorded.json';
   static TOOLS = ['terraform', 'crane', 'docker', 'aws', 'zip'];
   static GLOBAL_STATE = 'global/terraform.tfstate';
   static PLUGIN_CACHE = 'terraform-plugin-cache';
@@ -72,7 +70,7 @@ export class EmulatorDeploy {
   /**
    * @param options The repository root, the environment whose values deploy, the emulator stack, the command runner,
    *   the log, the environment of this process (its PATH reaches the tools), the work folder, whether every
-   *   stack is destroyed at the end, whether the AWS calls are recorded, and the deploy-actions.json they go to.
+   *   stack is destroyed at the end, and whether the AWS calls are recorded.
    */
   constructor(options: {
     root: string;
@@ -84,7 +82,6 @@ export class EmulatorDeploy {
     workDir: string;
     destroy: boolean;
     record?: boolean;
-    actionsFile?: string;
   }) {
     this.root = options.root;
     this.environment = options.environment;
@@ -95,8 +92,6 @@ export class EmulatorDeploy {
     this.workDir = options.workDir;
     this.destroy = options.destroy;
     this.record = options.record ?? false;
-    this.actionsFile =
-      options.actionsFile ?? join(options.root, DeployActions.FILE);
   }
 
   /**
@@ -136,9 +131,8 @@ export class EmulatorDeploy {
   }
 
   /**
-   * Writes the AWS calls of the Terraform runs, by stack and phase, to `recorded` of deploy-actions.json, keeping the
-   * rest of the file, when the run succeeded and applied and destroyed every stack; any other run writes them to
-   * `recorded.json` of the work folder. The log is removed afterwards.
+   * Writes the AWS calls of the Terraform runs, by stack and phase, to `recorded.json` of the work folder, where the
+   * deploy policy test reads them (`DEPLOY_ACTIONS_RECORDED`). The log is removed afterwards.
    * @param succeeded Whether the deploy and the destroy succeeded.
    */
   writeRecordedActions(succeeded: boolean) {
@@ -153,20 +147,14 @@ export class EmulatorDeploy {
             (phase) => recorded[stack]?.[phase] !== undefined,
           ),
       );
-    const file = complete
-      ? this.actionsFile
-      : join(this.workDir, EmulatorDeploy.PARTIAL_ACTIONS);
-    const document = complete
-      ? (JSON.parse(readFileSync(file, 'utf8')) as Record<string, unknown>)
-      : {};
-    document.recorded = recorded;
+    const file = join(this.workDir, DeployActions.RECORDED_FILE);
     mkdirSync(this.workDir, { recursive: true });
-    writeFileSync(file, `${JSON.stringify(document, null, 2)}\n`);
+    writeFileSync(file, `${JSON.stringify(recorded, null, 2)}\n`);
     rmSync(this.actionLog(), { force: true });
     this.log(
       complete
         ? `== the AWS calls of every stack are in ${file}`
-        : `== not every stack was applied and destroyed from a reset: the AWS calls are in ${file}`,
+        : `== not every stack was applied and destroyed: the AWS calls of this run are in ${file}`,
     );
   }
 

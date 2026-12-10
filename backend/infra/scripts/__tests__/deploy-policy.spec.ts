@@ -125,7 +125,14 @@ const terraformFiles = (folder: string): string[] =>
     .filter((entry) => entry.isFile() && entry.name.endsWith('.tf'))
     .map((entry) => join(entry.parentPath, entry.name));
 
-const actions = DeployActions.read(ROOT);
+const RECORDED = process.env.DEPLOY_ACTIONS_RECORDED;
+const actions = DeployActions.read(ROOT, RECORDED);
+/** The checks that need the calls of a whole deploy run only where the emulator-deploy CI job records them. */
+const NEEDS_RECORDING = {
+  skip:
+    RECORDED === undefined &&
+    'needs DEPLOY_ACTIONS_RECORDED, the recorded.json of emulator:deploy --destroy --record',
+};
 const policies = new RenderedPolicies();
 const reference = IamReference.read(ROOT);
 const requests = new DeployRequests(
@@ -474,21 +481,25 @@ describe('deploy policy', () => {
     assert.deepEqual(Object.keys(VALUES).sort(), declared);
   });
 
-  it('has the calls of the apply and the destroy of every stack, each mapped to an IAM action', () => {
-    assert.deepEqual(
-      Object.keys(actions.document.recorded).sort(),
-      [...STACKS].sort(),
-    );
-    for (const stack of STACKS) {
-      for (const phase of ['apply', 'destroy']) {
-        assert.ok(
-          actions.document.recorded[stack][phase].length > 0,
-          `${stack} ${phase}`,
-        );
+  it(
+    'has the calls of the apply and the destroy of every stack, each mapped to an IAM action',
+    NEEDS_RECORDING,
+    () => {
+      assert.deepEqual(
+        Object.keys(actions.recorded).sort(),
+        [...STACKS].sort(),
+      );
+      for (const stack of STACKS) {
+        for (const phase of ['apply', 'destroy']) {
+          assert.ok(
+            actions.recorded[stack]?.[phase]?.length > 0,
+            `${stack} ${phase}`,
+          );
+        }
       }
-    }
-    assert.ok(actions.recordedActions().size > 50);
-  });
+      assert.ok(actions.recordedActions().size > 50);
+    },
+  );
 
   it('lets the deploy role call every recorded and reviewed action within its boundary', () => {
     const identity = policies.identity();
@@ -499,28 +510,38 @@ describe('deploy policy', () => {
     assert.deepEqual(missing, []);
   });
 
-  it('carries no action pattern that no recorded or reviewed action needs', () => {
-    const needed = [...actions.all().keys()];
-    const unneeded = new IamPolicyEvaluator([policies.stacks])
-      .allowedPatterns()
-      .filter(
-        (pattern) =>
-          !needed.some((action) => IamPolicyEvaluator.matches(pattern, action)),
-      );
-
-    assert.deepEqual(unneeded, []);
-  });
-
-  it('fails for an action once every pattern that allows it is taken out of the deploy policy', () => {
-    const identity = policies.identity();
-    for (const action of actions.recordedActions().keys()) {
-      const narrower = identity
+  it(
+    'carries no action pattern that no recorded or reviewed action needs',
+    NEEDS_RECORDING,
+    () => {
+      const needed = [...actions.all().keys()];
+      const unneeded = new IamPolicyEvaluator([policies.stacks])
         .allowedPatterns()
-        .filter((pattern) => IamPolicyEvaluator.matches(pattern, action))
-        .reduce((evaluator, pattern) => evaluator.without(pattern), identity);
-      assert.equal(policies.allows(narrower, action), false, action);
-    }
-  });
+        .filter(
+          (pattern) =>
+            !needed.some((action) =>
+              IamPolicyEvaluator.matches(pattern, action),
+            ),
+        );
+
+      assert.deepEqual(unneeded, []);
+    },
+  );
+
+  it(
+    'fails for an action once every pattern that allows it is taken out of the deploy policy',
+    NEEDS_RECORDING,
+    () => {
+      const identity = policies.identity();
+      for (const action of actions.recordedActions().keys()) {
+        const narrower = identity
+          .allowedPatterns()
+          .filter((pattern) => IamPolicyEvaluator.matches(pattern, action))
+          .reduce((evaluator, pattern) => evaluator.without(pattern), identity);
+        assert.equal(policies.allows(narrower, action), false, action);
+      }
+    },
+  );
 
   it('stays within the 6144 characters of a managed policy for the longest name_prefix', () => {
     for (const template of [
@@ -629,7 +650,7 @@ describe('deploy policy', () => {
     );
   });
 
-  it('has the resource types of every action and a reason for every request it shapes', () => {
+  it('has the resource types of every action and a reason for every request', () => {
     for (const action of actions.all().keys()) {
       const entry = reference.entry(action);
       const override: Partial<RequestOverride> =
@@ -645,8 +666,13 @@ describe('deploy policy', () => {
     for (const [action, override] of Object.entries(
       actions.document.requests!,
     )) {
-      assert.ok(actions.all().has(action), `${action} is not a deploy action`);
       assert.ok(override.reason.length > 0, action);
+    }
+  });
+
+  it('shapes a request only for a deploy action', NEEDS_RECORDING, () => {
+    for (const action of Object.keys(actions.document.requests!)) {
+      assert.ok(actions.all().has(action), `${action} is not a deploy action`);
     }
   });
 

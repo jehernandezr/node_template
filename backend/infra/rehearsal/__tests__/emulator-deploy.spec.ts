@@ -99,7 +99,6 @@ const deployWith = (
     environment?: string;
     destroy?: boolean;
     record?: boolean;
-    actionsFile?: string;
   } = {},
 ) => {
   const folder = mkdtempSync(join(tmpdir(), 'emulator-deploy-'));
@@ -131,7 +130,6 @@ const deployWith = (
     workDir,
     destroy: options.destroy ?? false,
     record: options.record,
-    actionsFile: options.actionsFile,
   });
   return { deploy, lines, workDir, started: () => started };
 };
@@ -268,22 +266,14 @@ describe('EmulatorDeploy', () => {
     assert.throws(() => deploy.account(), /qa has no emulated account/);
   });
 
-  it('records the AWS calls of every stack into deploy-actions.json after it applied and destroyed them all', () => {
+  it('records the AWS calls of every stack into recorded.json of the work folder after it applied and destroyed them all', () => {
     const commands = new LoggingCommands([
       ['s3api head-object', 254],
       GLOBAL_OUTPUTS,
     ]);
-    const folder = mkdtempSync(join(tmpdir(), 'deploy-actions-'));
-    folders.push(folder);
-    const actionsFile = join(folder, 'deploy-actions.json');
-    writeFileSync(
-      actionsFile,
-      JSON.stringify({ $comment: 'kept', recorded: {}, reviewed: { x: 1 } }),
-    );
-    const { deploy, workDir } = deployWith(commands, {
+    const { deploy, workDir, lines } = deployWith(commands, {
       destroy: true,
       record: true,
-      actionsFile,
     });
 
     assert.equal(deploy.run(), 0);
@@ -294,10 +284,10 @@ describe('EmulatorDeploy', () => {
     assert.equal(env.TF_LOG_CORE, 'INFO');
     assert.equal(env.TF_LOG_PROVIDER, 'DEBUG');
     assert.equal(env.TF_LOG_PATH, join(workDir, 'terraform.log'));
-    const document = JSON.parse(readFileSync(actionsFile, 'utf8'));
-    assert.equal(document.$comment, 'kept');
-    assert.deepEqual(document.reviewed, { x: 1 });
-    assert.deepEqual(Object.keys(document.recorded), [
+    const recorded = JSON.parse(
+      readFileSync(join(workDir, 'recorded.json'), 'utf8'),
+    );
+    assert.deepEqual(Object.keys(recorded), [
       'data',
       'edge',
       'global',
@@ -307,35 +297,28 @@ describe('EmulatorDeploy', () => {
       'service',
       'service-base',
     ]);
-    assert.deepEqual(document.recorded.global, {
+    assert.deepEqual(recorded.global, {
       apply: ['S3/CreateBucket'],
       destroy: ['S3/DeleteBucket'],
     });
+    assert.ok(lines.some((line) => /the AWS calls of every stack/.test(line)));
     assert.throws(() => readFileSync(join(workDir, 'terraform.log')));
   });
 
-  it('keeps deploy-actions.json and writes the calls to the work folder when a stack was not applied in the run', () => {
+  it('says so when a stack was not applied in the run and still writes its calls', () => {
     const commands = new LoggingCommands([GLOBAL_OUTPUTS]);
-    const folder = mkdtempSync(join(tmpdir(), 'deploy-actions-'));
-    folders.push(folder);
-    const actionsFile = join(folder, 'deploy-actions.json');
-    writeFileSync(actionsFile, '{"recorded":{}}');
     const { deploy, workDir, lines } = deployWith(commands, {
       destroy: true,
       record: true,
-      actionsFile,
     });
 
     assert.equal(deploy.run(), 0);
 
-    assert.equal(readFileSync(actionsFile, 'utf8'), '{"recorded":{}}');
-    const partial = JSON.parse(
+    const recorded = JSON.parse(
       readFileSync(join(workDir, 'recorded.json'), 'utf8'),
     );
-    assert.deepEqual(partial.recorded.global, {
-      destroy: ['S3/DeleteBucket'],
-    });
-    assert.deepEqual(partial.recorded.data, {
+    assert.deepEqual(recorded.global, { destroy: ['S3/DeleteBucket'] });
+    assert.deepEqual(recorded.data, {
       apply: ['S3/CreateBucket'],
       destroy: ['S3/DeleteBucket'],
     });

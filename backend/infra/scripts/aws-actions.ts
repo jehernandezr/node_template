@@ -10,9 +10,11 @@ export type RequestOverride = {
   reason: string;
 };
 
+/** The AWS calls of a recording: `<service id>/<operation>` by stack and phase. */
+export type RecordedCalls = Record<string, Record<string, string[]>>;
+
 /** The content of deploy-actions.json. */
 export type DeployActionsDocument = {
-  recorded: Record<string, Record<string, string[]>>;
   reviewed: Record<string, { actions: string[]; reason: string }>;
   requests?: Record<string, RequestOverride>;
 };
@@ -284,23 +286,34 @@ export class AwsActionNames {
  */
 export class DeployActions {
   static FILE = 'backend/infra/emulator/deploy-actions.json';
+  /** Name of the file `emulator:deploy --record` writes in its work folder. */
+  static RECORDED_FILE = 'recorded.json';
   document: DeployActionsDocument;
+  recorded: RecordedCalls;
 
   /**
-   * @param document The file content.
+   * @param document The content of deploy-actions.json.
+   * @param recorded The calls of a recording, by stack and phase; empty without one.
    */
-  constructor(document: DeployActionsDocument) {
+  constructor(document: DeployActionsDocument, recorded: RecordedCalls = {}) {
     this.document = document;
+    this.recorded = recorded;
   }
 
   /**
-   * Reads the file of the repository.
+   * Reads deploy-actions.json of the repository and, when given, the calls a recording wrote.
    * @param root Repository root.
+   * @param recordedFile The `recorded.json` of an `emulator:deploy --record` run.
    * @returns Its actions.
    */
-  static read(root: string): DeployActions {
+  static read(root: string, recordedFile?: string): DeployActions {
+    const recorded =
+      recordedFile === undefined
+        ? {}
+        : (JSON.parse(readFileSync(recordedFile, 'utf8')) as RecordedCalls);
     return new DeployActions(
       JSON.parse(readFileSync(join(root, DeployActions.FILE), 'utf8')),
+      recorded,
     );
   }
 
@@ -310,7 +323,7 @@ export class DeployActions {
    */
   recordedActions(): Map<string, string> {
     const actions = new Map<string, string>();
-    for (const [stack, phases] of Object.entries(this.document.recorded)) {
+    for (const [stack, phases] of Object.entries(this.recorded)) {
       for (const [phase, calls] of Object.entries(phases)) {
         for (const action of calls.flatMap((call) => AwsActionNames.of(call))) {
           if (!actions.has(action)) actions.set(action, `${stack} ${phase}`);

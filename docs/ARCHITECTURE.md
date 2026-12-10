@@ -1492,7 +1492,7 @@ The `global` stack creates five roles that GitHub assumes through OIDC, each tru
 | `publish`       | Its GitHub environment, `mobile-release.yml`    | Upload the mobile builds to the artifacts bucket                                      |
 | `web`           | Its GitHub environment, `publish-web.yml`       | Write the web bucket and invalidate its distribution                                  |
 
-The boundary denies a role changing its own trust or boundary, so those change from an admin session, like the first `global` apply. **Planned, not built.** Today the deploy role reaches only the state, ECR and the artifacts unless `deploy_policy_arns` lists more, and a role it creates need not carry the boundary. `global` will create the deploy policy itself, limited to the environment `name_prefix` and sized from the AWS actions recorded in `backend/infra/emulator/deploy-actions.json`; the boundary will bind every role the deploy creates and limit `iam:PassRole` to the prefix; `publish` and `web` will be pinned to `main` and the `mobile-v*` tags. A real deploy waits for it.
+The boundary denies a role changing its own trust or boundary, so those change from an admin session, like the first `global` apply. **Planned, not built.** Today the deploy role reaches only the state, ECR and the artifacts unless `deploy_policy_arns` lists more, and a role it creates need not carry the boundary. `global` will create the deploy policy itself, limited to the environment `name_prefix` and sized from the AWS actions the `emulator-deploy` CI job records on every run plus the reviewed ones of `backend/infra/emulator/deploy-actions.json`; the boundary will bind every role the deploy creates and limit `iam:PassRole` to the prefix; `publish` and `web` will be pinned to `main` and the `mobile-v*` tags. A real deploy waits for it.
 
 **Local development**
 
@@ -1728,7 +1728,7 @@ Do `dev` first, then `staging` and `prod`. `staging` and `prod` can only promote
 - In `backend/infra/terraform/environments/<env>/global/terraform.tfvars`:
   - `github_repository` is the repository that deploys, `owner/name`.
   - `services` lists the directories under `environments/<env>/services` (a test checks this).
-  - No deploy policy is made by hand: `global` creates `<name_prefix>-github-deploy` from the action lists of `backend/infra/emulator/deploy-actions.json`, limited to `name_prefix`, and the boundary that every role the deploy creates must carry. `deploy_policy_arns` stays empty unless the account needs an extra policy.
+  - No deploy policy is made by hand: `global` creates `<name_prefix>-github-deploy` from the actions the `emulator-deploy` CI job records and the reviewed list of `backend/infra/emulator/deploy-actions.json`, limited to `name_prefix`, and the boundary that every role the deploy creates must carry. `deploy_policy_arns` stays empty unless the account needs an extra policy.
   - If the account already has a GitHub OIDC provider, `oidc_existing_provider_arn` holds its ARN; otherwise the stack creates it.
 - The state bucket name in `environments/<env>/global/backend.tfvars` is free in S3. Bucket names are global, so change `name_prefix` in `common.tfvars` and the bucket names of every stack of the environment if it is taken.
 
