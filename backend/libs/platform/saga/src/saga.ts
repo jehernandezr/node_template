@@ -286,8 +286,8 @@ export abstract class Saga<TState = unknown> {
       }
     };
     const { contracts } = limits;
-    const registered = contracts?.get(step.callId);
-    if (contracts !== undefined && registered === undefined) {
+    const registered = contracts?.get(step.callId) ?? null;
+    if (contracts !== undefined && registered === null) {
       at(
         SagaIssueCode.UnregisteredCall,
         step.callId,
@@ -323,7 +323,7 @@ export abstract class Saga<TState = unknown> {
     const compensationId = step.compensationCallId;
     if (compensationId !== null && contracts !== undefined) {
       const compensation = contracts.get(compensationId);
-      if (compensation === undefined) {
+      if (compensation === null) {
         at(
           SagaIssueCode.UnregisteredCompensation,
           compensationId,

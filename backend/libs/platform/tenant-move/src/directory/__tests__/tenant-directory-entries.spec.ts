@@ -124,7 +124,7 @@ describe('TenantDirectoryEntries', () => {
     await expect(
       entriesOver(directory).place({ ...entry, groups: ['shard_7'] }),
     ).rejects.toMatchObject({ code: TenantMoveErrorCode.UnknownTarget });
-    await expect(directory.getPlacement(TENANT)).resolves.toBeUndefined();
+    await expect(directory.getPlacement(TENANT)).resolves.toBeNull();
   });
 
   it('refuses a dedicated tenant on a shard another tenant uses', async () => {
@@ -152,7 +152,7 @@ describe('TenantDirectoryEntries', () => {
     await expect(entries.remove({ tenantId: TENANT })).resolves.toEqual({
       tenantId: TENANT,
     });
-    await expect(directory.getPlacement(TENANT)).resolves.toBeUndefined();
+    await expect(directory.getPlacement(TENANT)).resolves.toBeNull();
   });
 
   it('refuses to take out a tenant that already has data in the service and keeps its row', async () => {
@@ -166,7 +166,7 @@ describe('TenantDirectoryEntries', () => {
       code: TenantMoveErrorCode.TenantHasData,
       retryable: false,
     });
-    await expect(directory.getPlacement(TENANT)).resolves.toBeDefined();
+    await expect(directory.getPlacement(TENANT)).resolves.not.toBeNull();
   });
 
   it('refuses to take out a tenant in the middle of a move', async () => {
@@ -182,7 +182,7 @@ describe('TenantDirectoryEntries', () => {
     await expect(
       entriesOver(directory).remove({ tenantId: TENANT }),
     ).rejects.toMatchObject({ code: TenantMoveErrorCode.MoveInProgress });
-    await expect(directory.getPlacement(TENANT)).resolves.toBeDefined();
+    await expect(directory.getPlacement(TENANT)).resolves.not.toBeNull();
   });
 
   it('gives up when other writes keep winning', async () => {

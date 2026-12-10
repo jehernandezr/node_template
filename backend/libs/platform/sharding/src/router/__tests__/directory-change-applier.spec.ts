@@ -68,7 +68,7 @@ describe('DirectoryChangeApplier', () => {
         version: 5,
       });
 
-      expect(cache.local(ID)).toBeUndefined();
+      expect(cache.local(ID)).toBeNull();
       expect(cache.isOutdated(ID, 3)).toBe(true);
     });
 
@@ -88,7 +88,7 @@ describe('DirectoryChangeApplier', () => {
           version,
         });
 
-        expect(cache.local(ID)).toBeDefined();
+        expect(cache.local(ID)).not.toBeNull();
       },
     );
 
@@ -105,7 +105,7 @@ describe('DirectoryChangeApplier', () => {
         tenantId: ID,
       });
 
-      expect(cache.local(ID)).toBeUndefined();
+      expect(cache.local(ID)).toBeNull();
     });
   });
 
@@ -120,7 +120,7 @@ describe('DirectoryChangeApplier', () => {
         logicalShard: 'shard-1',
       });
 
-      expect(instances.cached('shard-1')).toBeUndefined();
+      expect(instances.cached('shard-1')).toBeNull();
       expect(instances.cached('shard-2')).toBe('node-b');
     });
   });

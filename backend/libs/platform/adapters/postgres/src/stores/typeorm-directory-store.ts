@@ -41,25 +41,25 @@ export class TypeOrmDirectoryStore
     private readonly options: TypeOrmDirectoryStoreOptions = {},
   ) {}
 
-  async getPlacement(tenantId: string): Promise<TenantPlacement | undefined> {
+  async getPlacement(tenantId: string): Promise<TenantPlacement | null> {
     const entity = await this.readCommitted((manager) =>
       manager.findOneBy(ShardDirectoryEntity, { tenantId }),
     );
-    return entity === null ? undefined : PlacementMapper.toPlacement(entity);
+    return entity === null ? null : PlacementMapper.toPlacement(entity);
   }
 
-  async getInstance(logicalShard: string): Promise<string | undefined> {
+  async getInstance(logicalShard: string): Promise<string | null> {
     const entity = await this.readCommitted((manager) =>
       manager.findOneBy(ShardInstanceEntity, { logicalShard }),
     );
-    return entity === null ? undefined : entity.instance;
+    return entity === null ? null : entity.instance;
   }
 
-  async readPlacement(tenantId: string): Promise<TenantPlacement | undefined> {
+  async readPlacement(tenantId: string): Promise<TenantPlacement | null> {
     const entity = await this.catalog.readPrimary((manager) =>
       manager.findOneBy(ShardDirectoryEntity, { tenantId }),
     );
-    return entity === null ? undefined : PlacementMapper.toPlacement(entity);
+    return entity === null ? null : PlacementMapper.toPlacement(entity);
   }
 
   /** Always from the primary: the placement policy does not tolerate stale data. */

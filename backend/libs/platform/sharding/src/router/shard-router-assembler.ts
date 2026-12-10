@@ -70,7 +70,7 @@ export class ShardRouterAssembler {
     return {
       clock,
       strategy: options.strategy,
-      currentRegion: options.currentRegion,
+      currentRegion: options.currentRegion ?? null,
       regionUrls: new Map(
         (options.regions ?? []).map((region) => [
           region.code,

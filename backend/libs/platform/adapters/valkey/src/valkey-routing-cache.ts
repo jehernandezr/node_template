@@ -36,13 +36,15 @@ return 1
     super();
   }
 
-  override async get(key: string): Promise<string | undefined> {
-    return this.executor.optionalString(
-      ValkeyCommand.Hget,
-      await this.executor.run(ValkeyCommand.Hget, [
-        this.keyOf(key),
-        ValkeyRoutingField.Value,
-      ]),
+  override async get(key: string): Promise<string | null> {
+    return (
+      this.executor.optionalString(
+        ValkeyCommand.Hget,
+        await this.executor.run(ValkeyCommand.Hget, [
+          this.keyOf(key),
+          ValkeyRoutingField.Value,
+        ]),
+      ) ?? null
     );
   }
 

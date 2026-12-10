@@ -75,13 +75,13 @@ export class ConsistentHashRing {
   }
 
   /**
-   * Returns the node responsible for `key`, or undefined if the ring is empty.
+   * Returns the node responsible for `key`, or `null` if the ring is empty.
    * @param key Key to place.
-   * @returns The node, or `undefined`.
+   * @returns The node, or `null`.
    */
-  locate(key: string): string | undefined {
+  locate(key: string): string | null {
     if (this.points.length === 0) {
-      return undefined;
+      return null;
     }
     const hash = ringPosition(key);
     let low = 0;

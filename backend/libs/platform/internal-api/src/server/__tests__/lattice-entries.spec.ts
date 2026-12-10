@@ -21,7 +21,7 @@ describe('LatticeEntries', () => {
     const entries = new LatticeEntries();
     const request = { headers: { [InternalHeader.LatticeIdentity]: IDENTITY } };
 
-    expect(entries.identityOf(request)).toBeUndefined();
+    expect(entries.identityOf(request)).toBeNull();
   });
 
   it('gives no identity for an admitted request without the header', () => {
@@ -30,6 +30,6 @@ describe('LatticeEntries', () => {
 
     entries.admit(request);
 
-    expect(entries.identityOf(request)).toBeUndefined();
+    expect(entries.identityOf(request)).toBeNull();
   });
 });

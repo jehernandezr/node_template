@@ -46,7 +46,7 @@ export class ConsistentHashStrategy implements ShardingStrategy {
       );
     }
     const shard = this.ringFor(group).locate(key);
-    if (shard === undefined) {
+    if (shard === null) {
       throw new ShardingError(
         ShardingErrorCode.UnknownShard,
         'No shard found for key',
@@ -58,7 +58,7 @@ export class ConsistentHashStrategy implements ShardingStrategy {
   private ringFor(group: readonly string[]): ConsistentHashRing {
     const memoKey = JSON.stringify([...group].sort());
     const memo = this.rings.get(memoKey);
-    if (memo !== undefined) {
+    if (memo !== null) {
       return memo;
     }
     const ring = new ConsistentHashRing();

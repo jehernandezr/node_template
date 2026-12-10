@@ -17,14 +17,14 @@ export class InMemoryRoutingCache implements RoutingCache {
     this.clock = clock;
   }
 
-  async get(key: string): Promise<string | undefined> {
+  async get(key: string): Promise<string | null> {
     const entry = this.entries.get(key);
     if (!entry) {
-      return undefined;
+      return null;
     }
     if (this.clock.now().getTime() >= entry.expiresAt) {
       this.entries.delete(key);
-      return undefined;
+      return null;
     }
     return entry.value;
   }

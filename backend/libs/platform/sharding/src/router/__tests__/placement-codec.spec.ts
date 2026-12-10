@@ -43,7 +43,7 @@ describe('PlacementCodec', () => {
   });
 
   describe('decode of malformed values', () => {
-    it.each<[string, string | undefined]>([
+    it.each<[string, string | null]>([
       ['broken JSON', '{"expiresAt": 1000'],
       ['a JSON string', '"5"'],
       ['an array', '[]'],
@@ -98,9 +98,9 @@ describe('PlacementCodec', () => {
         'a tombstone without cacheVersion',
         JSON.stringify({ tombstone: true, expiresAt: 1 }),
       ],
-      ['an undefined value', undefined],
-    ])('returns undefined for %s', (_name, raw) => {
-      expect(PlacementCodec.decode(raw)).toBeUndefined();
+      ['a missing value', null],
+    ])('returns null for %s', (_name, raw) => {
+      expect(PlacementCodec.decode(raw)).toBeNull();
     });
   });
 
@@ -118,29 +118,29 @@ describe('PlacementCodec', () => {
     it.each<
       [
         string,
-        TenantPlacement | undefined,
-        SharedRecord | undefined,
+        TenantPlacement | null,
+        SharedRecord | null,
         number | undefined,
         number,
       ]
     >([
       [
         'with nothing known, the unversioned tombstone',
-        undefined,
-        undefined,
+        null,
+        null,
         undefined,
         PlacementCodec.UNVERSIONED_TOMBSTONE_VERSION,
       ],
       [
         'with a local placement at version 3, 7',
         PlacementBuilder.aPlacement().withVersion(3).build(),
-        undefined,
+        null,
         undefined,
         7,
       ],
       [
         'with a shared placement at version 4, 9',
-        undefined,
+        null,
         {
           kind: SharedRecordKind.Placement,
           entry: {
@@ -153,7 +153,7 @@ describe('PlacementCodec', () => {
       ],
       [
         'with a shared tombstone at cache version 11, 12',
-        undefined,
+        null,
         {
           kind: SharedRecordKind.Tombstone,
           tombstone: { cacheVersion: 11, expiresAt: 1 },
@@ -161,11 +161,11 @@ describe('PlacementCodec', () => {
         undefined,
         12,
       ],
-      ['with only a committed version 5, 9', undefined, undefined, 5, 9],
+      ['with only a committed version 5, 9', null, null, 5, 9],
       [
         'with a local version 3 and a committed version 5, 9',
         PlacementBuilder.aPlacement().withVersion(3).build(),
-        undefined,
+        null,
         5,
         9,
       ],
@@ -174,7 +174,7 @@ describe('PlacementCodec', () => {
         PlacementBuilder.aPlacement()
           .withVersion(2 ** 52)
           .build(),
-        undefined,
+        null,
         undefined,
         Number.MAX_SAFE_INTEGER,
       ],

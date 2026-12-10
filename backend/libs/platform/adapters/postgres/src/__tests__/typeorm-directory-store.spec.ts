@@ -49,7 +49,7 @@ describe('TypeOrmDirectoryStore reads', () => {
       new TypeOrmDirectoryStore(catalog, new FixedClock()).getPlacement(
         TestTenants.Two,
       ),
-    ).resolves.toBeUndefined();
+    ).resolves.toBeNull();
     expect(catalog.reads).toEqual(['replica', 'primary']);
   });
 

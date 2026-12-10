@@ -9,7 +9,7 @@ function verifierWith(known: readonly string[]): SmokeTenantVerifier {
       Promise.resolve(
         known.includes(tenantId)
           ? { tenantId, shardGroup: ['shard'] }
-          : undefined,
+          : null,
       ),
   } as unknown as TypeOrmDirectoryStore;
   return new SmokeTenantVerifier(directory);

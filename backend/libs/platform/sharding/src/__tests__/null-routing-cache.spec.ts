@@ -6,7 +6,7 @@ describe('NullRoutingCache', () => {
     it('reads nothing even after a write', async () => {
       const cache: RoutingCache = new NullRoutingCache();
       await expect(cache.setIfNewer('key', 'v1', 1, 1000)).resolves.toBe(false);
-      await expect(cache.get('key')).resolves.toBeUndefined();
+      await expect(cache.get('key')).resolves.toBeNull();
     });
   });
 

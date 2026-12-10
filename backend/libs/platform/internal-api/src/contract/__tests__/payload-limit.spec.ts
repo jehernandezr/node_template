@@ -4,7 +4,7 @@ describe('PayloadLimit', () => {
   it('measures the UTF-8 bytes of the JSON text', () => {
     expect(PayloadLimit.byteLength({ a: 'ñ' })).toBe('{"a":"ñ"}'.length + 1);
     expect(PayloadLimit.byteLength(undefined)).toBe(0);
-    expect(PayloadLimit.byteLength({ big: BigInt(1) })).toBeUndefined();
+    expect(PayloadLimit.byteLength({ big: BigInt(1) })).toBeNull();
   });
 
   it('accepts a payload up to the limit', () => {

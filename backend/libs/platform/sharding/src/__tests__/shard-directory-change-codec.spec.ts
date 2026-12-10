@@ -77,7 +77,7 @@ describe('ShardDirectoryChangeCodec', () => {
         JSON.stringify({ ...placementChange, version: '3' }),
       ],
     ])('ignores %s', (_description, raw) => {
-      expect(ShardDirectoryChangeCodec.decode(raw)).toBeUndefined();
+      expect(ShardDirectoryChangeCodec.decode(raw)).toBeNull();
     });
   });
 });

@@ -119,7 +119,7 @@ describe('InternalApiModule', () => {
 
       expect(
         ref.get(PublishedContracts).get(ExplorerCalls.Count.id),
-      ).toBeDefined();
+      ).not.toBeNull();
       await ref.close();
     });
 

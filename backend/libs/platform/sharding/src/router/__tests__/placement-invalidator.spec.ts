@@ -87,7 +87,7 @@ describe('PlacementInvalidator', () => {
 
       await invalidator.invalidate(ID, {});
 
-      expect(cache.local(ID)).toBeUndefined();
+      expect(cache.local(ID)).toBeNull();
     });
 
     it('leaves a tombstone in the shared cache', async () => {
@@ -177,8 +177,8 @@ describe('PlacementInvalidator', () => {
 
       await invalidator.invalidate(ID, {});
 
-      expect(instances.cached('shard-1')).toBeUndefined();
-      expect(instances.cached('shard-2')).toBeUndefined();
+      expect(instances.cached('shard-1')).toBeNull();
+      expect(instances.cached('shard-2')).toBeNull();
     });
   });
 

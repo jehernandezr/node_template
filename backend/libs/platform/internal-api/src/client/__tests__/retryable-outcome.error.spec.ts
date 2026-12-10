@@ -19,7 +19,7 @@ describe('RetryableOutcomeError', () => {
   it('has no retry hint for an uncertain outcome', () => {
     const error = new RetryableOutcomeError(CallOutcome.uncertain('timeout'));
 
-    expect(error.retryAfterMs).toBeUndefined();
+    expect(error.retryAfterMs).toBeNull();
   });
 
   it('keeps the outcome it wraps', () => {

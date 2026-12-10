@@ -165,7 +165,7 @@ describe('ShardingModule', () => {
         moduleRef
           .get(InMemoryRoutingCache)
           .get(`sharding:placement:${TestTenants.One}`),
-      ).resolves.not.toBeUndefined();
+      ).resolves.not.toBeNull();
     });
   });
 

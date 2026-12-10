@@ -24,8 +24,8 @@ describe('ExpiringLru', () => {
     it('returns undefined at the exact expiration instant and removes it', () => {
       cache.set('key', 'value', START.getTime() + 500);
       clock.advance(500);
-      expect(cache.get('key')).toBeUndefined();
-      expect(cache.get('key')).toBeUndefined();
+      expect(cache.get('key')).toBeNull();
+      expect(cache.get('key')).toBeNull();
     });
   });
 
@@ -35,7 +35,7 @@ describe('ExpiringLru', () => {
       cache.set('a', 'a', later);
       cache.set('b', 'b', later);
       cache.set('c', 'c', later);
-      expect(cache.get('a')).toBeUndefined();
+      expect(cache.get('a')).toBeNull();
       expect(cache.get('b')).toBe('b');
       expect(cache.get('c')).toBe('c');
     });
@@ -45,7 +45,7 @@ describe('ExpiringLru', () => {
     it('no longer returns it', () => {
       cache.set('key', 'value', START.getTime() + 10_000);
       cache.delete('key');
-      expect(cache.get('key')).toBeUndefined();
+      expect(cache.get('key')).toBeNull();
     });
   });
 });

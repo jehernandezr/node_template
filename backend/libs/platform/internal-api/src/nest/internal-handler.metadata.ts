@@ -15,15 +15,17 @@ export class InternalHandlerMetadata {
   }
 
   /**
-   * Returns the call `method` handles, or `undefined` if it has no `@InternalHandler`.
+   * Returns the call `method` handles, or `null` if it has no `@InternalHandler`.
    * @param method Method to read.
-   * @returns The call, or `undefined`.
+   * @returns The call, or `null`.
    */
-  static read(method: unknown): CallDefinition | undefined {
+  static read(method: unknown): CallDefinition | null {
     if (typeof method !== 'function') {
-      return undefined;
+      return null;
     }
-    return Reflect.getMetadata(InternalHandlerMetadata.KEY, method) as
-      CallDefinition | undefined;
+    return (
+      (Reflect.getMetadata(InternalHandlerMetadata.KEY, method) as
+        CallDefinition | undefined) ?? null
+    );
   }
 }

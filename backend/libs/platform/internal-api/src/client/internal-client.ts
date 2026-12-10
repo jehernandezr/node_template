@@ -32,8 +32,8 @@ export class InternalClient {
   constructor(private readonly collaborators: InternalClientCollaborators) {}
 
   /** Catalog of the calls this client can call, if it was given one. */
-  get contracts(): ContractRegistry | undefined {
-    return this.collaborators.registry;
+  get contracts(): ContractRegistry | null {
+    return this.collaborators.registry ?? null;
   }
 
   /**
@@ -81,8 +81,8 @@ export class InternalClient {
     input: unknown,
     options: CallOptions,
   ): Promise<CallOutcome<unknown>> {
-    const registered = this.collaborators.registry?.get(callId);
-    if (registered === undefined) {
+    const registered = this.collaborators.registry?.get(callId) ?? null;
+    if (registered === null) {
       return Promise.resolve(
         CallOutcome.protocolViolation(
           InternalApiReason.UnknownCall,
@@ -102,8 +102,9 @@ export class InternalClient {
     const tenantId =
       options.tenantId ??
       CallTenant.of(input) ??
-      this.collaborators.context.current()?.tenantId;
-    return tenantId === undefined ? options : { ...options, tenantId };
+      this.collaborators.context.current()?.tenantId ??
+      null;
+    return tenantId === null ? options : { ...options, tenantId };
   }
 
   private descriptorFor(call: CallDefinition): CallDescriptor {
@@ -113,7 +114,7 @@ export class InternalClient {
       return descriptor;
     }
     const registered = registry.get(descriptor.id);
-    if (registered === undefined) {
+    if (registered === null) {
       throw new InternalApiError(
         InternalApiErrorCode.UnknownCall,
         `Call "${descriptor.id}" is not in the client catalogue`,

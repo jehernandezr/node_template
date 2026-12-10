@@ -26,12 +26,12 @@ export class InstanceResolver {
   }
 
   /**
-   * Current instance in the cache, or `undefined`.
+   * Current instance in the cache, or `null`.
    * @param logicalShard Logical shard.
-   * @returns The instance, or `undefined`.
+   * @returns The instance, or `null`.
    */
-  cached(logicalShard: string): string | undefined {
-    return this.suspended ? undefined : this.instances.get(logicalShard);
+  cached(logicalShard: string): string | null {
+    return this.suspended ? null : this.instances.get(logicalShard);
   }
 
   /**

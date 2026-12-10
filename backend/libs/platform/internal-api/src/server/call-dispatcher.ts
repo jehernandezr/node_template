@@ -86,10 +86,10 @@ export class CallDispatcher {
     if (!validation.ok) {
       return InputViolation.outcome(route.descriptor.id, validation.errors);
     }
-    const tenantId = CallTenant.of(validation.value) ?? meta.tenantId;
+    const tenantId = CallTenant.of(validation.value) ?? meta.tenantId ?? null;
     const admit = (): Promise<CallOutcome<unknown>> =>
       this.admit(route, validation.value, meta, forwards);
-    return tenantId === undefined
+    return tenantId === null
       ? admit()
       : this.tenants.run(
           {
@@ -132,13 +132,13 @@ export class CallDispatcher {
     }
 
     if (forwards.length > 0) {
-      let waiting: CallOutcome<never> | undefined;
+      let waiting: CallOutcome<never> | null;
       try {
         waiting = await this.tombstones.lay(forwards, meta, deadline);
       } catch (error) {
         return this.outcomes.fromError(error);
       }
-      if (waiting !== undefined) {
+      if (waiting !== null) {
         return waiting;
       }
     }

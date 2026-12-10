@@ -11,10 +11,10 @@ describe('InternalHandlerMetadata', () => {
   });
 
   it('read, method without the decorator, returns undefined', () => {
-    expect(InternalHandlerMetadata.read(() => undefined)).toBeUndefined();
+    expect(InternalHandlerMetadata.read(() => undefined)).toBeNull();
   });
 
   it('read, value that is not a function, returns undefined', () => {
-    expect(InternalHandlerMetadata.read('count')).toBeUndefined();
+    expect(InternalHandlerMetadata.read('count')).toBeNull();
   });
 });

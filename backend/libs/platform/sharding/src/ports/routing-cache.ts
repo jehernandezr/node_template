@@ -3,9 +3,9 @@ export abstract class RoutingCache {
   /**
    * Reads a routing key from the shared cache.
    * @param key Cache key.
-   * @returns The value, or `undefined`.
+   * @returns The value, or `null`.
    */
-  abstract get(key: string): Promise<string | undefined>;
+  abstract get(key: string): Promise<string | null>;
 
   /**
    * Writes only if the key does not exist, expired, or the stored version is lower;

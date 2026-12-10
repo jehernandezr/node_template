@@ -30,16 +30,16 @@ export class InMemoryDirectoryStore implements DirectoryStore, DirectoryWriter {
     this.instances.delete(logicalShard);
   }
 
-  async getPlacement(tenantId: string): Promise<TenantPlacement | undefined> {
-    return this.placements.get(tenantId);
+  async getPlacement(tenantId: string): Promise<TenantPlacement | null> {
+    return this.placements.get(tenantId) ?? null;
   }
 
-  async getInstance(logicalShard: string): Promise<string | undefined> {
-    return this.instances.get(logicalShard);
+  async getInstance(logicalShard: string): Promise<string | null> {
+    return this.instances.get(logicalShard) ?? null;
   }
 
-  async readPlacement(tenantId: string): Promise<TenantPlacement | undefined> {
-    return this.placements.get(tenantId);
+  async readPlacement(tenantId: string): Promise<TenantPlacement | null> {
+    return this.placements.get(tenantId) ?? null;
   }
 
   async listPlacements(region: string): Promise<readonly TenantPlacement[]> {

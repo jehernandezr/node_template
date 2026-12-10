@@ -29,7 +29,7 @@ export class CountingDirectoryStore extends InMemoryDirectoryStore {
 
   override async getPlacement(
     tenantId: string,
-  ): Promise<TenantPlacement | undefined> {
+  ): Promise<TenantPlacement | null> {
     this.placementReads += 1;
     const gate = this.gate;
     const value = await super.getPlacement(tenantId);
@@ -37,9 +37,7 @@ export class CountingDirectoryStore extends InMemoryDirectoryStore {
     return value;
   }
 
-  override async getInstance(
-    logicalShard: string,
-  ): Promise<string | undefined> {
+  override async getInstance(logicalShard: string): Promise<string | null> {
     this.instanceReads += 1;
     const gate = this.gate;
     const value = await super.getInstance(logicalShard);

@@ -22,16 +22,16 @@ export class CompensationTombstones {
    * @param forwards Forward keys the compensation undoes.
    * @param meta Call metadata.
    * @param deadline Call deadline.
-   * @returns An outcome that ends the call, or `undefined` to run it.
+   * @returns An outcome that ends the call, or `null` to run it.
    */
   async lay(
     forwards: readonly string[],
     meta: CallMeta,
     deadline: Deadline,
-  ): Promise<CallOutcome<never> | undefined> {
+  ): Promise<CallOutcome<never> | null> {
     const forwardKey = CompensationKey.forwardOf(meta.idempotencyKey);
-    if (forwardKey === undefined) {
-      return undefined;
+    if (forwardKey === null) {
+      return null;
     }
     for (const callId of forwards) {
       const key = IdempotencyKeyPolicy.storeKey({
@@ -58,6 +58,6 @@ export class CompensationTombstones {
         );
       }
     }
-    return undefined;
+    return null;
   }
 }

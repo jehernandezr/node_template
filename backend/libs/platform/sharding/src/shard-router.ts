@@ -64,7 +64,7 @@ export class ShardRouter {
     const placement =
       cache.local(tenantId) ?? (await budget.wait(loader.loadOrJoin(tenantId)));
     if (
-      this.parts.currentRegion !== undefined &&
+      this.parts.currentRegion !== null &&
       placement.region !== this.parts.currentRegion
     ) {
       throw new WrongRegionError(
