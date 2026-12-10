@@ -11,7 +11,7 @@ import {
   TemplateParameter,
 } from '@contracts/notifications';
 import type { TenantDirectoryEntry } from '@contracts/platform';
-import { SagaDefinition, type SagaFlow } from '@platform/saga';
+import { Saga } from '@platform/saga';
 import type { UserRef } from '../../../../../shared/types/user-ref.type.ts';
 import { TenantDirectoryFollowers } from './tenant-directory-followers.ts';
 
@@ -35,48 +35,50 @@ export interface TenantOnboardingState {
  * back to provisioning, the billing account is closed, the services remove the tenant's row, the tenant is discarded and
  * its slug is released.
  */
-export class TenantOnboardingSaga extends SagaDefinition<TenantOnboardingState> {
+export class TenantOnboardingSaga extends Saga<TenantOnboardingState> {
   readonly type = IdentitySaga.TenantOnboarding;
 
-  protected override define(flow: SagaFlow<TenantOnboardingState>): void {
-    flow
-      .step(CreateTenantCall)
-      .input((state) => ({
+  protected override define(): void {
+    this.step(CreateTenantCall, {
+      input: (state) => ({
         tenantId: state.tenantId,
         slug: state.slug,
         name: state.name,
         region: state.region,
         kind: TenantKind.Organization,
         ownerUserId: state.owner.userId,
-      }))
-      .compensationInput((state) => ({ tenantId: state.tenantId }));
+      }),
+      compensationInput: (state) => ({ tenantId: state.tenantId }),
+    });
     for (const follower of TenantDirectoryFollowers.ALL) {
-      flow
-        .step(follower.tenantDirectoryPlace)
-        .input((state) => state.directory)
-        .compensationInput((state) => ({ tenantId: state.tenantId }));
+      this.step(follower.tenantDirectoryPlace, {
+        input: (state) => state.directory,
+        compensationInput: (state) => ({ tenantId: state.tenantId }),
+      });
     }
-    flow
-      .step(OpenAccountCall)
-      .input((state) => ({
+    this.step(OpenAccountCall, {
+      input: (state) => ({
         tenantId: state.tenantId,
         ownerUserId: state.owner.userId,
-      }))
-      .compensationInput((state) => ({ tenantId: state.tenantId }))
-      .step(ActivateTenantCall)
-      .input((state) => ({ tenantId: state.tenantId }))
-      .compensationInput((state) => ({ tenantId: state.tenantId }))
-      .step(NotifyUserCall)
-      .input((state) => ({
+      }),
+      compensationInput: (state) => ({ tenantId: state.tenantId }),
+    });
+    this.step(ActivateTenantCall, {
+      input: (state) => ({ tenantId: state.tenantId }),
+      compensationInput: (state) => ({ tenantId: state.tenantId }),
+    });
+    this.step(NotifyUserCall, {
+      input: (state) => ({
         notificationId: state.welcomeId,
         user: state.owner,
         tenantId: state.tenantId,
         type: NotificationType.AccountActivity,
         parameters: [{ name: TemplateParameter.TenantName, value: state.name }],
-      }))
-      .compensationInput((state) => ({
+      }),
+      compensationInput: (state) => ({
         notificationId: state.welcomeId,
         user: state.owner,
-      }));
+      }),
+    });
   }
 }

@@ -8,7 +8,7 @@ import {
   type GetSagaRequest,
   type SagaSummary,
 } from '@contracts/identity';
-import { SagaStatus, TrackedSagas } from '@platform/saga';
+import { SagaStatus, SagaManager } from '@platform/saga';
 import { IdentityResource } from '../../../shared/enums/identity-resource.enum.ts';
 import { IdentityError } from '../../../shared/errors/identity.error.ts';
 
@@ -31,7 +31,7 @@ export class SagasController {
     Object.values(IdentitySaga),
   );
 
-  constructor(private readonly sagas: TrackedSagas) {}
+  constructor(private readonly sagas: SagaManager) {}
 
   /**
    * Reads the state of a saga.

@@ -10,30 +10,24 @@ import {
   TenantContext,
   TraceContextRestorer,
   Tracing,
+  type AlarmMetricsPort,
   type LoggerPort,
   type RequestContextStore,
 } from '@platform/observability';
 import { CallOutcomeFactory, FailureClassifier } from '@platform/primitives';
 import { CallResolver } from '@platform/internal-api';
-import type { SagaDefinition } from '../../definition/saga-definition.ts';
-import { SagaRegistry } from '../../definition/saga-registry.ts';
-import { CompensationRunner } from '../../engine/compensation-runner.ts';
-import { LeaseKeeper } from '../../engine/lease-keeper.ts';
-import { SagaEngine } from '../../engine/saga-engine.ts';
-import { SagaEventPublisher } from '../../engine/saga-event-publisher.ts';
-import { SagaSettings } from '../../engine/saga-settings.ts';
-import type { SagaSettingsInput } from '../../engine/saga-settings-input.ts';
-import { Sagas } from '../../engine/sagas.ts';
-import { StepCaller } from '../../engine/step-caller.ts';
-import { StepExecutor } from '../../engine/step-executor.ts';
-import type { CallInvoker } from '../../invoker/call-invoker.ts';
-import type { SagaStore } from '../../store/saga-store.ts';
+import type { Saga } from '../../saga.ts';
+import { SagaManager } from '../../saga-manager.ts';
+import { SagaSettings } from '../../saga-settings.ts';
+import type { SagaSettingsInput } from '../../saga-settings.ts';
+import type { CallInvoker } from '../../call-invoker.ts';
+import type { SagaStore } from '../../saga-store.ts';
+import type { SagaDirectory } from '../../saga-directory.ts';
 import { InMemorySagaStore } from './in-memory-saga-store.ts';
 
-/** What a `SagaEngineKit` is built with. */
 export interface SagaEngineKitOptions {
   readonly invoker: CallInvoker;
-  readonly definitions: readonly SagaDefinition<unknown>[];
+  readonly definitions: readonly Saga[];
   /** Defaults to a new `InMemorySagaStore`. */
   readonly store?: SagaStore;
   /** Defaults to the invoker's catalog. */
@@ -49,21 +43,19 @@ export interface SagaEngineKitOptions {
   readonly requestContext?: RequestContextStore;
   /** The transactions of the use case that starts sagas. */
   readonly transactions?: TransactionManager;
+  readonly directory?: SagaDirectory;
+  readonly alarms?: AlarmMetricsPort;
 }
 
 /**
- * Builds a complete `SagaEngine` without NestJS, with the same collaborators as
- * `SagaModule`. `engineFor(owner)` gives another engine over the same store, clock
- * and registry: it is another process of the same service.
+ * Builds a complete `SagaManager` without NestJS, with the same collaborators as `SagaModule`, and registers the given
+ * sagas. `managerFor(owner)` gives another manager over the same store and clock: another process of the same service.
  */
 export class SagaEngineKit {
   readonly store: SagaStore;
   readonly clock: FixedClock;
-  readonly registry: SagaRegistry;
-  readonly events: SagaEventPublisher;
   readonly settings: SagaSettings;
-  readonly engine: SagaEngine;
-  readonly sagas: Sagas;
+  readonly sagas: SagaManager;
   private readonly ids = new SequentialIdGenerator();
 
   constructor(private readonly options: SagaEngineKitOptions) {
@@ -71,20 +63,15 @@ export class SagaEngineKit {
     this.clock =
       options.clock ?? new FixedClock(new Date('2026-01-01T00:00:00.000Z'));
     this.settings = this.settingsFor(options.owner ?? 'node-a');
-    this.registry = new SagaRegistry({
-      resolver: new CallResolver(),
-      maxStepDurationMs: this.settings.maxStepDurationMs,
-      lifetimeLimitMs: this.settings.lifetimeLimitMs(),
-      contracts: options.contracts ?? options.invoker.contracts,
-    });
-    this.registry.add(...options.definitions);
-    this.events = new SagaEventPublisher(options.logger);
-    this.engine = this.build(this.settings);
-    this.sagas = new Sagas(this.engine, this.registry);
+    this.sagas = this.build(this.settings);
   }
 
-  /** Another engine (another process) over the same store, clock and registry. */
-  engineFor(owner: string): SagaEngine {
+  /**
+   * Another manager over the same store and clock, as a second node with its own owner would run.
+   * @param owner Owner of the node.
+   * @returns The manager.
+   */
+  managerFor(owner: string): SagaManager {
     return this.build(this.settingsFor(owner));
   }
 
@@ -95,57 +82,31 @@ export class SagaEngineKit {
     );
   }
 
-  private build(settings: SagaSettings): SagaEngine {
+  private build(settings: SagaSettings): SagaManager {
     const tracing = new Tracing(new Redactor());
-    const restorer = new TraceContextRestorer(tracing);
-    const leases = new LeaseKeeper(
-      this.store,
-      settings,
-      this.clock,
-      this.ids,
-      this.options.logger,
-    );
-    const caller = new StepCaller({
+    const { logger, requestContext, transactions, directory, alarms } =
+      this.options;
+    const contracts = this.options.contracts ?? this.options.invoker.contracts;
+    const manager = new SagaManager({
       store: this.store,
       invoker: this.options.invoker,
-      leases,
       settings,
-      clock: this.clock,
-      tracing,
-      restorer,
-      outcomes: new CallOutcomeFactory(new FailureClassifier()),
-      ...(this.options.logger === undefined
-        ? {}
-        : { logger: this.options.logger }),
-    });
-    const collaborators = {
-      caller,
-      events: this.events,
-      settings,
-      clock: this.clock,
-      ...(this.options.logger === undefined
-        ? {}
-        : { logger: this.options.logger }),
-    };
-    return new SagaEngine({
-      store: this.store,
-      registry: this.registry,
-      leases,
-      executor: new StepExecutor(collaborators),
-      compensations: new CompensationRunner(collaborators),
-      events: this.events,
       clock: this.clock,
       ids: this.ids,
-      restorer,
-      ...(this.options.requestContext === undefined
+      tracing,
+      restorer: new TraceContextRestorer(tracing),
+      resolver: new CallResolver(),
+      outcomes: new CallOutcomeFactory(new FailureClassifier()),
+      ...(contracts === undefined ? {} : { contracts }),
+      ...(logger === undefined ? {} : { logger }),
+      ...(directory === undefined ? {} : { directory }),
+      ...(requestContext === undefined
         ? {}
-        : {
-            requestContext: this.options.requestContext,
-            tenants: new TenantContext(this.options.requestContext),
-          }),
-      ...(this.options.transactions === undefined
-        ? {}
-        : { transactions: this.options.transactions }),
+        : { requestContext, tenants: new TenantContext(requestContext) }),
+      ...(transactions === undefined ? {} : { transactions }),
+      ...(alarms === undefined ? {} : { alarms }),
     });
+    manager.register(...this.options.definitions);
+    return manager;
   }
 }

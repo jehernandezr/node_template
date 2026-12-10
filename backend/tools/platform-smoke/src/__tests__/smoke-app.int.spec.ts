@@ -17,7 +17,7 @@ import {
   ShardDataSources,
   ShardedMigrationRunner,
 } from '@platform/persistence';
-import { SagaStatus, Sagas } from '@platform/saga';
+import { SagaManager, SagaStatus } from '@platform/saga';
 import { TenantStatus, type TenantPlacement } from '@platform/sharding';
 import { Test, type TestingModule } from '@nestjs/testing';
 import { ChangeSmokeOrderStatus } from '../orders/change-smoke-order-status.ts';
@@ -237,12 +237,11 @@ runtime.describeIfAvailable(
     });
 
     it('completes the welcome saga when every step succeeds', async () => {
-      const sagas = app.get(Sagas);
+      const sagas = app.get(SagaManager);
 
       const instance = await tenants.runAs(SmokeInfrastructure.TENANT_A, () =>
         sagas.start(SmokeWelcomeSaga, {
-          orderId: 'order-ok',
-          failVerify: false,
+          state: { orderId: 'order-ok', failVerify: false },
         }),
       );
 
@@ -250,13 +249,12 @@ runtime.describeIfAvailable(
     });
 
     it('compensates the first step when the second one fails', async () => {
-      const sagas = app.get(Sagas);
+      const sagas = app.get(SagaManager);
       const stock = app.get(SmokeStockHandlers);
 
       const instance = await tenants.runAs(SmokeInfrastructure.TENANT_A, () =>
         sagas.start(SmokeWelcomeSaga, {
-          orderId: 'order-fail',
-          failVerify: true,
+          state: { orderId: 'order-fail', failVerify: true },
         }),
       );
 

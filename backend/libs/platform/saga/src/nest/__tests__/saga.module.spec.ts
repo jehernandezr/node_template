@@ -13,27 +13,21 @@ import {
   Tracing,
 } from '@platform/observability';
 import { RecordingAlarmMetrics } from '@platform/observability/test-utils';
-import { FailureClassifier } from '@platform/primitives';
 import { z } from 'zod';
-import { SagaDefinition } from '../../definition/saga-definition.ts';
-import type { SagaFlow } from '../../definition/saga-flow.ts';
-import { SagaEngine } from '../../engine/saga-engine.ts';
-import { SagaEventPublisher } from '../../engine/saga-event-publisher.ts';
-import { SagaSettings } from '../../engine/saga-settings.ts';
-import { Sagas } from '../../engine/sagas.ts';
-import { SagaError } from '../../errors/saga-error.ts';
-import { SagaErrorCode } from '../../errors/saga-error-code.enum.ts';
+import { CallOutcome, FailureClassifier } from '@platform/primitives';
+import { Saga } from '../../saga.ts';
+import { SagaManager } from '../../saga-manager.ts';
+import { SagaSettings } from '../../saga-settings.ts';
+import { SagaError, SagaErrorCode } from '../../saga-error.ts';
 import {
   FakeParticipant,
   InMemorySagaStore,
   RecordingLogger,
   ThreeStepSaga,
 } from '../../__tests__/utils/index.ts';
-import { SagaRecoveryJob } from '../../jobs/saga-recovery-job.ts';
-import { SagaRetentionJob } from '../../jobs/saga-retention-job.ts';
-import { SagaEventKind } from '../../model/saga-event-kind.enum.ts';
-import { SagaStatus } from '../../model/saga-status.enum.ts';
-import { SagaInstanceBuilder } from '../../__tests__/utils/saga-instance-builder.ts';
+import { SagaRecoveryJob } from '../../saga-recovery-job.ts';
+import { SagaRetentionJob } from '../../saga-retention-job.ts';
+import { SagaStatus } from '../../saga.enum.ts';
 import { SagaModule } from '../saga.module.ts';
 
 /** Randomness with a fixed value that the test can recognize. */
@@ -80,43 +74,41 @@ class FixedRandom extends FixedRandomSource {
 })
 class SagaTestEnvironment {}
 
-/** Use case that starts the saga with `Sagas`, as a service would. */
+/** Use case that starts the saga with `SagaManager`, as a service would. */
 @Injectable()
 class CreateOnboarding {
-  constructor(private readonly sagas: Sagas) {}
+  constructor(private readonly sagas: SagaManager) {}
 
   run(idempotencyKey: string) {
-    return this.sagas.start(ThreeStepSaga, {}, { idempotencyKey });
+    return this.sagas.start(ThreeStepSaga, { state: {}, idempotencyKey });
   }
 }
 
 /** Definition with an undoable step that has no compensation: sealing the registry must fail. */
-class BrokenSaga extends SagaDefinition<unknown> {
+class BrokenSaga extends Saga<unknown> {
   readonly type = 'broken';
 
-  protected override define(flow: SagaFlow<unknown>): void {
-    flow
-      .step(
-        defineCall({
-          id: 'y.create.v1',
-          input: z.unknown(),
-          output: z.unknown(),
-          idempotent: true,
-          compensatedBy: Compensation.None,
-          compensationReason: 'Nothing undoes it.',
-          description: 'Creates a y for good.',
-        }),
-      )
-      .step(
-        defineCall({
-          id: 'z.create.v1',
-          input: z.unknown(),
-          output: z.unknown(),
-          idempotent: true,
-          compensatedBy: 'z.remove.v1',
-          description: 'Creates a z.',
-        }),
-      );
+  protected override define(): void {
+    this.step(
+      defineCall({
+        id: 'y.create.v1',
+        input: z.unknown(),
+        output: z.unknown(),
+        idempotent: true,
+        compensatedBy: Compensation.None,
+        compensationReason: 'Nothing undoes it.',
+        description: 'Creates a y for good.',
+      }),
+    ).step(
+      defineCall({
+        id: 'z.create.v1',
+        input: z.unknown(),
+        output: z.unknown(),
+        idempotent: true,
+        compensatedBy: 'z.remove.v1',
+        description: 'Creates a z.',
+      }),
+    );
   }
 }
 
@@ -164,15 +156,19 @@ describe('SagaModule', () => {
     expect(again.id).toBe(first.id);
   });
 
-  it('counts a saga that requires intervention in the alarm counters of the service', async () => {
-    moduleRef = await compile([SagaModule.forRoot(rootOptions())]);
+  it('counts a saga whose compensation fails in the alarm counters of the service', async () => {
+    moduleRef = await compile([
+      SagaModule.forRoot(rootOptions()),
+      SagaModule.forFeature([ThreeStepSaga]),
+    ]);
+    await moduleRef.init();
+    const participant = moduleRef.get(FakeParticipant);
+    participant.script('c.create.v1', CallOutcome.businessError('SOLD_OUT'));
+    participant.script('b.remove.v1', CallOutcome.businessError('STUCK'));
 
-    moduleRef
-      .get(SagaEventPublisher)
-      .publish(
-        SagaEventKind.RequiresIntervention,
-        SagaInstanceBuilder.aSaga().build(),
-      );
+    const saga = await moduleRef.get(CreateOnboarding).run('key-1');
+
+    expect(saga.status).toBe(SagaStatus.CompensationFailed);
 
     expect(
       (moduleRef.get(AlarmMetricsPort) as RecordingAlarmMetrics).counts,
@@ -201,12 +197,11 @@ describe('SagaModule', () => {
     await expect(moduleRef.init()).rejects.toBeInstanceOf(SagaError);
   });
 
-  it('Sagas, SagaEngine, SagaRecoveryJob and SagaRetentionJob can be resolved', async () => {
+  it('SagaManager, SagaRecoveryJob and SagaRetentionJob can be resolved', async () => {
     moduleRef = await compile([SagaModule.forRoot(rootOptions())]);
     await moduleRef.init();
 
-    expect(moduleRef.get(Sagas)).toBeInstanceOf(Sagas);
-    expect(moduleRef.get(SagaEngine)).toBeInstanceOf(SagaEngine);
+    expect(moduleRef.get(SagaManager)).toBeInstanceOf(SagaManager);
     expect(moduleRef.get(SagaRecoveryJob)).toBeInstanceOf(SagaRecoveryJob);
     expect(moduleRef.get(SagaRetentionJob)).toBeInstanceOf(SagaRetentionJob);
   });

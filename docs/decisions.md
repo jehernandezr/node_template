@@ -65,11 +65,11 @@ Optional, only if the owner asks: Lambda or gRPC transports; repeating an uncert
 
 - There is no pivot. Every step that changes data is undone, and its response or the saga state carries what the compensation needs.
 - Any failure of a step that can be undone compensates every finished step in reverse: a business error, a protocol violation, retries exhausted (`PLATFORM.SAGA.RETRIES_EXHAUSTED`) or the deadline, also while suspended. The next retry is never scheduled after the deadline. Only a failing compensation ends in intervention.
-- The only exception is `.forwardOnly()`: idempotent, retried until done, allowed only at the end of a saga. An exhausted forward-only step asks for intervention.
+- The only exception is a `forwardOnly` step: idempotent, retried until done, allowed only at the end of a saga. An exhausted forward-only step asks for intervention.
 - Every saga has `maxLifetimeMs`, one day by default; a start can only shorten it. Lifetime plus the longest suspension must fit in the time participants keep a call's result.
 - Erasing a user is a soft delete: one mark per user per service, not per row, plus a purge job after a grace period. Restoring removes the mark.
 - The tenant move is one saga: `sync`, `finalize` and `point` in every service are undoable (`abort`, `unpoint`), and `reopen` and `FinishTenantMove` are forward-only. It is not split into a prepare saga and a switch saga.
-- The saga directory, the start and the status live in `@platform/saga` (`TrackedSagas`) with the `saga_directory` catalog table. Identity keeps only the status route; its old `identity_sagas` table and migrations are gone.
+- The saga directory, the start and the status live in `@platform/saga` (`SagaManager`) with the `saga_directory` catalog table. Identity keeps only the status route; its old `identity_sagas` table and migrations are gone.
 
 ### Module layout (2026-12-06)
 

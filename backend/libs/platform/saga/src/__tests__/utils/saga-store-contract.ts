@@ -1,7 +1,7 @@
-import { SagaErrorCode } from '../../errors/saga-error-code.enum.ts';
-import { SagaStatus } from '../../model/saga-status.enum.ts';
-import { StepDirection } from '../../model/step-direction.enum.ts';
-import { StepStatus } from '../../model/step-status.enum.ts';
+import { SagaErrorCode } from '../../saga-error.ts';
+import { SagaStatus } from '../../saga.enum.ts';
+import { StepDirection } from '../../saga.enum.ts';
+import { StepStatus } from '../../saga.enum.ts';
 import { SagaInstanceBuilder } from './saga-instance-builder.ts';
 import type { SagaStoreHarness } from './saga-store-harness.ts';
 

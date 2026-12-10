@@ -1,4 +1,4 @@
-import type { LoggerPort } from '@platform/observability';
+import type { LoggerPort, TenantContext } from '@platform/observability';
 import {
   AcrossShards,
   EntityManagerProvider,
@@ -37,6 +37,8 @@ export interface TypeOrmSagaStoreDeps {
   readonly maintenance: TenantMaintenanceSession;
   readonly instances: SagaInstanceMapper;
   readonly steps: SagaStepLogMapper;
+  /** Opens the saga tenant in the request context for `runIn`. */
+  readonly tenants: TenantContext;
   readonly logger?: LoggerPort;
 }
 
@@ -75,8 +77,8 @@ const PURGEABLE_STATUSES: readonly SagaStatus[] = [
 /**
  * `SagaStore` on TypeORM and Postgres. The log lives in the `saga` schema
  * of the shard of the saga tenant: `create` routes by the instance's tenant, and every other query by the tenant
- * `forTenant` pinned or, without a pin, the tenant of the request context, which `ShardedSagaScopes` and
- * `SagaEngine.start` open for the saga. Each guarded write is an `UPDATE ...
+ * `forTenant` pinned or, without a pin, the tenant of the request context, which `runIn` and
+ * `SagaManager.start` open for the saga. Each guarded write is an `UPDATE ...
  * WHERE id = :id AND version = :v AND lease_token = :t`, and the instance and its
  * step are saved in the same transaction. Every read goes to the primary,
  * because fencing needs freshly committed data.
@@ -89,6 +91,26 @@ export class TypeOrmSagaStore extends SagaStore {
 
   constructor(private readonly deps: TypeOrmSagaStoreDeps) {
     super();
+  }
+
+  /**
+   * Runs `body` with the instance tenant in the request context, so every query and call of the run goes to its shard.
+   * @param instance Saga instance.
+   * @param body Work to run.
+   * @returns What `body` returns.
+   * @throws PersistenceError `PersistenceTenantRequired` if the saga has no tenant.
+   */
+  override runIn<T>(instance: SagaInstance, body: () => Promise<T>): Promise<T> {
+    const tenantId = instance.tenantId;
+    if (tenantId === null) {
+      return Promise.reject(
+        new PersistenceError(
+          PersistenceErrorCode.TenantRequired,
+          'The saga has no tenant to route it',
+        ),
+      );
+    }
+    return this.deps.tenants.run({ tenantId }, body);
   }
 
   /**
@@ -459,7 +481,7 @@ export class TypeOrmSagaStore extends SagaStore {
 
   /**
    * Returns the instance that is a candidate for a run. If its context had no tenant, the row's tenant completes it for routing.
-   * This candidate only serves so `SagaScopes` routes it to the shard. The engine reads the instance again with `get`, which keeps the original context.
+   * This candidate only serves so `runIn` routes it to the shard. The engine reads the instance again with `get`, which keeps the original context.
    */
   private recoverable(row: SagaInstanceEntity): SagaInstance {
     const instance = this.deps.instances.toDomain(row);

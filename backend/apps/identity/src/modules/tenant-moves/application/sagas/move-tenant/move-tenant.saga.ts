@@ -1,6 +1,6 @@
 import { FinishTenantMoveCall, IdentitySaga } from '@contracts/identity';
 import type { TenantMoveRef, TenantMoveReturn } from '@contracts/platform';
-import { SagaDefinition, type SagaFlow } from '@platform/saga';
+import { Saga } from '@platform/saga';
 import { TenantMoveErrorCode } from '@platform/tenant-move';
 import { TenantMoveParticipants } from './tenant-move-participants.ts';
 
@@ -18,40 +18,43 @@ export type MoveTenantState = TenantMoveReturn;
  * the source. A pending round of `sync` or `finalize` is progress and does not spend suspensions; the saga's deadline
  * (`TENANT_MOVE_DEADLINE_MS`) bounds the steps that can be undone and, if it expires, the saga compensates.
  */
-export class MoveTenantSaga extends SagaDefinition<MoveTenantState> {
+export class MoveTenantSaga extends Saga<MoveTenantState> {
   readonly type = IdentitySaga.MoveTenant;
 
-  protected override define(flow: SagaFlow<MoveTenantState>): void {
+  protected override define(): void {
     const participants = TenantMoveParticipants.ALL;
     for (const service of participants) {
-      flow
-        .step(service.tenantMoveSync)
-        .input(MoveTenantSaga.ref)
-        .progressOn(TenantMoveErrorCode.RoundPending);
+      this.step(service.tenantMoveSync, {
+        input: MoveTenantSaga.ref,
+        progressOn: [TenantMoveErrorCode.RoundPending],
+      });
     }
     for (const service of participants) {
-      flow
-        .step(service.tenantMoveFinalize)
-        .input(MoveTenantSaga.ref)
-        .progressOn(TenantMoveErrorCode.RoundPending);
+      this.step(service.tenantMoveFinalize, {
+        input: MoveTenantSaga.ref,
+        progressOn: [TenantMoveErrorCode.RoundPending],
+      });
     }
     for (const service of participants) {
-      flow
-        .step(service.tenantMovePoint)
-        .input(MoveTenantSaga.ref)
-        .compensationInput((state) => ({
+      this.step(service.tenantMovePoint, {
+        input: MoveTenantSaga.ref,
+        compensationInput: (state) => ({
           ...MoveTenantSaga.ref(state),
           sourceGroup: state.sourceGroup,
           sourceRegion: state.sourceRegion,
-        }));
+        }),
+      });
     }
     for (const service of participants) {
-      flow
-        .step(service.tenantMoveReopen)
-        .input(MoveTenantSaga.ref)
-        .forwardOnly();
+      this.step(service.tenantMoveReopen, {
+        input: MoveTenantSaga.ref,
+        forwardOnly: true,
+      });
     }
-    flow.step(FinishTenantMoveCall).input(MoveTenantSaga.ref).forwardOnly();
+    this.step(FinishTenantMoveCall, {
+      input: MoveTenantSaga.ref,
+      forwardOnly: true,
+    });
   }
 
   private static ref(state: MoveTenantState): TenantMoveRef {
