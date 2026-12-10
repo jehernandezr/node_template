@@ -68,10 +68,10 @@ runtime.describeIfAvailable('ValkeyModule against a real server', () => {
 
     const lease = await first.get(ValkeyJobLock).tryAcquire('relay', 10_000);
 
-    expect(lease).toBeDefined();
+    expect(lease).not.toBeNull();
     await expect(
       second.get(ValkeyJobLock).tryAcquire('relay', 10_000),
-    ).resolves.toBeUndefined();
+    ).resolves.toBeNull();
   });
 
   it('quits its connection when the application closes', async () => {

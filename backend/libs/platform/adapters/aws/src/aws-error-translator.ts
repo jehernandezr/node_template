@@ -19,10 +19,10 @@ interface SdkErrorShape {
  * name in the message and never the sent body.
  */
 export class AwsErrorTranslator extends FailureRule {
-  /** Transient or permanent for an SDK error; `undefined` for anything else. */
-  override classify(error: object): FailureKind | undefined {
+  /** Transient or permanent for an SDK error; `null` for anything else. */
+  override classify(error: object): FailureKind | null {
     if (!AwsErrorTranslator.isSdkError(error)) {
-      return undefined;
+      return null;
     }
     return this.isRetryable(error)
       ? FailureKind.Transient

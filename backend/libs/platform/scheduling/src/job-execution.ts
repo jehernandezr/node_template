@@ -79,7 +79,7 @@ export class JobExecution {
     try {
       if (job.exclusive) {
         const taken = await this.acquire(job, fields);
-        if (taken === undefined) {
+        if (taken === null) {
           return this.finish(job, JobRunResult.Skipped, startedAt);
         }
         lease = taken;
@@ -136,10 +136,10 @@ export class JobExecution {
   private async acquire(
     job: ScheduledJob,
     fields: Record<string, unknown>,
-  ): Promise<JobLease | undefined> {
+  ): Promise<JobLease | null> {
     try {
       const lease = await this.lock.tryAcquire(job.name, job.timeoutMs);
-      if (lease === undefined) {
+      if (lease === null) {
         this.logger.debug(
           'Job skipped: another process holds the lock',
           fields,
@@ -151,7 +151,7 @@ export class JobExecution {
         ...fields,
         error: ErrorDescriptor.describe(error),
       });
-      return undefined;
+      return null;
     }
   }
 

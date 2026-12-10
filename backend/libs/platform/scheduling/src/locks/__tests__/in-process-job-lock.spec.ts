@@ -16,7 +16,7 @@ describe('InProcessJobLock', () => {
   describe('when a lease is held', () => {
     it('refuses a second acquire of the same name', async () => {
       await lock.tryAcquire('job', TTL_MS);
-      await expect(lock.tryAcquire('job', TTL_MS)).resolves.toBeUndefined();
+      await expect(lock.tryAcquire('job', TTL_MS)).resolves.toBeNull();
     });
 
     it('accepts an acquire again after release', async () => {
@@ -40,7 +40,7 @@ describe('InProcessJobLock', () => {
       clock.advance(TTL_MS);
       await lock.tryAcquire('job', TTL_MS);
       await lock.release(stale as JobLease);
-      await expect(lock.tryAcquire('job', TTL_MS)).resolves.toBeUndefined();
+      await expect(lock.tryAcquire('job', TTL_MS)).resolves.toBeNull();
     });
   });
 

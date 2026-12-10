@@ -48,7 +48,7 @@ export class InMemoryIdempotencyStore<R = unknown> extends IdempotencyStore<R> {
 
   override complete(key: string, claimToken: string, result: R): Promise<void> {
     const record = this.ownedRecord(key, claimToken);
-    if (record === undefined) {
+    if (record === null) {
       return Promise.reject(new StaleClaimError('complete'));
     }
     this.records.set(key, {
@@ -60,7 +60,7 @@ export class InMemoryIdempotencyStore<R = unknown> extends IdempotencyStore<R> {
   }
 
   override release(key: string, claimToken: string): Promise<void> {
-    if (this.ownedRecord(key, claimToken) === undefined) {
+    if (this.ownedRecord(key, claimToken) === null) {
       return Promise.reject(new StaleClaimError('release'));
     }
     this.records.delete(key);
@@ -81,7 +81,7 @@ export class InMemoryIdempotencyStore<R = unknown> extends IdempotencyStore<R> {
     leaseUntilMs: number,
   ): Promise<boolean> {
     const record = this.ownedRecord(key, claimToken);
-    if (record === undefined) {
+    if (record === null) {
       return Promise.resolve(false);
     }
     this.records.set(key, {
@@ -139,11 +139,11 @@ export class InMemoryIdempotencyStore<R = unknown> extends IdempotencyStore<R> {
   private ownedRecord(
     key: string,
     claimToken: string,
-  ): Extract<StoredRecord<R>, { state: ClaimState.InProgress }> | undefined {
+  ): Extract<StoredRecord<R>, { state: ClaimState.InProgress }> | null {
     const record = this.records.get(key);
     return record?.state === ClaimState.InProgress &&
       record.claimToken === claimToken
       ? record
-      : undefined;
+      : null;
   }
 }

@@ -30,9 +30,9 @@ export abstract class TransactionManager<U extends UnitOfWork = UnitOfWork> {
 
   /**
    * The unit of work open in this async context, if there is one.
-   * @returns The unit of work, or `undefined`.
+   * @returns The unit of work, or `null`.
    */
-  abstract current(): U | undefined;
+  abstract current(): U | null;
 
   /**
    * Tells whether a transaction is open in this async context.

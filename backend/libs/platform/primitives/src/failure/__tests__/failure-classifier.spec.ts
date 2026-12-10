@@ -95,7 +95,7 @@ describe('FailureClassifier', () => {
       classify: (error) =>
         (error as { sqlState?: string }).sqlState === '40001'
           ? FailureKind.Transient
-          : undefined,
+          : null,
     };
     const withRule = new FailureClassifier([rule]);
 

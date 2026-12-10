@@ -39,11 +39,11 @@ describe('ErrorDescriptor', () => {
 
   it.each([
     ['valid code', { code: 'A.B.C' }, 'A.B.C'],
-    ['invalid code', { code: 'nope' }, undefined],
-    ['numeric code', { code: 5 }, undefined],
-    ['no code', {}, undefined],
-    ['null', null, undefined],
-    ['primitive', 'A.B.C', undefined],
+    ['invalid code', { code: 'nope' }, null],
+    ['numeric code', { code: 5 }, null],
+    ['no code', {}, null],
+    ['null', null, null],
+    ['primitive', 'A.B.C', null],
   ])('codeOf with %s', (_label, value, expected) => {
     expect(ErrorDescriptor.codeOf(value)).toBe(expected);
   });

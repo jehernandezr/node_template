@@ -9,12 +9,12 @@ export class InMemoryTestLock extends JobLock {
   renewals = 0;
   leaseLost = false;
 
-  override async tryAcquire(name: string): Promise<JobLease | undefined> {
+  override async tryAcquire(name: string): Promise<JobLease | null> {
     if (this.failAcquire) {
       throw new Error('lock store down');
     }
     if (this.held) {
-      return undefined;
+      return null;
     }
     this.held = true;
     return { name, token: 'test-token' };

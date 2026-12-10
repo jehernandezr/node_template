@@ -34,8 +34,8 @@ export class RecordingTransactionManager extends TransactionManager {
     }
   }
 
-  override current(): UnitOfWork | undefined {
-    return undefined;
+  override current(): UnitOfWork | null {
+    return null;
   }
 
   override isInTransaction(): boolean {

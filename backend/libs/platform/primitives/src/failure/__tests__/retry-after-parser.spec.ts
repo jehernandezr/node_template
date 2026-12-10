@@ -32,8 +32,8 @@ describe('RetryAfterParser', () => {
     ['too long', '1'.repeat(65)],
     ['invalid date', 'Foo, 99 Zzz 2025'],
     ['invalid Date object', new Date('x')],
-  ])('returns undefined for %s', (_label, value) => {
-    expect(parser.parse(value)).toBeUndefined();
+  ])('returns null for %s', (_label, value) => {
+    expect(parser.parse(value)).toBeNull();
   });
 
   it('honours a custom cap', () => {

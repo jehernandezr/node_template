@@ -6,9 +6,9 @@ import type { FailureKind } from '@platform/kernel';
  */
 export abstract class FailureRule {
   /**
-   * Returns the failure class declared by `error`, or `undefined` if the rule says nothing.
+   * Returns the failure class declared by `error`, or `null` if the rule says nothing.
    * @param error Error to classify.
-   * @returns The kind, or `undefined`.
+   * @returns The kind, or `null`.
    */
-  abstract classify(error: object): FailureKind | undefined;
+  abstract classify(error: object): FailureKind | null;
 }

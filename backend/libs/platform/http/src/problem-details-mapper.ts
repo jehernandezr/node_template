@@ -96,10 +96,8 @@ export class ProblemDetailsMapper {
     return typeof millis === 'number' ? millis / 1000 : undefined;
   }
 
-  private static require(
-    entry: ErrorCatalogEntry | undefined,
-  ): ErrorCatalogEntry {
-    if (entry === undefined) {
+  private static require(entry: ErrorCatalogEntry | null): ErrorCatalogEntry {
+    if (entry === null) {
       throw new Error(
         'PLATFORM.INTERNAL.UNEXPECTED is missing from the catalog',
       );

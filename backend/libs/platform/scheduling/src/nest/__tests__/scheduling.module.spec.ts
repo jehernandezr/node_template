@@ -26,7 +26,7 @@ import {
 import { TestObservabilityModule } from './utils/test-observability.module.ts';
 
 class TestJobLock extends JobLock {
-  override async tryAcquire(name: string): Promise<JobLease | undefined> {
+  override async tryAcquire(name: string): Promise<JobLease | null> {
     return { name, token: 'test-lock' };
   }
 

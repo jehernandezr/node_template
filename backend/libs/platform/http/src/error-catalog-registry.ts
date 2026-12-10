@@ -29,9 +29,9 @@ export class ErrorCatalogRegistry {
   /**
    * Reads the catalog entry of a code.
    * @param code Error code.
-   * @returns The entry, or `undefined`.
+   * @returns The entry, or `null`.
    */
-  get(code: string): ErrorCatalogEntry | undefined {
+  get(code: string): ErrorCatalogEntry | null {
     return this.catalog.get(code);
   }
 
@@ -44,7 +44,7 @@ export class ErrorCatalogRegistry {
     const missing = new Set<string>();
     for (const route of Object.values(contract.routes)) {
       for (const code of route.errors) {
-        if (this.get(code) === undefined) {
+        if (this.get(code) === null) {
           missing.add(code);
         }
       }

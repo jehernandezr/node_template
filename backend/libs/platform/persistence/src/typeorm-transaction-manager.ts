@@ -60,18 +60,18 @@ export class TypeOrmTransactionManager extends TransactionManager<TypeOrmUnitOfW
     options?: TransactionOptions,
   ): Promise<T> {
     const existing = this.current();
-    if (existing !== undefined) {
+    if (existing !== null) {
       return fn(existing);
     }
     return TransactionShardGuard.run(() => this.runNew(fn, options ?? {}));
   }
 
-  override current(): TypeOrmUnitOfWork | undefined {
-    return this.storage.getStore();
+  override current(): TypeOrmUnitOfWork | null {
+    return this.storage.getStore() ?? null;
   }
 
   override isInTransaction(): boolean {
-    return this.current() !== undefined;
+    return this.current() !== null;
   }
 
   /**
@@ -79,7 +79,7 @@ export class TypeOrmTransactionManager extends TransactionManager<TypeOrmUnitOfW
    */
   override afterCommit(hook: TransactionHook): void {
     const uow = this.current();
-    if (uow !== undefined) {
+    if (uow !== null) {
       uow.afterCommit(hook);
       return;
     }
@@ -112,7 +112,7 @@ export class TypeOrmTransactionManager extends TransactionManager<TypeOrmUnitOfW
     intent: ManagerIntent,
   ): Promise<EntityManager> {
     const uow = this.current();
-    if (uow === undefined) {
+    if (uow === null) {
       throw new PersistenceError(
         PersistenceErrorCode.TransactionRequired,
         'A statement on the transaction session needs an open transaction',

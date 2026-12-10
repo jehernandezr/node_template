@@ -28,8 +28,8 @@ export class FakeTransactionManager extends TransactionManager {
    * There is never a current unit of work.
    * @returns `undefined`.
    */
-  override current(): undefined {
-    return undefined;
+  override current(): null {
+    return null;
   }
 
   /**

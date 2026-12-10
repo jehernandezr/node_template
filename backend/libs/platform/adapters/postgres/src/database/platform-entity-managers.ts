@@ -47,7 +47,7 @@ export class PlatformEntityManagers {
       return fn(session.runner.manager);
     }
     const bound = this.binding.current();
-    if (open === undefined && bound !== undefined) {
+    if (open === null && bound !== undefined) {
       return this.runBound(bound.dataSource, intent, fn);
     }
     return this.provider.run({ target: this.targetOf(tenantId), intent }, fn);
