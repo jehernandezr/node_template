@@ -13,8 +13,8 @@ class RecordingExchange extends HttpExchange {
     super();
   }
 
-  override sessionCookie(): string | undefined {
-    return undefined;
+  override sessionCookie(): string | null {
+    return null;
   }
 
   override setSessionCookie(token: string, maxAgeMs: number): void {

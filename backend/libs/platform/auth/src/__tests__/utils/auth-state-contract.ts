@@ -151,7 +151,7 @@ export function runAuthStateContract(
       it('reads no user epoch before one is written', async () => {
         const { reader } = await create();
 
-        expect(await reader.userEpoch('u1')).toBeUndefined();
+        expect(await reader.userEpoch('u1')).toBeNull();
       });
 
       it('reads back the user epoch written', async () => {
@@ -165,7 +165,7 @@ export function runAuthStateContract(
       it('reads no tenant epoch before one is written', async () => {
         const { reader } = await create();
 
-        expect(await reader.tenantEpoch('t1')).toBeUndefined();
+        expect(await reader.tenantEpoch('t1')).toBeNull();
       });
 
       it('reads back the tenant epoch written', async () => {
@@ -224,7 +224,7 @@ export function runAuthStateContract(
 
         await writer.setPermissionVersion('t1', undefined, 3);
 
-        expect(await reader.permissionVersion('t1', 'u1')).toBeUndefined();
+        expect(await reader.permissionVersion('t1', 'u1')).toBeNull();
       });
 
       it('reads no version when only the user version is set', async () => {
@@ -232,7 +232,7 @@ export function runAuthStateContract(
 
         await writer.setPermissionVersion('t1', 'u1', 7);
 
-        expect(await reader.permissionVersion('t1', 'u1')).toBeUndefined();
+        expect(await reader.permissionVersion('t1', 'u1')).toBeNull();
       });
 
       it('never moves a version back when an older write arrives late', async () => {
@@ -266,7 +266,7 @@ export function runAuthStateContract(
       it('reads no grant before one is written', async () => {
         const { reader } = await create();
 
-        expect(await reader.accessGrant('t1', 'u1')).toBeUndefined();
+        expect(await reader.accessGrant('t1', 'u1')).toBeNull();
       });
 
       it('reads back the grant written with its permission version', async () => {
@@ -282,7 +282,7 @@ export function runAuthStateContract(
       it('reads no principal before one is stored', async () => {
         const { reader } = await create();
 
-        expect(await reader.apiKey('abcd1234', HASH)).toBeUndefined();
+        expect(await reader.apiKey('abcd1234', HASH)).toBeNull();
       });
 
       it('reads the principal under its secret hash', async () => {
@@ -297,7 +297,7 @@ export function runAuthStateContract(
         const { reader, writer } = await create();
         await writer.putApiKey('abcd1234', HASH, PRINCIPAL);
 
-        expect(await reader.apiKey('abcd1234', OTHER_HASH)).toBeUndefined();
+        expect(await reader.apiKey('abcd1234', OTHER_HASH)).toBeNull();
       });
 
       it('reads no principal after the key is dropped', async () => {
@@ -306,7 +306,7 @@ export function runAuthStateContract(
 
         await writer.dropApiKey('abcd1234');
 
-        expect(await reader.apiKey('abcd1234', HASH)).toBeUndefined();
+        expect(await reader.apiKey('abcd1234', HASH)).toBeNull();
       });
     });
   });

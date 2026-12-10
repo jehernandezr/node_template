@@ -44,42 +44,40 @@ export class InMemoryAuthState
     yield [...this.revoked.keys()];
   }
 
-  async userEpoch(userId: string): Promise<Epoch | undefined> {
+  async userEpoch(userId: string): Promise<Epoch | null> {
     this.touch('userEpoch');
-    return this.userEpochs.get(userId);
+    return this.userEpochs.get(userId) ?? null;
   }
 
-  async tenantEpoch(tenantId: string): Promise<Epoch | undefined> {
+  async tenantEpoch(tenantId: string): Promise<Epoch | null> {
     this.touch('tenantEpoch');
-    return this.tenantEpochs.get(tenantId);
+    return this.tenantEpochs.get(tenantId) ?? null;
   }
 
   async permissionVersion(
     tenantId: string,
     userId: string,
-  ): Promise<PermissionVersion | undefined> {
+  ): Promise<PermissionVersion | null> {
     this.touch('permissionVersion');
     const tenant = this.tenantVersions.get(tenantId);
     const user = this.userVersions.get(`${tenantId}:${userId}`);
-    return tenant === undefined || user === undefined
-      ? undefined
-      : { tenant, user };
+    return tenant === undefined || user === undefined ? null : { tenant, user };
   }
 
   async accessGrant(
     tenantId: string,
     userId: string,
-  ): Promise<AccessGrant | undefined> {
+  ): Promise<AccessGrant | null> {
     this.touch('accessGrant');
-    return this.grants.get(`${tenantId}:${userId}`);
+    return this.grants.get(`${tenantId}:${userId}`) ?? null;
   }
 
   async apiKey(
     prefix: string,
     secretHash: string,
-  ): Promise<ApiKeyPrincipal | undefined> {
+  ): Promise<ApiKeyPrincipal | null> {
     this.touch('apiKey');
-    return this.apiKeys.get(`${prefix}:${secretHash}`);
+    return this.apiKeys.get(`${prefix}:${secretHash}`) ?? null;
   }
 
   async subscribe(handler: RevocationHandler): Promise<() => Promise<void>> {

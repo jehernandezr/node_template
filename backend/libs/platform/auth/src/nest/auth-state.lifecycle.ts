@@ -26,8 +26,8 @@ export class AuthStateLifecycle
   /** `runId` of the initial rebuild run. */
   static readonly BOOTSTRAP_RUN_ID = 'auth-bootstrap';
 
-  private unsubscribe: (() => Promise<void>) | undefined;
-  private abort: AbortController | undefined;
+  private unsubscribe: (() => Promise<void>) | null = null;
+  private abort: AbortController | null = null;
 
   constructor(
     private readonly registry: RevokedSessionRegistry,
@@ -72,10 +72,10 @@ export class AuthStateLifecycle
 
   async onModuleDestroy(): Promise<void> {
     this.abort?.abort();
-    this.abort = undefined;
+    this.abort = null;
     const unsubscribe = this.unsubscribe;
-    this.unsubscribe = undefined;
-    if (unsubscribe !== undefined) {
+    this.unsubscribe = null;
+    if (unsubscribe !== null) {
       try {
         await unsubscribe();
       } catch (error) {

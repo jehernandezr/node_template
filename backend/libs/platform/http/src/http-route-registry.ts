@@ -57,18 +57,18 @@ export class HttpRouteRegistry {
   /**
    * Finds a registered route by id.
    * @param id Route id.
-   * @returns The entry, or `undefined`.
+   * @returns The entry, or `null`.
    */
-  findByRouteId(id: string): RegisteredEndpoint | undefined {
-    return this.byId.get(id);
+  findByRouteId(id: string): RegisteredEndpoint | null {
+    return this.byId.get(id) ?? null;
   }
 
   /**
    * Finds the path of a route.
    * @param id Route id.
-   * @returns The path, or `undefined`.
+   * @returns The path, or `null`.
    */
-  pathOfRoute(id: string): string | undefined {
-    return this.byId.get(id)?.route.path;
+  pathOfRoute(id: string): string | null {
+    return this.byId.get(id)?.route.path ?? null;
   }
 }

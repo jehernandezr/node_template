@@ -14,12 +14,12 @@ export class PermissionVersionCodec {
   /**
    * `undefined` if the text is not two non-negative integers separated by a dot.
    * @param text Text to parse.
-   * @returns The version, or `undefined`.
+   * @returns The version, or `null`.
    */
-  static parse(text: string): PermissionVersion | undefined {
+  static parse(text: string): PermissionVersion | null {
     const match = /^(\d{1,15})\.(\d{1,15})$/.exec(text);
     if (match === null) {
-      return undefined;
+      return null;
     }
     return { tenant: Number(match[1]), user: Number(match[2]) };
   }

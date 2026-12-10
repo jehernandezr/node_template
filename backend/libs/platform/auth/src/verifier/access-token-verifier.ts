@@ -105,7 +105,7 @@ export class AccessTokenVerifier {
       throw AuthenticationError.unauthenticated('invalid kid');
     }
     const key = await this.guarded(() => this.keys.keyFor(kid));
-    if (key === undefined) {
+    if (key === null) {
       throw AuthenticationError.unauthenticated('unknown key');
     }
     return key;
@@ -173,8 +173,8 @@ export class AccessTokenVerifier {
     this.checkRevokedBefore(tenantEpoch, claims.iat);
   }
 
-  private checkRevokedBefore(epoch: Epoch | undefined, iat: number): void {
-    if (epoch !== undefined && iat < epoch.revokedBefore) {
+  private checkRevokedBefore(epoch: Epoch | null, iat: number): void {
+    if (epoch !== null && iat < epoch.revokedBefore) {
       throw AuthenticationError.tokenRevoked();
     }
   }
@@ -184,7 +184,7 @@ export class AccessTokenVerifier {
     claims: AccessTokenClaims,
   ): Promise<void> {
     const tokenVersion = PermissionVersionCodec.parse(claims.pv);
-    if (tokenVersion === undefined) {
+    if (tokenVersion === null) {
       throw AuthenticationError.unauthenticated('invalid claims');
     }
     const current = await this.currentPermissionVersion(claims.tid, claims.sub);
@@ -204,14 +204,14 @@ export class AccessTokenVerifier {
     const stored = await this.guarded(() =>
       this.state.permissionVersion(tenantId, userId),
     );
-    if (stored !== undefined) {
+    if (stored !== null) {
       return stored;
     }
     const grant = await this.guarded(() =>
       this.access.resolve(tenantId, userId),
     );
     const version = PermissionVersionCodec.parse(grant.permissionVersion);
-    if (version === undefined) {
+    if (version === null) {
       throw AuthenticationError.stateUnavailable(
         new Error('invalid permission version in grant'),
       );

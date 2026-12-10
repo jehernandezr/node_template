@@ -9,10 +9,10 @@ export abstract class HttpExchange {
   abstract readonly client: ClientInfo;
 
   /**
-   * Returns the request's session cookie value, or `undefined` if absent.
-   * @returns The cookie value, or `undefined`.
+   * Returns the request's session cookie value, or `null` if absent.
+   * @returns The cookie value, or `null`.
    */
-  abstract sessionCookie(): string | undefined;
+  abstract sessionCookie(): string | null;
 
   /**
    * Adds `Set-Cookie` with the session cookie: `HttpOnly`, `Secure`, `SameSite=Strict`, `Path=/`,

@@ -27,7 +27,7 @@ export class IdentityApiKeyResolver extends ApiKeyResolver {
   override async resolve(
     prefix: string,
     secretHash: string,
-  ): Promise<ApiKeyPrincipal | undefined> {
+  ): Promise<ApiKeyPrincipal | null> {
     try {
       const principal = await this.authenticate.resolve(
         prefix,
@@ -53,7 +53,7 @@ export class IdentityApiKeyResolver extends ApiKeyResolver {
       };
     } catch (error) {
       if (error instanceof IdentityError) {
-        return undefined;
+        return null;
       }
       throw error;
     }

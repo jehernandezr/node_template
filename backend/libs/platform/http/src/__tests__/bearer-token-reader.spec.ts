@@ -13,7 +13,7 @@ describe('BearerTokenReader', () => {
     ['no token', 'Bearer '],
     ['extra words', 'Bearer a b'],
   ])('returns undefined for %s', (_label, header) => {
-    expect(BearerTokenReader.read(header)).toBeUndefined();
+    expect(BearerTokenReader.read(header)).toBeNull();
   });
 
   it('recognizes session tokens and API keys by prefix', () => {

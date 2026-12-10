@@ -47,7 +47,7 @@ export class ProblemDetailsMapper {
       [HttpHeader.ContentType]: 'application/problem+json',
     };
     const retryAfter = this.retryAfter(error, entry);
-    if (retryAfter !== undefined) {
+    if (retryAfter !== null) {
       headers[HttpHeader.RetryAfter] = String(retryAfter);
     }
     return { status: body.status, body, headers };
@@ -64,21 +64,18 @@ export class ProblemDetailsMapper {
   }
 
   /** Whole seconds ≥ 1, from whichever source has a value; only for public codes. */
-  private retryAfter(
-    error: unknown,
-    entry: ErrorCatalogEntry,
-  ): number | undefined {
+  private retryAfter(error: unknown, entry: ErrorCatalogEntry): number | null {
     if (entry.audience !== ErrorAudience.Public) {
-      return undefined;
+      return null;
     }
     const seconds = ProblemDetailsMapper.retryAfterSeconds(error);
-    if (seconds === undefined) {
-      return undefined;
+    if (seconds === null) {
+      return null;
     }
     return Math.max(1, Math.ceil(seconds));
   }
 
-  private static retryAfterSeconds(error: unknown): number | undefined {
+  private static retryAfterSeconds(error: unknown): number | null {
     if (
       error instanceof HttpProblemError &&
       error.retryAfterSeconds !== undefined
@@ -86,14 +83,14 @@ export class ProblemDetailsMapper {
       return error.retryAfterSeconds;
     }
     if (!PlatformError.is(error) || error.details === undefined) {
-      return undefined;
+      return null;
     }
     const seconds = error.details['retryAfterSeconds'];
     if (typeof seconds === 'number') {
       return seconds;
     }
     const millis = error.details['retryAfterMs'];
-    return typeof millis === 'number' ? millis / 1000 : undefined;
+    return typeof millis === 'number' ? millis / 1000 : null;
   }
 
   private static require(entry: ErrorCatalogEntry | null): ErrorCatalogEntry {

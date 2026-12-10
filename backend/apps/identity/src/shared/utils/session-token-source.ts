@@ -12,7 +12,7 @@ export function sessionTokenFrom(
     return body;
   }
   const bearer = BearerTokenReader.read(authorization);
-  return bearer !== undefined && BearerTokenReader.isSessionToken(bearer)
+  return bearer !== null && BearerTokenReader.isSessionToken(bearer)
     ? bearer
     : undefined;
 }

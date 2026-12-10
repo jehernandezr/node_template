@@ -38,7 +38,7 @@ export class ContractInputPipe implements PipeTransform<RawEndpointInput> {
       source['sessionToken'] === undefined
     ) {
       const cookieToken = exchange.sessionCookie();
-      if (cookieToken !== undefined) {
+      if (cookieToken !== null) {
         source['sessionToken'] = cookieToken;
       }
     }

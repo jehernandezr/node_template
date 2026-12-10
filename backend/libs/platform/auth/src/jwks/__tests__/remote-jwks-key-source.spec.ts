@@ -64,7 +64,7 @@ describe('RemoteJwksKeySource', () => {
       clock.advance(29 * SECOND);
       const key = await source.keyFor('unknown-2');
 
-      expect(key).toBeUndefined();
+      expect(key).toBeNull();
       expect(fetcher.fetchCount).toBe(2);
     });
 
@@ -94,7 +94,7 @@ describe('RemoteJwksKeySource', () => {
       fetcher.release();
       const keys = await pending;
 
-      expect(keys.every((key) => key !== undefined)).toBe(true);
+      expect(keys.every((key) => key !== null)).toBe(true);
       expect(fetcher.fetchCount).toBe(1);
     });
   });
@@ -112,7 +112,7 @@ describe('RemoteJwksKeySource', () => {
       clock.advance(5 * MINUTE);
       const rotated = await source.keyFor('k1');
 
-      expect(rotated).toBeUndefined();
+      expect(rotated).toBeNull();
     });
 
     it('keeps serving a known key when a reload fails', async () => {
@@ -126,7 +126,7 @@ describe('RemoteJwksKeySource', () => {
 
       clock.advance(5 * MINUTE);
 
-      await expect(source.keyFor('k1')).resolves.toBeDefined();
+      await expect(source.keyFor('k1')).resolves.not.toBeNull();
     });
 
     it('throws JWKS_UNAVAILABLE without a cache and skips retries for thirty seconds', async () => {
@@ -154,7 +154,7 @@ describe('RemoteJwksKeySource', () => {
 
       clock.advance(30 * SECOND);
 
-      await expect(source.keyFor('k1')).resolves.toBeDefined();
+      await expect(source.keyFor('k1')).resolves.not.toBeNull();
       expect(fetcher.fetchCount).toBe(2);
     });
 
@@ -168,8 +168,8 @@ describe('RemoteJwksKeySource', () => {
       });
       const source = new RemoteJwksKeySource(fetcher, startAt());
 
-      await expect(source.keyFor('broken')).resolves.toBeUndefined();
-      await expect(source.keyFor('k1')).resolves.toBeDefined();
+      await expect(source.keyFor('broken')).resolves.toBeNull();
+      await expect(source.keyFor('k1')).resolves.not.toBeNull();
     });
 
     it('throws JWKS_UNAVAILABLE when the body has no keys array', async () => {

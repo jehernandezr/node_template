@@ -36,22 +36,22 @@ export class CachedAccessResolver extends AccessResolver {
     const key = `${tenantId}:${userId}`;
     const entry = this.grants.get(key);
     if (
-      entry !== undefined &&
+      entry !== null &&
       this.grants.isFresh(entry, nowMs, this.options.ttlMs)
     ) {
       return entry.value;
     }
-    let grant: AccessGrant | undefined;
+    let grant: AccessGrant | null;
     try {
       grant = await this.state.accessGrant(tenantId, userId);
     } catch {
-      grant = undefined;
+      grant = null;
     }
-    if (grant === undefined) {
+    if (grant === null) {
       try {
         grant = await this.source.fetch(tenantId, userId);
       } catch (error) {
-        if (entry !== undefined) {
+        if (entry !== null) {
           return entry.value;
         }
         throw AuthenticationError.stateUnavailable(error);

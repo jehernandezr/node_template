@@ -11,7 +11,7 @@ export class DeprecationHeaders {
    */
   static forRoute(
     route: RouteDefinition,
-    replacementPath?: string,
+    replacementPath: string | null = null,
   ): Record<string, string> {
     const deprecated = route.deprecated;
     if (deprecated === undefined) {
@@ -23,7 +23,7 @@ export class DeprecationHeaders {
         DeprecationHeaders.startOf(deprecated.sunset),
       ).toUTCString(),
     };
-    if (replacementPath !== undefined) {
+    if (replacementPath !== null) {
       headers[HttpHeader.Link] =
         `<${replacementPath}>; rel="successor-version"`;
     }

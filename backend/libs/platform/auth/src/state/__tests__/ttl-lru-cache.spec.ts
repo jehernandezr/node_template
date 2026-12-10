@@ -13,7 +13,7 @@ describe('TtlLruCache', () => {
     it('returns undefined for a key that was never stored', () => {
       const cache = new TtlLruCache<string>(10);
 
-      expect(cache.get('missing')).toBeUndefined();
+      expect(cache.get('missing')).toBeNull();
     });
 
     it('keeps a stored undefined value distinct from an absent key', () => {
@@ -21,7 +21,7 @@ describe('TtlLruCache', () => {
 
       cache.set('a', undefined, 0);
 
-      expect(cache.get('a')).not.toBeUndefined();
+      expect(cache.get('a')).not.toBeNull();
       expect(cache.get('a')?.value).toBeUndefined();
     });
   });
@@ -34,9 +34,9 @@ describe('TtlLruCache', () => {
       cache.set('second', '2', 0);
       cache.set('third', '3', 0);
 
-      expect(cache.get('first')).toBeUndefined();
-      expect(cache.get('second')).toBeDefined();
-      expect(cache.get('third')).toBeDefined();
+      expect(cache.get('first')).toBeNull();
+      expect(cache.get('second')).not.toBeNull();
+      expect(cache.get('third')).not.toBeNull();
     });
 
     it('keeps an entry that was read before the next insertion', () => {
@@ -47,8 +47,8 @@ describe('TtlLruCache', () => {
       cache.get('first');
       cache.set('third', '3', 0);
 
-      expect(cache.get('first')).toBeDefined();
-      expect(cache.get('second')).toBeUndefined();
+      expect(cache.get('first')).not.toBeNull();
+      expect(cache.get('second')).toBeNull();
     });
   });
 

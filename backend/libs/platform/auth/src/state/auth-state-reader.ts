@@ -29,47 +29,47 @@ export abstract class AuthStateReader {
   /**
    * Reads the revocation epoch of a user.
    * @param userId User id.
-   * @returns The epoch, or `undefined`.
+   * @returns The epoch, or `null`.
    */
-  abstract userEpoch(userId: string): Promise<Epoch | undefined>;
+  abstract userEpoch(userId: string): Promise<Epoch | null>;
 
   /**
    * Reads the revocation epoch of a tenant.
    * @param tenantId Tenant id.
-   * @returns The epoch, or `undefined`.
+   * @returns The epoch, or `null`.
    */
-  abstract tenantEpoch(tenantId: string): Promise<Epoch | undefined>;
+  abstract tenantEpoch(tenantId: string): Promise<Epoch | null>;
 
   /**
    * `undefined` if either of the two `auth:pv:*` keys is missing.
    * @param tenantId Tenant id.
    * @param userId User id.
-   * @returns The version, or `undefined`.
+   * @returns The version, or `null`.
    */
   abstract permissionVersion(
     tenantId: string,
     userId: string,
-  ): Promise<PermissionVersion | undefined>;
+  ): Promise<PermissionVersion | null>;
 
   /**
    * Reads the cached grant of a member.
    * @param tenantId Tenant id.
    * @param userId User id.
-   * @returns The grant, or `undefined`.
+   * @returns The grant, or `null`.
    */
   abstract accessGrant(
     tenantId: string,
     userId: string,
-  ): Promise<AccessGrant | undefined>;
+  ): Promise<AccessGrant | null>;
 
   /**
    * The principal stored under the `secretHash` field of the `auth:apikey:{prefix}` hash.
    * @param prefix Key prefix.
    * @param secretHash SHA-256 of the secret.
-   * @returns The principal, or `undefined`.
+   * @returns The principal, or `null`.
    */
   abstract apiKey(
     prefix: string,
     secretHash: string,
-  ): Promise<ApiKeyPrincipal | undefined>;
+  ): Promise<ApiKeyPrincipal | null>;
 }

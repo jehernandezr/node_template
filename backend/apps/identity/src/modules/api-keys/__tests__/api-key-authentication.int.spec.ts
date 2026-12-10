@@ -102,7 +102,7 @@ runtime.describeIfAvailable(
 
     const copyOf = (secret: string) => {
       const parsed = ApiKeyFormat.parse(secret);
-      if (parsed === undefined) {
+      if (parsed === null) {
         throw new Error('The key does not have the expected format');
       }
       return app
@@ -177,7 +177,7 @@ runtime.describeIfAvailable(
       expect(first).toMatchObject({ kind: CallOutcomeKind.Success });
       expect(shared).toMatchObject({ apiKeyId: id, tenantId });
       expect(revoked.status).toBe(204);
-      expect(afterRevoke).toBeUndefined();
+      expect(afterRevoke).toBeNull();
       expect(rejected).toMatchObject({ code: IdentityErrorCode.ApiKeyInvalid });
     });
 

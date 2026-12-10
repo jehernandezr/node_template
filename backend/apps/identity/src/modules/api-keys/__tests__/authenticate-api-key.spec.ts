@@ -115,7 +115,7 @@ describe('AuthenticateApiKey', () => {
 
     await expect(
       state.apiKey(PREFIX, ApiKeyFormat.hashSecret(SECRET)),
-    ).resolves.toBeUndefined();
+    ).resolves.toBeNull();
   });
 
   it('shares a key without CIDR for the other services after a valid check', async () => {
@@ -143,7 +143,7 @@ describe('AuthenticateApiKey', () => {
 
     await expect(
       state.apiKey(PREFIX, ApiKeyFormat.hashSecret(SECRET)),
-    ).resolves.toBeUndefined();
+    ).resolves.toBeNull();
   });
 
   it('drops the copy when the account loses a permission between the check and the copy', async () => {
@@ -162,7 +162,7 @@ describe('AuthenticateApiKey', () => {
 
     await expect(
       state.apiKey(PREFIX, ApiKeyFormat.hashSecret(SECRET)),
-    ).resolves.toBeUndefined();
+    ).resolves.toBeNull();
   });
 
   it('locks the prefix from an IP after repeated wrong secrets, even for the right one', async () => {

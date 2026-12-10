@@ -6,7 +6,7 @@ export interface HttpRequestView {
   readonly method: string;
   /** Path without query. */
   readonly path: string;
-  readonly headers: Readonly<Record<string, string | string[] | undefined>>;
+  readonly headers: Readonly<NodeJS.Dict<string | string[]>>;
   readonly ip?: string;
   readonly query: Readonly<Record<string, unknown>>;
   readonly params: Readonly<Record<string, string>>;

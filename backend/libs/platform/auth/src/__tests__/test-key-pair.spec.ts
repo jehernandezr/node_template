@@ -13,7 +13,7 @@ describe('TestKeyPair', () => {
     const source = pair.keySource();
 
     await expect(source.keyFor('k1')).resolves.toBe(pair.publicKey);
-    await expect(source.keyFor('k2')).resolves.toBeUndefined();
+    await expect(source.keyFor('k2')).resolves.toBeNull();
   });
 
   it('publishes its kid in the JWK', () => {

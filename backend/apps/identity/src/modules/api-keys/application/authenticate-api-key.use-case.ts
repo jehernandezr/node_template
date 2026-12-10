@@ -57,7 +57,7 @@ export class AuthenticateApiKeyUseCase {
    */
   async execute(rawKey: string, clientIp?: string): Promise<ApiKeyPrincipal> {
     const parsed = ApiKeyFormat.parse(rawKey);
-    if (parsed === undefined) {
+    if (parsed === null) {
       throw new IdentityError(IdentityErrorCode.ApiKeyInvalid);
     }
     return this.resolve(

@@ -14,8 +14,8 @@ describe('SessionCookie', () => {
   });
 
   it('returns undefined without the session cookie', () => {
-    expect(cookie.read('theme=dark')).toBeUndefined();
-    expect(cookie.read(undefined)).toBeUndefined();
+    expect(cookie.read('theme=dark')).toBeNull();
+    expect(cookie.read(undefined)).toBeNull();
   });
 
   it('serializes the cookie with the required attributes and no domain', () => {
