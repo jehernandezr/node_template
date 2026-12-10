@@ -592,16 +592,27 @@ jobs:
       - name: Build, migrate and start every service artifact
         run: node backend/infra/rehearsal/artifact-smoke-cli.ts
 
-  local-smoke:
-    name: Local smoke (deploy-smoke on the local stack)
+  emulator-deploy:
+    name: Emulator deploy (dev pipeline and deploy-smoke on the emulator)
     needs: changes
     if: needs.changes.outputs.artifact == 'true'
     runs-on: ubuntu-24.04-arm
-    timeout-minutes: 50
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+
+      - name: Read the Terraform version
+        id: versions
+        run: echo "terraform=$(tr -d '[:space:]' < backend/infra/terraform/.terraform-version)" >> "$GITHUB_OUTPUT"
+
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: ${{ steps.versions.outputs.terraform }}
+          terraform_wrapper: false
+
+      - uses: imjasonh/setup-crane@feee3b6bb0d4c68370f256a4502498c9227e5c6b # v0.7
 
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
@@ -612,9 +623,9 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
-      # Builds the bundles and the images, runs smoke.compose.yml, and seeds and runs deploy-smoke twice.
-      - name: Run deploy-smoke twice against the local stack
-        run: pnpm nx run deploy-smoke:local
+      # Starts the emulator, deploys dev with the steps of deploy.yml and ends with deploy-smoke against it.
+      - name: Deploy dev to the emulator and run deploy-smoke
+        run: pnpm nx run emulator:deploy
 
   terraform:
     name: Terraform
@@ -675,7 +686,6 @@ jobs:
         run: |
           python3 -B -I -m unittest discover -s modules/rds-postgres/lambda/db_bootstrap -v
           python3 -B -I -m unittest discover -s modules/http-api/authorizer -v
-          python3 -B -I -m unittest discover -s ../local/localstack -v
 
       - name: Pipeline and rehearsal script tests
         run: node ../../../.claude/guards/run-node-tests.mjs ../scripts/__tests__/*.test.ts ../rehearsal/__tests__/*.test.ts
@@ -684,7 +694,7 @@ jobs:
         run: python3 -B -I ../scripts/check_vendor.py modules/rds-postgres/lambda/db_bootstrap
 
       - name: shellcheck of the infrastructure scripts
-        run: shellcheck -x --source-path=SCRIPTDIR ../scripts/*.sh ../local/localstack/*.sh
+        run: shellcheck -x --source-path=SCRIPTDIR ../scripts/*.sh ../emulator/*/*.sh
 
       - name: tflint
         env:
@@ -711,7 +721,7 @@ jobs:
       - web-deferred
       - terraform
       - artifact-smoke
-      - local-smoke
+      - emulator-deploy
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions: {}

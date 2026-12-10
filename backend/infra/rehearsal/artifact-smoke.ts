@@ -79,7 +79,7 @@ export class ServiceArtifacts {
 
 /**
  * The environment a service image runs with in the smoke: the shared settings of
- * `backend/infra/local/artifact-smoke.env`, the service's databases and Valkey prefix, and secrets generated for
+ * `backend/infra/rehearsal/artifact-smoke.env`, the service's databases and Valkey prefix, and secrets generated for
  * this run, so no credential is stored in the repository.
  */
 export class SmokeEnvironment {
@@ -90,7 +90,7 @@ export class SmokeEnvironment {
   databasePassword: string;
   secrets: { [k: string]: string };
 
-  static SETTINGS = 'backend/infra/local/artifact-smoke.env';
+  static SETTINGS = 'backend/infra/rehearsal/artifact-smoke.env';
   static INSTANCE = 'main';
   static SHARD_DECLARATION = 'MIGRATE_SHARD_INSTANCES';
   static DATABASE_USER = 'platform';

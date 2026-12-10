@@ -185,7 +185,6 @@
       "SERVICE_REGION": "optional",
       "SERVICE_VERSION": "optional",
       "SESSION_IDLE_TTL": "optional",
-      "SMTP_URL": "optional",
       "TENANT_MOVE_MAX_WAIT_MS": "optional",
       "TENANT_WRITE_GATE": "optional",
       "VALKEY_AUTH": "optional",

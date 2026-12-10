@@ -26,8 +26,7 @@ backend/infra/
 │   ├── .tflint-version      tflint version used in CI
 │   └── .tflint.hcl          tflint rules (includes the AWS ruleset)
 ├── scripts/                 bootstrap-account.sh, deploy-aws.sh, tf-validate.ts, config-coverage-cli.ts, check_vendor.py and fetch-rds-ca-bundle.sh
-├── rehearsal/               What rehearses a deploy without AWS: artifact smoke, local smoke, the emulator and emulator:deploy
-└── local/                   PostgreSQL init.sql, LocalStack, the OpenTelemetry Collector and the local smoke stack
+└── rehearsal/               What rehearses a deploy without AWS: artifact smoke, the emulator and emulator:deploy
 ```
 
 Each stack has:
@@ -207,15 +206,15 @@ pnpm nx run-many -t build --projects='tag:type:app'
 node backend/infra/rehearsal/artifact-smoke-cli.ts --services=tasks
 ```
 
-It starts its own network, PostgreSQL and Valkey (the images of `backend/infra/emulator/emulator.compose.yml`), runs `node migrate.mjs all` in each image, waits for `/health/ready` from `node http.mjs`, loads `lambda.handler` from the package, and then removes the containers, the network and the images it built. Shared settings come from `backend/infra/local/artifact-smoke.env`; secrets are generated per run.
+It starts its own network, PostgreSQL and Valkey (the images of `backend/infra/emulator/emulator.compose.yml`), runs `node migrate.mjs all` in each image, waits for `/health/ready` from `node http.mjs`, loads `lambda.handler` from the package, and then removes the containers, the network and the images it built. Shared settings come from `backend/infra/rehearsal/artifact-smoke.env`; secrets are generated per run.
 
-Local smoke. The CI job `local-smoke` runs the deploy smoke tests (`backend/e2e/deploy-smoke`) against the five images, with no AWS:
+Emulator deploy. The CI job `emulator-deploy` deploys `dev` to the emulator with the steps of `deploy.yml` and ends with the deploy smoke tests (`backend/e2e/deploy-smoke`), with no AWS:
 
 ```bash
-pnpm nx run deploy-smoke:local
+pnpm nx run emulator:deploy
 ```
 
-`backend/infra/rehearsal/local-smoke-cli.ts` builds the images, starts `backend/infra/local/smoke.compose.yml` (PostgreSQL, Valkey, LocalStack with the SNS and SQS topology, the API and the worker of each service with HMAC internal calls, and an nginx gateway on `127.0.0.1:18480` that routes the path prefixes of the `service` tfvars), migrates each service, and then twice runs the seeds of identity and billing and the suite, which signs up a new account and reads its emails from the Mailpit of the stack (identity mails through notifications, which sends over SMTP; Mailpit answers on `127.0.0.1:18425`). The second round proves that the seeds are idempotent and that a run does not depend on the one before. It removes its compose project, volumes included, and the images it built. Against a deployed environment the suite runs with `SMOKE_BASE_URL`, `SMOKE_MAILBOX=ses-sqs`, `SMOKE_INBOX_QUEUE_URL`, `SMOKE_EMAIL_DOMAIN` and `AWS_REGION` set: `pnpm nx run deploy-smoke:run`. The scripts that rehearse a deploy without AWS (artifact smoke, local smoke, emulator, simulated deploy and staging rehearsal) live in `backend/infra/rehearsal`; nothing in `backend/infra/scripts` or the deploy workflows imports them.
+The suite signs up a new account and reads its emails from the test inbox queue that SES receiving feeds, as in AWS. Against any deployed environment it runs with `SMOKE_BASE_URL`, `SMOKE_INBOX_QUEUE_URL`, `SMOKE_EMAIL_DOMAIN` and `AWS_REGION` set, plus `AWS_ENDPOINT_URL` on the emulator: `pnpm nx run deploy-smoke:run`. The scripts that rehearse a deploy without AWS (artifact smoke, the emulator and the emulator deploy) live in `backend/infra/rehearsal`; nothing in `backend/infra/scripts` or the deploy workflows imports them.
 
 Mobile app. The pipeline only builds the `.aab` and uploads it to the artifacts bucket under the commit. Store upload and release signing require the account holder's credentials and are not automated.
 

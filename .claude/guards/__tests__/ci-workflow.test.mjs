@@ -174,9 +174,9 @@ describe('CI workflow', () => {
       'contracts',
       'coverage',
       'e2e',
+      'emulator-deploy',
       'front',
       'guards',
-      'local-smoke',
       'terraform',
       'test-int',
       'test-int-projects',
@@ -210,12 +210,14 @@ describe('CI workflow', () => {
     }
   });
 
-  it('runs the deploy smoke on the local stack natively on ARM64 when the artifacts change, and ci-ok waits for it', () => {
-    const smoke = ci.job('local-smoke');
-    assert.match(smoke, /runs-on: ubuntu-24\.04-arm/);
-    assert.match(smoke, /if: needs\.changes\.outputs\.artifact == 'true'/);
-    assert.match(smoke, /run: pnpm nx run deploy-smoke:local/);
-    assert.ok(ci.needs('ci-ok').includes('local-smoke'));
+  it('deploys dev to the emulator with the real pipeline natively on ARM64 when the artifacts change, and ci-ok waits for it', () => {
+    const deploy = ci.job('emulator-deploy');
+    assert.match(deploy, /runs-on: ubuntu-24\.04-arm/);
+    assert.match(deploy, /if: needs\.changes\.outputs\.artifact == 'true'/);
+    assert.match(deploy, /uses: hashicorp\/setup-terraform@[0-9a-f]{40} /);
+    assert.match(deploy, /uses: imjasonh\/setup-crane@[0-9a-f]{40} /);
+    assert.match(deploy, /run: pnpm nx run emulator:deploy\n/);
+    assert.ok(ci.needs('ci-ok').includes('emulator-deploy'));
   });
 
   it('rejects a destructive migration outside MigrationPhase.Contract in the guards job, which ci-ok waits for', () => {

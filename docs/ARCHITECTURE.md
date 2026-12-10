@@ -46,8 +46,7 @@ backend/                       backend: all its external dependencies in backend
   infra/terraform/             AWS modules, stacks and environments
   infra/scripts/               deploy-aws.sh, tf-validate.ts and utilities
   infra/emulator/              the one local environment: LocalStack, Moto, PostgreSQL, Valkey and OpenObserve
-  infra/rehearsal/             emulator CLI, emulator deploy, artifact and local smoke
-  infra/local/                 the local smoke stack of deploy-smoke:local
+  infra/rehearsal/             emulator CLI, emulator deploy and artifact smoke
 front/                         Flutter pub workspace
   apps/{web,mobile}/           shells
   microfrontends/              account, assistant, backoffice, billing, notifications, reports, tasks, verifier
@@ -273,7 +272,7 @@ Each external capability is a port in the platform library that uses it (for exa
 | Files                      | `FileStorage`                                   | S3                                                           | Local file system, MinIO; GCS, Azure Blob                              |
 | Scheduled jobs             | `ScheduledJob`, `JobLock`                       | `@platform/scheduling` in the Fargate worker, lock in Valkey | The same in any process; Kubernetes CronJob                            |
 | Cache and short-lived data | `Cache`, `KeyValueStore`                        | ElastiCache Serverless for Valkey (cluster protocol)         | Valkey in Docker; any Redis-compatible server                          |
-| Email                      | `EmailSender`                                   | SES                                                          | SMTP with Mailpit                                                      |
+| Email                      | `EmailSender`                                   | SES                                                          | SES of the emulator; in memory                                         |
 | Push                       | `PushSender`                                    | APNs, FCM and Web Push directly                              | Same on any cloud                                                      |
 | Secrets                    | `SecretSource`                                  | Secrets Manager                                              | Environment variables; Vault                                           |
 | Feature flags              | OpenFeature                                     | Own provider on DB + Valkey                                  | flagd; AppConfig                                                       |
@@ -1324,7 +1323,7 @@ The `notifications` service handles every channel with a single entry point: `no
 
 **Email**
 
-- `EmailSender` port; SES adapter on AWS and SMTP with Mailpit locally.
+- `EmailSender` port; SES adapter on AWS and on the emulator, in memory in tests and `local`.
 - Terraform configures the domain, DKIM, SPF, DMARC and a configuration set that sends SES events to the bus.
 - Versioned templates with React Email or MJML, with i18n and preview.
 - Security emails without tracking. Bulk emails with one-click `List-Unsubscribe`, a Gmail and Yahoo requirement.
@@ -1614,7 +1613,7 @@ Locally, services call each other with `INTERNAL_API_AUTH=hmac` and the shared `
 
 #### Smoke tests of the service images
 
-`pnpm nx run deploy-smoke:local` builds the bundles and the image of each service, starts them on `backend/infra/local/smoke.compose.yml` (its own compose project, apart from the stack above, with the gateway on `127.0.0.1:18480`), and twice runs the seeds and the deploy smoke tests of `backend/e2e/deploy-smoke`, which sign up a new account and read its emails from the Mailpit of that stack (`127.0.0.1:18425`). It removes its containers, volumes and images when it ends. The details are in the artifacts section of `backend/infra/terraform/README.md`.
+`pnpm nx run emulator:deploy` deploys `dev` to the full profile of this stack with the steps of `deploy.yml` and ends with the deploy smoke tests of `backend/e2e/deploy-smoke`, which sign up a new account and read its emails from the inbox queue of the emulated SES. The details are in [the AWS emulator and the emulator deploy](#the-aws-emulator-and-the-emulator-deploy).
 
 #### Reset the data
 
@@ -2268,8 +2267,8 @@ It runs on every PR, every push to `main` and on Mondays at 06:00 UTC:
 
 - Each service brings integration tests that start the complete app over HTTP with real PostgreSQL and Valkey (`src/__tests__/*-routes.int-spec.ts`), and identity walks a per-route access matrix. They cover a part of a flow, so they are integration. An end-to-end suite walks one complete business flow of many steps across every service it touches: `backend/e2e/platform-flow` and `backend/e2e/deploy-smoke`.
 - `backend/e2e/platform-flow` (`pnpm nx run platform-flow:e2e`) starts the five services in one process, joined by an in-memory bus, and walks through tenant onboarding, tasks, notices, reports, invoice and tenant move, without simulating any platform step.
-- `backend/e2e/deploy-smoke` is the HTTP-only suite each deploy outside `prod` runs against the public API: it signs up a new account and reads its emails from the SES test inbox of the `platform` stack. `pnpm nx run deploy-smoke:local` runs it twice against the five service images on `backend/infra/local/smoke.compose.yml`, reading the emails from Mailpit; the CI job `local-smoke` does the same.
-- `backend/infra/scripts` holds what a real deploy runs; `backend/infra/rehearsal` holds the artifact smoke, the local smoke, the emulator and the emulator deploy, which the pipeline never imports (a test fails when it does).
+- `backend/e2e/deploy-smoke` is the HTTP-only suite each deploy outside `prod` runs against the public API: it signs up a new account and reads its emails from the SES test inbox of the `platform` stack. `pnpm nx run emulator:deploy` runs it at the end of the `dev` deploy on the emulator, reading the emails from the inbox queue of the emulated SES; the CI job `emulator-deploy` does the same.
+- `backend/infra/scripts` holds what a real deploy runs; `backend/infra/rehearsal` holds the artifact smoke, the emulator and the emulator deploy, which the pipeline never imports (a test fails when it does).
 
 Load tests with k6 against staging are left for after F12.
 
