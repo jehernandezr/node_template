@@ -49,6 +49,6 @@ describe('SesReceivedNotification', () => {
       }),
     ],
   ])('ignores %s', (_name, body) => {
-    expect(SesReceivedNotification.parse(body)).toBeUndefined();
+    expect(SesReceivedNotification.parse(body)).toBeNull();
   });
 });

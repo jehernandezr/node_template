@@ -25,8 +25,8 @@ import type { SqsDeliveryProcessor } from './sqs-delivery-processor.ts';
  * reach the dead-letter queue without being handled.
  */
 export class SqsPoller {
-  private loop: Promise<void> | undefined;
-  private abort: AbortController | undefined;
+  private loop: Promise<void> | null = null;
+  private abort: AbortController | null = null;
 
   constructor(
     private readonly sqs: SQSClient,
@@ -73,7 +73,7 @@ export class SqsPoller {
 
     const deliveries = messages
       .map((message) => SqsDeliveryMapper.fromMessage(message))
-      .filter((delivery): delivery is SqsDelivery => delivery !== undefined);
+      .filter((delivery): delivery is SqsDelivery => delivery !== null);
     const reports = await this.processor.process(deliveries);
     const acknowledged = deliveries.filter(
       (_, index) => reports[index]?.action === DeliveryAction.Acknowledge,
@@ -98,8 +98,8 @@ export class SqsPoller {
   async stop(): Promise<void> {
     this.abort?.abort();
     await this.loop;
-    this.loop = undefined;
-    this.abort = undefined;
+    this.loop = null;
+    this.abort = null;
   }
 
   /**

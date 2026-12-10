@@ -25,7 +25,7 @@ describe('TypeOrmUnitOfWork', () => {
     it('has no session and no database', () => {
       const uow = new TypeOrmUnitOfWork();
 
-      expect(uow.session).toBeUndefined();
+      expect(uow.session).toBeNull();
       expect(uow.database).toBe('');
     });
   });

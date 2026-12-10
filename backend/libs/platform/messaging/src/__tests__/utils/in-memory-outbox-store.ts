@@ -109,8 +109,8 @@ export class InMemoryOutboxStore implements OutboxStore, OutboxWriter {
   }
 
   /** Current state of a record, if it exists. */
-  get(id: string): OutboxRecord | undefined {
-    return this.records.get(id);
+  get(id: string): OutboxRecord | null {
+    return this.records.get(id) ?? null;
   }
 
   claimPending(request: ClaimOutboxRequest): Promise<OutboxRecord[]> {

@@ -27,19 +27,19 @@ export class MimePlainText {
   /**
    * Finds and decodes the plain-text body.
    * @param raw The raw message, headers included.
-   * @returns The text with `\n` line breaks, or `undefined` when the message has no `text/plain` entity.
+   * @returns The text with `\n` line breaks, or `null` when the message has no `text/plain` entity.
    */
-  static read(raw: string): string | undefined {
+  static read(raw: string): string | null {
     const entity = MimePlainText.entityOf(raw);
     const type = entity.headers.get('content-type') ?? MimePlainText.PLAIN_TEXT;
     const mediaType = type.split(';')[0]?.trim().toLowerCase() ?? '';
     if (mediaType.startsWith(MimePlainText.MULTIPART)) {
       const boundary = MimePlainText.parameterOf(type, 'boundary');
-      return boundary === undefined
-        ? undefined
+      return boundary === null
+        ? null
         : MimePlainText.firstTextOf(entity.body, boundary);
     }
-    if (mediaType !== MimePlainText.PLAIN_TEXT) return undefined;
+    if (mediaType !== MimePlainText.PLAIN_TEXT) return null;
     const charset =
       MimePlainText.parameterOf(type, 'charset') ??
       MimePlainText.DEFAULT_CHARSET;
@@ -52,15 +52,12 @@ export class MimePlainText {
     );
   }
 
-  private static firstTextOf(
-    body: string,
-    boundary: string,
-  ): string | undefined {
+  private static firstTextOf(body: string, boundary: string): string | null {
     for (const part of MimePlainText.partsOf(body, boundary)) {
       const text = MimePlainText.read(part);
-      if (text !== undefined) return text;
+      if (text !== null) return text;
     }
-    return undefined;
+    return null;
   }
 
   private static entityOf(raw: string): MimeEntity {
@@ -90,12 +87,12 @@ export class MimePlainText {
     return headers;
   }
 
-  private static parameterOf(header: string, name: string): string | undefined {
+  private static parameterOf(header: string, name: string): string | null {
     const match = new RegExp(
       `;\\s*${name}\\s*=\\s*(?:"([^"]*)"|([^;\\s]+))`,
       'i',
     ).exec(header);
-    return match === null ? undefined : (match[1] ?? match[2]);
+    return match === null ? null : (match[1] ?? match[2] ?? null);
   }
 
   private static partsOf(body: string, boundary: string): string[] {

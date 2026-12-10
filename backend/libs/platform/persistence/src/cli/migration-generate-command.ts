@@ -48,14 +48,14 @@ export class MigrationGenerateCommand {
     const options = this.parse(argv);
     const user = this.env[CliEnv.User];
     const password = this.env[CliEnv.Password];
-    if (options === undefined || user === undefined || password === undefined) {
+    if (options === null || user === undefined || password === undefined) {
       this.write(USAGE);
       return EXIT_USAGE;
     }
 
     try {
       const definition = await this.loadDefinition(options.definition);
-      if (definition === undefined) {
+      if (definition === null) {
         this.write(
           'The definition does not default-export a DatabaseSetDefinition',
         );
@@ -87,12 +87,12 @@ export class MigrationGenerateCommand {
   }
 
   /** The arguments are `--key=value`, exactly once each; any other input is a usage error. */
-  private parse(argv: readonly string[]): CliArguments | undefined {
+  private parse(argv: readonly string[]): CliArguments | null {
     const values = new Map<string, string>();
     for (const arg of argv) {
       const match = /^--(name|definition|out)=(.+)$/.exec(arg);
       if (match === null || match[1] === undefined || match[2] === undefined) {
-        return undefined;
+        return null;
       }
       values.set(match[1], match[2]);
     }
@@ -100,22 +100,22 @@ export class MigrationGenerateCommand {
     const definition = values.get(CliOption.Definition);
     const out = values.get(CliOption.Out);
     if (name === undefined || definition === undefined || out === undefined) {
-      return undefined;
+      return null;
     }
     return { name, definition, out };
   }
 
-  /** Takes the module `default`, or `undefined` if it does not have the shape of a `DatabaseSetDefinition`. */
+  /** Takes the module `default`, or `null` if it does not have the shape of a `DatabaseSetDefinition`. */
   private async loadDefinition(
     path: string,
-  ): Promise<DatabaseSetDefinition | undefined> {
+  ): Promise<DatabaseSetDefinition | null> {
     const loaded: unknown = await import(resolve(path));
     const fallback = MigrationGenerateCommand.isModuleWithDefault(loaded)
       ? loaded.default
       : undefined;
     return MigrationGenerateCommand.isDatabaseSetDefinition(fallback)
       ? fallback
-      : undefined;
+      : null;
   }
 
   private static isModuleWithDefault(

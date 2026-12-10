@@ -165,9 +165,7 @@ runtime.describeIfAvailable('TenantWriteFence over PostgreSQL', () => {
       MOVE_ID,
     );
     await fence.lower(await shardA(), TENANT_A.toUpperCase(), MOVE_ID);
-    await expect(
-      fence.raisedBy(await shardA(), TENANT_A),
-    ).resolves.toBeUndefined();
+    await expect(fence.raisedBy(await shardA(), TENANT_A)).resolves.toBeNull();
   });
 
   it('lets a nested write of the tenant its transaction was admitted for through a gate closed meanwhile, so a move waits only for the outer transaction', async () => {
@@ -216,9 +214,7 @@ runtime.describeIfAvailable('TenantWriteFence over PostgreSQL', () => {
     await fence.lower(await shardA(), TENANT_A, MOVE_ID);
 
     await expect(save(TENANT_A)).resolves.toMatchObject({ name: 'probe' });
-    await expect(
-      fence.raisedBy(await shardA(), TENANT_A),
-    ).resolves.toBeUndefined();
+    await expect(fence.raisedBy(await shardA(), TENANT_A)).resolves.toBeNull();
   });
 
   it('hands the fence of an earlier move to the move that raises it again, so only that move lowers it', async () => {

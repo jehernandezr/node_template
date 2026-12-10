@@ -72,7 +72,7 @@ export class SnsSqsEnvelopePublisher extends EnvelopePublisher {
       return;
     }
 
-    const delay = fifo ? undefined : this.delaySeconds(options.delayMs);
+    const delay = fifo ? null : this.delaySeconds(options.delayMs);
     const queueUrl = await this.names.queueUrl(
       this.names.queueName(target.name, fifo),
     );
@@ -82,7 +82,7 @@ export class SnsSqsEnvelopePublisher extends EnvelopePublisher {
           QueueUrl: queueUrl,
           MessageBody: body,
           ...ordering,
-          ...(delay === undefined ? {} : { DelaySeconds: delay }),
+          ...(delay === null ? {} : { DelaySeconds: delay }),
         }),
       );
     } catch (err) {
@@ -95,8 +95,8 @@ export class SnsSqsEnvelopePublisher extends EnvelopePublisher {
    * when the message is built, so it fails here instead of being cut short.
    * @throws MessagingError `InvalidOptions` if the delay is longer than 900 seconds.
    */
-  private delaySeconds(delayMs: number | undefined): number | undefined {
-    if (!delayMs || delayMs <= 0) return undefined;
+  private delaySeconds(delayMs: number | undefined): number | null {
+    if (!delayMs || delayMs <= 0) return null;
     const seconds = Math.ceil(delayMs / 1000);
     if (seconds > SnsSqsEnvelopePublisher.MAX_DELAY_SECONDS) {
       throw new MessagingError(

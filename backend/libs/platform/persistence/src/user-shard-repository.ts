@@ -14,7 +14,7 @@ import { ShardTargets } from './shard-targets.ts';
  * user, so a call without `forUser` fails.
  */
 export abstract class UserShardRepository {
-  private pinnedTarget: ShardTarget | undefined;
+  private pinnedTarget: ShardTarget | null = null;
 
   protected constructor(protected readonly kit: RepositoryKit) {}
 
@@ -75,7 +75,7 @@ export abstract class UserShardRepository {
   /** @throws PersistenceError `PersistenceUserRequired` without a pinned target. */
   private target(): ShardTarget {
     const target = this.pinnedTarget;
-    if (target === undefined) {
+    if (target === null) {
       throw UserShardRepository.userRequired();
     }
     return target;

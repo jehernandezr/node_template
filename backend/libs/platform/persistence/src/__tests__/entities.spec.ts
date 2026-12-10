@@ -52,6 +52,6 @@ describe('versioned and audited entities', () => {
   });
 
   it('keeps the @Audited options of the entity', () => {
-    expect(auditedOptionsOf(ProbeEntity)).toBeDefined();
+    expect(auditedOptionsOf(ProbeEntity)).not.toBeNull();
   });
 });

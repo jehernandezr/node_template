@@ -35,7 +35,7 @@ export class SesInboxMailbox extends Mailbox {
         matches(message)
       );
     }, timeoutMs);
-    if (email === undefined) {
+    if (email === null) {
       throw new Error(
         `A matching email to ${to} did not arrive within ${timeoutMs} ms`,
       );

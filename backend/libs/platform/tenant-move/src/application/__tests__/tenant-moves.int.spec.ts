@@ -118,10 +118,10 @@ runtime.describeIfAvailable('TenantMoves back and forth between shards', () => {
     await expect(ledgerIds(RehearsalShard.B, tenant)).resolves.toEqual([]);
     await expect(
       rehearsal.fence.raisedBy(await rehearsal.shard(RehearsalShard.A), tenant),
-    ).resolves.toBeUndefined();
+    ).resolves.toBeNull();
     await expect(
       rehearsal.fence.raisedBy(await rehearsal.shard(RehearsalShard.B), tenant),
-    ).resolves.toBeUndefined();
+    ).resolves.toBeNull();
     await expect(rehearsal.placement(tenant)).resolves.toMatchObject({
       region: TenantMoveRehearsal.REGIONS[RehearsalShard.A],
       shardGroup: [RehearsalShard.A],
@@ -264,7 +264,7 @@ runtime.describeIfAvailable('TenantMoves back and forth between shards', () => {
   it('lets the tenant write in the source again before it discards the copy of an aborted move', async () => {
     const tenant = newId();
     await rehearsal.seed(tenant, RehearsalShard.A);
-    const seen: { fence?: string; status?: TenantStatus } = {};
+    const seen: { fence?: string | null; status?: TenantStatus } = {};
     const moves = rehearsal.stepsWith(
       (transfer) =>
         new ProbedAbortTransfer(transfer, async () => {
@@ -281,7 +281,7 @@ runtime.describeIfAvailable('TenantMoves back and forth between shards', () => {
 
     await moves.abort(move);
 
-    expect(seen).toEqual({ fence: undefined, status: TenantStatus.Active });
+    expect(seen).toEqual({ fence: null, status: TenantStatus.Active });
     await expect(ledgerIds(RehearsalShard.B, tenant)).resolves.toEqual([]);
   });
 
@@ -319,7 +319,7 @@ runtime.describeIfAvailable('TenantMoves back and forth between shards', () => {
     expect(unswitched).toBe(move.moveId);
     await expect(
       rehearsal.fence.raisedBy(await rehearsal.shard(RehearsalShard.A), tenant),
-    ).resolves.toBeUndefined();
+    ).resolves.toBeNull();
     await expect(ledgerIds(RehearsalShard.A, tenant)).resolves.toEqual(before);
     await expect(ledgerIds(RehearsalShard.B, tenant)).resolves.toEqual([]);
   });

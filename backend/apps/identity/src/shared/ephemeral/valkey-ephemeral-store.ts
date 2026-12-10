@@ -35,9 +35,11 @@ export class ValkeyEphemeralStore extends EphemeralStore {
   }
 
   override async get(key: string): Promise<string | undefined> {
-    return this.executor.optionalString(
-      ValkeyCommand.Get,
-      await this.executor.run(ValkeyCommand.Get, [this.keyOf(key)]),
+    return (
+      this.executor.optionalString(
+        ValkeyCommand.Get,
+        await this.executor.run(ValkeyCommand.Get, [this.keyOf(key)]),
+      ) ?? undefined
     );
   }
 
@@ -66,13 +68,15 @@ export class ValkeyEphemeralStore extends EphemeralStore {
   }
 
   override async take(key: string): Promise<string | undefined> {
-    return this.executor.optionalString(
-      ValkeyCommand.EvalSha,
-      await this.executor.script(
-        ValkeyEphemeralStore.TAKE,
-        [this.keyOf(key)],
-        [],
-      ),
+    return (
+      this.executor.optionalString(
+        ValkeyCommand.EvalSha,
+        await this.executor.script(
+          ValkeyEphemeralStore.TAKE,
+          [this.keyOf(key)],
+          [],
+        ),
+      ) ?? undefined
     );
   }
 

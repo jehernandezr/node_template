@@ -15,7 +15,7 @@ export interface OutboxStoreContractEnv {
     envelope: MessageEnvelope,
     options: { now: Date; groupId?: string; delayMs?: number },
   ): Promise<void>;
-  get(id: string): Promise<OutboxRecord | undefined>;
+  get(id: string): Promise<OutboxRecord | null>;
 }
 
 const T0 = new Date('2026-01-01T00:00:00.000Z');
@@ -197,7 +197,7 @@ export function runOutboxStoreContract(
 
     expect(await env.store.purge({ before: FAR_PAST })).toBe(0);
     expect(await env.store.purge({ before: FAR_FUTURE })).toBe(1);
-    expect(await env.get('published')).toBeUndefined();
+    expect(await env.get('published')).toBeNull();
     expect((await env.get('pending'))?.status).toBe(OutboxStatus.Pending);
     expect((await env.get('failed'))?.status).toBe(OutboxStatus.Failed);
     expect((await env.get('dead'))?.status).toBe(OutboxStatus.Dead);
@@ -212,7 +212,7 @@ export function runOutboxStoreContract(
     expect(
       await env.store.purge({ before: FAR_FUTURE, includeDead: true }),
     ).toBe(1);
-    expect(await env.get('dead')).toBeUndefined();
+    expect(await env.get('dead')).toBeNull();
   });
 
   describe('FIFO per groupId', () => {

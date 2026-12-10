@@ -77,7 +77,7 @@ describe('SesInboxQueue', () => {
 
     const email = await queue.take(to('nobody@inbox.example.com'), 45_000);
 
-    expect(email).toBeUndefined();
+    expect(email).toBeNull();
     expect(
       sqs
         .sentOf(ReceiveMessageCommand)

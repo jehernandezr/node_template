@@ -21,7 +21,7 @@ export class PersistenceErrorTranslator {
       'Database statement failed',
       {
         cause: error,
-        details: sqlState === undefined ? undefined : { sqlState },
+        details: sqlState === null ? undefined : { sqlState },
       },
     );
   }

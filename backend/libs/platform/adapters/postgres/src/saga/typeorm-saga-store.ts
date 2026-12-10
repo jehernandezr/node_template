@@ -87,7 +87,7 @@ const PURGEABLE_STATUSES: readonly SagaStatus[] = [
  * run in a `TenantMaintenanceSession`, so the store works the same with row security on the `saga` tables.
  */
 export class TypeOrmSagaStore extends SagaStore {
-  private pinnedTenant: string | undefined;
+  private pinnedTenant: string | null = null;
 
   constructor(private readonly deps: TypeOrmSagaStoreDeps) {
     super();
@@ -498,8 +498,9 @@ export class TypeOrmSagaStore extends SagaStore {
   }
 
   private tenantId(): string {
-    const tenantId = this.pinnedTenant ?? this.deps.context.current().tenantId;
-    if (tenantId === undefined) {
+    const tenantId =
+      this.pinnedTenant ?? this.deps.context.current().tenantId ?? null;
+    if (tenantId === null) {
       throw TypeOrmSagaStore.tenantRequired();
     }
     return tenantId;

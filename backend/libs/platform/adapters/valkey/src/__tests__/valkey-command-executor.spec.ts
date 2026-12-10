@@ -116,7 +116,7 @@ describe('ValkeyCommandExecutor', () => {
 
     it('reads a string that may be nil', () => {
       expect(executor.optionalString(ValkeyCommand.Get, 'v')).toBe('v');
-      expect(executor.optionalString(ValkeyCommand.Get, null)).toBeUndefined();
+      expect(executor.optionalString(ValkeyCommand.Get, null)).toBeNull();
       expect(() => executor.optionalString(ValkeyCommand.Get, 42)).toThrow(
         ValkeyUnexpectedReplyError,
       );

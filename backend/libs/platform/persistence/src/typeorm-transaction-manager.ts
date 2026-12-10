@@ -137,7 +137,7 @@ export class TypeOrmTransactionManager extends TransactionManager<TypeOrmUnitOfW
       throw error;
     }
     const session = uow.session;
-    if (session !== undefined) {
+    if (session !== null) {
       try {
         await session.runner.commitTransaction();
       } catch (error) {
@@ -156,7 +156,7 @@ export class TypeOrmTransactionManager extends TransactionManager<TypeOrmUnitOfW
   /** Rolls back the session, if a statement opened one, returns its connection and runs the rollback hooks. */
   private async abort(uow: TypeOrmUnitOfWork): Promise<void> {
     const session = uow.session;
-    if (session !== undefined) {
+    if (session !== null) {
       try {
         await session.runner.rollbackTransaction();
       } catch {}

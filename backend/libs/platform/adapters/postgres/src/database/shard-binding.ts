@@ -20,10 +20,10 @@ export class ShardBinding {
   }
 
   /**
-   * The fixed shard of the block that wraps the call, or `undefined` if there is none.
-   * @returns The bound shard, or `undefined`.
+   * The fixed shard of the block that wraps the call, or `null` if there is none.
+   * @returns The bound shard, or `null`.
    */
-  current(): ShardConnection | undefined {
-    return this.storage.getStore();
+  current(): ShardConnection | null {
+    return this.storage.getStore() ?? null;
   }
 }

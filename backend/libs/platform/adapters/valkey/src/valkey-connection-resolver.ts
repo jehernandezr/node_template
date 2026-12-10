@@ -50,7 +50,7 @@ export class ValkeyConnectionResolver {
       );
     }
     const iam = settings.VALKEY_AUTH !== ValkeyAuthMode.None;
-    const auth = iam ? this.iamAuth(settings, authToken, issues) : undefined;
+    const auth = iam ? this.iamAuth(settings, authToken, issues) : null;
     if (issues.length > 0 || endpoint === undefined) {
       throw new ConfigValidationError(issues);
     }
@@ -61,7 +61,11 @@ export class ValkeyConnectionResolver {
       connectTimeoutMs: runtime.connectTimeoutMs,
       commandTimeoutMs: runtime.commandTimeoutMs,
     };
-    return { connection, auth, cluster: settings.VALKEY_CLUSTER };
+    return {
+      connection,
+      ...(auth !== null && { auth }),
+      cluster: settings.VALKEY_CLUSTER,
+    };
   }
 
   /** The token identity comes from the same variables as the connection. */
@@ -69,7 +73,7 @@ export class ValkeyConnectionResolver {
     settings: ValkeySettings,
     authToken: ValkeyAuthTokenProvider | undefined,
     issues: ConfigIssue[],
-  ): ValkeyTokenAuth | undefined {
+  ): ValkeyTokenAuth | null {
     if (settings.VALKEY_HOST === undefined) {
       issues.push(
         this.issue('VALKEY_HOST', 'IAM authentication needs VALKEY_HOST'),
@@ -105,7 +109,7 @@ export class ValkeyConnectionResolver {
       userId === undefined ||
       cacheName === undefined
     ) {
-      return undefined;
+      return null;
     }
     return {
       provider: authToken,

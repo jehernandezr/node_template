@@ -118,14 +118,14 @@ export class TypeOrmOutboxStore implements OutboxStore, OutboxWriter {
   /**
    * Returns the current state of a record, if it exists. For diagnostics and tests.
    * @param id Record id.
-   * @returns The record, or `undefined`.
+   * @returns The record, or `null`.
    */
-  async get(id: string): Promise<OutboxRecord | undefined> {
+  async get(id: string): Promise<OutboxRecord | null> {
     const entity = await this.managers.run(
       ManagerIntent.ReadPrimary,
       (manager) => manager.findOneBy(OutboxEntity, { id }),
     );
-    return entity === null ? undefined : OutboxRecordMapper.toRecord(entity);
+    return entity === null ? null : OutboxRecordMapper.toRecord(entity);
   }
 
   /** Retention of published records (and of dead ones with `includeDead`); visits all shards if none is pinned. */

@@ -160,37 +160,37 @@ export class TenantWriteFence {
   }
 
   /**
-   * Returns the relocation that raised the tenant barrier on this shard, or `undefined` if there is no barrier.
+   * Returns the relocation that raised the tenant barrier on this shard, or `null` if there is no barrier.
    * @param dataSource Shard to read.
    * @param tenantId Tenant to check.
-   * @returns The move id, or `undefined`.
+   * @returns The move id, or `null`.
    */
   async raisedBy(
     dataSource: DataSource,
     tenantId: string,
-  ): Promise<string | undefined> {
+  ): Promise<string | null> {
     const rows: { move_id: string }[] = await dataSource.query(
       'SELECT move_id FROM tenant_write_fences WHERE tenant_id = $1',
       [TenantWriteFence.key(tenantId)],
     );
-    return rows[0]?.move_id;
+    return rows[0]?.move_id ?? null;
   }
 
   /**
-   * Returns the relocation that raised a barrier here and has not pivoted yet, or `undefined` if none is in flight.
+   * Returns the relocation that raised a barrier here and has not pivoted yet, or `null` if none is in flight.
    * @param dataSource Shard to read.
    * @param tenantId Tenant to check.
-   * @returns The move id, or `undefined`.
+   * @returns The move id, or `null`.
    */
   async unswitchedBy(
     dataSource: DataSource,
     tenantId: string,
-  ): Promise<string | undefined> {
+  ): Promise<string | null> {
     const rows: { move_id: string }[] = await dataSource.query(
       'SELECT move_id FROM tenant_write_fences WHERE tenant_id = $1 AND switched_at IS NULL',
       [TenantWriteFence.key(tenantId)],
     );
-    return rows[0]?.move_id;
+    return rows[0]?.move_id ?? null;
   }
 
   /**

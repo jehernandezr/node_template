@@ -91,7 +91,7 @@ runtime.describeIfAvailable('TypeOrmOutboxStore over PostgreSQL', () => {
         database.db.runAs(PlatformTestDatabase.TENANT_A, () =>
           store.get('rolled'),
         ),
-      ).resolves.toBeUndefined();
+      ).resolves.toBeNull();
     });
 
     it('commits the append in the shard of the tenant and not in the other one', async () => {
@@ -116,7 +116,7 @@ runtime.describeIfAvailable('TypeOrmOutboxStore over PostgreSQL', () => {
         database.db.runAs(PlatformTestDatabase.TENANT_B, () =>
           store.get('kept'),
         ),
-      ).resolves.toBeUndefined();
+      ).resolves.toBeNull();
     });
   });
 

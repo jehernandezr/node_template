@@ -42,12 +42,12 @@ export class PlatformEntityManagers {
     tenantId?: string,
   ): Promise<T> {
     const open = this.transactions.current();
-    const session = open?.session;
-    if (session !== undefined) {
+    const session = open?.session ?? null;
+    if (session !== null) {
       return fn(session.runner.manager);
     }
     const bound = this.binding.current();
-    if (open === null && bound !== undefined) {
+    if (open === null && bound !== null) {
       return this.runBound(bound.dataSource, intent, fn);
     }
     return this.provider.run({ target: this.targetOf(tenantId), intent }, fn);
@@ -63,7 +63,7 @@ export class PlatformEntityManagers {
   async sweep(
     fn: (manager: EntityManager) => Promise<number>,
   ): Promise<number> {
-    if (this.binding.current() !== undefined) {
+    if (this.binding.current() !== null) {
       return this.run(ManagerIntent.Write, fn);
     }
     const outcome = await this.acrossShards.run((connection) =>

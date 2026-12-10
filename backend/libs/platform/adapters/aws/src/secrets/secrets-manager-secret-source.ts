@@ -33,9 +33,9 @@ export class SecretsManagerSecretSource extends SecretSource {
     for (const reference of references) {
       const value = this.referencedValue(
         reference,
-        texts.get(reference.secretId),
+        texts.get(reference.secretId) ?? null,
       );
-      if (value === undefined) {
+      if (value === null) {
         missing.push(reference.variable);
       } else {
         values.set(reference.variable, value);
@@ -71,7 +71,7 @@ export class SecretsManagerSecretSource extends SecretSource {
       );
       for (const entry of output.SecretValues ?? []) {
         const secretId = this.requestedId(batch, entry);
-        if (secretId !== undefined && entry.SecretString !== undefined) {
+        if (secretId !== null && entry.SecretString !== undefined) {
           texts.set(secretId, entry.SecretString);
         }
       }
@@ -82,24 +82,22 @@ export class SecretsManagerSecretSource extends SecretSource {
   private requestedId(
     batch: readonly string[],
     entry: SecretValueEntry,
-  ): string | undefined {
-    return batch.find((id) => id === entry.ARN || id === entry.Name);
+  ): string | null {
+    return batch.find((id) => id === entry.ARN || id === entry.Name) ?? null;
   }
 
   private referencedValue(
     reference: SecretReference,
-    text: string | undefined,
-  ): string | undefined {
-    if (text === undefined || reference.jsonKey === undefined) {
+    text: string | null,
+  ): string | null {
+    if (text === null || reference.jsonKey === undefined) {
       return text;
     }
     const value = this.fieldsOf(text)[reference.jsonKey];
     if (typeof value === 'string') {
       return value;
     }
-    return value === undefined || value === null
-      ? undefined
-      : JSON.stringify(value);
+    return value === undefined || value === null ? null : JSON.stringify(value);
   }
 
   private fieldsOf(text: string): Readonly<Record<string, unknown>> {

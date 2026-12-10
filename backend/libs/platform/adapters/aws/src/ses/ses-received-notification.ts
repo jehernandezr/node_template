@@ -37,16 +37,16 @@ export class SesReceivedNotification {
   /**
    * Parses one SQS message body.
    * @param body The SQS message body.
-   * @returns The email, or `undefined` when the body is not an SES received notification with its content.
+   * @returns The email, or `null` when the body is not an SES received notification with its content.
    */
-  static parse(body: string): InboundEmail | undefined {
+  static parse(body: string): InboundEmail | null {
     const json = SesReceivedNotification.JSON_TEXT.safeParse(body);
-    if (!json.success) return undefined;
+    if (!json.success) return null;
     const envelope = SesReceivedNotification.SNS_ENVELOPE.safeParse(json.data);
     const notification = SesReceivedNotification.NOTIFICATION.safeParse(
       envelope.success ? envelope.data.Message : json.data,
     );
-    if (!notification.success) return undefined;
+    if (!notification.success) return null;
     const { mail, receipt, content } = notification.data;
     const raw =
       receipt.action.encoding === SesContentEncoding.Base64

@@ -132,7 +132,7 @@ describe('OutboxMessageBus', () => {
     ).rejects.toMatchObject({
       code: MessagingErrorCode.TransactionRequired,
     });
-    expect(store.get('00000000-0000-7000-8000-000000000001')).toBeUndefined();
+    expect(store.get('00000000-0000-7000-8000-000000000001')).toBeNull();
   });
 
   it('writes the envelope with the transaction and publishes it after the commit', async () => {
@@ -202,7 +202,7 @@ describe('OutboxMessageBus', () => {
       }),
     ).rejects.toThrow('business rule failed');
 
-    expect(store.get(id)).toBeUndefined();
+    expect(store.get(id)).toBeNull();
     expect(commits.count).toBe(0);
   });
 

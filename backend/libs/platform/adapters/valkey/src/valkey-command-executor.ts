@@ -92,11 +92,11 @@ export class ValkeyCommandExecutor {
    * Reads a text reply that may be null.
    * @param command Command that replied.
    * @param reply Raw reply.
-   * @returns The text, or `undefined`.
+   * @returns The text, or `null`.
    */
-  optionalString(command: ValkeyCommand, reply: unknown): string | undefined {
+  optionalString(command: ValkeyCommand, reply: unknown): string | null {
     if (reply === null) {
-      return undefined;
+      return null;
     }
     if (typeof reply !== 'string') {
       throw new ValkeyUnexpectedReplyError(command, 'a string or nil');

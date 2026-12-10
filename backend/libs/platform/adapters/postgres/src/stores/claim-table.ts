@@ -199,7 +199,7 @@ export class ClaimTable<R> {
     const now = this.clock.now();
     if (request.deadline.atMs <= now.getTime()) {
       const live = await this.readLive(manager, key, now.getTime());
-      if (live !== undefined) {
+      if (live !== null) {
         return live;
       }
       throw new DeadlineExceededError(request.deadline.atMs);
@@ -238,7 +238,7 @@ export class ClaimTable<R> {
       };
     }
     const live = await this.readLive(manager, key, now.getTime());
-    if (live !== undefined) {
+    if (live !== null) {
       return live;
     }
     throw new PersistenceError(
@@ -247,15 +247,15 @@ export class ClaimTable<R> {
     );
   }
 
-  /** Returns the completed state, or the in-progress state with a valid lease; undefined if the key is free or expired. */
+  /** Returns the completed state, or the in-progress state with a valid lease; `null` if the key is free or expired. */
   private async readLive(
     manager: EntityManager,
     key: string,
     nowMs: number,
-  ): Promise<ClaimResult<R> | undefined> {
+  ): Promise<ClaimResult<R> | null> {
     const row = await manager.findOneBy(this.entity, { key });
     if (row === null) {
-      return undefined;
+      return null;
     }
     if (row.state === ClaimState.Completed) {
       return {
@@ -283,7 +283,7 @@ export class ClaimTable<R> {
           leaseUntil,
           fingerprint: row.fingerprint,
         }
-      : undefined;
+      : null;
   }
 
   /** Returns the quoted table name, to interpolate it into the raw SQL of `claim`. */
