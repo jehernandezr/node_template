@@ -8,7 +8,7 @@ export class SigningKeyJwksSource extends JwksKeySource {
     super();
   }
 
-  override async keyFor(kid: string): Promise<KeyObject | undefined> {
-    return this.keys.ring().find(kid)?.publicKey;
+  override async keyFor(kid: string): Promise<KeyObject | null> {
+    return this.keys.ring().find(kid)?.publicKey ?? null;
   }
 }

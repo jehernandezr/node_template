@@ -24,7 +24,7 @@ const UNAUTHENTICATED = PlatformErrorCode.AuthUnauthenticated;
 
 /** Key source that simulates a down JWKS. */
 class FailingKeySource extends JwksKeySource {
-  override async keyFor(): Promise<KeyObject | undefined> {
+  override async keyFor(): Promise<KeyObject | null> {
     throw new Error('jwks down');
   }
 }

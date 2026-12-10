@@ -29,7 +29,7 @@ export class RequestAuthenticator {
     methods: readonly AuthMethod[],
   ): Promise<Actor> {
     const token = BearerTokenReader.read(authorization);
-    if (token === undefined) {
+    if (token === null) {
       throw AuthenticationError.unauthenticated('missing credentials');
     }
     if (BearerTokenReader.isSessionToken(token)) {

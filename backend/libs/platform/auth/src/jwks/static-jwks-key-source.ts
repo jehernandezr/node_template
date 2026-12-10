@@ -7,7 +7,7 @@ export class StaticJwksKeySource extends JwksKeySource {
     super();
   }
 
-  override async keyFor(kid: string): Promise<KeyObject | undefined> {
-    return this.keys.get(kid);
+  override async keyFor(kid: string): Promise<KeyObject | null> {
+    return this.keys.get(kid) ?? null;
   }
 }

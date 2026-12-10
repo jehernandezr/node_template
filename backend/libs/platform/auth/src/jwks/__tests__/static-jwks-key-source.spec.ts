@@ -13,6 +13,6 @@ describe('StaticJwksKeySource', () => {
   it('returns undefined for an unknown kid', async () => {
     const source = new StaticJwksKeySource(new Map([['k1', pair.publicKey]]));
 
-    await expect(source.keyFor('unknown')).resolves.toBeUndefined();
+    await expect(source.keyFor('unknown')).resolves.toBeNull();
   });
 });

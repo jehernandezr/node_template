@@ -4,13 +4,15 @@ import { CookieParser } from './cookie-parser.ts';
 /** Web channel session cookie: `__Host-session`, no `Domain`, with `Secure` and `SameSite=Strict`. */
 export class SessionCookie {
   /**
-   * Returns the session cookie value, or `undefined` if absent. With several headers the first one wins.
+   * Returns the session cookie value, or `null` if absent. With several headers the first one wins.
    * @param cookieHeader `Cookie` header.
-   * @returns The value, or `undefined`.
+   * @returns The value, or `null`.
    */
-  read(cookieHeader: string | string[] | undefined): string | undefined {
+  read(cookieHeader: string | string[] | undefined): string | null {
     const header = Array.isArray(cookieHeader) ? cookieHeader[0] : cookieHeader;
-    return CookieParser.parse(header).get(HttpLimits.SESSION_COOKIE_NAME);
+    return (
+      CookieParser.parse(header).get(HttpLimits.SESSION_COOKIE_NAME) ?? null
+    );
   }
 
   /**

@@ -5,7 +5,7 @@ export class OriginPolicy {
   constructor(allowed: readonly string[]) {
     const normalized = allowed
       .map((origin) => OriginPolicy.normalize(origin))
-      .filter((origin): origin is string => origin !== undefined);
+      .filter((origin): origin is string => origin !== null);
     this.allowed = new Set(normalized);
   }
 
@@ -20,17 +20,17 @@ export class OriginPolicy {
       return true;
     }
     const normalized = OriginPolicy.normalize(origin);
-    return normalized !== undefined && this.allowed.has(normalized);
+    return normalized !== null && this.allowed.has(normalized);
   }
 
-  /** `scheme://host` in lowercase, without a trailing slash. `undefined` if it does not parse. */
-  private static normalize(origin: string): string | undefined {
+  /** `scheme://host` in lowercase, without a trailing slash. `null` if it does not parse. */
+  private static normalize(origin: string): string | null {
     const trimmed = origin.endsWith('/') ? origin.slice(0, -1) : origin;
     try {
       const url = new URL(trimmed);
       return `${url.protocol.toLowerCase()}//${url.host.toLowerCase()}`;
     } catch {
-      return undefined;
+      return null;
     }
   }
 }

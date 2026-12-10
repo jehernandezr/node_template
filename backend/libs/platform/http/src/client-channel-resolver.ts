@@ -17,7 +17,7 @@ export class ClientChannelResolver {
   static resolve(headers: HttpRequestView['headers']): ClientChannel {
     const token = BearerTokenReader.read(headers[HttpHeader.Authorization]);
     const bearerSession =
-      token !== undefined && BearerTokenReader.isSessionToken(token);
+      token !== null && BearerTokenReader.isSessionToken(token);
     const transport = headers[HttpHeader.SessionTransport];
     const declared =
       typeof transport === 'string' &&

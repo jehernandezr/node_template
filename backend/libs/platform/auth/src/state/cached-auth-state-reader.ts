@@ -20,9 +20,9 @@ import { TtlLruCache } from './ttl-lru-cache.ts';
  * have their own cache and the Bloom rebuild is not cached.
  */
 export class CachedAuthStateReader extends AuthStateReader {
-  private readonly userEpochs: TtlLruCache<Epoch | undefined>;
-  private readonly tenantEpochs: TtlLruCache<Epoch | undefined>;
-  private readonly versions: TtlLruCache<PermissionVersion | undefined>;
+  private readonly userEpochs: TtlLruCache<Epoch | null>;
+  private readonly tenantEpochs: TtlLruCache<Epoch | null>;
+  private readonly versions: TtlLruCache<PermissionVersion | null>;
 
   constructor(
     private readonly source: AuthStateReader,
@@ -56,13 +56,13 @@ export class CachedAuthStateReader extends AuthStateReader {
     return this.source.revokedSessionIds(signal);
   }
 
-  override userEpoch(userId: string): Promise<Epoch | undefined> {
+  override userEpoch(userId: string): Promise<Epoch | null> {
     return this.cached(this.userEpochs, userId, () =>
       this.source.userEpoch(userId),
     );
   }
 
-  override tenantEpoch(tenantId: string): Promise<Epoch | undefined> {
+  override tenantEpoch(tenantId: string): Promise<Epoch | null> {
     return this.cached(this.tenantEpochs, tenantId, () =>
       this.source.tenantEpoch(tenantId),
     );
@@ -71,7 +71,7 @@ export class CachedAuthStateReader extends AuthStateReader {
   override permissionVersion(
     tenantId: string,
     userId: string,
-  ): Promise<PermissionVersion | undefined> {
+  ): Promise<PermissionVersion | null> {
     return this.cached(this.versions, `${tenantId}:${userId}`, () =>
       this.source.permissionVersion(tenantId, userId),
     );
@@ -80,14 +80,14 @@ export class CachedAuthStateReader extends AuthStateReader {
   override accessGrant(
     tenantId: string,
     userId: string,
-  ): Promise<AccessGrant | undefined> {
+  ): Promise<AccessGrant | null> {
     return this.source.accessGrant(tenantId, userId);
   }
 
   override apiKey(
     prefix: string,
     secretHash: string,
-  ): Promise<ApiKeyPrincipal | undefined> {
+  ): Promise<ApiKeyPrincipal | null> {
     return this.source.apiKey(prefix, secretHash);
   }
 
@@ -102,10 +102,7 @@ export class CachedAuthStateReader extends AuthStateReader {
   ): Promise<V> {
     const nowMs = this.clock.now().getTime();
     const entry = cache.get(key);
-    if (
-      entry !== undefined &&
-      cache.isFresh(entry, nowMs, this.options.ttlMs)
-    ) {
+    if (entry !== null && cache.isFresh(entry, nowMs, this.options.ttlMs)) {
       return entry.value;
     }
     try {

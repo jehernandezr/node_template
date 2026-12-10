@@ -9,10 +9,10 @@ export abstract class ApiKeyResolver {
    * Returns the principal if the secret hash matches a valid key of that prefix; `undefined` otherwise.
    * @param prefix Public prefix.
    * @param secretHash SHA-256 of the secret.
-   * @returns The principal, or `undefined`.
+   * @returns The principal, or `null`.
    */
   abstract resolve(
     prefix: string,
     secretHash: string,
-  ): Promise<ApiKeyPrincipal | undefined>;
+  ): Promise<ApiKeyPrincipal | null>;
 }

@@ -108,7 +108,7 @@ describe('ValkeyAuthStateReader', () => {
     ])('reads no permission version when %s', async (_name, answers) => {
       const { reader } = readerOver(...answers);
 
-      expect(await reader.permissionVersion('t1', 'u1')).toBeUndefined();
+      expect(await reader.permissionVersion('t1', 'u1')).toBeNull();
     });
   });
 

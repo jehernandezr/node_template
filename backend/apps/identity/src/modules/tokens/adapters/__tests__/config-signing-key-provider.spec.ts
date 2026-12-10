@@ -53,7 +53,7 @@ describe('ConfigSigningKeyProvider', () => {
       new ConfigSigningKeyProvider(JSON.stringify([privateJwk('k-1')])),
     );
 
-    await expect(source.keyFor('k-1')).resolves.toBeDefined();
-    await expect(source.keyFor('other')).resolves.toBeUndefined();
+    await expect(source.keyFor('k-1')).resolves.not.toBeNull();
+    await expect(source.keyFor('other')).resolves.toBeNull();
   });
 });

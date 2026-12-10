@@ -17,12 +17,12 @@ export class TtlLruCache<V> {
   /**
    * Returns the entry, expired or not, and marks it as the most recent.
    * @param key Key to read.
-   * @returns The entry, or `undefined`.
+   * @returns The entry, or `null`.
    */
-  get(key: string): TtlEntry<V> | undefined {
+  get(key: string): TtlEntry<V> | null {
     const entry = this.entries.get(key);
     if (entry === undefined) {
-      return undefined;
+      return null;
     }
     this.entries.delete(key);
     this.entries.set(key, entry);

@@ -16,7 +16,7 @@ describe('PermissionVersionCodec', () => {
   it.each(['3', '3.', '.7', '3.7.1', '-1.2', 'a.b', ''])(
     'rejects %p',
     (text) => {
-      expect(PermissionVersionCodec.parse(text)).toBeUndefined();
+      expect(PermissionVersionCodec.parse(text)).toBeNull();
     },
   );
 });

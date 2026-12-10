@@ -5,6 +5,6 @@ describe('RejectingApiKeyResolver', () => {
   it('resolves every key to undefined', async () => {
     const resolver: ApiKeyResolver = new RejectingApiKeyResolver();
 
-    await expect(resolver.resolve('abcdefgh', 'hash')).resolves.toBeUndefined();
+    await expect(resolver.resolve('abcdefgh', 'hash')).resolves.toBeNull();
   });
 });

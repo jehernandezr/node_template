@@ -20,9 +20,9 @@ export class RemoteJwksKeySource extends JwksKeySource {
   private keys = new Map<string, KeyObject>();
   private loaded = false;
   private loadedAtMs = 0;
-  private lastAttemptAtMs: number | undefined;
-  private lastFailure: Error | undefined;
-  private inFlight: Promise<void> | undefined;
+  private lastAttemptAtMs: number | null = null;
+  private lastFailure: Error | null = null;
+  private inFlight: Promise<void> | null = null;
 
   constructor(
     private readonly fetcher: JwksFetcher,
@@ -34,39 +34,39 @@ export class RemoteJwksKeySource extends JwksKeySource {
   /**
    * If identity does not respond, the last download keeps being served: the cache covers the outage.
    */
-  override async keyFor(kid: string): Promise<KeyObject | undefined> {
+  override async keyFor(kid: string): Promise<KeyObject | null> {
     const nowMs = this.clock.now().getTime();
     if (!this.loaded) {
       if (
-        this.lastFailure !== undefined &&
-        this.lastAttemptAtMs !== undefined &&
+        this.lastFailure !== null &&
+        this.lastAttemptAtMs !== null &&
         nowMs - this.lastAttemptAtMs < RemoteJwksKeySource.MIN_RELOAD_MS
       ) {
         throw this.lastFailure;
       }
       await this.reload(nowMs);
-      return this.keys.get(kid);
+      return this.keys.get(kid) ?? null;
     }
     const stale = nowMs - this.loadedAtMs >= RemoteJwksKeySource.TTL_MS;
     const unknownKid = !this.keys.has(kid);
     const cooledDown =
-      this.lastAttemptAtMs === undefined ||
+      this.lastAttemptAtMs === null ||
       nowMs - this.lastAttemptAtMs >= RemoteJwksKeySource.MIN_RELOAD_MS;
     if ((stale || unknownKid) && cooledDown) {
       try {
         await this.reload(nowMs);
       } catch {}
     }
-    return this.keys.get(kid);
+    return this.keys.get(kid) ?? null;
   }
 
   /** Shares an in-flight download among concurrent calls. */
   private reload(nowMs: number): Promise<void> {
-    if (this.inFlight !== undefined) {
+    if (this.inFlight !== null) {
       return this.inFlight;
     }
     this.inFlight = this.download(nowMs).finally(() => {
-      this.inFlight = undefined;
+      this.inFlight = null;
     });
     return this.inFlight;
   }
@@ -97,7 +97,7 @@ export class RemoteJwksKeySource extends JwksKeySource {
       this.keys = next;
       this.loaded = true;
       this.loadedAtMs = nowMs;
-      this.lastFailure = undefined;
+      this.lastFailure = null;
     } catch (error) {
       this.lastFailure =
         error instanceof Error

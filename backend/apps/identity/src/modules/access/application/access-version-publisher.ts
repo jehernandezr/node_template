@@ -75,7 +75,7 @@ export class AccessVersionPublisher {
    */
   async replay(event: PermissionsChangedPayload): Promise<void> {
     const version = PermissionVersionCodec.parse(event.permissionVersion);
-    if (version === undefined) {
+    if (version === null) {
       return;
     }
     await (event.userId === undefined

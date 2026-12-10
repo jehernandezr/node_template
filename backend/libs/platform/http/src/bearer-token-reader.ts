@@ -5,15 +5,15 @@ export class BearerTokenReader {
   private static readonly PATTERN = /^Bearer ([^\s]+)$/i;
 
   /**
-   * Returns the header token, or `undefined` if there is no well-formed `Bearer`. A repeated header does not count.
+   * Returns the header token, or `null` if there is no well-formed `Bearer`. A repeated header does not count.
    * @param header `Authorization` header.
-   * @returns The token, or `undefined`.
+   * @returns The token, or `null`.
    */
-  static read(header: string | string[] | undefined): string | undefined {
+  static read(header: string | string[] | undefined): string | null {
     if (typeof header !== 'string') {
-      return undefined;
+      return null;
     }
-    return BearerTokenReader.PATTERN.exec(header)?.[1];
+    return BearerTokenReader.PATTERN.exec(header)?.[1] ?? null;
   }
 
   /**

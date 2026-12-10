@@ -54,7 +54,7 @@ describe('HttpRouteRegistry', () => {
       handler: 'list',
     });
     expect(registry.pathOfRoute('demo.items.list')).toBe('/v1/items');
-    expect(registry.pathOfRoute('demo.none.get')).toBeUndefined();
+    expect(registry.pathOfRoute('demo.none.get')).toBeNull();
   });
 
   it('rejects two handlers for the same method and path', () => {

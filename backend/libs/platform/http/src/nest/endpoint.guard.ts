@@ -39,7 +39,7 @@ export class EndpointGuard implements CanActivate {
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const found = this.endpoints.read(context);
-    if (found === undefined) {
+    if (found === null) {
       return true;
     }
     const request = context.switchToHttp().getRequest<PipelineRequest>();

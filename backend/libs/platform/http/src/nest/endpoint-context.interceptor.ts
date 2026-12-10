@@ -94,7 +94,7 @@ export class EndpointContextInterceptor implements NestInterceptor {
       const replacement = call.route.deprecated.replacement;
       const replacementPath =
         replacement === undefined
-          ? undefined
+          ? null
           : this.registry.pathOfRoute(replacement);
       for (const [name, headerValue] of Object.entries(
         DeprecationHeaders.forRoute(call.route, replacementPath),
@@ -123,7 +123,7 @@ export class EndpointContextInterceptor implements NestInterceptor {
       return value;
     }
     const token = EndpointContextInterceptor.sessionTokenOf(value);
-    if (token === undefined) {
+    if (token === null) {
       return value;
     }
     exchange.setSessionCookie(token, settings.SESSION_IDLE_TTL);
@@ -132,17 +132,15 @@ export class EndpointContextInterceptor implements NestInterceptor {
     );
   }
 
-  private static sessionTokenOf(value: unknown): string | undefined {
+  private static sessionTokenOf(value: unknown): string | null {
     if (
       typeof value !== 'object' ||
       value === null ||
       !('sessionToken' in value)
     ) {
-      return undefined;
+      return null;
     }
-    return typeof value.sessionToken === 'string'
-      ? value.sessionToken
-      : undefined;
+    return typeof value.sessionToken === 'string' ? value.sessionToken : null;
   }
 
   private static actorFields(

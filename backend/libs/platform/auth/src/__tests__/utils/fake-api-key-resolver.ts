@@ -9,9 +9,9 @@ export class FakeApiKeyResolver extends ApiKeyResolver {
   override async resolve(
     prefix: string,
     secretHash: string,
-  ): Promise<ApiKeyPrincipal | undefined> {
+  ): Promise<ApiKeyPrincipal | null> {
     this.resolved += 1;
-    return this.principals.get(`${prefix}:${secretHash}`);
+    return this.principals.get(`${prefix}:${secretHash}`) ?? null;
   }
 
   /** Sets the principal returned by `resolve(prefix, secretHash)`. */

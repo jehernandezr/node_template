@@ -12,17 +12,17 @@ export class HttpEndpointReader {
   /**
    * Reads the endpoint and resource metadata of the handler in course.
    * @param context Execution context.
-   * @returns The metadata, or `undefined` outside a contract route.
+   * @returns The metadata, or `null` outside a contract route.
    */
   read(
     context: ExecutionContext,
-  ): { endpoint: EndpointMetadata; resource: ResourceMetadata } | undefined {
+  ): { endpoint: EndpointMetadata; resource: ResourceMetadata } | null {
     const endpoint = this.reflector.get<EndpointMetadata | undefined>(
       HttpMetadataKey.Endpoint,
       context.getHandler(),
     );
     if (endpoint === undefined) {
-      return undefined;
+      return null;
     }
     const controller = context.getClass();
     const resource = this.reflector.get<ResourceMetadata | undefined>(

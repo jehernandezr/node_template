@@ -26,18 +26,18 @@ export class CachedApiKeyAuthenticator extends ApiKeyAuthenticator {
    */
   override async authenticate(rawKey: string): Promise<ServiceAccountActor> {
     const parsed = ApiKeyFormat.parse(rawKey);
-    if (parsed === undefined) {
+    if (parsed === null) {
       throw AuthenticationError.unauthenticated('malformed api key');
     }
     const hash = ApiKeyFormat.hashSecret(parsed.secret);
 
-    let principal: ApiKeyPrincipal | undefined;
+    let principal: ApiKeyPrincipal | null;
     try {
       principal = await this.state.apiKey(parsed.prefix, hash);
     } catch {
-      principal = undefined;
+      principal = null;
     }
-    if (principal === undefined) {
+    if (principal === null) {
       try {
         principal = await this.resolver.resolve(parsed.prefix, hash);
       } catch (error) {
@@ -47,7 +47,7 @@ export class CachedApiKeyAuthenticator extends ApiKeyAuthenticator {
         throw AuthenticationError.stateUnavailable(error);
       }
     }
-    if (principal === undefined) {
+    if (principal === null) {
       throw AuthenticationError.unauthenticated('unknown api key');
     }
     if (principal.environment !== parsed.environment) {

@@ -18,7 +18,7 @@ export class AuthStateStreamRevocations extends StreamRevocations {
     openedAt: Date,
   ): Promise<boolean> {
     const epoch = await this.state.tenantEpoch(principal.tenantId);
-    if (epoch === undefined) {
+    if (epoch === null) {
       return false;
     }
     return (

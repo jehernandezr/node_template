@@ -3,7 +3,7 @@ import { HttpHeader } from './http-header.enum.ts';
 
 /** What `ClientAddress` reads of a request: its headers and the address of its socket. */
 export interface ClientAddressSource {
-  readonly headers: Readonly<Record<string, string | string[] | undefined>>;
+  readonly headers: Readonly<NodeJS.Dict<string | string[]>>;
   readonly socket?: { readonly remoteAddress?: string };
 }
 
@@ -30,12 +30,12 @@ export class ClientAddress {
 
   private static viewerAddress(
     header: string | string[] | undefined,
-  ): string | undefined {
+  ): string | null {
     if (typeof header !== 'string') {
-      return undefined;
+      return null;
     }
     const separator = header.lastIndexOf(':');
     const ip = separator < 0 ? '' : header.slice(0, separator).toLowerCase();
-    return isIP(ip) === 0 ? undefined : ip;
+    return isIP(ip) === 0 ? null : ip;
   }
 }

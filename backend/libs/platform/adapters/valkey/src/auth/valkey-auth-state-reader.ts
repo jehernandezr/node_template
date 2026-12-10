@@ -45,7 +45,7 @@ export class ValkeyAuthStateReader extends AuthStateReader {
   }
 
   override async isSessionRevoked(sessionId: string): Promise<boolean> {
-    return (await this.text(AuthStateKey.revoked(sessionId))) !== undefined;
+    return (await this.text(AuthStateKey.revoked(sessionId))) !== null;
   }
 
   /**
@@ -80,24 +80,24 @@ export class ValkeyAuthStateReader extends AuthStateReader {
     } while (cursor !== '0');
   }
 
-  override async userEpoch(userId: string): Promise<Epoch | undefined> {
+  override async userEpoch(userId: string): Promise<Epoch | null> {
     return this.epoch(AuthStateKey.userEpoch(userId));
   }
 
-  override async tenantEpoch(tenantId: string): Promise<Epoch | undefined> {
+  override async tenantEpoch(tenantId: string): Promise<Epoch | null> {
     return this.epoch(AuthStateKey.tenantEpoch(tenantId));
   }
 
   override async permissionVersion(
     tenantId: string,
     userId: string,
-  ): Promise<PermissionVersion | undefined> {
+  ): Promise<PermissionVersion | null> {
     const [tenant, user] = await Promise.all([
       this.text(AuthStateKey.tenantPermissionVersion(tenantId)),
       this.text(AuthStateKey.userPermissionVersion(tenantId, userId)),
     ]);
-    if (tenant === undefined || user === undefined) {
-      return undefined;
+    if (tenant === null || user === null) {
+      return null;
     }
     return { tenant: this.counter(tenant), user: this.counter(user) };
   }
@@ -105,10 +105,10 @@ export class ValkeyAuthStateReader extends AuthStateReader {
   override async accessGrant(
     tenantId: string,
     userId: string,
-  ): Promise<AccessGrant | undefined> {
+  ): Promise<AccessGrant | null> {
     const text = await this.text(AuthStateKey.access(tenantId, userId));
-    return text === undefined
-      ? undefined
+    return text === null
+      ? null
       : ValkeyAuthJson.parse(
           ValkeyCommand.Get,
           text,
@@ -119,14 +119,15 @@ export class ValkeyAuthStateReader extends AuthStateReader {
   override async apiKey(
     prefix: string,
     secretHash: string,
-  ): Promise<ApiKeyPrincipal | undefined> {
+  ): Promise<ApiKeyPrincipal | null> {
     const reply = await this.executor.run(ValkeyCommand.Hget, [
       AuthStateKey.apiKey(prefix),
       secretHash,
     ]);
-    const text = this.executor.optionalString(ValkeyCommand.Hget, reply);
-    return text === undefined
-      ? undefined
+    const text =
+      this.executor.optionalString(ValkeyCommand.Hget, reply) ?? null;
+    return text === null
+      ? null
       : ValkeyAuthJson.parse(
           ValkeyCommand.Hget,
           text,
@@ -134,17 +135,19 @@ export class ValkeyAuthStateReader extends AuthStateReader {
         );
   }
 
-  private async epoch(key: string): Promise<Epoch | undefined> {
+  private async epoch(key: string): Promise<Epoch | null> {
     const text = await this.text(key);
-    return text === undefined
-      ? undefined
+    return text === null
+      ? null
       : ValkeyAuthJson.parse(ValkeyCommand.Get, text, AuthStateSchemas.EPOCH);
   }
 
-  private async text(key: string): Promise<string | undefined> {
-    return this.executor.optionalString(
-      ValkeyCommand.Get,
-      await this.executor.run(ValkeyCommand.Get, [key]),
+  private async text(key: string): Promise<string | null> {
+    return (
+      this.executor.optionalString(
+        ValkeyCommand.Get,
+        await this.executor.run(ValkeyCommand.Get, [key]),
+      ) ?? null
     );
   }
 

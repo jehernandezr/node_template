@@ -36,7 +36,7 @@ describe('ApiKeyFormat', () => {
       ['an empty string', ''],
       ['a key longer than the limit', `sk_live_${PREFIX}_${'a'.repeat(120)}`],
     ])('returns undefined for %s', (_name, raw) => {
-      expect(ApiKeyFormat.parse(raw)).toBeUndefined();
+      expect(ApiKeyFormat.parse(raw)).toBeNull();
     });
   });
 

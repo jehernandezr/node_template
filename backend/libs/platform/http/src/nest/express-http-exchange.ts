@@ -26,7 +26,7 @@ export class ExpressHttpExchange extends HttpExchange {
     return client;
   }
 
-  override sessionCookie(): string | undefined {
+  override sessionCookie(): string | null {
     return new SessionCookie().read(this.request.headers[HttpHeader.Cookie]);
   }
 

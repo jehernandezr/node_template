@@ -15,8 +15,8 @@ export class RevokedSessionRegistry {
    * filters discards what was added to the old one and the index may have been read before
    * they arrived, so they are remembered separately until reapplied to the new filter.
    */
-  private pending: Set<string> | undefined;
-  private rebuilding: Promise<void> | undefined;
+  private pending: Set<string> | null = null;
+  private rebuilding: Promise<void> | null = null;
 
   constructor(private readonly filter: RebuildableBloomFilter) {}
 
@@ -56,9 +56,9 @@ export class RevokedSessionRegistry {
    * @throws the error from `source`; the previous filter is kept.
    */
   rebuild(source: BloomRebuildSource): Promise<void> {
-    if (this.rebuilding === undefined) {
+    if (this.rebuilding === null) {
       this.rebuilding = this.replace(source).finally(() => {
-        this.rebuilding = undefined;
+        this.rebuilding = null;
       });
     }
     return this.rebuilding;
@@ -72,7 +72,7 @@ export class RevokedSessionRegistry {
       await this.filter.addMany([...pending]);
       this.warm = true;
     } finally {
-      this.pending = undefined;
+      this.pending = null;
     }
   }
 }

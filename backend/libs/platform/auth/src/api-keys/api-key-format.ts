@@ -17,15 +17,15 @@ export class ApiKeyFormat {
   /**
    * `undefined` if `raw` does not match the format. Never throws.
    * @param raw Text to parse.
-   * @returns The prefix and secret, or `undefined`.
+   * @returns The prefix and secret, or `null`.
    */
-  static parse(raw: string): ParsedApiKey | undefined {
+  static parse(raw: string): ParsedApiKey | null {
     if (raw.length > ApiKeyFormat.MAX_LENGTH) {
-      return undefined;
+      return null;
     }
     const match = ApiKeyFormat.PATTERN.exec(raw);
     if (match === null) {
-      return undefined;
+      return null;
     }
     return {
       environment:

@@ -24,12 +24,12 @@ export class FailingAuthStateReader extends AuthStateReader {
     return this.inner.revokedSessionIds();
   }
 
-  override async userEpoch(userId: string): Promise<Epoch | undefined> {
+  override async userEpoch(userId: string): Promise<Epoch | null> {
     this.check('userEpoch');
     return this.inner.userEpoch(userId);
   }
 
-  override async tenantEpoch(tenantId: string): Promise<Epoch | undefined> {
+  override async tenantEpoch(tenantId: string): Promise<Epoch | null> {
     this.check('tenantEpoch');
     return this.inner.tenantEpoch(tenantId);
   }
@@ -37,7 +37,7 @@ export class FailingAuthStateReader extends AuthStateReader {
   override async permissionVersion(
     tenantId: string,
     userId: string,
-  ): Promise<PermissionVersion | undefined> {
+  ): Promise<PermissionVersion | null> {
     this.check('permissionVersion');
     return this.inner.permissionVersion(tenantId, userId);
   }
@@ -45,7 +45,7 @@ export class FailingAuthStateReader extends AuthStateReader {
   override async accessGrant(
     tenantId: string,
     userId: string,
-  ): Promise<AccessGrant | undefined> {
+  ): Promise<AccessGrant | null> {
     this.check('accessGrant');
     return this.inner.accessGrant(tenantId, userId);
   }
@@ -53,7 +53,7 @@ export class FailingAuthStateReader extends AuthStateReader {
   override async apiKey(
     prefix: string,
     secretHash: string,
-  ): Promise<ApiKeyPrincipal | undefined> {
+  ): Promise<ApiKeyPrincipal | null> {
     this.check('apiKey');
     return this.inner.apiKey(prefix, secretHash);
   }
