@@ -1,6 +1,6 @@
 /**
  * Tests for check-structure.mjs: each rule has a passing case and a failing case.
- * Run with `node --test .claude/skills/backend-structure/scripts/*.test.mjs`.
+ * Run with `node --test .claude/skills/backend-structure/scripts/*.spec.mjs`.
  */
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -118,34 +118,46 @@ describe('check-structure.mjs', () => {
       const { status, output } = repo.check();
 
       assert.equal(status, 1);
-      assert.match(output, /store\.integration\.spec\.ts: .*\*\.int-spec\.ts/);
+      assert.match(output, /store\.integration\.spec\.ts: .*\*\.int\.spec\.ts/);
     });
 
-    it('accepts *.int-spec.ts and *.spec.ts in __tests__', () => {
+    it('accepts *.int.spec.ts and *.spec.ts in __tests__', () => {
       repo
-        .write('backend/libs/platform/cache/src/__tests__/store.int-spec.ts')
+        .write('backend/libs/platform/cache/src/__tests__/store.int.spec.ts')
         .write('backend/libs/platform/cache/src/__tests__/store.spec.ts');
 
       assert.equal(repo.check().status, 0);
+    });
+
+    it('rejects the old -spec.ts and .test.ts suffixes', () => {
+      repo
+        .write('backend/libs/platform/cache/src/__tests__/store.int-spec.ts')
+        .write('backend/infra/scripts/__tests__/plan.test.ts');
+
+      const { status, output } = repo.check();
+
+      assert.equal(status, 1);
+      assert.match(output, /store\.int-spec\.ts: tests end in \.spec\.ts/);
+      assert.match(output, /plan\.test\.ts: tests end in \.spec\.ts/);
     });
   });
 
   describe('end-to-end tests', () => {
     it('rejects an e2e suite inside an app', () => {
-      repo.write('backend/apps/tasks/e2e/tasks-routes.e2e-spec.ts');
+      repo.write('backend/apps/tasks/e2e/tasks-routes.e2e.spec.ts');
 
       const { status, output } = repo.check();
 
       assert.equal(status, 1);
       assert.match(
         output,
-        /tasks-routes\.e2e-spec\.ts: end-to-end suites live only in backend\/e2e\//,
+        /tasks-routes\.e2e\.spec\.ts: end-to-end suites live only in backend\/e2e\//,
       );
     });
 
     it('accepts an e2e suite in backend/e2e', () => {
       repo.write(
-        'backend/e2e/platform-flow/src/__tests__/platform-flow.e2e-spec.ts',
+        'backend/e2e/platform-flow/src/__tests__/platform-flow.e2e.spec.ts',
       );
 
       assert.equal(repo.check().status, 0);
@@ -153,7 +165,7 @@ describe('check-structure.mjs', () => {
 
     it('rejects an integration suite in backend/e2e', () => {
       repo.write(
-        'backend/e2e/platform-flow/src/__tests__/onboarding.int-spec.ts',
+        'backend/e2e/platform-flow/src/__tests__/onboarding.int.spec.ts',
       );
 
       const { status, output } = repo.check();
@@ -161,7 +173,7 @@ describe('check-structure.mjs', () => {
       assert.equal(status, 1);
       assert.match(
         output,
-        /onboarding\.int-spec\.ts: backend\/e2e\/ holds complete flows only/,
+        /onboarding\.int\.spec\.ts: backend\/e2e\/ holds complete flows only/,
       );
     });
   });

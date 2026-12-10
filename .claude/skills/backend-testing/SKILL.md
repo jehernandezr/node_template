@@ -12,10 +12,10 @@ Test by layer, at the lowest cost that gives confidence. The pattern is a honeyc
 
 ## Location
 
-- `src/<folder>/__tests__/<file>.spec.ts` for unit tests and `<file>.int-spec.ts` for integration. See `backend-structure`. <!-- id: backend-testing.1 -->
-- Contract of a port: the shared test `run<Port>Contract(factory)` lives in `src/__tests__/utils/`, is exposed through `@platform/<lib>/test-utils` and is called, from their own `.spec.ts` or `.int-spec.ts`, by the in-memory double and the real adapter. zod schema tests are plain `.spec.ts` files. <!-- id: backend-testing.2 -->
-- Integration tests end in `.int-spec.ts`. A `*.integration.spec.ts` file would run as a unit test, and `check-structure.mjs` and the lint reject it. <!-- id: backend-testing.3 -->
-- A suite is named by how much of a flow it covers. End to end walks one complete business flow of many steps, start to finish, across every service it touches: `backend/e2e/platform-flow` (the services in one process) and `backend/e2e/deploy-smoke` (the deployed stack through its public API). Integration covers a part of a flow: one app over HTTP with real PostgreSQL and Valkey and the other services as stubs, in `backend/apps/<app>/src/__tests__/<flow>.int-spec.ts`, or a sub-process across two services. <!-- id: backend-testing.4 -->
+- `src/<folder>/__tests__/<file>.spec.ts` for unit tests and `<file>.int.spec.ts` for integration. See `backend-structure`. <!-- id: backend-testing.1 -->
+- Contract of a port: the shared test `run<Port>Contract(factory)` lives in `src/__tests__/utils/`, is exposed through `@platform/<lib>/test-utils` and is called, from their own `.spec.ts` or `.int.spec.ts`, by the in-memory double and the real adapter. zod schema tests are plain `.spec.ts` files. <!-- id: backend-testing.2 -->
+- Integration tests end in `.int.spec.ts`. A `*.integration.spec.ts` file would run as a unit test, and `check-structure.mjs` and the lint reject it. <!-- id: backend-testing.3 -->
+- A suite is named by how much of a flow it covers. End to end walks one complete business flow of many steps, start to finish, across every service it touches: `backend/e2e/platform-flow` (the services in one process) and `backend/e2e/deploy-smoke` (the deployed stack through its public API). Integration covers a part of a flow: one app over HTTP with real PostgreSQL and Valkey and the other services as stubs, in `backend/apps/<app>/src/__tests__/<flow>.int.spec.ts`, or a sub-process across two services. <!-- id: backend-testing.4 -->
 - Shared utilities in `__tests__/utils/` (of the folder or, if several use them, of `src/__tests__/utils/`). They are exposed to other libraries with the `@platform/<lib>/test-utils` alias. Never a separate `testing/` folder. A port's doubles are not exported from the public `index.ts`: they are exposed only through `@platform/<lib>/test-utils`. <!-- id: backend-testing.5 -->
 
 ## Tests are code too
@@ -91,7 +91,7 @@ They are a runtime mode, not a double, so they stay in the public index: `InMemo
 
 Example in `references/examples.md`, section "Integration".
 
-`pnpm nx test <project>` runs the unit tests; `pnpm nx test-int <project>` runs the `.int-spec.ts` suites; `pnpm nx test-int <project> -c ci --coverage` runs both with coverage, as CI does with `INTEGRATION_TESTS=require`.
+`pnpm nx test <project>` runs the unit tests; `pnpm nx test-int <project>` runs the `.int.spec.ts` suites; `pnpm nx test-int <project> -c ci --coverage` runs both with coverage, as CI does with `INTEGRATION_TESTS=require`.
 
 - The Jest global setup starts one PostgreSQL and one Valkey per run and the suites share them, one at a time. A harness never starts its own PostgreSQL or Valkey container: it creates its own databases on the shared server (`ShardedTestDatabase`, `ServicePostgresServer`, `TestDatabaseServer`) and drops them when it stops. A suite that changes server-level state (roles, publications and replication slots, a move between two instances, two regions) runs on a container of its own (`IsolatedPostgresServer`, `RegionServers`, `DedicatedValkeyHost`), carries the `@isolated-server` tag in its header and is listed in `backend/isolated-server-suites.json`. <!-- id: backend-testing.47 -->
 - Migrations run once per run into template databases, and each suite clones them (`ShardedTestDatabase.migrate`, `ServiceTestApp`). A migration does not depend on the name of its database. <!-- id: backend-testing.48 -->

@@ -29,7 +29,7 @@ export default [
   },
   {
     files: ['**/*.mjs', '**/*.js', '**/*.cjs'],
-    ignores: ['**/__tests__/**', '**/*.test.mjs'],
+    ignores: ['**/__tests__/**', '**/*.spec.mjs'],
     rules: {
       'comments/require-public-jsdoc': ['error', { privateMethods: true }],
     },

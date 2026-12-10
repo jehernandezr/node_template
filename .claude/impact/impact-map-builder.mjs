@@ -14,7 +14,7 @@ import { StringKeyExtractor } from './string-key-extractor.mjs';
  */
 export class ImpactMapBuilder {
   static SOURCE = /\.(ts|mjs|cjs|js|dart)$/;
-  static TEST = /(\.(int-|e2e-|contract-)?spec\.ts$|\.test\.mjs$|_test\.dart$)/;
+  static TEST = /(\.spec\.(ts|mjs)$|_test\.dart$)/;
 
   /**
    * @param {string} root Repository root.

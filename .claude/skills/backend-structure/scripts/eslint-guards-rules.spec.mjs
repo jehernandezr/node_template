@@ -234,7 +234,7 @@ describe('guards/no-raw-query', () => {
       'backend/apps/tasks/src/modules/tasks/adapters/typeorm-task-maintenance.ts',
       'backend/apps/tasks/src/modules/tasks/adapters/migrations/1796000100000-CreateTasks.ts',
       'backend/tools/platform-smoke/src/orders/create-smoke-orders.migration.ts',
-      'backend/apps/tasks/src/__tests__/tasks-app.int-spec.ts',
+      'backend/apps/tasks/src/__tests__/tasks-app.int.spec.ts',
       'backend/libs/platform/persistence/src/tenant-write-fence.ts',
     ]) {
       assert.deepEqual(harness.reported(file, SQL), []);
