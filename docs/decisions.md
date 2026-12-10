@@ -16,14 +16,14 @@ The owner's decisions for this repository, newest first, and the pending work in
    Done too: SES receiving runs in Moto: a message sent to a recipient the active receipt rule set covers reaches the SNS topic of each SNS action as a Received notification, so the smoke reads the test inbox queue on the emulator as in AWS and the Moto mailbox (`SMOKE_MOTO_URL`) is gone.
    Done too: the VPC Lattice data plane is served by Moto: each service answers at its DNS name in the VPC Lattice format, checks the SigV4 signature of a call against the STS session that signed it and the auth policies of its service network and service, routes by its listener rules and forwards to its IP targets (which the ECS agent registers from the VPC Lattice configurations of a service) or Lambda targets with the identity of the caller; each task container runs with a session of its task role.
    Done too: the simulated deploy and the staging rehearsal are gone, with the emulator Terraform overrides, `drift.json`, `runtime.json`, `coverage.json`, the copy of the Terraform tree and every pipeline replacement (`ONE_OFF_TASK`, `SERVICE_STABLE`, `CRANE`, `SMOKE_BASE_URL`): `emulator:deploy` runs the steps of `deploy.yml` on the emulator for the values of `dev` (or `staging`, `prod` in their own accounts), and the load balancers check the health of their targets as ELB does. The emulator deploys the values of the real environments, so there is no `local` environment of its own. Still to record again: the AWS calls of every stack in `deploy-actions.json`, which `deploy-environment.sh` runs in one process.
+   Done too: `emulator:deploy` deploys `dev` from a reset and `deploy-smoke` passes on it. Each gap it hit is closed in the emulator as AWS behaves: ElastiCache users become ACL users of the Valkey cluster, `amazonaws.com` names reach the AWS router and LocalStack names each queue by its AWS URL, a Route 53 alias reaches the data plane it points at, each Lambda function resolves through the DNS of the emulator as a function in a VPC uses its VPC resolver, task output reaches CloudWatch Logs, and each Lambda version starts an execution environment before it becomes Active. It also surfaced real bugs, now fixed: the service stack checked `/health` instead of `/health/ready`, only identity's seed ran, and the deploy-smoke inbox ignored `AWS_ENDPOINT_URL`.
    Still to do:
    1. `deploy-smoke` and the CI local smoke job run against the emulator deploy. Mail is read from the test inbox queue SES receiving feeds, as in AWS: Mailpit, the SMTP sender of notifications and `backend/infra/local` (smoke compose, LocalStack init scripts, gateway config) are deleted.
-   2. Verify: emulator up, `dev` deployed with `emulator:deploy`, deploy-smoke green, CI green.
+   2. Verify: emulator up, `dev` deployed with `emulator:deploy`, deploy-smoke green, CI green (the CI job is the one of step 1).
 2. `null` over `undefined` (rule below).
 3. Terraform:
    - each service declares its one-off tasks (its `entrypoints/`) and its secrets as data;
-   - `service-base` stops naming identity;
-   - a deploy step runs billing's seed;
+   - `service-base` stops naming identity (the seed services are now the `seeded_services` list, kept equal to the apps with a seed entrypoint by a guard);
    - `variables_common.tf` is no longer copied into 8 stacks.
 4. PaaS: a section in ARCHITECTURE.
 
