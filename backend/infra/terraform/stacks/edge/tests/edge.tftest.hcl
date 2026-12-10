@@ -191,7 +191,7 @@ run "reads_the_certificate_the_zone_and_the_aliases_from_the_global_stack" {
   }
 }
 
-run "fails_outside_local_without_the_global_certificate" {
+run "fails_without_the_global_certificate" {
   command = plan
 
   override_data {

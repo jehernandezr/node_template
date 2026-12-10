@@ -110,9 +110,6 @@ function check(dir: string, withTests: boolean): void {
 const stacksDir = join(terraformRoot, 'stacks');
 const stacks = subdirs(stacksDir);
 
-/**
- * Every stack links the one variables_common.tf of the stacks folder.
- */
 for (const stack of stacks) {
   const file = join(stacksDir, stack, 'variables_common.tf');
   if (
