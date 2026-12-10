@@ -15,10 +15,6 @@ module "messaging" {
   topology_file     = local.topology_file
   alarm_topic_arn   = local.platform.alarm_topic_arn
   max_receive_count = var.max_receive_count
-
-  # LocalStack does not emulate alarms or the removal of redrive_allow_policy well.
-  alarms_enabled               = !local.localstack
-  redrive_allow_policy_enabled = !local.localstack
 }
 
 # SES events queue for email tracking. The policy of the topology queues only authorizes

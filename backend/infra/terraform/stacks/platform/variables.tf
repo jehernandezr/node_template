@@ -1,5 +1,5 @@
 variable "compute_enabled" {
-  description = "Creates the ECS cluster, OpenObserve, the HTTP API and the ALBs, and reads the network stack. false in the local environment: LocalStack only emulates files, email and alarms."
+  description = "Creates the ECS cluster, OpenObserve, the HTTP API and the ALBs, and reads the network stack. false plans the stack without them."
   type        = bool
   default     = true
 }

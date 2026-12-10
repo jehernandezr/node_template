@@ -37,32 +37,6 @@ override_data {
   }
 }
 
-run "local_without_compute" {
-  command = plan
-
-  variables {
-    environment                = "local"
-    aws_endpoint_url           = "http://localhost:4566"
-    compute_enabled            = false
-    files_cors_allowed_origins = ["http://localhost:8080"]
-  }
-
-  assert {
-    condition     = length(data.terraform_remote_state.network) == 0 && length(module.http_api) == 0 && length(module.ecs_cluster) == 0
-    error_message = "Without compute the network is not read and neither ECS nor the API is created."
-  }
-
-  assert {
-    condition     = length(module.compute_logs_kms) == 0 && output.compute_logs_kms_key_arn == null
-    error_message = "Without compute there is no CMK for the service logs."
-  }
-
-  assert {
-    condition     = length(module.files_bucket) == 1
-    error_message = "The files bucket also exists locally, without compute."
-  }
-}
-
 run "dev_always_has_the_internal_api_alb" {
   command = plan
 
@@ -218,23 +192,6 @@ run "one_lattice_service_per_service_of_the_catalog" {
   assert {
     condition     = aws_vpc_security_group_ingress_rule.lattice_clients_https[0].cidr_ipv4 == "10.10.0.0/16" && aws_vpc_security_group_ingress_rule.lattice_clients_https[0].from_port == 443
     error_message = "Only HTTPS from the VPC reaches the service network."
-  }
-}
-
-run "no_lattice_without_compute" {
-  command = plan
-
-  variables {
-    environment                = "local"
-    aws_endpoint_url           = "http://localhost:4566"
-    compute_enabled            = false
-    files_cors_allowed_origins = ["http://localhost:8080"]
-    services                   = ["billing"]
-  }
-
-  assert {
-    condition     = length(aws_vpclattice_service_network.internal) == 0 && length(aws_vpclattice_service.internal) == 0 && output.internal_service_urls == {} && output.lattice == null
-    error_message = "LocalStack does not emulate Lattice: without compute there is no internal routing."
   }
 }
 
@@ -498,21 +455,6 @@ run "ses_publishes_its_records_in_the_environment_zone" {
   assert {
     condition     = length(module.ses) == 1 && local.ses_zone_id == "ZDEV0000000000"
     error_message = "With ses_domain the platform creates SES and publishes its records in the environment zone."
-  }
-}
-
-run "no_realtime_alb_without_compute" {
-  command = plan
-
-  variables {
-    environment      = "local"
-    aws_endpoint_url = "http://localhost:4566"
-    compute_enabled  = false
-  }
-
-  assert {
-    condition     = length(module.realtime_alb) == 0 && length(aws_acm_certificate.realtime) == 0 && length(data.aws_route53_zone.environment) == 0 && output.realtime_alb == null
-    error_message = "Without compute there is no real-time ALB, certificate or zone lookup."
   }
 }
 

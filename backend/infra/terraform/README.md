@@ -32,7 +32,7 @@ backend/infra/
 Each stack has:
 
 - `config.tf`: versions, provider and an empty `backend "s3" {}`. The bucket and key come from `backend.tfvars`.
-- `variables_common.tf`: `region`, `environment`, `name_prefix`, `domain`, `aws_endpoint_url` and tags. It is identical in every stack; `tf-validate.ts` fails if it differs.
+- `variables_common.tf`: `region`, `environment`, `name_prefix`, `domain`, the regions, the web origins and tags. There is one, `stacks/variables_common.tf`, and each stack links it; `tf-validate.ts` fails if a stack does not.
 - `remote_state.tf`: reads the previous stacks from `<region>/<stack>/terraform.tfstate`. `global` reads none.
 - `tests/`: `terraform test` tests with mocked providers, without AWS.
 - `tests/environment/`: one plan with the real values of an environment and mocked providers. `tf-validate.ts` runs it for every stack of every environment, passing `common.tfvars` and the stack's `terraform.tfvars`, so a contradiction between tfvars, a variable validation or a precondition fails in CI before any deploy. For the service stacks it mocks the remote states with `EnvironmentMocks` (`scripts/environment-mocks.ts`), built from the same environment's tfvars and `topology.json`, so a service that needs what its environment's `platform` does not create (a real-time ALB without compute, SES without `ses_domain`) fails too. A run listed in `KnownGaps` (`scripts/known-gaps.ts`) must fail with exactly its listed errors until the cycle named there removes the contradiction.

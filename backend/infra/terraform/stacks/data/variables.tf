@@ -3,7 +3,7 @@ variable "db_services" {
     Services with a database. Each one gets three roles: <service>_owner, which owns its catalog
     database (<service>_catalog) and one database per logical shard (<service>_shard_<n>); <service>_app, with DML
     only; and <service>_reader, with SELECT through IAM tokens on the replicas. The owner and app passwords are
-    rotated secrets that only RDS Proxy reads. The databases are the same as in the local environment.
+    rotated secrets that only RDS Proxy reads.
   EOT
   type = map(object({
     shards = optional(number, 1)

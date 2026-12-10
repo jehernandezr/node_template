@@ -36,18 +36,6 @@ variable "max_receive_count" {
   }
 }
 
-variable "redrive_allow_policy_enabled" {
-  description = "Restricts each DLQ to receive only from its queue. false in LocalStack, which does not delete the policy on destroy."
-  type        = bool
-  default     = true
-}
-
-variable "alarms_enabled" {
-  description = "Creates the CloudWatch alarms for queues and DLQs. false in LocalStack, which does not emulate them reliably."
-  type        = bool
-  default     = true
-}
-
 variable "dlq_oldest_message_age_seconds" {
   description = "Age in seconds of the oldest message in a DLQ that triggers the alarm."
   type        = number
