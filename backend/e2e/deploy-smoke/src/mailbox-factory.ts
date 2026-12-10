@@ -5,12 +5,10 @@ import {
 } from '@platform/adapters-aws';
 import { SystemClock } from '@platform/kernel';
 import type { Mailbox } from './mailbox.ts';
-import { MailboxKind } from './mailbox-kind.enum.ts';
-import { MailpitMailbox } from './mailpit-mailbox.ts';
 import { SesInboxMailbox } from './ses-inbox-mailbox.ts';
 import type { SmokeSettings } from './smoke-settings.ts';
 
-/** Opens the mailbox the settings name. Whoever opens it closes it. */
+/** Opens the SES inbox mailbox the settings name. Whoever opens it closes it. */
 export class MailboxFactory {
   /**
    * @param clients Creates the SDK clients, with the credentials of the default chain.
@@ -24,9 +22,6 @@ export class MailboxFactory {
    */
   open(settings: SmokeSettings): Mailbox {
     const { mailbox, emailDomain } = settings;
-    if (mailbox.kind === MailboxKind.Mailpit) {
-      return new MailpitMailbox(mailbox.url, emailDomain);
-    }
     const queue = new SesInboxQueue(
       this.clients.sqs({
         AWS_REGION: mailbox.region,

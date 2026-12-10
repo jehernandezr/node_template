@@ -297,7 +297,7 @@ describe('deploy-environment.sh dry run', () => {
     assert.equal(status, 0, stderr);
     assert.equal(
       log.find((line) => /deploy-smoke:run/.test(line)),
-      `+ pnpm nx run deploy-smoke:run with SMOKE_BASE_URL=https://api.dev.example.test SMOKE_MAILBOX=ses-sqs SMOKE_INBOX_QUEUE_URL=${INBOX_QUEUE} SMOKE_EMAIL_DOMAIN=${INBOX_DOMAIN}`,
+      `+ pnpm nx run deploy-smoke:run with SMOKE_BASE_URL=https://api.dev.example.test SMOKE_INBOX_QUEUE_URL=${INBOX_QUEUE} SMOKE_EMAIL_DOMAIN=${INBOX_DOMAIN}`,
     );
     assert.equal(
       log.filter((line) => /secretsmanager (put|get)-secret-value/.test(line))

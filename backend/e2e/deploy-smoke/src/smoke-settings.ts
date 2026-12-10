@@ -1,30 +1,22 @@
 import { z } from 'zod';
-import { MailboxKind } from './mailbox-kind.enum.ts';
 
-/**
- * Where the run reads its emails: Mailpit locally, or the SQS queue an SES receipt rule feeds in AWS and on the
- * emulator.
- */
-export type MailboxSettings =
-  | { readonly kind: MailboxKind.Mailpit; readonly url: URL }
-  | {
-      readonly kind: MailboxKind.SesSqs;
-      readonly queueUrl: string;
-      readonly region: string;
-      readonly endpoint?: string;
-    };
+/** Where the run reads its emails: the SQS queue an SES receipt rule feeds, in AWS and on the emulator. */
+export interface MailboxSettings {
+  readonly queueUrl: string;
+  readonly region: string;
+  readonly endpoint?: string;
+}
 
 /**
  * What the suite runs against: the public base URL of the environment (`SMOKE_BASE_URL`), the domain of the
- * addresses it signs up with (`SMOKE_EMAIL_DOMAIN`) and the mailbox that receives them (`SMOKE_MAILBOX`, with
- * `SMOKE_MAILPIT_URL`, or `SMOKE_INBOX_QUEUE_URL`, `AWS_REGION` and, on the emulator, `AWS_ENDPOINT_URL`).
+ * addresses it signs up with (`SMOKE_EMAIL_DOMAIN`) and the SES inbox queue that receives them (`SMOKE_INBOX_QUEUE_URL`,
+ * `AWS_REGION` and, on the emulator, `AWS_ENDPOINT_URL`).
  */
 export class SmokeSettings {
   private static readonly HTTP_URL = z.url({ protocol: /^https?$/ });
   private static readonly DOMAIN = z
     .string()
     .regex(/^(?=.{1,253}$)([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/i);
-  private static readonly MAILBOX = z.enum(MailboxKind);
   private static readonly REGION = z.string().regex(/^[a-z]{2}(-[a-z]+)+-\d+$/);
 
   private constructor(
@@ -60,21 +52,6 @@ export class SmokeSettings {
   }
 
   private static mailboxFrom(env: NodeJS.ProcessEnv): MailboxSettings {
-    const kind = SmokeSettings.read(
-      env,
-      'SMOKE_MAILBOX',
-      SmokeSettings.MAILBOX,
-      `one of ${Object.values(MailboxKind).join(', ')}`,
-    );
-    if (kind === MailboxKind.Mailpit) {
-      const url = SmokeSettings.read(
-        env,
-        'SMOKE_MAILPIT_URL',
-        SmokeSettings.HTTP_URL,
-        'the http(s) URL of Mailpit',
-      );
-      return { kind, url: new URL(url) };
-    }
     const endpoint =
       env.AWS_ENDPOINT_URL === undefined
         ? {}
@@ -87,7 +64,6 @@ export class SmokeSettings {
             ),
           };
     return {
-      kind,
       queueUrl: SmokeSettings.read(
         env,
         'SMOKE_INBOX_QUEUE_URL',

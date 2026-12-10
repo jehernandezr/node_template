@@ -228,10 +228,10 @@ run_smoke() {
     exit 1
   fi
   if is_dry; then
-    dry_text "pnpm nx run deploy-smoke:run with SMOKE_BASE_URL=$base_url SMOKE_MAILBOX=ses-sqs SMOKE_INBOX_QUEUE_URL=$queue_url SMOKE_EMAIL_DOMAIN=$email_domain"
+    dry_text "pnpm nx run deploy-smoke:run with SMOKE_BASE_URL=$base_url SMOKE_INBOX_QUEUE_URL=$queue_url SMOKE_EMAIL_DOMAIN=$email_domain"
     return 0
   fi
-  env SMOKE_BASE_URL="$base_url" SMOKE_MAILBOX=ses-sqs SMOKE_INBOX_QUEUE_URL="$queue_url" SMOKE_EMAIL_DOMAIN="$email_domain" pnpm nx run deploy-smoke:run
+  env SMOKE_BASE_URL="$base_url" SMOKE_INBOX_QUEUE_URL="$queue_url" SMOKE_EMAIL_DOMAIN="$email_domain" pnpm nx run deploy-smoke:run
 }
 
 ALLOW_MISSING="$PLAN_ONLY" "$SCRIPTS_DIR/verify-artifacts.sh" "$MANIFEST"

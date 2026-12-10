@@ -1,7 +1,5 @@
 import { AwsClientFactory } from '@platform/adapters-aws';
 import { MailboxFactory } from '../mailbox-factory.ts';
-import { MailboxKind } from '../mailbox-kind.enum.ts';
-import { MailpitMailbox } from '../mailpit-mailbox.ts';
 import { SesInboxMailbox } from '../ses-inbox-mailbox.ts';
 import { SmokeSettings } from '../smoke-settings.ts';
 
@@ -23,24 +21,10 @@ describe('MailboxFactory', () => {
     SMOKE_EMAIL_DOMAIN: 'smoke.example.test',
   };
 
-  it('opens Mailpit for the mailpit mailbox', () => {
+  it('opens the SES inbox queue', () => {
     const mailbox = new MailboxFactory().open(
       SmokeSettings.from({
         ...base,
-        SMOKE_MAILBOX: MailboxKind.Mailpit,
-        SMOKE_MAILPIT_URL: 'http://localhost:8025',
-      }),
-    );
-
-    expect(mailbox).toBeInstanceOf(MailpitMailbox);
-    expect(mailbox.newAddress()).toMatch(/@smoke\.example\.test$/);
-  });
-
-  it('opens the SES inbox queue for the ses-sqs mailbox', () => {
-    const mailbox = new MailboxFactory().open(
-      SmokeSettings.from({
-        ...base,
-        SMOKE_MAILBOX: MailboxKind.SesSqs,
         SMOKE_INBOX_QUEUE_URL:
           'https://sqs.us-east-1.amazonaws.com/000000000000/inbox',
         AWS_REGION: 'us-east-1',
@@ -59,7 +43,6 @@ describe('MailboxFactory', () => {
     const clients = new RecordingClients();
     const settings = {
       ...base,
-      SMOKE_MAILBOX: MailboxKind.SesSqs,
       SMOKE_INBOX_QUEUE_URL:
         'https://sqs.us-east-1.amazonaws.com/000000000000/inbox',
       AWS_REGION: 'us-east-1',
@@ -69,7 +52,7 @@ describe('MailboxFactory', () => {
       .open(
         SmokeSettings.from({
           ...settings,
-          AWS_ENDPOINT_URL: 'http://localhost.localstack.cloud:4566',
+          AWS_ENDPOINT_URL: 'http://127.0.0.1:4566',
         }),
       )
       .close();
@@ -78,7 +61,7 @@ describe('MailboxFactory', () => {
     expect(clients.sqsSettings).toEqual([
       {
         AWS_REGION: 'us-east-1',
-        AWS_ENDPOINT_URL: 'http://localhost.localstack.cloud:4566',
+        AWS_ENDPOINT_URL: 'http://127.0.0.1:4566',
       },
       { AWS_REGION: 'us-east-1' },
     ]);
