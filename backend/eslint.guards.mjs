@@ -45,7 +45,7 @@ class GuardBaseline {
 class CompositionFiles {
   static PATTERNS = [
     /\/__tests__\//,
-    /\.(int-|e2e-|contract-)?spec\.ts$/,
+    /\.spec\.ts$/,
     /\.module\.ts$/,
     /\/nest\//,
     /selector\.ts$/,
@@ -455,7 +455,7 @@ class NoRawQueryRule {
     /\/migrations\//,
     /\.migration\.ts$/,
     /\/__tests__\//,
-    /\.(int-|e2e-|contract-)?spec\.ts$/,
+    /\.spec\.ts$/,
   ];
 
   constructor() {
@@ -556,7 +556,7 @@ class NoLocalDurationRule {
  */
 class NoShardScopeRule {
   static PLATFORM = /\/libs\/platform\//;
-  static TESTS = [/\/__tests__\//, /\.(int-|e2e-|contract-)?spec\.ts$/];
+  static TESTS = [/\/__tests__\//, /\.spec\.ts$/];
   static NAMES = new Set([
     'ShardScopes',
     'ShardScope',

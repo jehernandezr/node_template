@@ -91,7 +91,7 @@ stops. The lint rule `guards/no-own-test-server` rejects `new PostgreSqlContaine
 PostgreSQL or Valkey image outside the hosts that need servers of their own: `IsolatedPostgresServer` (persistence
 test utilities), `RegionServers` and `DedicatedValkeyHost`. A suite that uses one changes server-level state (roles,
 publications, replication slots, two instances or two regions), carries `@isolated-server` in its header and is
-listed in `backend/isolated-server-suites.json`; `.claude/guards/__tests__/isolated-servers.test.mjs` checks both.
+listed in `backend/isolated-server-suites.json`; `.claude/guards/__tests__/isolated-servers.spec.mjs` checks both.
 
 ```ts
 describe('OrderRepository', () => {
@@ -154,4 +154,4 @@ describe('OrderRepository', () => {
 
 ## E2E
 
-One complete business flow of many steps, start to finish, across every service it touches. `backend/e2e/platform-flow` runs the five services in one process on Testcontainers and walks a tenant from onboarding to its move; `backend/e2e/deploy-smoke` drives the deployed stack, or the service images on compose, only through the public API, from sign-up onwards. Each run creates its own tenant or account. A part of a flow, even across two services, is integration (`*.int-spec.ts`), not end to end.
+One complete business flow of many steps, start to finish, across every service it touches. `backend/e2e/platform-flow` runs the five services in one process on Testcontainers and walks a tenant from onboarding to its move; `backend/e2e/deploy-smoke` drives the deployed stack, or the service images on compose, only through the public API, from sign-up onwards. Each run creates its own tenant or account. A part of a flow, even across two services, is integration (`*.int.spec.ts`), not end to end.

@@ -19,7 +19,9 @@ class BackendStructureCheck {
     'coverage',
     'out-tsc',
   ]);
-  static TEST_FILE = /\.(int-)?spec\.ts$/;
+  static TEST_FILE = /\.spec\.ts$/;
+  /** The old test suffixes: every test ends in `.spec.ts`, an integration one in `.int.spec.ts`. */
+  static MISNAMED_TEST = /(-spec|\.test)\.ts$/;
   static INFRA_IN_DOMAIN =
     /from\s+['"](@nestjs\/|typeorm|pg['"/]|@aws-sdk\/|iovalkey|express)/;
   static OUTER_LAYER = /from\s+['"](\.\.\/)+(adapters|handlers)\//;
@@ -36,7 +38,7 @@ class BackendStructureCheck {
     /from\s+['"](typeorm|pg['"/]|@aws-sdk\/|iovalkey|express|@platform\/adapters-[\w-]+|@platform\/http)/;
   /** The only NestJS import of `application/`: the decorator that marks a use case as a provider. */
   static APPLICATION_NEST_IMPORT = /^\{\s*Injectable\s*,?\s*\}$/;
-  /** Integration tests: the suffix is `.int-spec.ts`; `*.integration.spec.ts` would run as a unit test. */
+  /** Integration tests: the suffix is `.int.spec.ts`; `*.integration.spec.ts` would run as a unit test. */
   static MISNAMED_INTEGRATION_TEST = /\.integration\.spec\.ts$/;
   /** Options files are named `*-options.ts`, like every other compound name. */
   static DOTTED_OPTIONS_FILE = /\.options\.ts$/;
@@ -191,16 +193,16 @@ class BackendStructureCheck {
         'tests go in a __tests__/ folder next to the code they test',
       );
     }
-    if (/\.int-spec\.ts$/.test(file) && /^backend\/e2e\//.test(file)) {
+    if (/\.int\.spec\.ts$/.test(file) && /^backend\/e2e\//.test(file)) {
       this.add(
         file,
-        'backend/e2e/ holds complete flows only: a part of a flow is an integration test (*.int-spec.ts) of its app',
+        'backend/e2e/ holds complete flows only: a part of a flow is an integration test (*.int.spec.ts) of its app',
       );
     }
-    if (/\.e2e-spec\.ts$/.test(file) && !/^backend\/e2e\//.test(file)) {
+    if (/\.e2e\.spec\.ts$/.test(file) && !/^backend\/e2e\//.test(file)) {
       this.add(
         file,
-        'end-to-end suites live only in backend/e2e/: a test of one app over HTTP is an integration test (*.int-spec.ts)',
+        'end-to-end suites live only in backend/e2e/: a test of one app over HTTP is an integration test (*.int.spec.ts)',
       );
     }
     if (
@@ -228,7 +230,13 @@ class BackendStructureCheck {
     if (BackendStructureCheck.MISNAMED_INTEGRATION_TEST.test(file)) {
       this.add(
         file,
-        'integration tests are named *.int-spec.ts: *.integration.spec.ts would run as a unit test',
+        'integration tests are named *.int.spec.ts: *.integration.spec.ts would run as a unit test',
+      );
+    }
+    if (BackendStructureCheck.MISNAMED_TEST.test(file)) {
+      this.add(
+        file,
+        'tests end in .spec.ts: .int.spec.ts for integration, .contract.spec.ts for a port contract, .e2e.spec.ts for an end-to-end flow',
       );
     }
     if (BackendStructureCheck.DOTTED_OPTIONS_FILE.test(file)) {

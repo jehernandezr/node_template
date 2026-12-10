@@ -68,20 +68,20 @@ describe('NodeTestRun', () => {
   after(() => fixture.dispose());
 
   it('fails a passing run that leaves a file in its temporary folder and names it', () => {
-    assert.equal(fixture.run('leaks.test.mjs', LEAKING_TEST), 1);
+    assert.equal(fixture.run('leaks.spec.mjs', LEAKING_TEST), 1);
     assert.match(fixture.lines.join('\n'), /forgotten\.txt/);
   });
 
   it('passes a run that removes what it creates', () => {
-    assert.equal(fixture.run('clean.test.mjs', CLEAN_TEST), 0);
+    assert.equal(fixture.run('clean.spec.mjs', CLEAN_TEST), 0);
   });
 
   it('keeps the exit code of failing tests', () => {
-    assert.notEqual(fixture.run('fails.test.mjs', FAILING_TEST), 0);
+    assert.notEqual(fixture.run('fails.spec.mjs', FAILING_TEST), 0);
   });
 
   it('removes its temporary folder after every run', () => {
-    fixture.run('leaks.test.mjs', LEAKING_TEST);
+    fixture.run('leaks.spec.mjs', LEAKING_TEST);
     assert.deepEqual(readdirSync(fixture.parent), []);
   });
 });

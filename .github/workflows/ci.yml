@@ -688,7 +688,7 @@ jobs:
           python3 -B -I -m unittest discover -s modules/http-api/authorizer -v
 
       - name: Pipeline and rehearsal script tests
-        run: node ../../../.claude/guards/run-node-tests.mjs ../scripts/__tests__/*.test.ts ../rehearsal/__tests__/*.test.ts
+        run: node ../../../.claude/guards/run-node-tests.mjs ../scripts/__tests__/*.spec.ts ../rehearsal/__tests__/*.spec.ts
 
       - name: Bootstrap vendor/ matches requirements.txt
         run: python3 -B -I ../scripts/check_vendor.py modules/rds-postgres/lambda/db_bootstrap

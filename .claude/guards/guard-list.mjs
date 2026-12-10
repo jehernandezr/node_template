@@ -34,11 +34,11 @@ export class GateStep {
  */
 export class GuardList {
   static TOOL_TESTS = [
-    '.claude/guards/__tests__/*.test.mjs',
-    '.claude/impact/__tests__/*.test.mjs',
-    '.claude/skills/backend-structure/scripts/*.test.mjs',
-    '.claude/skills/front-structure/scripts/__tests__/*.test.mjs',
-    '.claude/skills/front-structure/scripts/rules/__tests__/*.test.mjs',
+    '.claude/guards/__tests__/*.spec.mjs',
+    '.claude/impact/__tests__/*.spec.mjs',
+    '.claude/skills/backend-structure/scripts/*.spec.mjs',
+    '.claude/skills/front-structure/scripts/__tests__/*.spec.mjs',
+    '.claude/skills/front-structure/scripts/rules/__tests__/*.spec.mjs',
   ];
 
   /**

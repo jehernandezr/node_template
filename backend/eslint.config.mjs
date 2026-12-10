@@ -284,8 +284,8 @@ export default [
     ignores: [
       '**/__tests__/**',
       '**/*.spec.ts',
-      '**/*.int-spec.ts',
-      '**/*.e2e-spec.ts',
+      '**/*.int.spec.ts',
+      '**/*.e2e.spec.ts',
       '**/migrations/**',
     ],
     languageOptions: { parserOptions: { projectService: true } },
