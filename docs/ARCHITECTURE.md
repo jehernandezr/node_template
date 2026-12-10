@@ -89,7 +89,7 @@ backend/libs/platform/kernel/
       utils/          FixedClock and SequentialIdGenerator, alias @platform/kernel/test-utils
 ```
 
-Code goes directly in `src/`, without `src/lib/`. Each folder's tests go in its `__tests__/`, unit (`*.spec.ts`) and integration (`*.int-spec.ts`). Test doubles and support shared by several folders go in `src/__tests__/utils/`; if another library uses them, they are exported with the alias `@platform/<lib>/test-utils` (today `@platform/kernel/test-utils` and `@platform/rate-limit/test-utils`).
+Code goes directly in `src/`, without `src/lib/`. Each folder's tests go in its `__tests__/`, unit (`*.spec.ts`) and integration (`*.int.spec.ts`). Test doubles and support shared by several folders go in `src/__tests__/utils/`; if another library uses them, they are exported with the alias `@platform/<lib>/test-utils` (today `@platform/kernel/test-utils` and `@platform/rate-limit/test-utils`).
 
 **Internal structure of each module**
 
@@ -804,7 +804,7 @@ Each filter declares its false positive rate (1 % by default) and its periodic r
 
 The `identity` service issues and controls all identity: users, sessions, devices, MFA, API keys, tenants and groups. The other services only verify, with `@platform/auth`.
 
-`backend/apps/identity` is organized in modules (`users`, `passwords`, `authentication`, `devices`, `mfa`, `passkeys`, `sessions`, `tokens`, `tenants`, `access`, `invitations`, `api-keys` and `alerts`), each with `domain`, `application`, `adapters` and `handlers`. A module only uses another through the facade in its `index.ts`. User data is routed by user within the group of their home tenant (`forUser`) and tenant data by tenant (the context tenant, or `forTenant` for another one). Ephemeral tokens (MFA challenges, device approvals, email proofs, password reset, WebAuthn challenges and lockout counters) live in Valkey under the service prefix. Tenant tables have RLS by `tenant_id`, and `user_tenants` is a projection that the use case writes after the commit and that the `identity.membership.changed.v1` consumer repairs. `login_attempts` is partitioned by month and a job deletes anything older than 12 months. Breached passwords are looked up in a Bloom filter (`identity.breached-passwords`) rebuilt by its job. Nobody grants or removes a permission they do not have: the rule applies to roles, groups, members and invitations. Its integration tests start the whole app over HTTP (`backend/apps/identity/src/__tests__/*.int-spec.ts`), the [access matrix](identity/access-matrix.md) is generated from the contract and key rotation follows its [runbook](#rotate-the-identity-signing-keys). Tenant onboarding through `POST /v1/tenants` runs the `TenantOnboarding` saga, account deletion runs `DeleteAccount` and moving a tenant runs `MoveTenant`; the move is operated with its [runbook](#move-a-tenant).
+`backend/apps/identity` is organized in modules (`users`, `passwords`, `authentication`, `devices`, `mfa`, `passkeys`, `sessions`, `tokens`, `tenants`, `access`, `invitations`, `api-keys` and `alerts`), each with `domain`, `application`, `adapters` and `handlers`. A module only uses another through the facade in its `index.ts`. User data is routed by user within the group of their home tenant (`forUser`) and tenant data by tenant (the context tenant, or `forTenant` for another one). Ephemeral tokens (MFA challenges, device approvals, email proofs, password reset, WebAuthn challenges and lockout counters) live in Valkey under the service prefix. Tenant tables have RLS by `tenant_id`, and `user_tenants` is a projection that the use case writes after the commit and that the `identity.membership.changed.v1` consumer repairs. `login_attempts` is partitioned by month and a job deletes anything older than 12 months. Breached passwords are looked up in a Bloom filter (`identity.breached-passwords`) rebuilt by its job. Nobody grants or removes a permission they do not have: the rule applies to roles, groups, members and invitations. Its integration tests start the whole app over HTTP (`backend/apps/identity/src/__tests__/*.int.spec.ts`), the [access matrix](identity/access-matrix.md) is generated from the contract and key rotation follows its [runbook](#rotate-the-identity-signing-keys). Tenant onboarding through `POST /v1/tenants` runs the `TenantOnboarding` saga, account deletion runs `DeleteAccount` and moving a tenant runs `MoveTenant`; the move is operated with its [runbook](#move-a-tenant).
 
 **Sessions and JWT**
 
@@ -923,6 +923,37 @@ MFA protects two moments: the registration of each new device, mandatory for eve
 - Access with mandatory MFA (passkey recommended) and an optional IP list.
 - Impersonation ("view as") with a reason, limited duration, full auditing and a notice to the user.
 - Initial views: tenants and users, sessions and devices, audit history, sagas and DLQs, billing and usage, feature flags, deprecations.
+
+## Company console (PaaS)
+
+The platform runs as a service for many companies. Each company is a tenant, and the company console is the backoffice view an operator opens to see and act on one company. Planned, not built: the pieces it reads already exist; the console, its BFF and the `describe` and `summary` calls below do not.
+
+**What a company page shows**
+
+| Panel           | What the operator sees                                                                                   | Where it comes from (exists today)                                                              |
+| --------------- | -------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Company         | Name, slug, lifecycle (`Provisioning`, `Active`, `Suspended`, `Deleting`), creation date, owners         | Identity's tenants and memberships                                                              |
+| Region          | Region code and the `apiBaseUrl` its users call                                                          | Identity's tenant directory and `REGIONS`                                                       |
+| Placement       | Per service: shard group, logical shard and physical instance; shared or dedicated                       | Each service's catalog: tenant directory and `shard_instances`                                  |
+| Services        | The services that hold the company, and whether each one routes it (a move in progress shows both sides) | The same directories, and `tenant_moves` in identity's catalog                                  |
+| Plan and usage  | Subscription, plan and period; usage per metric against each quota; open invoices                        | Billing's subscriptions, usage aggregates and invoices                                          |
+| Sagas in flight | Onboarding, moves and other sagas of the company that have not finished, with their current step         | `saga_directory` of each catalog, then `saga.instances` and `saga.step_log` on the tenant shard |
+
+**Actions**, each one an existing internal call or saga, with the operator as actor and a reason in the audit log:
+
+- Suspend, reactivate or deactivate the company (`identity.tenants.suspend.v1` and the related calls).
+- Move it to another shard group or region: the same `MoveTenant` saga that `nx run identity:tenant-move` launches today.
+- Resume or compensate a saga in `RequiresIntervention`.
+- View as a user of the company, with the rules of the backoffice.
+
+**How it is built**
+
+- The `backoffice` microfrontend gets a company list and a company page; `backoffice-api`, the planned BFF with audience `backoffice`, reads each panel from the internal API of the service that owns it. No service reads another's database.
+- Each service answers `<service>.tenant-directory.describe.v1` with the region, group, logical shard and instance it routes the tenant to, read from its own catalog. Billing answers `billing.usage.summary.v1` with the current period. Sagas are listed by tenant from `saga_directory`, which already stores the tenant of each tracked saga.
+- Reads across companies (the company list, sorting by usage or shard) use `AcrossShards` and the catalogs, never a full scan of the shards from the browser.
+- Access is for platform roles only (`SuperAdmin`, `Support`, `Finance`, `ReadOnly`), with MFA. `Finance` sees plan and usage, `Support` sees placement and sagas, and only `SuperAdmin` launches a move.
+
+**Tenancy in plain words**, as the console names it: a company lives in one region, which it chooses; inside the region its data sits in a shard group, one shared shard for a small company and several or dedicated shards for a large one; a shard is a database that lives on an instance with other shards. Moving a company changes its group or region without downtime; growing the platform adds shards or instances without touching companies one by one.
 
 ## Agreements: terms, consents and signed documents
 
@@ -1408,7 +1439,7 @@ The infrastructure lives in `backend/infra/terraform` and is organized in reusab
 
 **Stacks and environments**
 
-- Each stack has its `config.tf` with an empty S3 backend, its `remote_state.tf` to read the previous ones and the same `variables_common.tf`. The values live in `environments/<environment>/<stack>/{backend.tfvars,terraform.tfvars}`; a service's, in `environments/<environment>/services/<service>/` for `service` and `environments/<environment>/services/<service>/base/` for `service-base`.
+- Each stack has its `config.tf` with an empty S3 backend, its `remote_state.tf` to read the previous ones and a link to the one `stacks/variables_common.tf`. The values live in `environments/<environment>/<stack>/{backend.tfvars,terraform.tfvars}`; a service's, in `environments/<environment>/services/<service>/` for `service` and `environments/<environment>/services/<service>/base/` for `service-base`.
 - The deployment order is global, network, platform, data, messaging, edge and then, per service, `service-base`, its one-off tasks and `service`. Deploying a service neither plans nor applies the network, the database or the platform.
 - Environments `dev`, `staging` and `prod`. The key of each state is `<region>/<stack>/terraform.tfstate`, `<region>/services/<service>/terraform.tfstate` and `<region>/services/<service>/base/terraform.tfstate` for a service's two stacks, and `global/terraform.tfstate` for the `global` stack of each account: another region is another set of states with the same code.
 - `backend/infra/scripts/deploy-aws.sh` runs plan, apply or destroy per stack or per service, with `environments/<env>/common.tfvars` before the stack's own values (F12).
@@ -1544,7 +1575,7 @@ All of them run from the root:
 | `pnpm nx show projects`                                                       | Lists the backend and front projects                                   |
 | `pnpm nx graph`                                                               | Opens the project graph                                                |
 
-The `test` target runs the unit tests. Integration tests (`*.int-spec.ts`) run with the `test-int` target against one real PostgreSQL and one Valkey per Jest run, started with Testcontainers, and need Docker running. For example, `pnpm nx test-int platform-persistence` and `pnpm nx test-int platform-adapters-valkey`; `pnpm nx test-int <project> -c ci --coverage` runs both kinds with coverage, as CI does. The guards of the repository run with `node .claude/guards/run-gate.mjs`.
+The `test` target runs the unit tests. Integration tests (`*.int.spec.ts`) run with the `test-int` target against one real PostgreSQL and one Valkey per Jest run, started with Testcontainers, and need Docker running. For example, `pnpm nx test-int platform-persistence` and `pnpm nx test-int platform-adapters-valkey`; `pnpm nx test-int <project> -c ci --coverage` runs both kinds with coverage, as CI does. The guards of the repository run with `node .claude/guards/run-gate.mjs`.
 
 The skills' structure scripts check the files changed against `HEAD` (or the whole tree with `--all`):
 
@@ -1772,7 +1803,7 @@ The emulator deploy runs this order on the emulator with the same scripts. It ca
 
 | Check                                                                   | How                                                                                                                                                                                                                   |
 | ----------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| The deploy policy and its boundary allow every action of every stack    | The first `global` apply and the first `dev` deploy end without `AccessDenied`. Add a denied action to `reviewed` in `deploy-actions.json` and to the deploy policy; `deploy-policy.test.ts` fails until both have it |
+| The deploy policy and its boundary allow every action of every stack    | The first `global` apply and the first `dev` deploy end without `AccessDenied`. Add a denied action to `reviewed` in `deploy-actions.json` and to the deploy policy; `deploy-policy.spec.ts` fails until both have it |
 | The OIDC trusts                                                         | `deploy.yml` assumes the deploy role only from `main` in the `<env>` environment; a run from another branch is refused                                                                                                |
 | Approvals                                                               | A `staging` deploy waits for its reviewer after the preview                                                                                                                                                           |
 | VPC Lattice with SigV4                                                  | `deploy-smoke` passes, so identity reached notifications through Lattice; a call from a role outside the auth policy gets 403                                                                                         |
@@ -1811,7 +1842,7 @@ Use this to deploy `dev`, promote a commit to `staging` or `prod`, roll an envir
 - The boundary keeps the deploy role from changing the pipeline roles, the deploy policy and the boundary. A `global` plan that changes them fails in the deploy job with `AccessDenied`: apply that `global` plan from an admin session, as in [first-deploy.md](#first-deploy-of-an-account), step 3, and run the deploy again.
 - GitHub environments: `dev`, `staging` and `prod`, with required reviewers on `staging` and `prod`; and `dev-plan`, `staging-plan` and `prod-plan`, without reviewers. The variables of each are in [first-deploy.md](#first-deploy-of-an-account), step 5.
 - Repository variables: `AWS_PR_PLAN_ROLE_ARN` and `AWS_REGION` for `plan-pr.yml`; `PROMOTION_SOURCE_REGISTRY` (`<dev account>.dkr.ecr.<region>.amazonaws.com`), `PROMOTION_SOURCE_ECR_PREFIX` (the `dev` `name_prefix`) and `PROMOTION_SOURCE_ARTIFACTS_BUCKET` (the `dev` artifacts bucket) for promotions; `PROD_APPLY=true` only once applying `prod` is decided. Until then a `prod` run produces the preview and stops.
-- `main` requires `ci-ok` and the `Security` workflow jobs `gitleaks`, `dependency-review`, `osv-scanner`, `iac-scan` and `codeql` (prerequisite P5 of the F12 plan); `ci-workflow.test.mjs` fails when a job of `security.yml` is missing from this list.
+- `main` requires `ci-ok` and the `Security` workflow jobs `gitleaks`, `dependency-review`, `osv-scanner`, `iac-scan` and `codeql` (prerequisite P5 of the F12 plan); `ci-workflow.spec.mjs` fails when a job of `security.yml` is missing from this list.
 
 #### What a run does
 
@@ -2260,12 +2291,12 @@ It runs on every PR, every push to `main` and on Mondays at 06:00 UTC:
 
 **Tests**
 
-- Each backend library has its `jest.config.cjs` with `@swc/jest`. The preset (`backend/jest.preset.js`) only looks for tests in `src/**/__tests__/` (`*.spec.ts` and `*.int-spec.ts`) and sets the minimum coverage. Type checking runs separately, in the `typecheck` target.
+- Each backend library has its `jest.config.cjs` with `@swc/jest`. The preset (`backend/jest.preset.js`) only looks for tests in `src/**/__tests__/` (`*.spec.ts` and `*.int.spec.ts`) and sets the minimum coverage. Type checking runs separately, in the `typecheck` target.
 - Each pub workspace member with a `test/` folder has the `test` target (`flutter test`).
 - The `@platform/saga` tests simulate the process crashing right after recording a step (`CrashingSagaStore.crashAfterDispatch`, in `__tests__/utils`) and verify that the resumed saga repeats the call with the same key and produces a single effect.
-- Integration tests (`*.int-spec.ts`) run against real Postgres and Valkey with Testcontainers.
+- Integration tests (`*.int.spec.ts`) run against real Postgres and Valkey with Testcontainers.
 
-- Each service brings integration tests that start the complete app over HTTP with real PostgreSQL and Valkey (`src/__tests__/*-routes.int-spec.ts`), and identity walks a per-route access matrix. They cover a part of a flow, so they are integration. An end-to-end suite walks one complete business flow of many steps across every service it touches: `backend/e2e/platform-flow` and `backend/e2e/deploy-smoke`.
+- Each service brings integration tests that start the complete app over HTTP with real PostgreSQL and Valkey (`src/__tests__/*-routes.int.spec.ts`), and identity walks a per-route access matrix. They cover a part of a flow, so they are integration. An end-to-end suite walks one complete business flow of many steps across every service it touches: `backend/e2e/platform-flow` and `backend/e2e/deploy-smoke`.
 - `backend/e2e/platform-flow` (`pnpm nx run platform-flow:e2e`) starts the five services in one process, joined by an in-memory bus, and walks through tenant onboarding, tasks, notices, reports, invoice and tenant move, without simulating any platform step.
 - `backend/e2e/deploy-smoke` is the HTTP-only suite each deploy outside `prod` runs against the public API: it signs up a new account and reads its emails from the SES test inbox of the `platform` stack. `pnpm nx run emulator:deploy` runs it at the end of the `dev` deploy on the emulator, reading the emails from the inbox queue of the emulated SES; the CI job `emulator-deploy` does the same.
 - `backend/infra/scripts` holds what a real deploy runs; `backend/infra/rehearsal` holds the artifact smoke, the emulator and the emulator deploy, which the pipeline never imports (a test fails when it does).

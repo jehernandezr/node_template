@@ -399,11 +399,11 @@ describe('ImpactMapBuilder shared test utilities', () => {
       )
       .write(UTILITY, 'export class TestDatabaseServer {}\n')
       .write(
-        'backend/libs/platform/persistence/src/__tests__/test-database-server.int-spec.ts',
+        'backend/libs/platform/persistence/src/__tests__/test-database-server.int.spec.ts',
         'export class LocalSuite {}\n',
       )
       .write(
-        'backend/apps/tasks/src/__tests__/tasks.int-spec.ts',
+        'backend/apps/tasks/src/__tests__/tasks.int.spec.ts',
         "import { TestDatabaseServer } from '@platform/persistence/test-utils';\nnew TestDatabaseServer();\n",
       )
       .commit('chore: base');
@@ -411,7 +411,7 @@ describe('ImpactMapBuilder shared test utilities', () => {
     fixture
       .write(UTILITY, 'export class TestDatabaseServer {\n  ready = true;\n}\n')
       .write(
-        'backend/libs/platform/persistence/src/__tests__/test-database-server.int-spec.ts',
+        'backend/libs/platform/persistence/src/__tests__/test-database-server.int.spec.ts',
         'export class LocalSuite {\n  ok = true;\n}\n',
       )
       .commit('feat: change');
@@ -430,7 +430,7 @@ describe('ImpactMapBuilder shared test utilities', () => {
         [
           UTILITY,
           'TestDatabaseServer',
-          ['backend/apps/tasks/src/__tests__/tasks.int-spec.ts'],
+          ['backend/apps/tasks/src/__tests__/tasks.int.spec.ts'],
         ],
       ],
     );
@@ -451,7 +451,7 @@ describe('ImpactMapBuilder shared test utilities', () => {
     );
     assert.equal(
       ImpactMapBuilder.TEST.test(
-        'backend/e2e/flow/src/__tests__/a.e2e-spec.ts',
+        'backend/e2e/flow/src/__tests__/a.e2e.spec.ts',
       ),
       true,
     );

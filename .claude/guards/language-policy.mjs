@@ -16,8 +16,7 @@ export class LanguagePolicy {
   );
   static TEST_DATA = [
     /\/__tests__\//,
-    /\.(int-|e2e-)?spec\.ts$/,
-    /\.e2e-spec\.ts$/,
+    /\.spec\.ts$/,
     /^front\/.+\/test\//,
     /^front\/packages\/test_utils\//,
     /^front\/.+\/lib\/src\/data\/fake_[\w]+\.dart$/,

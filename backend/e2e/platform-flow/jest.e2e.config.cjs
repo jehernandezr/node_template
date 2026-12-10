@@ -14,7 +14,7 @@ module.exports = {
     '^.+\\.[tj]s$': ['@swc/jest', swcJestConfig],
   },
   moduleFileExtensions: ['ts', 'js', 'html'],
-  testMatch: ['<rootDir>/src/**/__tests__/**/*.e2e-spec.ts'],
+  testMatch: ['<rootDir>/src/**/__tests__/**/*.e2e.spec.ts'],
   /** @nestjs/*, uid and load-esm are published only as ESM: Jest has to transform them to load them. */
   transformIgnorePatterns: [
     '/node_modules/(?!(\\.pnpm/)?(@nestjs\\+|@nestjs/|uid@|uid/|load-esm@|load-esm/))',

@@ -49,7 +49,7 @@ Example in `references/examples.md`, section "Code folders".
 ## Exported functions
 
 - Behavior goes in classes. `check-structure.mjs` only allows exported functions in `utils/`, in migrations, in `index.ts`, in configuration files and in its declared exception list (`FUNCTION_EXCEPTIONS`): the `define*` factories of `contracts/*/src/kit`, the `env.ts` schemas and `secret()` of config, and the tools' `main()`. <!-- id: backend-structure.16 -->
-- A new exception is added to that list with its reason and a test in `check-structure.test.mjs`. <!-- id: backend-structure.17 -->
+- A new exception is added to that list with its reason and a test in `check-structure.spec.mjs`. <!-- id: backend-structure.17 -->
 
 ## Tests
 
@@ -59,10 +59,10 @@ Example in `references/examples.md`, section "Code folders".
   - `__tests__/utils/` of a folder, if only that folder's tests use it;
   - the project's `src/__tests__/utils/`, if several folders use it. If another library needs it, it is exposed through the `@platform/<lib>/test-utils` alias.
 - Tests of a utility go in the `__tests__/` that contains it (for example `src/__tests__/fake-rate-limiter.spec.ts`), not in a nested `__tests__` inside `utils/`. <!-- id: backend-structure.21 -->
-- Integration tests end in `.int-spec.ts`. `check-structure.mjs` rejects `*.integration.spec.ts`, which would run as a unit test. <!-- id: backend-structure.22 -->
+- Every test ends in `.spec.ts`; integration tests in `.int.spec.ts`. `check-structure.mjs` rejects `*.integration.spec.ts`, which would run as a unit test, and the old `-spec.ts` and `.test.ts` suffixes. <!-- id: backend-structure.22 -->
 - Production code never imports anything from `__tests__/`. <!-- id: backend-structure.23 -->
-- An app has no end-to-end tests: a test that starts one app and calls it over HTTP is an integration test in `src/__tests__/<flow>.int-spec.ts`. `check-structure.mjs` rejects an `.e2e-spec.ts` outside `backend/e2e/`. <!-- id: backend-structure.24 -->
-- End-to-end suites, each a complete flow across services, live in `backend/e2e/` (tags `type:e2e` and `scope:e2e`): `platform-flow` with its `platform-flow:e2e` target and `deploy-smoke`. `backend/e2e/` holds no `.int-spec.ts`: a part of a flow is integration (`check-structure.mjs`). `platform-flow` is the only project that imports apps, and only through `@apps/<service>/test-utils` (`allowAppImports` in `backend/eslint.config.mjs`). <!-- id: backend-structure.25 -->
+- An app has no end-to-end tests: a test that starts one app and calls it over HTTP is an integration test in `src/__tests__/<flow>.int.spec.ts`. `check-structure.mjs` rejects an `.e2e.spec.ts` outside `backend/e2e/`. <!-- id: backend-structure.24 -->
+- End-to-end suites, each a complete flow across services, live in `backend/e2e/` (tags `type:e2e` and `scope:e2e`): `platform-flow` with its `platform-flow:e2e` target and `deploy-smoke`. `backend/e2e/` holds no `.int.spec.ts`: a part of a flow is integration (`check-structure.mjs`). `platform-flow` is the only project that imports apps, and only through `@apps/<service>/test-utils` (`allowAppImports` in `backend/eslint.config.mjs`). <!-- id: backend-structure.25 -->
 - Details in `backend-testing`. <!-- id: backend-structure.26 -->
 
 ## Build

@@ -1,4 +1,4 @@
-# User files and email. They also exist in the local environment (LocalStack).
+# User files and email.
 
 module "files_bucket" {
   count  = length(var.files_cors_allowed_origins) > 0 ? 1 : 0

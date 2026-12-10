@@ -803,25 +803,6 @@ run "listener_priorities_come_from_the_fixed_registry" {
   }
 }
 
-run "listener_priorities_do_not_depend_on_the_service_folders_of_the_environment" {
-  command = plan
-
-  variables {
-    environment = "local"
-    api         = { route_prefixes = ["/identity"] }
-    realtime    = { path_patterns = ["/identity/socket.io/*"] }
-    workers = {
-      commands = {}
-      reports  = {}
-    }
-  }
-
-  assert {
-    condition     = module.api_fargate[0].listener_rule_priority == 20 && module.realtime[0].listener_rule_priority == 20
-    error_message = "The priority comes from listener-priorities.json even in an environment without service folders, so adding or removing a folder never moves it."
-  }
-}
-
 run "a_service_without_a_registry_entry_has_no_listener_priority" {
   command = plan
 

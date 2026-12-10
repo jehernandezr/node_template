@@ -19,7 +19,7 @@ class ToolTestFiles {
   }
 
   /**
-   * Every `*.test.mjs` under the folder, relative to the root.
+   * Every `*.spec.mjs` under the folder, relative to the root.
    * @param {string} folder Folder to walk, relative to the root.
    * @returns {string[]} The test files.
    */
@@ -31,7 +31,7 @@ class ToolTestFiles {
       .filter(
         (entry) =>
           entry.isFile() &&
-          entry.name.endsWith('.test.mjs') &&
+          entry.name.endsWith('.spec.mjs') &&
           !entry.parentPath.includes('node_modules'),
       )
       .map((entry) => relative(this.root, join(entry.parentPath, entry.name)));

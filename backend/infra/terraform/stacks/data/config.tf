@@ -20,20 +20,10 @@ terraform {
   backend "s3" {}
 }
 
-# No local environment: locally PostgreSQL and Valkey run in the emulator stack (backend/infra/emulator).
 provider "aws" {
   region = var.region
 
   default_tags {
     tags = merge(local.common_tags, { Stack = "data" })
-  }
-}
-
-resource "terraform_data" "aws_only" {
-  lifecycle {
-    precondition {
-      condition     = !local.localstack
-      error_message = "The data stack is deployed only on AWS. Locally PostgreSQL and Valkey run in Docker."
-    }
   }
 }

@@ -1,6 +1,6 @@
 /**
  * Test for the layout/no-nest-outside-nest-folder rule in backend/eslint.config.mjs.
- * Run with `node --test .claude/skills/backend-structure/scripts/*.test.mjs`.
+ * Run with `node --test .claude/skills/backend-structure/scripts/*.spec.mjs`.
  */
 import assert from 'node:assert/strict';
 import { join } from 'node:path';

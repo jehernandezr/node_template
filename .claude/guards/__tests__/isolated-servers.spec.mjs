@@ -30,8 +30,8 @@ class ContainerSuites {
         'ls-files',
         '-co',
         '--exclude-standard',
-        'backend/**/*.int-spec.ts',
-        'backend/**/*.e2e-spec.ts',
+        'backend/**/*.int.spec.ts',
+        'backend/**/*.e2e.spec.ts',
       ],
       { cwd: root, encoding: 'utf8' },
     )

@@ -13,7 +13,6 @@ locals {
   route53_zone_id            = var.route53_zone_id != null ? var.route53_zone_id : try(local.global.hosted_zone.id, null)
   web_aliases                = var.web_aliases != null ? var.web_aliases : ["app.${local.zone_name}"]
   api_aliases                = var.api_aliases != null ? var.api_aliases : ["api.${local.zone_name}"]
-  cloudfront_required        = var.environment != "local"
 
   cloudfront_enabled = local.cloudfront_certificate_arn != null
   api_enabled        = local.cloudfront_enabled && local.http_api != null
@@ -29,8 +28,8 @@ resource "terraform_data" "edge_check" {
 
   lifecycle {
     precondition {
-      condition     = local.cloudfront_enabled || !local.cloudfront_required
-      error_message = "Outside local the edge stack creates CloudFront, its WAF and the DNS records: apply the global stack first, so its certificate and hosted zone are in its state."
+      condition     = local.cloudfront_enabled
+      error_message = "The edge stack creates CloudFront, its WAF and the DNS records: apply the global stack first, so its certificate and hosted zone are in its state."
     }
   }
 }

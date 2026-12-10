@@ -24,9 +24,9 @@ class TerraformRoleNames {
    */
   roles(): { file: string; name: string }[] {
     return ['modules', 'stacks'].flatMap((top) =>
-      readdirSync(join(this.root, top)).flatMap((folder) =>
-        this.#rolesOf(join(this.root, top, folder)),
-      ),
+      readdirSync(join(this.root, top), { withFileTypes: true })
+        .filter((entry) => entry.isDirectory())
+        .flatMap((entry) => this.#rolesOf(join(this.root, top, entry.name))),
     );
   }
 

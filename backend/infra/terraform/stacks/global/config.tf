@@ -15,10 +15,6 @@ terraform {
 provider "aws" {
   region = var.region
 
-  s3_use_path_style           = local.localstack
-  skip_credentials_validation = local.localstack
-  skip_metadata_api_check     = local.localstack
-
   default_tags {
     tags = merge(local.common_tags, { Stack = "global" })
   }

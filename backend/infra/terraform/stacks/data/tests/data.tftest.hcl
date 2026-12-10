@@ -271,20 +271,6 @@ run "a_deployed_environment_rejects_an_http_issuer" {
   expect_failures = [var.regions]
 }
 
-run "the_local_environment_accepts_http_regions" {
-  command = plan
-
-  variables {
-    environment = "local"
-    regions     = { us = { aws_region = "us-east-1", api_base_url = "http://localhost:3000", issuer = "http://localhost:3000" } }
-  }
-
-  assert {
-    condition     = var.regions["us"].issuer == "http://localhost:3000"
-    error_message = "The local environment runs on plain http."
-  }
-}
-
 # The proxy and replica resource ids are known at plan time through the overrides.
 run "services_reach_the_database_with_iam" {
   command = plan

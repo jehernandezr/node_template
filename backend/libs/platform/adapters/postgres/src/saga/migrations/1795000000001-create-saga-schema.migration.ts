@@ -5,7 +5,7 @@ import type { MigrationInterface, QueryRunner } from 'typeorm';
  * `step_log` tables, their `CHECK` constraints for status, direction and step status, the
  * log primary key and the three partial indexes. Generated from the
  * entities with `createSchemaBuilder().log()` and reviewed by hand: the
- * `up` statements match the schema that `saga-schema.int-spec.ts` verifies.
+ * `up` statements match the schema that `saga-schema.int.spec.ts` verifies.
  */
 export class CreateSagaSchema1795000000001 implements MigrationInterface {
   readonly name = 'CreateSagaSchema1795000000001';

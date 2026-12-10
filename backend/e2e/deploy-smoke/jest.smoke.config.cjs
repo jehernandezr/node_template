@@ -19,5 +19,5 @@ module.exports = {
     '^.+\\.[tj]s$': ['@swc/jest', swcJestConfig],
   },
   moduleFileExtensions: ['ts', 'js', 'html'],
-  testMatch: ['<rootDir>/src/**/__tests__/**/*.e2e-spec.ts'],
+  testMatch: ['<rootDir>/src/**/__tests__/**/*.e2e.spec.ts'],
 };

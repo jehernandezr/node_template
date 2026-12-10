@@ -21,18 +21,7 @@ locals {
     ses             = null
   }
 
-  # Against LocalStack the S3 backend needs the same endpoint and must skip the AWS validations.
-  remote_state_config = merge(
-    { bucket = var.state_bucket, region = coalesce(var.state_region, var.region) },
-    local.localstack ? {
-      endpoints                   = { s3 = var.aws_endpoint_url }
-      use_path_style              = true
-      skip_credentials_validation = true
-      skip_region_validation      = true
-      skip_requesting_account_id  = true
-      skip_metadata_api_check     = true
-    } : null,
-  )
+  remote_state_config = { bucket = var.state_bucket, region = coalesce(var.state_region, var.region) }
 
   # Terraform does not store null outputs in the state: they are filled in with null.
   platform = merge(local.platform_defaults, data.terraform_remote_state.platform.outputs)
