@@ -35,6 +35,7 @@ class Frontend:
         self.listening = {}
         self.tls = None
         self.names = lambda name: None
+        self.aliases = lambda name: None
         self.own_address = None
 
     def plane(self, host):
@@ -127,8 +128,13 @@ class Frontend:
         self.hand(connection, request, rest, source, port, secure)
 
     def hand(self, connection, request, rest, source, port, secure):
-        """Hands a request to the data plane of its host, or answers 404."""
+        """Hands a request to the data plane of its host, or of the endpoint a Route 53 record of its host points at, as
+        the DNS sent the client there, or answers 404."""
         plane = self.plane(request.host)
+        if plane is None:
+            endpoint = self.aliases(request.host)
+            plane = self.plane(endpoint) if endpoint else None
+            request.endpoint = endpoint if plane else None
         if plane is None:
             HttpExchange.respond(connection, 404, "text/plain", "Nothing in the emulator serves this host.\n")
             return

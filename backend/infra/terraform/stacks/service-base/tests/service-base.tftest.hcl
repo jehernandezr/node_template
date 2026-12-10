@@ -810,7 +810,7 @@ run "only_identity_receives_identity_region" {
 
   assert {
     condition     = length(aws_secretsmanager_secret.signing_keys) == 0 && output.signing_keys_task == null && output.seed_task == null
-    error_message = "Only identity owns a signing-key container, a signing-keys task and a seed task."
+    error_message = "Only identity owns a signing-key container and a signing-keys task, and tasks ships no seed."
   }
 
   assert {

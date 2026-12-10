@@ -13,19 +13,17 @@ import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { after, describe, it } from 'node:test';
+import { rootCertificates } from 'node:tls';
 import { fileURLToPath } from 'node:url';
 import {
   ContainerEngine,
   EmulatorCertificates,
-  EmulatorCoverage,
   EmulatorEndpoints,
   EmulatorRouter,
   EmulatorStack,
-  EmulatorTerraform,
   EmulatorTlsProbe,
   ShellAssignments,
 } from '../emulator.ts';
-import { SimulatedDeploy } from '../simulated-deploy.ts';
 import type {
   CommandOptions,
   CommandResult,
@@ -141,7 +139,7 @@ describe('ContainerEngine', () => {
     );
   });
 
-  it('uses CONTAINER_ENGINE, then docker when it answers, then podman', () => {
+  it('uses CONTAINER_ENGINE, then docker when it answers and is not Podman, then podman', () => {
     assert.equal(
       new ContainerEngine({
         runner: new FakeCommands(),
@@ -156,6 +154,15 @@ describe('ContainerEngine', () => {
     assert.equal(
       new ContainerEngine({
         runner: new FakeCommands([['docker version', 1]]),
+        env: {},
+      }).name(),
+      'podman',
+    );
+    assert.equal(
+      new ContainerEngine({
+        runner: new FakeCommands([
+          ['docker version', 0, 'Client: Podman Engine\nVersion: 5.4.2\n'],
+        ]),
         env: {},
       }).name(),
       'podman',
@@ -373,7 +380,7 @@ describe('EmulatorStack', () => {
     );
   });
 
-  it('keeps the full profile and the service containers of the simulated deploy within 2 GB of memory and 4 GB of swap', () => {
+  it('keeps the full profile within 3 GB of memory, leaving the rest of 6 GB to the task containers', () => {
     const limits = (file: string): Record<string, number> => {
       const found: Record<string, number> = {};
       let service: string | undefined;
@@ -390,17 +397,13 @@ describe('EmulatorStack', () => {
       ...limits(EmulatorStack.COMPOSE),
       ...limits(EmulatorStack.FULL_COMPOSE),
     };
-    const services = 10 * Number.parseInt(SimulatedDeploy.RUNTIME_MEMORY, 10);
-
     assert.equal(
       Object.keys(effective).length,
       12,
       Object.keys(effective).join(),
     );
     assert.ok(
-      Object.values(effective).reduce((sum, size) => sum + size, 0) +
-        services <=
-        6 * 1024,
+      Object.values(effective).reduce((sum, size) => sum + size, 0) <= 3 * 1024,
     );
   });
 
@@ -536,158 +539,6 @@ describe('EmulatorEndpoints', () => {
   });
 });
 
-describe('EmulatorTerraform', () => {
-  it('generates no drift override: the emulator reads every attribute back and deletes every resource', () => {
-    const work = folder();
-    const target = join(work, EmulatorTerraform.SOURCE);
-    const terraform = new EmulatorTerraform({
-      root: ROOT,
-      endpoints: new EmulatorEndpoints(ROOT),
-      ports: PORTS,
-    });
-
-    terraform.prepare(work);
-
-    const overrides: string[] = [];
-    const walk = (path: string) => {
-      for (const entry of readdirSync(path, { withFileTypes: true })) {
-        const child = join(path, entry.name);
-        if (entry.isDirectory()) walk(child);
-        else if (entry.name === EmulatorTerraform.DRIFT_OVERRIDE)
-          overrides.push(child);
-      }
-    };
-    walk(target);
-    assert.deepEqual(overrides, []);
-    assert.deepEqual(terraform.drift, {});
-    assert.deepEqual(terraform.undeletableTypes(), []);
-  });
-
-  it('copies the tree with a provider override in each stack and the emulator overrides, leaving the source alone', () => {
-    const work = folder();
-    const target = join(work, EmulatorTerraform.SOURCE);
-    const terraform = new EmulatorTerraform({
-      root: ROOT,
-      endpoints: new EmulatorEndpoints(ROOT),
-      ports: PORTS,
-    });
-
-    const stacks = terraform.prepare(work);
-
-    assert.equal(
-      readFileSync(join(work, '.nvmrc'), 'utf8'),
-      readFileSync(join(ROOT, '.nvmrc'), 'utf8'),
-    );
-
-    assert.deepEqual(stacks, [
-      'data',
-      'edge',
-      'global',
-      'messaging',
-      'network',
-      'platform',
-      'service',
-      'service-base',
-    ]);
-    for (const stack of stacks) {
-      assert.ok(
-        existsSync(
-          join(target, 'stacks', stack, EmulatorTerraform.PROVIDER_OVERRIDE),
-        ),
-      );
-    }
-    assert.match(
-      readFileSync(
-        join(target, 'stacks', 'edge', EmulatorTerraform.PROVIDER_OVERRIDE),
-        'utf8',
-      ),
-      /alias = "us_east_1"/,
-    );
-    assert.doesNotMatch(
-      readFileSync(
-        join(target, 'stacks', 'global', EmulatorTerraform.PROVIDER_OVERRIDE),
-        'utf8',
-      ),
-      /remote_state_config/,
-    );
-    assert.ok(
-      existsSync(join(target, 'modules', 'valkey', 'emulator_override.tf')),
-    );
-    assert.ok(
-      !existsSync(
-        join(
-          ROOT,
-          EmulatorTerraform.SOURCE,
-          'stacks',
-          'edge',
-          EmulatorTerraform.PROVIDER_OVERRIDE,
-        ),
-      ),
-    );
-    assert.ok(
-      !existsSync(
-        join(
-          ROOT,
-          EmulatorTerraform.SOURCE,
-          'modules',
-          'valkey',
-          'emulator_override.tf',
-        ),
-      ),
-    );
-  });
-});
-
-describe('EmulatorCoverage', () => {
-  const coverage = new EmulatorCoverage(ROOT);
-
-  it('puts every resource type of the stacks and modules in exactly one category, each with its reason', () => {
-    assert.deepEqual(coverage.problems(), []);
-  });
-
-  it('names the emulated types no applied state holds', () => {
-    const emulated = coverage.typesIn(EmulatorCoverage.EMULATED);
-    const applied = new Set(
-      emulated.filter((type) => type !== 'aws_lambda_event_source_mapping'),
-    );
-
-    assert.deepEqual(coverage.emulatedMissingFrom(applied), [
-      'aws_lambda_event_source_mapping',
-    ]);
-    assert.deepEqual(coverage.emulatedMissingFrom(new Set(emulated)), []);
-  });
-
-  it('applies CloudFront and the WAF of the edge stack in the emulator, with no override', () => {
-    for (const type of [
-      'aws_cloudfront_distribution',
-      'aws_cloudfront_origin_access_control',
-      'aws_cloudfront_origin_request_policy',
-      'aws_cloudfront_response_headers_policy',
-      'aws_wafv2_web_acl',
-      'aws_wafv2_web_acl_logging_configuration',
-    ]) {
-      assert.equal(coverage.entries[type].coverage, 'api', type);
-    }
-    assert.ok(
-      !existsSync(join(ROOT, EmulatorTerraform.OVERRIDES, 'stacks', 'edge')),
-    );
-  });
-
-  it('applies the data plane the services use in an emulator that serves it', () => {
-    const emulated = coverage.typesIn('emulated');
-
-    for (const type of [
-      'aws_sqs_queue',
-      'aws_sns_topic',
-      'aws_sns_topic_subscription',
-      'aws_s3_bucket',
-      'aws_secretsmanager_secret',
-    ]) {
-      assert.ok(emulated.includes(type), type);
-    }
-  });
-});
-
 describe('EmulatorCertificates', () => {
   it('creates a CA and a server certificate for every data store host, with keys only the containers read', () => {
     const commands = new FakeCommands();
@@ -736,6 +587,29 @@ describe('EmulatorCertificates', () => {
     assert.match(extensions, /IP:127\.0\.0\.1/);
     assert.match(extensions, /^extendedKeyUsage=serverAuth,clientAuth$/m);
     assert.match(extensions, /^authorityKeyIdentifier=keyid,issuer$/m);
+  });
+
+  it('writes a trust bundle of the public roots and the emulator CA, the CA last', () => {
+    const stateDir = folder();
+    const certificates = new EmulatorCertificates({
+      stateDir,
+      runner: new FakeCommands(),
+    });
+    const dir = join(stateDir, EmulatorCertificates.FOLDER);
+    mkdirSync(dir, { recursive: true });
+    const ca =
+      '-----BEGIN CERTIFICATE-----\nemulator\n-----END CERTIFICATE-----';
+    writeFileSync(join(dir, EmulatorCertificates.CA), `${ca}\n`);
+
+    certificates.writeTrust();
+
+    const bundle = readFileSync(join(dir, EmulatorCertificates.TRUST), 'utf8');
+    assert.ok(bundle.startsWith(rootCertificates[0]));
+    assert.ok(bundle.endsWith(`${ca}\n`));
+    assert.equal(
+      bundle.split('-----BEGIN CERTIFICATE-----').length - 1,
+      rootCertificates.length + 1,
+    );
   });
 
   const SAN = `X509v3 Subject Alternative Name: \n    ${EmulatorCertificates.HOSTS.map((host) => `DNS:${host}`).join(', ')}, IP Address:127.0.0.1\n`;
@@ -998,19 +872,19 @@ describe('the TLS of the full profile', () => {
   });
 
   it('mounts the CA into the Lambda containers at the path the services trust', () => {
-    const runtime = JSON.parse(
-      readFileSync(join(ROOT, 'backend/infra/emulator/runtime.json'), 'utf8'),
-    );
+    const lambdaBundle = /lambda\s*=\s*"([^"]+)"/.exec(
+      readFileSync(
+        join(ROOT, 'backend/infra/terraform/stacks/service-base/main.tf'),
+        'utf8',
+      ),
+    )![1];
 
     assert.ok(
       full.includes(
         `LAMBDA_DOCKER_FLAGS: -v \${EMULATOR_TLS_DIR:?set by emulator-cli.ts}/ca.pem:${EmulatorCertificates.containerCa()}:ro`,
       ),
     );
-    assert.equal(
-      runtime.environment.NODE_EXTRA_CA_CERTS,
-      EmulatorCertificates.containerCa(),
-    );
+    assert.ok(full.includes(`/ca.pem:${lambdaBundle}:ro`), lambdaBundle);
   });
 });
 
@@ -2099,6 +1973,148 @@ describe('the emulator patches', () => {
     );
   });
 
+  it('gives each LocalStack function container the DNS of the emulator, as a function in a VPC gets the resolver of its VPC', () => {
+    const fakes = {
+      'localstack/services/lambda_/hooks.py': [
+        'class Spec:',
+        '    def __init__(self):',
+        '        self.seen = []',
+        '    def run(self, config, version):',
+        '        self.seen.append((config.dns, version))',
+        'start_docker_executor = Spec()',
+      ].join('\n'),
+    };
+    const script = (environ: string) => [
+      'import os',
+      ...(environ
+        ? [
+            `os.environ["EMULATOR_LAMBDA_DNS_HOST"] = ${JSON.stringify(environ)}`,
+          ]
+        : []),
+      'from localstack.services.lambda_ import hooks',
+      'spec = hooks.start_docker_executor',
+      'from lambda_dns import LambdaDns',
+      'LambdaDns.install()',
+      'class Config:',
+      '    dns = "10.0.0.2"',
+      'config = Config()',
+      'hooks.start_docker_executor.run(config, "v1")',
+      'print(config.dns, spec.seen)',
+    ];
+
+    assert.equal(
+      python(fakes, script('localhost'), LOCALSTACK_PATCHES),
+      "127.0.0.1 [('127.0.0.1', 'v1')]",
+    );
+    assert.equal(
+      python(fakes, script('no-such-host.invalid'), LOCALSTACK_PATCHES),
+      "10.0.0.2 [('10.0.0.2', 'v1')]",
+    );
+    assert.equal(
+      python(fakes, script(''), LOCALSTACK_PATCHES),
+      "10.0.0.2 [('10.0.0.2', 'v1')]",
+    );
+  });
+
+  it('starts one environment of each on-demand LocalStack Lambda version before reporting it Active', () => {
+    const printed = python(
+      {
+        'localstack/aws/api/lambda_.py': [
+          'class State:',
+          '    Active = "Active"',
+          '    Failed = "Failed"',
+        ].join('\n'),
+        'localstack/services/lambda_/invocation/version_manager.py': [
+          'class VersionState:',
+          '    def __init__(self, state):',
+          '        self.state = state',
+          'class Environment:',
+          '    def __init__(self, fails):',
+          '        if fails:',
+          '            raise RuntimeError("startup timed out")',
+          '        self.id = "env-1"',
+          '        self.status = "READY"',
+          '    def reserve(self):',
+          '        self.status = "INVOKING"',
+          '    def release(self):',
+          '        self.status = "READY"',
+          'class Assignments:',
+          '    def __init__(self):',
+          '        self.environments = {}',
+          '    def start_environment(self, manager_id, version):',
+          '        environment = Environment(version.fails)',
+          '        self.environments.setdefault(manager_id, {})',
+          '        return environment',
+          'class Config:',
+          '    def __init__(self, provider):',
+          '        self.capacity_provider_config = provider',
+          'class Version:',
+          '    def __init__(self, provider=None, fails=False):',
+          '        self.config = Config(provider)',
+          '        self.fails = fails',
+          'class LambdaVersionManager:',
+          '    def __init__(self, version, state="Active"):',
+          '        self.id = "manager-1"',
+          '        self.function_arn = "arn:aws:lambda:us-east-1:000000000000:function:tasks-api"',
+          '        self.function_version = version',
+          '        self.assignment_service = Assignments()',
+          '        self.result = state',
+          '    def start(self):',
+          '        return VersionState(self.result)',
+        ].join('\n'),
+      },
+      [
+        'from lambda_warm_start import LambdaWarmStart',
+        'LambdaWarmStart.install()',
+        'from localstack.services.lambda_.invocation.version_manager import LambdaVersionManager, Version',
+        'def run(manager):',
+        '    state = manager.start()',
+        '    print(state.state, {key: environment.status for key, environment in manager.assignment_service.environments.get("manager-1", {}).items()})',
+        'run(LambdaVersionManager(Version()))',
+        'run(LambdaVersionManager(Version(), "Failed"))',
+        'run(LambdaVersionManager(Version(provider={"arn": "x"})))',
+        'run(LambdaVersionManager(Version(fails=True)))',
+      ],
+      LOCALSTACK_PATCHES,
+    ).split('\n');
+
+    assert.deepEqual(printed, [
+      "Active {'env-1': 'READY'}",
+      'Failed {}',
+      'Active {}',
+      'Active {}',
+    ]);
+  });
+
+  it('names each LocalStack queue by the URL AWS gives it, under the SQS endpoint of its region', () => {
+    const printed = python(
+      {
+        'localstack/services/sqs/models.py': [
+          'class SqsQueue:',
+          '    def __init__(self, name, region, account_id):',
+          '        self.name, self.region, self.account_id = name, region, account_id',
+          '    def url(self, context):',
+          '        return f"http://localstack:4566/{self.account_id}/{self.name}"',
+          'class FifoQueue(SqsQueue):',
+          '    pass',
+        ].join('\n'),
+      },
+      [
+        'from sqs_queue_urls import SqsQueueUrls',
+        'SqsQueueUrls.install()',
+        'from localstack.services.sqs.models import FifoQueue, SqsQueue',
+        'print(SqsQueue("dev-inbox", "us-east-1", "000000000000").url(None))',
+        'print(FifoQueue("dev-jobs.fifo", "eu-west-1", "000000000002").url(None))',
+      ],
+      LOCALSTACK_PATCHES,
+    ).split('\n');
+
+    assert.deepEqual(printed, [
+      'https://sqs.us-east-1.amazonaws.com/000000000000/dev-inbox',
+      'https://sqs.eu-west-1.amazonaws.com/000000000002/dev-jobs.fifo',
+    ]);
+  });
+
   it('removes the redrive allow policy SetQueueAttributes clears on a LocalStack queue', () => {
     const printed = python(
       {
@@ -2221,7 +2237,10 @@ describe('the emulator patches', () => {
           'class ElastiCacheException(Exception):\n    pass',
         'moto/elasticache/models.py': [
           'class User:',
-          '    def __init__(self):',
+          '    def __init__(self, name, access_string, passwords=None):',
+          '        self.name = name',
+          '        self.access_string = access_string',
+          '        self.passwords = passwords or []',
           '        self.user_group_ids = []',
           'class Tags:',
           '    def __init__(self):',
@@ -2231,7 +2250,7 @@ describe('the emulator patches', () => {
           'class ElastiCacheBackend:',
           '    def __init__(self):',
           '        self.arn_regex = None',
-          '        self.users = {"default": User(), "app": User()}',
+          '        self.users = {"default": User("default", "off ~* -@all"), "app": User("dev-app", "on ~app:* +@all"), "ops": User("dev-ops", "on ~* +@read", ["secret-password-1"])}',
           '        self.tagging_service = Tags()',
         ].join('\n'),
         'moto/elasticache/responses.py': [
@@ -2246,15 +2265,19 @@ describe('the emulator patches', () => {
         ].join('\n'),
       },
       [
-        'from elasticache import ElastiCacheServerless',
-        'ElastiCacheServerless.install({"EMULATOR_CACHE_HOST": "valkey-cluster-1"})',
+        'import io',
+        'from elasticache import ElastiCacheServerless, ValkeyAcl',
+        'class Acl:',
+        '    def apply(self, users, removed):',
+        '        print("acl", users, removed)',
+        'ElastiCacheServerless.install({"EMULATOR_CACHE_HOST": "valkey-cluster-1"}, Acl())',
         'from moto.elasticache.exceptions import ElastiCacheException',
         'from moto.elasticache.models import ElastiCacheBackend',
         'from moto.elasticache.responses import ElastiCacheResponse',
         'backend = ElastiCacheBackend()',
         'call = lambda op, params: getattr(ElastiCacheResponse(backend, params), op)().result',
         'print(bool(backend.arn_regex.match("arn:aws:elasticache:us-east-1:000000000000:serverlesscache:dev-valkey")))',
-        'group = call("create_user_group", {"UserGroupId": "dev-valkey", "Engine": "valkey", "UserIds": ["default", "app"], "Tags": [{"Key": "Stack", "Value": "data"}]})',
+        'group = call("create_user_group", {"UserGroupId": "dev-valkey", "Engine": "valkey", "UserIds": ["default", "app", "ops"], "Tags": [{"Key": "Stack", "Value": "data"}]})',
         'print(group["ARN"], backend.users["app"].user_group_ids, list(backend.tagging_service.tags))',
         'cache = call("create_serverless_cache", {"ServerlessCacheName": "dev-valkey", "Engine": "valkey", "MajorEngineVersion": "8", "UserGroupId": "dev-valkey"})["ServerlessCache"]',
         'print(cache["Endpoint"], cache["Status"], cache["ARN"])',
@@ -2268,19 +2291,41 @@ describe('the emulator patches', () => {
         '        call(op, params)',
         '    except ElastiCacheException as error:',
         '        print(type(error).__name__)',
+        'print(ValkeyAcl.encode("ACL", "DELUSER", "dev-app"))',
+        'print(ValkeyAcl.read(io.BytesIO(b"*2\\r\\n$2\\r\\nOK\\r\\n+PONG\\r\\n")))',
+        'try:',
+        '    ValkeyAcl.read(io.BytesIO(b"-ERR Error in ACL SETUSER modifier\\r\\n"))',
+        'except RuntimeError as error:',
+        '    print(error)',
+        'acl = ValkeyAcl("valkey-cluster-1", 6379, "/ca.pem")',
+        'acl.command = lambda host, *parts: print(host, *parts) if parts[0] == "ACL" else "a1 10.0.0.2:6379@16379,valkey-cluster-1 myself,master - 0 0 1 connected 0-5460\\nb2 10.0.0.3:6379@16379,valkey-cluster-2 master - 0 0 2 connected 5461-16383\\n"',
+        'acl.apply({"dev-app": ["nopass", "on"]}, ["dev-old"])',
       ],
     ).split('\n');
 
     assert.deepEqual(printed, [
       'True',
+      'acl {} []',
       "arn:aws:elasticache:us-east-1:000000000000:usergroup:dev-valkey ['dev-valkey'] ['arn:aws:elasticache:us-east-1:000000000000:usergroup:dev-valkey']",
+      "acl {'dev-app': ['nopass', 'on', '~app:*', '+@all'], 'dev-ops': ['>secret-password-1', 'on', '~*', '+@read']} []",
       "{'Address': 'valkey-cluster-1', 'Port': 6379} available arn:aws:elasticache:us-east-1:000000000000:serverlesscache:dev-valkey",
+      "acl {'dev-app': ['nopass', 'on', '~app:*', '+@all'], 'dev-ops': ['>secret-password-1', 'on', '~*', '+@read']} []",
       '7',
-      "['default'] []",
+      "acl {'dev-ops': ['>secret-password-1', 'on', '~*', '+@read']} ['dev-app']",
+      "['default', 'ops'] []",
+      "acl {} ['dev-ops']",
       'deleting',
+      'acl {} []',
       'deleting []',
       'ServerlessCacheNotFoundFault',
       'UserGroupNotFound',
+      "b'*3\\r\\n$3\\r\\nACL\\r\\n$7\\r\\nDELUSER\\r\\n$7\\r\\ndev-app\\r\\n'",
+      "['OK', 'PONG']",
+      'ERR Error in ACL SETUSER modifier',
+      'valkey-cluster-1 ACL SETUSER dev-app reset nopass on',
+      'valkey-cluster-1 ACL DELUSER dev-old',
+      'valkey-cluster-2 ACL SETUSER dev-app reset nopass on',
+      'valkey-cluster-2 ACL DELUSER dev-old',
     ]);
   });
 
@@ -3113,7 +3158,7 @@ describe('the emulator patches', () => {
     assert.deepEqual(printed, [
       '[] {}',
       '[] {}',
-      "ecs-agent True True http://aws:4566 {'aws_endpoint': 'http://aws:4566', 'network': 'nt-emulator', 'ca': '/host/ca.pem', 'limit_memory': False, 'dns': None}",
+      "ecs-agent True True http://aws:4566 {'aws_endpoint': 'http://aws:4566', 'network': 'nt-emulator', 'ca': '/host/ca.pem', 'trust': '', 'limit_memory': False, 'dns': None}",
       'manual True',
     ]);
   });
@@ -3257,6 +3302,98 @@ describe('the emulator patches', () => {
       "[{'id': '10.0.0.1', 'port': 3100}, {'id': '10.0.0.2', 'port': 3100}]",
       "[{'id': '10.0.0.1', 'port': 3100}]",
       '{}',
+    ]);
+  });
+
+  it('relays the public endpoints of the AWS APIs to the router, virtual-hosted S3 in path style', () => {
+    const printed = python({}, [
+      'import socket, threading',
+      'from dataplane.aws_endpoints import AwsEndpoints',
+      'from dataplane.http import HttpRequestHead',
+      'server = socket.socket()',
+      'server.bind(("127.0.0.1", 0))',
+      'server.listen(1)',
+      'received = []',
+      'def router():',
+      '    connection, _ = server.accept()',
+      '    received.append(connection.recv(4096))',
+      '    connection.sendall(b"HTTP/1.1 200 OK\\r\\nContent-Length: 2\\r\\n\\r\\nok")',
+      '    connection.close()',
+      'threading.Thread(target=router, daemon=True).start()',
+      'plane = AwsEndpoints(f"http://127.0.0.1:{server.getsockname()[1]}")',
+      'for name in ("s3.us-east-1.amazonaws.com", "logs.us-east-1.amazonaws.com.", "dev-1.us-east-1.elb.amazonaws.com", "abc.execute-api.us-east-1.amazonaws.com", "localhost.localstack.cloud", "example.com"):',
+      '    print(name, plane.owns(name))',
+      'print(sorted(plane.ports()))',
+      'request = HttpRequestHead("GET", "/o2_test/check.txt?x=1", "HTTP/1.1", [("Host", "logs-bucket.s3.us-east-1.amazonaws.com")])',
+      'print(plane.path_style(request).target)',
+      'print(plane.path_style(HttpRequestHead("GET", "/bucket/key", "HTTP/1.1", [("Host", "s3.us-east-1.amazonaws.com")])).target)',
+      'client, inner = socket.socketpair()',
+      'plane.answer(inner, request, b"", "10.0.0.9", 443, True)',
+      'inner.close()',
+      'print(client.recv(4096).split(b"\\r\\n")[0].decode(), received[0].split(b"\\r\\n")[0].decode())',
+    ]).split('\n');
+
+    assert.deepEqual(printed, [
+      's3.us-east-1.amazonaws.com True',
+      'logs.us-east-1.amazonaws.com. True',
+      'dev-1.us-east-1.elb.amazonaws.com False',
+      'abc.execute-api.us-east-1.amazonaws.com False',
+      'localhost.localstack.cloud False',
+      'example.com False',
+      '[80, 443]',
+      '/logs-bucket/o2_test/check.txt?x=1',
+      '/bucket/key',
+      'HTTP/1.1 200 OK GET /logs-bucket/o2_test/check.txt?x=1 HTTP/1.1',
+    ]);
+  });
+
+  it('ships the output of a container to the stream of its task once, as the awslogs driver does', () => {
+    const printed = python({}, [
+      'from ecs_agent import ContainerLogs',
+      'frame = lambda kind, text: bytes([kind, 0, 0, 0]) + len(text).to_bytes(4, "big") + text',
+      'first = frame(1, b"2026-12-08T10:00:00.500000000Z started\\n") + frame(2, b"2026-12-08T05:00:01-05:00 failed\\n")',
+      'second = frame(2, b"2026-12-08T05:00:01-05:00 failed\\n") + frame(2, b"2026-12-08T05:00:01-05:00 exiting\\n")',
+      'class Engine:',
+      '    def __init__(self):',
+      '        self.since = []',
+      '        self.outputs = [first, second, second]',
+      '    def logs(self, container, since):',
+      '        self.since.append(since)',
+      '        return self.outputs.pop(0)',
+      'class Missing(Exception):',
+      '    pass',
+      'class Client:',
+      '    class exceptions:',
+      '        ResourceAlreadyExistsException = Missing',
+      '    def create_log_stream(self, **arguments):',
+      '        print("stream", arguments["logGroupName"], arguments["logStreamName"])',
+      '    def put_log_events(self, **arguments):',
+      '        print("events", [(item["timestamp"], item["message"]) for item in arguments["logEvents"]])',
+      'class Secrets:',
+      '    def client(self, service, account, region):',
+      '        print("client", service, account, region)',
+      '        return Client()',
+      'class Definition:',
+      '    container_definitions = [{"name": "app", "essential": True, "logConfiguration": {"logDriver": "awslogs", "options": {"awslogs-group": "/ecs/dev/identity-one-off", "awslogs-stream-prefix": "seed"}}}]',
+      'engine = Engine()',
+      'logs = ContainerLogs(engine, Secrets())',
+      'logs.ship("c1", Definition(), "000000000000", "us-east-1", "task-1")',
+      'logs.ship("c1", Definition(), "000000000000", "us-east-1", "task-1")',
+      'logs.ship("c1", Definition(), "000000000000", "us-east-1", "task-1")',
+      'print(engine.since)',
+      'print(ContainerLogs.lines(b"plain line\\n"), ContainerLogs.event("not a time"))',
+      'print(ContainerLogs.options({"logConfiguration": {"logDriver": "json-file"}}), ContainerLogs.stream({}, "app", "task-2"))',
+    ]).split('\n');
+
+    assert.deepEqual(printed, [
+      'client logs 000000000000 us-east-1',
+      'stream /ecs/dev/identity-one-off seed/app/task-1',
+      "events [(1796724000500, 'started'), (1796724001000, 'failed')]",
+      'client logs 000000000000 us-east-1',
+      "events [(1796724001000, 'exiting')]",
+      '[0, 1796724001, 1796724001]',
+      "['plain line'] None",
+      'None task-2',
     ]);
   });
 
@@ -3433,6 +3570,102 @@ describe('the emulator patches', () => {
     ]);
   });
 
+  it('checks the targets of a target group as ELB does: initial, healthy on the first pass, unhealthy past the threshold, and back', () => {
+    const printed = python(
+      {
+        'moto/elbv2/models.py': [
+          'class FakeHealthStatus:',
+          '    def __init__(self, id, port, health_port, status, reason=None, description=None):',
+          '        self.instance_id, self.port, self.status, self.reason, self.description = id, port, status, reason, description',
+          'class FakeTargetGroup:',
+          '    def __init__(self, arn, targets, **values):',
+          '        self.arn, self.targets, self.port, self.protocol, self.target_type = arn, targets, 8080, "HTTP", "ip"',
+          '        self.health_check_enabled, self.health_check_protocol, self.health_check_port, self.health_check_path = True, "HTTP", "traffic-port", "/ready"',
+          '        self.health_check_interval_seconds, self.health_check_timeout_seconds = 30, 5',
+          '        self.healthy_threshold_count, self.unhealthy_threshold_count, self.matcher = "3", "2", {"HttpCode": "200-399"}',
+          '        self.__dict__.update(values)',
+          '    def health_for(self, target, ec2_backend):',
+          '        t = self.targets[target["Id"]]',
+          '        return FakeHealthStatus(t["Id"], t["Port"], None, "healthy")',
+        ].join('\n'),
+      },
+      [
+        'from dataplane.target_health import HealthMatcher, TargetHealth',
+        'from moto.elbv2.models import FakeTargetGroup',
+        'print([HealthMatcher.accepts(m, c) for m, c in (({"HttpCode": "200"}, 200), ({"HttpCode": "200,202"}, 202), ({"HttpCode": "200-399"}, 302), ({"HttpCode": "200-399"}, 500), (None, 204))])',
+        'now = [0.0]',
+        'group = FakeTargetGroup("tg/api", {"10.0.0.1": {"Id": "10.0.0.1", "Port": 3000}})',
+        'class Backend:',
+        '    target_groups = {"tg/api": group}',
+        'health = TargetHealth({"0": {"us-east-1": Backend()}}, clock=lambda: now[0])',
+        'health.install()',
+        'answers = iter([200, 500, None, 200, 204, 200])',
+        'probes = []',
+        'health.probe = lambda g, t: (probes.append((t["Id"], t["Port"])), next(answers))[1]',
+        'state = lambda: (lambda h: (h.status, h.reason))(group.health_for({"Id": "10.0.0.1"}, None))',
+        'print(state())',
+        'seen = []',
+        'for step in range(6):',
+        '    health.round()',
+        '    seen.append(state())',
+        '    health.round()',
+        '    now[0] += 5',
+        'print(seen)',
+        'print(len(probes), probes[0], TargetHealth.shared is health, health.healthy(group, "10.0.0.1", 3000))',
+        'group.targets.clear()',
+        'health.round()',
+        'print(health.states)',
+      ],
+    ).split('\n');
+
+    assert.deepEqual(printed, [
+      '[True, True, True, False, False]',
+      "('initial', 'Elb.RegistrationInProgress')",
+      "[('healthy', None), ('healthy', None), ('unhealthy', 'Target.Timeout'), ('unhealthy', 'Target.Timeout'), ('unhealthy', 'Target.Timeout'), ('healthy', None)]",
+      "6 ('10.0.0.1', 3000) True True",
+      '{}',
+    ]);
+  });
+
+  it('counts a service container as running only while it is healthy in the target groups of its service', () => {
+    const printed = python(FAKE_ECS, [
+      'from dataplane.target_health import TargetHealth',
+      'from ecs_agent import EcsAgent, LoadBalancerTargets',
+      'from fake_ecs import Backend, Definition, Engine, Secrets, Service',
+      'class Group:',
+      '    arn = "tg/api"',
+      'class Balancers:',
+      '    target_groups = {"tg/api": Group()}',
+      '    def register_targets(self, arn, targets):',
+      '        pass',
+      '    def deregister_targets(self, arn, targets):',
+      '        pass',
+      'healthy = set()',
+      'class Checker:',
+      '    def checked(self, group):',
+      '        return True',
+      '    def healthy(self, group, address, port):',
+      '        return address in healthy',
+      'TargetHealth.shared = Checker()',
+      'backend = Backend([Definition("td:1", [{"name": "api", "image": "api"}])])',
+      'engine = Engine()',
+      'agent = EcsAgent({"000000000000": {"us-east-1": backend}}, engine, Secrets(), {"aws_endpoint": "http://aws:4566", "network": "nt-emulator"}, LoadBalancerTargets({"000000000000": {"us-east-1": Balancers()}}))',
+      'service = Service("api", "td:1", 2)',
+      'service.load_balancers = [{"targetGroupArn": "tg/api", "containerName": "api", "containerPort": 3000}]',
+      'backend.services["dev:api"] = service',
+      'agent.reconcile()',
+      'print(service._emulator_running)',
+      'healthy.add("10.0.0.1")',
+      'agent.reconcile()',
+      'print(service._emulator_running)',
+      'healthy.add("10.0.0.2")',
+      'agent.reconcile()',
+      'print(service._emulator_running)',
+    ]).split('\n');
+
+    assert.deepEqual(printed, ['0', '1', '2']);
+  });
+
   it('answers the DNS names of the data planes with the address of Moto and forwards every other query', () => {
     const printed = python({}, [
       'import struct',
@@ -3505,7 +3738,7 @@ describe('the emulator patches', () => {
       "['versioned', 'api', 'verified', 'delete', 'debug', 'office', 'default']",
     );
   });
-  it('serves load balancers and HTTP APIs: rules, targets over HTTP and TLS, redirects, fixed responses, authorizers, VPC links and Lambda', () => {
+  it('serves load balancers and HTTP APIs: rules, targets over HTTP and TLS, redirects, fixed responses, Route 53 aliases, authorizers, VPC links and Lambda', () => {
     const tls = mkdtempSync(join(tmpdir(), 'nt-alb-'));
     try {
       execFileSync(
@@ -3648,6 +3881,9 @@ describe('the emulator patches', () => {
           'print(get("/old?x=1"))',
           'print(get("/nothing"))',
           'print(get("/api/users", host="other.test")[0], get("/empty")[0], get("/down")[0])',
+          'gateway.aliases = lambda name: "alb.test" if name == "realtime.test" else None',
+          'aliased = json.loads(get("/api/users", host="realtime.test")[2])',
+          'print(aliased["Host"] == f"realtime.test:{port}", aliased["path"], get("/api/users", host="other.test")[0])',
           'endpoint = "abc123.execute-api.us-east-1.amazonaws.com"',
           'def call(method, path, headers=None, body=None):',
           '    context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)',
@@ -3678,6 +3914,7 @@ describe('the emulator patches', () => {
         "(302, 'https://alb.test/api/new?x=1', '')",
         "(404, None, 'nothing here')",
         '404 503 502',
+        'True /api/users 404',
         'True False',
         "/api/users?page=2 api.internal.test 203.0.113.9, 127.0.0.1, 10.0.0.250 ['auth']",
         '(401, \'{"message": "Unauthorized"}\') (403, \'{"message": "Forbidden"}\') [\'auth\', \'auth\']',

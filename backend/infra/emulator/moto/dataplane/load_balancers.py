@@ -19,6 +19,7 @@ import itertools
 import random
 
 from dataplane.http import HttpExchange
+from dataplane.target_health import TargetHealth
 
 
 class ListenerRules:
@@ -160,7 +161,7 @@ class LoadBalancers:
 
     def answer(self, connection, request, rest, source, port, secure):
         """Answers one request to the DNS name of a load balancer with the action of its rule."""
-        backend, balancer = self.directory.find(request.host)
+        backend, balancer = self.directory.find(request.served_host)
         listener = self.directory.listener(balancer, port)
         if listener is None:
             return HttpExchange.respond(connection, 404, "text/plain", "No listener of the load balancer listens on this port.\n")
@@ -205,10 +206,15 @@ class LoadBalancers:
         return weighted[-1][0]
 
     def next_target(self, group):
-        """Returns the next registered target of a target group, in turn, or None."""
+        """Returns the next registered target of a target group, in turn, among the healthy ones while one is, as ELB
+        routes, or None."""
         if group is None or not group.targets:
             return None
         targets = sorted(group.targets.values(), key=lambda item: (item["Id"], int(item["Port"])))
+        checker = TargetHealth.shared
+        if checker is not None and checker.checked(group):
+            healthy = [item for item in targets if checker.healthy(group, item["Id"], item["Port"])]
+            targets = healthy or targets
         turn = self.turns.setdefault(group.arn, itertools.count())
         return targets[next(turn) % len(targets)]
 

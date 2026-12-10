@@ -1,8 +1,21 @@
+import { AwsClientFactory } from '@platform/adapters-aws';
 import { MailboxFactory } from '../mailbox-factory.ts';
 import { MailboxKind } from '../mailbox-kind.enum.ts';
 import { MailpitMailbox } from '../mailpit-mailbox.ts';
 import { SesInboxMailbox } from '../ses-inbox-mailbox.ts';
 import { SmokeSettings } from '../smoke-settings.ts';
+
+/** Records the settings of each SQS client it creates. */
+class RecordingClients extends AwsClientFactory {
+  readonly sqsSettings: Parameters<AwsClientFactory['sqs']>[0][] = [];
+
+  override sqs(
+    settings: Parameters<AwsClientFactory['sqs']>[0],
+  ): ReturnType<AwsClientFactory['sqs']> {
+    this.sqsSettings.push(settings);
+    return super.sqs(settings);
+  }
+}
 
 describe('MailboxFactory', () => {
   const base = {
@@ -40,5 +53,34 @@ describe('MailboxFactory', () => {
     } finally {
       mailbox.close();
     }
+  });
+
+  it('points the SQS client at the AWS endpoint of the run, so a queue URL never sends it elsewhere', () => {
+    const clients = new RecordingClients();
+    const settings = {
+      ...base,
+      SMOKE_MAILBOX: MailboxKind.SesSqs,
+      SMOKE_INBOX_QUEUE_URL:
+        'https://sqs.us-east-1.amazonaws.com/000000000000/inbox',
+      AWS_REGION: 'us-east-1',
+    };
+
+    new MailboxFactory(clients)
+      .open(
+        SmokeSettings.from({
+          ...settings,
+          AWS_ENDPOINT_URL: 'http://localhost.localstack.cloud:4566',
+        }),
+      )
+      .close();
+    new MailboxFactory(clients).open(SmokeSettings.from(settings)).close();
+
+    expect(clients.sqsSettings).toEqual([
+      {
+        AWS_REGION: 'us-east-1',
+        AWS_ENDPOINT_URL: 'http://localhost.localstack.cloud:4566',
+      },
+      { AWS_REGION: 'us-east-1' },
+    ]);
   });
 });

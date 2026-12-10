@@ -11,12 +11,13 @@ export type MailboxSettings =
       readonly kind: MailboxKind.SesSqs;
       readonly queueUrl: string;
       readonly region: string;
+      readonly endpoint?: string;
     };
 
 /**
  * What the suite runs against: the public base URL of the environment (`SMOKE_BASE_URL`), the domain of the
  * addresses it signs up with (`SMOKE_EMAIL_DOMAIN`) and the mailbox that receives them (`SMOKE_MAILBOX`, with
- * `SMOKE_MAILPIT_URL`, or `SMOKE_INBOX_QUEUE_URL` and `AWS_REGION`).
+ * `SMOKE_MAILPIT_URL`, or `SMOKE_INBOX_QUEUE_URL`, `AWS_REGION` and, on the emulator, `AWS_ENDPOINT_URL`).
  */
 export class SmokeSettings {
   private static readonly HTTP_URL = z.url({ protocol: /^https?$/ });
@@ -74,6 +75,17 @@ export class SmokeSettings {
       );
       return { kind, url: new URL(url) };
     }
+    const endpoint =
+      env.AWS_ENDPOINT_URL === undefined
+        ? {}
+        : {
+            endpoint: SmokeSettings.read(
+              env,
+              'AWS_ENDPOINT_URL',
+              SmokeSettings.HTTP_URL,
+              'the http(s) URL of the AWS endpoint',
+            ),
+          };
     return {
       kind,
       queueUrl: SmokeSettings.read(
@@ -88,6 +100,7 @@ export class SmokeSettings {
         SmokeSettings.REGION,
         'an AWS region',
       ),
+      ...endpoint,
     };
   }
 

@@ -26,7 +26,7 @@ backend/infra/
 │   ├── .tflint-version      tflint version used in CI
 │   └── .tflint.hcl          tflint rules (includes the AWS ruleset)
 ├── scripts/                 bootstrap-account.sh, deploy-aws.sh, tf-validate.ts, config-coverage-cli.ts, check_vendor.py and fetch-rds-ca-bundle.sh
-├── rehearsal/               What rehearses a deploy without AWS: artifact smoke, local smoke, emulator, simulated deploy, staging rehearsal
+├── rehearsal/               What rehearses a deploy without AWS: artifact smoke, local smoke, the emulator and emulator:deploy
 └── local/                   PostgreSQL init.sql, LocalStack, the OpenTelemetry Collector and the local smoke stack
 ```
 

@@ -264,7 +264,7 @@ class HttpApis:
 
     def answer(self, connection, request, rest, source, port, secure):
         """Answers one request to the endpoint of an HTTP API."""
-        api = self.find(request.host)
+        api = self.find(request.served_host)
         staged = self.stage_of(api, request.path)
         if staged is None:
             return self.message(connection, 404, "Not Found")

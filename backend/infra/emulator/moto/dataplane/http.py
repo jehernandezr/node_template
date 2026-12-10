@@ -21,6 +21,7 @@ class HttpRequestHead:
         parsed = urllib.parse.urlsplit(target)
         self.path = parsed.path or "/"
         self.query = parsed.query
+        self.endpoint = None
 
     @staticmethod
     def read(connection):
@@ -53,6 +54,11 @@ class HttpRequestHead:
         if host.startswith("["):
             return host.split("]")[0] + "]"
         return host.split(":")[0]
+
+    @property
+    def served_host(self):
+        """Returns the name of the endpoint the request reached: the one a DNS record of the host points at, or the host."""
+        return self.endpoint or self.host
 
     @property
     def upgrade(self):

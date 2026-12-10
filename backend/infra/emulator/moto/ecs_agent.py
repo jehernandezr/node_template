@@ -13,14 +13,19 @@ Each container runs the essential container of its task definition: the image pu
 command, entry point, variables and secrets, the latter read from the Secrets Manager or Parameter Store of its
 account; on the emulator network, with the AWS endpoint of the emulator and the credentials of a session of the task
 role, assumed in the STS of the emulator as ECS assumes it (test credentials of its account when the task definition
-names no role), and with the CA of the emulator where the task points Node at its trust bundle. Its memory is limited
+names no role), and with the CA of the emulator where the task points Node at its trust bundle and in the system trust
+bundle, beside the public roots, as the endpoints of AWS are trusted on Fargate. Its memory is limited
 to that of the task definition when the engine can limit memory. A service container is registered in the target
 groups of the load balancers and of the VPC Lattice configurations of its service, at the port of its port mapping.
+The output of a container whose definition logs with the awslogs driver goes to its CloudWatch Logs group, in the
+stream `<prefix>/<container name>/<task id>`, every round while it runs and once more when it exits.
 """
 
+import datetime
 import http.client
 import json
 import os
+import re
 import socket
 import sys
 import threading
@@ -134,6 +139,124 @@ class Engine:
         """Stops and removes a container."""
         self.call("DELETE", f"/containers/{container}?force=true")
 
+    def logs(self, container, since):
+        """Returns the raw output of a container since a Unix time in seconds, each line with its timestamp."""
+        connection = EngineSocket(self.path)
+        try:
+            connection.request(
+                "GET", f"{self.VERSION}/containers/{container}/logs?stdout=1&stderr=1&timestamps=1&since={since}"
+            )
+            response = connection.getresponse()
+            data = response.read()
+            if response.status >= 400:
+                raise RuntimeError(f"the engine did not return the logs of {container}: {response.status}")
+            return data
+        finally:
+            connection.close()
+
+
+class ContainerLogs:
+    """Sends the output of containers to CloudWatch Logs as the awslogs log driver does."""
+
+    DRIVER = "awslogs"
+    BATCH = 1000
+
+    def __init__(self, engine, secrets):
+        """Takes the engine and the secrets reader, whose clients reach the CloudWatch Logs of each account."""
+        self.engine = engine
+        self.secrets = secrets
+        self.shipped = {}
+        self.streams = set()
+
+    @staticmethod
+    def options(container):
+        """Returns the awslogs options of a container definition, or None when it logs otherwise."""
+        configuration = container.get("logConfiguration") or {}
+        if configuration.get("logDriver") != ContainerLogs.DRIVER:
+            return None
+        return configuration.get("options") or {}
+
+    @staticmethod
+    def stream(options, name, task_id):
+        """Returns the stream of a container of a task: `<prefix>/<container name>/<task id>`, or the task id."""
+        prefix = options.get("awslogs-stream-prefix")
+        return f"{prefix}/{name}/{task_id}" if prefix else task_id
+
+    @staticmethod
+    def lines(data):
+        """Returns the lines of the output of a container: the frames of a multiplexed stream, or plain text."""
+        if len(data) >= 8 and data[0] in (0, 1, 2) and data[1:4] == b"\x00\x00\x00":
+            text, offset = b"", 0
+            while offset + 8 <= len(data):
+                size = int.from_bytes(data[offset + 4 : offset + 8], "big")
+                text += data[offset + 8 : offset + 8 + size]
+                offset += 8 + size
+            data = text
+        return [line for line in data.decode("utf-8", "replace").splitlines() if line]
+
+    STAMP = re.compile(r"^(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d)(?:\.(\d+))?(Z|[+-]\d\d:\d\d)$")
+
+    @staticmethod
+    def event(line):
+        """Returns the timestamp in nanoseconds and the message of a line `<RFC 3339 time> <message>`, as Docker
+        (`...Z`, nanoseconds) and Podman (with its offset) print it, or None."""
+        stamp, _, message = line.partition(" ")
+        match = ContainerLogs.STAMP.match(stamp)
+        if match is None:
+            return None
+        whole, fraction, zone = match.groups()
+        moment = datetime.datetime.fromisoformat(whole + ("+00:00" if zone == "Z" else zone))
+        nanoseconds = int(((fraction or "") + "000000000")[:9])
+        return int(moment.timestamp()) * 1_000_000_000 + nanoseconds, message
+
+    def ship(self, container, definition, account, region, task_id):
+        """Sends the output a container wrote since the last call to the stream of its task, when its definition logs
+        with awslogs, and logs a failure without raising."""
+        item = next((entry for entry in definition.container_definitions if entry.get("essential", True)), None)
+        options = self.options(item or {})
+        if options is None or not options.get("awslogs-group"):
+            return
+        try:
+            last, seen = self.shipped.get(container, (0, 0))
+            events, skipped = [], 0
+            for line in self.lines(self.engine.logs(container, last // 1_000_000_000)):
+                parsed = self.event(line)
+                if parsed is None or parsed[0] < last:
+                    continue
+                if parsed[0] == last and skipped < seen:
+                    skipped += 1
+                    continue
+                events.append(parsed)
+            if not events:
+                return
+            client = self.secrets.client("logs", account, options.get("awslogs-region") or region)
+            group = options["awslogs-group"]
+            stream = self.stream(options, item.get("name", "app"), task_id)
+            if (account, group, stream) not in self.streams:
+                try:
+                    client.create_log_stream(logGroupName=group, logStreamName=stream)
+                except client.exceptions.ResourceAlreadyExistsException:
+                    pass
+                self.streams.add((account, group, stream))
+            for start in range(0, len(events), self.BATCH):
+                batch = events[start : start + self.BATCH]
+                client.put_log_events(
+                    logGroupName=group,
+                    logStreamName=stream,
+                    logEvents=[
+                        {"timestamp": stamp // 1_000_000, "message": message} for stamp, message in batch
+                    ],
+                )
+            newest = events[-1][0]
+            same = sum(1 for stamp, _ in events if stamp == newest)
+            self.shipped[container] = (newest, same + (seen if newest == last else 0))
+        except Exception as error:
+            print(f"ecs agent: logs of {container}: {error}", flush=True)
+
+    def forget(self, container):
+        """Forgets a removed container."""
+        self.shipped.pop(container, None)
+
 
 class TaskSecrets:
     """Reads the secrets of a container definition from the Secrets Manager or Parameter Store of its account."""
@@ -210,6 +333,26 @@ class LoadBalancerTargets:
         for arn, port in wanted:
             backend.register_targets(arn, [{"Id": address, "Port": port}])
         self.registered[container] = {"backend": backend, "address": address, "targets": wanted}
+
+    def healthy(self, container):
+        """Tells whether a registered container is healthy in every target group of its service, as the health checks
+        of the load balancers see it; a container no group holds, or without the checks, counts as healthy."""
+        known = self.registered.get(container)
+        checker = self.checker()
+        if known is None or checker is None:
+            return True
+        for arn, port in known["targets"]:
+            group = known["backend"].target_groups.get(arn)
+            if group is not None and checker.checked(group) and not checker.healthy(group, known["address"], port):
+                return False
+        return True
+
+    @staticmethod
+    def checker():
+        """Returns the health checker of the load balancer data plane, or None when it does not run."""
+        from dataplane.target_health import TargetHealth
+
+        return TargetHealth.shared
 
     def release(self, container):
         """Deregisters a container from every target group it was registered in."""
@@ -294,15 +437,17 @@ class EcsAgent:
     OWNER = "nt-emulator.ecs.owner"
     DEFINITION = "nt-emulator.ecs.definition"
     TRUST_VARIABLES = ("NODE_EXTRA_CA_CERTS",)
+    SYSTEM_TRUST = "/etc/ssl/certs/ca-certificates.crt"
     INTERVAL_SECONDS = 2
     TASK_MODEL = "ecs::task"
     MEBIBYTE = 1024 * 1024
 
     SESSION = "ecs-task"
 
-    def __init__(self, backends, engine, secrets, settings, targets=None, lattice=None):
-        """Takes the Moto ECS backends, the engine, the secrets reader, the settings of the emulator and the registries
-        of load balancer and VPC Lattice targets."""
+    def __init__(self, backends, engine, secrets, settings, targets=None, lattice=None, logs=None):
+        """Takes the Moto ECS backends, the engine, the secrets reader, the settings of the emulator, the registries
+        of load balancer and VPC Lattice targets and the shipper of container output to CloudWatch Logs."""
+        self.logs = logs
         self.backends = backends
         self.engine = engine
         self.secrets = secrets
@@ -340,6 +485,8 @@ class EcsAgent:
             for name in self.TRUST_VARIABLES
             if environment.get(name) and self.settings.get("ca")
         ]
+        if self.settings.get("trust"):
+            binds.append(f"{self.settings['trust']}:{self.SYSTEM_TRUST}:ro")
         host = {"NetworkMode": self.settings["network"], "Binds": binds}
         if self.settings.get("dns"):
             host["Dns"] = [self.settings["dns"]]
@@ -387,13 +534,17 @@ class EcsAgent:
                 print(f"ecs agent: service {service.arn}: {error}", flush=True)
             finally:
                 service._emulator_running = sum(
-                    1 for item in self.engine.containers(f"{self.OWNER}={service.arn}") if item["State"] == "running"
+                    1
+                    for item in self.engine.containers(f"{self.OWNER}={service.arn}")
+                    if item["State"] == "running" and (self.targets is None or self.targets.healthy(item["Id"]))
                 )
         return wanted
 
     def reconcile_service(self, backend, service, names, running):
         """Runs each container of a service under its name from the current task definition, and removes the others."""
         mine = [item for item in running if item["Labels"].get(self.OWNER) == service.arn]
+        for item in mine:
+            self.ship(backend, item, item["Labels"].get(self.DEFINITION), item["Id"][:32])
         for item in mine:
             if not any(f"/{name}" in item["Names"] for name in names):
                 self.retire(item["Id"])
@@ -442,8 +593,17 @@ class EcsAgent:
                 container, backend.account_id, backend.region_name, address, configurations, definition
             )
 
+    def ship(self, backend, item, definition_arn, task_id):
+        """Sends the new output of a container to CloudWatch Logs when the agent ships logs."""
+        if self.logs is not None and definition_arn:
+            self.logs.ship(
+                item["Id"], self.definition(backend, definition_arn), backend.account_id, backend.region_name, task_id
+            )
+
     def retire(self, container):
         """Deregisters a container from its target groups, then stops and removes it."""
+        if self.logs is not None:
+            self.logs.forget(container)
         if self.targets is not None:
             self.targets.release(container)
         if self.lattice is not None:
@@ -481,6 +641,7 @@ class EcsAgent:
             )
             return
         state = self.engine.inspect(found["Id"])
+        self.ship(backend, found, task.task_definition_arn, task.id)
         if state is not None and state["State"]["Status"] in ("exited", "dead"):
             self.stop(task, state["State"]["ExitCode"], "Essential container in task exited")
 
@@ -539,10 +700,12 @@ class EcsAgent:
                 "aws_endpoint": environ.get("EMULATOR_TASK_AWS_ENDPOINT", "http://aws:4566"),
                 "network": environ.get("EMULATOR_NETWORK", "nt-emulator"),
                 "ca": environ.get("EMULATOR_CA_HOST_PATH", ""),
+                "trust": environ.get("EMULATOR_TRUST_HOST_PATH", ""),
                 "limit_memory": environ.get("EMULATOR_LIMIT_MEMORY", "1") == "1",
                 "dns": DataPlanes.address() if DataPlanes.serving(environ) else None,
             },
             LoadBalancerTargets(elbv2_backends),
             LatticeTargets(vpclattice_backends),
         )
+        agent.logs = ContainerLogs(agent.engine, agent.secrets)
         threading.Thread(target=agent.loop, name="ecs-agent", daemon=True).start()

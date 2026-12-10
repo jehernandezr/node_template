@@ -38,6 +38,20 @@ describe('SmokeSettings', () => {
     });
   });
 
+  it('reads the AWS endpoint the SDK of the run is pointed at, when there is one', () => {
+    expect(
+      SmokeSettings.from(
+        sesSqs({ AWS_ENDPOINT_URL: 'http://localhost.localstack.cloud:4566' }),
+      ).mailbox,
+    ).toEqual({
+      kind: MailboxKind.SesSqs,
+      queueUrl: QUEUE_URL,
+      region: 'us-east-1',
+      endpoint: 'http://localhost.localstack.cloud:4566',
+    });
+    expect(SmokeSettings.from(sesSqs()).mailbox).not.toHaveProperty('endpoint');
+  });
+
   it('does not need the variables of the other mailbox', () => {
     expect(() =>
       SmokeSettings.from(mailpit({ AWS_REGION: undefined })),
@@ -55,6 +69,7 @@ describe('SmokeSettings', () => {
     [mailpit({ SMOKE_MAILPIT_URL: undefined }), 'SMOKE_MAILPIT_URL'],
     [sesSqs({ SMOKE_INBOX_QUEUE_URL: 'queue' }), 'SMOKE_INBOX_QUEUE_URL'],
     [sesSqs({ AWS_REGION: undefined }), 'AWS_REGION'],
+    [sesSqs({ AWS_ENDPOINT_URL: 'not a url' }), 'AWS_ENDPOINT_URL'],
   ])('names the invalid variable %#', (env, name) => {
     expect(() => SmokeSettings.from(env)).toThrow(
       new RegExp(`^${name} must be `),

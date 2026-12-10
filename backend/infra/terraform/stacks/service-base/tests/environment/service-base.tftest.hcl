@@ -73,8 +73,8 @@ run "plans_with_the_environment_values" {
   }
 
   assert {
-    condition     = (output.seed_task != null) == (var.service_name == "identity") && (output.signing_keys_task != null) == (var.service_name == "identity")
-    error_message = "Only identity gives the pipeline a seed task and a signing-keys task."
+    condition     = (output.seed_task != null) == contains(["billing", "identity"], var.service_name) && (output.signing_keys_task != null) == (var.service_name == "identity")
+    error_message = "Billing and identity, the services that ship a seed entrypoint, give the pipeline a seed task; only identity gives it a signing-keys task."
   }
 
   assert {

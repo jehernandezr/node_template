@@ -58,7 +58,7 @@ variable "api" {
     min_capacity       = optional(number, 1)
     max_capacity       = optional(number, 4)
     cpu_target_percent = optional(number, 60)
-    health_check_path  = optional(string, "/health")
+    health_check_path  = optional(string, "/health/ready")
     spot               = optional(bool, false)
   })
   default = null
@@ -87,7 +87,7 @@ variable "realtime" {
     min_capacity       = optional(number, 1)
     max_capacity       = optional(number, 4)
     cpu_target_percent = optional(number, 60)
-    health_check_path  = optional(string, "/health")
+    health_check_path  = optional(string, "/health/ready")
   })
   default = null
 

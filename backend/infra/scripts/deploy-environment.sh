@@ -12,10 +12,10 @@
 # names under environments/<environment>/services: service-base, for a service whose service-base has a
 # signing_keys_task the signing-keys task while the key container is empty,
 # the migrate task, the service stack, and the ECS stability and target health checks. After the last service it
-# runs the seed task of the service that has a seed_task and, outside prod, where platform outputs the test inbox,
-# the deploy-smoke suite against the api_base_url of edge: it signs up a new account and reads its emails from that
-# inbox. Each service's one-off tasks and settings come from its service-base outputs after its apply. A rollback
-# skips global to edge, service-base, migrate and seed, and runs the suite.
+# runs the seed task of each service that has a seed_task, in the same order, and, outside prod, where platform
+# outputs the test inbox, the deploy-smoke suite against the api_base_url of edge: it signs up a new account and reads
+# its emails from that inbox. Each service's one-off tasks and settings come from its service-base outputs after its
+# apply. A rollback skips global to edge, service-base, migrate and seed, and runs the suite.
 # A preview plan may fail only when a stack it reads is not applied yet: on a first deploy, when that stack has no
 # state, or when an earlier shared stack, or the service's own service-base, has changes in this same preview. The
 # preview records such a stack as not planned, with 'waits for <stack>' in the second case, and lists it at the top
@@ -26,11 +26,6 @@
 # (required: where preview writes and what deploy and rollback check against), PLAN_DIR, ARTIFACTS_DIR, SMOKE=0
 # skips the suite, TF_ROOT (in a rollback, the Terraform tree of the rollback commit), DRY_RUN=1 prints every write
 # (apply, one-off task, suite) instead of running it while the reads still run.
-# Steps another runtime replaces (the emulator, through backend/infra/emulator/runtime.json), each refused
-# without EMULATOR_STATE_DIR or inside GitHub Actions: ONE_OFF_TASK (a command with the arguments of
-# run-one-off-task.sh), SERVICE_STABLE (a command that gets the service and the file with its service-base outputs,
-# instead of the ECS stability and target health check), SMOKE_BASE_URL (the origin of the suite instead of
-# api_base_url of edge).
 set -euo pipefail
 
 # shellcheck source=pipeline-common.sh
@@ -54,7 +49,6 @@ esac
 : "${ARTIFACTS_BUCKET:?missing ARTIFACTS_BUCKET}"
 : "${AWS_REGION:?missing AWS_REGION}"
 : "${PREVIEW_DIR:?missing PREVIEW_DIR}"
-require_real_path ONE_OFF_TASK SERVICE_STABLE SMOKE_BASE_URL
 ARTIFACTS_DIR="${ARTIFACTS_DIR:-$REPO_ROOT/.artifacts}"
 export ENV="$ENVIRONMENT" ARTIFACTS_DIR
 if ((PLAN_ONLY)); then
@@ -67,9 +61,6 @@ fi
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 deploy_aws="$SCRIPTS_DIR/deploy-aws.sh"
-ONE_OFF_TASK="${ONE_OFF_TASK:-$SCRIPTS_DIR/run-one-off-task.sh}"
-SERVICE_STABLE="${SERVICE_STABLE:-wait_until_stable}"
-SMOKE_BASE_URL="${SMOKE_BASE_URL:-}"
 
 # $1: stack folder, $2: values folder. Prints terraform output -json of the applied stack.
 stack_outputs() {
@@ -209,7 +200,7 @@ wait_until_stable() {
 # $1: file with the service-base outputs, $2: output name, $3: kind, $4: service.
 run_task() {
   output_value "$1" "$2" > "$work/$4.$3.json"
-  "$ONE_OFF_TASK" "$work/$4.$3.json" "$3" "$ECR_PREFIX-$4-$3" "${TF_VAR_image:?missing TF_VAR_image}"
+  "$SCRIPTS_DIR/run-one-off-task.sh" "$work/$4.$3.json" "$3" "$ECR_PREFIX-$4-$3" "${TF_VAR_image:?missing TF_VAR_image}"
 }
 
 signing_keys_missing() {
@@ -222,7 +213,7 @@ signing_keys_missing() {
 
 # Runs deploy-smoke with the test inbox of the platform stack as its mailbox; prod has no inbox and runs no suite.
 run_smoke() {
-  local base_url="$SMOKE_BASE_URL" queue_url email_domain
+  local base_url queue_url email_domain
   stack_outputs platform platform > "$work/platform.json"
   queue_url="$(output_value "$work/platform.json" smoke_inbox_queue_url)"
   email_domain="$(output_value "$work/platform.json" smoke_email_domain)"
@@ -230,10 +221,8 @@ run_smoke() {
     log "The platform stack of $ENVIRONMENT has no smoke inbox: the suite does not run"
     return 0
   fi
-  if [[ -z "$base_url" ]]; then
-    stack_outputs edge edge > "$work/edge.json"
-    base_url="$(output_value "$work/edge.json" api_base_url)"
-  fi
+  stack_outputs edge edge > "$work/edge.json"
+  base_url="$(output_value "$work/edge.json" api_base_url)"
   if [[ -z "$base_url" ]]; then
     log "The edge stack of $ENVIRONMENT has no api_base_url: the suite cannot run"
     exit 1
@@ -271,8 +260,7 @@ if ((!SERVICES_ONLY)); then
   done
 fi
 
-seed_outputs=""
-seed_service=""
+seed_services=()
 for dir in "$TF_ROOT/environments/$ENVIRONMENT/services"/*/; do
   service="$(basename "$dir")"
   require_identifier "service" "$service"
@@ -295,7 +283,7 @@ for dir in "$TF_ROOT/environments/$ENVIRONMENT/services"/*/; do
   if ((SERVICES_ONLY)); then
     plan_and_apply "services-$service" "services/$service" service "$service"
     stack_outputs service-base "services/$service/base" > "$work/$service.base.json"
-    "$SERVICE_STABLE" "$service" "$work/$service.base.json"
+    wait_until_stable "$service" "$work/$service.base.json"
     continue
   fi
 
@@ -306,11 +294,10 @@ for dir in "$TF_ROOT/environments/$ENVIRONMENT/services"/*/; do
   fi
   run_task "$work/$service.base.json" migrate_task migrate "$service"
   plan_and_apply "services-$service" "services/$service" service "$service"
-  "$SERVICE_STABLE" "$service" "$work/$service.base.json"
+  wait_until_stable "$service" "$work/$service.base.json"
 
   if [[ -n "$(output_value "$work/$service.base.json" seed_task)" ]]; then
-    seed_service="$service"
-    seed_outputs="$work/$service.base.json"
+    seed_services+=("$service")
   fi
 done
 
@@ -321,9 +308,11 @@ if ((PLAN_ONLY)); then
   exit 0
 fi
 
-if [[ "$MODE" == deploy && -n "$seed_service" ]]; then
-  load_artifacts "$seed_service"
-  run_task "$seed_outputs" seed_task seed "$seed_service"
+if [[ "$MODE" == deploy ]]; then
+  for service in "${seed_services[@]}"; do
+    load_artifacts "$service"
+    run_task "$work/$service.base.json" seed_task seed "$service"
+  done
 fi
 
 if [[ "${SMOKE:-1}" == "1" ]]; then
