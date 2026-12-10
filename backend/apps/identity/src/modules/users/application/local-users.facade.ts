@@ -17,7 +17,7 @@ export class LocalUsersFacade extends UsersFacade {
     super();
   }
 
-  override findByEmail(email: string): Promise<UserSnapshot | undefined> {
+  override findByEmail(email: string): Promise<UserSnapshot | null> {
     return this.reader.findByEmail(email);
   }
 
@@ -25,7 +25,7 @@ export class LocalUsersFacade extends UsersFacade {
     return this.reader.getByRef(ref);
   }
 
-  override refOf(userId: string): Promise<UserRef | undefined> {
+  override refOf(userId: string): Promise<UserRef | null> {
     return this.reader.refOf(userId);
   }
 

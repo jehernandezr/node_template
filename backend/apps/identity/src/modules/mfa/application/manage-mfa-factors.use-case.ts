@@ -81,7 +81,7 @@ export class ManageMfaFactorsUseCase {
     const codes = this.newRecoveryCodes();
     await this.inUserTransaction(ref, async () => {
       const factor = await this.factors.forUser(ref).findTotp(ref.userId);
-      if (factor === undefined) {
+      if (factor === null) {
         throw new IdentityError(IdentityErrorCode.MfaFactorNotEnrolled);
       }
       if (factor.confirmedAt !== undefined) {
@@ -92,7 +92,7 @@ export class ManageMfaFactorsUseCase {
         code,
         this.clock.now().getTime(),
       );
-      if (step === undefined) {
+      if (step === null) {
         throw new IdentityError(IdentityErrorCode.MfaCodeInvalid);
       }
       await this.factors.forUser(ref).saveTotp({

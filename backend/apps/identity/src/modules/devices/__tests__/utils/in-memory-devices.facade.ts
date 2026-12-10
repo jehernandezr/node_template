@@ -37,11 +37,11 @@ export class InMemoryDevicesFacade extends DevicesFacade {
 
   override async recognize(
     ref: UserRef,
-    proof?: DeviceProof,
+    proof: DeviceProof | null,
   ): Promise<DeviceRecognition> {
     const device = this.userDevices(ref.userId).find(
       (candidate) =>
-        proof !== undefined &&
+        proof !== null &&
         proof.signature.deviceId ===
           `dv1_${ref.userId}_${ref.homeTenantId}_${candidate.id}` &&
         this.signatures.verify(

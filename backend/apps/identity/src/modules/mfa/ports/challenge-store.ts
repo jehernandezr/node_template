@@ -13,9 +13,9 @@ export abstract class ChallengeStore {
   /**
    * Reads a challenge.
    * @param challengeId Challenge to read.
-   * @returns The challenge, or `undefined`.
+   * @returns The challenge, or `null`.
    */
-  abstract find(challengeId: string): Promise<MfaChallengeRecord | undefined>;
+  abstract find(challengeId: string): Promise<MfaChallengeRecord | null>;
   /**
    * Adds an attempt and returns how many there are.
    * @param challengeId Challenge attempted.

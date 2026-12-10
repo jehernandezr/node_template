@@ -176,7 +176,7 @@ export class PeerServicesStub {
   private outcomeOf(path: string, input: Input): unknown {
     const tenantId = String(input.tenantId);
     const directory = this.directoryOf(path);
-    if (directory !== undefined) {
+    if (directory !== null) {
       return this.answerDirectory(path, directory, tenantId);
     }
     switch (path) {
@@ -232,22 +232,24 @@ export class PeerServicesStub {
     return parameters.some((parameter) => this.unwelcome.has(parameter.value));
   }
 
-  private heldErasure(callId: string, input: Input): ErasureHold | undefined {
+  private heldErasure(callId: string, input: Input): ErasureHold | null {
     if (callId !== EraseTasksUserDataCall.id) {
-      return undefined;
+      return null;
     }
     const hold = this.holds.get(String(input.user?.userId));
     this.holds.delete(String(input.user?.userId));
-    return hold;
+    return hold ?? null;
   }
 
   /** The placement call of the directory a placement or removal call goes to. */
-  private directoryOf(path: string): string | undefined {
-    return TenantDirectoryFollowers.ALL.find((follower) =>
-      [follower.tenantDirectoryPlace, follower.tenantDirectoryRemove].some(
-        (call) => InternalApiRoute.pathOf(call.id) === path,
-      ),
-    )?.tenantDirectoryPlace.id;
+  private directoryOf(path: string): string | null {
+    return (
+      TenantDirectoryFollowers.ALL.find((follower) =>
+        [follower.tenantDirectoryPlace, follower.tenantDirectoryRemove].some(
+          (call) => InternalApiRoute.pathOf(call.id) === path,
+        ),
+      )?.tenantDirectoryPlace.id ?? null
+    );
   }
 
   private answerDirectory(

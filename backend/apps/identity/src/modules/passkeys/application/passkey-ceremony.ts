@@ -75,7 +75,7 @@ export class PasskeyCeremony {
     purpose: WebAuthnPurpose,
   ): Promise<WebAuthnChallenge> {
     const challenge = await this.challenges.consume(challengeId);
-    if (challenge === undefined || challenge.purpose !== purpose) {
+    if (challenge === null || challenge.purpose !== purpose) {
       throw new IdentityError(IdentityErrorCode.PasskeyChallengeExpired);
     }
     return challenge;
@@ -102,7 +102,7 @@ export class PasskeyCeremony {
    */
   credentialIdOf(credential: unknown): string {
     const id = this.webauthn.credentialIdOf(credential);
-    if (id === undefined) {
+    if (id === null) {
       throw PasskeyCeremony.failed();
     }
     return id;
@@ -126,7 +126,7 @@ export class PasskeyCeremony {
       const passkey = await this.passkeys
         .forUser(user)
         .findByCredential(user.userId, credentialId);
-      if (passkey === undefined) {
+      if (passkey === null) {
         throw PasskeyCeremony.failed();
       }
       const verified = await this.webauthn.verifyAuthentication(
@@ -134,7 +134,7 @@ export class PasskeyCeremony {
         challenge,
         passkey,
       );
-      if (verified === undefined) {
+      if (verified === null) {
         throw PasskeyCeremony.failed();
       }
       await this.passkeys.forUser(user).update({

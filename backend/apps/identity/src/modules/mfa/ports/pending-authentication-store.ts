@@ -11,15 +11,13 @@ export abstract class PendingAuthenticationStore {
   /**
    * Reads a pending authentication without consuming it.
    * @param mfaToken Token of the client.
-   * @returns The pending authentication, or `undefined`.
+   * @returns The pending authentication, or `null`.
    */
-  abstract find(mfaToken: string): Promise<PendingAuthentication | undefined>;
+  abstract find(mfaToken: string): Promise<PendingAuthentication | null>;
   /**
    * Consumes the token: a second verification with the same token fails.
    * @param mfaToken Token of the client.
-   * @returns The pending authentication, or `undefined` when already used.
+   * @returns The pending authentication, or `null` when already used.
    */
-  abstract consume(
-    mfaToken: string,
-  ): Promise<PendingAuthentication | undefined>;
+  abstract consume(mfaToken: string): Promise<PendingAuthentication | null>;
 }

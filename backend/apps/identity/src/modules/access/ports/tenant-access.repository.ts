@@ -14,9 +14,9 @@ export abstract class TenantAccessRepository {
   /**
    * Reads the current membership of a user.
    * @param userId Member.
-   * @returns The membership, or `undefined` if the user is not a member.
+   * @returns The membership, or `null` if the user is not a member.
    */
-  abstract findMembership(userId: string): Promise<Membership | undefined>;
+  abstract findMembership(userId: string): Promise<Membership | null>;
 
   /**
    * Lists the current memberships of the tenant.
@@ -26,7 +26,7 @@ export abstract class TenantAccessRepository {
 
   /**
    * Reads one page of the current memberships in ascending user id, without loading the rest.
-   * @param after User id the page starts after, or `undefined` for the first page.
+   * @param after User id the page starts after, or `null` for the first page.
    * @param limit Most memberships to read.
    * @returns Up to `limit` memberships whose user id is greater than `after`.
    */
@@ -61,9 +61,9 @@ export abstract class TenantAccessRepository {
   /**
    * Reads the permission version a removed member left behind.
    * @param userId User removed earlier.
-   * @returns That version, or `undefined` if the user was never removed from the tenant.
+   * @returns That version, or `null` if the user was never removed from the tenant.
    */
-  abstract removedVersion(userId: string): Promise<number | undefined>;
+  abstract removedVersion(userId: string): Promise<number | null>;
 
   /**
    * Deletes a member and its tombstone for good: its user is being erased.

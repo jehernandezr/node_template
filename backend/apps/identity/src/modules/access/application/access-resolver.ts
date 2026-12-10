@@ -38,7 +38,7 @@ export class AccessResolver {
   async resolve(userId: string, tenantId: string): Promise<UserAccess> {
     const tenantAccess = this.tenantAccess.forTenant(tenantId);
     const membership = await tenantAccess.findMembership(userId);
-    if (membership === undefined) {
+    if (membership === null) {
       throw new IdentityError(IdentityErrorCode.TenantNotMember);
     }
     const effective = this.calculator.calculate(
@@ -85,7 +85,7 @@ export class AccessResolver {
     const membership = await this.tenantAccess
       .forTenant(tenantId)
       .findMembership(userId);
-    return membership !== undefined;
+    return membership !== null;
   }
 
   /**
@@ -123,7 +123,7 @@ export class AccessResolver {
     }
     const tenantAccess = this.tenantAccess.forTenant(tenantId);
     const membership = await tenantAccess.findMembership(ref.userId);
-    if (membership === undefined) {
+    if (membership === null) {
       return false;
     }
     const { permissions } = this.calculator.calculate(
@@ -148,7 +148,7 @@ export class AccessResolver {
   ): Promise<readonly Permission[]> {
     const tenantAccess = this.tenantAccess.forTenant(tenantId);
     const membership = await tenantAccess.findMembership(userId);
-    return membership === undefined
+    return membership === null
       ? []
       : this.calculator.calculate(
           membership,

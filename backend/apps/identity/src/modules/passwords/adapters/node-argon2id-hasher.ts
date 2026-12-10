@@ -45,7 +45,7 @@ export class NodeArgon2idHasher extends PasswordHasher {
 
   override async verify(password: string, hash: string): Promise<boolean> {
     const parsed = NodeArgon2idHasher.parse(hash);
-    if (parsed === undefined) {
+    if (parsed === null) {
       return false;
     }
     const tag = await this.derive(password, {
@@ -58,7 +58,7 @@ export class NodeArgon2idHasher extends PasswordHasher {
   override needsRehash(hash: string): boolean {
     const parsed = NodeArgon2idHasher.parse(hash);
     return (
-      parsed === undefined ||
+      parsed === null ||
       parsed.memoryKiB !== Argon2Params.memoryKiB ||
       parsed.passes !== Argon2Params.passes ||
       parsed.parallelism !== Argon2Params.parallelism ||
@@ -80,10 +80,10 @@ export class NodeArgon2idHasher extends PasswordHasher {
     });
   }
 
-  private static parse(hash: string): ParsedPhc | undefined {
+  private static parse(hash: string): ParsedPhc | null {
     const match = NodeArgon2idHasher.PHC.exec(hash);
     if (match === null) {
-      return undefined;
+      return null;
     }
     const [, memory, passes, parallelism, salt, tag] = match;
     return {

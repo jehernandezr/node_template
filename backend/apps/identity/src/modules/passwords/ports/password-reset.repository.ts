@@ -17,16 +17,16 @@ export abstract class PasswordResetRepository {
   abstract insert(reset: PasswordReset): Promise<void>;
 
   /**
-   * The recovery locked until the end of the open transaction, or `undefined` if it does not exist or belongs to
+   * The recovery locked until the end of the open transaction, or `null` if it does not exist or belongs to
    * another user: two simultaneous confirmations of the same token cannot both use it.
    * @param userId Owner.
    * @param resetId Reset to read.
-   * @returns The locked reset, or `undefined`.
+   * @returns The locked reset, or `null`.
    */
   abstract findForUpdate(
     userId: string,
     resetId: string,
-  ): Promise<PasswordReset | undefined>;
+  ): Promise<PasswordReset | null>;
 
   /**
    * Saves the changes of a reset.

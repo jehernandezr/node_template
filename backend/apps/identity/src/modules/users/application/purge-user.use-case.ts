@@ -58,7 +58,7 @@ export class PurgeUserUseCase {
   async execute(userId: string): Promise<EraseUserResult> {
     const now = this.clock.now();
     const ref = await this.reader.refOf(userId);
-    if (ref !== undefined) {
+    if (ref !== null) {
       await this.access.removeFromAllTenants(ref);
       await this.erase(ref, now);
       await this.sessions.forget(ref);
@@ -75,7 +75,7 @@ export class PurgeUserUseCase {
   private erase(ref: UserRef, now: Date): Promise<void> {
     return this.transactions.runInTransaction(async () => {
       const user = await this.users.forUser(ref).find(ref.userId);
-      if (user === undefined) {
+      if (user === null) {
         throw new IdentityError(IdentityErrorCode.UserNotFound);
       }
       if (!user.erase()) {

@@ -33,12 +33,12 @@ export class TypeOrmApiKeyRepository
     return rows.map((row) => this.accountOf(row));
   }
 
-  async findServiceAccount(id: string): Promise<ServiceAccount | undefined> {
+  async findServiceAccount(id: string): Promise<ServiceAccount | null> {
     const tenantId = this.tenantId();
     const row = await this.readPrimary((manager) =>
       manager.findOneBy(ServiceAccountEntity, { id, tenantId }),
     );
-    return row === null ? undefined : this.accountOf(row);
+    return row === null ? null : this.accountOf(row);
   }
 
   async insertServiceAccount(account: ServiceAccount): Promise<void> {
@@ -60,20 +60,20 @@ export class TypeOrmApiKeyRepository
     return rows.map((row) => this.keyOf(row));
   }
 
-  async findKey(id: string): Promise<ApiKey | undefined> {
+  async findKey(id: string): Promise<ApiKey | null> {
     const tenantId = this.tenantId();
     const row = await this.readPrimary((manager) =>
       manager.findOneBy(ApiKeyEntity, { id, tenantId }),
     );
-    return row === null ? undefined : this.keyOf(row);
+    return row === null ? null : this.keyOf(row);
   }
 
-  async findKeyByPrefix(prefix: string): Promise<ApiKey | undefined> {
+  async findKeyByPrefix(prefix: string): Promise<ApiKey | null> {
     const tenantId = this.tenantId();
     const row = await this.readPrimary((manager) =>
       manager.findOneBy(ApiKeyEntity, { prefix, tenantId }),
     );
-    return row === null ? undefined : this.keyOf(row);
+    return row === null ? null : this.keyOf(row);
   }
 
   async insertKey(key: ApiKey): Promise<void> {

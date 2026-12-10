@@ -18,7 +18,7 @@ export class GatedMfaFactorRepository extends TypeOrmMfaFactorRepository {
   /** Waits at the gate if it is the first lookup, then reads. */
   override async findPendingRecovery(
     userId: string,
-  ): Promise<MfaRecovery | undefined> {
+  ): Promise<MfaRecovery | null> {
     await this.gate.lookingUp();
     return super.findPendingRecovery(userId);
   }

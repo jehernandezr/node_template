@@ -80,7 +80,7 @@ export class PasskeyAuthenticationUseCase {
     const user = await this.directory.ownerOf(
       this.ceremony.credentialIdOf(credential),
     );
-    if (user === undefined) {
+    if (user === null) {
       throw PasskeyCeremony.failed();
     }
     const userVerified = await this.ceremony.assert(
@@ -244,7 +244,7 @@ export class PasskeyAuthenticationUseCase {
     purpose: PendingPurpose,
   ): Promise<PendingAuthentication> {
     const pending = await this.mfa.pending(mfaToken, purpose);
-    if (pending === undefined) {
+    if (pending === null) {
       throw new IdentityError(IdentityErrorCode.MfaTokenInvalid);
     }
     return pending;
@@ -271,9 +271,9 @@ export class PasskeyAuthenticationUseCase {
 
   private static proofOf(
     request: PasskeySignInVerifyRequest,
-  ): DeviceProof | undefined {
+  ): DeviceProof | null {
     return request.device === undefined
-      ? undefined
+      ? null
       : {
           action: IdentityRoute.PasskeySignInVerify,
           signature: request.device,

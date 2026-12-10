@@ -23,7 +23,7 @@ export class InMemoryIdentityMailer extends IdentityMailer {
     this.failure = error;
   }
 
-  last(): OutgoingEmail | undefined {
+  last(): OutgoingEmail | null {
     return this.sent[this.sent.length - 1];
   }
 }

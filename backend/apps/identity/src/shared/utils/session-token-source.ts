@@ -7,12 +7,12 @@ import { BearerTokenReader } from '@platform/http';
 export function sessionTokenFrom(
   body: string | undefined,
   authorization: string | undefined,
-): string | undefined {
+): string | null {
   if (body !== undefined) {
     return body;
   }
   const bearer = BearerTokenReader.read(authorization);
   return bearer !== null && BearerTokenReader.isSessionToken(bearer)
     ? bearer
-    : undefined;
+    : null;
 }

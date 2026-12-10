@@ -25,14 +25,14 @@ export class InMemorySessionRepository extends SessionRepository {
   override async find(
     userId: string,
     sessionId: string,
-  ): Promise<Session | undefined> {
+  ): Promise<Session | null> {
     return this.read(userId, sessionId);
   }
 
   override async findForUpdate(
     userId: string,
     sessionId: string,
-  ): Promise<Session | undefined> {
+  ): Promise<Session | null> {
     const unitOfWork = this.transactions.current();
     if (unitOfWork === null) {
       throw new Error('findForUpdate runs inside a transaction');
@@ -72,11 +72,9 @@ export class InMemorySessionRepository extends SessionRepository {
     }
   }
 
-  private read(userId: string, sessionId: string): Session | undefined {
+  private read(userId: string, sessionId: string): Session | null {
     const session = this.stored.get(`${userId}:${sessionId}`);
-    return session === undefined
-      ? undefined
-      : Session.rehydrate(session.snapshot());
+    return session === undefined ? null : Session.rehydrate(session.snapshot());
   }
 
   private save(session: Session): void {

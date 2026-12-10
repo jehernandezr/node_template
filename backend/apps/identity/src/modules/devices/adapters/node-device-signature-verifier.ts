@@ -10,7 +10,7 @@ export class NodeDeviceSignatureVerifier extends DeviceSignatureVerifier {
   private static readonly P1363_BYTES = 64;
 
   override assertValidKey(publicKey: string): void {
-    if (this.keyOf(publicKey) === undefined) {
+    if (this.keyOf(publicKey) === null) {
       throw new IdentityError(IdentityErrorCode.DeviceKeyInvalid);
     }
   }
@@ -21,7 +21,7 @@ export class NodeDeviceSignatureVerifier extends DeviceSignatureVerifier {
     signature: string,
   ): boolean {
     const key = this.keyOf(publicKey);
-    if (key === undefined) {
+    if (key === null) {
       return false;
     }
     const bytes = Buffer.from(signature, 'base64url');
@@ -43,7 +43,7 @@ export class NodeDeviceSignatureVerifier extends DeviceSignatureVerifier {
     }
   }
 
-  private keyOf(publicKey: string): KeyObject | undefined {
+  private keyOf(publicKey: string): KeyObject | null {
     try {
       const key = createPublicKey({
         key: Buffer.from(publicKey, 'base64url'),
@@ -53,9 +53,9 @@ export class NodeDeviceSignatureVerifier extends DeviceSignatureVerifier {
       return key.asymmetricKeyType === 'ec' &&
         key.asymmetricKeyDetails?.namedCurve === 'prime256v1'
         ? key
-        : undefined;
+        : null;
     } catch {
-      return undefined;
+      return null;
     }
   }
 }

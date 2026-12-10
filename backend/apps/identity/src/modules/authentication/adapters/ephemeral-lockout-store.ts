@@ -15,21 +15,21 @@ export class EphemeralLockoutStore extends LockoutStore {
   override async remainingLockMs(
     origin: string,
     ip: string,
-  ): Promise<number | undefined> {
+  ): Promise<number | null> {
     const remaining = [
       await this.store.remainingMs(
         this.key(IdentityCacheKey.LockoutOrigin, origin),
       ),
       await this.store.remainingMs(this.key(IdentityCacheKey.LockoutIp, ip)),
-    ].filter((value): value is number => value !== undefined);
-    return remaining.length === 0 ? undefined : Math.max(...remaining);
+    ].filter((value): value is number => value !== null);
+    return remaining.length === 0 ? null : Math.max(...remaining);
   }
 
   override async isProtected(account: string): Promise<boolean> {
     return (
       (await this.store.get(
         this.key(IdentityCacheKey.LockoutProtected, account),
-      )) !== undefined
+      )) !== null
     );
   }
 
@@ -68,7 +68,7 @@ export class EphemeralLockoutStore extends LockoutStore {
     const raw = await this.store.get(
       this.key(IdentityCacheKey.LockoutEpoch, account),
     );
-    return raw === undefined ? 0 : Number(raw);
+    return raw === null ? 0 : Number(raw);
   }
 
   override async unlock(account: string, ttlMs: number): Promise<void> {

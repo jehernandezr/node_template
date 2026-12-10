@@ -12,7 +12,7 @@ import { SessionTokenIssuer } from './session-token-issuer.ts';
  * one already closed responds the same, without revealing anything.
  */
 @Injectable()
-export class SignOutUseCase implements UseCase<string | undefined, void> {
+export class SignOutUseCase implements UseCase<string | null, void> {
   constructor(
     private readonly sessions: SessionRepository,
     private readonly issuer: SessionTokenIssuer,
@@ -21,9 +21,9 @@ export class SignOutUseCase implements UseCase<string | undefined, void> {
     private readonly clock: Clock,
   ) {}
 
-  async execute(text: string | undefined): Promise<void> {
-    const token = text === undefined ? undefined : SessionToken.parse(text);
-    if (token === undefined) {
+  async execute(text: string | null): Promise<void> {
+    const token = text === null ? null : SessionToken.parse(text);
+    if (token === null) {
       return;
     }
     const ref = { userId: token.userId, homeTenantId: token.homeTenantId };
@@ -32,14 +32,14 @@ export class SignOutUseCase implements UseCase<string | undefined, void> {
         .forUser(ref)
         .find(token.userId, token.sessionId);
       const genuine =
-        session !== undefined &&
+        session !== null &&
         session.classify(
           token.generation,
           (generation) =>
             this.issuer.matches(session, generation, token.secret),
           this.clock.now(),
         ) !== GenerationMatch.Unknown;
-      if (session !== undefined && genuine) {
+      if (session !== null && genuine) {
         await this.revoker.revoke(session, RevocationReason.Logout);
       }
     });

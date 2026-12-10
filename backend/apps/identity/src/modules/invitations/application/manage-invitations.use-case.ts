@@ -37,7 +37,7 @@ export class ManageInvitationsUseCase {
   async revoke(tenantId: string, invitationId: string): Promise<void> {
     await this.transactions.runInTransaction(async () => {
       const invitation = await this.invitations.find(invitationId);
-      if (invitation === undefined) {
+      if (invitation === null) {
         throw IdentityError.notFound();
       }
       if (invitation.revoke(this.clock.now())) {

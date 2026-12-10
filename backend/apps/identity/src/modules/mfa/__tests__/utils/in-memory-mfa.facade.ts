@@ -44,9 +44,9 @@ export class InMemoryMfaFacade extends MfaFacade {
   override async pending(
     mfaToken: string,
     purpose: PendingPurpose,
-  ): Promise<PendingAuthentication | undefined> {
+  ): Promise<PendingAuthentication | null> {
     const found = this.pendings.get(mfaToken);
-    return found?.purpose === purpose ? found : undefined;
+    return found?.purpose === purpose ? found : null;
   }
 
   override async completeSignIn(

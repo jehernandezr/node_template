@@ -11,7 +11,7 @@ export class LocalInvitationsFacade extends InvitationsFacade {
     super();
   }
 
-  override preview(token: string): Promise<InvitationPreview | undefined> {
+  override preview(token: string): Promise<InvitationPreview | null> {
     return this.accept.preview(token);
   }
 

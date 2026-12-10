@@ -35,17 +35,17 @@ export function parseOpaqueToken(
   token: string,
   prefix: string,
   routeParts: number,
-): OpaqueToken | undefined {
+): OpaqueToken | null {
   const segments = token.split(SEPARATOR);
   if (segments.length < routeParts + 2 || segments[0] !== prefix) {
-    return undefined;
+    return null;
   }
   const route = segments.slice(1, 1 + routeParts);
   const encoded = segments.slice(1 + routeParts).join(SEPARATOR);
   try {
     const secret = decodeBase64Url(encoded);
-    return secret.byteLength === 0 ? undefined : { route, secret };
+    return secret.byteLength === 0 ? null : { route, secret };
   } catch {
-    return undefined;
+    return null;
   }
 }

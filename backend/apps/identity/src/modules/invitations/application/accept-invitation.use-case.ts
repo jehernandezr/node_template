@@ -77,19 +77,19 @@ export class AcceptInvitationUseCase {
   /**
    * Reads what an invitation offers without accepting it.
    * @param text Emailed token.
-   * @returns The invitation, or `undefined` if it is not usable.
+   * @returns The invitation, or `null` if it is not usable.
    */
-  async preview(text: string): Promise<InvitationPreview | undefined> {
+  async preview(text: string): Promise<InvitationPreview | null> {
     const token = InvitationToken.parse(text);
-    if (token === undefined) {
-      return undefined;
+    if (token === null) {
+      return null;
     }
     const invitation = await this.invitations
       .forTenant(token.tenantId)
       .findByTokenHash(this.hasher.digest(token.secret))
-      .catch(() => undefined);
-    if (invitation === undefined || !invitation.isUsable(this.clock.now())) {
-      return undefined;
+      .catch(() => null);
+    if (invitation === null || !invitation.isUsable(this.clock.now())) {
+      return null;
     }
     const state = invitation.snapshot();
     return {
@@ -106,7 +106,7 @@ export class AcceptInvitationUseCase {
     email: string,
   ): Promise<void> {
     const token = InvitationToken.parse(text);
-    if (token === undefined) {
+    if (token === null) {
       throw new IdentityError(IdentityErrorCode.InvitationInvalid);
     }
     const invitation = await this.usable(token);
@@ -146,22 +146,22 @@ export class AcceptInvitationUseCase {
   private async seatLimitFor(
     user: UserRef,
     tenantId: string,
-  ): Promise<number | undefined> {
+  ): Promise<number | null> {
     if (await this.access.isMember(user.userId, tenantId)) {
-      return undefined;
+      return null;
     }
     const quota = await this.quotas.check(tenantId, UsageMetric.Users);
     if (!quota.allowed) {
       throw new QuotaExceededError(UsageMetric.Users, quota.limit, quota.used);
     }
-    return quota.limit === 0 ? undefined : quota.limit;
+    return quota.limit === 0 ? null : quota.limit;
   }
 
   private async usable(token: InvitationToken): Promise<Invitation> {
     const invitation = await this.invitations
       .forTenant(token.tenantId)
       .findByTokenHash(this.hasher.digest(token.secret));
-    if (invitation === undefined || !invitation.isUsable(this.clock.now())) {
+    if (invitation === null || !invitation.isUsable(this.clock.now())) {
       throw new IdentityError(IdentityErrorCode.InvitationInvalid);
     }
     return invitation;

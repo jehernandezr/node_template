@@ -23,8 +23,8 @@ export class InMemoryMfaFactors extends MfaFactorRepository {
     super();
   }
 
-  override async findTotp(userId: string): Promise<TotpFactor | undefined> {
-    return this.totps.get(userId);
+  override async findTotp(userId: string): Promise<TotpFactor | null> {
+    return this.totps.get(userId) ?? null;
   }
 
   override async saveTotp(factor: TotpFactor): Promise<void> {
@@ -79,25 +79,29 @@ export class InMemoryMfaFactors extends MfaFactorRepository {
 
   override async findPendingRecovery(
     userId: string,
-  ): Promise<MfaRecovery | undefined> {
+  ): Promise<MfaRecovery | null> {
     return this.pendingOf(userId);
   }
 
-  private pendingOf(userId: string): MfaRecovery | undefined {
-    return [...this.recoveries.values()].find(
-      (recovery) =>
-        recovery.userId === userId &&
-        recovery.status === MfaRecoveryStatus.Pending,
+  private pendingOf(userId: string): MfaRecovery | null {
+    return (
+      [...this.recoveries.values()].find(
+        (recovery) =>
+          recovery.userId === userId &&
+          recovery.status === MfaRecoveryStatus.Pending,
+      ) ?? null
     );
   }
 
   override async findRecoveryByToken(
     userId: string,
     tokenHash: string,
-  ): Promise<MfaRecovery | undefined> {
-    return [...this.recoveries.values()].find(
-      (recovery) =>
-        recovery.userId === userId && recovery.tokenHash === tokenHash,
+  ): Promise<MfaRecovery | null> {
+    return (
+      [...this.recoveries.values()].find(
+        (recovery) =>
+          recovery.userId === userId && recovery.tokenHash === tokenHash,
+      ) ?? null
     );
   }
 

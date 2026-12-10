@@ -34,13 +34,13 @@ export class EphemeralWebAuthnChallengeStore extends WebAuthnChallengeStore {
 
   override async consume(
     challengeId: string,
-  ): Promise<WebAuthnChallenge | undefined> {
+  ): Promise<WebAuthnChallenge | null> {
     const raw = await this.store.take(this.keyOf(challengeId));
-    if (raw === undefined) {
-      return undefined;
+    if (raw === null) {
+      return null;
     }
     const parsed = ChallengeSchema.safeParse(JSON.parse(raw));
-    return parsed.success ? parsed.data : undefined;
+    return parsed.success ? parsed.data : null;
   }
 
   private keyOf(challengeId: string): string {

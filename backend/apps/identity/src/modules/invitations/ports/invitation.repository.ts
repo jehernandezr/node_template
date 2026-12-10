@@ -17,15 +17,15 @@ export abstract class InvitationRepository {
   /**
    * Reads an invitation of the tenant in scope.
    * @param invitationId Invitation to read.
-   * @returns The invitation, or `undefined`.
+   * @returns The invitation, or `null`.
    */
-  abstract find(invitationId: string): Promise<Invitation | undefined>;
+  abstract find(invitationId: string): Promise<Invitation | null>;
   /**
    * Reads an invitation by the hash of its token.
    * @param tokenHash Hash of the token.
-   * @returns The invitation, or `undefined`.
+   * @returns The invitation, or `null`.
    */
-  abstract findByTokenHash(tokenHash: string): Promise<Invitation | undefined>;
+  abstract findByTokenHash(tokenHash: string): Promise<Invitation | null>;
   /**
    * Lists the invitations of the tenant in scope.
    * @returns The invitations.

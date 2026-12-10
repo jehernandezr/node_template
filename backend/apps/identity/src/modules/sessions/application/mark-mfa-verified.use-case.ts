@@ -36,7 +36,7 @@ export class MarkMfaVerifiedUseCase {
       const found = await this.sessions
         .forUser(user)
         .find(ref.userId, ref.sessionId);
-      if (found === undefined || found.isRevoked()) {
+      if (found === null || found.isRevoked()) {
         throw new IdentityError(IdentityErrorCode.SessionRevoked);
       }
       found.markMfaVerified(at, amr);

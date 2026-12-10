@@ -30,7 +30,7 @@ export class SessionsInternalHandler {
     input: RevokeUserSessionsInput,
   ): Promise<HandlerResult<RevokedSessions>> {
     const ref = await this.users.refOf(input.userId);
-    if (ref === undefined) {
+    if (ref === null) {
       throw new IdentityError(IdentityErrorCode.UserNotFound);
     }
     const revoked = await this.revoke.execute({

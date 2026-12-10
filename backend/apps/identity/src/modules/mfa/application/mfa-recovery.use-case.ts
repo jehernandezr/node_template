@@ -77,7 +77,7 @@ export class MfaRecoveryUseCase {
         .forUser(pending.user)
         .lockRecoveries(pending.user.userId);
       const open = await this.openRecovery(pending.user, now);
-      if (open !== undefined) {
+      if (open !== null) {
         return { availableAt: open.availableAt, created: false };
       }
       const available = new Date(
@@ -123,10 +123,7 @@ export class MfaRecoveryUseCase {
           pending.user.userId,
           this.hasher.digest(request.token),
         );
-      if (
-        recovery === undefined ||
-        recovery.status !== MfaRecoveryStatus.Pending
-      ) {
+      if (recovery === null || recovery.status !== MfaRecoveryStatus.Pending) {
         throw new IdentityError(IdentityErrorCode.MfaTokenInvalid);
       }
       if (now.getTime() < recovery.availableAt.getTime()) {
@@ -143,7 +140,7 @@ export class MfaRecoveryUseCase {
           : MfaRecoveryStatus.Completed;
       if (
         next === MfaRecoveryStatus.Completed &&
-        (await this.pendings.consume(request.mfaToken)) === undefined
+        (await this.pendings.consume(request.mfaToken)) === null
       ) {
         throw new IdentityError(IdentityErrorCode.MfaTokenInvalid);
       }
@@ -192,11 +189,11 @@ export class MfaRecoveryUseCase {
   private async openRecovery(
     user: UserRef,
     now: Date,
-  ): Promise<MfaRecovery | undefined> {
+  ): Promise<MfaRecovery | null> {
     const factors = this.factors.forUser(user);
     const recovery = await factors.findPendingRecovery(user.userId);
-    if (recovery === undefined) {
-      return undefined;
+    if (recovery === null) {
+      return null;
     }
     if (
       now.getTime() <=
@@ -209,7 +206,7 @@ export class MfaRecoveryUseCase {
       ...recovery,
       status: MfaRecoveryStatus.Expired,
     });
-    return undefined;
+    return null;
   }
 
   private async waitFor(user: UserRef, now: Date): Promise<number> {
@@ -233,7 +230,7 @@ export class MfaRecoveryUseCase {
     mfaToken: string,
   ): Promise<PendingAuthentication> {
     const pending = await this.pendings.find(mfaToken);
-    if (pending === undefined || pending.purpose !== PendingPurpose.SignIn) {
+    if (pending === null || pending.purpose !== PendingPurpose.SignIn) {
       throw new IdentityError(IdentityErrorCode.MfaTokenInvalid);
     }
     return pending;

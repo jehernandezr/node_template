@@ -13,9 +13,9 @@ export abstract class PasswordCredentialRepository {
   /**
    * Reads the password of a user.
    * @param userId Owner.
-   * @returns The credential, or `undefined`.
+   * @returns The credential, or `null`.
    */
-  abstract find(userId: string): Promise<PasswordCredential | undefined>;
+  abstract find(userId: string): Promise<PasswordCredential | null>;
 
   /**
    * Inserts or replaces the user's password.

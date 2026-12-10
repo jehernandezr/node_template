@@ -30,9 +30,9 @@ class InMemoryDeviceRepository extends DeviceRepository {
   override async find(
     userId: string,
     deviceId: string,
-  ): Promise<Device | undefined> {
+  ): Promise<Device | null> {
     const device = this.devices.get(deviceId);
-    return device?.snapshot().userId === userId ? device : undefined;
+    return device?.snapshot().userId === userId ? device : null;
   }
 
   override async listActive(userId: string): Promise<readonly Device[]> {

@@ -36,12 +36,12 @@ export class UserRegistrar {
    * Returns `undefined` if the email already belongs to another user.
    * @param input Email, password, name and home tenant.
    * @param verifiedAt Instant the email was verified, when already proved.
-   * @returns The new user, or `undefined`.
+   * @returns The new user, or `null`.
    */
   async register(
     input: RegisterUserInput,
     verifiedAt?: Date,
-  ): Promise<UserRef | undefined> {
+  ): Promise<UserRef | null> {
     const email = normalizeEmail(input.email);
     const fingerprint = this.fingerprints.fingerprint(email);
     const now = this.clock.now();
@@ -58,7 +58,7 @@ export class UserRegistrar {
       createdAt: now,
     });
     if (!reserved) {
-      return undefined;
+      return null;
     }
     const user = User.register({
       id: ref.userId,

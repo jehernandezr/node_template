@@ -28,7 +28,7 @@ export class RequestEmailChangeUseCase {
    */
   async execute(ref: UserRef, newEmail: string): Promise<void> {
     const email = normalizeEmail(newEmail);
-    if ((await this.reader.findByEmail(email)) !== undefined) {
+    if ((await this.reader.findByEmail(email)) !== null) {
       return;
     }
     const token = await this.proofs.issue(EmailProofPurpose.Change, {

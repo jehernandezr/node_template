@@ -66,7 +66,7 @@ describe('PasswordResetToken', () => {
   it.each(['pr2_u_t_r_abc', 'pr1_u_t', 'st1_u_t_r_abc', 'other'])(
     'rejects %s',
     (text) => {
-      expect(PasswordResetToken.parse(text)).toBeUndefined();
+      expect(PasswordResetToken.parse(text)).toBeNull();
     },
   );
 });

@@ -23,11 +23,11 @@ export class TypeOrmApiKeyDirectory
     );
   }
 
-  async tenantOf(prefix: string): Promise<string | undefined> {
+  async tenantOf(prefix: string): Promise<string | null> {
     const row = await this.read((manager) =>
       manager.findOneBy(ApiKeyLookupEntity, { prefix }),
     );
-    return row?.tenantId;
+    return row?.tenantId ?? null;
   }
 
   async relocateTenant(tenantId: string, region: string): Promise<void> {

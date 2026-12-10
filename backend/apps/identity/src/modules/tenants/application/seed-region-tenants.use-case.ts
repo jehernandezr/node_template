@@ -52,7 +52,7 @@ export class SeedRegionTenantsUseCase {
     sharedGroup: boolean,
   ): Promise<void> {
     const region = this.settings.values.IDENTITY_REGION;
-    if ((await this.reader.find(tenantId)) === undefined) {
+    if ((await this.reader.find(tenantId)) === null) {
       await this.provision.execute({
         tenantId,
         slug,

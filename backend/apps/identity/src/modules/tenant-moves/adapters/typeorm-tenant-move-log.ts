@@ -38,14 +38,14 @@ export class TypeOrmTenantMoveLog
     return inserted.length > 0;
   }
 
-  async runningFor(tenantId: string): Promise<TenantMove | undefined> {
+  async runningFor(tenantId: string): Promise<TenantMove | null> {
     const row = await this.read((manager) =>
       manager.findOneBy(TenantMoveEntity, {
         tenantId,
         status: TenantMoveStatus.Running,
       }),
     );
-    return row === null ? undefined : TypeOrmTenantMoveLog.moveOf(row);
+    return row === null ? null : TypeOrmTenantMoveLog.moveOf(row);
   }
 
   async markSwitched(moveId: string, at: Date): Promise<void> {

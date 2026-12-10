@@ -27,11 +27,11 @@ export class TypeOrmPasskeyRepository
   async findByCredential(
     userId: string,
     credentialId: string,
-  ): Promise<Passkey | undefined> {
+  ): Promise<Passkey | null> {
     const row = await this.read((manager) =>
       manager.findOneBy(PasskeyEntity, { userId, credentialId }),
     );
-    return row === null ? undefined : this.toDomain(row);
+    return row === null ? null : this.toDomain(row);
   }
 
   async insert(passkey: Passkey): Promise<void> {
@@ -45,17 +45,14 @@ export class TypeOrmPasskeyRepository
     });
   }
 
-  async delete(
-    userId: string,
-    passkeyId: string,
-  ): Promise<Passkey | undefined> {
+  async delete(userId: string, passkeyId: string): Promise<Passkey | null> {
     return this.write(async (manager) => {
       const row = await manager.findOneBy(PasskeyEntity, {
         id: passkeyId,
         userId,
       });
       if (row === null) {
-        return undefined;
+        return null;
       }
       await manager.delete(PasskeyEntity, { id: passkeyId, userId });
       return this.toDomain(row);

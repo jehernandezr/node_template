@@ -7,12 +7,9 @@ export abstract class LockoutStore {
    * Milliseconds left of the origin or IP lockout, whichever is greater; `undefined` without a lockout.
    * @param origin Origin key.
    * @param ip IP of the attempt.
-   * @returns The remaining milliseconds, or `undefined`.
+   * @returns The remaining milliseconds, or `null`.
    */
-  abstract remainingLockMs(
-    origin: string,
-    ip: string,
-  ): Promise<number | undefined>;
+  abstract remainingLockMs(origin: string, ip: string): Promise<number | null>;
 
   /**
    * Tells whether the account is in protected mode.

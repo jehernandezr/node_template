@@ -23,24 +23,24 @@ export class TypeOrmSessionRepository
     await this.write((manager) => manager.insert(SessionEntity, row));
   }
 
-  async find(userId: string, sessionId: string): Promise<Session | undefined> {
+  async find(userId: string, sessionId: string): Promise<Session | null> {
     const row = await this.read((manager) =>
       manager.findOneBy(SessionEntity, { id: sessionId, userId }),
     );
-    return row === null ? undefined : this.mapper.toDomain(row);
+    return row === null ? null : this.mapper.toDomain(row);
   }
 
   async findForUpdate(
     userId: string,
     sessionId: string,
-  ): Promise<Session | undefined> {
+  ): Promise<Session | null> {
     const row = await this.write((manager) =>
       manager.findOne(SessionEntity, {
         where: { id: sessionId, userId },
         lock: { mode: 'pessimistic_write' },
       }),
     );
-    return row === null ? undefined : this.mapper.toDomain(row);
+    return row === null ? null : this.mapper.toDomain(row);
   }
 
   async listActive(userId: string): Promise<readonly Session[]> {

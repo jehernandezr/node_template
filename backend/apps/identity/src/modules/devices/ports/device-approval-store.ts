@@ -27,12 +27,12 @@ export abstract class DeviceApprovalStore {
    * Removes that device's approval and returns it; `undefined` if it was not its own or was already gone.
    * @param deviceId Device that owns it.
    * @param challengeId Challenge to remove.
-   * @returns The removed approval, or `undefined`.
+   * @returns The removed approval, or `null`.
    */
   abstract remove(
     deviceId: string,
     challengeId: string,
-  ): Promise<DeviceApproval | undefined>;
+  ): Promise<DeviceApproval | null>;
   /**
    * Returns `false` if the nonce was already used: a signature is not repeated.
    * @param deviceId Device that signed.

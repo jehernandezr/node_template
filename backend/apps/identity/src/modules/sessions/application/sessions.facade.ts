@@ -48,9 +48,9 @@ export abstract class SessionsFacade {
   /**
    * Reads the instant of the last second factor of the session.
    * @param session Session.
-   * @returns The instant, or `undefined` if it never asked for one or does not exist.
+   * @returns The instant, or `null` if it never asked for one or does not exist.
    */
-  abstract mfaVerifiedAt(session: SessionRef): Promise<Date | undefined>;
+  abstract mfaVerifiedAt(session: SessionRef): Promise<Date | null>;
 
   /**
    * Raises `mfaVerifiedAt`, `auth_time` and `amr` of the session and issues a new access token; the session

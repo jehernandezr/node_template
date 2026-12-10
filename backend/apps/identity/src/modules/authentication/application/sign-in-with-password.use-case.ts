@@ -79,7 +79,7 @@ export class SignInWithPasswordUseCase {
     const { request, client } = input;
     const account = this.keys.account(request.email);
     const locked = await this.lockout.remainingLockMs(account, client.ip);
-    if (locked !== undefined) {
+    if (locked !== null) {
       throw IdentityError.retryAfter(
         IdentityErrorCode.AuthInvalidCredentials,
         locked,
@@ -87,11 +87,11 @@ export class SignInWithPasswordUseCase {
     }
     const user = await this.users.findByEmail(request.email);
     const ref =
-      user === undefined ? undefined : SignInWithPasswordUseCase.refOf(user);
+      user === null ? undefined : SignInWithPasswordUseCase.refOf(user);
     if (!(await this.passwords.verify(ref, request.password))) {
       await this.fail(ref, account, client);
     }
-    if (user === undefined || ref === undefined) {
+    if (user === null || ref === undefined) {
       return this.fail(undefined, account, client);
     }
     await this.assertCanSignIn(user, ref, client, account);
@@ -107,7 +107,7 @@ export class SignInWithPasswordUseCase {
 
   private async continueWith(
     ref: UserRef,
-    proof: DeviceProof | undefined,
+    proof: DeviceProof | null,
     client: ClientInfo,
     account: string,
   ): Promise<SignInResponse> {
@@ -227,9 +227,9 @@ export class SignInWithPasswordUseCase {
     });
   }
 
-  private static proofOf(request: SignInRequest): DeviceProof | undefined {
+  private static proofOf(request: SignInRequest): DeviceProof | null {
     return request.device === undefined
-      ? undefined
+      ? null
       : {
           action: IdentityRoute.SignIn,
           signature: request.device,

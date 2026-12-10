@@ -23,7 +23,7 @@ export function runEphemeralStoreContract(
       await store.delete(key('a'));
 
       expect(read).toBe('one');
-      await expect(store.get(key('a'))).resolves.toBeUndefined();
+      await expect(store.get(key('a'))).resolves.toBeNull();
     });
 
     it('stores only the first of two writers with setIfAbsent', async () => {
@@ -47,7 +47,7 @@ export function runEphemeralStoreContract(
         store.take(key('c')),
       ]);
 
-      expect([first, second].filter((value) => value !== undefined)).toEqual([
+      expect([first, second].filter((value) => value !== null)).toEqual([
         'once',
       ]);
     });
@@ -65,7 +65,7 @@ export function runEphemeralStoreContract(
       ]);
       expect(remaining).toBeGreaterThan(0);
       expect(remaining).toBeLessThanOrEqual(60_000);
-      await expect(store.remainingMs(key('nothing'))).resolves.toBeUndefined();
+      await expect(store.remainingMs(key('nothing'))).resolves.toBeNull();
     });
 
     it('extends the life of an existing key but never shortens it nor creates one', async () => {
@@ -79,7 +79,7 @@ export function runEphemeralStoreContract(
 
       expect(await store.remainingMs(key('f'))).toBeGreaterThan(1_000);
       expect(await store.remainingMs(key('g'))).toBeGreaterThan(60_000);
-      await expect(store.get(key('nothing'))).resolves.toBeUndefined();
+      await expect(store.get(key('nothing'))).resolves.toBeNull();
     });
 
     it('keeps the last value of each field and hands the map over once', async () => {

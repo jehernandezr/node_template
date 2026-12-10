@@ -19,9 +19,9 @@ export abstract class DeviceRepository {
    * Reads a device of a user.
    * @param userId Owner.
    * @param deviceId Device to read.
-   * @returns The device, or `undefined`.
+   * @returns The device, or `null`.
    */
-  abstract find(userId: string, deviceId: string): Promise<Device | undefined>;
+  abstract find(userId: string, deviceId: string): Promise<Device | null>;
   /**
    * The user's non-removed devices, most recent first.
    * @param userId Owner.

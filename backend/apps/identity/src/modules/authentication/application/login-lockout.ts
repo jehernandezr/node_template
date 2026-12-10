@@ -25,12 +25,9 @@ export class LoginLockout {
    * Milliseconds left of the account lockout from that IP or of the IP lockout; `undefined` without a lockout.
    * @param account Account key.
    * @param ip IP of the attempt.
-   * @returns The remaining milliseconds, or `undefined`.
+   * @returns The remaining milliseconds, or `null`.
    */
-  async remainingLockMs(
-    account: string,
-    ip: string,
-  ): Promise<number | undefined> {
+  async remainingLockMs(account: string, ip: string): Promise<number | null> {
     return this.store.remainingLockMs(await this.originOf(account, ip), ip);
   }
 

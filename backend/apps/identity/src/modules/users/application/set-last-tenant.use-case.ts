@@ -19,7 +19,7 @@ export class SetLastTenantUseCase {
   async execute(ref: UserRef, tenantId: string): Promise<void> {
     await this.transactions.runInTransaction(async () => {
       const user = await this.users.forUser(ref).find(ref.userId);
-      if (user === undefined || user.snapshot().lastTenantId === tenantId) {
+      if (user === null || user.snapshot().lastTenantId === tenantId) {
         return;
       }
       user.setLastTenant(tenantId);

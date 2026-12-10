@@ -36,9 +36,9 @@ export class SigningKeyRing {
   /**
    * Picks the key that the `kid` header of a token names.
    * @param kid Key id.
-   * @returns The key, or `undefined`.
+   * @returns The key, or `null`.
    */
-  find(kid: string): SigningKey | undefined {
-    return this.published().find((key) => key.kid === kid);
+  find(kid: string): SigningKey | null {
+    return this.published().find((key) => key.kid === kid) ?? null;
   }
 }

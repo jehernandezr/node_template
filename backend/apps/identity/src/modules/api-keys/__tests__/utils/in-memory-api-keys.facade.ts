@@ -16,8 +16,8 @@ export class InMemoryApiKeysFacade extends ApiKeysFacade {
   override async activeServicePermissions(
     tenantId: string,
     serviceAccountId: string,
-  ): Promise<readonly Permission[] | undefined> {
-    return this.accounts.get(`${tenantId}:${serviceAccountId}`);
+  ): Promise<readonly Permission[] | null> {
+    return this.accounts.get(`${tenantId}:${serviceAccountId}`) ?? null;
   }
 
   /**
@@ -41,7 +41,7 @@ export class InMemoryApiKeysFacade extends ApiKeysFacade {
    * @param tenantId Tenant.
    * @returns The region, if relocated.
    */
-  regionOfTenant(tenantId: string): string | undefined {
-    return this.regions.get(tenantId);
+  regionOfTenant(tenantId: string): string | null {
+    return this.regions.get(tenantId) ?? null;
   }
 }

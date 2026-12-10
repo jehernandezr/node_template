@@ -38,15 +38,13 @@ export class EphemeralChallengeStore extends ChallengeStore {
     await this.store.set(this.liveKey(challenge.id), '1', ttl);
   }
 
-  override async find(
-    challengeId: string,
-  ): Promise<MfaChallengeRecord | undefined> {
+  override async find(challengeId: string): Promise<MfaChallengeRecord | null> {
     const raw = await this.store.get(this.keyOf(challengeId));
-    if (raw === undefined) {
-      return undefined;
+    if (raw === null) {
+      return null;
     }
     const parsed = ChallengeSchema.safeParse(JSON.parse(raw));
-    return parsed.success ? parsed.data : undefined;
+    return parsed.success ? parsed.data : null;
   }
 
   override async attempt(challengeId: string): Promise<number> {
@@ -58,7 +56,7 @@ export class EphemeralChallengeStore extends ChallengeStore {
   }
 
   override async consume(challengeId: string): Promise<boolean> {
-    return (await this.store.take(this.liveKey(challengeId))) !== undefined;
+    return (await this.store.take(this.liveKey(challengeId))) !== null;
   }
 
   override countRequest(pendingId: string, windowMs: number): Promise<number> {

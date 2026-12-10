@@ -132,7 +132,7 @@ export class PasskeyHarness {
       this.ceremony.credential(response),
       challenge,
     );
-    if (registered === undefined) {
+    if (registered === null) {
       throw new Error('the software authenticator did not register');
     }
     await this.passkeys.insert({

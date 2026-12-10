@@ -23,10 +23,10 @@ export abstract class EmailProofStore {
    * Consumes the token: a second time returns `undefined`.
    * @param purpose What the proof is for.
    * @param token Token from the email.
-   * @returns The proof, or `undefined`.
+   * @returns The proof, or `null`.
    */
   abstract consume(
     purpose: EmailProofPurpose,
     token: string,
-  ): Promise<PendingEmailProof | undefined>;
+  ): Promise<PendingEmailProof | null>;
 }

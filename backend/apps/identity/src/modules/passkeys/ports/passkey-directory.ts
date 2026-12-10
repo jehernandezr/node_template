@@ -16,9 +16,9 @@ export abstract class PasskeyDirectory {
   /**
    * Finds the owner of a credential.
    * @param credentialId Credential id.
-   * @returns The owner, or `undefined`.
+   * @returns The owner, or `null`.
    */
-  abstract ownerOf(credentialId: string): Promise<UserRef | undefined>;
+  abstract ownerOf(credentialId: string): Promise<UserRef | null>;
   /**
    * Removes a credential from the catalog.
    * @param credentialId Credential id.

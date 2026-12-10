@@ -46,11 +46,11 @@ export class ConfirmEmailChangeUseCase {
    */
   async execute(ref: UserRef, token: string): Promise<void> {
     const proof = await this.proofs.consume(EmailProofPurpose.Change, token);
-    if (proof === undefined || proof.userId !== ref.userId) {
+    if (proof === null || proof.userId !== ref.userId) {
       throw new IdentityError(IdentityErrorCode.UserEmailVerificationInvalid);
     }
     const user = await this.users.forUser(ref).find(ref.userId);
-    if (user === undefined) {
+    if (user === null) {
       throw new IdentityError(IdentityErrorCode.UserNotFound);
     }
     const previous = user.snapshot().emailFingerprint;
@@ -78,7 +78,7 @@ export class ConfirmEmailChangeUseCase {
     const now = this.clock.now();
     await this.transactions.runInTransaction(async () => {
       const fresh = await this.users.forUser(ref).find(ref.userId);
-      if (fresh === undefined) {
+      if (fresh === null) {
         throw new IdentityError(IdentityErrorCode.UserNotFound);
       }
       fresh.changeEmail(email, next, now);

@@ -60,22 +60,20 @@ export class TypeOrmUserDirectory
     );
   }
 
-  async findByFingerprint(
-    fingerprint: Buffer,
-  ): Promise<UserLookup | undefined> {
+  async findByFingerprint(fingerprint: Buffer): Promise<UserLookup | null> {
     const row = await this.read((manager) =>
       manager.findOneBy(IdentityLookupEntity, {
         emailFingerprint: fingerprint,
       }),
     );
-    return row === null ? undefined : this.toLookup(row);
+    return row === null ? null : this.toLookup(row);
   }
 
-  async findByUserId(userId: string): Promise<UserLookup | undefined> {
+  async findByUserId(userId: string): Promise<UserLookup | null> {
     const row = await this.read((manager) =>
       manager.findOneBy(IdentityLookupEntity, { userId }),
     );
-    return row === null ? undefined : this.toLookup(row);
+    return row === null ? null : this.toLookup(row);
   }
 
   async moveEmail(userId: string, from: Buffer, to: Buffer): Promise<boolean> {

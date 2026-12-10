@@ -15,13 +15,13 @@ export class InvitationToken {
   /**
    * Parses an invitation token from its text.
    * @param text Token from the link.
-   * @returns The token, or `undefined` when malformed.
+   * @returns The token, or `null` when malformed.
    */
-  static parse(text: string): InvitationToken | undefined {
+  static parse(text: string): InvitationToken | null {
     const parsed = parseOpaqueToken(text, InvitationToken.PREFIX, 1);
     const tenantId = parsed?.route[0];
-    return parsed === undefined || tenantId === undefined
-      ? undefined
+    return parsed === null || tenantId === undefined
+      ? null
       : new InvitationToken(tenantId, parsed.secret);
   }
 

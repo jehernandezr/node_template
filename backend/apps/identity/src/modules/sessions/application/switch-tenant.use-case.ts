@@ -41,7 +41,7 @@ export class SwitchTenantUseCase implements UseCase<
       const found = await this.sessions
         .forUser(ref)
         .find(actor.userId, actor.sessionId);
-      if (found === undefined || found.isRevoked()) {
+      if (found === null || found.isRevoked()) {
         throw new IdentityError(IdentityErrorCode.SessionRevoked);
       }
       found.switchTenant(tenantId);

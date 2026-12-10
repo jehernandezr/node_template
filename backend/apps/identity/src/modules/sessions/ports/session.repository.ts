@@ -20,24 +20,21 @@ export abstract class SessionRepository {
    * Reads a session even if it is revoked or expired.
    * @param userId Owner.
    * @param sessionId Session.
-   * @returns The session, or `undefined` if it does not exist or belongs to another user.
+   * @returns The session, or `null` if it does not exist or belongs to another user.
    */
-  abstract find(
-    userId: string,
-    sessionId: string,
-  ): Promise<Session | undefined>;
+  abstract find(userId: string, sessionId: string): Promise<Session | null>;
 
   /**
    * Like `find`, but locks the row until the open transaction ends: two concurrent refreshes of the same
    * token are served one after the other, and the second sees the generation the first left.
    * @param userId Owner.
    * @param sessionId Session.
-   * @returns The session, or `undefined`.
+   * @returns The session, or `null`.
    */
   abstract findForUpdate(
     userId: string,
     sessionId: string,
-  ): Promise<Session | undefined>;
+  ): Promise<Session | null>;
 
   /**
    * Lists the sessions of the user that are not revoked, the most recent first.

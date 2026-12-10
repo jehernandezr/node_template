@@ -14,9 +14,9 @@ export abstract class MfaFactorRepository {
   /**
    * Reads the TOTP factor of a user.
    * @param userId User.
-   * @returns The factor, or `undefined` if it is not enrolled.
+   * @returns The factor, or `null` if it is not enrolled.
    */
-  abstract findTotp(userId: string): Promise<TotpFactor | undefined>;
+  abstract findTotp(userId: string): Promise<TotpFactor | null>;
 
   /**
    * Stores the TOTP factor of a user.
@@ -76,22 +76,20 @@ export abstract class MfaFactorRepository {
   /**
    * Reads the pending recovery of a user.
    * @param userId User.
-   * @returns The pending recovery, or `undefined` if there is none.
+   * @returns The pending recovery, or `null` if there is none.
    */
-  abstract findPendingRecovery(
-    userId: string,
-  ): Promise<MfaRecovery | undefined>;
+  abstract findPendingRecovery(userId: string): Promise<MfaRecovery | null>;
 
   /**
    * Finds a recovery by the digest of its emailed token.
    * @param userId User.
    * @param tokenHash Digest of the token.
-   * @returns The recovery, or `undefined` if there is none.
+   * @returns The recovery, or `null` if there is none.
    */
   abstract findRecoveryByToken(
     userId: string,
     tokenHash: string,
-  ): Promise<MfaRecovery | undefined>;
+  ): Promise<MfaRecovery | null>;
 
   /**
    * Counts the recoveries requested since an instant.

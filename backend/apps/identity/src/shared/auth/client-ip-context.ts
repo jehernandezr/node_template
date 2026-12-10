@@ -23,8 +23,8 @@ export class ClientIpContext {
    * `undefined` outside an HTTP request or if the server does not know the IP.
    * @returns The client IP of the request in course.
    */
-  current(): string | undefined {
+  current(): string | null {
     const ip = this.storage.getStore();
-    return ip === undefined || ip === '' ? undefined : ip;
+    return ip === undefined || ip === '' ? null : ip;
   }
 }

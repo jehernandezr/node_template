@@ -29,7 +29,7 @@ export class UpdateTenantUseCase {
   ): Promise<TenantSummary> {
     const tenant = await this.transactions.runInTransaction(async () => {
       const found = await this.tenants.find(tenantId);
-      if (found === undefined) {
+      if (found === null) {
         throw new IdentityError(IdentityErrorCode.TenantNotFound);
       }
       if (changes.name !== undefined) {

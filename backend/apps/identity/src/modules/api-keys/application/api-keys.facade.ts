@@ -13,10 +13,10 @@ export abstract class ApiKeysFacade {
    * Reads the permissions of an active service account of the tenant.
    * @param tenantId Tenant.
    * @param serviceAccountId Service account.
-   * @returns Its permissions, or `undefined` if it does not exist or is disabled.
+   * @returns Its permissions, or `null` if it does not exist or is disabled.
    */
   abstract activeServicePermissions(
     tenantId: string,
     serviceAccountId: string,
-  ): Promise<readonly Permission[] | undefined>;
+  ): Promise<readonly Permission[] | null>;
 }

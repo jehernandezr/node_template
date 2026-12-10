@@ -22,11 +22,11 @@ export class TypeOrmUserRepository
     await this.write((manager) => manager.insert(UserEntity, row));
   }
 
-  async find(userId: string): Promise<User | undefined> {
+  async find(userId: string): Promise<User | null> {
     const row = await this.read((manager) =>
       manager.findOneBy(UserEntity, { id: userId }),
     );
-    return row === null ? undefined : this.mapper.toDomain(row);
+    return row === null ? null : this.mapper.toDomain(row);
   }
 
   async update(user: User): Promise<void> {

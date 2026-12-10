@@ -117,7 +117,7 @@ export class ManageApiKeysUseCase {
     apiKeyId: string,
   ): Promise<CreatedApiKey> {
     const current = await this.repository.findKey(apiKeyId);
-    if (current === undefined || !this.isRotatable(current)) {
+    if (current === null || !this.isRotatable(current)) {
       throw IdentityError.notFound();
     }
     await this.assertGrantable(
@@ -127,7 +127,7 @@ export class ManageApiKeysUseCase {
     );
     const previous = await this.transactions.runInTransaction(async () => {
       const key = await this.repository.findKey(apiKeyId);
-      if (key === undefined || !this.isRotatable(key)) {
+      if (key === null || !this.isRotatable(key)) {
         throw IdentityError.notFound();
       }
       key.rotate(
@@ -159,7 +159,7 @@ export class ManageApiKeysUseCase {
   async revoke(tenantId: string, apiKeyId: string): Promise<void> {
     const prefix = await this.transactions.runInTransaction(async () => {
       const key = await this.repository.findKey(apiKeyId);
-      if (key === undefined) {
+      if (key === null) {
         throw IdentityError.notFound();
       }
       if (key.revoke()) {
@@ -193,7 +193,7 @@ export class ManageApiKeysUseCase {
     serviceAccountId: string,
   ): Promise<void> {
     const account = await this.repository.findServiceAccount(serviceAccountId);
-    if (account === undefined) {
+    if (account === null) {
       throw IdentityError.notFound();
     }
     await this.grantable.assert(actor, account.permissions);
@@ -229,7 +229,7 @@ export class ManageApiKeysUseCase {
       const account = await this.repository.findServiceAccount(
         input.serviceAccountId,
       );
-      if (account === undefined) {
+      if (account === null) {
         throw IdentityError.notFound();
       }
       if (account.status !== ServiceAccountStatus.Active) {

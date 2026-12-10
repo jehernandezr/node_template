@@ -33,20 +33,20 @@ describe('opaque token', () => {
   it('returns undefined for a different prefix', () => {
     const token = encodeOpaqueToken('st1', ['t'], randomBytes(8));
 
-    expect(parseOpaqueToken(token, 'sk', 1)).toBeUndefined();
+    expect(parseOpaqueToken(token, 'sk', 1)).toBeNull();
   });
 
   it('returns undefined when the token has fewer parts than expected', () => {
     const token = encodeOpaqueToken('st1', ['t'], Buffer.alloc(16, 0x41));
 
-    expect(parseOpaqueToken(token, 'st1', 2)).toBeUndefined();
+    expect(parseOpaqueToken(token, 'st1', 2)).toBeNull();
   });
 
   it('returns undefined for a secret outside base64url', () => {
-    expect(parseOpaqueToken('st1_t_abc+def', 'st1', 1)).toBeUndefined();
+    expect(parseOpaqueToken('st1_t_abc+def', 'st1', 1)).toBeNull();
   });
 
   it('returns undefined for an empty secret', () => {
-    expect(parseOpaqueToken('st1_t_', 'st1', 1)).toBeUndefined();
+    expect(parseOpaqueToken('st1_t_', 'st1', 1)).toBeNull();
   });
 });

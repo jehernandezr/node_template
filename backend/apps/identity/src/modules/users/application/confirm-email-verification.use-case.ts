@@ -23,12 +23,12 @@ export class ConfirmEmailVerificationUseCase implements UseCase<string, void> {
       EmailProofPurpose.Verification,
       token,
     );
-    if (proof === undefined) {
+    if (proof === null) {
       throw new IdentityError(IdentityErrorCode.UserEmailVerificationInvalid);
     }
     await this.transactions.runInTransaction(async () => {
       const user = await this.users.forUser(proof).find(proof.userId);
-      if (user === undefined || user.snapshot().email !== proof.email) {
+      if (user === null || user.snapshot().email !== proof.email) {
         throw new IdentityError(IdentityErrorCode.UserEmailVerificationInvalid);
       }
       if (user.verifyEmail(this.clock.now())) {

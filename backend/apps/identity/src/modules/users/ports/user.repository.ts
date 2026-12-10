@@ -19,9 +19,9 @@ export abstract class UserRepository {
   /**
    * Reads a user.
    * @param userId User to read.
-   * @returns The user, or `undefined`.
+   * @returns The user, or `null`.
    */
-  abstract find(userId: string): Promise<User | undefined>;
+  abstract find(userId: string): Promise<User | null>;
 
   /**
    * Saves the changes of a user.

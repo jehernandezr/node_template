@@ -20,12 +20,12 @@ export abstract class PasskeyRepository {
    * Reads a passkey by its credential id.
    * @param userId Owner.
    * @param credentialId Credential id.
-   * @returns The passkey, or `undefined`.
+   * @returns The passkey, or `null`.
    */
   abstract findByCredential(
     userId: string,
     credentialId: string,
-  ): Promise<Passkey | undefined>;
+  ): Promise<Passkey | null>;
   /**
    * Stores a new passkey.
    * @param passkey Passkey to store.
@@ -40,10 +40,7 @@ export abstract class PasskeyRepository {
    * Deletes a passkey.
    * @param userId Owner.
    * @param passkeyId Passkey to delete.
-   * @returns The deleted passkey, or `undefined`.
+   * @returns The deleted passkey, or `null`.
    */
-  abstract delete(
-    userId: string,
-    passkeyId: string,
-  ): Promise<Passkey | undefined>;
+  abstract delete(userId: string, passkeyId: string): Promise<Passkey | null>;
 }

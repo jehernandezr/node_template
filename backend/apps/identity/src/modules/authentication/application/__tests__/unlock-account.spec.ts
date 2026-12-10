@@ -34,6 +34,6 @@ describe('UnlockAccount', () => {
 
     await new UnlockAccountUseCase(users, lockout, keys).execute(user);
 
-    await expect(lockout.remainingLockMs(account, IP)).resolves.toBeUndefined();
+    await expect(lockout.remainingLockMs(account, IP)).resolves.toBeNull();
   });
 });

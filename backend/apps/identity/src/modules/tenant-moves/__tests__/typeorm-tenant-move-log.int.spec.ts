@@ -59,7 +59,7 @@ runtime.describeIfAvailable('TypeOrmTenantMoveLog over PostgreSQL', () => {
     await log.markSwitched(move.moveId, ago(10));
     await log.markSwitched(move.moveId, ago(9));
 
-    await expect(log.runningFor(tenant)).resolves.toBeUndefined();
+    await expect(log.runningFor(tenant)).resolves.toBeNull();
     await expect(log.switchedBefore(ago(8), 50)).resolves.toEqual(
       expect.arrayContaining([
         expect.objectContaining({
@@ -126,7 +126,7 @@ runtime.describeIfAvailable('TypeOrmTenantMoveLog over PostgreSQL', () => {
 
     await expect(
       log.runningFor('0192f1b4-7c3a-7d2e-9a41-5b6c7d8e9a07'),
-    ).resolves.toBeUndefined();
+    ).resolves.toBeNull();
     await expect(log.switchedBefore(ago(7), 50)).resolves.toEqual(
       expect.arrayContaining([
         expect.objectContaining({ moveId: switched.moveId }),

@@ -58,8 +58,8 @@ export class LocalSessionsFacade extends SessionsFacade {
   }
 
   /** {@inheritDoc SessionsFacade.mfaVerifiedAt} */
-  override async mfaVerifiedAt(session: SessionRef): Promise<Date | undefined> {
-    return (await this.find.execute(session))?.mfaVerifiedAt;
+  override async mfaVerifiedAt(session: SessionRef): Promise<Date | null> {
+    return (await this.find.execute(session))?.mfaVerifiedAt ?? null;
   }
 
   /** {@inheritDoc SessionsFacade.markMfaVerified} */

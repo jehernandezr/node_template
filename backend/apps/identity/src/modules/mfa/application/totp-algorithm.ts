@@ -40,13 +40,13 @@ export class TotpAlgorithm {
   }
 
   /**
-   * The step that matches the code within the window, or `undefined`.
+   * The step that matches the code within the window, or `null`.
    * @param secret TOTP secret.
    * @param code Code to check.
    * @param atMs Instant of the check.
-   * @returns The matching step, or `undefined`.
+   * @returns The matching step, or `null`.
    */
-  match(secret: Buffer, code: string, atMs: number): number | undefined {
+  match(secret: Buffer, code: string, atMs: number): number | null {
     const current = this.step(atMs);
     for (
       let delta = -TotpAlgorithm.WINDOW;
@@ -57,6 +57,6 @@ export class TotpAlgorithm {
         return current + delta;
       }
     }
-    return undefined;
+    return null;
   }
 }

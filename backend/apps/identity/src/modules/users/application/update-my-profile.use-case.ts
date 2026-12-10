@@ -31,7 +31,7 @@ export class UpdateMyProfileUseCase {
   ): Promise<UserProfile> {
     const user = await this.transactions.runInTransaction(async () => {
       const found = await this.users.forUser(ref).find(ref.userId);
-      if (found === undefined) {
+      if (found === null) {
         throw new IdentityError(IdentityErrorCode.UserNotFound);
       }
       found.updateProfile(changes);

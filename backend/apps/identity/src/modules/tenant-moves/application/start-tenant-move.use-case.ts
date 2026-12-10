@@ -124,7 +124,7 @@ export class StartTenantMoveUseCase {
    */
   private async assertNoMoveInProgress(tenantId: string): Promise<void> {
     const running = await this.log.runningFor(tenantId);
-    if (running === undefined) {
+    if (running === null) {
       return;
     }
     const starting =

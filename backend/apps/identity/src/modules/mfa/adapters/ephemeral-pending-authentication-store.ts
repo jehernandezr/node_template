@@ -55,24 +55,22 @@ export class EphemeralPendingAuthenticationStore extends PendingAuthenticationSt
     return token;
   }
 
-  override async find(
-    mfaToken: string,
-  ): Promise<PendingAuthentication | undefined> {
+  override async find(mfaToken: string): Promise<PendingAuthentication | null> {
     return this.parse(await this.store.get(this.keyOf(mfaToken)));
   }
 
   override async consume(
     mfaToken: string,
-  ): Promise<PendingAuthentication | undefined> {
+  ): Promise<PendingAuthentication | null> {
     return this.parse(await this.store.take(this.keyOf(mfaToken)));
   }
 
-  private parse(raw: string | undefined): PendingAuthentication | undefined {
-    if (raw === undefined) {
-      return undefined;
+  private parse(raw: string | null): PendingAuthentication | null {
+    if (raw === null) {
+      return null;
     }
     const parsed = PendingSchema.safeParse(JSON.parse(raw));
-    return parsed.success ? parsed.data : undefined;
+    return parsed.success ? parsed.data : null;
   }
 
   private keyOf(token: string): string {

@@ -6,9 +6,9 @@ export abstract class EphemeralStore {
   /**
    * Reads a value.
    * @param key Key to read.
-   * @returns The value, or `undefined` when missing or expired.
+   * @returns The value, or `null` when missing or expired.
    */
-  abstract get(key: string): Promise<string | undefined>;
+  abstract get(key: string): Promise<string | null>;
 
   /**
    * Stores a value that expires after `ttlMs`.
@@ -34,9 +34,9 @@ export abstract class EphemeralStore {
   /**
    * Reads and deletes in a single step: the value is used once.
    * @param key Key to take.
-   * @returns The value, or `undefined` when missing.
+   * @returns The value, or `null` when missing.
    */
-  abstract take(key: string): Promise<string | undefined>;
+  abstract take(key: string): Promise<string | null>;
 
   /**
    * Deletes a key; nothing happens when it is missing.
@@ -61,11 +61,11 @@ export abstract class EphemeralStore {
   abstract extend(key: string, ttlMs: number): Promise<void>;
 
   /**
-   * Milliseconds the key has left, or `undefined` if it does not exist.
+   * Milliseconds the key has left, or `null` if it does not exist.
    * @param key Key to read.
-   * @returns The remaining milliseconds, or `undefined`.
+   * @returns The remaining milliseconds, or `null`.
    */
-  abstract remainingMs(key: string): Promise<number | undefined>;
+  abstract remainingMs(key: string): Promise<number | null>;
 
   /**
    * Stores a field of a map; each write renews the lifetime of the whole map.

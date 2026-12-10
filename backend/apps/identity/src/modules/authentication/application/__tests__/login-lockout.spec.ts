@@ -102,7 +102,7 @@ describe('LoginLockout', () => {
 
       await expect(
         harness.lockout.remainingLockMs(harness.account, IP),
-      ).resolves.toBeUndefined();
+      ).resolves.toBeNull();
       await expect(harness.lockout.isProtected(harness.account)).resolves.toBe(
         false,
       );

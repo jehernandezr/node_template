@@ -104,7 +104,7 @@ export class ChangeUserStatusUseCase {
   ): Promise<T> {
     return this.transactions.runInTransaction(async () => {
       const user = await this.users.forUser(ref).find(ref.userId);
-      if (user === undefined) {
+      if (user === null) {
         throw new IdentityError(IdentityErrorCode.UserNotFound);
       }
       return fn(user);

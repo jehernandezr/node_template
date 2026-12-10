@@ -17,10 +17,8 @@ export class InMemoryTenantAccessRepository extends TenantAccessRepository {
   /** Times a use case asked to serialize its changes. */
   locks = 0;
 
-  override async findMembership(
-    userId: string,
-  ): Promise<Membership | undefined> {
-    return this.memberships.get(userId);
+  override async findMembership(userId: string): Promise<Membership | null> {
+    return this.memberships.get(userId) ?? null;
   }
 
   override async listMemberships(): Promise<readonly Membership[]> {
@@ -69,8 +67,8 @@ export class InMemoryTenantAccessRepository extends TenantAccessRepository {
     }
   }
 
-  override async removedVersion(userId: string): Promise<number | undefined> {
-    return this.tombstones.get(userId);
+  override async removedVersion(userId: string): Promise<number | null> {
+    return this.tombstones.get(userId) ?? null;
   }
 
   override async purgeMembership(userId: string): Promise<void> {

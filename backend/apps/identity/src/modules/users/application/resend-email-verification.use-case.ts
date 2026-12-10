@@ -20,7 +20,7 @@ export class ResendEmailVerificationUseCase implements UseCase<string, void> {
 
   async execute(email: string): Promise<void> {
     const user = await this.reader.findByEmail(email);
-    if (user === undefined || user.status !== UserStatus.PendingVerification) {
+    if (user === null || user.status !== UserStatus.PendingVerification) {
       return;
     }
     const token = await this.proofs.issue(EmailProofPurpose.Verification, {

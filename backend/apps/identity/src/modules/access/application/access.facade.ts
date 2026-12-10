@@ -57,7 +57,7 @@ export abstract class AccessFacade {
     tenantId: string,
     ref: UserRef,
     groupIds: readonly string[],
-    seatLimit?: number,
+    seatLimit?: number | null,
   ): Promise<void>;
 
   /**
@@ -102,7 +102,7 @@ export abstract class AccessFacade {
    * @param tenantId New tenant.
    * @param owner Owner, if any.
    */
-  abstract setupTenant(tenantId: string, owner?: UserRef): Promise<void>;
+  abstract setupTenant(tenantId: string, owner: UserRef | null): Promise<void>;
 
   /**
    * Copies the membership of the user to the user shard; it is idempotent.

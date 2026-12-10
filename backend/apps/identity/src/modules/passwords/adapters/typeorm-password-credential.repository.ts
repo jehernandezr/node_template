@@ -14,12 +14,12 @@ export class TypeOrmPasswordCredentialRepository
     super(kit);
   }
 
-  async find(userId: string): Promise<PasswordCredential | undefined> {
+  async find(userId: string): Promise<PasswordCredential | null> {
     const row = await this.read((manager) =>
       manager.findOneBy(PasswordCredentialEntity, { id: userId }),
     );
     return row === null
-      ? undefined
+      ? null
       : {
           userId: row.id,
           hash: row.hash,

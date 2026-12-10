@@ -65,7 +65,7 @@ export class ProvisionTenantUseCase {
       const existing = await this.tenants
         .forTenant(input.tenantId)
         .find(input.tenantId);
-      if (existing !== undefined) {
+      if (existing !== null) {
         return existing;
       }
       const created = Tenant.provision({
@@ -84,14 +84,14 @@ export class ProvisionTenantUseCase {
           slug: input.slug,
           kind: input.kind,
           region: input.region,
-          ...(owner === undefined ? {} : { ownerUserId: owner.userId }),
+          ...(owner === null ? {} : { ownerUserId: owner.userId }),
           createdAt: this.clock.now().toISOString(),
         },
         { tenantId: input.tenantId },
       );
       return created;
     });
-    if (owner !== undefined) {
+    if (owner !== null) {
       await this.access.projectMembership(input.tenantId, owner);
     }
     return TenantSummaryView.summary(
@@ -99,14 +99,12 @@ export class ProvisionTenantUseCase {
     );
   }
 
-  private async ownerOf(
-    userId: string | undefined,
-  ): Promise<UserRef | undefined> {
+  private async ownerOf(userId: string | undefined): Promise<UserRef | null> {
     if (userId === undefined) {
-      return undefined;
+      return null;
     }
     const ref = await this.users.refOf(userId);
-    if (ref === undefined) {
+    if (ref === null) {
       throw new IdentityError(IdentityErrorCode.UserNotFound);
     }
     return ref;

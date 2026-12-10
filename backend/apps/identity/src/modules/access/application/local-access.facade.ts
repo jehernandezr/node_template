@@ -59,7 +59,7 @@ export class LocalAccessFacade extends AccessFacade {
     tenantId: string,
     ref: UserRef,
     groupIds: readonly string[],
-    seatLimit?: number,
+    seatLimit: number | null = null,
   ): Promise<void> {
     return this.setup.addMember(tenantId, ref, groupIds, seatLimit);
   }
@@ -91,7 +91,7 @@ export class LocalAccessFacade extends AccessFacade {
   }
 
   /** {@inheritDoc AccessFacade.setupTenant} */
-  override setupTenant(tenantId: string, owner?: UserRef): Promise<void> {
+  override setupTenant(tenantId: string, owner: UserRef | null): Promise<void> {
     return this.setup.setup(tenantId, owner);
   }
 
