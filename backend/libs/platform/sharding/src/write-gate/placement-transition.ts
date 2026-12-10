@@ -41,7 +41,7 @@ export class PlacementTransition {
       attempt++
     ) {
       const current = await this.writer.readPlacement(tenantId);
-      if (current === undefined) {
+      if (current === null) {
         throw new ShardingError(
           ShardingErrorCode.UnknownTenant,
           'No placement for tenant',

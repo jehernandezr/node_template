@@ -36,14 +36,14 @@ export class LatticeIdentityAuthenticator extends InternalCallAuthenticator {
   override authenticate(request: SignableRequest): Promise<InternalCaller> {
     const role = this.roleOf(request.headers[InternalHeader.LatticeIdentity]);
     const match = this.rolePrefixes.find(
-      ([prefix]) => role !== undefined && role.startsWith(prefix),
+      ([prefix]) => role !== null && role.startsWith(prefix),
     );
     return match === undefined
       ? Promise.reject(LatticeIdentityAuthenticator.rejection())
       : Promise.resolve({ service: match[1] });
   }
 
-  private roleOf(identity: string | undefined): string | undefined {
+  private roleOf(identity: string | undefined): string | null {
     const principal = identity
       ?.split(LatticeIdentityAuthenticator.FIELD_SEPARATOR)
       .map((field) => field.trim())
@@ -55,7 +55,7 @@ export class LatticeIdentityAuthenticator extends InternalCallAuthenticator {
       principal === undefined
         ? null
         : LatticeIdentityAuthenticator.ROLE_ARN.exec(principal);
-    return parsed?.[1] ?? parsed?.[2];
+    return parsed?.[1] ?? parsed?.[2] ?? null;
   }
 
   private static rejection(): InternalApiError {

@@ -23,9 +23,7 @@ describe('InMemoryDirectoryStore', () => {
         placement,
       );
       store.removePlacement(placement.tenantId);
-      await expect(
-        store.getPlacement(placement.tenantId),
-      ).resolves.toBeUndefined();
+      await expect(store.getPlacement(placement.tenantId)).resolves.toBeNull();
     });
 
     it('stores and removes instances', async () => {
@@ -33,7 +31,7 @@ describe('InMemoryDirectoryStore', () => {
       store.setInstance('shard-1', 'pg-1');
       await expect(store.getInstance('shard-1')).resolves.toBe('pg-1');
       store.removeInstance('shard-1');
-      await expect(store.getInstance('shard-1')).resolves.toBeUndefined();
+      await expect(store.getInstance('shard-1')).resolves.toBeNull();
     });
   });
 

@@ -13,14 +13,14 @@ import { ShardingErrorCode } from './errors/sharding-error-code.enum.ts';
  *   own guard and can use different shards.
  * - A savepoint or a nested call that joins the open transaction must not call `run` again:
  *   it uses the guard of the transaction it joins.
- * - Outside a transaction there is no guard (`current()` is undefined) and nothing is checked; reads and
+ * - Outside a transaction there is no guard (`current()` is `null`) and nothing is checked; reads and
  *   `acrossShards()` queries run there.
  */
 export class TransactionShardGuard {
   private static readonly storage =
     new AsyncLocalStorage<TransactionShardGuard>();
 
-  private firstShard: string | undefined;
+  private firstShard: string | null = null;
 
   /**
    * Runs the body `fn` of a transaction with a new guard visible through {@link TransactionShardGuard.current}.
@@ -32,11 +32,11 @@ export class TransactionShardGuard {
   }
 
   /**
-   * The guard of the transaction that wraps the call, or undefined if there is none.
-   * @returns The guard, or `undefined`.
+   * The guard of the transaction that wraps the call, or `null` if there is none.
+   * @returns The guard, or `null`.
    */
-  static current(): TransactionShardGuard | undefined {
-    return TransactionShardGuard.storage.getStore();
+  static current(): TransactionShardGuard | null {
+    return TransactionShardGuard.storage.getStore() ?? null;
   }
 
   /**
@@ -45,7 +45,7 @@ export class TransactionShardGuard {
    * @throws ShardingError with `CrossShardTransaction` when a different shard was already touched.
    */
   touch(logicalShard: string): void {
-    if (this.firstShard === undefined) {
+    if (this.firstShard === null) {
       this.firstShard = logicalShard;
       return;
     }

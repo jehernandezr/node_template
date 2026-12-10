@@ -21,7 +21,7 @@ export function runRoutingCacheContract(
   describe(name, () => {
     it('returns undefined for a missing key', async () => {
       const { cache } = await factory();
-      await expect(cache.get(KEY)).resolves.toBeUndefined();
+      await expect(cache.get(KEY)).resolves.toBeNull();
     });
 
     it('writes a value into a missing key', async () => {
@@ -50,7 +50,7 @@ export function runRoutingCacheContract(
       const { cache, advance } = await factory();
       await cache.setIfNewer(KEY, 'a', 5, TTL_MS);
       await advance(TTL_MS + 1);
-      await expect(cache.get(KEY)).resolves.toBeUndefined();
+      await expect(cache.get(KEY)).resolves.toBeNull();
       await expect(cache.setIfNewer(KEY, 'b', 4, TTL_MS)).resolves.toBe(true);
     });
 
@@ -58,7 +58,7 @@ export function runRoutingCacheContract(
       const { cache } = await factory();
       await cache.setIfNewer(KEY, 'a', 1, TTL_MS);
       await cache.delete(KEY);
-      await expect(cache.get(KEY)).resolves.toBeUndefined();
+      await expect(cache.get(KEY)).resolves.toBeNull();
     });
   });
 }

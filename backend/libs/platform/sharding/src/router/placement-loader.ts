@@ -84,7 +84,7 @@ export class PlacementLoader {
     }
 
     const placement = await this.directory.getPlacement(tenantId);
-    if (placement === undefined) {
+    if (placement === null) {
       throw new ShardingError(
         ShardingErrorCode.UnknownTenant,
         'No placement for tenant',

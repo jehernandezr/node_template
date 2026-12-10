@@ -23,11 +23,9 @@ export abstract class DirectoryWriter {
   /**
    * Placement of a tenant read from the primary, the basis of a conditional write.
    * @param tenantId Tenant to read.
-   * @returns The placement, or `undefined`.
+   * @returns The placement, or `null`.
    */
-  abstract readPlacement(
-    tenantId: string,
-  ): Promise<TenantPlacement | undefined>;
+  abstract readPlacement(tenantId: string): Promise<TenantPlacement | null>;
 
   /**
    * Placements of a region, the input of a `ShardPlacementPolicy`.

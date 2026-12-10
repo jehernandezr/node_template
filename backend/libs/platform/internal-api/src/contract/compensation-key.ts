@@ -20,14 +20,14 @@ export class CompensationKey {
   }
 
   /**
-   * Returns the forward key that a compensation key undoes, or `undefined` if it does not follow the convention.
+   * Returns the forward key that a compensation key undoes, or `null` if it does not follow the convention.
    * @param key Compensation key.
-   * @returns The forward key, or `undefined`.
+   * @returns The forward key, or `null`.
    */
-  static forwardOf(key: string): string | undefined {
+  static forwardOf(key: string): string | null {
     const suffix = `${CompensationKey.SEPARATOR}${StepKeyDirection.Compensate}`;
     if (!key.endsWith(suffix) || key.length === suffix.length) {
-      return undefined;
+      return null;
     }
     return CompensationKey.of(
       key.slice(0, -suffix.length),

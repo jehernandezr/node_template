@@ -103,7 +103,7 @@ export class ValkeyShardDirectoryChannel extends ShardDirectoryChannel {
       return;
     }
     const event = ShardDirectoryChangeCodec.decode(message);
-    if (event === undefined) {
+    if (event === null) {
       this.onError(
         new ValkeyUnexpectedReplyError(
           ValkeyCommand.Publish,

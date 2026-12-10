@@ -287,9 +287,8 @@ runtime.describeIfAvailable('Valkey adapters against a real server', () => {
       store.setInstance('shard-1', 'pg-1');
       store.setInstance('shard-2', 'pg-2');
       store.setPlacement(placement({ shardGroup: ['shard-1'], version: 1 }));
-      let release: (value: TenantPlacement | undefined) => void = () =>
-        undefined;
-      const stale = new Promise<TenantPlacement | undefined>((resolve) => {
+      let release: (value: TenantPlacement | null) => void = () => undefined;
+      const stale = new Promise<TenantPlacement | null>((resolve) => {
         release = resolve;
       });
       let reads = 0;

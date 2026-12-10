@@ -51,7 +51,7 @@ describe('PlacementCache', () => {
       expect(cache.local(ID)).toEqual(placement);
 
       clock.advance(1);
-      expect(cache.local(ID)).toBeUndefined();
+      expect(cache.local(ID)).toBeNull();
     });
 
     it('never keeps a placement past its shared expiry', () => {
@@ -61,7 +61,7 @@ describe('PlacementCache', () => {
 
       clock.advance(1_000);
 
-      expect(cache.local(ID)).toBeUndefined();
+      expect(cache.local(ID)).toBeNull();
     });
 
     it('drop removes the placement', () => {
@@ -74,7 +74,7 @@ describe('PlacementCache', () => {
 
       cache.drop(ID);
 
-      expect(cache.local(ID)).toBeUndefined();
+      expect(cache.local(ID)).toBeNull();
     });
 
     it('evicts the least recently used tenant beyond maxPlacements', () => {
@@ -89,7 +89,7 @@ describe('PlacementCache', () => {
       );
       cache.remember(TestTenants.Two, second, Number.POSITIVE_INFINITY);
 
-      expect(cache.local(ID)).toBeUndefined();
+      expect(cache.local(ID)).toBeNull();
       expect(cache.local(TestTenants.Two)).toEqual(second);
     });
   });
@@ -119,7 +119,7 @@ describe('PlacementCache', () => {
       const placement = PlacementBuilder.aPlacement().build();
 
       expect(cache.sharedExpiry()).toBe(Number.POSITIVE_INFINITY);
-      await expect(cache.readShared(ID)).resolves.toBeUndefined();
+      await expect(cache.readShared(ID)).resolves.toBeNull();
       await expect(
         cache.writeShared(placement, 1, clock.now().getTime()),
       ).resolves.toBeUndefined();
@@ -141,7 +141,7 @@ describe('PlacementCache', () => {
         startedAt,
       );
 
-      expect((await sharedCache.get(KEY)) !== undefined).toBe(stored);
+      expect((await sharedCache.get(KEY)) !== null).toBe(stored);
     });
 
     it('writeTombstone leaves a tombstone that readShared returns', async () => {
@@ -178,7 +178,7 @@ describe('PlacementCache', () => {
       await sharedCache.setIfNewer(KEY, 'not json', 1, SHARED_TTL_MS);
       const cache = cacheWith(sharedCache);
 
-      await expect(cache.readShared(ID)).resolves.toBeUndefined();
+      await expect(cache.readShared(ID)).resolves.toBeNull();
       expect(errors).toEqual([]);
     });
 
@@ -187,7 +187,7 @@ describe('PlacementCache', () => {
       failing.failReads = true;
       const cache = cacheWith(failing);
 
-      await expect(cache.readShared(ID)).resolves.toBeUndefined();
+      await expect(cache.readShared(ID)).resolves.toBeNull();
       expect(errors).toEqual([new Error('shared cache is down')]);
     });
 

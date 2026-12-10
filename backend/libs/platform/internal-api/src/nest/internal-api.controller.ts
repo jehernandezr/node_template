@@ -76,7 +76,8 @@ export class InternalApiController {
   ): Promise<InternalResponse> {
     const normalized = {
       ...this.metaReader.normalize(headers),
-      [InternalHeader.LatticeIdentity]: this.latticeEntries.identityOf(request),
+      [InternalHeader.LatticeIdentity]:
+        this.latticeEntries.identityOf(request) ?? undefined,
     };
     const caller = await this.authenticate({
       method: InternalApiController.METHOD,
@@ -114,7 +115,7 @@ export class InternalApiController {
     }
   }
 
-  private readMeta(headers: Record<string, string | undefined>): CallMeta {
+  private readMeta(headers: NodeJS.Dict<string>): CallMeta {
     try {
       return this.metaReader.read(headers);
     } catch (error) {

@@ -52,7 +52,7 @@ export class DirectoryTenantPlacement extends TenantPlacement {
     region: string,
   ): Promise<PlacedTenant> {
     const existing = await this.directory.readPlacement(tenantId);
-    if (existing !== undefined) {
+    if (existing !== null) {
       return DirectoryTenantPlacement.placed(existing);
     }
     const placement: DirectoryPlacement = {
@@ -68,7 +68,7 @@ export class DirectoryTenantPlacement extends TenantPlacement {
       return DirectoryTenantPlacement.placed(placement);
     }
     const winner = await this.directory.readPlacement(tenantId);
-    if (winner === undefined) {
+    if (winner === null) {
       throw new ShardingError(
         ShardingErrorCode.UnknownShard,
         'The tenant could not be placed',

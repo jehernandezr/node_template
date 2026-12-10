@@ -12,7 +12,7 @@ export class FailingRoutingCache extends RoutingCache {
     super();
   }
 
-  override get(key: string): Promise<string | undefined> {
+  override get(key: string): Promise<string | null> {
     return this.failReads
       ? Promise.reject(new Error('shared cache is down'))
       : this.inner.get(key);

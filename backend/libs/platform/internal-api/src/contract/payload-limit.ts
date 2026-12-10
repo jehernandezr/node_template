@@ -6,17 +6,17 @@ export class PayloadLimit {
   constructor(readonly maxBytes: number = PayloadLimit.DEFAULT_MAX_BYTES) {}
 
   /**
-   * Returns the size in bytes of the JSON text of `value`, or `undefined` if it cannot be
+   * Returns the size in bytes of the JSON text of `value`, or `null` if it cannot be
    * serialized (cycles, bigint). `undefined` counts as zero bytes.
    * @param value Value to measure.
-   * @returns The size, or `undefined`.
+   * @returns The size, or `null`.
    */
-  static byteLength(value: unknown): number | undefined {
+  static byteLength(value: unknown): number | null {
     try {
       const text = JSON.stringify(value);
       return text === undefined ? 0 : Buffer.byteLength(text, 'utf8');
     } catch {
-      return undefined;
+      return null;
     }
   }
 
@@ -27,6 +27,6 @@ export class PayloadLimit {
    */
   fits(value: unknown): boolean {
     const size = PayloadLimit.byteLength(value);
-    return size !== undefined && size <= this.maxBytes;
+    return size !== null && size <= this.maxBytes;
   }
 }

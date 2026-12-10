@@ -14,8 +14,8 @@ const SHARDS: readonly AvailableShard[] = [
 
 /** Directory where another writer always wins the write. */
 class AlwaysTakenDirectory extends DirectoryWriter {
-  override async readPlacement(): Promise<TenantPlacement | undefined> {
-    return undefined;
+  override async readPlacement(): Promise<TenantPlacement | null> {
+    return null;
   }
 
   override async listPlacements(): Promise<readonly TenantPlacement[]> {

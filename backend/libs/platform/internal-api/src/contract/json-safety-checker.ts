@@ -28,7 +28,7 @@ export class JsonSafetyChecker {
     ];
     for (const [side, schema] of sides) {
       const found = this.findNonJsonType(schema, new Set());
-      if (found !== undefined) {
+      if (found !== null) {
         throw new InternalApiError(
           InternalApiErrorCode.NonJsonSafeSchema,
           `${label} ${side} schema uses "${found}", which does not survive JSON transport`,
@@ -40,22 +40,19 @@ export class JsonSafetyChecker {
   private firstNonJsonType(
     values: unknown[],
     seen: Set<object>,
-  ): string | undefined {
+  ): string | null {
     for (const value of values) {
       const found = this.findNonJsonType(value, seen);
-      if (found !== undefined) {
+      if (found !== null) {
         return found;
       }
     }
-    return undefined;
+    return null;
   }
 
-  private findNonJsonType(
-    value: unknown,
-    seen: Set<object>,
-  ): string | undefined {
+  private findNonJsonType(value: unknown, seen: Set<object>): string | null {
     if (typeof value !== 'object' || value === null || seen.has(value)) {
-      return undefined;
+      return null;
     }
     seen.add(value);
 

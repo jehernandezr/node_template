@@ -24,14 +24,12 @@ export function runDirectoryStoreContract(
   describe(name, () => {
     it('returns undefined for an unknown tenant', async () => {
       const { store } = await factory();
-      await expect(
-        store.getPlacement(TestTenants.One),
-      ).resolves.toBeUndefined();
+      await expect(store.getPlacement(TestTenants.One)).resolves.toBeNull();
     });
 
     it('returns undefined for an unknown logical shard', async () => {
       const { store } = await factory();
-      await expect(store.getInstance('shard-1')).resolves.toBeUndefined();
+      await expect(store.getInstance('shard-1')).resolves.toBeNull();
     });
 
     it('writes a new placement and reads it back', async () => {
@@ -129,7 +127,7 @@ export function runDirectoryStoreContract(
         undefined,
       );
       await expect(writer.listPlacements('eu')).resolves.toEqual([eu]);
-      await expect(store.getPlacement(TestTenants.Two)).resolves.toBeDefined();
+      await expect(store.getPlacement(TestTenants.Two)).resolves.not.toBeNull();
     });
 
     it('deletes a placement only at the expected version', async () => {
@@ -142,13 +140,11 @@ export function runDirectoryStoreContract(
       await expect(writer.deletePlacement(TestTenants.One, 2)).resolves.toBe(
         DirectoryWriteResult.VersionConflict,
       );
-      await expect(store.getPlacement(TestTenants.One)).resolves.toBeDefined();
+      await expect(store.getPlacement(TestTenants.One)).resolves.not.toBeNull();
       await expect(writer.deletePlacement(TestTenants.One, 1)).resolves.toBe(
         DirectoryWriteResult.Written,
       );
-      await expect(
-        store.getPlacement(TestTenants.One),
-      ).resolves.toBeUndefined();
+      await expect(store.getPlacement(TestTenants.One)).resolves.toBeNull();
       await expect(writer.deletePlacement(TestTenants.One, 1)).resolves.toBe(
         DirectoryWriteResult.VersionConflict,
       );

@@ -50,7 +50,7 @@ export class TenantDirectoryEntries {
       attempt <= TenantDirectoryEntries.MAX_ATTEMPTS;
       attempt++
     ) {
-      if ((await this.writer.readPlacement(entry.tenantId)) !== undefined) {
+      if ((await this.writer.readPlacement(entry.tenantId)) !== null) {
         return { tenantId: entry.tenantId };
       }
       const result = await this.writer.putPlacement(
@@ -93,7 +93,7 @@ export class TenantDirectoryEntries {
       attempt++
     ) {
       const current = await this.writer.readPlacement(ref.tenantId);
-      if (current === undefined) {
+      if (current === null) {
         return { tenantId: ref.tenantId };
       }
       await this.assertRemovable(current);
@@ -134,7 +134,7 @@ export class TenantDirectoryEntries {
       ),
     ];
     for (const shard of shards) {
-      if ((await this.directory.getInstance(shard)) === undefined) {
+      if ((await this.directory.getInstance(shard)) === null) {
         throw new TenantMoveError(
           TenantMoveErrorCode.UnknownTarget,
           'The shard group has no shard in this directory',

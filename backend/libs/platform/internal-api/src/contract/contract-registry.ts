@@ -134,10 +134,10 @@ export class ContractRegistry {
   /**
    * Returns the first contract registered with that `id`.
    * @param id Call id.
-   * @returns The contract, or `undefined`.
+   * @returns The contract, or `null`.
    */
-  get(id: string): RegisteredContract | undefined {
-    return this.byId.get(id);
+  get(id: string): RegisteredContract | null {
+    return this.byId.get(id) ?? null;
   }
 
   /**

@@ -22,7 +22,7 @@ class RacingDirectoryStore extends InMemoryDirectoryStore {
     if (!this.raced) {
       this.raced = true;
       const stored = await this.readPlacement(placement.tenantId);
-      if (stored !== undefined) {
+      if (stored !== null) {
         this.setPlacement({ ...stored, version: stored.version + 1 });
       }
     }

@@ -4,10 +4,10 @@ import { RoutingCache } from '@platform/sharding';
 export class SharedRoutingCache extends RoutingCache {
   /**
    * Finds no key.
-   * @returns `undefined`.
+   * @returns `null`.
    */
-  override get(): Promise<string | undefined> {
-    return Promise.resolve(undefined);
+  override get(): Promise<string | null> {
+    return Promise.resolve(null);
   }
 
   /**

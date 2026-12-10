@@ -9,7 +9,7 @@ describe('LruMap', () => {
     map.set('b', 2);
     map.set('c', 3);
     expect(map.size).toBe(2);
-    expect(map.peek('a')).toBeUndefined();
+    expect(map.peek('a')).toBeNull();
     expect(evicted).toEqual(['a']);
   });
 
@@ -20,11 +20,11 @@ describe('LruMap', () => {
     expect(map.get('a')).toBe(1);
     map.set('c', 3);
     expect(map.peek('a')).toBe(1);
-    expect(map.peek('b')).toBeUndefined();
+    expect(map.peek('b')).toBeNull();
 
     expect(map.peek('a')).toBe(1);
     map.set('d', 4);
-    expect(map.peek('a')).toBeUndefined();
+    expect(map.peek('a')).toBeNull();
   });
 
   it('overwrites without growing and deletes', () => {
@@ -34,7 +34,7 @@ describe('LruMap', () => {
     expect(map.size).toBe(1);
     expect(map.get('a')).toBe(2);
     expect(map.delete('a')).toBe(true);
-    expect(map.get('a')).toBeUndefined();
+    expect(map.get('a')).toBeNull();
   });
 
   it.each([0, -1, 1.5, Number.NaN])(

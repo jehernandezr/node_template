@@ -15,7 +15,7 @@ function ringOf(nodes: string[], virtualNodes?: number): ConsistentHashRing {
 
 describe('ConsistentHashRing', () => {
   it('returns undefined when empty', () => {
-    expect(new ConsistentHashRing().locate('any')).toBeUndefined();
+    expect(new ConsistentHashRing().locate('any')).toBeNull();
   });
 
   it('routes every key to the only node', () => {
@@ -41,7 +41,7 @@ describe('ConsistentHashRing', () => {
     const ring = ringOf(['shard-a']);
     ring.remove('shard-a');
     expect(ring.nodes()).toEqual([]);
-    expect(ring.locate('key')).toBeUndefined();
+    expect(ring.locate('key')).toBeNull();
   });
 
   it('is deterministic regardless of insertion order', () => {

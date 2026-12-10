@@ -18,18 +18,18 @@ export class ExpiringLru<V> {
   }
 
   /**
-   * Current value of the key, or `undefined` if it does not exist or expired (and deletes it).
+   * Current value of the key, or `null` if it does not exist or expired (and deletes it).
    * @param key Key to read.
-   * @returns The value, or `undefined`.
+   * @returns The value, or `null`.
    */
-  get(key: string): V | undefined {
+  get(key: string): V | null {
     const entry = this.entries.get(key);
-    if (entry === undefined) {
-      return undefined;
+    if (entry === null) {
+      return null;
     }
     if (this.clock.now().getTime() >= entry.expiresAt) {
       this.entries.delete(key);
-      return undefined;
+      return null;
     }
     return entry.value;
   }

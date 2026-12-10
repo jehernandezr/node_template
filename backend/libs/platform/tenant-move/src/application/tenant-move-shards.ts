@@ -55,7 +55,7 @@ export class TenantMoveShards {
   async target(move: TenantMoveRef): Promise<ShardLocation> {
     const target = this.targets.of(move);
     const instance = await this.directory.getInstance(target.shard);
-    if (instance === undefined) {
+    if (instance === null) {
       throw new TenantMoveError(
         TenantMoveErrorCode.UnknownTarget,
         'The target shard is not in the directory',
@@ -71,7 +71,7 @@ export class TenantMoveShards {
    * @returns The placement, or `null`.
    */
   async placementOf(tenantId: string): Promise<TenantPlacement | null> {
-    return (await this.directory.getPlacement(tenantId)) ?? null;
+    return this.directory.getPlacement(tenantId);
   }
 
   /**
@@ -85,7 +85,7 @@ export class TenantMoveShards {
   ): Promise<{ readonly group: string; readonly region: string } | null> {
     const placement = await this.directory.getPlacement(tenantId);
     const [only, ...rest] = placement?.shardGroup ?? [];
-    if (placement === undefined || only === undefined || rest.length > 0) {
+    if (placement === null || only === undefined || rest.length > 0) {
       return null;
     }
     const group = this.targets.groupOf(placement.region, only);

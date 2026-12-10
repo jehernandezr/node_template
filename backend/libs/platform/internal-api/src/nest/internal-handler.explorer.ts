@@ -50,7 +50,7 @@ export class InternalHandlerExplorer implements OnApplicationBootstrap {
         const call = InternalHandlerMetadata.read(
           (instance as Record<string, unknown>)[methodName],
         );
-        if (call !== undefined) {
+        if (call !== null) {
           this.router.register(
             call,
             new BoundMethodHandler(instance, methodName),

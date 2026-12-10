@@ -12,12 +12,12 @@ import type {
  */
 export class RetryableOutcomeError extends Error {
   readonly retryable = true;
-  readonly retryAfterMs: number | undefined;
+  readonly retryAfterMs: number | null;
 
   constructor(readonly outcome: TransientFailureOutcome | UncertainOutcome) {
     super(outcome.reason);
     this.name = 'RetryableOutcomeError';
     this.retryAfterMs =
-      'retryAfterMs' in outcome ? outcome.retryAfterMs : undefined;
+      'retryAfterMs' in outcome ? (outcome.retryAfterMs ?? null) : null;
   }
 }

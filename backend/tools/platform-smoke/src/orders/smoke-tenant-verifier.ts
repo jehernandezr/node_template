@@ -13,6 +13,6 @@ export class SmokeTenantVerifier extends TenantVerifier {
     if (tenantId === undefined) {
       return false;
     }
-    return (await this.directory.getPlacement(tenantId)) !== undefined;
+    return (await this.directory.getPlacement(tenantId)) !== null;
   }
 }

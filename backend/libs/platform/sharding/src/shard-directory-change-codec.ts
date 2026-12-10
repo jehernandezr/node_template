@@ -18,23 +18,23 @@ export class ShardDirectoryChangeCodec {
 
   /**
    * Parses and validates a change received from a channel. Anything malformed
-   * returns `undefined`, so a bad message is ignored instead of invalidating the wrong tenant.
+   * returns `null`, so a bad message is ignored instead of invalidating the wrong tenant.
    * @param raw Text from the channel.
-   * @returns The change, or `undefined`.
+   * @returns The change, or `null`.
    */
-  static decode(raw: string): ShardDirectoryChanged | undefined {
+  static decode(raw: string): ShardDirectoryChanged | null {
     let data: unknown;
     try {
       data = JSON.parse(raw);
     } catch {
-      return undefined;
+      return null;
     }
     if (typeof data !== 'object' || data === null || Array.isArray(data)) {
-      return undefined;
+      return null;
     }
     const record = data as Record<string, unknown>;
     if (record['type'] !== ShardingEvent.ShardDirectoryChanged) {
-      return undefined;
+      return null;
     }
     if (record['kind'] === ShardDirectoryChangeKind.ShardInstance) {
       const logicalShard = record['logicalShard'];
@@ -44,14 +44,14 @@ export class ShardDirectoryChangeCodec {
             kind: ShardDirectoryChangeKind.ShardInstance,
             logicalShard,
           }
-        : undefined;
+        : null;
     }
     if (record['kind'] !== ShardDirectoryChangeKind.TenantPlacement) {
-      return undefined;
+      return null;
     }
     const { tenantId, version } = record;
     if (!ShardDirectoryChangeCodec.isId(tenantId)) {
-      return undefined;
+      return null;
     }
     if (version === undefined) {
       return {
@@ -65,7 +65,7 @@ export class ShardDirectoryChangeCodec {
       !Number.isSafeInteger(version) ||
       version < 0
     ) {
-      return undefined;
+      return null;
     }
     return {
       type: ShardingEvent.ShardDirectoryChanged,

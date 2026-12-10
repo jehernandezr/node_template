@@ -6,8 +6,8 @@ import { RoutingCache } from './ports/routing-cache.ts';
  * always queries the directory and its in-process cache.
  */
 export class NullRoutingCache extends RoutingCache {
-  override get(): Promise<string | undefined> {
-    return Promise.resolve(undefined);
+  override get(): Promise<string | null> {
+    return Promise.resolve(null);
   }
 
   override setIfNewer(): Promise<boolean> {

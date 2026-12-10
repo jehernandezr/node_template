@@ -31,9 +31,9 @@ export class LatticeEntries {
   /**
    * The caller identity Lattice sent with an admitted request.
    * @param request The request the controller received.
-   * @returns The identity, or `undefined` for a request that did not enter through Lattice or came without one.
+   * @returns The identity, or `null` for a request that did not enter through Lattice or came without one.
    */
-  identityOf(request: object): string | undefined {
-    return this.identities.get(request);
+  identityOf(request: object): string | null {
+    return this.identities.get(request) ?? null;
   }
 }

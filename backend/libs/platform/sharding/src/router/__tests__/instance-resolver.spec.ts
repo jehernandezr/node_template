@@ -45,7 +45,7 @@ describe('InstanceResolver', () => {
       expect(resolver.cached('shard-1')).toBe('node-a');
 
       clock.advance(1);
-      expect(resolver.cached('shard-1')).toBeUndefined();
+      expect(resolver.cached('shard-1')).toBeNull();
     });
 
     it('does not cache an instance whose shard was invalidated during the read', async () => {
@@ -57,7 +57,7 @@ describe('InstanceResolver', () => {
       release();
       await loading;
 
-      expect(resolver.cached('shard-1')).toBeUndefined();
+      expect(resolver.cached('shard-1')).toBeNull();
     });
   });
 
@@ -67,7 +67,7 @@ describe('InstanceResolver', () => {
       await resolver.load('shard-1');
 
       resolver.invalidate('shard-1');
-      expect(resolver.cached('shard-1')).toBeUndefined();
+      expect(resolver.cached('shard-1')).toBeNull();
 
       await resolver.load('shard-1');
       expect(directory.instanceReads).toBe(2);
@@ -79,7 +79,7 @@ describe('InstanceResolver', () => {
       await resolver.load('shard-1');
       await resolver.load('shard-2');
 
-      expect(resolver.cached('shard-1')).toBeUndefined();
+      expect(resolver.cached('shard-1')).toBeNull();
       expect(resolver.cached('shard-2')).toBe('node-b');
     });
   });

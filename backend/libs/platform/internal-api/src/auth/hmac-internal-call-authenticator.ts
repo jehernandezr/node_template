@@ -72,7 +72,7 @@ export class HmacInternalCallAuthenticator extends InternalCallAuthenticator {
     const matches = this.calculators.map((calculator) => {
       const expected = this.expectedSignature(calculator, request, timestampMs);
       return (
-        expected !== undefined &&
+        expected !== null &&
         expected.length === received.length &&
         timingSafeEqual(expected, received)
       );
@@ -83,7 +83,7 @@ export class HmacInternalCallAuthenticator extends InternalCallAuthenticator {
   }
 
   /**
-   * Returns the expected signature, or `undefined` if the body is not signable JSON: such a
+   * Returns the expected signature, or `null` if the body is not signable JSON: such a
    * request could not have come from a legitimate signer and is rejected just like
    * an invalid signature, without leaking a different error.
    */
@@ -91,11 +91,11 @@ export class HmacInternalCallAuthenticator extends InternalCallAuthenticator {
     calculator: HmacSignatureCalculator,
     request: SignableRequest,
     timestampMs: number,
-  ): Buffer | undefined {
+  ): Buffer | null {
     try {
       return Buffer.from(calculator.sign(request, timestampMs), 'utf8');
     } catch {
-      return undefined;
+      return null;
     }
   }
 

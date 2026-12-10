@@ -6,7 +6,7 @@ import type { ShardRouter } from './shard-router.ts';
  * `start` opens the subscription and `stop` closes it. Both are idempotent.
  */
 export class DirectoryChangeSubscription {
-  private unsubscribe: (() => Promise<void>) | undefined;
+  private unsubscribe: (() => Promise<void>) | null = null;
 
   constructor(
     private readonly router: ShardRouter,
@@ -15,7 +15,7 @@ export class DirectoryChangeSubscription {
 
   /** Opens the subscription. Does nothing if it is already open. */
   async start(): Promise<void> {
-    if (this.unsubscribe !== undefined) {
+    if (this.unsubscribe !== null) {
       return;
     }
     this.unsubscribe = await this.router.listen(this.subscriber);
@@ -24,7 +24,7 @@ export class DirectoryChangeSubscription {
   /** Closes the subscription. Does nothing if it is not open. */
   async stop(): Promise<void> {
     const unsubscribe = this.unsubscribe;
-    this.unsubscribe = undefined;
+    this.unsubscribe = null;
     await unsubscribe?.();
   }
 }

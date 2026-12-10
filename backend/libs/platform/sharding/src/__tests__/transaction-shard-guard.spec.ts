@@ -36,11 +36,11 @@ describe('TransactionShardGuard', () => {
         await Promise.all([transaction('shard-1'), transaction('shard-3')]);
       })(),
     ).resolves.toBeUndefined();
-    expect(TransactionShardGuard.current()).toBeUndefined();
+    expect(TransactionShardGuard.current()).toBeNull();
   });
 
   it('exposes no guard outside run()', () => {
-    expect(TransactionShardGuard.current()).toBeUndefined();
+    expect(TransactionShardGuard.current()).toBeNull();
   });
 
   it('gives each run its own guard, kept across awaits', async () => {
@@ -57,8 +57,8 @@ describe('TransactionShardGuard', () => {
       runFor('shard-1'),
       runFor('shard-2'),
     ]);
-    expect(first).toBeDefined();
-    expect(second).toBeDefined();
+    expect(first).not.toBeNull();
+    expect(second).not.toBeNull();
     expect(first).not.toBe(second);
   });
 

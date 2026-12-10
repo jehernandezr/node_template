@@ -13,8 +13,8 @@ export class CallMetaReader {
    */
   normalize(
     raw: Readonly<Record<string, string | string[] | undefined>>,
-  ): Record<string, string | undefined> {
-    const normalized: Record<string, string | undefined> = {};
+  ): NodeJS.Dict<string> {
+    const normalized: NodeJS.Dict<string> = {};
     for (const [name, value] of Object.entries(raw)) {
       const single = Array.isArray(value) ? value[0] : value;
       if (typeof single === 'string') {
@@ -32,7 +32,7 @@ export class CallMetaReader {
    * @returns The call metadata.
    * @throws InternalApiError `InvalidRequest` if a required header is missing or a number is not finite.
    */
-  read(headers: Readonly<Record<string, string | undefined>>): CallMeta {
+  read(headers: Readonly<NodeJS.Dict<string>>): CallMeta {
     const traceparent = headers[InternalHeader.Traceparent];
     const tenantId = headers[InternalHeader.TenantId];
     const actorId = headers[InternalHeader.ActorId];
@@ -49,7 +49,7 @@ export class CallMetaReader {
   }
 
   private static required(
-    headers: Readonly<Record<string, string | undefined>>,
+    headers: Readonly<NodeJS.Dict<string>>,
     name: InternalHeader,
   ): string {
     const value = headers[name];
@@ -60,7 +60,7 @@ export class CallMetaReader {
   }
 
   private static finite(
-    headers: Readonly<Record<string, string | undefined>>,
+    headers: Readonly<NodeJS.Dict<string>>,
     name: InternalHeader,
   ): number {
     const value = Number(CallMetaReader.required(headers, name));

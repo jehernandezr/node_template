@@ -12,5 +12,5 @@ export interface SignableRequest {
    */
   readonly baseUrl?: string;
   /** Headers with lowercase names. */
-  readonly headers: Readonly<Record<string, string | undefined>>;
+  readonly headers: Readonly<NodeJS.Dict<string>>;
 }

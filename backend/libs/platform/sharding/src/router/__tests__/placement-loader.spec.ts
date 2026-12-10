@@ -88,7 +88,7 @@ describe('PlacementLoader', () => {
       release();
       await loading;
 
-      expect(cache.local(ID)).toBeUndefined();
+      expect(cache.local(ID)).toBeNull();
     });
 
     it('does not join a load that started before an invalidation', async () => {
@@ -195,7 +195,7 @@ describe('PlacementLoader', () => {
 
       await loader.loadOrJoin(ID);
 
-      expect(await sharedCache.get(KEY)).toBeDefined();
+      expect(await sharedCache.get(KEY)).not.toBeNull();
     });
 
     it('does not write a load that outlived the tombstone TTL to the shared cache', async () => {
@@ -208,7 +208,7 @@ describe('PlacementLoader', () => {
       release();
       await loading;
 
-      expect(await sharedCache.get(KEY)).toBeUndefined();
+      expect(await sharedCache.get(KEY)).toBeNull();
     });
   });
 });

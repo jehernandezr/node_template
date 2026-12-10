@@ -15,7 +15,7 @@ describe('InMemoryRoutingCache', () => {
     it('returns undefined for a missing key', async () => {
       await expect(
         new InMemoryRoutingCache().get('missing'),
-      ).resolves.toBeUndefined();
+      ).resolves.toBeNull();
     });
   });
 
@@ -38,7 +38,7 @@ describe('InMemoryRoutingCache', () => {
       clock.advance(499);
       await expect(cache.get('key')).resolves.toBe('value');
       clock.advance(1);
-      await expect(cache.get('key')).resolves.toBeUndefined();
+      await expect(cache.get('key')).resolves.toBeNull();
     });
   });
 });

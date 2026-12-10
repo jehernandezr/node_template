@@ -44,12 +44,12 @@ export class PlacementCodec {
    * @returns The tombstone version.
    */
   static tombstoneVersion(
-    local: TenantPlacement | undefined,
-    shared: SharedRecord | undefined,
+    local: TenantPlacement | null,
+    shared: SharedRecord | null,
     committedVersion: number | undefined,
   ): number {
     const candidates: number[] = [];
-    if (local !== undefined) {
+    if (local !== null) {
       candidates.push(PlacementCodec.cacheVersion(local.version) + 1);
     }
     if (shared?.kind === SharedRecordKind.Placement) {
@@ -92,26 +92,26 @@ export class PlacementCodec {
 
   /**
    * Parses and validates the content of a shared cache key. Anything
-   * malformed returns `undefined`, so the caller treats it as a miss (fails closed).
+   * malformed returns `null`, so the caller treats it as a miss (fails closed).
    * @param raw Cached text.
-   * @returns The record, or `undefined`.
+   * @returns The record, or `null`.
    */
-  static decode(raw: string | undefined): SharedRecord | undefined {
-    if (raw === undefined) {
-      return undefined;
+  static decode(raw: string | null): SharedRecord | null {
+    if (raw === null) {
+      return null;
     }
     let data: unknown;
     try {
       data = JSON.parse(raw);
     } catch {
-      return undefined;
+      return null;
     }
     if (!PlacementCodec.isRecord(data)) {
-      return undefined;
+      return null;
     }
     const { expiresAt } = data;
     if (typeof expiresAt !== 'number' || !Number.isFinite(expiresAt)) {
-      return undefined;
+      return null;
     }
     if (data['tombstone'] === true) {
       const { cacheVersion } = data;
@@ -120,43 +120,43 @@ export class PlacementCodec {
             kind: SharedRecordKind.Tombstone,
             tombstone: { cacheVersion, expiresAt },
           }
-        : undefined;
+        : null;
     }
     const placement = PlacementCodec.decodePlacement(data['placement']);
-    return placement === undefined
-      ? undefined
+    return placement === null
+      ? null
       : {
           kind: SharedRecordKind.Placement,
           entry: { placement, expiresAt },
         };
   }
 
-  private static decodePlacement(value: unknown): TenantPlacement | undefined {
+  private static decodePlacement(value: unknown): TenantPlacement | null {
     if (!PlacementCodec.isRecord(value)) {
-      return undefined;
+      return null;
     }
     const { tenantId, region, shardGroup, status, version, dedicated } = value;
     if (
       !PlacementCodec.isNonEmptyString(tenantId) ||
       !PlacementCodec.isNonEmptyString(region)
     ) {
-      return undefined;
+      return null;
     }
     if (
       !Array.isArray(shardGroup) ||
       shardGroup.length === 0 ||
       !shardGroup.every(PlacementCodec.isNonEmptyString)
     ) {
-      return undefined;
+      return null;
     }
     if (
       typeof status !== 'string' ||
       !PlacementCodec.KNOWN_STATUSES.has(status)
     ) {
-      return undefined;
+      return null;
     }
     if (!PlacementCodec.isVersion(version) || typeof dedicated !== 'boolean') {
-      return undefined;
+      return null;
     }
     return {
       tenantId,

@@ -29,7 +29,7 @@ export class ManifestTenantDataPresence extends TenantDataPresence {
   override async holdsData(placement: TenantPlacement): Promise<boolean> {
     for (const shard of placement.shardGroup) {
       const instance = await this.directory.getInstance(shard);
-      if (instance === undefined) {
+      if (instance === null) {
         continue;
       }
       const dataSource = await this.sources.get({

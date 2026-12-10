@@ -195,7 +195,7 @@ describe('ContractRegistry', () => {
         code: InternalApiErrorCode.NonJsonSafeSchema,
       }),
     );
-    expect(registry.get('a.raw-date.v1')).toBeUndefined();
+    expect(registry.get('a.raw-date.v1')).toBeNull();
   });
 
   it('gets registered contracts by id', () => {
@@ -203,7 +203,7 @@ describe('ContractRegistry', () => {
     registry.register(Reserve, Release);
     expect(registry.get('a.reserve.v1')?.contract.input).toBe(schema);
     expect(registry.get('a.reserve.v1')?.descriptor.id).toBe('a.reserve.v1');
-    expect(registry.get('unknown')).toBeUndefined();
+    expect(registry.get('unknown')).toBeNull();
     expect(registry.calls().map((call) => call.id)).toEqual([
       'a.reserve.v1',
       'a.release.v1',

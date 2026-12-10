@@ -55,7 +55,7 @@ export class DirectoryChangeApplier {
     if (version !== undefined) {
       ShardingGuard.instance.nonNegativeInteger('version', version);
       const local = this.cache.local(id);
-      if (local !== undefined && local.version >= version) {
+      if (local !== null && local.version >= version) {
         return;
       }
       this.cache.raiseMinVersion(id, version);

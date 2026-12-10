@@ -24,11 +24,11 @@ export class LruMap<K, V> {
   /**
    * Returns the value and marks it as most recently used.
    * @param key Key to read.
-   * @returns The value, or `undefined`.
+   * @returns The value, or `null`.
    */
-  get(key: K): V | undefined {
+  get(key: K): V | null {
     if (!this.entries.has(key)) {
-      return undefined;
+      return null;
     }
     const value = this.entries.get(key) as V;
     this.entries.delete(key);
@@ -39,10 +39,10 @@ export class LruMap<K, V> {
   /**
    * Returns the value without changing its position.
    * @param key Key to read.
-   * @returns The value, or `undefined`.
+   * @returns The value, or `null`.
    */
-  peek(key: K): V | undefined {
-    return this.entries.get(key);
+  peek(key: K): V | null {
+    return this.entries.has(key) ? (this.entries.get(key) as V) : null;
   }
 
   /**

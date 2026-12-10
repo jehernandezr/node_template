@@ -42,12 +42,12 @@ export class PlacementCache {
   }
 
   /**
-   * Current in-process placement, or `undefined`.
+   * Current in-process placement, or `null`.
    * @param tenantId Tenant to read.
-   * @returns The placement, or `undefined`.
+   * @returns The placement, or `null`.
    */
-  local(tenantId: string): TenantPlacement | undefined {
-    return this.suspended ? undefined : this.placements.get(tenantId);
+  local(tenantId: string): TenantPlacement | null {
+    return this.suspended ? null : this.placements.get(tenantId);
   }
 
   /**
@@ -113,22 +113,22 @@ export class PlacementCache {
   }
 
   /**
-   * Reads and validates the tenant key in the shared cache; `undefined` if there is no cache, it fails or it is invalid.
+   * Reads and validates the tenant key in the shared cache; `null` if there is no cache, it fails or it is invalid.
    * @param tenantId Tenant to read.
-   * @returns The record, or `undefined`.
+   * @returns The record, or `null`.
    */
-  async readShared(tenantId: string): Promise<SharedRecord | undefined> {
+  async readShared(tenantId: string): Promise<SharedRecord | null> {
     if (this.sharedCache === undefined || this.suspended) {
-      return undefined;
+      return null;
     }
     try {
       const record = PlacementCodec.decode(
         await this.sharedCache.get(PlacementCache.KEY_PREFIX + tenantId),
       );
-      return this.trusted(record) ? record : undefined;
+      return this.trusted(record) ? record : null;
     } catch (error) {
       this.onError(error);
-      return undefined;
+      return null;
     }
   }
 
@@ -207,7 +207,7 @@ export class PlacementCache {
     return version < (this.minVersions.peek(tenantId) ?? 0);
   }
 
-  private trusted(record: SharedRecord | undefined): boolean {
+  private trusted(record: SharedRecord | null): boolean {
     return (
       record?.kind !== SharedRecordKind.Placement ||
       record.entry.expiresAt - this.settings.sharedTtlMs >= this.trustSharedFrom
