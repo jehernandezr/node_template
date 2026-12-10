@@ -1,5 +1,11 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import {
+  appendFileSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { after, describe, it } from 'node:test';
@@ -42,6 +48,45 @@ class FakeCommands {
   }
 }
 
+/**
+ * Appends to TF_LOG_PATH what Terraform logs there: the CLI args of a run in each stack and one AWS call. A
+ * deploy-aws.sh call runs one stack; deploy-environment.sh in deploy mode applies every stack but global.
+ */
+class LoggingCommands extends FakeCommands {
+  static STACKS = [
+    'network',
+    'platform',
+    'data',
+    'messaging',
+    'edge',
+    'service-base',
+    'service',
+  ];
+
+  override run(
+    command: string,
+    args: string[],
+    options: CommandOptions = {},
+  ): CommandResult {
+    const log = options.env?.TF_LOG_PATH;
+    const line = [command, ...args].join(' ');
+    const single = /deploy-aws\.sh (plan|apply|destroy) (\S+)/.exec(line);
+    const runs: [string, string][] = single
+      ? [[single[2], single[1]]]
+      : line.endsWith('deploy-environment.sh dev deploy')
+        ? LoggingCommands.STACKS.map((stack) => [stack, 'apply'])
+        : [];
+    for (const [stack, action] of runs) {
+      appendFileSync(
+        log!,
+        `t [INFO]  CLI args: []string{"terraform", "-chdir=/repo/stacks/${stack}", "${action}"}\n` +
+          `t [DEBUG] provider: HTTP Request Sent: rpc.method="S3/${action === 'destroy' ? 'DeleteBucket' : 'CreateBucket'}"\n`,
+      );
+    }
+    return super.run(command, args, options);
+  }
+}
+
 const folders: string[] = [];
 after(() =>
   folders.forEach((dir) => rmSync(dir, { recursive: true, force: true })),
@@ -49,7 +94,12 @@ after(() =>
 
 const deployWith = (
   commands: FakeCommands,
-  options: { environment?: string; destroy?: boolean } = {},
+  options: {
+    environment?: string;
+    destroy?: boolean;
+    record?: boolean;
+    actionsFile?: string;
+  } = {},
 ) => {
   const folder = mkdtempSync(join(tmpdir(), 'emulator-deploy-'));
   folders.push(folder);
@@ -79,6 +129,8 @@ const deployWith = (
     },
     workDir,
     destroy: options.destroy ?? false,
+    record: options.record,
+    actionsFile: options.actionsFile,
   });
   return { deploy, lines, workDir, started: () => started };
 };
@@ -187,5 +239,87 @@ describe('EmulatorDeploy', () => {
     const { deploy } = deployWith(new FakeCommands(), { environment: 'qa' });
 
     assert.throws(() => deploy.account(), /qa has no emulated account/);
+  });
+
+  it('records the AWS calls of every stack into deploy-actions.json after it applied and destroyed them all', () => {
+    const commands = new LoggingCommands([
+      ['s3api head-object', 254],
+      GLOBAL_OUTPUTS,
+    ]);
+    const folder = mkdtempSync(join(tmpdir(), 'deploy-actions-'));
+    folders.push(folder);
+    const actionsFile = join(folder, 'deploy-actions.json');
+    writeFileSync(
+      actionsFile,
+      JSON.stringify({ $comment: 'kept', recorded: {}, reviewed: { x: 1 } }),
+    );
+    const { deploy, workDir } = deployWith(commands, {
+      destroy: true,
+      record: true,
+      actionsFile,
+    });
+
+    assert.equal(deploy.run(), 0);
+
+    const env = commands.calls.find((call) =>
+      call.line.endsWith('deploy-environment.sh dev deploy'),
+    )!.options.env!;
+    assert.equal(env.TF_LOG_CORE, 'INFO');
+    assert.equal(env.TF_LOG_PROVIDER, 'DEBUG');
+    assert.equal(env.TF_LOG_PATH, join(workDir, 'terraform.log'));
+    const document = JSON.parse(readFileSync(actionsFile, 'utf8'));
+    assert.equal(document.$comment, 'kept');
+    assert.deepEqual(document.reviewed, { x: 1 });
+    assert.deepEqual(Object.keys(document.recorded), [
+      'data',
+      'edge',
+      'global',
+      'messaging',
+      'network',
+      'platform',
+      'service',
+      'service-base',
+    ]);
+    assert.deepEqual(document.recorded.global, {
+      apply: ['S3/CreateBucket'],
+      destroy: ['S3/DeleteBucket'],
+    });
+    assert.throws(() => readFileSync(join(workDir, 'terraform.log')));
+  });
+
+  it('keeps deploy-actions.json and writes the calls to the work folder when a stack was not applied in the run', () => {
+    const commands = new LoggingCommands([GLOBAL_OUTPUTS]);
+    const folder = mkdtempSync(join(tmpdir(), 'deploy-actions-'));
+    folders.push(folder);
+    const actionsFile = join(folder, 'deploy-actions.json');
+    writeFileSync(actionsFile, '{"recorded":{}}');
+    const { deploy, workDir, lines } = deployWith(commands, {
+      destroy: true,
+      record: true,
+      actionsFile,
+    });
+
+    assert.equal(deploy.run(), 0);
+
+    assert.equal(readFileSync(actionsFile, 'utf8'), '{"recorded":{}}');
+    const partial = JSON.parse(
+      readFileSync(join(workDir, 'recorded.json'), 'utf8'),
+    );
+    assert.deepEqual(partial.recorded.global, {
+      destroy: ['S3/DeleteBucket'],
+    });
+    assert.deepEqual(partial.recorded.data, {
+      apply: ['S3/CreateBucket'],
+      destroy: ['S3/DeleteBucket'],
+    });
+    assert.ok(lines.some((line) => /not every stack was applied/.test(line)));
+  });
+
+  it('sets no Terraform log level when it does not record', () => {
+    const commands = new FakeCommands([GLOBAL_OUTPUTS]);
+    const { deploy } = deployWith(commands);
+
+    assert.equal(deploy.variables().TF_LOG_PATH, undefined);
+    assert.equal(deploy.variables().TF_LOG_PROVIDER, undefined);
   });
 });

@@ -1,5 +1,6 @@
-import { readFileSync } from 'node:fs';
+import { closeSync, openSync, readFileSync, readSync } from 'node:fs';
 import { join } from 'node:path';
+import { StringDecoder } from 'node:string_decoder';
 
 /** What deploy-actions.json says about the requests of one action. */
 export type RequestOverride = {
@@ -58,23 +59,95 @@ export type PolicyStatement = {
 export type PolicyDocument = { Statement: PolicyStatement | PolicyStatement[] };
 
 /**
- * The AWS calls in a Terraform provider log: the `rpc.method` field the AWS provider writes for every SDK call at
- * debug level, as `<service id>/<operation>`.
+ * The AWS calls in the log that every Terraform run of a deploy appends to: each run starts with the `CLI args` line
+ * of the core, which names its stack folder in `-chdir`, and the AWS provider writes the `rpc.method` field of every
+ * SDK call it makes, as `<service id>/<operation>`.
  */
-export class ProviderLogCalls {
+export class TerraformLogCalls {
+  static CLI_ARGS = /\[INFO\]\s+CLI args: \[\]string\{(.*)\}\s*$/;
   static RPC_METHOD = /rpc\.method=(?:"([^"]+)"|(\S+))/g;
+  static STACK = /^-chdir=.*\/stacks\/([^/]+)\/?$/;
+  static CHUNK = 1 << 20;
 
   /**
-   * The distinct calls of a log.
-   * @param text Content of a `TF_LOG_PATH` file written with `TF_LOG_PROVIDER=DEBUG`.
-   * @returns Each `<service id>/<operation>` once, sorted.
+   * The distinct calls of a log, by the stack each run names and its phase: `destroy` for a run with `destroy` or
+   * `-destroy`, `apply` for any other, plans included. A run outside a stack folder is left out.
+   * @param lines Lines of a `TF_LOG_PATH` file written with `TF_LOG_CORE=INFO` and `TF_LOG_PROVIDER=DEBUG`.
+   * @returns Stack to phase to each `<service id>/<operation>` once, stacks and calls sorted.
    */
-  static parse(text: string): string[] {
-    const calls = new Set<string>();
-    for (const match of text.matchAll(ProviderLogCalls.RPC_METHOD)) {
-      calls.add(match[1] ?? match[2]);
+  static parse(
+    lines: Iterable<string>,
+  ): Record<string, Record<string, string[]>> {
+    const found = new Map<string, Map<string, Set<string>>>();
+    let current: Set<string> | null = null;
+    for (const line of lines) {
+      const cli = TerraformLogCalls.CLI_ARGS.exec(line);
+      if (cli !== null) {
+        current = TerraformLogCalls.runCalls(cli[1], found);
+        continue;
+      }
+      if (current === null) continue;
+      for (const match of line.matchAll(TerraformLogCalls.RPC_METHOD)) {
+        current.add(match[1] ?? match[2]);
+      }
     }
-    return [...calls].sort();
+    return Object.fromEntries(
+      [...found]
+        .sort(([a], [b]) => a.localeCompare(b))
+        .map(([stack, phases]) => [
+          stack,
+          Object.fromEntries(
+            [...phases]
+              .sort(([a], [b]) => a.localeCompare(b))
+              .map(([phase, calls]) => [phase, [...calls].sort()]),
+          ),
+        ]),
+    );
+  }
+
+  /**
+   * Reads a log file line by line, without holding it whole: a deploy writes gigabytes at debug level.
+   * @param path Log file.
+   * @returns Its lines.
+   */
+  static *lines(path: string): Generator<string> {
+    const fd = openSync(path, 'r');
+    try {
+      const buffer = Buffer.alloc(TerraformLogCalls.CHUNK);
+      const decoder = new StringDecoder('utf8');
+      let rest = '';
+      let read: number;
+      while ((read = readSync(fd, buffer, 0, buffer.length, null)) > 0) {
+        const parts = (rest + decoder.write(buffer.subarray(0, read))).split(
+          '\n',
+        );
+        rest = parts.pop() ?? '';
+        yield* parts;
+      }
+      rest += decoder.end();
+      if (rest !== '') yield rest;
+    } finally {
+      closeSync(fd);
+    }
+  }
+
+  private static runCalls(
+    quoted: string,
+    found: Map<string, Map<string, Set<string>>>,
+  ): Set<string> | null {
+    const args = JSON.parse(`[${quoted}]`) as string[];
+    const stack = args
+      .map((arg) => TerraformLogCalls.STACK.exec(arg)?.[1])
+      .find((name) => name !== undefined);
+    if (stack === undefined) return null;
+    const phase = args.some((arg) => arg === 'destroy' || arg === '-destroy')
+      ? 'destroy'
+      : 'apply';
+    const phases = found.get(stack) ?? new Map<string, Set<string>>();
+    found.set(stack, phases);
+    const calls = phases.get(phase) ?? new Set<string>();
+    phases.set(phase, calls);
+    return calls;
   }
 }
 
@@ -205,8 +278,8 @@ export class AwsActionNames {
 }
 
 /**
- * The actions of the deploy role: the calls the simulated deploy recorded per stack and phase, and the reviewed list
- * for what the emulator skips and for the pipeline steps outside Terraform, from
+ * The actions of the deploy role: the calls `emulator:deploy --record` recorded per stack and phase, and the reviewed
+ * list for what the recording cannot see, from
  * `backend/infra/emulator/deploy-actions.json`.
  */
 export class DeployActions {

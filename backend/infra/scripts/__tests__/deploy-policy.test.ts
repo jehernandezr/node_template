@@ -1,5 +1,12 @@
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync } from 'node:fs';
+import {
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
 import { describe, it } from 'node:test';
 import {
@@ -10,7 +17,7 @@ import {
   IamReference,
   IamRequest,
   PolicyTemplate,
-  ProviderLogCalls,
+  TerraformLogCalls,
   type PolicyDocument,
   type RequestOverride,
 } from '../aws-actions.ts';
@@ -127,19 +134,85 @@ const requests = new DeployRequests(
   VALUES,
 );
 
-describe('ProviderLogCalls', () => {
-  it('reads each rpc.method of a provider log once, quoted or not', () => {
+describe('TerraformLogCalls', () => {
+  const run = (...args: string[]) =>
+    `2026-12-09T22:47:52.399-0500 [INFO]  CLI args: []string{${['/usr/bin/terraform', ...args].map((arg) => JSON.stringify(arg)).join(', ')}}`;
+  const call = (method: string) =>
+    `2026-12-09T22:47:53.000-0500 [DEBUG] provider.terraform-provider-aws: HTTP Request Sent: rpc.method="${method}" tf_req_id=1`;
+
+  it('files each call under the stack of its run and the phase, plans with apply and destroy plans with destroy', () => {
     assert.deepEqual(
-      ProviderLogCalls.parse(
-        [
-          '2026-11-30T18:43:24.982Z [DEBUG] provider: HTTP Request Sent: rpc.method="CloudWatch Logs/CreateLogGroup" tf_req_id=1',
-          '  | {"logGroupName":"x"}',
-          '2026-11-30T18:43:25.000Z [DEBUG] provider: HTTP Response Received: rpc.method=S3/PutObject http.method=PUT',
-          '2026-11-30T18:43:26.000Z [DEBUG] provider: retry: rpc.method="CloudWatch Logs/CreateLogGroup"',
-        ].join('\n'),
-      ),
-      ['CloudWatch Logs/CreateLogGroup', 'S3/PutObject'],
+      TerraformLogCalls.parse([
+        run('-chdir=/repo/backend/infra/terraform/stacks/data', 'init'),
+        run(
+          '-chdir=/repo/backend/infra/terraform/stacks/data',
+          'plan',
+          '-out=x',
+        ),
+        call('RDS/DescribeDBClusters'),
+        '  | {"DBClusterIdentifier":"x"}',
+        run('-chdir=/repo/backend/infra/terraform/stacks/data', 'apply', 'x'),
+        call('RDS/CreateDBCluster'),
+        'rpc.method=S3/PutObject http.method=PUT',
+        call('RDS/DescribeDBClusters'),
+        run(
+          '-chdir=/repo/backend/infra/terraform/stacks/global',
+          'plan',
+          '-destroy',
+        ),
+        call('S3/ListBucket'),
+        run(
+          '-chdir=/repo/backend/infra/terraform/stacks/data',
+          'destroy',
+          '-auto-approve',
+        ),
+        call('RDS/DeleteDBCluster'),
+      ]),
+      {
+        data: {
+          apply: [
+            'RDS/CreateDBCluster',
+            'RDS/DescribeDBClusters',
+            'S3/PutObject',
+          ],
+          destroy: ['RDS/DeleteDBCluster'],
+        },
+        global: { destroy: ['S3/ListBucket'] },
+      },
     );
+  });
+
+  it('leaves out the calls before the first run and of a run outside a stack folder', () => {
+    assert.deepEqual(
+      TerraformLogCalls.parse([
+        call('STS/GetCallerIdentity'),
+        run('-chdir=/repo/elsewhere', 'apply'),
+        call('S3/PutObject'),
+        run('version'),
+        call('S3/GetObject'),
+      ]),
+      {},
+    );
+  });
+
+  it('reads a log file line by line across its chunks', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'terraform-log-'));
+    try {
+      const file = join(dir, 'terraform.log');
+      const lines = [
+        run('-chdir=/repo/stacks/edge', 'apply'),
+        'x'.repeat(TerraformLogCalls.CHUNK + 10),
+        call('CloudFront/CreateDistribution'),
+      ];
+      writeFileSync(file, lines.join('\n'));
+
+      assert.deepEqual([...TerraformLogCalls.lines(file)], lines);
+      assert.deepEqual(TerraformLogCalls.parse(TerraformLogCalls.lines(file)), {
+        edge: { apply: ['CloudFront/CreateDistribution'] },
+      });
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });
 
