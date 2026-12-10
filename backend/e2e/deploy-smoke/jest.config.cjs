@@ -14,7 +14,6 @@ module.exports = {
     '^.+\\.[tj]s$': ['@swc/jest', swcJestConfig],
   },
   moduleFileExtensions: ['ts', 'js', 'html'],
-  testMatch: ['<rootDir>/src/**/__tests__/**/*.spec.ts'],
   coveragePathIgnorePatterns: ['/node_modules/', '/__tests__/'],
   coverageProvider: 'v8',
   coverageDirectory: 'test-output/jest/coverage',

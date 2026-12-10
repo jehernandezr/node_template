@@ -82,8 +82,11 @@ class TestKind {
 /** Minimum coverage threshold of each backend project. It only applies when measuring coverage (`nx test <project> --coverage`, as CI does); a project can declare its own in its jest.config.cjs. */
 export default {
   ...nxPreset,
-  /** Tests live in the __tests__ folder of the folder they test: a .spec.ts next to the code does not run. Integration tests end in .int.spec.ts and the contract tests of a port in .contract.spec.ts. */
-  testMatch: ['<rootDir>/src/**/__tests__/**/*.spec.ts'],
+  /** Tests live in the __tests__ folder of the folder they test: a .spec.ts next to the code does not run. Integration tests end in .int.spec.ts and the contract tests of a port in .contract.spec.ts; the .e2e.spec.ts flows run only with their own e2e config. */
+  testMatch: [
+    '<rootDir>/src/**/__tests__/**/*.spec.ts',
+    '!**/*.e2e.spec.ts',
+  ],
   /** Test utilities (__tests__/utils) are not production code and do not count toward coverage. */
   coveragePathIgnorePatterns: ['/node_modules/', '/__tests__/'],
   coverageThreshold: {
